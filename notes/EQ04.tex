@@ -1,0 +1,90 @@
+\section{EQ04: Pardon \S\S8.5--8.6 — \v{C}ech comparison on the orbit space and vanishing of $\pi_*[X]^{\rm vir}$}
+\label{sec:eq04}
+
+\paragraph{Paper locations.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, pp.~79--81: Lemma~8.5.1 with
+(8.5.1)--(8.5.2) and (8.5.8)--(8.5.9); Proposition~8.5.2 with (8.5.10)--(8.5.11); Theorem~8.5.3
+(two commutative squares, proved through (A.5.3)); Theorem~8.6.1 and Corollary~8.6.2.
+Remark~8.6.3 (equivariant lift) is an outlook in the paper and is not stated here.
+Inputs from the paper: Def.~8.4.2, Lemma~8.1.2, Theorem~4.3.4, Def.~5.1.1, Prop.~A.5.4 and
+Def.~A.4.21.
+
+\subsection*{Dependencies}
+\begin{itemize}
+\item EQ03: \texttt{CirclePartial}, \texttt{CircleVirtual}, \texttt{circleVirtualRel/Abs},
+\texttt{orbitPullback} ($=\pi_*$ on $K$-complexes). EQ01/EQ02: \texttt{Rotation},
+\texttt{CircleAtlas}, \texttt{coefficients}, \texttt{LocallyCircleOrientable}.
+\item HA: \texttt{pureK}, \texttt{directCompact}, \texttt{directK}, \v{C}ech cohomology of
+$K$-complexes, the three arrows of (A.5.3), the pullback $f^*$ of Def.~A.4.21, functoriality
+(\texttt{coefficient\_comp}), \texttt{PureComparisonStatement} (Prop.~A.5.4).
+\item VA: \texttt{virtualRel/Abs}, \texttt{partialRel/Abs}, the identifications of \S4.3
+(\texttt{Is(Relative|Absolute)OrientationIdentification}, \texttt{comparisonSquare}),
+\texttt{IsVFCWith} (Def.~5.1.1).
+\end{itemize}
+
+\subsection*{Topology and functors}
+$X/S^1$ is Hausdorff (\texttt{orbitSpace\_t2}: closed saturations, compactness of $S^1$), so
+$\pi$ is proper (\texttt{orbitSupport\_isCompact}). Then $\pi_*$ on module $K$-presheaves is
+\texttt{orbitModulePush} (\texttt{HA.directCompact}), $\pi_*$ on $K$-complexes is
+\texttt{orbitPullback} (\texttt{orbitPullback\_eq\_directK}; the name from EQ03 refers to pulling
+back compact sets), and $\pi^*$ on \v{C}ech cohomology is \texttt{orbitCechPull}
+(Def.~A.4.21). The absolute comparison (8.4.9) on homotopy colimits, not present in EQ03, is
+\texttt{circleCompareVirtualAbs}.
+
+\subsection*{Statements (\texttt{Specs/Full/EQ/OrbitComparison.lean})}
+\paragraph{Quantification.} \texttt{CirclePartial} records the maps and compatibilities of
+Def.~8.4.2 but does not determine the complexes (8.4.7); the chain-level $S^1$-construction is
+deferred by EQ03. All-zero data form a \texttt{CirclePartial} (so EQ03's
+\texttt{CirclePartialStatement} holds for this trivial reason and does not construct the model;
+checked in Lean in a session scratch file), and their $H^0$ comparisons are zero maps, hence not
+bijective when the target $H^0$ is nonzero. Hence the results of \S8.5 are predicates of a given model
+$P$, $v$, to be proved for the model of Def.~8.4.2, and are not asserted for all models.
+Theorem~8.6.1 and Corollary~8.6.2 do not involve the model and are closed propositions.
+
+\begin{itemize}
+\item Lemma~8.5.1: \texttt{OrbitPartialPurityStatement},
+\texttt{OrbitPartialZerothStatement} ((8.5.8)--(8.5.9)).
+\item Proposition~8.5.2: \texttt{OrbitPurityStatement}, \texttt{OrbitZerothStatement}
+((8.5.10)--(8.5.11)).
+\item Theorem~8.5.3: \texttt{OrbitSquare}, \texttt{OrbitComparisonStatement}. The top
+isomorphism $c$ is the (A.5.3) composite (augmentation, truncation, inverse degree-zero
+embedding) followed by the canonical identification
+\texttt{orbitIdentification} $=H^0(\text{Gysin comparison})$ then $\pi_*$(\S4.3); the right edge
+is $\pi^*$, the left edge the Gysin comparison, and the bottom the isomorphism of Theorem~4.3.4
+(\texttt{comparisonSquare}). Both relative and absolute squares are stated.
+\item Theorem~8.6.1: \texttt{OrbitVFCVanishingStatement}, $\pi_*=(\pi^*)^\vee$
+(\texttt{orbitDualPush}), $[X]^{\rm vir}$ the functional of Def.~5.1.1 (\texttt{VA.IsVFCWith},
+all finite covering subatlases); the atlas need not be finite.
+\item Corollary~8.6.2: \texttt{OrbitVFCZeroStatement}, with its input
+\texttt{OrbitPullZeroStatement} ($\pi^*$ bijective in degree $0$).
+\end{itemize}
+
+\subsection*{Proved here (formal consequences only)}
+\begin{itemize}
+\item \texttt{orbitPartialIdentification}, \texttt{orbitGlobalIdentification}: (8.5.1)--(8.5.2)
+and (8.5.10)--(8.5.11) identify $H^0$ with $\pi_*j_!j^*o_X$, resp.\ $\pi_*o_X$ (and rel
+$\partial$), given the $H^0$ statements and the identifications of \S4.3.
+\item Naturality of the arrows of (A.5.3) (\texttt{augment\_natural},
+\texttt{truncArrow\_natural}, \texttt{zeroArrow\_natural}) and of $\pi^*$
+(\texttt{orbitCechPull\_coefficient}, \texttt{orbitCechPull\_augment}).
+\item \texttt{orbitSquare\_commute}: whenever the two (A.5.3) comparisons exist and the
+degree-zero embedding is injective upstairs, $\pi^*\circ c=o\circ(\text{Gysin})$.
+\item \texttt{orbitComparison\_of\_purity}: Theorem~8.5.3 follows from Proposition~8.5.2,
+(8.5.10)--(8.5.11), purity of the ordinary virtual cochains and Proposition~A.5.4.
+\item \texttt{orbitVFCZero\_of\_vanishing}: Corollary~8.6.2 from Theorem~8.6.1 and
+\texttt{OrbitPullZeroStatement}.
+\end{itemize}
+
+\subsection*{Not proved}
+Purity and the $H^0$ isomorphisms of Lemma~8.5.1 and Proposition~8.5.2 (the paper's proof needs
+the chain-level model of Def.~8.4.2: the Gysin sequence (8.5.6)--(8.5.7), Lemma~8.1.3 and
+Lemmas~A.2.11, A.5.5, A.6.3); Theorem~8.6.1 itself (its proof uses that
+model, the square (8.0.3) and Lemma~8.1.2: $\pi_!$ vanishes for a trivial $S^1$-action);
+\texttt{OrbitPullZeroStatement}.
+
+\subsection*{Interfaces downstream}
+EQ08 (\texttt{FlowLocalization}) uses \texttt{OrbitVFCVanishingStatement} /
+\texttt{OrbitVFCZeroStatement} for moduli spaces with an almost free $S^1$-action, together with
+\texttt{orbitDualPush} and \texttt{orbitCechPull}. A later construction of the Def.~8.4.2 model
+should prove the four predicates of \S8.5 for it; \texttt{orbitComparison\_of\_purity} then gives
+Theorem~8.5.3.

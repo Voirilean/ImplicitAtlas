@@ -52,6 +52,8 @@ import ImplicitAtlas.Impl.Full.EQ.BorelDress.Basic
 import ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation
 import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic
 import ImplicitAtlas.Impl.Full.EQ.ManifoldFaces.Basic
+import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic
+import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Naturality
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.Generators
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.ProdAction
 import ImplicitAtlas.Impl.Full.FA.CoarseningOrder
@@ -426,6 +428,7 @@ import ImplicitAtlas.Specs.Full.EQ.BorelDress
 import ImplicitAtlas.Specs.Full.EQ.CircleAtlas
 import ImplicitAtlas.Specs.Full.EQ.CircleVirtual
 import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
+import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
 import ImplicitAtlas.Specs.Full.FA.CofibrantFlow
 import ImplicitAtlas.Specs.Full.FA.DecompositionOrder
