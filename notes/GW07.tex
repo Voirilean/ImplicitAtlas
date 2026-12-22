@@ -1,0 +1,68 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\begin{document}
+\section*{GW07: domain stabilization, covering and the Gromov--Witten atlas}
+
+Source: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, pp.~98--100: Lemmas 9.2.7--9.2.9,
+(9.2.6)--(9.2.8), Theorem 9.2.10. All names below are in \texttt{ImplicitAtlas.Full.GW}.
+The module \texttt{Specs/Full/GW/AtlasCoverage.lean} re-exports the implementation in
+\texttt{Impl/Full/GW/AtlasCoverage/\{Basic,Atlas\}.lean}.
+
+\subsection*{What is proved and what is only stated}
+Proved: \texttt{hitsCokernel\_iff}; the representation of $\Gamma_\alpha$ on
+$E_\alpha$ in real coordinates (\texttt{ObstructionModule.rho}); the action, coordinate
+equivariance, footprint invariance, fibres/surjectivity/equivariance of the footprint maps
+and the passage from (9.2.6) to the covering field of the GA atlas (\texttt{covering\_of}),
+from the GW05 results and the stated laws. Everything of type \texttt{Prop} introduced by a
+\texttt{def} or a \texttt{structure} is a statement still to be proved (Sard, elliptic
+regularity, Fredholm theory, B.1.1, Gromov compactness). No atlas is an input.
+
+\subsection*{Stabilization}
+\texttt{TransverseSliceStatement} is Lemma 9.2.7: a codimension $a$ submanifold with boundary
+(adapted charts, \texttt{IsSliceSubmanifold}) inside a given neighbourhood, transverse to
+$f$, hit arbitrarily near the given point. Second countability of the source is assumed since
+the proof uses Sard. \texttt{DomainStabilization} is Lemma 9.2.8 with a compact codimension
+two divisor as required by 9.2.1(i).
+
+\subsection*{The operator and the perturbation}
+Node matched sections are functions on $C$ (\texttt{Vertical.Directions}).
+\texttt{linearizedDbar} is the pointwise derivative of the transported $\bar\partial$, giving
+condition (i). For $k\ge1$, $1<p<\infty$, $kp>2$ (\texttt{AdmissibleExponents}) the operator
+$W^{k,p}\to W^{k-1,p}$ is described by its graph, the closure of the smooth operator
+(\texttt{IsSobolevValue}); \texttt{SobolevFredholm} records boundedness and finite kernel and
+cokernel. \texttt{CokernelComparison} is (i)$\Leftrightarrow$(ii)$\Leftrightarrow$(iii).
+The chart models of GW06 require $(k-1)p>2$ because of the moving identifications (9.2.3),
+so they are only used to supply local coordinates $\exp$ and parallel transport; the large $k$
+of (9.2.3) does not enter the linear comparison. \texttt{IsPerturbation} is (9.2.8):
+$E_0=\mathbb R^m$, smooth anti-linear values, vanishing near nodes and marked points.
+\texttt{PerturbationExists} asserts surjectivity onto the cokernel.
+
+\subsection*{$E_0[\Gamma]$ and the covering axiom}
+\texttt{freeObstruction} is $E_0[\Gamma]=\mathbb R[\Gamma]^m$. \texttt{CoveringPoint} is the
+proof of Lemma 9.2.9 at one point: a divisor, a family presented in the DM atlas, a
+$\Gamma$-equivariant perturbation on $E_0[\Gamma]$ (the $\Gamma$-linear extension) whose pull
+back along the fibre identification restricts to $\tilde\lambda_0$, and regularity of the point
+with zero parameter. \texttt{Covering} is (9.2.6) written with \texttt{regularImage}; all
+finite index sets including $\emptyset$ are allowed and only regular zeros are used.
+\texttt{CoveringAxiom} asks for one small covering family.
+
+\subsection*{The atlas (Theorem 9.2.10)}
+The GA structures require spaces and index sets in the lowest universe, while
+$\mathcal M_I$ is a quotient of a large type. Hence the index set is a small family
+\texttt{data} of thickening data, the chart spaces are \texttt{Shrink} models and smallness
+is among the conclusions. \texttt{gwLabels}, \texttt{gwCharts}, \texttt{gwFootprints},
+\texttt{gwAtlas} instantiate GA with: $\Gamma_\alpha$ and $E_\alpha$ of the datum, the action
+of GW05, the coordinates $s_\alpha$, the footprints $U_{IJ}$, the regular locus of GW06,
+empty boundary and $\psi_{IJ}$ the forgetful maps. The remaining axioms are the fields of
+\texttt{ChartLaws}, \texttt{FootLaws}, \texttt{AtlasLaws}. \texttt{AtlasAxioms} states them
+for every family together with the regularity package of GW06, compactness, and, when the
+family covers, local orientability and existence of the virtual orientation sheaf.
+\texttt{AtlasTheorem} is the sink statement; it also asserts the existence of the first Chern
+number and of the topologies, so the quantified axioms are not vacuous.
+
+\subsection*{Interfaces}
+GW04--06 (thickening data, thickened maps, vertical regularity), GA01--07 (labels, charts,
+footprints, atlas, orientations) and, downstream, GW08 which may use \texttt{gwAtlas}.
+\end{document}

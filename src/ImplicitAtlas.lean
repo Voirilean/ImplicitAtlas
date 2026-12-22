@@ -156,6 +156,8 @@ import ImplicitAtlas.Impl.Full.GA.Restriction.Union
 import ImplicitAtlas.Impl.Full.GA.StabilizerOrientation.Free
 import ImplicitAtlas.Impl.Full.GA.Thickenings.Basic
 import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
+import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.MarkedNodes.Topology
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic
 import ImplicitAtlas.Impl.Full.GW.TameGeometry.Basic
@@ -457,6 +459,7 @@ import ImplicitAtlas.Specs.Full.GA.Restriction
 import ImplicitAtlas.Specs.Full.GA.StabilizerOrientation
 import ImplicitAtlas.Specs.Full.GA.Thickenings
 import ImplicitAtlas.Specs.Full.GA.VirtualOrientation
+import ImplicitAtlas.Specs.Full.GW.AtlasCoverage
 import ImplicitAtlas.Specs.Full.GW.MarkedNodes
 import ImplicitAtlas.Specs.Full.GW.StableMaps
 import ImplicitAtlas.Specs.Full.GW.TameGeometry
