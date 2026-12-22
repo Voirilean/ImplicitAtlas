@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\title{SA08 · Pardon §5.3–5.4 与路线图 §7：定向截面虚类、扰动邻域类与环境类比较（SA 组收口，父卡收尾）}
+\author{Voirilean · implicit-atlas · SA08}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. 本卡的性质：父卡收尾}
+
+本卡是 SA 组（SA01–SA08）的收口汇点（\textbf{SPEC} 卡）。原任务要求在 \texttt{ImplicitAtlas.Full.SA}
+中公开无参数透明定义 \texttt{SteenrodAndComparison : Prop}，汇总 SA01–SA07 的完整定义与精确待证命题，
+并陈述截面比较 \texttt{SectionAgreement}；全部主定理只给严格陈述，证明留给终极卡。
+由于单卡无法在预算内完成，拆卡者（会话 792d1d1b）将其拆为两张子卡，父卡只做收尾：
+\begin{itemize}
+  \item \textbf{SA08A（COMPLETED，依赖 SA06、SA07）}：主线 \texttt{Specs/Full/SA/SectionComparisonCore.lean}
+    （198 行），交付 \texttt{SectionAgreement}（与父卡锁定 target 逐字一致，闭合方式 \texttt{Iff.rfl}）、
+    \texttt{SectionModelComparison}、\texttt{SectionComparisonStatement}（对所有允许的截面图册）、
+    \texttt{orientationClass}、\texttt{KernelSignIdentification}；Impl \texttt{Impl/Full/SA/SectionComparisonCore/}；
+    笔记 \texttt{notes/SA08A.tex}。
+  \item \textbf{SA08B（COMPLETED，依赖 SA08A、SA05、SA06、SA07）}：主线 \texttt{Specs/Full/SA/SteenrodAndComparisonStatement.lean}
+    （182 行），交付 \texttt{def SteenrodAndComparison : Prop}（第 1 节）；Impl
+    \texttt{Impl/Full/SA/SteenrodAndComparisonStatement/Basic.lean}（203 行，命名空间
+    \texttt{ImplicitAtlas.Full.SA.SteenrodAndComparison}，假设名 \texttt{hs}，全部投影与叶子）；笔记 \texttt{notes/SA08B.tex}。
+  \item \textbf{SA08（本卡，依赖 SA05、SA06、SA07、SA08B）}：
+    \texttt{Specs/Full/SA/SectionComparison.lean} 是 SA 组汇点：只 import 两子卡的 Specs，不含新定义
+    （两文件同在 \texttt{ImplicitAtlas.Full.SA}，所有名称经该 import 已可见，故不发 export）；
+    \texttt{Impl/Full/SA/SectionComparison/Basic.lean} 经主线投影按名转发 SA08A 的两项，并记录锁定 target 的两条解读；
+    本笔记。
+\end{itemize}
+红线全部遵守：无反向引用验收目标文件，无禁用词，未改动既有 Specs 与验收目标，无 trivial 占位。
+
+\section*{1. 合取清单：\texttt{SteenrodAndComparison} 的七项}
+
+SA08B 定义（右嵌套，\texttt{h : SteenrodAndComparison}）：
+\[
+\texttt{SteenrodAndComparison} \;:=\;
+S_1 \wedge S_2 \wedge S_3 \wedge S_4 \wedge S_5 \wedge
+\bigl(\texttt{NeighborhoodShadowStatement} \wedge \texttt{SectionComparisonSummary} \wedge \texttt{KernelSignSummary}\bigr).
+\]
+前六项的投影 \texttt{h.1}, \texttt{h.2.1}, \texttt{h.2.2.1}, \texttt{h.2.2.2.1}, \texttt{h.2.2.2.2.1},
+\texttt{h.2.2.2.2.2} 保持原义；SA08A 的两项按右嵌套末项规则追加在第六项内部，于是
+\texttt{h.2.2.2.2.2.2.1} 为 \texttt{SectionComparisonSummary}，\texttt{h.2.2.2.2.2.2.2} 为 \texttt{KernelSignSummary}。
+每个叶子都是对应卡片陈述对其\textbf{自身参数}的全称闭包：不增、不减、不重排任何前提；所有存在性陈述
+（比较映射、提升、符号函数）都在结论侧。
+
+\begin{longtable}{p{0.8cm}p{5.2cm}p{1.6cm}p{8.2cm}}
+\hline
+项 & Lean 名称 & 来源卡 & Pardon / 路线图出处 \\
+\hline
+\endhead
+$S_1$ & \texttt{SteenrodModelStatement} & SA03/SA04 & A.9.1–A.9.8 刚性 Čech 模型、A.9.9–A.9.10 分拆神经、A.9.11 Steenrod 链复形与有限 CW 识别；有理系数 \\
+$S_2$ & \texttt{DerivedDualityStatement} & SA05 & Def. A.9.11、Lemma A.9.12：\texttt{DualSetupExistsStatement}、\texttt{LemmaA912Statement}、\texttt{PairSetupExistsStatement} 与闭对版本 \texttt{RelativeDualityStatement}（(A.9.17)）；虚拟输入 \texttt{VirtualInputStatement} \\
+$S_3$ & \texttt{VirtualClassLiftStatement} & SA05 & Def. 5.4.2、(5.1.1)、Remark 5.4.1：\texttt{VirtualClassStatement}、\texttt{ProjectionStatement}、\texttt{Remark541Statement} \\
+$S_4$ & \texttt{LiftedInvarianceStatement} & SA05 & §5.2.1–5.2.6 提升到 Steenrod 虚类：\texttt{IndependenceStatement}、\texttt{LiftedSubatlasStatement}、\texttt{LiftedShrinkStatement}、\texttt{ClassNaturalityStatement}、\texttt{ClassAdditivityStatement}、\texttt{DisjointUnionVirtualStatement}、\texttt{LiftedBoundaryStatement}、\texttt{CoefficientChangeStatement} \\
+$S_5$ & \texttt{SectionEulerSummary} & SA06 & §5.3.1–5.3.4：\texttt{CanonicalOrientationStatement}、\texttt{SmoothEulerClassStatement}、\texttt{VirtualEulerDataStatement}、\texttt{VirtualHomotopyStatement}、\texttt{VirtualEulerSignStatement} \\
+$S_{6a}$ & \texttt{NeighborhoodShadowStatement} & SA07 & (5.0.1)–(5.0.2) \\
+$S_{6b}$ & \texttt{SectionComparisonSummary} & SA08A & §5.4.2 的提升与 Prop. 5.3.4 的比较；路线图 §7（见第 2 节） \\
+$S_{6c}$ & \texttt{KernelSignSummary} & SA08A & §5.3.1、§5.4.2、Prop. 5.3.4：核基在前的 \texttt{VFC.kernelSign} 与典范定向的识别 \\
+\hline
+\end{longtable}
+
+\section*{2. \texttt{SectionAgreement}：定义、出处与解读}
+
+固定上游 virtual-fundamental-class（修订 212）的对象：$B$ 为紧致 Hausdorff 第二可数无边界 $n$ 维光滑流形，
+$E \to B$ 为光滑实秩 $r$ 实向量丛，定向 $o_B$（切丛）与 $o_E$，截面 $s : \texttt{VFC.Sec}\ n\ r\ E$，次数 $d$（截面情形 $d + r = n$），
+零 locus $Z := \texttt{VFC.zeros}\ s$。识别 VFC 核基在前的符号 \texttt{VFC.kernelSign} 与 SA06 的定向；平凡化对偶定向后，
+令 $z$ 为由 SA05 的实际虚类 $[s_*]$ 提升所得的\textbf{同一个}有理 Steenrod 类，$z : \texttt{SteenrodH}\ \mathbb{Q}\ Z\ (d : \mathbb{Z})$。
+
+\textbf{定义}（主线 \texttt{SectionComparisonCore.lean}，与锁定 target 逐字一致，由 \texttt{Iff.rfl} 闭合）：
+\[
+\texttt{SectionAgreement}\ o_B\ o_E\ s\ d\ z \iff
+\exists v : \texttt{VFC.LocalClass}\ d\ Z,\;
+\texttt{IsWindowShadow}\ d\ Z\ z\ v
+\wedge \texttt{VFC.realizes}\ o_B\ o_E\ s\ v
+\wedge \forall w,\ \texttt{VFC.realizes}\ o_B\ o_E\ s\ w \Rightarrow v = w \wedge \texttt{VFC.ambient}\ s\ v = \texttt{VFC.ambient}\ s\ w .
+\]
+读法：
+\begin{enumerate}
+  \item \texttt{IsWindowShadow d Z z v}：$v$ 是 Steenrod 类 $z$ 的窗口影子——Steenrod 虚类（Pardon 的相对 Steenrod 虚类，系数在定向层 $o_S$ 的局部模型中，Def. 5.4.2）与扰动邻域类的局部比较；
+  \item \texttt{VFC.realizes oB oE s v}：$v$ 逐邻域实现虚基本类，须对每个局部化扰动与每个 fundamental 代表成立；
+  \item 唯一性与环境类一致性：实现类唯一，且 $\texttt{VFC.ambient}\ s\ v$ 等于任一实现类的环境类（接 \texttt{VFC.neighborhood\_class} 的唯一性、\texttt{regular\_reduction} 与 \texttt{VFC.ambient}）。
+\end{enumerate}
+本卡 Impl 给出它的两条解读：\texttt{sectionAgreement\_iff}（同上展开）与
+\texttt{existsUnique\_realizes\_of\_sectionAgreement}（$\texttt{SectionAgreement} \Rightarrow \exists!\ v,\ \texttt{VFC.realizes}\ o_B\ o_E\ s\ v$）。
+
+\textbf{出处与边界}：Pardon §5.3（Euler 公式 5.3.1–5.3.4：典范定向、光滑 Euler 类、虚 Euler 数据、虚同伦与符号）
+与 §5.4（Def. 5.4.2 的提升及其下的 5.2.1–6 与 5.3.4）。逐邻域的 Steenrod--扰动比较本身是\textbf{路线图 §7 的扩展}
+（$\texttt{neighborhoodShadow}([S]^{\mathrm{vir}}) = [S]^{\mathrm{vir}}_{\mathrm{pert}}$），区别于 Pardon 的原文结论：
+因此只陈述、不假设比较成立，也不把 $z$ 定义成扰动类；$n < r$ 时单列上游 \texttt{negativeTheorem}，不把负次数截成 0。
+
+\textbf{量词形状}（\texttt{SectionComparisonSummary}，供 XP03 展开核对）：
+\[
+\forall B\,[\texttt{TopologicalSpace}]\,[\texttt{T2Space}]\,\forall (n\,r)\,
+[\texttt{ChartedSpace (Rn n) B}]\,[\texttt{IsManifold} \infty B]\,\forall E\,[8\ \text{个实例}]\,
+\forall (o_B)\,(o_E)\,(\iota)\,[\texttt{DecidableEq}]\,[\texttt{Fintype}]\,(s)\,
+[\texttt{CompactSpace (zeros s)}]\,(\mathfrak A : \texttt{SectionDataAtlas}\ s\ \iota)\,
+[\texttt{CompactSpace}(\mathfrak A.\texttt{toGA.boundary})],
+\]
+结论 \texttt{SectionComparisonStatement oB oE s}$\,\mathfrak A$：对所有允许的图册选择成立。
+\texttt{KernelSignSummary} 为全命名参数。
+
+\section*{3. 与 TERMINAL / XP03 的衔接}
+
+\begin{itemize}
+  \item 终极卡只需 \texttt{import ImplicitAtlas.Specs.Full.SA.SectionComparison}（即本卡的 Specs 汇点）即同时获得
+    \texttt{SteenrodAndComparison}（SA 组总验收陈述）、\texttt{SectionAgreement} 与全部 SA 名称；两子卡 Specs 同在
+    \texttt{ImplicitAtlas.Full.SA}，无需也不发 export。
+  \item 按名引用各项时用主线投影 \texttt{Impl/Full/SA/SteenrodAndComparisonStatement/Basic.lean}
+    （\texttt{steenrodModel}、\texttt{derivedDuality}、\texttt{virtualClassLift}、\texttt{liftedInvariance}、\texttt{sectionEuler}、
+    \texttt{neighborhoodShadow}、\texttt{neighborhoodShadowStatement}、\texttt{sectionComparison}、\texttt{kernelSign} 及叶子）；
+    本卡 \texttt{Impl/Full/SA/SectionComparison/Basic.lean}（命名空间 \texttt{ImplicitAtlas.Full.SA.SectionComparison}）提供
+    \texttt{sectionComparisonOf}、\texttt{kernelSignOf}（上述两投影的转发，不重证）、\texttt{sectionAgreement\_iff}、
+    \texttt{existsUnique\_realizes\_of\_sectionAgreement}。
+  \item XP03 展开核对：按第 1 节表逐项核对量词与出处；第 2 节给出 \texttt{SectionAgreement} 的三条解读与量词形状。
+\end{itemize}
+
+\section*{4. 交付文件}
+\begin{itemize}
+  \item \texttt{src/ImplicitAtlas/Specs/Full/SA/SectionComparison.lean}（SA 组汇点）；
+  \item \texttt{src/ImplicitAtlas/Impl/Full/SA/SectionComparison/Basic.lean}（转发与两条解读）；
+  \item \texttt{notes/SA08.tex}（本文）。
+\end{itemize}
+
+\end{document}
