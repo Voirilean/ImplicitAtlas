@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{enumitem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+\newcommand{\Mbar}{\overline{\mathcal M}}
+\newcommand{\J}{\mathcal J}
+\newcommand{\vir}{\mathrm{vir}}
+\newcommand{\HH}{\check H}
+\newcommand{\ob}{\mathbf o}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{GW08B \textperiodcentered{} Lemma 9.3.2: the parameterised moduli space and its implicit atlas with boundary \code{JPath}}
+\author{Voirilean card implicit-atlas:GW08B (SPEC)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope and deliverables}
+
+Card \code{implicit-atlas:GW08B} is a \emph{SPEC} card split off the GW08 card (Pardon \emph{Implicit atlas with boundary}, \S9.3, pp.~98--100).
+It owns exactly two files:
+\begin{itemize}[nosep]
+  \item \code{src/ImplicitAtlas/Specs/Full/GW/JPath.lean} --- the definitions \code{jPathTimeZero}, \code{jPathTimeOne},
+    \code{ParameterizedStableMapSpace}, \code{jPathSpace}, \code{jPathPt}, \code{jPathEndIncl}, \code{jPathEndIncl\_apply},
+    \code{JPathAtlasData}, \code{JPathAtlasStatement};
+  \item \code{notes/GW08B.tex} --- these notes.
+\end{itemize}
+The locked target \code{src/Targets/GW08B.lean} (three examples) is unchanged and compiles against the file.
+The sibling card GW08C (\code{GromovWittenStatement}) combines \code{JPathAtlasStatement} with GW08A's \code{GWClassData}
+(Def.~9.3.1) into the $J$-independence of the Gromov--Witten classes; this card only states the \emph{atlas part} of Lemma~9.3.2.
+Nothing is proved here: every mathematical assertion is an existential \code{Prop} to be discharged by later cards, and no atlas,
+gluing, orientation or virtual class is \emph{assumed} as a hypothesis.
+
+\section*{1. Statement of Lemma 9.3.2 (Pardon, pp.~99--100)}
+
+Fix $X$ compact symplectic with $\omega$-tame almost complex structures, $\beta\in H_2(X;\Z)$, $g,n$ with $2g-2+n\ge 0$.
+For a continuous path $\J_{[0,1]}=(J_t)_{t\in[0,1]}$ of $\omega$-tame structures let
+\[
+  \Mbar^\beta_{g,n}(X,\J_{[0,1]}):=\bigcup_{t\in[0,1]}\Mbar^\beta_{g,n}(X,J_t)\times\{t\},
+\qquad
+  \partial\Mbar^\beta_{g,n}(X,\J_{[0,1]}):=\Mbar^\beta_{g,n}(X,J_0)\sqcup\Mbar^\beta_{g,n}(X,J_1).
+\]
+\begin{quote}
+\textbf{Lemma 9.3.2.} \emph{The construction from \S9.2 gives an implicit atlas with boundary $A^{\mathrm{GW}}$ on
+$\Mbar^\beta_{g,n}(X,\J_{[0,1]})$ whose restriction to $\partial\Mbar^\beta_{g,n}(X,\J_{[0,1]})$ agrees with $A^{\mathrm{GW}}$ on these
+spaces. Hence it follows using Lemmas 5.2.3 and 5.2.5 that $[\Mbar(X,J_0)]_\vir=[\Mbar(X,J_1)]_\vir$ in
+$\HH^\bullet(\Mbar(X,\J_{[0,1]}))^\vee$, which is enough.}
+\end{quote}
+``Enough'' refers to Def.~9.3.1: $\mathrm{GW}^\beta_{g,n}(X)\in H_\bullet(\Mbar_{g,n}\times X^n)$ is the pushforward of
+$[\Mbar^\beta_{g,n}(X,J)]_\vir$ under the tautological map, and the evaluation map on $\Mbar(X,\J_{[0,1]})$ restricts to the
+evaluation maps on the two ends, so the equality of end classes in $\Mbar(X,\J_{[0,1]})$ yields
+$\mathrm{GW}^\beta_{g,n}(X;\J_0)=\mathrm{GW}^\beta_{g,n}(X;\J_1)$, the $J$-independence (independence of $\omega$-tame structure).
+
+\section*{2. The virtual dimension convention (important)}
+
+By (9.2.4) the virtual dimension of $\Mbar^\beta_{g,n}(X,J)$ for a \emph{fixed} $J$ is
+\[
+  e \;=\; \dim\Mbar_{g,n} + (1-g)\dim X + 2\langle c_1(X),\beta\rangle
+  \;=\; \code{gwDegree\ g\ n\ (finrank\ \R\ E)\ c}\quad\text{(GW08A).}
+\]
+The space $\Mbar^\beta_{g,n}(X,\J_{[0,1]})$ is a family over $[0,1]$: locally it is a product of a chart of $\Mbar(X,J_t)$ with an
+interval of $t$'s, so its implicit atlas has virtual dimension $e+1$, the parameter contributing one dimension; its boundary
+atlas lives on the two ends and has virtual dimension $e$ --- which is exactly why its restriction \emph{agrees with
+$A^{\mathrm{GW}}$} (an atlas of virtual dimension $e$) on each end. Consequently
+\[
+  [\Mbar(X,\J_{[0,1]})]_\vir\in\HH^{e+1}(\Mbar(X,\J_{[0,1]})\ \mathrm{rel}\ \partial)^{*\!},
+  \qquad
+  [\partial\Mbar(X,\J_{[0,1]})]_\vir\in\HH^{e}(\partial\Mbar(X,\J_{[0,1]}))^{*\!},
+  \qquad
+  [\Mbar(X,J_i)]_\vir\in\HH^{e}(\Mbar(X,J_i))^{*\!}.
+\]
+In the Lean statement the integer parameter \code{d} \emph{is} $e$: it is the degree of the end classes and of the pullbacks
+\code{pull$_0$, pull$_1$ : CechH G$_i$ d -> W$_i$} in the locked target. The parameterised atlas is therefore declared as
+\code{GA.Atlas (jPathSpace p $\beta$ g n) $\iota$ (d + 1)}, the middle class \code{v} in degree \code{d + 1}, the boundary class
+\code{w} in degree \code{d + 1 - 1} (the degree produced by \code{GA.boundaryAtlas}), and the end classes are obtained from \code{v}
+along linear maps \code{j$_i$ : W$_i$ -> compactCechH (orientationComplex O A.boundary) (d + 1)}.
+
+\subsection*{2.1 Record of the change relative to the splitter's draft}
+The splitter's type--checked draft (parent session \code{0594f409-\dots}, job \code{7ec9b7f1} PASSED) declared
+\code{A : GA.Atlas \_\_ $\iota$ d}, \code{v} in degree \code{d}, \code{w} in degree \code{d - 1} and \code{j$_i$} into degree \code{d}.
+With $d=e$ forced by the locked target and by GW08C (which passes \code{d := gwDegree g n (finrank $\R$ E) c} and GW08A pullbacks in
+degree $e$), that would give the boundary atlas virtual dimension $e-1$ while each end carries $A^{\mathrm{GW}}$ of virtual
+dimension $e$. This contradicts ``agrees with $A^{\mathrm{GW}}$ on these spaces'' and Lemma~5.2.3 (the two sides of
+$[\partial X]_\vir=[X]_\vir\oplus[Y]_\vir$ would live in different degrees); it is also unprovable in the mainline formalisation
+because \code{GA.LocalProjection} pins the regular locus of an atlas of virtual dimension $d$ to be $d+\dim E_I$ dimensional.
+The correction is confined to \code{JPathAtlasData} and is equivalent in spirit to the draft (the same witnesses, shifted by one);
+the signature of \code{JPathAtlasStatement}, hence the locked target and GW08C, is unchanged. No mainline API drift was
+encountered (imports GW07 \code{AtlasCoverage} and VA \code{VirtualFunctional} compile as on the mainline).
+
+\section*{3. Item--by--item alignment with Pardon}
+
+\subsection*{3.1 The parameterised space (pp.~99--100; Def.~9.1.3)}
+\begin{itemize}[nosep]
+  \item \code{ParameterizedStableMapSpace p $\beta$ g n := $\Sigma$ s : Set.Icc 0 1, StableMapSpace (p.value s) $\beta$ g n}
+    is $\bigcup_t\Mbar^\beta_{g,n}(X,J_t)\times\{t\}$, with \code{StableMapSpace (p.value s) $\beta$ g n} the GW03/GW07 stable-map space
+    for the structure $J_s=\code{p.value\ s}$ (Def.~9.1.3). The path \code{p : TamePath M} is GW01's continuous path of $\omega$-tame structures.
+  \item \code{jPathSpace} is the \code{Shrink} (small model) of the parameterised space; implicit atlases are stated on small spaces
+    (GW07 \code{ChartSpace}), so a smallness hypothesis \code{[Small.\{0\} (ParameterizedStableMapSpace p $\beta$ g n)]} is part of the
+    statement. This is a set--theoretic technicality (Pardon footnote on rigidifying data); \code{jPathPt} is the canonical bijection.
+  \item \code{jPathEndIncl p $\beta$ g n s x = $\langle s, x\rangle$} is the inclusion of the fibre over $s$; for $s=0,1$
+    (\code{jPathTimeZero}, \code{jPathTimeOne}) these are the two ends. \code{jPathEndIncl\_apply} is \code{rfl} (target example 1);
+    \code{p.value jPathTimeOne : TameJ M} is $J_1$ (target example 3).
+\end{itemize}
+
+\subsection*{3.2 Topology and atlas with boundary (\S4.4; the construction of \S9.2 ``with parameters'')}
+\begin{itemize}[nosep]
+  \item \code{JPathAtlasStatement} existentially provides a topology \code{t} on \code{jPathSpace} that is compact and Hausdorff
+    (\code{CompactSpace}, \code{T2Space}). Pardon: $\Mbar^\beta_{g,n}(X,\J_{[0,1]})$ is compact Hausdorff (Gromov compactness for the
+    family, the path being continuous in $t$; for fixed $J$ this is Def.~9.1.3's ``well--known''). The topology is not prescribed:
+    its existence and its compatibility with the Gromov topologies of the ends is what the lemma asserts.
+  \item \code{A : GA.Atlas (jPathSpace p $\beta$ g n) $\iota$ (d + 1)} with a finite index set $\iota$ (\code{Fintype}, \code{DecidableEq})
+    and \code{hb : BoundaryRestrictionValid A} is ``the construction from \S9.2 gives an implicit atlas with boundary $A^{\mathrm{GW}}$''
+    (\S4.4: an atlas with boundary on $(X,\partial X)$ is an atlas on $X$ whose restriction to $\partial X$ is an atlas with
+    \emph{empty} boundary; \code{GA.boundaryAtlas A hb} is this restriction, of virtual dimension $d+1-1=d$).
+  \item \code{A.boundary = \{y | time y = 0 $\vee$ time y = 1\}}: the boundary of the parameterised space is exactly the two ends
+    (Pardon's definition of $\partial\Mbar(X,\J_{[0,1]})$ above).
+  \item \code{IsClopen \{y $\in$ A.boundary | time y = 0\}}: the initial end is clopen in the boundary. The two ends are disjoint and
+    union to the boundary, so this is the decomposition $\partial X=X\sqcup Y$ of Lemma~5.2.3 and the two clopen pieces $P$, $Q=P^c$
+    required by \code{VA.CobordismStatement} (Remark~5.2.7).
+\end{itemize}
+
+\subsection*{3.3 End topologies and continuity (``agrees with $A^{\mathrm{GW}}$ on these spaces'')}
+\code{JPathAtlasData} existentially provides topologies \code{t$_0$}, \code{t$_1$} on the two end fibres
+\code{StableMapSpace (p.value jPathTimeZero/One) $\beta$ g n} and asserts that
+\code{(jPathPt).symm $\circ$ jPathEndIncl} is continuous from each end into \code{(jPathSpace, t)}. The end fibres are the spaces
+on which GW08A's $A^{\mathrm{GW}}$ and $[\Mbar(X,J_i)]_\vir$ live (GW03 \code{StableMapTopologyStatement} provides their Gromov
+topologies); continuity of the end inclusions is what makes the pushforward of an end class to the parameterised space meaningful
+(Lemma~5.2.5 applied to the two inclusions).
+
+\subsection*{3.4 Orientation and virtual classes (Prop.~9.2.6, Theorem~9.2.10 with parameters; Def.~5.1.1)}
+\begin{itemize}[nosep]
+  \item \code{hO : UnitsAt A.lab $\Q$}, \code{O : OrientationSystem \_\ $\Q$} with \code{GA.IsOrientation A $\Q$ O}: Prop.~9.2.6(i)--(ii)
+    --- the orientation sheaf of $A^{\mathrm{GW}}$ is (virtually) orientable and the atlas is oriented by a choice of orientation system.
+  \item \code{e : ChartIdentification A $\Q$ O}, \code{he : CompatibleIdentification A $\Q$ O e}: Prop.~9.2.6(iii) --- the canonical
+    identification of the orientation local system with the one induced by the charts (Theorem~4.3.4, oriented comparison),
+    compatibly with the cocycles. Likewise \code{Obd, eb, heb} for the boundary atlas.
+  \item \code{v : compactCechH (orientationComplex O A.boundary) (d+1) -> $[\Q]$ $\Q$} with \code{VA.IsVFCWith A $\Q$ hO O e v}:
+    the virtual class $[\Mbar(X,\J_{[0,1]})]_\vir$ of Def.~5.1.1, a linear functional on
+    $\HH^{e+1}(\Mbar(X,\J_{[0,1]})\ \mathrm{rel}\ \partial;\ob\ \mathrm{rel}\ \partial)$ (\code{orientationComplex O B} is the complex of
+    compact orientation sections vanishing on $B$; $B=\partial X$ gives $\ob_{X\mathrm{\ rel}\ \partial}$, cf.~(4.4.1)--(4.4.2)).
+    Existence with parameters is Theorem~9.2.10 applied to the family.
+  \item \code{w : compactCechH (orientationComplex Obd (boundaryAtlas A hb).boundary) (d+1-1) -> $\Q$} with
+    \code{VA.IsVFCWith (boundaryAtlas A hb) $\Q$ hO Obd eb w}: the boundary virtual class $[\partial\Mbar(X,\J_{[0,1]})]_\vir\in
+    \HH^{e}(\partial\Mbar(X,\J_{[0,1]}))^{*\!}$ (the boundary atlas has empty boundary, so its relative complex is the absolute one).
+\end{itemize}
+
+\subsection*{3.5 Cobordism relation (Remark~5.2.7; Lemmas 5.2.3, 5.2.4, 5.2.5; \S4.4)}
+\code{VA.CobordismStatement A $\Q$ hO O hb Obd e he eb heb} asserts, for every clopen $P\subseteq\partial X$ with complement $Q$ to which
+the boundary of the boundary atlas is disjoint, that the classes of the two pieces push forward to \emph{opposite} classes on $X$:
+$w(a_P|_{\partial})=-w(a_Q|_{\partial})$. In our situation $P$ = the initial end, $Q$ = the terminal end. Its content is
+Lemma~5.2.3 ($[X\sqcup Y]_\vir=[X]_\vir\oplus[Y]_\vir$: the boundary class splits over the clopen decomposition, same index set and
+virtual dimension $d$), Lemma~5.2.4 ($\delta^\vee[X]_\vir=[\partial X]_\vir$, with $\delta$ the connecting homomorphism of the
+virtual long exact sequence (4.4.1) of the pair $(X,\partial X)$, compatible with the classical one by Prop.~4.4.2) and Lemma~5.2.5
+($i_*[\partial X]_\vir=0$ for $i:\partial X\to X$, \code{VA.BoundaryPushZeroStatement}). Together they are precisely what
+Lemma~9.3.2 invokes: ``using Lemmas 5.2.3 and 5.2.5''.
+
+\subsection*{3.6 End classes as restrictions of the middle class (Lemma~5.2.3 + 5.2.4)}
+\code{j$_0$ : W$_0$ -> compactCechH (orientationComplex O A.boundary) (d+1)}, \code{j$_1$ : W$_1$ -> \dots} with
+\code{v$_0$ = v $\circ$ j$_0$}, \code{v$_1$ = v $\circ$ j$_1$}. Here \code{(W$_i$, v$_i$)} is GW08A's virtual class of the $i$-th end
+(\code{GWClassData.v : compactCechH (orientationComplex O$_i$ A$_i$.boundary) e -> $\Q$}). The identities encode
+$[\Mbar(X,J_i)]_\vir=[\Mbar(X,\J_{[0,1]})]_\vir\circ\delta\circ(\text{incl}_i)_*$, i.e. the $i$-th component of
+$\delta^\vee[\Mbar(X,\J_{[0,1]})]_\vir=[\partial\Mbar]_\vir=[\Mbar(X,J_0)]_\vir\oplus[\Mbar(X,J_1)]_\vir$ (Lemma~5.2.4 then 5.2.3).
+This is the sense in which the restriction of the parameterised atlas ``agrees with $A^{\mathrm{GW}}$'' on the ends at the level of
+virtual classes; the literal identification of atlases is an implementation matter recorded for later cards (\S4).
+
+\subsection*{3.7 Conclusion on $Y$ (Def.~9.3.1)}
+With \code{Y} compact Hausdorff (GW08C takes $Y=\Mbar_{g,n}\times X^n$), presheaves \code{G$_0$, G$_1$ : KPresheaf Y} identified by
+\code{hGG : G$_0$ = G$_1$} (in GW08C both are \code{constKPresheaf Y}) and pullbacks \code{pull$_i$ : CechH G$_i$ d -> W$_i$},
+\code{JPathAtlasData} concludes
+\code{cast (congrArg (\dots) hGG.symm) (v$_1$ $\circ$ pull$_1$) = v$_0$ $\circ$ pull$_0$}, i.e.
+$\mathrm{GW}^\beta_{g,n}(X;\J_1)=\mathrm{GW}^\beta_{g,n}(X;\J_0)$ in $\HH^\bullet(Y;\Q)^\vee$: the Gromov--Witten classes of Def.~9.3.1
+are independent of the $\omega$-tame structure. The \code{cast} is the trivial transport along the identification of presheaves; the
+coefficients are rational, as everywhere in the project. No Kontsevich--Manin axioms are involved.
+
+\section*{4. Hints for XP03 and for the GW follow--up cards}
+
+\begin{itemize}[nosep]
+  \item \textbf{Degree bookkeeping.} Any card consuming \code{JPathAtlasStatement} must pass $d=e=\code{gwDegree\ g\ n\ (finrank\ \R\ E)\ c}$
+    (degree of the end classes and of the pullbacks); the atlas inside has virtual dimension $d+1$ and the boundary atlas $d$. WT01, which
+    uses (9.2.4) for the signed target, must use $d$ (not $d+1$) for the end classes and the pushed--forward GW class.
+  \item \textbf{GW08C.} Its docstrings describe the parameterised atlas as being ``of degree (9.2.4)''; the accurate wording is
+    ``virtual dimension (9.2.4) $+\,1$''. This is documentation only; \code{JPathConclusion} compiles unchanged (verified by checking the
+    target examples of GW08B through \code{JPath}).
+  \item \textbf{XP03 cross--check.} \code{JPathAtlasStatement} is a pure existential with non--empty, satisfiable witnesses intended:
+    XP03 should expand it with GW08A's \code{GWClassData} on both ends and verify (i) that the end topologies \code{t$_i$} are the Gromov
+    topologies used by GW08A's $A^{\mathrm{GW}}_i$ (continuity of the end inclusions is then the topological input to Lemma~5.2.5);
+    (ii) that the boundary atlas \code{GA.boundaryAtlas A hb} with \code{Obd} is identified with $A^{\mathrm{GW}}_0\sqcup A^{\mathrm{GW}}_1$
+    (the present statement only relates them through the classes, \S3.6); (iii) that $Y=\Mbar_{g,n}\times X^n$ with
+    \code{constKPresheaf} identifies \code{pull$_i$} with the pushforward under the tautological/evaluation maps of Def.~9.3.1.
+  \item \textbf{Implementation cards.} The witnesses to construct are: the compact Hausdorff Gromov topology on the family (uniform
+    Gromov compactness along the continuous path $t\mapsto J_t$), the \S9.2 atlas construction with parameters (charts
+    $T\times$ an interval of $t$'s, obstruction bundles varying continuously in $t$; the boundary chart is the end chart with the
+    half--space $\R_{\ge0}$ factor removed), Prop.~9.2.6 with parameters for \code{O}, \code{e}, \code{he}, and Theorem~9.2.10 for \code{v},
+    \code{w}; the cobordism relation then comes from VA (Remark~5.2.7) and \code{j$_i$} from the connecting homomorphism of \S4.4.
+\end{itemize}
+
+\section*{5. Verification record}
+\begin{itemize}[nosep]
+  \item \code{check --kind SOURCE}: PASSED (993 Lean files).
+  \item \code{check --kind LEAN --path src/ImplicitAtlas/Specs/Full/GW/JPath.lean}: job \code{92309dde}, state PASSED, no error or warning
+    from the file (only pre--existing linter warnings of mainline VA files).
+  \item Locked target examples checked through a scratch copy (\code{scratch/GW08BTargetTest.lean}, verbatim \code{targetCode}, no
+    \code{Targets} import): job \code{31687c65}, state PASSED, \code{Built ImplicitAtlas.Specs.Full.GW.JPath}.
+  \item Red lines: no \code{sorry}/\code{admit}/\code{axiom}/\code{native\_decide}/\code{implemented\_by}/\code{unsafe}; no \code{Targets}
+    import; no existing \code{Specs}/\code{Targets} modified; no atlas, gluing or orientation assumed; no upgrade to Kontsevich--Manin.
+\end{itemize}
+
+\end{document}
