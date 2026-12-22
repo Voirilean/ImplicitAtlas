@@ -1,0 +1,239 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{lean}{Lean statement}
+
+\title{XP01 -- General comparison: from an atlas with groups to the virtual class functional}
+\author{Card implicit-atlas:XP01 (SPEC)}
+\date{Pardon, \emph{Implicit atlases and virtual fundamental classes}, arXiv:1309.2370v6,
+  \S\S4.1--4.4, 5.1.1, A.5.4 (pp.~34--43, 124--125)}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope and deliverables}
+
+This card only \emph{states} closed propositions and proves their unfolding laws. Nothing is
+assumed; the propositions are premises that the sink card XP03
+(\texttt{ImplicitAtlas.Full.XP.ProjectTheorem}) will consume. The deliverables are
+\begin{itemize}
+  \item \texttt{src/ImplicitAtlas/Specs/Full/XP/GeneralComparison.lean}: the four closed
+    statements \texttt{pureComparisonAll}, \texttt{atlasAndLine},
+    \texttt{absoluteAndRelative}, \texttt{universalFunctional} and their conjunction
+    \texttt{GeneralComparison : Prop};
+  \item \texttt{src/ImplicitAtlas/Impl/Full/XP/GeneralComparison/Basic.lean}: projections of
+    \texttt{GeneralComparison}, component forms, the closed form of Definition~5.1.1 and the
+    derivation of the first conjuncts of the conjuncts C4 and C7 of \texttt{VA.VirtualCycle}.
+\end{itemize}
+All four definitions are copied verbatim from the right-hand sides of the locked target
+\texttt{src/Targets/XP01.lean}, so that the target's four \texttt{Iff.rfl} examples hold by
+definitional unfolding. No target file is imported and no existing \texttt{Specs}/
+\texttt{Targets} file was modified.
+
+\section*{1. The four universal statements}
+
+\subsection*{1.1. \texttt{pureComparisonAll} -- Proposition A.5.4, p.~124--125}
+
+\textbf{Paper.} Proposition A.5.4: for every pure homotopy K-sheaf $\mathcal F^\bullet$ there
+is a canonical isomorphism $H^\bullet\mathcal F^\bullet(X)=\check H^\bullet(X;\mathcal H^0\mathcal F^\bullet)$
+\,(A.5.1); more generally (A.5.2) for a complex of pure homotopy K-sheaves. The proof
+(p.~125) composes A.4.14, Lemma A.4.12 and Proposition A.4.18. Theorem 4.3.4 (p.~39) is
+proved from it (\emph{``By Proposition A.5.4, this is a consequence of Proposition 4.3.3''}),
+and the isomorphisms (4.0.1)--(4.0.2) of \S4.0 \emph{``follow from Proposition A.5.4''}
+(p.~34). Lemma 4.3.2 (p.~38) identifies the local isomorphisms with Poincar\'e duality, which
+is where A.6 (p.~125 ff.) enters.
+
+\textbf{Lean.}
+\begin{lean}
+$\mathtt{pureComparisonAll}:\Prop :=
+\forall (R : \mathrm{Type})\,[\mathrm{CommRing}\,R]\,(X : \mathrm{Type})\,[\mathrm{TopologicalSpace}\,X]\,
+[\mathrm{CompactSpace}\,X]\,[\mathrm{T2Space}\,X],\ \mathtt{HA.pureComparisonClaim}\,R\,X$,
+\end{lean}
+where \texttt{HA.pureComparisonClaim R X} is the HA08 statement
+$\forall F : \mathtt{KComplex}\,R\,X,\ \mathtt{pureK}\,F \to \mathtt{comparison}\,F$
+(\texttt{Specs/Full/HA/PureDiagramGluing.lean}, l.~33), i.e.\ (A.5.1) for an \emph{arbitrary}
+commutative ring $R$ and an arbitrary compact Hausdorff space. The universal quantifier over
+$R$ is the one of Appendix A (coefficients are a fixed but arbitrary ring; compare
+Definition~4.1.2 \emph{``independent of the ring $R$''} and the normalization factors
+$(\#\Gamma_J\setminus J')^{-1}$ of Definition~4.2.6, which only make sense once $R$ is
+arbitrary). Component forms: \texttt{pureComparisonAll.claim},
+\texttt{pureComparisonAll.comparison}.
+
+\subsection*{1.2. \texttt{atlasAndLine} -- Definitions 4.1.2--4.1.3 and 5.1.1 for an
+arbitrary atlas}
+
+\textbf{Paper.} Definition 5.1.1 (p.~41) begins \emph{``Let $X$ be a space with locally
+orientable implicit atlas $\mathcal A$ of dimension $d$ with boundary [$\dots$] and let
+$\mathcal B\subseteq\mathcal A$ be a finite subatlas (exists by compactness)''}. The virtual
+orientation sheaf $o_{X,\mathcal A}$ is Definition 4.1.3 (p.~35): a locally constant sheaf of
+rank-one $R$-modules with $\Gamma_I$-equivariant isomorphisms
+$\psi^*_{\varnothing I}o_{X,\mathcal A}\cong o_{X^{\mathrm{reg}}_I}\otimes o^\vee_{E_I}$,
+unique up to unique isomorphism; local orientability is Definition 4.1.2 (p.~34) and is
+\emph{``independent of the ring $R$ (due to $\#\Gamma_\alpha$ invertible in $R$)''}.
+
+\textbf{Lean.}
+\begin{lean}
+$\mathtt{atlasAndLine}:\Prop :=
+\forall (X)\,[\dots]\,(\iota : \mathrm{Type})\,[\mathrm{DecidableEq}\,\iota]\,(d : \mathbb Z)\,
+(A : \mathtt{GA.Atlas}\,X\,\iota\,d),\
+\mathtt{GA.FiniteSubatlasExists}\,A \wedge \forall (R : \mathrm{Type})\,[\mathrm{CommRing}\,R],\ \mathtt{GA.OrientationExists}\,A\,R$.
+\end{lean}
+No finiteness of $\iota$, no condition on the groups: this is the \emph{``any atlas''} clause.
+\texttt{GA.FiniteSubatlasExists A} is $\exists S : \mathrm{Finset}\,\iota$,
+\texttt{GA.IsSubatlas A $\uparrow$S} (\texttt{GA/Restriction.lean}, l.~76--80) -- the
+\emph{``exists by compactness''} of 5.1.1; it is in fact already proved on the main line
+(\texttt{Impl/Full/GA/Restriction/Subatlas.lean}), which is harmless for a statement.
+\texttt{GA.OrientationExists A R} is \texttt{GA.UnitsAt A.lab R $\to$ GA.LocallyOrientable A $\to$
+$\exists$ O : OrientationSystem X R, IsOrientation A R O}
+(\texttt{GA/OrientationExistence.lean}), and
+\texttt{IsOrientation A R O $:=$ $\exists$ e : OrientationIdentification A R O,
+CompatibleIdentification A R O e} (\texttt{GA/OrientationDescent.lean}, l.~41--47): the
+sheaf of Definition 4.1.3 together with its identifications $\psi^*_{\varnothing I}o_X\cong
+o_{X_I}\otimes o^\vee_{E_I}$, equivariant under the stabilizers of Definition 4.1.2.
+\texttt{GA.UnitsAt A.lab R} is exactly \emph{$\#\Gamma_\alpha$ invertible in $R$}.
+Component forms: \texttt{atlasAndLine.finiteSubatlas}, \texttt{atlasAndLine.orientationExists},
+\texttt{atlasAndLine.identification} (exist $O$ and a compatible $e$).
+
+\subsection*{1.3. \texttt{absoluteAndRelative} -- Theorem 4.3.4, (4.0.1)--(4.0.2)}
+
+\textbf{Paper.} Theorem 4.3.4 (p.~39): for $X$ with \emph{finite} locally orientable implicit
+atlas $\mathcal A$ there are canonical isomorphisms $H^\bullet_{\mathrm{vir}}(X;\mathcal A)\cong
+\check H^\bullet(X;o_X)$ and $H^\bullet_{\mathrm{vir}}(X\,\mathrm{rel}\,\partial;\mathcal A)\cong
+\check H^\bullet(X;o_{X\,\mathrm{rel}\,\partial})$ (equations (4.0.1)--(4.0.2), p.~34), with
+$o_{X\,\mathrm{rel}\,\partial}:=j_!j^*o_X$ (Definition 4.1.3). The purity input is
+Lemma 4.3.1 (p.~37), the passage to the colimit is Proposition 4.3.3 (p.~38).
+
+\textbf{Lean.}
+\begin{lean}
+$\mathtt{absoluteAndRelative}:\Prop :=
+\forall (X)\,[\dots]\,(\iota)\,[\mathrm{DecidableEq}\,\iota]\,[\mathrm{Fintype}\,\iota]\,(d)\,
+(A : \mathtt{GA.Atlas}\,X\,\iota\,d)\,(R)\,[\mathrm{CommRing}\,R]\,(h : \mathtt{GA.UnitsAt}\,\mathtt{A.lab}\,R),\
+\mathtt{VA.pureComparison}\,A\,R\,h$,
+\end{lean}
+where \texttt{VA.pureComparison A R h} is the VA04 statement
+\texttt{GA.LocallyOrientable A $\to$ pureK (virtualAbs) $\wedge$ pureK (virtualRel) $\wedge$
+comparison (virtualAbs) $\wedge$ comparison (virtualRel)} (\texttt{VA/OrientedComparison.lean},
+l.~494): both purity conjuncts (Lemma 4.3.1) and both comparison conjuncts (A.5.4), absolute
+($o_X$) \emph{and} relative ($o_{X\,\mathrm{rel}\,\partial}$). The finiteness is the one of
+Theorem 4.3.4 (the passage to an infinite atlas is Lemma 5.2.1, encoded separately in VA05).
+Component form: \texttt{absoluteAndRelative.pureComparison} -- this is literally the first
+conjunct of C4 of \texttt{VA.VirtualCycle}.
+
+\subsection*{1.4. \texttt{universalFunctional} -- Definition 5.1.1, (5.1.1)--(5.1.4)}
+
+\textbf{Paper.} Definition 5.1.1 (p.~41): with $\mathcal A$ locally orientable, $\mathcal B
+\subseteq\mathcal A$ a finite subatlas and $R$ with $\#\Gamma_\alpha$ invertible, the composite
+\[
+\check H^{d+\bullet}(X;o_{X\,\mathrm{rel}\,\partial})
+\xrightarrow{\mathrm{Thm}\,4.3.4}H^{d+\bullet}_{\mathrm{vir}}(X\,\mathrm{rel}\,\partial;\mathcal B)
+\xrightarrow{(4.2.12)}H_{-\bullet}(E;\mathcal B)\xrightarrow{[E_{\mathcal B}]\mapsto 1}R
+\tag{5.1.1}
+\]
+in degree $-d$ defines a functional on $\check H^d(X;o_{X\,\mathrm{rel}\,\partial})$; for
+$\mathcal B\subseteq\mathcal B'$ finite subatlases the diagram (5.1.2) commutes (the change of
+$o_{X\,\mathrm{rel}\,\partial}$ is via $\times[E_{\mathcal B'\setminus\mathcal B}]$,
+(4.2.14)), hence (5.1.3) commutes and \emph{``the maps $\check H^d(X;o_{X\,\mathrm{rel}\,\partial})\to R$
+defined using $\mathcal B$ and $\mathcal B'$ agree''}; since any two finite subatlases are
+contained in a common one, $[X]^{\mathrm{vir}}_{\mathcal A}\in\check H^d(X;o_{X\,\mathrm{rel}\,\partial})^\vee$
+\,(5.1.4) is independent of $\mathcal B$. Uniqueness is not stated separately in the paper:
+the functional \emph{is} the common value of (5.1.1) over all finite subatlases.
+
+\textbf{Lean.}
+\begin{lean}
+$\mathtt{universalFunctional}:\Prop :=
+\forall (X)\,[\dots]\,(\iota)\,[\mathrm{DecidableEq}\,\iota]\,(d)\,(A)\,(R)\,[\mathrm{CommRing}\,R]\,(h)\,
+(O : \mathtt{GA.OrientationSystem}\,X\,R),\
+\mathtt{GA.LocallyOrientable}\,A \to \forall e : \mathtt{GA.ChartIdentification}\,A\,R\,O,\
+\mathtt{GA.CompatibleIdentification}\,A\,R\,O\,e \to \exists!\,v,\ \mathtt{VA.IsVFCWith}\,A\,R\,h\,O\,e\,v$.
+\end{lean}
+\texttt{GA.ChartIdentification A R O} abbreviates \texttt{OrientationIdentification A R O}
+(the frames $e_I(x,y):o_{X,x}\cong\operatorname{Hom}(o_{E_I},o_{X^{\mathrm{reg}}_I,y})$ of
+4.1.3), \texttt{GA.CompatibleIdentification A R O e} is Definition 4.1.3 (sheaf
+identification, equivariance, compatibility with the normal comparison). The functional
+$v$ lives in $\mathtt{HA.compactCechH}\,(\mathtt{VA.orientationComplex}\,O\,A.\mathtt{boundary})\,d\to_{\mathtt R}R$,
+i.e.\ $R$-linear maps $\check H^d(X;o_{X\,\mathrm{rel}\,\partial})\to R$ with
+$\mathtt{orientationComplex}\,O\,A.\mathtt{boundary}=$ the degree-zero coefficient complex of
+$j_!j^*o_X$ (\texttt{VA/OrientedComparison.lean}, l.~47--54).
+
+The quantifier shape is exactly the paper's: \emph{every} atlas $\mathcal A$ (no finiteness
+on $\iota$), every $R$ with $\#\Gamma_\alpha$ invertible, every orientation sheaf $O$
+(Definition 4.1.3 grants existence; uniqueness up to unique isomorphism is VA05's
+\texttt{IdentificationChangeStatement}, not needed here), and \emph{after fixing} a
+compatible identification $e$ (the ``fixed compatible identification'' of the card) a
+\emph{unique} $v$. This is the VA05 statement \texttt{VA.functionalExistence} with the
+finiteness hypothesis on $\iota$ dropped: the first conjunct of C7 of
+\texttt{VA.VirtualCycle}.
+
+\subsection*{1.5. How (5.1.1) and (5.1.3) are encoded}
+
+The uniqueness in \texttt{universalFunctional} is \emph{not} an extra assumption: it is
+forced by the definition of \texttt{VA.IsVFCWith A R h O e v}
+(\texttt{VA/VirtualFunctional.lean}, l.~115--118), which unfolds
+(\texttt{isVFCWith\_iff} in the Impl file) to
+\[
+\mathtt{CompatibleIdentification}\,A\,R\,O\,e\ \wedge\ \mathtt{FiniteSubatlasExists}\,A\ \wedge\
+\forall\,S:\mathrm{Finset}\,\iota,\ \mathtt{CoversBy}\,A\,\uparrow S\to
+\mathtt{finiteFormula}\,A\,R\,h\,O\,e\,S\,hS\,v .
+\]
+Here \texttt{finiteFormula A R h O e S hS v} (l.~89--112) is the actual composite (5.1.1)
+for the subatlas $S$: the VA04 relative identification $j$ of the frames restricted to $S$
+(\texttt{IsRelativeOrientationIdentification}), the comparison $c$ of (A.5.1)
+(\texttt{comparisonSquare}), the trace $\tau$ with $[E_S]\mapsto1$ (\texttt{IsObstructionTrace}),
+and $v=\tau\circ(4.2.12)\circ c^{-1}$ (\texttt{evaluateCycle} of \texttt{virtualPushClass}).
+Thus \emph{``all finite covering subatlases give the same functional''} is inside
+\texttt{IsVFCWith}; \texttt{universalFunctional.subatlas} extracts it as a single $v$ serving
+every $S$ (equations (5.1.2)--(5.1.3)). Enlargement of charts $\mathcal B\subseteq\mathcal B'$
+in the sense of (5.1.3) is handled by VA05's \texttt{SubatlasInvarianceStatement} (Lemma 5.2.1)
+and \texttt{EnlargementComparisonStatement}; they are not restated here.
+
+\section*{2. \texttt{GeneralComparison} and its unfolding laws}
+
+$\mathtt{GeneralComparison}:=\mathtt{pureComparisonAll}\wedge\mathtt{atlasAndLine}\wedge
+\mathtt{absoluteAndRelative}\wedge\mathtt{universalFunctional}$, a closed proposition
+(no free variables), as required by the card: the general statements, not the special cases
+of a finite atlas, trivial groups or constant coefficients.
+
+\texttt{Impl/Full/XP/GeneralComparison/Basic.lean} proves, from the definitions only:
+\begin{itemize}
+  \item the four projections \texttt{GeneralComparison.pureComparisonAll},
+    \texttt{.atlasAndLine}, \texttt{.absoluteAndRelative}, \texttt{.universalFunctional},
+    and \texttt{generalComparison\_iff : GeneralComparison $\leftrightarrow$ (conjunction)}
+    by \texttt{Iff.rfl};
+  \item \texttt{GeneralComparison.pureComparison A R h : VA.pureComparison A R h} under
+    $[\mathrm{Fintype}\,\iota]$: the first conjunct of C4 of \texttt{VA.VirtualCycle};
+  \item \texttt{GeneralComparison.functionalExistence A R h O : VA.functionalExistence A R h O}
+    and \texttt{GeneralComparison.virtualCycleCore}: the first conjunct of C7 of
+    \texttt{VA.VirtualCycle};
+  \item \texttt{GeneralComparison.vfc}: the closed form of Definition 5.1.1 -- for every
+    locally orientable atlas with $\#\Gamma_\alpha$ invertible in $R$ there exist $O$, a
+    compatible $e$ and $v$, with $v$ unique for this $O$, $e$;
+  \item \texttt{universalFunctional.subatlas}: with $O,e$ fixed, one $v$ realises (5.1.1)
+    for every finite covering subatlas $S$.
+\end{itemize}
+The conjuncts C6 and C8 of \texttt{VA.VirtualCycle} (\texttt{PairSequenceStatement},
+\texttt{BoundaryClassStatement}, \texttt{BoundaryPushZeroStatement},
+\texttt{CobordismStatement}) are statements about the pair $(X,\partial X)$ and are \emph{not}
+consequences of this card; what XP01 supplies to them is the existence of $(O,e)$ with
+\texttt{CompatibleIdentification} (\texttt{atlasAndLine.identification}), so that C6/C8 can
+be instantiated for every finite locally orientable atlas. Likewise C1--C3 and C5 remain
+with VA01--VA03.
+
+\section*{3. Check record}
+
+\begin{itemize}
+  \item \texttt{check --kind SOURCE}: PASSED (985 Lean files).
+  \item \texttt{check --kind LEAN --path src/ImplicitAtlas/Impl/Full/XP/GeneralComparison/Basic.lean}:
+    job 37b8c596 PASSED (\texttt{ImplicitAtlas.Specs.Full.XP.GeneralComparison} built, then
+    \texttt{Basic.lean}).
+\end{itemize}
+
+\end{document}
