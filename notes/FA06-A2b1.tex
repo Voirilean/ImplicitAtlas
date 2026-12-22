@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{FA06-A2b1：Definition 7.5.3 (iii)--(iv)}
+
+来源：Pardon, arXiv:1309.2370v6, \S7.5, Definition 7.5.3 (iii)--(iv) 与 Remark 7.5.2，pp.\,62--63。
+Lean 声明：\texttt{ImplicitAtlas.Full.FA.ResolutionChainData}（继承 \texttt{ResolutionAtlasData}）。
+
+\subsection*{字段与原文对照}
+\begin{itemize}
+\item (iii) ``$H$-invariant collection of fundamental cycles $[E_\alpha]\in C_\bullet(E;\alpha)$,
+  $\alpha\in\bar B$'': \texttt{obsLabel} 给出每个 $\alpha$ 的 $(\Gamma_\alpha,E_\alpha,\rho_\alpha)$；
+  \texttt{obsLabel\_spec} 要求 $f^*A$ 在每个出现 $\alpha$ 的角上取同一标签；
+  \texttt{cycle} 对每个 $\alpha$ 只给\emph{一个}基本闭链（\texttt{VectorCycle}，单点指标系）。
+  $H$-不变性为 \texttt{obsLabel\_act} 与 \texttt{cycle\_invariant}（标签相等后链相等）。
+  按角分别给闭链会允许同一 $\alpha$ 取不同代表，弱于原文，故未采用。
+\item (iv) 链系统 $\lambda$ 按 Remark 7.5.2 写成 F-模映射
+  $\mathbb Z[S_W]\to W$，$W=C^{\mathrm{vir}}_\bullet(f^*X\,\mathrm{rel}\,\partial;B)^+$：
+  \texttt{relFModule}, \texttt{resolution}, \texttt{chainMap}；$\lambda_t$ 是
+  \texttt{chainOfFModuleHom}，位于上链次数 $-\mathrm{vdim}\,t$（论文的链次数 $0$ 经平移）。
+  ``supported inside $\mathrm{supp}\,X$'' 为 \texttt{relSupp}。
+  $H$-作用与不变性为 \texttt{relAct}, \texttt{relAct\_one}, \texttt{relAct\_mul},
+  \texttt{chain\_invariant}。
+\item $d\lambda=\mu$：\texttt{bdFModule}, \texttt{bdArrow}, \texttt{mu}, \texttt{mu\_closed},
+  \texttt{d\_chain}。Mathlib 映射锥的微分为 $(b,a)\mapsto(-db,\,fb+da)$，
+  故论文的锥闭链 $(\mu,\lambda)$ 在此写作 $(-\mu,\lambda)$。
+\item ``同调类等于 $f^*\omega\in\check H^0$''：\texttt{coneIso} 把锥在次数 $-\mathrm{vdim}\,t$ 的同调
+  与定向层整体截面等同；\texttt{pair\_class} 要求该类为
+  \texttt{pullbackOrientation} 给出的截面 $\omega(t)$。
+\end{itemize}
+
+\subsection*{本结构未钉死的部分}
+\texttt{relFModule}、\texttt{bdFModule}、\texttt{bdArrow}、\texttt{relAct} 与 \texttt{coneIso}
+是数据字段，没有等同于 \S7.3 的 $C^{\mathrm{vir}}_\bullet$ 构造和 Theorem 中的同构：
+现有构造要求整个图册的指标集有限，而 $f^*A$ 只有子图册 $B$ 有限。
+\texttt{relAct} 与 F-模乘积、面映射的相容性也未在此陈述。
+在用到这些等同之前，需由后续卡把数据限制为实际构造。
+(v)--(vi) 由子卡 FA06-A2b2 处理。
+\end{document}

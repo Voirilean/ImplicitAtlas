@@ -467,6 +467,7 @@ import ImplicitAtlas.Specs.Full.FA.MappingCylinderTerm
 import ImplicitAtlas.Specs.Full.FA.NovikovNerve
 import ImplicitAtlas.Specs.Full.FA.PosetOfStrata
 import ImplicitAtlas.Specs.Full.FA.ResolutionAtlasData
+import ImplicitAtlas.Specs.Full.FA.ResolutionChainData
 import ImplicitAtlas.Specs.Full.FA.TensorFamily
 import ImplicitAtlas.Specs.Full.GA.Atlas
 import ImplicitAtlas.Specs.Full.GA.BoundaryRestriction
