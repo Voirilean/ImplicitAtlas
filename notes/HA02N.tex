@@ -1,0 +1,98 @@
+% HA02N — Pardon A.1.2, A.1.6 (A.1.2): restriction of open-neighborhood colimits
+% and the compact-set diagram of a presheaf.
+\paragraph{Card.} implicit-atlas:HA02N (SPEC), child of HA02 (Pardon Appendix A.1.1--A.1.10,
+A.3.1--A.3.6). File \texttt{src/ImplicitAtlas/Specs/Full/HA/NeighborhoodRestriction.lean}
+(namespace \texttt{ImplicitAtlas.Full.HA}); single import
+\texttt{ImplicitAtlas.Specs.Full.HA.ModulePresheaves}. All definitions are genuine
+constructions; no conclusion is postulated.
+
+\paragraph{Setup (from the mainline).} $R$ a commutative ring, $X$ a topological space,
+\texttt{OpenModule R X := ModuleDiagram R (Opens X)} a presheaf of $R$-modules.
+For $S\subseteq X$ (arbitrary, \emph{not} required compact or open) the mainline defines
+$\mathrm{OpenAround}\,S:=\{U\in\mathrm{Opens}\,X\mid S\subseteq U\}$ (a preorder under
+inclusion), the diagram $D_S:=(\mathrm{OpenAround}\,S)^{\mathrm{op}}\to\mathrm{Mod}_R$,
+$U\mapsto F(U)$, and $\mathrm{aroundSections}\,F\,S:=\varinjlim D_S$; the stalk
+$\mathrm{openStalk}\,F\,x:=\mathrm{aroundSections}\,F\,\{x\}$.
+
+\paragraph{A.1.2 --- restriction along a subset inclusion.}
+For $T\subseteq S$ every neighborhood of $S$ is a neighborhood of $T$: the order map
+\[
+\mathrm{openAroundIncl}\,h:\mathrm{OpenAround}\,S\to\mathrm{OpenAround}\,T,\qquad
+U\mapsto\langle U,\;T\subseteq U\rangle ,
+\]
+and its opposite \texttt{openAroundInclOp h}. The colimit cocone of $D_T$ evaluated along
+$\mathrm{openAroundIncl}\,h$ is again a cocone (the structure maps commute), so
+\[
+\mathrm{aroundRes}\,F\,h:\mathrm{aroundSections}\,F\,S\longrightarrow\mathrm{aroundSections}\,F\,T
+ :=\varinjlim\big(D_S\Rightarrow D_T\circ\mathrm{openAroundIncl}\,h\big)
+ =\texttt{colimit.desc}\,D_S\,\big(\texttt{colimit.cocone}\,D_T\big),
+\]
+defined by \texttt{colimit.desc} on the canonical cocone; its well-definedness is exactly the
+naturality of $\iota^T$, proved from \texttt{(colimit.cocone D\_T).ι.naturality}. The
+computation on structure arrows (\texttt{aroundRes\_ι}), proved by \texttt{colimit.ι\_desc}:
+\[
+\iota^S_U \mathbin{\ggreater} \mathrm{aroundRes}\,F\,h \;=\; \iota^T_{\mathrm{openAroundIncl}\,h\,U}
+\qquad (U\in\mathrm{OpenAround}\,S)^{\mathrm{op}} .
+\]
+From this, by \texttt{colimit.hom\_ext}, restriction is unital and multiplicative:
+\texttt{aroundRes\_id} ($\mathrm{aroundRes}\,F\,(S\subseteq S)=\mathrm{id}$) and
+\texttt{aroundRes\_comp} ($\mathrm{aroundRes}\,F\,h\mathbin{\ggreater}\mathrm{aroundRes}\,F\,k
+=\mathrm{aroundRes}\,F\,(k\circ h)$ for $W\subseteq T\subseteq S$). The composition law uses
+\texttt{openAroundInclOp\_trans} ($\mathrm{incl}\,k\circ\mathrm{incl}\,h=\mathrm{incl}\,(k\circ h)$,
+which holds by \texttt{rfl}). Note the absence of any hypothesis on $X$: no local compactness,
+no separation, $S,T,W$ arbitrary; this is the non-compact version that later cards use for
+pullbacks along $f''U$.
+
+\paragraph{A.1.6 (A.1.2) --- action on presheaf maps.}
+A presheaf map $u:F\to G$ (a natural transformation $D^F\Rightarrow D^G$) is sent to a map on
+the colimits termwise, $U\mapsto u_U\ggreater\iota^G_U$ (\texttt{openAroundMap u S}), and
+\[
+\mathrm{aroundStalkMap}\,u\,S:=\varinjlim(\mathrm{openAroundMap}\,u\,S)
+ :\mathrm{aroundSections}\,F\,S\to\mathrm{aroundSections}\,G\,S ,
+\]
+with $\iota^F_U\ggreater\mathrm{aroundStalkMap}\,u\,S=u_{U}\ggreater\iota^G_U$
+(\texttt{aroundStalkMap\_ι}). It is functorial (\texttt{aroundStalkMap\_id},
+\texttt{aroundStalkMap\_comp}) and commutes with restriction (\texttt{aroundRes\_stalkMap}):
+\[
+\mathrm{aroundRes}\,F\,h\mathbin{\ggreater}\mathrm{aroundStalkMap}\,u\,T
+ =\mathrm{aroundStalkMap}\,u\,S\mathbin{\ggreater}\mathrm{aroundRes}\,G\,h .
+\]
+
+\paragraph{The compact-set diagram.} $K\mapsto\mathrm{aroundSections}\,F\,K$ with maps
+$\mathrm{aroundRes}$ is a \texttt{CompactModule R X}, i.e.\ a diagram on compact subsets:
+\texttt{alphaToCompact F}, with fields written literally as
+\texttt{obj K := aroundSections F K.1} and \texttt{res K L h := aroundRes F \textlangle{}L.1 ⊆ K.1\textrangle{}},
+so that the two target equations
+\texttt{(alphaToCompact F).obj K = aroundSections F K.1} and
+\texttt{(alphaToCompact F).res K L h = aroundRes F \textlangle{}L.1 ⊆ K.1\textrangle{}}
+hold by \texttt{rfl} (no definitional wrapper). The action on maps is
+\texttt{alphaToCompactMap u := \{ app K := aroundStalkMap u K.unop.1, \ldots\}}
+with naturality exactly \texttt{aroundRes\_stalkMap}; the target's third line
+\texttt{alphaToCompactMap u : (alphaToCompact F).Hom (alphaToCompact G)} is the statement
+of its typing, and the functor laws are \texttt{alphaToCompactMap\_id} and
+\texttt{alphaToCompactMap\_comp} (so $F\mapsto\mathrm{alphaToCompact}\,F$ is a functor on the
+category of presheaves).
+
+\paragraph{Degenerate cases and link to stalks.} The construction needs no non-emptiness:
+\texttt{alphaToCompact\_empty} evaluates at $\langle\varnothing,\mathrm{isCompact\_empty}\rangle$,
+and at singletons \texttt{alphaToCompact\_singleton} identifies the compact stalk
+$\mathrm{compactStalk}(\mathrm{alphaToCompact}\,F)\,x$ with the mainline open stalk
+$\mathrm{openStalk}\,F\,x$, and \texttt{alphaToCompactMap\_singleton} is the map on it;
+all by \texttt{rfl}.
+
+\paragraph{Public interface.} \texttt{openAroundIncl}, \texttt{openAroundIncl\_apply},
+\texttt{openAroundInclOp}, \texttt{openAroundInclOp\_unop}, \texttt{openAroundInclOp\_trans},
+\texttt{aroundRes}, \texttt{aroundRes\_ι}, \texttt{aroundRes\_id}, \texttt{aroundRes\_comp},
+\texttt{openAroundMap}, \texttt{openAroundMap\_app}, \texttt{aroundStalkMap},
+\texttt{aroundStalkMap\_ι}, \texttt{aroundStalkMap\_ι\_incl}, \texttt{aroundStalkMap\_id},
+\texttt{aroundStalkMap\_comp}, \texttt{aroundRes\_stalkMap}, \texttt{alphaToCompact},
+\texttt{alphaToCompactMap}, \texttt{alphaToCompactMap\_id}, \texttt{alphaToCompactMap\_comp},
+\texttt{alphaToCompact\_singleton}, \texttt{alphaToCompactMap\_singleton},
+\texttt{alphaToCompact\_empty}. All take \texttt{\{R X\} [CommRing R] [TopologicalSpace X]}
+only (space hypotheses are to be added by the theorems of later cards, per A.0.1).
+
+\paragraph{Lean remarks.} Everything is built from \texttt{colimit.desc}, \texttt{colimit.ι\_desc},
+\texttt{colimit.hom\_ext} and \texttt{(colimit.cocone D).ι.naturality}; no axiom, \texttt{sorry} or
+custom colimit API is used. Rewriting a term whose \emph{type} depends on the index of
+$\iota$ breaks the rewrite motive, hence the composition law is closed by \texttt{rfl} and
+the specialized lemma \texttt{aroundStalkMap\_ι\_incl}.

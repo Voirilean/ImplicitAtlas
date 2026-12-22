@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D10: 遗忘新增坐标的足迹同胚及其图像\\ \small (\texttt{ImplicitAtlas/Specs/SectionFootprints.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：
+\begin{itemize}
+\item Definition~5.3.1（p.~44）：``the footprint $U_{IJ}$ is the locus where $x\in V_\alpha$ for all $\alpha\in J$, and the footprint maps $\psi_{IJ}:(s_{J\setminus I}|_{X_J})^{-1}(0)\to U_{IJ}$ are the obvious forgetful maps'' ，增厚空间由方程 (5.3.1) 给出；
+\item Definition~3.1.1（pp.~31--32）：数据 iv（Kuranishi 映射 $s_I:X_J\to E_I$）、v（足迹 $U_{IJ}\subseteq X_I$ 为开集）、vi（足迹映射 $\psi_{IJ}$）以及相容公理 iii（$U_{II}=X_I$）与 v（同胚公理：$\psi_{IJ}$ 诱导 $(s_{J\setminus I}|_{X_J})^{-1}(0)/\Gamma_{J\setminus I}\to U_{IJ}$ 的同胚）。
+\end{itemize}
+路线图 \texttt{docs/shared/pardon\_lean\_formalization\_roadmap.md} §2.1 同样把 $\psi_{IJ}$ 写作``忘记 $J\setminus I$ 中的 obstruction coordinates''。
+论文条目编号为 v（足迹）与 vi（足迹映射）；Lean 中 \texttt{ChartData}/\texttt{Footprints} 把足迹开集、足迹映射及其同胚公理合并为一个带逆的数据（见 \texttt{ChartData.lean} 的注释）。
+
+模型为无边界、平凡覆盖群，$B$ 为 Hausdorff 的 $n$ 维光滑流形，$E\to B$ 为秩 $r$ 光滑丛，$s$ 为光滑截面，$D$ 为 D02 的局部阻碍族（索引类型 $\iota$ 任意，$I,J$ 为有限子集，\texttt{DecidableEq}）。本卡复用 D01（\texttt{ChartData}、\texttt{Footprints}、\texttt{extraZero}、\texttt{Foot}）、D02（\texttt{thickEq}、\texttt{thickSpace}、\texttt{thickOpen}）与 D09（\texttt{sectionCharts}），不需要紧性、正则覆盖或 $n\ge r$。
+
+\section*{定义约定}
+记 $\mathrm{Obs}_I=\prod_{a\in I}\mathbb R^{k_a}$，$X_I=\mathrm{thickSpace}_I=\{(x,e)\in B\times\mathrm{Obs}_I:\ x\in V_a\ (a\in I),\ s(x)+\sum_{a\in I}L_a(x,e_a)=0\}$。设 $I\subseteq J$。
+\begin{itemize}
+\item \texttt{obsRestrict h e}：$\mathrm{Obs}_J\to\mathrm{Obs}_I$，$e\mapsto(e_a)_{a\in I}$；\texttt{obsExtend I J e}：$\mathrm{Obs}_I\to\mathrm{Obs}_J$，对 $a\notin I$ 取 $0$。
+\item \texttt{extraZero (sectionCharts s D) I J}$=\{y\in X_J:\ y_a=0\ \forall a\in J\setminus I\}$，恰为论文的 $(s_{J\setminus I}|_{X_J})^{-1}(0)$（$s_a$ 是 $a$ 分量投影）。
+\item \texttt{sectionPsi s D I J h}：$\mathrm{extraZero}\to U_{IJ}=\mathrm{thickOpen}_{IJ}$，$(x,e)\mapsto(x,e|_I)$，即 ``obvious forgetful map''；逆为 $(x,e)\mapsto(x,e^0)$，补零。
+\item \texttt{sectionFootprints s D : Footprints (sectionCharts s D)}：\texttt{psi I J h := sectionPsi s D I J h}。
+\end{itemize}
+在 \texttt{sectionCharts} 中 $T.\mathrm{coord}_J(a)(y)=y_a$，故 \texttt{extraZero} 的成员条件与 Lean 中的 \texttt{Iff.rfl} 一致。
+
+\section*{良定义性与同胚的证明}
+\begin{enumerate}
+\item \textbf{有限和在补零下不变。} 若 $F:J\to M$ 在 $J\setminus I$ 上取 $0$，则 $\sum_{a\in J}F(a)=\sum_{a\in I}F(a)$（\texttt{sum\_subtype\_of\_zero}：把 $I\hookrightarrow J$ 作为嵌入，用 \texttt{Finset.sum\_map} 与 \texttt{Finset.sum\_subset}）。由此
+$\mathrm{thickEq}_J(x,e^0)=\mathrm{thickEq}_I(x,e)$（\texttt{thickEq\_obsExtend}），并且当 $e\in\mathrm{Obs}_J$ 在 $J\setminus I$ 上为 $0$ 时 $\mathrm{thickEq}_I(x,e|_I)=\mathrm{thickEq}_J(x,e)$（\texttt{thickEq\_obsRestrict}）。这里用到 $L_a(x,0)=0$（$L_a(x,\cdot)$ 线性）。
+\item \textbf{前向映射落在足迹中。} 设 $(x,e)\in X_J$ 且新增坐标为零。$I\subseteq J$ 蕴含 $x\in V_a\ (a\in I)$，由 1 得 $s(x)+\sum_{a\in I}L_a(x,e_a)=0$，故 $(x,e|_I)\in X_I$（\texttt{restrict\_mem\_thickSpace}）。又 $(x,e)\in X_J$ 已含 $x\in V_a\ (a\in J)$，所以 $(x,e|_I)\in U_{IJ}$（足迹条件恰为该条件）。
+\item \textbf{逆映射落在 $X_J$ 并且新增坐标为零。} 设 $(x,e)\in U_{IJ}\subseteq X_I$，则 $x\in V_a\ (a\in J)$ 且 $\mathrm{thickEq}_I(x,e)=0$，由 1 得 $(x,e^0)\in X_J$（\texttt{extend\_mem\_thickSpace}）；补零的定义给出新增坐标为零。
+\item \textbf{互逆。} $(e^0)|_I=e$（\texttt{obsRestrict\_obsExtend}）；若 $e\in\mathrm{Obs}_J$ 在新增指标上为零，则 $(e|_I)^0=e$（\texttt{obsExtend\_obsRestrict}）。基点不变。
+\item \textbf{连续。} \texttt{obsRestrict} 是坐标投影的 Pi 映射，\texttt{obsExtend} 的每个坐标要么是投影要么是常值 $0$（\texttt{continuous\_obsRestrict}、\texttt{continuous\_obsExtend}）。两个方向都是乘积 $B\times\mathrm{Obs}$ 到其自身的连续映射在子空间间的限制（\texttt{Continuous.subtype\_mk}）。
+\end{enumerate}
+故 \texttt{sectionPsiAux}（显式子类型）与 \texttt{sectionPsi}（\texttt{Footprints} 所需类型）是同胚。平凡覆盖群时 Def.~3.1.1 的同胚公理 v 就是这一同胚性，因而在此处直接给出。
+
+\section*{图像等价式}
+\texttt{sectionFoot\_iff}（对 $I\subseteq J$、$y\in X_J$、$x\in X_I$）：
+\[
+\mathrm{Foot}(I,J)(y,x)\iff y\in\mathrm{extraZero}_{IJ}\ \wedge\ x_1=y_1\ \wedge\ \forall a\in I,\ x_{2,a}=y_{2,a}.
+\]
+``$\Rightarrow$''：由 $\psi(y)=x$ 与前向映射的显式公式（\texttt{sectionPsi\_fst}、\texttt{sectionPsi\_snd}，均 \texttt{rfl}）；``$\Leftarrow$''：取 $\psi(y)$ 并用 \texttt{Subtype.ext}、\texttt{Prod.ext} 与 \texttt{funext} 逐分量比较。\texttt{sectionPsi\_symm\_fst}、\texttt{sectionPsi\_symm\_snd} 给出逆的公式。
+
+\section*{Lean 对应}
+\texttt{ImplicitAtlas.obsRestrict}, \texttt{obsExtend}, \texttt{sum\_subtype\_of\_zero}, \texttt{thickEq\_obsExtend}, \texttt{thickEq\_obsRestrict}, \texttt{restrict\_mem\_thickSpace}, \texttt{extend\_mem\_thickSpace}, \texttt{sectionPsiAux}, \texttt{sectionPsi}, \texttt{sectionFootprints}, \texttt{sectionFoot\_iff}（锁定目标 \texttt{Targets/D10.lean} 中的 \texttt{verify\_d10\_psi}、\texttt{verify\_d10\_graph}）。
+
+\section*{适用范围}
+对每个 $s$、$D$ 与每个 $I\subseteq J$ 成立，不要求 $Z(s)$ 为紧、非空或正则。\emph{不}断言（留后续任务）：全套 \texttt{Compatible}（$\psi_{II}=\mathrm{id}$、$\psi_{IJ}\psi_{JK}=\psi_{IK}$、坐标保持、足迹相交与拉回），正则轨迹的开性、(ix) 局部投影，以及覆盖条件 (x)；特别地，本卡对 $U_{IJ}$ 的刻画只是该集合的像（足迹同胚）本身，不涉及 $U_{IJ_1}\cap U_{IJ_2}=U_{I,J_1\cup J_2}$。
+\end{document}

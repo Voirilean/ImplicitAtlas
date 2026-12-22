@@ -1,0 +1,55 @@
+\section*{VA03W: Normalizing interval diagrams}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, v6, pp.~34--37,
+Convention 4.0.1 and Definition 4.2.6, (4.2.8)--(4.2.10).
+The declarations checked by \texttt{Targets.VA03W} are in
+\texttt{ImplicitAtlas.Full.VA}. The file
+\texttt{Impl/Full/VA/WeightedIntervals/Order.lean} supplies the scalar
+calculus used by \texttt{Specs/Full/VA/WeightedIntervals.lean}.
+
+\paragraph{Coefficients.}
+Let $L$ be the label data of the finite atlas and $R$ a commutative
+ring with $\#\Gamma_i$ invertible in $R$ for each label $i$
+(\texttt{GA.UnitsAt}). Write $n(S)=\#\Gamma_S$.
+The actual dependent product gives $n(S)=\prod_{i\in S}\#\Gamma_i$.
+The empty product is $1$, and adjoining a label multiplies by a unit.
+Thus the image of each $n(S)$ is a unit in $R$.
+These are \texttt{gamma\_card\_product} and \texttt{gamma\_card\_unit}.
+For $I\subseteq J\subseteq K$ the disjoint decomposition
+$K\setminus I=(K\setminus J)\sqcup(J\setminus I)$ proves
+$n(K\setminus J)n(J\setminus I)=n(K\setminus I)$
+(\texttt{gamma\_card\_nested}). Taking inverses in the units of $R$ gives
+\[
+ w(J,J')=n(J\setminus J')^{-1},\qquad
+ w(J,J)=1,\qquad w(K,J)w(J,I)=w(K,I).
+\]
+In Lean \texttt{transitionWeight\_spec} checks the inverse equation
+and \texttt{transitionWeight\_comp} proves the composition identity
+by cancellation of a unit. This works over rings with zero divisors.
+
+\paragraph{Diagrams.}
+Fix a compact $K\subseteq X$.  For $I\subseteq I'\subseteq J'\subseteq J$
+let $T$ be the corresponding unnormalized transfer from VA02R or VA02B.
+The diagrams \texttt{rawRelDiagram} and \texttt{rawAbsDiagram} inherit
+the identity and composition laws by evaluation at $K$.
+The operation \texttt{weightRight} retains the complexes, including
+the boundary cone differential. The arrow in each degree $q$ is
+\[
+  D([I,J]\to[I',J'])^q=w(J,J')\, T(K)^q.
+\]
+Bilinearity of composition and the scalar identities prove both
+diagram laws. In particular \texttt{weightRight\_left} shows that
+changing only the left endpoint gives the original arrow.
+The object and map formulas for \texttt{relDiagram} and
+\texttt{absDiagram} hold definitionally. Their degree components are
+\texttt{relDiagram\_map\_f} and \texttt{absDiagram\_map\_f}.
+Equation (4.2.6) commutes with the weighted arrows because the two
+paths through the unweighted square acquire the same scalar
+(\texttt{weighted\_incl\_transfer}).
+
+\paragraph{Scope.}
+The interval data for (4.2.9)--(4.2.10) and the identities above are proved.
+Totalization, the normalization of the full-space relative projection
+(4.2.12) and extension to larger atlases (4.2.13)--(4.2.14) are separate
+tasks. The unweighted projection identity alone gives no cancellation
+of the new scalar against an unweighted target.

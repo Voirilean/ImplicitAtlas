@@ -1,0 +1,63 @@
+\section*{AN01ELU: the universal marked family for Floer data}
+The target \texttt{Targets.AN01ELU} imports
+\texttt{ImplicitAtlas.Specs.Full.AN.Floer.FloerUniversalCurve}.
+The reference is J.~Pardon, arXiv:1309.2370v6, pp.~103--104,
+Definitions 10.3.1(ii),(iv) and 10.3.2(v), and p.~168, Appendix C.1.4,
+equations (C.1.5)--(C.1.6).
+
+\paragraph{The candidate.}
+Write $r=r_\alpha\geq 1$. The two ordered sections precede the
+$r$ extra labels, numbered by $i=0,\ldots,r-1$ and stored at index
+$2+i$. We use the finite-dimensional real models of
+\texttt{NodalGeometry}, with local plumbing $(z,w,t)\mapsto(zw,t)$.
+Each fibre has a compact normalization with rational branches.
+Connectedness and the node-flag count $2+\#\mathrm{flags}=2\#\mathrm{branches}$
+express the dual tree condition. Each branch carries at least three
+special points, counting the lifts of the nodes and the markings.
+These requirements are packaged in \texttt{FloerUniversalCurve.stable}.
+They do not assert any global compactness or regularity of the moduli
+space of solutions.
+
+\paragraph{Group action.}
+The left action of $S_r$ on the base and the total space fixes the
+two end labels and sends extra label $i$ to $\sigma(i)$.
+The set \texttt{special} is the union of the singular locus and the
+marked sections. Compatibility with the projection and sections gives
+its forward invariance. Applying the inverse permutation gives the
+reverse implication in \texttt{special\_relabel\_iff}.
+The relative differential \texttt{verticalMap} restricts the actual
+derivative to the kernel of the projection derivative. The identity
+\texttt{verticalMap\_j} records its complex linearity on the smooth
+locus, the domain for relative forms in (C.1.5).
+
+\paragraph{Classification over a test base.}
+Given a smooth nodal family $F:D\to B$ with the same labels,
+\texttt{Classifies} tests a pair of continuous maps $b:B\to M$,
+$a:D\to C$. The induced map $d\mapsto(F(d),a(d))$ must be a
+marking-preserving homeomorphism $D\to B\times_M C$ with the
+specified correspondence of smooth loci and biholomorphic lifts to
+the fibre normalizations. The lifts commute with normalization, so
+node pairs correspond. This is the fibrewise complex-analytic notion
+in \texttt{MarkedNodalFamily.BiholoOver}. No differentiability of
+the classifying map in the base parameter is used here.
+
+The predicate \texttt{IsUniversal} asks for a unique such pair for
+each stable genus-zero test family. No action on the test base is
+required. Uniqueness concerns the maps, independent of witnesses for
+the normalization lifts. This records the unique fibre identification
+used in C.1.4. In \texttt{IsUniversal.unique\_base} we recover the
+unique continuous base map carrying a marked pullback isomorphism by
+projecting pairs onto their first coordinate.
+
+\paragraph{Consequences.}
+The projection and section equations of the pullback yield
+\texttt{Classifies.commutes} and \texttt{Classifies.mark}.
+For $s\in B$, restrict $a$ to $F^{-1}(s)$. Its inverse takes $c$
+in the fibre over $b(s)$ to the inverse image of $(s,c)$ in $D$.
+The two inverse equations follow from the pullback homeomorphism.
+The resulting \texttt{Classifies.fibre} proves the marked point
+preimage formula \texttt{Classifies.mark\_iff} without any injectivity
+of $b$. Stability transfers by the count of special points on the
+normalization. Existence of the Deligne--Mumford universal family,
+the classification theorem, and smooth dependence of the local
+perturbation on gluing parameters remain separate questions.

@@ -1,0 +1,43 @@
+\section*{Boundary restriction of $o_X$: stalk identification, even parity, exactness}
+The contract \texttt{Targets.VO02C} follows Pardon, arXiv:1309.2370v6, Appendix~A.6.3 (``the second
+map comes from the boundary map in the long exact sequence of the pair $(M,\partial M)$'') and
+Remark~4.4.1 (the restriction $o_X\to i_*o_{\partial X}\otimes o_{\mathbb R}$ is taken \emph{even},
+without sign), together with the sequence (4.4.2)
+\[
+ 0\to j_!j^*o_X\to o_X\to i_*o_{\partial X}\to 0 .
+\]
+The card is a SPEC: it states, and does not prove, the three propositions below.
+
+\paragraph{Declarations} (\texttt{Specs/Full/GA/BoundaryRestriction}, namespace
+\texttt{ImplicitAtlas.Full.GA}).
+\begin{itemize}
+\item \verb|BoundaryStalkId A Obd σ|: the stalk of $i_*o_{\partial X}$ at a boundary point $x$ is
+  identified through $\sigma_x$ with the stalk of $o_{\partial X}$; for every open $U\subseteq X$ and
+  section $s\in o_{\partial X}(i^{-1}U)$ the germ of $s$ in $i_*o_{\partial X}$ goes to the germ of the
+  same section in $o_{\partial X}$.
+\item \verb|BoundaryRestrictionEven A h O Obd e eb ψ σ β|: for every $x\in\partial X$, every chart
+  $I$, every regular point $y'$ of $\partial X_I^{\mathrm{reg}}$ over $x$ and every
+  $L:\mathrm{ObsLine}\to\mathrm{chartLine}(A,I,y')$, the composite
+  $e^b\circ\sigma_x\circ\psi_x\circ e^{-1}$ applied to $L$ equals $\beta_{I,y'}\circ L$.  Here
+  $\beta_{I,y'}:\mathrm{chartLine}(A,I,y')\simeq\mathrm{chartLine}(\partial A,I,y')$ compares the
+  orientation line of $\partial X_I^{\mathrm{reg}}$ between the chart of $X$ (GA06,
+  \verb|boundaryLine|) and the chart of $\partial X$ (GA06, \verb|interiorLine|).  No sign appears:
+  this is the even convention of Remark~4.4.1.
+\item \verb|RelativeBoundaryExact A h O Obd e he eb heb|: there exist $\varphi,\psi,\sigma,\beta$
+  such that \verb|RelativeStalkExact| (the sequence (4.4.2) is short exact on stalks),
+  \verb|RelativeOpenSections| and \verb|RelativeCompactSections| (VO02B), \verb|BoundaryStalkId| and
+  \verb|BoundaryRestrictionEven| all hold.  The hypotheses \verb|he|, \verb|heb| (compatibility of the
+  identifications $e$, $e^b$) delimit the context only and are not used in the body.
+\end{itemize}
+
+\paragraph{Dependencies.}
+VO02B (\verb|relativeOpen|, \verb|RelativeStalkExact|, \verb|RelativeOpenSections|,
+\verb|RelativeCompactSections|, \verb|boundaryInclusion|), GA06 \texttt{StabilizerOrientation}
+(\verb|chartLine|, \verb|ObsLine|), \texttt{Restriction} (\verb|boundaryAtlas|,
+\verb|BoundaryRestrictionValid|), \texttt{OrientationDescent} (\verb|CompatibleIdentification|),
+HA (\verb|directOpen|, \verb|openGerm|, \verb|aroundStalkMap|).
+
+\paragraph{Scope.}
+Statements only (values of \texttt{Prop}); nothing about the existence of $\varphi,\psi,\sigma,\beta$
+is assumed or proved here.  The topological and the smooth situation are treated uniformly through
+the orientation identification $e$ as input.

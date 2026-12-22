@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\R}{\mathbb R}
+\title{EL04W: weighted Fredholm analysis on a surface with cylindrical ends\\
+(Pardon, Lemma B.5.2, top row of (B.5.7))}
+\author{implicit-atlas}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Sources}
+Pardon, arXiv:1309.2370v6.
+B.4 (pp.~142--143): the trivialization (B.4.1) by parallel transport at a node, the weighted norms (B.4.3) of the source
+and (B.4.6) of the target on a bubble end, the neck norms (B.4.4), (B.4.7) (not treated here, see AN03).
+B.5 (pp.~144--146): Lemma B.5.1, (B.5.3); Lemma B.5.2 with the commutative square (B.5.7); its reduction (B.5.8) to
+$\xi\mapsto(\nabla\xi)^{0,1}$; the Fredholm property of the \emph{top} row from Lockhart--McOwen [LM85] under the
+condition that the weight $\delta\in(0,1)$ is not an eigenvalue of the asymptotic operator, the eigenvalues being exactly
+$\mathbb Z$ (the powers $z^n$ on $D^2\setminus0$, p.~145--146).
+C.1.6 (pp.~169--170): the spaces with weight on main ends, (C.1.8), (C.1.9), and $\delta<\delta_i$, $\delta_i$ the smallest magnitude of an
+eigenvalue of the asymptotic operator of the orbit $\gamma_i$.
+C.4 (pp.~172--174): the spaces $W^{k,2,\delta,\delta}$, (C.4.1)--(C.4.6), Remark C.4.2, and the last paragraph: the index and the
+kernel and cokernel are unchanged by weights in bubble ends (the argument of B.5.2 applies without modification).
+C.11.1 (pp.~188--189): the asymptotic operator $\xi\mapsto J L_{X_H}\xi$ on $L^2(S^1,\gamma^*TM)$, (C.11.1)--(C.11.2), self adjoint, with
+$\delta$ the smallest magnitude of an eigenvalue.
+
+\section*{What the module states}
+Module \texttt{ImplicitAtlas.Specs.Full.EL.CylindricalElliptic}, namespace \texttt{ImplicitAtlas.Full.EL}. It reuses \texttt{ChartFirstOrder},
+\texttt{WeakEquation}, \texttt{SmoothEllipticOn} (EL04L), \texttt{ChartSystem}, \texttt{BundleCocycle}, \texttt{IsSobolevSection}, \texttt{sobolevNorm}
+(EL02), \texttt{CylinderRegion}, \texttt{OrbitFrame}, \texttt{OrbitOperator}, \texttt{endEigenvalues}, \texttt{isEndGap},
+\texttt{AdmissibleEndWeights} (EL03) and \texttt{fredholmCondition} (EL04K).
+
+\paragraph{Geometric input} (\texttt{CylindricalEllipticData}). A finite chart system $S$ with relatively compact cores (the compact part,
+a compact normalized surface), the smooth bundles of the source $V$ and of the target $\Omega^{0,1}\otimes_{\mathbb C}V$
+(cocycles of the same real rank), the (0,1)-operator $D_a$ in every core chart, and a finite type $E$ of half-infinite ends,
+possibly empty (compact case), only bubble ends or only main ends. Every end (\texttt{CylindricalEnd}) has a direction
+($s\to+\infty$ or $s\to-\infty$; $s=y_1$, $t=y_0$ of period one as in \texttt{endPeriod}), a start, a collar glued to a core chart by a smooth
+embedding with smooth invertible frame changes of both bundles, its operator $D_e=a_1\partial_s+a_0\partial_t+b$ in cylinder coordinates, a
+translation invariant limit $(a_1,a_0,b)(t)$ (smooth, $1$-periodic) and spectral data.
+
+\paragraph{Conditions} (\texttt{CylindricalEllipticData.Admissible}). (i) $k\ge 6$ (\texttt{IsStandingOrder}); $p=2$ is fixed in all norms.
+(ii) $D_a$ smooth elliptic on the chart; global naturality (smooth compatible sections go to compatible sections) and compatibility with the
+operator of every end on the collars. (iii) On every end: coefficients smooth and elliptic on the strip enlarged by one unit (no blow up at the start),
+$1$-periodic in $t$, convergence of $a_1,a_0,b$ to the limit together with all derivatives of order $\le k$, the limit elliptic.
+(iv) \emph{Bubble end}: $J^2=-1$, limit $\tfrac12(\partial_s+(2\pi)^{-1}J\partial_t)$ ($a_1=\tfrac12$, $a_0=\tfrac12(2\pi)^{-1}J$, $b=0$: the frame (B.4.1) by
+parallel transport kills the connection form), the asymptotic operator $A=(2\pi)^{-1}J\partial_t$ of the limit, with real spectrum exactly $\mathbb Z$
+(B.5.2; the zero mode is the constants), and the zero order coefficient decays like $e^{-\mu s}$ with $\mu>\delta_b$ (this is where $\delta_b<1$
+enters: $D(c)=b\,c$ must lie in the weighted target). (v) \emph{Main end}: a symplectic manifold with compatible $J$, a Hamiltonian, a periodic orbit with an
+orthonormal frame, the asymptotic operator $JL_{X_H}$ (\texttt{OrbitFrame.isAsymptoticOperator}), self adjoint, the orbit non-degenerate, and $\texttt{gap}$ the least
+absolute value of an eigenvalue (\texttt{isEndGap}); the asymptotic operator of the limit of $D_e$ is this one. (vi) Weights $0<\delta_b<1$,
+$0<\delta_m<1$, $\delta_m<\texttt{gap}$ of every orbit (\texttt{AdmissibleEndWeights}).
+
+\paragraph{Weighted spaces} (\texttt{srcSections}, \texttt{tgtSections}, \texttt{srcNorm}, \texttt{tgtNorm}). Source: core expressions in $W^{k,2}$
+(sections of the cocycle) glued to the ends along the collars; on a bubble end $\xi=c+e^{-\delta_b s}\rho$ with the free constant $c\in\R^\iota$
+and $\rho=e^{\delta_b s}(\xi-c)\in W^{k,2}$ of the end (periodic, weak derivatives on the open strip, $L^2$ over one period); \emph{on a main end
+$c=0$} (no free mode: $\xi\in W^{k,2,\delta_m}$ decays). Norm $=$ core $+\sum_e\big(\sum_i|c_i|+\|\rho_e\|_{k,2}\big)$ (B.4.3), (C.4.1), (C.4.3).
+Target: $e^{\delta s}\eta\in W^{k-1,2}$ of the end, \emph{without subtraction}, also on bubble ends (B.4.6), (C.4.5). For fixed $k,\delta$ these norms are
+commensurable with those of Pardon: $D^j(e^{\delta s}f)=\sum_l\binom jl\delta^{j-l}e^{\delta s}D^lf$; the Fredholm property depends on the
+topology only. The uniformity as the neck length tends to infinity is AN03.
+
+\paragraph{Statement} \texttt{CylindricalEllipticAnalysis} (a \texttt{Prop}, not proved): for every admissible datum, $k$, $\delta_b,\delta_m$, there is a
+\texttt{CylindricalFredholmRealization}: Banach spaces $X_s,X_t$ (complete) realizing the classes of the weighted source and target by
+\texttt{IsClassRealization} (representatives, norm, additivity, surjectivity, uniqueness), a \emph{bounded} linear $D\colon X_s\to X_t$ realizing the operator by the
+weak equations $D_a s_a=\eta_a$ on every chart and $D_es_e=\eta_e$ on every strip, and \texttt{fredholmCondition}. It does not follow from the spectral
+gap alone: one needs elliptic coefficients converging to the limit, boundedness (coefficients bounded in $C^{k-1}$, the exponential rate on bubble ends),
+completeness of the weighted spaces and [LM85].
+
+\paragraph{Weights and comparison} \texttt{comparisonWeights} $\delta_b\ \delta_m$ \texttt{true} $=(\texttt{some}\ \delta_b,\delta_m)$ is the weighted model; with \texttt{false} the pair is
+$(\texttt{none},\delta_m)$: the bubble end is restored to the \emph{ordinary disc model} $W^{k,2}(D^2)$ of the bottom row (not a cylinder with exponent zero);
+the main weight is kept in both rows.
+
+\section*{Lean declarations (Impl)}
+\begin{itemize}
+\item \texttt{Impl/.../CylindricalElliptic/Spectrum.lean}: \texttt{weight\_not\_eigenvalue}: for every end of an admissible datum, $\pm$ the weight is not an
+  eigenvalue of the asymptotic operator (bubble: integer spectrum and $\delta_b\in(0,1)$, \texttt{neg\_bubble\_weight\_excluded}; main: $\delta_m<$ gap,
+  \texttt{pm\_weight\_not\_eigenvalue}); \texttt{weight\_mem\_Ioo}; \texttt{main\_weight\_lt\_gap}; the \texttt{comparisonWeights} projections; the weights are admissible when
+  there is no main end.
+\item \texttt{Impl/.../Conjugation.lean}: \texttt{applySmooth\_weightedConjugate}: $e^{\delta(\sigma s+\tau)}D(e^{-\delta(\sigma s+\tau)}u)=Du-\delta\sigma\,a_1u$; for a positive
+  end ($\sigma=1$) it subtracts $\delta a_1$, for a negative end it adds $\delta a_1$ (\texttt{\_positive}, \texttt{\_negative}). With $D=a_1(\partial_s+A)$ the conjugate is
+  $a_1(\partial_s+A\mp\delta)$: the weight must stay out of the spectrum of $A$ (Lockhart--McOwen). \texttt{cylindricalDbar\_symbol\_bijective}: the operator
+  $\tfrac12(\nabla_s+\kappa J\nabla_t)$ is elliptic for $J^2=-1$, $\kappa\ne0$.
+\item \texttt{Impl/.../Witnesses.lean}: non-emptiness of \texttt{IsClassRealization}; the (0,1)-operator on a bubble end has the limit coefficients required by the
+  bubble clause; an example of admissible weights.
+\end{itemize}
+
+\section*{Relation to other cards}
+\emph{EL04N} gives the bottom row of (B.5.7) (compact normalization, finite codimension, compact terms). The \emph{parent EL04} imports this module and the
+sibling modules: it supplies the vertical inclusions of (B.5.7) of the actual geometry, commutativity, the compact perturbation, the lifting
+$D\xi=\eta\Rightarrow\xi\in W^{k,2}$ after removing the nodes (EL04L, with the finite dimensional part $E$ and the constraints $D/H$ kept), composes the two rows with
+\texttt{comparison\_criterion} of EL04K (Fredholm rows, isomorphism of kernels and cokernels, equal \texttt{operatorIndex}), with \texttt{comparisonWeights} selecting the row.
+The Floer comparison uses the cases without main ends and with main ends only. \emph{EL05} (B.13, C.13.2--3, Fredholm determinant lines and integer orientation)
+uses \texttt{fredholmCondition}, \texttt{operatorIndex} and the Fredholm operator of the realization; the independence of the index of the bubble weights (last paragraph of C.4)
+comes from the parent comparison.
+
+\section*{Applicability and limits}
+All hypotheses are visible in \texttt{CylindricalEllipticData.Admissible}; nothing is assumed about the isomorphisms of the square. The chart system is the model of
+the compact normalized surface of EL02 (separation and compactness are carried by the cores); necks, uniformity in the neck length and the concrete geometric
+realization of the data for nodal curves and Floer trajectories are AN03/AN04. The constants are measured in the $\ell^1$ norm, a norm of the finite dimensional
+space commensurable with the Euclidean one.
+\end{document}

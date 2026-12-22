@@ -1,0 +1,34 @@
+\section*{VO02DTRS: boundary restriction preserves local sections}
+The example in \texttt{Targets.VO02DTRS} is proved by
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.edgeSections} in
+\texttt{ImplicitAtlas.Impl.Full.GA.BoundaryExact.EdgeSections}.
+We use Pardon, arXiv:1309.2370v6, Definition 4.1.3 (p.~35),
+(4.4.2) and Remark 4.4.1 (p.~39), (A.6.3) and (A.6.7) (pp.~126--127).
+
+Let $a\in O(U)$ and fix $x\in U\cap\partial X$. By the covering
+condition on the boundary atlas choose a regular lift in chart $I$.
+Let $S$ and $T$ be the open inverse images of $U$ on the ambient
+and boundary regular zero graphs, respectively. The germs of $a$
+pull back to a section on $S$. By the forward sheaf identification
+in Definition 4.1.3, its transform $t$ under $e_I$ is a regular
+section there.
+
+Forgetting the boundary condition takes $T$ into $S$. Apply
+\texttt{edgeRegularSection} to $t$. For a compact neighborhood in
+the ambient regular chart this uses its intersection with the
+boundary, and takes the boundary component of the relative cycle of
+(A.6.7) for each obstruction-line argument. By (A.6.3) this gives the
+boundary value. The chain and degree transports were verified in
+\texttt{EdgeClass}, \texttt{EdgeCycle} and \texttt{EdgeRegular}.
+Thus the family on $T$ is regular. Applying the inverse boundary
+sheaf identification yields a pulled-back section represented by some
+$b\in O_{\partial}(V)$ near the chosen lift.
+
+Let $W$ be the open regular footprint of this boundary chart.
+For any $x'\in U\cap\partial X\cap V\cap W$, choose a regular lift in
+$I$. The hypothesis on $\tau$ identifies the transform at this lift
+with $\tau_{x'}(a_{x'})$ by the definition of \texttt{viaEdge}.
+It equals the germ of $b$, hence also that of $b|_{V\cap W}$ by
+\texttt{HA.openGerm\_res}. As $x\in V\cap W$, this gives the required
+local representation. No continuous choice of lifts or general
+preservation of sections by families of stalk isomorphisms is used.

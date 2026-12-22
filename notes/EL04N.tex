@@ -1,0 +1,129 @@
+\section*{EL04N: The compact normalization and the lower row of (B.5.8)}
+The interface checked by \texttt{Targets.EL04N} is in
+\texttt{ImplicitAtlas.Specs.Full.EL.NormalizedElliptic}, namespace
+\texttt{ImplicitAtlas.Full.EL}. References: Pardon, arXiv:1309.2370v6,
+Appendix B.4, pp.~142--143 (the Sobolev spaces on $C_\alpha$ and the trivialization
+(B.4.1)); Lemma B.5.2 and the diagrams (B.5.7), (B.5.8), pp.~145--146 (the
+\emph{bottom} row only). The top (weighted, Lockhart--McOwen) row of (B.5.8) is
+not part of this card; the parent card EL04 combines both rows, and EL05 uses the
+resulting Fredholm comparison.
+
+\paragraph{What is proved in Lean and what is a statement.}
+Proved (no hypotheses beyond the geometric data):
+\texttt{restrictedOperator\_apply} (the restriction $D|_L = D\circ\iota_L$ acts as $D$ on
+elements of $L$), \texttt{restrictedOperator\_ker},
+\texttt{CompactNormalizedBundle.localOperator\_applySmooth} (on classical sections the local operator is the
+$(0,1)$ projection of $\nabla u=du+\Gamma u$),
+\texttt{symbol\_bijective\_of\_sq} and \texttt{CompactNormalizedBundle.localOperator\_smoothElliptic}
+(each local $\nabla^{0,1}$ is a smooth \emph{elliptic} operator in the sense of EL04L, using only
+$J^2=-1$ and smoothness of $J,\Gamma$), \texttt{mem\_continuousNodalSubspace}.
+\emph{Statements} (\texttt{Prop}s, to be proved, never used as hypotheses):
+\texttt{LocalOperatorsCompatible}, \texttt{BanachRealizationExists},
+\texttt{PointEvaluationsExist}, \texttt{ContinuousExtensionExists},
+\texttt{CompactEllipticRegularity}, \texttt{LowerRowFredholm},
+\texttt{NodalSubspaceClosedFiniteCodim}, and their conjunction
+\texttt{CompactNormalizationAnalysis}, quantified over all
+\texttt{CompactNormalizedBundle} and all standing orders $k\ge6$ ($p=2$).
+Nothing like closed range, finite kernel/cokernel or an elliptic estimate is built into a
+definition.
+
+\paragraph{The geometric input (\texttt{CompactNormalizedBundle}).}
+Pardon's bottom row of (B.5.8) is for a smooth complex vector bundle $V$ with a smooth connection
+$\nabla$ over a nodal Riemann surface $C$ with normalization $\tilde C$, a \emph{compact} Riemann
+surface (without boundary). In the real frames of EL02 this is the following data.
+\begin{itemize}
+\item A finite atlas \texttt{S : ChartSystem Surf A} ($A$ a \texttt{Fintype}) whose charts have open
+ target in $\mathbb R^2$, with relatively compact cores covering the surface (EL02:
+ \texttt{relCompact\_core}, \texttt{core\_cover}); hence $\tilde C$ is compact and has no boundary.
+ Added: open overlaps (\texttt{HasOpenOverlaps}), $C^m$ chart changes for all $m$
+ (\texttt{IsSmoothAtlas}), holomorphic chart changes (\texttt{IsHolomorphicAtlas}:
+ $d\varphi_{ab}\partial_1=-\,(d\varphi_{ab}\partial_0)^{\perp}$, i.e. the Cauchy--Riemann equations
+ $(d\varphi\,\partial_1)_0=-(d\varphi\,\partial_0)_1$, $(d\varphi\,\partial_1)_1=(d\varphi\,\partial_0)_0$),
+ and Hausdorff separation (\texttt{IsSeparatedAtlas}: the gluing relation is closed in the product
+ of the targets). In a holomorphic chart the complex structure of $\tilde C$ is $j\partial_0=\partial_1$.
+\item The bundle $V$: a cocycle \texttt{T} (smooth entries), a fibre complex structure
+ \texttt{J : FibreComplexStructure S T} ($J^2=-1$, smooth, transition matrices commute with $J$), and
+ a smooth connection \texttt{Γ} (EL02 \texttt{BundleConnection}).
+\item The target bundle $\Omega^{0,1}_{\tilde C,j}\otimes_{\mathbb C}V$ is given by a cocycle \texttt{F}
+ tied to \texttt{T} by \texttt{IsZeroOneCocycle}. Derivation: a $(0,1)$-form $\eta$ is complex
+ antilinear, $\eta(jv)=-J\eta(v)$, and (B.4, p.~143) one trivializes $(T\tilde C,j)$ by $\partial_s=\partial_0$,
+ i.e. $\eta_a:=\eta(\partial_0^a)\in V$ in the frame $a$. If $d\varphi_{ab}\partial_0=c_0\partial_0+c_1\partial_1$
+ then $\partial_0^a\mapsto c_0\partial_0^b+c_1j\partial_0^b$, so the frame-$b$ components of $\eta(\partial^a_0)$
+ are $c_0\eta_b-c_1J_b\eta_b$, and $T_{ab}\eta_a=(c_0-c_1J_b)\eta_b$. Hence the transition matrix of the
+ target is $F_{ab}=(c_0-c_1J_b)^{-1}T_{ab}$, which is the stated equation
+ $(c_0 I-c_1J_b)F_{ab}=T_{ab}$ (invertible: $(c_0-c_1J)(c_0+c_1J)=c_0^2+c_1^2\neq0$ as $d\varphi_{ab}$ is invertible).
+\end{itemize}
+The data are the ``compactness and no boundary'' of $\tilde C$, the smooth complex structure, the bundle,
+the connection, the $(0,1)$ projection and the compatibility of the local expressions that
+the card asks to be explicit.
+
+\paragraph{The local operator.}
+For a chart $a$ and $u:\mathbb R^2\to\mathbb R^\iota$ (frames of $V$), $\nabla u=du+\Gamma_au$ and
+\[
+ (\nabla u)^{0,1}(\partial_0)=\tfrac12\bigl(\nabla_{\partial_0}u+J\,\nabla_{\partial_1}u\bigr)
+ =\textstyle\sum_d A^d\partial_du+Bu,\quad A^0=\tfrac12 I,\ A^1=\tfrac12J,\ B=\tfrac12(\Gamma_0+J\Gamma_1),
+\]
+which is \texttt{ChartFirstOrder.fromConnection} of EL04L with $Z=0$ (the order zero
+term $Z$ of (B.5.3) is absent in (B.5.8)); \texttt{localOperator\_applySmooth} proves the identification with
+\texttt{zeroOneProjection}. Symbol: $\sum_d\zeta_dA^d=\frac12(\zeta_0+\zeta_1J)$, with inverse
+$2(\zeta_0^2+\zeta_1^2)^{-1}(\zeta_0-\zeta_1J)$ by $J^2=-1$ (\texttt{symbol\_bijective\_of\_sq}), so
+\texttt{localOperator\_smoothElliptic} gives \texttt{SmoothEllipticOn} on each core.
+\texttt{LocalOperatorsCompatible} states that on $C^\infty$ compatible sections of $T$ the local
+expressions $D_a\xi_a$ form a compatible family for $F$; by hand, $\nabla$ transforms by the connection transformation
+law (EL02), the $\partial_1$-component is rewritten through the Cauchy--Riemann equations and $J^2=-1$, giving
+$g\,\eta_a=(c_0-c_1J_b)\eta_b$; it is recorded as a statement.
+
+\paragraph{Banach realizations (p.~142--143, p.~145).}
+\texttt{SobolevRealization S T k p W}: a \emph{linear} choice of representatives
+$\texttt{sec}:W\to\texttt{SectionFamily}$ with: \texttt{mem} (every element is realised by a Sobolev
+section of EL02, \texttt{sobolevSections}), \texttt{inj} (a.e.\ zero on every core $\Rightarrow$ zero),
+\texttt{surj} (\emph{every} Sobolev section equals a realised one a.e.\ on every core: the whole space),
+and \texttt{norm\_equiv} (two-sided constants against \texttt{sobolevNorm}). Completeness of $W$ is
+the separate typeclass \texttt{CompleteSpace}, appearing in the statements. The source is
+$W^{k,2}(\tilde C,V)$ for the cocycle $T$ and the target $W^{k-1,2}(\tilde C,\Omega^{0,1}\otimes V)$ for $F$;
+\texttt{ActsAsOperator} says that for all $\xi$ and all charts the local expression of $D\xi$ is the weak image
+(\texttt{WeakEquation} of EL04L on the core) of that of $\xi$ under $D_a$: the actual action by weak
+derivatives, not an abstract operator. Exactness is up to representatives only.
+
+\paragraph{Nodes, marked points and the linear constraints.}
+\texttt{continuousNodalSubspace n evP evM evQ T} is EL02's \texttt{nodalMatchedSections}, for
+\emph{continuous} point evaluations $\mathrm{ev}:W\to\mathbb R^\iota$ (\texttt{PointEvaluationsExist}: Sobolev embedding
+$W^{k,2}\hookrightarrow C^0$, $k\ge6$, p.~142): $\mathrm{glue}_i\,\mathrm{ev}^+_i\xi=\mathrm{ev}^-_i\xi$ at the two
+points of the normalization over the $i$-th node, identified in the \emph{same fibre} (\texttt{NodePair}), and
+$\mathrm{ev}_{q_j}\xi\in T_j$ at the marked points. This is the space $W^{k,2}(C,V)\subseteq W^{k,2}(\tilde C,V)$
+of Pardon's sentence ``sections whose pullback to $\tilde C$ is $W^{k,2}$ \dots\ which coincide on each pair of points identified
+in $\tilde C\to C$''. \texttt{NodalMatchedSectionsAreGeometric} (EL02) says the abstract subspace is
+the one cut out geometrically. No condition is imposed on the target of the operator
+(the target of (B.5.8) is the space on $\tilde C$).
+
+\paragraph{Proved in the Impl module (\texttt{Impl.Full.EL.NormalizedElliptic.NodalSubspace}).}
+\texttt{nodalSubspaceClosedFiniteCodim}: for finitely many nodes and marked points and \emph{bounded} point
+evaluations the nodal subspace is closed (intersection of preimages of the closed sets $\{\mathrm{glue}\,\mathrm{ev}^+=\mathrm{ev}^-\}$
+and $\mathrm{ev}_q^{-1}(T_j)$, $T_j$ finite dimensional hence closed) and of finite codimension (it is the kernel of
+$\xi\mapsto\bigl((\mathrm{glue}_i\mathrm{ev}^+_i\xi-\mathrm{ev}^-_i\xi)_i,([\mathrm{ev}_{q_j}\xi])_j\bigr)$ into a finite dimensional
+space, and $W/\ker\cong\mathrm{range}$). This is the sentence ``$W^{k,2}(C,V)$ lies inside $W^{k,2}(\tilde C,V)$ as a closed subspace of finite
+codimension'' (p.~145), given the bounded evaluations of the Sobolev embedding.
+
+\paragraph{The statements and their use.}
+\begin{enumerate}
+\item \texttt{BanachRealizationExists}: Banach spaces realizing $W^{k,2}(\tilde C,V)$ and
+ $W^{k-1,2}(\tilde C,\Omega^{0,1}\otimes V)$ exist.
+\item \texttt{ContinuousExtensionExists}: $\nabla^{0,1}$ extends uniquely to a bounded operator, between \emph{any}
+ Banach realizations, acting by weak derivatives.
+\item \texttt{CompactEllipticRegularity}: $s\in L^2$, $\nabla^{0,1}s=\eta\in W^{k-1,2}$ weakly
+ $\Rightarrow s\in W^{k,2}$ and $\|s\|_{k,2}\le C(\|s\|_{0,2}+\|\eta\|_{k-1,2})$ (the phrase ``elliptic regularity on the compact
+ Riemann surface $\tilde C$'', p.~145), the global version of EL04L's local \texttt{ChartInteriorRegularity}/\texttt{ChartInteriorEstimate}.
+\item \texttt{LowerRowFredholm}: $D$ is Fredholm in the sense of EL04K (\texttt{fredholmCondition}) and,
+ for every finite family of nodes/marked points with bounded evaluations, the nodal subspace is geometric, closed of finite codimension
+ (\texttt{NodalSubspaceClosedFiniteCodim}), and $D|_L$ is Fredholm.
+\end{enumerate}
+The parent EL04 uses \texttt{restrictedOperator} and \texttt{CompactNormalizationAnalysis} for the bottom row of
+(B.5.8), compares with the top row by (B.5.7), and EL05 uses the resulting kernel/cokernel isomorphism.
+A typical derivation of the last item from the others is: closed range and finite kernel from the estimate
+(regularity plus compactness of $W^{k,2}\hookrightarrow W^{0,2}$, Rellich), cokernel via the formal adjoint and regularity; then
+$\dim W/L<\infty$ and the restriction of a Fredholm operator to a closed subspace of finite codimension is Fredholm.
+
+\paragraph{Applicability.} Compactness and no boundary of $\tilde C$ are used (they hold for a finite family of
+charts with relatively compact cores and open targets); the order $k\ge6$ (\texttt{IsStandingOrder}) and
+$p=2$ only. Weights $\delta$ and the cylindrical ends of the top row are not covered. Representatives are fixed by the
+realizations and never silently quotiented.

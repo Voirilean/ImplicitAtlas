@@ -1,0 +1,64 @@
+\section*{EL05SA --- Atlas and frame changes on the normalization}
+Pardon, arXiv 1309.2370v6, pp.~137--138, (B.1.6)--(B.1.8), and
+p.~142, first paragraphs of B.4. The surface here is a fixed smooth
+compact normalization. Pardon uses the ordinary norms up to
+commensurability before defining the specific weighted norms. We
+spell out this requirement for the finite chart model in
+\texttt{ImplicitAtlas.Specs.Full.EL.SectionAtlasComparison}.
+The exponents are $1<p<\infty$ and the order is any $k\geq0$.
+In B.4 one uses in particular $p=2$ and orders $k,k-1$ for $k\geq6$.
+We do not impose matching at nodes on the right-hand side.
+
+\paragraph{Geometric input.}
+Both systems have open, relatively compact cores covering the same
+compact Hausdorff surface. The charts are homeomorphisms on their
+domains. For finite index sets $A,B$ and real frame coordinates indexed
+by a finite set $I$, \texttt{JointlySmooth} uses $A\sqcup B$ with
+diagonal matrices prescribed by the two cocycles. In both directions
+the coordinate changes and the entries of the transition matrices are
+smooth. On double and triple overlaps we require
+$g_{ba}g_{ab}=1$ and $g_{bd}g_{ab}=g_{ad}$ respectively. Thus the
+off-diagonal matrices specify the identification of the bundle
+presentations before one discusses Sobolev norms.
+
+\paragraph{Actual transport.}
+For any choice $a=q(x)$ with $x$ in the source of chart $a$,
+put $x=\psi_b^{-1}(z)$ and
+\[
+ (F_qs)_b(z)=g_{ab}(x)s_a(\phi_a(x)).
+\]
+This is the linear map \texttt{reframe}. The equality for \emph{each}
+pair $a,b$ almost everywhere in source coordinates on the overlap
+defines \texttt{Represents}. Values outside the targets are ignored.
+The quotient relation uses the full targets, even though the norm is a
+sum over cores. \texttt{onClasses} uses the quotient map of this formula.
+Addition and scalar multiplication also descend by the pointwise formulas.
+
+\paragraph{Analytic obligations and consequences.}
+\texttt{SectionAtlasAnalysis} is the conjunction of \texttt{FullTargets}
+and \texttt{Comparison}. The former requires local Sobolev membership
+on every chart target. It is the projection tested by
+\texttt{Targets.EL05SA} via \texttt{sectionAtlasAnalysis\_spec}.
+The latter requires \texttt{Transport} in each direction. This includes
+linearity of the section space, descent of the norm and of $F_q$,
+the two overlap relations, characterization by equality almost
+everywhere, and the estimate
+\[
+ \exists C>0\quad\forall q,s\quad
+       \|F_qs\|_{R,k,p}\leq C\|s\|_{S,k,p}.
+\]
+The two presentations, core covers, frame changes, $k$ and $p$ precede
+$C$. There is no uniform estimate as the surface degenerates.
+
+These analytic obligations remain to be proved. Given them,
+\texttt{Transport.choice\_independent} and \texttt{left\_inverse}
+follow from the characterization above, applied to another selector
+and to the reverse transport. This gives a concrete equivalence of
+classes. Its additivity and homogeneity follow by quotient induction,
+as do the two operator bounds. If only the cores change, folding the
+two copies of the index set gives the joint cocycle. Local membership
+applies to each new core and the original section still satisfies the
+overlap equations. Hence \texttt{core\_bound} applies directly to the
+unchanged representative and \texttt{core\_membership\_iff} follows
+by reversing the roles. The argument does not identify arbitrary
+bundles or treat weighted ends.

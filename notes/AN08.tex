@@ -1,0 +1,132 @@
+% AN08 · Gluing orientation — notes for XP03 (Pardon, arXiv:1309.2370 v6)
+% File: src/ImplicitAtlas/Specs/Full/AN/GluingOrientation.lean (ns ImplicitAtlas.Full.AN)
+\documentclass{article}
+\usepackage{amsmath,amssymb,geometry}
+\geometry{margin=2.2cm}
+\newcommand{\AN}{\texttt{AN}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\src}[1]{\smallskip\par\noindent\emph{Source:} #1\par}
+\title{AN08 --- Theorem B.1.1, B.13, Proposition C.13.2: gluing orientation and the two families of local-chart statements}
+\date{Session 385423ea-34f7-4c16-9054-84d50c3eb106}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope and conventions}
+The module \code{GluingOrientation.lean} imports \code{Specs.Full.AN.GluingGerm} (AN07) and
+\code{Specs.Full.EL.IntegralOrientation} (EL05) and provides, in the namespace \code{ImplicitAtlas.Full.AN}:
+\begin{enumerate}
+\item the four locked definitions of the target \code{AN08.lean} with the exact definitional equations;
+\item the transparent, parameter-free aggregate \code{GluingAnalysis : Prop} (Section~5);
+\item the individual \emph{contracts} (propositions over concrete data, to be proved) for every item of
+B.1.1, B.13, C.13 and Proposition C.13.2.
+\end{enumerate}
+\textbf{Nothing is assumed.} Every existence, estimate, orientation and compatibility statement is a
+\emph{proposition to be proved}; the universally valid ones are conjoined in \code{GluingAnalysis}; the ones that
+only hold for the geometric realisations are stated as definitions (contracts) to be instantiated by GW06 / HF05.
+No proof placeholders and no additional logical assumptions; nothing imports the locked targets.
+
+\paragraph{Page numbers} refer to the v6 PDF (\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf});
+equation numbers are those of the paper.
+
+\section*{1. Theorem B.1.1 (ii): the dimension --- p.~138}
+\src{B.1.1 (ii): $M(X)^{\mathrm{reg}}$ is a topological manifold of dimension $\dim M_{g,n+\ell}+(1-g)\dim X+2\langle c_1(X),\beta\rangle+\dim E-2\ell$.}
+\begin{center}\begin{tabular}{lll}
+\textbf{Lean} & \textbf{statement} & \textbf{quantifiers}\\
+\hline
+\code{gwRegularDimension} & $m+(1-g)d+2c+e-2\ell$ & $m,g,d,c,e,\ell:\Z$ explicit; target: \code{rfl}\\
+\code{LocallyEuclideanAt $S\,x\,n$} & $\exists U$ open, $x\in U$, $U\subseteq S$, $\exists\, U\simeq_t\R^n$ & $M$ top.~space, $S\subseteq M$, $x\in M$, $n:\mathbb{N}$\\
+\code{LocallyEuclideanOfDimension $S\,n$} & $\forall x\in S$, \code{LocallyEuclideanAt $S\,x\,n$} & idem\\
+\end{tabular}\end{center}
+The manifold structure is recorded as local Euclideanness; Hausdorff and second countability are inherited from the
+ambient $M(X)$ (metric, B.1). The \emph{identification} of the chart dimension $n+m$ with \code{gwRegularDimension}
+(Riemann--Roch for the linearised operator) is an explicit hypothesis of \code{GluingChartDimension} (below), left to GW06.
+
+\section*{2. Theorem B.1.1 (i),(iii): open regular set and submersion to $E/E'$ --- p.~138; Lemma B.12.1 / C.12 p.~163--164, 191}
+\src{(i) $M(X)^{\mathrm{reg}}$ open; (iii) $M(X)^{\mathrm{reg}}\to E/E'$ is a topological submersion, locally $\R^n\times\R^m\to\R^n$ (Lemma B.12.1: ``locally $\mathbb{R}^n\times\mathbb{R}^m\to\mathbb{R}^n$'').}
+\begin{center}\begin{tabular}{lll}
+\code{TopologicalSubmersionAt $\pi\,S\,x\,n\,m$} &
+$\exists U$ open, $x\in U$, $U\subseteq S$, $\exists e:U\simeq_t\R^n\times\R^m$, $\exists\varphi\in GL(\R^n,Z)$, $\forall t\in U:\ \pi(t)=\varphi(e(t)_1)$ &
+$M$ top.~space, $Z$ real normed space, $\pi:M\to Z$\\
+\code{SourceProductStructure $a\,q_0\,n\,m$} & same for a source projection $a:Q\to Z$ near $q_0$ & $Q$ top.~space\\
+\code{ProductProjectedChart $g\,q_0\,x\,reg\,a\,b\,n\,m$} & \code{projectedChart} (AN07, B.12.1) $\wedge$ \code{SourceProductStructure $a\,q_0$} & ---\\
+\code{RegularSetIsManifold $reg\,b\,n\,m$} & $(\forall x\in reg\ \exists Q,\text{topology},g,q_0,a:\ \text{ProductProjectedChart})\Rightarrow \text{IsOpen}\ reg\ \wedge\ \text{LocallyEuclidean}(n+m)\ \wedge\ \forall x\in reg:\ \text{TopologicalSubmersionAt}\ b\ reg\ x\ n\ m$ & ---\\
+\end{tabular}\end{center}
+\code{RegularSetIsManifold} is the local-to-global step of (i)--(iii): it is in \code{GluingAnalysis} for all $M,Z,reg,b,n,m$.
+
+\paragraph{Bridge to AN07 (p.~163--164, (B.10.3); p.~191, (C.10.3); chart (C.2.1) p.~171).}
+With the AN07 data $f:F$ibres, $F_0:W\to Y$, \code{pre}, $T$, $r$ = \code{GluingReadout}, $E'\subseteq E$, \code{coef}, \code{realize}, \code{view}, $p_0$, $x_0$, \code{atPoint}, \code{component}:
+\[
+\code{sourceModuliCoefficient}:=\bigl[\,e_0+\mathrm{proj}_E\kappa\,\bigr]\in E/E',\qquad
+\code{moduliCoefficient}:=(\text{projection of }x\in M(X)\text{ to }E/E').
+\]
+\begin{itemize}
+\item \code{GluingGermGivesChart ($n\,m$)}: \code{GluingGermStatement} (AN07, which already contains (C.2.1): commutation with the projection to the stratified parameters $P$ \emph{and} to $E/E'$, image in the regular set, homeomorphism onto an open set) $\wedge$ \code{SourceProductStructure} of the $E/E'$-component near $(p_0,0)$ $\Rightarrow$ \code{ProductProjectedChart} for the $E/E'$-projection (dimension $n=\dim E/E'$).
+\item \code{GluingChartDimension ($n\,m\,mg\,dX\,cE\,dE\,\ell$)}: same hypotheses and $(n+m)=\code{gwRegularDimension}$ $\Rightarrow$ \code{LocallyEuclideanAt} at $x_0$ of dimension $n+m$ and \code{TopologicalSubmersionAt}.
+\end{itemize}
+Both are in \code{GluingAnalysis} for all data.
+
+\section*{3. Theorem B.1.1 (iv) and B.13 --- p.~138, p.~163--164}
+\src{(iv) $o_{M(X)^{\mathrm{reg}}}\cong o_E\otimes\bigotimes_{i=1}^{\ell} o^{\vee}_{u(p_{n+i}) *}N_{D/X}$. B.13: $M(X)^{\mathrm{reg}}\to M$ is a submersion, so the orientation sheaf is the orientation of the fibres, i.e. of the kernel $K$ of the linearisation; $o_K\cong o_E\otimes\bigotimes o^\vee N_{D/X}$; the identifications via different gluing charts agree on overlaps; the nodal locus has codimension two, so the identification extends uniquely from the smooth locus.}
+\begin{center}\begin{tabular}{lll}
+\code{OrientationLine} & structure: \code{carrier : Type}, \code{[group : AddCommGroup carrier]}, \code{degree : ZMod 2} & footnote 54: ``$\Z/2$-graded free $\Z$-module of rank one''\\
+\code{IsOrientationLine $L$} & \code{Nonempty ($L$.carrier $\simeq_\Z$ $\Z$)} & ---\\
+\code{vectorOrientation $V$} & orientation lattice (EL05) of $\Lambda^{\max}V$, graded by $\dim V\bmod 2$ & $V$ finite-dim.\ real normed space\\
+\code{dualTensorPower $L\,\ell$} & $\bigotimes^\ell o_L^\vee$ (right dual of EL05) & recursive, $\ell:\mathbb{N}$\\
+\code{gwOrientationTarget $E\,N\,\ell$} & $o_E\otimes\bigotimes_{i=1}^{\ell}o^\vee_N$ & $E$, $N$ finite-dim.; a single normal line $N=N_{D/X}$ (distinct $D_i$: tensor over $i$)\\
+\code{GluingOrientationIdentification $E\,N\,\ell$ $o_{\mathrm{reg}}$ $o_K$} & lines $\Rightarrow$ target is a line $\wedge$ $o_{\mathrm{reg}}\cong o_K$ $\wedge$ $o_K\cong o_E\otimes\bigotimes o_N^\vee$ & ---\\
+\code{CodimensionTwo $S$ nodal $n$} & $\forall x\in\text{nodal}\ \exists U\subseteq S$, chart $e:U\simeq\R^{n-2}\times\R^2$ with $e(t)_2=0\iff t\in\text{nodal}$ & B.13 (codim.~2 of the nodal locus)\\
+\end{tabular}\end{center}
+The agreement of the identifications on overlaps of gluing charts requires the family of kernel lines over the
+parameters; it is to be added when GW06 instantiates the family (not in the present Specs vocabulary).
+
+\section*{4. C.13: integer orientation lines, signs, Fredholm line, kernel projection --- p.~191--193}
+\src{C.13.1 and footnote 54 (orientation line $=\Z/2$-graded free $\Z$-module of rank one; $o_\sigma:=\bigotimes_{i=1}^{\dim\sigma-1}o_\R$ for $\dim\sigma>0$, $o_\R^\vee$ for $\dim\sigma=0$); Remark C.13.1 (standard generators, $[\R]\cdot[\R]^\vee=1$, signs $(-1)^{k+1}$ and $(-1)^k$); (C.13.2), (C.13.3); (C.13.4) $D_{\mathrm{Floer}}$; (C.13.5) Floer--Hofer; (C.13.18).}
+\begin{center}\begin{tabular}{lll}
+\code{simplexOriented} & $n\mapsto(o_\sigma,[\text{std}_n])$ (a $\Sigma$-type over \code{OrientationLine}), defined by simultaneous recursion on $n=\dim\sigma$ & C.13.1, Remark C.13.1\\
+\code{simplexOrientation $n$} & first component: $o_\R^\vee$ ($n=0$), $o_\R\otimes o_{n-1}$ ($n>0$); degree $(n-1)\bmod 2$ (so $1$ for $n=0$, $n\bmod 2$ for $n>0$) & $n:\mathbb{N}$\\
+\code{simplexOrientationLine $n$} & \code{(simplexOrientation $n$).carrier} & ---\\
+\code{standardReal} & $[\R]\in o_\R$: \code{(orientationEvalEquiv (Module.finrank\_self ℝ) 1 one\_ne\_zero).symm 1} & ---\\
+\code{standardGenerator $n$} & second component: $[\R]^\vee=\code{orientationEval}\ 1$ ($n=0$); $[\R]\otimes\code{standardGenerator}(n-1)$ ($n>0$) & Remark C.13.1\\
+\code{standardReal\_rightDual} & \emph{proved}: $[\R]\cdot[\R]^\vee=1$ (EL05 \code{orientationRightPairing\_generator}) & Remark C.13.1\\
+\code{concatSign $n\,i$} & $(-1)^{i+1}$, $i:\code{Fin}\,(n+1)$ & (C.13.2), Remark C.13.1; target: \code{rfl}\\
+\code{deletionSign $n\,i$} & $(-1)^{i}$, $i:\{j:\code{Fin}(n+1)\mid 0<j<n\}$ & (C.13.3); target: \code{rfl}\\
+\code{ConcatenationLaw $n\,k\,\beta$} & $\beta([\text{std}_n])=\code{concatSign}\,n\,k\cdot([\text{std}_k]\otimes[\text{std}_{n-k}])$ for a splitting iso $\beta:o_n\simeq o_k\otimes o_{n-k}$ & tensor permutations carry their own Koszul sign\\
+\code{DeletionLaw $n\,k\,\delta$} & $\delta([\text{std}_n])=\code{deletionSign}\,n\,k\cdot[\text{std}_{n-1}]$ & ---\\
+\code{kernelProjection $D\,Q$} & $w\mapsto w-Q(Dw)$ (\code{W Y : Type}, \code{[AddCommGroup W]}, \code{D : W → Y}, \code{Q : Y → W}); the target applies it to \code{preglue $\kappa$} (\code{preglue : K → W}) & (C.13.18); target: \code{rfl}\\
+\code{kernelProjectionOnKernel} & $\kappa\mapsto\code{kernelProjection}\ D\,Q\,(\text{preglue}\,\kappa)$ & ---\\
+\code{kernelProjection\_mem\_kernel} & \emph{proved}: $D\circ Q=\mathrm{id}\Rightarrow D(\text{correction})=0$ & (C.13.18)\\
+\code{FloerOrientationIdentification $o\,D$} & $\deg o=\code{determinantParity}\ D$ $\wedge$ $o$ a line $\wedge$ $o\cong\code{fredholmOrientation}\ D$ & (C.13.4); Floer--Hofer triviality over paths\\
+\code{FloerHoferGluing $D_1\,D_2\,D\,Q$\ preglue $\tau$} & $D\circ Q=\mathrm{id}\Rightarrow\exists e:\ker D_1\times\ker D_2\simeq\ker D$ given by (C.13.18), and $\exists\eta,\eta_1,\eta_2,j$: $\tau(a\otimes b)=\eta\circ\code{orientationTransport}\ e\circ j(\eta_1a\otimes\eta_2b)$ & (C.13.5) via kernel gluing; $j$ = direct-sum identification of EL05\\
+\end{tabular}\end{center}
+\code{GluingAnalysis} contains, for all $n,k$: \code{IsOrientationLine (simplexOrientation $n$)},
+$\exists\beta$, \code{ConcatenationLaw}; $\exists\delta$, \code{DeletionLaw}; and for every Fredholm $D$
+(\code{fredholmCondition}): the Fredholm determinant line is a line and a finite-dimensional stabilisation
+$F$, $L$ with surjective \code{stabilizedValue} exists (EL05).
+
+\section*{5. Proposition C.13.2 --- p.~193 (proof p.~194--197)}
+\src{``The orientation sheaf of every $M(\sigma,p,q)$ is canonically $\cong o_\sigma\otimes o_{p,q}$; under these identifications the boundary maps induced by (C.13.6) and (C.13.7) coincide with the maps (C.13.8) and (C.13.9) induced by (C.13.2)--(C.13.3), (C.13.5).''}
+\begin{center}\begin{tabular}{lll}
+\code{ModuliConcatenationCompatibility $n\,k\,\varepsilon\,\ldots$} & identisms $\iota_1:o_{M(\sigma_k,p,q)}\simeq o_k\otimes L_{pq}$, $\iota_2$, $\iota:o_{M(\sigma,p,r)}\simeq o_n\otimes L_{pr}$; $\exists\pi$ (interchange of the 2nd and 3rd tensor factor, Koszul sign $\varepsilon$: $\pi((a\otimes b)\otimes(x\otimes z))=\varepsilon((a\otimes x)\otimes(b\otimes z))$) such that $\partial\,\iota^{-1}(a\otimes y)=(\iota_1\otimes\iota_2)^{-1}\,\pi\bigl(\beta(a)\otimes\tau^{-1}(y)\bigr)$ & (C.13.6), (C.13.8)\\
+\code{ModuliDeletionCompatibility $n\,k\,\ldots$} & $\partial\,\iota^{-1}(a\otimes y)=\iota'^{-1}(\delta(a)\otimes y)$ & (C.13.7), (C.13.9)\\
+\end{tabular}\end{center}
+The reduction of $0\le k\le n$ to $0<k<n$ by doubling a vertex ($M(\sigma',p,r)^{\mathrm{reg}}\cong M(\sigma,p,r)^{\mathrm{reg}}\times\R$,
+p.~194) and the identification of $\partial$ with the Floer--Hofer map through the $L^2$ projection (C.13.23) and Lemma C.7.4
+belong to the proof (HF05 / XP03); they are not restated here.
+
+\section*{6. The aggregate \code{GluingAnalysis : Prop}}
+Conjunction of the universally valid items:
+$\forall M,Z,reg,b,n,m$: \code{RegularSetIsManifold};
+$\forall$ AN07 data: \code{GluingGermGivesChart} and $\forall mg\,dX\,cE\,dE\,\ell$: \code{GluingChartDimension};
+$\forall n$: \code{IsOrientationLine (simplexOrientation $n$)};
+$\forall n,k$: $\exists\beta$ / $\exists\delta$ with the sign laws;
+$\forall E,N,\ell,o_{\mathrm{reg}},o_K$: \code{GluingOrientationIdentification};
+$\forall D$ Fredholm: determinant line is a line and a stabilisation exists.
+
+\section*{7. Check record}
+\begin{itemize}
+\item \code{check --kind SOURCE}, \code{check --kind LEAN --path src/ImplicitAtlas/Specs/Full/AN/GluingOrientation.lean}, \code{check --kind CHECK}, \code{finish}: see the final report (all PASSED).
+\end{itemize}
+\end{document}

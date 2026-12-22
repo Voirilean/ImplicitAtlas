@@ -1,0 +1,37 @@
+\section*{D11. Deformation to the normal cone}
+We use Pardon, Definition 4.2.1 (p.~35), in the finite, boundaryless
+case with trivial covering groups, as in the project roadmap, \S4.3.
+The module \texttt{ImplicitAtlas.Specs.DeformationSpace} uses the atlas
+and graph of the footprint projection of D01 and compact subsets of D07.
+
+For a finite atlas $A$, write $E_A=\prod_{a\in A}E_a$.
+The space \texttt{deformation} is the subspace of
+$E_A\times\mathbb R^A\times X_J$ of triples $(e,t,x)$ such that
+$I\subseteq J$, $x\in X_J^{\mathrm{reg}}$, and
+\[
+ t_a\geq 0,\qquad t_a=0\ (a\notin I),\qquad
+ s_a(x)=t_a e_a\ (a\in J),\qquad
+ \psi_{P,J}(x)\in X_P^{\mathrm{reg}},
+ \qquad P=\{a\in A\mid t_a>0\}.
+\]
+The parameters are independent. The definition extends to the empty
+space for $I\not\subseteq J$ (\texttt{deformation\_eq\_empty}).
+By \texttt{mem\_positiveIndex} and \texttt{deformation\_positive\_subset},
+$P\subseteq I$. For $a\in J\setminus P$, nonnegativity gives $t_a=0$,
+hence $s_a(x)=0$. This proves \texttt{deformation\_extraZero} and puts
+$x$ in the domain of the footprint map. The graph condition selects
+its regular image, imposing the transversality requirement of the definition.
+
+For $K\subseteq X$ compact, \texttt{deformationSupport} consists of
+points with $e=0$ and $\psi_{\varnothing,J}(x)\in K$ under the
+identification $X\simeq X_\varnothing$. Indeed all coordinates $s_a(x)$
+then vanish for $a\in J$, so the empty-chart projection is defined.
+Composing it with the inverse of the base homeomorphism gives the unique
+base point (\texttt{deformation\_base\_unique}). No parameter is required
+to vanish beyond the original equations. This support need not itself
+be compact.
+
+The three tests \texttt{verify\_d11\_positive}, \texttt{verify\_d11\_space}
+and \texttt{verify\_d11\_support} in \texttt{Targets.D11} check these
+definitions by reduction. The restriction maps on relative chains and
+the support inclusion used to define them belong to D16.

@@ -1,0 +1,137 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tC}{\widetilde{C}}
+\newcommand{\Aut}{\mathrm{Aut}}
+
+\title{GW02: 有标记结点曲线、归一化与映射下降}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+依据 Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）：
+
+\begin{itemize}
+ \item \textbf{Definition 9.1.1}（p.~95）：$(g,n)$ 型结点曲线是算术亏格为 $g$ 的紧致结点黎曼曲面 $C$ 连同单射 $l:\{1,\dots,n\}\to C$，其像与 $C$ 的结点不交。同构 $(C,l)\to(C',l')$ 是黎曼曲面同构 $\iota:C\to C'$ 且 $l'=\iota\circ l$。自同构群有限时称稳定。$\overline{\mathcal M}_{g,n}$、泛族 $\overline{\mathcal C}_{g,n}\to\overline{\mathcal M}_{g,n}$ 与稳定化（``忘掉最后一个标记点并稳定化''）在同一定义中叙述。
+ \item \textbf{附录 B.1}（pp.~136--137）：结点曲线 $C$ 的归一化 $\tC$ 是唯一带映射 $\tC\to C$ 的光滑紧致黎曼曲面，该映射把点成对粘合成结点。$C$ 上的函数光滑当且仅当其拉回到 $\tC$ 光滑。
+\end{itemize}
+
+卡面还要求：保标记的解析同构，有限自同构的稳定性，模问题/泛族/稳定化交 DM 组，把解析、紧性、泛性质列为待证命题，并核对结点纤维、标记与映射下降。
+
+\section{Lean 声明与设计}
+
+Lean 文件：\texttt{src/ImplicitAtlas/Specs/Full/GW/MarkedNodes.lean}（定义与可证的接口引理），\texttt{src/ImplicitAtlas/Impl/Full/GW/MarkedNodes/Topology.lean}（$C$ 紧致 Hausdorff 的证明），命名空间 \texttt{ImplicitAtlas.Full.GW}。
+
+\subsection{组合核心（目标文件使用）}
+
+\begin{definition}[\texttt{legalMarks}]
+设 $\nu:N\to C$，$l:\mathrm{Fin}\,n\to C$。\texttt{legalMarks}~$\nu\,l$ 定义为
+\[
+ l\ \text{单射}\ \ \wedge\ \ \forall i,\ \neg\exists a\ne b\in N,\ \nu a=l_i=\nu b.
+\]
+点 $c\in C$ 是结点当且仅当它有两个不同的原像（Def.~9.1.1 的``像与结点不交''）。
+\end{definition}
+
+\begin{theorem}[\texttt{branchMatching\_iff}]
+若 $\nu$ 满射，则对 $f:N\to X$：$(\forall a,b,\ \nu a=\nu b\Rightarrow f a=f b)\iff\exists u:C\to X,\ f=u\circ\nu$。
+\end{theorem}
+这是 B.1 中``$C$ 上的函数就是 $\tC$ 上在结点两分支取值相等的函数''的精确形式。已证（\texttt{choose} 选原像）。
+
+\texttt{legalMarks\_map}：对相容的双射 $\varphi:N\simeq N'$、$\iota:C\simeq C'$（$\iota\nu=\nu'\varphi$），$\iota\circ l$ 仍是合法标记。已证。
+
+\subsection{结点曲线的呈现}
+
+结构 \texttt{NodalCurve} 按 B.1 通过归一化呈现紧致结点黎曼曲面：
+\begin{itemize}
+ \item \texttt{N}：归一化 $\tC$，紧致 Hausdorff、带全纯图册的复一维流形（\texttt{ChartedSpace ℂ N}，\texttt{IsManifold 𝓘(ℂ,ℂ) ω N}），可以不连通；
+ \item \texttt{C}、\texttt{ν : N → C}：曲线与归一化映射；\texttt{isQuotientMap}：$C$ 带商拓扑；
+ \item \texttt{fibre\_le\_two}：$\nu$ 的每个纤维至多两点；\texttt{nodes\_finite}：恰有有限多个点有两个原像（结点）；
+ \item \texttt{connected}：$C$ 连通（Def.~9.1.1 的``黎曼曲面''、$\overline{\mathcal M}_{g,n}$ 中的曲线都是连通的）。
+\end{itemize}
+
+\textbf{这些字段只是定义结点曲线的条件，没有把待证结论放进字段。} $C$ 的紧性与 Hausdorff 性、连通曲线的算术亏格非负都不是字段，它们列在第~\ref{sec:tbp} 节。
+
+派生对象（均已展开）：
+\begin{itemize}
+ \item \texttt{nodes}：有两个不同原像的点；\texttt{branchPoints}：结点上方 $\tC$ 的点（每个结点的两个分支）；\texttt{Paired}：同一结点的两个分支，\texttt{Paired.unique}（伙伴唯一，用 \texttt{fibre\_le\_two}）。
+ \item \texttt{partner}：分支对合（结点上换到另一分支，其余固定点）。已证 \texttt{partner\_eq}、\texttt{partner\_partner}、\texttt{ν\_partner}、\texttt{paired\_partner}、\texttt{partner\_of\_not\_mem}。这是``结点两分支的成对识别''。
+ \item \texttt{fibre\_ncard\_of\_mem\_nodes}（结点的纤维恰两点）、\texttt{fibre\_ncard\_of\_not\_mem\_nodes}（非结点纤维恰一点）：``核对结点纤维''。已证。
+\end{itemize}
+
+\subsection{算术亏格}
+
+对连通结点曲线，
+\[
+ p_a(C)=\sum_{K\in\pi_0(\tC)} g(K)+\#\text{nodes}-\#\pi_0(\tC)+1 .
+\]
+Lean 中：\texttt{componentGenus}（分支 $K\subseteq\tC$ 的拓扑亏格 $=\tfrac12\dim_{\mathbb Q}H_1(K;\mathbb Q)$，用上游项目 \texttt{VFC.HQ 1}，即有理系数奇异同调）、\texttt{numComponents}、\texttt{numNodes}、\texttt{arithmeticGenus : ℤ}（有限和用 \texttt{finsum}）。
+
+\begin{remark}
+Pardon 只称``算术亏格 $g$''而没有给公式。本卡采用标准的结点曲线公式。它等于 $1-\chi(\mathcal O_C)=h^1(\mathcal O_C)$ 属经典计算，Mathlib 无复解析空间与相干层上同调，故未形式化，也未被任何声明使用。$g$ 在 \texttt{MarkedCurve g n} 的字段 \texttt{genus\_eq} 里作为类型参数的条件出现，不是待证结论。
+\end{remark}
+
+\subsection{光滑映射与下降}
+
+\texttt{NodalCurve.IsSmooth I u} 定义为 $u\circ\nu$ 在 $\tC$ 的底层实结构上光滑（\texttt{ContMDiff 𝓘(ℝ,ℂ) I ∞}）。这直接按 B.1。\texttt{I} 是任意目标流形的模型，GW01 的概复流形实例化即可。
+
+\begin{theorem}[\texttt{exists\_isSmooth\_iff}, \texttt{eq\_of\_comp\_ν\_eq}]
+$f:\tC\to X$ 是某个光滑 $u:C\to X$ 的拉回，当且仅当 $f$ 光滑且在结点两分支取值相等；$u$ 由 $f$ 唯一确定。
+\end{theorem}
+已证：由 \texttt{branchMatching\_iff} 与 $\nu$ 满射。
+
+\subsection{标记曲线、同构与稳定性}
+
+\begin{itemize}
+ \item \texttt{MarkedCurve g n}：曲线 \texttt{curve}、标记 \texttt{mark : Fin n → C}、\texttt{legal : legalMarks ν mark}、\texttt{genus\_eq}。已证 \texttt{mark\_not\_mem\_nodes}、\texttt{mark\_fibre\_ncard}（每个标记恰一个原像）。
+ \item \texttt{MarkedCurve.Iso Γ Γ'}：归一化之间的\emph{双全纯同构} \texttt{lift}（\texttt{Diffeomorph ... ω}），连同下降后的曲线双射 \texttt{hom}（$\iota\nu=\nu'\,\text{lift}$）与 \texttt{hom\_mark}（$\iota\circ l=l'$，即 Def.~9.1.1 的 $l'=\iota\circ l$）。
+ \item 已证 \texttt{Iso.ext}（同构由 \texttt{lift} 决定）、\texttt{Iso.refl}、\texttt{Iso.symm}、\texttt{Iso.trans}，\texttt{Aut Γ} 的\textbf{群结构}（\texttt{Group (Aut Γ)}，运算为合成）。
+ \item \texttt{IsStable Γ := Finite (Aut Γ)}（Def.~9.1.1），\texttt{IsStable.of\_iso}：稳定性在同构下不变（用共轭 $\mathrm{Aut}(\Gamma')\hookrightarrow\mathrm{Aut}(\Gamma)$）。已证。
+\end{itemize}
+
+\textbf{关于``解析同构''的选择。}Pardon 的 $\iota:C\to C'$ 是复解析空间同构。由归一化的函子性，这等价于归一化之间的、保持结点配对的双全纯映射。Mathlib 没有复解析空间，所以本卡以归一化数据\emph{定义}同构，并把``降为曲线映射 \texttt{hom} 且保持标记''写进同构的字段。该等价是经典事实，不是本卡的证明内容。
+
+\subsection{同构上的下降核对}
+
+\begin{itemize}
+ \item \texttt{Iso.continuous\_hom}、\texttt{Iso.toHomeomorph}：$\iota$ 是同胚。证明：商拓扑的万有性质，$\iota\nu=\nu'\,\mathrm{lift}$ 连续。
+ \item \texttt{Iso.mem\_nodes\_iff}：$\iota$ 把结点换成结点。
+ \item \texttt{Iso.legalMarks}：同构像的标记合法（\texttt{legalMarks\_map}），故合法性是同构不变量。
+ \item \texttt{Iso.isSmooth\_comp}：目标曲线上光滑映射 $u'$ 沿同构拉回 $u'\circ\iota$ 在源曲线上光滑。证明用 \texttt{contMDiff\_real\_of\_complex}：全纯（$\omega$，$\mathbb C$）的映射对底层实结构光滑（$\infty$，$\mathbb R$），由 \texttt{ContDiffWithinAt.restrict\_scalars} 与 \texttt{of\_le}。
+\end{itemize}
+
+\section{曲线上的紧性/解析命题}
+\label{sec:tbp}
+
+\begin{enumerate}
+ \item \texttt{CurveTopologyStatement}：$\forall\Gamma$，$C$ 紧致且 Hausdorff。\textbf{已证}：\texttt{src/ImplicitAtlas/Impl/Full/GW/MarkedNodes/Topology.lean} 的 \texttt{curveTopologyStatement}。紧致性：$C=\nu(\tC)$ 是紧空间的连续像（\texttt{compactSpace\_C}）。Hausdorff 性（\texttt{t2Space\_C}）：先证 $\nu$ 是闭映射（\texttt{isClosedMap\_ν}）：闭集 $F\subseteq\tC$ 的饱和 $\nu^{-1}(\nu F)$ 等于 $F$ 加上有限多个分支点（\texttt{branchPoints\_finite}，由纤维有限 \texttt{fibre\_finite}），所以是闭集，$\nu$ 是商映射。然后 $c_1\ne c_2$ 的两个纤维是 $\tC$ 中不交的有限（故紧）集，用 \texttt{SeparatedNhds.of\_isCompact\_isCompact} 取不交开集 $U_1,U_2$，再取 $C\setminus\nu(\tC\setminus U_i)$。
+ \item \texttt{ArithmeticGenusNonnegStatement}：$p_a(C)\ge 0$。（$C$ 连通 $\Rightarrow$ 对偶图连通 $\Rightarrow$ $\#\text{nodes}\ge\#\pi_0(\tC)-1$；$g(K)\ge 0$。）
+ \item \texttt{IsoLiftUniqueStatement}：同构的降下 \texttt{hom} 决定 \texttt{lift}。（两个提升在 $\tC$ 去掉结点上方有限点集后的稠密开集上相等，而 $\tC$ 无孤立点、$\tC'$ Hausdorff。）
+\end{enumerate}
+第一条已在 Lean 中证明。第二、三条的数学论证见括号内的提示：已手工核对量词、前提与本卡的定义一致，因此应当成立，但\textbf{没有}在 Lean 中证明，也没有被任何声明使用。
+
+\section{与其他卡的衔接}
+
+\begin{itemize}
+ \item \textbf{DM01}（稳定曲线的同构类与自同构）：直接使用 \texttt{MarkedCurve g n}、\texttt{Iso}、\texttt{Aut}、\texttt{IsStable}。模空间 $\overline{\mathcal M}_{g,n}$、泛族 $\overline{\mathcal C}_{g,n}$ 及稳定化映射由 DM 组定义；本卡不预设其存在。
+ \item \textbf{GW03}（稳定映射）：把 $\mathrm{Iso}$ 与 \texttt{IsSmooth} 用于 Def.~9.1.2--9.1.3：$J$-全纯映射 $(C,u)$ 的同构是 $\iota$ 满足 $u=u'\circ\iota$，\texttt{Iso.isSmooth\_comp} 提供光滑性的下降。
+ \item \textbf{AN01/AN02/EL02}：结点两分支用 \texttt{Paired}、\texttt{partner}；归一化上的函数匹配条件用 \texttt{branchMatching\_iff}。
+\end{itemize}
+
+\section{边界与未做}
+
+\begin{itemize}
+ \item 曲线的复解析空间结构、结构层 $\mathcal O_C$、$h^1(\mathcal O_C)$ 与上述亏格公式的等价；
+ \item $\overline{\mathcal M}_{g,n}$ 的存在、紧致性、复解析轨形结构与泛族（DM 组）；
+ \item 稳定性的组合判别（每个有理分支至少三个特殊点等）；
+ \item 第二、三条命题（\texttt{ArithmeticGenusNonnegStatement}、\texttt{IsoLiftUniqueStatement}）的证明。
+\end{itemize}
+\end{document}

@@ -1,0 +1,46 @@
+\section*{Rigid Čech cochains on compact faces (SA01DK)}
+The declarations of \texttt{ImplicitAtlas.Specs.Full.SA.RigidKCech}
+realize the compact-face part of \texttt{Targets.SA01DK} and supply
+\texttt{SA01D} with the diagram and its colimit.  We follow Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definitions A.9.1 and
+A.9.3, pp.~130--131, equation (A.9.2).
+
+Let $X$ be compact and $F$ the project's rational complex of
+$K$-presheaves.  For a rigid cover $V$ and a finite set of labels $S$ put
+\[
+ K_V(S)=\bigcap_{x\in S}\overline{V_x}.
+\]
+This closed set is compact, including when $S$ is empty and $K_V(S)=X$.
+We take the intersection of individual closures.  Distinct points remain
+distinct labels even when their opens coincide.  The order on
+\texttt{RigidIndex} fixes signs without an order assumption on $X$.
+
+The object of \texttt{kSystem} at $S$ is $F(K_V(S))$.
+For $S\subseteq T$ we restrict along $K_V(T)\subseteq K_V(S)$.
+For $V\le W$, meaning that $W$ refines $V$, \texttt{kRefine} restricts
+along $K_W(S)\subseteq K_V(S)$.  Both routes around a face and
+refinement square restrict from $K_V(S)$ to $K_W(T)$, so they agree
+by the composition law of $F$.  The same law and the identity law imply
+\texttt{kRefine\_comp} and \texttt{kRefine\_id}.
+
+Applying \texttt{FaceSystem.Hom.total} gives \texttt{kCechFunctor}.
+The complex of a cover in degree $q$ is
+\[
+ \bigoplus_{p\ge0}\prod_{|S|=p+1}F^{q-p}(K_V(S)),
+ \qquad d=\delta+(-1)^p d_F
+ \quad\text{on column }p.
+\]
+The directed colimit in cochain complexes is \texttt{kCech}.
+Its maps \texttt{kCechIn} are compatible with refinement by
+\texttt{kCechIn\_refine}.  This construction uses no descent condition
+and leaves comparison with other Čech models to subsequent work.
+
+The module \texttt{ImplicitAtlas.Impl.Full.SA.RigidKCech.Descent}
+exhibits the universal property for later comparisons.
+Given cochain maps $u_V$ to a fixed complex $C$ satisfying
+$u_W\circ r_{VW}=u_V$ for each refinement map $r_{VW}$,
+\texttt{kCechCocone} packages these equations as naturality.
+Then \texttt{kCechDesc} is the induced map to $C$.
+The equations on the structure maps follow from
+\texttt{kCechIn\_desc}, and \texttt{kCech\_hom\_ext} yields uniqueness.

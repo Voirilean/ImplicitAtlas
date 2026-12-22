@@ -1,0 +1,35 @@
+\section*{VO02DTR-C: comparison of the two chart lines}
+The example in \texttt{Targets.VO02DTR-C} uses
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.lineIso} from
+\texttt{ImplicitAtlas.Impl.Full.GA.BoundaryExact.ChartTransport.LineIso}.
+
+Pardon, arXiv:1309.2370v6, Definition 4.1.3 (p.~35), describes the virtual
+orientation locally in a chart using the dual of the obstruction orientation
+line. Equation (A.6.3) (p.~126) describes the boundary restriction for a
+manifold. For the last map in (4.4.2), Remark 4.4.1 (p.~39) allows the
+even convention with the normal orientation factor on the right.
+
+Fix a boundary chart lift $y$ above $x$ in chart $I$. Write $B$ for the
+obstruction line and $V,W$ for the chart lines of the ambient atlas
+at that lift and of the boundary atlas, respectively. The obstruction
+line is unchanged by restricting the atlas. Choose
+$\beta_{I,y}\colon V\longrightarrow W$ to be the linear equivalence
+\texttt{edgeLine} constructed in \texttt{EdgeOrbit} (VO02DTRO).
+This choice depends only on the chart and lift.
+Let $e,e_\partial$ denote the two given identifications into
+$\operatorname{Hom}_R(B,V)$ and $\operatorname{Hom}_R(B,W)$.
+By the hypothesis on $\tau_x$ and the definition of \texttt{viaEdge},
+\[
+ \tau_x=e_\partial^{-1}\circ
+  \operatorname{Hom}_R(\mathrm{id}_B,\beta_{I,y})\circ e .
+\]
+Consequently, for $L\colon B\to V$,
+\[
+ e_\partial(\tau_x(e^{-1}(L)))=\beta_{I,y}\circ L .
+\]
+Indeed both identifications cancel against their inverses, and the
+remaining map acts on $w\in B$ by $\beta_{I,y}(L(w))$.
+No factors are transposed. The two proofs that the ambient lift has
+footprint $x$ agree by proof irrelevance. The statement concerns the
+chart formula for a given transport and makes no additional assumption
+of global triviality.

@@ -1,0 +1,89 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+
+\title{SA01C：沿任意指标映射的符号拉回（直和总复形上的链映射）}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）：Remark~A.4.1 与脚注 42（p.~119），Definitions A.9.2--A.9.4 与公式 (A.9.1)--(A.9.2)（pp.~130--131）。
+
+主线 \texttt{ImplicitAtlas.refineSign} 与 \texttt{CechRefinement.cechRefine} 只对 $\mathrm{Fin}\,m\to\mathrm{Fin}\,n$ 成立。刚性覆盖的指标集是无限的，所以本卡把拉回推广到任意线序集 $I,J$ 与任意映射 $g:I\to J$：不要求 $g$ 单调、不要求 $g$ 单射，也不要求指标集有限或 $2$ 可逆；系数环 $R$ 是任意交换环。
+
+\textbf{范围。}本卡证明的是：符号拉回给出直和总复形之间的\emph{链映射}，且对系统态射自然。本卡\emph{没有}断言不同的拉回数据（\texttt{PullDatum}）在上同调上给出同一个映射。
+
+\section{对象}
+
+\begin{itemize}
+ \item $\operatorname{inv}_g(S)=\#\{(a,b)\in S\times S\mid a<b,\ g(b)<g(a)\}$（\texttt{inversions}），$\sigma_g(S)=(-1)^{\operatorname{inv}_g(S)}$（\texttt{pullSign}）。对 $\mathrm{Fin}$ 它与 \texttt{refineSign} 同义。
+ \item \texttt{PullDatum g A B}：对每个有限 $S\subseteq I$ 给链映射 $\mathrm{app}_S:B(g(S))\to A(S)$，且对 $S\subseteq T$ 自然。（Specs/PullOrientation，依赖卡）
+ \item \texttt{PullDatum.column p i}：$x\mapsto\bigl(S\mapsto\sigma_g(S)\cdot\mathrm{app}_S(x_{g(S)})$ 若 $|g(S)|=p+1$，否则 $0\bigr)$。$g$ 使 $S$ 塌缩时贡献为零。（Specs/PullColumns，依赖卡）
+\end{itemize}
+
+\section{依赖}
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+内容 & 文件 & 来源\\
+\hline
+\texttt{inversions}、\texttt{pullSign}、\texttt{PullDatum} & \texttt{Specs/Full/SA/PullOrientation} & 依赖卡\\
+\texttt{column}、\texttt{column\_apply}、\texttt{column\_vertical}、\texttt{column\_natural} & \texttt{Specs/Full/SA/PullColumns} & 依赖卡\\
+\texttt{pullSign\_face} & \texttt{Impl/Full/SA/PullFaces} & 依赖卡 SA01CF\\
+\texttt{column\_horizontal} & \texttt{Impl/Full/SA/PullHorizontal} & 依赖卡 SA01CH\\
+\texttt{Cochains}、\texttt{cechD}、\texttt{cechD\_lof}、\texttt{total}、\texttt{total\_d} & \texttt{Specs/Full/SA/FaceTotal} & 依赖卡\\
+\texttt{Hom.totalMap}、\texttt{totalMap\_lof}、\texttt{Hom.total} & \texttt{Impl/Full/SA/FaceCech/TotalMap}、\texttt{Specs/Full/SA/FaceCech} & SA01B\\
+\texttt{column\_hStep}、\texttt{pullbackMap}、\texttt{pullbackMap\_lof}、\texttt{pullbackMap\_cechD}、\texttt{pullbackMap\_natural} & \texttt{Impl/Full/SA/FacePullback/TotalMap} & \textbf{本卡}\\
+\texttt{PullDatum.pullback}、\texttt{pullback\_lof}、\texttt{pullback\_natural} & \texttt{Specs/Full/SA/FacePullback} & \textbf{本卡}\\
+\hline
+\end{tabular}
+\end{center}
+
+列层面的两个交换性（对垂直微分与对水平微分）以及像面求和的符号恒等式已由依赖卡完成；本卡只做把它们装配到直和总复形上的工作。名字都在命名空间 \texttt{ImplicitAtlas.Full.SA} 下（拉回相关在 \texttt{ImplicitAtlas.Full.SA.PullDatum}）。
+
+\section{构造与证明}
+
+\textbf{总复形上的作用。}总微分在第 $p$ 个直和项上是 $\iota_{p+1}\circ\mathrm{hStep}+\iota_p\circ\mathrm{vertical}$（\texttt{cechD\_lof}）。定义
+\[
+\texttt{pullbackMap}\ q=\sum_{p}\iota_p\circ\mathrm{column}_{p,\,q-p}
+\quad(\texttt{DirectSum.toModule}),
+\]
+于是在直和项上 \texttt{pullbackMap}$(\iota_p x)=\iota_p(\mathrm{column}\,x)$（\texttt{pullbackMap\_lof}）。
+
+\textbf{度数传输。}\texttt{column\_hStep}：对 $e:i=j$，$\mathrm{column}_{p+1,j}(\mathrm{hStep}\,e\,x)=\mathrm{hStep}\,e\,(\mathrm{column}_{p,i}x)$。这是 \texttt{column\_horizontal} 在 $e=\mathrm{rfl}$ 时的版本（\texttt{subst}），因为总微分需要沿 $q-p=q+1-(p+1)$ 传输。
+
+\textbf{与总微分交换。}\texttt{pullbackMap\_cechD}：对直和项 $\iota_p x$，两边都展开为
+\[
+\iota_{p+1}(\mathrm{hStep}\ \cdot)+\iota_p(\mathrm{vertical}\ \cdot),
+\]
+水平部分由 \texttt{column\_hStep}，垂直部分由 \texttt{column\_vertical}（两边都带 $(-1)^p$，内部微分与 $\mathrm{app}_S$ 交换，因为 $\mathrm{app}_S$ 是链映射）。一般元素用 \texttt{DirectSum.induction\_on}（零、直和项、加法）。
+
+\textbf{链映射。}\texttt{PullDatum.pullback}：$B.\mathrm{total}\to A.\mathrm{total}$，第 $q$ 个分量是 \texttt{pullbackMap} $q$；链映射条件就是 \texttt{pullbackMap\_cechD}（\texttt{total\_d}）。
+
+\textbf{自然性。}设 $u:A\to A'$、$u':B\to B'$ 是系统态射，$D'$ 是 $(A',B')$ 上的拉回数据，且
+\[
+D.\mathrm{app}_S\circ u_S=u'_{g(S)}\circ D'.\mathrm{app}_S\quad(\forall S\subseteq I).
+\]
+依赖卡的 \texttt{column\_natural} 给出列上 $D'.\mathrm{column}\circ u'.\mathrm{column}=u.\mathrm{column}\circ D.\mathrm{column}$。在直和项上用 \texttt{totalMap\_lof}、\texttt{pullbackMap\_lof} 展开两边再套用它（\texttt{pullbackMap\_natural}），由 \texttt{DirectSum.linearMap\_ext} 推出整个 \texttt{pullbackMap}，再提升到链复形的态射等式
+\[
+u'.\mathrm{total}\ \gg\ D'.\mathrm{pullback}=D.\mathrm{pullback}\ \gg\ u.\mathrm{total}
+\]
+（\texttt{pullback\_natural}）。
+
+\section{说明}
+
+\begin{itemize}
+ \item 目标文件锁定的声明（\texttt{inversions}、\texttt{pullSign}、\texttt{column\_apply}、\texttt{pullback\_lof}、\texttt{pullback\_natural}）与此处实现一一对应，没有把待证结论放进结构字段或假设。
+ \item 直和 $\bigoplus_{p\ge0}$ 与单形上的积都保持原样；没有用有限指标把二者混同。
+ \item 没有使用 \texttt{sorry}、\texttt{axiom}、\texttt{native\_decide} 等。
+\end{itemize}
+
+\end{document}

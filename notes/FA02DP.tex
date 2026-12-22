@@ -1,0 +1,29 @@
+\section*{FA02DP: two initial products}
+\paragraph{Reference.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, Section~7.1, pp.~53--54,
+Definition~7.1.4, (7.1.1), (7.1.3)--(7.1.6), and Definition~7.1.7.
+For the two possible first applications of (7.1.1) in (7.1.6) we verify
+the product--product case of local confluence. The order-independence
+condition in (7.1.6) motivates this reduction to basic commutation
+identities. The local diamond argument spells out that reduction in Lean.
+
+\paragraph{Slot comparison.}
+Let $i,j$ be the zero-based slots of two mergers in the same tensor word.
+They encode the indices of the deleted breaks, even if some values in
+(7.1.4) agree. For $i=j$, \texttt{prod\_same\_slot\_target} identifies
+the targets, and \texttt{elemStep\_congr} compares the maps after the
+induced equality transport. If $i<j$, \texttt{prod\_ordered\_join}
+produces a common coarsening with residual slots $j-1$ and $i$.
+For $j=i+1$ we use \texttt{elemStep\_prod\_adjacent} on the three
+consecutive factors. For $j>i+1$ we use
+\texttt{elemStep\_prod\_disjoint} on the disjoint pairs.
+Thus both paths yield the same composite, including the required
+reassociations. For $j<i$ we exchange the paths and reverse the equality.
+This changes no tensor order. The argument allows zero-dimensional factors.
+
+\paragraph{Lean interface.}
+Module \texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiamond.ProdProd.Main}
+provides \texttt{ImplicitAtlas.Full.FA.FModule.elemStep\_diamond\_prod\_prod}
+for \texttt{Targets.FA02DP} (\texttt{verify\_FA02DP}).
+Mixed and face-only diamonds and the global induction remain separate.

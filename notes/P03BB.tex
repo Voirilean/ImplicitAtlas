@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{P03BB: filtered-cone criterion for bijectivity on homology}
+
+\textbf{Source.} Pardon, arXiv:1309.2370, Prop.\ A.4.14 (p.~122): the cone of the refinement map
+is filtered with acyclic graded pieces, hence acyclic.
+
+\paragraph{Statement.}
+\texttt{homologyMap\_bijective\_of\_filtered}: let $f:K\to L$ be a morphism of cochain complexes of
+$\mathbb Q$-modules, $F^kK^q\subseteq K^q$, $F^kL^q\subseteq L^q$ ($k\in\mathbb N$) submodules with
+$F^0=\top$ and $F^N=0$, such that for every $k<N$ and every pair $(z,x)\in F^kK^{a+1}\times F^kL^a$
+with $dz=0$, $dx=fz$ there are $y\in K^a$, $w\in L^{a-1}$ with
+$dy-z\in F^{k+1}K^{a+1}$ and $fy+dw-x\in F^{k+1}L^a$.  Then $H^q(f)$ is bijective for all $q$.
+
+\paragraph{Proof.}
+Let $P(k)$ be: every cone cocycle $(z,x)\in F^kK^{a+1}\times F^kL^a$ (i.e.\ $dz=0$, $dx=fz$) has a
+primitive $(y,w)$ with $dy=z$, $fy+dw=x$ (exactly).  $P(N)$ holds since $F^N=0$.
+If $P(k+1)$ holds and $k<N$, take $(y_0,w_0)$ from the hypothesis and put
+$z'=z-dy_0\in F^{k+1}$, $x'=x-(fy_0+dw_0)\in F^{k+1}$.  Then $dz'=0$ and
+$dx'=dx-f\,dy_0=f z - f dy_0=fz'$ (using $d^2=0$ and $df=fd$), so $P(k+1)$ gives $(y_1,w_1)$, and
+$(y_0+y_1,w_0+w_1)$ is a primitive of $(z,x)$.  By downward induction $P(0)$ holds, and
+$F^0=\top$ makes it unconditional.
+
+For the homology: \texttt{homologyMap\_bijective\_of\_cycle\_bounds} (P03A) needs
+(i) a cycle $z\in K^q$ with $fz=dx$ is a boundary: apply $P$ at $a=q-1$ (the degree casts
+$K^{q-1+1}$ vs.\ $K^q$ are avoided by proving $P$ for $a+1=b$ and \texttt{subst});
+(ii) every cycle $x\in L^q$ is $dx'+fy$ with $y$ a cycle: apply $P$ at $a=q$ with $z=0$.
+\end{document}

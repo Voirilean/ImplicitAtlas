@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{D32: morphisms of K-presheaves and the induced map of \v{C}ech total complexes}
+
+\paragraph{Source.} Pardon, \emph{Algebraic approach to virtual fundamental cycles}
+(arXiv:1309.2370): Definition A.4.10 with (A.4.6) (p.\,121) and Proposition A.5.4 with the diagram
+(A.5.3) (p.\,125), where maps of coefficient K-presheaves induce maps on \v{C}ech cohomology.
+
+\paragraph{Definitions.}
+A \emph{morphism} $u\colon F\to G$ of complexes of K-presheaves on $X$ (\texttt{KMap F G}) is a
+family of cochain maps $u_K\colon F(K)\to G(K)$ indexed by all compact sets $K\subseteq X$, the empty
+set included, such that for $L\subseteq K$
+\[
+ u_L\circ F(K\supseteq L)\;=\;G(K\supseteq L)\circ u_K \qquad(\texttt{naturality}).
+\]
+For a finite compact cover $\mathcal C=(K_1,\dots,K_n)$ of the compact Hausdorff space $X$ the total
+complex $\check C^\bullet(\mathcal C;F)$ of (A.4.6) (\texttt{cechTotal}) has in degree $q$ the
+product, over $p\ge0$ and simplices $T\subseteq\{1..n\}$ with $|T|=p+1$, of
+$F(K_T)^{q-p}$ with $K_T=\bigcap_{i\in T}K_i$.  We define
+\[
+ (\check C(\mathcal C;u)\,x)_{p,T}\;=\;u_{K_T}\bigl(x_{p,T}\bigr)\in G(K_T)^{q-p}
+\]
+(\texttt{cechCoeffMap}); this is the map of the diagram (A.5.3).
+
+\paragraph{Well-definedness.}
+\begin{itemize}
+\item Linearity is componentwise.
+\item \emph{Vertical differentials.}  The internal differential of the column $p$ is $(-1)^p d$;
+ $u_{K_T}$ is a cochain map, so it commutes with it (\texttt{CoeffMapAux.app\_d}).
+\item \emph{Horizontal differential.}  The \v{C}ech differential is the alternating sum
+ $\sum_a\pm\,\mathrm{res}\colon F(K_{T\setminus a})\to F(K_T)$.  By naturality each restriction
+ commutes with $u$ (\texttt{CoeffMapAux.app\_res}); the signs are the same on $F$ and on $G$.
+\item Hence $\check C(\mathcal C;u)$ is a morphism of cochain complexes
+ (\texttt{cechD\_coeff}), packaged by \texttt{CochainComplex.ofHom}.
+\item The component formula is \texttt{cechCoeffMap\_apply}, true by definition.
+\end{itemize}
+
+\paragraph{Scope.}
+\begin{itemize}
+\item No descent (K-sheaf), purity or continuity property of $F$ or $G$ is required or used.
+\item The cover may be empty ($X=\emptyset$), have repeated or empty pieces; nothing is assumed
+ about the cover beyond \texttt{CompactCover}.
+\item No compatibility with refinements, functoriality in $u$, comparison of cohomologies or
+ quasi-isomorphism statement (Lemma A.4.12, Proposition A.4.14, Proposition A.5.4) is asserted or
+ presupposed; only the interface is constructed.
+\item Setting: constant $\mathbb Q$ coefficients, as in the upstream specification.
+\end{itemize}
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Specs.CoefficientMap}: \texttt{KMap}, \texttt{coeffCol},
+\texttt{coeffGraded}, \texttt{cechD\_coeff}, \texttt{cechCoeffMap}, \texttt{cechCoeffMap\_apply}.
+\end{document}

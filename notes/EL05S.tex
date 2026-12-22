@@ -1,0 +1,93 @@
+\subsection*{EL05S \quad Sobolev models on the normalization}
+The specification \texttt{ImplicitAtlas.Specs.Full.EL.SobolevLegality}
+follows Pardon, arXiv:1309.2370v6, (B.1.5--8), pp.~137--138,
+B.4 and (B.5.1), pp.~142--144, and (C.1.8--10), pp.~169--170.
+In \texttt{ImplicitAtlas.Full.EL}, the transparent proposition
+\texttt{SobolevLegalityAnalysis} is the conjunction of the following six
+statements. The parent \texttt{FredholmAnalysis} can use this proposition
+directly. Its truth is an analytic obligation.
+
+\paragraph{LocalChartAnalysis.}
+For every open $U\subseteq\mathbb R^2$ take distributional derivatives
+against compactly supported smooth tests. The derivative in a direction
+is independent of the a.e.\ representative of the input. Indeed, the
+left integrals in the two integration-by-parts formulas agree by a.e.\
+congruence. Apply \texttt{chartWeakDeriv.ae\_unique} from
+\texttt{ImplicitAtlas.Impl.Full.EL.WeakDerivatives.Uniqueness}.
+Induction on words and equality of each summand of the jet norm give
+\texttt{weakWordUnique\_ae} and \texttt{weakJetNormAgreement\_ae}
+without the analytic conjunction. The empty word uses equality a.e.
+
+For each $k\geq0$ and $1<p<\infty$, linearity, finiteness of the norm,
+the norm axioms and completeness are stated for actual measurable
+classes. For every $\ell$ with $(k-\ell)p>2$, the locked projection
+\texttt{chartEmbedding\_of\_analysis} of \texttt{Targets.EL05S}
+gives a $C^\ell$ representative $F$ on $U$ under the conjunction.
+Given an open $V$ with compact closure in $U$,
+\texttt{interiorRepresentative\_of\_analysis} derives one constant
+$C(U,V,k,\ell,p)>0$ for all $f\in W^{k,p}(U)$, bounding
+$|F(x)|$ and $\|D^j F(x)\|$ by $C\|f\|_{k,p}$ for
+$x\in\overline V$, $0\leq j\leq\ell$.
+Continuity and a.e.\ agreement imply equality on $U$.
+No estimate uniform over all cores is used.
+
+\paragraph{SectionBanachAnalysis and SectionAtlasAnalysis.}
+Quantify over compact Hausdorff normalizations with finite smooth
+plane charts, open relatively compact cores covering the surface and
+smooth finite-rank real bundle cocycles. The first statement asks for
+\texttt{SobolevSectionsLinear}, \texttt{SobolevSectionsComplete},
+definiteness modulo a.e.\ equality on full targets, the triangle
+inequality and homogeneity for the sum of the core norms. The quotient
+construction of \texttt{SectionBanach} yields a complete realization
+from these five facts. For a second atlas with jointly smooth transition
+matrices satisfying the mixed cocycle laws, the second statement
+specifies full-target local membership and two-sided transport.
+Comparison constants may depend on both atlases, frames, cores and
+orders. The commensurability here is for compact normalization norms.
+
+\paragraph{SectionPointAnalysis.}
+For $kp>2$ evaluations on each chart source are required to be bounded
+and determined by continuous representatives, with the designated
+changes of frame. The lemma \texttt{normalizedSource\_of\_analysis}
+combines the Banach and point assertions on one quotient. For every
+finite family of node pairs, marks and tangent subspaces it supplies
+closed complete matching subspaces with their geometric interpretation.
+In contrast \texttt{normalizedTarget\_of\_analysis} takes order $k-1$
+forms on the normalization with no node constraint, and any finite
+dimensional $E$ with subspace $E'$ for the summand $E/E'$.
+
+\paragraph{SectionExpAnalysis.}
+At an interior point of a regular $C^r$ zero set ($r\geq1$),
+\texttt{TrueTangentSpaceIsKernel} identifies its tangent cone and span
+with the differential kernel. The chart assertion requires smooth local
+addition and inverse on corresponding domains, mutually inverse parallel
+transports, compatible smooth frames and centre, and the adapted local
+geodesic condition at the constrained marks. The statement includes
+inverse charts, smoothness and the matching equivalence. Form transport
+uses the standing order and adapted form frames. Arbitrary functions
+on the ambient coordinate space do not supply these hypotheses.
+
+\paragraph{SectionMovingAnalysis.}
+The parametric intersection theorem uses joint $C^{\max(1,\ell)}$
+regularity and a transverse interior intersection with an embedded real
+codimension-two submanifold. The Sobolev application tests the actual
+quotient evaluation on a core. Its joint regularity is a conclusion.
+It uses a centre regular near the marked point and an exponential of
+sufficient regularity. The order is
+$(k-\max(1,\ell))p>2$, retaining $C^1$ control at $\ell=0$.
+Take a chart neighbourhood avoiding the node lifts. Uniqueness holds
+in a smaller neighbourhood and as a continuous germ. For $k\geq6$
+and $p=2$, \texttt{standing\_moving\_order} verifies the threshold
+for $\ell=k-2$. The conditional
+\texttt{movingAtStandingOrder\_of\_analysis} constructs a realizing
+normed quotient with this germ, without taking the quotient norm
+structure as an input.
+
+\paragraph{Scope.}
+The full Banach, embedding, frame comparison, point evaluation,
+nonlinear chart and implicit intersection assertions remain to be proved.
+In C.1.6 the main breaks are removed. Only bubble pairs are matched.
+For the main tails one measures the logarithm relative to the asymptotic
+orbit in order $k$, and the transported form in order $k-1$.
+The weighted end and neck constructions and uniform estimates belong
+to AN03 and the following analytic work.

@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+
+\title{AN01ELS: Marked subcurves $(C_\alpha)_\beta$ of the glued curves and their contraction
+(Pardon Def.~10.3.2, 10.6.1, Prop.~10.3.3, 10.6.2, C.1.3--C.1.4)}
+\author{Voirilean card \texttt{implicit-atlas:AN01ELS} (SPEC), worker hlxy}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+R.~Pardon, \emph{Contact homology and $h$-principles}, arXiv:1309.2370v6:
+\begin{itemize}
+\item Def.~10.3.2 (iii)--(v), p.~104: the marked subcurves $(C_\alpha)_\beta$ of the glued curve
+  $C_\alpha$, their two end markings and their $r_\beta$ further markings;
+\item Appendix C.1.3--C.1.4, pp.~165--168: the construction of $(C_\alpha)_\beta$ inside the gluing
+  quotient, the description of the branches of $C_\alpha$ (original branches joined by nonzero
+  gluing parameters) and the fact that unresolved nodes stay nodes;
+\item Def.~10.6.1, p.~108: contraction of the unstable components of $(C_\alpha)_\beta$ (at the base
+  point all unstable branches; nearby, a branch is contracted iff each of its original constituent
+  branches is), under the premise that unstable components are mapped to Morse flow lines;
+\item Prop.~10.3.3 and Prop.~10.6.2, pp.~108--109: without unstable components nothing is
+  contracted; with contraction, the stabilized quotient $((C_\alpha)_\beta)^{st}$ and the descent of
+  the markings.
+\end{itemize}
+Lean namespace \texttt{ImplicitAtlas.Full.AN}; file
+\texttt{src/ImplicitAtlas/Specs/Full/AN/Floer/FloerMarkedSubcurve.lean}.
+References to the paper below use the page numbers of v6.
+
+\section*{Role of this card: the sink of the DAG}
+The card is the sink of a three-card DAG. The two children are already completed and imported:
+\begin{itemize}
+\item \textbf{AN01ELSA} (\texttt{Specs/Full/AN/Floer/SubcurvePieces.lean},
+  \texttt{Impl/Full/AN/Floer/SubcurvePieces/SubcurveGluing.lean}):
+  \texttt{FloerSubcurveGluing S D}, the marked subcurves with their marks and branches
+  (Def.~10.3.2 (iii)--(v), C.1.3--C.1.4);
+\item \textbf{AN01ELSB} (\texttt{Specs/Full/AN/Floer/SubcurveContraction.lean},
+  \texttt{Impl/Full/AN/Floer/SubcurveContraction/SubcurveContraction.lean}):
+  \texttt{FloerSubcurveContraction S D G}, the contraction and the stabilized quotient
+  (Def.~10.6.1, Prop.~10.3.3, Prop.~10.6.2) on top of a \texttt{G : FloerSubcurveGluing S D}.
+\end{itemize}
+Since the target only checks the five public names
+\texttt{FloerMarkedSubcurve}, \texttt{.subcurve}, \texttt{.mark}, \texttt{.contracts},
+\texttt{.stabilized}, this card assembles both modules into one structure, restates the whole
+interface for it, adds a few consequences that need both halves, and provides the canonical instance.
+The split proposed in the task description, (i) structure, (ii) \texttt{contracts}, (iii)
+\texttt{stabilized}, is therefore already realised by AN01ELSA/AN01ELSB; a further split would only
+duplicate them, so the card was done directly (about 365 lines).
+
+\section*{The definition}
+Throughout, $S$ is a \texttt{FloerSlices u Dm ι} and $D$ a \texttt{FloerCylinderDeformation T p}
+for the same building $u$, tree $T$ and path $p$ (the main line of the earlier cards).
+
+\begin{lstlisting}
+structure FloerMarkedSubcurve (S : FloerSlices u Dm ι) (D : FloerCylinderDeformation T p) where
+  gluing : FloerSubcurveGluing S D
+  contraction : FloerSubcurveContraction S D gluing
+\end{lstlisting}
+
+There are no further fields: every property is a field of one of the two components, so nothing is
+postulated here that the paper does not state, and no later theorem (stability, the map
+$\varphi_\beta$ to the moduli space, compactness) is smuggled into the definition.
+
+\subsection*{Coordinates}
+All objects live on the relative neighbourhood \texttt{C.domain} of the origin of
+$S.\texttt{lambdaDomain} D$, i.e.\ of \texttt{S.LambdaCoordinates D}, the local coordinates on the
+stratum near the base point chosen in the main line (\texttt{FloerSlices.lambdaOrigin D} is the
+origin, \texttt{S.gluing D} maps a parameter $z$ in the small region to the gluing parameters
+$\alpha(z)$). The glued curve is the quotient
+$C_\alpha = \texttt{D.GluedCurve}(\alpha(z))$ of the retained points by
+\texttt{D.sourceSetoid}; the paper's $(C_\alpha)_\beta$ is
+\begin{lstlisting}
+abbrev subcurve (z) (hz : z ∈ C.domain) (β : ι) : Set (D.GluedCurve (C.alpha z hz))
+abbrev mark (z) (hz) (β) (a : Fin (S.obstructionRanks β)) : D.GluedCurve (C.alpha z hz)
+abbrev contracts (z) (hz) (β) : T.Branch → Prop
+abbrev stabilized (z) (hz) (β) : Type
+\end{lstlisting}
+with $r_\beta=\texttt{S.obstructionRanks β}$ and \texttt{C.alpha z hz = S.gluing D z (C.domain\_mem z hz)}.
+The two block ends are \texttt{C.endMark z hz β s} ($s : \texttt{Fin 2}$).
+
+\section*{Interface restated for \texttt{FloerMarkedSubcurve}}
+In the namespace \texttt{FloerMarkedSubcurve} ($S$, $D$ implicit, $C$ the first explicit argument).
+
+\paragraph{Parameters.} \texttt{domain\_mem}, \texttt{origin\_mem}, \texttt{alpha}, \texttt{small}.
+
+\paragraph{Marked subcurves (Def.~10.3.2, C.1.3--C.1.4).} \texttt{endMark}, \texttt{onBranch},
+\texttt{branchRel}; \texttt{subcurve\_image} (C.1.3: $(C_\alpha)_\beta$ is the image of the retained
+points over the block of $\beta$); \texttt{mem\_subcurve\_of\_mem}; \texttt{endMark\_eq} (the ends are
+\texttt{Dm.blockEndClass}, i.e.\ the classes given by the cut, as in AN01ELSAE);
+\texttt{mark\_eq}, \texttt{mark\_eq'} (extra marks are the classes of the reindexed moving points
+\texttt{S.movingMark D z β a}); \texttt{endMark\_mem}, \texttt{mark\_mem}; \texttt{mark\_injective}
+(distinct smooth points within one $\beta$; distinctness between different $\beta$ is \emph{not}
+required, as in the paper); \texttt{mark\_ne\_endMark}; \texttt{endMark\_injective};
+\texttt{mark\_smooth}; \texttt{fibre\_eq\_iff}, \texttt{fibre\_le\_two}; \texttt{node\_fibre},
+\texttt{mainNode\_fibre} (unresolved nodes stay nodes); \texttt{branchRel\_eq}
+($=\texttt{T.neckRel}(\alpha(z))$: branches joined by nonzero gluing parameters),
+\texttt{branchRel\_equiv}, \texttt{branchRel\_origin} (at the base point no two branches are joined),
+\texttt{branchRel\_block} (joined branches lie over the same block).
+
+\paragraph{Contraction and stabilization (Def.~10.6.1, Prop.~10.3.3, Prop.~10.6.2).}
+\texttt{quot}; \texttt{morse\_of\_unstable} (the premise of Def.~10.6.1, here a consequence of the
+field of \texttt{contraction}); \texttt{contracts\_class} (contraction is a property of the branch of
+$C_\alpha$); \texttt{contracts\_origin} (at the base point exactly the unstable branches of
+$\texttt{S.unstable β c} = \texttt{S.specialCount β c < 3}$ are contracted);
+\texttt{contracts\_iff} (C.1.4: a nearby branch is contracted iff all its constituent branches are
+contracted at the base point); \texttt{no\_contraction} (Prop.~10.3.3);
+\texttt{quot\_constant} (the quotient map is constant on a contracted branch);
+\texttt{mark\_descends}, \texttt{endMark\_descends} (the $r_\beta+2$ markings stay distinct in
+$((C_\alpha)_\beta)^{st}$); \texttt{stabilized\_equiv} (Prop.~10.3.3: without contraction the
+quotient is $(C_\alpha)_\beta$ itself).
+
+\section*{New lemmas of this card}
+\begin{itemize}
+\item \texttt{contracts\_iff\_unstable}:
+  $\texttt{C.contracts z hz β c} \leftrightarrow \forall c',\ \texttt{C.branchRel z hz c c'} \to
+  \texttt{S.unstable β c'}$. Proof: rewrite with \texttt{contracts\_iff} and
+  \texttt{contracts\_origin} under the quantifier (\texttt{forall\_congr'},
+  \texttt{imp\_congr\_right}). This is the explicit form of Def.~10.6.1 used downstream.
+\item \texttt{stabilized\_equiv\_of\_no\_unstable}: Prop.~10.3.3 from the hypothesis on $S$
+  (no unstable branch), by composing \texttt{no\_contraction} and \texttt{stabilized\_equiv}.
+\item \texttt{onBranch\_subset}: if $c$ lies over the block of $\beta$, every point of $C_\alpha$
+  under $c$ lies on $(C_\alpha)_\beta$; i.e.\ each $(C_\alpha)_\beta$ is a union of whole branches.
+  Proof: unpack \texttt{onBranch}, rewrite $q.1 = c$, apply \texttt{mem\_subcurve\_of\_mem}.
+\item \texttt{nonempty\_subcurve}, \texttt{nonempty\_stabilized}: both contain (the image of) the
+  first end of the block.
+\item \texttt{mark\_not\_onBranch}: an extra mark never lies under a contracted branch. Proof: a
+  branch carrying an extra mark is not unstable (\texttt{mark\_not\_contracted} of AN01ELSB, whose
+  premise \texttt{morse\_of\_unstable} is a field of \texttt{contraction}), and by
+  \texttt{contracts\_iff\_unstable} all branches joined to a contracted branch are unstable.
+\end{itemize}
+
+\section*{The canonical instance}
+\begin{lstlisting}
+def FloerSlices.markedSubcurve (S) (D) (hM : ∀ β c, Dm.fit.InBlock (S.block β) (T.pieceOf c) →
+                                        S.unstable β c → u.IsMorseMain c) : FloerMarkedSubcurve S D
+\end{lstlisting}
+assembled from \texttt{S.subcurveGluing D} (AN01ELSA) and \texttt{S.subcurveContraction D \_ hM}
+(AN01ELSB). The hypothesis \texttt{hM} is exactly the premise of Def.~10.6.1: every unstable branch
+over the block of $\beta$ is mapped by $u_0$ to a Morse flow line
+(\texttt{FloerSmoothBuilding.IsMorseMain}: the projection to the main cylinder does not depend on the
+angle). To this end the Specs file imports the two \texttt{Impl} modules of the completed children;
+no cycle arises and no \texttt{Targets} is imported. The lemmas
+\texttt{markedSubcurve\_gluing}, \texttt{\_contraction}, \texttt{\_domain}
+($=\{z \mid \texttt{S.MarkRegion D z}\}$), \texttt{\_alpha}, \texttt{\_mark}, \texttt{\_branchRel},
+\texttt{\_contracts}, \texttt{\_stabilized} ($=\texttt{Quotient (contractSetoid ...)}$) and
+\texttt{\_quot} are all \texttt{rfl} or one rewrite: they unfold the instance to the main line objects.
+
+\section*{Left to later cards}
+The map $\varphi_\beta : ((C_\alpha)_\beta)^{st} \to \mathcal{M}_{0,2+r_\beta}$ and the stability of
+$((C_\alpha)_\beta)^{st}$ (Lemma 10.3.4, Lemma 10.6.4) are not derived; nor are compactness,
+regularity, Fredholm theory or the base-point equation. Only the construction on a relative
+neighbourhood of the origin is required here.
+
+\section*{Lean remarks}
+\begin{itemize}
+\item In the accessor namespace the structure parameters are \emph{implicit}
+  (\texttt{variable \{S\} \{D\} (C)}) so that $C$ is the first explicit argument of every lemma; with
+  explicit $(S)\,(D)\,(C)$ the elaborator failed to unify \texttt{FloerMarkedSubcurve ?S ?D} with
+  \texttt{FloerMarkedSubcurve S D} under dot notation (the same structure declared in-file).
+\item \texttt{morse\_of\_unstable} redeclares \texttt{(C : FloerMarkedSubcurve S D)} because a
+  theorem whose statement does not mention a section variable does not get it.
+\item No \texttt{sorry}, \texttt{axiom} or \texttt{native\_decide}; the file compiles
+  (\texttt{check --kind LEAN} PASSED).
+\end{itemize}
+
+\end{document}

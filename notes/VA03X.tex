@@ -1,0 +1,50 @@
+\section{VA03X: extending the deformation space}
+\label{sec:va03x}
+This implements Pardon, arXiv:1309.2370v6, Definition 4.2.1
+and (4.2.1) on p.~35, for use in Definition 4.2.7,
+(4.2.13) on p.~37.  The labels of the larger atlas $A$ are indexed
+by $L$, and those of its restriction by $S\subseteq L$.  We require
+the restricted data to be an atlas (\texttt{GA.RestrictionValid}).
+Write $U I$ for the image in $L$ of a finite set of old labels $I$.
+
+\paragraph{Coordinates.}
+For $I\subseteq J\subseteq S$ the continuous map
+\[
+ X_{I,J,A|_S}\times E_{L\setminus S}\longrightarrow X_{UI,UJ,A},
+ \qquad ((e,t,x),v)\longmapsto (e\oplus v,t\oplus 0,x)
+\]
+is \texttt{extendDeformation} in
+\texttt{ImplicitAtlas.Specs.Full.VA.AdjoinObstructions}.
+The auxiliary file \texttt{Impl.Full.VA.AdjoinObstructions.Coordinates}
+proves continuity coordinate by coordinate.  The positive index set of
+$t\oplus0$ equals $U I(t)$.  The restricted and ambient graph relations
+for the footprint coincide under reindexing, since the restricted
+projection uses the same map with its extra-zero domain identified.
+The equations $s_a(x)=t_a e_a$ involve only labels in $J$.
+Consequently the image lies in the claimed space without any further
+regularity hypothesis.  The full group projects onto the old factors
+and the complementary factors.  These act on $e$ and $v$ separately,
+while the action on $x$ sees only the $J$-coordinates.  This gives
+\texttt{extendDeformation\_equivariant}.
+
+\paragraph{Pairs and nested intervals.}
+For compact $K\subseteq X$, the preimage of $X^K$ is exactly
+$X^K_{I,J,A|_S}\times\{0\}$.  Indeed $e\oplus v=0$ forces both
+$e=0$ and $v=0$, and the footprint condition on $x$ is unchanged.
+The atlas-boundary preimage is instead
+$(\partial X)_{I,J,A|_S}\times E_{L\setminus S}$.
+These are the two preimage formulas checked by \texttt{Targets.VA03X}.
+The support clause in the earlier \texttt{ExtensionMapStatement}
+without $v=0$ is not used.
+
+For $UI\subseteq I'\subseteq J'\subseteq UJ$,
+\texttt{extendDeformationMap} composes this construction with the
+structure map of VA01.  Hence the last coordinate becomes
+$\psi_{J',UJ}(x)$, with unchanged vector and time coordinates.
+The two preimage formulas and equivariance persist.  The equality
+\texttt{extendDeformation\_natural} follows from uniqueness of the
+footprint image: shrinking on old labels before extension gives the
+same point as shrinking afterwards.  Further shrinkings compose by
+\texttt{extendDeformationMap\_comp}.  This proves the geometric
+part of (4.2.13).  Its chain-level shuffle and passage to (4.2.14)
+belong to the subsequent constructions.

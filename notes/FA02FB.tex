@@ -1,0 +1,48 @@
+\section*{FA02FB. Restricting a decomposition to one retained interval}
+The two tests in \texttt{Targets.FA02FB} use
+\texttt{block\_exists} and \texttt{block\_word\_unique} in the namespace
+\texttt{ImplicitAtlas.Full.FA.FlowFactors.Coarsens}, proved in
+\texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Intervals.Main}.
+We follow J.~Pardon, arXiv:1309.2370v6, pp.~53--54,
+Definitions 7.1.3, 7.1.4 and 7.1.7, equations (7.1.3)--(7.1.7).
+
+Write $(J,A,p)$ and $(J',A',p')$ for the source and target rows.
+A coarsening gives increasing embeddings $\alpha$ on retained breakpoint
+indices and $\beta$ on source vertex indices. They satisfy
+$J'\beta=J$, $A'=\beta A\alpha$ and $p'_i=p_{\alpha(i)}$
+in the total space of generators. For a target factor $i$ put
+\[
+ x=\alpha(i),\quad y=\alpha(i+1),\qquad
+ u=A_x,\quad v=A_y.
+\]
+The block has $y-x$ factors, positive because $\alpha$ is strictly
+increasing, and selected chain length $v-u$, possibly zero.
+Its rows in the face corresponding to the target factor are
+\[
+ \widetilde J_k=\beta(u+k)-A'_i,\qquad
+ \widetilde A_h=A_{x+h}-u,\qquad
+ \widetilde p_h=p_{x+h}.
+\]
+The first row is strictly increasing and the second is nondecreasing.
+The lemma \texttt{restrict\_interval} gives the bounds, the endpoint
+equalities and the coordinate identities for both. Since
+$A'_i+\widetilde J_{\widetilde A_h}=\beta(A_{x+h})$,
+composition of face restrictions identifies the vertex supporting
+the local label with the original vertex. We transport the generator
+along this equality. When consecutive breakpoints coincide the strict
+action inequality is inherited from the same consecutive source labels.
+
+For each $h<y-x$, composition with the target factor embedding
+identifies the entire local factor embedding with that of source
+factor $x+h$. The lemma \texttt{block\_factor} applies
+\texttt{face\_comp\_sigma\_congr} and \texttt{FlowTriple.ext\_total}
+to obtain equality of the factor triples. This uses positions, hence
+also applies when different faces coincide in the semisimplicial set.
+
+For uniqueness, first identify the two lengths. Cancellation of the
+common offsets in the vertex and breakpoint formulas gives equality
+of the first two rows. Equality in the total space of generators now
+gives equality of the dependent label functions. Proof irrelevance
+identifies all remaining fields. Thus the smaller instance of (7.1.6)
+for this block has a uniquely specified input. Assembling the tensor
+diagram and taking the colimit in (7.1.7) belong to the parent card.

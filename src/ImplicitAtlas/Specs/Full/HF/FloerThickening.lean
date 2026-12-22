@@ -1,0 +1,530 @@
+import Mathlib
+import ImplicitAtlas.Specs.Full.HF.StableTrajectories
+import ImplicitAtlas.Specs.Full.AN.Floer.FloerSlices
+import ImplicitAtlas.Specs.Full.AN.Floer.FloerVerticalPerturbation
+import ImplicitAtlas.Specs.Full.AN.PointwiseEquations
+
+
+/-!
+# Pardon Def. 10.3.1–2, (10.3.1) · thickenings of Floer trajectories (card HF04)
+
+Pardon, arXiv:1309.2370v6, Definition 10.3.1 (Hamiltonian Floer thickening datum `α = (D_α, r_α,
+E_α, λ_α)` on `Δⁿ`), Definition 10.3.2 (`I`-thickened Floer trajectories, isomorphisms, stability),
+the equation (10.3.1) (pp. 103–105), with the stable Floer trajectories of HF03 (Definition 10.2.2,
+(10.2.1)), the flow-category index sets of Definition 7.2.1 (FA) and the local models of
+Appendix C.1 (AN).
+
+* **The general zero-extension formula** (`extendedTerm`, `floerThickEquation`): a term defined only
+  on a subset `D ⊆ C` is extended by zero, and the equation `cr + ∑_{i ∈ I} (t_i extended by 0) = 0`
+  is required at every point.  Specializations are `ThickenedData.Equation` below (the equation
+  (10.3.1)), with `C` the tangent vectors of the normalization of the nodal curve.
+* **The thickening datum** (`FloerThickeningDatum`): `D_α` a compact codimension-two submanifold with
+  corners of `M × S¹ × Δᵐ` with the two local models of Def. 10.3.1 (i) and the essential boundary
+  (`AN.FloerCornerSubmanifold`, the same object as in the local models `AN.FloerSlices`); `r_α ≥ 1`
+  and `Γ_α = S_{r_α}` (`AN.FloerThickeningCore`); `E_α` a finite-dimensional real representation of
+  `S_{r_α}` (`AN.FloerObstruction`, the same as a finitely generated `ℝ[S_{r_α}]`-module, since the
+  group algebra is finite-dimensional); `λ_α : E_α → C^∞(C̄_{0,2+r_α} × M, Ω^{0,1} ⊗_ℝ TM)` linear,
+  `S_{r_α}`-equivariant, smooth and zero near the nodes, ends and marked points of the fibres
+  (`AN.FloerVerticalPerturbation`) for the universal curves `U r : C̄_{0,2+r} → M̄_{0,2+r}`
+  (`AN.FloerUniversalCurve`; that they are universal is the separate predicate `IsUniversal`).
+* **The index set** (`FloerThickeningIndex`): one factor `(σ|[i₀…i_m], p', q')` of a stratum with a
+  datum of `A^{HF}(Δ^m)`, i.e. an element of the disjoint union (7.2.1) of Definition 10.3.2 (iii).
+* **`I`-thickened trajectories** (`ThickenedData`, `ThickenedTrajectory`): the 5-tuple
+  `(C, ℓ, u, {φ_α}, {e_α})` of Definition 10.3.2 (i)–(vii): `C_α` is the union of the irreducible
+  components of the pieces of the factor of `α` (`blockBranches`, from `AN.FloerStratumFit`), the
+  transversality, the exact number `r_α` of intersections, the avoidance of `∂^{ess} D_α`, the marked
+  identification `φ_α` with a fibre of the universal curve (`FibreIdentification`), and the equation
+  (10.3.1).
+* **The equation** (`ThickenedData.Equation`): `∂̄u` is the operator of (10.2.1) (`FloerTrajectory.dbar`,
+  `½ (du + J ∘ du ∘ j)` for the upper triangular `J` of HF03), and the term of `α` is `λ_α(e_α)`
+  composed with the vertical derivative of `φ_α`, projected with `AN.antilinearPart` onto
+  `Ω^{0,1} ⊗_ℂ TM_{J^σ(ℓ(s))}`, defined only over `C_α` at smooth points and extended by zero
+  (`ThickenedData.termDomain`, `ThickenedData.term`).  The comparison with `AN.floerResidual`
+  of (C.1.1) is `ResidualMatchesAN` (proved in `Impl/Full/HF/FloerThickening/Residual.lean`).
+* **Isomorphisms, stability, the moduli set, its topology and the section** (`ThickenedTrajectory.Iso`,
+  `IsStable`, `ThickenedModuli`, `thickenedModuliTopology`, `ThickenedModuli.coeffSection`).
+* **The group action, forgetful map and open footprints** are stated as propositions
+  (`ThickenedActionStatement`, `RestrictionEquationStatement`, `thickenedFootprint`,
+  `ThickenedForgetStatement`, `ThickenedFootprintOpenStatement`); nothing is assumed.
+
+Not proved here and not assumed: compactness and Hausdorffness of the moduli spaces, the regularity
+results (Prop. 10.3.3, Lemma 10.3.4), the existence of thickening data, the universality of the
+curves `U r`.  The stability of the underlying curve and the order `𝔰 ≤ ⋯` of the strata of the
+index set are conditions of the later atlas card (HF05); the datum only records the factor, its
+face and the orbits `p', q'`.
+-/
+
+noncomputable section
+open scoped Manifold ContDiff Topology
+namespace ImplicitAtlas.Full.HF
+
+/-! ### The general zero-extension formula -/
+
+open Classical in
+/-- Zero extension of a term defined on a subset `D` of the domain `C`. -/
+def extendedTerm {C V : Type*} [Zero V] (D : Set C) (t : ↥D → V) (x : C) : V :=
+  if h : x ∈ D then t ⟨x, h⟩ else 0
+
+/-- The general `I`-thickened equation. -/
+def floerThickEquation {ι C V : Type*} [AddCommMonoid V] (I : Finset ι)
+    (D : ι → Set C) (t : (i : ι) → ↥(D i) → V) (cr : C → V) : Prop :=
+  ∀ x, cr x + ∑ i ∈ I, extendedTerm (D i) (t i) x = 0
+
+section Datum
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {B : Type} [TopologicalSpace B] {I : ModelWithCorners ℝ E B}
+  {M : Type} [TopologicalSpace M] [ChartedSpace B M]
+  {Bm Cm : ℕ → Type} [∀ r, TopologicalSpace (Bm r)] [∀ r, TopologicalSpace (Cm r)]
+  {EBm : ℕ → Type} [∀ r, NormedAddCommGroup (EBm r)] [∀ r, NormedSpace ℝ (EBm r)]
+  {HBm : ℕ → Type} [∀ r, TopologicalSpace (HBm r)]
+  {ECm : ℕ → Type} [∀ r, NormedAddCommGroup (ECm r)] [∀ r, NormedSpace ℝ (ECm r)]
+  {HCm : ℕ → Type} [∀ r, TopologicalSpace (HCm r)]
+  {IBm : ∀ r, ModelWithCorners ℝ (EBm r) (HBm r)} {ICm : ∀ r, ModelWithCorners ℝ (ECm r) (HCm r)}
+  [∀ r, ChartedSpace (HBm r) (Bm r)] [∀ r, ChartedSpace (HCm r) (Cm r)]
+  (U : ∀ r, 1 ≤ r → AN.FloerUniversalCurve r (Bm r) (Cm r) (IBm r) (ICm r))
+
+variable (I M) in
+/-- **Definition 10.3.1**: a Hamiltonian Floer thickening datum on the face `Δ^m`. -/
+structure FloerThickeningDatum (m : ℕ) where
+  core : AN.FloerThickeningCore I M m
+  obstruction : AN.FloerObstruction core.r
+  lam : AN.FloerVerticalPerturbation (U core.r core.one_le_r) obstruction I M
+
+
+/-! ### The index set `A(σ, p, q)^{≥𝔰}`: thickening data over the factors of a stratum -/
+
+variable {symp : AN.SymplecticStructure I M} {n : ℕ}
+
+/-- An element of the index set `A(σ, p, q)^{≥𝔰}` of (7.2.1) in the setting of Definition 10.3.2:
+one factor `(σ|[i₀…i_m], p', q')` of a stratum (`stratum`, `block`; the endpoints of the factor are
+`stratum.orbit block.castSucc` and `stratum.orbit block.succ`) together with a thickening datum
+`α ∈ Ā(σ|[i₀…i_m], p', q') = A^{HF}(σ|[i₀…i_m])` over its face, with the first (resp. last) orbit of
+the stratum equal to `p` (resp. `q`). -/
+structure FloerThickeningIndex (σ : AN.FloerHamiltonianSimplex symp n) (γm : σ.Orbit 0)
+    (γp : σ.Orbit (Fin.last n)) where
+  stratum : AN.FloerStratum n σ.Orbit
+  block : Fin stratum.blocks
+  datum : FloerThickeningDatum I M U (stratum.blockDim block)
+  starts : HEq (stratum.orbit 0) γm
+  ends : HEq (stratum.orbit (Fin.last stratum.blocks)) γp
+
+/-- The group `Γ_α = S_{r_α}` of a thickening datum. -/
+abbrev FloerThickeningDatum.Γ {m : ℕ} (α : FloerThickeningDatum I M U m) : Type :=
+  Equiv.Perm (Fin α.core.r)
+
+end Datum
+
+/-! ### Trajectories, blocks and the map `(id_{M×S¹} × ℓ) ∘ u` to a face -/
+
+section Trajectory
+
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {B : Type} [TopologicalSpace B] {I : ModelWithCorners ℝ E B}
+  {M : Type} [TopologicalSpace M] [ChartedSpace B M]
+  {symp : AN.SymplecticStructure I M} {n : ℕ}
+
+open Classical in
+/-- The coordinates in the face `Δ^m = Δ^{[i₀…i_m]} ↪ Δⁿ` of a point of `Δⁿ` lying in the face
+(and `0` for a point outside, where no coordinate is meant). -/
+def faceCoords {m : ℕ} (e : AN.FloerSimplex.Face m n) (y : AN.FloerSimplex n) : Fin m → ℝ :=
+  if h : ∃ x : AN.FloerSimplex m, AN.FloerSimplex.faceInclusion e x = y then
+    (Classical.choose h).val else 0
+
+variable {σ : AN.FloerHamiltonianSimplex symp n} {γm : σ.Orbit 0} {γp : σ.Orbit (Fin.last n)}
+
+/-- The map `(id_{M×S¹} × ℓ) ∘ u : C → M × S¹ × Δ^{σ|[i₀…i_m]}` of Definition 10.3.2 (iv) on the
+normalization of the Floer trajectory, `ℓ` read in the coordinates of the face `e`. -/
+def FloerTrajectory.faceMap {k m : ℕ} (a : FloerTrajectory σ γm γp k)
+    (e : AN.FloerSimplex.Face m n) (q : a.tree.Preimage) : AN.FloerAmbient M m :=
+  (a.building.value q,
+    AddCircle.toCircle (a.tree.cylinder (a.tree.pieceOf q.1) q.1 q.2).1,
+    faceCoords e (a.line.line (a.tree.pieceOf q.1) (a.tree.cylinder (a.tree.pieceOf q.1) q.1 q.2).2))
+
+/-- **The `∂̄`-operator of (10.2.1)**: `∂̄u = ½ (du + J ∘ du ∘ j_C)` for the almost complex structure
+`J = [[J^σ(ℓ(s)), A], [0, j]]` on `M × S¹ × ∐ ℝ` of (10.2.1), at the tangent vector `x.2` at the
+point `x.1` of the normalization.  It takes values in `T_{u}M × (ℝ × ℝ)`, written in the model
+`E × (ℝ × ℝ)`.  `∂̄u = 0` is `FloerEquation` of HF03. -/
+def FloerTrajectory.dbar {k : ℕ} (a : FloerTrajectory σ γm γp k)
+    (x : a.tree.Preimage × ℂ) : E × (ℝ × ℝ) :=
+  AN.antilinearPart (fun w : ℂ => Complex.I * w)
+    (floerJ σ (a.line.line (a.tree.pieceOf x.1.1) (a.tree.cylinder (a.tree.pieceOf x.1.1) x.1.1 x.1.2).2)
+      (AN.unitCircleToAngle.symm (a.tree.cylinder (a.tree.pieceOf x.1.1) x.1.1 x.1.2).1)
+      (a.building.map (a.tree.pieceOf x.1.1) x.1.1 x.1.2))
+    (fun w : ℂ => (mfderiv 𝓘(ℝ, ℂ) I (a.building.map (a.tree.pieceOf x.1.1) x.1.1) x.1.2 w,
+      cylinderDifferential a.tree (a.tree.pieceOf x.1.1) x.1.1 x.1.2 w)) x.2
+
+section Block
+
+variable {k : ℕ} {Orbit : Fin (n + 1) → Type} {st : AN.FloerStratum n Orbit}
+  {p : AN.FloerMorsePath n k} {γ : ∀ i : Fin (k + 1), Orbit (p.vertex i)}
+  (F : AN.FloerStratumFit st p γ) (r : Fin st.blocks)
+
+/-- The first piece of the factor `r` (a factor has at least one piece). -/
+def blockFirst : Fin k :=
+  ⟨(F.cut r.castSucc).val, by
+    have h : (F.cut r.castSucc).val < (F.cut r.succ).val := F.cut_strictMono (Fin.castSucc_lt_succ r)
+    have h2 := (F.cut r.succ).isLt
+    omega⟩
+
+/-- The last piece of the factor `r`. -/
+def blockLast : Fin k :=
+  ⟨(F.cut r.succ).val - 1, by
+    have h : (F.cut r.castSucc).val < (F.cut r.succ).val := F.cut_strictMono (Fin.castSucc_lt_succ r)
+    have h2 := (F.cut r.succ).isLt
+    omega⟩
+
+/-- The irreducible components of the pieces of the factor `r`, i.e. of `C_α` of Definition 10.3.2 (iii). -/
+def blockBranches (T : AN.FloerCylinderTree k) : Set T.Branch :=
+  {c | F.InBlock r (T.pieceOf c)}
+
+/-- The marked point `x⁻` of `C_α`: the negative end of the first piece of the factor. -/
+def blockMinus (T : AN.FloerCylinderTree k) : T.Preimage :=
+  (T.main (blockFirst F r), T.negEnd (blockFirst F r))
+
+/-- The marked point `x⁺` of `C_α`: the positive end of the last piece of the factor. -/
+def blockPlus (T : AN.FloerCylinderTree k) : T.Preimage :=
+  (T.main (blockLast F r), T.posEnd (blockLast F r))
+
+end Block
+
+/-! ### The identification `φ_α` of `C_α` with a fibre of the universal curve (Def. 10.3.2 (v)) -/
+
+section Fibre
+
+variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+  {EX : Type} [NormedAddCommGroup EX] [NormedSpace ℝ EX] {HX : Type} [TopologicalSpace HX]
+  {EY : Type} [NormedAddCommGroup EY] [NormedSpace ℝ EY] {HY : Type} [TopologicalSpace HY]
+  {IX : ModelWithCorners ℝ EX HX} {IY : ModelWithCorners ℝ EY HY}
+  [ChartedSpace HX X] [ChartedSpace HY Y]
+
+/-- **Definition 10.3.2 (v)**: `φ_α : C_α → C̄_{0,2+r_α}` is an isomorphism of the nodal curve `C_α`
+(the union `S` of the irreducible components of its pieces; two marked points `x⁻, x⁺` and the `r_α`
+marked points `pts`, the intersections with `D_α`) with a *fibre* of the universal curve `Uc`: over a
+point `base`, a bijection `lift` of the normalizations (`C_α` is its own normalization on the
+sphere of every branch) which is holomorphic on every branch, matches the gluing of `C` with the
+nodes of the fibre, and sends `x⁻, x⁺, pts` to the sections `end0, end1, extra`. -/
+structure FibreIdentification {k : ℕ} (T : AN.FloerCylinderTree k) (S : Set T.Branch)
+    (xm xp : T.Preimage) {r : ℕ} (Uc : AN.FloerUniversalCurve r X Y IX IY)
+    (pts : Fin r → T.Preimage) where
+  base : X
+  lift : {q : T.Preimage // q.1 ∈ S} ≃ (Uc.geometry.norm base).surface.carrier
+  holomorphic : ∀ (c : T.Branch) (hc : c ∈ S),
+    MDifferentiable 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) (fun x : AN.RiemannSphere => lift ⟨(c, x), hc⟩)
+  glue_iff : ∀ a b : {q : T.Preimage // q.1 ∈ S}, T.GlueRel a.1 b.1 ↔
+    (Uc.geometry.norm base).ν (lift a) = (Uc.geometry.norm base).ν (lift b)
+  minus_mem : xm.1 ∈ S
+  plus_mem : xp.1 ∈ S
+  marks_mem : ∀ i, (pts i).1 ∈ S
+  minus : ((Uc.geometry.norm base).ν (lift ⟨xm, minus_mem⟩)).val = Uc.family.end0 base
+  plus : ((Uc.geometry.norm base).ν (lift ⟨xp, plus_mem⟩)).val = Uc.family.end1 base
+  marks : ∀ i, ((Uc.geometry.norm base).ν (lift ⟨pts i, marks_mem i⟩)).val =
+    Uc.family.extra i base
+
+namespace FibreIdentification
+variable {k : ℕ} {T : AN.FloerCylinderTree k} {S : Set T.Branch} {xm xp : T.Preimage} {r : ℕ}
+  {Uc : AN.FloerUniversalCurve r X Y IX IY} {pts : Fin r → T.Preimage}
+  (φ : FibreIdentification T S xm xp Uc pts)
+
+/-- The point `φ(q)` of the fibre over `φ.base`. -/
+def point (q : {q : T.Preimage // q.1 ∈ S}) : Y :=
+  ((Uc.geometry.norm φ.base).ν (φ.lift q)).val
+
+/-- The vertical derivative `dφ_q (w) ∈ T^{vert}_{φ(q)} C̄_{0,2+r}` of `φ` at the point `q` of a
+branch, applied to the tangent vector `w` of the sphere. -/
+def verticalDerivative (q : {q : T.Preimage // q.1 ∈ S}) (w : ℂ) :
+    Uc.family.family.vertical IX IY (φ.point q) :=
+  (Uc.geometry.norm φ.base).dν (φ.lift q)
+    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun y : AN.RiemannSphere => φ.lift ⟨(q.1.1, y), q.2⟩) q.1.2 w)
+
+end FibreIdentification
+
+end Fibre
+
+end Trajectory
+
+
+/-! ### `I`-thickened Floer trajectories (Definition 10.3.2) -/
+
+section Thickened
+
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {B : Type} [TopologicalSpace B] {I : ModelWithCorners ℝ E B}
+  {M : Type} [TopologicalSpace M] [ChartedSpace B M]
+  {Bm Cm : ℕ → Type} [∀ r, TopologicalSpace (Bm r)] [∀ r, TopologicalSpace (Cm r)]
+  {EBm : ℕ → Type} [∀ r, NormedAddCommGroup (EBm r)] [∀ r, NormedSpace ℝ (EBm r)]
+  {HBm : ℕ → Type} [∀ r, TopologicalSpace (HBm r)]
+  {ECm : ℕ → Type} [∀ r, NormedAddCommGroup (ECm r)] [∀ r, NormedSpace ℝ (ECm r)]
+  {HCm : ℕ → Type} [∀ r, TopologicalSpace (HCm r)]
+  {IBm : ∀ r, ModelWithCorners ℝ (EBm r) (HBm r)} {ICm : ∀ r, ModelWithCorners ℝ (ECm r) (HCm r)}
+  [∀ r, ChartedSpace (HBm r) (Bm r)] [∀ r, ChartedSpace (HCm r) (Cm r)]
+  {U : ∀ r, 1 ≤ r → AN.FloerUniversalCurve r (Bm r) (Cm r) (IBm r) (ICm r)}
+  {symp : AN.SymplecticStructure I M} {n : ℕ} {σ : AN.FloerHamiltonianSimplex symp n}
+  {γm : σ.Orbit 0} {γp : σ.Orbit (Fin.last n)}
+
+/-- **Definition 10.3.2 (i)–(vi), (viii)**: the data of an `I`-thickened Floer trajectory
+`(C, ℓ, u, {φ_α}, {e_α})`, without the equation (10.3.1): a Floer trajectory `(C, ℓ, u)` (i)–(iii),
+for each `α ∈ I` the factor `C_α` of the stratum of `α` fitting the combinatorial type of `u`
+(`fit`), `r_α` distinct intersection points `pts` of `u|_{C_α}` with `D_α` (exactly `r_α`: `card_eq`,
+`marks_range`, `marks_injective`; at smooth points where the map is transverse to `D_α`:
+`smoothPoint`, `transverse`; `C̄_α ∩ ∂^{ess} D_α = ∅`: `avoidsEss`), the identification `φ_α` of
+the marked curve `C_α` with a fibre of `C̄_{0,2+r_α}` (`ident`) and `e_α ∈ E_α` (`coeff`). -/
+structure ThickenedData (J : Finset (FloerThickeningIndex U σ γm γp)) (k : ℕ) where
+  traj : FloerTrajectory σ γm γp k
+  fit : ∀ α : J, AN.FloerStratumFit α.1.stratum traj.line traj.building.orbit
+  pts : ∀ α : J, Fin α.1.datum.core.r → traj.tree.Preimage
+  ident : ∀ α : J, FibreIdentification traj.tree (blockBranches (fit α) α.1.block traj.tree)
+    (blockMinus (fit α) α.1.block traj.tree) (blockPlus (fit α) α.1.block traj.tree)
+    (U α.1.datum.core.r α.1.datum.core.one_le_r) (pts α)
+  coeff : ∀ α : J, α.1.datum.obstruction.carrier
+  card_eq : ∀ α : J, Nat.card {q : traj.tree.Preimage //
+      q.1 ∈ blockBranches (fit α) α.1.block traj.tree ∧
+      traj.faceMap (α.1.stratum.blockFace α.1.block) q ∈ α.1.datum.core.D.carrier} =
+    α.1.datum.core.r
+  marks_range : ∀ α : J, Set.range (pts α) = {q : traj.tree.Preimage |
+      q.1 ∈ blockBranches (fit α) α.1.block traj.tree ∧
+      traj.faceMap (α.1.stratum.blockFace α.1.block) q ∈ α.1.datum.core.D.carrier}
+  marks_injective : ∀ α : J, Function.Injective (pts α)
+  smoothPoint : ∀ (α : J) (q : traj.tree.Preimage),
+    q.1 ∈ blockBranches (fit α) α.1.block traj.tree →
+    traj.faceMap (α.1.stratum.blockFace α.1.block) q ∈ α.1.datum.core.D.carrier →
+    traj.tree.IsSmoothPoint q
+  transverse : ∀ (α : J) (q : traj.tree.Preimage),
+    q.1 ∈ blockBranches (fit α) α.1.block traj.tree →
+    traj.faceMap (α.1.stratum.blockFace α.1.block) q ∈ α.1.datum.core.D.carrier →
+    LinearMap.range (mfderiv 𝓘(ℝ, ℂ) (AN.floerAmbientModel I (α.1.stratum.blockDim α.1.block))
+        (fun y : AN.RiemannSphere =>
+          traj.faceMap (α.1.stratum.blockFace α.1.block) (q.1, y)) q.2).toLinearMap ⊔
+      α.1.datum.core.D.tangent (traj.faceMap (α.1.stratum.blockFace α.1.block) q) = ⊤
+  avoidsEss : ∀ α : J,
+    closure (traj.faceMap (α.1.stratum.blockFace α.1.block) ''
+      {q : traj.tree.Preimage | q.1 ∈ blockBranches (fit α) α.1.block traj.tree}) ∩
+      α.1.datum.core.D.essBoundary = ∅
+
+namespace ThickenedData
+variable {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ} (d : ThickenedData J k)
+
+/-- The domain of the `α`-th term of (10.3.1): the tangent vectors at the points of `C_α` mapped by
+`φ_α` to a smooth point of the fibre (the form `λ_α` vanishes near the nodes and marked points, and
+the term is zero, i.e. extended by zero, on the rest of `C`). -/
+def termDomain (α : J) : Set (d.traj.tree.Preimage × ℂ) :=
+  {x | ∃ h : x.1.1 ∈ blockBranches (d.fit α) α.1.block d.traj.tree,
+    (d.ident α).point ⟨x.1, h⟩ ∈
+      (U α.1.datum.core.r α.1.datum.core.one_le_r).family.family.smoothLocus
+        (IBm α.1.datum.core.r) (ICm α.1.datum.core.r)}
+
+/-- **The term `λ_α(e_α)(φ_α, u)` of (10.3.1)**: the real tensor
+`w ↦ λ_α(e_α)_{φ_α(q), u(q)}(dφ_α w)` on `T_qC` projected onto the `J^σ(ℓ(s))`-complex antilinear part
+`Ω^{0,1} ⊗_ℂ TM_{J^σ(ℓ(s))}` (`AN.antilinearPart`, the same projection as in (C.1.1)); it takes
+values in `TM ⊆ T(M × S¹ × ∐ ℝ)` (the other components are zero). -/
+def term (α : J) (x : ↥(d.termDomain α)) : E × (ℝ × ℝ) :=
+  ((AN.antilinearPart (fun w : ℂ => Complex.I * w)
+    ((σ.almostComplex (d.traj.line.line (d.traj.tree.pieceOf x.1.1.1)
+      (d.traj.tree.cylinder (d.traj.tree.pieceOf x.1.1.1) x.1.1.1 x.1.1.2).2)).endo
+        (d.traj.building.value x.1.1))
+    (fun w : ℂ => α.1.datum.lam.value (d.coeff α)
+      ⟨(d.ident α).point ⟨x.1.1, Classical.choose x.2⟩, Classical.choose_spec x.2⟩
+      (d.traj.building.value x.1.1)
+      ((d.ident α).verticalDerivative ⟨x.1.1, Classical.choose x.2⟩ w)) x.1.2 : E), (0, 0))
+
+/-- **The `I`-thickened `∂̄`-equation (10.3.1)**: `∂̄u + ∑_{α ∈ I} λ_α(e_α)(φ_α, u) = 0`, at every
+tangent vector of the normalization of `C`; the specialization of the general zero-extension
+formula `floerThickEquation`. -/
+def Equation : Prop :=
+  floerThickEquation (Finset.univ : Finset J) d.termDomain d.term d.traj.dbar
+
+end ThickenedData
+
+/-- **An `I`-thickened Floer trajectory** (Definition 10.3.2): the data of `ThickenedData` and the
+`I`-thickened `∂̄`-equation (10.3.1). -/
+structure ThickenedTrajectory (J : Finset (FloerThickeningIndex U σ γm γp)) (k : ℕ) extends
+    ThickenedData J k where
+  equation : toThickenedData.Equation
+
+/-- **An isomorphism of `I`-thickened Floer trajectories** (Definition 10.3.2, end): an isomorphism
+`(ι₁, ι₂)` of the Floer trajectories with `φ_α = φ'_α ∘ ι₁` (same base point of `M̄_{0,2+r_α}` and
+same image of every point in the universal curve) and `e_α = e'_α`. -/
+structure ThickenedTrajectory.Iso {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
+    (a b : ThickenedTrajectory J k) where
+  curve : FloerTrajectory.Iso a.traj b.traj
+  base_eq : ∀ α : J, (a.ident α).base = (b.ident α).base
+  point_eq : ∀ (α : J) (q : a.traj.tree.Preimage)
+    (hq : q.1 ∈ blockBranches (a.fit α) α.1.block a.traj.tree)
+    (hq' : (preimageMap curve.branch curve.mob q).1 ∈
+      blockBranches (b.fit α) α.1.block b.traj.tree),
+    (b.ident α).point ⟨preimageMap curve.branch curve.mob q, hq'⟩ = (a.ident α).point ⟨q, hq⟩
+  coeff_eq : ∀ α : J, a.coeff α = b.coeff α
+
+/-- An `I`-thickened Floer trajectory is **stable** iff its automorphism group is finite. -/
+def ThickenedTrajectory.IsStable {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
+    (a : ThickenedTrajectory J k) : Prop :=
+  Finite (ThickenedTrajectory.Iso a a)
+
+variable (J : Finset (FloerThickeningIndex U σ γm γp))
+
+/-- `I`-thickened Floer trajectories with any number of pieces. -/
+abbrev AnyThickened : Type 1 := Σ k : ℕ, ThickenedTrajectory J k
+
+/-- The stable `I`-thickened Floer trajectories of type `(σ, p, q)^{≤𝔰}`. -/
+abbrev StableThickened : Type 1 := {a : AnyThickened J // a.2.IsStable}
+
+/-- Isomorphism of `I`-thickened Floer trajectories of possibly different declared length. -/
+def ThickenedIso (a b : AnyThickened J) : Prop :=
+  ∃ h : a.1 = b.1, Nonempty (ThickenedTrajectory.Iso a.2 (h ▸ b.2))
+
+/-- **The set `M̄(σ, p, q)^{≤𝔰}_I`** of isomorphism classes of stable `I`-thickened Floer trajectories. -/
+def ThickenedModuli : Type 1 :=
+  Quot fun a b : StableThickened J => ThickenedIso J a.1 b.1
+
+/-- `ThickenedIso` is an equivalence relation (statement). -/
+def ThickenedIsoEquivalence : Prop := Equivalence (ThickenedIso J)
+
+/-- **The section `s_I = (e_α)_{α ∈ I}`** of the thickened moduli space: the coefficients. -/
+def ThickenedModuli.coeffSection (x : ThickenedModuli J) : ∀ α : J, α.1.datum.obstruction.carrier :=
+  Quot.lift (fun a : StableThickened J => a.1.2.coeff) (by
+    intro a b h
+    obtain ⟨⟨k, a⟩, ha⟩ := a
+    obtain ⟨⟨k', b⟩, hb⟩ := b
+    obtain ⟨hk, ⟨iso⟩⟩ := h
+    dsimp only at hk
+    subst hk
+    funext α
+    exact iso.coeff_eq α) x
+
+/-! ### Topology -/
+
+/-- Metric data for the Gromov topology of `I`-thickened trajectories: the metric of the ambient
+`M × S¹ × Δⁿ` of the graphs (as for `gromovTopology` of HF03), distances on the bases `M̄_{0,2+r}` of
+the identifications and norms on the finite-dimensional spaces `E_α`. -/
+structure ThickenedMetricData where
+  graph : GraphMetric (GraphSpace M n)
+  baseDist : ∀ r, Bm r → Bm r → ℝ
+  coeffNorm : ∀ α : J, α.1.datum.obstruction.carrier → ℝ
+
+variable {J}
+
+/-- The `ε`-ball around a stable `I`-thickened trajectory: the graphs of the underlying trajectories
+are `ε`-close, and the bases of the identifications and the coefficients are `ε`-close. -/
+def thickenedBall (md : ThickenedMetricData J) (a : StableThickened J) (ε : ℝ) :
+    Set (StableThickened J) :=
+  {b | GraphClose md.graph a.1.2.traj.graph b.1.2.traj.graph ε ∧ ∀ α : J,
+    md.baseDist α.1.datum.core.r ((a.1.2.ident α).base) ((b.1.2.ident α).base) < ε ∧
+    md.coeffNorm α (a.1.2.coeff α - b.1.2.coeff α) < ε}
+
+/-- The topology on stable `I`-thickened trajectories generated by the balls. -/
+def thickenedTopology (md : ThickenedMetricData J) : TopologicalSpace (StableThickened J) :=
+  TopologicalSpace.generateFrom {S | ∃ (a : StableThickened J) (ε : ℝ), 0 < ε ∧
+    S = thickenedBall md a ε}
+
+/-- **The topology of `M̄(σ, p, q)^{≤𝔰}_I`**: the quotient topology of `thickenedTopology`. -/
+def thickenedModuliTopology (md : ThickenedMetricData J) : TopologicalSpace (ThickenedModuli J) :=
+  @TopologicalSpace.coinduced _ _ (Quot.mk _) (thickenedTopology md)
+
+/-! ### The group action `Γ_I = ∏_{α ∈ I} S_{r_α}` -/
+
+/-- A relabeling isomorphism by `g = (g_α) ∈ Γ_I = ∏_{α ∈ I} S_{r_α}`: an isomorphism of the Floer
+trajectories under which the `r_α` marked points are permuted by `g_α` (`marks_eq`), the base point
+of the fibre and the point `φ_α(q)` are moved by the action `relabel` of `S_{r_α}` on the universal
+curve (`base_eq`, `point_eq`), and the coefficient is moved by the representation `E_α`
+(`coeff_eq`).  For `g = 1` this is an isomorphism in the sense of `ThickenedTrajectory.Iso`. -/
+structure ThickenedTrajectory.Twisted {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
+    (g : ∀ α : J, α.1.datum.Γ) (a b : ThickenedTrajectory J k) where
+  curve : FloerTrajectory.Iso a.traj b.traj
+  base_eq : ∀ α : J, (b.ident α).base =
+    (U α.1.datum.core.r α.1.datum.core.one_le_r).relabel.base (g α) (a.ident α).base
+  point_eq : ∀ (α : J) (q : a.traj.tree.Preimage)
+    (hq : q.1 ∈ blockBranches (a.fit α) α.1.block a.traj.tree)
+    (hq' : (preimageMap curve.branch curve.mob q).1 ∈
+      blockBranches (b.fit α) α.1.block b.traj.tree),
+    (b.ident α).point ⟨preimageMap curve.branch curve.mob q, hq'⟩ =
+      (U α.1.datum.core.r α.1.datum.core.one_le_r).relabel.total (g α)
+        ((a.ident α).point ⟨q, hq⟩)
+  coeff_eq : ∀ α : J, b.coeff α = α.1.datum.obstruction.action (g α) (a.coeff α)
+  marks_eq : ∀ (α : J) (i : Fin α.1.datum.core.r),
+    b.pts α (g α i) = preimageMap curve.branch curve.mob (a.pts α i)
+
+/-- **The action of `Γ_I` on the thickened trajectories** (statement; Definition 9.2.4 as invoked in
+Definition 10.3.2): every element of `Γ_I` carries every `I`-thickened trajectory to one of its
+relabelings. -/
+def ThickenedActionStatement (J : Finset (FloerThickeningIndex U σ γm γp)) : Prop :=
+  ∀ (g : ∀ α : J, α.1.datum.Γ) {k : ℕ} (a : ThickenedTrajectory J k),
+    ∃ b : ThickenedTrajectory J k, Nonempty (ThickenedTrajectory.Twisted g a b)
+
+/-- The section `s_I` is `Γ_I`-equivariant: relabelings move the coefficients by the representation
+(statement). -/
+def CoeffSectionEquivariantStatement (J : Finset (FloerThickeningIndex U σ γm γp)) : Prop :=
+  ∀ (g : ∀ α : J, α.1.datum.Γ) {k : ℕ} (a b : ThickenedTrajectory J k),
+    Nonempty (ThickenedTrajectory.Twisted g a b) →
+    ∀ α : J, b.coeff α = α.1.datum.obstruction.action (g α) (a.coeff α)
+
+/-! ### Forgetting thickening data and the open footprints `U_{IJ}` -/
+
+/-- `a` is the `I`-thickened data obtained from the `J`-thickened data `b` (`I ⊆ J`) by forgetting
+`(φ_α, e_α)` for `α ∈ J \ I`: the same trajectory and the same data for `α ∈ I`. -/
+def ThickenedData.IsRestriction {J J' : Finset (FloerThickeningIndex U σ γm γp)} (h : J ⊆ J')
+    {k : ℕ} (b : ThickenedData J' k) (a : ThickenedData J k) : Prop :=
+  a.traj = b.traj ∧ ∀ α : J, HEq (a.fit α) (b.fit ⟨α.1, h α.2⟩) ∧
+    HEq (a.pts α) (b.pts ⟨α.1, h α.2⟩) ∧ HEq (a.ident α) (b.ident ⟨α.1, h α.2⟩) ∧
+    a.coeff α = b.coeff ⟨α.1, h α.2⟩
+
+/-- **Compatibility of the equation with forgetting** (statement): if the extra coefficients
+`e_α`, `α ∈ J' \ J`, vanish, the restriction of a `J'`-thickened trajectory satisfies the
+`J`-thickened equation (10.3.1) (the extra terms are zero by linearity of `λ_α`). -/
+def RestrictionEquationStatement {J J' : Finset (FloerThickeningIndex U σ γm γp)}
+    (h : J ⊆ J') : Prop :=
+  ∀ {k : ℕ} (b : ThickenedTrajectory J' k) (a : ThickenedData J k),
+    (∀ α : J', α.1 ∉ J → b.coeff α = 0) → ThickenedData.IsRestriction h b.toThickenedData a → a.Equation
+
+/-- The footprint `U_{IJ} ⊆ M̄_J` (Definition 9.2.4 as invoked in Definition 10.3.2): the classes of
+stable `J`-thickened trajectories with `e_α = 0` for `α ∈ J \ I` whose restriction forgetting
+`J \ I` is a stable `I`-thickened trajectory. -/
+def thickenedFootprint {J J' : Finset (FloerThickeningIndex U σ γm γp)} (h : J ⊆ J') :
+    Set (ThickenedModuli J') :=
+  {x | ∃ (b : StableThickened J') (a : ThickenedTrajectory J b.1.1),
+    Quot.mk _ b = x ∧ (∀ α : J', α.1 ∉ J → b.1.2.coeff α = 0) ∧ a.IsStable ∧
+      ThickenedData.IsRestriction h b.1.2.toThickenedData a.toThickenedData}
+
+/-- **The forgetful map `ψ_{IJ}`** (statement): on the footprint, forgetting `J \ I` is a
+well-defined map to `M̄_I`. -/
+def ThickenedForgetStatement {J J' : Finset (FloerThickeningIndex U σ γm γp)} (h : J ⊆ J') : Prop :=
+  ∃ ψ : ↥(thickenedFootprint h) → ThickenedModuli J,
+    ∀ (b : StableThickened J') (a : ThickenedTrajectory J b.1.1) (hx : Quot.mk _ b ∈ thickenedFootprint h),
+      a.IsStable → ThickenedData.IsRestriction h b.1.2.toThickenedData a.toThickenedData →
+      ∃ (a' : StableThickened J), ψ ⟨Quot.mk _ b, hx⟩ = Quot.mk _ a' ∧ a'.1.1 = b.1.1 ∧
+        HEq a'.1.2 a
+
+/-- **The footprints are open** (statement): `U_{IJ}` is open for the topology of `M̄_J`. -/
+def ThickenedFootprintOpenStatement {J J' : Finset (FloerThickeningIndex U σ γm γp)}
+    (h : J ⊆ J') (md : ThickenedMetricData J') : Prop :=
+  @IsOpen _ (thickenedModuliTopology md) (thickenedFootprint h)
+
+/-! ### Comparison with the local equation (C.1.1) -/
+
+/-- **Comparison of (10.3.1) with `AN.floerResidual` of (C.1.1)** (statement; proved in
+`Impl/Full/HF/FloerThickening/Residual.lean`): at a point where the coordinate `A₀ⁱ` of the piece is
+holomorphic (`cylinderDifferential` commutes with `j`: `(dt, ds)∘j = (ds, -dt)`), the `M`-component
+of `∂̄u` of (10.2.1) is `AN.floerResidual` with `L = 0`, the Hamiltonian vector field
+`X = X_{H^σ(ℓ(s), ·, ·)}` and `dt_{C.1.1} = -(1/4π) dt` (the factor `2` of `floerResidual_apply'` and
+the unit `2π` of `cylinderA`). -/
+def ResidualMatchesAN {k : ℕ} (a : FloerTrajectory σ γm γp k) : Prop :=
+  ∀ x : a.tree.Preimage × ℂ,
+    (∀ w : ℂ, cylinderDifferential a.tree (a.tree.pieceOf x.1.1) x.1.1 x.1.2 (Complex.I * w) =
+      ((cylinderDifferential a.tree (a.tree.pieceOf x.1.1) x.1.1 x.1.2 w).2,
+        -(cylinderDifferential a.tree (a.tree.pieceOf x.1.1) x.1.1 x.1.2 w).1)) →
+    (a.dbar x).1 =
+      AN.floerResidual (fun w : ℂ => Complex.I * w)
+        ((σ.almostComplex (a.line.line (a.tree.pieceOf x.1.1)
+          (a.tree.cylinder (a.tree.pieceOf x.1.1) x.1.1 x.1.2).2)).endo (a.building.value x.1))
+        (fun w : ℂ => mfderiv 𝓘(ℝ, ℂ) I (a.building.map (a.tree.pieceOf x.1.1) x.1.1) x.1.2 w)
+        (fun _ => 0)
+        (fun w : ℂ => -(1 / (4 * Real.pi)) *
+          (cylinderDifferential a.tree (a.tree.pieceOf x.1.1) x.1.1 x.1.2 w).1)
+        (AN.hamiltonianField symp (fun y => σ.hamiltonian
+          (a.line.line (a.tree.pieceOf x.1.1) (a.tree.cylinder (a.tree.pieceOf x.1.1) x.1.1 x.1.2).2)
+          y (AN.unitCircleToAngle.symm (a.tree.cylinder (a.tree.pieceOf x.1.1) x.1.1 x.1.2).1))
+          (a.building.value x.1))
+        x.2
+
+end Thickened
+
+end ImplicitAtlas.Full.HF
+end

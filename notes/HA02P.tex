@@ -1,0 +1,49 @@
+\section*{HA02P: Inverse image of sheaves}
+\texttt{Targets.HA02P} checks the neighbourhood formula, the unit, and
+the associated sheaf formula.  The public module is
+\texttt{ImplicitAtlas.Specs.Full.HA.SheafInverseImage}.
+We use Pardon, Appendix A, Definitions A.1.1--3 (p.~114) and A.3.5(i)
+(p.~119), with coefficients in modules over a commutative ring $R$.
+For a continuous map $f:X\to Y$ and a presheaf $F$ on $Y$ set
+\[
+ P_fF(U)=\varinjlim_{V\supseteq f(U),\, V\ {\rm open}} F(V),
+ \qquad f^*F=(P_fF)^\# .
+\]
+The index uses reverse inclusion, with the whole space as one neighbourhood
+and intersections providing common refinements.  In particular $U$ can be
+empty.  Neither openness nor compactness of the image is required.
+This is the open-set operation.  The injectivity hypothesis of A.3.6
+concerns a separate operation on homotopy compact-set presheaves.
+
+\paragraph{Construction.}
+The modules \texttt{NeighborhoodRestriction} and \texttt{RawInverseImage}
+provide the colimit and its transition maps.  The module
+\texttt{Sheafification} realises the associated sheaf by locally representable
+families of germs.  In \texttt{inverseOpen} the input is an arbitrary
+presheaf, keeping an interface suitable for subsequent tensor products
+and restrictions in \texttt{SheafOperations}.  The output satisfies (Sh)
+by \texttt{openSheafCondition\_inverseOpen}, including for the empty cover.
+Thus one obtains the required operation on sheaves by restriction.
+The maps \texttt{inverseOpenMap} preserve identities and compositions
+by the corresponding properties of each construction.
+The square with the unit \texttt{toInverseOpen} commutes by naturality.
+
+\paragraph{Formula on representatives.}
+For $f(U)\subseteq V$, \texttt{inverseOpenSection} sends a section on
+$V$ through the colimit arrow followed by the unit.  Shrinking $V$ while
+retaining $f(U)$ gives the same element by the cocone relation.  Restricting
+$U$ preserves the representative on $V$ by the neighbourhood inclusion.
+The same formula intertwines maps of coefficients, by the computation
+of the induced colimit map on each arrow.
+
+\paragraph{Universal property.}
+\texttt{inverseOpen\_universal} specialises
+\texttt{sheafification\_universal} to $P_fF$.
+For a sheaf $E$, two maps $(P_fF)^\#\to E$ agreeing after precomposition
+with the unit coincide.  Indeed, every section of the associated sheaf
+is locally the germ family of a section.  Intersect the representing opens
+with the original domain.  On this cover naturality gives equality of the
+two images, hence they agree by uniqueness in (Sh).
+This proves \texttt{toSheafification\_hom\_ext} and
+\texttt{toInverseOpen\_hom\_ext}.  Existence of the factorisation is
+recorded as an outstanding proposition and has not been assumed.

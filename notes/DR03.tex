@@ -1,0 +1,49 @@
+\section*{DR03: local coefficients and the dual transition}
+\paragraph{Source and interface.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition A.9.11 and Lemma A.9.12,
+pp.~133--135, especially (A.9.14)--(A.9.17).
+The examples in \texttt{Targets.DR03} unfold \texttt{finiteLocal} and
+\texttt{dualTransport} from \texttt{ImplicitAtlas.Specs.Full.DR.LocalDual}.
+Proofs are in \texttt{ImplicitAtlas.Impl.Full.DR.LocalDual.Laws}.
+
+\paragraph{Locality.}
+Use HA02's compact diagram (\texttt{HA.OnCompacts} abbreviates
+\texttt{HA.CompactModule}) with its own \texttt{CompactSheafCondition}.
+At each $x$ choose an open $U\ni x$ and an integer $n\ge0$ such that
+$F(K)\simeq\mathrm{LC}(K,R^n)$ compatibly for all compact $K\subseteq U$.
+The integer may depend on the neighborhood. Evaluation on the singleton
+identifies $F_x$ with $R^n$ (\texttt{finiteLocal.stalk}).
+There is no finiteness condition on the sections over an arbitrary open.
+
+\paragraph{Partitions.}
+For SA03's unordered partition $P$ choose a frame on each $\overline E$.
+For every compact $K$ the submodule \texttt{Frames.sections} consists of those
+$s\in F(K)$ for which the coordinates of $s_x$ agree for all pairs of points
+of $K\cap\overline E$, separately for every $E\in P$. This includes points in
+different components. By \texttt{Frame.fiber\_section} this is the constant-section
+condition in the chosen frame. The composition law for compact restrictions
+makes these submodules a subpresheaf $F_{\rm pre}$.
+The inclusion is an isomorphism on singletons (\texttt{Frames.stalkEquiv}),
+and refining a frame enlarges the allowed sections (\texttt{Frames.le\_refine}).
+The existence of frames with single-valued edge transitions on overlaps
+and agreement of two systems of constant sections after common refinement
+are separate propositions \texttt{frameExistence} and \texttt{frameComparison}.
+
+\paragraph{Dual and closed pair.}
+For an arbitrary $R$-module $M$ use HA's internal Hom from the open sheaf of
+$F$ into the constant sheaf $M_X$, then take germs along compact sets.
+Its sections over $U$ are compatible linear maps on all opens inside $U$.
+The evaluation morphism \texttt{evaluate} commutes with restriction.
+For $t\colon A\to B$ a change of coordinates, the dual change is
+$\varphi\mapsto\varphi\circ t^{-1}$, so the pairing on
+$(\varphi,z)$ equals the pairing on $(\varphi\circ t^{-1},tz)$.
+This is proved in \texttt{dual\_evalSquare} and \texttt{Frame.eval\_change}.
+For closed $Y\subseteq X$, \texttt{ClosedPair} restricts both systems by
+sending a compactum of $Y$ to its image in $X$.
+The stalk identification via evaluation and the comparison with dualizing
+after restriction remain propositions \texttt{dualStalkStatement} and
+\texttt{closedDualComparison}. DR05 uses the restriction in the cochain
+fiber and the inclusion in the dual cone. The DR01 projective model and
+the SA complexes enter the later derived comparison (A.9.11), which is
+not proved by these coefficient identities.

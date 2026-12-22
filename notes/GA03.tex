@@ -1,0 +1,74 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+
+\begin{document}
+\title{GA03：商足迹及其边界相容律}
+\author{Voirilean 项目 implicit-atlas}
+\date{2026年12月21日}
+\maketitle
+
+\section{原文位置与范围}
+依据 Pardon, arXiv:1309.2370v6：Definition 3.1.1 的 (vi)（足迹映射 $\psi_{IJ}$ 为 $\Gamma_J$-等变函数）
+及相容公理 (i)--(v)（第 31--32 页，其中 (v) 为同胚公理）、Definition 3.2.1 的相容公理 (i)
+（$\psi_{IJ}^{-1}(\partial X_I)=(s_{J\setminus I}|\partial X_J)^{-1}(0)$，第 33 页）。
+本卡在 GA02 的 \texttt{Charts L}（等变增厚空间）之上给出足迹映射的数据与相容律，
+推广 D01（\texttt{ImplicitAtlas.Footprints}/\texttt{Compatible}，平凡群、无边界）。
+不含：横截公理 (vi)--(x)（GA04）、光滑结构、紧性；也不选取从商到零集的全局连续截面。
+
+\section{依赖与衔接}
+依赖 GA01（\texttt{Labels}、\texttt{Gamma}、\texttt{gammaRes}）与 GA02
+（\texttt{Charts}、\texttt{extraZero}、\texttt{boundaryZero}、\texttt{Charts.resAct}、
+\texttt{act\_mem\_extraZero}）。下游：GA04 的 \texttt{Atlas} 以 \texttt{Footprints}、\texttt{Foot}、
+\texttt{Compatible} 为字段；GA05/GA06（限制到正则零点、边界）使用 \texttt{Foot.act}、
+\texttt{Footprints.regPre} 与 \texttt{boundaryZero} 的原像关系。
+
+\section{Lean 声明（命名空间 \texttt{ImplicitAtlas.Full.GA}）}
+文件 \texttt{src/ImplicitAtlas/Specs/Full/GA/QuotientFootprints.lean}。
+\begin{itemize}
+\item \texttt{gammaOne L I}：$\Gamma_I$ 的单位元；\texttt{gammaKernel L h}：限制同态
+ $\Gamma_J\to\Gamma_I$（$I\subseteq J$）的核；\texttt{GammaKernelEquiv}（陈述，已在 Impl 证明）：
+ 该核同构于 $\Gamma_{J\setminus I}$（以 $I$ 上取单位延拓）。
+\item \texttt{Footprints C}：对 $I\subseteq J$ 的 \texttt{psi}
+ $\colon (s_{J\setminus I}|X_J)^{-1}(0)\to U_{IJ}$，附：连续（\texttt{cont}）、开映射（\texttt{opn}）、
+ 满射（\texttt{surj}）、纤维恰为核 $\Gamma_{J\setminus I}=\ker(\Gamma_J\to\Gamma_I)$ 的轨道
+ （\texttt{orbit}：$\psi(y)=\psi(z)\Leftrightarrow\exists g,\ \mathrm{res}(g)=1\wedge gy=z$），
+ 以及 $\Gamma_J$-等变（\texttt{equivariant}：$\psi(gy)=\mathrm{res}(g)\psi(y)$，$\Gamma_J$ 经
+ \texttt{Charts.resAct} 作用于 $X_I$）。
+\item \texttt{Foot P I J y x}：$\psi_{IJ}$ 的图（与 D01 同形）：存在 $I\subseteq J$、$y$ 属零集且 $\psi_{IJ}(y)=x$。
+\item \texttt{Compatible P}（七条，右嵌套合取）：(1) $\psi_{II}=\mathrm{id}$；(2) $\psi_{IK}=\psi_{JK}$ 与 $\psi_{IJ}$ 的复合
+ （$I\subseteq J\subseteq K$，图的关系式）；(3) 保持坐标 $s_a$（$a\in I$）；
+ (4) $U_{II}=X_I$；(5) $U_{IJ}\cap U_{IK}=U_{I,J\cup K}$；(6) 拉回：$x\in U_{IK}\Leftrightarrow y\in U_{JK}$
+ （当 $\psi_{IJ}(y)=x$，$J\subseteq K$），即 $\psi_{IJ}^{-1}(U_{IK})=U_{JK}\cap$ 零集；
+ (7) 边界原像：$y\in\partial X_J\Leftrightarrow x\in\partial X_I$（Def.\ 3.2.1 (i)；
+ 配合 \texttt{boundaryZero} 的定义）。
+\item 商比较：\texttt{kernelOrbitSetoid C h}（核在零集上的轨道关系）；
+ \texttt{FootprintQuotientHomeo P h}（陈述）：存在同胚
+ $(s_{J\setminus I}|X_J)^{-1}(0)/\Gamma_{J\setminus I}\simeq U_{IJ}$ 且与 \texttt{psi} 相容。
+ 这里保持“与轨道商同胚”的形式，不给出连续截面。
+\item 接口：\texttt{Footprints.regPre}（$\psi_{IJ}^{-1}(X_I^{reg})$）、\texttt{Foot.mem\_extraZero}、
+ \texttt{Foot.act}（图的等变性：$\mathrm{Foot}(y,x)\Rightarrow\mathrm{Foot}(gy,\mathrm{res}(g)x)$）、
+ \texttt{Footprints.act\_mem\_regPre}（$\psi^{-1}(X^{reg}_I)$ 的 $\Gamma_J$-不变性）。
+\end{itemize}
+
+\section{已证引理（Impl：\texttt{Impl/Full/GA/QuotientFootprints/Basic.lean}）}
+\begin{itemize}
+\item \texttt{Footprints.quotLift}：$\psi_{IJ}$ 在轨道商上的诱导映射；\texttt{quotLift\_injective}
+ （由 \texttt{orbit}）、\texttt{quotLift\_surjective}（由 \texttt{surj}）、\texttt{continuous\_quotLift}
+ （商拓扑）、\texttt{isOpenMap\_quotLift}（商映射下开集的原像开，$\psi$ 开）。
+\item \texttt{footprintQuotientHomeo}：由连续开双射得到同胚，证明 \texttt{FootprintQuotientHomeo}
+ （同胚公理 (v)）。
+\item \texttt{mem\_gammaKernel\_iff}、\texttt{gammaKernelEquiv}：核元素由 $J\setminus I$ 分量决定，
+ 核 $\simeq\Gamma_{J\setminus I}$ 为群同构。
+\item \texttt{Foot.mem\_foot}（图的像在足迹内）、\texttt{Foot.fibre}（图的纤维是核轨道）。
+\end{itemize}
+
+\section{选择与边界}
+\begin{itemize}
+\item 论文把 (v) 写作 $\psi_{IJ}$ 诱导商上的同胚。这里以“连续、开、满射、纤维为核轨道”作为数据，
+ 避免把待证结论同时作字段又作目标；商同胚以 \texttt{FootprintQuotientHomeo} 陈述并在 Impl 证明。
+\item $\Gamma_J$-等变性中 $\Gamma_J$ 在 $X_I$ 上经限制同态作用，$I=J$ 时为原作用。
+\item 相容公理采用 D01 的图形式，避免在复合处出现依赖类型转换；$\psi_{II}=\mathrm{id}$ 以
+ \texttt{Foot P I I y x $\leftrightarrow$ x = y} 表达。公理 (iv) 的 Abouzaid 注记（可由其余公理推出）未使用，仍作为字段保留。
+\end{itemize}
+
+\end{document}

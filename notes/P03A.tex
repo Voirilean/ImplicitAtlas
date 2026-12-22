@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{lem}{Lemma}
+\newtheorem{rem}{Remark}
+\newcommand{\Q}{\mathbb Q}
+\begin{document}
+\title{P03A: Homological bridge lemma and the base cases of Proposition A.4.14}
+\author{implicit-atlas, card P03A (PROOF)}
+\date{}
+\maketitle
+
+\section{Scope and Lean declarations}
+Pardon, arXiv:1309.2370, Proposition A.4.14 (pp.~121--122): for a complex of $K$-presheaves $F$ on a compact Hausdorff space $X$ and a finite compact cover
+$C=(K_1,\dots,K_n)$ the augmentation $\varepsilon_C\colon F(X)\to \operatorname{Tot}\check C(X;F;K_1,\dots,K_n)$ induces an isomorphism on cohomology
+(under $(hShK1)$, $(hShK2)$).  This card proves the homological-algebra bridge used in the induction and the two base cases $n=0$ and $n=1$.
+Cochain complexes are complexes of $\Q$-modules indexed by $\mathbb Z$ (\texttt{CochainComplex (ModuleCat $\Q$) $\mathbb Z$}); $\mathrm{homologyMap}$ is the induced map on cohomology.
+
+Lean (all in namespace \texttt{ImplicitAtlas.PhaseOne}):
+\begin{itemize}
+\item \texttt{Bridge/Homology.lean}: \texttt{homologyMap\_bijective\_of\_cycle\_bounds} (bridge lemma), \texttt{homologyMap\_bijective\_of\_components},
+  \texttt{homologyMap\_bijective\_of\_iso}; and auxiliary lemmas on short complexes of $\Q$-modules.
+\item \texttt{Bridge/Main.lean}: \texttt{cechAugmentation\_bijective\_empty} ($n=0$) and \texttt{cechAugmentation\_bijective\_one} ($n=1$).
+\end{itemize}
+Used verbatim by \texttt{Targets.P03A.verify\_p03a}; no hypothesis added.  The first conjunct of the target holds for every map
+$f$ (no use of \texttt{IsIso f}), the other two for all compact covers by $0$ resp.\ $1$ pieces.
+
+\section{The bridge lemma}
+\begin{lem}[\texttt{homologyMap\_bijective\_of\_cycle\_bounds}]
+Let $f\colon K\to L$ be a map of cochain complexes of $\Q$-modules and $q\in\mathbb Z$.  Assume
+(inj) if $z\in K^q$, $d z=0$ and $f z=d x$ for some $x\in L^{q-1}$, then $z=d y$ for some $y\in K^{q-1}$;
+(surj) if $x\in L^q$ and $dx=0$, then $x=d x'+f y$ with $x'\in L^{q-1}$, $y\in K^q$, $dy=0$.
+Then $H^q(f)\colon H^q(K)\to H^q(L)$ is bijective.
+\end{lem}
+\emph{Proof.}
+First for a map $\varphi\colon S\to T$ of short complexes $S_1\xrightarrow{f}S_2\xrightarrow{g}S_3$ of $\Q$-modules (\texttt{homologyMap\_bijective\_of\_cycle\_bounds\_sc}):
+Mathlib's \texttt{ShortComplex.homology} is the cokernel of $\mathrm{toCycles}\colon S_1\to \mathrm{cycles}(S)$, where $\mathrm{iCycles}\colon\mathrm{cycles}(S)\to S_2$ is the kernel of $g$.
+We use these universal properties in elementwise form: (a) $\mathrm{iCycles}$ is injective (mono) and every $y\in S_2$ with $g y=0$ lifts to a cycle
+(\texttt{moduleCatCyclesIso}); (b) $\mathrm{homologyπ}$ is onto (epi) and $\mathrm{homologyπ}(c)=0$ implies $c=\mathrm{toCycles}(x)$ for some $x$ (by \texttt{moduleCatHomologyIso});
+(c) $\mathrm{iCycles}\circ\mathrm{toCycles}=f$ and $\mathrm{homologyπ}\circ\mathrm{toCycles}=0$; (d) naturality $\mathrm{homologyπ}\circ H(\varphi)=\mathrm{cyclesMap}\,\varphi\circ\mathrm{homologyπ}$ and
+$\mathrm{cyclesMap}\,\varphi\circ\mathrm{iCycles}=\mathrm{iCycles}\circ\varphi_2$.
+
+\emph{Injective.}  A class is $\mathrm{homologyπ}(c)$; if its image vanishes then $\mathrm{cyclesMap}\,\varphi(c)=\mathrm{toCycles}(x)$, so $\varphi_2(\mathrm{iCycles}\,c)=T.f(x)$.  Put $z=\mathrm{iCycles}\,c$:
+$g z=0$ and $\varphi_2 z$ is a boundary, so (inj) gives $y$ with $S.f(y)=z$; then $c=\mathrm{toCycles}(y)$ by injectivity of $\mathrm{iCycles}$ and the class of $c$ is $0$.
+
+\emph{Surjective.}  A class of $T$ is $\mathrm{homologyπ}(c')$.  Apply (surj) to $\mathrm{iCycles}\,c'$: $\mathrm{iCycles}\,c'=T.f(x')+\varphi_2(y)$ with $S.g(y)=0$.  Lift $y=\mathrm{iCycles}(c)$.
+Then $c'=\mathrm{toCycles}(x')+\mathrm{cyclesMap}\,\varphi(c)$ (injectivity of $\mathrm{iCycles}$), hence $\mathrm{homologyπ}(c')=H(\varphi)(\mathrm{homologyπ}\,c)$.
+
+For complexes apply this to $\varphi=(\mathrm{shortComplexFunctor}')\,f\colon K^{q-1}\to K^q\to K^{q+1}$, $\ldots$.  The natural isomorphism $K.\mathrm{homologyIsoSc}'\colon H^q(K)\cong H(K^{q-1}\to K^q\to K^{q+1})$
+(for $\mathrm{prev}\,q=q-1$, $\mathrm{next}\,q=q+1$ in $\mathbb Z$) satisfies $H^q(f)\circ\beta_L=\beta_K\circ H(\varphi)$; composing bijections gives bijectivity of $H^q(f)$.  $\square$
+
+\begin{lem}[\texttt{homologyMap\_bijective\_of\_components}, \texttt{homologyMap\_bijective\_of\_iso}]
+If every $f^n$ is bijective, (inj) and (surj) hold ($x=f y$, $f(dy)=d(fy)$, injectivity at degree $q$ resp.\ $q+1$, $x'=0$), so $H^q(f)$ is bijective; in particular for $f$ an isomorphism in $\mathrm{Ch}(\Q\text{-Mod})$ (each $f^n$ is an isomorphism).
+\end{lem}
+
+\section{Base case $n=0$}
+(\texttt{cechAugmentation\_bijective\_empty}.)  A cover with $0$ pieces forces $X=\varnothing$ ($C.\mathrm{cover}$ gives an element of $\mathrm{Fin}\,0$).  So $\mathrm{Set.univ}=\varnothing$ and the compact sets $\langle\mathrm{univ}\rangle=\langle\varnothing\rangle$;
+the hypothesis $F.\mathrm{vanishes}\ \langle\varnothing\rangle\ q$ ($(hShK1)$) says $H^q F(X)=0$: it is exactly (inj) for $\varepsilon_C$.  The Čech total complex is zero: each column $p$ is a product over
+the set $\{S\subseteq \mathrm{Fin}\,0:\#S=p+1\}$, which is empty, and the product over $p$ of one-point sets is a one-point set (\texttt{Pi.uniqueOfIsEmpty}); hence (surj) holds with $y=0$, $x'=0$.
+The lemma gives bijectivity of $H^q(\varepsilon_C)$.
+
+\section{Base case $n=1$}
+(\texttt{cechAugmentation\_bijective\_one}.)  For a cover by one piece, $C.\mathrm{piece}\ i=X$ for the only $i$, so $C.\mathrm{overlap}\,S=X$ for every $S\subseteq\mathrm{Fin}\,1$, and the column $0$ is
+indexed by one simplex $S_0=\{0\}$ with all columns $p\ge1$ equal to $0$ (\texttt{cechColumn\_high}).  By \texttt{cechAugmentation\_zero} and \texttt{cechAugmentation\_succ}, in degree $n$ the augmentation is
+$x\mapsto(\mathrm{res}_{X\to C.\mathrm{overlap}\,S_0}x,0,0,\dots)$ (transported along $n=n-0$).  The restriction $\mathrm{res}_{X\to C.\mathrm{overlap}\,S_0}$ has the inverse restriction $\mathrm{res}_{C.\mathrm{overlap}\,S_0\to X}$:
+both composites are $\mathrm{res}_{X\to X}=\mathrm{id}$ by \texttt{res\_comp} and \texttt{res\_id}.  Hence the augmentation is injective (a vanishing column-$0$ entry forces $x=0$) and surjective
+(a preimage is $\mathrm{res}^{-1}(w(S_0))$; the degree casts are removed by \texttt{subst}).  Then \texttt{homologyMap\_bijective\_of\_components} gives the claim.
+
+\begin{rem}
+The cases $n\ge2$ of Proposition A.4.14 use these two as the induction base; the bridge lemma is the form of the five-lemma used there.  No hypothesis $(hShK2)$ or $(hShK3)$ is used in the base cases.
+\end{rem}
+\end{document}

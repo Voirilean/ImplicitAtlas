@@ -1,0 +1,132 @@
+\section*{EL05G. The linearization of the Floer equation and its analysis}
+The target \texttt{Targets.EL05G} checks the declarations
+\texttt{FloerLinearizationAnalysis} and \texttt{IsFloerLinearization}
+in \texttt{ImplicitAtlas.Specs.Full.EL.FloerLinearization}.
+The geometric input is Pardon, arXiv:1309.2370v6, \S C.13.2,
+pp.~192--194, (C.13.4)--(C.13.5), the statement (C.13.10--11)
+on p.~194, and the weighted spaces of C.1.6 (pp.~169--170, (C.1.8--9)),
+C.4 and Lemma C.5.1 (pp.~172--175).
+This is a specification with a few formal lemmas; the analysis is not
+proved.
+
+\paragraph{Conventions.}
+As in \texttt{FloerEnds}, a pair $(p,q)$ has positive orbit $p$ (paired
+with $H_1$) and negative orbit $q$ (paired with $H_0$); a relative class is
+a class of paths in the loop space from $q$ to $p$, and
+(C.13.5) writes the positive pair $(p,q)$ before $(q,r)$.
+Time is measured in turns, one period being~$1$; the weight is
+$e^{2\delta s}$ in the outward variable of both ends and the source
+carries no free constant. The order of the source is $k\ge6$, that of the
+target $k-1$, and $0<\delta<1$ is below the modulus of every nonzero
+eigenvalue of the asymptotic operators.
+
+\paragraph{The operator.}
+\texttt{IsFloerLinearization x D} is the action criterion (C.13.4) on
+representatives, in the form of the earlier module
+\texttt{FloerDerivative}: $D:W\to Y$ is a bounded operator for which
+there are \emph{complete} weighted models of the two spaces such that
+$D w$ is represented by $\eta$ exactly when the representative $\xi$ of
+$w$ satisfies the weak equation
+$\eta(v)=\tfrac12(L(v)+JL(jv))$, $L=d\xi+\Gamma(du,\xi)+T(\xi,du)
++c\,dt\otimes\nabla_\xi X_H$, with the J-linear connection
+$\nabla_XY=\tfrac12(\nabla^0_XY-J\nabla^0_X(JY))$ of p.~193
+(\texttt{FloerConnectionData.corrected}) and the weak derivatives of
+the first jets of $u$ and $\xi$. We use the \emph{trajectory}
+convention $c=-1$ of the proof of Proposition C.11.1; the coefficient
+$c=+2$ printed in (C.5.5) and (C.13.4) is not identified with it
+(\texttt{floerPrincipalTensor\_shift}), is not assigned a gap and is
+not claimed. No Fredholm, surjectivity or regularity hypothesis is part
+of the definition, and the map $u$ need not solve the nonlinear equation.
+The spectral condition is the actual one of the datum: $\delta$ avoids the
+spectrum of the asymptotic operators of both ends
+(\texttt{FloerEnd.avoids}, a field of the datum
+\texttt{FloerOperatorDatum}); the lemmas
+\texttt{FloerOperatorDatum.eigenvalue\_gap\_positive/negative} restate
+it for every frame and every asymptotic operator of the orbit definitions
+of the AN modules (\texttt{endEigenvalues}). Formal lemmas: a linearization
+lives on complete spaces, has models, and is unique on given models.
+
+\paragraph{Trivializations.}
+\texttt{FloerTrivialization} packages what one needs to speak of a
+\emph{family} of operators on varying spaces: for a reference datum
+$x_0$ and a set $U$ of the fibre of fixed $(T,p,q,k,\delta)$, models
+$W_x,Y_x$ at every $x\in U$, and isomorphisms $\Phi_x:W\to W_x$,
+$\Psi_x:Y\to Y_x$ of the fixed spaces of the reference, which are
+\emph{geometric}: a field of linear isomorphisms $\tau_x(y)$ of the fibres
+of $u^*TM$ (resp.\ of the values of the $(0,1)$-forms) is given, and a
+representative $\xi$ of $w$ along $u_{x_0}$ is carried to a
+representative $\tau_x\xi$ of $\Phi_xw$ along $u_x$. Hence
+$\Phi_x,\Psi_x$ are determined by the transports. The structure asserts
+neither the existence nor any regularity. The pull-back
+$T_x=\Psi_x^{-1}D_x\Phi_x$ of a family $D_x$ is
+\texttt{FloerTrivialization.pull}; the identifications are continuous
+(\texttt{NormsContinuous}) when for each $x_1$ and $\varepsilon>0$ the
+transported norms of $W$ and $Y$ differ at $x$ near $x_1$ by at most
+$\varepsilon\|w\|$ (the continuity of the family of norms of a Banach
+bundle), with respect to the final topology \texttt{FloerOperatorTopology}
+in which $H,J$ and $u$ vary together.
+
+\paragraph{The statement.}
+\texttt{FloerLinearizationAnalysis} is a conjunction of
+(1) the earlier analyses \texttt{FloerEndAnalysis},
+\texttt{FloerMapAnalysis} (tubes, final topology, tube coordinates),
+\texttt{FloerRelativeAnalysis} (relative classes and gluing),
+\texttt{FloerConnectionAnalysis}, \texttt{FloerSectionAnalysis}
+(existence of models, comparison of choices of patches, tubes and frames,
+bridge with the cylindrical EL04 models),
+\texttt{FloerDerivativeAnalysis} (existence on every legal input,
+Fredholmness for every realization and every pair of models, comparison
+of models, weak bridge) and \texttt{FloerThickeningAnalysis}
+(C.13.10--11: the thickened operator $D:E\oplus W\to Y$ and
+$D_{\rm hol}$, which is $D$ without the terms (C.5.6)--(C.5.8),
+differ by a compact operator, both are Fredholm of the same index);
+(2) \texttt{FloerLinearizationContinuity}: for all
+$(T,p,q,k,\delta)$ and every $x_0$ of the fibre there is an open
+neighbourhood $U$ in \texttt{FloerOperatorTopology}, complete $W,Y$, a
+trivialization with continuous norms, and the family of linearizations of
+the models of $U$ (determined by them) pulls back to a family of Fredholm
+operators $W\to Y$ which is continuous for the operator norm;
+(3) \texttt{FloerLinearizationIndex}: if the maps of two stages
+(with any support cutoffs) define the same relative class, their
+linearizations have the same index. This is the statement that the
+orientation line $o_{p,q}$ of (C.13.5), which Floer--Hofer obtain as a
+trivial bundle over the paths $(H,J)$ and the maps $u$, depends on the
+class only.
+All quantifiers range over raw geometric data (target, ends, order,
+weight, paths, maps); no operator family, no Fredholm statement and no
+regularity is a hypothesis.
+
+\paragraph{Proved.}
+The projections of the conjunction (\texttt{exists\_linearization}:
+every legal datum has a Fredholm linearization on complete spaces;
+\texttt{fredholm}: every linearization is Fredholm; \texttt{conj}: two
+linearizations of the same datum are conjugate by Banach isomorphisms,
+by the comparison of models), the facts listed for the operator and the
+two spectral-gap lemmas.
+
+\paragraph{Not proved and not claimed.}
+The whole content of (1)--(3). Specifically not claimed:
+the existence of the transports $\tau_x$ (parallel transport in the
+core, the frame of the tube $d\log_t$ on the ends, with the
+$J$-linear part for the forms) and the continuity of the norms and of
+$T_x$, which require that $u_x$ stays in common patches and tubes for
+$x$ near $x_0$ and that the coefficients converge in the weighted norms;
+the \emph{transition functions} between two trivializations (that
+$\Phi'^{-1}_x\circ e_x\circ\Phi_x$ is norm-continuous, which is
+necessary to glue the determinant lines of EL05T into a bundle over the
+fibre; continuity of norms alone does not imply it); the connectedness
+of the parameter fibre by classes and the homotopy invariance of the
+index (the proof of the third conjunct is the spectral flow); the printed
+coefficient of (C.13.4); orientation transport and the gluing
+(C.13.5) itself.
+
+\paragraph{Later hookup.}
+\texttt{FredholmAnalysis} (EL05) conjoins
+\texttt{FloerLinearizationAnalysis}; the Floer--Hofer kernel gluing
+EL05H takes as input the Fredholm operators of
+\texttt{IsFloerLinearization}, the continuity conjunct to apply the
+family statements of EL05T (\texttt{FamilyDet.Locus}, the Fredholm locus
+of $\mathrm{Hom}(W,Y)$), and the index conjunct for the identification of
+the lines on a class. For (C.13.10--11) the link with the weak graph of
+this operator on a smooth presentation is
+\texttt{IsThickenedFloerPair.weakGraph}.

@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{rem}{Remark}
+\newcommand{\R}{\mathbb R}
+\begin{document}
+\title{P02: Thickenings of a section with a regular cover form an implicit atlas}
+\author{implicit-atlas, card P02 (PROOF)}
+\date{}
+\maketitle
+
+\section{Scope and Lean declaration}
+Setting (boundaryless model, trivial covering groups): $B$ a Hausdorff smooth $n$-manifold, $E\to B$ a smooth rank-$r$ vector bundle,
+$s$ a smooth section, $D$ a finite thickening (indices $\mathrm{Fin}\,m$, local bundle maps $L_a\colon\R^{k_a}\to E_x$, jointly smooth over the open sets $V_a$).
+For a finite $I\subseteq\mathrm{Fin}\,m$ the thickening $X_I=\mathtt{thickSpace}\,s\,D\,I$ is the zero set of
+$\mathrm{thickEq}(x,e)=s(x)+\sum_{a\in I}L_a(x)(e_a)$ in $\{(x,e):x\in\bigcap_{a\in I}V_a\}$; the footprints are the forgetful maps; the regular
+locus $X_I^{\mathrm{reg}}=\mathtt{thickRegular}\,s\,D\,I$ is the set of zeros where the joint derivative $\mathtt{thickVertical}$ of the thickened equation is onto
+(Pardon, (5.3.2)).
+
+Theorem (\texttt{ImplicitAtlas.PhaseOne.atlasOfRegularCover}, file \texttt{Impl/PhaseOne/Sections/Transversality/Result.lean}, used verbatim
+by \texttt{Targets.P02.verify\_p02}): if $\mathtt{regularCover}\ s\ D$ (every zero of $s$ lies, at obstruction parameter $0$, in the regular locus
+of $X_I$ for some finite $I$), then
+\[
+\mathtt{IsAtlas}\ (\mathtt{sectionCharts}\,s\,D)\ (\mathtt{sectionFootprints}\,s\,D)\ (n-r).
+\]
+Nothing beyond the target's hypotheses is assumed.  The hypothesis \texttt{hc : IsCompact (zeros s)} of the target is not used by the proof
+(compactness is only needed to \emph{find} a regular cover and to build an atlas over a compact space); compactness of $B$, regularity of all points and global orientability are not assumed.
+
+\section{Literature}
+Pardon, arXiv:1309.2370, Definition 5.3.1 with (5.3.1)--(5.3.2) (p.~44) against Definition 3.1.1 (i)--(x) (pp.~31--32).  The clause numbers refer to Definition 3.1.1.
+
+\section{Proof}
+\texttt{IsAtlas} is a conjunction of four clauses; each is an already integrated theorem.
+\begin{enumerate}
+\item \emph{Compatibility} (i)--(v) (identity, composition, preservation of coordinates, footprint of $I$ in $I$, footprint intersections, and
+  compatibility of footprints with footprint maps): \texttt{sectionCompatible} (Specs/SectionCompatibility), valid for any $s$, $D$.
+\item \emph{Openness of the regular loci} (vi): \texttt{isOpen\_thickRegular} (card P02C).  In a chart centred at a regular point, $G=\mathtt{thickLocal}$ is $C^\infty$ on an open set,
+  hence $p\mapsto DG(\mathrm{chart}\,p.1,p.2)$ is continuous (P02A \texttt{contDiffOn\_thickLocal}); ontoness is an open condition on linear maps $\R^n\times\mathrm{Obs}\to\R^r$;
+  the change of centre (P02B \texttt{thickVertical\_surjective\_iff}, the derivative of the thickened equation in the chart at $x_0$ is onto iff it is in the chart at $x$, at a zero) transfers ontoness to
+  \texttt{thickVertical}.
+\item \emph{Lifting of regular points and local projection} (ix), (x): if $y\in X_J$ is related to $x\in X_I$ by the footprint map ($\mathtt{Foot}\ I\ J\ y\ x$) and $x$ is regular, then
+  $y$ is regular --- \texttt{thickRegular\_of\_foot} (card P02E; $y=(x_1,\text{extension of }x_2\text{ by }0)$ and $D$ restricts along the extension by zero,
+  \texttt{thickVertical\_obsExtend}) --- and $\mathtt{ProjectionAt}$ holds for the chart data in virtual dimension $n-r$, including the case $I=J$ (where $J\setminus I=\emptyset$ and the
+  model space is $\R^m$ with $m=n+\sum_{a\in I}k_a-r$): \texttt{projectionAt\_of\_foot} (card P02G, using the implicit function theorem to keep the added coordinates; cards P02D, P02F).
+\item \emph{Covering} (x): \texttt{sectionCover\_iff} identifies $\mathtt{regularCover}\ s\ D$ with the covering condition for the chart data: every point of $X_\emptyset\cong\mathtt{zeros}\,s$ is the footprint of a regular point of some $X_I$.
+\end{enumerate}
+The Lean term is the anonymous constructor with these four components; the second component of the third is the conjunction of the two statements in~3.  The same numbering is recorded in the module docstring of \texttt{Result.lean}.
+
+\begin{rem}
+The virtual dimension $n-r$ enters through \texttt{ProjectionAt}, whose model dimension is $m=(n-r)+\sum_{a\in I}k_a$ as an integer equation, hence nonnegative by regularity (the derivative of the thickened equation is onto $\R^r$).
+\end{rem}
+\end{document}

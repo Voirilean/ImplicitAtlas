@@ -1,0 +1,32 @@
+\section*{VO02DTRNT: Naturality of local transport}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles}, v6,
+Definition A.6.2 (p.~126) describes the orientation sheaf through relative
+homology. For the compatibility in Definition 4.1.3 (p.~35) we use the
+following local calculation with coefficients in $R$ and arbitrary degree $n$.
+
+Write $H_w(U)=H_n(U,U\setminus\{w\};R)$. For a chart $f$ with open domain $S$
+and image $T$, write $i_S,i_T$ for the inclusions and $\bar f:S\to T$
+for the induced homeomorphism. The transport used here is
+\[
+ P_f=(i_T)_*\,\bar f_*\,((i_S)_*)^{-1}.
+\]
+The specified open-neighborhood excision hypothesis supplies the inverse.
+For $x\in H_w(U)$ choose $v$ with $(i_S)_*v=x$.
+The source compatibility restricts $a$ to a map
+$r:S\to\operatorname{dom}(g)$. Its injectivity makes it a map of pointed
+pairs. Since $a i_S=i_{\operatorname{dom}(g)} r$, functoriality gives
+$a_* x=(i_{\operatorname{dom}(g)})_* r_* v$.
+Thus the two transports cancel their respective inverse inclusions, and
+$P_g a_*x$ and $b_*P_fx$ are induced on $v$ by the two maps
+\[
+ i_{\operatorname{im}(g)}\bar g r,\qquad b i_T\bar f.
+\]
+They agree at every point of $S$. The identification of the output modules
+is exactly the one from $g(a(w))=b(f(w))$. Equality induction reduces it
+to ordinary functoriality at a common point.
+
+The locked example in \texttt{Targets.VO02DTRNT} is proved by
+\texttt{transportSquare} in
+\texttt{ImplicitAtlas.Impl.Full.GA.BoundaryExact.EdgeExcision}.
+The proof uses the point-map composition law from \texttt{EdgeOrbit}.
+It does not require any compatibility of the partial maps outside $S$.

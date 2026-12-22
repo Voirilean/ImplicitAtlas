@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{lemma}{Lemma}
+\title{SA01BF: face systems, simplex products and the anticommutation of the internal and Čech differentials}
+\author{implicit-atlas}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves} (arXiv:1309.2370v6), Appendix A.9, pp.~130--131:
+Definition~A.9.3, formula~(A.9.2),
+\[
+  \check C^\bullet(X;\mathcal F^\bullet)
+  =\varinjlim_{\{U_x\}}\ \bigoplus_{p\ge 0}\ \prod_{\substack{S\subseteq X\\|S|=p+1}}
+  \mathcal F^{\bullet-p}\Bigl(\bigcap_{x\in S}U_x\Bigr),
+\]
+with the standard Čech differential plus the internal differential. Definition~A.9.2,
+formula~(A.9.1), is the same for sheaves; Definition~A.4.10 and (A.4.6) is the
+finite-cover version, formalized in the mainline as \texttt{ImplicitAtlas.CechHorizontal} and
+\texttt{ImplicitAtlas.CechTotal}. This card treats the combinatorial part before the direct
+limit over rigid covers and independent of any topology.
+
+\section*{Lean declarations}
+Module \texttt{ImplicitAtlas.Specs.Full.SA.FaceColumns}, namespace \texttt{ImplicitAtlas.Full.SA}.
+\begin{itemize}
+\item \texttt{FaceSystem R I}: fields \texttt{obj} (a cochain complex of $R$-modules for each
+  finite $S\subseteq I$), \texttt{map} (a chain map $\mathrm{obj}\,S\to\mathrm{obj}\,T$ for
+  $S\subseteq T$), \texttt{map\_id}, \texttt{map\_comp}. $R$ is an arbitrary commutative ring
+  and $I$ an arbitrary type.
+\item \texttt{faceSign R T a} $=(-1)^{\#\{b\in T\mid b<a\}}$ for a linearly ordered $I$.
+\item \texttt{FaceSystem.Column A p i}: the dependent product over all $(p+1)$-element subsets
+  $T$ of $(\mathrm{obj}\,T).X^i$, i.e.\ the $(p,i)$ factor of (A.9.2) before the direct sum over
+  $p$ (the direct sum and the total complex belong to SA01B).
+\item \texttt{horizontal p i}: $(\delta x)_T=\sum_{a\in T}\mathrm{faceSign}(T,a)\cdot
+  \mathrm{map}_{T\setminus a\subseteq T}\bigl(x_{T\setminus a}\bigr)$ (\texttt{horizontal\_apply}).
+\item \texttt{hStep p e}: \texttt{horizontal} transported along $e:i=j$; \texttt{hStep\_rfl}
+  says it equals \texttt{horizontal} for $e=\mathrm{rfl}$; \texttt{hStep\_apply} gives the cast
+  formula.
+\item \texttt{vertical p i j}: $(d x)_T=(-1)^p\, d^{\,i,j}(x_T)$ (\texttt{vertical\_apply}).
+\item \texttt{map\_d\_comm}: the face maps commute with the internal differentials.
+\item \texttt{vertical\_sq}, \texttt{mixed}, \texttt{mixed\_hStep}.
+\end{itemize}
+
+\section*{Proofs}
+\begin{lemma}[\texttt{vertical\_sq}]
+For all $i,j,k$: $\mathrm{vertical}_{p}^{j,k}\circ\mathrm{vertical}_p^{i,j}=0$.
+\end{lemma}
+\begin{proof}
+Componentwise, $(-1)^p d^{j,k}\bigl((-1)^p d^{i,j}x_T\bigr)=d^{j,k}d^{i,j}x_T=0$ by
+\texttt{HomologicalComplex.d\_comp\_d}, which holds for arbitrary indices $i,j,k$.
+\end{proof}
+\begin{lemma}[\texttt{mixed}]
+$\mathrm{vertical}_{p+1}(\mathrm{horizontal}_p\,x)+\mathrm{horizontal}_p(\mathrm{vertical}_p\,x)=0$.
+\end{lemma}
+\begin{proof}
+At a $(p+2)$-element subset $T$ the first term is
+$(-1)^{p+1}\sum_a \varepsilon_a\, d\bigl(\mathrm{map}\,x_{T\setminus a}\bigr)$ and the second is
+$\sum_a\varepsilon_a\,\mathrm{map}\bigl((-1)^p d\,x_{T\setminus a}\bigr)$ with signs
+$\varepsilon_a=\mathrm{faceSign}(T,a)$. Since each \texttt{map} is a chain map
+(\texttt{map\_d\_comm}) the summands agree up to the factor $(-1)^{p+1}+(-1)^p=0$.
+\end{proof}
+\texttt{mixed\_hStep} is the same statement with all internal degrees transported along
+equalities and follows by \texttt{subst}. No division by $2$ and no property of $R$ other
+than commutativity is used (commutativity gives that the module structure of a
+$\mathrm{Hom}$-linear map commutes with multiplication by $\pm1$).
+
+\section*{Not proved here}
+\texttt{horizontal} composed with itself is zero. This is the deletion-of-two-faces
+cancellation, proved in SA01BH (\texttt{FaceSystem.horizontal\_sq}) from \texttt{map\_comp} and
+the sign identity for \texttt{faceSign}. The direct sum over $p$, the total differential
+\texttt{horizontal}$+$\texttt{vertical} and its square zero are the content of SA01B
+(\texttt{ImplicitAtlas.Specs.Full.SA.FaceCech}); passing to the limit over rigid open covers
+(Definition~A.9.1) and the supports in compact sets (A.9.2) come later in the SA series.
+
+\section*{Relation to the mainline}
+For $R=\mathbb Q$, $I=\mathrm{Fin}\,n$ and the system $S\mapsto F(\mathrm{overlap}(S))$ of a
+\texttt{CompactCover} the definitions agree with \texttt{cechHorizontal} and \texttt{vStep}
+of \texttt{CechHorizontal}/\texttt{CechTotal}, with the same sign convention
+(\texttt{faceSign} counts the elements of $T$ below the deleted one) and the same sign $(-1)^p$
+on the vertical part.
+\end{document}

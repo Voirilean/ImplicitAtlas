@@ -1,0 +1,42 @@
+\section*{D38. The two-chart cone and its obstruction push}
+The construction in \texttt{ImplicitAtlas.Specs.AtlasTwoCone} implements
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, \S2.3.4, (2.3.11)--(2.3.16)
+and the first paragraph of p.~23. We take the ordered indices
+$\alpha=\mathtt{false}$ and $\beta=\mathtt{true}$, trivial covering
+groups, no boundary, and rational relative singular chains.
+
+Write $f,g$ for the two coordinates on $X_{\alpha\beta}$ and $s_i$
+for the coordinate on $X_i$.  By D37 the endpoint footprint maps
+$j_\alpha:g^{-1}(0)\to X_\alpha$ and
+$j_\beta:f^{-1}(0)\to X_\beta$ are open embeddings satisfying
+$s_\alpha j_\alpha=f|_{g^{-1}(0)}$ and
+$s_\beta j_\beta=g|_{f^{-1}(0)}$.
+Taking the product with the identity on the free factor gives the
+continuous outer maps of (2.3.13) and (2.3.16),
+\[
+ U(z,b)=(j_\alpha z,b),\qquad V(a,z)=(a,j_\beta z).
+\]
+The outer projections are $P(x,b)=(s_\alpha x,b)$ and
+$Q(a,y)=(a,s_\beta y)$.  If $\pi$ is the obstruction projection from
+the deformation space (2.3.11) and $i_1,i_0$ are (2.3.14)--(2.3.15),
+then \texttt{pairHU} and \texttt{pairHV} give
+\[
+ PU(z,b)=(f(z),b)=\pi i_1(z,b),\qquad
+ QV(a,z)=(a,g(z))=\pi i_0(a,z).
+\]
+Thus each endpoint has the same inverse image of the origin along
+both paths.  The relative maps quotient by chains on the complements
+of those inverse images.  The two signed columns $(U_*,-i_{1*},0)$
+and $(0,i_{0*},-V_*)$ are killed by $(P_*,\pi_*,Q_*)$.
+
+With $m=d+\dim E_\alpha+\dim E_\beta$ in $\mathbb Z$, chain degree
+$m-q$ contributes in cochain degree $q$.  Applying D14 gives
+\texttt{atlasTwoCone}, the cone of (2.3.12), and \texttt{atlasTwoPush}
+to the regraded chains of $(E_\alpha\times E_\beta,
+(E_\alpha\times E_\beta)\setminus\{0\})$.  The push vanishes on the
+shifted source and equals the three projections on the target.
+The cancellation above makes it a cochain map.
+The six checks in \texttt{Targets.D38} unfold the four product maps,
+the cone and the push. No comparison (2.3.17), purity or duality
+claim is made.

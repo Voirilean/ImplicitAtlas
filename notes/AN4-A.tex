@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{defn}{Definition}
+\newtheorem{lem}{Lemma}
+\title{AN4-A --- The local section map and its linearization\\
+{\small (Pardon, \emph{An extended Floer complex on the free loop space},
+arXiv:1309.2370v6, (B.5.1)--(B.5.6), (C.5.1)--(C.5.8))}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Scope and sources}
+The card covers Appendix B.5 (GW theory, pp.~144--145) and Appendix C.5 (Floer theory,
+pp.~174--175): the local section maps $F_{\alpha,y}$ (B.5.1) and $F_{\alpha,w,y}$ (C.5.1), their
+weighted extensions (B.5.1), (C.5.2), the linearized operators $D_{\alpha,y}$ (B.5.2),
+$D_{\alpha,w,y}$ (C.5.3), Lemma~B.5.1 (B.5.3) and Lemma~C.5.1 (C.5.4)--(C.5.8).  The moving
+intersection points $x_i(\xi)$ are those of (B.1.7) (GW, ``highly differentiable'') and (C.1.10)
+(Floer, of class $C^{k-2}$).  This is a \texttt{SPEC} card: the file fixes the \emph{data} and the
+\emph{statements}; the two conclusions of the paper (the extension (B.5.1)/(C.5.2) and the
+linearization formula Lemma~B.5.1/Lemma~C.5.1) are \texttt{Prop}-valued predicates, to be proved
+for concrete data in later cards.
+
+\section*{Dependencies}
+\begin{itemize}
+\item AN03, \texttt{Specs/Full/AN/WeightedSobolev.lean}: \texttt{WeightedCurveData},
+  \texttt{SectionFamily}, \texttt{WSrc}, \texttt{WTgt}, \texttt{weightedSrcSections},
+  \texttt{WeightedBanachRealization} (Banach spaces $X_s,X_t,X_z$ with the class relations
+  $\mathrm{rel}_S,\mathrm{rel}_T$).
+\item EL02, \texttt{ExpTransportData}: the exponential map $\exp$ and the $J$-linear parallel
+  transport $\mathrm{pt}$, together with \texttt{expChart}.
+\item EL, \texttt{SobolevBundle}: \texttt{MarkedPoint}, \texttt{SatisfiesTangentCondition}.
+\item EL, \texttt{CylindricalElliptic}: \texttt{IsClassRealization} (the fields
+  \texttt{rep\_mem}, \texttt{norm\_rep}, \texttt{unique} are quoted in the documentation of
+  \texttt{WeightedExtension}).
+\end{itemize}
+
+\section*{1. The local section map (B.5.1), (C.5.1)}
+Throughout, $\iota$ is a finite type with decidable equality, $X$ the weighted curve data of the
+stratum (core charts, pieces, weights), $E$ the exponential/transport data and $u\in\mathrm{WSrc}\,X$
+the base map $u_\alpha$; $P$ is the Banach space of perturbation coefficients.
+
+\begin{defn}[\texttt{expSection}]
+$\mathrm{expSection}(E,u,\xi):=(\exp\mathrm{Chart}(E,u_1,\xi_1),\,(p,q)\mapsto E.\exp(u_2(p,q),\xi_2(p,q)))$.
+\end{defn}
+This is the map $\exp_{u_\alpha}\xi$ of (B.5.1)/(C.5.1), componentwise on the core charts and on the
+pieces.
+
+\begin{defn}[\texttt{ptSection}]
+For a $(0,1)$-form $\eta$ with values in the tangent bundle,
+\[
+\mathrm{ptSection}(E,u,\xi,\eta)(a,y,dv)
+ :=\mathrm{pt}\big(\exp(u(a,y),\xi(a,y)),\,u(a,y)\big)\cdot\big(\eta(a,y,(dv_1,i))_i\big)\,dv_2,
+\]
+and the same formula on the pieces.  This is the parallel transport
+$PT_{\exp_{u_\alpha}\xi\to u_\alpha}$ applied to the value of the form in each direction $dv$; in
+the Floer theory the transport is the $J$-linear one along the radial direction
+$\ell_{\alpha,w}(A_y(\cdot))$, which is part of the fixed data $(X,E,u)$.
+\end{defn}
+
+\begin{defn}[\texttt{LocalSectionMap}]
+The structure collects: the data $X$, $E$; the Banach space $P$ (with its normed space
+instances); the base map $u$; the base perturbation $e_0$; the number $r$ of moving intersection
+points; the moving intersection points $x:(\mathrm{WSrc}\,X)\times P\to\mathtt{Fin}\,r\to$
+\texttt{PlaneCoord}; the nonlinear $\bar\partial$-operator $\mathrm{dbar}:\mathrm{WSrc}\,X\to\mathrm{WTgt}\,X$;
+and the perturbation term $\mathrm{pert}:P\to(\mathtt{Fin}\,r\to\texttt{PlaneCoord})\to\mathrm{WSrc}\,X\to\mathrm{WTgt}\,X$.
+\end{defn}
+\begin{itemize}
+\item In the GW theory $\mathrm{dbar}(v)=\bar\partial_y v$; in the Floer theory
+  $\mathrm{dbar}(v)$ is $dv+2\,d(\mathrm{proj}_{S^1}A_y)\otimes X_H((\ell_{\alpha,w}\times\mathrm{id}_{S^1})(A_y(\cdot)))(v)$
+  followed by the $(0,1)$-projection $(\cdot)^{0,1}_{j_y,J(\ell_{\alpha,w}(A_y(\cdot)))}$ of (C.5.1).
+\item $\mathrm{pert}(e,xs,v)$ is $\lambda(e)(\alpha,y,x_1,\dots,x_r,\cdot,v(\cdot))$ evaluated at the
+  moving intersection points $xs$.
+\item In the paper $x_i=x_i(\xi)$ depends on $\xi$ only (B.1.7, C.1.10); here $x$ takes the pair
+  $(\xi,e)$ because the locked target unfolds $\mathrm{F.x}\;\xi$ on $\xi:\mathrm{WSrc}\,X\times P$.
+  The $e$-argument is inert in every concrete instance.
+\end{itemize}
+
+\begin{defn}[\texttt{LocalSectionMap.toFun}]
+$\displaystyle F(\xi,e)=\mathrm{ptSection}(E,u,\xi)\Big(\mathrm{dbar}(\exp_{u_\alpha}\xi)
+ +\mathrm{pert}(e_0+e,\,x(\xi,e),\,\exp_{u_\alpha}\xi)\Big).$
+\end{defn}
+This is (B.5.1): $PT_{\exp_{u_\alpha}\xi\to u_\alpha}[\bar\partial_y\exp_{u_\alpha}\xi
++\lambda(e_0+\mathrm{proj}_E\,\xi)(\alpha,y,x_1,\dots,x_r,\cdot,(\exp_{u_\alpha}\xi)(\cdot))]$, and
+(C.5.1) with the Floer $\mathrm{dbar}$ above.  The target verifies the unfolding by
+\texttt{rfl}.
+
+\section*{2. The tangency conditions (subscript $D$, subscript $D,H$)}
+\begin{defn}[\texttt{satisfiesTangentConditions}]
+For a section $s$, marked points $q:J\to\mathtt{MarkedPoint}\,X.S$ and tangent spaces
+$T:J\to\mathrm{Submodule}\,\mathbb{R}\,(\iota\to\mathbb{R})$,
+\[
+\mathrm{satisfiesTangentConditions}(s,q,T):\iff\forall j,\ \mathtt{SatisfiesTangentCondition}\,X.S\;s_1\;(q\,j)\;(T\,j).
+\]
+\end{defn}
+B.5: \emph{the subscript $D$ indicates restriction to sections which are tangent to $D$ at
+$p_{n+1},\dots,p_{n+\ell}$}.  C.5: \emph{the subscript $D,H$ indicates restriction to sections which
+are tangent to $D$ at $p_1,\dots,p_L$ and tangent to $H$ at $p'_1,\dots,p'_{L'}$}.  In both theories
+this is a restriction of the \emph{domain} of $F_{\alpha,y}$ to a closed linear subspace; the
+formula for $F_{\alpha,y}$ is unchanged.  The marked points $p_{n+i}$ are the marked points of the
+curve constrained by (B.1.6), $u(p_{n+i})\in D^\circ$; the tangent spaces are
+$\mathrm{trueTangentSpace}$ in the applications.  The target projects $\mathrm{satisfiesTangentConditions}$
+to a single marked point by \texttt{h j}.
+
+\section*{3. The weighted extension (B.5.1), (C.5.2)}
+\begin{defn}[\texttt{WeightedExtension}]
+For $F:\mathtt{LocalSectionMap}\,\iota$, integers/weights $(k,\delta_b,\delta_m)$, a radius $c_0$,
+a Banach realization $R:\mathtt{WeightedBanachRealization}\,F.X\,k\,\delta_b\,\delta_m$, a
+smoothness order $\ell\in\mathbb{N}\cup\{\infty\}$ and a map $F_w:R.X_s\times F.P\to R.X_t$:
+\begin{enumerate}
+\item (trace) $\forall\xi\in\mathrm{weightedSrcSections}\,F.X\,k\,\delta_b\,\delta_m$, $\forall e:F.P$,
+  $\forall x:R.X_s$, $R.\mathrm{rel}_S\,x\,\xi\to\|x\|\le c_0\to R.\mathrm{rel}_T\,(F_w(x,e))\,(F(\xi,e))$;
+\item (continuity) $F_w$ is continuous on $\{q\mid\|q_1\|\le c_0\}$;
+\item (smoothness) $F_w$ is of class $C^\ell$ on $\{q\mid\|q_1\|\le c_0\}$.
+\end{enumerate}
+\end{defn}
+\begin{itemize}
+\item $c_0$ is the constant $c'$ of (B.5.1), (C.5.2): the extension is defined for
+  $\|\xi\|_{k,2,\delta}\le c'$ (GW) resp.\ $\|\xi\|_{k,2,\delta,\delta}\le c'$ (Floer).
+\item Smoothness: in the GW theory the extension is ``defined and highly differentiable''; the
+  order $k\ge6$ is fixed throughout Appendix~B and ``highly differentiable'' means $C^\ell$ for
+  every $\ell$ (one takes $\ell=\infty$, or any finite $\ell$ needed).  In the Floer theory the
+  extension is ``of class $C^{k-2}$'' (this is where $x_i$ is only of class $C^{k-2}$, (C.1.10)).
+  The parameter $\ell$ is therefore left free.
+\item Domain: the paper states (B.5.1)/(C.5.2) on
+  $W^{k,2,\delta}(C_\alpha,u_\alpha^*TX)_D\oplus E$ resp.\ $W^{k,2,\delta,\delta}(C_\alpha,u_\alpha^*TM)_{D,H}\oplus E$.
+  The definition imposes the trace on \emph{all} weighted sections of norm $\le c_0$; the
+  paper's statement is the restriction of $F_w$ to the closed subspace of sections satisfying
+  \texttt{satisfiesTangentConditions} (composed with the inclusion), which is a particular case.
+  This choice is forced by the downstream cards (AN4-C), which need the operator on the whole
+  space $R.X_s\times P$.
+\item The ``small $\alpha,w$'' of (C.5.2) is part of the fixed data $(X,E,u)$ and is not a
+  quantified hypothesis of the predicate.
+\item Well-definedness of $F_w$ on classes: by \texttt{IsClassRealization.unique} the trace
+  determines $F_w(x,e)$ for every representative $x$ of $\xi$ with $\|x\|\le c_0$;
+  \texttt{rep\_mem} shows that the hypothesis $\xi\in\mathrm{weightedSrcSections}$ is implied by
+  $R.\mathrm{rel}_S\,x\,\xi$ (it is kept for readability).
+\end{itemize}
+
+\section*{4. The linearized operator (B.5.2), (C.5.3) and the six linear terms}
+\begin{defn}[\texttt{linearizedOperator}]
+$\mathrm{linearizedOperator}(F,k,\delta_b,\delta_m,R,F_w):=\mathrm{fderiv}\,\mathbb{R}\,F_w\,0$,
+a continuous linear operator $(R.X_s\times F.P)\to_L R.X_t$.  This is $D_{\alpha,y}$
+(B.5.2) resp.\ $D_{\alpha,w,y}$ (C.5.3): ``the derivative at zero''.
+\end{defn}
+
+\begin{defn}[\texttt{LinearizationTerms}]
+Six continuous linear operators $R.X_s\times F.P\to_L R.X_t$:
+\end{defn}
+\begin{center}
+\begin{tabular}{lll}
+field & GW, (B.5.3) & Floer, (C.5.4)--(C.5.8)\\ \hline
+\texttt{connection} & $(\nabla\xi)^{0,1}_y$ & $(\nabla_{\ell_{\alpha,w}(A_y(\cdot))}\xi)^{0,1}$ \quad (C.5.4, first summand)\\
+\texttt{torsion} & $(T^\nabla(\xi,du_\alpha))^{0,1}_y$ & $(T^\nabla_{\ell_{\alpha,w}(A_y(\cdot))}(\xi,du_\alpha))^{0,1}$ \quad (C.5.4, second summand)\\
+\texttt{hamiltonian} & $0$ & $2\,d(\mathrm{proj}_{S^1}A_y)\otimes\nabla_{\ell_{\alpha,w}(A_y(\cdot))\xi}X_H((\ell_{\alpha,w}\times\mathrm{id}_{S^1})(A_y(\cdot)))$ \quad (C.5.5)\\
+\texttt{intersection} & $\sum_i\frac{d[\lambda(e_0)]}{dx_i}(\dots)(-\mathrm{proj}_{TC_\alpha}\xi(x_i))$ & same \quad (C.5.6)\\
+\texttt{covariant} & $\nabla_\xi[\lambda(e_0)](\dots)$ & $\nabla_{\ell_{\alpha,w}(A_y(\cdot))\xi}[\lambda(e_0)](\dots)$ \quad (C.5.7)\\
+\texttt{perturbation} & $\lambda(\mathrm{proj}_E\,\xi)(\dots)$ & same \quad (C.5.8)
+\end{tabular}
+\end{center}
+Here $T^\nabla(X,Y)=\nabla_XY-\nabla_YX-[X,Y]$, $(V)^{0,1}_y=\tfrac12(V+J\circ V\circ j_y)$, the
+dots stand for $(\alpha,y,x_1,\dots,x_r,\cdot,u_\alpha(\cdot))$, and $\mathrm{proj}_{TC_\alpha}$ is
+the projection determined by the splitting $T_{u_\alpha(x_i)}X=T_{u_\alpha(x_i)}D_i\oplus T_{x_i}C_\alpha$.
+In the Floer theory the whole sum is followed by the projection
+$(\cdot)^{0,1}_{j_y,J(\ell_{\alpha,w}(A_y(\cdot)))}$ (C.5.8); it commutes with $PT$ because $PT$ is
+$J$-linear, and it is absorbed into each term.  The Hamiltonian term is absent (zero) in the GW
+theory.  By the proof of Lemma~B.5.1 (p.~145), the first two terms come from differentiating
+$PT_{\exp_{u_\alpha}\xi\to u_\alpha}[\bar\partial_y\exp_{u_\alpha}\xi]$ (B.5.4), the
+intersection and covariant terms from differentiating $PT[\lambda(e_0)(\dots)]$ (B.5.5) using
+$\frac{d}{dt}x_i(\exp_{u_\alpha}(t\xi))=-\mathrm{proj}_{TC_\alpha}\xi(x_i)$, and the perturbation
+term from $PT[\lambda(\mathrm{proj}_E\,\xi)(\dots)]$ (B.5.6).
+
+\begin{lem}[\texttt{HasLinearizationFormula}; Lemma~B.5.1 (B.5.3), Lemma~C.5.1 (C.5.4)--(C.5.8)]
+For $F$, $(k,\delta_b,\delta_m)$, $R$, $F_w$ and $L:\mathtt{LinearizationTerms}\,F\,k\,\delta_b\,\delta_m\,R$:
+$F_w$ is differentiable at $0$ and for every $\xi\in R.X_s\times F.P$,
+\[
+D_{\alpha,y}\,\xi=\mathrm{connection}\,\xi+\mathrm{torsion}\,\xi+\mathrm{hamiltonian}\,\xi
+ +\mathrm{intersection}\,\xi+\mathrm{covariant}\,\xi+\mathrm{perturbation}\,\xi .
+\]
+\end{lem}
+This is a \texttt{Prop}, not a hypothesis of any definition; the target extracts the two conjuncts
+by $\langle h.1,h.2\rangle$.
+
+\section*{Interface}
+\begin{itemize}
+\item Locked target \texttt{src/Targets/AN4-A.lean}: (i) the unfolding of \texttt{toFun} by
+  \texttt{rfl}; (ii) the projection of \texttt{HasLinearizationFormula} to differentiability at $0$
+  and the six-term formula; (iii) the projection of \texttt{satisfiesTangentConditions} at one
+  marked point.
+\item Downstream: AN4-B (\texttt{LinearizationRegularity}) imports this file; AN4-C
+  (\texttt{RegularityStatements}) uses \texttt{LinearizationTerms}, \texttt{linearizedOperator}
+  (on the full space $R.X_s\times F.P$) and \texttt{LocalSectionMap} for the compact lower-order
+  terms, the Fredholm principal part and the weighted model regularity statements.
+\item Hints for later cards: to prove \texttt{WeightedExtension} for concrete data, build $F_w$
+  from the class realization (the trace with \texttt{IsClassRealization.unique} gives
+  well-definedness; \texttt{norm\_rep} transfers the norm bound); the $D$/$D,H$ restriction of the
+  paper is handled by composing with the inclusion of the subspace of sections satisfying
+  \texttt{satisfiesTangentConditions}; the proof of \texttt{HasLinearizationFormula} needs the
+  regularity of the exponential chart, of the moving intersection points ($C^\ell$ resp.\
+  $C^{k-2}$) and of the perturbation term, together with the commutation of $PT$ with the
+  $(0,1)$-projection.
+\end{itemize}
+
+\end{document}

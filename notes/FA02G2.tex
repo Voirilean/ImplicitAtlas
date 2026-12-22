@@ -1,0 +1,38 @@
+\section*{FA02G2: Associativity on choices of strata}
+\texttt{Targets.FA02G2} checks
+\texttt{FlowFactors.concat\_assoc} in
+\texttt{ImplicitAtlas.Impl.Full.FA.StrataAssoc.Assoc},
+namespace \texttt{ImplicitAtlas.Full.FA}.
+We follow Pardon, arXiv:1309.2370v6, pp.~53--54,
+Definitions 7.1.4 and 7.1.7, particularly (7.1.1) and (7.1.3)--(7.1.5).
+
+For fixed target $(\sigma,p,q)$ record the ambient dimension $n$, the
+length $\ell$ of the selected chain, and the three rows
+\[
+ J=(j_1,\ldots,j_\ell),\qquad
+ A=(a_1,\ldots,a_m),\qquad
+ U=(p_1,\ldots,p_m).
+\]
+Here entries of $U$ are in the total generator space. The omitted initial
+entries are fixed to $0,0,p$. These data determine the choice:
+$m$ is the length of $A$, and once both index maps agree,
+equality in the total space gives equality in each generator fiber.
+This proves \texttt{rows\_injective}. In particular we do not use
+injectivity of a simplex's map from positions to vertices.
+
+For two composable choices $x,y$ the joined dimensions are sums and the
+rows are
+\[
+ J_x\mathbin{+\!+}(n_x+J_y),\qquad
+ A_x\mathbin{+\!+}(\ell_x+A_y),\qquad
+ U_x\mathbin{+\!+}U_y .
+\]
+Here $+\!+$ denotes list concatenation and translation acts entrywise.
+In \texttt{rows\_product}, after transporting along the two triple
+equalities, the formulas follow from the left and right restrictions
+of the position chain, cuts and labels. The common endpoint appears
+once. Repeated cuts are retained, including those for zero-dimensional
+factors. By associativity of list concatenation and addition, successive
+translations of the third block agree in both parenthesizations
+(\texttt{glue\_assoc}). Injectivity gives the required equality of the
+actual choices. Support and order compatibility are separate obligations.

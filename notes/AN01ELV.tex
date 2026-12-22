@@ -1,0 +1,54 @@
+\section*{AN01ELV: Equivariant real perturbations on the universal curve}
+
+The interface checked by \texttt{Targets.AN01ELV} is in
+\texttt{ImplicitAtlas.Specs.Full.AN.Floer.FloerVerticalPerturbation}.
+We use Pardon, arXiv:1309.2370v6, Definition 10.3.1(iii--iv) and
+Definition 10.3.2(vii), p.~104, together with (C.1.1), p.~165, and
+(C.1.5), p.~168.
+
+\paragraph{Real coordinates.}
+Fix one thickening, suppress its index, and write
+$\pi:C\longrightarrow B$ for its marked family. Write $X$ for Pardon's
+symplectic target $M$. On the submersion locus let $K_c=\ker d\pi_c$,
+with vertical complex structure $j_c$. For $e\in E$ and $x\in X$,
+\texttt{value} gives an $\mathbb R$-linear map
+$A_{e,c,x}:K_c\longrightarrow T_xX$, linearly in $e$.
+Identifying a complexified vector with its real and imaginary parts,
+the real tensor in $\Omega^{0,1}_{C/B}\otimes_{\mathbb R}TX$ has coordinates
+\[
+  B(v)=(A(v),A(j_cv)),\qquad B(j_cv)=(A(j_cv),-A(v)).
+\]
+Indeed the second equality follows from $j_c^2=-1$. Conversely the first
+component of $B(j_cv)=-iB(v)$ forces the imaginary component to be
+$A\circ j_c$. This is \texttt{antilinear\_iff}. The target factor is
+$TX$, with no circle or translation component. The later projection
+using $J$ in (10.3.1) and (C.1.1) is separate.
+
+\paragraph{Smoothness and support.}
+For fixed $e$, evaluation on the subset of $TC\times X$ with
+$c$ smooth and $v\in K_c$ is jointly smooth into $TX$ in the sense
+of \texttt{ContMDiffOn}. Composing with $(v,x)\mapsto (j_cv,x)$ proves
+the same for the imaginary component in \texttt{smooth\_imaginary}.
+The values outside the subset play no role. The common open zero region
+in $C\times X$ contains the product of the nodes and all marked sections
+with $X$. A common region for all $e$ can equivalently be obtained by
+intersecting the regions for finitely many generators. When $X$ is compact,
+the tube lemma around each $\{c\}\times X$ gives a zero region independent
+of $x$ (\texttt{uniform\_zero\_near\_special}). This argument uses no
+compactness of a trajectory space.
+
+\paragraph{Relabeling and pullback.}
+For $\sigma\in S_r$ only the extra marked points are permuted.
+The action on $X$ is trivial. If $d:Y\to K_c$ is a vertical differential,
+then \texttt{pull\_relabel} gives
+\[
+ A_{\sigma e,\sigma c,x}\circ d\sigma_c\circ d=A_{e,c,x}\circ d.
+\]
+The corresponding statement for both components follows since
+$d\sigma_c j_c=j_{\sigma c}d\sigma_c$. If $dj_Y=j_cd$,
+\texttt{pull\_tensor} identifies the imaginary part of the pullback with
+$A\circ d\circ j_Y$. The source may therefore vary with the deformation.
+The construction accepts the candidate marked family and its action.
+Universality, geometric realization of the classifying maps, extension
+across the glued regions and joint smoothness of the sum (C.1.6) remain
+separate tasks.

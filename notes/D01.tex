@@ -1,0 +1,51 @@
+\section*{D01. Topological implicit atlases with trivial covering groups}
+
+The reference is J.~Pardon, \emph{An algebraic approach to virtual
+fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+arXiv:1309.2370, Definition~3.1.1 (pp.~31--32) and Remark~3.2.2
+(p.~33). We work without boundary and with all covering groups trivial,
+as in the project roadmap, \S4.1. The declarations below belong to
+\texttt{ImplicitAtlas.Specs.ChartData}.
+
+\paragraph{Chart data.}
+For each finite subset $I$ of the index set, \texttt{ChartData} gives a
+Hausdorff thickening $X_I$, continuous coordinates $s_a$ for $a\in I$,
+a regular locus, and open footprints $U_{IJ}$ for $I\subseteq J$.
+Values of the footprint field on other pairs are immaterial.
+Using the upstream Euclidean models \texttt{VFC.Rn}, we realize
+$E_I=\bigoplus_{a\in I}\mathbb R^{k_a}$ as the finite product
+\texttt{Obs} with dependent coordinates. Finiteness of the whole index
+type can be imposed separately by \texttt{Fintype}.
+
+\paragraph{Compatibility.}
+The domain of $\psi_{IJ}$ is
+$Z_{IJ}=\{y\in X_J\mid s_a(y)=0\text{ for every }a\in J\setminus I\}$,
+written \texttt{extraZero}. With trivial groups, condition (v) gives
+the homeomorphism $Z_{IJ}\simeq U_{IJ}$ stored in \texttt{Footprints}.
+Its graph \texttt{Foot} includes the inclusion witness.
+For $I\subseteq J\subseteq K$, vanishing on $K\setminus I$ splits
+into vanishing on $K\setminus J$ and on $J\setminus I$.
+Preservation of the surviving coordinates transports the latter test
+to the intermediate point. Hence the graph composition in
+\texttt{Compatible} expresses (i) on the correct domain. The remaining
+clauses impose (ii), the footprint intersection and identity laws (iii),
+and the preimage condition (iv) on $Z_{IJ}$.
+
+\paragraph{Regular points and coverage.}
+In \texttt{IsAtlas}, if $x=\psi_{IJ}(y)$ is regular then $y$ is
+regular (vi) and \texttt{ProjectionAt} supplies local coordinates near
+$y$ with second factor $s_{J\setminus I}$ (ix). The model is
+$\mathbb R^m\times E_{J\setminus I}$ with
+$m=d+\sum_{a\in I}k_a$. This equality is checked in $\mathbb Z$ with
+$m$ natural, so a negative dimension cannot be truncated to zero.
+Freeness (vii) is automatic. Regular loci are open (viii), and each
+point of $X_{\varnothing}$ has a regular lift with all obstruction
+coordinates zero (x). The structure \texttt{Atlas} retains a chosen
+homeomorphism $X\to X_{\varnothing}$ for compact Hausdorff $X$.
+
+\paragraph{Verification.}
+The \texttt{verify\_d01\_*} checks of \texttt{Targets.D01} use field
+projections, unfolding of the predicates and the inverse identity of the
+base homeomorphism. This specification does not construct an atlas or
+supply a smooth structure. Nontrivial groups would require quotient
+footprint maps and a separate freeness condition.

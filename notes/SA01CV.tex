@@ -1,0 +1,32 @@
+\section*{SA01CV. Signed pullback on columns}
+The examples in \texttt{Targets.SA01CV} use
+\texttt{ImplicitAtlas.Specs.Full.SA.PullColumns}, in the namespace
+\texttt{ImplicitAtlas.Full.SA.PullDatum}. We follow Pardon,
+arXiv:1309.2370v6, Remark A.4.1 and footnote 42 on p.~119,
+and Definitions A.9.2--4 on pp.~130--131, before forming the total complex
+or the direct limit in (A.9.1)--(A.9.2).
+
+Choose the increasing orientation on each finite simplex. For $g:I\to J$
+and a face $S\subset I$ of size $p+1$, write $\epsilon(g,S)$ for the
+integer $(-1)$ raised to the number of inversions of $g$ on $S$.
+The map $D_S:B(gS)\to A(S)$ is a cochain map. The linear map
+\texttt{column} has the following formula (\texttt{column\_apply}):
+\[
+ (D^*x)_S =
+ \begin{cases}
+ \epsilon(g,S)\,D_S^i(x_{gS}) & |gS|=p+1,\\
+ 0 & |gS|<p+1.
+ \end{cases}
+\]
+Indeed a repeated image vertex gives a degenerate simplex, and otherwise
+the inversion sign compares the two orientations. The integer action
+commutes with the action of the coefficient ring, giving linearity over
+any commutative ring. Only $S$ must be finite.
+
+For \texttt{column\_vertical}, both sides vanish on a degenerate image.
+Otherwise use $D_S^j d_B^{i,j}=d_A^{i,j}D_S^i$ and commute the two
+scalar actions $\epsilon(g,S)$ and $(-1)^p$. For
+\texttt{column\_natural}, the same zero case applies. In the other case
+evaluate $u_S D_S=D'_S u'_{gS}$ in degree $i$ on $x_{gS}$ and multiply
+by the common orientation sign. Compatibility with the horizontal
+differential is a separate step.

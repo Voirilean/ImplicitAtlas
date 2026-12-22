@@ -1,0 +1,90 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+
+\title{SA01B：有限子集上复形系统的面 Čech 总复形}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6），附录 A.9，pp.~130--131：(A.9.1)--(A.9.2)，对固定刚性覆盖、取覆盖的直极限之前的 Čech 复形。符号约定与 Def.~A.4.10 及主线 \texttt{ImplicitAtlas.CechHorizontal}、\texttt{ImplicitAtlas.CechTotal} 一致：面 $T\setminus a$ 的符号是 $(-1)^{\#\{b\in T\mid b<a\}}$，垂直微分乘 $(-1)^p$，总微分是水平加垂直。
+
+关键点：(A.9.2) 写成 $\bigoplus_{p\ge0}\prod_{|S|=p+1}F^{q-p}(\bigcap_{x\in S}U_x)$，即\emph{对列取直和，对单形取积}，这里就是这样做的，没有把直和换成积。
+
+\section{本卡的构成}
+
+本卡是 SA01 第 2 步的汇总模块 \texttt{ImplicitAtlas.Specs.Full.SA.FaceCech}。它所依赖的各部分已由依赖卡完成，本卡补上诱导的总复形映射。
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+内容 & 文件 & 来源\\
+\hline
+\texttt{FaceSystem}、\texttt{Column}、\texttt{horizontal}、\texttt{hStep}、\texttt{vertical}、\texttt{mixed} & \texttt{Specs/Full/SA/FaceColumns} & 依赖卡\\
+\texttt{horizontal\_sq} & \texttt{Impl/Full/SA/FaceHorizontal} & 依赖卡\\
+\texttt{Cochains}、\texttt{cechD}、\texttt{cechD\_sq}、\texttt{total}、\texttt{total\_X}、\texttt{total\_d}、\texttt{cechD\_lof} & \texttt{Specs/Full/SA/FaceTotal} & 依赖卡\\
+\texttt{Hom}、\texttt{app}、\texttt{naturality}、\texttt{column}、\texttt{column\_horizontal}、\texttt{column\_vertical}、\texttt{column\_hStep} & \texttt{Specs/Full/SA/FaceMorphism} & 依赖卡\\
+\texttt{Hom.totalMap} 及其 4 条性质 & \texttt{Impl/Full/SA/FaceCech/TotalMap} & \textbf{本卡}\\
+\texttt{Hom.total}、\texttt{total\_lof}、\texttt{total\_id}、\texttt{total\_comp}、\texttt{column\_subsingleton\_of\_card\_le} & \texttt{Specs/Full/SA/FaceCech} & \textbf{本卡}\\
+\hline
+\end{tabular}
+\end{center}
+
+所有名字都在 \texttt{ImplicitAtlas.Full.SA} 下；\texttt{Hom} 相关在 \texttt{ImplicitAtlas.Full.SA.FaceSystem.Hom}。
+
+\section{数学内容}
+
+设 $R$ 是交换环，$I$ 是线序集。$\texttt{FaceSystem}\ R\ I$ 给每个有限子集 $S\subseteq I$ 一个 $R$-模的上链复形 $F(S)$，给 $S\subseteq T$ 一个映射 $F(S)\to F(T)$（限制 $F(\bigcap_S)\to F(\bigcap_T)$），满足恒等与复合律。
+
+\begin{itemize}
+ \item 列：$\texttt{Column}\ p\ i=\prod_{|T|=p+1}F(T)^i$。
+ \item 水平微分：$\sum_{a\in T}(-1)^{\#\{b\in T\mid b<a\}}\,F(T\setminus a\subseteq T)$。
+ \item 垂直微分：$(-1)^p d_F$。
+ \item 总上链：$\texttt{Cochains}\ q=\bigoplus_{p\ge0}\texttt{Column}\ p\ (q-p)$。
+ \item 总微分：在第 $p$ 个直和项上，水平步送入第 $p+1$ 项（内部次数用等式 $q-p=q+1-(p+1)$ 传输），垂直部分留在第 $p$ 项（\texttt{cechD\_lof}）。\texttt{cechD\_sq} 由 \texttt{horizontal\_sq}、\texttt{mixed}、\texttt{vertical\_sq} 得到。
+\end{itemize}
+
+\subsection*{诱导映射（本卡）}
+
+系统态射 $u:\texttt{Hom}\ A\ B$ 是逐子集的链映射 $u_S:F_A(S)\to F_B(S)$，对包含自然。设
+
+\[
+\texttt{totalMap}\ u\ q=\texttt{DirectSum.toModule}\bigl(p\mapsto\texttt{lof}_p\circ u.\texttt{column}\ p\ (q-p)\bigr).
+\]
+
+\begin{lemma}
+\begin{enumerate}
+ \item \texttt{totalMap\_lof}：在第 $p$ 个直和项上等于 \texttt{column}。
+ \item \texttt{totalMap\_cechD}：$u.\texttt{totalMap}(q+1)\circ\texttt{cechD}_A=\texttt{cechD}_B\circ u.\texttt{totalMap}\,q$。证明：在 \texttt{lof} 上用 \texttt{cechD\_lof}，再用 \texttt{column\_hStep} 与 \texttt{column\_vertical}（依赖卡 SA01BM）。
+ \item \texttt{totalMap\_id}、\texttt{totalMap\_comp}。
+\end{enumerate}
+\end{lemma}
+
+于是 $\texttt{Hom.total}\ u:A.\texttt{total}\to B.\texttt{total}$ 由 \texttt{totalMap} 逐次数给出，交换性由 (2) 与 \texttt{total\_d} 得到；\texttt{total\_lof}：它在每个列直和项上按 \texttt{column} 作用；\texttt{total\_id}：$\texttt{Hom.id}\ A\mapsto\mathbf 1$；\texttt{total\_comp}：$(u\circ v)\mapsto u.\texttt{total}\gg v.\texttt{total}$。这是 (A.9.1)--(A.9.2) 中细化与系数变换在固定指标集上的诱导映射。
+
+\subsection*{有限标签集}
+
+\texttt{column\_subsingleton\_of\_card\_le}：若 $I$ 有限且 $|I|\le p$，则 \texttt{Column p i} 是单点集（$(p+1)$ 元子集不存在，空积）。因此对有限 $I$ 只有 $p<|I|$ 的列可能非零；$I=\emptyset$ 时所有列平凡。
+
+\section{范围与假设}
+
+\begin{itemize}
+ \item $R$ 任意交换环，不要求 $2$ 可逆；$I$ 任意线序集，可空、可无限；没有拓扑假设，不涉及刚性覆盖，也不取极限。这些留给 SA01 其余步骤。
+ \item 没有把待证结论放进结构字段：\texttt{FaceSystem}、\texttt{Hom} 的字段只有函子性和自然性这些数据与定义性条件。
+ \item 目标 \texttt{Targets/SA01B} 的 \texttt{example} 逐条对应上表各声明，目标签名没有改动。
+\end{itemize}
+
+\section{衔接}
+
+\begin{itemize}
+ \item 上游：SA01BH（\texttt{horizontal\_sq}）、SA01BT（总复形）、SA01BM（逐列映射）。
+ \item 下游：SA01 的刚性覆盖、紧支撑与拉回（SA01D/SA01E）在这个总复形与 \texttt{Hom.total} 上取直极限，并与 HA 的 Čech 模型比较。
+\end{itemize}
+
+\end{document}

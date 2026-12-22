@@ -1,0 +1,52 @@
+\section*{Elementary tensor maps of an \(F\)-module}
+The contract \texttt{Targets.FA02DS} follows Pardon,
+arXiv:1309.2370v6, pp.~53--54, Definition~7.1.4,
+(7.1.1)--(7.1.6), and Definition~7.1.7.
+The construction lives in \texttt{ImplicitAtlas.Specs.Full.FA.FModuleStep};
+the positional and tensor lemmas are in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleStep.Slots}.
+
+For a decomposition \(a\) with \(m\) factors put
+\(X_i=W(a_i^{\rm fac})\), where \(a_i^{\rm fac}\) is the triple attached
+to the interval from breakpoint \(i\) to breakpoint \(i+1\).
+The existing \texttt{tensorFam} has recursion
+\(T_0=\mathbf{1}\), \(T_{n+1}=T_n\otimes X_n\).
+The leading unit is retained throughout.  We prove identity and composition
+for \texttt{tensorFamMap} by recursion and bifunctoriality of tensor.
+In particular, identifying the input length with the required length
+only changes the indices by equality transport.
+
+\paragraph{Product.}
+For \(c:a\to b\) of product type the embedding on breakpoints skips
+\(i+1\). The theorem \texttt{product\_slot} identifies the new factor at
+\(i\) with a product cut at the dimension of the old factor \(i\),
+using the old label at \(i+1\). Either side can have dimension zero.
+The original admissibility condition supplies the strict action
+inequality in that case. The embedding determines \(i\), the cut
+determines its position, and the total label fixes its generator.
+This proves uniqueness of \texttt{ProductPosition}.
+The map \texttt{productStep} first exposes \(X_i\otimes X_{i+1}\)
+using \texttt{tensorPair}, assembled from forward associators.
+Then \texttt{productComponent} uses \texttt{prodMap} there and
+the factor equalities elsewhere, shifting the indices to the right
+of the pair by one in the source.
+
+\paragraph{Inner face.}
+The chain embedding skips a unique \(r\).
+The theorem \texttt{inner\_face\_slot} identifies the interval
+\(b.a_i<r<b.a_{i+1}\) and gives the local face coordinate
+\(r-b.a_i\). Monotonicity makes the open intervals disjoint,
+even for repeated breakpoints. Hence \texttt{FacePosition} is unique,
+including the index of the omitted vertex even when different
+faces give the same simplex. In \texttt{faceStep} the only component
+other than transport is the given \texttt{faceMap} there.
+
+\paragraph{Independence and scope.}
+Choice extracts only the uniquely specified position data, independently
+of \(W\). The computation lemmas \texttt{elemStep\_prod} and
+\texttt{elemStep\_face} allow any verified presentation of these data.
+After transporting along equality of the targets, \texttt{witness\_unique}
+identifies the two coarsening records. This gives \texttt{elemStep\_congr}.
+The local confluence proposition \texttt{Diamond} is defined here.
+Its separate cases and the passage to order independence for all
+composites are subsequent proof obligations.

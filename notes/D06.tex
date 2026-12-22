@@ -1,0 +1,31 @@
+\section*{D06. Relative chains at the two endpoints}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, \S 2.3.4, (2.3.12)--(2.3.16)
+and the projection on p.~23, uses four pushforwards. We isolate their
+compatibility with projection in \texttt{ImplicitAtlas.Specs.TwoChartChains}.
+
+For a continuous map $p:Y\to W$ with distinguished point $0\in W$, put
+$A_p=\{y\mid p(y)\ne0\}$ and $W^\times=W\setminus\{0\}$. Write
+$C(Y,A)$ for the cokernel of the inclusion of rational singular chains
+$C_*(A;\mathbb Q)\to C_*(Y;\mathbb Q)$ as in D05. Thus the support is
+the zero fibre and the chains removed are those of its complement.
+For $j:X\to Y$ continuous, \texttt{obsLeg} and \texttt{obsPush} give
+\[
+ C(X,A_{p\circ j})\xrightarrow{j_*} C(Y,A_p)
+ \xrightarrow{p_*} C(W,W^\times).
+\]
+Theorem \texttt{obsTriangle} identifies this composite with $(p\circ j)_*$.
+Indeed, precompose with the epimorphism $q_X$ from absolute chains.
+Twice applying \texttt{relativeMap\_comm} gives
+$p_*j_*q_X=q_W C_*(p) C_*(j)=q_W C_*(p\circ j)$.
+A third application and cancellation of $q_X$ prove the identity.
+
+In D04 the projection records both obstruction vectors. At $t=1$ it
+restricts to $(z,v)\mapsto(f(z),v)$ on $g(z)=0$, and at $t=0$ to
+$(u,z)\mapsto(u,g(z))$ on $f(z)=0$. The five checks in
+\texttt{Targets.D06} test the two definitions, the general triangle,
+and its specializations to \texttt{atOne} and \texttt{atZero}.
+For each endpoint, the outer leg and the deformation leg with the same
+composite to $W$ have identical projected pushforwards, hence cancel
+with opposite signs. The integer regrading and the mapping cone of
+(2.3.12) are left to subsequent work.

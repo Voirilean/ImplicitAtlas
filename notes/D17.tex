@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D17: 截面图的相容性、正则覆盖与图册打包\\ \small (\texttt{ImplicitAtlas/Specs/SectionCompatibility.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：Definition~5.3.1、方程 (5.3.1)–(5.3.2)（p.~44）与 Definition~3.1.1 的 (i)–(v)、(x)（pp.~31--32）。路线图为 \texttt{docs/shared/pardon\_lean\_formalization\_roadmap.md}。模型为无边界、平凡覆盖群，$B$ 为 Hausdorff 的 $n$ 维光滑流形，$E\to B$ 为秩 $r$ 光滑丛，$s$ 为光滑截面，$D$ 为 D02 的局部阻碍族。本卡复用 D09（\texttt{sectionCharts}、\texttt{sectionBase}）、D10（\texttt{sectionFootprints}、\texttt{sectionFoot\_iff}）、D03（\texttt{thickRegular}、\texttt{regularCover}）与 D01（\texttt{Compatible}、\texttt{IsAtlas}、\texttt{Atlas}）。
+
+\section*{一、相容性 \texttt{sectionCompatible}}
+记 $X_I=\mathrm{thickSpace}_I$。由 \texttt{sectionFoot\_iff}，对 $I\subseteq J$、$y\in X_J$、$x\in X_I$：
+$\mathrm{Foot}(I,J)(y,x)$ 当且仅当 $y$ 的新增坐标全为零、基点相同、保留坐标相同。\texttt{Compatible} 的六个条款逐条验证：
+\begin{enumerate}
+\item $\psi_{II}=\mathrm{id}$：$I\subseteq I$ 时新增坐标条件空真，基点与全部坐标相同即 $x=y$（\texttt{Subtype.ext}、\texttt{Prod.ext}、\texttt{funext}）。
+\item 复合：$I\subseteq J\subseteq K$。若 $\mathrm{Foot}(I,K)(z,x)$，则 $z$ 在 $K\setminus I\supseteq K\setminus J$ 上为零；令 $y=(z_1,z_2|_J)\in X_J$（\texttt{restrict\_mem\_thickSpace}），则 $\mathrm{Foot}(J,K)(z,y)$ 且 $y$ 在 $J\setminus I$ 上取 $z$ 的坐标，仍为零，故 $\mathrm{Foot}(I,J)(y,x)$。反之，若 $y$ 满足两个图像条件，则对 $a\in K\setminus I$：$a\in J$ 时 $z_a=y_a=0$（$y$ 在 $J\setminus I$ 上为零），$a\notin J$ 时 $z_a=0$（$z\in\mathrm{extraZero}_{JK}$）；基点和保留坐标由相等链得到。
+\item 坐标保持：就是 \texttt{sectionFoot\_iff} 的第三个分量。
+\item $U_{II}=X_I$：每点 $p\in X_I$ 已满足 $p_1\in V_a\ (a\in I)$。
+\item $U_{IJ}\cap U_{IK}=U_{I,J\cup K}$：$p_1\in V_a$ 对 $a\in J$ 与对 $a\in K$ 同时成立当且仅当对 $a\in J\cup K$ 成立（\texttt{Finset.mem\_union}）。
+\item 足迹与足迹映射相容：$\mathrm{Foot}(I,J)(y,x)$ 时 $x_1=y_1$，而 $x\in U_{IK}\iff x_1\in V_a\ (a\in K)$，$y\in U_{JK}\iff y_1\in V_a\ (a\in K)$。
+\end{enumerate}
+全部结论对任意 $s$、$D$ 成立，不用 $Z(s)$ 的任何性质。
+
+\section*{二、覆盖条件 \texttt{sectionCover\_iff}}
+\texttt{regularCover s D}（D03）是说：每个 $x\in Z(s)$ 对某有限 $I$，点 $(x,0)\in X_I$ 是正则点。Def.~3.1.1 (x) 的原子图册版本是：每个 $x\in X_\emptyset$ 对某 $I$ 与 $y\in\mathrm{reg}_I$ 有 $\mathrm{Foot}(\emptyset,I)(y,x)$。
+
+($\Rightarrow$) 对 $x\in X_\emptyset$，空指标集上阻碍参数唯一（\texttt{thickSpace\_empty\_mk}），故 $x=(x_1,0)$，且 $x_1\in Z(s)$（\texttt{thick\_empty}）。取覆盖给出的 $I$ 与 $y=(x_1,0)$。\texttt{sectionFoot\_iff}：$y$ 的新增坐标即 $0$ 本身，基点相同，保留坐标为空条件。
+($\Leftarrow$) 对 $x\in Z(s)$，取 $(x,0)\in X_\emptyset$ 与 $I$、$y$。\texttt{sectionFoot\_iff} 给出 $y$ 在 $I\setminus\emptyset=I$ 上全为零，即 $y_2=0$，且 $y_1=x$，故 $y=(x,0)$，其正则性就是所求。
+本等价式不假设任意阻碍族满足覆盖，也不要求 $Z(s)$ 紧或非空；$Z(s)=\emptyset$ 时两端平凡真。
+
+\section*{三、\texttt{sectionAtlas}}
+\texttt{sectionAtlas s D h}（要求 \texttt{CompactSpace}$\,Z(s)$ 与证明 \texttt{h : IsAtlas (sectionCharts s D) (sectionFootprints s D) ((n:ℤ) - r)}）就是结构体
+$\langle\texttt{sectionCharts},\texttt{sectionFootprints},\texttt{sectionBase},h\rangle$；基同胚取 D09 的 \texttt{sectionBase}，有效性字段即给定的 \texttt{h}。目标 \texttt{verify\_d17\_bundle} 为 \texttt{rfl}。这里不构造 \texttt{h}，也不选用别的图册。
+
+\section*{适用范围}
+\emph{不}断言：任意增厚的所有点正则；正则轨迹的开性（\texttt{IsAtlas} 第二个合取项）；正则点沿足迹映射的提升及局部投影 (ix)（第三个合取项）；紧零集上有限族使 \texttt{regularCover} 成立的存在性。这些均为后续任务，仅通过假设 \texttt{h} 进入 \texttt{sectionAtlas}。
+\end{document}

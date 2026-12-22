@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+\title{FA05A Notes: Pardon \S7.4, cofibrant complexes, cofibrations and cofibrant F-modules}
+\author{Voirilean card implicit-atlas:FA05A (FA05-CF-A)}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{Scope}
+These notes accompany the specification file \texttt{src/ImplicitAtlas/Specs/Full/FA/FlowCofibration.lean}
+(Pardon, \emph{Implicit atlases and integral virtual fundamental classes}, arXiv:1309.2370v6,
+\S7.4, pp.~59--60).  The card introduces the definitions of Def.~7.4.1 and Def.~7.4.2, proves
+the elementary consequences, and states Lemmas~7.4.3--7.4.4 as propositions
+(\texttt{\_stmt}); their proofs are left to the \texttt{Impl} cards descending from this one.
+Throughout, $R$ is a commutative ring (small: \texttt{R : Type}), and the coefficient objects live in
+the category $\mathrm{Ch}(R\text{-Mod})$ of $\mathbb Z$-graded cochain complexes of $R$-modules with the
+super tensor product (\texttt{SuperComplex R}, Def.~7.1.4(iii)).
+
+\section{Def.~7.4.1: cofibrant complexes and cofibrations}
+\begin{definition}[Def.~7.4.1]
+A complex $K$ is \emph{cofibrant} if it is projective as an $R$-module; a map $f : K \to L$ of
+complexes is a \emph{cofibration} if it is injective and its cokernel is cofibrant.
+\end{definition}
+\textbf{Lean.}  \texttt{Cofibrant R K : Prop := $\forall$ i : $\mathbb Z$, Module.Projective R (K.X i)} and
+\texttt{IsCofibration R f : Prop := $\forall$ i : $\mathbb Z$, flowCofibration (lmap (f.f i))}, where
+\texttt{lmap} reads a \texttt{ModuleCat R} morphism as an $R$-linear map and \texttt{flowCofibration} is the
+FA01 constant (locked in \texttt{CofibrantFlow.lean}):
+\texttt{flowCofibration g $\leftrightarrow$ Injective g $\wedge$ Module.Projective R (N $\bigslash$ range g)}.
+``Projective as a module'' means projective as a graded module; since a product of projectives is
+projective and a product is projective iff each factor is, this is equivalent to termwise
+projectivity, which is the form the paper uses (and the form used later in Lemmas~7.4.8--7.4.11).
+Both locked targets are \texttt{Iff.rfl}.
+The elementary consequences \texttt{IsCofibration.injective} and \texttt{IsCofibration.cokernel\_cofibrant}
+are proved directly from the two components of \texttt{flowCofibration} (rfl-level), and
+\texttt{IsCofibration.comp\_stmt f g} states the paper's remark that a composition of cofibrations is a
+cofibration (the \texttt{Impl} card proves it).
+The auxiliary \texttt{dd}, \texttt{ddm1} and \texttt{Hf} (homology functor) are conveniences for the boundary
+language of Lemmas~7.4.8--7.4.11.
+
+\section{Def.~7.4.2: cofibrant F-modules}
+\begin{definition}[Def.~7.4.2]
+An F-module $W$ is \emph{cofibrant} if (i) each $W(\sigma,p,q)$ is a cofibrant complex, and
+(ii) for all $(\sigma,p,q)$ with $S_W(\sigma,p,q) \neq \emptyset$ the boundary map (7.4.1)
+\[
+  \varinjlim_{s \in \partial S_W(\sigma,p,q)} W(\sigma,p,q,s) \longrightarrow W(\sigma,p,q)
+\]
+is a cofibration.
+\end{definition}
+\textbf{Lean.}  \texttt{structure FModule.IsCofibrant W} with fields
+\texttt{obj : $\forall$ t : FlowTriple P, Cofibrant R (W.obj t)} and
+\texttt{boundary : $\forall$ (t : FlowTriple P) (h : W.Supp t) [HasColimit (W.boundaryDiagram t h)],
+IsCofibration R (W.boundaryMap t h)}.
+Here \texttt{W.boundaryDiagram t h} is the diagram over $\partial S_W(\sigma,p,q) = S_W(\sigma,p,q) \setminus \{\mathrm{top}\}$
+(\texttt{Strata.Boundary}) and \texttt{W.boundaryMap} is its canonical map to $W(\sigma,p,q)$; both are the
+FA02 constants (\texttt{FModuleDiagram.lean}), so this card does not redefine them.  The paper restricts (ii)
+to the case $S_W(\sigma,p,q) \neq \emptyset$; in Lean this is expressed by the hypothesis \texttt{W.Supp t}
+(the strata set is nonempty), exactly as in FA02.  The \texttt{HasColimit} instance argument is a type-level
+precondition, not a mathematical hypothesis: it is always satisfiable when the strata set is finite
+(\texttt{hasColimit\_boundaryDiagram\_of\_finite}), since $\mathrm{Ch}(R\text{-Mod})$ is cocomplete.
+
+\section{Colimits over subsets of $S_W(\sigma,p,q)$}
+For a subset $S \subseteq S_W(\sigma,p,q)$ (a set of strata) the paper considers the diagram
+$s \mapsto W(\sigma,p,q,s)$ indexed by the poset $S$ and its colimit (used in (7.4.2), (7.4.5) and
+\S7.5).  In Lean, $S$ is a \texttt{Set (FModule.Strata W t)}, the indexing category is the subtype
+\texttt{\{$s$ // $s \in S$\}} with its preorder structure, and
+\begin{itemize}
+\item \texttt{W.setDiagram t S : $\{$s // s $\in$ S$\}$ $\tt\to$ SuperComplex R} restricts \texttt{W.strataDiagram t};
+\item \texttt{W.setCocone t S} is the cocone over it with apex $W(\sigma,p,q)$ (structure maps), so that
+      \texttt{colimit.desc (W.setCocone t S)} is the canonical map $\varinjlim_S W(\sigma,p,q,s) \to W(\sigma,p,q)$;
+\item \texttt{W.setMap t S T (h : S $\subseteq$ T) : $\varinjlim_S \to \varinjlim_T$} is induced by the inclusion
+      (the map (7.4.5) when $S \subseteq T \subseteq S_W$ are finite downward closed);
+\item \texttt{W.lowerMap t s$_0$ : $\varinjlim_{\{s \mid s < s_0\}} W(\sigma,p,q,s) \to W(\sigma,p,q,s_0)$} is the map (7.4.2)
+      (the indexing set is $\{s \in S_W : s \prec s_0\}$, i.e. the strict lower set of $s_0$);
+\item \texttt{W.IsDownwardClosed t S} says that $S$ is downward closed: $s \in S$, $s' \le s$ imply $s' \in S$
+      (\texttt{Iff.rfl} against the locked target).
+\end{itemize}
+\begin{lemma}[existence of the colimits]
+If $S_W(\sigma,p,q)$ is finite then $\varinjlim_S W(\sigma,p,q,s)$ exists for every $S \subseteq S_W$, and so does
+$\varinjlim_{\partial S_W} W(\sigma,p,q,s)$.
+\end{lemma}
+\textbf{Lean.}  \texttt{W.hasColimit\_setDiagram\_of\_finite t S (hS : S.Finite)} and
+\texttt{W.hasColimit\_boundaryDiagram\_of\_finite t h (hfin : Finite (Strata W t))}: a finite subtype is a finite
+category, and \texttt{SuperComplex R} has finite colimits (cocomplete).  Consequently the
+\texttt{HasColimit} instance arguments of the statements below are harmless.
+
+\section{Lemmas~7.4.3--7.4.4 (statements)}
+\begin{lemma}[Lemma~7.4.3]
+If $W$ is cofibrant, then for every $s_0 \in S_W(\sigma,p,q)$ the map (7.4.2)
+$\varinjlim_{s \prec s_0} W(\sigma,p,q,s) \to W(\sigma,p,q,s_0)$ is a cofibration.
+\end{lemma}
+\begin{lemma}[Lemma~7.4.4]
+If $W$ is cofibrant and $S \subseteq T \subseteq S_W(\sigma,p,q)$ are finite downward closed subsets, then the map
+(7.4.5) $\varinjlim_S W(\sigma,p,q,s) \to \varinjlim_T W(\sigma,p,q,s)$ is a cofibration; in particular
+$\varinjlim_T W(\sigma,p,q,s)$ is cofibrant.
+\end{lemma}
+\textbf{Lean.}  The lemmas are stated as propositions with the paper's hypotheses inside:
+\begin{align*}
+\texttt{W.cofibration\_lowerMap\_stmt t s$_0$} &:\;\; \texttt{W.IsCofibrant $\to$ IsCofibration R (W.lowerMap t s$_0$)},\\
+\texttt{W.cofibration\_setMap\_stmt t S T} &:\;\; \texttt{W.IsCofibrant $\to$ IsDownwardClosed t S $\to$ IsDownwardClosed t T $\to$ S.Finite $\to$ T.Finite $\to$ $\forall$ h : S $\subseteq$ T, IsCofibration R (W.setMap t S T h)},\\
+\texttt{W.cofibrant\_colimit\_setDiagram\_stmt t T} &:\;\; \texttt{W.IsCofibrant $\to$ IsDownwardClosed t T $\to$ T.Finite $\to$ Cofibrant R (colimit (W.setDiagram t T))}.
+\end{align*}
+Each is \texttt{Iff.rfl} against the locked target.  The hypotheses are exactly those of the paper:
+cofibrancy of $W$, downward closedness and finiteness of the subsets.  Nothing assumes that the structure
+maps of $W$ are monomorphisms, that $S_W$ is finite, or that homology vanishes in negative degrees
+(these hypotheses enter only in later sections).  The case $S = \emptyset$ of Lemma~7.4.4 gives the
+cofibrancy of $\varinjlim_T W$, which is the separate statement \texttt{cofibrant\_colimit\_setDiagram\_stmt}.
+
+\begin{remark}
+The proofs of Lemmas~7.4.3--7.4.4 use that a filtered (or finite directed) colimit of projectives along
+monomorphisms is projective when the indexing maps are split, together with the induction on the finite
+downward closed sets $T$ (adding one maximal element at a time).  The \texttt{Impl} cards for this
+specification will need: the \texttt{setCocone}/{\tt setMap} API proved here (naturality of
+\texttt{setCocone}, the factorisation \texttt{colimit.ι $\gg$ setMap = colimit.ι} through the inclusion, and
+\texttt{lowerMap = colimit.desc}), and the existence of colimits over finite subsets.
+\end{remark}
+\end{document}

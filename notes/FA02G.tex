@@ -1,0 +1,51 @@
+\section*{FA02G. The poset of strata as an F-module}
+
+Pardon, arXiv:1309.2370v6, Definitions 7.1.4, 7.1.6 and 7.1.7,
+pp.~53--54, equations (7.1.1)--(7.1.6).
+The two checks in \texttt{Targets.FA02G} are supplied by
+\texttt{FModule.strataModule} and \texttt{FModule.strataModule\_obj}
+in \texttt{ImplicitAtlas.Specs.Full.FA.PosetOfStrata}. The latter
+is a definitional equality. The partial order on $S_W(t)$ is the
+induced order on decompositions with each factor in $\operatorname{supp}W$.
+It is empty off the support.
+
+\paragraph{Operations.}
+Given a cut $k$ and a generator $q$ there, concatenate the two chosen
+vertex chains at their common endpoint, shift the right breakpoints
+by the chosen length on the left, and concatenate the generator lists
+at $q$. Every resulting factor is an original factor, including when
+a factor has dimension zero. The inner face at $0<k<n$ instead maps
+the chain by the increasing injection skipping $k$. Its factors are
+unchanged. Thus both operations preserve the support conditions.
+The coarsening embeddings give monotonicity by
+\texttt{concat\_mono} and \texttt{insertVertex\_mono}.
+
+\paragraph{Coherence.}
+We compute on points of the Cartesian tensor via
+\texttt{PartOrd.tensorEquiv}. The lemmas \texttt{factors\_prod} and
+\texttt{factors\_face} eliminate transports of the indexing triples
+while retaining their prescribed cuts. Equality of the underlying
+decompositions suffices by subtype and order-map extensionality.
+The Cartesian associator keeps the three components in order,
+so product associativity reduces to \texttt{concat\_assoc}.
+For two inner faces, the second position is shifted down by one
+when the lower vertex was omitted first. For a face on the left
+of the seam the cut shifts down by one, and for a face on the right
+the ambient face position equals the cut plus the local position.
+These are exactly the hypotheses of the two-face and mixed
+commutation lemmas from the preceding cards.
+
+\paragraph{Boundary strata.}
+In \texttt{ImplicitAtlas.Impl.Full.FA.PosetOfStrata.Codimension}
+the evaluation lemmas identify the categorical maps with the operations
+above. For $c=(m-1)+(n-\ell)$ the product adds the two $m$'s, the two
+$\ell$'s and the two dimensions, while the inner face raises only $n$.
+Hence
+\[
+ c(a*b)=c(a)+c(b)+1,\qquad c(\partial_k a)=c(a)+1 .
+\]
+For supported top inputs the canonical coarsening to the ambient top
+is respectively one multiplication or one inner face. These facts
+give the indexing maps used by the stratifications in \S7.2 and the
+mapping-cylinder constructions of \S7.4. They do not assert that a
+space realizes the stratification or that a boundary map is a cofibration.

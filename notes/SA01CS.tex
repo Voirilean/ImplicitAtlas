@@ -1,0 +1,53 @@
+\section*{SA01CS: Deleting a vertex and the double-collision cancellation of the pullback sign}
+The statements checked by \texttt{Targets.SA01CS} are in
+\texttt{ImplicitAtlas.Impl.Full.SA.PullSigns}, namespace \texttt{ImplicitAtlas.Full.SA}.
+References: Pardon, arXiv:1309.2370v6, Appendix A.4, footnote~42 (p.~119), and Definition A.9.4
+with (A.9.1)--(A.9.2) (pp.~130--131); the definitions \texttt{inversions}, \texttt{pullSign} are in
+\texttt{Specs.Full.SA.PullOrientation} and \texttt{faceSign} in \texttt{Specs.Full.SA.FaceColumns}.
+
+\paragraph{Setting.}
+$I,J$ are arbitrary linearly ordered types, $g:I\to J$ is an arbitrary map (neither monotone nor
+injective, no finiteness of the index types, no invertibility of $2$), and the signs are integers, so they act on
+every coefficient module. For a finite $S\subseteq I$,
+$\operatorname{inv}_g(S)=\#\{(x,y)\in S^2: x<y,\ g(y)<g(x)\}$ and $\operatorname{pullSign}_g(S)=(-1)^{\operatorname{inv}_g(S)}$ compares
+the increasing orientation of $S$ with the orientation of $g(S)$ transported by $g$ (the orientation conventions of
+footnote~42). The sign of the face deleting $a\in T$ is $\operatorname{faceSign}(T,a)=(-1)^{\#\{x\in T: x<a\}}$.
+
+\paragraph{Theorems.}
+\begin{enumerate}
+\item \texttt{pullSign\_erase}. If $a\in T$ and $g(x)\ne g(a)$ for all $x\in T\setminus\{a\}$ (the image of $a$ is unique; other collisions are
+ allowed), then
+ \[\operatorname{pullSign}_g(T)=\operatorname{pullSign}_g(T\setminus a)\cdot\operatorname{faceSign}(T,a)\cdot(-1)^{\#\{x\in T:\,g(x)<g(a)\}}.\]
+\item \texttt{pullSign\_pair}. If $a<b$ in $T$, $g(a)=g(b)$, and every $x\in T\setminus\{a,b\}$ has $g(x)\ne g(a)$ (so $a,b$ are \emph{all} the
+ preimages in $T$ of the common image; other collisions are allowed), then
+ \[\operatorname{faceSign}(T,a)\operatorname{pullSign}_g(T\setminus a)+\operatorname{faceSign}(T,b)\operatorname{pullSign}_g(T\setminus b)=0.\]
+\end{enumerate}
+The second is the cancellation of the two faces over a double collision in the pullback differential (A.9.2); the first gives
+the sign by which a face with a unique image differs from the pullback of the face of the image.
+
+\paragraph{Proof.}
+\emph{Deleting a point} (\texttt{inversions\_erase}). Write $\operatorname{inv}_g(S)=\sum_{x\in S}\sum_{y\in S}c(x,y)$ with $c(x,y)=1$ if $x<y,\ g(y)<g(x)$ and $0$ else
+(\texttt{inversions\_eq\_sum}). Splitting off $a$ in both sums and using $c(a,a)=0$:
+\[\operatorname{inv}_g(S)=\operatorname{inv}_g(S\setminus a)+\sum_{x\in S\setminus a}\bigl(c(x,a)+c(a,x)\bigr),\]
+with $c(x,a)=[x<a,\ g(a)<g(x)]$, $c(a,x)=[a<x,\ g(x)<g(a)]$. No hypothesis on $g$ is needed.
+
+\emph{(1).} Put $U=T\setminus a$, $P=\sum_{x\in U}[x<a]$, $Q=\sum_{x\in U}[g(x)<g(a)]$ (the point $a$ itself does not contribute to the counts over $T$).
+For $x\in U$, $x\ne a$ and $g(x)\ne g(a)$, and the integer $c(x,a)+c(a,x)+[x<a]+[g(x)<g(a)]$ is even: it equals $2$ if $x<a$ (whichever way $g(x)$ compares to $g(a)$),
+$2$ if $x>a$ and $g(x)<g(a)$, and $0$ if $x>a$, $g(x)>g(a)$. Hence
+$\operatorname{inv}_g(T)+(\operatorname{inv}_g(U)+P+Q)=2\operatorname{inv}_g(U)+\sum_{x\in U}(\dots)$ is even and $(-1)^{\operatorname{inv}_g(T)}=(-1)^{\operatorname{inv}_g(U)+P+Q}$ (\texttt{neg\_one\_pow\_eq\_of\_even\_add}).
+
+\emph{(2).} Let $W=T\setminus\{a,b\}$ and $v=g(a)=g(b)$. Deleting $b$ from $T\setminus a$ and $a$ from $T\setminus b$ (they commute, \texttt{Finset.erase\_right\_comm}),
+\[\operatorname{inv}_g(T\setminus a)=\operatorname{inv}_g(W)+\sum_{x\in W}(c(x,b)+c(b,x)),\quad
+ \operatorname{inv}_g(T\setminus b)=\operatorname{inv}_g(W)+\sum_{x\in W}(c(x,a)+c(a,x)),\]
+and the exponents of the face signs are $\sum_{x\in W}[x<a]$ and $\sum_{x\in W}[x<b]+1$ (the point $a<b$ contributes $1$ to the second, the point $b$ nothing to the first).
+For each $x\in W$ (so $x\ne a,b$ and $g(x)\ne v$) the integer
+\[\varphi(x)=[x<a]+[x<b]+c(x,b)+c(b,x)+c(x,a)+c(a,x)\]
+is even; the table is, with $a<b$:
+$x<a$: $2$ ($g(x)<v$) or $4$ ($g(x)>v$); $a<x<b$: $2$ in both cases; $x>b$: $2$ ($g(x)<v$) or $0$ ($g(x)>v$).
+Therefore the sum of the two exponents is $2\operatorname{inv}_g(W)+1+\sum_{x\in W}\varphi(x)$, which is odd, and
+$(-1)^m+(-1)^n=0$ for $m+n$ odd (\texttt{neg\_one\_pow\_add\_eq\_zero\_of\_odd\_add}).
+
+\paragraph{Scope.} Both identities hold for every linear order $I,J$ and every $g$, with the hypotheses stated; they do \emph{not} claim anything for other
+collision patterns (e.g.\ three preimages of one image), and nothing in the proof assumes finiteness, monotonicity or injectivity of $g$.
+The Lean declarations are \texttt{invInd}, \texttt{inversions\_eq\_sum}, \texttt{inversions\_erase},
+\texttt{neg\_one\_pow\_eq\_of\_even\_add}, \texttt{neg\_one\_pow\_add\_eq\_zero\_of\_odd\_add}, \texttt{pullSign\_erase}, \texttt{pullSign\_pair}.

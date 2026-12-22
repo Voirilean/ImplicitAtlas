@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newcommand{\Opens}{\mathrm{Opens}}
+\newcommand{\res}{\mathrm{res}}
+\newcommand{\counit}{\varphi}
+\newcommand{\spec}[1]{\texttt{#1}}
+
+\title{VO02DOP-E: The counit $j_! j^* F \to F$ for an open embedding --- existence and section-wise characterization}
+\author{Voirilean card implicit-atlas:VO02DOP-E (PROOF)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Target}
+Module \spec{src/ImplicitAtlas/Impl/Full/HA/ExtensionCounit/Main.lean}, namespace
+\spec{ImplicitAtlas.Full.HA.Impl.ExtensionCounit}, declaration
+\begin{quote}
+\spec{theorem exists\_counit \{F : OpenModule R X\} (hF : OpenSheafCondition F) :}
+\spec{  ∃ φ : (extensionByZero j hj (inverseOpen j F)).Hom F, ∀ (U : Opens X)}
+\spec{    (a : (extensionByZero j hj (inverseOpen j F)).obj U) (t : F.obj U),}
+\spec{    φ.app (op U) a = t ↔ (inverseOpenSection j F (Opens.comap j U) U (Set.image\_preimage\_subset j U.1) t = a.val ∧}
+\spec{      ∀ y ∈ U, y ∉ Set.range j → ∃ (V : Opens X) (\_ : y ∈ V) (h : V ≤ U), F.res U V h t = 0)}
+\end{quote}
+accepting the target \spec{src/Targets/VO02DOP-E.lean} verbatim (verified by \spec{check --kind CHECK} and the axiom audit).
+Here \spec{j : C(Y, X)} is an open embedding (\spec{hj : Topology.IsOpenEmbedding j}), \spec{R} a commutative ring,
+\spec{F} an \spec{OpenModule R X} satisfying the sheaf condition \spec{hF}, and \spec{extensionByZero j hj (inverseOpen j F)} is the
+extension by zero of the inverse image along the open embedding (Pardon, Definition~4.1.3, first arrow: $j_!j^*F \to F$).
+
+\section*{Mathematical statement}
+Let $X,Y$ be topological spaces, $j:Y\hookrightarrow X$ an open embedding, $F$ a sheaf of $R$-modules on $X$. There is a morphism of
+presheaves $\counit:j_!j^*F\to F$ such that for every open $U\subseteq X$, every section $a$ of $j_!j^*F$ over $U$ and every $t\in F(U)$,
+\[
+  \counit_U(a)=t \iff
+  \bigl(j^*t|_{j^{-1}(U)} = a|_{j^{-1}(U)}\ \text{on } j^{-1}(U)\bigr)
+  \ \wedge\ \bigl(\forall y\in U\setminus j(Y)\ \exists\, \text{neighbourhood } V\subseteq U \text{ of } y:\ t|_V=0\bigr).
+\]
+In the Lean encoding, $a|_{j^{-1}(U)}$ is \spec{a.val}, a section of \spec{inverseOpen j F} over \spec{Opens.comap j U},
+and the induced section of $j^*t$ is \spec{inverseOpenSection j F (Opens.comap j U) U (Set.image\_preimage\_subset j U.1) t}
+(the section of $j^{-1}_*F$ over $j^{-1}(U)$ obtained by restricting $t$ along $j$).
+
+\section*{Literature}
+\begin{itemize}
+\item Pardon, \emph{Existence of sheaves of relative differential operators}, Appendix A.1.2--A.1.3, A.3.5(i)(ii) and
+      Definition 4.1.3 (first arrow), pp.~114--119: the extension by zero along an open embedding, the inverse image sheaf and the
+      counit map are \emph{defined} there; the section-wise description of the counit is used implicitly but is not stated as a separate
+      lemma. The present card supplies the sheaf-theoretic glue lemma.
+\item Hartshorne, \emph{Algebraic Geometry}, Exercise II.1.19 (extension by zero); Kashiwara--Schapira, \emph{Sheaves in Topology},
+      \S2.3 (inverse image and extension by sheaves). Standard facts; no strengthening of the hypotheses is needed and none is added.
+\end{itemize}
+
+\section*{Proof outline (structure of the Lean module)}
+Recall from \spec{Specs/Full/HA/OpenExtensionByZero.lean} that a section $a$ of \spec{extensionByZero j hj G} over $U$ is a section
+\spec{a.val} of \spec{G} over \spec{Opens.comap j U} lying in the submodule \spec{extensionSubmodule}, and that \spec{zeroNearOutside}
+provides, for every $y\in U\setminus j(Y)$, an open $V\subseteq U$ with $y \in V$ on which $a$ restricts to zero.
+
+Auxiliary lemmas (all in the same namespace):
+\begin{itemize}
+\item \spec{extensionByZero\_res\_val}: \spec{((extensionByZero j hj G).res U V h a).val = G.res (comap j U) (comap j V) (comap\_le j h) a.val}.
+\item \spec{res\_eq\_zero\_of\_cover}: if $E$ is a sheaf, $t\in E(U)$, $\{V_\alpha\}$ covers $W\subseteq U$ and $t$ restricts to $0$ on every
+      $V_\alpha$, then \spec{E.res U W t = 0} (glue the zero family on $W$ and use uniqueness in the sheaf condition).
+\item \spec{vanish\_on\_image}: if \spec{inverseOpenSection j F (comap j U) U \_ t = a.val} and \spec{F.res U V \_ t = 0} for
+      $V\subseteq U$, then \spec{F.res U (j '' V) t = 0}: on $j^{-1}(j\,``\,V)$ the section $t$ induces $a.val|_{j^{-1}(V)}$, which is the
+      image of $a|_{j^{-1}(V)}=0$ under the (injective, VO02DOP-D) \spec{inverseOpenSection j F (comap j V) (jO hj (comap j V))}.
+\item \spec{glue\_image\_zeros}: given $t_0$ on $j(j^{-1}(U))$ with \spec{inverseOpenSection \dots t\_0 = a.val} and a family $V_y$
+      ($y\in U\setminus j(Y)$) on which $a$ vanishes, there is a unique $t\in F(U)$ restricting to $t_0$ on $j(j^{-1}(U))$ and to $0$ on every
+      $V_y$. The cover is indexed by \spec{Option \{y // y ∈ U ∧ y ∉ range j\}} (\spec{none} for $j(j^{-1}(U))$); compatibility holds by
+      \spec{vanish\_on\_image} on the overlaps $j(j^{-1}(U))\cap V_y$ and trivially on $V_y\cap V_{y'}$; gluing is
+      \spec{glue\_of\_cover} from VO02DOP-D.
+\item \spec{res\_eq\_zero\_of\_image\_and\_neighbors}: a section $s\in F(U)$ that vanishes on $j(j^{-1}(U))$ and near every point of
+      $U\setminus j(Y)$ is zero (cover $U$ by $j(j^{-1}(U))$ and the neighbourhoods $V_y\subseteq W\subseteq U$ with $s|_W=0$; on the overlaps
+      use \spec{vanish\_on\_image} for $s|_{W}$; conclude by \spec{res\_eq\_zero\_of\_cover}).
+\item \spec{exists\_glued} and \spec{glued\_unique}: existence of $t$ with the two properties of the characterization for a given $a$
+      (take $t_0$ from surjectivity of \spec{inverseOpenSection} on $j^{-1}(U)$ (VO02DOP-D \spec{inverseOpenSection\_bijective}), choose
+      $V_y$ by \spec{zeroNearOutside}, apply \spec{glue\_image\_zeros}), and uniqueness (the difference of two such $t$'s satisfies the
+      hypotheses of \spec{res\_eq\_zero\_of\_image\_and\_neighbors}).
+\end{itemize}
+With \spec{key : ∀ U a, ∃! t, (characterization)} obtained from these two lemmas, \spec{choose} gives \spec{φU U a} together with the
+characterization \spec{hchar}. Linearity of \spec{φU U} (\spec{hadd}, \spec{hsmul}) and naturality with respect to restrictions (\spec{hnat}:
+$\counit_{U'}(a|_{U'}) = \counit_U(a)|_{U'}$, the vanishing neighbourhoods being intersected with $U'$) are both proved from the
+uniqueness half ($\Leftarrow$) of the characterization. The morphism \spec{φ} is
+\spec{NatTrans.mk (fun U => ModuleCat.ofHom (LinearMap.mk (AddHom.mk (φU U.unop) \dots) \dots))} with naturality from \spec{hnat}, and the
+statement \spec{φ.app (op U) a = t ↔ \dots} is \spec{hchar} (definitionally, as \spec{ModuleCat.ofHom (LinearMap.mk \dots)} applied to \spec{a}
+reduces to \spec{φU U a}).
+
+\section*{Remarks}
+\begin{itemize}
+\item Nothing beyond the sheaf condition on $F$ and openness of the embedding is used; the statement is a standard sheaf-theoretic fact.
+\item No \spec{sorry}/\spec{axiom}/\spec{native\_decide}; the full-project axiom audit (\spec{VoirileanAxiomAudit}) passes.
+\item Engineering notes: \spec{rw} on equalities between open sets is avoided (dependent \spec{≤} proofs make motives ill-typed); instead all
+      equalities are established by \spec{exact} with \spec{ConcreteCategory.congr\_hom (F.res\_comp \dots)} and proof irrelevance.
+      \spec{φU} coming from \spec{choose} is a plain function, so the linear map must be built with \spec{LinearMap.mk (AddHom.mk \dots)} and
+      inlined into \spec{ModuleCat.ofHom} (a \spec{have}-bound \spec{lin} is opaque to defeq checking).
+\end{itemize}
+\end{document}

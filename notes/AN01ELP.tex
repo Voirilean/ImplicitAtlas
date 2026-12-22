@@ -1,0 +1,94 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{AN01ELP：单项竖直拉回、零延拓与端颈消失\\
+（Pardon C.1.4，(C.1.5)–(C.1.6)，第 168–169 页）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}，附录 C.1.4 ``Linear map $\lambda$''
+（第 168–169 页）：对每个 $\beta\in I$ 的线性映射
+$\lambda_\beta\colon E_\beta\to C^\infty(\mathcal C_{0,2+r_\beta}\times M,\Omega^{0,1}_{\mathcal C_{0,2+r_\beta}/\mathcal M_{0,2+r_\beta}}\otimes_{\mathbb R}TM)$ (C.1.5)
+被重新打包为 (C.1.6) 的单个线性映射 $\lambda$：对 $e\in E=\bigoplus_\beta E_\beta$，
+$\lambda(e)(\alpha,y,x_1,\dots,x_r,\cdot,\cdot)$ 是所有 $\beta$ 上截面之和；每个截面是 $\lambda_\beta(\mathrm{proj}_{E_\beta}e)$ 沿
+$\varphi_\beta\colon(C_\alpha)_\beta\to\mathcal C_{0,2+r_\beta}$（Prop.~10.3.3；在 Prop.~10.6.2 的设定下为稳定化
+$((C_\alpha)_\beta)^{\mathrm{st}}\to\mathcal C_{0,2+r_\beta}$，$(C_\alpha)_\beta\to((C_\alpha)_\beta)^{\mathrm{st}}$ 收缩那些其组成
+$(C_0)_\beta$ 的分支全被收缩的分量）的拉回，在 $(C_\alpha)_\beta$ 之外定义为零；``不妨设 $C_0$ 的端取得足够小，使这一截面在
+$C_\alpha$ 的端/颈上为零'' 从而得到 $C_0\times M\to\Omega^{0,1}_{C_0,j_y}\otimes_{\mathbb R}TM\subseteq\Omega^1_{C_0}\otimes_{\mathbb R}TM$
+的良定提升；$\lambda$ 为 $C^\infty$，因为部分复合 $C_0\to C_\alpha\to(C_\alpha)_\beta\to\mathcal C_{0,2+r_\beta}$ 光滑依赖 $\alpha,y,x_1,\dots,x_r$。
+(C.1.7) 中 $(0,1)$ 部分同时对 $j_y$ 与 $J$ 取。
+
+\subsection*{本卡只做}
+一个 $\beta$ 的单项：在同一个 $\beta$ 的 \texttt{FloerVerticalPerturbation}（卡 AN01ELV）与 \texttt{FloerFibreMap}（卡 AN01ELF）
+之上，给出拉回、对子曲线之外与结点/标记附近取零、端与颈上的消失条件、到 $C_0\times M$ 的提升（线性于 $E_\beta$）、
+联合光滑性的定义与待证命题。对 $\beta\in I$ 求和、$(C.1.6)$ 的联合光滑性与基点数据由父卡 AN01EL 通过
+\texttt{FloerObstruction.assemble} 完成，本卡不重复定义总和；$J$ 投影也留给后续卡。
+
+\subsection*{依赖（已集成）}
+AN01ELV：\texttt{FloerVerticalPerturbation}（\texttt{value}、\texttt{equivariant}、\texttt{smooth}、\texttt{zero\_near\_special}、
+\texttt{pull}、\texttt{tensorValue}、\texttt{pull\_tensor}）；
+AN01ELF：\texttt{FloerFibreMap}（\texttt{composite}、\texttt{spatial}、\texttt{verticalDerivative}、\texttt{contracted\_derivative\_zero}、
+\texttt{JointlySmooth}、\texttt{smoothDomain}）、\texttt{FloerMarkedSubcurve}（\texttt{subcurve}、\texttt{contracts}、\texttt{quot}、\texttt{alpha}）；
+主线几何：\texttt{FloerCylinderDeformation}（\texttt{Kept}、\texttt{Partner} 经 \texttt{SubcurvePieces}、\texttt{mainEnd}、\texttt{bubbleDisk}、
+\texttt{complexFamily}）、\texttt{FloerSlices}（\texttt{LambdaCoordinates}、\texttt{lambdaDomain}）、\texttt{FloerObstruction}。
+
+\section{坐标选择与接口}
+
+\begin{itemize}
+\item $C_0$ 的点为 \texttt{q : T.Preimage}（分支加黎曼球上的点）；$M$ 的点为 \texttt{m}；参数为
+  \texttt{z : S.LambdaCoordinates D} $=(\text{泡},\text{主},y,\text{标记})$，$\alpha(z)$ 为 \texttt{Csub.alpha z \_}，
+  $j_y=$ \texttt{D.complexFamily z.2.2.1}（\texttt{sourceJ}）。
+\item \texttt{PullbackDomain F z h q}：$q$ 的代表在 $z$ 处的 \emph{保留区} 的一个邻域内属于块 $\beta$（\texttt{FloerFibreMap.retained}），
+  并且部分复合的像 \texttt{F.spatial} 落在普适曲线的光滑点集。
+\item \texttt{pulledForm L F z h q m}：实 $1$-形式 $v\mapsto\lambda_\beta(e)(\varphi_\beta(q),m)(d\varphi_\beta v)\in T_mM$，
+  $d\varphi_\beta$ 为 \texttt{F.verticalDerivative}（实际竖直微分，复合经过收缩映射，因为 \texttt{composite} 经由
+  \texttt{descend}/\texttt{stabilized}）；在 \texttt{PullbackDomain} 之外为零（子曲线之外延零、非光滑点取零）。
+\item \texttt{FloerPulledSection L F}：记录 ``端与参数邻域足够小'' 的选择：参数邻域 \texttt{domain}（含基点，含于 \texttt{F.domain}）以及
+  在泡端 \texttt{bubbleEndRegion}（含结点）、主端 \texttt{mainEndRegion}（$|s|\ge N$ 与两个穿孔）与颈 \texttt{neckRegion}
+  （在 $C_\alpha$ 中与另一个点等同的点）上 \texttt{pulledForm} 为零。不含光滑性，也不含对给定端的存在性。
+\item \texttt{FloerPulledSection.pullback}：对所有参数给出 \texttt{pulledForm}（\texttt{domain} 之外为零）；
+  \texttt{FloerPulledSection.lift}：$E_\beta\to\mathrm{Hom}_{\mathbb R}(T_qC_0,T_mM\times T_mM)$ 的\emph{实线性}映射，
+  $e\mapsto(\eta_e,\eta_e\circ j_y)$，即 $\Omega^{0,1}_{C_0,j_y}\otimes_{\mathbb R}TM$ 的实余切张量表示（与
+  \texttt{FloerVerticalPerturbation.tensorValue} 相同的 $(A,A\circ j)$ 模型），不施加 $J$ 投影。
+\end{itemize}
+
+\section{已证明的配套引理（均在 Spec 中给出证明）}
+
+\begin{itemize}
+\item \texttt{pulledForm\_of\_domain}、\texttt{pulledForm\_of\_not\_domain}：定义展开；
+  \texttt{pulledForm\_of\_not\_retained}、\texttt{pulledForm\_of\_not\_block}：保留区/块之外取零（外延零）。
+\item \texttt{pulledForm\_of\_contracted}：被收缩的分支上部分复合局部为常值（\texttt{contracted\_derivative\_zero}），其竖直微分为零，
+  故拉回为零；\texttt{FloerPulledSection.lift\_of\_contracted}。
+\item \texttt{pulledForm\_of\_special}：若 $(\varphi_\beta(q),m)$ 落入扰动的零邻域 $W\supseteq U.\mathrm{special}\times M$，拉回为零
+  （结点与标记附近按支撑条件取零）。
+\item \texttt{composite\_of\_identification}、\texttt{composite\_of\_partner}：粘合相容性——在 $C_\alpha$ 中等同的两个保留代表在部分复合下的像相同
+  （复合经过商 $C_\alpha$）。
+\item \texttt{FloerPulledSection.lift\_of\_domain}（单项拉回式）、\texttt{lift\_eq\_tensorValue}（在纤维映射全纯时等于扰动的张量值，用
+  \texttt{pull\_tensor}）、\texttt{lift\_antilinear}（$\lambda(j_yv)=(\lambda(v)_2,-\lambda(v)_1)$，用 $j_y^2=-1$）。
+\item \texttt{FloerPulledSection.vanishesOnEnds}（泡端、主端、颈上 \texttt{lift} 为零）及其证明 \texttt{vanishesOnEnds\_holds}；
+  \texttt{lift\_of\_not\_mem}、\texttt{lift\_of\_not\_retained}：参数邻域之外与截掉部分补零。
+\end{itemize}
+
+\section{联合光滑性与留待证明的结论}
+
+\texttt{FloerPulledSection.IsSmooth} 通过在切向量上求值定义联合光滑性：对每个分支 $c$ 与 $e\in E_\beta$，存在两个光滑映射
+$g_1,g_2\colon(\mathrm{Coordinates}\times T\mathbb S^2)\times M\to TM$（分别对应 $\eta$ 与 $\eta\circ j_y$），在
+$\mathrm{coords}(\texttt{domain})\times\mathrm{univ}\times\mathrm{univ}$ 上 $\mathcal C^\infty$ 且与 \texttt{lift} 一致。
+\texttt{SmoothFromLocal} 是待证命题：\texttt{F.JointlySmooth}（纤维映射的联合光滑性，本身是 \texttt{SmoothDependence} 的内容）
+蕴含 \texttt{IsSmooth}，使用的局部条件是扰动的 \texttt{smooth} 字段、$j_y$ 对 $y$ 的光滑性
+（\texttt{FloerCylinderDeformation.smooth\_complex}）以及端与颈上的消失。\emph{没有任何光滑性或存在性被预设}：
+\texttt{FloerPulledSection} 不含光滑字段，\texttt{SmoothFromLocal} 只是定义。
+
+留待证明（均未作为字段或引理给出）：
+\begin{enumerate}
+\item 对给定 \texttt{L}、\texttt{F}，取更小的 $D$ 与参数邻域使 \texttt{FloerPulledSection} 存在（``端取得足够小''）；
+\item \texttt{SmoothFromLocal}；
+\item \texttt{HolomorphicAt}（纤维映射的竖直微分与 $j_y$ 的相容，可由 \texttt{Lift.charts} 的 \texttt{holomorphicChart} 推出）；
+\item 对 $\beta$ 求和后得到 (C.1.6) 的 $\lambda$（父卡 AN01EL）。
+\end{enumerate}
+\end{document}

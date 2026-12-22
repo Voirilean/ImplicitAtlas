@@ -1,0 +1,27 @@
+\paragraph{DR02 target compatibility.}
+Pardon, (A.9.11), the proof of Lemma A.9.12 (p.~135), and (5.4.1) use a
+$K$-projective replacement of the first argument. Write $P^\bullet$ for
+\texttt{P.source}. The first test in \texttt{Targets.DR02} concerns
+\[
+  \operatorname{Hom}^{q}(P^\bullet,D^\bullet)
+   = \prod_{i\in\mathbb Z} \operatorname{Hom}_R(P^i,D^{i+q}).
+\]
+It therefore takes the degree of \texttt{derivedHomComplex P.source D}.
+The existing \texttt{derivedHom P D} in DR01 denotes homotopy classes of
+chain maps and has no complex grading. The test still uses
+\texttt{derivedHom\_term P D q}. The second test, characterizing a
+boundary as a linear form factoring through $d^d_P$, is unchanged.
+The differential on the Hom complex and its comparison maps remain the
+responsibility of DR02.
+
+\paragraph{DR02 module contract.}
+The maintenance checker accepts temporary declarations only under
+\texttt{Impl}. The target imports \texttt{ImplicitAtlas.Impl.Full.DR.DerivedHom.Basic},
+a module belonging to DR02. DR02 must implement
+$d\phi=d_D\phi-(-1)^q\phi d_P$ in degree $q$ and expose the same genuine
+complex through \texttt{ImplicitAtlas.Specs.Full.DR.DerivedHom} for DR05.
+Either Basic defines the core and the specification imports Basic, or
+Basic simply imports the specification containing the definitions.
+Only one import direction is allowed. The graded test fixture with zero
+differential is used solely for temporary type checking. It does not enter
+the project and cannot replace the required differential.

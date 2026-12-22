@@ -1,0 +1,56 @@
+\section{AN4-C：固定解处的正则性与加权比较}
+\texttt{Targets/AN4-C.lean} 对应
+\texttt{ImplicitAtlas.Specs.Full.AN.RegularityStatements}。
+参见 Pardon, arXiv:1309.2370v6, pp.~137--138, 144--146, 169--170, 173--176。
+本卡沿用 AN4-A 的局部截面、AN4-B 的线性化与 EL 的 Banach 截面、端谱和比较方块。
+下文的分析性质均为具体几何实例需要证明的命题。
+
+\subsection{正则性的量词}
+固定几何解、约束和 $E'\subset E$。(B.1.6)--(B.1.8) 取切于 $D$ 的截面和扰动参数，
+纤维包括 $E/E'$ 分量。\texttt{RegularInModel} 调用
+\texttt{LocalBanachSection.IsRegularAt}，在以解为中心的零截面坐标中要求至少一次可微的阶数、
+基点值为零及垂直导数满射。\texttt{LinearizationModelIndependent} 对同一解的各模型比较这个条件；
+$p\in\mathbb R$，$\texttt{evaluationOrder}\ k\ 1\ p$ 给出
+$1<p<\infty$ 及 $(k-1)p>2$，即移动交点的一阶可微嵌入范围。
+源和纤维都可随 $(k,p)$ 改变。固定纤维时，
+\texttt{RegularityIndependentOfOrder} 比较任意 $k,l\geq k_0$ 的正则性，取 $l=k_0$ 即第三个目标。
+这些是对给定族的谓词，应用时须先构造同一几何截面的各个实现。
+
+(C.1.8)--(C.1.10)、C.4 使用 $p=2$，$k\geq6$。
+\texttt{WeightedRegularityIndependent} 通过 \texttt{AdmissibleEndWeights}
+要求 $0<\delta_b,\delta_m<1$ 且每一主端有 $\delta_m<\delta_i$，其中
+$\delta_i$ 是对应渐近算子的最小特征值绝对值。取相同两权重可得对角情形。
+泡端谱由 EL 的 \texttt{BubbleSpectrumClaim} 描述，角周期取 $2\pi$。
+本卡证明 \texttt{bubbleWeight\_not\_integer}：若 $\delta_b=n\in\mathbb Z$，
+则 $0<n<1$ 矛盾。整数谱本身及主端谱隙的几何证明仍需另行给出。
+
+\subsection{比较方块与实际纤维}
+(B.5.7) 下行为普通行 $D$，上行为加权行 $D'$，$D'i=jD$。
+C.4 末段的普通行保留主端权重。\texttt{EllipticRegularityOfLinearization}
+取 AN4-B 的 \texttt{EllipticLifting}，即
+$D'\xi\in\mathrm{im}(j)\Rightarrow \xi\in\mathrm{im}(i)$。论文在 (B.5.9)
+用节点处的分布消失及椭圆正则性得到这个提升。
+\texttt{LocalLinearizationLemma} 直接采用 \texttt{LinearizationFredholm} 的两行
+Fredholm 性、由下至上的核与余核双射及指标相等，保留第二个目标的投影顺序。
+\texttt{WeightedPrincipalPartFredholm} 是第一例要求的联络项 Fredholm 谓词。
+\texttt{CompactLowerOrderTerms} 对应 (B.5.3) 除联络以外的和，GW 的 Hamilton 项为零。
+
+须区分目标给出的 AN4-A 环境空间接口与几何方块。AN03 的
+\texttt{R.Xt} 表示全部实一形式，\texttt{R.Xz} 才是 $(0,1)$ 型闭子空间。
+仅在前者中写下谓词不推出几何 Fredholm 性，反过来也不能把到闭子空间的满射视为到全空间的满射。
+\texttt{RepresentsConstrainedSection} 要求 $S$ 为满足标记点切约束的闭子空间，
+$G:S\times E\to\texttt{R.Xz}$ 在原点附近与环境截面有共同代表。
+\texttt{ConstrainedPrincipalPart} 在这个纤维上陈述主项 $A$ 的 Fredholm 性、
+$dG_0-A$ 紧及 $dG_0$ 的 Fredholm 性。Floer 主端要把 (C.5.4)--(C.5.8)
+在无穷远的轨道贡献放入 $A$，不能把整个 Hamilton 项直接当成紧项。
+\texttt{ConstrainedLinearizationComparison} 对此限制行陈述交换性、提升及比较结论。
+这些定义不预设该实现存在，也没有证明 Lockhart--McOwen 理论。
+
+\subsection{已证的代数传递}
+(B.5.10)、(C.5.9) 的 \texttt{WeightedModelRegular} 要求 $G(0)=0$、在零点可微、
+$dG_0$ 满射且其核投影满射到 $E/E'$。由 AN4-B 的
+\texttt{surjective\_pair\_iff}，后两项合为联合满射。
+本卡的 \texttt{regular\_iff\_of\_linearizationFredholm} 证明：
+若两行满足比较结论，且 $\mathrm{pr}'\,i=\mathrm{pr}$，则两行线性正则性等价。
+证明先把满射化为每个余核类为零，再用余核双射双向传递。核上的投影由
+$\ker D\to\ker D'$ 的满射和投影相容性双向传递。这个代数步骤不要求先假设某一行正则。

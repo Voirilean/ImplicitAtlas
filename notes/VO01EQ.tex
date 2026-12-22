@@ -1,0 +1,100 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{VO01EQ notes: transport of the chart orientation lines along \(\Gamma_I\)}
+\begin{document}
+\maketitle
+
+File: \texttt{src/ImplicitAtlas/Specs/Full/GA/OrientationEquivariance.lean}
+(namespace \texttt{ImplicitAtlas.Full.GA}, target \texttt{src/Targets/VO01EQ.lean}).
+Kind: SPEC. Everything below is a concrete construction (a \texttt{def}) or an explicitly
+stated proposition (\texttt{Prop}); the propositions marked \emph{open} are not proved here
+and are not assumed anywhere.
+
+\section{Paper references}
+\begin{itemize}
+\item Pardon, \emph{Implicit atlases and virtual fundamental classes}, arXiv:1309.2370.
+\item Def.~4.1.1: \(o_E := H_{\dim E}(E,E\setminus 0)\), free of rank \(1\), with the
+\(\Gamma\)-action \(\rho(g)_*\). In Lean: \texttt{ObsLine} and \texttt{obsLineAction} (GA06).
+\item Def.~4.1.2: the orientation line \(o_{X_I^{\mathrm{reg}},x}\) of the chart
+(\(j_*\) of the interior line at interior points, the boundary line at boundary points), with the
+stabilizer \((\Gamma_I)_x\) acting through \texttt{chartLineAction} (GA06).
+\item Def.~4.1.3: the local system \(o_{X,\mathcal A}\) with \(\Gamma_I\)-equivariant isomorphisms
+\(\psi_{\emptyset I}^* o_{X,\mathcal A} \cong o_{X_I^{\mathrm{reg}}}\otimes o_{E_I}^\vee\) over
+\((s_I|_{X_I^{\mathrm{reg}}})^{-1}(0)\). The equivariance is the subject of this card.
+\item Appendix~A.6.1--A.6.3: \(o_M(K)=H_{\dim M}(M,M\setminus K)\), the orientation line of a
+manifold with boundary as \(j_*o_{M\setminus\partial M}\), and the stalk exact sequence
+\(0\to o_{M\,\mathrm{rel}\,\partial}\to o_M\to i_*o_{\partial M}\to 0\).
+\end{itemize}
+
+\section{What is constructed}
+Let \(A\) be an atlas, \(I\subseteq\mathbb A\), \(y\in X_I^{\mathrm{reg}}\) and \(g\in\Gamma_I\).
+
+\begin{itemize}
+\item \texttt{regularAct\_one}, \texttt{regularAct\_mul}, \texttt{regularAct\_fixed},
+\texttt{regularAct\_mem\_bd\_iff} (proved): \(\Gamma_I\) acts on \(X_I^{\mathrm{reg}}\) and
+preserves \(\partial X_I\); a fixed point is one with \(\mathrm{act}\_I\,g\,y=y\).
+\item \texttt{regCont\_mapsTo\_any}, \texttt{bdCont\_mapsTo\_any} (proved): the homeomorphism
+\(g:X_I^{\mathrm{reg}}\to X_I^{\mathrm{reg}}\) sends \(X_I^{\mathrm{reg}}\setminus\{y\}\) into
+\(X_I^{\mathrm{reg}}\setminus\{g\cdot y\}\), and likewise on the boundary, for \emph{every} \(g\)
+(not only for stabilizer elements as in GA06).
+\item \texttt{footTransport} (proved): \(\psi_{\emptyset I}\) is \(\Gamma_I\)-invariant because
+\(\Gamma_\emptyset\) is trivial, so a footprint \(y\mapsto x\) gives a footprint \(g\cdot y\mapsto x\).
+\item \texttt{interiorTransport} (def): \(g_*\) on
+\(H_{n}(X_I^{\mathrm{reg}},X_I^{\mathrm{reg}}\setminus y)\), \(n=\mathrm{regDim}\,A\,I\), induced by
+\texttt{regCont}, i.e.\ \texttt{HA.pointMap} \(=\) \texttt{homologyMap} of \texttt{HA.pairMap}.
+\item \texttt{boundaryTransport} (def): \(g_*\) on
+\(H_{n-1}(\partial X_I^{\mathrm{reg}},\partial X_I^{\mathrm{reg}}\setminus y)\) induced by
+\texttt{bdCont}, again through \texttt{HA.pointMap}.
+\item \texttt{chartTransport} (def, the target): the linear map
+\(o_{X_I^{\mathrm{reg}},y}\to o_{X_I^{\mathrm{reg}},g\cdot y}\); it is
+\texttt{boundaryTransport} at a boundary point and \texttt{interiorTransport} otherwise, composed
+with the identifications \texttt{chartLine\_of\_bd} / \texttt{chartLine\_of\_not\_bd}.
+\texttt{chartTransport\_of\_bd}, \texttt{chartTransport\_of\_not\_bd} unfold it.
+\item \texttt{chartLine\_congr} (proved): \(o_{X_I^{\mathrm{reg}},y}\) depends only on \(y\).
+\end{itemize}
+
+No isomorphism is chosen freely, no choice by dimension is made, and no empty hypothesis replaces a
+genuine one: all maps are induced by the actual action maps of the atlas.
+
+\section{Stated propositions (open)}
+\begin{itemize}
+\item \texttt{ChartTransportId}: \(1_*= \mathrm{id}\) after \(1\cdot y=y\).
+\item \texttt{ChartTransportComp}: \((gh)_*=g_*\circ h_*\) after \(g\cdot(h\cdot y)=(gh)\cdot y\).
+Expected proof: \texttt{HA.pairMap\_comp} and \texttt{HA.pairMap\_id} applied to
+\texttt{interiorTransport} / \texttt{boundaryTransport} (the boundary membership proofs are
+irrelevant), then case analysis with \texttt{chartTransport\_of\_bd} / \texttt{\_of\_not\_bd}
+using \texttt{regularAct\_mem\_bd\_iff}.
+\item \texttt{ChartTransportFixed}: at a point fixed by \(g\), \(g_*\) is the stabilizer action
+\texttt{chartLineAction} of GA06 (Def.~4.1.2), after \(g\cdot y=y\). Expected proof: both sides are
+\texttt{homologyMap} of \texttt{HA.pairMap} for the same map \texttt{bdCont}/\texttt{regCont}
+(proof irrelevance for the membership proofs).
+\item \texttt{EquivariantTransport}: for every \(I,x,y,p,g,p'\) with
+\(p:\mathrm{Foot}\,\emptyset\,I\,y\,(\mathrm{base}\,x)\) and \(p':\mathrm{Foot}\,\emptyset\,I\,(g\cdot y)\,(\mathrm{base}\,x)\),
+every \(v\in o_X|_x\) and \(w\in o_{E_I}\),
+\[ e_{I,x,g\cdot y,p'}(v)\big(\rho_I(g)_*w\big) \;=\; g_*\big(e_{I,x,y,p}(v)(w)\big). \]
+This is the \(\Gamma_I\)-equivariance of the isomorphisms in Def.~4.1.3 (the footprint is
+\(\Gamma_I\)-invariant, so \(y\) and \(g\cdot y\) lie over the same base point).
+\item \texttt{EquivariantStabilizer}: for \(g\) fixing \(y\),
+\[ e_{I,x,y,p}(v)\big(\rho_I(g)_*w\big) \;=\; \mathrm{chartLineAction}(g)\big(e_{I,x,y,p}(v)(w)\big), \]
+i.e.\ \(e_{I,x,y,p}(v)\) intertwines the two actions and is fixed by \texttt{homLineAction}.
+This is Def.~4.1.2 for the values of \(e\). By \texttt{ChartTransportFixed} it follows from
+\texttt{EquivariantTransport}; it is stated explicitly because the descent data must be
+\emph{compatible} with the stabilizer action of GA06, not only with the transport.
+\item \texttt{EquivariantIdentification} (the target): the conjunction of the two previous
+propositions. It reuses \texttt{OrientationIdentification} from \texttt{GA.OrientationSystem}.
+\end{itemize}
+
+\section{Notation dictionary}
+\begin{center}
+\begin{tabular}{ll}
+paper & Lean\\ \hline
+\(X_I^{\mathrm{reg}}\) & \texttt{A.Regular I}\\
+\(g\cdot y\) & \texttt{A.regularAct I g y}\\
+\(o_{E_I}=H_{\dim E_I}(E_I,E_I\setminus0)\) & \texttt{ObsLine A.lab I R}\\
+\(o_{X_I^{\mathrm{reg}},y}\) & \texttt{chartLine A I y R}\\
+\(g_*\) on \(o_{X_I^{\mathrm{reg}},y}\) & \texttt{chartTransport A R I y g}\\
+\(\psi_{\emptyset I}(y)=x\) & \texttt{Foot A.transitions ∅ I y.val (A.base x)}\\
+\(e_{I,x,y}\) & \texttt{e I x y p : O.fiber x ≃ₗ[R] (ObsLine A.lab I R →ₗ[R] chartLine A I y R)}
+\end{tabular}
+\end{center}
+\end{document}

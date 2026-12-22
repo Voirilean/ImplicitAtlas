@@ -1,0 +1,82 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{MC03. Signed Morse differential at a vertex}
+The module \texttt{Specs.Full.MC.SignedMorseDifferential} exports
+\texttt{MorseOrientationSign}, \texttt{SignedMorseCounts} and the implementation
+modules \texttt{Linear}, \texttt{Rigid}, \texttt{Boundary} under
+\texttt{Impl.Full.MC.SignedMorseDifferential}. The three formulas of
+\texttt{Targets.MC03} are the definitions \texttt{orientedCount},
+\texttt{morseEntry} and \texttt{morseSquare} from MC03-B.
+
+\paragraph{Indices and spaces.}
+Pardon, arXiv:1309.2370v6, Proposition 7.8.4 and (7.8.1), p.~73, give the
+coefficient by evaluation on a zero-dimensional flow space. At a vertex
+the output degree is the input degree plus one. In the ordinary finite
+integral complex take $P$ identified with the critical locus and use one
+common lift. Thus the label degree cancels in grading differences
+(\texttt{VertexGeometry.degree\_difference}). Write $i(p)$ for the
+negative Hessian index. MC02 uses \emph{descent} and assigns dimension
+$i(q)-i(p)-1$ to the unparametrized space from $q$ to $p$.
+Consequently $d_{pq}$ counts precisely this space when $i(q)-i(p)=1$.
+We transpose the endpoint order, without changing the differential
+equation. No finiteness of the whole set of lifts is used.
+
+\paragraph{Finiteness.}
+Fix a Morse--Smale flow. Given the conclusion of Proposition 10.5.2
+at the adjacent pairs, the compact spaces in question have charts into
+the zero-dimensional orthant. Each chart source containing a point is
+an open singleton by injectivity. Hence these spaces are discrete and
+finite by compactness (\texttt{discrete\_of\_corner\_zero},
+\texttt{VertexGeometry.zero\_dim}). The construction
+\texttt{VertexGeometry.data} uses this fact only at adjacent pairs.
+In particular one-dimensional spaces need not be discrete.
+
+\paragraph{Orientation.}
+In the notation of MC03-A, the vertex line of the parameter simplex
+is the right dual of the translation line. The total line is its
+tensor product with the trajectory line. The coherent section satisfies
+the breaking and face relations (7.2.4--5), p.~56, with the maps
+(C.13.5--9), p.~193, including the graded interchange in (C.13.8).
+For an isolated trajectory $u$ the input \texttt{PointSlice} supplies its
+sliced operator and comparison with the integral Fredholm line of EL.
+Evaluation on the determinant frame gives the coordinate $e_u$.
+Thus $\epsilon(u)=e_u(\omega(u))$ is a unit by primitivity of the section.
+The sign is computed separately at each point. The vertex coefficient is
+$\sum_u\epsilon(u)$, also the difference of the two point counts by
+\texttt{signedCount\_eq\_orientedCount}.
+
+\paragraph{Boundary and square.}
+For $i(r)-i(p)=2$ the broken descent is $r\xrightarrow{v}q\xrightarrow{u}p$.
+Applying (7.2.4) to the induced boundary orientation gives
+\[
+ \epsilon_{\partial}(v,u)=(-1)^{\mathrm{gr}(r)}\epsilon(u)\epsilon(v).
+\]
+The two scalar factors commute after the ordered determinant comparison
+(\texttt{brokenSign\_eq}). The parity is constant in $q,u,v$ and is a unit.
+Thus \texttt{BoundaryVanishes}, the vanishing of the sum of these boundary
+evaluations, implies \texttt{CancellationStatement} and hence
+$\sum_q d_{pq}d_{qr}=0$. The non-adjacent summands vanish.
+The theorem \texttt{morseDifferentialSquare} checks the two linear maps
+on each integral basis element, splitting the full sum at the intermediate
+index $i(p)+1$. This proves \texttt{VertexGeometry.square\_zero} and
+constructs the free complex \texttt{VertexGeometry.complex} from boundary
+cancellation alone once the geometry is supplied.
+
+\paragraph{Comparison.}
+The line \texttt{negativeHessianLine} is the integral orientation of
+the dual of top forms on the negative Hessian eigenspace of MC01.
+This is distinct from the inverse translation line. A
+\texttt{DescendingTransport} records endpoint bases and comparison
+isomorphisms along these descending trajectories.
+Its scalar coefficient is a unit. The geometric comparison
+\texttt{Agrees} asks that a transported generator be the terminal
+generator times the sliced determinant sign. Summation proves
+\texttt{count\_eq} and \texttt{dual\_of\_agrees}, the transpose identity
+in the dual bases over $\mathbb Z$.
+The geometric existence and compatibility in Proposition 10.6.2(iii),
+p.~109, and Proposition C.13.2, p.~193, remain obligations, as do
+regularity, existence of the actual slice comparisons and the oriented
+boundary cancellation. The use in Theorem 10.7.1, pp.~111--112,
+requires these inputs and the fixed-locus comparison.
+\end{document}

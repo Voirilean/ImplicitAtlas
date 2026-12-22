@@ -1,0 +1,45 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D18: 固定有限图册的形变空间结构映射及支撑原像\\ \small (\texttt{ImplicitAtlas/Specs/DeformationMaps.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：Definition~4.2.1（p.~35）及其中的相容映射 (4.2.1)
+\[
+X_{I,J,A}\times E_{A'\setminus A}\to X_{I',J',A'},\qquad I\subseteq I'\subseteq J'\subseteq J\subseteq A\subseteq A',
+\]
+由 $t_{A'\setminus A}=0$ 与 $x\mapsto\psi_{J',J}(x)$ 给出；以及同一定义中的 $X^K_{I,J,A}$（$e=0$ 且 $x\in\psi_{\emptyset J}^{-1}(K)$）。图册的公理见 Definition~3.1.1（pp.~31--32）：相容公理 i（$\psi_{IJ}\psi_{JK}=\psi_{IK}$、$\psi_{II}=\mathrm{id}$）、ii（$s_I\psi_{IJ}=s_I$）与横截公理 vi（正则点沿足迹映射提升）。
+模型：无边界、平凡覆盖群、\emph{固定}有限图册 $\mathcal A$（$A=A'$，故 $E_{A'\setminus A}=0$）；$\mathcal A$ 是 \texttt{Atlas X ι d}，$\iota$ 有限（\texttt{Fintype}），形变空间为 D17 的 \texttt{deformation A I J}（子空间拓扑），支撑为 D17 的 \texttt{deformationSupport A I J K}。不涉及换图册 $A\subseteq A'$、边界或链。
+
+\section*{定义约定}
+$X_{I,J}=\{(e,t,x)\in\prod_a\mathbb R^{k_a}\times\mathbb R^{\iota}\times X_J:\ I\subseteq J,\ x\in X_J^{\mathrm{reg}},\ t\ge0,\ t_a=0\ (a\notin I),\ s_a(x)=t_ae_a\ (a\in J),\ \exists x'\in X^{\mathrm{reg}}_{P(t)}:\ \mathrm{Foot}_{P(t),J}(x,x')\}$，其中 $P(t)=\{a:t_a>0\}$。
+对 $I\subseteq I'\subseteq J'\subseteq J$（Lean 中 \texttt{h : I ⊆ I'}、\texttt{g : I' ⊆ J'}、\texttt{k : J' ⊆ J}）：
+\begin{itemize}
+\item \texttt{deformationProj A h g k p}$=\psi_{J'J}(x)$，即 \texttt{A.transitions.psi J' J k ⟨x, \_⟩}；
+\item \texttt{deformationMap A h g k}$:X_{I,J}\to X_{I',J'}$，$(e,t,x)\mapsto(e,t,\psi_{J'J}(x))$，为 \texttt{ContinuousMap}。
+\end{itemize}
+
+\section*{良定义性与证明}
+\begin{enumerate}
+\item \textbf{$x$ 在 $\psi_{J'J}$ 的定义域内。} 对 $a\in J\setminus J'$ 有 $a\notin I'\supseteq I$，故 $t_a=0$，于是 $s_a(x)=t_ae_a=0$（\texttt{deformation\_extraZero\_of\_subset}）。
+\item \textbf{像落在 $X_{I',J'}$ 中。}
+ (i) $I'\subseteq J'$ 是 \texttt{g}；(ii) $t\ge0$ 不变；(iii) $a\notin I'$ 蕴含 $a\notin I$，故 $t_a=0$；(iv) 坐标：由相容公理 ii（$s_I\psi_{IJ}=s_I$，Lean 中 \texttt{Compatible} 的第三条）得 $s_a(\psi_{J'J}x)=s_a(x)=t_ae_a$（$a\in J'$）；(v) 正则性：设 $x'\in X^{\mathrm{reg}}_P$ 满足 $\mathrm{Foot}_{P,J}(x,x')$。因 $P\subseteq I\subseteq I'\subseteq J'$（\texttt{deformation\_positive\_subset}），复合律 i（$\psi_{PJ'}\psi_{J'J}=\psi_{PJ}$，Lean 中 \texttt{Compatible} 的第二条）给出 $w$ 使 $\mathrm{Foot}_{J'J}(x,w)$ 且 $\mathrm{Foot}_{PJ'}(w,x')$；而 $\mathrm{Foot}_{J'J}(x,\cdot)$ 是函数图（\texttt{foot\_unique}），故 $w=\psi_{J'J}(x)$，从而 $\mathrm{Foot}_{PJ'}(\psi_{J'J}x,x')$。再用正则提升（横截公理 vi：\texttt{IsAtlas} 的第三条）得 $\psi_{J'J}(x)\in X^{\mathrm{reg}}_{J'}$。同一 $x'$ 也见证了新点的 (v)。 
+ \emph{没有}把``正则点沿任意投影仍正则''作为假设：正则性只来自 $P(t)$ 处已有的正则点及公理 vi。（\texttt{deformationMap\_mem}）
+\item \textbf{连续。} 三个分量中前两个是投影，第三个是同胚 \texttt{psi J' J k}（的值）与 $p\mapsto x$ 的复合（\texttt{continuous\_deformationProj}）；子空间间的映射用 \texttt{Continuous.subtype\_mk}。
+\end{enumerate}
+
+\section*{结论（对应 Lean 声明）}
+\begin{itemize}
+\item \texttt{deformationMap\_vec}、\texttt{deformationMap\_time}：保持 $e$ 与 $t$（\texttt{rfl}）；
+\item \texttt{deformationMap\_foot}：$\mathrm{Foot}_{J'J}(x,\psi_{J'J}(x))$；
+\item \texttt{deformationMap\_support}：$\mathrm{map}(p)\in\mathrm{supp}^K_{I',J'}\iff p\in\mathrm{supp}^K_{I,J}$。由 $e$ 不变，及复合律 i（取 $\emptyset\subseteq J'\subseteq J$）与 \texttt{foot\_unique}：$\mathrm{Foot}_{\emptyset J}(x,b)\iff\mathrm{Foot}_{\emptyset J'}(\psi_{J'J}x,b)$（$b=A.\mathrm{base}(y)$）；
+\item \texttt{deformationMap\_id}：$I'=I$、$J'=J$ 时为恒等，因 $\mathrm{Foot}_{JJ}(x,\psi_{JJ}x)\iff\psi_{JJ}x=x$（相容公理 i 的 $\psi_{II}=\mathrm{id}$，Lean 中 \texttt{Compatible} 第一条）；
+\item \texttt{deformationMap\_comp}：$\mathrm{map}_{h',g',k'}\circ\mathrm{map}_{h,g,k}=\mathrm{map}_{h\,\cdot\,h',\,g',\,k'\,\cdot\,k}$，由复合律与 \texttt{foot\_unique}（两条 Foot 链给出同一点）。
+\end{itemize}
+
+\section*{适用范围}
+对任意满足 \texttt{Atlas} 公理的固定有限图册成立；仅用到相容公理与正则提升，不用开性、局部投影 (ix) 或覆盖 (x)。不断言：换图册（$E_{A'\setminus A}$ 因子）、边界、非平凡群、链/上链层面的诱导映射——这些留给后续任务。
+\end{document}

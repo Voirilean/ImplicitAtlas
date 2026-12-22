@@ -1,0 +1,51 @@
+\section*{AN01C: the family and the perturbation}
+The definitions in \texttt{ImplicitAtlas.Specs.Full.AN.NodalFamily}
+follow J. Pardon, \emph{An algebraic approach to virtual fundamental
+cycles on moduli spaces of pseudo-holomorphic curves}, Appendix B.1,
+pp.~136--137, equations (B.1.3)--(B.1.4).
+
+\paragraph{Marked family.}
+We take the output of the pullback in (B.1.3) as input.
+\texttt{NodalCurveFamily} stores the underlying continuous projection
+$\pi:\overline C\to\overline M$ and the $m=n+\ell$ distinct marked
+sections. For \texttt{Targets.AN01C}, $\pi p_i=\mathrm{id}$ is the
+field \texttt{mark\_section}, while the two set equalities are definitional:
+\[
+ C_s=\pi^{-1}\{s\},\qquad
+ \overline C^\circ=\{c\mid d\pi_c\text{ is onto}\}.
+\]
+The differential data are in \texttt{NodalGeometry} for fixed real
+chart models. They include smoothness of $\pi$ and the sections, the
+ordinary node model $(z,w,y)\mapsto(zw,y)$ in smooth charts, and the
+vertical complex structure on $V_c=\ker d\pi_c$ at smooth points.
+The construction of the universal curve and the orbifold chart is
+separate. There is no compactness hypothesis on the total space or base.
+
+\paragraph{Normalization.}
+\texttt{FibreNormalization} gives a continuous surjection
+$\nu_s:\widetilde C_s\to C_s$ from a compact Riemann surface,
+possibly disconnected. The map is one-to-one over smooth points
+and has exactly two preimages at each node. Its composition with
+the inclusion into $\overline C$ is a smooth immersion. At a smooth
+point its derivative identifies the tangent plane with $V_c$ and
+intertwines multiplication by $i$ with the vertical complex structure.
+The predicate \texttt{FibreNormalization.IsSmooth} tests whether
+$u\circ\nu_s$ is smooth, as stipulated on p.~137.
+
+\paragraph{Perturbation.}
+\texttt{NodalPerturbation.value} is real linear on a finite dimensional
+real vector space $E$. For $r+1$ smooth points $(t_1,\ldots,t_r,c)$
+in the same fibre and $x\in X$ the value $L$ is real linear
+$V_c\to T_xX$ with $L(jv)=-J_x L(v)$. This is the pointwise
+antilinearity condition for (B.1.4).
+\texttt{IsSmoothVerticalForm} imposes joint smoothness of evaluation
+$(t,(c,v),x)\mapsto(x,Lv)$ on the embedded fibre product with
+$v\in V_c$ via \texttt{ContMDiffOn}. Values of the representing map
+outside this subset are irrelevant. Evaluation on smooth local frames
+recovers the coefficients of the form. The last point $c$ alone must
+lie in an open neighbourhood of the nodes to force vanishing,
+independently of $t,x,e$. Thus \texttt{pullback} evaluates on
+$d\nu_s(v)$ over smooth points and extends by zero over both branches
+at a node. No regularity of a moduli problem is assumed.
+The lemma \texttt{pullback\_antilinear} follows by the intertwining
+identity for $d\nu_s$ off the nodes and by linearity at zero over the nodes.

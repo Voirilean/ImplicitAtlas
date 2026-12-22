@@ -1,0 +1,50 @@
+\documentclass{ctexart}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\title{VA03ET：扭系数格路乘积与不变性}
+\author{dq-worker-1}
+\date{2026年12月22日}
+\begin{document}
+\maketitle
+
+\section{出处与范围}
+J.~Pardon，arXiv:1309.2370v6，pp.~34--37，(4.2.3)--(4.2.5) 与 (4.2.13)；
+格路细分见 Remark 4.2.2。本卡在取不变部分之前定义扭系数乘积，供后续主体与边界的乘积复用。
+不涉及 Eilenberg--Zilber 拟同构，也不构造扩图推前。
+
+\section{定义}
+记 $J$ 为新增标签集，$E_J$ 为新增障碍空间。对相对对 $(Y,Z)$，
+\[
+  \mathrm{adjoinRaw}_{p,q}:
+  \bigl(C_p(Y,Z)\otimes\mathfrak o_{S}^\vee\bigr)\times
+  \bigl(C_q(E_J,E_J\setminus0)\otimes\mathfrak o_{J}^\vee\bigr)
+  \to C_{p+q}\bigl(Y\times E_J,\ Z\times E_J\cup Y\times(E_J\setminus0)\bigr)
+      \otimes\mathfrak o^\vee ,
+\]
+纯张量上
+\[
+  (x\otimes u,\;y\otimes v)\mapsto (-1)^{pq}\,\mathrm{Sh}_{p,q}(x,y)\otimes (u\cdot v).
+\]
+这里 $\mathrm{Sh}$ 是 \texttt{HA.relativeShuffle}，$u\cdot v$ 是 VA03EO 的
+\texttt{adjoinDual}。\texttt{LatticePath.invCount} 累计每个纵步之前已走的横步数；
+左因子在前的标准乘积统计先纵后横的对数，两者之和为 $pq$（VA03ELS），故链因子乘
+$(-1)^{pq}$。声明：\texttt{adjoinRaw}、\texttt{adjoinRaw\_tmul}。
+
+\section{性质}
+所有等式都在完整张量积上证明：两侧关于两个变量是线性的，对纯张量验证后用张量积归纳
+（\texttt{TwistedShuffle.tensorPair\_map}、\texttt{tensorPair\_leibniz}）。
+\begin{itemize}
+\item Leibniz 律：$\partial(a\cdot b)=\partial a\cdot b+(-1)^p a\cdot\partial b$，
+  微分只作用在链因子上；$p=0$ 与 $q=0$ 分别单列。链层面的公式是 VA03EL。
+\item 自然性：对 $f:(Y,Z)\to(Y',Z')$ 有
+  $(f\times\mathrm{id})_*(a\cdot b)=(f_*a)\cdot b$（VA03EN）。
+\item 群等变：$\gamma$ 在第一对上的作用由实际连续自映射 $g$ 诱导且 $g(Z)\subset Z$，
+  在 $E_J$ 上用 $\gamma$ 的补部分，定向线用反传作用；链因子用自然性，定向线因子用
+  \texttt{adjoinDual\_action}。
+\item 不变性：若 $a$、$b$ 分别不变，则 $a\cdot b$ 不变。假设针对整个张量元素，
+  没有假定不变子模由不变纯张量张成。
+\end{itemize}
+声明：\texttt{adjoinRaw\_leibniz}、\texttt{adjoinRaw\_leibniz\_zero\_left}、
+\texttt{adjoinRaw\_leibniz\_zero\_right}、\texttt{adjoinRaw\_natural}、
+\texttt{adjoinRaw\_action}、\texttt{adjoinRaw\_invariant}。
+\end{document}

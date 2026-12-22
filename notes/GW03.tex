@@ -1,0 +1,69 @@
+\section*{GW03. Stable maps and graph neighborhoods}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, v6, p.~95, Definitions
+9.1.1--9.1.3 and footnote 30.
+The entry module is \texttt{ImplicitAtlas.Specs.Full.GW.StableMaps}.
+It imports \texttt{ImplicitAtlas.Impl.Full.GW.StableMaps.Basic}.
+The three examples in \texttt{Targets.GW03} unfold
+\texttt{mapStable}, \texttt{graph} and \texttt{graphClose}.
+
+\paragraph{The fixed-class locus.}
+Fix a closed symplectic target, a smooth tame $J$, an integral
+$\beta\in H_2(X;\mathbb Z)$ and $g,n\geq 0$.  GW02 gives a marked
+connected nodal curve $A=(C,l)$ with normalization $\nu:N\to C$.
+The real smooth atlas on $N$ is obtained by restriction of scalars on
+the complex transition functions.  In \texttt{StableMap} the equation
+is GW01's smoothness and vanishing of $\bar\partial_J(u\circ\nu)$,
+and the class is $(u\circ\nu)_*[N]=\beta$, using AN's positive local
+orientation classes at every point of every component. The values on
+the two branches agree because $u$ is defined on $C$.
+Continuity descends along the quotient map $\nu$.
+Analytic automorphisms are the permutations induced by biholomorphisms
+of $N$ respecting the identification.  We take the finite stabilizer
+of both $l$ and $u$.  The equivalence in \texttt{mapStable\_iff\_DM}
+identifies these permutations with DM01's map stabilizer by grouping
+the conditions on the lift, the marks, and the map.
+No stability of $C$ alone or stable range for $(g,n)$ is needed.
+The quotient \texttt{StableMapSpace} identifies maps exactly along
+marked isomorphisms $e$ with $u=u'\circ e$. Evaluation at each
+original mark is constant on these classes.
+
+\paragraph{Rigidified graphs.}
+Use a legal rigidification $\rho$ of a representative $a$ by
+$\ell$ extra ordered marks.  To each point $z$ of the marked curve
+$B$ there corresponds $[B,z]$ in DM05's coarse universal curve.
+For the centre this assignment is injective by triviality of the
+stabilizer. A nearby representative may have any legal $\ell$ extra
+marks making its domain stable. Its graph is exactly the range of
+$z\mapsto (u(z),[B,z])$, unchanged by marked reparametrizations.
+The graph is nonempty and, given continuity of the universal fibre
+maps, compact by GW02 and compatibility of the metric with the
+product topology. For nonempty compact sets the strict two-way
+$\varepsilon$-test is equivalent to strict Hausdorff distance
+less than $\varepsilon$. Each point-to-set distance reaches its
+maximum on the other compact set, giving the uniform bound in
+\texttt{graphClose\_iff}.
+
+\paragraph{Forgetting and topology.}
+The set $V(a,\rho,\varepsilon)$ in \texttt{forgottenBall} contains
+a class if some representative with extra labels passes the graph
+test in the same universal curve. We discard just these labels.
+No map-carrying component is contracted.
+The positive-radius balls at all representatives form
+\texttt{gromovBasis}. Each contains its centre. Given rigidification
+existence and cofinality, refine two balls using the first choice of
+labels and the smaller of the two resulting radii. The additional
+nearby-centre condition in DM05 provides the locality required in
+footnote 30. By \texttt{GromovTests.realise}, the DM05 basis, finite
+subcover and separation tests yield a compact Hausdorff topology,
+unique among all topologies presenting the prescribed neighborhoods
+for every choice. The same cofinality argument gives the neighborhood
+filter for each individual rigidification.
+
+\paragraph{Remaining obligations.}
+\texttt{StableMapTopologyStatement} requests compatible universal
+curve data, charts in the stable range, continuous fibre maps and
+the tests for every $J,\beta,g,n$. Existence of rigidifications,
+choice independence, nearby refinement, Gromov compactness and
+separation are geometric claims left for proof. The compactness of
+a single graph does not imply compactness of the moduli space.

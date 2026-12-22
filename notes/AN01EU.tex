@@ -1,0 +1,107 @@
+\section*{AN01EU: smooth building of finite energy and its asymptotic conditions}
+The definitions in \texttt{ImplicitAtlas.Specs.Full.AN.Floer.SmoothBuilding}
+follow J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves} (arXiv:1309.2370v6), Definition~10.2.2\,(iii)
+(pp.~102--103) and \S C.1\,(iii),(iv) (pp.~164--165).  They provide the datum
+$u_0=\{u_0^i\}_{1\le i\le k}$ of the basepoint, \emph{before} any perturbation: no holomorphy
+equation is imposed on $u_0$ ((C.1.1) is assembled by the parent \texttt{AN01E}), and no
+compactness, regularity or Fredholm property of a moduli space is used.
+
+\paragraph{Binding.}
+\texttt{FloerSmoothBuilding}\ $\sigma\ T\ p\ \gamma^-\ \gamma^+$ is over one
+\texttt{FloerHamiltonianSimplex}\ $\sigma$ (AN01EH, $n$-simplex, symplectic
+structure of AN01B), one \texttt{FloerCylinderTree}\ $T$ (AN01EC, $k$ pieces) and one
+\texttt{FloerMorsePath}\ $p$ (AN01ES, same $n$ and $k$) and two fixed capped orbits
+$\gamma^-\in P_{H(0)}$, $\gamma^+\in P_{H(n)}$ (\texttt{FloerHamiltonianSimplex.Orbit}).
+
+\paragraph{Fields.}
+\begin{itemize}
+\item \texttt{orbit}: capped orbits $\gamma_j\in P_{H(v_j)}$, $0\le j\le k$, for the
+ vertices $v_j=p.\texttt{vertex}\ j$ of the flow line; \texttt{orbit\_first} and
+ \texttt{orbit\_last} say $\gamma_0=\gamma^-$, $\gamma_k=\gamma^+$ (with the cast along
+ $v_0=0$, $v_k=n$);
+\item \texttt{map}: $u_0^i$ written along the normalization: \texttt{map i c x} is the value at the
+ point $x$ of the sphere of the branch $c$ of piece $i$; \texttt{map\_smooth}: it is
+ \texttt{ContMDiffOn} ($C^\infty$ for the real structure of the sphere) on every branch of the
+ piece, away from $q_{i-1},q_i$ on the main branch (\texttt{cylinderDomain});
+ \texttt{map\_node}: equal values on the two sides of every bubble node (nodes are
+ not smooth points; the map on the nodal curve is determined by the normalization);
+\item \texttt{asymptotic\_neg}, \texttt{asymptotic\_pos}: in the coordinate $(t,s)$ of
+ $A_0^i$ on the main branch (\texttt{mainEquiv}, \texttt{mainCylinderMap}),
+ $u_0^i(t,s)\to\gamma_{i-1}(t)$ as $s\to-\infty$ and $\to\gamma_i(t)$ as $s\to+\infty$,
+ uniformly in $t$ (\texttt{TendstoLoopUniformly}: for every open neighbourhood $W$ of the graph
+ of $\gamma$ in $M\times S^1$, eventually in $s$ the whole slice lies in $W$; this is uniform convergence
+ since $S^1$ is compact, and needs no metric on $M$).  ``Multiplicity one'' is the fact
+ that the angular coordinate $t$ of $A_0^i$ runs exactly once around $S^1$ (it is the coordinate
+ of the biholomorphism \texttt{cylinder\_main\_bijective});
+\item \texttt{finite\_energy}: $\texttt{floerEnergy}<\infty$ for each main cylinder;
+\item \texttt{homology}: the cap matching of Definition~10.2.2\,(iii), see below.
+\end{itemize}
+
+\paragraph{Coordinates and units.}
+The coordinate on $S^1\times\mathbb R$ is $(t,s)$ with $z=e^{s+it}$, so $t\in\mathbb R/2\pi\mathbb Z$
+(AN01EC, \texttt{AngleCircle}); the Hamiltonian time of AN01EH is a turn
+$\tau\in\mathbb R/\mathbb Z$ (\texttt{FloerTime}).  The conversion is $t=2\pi\tau$
+(\texttt{unitCircleToAngle}), so the orbit $\gamma$ is read in the cylinder coordinate as
+\texttt{FloerCappedOrbit.angleLoop}\ $\gamma=\gamma\circ\texttt{unitCircleToAngle.symm}$.
+The factor $2$ in $2\,d(\mathrm{proj}_{S^1}A_0)\otimes X_H$ of (C.1.1) is a convention of the source
+formula that lives in the equation, i.e.\ in the parent (\texttt{PointwiseEquations}); it does not occur here.
+
+\paragraph{Finite energy.}
+The paper only says ``finite energy''.  We take the energy to be a genuine integral
+(\texttt{floerEnergy}, a Lebesgue integral in $[0,\infty]$ over one period of $t$ and all $s$)
+of the density (\texttt{floerEnergyDensity})
+\[
+ e(t,s)=\tfrac12\Bigl(\omega(\partial_su,J\partial_su)+
+ \omega(\partial_tu-\tfrac1{2\pi}X_{H},\;J(\partial_tu-\tfrac1{2\pi}X_{H}))\Bigr),
+\]
+where $H=H^\sigma(\ell(s))$ and $J=J^\sigma(\ell(s))$ are evaluated at the point $\ell^i_0(s)$
+of the simplex ($p.\texttt{line}\ i\ s$), $X_H$ is \texttt{hamiltonianField} (AN01B) at the
+time $\tau=t/2\pi$ and the derivatives are \texttt{mfderiv}.  Since $J$ is tamed at
+every point of the simplex the density is nonnegative.  The Hamiltonian correction is
+necessary: for a cylinder asymptotic to a non-constant orbit the uncorrected Dirichlet
+energy $\int|du|^2$ is infinite ($|\partial_tu|\to|\dot\gamma|\neq0$ on an infinite strip), so
+that condition cannot be imposed.  Bubble spheres are compact and $u_0$ is smooth on them, so
+their energy is finite automatically; only the main cylinders are constrained.
+
+\paragraph{Matching of the caps (\texttt{homology}).}
+Definition~10.2.2\,(iii) asks that the element of $\pi_2(M)$ obtained by gluing $u|C_i^\circ$
+(resolving the nodes) with the disks bounding $\gamma_i$, $\gamma_{i-1}$ vanish in homology.
+In terms of the chains of \texttt{FloerCap} (singular $2$-simplices, boundaries of
+tetrahedra) this reads: for all representatives $D_0$, $D_1$ of the two caps,
+$D_1-D_0-[\text{piece}]\in\texttt{boundaries}$ where \texttt{pieceChain} is the pushforward
+of the fundamental chain of the compactified piece:
+\begin{itemize}
+\item \texttt{compactifiedCylinderMap} extends $u^i_0\circ A_0^{-1}$ to $S^1\times[-1,1]$ by
+ $\rho\mapsto s=\rho/(1-\rho^2)$ and the loops $\gamma_{i-1},\gamma_i$ at $\rho=\mp1$;
+ \texttt{annulusChain} is its pushforward under a six-triangle triangulation of
+ $\mathbb R/2\pi\mathbb Z\times[-1,1]$ with vertices $Q_j=(2\pi j/3,-1)<P_j=(2\pi j/3,1)$ ordered
+ so that every interior edge appears twice with the same parametrisation and opposite signs.
+ The signs are those of the orientation $(\partial_\rho,\partial_t)$ of $z=e^{s+it}$ (see
+ \texttt{annulus\_orientSigns}); the top boundary is $[P_0P_1]+[P_1P_2]-[P_0'P_2]$, exactly the
+ boundary pattern of a cap ($d_0-d_1+d_2$ for the three third-turn arcs of \texttt{FloerCap}), and
+ the bottom boundary is its negative;
+\item each bubble branch contributes \texttt{sphereChain}\ $f=[f\circ\texttt{sphereParam}]-[\mathrm{const}_{f(\infty)}]$:
+ \texttt{sphereParam} maps the boundary of the standard $2$-simplex to $\infty$ and its interior
+ homeomorphically (radially, via the gauge $\lambda=\max(1-3x_0,3x_1-2,1+3x_0-3x_1)$ of the triangle) onto $\mathbb C$,
+ by $z=(q_1+iq_0)/(1-\lambda)$, preserving the orientation of the complex plane for the simplex
+ orientation $[v_0,v_1,v_2]$.  Its boundary is the constant loop, so $[f\circ\texttt{sphereParam}]-[\mathrm{const}]$
+ is the standard cycle representing $f_*[S^2]$;
+\item the sum over the normalization is the resolution of the nodes.
+\end{itemize}
+The orientation of all pieces is the complex one, hence the relation $D_1\sim D_0+[\text{piece}]$ is the
+statement that $D_0\cup(\text{piece})\cup(-D_1)$ is a null-homologous nodal sphere.  The
+condition does not depend on the choice of the representatives $D_0$, $D_1$.  We prove only the
+signs of the triangulation; that the chain is a cycle and represents the fundamental class of the
+compactified piece is the topological content of the explicit triangulation above and is not
+formalised (no fundamental classes are available in the chain model of \texttt{FloerCap}).
+
+\paragraph{Scope and use by the parent.}
+\texttt{Targets.AN01EU} checks \texttt{FloerSmoothBuilding}, \texttt{FloerSmoothBuilding.orbit}
+and \texttt{FloerSmoothBuilding.map}.  Reusable after gluing:
+\texttt{TendstoLoopUniformly}, \texttt{FloerCylinderTree.mainEquiv}/\texttt{mainCylinderMap},
+\texttt{floerEnergyDensity}, \texttt{floerEnergy}, \texttt{FloerCylinderTree.pieceChain}.
+The parent \texttt{AN01E} adds the thickening data, the points $x_0^i$, $p_i$, $p_i'$ and the
+submanifolds, the perturbation $\lambda$ and equation (C.1.1) for
+$(C_0,\ell_0,u_0,\ldots)$; \texttt{AN01EY} adds the circular ends and the gluing
+coordinates for the same \texttt{FloerCylinderTree} and \texttt{FloerMorsePath}.

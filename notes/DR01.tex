@@ -1,0 +1,110 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\title{DR01：K 投射模型、拟同构与导出态射（Pardon A.9.12、(A.9.17)）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+
+\newcommand{\Lean}[1]{\texttt{#1}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\RHom}{R\!\operatorname{Hom}}
+
+\begin{document}
+\maketitle
+
+\section{范围与原文位置}
+
+本卡（\Lean{implicit-atlas:DR01}，SPEC 卡）为 Pardon \emph{An algebraic approach to virtual fundamental
+cycles on moduli spaces of pseudo-holomorphic curves}（arXiv:1309.2370v6）中下列位置建立定义与待证陈述：
+\begin{itemize}
+\item 附录 A.9，Lemma A.9.12 的证明（第 133--135 页）：``$\RHom$ in $D(R)$ may be computed using a
+  K-projective resolution of the first argument (see Spaltenstein [Spa88]), where a complex $P^\bullet$ is
+  called K-projective iff $\Hom^\bullet(P^\bullet,M^\bullet)$ is acyclic for every acyclic complex $M^\bullet$
+  (note that a bounded above complex of projective modules is K-projective)''；
+\item (A.9.17) 之后的良序连续滤过：$\wp_0=\emptyset$；后继步 $(A.9.17)_{i-1}\to(A.9.17)_i$ 单射、逐次（分量）分裂且
+  上核是有上界自由复形（故 K 投射）；无前驱处 $\varinjlim_{i'<i}(A.9.17)_{i'}\to(A.9.17)_i$ 同构；结论
+  $(A.9.17)=\varinjlim_i(A.9.17)_i$ K 投射，依 Spaltenstein [Spa88, p131, 2.8 Corollary]；
+\item §5.4，(5.4.1)--(5.4.2)（第 45--46 页）：有界上自由复形 $C^\bullet_{\mathrm{vir}}$ 满足
+  $\Hom_R(C^\bullet_{\mathrm{vir}},C^\bullet_-)=\RHom_{D(R)}(\check C^\bullet,R)$，元素 $[s_*]\in\Hom_{D(R)}(\check C^\bullet,R[-d])$。
+\end{itemize}
+与 HA01 的上链复形、移次 $C[n]$ 与拟同构约定一致（\Lean{ImplicitAtlas.Full.HA.ComplexOf}、\Lean{shiftComplex}、
+\Lean{shiftMap}、\Lean{isQuasiIso}），\Lean{Cochains R := ComplexOf R}。
+
+\paragraph{纪律.}
+(i) 所有 \Lean{*Statement} 为\emph{待证结论}，其前提只是论文的前提；(ii) 不假设任意上链复形已经 K 投射——
+模型的存在性是单独的待证陈述 \Lean{ModelExistsStatement}；(iii) 不引入新公理，不证明 Statement；
+Specs 中的证明仅限使定义良好所需的初等引理（零伦、和、差、复合保零伦，同伦是等价关系，复合良定）。
+
+\section{定义（Lean：\Lean{Specs/Full/DR/ProjectiveModels.lean}）}
+
+\begin{enumerate}[label=(D\arabic*)]
+\item \Lean{nullChain f}：链映射 $f:P\to D$ 零伦，即存在线性映射族 $h^{i,j}:P^i\to D^j$ 使
+  $f^i=d_D h^{i,i-1}+h^{i+1,i}d_P$（目标文件中的 \Lean{Iff.rfl} 例子逐字对应）。
+  \Lean{Homotopic f g := nullChain (f - g)}，\Lean{homotopySetoid} 为等价关系（Setoid）。
+\item \Lean{KHom P D}：$\Hom_{K(R)}(P,D)$，链映射模链同伦；\Lean{KHom.mk}、\Lean{KHom.comp}（复合，良定性已在 Specs 中证明）。
+\item \Lean{isKProjective P}：对每个满足 $H^i(D)=0$（\Lean{Subsingleton (D.homology i)}）的复形 $D$，每个链映射
+  $P\to D$ 都零伦。即 $H^0\Hom^\bullet(P,D)=0$。
+\item \Lean{Model C}：K 投射复形 \Lean{source} 与拟同构 \Lean{toComplex : source ⟶ C}
+  （\Lean{quasi}：每个上同调 \Lean{homologyMap} 双射）。
+\item \Lean{derivedHom P D := KHom P.source D}：$\RHom_{D(R)}(C,D)=\Hom_{K(R)}(P,D)$（$P$ 为 $C$ 的模型）；
+  \Lean{derivedOfMap P u}：链映射 $u:C\to D$ 诱导的导出态射 $[P\to C\xrightarrow{u}D]$。
+\item \Lean{IsDerivedComposite P P' f g h}：$D(R)$ 中的复合关系：存在 $\varphi:P\to P'$ 使
+  $[\varphi\circ(P'\to C')]=f$ 且 $[\varphi\circ g]=h$。\Lean{ModelTransport P P' φ}：$[\varphi\circ(P'\to C)]=[P\to C]$（换模型）。
+\item 移次：\Lean{KHom.shift}（以 \Lean{ShiftKHomStatement} 为显式假设的条件定义）与 \Lean{Model.shift}
+  （以 \Lean{ShiftKProjectiveStatement}、\Lean{ShiftQuasiIsoStatement} 为显式假设）。
+\item \Lean{WellOrderedFiltration P I}：(A.9.17) 的良序连续滤过。$I$ 为带最小元的良序集；\Lean{sub i n} 为
+  $P^n$ 的子模，对 $d$ 封闭（子复形），单调；$\mathrm{sub}_\bot=0$（Pardon (i)）；无前驱的 $i$ 处 $\mathrm{sub}_i=\bigcup_{i'<i}\mathrm{sub}_{i'}$
+  （Pardon (iii)，含 $i=\bot$ 的情形）；$\bigcup_i\mathrm{sub}_i=P$。
+  \Lean{SplitSuccessors}：对 $j\lessdot i$ 与每个 $n$，$\mathrm{sub}_j^n$ 在 $\mathrm{sub}_i^n$ 中有补（逐次分裂，Pardon (ii)）。
+  \Lean{FreeBoundedQuotients}：对 $j\lessdot i$ 商模 $\mathrm{sub}_i^n/\mathrm{sub}_j^n$ 是自由模，且 $n\gg0$ 时为 $0$
+  （上核是有上界自由复形）。
+\end{enumerate}
+
+\section{待证陈述（量词前缀与结论）}
+
+每个陈述均是形如 \Lean{XStatement (R : Type) [CommRing R] : Prop} 的参数仅为环的命题，对原始输入全称量化。
+\begin{enumerate}[label=(S\arabic*)]
+\item \Lean{KProjectiveAllShiftsStatement}：$\forall P$，\Lean{isKProjective P} $\iff$ 对每个零调 $D$、每个 $n\in\mathbb Z$、
+  每个链映射 $P\to D[n]$ 零伦（即“$\Hom^\bullet(P,M^\bullet)$ 对每个零调 $M^\bullet$ 零调”与 Pardon 的定义一致，
+  所有移次同样适用）。
+\item \Lean{ShiftKProjectiveStatement}：$\forall P,n$，$P$ K 投射 $\Rightarrow$ $P[n]$ K 投射。
+\item \Lean{ShiftQuasiIsoStatement}：$\forall u:C\to D,n$，$u$ 拟同构 $\Rightarrow$ $u[n]$ 拟同构。
+\item \Lean{ShiftKHomStatement}：$\forall P,D,n$：$f\simeq g\iff f[n]\simeq g[n]$，且每个 $P[n]\to D[n]$ 链映射同伦于某个 $f[n]$
+  （移次在 $K(R)$ 中完全忠实）。
+\item \Lean{ModelExistsStatement}：$\forall C$，存在 K 投射模型（Spaltenstein）。\emph{不假设}任何复形已 K 投射。
+\item \Lean{KProjectiveQuasiIsoStatement}：$\forall P$ K 投射，$\forall s:Q\to C$ 拟同构，
+  $\Hom_{K}(P,Q)\to\Hom_{K}(P,C)$ 双射（$\RHom$ 可用 K 投射分辨计算的核心事实）。
+\item \Lean{ModelComparisonStatement}：$\forall C$，$\forall$ 两个模型 $P,P'$：存在唯一 $\varphi\in\Hom_K(P,P')$ 与
+  替换映射相容，并且此 $\varphi$ 在 $K(R)$ 中可逆（换模型）。
+\item \Lean{DerivedCompositionStatement}：$\forall$ 模型 $P,P'$ 与导出态射 $f,g$，复合 $h$ 存在且唯一。
+\item \Lean{DerivedFunctorialityStatement}：链映射的复合对应导出态射的复合；拟同构 $u:C\to C'$ 在 $D(R)$ 中可逆。
+\item \Lean{BoundedAboveProjectiveStatement}：$\forall P$，若存在 $N$ 使 $i>N$ 时 $P^i=0$ 且每个 $P^i$ 投射，则 $P$ K 投射。
+\item \Lean{FreeFiltrationKProjectiveStatement}：$\forall P,I$（良序、带最小元）及良序连续滤过 $F$，若 \Lean{SplitSuccessors} 且
+  \Lean{FreeBoundedQuotients}，则 $P$ K 投射。这是 (A.9.17) 处对 Spaltenstein [Spa88, p131, 2.8] 的使用方式
+  （上核是有上界自由复形，故 K 投射，逐次分裂，起点 $0$，无前驱处取并）。
+\end{enumerate}
+
+\paragraph{正确性说明.}
+S10 为标准事实（对 $i>N$ 无项，降序归纳构造零伦）；S11 的数学内容是 Spaltenstein 的推论；S5--S9 为 K 投射分辨与导出范畴
+$D(R)=K(R)[\text{quasi-iso}^{-1}]$ 的标准性质。S11 中分裂条件对自由商是多余的（自由商蕴含分裂），保留以与原文 (ii) 逐字对应。
+
+\section{Impl 侧（\Lean{Impl/Full/DR/ProjectiveModels/Basic.lean}）}
+
+已证明且被使用的初等事实：\Lean{KHom.id_comp}、\Lean{KHom.comp_id}、\Lean{KHom.comp_assoc}（$\Hom_K$ 构成范畴）；
+\Lean{homotopic_refl/symm/trans}、\Lean{Homotopic.comp}；以及 \Lean{nullChain_iff_nonempty_homotopy}：
+\Lean{nullChain f} $\iff$ Mathlib 的 \Lean{Homotopy f 0} 非空（因此 \Lean{KHom} 与 Mathlib 的同伦范畴可以衔接）。
+
+\section{与其他模块的衔接}
+
+\begin{itemize}
+\item \textbf{HA01}：\Lean{ComplexOf}、\Lean{shiftComplex}、\Lean{shiftMap}、\Lean{isQuasiIso}（上链与移次约定）。
+\item \textbf{DR02}（导出 Hom 复形与移次代表）：用 \Lean{Model}、\Lean{derivedHom} 定义 $\Hom^\bullet(P,D)$ 并在其 $H^n$ 上识别
+  $\Hom_K(P,D[n])$；用 S1、S4 处理移次。
+\item \textbf{DR03}（有限自由局部系统与对偶转移）、\textbf{DR05}（相对配对）：使用 S6--S9 的换模型与复合以保证自然性与三角相容。
+\item \textbf{SA05}（派生对偶与相对 Steenrod 虚类，Def. 5.4.2）：(5.4.1) 使用 S10（$C^\bullet_{\mathrm{vir}}$ 自由有上界故 K 投射）；
+  (A.9.11) 的同构使用 S11（(A.9.17) 的 K 投射性）。
+\item 与 §A.9 的其余部分（SA 系列：导出逆极限、Steenrod 链）仅通过 $D(R)$ 中的态射接口衔接。
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,56 @@
+\section*{EL05GH: relative Floer classes and concatenation}
+The four signatures of \texttt{Targets.EL05GH} are implemented in
+\texttt{ImplicitAtlas.Specs.Full.EL.FloerHomotopy}, namespace
+\texttt{ImplicitAtlas.Full.EL}. The reference is J.~Pardon,
+arXiv:1309.2370v6, Appendix C.13.2, pp.~192--193, between
+(C.13.4) and (C.13.5), with the conventions of the project scope note.
+
+\paragraph{Order and topology.}
+Fix a closed target $T$ and Floer ends $p,q$. The opening orbit labels
+on p.~192 conflict with the Hamiltonian limits and the last line of the page.
+Following the asymptotic condition, pair $q$ with $H_0$ at the negative end
+and $p$ with $H_1$ at the positive end. Put $L=C(\mathbb R/\mathbb Z,T.M)$
+with the compact-open topology. Time is measured in turns, and the conversion
+to angular time is $\theta=2\pi t$ as in \texttt{FloerCompactify}.
+The class of $U$ is represented by the path
+\[
+ x\longmapsto \big(t\longmapsto U.\mathrm{compactify}(t,2x-1)\big)
+ \quad (0\le x\le 1)
+\]
+from $q$ to $p$. Its continuity uses the uniform end convergence and
+\texttt{FloerCylinderMap.continuous\_compactify}. In
+\texttt{FloerRelativeHomotopy}, a homotopy is a continuous square in $L$
+whose two end edges remain the given parametrized loops throughout.
+\texttt{FloerRelativeClass} is the quotient by existence of such a square.
+\texttt{floerRelativeClass\_eq\_iff} identifies the equivalence precisely.
+Capping-disc homology plays no role.
+
+\paragraph{Representatives.}
+Given any such path $\gamma$, extend it constantly off $[0,1]$. The inverse
+construction \texttt{FloerCylinderMap.ofLoopSpacePath} sends $(t,y)$ to
+$\gamma((1+\sigma(y))/2)(t)$, where
+$\sigma(y)=2y/(1+\sqrt{1+4y^2})$. Evaluation is continuous.
+Compactness of the time circle makes convergence to both endpoint graphs
+uniform by \texttt{tendstoLoopUniformly\_of\_continuous}. The two inverse
+identities for $\sigma$ and $\rho\mapsto\rho/(1-\rho^2)$ give
+\texttt{FloerCylinderMap.loopSpacePathEquiv}, an equivalence of types.
+Taking a representative in the quotient proves
+\texttt{floerRelativeClass\_surjective}.
+
+\paragraph{Gluing.}
+For $U:p\leftarrow q$ and $V:q\leftarrow r$,
+\texttt{composeFloerClass} first traces $V$ on $[0,1/2]$ and then $U$
+on $[1/2,1]$, so the first argument occupies the positive half. Horizontal
+composition of homotopies descends this operation in both variables.
+\texttt{floerRelativeClass\_glue} uses
+\texttt{FloerCylinderMap.glue\_toLoopSpacePath} from
+\texttt{FloerGluing} to identify this operation with actual cylinder gluing.
+For every further end, the inverse direction of
+\texttt{Path.Homotopy.transAssoc} yields
+\texttt{composeFloerClass\_assoc} on the quotient.
+
+\paragraph{Scope.}
+\texttt{floerRelativeAnalysis} proves the full topological conjunction
+\texttt{FloerRelativeAnalysis} for all targets, ends, continuous cylinders
+and classes. Regularity in weighted Sobolev spaces, analytic kernel gluing,
+and the orientation-line isomorphism in (C.13.5) remain separate obligations.

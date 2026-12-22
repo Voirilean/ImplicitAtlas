@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\title{VO02DTR-B: the boundary stalk isomorphism $\tau$ and its section property\\
+(Pardon, Def.\ 4.1.3; (A.6.3))}
+\author{Proof card \texttt{VO02DTR-B}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+Let $A$ be an atlas on a compact Hausdorff space $X$ with a valid boundary restriction
+(\texttt{BoundaryRestrictionValid A}), $O$ an orientation system on $X$, $O_{bd}$ an orientation system on
+the boundary $\partial A$, $e$, $e_{bd}$ compatible stalk identifications (\texttt{CompatibleIdentification}) for
+$A$, $\partial A$.  Then there are $R$-linear isomorphisms $\tau_x\colon O_x\to (O_{bd})_x$, $x\in\partial A$, such that
+\begin{enumerate}
+\item for every boundary chart $(I,y)$ over $x$ (with $y$ regular and $\mathrm{Foot}_{\emptyset I}(y,\mathrm{base}\,x)$)
+ $\tau_x=\texttt{viaEdge}(x,I,y)$, the edge transport of (A.6.3);
+\item for every open $U\subset X$ and $a\in O(U)$ the family $x\mapsto\tau_x(\mathrm{germ}_x a)$ is a local section of $O_{bd}$ over
+ $\partial A\cap U$ (\texttt{IsSection}).
+\end{enumerate}
+
+\section*{Proof}
+By the covering axiom of the boundary atlas ($\texttt{covering}$) choose for each $x$ a chart $(I_x,y_x)$ over $x$ with $y_x$ regular, and
+put $\tau_x:=\texttt{viaEdge}(x,I_x,y_x)$.  (1) for an arbitrary chart $(J,z)$ over $x$ is
+\texttt{edgeIndependent} (VO02DTR-A: through $I\cup J$ and the orbit/normal lemmas), applied to the two charts; for the chosen chart it
+is true by definition.  (2) is \texttt{edgeSections} (VO02DTRS) applied to $\tau$ and (1): the section of $O$ over $U$ is represented on the
+regular zero graph, its boundary component is transported by the relief cycles (A.6.7), and $\tau$ is, by (1), the edge transport.
+
+\section*{Scope}
+No hypothesis is added beyond those of the statement; no global trivialization is used; $\tau$ is not asserted to be continuous
+except through the section clause (2).  Not proved here: that $\tau$ is compatible with orientations of $A$ and $\partial A$ as a whole
+(uniqueness, \texttt{IsOrientation}) --- cards VO02 and VO01.
+Lean: \texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.stalkIso} in \texttt{Impl/Full/GA/BoundaryExact/ChartTransport/StalkIso.lean};
+imports \texttt{EdgeSections} and \texttt{ChartTransport.EdgeIndependent}.
+\end{document}

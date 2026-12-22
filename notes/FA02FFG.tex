@@ -1,0 +1,38 @@
+\section{Restriction of a face operation to a block}
+The example in \texttt{Targets.FA02FFG} is proved by
+\texttt{FlowFactors.Coarsens.face\_block\_cases} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Face.Geometry.Main}.
+We use Pardon, \S7.1, pp.~53--54, Definitions~7.1.4 and~7.1.7,
+especially (7.1.2)--(7.1.6).
+
+Consider a single inner vertex insertion $e:a\to b$ followed by
+$c:b\to d$. Write $r$ for the omitted position of the embedding
+$f$ of vertex chains associated to $e$. Thus $f(s)=s$ for $s<r$
+and $f(s)=s+1$ otherwise. Its embedding of breakpoint indices
+is the identity on values by strict increase and equality of lengths.
+Hence the block for $i$ starts at the same factor index $u$ and has
+the same number of factors before and after insertion.
+
+Let $L,R$ denote the positions in the chain of $a$ of the two
+retained breaks bounding the block. The consecutive subwords $A,B$
+have chain lengths $R-L$ and $f(R)-f(L)$ respectively.
+The translated embedding
+\[
+  g(k)=f(L+k)-f(L)
+\]
+is strictly increasing. The vertex formula for a block identifies
+the two composites with the global target embedding. The breakpoint
+formula gives $B.a_j=g(A.a_j)$, while the total labels agree by
+transport along $e$. These comparisons give an actual coarsening of
+the two words.
+
+If $r\le L$ or $R<r$, the lengths agree and this coarsening gives
+equality of words. No factor of the block straddles $r$ since its
+two endpoints lie in $[f(L),f(R)]$. Otherwise $L<r\le R$ and the
+length grows by one. For the local omission $s$, comparing $g(s-1)$
+and $g(s)$ with the two branches of $f$ gives $f(L)+s=r$.
+If $j$ is the local slot, its two breakpoints straddle $s$, so the
+global slot is $u+j$ by monotonicity of breakpoints. Subtracting
+the corresponding left breakpoint from each gap gives identical
+inner face coordinates. This uses neither injectivity of the
+simplex face operations nor strict increase of the breakpoints.

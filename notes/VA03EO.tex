@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\RR}{\mathbb{R}}
+\newtheorem{stmt}{Proposition}
+\title{VA03EO: the canonical product of the dual orientation lines\\
+{\large Pardon, \emph{An algebraic approach to virtual fundamental cycles}, Def.\ 4.1.1, (4.2.3), (4.2.13)}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{0. Source, objects and signs}
+\textbf{Source.} J.~Pardon, arXiv:1309.2370v6, pp.~34--37 (Definition~4.1.1, (4.2.3), (4.2.13)),
+Remark~4.2.2 and Definition~A.6.2.
+
+Let $E_1=E(L|_S)$ be the old obstruction coordinates, $E_2=E(L,\,I\setminus S^{\uparrow})$ the new
+ones, $E=E(L)$ the total space, and $p,q,n$ their dimensions.  \texttt{Adjoin.vec} joins the
+coordinates, old ones first; it is a linear isomorphism $\Phi\colon E_1\times E_2\to E$
+(\texttt{adjoinEquiv}), hence $p+q=n$ (\texttt{adjoin\_dimE}).  Put $o_i=H_{\dim}(E_i,E_i\setminus0;R)$.
+
+\textbf{Sign.} \texttt{HA.pathSimplex} takes $\sigma$ as the horizontal and $\tau$ as the vertical
+coordinate, and \texttt{invCount} counts, for each vertical step, the horizontal steps before it.  The
+product with the left factor first therefore is $\mathrm{Sh}'_{p,q}=(-1)^{pq}\,\mathrm{Sh}_{p,q}$
+(\texttt{sh}).  For $\mathrm{Sh}'$ the Leibniz rule
+$\partial\,\mathrm{Sh}'(a,b)=\mathrm{Sh}'(\partial a,b)+(-1)^p\,\mathrm{Sh}'(a,\partial b)$ holds in all
+degrees (\texttt{adjoin\_shuffle\_boundary}).  The unproved premise of \texttt{HA.pointCross} is not used.
+
+\section*{1. Descent to homology}
+For cycles $x\in Z_p(E_1,E_1\setminus0)$ and $y\in Z_q(E_2,E_2\setminus0)$ the chain
+$\Phi_*\mathrm{Sh}'(x,y)$ lies in $Z_n(E,E\setminus0)$, because $\Phi$ sends
+$(E_1\setminus0)\times E_2\cup E_1\times(E_2\setminus0)$ into $E\setminus0$ (\texttt{prod\_mapsTo},
+\texttt{prodChain\_closed}).  If $x=\partial x'$ then $\mathrm{Sh}'(x,y)=\partial\,\mathrm{Sh}'(x',y)$;
+if $y=\partial y'$ then $\mathrm{Sh}'(x,y)=(-1)^p\,\partial\,\mathrm{Sh}'(x,y')$.  Hence the class
+$[\Phi_*\mathrm{Sh}'(x,y)]$ depends only on $[x]$ and $[y]$
+(\texttt{prodClass\_left\_zero}, \texttt{prodClass\_right\_zero}).
+
+\section*{2. The top-degree product on generators}
+\begin{stmt}[\texttt{exists\_generators}]
+There are cycles $g_1,g_2$ such that $[g_1]$, $[g_2]$ and $[\Phi_*\mathrm{Sh}'(g_1,g_2)]$ are free
+generators of $o_1$, $o_2$ and $o$.
+\end{stmt}
+\begin{proof}
+Choose the affine simplices $\sigma$ in $E_1$, $\tau$ in $E_2$ in general position of
+\texttt{genericShuffleSimplex} (Remark~4.2.2): each contains the origin in its interior, only one
+lattice path $\pi$ gives a simplex through the origin, that product simplex is affine with affinely
+independent vertices and contains the origin in its interior, and
+$\mathrm{Sh}(\sigma,\tau)=(-1)^{\mathrm{inv}(\pi)}\,[(\sigma\times\tau)\circ\pi]$ in relative chains.
+An affine simplex with the origin in its interior generates the local top homology freely
+(\texttt{affineSimplex\_generates}).  This applies to $\sigma$, to $\tau$, and, after composing with
+the linear isomorphism $\Phi$, to $\Phi\circ(\sigma\times\tau)\circ\pi$.  So
+$\Phi_*\mathrm{Sh}'(g_1,g_2)=\varepsilon\,g$ with $\varepsilon=(-1)^{pq}(-1)^{\mathrm{inv}(\pi)}$,
+$\varepsilon^2=1$, and $[g]$ a free generator of $o$.  This includes $p=0$ or $q=0$.
+\end{proof}
+Consequently the top-degree product $o_1\otimes o_2\to o$ is an isomorphism; this is derived, not
+assumed.
+
+\section*{3. The product of the dual lines}
+Define $\mathrm{adjoinDual}(u,v)\in o^\vee$ on the generator $[\Phi_*\mathrm{Sh}'(g_1,g_2)]$ by
+$u[g_1]\,v[g_2]$.  Writing $[x]=a[g_1]$, $[y]=b[g_2]$, Section~1 gives
+$[\Phi_*\mathrm{Sh}'(x,y)]=ab\,[\Phi_*\mathrm{Sh}'(g_1,g_2)]$, hence for all cycles
+\[\mathrm{adjoinDual}(u,v)\,[\Phi_*\mathrm{Sh}'(x,y)]=u[x]\,v[y]\]
+(\texttt{prodDual\_apply}, \texttt{adjoinDual\_eval}).  This formula determines
+$\mathrm{adjoinDual}(u,v)$ (\texttt{prodDual\_unique}), so it does not depend on $g_1,g_2$ and no
+orientation basis enters the statement.  The representative demanded by the target is the cycle
+$\Phi_*\mathrm{Sh}'(x,y)$ transported to degree $n$.
+
+\section*{4. Equivariance (inverse-dual action)}
+For $\gamma\in\Gamma$ one has $\Phi(\rho_1(\gamma_1)^{-1}a,\rho_2(\gamma_2)^{-1}b)=
+\rho(\gamma)^{-1}\Phi(a,b)$ with $\gamma_1=$ \texttt{oldGroup}$(\gamma)$ and
+$\gamma_2=$ \texttt{gammaCompl}$(\gamma)$ (\texttt{Adjoin.vec\_action}).  The lattice-path product is
+natural for maps in each factor (\texttt{prodChain\_natural}, \texttt{prodClass\_natural}), so
+$\mathrm{adjoinDual}(u,v)\circ\gamma^{-1}_*$ takes the value
+$u(\gamma_{1*}^{-1}[x])\,v(\gamma_{2*}^{-1}[y])$ on $[\Phi_*\mathrm{Sh}'(x,y)]$.  By uniqueness,
+\[\gamma\cdot\mathrm{adjoinDual}(u,v)=\mathrm{adjoinDual}(\gamma_1\cdot u,\gamma_2\cdot v)\]
+(\texttt{adjoinDual\_action}).
+
+\section*{5. Lean declarations}
+\texttt{Specs/Full/VA/ExteriorDualLine.lean}: \texttt{adjoinEquiv}, \texttt{finrank\_obstruction},
+\texttt{adjoin\_dimE}, \texttt{adjoinDual}, \texttt{adjoinDual\_action}, \texttt{adjoinDual\_eval}.
+\texttt{Impl/Full/VA/ExteriorDualLine/Basic.lean}: namespace \texttt{VA.ExteriorDual}.
+\end{document}

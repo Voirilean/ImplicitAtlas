@@ -1,0 +1,36 @@
+\subsection*{HA02I. Compact subsets and inverse limits on opens}
+
+This supplies the compact-to-open construction of HA02 in
+\texttt{ImplicitAtlas.Specs.Full.HA.CompactLimitRestriction}, checked by
+\texttt{Targets.HA02I}. We use Pardon, Appendix A, Convention A.0.4,
+Definitions A.1.1 and A.1.6, equation (A.1.3), pp.~114--115.
+
+Let $R$ be a commutative ring and let $G$ be a contravariant diagram of
+$R$-modules on the compact subsets of $X$. For an open $U$ put
+\[
+ I_U=\{K\subseteq U\mid K\text{ is compact}\},\qquad
+ B_G(U)=\varprojlim_{K\in I_U}G(K).
+\]
+The order on $I_U$ is inclusion. It contains the empty set even for
+$U=\varnothing$, and $K\cup L$ is an upper bound for $K,L$.
+These are \texttt{compactInside\_nonempty} and
+\texttt{compactInside\_directed}. The ordinary limit in
+\texttt{insideSections} uses the opposite order for restriction arrows.
+Write $\pi^U_K$ for its structural projection. For $L\subseteq K$,
+restriction from $K$ to $L$ carries $\pi^U_K$ to $\pi^U_L$.
+
+For $V\subseteq U$, the inclusion $I_V\to I_U$ induces
+$r^U_V:B_G(U)\to B_G(V)$ by restricting the limit cone. The definition
+\texttt{insideRes} gives $\pi^V_K r^U_V=\pi^U_K$ for every compact
+$K\subseteq V$. The limit projections are jointly monic
+(\texttt{inside\_ext}), so this formula proves $r^U_U=1$ and
+$r^V_W r^U_V=r^U_W$. The resulting presheaf is \texttt{alphaToOpen}.
+
+For $u:F\to G$, \texttt{insideMap} is induced by the restriction of $u$
+to the diagram on $I_U$. Its $K$-coordinate is $u_K\pi^U_K$.
+Computing both composites with $r^U_V$ gives the same coordinates.
+Thus \texttt{alphaToOpenMap} is natural in the open subset. The same
+projection test proves \texttt{alphaToOpenMap\_id} and
+\texttt{alphaToOpenMap\_comp}. These constructions require no extra
+hypotheses on $X$. They do not assert the sheaf equivalence in Lemma
+A.1.8 or identify the limit with a derived limit.

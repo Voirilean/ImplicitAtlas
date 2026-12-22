@@ -1,0 +1,28 @@
+\section*{FA02DFK: coordinates of two inner faces}
+The target \texttt{Targets.FA02DFK.verify\_FA02DFK} uses the theorem
+\texttt{FlowFactors.Coarsens.face\_square\_indices} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiamond.FaceCoordinates.Main},
+under the namespace \texttt{ImplicitAtlas.Full.FA}.
+We use Pardon, arXiv:1309.2370v6, pp.~53--54, Definitions 7.1.4 and
+7.1.7, equations (7.1.2)--(7.1.6). This is the index calculation for
+the face--face compatibility relation, conditional on the given square.
+
+Write $p,a$ and $q,b$ for the positions of the two successive insertions
+on the two paths. The two chain embeddings into the final chain agree
+on the initial chain by strict monotonicity of the final $j$. The gap
+$r$ of $a$ differs from the gap $s$ of $b$. Its preimage under the
+embedding skipping $s$ therefore exists. This preimage must be the gap
+of $q$, since otherwise the common composite would hit $r$.
+
+The embedding carries the two bounding breakpoints of $q$ to the
+corresponding breakpoints of the final chain, so $a$ has the same
+slot as $q$. Uniqueness uses just the monotonicity of the breakpoints
+and the strict interior inequalities. If $L$ is the left breakpoint of
+this slot in the final chain, then the local coordinate of $a$ is $r-L$.
+Pulling back along the insertion of $s$ subtracts one from this
+coordinate exactly when $L<s<r$, that is, when $a$ and $b$ are in the
+same slot and $s<r$. Otherwise both endpoints of the difference shift
+equally. Reversing the paths yields the other coordinate formula.
+This uses no separation of simplex face values and allows repeated
+breakpoints and zero-dimensional factors. The tensor morphism identity
+is a separate step.

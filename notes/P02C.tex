@@ -1,0 +1,27 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{P02C: 增厚的正则轨迹是开集\\ \small (\texttt{Impl/PhaseOne/Sections/Transversality/OpenRegular/Main.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370：Definition~3.1.1 (vi)（pp.~31--32；正则轨迹 $\mathrm{reg}$ 为开集）以及 (5.3.2)（p.~44）。边界无、覆盖群平凡的模型。
+
+声明 \texttt{ImplicitAtlas.PhaseOne.isOpen\_thickRegular}：对任意有限指标集 $I$，$\mathrm{thickRegular}(s,D,I)\subseteq\mathrm{thickSpace}(s,D,I)$ 在子空间拓扑下是开集，其中正则点指竖直导数 \texttt{thickVertical} 为满射的点。无任何额外假设（不要求 $B$ 紧或 Hausdorff）。
+
+\section*{证明}
+令 $p_0=(x_0,e_0)\in\mathrm{thickSpace}$ 正则，$c=\mathrm{chartAt}\,x_0$，$G=\mathrm{thickLocal}(s,D,I,x_0)$，$\Omega=\mathrm{thickLocalDomain}$（开集，P02A）。
+\begin{enumerate}
+\item $G$ 在 $\Omega$ 上 $C^\infty$（P02A），故 $v\mapsto \mathrm dG(v)$ 在 $\Omega$ 上连续（\texttt{ContDiffOn.continuousOn\_fderiv\_of\_isOpen}）。
+\item 基点 $(c x_0,e_0)\in\Omega$（由 $p_0$ 属于 \texttt{thickSpace}、$c(c^{-1})=\mathrm{id}$、$x_0\in$ 平凡化底集）。
+\item 由 P02B（\texttt{thickVertical\_surjective\_iff}，取中心 $x_0$ 自身）：$p_0$ 正则 $\Leftrightarrow$ $\mathrm dG(c x_0,e_0)$ 满。
+\item 有限维空间之间的连续线性满射集是开集（\texttt{eventually\_surjective\_of\_surjective}）：取线性右逆 $g$，有限维故连续，$S$；$A_0\circ S=\mathrm{id}$。映射 $A\mapsto A\circ S$ 连续，$\mathrm{id}$ 是单位，而单位集在完备赋范环 $F\to_L F$ 中为开集（\texttt{Units.isOpen}）；故对 $A$ 靠近 $A_0$，$A\circ S$ 可逆，$A\circ S\circ(A\circ S)^{-1}=\mathrm{id}$ 给出 $A$ 满。
+\item 综合 1--4：在 $(c x_0,e_0)$ 的邻域内，$v\in\Omega$ 且 $\mathrm dG(v)$ 满。映射 $q\mapsto(c\,q_1,q_2)$ 在 $p_0$ 处连续（$x_0\in c.\mathrm{source}$），故存在 $B\times \mathrm{Obs}$ 中 $p_0$ 的邻域，其中点满足 $q_1\in c.\mathrm{source}\cap$ 平凡化底集，且 $(c q_1,q_2)\in\Omega$、$\mathrm dG(c q_1,q_2)$ 满。
+\item 取该邻域在子空间 \texttt{thickSpace} 中的跟踪（\texttt{continuous\_subtype\_val}）：每个这样的点 $p$ 属于 \texttt{thickSpace}，再由 P02B 以 $x_0$ 为中心得 $\mathrm{thickVertical}(p)$ 满，即 $p\in\mathrm{thickRegular}$。故 $\mathrm{thickRegular}$ 是其每点的邻域，因此为开集。
+\end{enumerate}
+
+\section*{Lean 对应}
+\texttt{eventually\_surjective\_of\_surjective}（有限维线性满射的开性）、\texttt{isOpen\_thickRegular}（主定理）。依赖 P02A（\texttt{contDiffOn\_thickLocal}、\texttt{isOpen\_thickLocalDomain}）与 P02B（\texttt{thickVertical\_surjective\_iff}），均已集成。目标文件 \texttt{src/Targets/P02C.lean} 中的 \texttt{verify\_p02c} 由 \texttt{isOpen\_thickRegular} 直接给出。
+\end{document}

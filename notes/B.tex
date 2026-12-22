@@ -1,0 +1,76 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{B：柱图的有序拼接与 \texttt{Path.trans} 相容\\
+（Pardon C.13.2，(C.13.5)，p.\,193；EL05GH 前置 B）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}，§C.13.2，(C.13.5)（第 193 页）：
+定向线 $o_{p,q}\otimes o_{q,r}\to o_{p,r}$ 由代表柱图按顺序拼接得到。本卡只做其\textbf{拓扑底座}：两个连续的
+\texttt{FloerCylinderMap} 的拼接，及紧化路径的相容；不涉及 Sobolev 正则性、核的黏合或定向。
+
+\subsection*{依赖（已集成）}
+卡 A（\texttt{Impl/Full/EL/FloerCompactify.lean}）：\texttt{FloerEnd.continuous\_loop}、
+\texttt{FloerCylinderMap.continuous\_compactify}、\texttt{FloerEnd.toLoopSpacePoint}、
+\texttt{FloerCylinderMap.toLoopSpacePath}、\texttt{toLoopSpacePath\_apply}；主线 \texttt{Specs/Full/EL/FloerEnds.lean}
+（\texttt{FloerEnd}、\texttt{FloerCylinderMap}、\texttt{compactify}、\texttt{negative\_value}、\texttt{positive\_value}）。
+
+\section{约定与数学内容}
+
+$U\colon p\leftarrow q$ 在 $s\to-\infty$ 收敛于 $q$，在 $s\to+\infty$ 收敛于 $p$；紧化坐标 $\rho$ 使 $\rho=-1\mapsto q$，
+$\rho=1\mapsto p$，$s=\rho/(1-\rho^2)$。对 $U\colon p\leftarrow q$，$V\colon q\leftarrow r$，把 $U$ 放正半轴、$V$ 放负半轴，
+\[
+W(t,\rho)=\begin{cases}V.\mathrm{compactify}(t,2\rho+1),&\rho\le0,\\ U.\mathrm{compactify}(t,2\rho-1),&\rho>0,\end{cases}
+\]
+接缝 $\rho=0$ 处 $V.\mathrm{compactify}(t,1)=q.\mathrm{loop}\,t=U.\mathrm{compactify}(t,-1)$，故 $W$ 连续
+（\texttt{Continuous.if}，\texttt{frontier\_le\_subset\_eq}）。
+
+\paragraph{开柱图。}
+取 $\sigma(y)=2y/(1+\sqrt{1+4y^2})$。则 $\sigma$ 连续，$\sigma(y)\in(-1,1)$，$\sigma(y)/(1-\sigma(y)^2)=y$，
+在 $(-1,1)$ 上 $\sigma(\rho/(1-\rho^2))=\rho$（由 $\rho\mapsto\rho/(1-\rho^2)$ 在 $(-1,1)$ 上的单射性），且
+$\sigma(y)\to\pm1$（$y\to\pm\infty$；用 $y/(1+y)\le\sigma(y)<1$ 夹逼，奇性由 $\sigma(-y)=-\sigma(y)$）。
+定义 \texttt{FloerCylinderMap.glue}，其开柱图为 $u=W\circ(\mathrm{id}\times\sigma)$。
+
+\paragraph{端收敛。}
+由紧圆周上的管状引理（\texttt{IsCompact.eventually\_forall\_of\_forall\_eventually}）：
+若 $c$ 在 $S^1\times\mathbb R$ 上连续且 $c(\cdot,\rho_0)=\gamma$，则对任意 $F\to\rho_0$，
+$c(\cdot,F(s))\to\gamma$ 图邻域式一致。把它用于 $W$，$\rho_0=\pm1$，$F=\sigma$。时间坐标的转换用
+\texttt{unitCircleToAngle}（$\tau\mapsto2\pi\tau$）。
+
+\paragraph{定理。}
+\begin{itemize}
+\item \texttt{glue\_compactify}：$\rho\in[-1,1)$ 时 $(U.\mathrm{glue}\,V).\mathrm{compactify}(t,\rho)=W(t,\rho)$；
+  （内部实际证明到闭区间 $[-1,1]$）。
+\item \texttt{glue\_toLoopSpacePath}：$(U.\mathrm{glue}\,V).\mathrm{toLoopSpacePath}=V.\mathrm{toLoopSpacePath}.\mathrm{trans}\;U.\mathrm{toLoopSpacePath}$。
+  验证 $\rho=2s-1$：$s\le1/2$ 时 $2(2s-1)+1=4s-1=2(2s)-1$，$s>1/2$ 时 $2(2s-1)-1=2(2s-1)-1$（即 \texttt{Path.trans} 的两支）。
+\end{itemize}
+
+\section{声明表}
+
+文件：\texttt{src/ImplicitAtlas/Impl/Full/EL/FloerGluing.lean}（命名空间 \texttt{ImplicitAtlas.Full.EL}）。
+\begin{center}
+\begin{tabular}{p{5.0cm}p{8.0cm}}
+\hline
+数学内容 & Lean 声明\\
+\hline
+截面 $\sigma$ 及其性质 & \texttt{floerCylSection}、\texttt{continuous\_floerCylSection}、\texttt{floerCylSection\_mem}、
+\texttt{floerCylSection\_cyl}、\texttt{floerCylSection\_apply}、\texttt{tendsto\_floerCylSection\_atTop/atBot}\\
+端一致收敛 & \texttt{tendstoLoopUniformly\_of\_continuous}\\
+紧柱拼接 & \texttt{gluedCylinder}、\texttt{continuous\_gluedCylinder}\\
+拼接柱图 & \texttt{FloerCylinderMap.glue}\\
+紧化与路径 & \texttt{glue\_compactify}、\texttt{glue\_toLoopSpacePath}\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{与其他模块的衔接}
+
+汇点 EL05GH 用本卡证明 \texttt{composeFloerClass (floerRelativeClass U) (floerRelativeClass V) = floerRelativeClass (U.glue V)}。
+本卡不声称拼接后的映射仍属 $W^{k,2,\delta}$，也不涉及 (C.13.5) 的核黏合或解析构造；那些是后续卡的内容。
+\end{document}

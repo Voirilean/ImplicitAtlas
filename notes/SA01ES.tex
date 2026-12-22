@@ -1,0 +1,38 @@
+\section*{SA01ES: orientations under rigid pullback}
+\noindent
+Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, p.~119 (Remark A.4.1 and footnote 42 to
+Definition A.4.3), pp.~130--131 (Definitions A.9.1--4).
+The checked declarations for \texttt{Targets.SA01ES} are
+\texttt{pullSign\_identity} and \texttt{pullSign\_composite} in
+\texttt{ImplicitAtlas.Impl.Full.SA.PullOrientationComp}, namespace
+\texttt{ImplicitAtlas.Full.SA}.
+
+A simplex is a finite set of labels, even if distinct labels represent
+the same open set.  Choose the increasing generator of its orientation
+line.  For a map $g$ on labels let $\epsilon_g(S)$ be $(-1)$ raised
+to the number of inversions on $S$. The identity has no inversions.
+Let $d_S(x)=(-1)^{\#\{y\in S:y<x\}}$. The deletion formula
+\texttt{faceSign\_mul\_pullSign\_erase\_of\_injOn} reads
+\[
+ d_S(x)\epsilon_g(S\setminus\{x\})
+   =\epsilon_g(S)d_{g(S)}(g(x))
+\]
+for $x\in S$ and $g$ injective on $S$.
+
+Suppose $ba$ is injective on $S$. Then $a$ is injective on $S$
+and $b$ on $a(S)$. The empty simplex has sign one. For $x\in S$ put
+$T=S\setminus\{x\}$. Since $a(T)=a(S)\setminus\{a(x)\}$,
+induction and the three deletion formulas give
+\[
+\begin{aligned}
+\epsilon_{ba}(S)d_{ba(S)}(ba(x))
+ &= d_S(x)\epsilon_a(T)\epsilon_b(a(T)) \\
+ &= \epsilon_a(S)d_{a(S)}(a(x))\epsilon_b(a(T)) \\
+ &= \epsilon_a(S)\epsilon_b(a(S))d_{ba(S)}(ba(x)).
+\end{aligned}
+\]
+Cancel the final sign in $\mathbb Z$. No global injectivity or
+order preservation is required. If $ba$ collapses a simplex, the
+cochain pullback uses its zero branch, and this calculation makes
+no assertion about multiplicativity of the inversion sign there.

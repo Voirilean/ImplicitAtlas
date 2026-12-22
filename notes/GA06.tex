@@ -1,0 +1,55 @@
+\section*{GA06: orientation lines and the action of stabilizers}
+
+\paragraph{Sources and parents.}
+J.~Pardon, arXiv:1309.2370v6, \S4.1.1--2 (p.~34) and A.6.2 (p.~126).  Parent cards: GA05 (the atlas, charts
+$X_I$, regular loci $X_I^{\mathrm{reg}}$, the action \texttt{act}, \texttt{extraZero}) and HA06 (singular relative homology
+\texttt{HA.singularPair}, \texttt{HA.pairMap}, the orientation sheaves \texttt{HA.orientationOpen}, \texttt{HA.directOpen},
+\texttt{HA.openStalk}).  File: \texttt{Specs/Full/GA/StabilizerOrientation.lean}.
+
+\paragraph{The line $o_E$.}
+\texttt{ObsLine L I R} $=H_{\dim E_I}(E_I,E_I\setminus 0;R)$ as the homology of the singular pair of HA06 (the target states this by \texttt{rfl}).
+$\rho(g)$ is the continuous map \texttt{rhoMap L I g} of $E_I$, a homeomorphism fixing $0$; \texttt{obsLineAction L I g} is the induced map
+$\mathrm{homologyMap}(\mathrm{pairMap}(\rho(g)))$.  Proved: \texttt{obsLineAction\_one} ($=\mathrm{id}$) and \texttt{obsLineAction\_mul}
+($\rho(gh)=\rho(g)\circ\rho(h)$, so the induced maps compose in the opposite order: $\mathrm{act}(gh)=\mathrm{act}(h)\ggg\mathrm{act}(g)$).
+
+\paragraph{The line $o_{\mathrm{reg}}$ of a chart.}
+For a regular point $x\in X_I^{\mathrm{reg}}$ of the chart: \texttt{interiorLine} $=H_n(X^{\mathrm{reg}},X^{\mathrm{reg}}\setminus x)$, $n=d+\dim E_I$
+(\texttt{regDim}); at a boundary point (\texttt{x.val} in \texttt{charts.bd I}) \texttt{boundaryLine} is the local homology of the boundary manifold
+$H_{n-1}(\partial X^{\mathrm{reg}},\partial X^{\mathrm{reg}}\setminus x)$ (\texttt{BoundaryRegular}); \texttt{chartLine} chooses the branch
+(\texttt{chartLine\_of\_bd}, \texttt{chartLine\_of\_not\_bd}).  The actions \texttt{interiorLineAction}, \texttt{boundaryLineAction},
+\texttt{chartLineAction A I x g h} are induced by the continuous maps \texttt{regCont}, \texttt{bdCont} (the actual homeomorphisms $\mathrm{act}(g)$
+of the chart and of its boundary), which fix $x$ by the hypothesis \texttt{h}; \texttt{regCont\_mapsTo}, \texttt{bdCont\_mapsTo} prove that they preserve the
+complement of $x$.  Proved: \texttt{*\_one}, \texttt{*\_mul} for all four action maps.  Both actions come from the same group element $g$; there is no
+independent action datum.
+
+\paragraph{Local orientability.}
+\texttt{LocallyOrientable A} is stated exactly as in the target (\texttt{Iff.rfl}): for all $I$, all regular points $x$ of the zero set of $s_I$
+(\texttt{extraZero A.charts $\emptyset$ I}), all stabilizing $g$, and all $f:o_E\to o_{\mathrm{reg}}$ over $\mathbb Z$,
+$\mathrm{act}_E(g)\ggg f=f\ggg \mathrm{act}_{\mathrm{reg}}(g)$.  The condition is only imposed at regular zeros.
+\texttt{homLineAction} is the action on $\mathrm{Hom}(o_E,o_{\mathrm{reg}})=o_{\mathrm{reg}}\otimes o_E^\vee$ and
+\texttt{locallyOrientable\_iff\_homAction} (proved) says that \texttt{LocallyOrientable} is the triviality of this action.
+\texttt{LocallyOrientableOver A R} is the same condition over a coefficient ring; \texttt{locallyOrientableOver\_int\_iff} is the case $R=\mathbb Z$.
+
+\paragraph{Signs and parities (A.0.3).}
+\texttt{obsSign} $=\mathrm{sign}\det\rho(g)\in\mathbb Z$.  \texttt{obsParity}, \texttt{regParity} are \texttt{parityOf} of the degrees $\dim E_I$,
+$d+\dim E_I$ (not an independent grading); proved: \texttt{regParity\_eq}, \texttt{homParity\_eq} (parity of $\mathrm{Hom}(o_E,o_{\mathrm{reg}})$ is $\bar d$).
+The actions are on ungraded homology groups, so no Koszul sign enters their composition laws.
+
+\paragraph{Statements left to be proved (not hypotheses, not fields).}
+\begin{itemize}
+\item \texttt{ObsLineActionIsSign L I}: the action of $g$ on $o_E$ over $\mathbb Z$ is $\mathrm{sign}\det\rho(g)\cdot\mathrm{id}$.
+\item \texttt{InteriorStalkIdentification}, \texttt{BoundaryStalkIdentification}: the stalk of $j_*o_{X^{\mathrm{reg}}\setminus\partial X}$ at $x$
+ (\texttt{orientationStalk}, built from \texttt{HA.directOpen}, \texttt{HA.orientationOpen}) is isomorphic to \texttt{interiorLine} at interior points and,
+ via the outward-normal-first isomorphism, to \texttt{boundaryLine} at boundary points.
+\item \texttt{ScalarExtensionStatement A R}: under \texttt{UnitsAt A.lab R} (Convention 4.0.1), \texttt{LocallyOrientable A} implies \texttt{LocallyOrientableOver A R}.
+\end{itemize}
+
+\paragraph{Implementation (\texttt{Impl/Full/GA/StabilizerOrientation/Free.lean}).}
+\texttt{FreeAtRegularZeros A}: every $g\in\Gamma_I$ fixing a regular zero of $s_I$ is $1$.  Proved:
+\texttt{locallyOrientableOver\_of\_free} (over every ring $R$), \texttt{locallyOrientable\_of\_free} ($R=\mathbb Z$) and
+\texttt{locallyOrientableOver\_of\_subsingleton} (all $\Gamma_I$ trivial): the only stabilizer element is $1$, which acts by the identity on both lines
+(\texttt{obsLineAction\_one}, \texttt{chartLineAction\_one}).  No sign computation is used.
+
+\paragraph{Limits.}
+Nothing about the geometric signs, orientability of any actual atlas, the stalk identifications, or the passage from $\mathbb Z$ to $R$ is proved here;
+the line $o_{\mathrm{reg}}$ at boundary points is defined directly as the local homology of the boundary manifold of the regular chart.

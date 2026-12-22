@@ -1,0 +1,54 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{D33: descent of coefficient maps to \v{C}ech cohomology}
+
+\paragraph{Source.} Pardon, \emph{Algebraic approach to virtual fundamental cycles}
+(arXiv:1309.2370): Remarks A.4.1--A.4.2 (p.\,119), Definition A.4.10 with (A.4.6) (p.\,121) and the
+diagram (A.5.3) (p.\,125).
+
+\paragraph{Setting.} $u\colon F\to G$ is a morphism of complexes of K-presheaves on a compact
+Hausdorff space $X$ (\texttt{KMap}, D32).  For a finite compact cover $\mathcal C$ let
+$u_{\mathcal C}=\texttt{cechCoeffMap}\,\mathcal C\,u\colon\check C^\bullet(\mathcal C;F)\to
+\check C^\bullet(\mathcal C;G)$, and for a refinement $f\colon\mathcal D\to\mathcal C$ let
+$\rho^F_f=\texttt{cechRefine}$ (D29).  The direct-limit model of D30 is
+$\texttt{CechH}\,F\,q=\bigl(\bigoplus_{\mathcal C}H^q(\check C(\mathcal C;F))\bigr)/R_F$.
+
+\paragraph{Results.}
+\begin{enumerate}
+\item (\texttt{cechCoeffMap\_refine}) $u_{\mathcal C}\circ$-then-$\rho^G_f=\rho^F_f$-then-$u_{\mathcal D}$,
+ i.e.\ $\rho^G_f\circ u_{\mathcal C}=u_{\mathcal D}\circ\rho^F_f$ as chain maps.  At a simplex $T$ of
+ $\mathcal D$ both sides equal $\pm\,\mathrm{res}\,u_{f(T)}(x_{f(T)})$ if $f|_T$ is injective, and $0$
+ otherwise, since $u$ is linear and natural for the restriction $G(K_{f(T)})\to G(K'_T)$; the sign
+ $\texttt{refineSign}\,f\,T$ is the same on both sides.
+\item (\texttt{cechHMap}) The linear map
+ $\bigoplus_{\mathcal C}H^q(u_{\mathcal C})$ followed by the projection to $\texttt{CechH}\,G\,q$
+ vanishes on the relations $R_F$: on a generator $\iota_{\mathcal C}(x)-\iota_{\mathcal D}(H(\rho^F_f)x)$ it
+ gives $[\iota_{\mathcal C}(H(u_{\mathcal C})x)]-[\iota_{\mathcal D}(H(u_{\mathcal D})H(\rho^F_f)x)]$, which is zero
+ because $H(u_{\mathcal D})H(\rho^F_f)=H(\rho^G_f)H(u_{\mathcal C})$ by (1) and
+ $[\iota_{\mathcal C}y]=[\iota_{\mathcal D}H(\rho^G_f)y]$ in $\texttt{CechH}\,G\,q$ (\texttt{coverIn\_refine}, D30).
+ Hence it descends to $\texttt{cechHMap}\,u\,q\colon\texttt{CechH}\,F\,q\to\texttt{CechH}\,G\,q$.
+\item (\texttt{cechHMap\_in}) For every cover $\mathcal C$ and class $x$:
+ $\texttt{cechHMap}\,u\,q\,[\iota_{\mathcal C}x]=[\iota_{\mathcal C}H^q(u_{\mathcal C})x]$.
+\end{enumerate}
+
+\paragraph{Conventions and well-definedness.}
+\begin{itemize}
+\item Cohomology first, then colimit (no choice of a unique refinement); different refinement
+ functions between two covers are not identified here, nor does the construction need that they
+ induce the same map on cohomology (Remark A.4.1).
+\item Empty cover, covers with repeated pieces and non-injective refinements are covered: the
+ identity (1) is proved for every function $f$ with \texttt{C.Refines D f}, with no
+ injectivity, monotonicity or nonemptiness assumption.
+\item $\texttt{cechCoeffSum}$ is defined with \texttt{DirectSum.toModule}; its value on a summand is
+ \texttt{cechCoeffSum\_coverIn}.
+\end{itemize}
+
+\paragraph{Scope.} Only the map is constructed.  No purity, descent, quasi-isomorphism, comparison
+isomorphism ((A.5.3), Lemma A.4.12, Proposition A.4.14, Proposition A.5.4) or functoriality in $u$
+is asserted or presupposed.
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Specs.CechCoefficientMap}: \texttt{cechCoeffMap\_refine},
+\texttt{CechCoeffAux.homologyMap\_coeff\_refine}, \texttt{cechCoeffSum}, \texttt{cechCoeffSum\_coverIn},
+\texttt{cechCoeffSum\_relations}, \texttt{cechHMap}, \texttt{cechHMap\_in}.
+\end{document}

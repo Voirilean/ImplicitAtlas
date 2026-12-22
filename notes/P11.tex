@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{P11: the supported cone of the two-chart arrow and the pair push formula}
+
+\textbf{Source.} Pardon, arXiv:1309.2370, \S2.3.4--5 (pp.~22--24), (2.3.12)--(2.3.16).
+
+\paragraph{Statement.} \texttt{pairModel\_spec A h}\,: \texttt{PairPushFormula A} $\wedge$
+\texttt{SupportedCone A (pairModel A h) (pairModelIso A h)} for every proto-atlas
+(\texttt{Proto A}) on a compact Hausdorff space $X$ with index set \texttt{Bool}.
+
+\paragraph{Proof.} The first conjunct is \texttt{pairPushFormula} (P09): the global push
+\texttt{atlasTwoPush} is the triple obstruction projection on the shifted summand of the cone of the
+arrow (2.3.12) and zero on the unshifted one.
+For the second, fix a compact $K$ and degree $q$ and let $\mathrm{restr}$ be the degree-$q$
+component of $e\circ\mathrm{res}_{X,K}$ with $e=$\texttt{pairModelIso A h} the identification of the
+global cone with $F^\bullet(X)$.
+\begin{itemize}
+\item \emph{Surjectivity.} $e$ is an isomorphism of complexes, so its degree-$q$ component is
+bijective (\texttt{Iso.toLinearEquiv} of $\mathrm{eval}_q(e)$); the restriction of the cone model
+from $X$ to $K$ is surjective in every degree (\texttt{pairModelRestriction\_surjective}, P10: the
+cut pairs are quotients and a cone map of degreewise epimorphisms is degreewise epi).  The composite of
+two surjections is surjective.
+\item \emph{Kernel.} \texttt{pairModel\_kernel} (P10): $\mathrm{restr}(z)=0$ iff
+the \texttt{cutSource} component in degree $q+1$ and the \texttt{cutTarget} component in degree $q$ of
+$z$ vanish.  In the paper $F^\bullet(K)$ is obtained by replacing $U_\alpha,U_\beta,U_{\alpha\beta}$ by
+their intersections with $K$ (in the pair model: cutting every term to the support over $K$), so the
+restriction is again a cut, and its kernel is exactly the part with no support over $K$.
+\end{itemize}
+No hypothesis beyond \texttt{Proto A} is used (carried only for the shared signatures).
+\end{document}

@@ -1,0 +1,35 @@
+\section*{D23. The total complex for a finite compact cover}
+Pardon, Definition A.4.10, equation (A.4.6), p.~121,
+defines the complex for each finite compact cover before taking cohomology
+and the direct limit.  We implement this step in
+\texttt{ImplicitAtlas.Specs.CechTotal}, checked by \texttt{Targets.D23}.
+
+Let $X$ be compact Hausdorff, $C=(K_a)_{a\in\mathrm{Fin}(n)}$ a compact
+cover, and $F$ a complex of rational $\mathcal K$-presheaves.
+Write $K_T=\bigcap_{a\in T}K_a$.  In total degree $q\in\mathbb Z$ the
+type \texttt{CechGraded} represents
+\[
+ \prod_{p\geq 0}\prod_{|T|=p+1}F^{q-p}(K_T).
+\]
+The inner index is finite and is empty for $p\geq n$
+(\texttt{cechColumn\_high}), so the product agrees with the direct sum
+in (A.4.6).  This includes the empty cover of the empty space.
+
+Use the increasing order on each $T$ and write $\delta$ for the
+alternating sum of restrictions from D15.  The map \texttt{cechD}
+has components
+\[
+ (Dx)_0=d_F x_0,\qquad
+ (Dx)_{p+1}=\delta x_p+(-1)^{p+1}d_F x_{p+1}.
+\]
+The proofs \texttt{cechD\_zero} and \texttt{cechD\_succ} identify these
+components, transporting the horizontal term along $q-p=(q+1)-(p+1)$.
+By \texttt{cechHorizontal\_sq}, two horizontal steps vanish.  Two
+internal steps vanish by the complex identity for $F(K_T)$.  Each face
+restriction commutes with $d_F$ since it is a cochain map.  Thus the
+mixed terms are multiples of the same map with coefficients
+$(-1)^p$ and $(-1)^{p+1}$, and cancel.  This proves
+\texttt{cechD\_sq}.  The constructor \texttt{CochainComplex.of}
+gives \texttt{cechTotal} with differential \texttt{cechTotal\_d}.
+No descent or purity condition is needed.  Augmentation, refinement and
+the direct limit of cohomology are separate steps.

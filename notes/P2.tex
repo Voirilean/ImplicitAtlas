@@ -1,0 +1,32 @@
+\section*{P2. Pushforward and the boundary of a simplex with local coefficients}
+
+For the fixed-partition term in Pardon, Definition A.9.11, equation (A.9.9)
+(pp.~132--133, with the nerve of Definition A.9.9), the target
+\texttt{Targets.P2} uses \texttt{transportPush\_boundary} from
+\texttt{ImplicitAtlas.Impl.Full.SA.TransportChainPush.Boundary}.
+For a nerve map $a$ and a compatible map of local systems $u$, we prove
+\[
+ u_{*,p}\partial_F (S,x)=\partial_G u_{*,p+1}(S,x),
+ \qquad x\in F_{\min S},\quad |S|=p+2 .
+\]
+The injective case is \texttt{transportPush\_boundary\_of\_injOn} from P1.
+Otherwise $u_{*,p+1}(S,x)=0$. Write $S_v=S\setminus\{v\}$. If every $S_v$
+collapses, each term on the left vanishes as well.
+
+Suppose some $S_v$ survives. Since $|a(S)|<p+2$, every surviving $S_v$
+has image $U=a(S)$ by inclusion and cardinality. Conversely $a(S_v)=U$
+forces injectivity on $S_v$ since $|U|=p+1$. Using a common point of the
+closures of all vertices in $a(S)$, \texttt{transportPushCoefficient\_delete}
+identifies the coefficient of each surviving term before signs with
+\[
+ G_{a(\min S)\to\min U}\bigl(u_{\min S}(x)\bigr).
+\]
+This uses naturality and the triangle rule, so changing the minimum after
+deletion introduces no extra transport factor. The remaining scalar is the
+image in $R$ of the integer sum
+\[
+ \sum_{v\in S,\ a(S_v)=U}(-1)^{|\{t\in S:t<v\}|}
+                 \operatorname{sgn}(a|_{S_v}).
+\]
+By \texttt{pullSign\_face\_of\_not\_injOn} it vanishes, since
+$|U|+1=|S|$. Thus the two sides agree on every generator.

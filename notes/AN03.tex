@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{AN03: Weighted Sobolev spaces on ends and necks\\
+\small Pardon, \emph{The virtual fundamental class of the moduli space of pseudoholomorphic curves}
+(arXiv:1309.2370v6), (B.4.1--7), (C.1.6, C.1.8--9), (C.4.1--6); pp.~142--143, 169--170, 172--174}
+\author{Voirilean card implicit-atlas:AN03 (notes/AN03.tex)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope of the card}
+
+This card is a \emph{specification} card (kind \texttt{SPEC}).  It fixes, as Lean definitions, the
+\emph{exact} Sobolev norms of Pardon's regular--locus linearizations on a curve with nodes
+(Gromov--Witten) and on a Floer cylinder: the compact core carries the ordinary
+$W^{k,2}$--norm, every end and every neck carries a norm with an exponential weight and the
+zero--order term with the constant mode subtracted.  The specification file is
+\texttt{src/ImplicitAtlas/Specs/Full/AN/WeightedSobolev.lean}; the elementary consequences
+(consistency checks, no analysis) are in
+\texttt{src/ImplicitAtlas/Impl/Full/AN/WeightedSobolev/Basic.lean}.  The locked target
+\texttt{src/Targets/AN03.lean} states the two shapes of definition that downstream cards rely on,
+\begin{align*}
+  \mathrm{admissibleWeight}(k,\delta,\mathrm{gap}) &\iff 6\le k\wedge 0<\delta<1\wedge
+     \forall i,\ \delta<\mathrm{gap}_i,\\
+  \mathrm{weightedFinite}(\mu,k,\delta,\mathrm{neckDistance}(N,S,s),\mathrm{jets}) &\iff
+     \Big(x\mapsto \sum_{j\le k}\mathrm{jets}_j(x)^2\,e^{2\delta\min(s-N,\,6S-N-s)}\Big)\in L^1(\mu),
+\end{align*}
+and both are proved by \texttt{Iff.rfl} (target checked to compile against the Spec).
+
+What the card does \emph{not} do, deliberately: it proves no Banach property, no Fredholm
+property, no uniform estimate and no gluing statement.  These are \emph{stated} as propositions
+(\texttt{Prop}--valued definitions) at the end of the Spec file, so that later cards can quote
+and prove them; none is asserted.
+
+\section*{1. Paper locations}
+
+\begin{center}
+\begin{tabular}{ll}
+(B.4.1--2) & weight $\delta<$ minimal absolute spectral value of each non-degenerate orbit (Gromov--Witten)\\
+(B.4.3--7) & weighted norms on bubble ends, bubble necks, main ends, main necks, target forms\\
+remark after (B.4.3) & uniform pointwise Sobolev bounds on the pieces\\
+(C.1.6) & the same for Floer cylinders: spaces $W^{k,2}_{\delta}$ with asymptotic conditions\\
+(C.1.8--9) & asymptotic conditions of a map and of a $(0,1)$--form to an orbit\\
+(C.4.1--6) & the exact weighted norms for Floer necks and ends; Remark C.4.2 (choice of frame)\\
+\end{tabular}
+\end{center}
+
+\section*{2. Dependencies}
+
+\begin{itemize}
+\item \textbf{EL01} \texttt{WeakDerivatives}: \texttt{PlaneCoord}, weak partial derivatives
+  \texttt{chartWeakDerivVec}, \texttt{chartMultiIndices}.
+\item \textbf{EL02} \texttt{SobolevBundle}: \texttt{ChartSystem}, \texttt{BundleCocycle},
+  \texttt{SectionFamily}, \texttt{sobolevNorm} (the norm of the compact core), \texttt{NodePair},
+  \texttt{ExpTransportData} (\texttt{log}, \texttt{pt} of (C.1.8--9)).
+\item \textbf{EL03} \texttt{EndSpectrum}: \texttt{CylinderRegion}, \texttt{isEndGap},
+  \texttt{orbitH1}, \texttt{AdmissibleEndWeights}, \texttt{IsStandingOrder}.
+\item \textbf{EL04} \texttt{CylindricalElliptic}: \texttt{CylinderRegion.strip},
+  \texttt{IsClassRealization}, \texttt{comparisonWeights}.  EL04 states that the concrete geometry of
+  necks and uniformity belong to AN03.
+\item \textbf{AN02} \texttt{NodeResolution}: the neck regions $[N,6S-N]$ (main, positive),
+  $[-6S+N,-N]$ (main, negative), $[0,6S]$ (bubble) of the resolved curve.
+\item \textbf{EL05} \texttt{FredholmDeterminant}: not used by this card; imported by the locked target.
+\end{itemize}
+
+\section*{3. The norms}
+
+\paragraph{Weights.}  \texttt{admissibleWeight} is (B.4.2)/(C.1.6) for a \emph{single} weight; the pair
+of weights of the paper (bubble weight $\delta_b$, main weight $\delta_m$, \emph{separate}) is
+\texttt{admissibleWeights}: the bubble weight only needs $0<\delta_b<1$ (it never meets an
+orbit), the main weight lies below every gap.  \texttt{IsOrbitGapFamily} says that $\mathrm{gap}_i$
+is the minimal absolute spectral value $A_i$ of the asymptotic operator of orbit $i$.
+
+\paragraph{Weighted integral.}  \texttt{weightedFinite} is the integrability of
+$\big(\sum_{j\le k}\mathrm{jets}_j^2\big)e^{2\delta\,\mathrm{dist}}$.  \texttt{HasWeightedNormSq}
+$(\mu,k,\delta,\mathrm{dist},c^2,\mathrm{jets},v)$ holds iff the integrand is integrable and
+$v=c^2+\int(\dots)$.  Integrability is a \emph{hypothesis}, so a non-integrable section never gets the norm $0$.
+
+\paragraph{Pieces.}  A \texttt{PieceKind} is one of
+\begin{itemize}
+\item \texttt{bubbleEnd}: region $[0,\infty)\times S^1$, $N=0$, bubble weight, constant $=$ uniform limit $s\to\infty$ (the node value);
+\item \texttt{bubbleNeck}$(S)$: region $[0,6S]\times S^1$, bubble weight, constant $=$ the circle average at $s=3S$ (an integral over $\mathrm{Ioc}\,0\,1$ of an integrable function);
+\item \texttt{mainEnd}$(\pm,N)$: $[N,\infty)$ resp.\ $(-\infty,-N]$, main weight, \emph{no} constant subtracted, distance $s-N$ resp.\ $-N-s$;
+\item \texttt{mainNeck}$(\pm,N,S)$: $[N,6S-N]$ resp.\ $[-6S+N,-N]$, main weight, no constant,
+  distance $\min(s-N,6S-N-s)$ (reversed for the negative one).
+\end{itemize}
+The \texttt{jets} of a piece are \texttt{pieceJets}: the $0$-th is $|\xi-c|$ (the zero--order term
+with the constant subtracted), the $(j+1)$-st is the norm of the $(j+1)$-st covariant derivative tensor
+$\nabla^{j+1}\xi$.  Hence the integrand is exactly
+$\big(|\xi-c|^2+\sum_{1\le j\le k}|\nabla^j\xi|^2\big)e^{2\delta\,\mathrm{dist}}$
+(\texttt{weightedIntegrand\_pieceJets}).  The constant $c$ enters the norm squared by $|c|^2$ \emph{added}
+(B.4.3).  Derivatives are weak, covariant with respect to the connection of the piece
+(\texttt{chartWeakCovDeriv}, \texttt{HasCovJet}); fibre norms are the Euclidean norms in an
+orthonormal frame (Remark C.4.2: another choice changes the norm by a uniform factor only).
+
+\paragraph{Whole space.}  A \texttt{WeightedCurveData} fixes the core (surface, chart system,
+source/target bundle cocycles, core complex structure), the \texttt{piece}s with their cylinder
+coordinates $z=e^{-(s+2\pi i t)}$ ($\kappa=(2\pi)^{-1}$ on bubble pieces; \texttt{kappa\_bubble}),
+the collars gluing the pieces to the core, and the node pairs with the gluing isomorphisms
+\texttt{nodeGlue}.  \texttt{WeightedSrcNormSq} gives the norm squared of a source section
+(core $W^{k,2}$ section plus a periodic continuous piece section on every piece with compatible
+collars): $v=\|s\|^2_{W^{k,2}(\mathrm{core})}+\sum_p f_p$.  The node matching
+$c(\text{minus end})=\mathrm{nodeGlue}\cdot c(\text{plus end})$ is imposed on the constants.
+\texttt{WeightedTgtNormSq} is the same for $(0,1)$--forms (jet order $k-1$, constant $0$ everywhere,
+\texttt{pairConn}; (C.4.4--6)); \texttt{IsZeroOneTuple} imposes $\eta\circ j=-J\eta$.
+\texttt{IsAsymptoticMainMap} and \texttt{IsAsymptoticMainForm} are (C.1.8) and (C.1.9).
+
+\paragraph{Comparison with the compact normalization.}  \texttt{ordToWeightedSrc},
+\texttt{ordToWeightedTgt}, \texttt{OrdinarySrcNormSq}, \texttt{OrdinaryTgtNormSq} keep the comparison maps
+between the ordinary (compact, normalized) norms of EL02 and the weighted ones.  The statements
+\texttt{BubbleEndPullbackBound}, \texttt{BubbleEndFormPullbackBound}, \texttt{OrdinaryIntoWeighted},
+\texttt{NeckNormEquivalence} (bubble neck: $\exists C$; main neck $v_0\le v\le e^{\delta(6S-2N)}v_0$)
+and \texttt{NeckNormNotUniform} are \emph{stated}, not asserted.
+
+\section*{4. Honest limits (what was chosen and what was left out)}
+
+\begin{enumerate}
+\item The core contributes $\|s\|_{W^{k,2}}^2$, the usual $(k,2)$--norm of EL02 (a choice;
+  the paper says ``the usual norm'').  Fibre norms use orthonormal frames, as in Remark C.4.2.
+\item The constants (node value; circle average at $s=3S$) are \emph{determined} by the section through
+  \texttt{IsConstant}, not free data.  A bubble--end section without a uniform limit is not in the space.
+\item The \emph{uniform} pointwise Sobolev bounds of the remark after (B.4.3) are not stated: the constant
+  of the Sobolev embedding degenerates for short necks, so a uniform statement of that form is unclear;
+  they are left to the cards that need and can prove a precise form.
+\item That the pullback comparison maps preserve the $(0,1)$ condition is not stated either.
+\item The remainder-based norms of EL04 (\texttt{srcSections}) and the exact norms here are only commensurable;
+  no formal bridge between them is stated in this card.
+\item Completeness is stated under $6\le k$, $0<\delta_b<1$, $0<\delta_m<1$; the gap condition is not
+  needed for completeness and lives in \texttt{admissibleWeights}/\texttt{AdmissibleOrbitWeight}.
+\end{enumerate}
+
+\section*{5. Lean declarations}
+
+Spec file: \texttt{admissibleWeight}, \texttt{admissibleWeights}, \texttt{IsOrbitGapFamily},
+\texttt{AdmissibleOrbitWeight}, \texttt{neckDistance}, \texttt{weightedIntegrand},
+\texttt{weightedFinite}, \texttt{weightedIntegral}, \texttt{HasWeightedNormSq},
+\texttt{chartWeakCovDeriv}, \texttt{chartWeakCovWord}, \texttt{HasCovJet}, \texttt{frameNormSq},
+\texttt{covTensorNormSq}, \texttt{pieceJets}, \texttt{HasPieceNormSq}, \texttt{PieceKind},
+\texttt{CollarGlue}, \texttt{WeightedPiece}, \texttt{WeightedCurveData},
+\texttt{WeightedCurveData.WellFormed}, \texttt{WSrc}, \texttt{WTgt}, \texttt{WeightedSrcNormSq},
+\texttt{WeightedTgtNormSq}, \texttt{weightedSrcNorm}, \texttt{weightedTgtNorm},
+\texttt{weightedZeroOneSections}, \texttt{IsAsymptoticMainMap}, \texttt{IsAsymptoticMainForm},
+\texttt{ordToWeightedSrc}, \texttt{ordToWeightedTgt}, \texttt{PieceNormSqUnique},
+\texttt{WeightedSpacesLinear}, \texttt{WeightedBanachRealization}, \texttt{WeightedSpacesBanach},
+\texttt{NeckNormEquivalence}, \texttt{NeckNormNotUniform}, \texttt{BubbleEndPullbackBound},
+\texttt{BubbleEndFormPullbackBound}, \texttt{OrdinaryIntoWeighted}, \texttt{WeightedSobolevAnalysis}.
+
+Proved (Impl \texttt{Basic.lean}): \texttt{admissibleWeight.toEndWeights}, \texttt{admissibleWeights\_iff},
+\texttt{admissibleWeights\_self\_iff}, \texttt{admissibleWeights\_empty\_iff}, the distance formulas
+\texttt{bubbleNeck\_distance}, \texttt{mainNeck\_pos\_distance}, \texttt{mainNeck\_neg\_distance},
+\texttt{mainEnd\_pos\_distance}, \texttt{mainEnd\_neg\_distance}, \texttt{neckDistance\_symm},
+\texttt{neckDistance\_nonneg}, \texttt{neckDistance\_le\_half}, \texttt{neckDistance\_center},
+\texttt{pieceJets\_zero\_sq}, \texttt{pieceJets\_succ\_sq}, \texttt{weightedIntegrand\_pieceJets},
+\texttt{HasWeightedNormSq.unique}, \texttt{not\_hasWeightedNormSq\_of\_not\_finite},
+\texttt{weightedFinite\_iff\_zero\_of\_bounded}.
+
+\section*{6. Links to other modules}
+
+AN04 (gluing, neck stretching and the identification of the weighted spaces with the
+spaces of the resolved curves) uses \texttt{WeightedCurveData}, \texttt{NeckNormEquivalence} and
+the comparison maps; the Fredholm index/ determinant cards (EL05, AN05 and following) use
+\texttt{admissibleWeights} and the weighted operator norms; the Floer cards of the C-series use
+\texttt{IsAsymptoticMainMap}/\texttt{IsAsymptoticMainForm}.
+
+\end{document}

@@ -1,0 +1,33 @@
+\section*{FA02FPRR: splitting a block before the product}
+The target \texttt{Targets.FA02FPRR} uses
+\texttt{FModule.split\_pair\_later} from
+\texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.Pairing.Later.Main}.
+This is the right-hand position case of the reassociation needed for
+Pardon's Definition 7.1.4 and Definition 7.1.7
+(arXiv:1309.2370v6, pp.~53--54, (7.1.1), (7.1.3)--(7.1.7)).
+
+Write $s$ for the output position of the adjacent product, and
+$l=c(i)$, $u=c(i+1)$ for the two cuts, numbered from zero.
+Here $u\le s$.  The injection of retained breaks skips $s+1$,
+so both old cuts coincide with the new cuts.  For every $k<u$ the
+paired family agrees with the original entry, since $k<s$.
+The argument uses the identification with $\chi$ only for $k<b.m$.
+In particular $u=s$ is allowed, and equal vertex values of distinct
+breaks do not affect the proof.
+
+For a word $X$ write $P_X(r)$ for its prefix and $B_X(l,n)$ for
+the subword of length $n$ starting at $l$, both with a leading unit.
+Denote the splitting isomorphism by
+$S_X:P_X(l+n)\to P_X(l)\otimes B_X(l,n)$.
+Given a prefix equality at $l$ and pointwise equality in the subword,
+let $T$ denote the corresponding equality transports.  We prove
+\[
+ S_Y\circ T_{l+n}=(T_l\otimes T_{B})\circ S_X .
+\]
+At $n=0$ this is naturality of the inverse right unitor.
+At the successor step, tensor the induction square with transport
+on the appended entry and use naturality of the associator.
+Finally transport the endpoint along $l+(u-l)=u$ and use the
+given characterization of the two prefix arrows.  Thus the block
+arrow itself is equality transport.  No strictness, symmetry or
+cancellation hypothesis is involved.

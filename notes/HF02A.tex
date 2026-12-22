@@ -1,0 +1,113 @@
+% Card HF02A (SPEC) — notes/HF02A.tex
+% Pardon, Def. 10.1.3, 10.1.4 and (10.1.1) (pp. 101--102): the simplicial families
+% H_\bullet(M), J_\bullet(M), JH_\bullet(M) and the affine structure maps of the ordered simplex.
+\section{HF02A: Simplicial families of Hamiltonians and tame almost complex structures}
+
+\subsection{Paper location}
+\begin{itemize}
+  \item \textbf{Definition 10.1.3 (Simplicial sets of $H$ and $J$), p.~101.}
+    $H_n(M)$ is the set of smooth functions $H:\Delta^n\to C^\infty(M\times S^1)$ which are
+    constant near the vertices and send the vertices to $C^\infty(M\times S^1)_{\mathrm{reg}}$
+    (Def.~10.1.2: $\varphi_H$ has non--degenerate fixed points). $J_n(M)$ is the set of smooth
+    functions $J:\Delta^n\to J(M)$ ($J(M)$ = almost complex structures tamed by $\omega$) which are
+    constant near the vertices and send the vertices to $\omega$--compatible structures.
+    ``$H_\bullet(M)$ and $J_\bullet(M)$ are both contractible Kan complexes. A semisimplicial set
+    $Z_\bullet$ is a contractible Kan complex iff every map $\partial\Delta^n\to Z_\bullet$ can be
+    extended to a map $\Delta^n\to Z_\bullet$ for all $n\ge 0$.'' Finally
+    $JH_\bullet(M):=J_\bullet(M)\times H_\bullet(M)$, also a contractible Kan complex.
+  \item \textbf{Definition 10.1.4 and (10.1.1), p.~101.} The ordered simplex
+    $\Delta^n=\{x\in[0,1]^{n+1}:0=x_0\le\cdots\le x_n\le 1\}$; the $i$-th vertex is given by
+    $x_{n-i}=0$, $x_{n-i+1}=1$. (The Morse function $f=\sum_i\cos\pi x_i$ and its gradient
+    (10.1.2), the broken flow lines $F(\Delta^n)$ and the maps (10.1.3)--(10.1.4) on p.~102
+    belong to the sibling card HF02B.)
+\end{itemize}
+
+\subsection{Lean file and locked target}
+File \texttt{src/ImplicitAtlas/Specs/Full/HF/ContinuationFamilies.lean}, namespace
+\texttt{ImplicitAtlas.Full.HF}. The target \texttt{src/Targets/HF02A.lean} locks three
+definitional equalities: \texttt{IsHFamily M H ↔ (HFamilySmooth H ∧ ConstantNearVertices H ∧
+RegularAtVertices M H)} by \texttt{Iff.rfl}; \texttt{pullback f F x = F (simplexMap f x)} by
+\texttt{rfl}; and the barycentric unfolding of \texttt{simplexMap (id) x j}.
+
+\subsection{Correspondence paper $\to$ Lean}
+\begin{center}
+\begin{tabular}{l|l}
+  paper & Lean \\\hline
+  $\Delta^n$ of (10.1.1) & \texttt{AN.floerSimplex n} (ordered simplex of Def.~10.1.4, AN01) \\
+  extended coordinates $\hat x_0=0,\ \hat x_{j+1}=x_j,\ \hat x_{n+1}=1$ & \texttt{simplexExt x : Fin (n+2) → ℝ} \\
+  barycentric coordinate $\lambda_r=\hat x_{n+1-r}-\hat x_{n-r}$ & \texttt{simplexBary x r} \\
+  $i$-th vertex ($\lambda_r(v_i)=[r=i]$) & \texttt{vertexPt i = AN.FloerSimplex.vertex i} \\
+  affine map $\Delta^m\to\Delta^n$, $v_r\mapsto v_{f(r)}$ & \texttt{simplexMap f x j = $\sum_r [n\le j+f(r)]\,\lambda_r(x)$} (all of $\mathbb{R}^m$) \\
+  face / degeneracy action by precomposition & \texttt{pullback f F = F ∘ simplexMap f} \\
+  $H_n(M)$ & \texttt{HFamily M n := (Fin n → ℝ) → Hamiltonian M} (HF01) \\
+  $J_n(M)$ & \texttt{JFamily M n := (Fin n → ℝ) → GW.TameJ M} \\
+  ``smooth'' $H:\Delta^n\to C^\infty(M\times S^1)$ & \texttt{HFamilySmooth}: \texttt{ContMDiff} of $(q,x,t)\mapsto H(q).\mathrm{value}\,x\,t$ \\
+  ``smooth'' $J:\Delta^n\to J(M)$ & \texttt{JFamilySmooth}: \texttt{ContMDiff} of $(q,v)\mapsto(q,J(q).\mathrm{endo}\,q\,v)$ on $T X$ \\
+  ``constant near the vertices'' & \texttt{ConstantNearVertices F}: $\forall i\,\exists\varepsilon>0$, $F$ constant on $B_\varepsilon(v_i)\cap\Delta^n$ \\
+  vertices in $C^\infty_{\mathrm{reg}}$ & \texttt{RegularAtVertices M H}: $\forall i$, \texttt{Regular} for every \texttt{Flow (H (vertexPt i))} \\
+  vertices $\omega$--compatible & \texttt{CompatibleAtVertices M J}: $\forall i$, \texttt{M.symp.IsCompatibleWith (J (vertexPt i)).ac} \\
+  cells of $H_\bullet$, $J_\bullet$ & \texttt{HCell M n := \{H // IsHFamily M H\}}, \texttt{JCell M n := \{J // IsJFamily M J\}} \\
+  $JH_\bullet(M)=J_\bullet(M)\times H_\bullet(M)$ & \texttt{JHCell M n := JCell M n × HCell M n} \\
+  contractible Kan (all $n\ge0$) & \texttt{Sphere Z n} $=\partial\Delta^{n+2}\to Z_\bullet$; \texttt{ContractibleKan Z} \\
+  Def.~10.1.3 claim & \texttt{FamiliesAreContractibleKan M : Prop}
+\end{tabular}
+\end{center}
+
+\subsection{Design decisions}
+\begin{itemize}
+  \item \textbf{Every conclusion is a \texttt{Prop}, never a hypothesis.} \texttt{HFamilySmooth},
+    \texttt{ConstantNearVertices}, \texttt{RegularAtVertices}, \texttt{CompatibleAtVertices},
+    \texttt{IsHFamily}, \texttt{IsJFamily}, \texttt{SimplexMapLaws}, \texttt{FamiliesClosed} and
+    \texttt{FamiliesAreContractibleKan} are \texttt{Prop}s; the cells \texttt{HCell}/\texttt{JCell}
+    are subtypes, so two cells are equal as soon as their underlying families are
+    (\texttt{Subtype.ext}), which is what lets \texttt{BulletStructure} pin down the structure maps.
+  \item \textbf{Parameter space.} A family is a function on all of $\mathbb{R}^n$; the value off the
+    ordered simplex is immaterial (the paper only defines $H$ on $\Delta^n$). The affine map
+    \texttt{simplexMap} is the barycentric formula $x\mapsto\sum_r\lambda_r(x)\,v_{f(r)}$ extended to
+    $\mathbb{R}^m$; on $\Delta^m$ it is the unique affine map sending $v_r\mapsto v_{f(r)}$, which for
+    monotone $f$ (faces and degeneracies of the ordered simplex) is the corresponding structure map.
+  \item \textbf{Contractible Kan.} The paper's formulation ``every $\partial\Delta^n\to Z_\bullet$
+    extends for all $n\ge0$'' is split into: $Z_0\neq\emptyset$ ($\partial\Delta^0$), every two
+    vertices are joined by an edge ($\partial\Delta^1$), and every \texttt{Sphere Z n} (a compatible
+    family of $n+3$ faces of dimension $n+1$, i.e.\ $\partial\Delta^{n+2}$) has a filler
+    ($n\ge0$). The coface $\partial_i=\texttt{skip i}$ skips the vertex $i$ and is strictly monotone
+    (\texttt{skip\_strictMono}).
+  \item \textbf{\texttt{BulletStructure S C F val act}} says that the cells of a
+    \texttt{FA.SimpBase} $S$ are the given cells $C$ and that the structure maps of $S$, read through
+    \texttt{val}, are the precompositions \texttt{act}. \texttt{FamiliesAreContractibleKan M} asserts
+    the existence of such simplicial bases for $H_\bullet$, $J_\bullet$ and $JH_\bullet$ (with the
+    product structure maps $(J,H)\mapsto(\texttt{pullback} f\,J,\texttt{pullback} f\,H)$) that are
+    contractible Kan.
+\end{itemize}
+
+\subsection{Dependencies and connection to other cards}
+\begin{itemize}
+  \item \textbf{HF01} (\texttt{Specs/Full/HF/CappedOrbits.lean}): \texttt{Hamiltonian M} with
+    \texttt{.value}, \texttt{Flow}, \texttt{Regular} (non--degeneracy of the time--$1$ map).
+  \item \textbf{GW} (\texttt{Specs/Full/GW/TameGeometry.lean}): \texttt{GW.ClosedSymplectic E X}
+    with the symplectic form \texttt{M.symp}, its manifold structure \texttt{M.symp.manifold} and
+    \texttt{IsCompatibleWith}; \texttt{GW.TameJ M} with \texttt{.ac} and \texttt{.endo}.
+  \item \textbf{AN} (\texttt{Specs/Full/AN/Floer/MorseSimplex.lean}): \texttt{AN.floerSimplex},
+    \texttt{AN.FloerSimplex.vertex}, \texttt{AN.FloerSimplex.Face}, \texttt{faceMap},
+    \texttt{AN.FloerTime}.
+  \item \textbf{FA01} (\texttt{Specs/Full/FA/FlowIndex.lean}): \texttt{FA.SemiBase} (cells and face
+    maps) and \texttt{FA.SimpBase} (cells and all structure maps) with \texttt{toSemiBase}.
+  \item \textbf{HF02B} (\texttt{BrokenTrajectories.lean}) imports this file and reuses
+    \texttt{simplexExt}, \texttt{simplexBary}, \texttt{vertexPt} for $F(\Delta^n)$, (10.1.3)--(10.1.4).
+    Downstream, $\sigma\in J_n(M)\times H_n(M)=\texttt{JHCell M n}$ indexes the Floer trajectories of
+    Def.~10.2.2 and the flow category diagram of Def.~10.2.3.
+\end{itemize}
+
+\subsection{Facts stated here and still to be proven (later PROOF cards)}
+\begin{enumerate}
+  \item \texttt{SimplexMapLaws}: \texttt{simplexMap id = id}; \texttt{simplexMap g ∘ simplexMap f =
+    simplexMap (g ∘ f)}; \texttt{simplexMap f (vertexPt i) = vertexPt (f i)}; \texttt{simplexMap f}
+    maps \texttt{AN.floerSimplex m} into \texttt{AN.floerSimplex n}; on the simplex \texttt{simplexMap e}
+    agrees with \texttt{AN.FloerSimplex.faceMap e} for every face $e$.
+  \item \texttt{FamiliesClosed M}: pullback along a monotone $f$ preserves \texttt{IsHFamily} and
+    \texttt{IsJFamily} (smoothness, constant near vertices, regularity at the vertices,
+    compatibility at the vertices).
+  \item \texttt{FamiliesAreContractibleKan M}: the three Kan extension properties of Def.~10.1.3,
+    ``easy to see'' in the paper, via a contracting homotopy of $\Delta^n$ that is constant near the
+    vertices and compatible with the structure maps.
+\end{enumerate}

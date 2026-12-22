@@ -1,0 +1,197 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\proj}{\mathrm{proj}}
+
+\title{AN07-A notes: Pardon B.10--B.12, C.10--C.12 -- the projected local gluing chart}
+\author{Voirilean card AN07A (SPEC)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Scope}
+File \texttt{src/ImplicitAtlas/Specs/Full/AN/GluingChart.lean} (namespace \texttt{ImplicitAtlas.Full.AN}) fixes the
+\emph{statements} of the gluing-chapter of Pardon's appendix B/C: the conclusion of Lemma B.12.1 / C.12, the
+two-sided cylinder bound of Proposition C.11.1 (b), the gluing map (B.10.1)--(B.10.4) / (C.10.1)--(C.10.4) built from
+the Newton--Picard solution of B.9.2 / C.9.2 (AN06), the four properties of the gluing map that have to be proved
+(B.10.2--B.10.4, B.11.5 / C.10.2--C.10.4, C.11.3), and the two hypothesis bundles of Lemma B.12.1 / C.12. The
+implementation \texttt{Impl/Full/AN/GluingChart/Ball.lean} proves the purely topological part of B.12.1 / C.12
+(the chart conclusion from the hypothesis bundles); all analytic inputs remain to be supplied by AN07B (neck decay)
+and the parent card AN07.
+
+References are to Pardon, ``Enumerating holomorphic curves in Calabi--Yau manifolds'' (v6): pp.~155--163 for
+B.10--B.12, p.~171 for C.10, pp.~185--191 for C.11--C.12. The paper's gluing map is not smooth and need not be
+$S^1$-equivariant (footnote 51 of C.1); only a homeomorphism is required in B.12.1.
+
+\section*{1. The conclusion of Lemma B.12.1 / C.12: \texttt{projectedChart}}
+\begin{definition}[\texttt{projectedChart $g\ p\ x\ \reg\ a\ b$} : Prop]
+For a map $g : P \to M$ between topological spaces, a base point $p : P$, a target point $x : M$, a subset
+$\reg \subseteq M$ and two ``projections'' $a : P \to Z$, $b : M \to Z$:
+\[
+g(p) = x \ \wedge\ \exists\, U \subseteq P \text{ open},\ p \in U,\ g(U) \text{ open},\ g(U) \subseteq \reg,\
+(\forall t \in U)\ b(g(t)) = a(t),\ \exists\, e : U \simeq_{\mathrm{top}} g(U),\ \forall t \in U,\ e(t) = g(t).
+\]
+\end{definition}
+This is exactly Lemma B.12.1 (and C.12): ``$g$ maps a neighborhood of $q_0$ homeomorphically onto an open subset
+of the regular set, and the chart is compatible with the projection to $M \times E/E'$''. In the Lean statement
+$Z$ is an arbitrary type (in the application $Z = M \times E$, resp.\ $Z = \C^d \times (\R^{k-1}_{\ge 0})_{\le s}
+\times \R^* \times \prod_i (H_i)_{\le s} \times E/E'$ for (C.2.1)); $a$ is the projection of the source
+(the parameter $+$ the perturbation coefficient) and $b$ the projection of the target. No smoothness of $g$ or of
+$e$, no $S^1$-equivariance, and no smoothness of transition maps is required. The regular set $\reg$ is supplied
+from outside: in the application it is the regular set produced by AN04 (\texttt{jointRegular} /
+\texttt{LinearizationRegular} in \texttt{Specs/Full/AN/BasedSection.lean}), which is the content of B.10.2 /
+C.10.2 (\texttt{MapsNeighborhoodInto}).
+
+\section*{2. The cylinder bound of Proposition C.11.1 (b): \texttt{cylinderBound}}
+\begin{definition}[\texttt{cylinderBound $\mu\ \mathrm{gap}\ s\ N\ l\ r$} : $\R$]
+\[
+\texttt{cylinderBound}\ \mu\,\delta\,s\,N\,l\,r := e^{-\mu\delta s}\, l + e^{-\mu\delta(N-s)}\, r .
+\]
+\end{definition}
+In Proposition C.11.1 (b) the norm of a solution $\xi$ of the linearised equation on a connecting cylinder
+$S^1 \times [0,N]$ is bounded by $c_k\big[e^{-\mu\delta s}\|\xi(\cdot,0)\|_{L^2} + e^{-\mu\delta(N-s)}\|\xi(\cdot,N)\|_{L^2}\big]$,
+where $\delta$ is the smallest magnitude of the eigenvalues of the asymptotic operator (\texttt{asymptoticGap},
+AN07B) and $\mu < 1$. \texttt{gap} is this $\delta$, $l$ and $r$ the two boundary norms; the constant $c_k$ is not
+part of the definition (it multiplies from outside). The constant $c_k$ and the norms depend on the Sobolev
+index $k$ and are left to AN07B's \texttt{ConnectingCylinderData}; here only the \emph{shape} of the bound is fixed.
+
+\section*{3. The gluing map (B.10.1)--(B.10.4) / (C.10.1)--(C.10.4)}
+The gluing map is
+\[
+(\alpha, y, \kappa) \longmapsto \big(\alpha,\ y,\ u_{\alpha,y,\kappa},\ e_{\alpha,y,\kappa}\big), \qquad
+u_{\alpha,y,\kappa} := \exp_{u_\alpha} \kappa_{\alpha,y}, \qquad e_{\alpha,y,\kappa} := e_0 + \proj_E \kappa_{\alpha,y},
+\]
+where $\kappa_{\alpha,y}$ is the Newton--Picard solution of B.9.2 / C.9.2 (the limit of the iteration
+(B.9.6)--(B.9.7)). In the Floer case the marked points $\{x_i\}$ of (C.10.4) are determined by $(\alpha,y)$ and are
+omitted.
+
+\begin{definition}[\texttt{GluingReadout $f\ U\ E$}] A structure bundling the three pieces of data that turn the
+corrected kernel vector into moduli-space data: a family of exponential maps $\texttt{exp} : \forall p,\ (f p).X \to U$
+(the map $\exp_{u_\alpha}$ acting on the section component of the corrected vector; $U$ models the map component
+$u$ of the moduli-space point), a family of continuous linear maps $\texttt{proj} : \forall p,\ (f p).X \toL[\R] E$
+(the $E$-component $\proj_E$), and the base perturbation $e_0 : E$.
+\end{definition}
+Here $(f p).X$ is the fibre $W^{k,2,\delta}(C_\alpha, u_\alpha^* TX)_D \oplus E$ of \texttt{GluingFiber}
+(AN03/AN06) and $E$ is the perturbation coefficient space (for B: $E = E'$; for C: $E$ from (C.2.1)).
+
+\begin{definition}[gluing ingredients]
+With \texttt{$f : P \to$ GluingFiber}, $F_0 : W \to Y$, \texttt{pre} $: \forall p,\ \texttt{BasedDirections}\ F_0 \to (f p).X$
+and \texttt{$T : \forall p,\ (f p).H \toL[\R] (f p).X$} (the data of AN06 \texttt{NewtonPicard}):
+\begin{align*}
+\texttt{gluingSection}\ r\ p\ \kappa &:= r.\texttt{exp}\ p\ (\texttt{correctedKernelVector}\ f\ F_0\ \texttt{pre}\ T\ p\ \kappa),\\
+\texttt{gluingCoefficient}\ r\ p\ \kappa &:= r.e_0 + r.\texttt{proj}\ p\ (\texttt{correctedKernelVector}\ f\ F_0\ \texttt{pre}\ T\ p\ \kappa),\\
+\texttt{gluingMap}\ r &: P \times \texttt{BasedDirections}\ F_0 \to P \times U \times E,\qquad
+\texttt{gluingMap}\ r\ (p,\kappa) = (p,\ \texttt{gluingSection}\ r\ p\ \kappa,\ \texttt{gluingCoefficient}\ r\ p\ \kappa).
+\end{align*}
+\end{definition}
+The parameter $p \in P$ (the complex group element $\alpha$, the curve structure parameter $y$, resp.\ the $(C.2.1)$
+data $(\alpha, y)$) is \emph{kept unchanged} by construction, which is the projection compatibility of (B.10.3) /
+(C.10.3) (``$g$ commutes with the projection to $M \times E/E'$ from both sides''): the source projection is
+$(p, \kappa) \mapsto (p, e_0 + \text{the $E$-part of the base point})$ and the target projection is
+$(p, u, e) \mapsto (p, e)$; see \texttt{CommutesWithProjectionOnNeighborhood} and the parent card's
+\texttt{GWSourceProjection} / \texttt{GWTargetProjection}. The target example fixes
+\texttt{gluingMap} by \texttt{rfl} in terms of \texttt{correctedKernelVector}, \texttt{exp}, \texttt{proj}, $e_0$.
+
+\section*{4. The properties of the gluing map (to be proved)}
+Let $g : Q \to M$ be a map of topological spaces and $q_0 \in Q$.
+\begin{definition}[properties of the gluing map]
+\begin{itemize}
+\item \texttt{MapsNeighborhoodInto $g\ q_0\ S$} (Lemma B.10.2 / C.10.2): $\exists\, O \subseteq Q$ open with
+$q_0 \in O$ and $g(O) \subseteq S$; in the application $S = \reg$ is the regular set of AN04.
+\item \texttt{InjectiveOnNeighborhood $g\ q_0$} (Lemma B.10.3 / C.10.3): $\exists\, O$ open, $q_0 \in O$, $g|_O$ injective.
+\item \texttt{CoversNeighborhoods $g\ q_0$} (Proposition B.11.5 / C.11.3): for every open $V \ni q_0$ there is an open
+$W \ni g(q_0)$ with $W \subseteq g(V)$ (local surjectivity onto a neighborhood).
+\item \texttt{CommutesWithProjectionOnNeighborhood $g\ q_0\ a\ b$} (B.10.3 / C.10.3): $\exists\, O$ open, $q_0 \in O$,
+$b(g(q)) = a(q)$ for all $q \in O$.
+\end{itemize}
+\end{definition}
+Continuity (B.10.4 / C.10.4) is \emph{not} a separate Prop here: it enters the hypothesis bundles below directly as
+\texttt{ContinuousOn}.
+
+\section*{5. The hypothesis bundles of Lemma B.12.1 / C.12}
+\begin{definition}[\texttt{GluingChartHypotheses $g\ q_0\ \reg\ a\ b$}]
+\[
+\big(\exists\, K \subseteq Q \text{ compact},\ q_0 \in \operatorname{int} K,\ g|_K \text{ continuous},\ g|_K \text{ injective}\big)
+\wedge \texttt{CoversNeighborhoods}\ g\ q_0 \wedge \texttt{MapsNeighborhoodInto}\ g\ q_0\ \reg \wedge
+\texttt{CommutesWithProjectionOnNeighborhood}\ g\ q_0\ a\ b .
+\]
+\end{definition}
+\begin{definition}[\texttt{GluingChartHypotheses' $g\ q_0\ \reg\ a\ b$}] The same in the form of the paper:
+\[
+\big(\exists\, O \ni q_0 \text{ open},\ g|_O \text{ continuous}\big) \wedge \texttt{InjectiveOnNeighborhood}\ g\ q_0 \wedge
+\texttt{CoversNeighborhoods}\ g\ q_0 \wedge \texttt{MapsNeighborhoodInto}\ g\ q_0\ \reg \wedge
+\texttt{CommutesWithProjectionOnNeighborhood}\ g\ q_0\ a\ b .
+\]
+\end{definition}
+B.10.4 / C.10.4 is continuity, B.10.3 / C.10.3 injectivity, B.11.5 / C.11.3 the covering, B.10.2 / C.10.2 the
+regular image and (B.10.3)/(C.10.3) the projection compatibility: precisely the hypotheses of Lemma B.12.1, which
+then produces a homeomorphism of a neighborhood of $q_0$ with an open subset of the regular set, compatible with the
+projection. No hypothesis on smoothness, $S^1$-equivariance or on the transition maps is added.
+
+\section*{6. Implementation: the topological part of B.12.1 / C.12 (\texttt{Impl/Full/AN/GluingChart/Ball.lean})}
+\begin{lemma}[\texttt{gluingChart\_of\_hypotheses}; $M$ Hausdorff]
+From \texttt{GluingChartHypotheses $g\ q_0\ \reg\ a\ b$} one gets \texttt{projectedChart $g\ q_0\ (g\ q_0)\ \reg\ a\ b$}.
+\end{lemma}
+\begin{proof}
+Let $V_0 := \operatorname{int} K \cap O \cap O'$ where $O$ (regular image) and $O'$ (projection compatibility) are the
+open neighborhoods supplied by B.10.2 and the projection property. By B.11.5 / C.11.3 there is an open
+$W \ni g(q_0)$ with $W \subseteq g(V_0)$. Put $U := V_0 \cap g^{-1}(W)$; it is open ($g$ is continuous on $K \supseteq V_0$),
+contains $q_0$, and $g(U) = W$ is open and contained in $\reg$ (as $W \subseteq g(V_0) \subseteq g(O)$); $b \circ g = a$
+on $U \subseteq O'$. The map $g$ restricts to a continuous bijection $\varphi : U \to W$. Its inverse is continuous:
+for $A \subseteq U$ open (in $U$; hence $\operatorname{val}(A)$ is open in $Q$ because $U$ is open), the set
+$g(\operatorname{val}(A)) = \big(g(F)\big)^c \cap W$ where $F$ is the complement of $\operatorname{val}(A)$ inside the
+compact $K$; indeed, a point of $W$ not in the image of $F$ lies in $g(V_0)$, so it equals $g(q)$, $q \in V_0 \subseteq K$,
+and $q \notin F$ by injectivity of $g|_K$. The image $g(F)$ of the compact $F$ is compact, hence closed in the Hausdorff
+space $M$. Thus $g(\operatorname{val}(A))$ is open, which is the continuity of $\varphi^{-1}$. (A continuous bijection from
+a subset of a compact set into a Hausdorff space is open onto its image.)
+\end{proof}
+\begin{lemma}[\texttt{gluingChart\_of\_hypotheses'}; $Q$ Hausdorff locally compact, $M$ Hausdorff]
+From \texttt{GluingChartHypotheses' $g\ q_0\ \reg\ a\ b$} one gets \texttt{projectedChart $g\ q_0\ (g\ q_0)\ \reg\ a\ b$}.
+\end{lemma}
+\begin{proof}
+Intersect the open neighborhood of continuity with the open neighborhood of injectivity and choose a compact
+neighborhood $K$ of $q_0$ inside the intersection (\texttt{exists\_compact\_subset}; for $Q = \C^d \times \R^{\dim M} \times K$
+this is a closed ball). Then apply the previous lemma.
+\end{proof}
+
+\section*{7. Connection to AN04 / AN05 / AN06 and the remaining obligations}
+\begin{itemize}
+\item \textbf{AN06 (NewtonPicard):} \texttt{correctedKernelVector $f\ F_0\ \texttt{pre}\ T\ p\ \kappa$} is the Newton--Picard
+solution $\kappa_{\alpha,y}$ of B.9.2 / C.9.2; the gluing map is built from it via \texttt{exp} and \texttt{proj}.
+\item \textbf{AN04 (BasedSection):} the regular set $\reg$ in \texttt{MapsNeighborhoodInto} / \texttt{GluingChartHypotheses} is
+the locus where \texttt{jointRegular} holds; the proof of B.10.2 consists in showing that $g$ lands in it.
+\item \textbf{AN05 (NeumannCorrection):} the corrected vector is a Neumann series correction of the preglued kernel
+vector; the estimate B.11.1 / C.11.1 feeds its continuity and the covering property B.11.5 / C.11.3.
+\item \textbf{AN07B (NeckDecay):} Proposition B.11.1 / C.11.1 and the spectral gap of the asymptotic operator
+($\delta > 0$, \texttt{asymptoticGap}), which enter the constant in \texttt{cylinderBound} and the covering estimate.
+\item \textbf{Parent card AN07 (GluingGerm):} instantiates $P$, $Q$, $M$, $Z$ by the GW / Floer parameter spaces and
+moduli points and must prove the four properties of the gluing map and continuity; then
+\texttt{gluingChart\_of\_hypotheses'} yields the projected chart (B.12.1 / C.12, (C.2.1)).
+\end{itemize}
+\textbf{Props left to be proved (by AN07B and the parent card):} \texttt{MapsNeighborhoodInto} (B.10.2 / C.10.2),
+\texttt{InjectiveOnNeighborhood} (B.10.3 / C.10.3), \texttt{CoversNeighborhoods} (B.11.5 / C.11.3),
+\texttt{CommutesWithProjectionOnNeighborhood} (B.10.3 / C.10.3), and the continuity B.10.4 / C.10.4, for the
+concrete gluing maps; together they form \texttt{GluingChartHypotheses'}, and the topological step to
+\texttt{projectedChart} is the content of \texttt{Ball.lean}.
+
+\section*{8. Lean notes}
+\begin{itemize}
+\item All statements are \texttt{def}s of \texttt{Prop} with the exact shape of the target examples
+(\texttt{Iff.rfl} / \texttt{rfl} / \texttt{h.2.1}); no \texttt{Targets} import, no \texttt{sorry}/\texttt{axiom}.
+\item The topology on $\reg$ is never used: \texttt{projectedChart} asks $g(U)$ to be open \emph{in $M$} and contained
+in $\reg$, exactly as in B.12.1 (``an open subset of the regular set'', the regular set being a subspace of the
+ambient space).
+\item The inverse-continuity argument uses that $U$ is open in $Q$ (so that open subsets of $U$ have open images under
+the inclusion) and that $g|_K$ is continuous on the \emph{compact} $K$, which is why the compact form
+\texttt{GluingChartHypotheses} is the one proved first; the paper's form (\texttt{GluingChartHypotheses'}) needs local
+compactness of the parameter space ($Q = \C^d \times \R^{\dim M} \times K$, resp.\ (C.2.1)), supplied as
+\texttt{[LocallyCompactSpace Q]}.
+\end{itemize}
+\end{document}

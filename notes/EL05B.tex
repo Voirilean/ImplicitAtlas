@@ -1,0 +1,75 @@
+\section*{EL05B. End spectrum and connecting cylinders}
+The module \texttt{ImplicitAtlas.Specs.Full.EL.AsymptoticAnalysis} supplies
+\texttt{Targets.EL05B} with the proposition \texttt{AsymptoticAnalysis} and
+the projection \texttt{bubbleSpectrum\_of\_analysis}.
+References are to Pardon, arXiv:1309.2370v6, Lemma B.5.2, pp.~145--146,
+C.1.6, pp.~169--170, and C.11, pp.~188--191.
+
+\paragraph{Spectrum and weights.}
+We use the existing real $L^2$ space on $(0,1]$, testing weak derivatives
+against smooth periodic functions, so that integration by parts enforces
+the periodic trace. In an orthonormal frame $P$ denotes the linearized
+Hamiltonian transport, and the graph is that of
+$J(\partial_t-P'P^{-1})$ on \texttt{orbitH1}. The differential of the
+actual flow occurs in this graph. The metric is $\omega(-,J-)$.
+\texttt{MainEndAnalysis} requires a smooth compatible structure,
+a smooth periodic Hamiltonian and the flow and frame over its orbit.
+The manifold is Hausdorff, second countable and without boundary.
+The proposition requires density, graph realization, equality with the
+adjoint graph, and, for nonzero rank and nondegenerate return map,
+a least absolute eigenvalue $d>0$ and $d\|v\|_2\leq\|Av\|_2$.
+The zero bundle has no such minimum.
+
+In the bubble coordinate the angular operator is
+$(2\pi)^{-1}J\partial_t$ because $t$ has period one.
+\texttt{AngularModes} asks for integer point spectrum, with kernel exactly
+the constant modes, and self-adjointness for an orthogonal $J$.
+Projection yields the stated bubble spectrum for any $J^2=-1$ in positive
+rank. We proved that both signs of a weight in $(0,1)$ avoid the integers
+and both signs of a positive weight below $d$ avoid the main spectrum.
+For a finite family, start with $1/2$ and take successive minima with
+$d_i/2$ to obtain the common weight of C.1.6.
+
+\paragraph{Connecting cylinders.}
+The exponential coordinates are taken along the orbit in the chosen
+frame, with a uniform open ball, smooth periodic dependence, centre
+$\gamma(t)$ and differential equal to the frame at zero.
+Only this local coordinate germ is used. Existence is a separate
+obligation. We follow the equation explicitly used in the proof on
+p.~188, with $u(t,s)=e_t(\xi(t,s))$ and
+$\partial_s u+J(u)(\partial_tu-X_H(u))=0$.
+The continuous section is periodic and smooth in the interior.
+With the geometry and coordinates fixed, for every $\mu<1$ choose
+$\epsilon>0$ within the coordinate radius and constants $C_k>0$ before
+choosing a cylinder or a solution with $|\xi|<\epsilon$.
+Write $b(s)^2=\int_0^1|\xi(t,s)|^2\,dt$. On $[0,N]$ the bound
+at $1\leq s\leq N-1$ is
+\[
+ |D^k\xi(t,s)|\le C_k\big(e^{-\mu d s} b(0)
+             +e^{-\mu d(N-s)} b(N)\big).
+\]
+On either half-cylinder retain only its finite boundary term at distance
+at least one. The three specializations and \texttt{decay\_of\_analysis}
+are proved from the specified estimates and spectral package. The latter
+selects the same actual gap for all lengths and orders.
+
+\paragraph{Interior estimate.}
+For (C.11.10)--(C.11.14), both $u$ and $u+\xi$ take values in the open
+unit ball and satisfy $v_x+j(v)v_y=0$. A fixed finite jet bound for
+$j,u$ determines the threshold. For each $k$ a finite, possibly larger
+jet bound determines a uniform multiple of $\|\xi\|_{L^2}$ bounding
+$|D^k\xi|$ at the centre. Neither bound uses derivatives of $\xi$ as
+input. The printed (C.11.10) places $(0,0)$ at a corner of $[0,1]^2$,
+where the interior cutoffs on p.~191 do not apply. We take the interior
+version requested here, using $(1/2,1/2)$ as the translated origin,
+and prove that this point is interior. A corner estimate would fail even
+for $u=0$ and a small fixed multiple of $\exp(-m(1-i)(x+iy))$,
+whose corner value is fixed while its $L^2$ norm tends to zero.
+
+\paragraph{Remaining obligations.}
+The spectral, coordinate existence, nonlinear decay and interior
+estimates are stated for later proof. The analytic route is the
+differential inequality for $b^2$ of (C.11.5)--(C.11.9), comparison on
+intervals, and local elliptic bootstrapping using (C.11.17).
+The parent Fredholm package can use the conjunction directly.
+Applications to specific gluing trajectories remain for AN07.

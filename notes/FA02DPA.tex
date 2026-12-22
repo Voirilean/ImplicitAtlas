@@ -1,0 +1,39 @@
+\section*{FA02DPA: adjacent products in a tensor word}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+pp.~53--54, Definitions 7.1.4 and 7.1.7, equations (7.1.1), (7.1.3)--(7.1.6).
+
+The target \texttt{Targets.FA02DPA} checks
+\texttt{FModule.elemStep\_prod\_adjacent}, proved in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiamond.ProdProd.Adjacent.Main}.
+Consider the two ways to multiply factors $i,i+1,i+2$ of a word of
+length $n+2$, with a specified common target of length $n$.
+Here $i$ is an index in $\{0,\ldots,n-1\}$. It records the first of
+the three factors even if several breakpoints have the same value.
+
+First, \texttt{Adjacent.contract\_adjacent} proves the square for four
+positioned contractions on words of triples. Induct on $n$.
+For $n=0$ there is no index. For $i=n-1$ the final three entries form
+the square of \texttt{contract\_adjacent\_last}, which uses the
+associativity of the given products with the prefix in place, including
+the initial monoidal unit. Otherwise \texttt{contract\_suffix} separates
+the final factor in all four contractions. In each branch the composite
+has the form
+\[
+ (f\otimes e_1)\,;\,(g\otimes e_2)
+   =(f\,;\,g)\otimes(e_1\,;\,e_2),
+\]
+where $e_1,e_2$ transport the final factor along equalities.
+The induction hypothesis identifies the first components and
+transitivity of equality transport identifies the second components.
+
+For the actual coarsenings choose $n=m(w)$ and take the last operation
+of the right branch to specify $i$. The three slot hypotheses give
+the other slots $i,i,i+1$ in their respective words.
+Use \texttt{elemStep\_prod} and \texttt{slice\_of\_product} to transport
+the four specified products to these word lengths. The transports
+through each intermediate word compose with the following product,
+leaving the same source transport on both branches. Apply the word
+square. The argument retains the cut and the intermediate generator
+of every product. It allows zero-dimensional factors and coinciding
+faces and uses neither symmetry nor strict associativity.

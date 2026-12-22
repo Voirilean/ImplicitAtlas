@@ -1,0 +1,73 @@
+\section*{GA04. Regular lifts and local projection models}
+The declarations in \texttt{ImplicitAtlas.Specs.Full.GA.Atlas} implement
+Pardon, arXiv:1309.2370v6, Definitions 3.1.1, 3.1.3, and 3.2.1,
+pp.\ 31--33. The tests in \texttt{Targets.GA04} use
+\texttt{Atlas.boundary}, \texttt{Atlas.cover}, and \texttt{Atlas.lifts}.
+All declarations below are in \texttt{ImplicitAtlas.Full.GA}.
+
+\paragraph{Topological data.}
+Write $I\subseteq J$ for finite subsets of the arbitrary label set.
+GA01 supplies the group and representation products, GA02 the equivariant
+thickenings, maps and invariant closed boundary sets, and GA03 the orbit
+footprints and graph compatibilities (including the boundary equation).
+The base identification $b:X\to X_\varnothing$ is a homeomorphism.
+The boundary $b^{-1}(\partial X_\varnothing)$ is closed by continuity.
+The lift conditions apply precisely to pairs $\psi_{IJ}(y)=x$
+with $x\in X_I^{\rm reg}$. Then $y$ is regular and any stabilizer element
+in $\ker(\Gamma_J\to\Gamma_I)$ is the identity. No other stabilizers
+are excluded. Each regular locus is open.
+The sets $V_I$ of \texttt{Atlas.regularImage} cover $X$ by (x).
+They are open because the regular part of the zero set is relatively
+open, the orbit footprint is open, $U_{\varnothing I}$ is open,
+and $b$ is continuous.
+
+\paragraph{Local models.}
+Put $k=d+\dim E_I$. In \texttt{LocalProjection} an interior lift has a
+partial homeomorphism to an open subset of
+$\mathbb R^k\times E_{J\setminus I}$ with source disjoint from the boundary.
+At a boundary lift the model is
+$([0,\infty)\times\mathbb R^{k-1})\times E_{J\setminus I}$,
+and membership in the marked boundary is equivalent to vanishing of
+the first coordinate throughout the chart. In both cases the last
+projection equals the actual map $s_{J\setminus I}$.
+The source can be shrunk into the open regular locus and, at interior
+points, away from the closed boundary. We retain the vector space
+$E_{J\setminus I}$ rather than choosing bases. Integer equalities specify
+the Euclidean dimension. Applying the lift condition to $\psi_{II}$
+gives $k\geq0$ at regular points and $k\geq1$ at regular boundary points
+(\texttt{Atlas.regular\_dimension}). This also justifies the natural
+dimension of the smooth model wherever a chart is needed.
+
+\paragraph{Optional smooth data.}
+For empty marked boundaries, \texttt{Atlas.SmoothStructure} equips each
+regular locus with a smooth manifold structure and asks for smooth
+actions and full obstruction maps. The simultaneous product coordinates
+in \texttt{Atlas.SmoothFootAt} express (iii) and (iv) of Definition 3.1.3.
+An open neighbourhood in the larger regular locus maps diffeomorphically
+onto an open subset of $X_I^{\rm reg}\times E_{J\setminus I}$.
+The last coordinate is the added map. On the zero slice the first is
+$\psi_{IJ}$ itself, so projection there is a local diffeomorphism.
+Conversely, in smooth submersion coordinates $(u,v)$ one may shrink
+the zero slice to a diffeomorphism $u\mapsto\psi_{IJ}(u,0)$ and use
+$(\psi_{IJ}(u,0),v)$ on a smaller product neighbourhood.
+No smooth data enter the topological atlas or its boundary restriction.
+
+\paragraph{Comparison with D01.}
+\texttt{ofTrivial} takes the original chart spaces, coordinates and
+footprint homeomorphisms with singleton groups and empty boundaries.
+The orbit criterion follows from injectivity. The half-space alternative
+is impossible and \texttt{Trivial.projection\_iff} identifies the Euclidean
+alternative with D01 by the dimension formula for finite real products.
+The original graphs therefore supply compatibility and regular lifting,
+and the original cover pulls back along the same base homeomorphism.
+The boundary and open regular images can be used by GA05 without choosing
+a section of any orbit map.
+
+\paragraph{Regular cover lemmas.}
+In \texttt{ImplicitAtlas.Impl.Full.GA.Atlas.Cover},
+\texttt{mem\_boundary\_regularImage} rewrites
+$\partial X\cap V_I$ as the image of regular boundary zeros by applying
+Definition 3.2.1 (i) to the graph from $I$ to $\varnothing$.
+The lemma \texttt{finite\_regular\_cover} uses compactness of $X$ to
+extract a finite subcover from the open cover of Definition 3.1.1 (x).
+It does not yet restrict or reindex the atlas.

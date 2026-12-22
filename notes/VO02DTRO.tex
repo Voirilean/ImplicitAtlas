@@ -1,0 +1,93 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\title{VO02DTRO: Pardon Def.~4.1.3, (A.6.3) \\ Boundary edge orientation line and orbit independence}
+\author{Voirilean card implicit-atlas:VO02DTRO (PROOF)}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Target declarations}
+File \texttt{src/ImplicitAtlas/Impl/Full/GA/BoundaryExact/EdgeOrbit.lean}, namespace
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact}:
+\begin{itemize}
+  \item \texttt{edgeLine A h R I y : HA.pointH R y (regDim A I - 1) ≃ₗ[R] chartLine (boundaryAtlas A h) I y R} --- the body is the \texttt{by}-term of the target, verbatim;
+  \item \texttt{viaEdge A h O Obd e eb x I y p : O.fiber x.val ≃ₗ[R] Obd.fiber x} --- the body is the \texttt{show}/\texttt{by}-term of the target, verbatim;
+  \item \texttt{edgeOrbit A h O Obd e he eb heb x I y z p q : viaEdge … y p = viaEdge … z q}.
+\end{itemize}
+Reference: B. Pardon, \texttt{arXiv:1309.2370v6}, Def.~4.1.3 (p.~35), (A.6.3) (p.~39), and the appendix discussion on p.~126: an orientation of a boundary hypersurface is transported along the ``edge'' (the intersection of two boundary hypersurfaces) and this transport is independent of the chosen chart/lift of the base point.
+
+\section*{The edge line (\texttt{edgeLine}, Def.~4.1.3)}
+Fix an atlas $A$, a boundary restriction $h$, a chart index set $I$ and a regular point
+$y = \langle \langle u, hu\rangle, hy\rangle$ of the boundary atlas $B = \partial A$ (so $u\in A.\mathrm{reg}\,I$ and
+$hu : u\in A.\mathrm{bd}\,I$).  The point $y$ is also a \emph{boundary-regular} point
+$\langle\langle u,hu\rangle, hy\rangle : \mathrm{BoundaryRegular}\,A\,I$ of $A$, i.e.\ a regular point of $A$ together with a
+witness that it lies on the boundary.  Interchanging the two witnesses gives the \emph{edge swap}
+\[
+  \mathrm{edgeSwap} : \mathrm{BoundaryRegular}\,A\,I \;\simeq_{\mathrm{top}}\; B.\mathrm{Regular}\,I,\qquad
+  \langle\langle u,hu\rangle,hy\rangle \mapsto \langle\langle u,hy\rangle, hu\rangle .
+\]
+This is the identity on the underlying point of $X$ and only reorders the two memberships, hence a homeomorphism
+(\texttt{edgeSwap}, \texttt{edgeSwapMap}); it maps the complement of a point to the complement of the image point
+(\texttt{edgeSwap\_mapsTo}).  The \textbf{edge line} is the induced map on point homology in degree
+$\mathrm{regDim}\,A\,I - 1$:
+\[
+  \mathrm{edgeLine}\,y \;=\; \mathrm{HA.pointHomeomorph}\;(\mathrm{edgeSwap})\;\langle\langle u,hu\rangle,hy\rangle\;(\mathrm{regDim}\,A\,I-1),
+\]
+followed on both sides by the chart-line identifications of Def.~4.1.3 (\texttt{chartLine\_of\_bd} of the ambient atlas at
+the boundary point, and \texttt{chartLine\_of\_bd} of the boundary atlas at $y$); this is exactly the \texttt{by}-term of the
+target, so the target example holds by \texttt{rfl}.  Lemma \texttt{edgeLine\_apply} evaluates it on elements and
+\texttt{regDim\_boundaryAtlas} identifies the degree with $\mathrm{regDim}\,B\,I$.
+
+\section*{Naturality of the edge line (key lemma)}
+Let $g\in\Gamma(\partial A, I)$ and $u' = g\cdot u$, $hu' : u'\in\mathrm{bd}\,I$, $hy' : \dots$ the images; write
+$y' = \langle\langle u',hu'\rangle,hy'\rangle = B.\mathrm{regularAct}\,I\,g\,y$.  The diagram of Def.~4.1.3 commutes:
+\[
+  \mathrm{edgeLine}\,y' \circ \mathrm{boundaryTransport}\,g \;=\; \mathrm{chartTransport}\,(B.\mathrm{regCont}\,I\,g)\circ \mathrm{edgeLine}\,y
+  \qquad(\texttt{edgeLine\_naturality}).
+\]
+Here $\mathrm{boundaryTransport}\,g$ is the transport on the boundary line by the boundary continuation
+$\mathrm{bdCont}\,g:\langle u,hu\rangle\mapsto\langle g\cdot u, g\cdot hu\rangle$, and
+$\mathrm{chartTransport}$ is the transport on chart lines (predeclared in HA/GA).  The proof reduces both sides to
+\emph{point maps} (\texttt{HA.pointMap} of a continuous map mapping the punctured complement into itself):
+\begin{enumerate}
+  \item \texttt{edgeMapPt} (the swap on point homology, before the chart-line casts) satisfies
+        $\mathrm{edgeMapPt}\,y' \circ \mathrm{pointMap}(\mathrm{bdCont}\,g) \circ \mathrm{pointMap}(\mathrm{edgeSwap}) \;=\;
+        \mathrm{pointMap}(\mathrm{regCont}\,g) \circ \mathrm{edgeMapPt}\,y$ pointwise
+        (\texttt{edgeMapPt\_naturality\_core}).  This is a three-step calculation using the functoriality of point maps
+        (\texttt{pointMap\_comp\_apply'}) and the commutation \texttt{edgeSwap\_comp}:
+        $\mathrm{regCont}\,g\circ\mathrm{edgeSwap} = \mathrm{edgeSwap}\circ\mathrm{bdCont}\,g$.
+  \item The chart-line casts are \texttt{eqToHom}'s along \texttt{chartLine\_of\_bd}; the transport lemmas of the
+        \texttt{PointMap} section (\texttt{eqToHom\_mpr}, \texttt{eqToHom\_symm\_mpr}, \texttt{eqToHom\_eq\_cast},
+        \texttt{mpr\_eqToHom2}) convert between the element casts produced by \texttt{Eq.mpr} and the
+        \texttt{eqToHom} forms, and \texttt{HA.pointMap\_deg'} transports along the equality of degrees.
+\end{enumerate}
+No freeness of the automorphism group of a chart is used: the statement is an equality of linear equivalences, and all
+manipulations are pointwise computations with \texttt{ext}.
+
+\section*{Orbit independence (\texttt{edgeOrbit}, (A.6.3))}
+Let $x\in\partial A$ and let $y, z\in B.\mathrm{Regular}\,I$ be two lifts of the base point, witnessed by feet
+$p : \mathrm{Foot}\,(\partial A).\mathrm{transitions}\,\emptyset\,I\,y\,(\partial A.\mathrm{base}\,x)$ and
+$q$ for $z$.  Each foot carries a chart index $i$ and group elements $j,k$, and \texttt{Foot.fibre} produces a group element
+$g\in\Gamma(\partial A,I)$ with $z = B.\mathrm{regularAct}\,I\,g\,y$.  Writing both transports out
+(\texttt{viaEdge} $= e^{-1}\circ(\mathrm{arrowCongr}\,\mathrm{id}\,\mathrm{edgeLine})\circ e$ and the analogous one for
+$z$ through the boundary identification $e_b$), the goal becomes an equality of elements of $\mathrm{Obd.fiber}\,x$ after
+applying the linear equivalence $e_b$ at $z$; by injectivity it suffices to compare the values on an observation line
+element $w$.  Two ingredients finish the proof:
+\begin{itemize}
+  \item the equivariance of the identifications (\texttt{CompatibleIdentification} = sheaf condition $\wedge$ equivariant
+        $\wedge$ normal compatibility): $e_b$ at the moved point commutes with the observation-line action
+        $\mathrm{obsLineAction}\,g$, and $e$ commutes with $\mathrm{obsLineAction}\,g$ along $hf$;
+  \item the naturality of $\mathrm{edgeLine}$ from the previous section, applied to the lift $y$ and $g$.
+\end{itemize}
+The remaining occurrence of $\mathrm{obsLineAction}\,g$ is absorbed by its inverse using
+$\mathrm{obsLineAction\_mul}$, $\mathrm{obsLineAction\_one}$ and $\mathrm{mul\_inv\_cancel}$
+(\texttt{hinv}, \texttt{key}, \texttt{hfin}).  Again, no freeness assumption on the chart automorphism group is needed: the
+group element is only used through its action and its inverse.
+
+\section*{Verification}
+The file compiles under the project's toolchain with the target options
+(\texttt{maxHeartbeats 2500000}, \texttt{synthInstance.maxHeartbeats 1000000}); the targets are discharged by
+\texttt{rfl} for the two definitions and by the explicit proof for \texttt{edgeOrbit}.  No \texttt{sorry},
+\texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by} or \texttt{unsafe} occurs.
+\end{document}

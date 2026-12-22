@@ -1,0 +1,85 @@
+\section*{EL05SM: the unique local intersection of a transversely marked section and its order}
+
+\paragraph{Sources.}
+J.~Pardon, \emph{Universally counting curves in Calabi--Yau threefolds} (arXiv:1309.2370v6), Appendix~B.1,
+(B.1.5)--(B.1.7), pp.~137--138 (the moving intersection points $x_i(u,e)$, ``unique continuous functions
+defined in a neighbourhood of $(u_0,e_0)$ which coincide with $x_i^0$ at $(u_0,e_0)$'', the order
+$(k-\ell)p>2$ and the highly differentiable dependence), and B.4, p.~142 and p.~144 (Sobolev sections on the
+normalization, continuous representatives, the norm on cores).  Lean side: \texttt{NormalizedSobolev}
+(\texttt{TransverseInterior}, \texttt{MovingIntersectionGerm}, \texttt{NormalizedClasses}, \texttt{RealizesSectionNorm},
+\texttt{SectionEvaluationExists}) and \texttt{SobolevBundle} (\texttt{IsPointValue}, \texttt{evaluationOrder},
+\texttt{ExpTransportData}, \texttt{IsMovingIntersection}, \texttt{IsMovingIntersectionUnique}).
+
+\paragraph{What is defined and proved (file \texttt{Specs/Full/EL/SectionMovingIntersection.lean}).}
+\begin{itemize}
+\item \texttt{sectionValueAt} $S\,T\,k\,p\,a\,y\,\xi$: the value at the chart point $y$ of the chart $a$ of a class $\xi$ of the
+ \emph{actual quotient} \texttt{NormalizedClasses}: the common \texttt{IsPointValue} (value of a continuous
+ representative of the local expression $s_a$ on an open neighbourhood inside the chart target) of all representatives $s$ of
+ $\xi$; junk value $0$ if no such common value exists.  It is not a pointwise evaluation of arbitrary representatives.
+\item \texttt{sectionLocalMap} $E\,u_0\,a$: $(\xi,y)\mapsto \exp_{u_0(y)}\bigl(\xi(y)\bigr)$, i.e.\ the local expression in the chart $a$
+ of $\exp_{u_0}\xi$ (the Banach chart of Pardon (B.5.4)), with $\xi(y)=$ \texttt{sectionValueAt}.
+\item Proved: \texttt{isPointValue\_unique} (two continuous functions that agree a.e.\ on an open set agree: uniqueness of point
+ values), \texttt{isPointValue\_of\_sameSectionAE} (independence of the representative),
+ \texttt{sectionValueAt\_eq} (the value of the class of $s$ is the continuous value whenever $s$ has one),
+ \texttt{evaluationOrder\_max\_one\_of\_pos} (for $\ell\ge1$ the order $\max(1,\ell)$ is the order $\ell$) and
+ \texttt{evaluationOrder\_max\_one\_zero} (for $\ell=0$ the order is $(k-1)p>2$, $1<p$: $C^1$ control is needed to keep transversality).
+\end{itemize}
+
+\paragraph{The statements to be proved (not assumed).}
+\texttt{SectionMovingAnalysis} is the transparent, parameter-free conjunction
+\texttt{ParametricImplicitIntersection} $\wedge$ \texttt{SobolevMovingIntersection}; it is neither an axiom nor a structure field.
+\texttt{sectionMovingAnalysis\_spec} is the projection onto the first conjunct (exactly the statement of the target
+\texttt{EL05SM}); \texttt{sectionMovingAnalysis\_sobolev} the projection onto the second.
+
+\emph{(A) \texttt{ParametricImplicitIntersection}.}  For all finite $\iota$ (\texttt{Type}), all complete normed real spaces $W$
+(\texttt{Type}), all $\ell\in\mathbb N$, all $u:W\to\mathbb R^2\to\mathbb R^\iota$, all $D\subseteq\mathbb R^\iota$, $w\in W$,
+$z\in\mathbb R^2$, every open $V\ni z$: if $(b,y)\mapsto u_b(y)$ is $C^{\max(1,\ell)}$ at $(w,z)$ and
+\texttt{TransverseInterior} $(u_w)\,D\,z\,\max(1,\ell)$ (that is: $u_w(z)\in D$, $D$ is near $u_w(z)$ the zero set of a $C^{\max(1,\ell)}$
+submersion $g:N\to\mathbb R^2$, $u_w$ is differentiable at $z$, and $\operatorname{range}du_w(z)+T^{\mathrm{true}}_{u_w(z)}D=\mathbb R^\iota$ for the
+\emph{true} tangent space, the span of the tangent cone), then \texttt{MovingIntersectionGerm} $u\,D\,w\,z\,V\,\ell$ holds: there are an open
+$\Omega\ni w$ and $x:W\to\mathbb R^2$, continuous on $\Omega$ and $C^\ell$ on $\Omega$, $x(w)=z$, $x(\Omega)\subseteq V$, $u_b(x(b))\in D$,
+$u_b$ differentiable and transverse to $D$ at $x(b)$ for $b\in\Omega$, an open $V'\ni z$, $V'\subseteq V$ with $x(\Omega)\subseteq V'$ and
+$u_b(y)\in D$, $y\in V'$ $\Rightarrow y=x(b)$ ($b\in\Omega$), and the germ uniqueness among functions continuous at $w$.
+\emph{Proof sketch (to be formalized).}  True tangent space $=\ker dg$ on $D\cap N$; transversality gives that $\partial_y(g\circ u)(w,z)$ is an
+invertible $2\times2$ matrix; the inverse function theorem (this is where completeness of $W$ and $C^{\max(1,\ell)}$ with $\max(1,\ell)\ge1$ enter) for
+$(b,y)\mapsto(b,g(u_b(y)))$ gives $x$ of class $C^{\max(1,\ell)}$ and the product neighbourhood $\Omega\times V'$ with uniqueness; openness of
+differentiability and of invertibility of $\partial_y(g\circ u)$ gives transversality along $x$.
+
+\emph{(B) \texttt{SobolevMovingIntersection}.}  For all \texttt{Surf, A, $\iota$} (\texttt{Type}) with $A$ and $\iota$ finite (finite atlas, finite-rank real
+fibre; this covers the primitive Type~0 surfaces and bubbles, necks and ends given by charts), all chart systems $S$ and bundle cocycles $T$, all
+$k\in\mathbb N$, $q\in\mathbb R$, all normed-space structures on \texttt{NormalizedClasses} $S\,T\,k\,(\text{ofReal }q)$ satisfying
+\texttt{RealizesSectionNorm} (this is a universal quantification over specified structures, not an existence assumption; non-vacuity is
+\texttt{SectionBanachExists}, a separate statement), all $\ell$ with \texttt{evaluationOrder} $k\ (\max 1\,\ell)\ q$ (i.e.\ $1<q$, $2<(k-\max(1,\ell))q$), and all
+charts $a$:
+\begin{enumerate}
+\item for every $y$ in the core, \texttt{SectionEvaluationExists} at $(\text{chart }a)^{-1}y$ (the bounded linear evaluation of the continuous
+ representative exists and is unique);
+\item $(\xi,y)\mapsto\xi(y)$ is \emph{jointly} $C^{\max(1,\ell)}$ on $\text{NormalizedClasses}\times\text{core}_a$ (the joint differentiability is part of the
+ statement, not a consequence taken for granted);
+\item for every \texttt{ExpTransportData} $E$ with regularity $\ge\max(1,\ell)$, every $u_0\in W^{k,q}(\tilde C,X)$ (\texttt{IsSobolevMapFamily}) whose chart
+ expression $u_{0,a}$ is $C^{\max(1,\ell)}$ at $y_0\in\text{core}_a$ with \texttt{TransverseInterior} $(u_{0,a})\,D\,y_0\,\max(1,\ell)$, and every open $V\ni y_0$, $V\subseteq\text{core}_a$:
+ \texttt{MovingIntersectionGerm} \texttt{(sectionLocalMap}~\dots\texttt{)}~$D\ 0\ y_0\ V\ \ell$.  The base point of the Banach chart is the zero class
+ ($\exp_{u_0}0=u_0$).
+\end{enumerate}
+The intersection point is never a parameter: its existence, local uniqueness and the order of differentiability are the conclusions.
+Avoidance of the nodes is obtained by choosing $V$ inside the cores and disjoint from the preimages of the nodes in the chart; the conclusion
+$x(\Omega)\subseteq V$ then places the intersection points in the smooth locus; transversality and the interior point of the codimension-two submanifold
+are part of \texttt{TransverseInterior} and are preserved by the conclusion of \texttt{IsMovingIntersection}.
+\emph{Proof sketch (to be formalized).}  (1)--(2) are the Sobolev embedding with the interior estimate
+\texttt{InteriorChartEstimate} (EL01, $(k-\ell)p>2$) on compact subsets of the core and the fact that the evaluation $C^{r}\times U\to\mathbb R$,
+$(f,y)\mapsto f(y)$, is $C^r$; (3) is the composition of $\exp$ (on the open set \texttt{expDom}, which contains $(u_{0,a}(y_0),0)$) with the $C^{\max(1,\ell)}$ map
+$(\xi,y)\mapsto(u_{0,a}(y),\xi(y))$, followed by (A) for $W=\text{NormalizedClasses}$, which is complete by \texttt{RealizesSectionNorm}.
+Note that the local map at $\xi=0$ equals $u_{0,a}$ since $\exp_x0=x$ and the zero class has the zero representative.
+
+\paragraph{Orders.}  For $\ell=0$ the transversality needs $C^1$ control of the evaluation, hence $(k-1)p>2$; for $\ell\ge1$ the order is $(k-\ell)p>2$;
+both are the single hypothesis \texttt{evaluationOrder} $k\ (\max 1\,\ell)\ q$, with the two reductions proved in the file.
+
+\paragraph{Hypotheses and quantifiers, summarized.}
+Universal over $\iota$, $W$ (with \texttt{CompleteSpace}), $\ell$, $u$, $D$, $w$, $z$, $V$ in (A); universal over \texttt{Surf, A, $\iota$, S, T, k, q}, the normed structure,
+$\ell$, $a$, $E$, $u_0$, $D$, $y_0$, $V$ in (B).  The only hypotheses are those listed; $1\le r$ is built into \texttt{IsEmbeddedSubmanifoldAt}.
+Not proved: both conjuncts (this is a SPEC card; the analytic proofs are later cards), existence of the Banach structure on the quotient
+(\texttt{SectionBanachExists}), the identification of the true tangent space with $\ker dg$, the Sobolev embedding with joint dependence,
+and the analytic definition of the evaluation order on all of $\tilde C$ (only on the cores, as in the norm).  Nothing here is assumed as an axiom,
+structure field or arbitrary predicate; no empty type or arbitrary isomorphism is used.
+
+\paragraph{Dependencies.}  \texttt{ImplicitAtlas.Specs.Full.EL.NormalizedSobolev} (and through it \texttt{SobolevBundle}); no \texttt{Targets} import.

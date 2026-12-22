@@ -1,0 +1,45 @@
+\section*{VA03EG --- tensor products under reverse grading}
+\texttt{Targets.VA03EG} is realized by
+\texttt{ImplicitAtlas.Full.VA.adjoin\_regraded\_product} in
+\texttt{ImplicitAtlas.Impl.Full.VA.RegradedExteriorProduct}.
+The auxiliary declarations below belong to \texttt{RegradedPairing} in the same namespace.
+
+\paragraph{Convention.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles}, v6,
+Remark 4.2.2 and Definitions 4.2.4--5, 4.2.7, pp.~35--37,
+uses the chain product in (4.2.13) with the second factor in reversed grading.
+The main term of (4.2.4) has shift $m=d+\dim E_A$, while the new
+vector factor of (4.2.3) has shift $n=\dim E_{A'\setminus A}$
+after reversal. The boundary cone in (4.2.5) is handled separately.
+Here $m,n$ are arbitrary integers and $k=m+n$.
+We use the given chain pairing $P_{p,q}$ with the Leibniz formula
+$\partial P(x,y)=P(\partial x,y)+(-1)^pP(x,\partial y)$,
+omitting the corresponding summand on either axis.
+No formula about the simplex subdivision is assumed beyond these explicit pairing hypotheses.
+
+\paragraph{Construction.}
+Write $i=m-p$ and $j=n-q$. On a pure tensor from that summand put
+\[
+ F(x\otimes y)=(-1)^{mj}P_{p,q}(x,y)
+ \quad\text{in degree }i+j=k-(p+q).
+\]
+The component identifications use the regrading isomorphisms.
+The sign is $+1$ at $j=0$. It is separate from any signs used in the
+construction of $P$ itself. The first boundary keeps $j$ unchanged.
+For the second boundary the tensor differential contributes $(-1)^i$,
+and \texttt{sign\_change} proves
+\[
+ (-1)^i(-1)^{m(j+1)}=(-1)^{mj}(-1)^p
+\]
+since the exponents differ by $2(m-p)$. The proof in \texttt{build}
+uses this identity and treats $p=0$, $q=0$ and the origin explicitly.
+Negative chain degrees vanish by \texttt{HA.regrade\_isZero\_of\_lt}.
+
+\paragraph{Determination and functoriality.}
+The linear map \texttt{total} is obtained from the direct sum of tensor products.
+The formula \texttt{total\_in} determines every component by
+\texttt{onGenerators} and \texttt{components}.
+Given chain maps $f,g,h$ with $hP(x,y)=Q(fx,gy)$ in all bidegrees,
+\texttt{natural} proves the corresponding square for the regraded cochain
+maps. The same scalar appears on each side. This proves the algebraic
+step of (4.2.13) without assuming the remaining geometric constructions.

@@ -1,0 +1,43 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D26: 全局虚上链紧集预层\\ \small (\texttt{ImplicitAtlas/Specs/VirtualCochains.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：Definition~4.2.6，公式 (4.2.9)–(4.2.10)（p.~36）：对紧集 $K\subseteq X$，
+\[
+C^\bullet_{\mathrm{vir}}(K;\mathcal A):=\mathop{\mathrm{hocolim}}_{I\subseteq J\subseteq\mathcal A}C^\bullet_{\mathrm{vir}}(K;\mathcal A)_{IJ},
+\]
+其中 hocolim 为 Definition~A.7.2（公式 (A.7.1)，p.~128）在 $2^{\mathcal A}$ 上的同伦余极限，结构映射为 $(\#\Gamma_{J\setminus J'})^{-1}$ 乘 (4.2.8)；论文指出 $K\mapsto C^\bullet_{\mathrm{vir}}(K;\mathcal A)$ 是 K-预层的复形。本卡只取：固定有限、无边界、覆盖群平凡的图册 $\mathcal A$（故归一化因子 $(\#\Gamma)^{-1}=1$），$C^\bullet_{\mathrm{vir}}(K;\mathcal A)_{IJ}$ 为 D16 的 \texttt{partialVirtual A I J}，同伦图为 D20 的 \texttt{virtualDiagram A K}，同伦余极限为 D25 的整数总复形 \texttt{barTotal}。仅处理不含 $\mathrm{rel}\,\partial$ 的版本（没有边界）。
+
+\section*{定义约定（Lean 名称）}
+\begin{itemize}
+\item \texttt{HomDiagramMap F G}：同伦图（D21，\texttt{HomDiagram}）之间的态射，分量 $F_{s,t}\to G_{s,t}$ 为链映射，并与结构映射可交换（\texttt{naturality}）；\texttt{HomDiagramMap.id}、\texttt{HomDiagramMap.comp}。\texttt{φ.term σ} 为链 $\sigma$ 的因子 $\mathrm{barTerm}\,F\,\sigma\to\mathrm{barTerm}\,G\,\sigma$ 上的分量（取 $\sigma_0,\sigma_p$ 处的映射）。
+\item \texttt{barColumnMap φ p a}：第 $p$ 列内部次数 $a$ 上，按链的直和因子作用（\texttt{DirectSum.toModule}，\texttt{barColumnMap\_in}）。
+\item \texttt{barGradedMap φ q}：总次数 $q$ 的模块 \texttt{BarGraded F q}$=\bigoplus_p$\texttt{BarColumn F p (q+p)} 之间的映射，按列作用；\texttt{barTotalMap φ : barTotal F ⟶ barTotal G} 为整体链映射。
+\item \texttt{virtualRes A K L h}（$L\subseteq K$）：同伦图态射 \texttt{virtualDiagram A K ⟶ virtualDiagram A L}，分量取 D16 预层 \texttt{partialVirtual A I J} 的限制映射，自然性即 D20 的 \texttt{partialTransition\_res}。
+\item \texttt{virtualCochains A : KPresheaf X}：\texttt{obj K = barTotal (virtualDiagram A K)}，\texttt{res K L h = barTotalMap (virtualRes A K L h)}。
+\end{itemize}
+
+\section*{良定义性与证明}
+\begin{enumerate}
+\item \textbf{链映射。}\texttt{barTotalMap} 须与总微分 $d=\partial_h+\partial_v$ 交换。
+ \begin{itemize}
+ \item 与内部微分交换（\texttt{barColumnMap\_internal}，进而 \texttt{barGradedMap\_ver}）：分量为链映射（\texttt{HomologicalComplex.Hom.comm}，逐元素形式 \texttt{cochainHom\_comm}）；符号 $(-1)^p$ 只依赖列号 $p$，不受影响。
+ \item 与水平边界交换（\texttt{barColumnMap\_horizontal}，进而 \texttt{barGradedMap\_hor}）：水平边界为面映射 \texttt{barFaceMap} 的交替和，而 \texttt{barFaceMap} 即同伦图的结构映射，故由 \texttt{naturality} 得 \texttt{barFaceMap\_natural}；次数等式 $q+(p+1)=q+1+p$ 的转型由 \texttt{barColumnMap\_barHStep} 处理（\texttt{subst}）。
+ \item 合并得 \texttt{barGradedMap\_d}，再由 \texttt{CochainComplex.of\_d}（D25 \texttt{barTotal\_d}）化为 \texttt{HomologicalComplex.Hom.comm'}。
+ \end{itemize}
+\item \textbf{函子性。}\texttt{barTotalMap\_id}、\texttt{barTotalMap\_comp}：先按因子证明列映射满足恒等与复合（\texttt{barColumnMap\_id}、\texttt{barColumnMap\_comp}），再按列得到总次数层面的结论，最后用 \texttt{HomologicalComplex.hom\_ext}。
+\item \textbf{预层公理。}\texttt{res\_id}：\texttt{virtualRes A K K} 的各分量由 \texttt{partialVirtual} 的 \texttt{res\_id} 化为恒等，故等于 \texttt{HomDiagramMap.id}（\texttt{HomDiagramMap.ext'}），由 \texttt{barTotalMap\_id} 得 $\mathrm{id}$。\texttt{res\_comp}：同理用 \texttt{partialVirtual} 的 \texttt{res\_comp} 与 \texttt{barTotalMap\_comp}。空紧集允许（\texttt{KSet} 不要求非空）。
+\item \textbf{显式公式。}\texttt{virtualCochains\_res}：对链 $\sigma$ 的因子 $x\in(\mathrm{partialVirtual}\ \sigma_0\,\sigma_p).\mathrm{obj}\,K$（内部次数 $q+p$），限制映射在直和中把 $x$ 送到该因子在 $L$ 上的限制 $\mathrm{res}_{K,L}(x)$，即锁定目标的 \texttt{verify\_d26\_obj}（\texttt{rfl}）与 \texttt{verify\_d26\_res}。
+\end{enumerate}
+
+\section*{Lean 对应}
+\texttt{HomDiagramMap}, \texttt{virtualRes}, \texttt{virtualCochains}, \texttt{virtualCochains\_res}（锁定目标 \texttt{Targets/D26.lean} 的 \texttt{verify\_d26\_obj}、\texttt{verify\_d26\_res}），以及辅助 \texttt{HomDiagramMap.id}, \texttt{HomDiagramMap.comp}, \texttt{HomDiagramMap.ext'}, \texttt{HomDiagramMap.term}, \texttt{cochainHom\_comm}, \texttt{barColumnMap}, \texttt{barColumnMap\_in}, \texttt{barColumnMap\_internal}, \texttt{barFaceMap\_natural}, \texttt{barColumnMap\_horizontal}, \texttt{barColumnMap\_barHStep}, \texttt{barGradedMap}, \texttt{barGradedMap\_in}, \texttt{barGradedMap\_hor}, \texttt{barGradedMap\_ver}, \texttt{barGradedMap\_d}, \texttt{barTotalMap}, \texttt{barColumnMap\_id}, \texttt{barColumnMap\_comp}, \texttt{barGradedMap\_id}, \texttt{barGradedMap\_comp}, \texttt{barTotalMap\_id}, \texttt{barTotalMap\_comp}。
+
+\section*{适用范围}
+固定的有限图册，无边界，覆盖群平凡（论文中的 $(\#\Gamma_{J\setminus J'})^{-1}$ 恒为 $1$，故结构映射即 D20 的 \texttt{partialTransition}），定向系数取常值有理系数（与 D16 一致）；同伦图的指标集为 $\iota$ 的有限子集按包含排序。\emph{不}断言（留后续任务）：局部可定向性、MV 下降、紧集上的连续性、纯性（purity）、与奇异链的比较、含边界版本 $C^\bullet_{\mathrm{vir}}(K\ \mathrm{rel}\ \partial;\mathcal A)$、典范映射 (4.2.11)–(4.2.12)，以及任何拟同构结论。\texttt{virtualCochains} 只是一个 \texttt{KPresheaf}，不证明它是同伦 K-层或纯预层。
+\end{document}

@@ -1,0 +1,73 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\title{AN07B $\cdot$ Pardon B.11.1 / C.11.1 $\cdot$ 颈部衰减、渐近算子与连接圆柱衰减}
+\date{2026-12-22}
+\begin{document}
+\maketitle
+
+\section{文件与依赖}
+\begin{itemize}
+\item \texttt{src/ImplicitAtlas/Specs/Full/AN/NeckDecay.lean}（命名空间 \texttt{ImplicitAtlas.Full.AN}）：B.11.1、C.11.1、B.11.5/C.11.3 的定义与待证 \texttt{Prop}（不含证明，不含 \texttt{sorry}）。
+\item \texttt{src/ImplicitAtlas/Impl/Full/AN/NeckDecay/Basic.lean}：计算级引理（$J_{\mathrm{std}}$ 的等距性、渐近算子的实线性、\texttt{cylinderBound} 的对称/非负、衰减谓词的常数放大）。
+\item 与 AN07A 的衔接：\texttt{cylinderBound} $\mu\,\delta\,s\,N\,l\,r=e^{-\mu\delta s}l+e^{-\mu\delta(N-s)}r$（\texttt{GluingChart.lean}）直接用作 C.11.1 (b) 的方括号；加权范数用 AN03 的 \texttt{neckDistance}、\texttt{weightedIntegrand}。
+\end{itemize}
+
+\section{B.11.1 颈部衰减（Pardon v6 pp.155--163）}
+论文 Prop.\ B.11.1：$\forall\mu<1\ \exists\epsilon>0$，若 $J$ 是 $B^{2n}(1)\subseteq\mathbb R^{2n}$ 上的光滑几乎复结构且 $\|J-J_{\mathrm{std}}\|_{C^2}\le\epsilon$（关于 $g_{\mathrm{std}}$），则存在仅依赖 $\|J\|_{C^k}$ 的 $c_k<\infty$：任意 $J$-全纯 $u:[-R,R]\times S^1\to B^{2n}(1)$，若 $\int_{\partial[-R,R]\times S^1}\|du/dt\|^2dt<\epsilon$，则对 $|s|\le R-1$
+\[
+ \|D^ku(s,t)\|\le c_k e^{\mu(|s|-R)}\Big(\int_{\partial}\|du/dt\|^2\Big)^{1/2}.\tag{B.11.2}
+\]
+\begin{itemize}
+\item \texttt{NeckTarget n} $:=\mathbb R^n\times\mathbb R^n$；\texttt{Jstd n} 为标准复结构 $(x_1,x_2)\mapsto(-x_2,x_1)$。
+\item \texttt{ACStructureNear n J $\epsilon$}：$J^2=-\mathrm{id}$、$C^\infty$、在开单位球上逐点 $\|Jx-J_{\mathrm{std}}\|\le\epsilon$、$\|D^1J(x)\|\le\epsilon$、$\|D^2J(x)\|\le\epsilon$。因 $J_{\mathrm{std}}$ 线性（导数为零），这正是 $\|J-J_{\mathrm{std}}\|_{C^2}\le\epsilon$，不强不弱。
+\item \texttt{neckBoundaryEnergy n u R} $:=\int_{\{-R,R\}\times S^1}\|u_t\|^2dt$，即 (B.11.1) 左端。
+\item \texttt{IsHolomorphicNeck n J u}：$u\in C^\infty$、关于 $t$ 为 $1$-周期、$|u|<1$、$u_t=J(u)u_s$（$\Leftrightarrow u_s+J(u)u_t=0$，用 $J^2=-1$）。
+\item \texttt{NeckDecayStatement n}：$\forall\mu<1\ \exists\epsilon>0\ \forall J$（ACStructureNear）$\exists c:\mathbb N\to\mathbb R\ \forall R\ u$：全纯且边界能量 $<\epsilon$ $\Rightarrow$ $\forall k\ s\ t$，$|s|\le R-1$ 时 $\|D^ku(s,t)\|\le c_k e^{\mu(|s|-R)}E_\partial(u)^{1/2}$。量词顺序与论文一致：$\epsilon$ 只依赖 $\mu$（与 $n$），对 $\|J-J_{\mathrm{std}}\|_{C^2}\le\epsilon$ 的 $J$ 一致；$c$ 可依赖 $J$（论文要求“仅依赖 $\|J\|_{C^k}$”，形式化放宽，不更强）。
+\end{itemize}
+
+\section{C.11.1 连接圆柱的衰减（Pardon v6 pp.185--191）}
+论文 Prop.\ C.11.1：$\gamma$ 为 $H$ 的非退化周期轨道，渐近线性化算子
+\[
+ A_\gamma:L^2(S^1,\gamma^*TM)\to L^2(S^1,\gamma^*TM),\qquad \xi\mapsto J\,\nabla_t\xi\quad(\nabla_t=L_{X_H},\ g=\omega(\cdot,J\cdot))\tag{C.11.1--2}
+\]
+自伴；$\delta>0$ 为其特征值绝对值的最小值（非退化 $\Rightarrow\delta>0$）。对 $|\xi(t,s)|<\epsilon$、$u=\exp_\gamma\xi$ 满足 Floer 方程的截面，$\forall\mu<1\ \exists\epsilon>0$：
+(a) $\xi$ 定义于 $S^1\times[0,\infty)$：$\|D^k\xi\|\le c_k e^{-\mu\delta s}\|\xi(\cdot,0)\|_{L^2}$，$s\ge1$ (C.11.3)；$S^1\times(-\infty,0]$ 对称；
+(b) $\xi$ 定义于 $S^1\times[0,N]$：$\|D^k\xi\|\le c_k[e^{-\mu\delta s}\|\xi(\cdot,0)\|_{L^2}+e^{-\mu\delta(N-s)}\|\xi(\cdot,N)\|_{L^2}]$，$1\le s\le N-1$。
+证明（Salamon）把方程改写为指数坐标下的
+$\partial_s\xi+J\partial_t\xi+A(\xi)\partial_t\xi+Q(\xi)=0$ (C.11.4)，$A(0)=0$、$Q(0)=0$、$Q'(0,\cdot)=0$，并且只用这些性质与 $J\partial_t$ 自伴、$\|J\partial_t\xi\|_2\ge\delta\|\xi\|_2$（p.189，(C.11.5)--(C.11.9)）。
+\begin{itemize}
+\item \texttt{asymptoticOperator J $\Gamma$ $\xi$} $:=t\mapsto J(t)(\dot\xi(t)+\Gamma(t)\xi(t))$：$\nabla_t=\partial_t+\Gamma(t)$ 在平凡化下的系数 $\Gamma$ 对应 $L_{X_H}$。
+\item \texttt{asymptoticGap J $\Gamma$} $:=\inf\{\|A_\gamma\xi\|_{L^2}\mid\xi$ 光滑周期，$\|\xi\|_{L^2}=1\}$。对自伴算子，光滑周期截面在定义域中稠密，该下确界等于特征值绝对值的最小值，即论文的 $\delta$（一般算子下它是最小奇异值，本卡只在自伴前提下使用）。
+\item \texttt{NonDegenerate J $\Gamma$}：$A_\gamma\xi=0\Rightarrow\xi=0$。
+\item \texttt{covariantDerivative} $\nabla_t\xi=\partial_t\xi+\Gamma(t)\xi$（$fderiv$ 取 $(1,0)$ 方向）；\texttt{ConnectingCylinderEquation J $\Gamma$ A Q $\xi$} 即 (C.11.4)；\texttt{ConnectingCylinderData A Q}：$A,Q$ 光滑、关于 $t$ 周期、$A(t,s,0)=0$、$Q(t,s,0)=0$、$DQ(t,s)(0)=0$。
+\item \texttt{HasHalfLineDecay $\xi$ $\mu$ $\delta$ $k$ $c$}：(a) 的 $s\ge1$；\texttt{HasNegativeHalfLineDecay}：$s\le-1$，速率 $e^{-\mu\delta|s|}$；\texttt{HasIntervalDecay $\xi$ $\mu$ $\delta$ $k$ $c$ $N$}：(b)，方括号用 AN07A 的 \texttt{cylinderBound} $\mu\,\delta\,s\,N\,l\,r$。
+\item \texttt{ConnectingCylinderDecay V}：$J,\Gamma$ 周期、$C^\infty$；$A_\gamma$ 在 $L^2(S^1,V)$ 上自伴（论文中是结论，此处为前提）；$0<\delta=$\texttt{asymptoticGap}；$\forall A\,Q$（Data）$\forall\mu<1\ \exists\epsilon>0\ \exists c_k$：(a)、(a$'$)、(b)。常数 $c_k$ 对三种情形公共（论文的 $c_k$ 取最大即可）。
+\item \textbf{相对拆卡草稿的两处对齐修正}：
+(i) \emph{量化顺序}：草稿为 $\exists\epsilon\ \forall A\,Q$（$\epsilon$ 对 $A,Q$ 一致），比论文强且不成立：取 $\Gamma=0$、$A=0$、$Q(t,s,\xi)=2\pi\epsilon_0\sin(2\pi t)\,\psi(|\xi|^2/\epsilon_0^2)\,Jv$（$\psi(0)=\psi'(0)=0$，$\psi(1)=1$），则 $\xi(t,s)\equiv\epsilon_0\cos(2\pi t)v$ 是 $S^1\times[0,\infty)$ 上 $|\xi|=\epsilon_0$ 的驻定解却不衰减，故 $\epsilon$ 必须依赖 $Q$；论文中 $A,Q$ 由几何数据固定，$\epsilon$ 自然依赖它们。已改为 $\forall A\,Q\ \forall\mu<1\ \exists\epsilon\ \exists c$。
+(ii) \emph{自伴性}：草稿仅假设 $0<\texttt{asymptoticGap}$，但取常值 $J$、$\Gamma=\lambda\,\mathrm{id}$ 时 $A_\gamma=J(\partial_t+\lambda)$ 的最小奇异值为 $|\lambda|>0$，而 $\xi(t,s)=\rho(s)v+\sigma(s)Jv$（$\rho'=\lambda\sigma$，$\sigma'=-\lambda\rho$）是 (C.11.4)（$A=Q=0$）在 $S^1\times[0,\infty)$ 上模长常数的有界解，不衰减；论文的证明用到 $J\partial_t$ 自伴（p.189）。已加入与 \texttt{AsymptoticGapPositive} 同形的自伴前提以及 $J,\Gamma$ 光滑。相应地为 \texttt{ConnectingCylinderDecay} 加入 \texttt{[InnerProductSpace ℝ V]}（目标文件中 \texttt{ConnectingCylinderDecay ℝ} 不受影响）。
+\item \texttt{AsymptoticGapPositive}：$V$ 内积、有限维，$J^2=-1$、$J,\Gamma$ 光滑周期、$A_\gamma$ 自伴 $\Rightarrow$ \texttt{NonDegenerate} $\Rightarrow 0<\texttt{asymptoticGap}$（对应 C.11.1 “$\delta$ 为正，因为轨道非退化”）。
+\end{itemize}
+
+\section{B.11.5 / C.11.3：图形收敛与加权范数收敛}
+B.11.5 的证明（p.162--163）先由 Gromov--Schwarz 与椭圆 bootstrap 得到节点之外 $u_i\to u$ 的 $C^\infty$ 收敛，从而找到 $M$，再在颈部 $[0,6S]\times S^1$ 上应用 B.11.1 得 $\|\xi_i\|_{k,2,\delta}\to0$（利用 $\delta<1$）。
+\begin{itemize}
+\item \texttt{neckWeightedNormSq k $\delta$ S $\xi$}：$\int_{S^1}\int_0^{6S}\sum_{j\le k}|D^j\xi|^2e^{2\delta\,d(0,S;s)}$（AN03 的 \texttt{neckDistance 0 S}、\texttt{weightedIntegrand}）。
+\item \texttt{WeightedNormConvergence $\xi$ S k $\delta$}：$S_i\to\infty$ 且 $\forall k'\le k$ 加权范数平方 $\to0$。
+\item \texttt{GraphConvergence $\xi$ S}：$S_i\to\infty$ 且 $\forall k\,M$，$\sup_{s\in[M,\,6S_i-M]}\|D^k\xi_i\|\to0$（离开端点的 $C^\infty$ 收敛）。
+\item \texttt{NeckDecayBridgesConvergence}：$\forall n$，由 \texttt{NeckDecayStatement n}：对 $\epsilon>0$、ACStructureNear 的 $J$、$\mu<1$，任意 $u_i:[-3S_i,3S_i]\times S^1\to B^{2n}(1)$（$S_i\to\infty$、$J$-全纯颈部、$E_\partial(u_i,3S_i)\to0$）与 $0<\delta\le\mu$，平移到 $[0,6S_i]$ 的校正 $p\mapsto u_i(p_1+3S_i,p_2)$ 满足 \texttt{WeightedNormConvergence}。这是 p.162--163 “we may apply Proposition B.11.1 to conclude $\|\xi_i\|_{k,2,\delta}\to0$” 的形式化，$\delta\le\mu$ 对应 “$\delta<1$”；图形收敛在此不是前提，而是在 B.11.5 中导出边界能量衰减的来源（见 Lean 文档注释）。
+\end{itemize}
+
+\section{待证命题（留给后续 PROOF 卡）}
+\begin{enumerate}
+\item \texttt{NeckDecayStatement n}（B.11.1；经 B.11.2 $W^{1,2}$ 指数衰减、B.11.3 $W^{1,2}$ 控制 $W^{1,\infty}$、B.11.4 $W^{1,\infty}$ 控制 $W^{k,p}$）。
+\item \texttt{AsymptoticGapPositive}（C.11.1：自伴一阶椭圆算子核平凡 $\Rightarrow$ 谱离开零）。
+\item \texttt{ConnectingCylinderDecay V}（C.11.1；框架 (C.11.5)--(C.11.9)：$f(s)=\|\xi(s)\|_2^2$ 满足 $f''\ge(1-o(1))4\delta^2f$，$o(1)$ 由 $\epsilon$ 控制）。
+\item \texttt{NeckDecayBridgesConvergence}（B.11.5/C.11.3 的颈部步骤）。
+\end{enumerate}
+
+\section{Impl：Basic.lean}
+\texttt{Jstd\_comp\_Jstd}、\texttt{Jstd\_norm}（等距）、\texttt{Jstd\_ball}；\texttt{asymptoticOperator\_add}、\texttt{asymptoticOperator\_const\_smul}、\texttt{asymptoticOperator\_zero}（$A_\gamma$ 实线性）；\texttt{cylinderBound\_symm}、\texttt{cylinderBound\_nonneg}、\texttt{cylinderBound\_zero}、\texttt{cylinderL2Norm\_nonneg}、\texttt{neckBoundaryEnergy\_nonneg}；\texttt{HasHalfLineDecay.mono}、\texttt{HasNegativeHalfLineDecay.mono}、\texttt{HasIntervalDecay.mono}（常数放大）。
+
+Mathlib 4.16 注意事项：\texttt{deriv\_const} 的第一个显式参数是 $x:\mathbb K$（$c$ 为隐式），须写 \texttt{deriv\_const (c := (0 : V)) (𝕜 := ℝ) t}；\texttt{open MeasureTheory} 下 \texttt{map\_smul} 歧义，用 \texttt{\_root\_.map\_smul}；simp 不能透过 \texttt{Pi.instSMul} 匹配 $(c\bullet\xi)\,t$，需先用 \texttt{have}/\texttt{show} 给出 lambda 形式再 \texttt{rw}。
+\end{document}

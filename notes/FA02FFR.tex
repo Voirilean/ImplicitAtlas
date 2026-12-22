@@ -1,0 +1,34 @@
+\section*{FA02FFR: Naturality of consecutive regrouping}
+The statement checked in \texttt{Targets.FA02FFR} is
+\texttt{FModule.face\_regroup} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Face.Regroup.Main}.
+See J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+pp.~53--54, Definitions 7.1.4 and 7.1.7, equations (7.1.2)--(7.1.7).
+
+Write $T_n X$ for the left-associated tensor word on $X_0,\ldots,X_{n-1}$
+with initial unit. For a nondecreasing cut function $p$ with $p(0)=0$,
+put $X[i]=T_{p(i+1)-p(i)}(k\mapsto X_{p(i)+k})$.
+For component maps $g_j:X_j\to Y_j$ let $g[i]$ denote the analogous interval
+map. The canonical regrouping $G_X:T_{p(n)}X\to T_n(X[-])$ satisfies
+\[
+ G_Y\circ T_{p(n)}g=T_n(g[-])\circ G_X.
+\]
+First split off one interval of length $r$. At $r=0$ the desired identity is
+naturality of the inverse right unitor. Appending an entry tensors the
+previous split with its identity and applies the associator. Bifunctoriality,
+the induction hypothesis and associator naturality give
+\texttt{TensorBlocks.split\_natural}. Splitting off the final interval
+and applying induction to its prefix now gives
+\texttt{TensorBlocks.group\_natural}. Length changes are transported
+explicitly using \texttt{prefixMap\_cast}.
+
+For the inner face (7.1.2), the source and target words have the same
+number of factors. Transport the component maps to their actual tensor
+entries using \texttt{tensorFamMap\_congr}. The equality of the two cut
+functions then identifies each interval, including the required transport
+on its source. Only entries below the word length are used.
+This proves the regrouping square preceding the blockwise applications of
+(7.1.6). The argument does not interchange factors, assume strictness,
+or cancel a composition map. Equal geometric breakpoints and zero-dimensional
+factors are allowed.

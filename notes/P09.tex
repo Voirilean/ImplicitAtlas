@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Card P09: Pardon \S2.3.4, (2.3.13)--(2.3.16 --- pushforward on the two-chart cone}
+
+\paragraph{Paper.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370, \S2.3.4 ``Virtual fundamental class from two charts'' (pp.~21--23).
+
+For the two-chart implicit atlas $A=\{\alpha,\beta\}$, Pardon forms the mapping cone of the chain map (2.3.12)
+\[
+C_\bullet(U_{\alpha,\alpha\beta}\times E_\beta,\cdot)\oplus
+C_\bullet(E_\alpha\times U_{\beta,\alpha\beta},\cdot)
+\longrightarrow
+C_\bullet(X_\alpha\times E_\beta,\cdot)\oplus
+C_\bullet(Y_{\alpha\beta},\cdot)\oplus
+C_\bullet(E_\alpha\times X_\beta,\cdot),
+\]
+whose components are pushforward along the maps of spaces (with appropriate signs)
+\begin{align}
+U_{\alpha,\alpha\beta}\times E_\beta &\hookrightarrow X_\alpha\times E_\beta, &&(2.3.13)\\
+U_{\alpha,\alpha\beta}\times E_\beta &\hookrightarrow Y_{\alpha\beta}\quad(\text{isomorphism onto the }t=1\text{ fiber}), &&(2.3.14)\\
+E_\alpha\times U_{\beta,\alpha\beta} &\hookrightarrow Y_{\alpha\beta}\quad(\text{isomorphism onto the }t=0\text{ fiber}), &&(2.3.15)\\
+E_\alpha\times U_{\beta,\alpha\beta} &\hookrightarrow E_\alpha\times X_\beta. &&(2.3.16)
+\end{align}
+On p.~23 he then observes that there is an \emph{evident map} from the mapping cone of (2.3.12) to $C_\bullet(E_\alpha\oplus E_\beta,\,E_\alpha\oplus E_\beta\setminus 0)$, ``namely pushforward on the three factors on the right hand side and zero on the left hand side''. This pushforward formula of the two-chart cone is exactly what card P09 formalizes.
+
+\paragraph{Formalization.} In \texttt{Specs/PhaseOne.lean} the arrow (2.3.12) with components (2.3.13)--(2.3.16) is
+\[
+\texttt{pairArrow}\;A \;=\; (\texttt{chainRegrade}(\texttt{pairShift}\;A)).\texttt{map}\big(\texttt{twoArrow}\;(\texttt{pairCoord}\;A\;\texttt{false})\;(\texttt{pairCoord}\;A\;\texttt{true})\;(\texttt{pairP}\;A)\;(\texttt{pairQ}\;A)\;(\texttt{pairU}\;A)\;(\texttt{pairV}\;A)\;(\texttt{pairHU}\;A)\;(\texttt{pairHV}\;A)\big).
+\]
+The evident map of p.~23 is \texttt{atlasTwoPush} $A:\texttt{atlasTwoCone}\;A\to\texttt{relativeChains}\,\{w\neq 0\}$, and the triple pushforward on the right-hand factors is \texttt{twoProjection}, which by card D13 equals
+$\texttt{biprod.desc}\,(\texttt{obsPush}\;p)\,(\texttt{biprod.desc}\,(\texttt{obsPush}\;(\texttt{obstruction}\;f\;g))\,(\texttt{obsPush}\;q))$.
+The predicate \texttt{PairPushFormula} $A$ is the conjunction
+\begin{align}
+\texttt{mappingCone.inr}(\texttt{pairArrow}\;A) \gg \texttt{atlasTwoPush}\;A &= (\texttt{chainRegrade}(\texttt{pairShift}\;A)).\texttt{map}(\texttt{twoProjection}\dots),\label{eq:right}\\
+(\texttt{mappingCone.inl}(\texttt{pairArrow}\;A)).\texttt{comp}\big(\texttt{ofHom}(\texttt{atlasTwoPush}\;A)\big) &= 0,\label{eq:left}
+\end{align}
+i.e.\ pushforward on the shifted summand (the three right-hand factors of (2.3.12)) and zero on the unshifted summand (the two left-hand factors of (2.3.12)).
+
+\paragraph{Proof.} Card D38 (\texttt{verify\_d38\_push}) shows that \texttt{atlasTwoPush} $A$ is \emph{definitionally} the abstract two-chart push:
+\[
+\texttt{atlasTwoPush}\;A \;=\; \texttt{twoConePush}\;(\texttt{pairCoord}\;A\;\texttt{false})\;(\texttt{pairCoord}\;A\;\texttt{true})\;(\texttt{pairP}\;A)\;(\texttt{pairQ}\;A)\;(\texttt{pairU}\;A)\;(\texttt{pairV}\;A)\;(\texttt{pairHU}\;A)\;(\texttt{pairHV}\;A)\;(\texttt{pairShift}\;A),
+\]
+proved by \texttt{rfl}. The lemmas \texttt{twoConePush\_right} and \texttt{twoConePush\_left} of \texttt{Specs/TwoChartCone.lean} state \eqref{eq:right} and \eqref{eq:left} verbatim for \texttt{twoConePush}. Hence
+\[
+\texttt{pairPushFormula}\;A\;\_ := \langle\, \texttt{twoConePush\_right}\dots,\; \texttt{twoConePush\_left}\dots \,\rangle .
+\]
+Since \texttt{pairArrow} and \texttt{pairShift} are \texttt{abbrev}s and the D38 identification is \texttt{rfl}, no rewriting is needed: the anonymous constructor typechecks by definitional equality (file \texttt{Impl/PhaseOne/Pair/Support/Push/Result.lean}).
+
+The hypothesis \texttt{h : Proto A} (Def.~2.1.1 as stipulated at the start of \S2.3) is not used: the pushforward formula is a definitional identity and holds for every atlas $A$. This is consistent with Pardon, who constructs the evident map for any two-chart atlas without the ``proto'' condition; that condition enters only through compactly supported restrictions in \S2.3.5, which belong to the sibling card P05.
+
+\paragraph{Alignment.} No lemma stronger than the paper is proven: \eqref{eq:right}--\eqref{eq:left} is exactly the ``evident map'' of p.~23, with the components (2.3.13)--(2.3.16) already fixed by \texttt{twoArrow} (card D13). Out of scope here (owned by P05): the supported version of (2.3.12) over compact $K$ (\texttt{SupportedCone}) and the comparison (2.3.17).
+\end{document}

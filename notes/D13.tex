@@ -1,0 +1,83 @@
+\section*{D13. The signed arrow of two charts and cancellation after projection}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, \S 2.3.4, (2.3.12)--(2.3.16),
+pp.~22--23. The Lean declarations are in
+\texttt{ImplicitAtlas.Specs.TwoChartArrow}; they reuse D04--D06
+(\texttt{doubleDeformation}, \texttt{obstruction}, \texttt{atOne},
+\texttt{atZero}, \texttt{relativeChains}, \texttt{relativeMap},
+\texttt{obsLeg}, \texttt{obsPush} and \texttt{obsTriangle}).
+
+\paragraph{Data.}
+Let $f:Z\to\mathbb R^a$ and $g:Z\to\mathbb R^b$ be continuous on the overlap
+$Z$. Let $D=D(f,g)$ be the deformation space of D04 and
+$\mathrm{ob}:D\to\mathbb R^a\times\mathbb R^b$ its obstruction projection.
+Let $p:L\to\mathbb R^a\times\mathbb R^b$ and
+$q:R\to\mathbb R^a\times\mathbb R^b$ be the obstruction projections of the two
+outer product spaces. Let
+\[
+ u:\{g=0\}\times\mathbb R^b\to L,\qquad v:\mathbb R^a\times\{f=0\}\to R
+\]
+be the continuous maps of (2.3.13) and (2.3.16). The only compatibility
+used is
+\[
+ p\circ u=\mathrm{ob}\circ \mathrm{atOne},\qquad
+ q\circ v=\mathrm{ob}\circ \mathrm{atZero}.
+\]
+These are hypotheses \texttt{hu}, \texttt{hv}. We do not infer an embedding of
+the fibres into $L$, $R$, nor any duality, from them.
+
+\paragraph{Definitions.}
+For $h:Y\to W$ put $A_h=\{y\mid h(y)\ne0\}$ and write $C(Y,A_h)$ for the
+relative chains of D05. We use \texttt{relativeChains} throughout, so the
+support is the zero fibre.
+\begin{itemize}
+\item \texttt{oneOuter}$=u_*:C(\{g=0\}\times\mathbb R^b,A_{\mathrm{ob}\circ\mathrm{atOne}})\to C(L,A_p)$.
+\item \texttt{zeroOuter}$=v_*:C(\mathbb R^a\times\{f=0\},A_{\mathrm{ob}\circ\mathrm{atZero}})\to C(R,A_q)$.
+\item \texttt{twoArrow}, from the sum of the two endpoint relative chain
+complexes to the sum $C(L,A_p)\oplus C(D,A_{\mathrm{ob}})\oplus C(R,A_q)$,
+is the matrix
+\[
+ \begin{pmatrix} u_* & 0\\ -\,\mathrm{atOne}_* & \mathrm{atZero}_*\\ 0 & -\,v_*\end{pmatrix},
+\]
+with columns $(+,-,0)$ and $(0,+,-)$. Here $\mathrm{atOne}_*$ and
+$\mathrm{atZero}_*$ are \texttt{obsLeg} along \texttt{obstruction}.
+\item \texttt{twoProjection}$=(p_*\;\mathrm{ob}_*\;q_*)$ is the row of
+\texttt{obsPush} maps into $C(\mathbb R^a\times\mathbb R^b,\{w\ne0\})$.
+\end{itemize}
+We do not yet introduce the degree shift or the mapping cone of (2.3.12).
+
+\paragraph{Well-definedness.}
+The map $u$ takes $A_{\mathrm{ob}\circ\mathrm{atOne}}$ into $A_p$: if
+$p(u(x))=0$, then $\mathrm{ob}(\mathrm{atOne}(x))=p(u(x))=0$ by \texttt{hu}.
+Hence \texttt{oneOuter} is \texttt{relativeMap} of a map of pairs. The same
+argument with \texttt{hv} applies to \texttt{zeroOuter}. The entries of the
+matrix have the stated source and target objects, so the two biproduct
+descriptions type check without casts. Source and target of
+\texttt{twoProjection} are the target of \texttt{twoArrow} and a single object.
+
+\paragraph{Cancellation.}
+Two auxiliary facts are proved in the same file.
+\texttt{relativeMap\_comp} says $k_*j_*=(k\circ j)_*$ for maps of pairs; it is
+obtained by precomposing with the epimorphism from absolute chains and
+using \texttt{relativeMap\_comm} three times as in \texttt{obsTriangle}.
+\texttt{relativeMap\_congr} says $j_*=k_*$ if $j=k$.
+
+Then
+\[
+ u_*\,p_*=(p\circ u)_*=(\mathrm{ob}\circ\mathrm{atOne})_*
+ =\mathrm{atOne}_*\,\mathrm{ob}_*,
+\]
+where the last step is \texttt{obsTriangle}. This is \texttt{oneOuter\_obsPush}.
+Similarly \texttt{zeroOuter\_obsPush} proves $v_*q_*=\mathrm{atZero}_*\mathrm{ob}_*$.
+For \texttt{twoArrow\_projection} test on the two summands of the source.
+The first column goes to $u_*p_*-\mathrm{atOne}_*\mathrm{ob}_*+0\cdot q_*=0$.
+The second goes to $0\cdot p_*+\mathrm{atZero}_*\mathrm{ob}_*-v_*q_*=0$.
+In Lean this uses \texttt{biprod.hom\_ext'}, \texttt{biprod.lift\_desc} and
+\texttt{Preadditive.neg\_comp}.
+
+\paragraph{Scope.}
+The statement is for arbitrary continuous $f,g,p,q,u,v$ satisfying \texttt{hu},
+\texttt{hv}, with rational relative singular chains. No smoothness, transversality,
+orientation or compactness hypothesis enters. The statement says only that two
+legs with the same composite to $\mathbb R^a\times\mathbb R^b$ cancel;
+it does not assert that the cone is acyclic or that any map is a quasi-isomorphism.

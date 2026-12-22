@@ -1,0 +1,104 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+
+\title{EQ06：S$^1$-MF-集合、主丛、链复形与向前/混合/对角乘积的形式化陈述}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）\S 8.7.2：Definition 8.7.8、Definition 8.7.9、公式 (8.7.6)--(8.7.11) 与 Lemma 8.7.10（pp.~84--86）。
+
+本卡是\emph{设计与陈述卡}：它把上述定义与引理的\emph{陈述}写成可核对的 Lean 定义，并证明若干与定义直接相关、与路线无关的小引理。Lemma 8.7.10 本身只以 \texttt{Prop} 陈述（\texttt{CircleSaturatedComparison}），\textbf{没有被证明，也没有被当作假设}。
+
+\section{依赖}
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+内容 & 文件 & 来源\\
+\hline
+\texttt{Rotation}、\texttt{IsPrincipalBundle}、\texttt{BorelSpace}、\texttt{borelProjection}、\texttt{borelEquivHomology}、\texttt{gysinHomologyMap}、\texttt{singHomology} & \texttt{Specs/Full/EQ/BorelDress} & 依赖卡 EQ01\\
+\texttt{PLCellsData}、\texttt{FaceIndex}、\texttt{MFSet}、\texttt{MFGen}、\texttt{mfChain}、\texttt{mfDiff}、\texttt{mfPush}、\texttt{mfHomology}、\texttt{BoundaryFilling}、\texttt{IsCellsIso}、\texttt{simplexCells} & \texttt{Specs/Full/EQ/ManifoldFaces} & 依赖卡 EQ05\\
+\hline
+\end{tabular}
+\end{center}
+
+名字都在命名空间 \texttt{ImplicitAtlas.Full.EQ} 下。
+
+\section{对象与设计决定}
+
+\subsection{拉回方块与生成元（8.7.6）--(8.7.7）}
+
+\begin{itemize}
+\item \texttt{principalPullback p g}：纤维积 $N\times_B E=\{(n,e)\mid g(n)=p(e)\}$。
+\item \texttt{principalGenerator m a b c f}：映射 $f:M\to X\times E$ 连续，第二分量等于 (8.7.6) 给定的 $c:M\to E$，并且对 $S^1$ 作用等变（$M$ 上用 $m$，$X$ 上用 $a$，$E$ 上用 $b$，目标取对角作用）。这三条字面上就是目标签名所要求的 \texttt{Iff.rfl}。
+\item 度数：\texttt{diagonalProductDegree p q $=p+q+1$}（(8.7.10)），\texttt{mixedProductDegree p q $=p+q$}（(8.7.9)），\texttt{forgetDegree p $=p+1$}（(8.7.8)）。
+\end{itemize}
+
+\subsection{主丛 \texttt{PLBundle}}
+
+$(BS^1)_Y$ 和 $(ES^1)_Y$ 是紧多面体的递增并，取余极限拓扑（\texttt{PolyExhaustion}，\texttt{IsColimitTopology}）。\texttt{PLBundle.Valid} 要求：两个分层都合法；\texttt{IsPrincipalBundle}；$(ES^1)_n$ 是 $(BS^1)_n$ 的原像；投影在每一层是 PL 映射；$S^1$ 的作用在每一层（以 \texttt{circlePerimeter} 给出的标准 PL 结构）是 PL 映射。\textbf{不要求} $(ES^1)_Y$ 可缩：可缩性只出现在饱和性定义中（Def.~8.7.9）。
+
+对角乘积丛 \texttt{PLBundle.diag}（总空间 $E\times E'$，对角作用）的底空间是 Borel 商 \texttt{BorelSpace}；它的多面体分层（商的 PL 结构）不是典范的，所以作为\emph{数据} \texttt{Bexh} 传入，而不是用选择凭空取出。
+
+\subsection{\texttt{CircleStructure}：S$^1$-MF-集合的结构}
+
+对每个 $i$ 给：PL 胞腔流形 $N_i$（\texttt{Nobj}），面的嵌入 \texttt{Nincl}，$M_i$ 的层与 $N_i$ 的层之间的保序同构 $\sigma_i$，$M_i$ 上的 $S^1$ 作用 \texttt{rotM}，映射 $c_i:M_i\to E$、$q_i:M_i\to N_i$、$g_i:N_i\to B$。$N_i$ 的面按 $M_i$ 的面拉回，因此 $\{N_i\}$ 本身是一个 \texttt{FaceIndex}（\texttt{Nface}）。\texttt{CircleStructure.Valid} 逐条要求：\texttt{Nface} 合法且面严格传递；$c_i,g_i,q_i$ 是 PL 映射；$(q_i,c_i)$ 是到纤维积 $N_i\times_{B}E$ 的同胚（即 (8.7.6) 是拉回方块）；$M_i$ 的层是 $N_i$ 的层的拉回（\texttt{strat} 经 $\sigma_i$ 对应），且 $\dim M_i^{s}=\dim N_i^{\sigma_i s}+1$；作用对 $c_i$ 等变、沿 $q_i$ 的纤维；与面的嵌入、$c$、$q$ 相容。\texttt{CircleMFSet} 把 MF-集合 $M_Y$ 与 \texttt{CircleStructure} 捆在一起；\texttt{CircleMFSet.forget} 取出 $M_Y$（另一个遗忘函子取出 $N_Y$ 即 \texttt{Nface}）。
+
+\textbf{与实例相关的技术说明。} $(M.\mathrm{prod}\ M').\mathrm{space}$ 可以被 Lean 化简为 $M.\mathrm{space}\times M'.\mathrm{space}$，类型类综合会因此选到\emph{乘积拓扑}而不是 \texttt{PLCellsData.topology}。所以：(i) \texttt{Impl/.../ProdAction} 里用 \texttt{@Rotation.mk} 显式地构造作用 \texttt{prodTrivialLeftRotation}；(ii) Spec 中把需要反复使用的构造包成通用 helper（\texttt{CircleStructure.act}、\texttt{CircleStructure.IsGenerator}），以免在乘积实例处重新综合。
+
+\subsection{链复形 $C^{S^1,Y}_\bullet(X)$}
+
+\begin{itemize}
+\item \texttt{CGen}：生成元 $(i,f)$，$f$ 是 \texttt{principalGenerator}，度数 $\dim N_i$；\texttt{COr}：$N_i$ 的定向模；\texttt{cChain}：直和。
+\item 边界 \texttt{cDiff} 由 $N_i$ 的面按 \texttt{cFaceOr} 与限制 \texttt{cDiffGen} 逐生成元给出；\texttt{cCycles}、\texttt{cBoundaries}、\texttt{cHomology} 是循环、边界、同调。
+\end{itemize}
+
+\subsection{向前遗忘映射 (8.7.8)}
+
+\texttt{IsBundleOrientation}（以及 \texttt{IsLocalAngle}）刻画 $M_i$ 的定向与 $N_i$ 的定向及纤维角之间的关系。\textbf{定向约定}（文献没有给出，故在此固定并记录）：先写底空间坐标，再写纤维角。\texttt{forgetGen}：若 $\dim M_i=n+1$（对合法的 S$^1$-MF-集合总成立，见下），把生成元 $(i,f)$ 送到 $(i,\mathrm{pr}_1\circ f)$，定向模映射由丛定向诱导；否则为零。\texttt{forgetMap} 是直和上的线性映射。\texttt{ForgetIsChainMap} 是它为链映射的\emph{陈述}（\texttt{Prop}，未证明）。
+
+\subsection{混合乘积 (8.7.9) 与对角乘积 (8.7.10)}
+
+\begin{itemize}
+\item 混合乘积：$Y$ 是 MF-集合，$(Y',\ldots)$ 是 S$^1$-MF-集合；\texttt{mixStructure} 构造 $M_i\times M'_j$，$S^1$ 通过 \texttt{prodTrivialLeftRotation} 只作用在第二个因子上，$N$ 取 $M_i\times N'_j$；\texttt{mixGen}、\texttt{mixMap} 的度数为 $p+q$。
+\item 对角乘积：商 $N_{(i,j)}=(M_i\times M'_j)/S^1$ 及其 PL 结构是 \texttt{CircleStructure}（以 \texttt{PLBundle.diag} 为丛）\texttt{Z} 的\emph{数据}；\texttt{CircleStructure.IsDiagonalProduct} 要求 \texttt{Z} 上的作用是对角作用、$c$ 是 $c_i\times c'_j$；\texttt{IsDiagonalOrientation}（带 \texttt{Bexh} 参数）由 $N_i,N'_j$ 的定向经丛定向、积定向、再经丛定向确定商的定向；\texttt{diagGen}、\texttt{diagMap} 的度数是 $p+q+1$。
+\end{itemize}
+
+\subsection{态射、饱和性与单形模型}
+
+\begin{itemize}
+\item \texttt{CircleHom}、\texttt{CircleHom.Valid}、\texttt{cPush}：S$^1$-MF-集合之间保持 (8.7.6) 的态射及其链推前；\texttt{IsInducedCircleHomologyMap} 说明一个线性映射是由链推前诱导的同调映射。
+\item \texttt{CircleMFSet.IsSaturated}（Def.~8.7.9）：$(ES^1)_Y$ 可缩，并且任何 (8.7.11) 型的拉回图（$N$ 是 PL 胞腔流形，到 $(BS^1)_Y$ 有 PL 映射，所有正余维数的面被 $Y$ 的成员严格地填充，且与到底空间的映射相容）都同构于某个成员，同构尊重这些填充。
+\item \texttt{SimplexIndex}、\texttt{IsCircleSimplexModel}：Lemma 8.7.10 证明里的 S$^1$-单形模型 $\{\Delta^n, f:\Delta^n\to(BS^1)_Y\}$。
+\end{itemize}
+
+\subsection{Lemma 8.7.10 的陈述}
+
+\texttt{CircleSaturatedComparison}：对饱和的 $Y$、单形模型 $\Delta$ 和任意 S$^1$-空间 $X$：存在合法态射 $\Delta\to Y$；它在同调上诱导同构且与态射的选取无关；$H^{S^1,Y}_n(X)$ 与 $X\times(ES^1)_Y$ 的 Dress 模型等变同调同构（\texttt{borelEquivHomology}）；对饱和的 MF-集合 $Y'$ 和合法的 MF-态射 $M_Y\to Y'$，\texttt{forgetMap} 接 \texttt{mfPush} 在同调上给出 Gysin 映射 $\pi_!$（\texttt{gysinHomologyMap}），其中同构 $\Theta,B$ 是存在量化的。
+
+\textbf{范围说明（必读）。}(i) $M_Y$ 的遗忘像\emph{不}要求饱和，故第三条用饱和的 $Y'$ 和态射 $\varphi$ 来表达。(ii) 单形生成元与奇异单形之间的典范标准化（标准定向等）\emph{没有}被钉死，所以 $\Theta$ 和 $B$ 是存在的而不是典范给定的；这比文献的“典范同构”弱一档，文档与声明里都标出了，需要时由后续卡把标准化作为独立的接口加上。(iii) 这是 \texttt{Prop} 的陈述，没有人证明它；任何下游使用它必须把它作为\emph{可见假设}。
+
+\section{已证明的引理（Impl）}
+
+\begin{itemize}
+\item \texttt{continuous\_fst\_prodCells}、\texttt{continuous\_snd\_prodCells}：积胞腔复形到两个因子的投影连续（在 \texttt{PLCellsData.topology} 下）。\texttt{continuous\_finAppend}：\texttt{Fin.append} 作为 $\mathbb R^a\times\mathbb R^b\to\mathbb R^{a+b}$ 连续。\texttt{prodTrivialLeftRotation}：积胞腔复形上只转第二因子的 $S^1$ 作用。
+\item \texttt{principalGenerator.restrict}：生成元沿连续的等变映射 $\mathrm{incl}:M'\to M$ 且与 $c$ 相容地限制仍是生成元。\texttt{principalGenerator.diag}：两个生成元 $f,f'$ 给出对角作用下 $M\times M'$ 上的生成元 $((f_1,f'_1),(f_2,f'_2))$。\texttt{principalGenerator.mix}：连续映射 $u:M\to X$ 与生成元 $f'$ 给出 $(M\times M')$ 上（$S^1$ 在第一因子上平凡）的生成元。
+\item 度数：\texttt{diagonalProductDegree\_comm}、\texttt{diagonalProductDegree\_assoc}（对角乘积度数交换与结合）、\texttt{forgetDegree\_diagonalProductDegree}（$(p+q+1)+1=(p+1)+(q+1)$：总空间维数相加）、\texttt{diagonalProductDegree\_eq}（$p+q+1=(p+1)+(q+1)-1$）、\texttt{forgetDegree\_mixedProductDegree}（$(p+q)+1=p+(q+1)$）。
+\item \texttt{CircleMFSet.topDim\_eq}：对合法的 S$^1$-MF-集合 $\dim M_i=\dim N_i+1$。证明：$\sigma_i$ 是保序同构，所以把 $M_i$ 的最大层送到 $N_i$ 的最大层；再用 \texttt{Valid} 中的 $\dim M_i^{s}=\dim N_i^{\sigma_i s}+1$。
+\item \texttt{forgetGen\_eq}：对合法的 S$^1$-MF-集合，遗忘映射在一个生成元上取定义中的第一支。
+\end{itemize}
+
+\section{红线检查}
+
+没有 \texttt{sorry}、\texttt{admit}、新的 \texttt{axiom}、\texttt{native\_decide}、\texttt{implemented\_by}。Lemma 8.7.10 与 \texttt{ForgetIsChainMap} 都只以 \texttt{Prop} 形式出现，不作为字段、不作为假设放进任何结构。饱和性中的可缩性和填充条件只在 \texttt{IsSaturated} 里出现，没有混进 \texttt{CircleStructure.Valid}。
+
+\end{document}

@@ -1,0 +1,36 @@
+\section*{VO02DTRS-C. Restricting regular sections to the boundary}
+
+\paragraph{Source and scope.}
+Pardon, arXiv:1309.2370v6, Definition 4.1.3 (p.~35) identifies sheaves
+on the regular zero sets.  Formula (A.6.3) on p.~126 induces the
+boundary orientation map from the connecting map for a pair.
+The compact-set chain model (A.6.7) on p.~127 gives the local
+representatives used here.  This card checks preservation of regular
+sections for that map, with the transport of cycles supplied by VO02DTRS-B.
+
+\paragraph{Declarations.}
+The two examples in \texttt{Targets.VO02DTRS-C} use the declarations
+\texttt{edgeLiftZero} and \texttt{edgeRegularSection} of
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact} in the module
+\texttt{ImplicitAtlas.Impl.Full.GA.BoundaryExact.EdgeRegular}.
+The first forgets the boundary membership of the base and chart
+points. Projection to the underlying point preserves the footprint equality.
+
+\paragraph{Proof.}
+Let $L$ denote this lift and let $L(S')\subseteq S$.
+Fix $z'_0\in S'$. Regularity at $L(z'_0)$ gives a compact neighbourhood
+$K$ in the regular chart, valid for every obstruction-line argument.
+Pull it back by the closed inclusion of the regular boundary locus.
+The resulting compact set $K'$ contains the chart point of $z'_0$
+in its interior by \texttt{edgeKSet\_interior}.
+For each $w$ choose the cycle $c$ on $K$ representing $t(-)(w)$.
+By \texttt{edgeReliefCycle} its boundary component gives a cycle
+$c'$ on $K'$. For any $z'\in S'$ with chart point in $K'$,
+\texttt{mem\_edgeKSet} puts the chart point of $L(z')$ in $K$.
+The representation formula for $c'$ therefore gives
+\[
+   t'(z')(w) = \mathrm{edgeLine}_{z'}\bigl(t(L(z'))(w)\bigr).
+\]
+The same $c'$ works at every such $z'$, and $K'$ was chosen before $w$.
+This proves the local section condition without a further openness
+assumption on either set.

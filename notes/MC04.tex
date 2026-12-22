@@ -1,0 +1,73 @@
+\section*{MC04. Integral descent and the final comparison in Theorem 10.7.1}
+Pardon, arXiv:1309.2370v6, pp.~111--112, concludes the calculation by
+identifying the localized oriented rigid counts with the Morse counts
+(Lemma 10.5.3, Proposition 10.6.2 and Proposition 7.8.4). The comparison
+with ordinary homology is an external Morse theorem implicit in that
+step. Remark 10.7.2 leaves canonicity open. We make no choice-independent
+Floer comparison assertion.
+
+\paragraph{The integral map.}
+In \texttt{ImplicitAtlas.Full.MC.Comparison}, \texttt{StandardMorse}
+quantifies over compatible $J$, smooth $f$ and its Morse--Smale flow on
+a closed symplectic $M$. It requires finiteness of the critical set.
+For each finite enumeration at a common cap, \texttt{Descents}
+uses the MC02 spaces from $q$ to $p$ with $i(q)-i(p)=1$, the negative
+Hessian orientation lines and their transports. Compactness, discreteness
+and the existence of the transport system occur in the conclusion.
+The signed count uses the image of the generator at $q$ expressed at $p$.
+For a vertex of MC03, \texttt{data\_of\_agrees} proves equality of the
+rigid data under the pointwise orientation comparison. This comparison
+still requires geometry. Arbitrary point signs do not suffice.
+
+The MC03 matrix raises degree. Transposing its entries gives
+$\partial q=\sum_{i(p)=i(q)-1} n(q,p)p$.
+In \texttt{down\_square} the sum over the intermediate index equals
+the full matrix product since the other terms vanish. Boundary
+cancellation therefore gives a genuine integral chain complex
+\texttt{down} on the nonnegative degrees. \texttt{Integral} asks for
+a single chain map into \texttt{HA.singularFunctor} over $\mathbb Z$
+inducing bijections in all degrees. Its target is the unaugmented
+alternating singular complex, so \texttt{integralSingularH} includes
+ordinary $H_0$. This is the first locked example in \texttt{Targets.MC04}.
+
+\paragraph{Rational duality.}
+\texttt{Duality} specifies the evaluation of a rational cocycle on
+each integral cycle, after tensoring its homology class with $1$.
+\texttt{Rationalization} asks for the coefficient comparison
+$\mathbb Q\otimes_{\mathbb Z}H_k(X;\mathbb Z)\simeq
+\texttt{VFC.HQ}(k,X)$ natural in continuous maps.
+\texttt{hq\_model} identifies the rational singular chain model by
+definition. \texttt{rational\_of\_integral} tensors the induced
+isomorphism, composes with coefficient change, and takes its inverse
+dual. This gives $H^k_{\rm Morse}(\mathbb Q)\simeq H_k(X;\mathbb Q)^*$.
+After finite dimensionality, \texttt{chooseHomology} chooses a basis
+to identify the dual with the underlying vector space.
+\texttt{betti\_of\_comparison} sums the resulting dimension equalities.
+There is no identification of integral cohomology with integral homology.
+
+\paragraph{Grading and rank.}
+The coefficients are the actual \texttt{FA.NovikovRing} of
+Definition 7.7.2, with the spherical group of HF01, degree $2c_1$
+and action given by area. The second locked example, \texttt{cappedIndex},
+gives $i(p)+2c_1(g)$ on $(p,g)$. By \texttt{up\_single},
+\texttt{up\_square} and \texttt{up\_degree}, extension of the signed
+matrix gives a degree-one operator squaring to zero under cancellation.
+The quotient \texttt{HNov} uses all cycles modulo boundaries in the
+total module. Its degree $n$ elements have homogeneous representatives.
+In the finite product over $0\leq k\leq\dim M$, the degree $n$ piece
+uses the degree $n-k$ Novikov coefficients multiplying degree $k$ classes.
+For $\Lambda=\mathbb Q[[\pi]]$, \texttt{BaseChange} asks for graded
+$\Lambda$-module isomorphisms with the scalar extensions of rational
+Morse cohomology and of ordinary integral homology. Tensor factors put
+$\Lambda$ first for the left action. Tensoring rational spaces over
+$\mathbb Z$ here gives the same rational balancing by invertibility of
+all nonzero integers. Formula (10.7.5), \texttt{RankFormula}, asks
+for a free module of rank $\sum_{k=0}^{\dim M}\dim_{\mathbb Q} H_k(M;\mathbb Q)$.
+
+\paragraph{Remaining work.}
+The external Morse quasi-isomorphism, coherent geometric signs,
+cancellation, rationalization, evaluation duality, finite dimensionality,
+high-degree vanishing, graded base change and freeness are proof
+obligations. \texttt{Computation} keeps these comparison results on
+the conclusion side. HF08 still has to connect the localized counts
+to the chosen geometric system.

@@ -1,0 +1,35 @@
+\section*{D12. Reversing the grading of rational chains}
+In Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, \S 2.3.4, (2.3.12), p.~22,
+all five complexes in the two-chart diagram have degrees
+$C_{\dim X_{\alpha\beta}-\bullet}$. In Definition 4.2.5, (4.2.4), p.~36,
+the corresponding integer is $m=d+\dim E_A$. We isolate this common
+grading operation, with rational coefficients as in the project roadmap,
+\S\S 10.1 and 10.3.
+
+For $m\in\mathbb Z$ and a chain complex $K$ of rational vector spaces
+indexed by the natural numbers, let $F_m(K)$ have terms
+\[
+  F_m(K)^q \simeq
+  \begin{cases}
+    K_{m-q} & q\leq m,\\
+    0 & q>m.
+  \end{cases}
+\]
+In \texttt{ImplicitAtlas.Specs.ChainRegrading}, the embedding
+\texttt{chainIndex} sends $n$ to $m-n$ by integer subtraction.
+It is injective by cancellation. If $i=j+1$, then $(m-i)+1=m-j$,
+so a boundary from $i$ to $j$ has cochain degree $+1$.
+The functor \texttt{chainRegrade} extends along this embedding by zero.
+The term isomorphism \texttt{chainRegradeIso} identifies the
+differential with the original boundary by \texttt{chainRegrade\_d}.
+There is no extra sign in this identification. Functoriality preserves
+composites, and the zero-morphism instance preserves vanishing composites.
+
+For $q>m$, every $n\in\mathbb N$ satisfies $m-n\leq m<q$.
+Thus $q$ is outside the image, proving \texttt{chainRegrade\_high}.
+In particular, $K_0$ occurs at $q=m$ even when $m<0$ and is never
+duplicated by truncation. The checks in \texttt{Targets.D12} cover the
+index, the functor, recovery of each original term, and the zero range.
+This operation alone does not form the mapping cone, implement orientation
+twists or group invariants, or construct support restriction maps.

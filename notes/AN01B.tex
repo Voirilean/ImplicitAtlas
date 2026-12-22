@@ -1,0 +1,46 @@
+\section*{AN01B: target geometry}
+The examples in \texttt{Targets.AN01B} use the declarations of
+\texttt{ImplicitAtlas.Specs.Full.AN.TargetGeometry}, in the namespace
+\texttt{ImplicitAtlas.Full.AN}. References are to Pardon, arXiv:1309.2370v6.
+
+\paragraph{Smooth target and incidence.}
+In (B.1.1)--(B.1.2), p.~136, \texttt{AlmostComplexStructure}
+requires $J_x^2=-1$ and takes smooth tangent sections to smooth tangent
+sections. For \texttt{CodimTwoSubmanifold} the adapted chart $\phi$
+is a chart of the smooth maximal atlas followed by the model map.
+A surjective linear pair $p$ gives the two normal coordinates.
+At an interior point the model is $p\phi=0$, with no boundary in the
+chart. At a boundary point add $t\phi\geq 0$, with equality cutting out
+$\partial D$ on the plane. The witness $w\in\ker p$ with $t(w)=1$
+makes the third coordinate independent. At both types of point
+$T_xD=\ker(p\,d\phi_x)$, with $p\,d\phi_x$ onto $\mathbb R^2$.
+In particular the tangent at the edge is the full plane, not a cone.
+The intrinsic interior is $D^\circ=D\setminus\partial D$.
+For (B.1.5), p.~137, and Sections C.1.1--2, pp.~165--166,
+\texttt{IsTransverseAt} says $\operatorname{im}du_z+T_{u(z)}D=T_{u(z)}X$,
+the surjectivity of $(a,b)\mapsto du_z(a)+b$.
+The caller imposes incidence and selects a non-nodal point separately.
+Only the codimension-two slices are treated here.
+
+\paragraph{Two-forms and Hamiltonians.}
+\texttt{SymplecticStructure} pulls the alternating bilinear form back
+by each inverse extended chart. In the resulting coordinates its
+coefficients $a_y(v,w)$ are smooth and \texttt{extDeriv} imposes
+\[
+ D_u a(v,w)+D_v a(w,u)+D_w a(u,v)=0 .
+\]
+The vector arguments are constant in the coordinates, so all bracket
+terms vanish. Derivatives are taken within the chart target.
+Definition 10.1.3 (p.~101) distinguishes tameness
+$\omega(v,Jv)>0$ for $v\ne0$ from compatibility, which also requires
+$\omega(Jv,Jw)=\omega(v,w)$.
+
+Definition 10.1.2 (p.~101) refers to the vector field induced by $H$
+without specifying its sign. We fix $\iota_{X_H}\omega=dH$.
+At fixed time the map $b_x(v)=\omega_x(v,\cdot)$ is injective by
+nondegeneracy, hence bijective by finite dimension. We use the inverse
+of \texttt{LinearMap.BilinForm.toDual} and set
+$X_H(x)=b_x^{-1}(dH_x)$. Evaluating $b_x b_x^{-1}(dH_x)$ at $w$
+proves \texttt{hamiltonianField\_spec}. For the geometric interpretation
+one takes a smooth time slice of the Hamiltonian.
+No compactness or regularity of a moduli problem is assumed.

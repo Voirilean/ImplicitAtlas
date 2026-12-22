@@ -1,0 +1,44 @@
+\section{SA01BM: morphisms on the columns of the rigid \v{C}ech complex}
+
+\paragraph{Reference and interface.}
+Pardon, arXiv:1309.2370v6, Appendix A.9, Definitions A.9.1--3,
+equations (A.9.1)--(A.9.2), pp.~130--131, cf.\ Definition A.4.10.
+The interface checked by \texttt{Targets.SA01BM} is implemented in
+\texttt{ImplicitAtlas.Specs.Full.SA.FaceMorphism}, extending
+\texttt{FaceColumns}. As in \texttt{CechCoefficientMap}, one uses
+naturality with respect to restrictions. Here all refinements preserve
+the labels, even if two open sets coincide.
+
+\paragraph{Fixed labels.}
+For two systems on the finite subsets of $I$, a morphism
+$u:A\to B$ consists of cochain maps $u_S:A(S)\to B(S)$ satisfying
+$u_T A(S\subseteq T)=B(S\subseteq T)u_S$.
+For example, shrinking each open set with its label fixed induces
+a restriction on each intersection. A change of coefficients also
+induces such maps. The operations \texttt{Hom.id} and \texttt{Hom.comp}
+are pointwise. In column $p$ and internal degree $i$,
+\[
+  U^{p,i}:\prod_{|S|=p+1} A(S)^i\longrightarrow
+           \prod_{|S|=p+1} B(S)^i,\qquad
+  (U^{p,i}x)_S=u_S^i x_S .
+\]
+This defines \texttt{Hom.column} over any commutative ring, including
+for empty or infinite label sets. The identities
+\texttt{column\_id} and \texttt{column\_comp} hold by evaluation.
+
+\paragraph{Differentials.}
+At a set $T$ of size $p+2$, the horizontal differential sums over
+$a\in T$. For $S=T\setminus\{a\}$ the summand after applying $U$ is
+\[
+ (-1)^{|\{b\in T:b<a\}|} u_T^i A(S\subseteq T)^i x_S
+ =
+ (-1)^{|\{b\in T:b<a\}|} B(S\subseteq T)^i u_S^i x_S .
+\]
+This is \texttt{naturality\_apply}. Linearity and finiteness of $T$
+give \texttt{column\_horizontal}. The cochain map identity
+$u_S^j d_A^{i,j}=d_B^{i,j}u_S^i$ with the same factor $(-1)^p$
+on both sides gives \texttt{column\_vertical}.
+The transported version \texttt{column\_hStep} allows internal degrees
+to be reindexed in the direct sum over $p$. The induced map of total
+complexes and its functoriality are left to SA01B, before taking the
+direct limit over covers.

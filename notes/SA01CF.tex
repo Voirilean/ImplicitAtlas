@@ -1,0 +1,122 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+
+\title{SA01CF：沿像面汇总的 Čech 符号恒等式}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）：A.4 节脚注 42（p.~119）以及附录 A.9 的 Definition A.9.4 与公式 (A.9.1)--(A.9.2)（pp.~130--131）。这些位置给出沿映射 $g:I\to J$ 拉回 Čech 余链时，单形 $T\subseteq I$ 与其像 $g(T)\subseteq J$ 之间定向的比较符号（本卡中的 \texttt{pullSign}），以及面的符号 $(-1)^{\#\{b\in T\mid b<a\}}$（\texttt{faceSign}）。本卡证明的是：把拉回映射代入 Čech 微分后，求和按像面汇总所需要的符号恒等式。
+
+\textbf{范围。}$I,J$ 是任意线序集（可无限、可空），$g:I\to J$ 是任意映射（不要求单调、整体单射），系数是整数符号（因此对任意交换环的系数成立，不需要 $2$ 可逆）。本卡不含任何关于 $U$ 的包含性假设：$U\subseteq J$ 不必含于 $g(T)$。
+
+\section{符号}
+
+对有限集 $S\subseteq I$，记
+\[
+\operatorname{inv}_g(S)=\#\{(x,y)\in S\times S\mid x<y,\ g(y)<g(x)\},\qquad
+\sigma_g(S)=(-1)^{\operatorname{inv}_g(S)},
+\]
+即 \texttt{pullSign g S}；记 $s_T(a)=(-1)^{\#\{b\in T\mid b<a\}}$，即 \texttt{faceSign ℤ T a}。
+
+\section{依赖}
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+内容 & 文件 & 来源\\
+\hline
+\texttt{inversions}、\texttt{pullSign} & \texttt{Specs/Full/SA/PullOrientation} & 依赖卡\\
+\texttt{faceSign} & \texttt{Specs/Full/SA/FaceColumns} & 依赖卡\\
+\texttt{pullSign\_erase}（删去像唯一的点） & \texttt{Impl/Full/SA/PullSigns} & 依赖卡\\
+\texttt{pullSign\_pair}（碰撞的两个面抵消） & \texttt{Impl/Full/SA/PullSigns} & 依赖卡\\
+本卡全部引理与 \texttt{pullSign\_face} & \texttt{Impl/Full/SA/PullFaces} & \textbf{本卡}\\
+\hline
+\end{tabular}
+\end{center}
+
+所有名字在命名空间 \texttt{ImplicitAtlas.Full.SA} 下。依赖卡的两个结论用法如下：
+
+\begin{itemize}
+ \item \texttt{pullSign\_erase}：若 $a\in T$ 且 $T$ 中其余元素的像都不等于 $g(a)$，则
+ $\sigma_g(T)=\sigma_g(T\setminus a)\,s_T(a)\,(-1)^{q}$，其中 $q=\#\{x\in T\mid g(x)<g(a)\}$。
+ \item \texttt{pullSign\_pair}：若 $a<b$ 是 $T$ 中恰有的两个满足 $g(a)=g(b)$ 的点（其余点的像都不等于 $g(a)$），则
+ $s_T(a)\sigma_g(T\setminus a)+s_T(b)\sigma_g(T\setminus b)=0$。
+\end{itemize}
+
+\section{定理}
+
+\begin{theorem}[\texttt{pullSign\_face}]
+设 $T\subseteq I$、$U\subseteq J$ 有限，$|U|+1=|T|$。则
+\[
+\sum_{\substack{a\in T\\ g(T\setminus a)=U}} s_T(a)\,\sigma_g(T\setminus a)
+=\begin{cases}
+\displaystyle\sum_{\substack{b\in g(T)\\ g(T)\setminus b=U}}\sigma_g(T)\,s_{g(T)}(b), & |g(T)|=|T|,\\[2ex]
+0, & |g(T)|\neq|T|.
+\end{cases}
+\]
+\end{theorem}
+
+条件 $|g(T)|=|T|$ 等价于 $g$ 在 $T$ 上单射（\texttt{Finset.card\_image\_iff}）。
+
+\section{证明}
+
+\textbf{情形 A：$g$ 在 $T$ 上单射}（\texttt{pullSign\_face\_of\_injOn}）。
+
+\begin{lemma}[\texttt{image\_erase\_of\_injOn}]
+若 $g$ 在 $T$ 上单射且 $a\in T$，则 $g(T\setminus a)=g(T)\setminus g(a)$。
+\end{lemma}
+\begin{proof}
+$\subseteq$：$g(x)$ 其中 $x\ne a$ 属于 $g(T)$，若 $g(x)=g(a)$ 则由单射 $x=a$，矛盾。$\supseteq$：$y\in g(T)$，$y\ne g(a)$，写 $y=g(x)$，则 $x\ne a$，故 $y\in g(T\setminus a)$。
+\end{proof}
+
+于是 $a\mapsto g(a)$ 是 $T\to g(T)$ 的双射，右端的求和按 $b=g(a)$ 重新编号（\texttt{Finset.sum\_image}），并且条件 $g(T\setminus a)=U$ 与 $g(T)\setminus g(a)=U$ 相同。剩下逐项的符号恒等式（\texttt{faceSign\_mul\_pullSign\_erase\_of\_injOn}）：
+\[
+s_T(a)\,\sigma_g(T\setminus a)=\sigma_g(T)\,s_{g(T)}(g(a)).
+\]
+由单射，$T$ 中其余元素的像都不等于 $g(a)$，所以可用 \texttt{pullSign\_erase}：$\sigma_g(T)=\sigma_g(T\setminus a)\,s_T(a)\,(-1)^q$，$q=\#\{x\in T\mid g(x)<g(a)\}$。再由单射，
+\[
+\{y\in g(T)\mid y<g(a)\}=g(\{x\in T\mid g(x)<g(a)\}),
+\]
+两边基数相同，故 $s_{g(T)}(g(a))=(-1)^q$。所以
+\[
+\sigma_g(T)\,s_{g(T)}(g(a))=\sigma_g(T\setminus a)\,s_T(a)\,(-1)^{2q}=s_T(a)\,\sigma_g(T\setminus a).
+\]
+Lean 中 $(-1)^q\cdot(-1)^q=1$ 用 \texttt{neg\_one\_pow\_eq\_or} 分两种情形，再用 \texttt{linear\_combination} 收尾。
+
+\textbf{情形 B：$g$ 在 $T$ 上不单射}（\texttt{pullSign\_face\_of\_not\_injOn}）。此时右端为 $0$，要证左端为 $0$。
+
+若没有满足 $g(T\setminus a)=U$ 的 $a$，左端每一项为零。否则取这样的 $a$。
+
+\begin{enumerate}
+ \item \emph{贡献的面保持单射。}若 $c\in T$ 且 $g(T\setminus c)=U$，则 $|g(T\setminus c)|=|U|=|T|-1=|T\setminus c|$，所以 $g$ 在 $T\setminus c$ 上单射（\texttt{hinjE}）。
+ \item \emph{碰撞是一对 $\{a,b\}$。}$g$ 在 $T$ 上不单射，故有 $x\ne y$ 于 $T$ 中使 $g(x)=g(y)$。因 $g$ 在 $T\setminus a$ 上单射，$x,y$ 不能都不等于 $a$。令 $b$ 为 $x,y$ 中不等于 $a$ 的那一个；则 $b\ne a$，$g(b)=g(a)$。再者，若 $z\in T$，$z\ne a$，$z\ne b$，且 $g(z)=g(a)=g(b)$，则 $z,b\in T\setminus a$ 且 $g(z)=g(b)$，由单射 $z=b$，矛盾。所以 $g(a)$ 在 $T$ 中恰有两个原像 $a,b$（\texttt{hu}）。
+ \item \emph{只有 $a,b$ 贡献。}若 $c\in T$ 贡献且 $c\ne a,b$，则 $a,b\in T\setminus c$，$g(a)=g(b)$，由 (1) 得 $a=b$，矛盾（\texttt{hcontrib}）。
+ \item \emph{$b$ 也贡献。}因 $b\in T$，$b\ne a$，$g(b)=g(a)$，删去 $a$ 不改变像：$g(T\setminus a)=g(T)$（\texttt{image\_erase\_eq\_image\_of\_collision}）；对称地 $g(T\setminus b)=g(T)$。所以 $g(T\setminus b)=g(T\setminus a)=U$（\texttt{hUb}）。
+\end{enumerate}
+
+于是左端恰有两项 $a,b$（\texttt{Finset.sum\_eq\_add\_of\_mem}）：
+\[
+s_T(a)\sigma_g(T\setminus a)+s_T(b)\sigma_g(T\setminus b),
+\]
+由 \texttt{pullSign\_pair} 为 $0$。\texttt{pullSign\_pair} 需要 $a<b$；若 $b<a$，交换两项即可（\texttt{pullSign\_pair\_sum}，对 $a\ne b$ 不要求顺序）。
+
+\textbf{合并。}按 $|g(T)|=|T|$ 与否分情形（\texttt{pullSign\_face}）。
+
+\section{说明}
+
+\begin{itemize}
+ \item 假设只有 $|U|+1=|T|$，没有把结论放进假设；$U$ 不要求含于 $g(T)$。在情形 A 中 $U$ 完全任意（\texttt{pullSign\_face\_of\_injOn} 不使用基数假设）；基数假设只用于情形 B。
+ \item 全部符号为整数 $\pm1$，不需要 $2$ 可逆；$I,J$ 不要求有限，$g$ 不要求单调。
+ \item 没有使用 \texttt{sorry}、\texttt{axiom}、\texttt{native\_decide} 等。
+\end{itemize}
+
+\end{document}

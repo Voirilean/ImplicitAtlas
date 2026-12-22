@@ -1,0 +1,52 @@
+\section*{AN01ELA. Markings and normalization of a rational nodal family}
+
+\paragraph{Scope.}
+The interface tested by \texttt{Targets.AN01ELA} is in
+\texttt{ImplicitAtlas.Specs.Full.AN.Floer.MarkedStableCurve}.
+It uses Pardon, arXiv:1309.2370v6, Definitions 10.3.1(iv) and 10.3.2(v)
+(pp.~103--104) and Appendix C.1.4 (p.~168).  The shared project draft
+\texttt{an01elu-split-draft.md} provides the conventions of the downstream
+relabeling and universal curve modules.
+
+\paragraph{Sections and fibres.}
+The projection has $2+r$ disjoint sections, indexed first by
+$x^-,x^+$ and then by the $r$ ordered intersections.
+Their projection equations and pairwise inequalities follow from
+the section and injectivity properties of the underlying family.
+The Floer thickening requires $r\geq 1$ in Definition 10.3.1(ii).
+The indexing operations make sense even for $r=0$ and carry
+no assertion that stable fibres exist for that value.
+For a continuous base map $b$ the pullback total space consists of pairs
+$(s,c)$ with $\pi(c)=b(s)$.  Its marked sections are
+$s\mapsto (s,x_i(b(s)))$.
+
+\paragraph{Stability and genus.}
+Use the normalization $\nu_s:\widetilde C_s\to C_s$ of the supplied
+nodal geometry. A branch is a connected component of $\widetilde C_s$.
+The special points are all preimages of nodes and of the ordered marks.
+The predicate \texttt{IsStableAt} requires at least three such points per
+branch in this genus zero setting.  In \texttt{IsGenusZeroAt}, each
+branch admits a biholomorphism from the Riemann sphere, $C_s$ is connected,
+and the count is
+\[
+  |\nu_s^{-1}(\mathrm{nodes})|+2=2|\mathrm{branches}|.
+\]
+Each node has two preimages, so for the finite dual graph this is
+$|E|+1=|V|$. Holomorphicity is expressed by real differentiability
+and $df\circ j=j'\circ df$.  Only the restriction of the inverse
+sphere parametrization to the chosen branch is used.
+
+\paragraph{Marked isomorphisms.}
+The isomorphism used in C.1.4 goes from the given family into the
+pullback, with biholomorphic lifts to the normalizations.
+In \texttt{ImplicitAtlas.Impl.Full.AN.Floer.MarkedStableCurve.Lift},
+\texttt{snd\_eq\_iff} uses the fixed first coordinate to recover the
+total point from its second coordinate on a fibre. Commutation with
+$\nu$ then gives \texttt{lift\_paired\_iff} and
+\texttt{lift\_mark\_iff}.  The smooth locus condition detects nodes.
+Connected sets have connected images under both inverse lifts.
+Consequently each branch and its special points correspond bijectively.
+The lemmas \texttt{special\_count} and \texttt{stable\_iff}
+transport the cardinality and the stability condition.
+Existence of a moduli space, the classifying map, and the stabilization
+of a subcurve are outside this definition card.

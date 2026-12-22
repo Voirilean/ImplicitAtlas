@@ -1,0 +1,32 @@
+\section*{FA02DPS: two products in the same slot}
+\noindent
+Pardon, arXiv:1309.2370v6, pp.~53--54, Definitions 7.1.4 and 7.1.7,
+(7.1.1), (7.1.3)--(7.1.6).
+The check \texttt{verify\_FA02DPS} in \texttt{Targets.FA02DPS}
+uses \texttt{ImplicitAtlas.Full.FA.FlowFactors.Coarsens.prod\_same\_slot\_target}
+from \texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiamond.ProdProd.SameSlot.Main}.
+
+A product in output slot $s$ (numbered from zero) removes the breakpoint
+with index $s+1$. Both targets have one fewer factor and retain the
+vertex-chain length $\ell$. After identifying these lengths, the two
+breakpoint embeddings agree by \texttt{ProductPosition.skip}, since each is
+\[
+  i\longmapsto
+    \begin{cases}
+      i & i\le s,\\
+      i+1 & i>s .
+    \end{cases}
+\]
+This uses the index of a breakpoint, so equal consecutive values in
+(7.1.4) and zero-dimensional factors cause no ambiguity.
+
+Each vertex embedding is a strictly increasing self-map of
+$\{0,\ldots,\ell\}$ and hence the identity. The equations
+\texttt{j\_comp} and \texttt{a\_comp} now identify the vertex chains and
+breakpoint maps, respectively. For each retained index,
+\texttt{label\_comp} identifies both labels with the same source element
+in the total generator space $\sum_z P_z$. Their base points have already
+been identified, so the labels agree in their common fiber. This proves
+equality of the two decompositions without inferring vertex indices from
+facet values. The tensor morphism statement then follows separately from
+\texttt{elemStep\_congr}.

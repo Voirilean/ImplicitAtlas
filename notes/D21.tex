@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\begin{document}
+
+\title{D21: homotopy diagrams over a finite poset and the faces of strict chains}
+\author{}
+\date{}
+\maketitle
+
+\section*{Source and scope}
+
+\textbf{Literature.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370
+(\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}), Appendix A.7, p.~128:
+Definition A.7.1 (homotopy diagram), Definition A.7.2 (homotopy colimit, equation
+(A.7.1)) and footnote 45 (the complex is the complex of simplicial chains on the nerve of $S$
+with coefficients determined by the diagram).  This card gives only the shape needed to
+instantiate the diagram and to name the summands and face maps of (A.7.1).  The
+homotopy colimit, its differential, and Lemmas A.7.3--A.7.4 belong to later cards (D19 etc.).
+
+\section*{Definitions (Lean: \texttt{ImplicitAtlas/Specs/HomotopyDiagram.lean})}
+
+\textbf{Homotopy diagram.}  Let $S$ be a finite poset.  A homotopy diagram over $S$ consists of
+rational cochain complexes $A^\bullet_{s,t}$ for $s\preceq t$ in $S$ (graded by $\Z$, as for
+\texttt{KPresheaf}), and chain maps
+\[
+ A^\bullet_{s,t}\longrightarrow A^\bullet_{s',t'}\qquad\text{for } s\preceq s'\preceq t'\preceq t,
+\]
+such that the composite $A_{s,t}\to A_{s',t'}\to A_{s'',t''}$ equals the map $A_{s,t}\to
+A_{s'',t''}$.  In Lean, \texttt{HomDiagram S} has fields \texttt{obj a b h}
+(with $h:a\le b$), \texttt{map h i l r : obj a b h $\to$ obj c d i} (with $i:c\le d$,
+$l:a\le c$, $r:d\le b$), \texttt{map\_id}: the map for $[a,b]\subseteq[a,b]$ is the identity,
+and \texttt{map\_comp}: the composite of the maps for $[a,b]\supseteq[c,d]\supseteq[e,f]$ is the
+map for $[a,b]\supseteq[e,f]$.  The paper's ``compatible'' is exactly the composition law; the
+identity law is the case of the trivial contraction, which is implicit in the paper.
+\emph{No} map is required to be a quasi-isomorphism; that hypothesis occurs only in Lemma A.7.3.
+Finiteness of $S$ is carried as \texttt{[Fintype S]}, as in Definition A.7.1; it is used only by
+the homotopy colimit.  \texttt{HomDiagram.const C} (all objects $C$, identity maps) shows that
+the structure is inhabited with no hypothesis beyond the two laws.
+
+\textbf{Strict chains.}  The summands of (A.7.1) are indexed by chains $s_0\preceq\dots\preceq s_p$.
+Following footnote 45 (simplicial chains on the nerve) we use the non-degenerate chains,
+$s_0<\dots<s_p$.  In Lean, \texttt{BarFlag S p} is the type of order embeddings
+$\mathrm{Fin}(p+1)\hookrightarrow S$.  This is the normalised chain model of the nerve; the
+paper's wording ($s_0\preceq\dots\preceq s_p$) and the card fix this reading, and this card does
+not compare it with a sum over non-strict chains.
+
+\textbf{Faces.}  For $\sigma\in\texttt{BarFlag}\,S\,(p+1)$ and $i\in\mathrm{Fin}(p+2)$,
+\texttt{barFace}\;$\sigma\,i$ deletes the $i$-th entry: $\texttt{barFace}\,\sigma\,i\,(j)=
+\sigma(\mathrm{succAbove}_i(j))$, using \texttt{Fin.succAboveOrderEmb}.  The summand of (A.7.1) for
+$\sigma$ is the complex of the first and last entries,
+\[
+ \texttt{barTerm}\,F\,\sigma = A^\bullet_{\sigma(0),\sigma(p)}.
+\]
+Deleting an entry replaces $[\sigma(0),\sigma(p+1)]$ by a smaller interval
+$[\sigma(i.\mathrm{succAbove}\,0),\ \sigma(i.\mathrm{succAbove}\,p)]$ (the endpoints change only
+when $i=0$ or $i=p+1$), so the structure map of the contraction gives
+\[
+ \texttt{barFaceMap}\,F\,\sigma\,i:\ \texttt{barTerm}\,F\,\sigma\to
+ \texttt{barTerm}\,F\,(\texttt{barFace}\,\sigma\,i).
+\]
+The inclusions of the contracted interval are the monotonicity of $\sigma$ at
+$0\le i.\mathrm{succAbove}\,0$ and $i.\mathrm{succAbove}\,p\le p+1$.  The signed sum of these
+face maps, together with the internal differentials, is the differential of the homotopy colimit
+(Definition A.7.2); it is \emph{not} defined here, and the simplicial identities for the faces
+are not stated in this card.
+
+\section*{Well-definedness and Lean status}
+
+All definitions are explicit; \texttt{barFaceMap} type-checks because the endpoints of
+\texttt{barFace} reduce definitionally to $\sigma(i.\mathrm{succAbove}\,0)$ and
+$\sigma(i.\mathrm{succAbove}\,p)$.  The locked target \texttt{src/Targets/D21.lean} (the two laws,
+the \texttt{rfl} statements for \texttt{barTerm}, \texttt{barFace}, and \texttt{barFaceMap}) compiles
+against the file.  Not covered: the hocolim complex, the alternating differential, the terminal
+object lemma and invariance under quasi-isomorphisms, the tensor product, and the comparison with
+the nerve.
+
+\end{document}

@@ -1,0 +1,129 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{P10: the compact-support $K$-presheaf model of the two-chart cone}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+Lean: \texttt{ImplicitAtlas.PhaseOne.pairModel}, \texttt{pairModelIso},
+\texttt{pairModelRestriction\_surjective}, \texttt{pairModelIso\_hom\_res}, \texttt{pairModel\_kernel}
+in \texttt{src/ImplicitAtlas/Impl/PhaseOne/Pair/Support/Model/Result.lean}
+(contract \texttt{src/Targets/P10.lean}, unchanged; signatures of \texttt{pairModel},
+\texttt{pairModelIso} as locked by P05/P06).
+Let $A$ be an atlas of two charts $\{\alpha,\beta\}=\mathrm{Bool}$ on $X$ (compact Hausdorff) and
+$h:\mathrm{Proto}\,A$ (carried, not used). Let $C^\bullet_A=\texttt{atlasTwoCone}\,A$ be the mapping
+cone of the arrow (2.3.12) in the common cochain grading. Then there is a functor
+$F^\bullet:\mathcal K(X)^{op}\to\mathrm{Ch}(\mathbb Q)$ (a \texttt{KPresheaf}) with
+\begin{enumerate}
+\item $F^\bullet(K)=\mathrm{Cone}(\mathrm{arr}_K)$, where $\mathrm{arr}_K$ is the arrow (2.3.12) cut to
+  the support over $K$; the restriction $F^\bullet(K)\to F^\bullet(L)$ ($L\subseteq K$) is the cone map
+  of identity maps between the cut pairs;
+\item $C^\bullet_A\cong F^\bullet(X)$ (\texttt{pairModelIso});
+\item for every compact $K$ and every degree $q$ the restriction $F^\bullet(X)\to F^\bullet(K)$ is
+  surjective in degree $q$ (\texttt{pairModelRestriction\_surjective});
+\item the composite $C^\bullet_A\cong F^\bullet(X)\to F^\bullet(K)$ is the cone map
+  $\Phi_K$ induced by the specification maps $\texttt{cutSource}\,A\,K$, $\texttt{cutTarget}\,A\,K$
+  (\texttt{pairModelIso\_hom\_res}), and for $z\in(C^\bullet_A)^q$:
+  $\Phi_K(z)=0\iff \texttt{cutSource}\,A\,K\,(\mathrm{fst}\,z)=0\ \wedge\ \texttt{cutTarget}\,A\,K\,(\mathrm{snd}\,z)=0$
+  (\texttt{pairModel\_kernel}; needed by P11).
+\end{enumerate}
+
+\section*{Literature}
+Pardon, arXiv:1309.2370, \S2.3.5 (p.~24), the signed arrow (2.3.12) between the relative chain
+complexes of the five terms (two endpoint fibres $\to$ left, middle, right terms) and its
+neighbouring displays (2.3.11)--(2.3.16): the cochains of $F^\bullet(K)$ are the cochains of
+$F^\bullet(X)$ ``restricted to the intersection with $K$'' (each $U_\alpha,U_\beta,U_{\alpha\beta}$
+replaced by its intersection with $K$).
+
+\section*{Construction}
+Notation. For a space $Y$ and a subset $B\subseteq Y$, $C(Y,B)$ is the relative singular chain
+complex (\texttt{relativeChains}); a continuous map $j:(Y,B)\to(Y',B')$ induces
+$j_\ast$ (\texttt{relativeMap}); $\mathrm{cut}(B,S):C(Y,B)\to C(Y,B\cup S^c)$ is the quotient map
+induced by $\mathrm{id}_Y$ (\texttt{cut}). Each of the five terms $T\in\{\texttt{One},\texttt{Zero},
+\texttt{Left},\texttt{Mid},\texttt{Right}\}$ has a space $Y_T$, a set $B_T$ (nonzero obstruction
+vector, \texttt{base$T$}) and, for compact $K$, the set $S_T(K)$ of points lying over $K$
+(\texttt{supp$T$}, defined with \texttt{over}). Put $P_T(K)=B_T\cup S_T(K)^c$ (\texttt{set$T$}).
+
+\paragraph{Cut arrow.}
+$\mathrm{arr}_K:C(Y_1,P_1)\oplus C(Y_0,P_0)\to C(Y_L,P_L)\oplus(C(Y_M,P_M)\oplus C(Y_R,P_R))$ is the
+same signed matrix as the global arrow (\texttt{twoArrow}), each entry the map induced by the same
+continuous map ($\texttt{pairU}$, $\texttt{atOne}$, $\texttt{atZero}$, $\texttt{pairV}$), now between the
+larger pairs. This is well defined: the four maps carry $P_{\mathrm{source}}(K)$ into
+$P_{\mathrm{target}}(K)$ (\texttt{mapsTo\_pairU/atOne/atZero/pairV}). The key input is the
+composition axiom of the atlas (\texttt{A.valid.1.2.1}), packaged as \texttt{over\_of\_leg}: if the
+outer leg of an overlap point lies over $K$ then the point lies over $K$ in the overlap; the
+$B$-parts are preserved because the obstruction vector is the same linear datum. The central term keeps
+the whole interval, since the cut only removes points of the overlap away from $K$.
+$\mathrm{arrReg}_K$ is its regrading by \texttt{chainRegrade (pairShift A)} to a morphism of
+$\mathbb Z$-graded cochain complexes of $\mathbb Q$-modules, and
+\[
+F^\bullet(K):=\mathrm{Cone}(\mathrm{arrReg}_K)\quad(\texttt{CochainComplex.mappingCone}).
+\]
+
+\paragraph{Cone maps.}
+For a commutative square $\varphi_2\circ a=b\circ\varphi_1$ with $a:F_1\to F_2$, $b:G_1\to G_2$,
+$\texttt{coneMap}\;\varphi_1\,\varphi_2\,a\,b$ is defined with \texttt{mappingCone.desc} by
+$a\circ\mathrm{inl}$ and $\mathrm{inr}\circ b$ (the differential condition is
+\texttt{δ\_ofHom\_comp}/\texttt{δ\_inl}). Proved: components
+(\texttt{inl\_v\_coneMap}, \texttt{inr\_f\_coneMap}), \texttt{hom\_ext\_cone}, functoriality
+(\texttt{coneMap\_id}, \texttt{coneMap\_comp}), independence of the commutativity witness
+(\texttt{coneMap\_congr}), invertibility when $a,b$ are invertible (\texttt{isIso\_coneMap}), and
+degreewise surjectivity when $a,b$ are degreewise surjective
+(\texttt{epi\_coneMap\_f}, \texttt{surjective\_coneMap\_f}); the degree-$q$ term of a cone is
+$F(q{+}1)\oplus G(q)$ and the cone map is the corresponding \texttt{biprod.map}.
+
+\paragraph{Restriction.}
+For $L\subseteq K$ we have $S_T(L)\subseteq S_T(K)$ (\texttt{over\_mono}), hence $P_T(K)\subseteq
+P_T(L)$ and $\mathrm{id}$ induces quotients $\mathrm{srcRes},\mathrm{tgtRes}$
+(\texttt{relativeMap} of identities, \texttt{relativeMap\_id}). They commute with the cut arrows,
+$\mathrm{arr}_K\circ\mathrm{tgtRes}=\mathrm{srcRes}\circ\mathrm{arr}_L$
+(\texttt{res\_square\_chain}, \texttt{res\_square}), because each entry is a map of pairs with
+identity underlying maps (\texttt{relativeMap\_id\_comm}). Define
+$\mathrm{res}_{K,L}:=\texttt{coneMap}(\mathrm{aReg},\mathrm{bReg})$ (\texttt{resMap}); the
+\texttt{KPresheaf} axioms are \texttt{resMap\_refl}, \texttt{resMap\_comp} (from
+\texttt{srcRes\_refl}, \texttt{srcRes\_comp}, \texttt{tgtRes\_*}, \texttt{coneMap\_id/comp}).
+
+\paragraph{Iso for $K=X$.}
+For $K=X$ every point lying in no $S_T(X)$ lies in $B_T$: if the obstruction vector of a point
+vanishes then all coordinates vanish (\texttt{extraZero\_univ}, \texttt{extraZero\_single}) and the point lies
+over $X$ (\texttt{over\_univ\_of\_extraZero}); thus $S_T(X)^c\subseteq B_T$ (\texttt{compl\_supp*\_univ}),
+$P_T(X)=B_T$, and $\mathrm{cut}(B_T,S_T(X))$ is an isomorphism (\texttt{isIso\_cut}). By
+\texttt{isIso\_cutSource\_univ}, \texttt{isIso\_cutTarget\_univ}
+(a \texttt{biprod.map} of isomorphisms, \texttt{isIso\_biprod\_map'}) the cone map
+$\Phi_X:=\texttt{coneMap}(\texttt{pairArrow}\,A,\,\mathrm{arrReg}_X,\,\texttt{cutSource}\,A\,X,\,
+\texttt{cutTarget}\,A\,X)$ is an isomorphism (\texttt{isIso\_phiMap\_univ}); this is
+\texttt{pairModelIso}.
+
+\paragraph{Surjectivity.}
+$\mathrm{srcRes}$, $\mathrm{tgtRes}$ are epimorphisms degreewise (\texttt{epi\_relativeMap\_id} for
+identity maps of chain complexes of relative chains: quotients by larger subcomplexes;
+\texttt{epi\_srcRes}, \texttt{epi\_tgtRes}, \texttt{epi\_regrade\_map\_f}). By
+\texttt{surjective\_coneMap\_f}, $\mathrm{res}_{X,K}$ is surjective in every degree.
+
+\paragraph{Kernel.}
+$\Phi_K=\texttt{coneMap}(\texttt{pairArrow}\,A,\mathrm{arrReg}_K,\texttt{cutSource}\,A\,K,
+\texttt{cutTarget}\,A\,K)$ (\texttt{phiMap}; commutativity is \texttt{cut\_square}, i.e.\
+$\texttt{pairArrow}\circ\texttt{cutTarget}=\texttt{cutSource}\circ\mathrm{arrReg}_K$). By
+\texttt{cutSource\_comp\_aReg}, \texttt{cutTarget\_comp\_bReg}
+(\texttt{cut\_comp\_id}: $\mathrm{cut}(B,S)\circ\mathrm{rel}(\mathrm{id})=\mathrm{cut}(B,S')$) one has
+$\Phi_K=\Phi_X\circ\mathrm{res}_{X,K}$ (\texttt{phiMap\_comp\_resMap}), which is
+\texttt{pairModelIso\_hom\_res}. The components satisfy
+$\mathrm{fst}\circ\Phi_K=\texttt{cutSource}\circ\mathrm{fst}$ and
+$\mathrm{snd}\circ\Phi_K=\texttt{cutTarget}\circ\mathrm{snd}$ (\texttt{phiMap\_fst}, \texttt{phiMap\_snd}).
+Every element $w$ of a cone satisfies $w=\mathrm{inl}(\mathrm{fst}\,w)+\mathrm{inr}(\mathrm{snd}\,w)$
+(\texttt{mappingCone.id\_X}), so $w=0$ iff $\mathrm{fst}\,w=0$ and $\mathrm{snd}\,w=0$
+(\texttt{cone\_eq\_zero\_of}); with the component identities this gives \texttt{phiMap\_kernel} and
+\texttt{pairModel\_kernel}.
+
+\section*{Interfaces}
+Exported in \texttt{ImplicitAtlas.PhaseOne}: \texttt{pairModel}, \texttt{pairModelIso},
+\texttt{pairModelRestriction\_surjective}, \texttt{pairModelIso\_hom\_res}, \texttt{pairModel\_kernel}.
+Internal API in \texttt{ImplicitAtlas.PhaseOne.PairModel}: \texttt{arrowK}, \texttt{arrowReg},
+\texttt{resMap}, \texttt{phiMap} (with \texttt{phiMap\_fst/snd/kernel}), \texttt{coneMap} (Cone.lean).
+The type $\mathrm{Proto}\,A$ is an unused hypothesis in the construction; no specification was changed.
+
+\section*{Scope}
+All statements are for the two-chart atlas over $\mathbb Q$-chains with relative singular chains as in the
+specifications; no sorry/axiom; smoothness plays no role in this card.
+\end{document}

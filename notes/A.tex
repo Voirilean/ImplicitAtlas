@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Compactification continuity and the loop-space path of a Floer cylinder (card \texttt{A})}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent Source: Pardon, arXiv:1309.2370v6, C.13.2 (pp.~192--193).  The relative homotopy class of a
+Floer cylinder $u$ from the orbit $q$ to the orbit $p$ is the class of the path in the free loop
+space $C(S^1,M)$ obtained by compactifying the cylinder $\rho=s/\sqrt{1+s^2}$-style coordinate,
+here $s=\rho/(1-\rho^2)$ ($\rho=\mp1$ are the ends).  This note covers only the topological
+part; no Sobolev, smoothness, orientation or Fredholm statement is made.
+
+\section*{Statements (Lean: \texttt{ImplicitAtlas/Impl/Full/EL/FloerCompactify.lean})}
+Time is $S^1=\mathbb R/\mathbb Z$ (\texttt{FloerTime}), the angle circle is $\mathbb R/2\pi\mathbb Z$.
+\begin{itemize}
+\item \texttt{FloerEnd.continuous\_loop}: the loop $\gamma_p:S^1\to M$ of an end is continuous.
+  It is continuous on the real lift (smoothness of $\gamma_p$ as a map of $\mathbb R$), and
+  $\mathbb R/\mathbb Z$ has the quotient topology.
+\item \texttt{FloerCylinderMap.continuous\_compactify}: for a cylinder map $u$ (continuous on
+  $S^1\times\mathbb R$, with slices converging uniformly --- in the sense of neighbourhoods of the
+  graph --- to $\gamma_q$ as $s\to-\infty$ and to $\gamma_p$ as $s\to+\infty$), the map
+  \[
+    \bar u(t,\rho)=\begin{cases}\gamma_q(t)&\rho\le-1,\\ u(t,\rho/(1-\rho^2))&|\rho|<1,\\
+    \gamma_p(t)&\rho\ge1\end{cases}
+  \]
+  is continuous on $S^1\times\mathbb R$.
+\item \texttt{FloerEnd.toLoopSpacePoint}: $\gamma_p\in C(S^1,M)$.
+\item \texttt{FloerCylinderMap.toLoopSpacePath}: the path $\sigma\mapsto\bar u(\cdot,2\sigma-1)$ in
+  $C(S^1,M)$ (compact-open topology) from $\gamma_q$ to $\gamma_p$; and
+  \texttt{toLoopSpacePath\_apply}: $\sigma(s)(t)=\bar u(t,2s-1)$, by definition.
+\end{itemize}
+
+\section*{Proof outline}
+\paragraph{Reduction of the end convergence.}  \texttt{TendstoLoopUniformly} is phrased on the
+angle circle by $\theta=2\pi\tau$ (\texttt{unitCircleToAngle}).  For an open
+$W\subset M\times S^1$ containing the graph of $\gamma$, the preimage of $W$ under
+$(x,\theta)\mapsto(x,\theta/2\pi)$ is an open set containing the graph on the angle circle, so the
+hypothesis gives $\forall^{s}\ \forall\theta,\ (u(\theta/2\pi,s),\theta/2\pi)\in W$; taking
+$\theta=2\pi t$ gives the same on $S^1$ (Lean: \texttt{tendstoLoop\_of\_angle}).  Continuity of the
+rescaling is \texttt{AddCircle.homeomorphAddCircle}.
+
+\paragraph{Seam lemma} (\texttt{continuousAt\_seam}).  Let $X$ be regular, $\gamma:X\to M$
+continuous, $c=\gamma$ on $A\ni\rho_0$ and $c(t,\rho)=g(t,F(\rho))$ on $B$ with $A\cup B$ a
+neighbourhood of $\rho_0$, $F\to l$ along $\mathcal N_B(\rho_0)$ and the slices of $g$ converge to
+$\gamma$ along $l$ in the graph-neighbourhood sense.  Then $c$ is continuous at $(t_0,\rho_0)$.
+Given an open $N\ni\gamma(t_0)$ take a closed neighbourhood $K\subset\gamma^{-1}N$ of $t_0$,
+$V=\operatorname{int}K$, and the open set $W=(N\times\gamma^{-1}N)\cup(M\times\overline V{}^c)$,
+which contains the graph of $\gamma$.  For $\rho$ near $\rho_0$ in $B$ all slices of $g(\cdot,F\rho)$
+lie in $W$; for $t\in V$ this forces $g(t,F\rho)\in N$.  On $A$, $c(t,\rho)=\gamma(t)\in N$ for
+$t\in\overline V\subset\gamma^{-1}N$.
+
+\paragraph{Continuity of $\bar u$.}  Pointwise at $(t_0,\rho_0)$.  For $\rho_0<-1$ or $\rho_0>1$ the map
+agrees with $\gamma_q\circ\mathrm{pr}_1$, resp.\ $\gamma_p\circ\mathrm{pr}_1$, on an open
+neighbourhood.  For $|\rho_0|<1$ it equals $u\circ(\mathrm{id}\times\rho/(1-\rho^2))$ there, and
+$1-\rho^2\ne0$.  At $\rho_0=1$ (resp.\ $-1$) apply the seam lemma with $A=[1,\infty)$
+(resp.\ $(-\infty,-1]$), $B=(-1,1)$, $F(\rho)=\rho/(1-\rho^2)$; $F\to+\infty$ (resp.\ $-\infty$) as
+$\rho\to1^-$ (resp.\ $\rho\to-1^+$) because $1-\rho^2\to0^+$ and $\rho\to\pm1$.
+
+\paragraph{The path.}  Currying $\bar u\circ\mathrm{swap}:\mathbb R\times S^1\to M$ gives a continuous
+map $\mathbb R\to C(S^1,M)$; composition with $s\mapsto2s-1$ on $[0,1]$ and the end values
+$\bar u(t,-1)=\gamma_q(t)$, $\bar u(t,1)=\gamma_p(t)$ (\texttt{negative\_value},
+\texttt{positive\_value}) give the endpoints.
+
+\section*{Scope}
+Proved: the four statements above.  Not claimed: that the homotopy class of this path is invariant
+under any equivalence, any orientation-line identification, or any property involving the Floer
+equation or Sobolev regularity.
+\end{document}

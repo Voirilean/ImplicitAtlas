@@ -1,0 +1,77 @@
+\section{AN06. Uniform Newton--Picard iteration}
+We use Pardon, arXiv:1309.2370v6, pp.~153--155 and 184--185,
+Propositions B.8.1, B.9.2, C.8.1 and C.9.2 and their intervening lemmas.
+The three checks in \texttt{Targets.AN06} unfold
+\texttt{quadraticBound}, \texttt{newtonSeq} and \texttt{smallSolutions}
+in \texttt{ImplicitAtlas.Specs.Full.AN.NewtonPicard}.
+
+\paragraph{Data and quantifiers.}
+Write $p=(\alpha,y)$ in B and $p=(\alpha,w,y)$ in C, near zero
+relative to the permitted gluing parameters (including the restrictions
+of C.2.1). The moving spaces of AN05, with the single weight of B or
+the two weights of C, contain the tangency constraints and the
+perturbation coefficient in the source. The map $F_p$ is the AN04
+based section in those coordinates, with derivative $D_p=dF_p(0)$.
+Use \texttt{GluingFiber.Represents} to identify the geometric map on
+its local domain. The domain is supplied explicitly as \texttt{dom}.
+For \texttt{UniformQuadraticEstimate} choose $R,c>0$ before shrinking
+the parameter neighborhood. For every such $p$, the closed ball of
+radius $R$ must be contained in the domain and on this ball
+\[
+ \|D_p(x-y)-(F_p(x)-F_p(y))\|
+ \le c\|x-y\|(\|x\|+\|y\|).
+\]
+A finite constant may be increased to a positive one. This geometric
+estimate (B.8.1 or C.8.1) is an obligation, as is the realization of
+the local maps. Following B.8.2 or C.8.2, the derivative difference
+estimate would give the displayed bound by integration along segments.
+
+\paragraph{Restricted contraction and fixed point.}
+Take $k=\kappa_\alpha$ from pregluing $\kappa\in K=\ker D_0$,
+without assuming $D_pk=0$. Let $Q=Q_p$ be the convergent AN05
+Neumann correction of the geometric approximate inverse $T_p$.
+The definition \texttt{iterationInverse} is extended by zero outside
+the convergence locus. The result requires convergence on the parameter
+neighborhood. Given $D_pQ=1$ and $\|Q\|\le C$, put
+$r=\min(R,1/(4Cc))$ for $C>0$. For $x-y\in\mathrm{im}\,Q$
+we have $QD_p(x-y)=x-y$. Hence $N(x)=x-QF_p(x)$ satisfies
+\[
+ \|N(x)-N(y)\|\le Cc\|x-y\|(\|x\|+\|y\|)
+ \le \tfrac12\|x-y\|
+\]
+on the radius $r$ ball under this difference condition. This is
+\texttt{imageContraction\_of\_quadratic}. The slice
+$S=(k+\mathrm{im}\,Q)\cap\{\|x\|\le r\}$ is closed by the equation
+$QD_p(x-k)=x-k$. It contains $k$ for $\|k\|\le r$. For $x\in S$,
+\[
+ \|N(x)\|\le\tfrac12(r+\|k\|)+\|k\|+\|QF_p(k)\|.
+\]
+Thus $3\|k\|+2\|QF_p(k)\|\le r$ suffices for invariance.
+\texttt{newtonConclusion\_of\_small} applies the contraction theorem on
+this complete slice to $\xi_0=k$, $\xi_{n+1}=N(\xi_n)$. The limit
+\texttt{newtonCorrection} solves $F_p=0$ since $D_pQ=1$, and
+uniqueness holds among zeros in $S$ only.
+
+\paragraph{Passage to families.}
+The theorem \texttt{newtonIteration\_of\_gluing\_estimates} in
+\texttt{ImplicitAtlas.Impl.Full.AN.NewtonPicard.Uniform} applies
+AN05's \texttt{corrected\_of\_approximate}. At $(k,0)$ the quadratic
+estimate gives
+\[
+ \|F_p(k)\|\le \|F_p(0)\|+\|D_pk\|+c\|k\|^2 .
+\]
+The first two terms are bounded by the AN05 pregluing rate times
+a constant and the same bound times $\|\kappa\|$, respectively.
+This proves B.9.9 and C.9.8 conditionally on those bounds, decay of
+the rate and \texttt{PregluedSmall} in the joint parameter filter.
+The preceding sufficient smallness condition then holds eventually,
+giving \texttt{UniformNewtonIteration} on a common smaller ball.
+
+\paragraph{Remaining geometric work.}
+The hypotheses on the weighted realizations, Banach spaces, pregluing,
+approximate inverse and quadratic estimate must still be verified in
+each application. The predicate \texttt{CorrectionContinuity} asks for
+continuity on a relative neighborhood after the geometric readout
+$(p,\xi)\mapsto(p,\exp_{u_\alpha}\xi,e_0+\mathrm{proj}_E\xi)$
+of B.10 and C.10 with the graph topology. This is left for the gluing
+argument of AN07. No norm comparison between different fibers is inferred.

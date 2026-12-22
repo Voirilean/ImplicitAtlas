@@ -1,0 +1,113 @@
+\section{Relative derived pairings}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, Lemma A.9.12 and (A.9.11)--(A.9.17), pp.~133--135,
+Remark 5.4.1 and Definition 5.4.2, pp.~45--46.
+The two checks of \texttt{Targets.DR05} unfold \texttt{fiberStep} and
+\texttt{closedPair}. The public module is
+\texttt{ImplicitAtlas.Specs.Full.DR.RelativePairing}.
+Its three implementation modules are
+\texttt{Impl.Full.DR.RelativePairing.Fiber},
+\texttt{Restriction} and \texttt{Triangle} under the same prefix.
+All names below are in \texttt{ImplicitAtlas.Full.DR} unless qualified.
+
+\subsection{Cochain signs and evaluation}
+For every commutative ring $R$ and cochain map $u:C\to D$, set
+\[
+ F(u)^i=C^i\oplus D^{i-1},\qquad d_F(x,y)=(dx,ux-dy).
+\]
+The transports in \texttt{fiberD} identify $i$ with $i+1-1$.
+The formula $du=ud$ cancels the two mixed terms in
+\texttt{fiberD\_sq}. The inclusion $D[-1]\to F(u)$ is $y\mapsto(0,y)$
+and projection $F(u)\to C$ is $(x,y)\mapsto x$.
+In HA01's convention the ordinary cone has differential
+$(-dx,ux+dy)$. Thus $(x,y)\mapsto(x,-y)$ intertwines the differential
+on $F(u)[1]$ with that on $\operatorname{Cone}(u)$.
+This is the chain isomorphism \texttt{fiberConeIso}, or equivalently
+$F(u)\simeq\operatorname{Cone}(u)[-1]$ after shifting back.
+The map of fibres for every strict square is \texttt{fiberMap}.
+
+Fix an arbitrary $R$-module $M$. At degree $d$ the functional
+$(x,y)\mapsto a(x)+b(y)$ annihilates boundaries precisely when
+$a(dx)+b(ux-dy)=0$ on all degree $d-1$ inputs
+(\texttt{pairForm\_closed}). For a resolved arrow $v:P\to Q$, apply
+this to $F(v)$. The induced map of $H^d(F(v))$ to $M$ descends through
+homotopy by DR02. Transport across $F(v)\to F(u)$ gives
+\[
+ H^{-d}\operatorname{Hom}(F(v),M[0])
+ \longrightarrow\operatorname{Hom}_R(H^d(F(u)),M).
+\]
+\texttt{relativePairing\_on\_classes} proves that the value of the class
+of $f:F(v)\to M[-d]$ on a cycle represented by $z$ is $f^d(z)$
+after identifying the degree-$d$ term with $M$.
+
+\subsection{Triangle and coefficient comparisons}
+Write $V^\vee=\operatorname{Hom}^\bullet(V,M[0])$ using the DR02 product
+over all source degrees. The reverse arrow is precomposition
+$v^\vee:Q^\vee\to P^\vee$.
+In $\operatorname{Cone}(v^\vee)^q$ the pair $(b,a)$ acts on $(x,y)$ by
+$a(x)-(-1)^q b(y)$. Indeed the Hom differential contributes
+$-(-1)^q$ on precomposition with $d_F$, so the mixed term is
+$+b(vx)$, as required by the cone differential.
+The connecting projection of HA01 is $b$, whereas the distinguished
+triangle in SA04 uses $-b$. The two summands are fixed by
+\texttt{identifiesCone}. The naturality of the SA04 boundary under
+the contravariant square with coefficient morphism $M\to N$ follows
+from \texttt{dualSquare} and \texttt{signedBoundary\_natural}.
+
+The map \texttt{closedRestriction} uses the actual SA01 compact rigid
+cover complex. For a closed $Y\subseteq X$ take the pulled-back cover,
+send its compact face into the ambient compact face and use the sheaf
+restriction. The identity \texttt{trace\_refine} makes these maps descend
+to the colimit. The map on cover generators is
+\texttt{closedRestriction\_$\iota$}. The resulting fibre is
+\texttt{relativeCech}. The open-cover and partition comparison along
+(A.9.12)--(A.9.17) belongs to SA05.
+
+\subsection{Quantifiers of \texttt{DerivedPairings} for XP03}
+This is a transparent, parameter-free conjunction of obligations.
+\begin{enumerate}
+\item For every field $K$, complex $C$, model $P$, $K$-module $M$
+and $d\in\mathbb Z$, \texttt{fieldDuality} asks that the projection be
+bijective (Remark 5.4.1). No such injectivity is required over general rings.
+\item For every commutative ring $R$, \texttt{resolutionStatements}
+collects DR01 on arbitrary complexes, shifts, models, quasi-isomorphisms
+and composites, including existence of models, comparison over the same
+complex, the bounded-above projective criterion and the exhaustive,
+continuous well-ordered split filtration criterion of p.~135.
+\texttt{DerivedHomStatements} collects DR02 for all source and target
+complexes, models, module maps and degrees, including naturality, the
+cycle and boundary descriptions and the bounded-above free comparison
+of (5.4.1) with a quasi-isomorphism to $M[0]$.
+\item For each $R$-algebra $S$, DR04's
+\texttt{ExtensionOfScalarsStatement} asks for comparison on bounded-above
+free models and extension of the normalized pushforward of Definition
+4.2.7 and (5.4.2). For every resolved arrow, $M,d$ and degree-$d$ forms,
+\texttt{relativeScalars\_proof} proves preservation of cycles and of
+differences that are boundaries by tensor induction. The formula on pure
+tensors is $a_S(s\otimes x)=s\otimes a(x)$. No flatness is assumed.
+\item \texttt{compactPairStatement} ranges over all compact Hausdorff $X$,
+compact module diagrams $\mathcal F$, modules $M$, and closed $Y$.
+The sheaf and finite free local hypotheses enter via DR03's
+\texttt{finiteLocalSheaf} and \texttt{ClosedPair}. The clauses ask for
+frames, their comparison, evaluation under transition, dual stalks and
+closed restriction. For each such pair \texttt{compactDuality} asks for
+adapted partitions with actual coefficient sheaves
+$\mathcal Hom(\mathcal F,M)$ and
+$\mathcal Hom(\mathcal F|_Y,M)$, and a lift of the inclusion inducing
+the restriction identification on germs. It asks for a resolution and
+a common arrow mapping by quasi-isomorphisms to both the Steenrod
+pushforward and the dual of the lifted restriction. In \texttt{triangleRoof}
+both cone maps must be quasi-isomorphisms, commute with the inclusions
+and connecting maps in every degree, and induce the displayed comparison
+to the relative derived Hom. The roof and its comparison are conclusions.
+\item For all maps of complexes and arbitrary target modules,
+\texttt{dualTriangleStatement} asks for projective replacement of the
+arrow, the specified cone comparisons and exactness at all three terms
+in each degree. \texttt{triangleNaturality} asks for compatibility of
+the specified maps under every strict square and coefficient morphism.
+\texttt{pairNaturality} asks for evaluation compatibility for all such
+squares, resolutions and lifts commuting over the fibre map up to homotopy.
+\end{enumerate}
+The concrete functorial comparison and the normalized geometric class of
+(5.4.2) are still to be constructed in SA05. Projecting a derived class
+to its numerical pairings alone does not define that class.

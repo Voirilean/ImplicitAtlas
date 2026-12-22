@@ -1,0 +1,76 @@
+% Card implicit-atlas:VO02DOP-A — 茎核引理 (stalk kernel lemma)
+%
+% Target declaration : ImplicitAtlas.Targets.VO02DOP-A
+%   theorem openGerm_eq_zero_iff (F : Presheaf ...) (V : Opens X) (y : X) (hy : y ∈ V) (a : F.obj V) :
+%     openGerm F V y hy a = 0 ↔ ∃ (W : Opens X) (hyW : y ∈ W) (hW : W ≤ V), F.res V W hW a = 0
+% Implementation file : src/ImplicitAtlas/Impl/Full/HA/StalkKernel.lean
+%   namespace ImplicitAtlas.Full.HA.Impl.StalkKernel
+%   declarations: Nbhds, instPreorderNbhds, instDecidableEqNbhds, instIsDirectedNbhds,
+%     nbhdDiagram, nbhdRes, instDirectedSystemNbhdDiagram (DirectedSystem), toNbhds,
+%     nbhdCocone, openGerm_res, openGerm_eq_zero_iff.
+%
+% Literature: Pardon, Appendix A.1.2 — the stalk of a (pre)sheaf at a point is the
+% filtered colimit of its sections over the neighbourhood system of the point; the
+% separation axiom (Sep) "a germ vanishes iff some representative vanishes on a
+% neighbourhood" is an immediate consequence of the definition (the stalk is a
+% quotient of the coproduct of sections over all neighbourhoods).
+
+\paragraph{Setting.}
+Let $X$ be a topological space, $R$ a commutative ring and $F$ a presheaf of $R$-modules
+on $X$ (a $((\mathrm{Opens}\,X)^{\mathrm{op}} \to \mathrm{Mod}_R)$-functor with
+restriction maps $F.res : \prod_{U,V} (V \subseteq U) \to \mathrm{Hom}(F(U),F(V))$).
+Fix $y\in X$. In the project, $\mathrm{openGerm}\,F\,V\,y\,h_y\,a$ is the image of
+$a\in F(V)$ under the colimit leg $\iota_{(V,h_y)}$ of the diagram
+$\mathrm{openAroundDiagram}\,F\,\{y\} : (\mathrm{OpenAround}\,\{y\})^{\mathrm{op}}\to\mathrm{Mod}_R$,
+where $\mathrm{OpenAround}\,\{y\}=\{U\ \text{open} : \{y\}\subseteq U\}$ ordered by inclusion.
+
+\paragraph{Neighbourhood system as a directed index.}
+Define $\mathrm{Nbhds}\,y:=\{U\in\mathrm{Opens}\,X \mid y\in U\}$ with the preorder
+\[
+  U \le V \quad\Longleftrightarrow\quad V\subseteq U
+\]
+(\emph{reverse} inclusion), so that $U\le V$ is exactly the condition under which the
+restriction $F(U)\to F(V)$ exists. This preorder is directed: $U\cap V$ with
+$U\cap V\le U$ and $U\cap V\le V$ dominates $U$ and $V$. The diagram
+$G:=\mathrm{nbhdDiagram}\,F\,y$, $G(U)=F(U)$, with bonding maps
+$\mathrm{nbhdRes}\,y\,U\,V\,(h:U\le V) := (F.res\,U\,V\,h)$ is a directed system of
+$R$-modules ($\mathrm{map\_self}$ is $F.res\_id$, $\mathrm{map\_map}$ is $F.res\_comp$).
+
+\paragraph{The direct limit as a cocone vertex.}
+The colimit of $\mathrm{openAroundDiagram}\,F\,\{y\}$ is computed through the universal
+property only: the map $\mathrm{toNbhds}\,y : \mathrm{OpenAround}\,\{y\}\to\mathrm{Nbhds}\,y$,
+$U\mapsto (U,\,y\in U)$, is order preserving, and the canonical maps
+$\mathrm{of}\,(i) : G(i)\to\varinjlim G$ of the direct limit form a cocone
+$\mathrm{nbhdCocone}\,F\,y$ on $\mathrm{openAroundDiagram}\,F\,\{y\}$ whose vertex is
+$\varinjlim G$; its naturality is $\mathrm{Module.DirectLimit.of\_f}$. Hence
+$\varinjlim G$ receives the linear map
+\[
+  \Phi := \mathrm{colimit.desc}\,(\mathrm{openAroundDiagram}\,F\,\{y\})\,(\mathrm{nbhdCocone}\,F\,y)
+  : \mathrm{openGerm}\text{-colimit}\longrightarrow\varinjlim G,
+\qquad \Phi\circ\iota_{U}=\mathrm{of}\,(\mathrm{toNbhds}\,y\,U).
+\]
+
+\paragraph{The lemma.}
+\emph{Claim.} $\mathrm{openGerm}\,F\,V\,y\,h_y\,a=0$ iff there exist an open $W\ni y$ with
+$W\subseteq V$ and $F.res\,V\,W\,a=0$.
+
+\emph{$(\Rightarrow)$.}
+If the germ vanishes, applying $\Phi$ gives $\mathrm{of}\,(\mathrm{toNbhds}\,y\,V)\,a=0$ in
+$\varinjlim G$. An element of a direct limit of modules over a directed index is zero iff it
+is annihilated by some bonding map ($\mathrm{Module.DirectLimit.of.zero\_exact}$): there is
+$j\in\mathrm{Nbhds}\,y$ with $\mathrm{toNbhds}\,y\,V\le j$, i.e. $j\subseteq V$, and
+$\mathrm{nbhdRes}\,(\mathrm{toNbhds}\,y\,V)\,j\,a=0$, i.e. $F.res\,V\,j\,a=0$. Take $W:=j$.
+
+\emph{$(\Leftarrow)$.}
+The germs of $a\in F(V)$ and of its restriction $F.res\,V\,W\,a\in F(W)$ coincide: this is the
+companion lemma $\mathrm{openGerm\_res}$, obtained from
+$\mathrm{colimit.ι\_map}\,(\mathrm{openAroundDiagram}\,F\,\{y\})\,(\mathrm{homOfLE}\,h_{WV})$,
+which identifies the leg at $W$ with the leg at $V$ precomposed with the restriction.
+Hence $\mathrm{openGerm}\,F\,V\,y\,h_y\,a=\mathrm{openGerm}\,F\,W\,y\,h_y\,(F.res\,V\,W\,a)=0$.
+
+\paragraph{Remark.}
+No filtered-colimit theorem is used: the stalk is only manipulated through the colimit
+universal property ($\mathrm{colimit.desc}$, $\mathrm{colimit.ι\_desc}$,
+$\mathrm{colimit.ι\_map}$) and the algebraic fact that a direct limit of modules over a
+directed set is a quotient of the coproduct. This is exactly the content of Pardon A.1.2 and
+the separation axiom (Sep).

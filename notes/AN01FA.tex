@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{defn}{Definition}
+\newtheorem{prop}{Proposition}
+\providecommand{\Cbar}{\overline{C}}
+\providecommand{\Mbar}{\overline{M}}
+\title{Notes on the base $\Mbar$ of gluing parameters and the bundle $\Cbar^{\$}\to\Mbar$ of capped broken cylinders (Pardon, Appendix C.1.5)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Setup}
+Let $L=(T,D,\dots)$ be a local Floer input (\texttt{FloerLocalInput}): a cylinder tree $T$ with $k$ pieces
+(the main branch of the piece $j$ carries the marked points $q_j=\texttt{negEnd}(j)$ and $q_{j+1}=\texttt{posEnd}(j)$,
+$0\le j\le k-1$), a cylinder chart $A_0^j:\texttt{main}(j)\setminus\{q_j,q_{j+1}\}\to S^1\times\mathbb R$
+(\texttt{T.cylinder}, defined off the two marked points), and a cylinder deformation $D$ whose
+gluing parameters are $\alpha=(\alpha_{\mathrm{main}},\alpha_{\mathrm{bubble}})\in\mathbb R^{k-1}\times\mathbb C^{d}$.
+For such $\alpha$, $C_\alpha=\texttt{D.GluedCurve}\,\alpha$ is the nodal curve obtained from the normalisation
+$\{q\mid \texttt{D.Kept}\,\alpha\,q\}$ (a finite disjoint union of copies of $\mathbb{CP}^1$) by the identifications
+\texttt{D.sourceSetoid}; the quotient map is denoted $\pi$.
+
+\section*{The base $\Mbar$ (\texttt{FloerBrokenSource.Base})}
+Following C.1.5, $\Mbar=\mathbb C^{d}\times(\mathbb R^{k-1}_{\ge0})^{\le\mathfrak s}$: the gluing parameters whose
+main part lies in \texttt{Dm.breakParams} (nonnegative, vanishing on the forced breaks of the stratum
+$\mathfrak s$), restricted to the small gluing domain (\texttt{D.Small}). This is a structure with fields
+\texttt{gluing}, \texttt{breaks}, \texttt{small}; the accessors \texttt{mem\_breakParams} and \texttt{small\_gluing}
+expose the two conditions. The topology of $\Mbar$ is the one induced by
+$\alpha\mapsto(\alpha_{\mathrm{main}},\alpha_{\mathrm{bubble}})\in\mathbb R^{k-1}\times\mathbb C^{d}$ (\texttt{instTopologicalSpaceBase}).
+Nothing is assumed about compactness or regularity of $\Mbar(M)$, and the regular locus of C.1.6 is not introduced.
+
+\section*{Punctures, sides, angles, collars}
+\begin{itemize}
+\item A \emph{side} is a pair $sd=(j,s)\in\{0,\dots,k-1\}\times\{0,1\}$ (\texttt{Side}): the negative ($s=0$) or
+positive ($s=1$) end of the main branch of the piece $j$. It converges to the puncture
+$\texttt{sidePuncture}(j,0)=q_j$, $\texttt{sidePuncture}(j,1)=q_{j+1}$.
+\item The side $sd$ is \emph{retained} (\texttt{sideKept}) when its marked point is kept in the normalisation:
+for the external ends $q_0,q_k$ always, and for a main node $q_{j+1}$ exactly when $\alpha_{\mathrm{main}}(j)=0$
+(a broken node). The \emph{punctures} (\texttt{punctures}) are the points of $C_\alpha$ represented by the kept
+marked points; $q_i$ is a \emph{genuine end} (\texttt{isEnd}) when one of its sides is retained.
+\item The \emph{angle} (\texttt{angle}) of a point $x$ of the main branch is the $S^1$--component of $A_0^j(x)$,
+and the \emph{radius} (\texttt{radius}) is the signed $\mathbb R$--component, positive towards the end of the side
+(negative end: $-A_0^j(x)_2\to+\infty$; positive end: $A_0^j(x)_2\to+\infty$).
+\item The \emph{truncated end} (collar) $\texttt{collar}\,\alpha\,sd\,R\,V\subset C_\alpha$ consists of the classes
+of points $x$ of the side $sd$, different from the two marked points of the branch, with angle in $V$ and radius
+$\ge R$.
+\end{itemize}
+
+\section*{The capped curve $C^{\$_}_\alpha$ (\texttt{fibre})}
+$C^{\$_}_\alpha=C_\alpha\sqcup\big(\{0,\dots,k\}\times S^1\big)$ as a type, with the injections \texttt{curveInj},
+\texttt{circleInj}, the point $\texttt{ofPreimage}\,b\,q\,hk$ represented by a retained point $q$ of the normalisation,
+and the circle $\texttt{circle}\,b\,i:S^1\to C^{\$_}_\alpha$ over $q_i$. Its topology
+(\texttt{instTopologicalSpaceFibre}) is generated (\texttt{generateFrom}) by the subbasis \texttt{opens}
+$=\texttt{curveOpens}\cup\texttt{pointOpens}\cup\texttt{circleOpens}$:
+\begin{enumerate}
+\item \texttt{curveOpens}: $W\subset C_\alpha$ open and disjoint from the punctures, embedded as $\texttt{curveInj}(W)$;
+\item \texttt{pointOpens}: the singletons $\{\texttt{curveInj}(p)\}$, $p$ a puncture;
+\item \texttt{circleOpens}: for $i$, $R\in\mathbb R$, $V\subset S^1$ open, the \emph{basic circle neighbourhood}
+\[
+\texttt{circleNbhd}\,b\,i\,R\,V \;=\; \texttt{circleInj}\big(\{i\}\times V\big)\;\cup\;
+\texttt{curveInj}\Big(\bigcup_{sd\in\texttt{endSides}\,\alpha\,i}\texttt{collar}\,\alpha\,sd\,R\,V\Big).
+\]
+\end{enumerate}
+Hence the points of $C_\alpha$ away from the punctures keep the quotient topology, the punctures are isolated
+(\texttt{puncture\_isolated}: they are ``replaced'' by their circles), and a neighbourhood of a point of the
+circle over a genuine end $q_i$ is a truncated end beyond some radius, with angles near $t$: this is exactly the
+end compactification described in C.1.5. Over a glued neck ($\alpha_{\mathrm{main}}(j)>0$) the circle over
+$q_{j+1}$ has no retained side, so \texttt{circleNbhd} reduces to $\texttt{circleInj}(\{i\}\times V)$: the circle is
+a separate component carrying its own topology.
+
+\begin{prop}[\texttt{continuous\_circle}]
+The map $\texttt{circle}\,b\,i:S^1\to C^{\$_}_\alpha$ is continuous. Consequently a map $f$ on $C^{\$_}_\alpha$ is
+continuous at the circle over $q_i$ as soon as $f\circ\texttt{circle}\,b\,i$ is continuous there.
+\end{prop}
+\begin{proof}
+By induction on the generated topology (\texttt{TopologicalSpace.GenerateOpen}): the preimage of a
+\texttt{curveOpens} or \texttt{pointOpens} set under a circle is empty; the preimage of
+$\texttt{circleNbhd}\,b\,i'\,R\,V$ is $V$ if $i'=i$ and $\emptyset$ otherwise (\texttt{isOpen\_preimage\_*});
+the preimage commutes with intersections and unions.
+\end{proof}
+
+\section*{The bundle $\Cbar^{\$}\to\Mbar$ (\texttt{Total}, \texttt{proj})}
+$\Cbar^{\$}=\coprod_{b\in\Mbar}C^{\$_}{b}$ as a type (\texttt{Total}), $\texttt{proj}(b,x)=b$. Its topology
+(\texttt{instTopologicalSpaceTotal}) is generated by \texttt{totalOpens}:
+(1) the saturated curve part $\texttt{curvePart}\,O$ of an open $O\subset\Mbar\times(\text{normalisation})$, i.e. the
+points $(b,\pi(q))$ with $(b,q)\in O$ and $q$ retained --- this is the quotient topology of the bundle of
+normalisations on the curve part; (2) the singletons of the punctures; (3) over an open $U\subset\Mbar$, the sets
+$\{x\in\Cbar^{\$}\mid \texttt{proj}\,x\in U,\ x_2\in\texttt{circleNbhd}\,x_1\,i\,R\,V\}$; (4) the preimages
+$\texttt{proj}^{-1}(U)$ of open subsets of $\Mbar$. The projection is continuous (\texttt{continuous\_proj},
+immediate from (4)). On each stratum where the combinatorial type of the retained sides is constant this is
+locally the product of the stratum with the capped curve; the fibre topologies are induced
+(\texttt{EndCompactification.fibreTop}).
+
+\section*{Compatibility with the normalisation (\texttt{gluingFibres})}
+For small gluing with \texttt{D.GluingFibres}: every point of $C_\alpha$ has at most two preimages in the
+normalisation (\texttt{fibre\_le\_two}, from \texttt{le\_two}); at a broken node $\alpha_{\mathrm{main}}(j)=0$ the two
+preimages $\texttt{posPoint}(\texttt{leftCopy}\,j)$ and $\texttt{negPoint}(\texttt{rightCopy}\,j)$ of $q_{j+1}$ represent
+a puncture (\texttt{mainNode\_puncture}, from \texttt{mainNode}), which is replaced by the circle over $q_{j+1}$.
+The circles are disjoint from the points of $C_\alpha$ (\texttt{ofPreimage\_ne\_circle}) and embedded
+(\texttt{circle\_injective}).
+
+\section*{Extension property and fine axioms}
+\texttt{ExtendsOverCircles} formalises C.1.5 (iv): a map $u$ on the retained normalisation extends to a continuous
+$f$ on $C^{\$_}_\alpha$ with $f(\texttt{circle}\,b\,i\,t)=\gamma_i(t)$ on the circles. The filter \texttt{endFilter}
+(on $C_\alpha$) of the truncated ends of $q_i$ converging to the angle $t$ is the filter along which $u$ must
+converge to $\gamma_i(t)$ (uniformly in the angle); the structure \texttt{EndCompactification} records the fine
+filter--level axioms of the constructed topology (isolated punctures, quotient topology away from the punctures,
+$\mathcal N(\texttt{circle}\,b\,i\,t)=\biginf_R\biginf_{V\in\mathcal N(t)}\texttt{principal}(\texttt{circleNbhd}\,b\,i\,R\,V)$
+at genuine ends, induced topology at glued necks and on the fibres). These are stated as the specification of the
+end compactification for the downstream cards (extension of the Floer data, asymptotics, Hausdorff property of the
+moduli space in C.1.6); the isolated-puncture axiom is proved (\texttt{puncture\_isolated}).
+
+\section*{What is deliberately not done here}
+No compactness or regularity assumption on $\Mbar(M)$, no Fredholm theory, no local triviality over the singular
+strata (where the retained sides change), and no construction of the local \texttt{FloerLocalModuli} space
+(C.1.6), which is left to the follow--up cards consuming \texttt{Total}, \texttt{proj}, \texttt{fibre},
+\texttt{ofPreimage} and \texttt{circle}.
+\end{document}

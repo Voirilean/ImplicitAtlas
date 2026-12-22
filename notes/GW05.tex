@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\dbar}{\bar\partial}
+\newcommand{\cM}{\mathcal{M}}
+\newtheorem{stmt}{Statement}
+\title{GW05: the thickened equation, the covering group and the forgetful maps\\
+{\large Pardon, \emph{Implicit atlases and virtual fundamental cycles}, Defs.\ 9.2.3--9.2.4}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{0. Source and scope}
+\textbf{Source.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6 (the project's ``implicit atlas'' paper):
+\S9.2, pp.~96--97, Definition~9.2.3 (``$I$-thickened maps'', equation~(9.2.1)), Definition~9.2.4
+(``$\cM^\beta_{g,n}(X)_I$'', the action of $\Gamma_I$, the maps $s_\alpha$, the footprints $U_{IJ}$
+and the forgetful maps $\psi_{IJ}$), and footnote~34 (the Hausdorff-distance topology for
+$I\neq\emptyset$). The paper's remarks after Def.~9.2.4 (``using elliptic regularity'',
+``checked directly from their definition'') are stated in Lean as to-be-proved propositions; they
+are not assumed anywhere.
+
+\textbf{Dependencies (already integrated).} GW03 (\texttt{Specs/Full/GW/StableMaps}: stable maps
+$\cM^\beta_{g,n}(X)$, \texttt{StableMap}, \texttt{StableMapSpace}, \texttt{mapStable},
+\texttt{PresentsGromov}, \texttt{GraphMetrics}); GW04 (\texttt{Specs/Full/GW/ThickeningDatum}:
+\texttt{ThickeningDatum}, its covering group $\Gamma$, the family $C_\alpha\to M_\alpha$ with its
+normalization, vertical tangent bundle and regular locus, the equivariant perturbation $\lambda_\alpha$,
+\texttt{incident}/\texttt{withIntersections}, \texttt{onBranch}); DM
+(\texttt{reindex}, \texttt{MarkedCurve.Iso}); AN (\texttt{AN.GraphMetric} and its Hausdorff topology).
+
+\textbf{New Lean files.} \texttt{Impl/Full/GW/ThickenedEquation/Residual.lean},
+\texttt{.../Pullback.lean}, \texttt{Specs/Full/GW/ThickenedEquation.lean}; target
+\texttt{src/Targets/GW05.lean} (the two \texttt{residual} examples) typechecks.
+
+\section{Definitions}
+
+\paragraph{Residual (Impl/Residual).} For a family of $\RR$-linear maps $L_i:E_i\to Y$ and parameters
+$e_i\in E_i$ ($i$ in a finite type),
+\[ \mathrm{residual}(b,L,e)=b+\textstyle\sum_i L_i(e_i). \]
+Lean: \texttt{residual}. This is the left side of (9.2.1) with $b=\dbar u$.
+Lemmas: \texttt{residual\_congr} (depends only on the values $L_ie_i$), \texttt{residual\_of\_isEmpty},
+\texttt{residual\_zero\_param}, \texttt{residual\_restrict} (dropping entries whose parameter is $0$).
+
+\paragraph{Pulled-back linear term (Impl/Pullback).} Let $\alpha$ be a thickening datum with total
+space $C_\alpha\to M_\alpha$, $A=(C,\text{marks})$ a marked curve and $u:C\to X$. A map
+$\varphi:C\to C_\alpha$ is a \emph{fibre identification} (\texttt{IsFibreIdentification}) if there are
+an ordering $e$ of the $r_\alpha$ points $u^{-1}(D_\alpha)$, a point $m\in M_\alpha$, a permutation
+$\sigma$ of the $r_\alpha$ auxiliary marks and an isomorphism $\iota$ of marked curves from $C$ with
+these points added (\texttt{withIntersections}) onto $\mathrm{reindex}(\text{fibre over }m,\sigma)$ with
+$\varphi=\mathrm{realise}_m\circ\iota$. This encodes the clause of Def.~9.2.3 that $\varphi_\alpha$
+identifies the curve with the added points $u^{-1}(D_\alpha)$ with an actual fibre of
+$C_\alpha\to M_\alpha$ (the ``domain-lift'': the existence of $\varphi_\alpha$; ``transversality and
+intersection count'': \texttt{incident}).
+
+For $e\in E_\alpha$, $\varphi^*\lambda_\alpha(e)$ is the section of the dual of the pulled-back
+tangent bundle on the normalization $\nu:\tilde C\to C$:
+\[ (\varphi^*\lambda_\alpha(e))_z(v)=\begin{cases}\lambda_\alpha(e)_{\varphi\nu(z)}(u\nu(z))
+\bigl(d(\varphi\circ\nu)_z v\bigr)& \varphi\nu(z)\text{ regular},\ d(\varphi\nu)_zv\text{ vertical},\\
+0&\text{otherwise.}\end{cases} \]
+Lean: \texttt{ThickeningDatum.pulledForm}, \texttt{pulled} (linear in $e$). The derivative of
+$\varphi\circ\nu$ is vertical for fibre identifications (\texttt{deriv\_mem\_vertical}), so the
+``otherwise'' clause only concerns the singular locus. Consistency with GW04:
+\texttt{pulledForm\_eq\_onBranch} shows that, after lifting through $\nu_{\mathrm{fibre}}\circ\psi$, it
+equals the branchwise pullback \texttt{onBranch} of Def.~9.2.2.
+
+\paragraph{Thickened maps, isomorphisms, stability (Def.~9.2.3).} For a finite family
+$\alpha=(\alpha_i)_{i\in I}$, an $I$-thickened map is $(C,u,\{\varphi_i\},\{e_i\})$ with $u$ smooth,
+$u\pitchfork D_{\alpha_i}$ in $r_{\alpha_i}$ points, $\varphi_i$ a fibre identification, $e_i\in E_{\alpha_i}$,
+\[ \dbar u+\textstyle\sum_{i\in I}\varphi_i^*\lambda_{\alpha_i}(e_i)=0\quad(9.2.1) \]
+and $u_*[C]=\beta$ (\texttt{ThickenedMap}, with fields \texttt{equation}, \texttt{represents}). An
+isomorphism is an isomorphism of the marked curves intertwining $u$ and all $\varphi_i$ and with
+$e_i=e_i'$ (\texttt{ThickenedMap.Iso}; \texttt{refl/symm/trans}). Stability
+(\texttt{thickenedStable}): the set of automorphisms $\tau\in\mathrm{Aut}(C)$ (descended to $C$) fixing the
+marks, $u$ and every $\varphi_i$ is finite --- this is the same formulation as in GW03's
+\texttt{mapStable} (so $I=\emptyset$ gives exactly GW03's stability).
+
+\paragraph{The space $\cM^\beta_{g,n}(X)_I$ and the group action (Def.~9.2.4).} Isomorphism classes of
+stable $I$-thickened maps: \texttt{ThickenedMapSpace} (a \texttt{Quotient}). $\Gamma_I=\prod\Gamma_{\alpha_i}$
+(\texttt{ThickenedMap.Gamma}) acts by
+\[\{g_i\}\cdot(C,u,\{\varphi_i\},\{e_i\})=(C,u,\{g_i\varphi_i\},\{g_ie_i\});\]
+\texttt{ThickenedMap.act} preserves the equation by \emph{termwise equivariance}
+\[ (g\varphi)^*\lambda_\alpha(g e)=\varphi^*\lambda_\alpha(e)\qquad(\texttt{pulledForm\_smul}), \]
+which is the equivariance of $\lambda_\alpha$ (GW04) plus the chain rule for $g\circ\varphi\circ\nu$; it
+preserves fibre identifications (\texttt{IsFibreIdentification.smul}, via the iso $\varepsilon$ with
+$g\cdot\mathrm{realise}_m=\mathrm{realise}_{gm}\circ\varepsilon$), isomorphisms and stability
+(\texttt{isStable\_act\_iff}), and defines a \texttt{MulAction} on \texttt{ThickenedMapSpace}. The maps
+$s_i:\cM_I\to E_{\alpha_i}$ are \texttt{sParam}, $s_I=(s_i)$ is \texttt{sAll}; \texttt{sParam\_smul}:
+$s_i(\gamma x)=\gamma_i s_i(x)$.
+
+\paragraph{$I=\emptyset$.} \texttt{emptyEquiv} : $\cM_\emptyset\simeq\cM^\beta_{g,n}(X)$ (GW03's
+\texttt{StableMapSpace}): the equation (9.2.1) is $\dbar u=0$ (\texttt{residual\_of\_isEmpty}) and
+stability agrees. ``The empty set recovers the original moduli space'' is therefore \emph{proved}.
+
+\paragraph{Footprint and forgetful maps.} For finite $I\subseteq K\subseteq\mathrm{Idx}$:
+\begin{itemize}
+\item \texttt{zeroLocus}: $(s_{K\setminus I}\,|\,\cM_K)^{-1}(0)$.
+\item \texttt{gammaDiff}: $\Gamma_{K\setminus I}\subseteq\Gamma_K$ (factors in $I$ trivial).
+\item \texttt{footprint}: $U_{IK}\subseteq\cM_I$: classes of stable $I$-thickened maps for which, for every
+$\alpha\in K\setminus I$, $u\pitchfork D_\alpha$ in exactly $r_\alpha$ points (\texttt{incident}) and there is
+a fibre identification $\varphi_\alpha$ of $C$ (with those points added) with a fibre of
+$C_\alpha\to M_\alpha$. For $K=I$ it is all of $\cM_I$.
+\item \texttt{ThickenedMap.restrict}: forget the entries of $K\setminus I$ of a $K$-thickened map whose
+parameters there vanish; the equation is preserved by \texttt{residual\_restrict}. \texttt{ForgetStable}
+(stability of the restriction) is an explicit hypothesis; given it, \texttt{forget} is $\psi_{IK}$ on
+isomorphism classes (well defined: \texttt{forget\_mk}, via \texttt{Iso.restrict}); \texttt{sParam\_forget}
+and \texttt{forget\_smul} ($\psi_{IK}(\gamma y)=\gamma|_I\,\psi_{IK}(y)$) are proved, and
+\texttt{zeroLocus\_smul} ($\Gamma_K$-invariance of the zero locus).
+\end{itemize}
+
+\paragraph{Topology (footnote~34).} For $I\neq\emptyset$ the Gromov$\times$parameter topology is
+$\texttt{thickenedTopology}=\mathrm{induced}(\mathrm{imageOf},\text{Hausdorff topology})\sqcap\mathrm{induced}(s_I,\text{product of module topologies})$
+where \texttt{imageOf}$[(C,u,\varphi,e)]=(\varphi_i,u)(C)\subseteq(\prod_iC_{\alpha_i})\times X$ is an isomorphism
+invariant (\texttt{Iso.image\_eq}) and the Hausdorff topology is that of \texttt{AN.GraphMetric}. For
+$I=\emptyset$ the topology is characterised through \texttt{emptyEquiv} by GW03's \texttt{PresentsGromov}.
+\texttt{IsGromovParamTopology} packages both.
+
+\section{What is proved in Lean}
+\begin{itemize}
+\item termwise equivariance of the equation, hence the $\Gamma_I$-action on thickened maps and on
+$\cM_I$ (\texttt{pulledForm\_smul}, \texttt{act}, \texttt{MulAction}), invariance of fibre identifications and
+of stability;
+\item $\varphi_\alpha$ is injective (\texttt{StableThickened.phi\_injective}); for $I\ne\emptyset$ every
+$I$-thickened map is stable (\texttt{ThickenedMap.isStable\_of\_nonempty}: the only descended automorphism
+fixing $\varphi_{i_0}$ is the identity);
+\item $\cM_\emptyset\simeq\cM^\beta_{g,n}(X)$ (\texttt{emptyEquiv});
+\item the forgetful map is well defined on classes, compatible with $s_i$ and equivariant with respect
+to $\Gamma_K\to\Gamma_I$ (given \texttt{ForgetStable});
+\item consistency of the pulled-back term with GW04's \texttt{onBranch}.
+\end{itemize}
+
+\section{What is only stated (to be proved; nothing assumed)}
+All are \texttt{Prop}-valued definitions in \texttt{Specs/Full/GW/ThickenedEquation.lean}.
+\begin{stmt}[\texttt{ForgetStable}, \texttt{ForgetStableStatement}] If $b$ is a stable $K$-thickened map
+with $e_\alpha=0$ for $\alpha\in K\setminus I$ then the restriction is a stable $I$-thickened map.
+(For $I\ne\emptyset$ this is trivial by \texttt{isStable\_of\_nonempty}; for $I=\emptyset$ it needs finiteness of
+the automorphism group of the fibres of $C_\alpha\to M_\alpha$ and the torsor structure of fibre
+identifications. It is a hypothesis of \texttt{forget} so that $\psi_{IK}$ is a total function.)\end{stmt}
+\begin{stmt}[\texttt{FootprintOpen}] $U_{IK}\subseteq\cM_I$ is open for any family of topologies $t_I$
+(the paper: ``using elliptic regularity'').\end{stmt}
+\begin{stmt}[\texttt{ForgetBijection}] The zero locus is $\Gamma_{K\setminus I}$-invariant, $\psi_{IK}$ lands in
+$U_{IK}$, two points have the same image iff they lie in one $\Gamma_{K\setminus I}$-orbit, and every point of
+$U_{IK}$ is hit; i.e.\ $(s_{K\setminus I}|\cM_K)^{-1}(0)/\Gamma_{K\setminus I}\to U_{IK}$ is a bijection.
+\end{stmt}
+\begin{stmt}[\texttt{ForgetQuotient}] $\psi_{IK}$ restricted to the zero locus is a topological quotient map onto
+$U_{IK}$; together with \texttt{ForgetBijection} this says the induced bijection is a homeomorphism
+(``the topologies coincide, checked directly'').\end{stmt}
+\begin{stmt}[\texttt{ForgetTransitive}] $\psi_{IK}=\psi_{IL}\circ\psi_{LK}$ for $I\subseteq L\subseteq K$ on
+$(s_{K\setminus I}|\cM_K)^{-1}(0)$.\end{stmt}
+\begin{stmt}[\texttt{ImageDetermines}] For $I\neq\emptyset$ the image map $\cM_I\to\mathcal{P}\bigl(\prod C_\alpha\times X\bigr)$ is
+injective (used to compare the Hausdorff topology with $\mathrm{Gromov}\times\mathrm{parameter}$).\end{stmt}
+
+\section{Design decisions and deviations}
+\begin{itemize}
+\item $\varphi_\alpha$ is a plain map $C\to C_\alpha$ with the \emph{Prop} \texttt{IsFibreIdentification}
+(existence of ordering, base point, relabelling and marked iso). This avoids a dependent data field and
+makes $\Gamma$ act by post-composition. The linear term is defined from $d(\varphi\circ\nu)$, so no lift
+data of $\varphi$ to the normalization is required; \texttt{pulledForm\_eq\_onBranch} proves it agrees with
+GW04's branchwise pullback.
+\item Isomorphism and stability use only descended automorphisms of $C$ (as in GW03's \texttt{mapStable}),
+which avoids the unproved lift-uniqueness of isomorphisms of nodal curves.
+\item Parameters are indexed by a finite type $\iota$ with $\alpha:\iota\to\texttt{ThickeningDatum}$; a finite
+subset $I$ of an index set is the family \texttt{FinFam data I} (restricted to $\uparrow I$).
+\item The $I=\emptyset$ topology is not given by a formula but by \texttt{PresentsGromov} through
+\texttt{emptyEquiv}, since the Gromov topology of GW03 is itself specified up to presentation.
+\end{itemize}
+
+\section{Interface with other modules}
+\paragraph{GA02 (\texttt{Specs/Full/GA/QuotientFootprints}).} GA02 abstracts the data as \texttt{Footprints}:
+$\psi_{IJ}$ from \texttt{extraZero} to the footprint \texttt{foot}, with fields \texttt{cont}, \texttt{opn},
+\texttt{surj}, \texttt{orbit}, \texttt{equivariant}, and the predicates \texttt{Compatible},
+\texttt{FootprintQuotientHomeo}. For GW07 the instance is: \texttt{extraZero}$=$\texttt{zeroLocus},
+\texttt{foot}$=$\texttt{footprint}, \texttt{psi}$=$\texttt{forget}, \texttt{equivariant}$=$\texttt{forget\_smul}
+(proved here), \texttt{surj}/\texttt{orbit}$=$\texttt{ForgetBijection}, \texttt{cont}/\texttt{opn}
+(a quotient map by a group action is open) $=$\texttt{ForgetQuotient}, \texttt{Compatible}$\ni$\texttt{ForgetTransitive}.
+\paragraph{GW06/GW07.} The Gromov$\times$parameter topology and the statements above are the input for the
+implicit atlas of Pardon \S9.3; the equation \texttt{ThickenedMap.equation} (9.2.1) is the equation whose
+solution spaces form the thickened moduli spaces of the atlas.
+
+\end{document}

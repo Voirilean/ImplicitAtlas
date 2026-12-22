@@ -1,0 +1,59 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{P1：Pardon Def.~A.9.11 推前——保留/塌缩面公式与 InjOn 边界推前\\
+（SA04TB 子卡 P1/3）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围与出处}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}，附录 A.9，Def.~A.9.11（沿 nerve 箭头
+$a$ 的 \texttt{TransportMap} $u$ 诱导的链映射）与 (A.9.9)（删面符号）。设 $u\colon F\to a^*G$ 为沿 nerve 箭头
+$a\colon\mathcal N(P)\to\mathcal N(Q)$ 的 transport map。推前 $\mathrm{push}_p\colon C_p(F)\to C_p(G)$ 在 $p$-面 $S$ 与系数
+$x\in F(\min S)$ 的生成元 $(S,x)$ 上取值：
+\[
+\mathrm{push}(S,x)=
+\begin{cases}
+\mathrm{pullSign}(a,S)\cdot\big(a(S),\ \tau\,u_{\min S}(x)\big), & a\text{ 在 }S\text{ 的顶点上单射},\\[2pt]
+0,&\text{否则},
+\end{cases}
+\]
+其中 $\tau$ 为 $G$ 中沿唯一边从 $a(\min S)$ 到像面最小顶点 $\min a(S)$ 的传输。本卡证明三个坐标公式及其辅助引理，
+以及在单射面上 $\partial\circ\mathrm{push}=\mathrm{push}\circ\partial$。陈述与 SA04TB 的 S1 中的
+\texttt{transportPushKeptClaim}、\texttt{transportPushCollapsedClaim}、\texttt{transportPushBoundaryClaim}
+（后者限于单射情形）逐字一致，不加前提。
+
+\section{交付与证明}
+
+模块 \texttt{ImplicitAtlas.Impl.Full.SA.TransportChainPush.BoundaryKept}，命名空间 \texttt{ImplicitAtlas.Full.SA}。
+
+\begin{itemize}
+\item \texttt{imageFace\_mem}：$a(v)\in a(S)$。
+\item \texttt{imageFace\_delete}：单射时 $a(S\setminus v)=a(S)\setminus a(v)$，由 \texttt{image\_erase\_of\_injOn}。
+\item \texttt{injOn\_nerveDelete}：单射面的每个面仍单射（\texttt{Set.InjOn.mono}）。
+\item \texttt{transportPush\_lof}、\texttt{transportPush\_kept}、\texttt{transportPush\_collapsed}：由 \texttt{transportPush}
+  的定义（\texttt{DirectSum.toModule\_lof}，\texttt{dif\_pos}/\texttt{dif\_neg}）；\texttt{kept} 再用 \texttt{map\_smul} 与 \texttt{smul\_smul}。
+\item \texttt{transportPushCoefficient\_delete}：对 $v\in S$，系数 $\tau'\,u_{\min(S\setminus v)}\big(\tau_F x\big)$
+  等于 $\tau\,u_{\min S}(x)$（沿 $a(\min S)\to\min a(S\setminus v)$ 的边）。证明：取 $a(S)$ 的公共点 $z$（\texttt{a.face S}）；
+  \texttt{u.naturality} 把 $u_{\min(S\setminus v)}\circ\tau_F$ 换为 $\tau_G\circ u_{\min S}$（\texttt{ModuleCat.hom\_comp}），
+  再用 \texttt{transportEdge\_triangle} 合并两条边；公共点只需 $z$（它在 $a$ 下所有顶点与像面各顶点的闭包内）。
+\item \texttt{lof\_edge\_congr}：在相等的面 $T_1=T_2$ 上，由同一元素沿边传输到两个最小顶点的生成元相等（\texttt{subst} 后即 \texttt{rfl}）。
+\item \texttt{transportPushCoefficient\_faceEdge}：$\mathrm{lof}\big(a(S\setminus v),\ \mathrm{coef}_{S\setminus v}(\partial_vx)\big)=
+  \mathrm{lof}\big(a(S)\setminus a(v),\ \partial_{a(v)}\mathrm{coef}_S(x)\big)$；两侧都化为 $\tau\,u_{\min S}(x)$ 的生成元，
+  再由 \texttt{lof\_edge\_congr} 与 \texttt{imageFace\_delete} 消去面的相等差异。
+\item \texttt{faceSign\_eq\_intCast}：$R$ 中的符号是整数符号的像。
+\item \texttt{transportPush\_boundary\_of\_injOn}：展开 \texttt{transportBoundary\_lof}，左侧每项用 \texttt{kept}（每个面单射），
+  按 $v\mapsto a(v)$ 双射重排右侧的和（\texttt{Function.Bijective.sum\_comp}），逐项用 \texttt{transportPushCoefficient\_faceEdge}
+  与符号恒等式 \texttt{faceSign\_mul\_pullSign\_erase\_of\_injOn}：
+  $\mathrm{faceSign}(S,v)\cdot\mathrm{pullSign}(a,S\setminus v)=\mathrm{pullSign}(a,S)\cdot\mathrm{faceSign}(a(S),a(v))$。
+\end{itemize}
+
+\section{未断言之事}
+塌缩面上的边界公式（需 \texttt{pullSign\_face\_of\_not\_injOn} 的成对相消）、链映射本身及其函子性属于 P2/P3，不在本卡。
+本卡不引入新的假设、公理，也不修改 S1 中的定义。
+
+\end{document}

@@ -1,0 +1,63 @@
+\section*{Vertical inclusions for the weighted comparison}
+The interface in \texttt{Targets.EL04V} is supplied by
+\texttt{ImplicitAtlas.Specs.Full.EL.WeightedInclusion}. The coordinate proofs
+are in \texttt{ImplicitAtlas.Impl.Full.EL.WeightedInclusion.Compatibility}.
+We follow Pardon, arXiv:1309.2370v6, Lemma B.5.2 and the remark after
+(B.5.7), pp.~145--146, and the last paragraph of C.4, p.~174.
+
+\paragraph{Coordinates.}
+Use $t=y_0$ of period one and $s=y_1$. With $\epsilon=1$ on a positive
+end and $\epsilon=-1$ on a negative end put
+\[
+ r=\epsilon(s-N),\qquad z=\exp(-r-2\pi i\epsilon t).
+\]
+The lemmas \texttt{norm\_bubbleParam} and \texttt{bubbleParam\_mem} give
+$|z|=e^{-r}$ and $0<|z|<1$ on the open half-strip. Thus the centre is
+restored in the ordinary open unit disc. By
+\texttt{normalized\_disc\_conditions}, a disc core in the compact
+normalization has exactly the local source and target Sobolev conditions
+used here. The core norms are the finite sums of chart norms for the
+chosen frames. On a main end both rows retain the main weight $\delta_m$
+below the orbit gap. There is no free main mode.
+
+\paragraph{Representatives.}
+The ordinary source uses a continuous disc representative $f$ so that
+$f(0)$ is well defined. The vertical map sends it to the pair
+\[
+ (f(0), e^{\delta_b r}(f(z)-f(0))).
+\]
+On main ends the input already records the conjugated remainder.
+The identity \texttt{srcEndExpr\_incSrcRep} follows from
+$e^{-\delta_b r}e^{\delta_b r}=1$. In a complex frame on a bubble disc,
+a $(0,1)$-form with first coefficient $a$ has second coefficient $-Ja$.
+For $v=dz(\partial_s)$ the pulled back coefficient is $v_0a-v_1Ja$.
+This is the frame convention of the normalized bundle's zero-one
+cocycle. In both rows the core coefficients are unchanged. On the
+punctured chart the two weak equations agree by substitution
+(\texttt{ordinaryWeakImage\_iff}). Regularity of both ordinary entries
+uses the filled disc. The distributional extension argument at the centre
+in (B.5.9) remains a separate problem.
+
+\paragraph{Analytic estimates and scope.}
+For standing order $k\geq 6$, the anticipated estimate for the continuous
+source representative uses $|f(z)-f(0)|\leq C\|f\|_{W^{k,2}}|z|$.
+For a one-form the differential of $z$ supplies the vanishing factor.
+The radial integral in the lowest order estimate is proportional to
+$\int_0^1 \rho^{1-2\delta_b}\,d\rho$, finite precisely for $\delta_b<1$.
+\texttt{PullbackNormBound} states the integrability criterion and the
+full function and one-form bounds, including higher derivatives, as
+obligations.
+
+\texttt{ComparisonRealization} describes four complete representative
+spaces, the two bounded weak operators and the two prescribed continuous
+linear inclusions in (B.5.8). Its existence for admissible data is the
+proposition \texttt{WeightedInclusionStatement}. It still requires
+analysis, including verification that the ordinary operator is defined in
+the filled charts. The chart computations alone do not show that arbitrary
+asymptotically convergent coefficients extend smoothly at the puncture.
+Neither Fredholmness, compactness of lower order terms, nor the lifting
+property is built into this structure. The parent comparison uses
+injectivity, dense target image and commutativity together with the
+separate Fredholm and lifting results. Nodal matching, tangency constraints
+and the finite-dimensional summand in (B.5.7) are separate from this
+local comparison.

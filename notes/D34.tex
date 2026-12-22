@@ -1,0 +1,26 @@
+\section*{D34. Canonical nonnegative truncation on compact sets}
+In Proposition A.5.4, display (A.5.3) on p.~125 of J.~Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves} (arXiv:1309.2370), take the case of a
+single complex. We construct the coefficient morphism for the second arrow.
+For each compact $K$ (including the empty set), write $C=F(K)$, an
+integer-graded cochain complex over $\mathbb Q$. The terms of
+$\tau_{\geq 0} C$ are zero for $i<0$, $C^0/\operatorname{im}d^{-1}$ for
+$i=0$, and $C^i$ for $i>0$. The differential from degree zero descends
+because $d^0d^{-1}=0$. The component $\pi_K$ is zero, the quotient map,
+and the identity in the respective ranges.
+
+In \texttt{ImplicitAtlas.Specs.PresheafTruncation},
+\texttt{truncPresheaf} applies the canonical truncation functor to each
+restriction. As cochain maps preserve coboundaries, restrictions act on
+the quotient. Functoriality gives the identity and composition laws.
+For every compact $L\subseteq K$, naturality of the projection gives
+\[
+  \pi_L\circ r_{KL}=(\tau_{\geq 0} r_{KL})\circ\pi_K .
+\]
+This defines \texttt{truncProjection} as a morphism of presheaves.
+The three checks in \texttt{Targets.D34} recover the object, restriction
+and projection by definition. The construction uses no purity or
+vanishing assumption. Whether the projection is a quasi-isomorphism,
+and the resulting comparison on \v{C}ech cohomology, remain separate
+questions. The inclusion from degree-zero cohomology is treated in D35.

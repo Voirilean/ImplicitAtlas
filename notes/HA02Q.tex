@@ -1,0 +1,43 @@
+\section{HA02Q: the associated sheaf of an open presheaf}
+\paragraph{Scope.}
+The interface checked by \texttt{Targets.HA02Q} is implemented in
+\texttt{ImplicitAtlas.Specs.Full.HA.Sheafification}, namespace
+\texttt{ImplicitAtlas.Full.HA}. We use Pardon, Appendix A,
+Definitions A.1.1--3 (p.~114) and A.3.5(i) (p.~119). For HA02P the input to
+the construction is the presheaf on $X$ with sections
+$\varinjlim_{f(U)\subseteq V}F(V)$ on $U$. The construction itself accepts
+any presheaf $D$ of modules over a commutative ring on any space $X$.
+
+\paragraph{Construction.}
+Write $D_x=\varinjlim_{x\in V} D(V)$ with arrows given by restriction.
+The structure arrow $\gamma_{V,x}$ is \texttt{openGerm}.
+The cocone equation proves
+$\gamma_{W,x}(a|_W)=\gamma_{V,x}(a)$ for $x\in W\subseteq V$.
+In \texttt{germSections} we take the submodule of $\prod_{x\in U}D_x$
+consisting of families $s$ such that each $x\in U$ has an open
+neighbourhood $V$ and $a\in D(V)$ with
+$s_y=\gamma_{V,y}(a)$ for every $y\in U\cap V$.
+Intersecting two witnessing open sets and adding the restricted
+representatives proves closure under addition. Scalar multiplication
+acts on a representative directly. Restriction of the family itself
+defines \texttt{sheafifyOpen} with both restriction laws by reduction.
+
+\paragraph{Unit, morphisms and gluing.}
+The components of \texttt{toSheafification} are the families of
+structure arrows. For a natural transformation $u:D\to E$ the
+action \texttt{sheafifyOpenMap} uses the induced map $u_x:D_x\to E_x$
+at each point. The equation $u_x\gamma_{V,x}=\gamma'_{V,x}u_V$
+both supplies a local representative of the image and proves
+\texttt{toSheafification\_naturality}. Identity and composition follow
+pointwise from the corresponding colimit map laws.
+
+For an arbitrary open cover, a compatible family of such sections
+defines a germ at each point by taking the value in a covering member.
+The overlap equation makes this independent of the member. Intersecting
+the witnessing neighbourhood with that member shows that the glued
+family is locally represented. Uniqueness follows from pointwise equality.
+This proof includes the empty cover and proves (Sh) in
+\texttt{openSheafCondition\_sheafifyOpen}.
+The two public propositions are \texttt{sheafifyOpen\_isSheaf}
+and \texttt{sheafification\_universal}. The latter states the unique
+factorisation property for maps to a sheaf and remains to be proved.

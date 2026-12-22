@@ -1,0 +1,183 @@
+% notes/MC03-B.tex — Morse 定向计数与自由整系数 Morse 复形
+% Card: implicit-atlas:MC03-B (SPEC). Paper: Pardon, arXiv:1309.2370v6,
+% p.73 (7.8.1), p.109 Prop. 10.6.2(iii), pp.111--112, p.193 \S C.13.2.
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ind}{\operatorname{ind}}
+\title{MC03-B: Signed Morse counts and the free $\Z$-coefficient Morse complex}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{0. Files and verification target}
+\begin{itemize}
+\item \textbf{Sink file (this card, owned):} \texttt{src/ImplicitAtlas/Specs/Full/MC/SignedMorseCounts.lean},
+namespace \texttt{ImplicitAtlas.Full.MC}. It imports \texttt{BrokenMorseLines} and the MC03-A sink
+\texttt{MorseOrientationSign} (\texttt{Specs/Full/MC/MorseOrientationSign.lean}).
+\item \textbf{Locked target:} \texttt{src/Targets/MC03-B.lean} (seven \texttt{example}s, all
+\texttt{rfl}/defeq or proved from the theorems below):
+\texttt{orientedCount}, \texttt{morseEntry}, \texttt{morseSquare} (locked by \texttt{rfl} with
+$\ind:P\to\Z$ and the degree convention $\ind q-\ind p=1$);
+\texttt{signedCount\_eq\_orientedCount}; \texttt{morseSquare\_eq\_zero};
+\texttt{morseDualStatement\_of\_transpose}; \texttt{morseDifferential\_single}.
+\item \textbf{Parent card MC03:} its locked sink \texttt{SignedMorseDifferential.lean} is to be written by the
+parent's closer as a re-export of this file together with \texttt{MorseOrientationSign.lean}
+(see \S5). Nothing in \texttt{Specs/**} or \texttt{Impl/**} imports \texttt{Targets}.
+\end{itemize}
+
+\section*{1. Paper location and content}
+\begin{description}
+\item[p.73 (7.8.1)] The signed (oriented) count of a \emph{zero-dimensional} compact trajectory space:
+the space of rigid trajectories $p\to q$ is finite, and its count is $\sum_t\sigma(t)$ with
+$\sigma(t)\in\{\pm1\}$ the orientation sign. Formalised as \texttt{orientedCount} and
+\texttt{signedCount} (\S2).
+\item[p.109 Prop.~10.6.2(iii)] Existence of a coherent orientation system (Def.~7.2.6) for the
+negative-direction orientation lines in the identifications of Prop.~C.13.2, such that the
+one-dimensional boundary of the moduli of trajectories $p\to r$ ($\ind r-\ind p=2$) carries
+opposite signs on the two faces; this is what makes the Morse differential square to zero.
+Formalised as \texttt{MorseOrientationExistenceStatement} (a \texttt{Prop}, not assumed) and the
+implication \texttt{cancellationStatement\_of\_boundary} (proved, \S4).
+\item[pp.111--112] The free $\Z$-module $C_i=\Z\{\ind=i\}$, the differential with matrix
+coefficients supported on $\ind q-\ind p=1$ (degree convention $+1$), $d^2=0$, and the
+identification of the differential with the transpose of the descending-chain differential.
+Formalised as \texttt{morseGroup}, \texttt{morseDifferential}, \texttt{morseComplex},
+\texttt{MorseDifferentialSquareStatement}, \texttt{MorseDualStatement},
+\texttt{morseDualStatement\_of\_transpose}, \texttt{descendingDifferential},
+\texttt{descendingSquare\_transpose}.
+\item[p.193 \S C.13.2, (C.13.5)--(C.13.9)] The sign rules: the orientation line of a rigid
+trajectory is the total (tensor) line evaluated by \texttt{orientationSign} (MC03-A), signs are
+$\pm1$ (\texttt{sign\_generator}), the product rule for concatenation
+(\texttt{product\_sign}: $\operatorname{paritySign}(\ind p)\,\sigma(u)\,\sigma(v)=\partial$-sign)
+and the parity factor $\operatorname{paritySign}$. All of these live in MC03-A
+(\texttt{CoherentMorseOrientation}); this card only \emph{consumes} them through
+\texttt{RigidTrajectoryData.ofCoherent}.
+\end{description}
+
+\section*{2. Abstract layer (no orientation data): \texttt{RigidTrajectoryData}}
+For a type $P$ with $\ind:P\to\Z$, a \texttt{RigidTrajectoryData P ind} bundles, for every $p,q$ with
+$h:\ind q-\ind p=1$, a topological space \texttt{space p q h} that is \textbf{compact and discrete}
+(hence \texttt{Finite}; the instance at the top of the file turns \texttt{CompactSpace} +
+\texttt{DiscreteTopology} into \texttt{Fintype} non-computably), a sign
+$\texttt{sign}: \texttt{space}\to\Z$ and \texttt{sign\_generator}:
+$\texttt{sign}\in\{1,-1\}$. On top of it:
+\[
+\texttt{orientedCount}\;\positive=\sum_t(\text{if }\positive(t)\text{ then }1\text{ else }-1),\qquad
+\texttt{signedCount}\;p\;q\;h=\sum_{x:\texttt{space}\;p\;q\;h}\texttt{sign}\;p\;q\;h\;x,
+\]
+and \texttt{signedCount\_eq\_orientedCount} rewrites the latter as an oriented count with
+$\positive(x):=\texttt{sign}\dots=1$. Matrix data:
+\[
+\texttt{morseEntry}\;\ind\;c\;p\;q=\text{if }\ind q-\ind p=1\text{ then }c\;p\;q\text{ else }0,\qquad
+\texttt{morseSquare}\;d\;p\;r=\sum_q d\,p\,q\,d\,q\,r,
+\]
+\[
+\texttt{descendingEntry}\;\ind\;n\;q\;p=\text{if }\ind q-\ind p=1\text{ then }n\;q\;p\text{ else }0
+\]
+(the descending differential $\partial_{i+1}:C_{i+1}\to C_i$ has the transposed matrix
+$n_{q,p}=c_{p,q}$; \texttt{descendingEntry} is the transpose companion of \texttt{morseEntry}). \texttt{morseCoefficient D p q := morseEntry ind (signedCount D) p q}
+and \texttt{morseEntry\_signedCount} states that it is the plain signed count when
+$\ind q-\ind p=1$.
+
+\section*{3. Cancellation, $d^2=0$, and the complex}
+\texttt{CancellationStatement D} is the one-dimensional boundary cancellation of Prop.~10.6.2(iii)
+in its combinatorial form: for all $p,r$ with $\ind r-\ind p=2$,
+\[
+\sum_{q}\Bigl(\text{if }\ind q-\ind p=1\text{ then }
+\sum_{u:\texttt{space}\,p\,q}\sum_{v:\texttt{space}\,q\,r}\texttt{sign}\,p\,q\,u\cdot\texttt{sign}\,q\,r\,v
+\text{ else }0\Bigr)=0 .
+\]
+\begin{itemize}
+\item \texttt{morseSquare\_eq\_zero\_of\_cancellation}: $\texttt{CancellationStatement}\Rightarrow
+\texttt{morseSquare}(\texttt{morseCoefficient}\,D)\,p\,r=0$ for $\ind r-\ind p=2$
+(expand \texttt{morseSquare}, split on the degree condition, and read off the cancellation sum).
+\item \texttt{morseSquare\_eq\_zero}: the same for \emph{all} $p,r$ (if $\ind r-\ind p\ne2$ every
+summand vanishes because $\ind q-\ind p=1$ and $\ind r-\ind q=1$ force $\ind r-\ind p=2$).
+\item \texttt{morseGroup D i := \{p // \ind p=i\}\to_0\Z} is \texttt{Module.Free ℤ} (MC03 parent's
+export target), with helper \texttt{finsupp\_sum\_single\_apply} evaluating a Finsupp sum against a
+\texttt{Finsupp.single}.
+\item \texttt{morseDifferential D i : morseGroup D i →ₗ[ℤ] morseGroup D (i+1)} is defined by
+$d(e_p)=\sum_q\texttt{morseCoefficient}\,D\,p\,q\,e_q$ (\texttt{morseDifferential\_single}), so the degree
+convention is $+1$ (a cochain complex) and the matrix is $c_{p,q}$ with rows $p$ (lower index).
+\texttt{descendingDifferential D n i : morseGroup D (i+1) →ₗ[ℤ] morseGroup D i} is the usual
+chain differential $\partial_{i+1}$ of the descending complex with matrix \texttt{descendingEntry}, and
+\texttt{descendingDifferential\_single} is the analogous pointwise formula.
+\item \texttt{morseComplex D hd : \{d : ∀ i, morseGroup D i →ₗ[ℤ] morseGroup D (i+1) // …\}} packages the
+graded free abelian groups with the differential family; because of the instance diamond around
+\texttt{CochainComplex (ModuleCat ℤ)} the square condition is stated pointwise as a subtype:
+\texttt{MorseDifferentialSquareStatement D} is
+$(\forall p\,r,\ \texttt{morseSquare}\,c\,p\,r=0)\to\forall i\,x,\ d\,(i+1)\,(d\,i\,x)=0$.
+\texttt{MorseDualStatement D n} (Pardon (7.8.2)) says that for $\ind p=i$, $\ind q=i+1$ the Morse
+coefficient $c_{p,q}=\bigl(d_i(e_p)\bigr)_q$ equals the descending coefficient
+$\bigl(\partial_{i+1}(e_q)\bigr)_p$, i.e. $M^{\text{morse}}_i\cong\operatorname{Hom}(C_i,\Z)$ with
+$d_i=\partial_{i+1}^{*}$; \texttt{morseDualStatement\_of\_transpose} proves it when $n$ is the transpose
+$n_{q,p}=c_{p,q}$ of \texttt{morseCoefficient D}, and \texttt{descendingSquare\_transpose} computes the
+descending square as the transposed Morse square.
+\end{itemize}
+Signs are \emph{never} arbitrary weights: \texttt{sign} is forced to be $\pm1$ by
+\texttt{sign\_generator}, and in the coherent realisation it is \texttt{O.sign} from MC03-A.
+
+\section*{4. Coherent layer (\texttt{section Coherent}, \texttt{open MorseOrientation})}
+Variables mirror MC03-A exactly: $\{P\}\,\{S:\texttt{SimplexOrientationSystem}\}\,\{F:\texttt{FloerOrientationLines}\,P\}$,
+a charted manifold $X$ over a normed space $E$, a closed symplectic $M$ (\texttt{GW.ClosedSymplectic E X}),
+$(J:\texttt{CompatibleJ}\,M)$, $f:X\to\mathbb{R}$, $\Lambda$, $\texttt{obj}:P\to X\times\Lambda$,
+$\texttt{MorseBoundaryMaps}\,J\,f\,\texttt{obj}$ and $\tau:\texttt{CoherentTrivialization}\,F$.
+Point evaluations $\texttt{ev}: \forall p\,q,\ \texttt{totalLine}\,S\,F\,0\,p\,q\simeq_\Z\Z$ are a
+\emph{parameter} (the abstract tensor functional of the old draft no longer exists in MC03-A).
+\begin{itemize}
+\item \texttt{RigidTrajectoryData.ofCoherent O ev [Compact] [Discrete] : RigidTrajectoryData P O.gr}
+with $\texttt{space}:=\texttt{MorseSpace}\,J\,f\,0\,\Lambda\,(\texttt{obj}\,p)\,(\texttt{obj}\,q)$,
+$\texttt{sign}:=\texttt{O.sign}\,p\,q\,u\,(\texttt{ev}\,p\,q)$ and
+$\texttt{sign\_generator}:=\texttt{O.sign\_generator}$; \texttt{ofCoherent\_space},
+\texttt{ofCoherent\_sign} are \texttt{rfl}.
+\item \texttt{BoundaryCancellationStatement O ev [Compact] [Discrete] [Fintype P]}: for all $p,r$ with
+$\texttt{O.gr}\,r-\texttt{O.gr}\,p=2$,
+\[
+\sum_q\Bigl(\text{if }\texttt{O.gr}\,q-\texttt{O.gr}\,p=1\text{ then }
+\sum_{u}\sum_{v}\texttt{O.boundarySign}\,p\,q\,r\,(\texttt{B.concat}\,0\,0\,\texttt{le\_rfl}\,p\,q\,r\,u\,v)\,(\texttt{ev}\,p\,q)\,(\texttt{ev}\,q\,r)
+\text{ else }0\Bigr)=0,
+\]
+i.e. the signed count of the boundary of the $1$-dimensional space of trajectories $p\to r$
+vanishes. This is the geometric form of Prop.~10.6.2(iii); it is a \textbf{statement}, proved in the
+Morse--Floer comparison cards.
+\item \textbf{Theorem} \texttt{cancellationStatement\_of\_boundary}: \texttt{BoundaryCancellationStatement O ev}
+implies \texttt{CancellationStatement (ofCoherent O ev)}. \emph{Proof.} By \texttt{show} the abstract
+cancellation sum is definitionally the geometric one (spaces and signs unfold to
+\texttt{MorseSpace}/\texttt{O.sign}). For each adjacent $q$ the key lemma (\texttt{key}, inline) writes
+the inner sum as
+$\operatorname{paritySign}(\texttt{O.gr}\,p)\cdot\bigl(\sum_u\texttt{O.sign}\,p\,q\,u\,(\texttt{ev}\,p\,q)\bigr)\cdot\bigl(\sum_v\texttt{O.sign}\,q\,r\,v\,(\texttt{ev}\,q\,r)\bigr)$
+using MC03-A's \texttt{O.product\_sign} (the parity factor is constant in $u,v$ and the double sum
+factors through \texttt{Finset.mul\_sum}); the non-adjacent summands vanish because the outer
+\texttt{if} is $0$. Since $\operatorname{paritySign}(z)\ne0$ (\texttt{paritySign\_ne\_zero}, from
+\texttt{paritySign\_sq}) the hypothesis $\texttt{BoundaryCancellationStatement}$ gives
+$\texttt{CancellationStatement}$ after \texttt{mul\_eq\_zero} and dividing out the parity factor.
+\item \texttt{morseSquare\_eq\_zero\_of\_boundary}: chaining with \texttt{morseSquare\_eq\_zero}.
+\item \texttt{MorseOrientationExistenceStatement S F J f obj B [Compact] [Discrete] [Fintype P]}:
+there exist $\tau$, $O$ and \texttt{ev} with \texttt{BoundaryCancellationStatement O ev}. The
+card does \emph{not} assume it; it is the content of Prop.~10.6.2(iii) and is discharged in the
+Morse--Floer comparison cards (continuity of $\omega$, $\pi$-invariance, and coincidence with the
+classical Morse orientations).
+\end{itemize}
+
+\section*{5. Interface to sibling cards}
+\begin{itemize}
+\item \textbf{MC03-A} (\texttt{MorseOrientationSign.lean}): provides \texttt{SimplexOrientationSystem},
+\texttt{FloerOrientationLines}, \texttt{totalLine}, \texttt{CoherentTrivialization},
+\texttt{MorseBoundaryMaps}, \texttt{CoherentMorseOrientation} (fields \texttt{gr}, \texttt{parity},
+\texttt{omega}, \texttt{sign}, \texttt{sign\_generator}, \texttt{boundarySign}, \texttt{product\_sign}),
+\texttt{orientationSign}, \texttt{paritySign}. Their namespace \texttt{MorseOrientation} is still open
+at the end of MC03-A, so the names here are used unqualified under \texttt{open MorseOrientation}.
+\item \textbf{MC03 parent (closer):} \texttt{src/ImplicitAtlas/Specs/Full/MC/SignedMorseDifferential.lean}
+must re-export from this file: \texttt{morseDifferential}, \texttt{morseDifferential\_single},
+\texttt{descendingDifferential}, \texttt{descendingDifferential\_single}, \texttt{morseComplex},
+\texttt{MorseDifferentialSquareStatement}, \texttt{MorseDualStatement},
+\texttt{morseDualStatement\_of\_transpose}, \texttt{descendingEntry}, \texttt{descendingSquare\_transpose},
+\texttt{morseEntry\_signedCount}, \texttt{finsupp\_sum\_single\_apply}, \texttt{morseGroup} and its
+\texttt{Module.Free} instance, \texttt{morseSquare\_eq\_zero}, \texttt{morseSquare\_eq\_zero\_of\_boundary},
+\texttt{cancellationStatement\_of\_boundary}; plus from MC03-A everything listed above. Nothing else
+needs to be added: the parent's target locks the same signatures.
+\item \textbf{Downstream} (Morse--Floer comparison cards): they should consume
+\texttt{MorseOrientationExistenceStatement} and \texttt{MorseDifferentialSquareStatement}; the
+pointwise form of the latter avoids the \texttt{CochainComplex (ModuleCat ℤ)} instance diamond.
+\end{itemize}
+\end{document}

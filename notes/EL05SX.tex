@@ -1,0 +1,77 @@
+\section*{EL05SX: exponential coordinates and transport}
+\noindent
+Reference: J.~Pardon, arXiv:1309.2370v6, pp.~137--138, (B.1.6)--(B.1.8),
+p.~144, (B.5.1), (B.5.4)--(B.5.5), pp.~169--171, C.1.6 and C.3.
+The declarations are in
+\texttt{ImplicitAtlas.Specs.Full.EL.SectionExpTransport}, namespace
+\texttt{ImplicitAtlas.Full.EL}, with the auxiliary namespace \texttt{ExpSections}.
+The test \texttt{Targets.EL05SX} checks the kernel projection
+\texttt{sectionExpAnalysis\_spec} of \texttt{SectionExpAnalysis}.
+
+\paragraph{Coordinates and domains.}
+We use the coordinate-patch convention of \texttt{SobolevBundle}.
+Write $e(x,v)=\exp_xv$ and $l(x,y)=\log_x y$. In addition to the existing
+zero, vertical derivative and diagonal identities, require smoothness
+through every finite order on the two open domains, correspondence of
+these domains under $(x,v)\mapsto(x,e(x,v))$ and its inverse,
+symmetry of the logarithm domain, and both transport inverse identities.
+These are finite dimensional hypotheses on the chosen local addition.
+On overlaps a smooth matrix $A_a$ takes a bundle frame to target coordinates,
+$A_b T_{ab}=A_a$, with a smooth inverse. Hence the two formulas are
+\[
+   s_a\longmapsto e(u_a,A_a s_a),\qquad
+   w_a\longmapsto A_a^{-1}l(u_a,w_a).
+\]
+The transport back is $P(e(u_a,A_as_a),u_a)$ and the forward transport
+is $P(u_a,e(u_a,A_as_a))$. We work in adapted form frames where the
+fixed form transition commutes with these matrices. This is the overlap
+requirement in this model, not a claim that all trivializations have it.
+These formulas do not require an exponential or a shortest geodesic
+globally on the target manifold.
+
+\paragraph{Quantifiers and restrictions.}
+The normalization is compact Hausdorff with finitely many smooth plane
+charts, relatively compact cores covering it and smooth frame changes.
+The source map $u$ is smooth and has equal values on the two preimages
+of each node. If $G$ identifies their frames then $A_-G=A_+$. The finite
+list of mark constraints uses the interior strata $D^\circ$ or $H^\circ$,
+locally given by regular level sets. At each base value we require only
+the implication from small tangent velocities to membership in that
+stratum. The reverse implication is a separate local assertion using
+the embedded submanifold property and the vertical derivative at zero.
+The tangent is the span of the tangent cone. Its kernel description is
+quantified independently over every defining submersion of class
+$C^r$, $r\ge 1$, with finite-dimensional range.
+
+For $1<p<\infty$ and $kp>2$, take the actual almost everywhere quotient
+of the section families and the analogous quotient for maps in coordinate
+frames. \texttt{CompactChartAnalysis} requires existence of the indicated
+Banach structures and quantifies over all realizations of the norms and
+operations. Given any open neighborhoods of the zero and diagonal graphs
+inside the respective domains, shrink to open sets $U,V$ at $0,u$ in
+these quotients. The graphs for all their continuous representatives
+must stay inside common compact subsets of the prescribed neighborhoods.
+The formulas above must give mutually inverse smooth maps of $U,V$ and
+identify the matching and tangent constraints in both directions.
+No point evaluation of an arbitrary almost everywhere representative
+is used. On overlapping charts the change of variables is the second
+inverse chart composed with the first chart, restricted to the preimage
+of the overlap. For $k\ge 6$ (in particular the paper's $p=2$ setting),
+require a jointly smooth family of bounded linear isomorphisms and its
+inverse on the order $k-1$ quotient in the adapted frames. Their
+representative formulas apply to every right-hand representative.
+There is no node condition on that quotient. Main ends with fixed
+asymptotic orbits and weights belong to AN03.
+
+\paragraph{Proof status.}
+The pointwise logarithm and exponential identities use the corresponding
+domain hypotheses. Both transport inverses use matrix multiplication.
+\texttt{frame\_overlap}, \texttt{exp\_at\_node} and \texttt{log\_at\_node}
+are proved by frame cancellation, including the inverse node identity
+$G A_+^{-1}=A_-^{-1}$. The continuous representative gives a point value
+on the entire open chart target. \texttt{smooth\_transition} proves
+the open overlap, inverse identities and smoothness by composition
+from two smooth chart pairs. The kernel formula, local converse,
+Sobolev chart existence, compact graph control, constrained chart
+correspondence and joint Banach smoothness of transport are pending
+analysis statements. None is assumed as a field of geometric data.

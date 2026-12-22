@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\begin{document}
+
+\title{D29: refinement maps of the \v{C}ech total complexes}
+\author{}
+\date{}
+\maketitle
+
+\section*{Source and scope}
+
+\textbf{Literature.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370
+(\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}), Appendix A.4:
+\begin{itemize}
+\item p.~119: Remark A.4.1 (refinements $f:B\to A$ with $U_\beta\subseteq U_{f(\beta)}$ are the
+  morphisms of the directed systems defining all flavours of \v{C}ech cohomology; different refinements
+  induce different maps of \v{C}ech complexes, which agree on cohomology), footnote 42 (signs of the
+  differential and orientations of the simplex);
+\item p.~121: Definition A.4.10 and equation (A.4.6), the \v{C}ech complex of a complex of
+  $K$-presheaves $F^\bullet$ on a compact space $X$ with respect to a finite compact cover
+  $X=\bigcup_{i=1}^nK_i$, as the direct limit over covers of the cohomology of
+  \[
+   \bigoplus_{p\ge0}\ \bigoplus_{1\le i_0<\dots<i_p\le n} F^{\bullet-p}\Bigl(\bigcap_{j=0}^pK_{i_j}\Bigr),
+  \]
+  with the standard \v{C}ech differential plus the internal differential of $F^\bullet$.
+\end{itemize}
+Roadmap: \texttt{docs/shared/pardon\_lean\_formalization\_roadmap.md}, \S\S4--5 and 11--12.
+
+\textbf{Scope.}  For two finite compact covers $C=\{C_i\}_{i<n}$, $D=\{D_j\}_{j<m}$ of a compact Hausdorff space
+with a refinement $f:\mathrm{Fin}\,m\to\mathrm{Fin}\,n$, $D_j\subseteq C_{f(j)}$, we construct the chain
+map $\texttt{cechRefine}:\texttt{cechTotal}\,C\,F\to\texttt{cechTotal}\,D\,F$ at the level of complexes.  The
+covers may be empty or have repeated pieces, and $f$ need not be injective or monotone.  We do \emph{not}
+claim that two refinements $f,f'$ give equal maps on complexes (they differ), nor the independence of
+the induced map on cohomology and the passage to the directed limit; both are later work.  The
+conventions for the faces and the signs are those of D15 (\texttt{cechHorizontal}), D28
+(\texttt{refineSign}, \texttt{refineSign\_face}) and the totalization \texttt{cechTotal} with total differential \texttt{cechD}.
+
+\section*{Definition (Lean: \texttt{ImplicitAtlas/Specs/CechRefinement.lean})}
+
+For a simplex $T\subseteq\mathrm{Fin}\,m$ of $D$ with $|T|=p+1$ put
+$D_T=\bigcap_{j\in T}D_j$ and for a simplex $S\subseteq\mathrm{Fin}\,n$ of $C$ put
+$C_S=\bigcap_{i\in S}C_i$.  Since $D_j\subseteq C_{f(j)}$ we have $D_T\subseteq C_{f(T)}$
+(\texttt{CompactCover.refinement\_subset}), so $F$ has a restriction map
+$\rho_T:F(C_{f(T)})\to F(D_T)$, a map of complexes.  For a total degree $q$ and a cochain
+$x=(x_S)$ with $x_S\in F^{q-p}(C_S)$, $|S|=p+1$, define the cochain $\texttt{cechRefine}(x)$ by
+\[
+ \texttt{cechRefine}(x)_T \;=\;\begin{cases}\texttt{refineSign}\,f\,T\cdot\rho_T\bigl(x_{f(T)}\bigr)&\text{if }|f(T)|=|T|,\\
+ 0&\text{otherwise,}\end{cases}\qquad T\subseteq\mathrm{Fin}\,m,\ |T|=p+1,
+\]
+(\texttt{refineCol} on a column, \texttt{refineGraded} on the graded pieces; the identity of the
+Lean statement is \texttt{cechRefine\_apply}).  When $|f(T)|<|T|$ the simplex degenerates
+(the image has fewer vertices) and the coefficient is zero.
+
+\section*{Well-definedness}
+
+Linearity of each component is immediate.  The map respects the grading: a column $p$ at internal degree
+$q-p$ goes to the column $p$ of $D$ at the same internal degree, since $|f(T)|=p+1=|T|$.
+It remains to show that it commutes with the total differential
+$\texttt{cechD}=\texttt{hor}+\texttt{ver}$ (the horizontal part is the alternating sum of
+restrictions to the faces, with the sign $(-1)^{\#\{b\in T:b<a\}}$ for the face deleting $a$; the vertical part is $(-1)^p$ times the
+internal differential).
+
+\begin{proposition}[\texttt{cechD\_refine}]
+$\texttt{cechD}_D\circ\texttt{cechRefine}=\texttt{cechRefine}\circ\texttt{cechD}_C$ in each degree $q$.
+\end{proposition}
+
+\begin{proof}
+\emph{Vertical part} (\texttt{refineCol\_vertical}).  The restriction $\rho_T$ is a map of complexes
+(\texttt{F.res} is a morphism of \texttt{CochainComplex}), so it commutes with the internal differentials;
+the scalar $\texttt{refineSign}$ commutes with the linear differential; for a degenerate $T$ both
+sides are zero.
+
+\emph{Horizontal part} (\texttt{cechHorizontal\_refineCol}).  Fix $T\subseteq\mathrm{Fin}\,m$ with
+$|T|=p+2$ and write $N=f(T)$.  Let the atom $\phi(R)\in F^{i}(D_T)$ for $R\subseteq N$,
+$|R|=p+1$, be the restriction $\rho(x_R)$ along $D_T\subseteq C_N\subseteq C_R$ (and $0$ otherwise;
+\texttt{refineAtom}).  Applying the composition law of the presheaf (\texttt{F.res\_comp}) to the
+faces of $T$ and of $N$ gives:
+\begin{itemize}
+\item The $T$-component of the \v{C}ech differential of the refined cochain, which is
+  $\sum_{a\in T}(-1)^{\mathrm{pos}_T(a)}\bigl(\text{restriction of the refined component at }T\smallsetminus a\bigr)$,
+  equals
+  $\sum_{R}\Bigl(\sum_{a\in T}[f(T\smallsetminus a)=R]\,(-1)^{\mathrm{pos}_T(a)}\,\mathrm{refineSign}(T\smallsetminus a)\Bigr)\phi(R)$
+  (\texttt{face\_left}), the sum over $R\subseteq N$ with $|R|=p+1$;
+\item the $T$-component of the refinement of the \v{C}ech differential is, if $|N|=|T|$,
+  $\mathrm{refineSign}(T)\sum_{b\in N}(-1)^{\mathrm{pos}_N(b)}\phi(N\smallsetminus b)
+   =\sum_R\Bigl(\sum_{b\in N}[N\smallsetminus b=R]\,\mathrm{refineSign}(T)(-1)^{\mathrm{pos}_N(b)}\Bigr)\phi(R)$,
+  and $0$ otherwise (\texttt{face\_right}, using \texttt{sum\_fiber} to group by the face $R$).
+\end{itemize}
+For each $R$ the two coefficients agree by \texttt{refineSign\_face} (D28), whose hypothesis
+$|R|+1=|T|$ holds.  Hence the two components coincide.
+
+\emph{Gluing} (\texttt{cechD\_refine}).  Column $0$: only the vertical part occurs.  Column $p+1$:
+\texttt{cechD\_succ} splits the differential into the horizontal part (with an identification of
+internal degrees, handled by \texttt{refineCol\_cast}) and the vertical part; the two parts are compared
+as above.
+\end{proof}
+
+The complex morphism \texttt{cechRefine} is then \texttt{CochainComplex.ofHom} of the linear maps
+\texttt{refineGraded}.
+
+\section*{Lean status}
+
+\texttt{cechRefine} and \texttt{cechRefine\_apply} (a \texttt{rfl} identity) are proved in
+\texttt{src/ImplicitAtlas/Specs/CechRefinement.lean} and match \texttt{src/Targets/D29.lean}; the helper
+lemmas live in \texttt{ImplicitAtlas.CechRefineAux} and as top-level lemmas \texttt{refineCol},
+\texttt{refineAtom}, \texttt{face\_left}, \texttt{face\_right}, \texttt{cechHorizontal\_refineCol}.
+Not covered: composition of refinements ($\mathrm{refine}$ of $g\circ f$), cohomological independence
+of the choice of refinement, the directed limit, and the comparison with sheaf cohomology (Lemma A.4.11).
+
+\end{document}

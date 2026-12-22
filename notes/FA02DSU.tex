@@ -1,0 +1,31 @@
+\section*{FA02DSU. Uniqueness of the embeddings in a coarsening}
+
+The target \texttt{Targets.FA02DSU} uses
+\texttt{FlowFactors.Coarsens.elementary\_unique} in
+\texttt{ImplicitAtlas.Impl.Full.FA.ElementaryWitness}.
+We use Pardon, arXiv:1309.2370v6, pp.~53--54, Definitions 7.1.3, 7.1.4
+and 7.1.7. The two embeddings encode the formal product and face operations
+(7.1.1)--(7.1.2) on the choices (7.1.3)--(7.1.5) indexing (7.1.6).
+
+Write $u$ for the source and $v$ for the target. A witness consists of a
+vertex-chain inclusion $J$ and a retained-breakpoint inclusion $B$ satisfying
+\[
+ j^v J=j^u,\qquad a^v=J a^u B,\qquad p^v_k=p^u_{B(k)}.
+\]
+The last equality is read in the disjoint union of the generator sets.
+The first determines $J$ by strict monotonicity of $j^v$. Since $J$ is
+injective, the second determines $a^u_{B(k)}$ for each $k$.
+
+Write $A$ for the action. In \texttt{breakpoint\_strictMono} we order
+$(a^u_i,A(p^u_i))$ lexicographically. Consecutive positions are weakly
+increasing by (7.1.4). If they coincide, their factor is zero-dimensional,
+so Definition 7.1.3 forces a strict increase of the action. Thus these
+pairs form a strictly increasing sequence, even across an arbitrarily long
+run of coincident positions. The third equality fixes the action of each
+retained generator. Injectivity of the sequence now recovers $B(k)$.
+Proof irrelevance identifies the remaining fields of the witnesses.
+
+This proves \texttt{witness\_unique} and hence its elementary specialization.
+The argument uses the indices of vertices, so distinct faces of the same
+simplex may coincide. It requires no monotonicity of the action between
+distinct breakpoint positions.

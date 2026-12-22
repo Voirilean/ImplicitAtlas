@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\chart}{\operatorname{chart}}
+
+\title{AT01: Local two-forms in charts on closed symplectic manifolds\\
+\small Pardon, \emph{An implicit atlas for abstract moduli spaces} (arXiv:1309.2370), \S9.1 (pp.~94--95), \S10.1 and Def.~10.1.2 (pp.~100--101)}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Files and declarations}
+\begin{itemize}
+  \item \texttt{src/ImplicitAtlas/Specs/Full/AT/ClosedSymplecticForm.lean} (namespace \texttt{ImplicitAtlas.Full.AT}):
+    \texttt{LocalTwoForm}, \texttt{formClosedAt}, \texttt{symplecticInCharts},
+    \texttt{ClosedSmoothInput}, \texttt{ChartwiseOfGW}, \texttt{GWtoLocal}, \texttt{LocalToGW},
+    \texttt{LocalGWCompat}, \texttt{ChartwiseClosedSymplectic},
+    \texttt{closedSymplecticToChartwise}, \texttt{chartwiseToClosedSymplectic}.
+  \item \texttt{src/ImplicitAtlas/Impl/Full/AT/ClosedSymplecticForm/Basic.lean}: \texttt{rfl}-level
+    accessors \texttt{formClosedAt\_iff/mk/cyclic}, \texttt{symplecticInCharts\_iff/mk'/fiber/smooth/closed/glue/glue'},
+    and \texttt{symplecticFiber\_skew}, \texttt{symplecticFiber\_nondegenerate}.
+  \item Target \texttt{src/Targets/AT01.lean}: two \texttt{example}s proved by \texttt{Iff.rfl}; they pin the
+    definitional unfolding of \texttt{formClosedAt} and \texttt{symplecticInCharts}.
+\end{itemize}
+
+\section*{Paper input}
+Throughout \S\S9--10 Pardon works with a \emph{closed symplectic manifold} $(X,\omega)$: $X$ is a compact
+Hausdorff smooth manifold without boundary and $\omega$ is a closed nondegenerate $2$-form. In \S9.1 (p.~94)
+he fixes ``a smooth almost complex structure $J$ on $X$ which is tamed by $\omega$''; in \S10.1 (Def.~10.1.2)
+the Hamiltonian vector field of $H:M\times S^1\to\R$ is defined through $\iota_{X_H}\omega = dH$, so $\omega$ is
+the only geometric input that the Hamiltonian Floer machine of \S10 needs from the target.
+
+GW01 (\texttt{Specs/Full/GW/TameGeometry.lean}) encodes $(X,\omega)$ on the actual tangent bundle through
+\texttt{AN.SymplecticStructure $\boldsymbol{\Im}(\R,E)$ X}: a family
+$\omega_x:\mathrm{BilinForm}(\R,\mathrm{TangentSpace}\ x)$ which is skew, nondegenerate, smooth and closed
+as tested in extended charts via \texttt{AN.chartTwoForm} and \texttt{AN.extDeriv};
+\texttt{GW.ClosedSymplectic E X} adds compactness and Hausdorffness. GW01's \texttt{GW.symplecticFiber}
+$(\beta:V\to_\R V\to_\R\R)$ is $(\forall v,\ \beta(v,v)=0)\wedge(\forall v,\ (\forall w,\ \beta(v,w)=0)\to v=0)$:
+alternating and nondegenerate.
+
+\section*{Definitions (chartwise presentation)}
+Fix a real normed space $E$ and a charted space $M$ modelled on $E$ (charts $\chart_p:=\chartAt\ E\ p$,
+$p\in M$).
+\begin{definition}[LocalTwoForm]
+$\mathrm{LocalTwoForm}\ E\ M := M\to E\to(E\to_\R E\to_\R\R)$. A term $\sigma$ assigns to $p\in M$ and a chart
+coordinate $y\in E$ the bilinear form $\sigma_p(y)$ on the model $E$. Only $y\in(\chart_p)_{\mathrm{target}}$
+is meaningful; other values are unconstrained extension values. No global coordinates, constant coefficients
+or exactness are assumed anywhere.
+\end{definition}
+\begin{definition}[formClosedAt]
+For $p\in M$, $y\in E$:
+\[
+\mathrm{formClosedAt}\ E\ \sigma\ p\ y :\iff
+\forall u\,v\,w\in E,\quad
+\partial_u\sigma_p(\cdot)(v,w)\big|_y+\partial_v\sigma_p(\cdot)(w,u)\big|_y+\partial_w\sigma_p(\cdot)(u,v)\big|_y=0,
+\]
+the cyclic identity $d\omega=0$ on constant vector fields, with ordinary Fr\'echet derivatives (the model
+$\boldsymbol{\Im}(\R,E)$ is boundaryless, so \texttt{fderiv} rather than \texttt{fderivWithin}).
+\end{definition}
+\begin{definition}[symplecticInCharts]
+$\mathrm{symplecticInCharts}\ E\ \sigma$ is the conjunction of
+\begin{enumerate}
+  \item for every $p\in M$ and $y\in(\chart_p)_{\mathrm{target}}$: \texttt{GW.symplecticFiber}$(\sigma_p(y))$
+    (alternating, nondegenerate), each coefficient $z\mapsto\sigma_p(z)(u,v)$ is $C^\infty$ at $y$, and
+    $\mathrm{formClosedAt}\ E\ \sigma\ p\ y$;
+  \item (gluing law) for all $p,q,x\in M$ with $x\in(\chart_p)_{\mathrm{source}}\cap(\chart_q)_{\mathrm{source}}$ and
+    $u,v\in E$, with $D:=d(\chart_q\circ\chart_p^{-1})_{\chart_p(x)}$,
+    \[
+      \sigma_p(\chart_p(x))(u,v)=\sigma_q(\chart_q(x))(Du,Dv).
+    \]
+\end{enumerate}
+\end{definition}
+The gluing law is exactly the statement that the local forms are the pullbacks of one global $2$-form along
+the chart differentials; it is \emph{not} automatic from smoothness and must be hypothesised.
+
+\section*{Conversion and compatibility with GW01 (statements only)}
+All of the following are \texttt{Prop}s; nothing is assumed in a definition.
+\begin{itemize}
+  \item $\mathrm{ClosedSmoothInput}\ E\ M$: \texttt{FiniteDimensional} $\R\ E$, \texttt{IsManifold
+    $\boldsymbol{\Im}(\R,E)$ $\infty$ M} (smooth, boundaryless), \texttt{CompactSpace M}, \texttt{T2Space M}.
+  \item $\mathrm{ChartwiseOfGW}\ \sigma\ \mathrm{form}$: $\mathrm{form}\,x\,y\,u\,v=\texttt{AN.chartTwoForm}\ \sigma.\mathrm{omega}\ x\ y\ u\ v$ for
+    all $x,y,u,v$, and $\mathrm{symplecticInCharts}\ E\ \mathrm{form}$.
+  \item $\mathrm{GWtoLocal}\ \sigma$: $\exists\,\mathrm{form},\ \mathrm{ChartwiseOfGW}\ \sigma\ \mathrm{form}$.
+    (The tangent-bundle form, read in charts, is a chartwise symplectic form.)
+  \item $\mathrm{LocalToGW}\ \mathrm{form}$: under $\mathrm{ClosedSmoothInput}$ and
+    $\mathrm{symplecticInCharts}$ there is $\sigma:\mathrm{SymplecticStructure}$ with
+    $\sigma.\mathrm{omega}\ x\ v\ w=\mathrm{form}\ x\ (\chart_x\ x)\ v\ w$ (the tangent space
+    $\mathrm{TangentSpace}\ \boldsymbol{\Im}(\R,E)\ x$ \emph{is} $E$, so no derivative is needed at the chart
+    point) and \texttt{AN.chartTwoForm} of $\sigma.\mathrm{omega}$ equals $\mathrm{form}$ on every chart.
+  \item $\mathrm{LocalGWCompat}$: if $\mathrm{ChartwiseOfGW}\ \sigma\ \mathrm{form}$ and $\sigma'$ is read off
+    $\mathrm{form}$ as in \texttt{LocalToGW}, then $\sigma'.\mathrm{omega}=\sigma.\mathrm{omega}$.
+  \item $\mathrm{ChartwiseClosedSymplectic}$, $\mathrm{closedSymplecticToChartwise}$,
+    $\mathrm{chartwiseToClosedSymplectic}$: the same two conversions packaged for
+    \texttt{GW.ClosedSymplectic} (compact + Hausdorff + tangent-bundle form), i.e.\ the chartwise
+    formulation of ``closed symplectic manifold'' is equivalent to GW01's.
+\end{itemize}
+
+\section*{Proof outline for the deferred \texttt{Prop}s (for future proof cards)}
+\begin{proposition}[\texttt{GWtoLocal}]
+For $\sigma:\texttt{AN.SymplecticStructure $\boldsymbol{\Im}(\R,E)$ M}$ define
+$\mathrm{form}\ x\ y:=\texttt{LinearMap.mk}$ of $(u,v)\mapsto\texttt{AN.chartTwoForm}\ \sigma.\mathrm{omega}\ x\ y\ u\ v$
+(bilinearity comes from \texttt{mfderivWithin} being a continuous linear map and $\sigma.\mathrm{omega}$ bilinear).
+\end{proposition}
+\begin{proof}[Sketch]
+Since $\boldsymbol{\Im}(\R,E)$ is the identity model, \texttt{extChartAt} is \texttt{chartAt} and its target is
+open, so \texttt{fderivWithin} coincides with \texttt{fderiv} (\texttt{fderivWithin\_univ} /
+\texttt{fderivWithin\_of\_isOpen}); $\sigma.\mathrm{closed}$ becomes \texttt{formClosedAt},
+$\sigma.\mathrm{smooth}$ becomes the coefficient smoothness, and $\sigma.\mathrm{skew}$ with
+$\sigma.\mathrm{nondegenerate}$ give \texttt{GW.symplecticFiber} (alternating from $\omega(v,v)=-\omega(v,v)$;
+nondegeneracy is \texttt{BilinForm.Nondegenerate} in finite dimension). The gluing law is the chain rule: with
+$\psi_p=\chart_p^{-1}$, $\psi_q=\chart_q^{-1}$, $D=d(\chart_q\circ\psi_p)_y=d(\psi_q)_{\chart_q(x)}^{-1}\circ d(\psi_p)_y$,
+because $\psi_q\circ\chart_q=\mathrm{id}$ near $x$; hence $d(\psi_q)_{\chart_q(x)}(Du)=d(\psi_p)_y(u)$.
+\end{proof}
+\begin{proposition}[\texttt{LocalToGW}]
+Define $\sigma.\mathrm{omega}\ x\ v\ w:=\mathrm{form}\ x\ (\chart_x\ x)\ v\ w$; the fields
+\texttt{manifold}, \texttt{finite} come from \texttt{ClosedSmoothInput}.
+\end{proposition}
+\begin{proof}[Sketch]
+Bilinearity, skew and nondegeneracy are \texttt{GW.symplecticFiber} at the chart point $y=\chart_x(x)$ (which
+lies in the target since $x$ lies in the source). For \texttt{chartTwoForm} $\sigma.\mathrm{omega}\ x\ y\ u\ v
+=\sigma.\mathrm{omega}(\psi_p(y))(d\psi_p(u),d\psi_p(v))$ with $\psi_p=(\chart_p)^{-1}$, the gluing law with
+$p$, $q=\psi_p(y)$, $x'=\psi_p(y)$ identifies $d\psi_p$ at $y$ with the transition differential $D$ of
+\texttt{symplecticInCharts}, giving $\mathrm{form}\ p\ y\ u\ v$. Smoothness and closedness transfer from the
+chart data because $\chart_p$'s target is open and \texttt{mfderivWithin} on it is a plain derivative.
+\end{proof}
+\begin{proposition}[\texttt{LocalGWCompat}]
+Immediate from the two display formulas: at $y=\chart_x(x)$ the differential of $\psi_p$ read in its own chart is the
+identity, so $\texttt{chartTwoForm}\ \sigma.\mathrm{omega}\ x\ (\chart_x\ x)\ v\ w=\sigma.\mathrm{omega}\ x\ v\ w$.
+\end{proposition}
+
+\section*{Checks}
+\texttt{check --kind SOURCE} PASSED; \texttt{check --kind LEAN} PASSED for both files; the target's two
+\texttt{Iff.rfl} examples typecheck. No \texttt{sorry}/\texttt{axiom} anywhere.
+
+\end{document}

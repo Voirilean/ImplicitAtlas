@@ -1,0 +1,32 @@
+\section*{FA02FPRM --- Pairing within a retained block}
+The target \texttt{Targets.FA02FPRM} checks
+\texttt{ImplicitAtlas.Full.FA.FModule.split\_pair\_within},
+in \texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.Pairing.Within.Main}.
+This is a rebracketing step for Pardon's Definitions 7.1.4 and 7.1.7
+(pp.\ 53--54). It exposes the two inputs to (7.1.1) in the ordered
+tensor of (7.1.6), as needed for the diagram of (7.1.7).
+
+Write $p$ for the contracted slot and $l,r$ for the retained cuts
+in the shorter word. In this case $l\le p<r$. The breakpoint
+embedding skips one index, so the corresponding cuts in the longer
+word are $l,r+1$. In particular $n=r-l$ is positive and
+$k=p-l<n$. The pair in the longer block therefore has positions
+$k,k+1$. This reasoning uses indices, even when the breakpoint
+values in (7.1.4) coincide.
+
+Write $S_{l,n}$ for splitting the first $l$ letters off a word of
+length $l+n$, and $P_p$ for the associator map exposing a pair at
+$p$. Each word, including the empty prefix, starts with a unit.
+After identifying the unchanged prefix and the shorter paired word
+by the specified equalities, the asserted square is
+\[
+ S_{l,n} P_p = (1\otimes P_k)S_{l,n+1}.
+\]
+Induct on $n$. For $k=n-1$ the two paths are the associator pentagon
+for the prefix, the earlier letters of the block and the last two
+letters, together with naturality of the preceding split.
+For $k<n-1$, tensor the smaller square with the unchanged last
+letter and use associator naturality. The empty split is the inverse
+right unitor. The proof tracks the endpoint equalities explicitly
+and uses agreement with the paired family only below $r\le m_b$.
+It uses neither symmetry nor strictness and never cancels a product map.

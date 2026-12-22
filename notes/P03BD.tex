@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{P03BD: even levels of the filtered cone (identity pieces)}
+
+\textbf{Source.} Pardon, arXiv:1309.2370, Prop.\ A.4.14 (p.~122), the graded pieces
+$[F^\bullet(K)\to F^{\bullet-1}(K)]$ of the cone of the refinement map
+$\check C(X;F;K_0\cup K_1,K_2,\dots)\to\check C(X;F;K_0,K_1,K_2,\dots)$.
+
+\paragraph{Statement.} \texttt{gradedStep\_even}: for even $k$, every cone cocycle $(z,x)$ supported on
+levels $\ge k$ ($dz=0$, $dx=\varphi z$) has $(y,w)$ with $dy-z$ and $\varphi y+dw-x$ supported on
+levels $\ge k+1$ (\texttt{GradedStep} of \texttt{Merged/Defs.lean}).
+
+\paragraph{Proof.} Let $\iota(S)=S.\mathrm{image}\,\mathrm{succ}$ (shift all indices by one); then
+\texttt{mergeFun}$\circ\mathrm{succ}=\mathrm{id}$, and for $T\subseteq\{2,\dots,n+1\}$
+$\iota(\mathrm{mergeFun}(T))=T$.  A coarse simplex $S\not\ni 0$ has coarse level $2|S|$ and its lift
+$\iota(S)$ has the same fine level and $K_{S}=K_{\iota(S)}$ as compact sets
+(\texttt{even\_overlap\_lift}), since the pieces $C_{i}=D_{i+1}$ for $i\ge1$.  Define
+$y_S=\mathrm{res}(x_{\iota(S)})$ for $0\notin S$ and $y_S=0$ otherwise, $w=0$.
+\begin{itemize}
+\item $y$ vanishes below level $k$: if $\lambda(S)<k$ then $\lambda'(\iota S)=\lambda(S)<k$ and $x\in F^k$.
+\item At a coarse simplex $S$ of level exactly $k$ (so $0\notin S$ since $k$ is even), all faces of
+$S$ have smaller level, hence $(dy)_S=(-1)^p d y_S=(-1)^p d\,\mathrm{res}(x_{\iota S})
+=\mathrm{res}((-1)^p dx_{\iota S})$.  The same argument for the fine simplex $\iota S$ gives
+$(dx)_{\iota S}=(-1)^p dx_{\iota S}$, and $(\varphi z)_{\iota S}=\mathrm{res}(z_S)$
+(the refinement sign is $1$ since \texttt{mergeFun} is monotone).  The hypothesis $dx=\varphi z$
+therefore gives $(dy)_S=\mathrm{res}(\mathrm{res}\,z_S)=z_S$; the double restriction between the
+equal compact sets is the identity (\texttt{even\_res\_roundtrip} from \texttt{res\_comp},
+\texttt{res\_id}).  Hence $dy-z\in F^{k+1}$ (levels $<k$ by stability).
+\item At a fine simplex $T$ of level exactly $k$ (so $T\subseteq\{2,\dots\}$), $(\varphi y)_T=y_{f(T)}=
+\mathrm{res}\,\mathrm{res}\,x_T=x_T$, so $\varphi y+dw-x\in F^{k+1}$.
+\end{itemize}
+$d z=0$ is not needed.  For $k=0$ there are no simplices of level $0$ and the same formulas work.
+\end{document}

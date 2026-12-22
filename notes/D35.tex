@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D35: 零次上同调到典范截断的自然嵌入\\ \small (\texttt{ImplicitAtlas/Specs/DegreeZeroInclusion.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：Proposition~A.5.4 的证明中的公式 (A.5.3)（p.~125），其第三个箭头
+\[
+[H^0F^0\to\cdots\to H^nF^n]\longrightarrow[\tau_{\ge0}F^0\to\cdots\to\tau_{\ge n}F^n],
+\]
+逐项为 $H^iF^i\to\tau_{\ge i}F^i$。本卡只处理单个 K-预层复形 $F$ 与单个位置：$H^0F\to\tau_{\ge0}F$，其中 $H^0F$ 为 D31 的 \texttt{degreeZeroPresheaf}，$\tau_{\ge0}F$ 与投影 $F\to\tau_{\ge0}F$ 为 D34 的 \texttt{truncPresheaf}、\texttt{truncProjection}。
+
+本卡只构造该自然映射并证明其由``循环取类再嵌入=先纳入再投影''所刻画；\emph{不}使用纯性（Lemma~A.5.3、Lemma~A.4.12、Proposition~A.4.18 均未用），也\emph{不}断言它是单射或在茎/Čech 上同调上是同构。
+
+\section*{定义约定（Lean 名称）}
+对复形 $K$（$\mathbb Q$-向量空间的上链复形，指标 $\mathbb Z$）：
+\begin{itemize}
+\item $\tau_{\ge0}K$（\texttt{K.truncGE 0}）：典范截断，$(\tau_{\ge0}K)^0=K^0/B^0$（\texttt{opcycles}），$(\tau_{\ge0}K)^i=K^i$（$i>0$），$(\tau_{\ge0}K)^i=0$（$i<0$）；投影 $\pi:K\to\tau_{\ge0}K$（\texttt{K.πTruncGE 0}）。
+\item \texttt{zeroCyclesToTrunc K}：$Z^0K\xrightarrow{\ \iota\ }K^0\xrightarrow{\ \pi^0\ }(\tau_{\ge0}K)^0$。
+\item \texttt{homologyToTruncGE0 K}：$H^0K\to(\tau_{\ge0}K)^0$，由 $H^0K=\mathrm{coker}(K^{-1}\to Z^0K)$ 的泛性质（\texttt{ShortComplex.descHomology}）得到。
+\item \texttt{degreeZeroInclusionApp K}：$H^0K[0]\to\tau_{\ge0}K$，单项复形到 $\tau_{\ge0}K$ 的链映射（\texttt{mkHomFromSingle}），在次数 $0$ 为上述映射。
+\item \texttt{degreeZeroInclusion F}：\texttt{KMap (degreeZeroPresheaf F) (truncPresheaf F)}，在紧集 $K$ 处取 \texttt{degreeZeroInclusionApp (F.obj K)}。
+\end{itemize}
+
+\section*{良定义性与证明}
+\begin{enumerate}
+\item \textbf{取类后良定义}（\texttt{toCycles\_zeroCyclesToTrunc}）：$(K^{-1}\to Z^0K)$ 经 $\iota$ 为 $d^{-1}$，而 $\pi$ 是链映射，故 $\pi^0 d^{-1}=d_{\tau}\pi^{-1}$；而 $(\tau_{\ge0}K)^{-1}=0$（\texttt{isZero\_extend\_X}，因 $-1\notin\{i\ge0\}$），所以边界被送到零，\texttt{descHomology} 适用。
+\item \textbf{刻画公式}（\texttt{homologyπ\_homologyToTruncGE0}）：$\mathrm{homologyπ}\circ h=\iota\circ\pi^0$，即 \texttt{ShortComplex.π\_descHomology}；因 \texttt{homologyπ} 为满射（epi），$h$ 被此公式唯一确定（\texttt{homologyToTruncGE0\_ext}）。
+\item \textbf{是链映射}（\texttt{homologyToTruncGE0\_d}）：需 $h\circ d_\tau^{0,k}=0$。两边与 epi \texttt{homologyπ} 复合后化为 $\iota\circ\pi^0\circ d_\tau=\iota\circ d\circ\pi^{1}=0$（$\pi$ 为链映射，$\iota\circ d=0$ 即 \texttt{iCycles\_d}）。故 $h$ 可用 \texttt{mkHomFromSingle} 延拓为单项复形上的链映射，其次数 $0$ 分量为 $h$ 复合 \texttt{singleObjXSelf} 同构（\texttt{degreeZeroInclusionApp\_f}）。
+\item \textbf{对复形映射自然}（\texttt{homologyToTruncGE0\_natural}）：对 $\varphi:K\to L$，需 $H^0(\varphi)\circ h_L=h_K\circ(\tau\varphi)^0$。两边与 epi \texttt{homologyπ$_K$} 复合后均化为 $\iota_K\circ\varphi^0\circ\pi^0_L$：左边用 \texttt{homologyπ\_naturality} 与 $\iota\circ\varphi=\mathrm{cyclesMap}\circ\iota$，右边用 $\pi^0_K\circ(\tau\varphi)^0=\varphi^0\circ\pi_L^0$（\texttt{πTruncGE\_naturality}）。
+\item \textbf{K-预层上的自然性}（\texttt{degreeZeroInclusion} 的 \texttt{naturality}）：对包含 $K'\subseteq K$ 的限制 $\varphi=F.\mathrm{res}$，单项复形的链映射以次数 $0$ 分量判定相等（\texttt{from\_single\_hom\_ext}），由第 4 步得证。
+\item \textbf{目标公式}（\texttt{degreeZeroInclusion\_cycles}，锁定目标 \texttt{verify\_d35\_cycles}）：
+\[
+\mathrm{homologyπ}\circ\mathrm{singleObjXSelf}^{-1}\circ(\text{incl}_K)^0=\iota\circ\pi^0,
+\]
+由 \texttt{degreeZeroInclusionApp\_f} 与同构消去（\texttt{Iso.inv\_hom\_id\_assoc}）化为第 2 步。
+\end{enumerate}
+
+\section*{Lean 对应}
+\texttt{zeroCyclesToTrunc}, \texttt{toCycles\_zeroCyclesToTrunc}, \texttt{homologyToTruncGE0}, \texttt{homologyπ\_homologyToTruncGE0}, \texttt{homologyToTruncGE0\_ext}, \texttt{homologyToTruncGE0\_d}, \texttt{degreeZeroInclusionApp}, \texttt{degreeZeroInclusionApp\_f}, \texttt{homologyToTruncGE0\_natural}, \texttt{degreeZeroInclusion}, \texttt{degreeZeroInclusion\_cycles}（锁定目标 \texttt{Targets/D35.lean} 的 \texttt{verify\_d35\_cycles}）。
+
+\section*{适用范围}
+对任意 K-预层复形 $F$ 成立；未使用 K-层、纯性、紧 Hausdorff 之外的任何假设（本卡定义本身对空间无紧性要求，目标签名带有 \texttt{CompactSpace}/\texttt{T2Space} 仅因 D18 类共用变量约定）。\emph{不}断言（留后续任务）：次数 $0$ 分量的单射性；$H^0F\to\tau_{\ge0}F$ 诱导 Čech 上同调或茎上同调的同构（需纯性，Lemma~A.5.3/A.4.12）；(A.5.3) 中第 $i\ge1$ 项的 $H^iF^i\to\tau_{\ge i}F^i$ 与全箭头的复合以及 (A.5.3) 第二、第四箭头之间的交换性。
+\end{document}

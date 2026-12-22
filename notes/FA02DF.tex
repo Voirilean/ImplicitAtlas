@@ -1,0 +1,40 @@
+\section*{FA02DF: the face--face local diamond of (7.1.6)}
+Source: J.~Pardon, arXiv:1309.2370v6, \S7.1 (pp.~53--54), (7.1.2)--(7.1.6) and Definition~7.1.7.
+The paper only asserts that the F-module structure maps do not depend on the order in which
+(7.1.1) and (7.1.2) are applied; the gluing below (local confluence, then a well-founded argument on the codimension,
+carried by the parent FA02D) is our own.  Nothing is assumed beyond the F-module axioms of FA02A.
+
+\paragraph{Statement.}
+\texttt{FModule.elemStep\_diamond\_face\_face}\ $W$ $c_1\ h_1\ c_2\ h_2$ : for two elementary \emph{face}
+coarsenings $c_1:u\to v_1$, $c_2:u\to v_2$ of one decomposition $u$ (\texttt{IsFace}: one vertex inserted in the vertex
+chain, the number of factors unchanged), \texttt{W.Diamond}\ $c_1\ c_2$ holds (the proposition of FA02DS): either $v_1=v_2$ and
+\texttt{elemStep c₁} followed by the transport equals \texttt{elemStep c₂}, or there are $w$ and elementary
+coarsenings $d_1:v_1\to w$, $d_2:v_2\to w$ with $\mathrm{step}(c_1)\gg\mathrm{step}(d_1)=\mathrm{step}(c_2)\gg\mathrm{step}(d_2)$.
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item By \texttt{Coarsens.face\_join} (FA02DFJ), either $v_1=v_2$, or there are a common refinement $w$ and faces
+ $d_1:v_1\to w$, $d_2:v_2\to w$ inserting the two \emph{distinct} gaps.  In the first case,
+ \texttt{elemStep\_congr} (FA02DS) gives the first alternative.
+\item In the second case, all four steps are face steps (\texttt{elemStep\_face}, uniqueness of the position datum).
+ A face step is a transport of the tensor word \texttt{tensorFam\_cast} followed by \texttt{tensorFamMap} of the
+ componentwise maps \texttt{faceComponent}.  Lemma \texttt{tensorFamMap\_cast} says that
+ \texttt{tensorFamMap} is natural with respect to this transport (by induction-free substitution of the equation
+ $n=m$), and with \texttt{tensorFamMap\_comp} and \texttt{eqToHom\_trans} we get \texttt{faceStep\_comp}: the composite of two
+ face steps is one transport of the source word followed by the componentwise composite
+ \texttt{faceComponent p (i.cast \_) ≫ faceComponent q i}.
+\item Both routes $u\to v_1\to w$ and $u\to v_2\to w$ begin with the same transport (equal by proof irrelevance, both being
+ the equation $w.m=u.m$), so it remains to compare the componentwise maps, factor by factor: this is
+ \texttt{faceComponent\_square} (FA02DFC), which is \texttt{FModule.face\_face} (FA02A) on the factor that contains both
+ inserted vertices, and the commutation of the equality transports (\texttt{transport\_face}) on the other factors.
+ Here \texttt{hne} (the gaps are distinct) is the hypothesis of FA02DFC; the indices a.k$<$b.k, c.k=b.k$-1$, d.k=a.k are computed
+ there from the chain indices and \texttt{FaceDatum.k}.
+\end{enumerate}
+
+\paragraph{Files and dependencies.}
+\texttt{Impl/Full/FA/FModuleDiamond/FaceFace/Main.lean}.  Uses FA02DS (\texttt{elemStep}, \texttt{faceStep},
+\texttt{Diamond}, \texttt{elemStep\_congr}, \texttt{elemStep\_face}), FA02DFJ
+(\texttt{FaceJoin.Main}: \texttt{face\_join}), FA02DFC (\texttt{FaceComponents.Main}: \texttt{faceComponent\_square}), and
+the tensor lemmas of \texttt{Impl/Full/FA/FModuleStep/Slots.lean} (\texttt{tensorFam\_cast}, \texttt{tensorFamMap\_comp});
+no definition is repeated.  The statement of the target \texttt{verify\_FA02DF} is unchanged and the hypotheses are exactly
+\texttt{IsFace} for both coarsenings; no extra assumption is made.

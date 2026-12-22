@@ -1,0 +1,89 @@
+% MC05 · Pardon §10.5 (pp. 105–108) and §C.13.2 · small autonomous Hamiltonians and the
+% Morse identification of the fixed cylinder. LaTeX notes for the SPEC card
+% implicit-atlas:MC05 (files: src/ImplicitAtlas/Specs/Full/MC/SmallHamiltonian.lean,
+% src/ImplicitAtlas/Impl/Full/MC/SmallHamiltonian/Basic.lean).
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{lemma}{Lemma}\newtheorem{proposition}{Proposition}\theoremstyle{definition}\newtheorem{definition}[lemma]{Definition}
+\newcommand{\M}{\mathcal M}\newcommand{\R}{\mathbb R}\newcommand{\Sone}{S^1}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{MC05 notes: Pardon \S10.5, Lemmas 10.5.3--5 -- small autonomous Hamiltonians and the Morse identification of the fixed cylinder}
+\author{Voirilean card implicit-atlas:MC05 (session 070f8104)}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section{Sources and scope}
+All references are to W.~Pardon, \emph{An implicit atlas and algebraic indices for a moduli space of pseudoholomorphic curves} (arXiv:1309.2370v6), stored as \code{docs/pardon-implicit-atlas.pdf}. This card covers
+\begin{itemize}
+\item \textbf{pp.~105--106}: setup for a smooth compatible $J$ and a Morse function $H:M\to\R$ ``for which the time 1 Hamiltonian flow map of $H$ has non-degenerate fixed points, all of which are critical points of $H$ (for example, $H=\epsilon\cdot H_0$ is such a function for any Morse function $H_0$ and sufficiently small $\epsilon>0$)''. With these assumptions $P=\mathrm{crit}(H)\times\pi$ canonically, graded by the Morse index plus the cap grading $\mathrm{gr}:\pi\to\mathbb Z$ (p.~105).
+\item \textbf{Proposition 10.5.2} (p.~106): for Morse--Smale $H$, $\M^{\mathrm{morse}}(\sigma,p,q)$ is a compact topological manifold with corners; the zero simplex case is due to Wehrheim \cite{Weh12}.
+\item \textbf{Lemma 10.5.3} (p.~106): canonical homeomorphism $\M(\sigma,p,q)^{\Sone}=\M^{\mathrm{morse}}(\sigma,p,q)$.
+\item \textbf{Lemma 10.5.4} (p.~106--107): $H=\epsilon\cdot H_0$, $\epsilon>0$ small $\Rightarrow$ $\M(\sigma,p,q)^{\Sone}\subseteq\M(\sigma,p,q)$ open and cut out transversally, hence the partition (10.5.1) $\M(\sigma,p,q)=\M(\sigma,p,q)^{\Sone}\sqcup[\M(\sigma,p,q)\setminus\M(\sigma,p,q)^{\Sone}]$.
+\item \textbf{Lemma 10.5.5} (p.~107): same-dimension closed cornered submanifold is open.
+\item \textbf{\S C.13.2} (referenced by the card description for the index conventions used in the grading of $P$).
+\end{itemize}
+
+\section{Lean objects (file \code{Specs/Full/MC/SmallHamiltonian.lean})}
+\subsection{Target-locked transparent definitions}
+\begin{itemize}
+\item \code{onlyCriticalPeriods (crit : Set M) (flow : ℝ → ℝ → M → M) : Prop} $:\Leftrightarrow$ $\exists\,\delta>0\ \forall\,\epsilon\in(0,\delta)\ \forall p:\ \bigl(\mathrm{flow}\,\epsilon\,1\,p=p\leftrightarrow p\in\mathrm{crit}\bigr)\wedge\bigl(p\in\mathrm{crit}\Rightarrow\forall t,\ \mathrm{flow}\,\epsilon\,t\,p=p\bigr)$.
+\item \code{rotationConstant (u : ℝ → ℝ → M) : Prop} $:\Leftrightarrow$ $\forall\,t\,s,\ u\,t\,s=u\,0\,s$.
+\end{itemize}
+Both are \emph{verbatim} the bodies required by \code{src/Targets/MC05.lean} (two \code{Iff.rfl} examples). The implementation file \code{Impl/Full/MC/SmallHamiltonian/Basic.lean} proves the elementary identities: \code{rotationConstant_iff_forall} ($u$ is $\Sone$-invariant iff $u\,t=u\,0$ as maps $\R\to M$), \code{rotationConstant_const}, \code{rotationConstant_precomp}, \code{rotationConstant_flip}, \code{rotationConstant_congr}; \code{onlyCriticalPeriods.shrink}, \code{onlyCriticalPeriods.fixedSet} (the fixed-point set of the time-one map equals $\mathrm{crit}$ for small $\epsilon$), \code{onlyCriticalPeriods.restPoints} (critical points are constant orbits), and \code{exists_common_radius} (two admissible radii have a common smaller one -- used in Lemma 10.5.4, where one $\epsilon$ must serve both the Morse identification and the Salamon--Zehnder regularity).
+
+\subsection{The cylinder equation and Lemma 10.5.3}
+Fix $M$ : \code{GW.ClosedSymplectic E X} and $J$ : \code{CompatibleJ M} (the class of MC01 \code{MorseSmale.lean}). For $f:X\to\R$ and a cylinder map $u:\R_t\to\R_s\to X$ we set \code{cylinderMap u : ℝ × ℝ → X}, $\code{cylinderMap}\,u\,(t,s)=u\,t\,s$, and
+\[
+\code{cylinderEquation}\,J\,f\,u:\Leftrightarrow\forall t\,s:\ u\ \text{is } \mathcal C^1\text{ at }(t,s),\quad \partial_t u=0,\quad J(u)\,\partial_s u+X_f(u)=0 .
+\]
+This is the invariant form of the Floer equation of \S10.2 for an autonomous Hamiltonian; by MC01 \code{invariantGraph_iff} the last equation is equivalent to $\partial_s u=\nabla_J f(u)$, which is exactly MC01 \code{gradientLine J f (fun s => u 0 s)}. Therefore
+\[
+\code{InvariantCylinderStatement}\,J\,f:\Leftrightarrow\forall u,\ \code{rotationConstant}\,u\to\bigl(\code{cylinderEquation}\,J\,f\,u\leftrightarrow\code{gradientLine}\,J\,f\,(u\,0)\bigr).
+\]
+This is the content of Lemma 10.5.3 on the main cylinder: Pardon's proof (p.~106) shows that an $\Sone$-invariant stable Floer trajectory has smooth components $C_{\circ i}\simeq\Sone\times\R$, that ``the function $u:C_{\circ i}\to M$ must be independent of the $\Sone$-coordinate, and hence (examining the $\bar\partial$-equation) is simply a Morse flow line of $H$'', and conversely ``every stable Morse trajectory gives rise to a stable Floer trajectory which is $\Sone$-invariant''. The statement over arbitrary broken domains (Proposition 10.5.2's \code{MorseSpace} of MC02) and the canonical homeomorphism of the strata is the content of MC02's \code{BrokenLineTopology} statements combined with this cylinder-level identification.
+
+\subsection{Small autonomous Hamiltonians: p.~105--106 and Lemma 10.5.4's hypothesis}
+\[
+\code{SmallHamiltonianIdentification}\,M\,J\,H_0:\Leftrightarrow\forall F:\code{GradientFlow}\,J\,H_0,\ \code{IsMorseSmale}\,F\to\exists\delta>0:\ \cdots
+\]
+\begin{enumerate}
+\item there is a family $\mathrm{flow}:\R\to\R\to X\to X$ which for every $\epsilon>0$ agrees on $[0,1]$ with the time-$t$ maps of a genuine Hamiltonian flow $\Phi:\code{HF.Flow}\,H$ (HF01--02 \code{Specs/Full/HF/CappedOrbits.lean}) for the scaled Hamiltonian $H=\epsilon\cdot H_0$, and \code{onlyCriticalPeriods (criticalLocus E H₀) flow} holds (p.~105--106: for $\epsilon$ small the time-1 map fixes exactly $\mathrm{crit}(H_0)$ and the fixed points are rest points);
+\item for every $\epsilon\in(0,\delta)$, every autonomous Hamiltonian $H=\epsilon\cdot H_0$ and every flow $\Phi$ of it, $\Phi$ is \code{HF.Regular} (the time-1 map has non-degenerate fixed points), and at every critical point $p$ the capped constant orbit $\pi\in\code{HF.P_H}\,D\,H\,p$ has Conley--Zehnder index $\code{morseIndex}\,E\,H_0\,p$ (HF \code{conleyZehnder D Φ π k}); this is the alignment ``the grading on $P=\mathrm{crit}(H)\times\pi$ is given by the Morse index on $\mathrm{crit}(H)$ plus $\mathrm{gr}$'' (p.~105) and ``their dimensions are dictated by the Morse index and the Conley--Zehnder index respectively, which in this case coincide'' (p.~107).
+\end{enumerate}
+Quantifier-by-quantifier: $J$ compatible, $H_0$ Morse with Morse--Smale gradient flow $F$, $\delta$ small, $D$ an arbitrary \code{HF.DiskChain}, $H$ an arbitrary representative of $\epsilon\cdot H_0$ (autonomous), $\Phi$ an arbitrary flow of $H$. The existence of \code{flow}, of the Hamiltonian \code{HF.Hamiltonian} representatives, the non-degeneracy and the index statement are all on the \emph{conclusion} side. Nothing is assumed about general autonomous Hamiltonians: the statement is only made for $H=\epsilon\cdot H_0$ with $\epsilon<\delta$.
+
+\subsection{External input: Salamon--Zehnder regularity}
+\[
+\code{SalamonZehnderRegularity}\,M\,J\,H_0\,(\code{Reg}:(\R\to\R\to X)\to\code{Prop})
+\]
+states: for every Morse--Smale $F$ there is $\delta>0$ such that for all $\epsilon\in(0,\delta)$, $H=\epsilon\cdot H_0$ and every $\Sone$-invariant cylinder map solving \code{cylinderEquation J H₀ u} whose slice $u(0,\cdot)$ is a gradient line from $p\in\mathrm{crit}(H_0)$ to $q\in\mathrm{crit}(H_0)$, $\code{Reg}\,u$ holds. \textbf{This is the external input of Lemma 10.5.4: Salamon--Zehnder \cite[Thm.~7.3(1), p.~1342]{SZ92}}, which shows $\M(\sigma_0,p,q)^{\Sone}\subseteq\M(\sigma_0,p,q)^{\mathrm{reg}}$ for the $0$-simplex and small $\epsilon$; the higher simplices follow since ``the linearized operators for the higher $\sigma_i$ can be written in terms of the linearized operators for $\sigma_0$''. The predicate \code{Reg} is left as a parameter because surjectivity of the linearized Floer operator is defined in the HF03 cylinder moduli space; HF06 instantiates it. It is deliberately \emph{not} a conjunct of \code{MorseComparison}, since a universal quantification over \code{Reg} would be false (take $\code{Reg}:=\lambda_\_.\,\mathrm{False}$) and the correct instance is owned by the HF cards. The remainder of Lemma 10.5.4 (openness via Lemma 10.5.5 and the partition (10.5.1)) is obtained by HF06 from \code{SameDimensionOpenStatement} applied to $\M^{\mathrm{reg}}$ (from HF03) and $K=\M^{\Sone}=\M^{\mathrm{morse}}$ (from Lemma 10.5.3 and MC02), using the index alignment of \code{SmallHamiltonianIdentification} for the equality of dimensions.
+
+\subsection{Lemma 10.5.5}
+\[
+\code{SameDimensionOpenStatement}\,Y\,m\,A\,K\,B:\Leftrightarrow\ \code{IsClosed}\,K\to\bigl(\forall y\in K,\ \text{corner depth in }A\text{ equals corner depth in }B\bigr)\to\code{IsOpen}\,K,
+\]
+with $A:\code{TopologicalManifoldWithCorners}\,Y\,m$ on $Y$ and $B:\code{TopologicalManifoldWithCorners}\,K\,m$ on the subset $K$ (both from MC02 \code{WehrheimStatements.lean}, where \code{CornersChart.depth} is the number of breaking coordinates). ``The restriction of the corner stratification on $M$ induces a topological manifold with corners structure on $K$ of the same dimension'' is read as: the charts of $B$ are charts of the pullback stratification, i.e. the corner depth of each point computed in $A$ and in $B$ agree. The proof (reflection across the coordinate hyperplanes and Brouwer invariance of domain, p.~107) is left for the proof cards.
+
+\subsection{The MC meeting statement}
+\[
+\code{MorseComparison}:\code{Prop}:=\forall E\,X\,M,\ \code{MorseSmaleStatement}\,M\wedge\code{Comparison.StandardMorse}\,M\wedge\cdots
+\]
+\begin{enumerate}
+\item \code{MorseSmaleStatement M} (MC01): existence of a good Morse--Smale pair, the flow statement and the finiteness/tangent statements for Morse functions.
+\item \code{Comparison.StandardMorse M} (MC04, Thm.~10.7.1 and (10.7.5)): rationalisation and the Morse/singular comparison computation for every Morse--Smale pair.
+\item For every compatible $J$, $f$ and Morse--Smale gradient flow $F$: \code{BrokenPairStatement J f n Λ p q} for all $n,\Lambda,p,q$ (MC02 \code{WehrheimStatements.lean}) -- Proposition 10.5.2, including Wehrheim's zero-simplex case \cite{Weh12}.
+\item For every compatible $J$ and $f$: \code{InvariantCylinderStatement J f} -- Lemma 10.5.3.
+\item For every compatible $J$ and $H_0$: \code{SmallHamiltonianIdentification M J H₀} -- p.~105--106 and the hypothesis of Lemma 10.5.4 with index alignment.
+\item For all $Y,m,A,K,B$: \code{SameDimensionOpenStatement} -- Lemma 10.5.5.
+\end{enumerate}
+Every conjunct has all geometric inputs as hypotheses and all constructions/compatibilities as conclusions; no abstract placeholder occurs.
+
+\section{Hand-off}
+\begin{itemize}
+\item \textbf{HF06 (\S10.6)}: instantiate \code{SalamonZehnderRegularity} with $\code{Reg}\,u:=$ ``the linearized operator at $u$ is surjective'' from HF03; combine with \code{InvariantCylinderStatement}, MC02's \code{MorseSpace} and \code{SameDimensionOpenStatement} ($Y=\M(\sigma,p,q)^{\mathrm{reg}}$, $K=\M^{\Sone}=\M^{\mathrm{morse}}$) to get Lemma 10.5.4 and (10.5.1). The common-$\epsilon$ step uses \code{exists_common_radius}.
+\item \textbf{HF08}: the grading of $P=\mathrm{crit}(H)\times\pi$ is $\code{morseIndex}+\mathrm{gr}$ via \code{SmallHamiltonianIdentification} item 2; use \code{onlyCriticalPeriods.fixedSet} to identify generators with $\mathrm{crit}(H_0)\times\pi$.
+\end{itemize}
+\begin{thebibliography}{9}\bibitem{SZ92} D.~Salamon, E.~Zehnder, \emph{Morse theory for periodic solutions of Hamiltonian systems and the Maslov index}, Comm. Pure Appl. Math. \textbf{45} (1992), 1303--1360. \bibitem{Weh12} K.~Wehrheim, reference [Weh12] of Pardon (arXiv:1309.2370v6), cited in Proposition 10.5.2 for the zero-simplex case ``Formal regularity implies topological regularity''; see the bibliography of the paper for the full entry.\end{thebibliography}
+\end{document}

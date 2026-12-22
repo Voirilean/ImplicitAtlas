@@ -1,0 +1,127 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{HA06：相对奇异链、定向层与带边界对偶\\
+（Pardon 附录 A.6.1–A.6.4，(A.6.3)–(A.6.8)，第 125–127 页）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}，附录 A.6：
+Convention A.6.1（不假定第二可数、仿紧或整体可定向）、Definition A.6.2（定向层 $o_M$，
+$o_M(K)=H_{\dim M}(M,M\setminus K)$；带边界时 $o_M:=j_*o_{M\setminus\partial M}$，
+$o_{M\,\mathrm{rel}\,\partial M}:=j_!o_{M\setminus\partial M}$）、(A.6.3)
+$0\to o_{M\,\mathrm{rel}\,\partial M}\to o_M\to i_*o_{\partial M}\to0$、
+Lemma A.6.3（奇异链的同伦 K-层公理）、Lemma A.6.4 与 (A.6.5)–(A.6.8)。
+这是 SPEC 卡：只交付定义与待证命题（以 \texttt{Prop} 记录），不断言任何结论。
+
+\subsection*{依赖（已集成）}
+HA01（\texttt{GradedCoefficients}：\texttt{ComplexOf}、\texttt{cone}、\texttt{objectwiseShift}、
+\texttt{KComplex}、\texttt{KArrow}、\texttt{pointValue}）；HA02（\texttt{SheafOperations} 与其导入：
+\texttt{alphaToOpen}、\texttt{alphaToCompact}、\texttt{directOpen}、\texttt{directCompact}、
+\texttt{extensionByZero}、\texttt{extensionInclusion}、\texttt{inverseOpen}、\texttt{restrictOpen}、
+\texttt{aroundStalkMap}）；HA04（\texttt{HomotopyDescent}：\texttt{homK}、\texttt{pureK}、
+\texttt{kCone}、\texttt{resH}、\texttt{mvDescent} 的元素形式）；\texttt{Specs/ChainRegrading}
+（\texttt{chainIndex}，把链次数 $k\ge0$ 放在上同调次数 $m-k$）。
+\textbf{未依赖 HA03}（紧支撑 Čech 上同调）：(A.6.5) 右端 $\check H^\bullet_c$ 仅以参数 \texttt{Hc}
+出现，在 HA08 中具体化。
+
+\subsection*{后继}
+HA08（对偶命题与 Čech 配对）、GA06、GA07 依赖本卡的 \texttt{reliefComplex}、\texttt{reliefSheaf}、
+\texttt{orientationM}、\texttt{orientationRelBoundary} 与 \texttt{supportSet}。
+
+\section{数学内容与对应声明}
+
+\subsection*{R 系数奇异链与相对链}
+\texttt{singularFunctor R}：非增广奇异链 $C_\bullet(-;R)=\mathrm{alternatingFaceMapComplex}\circ(R[\,\cdot\,])\circ
+\mathrm{Sing}$（推广上游 \texttt{VFC.chainsQ}）。\texttt{subspaceChain R A}：$C_\bullet(A)\to C_\bullet(X)$；
+\texttt{singularPair R A}$=C_\bullet(X,A)$ 为余核；\texttt{pairMap}：偶映射诱导的链映射，
+\texttt{pairMap\_id}、\texttt{pairMap\_comp}（均已在 Spec 中证明，函子性）。
+\texttt{regradeFunctor R m}：把 $\mathbb N$-链复形放入 $\mathbb Z$-上链复形，链次数 $k$ 对应上链次数 $m-k$，
+负链次数补零（\texttt{regrade\_isZero\_of\_lt}），$m$ 可正可负可零。
+
+\subsection*{Lemma A.6.3：闭集支撑}
+\texttt{SetComplex}：以全部子集 $S$ 为指标的反变系统；\texttt{supportSet R m X}：
+$S\mapsto C_{m-\bullet}(X,X\setminus S)$，限制来自 $X$ 的恒等映射 $(X,X\setminus S)\to(X,X\setminus T)$（$T\subseteq S$）。
+(i) \texttt{SupportEmptyAcyclic}：$C_\bullet(X,X)$ 无环；
+(ii) \texttt{SupportClosedMayerVietoris}：闭集 $A,B$ 的三列全复形 $C(X,X\setminus(A\cup B))\to
+C_{\bullet+1}(X,X\setminus A)\oplus C_{\bullet+1}(X,X\setminus B)\to C_{\bullet+2}(X,X\setminus(A\cap B))$ 无环
+（\texttt{mvDescent} 的元素形式，符号 $+,-,+$）；
+(iii) \texttt{SetComplex.familyComparison}（滤过族 $S$ 上图表 \texttt{familyDiagram} 的余极限到 $F(K)$ 的自然映射，
+\texttt{familyCocone} 为限制映射构成的锥）与 \texttt{SupportFilteredQuasiIso}（该映射在每个次数的上同调上可逆）、
+\texttt{SupportFilteredIso}（该映射本身是链同构）；其逐元素形式为 \texttt{SupportFilteredHomology}：对闭集的滤过族 $\{K_\alpha\}$（\texttt{FilteredClosedFamily}）与
+$K=\bigcap K_\alpha$，$\varinjlim C_\bullet(X,X\setminus K_\alpha)\to C_\bullet(X,X\setminus K)$ 是拟同构，以
+\texttt{classComparison} 的两条件（满性与核在极限中消去）表述；\texttt{SupportFilteredChains} 是逐次数的链层面同构
+（``in fact an isomorphism''，其证明所用的事实：奇异单形的紧像落在开集的递增并的某一成员中）。
+\texttt{SupportHomotopyKSheaf} 合取 (i)–(iii)；\texttt{supportKComplex} 限制到紧集，得 HA04 意义下的 K-复形。
+不预设 $X$ 有任何分离性。
+
+\subsection*{定向 K-层与带边界流形}
+\texttt{localOrientation R n K}$=H_n(X,X\setminus K)$（与锁定目标一致），\texttt{orientationK}（含限制映射的 K-模）、
+\texttt{orientationOpen}（经 \texttt{alphaToOpen}，截面 $\varprojlim_{K\subseteq U}H_n(X,X\setminus K)$）。
+带边界流形以 \texttt{ChartedSpace (EuclideanHalfSpace n) M}（$n\ge1$）加 Hausdorff 建模；
+\texttt{interiorPoints}：被某个图册图映入开半空间的点（显然开：\texttt{isOpen\_interiorPoints}），
+\texttt{boundaryPoints} 为补（\texttt{isClosed\_boundaryPoints}）。\emph{说明}：此定义不依赖区域不变性的整体陈述，
+仅在局部由图册给出。\texttt{orientationM}$=j_*o_{M\setminus\partial M}$，
+\texttt{orientationRelBoundary}$=j_!o_{M\setminus\partial M}$，\texttt{orientationRelBoundaryInclusion} 是 (A.6.3)
+的第一个映射（$j_!\to j_*$）。
+
+\subsection*{(A.6.3) 的边界态射}
+\texttt{boundaryReliefComplex}：$K\mapsto[C_{n-1-\bullet}(\partial M,\partial M\setminus K)\to C_{n-\bullet}(M,M\setminus K)]$
+（A.0.2 的映射锥约定，即 HA01 的 \texttt{pardonCone} 的 K-版本 \texttt{objectwiseShift (kCone u) (-1)}）；
+\texttt{orientationBoundaryMap} 是锥投影 $\mathrm{cone}(u)\to F[1]$（\texttt{coneProjK}）诱导的 $H^0$ 态射，
+即 $(M,\partial M)$ 偶的长正合列的边缘映射；自然性由 \texttt{coneProjK}、\texttt{objectwiseShiftArrow}、
+\texttt{homologyModuleMap} 的 \texttt{naturality} 字段证明。\texttt{OrientationBoundarySequence} 把 (A.6.3) 表述为：
+存在层态射 $\psi\colon o_M\to i_*o_{\partial M}$ 及与锥模型的同构 $\varphi,\varphi'$，使 $\psi$ 的 K-版本等于
+\texttt{orientationBoundaryMap}，且 $0\to o_{M\,\mathrm{rel}\,\partial M}\to o_M\to i_*o_{\partial M}\to0$
+在每个点的茎上正合（\texttt{StalkShortExact}）。\texttt{OrientationConeComparison}、\texttt{BoundaryTargetComparison}
+是其中的分量，\texttt{OrientationInteriorLocallyFree} 记录 $o_{M\setminus\partial M}$ 局部为秩 $1$ 自由层
+（不要求全局平凡）。
+
+\subsection*{Lemma A.6.4 与 (A.6.5)–(A.6.8)}
+$X\subseteq M$ 闭，$N\subseteq\partial M$ 闭且温顺嵌入的余维 $0$ 子流形
+（\texttt{IsTameBoundarySubmanifold}，局部模型 \texttt{tameModels}：$\emptyset$、$\partial M$ 本身、
+半个 $\partial M$）；$N^\circ$ 为 \texttt{relativeInterior}，$j$ 的定义域 \texttt{interiorUnion}$=M^\circ\cup N^\circ$
+（\texttt{isOpen\_interiorUnion}）。$X^+$ 为 \texttt{OnePoint X}，\texttt{onePointClosure} 把 $K\subseteq X^+$ 变为
+$K\cap X\subseteq M$（(A.6.7) 中``$K$ 指 $K\cap X$''）。\texttt{reliefComplex} 是 (A.6.7) 的 $F^\bullet$：
+\texttt{SupportFamily}、\texttt{supportPairK}、\texttt{supportPairArrow}（以 \texttt{pairMap\_comp} 证明自然性）
+构造两列 $C_{n-1-\bullet}(N,N\setminus K)$ 与 $C_{n-1-\bullet}(M,M\setminus K)$（映射为偶的包含），
+再取 $\mathrm{cone}[-1]$。\texttt{reliefGlobal} 是 (A.6.5) 左端 $H^i$（取 $K=X^+$）。
+待证命题：\texttt{ReliefHomotopyKSheaf}、\texttt{ReliefPure}（(A.6.7)）；\texttt{ReliefStalks}（(A.6.8)：
+茎集中在 $0$ 次，在 $M^\circ\cup N^\circ$ 的点为 $R$，其余点及 $\infty$ 为零）；\texttt{ReliefSheafComparison}
+（$f_!i^*j_!j^*o_M\cong H^0F^\bullet$，其中 \texttt{reliefSheaf} 为左端层）；\texttt{ReliefDuality} 综合上述；
+\texttt{ReliefGlobalComparison Hc} 把左端与参数化的紧支撑上同调族比较（Čech 部分在 HA08 具体化）；
+\texttt{NoBoundaryRelief}（$N=\emptyset$ 的 (A.6.6)，\texttt{reliefRelSheaf}$=f_!i^*o_{M\,\mathrm{rel}\,\partial M}$）。
+
+\section{声明表}
+\begin{tabular}{ll}
+\texttt{singularFunctor, subspaceChain, singularPair, pairMap} & $R$ 系数链、相对链、偶映射\\
+\texttt{regradeFunctor, regrade\_isZero\_of\_lt} & 逆序分次、负次补零\\
+\texttt{SetComplex, supportSet, supportKComplex} & $S\mapsto C_{m-\bullet}(X,X\setminus S)$\\
+\texttt{SupportEmptyAcyclic, SupportClosedMayerVietoris, SupportFilteredHomology} & A.6.3 (i)(ii)(iii)\\
+\texttt{SupportFilteredQuasiIso, SupportFilteredIso, SupportFilteredChains} & (iii) 的余极限形式与链层面形式\\
+\texttt{SupportHomotopyKSheaf, familyComparison} & (i)–(iii) 之合取；自然映射\\
+\texttt{localOrientation, orientationK, orientationOpen} & 定向 K-层\\
+\texttt{interiorPoints, boundaryPoints, interiorInclusion} & 带边界流形的 $M^\circ,\partial M,j$\\
+\texttt{orientationM, orientationRelBoundary, orientationRelBoundaryInclusion} & A.6.2、(A.6.3) 第一映射\\
+\texttt{boundaryReliefComplex, orientationBoundaryMap, OrientationBoundarySequence} & (A.6.3) 边界态射与正合性\\
+\texttt{IsTameBoundarySubmanifold, interiorUnion, relativeInterior} & A.6.4 的 $N$ 与 $M^\circ\cup N^\circ$\\
+\texttt{reliefComplex, reliefGlobal, reliefH0, reliefSheaf} & (A.6.5)–(A.6.7) 的 $F^\bullet$ 与层\\
+\texttt{ReliefDuality, ReliefStalks, NoBoundaryRelief} & Lemma A.6.4 待证命题\\
+\end{tabular}
+
+\section{假设与未证部分}
+\begin{itemize}
+\item 所有 \texttt{Prop} 都只是待证命题，没有任何一条被断言；Spec 中证明的只有函子性/自然性/开性（\texttt{pairMap\_*}、
+  \texttt{supportSet}、\texttt{supportPairArrow}、\texttt{coneProjK}、\texttt{isOpen\_interiorPoints}、
+  \texttt{isOpen\_interiorUnion}）等定义所需的相容性。
+\item 带边界流形的内部/边界以图册（\texttt{ChartedSpace}）局部定义；与图册无关性是区域不变性的内容，本卡不使用。
+\item (A.6.3) 的第二个映射以锥模型上的 K-模态射给出（\texttt{orientationBoundaryMap}），它与 $o_M\to i_*o_{\partial M}$ 的
+  层态射的对应关系作为 \texttt{OrientationBoundarySequence} 的内容待证，没有预设同构。
+\item 紧支撑 Čech 上同调 $\check H^\bullet_c$ 来自 HA03/HA08，本卡不引入。
+\end{itemize}
+\end{document}

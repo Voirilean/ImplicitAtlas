@@ -1,0 +1,41 @@
+\section*{SA01EP: Proper pullback on compactly supported rigid \v{C}ech cochains}
+The references are Pardon, arXiv:1309.2370v6, Definitions A.9.1--4
+(pp.~130--131), especially (A.9.1) and A.9.4(ii), and the orientation
+convention in footnote 42 on p.~119. The target is
+\texttt{Targets.SA01EP}. The declarations below are in
+\texttt{ImplicitAtlas.Specs.Full.SA.RigidProperPullback}.
+
+Let $f:X\to Y$ be proper between Hausdorff spaces, and let $F$ be a
+presheaf of modules over a commutative ring on $X$. For compact $K\subseteq Y$
+the set $K'=f^{-1}K$ is compact. On an open $U\subseteq Y$ the supported
+sections of $f_*F$ have the description
+\[
+  \ker\big(F(f^{-1}U)\longrightarrow F(f^{-1}U\setminus K')\big).
+\]
+Thus \texttt{supportPull} of the shared module uses the ordinary signed
+pullback of the supported presheaf. Each label $x$ maps to $f(x)$.
+An image simplex with repeated labels contributes zero, and otherwise the
+orientation sign is the one from the ordering of the image. Distinct labels
+with equal open sets remain distinct.
+
+Suppose $K\subseteq L$. On a finite face of the inverse image cover, enlarging
+support from $K'$ to $L'$ commutes with restriction, by naturality of
+\texttt{Support.enlarge}. Applying \texttt{PullDatum.pullback\_natural}
+gives \texttt{supportPull\_cover\_mono}, with the same signs on both routes.
+Testing maps out of the colimit over covers on its structure maps now gives
+\texttt{supportPull\_mono}. Write $p_K$ for this fixed-support pullback,
+$m_{KL}$ for support enlargement, and $\iota_K$ for the structure map
+into the compactly supported complex. The calculation
+\[
+ m_{KL}\,;\,p_L\,;\,\iota_{L'}
+ = p_K\,;\,m_{K'L'}\,;\,\iota_{L'}
+ = p_K\,;\,\iota_{K'}
+\]
+uses composition in diagram order. Hence the right-hand side defines a
+cocone over all compact $K$ in $Y$. Its descent is
+\texttt{compactSupportPull}. Its fixed-support and single-cover formulas
+are \texttt{compactSupportPull\_ι} and \texttt{compactSupportPull\_cover}.
+The fixed-support formula determines it uniquely by
+\texttt{compactSupportPull\_unique}. This construction uses only presheaf
+restrictions. The comparison on cohomology and functoriality in $f$ lie
+outside this card.

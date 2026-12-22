@@ -1,0 +1,39 @@
+\section*{VO02DKP: relative sections over compact sets and the neighbourhood colimit}
+
+\paragraph{Source.}
+J.~Pardon, arXiv:1309.2370v6, Definition~4.1.3 (p.~35) and (4.4.2) (p.~39); Appendix~A.1, (A.1.6) and Lemma~A.1.8
+(compact-set diagram $\alpha F(K)=\varinjlim_{U\supseteq K}F(U)$).  File:
+\texttt{Impl/Full/GA/BoundaryExact/CompactSections.lean}, namespace \texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact}.
+Parent card: VO02DOP (\texttt{openSections}: the counit $\varphi:\mathrm{relativeOpen}\to o_X$ with \texttt{RelativeOpenSections}
+and bijective interior stalks).
+
+\paragraph{Statement.}
+\texttt{compactSections A O}: there is one $\varphi:j_!j^*o_X\to o_X$ such that (i) \texttt{RelativeOpenSections}, (ii) $\varphi$ is bijective on stalks at
+$x\notin\partial X$, and (iii) \texttt{RelativeCompactSections}: for every compact $K$, the germs $\mathrm{relativeCompactGerms}\,\varphi\,K\,a$ of an element
+$a\in\varinjlim_{U\supseteq K}(j_!j^*o_X)(U)$ form a relative section over $K$ (locally represented, vanishing on $K\cap\partial X$), and every relative
+section over $K$ arises this way.  Nothing is assumed beyond the locked definitions; no extension of an arbitrary open-set section to all of $X$ is claimed.
+
+\paragraph{Proof.}
+We take $\varphi$ from \texttt{openSections} and deduce (iii) from (i) alone (\texttt{relativeCompactSections\_of\_open}); (ii) is inherited.
+\begin{enumerate}
+\item \emph{Germs of a representative} (\texttt{compactGerms\_$\iota$}).  If $a=\iota_U b$ with $K\subseteq U$ open, then
+ $\mathrm{relativeCompactGerms}\,\varphi\,K\,a\,(x)=\mathrm{germ}_x(\varphi_U b)$, by \texttt{aroundStalkMap\_$\iota$} and \texttt{aroundRes\_$\iota$}.
+\item \emph{Forward direction.}  By \texttt{AroundKernel.exists\_rep} every $a$ is represented by some $\iota_U b$.  The family
+ $x\mapsto\mathrm{germ}_x(\varphi_Ub)$ on $U$ is a relative section (\texttt{RelativeOpenSections}, first part); its restriction to $K\subseteq U$ is locally
+ represented and vanishes on $K\cap\partial X$.
+\item \emph{Extension of a locally represented family over a compact set} (\texttt{exists\_extension\_of\_compact}).  Let $F$ be a sheaf on a compact
+ Hausdorff $X$, $K$ compact and $s$ a family locally represented by $a_x\in F(V_x)$.  Finitely many $V_i$ cover $K$.  Since $X$ is normal,
+ the shrinking lemma gives open $v_i$ with $K\subseteq\bigcup v_i$ and $\overline{v_i}\subseteq V_i$.  Let $N_{ij}$ be the open set where the germs of
+ $a_i,a_j$ agree (\texttt{isOpen\_germEq\_set}) and $Z_{ij}=(\overline{v_i}\cap\overline{v_j})\setminus N_{ij}$, closed and disjoint from $K$ (both germs equal $s$ on $K$).
+ Put $U_0=\bigcup v_i\setminus\bigcup Z_{ij}$ (open, $\supseteq K$) and $W_i=v_i\cap U_0$.  On $W_i\cap W_j\subseteq N_{ij}$ the sections $a_i,a_j$ have equal germs, hence agree
+ (germ map injective on a sheaf).  Gluing gives $t\in F(\bigcup W_i)$ with the germs of $s$ along $K$.
+\item \emph{Vanishing at the boundary} (\texttt{exists\_trim\_boundary}).  The set of points where the germ of $t$ is zero is open.  Put $U'=U\cap(\partial X^c\cup\text{zero set})$,
+ an open neighbourhood of $K$ (because $s=0$ on $K\cap\partial X$ and $\partial X$ is closed); the germs of $t|_{U'}$ at points of $U'\cap\partial X$ vanish.
+\item \emph{Backward direction.}  Given a relative section $s$ over $K$, steps 3--4 give $U'$ and $t'$ whose family of germs is a relative section over $U'$; by
+ \texttt{RelativeOpenSections}, second part, it is $x\mapsto\mathrm{germ}_x(\varphi_{U'}b)$ for some $b\in(\mathrm{relativeOpen})(U')$.  Then $a=\iota_{U'}b$ and step 1 give
+ $\mathrm{relativeCompactGerms}\,\varphi\,K\,a=s$.
+\end{enumerate}
+
+\paragraph{Limits.}
+Compactness and Hausdorffness of $X$ are the hypotheses of the locked target (needed for the shrinking, i.e.\ normality).  The proof does not use that $\varphi$ is the
+counit beyond \texttt{RelativeOpenSections}; it does not prove exactness of (4.4.2) at the boundary.

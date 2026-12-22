@@ -1,0 +1,56 @@
+\documentclass{ctexart}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\title{VA03ELS：两种格路计数与方形符号}
+\author{dq-worker-1}
+\date{2026年12月22日}
+\begin{document}
+\maketitle
+
+\section{范围与出处}
+J.~Pardon，\emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}，arXiv:1309.2370v6，Remark 4.2.2（p.35），
+关于乘积单形的标准细分；其符号供 (4.2.13)（p.37）使用。本卡只处理格路的组合计数
+与 $(1,1)$ 情形的修正符号，不涉及链映射等式，也没有使用尚未证明的
+\texttt{HA.RelativeShuffleLeibniz}。
+
+\section{记号}
+$(p,q)$ 格路 $\pi$ 是格点序列 $(a_k,b_k)_{0\le k\le p+q}$，从 $(0,0)$ 到 $(p,q)$，
+每一步恰有一个坐标加一（\texttt{HA.LatticePath}）。第一坐标加一称横步，第二坐标
+加一称纵步。\texttt{invCount} 为
+\[
+  \mathrm{inv}(\pi)=\sum_{\text{纵步 }k} a_k ,
+\]
+即每个纵步累计此前已走的横步数。另记
+\[
+  \mathrm{coinv}(\pi)=\sum_{\text{横步 }k} b_k .
+\]
+
+\section{两种计数之和}
+\begin{theorem}
+$\mathrm{inv}(\pi)+\mathrm{coinv}(\pi)=pq$。
+\end{theorem}
+\begin{proof}
+令 $f_k=a_kb_k$。横步时 $f_{k+1}-f_k=b_k$，纵步时 $f_{k+1}-f_k=a_k$。
+每一步恰为二者之一，故左端等于 $\sum_k (f_{k+1}-f_k)=f_{p+q}-f_0=pq$。
+\end{proof}
+Lean 声明：\texttt{ImplicitAtlas.Full.VA.latticePath\_invCount\_add\_coinv}。
+
+\section{方形的修正符号}
+\begin{lemma}
+$p=q=1$ 时 $\mathrm{inv}(\pi)=a_1$。
+\end{lemma}
+\begin{proof}
+只有两步且 $a_0=b_0=0$。第一步对和式的贡献为 $a_0=0$。第二步：若 $(a_1,b_1)=(1,0)$，
+它是纵步，贡献 $a_1=1$；若 $(a_1,b_1)=(0,1)$，它是横步，贡献 $0=a_1$。
+\end{proof}
+因此 $(-1)^{1+\mathrm{inv}(\pi)}$ 在先横后纵（$a_1=1$）时为 $+1$，在先纵后横
+（$a_1=0$）时为 $-1$。这两条格路对应方形的两个三角形；沿对角线切开后，对角边是
+两片的公共边（交错面）。两片系数反号，因此公共边在两片的边界和中以相反符号出现，
+按这组系数相加时应当抵消。这里只证明了系数的取值；公共边在链层面的抵消需要
+单形面映射的定向，不在本卡声明范围内。
+
+Lean 声明：\texttt{latticePath\_invCount\_one\_one} 与
+\texttt{shuffle\_path\_complement}（锁定目标 \texttt{Targets/VA03ELS.lean}）。
+\end{document}

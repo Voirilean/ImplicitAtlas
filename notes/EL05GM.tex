@@ -1,0 +1,82 @@
+\section*{EL05GM. Weighted Floer cylinder maps and the parameter space}
+\texttt{Targets.EL05GM} imports
+\texttt{ImplicitAtlas.Specs.Full.EL.FloerWeightedMaps}.
+All names below live in \texttt{ImplicitAtlas.Full.EL}.
+We use Pardon, arXiv 1309.2370v6, C.1.6, pp.~169--170,
+C.4.1 and Remark C.4.2, pp.~172--174, and C.13.2, pp.~192--193.
+
+\paragraph{Endpoint convention.}
+We follow the last sentence on p.~192 concerning limits.
+The negative orbit $q$ belongs to $H_0$ and the positive orbit $p$ to
+$H_1$. This corrects the opposite ordering suggested by the first sentence
+of C.13.2. In (C.13.5) the positive piece $(p,q)$ precedes $(q,r)$.
+The time coordinate has period one. We use $r=s$ on the positive end and
+$r=-s$ on the negative end. No axial scaling or change to angular time is
+made. Orders and weights satisfy the two spectral restrictions in
+\texttt{FloerCylinderPath.admissible}, $k\ge 6$ and $0<\delta<1$.
+No Floer equation or capping disc is imposed on the map.
+
+\paragraph{Membership.}
+On the universal cover, every open set with compact closure mapped into
+one target chart is tested in its coordinates, using every linear
+coordinate system of the finite dimensional model. In
+\texttt{FloerCylinderMap.localW} this is the componentwise
+\texttt{IsChartSobolevVec} of \texttt{SobolevBundle}, hence the weak
+derivatives of \texttt{WeakDerivatives}. The map itself is the original
+continuous representative, with its specified uniform orbit limits.
+
+For either orbit $\gamma$, \texttt{FloerTube} is a smooth periodic
+local addition along $\gamma$ in a smooth frame $B_t$. Its inverse
+$\ell_t$ satisfies $d\ell_t|_{\gamma(t)} B_t=1$. The metric example is
+$\ell_t=B_t^{-1}\exp_{\gamma(t)}^{-1}$. The definition allows any
+smooth local addition with the stated normalization and a genuine
+smooth inverse on an open tube around the entire orbit. Compactness
+of the time circle allows shrinking inside such a tube. Choices may
+not vary arbitrarily with $s$. We prove the logarithm vanishes on
+the orbit and recover $u$ on its domain by applying the local addition.
+
+For each end separately, \texttt{IsFloerWeightedMap} requires a tube
+and a finite $N\ge0$ valid for all $r\ge N$. For the logarithm $f$
+of the reflected map, \texttt{FloerTailBound} tests
+\[
+  \sum_i\sum_{a+b\le k}\int_{[0,1)\times[N,\infty)}
+    \left|\partial_t^a\partial_r^b f_i\right|^2 e^{2\delta r}\,dt\,dr
+    <\infty .
+\]
+The weak derivatives are taken on the open lifted strip across all seams,
+with periodic representatives. The boundary of the strip has measure
+zero. The zeroth derivative is included. This is (C.1.8).
+For fixed $N$ the weight in (C.4.3) differs by the constant
+$e^{-2\delta N}$, with no claim of uniformity as $N$ varies.
+\texttt{FloerOrbitConnection.finiteJet} also gives the ordered-word
+formulation with the fixed smooth time connection of C.4.1.
+
+\paragraph{Topology.}
+For fixed target, ordered orbits, $k$ and $\delta$, a stage of index
+$R\in\mathbb N$ has $H,J$ constant outside $[-R,R]$.
+The endpoint values of $J$ may vary. The subbasis in
+\texttt{FloerBasic} uses all compact sets of extended target charts,
+all derivative orders of $H$ and of the coordinate matrix of $J$
+applied to fixed vectors, the local Sobolev norms of coordinate
+differences on compact cores, and squared weighted distances between
+logarithms in common tail coordinates. All generating tests are carried
+by the same space of pairs. Increasing $R$ changes only the domain.
+\texttt{FloerOperatorTopology} takes the final topology of the stage
+maps to the actual dependent fiber of \texttt{FloerOperatorDatum.raw}.
+This specifies a topology for the parameter space mentioned in
+C.13.2. It does not replace the graph topology of C.1.5 on solutions.
+We prove coverage using the two eventual constancy bounds, continuity
+of stage enlargement and of the canonical inclusions, and
+\texttt{FloerStage.open\_iff\_late}, so discarding a finite initial
+part of the exhaustion changes nothing.
+
+\paragraph{Outstanding analysis.}
+\texttt{FloerMapAnalysis} records existence of the periodic coordinates,
+eventual containment, comparison of valid thresholds and tubes,
+equivalence with the smooth connection tests, Hausdorffness and
+independence of a fixed choice of tubes and a lower cutoff for tail tests.
+These remain to be proved. The theorem
+\texttt{FloerCylinderInput.weighted\_iff} deduces the eventual test in
+chosen coordinates conditional on this analysis. We do not assume any
+of it in \texttt{FloerOperatorDatum}. Continuity and Fredholm properties
+of the operator in (C.13.4) are separate later questions.

@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\Hc}{\check H}
+\title{HA03: open covers, \v{C}ech cohomology and supports (Pardon A.4.1--9, A.4.11)}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Source.} J.~Pardon, arXiv:1309.2370v6, Appendix A.4, pp.~119--122: Remarks A.4.1--2,
+Definition A.4.3 (equation (A.4.1)), Lemmas A.4.4, A.4.5, Definition A.4.6, Lemmas A.4.7, A.4.8,
+A.4.9 and the open-cover side of Lemma A.4.11.  Lean module:
+\texttt{ImplicitAtlas/Specs/Full/HA/OpenCechSupports.lean}, namespace
+\texttt{ImplicitAtlas.Full.HA}.  This is a SPEC card: definitions and statements only; no lemma of
+A.4 is claimed proved.
+
+\section*{Dependencies}
+HA02 (\texttt{SheafOperations} and the modules it imports): \texttt{OpenModule}, \texttt{KSet},
+\texttt{OpenSheafCondition}, \texttt{directOpen} ($f_*$), \texttt{extensionByZero} ($j_!$),
+\texttt{inverseOpen}, \texttt{inverseOpenSection} ($f^*$ and the pulled back sections),
+\texttt{preK} (preimage of a compact set under a proper map).  Presheaves of modules are
+\texttt{ModuleDiagram}s with explicit restriction maps, so every construction below applies to
+presheaves; the sheaf hypotheses appear in the statements exactly where Pardon has them.
+
+\section*{Definitions}
+\begin{itemize}
+\item \textbf{Supports (A.4.3).} For a compact $K$ in a Hausdorff space, $U\setminus K$ is open
+ (\texttt{removeCompact}); \texttt{supportedSections F U K} is the kernel of
+ $F(U)\to F(U\setminus K)$ (\texttt{offRestriction}); $U\mapsto\ker[F(U)\to F(U\setminus K)]$ is
+ the coefficient presheaf \texttt{supportedModule F K}, with the inclusions into $F$ and
+ $F_K\subseteq F_L$ for $K\subseteq L$.  These are what the locked target checks (both by \texttt{rfl}).
+\item \textbf{Covers and refinements (A.4.1, A.4.2).} \texttt{OpenCechCover}: an arbitrary
+ index type, an open set per index, covering $X$.  \texttt{CoverRefinement V W}: a map
+ $f:B\to A$ with $U_\beta\subseteq U_{f\beta}$; no monotonicity or injectivity.  The empty cover
+ is allowed (it covers $\emptyset$).
+\item \textbf{\v{C}ech complex of a cover (A.4.1).}  Pardon's $\prod_{S\subseteq A,|S|=p+1}F(\bigcap_S U_\alpha)$
+ with the sign conventions of footnote 42 (orientation lines) is rendered by \emph{alternating}
+ cochains on tuples $t:\{0,\dots,p\}\to A$: $c(t\circ\sigma)=\operatorname{sgn}\sigma\cdot c(t)$ and
+ $c(t)=0$ for a repeated index.  The differential is $\sum_i(-1)^i c(t\circ\delta_i)|$.  The cohomology
+ of one cover, \texttt{cechCoverH}, is alternating cocycles modulo $d$(alternating cochains), both
+ taken inside the ambient cochains, so the definition does not use the unproved facts
+ $d(\mathrm{alt})\subseteq\mathrm{alt}$ and $d^2=0$ (these are \texttt{CechComplexStatement}).
+\item \textbf{Direct limit.}  \texttt{cechColim} is the explicit colimit over a set of covers
+ $\mathcal C$ and \emph{all} their refinements: $\bigoplus_V Z^p(V)$ modulo coboundaries and
+ $[f^*z]=[z]$ for every refinement $f$ of covers in $\mathcal C$.  $\Hc^p(X;F)$ is \texttt{openCechH}
+ ($\mathcal C=$ all covers), $\Hc_{\rm fin}$ is \texttt{finiteCechH} (finite covers),
+ $\Hc_K^p$ is \texttt{openCechHK F K} $=\Hc^p(X;F_K)$, and
+ $\Hc^p_c=\operatorname{colim}_K\Hc^p_K$ is \texttt{compactCechH}, with the extra relations for the
+ inclusions $F_K\subseteq F_L$.  Because covers are indexed by arbitrary types these modules live in
+ \texttt{Type 1}.
+\item \textbf{Maps.}  Each natural map of A.4.4--A.4.9 is given by an ambient $R$-linear map
+ between the direct sums of cochains: \texttt{cechColimIncl} (A.4.4),
+ \texttt{compactToOpenAmbient} (A.4.5, forget supports), \texttt{pullbackAmbient} and
+ \texttt{compactPullbackAmbient} (A.4.6: the cover $\{f^{-1}U_\alpha\}$ and the identification
+ $C^\bullet(V;f_*F)=C^\bullet(f^{-1}V;F)$, supports $K\mapsto f^{-1}K$),
+ \texttt{extendAmbient} (A.4.7: add $Y\setminus j(K)$ to the images $j(U_\alpha)$ and extend by zero),
+ \texttt{unitPullbackAmbient} and \texttt{actAmbient} (A.4.9).
+ \texttt{InducesMap Z B Z' B' g} says $g$ maps cocycles to cocycles and relations to relations, so it
+ induces \texttt{subQuotMap g} on the quotients; \texttt{InducesIso} adds bijectivity.
+\end{itemize}
+
+\section*{Statements (all \texttt{Prop}s, none proved here)}
+\begin{center}\small
+\begin{tabular}{ll}
+Remark A.4.1 & \texttt{RefinementIndependenceStatement}, \texttt{CoverDirectedStatement}\\
+Remark A.4.2 & \texttt{EmptyCoverFinalStatement}, \texttt{EmptySpaceStatement} ($\Hc^\bullet(\emptyset;-)=0$)\\
+Lemma A.4.4 & \texttt{FiniteCoversStatement} ($X$ compact, $F$ a sheaf)\\
+Lemma A.4.5 & \texttt{CompactSupportsStatement} ($X$ compact Hausdorff, $F$ a sheaf)\\
+Def.\ A.4.6 & \texttt{PullbackStatement}, \texttt{CompactPullbackStatement} (well defined; proper $f$ for $\Hc_c$)\\
+Lemma A.4.7 & \texttt{ExtensionByZeroStatement}: $j_!:\Hc_c^\bullet(X;F)\to\Hc_c^\bullet(Y;j_!F)$ iso\\
+Lemma A.4.8 & \texttt{FiniteFiberStatement}: proper with finite fibers, $f^*$ iso on $\Hc$ and $\Hc_c$\\
+Lemma A.4.9 & \texttt{PullbackEquivarianceExists}, \texttt{QuotientInvariantsStatement}\\
+A.4.11 (open side) & \texttt{OpenCechCover.RefinedByCompact}, \texttt{CompactRefinementStatement}
+\end{tabular}
+\end{center}
+
+\section*{Visible assumptions and deviations}
+\begin{enumerate}
+\item \emph{Alternating tuples for subsets}: the model of $\prod_S$ with orientation lines; the
+ two agree (restrict an alternating cochain to increasing tuples for a chosen order).  The identification
+ is not asserted in Lean.
+\item \emph{Cocycle-level colimit}: well-definedness of the maps is part of each statement
+ (\texttt{InducesMap}) rather than baked into the definition, so a statement cannot hold vacuously
+ by an accident of the model: the map is pinned down by its action on classes.
+\item \emph{A.4.7 as $j_!$}: the iso is the composite of the (A.4.2) identifications and the colimit
+ inclusions; here it is the single ambient map $(K,V,c)\mapsto(jK,V^{+},\text{ext}(c))$.
+\item \emph{A.4.9 conditional on equivariance data}: the action of $\Gamma$ on $\pi^*F$ is ``by
+ functoriality'' in the paper; the library has no $\gamma^*\pi^*F\cong\pi^*F$, so it is the datum
+ \texttt{PullbackEquivariance}, characterised by acting trivially on pulled back sections
+ (\texttt{act\_pulled}); sections of $\pi^*F$ are locally pulled back so the datum is unique.  Its existence
+ is the separate statement \texttt{PullbackEquivarianceExists}.  The three arrows are asserted through
+ their composite $\Hc^\bullet(X/\Gamma;F)\to\Hc^\bullet(X;\pi^*F)^\Gamma$ (injective, image the invariants).
+ Hypotheses: $\Gamma$ finite, $\#\Gamma$ invertible in $R$, $F$ a sheaf.
+\item \emph{A.4.11}: the comparison needs A.4.10 (finite compact covers, complexes of
+ $\mathcal K$-presheaves), which belongs to HA05; this module provides the open-cover side
+ \texttt{openCechH}, the notion of an open cover refined by a finite compact cover, and the
+ cofinality statement used in the proof.
+\end{enumerate}
+
+\section*{Interface to other modules}
+HA05 imports this module for \texttt{openCechH}, \texttt{cechColim}, \texttt{subQuotMap},
+\texttt{InducesMap}/\texttt{InducesIso}, and the A.4.11 comparison with $\alpha^*F$; EQ04 (orbit
+comparison) uses A.4.9 and A.4.8; supports (\texttt{supportedModule}) feed the compactly supported
+Euler/Thom classes later.
+
+\section*{Not claimed}
+No identity of A.4 is proved; \texttt{d}${}^2=0$, the alternating-complex facts and every
+\texttt{Statement} are open obligations for later cards.
+\end{document}

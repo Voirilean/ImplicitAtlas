@@ -1,0 +1,30 @@
+\section*{VO02DST. Stalks of a boundary direct image}
+
+This proves the example in \texttt{Targets.VO02DST} by
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.directStalk}, in
+\texttt{ImplicitAtlas.Impl.Full.GA.BoundaryExact.DirectStalk}.
+The right hand term in Pardon's (4.4.2) (p.~39), as in the manifold
+model (A.6.3) (p.~126), is the direct image of the boundary orientation
+sheaf. We compute its stalk at a boundary point using Definitions A.1.2
+(p.~114) and A.3.1 (p.~118).
+
+Let $B=\partial X$, $i:B\hookrightarrow X$, $F=o_B$ and $x\in B$.
+Write $tU=i^{-1}(U)$ for an ambient open $U$. For a relative open
+$V\subset B$ put $aV=X\setminus i(B\setminus V)$. Since $B$ is closed,
+$aV$ is open. Both operations preserve inclusions, $t(aV)=V$, and
+$U\subset a(tU)$. Hence they send neighbourhoods of the respective
+points to neighbourhoods.
+
+The map \texttt{forward} is induced by
+$F(tU)\to F_x$, $s\mapsto [s]_{x,tU}$.
+For \texttt{back}, restrict $F(V)$ to $F(t(aV))=(i_*F)(aV)$ and take
+the germ at $i(x)$. These arrows respect restriction by functoriality
+and the germ relation (\texttt{res\_liftGerm}). On a section over $V$
+the first composite simply restricts to $t(aV)$ before taking the germ.
+On a section over $U$ the other composite takes the germ on $a(tU)$,
+which can be restricted back to $U$ without changing the germ.
+The two successive restrictions on $F(tU)$ then compose to the identity.
+The universal property of each colimit proves that these linear maps are
+inverse. The defining formula of \texttt{forward} on each colimit arrow
+is precisely \texttt{BoundaryStalkId}. No identification of chart
+orientation lines or construction of the preceding arrow is needed here.

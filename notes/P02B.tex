@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{lem}{Lemma}
+\newtheorem{rem}{Remark}
+\newcommand{\R}{\mathbb R}
+\begin{document}
+\title{P02B: Chart change for the thickened equation at a zero}
+\author{implicit-atlas, card P02B (PROOF)}
+\date{}
+\maketitle
+
+\section{Scope and Lean declarations}
+Setting: $B$ a smooth $n$-manifold (boundaryless model, trivial covering groups), $E\to B$ a smooth rank-$r$ vector bundle,
+$s$ a smooth section, $D$ a thickening (local bundle maps $L_a\colon \R^{k_a}\to E_x$, jointly smooth over the open sets $V_a$),
+$I$ a finite index set and $\mathrm{thickEq}(y,e)=s(y)+\sum_{a\in I}L_a(y)(e_a)\in E_y$ (Pardon, (5.3.1)).
+For a centre $x_0\in B$ write $c_{x_0}=\texttt{chartAt}\,x_0$, $\varphi_{x_0}=\texttt{trivializationAt}\,x_0$, and
+\[
+G_{x_0}(u,e)=\varphi_{x_0}\bigl(c_{x_0}^{-1}(u),\ \mathrm{thickEq}(c_{x_0}^{-1}(u),e)\bigr)_2\in\R^r
+\]
+(\texttt{thickLocal s D I x$_0$}, from P02A).  By definition $\texttt{thickVertical s D I (x,e)}=DG_x(c_x(x),e)$.
+
+Theorem (\texttt{ImplicitAtlas.PhaseOne.thickVertical\_surjective\_iff}, file
+\texttt{Impl/PhaseOne/Sections/Transversality/ChartChange/Main.lean}, used verbatim by the locked target
+\texttt{Targets.P02B.verify\_p02b}): for $p=(x,e)$ in the thickening $\texttt{thickSpace s D I}$ (so $x\in V_a$ for $a\in I$ and
+$\mathrm{thickEq}(x,e)=0$) and any $x_0$ with $x\in\mathrm{source}(c_{x_0})$ and $x\in\mathrm{baseSet}(\varphi_{x_0})$,
+\[
+DG_x(c_x x,e)\ \text{onto}\iff DG_{x_0}(c_{x_0}x,e)\ \text{onto}.
+\]
+No hypothesis beyond those of the target was added.
+
+\section{Literature}
+Pardon, arXiv:1309.2370, Definition 5.3.1 and (5.3.2) (p.~44), against Definition 3.1.1 (vi)--(x) (pp.~31--32):
+surjectivity of the derivative in the thickened equation is independent of the local chart and trivialization used to read it
+at a zero.  The argument is the one for sections without parameters (upstream \texttt{VFC.localEq\_change\_at\_zero}) with the extra linear parameter $e$.
+
+\section{Proof}
+Let $T=c_{x_0}\circ c_x^{-1}$ and $g(u)=\varphi_x.\texttt{coordChangeL}\,\varphi_{x_0}\,(c_x^{-1}u)\in GL_r(\R)$.
+
+\begin{lem}[\texttt{thickLocal\_change}]
+If $y=c_x^{-1}(u)$ lies in $\mathrm{source}(c_{x_0})$, $\mathrm{baseSet}(\varphi_x)$ and $\mathrm{baseSet}(\varphi_{x_0})$, then
+$G_{x_0}(T u,e)=g(u)\,G_x(u,e)$ for all $e$.
+\end{lem}
+\emph{Proof.} Since $c_{x_0}^{-1}(c_{x_0}y)=y$ the left side is $\varphi_{x_0}(y,\mathrm{thickEq}(y,e))_2$.
+By \texttt{coordChangeL\_apply} the right side is $\varphi_{x_0}(y,\varphi_x^{-1}(y,\varphi_x(y,\mathrm{thickEq}(y,e))_2))_2$,
+and $\varphi_x^{-1}(y,\varphi_x(y,v)_2)=v$ on the base set. $\square$
+
+\paragraph{Differentiability.} $(c_xx,e)$ lies in the open smoothness domain of $G_x$ because $x\in V_a$ ($a\in I$), $x\in\mathrm{baseSet}(\varphi_x)$,
+and $(c_{x_0}x,e)$ lies in that of $G_{x_0}$ because $x\in V_a$, $x\in\mathrm{baseSet}(\varphi_{x_0})$
+(\texttt{contDiffOn\_thickLocal}, \texttt{isOpen\_thickLocalDomain}).  $G_x(c_xx,e)=0$ because $\mathrm{thickEq}(x,e)=0$ and $\varphi_x$ is
+injective on the fibre (\texttt{thickLocal\_eq\_zero\_iff}).
+
+\paragraph{$DT$ is onto.} $T$ and $T'=c_x\circ c_{x_0}^{-1}$ are $C^\infty$ at $c_xx$, resp.\ $c_{x_0}x$ (charts and inverse charts are smooth),
+and $T(T'v)=v$ for $v$ near $c_{x_0}x$ (there $c_{x_0}^{-1}v\in\mathrm{source}(c_x)$).  Differentiating with the chain rule at $v=c_{x_0}x$,
+$T'(c_{x_0}x)=c_xx$, gives $DT(c_xx)\circ DT'(c_{x_0}x)=\mathrm{id}$, so $DT(c_xx)$ is onto.
+
+\paragraph{Chain rule.} Put $\hat T(u,e')=(Tu,e')$.  By the Lemma, for $(u,e')$ near $(c_xx,e)$,
+$G_{x_0}\circ\hat T=g(u)\,G_x(u,e')$.  Both sides are differentiable at $(c_xx,e)$ ($g$ is $C^\infty$ by
+\texttt{ContMDiffAt.coordChangeL}), and the product rule (\texttt{HasFDerivAt.clm\_apply}) gives
+\[
+DG_{x_0}(c_{x_0}x,e)\circ(DT(c_xx)\times\mathrm{id})=g(c_xx)\circ DG_x(c_xx,e)+(Dg\cdot)\,G_x(c_xx,e)=g(c_xx)\circ DG_x(c_xx,e),
+\]
+since $G_x(c_xx,e)=0$.  Now $A=DT\times\mathrm{id}$ is onto and $g(c_xx)$ is bijective (a continuous linear equivalence).  Therefore
+$DG_x$ onto $\iff g\circ DG_x$ onto $\iff DG_{x_0}\circ A$ onto $\iff DG_{x_0}$ onto
+(\texttt{Function.Surjective.of\_comp\_iff}, \texttt{of\_comp\_iff'}).
+
+\begin{rem}
+The zero condition is used only to kill the term $(Dg\cdot)G_x(c_xx,e)$; at non-zeros the two derivatives differ by it, so the statement is only claimed on
+\texttt{thickSpace}.  Smoothness is only needed near the zero, where $x\in\bigcap_{a\in I}V_a$.
+\end{rem}
+\end{document}

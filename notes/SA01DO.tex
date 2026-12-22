@@ -1,0 +1,45 @@
+\section{Open intersections in a rigid cover}
+The target \texttt{Targets.SA01DO} uses
+\texttt{ImplicitAtlas.Specs.Full.SA.RigidOpenCech}.
+The reference is J.~Pardon, arXiv:1309.2370v6, p.~130,
+Definitions A.9.1--2, formula (A.9.1).
+
+Let $R$ be a commutative ring and $F$ a presheaf of $R$-modules
+on the opens of $X$.  The construction for sheaves in (A.9.1)
+uses only presheaf restrictions.  No gluing or compactness argument
+is needed to define this diagram.  For a rigid cover $V$ write
+$U_V(S)=\bigcap_{x\in S}V_x$.  The face system
+\texttt{sheafSystem} assigns $F(U_V(S))[0]$ to $S$.
+Its object formula is \texttt{sheafSystem\_obj}.
+The labels are points of $X$, even when several labels give the same
+open.  The order on \texttt{RigidIndex} only fixes signs.
+
+For $S\subseteq T$ and $V\le W$ there are inclusions
+$U_W(T)\subseteq U_V(T)\subseteq U_V(S)$ and
+$U_W(T)\subseteq U_W(S)\subseteq U_V(S)$.
+They have equal composites in the category of opens.
+Applying the presheaf followed by the degree-zero complex functor
+gives the naturality square for \texttt{sheafRefine}.
+The same restriction laws imply \texttt{sheafRefine\_id} and
+\texttt{sheafRefine\_comp}.  The functoriality of
+\texttt{FaceSystem.Hom.total} gives \texttt{sheafCechFunctor}.
+
+Thus \texttt{sheafCech} is the colimit of cochain complexes
+\[
+  \varinjlim_V \bigoplus_{p\geq 0}
+     \prod_{\substack{S\subseteq X\\ |S|=p+1}}
+     F(U_V(S))[-p]
+\]
+with the alternating restriction differential.  The product is over
+all simplices of that dimension.  The direct sum is over columns.
+The identity \texttt{sheafCechIn\_refine} expresses compatibility
+of the canonical maps into the colimit.  The parent construction
+handles changes of coefficients and sections with compact supports.
+No comparison with sheaf cohomology is used here.
+
+The module \texttt{ImplicitAtlas.Impl.Full.SA.RigidOpenCech.Descent}
+gives a convenient universal property.  A family $a_V$ to a common
+complex satisfying $r_{VW}a_W=a_V$ in diagrammatic order defines
+a cocone.  Its induced map \texttt{sheafCechDesc} restricts to
+$a_V$ by \texttt{sheafCechIn\_desc}, and
+\texttt{sheafCech\_hom\_ext} gives uniqueness.

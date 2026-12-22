@@ -1,0 +1,55 @@
+\section*{SA04P. Relative Steenrod homology and the cone triangle}
+Pardon, Definition A.9.11, pp.~132--133, uses the homology of the
+mapping cone for a pair. Equation (A.9.9) gives the absolute complex.
+The construction here applies after forming those complexes, including
+when local coefficients are used. The parent card supplies the inclusion
+map for a closed pair. We use no freeness, boundedness or injectivity
+assumption.
+
+\paragraph{Conventions.}
+Work over a commutative ring $R$. For $i\colon A\to B$ in cochain
+complexes of $R$-modules let
+\[
+ C^n=A^{n+1}\oplus B^n,\qquad
+ d_C(x,y)=(-d_Ax,i(x)+d_By),\qquad H_d(B,A)=H^{-d}(C).
+\]
+We use the sign of the Mathlib cone triangle. Its third arrow is
+the shifted negative first projection. The connecting map is induced
+by this arrow with the homology shift comparison, without an additional
+sign change. Thus the cochain degree changes from $-d$ to
+$-d+1=-(d-1)$. The inclusion into the second summand gives the map
+from absolute to relative homology.
+
+\paragraph{Functoriality.}
+For a strictly commuting square $bi=ja$ the morphism of cones acts
+by $(x,y)\mapsto(a(x),b(y))$. The identity and composition laws follow
+from the corresponding laws for \texttt{mappingCone.map}. This is the
+same strict-square construction used over the rationals in
+\texttt{PhaseOne.Pair.Support.Model.Cone}, now over $R$.
+The triangle morphism induces a commuting square with the boundary in
+the homotopy category. Naturality of the homology comparison isomorphism
+transports it to the actual homology objects of the complexes.
+
+\paragraph{Exactness.}
+The image of the cone triangle in the homotopy category is distinguished.
+The homological functor in degree zero, with its shifts, gives exactness
+at all three middle terms of
+\[
+ H^{-d}(A)\longrightarrow H^{-d}(B)\longrightarrow
+ H^{-d}(C)\longrightarrow H^{-(d-1)}(A)\longrightarrow H^{-(d-1)}(B).
+\]
+Transport along the comparison isomorphisms preserves the zero composites
+and exactness. Letting $d$ vary gives the full long exact sequence.
+
+\paragraph{Lean declarations.}
+\texttt{Targets.SA04P} checks the interface in
+\texttt{ImplicitAtlas.Specs.Full.SA.RelativeSteenrodCone}.
+In \texttt{ImplicitAtlas.Full.SA}, the declarations
+\texttt{relativeSteenrodH}, \texttt{relativeConeMap},
+\texttt{relativeSteenrodMap}, \texttt{steenrodToRelative},
+\texttt{steenrodConnecting} and
+\texttt{relativeSteenrodMap\_connecting} give the constructions and
+boundary naturality. The three exactness proofs are
+\texttt{steenrod\_exact\_absolute},
+\texttt{steenrod\_exact\_relative} and
+\texttt{steenrod\_exact\_subspace}.

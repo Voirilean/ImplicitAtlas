@@ -1,0 +1,36 @@
+\section*{VA03EN: Naturality of relative shuffle products}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, Remark 4.2.2 (p.~35), describes the cokernel model
+of relative singular chains and the subdivision of products of simplices.
+We verify the naturality needed when using (4.2.1) to form (4.2.13)
+(pp.~35, 37). The square in (4.2.2) itself concerns symmetry.
+
+For a commutative ring $R$ and continuous maps of pairs
+$f:(X,A)\to(X',A')$, $g:(Y,B)\to(Y',B')$, write
+$D=A\times Y\cup X\times B$ and define $D'$ similarly.
+Then $(f\times g)(D)\subseteq D'$. In relative degree $p+q$ we get
+\[
+ (f\times g)_*\operatorname{sh}(u,v)
+    =\operatorname{sh}(f_*u,g_*v),
+ \qquad u\in C_p(X,A;R),\quad v\in C_q(Y,B;R).
+\]
+The map on degree $p$ obtained from the cokernel is precisely the degree
+$p$ component of the chain map of pairs. It sends the class of
+$a\sigma$ to that of $a(f\circ\sigma)$. Lift both arguments through the
+surjective quotient projections and use finite-support induction in
+each argument. For a lattice path $\pi$ let $(s_\pi,t_\pi)$ be the
+two parameter maps from the simplex of dimension $p+q$. Then
+\[
+ (f\times g)\circ(\sigma s_\pi,\tau t_\pi)
+ =((f\circ\sigma)s_\pi,(g\circ\tau)t_\pi).
+\]
+The coefficient $ab(-1)^{\operatorname{invCount}(\pi)}$ is common to
+both summands. Summing proves the equality, including zero degrees.
+Multiplying both products by the same degree sign also preserves it.
+No differential or symmetry identity is used here.
+
+The module \texttt{ImplicitAtlas.Impl.Full.VA.ShufflePairNaturality}
+proves \texttt{VA.adjoin\_pairMap\_f},
+\texttt{VA.adjoin\_relativeChainMap\_single},
+\texttt{VA.adjoin\_shuffle\_natural} (the target in
+\texttt{Targets.VA03EN}) and \texttt{VA.adjoin\_pairMap\_shuffle}.

@@ -1,0 +1,63 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newcommand{\reg}{\mathrm{reg}}
+\begin{document}
+
+\section*{VO02DTRS-B: transport of relative cycles along an edge}
+
+\noindent\textbf{Source.} Pardon, \emph{Virtual fundamental cycles via implicit atlases}
+(arXiv:1309.2370v6): Def.~4.1.3 (p.~35), (A.6.3), (A.6.7) and \S3.2 (Def.~3.2.3, restriction to the
+boundary).  The paper only states that the restriction of an orientation to the boundary
+preserves local sections and is given by relative cycles; the transport lemma below is not spelled
+out there.  The proof is the standard functoriality of singular chains together with the
+naturality of the class of a cycle (card VO02DTRS-A).  No statement is strengthened and no
+hypothesis is added.
+
+\medskip\noindent\textbf{Setting.}  $A$ is an implicit atlas with boundary, $B=\partial A$ the
+boundary atlas of Def.~3.2.3 (assumed valid), $I$ a finite set of indices.  Write
+$n=\dim X_I^{\reg}=\texttt{regDim}\,A\,I$.  The charts of $B$ are $\partial X_I$ with empty
+boundary, and $\texttt{regDim}\,B\,I=n-1$.  Let
+$j\colon B_I^{\reg}\to X_I^{\reg}$, $j(y)=y$, be the inclusion (via the swap of the two boundary
+hypersurfaces, \texttt{edgeSwap}); its image is $\partial X_I^{\reg}=\{y\in X_I^{\reg}\mid
+y\in\partial X_I\}$.
+
+\medskip\noindent\textbf{Declarations} (namespace
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact}, file \texttt{EdgeCycle.lean}).
+\begin{itemize}
+\item \texttt{edgeIncl}, \texttt{edgeIncl\_isClosedEmbedding}: $j$ is a closed embedding, being the
+ composite of the homeomorphism \texttt{edgeSwap}$^{-1}$ with the inclusion of the closed subset
+ $\{y\mid y\in\partial X_I\}\subseteq X_I^{\reg}$ (closed since $\partial X_I$ is closed,
+ \texttt{bd\_closed}).
+\item \texttt{edgeKSet}: $K\mapsto j^{-1}(K)$; compact since the preimage of a compact set under a
+ closed embedding is compact.  \texttt{mem\_edgeKSet} fixes the underlying set (\texttt{Iff.rfl}).
+\item \texttt{edgeKSet\_interior}: $j$ continuous gives $j^{-1}(\mathrm{int}\,K)\subseteq
+ \mathrm{int}\,j^{-1}(K)$.
+\item \texttt{edgeCycle}: for a relative cycle $(a,b)$ of $A$ on $K$ (i.e.
+ $\partial a=0$, $\partial b=-\iota_*a$) the relative cycle $(0,a')$ of $B$ on $j^{-1}K$, where
+ $a'=(e_*a)$ and $e=\texttt{edgeSwapBd}\colon\partial X_I^{\reg}\to B_I^{\reg}$ is the swap, placed in
+ degree $n-1=\texttt{regDim}\,B\,I$ (transport along \texttt{regDim\_boundaryAtlas}).
+ The boundary part is $0$ because $B$ has no boundary: $\partial a'=e_*\partial a=0$ gives the
+ cycle condition, \texttt{d\_map\_eq\_zero}, \texttt{d\_mpr\_eq\_zero}.
+\item \texttt{edgeCycle\_pointChain}: the point chain of $(0,a')$ at $y$ is the image of the
+ boundary point chain of $(a,b)$ at $j(y)$ under the swap chain map of pairs
+ $C_\bullet(\partial X^{\reg},\partial X^{\reg}\setminus j(y))\to C_\bullet(B^{\reg},
+ B^{\reg}\setminus y)$ (functoriality of pairs, \texttt{HA.pairMap\_comp}).
+\item \texttt{edgeLine\_eqToHom}: the chart line value $v$ is sent by \texttt{edgeLine} to the image
+ of $v$ under the homology map of that chart map of pairs (\texttt{edgeLine\_apply}, with the casts
+ along the chart-line equalities removed).
+\item \texttt{edgeCycle\_represents}: if $(a,b)$ represents $v$ at the boundary point $j(y)$
+ (the class of $a$ restricted to the point is $v$), then $(0,a')$ represents
+ \texttt{edgeLine}$(v)$ at the interior point $y$ of $B$ (the class of $a'$ is the image of the class
+ of $a$, \texttt{isClassOf\_map}, transported along the equality of degrees,
+ \texttt{isClassOf\_cast\_degree}).  Since $B$ has no boundary, the \texttt{dif\_neg} branch of
+ \texttt{ReliefCycle.Represents} is used.
+\item \texttt{edgeReliefCycle}: the existence statement packaging the previous items.
+\end{itemize}
+
+\medskip\noindent\textbf{Proof idea.}  Only $c.\texttt{bdChain}=a$ and $\texttt{bd\_closed}$ are
+used; $c.\texttt{chain}$ and \texttt{boundary\_eq} play no role.  Everything reduces to the
+functoriality $(\mathrm{pairMap}\ g)\circ(\mathrm{pairMap}\ f)=\mathrm{pairMap}(g\circ f)$ and
+to the compatibility of the class of a cycle with chain maps and with equalities of degrees.
+
+\end{document}

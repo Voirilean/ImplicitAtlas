@@ -1,0 +1,132 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newtheorem{proposition}{Proposition}
+\begin{document}
+
+\title{D16: the presheaf of partial virtual cochains without boundary part}
+\author{}
+\date{}
+\maketitle
+
+\section*{Source and scope}
+
+\textbf{Literature.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370
+(\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}).
+Page numbers are those of the PDF:
+\begin{itemize}
+\item p.~35: Definition 4.2.1 (deformation to the normal cone $X_{I,J,\mathcal A}$ and the
+  subspace $X^K_{I,J,\mathcal A}$) and Remark 4.2.2 (relative chains $C_\bullet(X,Y)=
+  \operatorname{coker}(C_\bullet(Y)\hookrightarrow C_\bullet(X))$);
+\item p.~36: Definition 4.2.5, equation (4.2.4), and the remark following (4.2.5) that
+  $K\mapsto C^\bullet_{\mathrm{vir}}(K;\mathcal A)_{IJ}$ is a complex of $K$-presheaves.
+\end{itemize}
+The roadmap is \texttt{docs/shared/pardon\_lean\_formalization\_roadmap.md}, \S5.
+
+\textbf{Setting.} As in the earlier cards (D01, D11) the atlas is finite, has no boundary, has
+trivial covering groups, and the obstruction space carries the standard orientation, so the
+orientation coefficients $o_{E_{\mathcal A}}$ are the constant coefficients $\Q$ and the
+$\Gamma_{\mathcal A}$-coinvariants are trivial.  With $\partial X=\emptyset$ the bracket in
+(4.2.5) reduces to its single term (4.2.4), i.e.\ $C^\bullet_{\mathrm{vir}}(K;\mathcal A)_{IJ}=
+C^\bullet_{\mathrm{vir}}(K\ \mathrm{rel}\ \partial;\mathcal A)_{IJ}$.  Only the presheaf is
+constructed.  No descent, purity, stalk or comparison statement (Lemma 4.3.1, Proposition
+A.5.4) is assumed or proved, and the homotopy colimit over $I\subseteq J$ (Definition 4.2.6) is
+not part of this card.
+
+\section*{Definitions (Lean: \texttt{ImplicitAtlas/Specs/PartialVirtual.lean})}
+
+Fix a finite atlas $\mathcal A$ of dimension $d$, with obstruction spaces $E_\alpha$, and write
+$\dim E_{\mathcal A}=\sum_{\alpha}\dim E_\alpha$.  Fix finite subsets $I,J$ of the index set.
+The space $D=D_{IJ}$ is \texttt{deformation A I J} (D11), a subspace of
+$\prod_\alpha E_\alpha\times\mathbb R^{\mathcal A}\times X_J$ carrying the subspace topology;
+for $I\not\subseteq J$ it is empty (\texttt{deformation\_eq\_empty}), which is the empty-space
+convention of D11, so no separate case distinction is made here.  For a compact $K\subseteq X$,
+\[
+ D^K=\texttt{deformationSupport A I J K}=\{(e,t,x)\in D:\ e=0,\ \exists\, k\in K,\
+ \text{the footprint graph of }\psi_{\emptyset J}\text{ relates }x\text{ and the base point of }k\},
+\]
+which is exactly $X^K_{I,J,\mathcal A}$ of Definition 4.2.1 (no further condition on $t$).
+
+The \emph{partial virtual cochains} are
+\[
+ C^q_{\mathrm{vir}}(K;\mathcal A)_{IJ}\;:=\;C_{\,d+\dim E_{\mathcal A}-q}\bigl(D,\;D\smallsetminus
+ D^K;\ \Q\bigr),
+\]
+(4.2.4).  In Lean, \texttt{partialVirtual A I J : KPresheaf X} has
+\begin{align*}
+ \texttt{obj }K &=\texttt{(chainRegrade (d + $\sum_a$ dim a)).obj (relativeChains (deformationSupport A I J K)$^c$)},\\
+ \texttt{res }K\,L\,h &=\texttt{(chainRegrade \_).map (relativeMap \_ \_ (ContinuousMap.id \_) \_)}.
+\end{align*}
+Here \texttt{relativeChains S} is the cokernel of the chains of $S$ in the chains of the ambient
+space (D05, Remark 4.2.2), applied to $S=(D^K)^c=D\smallsetminus D^K$, and
+\texttt{chainRegrade m} (D12) places the chain complex in cochain degrees $\le m$ by
+$q\mapsto m-q$, extended by zero above $m$.  Thus a chain of degree $n\ge0$ becomes a
+cochain of degree $m-n$ with $m=d+\dim E_{\mathcal A}$ (a possibly negative integer); chains
+of negative degree do not exist and are replaced by zero.  The restriction along $L\subseteq K$
+is induced by the identity of $D$.
+
+\section*{Well-definedness}
+
+\begin{proposition}[\texttt{deformationSupport\_mono}]
+If $L\subseteq K$ are compact then $D^L\subseteq D^K$.
+\end{proposition}
+\begin{proof}
+A point of $D^L$ has $e=0$ and a point $k\in L\subseteq K$ related by the footprint graph; the
+same data show it lies in $D^K$.
+\end{proof}
+
+Consequently $(D^K)^c\subseteq(D^L)^c$: a point outside $D^K$ is outside the smaller set $D^L$.
+The identity of $D$ is therefore a map of pairs $(D,(D^K)^c)\to(D,(D^L)^c)$
+(\texttt{deformationSupport\_compl\_mapsTo}).  This supplies the hypothesis of
+\texttt{relativeMap} (D05), which is defined by the universal property of the cokernel, and
+the resulting chain map is the passage $C(D,D\smallsetminus D^K)\to C(D,D\smallsetminus D^L)$
+of the paper.
+
+\begin{proposition}[\texttt{relativeMap\_id}, \texttt{relativeMap\_comp}]
+For subsets $S\subseteq X$, $T\subseteq Y$, $U\subseteq Z$ and maps of pairs
+$f:(X,S)\to(Y,T)$, $g:(Y,T)\to(Z,U)$ the induced chain maps satisfy
+$\mathrm{rel}(\mathrm{id}_X)=\mathrm{id}$ and $\mathrm{rel}(g\circ f)=\mathrm{rel}(g)\circ
+\mathrm{rel}(f)$ (first $\mathrm{rel}(f)$, then $\mathrm{rel}(g)$).
+\end{proposition}
+\begin{proof}
+The projection $\pi_S:C(X)\to C(X,S)$ is an epimorphism and
+$\pi_S\circ\mathrm{rel}(f)=C(f)\circ\pi_T$ (\texttt{relativeMap\_comm}).  Hence both sides of
+each identity agree after precomposition with $\pi_S$, using functoriality of the absolute
+chains $C(-)$ (\texttt{VFC.chainsQ.map\_id}, \texttt{map\_comp}).  (The composition
+statement is the D13 lemma with the same proof.)
+\end{proof}
+These are general facts about D05, which D05 itself does not state.  Composition is
+\texttt{relativeMap\_comp} of the two-chart arrow card (D13, \texttt{Specs/TwoChartArrow.lean}),
+which is imported; the identity statement \texttt{relativeMap\_id} is proved in
+\texttt{PartialVirtual.lean}.
+
+\begin{proposition}[\texttt{res\_id}, \texttt{res\_comp}]
+For compact $M\subseteq L\subseteq K$ the restriction maps of \texttt{partialVirtual} satisfy
+$\mathrm{res}_{K,K}=\mathrm{id}$ and $\mathrm{res}_{L,M}\circ\mathrm{res}_{K,L}=
+\mathrm{res}_{K,M}$.
+\end{proposition}
+\begin{proof}
+By the previous proposition, since every restriction is $\mathrm{rel}(\mathrm{id}_D)$ and
+$\mathrm{id}_D\circ\mathrm{id}_D=\mathrm{id}_D$; apply the functor \texttt{chainRegrade m},
+which preserves identities and composites.
+\end{proof}
+
+\section*{Lean statements and status}
+
+All of the following are proved in \texttt{src/ImplicitAtlas/Specs/PartialVirtual.lean}
+and are exactly the statements of \texttt{src/Targets/D16.lean} (the latter two by
+\texttt{rfl}):
+\begin{itemize}
+\item \texttt{deformationSupport\_mono A I J K L h : deformationSupport A I J L $\subseteq$ deformationSupport A I J K};
+\item \texttt{partialVirtual A I J : KPresheaf X}, with the \texttt{res\_id}, \texttt{res\_comp}
+  fields proved from \texttt{relativeMap\_id} and \texttt{relativeMap\_comp};
+\item \texttt{(partialVirtual A I J).obj K = (chainRegrade (d + $\sum$ dim)).obj (relativeChains (deformationSupport A I J K)$^c$)};
+\item \texttt{(partialVirtual A I J).res K L h = (chainRegrade \_).map (relativeMap \_ \_ (ContinuousMap.id \_) \_)}.
+\end{itemize}
+Not covered: the hypotheses \emph{homotopy $K$-sheaf} and \emph{pure} of Appendix A are not
+claimed for \texttt{partialVirtual}; the boundary term of (4.2.5), the group actions, the
+orientation sheaf, and the compatible maps (4.2.1), (4.2.6)--(4.2.8) are outside this card.
+
+\end{document}

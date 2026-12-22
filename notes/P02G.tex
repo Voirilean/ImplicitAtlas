@@ -1,0 +1,45 @@
+\section*{P02G. The local projection of a regular thickening}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370, Definition 3.1.1 (ix) (pp.~31--32) and
+Definition 5.3.1, equations (5.3.1)--(5.3.2) (p.~44); the PDF is
+\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}. The Lean module is
+\texttt{ImplicitAtlas.Impl.PhaseOne.Sections.Transversality.Projection.Main}. This is one of the
+seven cards into which P02 was split. It uses P02A (\texttt{thickLocal},
+\texttt{thickVertical\_obsExtend}), P02D (\texttt{zero\_set\_homeo}) and P02F
+(\texttt{thickChart\_exists}).
+
+\paragraph{Statement.}
+\texttt{projectionAt\_of\_foot}: let $I\subseteq J$, $y\in X_J$ and $x\in X_I$ be related by the footprint map
+(\texttt{Foot} for \texttt{sectionFootprints}) and let $x$ be a regular point of the thickening for $I$. Then
+\texttt{ProjectionAt (sectionCharts s D) (n - r) I J y}: with $m=n-r+\sum_{a\in I}k_a$ there is a
+partial homeomorphism from $X_J$ to $\mathbb R^m\times\mathrm{Obs}_{J\setminus I}$ whose source contains $y$
+and whose second component is the vector of the added obstruction coordinates. The case $I=J$ is
+included; then $J\setminus I=\varnothing$ and $\mathrm{Obs}_\varnothing$ is a point.
+
+\paragraph{Proof.}
+By \texttt{sectionFoot\_iff}, $y=(x_1,\iota x_2)$ with $\iota$ the extension by zero.
+Put $x_0=y_1$, $M=\mathbb R^n\times\mathrm{Obs}_J$, $G=\texttt{thickLocal}\ s\ D\ J\ x_0:M\to\mathbb R^r$,
+$z_0=(c(x_0),y_2)$ and let $q:M\to\mathrm{Obs}_{J\setminus I}$ be the restriction of the obstruction parameter
+to the added indices (\texttt{obsAdded}); it is onto. The point $z_0$ lies in the smoothness domain, $G(z_0)=0$ since
+$y\in X_J$, and $DG(z_0)=\texttt{thickVertical}\ s\ D\ J\ y$ by definition.
+\begin{itemize}
+\item \emph{Surjectivity on $\ker q$.} For $w\in\mathbb R^r$ choose $(v,w')$ with
+$\texttt{thickVertical}_I(x)(v,w')=w$, which exists since $x$ is regular. The element $(v,\iota w')$
+lies in $\ker q$, and by \texttt{thickVertical\_obsExtend}
+$DG(z_0)(v,\iota w')=w$.
+\item \emph{Dimension.} $\dim M=n+\sum_{a\in J}k_a$, $\dim\mathbb R^r=r$ and
+$\dim\mathrm{Obs}_{J\setminus I}=\sum_{a\in J\setminus I}k_a$. Since $\sum_J=\sum_{J\setminus I}+\sum_I$,
+$\dim M-r-\dim\mathrm{Obs}_{J\setminus I}=n-r+\sum_{a\in I}k_a=m$. That $m$ is a natural number follows from
+the surjection $\mathbb R^n\times\mathrm{Obs}_I\to\mathbb R^r$ given by $\texttt{thickVertical}_I(x)$,
+via the inequality $r\le n+\sum_I k_a$.
+\item \emph{Charts.} The Euclidean implicit function theorem \texttt{zero\_set\_homeo} gives a partial homeomorphism
+$e_0$ from $\{G=0\}$ to $\mathbb R^m\times\mathrm{Obs}_{J\setminus I}$ with $z_0$ in its source and with second component
+$q$. The chart \texttt{thickChart\_exists} gives a partial homeomorphism $\Phi:X_J\to\{G=0\}$ with $y$ in its
+source and $\Phi(p)=(c(p_1),p_2)$ on its source. The composite $e_0\circ\Phi$ has $y$ in its source because
+$\Phi(y)=z_0$, and its second component at $z$ is $q(c(z_1),z_2)$, whose $a$-th entry is $z_2(a)$ for $a\in J\setminus I$.
+\end{itemize}
+
+\paragraph{Scope.}
+Only regular points $x$ and their footprint images $y$ are treated, as required by clause (ix) of the atlas
+conditions; no claim is made about non-regular points, compactness or the existence of regular covers.
+No orientation structure is involved.

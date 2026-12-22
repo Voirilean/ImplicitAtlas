@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\dbar}{\bar\partial}
+\title{HF04: thickened Floer trajectories (Pardon, Def.~10.3.1--10.3.2, (10.3.1))}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source and scope}
+Pardon, \emph{Contact homology and virtual fundamental cycles}, arXiv:1309.2370v6,
+Definition~10.3.1 (Hamiltonian Floer thickening datum), Definition~10.3.2
+($I$-thickened Floer trajectories, isomorphisms, stability), equation~(10.3.1), pp.~103--105;
+they build on the stable Floer trajectories of HF03 (Def.~10.2.2, (10.2.1)), the flow-category
+index sets of Def.~7.2.1 (FA) and the local models of Appendix~C.1 (AN).
+All definitions live in
+\texttt{Specs/Full/HF/FloerThickening.lean} (namespace \texttt{ImplicitAtlas.Full.HF}); the
+elementary lemmas are in \texttt{Impl/Full/HF/FloerThickening/ZeroExtension.lean} and
+\texttt{Residual.lean}.  The card formalizes \emph{definitions only}, plus two small proved
+statements; no regularity, compactness or existence result is claimed.
+
+\section*{Dictionary paper $\to$ Lean}
+\begin{itemize}
+\item \textbf{Def.~10.3.1(i)} $D_\alpha\subset M\times S^1\times\Delta^m$ compact codimension-two
+  submanifold with corners, two local models, essential boundary $\partial^{\mathrm{ess}}D_\alpha$:
+  \texttt{AN.FloerCornerSubmanifold} (the same object as in \texttt{AN.FloerSlices}), inside
+  \texttt{AN.FloerThickeningCore}.
+\item \textbf{(ii)} $r_\alpha\ge1$, $\Gamma_\alpha=S_{r_\alpha}$: \texttt{AN.FloerThickeningCore}
+  (\texttt{r}, \texttt{one\_le\_r}); \texttt{FloerThickeningDatum.Γ}.
+\item \textbf{(iii)} $E_\alpha$ finitely generated $\R[S_{r_\alpha}]$-module: \texttt{AN.FloerObstruction}
+  (a finite-dimensional real representation of $S_r$; equivalent since $\R[S_r]$ is finite
+  dimensional).
+\item \textbf{(iv)} $\lambda_\alpha:E_\alpha\to C^\infty(\overline{\mathcal C}_{0,2+r}\times M,
+  \Omega^{0,1}\otimes TM)$ equivariant, supported away from nodes/marks:
+  \texttt{AN.FloerVerticalPerturbation}, for the universal curves \texttt{AN.FloerUniversalCurve}
+  (universality is the separate predicate \texttt{IsUniversal}, not assumed).
+\item \textbf{Index set (7.2.1)}: \texttt{FloerThickeningIndex}: a factor of a stratum of
+  $\sigma$ with its block, a datum over the face, and the orbits $p',q'$ (\texttt{starts},
+  \texttt{ends}).
+\item \textbf{Def.~10.3.2} 5-tuples $(C,\ell,u,\{\varphi_\alpha\},\{e_\alpha\})$:
+  \texttt{ThickenedData} / \texttt{ThickenedTrajectory} with the fields $C_\alpha$
+  (\texttt{blockBranches}), transversality, exactly $r_\alpha$ intersections
+  (\texttt{card\_eq}), $\overline{C_\alpha}\cap\partial^{\mathrm{ess}}D_\alpha=\emptyset$
+  (\texttt{avoidsEss}), the marked identification $\varphi_\alpha$ with a fibre
+  (\texttt{FibreIdentification}) and the equation.
+\item \textbf{(10.3.1)} $\dbar u+\sum_\alpha\lambda_\alpha(e_\alpha)(\varphi_\alpha,u)=0$:
+  \texttt{ThickenedData.Equation}, an instance of the general zero-extension formula
+  \texttt{floerThickEquation}.  The term of $\alpha$ is defined only over $C_\alpha$ at smooth
+  points and extended by $0$ (\texttt{termDomain}, \texttt{term}, \texttt{extendedTerm});
+  $\dbar u$ is \texttt{FloerTrajectory.dbar}, i.e.\ $\tfrac12(du+J\circ du\circ j)$ with the
+  upper triangular $J$ of (10.2.1); the projection onto
+  $\Omega^{0,1}\otimes_\C TM_{J^\sigma(\ell(s))}$ is \texttt{AN.antilinearPart}.
+\item \textbf{Isomorphisms, stability, moduli set}: \texttt{ThickenedTrajectory.Iso},
+  \texttt{IsStable}, \texttt{ThickenedIso}, \texttt{ThickenedModuli}, \texttt{coeffSection}
+  (well defined on the quotient by \texttt{Quot.lift}), topology via
+  \texttt{ThickenedMetricData} (\texttt{thickenedTopology}, \texttt{thickenedModuliTopology}).
+\item \textbf{Statements, not assumed}: \texttt{ThickenedActionStatement},
+  \texttt{CoeffSectionEquivariantStatement}, \texttt{RestrictionEquationStatement},
+  \texttt{ThickenedForgetStatement}, \texttt{ThickenedFootprintOpenStatement}
+  (action of the twisting groups, compatibility of the equation with restriction $J\subset J'$,
+  forgetful map, openness of footprints).  Each is a \texttt{Prop}; none is proved or assumed here.
+\end{itemize}
+
+\section*{Proved statements}
+\paragraph{Zero extension (target \texttt{HF04}, \texttt{ZeroExtension.lean}).}
+For $t:D\to V$ ($D\subseteq C$) put $\bar t(x)=t(x)$ if $x\in D$ and $0$ otherwise.  Then
+\[
+\bar t(x)=t(\langle x,h\rangle)\ (x\in D),\qquad \bar t(x)=0\ (x\notin D),\qquad
+\bigl(\mathrm{cr}+\textstyle\sum_{i\in I}\bar t_i=0\bigr)\iff \forall x,\ \mathrm{cr}(x)+\sum_{i\in I}\bar t_i(x)=0 .
+\]
+(\texttt{extendedTerm\_of\_mem}, \texttt{extendedTerm\_of\_not\_mem}, \texttt{floerThickEquation\_iff}.)
+The file adds support, additivity/homogeneity, the empty index set and the invariance of the
+equation under adding indices with identically vanishing terms
+(\texttt{floerThickEquation\_of\_zero}, via \texttt{Finset.sum\_subset}); this is the elementary
+step used when forgetting thickening data ($e_\alpha=0$ for $\alpha\in J\setminus I$).
+
+\paragraph{Comparison with the local equation (C.1.1) (\texttt{Residual.lean}).}
+\texttt{residualMatchesAN}: at a point where the cylinder coordinate is holomorphic
+($(dt,ds)\circ j=(ds,-dt)$) the $M$-component of $\dbar u$ of (10.2.1) is
+\texttt{AN.floerResidual} with $L=0$, $X=X_{H^\sigma}$ and $dt_{(C.1.1)}=-\tfrac1{4\pi}dt$ (the
+factor $2$ of \texttt{floerResidual\_apply'} against the unit $2\pi$ of \texttt{cylinderA}).
+Proof: unfold \texttt{antilinearPart}, rewrite by holomorphy, linear arithmetic in the module.
+
+\section*{Not claimed}
+Compactness, Hausdorffness and manifold structure of the moduli spaces, the regularity results
+(Prop.~10.3.3, Lemma~10.3.4), existence of thickening data, universality of the curves $U_r$, the
+stability of the underlying curve and the ordering of strata (the card HF05 imposes these).
+The datum only records the factor, its face and the orbits $p',q'$.
+\end{document}

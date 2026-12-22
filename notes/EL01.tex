@@ -1,0 +1,108 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+
+\begin{document}
+\title{EL01：二维图内的弱导数与局部 Sobolev 系数}
+\author{Voirilean 项目 implicit-atlas}
+\date{2026年12月21日}
+\maketitle
+
+\section{原文位置与范围}
+依据 Pardon, arXiv:1309.2370v6：附录 B.1（第 137--138 页）给出 $W^{k,p}$ 空间、
+$1<p<\infty$ 的设定，以及 $W^{k,p}\hookrightarrow C^{\ell}$ 当且仅当 $(k-\ell)p>2$ 的点值条件；
+B.4（第 142--143 页）在柱坐标 $(s,t)\in[0,\infty)\times S^{1}$ 与颈部
+$[0,6S]\times S^{1}$ 上以 $D^{j}$（$1\le j\le k$）定义 $W^{k,2}$ 范数；
+C.1.6（第 169--170 页）使用“局部属于 $W^{k,2}$”的映射。
+正规化曲面 $\tilde C$ 与柱端都是二维流形，故本卡只在二维局部坐标图
+$U\subseteq\mathbb R^{2}$ 内定义，向量值截面以后按实分量处理。
+本卡不含加权指数 $e^{2\delta s}$、颈部权重、Banach 流形与丛的结构
+（属 EL02、EL03、AN03），也不含 Sobolev 嵌入、椭圆正则性或 Fredholm 性质。
+
+\section{Lean 声明}
+命名空间 \texttt{ImplicitAtlas.Full.EL}，文件
+\texttt{src/ImplicitAtlas/Specs/Full/EL/WeakDerivatives.lean}。
+\begin{itemize}
+\item \texttt{PlaneCoord}：$\mathbb R^{2}$ 的欧氏平面
+ （\texttt{EuclideanSpace ℝ (Fin 2)}），带欧氏范数与 Lebesgue 测度 \texttt{volume}；
+ \texttt{planeDir i} 为坐标方向。
+\item \texttt{IsChartTestFunction U φ}：$\varphi$ 对所有有限阶可微（光滑）、紧支撑，
+ 且闭支撑 \texttt{tsupport φ}（不是 \texttt{support}）包含于 $U$。
+\item \texttt{chartWeakDeriv U v f g}：$f,g$ 在 $U$ 上局部可积，且对每个测试函数
+ \[
+ \int_{U} f\,\partial_{v}\varphi\,dx=-\int_{U} g\,\varphi\,dx .
+ \]
+ 目标文件 \texttt{src/Targets/EL01.lean} 以 \texttt{Iff.rfl} 核对该展开。
+ $U$ 在定义中是任意集合；所有应用（图、柱端）取开集，唯一性等引理显式要求 \texttt{IsOpen U}。
+\item \texttt{chartWeakDerivVec}：值在有限实分量族 $\iota\to\mathbb R$ 中时逐分量取弱导数，
+ 对应“逐实分量使用局部可积函数”。
+\item \texttt{chartWeakDerivWord}、\texttt{chartWeakDerivMulti}：沿方向字迭代。空字表示
+ 在 $U$ 上几乎处处相等；字 $v::w$ 表示存在中间函数 $h$ 使 $h$ 是 $f$ 沿 $w$ 的弱导数，
+ $g$ 是 $h$ 沿 $v$ 的弱导数。多重指标 $(a,b)$ 的方向字含 $a$ 个 $\partial_{0}$ 和 $b$ 个 $\partial_{1}$，
+ 阶数 $a+b\le k$ 的指标集为 \texttt{chartMultiIndices k}。
+\item \texttt{HasChartWeakJet}、\texttt{IsChartSobolev}：$f\in W^{k,p}(U)$ 表示存在一组
+ $(G_{ab})_{a+b\le k}$，每个 $G_{ab}$ 是 $f$ 的对应迭代弱导数且属于 $L^{p}(U)$
+ （\texttt{Memℒp}，测度为 \texttt{volume.restrict U}）。\texttt{IsSobolevExponent p} 记
+ $1<p<\infty$（$p$ 取 \texttt{ℝ≥0∞}）。
+\item \texttt{chartJetNormPow}、\texttt{chartSobolevNormPow}、\texttt{chartSobolevENorm}、
+ \texttt{chartSobolevNorm}：图内范数
+ \[
+ \|f\|_{W^{k,p}(U)}=\Bigl(\sum_{a+b\le k}\|\partial_{0}^{a}\partial_{1}^{b}f\|_{L^{p}(U)}^{p}\Bigr)^{1/p}.
+ \]
+ $p$ 次幂定义为对所有弱导数组取下确界，故没有弱导数组时为 $\infty$，不使用选择函数；
+ \texttt{chartSobolevNorm} 是其实数值（$W^{k,p}$ 之外取 $0$）。不同的等价范数选法
+ （如各阶 $L^{p}$ 范数之和）只差一个共同的常数倍，在 B.1 中只需等价类。
+\item \texttt{ChartSobolevClasses}、\texttt{chartSobolevClassNorm}：把同一空间看作几乎处处相等类的集合
+ （\texttt{AEEqFun}），弱导数对类的代表取，结果仅依赖类。
+\item \texttt{IsChartRelCompact}、\texttt{IsChartSobolevLoc}、\texttt{IsChartSobolevLocVec}：
+ 局部版本 $W^{k,p}_{\mathrm{loc}}(U)$，要求对每个开集 $V$，只要 $\overline V$ 紧且含于 $U$，
+ 就有 $f\in W^{k,p}(V)$；局部范数就是 $V$ 上的 \texttt{chartSobolevNorm}。
+ 对应 C.1.6 的“局部属于 $W^{k,2}$”。
+\item \texttt{ChartSobolevPointwiseCondition k ℓ p}：$2<(k-\ell)\,p$，按实数计算
+ （不用自然数减法）。这是 B.1 的数值条件，不是嵌入定理。
+\item \texttt{HasChartContinuousRepresentative}、\texttt{HasChartCkRepresentative}、
+ \texttt{IsChartClassicallySmooth}：分别表示几乎处处等于 $U$ 上的连续函数、
+ 几乎处处等于 $U$ 上 $C^{\ell}$ 函数，以及函数本身在 $U$ 上经典光滑。
+\end{itemize}
+
+\section{三种概念的区分}
+弱导数存在（\texttt{IsChartSobolev}）是几乎处处等价类的性质，只要求积分分部公式；
+连续代表要求另有一个连续函数与之几乎处处相等，连续性不是函数本身的性质；
+经典光滑性针对真实函数的逐点性质。Sobolev 嵌入（当 $(k-\ell)p>2$ 时
+$W^{k,p}$ 的元素有 $C^{\ell}$ 代表）与椭圆正则性是关于这些概念的定理，
+都不进入任何定义，也未作为假设或公理使用。
+
+\section{良定义性的已证部分}
+文件 \texttt{src/ImplicitAtlas/Impl/Full/EL/WeakDerivatives/Uniqueness.lean}：
+\begin{itemize}
+\item \texttt{IsChartTestFunction.integrableOn\_mul}：测试函数乘局部可积函数在 $U$ 上可积
+ （用紧支撑 \texttt{tsupport φ} $\subseteq U$ 与连续函数在紧集上有界）。
+\item \texttt{chartWeakDeriv.ae\_unique}：$U$ 开时，同一函数沿同一方向的两个弱导数几乎处处相等。
+ 证明取 $\int_{U}(g-g')\psi=0$ 对所有光滑紧支测试函数 $\psi$ 成立
+ （由两个定义式相减），再用 Mathlib 的变分基本引理
+ \texttt{IsOpen.ae\_eq\_zero\_of\_integral\_contDiff\_smul\_eq\_zero}。
+ 测试函数的 $\forall m\in\mathbb N$ 可微与该引理的 $C^{\infty}$ 条件由 \texttt{contDiff\_infty} 互转。
+\end{itemize}
+这说明范数定义里对所有弱导数组取下确界与取任意一组等价（逐阶迭代的情形由同一
+唯一性逐步推出，留给后续引理）。
+
+\section{与其他模块的衔接}
+\begin{itemize}
+\item EL02（Banach 束、归一化匹配与切约束）使用 \texttt{IsChartSobolev}、
+ \texttt{chartSobolevNorm} 和 \texttt{IsChartSobolevLoc} 在局部平凡化中定义
+ $W^{k,p}(\tilde C,u^{*}TX)$ 与 $W^{k-1,p}$ 的截面，并检验图变换不改变空间。
+\item EL03、AN03（加权 Sobolev）在柱端 $[0,\infty)\times S^{1}$ 的坐标 $(s,t)$ 中，在本卡的未加权
+ 图内范数基础上附加 B.4.3 的权 $e^{2\delta s}$ 和 $e^{2\delta\min(s,6S-s)}$，其范数的具体选法
+ （不只是等价类）在该处确定。
+\item AN04、EL04：点值条件 \texttt{ChartSobolevPointwiseCondition} 用于说明 $(B.1.7)$ 中
+ $x_i$ 的 $C^{\ell}$ 依赖；$W^{k,p}\hookrightarrow C^{\ell}$ 的证明与椭圆正则性属于这些卡的待证命题。
+\end{itemize}
+
+\section{未做的事与选择}
+\begin{itemize}
+\item 指数 $p$ 取 \texttt{ℝ≥0∞}，是为了直接使用 Mathlib 的 $L^{p}$ 记号；$1<p<\infty$ 由
+ \texttt{IsSobolevExponent} 记录，各定理按需要显式假设。
+\item 弱导数迭代用方向字而不是多重指标的不同次序；交换性（$\partial_{0}\partial_{1}f=\partial_{1}\partial_{0}f$
+ 几乎处处）需要时作为定理证明，不在定义中预设。
+\item 局部版本选 Evans 的 $V\Subset U$ 形式；与“每点有邻域”的版本等价性是后续引理。
+\end{itemize}
+\end{document}

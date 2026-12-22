@@ -1,0 +1,49 @@
+\section*{VA02Z. Relative simplicial products and change of coefficients}
+
+Pardon, arXiv:1309.2370v6, Remark 4.2.2 and (4.2.2), p.~35,
+uses the simplicial subdivision product on singular chains. The base
+change assertion follows (4.2.14) on p.~37. This card isolates its
+chain product component, before applying the orientation twists and
+invariants of (4.2.3)--(4.2.5) on p.~36.
+
+\paragraph{Support and grading.}
+Write $A\Box B=(A\times Y)\cup(X\times B)$ for $A\subset X$ and $B\subset Y$.
+The map $\alpha((x,y),z)=(x,(y,z))$ is continuous and
+$\alpha^{-1}(A\Box(B\Box D))=(A\Box B)\Box D$ because either condition
+is $x\in A$ or $y\in B$ or $z\in D$. This is
+\texttt{ezAssoc\_mem\_iff}. For three relative chains of degrees $p,q,r$,
+\texttt{ShuffleAssociativity} compares $\alpha_*((a\times b)\times c)$
+with $a\times(b\times c)$ transported from $p+(q+r)$ to $(p+q)+r$.
+The graded transposition from \texttt{HA.RelativeShuffleSymmetry}
+contributes $(-1)^{pq}$, with the degree transported from $q+p$ to $p+q$.
+
+\paragraph{Coefficient comparison.}
+For any ring homomorphism $f:R\to S$ of commutative rings,
+\texttt{ezRaw} sends $a[\sigma]$ to $f(a)[\sigma]$.
+It commutes with the inclusion of subspace chains, by additivity and
+the formula on a simplex. Thus two lifts of a relative chain differ
+by a subspace chain whose image vanishes after projection over $S$.
+This proves the choice independence and projection formula
+\texttt{ezCoeff\_proj} for the $f$-semilinear map \texttt{ezCoeff}.
+Since all faces act on the simplex and all alternating signs are
+integers, this map commutes with the boundary
+(\texttt{ezCoeff\_boundary}). The single-simplex boundary argument
+adapts the calculation in \texttt{VFC.boundary\_single\_aux} to any
+commutative ring.
+
+\paragraph{Compatibility proved.}
+Lift both inputs along their surjective projections and induct on
+the two finitely supported sums. In each lattice path term of
+\texttt{HA.relativeShuffle\_apply\_single}, the simplex is unchanged and
+$f(ab(-1)^{\mathrm{inv}(\pi)})=f(a)f(b)(-1)^{\mathrm{inv}(\pi)}$.
+Hence \texttt{shuffleCoefficients} proves \texttt{ShuffleCoefficients}
+without flatness or invertibility assumptions.
+
+\paragraph{Scope.}
+The public module \texttt{ImplicitAtlas.Specs.Full.VA.ShuffleComparison}
+imports \texttt{ImplicitAtlas.Impl.Full.VA.ShuffleComparison.Coefficients}.
+The examples in \texttt{Targets.VA02Z} check the projection formula and
+the precise forms of the comparison statements. Of the five clauses of
+\texttt{ShuffleLaws}, the Leibniz rule, general naturality, graded symmetry
+and associativity remain proof obligations. No compatibility of the
+entire virtual cochain construction is inferred here.

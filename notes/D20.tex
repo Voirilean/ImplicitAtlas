@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newtheorem{proposition}{Proposition}
+\begin{document}
+
+\title{D20: pushforward of the partial virtual cochains to the obstruction space}
+\author{}
+\date{}
+\maketitle
+
+\section*{Source and scope}
+
+\textbf{Literature.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370
+(\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}):
+\begin{itemize}
+\item p.~35: Definition 4.2.1 (spaces $X_{I,J,\mathcal A}$, the maps (4.2.1)), Definition 4.2.4
+  with equation (4.2.3), $C_\bullet(E,I):=C_{\dim E_I+\bullet}(E_I,E_I\smallsetminus0;o_{E_I})_{\Gamma_I}$;
+\item p.~36: Definition 4.2.5 with (4.2.4), the maps (4.2.6)--(4.2.8), where (4.2.7) is the map
+  $C^{d+\bullet}_{\mathrm{vir}}(X\ \mathrm{rel}\ \partial;\mathcal A)_{IJ}\to C^{-\bullet}(E;\mathcal A)$
+  induced by the projection $X_{I,J,\mathcal A}\to E_{\mathcal A}$, and (4.2.8) is induced by (4.2.1)
+  with $\mathcal A=\mathcal A'$; the paper states that these are compatible; Definition 4.2.6
+  (homotopy colimit) is used only for the global map (4.2.12).
+\end{itemize}
+
+\textbf{Setting.} As in D16 and D19: a fixed finite atlas $\mathcal A$ of dimension $d$ without
+boundary, trivial covering groups (so the coinvariants and the normalisation factor are trivial),
+and the standard orientation of the obstruction space (constant rational coefficients).  Only the
+case $K=X$ (compact set the whole space, $X$ compact) is treated.  The orientation sheaf of
+(4.2.3), the identification $H_\bullet(E,\mathcal A)\cong\Q$, the homotopy colimit and the global map
+(4.2.12) are not part of this card.
+
+\section*{Definitions (Lean: \texttt{ImplicitAtlas/Specs/PartialPush.lean})}
+
+\textbf{Obstruction vector.}  \texttt{deformationObs A I J} is the projection
+$X_{I,J}\to E_{\mathcal A}=\prod_\alpha E_\alpha$, $(e,t,x)\mapsto e$ of the deformation space
+(D11) to its first factor.  It is continuous (a coordinate projection restricted to a subspace).
+
+\textbf{Pushforward.}  \texttt{partialPush A I J} is
+\[
+ (\mathrm{partialVirtual}\,A\,I\,J)(X)=\mathrm{chainRegrade}\,m\bigl(C_\bullet(X_{I,J},X_{I,J}\smallsetminus X_{I,J}^X)\bigr)
+ \longrightarrow \mathrm{chainRegrade}\,m\bigl(C_\bullet(E_{\mathcal A},E_{\mathcal A}\smallsetminus0)\bigr),
+\]
+with $m=d+\dim E_{\mathcal A}$ and the same regrading on both sides, so a class of chain degree $q$
+sits in cochain degree $m-q$ on both sides.  Compared with the paper's
+$C^{d+\bullet}_{\mathrm{vir}}\to C^{-\bullet}(E;\mathcal A)$ this is the same map after a common shift by
+$d$ in the target indexing: both sides are in chain degree $\dim E_{\mathcal A}-\bullet$.  The map is
+\texttt{relativeMap} of $\texttt{deformationObs}$ (a map of pairs by the next proposition),
+followed by the functor \texttt{chainRegrade}.
+
+\section*{Well-definedness}
+
+\begin{proposition}[\texttt{deformationObs\_pair}]
+Over the whole space $K=X$, the projection maps the complement of the support $X^X_{I,J}$ into
+$E_{\mathcal A}\smallsetminus0$.
+\end{proposition}
+\begin{proof}
+By Definition 4.2.1, $X^K_{I,J}$ is the subspace where $e=0$ and $x\in\psi_{\emptyset J}^{-1}(K)$.
+For $K=X$ this second condition is automatic once $e=0$: if $(e,t,x)\in X_{I,J}$ with $e=0$, the
+footprint projection of $x$ to the empty chart lands in the base, so there is a unique
+point of $X$ below it (\texttt{deformation\_base\_unique}, D11).  Hence the support over $X$ is
+$\{e=0\}$, and a point outside it has $e\neq0$.
+\end{proof}
+Thus the projection is a map of pairs $(X_{I,J},X_{I,J}\smallsetminus X^X_{I,J})\to(E_{\mathcal A},
+E_{\mathcal A}\smallsetminus0)$, which is the hypothesis of \texttt{relativeMap} (D05).  No
+claim is made for a proper compact subset $K\subsetneq X$: there the support also imposes a
+condition on $x$, and the argument above does not apply.
+
+\begin{proposition}[\texttt{partialTransition\_push}]
+For $I\subseteq I'\subseteq J'\subseteq J$,
+\[
+ \texttt{partialTransition}\,h\,g\,k\ \text{(at }K=X)\ \circ\ \texttt{partialPush}\,I'\,J'=\texttt{partialPush}\,I\,J.
+\]
+\end{proposition}
+\begin{proof}
+The structure map $\texttt{deformationMap}$ of (4.2.1) (D18) keeps the obstruction vector
+(\texttt{deformationMap\_vec}), so $\texttt{deformationObs}_{I'J'}\circ\texttt{deformationMap}=
+\texttt{deformationObs}_{IJ}$ as maps of spaces, hence as maps of pairs.  The two relative
+pushforwards compose by \texttt{relativeMap\_comp} (D13), and the functor \texttt{chainRegrade}
+preserves composites.
+\end{proof}
+
+\section*{Lean statements and status}
+
+Proved in \texttt{src/ImplicitAtlas/Specs/PartialPush.lean}, matching \texttt{src/Targets/D20.lean}:
+\texttt{deformationObs} with \texttt{deformationObs A I J p = p.val.1} (\texttt{rfl}),
+\texttt{deformationObs\_pair}, \texttt{partialPush} with the \texttt{rfl} identification
+to \texttt{(chainRegrade \_).map (relativeMap \_ \{w | w $\ne$ 0\} (deformationObs A I J) \_)}, and
+\texttt{partialTransition\_push}.  Not covered: restriction maps $K\supsetneq L$ (the push is
+defined only at $K=X$, so there is nothing to commute with the presheaf restrictions), the
+orientation (4.2.3), the global map (4.2.12) (requires the homotopy colimit, a later card), and
+quasi-isomorphism statements.
+
+\end{document}

@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{P02D: 欧氏隐函数定理——横截函数的零集局部同胚于 $\mathbb R^m\times Q$\\ \small (\texttt{Impl/PhaseOne/Sections/Transversality/ZeroSetChart/Main.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370：Definition~3.1.1 (ix)（pp.~31--32）以及 (5.3.2)（p.~44）中，正则 thickening 的局部模型由隐函数定理给出。本卡只处理其纯欧氏部分，不涉及流形、丛或 thickening 的具体数据。
+
+声明 \texttt{ImplicitAtlas.PhaseOne.zero\_set\_homeo}：设 $M,Q,R$ 为有限维实赋范空间，$U\subseteq M$ 开，$G:M\to R$ 在 $U$ 上 $C^\infty$，$z_0\in U$，$G(z_0)=0$；$q:M\to Q$ 为连续线性满射；$\mathrm{d}G(z_0)$ 限制到 $\ker q$ 上仍是满射（假设 \texttt{hsurj}）；$m=\dim M-\dim R-\dim Q$（以 $\mathbb Z$ 中等式给出）。则存在零集 $\{z\mid G(z)=0\}$（子空间拓扑）到 $\mathbb R^m\times Q$ 的 \texttt{PartialHomeomorph} $e$，$z_0\in e.\mathrm{source}$，且 $e$ 的第二分量就是 $q$。
+
+全部假设与锁定目标 \texttt{src/Targets/P02D.lean} 逐字一致，未增加任何隐蔽条件；$m$ 与维数的关系是显式假设 \texttt{hm}。
+
+\section*{证明}
+记 $A=\mathrm{d}G(z_0)$，$f=(A,q):M\to R\times Q$。
+\begin{enumerate}
+\item $f$ 为满射：给定 $(w,p)$，取 $v_2$ 使 $qv_2=p$，再由 \texttt{hsurj} 取 $v_1\in\ker q$ 使 $Av_1=w-Av_2$，则 $f(v_1+v_2)=(w,p)$。
+\item 秩—零度：$\dim M=\dim(R\times Q)+\dim\ker f$，故 $\dim\ker f=m$（\texttt{hm}）。
+\item 取 $\ker f\hookrightarrow M$ 的线性左逆 $\kappa_0$（\texttt{LinearMap.exists\_leftInverse\_of\_injective}），有限维下连续，记 $\kappa:M\to K:=\ker f$；$\kappa|_K=\mathrm{id}$。
+\item 令 $\Phi(z)=(G(z),\kappa z,qz)\in R\times K\times Q$。$\Phi$ 在 $z_0$ 处 $C^\infty$，导数 $L=(A,\kappa,q)$。若 $Lv=0$，则 $Av=0,qv=0$，故 $v\in K$，$v=\kappa v=0$；因此 $L$ 单。又 $\dim M=\dim R+\dim K+\dim Q$，故 $L$ 是线性同构。
+\item 反函数定理（\texttt{ContDiffAt.hasStrictFDerivAt'} 与 \texttt{HasStrictFDerivAt.toPartialHomeomorph}）：$\Phi$ 给出 $z_0$ 附近的 \texttt{PartialHomeomorph} $\mathrm{Ph}:M\to R\times K\times Q$，坐标即 $\Phi$。
+\item 取 $\psi:K\simeq_L\mathbb R^m$（同维数有限维空间，\texttt{ContinuousLinearEquiv.ofFinrankEq}）。拓扑引理 \texttt{zero\_set\_chart\_of\_local\_homeo}：令 $j(a,p)=(0,\psi^{-1}a,p)$，$T=j^{-1}(\mathrm{Ph.target})$。在零集 $Z=\{G=0\}$ 上定义 $e(z)=(\psi(\kappa z),qz)$，逆为 $g\mapsto \mathrm{Ph}^{-1}(j(g))$。
+  \begin{itemize}
+  \item 逆映射落在 $Z$：$\mathrm{Ph}(\mathrm{Ph}^{-1}(j g))=jg$ 的第一分量即 $G=0$。
+  \item $j(e z)=\mathrm{Ph}(z)$（$z\in Z$）：因 $G z=0$。故 $e$ 把 $Z\cap\mathrm{Ph.source}$ 映到 $T$，并与 $g\mapsto\mathrm{Ph}^{-1}(jg)$ 互逆（左右逆由 \texttt{Ph.left\_inv}、\texttt{Ph.right\_inv} 得到）。
+  \item 连续性：$e$ 是连续映射的限制；逆是 $\mathrm{Ph}^{-1}$（在目标上连续）与连续 $j$ 的复合。
+  \item $\mathrm{source}=\{z\in Z\mid z\in\mathrm{Ph.source}\}$、$T$ 均开（分别为开集在子空间与 $j$ 下的原像）。
+  \end{itemize}
+  $e$ 的第二分量 $qz$ 即所求；$z_0\in\mathrm{Ph.source}$ 给出 $z_0\in e.\mathrm{source}$。
+\end{enumerate}
+
+\section*{Lean 对应}
+\texttt{zero\_set\_chart\_of\_local\_homeo}（拓扑引理）、\texttt{zero\_set\_homeo}（主定理）。目标文件 \texttt{src/Targets/P02D.lean} 中的 \texttt{verify\_p02d} 逐字重述并以 \texttt{zero\_set\_homeo} 证明。
+\end{document}

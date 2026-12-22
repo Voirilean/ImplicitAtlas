@@ -1,0 +1,47 @@
+\section*{VA03EC: right tensor product and the boundary cone}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, pp.~35--37, Definition~4.2.5,
+(4.2.5)--(4.2.6) and Definition~4.2.7, (4.2.13).
+The boundary term in the absolute complex has chain index one lower
+than the ambient term.  In cohomological indexing this means that
+the cone of $u:B\to C$ has term $B^{i+1}\oplus C^i$ and
+$d(x,y)=(-d_Bx,ux+d_Cy)$.  The relative inclusion is $y\mapsto(0,y)$.
+
+Let $v:B'\to C'$ and let $a:B\otimes V\to B'$, $b:C\otimes V\to C'$
+be cochain maps with $va=b(u\otimes 1)$.  For (4.2.13), $V$ is
+the new vector-space factor on the right.  On a pure tensor in
+bidegree $(i,j)$ define
+\[
+ F((x,y)\otimes z)=(a(x\otimes z),b(y\otimes z)).
+\]
+The first entry is in degree $i+j+1$. The first coordinate of
+$dF$ equals
+\[
+ -a(d_Bx\otimes z)-(-1)^{i+1}a(x\otimes d_Vz)
+ =-a(d_Bx\otimes z)+(-1)^i a(x\otimes d_Vz).
+\]
+The second equals
+$b(ux\otimes z)+b(d_Cy\otimes z)+(-1)^i b(y\otimes d_V z)$.
+These are exactly the two coordinates of $Fd$, so the shift of the
+boundary summand contributes no extra sign to $F$.
+Tensor product and direct sum extensionality extend the calculation
+to all elements.
+
+In \texttt{ImplicitAtlas.Impl.Full.VA.TensorBoundaryCone}, the namespace
+\texttt{ImplicitAtlas.Full.VA.TensorBoundaryCone} contains
+\texttt{component}, \texttt{component\_comm}, \texttt{adjoin},
+\texttt{adjoin\_in} and \texttt{incl\_adjoin}.
+Setting $x=0$ gives compatibility with (4.2.6).
+For a change of $u$ by a commuting square $(f,g)$ and of $v$ by
+$(f',g')$, assume $a_{\rm new}(f\otimes 1)=f'a$ and
+$b_{\rm new}(g\otimes 1)=g'b$. Applying the component formula proves
+\[
+ F_{\rm new}(\operatorname{diag}(f,g)\otimes1)
+   =\operatorname{diag}(f',g')F.
+\]
+This is \texttt{adjoin\_natural}, available for restriction and
+interval transfer.  The theorem
+\texttt{ImplicitAtlas.Full.VA.adjoin\_tensor\_cone} supplies
+the witness and both formulas required by \texttt{Targets.VA03EC}.
+The actual geometric products and their commutative squares remain
+the responsibility of the corresponding product constructions.

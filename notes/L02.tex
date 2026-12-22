@@ -1,0 +1,48 @@
+\section*{L02. Cylindrical gluing coordinates}
+The target \texttt{Targets.L02} imports
+\texttt{ImplicitAtlas.Specs.Full.AN.Floer.EndGluing}.
+The reference is J. Pardon, arXiv:1309.2370v6, Appendix C.1.3,
+pp.~166--167, (C.1.2)--(C.1.4) and footnote 52.
+
+\paragraph{Parameters.}
+For $d$ bubble nodes and $k$ pieces,
+\texttt{GluingParams} carries $\mathbb C^d\times\mathbb R_{\ge0}^{k-1}$.
+The angle has period $2\pi$ and the complex cylinder coordinate is
+$e^{s+it}$. At a bubble node with $a\ne0$, put $L=-\log |a|=6S$.
+The identification $(t,s)\mapsto(\arg a-t,L-s)$ squares to the identity
+by cancellation in the angle circle and in $\mathbb R$.
+It preserves $0\le s\le L$ since $0\le L-s\le L$.
+The omitted tail consists of $s>L$ and its limiting node preimage.
+For $a>0$ at a main node, the identification is
+$(t,s)\mapsto(t,s-L)$ with $L=-\log a$.
+Subtracting $L$ sends $[N,L-N]$ into $[-L+N,-N]$.
+At zero both identification sets are empty. A surviving bubble node
+has equal values on its two preimages. Any prescribed breaks and the
+small parameter neighbourhood belong to the application of these data.
+
+\paragraph{Equality in the target.}
+The axial part of (C.1.4) glues the left and right real copies along
+$[0,L]$ and $[-L,0]$, a different interval from the source neck.
+In \texttt{GluedCylinderOverlap} each $B$ is written in its piece's
+coordinates. Thus the right value at a paired point equals the left
+value translated by $-L$. Direct equality of the two real representatives
+would discard this coordinate change.
+\texttt{main\_eq\_in\_target} proves equality of the quotient classes
+by the generating relation. \texttt{bubble\_eq\_in\_target} uses that both
+sides lie on the same piece. On the central strip $[-N,N]$ of a main
+branch, away from punctures and removed tails, $B=A^i_y$.
+The retained domain also imposes the two possible main cuts using
+the fixed cylinder coordinates on the ends.
+
+\paragraph{Complex structures and scope.}
+\texttt{IsGluedCylinderMap} implements the requested fixed-chart
+complex derivative condition on \texttt{gluedDomain}. Where that
+derivative is injective, complex linearity and $D(jv)=iD(v)=D(iv)$
+imply $jv=iv$, as proved in \texttt{standard\_of\_injective}.
+For variable $j_y$ on the fixed smooth normalization, the intrinsic
+version \texttt{IsVaryingGluedCylinderMap} uses the shared overlap laws
+and the real differential on the retained domain. These conditions
+are not asserted equivalent. AN01EY can supply its circular ends $E$,
+maps $A_y$, and structures $j_y$, using the fixed-chart version only
+in corresponding holomorphic coordinates. Construction of $C_\alpha$
+and existence of the map in (C.1.4) remain for AN02.

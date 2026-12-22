@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{CJKutf8}
+
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\title{HA08A：区间图与逐紧集总化（Pardon A.7.1--A.8.1）}
+\author{Voirilean 笔记（卡片 HA08A，Lean 文件 \texttt{Specs/Full/HA/IntervalTotalization.lean}）}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{目标}
+按 Pardon 附录 A.7--A.8，在有限偏序集 $S$ 上取值于 $X$ 上（纯）同伦 K-复形的
+``同伦图'' $\mathbf F$（A.7.1）可逐紧集总化为一个 K-复形 $\operatorname{tot}\mathbf F$（A.7.2），
+且逐区间为同伦 K-复形时 $\operatorname{tot}\mathbf F$ 仍为同伦 K-复形（A.8.1）。
+本卡只做 \emph{陈述与构造}：定义 \texttt{KDiagram}、\texttt{homKDiagram}、\texttt{pureKDiagram}、
+\texttt{diagramAt}、\texttt{diagramHomAt}、\texttt{totalKDiagram}、\texttt{vertexInclK} 与 A.8.1 的命题
+\texttt{HocolimHomotopyKStatement}；A.8.1 的证明留待后续 PROOF 卡。
+
+\section{定义（与 HA07 的 \texttt{Diagram} 同形）}
+设 $R$ 为交换环，$X$ 为拓扑空间，$S$ 为有限偏序集。记 HA01 的 $X$ 上 K-复形范畴为
+$K\mathrm{Complex}(R,X)$（对象 \texttt{KComplex}，态射 \texttt{KArrow}），HA07 的 $S$ 上的（链复形值）图为
+$\mathrm{Diagram}(R,S)$（态射 \texttt{DiagramHom}）。
+
+\begin{definition}[A.7.1，\texttt{KDiagram}]
+同伦图 $F:S^{\mathrm{int}}\to K\mathrm{Complex}(R,X)^{\mathrm{op}}$ 由以下数据给出：
+\begin{itemize}
+  \item 对每个非空区间 $(a,b]=\{s:a<s\le b\}$（Lean 中以 $a\le b$ 表示，含 $a=b$ 的退化情形），
+    一个 K-复形 $F(a,b]$（\texttt{obj a b h}）；
+  \item 对区间包含 $(a,b]\supseteq(c,d]$（即 $a\le c$，$d\le b$），一个 K-箭头
+    $F(a,b]\to F(c,d]$（\texttt{map h i l r}）；
+  \item 恒等与复合律：\texttt{map\_id}、\texttt{map\_comp}（在 $S$ 上用交换方块
+    $(a,b]\supseteq(c,d]$，$(c,d]\supseteq[e,f]$ 表述，与 HA07 的 \texttt{Diagram.map\_comp} 完全同形）。
+\end{itemize}
+\texttt{homKDiagram F}（A.8.1 的假设）为：每个 $F(a,b]$ 是同伦 K-复形（HA04 \texttt{homK}）；
+\texttt{pureKDiagram F}（A.8.2 的假设）为：每个 $F(a,b]$ 是纯同伦 K-复形（HA04 \texttt{pureK}）。
+\end{definition}
+
+\begin{definition}[逐紧集取值，\texttt{diagramAt}]
+对紧集 $K\subseteq X$，定义 HA07 意义下的图 $\mathbf F^K:S^{\mathrm{int}}\to\mathrm{Ch}(R)^{\mathrm{op}}$：
+$(\mathbf F^K)(a,b]:=F(a,b]|_K$（\texttt{(F.obj a b h).obj K}），
+$(\mathbf F^K)((a,b]\supseteq(c,d])$ 为 K-箭头的 $K$-分量（\texttt{(F.map h i l r).app K}）。
+\texttt{map\_id}、\texttt{map\_comp} 直接由 \texttt{KDiagram.map\_id/map\_comp} 继承。
+\end{definition}
+
+\begin{definition}[限制同伦图态射，\texttt{diagramHomAt}]
+对紧集 $L\subseteq K$，HA01 的 K-复形给出限制链映射
+$\mathrm{res}_{K,L}:F(a,b]|_K\to F(a,b]|_L$（\texttt{KComplex.res}），
+满足 $\mathrm{res}_{K,K}=\mathrm{id}$、$\mathrm{res}_{L,M}\mathrm{res}_{K,L}=\mathrm{res}_{K,M}$，
+且与 $F$ 的区间态射交换（\texttt{KArrow.naturality}）。于是
+$\mathbf F^K\Rightarrow\mathbf F^L$ 是 HA07 意义下的图同态 \texttt{DiagramHom}（其 \texttt{naturality} 即
+K-箭头自然性的对称形式）。
+\end{definition}
+
+\begin{lemma}[\texttt{diagramHomAt\_id}，\texttt{diagramHomAt\_comp}]
+$\mathbf F^K\Rightarrow\mathbf F^K$ 等于 $\mathrm{id}$，且
+$(\mathbf F^L\Rightarrow\mathbf F^M)\circ(\mathbf F^K\Rightarrow\mathbf F^L)=\mathbf F^K\Rightarrow\mathbf F^M$。
+证明：按 \texttt{DiagramHom.ext} 逐区间比较，即 \texttt{KComplex.res\_id/res\_comp}。
+\end{lemma}
+
+\begin{definition}[A.7.2，\texttt{totalKDiagram}]
+$\operatorname{tot}\mathbf F$ 是如下 K-复形：
+\[
+  (\operatorname{tot}\mathbf F)(K):=\operatorname{tot}(\mathbf F^K)
+  \quad(\text{HA07 \texttt{totalDiagram}}),\qquad
+  \mathrm{res}_{K,L}:=\operatorname{tot}(\mathbf F^K\Rightarrow\mathbf F^L)
+  \quad(\text{HA07 \texttt{totalMap}}).
+\]
+\end{definition}
+
+\begin{lemma}[\texttt{totalKDiagram} 的 \texttt{res\_id}/\texttt{res\_comp} 是真证明]
+本卡补齐 HA07 缺失的 \texttt{DiagramHom.id}、\texttt{DiagramHom.comp} 与
+\texttt{totalMap\_id}、\texttt{totalMap\_comp}。关键计算在 HA07 的``旗列''分解上进行：
+$\operatorname{tot}(\mathbf F^K)$ 的 $q$-项为 $\bigoplus_{p\ge0}\bigoplus_{\sigma}\mathbf F^K(\sigma)$
+（\texttt{flagSum}），$\operatorname{tot}(u)$ 在 $(p,\sigma)$-列上是
+$\mathbf F^K(\sigma(0),\sigma(\mathrm{last})]\xrightarrow{u} \mathbf F^L(\sigma(0),\sigma(\mathrm{last})]$ 的 $q$-分量，
+再经 \texttt{castX} 与 \texttt{flagIn} 嵌入（\texttt{flagColumnMap}、\texttt{flagSumMap}）。于是
+\begin{itemize}
+  \item \texttt{flagColumnMap\_id}：$\mathrm{id}$ 诱导的列映射逐生成元为恒等，由
+    \texttt{DirectSum.linearMap\_ext} 得 $\mathrm{id}$；
+  \item \texttt{flagColumnMap\_comp}：复合诱导的列映射等于列映射的复合（同样由
+    \texttt{DirectSum.linearMap\_ext} 与 \texttt{flagColumnMap\_in}）；
+  \item \texttt{flagSumMap\_id/comp}：对 $p$ 再作一次直和分解即得；
+  \item \texttt{totalMap\_id/comp}：逐次数 $q$ 用 \texttt{HomologicalComplex.hom\_ext} 与
+    \texttt{ModuleCat.hom\_ext}。
+\end{itemize}
+结合上一引理，$\operatorname{tot}(\mathrm{id})=\mathrm{id}$ 与
+$\operatorname{tot}(v)\operatorname{tot}(u)=\operatorname{tot}(vu)$ 给出 \texttt{res\_id}/\texttt{res\_comp}。
+\end{lemma}
+
+\begin{definition}[对角顶点包含，\texttt{vertexInclK}]
+对 $s\in S$，K-箭头 $F(s,s]\to\operatorname{tot}\mathbf F$，其 $K$-分量为 HA07 的
+$\mathrm{vertexIncl}(\mathbf F^K)(s)$；其自然性 \texttt{vertexIncl\_naturality} 即
+HA07 的交换方块在 $(s,s]$ 上的情形。
+\end{definition}
+
+\begin{definition}[A.8.1 的陈述，\texttt{HocolimHomotopyKStatement}]
+\[
+  \texttt{HocolimHomotopyKStatement}\;R\;X\;S\;:\;\Longleftrightarrow\;
+  \forall F:\texttt{KDiagram}\;R\;X\;S,\ \texttt{homKDiagram}\ F\to\texttt{homK}\ (\operatorname{tot}\mathbf F).
+\]
+\end{definition}
+
+\section{与论文的对齐与未完成项}
+\begin{itemize}
+  \item 所有定义与 Pardon A.7.1--A.7.2 的叙述逐条对应；\texttt{homKDiagram}/\texttt{pureKDiagram}
+    分别是 A.8.1 / A.8.2 的假设，未被用作任何定义的前提。
+  \item A.8.1 的证明未在本卡给出：论文用 $p$-过滤的相伴分级（$\operatorname{gr}_p\operatorname{tot}\mathbf F$
+    是 $\bigoplus_{\sigma}\mathbf F(\sigma(0),\sigma(\mathrm{last})]$ 的平移）与 A.2.11（同伦 K-复形在
+    有限直和与平移下封闭，谱序列的比较），需另立 PROOF 卡。
+  \item 实现入口 \texttt{Impl/Full/HA/IntervalTotalization/Basic.lean} 只含 \texttt{rfl} 级展开引理
+    （\texttt{totalKDiagram\_obj/res}、\texttt{vertexInclK\_app}、\texttt{diagramAt\_obj/map}、
+    \texttt{diagramHomAt\_app}、\texttt{homKDiagram\_iff} 等）。
+\end{itemize}
+
+\end{document}

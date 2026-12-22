@@ -1,0 +1,45 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D25: 有限偏序同伦余极限的整数总复形\\ \small (\texttt{ImplicitAtlas/Specs/BarTotal.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：Appendix~A.7，Definition~A.7.1（同伦图）与 Definition~A.7.2（同伦余极限）的公式 (A.7.1)（p.~128，脚注~45 说明使用严格递增链）：
+\[
+\mathrm{hocolim}_{s\preceq t\in S}A^\bullet_{s,t}:=\bigoplus_{p\ge0}\ \bigoplus_{s_0\prec\cdots\prec s_p\in S}A^{\bullet+p}_{s_0,s_p}.
+\]
+本卡把 D21（同伦图 \texttt{HomDiagram}、严格链 \texttt{BarFlag}、面映射 \texttt{barFaceMap}）与 D22（直和列 \texttt{BarColumn} 与水平边界 \texttt{barHorizontal}，满足 $\partial_h^2=0$）合并为一个整数分次上链复形 \texttt{barTotal F : CochainComplex (ModuleCat ℚ) ℤ}。模型：$S$ 为有限偏序集，$F$ 为 $\mathbb Q$ 上整数分次上链复形的同伦图；\emph{允许}空偏序集（此时总复形为零）。
+
+\section*{定义约定（Lean 名称）}
+\begin{itemize}
+\item \textbf{分次。}总次数 $q$ 的模块为
+$\mathrm{Tot}^q=\bigoplus_{p\in\mathbb N}\mathrm{BarColumn}(F,p,q+p)$（\texttt{BarGraded F q}），即第 $p$ 列取内部次数 $q+p$（论文中的 $A^{\bullet+p}$）。嵌入为 \texttt{barTotalIn F p q}$=$\texttt{DirectSum.lof}（锁定目标中 \texttt{rfl}）。
+\item \textbf{水平部分} $\partial_h:\mathrm{Tot}^q\to\mathrm{Tot}^{q+1}$：在第 $p+1$ 列把 $\partial_h$（D22，无附加符号）送到第 $p$ 列内部次数 $q+p+1=(q+1)+p$；第 $0$ 列上为零。因内部次数 $q+(p+1)$ 与 $(q+1)+p$ 仅命题相等，用 \texttt{subst} 定义的 \texttt{barHStep}（其展开为 \texttt{cast}，\texttt{barHStep\_apply}）；\texttt{bar\_succ\_eq} 给出等式 $q+(p+1)=q+1+p$。
+\item \textbf{内部部分} $\partial_v:\mathrm{Tot}^q\to\mathrm{Tot}^{q+1}$：在第 $p$ 列的每个因子 $A_{\sigma_0,\sigma_p}$ 上取内部微分（\texttt{barInternal}，内部次数 $q+p\to q+1+p$），再乘符号 $(-1)^p$（\texttt{barVer\_in}）。
+\item \textbf{总微分} $d=\partial_h+\partial_v$（\texttt{barD}），整体复形用 \texttt{CochainComplex.of} 构成（\texttt{barTotal}，\texttt{barTotal\_d}）。
+\item 符号选择：水平边界不带符号（D22 内部已含面的交替和），内部微分带 $(-1)^p$，这是使 $\partial_h\partial_v+\partial_v\partial_h=0$ 的 Koszul 型约定；与论文“交替和加内部微分”一致，论文未显式写出符号，因此这一选择在此注明。
+\end{itemize}
+
+\section*{良定义性与证明}
+\begin{enumerate}
+\item $\partial_h^2=0$（\texttt{barHor\_hor}）：在第 $p+2$ 列上由 D22 的 \texttt{barHorizontal\_sq} 经 \texttt{barHStep\_sq}（对两个等式作 \texttt{subst}）得到；$p=0,1$ 的列由定义为零。
+\item $\partial_v^2=0$（\texttt{barVer\_ver}）：每列上 $\partial_v$ 是内部微分乘 $\pm1$，而 \texttt{barInternal\_sq} 由各 $A_{\sigma_0,\sigma_p}$ 的 $d\circ d=0$（\texttt{HomologicalComplex.d\_comp\_d}）及 \texttt{DirectSum.toModule\_lof} 得到。
+\item 反交换 $\partial_h\partial_v+\partial_v\partial_h=0$（\texttt{barHor\_ver}）：关键是面映射 \texttt{barFaceMap} 为链映射（\texttt{HomologicalComplex.Hom.comm}），于是内部微分与水平边界可交换（\texttt{barInternal\_barHorizontal}，\texttt{barFaceMap\_comm}），经转型版本 \texttt{barInternal\_barHStep}。于是在第 $p+1$ 列的因子上，
+\[
+\partial_h\partial_v=(-1)^{p+1}\,\iota\,\partial_h\partial_{int},\qquad
+\partial_v\partial_h=(-1)^{p}\,\iota\,\partial_{int}\partial_h,
+\]
+两项向量相同而符号之和 $(-1)^{p+1}+(-1)^p=0$；第 $0$ 列上 $\partial_h=0$ 且 $\partial_v\partial_h$ 为零。
+\item 因此 $d^2=(\partial_h+\partial_v)^2=\partial_h^2+(\partial_h\partial_v+\partial_v\partial_h)+\partial_v^2=0$（\texttt{barD\_sq}），\texttt{CochainComplex.of} 的要求满足。
+\item \textbf{公式。}\texttt{barTotal\_zero}：第 $0$ 列因子上 $d$ 为内部微分（符号 $(-1)^0=1$）；\texttt{barTotal\_succ}：第 $p+1$ 列因子上 $d=\iota_p(\partial_h x)+(-1)^{p+1}\iota_{p+1}(d_{int}x)$，其中水平部分带显式 \texttt{cast}，即锁定目标的 \texttt{verify\_d25\_zero}、\texttt{verify\_d25\_succ}。
+\end{enumerate}
+
+\section*{Lean 对应}
+\texttt{BarGraded}, \texttt{barTotalIn}, \texttt{barTotal}（锁定目标 \texttt{Targets/D25.lean} 的 \texttt{verify\_d25\_X}、\texttt{verify\_d25\_in}、\texttt{verify\_d25\_zero}、\texttt{verify\_d25\_succ}），以及辅助 \texttt{barInternal}, \texttt{barInternal\_in}, \texttt{barInternal\_sq}, \texttt{barFaceMap\_comm}, \texttt{barInternal\_barHorizontal}, \texttt{barHStep}, \texttt{barHStep\_apply}, \texttt{barHStep\_sq}, \texttt{barInternal\_barHStep}, \texttt{bar\_succ\_eq}, \texttt{barHor}, \texttt{barVer}, \texttt{barD}, \texttt{barHor\_in\_zero}, \texttt{barHor\_in\_succ}, \texttt{barVer\_in}, \texttt{barHor\_hor}, \texttt{barVer\_ver}, \texttt{barHor\_ver}, \texttt{barD\_sq}, \texttt{barTotal\_d}, \texttt{barTotal\_zero}, \texttt{barTotal\_succ}。
+
+\section*{适用范围}
+对任意有限偏序集上的同伦图成立（含 $S=\emptyset$），只用函子性、面映射为链映射与各 $A_{s,t}$ 的 $d^2=0$；\emph{不要求}任何结构映射为拟同构，也不涉及无限偏序集。\emph{不}断言（留后续任务）：Lemma~A.7.3 与 A.7.4（拟同构结论）、对 $F$ 的函子性、与论文截断/过滤的比较、以及具体应用到隐式图册的复形。
+\end{document}

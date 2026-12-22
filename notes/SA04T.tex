@@ -1,0 +1,83 @@
+% notes/SA04T.tex — SPEC card implicit-atlas:SA04T (sink card)
+% Pardon, Def. A.9.11 / (A.9.9): the chain complex of a nerve transport with local
+% coefficients and its pushforward — collected from SA04TA / SA04TB, plus reusable interface lemmas.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\nerve}{N}
+\newcommand{\transport}{\mathcal}
+\newcommand{\Cech}{C}
+\newcommand{\push}{\tau}
+\newcommand{\sign}{\varepsilon}
+\newcommand{\inv}{\mathrm{inv}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{SA04T (SPEC): Nerve chain complex with local coefficients and pushforward \\ \large Pardon, Def.~A.9.11 and (A.9.9)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Files, dependencies, paper reference}
+\begin{itemize}
+\item \textbf{Written file} (owned, single file): \code{src/ImplicitAtlas/Specs/Full/SA/TransportChains.lean}, namespace \code{ImplicitAtlas.Full.SA}, \code{open CategoryTheory}. Imports: \code{Mathlib}, \code{ImplicitAtlas.Specs.Full.SA.NerveOperators} and \code{ImplicitAtlas.Specs.Full.SA.TransportChainPush} (the completed dependency card \textbf{SA04TB}, which itself imports \code{TransportChainPushDef} and its \code{Impl/Full/SA/TransportChainPush/*} modules; transitively \textbf{SA04TA} \code{TransportChainDef}).
+\item \textbf{Target}: \code{src/Targets/SA04T.lean} (locked). Three \code{example}s: \code{transportComplex R F : CochainComplex (ModuleCat.\{0\} R) ℤ}, \code{transportChainMap R u : transportComplex R F ⟶ transportComplex R G} and \code{transportComplex_positive R F n h : Subsingleton ((transportComplex R F).X n)} for \code{0 < n}. All three names are already in the mainline (SA04TA / SA04TB), so this card is a \emph{sink} card: the owned file imports the two dependency modules, mirrors the target, and adds directly reusable interface lemmas. No new construction is introduced and no \code{sorry}, \code{axiom} or \code{Targets} import is used.
+\item \textbf{Paper}: J.~Pardon, \emph{Virtual fundamental classes of curve families}, Appendix~A.9, pp.~132--133 --- Definition~A.9.9 (the oriented nerve chain complex with coefficients in $\mathbb Z$, $C_\bullet(X):=R\varprojlim_F\bigoplus_{p\ge0}\bigoplus_{S\subseteq\{1,\dots,n\},\,|S|=p+1,\ \bigcap E_i\neq\emptyset}\mathbb Z[-p]$), Definition~A.9.11 (locally constant sheaves $\transport F$ and their chain complex $C_\bullet(X;\transport F)$ defined as in (A.9.9) with the induced coefficient system on the nerve, well-defined up to essentially unique quasi-isomorphism, and the pushforward $C_\bullet(X;\transport F)\to C_\bullet(Y;\transport G)$ for $f:X\to Y$ and $\transport F\to f^*\transport G$). See also \code{docs/shared/notes/pardon-full-scope.md}.
+\end{itemize}
+
+\section*{Setting (from NerveOperators / SA04TA)}
+Let $P$ be a partition (\code{Pieces X}) of a topological space $X$, $R$ a commutative ring, and $F$ a $P$-transport (\code{NerveTransport R P}): $R$-modules $F_v$ over the pieces $v\in P$, isomorphisms $F_{vv'}:F_v\to F_{v'}$ for pieces with intersecting closures, with $F_{vv}=\mathrm{id}$ and the triangle identity. A transport map $u:F\to G$ over a nerve map $a:P\to Q$ (\code{TransportMap a F G}) is a family $u_v:F_v\to G_{a(v)}$ with $u_{v'}\circ F_{vv'}=G_{a(v)a(v')}\circ u_v$. Pieces are linearly ordered (\code{nerveOrder}), so every nerve face $S$ has a least vertex $\min S$ (\code{transportMin}).
+
+\begin{definition}[Chain complex, SA04TA, Pardon Def.~A.9.9 / A.9.11]
+\[
+  \Cech_p(F)\;=\;\bigoplus_{S\in\nerve_p(P)} F_{\min S}\qquad(\code{transportGroup R F p}),\qquad
+  d_p:\Cech_{p+1}(F)\to\Cech_p(F)\qquad(\code{transportBoundary R F p}),
+\]
+\[
+  d_p|_{F_{\min S}}\;=\;\sum_{v\in S}\sign(v,S)\,\cdot\,(\text{edge }\min S\to\min(S\setminus v))\quad\text{on the summand of }S\setminus v,
+\]
+where $\sign(v,S)=\code{faceSign}$ is the oriented nerve boundary sign and ``edge'' is the composite of $F$-edges \code{transportFaceEdge} (independent of the chosen intermediate vertex by the triangle identity, \code{transportEdge\_triangle}). The cochain-indexed complex
+\[
+  \code{transportComplex R F}:\qquad (\code{transportComplex R F}).X(-p-1)=\Cech_{p+1}(F),\quad X(n)=0\ (n\ge0),\quad d_{-p-2}=d_{p+1},
+\]
+is an object of \code{CochainComplex (ModuleCat.\{0\} R) ℤ}: $d_{p}\circ d_{p+1}=0$ (\code{transportBoundary\_sq}, proved in SA04TA by the triangle identity for the edges and the sign cancellation of the paired deletions $(S\setminus v)\setminus v'=(S\setminus v')\setminus v$), and it is concentrated in nonpositive degrees (\code{transportComplex\_positive}).
+\end{definition}
+
+\begin{definition}[Pushforward, SA04TB, Pardon Def.~A.9.11]
+For $u:F\to G$ over $a:P\to Q$ and a nerve face $S\in\nerve_p(P)$ on which $a$ is injective ($\code{Set.InjOn a.vertex S}$), let $a(S)\in\nerve_p(Q)$ be the image face (\code{a.imageFace}) and
+\[
+  \push^u_S:=(\text{edge }a(\min S)\to\min a(S))\circ u_{\min S}:F_{\min S}\to G_{\min a(S)}
+  \qquad(\code{transportPushCoefficient R u S h}).
+\]
+The pushforward $\push_u:\Cech_p(F)\to\Cech_p(G)$ (\code{transportPush R u p}) is
+\[
+  \push_u|_{F_{\min S}}=\begin{cases}\sign(a,S)\cdot(\push^u_S\text{ into the summand }a(S)),&a|_S\text{ injective},\\[2pt] 0,&\text{otherwise},\end{cases}
+\]
+with $\sign(a,S)=(-1)^{|\inv(a,S)|}$ the permutation sign \code{pullSign} of $a$ restricted to $S$; it induces the chain map $\CM(u)=\code{transportChainMap R u}$ with components $\push_u$ in degrees $-p-1$ (\code{transportChainMapDegree}). SA04TB proves: $\push_u d=d\push_u$ (\code{transportPush\_boundary}), $\CM(\mathrm{id})=\mathrm{id}$, $\CM(v\circ u)=\CM(v)\circ\CM(u)$, and $\CM(u)=\CM(u')$ when $u,u'$ agree on vertices of nonempty pieces (\code{transportChainMap\_agree}), exactly as in Def.~A.9.11.
+\end{definition}
+
+\section*{Content of the sink file}
+\begin{enumerate}
+\item The three target \code{example}s, verbatim, so the file is self-verifying against the locked target.
+\item \textbf{Differential compatibility in every degree} (\code{transportChainMap\_comm}): for all $n:\mathbb Z$,
+\[
+  \CM(u)_n\circ d^G_n=d^F_n\circ\CM(u)_{n+1},
+\]
+extracted from the chain-map structure; and \code{transportChainMap\_boundary}, the same statement written with $\code{transportBoundary}$ in degrees $-(p+2)\to-(p+1)$ via \code{transportComplex\_d\_succ}. These are the ``commutes with the boundary operators'' part of Def.~A.9.11.
+\item \textbf{Components by degree}: \code{transportChainMap\_f\_zero} ($\CM(u)_0=\push_u$ on $\Cech_0$) and \code{transportChainMap\_f\_ofNat} ($\CM(u)_n=0$ for $n\ge1$).
+\item \textbf{Coordinate formula} (A.9.9) for the chain map: \code{transportChainMap\_kept} and \code{transportChainMap\_collapsed} restate \code{transportPush\_kept}/\code{transportPush\_collapsed} for the components of $\CM(u)$: on a generator $(S,x)$, $x\in F_{\min S}$, $S\in\nerve_{p+1}(P)$,
+\[
+  \CM(u)_{-p-1}\bigl(r\cdot(S,x)\bigr)=\bigl(r\,\sign(a,S)\bigr)\cdot\bigl(a(S),\push^u_S x\bigr)\quad(a|_S\text{ injective}),\qquad
+  \CM(u)_{-p-1}(S,x)=0\quad(\text{otherwise}).
+\]
+The statements carry the same \code{letI := nerveOrder} prefixes as the SA04TB lemmas so that the \code{DirectSum.lof} generators agree.
+\item \textbf{Identity and composition, handy forms}: \code{transportChainMap\_id\_of\_identity} --- a transport map over \code{NerveArrow.identity P} whose components $u_v$ are the identity induces $\mathrm{id}$; \code{transportChainMap\_comp\_comp} --- if $w$ over $a\circ b$ has components $w_x=u_x\circ v_{a(x)}$, then $\CM(w)=\CM(u)\circ\CM(v)$. Both are the specializations of \code{transportChainMap\_id}/\code{transportChainMap\_comp} in which the vertex maps agree on the nose, so that the \code{eqToHom} identifications become identities.
+\end{enumerate}
+
+\section*{Verification}
+\code{check --kind LEAN --path src/ImplicitAtlas/Specs/Full/SA/TransportChains.lean}: \textbf{PASSED} (Mathlib, Lean 4.16). The file contains no \code{sorry}/\code{admit}/\code{axiom}/\code{native\_decide}, assumes nothing beyond \code{[CommRing R]} and the \code{Pieces}/\code{TopologicalSpace} structures of the dependencies, keeps the integer grading, and imports nothing from \code{Targets}.
+
+\end{document}

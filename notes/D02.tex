@@ -1,0 +1,36 @@
+\section*{D02. Thickening a smooth section}
+We use J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, Definition~5.3.1,
+equation~(5.3.1), p.~44, and the project roadmap, \S2.1.
+The definitions are in \texttt{ImplicitAtlas.Specs.SectionThickening}.
+The checks in \texttt{Targets.D02} use the boundaryless smooth model
+of \texttt{VFC.Sec} for a rank $r$ real vector bundle $E\to B$.
+
+For each index $a$, \texttt{Thickening} specifies an open $V_a\subset B$
+and a fibrewise linear map $L_a(x)\colon F_a\to E_x$,
+where $F_a=\mathbb R^{k(a)}$ is the obstruction space.
+The bundle map $(x,e)\mapsto (x,L_a(x)e)$ is jointly smooth over $V_a$.
+One may extend $L_a$ by zero outside $V_a$.
+No smoothness across its frontier is required.
+For finite $I$, the finite product \texttt{Obs} of D01 models the direct
+sum $F_I$. The definitions \texttt{thickEq} and \texttt{thickSpace} give
+\[
+  H_I(x,e)=s(x)+\sum_{a\in I}L_a(x)e_a,\qquad
+  X_I=\{(x,e)\in B\times F_I\mid
+          x\in\bigcap_{a\in I}V_a,\quad H_I(x,e)=0\}.
+\]
+Thus only the local values enter the solution set.
+The Kuranishi coordinates on $X_I$ are $e_a$.
+For $I\subseteq J$, \texttt{thickOpen} is the inverse image in $X_I$
+of $\bigcap_{a\in J}V_a$ under the base projection.
+This proves \texttt{isOpen\_thickOpen} by finiteness and continuity.
+
+By linearity $H_I(x,0)=s(x)$ (\texttt{thickEq\_zero}).
+For $I=\varnothing$ the unique parameter is zero and the domain
+condition is vacuous, so $(x,0)\in X_\varnothing$ exactly when
+$x\in\texttt{VFC.zeros}\,s$ (\texttt{thick\_empty}).
+The construction allows zero dimensional parameters and an empty zero set.
+It does not require a compact base or a regular section.
+Pardon's compactness of the zero set and the choice of sufficient
+thickenings pertain to the atlas construction. This card only defines
+the spaces for a given family, without asserting a regular cover.

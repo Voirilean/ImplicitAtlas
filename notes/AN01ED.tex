@@ -1,0 +1,120 @@
+\section*{AN01ED: thickened intersection points and the two stable slices}
+The definitions in \texttt{ImplicitAtlas.Specs.Full.AN.Floer.FloerSlices} follow J.~Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic
+curves} (arXiv:1309.2370v6), Definition~10.3.1\,(i),(ii) and Definition~10.3.2\,(iii),(iv)
+(pp.~103--104), and Appendix~C.1.1 and C.1.2 (pp.~165--166).  They describe the basepoint data
+$(C_0,\ell_0,u_0)$ only: no holomorphy equation, no compactness of a moduli space, no regularity and
+no Fredholm property is assumed, and the thickened equation (10.3.1)/(C.1.1) is assembled by the parent
+\texttt{AN01E}.
+
+\paragraph{Binding to the parent.}
+All objects are over one smooth building \texttt{u : FloerSmoothBuilding}\ $\sigma\ T\ p\ \gamma^-\ \gamma^+$
+(AN01EU, over the cylinder tree \texttt{FloerCylinderTree}\ $T$ of AN01EC, the Morse path $p$ of AN01ES and the
+Hamiltonian simplex $\sigma$ of AN01EH) and over the \emph{same stratification data} as the gluing datum of C.1.3
+(AN01EW): \texttt{Dm : FloerMorseDeformation}\ \texttt{sigma.Orbit p u.orbit st}.  Only its fit
+\texttt{Dm.fit : FloerStratumFit st p u.orbit} (the break sequence of the stratum \texttt{st} inside the vertex/orbit
+sequence of the path) is used.  A thickening datum $\beta$ of the finite index set \texttt{iota} (the paper's $I$, a
+finite subset of $\mathcal A(\sigma,p,q)^{\ge s}$) comes from one $\bar{\mathcal A}(\sigma|[i_0\dots i_m],p',q')$,
+i.e.\ from one factor of the stratum: \texttt{block}\ $\beta$ \texttt{: Fin st.blocks}.  Then $[i_0\dots i_m]$ is
+\texttt{st.blockFace (block}\ $\beta$\texttt{)} of dimension $m=$\texttt{st.blockDim (block}\ $\beta$\texttt{)} and
+$C_\beta$ is the union of the irreducible components of the pieces $i$ with
+$\mathrm{cut}\,r\le i<\mathrm{cut}\,(r+1)$ (\texttt{FloerStratumFit.subcurve}, on the normalization; bubbles included).
+The structure \texttt{FloerSlices u Dm iota} bundles the three kinds of slices, which are kept
+\emph{separate}: \texttt{intersection} (the $D_\beta$), \texttt{bubbleSlice} ($D\subseteq M$) and
+\texttt{mainSlice} ($H\subseteq M$), plus the disjointness of $D$ and $H$.  The module $E_\beta$ and the map
+$\lambda_\beta$ of Definition~10.3.1 are not part of this card (\texttt{FloerThickeningCore} carries
+$(D_\beta,r_\beta)$ only).
+
+\paragraph{Coordinates.}
+$M\times S^1\times\Delta^m$ is \texttt{FloerAmbient}\ $=M\times\texttt{Circle}\times\mathbb R^m$ with the model
+$I\times\mathcal R^1\times\mathbb R^m$; the simplex $\Delta^m$ sits in $\mathbb R^m$ as the ordered coordinates
+$0\le y_0\le\dots\le y_{m-1}\le1$ (\texttt{floerSimplex}) and is cut out by the $m+1$ barycentric weights
+$y_j-y_{j-1}\ge0$ (\texttt{floerWeight}, \texttt{mem\_floerSimplex\_iff}, proved).  The circle is Mathlib's
+\texttt{Circle}: the angular coordinate $t\in\mathbb R/2\pi\mathbb Z$ of $A_0$ (AN01EC, $z=e^{s+it}$) is read as
+$t\mapsto e^{it}$ (\texttt{AddCircle.toCircle}), which is the same circle as the Hamiltonian turn $\tau=t/2\pi$.
+The map $(u_0,t\circ A_0,\ell_0\circ s\circ A_0)$ is \texttt{FloerSmoothBuilding.trajectoryMap}, defined on the
+normalization \texttt{T.Preimage} (a point is a branch and a point of its sphere); the index of the flow line is that of
+the piece of the branch, and on a bubble $A_0$ is constant, equal to its value at the attaching node.
+
+\paragraph{$D_\beta$ (Definition~10.3.1\,(i)).}
+\texttt{FloerCornerSubmanifold I M m} is a compact (\texttt{isCompact}) set $D\subseteq M\times S^1\times\Delta^m$ with
+a field \texttt{tangent} (the tangent space at the points of the manifold $M\times S^1\times\mathbb R^m$) and
+local models at each of its points in adapted charts $c$ of the maximal atlas of the manifold \emph{without} corners
+$M\times S^1\times\mathbb R^m$, the simplex being cut out by the weights.
+Let $\varphi=I(c\,\cdot)$ and $\nu=p\circ d\varphi_z:T_z\to\mathbb R^2$ the normal map, $p$ surjective.
+\begin{itemize}
+\item \emph{Type one} (\texttt{HasCornerChartAt}), the model $\mathbb R^N_{\ge0}\times\mathbb R^{N_0}\subseteq
+ \mathbb R^N_{\ge0}\times\mathbb R^{N_0+2}$: $T_zD=\ker\nu$, in the chart
+ $D=\{p\circ\varphi=0\}\cap(\text{simplex})$, and the map $v\mapsto(\nu v,(d w_j(v))_{j\in\text{active}(z)})$ is
+ surjective, where $w_j$ runs over the $N$ facets of $\Delta^m$ through $z$ (\texttt{FloerActiveFacet}).  Surjectivity
+ says that the $N$ corner coordinates are independent of the two normal coordinates, i.e.\ that $D$ is transverse to every
+ corner of the ambient; by the implicit function theorem this is the stated model.
+\item \emph{Type two} (\texttt{HasEssentialChartAt}), the model $\mathbb R^{N+1}_{\ge0}\times\mathbb R^{N_0}\subseteq
+ \mathbb R^N_{\ge0}\times\mathbb R^{N_0+3}$: in addition a linear form $t$ with $D=\{p\circ\varphi=0,\ t\circ\varphi\ge0\}\cap
+ (\text{simplex})$ and surjective $(\nu,t\circ d\varphi,(dw_j)_{\text{active}})$.
+\end{itemize}
+$\partial^{\rm ess}D$ (\texttt{essBoundary}) is the set of points with a type-two chart and $t\circ\varphi(z)=0$, which the
+paper says is ``precisely the set of points with local model of the second type'' and the closure of
+$\partial D\setminus[M\times S^1\times\partial\Delta^m]$; \texttt{regular}\ $=D\setminus\partial^{\rm ess}D$.  The
+tangent space is the full kernel $\ker\nu$, also at boundary points (as in \texttt{CodimTwoSubmanifold} of AN01B).
+
+\paragraph{Face neighbourhood and $\tilde D_\beta$ (C.1.1).}
+\texttt{FloerFaceNeighbourhood e} is the natural parametrization of a neighbourhood of the face by
+$\Delta^m\times[0,\epsilon)^{n-m}$: a smooth \texttt{param} with smooth inverse \texttt{invParam}, equal to the face
+inclusion on $\Delta^m\times\{0\}$ (\texttt{param\_face}), with image a relative neighbourhood of the face.  It has the
+shape of the datum \texttt{FloerSliceAt} of AN01EW, and \texttt{FloerSliceAt.toFaceNeighbourhood} converts
+one into the other (the data are shared, not duplicated).  Then
+\texttt{thick}\ $=\tilde D_\beta=(D_\beta\setminus\partial^{\rm ess}D_\beta)\times[0,\epsilon)^{n-m}$
+embedded through \texttt{param}.  Its tangent space at $w$ is the preimage of $T D_\beta$ under the derivative, taken
+inside the simplex (\texttt{mfderivWithin}), of the face projection $(a,c,y)\mapsto(a,c,\mathrm{pr}_1\,\mathrm{invParam}\,y)$
+(\texttt{thickTangent}): all normal directions to the face are tangent to $\tilde D_\beta$.  Transversality of a map $f$ to
+$\tilde D_\beta$ in the \emph{full} product $M\times S^1\times\Delta^n$ is the linear condition
+$\operatorname{range}df+T\tilde D_\beta=\top$ (\texttt{FloerFaceNeighbourhood.IsTransverseAt}).
+Proved in Lean: \texttt{faceProj\_faceInclusion} (the projection recovers the face coordinates),
+\texttt{mem\_thick\_iff} ($\tilde D_\beta\cap(\text{face})=D_\beta\setminus\partial^{\rm ess}D_\beta$),
+\texttt{FloerSmoothBuilding.exists\_face\_point} (on $C_\beta$ the third component of
+$(u_0,t\circ A_0,\ell_0\circ s\circ A_0)$ is the image of a point of the face, because the flow lines of the factor lie in
+its face, \texttt{FloerStratumFit.inside}) and \texttt{mem\_thick\_iff\_faceProj} (a point of $C_\beta$ goes into
+$\tilde D_\beta$ iff its face coordinates lie in $D_\beta\setminus\partial^{\rm ess}D_\beta$).
+
+\paragraph{\texttt{FloerIntersections} (Definition~10.3.2\,(iii),(iv); C.1.1).}
+For each $\beta$: $r_\beta\ge1$ distinct points \texttt{point}\ $\beta\ a$ of the normalization, each non-nodal and non-marked
+(\texttt{IsSmoothPoint}: over the punctured piece, i.e.\ not $q_{i-1},q_i$, and not one of the two sides of a bubble node)
+and in $C_\beta$; \texttt{intersect\_iff}: for a smooth point $q$ of $C_\beta$,
+$f(q)\in\tilde D_\beta\iff q$ is one of the points (so there are \emph{exactly} $r_\beta$ intersections, none at a
+node or marked point); \texttt{avoids\_ess}: no point of the punctured $C_\beta$, nodes included, is sent to
+$\partial^{\rm ess}D_\beta$ (checked on the face coordinates); \texttt{transverse}: at each point the map
+$x\mapsto f(c,x)$ on the sphere of the branch is transverse to $\tilde D_\beta$ in the full product.  The last two
+conditions are Definition~10.3.2\,(iv); the paper's own remark in C.1.1 is that transversality in the full product, to
+$\tilde D_\beta$, is no stronger than in the face product, to $D_\beta$.
+\texttt{index}\ $:\ (\Sigma_\beta\mathrm{Fin}\,r_\beta)\simeq\mathrm{Fin}\,r$ is the explicit reindexing $x_0^{\beta,i}\mapsto x_0^i$, $r=\sum_\beta r_\beta$;
+\texttt{pointOf} and \texttt{thickSet} are $x_0^i$ and $D_i$ ($\tilde D_\beta$ repeated $r_\beta$ times); \texttt{incidence}
+and \texttt{isTransverse} are the checks of C.1.1: $f(x_0^i)\in D_i$ with transverse intersection in the full product.
+Points of different $\beta$ are not required to be distinct.
+
+\paragraph{\texttt{FloerBubbleSlice} (C.1.2).}
+Points $p_1,\dots,p_L$ (\texttt{point}, injective, \texttt{IsSmoothPoint}) such that every bubble component becomes
+stable (\texttt{StabilizesBubbles}: nodes plus marked points $\ge3$ on every bubble branch) and $L$ is the minimal size of
+such a set of distinct non-nodal points (\texttt{minimal}), a codimension two submanifold with boundary
+$D\subseteq M$ (\texttt{CodimTwoSubmanifold} of AN01B, shared), $u_0(p_i)\in D$ (\texttt{mem}) and
+$u_0\pitchfork D$ at $p_i$ (\texttt{IsTransverseAt}\ of AN01B, for the map $x\mapsto u_0(c,x)$ on the sphere).
+Whether such points exist is the paper's claim about injectivity points of $du_0$ and is not assumed as a field
+beyond the data above.
+
+\paragraph{\texttt{FloerMainSlice} (C.1.2).}
+Points $p'_j$ given by a piece and a coordinate $(t,s)$ of $A_0$ on its main component, one on each unstable main
+component over which $\ell_0$ is constant (\texttt{IsUnstableConstantMain}: no bubble node on the main branch, so that
+its only special points are the two marked points, and $\ell_0^i$ constant; \texttt{unstable} says there is none elsewhere,
+\texttt{exactlyOne} that there is exactly one in each), non-nodal (\texttt{point\_smooth}); a codimension one submanifold with
+boundary $H\subseteq M$ (\texttt{CodimOneSubmanifold}, the analogue of \texttt{CodimTwoSubmanifold}, with
+\texttt{HasCodimOneChart}), $u_0(p'_j)\in H$ and $\partial_su_0(p'_j)$ transverse to $H$: the line spanned by the
+vector $d(s\mapsto u_0(t,s))(1)$ (\texttt{mainFlowLine}, \texttt{mfderiv}) and $T_{u_0(p_j')}H$ span $T_{u_0(p'_j)}M$.
+\texttt{FloerSlices.disjoint} is $D\cap H=\emptyset$.  These $H\subseteq M$ are unrelated to the hypersurfaces
+$H^i\subseteq\Delta^n$ of the gluing datum (AN01EW).
+
+\paragraph{Scope.}
+Nothing here is a property of a moduli space.  The data are those of one basepoint, over finitely many $\beta$.
+Existence of the points and submanifolds (transversality of a generic $D_\beta$, injectivity points of $du_0$,
+disjointness of $D$ and $H$ after a perturbation) is the paper's argument in C.1.2 and is not a field.
+Local constructions near $\epsilon$-small parameters (the sizes of the bubble and main ends, $N$, the families $A^i_y$) belong to the
+gluing datum of C.1.3, which is the next step of the parent.

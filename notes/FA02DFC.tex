@@ -1,0 +1,35 @@
+\section*{FA02DFC: Two inner faces, one component at a time}
+
+The reference is J.~Pardon, arXiv:1309.2370v6, pp.~53--54,
+Definitions 7.1.4 and 7.1.7, equations (7.1.2)--(7.1.6).
+The declaration \texttt{FModule.faceComponent\_square} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiamond.FaceComponents.Main}
+provides the assertion checked by \texttt{Targets.FA02DFC}.
+It concerns one position of the tensor word in (7.1.6).
+
+Write the paths as $x\to y_1\to w$ and $x\to y_2\to w$.
+Each inner face insertion preserves the number of factors.
+For a fixed $i$ in the final word, use the corresponding indices in
+the other words, transported along the length equalities.
+By \texttt{Coarsens.face\_square\_indices}, the position affected by
+the first arrow on one side is that affected by the second arrow
+on the opposite side. Distinct gaps refer to positions in the final
+ordered list, so coincident faces of the underlying simplex cause no ambiguity.
+
+If neither operation acts at $i$, both composites are the canonical
+transport between equal objects. If exactly one acts there, the other
+operation preserves the triple at $i$. After eliminating these triple
+equalities, the two face data have the same local index. This identifies
+the data since all remaining fields are propositions. Consequently
+the face maps agree after transport.
+
+If both operations act at $i$, let $k<l$ be their positions in the final
+factor. Removing $k$ moves $l$ to $l-1$, while removing $l$ preserves $k$.
+With composition written right to left, the required equation is
+\[
+   F_k\circ F_{l-1}=F_l\circ F_k .
+\]
+This is precisely \texttt{FModule.face\_face}, used in either direction
+according to the order of the two positions. The proof uses neither
+strictly increasing breakpoints nor positive dimension of every factor.
+Passing from this component equality to a tensor morphism is left to FA02DF.

@@ -1,0 +1,159 @@
+% VO01NC · Pardon 4.1.3, A.0.3, A.6.2 · 消去共同法向线的典范同构 (SPEC 子卡)
+% 文件: src/ImplicitAtlas/Specs/Full/GA/NormalComparison.lean (ns ImplicitAtlas.Full.GA)
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{defn}{Definition}
+\newtheorem{prop}{Proposition}
+\newtheorem{conv}{Convention}
+\hypersetup{colorlinks=true,linkcolor=blue}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\defpar}[1]{\paragraph{\textbf{#1}}}
+
+\title{VO01NC: 消去共同法向线的典范同构\\ \large Pardon \S4.1.3, A.0.3, A.6.2 (arXiv:1309.2370v6)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. 范围与结论}
+
+本卡为 \textbf{SPEC}：只给出具体构造与明确命题。所有未证的数学事实以 \texttt{Prop} 型定义
+（待证命题）留待后续 PROOF 卡，不写成公设、实例或图册字段。本卡不证存在性；VO01 父卡负责把
+层、等变、法向三条件合并为 \texttt{CompatibleIdentification} 并定义 \texttt{IsOrientation}。
+
+节变量：$\{ι\}$ [\texttt{DecidableEq ι}]，$\{X\}$ [拓扑, 紧, T$_2$]，$\{d : \Z\}$；$A : \mathrm{Atlas}\ X\ ι\ d$，
+$R$ 交换环。文件通过 \texttt{import Specs/Full/GA/OrientationProducts} 与
+\texttt{OrientationEquivariance}（VO01EQ）取得 VO01PD/VO01EQ 在主线提供的
+\texttt{obsDecomposition}, \texttt{chartDecomposition}, \texttt{NormalModel}, \texttt{Foot},
+\texttt{NormalProductLaws}, \texttt{chartTransport}, \texttt{obsLineAction}, \texttt{regParity},
+\texttt{obsParity}, \texttt{homParity\_eq}。
+
+\section*{1. 论文出处}
+
+\defpar{Definition 4.1.3 (p.~34/35)}
+``Let $X$ be a space with locally orientable implicit atlas $A$ with boundary. Then there exists a
+sheaf $o_{X,A}$ on $X$ equipped with $\Gamma_I$-equivariant isomorphisms
+$\psi^*_{\emptyset I} o_{X,A} \xrightarrow{\ \sim\ } o_{X^{\mathrm{reg}}_I} \otimes o^\vee_{E_I}$ over
+$(s_I|_{X^{\mathrm{reg}}_I})^{-1}(0)$ for every $I \subseteq A$, which are compatible with the maps
+$\psi_{IJ}$.''
+``Compatible with the maps $\psi_{IJ}$'' 即：在足印 $y\in X^{\mathrm{reg}}_I$、$z\in X^{\mathrm{reg}}_J$
+（$y$ 是 $z$ 的 $I$-足印）处，用乘积分解
+$o_{E_J}\cong o_{E_I}\otimes o_{E_{J\setminus I}}$、$o_{X^{\mathrm{reg}}_J,z}\cong o_{X^{\mathrm{reg}}_I,y}\otimes o_{E_{J\setminus I}}$
+（VO01PD 的 \texttt{obsDecomposition}/\texttt{chartDecomposition}）把 $J$ 处的同构 ``消去公共法向因子'' 得到 $I$ 处的同构。
+由于 $o^\vee_{E_I}\otimes(\cdot)\cong \Hom(o_{E_I},\cdot)$，这些同构取值于
+$\Hom(o_{E_I},\,o_{X^{\mathrm{reg}}_I,\cdot})$，消去法向因子就是本卡的 \texttt{NormalComparison}。
+
+\defpar{Convention A.0.3 (p.~117)}
+一切为 $\Z/2$-分次，恒用超张积：$A\otimes B\to B\otimes A$，$a\otimes b\mapsto(-1)^{|a||b|}b\otimes a$；
+$(f\otimes g)(a\otimes b):=(-1)^{|g||a|}f(a)\otimes g(b)$；$\Hom(A,B)\otimes A\to B$，$f\otimes a\mapsto f(a)$。
+微分恒奇，链映射恒偶。注意 $f\in\Hom(o_{E_I},o_{X^{\mathrm{reg}}_I})$ 是奇偶为 $|f|=|o_{\mathrm{reg}}|+|o_{E_I}|=d\bmod 2$ 的纯奇偶线性映射（主线 \texttt{homParity\_eq}）。
+
+\defpar{Definition A.6.2 (p.~126)}
+流形 $M$ 的定向层 $o_M$（$o_M(K)=H_{\dim M}(M,M\setminus K)$），依 A.0.3 奇偶为 $\dim M\in\Z/2$；
+带边时 $o_M:=j_*o_{M\setminus\partial M}$ (A.6.1)，$o_{M\,\mathrm{rel}\,\partial}:=j_!o_{M\setminus\partial M}$ (A.6.2)。
+本卡的 $\Gamma_I$-作用（\texttt{chartTransport} 由 $\mathrm{act}\,g$ 诱导，\texttt{obsLineAction} 由 $\rho(g)$ 诱导）取自 VO01EQ。
+
+\section*{2. 构造（Lean 已编译）}
+
+\defpar{符号工具 (section Signs)}
+对 $k\in\Z$，$\mathtt{parityOf}\ k=k\bmod 2\in\Z/2$；
+$\mathtt{shiftSign}\ n=1$ 或 $-1$（$n$ 奇），$\mathtt{exchangeSign}\ a\,b=1$ 或 $-1$（$a=b=1$）。已证：
+\begin{align*}
+&\mathtt{parityOf\_mul}:\ (k l)\bmod 2=(k\bmod 2)(l\bmod 2),\qquad
+\mathtt{parityOf\_add},\\
+&\mathtt{exchangeSign\_eq\_shiftSign}\ R\ n\ m:\ \mathtt{exchangeSign}\ (\mathtt{parityOf}\ n)\ (\mathtt{parityOf}\ m)
+ =\mathtt{shiftSign}\ R\ (n\,m),\\
+&\mathtt{shiftSign\_mul}:\ \mathtt{shiftSign}\ s\cdot\mathtt{shiftSign}\ t=\mathtt{shiftSign}\ (s+t),\\
+&\mathtt{exchangeSigns\_cancel}\ R\ a\,x\,b\,y:\ \mathtt{exchangeSign}\ a\,x\cdot\mathtt{exchangeSign}\ x\,b
+ \cdot\mathtt{exchangeSign}\ b\,y\cdot\mathtt{exchangeSign}\ y\,a
+ =\mathtt{shiftSign}\ R\ (2(x+y))=1 .
+\end{align*}
+最后一条在 $\Z/2$ 中计算：四个乘积之和为 $2(x+y)$，故为偶。
+
+\defpar{延拓 normalExtension}
+对 $I\subseteq J$，$y\in\mathrm{Regular}\ I$，$z\in\mathrm{Regular}\ J$，足印 $p:\mathrm{Foot}\ A.\mathrm{transitions}\ I\ J\ z\ y$，
+局部模型 $c:\mathrm{NormalModel}\ A\ I\ J\ y\ z$，定义 $R$-线性映射
+\[
+\mathtt{normalExtension}\ u\ I\ J\ h\ y\ z\ p\ c:\ \Hom_R(o_{E_I},o_{\mathrm{reg},y})\longrightarrow\Hom_R(o_{E_J},o_{\mathrm{reg},z}),\qquad
+f\mapsto \mathtt{chartDecomposition}^{-1}\circ(f\otimes\mathrm{id}_{N})\circ\mathtt{obsDecomposition},
+\]
+其中 $N=o_{E_{J\setminus I}}$（\texttt{ObsLine A.lab (J\textbackslash I) R}）恒置于\textbf{右侧}。
+可加性/齐次性已由 \texttt{TensorProduct.induction\_on} 证得。
+
+\defpar{法则 NormalComparisonLaws (Prop)}
+\texttt{structure NormalComparisonLaws extends NormalProductLaws A R}，仅加一列
+\[
+\mathtt{extension\_bijective}:\ \forall I\,J\,h\,y\,z\,p\,c,\ \mathtt{Function.Bijective}(\mathtt{normalExtension}\ I\ J\ h\ y\ z\ p\ c).
+\]
+不要求任意给定的比较同构、不加入 $e$ 或下降条件。双射的数学依据是 $N$ 自由秩一（见 \S4）。
+
+\defpar{比较 NormalComparison}
+$\mathtt{NormalComparison}\ u\ I\ J\ h\ y\ z\ p\ c:=(\mathtt{LinearEquiv.ofBijective}\ \_\ (\mathtt{extension\_bijective}\ \cdots))^{-1}$，
+即 $\Hom(o_{E_J},o_{\mathrm{reg},z})\simeq\Hom(o_{E_I},o_{\mathrm{reg},y})$，是延拓之逆——完全具体的``消去''构造，不按维数选择。
+
+\section*{3. Koszul 符号：次序与消去}
+
+\defpar{右侧次序无符号}
+A.0.3 的超张积中 $(f\otimes g)(a\otimes b)=(-1)^{|g||a|}f(a)\otimes g(b)$；取 $g=\mathrm{id}_N$（偶，$|g|=0$）得
+$(f\otimes\mathrm{id}_N)(a\otimes n)=f(a)\otimes n$：\emph{法向在右、Hom 在左的延拓本身不带符号}，故
+\texttt{normalExtension} 直接用 $\mathtt{TensorProduct.map}\ f\ \mathrm{id}$，不凭空加负号。
+
+\defpar{换到左侧次序的符号公式}
+若把法向写在左、用 $\mathrm{id}_N\otimes f$，A.0.3 给出
+\[
+(\mathrm{id}_N\otimes f)(n\otimes a)=(-1)^{|f|\,|N|}\,n\otimes f(a),\qquad |f|=d\bmod 2,\ |N|=\dim E_{J\setminus I}\bmod 2,
+\]
+再把两个分解用分次对称 $a\otimes n\mapsto(-1)^{|a||n|}n\otimes a$ 翻转。定义
+\[
+\mathtt{normalExchangeSign}\ I\ J:=\mathtt{exchangeSign}\ R\ (\mathtt{regParity}\ I+\mathtt{obsParity}\ I)\ (\mathtt{obsParity}\ (J\setminus I))
+\]
+已证 $\mathtt{normalExchangeSign\_eq}:\ =\mathtt{exchangeSign}\ (\mathtt{parityOf}\ d)\ (\mathtt{obsParity}\ (J\setminus I))$（用 \texttt{homParity\_eq}）与
+$\mathtt{normalExchangeSign\_eq\_shiftSign}:\ =\mathtt{shiftSign}\ R\ (d\cdot\dim E_{J\setminus I})=(-1)^{d\,\dim E_{J\setminus I}}$；
+以及 $\mathtt{homParity\_congr}$：$\Hom$ 线的奇偶对每个 $I$ 都是 $d$。
+
+\defpar{消去 (待证 Prop \texttt{NormalComparisonKoszul})}
+左侧次序的延拓
+\[
+\mathtt{chartDecomposition}^{-1}\circ\big(\varepsilon_{N,\mathrm{reg}}\cdot\mathtt{comm}\big)\circ\big(\mathtt{normalExchangeSign}\cdot(\mathrm{id}_N\otimes f)\big)
+ \circ\big(\varepsilon_{o_E,N}\cdot\mathtt{comm}\big)\circ\mathtt{obsDecomposition}
+\]
+（$\varepsilon_{a,b}=\mathtt{exchangeSign}\ R\ |a|\ |b|$，三处符号：翻转 $o_{E_I}\otimes N$、超张积 $\mathrm{id}_N\otimes f$、翻转 $\mathrm{reg}\otimes N$）
+等于 $\mathtt{normalExtension}\ f$。三符号之积为
+$(-1)^{|o_E||N|}\,(-1)^{|f||N|}\,(-1)^{|N||\mathrm{reg}|}=(-1)^{|N|(|o_E|+|f|+|\mathrm{reg}|)}=(-1)^{|N|\cdot 2|\mathrm{reg}|}=1$
+（\texttt{exchangeSigns\_cancel}），故严格相等，无剩余符号。这是待证命题。
+
+\section*{4. 待证命题清单（全部为 Prop 定义，本卡不证）}
+
+\begin{itemize}
+\item \texttt{NormalComparisonLaws.extension\_bijective}：对每个具体模型 $c$，$\mathtt{normalExtension}$ 为双射。
+  依据：$N=o_{E_{J\setminus I}}$ 是自由秩一 $R$-模，$-\otimes\mathrm{id}_N$ 在纯张量上为双射，再复合两个线性等价。
+\item \texttt{NormalComparisonKoszul}：\S3 的左侧次序消去。
+\item \texttt{NormalComparisonIndependent}：$\forall u\,I\,J\,h\,y\,z\,p\,c\,c'$，
+  $\mathtt{NormalComparison}\ \cdots c=\mathtt{NormalComparison}\ \cdots c'$（只依赖正则足印，不依赖局部模型）。
+\item \texttt{NormalComparisonEquivariant}：$\forall u\,\{I\,J\}\,h\,y\,z\,p\,c\,g\in\Gamma_J\,p'\,c'\,f$，
+  $\mathtt{NormalComparison}\ \cdots(g\cdot f)=g_I\cdot(\mathtt{NormalComparison}\ \cdots f)$，其中
+  $g\cdot f:=\mathtt{homTransport}=\mathtt{chartTransport}\ g\circ f\circ\mathtt{obsLineAction}\ g^{-1}$，
+  $g_I=\mathtt{gammaRes}\ h\ g$，$p',c'$ 为平移后的足印与模型。
+\item \texttt{NormalComparisonComp}：$I\subseteq J\subseteq K$，$\mathtt{NormalComparison}_{IK}=\mathtt{NormalComparison}_{JK}\circ\mathtt{NormalComparison}_{IJ}$
+  （乘积结合性与法向因子 $(J\setminus I)\sqcup(K\setminus J)=K\setminus I$ 的重分组）。
+\item \texttt{NormalComparisonId}：$I\subseteq I$ 时比较为恒等。
+\item \texttt{NormalModelExistence}（来自 GA 主线，本卡只引用）。
+\end{itemize}
+
+\section*{5. NormalCompatible}
+
+\[
+\mathtt{NormalCompatible}\ A\ R\ O\ e:\ \exists u:\mathtt{NormalComparisonLaws}\ A\ R,\ \mathtt{NormalModelExistence}\ A\ \wedge\
+(\text{Independ},\text{Equivar},\text{Comp},\text{Id})\ \wedge\ \forall I\,J\,h\,y\,z\,x\,p_I\,p_{JI}\,c\,v:\ e_I(x,y,p_I,v)=\mathtt{NormalComparison}\ \cdots\big(e_J(x,z,p_J,v)\big),
+\]
+其中 $p_J$ 由 $p_I$、$p_{JI}$ 经 $A.\mathrm{compatible}$ 复合得到（$\mathrm{Foot}\ \emptyset\ J\ z\ (\mathrm{base}\ x)$ 非空），
+故条件\textbf{不真空}：它显式量化两个足印，且要求实际存在的 $u$ 与局部模型。
+
+\section*{6. 不得比论文更强：核对}
+\begin{itemize}
+\item 论文的``compatible with $\psi_{IJ}$''要求比较良定义（独立性）与合成一致（合成律），等变性由 $e_I,e_J$ 的 $\Gamma$-等变及 $e$ 为同构推出——三者均是论文陈述的逻辑前提而非加强。
+\item 不要求比较同构任意给定；不从维数选取；不以空前提替代；所有未证事实为 Prop。
+\end{itemize}
+\end{document}

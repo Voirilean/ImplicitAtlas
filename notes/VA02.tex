@@ -1,0 +1,75 @@
+\section*{VA02. Partial virtual cochains and the global obstruction projection}
+
+The reference is Pardon, arXiv:1309.2370v6, pp.~34--37, footnote 17,
+Remark 4.2.2, Definitions 4.2.4 and 4.2.5, equations (4.2.2)--(4.2.8).
+The public entry point \texttt{ImplicitAtlas.Specs.Full.VA.TwistedPartial}
+assembles the five subsidiary modules for \texttt{Targets.VA02}.
+All names below lie in \texttt{ImplicitAtlas.Full.VA} unless indicated.
+
+\paragraph{The complexes.}
+Fix a finite implicit atlas $\mathcal A$ of virtual dimension $d$ on
+compact Hausdorff $X$, with $I\subseteq J\subseteq\mathcal A$.
+Write $E=E_{\mathcal A}$, $m=\dim E$ and $Y=X_{I,J,\mathcal A}$.
+For a compact $K$ the summand in degree $q$ of
+\texttt{partialRel} is
+\[
+ \left(C_{d+m-q}(Y,Y\setminus Y^K;R)
+                  \otimes_R o_E^\vee\right)^{\Gamma_{\mathcal A}} .
+\]
+VA01 defines $Y$ and $Y^K$.
+VA02T and VA02R use the singular quotient and the diagonal action
+$g(c\otimes\lambda)=g_*c\otimes(\lambda\circ(g^{-1})_*)$.
+The boundary is $\partial\otimes 1$ on the fixed submodule.
+Restriction uses the identity map of pairs as $K$ shrinks.
+In VA02B the boundary support is the inverse image of $Y^K$, hence
+uses $K\cap\partial X$. The cone defining \texttt{partialAbs} has boundary
+coordinate in chain degree $d+m-1-q$ and differential
+$(b,c)\mapsto(-\partial b,i_*b+\partial c)$. Negative chain degrees are zero.
+The relative inclusion sends $c$ to $(0,c)$.
+The theorem \texttt{partialIncl\_transfer} combines the commutative
+squares on compacta into an equality of presheaf morphisms.
+
+\paragraph{The target.}
+VA02V uses $C_*(E,E\setminus\{0\})$ with the same twist and fixed points.
+The homological grading in (4.2.3) is $m+q$.
+The target \texttt{vectorMinus} in (4.2.7) uses $m-q$.
+Evaluation of the canonical class on each $v\in o_E$ must give $v$.
+\texttt{VectorClassStatement} records unique existence, the scalar
+isomorphism and vanishing in the remaining degrees under the order-unit
+condition. Those assertions remain to be proved. No orientation basis is
+chosen. VA02Z proves change of coefficients for signed shuffles and
+records the graded symmetry, associativity, naturality and Leibniz
+identities as proof obligations.
+
+\paragraph{The projection.}
+The module \texttt{Impl.Full.VA.TwistedPartial.Projection} proves
+\texttt{supp\_full\_iff}. If $e=0$ then every component of $s_J(x)$
+is zero since $s_\alpha(x)=t_\alpha e_\alpha$. The chart projection
+$\psi_{\varnothing J}$ is therefore defined and the base homeomorphism
+gives a point of $X$. Conversely membership of $Y^X$ requires $e=0$.
+Thus the first projection gives a map
+$(Y,Y\setminus Y^X)\to(E,E\setminus\{0\})$.
+Equivariance gives \texttt{twistedObstruction} on the fixed chains
+by tensoring with the identity on the dual line.
+This construction uses the whole space and the relative theory, as
+required by footnote 17.
+
+\paragraph{Reindexing and compatibility.}
+The \texttt{Offset} module identifies the two chain indices
+$d+m-(d+q)=m-q$ using the extension-by-zero isomorphisms.
+For $q>m$ the target is zero. The proof of
+\texttt{Offset.component\_comm} transports both boundaries through
+these isomorphisms. This is a relabelling with the original boundary.
+Consequently \texttt{partialPush} is a cochain map in precisely the
+displayed indexing of (4.2.7). The equivalent unshifted construction
+uses the common index $d+m$.
+For $I\subseteq I'\subseteq J'\subseteq J$ the deformation map
+preserves $e$, proving \texttt{transfer\_obstruction} and
+\texttt{relTransfer\_partialPush}. In particular, for the raw transfer
+$T$ and projection $P$,
+\[
+       t P_{I'J'}(wTz)=(tw)P_{IJ}(z).
+\]
+This is \texttt{weighted\_transfer\_push\_apply}. The scalar in (4.2.9)--(4.2.10)
+belongs to VA03. A weighted diagram requires checking the corresponding
+vertex scalars on edges before passing to the homotopy colimit.

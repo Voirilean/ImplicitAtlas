@@ -1,0 +1,70 @@
+\section*{HF01. Hamiltonian orbits and the homology cover}
+The source is Pardon, arXiv:1309.2370v6, Definitions 10.1.1--2 (p.~101,
+including footnote 35), 10.2.1 (p.~102), 10.2.3(i)--(iii),(v) (p.~103),
+and the Morse normalization in \S10.5 (p.~106).
+The declarations are in \texttt{ImplicitAtlas.Specs.Full.HF.CappedOrbits},
+namespace \texttt{ImplicitAtlas.Full.HF}. The checks in \texttt{Targets.HF01}
+unfold \texttt{contractibleFixed} and \texttt{spherePeriod}.
+
+\paragraph{Dynamics.}
+GW01 supplies the closed symplectic target and the integral first Chern
+pairing. The AN convention is $\iota_{X_H}\omega=d_MH$.
+\texttt{vectorField\_spec} follows from AN's inverse to contraction.
+The real lift of the periodic time parameter runs positively by
+$[t]\mapsto e^{2\pi i t}$, proved in \texttt{turn\_real}.
+\texttt{Flow} starts at the identity and uses AN's pointwise equation.
+\texttt{Regular} excludes eigenvalue one on each fixed tangent space,
+independently of contractibility. The initial points in \texttt{fixedSet}
+are counted once, without choosing or counting fillings.
+\texttt{FlowStatement} asks for existence, uniqueness on the interval
+and the orbit correspondence. The construction \texttt{toVertexFlow}
+keeps the time-one differential and ODE for the AN simplex interface.
+
+\paragraph{Integral caps.}
+Fix an oriented disk chain $D$ with boundary the positive turn. For two
+fillings of the same loop, naturality of the singular boundary in
+\texttt{AN.SingHom} gives $\partial(u_*D-v_*D)=0$.
+The class of this difference in $H_2(M;\mathbb Z)$ is the class of the
+sphere obtained by reversing the second hemisphere. Taking the kernel
+relation modulo integral boundaries gives \texttt{sameCap\_iff} by the
+two quotient criteria. Thus no quotient by vanishing periods is used.
+The projection is onto by \texttt{projection\_onto}. The loop topology
+tests jointly smooth real one-parameter families, and the capped topology
+is the quotient from loops with continuous disks in the compact-open
+topology. The base point selects a path component only. Based disks
+modulo homotopy relative to the rim give $\pi_2$. Its Hurewicz graph
+uses subtraction of the constant disk. \texttt{SphereImageStatement}
+asks for a disk chain, independence, descent and equality of the
+additive closure with the actual image. \texttt{CoverStatement} asks
+for a covering with continuous, free and fibrewise transitive translations
+specified by $[v-u]=a$. The restriction to periodic loops gives
+$P_H$. \texttt{TriangleStatement} records the comparison needed for
+\texttt{toANOrbit}, with the three edges traversed in thirds of a turn.
+
+\paragraph{Periods.}
+For a smooth representative the action is
+$\int_D u^*\omega+\int_0^1 H(\gamma(t),t)\,dt$.
+The plus sign matches contraction in the first slot. A symplectic
+frame over the disk expresses the linearized flow as a path $A(t)$.
+The crossing form on $\ker(A(t)-1)$ is $v\mapsto\omega_0(v,\dot A(t)v)$.
+After regularization relative to the endpoints the grading is half
+the real dimension plus half the initial signature plus the sum of
+interior signatures. At a small autonomous critical point the initial
+form is the negative Hessian, giving the Morse index convention.
+\texttt{PeriodStatement} asks for well-defined values and pairings.
+\texttt{RecappingStatement} asks that the differences be
+$(2\langle c_1(TM),a\rangle,\langle\omega,a\rangle)$ for every recapping.
+The function \texttt{generators} turns existence and uniqueness of the
+values into \texttt{FA.Generators} on any vertex family of regular flows.
+These statements are proof obligations. This specification does not
+prove the covering, index, period or Arnold theorems.
+
+\paragraph{Implementation.}
+In \texttt{ImplicitAtlas.Impl.Full.HF.CappedOrbits.Recapping},
+\texttt{recaps\_zero\_iff} follows directly from the glued-class criterion,
+and \texttt{recaps\_forget} proves invariance of the underlying loop.
+Given the covering statement, \texttt{recapOrbit} restricts its translations
+to periodic loops. The equivalence with the geometric relation, the additive
+law and freeness follow by subtype extensionality. Given the two geometric
+period statements, \texttt{generator\_difference} applies the period formula
+to the actual values chosen in the FA family at each vertex.

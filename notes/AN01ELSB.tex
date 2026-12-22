@@ -1,0 +1,56 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+
+\title{AN01ELSB：不稳定支收缩与稳定化商 $((C_\alpha)_\beta)^{\mathrm{st}}$}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）：Def.~10.6.1（p.~108）与 Prop.~10.6.2（pp.~108--109，Prop.~10.3.3 的稳定化版本）；Lemma~10.6.4；附录 C.1.4 末段（p.~168）：``$(C_\alpha)_\beta\to((C_\alpha)_\beta)^{\mathrm{st}}$ 收缩那些所有组成分支在 $(C_0)_\beta$ 中都被收缩的分支''。
+
+依赖 AN01ELSA：\texttt{FloerSubcurveGluing}（粘合商中的标记子曲线 $(C_\alpha)_\beta$、两端标记 \texttt{endMark}、额外标记 \texttt{mark}、分支关系 \texttt{branchRel}、\texttt{onBranch}）。
+
+\section{对象（Specs/Full/AN/Floer/SubcurveContraction）}
+
+\begin{itemize}
+\item \texttt{FloerSmoothBuilding.IsMorseMain u c}：$c$ 是某个 $\mathrm{main}\ i$，且 $u_0$ 在主柱上与角度无关（映至 Morse 流线）。
+\item \texttt{FloerSlices.specialCount S β c}：$(\text{主支则 }2,\text{泡支则 }0)+\texttt{nodeSides}\ c+\#\{a\mid(\text{point}\ \beta\ a).1=c\}$。\texttt{unstable S β c} 即 $<3$。
+\item \texttt{FloerSubcurveContraction S D G}：字段 \texttt{morse\_of\_unstable}（Def.~10.6.1 的前提，结构体假设）、\texttt{contracts}、\texttt{contracts\_class}、\texttt{contracts\_origin}（基点收缩所有不稳定支）、\texttt{contracts\_iff}（C.1.4）、\texttt{no\_contraction}（Prop.~10.3.3 情形）、\texttt{stabilized}/\texttt{quot}（稳定化商与商映射）、\texttt{quot\_constant}、\texttt{mark\_descends}、\texttt{endMark\_descends}、\texttt{stabilized\_equiv}（无收缩辨识）。
+\end{itemize}
+
+\textbf{与卡片文字的一处微调（须注意）。}卡片把前提写成 $\forall\beta\,c$，对\emph{所有}分支 $c$ 要求``不稳定 $\Rightarrow$ Morse 主支''。但 \texttt{specialCount β c} 只数 $\beta$ 的额外标记，所以对不在 $\beta$ 所在块内的泡支，它几乎总是``不稳定''，而泡支永远不是主支；这样的前提在任何一个块之外有泡的曲线上都不可满足。论文里 $C_\alpha$ 就是块 \texttt{S.block β} 上的子曲线，Def.~10.6.1 只约束它的分支。所以字段 \texttt{morse\_of\_unstable} 写成：对\emph{其片在块 \texttt{S.block β} 内}的分支 $c$（\texttt{Dm.fit.InBlock (S.block β) (T.pieceOf c)}）成立。其余字段名和语义与卡片一致，\texttt{contracts}、\texttt{contracts\_origin} 等仍对所有分支陈述。
+
+\section{典范实例（Impl/Full/AN/Floer/SubcurveContraction/SubcurveContraction）}
+
+\texttt{FloerSlices.subcurveContraction S D G hM}：\texttt{hM} 就是上述前提（实例需要它作为参数，因为它是 Def.~10.6.1 的前提，不是定理）。
+
+\begin{itemize}
+\item \texttt{contracts z hz β c := ∀ c', G.branchRel z hz c c' → S.unstable β c'}：所有与 $c$ 在粘合曲线中相连的原分支都不稳定。\texttt{contracts\_class}、\texttt{contracts\_origin}、\texttt{contracts\_iff}、\texttt{no\_contraction} 由 \texttt{branchRel} 是等价关系、在基点是相等直接得出。
+\item \texttt{stabilized z hz β}：$(C_\alpha)_\beta$ 对 \texttt{contractRel} 生成的等价关系的商（\texttt{contractSetoid}），\texttt{contractRel x x'} 为``存在被收缩的分支 $c$，使 $x,x'$ 都在 \texttt{onBranch c} 中''；\texttt{quot} 是商映射，\texttt{quot\_constant} 是 \texttt{Quotient.sound}。无收缩时关系为空，\texttt{stabilized\_equiv} 由 \texttt{Equiv.ofBijective} 得到。
+\end{itemize}
+
+\section{两个下降性质的证明}
+
+\paragraph{标记分支稳定（\texttt{not\_unstable\_of\_mark}）。}设 $a$ 是 $\beta$ 的一个额外标记，$c_m=(\mathrm{point}\ \beta\ a).1$，$j$ 是 $c_m$ 的片。(1) 若 $c_m$ 是泡支：不稳定会推出 $c_m$ 是主支（\texttt{morse\_of\_unstable}），矛盾，所以 $c_m$ 稳定；再由 \texttt{piece\_connected}（片的对偶图连通且 $c_m\neq\mathrm{main}\ j$），$\mathrm{main}\ j$ 上至少有一个结点边，故计数 $\ge2+1$，$\mathrm{main}\ j$ 稳定。(2) 若 $c_m=\mathrm{main}\ j$：计数 $\ge 2+0+1$。
+
+\paragraph{额外标记经 quot 仍相异（\texttt{mark\_descends}）。}额外标记的类 $[\mathrm{movingMark}]$ 的纤维至多两点；与它配对的点必经\emph{非零}参数（光滑点不是端点也不是泡结点，\texttt{partner\_smooth\_neck}），所以在粘合曲线中与它的分支相连。若它在某个被收缩分支下，则 $c_m$ 与该分支在 \texttt{branchRel} 下相连，由 \texttt{contracts\_class}，$c_m$ 不稳定，与上面矛盾。所以标记点不与任何点相关（\texttt{eqvGen\_isolated}），商中仍相异；再用 \texttt{mark\_injective}。
+
+\paragraph{两端经 quot 仍相异（\texttt{endMark\_descends}）。}取 $\beta$ 的一个额外标记（$r_\beta\ge1$，\texttt{one\_le\_r}），它的分支所在片 $j$ 在块内，$\mathrm{main}\ j$ 稳定。被收缩的分支不稳定，由 \texttt{morse\_of\_unstable} 是主支 $\mathrm{main}\ i$；若 $i=j$ 则 $\mathrm{main}\ j$ 被收缩，矛盾，所以被收缩分支的片都不等于 $j$（\texttt{hj}）。配对只发生在相同或相邻的片（\texttt{identification\_piece}、\texttt{partner\_piece}）；块首端 $x^-=\mathrm{negPoint}(i_0)$ 的配对点在更早的片（\texttt{partner\_negPoint}），块末端 $x^+=\mathrm{posPoint}(i_1)$ 的配对点在更晚的片（\texttt{partner\_posPoint}）。记 $L(x)$：``$x$ 有一个代表在片 $<j$ 下''。对一对被收缩分支上的点（片 $\ne j$），$L$ 不变（\texttt{contractRel\_underBefore}：片 $<j$ 时两点都有代表在该分支；片 $>j$ 时所有代表的片 $\ge j$）；于是 $L$ 在 \texttt{EqvGen} 下不变。$L(x^+)$ 不成立（所有代表的片 $\ge i_1\ge j$）。若 $L(x^-)$ 成立，则 $x^-,x^+$ 不相关。若不成立：$x^-$ 没有配对点（否则代表的片 $<i_0\le j$），自己的片 $i_0\ge j$，所以 $i_0=j$；任何在 $x^-$ 下的被收缩分支的片是 $i_0=j$，矛盾；所以 $x^-$ 与任何点都不相关，$x^+=x^-$，与 \texttt{endMark\_injective} 矛盾。
+
+\section{范围与不做的事}
+
+\begin{itemize}
+\item 不构造 $\varphi_\beta:((C_\alpha)_\beta)^{\mathrm{st}}\to C_{0,2+r_\beta}$，不证明 $((C_\alpha)_\beta)^{\mathrm{st}}$ 稳定（Lemma~10.3.4、Lemma~10.6.4）。Prop.~10.3.3（无收缩）和 Prop.~10.6.2（稳定化）分别由 \texttt{no\_contraction}、\texttt{stabilized\_equiv} 与其余字段给出，没有互相替代。
+\item \texttt{morse\_of\_unstable} 是 Def.~10.6.1 的前提，作为结构体字段（实例中作为参数 \texttt{hM}）；没有任何地方把它当作定理，也没有去掉它来证明 \texttt{mark\_descends}、\texttt{endMark\_descends}。没有要求不同 $\beta$ 的标记相异。
+\item 没有 \texttt{sorry}、\texttt{admit}、\texttt{axiom}、\texttt{native\_decide}、\texttt{implemented\_by}；没有 \texttt{import Targets}。
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+\title{VO02DOP-D: Inverse image along an open embedding \\ via sections on the image}
+\author{Voirilean card implicit-atlas:VO02DOP-D}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Target}
+\texttt{Targets.VO02DOP-D}:
+for an open embedding $j:Y\to X$, a sheaf $F$ of $R$-modules on $X$ (\texttt{OpenModule R X} with
+\texttt{OpenSheafCondition F}) and an open $W\subseteq Y$, the canonical map
+\[
+  \texttt{inverseOpenSection}\;j\,F\,W\,\langle j(W),\_\rangle\;:\;F(j(W))\;\longrightarrow\;(\texttt{inverseOpen}\;j\,F)(W)
+\]
+is bijective. Implementation: \texttt{ImplicitAtlas.Full.HA.Impl.OpenEmbeddingSections.inverseOpenSection\_bijective}
+in \texttt{src/ImplicitAtlas/Impl/Full/HA/OpenEmbeddingSections/Main.lean}.
+
+\section*{References}
+The construction of the inverse image (stalks $\mathcal F_x$, the raw inverse image presheaf and its
+sheafification) is Pardon, \emph{Topological microfolds}, Appendix A.1.2--A.1.3 and A.3.5(i)(ii)
+(pp.~114--119). The fact proved here --- for an \emph{open} embedding the sections of the inverse image over $W$ are
+exactly the sections of $F$ over $j(W)$ --- is a standard sheaf-theoretic glueing lemma
+(Hartshorne, \emph{Algebraic Geometry}, II, Exercise 1.19; Kashiwara--Schapira, \emph{Sheaves on Manifolds}, \S2.3).
+Pardon uses it implicitly when identifying $\mathrm{Fun}_{Y\times_X\mathcal C}(\dots)$ with sections over opens; it is not
+stated separately there, so the proof is self-contained (standard sheaf theory) and uses only the sheaf condition of $F$
+and the open-embedding hypothesis; no additional assumptions and no strengthening of the statement.
+
+\section*{Setup}
+Recall from \texttt{Specs/Full/HA/ModulePresheaves.lean} and \texttt{Specs/Full/HA/SheafInverseImage.lean}:
+for $S\subseteq X$, $\texttt{OpenAround}\;S=\{U\supseteq S\text{ open}\}$ ordered by inclusion,
+$\texttt{aroundSections}\;F\;S=\operatorname{colim}_{U\in(\texttt{OpenAround}\;S)^{op}}F(U)$, and
+$\texttt{openGerm}\;F\,U\,x\,a$ is the class of $(U,a)$ in $\texttt{openStalk}\;F\,x=\texttt{aroundSections}\;F\,\{x\}$.
+The presheaf $\texttt{rawInverseOpen}\;j\,F$ on $Y$ is $V\mapsto\texttt{aroundSections}\;F\,(j(V))$ with
+$\texttt{aroundRes}$ as restriction, $\texttt{inverseOpen}\;j\,F=\texttt{sheafifyOpen}\,(\texttt{rawInverseOpen}\;j\,F)$, and
+\[
+  \texttt{inverseOpenSection}\;j\,F\,W\,\langle U,h\rangle
+  \;=\;\iota_{U}\;\gg\;(\texttt{toInverseOpen}\;j\,F).app(W),
+\]
+the composition of the colimit injection $\iota_U:F(U)\to\texttt{aroundSections}\;F\,(j(W))$ with the canonical map of the
+presheaf into its sheafification (the family of germs).
+
+Write $jO(V):=j(V)\subseteq X$ for $V\subseteq Y$ open; since $j$ is an open embedding, $jO$ is monotone, injective on
+points and $jO(V'\cap V)=jO(V')\cap jO(V)$ (\texttt{jO\_mono}, \texttt{jO\_inf}). For $W$ the target map is the composite of
+\[
+  \texttt{toAround}\;W\;:\;F(jO(W))\xrightarrow{\;\iota_{jO(W)}\;}\texttt{aroundSections}\;F\,(j(W)),
+\qquad
+  \pi_W\;:\;\texttt{aroundSections}\;F\,(j(W))\to(\texttt{inverseOpen}\;j\,F)(W).
+\]
+
+\section*{Lemma 1 (first factor is bijective)}
+Because $j$ is an open embedding, $jO(W)$ is itself an open neighbourhood of $j(W)$ and is the \emph{least} one.
+Hence the cocone \texttt{imageCocone} with point $F(jO(W))$ and legs $F(U)\to F(jO(W))$ (restriction) makes
+$F(jO(W))$ a colimit of $F$ over $(\texttt{OpenAround}\;j(W))^{op}$: the map
+$\texttt{fromAround}:=\texttt{colimit.desc}$ satisfies
+$\texttt{fromAround}\circ\texttt{toAround}=\mathrm{id}$ (by \texttt{colimit.ι\_desc} and \texttt{res\_id}) and
+$\texttt{toAround}\circ\texttt{fromAround}=\mathrm{id}$ (every colimit element is represented by some $(U,b)$, $U\supseteq j(W)$,
+by \texttt{exists\_rep} of VO02DOP-B, and $\iota_U(b)=\iota_{jO(W)}(b|_{jO(W)})$ by \texttt{around\_ι\_res}).
+This is \texttt{fromAround\_toAround} and \texttt{toAround\_fromAround}; the needed compatibility
+$\texttt{aroundRes}\circ\texttt{toAround}=\iota$ of restrictions is \texttt{aroundRes\_toAround} /
+\texttt{raw\_res\_toAround}, and germs are unchanged under passing to a smaller open (\texttt{germ\_restrict}, via
+\texttt{openGerm\_res} of VO02DOP-A).
+
+\section*{Lemma 2 (glueing on a cover)}
+\texttt{glue\_of\_cover}: if $U=\bigcup_a V_a$ is an open cover and $s_a\in F(V_a)$ agree on test opens $Q_{ab}$ with
+$V_a\cap V_b\subseteq Q_{ab}\subseteq V_a,V_b$, then there is a unique $t\in F(U)$ with $t|_{V_a}=s_a$. This is the sheaf
+condition \texttt{OpenSheafCondition F} applied to the cover, after restricting the compatibility data from $Q_{ab}$ down to
+$V_a\cap V_b$ (\texttt{res\_comp}) and rewriting $\bigvee_a V_a=U$ (\texttt{subst}). The general interface with $Q_{ab}$ is used
+below with $Q_{ww'}=jO\big((V_w\cap W)\cap(V_{w'}\cap W)\big)$, which equals $jO(V_w\cap W)\cap jO(V_{w'}\cap W)$ only
+up to the equality \texttt{jO\_inf}; the containment $jO(V_w\cap W)\cap jO(V_{w'}\cap W)\subseteq Q_{ww'}$ is all that is needed.
+
+\section*{Injectivity (\texttt{sectionMap\_eq\_zero}, \texttt{sectionMap\_injective})}
+Let $b\in F(jO(V))$ with vanishing image, i.e. all germs $\texttt{openGerm}\;(\texttt{rawInverseOpen}\;j\,F)\,V\,y\,(\texttt{toAround}\;b)$ are $0$.
+By \texttt{openGerm\_eq\_zero\_iff} (VO02DOP-A) each germ is represented by a zero section on some $V'\ni y$, $V'\subseteq V$; by
+\texttt{around\_eq\_zero\_iff} (VO02DOP-B) this means $b|_U=0$ for some open $U$ with $j(V')\subseteq U\subseteq jO(V)$.
+The sets $U_y$, $y\in V$, cover $jO(V)$ (every point of $jO(V)$ is $j(y)$), and $0$ is a compatible family on them, so
+\texttt{glue\_of\_cover} with $Q_{yy'}=U_y\cap U_{y'}$ gives a unique glued section; since both $b$ and $0$ restrict to $0$ on every
+$U_y$, uniqueness yields $b=0$. Injectivity of the additive map follows by applying this to $b-b'$.
+
+\section*{Surjectivity (\texttt{sectionMap\_surjective})}
+An element $s$ of the sheafification $(\texttt{inverseOpen}\;j\,F)(W)$ is, by the explicit description of
+\texttt{sheafifyOpen}, given by opens $V_w\ni w$ and elements $a_w\in\texttt{aroundSections}\;F\,(j(V_w))$ whose germs at $y$ agree
+with $s(y)$. By \texttt{exists\_rep}, after restricting to $V_w\cap W$ (germs are unchanged, \texttt{openGerm\_res}), each
+$a_w$ is represented by $(U_w,b_w)$ with $j(V_w\cap W)\subseteq U_w$; put $t_w:=b_w|_{jO(V_w\cap W)}$, so that
+$\texttt{toAround}\;t_w=a_w|_{V_w\cap W}$ (\texttt{toAround\_restrict}). The opens $jO(V_w\cap W)$ cover $jO(W)$.
+\emph{Compatibility}: on $Q_{ww'}=jO\big((V_w\cap W)\cap(V_{w'}\cap W)\big)$ the two restrictions $t_w|_{Q_{ww'}}$ and
+$t_{w'}|_{Q_{ww'}}$ have the same germs at every point (both equal $s(y)$ by \texttt{germ\_restrict} and the choice of $t_w$),
+hence are equal by injectivity on $Q_{ww'}$ (Lemma~2 applied to the sheaf $F$ on the open set $Q_{ww'}$).
+\texttt{glue\_of\_cover} produces $t\in F(jO(W))$ with $t|_{jO(V_w\cap W)}=t_w$. Finally the germs of $t$ at $y\in W$ equal
+the germs of $t_y$, i.e. $s(y)$; since elements of the sheafification with equal germs are equal (\texttt{Subtype.ext}), the
+image of $t$ is $s$.
+
+\section*{Declarations}
+\begin{itemize}
+\item \texttt{opens\_mem\_inf}, \texttt{opens\_mem\_inf\_left}, \texttt{opens\_mem\_inf\_right}: membership in intersections of opens.
+\item \texttt{glue\_of\_cover}: sheaf glueing on an open cover with compatibility tested on intermediate opens.
+\item \texttt{jO}, \texttt{jO\_mono}, \texttt{jO\_inf}: the image of opens under an open embedding.
+\item \texttt{toAround}, \texttt{imageCocone}, \texttt{fromAround}, \texttt{fromAround\_toAround},
+  \texttt{toAround\_restrict}, \texttt{toAround\_fromAround}: Lemma~1.
+\item \texttt{aroundRes\_toAround}, \texttt{raw\_res\_toAround}, \texttt{germ\_restrict}: restriction and germ compatibilities.
+\item \texttt{sectionMap\_eq\_zero}, \texttt{sectionMap\_injective}, \texttt{sectionMap\_surjective},
+  \texttt{inverseOpenSection\_bijective}: the target.
+\end{itemize}
+All proofs are standard sheaf theory; the Lean file compiles with the project axiom audit (no \texttt{sorry}/\texttt{axiom}).
+
+\end{document}

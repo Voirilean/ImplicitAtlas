@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D03: 联合线性化与正则覆盖\\ \small (\texttt{ImplicitAtlas/Specs/SectionRegular.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370：Definition~5.3.1、方程 (5.3.1)–(5.3.2)（p.~44），以及 Definition~3.1.1 的条件 (x)（p.~32，``覆盖''条件）。模型为无边界、平凡覆盖群的情形，基空间 $B$ 为 $n$ 维光滑流形，$E\to B$ 为秩 $r$ 光滑向量丛，$s$ 为光滑截面。本卡只给出\emph{定义}与不平凡的小引理，不断言任何存在性。
+
+\section*{定义}
+设 $D$ 为 D02 的局部阻碍族（$V_a\subseteq B$ 开，$L_a(x):\mathbb R^{k_a}\to E_x$ 线性，在 $V_a\times\mathbb R^{k_a}$ 上联合光滑），$I$ 为有限指标集，$\mathrm{Obs}=\prod_{a\in I}\mathbb R^{k_a}$。增厚方程 (5.3.1) 为
+\[
+ F_I(x,e)=s(x)+\sum_{a\in I}L_a(x)\,e_a\in E_x,\qquad
+ \mathrm{thickSpace}=\{(x,e): x\in\textstyle\bigcap_{a\in I}V_a,\ F_I(x,e)=0\}.
+\]
+\begin{itemize}
+\item \texttt{thickVertical s D I p}（$p=(x,e)$）：$F_I$ 在以 $x$ 为中心的坐标卡和 $E$ 在 $x$ 处的平凡化下，关于 $(y,e)$ 联合的 Fréchet 导数，是连续线性映射 $\mathbb R^n\times\mathrm{Obs}\to\mathbb R^r$。坐标约定与上游 \texttt{VFC.vertical} 相同。注意 $L_a$ 随基点变化，故基点方向的导数含 $\partial_y L_a(y)\,e_a$ 这一项，不能只取 $s$ 的导数。该导数只在零点处有意义。
+\item \texttt{thickRegular s D I}：\texttt{thickSpace} 中使 \texttt{thickVertical} 满射的点，即 (5.3.2)。它是增厚空间的子集；并不假设所有增厚点都正则，也不要求 $n\ge r$。
+\item \texttt{regularCover s D}：Def.~3.1.1 (x) 的对应条件。对 $s$ 的每个零点 $x$，存在有限 $I$ 使得 $(x,0)\in\mathrm{thickSpace}_I$ 且它在 \texttt{thickRegular} 中。不要求零集非空，也不在定义中假设紧性与 $I$ 的任何额外性质。
+\end{itemize}
+
+\section*{已证引理（Lean 对应）}
+\begin{itemize}
+\item \texttt{mem\_thickRegular}：成员关系即满射条件（\texttt{Iff.rfl}）。
+\item \texttt{mem\_thickSpace\_zero}：对 $x\in Z(s)$，$(x,0)\in\mathrm{thickSpace}_I$ 当且仅当 $x\in V_a$ 对所有 $a\in I$ 成立。
+\item \texttt{regularCover\_of\_zeros\_eq\_empty}：$Z(s)=\emptyset$ 时覆盖条件空真。
+\item \texttt{regularCover\_linSec}（非空洞检验）：在平凡丛 $\mathbb R^n\times\mathbb R^r$ 上，取满射线性截面 $s=L$ 与空阻碍族（$\iota=\emptyset$），取 $I=\emptyset$，增厚方程为 $(y,e)\mapsto L y$，联合导数为 $L\circ\mathrm{pr}_1$，是满射，故 \texttt{regularCover} 成立。
+\end{itemize}
+
+\section*{未断言的内容}
+\begin{itemize}
+\item 紧零集上有限族的正则覆盖的存在性（后续存在性定理，需要 \texttt{IsCompact (VFC.zeros s)} 与有限性论证）；
+\item 虚维数 $n+\sum_{a\in I}k_a-r$ 的记录、正则点处的局部投影模型（Def.~3.1.1 (ix)）；
+\item 光滑图册（Def.~3.1.3）所需的条件，以及边界或非平凡群的情形。
+\end{itemize}
+\end{document}

@@ -1,0 +1,76 @@
+\section*{EL05T. Determinant lines in families}
+\texttt{Targets.EL05T} checks \texttt{DeterminantFamilyAnalysis} and
+\texttt{intervalStabilization\_of\_analysis} from
+\texttt{ImplicitAtlas.Specs.Full.EL.DeterminantFamilies}.
+The namespace for the constructions is \texttt{ImplicitAtlas.Full.EL.FamilyDet}.
+References are Pardon, arXiv:1309.2370v6, p.~194 (C.13.10--11),
+pp.~197--199 (C.13.19--22) in the proof of Proposition C.13.2,
+with the conventions of B.13 and C.13.3.
+We treat bounded operators between fixed real Banach spaces.
+The operator topology is the norm topology.  A continuous Fredholm family
+over any base takes values in the subspace \texttt{Locus}.  Thus each
+patch below pulls back by taking its inverse image. No global frame is required.
+
+\paragraph{Correction and local comparison.}
+For the ordered stabilization $A=\Lambda\oplus D$ on
+$\mathbb R^n\times W$ and a bounded approximate inverse $Q$, define
+$R_A=Q(AQ)^{-1}$ on the locus where $AQ$ is an automorphism.
+The map \texttt{correct} uses the continuous linear inverse.
+We prove $AR_A=1$ and $R_AAQ=Q$, so its image is exactly that of $Q$.
+The map $P_A=1-R_AA$ fixes the kernel, is idempotent and kills
+the image of $Q$. For two operators admitting this common complement
+the restrictions of $P_B$ and $P_A$ are inverse isomorphisms of kernels
+(\texttt{compare\_back}, \texttt{kernelChange}). This is the projection
+in (C.13.19) and (C.13.22), before inserting geometric gluing.
+The joint open locus of correction, the sufficient residual bound
+$\|1-AQ\|<1$, continuity of correction and projection, and existence of
+a bounded splitting for every surjective finite stabilization of a
+Fredholm operator are asserted in \texttt{CorrectionAnalysis}.
+
+\paragraph{Local coordinates.}
+A centre consists of a finite stabilization, an actual right inverse at
+the centre, and two bases.  Move the kernel basis by the corrected projection.
+Compose \texttt{stabilizationChart} with \texttt{DetFrame.coord} evaluated
+on that moved frame and the original auxiliary frame.
+This gives \texttt{Centre.scale}, a real coordinate.  Transport odd
+integer functions by inverse precomposition and evaluate at $1$ to get
+\texttt{Centre.integer}.  The corresponding real and discrete integral
+total spaces carry the final topologies for the inverse coordinate maps
+from patch products.  We prove these maps injective with full image over
+each patch, and index and parity constant there by comparing the two
+stabilized kernel dimensions.  In \texttt{ChartAnalysis} the remaining
+assertions include coverage, openness, local triviality via open embeddings,
+joint continuity of kernel comparison and continuity of transition
+multipliers on every overlap.  The integral multiplier is the sign of
+the real multiplier.  No ordering or orientability of the base is assumed.
+
+\paragraph{Interval and endpoint.}
+For every continuous Fredholm path and every dense linear subspace
+$S\subset Y$, \texttt{IntervalAnalysis} asks for one finite map
+$\Lambda:\mathbb R^n\to S\subset Y$ working at all parameters.
+This keeps the density hypothesis when the geometric application requires
+support off the ends. The locked lemma specializes to $S=Y$.
+For each uniformly surjective stabilization and each bounded splitting at
+$t=1$ the second assertion asks for a continuous extension by splittings.
+The theorem \texttt{intervalEndpoint\_of\_analysis} uses $0\oplus Q$
+only when $D(1)Q=1$. This remains valid for every scalar multiple of
+$\Lambda$ at that endpoint.  Arbitrary auxiliary maps do not imply surjectivity.
+
+\paragraph{Integral transport.}
+\texttt{Lifted} relates two endpoint elements precisely when a continuous
+lift in the integral total space exists. \texttt{Carries} requires that
+relation to be the graph of a linear isomorphism. We prove uniqueness
+and, from \texttt{PathLifting}, transport along the constant path by the
+constant lift. The assertions on existence, uniqueness of lifts and parity
+are part of the conclusion. \texttt{TransportLaws} requires compatibility
+with concatenation, fixed-endpoint homotopy, and the explicit integer
+coordinates along paths contained in a patch.  For a compact difference
+$B-A$ we implement the continuous segment $A+t(B-A)$ with its two endpoint
+identities. \texttt{CompactAnalysis} asks for Fredholmness along it.
+\texttt{compactComparison} is its uniquely characterized transport, required
+to agree with transport along all paths of compact perturbations of $A$.
+This covers the compact thickening difference in (C.13.10--11).
+The aggregate proposition is intended for \texttt{FredholmAnalysis}.
+The analytic existence and continuity assertions above remain proof
+obligations. The varying-domain gluing estimates and boundary sign comparison
+are outside this fixed-model construction.

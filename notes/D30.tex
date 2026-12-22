@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{D30: \v{C}ech cohomology as a direct limit over finite compact covers}
+
+\paragraph{Source.} Pardon, \emph{Algebraic approach to virtual fundamental cycles}
+(arXiv:1309.2370): Remarks A.4.1--A.4.2 (p.\,119) and Definition A.4.10 with (A.4.6) (p.\,121).
+
+\paragraph{Definition.} For a complex of K-presheaves $F$ on a compact Hausdorff space $X$ and a
+finite compact cover $\mathcal C$ ($n$ closed pieces $K_1,\dots,K_n$ with $\bigcup K_i=X$), the
+\v{C}ech total complex $\check C^\bullet(\mathcal C;F)$ is \texttt{cechTotal} (D27).  A refinement
+$f\colon\mathcal D\to\mathcal C$ ($K'_j\subseteq K_{f(j)}$) induces the cochain map
+\texttt{cechRefine} (D29).  Following (A.4.6) the \v{C}ech cohomology is
+\[
+ \check H^q(X;F)\;=\;\varinjlim_{\mathcal C} H^q\bigl(\check C^\bullet(\mathcal C;F)\bigr).
+\]
+We form the colimit as the quotient
+\[
+ \texttt{CechH}\,F\,q \;=\; \Bigl(\bigoplus_{\mathcal C} H^q(\check C^\bullet(\mathcal C;F))\Bigr)\Big/R,
+\]
+where $\bigoplus$ is \texttt{CoverSum} indexed by $\Sigma_n\,\mathrm{CompactCover}\,X\,n$, and $R$
+(\texttt{cechRelations}) is the $\mathbb Q$-span of $\iota_{\mathcal C}(x)-\iota_{\mathcal D}(H^q(f_*)x)$,
+for every $n,m$, covers $\mathcal C,\mathcal D$, every function $f$ with
+\texttt{C.Refines D f} and every $x\in H^q(\check C^\bullet(\mathcal C;F))$.
+
+\paragraph{Well-definedness and scope.}
+\begin{itemize}
+\item Cohomology is taken first and the colimit afterwards.  No unique refinement between two covers
+ is chosen: all refinement functions are imposed as relations.  By Remark A.4.1 different
+ refinements induce chain-homotopic maps, hence the same map on cohomology; this fact is neither
+ assumed nor used.
+\item \texttt{coverIn\_refine} (a class and its image under refinement have the same image in
+ \texttt{CechH}) is proved: the difference is a generator of $R$.
+\item The empty space and the empty cover ($n=0$) are included in the index; so are covers with
+ repeated pieces and non-injective refinements.
+\item No identification with sheaf cohomology (Lemma A.4.11, Proposition A.4.14) or properties A.5.4
+ is presupposed.  No universal property of the colimit is claimed here.
+\item Setting: constant $\mathbb Q$ coefficients, trivial group, no boundary, as in the upstream
+ specification.
+\end{itemize}
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Specs.CechCohomology}: \texttt{CoverIndex}, \texttt{CoverSum},
+\texttt{coverIn}, \texttt{cechRelations}, \texttt{CechH}, \texttt{coverIn\_refine}.
+\end{document}

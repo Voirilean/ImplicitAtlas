@@ -1,0 +1,87 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{AN01A: 逐点反线性投影与 GW/Floer 残差}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+依据 Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）：
+
+\begin{itemize}
+ \item \textbf{(B.1.5)}（p.~137，附录 B.1）：$\overline{\mathcal M}(X)$ 的定义中的方程
+ \[
+  \bar\partial u+\lambda(e)(x_1,\dots,x_r,\cdot,u(\cdot))=0,
+ \]
+ 其中 $\lambda$ 取值于 $\Omega^{0,1}_{\overline{\mathcal C}^\circ/\overline{\mathcal M}}\otimes_{\mathbb C}TX$（(B.1.4)）。
+ \item \textbf{(C.1.1)}（p.~165，附录 C.1）：Floer 型方程
+ \[
+  \Big(du_0+2d(\mathrm{proj}_{S^1}A_0)\otimes X_{H(\dots)}(u_0)+\sum_{\beta\in I}\lambda_\beta(e_0^\beta)(\phi_0^\beta(\cdot),u_0(\cdot))\Big)^{0,1}_{J(\dots)}=0 .
+ \]
+ \item \textbf{(C.1.7)}（p.~169，C.1.5）：同一方程在含粘合参数的曲线 $C_\alpha$ 上的形式
+ \[
+  \Big(du+2d(\mathrm{proj}_{S^1}A_y)\otimes X_{H(\dots)}+\lambda(e)(\alpha,y,x^1,\dots,x^r,\cdot,u(\cdot))\Big)^{0,1}_{j_y,J(\dots)}=0 .
+ \]
+\end{itemize}
+
+两处 Floer 方程里，到 $(0,1)$ 型的投影作用在\emph{整个和} $du+2\,dt\otimes X_H+\lambda$ 上，因子 $2$ 是原文的写法。B.1.5 的 GW 方程里 $\bar\partial u$ 单独是 $du$ 的 $(0,1)$ 部分，扰动 $\lambda$ 加在外面。
+
+\section{Lean 声明}
+
+文件：\texttt{src/ImplicitAtlas/Specs/Full/AN/PointwiseEquations.lean}，命名空间 \texttt{ImplicitAtlas.Full.AN}。
+
+在曲线上一点 $x$，$j$ 是 $T_xC$ 的复结构，$J$ 是目标切空间 $T_{u(x)}X$ 的概复结构。\textbf{切向量不带任何结构}：\texttt{U}（对应 $T_xC$）是任意类型，\texttt{V}（对应目标切空间）带实向量空间结构，$du,L:U\to V$ 是普通函数。
+
+\begin{definition}[逐点公式]
+\begin{align*}
+ \texttt{antilinearPart}\ j\,J\,du\ v &= \tfrac12\big(du(v)+J(du(jv))\big),\\
+ \texttt{IsAntilinear}\ j\,J\,L &:\iff \forall v,\ L(jv)=-J(L v),\\
+ \texttt{gwResidual}\ j\,J\,du\,L\ v &= \texttt{antilinearPart}\ j\,J\,du\ v+L(v),\\
+ \texttt{floerResidual}\ j\,J\,du\,L\,dt\,X_h\ v &= \texttt{antilinearPart}\ j\,J\,\big(w\mapsto du(w)+(2\,dt(w))\cdot X_h+L(w)\big)\ v .
+\end{align*}
+\end{definition}
+
+\begin{itemize}
+ \item \texttt{antilinearPart} 是 $\bar\partial u=(du)^{0,1}=\tfrac12(du+J\circ du\circ j)$。
+ \item \texttt{IsAntilinear} 描述 $\Omega^{0,1}\otimes_{\mathbb C}TX$ 的纤维，即 $\mathbb C$-反线性映射 $T_xC\to T_{u(x)}X$。
+ \item \texttt{gwResidual}：B.1.5 的左端。\textbf{扰动 $L$ 已是 $(0,1)$ 形式，加在投影之外。}
+ \item \texttt{floerResidual}：(C.1.1)/(C.1.7) 的左端。\texttt{dt} 是实值一形式 $d(\mathrm{proj}_{S^1}A)$ 在切向量上的值，\texttt{Xh} 是 Hamilton 向量场的值。\textbf{投影作用在整体上；因子 2 逐字取自原文，不改为 1，也不吸收进 \texttt{dt}。}
+\end{itemize}
+
+目标文件 \texttt{Targets/AN01A.lean} 逐字核对了四个展开式（均为 \texttt{rfl}）。
+
+\section{一致性引理（均已证）}
+
+这些引理不是定义的前提，只是检查所取公式在代数上合理，并说明``扰动加在投影之外或之内''的写法等价。设 $J:V\to V$ 是实线性映射且 $J\circ J=-\mathrm{id}$。
+
+\begin{itemize}
+ \item \texttt{antilinearPart\_add}：投影对 $du$ 可加。
+ \item \texttt{antilinearPart\_of\_isAntilinear}：$L$ 反线性时 $\texttt{antilinearPart}\,L=L$，即投影是反线性映射上的恒等。
+ \item \texttt{isAntilinear\_antilinearPart}：若 $du\circ j^2=-du$（线性的 $du$ 且 $j^2=-1$ 时成立），则 \texttt{antilinearPart}$\,du$ 反线性。这说明``$(0,1)$ 部分''这个名字与公式一致。
+ \item \texttt{gwResidual\_eq\_antilinearPart}：$L$ 反线性时 $\bar\partial u+L=(du+L)^{0,1}$。
+ \item \texttt{floerResidual\_eq}：$L$ 反线性时 Floer 残差 $=(du+2dt\otimes X_h)^{0,1}+L$。
+ \item \texttt{gwResidual\_eq\_zero\_iff}：残差为零当且仅当 $\bar\partial u=-L$。
+ \item \texttt{floerResidual\_of\_dt\_eq\_zero}：$dt=0$ 时退化为 $(du+L)^{0,1}$。
+\end{itemize}
+
+\section{假设与边界}
+
+\begin{itemize}
+ \item 定义里\textbf{没有}任何假设：没有紧性、正则性、Fredholm 性，也没有把待证结论放进结构字段。它们是单个切空间上的公式。
+ \item 引理中的 $J^2=-1$ 与 $J$ 线性是引理的显式前提，不进入四个定义。
+ \item 本卡不涉及 Sobolev 空间、局部模空间、粘合或 Fredholm 理论（AN01 及其后续卡）。
+\end{itemize}
+
+\section{衔接}
+
+这四个公式是 GW/Floer 解空间与汇点卡 AN01 的逐点公式来源。AN01 把它们放进 $\mathbb R[\Gamma]$-等变的局部模型，并把 $j,J,du,L,dt,X_h$ 实例化为曲线上点处的实际对象。
+\end{document}

@@ -1,0 +1,94 @@
+\section*{DM05. Curve families and local bases}
+The two examples of \texttt{Targets.DM05} use
+\texttt{ImplicitAtlas.Full.DM.presentsBasis} and \texttt{basisOpen\_iff}.
+The proofs are in \texttt{Impl.Full.DM.GromovBasis.Basic}, exported by
+\texttt{Specs.Full.DM.GromovBasis}. References are to Pardon,
+arXiv:1309.2370v6, pp.~54--55, 95--97, 103, 136--139 and 165--169.
+
+\paragraph{Neighbourhoods (Definition 9.1.3, footnote 30).}
+For $N_x\subseteq\mathcal P(M)$ put
+$D(U)=\{x:\exists V\in N_x,\ V\subseteq U\}$.
+The locked test says $D(U)=U^\circ$ for all $U$.
+Mutual cofinality at each point gives equality of these tests simply by
+shrinking $V$ inside the other family. For a topology we also check
+nonemptiness, containment of the centre, directedness under intersection,
+and, for each $U\in N_x$, the existence of $V\in N_x$ with $V\subseteq D(U)$.
+The last condition verifies locality explicitly. The three pointwise
+filter properties alone do not suffice. For example, on $\{0,1,2\}$ take
+single basic sets $\{0,1\},\{1,2\},\{2\}$ respectively. Every open set
+containing $0$ would contain $2$, contradicting the proposed first neighbourhood.
+With locality, $D(U)$ is open in the topology $W\subseteq D(W)$, and it is
+the largest open subset of $U$. Conversely every actual basis satisfies
+locality by applying the test to $U^\circ$.
+\texttt{basis\_existsUnique} and \texttt{basisTopology\_choice} prove
+existence, uniqueness and independence. The separation test takes disjoint
+basic neighbourhoods of each pair of distinct points. Their interiors
+still separate. The compactness test uses a finite subcover of every
+cover satisfying the local openness test.
+
+\paragraph{Quantifiers of \texttt{CurveFamilies} for XP03.}
+The following are obligations, with the local topology lemmas above and
+the coarse fibre computation already proved.
+\begin{enumerate}
+\item For every $g,n$ and every marked nodal curve of this type (GW02,
+DM01), extra legal smooth labels can kill its marked automorphisms.
+There is one simultaneous choice of metrics on curve and pointed classes
+and one collection of marked charts for the stable types.
+\item For every $2g+n>2$ and every coarse point choose a chart through it.
+The two class spaces are compact Hausdorff and the projection is continuous.
+Each chart has a finite group acting on the base and the family, possibly
+ineffectively on the base (Definition 9.2.1, footnotes 31--32). Every
+marked fibre isomorphism in the patch is realized by exactly one group
+element. Both class maps are continuous and open and have orbits for fibres.
+For every pair of patches and every central marked isomorphism there is a
+local analytic change of charts lifting it on the whole family. The base
+model has dimension $3g+n-3$. DM01's \texttt{OrbifoldChart} fixes a single
+complex coordinate, so the general existence statement uses
+\texttt{CurvePatch} with dimension depending on $g,n$. This retains DM01's
+marked classes, DM02's pointed classes and transport on actual fibres,
+and uses the AN nodal projection and its normalizations in (B.1.3).
+For every stable curve $A$, \texttt{coarseFibre\_orbits} proves that
+each point over $[A]$ has a representative on $A$, by transporting it
+along a marked isomorphism. Two representatives coincide precisely up
+to $\mathrm{Aut}(A)$. This distinction matters at nontrivial isotropy.
+\item For every stable target type and every $r$, auxiliary permutations
+act continuously. Forgetting admits a continuous invariant class map
+given by contraction of the unstable rational components, unique on
+the auxiliary quotient. For each source chart we require a continuous
+family contraction as in DM03. For $r=1$ the last mark after contraction
+identifies the space with the pointed universal space by a homeomorphism
+over the base, even when the image is a node or another mark.
+\item For any $g,n,\ell,r$ with both enlarged types stable, and every
+pair of source and target charts, the legal replacement-label space with
+a chosen ordering comparison and fibre isomorphism projects locally
+homeomorphically onto label parameters. Each central lift extends uniquely
+as a germ, with continuous evaluation on the actual family (B.1.9).
+In particular one can retain $(0,2)$ in Appendix C without asserting a
+stable two-pointed genus-zero coarse target.
+\item At every stable representative and every rigidification, take the
+whole pointed fibre in the enlarged universal space. In the constant-target
+case of Definition 9.1.3, neighbourhoods consist of the classes that admit
+a nearby marked representative before forgetting. The comparison with
+the metric interior test, basis laws, separation and finite subcover tests
+are required. \texttt{rigidChoice\_independent} deduces mutual cofinality
+even for different representatives of the same class.
+\end{enumerate}
+
+\paragraph{Scope of the applications.}
+For GW03 the inputs are the actual stable maps of fixed class, with their
+graphs and forgotten representatives. \texttt{stableImageTests.realize}
+derives the unique topology and compact Hausdorff conclusion from the
+local and cover tests. For nonempty thickenings (footnote 34) and local
+models (B.1 and C.1.5), \texttt{graphTopologyUnique} proves the existence
+and uniqueness of the graph and parameter topology for nonempty compact
+graphs. The remaining radius at $y$ is
+$\epsilon-d_H(K_y,K_x)$, and one shrinks the auxiliary coordinates inside
+an open set. This gives no compactness for arbitrary thickenings.
+For HF03, \texttt{trajectoryTopologyTests} applies to the whole space
+with given endpoints and class, including breaks and bubbles. In C.1.5
+the graph uses the circle replacements carrying the limiting orbits.
+For each simplex, \texttt{trajectorySupportTests} records finite strata,
+finite outgoing labels with $a(q)<a(p)+L$ for every $p,L$, and a uniform
+lower bound for $a(q)-a(p)$ on the support (Definitions 7.2.1 and
+10.2.3(iv)). The geometric compactness and finiteness arguments remain
+with GW03 and HF03. Neither follows just from choosing a graph metric.

@@ -1,0 +1,40 @@
+\section*{VO02DTR: boundary transport in orientation charts}
+The example in \texttt{Targets.VO02DTR} is proved by
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.chartTransport}.
+We use Pardon, arXiv:1309.2370v6, Definition 4.1.3 (p.~35),
+(4.4.2) and Remark 4.4.1 (p.~39), and Definition A.6.2,
+(A.6.3) (p.~126).
+
+For a boundary point $x$ choose a regular lift $y$ to a boundary
+chart $I$.  Write $e_{I,y}$ and $e^\partial_{I,y}$ for the two
+orientation identifications and $\beta_{I,y}$ for the comparison of
+chart lines.  The latter is \texttt{edgeLine}: in the model of
+(A.6.3) it identifies the boundary part of the ambient chart with
+the interior of the boundary chart by the homeomorphism exchanging
+the order of the two subtype restrictions.  We use the even
+convention of Remark 4.4.1, keeping the normal factor on the right.
+The obstruction line is unchanged.  The candidate map on stalks is
+\[
+ \tau_x=(e^\partial_{I,y})^{-1}
+ \circ (L\mapsto \beta_{I,y}\circ L)\circ e_{I,y}.
+\]
+
+The lemma \texttt{edgeIndependent} compares two lifts by passing
+to their union chart, using \texttt{edgeNormal} for inclusion and
+\texttt{edgeOrbit} within one chart.  Thus \texttt{stalkIso} supplies
+one family $\tau$ satisfying this formula for every lift.  For
+$a\in O(U)$ its section clause is proved by \texttt{edgeSections}:
+represent $a$ on the regular zero locus, restrict its local
+relative cycles to the boundary, and use the boundary sheaf
+identification on the open footprint.  This shows that the
+family $x\mapsto\tau_x(a_x)$ on $U\cap\partial X$ is locally
+represented by boundary sections.
+
+Finally \texttt{lineIso} applied to this same $\tau$ gives
+\[
+ e^\partial_{I,y}\bigl(\tau_x(e_{I,y}^{-1}L)\bigr)
+   =\beta_{I,y}\circ L
+\]
+by cancellation of the two identifications.  The section clause
+and this identity give the two conclusions together, without
+assuming any global trivialization.

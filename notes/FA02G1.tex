@@ -1,0 +1,35 @@
+\section*{Order preservation for the strata of an \(F\)-module}
+The two statements in \texttt{Targets.FA02G1} are proved in
+\texttt{ImplicitAtlas.Impl.Full.FA.StrataPosetMaps.Monotone},
+in the namespace \texttt{ImplicitAtlas.Full.FA.FlowFactors}.
+They address the order requirement in Pardon's Definition 7.1.7
+(pp.~53--54), for the operations (7.1.1) and (7.1.2) of Definition 7.1.4.
+
+For a decomposition \(u\) write \(j_u\), \(a_u\), \(p_u\) for the data
+(7.1.3)--(7.1.5). A witness to \(u\leq v\) consists of strictly increasing
+maps \(\alpha:[m_v]\to[m_u]\) and \(\beta:[\ell_u]\to[\ell_v]\) satisfying
+\[
+ j_v\beta=j_u,\qquad a_v=\beta a_u\alpha,\qquad p_v=p_u\alpha .
+\]
+Here \([d]=\{0,\ldots,d\}\), and the last equality is in the total generator
+space. Both maps preserve endpoints, for \(\alpha\) by definition and
+for \(\beta\) by injectivity of \(j_v\) and the first equality.
+
+For \texttt{concat\_mono}, glue the two breakpoint maps at their shared
+endpoint and do the same for the two vertex maps in the opposite direction.
+For \(f:[l]\to[l']\) and \(g:[r]\to[r']\), the glued map sends \(i\)
+to \(f(i)\) on the left and \(l+j\) to \(l'+g(j)\) on the right.
+The two prescriptions agree since \(f(l)=l'\) and \(g(0)=0\).
+Strict increase on each side and transitivity across the seam give strict
+increase on the whole interval. Restriction to the left and right recovers
+the displayed three identities separately, using the total labels to avoid
+any dependence on the vertex transports. No strict increase of the
+breakpoint values is required, and the construction works at \(k=0,n\)
+under the given admissibility conditions.
+
+For \texttt{insertVertex\_mono}, the inner face inclusion postcomposes both
+vertex chains by the same injection, retaining the breakpoint maps and
+total labels. This is the forward order-preservation direction of
+\texttt{insertVertex\_le\_iff}. The order on supported strata is induced
+from this order, so neither calculation requires an additional support
+hypothesis.

@@ -1,0 +1,65 @@
+\section*{AN01ELF. Local marked fibre maps}
+\texttt{Targets.AN01ELF} checks \texttt{FloerFibreMap} and its
+\texttt{baseMap}, \texttt{fibreMap}, \texttt{composite} and
+\texttt{verticalDerivative} in
+\texttt{ImplicitAtlas.Specs.Full.AN.Floer.FloerFibreMap}.
+We use Pardon, arXiv:1309.2370v6, Definitions 10.3.2(v) and 10.6.1
+(pp.~104 and 108), Propositions 10.3.3 and 10.6.2, and Appendix C.1.4
+(pp.~168--169).
+
+\paragraph{Fibre identification.}
+Fix the block of $\beta$ and its $r_\beta$ ordered extra points.
+At $z=(\alpha,y,x^1,\ldots,x^r)$ the data \texttt{At} consist of a
+base point $b$ and a marked equivalence
+\[
+  \phi_z^\beta:((C_\alpha)_\beta)^{\mathrm{st}}
+     \longrightarrow \pi^{-1}(b).
+\]
+The quotient topology is tested from retained representatives.
+Equality under stabilization is exactly the equivalence relation generated
+by pairs on contracted branches. If there are no such branches, induction
+on this relation gives injectivity before stabilization and the quotient
+map gives surjectivity (\texttt{At.unstabilized}). Both ordered block ends
+and every reindexed extra mark have their prescribed images.
+
+On surviving branches, a lift to the normalization identifies precisely
+the pairs with the same glued point on the same glued branch. The tree
+has no cycles, so a zero-parameter edge separates different branches.
+The lemma \texttt{Lift.node\_iff} identifies paired points as distinct
+sheets with equal stabilized image. Interior charts cover the normalization.
+At a retained cut circle, charts need agree only on the retained side.
+Their real differentials satisfy
+$d f \circ j_y = j_{\rm norm}\circ d f$ and
+$d f^{-1}\circ j_{\rm norm}=j_y\circ d f^{-1}$.
+Thus the source complex structure is allowed to vary.
+
+\paragraph{Coordinates and local assertions.}
+The coordinates are the complex bubble parameters, the real main gluing
+parameters restricted by the stratum, the real deformation parameter $y$
+and one sphere chart at each central moving mark. The original branch
+indices are fixed. Chart injectivity gives \texttt{coords\_injective}.
+The partial map sends a retained representative to its gluing class,
+restricts to the block, contracts and applies $\phi_z^\beta$.
+It agrees with the given central map and sends moving marks to the extra
+sections. \texttt{NearCentral} uses relative continuity at every retained
+central representative, allowing the spatial point to move.
+\texttt{JointlySmooth} uses relative smoothness in all variables before
+$M$ in (C.1.6), including the last point of $C_0$, on the relative
+interior of the retained region at smooth source and fibre points.
+It makes no smooth extension claim through a moving cut.
+
+\paragraph{Differential and remaining questions.}
+On every surviving branch the spatial germ is the composition of
+a smooth chart with the normalization map. On contracted branches its
+germ is constant. This proves \texttt{spatial\_differentiable} on the
+retained interior without a hypothesis of parameter regularity.
+The projection of the spatial map is constant at fixed $z$.
+The chain rule places its real manifold derivative in $\ker d\pi$.
+On a contracted component the map is locally constant in the retained
+interior, so its differential vanishes there.
+The independent propositions \texttt{ExistsNear}, \texttt{UniqueNear}
+and \texttt{SmoothDependence} leave the construction, uniqueness of
+the germ and smoothness after shrinking to future work. A proof will
+need the appropriate stable curves and universal family. No analytic
+theorem on the moduli space or extension of the perturbation by zero is
+used here.

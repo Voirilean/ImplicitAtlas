@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D19: 部分虚上链的同伦图\\ \small (\texttt{ImplicitAtlas/Specs/VirtualDiagram.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：Definition~4.2.5 的 (4.2.4) 与相容映射 (4.2.8)（p.~36）、Definition~4.2.6，以及 Definition~A.7.1（p.~128）的同伦图。路线图为 \texttt{docs/shared/pardon\_lean\_formalization\_roadmap.md}。模型为\emph{固定}有限图册（\texttt{Atlas X ι d}，$\iota$ 有限）、无边界、平凡覆盖群，阻碍空间取标准定向，故定向系数为常值 $\mathbb Q$。平凡群的余不变量归一化因子为 $1$，故映射中不出现标量。复用 D12（\texttt{chainRegrade}）、D13（\texttt{relativeMap\_comp}、\texttt{relativeMap\_congr}）、D16（\texttt{partialVirtual}、\texttt{relativeMap\_id}）、D18（\texttt{deformationMap} 及 \texttt{deformationMap\_support}、\texttt{\_id}、\texttt{\_comp}）与 D21（\texttt{HomDiagram}）。
+
+\section*{定义约定}
+设 $K\subseteq X$ 紧，$I\subseteq I'\subseteq J'\subseteq J$（Lean：\texttt{h : I ⊆ I'}、\texttt{g : I' ⊆ J'}、\texttt{k : J' ⊆ J}）。记 $D_{IJ}$ 为形变空间，$D^K_{IJ}$ 为其在 $K$ 上的支撑。
+\begin{itemize}
+\item \texttt{partialTransition A h g k K}：$C^\bullet_{\mathrm{vir}}(K)_{IJ}\to C^\bullet_{\mathrm{vir}}(K)_{I'J'}$，定义为
+\[
+ F_m\bigl(\mathrm{relativeMap}\ (D_{IJ}\smallsetminus D^K_{IJ})\ (D_{I'J'}\smallsetminus D^K_{I'J'})\ \texttt{deformationMap}\bigr),
+\]
+其中 $F_m=\texttt{chainRegrade}\ (d+\dim E_{\mathcal A})$（D12）。它与锁定目标 \texttt{verify\_d19\_map} 一字相同（\texttt{rfl}）。
+\item \texttt{virtualDiagram A K : HomDiagram (Finset ι)}：偏序是有限子集的包含序，\texttt{obj I J \_} $=$ \texttt{(partialVirtual A I J).obj K}，\texttt{map} $=$ \texttt{partialTransition}。
+\end{itemize}
+
+\section*{良定义性}
+\begin{enumerate}
+\item \textbf{映射是点对映射。} $p\notin D^K_{IJ}$ 蕴含 $\mathrm{map}(p)\notin D^K_{I'J'}$，因为 \texttt{deformationMap\_support}（D18）给出 $\mathrm{map}(p)\in D^K_{I'J'}\iff p\in D^K_{IJ}$。故 \texttt{relativeMap} 的 \texttt{MapsTo} 条件成立；这是支撑原像等式，而非包含。
+\item \textbf{链映射与分次。} \texttt{relativeMap} 给出链映射（D05），\texttt{chainRegrade} 作为函子保持链映射，不引入额外符号（D12）。
+\item \textbf{对象恒等。} \texttt{obj I J \_} 是 \texttt{rfl} 意义下的 \texttt{partialVirtual A I J} 在 $K$ 处的对象（\texttt{verify\_d19\_obj}）。 $I\not\subseteq J$ 时形变空间为空，对象为零，因此没有额外的情形划分。
+\end{enumerate}
+
+\section*{定理与证明}
+\begin{itemize}
+\item \texttt{partialTransition\_res}：对 $L\subseteq K$ 紧，$\mathrm{map}_K\gg\mathrm{res}^{I'J'}_{K,L}=\mathrm{res}^{IJ}_{K,L}\gg\mathrm{map}_L$。两侧展开后分别是 $F_m(\mathrm{id}_*\circ\mathrm{map}_*)$ 与 $F_m(\mathrm{map}_*\circ\mathrm{id}_*)$（\texttt{relativeMap\_comp} 与函子性），而 $\mathrm{id}\circ\mathrm{map}=\mathrm{map}=\mathrm{map}\circ\mathrm{id}$ 是定义性相等。
+\item \texttt{partialTransition\_id}：$I'=I$、$J'=J$ 时 \texttt{deformationMap} 是恒等（D18 \texttt{deformationMap\_id}），\texttt{relativeMap} 的恒等律（\texttt{relativeMap\_id}，D16）与函子 $F_m$ 保持恒等给出 $\mathbf 1$。
+\item \texttt{partialTransition\_comp}：$\mathrm{map}_{h,g,k}\gg\mathrm{map}_{h',g',k'}=\mathrm{map}_{h\cdot h',g',k'\cdot k}$，由 D18 \texttt{deformationMap\_comp} 与 \texttt{relativeMap\_comp}。
+\item 打包为 \texttt{HomDiagram}：\texttt{map\_id}、\texttt{map\_comp} 即上述两条，包含序 $I\le J$ 与 $I\subseteq J$ 定义性相同。
+\end{itemize}
+锁定目标 \texttt{Targets.D19} 核对四项：\texttt{verify\_d19\_map}（定义）、\texttt{verify\_d19\_obj}（对象）、\texttt{verify\_d19\_diagram}（结构映射）与 \texttt{verify\_d19\_partialTransition\_res}（与紧集限制可交换）。
+
+\section*{适用范围}
+\emph{不}断言任何映射是拟同构；\emph{不}断言下降、纯性或比较；\emph{不}构造同伦余极限（Definition~4.2.6、A.7.2，留给后续卡片）。仅对固定图册（$A=A'$）、无边界、平凡覆盖群成立；换图册、边界项与非平凡群的归一化因子不在此处。
+\end{document}

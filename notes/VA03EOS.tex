@@ -1,0 +1,56 @@
+\section*{VA03EOS: the small simplices theorem over a commutative ring}
+Hatcher, \emph{Algebraic Topology}, Section~2.1, Proposition~2.21 (barycentric
+subdivision). The declaration checked by \texttt{Targets.VA03EOS} is
+\texttt{ImplicitAtlas.Full.HA.smallSimplices\_boundary}: for an open cover
+$\mathcal U$ of $X$, a commutative ring $R$ and a singular $(n+1)$-chain $c$ over
+$R$ whose boundary lies in the $R$-span of the $\mathcal U$-small simplices,
+there are a $\mathcal U$-small chain $s$ and an $(n+2)$-chain $b$ with
+$c=s+\partial b$.
+
+Proposition~2.21 states that the inclusion $C^{\mathcal U}_*(X)\to C_*(X)$ is a
+chain homotopy equivalence. Only the consequence above (vanishing of
+$H_{n+1}(C_*/C^{\mathcal U}_*)$) is formalised here. The code is in
+\texttt{Impl/Full/HA/SmallChains}. The coefficient ring plays no role beyond
+$\mathbb Z\to R$, since singular chain modules are free.
+
+\paragraph{Formal chains on vertex tuples (\texttt{Chains.lean}).}
+Let $A_{n,k}$ be the free $R$-module on $(k+1)$-tuples of points of $\Delta^n$,
+with the alternating face differential. A tuple $v$ determines the affine
+singular simplex $\mathrm{aff}(v)\colon\Delta^k\to\Delta^n$, and
+$\mathrm{aff}$ is an injective chain map $A_{n,\bullet}\to C_\bullet(\Delta^n;R)$.
+Coning with a point $b$ satisfies $\partial(b v)=v-b\,\partial v$ in positive
+degrees and $\partial(bv)=v-\varepsilon(v)\,b$ in degree $0$.
+
+\paragraph{Subdivision.}
+With $b_q$ the barycentre of $\Delta^q$, define $\mathrm{sd}_0=(b_0)$ and
+$\mathrm{sd}_{q+1}=b_{q+1}\cdot\sum_i(-1)^i(d_i)_*\mathrm{sd}_q$, and
+$S\sigma=\sigma_*\mathrm{aff}(\mathrm{sd}_q)$. Naturality is immediate. That $S$
+is a chain map follows by induction on $q$: the boundary of the face sum is the
+image of $\partial\partial\iota=0$ under $S$, using injectivity of
+$\mathrm{aff}$, and then the cone formula gives
+$\partial\,\mathrm{aff}(\mathrm{sd}_{q+1})=S(\partial\iota_{q+1})$.
+
+\paragraph{The homotopy.}
+Put $t_0=0$ and
+$t_{q+1}=b_{q+1}\cdot\bigl(\mathrm{sd}_{q+1}-\iota_{q+1}
+  -\sum_i(-1)^i(d_i)_*t_q\bigr)$,
+and $T\sigma=\sigma_*\mathrm{aff}(t_q)$. By induction on $q$ the tuple chain
+inside the cone is a cycle, hence
+$\partial T+T\partial=S-\mathrm{id}$.
+
+\paragraph{Mesh and smallness (\texttt{Mesh.lean}).}
+Every tuple in $\mathrm{sd}_q$ consists of barycentres of a family of faces
+totally ordered by inclusion. For such a simplex $\tau$ and an affine function
+on $\Delta^q$ whose vertex values differ by at most $r$, the vertex values of
+its composite with $\tau$ differ by at most $\tfrac{q}{q+1}r$. Iterating, each
+simplex of $S^N\sigma$ factors through a subset of $\Delta^q$ of arbitrarily
+small diameter, so by the Lebesgue number lemma $S^N c$ is $\mathcal U$-small for
+all large $N$. Both $S$ and $T$ preserve $\mathcal U$-small chains. The mesh
+estimate follows the rational-coefficient development in the dependency
+\texttt{virtual-fundamental-class}.
+
+\paragraph{Conclusion (\texttt{Main.lean}).}
+With $T_N=\sum_{i<N}T S^i$ one has
+$\partial T_N c+T_N\partial c=S^Nc-c$. Choose $N$ with $S^Nc$ small. As
+$\partial c$ is small, so is $T_N\partial c$; hence
+$s=S^Nc-T_N\partial c$ is small and $c=s+\partial(-T_Nc)$.

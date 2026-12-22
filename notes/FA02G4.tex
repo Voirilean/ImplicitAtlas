@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{FA02G4: Def.~7.1.4(ii) $\cdot$ $S_W$ 内面与内面的交换}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）pp.~53--54：Def.~7.1.4（F 模偏序集的乘法 (7.1.1)、内面 (7.1.2) 公理 (i)--(iii)）与 Def.~7.1.7（``$S_W$ 本身是 F 模偏序集''）。本卡只处理公理 (ii)：两次内面（在分解中各插入一个内部顶点）可交换，位置关系为 $c.k=b.k-1$、$d.k=a.k$、$a.k<b.k$。
+
+\section{陈述}
+
+文件 \texttt{src/ImplicitAtlas/Impl/Full/FA/StrataFaceFace/FaceFace.lean}，命名空间 \texttt{ImplicitAtlas.Full.FA.FlowFactors}。设 $T$ 是一个 \texttt{FlowTriple}，$X=T\setminus a.k$、$Y=T\setminus b.k$ 是它的两个内面（\texttt{FaceDatum}），$V=X\setminus c.k=Y\setminus d.k$ 是二重内面，$v\in\mathrm{FlowFactors}(V)$ 是 $V$ 的一个分解。则
+\[
+\texttt{insertVertex}_T^{a.k}\bigl(\texttt{insertVertex}_X^{c.k}(v)\bigr)=\texttt{insertVertex}_T^{b.k}\bigl(\texttt{insertVertex}_Y^{d.k}(v)\bigr),
+\]
+其中在两个三元组相等处用 \texttt{FaceDatum.omit\_eq} 的 \texttt{cast} 搬运；这是 \texttt{FlowFactors T} 内的 \emph{on-the-nose} 等式（\texttt{FlowFactors.insertVertex\_insertVertex}），陈述与目标 \texttt{Targets/FA02G4.lean} 逐字一致。
+
+\section{证明}
+
+\begin{enumerate}
+ \item \textbf{数据外延性} \texttt{ext\_data}：同一三元组的两个分解若 $m$、$\ell$ 相等，且链 $j$、断点 $a$ 的值（\texttt{Fin.val}）以及标签在总生成元集 \texttt{P.total} 中的像逐点相等，则相等。证明：由这些数据造出 \texttt{Coarsens u u'}（恒等 $\iota_a$、$\iota_j$，只经 \texttt{Fin.cast}），再用 \texttt{Coarsens.eq\_of\_lengths}（\texttt{CoarseningOrder.lean}）。
+ \item \textbf{cast 引理} \texttt{cast\_m}、\texttt{cast\_ell}、\texttt{cast\_j\_val}、\texttt{cast\_a\_val}、\texttt{cast\_label\_total}：沿三元组等式 $t=t'$ 搬运 \texttt{FlowFactors} 不改变 $m,\ell$，也不改变 $j,a$ 的值与标签的总空间像（\texttt{subst h; rfl}）。
+ \item \textbf{插入顶点的取值} \texttt{insertVertex\_j\_val}：$(\texttt{insertVertex}\ t\ k\ a).j\,x$ 的值是 $\mathrm{skip}_k(a.j\,x)$，其中 $\mathrm{skip}_k(y)=y$（$y<k$）否则 $y+1$（\texttt{Fin.succAbove} 的值公式 \texttt{succAbove\_val}）；断点与 $m,\ell$ 不变；标签用已有的 \texttt{insertVertex\_label}。
+ \item \textbf{算术恒等式} \texttt{skip\_comm}：若 $k_a<k_b$、$k_c=k_b-1$、$k_d=k_a$，则 $\mathrm{skip}_{k_a}(\mathrm{skip}_{k_c}w)=\mathrm{skip}_{k_b}(\mathrm{skip}_{k_d}w)$（分 $w<k_a$、$k_a\le w<k_b-1$、$w\ge k_b-1$ 三种情形的 \texttt{omega}）。
+ \item \textbf{核心引理} \texttt{insertVertex\_insertVertex\_core}：已把三个 \texttt{FaceDatum} 换成裸位置 $k_a,k_b,k_c,k_d$（无 \texttt{cast}），$v'$ 为 $v$ 在第二个二重内面描述下的像，并假设 $v,v'$ 的数据相等；用 \texttt{ext\_data} 与上面各引理逐分量证明。
+ \item \textbf{主定理} \texttt{insertVertex\_insertVertex}：对 \texttt{a}、\texttt{b}、\texttt{c} 作 \texttt{obtain ⟨…, rfl⟩} 消去 $X,Y,V$ 之一的等式（\texttt{d} 保留，因 $V$ 只能代换一次），再应用核心引理，$v'=\texttt{cast}\ (\texttt{congrArg}\ \texttt{FlowFactors}\ d.\texttt{omit\_eq.symm})\ v$，其数据由 \texttt{cast} 引理给出。
+\end{enumerate}
+
+\section{假设与边界}
+
+\begin{itemize}
+ \item 陈述未加任何额外前提，没有把 on-the-nose 等式改成等价/同构；$h_0,h_n$ 是命题，不影响等式。
+ \item 本文件只用到固定库：\texttt{FlowFactorsFaceLift}（\texttt{insertVertex}、\texttt{insertVertex\_label}）、\texttt{FModuleDef}（\texttt{FaceDatum}、\texttt{succAbove\_val}、\texttt{omitPos}）、\texttt{CoarseningOrder}（\texttt{Coarsens.eq\_of\_lengths}）。
+ \item 无占位证明、无新增公理、未导入 \texttt{Targets}。
+\end{itemize}
+
+\section{衔接}
+
+本卡是 FA02G（\texttt{PosetOfStrata.lean} 的 \texttt{FModule.strataModule}）五个子卡之一，给出 $S_W$ 作为 F 模偏序集所需的内面--内面交换律 (ii)；乘积--内面、乘积--乘积等律由兄弟卡处理。
+\end{document}

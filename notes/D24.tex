@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Cech}{\check{\mathrm C}\mathrm{ech}}
+\begin{document}
+\title{D24: The augmentation from global sections to the \v{C}ech total complex}
+\author{implicit-atlas, card D24 (SPEC)}
+\date{}
+\maketitle
+
+\section{Scope and Lean declarations}
+Source: D.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+arXiv:1309.2370, Proposition~A.4.14 (first part of the proof, p.~122) and the total complex of Definition~A.4.10 (A.4.6).
+Let $X$ be a compact Hausdorff space, $C=(C_0,\dots,C_{n-1})$ a finite cover by compact sets, indexed with multiplicity
+(repeated members and empty members are allowed, and $n=0$ is allowed when $X=\emptyset$), and $F$ a K-presheaf of complexes of $\Q$-vector spaces.
+D23 defines the total complex \texttt{cechTotal C F}: in total degree $q$ it is $\prod_{p\ge0}\prod_{|T|=p+1}F(C_T)^{q-p}$,
+where $C_T=\bigcap_{i\in T}C_i$, with differential $d=\check\delta+(-1)^p d_F$ (horizontal part first).
+D24 constructs
+\[
+ \texttt{cechAugmentation C F}\;:\;F(X)\longrightarrow \texttt{cechTotal C F}
+\]
+(file \texttt{ImplicitAtlas/Specs/CechAugmentation.lean}), a morphism of cochain complexes of $\Q$-modules, given in degree $q$ by
+\[
+ x\longmapsto\bigl(p\mapsto \text{column }p\bigr),\qquad
+ \text{column }0=\bigl(\{i\}\mapsto \mathrm{res}^{F(X)}_{F(C_i)}\,x\bigr),\qquad \text{column }p=0\ (p\ge1).
+\]
+Exported API: \texttt{cechAugmentation} together with the two defining equations
+\texttt{cechAugmentation\_zero} (the explicit column~$0$, with the cast along $q=q-0$) and \texttt{cechAugmentation\_succ} (columns $p+1$ vanish).
+
+\section{Conventions}
+Cohomological grading, coefficients in $\Q$; $F(X)$ means $F(\mathtt{Set.univ})$ for the compact space $X$.
+Column $p$ is indexed by subsets $T\subseteq\{0,\dots,n-1\}$ with $|T|=p+1$ (the empty index set is not used; the term $F(X)$ itself is the augmentation
+source and is not a column).
+Column $p$ in total degree $q$ has internal degree $q-p$; for $p=0$ this is $q-0$ and not definitionally $q$,
+so the formula for column $0$ carries the explicit cast along $q=q-0$ (same convention as D23's \texttt{cechD\_zero}).
+The sign of the vertical differential in column $p$ is $(-1)^p$, so on column $0$ the vertical differential is $d_F$ itself.
+
+\section{Well-definedness}
+It must be shown that $\varepsilon:F(X)\to\mathrm{Tot}$ commutes with differentials, $d\circ\varepsilon=\varepsilon\circ d_{F(X)}$.
+Write $\varepsilon x=(\varepsilon_0x,0,0,\dots)$ with $(\varepsilon_0x)_{\{i\}}=\rho_i(x)$, $\rho_i=\mathrm{res}\colon F(X)\to F(C_i)$.
+\begin{enumerate}
+\item \emph{Column $0$.} $(d\varepsilon x)_0=(-1)^0 d_F\varepsilon_0x$, i.e.\ $\{i\}\mapsto d_F\rho_i(x)=\rho_i(d_Fx)$ because the restriction maps
+ are cochain maps (\texttt{res\_comm}).  This is the column $0$ of $\varepsilon(d_Fx)$.
+\item \emph{Column $1$.} The horizontal part is $(\check\delta\varepsilon_0x)_T=\sum_{a\in T}\pm\,\mathrm{res}^{C_{T\setminus a}}_{C_T}\rho_{T\setminus a}(x)$ for $T=\{a<b\}$.
+ By functoriality (\texttt{F.res\_comp}) each term equals $\rho_T(x)=\mathrm{res}^{X}_{C_T}x$, and the incidence signs of the two faces are
+ $(-1)^{\#\{c\in T: c<a\}}=+1$ for $a=\min T$ and $-1$ for $a=\max T$, so the sum is $0$ (\texttt{sign\_sum}, \texttt{augRes\_horizontal}).
+ The vertical part in column $1$ acts on the zero column $1$ of $\varepsilon x$ and vanishes.  Hence $(d\varepsilon x)_1=0=(\varepsilon d_Fx)_1$.
+\item \emph{Columns $p+1\ge 2$.} Both the horizontal part (applied to the zero column $p$ for $p\ge1$) and the vertical part (applied to the zero column $p+1$) vanish; so does $\varepsilon(d_Fx)$ there.
+\end{enumerate}
+This is exactly Lean's \texttt{cechD\_aug}; the chain-map axiom of \texttt{cechAugmentation} follows via \texttt{cechTotal\_d}.
+
+\section{What is \emph{not} claimed}
+Only the existence of the augmentation for an arbitrary K-presheaf is built.  That $\varepsilon$ is a quasi-isomorphism requires the
+hypotheses (hShK1), (hShK2) (and induction on the number of members of the cover) and is deferred to later cards; no such hypothesis is assumed or used here.
+Also no claim about independence of the ordering of the cover or about refinement compatibility is made.
+\end{document}

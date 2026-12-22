@@ -1,0 +1,67 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{FA02DPAT: the square of two adjacent products on the last three tensor factors}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves} (arXiv:1309.2370v6), \S7.1, pp.~53--54: Definition~7.1.4, formulas
+(7.1.1), (7.1.3)--(7.1.6), Definition~7.1.7.  The paper reduces the order independence of the
+multiplications to three basic exchange laws; this card treats one step of the associativity
+law between two \emph{adjacent} multiplications, on the last three tensor factors of the
+left-associated word (7.1.6).
+
+\section*{Statement (Lean: \texttt{ImplicitAtlas.Full.FA.FModule.Adjacent.contract\_adjacent\_last})}
+Let $W$ be an $F$-module in an arbitrary monoidal category $C$ and
+$X_0,\dots,X_{n+2}$ flow triples.  Four slices (each remembering its actual product datum) are
+given:
+\begin{itemize}
+\item $p$ multiplies the factors $n,n+1$ of $X$, giving $Y_1$;
+\item $q$ multiplies the factors $n,n+1$ of $Y_1$ (i.e.\ the new factor with the old factor $n+2$), giving $U$;
+\item $r$ multiplies the factors $n+1,n+2$ of $X$, giving $Y_2$;
+\item $s$ multiplies the factors $n,n+1$ of $Y_2$, giving $U$.
+\end{itemize}
+Then $q^{\mathrm{c}}\circ p^{\mathrm{c}} = s^{\mathrm{c}}\circ r^{\mathrm{c}}$ as morphisms
+$\mathrm{tensorFam}(n+3,W X)\to \mathrm{tensorFam}(n+1,W U)$ (written
+\texttt{p.contract W $\gg$ q.contract W = r.contract W $\gg$ s.contract W}).
+The prefix has length $n\ge 0$ ($n=0$: only the leading tensor unit), breakpoints may repeat, and
+zero-dimensional factors are allowed; no assumption on $C$ beyond being monoidal.
+
+\section*{Dependencies}
+FA02DPAL (\texttt{contract\_last}: a product at the right end is a reassociation followed by
+\texttt{prodMap}), FA02DPAS (\texttt{contract\_suffix}: a product before the last slot acts on the
+prefix and leaves an equality transport on the last factor), FA02DPAP (\texttt{prefix\_assoc}:
+the associativity identity of the $F$-module with an arbitrary prefix), and the \texttt{Slice} API.
+
+\section*{Proof}
+\begin{enumerate}
+\item \texttt{contract\_suffix} (with $n+1$ in place of $n$ and $k=\mathrm{last}\,n$) gives a slice
+$p'$ of length $n+2\to n+1$ at its last slot and an equality
+$e\colon X_{n+2}=Y_{1,n+1}$ with $p^{\mathrm c}=p'^{\mathrm c}\otimes \mathrm{eqToHom}(\mathrm{congrArg}\,W.\mathrm{obj}\,e)$.
+\item \texttt{contract\_last} unfolds $p'^{\mathrm c}$, $q^{\mathrm c}$, $s^{\mathrm c}$ at slots
+$n$, and $r^{\mathrm c}$ at slot $n+1$ (the last slot of a word of length $n+3$), into
+associator followed by $(\mathrm{eqToHom}\otimes\mathrm{prodMap})$ of the datum.
+\item Rewriting and re-associating by \texttt{Category.assoc} produces literally the two sides of
+\texttt{prefix\_assoc}, with $f=p'.\mathrm{datum}$, $g=q.\mathrm{datum}$, $r$, $s$ the data of the
+given slices and
+$\mathrm{lm}=e_1$, $\mathrm{mk}=e_2$, $\mathrm{nk}=e_4$ the transports of \texttt{contract\_last};
+$\mathrm{ln}\colon L=N$ is $\mathrm{congrArg}(\mathrm{tensorFam}\,n)$ of the pointwise equalities
+$X_{j}=Y_{2,j}$ for $j<n$, obtained from \texttt{r.before} (all indices $j<n<n+1$), and
+$\mathrm{ha}\colon X_n=Y_{2,n}$ is \texttt{r.before} at index $n<n+1$.
+\item The equation $\mathrm{hd}$ of \texttt{prefix\_assoc} is $e$.  The transport \texttt{eqToHom e3}
+of \texttt{contract\_last} for $r$ agrees with the transport of \texttt{prefix\_assoc} by proof
+irrelevance (the two proofs are of the same proposition), so the two sides are definitionally equal
+and the identity is closed by \texttt{exact}.
+\end{enumerate}
+The datum of each slice is used as given ($p'.\mathrm{datum}$ is the datum of the slice provided by
+\texttt{contract\_suffix}; no uniqueness of products is used).
+
+\section*{Lean declarations}
+\texttt{contract\_adjacent\_last} in
+\texttt{src/ImplicitAtlas/Impl/Full/FA/FModuleDiamond/ProdProd/Adjacent/Terminal/Main.lean}.
+The parent card will iterate this over arbitrary tail length and return to the actual four
+\texttt{elemStep}s via \texttt{slice\_of\_product}.
+
+\end{document}

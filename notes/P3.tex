@@ -1,0 +1,38 @@
+\section*{P3. Pushforward with local coefficients on a partition nerve}
+\paragraph{Reference and scope.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, Definition A.9.11, equation (A.9.9),
+p.~133. We work on each finite nerve before taking the derived inverse limit.
+The four tests in \texttt{Targets.P3} are proved in
+\texttt{ImplicitAtlas.Impl.Full.SA.TransportChainPush.ChainMap} by
+\texttt{transportChainMap\_f}, \texttt{transportChainMap\_id},
+\texttt{transportChainMap\_comp} and \texttt{transportChainMap\_agree}.
+
+\paragraph{Chain condition.}
+Write $C_p(F)=\bigoplus_{|S|=p+1}F_{\min S}$, summing over faces with
+a common point of their closures. Place $C_p$ in degree $-p$.
+The identity $\partial u_{p+1}=u_p\partial$ follows by direct sum
+extensionality from \texttt{transportPush\_boundary} on generators.
+Together with the zero differentials out of nonnegative degrees this
+constructs the witness in \texttt{transportChainMap\_degree}. Thus the
+chosen chain map has component $u_0$ at zero, $u_{p+1}$ at $-p-1$ and
+zero at each positive degree.
+
+\paragraph{Generators and composition.}
+For $t\in S$ write $[S,t,x]$ for the inclusion of the transport of
+$x\in F_t$ along $t\to\min S$. These elements generate since the edge
+at a repeated vertex is the identity. If $a$ is injective on $S$, then
+\[
+ u_*[S,t,x]=\epsilon(a,S)[aS,a(t),u_t(x)].
+\]
+Indeed naturality moves $u$ from $\min S$ to $t$, and the triangle rule
+inside $aS$ removes the intermediate vertex $a(\min S)$. A collapsed
+simplex maps to zero. The composite survives exactly when both steps
+are injective on the successive faces. In this case
+$\epsilon(ba,S)=\epsilon(a,S)\epsilon(b,aS)$ by
+\texttt{pullSign\_composite}, and the displayed formula gives the
+composite coefficient at $b(a(t))$. Every vertex in a face is an
+actual nonempty piece, so equality there suffices to identify image
+faces, signs, and coefficients after transport along the given equality.
+This also proves the identity and agreement laws without conditions on
+empty pieces.

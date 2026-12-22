@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\title{DM01: Isomorphism classes of stable curves and automorphism groups\\
+\small Pardon, arXiv:1309.2370v6, Def.~9.1.1 (pp.~95--96) and \S9.2 footnotes 31--32}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source text}
+Pardon, ``The virtual fundamental class of the moduli space of twisted genus zero stable maps'',
+Def.~9.1.1 (pp.~95--96): a \emph{curve of type $(g,n)$} is a compact nodal curve $C$ of arithmetic
+genus $g$ with an ordered $n$-tuple $l=(l_1,\dots,l_n)$ of pairwise distinct smooth points; an
+\emph{isomorphism} of curves of type $(g,n)$ is a biholomorphism of the underlying Riemann surfaces
+(i.e.\ a biholomorphism of the normalisations descending to the nodal curve) preserving each marked
+point; such a curve is \emph{stable} iff its automorphism group $\operatorname{Aut}(C,l)$ is finite.
+Isomorphism classes of stable curves of type $(g,n)$ form the Deligne--Mumford coarse space
+$\bar M_{g,n}$. \S9.2, footnote~31: the orbifold charts are quotients $M_\alpha/\Gamma_\alpha$ by
+finite groups acting \emph{holomorphically but not necessarily effectively} ($\bar M_{1,1}$ and
+$\bar M_{2,0}$ are ineffective orbifolds); footnote~32: the curves $C_\alpha \to M_\alpha$ of the
+universal family are \emph{actual curves}, not isomorphism classes, and the group action lifts
+canonically to $C_\alpha$ by the universal property of the pullback. Def.~9.1.2 defines stable
+\emph{maps}: a map $u : C \to X$ from a curve of type $(g,n)$ with finite automorphism group
+$\{\iota \in \operatorname{Aut}(C,l) : u\circ\iota = u\}$ -- no stability is required of $(C,l)$.
+
+\section*{Formalisation (namespace \texttt{ImplicitAtlas.Full.DM})}
+
+\begin{definition}[Marked relation, Def.~9.1.1]
+\texttt{structure MarkedRelation $(A$ : Type$)$ $(n$ : $\mathbb N)$} with fields
+\texttt{curve : $A \to$ Type}, \texttt{mark : $\forall a$, Fin $n \to$ curve $a$},
+\texttt{iso : $\forall\,a\,b$, Set (curve $a$ $\simeq$ curve $b$)} and
+\texttt{iso\_id}, \texttt{iso\_symm}, \texttt{iso\_trans} (composition and inversion of isomorphisms).
+An \emph{isomorphism of curves of type $(g,n)$} is
+\texttt{MarkedIso $R$ $a$ $b$} $:= \exists f$, $f \in \texttt{iso}\,a\,b \wedge \forall i,\ f(\texttt{mark}\,a\,i)=\texttt{mark}\,b\,i$.
+\end{definition}
+
+\begin{remark}[The carrier $\simeq$ and the analytic isomorphisms]
+The target fixes the carrier of an isomorphism to be the plain equivalence \texttt{curve $a$ $\simeq$ curve $b$}
+(\texttt{Equiv} of the point set of the curve), as in GW02, where \texttt{MarkedCurve.Iso $\Gamma\,\Gamma'$} is a structure
+with a biholomorphic \texttt{lift} of the normalisations and its descent \texttt{hom : $\Gamma$.curve.C $\simeq$ $\Gamma'$.curve.C}
+satisfying \texttt{hom\_mark}. The analytic content is retained by the \texttt{iso} field: for the relation
+\texttt{markedRelation $(g,n)$} of Def.~9.1.1 we set \texttt{iso $\Gamma\,\Gamma'$ := Set.range (fun $e$ : Iso $\Gamma\,\Gamma'$ $\Rightarrow$ $e$.hom)},
+so \texttt{iso\_mem\_iff} gives $f \in \texttt{iso}\,\Gamma\,\Gamma' \iff \exists e,\ e.\texttt{hom} = f$: no bijection that is not the descent of a
+biholomorphism is ever declared an isomorphism, and every analytic isomorphism is retained
+(\texttt{markedIso\_iff\_nonemptyIso}: \texttt{MarkedIso} $\iff$ \texttt{Nonempty (Iso)}). Under GW02's (unproved)
+\texttt{IsoLiftUniqueStatement} the descent determines the lift, and \texttt{autToMarkedAut} identifies
+$\operatorname{Aut}(C,l)$ with \texttt{MarkedCurve.Aut $\Gamma$} (\texttt{isStable\_iff}).
+\end{remark}
+
+\begin{definition}[Isomorphism classes]
+\texttt{markedSetoid $R$} is the setoid given by \texttt{MarkedIso} (proved an equivalence relation by
+\texttt{markedIso\_refl/symm/trans}); \texttt{coarsePoint $R$ $a$ := Quotient.mk \_ $a$} and
+\texttt{coarsePoint\_eq} is \texttt{Quotient.eq}. Marks are preserved \emph{first} (inside \texttt{MarkedIso}), and
+the isomorphism class is taken \emph{afterwards}.
+\end{definition}
+
+\begin{definition}[Automorphism group and stability]
+\texttt{markedAutomorphismSubgroup $R$ $a$} $:= \{f : f \in \texttt{iso}\,a\,a \wedge \forall i,\ f(\texttt{mark}\,a\,i) = \texttt{mark}\,a\,i\}$
+is a \texttt{Subgroup (Equiv.Perm (curve $a$))}; \texttt{automorphismGroup $R$ $a$} is its carrier type, so
+\texttt{Group (automorphismGroup $R$ $a$)} holds; \texttt{IsStable $R$ $a$ := Finite (automorphismGroup $R$ $a$)}.
+\end{definition}
+
+\begin{remark}[Isomorphism classes versus automorphism groups]
+An isomorphism class is a \emph{quotient} element (\texttt{coarsePoint}), whereas the automorphism group is the
+\emph{stabiliser} of a representative: \texttt{markedIso\_self\_iff}: \texttt{MarkedIso $R$ $a$ $a$ $\iff$ Nonempty (automorphismGroup $R$ $a$)}
+(the identity is always an automorphism, so no curve is ``rigid'' in the sense of having no
+self-isomorphism). Conjugation by a representing isomorphism gives maps
+\texttt{conjugate $R$ $h$ : automorphismGroup $R$ $a$ $\to$ automorphismGroup $R$ $b$} which are injective and
+surjective (\texttt{conjugate\_injective/surjective}; surjectivity because conjugation by $f^{-1}$ is an inverse),
+hence \texttt{IsStable.congr}: stability is a property of the isomorphism class. The representative is chosen
+classically with \texttt{Exists.choose}; independence of the choice is a statement for a later card.
+\end{remark}
+
+\begin{definition}[Deligne--Mumford coarse space]
+\texttt{MarkedRelation.restrict $R$ $S$} restricts a relation to a subset $S$; \texttt{DMcoarseSpace $R$ := Quotient (markedSetoid $(R$.restrict (stableSet $R$)))},
+the set of isomorphism classes of stable curves, with \texttt{DMcoarsePoint} and \texttt{DMcoarsePoint\_eq}.
+\texttt{Family $R$ $S$ := $S \to$ stableCurves $R$} (footnote~32: fibres are actual curves),
+\texttt{FamilyIso} is fibrewise \texttt{MarkedIso} (an equivalence relation, instance \texttt{familySetoid}), and
+\texttt{Family.coarse $R$ $f$ $s$ := DMcoarsePoint $R$ $(f\,s)$}.
+\end{definition}
+
+\begin{definition}[Orbifold local presentation, Def.~9.2.1 (iv) and footnote~31]
+\texttt{structure OrbifoldChart $R$}: a complex manifold $M$ ($\mathbb C$-charted, $C^\omega$), a finite group $\Gamma$
+with a \texttt{MulAction $\Gamma$ $M$} (\emph{not} assumed effective or free), a family \texttt{fibre : $M \to$ stableCurves $R$},
+a lift of the action to the curves (\texttt{lift : $\forall m\,\gamma$, MarkedIso $R$ (fibre $m$) (fibre $(\gamma \cdot m)$)}),
+and an injective map \texttt{classOf : Quotient (MulAction.orbitRel $\Gamma$ $M$) $\to$ DMcoarseSpace $R$} with
+\texttt{classOf $\lfloor m\rfloor$ = DMcoarsePoint (fibre $m$)}. \texttt{DMCoarseSpaceStatement $(g,n)$} is the
+\emph{proposition to be proved} that \texttt{DMcoarseSpace (markedRelation $(g,n)$)} carries a compact Hausdorff
+topology covered by open images of such charts. Nothing here is assumed.
+\end{definition}
+
+\begin{definition}[Interface for stable maps, Def.~9.1.2]
+\texttt{mapAutomorphismSubgroup $R$ $a$ $u$ := $\{f : \forall x,\ u(f\,x) = u\,x\} \le$ automorphismGroup $R$ $a$ and
+\texttt{IsStableMap $R$ $a$ $u$ := Finite $\_\_$}. No stability of the curve is imposed; \texttt{IsStableMap.of\_isStable}
+shows a stable curve makes every map from it stable, the converse being false.
+\end{definition}
+
+\section*{Implementation}
+\texttt{Impl/Full/DM/CurveIsomorphismClasses/Basic.lean}: the quotient API
+(\texttt{coarsePoint\_eq\_of\_markedIso}, \texttt{DMcoarsePoint\_surjective}), the identification
+\texttt{autToMarkedAut} (surjective; injective under \texttt{IsoLiftUniqueStatement}) and \texttt{isStable\_iff},
+the family API (\texttt{Family.coarse\_congr/pullback}, \texttt{FamilyIso.pullback/refl/symm/trans}, \texttt{familySetoid})
+and \texttt{IsStableMap.of\_isStable}.
+
+\end{document}

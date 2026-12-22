@@ -1,0 +1,84 @@
+\section*{EL04P. Linearized operators and removal of nodes}
+The interface checked by \texttt{Targets.EL04P} is in
+\texttt{ImplicitAtlas.Specs.Full.EL.LinearizedPerturbation}.
+The proofs below are in
+\texttt{ImplicitAtlas.Impl.Full.EL.LinearizedPerturbation.Reduction}.
+
+\paragraph{Splitting.}
+Fix the parameters in Pardon's Lemma B.5.1, pp.~144--145,
+(B.5.1)--(B.5.6), or Lemma C.5.1, pp.~174--175,
+(C.5.1)--(C.5.8). In projected real frames the local part is
+\[
+ P=\nabla^{0,1}+Z,\qquad
+ B_{\rm core}=\tfrac12(\Gamma_0+J\Gamma_1)+Z,\qquad
+ B_{\rm end}=\tfrac12(\Gamma_s+\kappa J\Gamma_t)+Z .
+\]
+Here $Z$ collects the projected local lower order terms, including
+torsion paired with $du_\alpha$, the derivative along the target of
+$\lambda(e_0)$, and the variable Hamiltonian contribution in (C.5.5).
+The Hamiltonian term before projection has the factor
+$2\,d(\operatorname{proj}_{S^1}A_y)\otimes\nabla_\xi X_H$.
+On the main ends the limiting orbit term stays in the reference operator.
+In particular, the entire coefficient $B$ need not vanish there.
+The data specify the resulting coefficients, leaving derivation of
+these coefficients from the geometric nonlinear section to the analytic
+construction. Theorems \texttt{connectionPart\_core} and
+\texttt{connectionPart\_end} identify the differences exactly.
+For the ordinary row, end equations pull back the output as a form via
+the full differential. On a bubble the filled-disc coefficient and
+operator must be smooth and agree after pullback on the punctured disc.
+Coefficient convergence on the strip alone would not supply this fact.
+
+\paragraph{Finite-dimensional directions and constraints.}
+The remaining terms in (B.5.3), (C.5.6) and (C.5.8) are
+\[
+ (v,b)\longmapsto \lambda(b)+
+ \sum_{i=1}^r d_{x_i}[\lambda(e_0)](-\operatorname{proj}_{TC_\alpha}v_i),
+ \qquad v_i=\xi(x_i),\quad b=\operatorname{proj}_E\xi .
+\]
+Each output is recorded on the compact part and extended by zero on
+ends taken beyond the cutoff. The linear map before composition with
+evaluations has finite-dimensional range by
+\texttt{finiteTermMap\_range}. The moving points are distinct in role
+from the fixed $D$ and $H$ marks. At the latter the source satisfies
+$\operatorname{ev}_{p_j}\xi\in T_j$ by \texttt{mem\_tangencySpace}.
+Both kinds of evaluation use a continuous representative near the mark.
+Take no $H$ indices in the setting of Appendix B.
+Node matching is a separate constraint on the normalized source.
+
+\paragraph{Analytic obligations.}
+The predicate \texttt{endDecay} tests the residual matrix at every
+admissible order and weight pair. It vanishes on the end or its jets
+through that order have bounds $C\exp(-\mu s)$ with $\mu$ strictly above
+the weight, in outward distance $s$. The cutoff eliminates the
+$\lambda$ terms at infinity. On a bubble, the derivative of a smooth map
+in cylindrical coordinates decays with the differential of the disc
+parameter. On a main end one must isolate the orbit limit before checking
+the decay of the remainders from $du_\alpha$ and $A_y$. Neither the
+angular coordinate itself nor an arbitrary bounded multiplier has the
+required decay. The intended compactness argument uses Rellich on
+truncations and small operator norm on tails. Translates
+$e^{-\delta n}g(s-n,t)$ of a nonzero compactly supported test field
+explain why boundedness alone would be insufficient.
+
+For (B.5.7)--(B.5.9), pp.~145--146, retain the main weight throughout
+as prescribed at the end of C.4. The theorem
+\texttt{nodalLifting\_iff\_representative} reduces lifting to exhibiting
+an ordinary representative whose pullback represents the specified
+weighted class. On each branch the continuous extension has defect
+supported at the node. With finite-dimensional terms moved to the right,
+\[
+ \langle\epsilon,\phi\rangle=
+ \langle\xi,P^*\phi\rangle-\langle\eta,\phi\rangle,\qquad
+ |\langle\epsilon,\phi\rangle|\le C\|\phi\|_{W^{1,1}} .
+\]
+The planned application of EL04L rules out point masses and their
+derivatives under this bound in dimension two, then uses interior
+elliptic regularity. The theorem \texttt{NodalLifting.unique\_lift}
+uses commutation and injectivity to recover the equation downstairs
+and uniqueness for the prescribed weighted class.
+\texttt{LinearizedPerturbationAnalysis} states the remaining compactness
+and lifting problems. In EL04 these feed compact perturbation stability
+and the kernel/cokernel comparison, together with finite-dimensional
+extension and finite-codimension restriction. No Fredholm property,
+compactness or lifting is assumed as a field.

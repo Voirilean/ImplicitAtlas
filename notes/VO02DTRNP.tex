@@ -1,0 +1,34 @@
+\section*{VO02DTRNP: changing the first chart of a local product}
+The declaration \texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.crossLeftHomeomorph}
+in \texttt{ImplicitAtlas.Impl.Full.GA.BoundaryExact.EdgePointCross} proves the
+example in \texttt{Targets.VO02DTRNP}. We use Pardon's signed Eilenberg--Zilber
+subdivision of relative singular chains (Remark 4.2.2, p.~35) and the
+local homology interpretation of the orientation line (Definition A.6.2,
+p.~126). The second factor, the normal direction, remains on the right.
+
+For a map of pairs $f:(U,A)\to(V,C)$ and $(N,B)$ fixed, the relative
+projection $\pi$ satisfies $f_\#\pi(r\sigma)=\pi(r(f\circ\sigma))$ by
+the cokernel square (\texttt{mapGenerator}). Relative chains are generated
+by such images: lift through the surjective projection and induct on
+finite sums of singletons (\texttt{relativeInduction}). On generators
+$r\sigma,s\tau$ each lattice path $P$ contributes the coefficient
+$rs(-1)^{\operatorname{inv}(P)}$. Its simplex is obtained by composing
+$\sigma\times\tau$ with the affine simplex of $P$. Applying
+$f\times\mathrm{id}$ therefore changes just $\sigma$ to $f\circ\sigma$,
+leaving every coefficient unchanged. Bilinearity twice gives
+\[
+ (f\times\mathrm{id})_\#(a\times b)=(f_\#a)\times b
+\]
+in the quotient relative to $(C\times N)\cup(V\times B)$
+(\texttt{mapShuffle}). This argument includes degree zero in either factor.
+
+Use the stipulated Leibniz law to take the shuffle of cycle representatives.
+Naturality of cycle inclusion and its injectivity give \texttt{mapShuffleCycle}.
+For $A=U\setminus\{y\}$ and $B=N\setminus\{z\}$ the product subset is
+exactly $(U\times N)\setminus\{(y,z)\}$. The two equality transports commute
+with the induced map by equality elimination (\texttt{mapCast}). Taking
+$f=e$ a homeomorphism, lift both classes through the homology projections
+and apply naturality of these projections. This proves
+$(e\times\mathrm{id})_*(a\times b)=(e_*a)\times b$.
+Neither the general shuffle naturality statement nor its local homology
+counterpart is assumed.

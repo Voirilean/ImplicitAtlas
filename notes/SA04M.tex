@@ -1,0 +1,33 @@
+\section{SA04M. Boundary naturality on a single nerve}
+For Pardon, Definitions A.9.9 and A.9.11, pp.~132--133, formula
+(A.9.9), the transition maps are induced by maps of closed-cover nerves.
+This step takes place before the derived inverse limit.  Order the vertices
+of each nerve to choose oriented generators.  For an arbitrary map of nerves
+$g$ and a simplex $T$, the image of $[T]$ is zero if two vertices coincide
+under $g$, and otherwise is $\epsilon(g,T)[gT]$, where $\epsilon$ is
+the sign of reordering the image vertices.
+
+Let $|T|=p+2$, $|U|=p+1$.  Write $d_T(v)$ for $(-1)$ raised to the
+number of vertices strictly below $v$ in $T$.  The coefficient of $[U]$
+in $g_*\partial[T]$ is the image in the commutative ring $R$ of
+\[
+  \sum_{\substack{v\in T\\g(T\setminus\{v\})=U}}
+  d_T(v)\epsilon(g,T\setminus\{v\}).
+\]
+The cardinality of $U$ forces injectivity on each contributing face.
+By \texttt{pullSign\_face} in \texttt{ImplicitAtlas.Impl.Full.SA.PullFaces},
+this integer vanishes when $g$ is noninjective on $T$.  Indeed, either no
+face contributes, or precisely the two deletions in a single colliding pair
+contribute opposite signs.  In the injective case the same identity
+rewrites it as
+\[
+  \epsilon(g,T)
+  \sum_{\substack{b\in gT\\gT\setminus\{b\}=U}}d_{gT}(b).
+\]
+These are precisely the coefficients of $\partial g_*[T]$.  No division
+by two or order preservation is used.  Linearity gives the result on the
+whole direct sum, including $p=0$.
+The check in \texttt{Targets.SA04M} uses \texttt{nerveMap\_boundary}
+from \texttt{ImplicitAtlas.Impl.Full.SA.NerveBoundaryMap}, with operators
+from \texttt{ImplicitAtlas.Specs.Full.SA.NerveOperators}.  This statement
+does not require compactness, since it concerns only one nerve map.

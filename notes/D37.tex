@@ -1,0 +1,32 @@
+\section*{D37. Footprints at the two endpoints}
+We use J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, \S 2.3.4, (2.3.3)--(2.3.5),
+(2.3.13), (2.3.16) (pp.~21--22), and Definition 3.1.1 (pp.~31--32).
+In \texttt{ImplicitAtlas.Specs.TwoChartFootprints} the labels
+$\alpha,\beta$ are respectively \texttt{false}, \texttt{true}. Put
+$J=\{\alpha,\beta\}$, $I=\{i\}$ and let $j$ be the other label.
+The continuous coordinates \texttt{pairCoord} and \texttt{outerCoord}
+are $s_i$ on $X_J$ and $X_I$, respectively.
+
+\paragraph{Domain and image.}
+Since $J\setminus I=\{j\}$, the equation $s_j(z)=0$ is precisely
+the vanishing condition for the footprint map $\psi_{IJ}$
+(\texttt{pairZero\_eq}). The covering groups are trivial, so compatibility
+axiom (v) supplies the homeomorphism
+\[
+  \{z\in X_J\mid s_j(z)=0\}\ \xrightarrow{\;\psi_{IJ}\;}\ U_{IJ}.
+\]
+The change of domain in \texttt{pairFootprint} fixes each underlying point.
+Composing with the inclusion of the open set $U_{IJ}$ into $X_I$ gives
+\texttt{pairLeg}. Its graph lies in the given footprint relation
+(\texttt{pairLeg\_foot}), and it is an open embedding
+(\texttt{pairLeg\_open}). Compatibility axiom (ii) then gives
+$s_i(\psi_{IJ}(z))=s_i(z)$ (\texttt{outerCoord\_pairLeg}).
+These are the coordinates and embedding checked in \texttt{Targets.D37}.
+
+\paragraph{Scope.}
+At $t=1$ the retained coordinate is $\alpha$, and at $t=0$ it is $\beta$.
+The free factors $E_\beta$ on the right and $E_\alpha$ on the left in
+(2.3.13) and (2.3.16) will be adjoined in D38. No global manifold
+structure on $X_J$, transversality everywhere, or cohomology
+comparison is used here.

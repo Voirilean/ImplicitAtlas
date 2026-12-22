@@ -1,0 +1,128 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{EL05H -- Pardon C.13.2, (C.13.5), (C.13.21)--(C.13.24): Floer--Hofer kernel gluing and coherent orientations}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, \emph{The Aiken compactification}, arXiv:1309.2370v6, printed pp.~192--194 (C.13.2 and (C.13.5)) and
+pp.~197--199 (the diagram (C.13.19), (C.13.21) and the comparison maps (C.13.22)--(C.13.24)).
+The construction is quoted from Floer--Hofer [FH93]: remark after Theorem~2 (triviality of the orientation bundle
+over the space of data for fixed $p,q$ and homotopy class), Proposition~9 (the kernel pregluing and the
+$L^2$-orthogonal projection) and Theorem~10 (associativity).  File: \texttt{src/ImplicitAtlas/Specs/Full/EL/FloerHoferOrientation.lean},
+namespace \texttt{ImplicitAtlas.Full.EL}.  The whole card is a \emph{statement}: the transparent definition
+\[
+\texttt{FloerHoferAnalysis~:~Prop}
+\]
+is the conjunction of all propositions listed in \S3; no existence is assumed as a field of a structure and no
+absolute orientation of $o_{p,q}$ is chosen.
+
+\section*{Conventions and hypotheses (record)}
+\begin{itemize}
+\item Ends: datum \texttt{FloerModelledDatum T p q k δ} has positive end $p$ and negative end $q$ (shared
+convention of the project, correcting the first/last sentence of p.~192); (C.13.5) is written
+$o_{p,q}\otimes o_{q,r}\to o_{p,r}$ with the positive side $(p,q)$ first, as on p.~193.
+\item \texttt{FloerModelledDatum} = a \texttt{FloerStage} (representative $u$, path of data, support cutoff $R$) together
+with complete normed models $W$, $Y$, a linearized operator \texttt{op : W →L[ℝ] Y} with
+\texttt{IsFloerLinearization} (EL05G) and the Fredholm condition.  The Fredholm condition is a \emph{field}
+because it is a theorem of EL05G (\texttt{FloerLinearizationAnalysis.fredholm}), not of this card; it is not a
+conclusion of this card.
+\item \texttt{orientation m := fredholmOrientation m.op}: the Fredholm orientation line of \texttt{FredholmLine}
+(determinant real line, integer orientation lattice).  This is $o_{D_{\mathrm{Floer}}}$ of p.~192.
+\item Quantification is over the original objects: stages, maps (\texttt{floerRelativeClass m.stage.map} is the
+relative homotopy class of EL05GH), models and operators.  No arbitrary equivalence, empty type or abstract
+predicate replaces a construction: every map that enters a statement is fixed on elements or on representatives.
+\end{itemize}
+
+\section*{Definitions and the propositions they support}
+\subsection*{C.13.2, first half: actual transport and the common line (p.~192--193)}
+\begin{itemize}
+\item \texttt{conjugated D e f := f ∘ D ∘ e⁻¹}; \texttt{Conjugation D e f} carries the kernel and cokernel
+pushes \emph{fixed on elements} (\texttt{ker\_apply}, \texttt{coker\_apply}) and the Fredholm condition of the
+conjugate.  \texttt{Conjugation.orientation} is \texttt{DetFrame.transport} on determinant lines, i.e. the
+canonical comparison $o_D \cong o_{fDe^{-1}}$.
+\item \texttt{FloerTransport m m'}: a common complete model, entries/exits of both data, conjugations at both
+ends and an actual \texttt{Path} of Fredholm operators in \texttt{Locus W Y}.  \texttt{FloerTransport.orientation h :=
+conj.orientation ⬝ pathTransport h path ⬝ conj'.orientation⁻¹} uses the path lifting of \texttt{FredholmLine}.
+Theorem \texttt{orientation\_indep}: the transported isomorphism does not depend on the lifting (\texttt{carries\_unique}).
+\item \texttt{FloerOrientationLocalSystem} (conclusion): for every base datum and every datum with the same
+relative class there is a \emph{unique} isomorphism $m.orientation \to base.orientation$ carried by an actual
+transport.  This is the statement of [FH93] quoted on p.~193: for fixed $p,q$ and homotopy class a well-defined
+line $o_{p,q}$, canonically isomorphic to $o_{D}$ for every choice of data.  Uniqueness is the comparison; the
+base point is arbitrary, so no absolute orientation is selected.
+\item \texttt{FloerOrientationCoherent} (conclusion): concatenated transports exist, so the comparisons compose.
+\item \texttt{FloerConjugationFrameIndependent} (conclusion): \texttt{Conjugation.orientation} does not depend on the
+frames used to define it.
+\end{itemize}
+
+\subsection*{(C.13.5) and the diagram (C.13.21): concrete gluing data (p.~193, p.~197--198)}
+\begin{itemize}
+\item Legality: \texttt{m₁.stage.path.matches m₂.stage.path} (EL05GH: the negative end of the first is the positive
+end of the second).  \texttt{FloerGluingDiagram m₁ m₂} fixes: the glued datum (\texttt{gluedClass}: its relative class
+is \texttt{composeFloerClass} of the two classes), source and target models for all three operators
+(\texttt{IsFloerLinearizationOn}), the metric on the model of the target and the \emph{actual} $L^2$ inner product:
+\texttt{inner} is defined on a submodule \texttt{L2Sub} containing the range of the pregluing, and
+\texttt{inner\_l2} says that on representatives it is the integral $\int \langle \xi(y),\zeta(y)\rangle\,dy$
+whenever that integral converges (kernel elements and preglued sections decay, so this is where Pardon's
+$L^2$--projection lives; continuity on the whole weighted space is not claimed).
+\item The kernel pregluing \texttt{preglue : m₁.W × m₂.W →ₗ glued.W} is described on representatives
+(\texttt{preglue\_rep}): translate the two halves by \texttt{shift}, cut off with $c_1,c_2$ (\texttt{FloerCutoffs}) and
+add.  This is the ``natural kernel pregluing map'' of p.~193 and $\kappa\mapsto\kappa_{0|\alpha}\mapsto\mathrm{glue}$
+of (C.13.19).
+\item \texttt{FloerStabilization d}: finite--dimensional pieces $L_1:F_1\to Y_1$, $L_2:F_2\to Y_2$ making the two
+stabilized operators surjective (\texttt{surj₁}, \texttt{surj₂}), the glued piece $L_3$ on $F_1\oplus F_2$
+(\texttt{e} is the canonical sum, fixed on indices) which is \texttt{away} from the ends and obtained by gluing
+$L_1,L_2$ on representatives (\texttt{Λ\_glued}) -- this is the auxiliary $(F,\Lambda)$ of (C.13.21).
+\item \texttt{proj} is the orthogonal projection onto $\ker(\Lambda_3\oplus D_3)$ for the inner product
+\texttt{innerF ⊕ inner}: \texttt{proj\_mem} and \texttt{proj\_ortho} say exactly this.  \texttt{preglueKernel} is the pregluing of
+kernel elements of the stabilized operators.  Invertibility of \texttt{proj ∘ preglueKernel} at a sufficiently long neck is the
+\emph{conclusion} \texttt{S.Glued κ}; it is never demanded of an arbitrary linear pregluing.
+\item \texttt{FloerGluingFormula d S κ Φ}: the even isomorphism $\Phi:o_{p,q}\otimes o_{q,r}\to o_{p,r}$ is characterized
+through stabilization elimination (\texttt{stabilizationScalar D L k f := (stabilizationChart D L h hs).trans (DetFrame.coord k f) :
+determinantModel D ≃ₗ[ℝ] ℝ}) and the signed interchange: with pushed frames (\texttt{joinedFrame}, no sign), writing
+$\sigma_i(x)$ for the integer orientation functional $x$ of \texttt{fredholmOrientation} evaluated on the unit vector
+$(\texttt{stabilizationScalar}\,\cdots)^{-1}(1)$ of the joined frame of the $i$-th operator,
+\[
+\sigma_3\big(\Phi(x_1\otimes x_2)\big)=(-1)^{\,n_1\dim K_2}\,\sigma_1(x_1)\,\sigma_2(x_2),
+\]
+the Koszul sign for interchanging the auxiliary piece of the first operator (dimension $n_1$) with the kernel
+piece of the second (dimension $\dim K_2$).  Since elements $x_1\otimes x_2$ generate, the formula determines
+$\Phi$ uniquely (\texttt{∃! Φ} in \texttt{FloerGluingExistence}).
+\item Conclusions: \texttt{FloerGluingExistence} (long-neck glued datum, stabilization, invertible projected
+pregluing and unique $\Phi$), \texttt{FloerGluingNatural} (independence of the auxiliary data, of the paths and of
+the representatives: naturality under actual transports of the three data), \texttt{FloerGluingAssociative} (the two
+triple gluings agree after an actual transport $t$ from the right-then-left glued datum to the left-then-right one,
+$\Phi_\ell(\Phi(x_1\otimes x_2)\otimes x_3)=t.orientation\,h\,(\Phi_r(x_1\otimes\Phi'(x_2\otimes x_3)))$ -- ``natural associative'' of
+[FH93, Thm.~10]).
+\end{itemize}
+
+\subsection*{(C.13.22)--(C.13.24): comparison criteria for AN08 (p.~198--199)}
+Pardon compares (C.13.22) $\mathrm{proj}_{T}\circ\mathrm{glue}$, (C.13.23) $\mathrm{proj}_{L^2}\circ\mathrm{glue}$
+and (C.13.24) $\mathrm{proj}_{L^2}\circ\mathrm{glue}'$ (the Floer--Hofer map): the difference of (C.13.23) and (C.13.22) is
+$\mathrm{proj}_{L^2}\circ Q\circ(\Lambda\oplus D)\circ\mathrm{glue}$ (small by Lemma C.7.4), and
+$\|\mathrm{glue}-\mathrm{glue}'\|$ is small by exponential decay.  \texttt{FloerComparisonCriteria} is the abstract
+criterion these estimates feed:
+\begin{enumerate}
+\item two kernel isomorphisms joined by a continuous family of bijective maps induce the same
+\texttt{orientationTransport};
+\item if $\|g^{-1}(f-g)\|<1$ such a family exists.
+\end{enumerate}
+The boundary maps, the right inverses $Q$, $T$ and the estimates are left to AN08.
+
+\section*{Follow-up hooks and unproven work}
+\begin{itemize}
+\item \texttt{FredholmAnalysis} (parent) conjoins \texttt{FloerHoferAnalysis} directly.
+\item AN08 obtains $o_{p,q}$ as a common line by choosing a base datum and using the unique carried isomorphism of
+\texttt{FloerOrientationLocalSystem}; the gluing map is the unique $\Phi$ of \texttt{FloerGluingExistence}, compared to its own
+construction through \texttt{FloerGluingFormula} and \texttt{FloerComparisonCriteria}.
+\item To be proved: all seven conjuncts.  The sign convention of \texttt{FloerGluingFormula} must be checked against
+\texttt{IntegralSumFormula} (direct sum) and against \texttt{FloerGluingAssociative}; the associativity conjunct is the
+test that pins the sign.
+\item Not in this card: the neck-length uniformity (``for all sufficiently long necks'') requires a neck-length
+family of glued maps, which the mainline \texttt{FloerCylinderMap.glue} (EL05GH) does not provide; the long-neck
+representative is existentially quantified and all other representatives are reached through actual transports.
+\item The concatenated transport of \texttt{FloerOrientationCoherent} must be built from trivializations along a path of
+data (\texttt{FloerTrivialization} of EL05G); bridges with different common models are not composable without it.
+\end{itemize}
+\end{document}

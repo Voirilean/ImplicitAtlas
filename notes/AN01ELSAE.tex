@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\blockEnd}{\operatorname{blockEnd}}
+\newcommand{\negPt}{\operatorname{negPoint}}
+\newcommand{\posPt}{\operatorname{posPoint}}
+\newcommand{\main}{\operatorname{main}}
+\newcommand{\leftCopy}{\operatorname{leftCopy}}
+\newcommand{\rightCopy}{\operatorname{rightCopy}}
+\title{AN01ELSAE --- Pardon C.1.3--C.1.4: distinct ends of a block of sub--curves\\
+and extra marks avoiding the endpoints}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Setting}
+Let $T$ be a Floer cylinder tree, $D$ a cylinder deformation, $\alpha$ gluing parameters,
+$F$ a Morse deformation and $r$ a block of components of the stratified path
+(\texttt{Fin st.blocks}). Following the public interface
+(\texttt{ImplicitAtlas.Specs.Full.AN.Floer.SubcurvePieces}) the two ends of the block are
+\[
+  \blockEnd_T(r,0)=\negPt_T(\operatorname{firstPiece}(r)),\qquad
+  \blockEnd_T(r,1)=\posPt_T(\operatorname{lastPiece}(r)),
+\]
+where $\operatorname{firstPiece}(r)=\langle(\mathrm{cut}\,r)_{r.\mathrm{castSucc}},\_\rangle$ and
+$\operatorname{lastPiece}(r)=\langle(\mathrm{cut}\,r)_{r.\mathrm{succ}}-1,\_\rangle$. The block end class is the
+class of $\blockEnd_T(r,s)$ in the glued source
+$F.\operatorname{blockEndClass}(D,\alpha,r,s)=\overline{\langle \blockEnd_T(r,s),\,\text{kept}\rangle}$.
+
+This card proves only the two geometric separation lemmas of Pardon, Def.~10.3.2(iii)--(v)
+(p.~104), Appendix C.1.3 (pp.~166--167, incl.\ footnote~52) and C.1.4 (p.~168). No general
+position, no distinctness of marks with different $\beta$, no shrinking, stability or gluing
+existence is used. The hypotheses $\mathrm{hb}:D.\operatorname{BubbleMatching}\alpha$ and
+$\mathrm{hf}:D.\operatorname{GluingFibres}\alpha$ are the lemmas proved in the sibling cards
+B and F of the same DAG and are used as black boxes through
+\[
+  \mathrm{hf}.\mathrm{eq\_iff}:\quad
+  \overline{x}=\overline{y}\iff x_{\bullet}=y_{\bullet}\ \lor\ D.\operatorname{Partner}\,\alpha\,x_{\bullet}\,y_{\bullet},
+\qquad
+  \mathrm{hb}.\mathrm{inside}:\quad D.\operatorname{BubblePartner}\,\alpha\,x\,y\Rightarrow\exists e,\ x\in\operatorname{bubbleDisk}(e),
+\]
+together with $D.\operatorname{partner\_iff}$ (a partner is a bubble pair or a main pair).
+
+\section*{Auxiliary separation facts (all in \texttt{FloerMorseDeformation})}
+\begin{lemma}[ends avoid bubble disks]\label{lem:away}
+For every $i$ and every bubble end $e$, $\negPt_T(i)\notin\operatorname{bubbleDisk}(e)$ and
+$\posPt_T(i)\notin\operatorname{bubbleDisk}(e)$. This is exactly the field $D.\operatorname{away}$ applied to
+$x=\negEnd(i)$ (resp.\ $x=\posEnd(i)$), both of which lie in $\operatorname{mainEnd}(D.N,i)$.
+\end{lemma}
+
+\begin{lemma}[ends are not retained]\label{lem:retained}
+$\negEnd(i)\notin T.\operatorname{retainedDomain}(D,\alpha,\main(i))$ and likewise for $\posEnd(i)$.
+Indeed the retained domain is contained in the glued domain, hence in
+$\operatorname{cylinderDomain}(\main,\negEnd,\posEnd,\operatorname{pieceOf}(\main(i)),\main(i))$, and by
+$T.\operatorname{pieceOf}(\main(i))=i$ and \texttt{mem\_cylinderDomain\_iff} this membership is equivalent to
+$(\main(i),x)\in T.\operatorname{puncturedNorm}(i)=T.\operatorname{PieceNorm}(i)\setminus\{\negPt_T(i),\posPt_T(i)\}$,
+which fails for $x\in\{\negEnd(i),\posEnd(i)\}$.
+\end{lemma}
+
+\begin{lemma}[negative end $\ne$ positive end]\label{lem:negeqpos}
+$\negPt_T(i)\neq\posPt_T(j)$ for all $i,j$: the first components give $\main(i)=\main(j)$, hence $i=j$ by
+$T.\operatorname{main\_injective}$, and then $\negEnd(i)=\posEnd(i)$ contradicts $T.\operatorname{negEnd\_ne\_posEnd}$.
+\end{lemma}
+
+\begin{lemma}[smooth points are not ends]\label{lem:smooth}
+If $q$ is a smooth point, $q\neq\negPt_T(i)$ and $q\neq\posPt_T(i)$: by definition
+$\texttt{IsSmoothPoint}\,q$ means $q\in T.\operatorname{puncturedNorm}(\operatorname{pieceOf}(q.1))$, and after
+$q=\negPt_T(i)$ this is $T.\operatorname{puncturedNorm}(i)$, which excludes the two marked points.
+\end{lemma}
+
+\begin{lemma}[shape of a block]\label{lem:order}
+$\operatorname{firstPiece}(r)\le\operatorname{lastPiece}(r)$, because
+$F.\operatorname{cut\_lt}(r)$ gives $(\mathrm{cut}\,r)_{r.\mathrm{castSucc}}<(\mathrm{cut}\,r)_{r.\mathrm{succ}}$ and the
+last piece drops~$1$. Also $\leftCopy(j)<\rightCopy(j)$ since $\leftCopy(j)=\langle j,\_\rangle$ and
+$\rightCopy(j)=\langle j+1,\_\rangle$.
+\end{lemma}
+
+Lemmas~\ref{lem:away} and~\ref{lem:smooth} are transported to block ends through
+\texttt{blockEnd\_not\_mem\_bubbleDisk}, \texttt{blockEnd\_not\_retained},
+\texttt{blockEnd\_eq} (a block end is $\negPt_T(i)$ or $\posPt_T(i)$ for some $i$) and
+\texttt{blockEnd\_ne\_smooth}.
+
+\section*{Pairings avoid block ends}
+Recall from the interface
+\[
+  \operatorname{mainPair}(x,z)\iff
+  \begin{cases}
+    \exists i,\ \alpha.\main(i)=0\land x=\posPt_T(\leftCopy i)\land z=\negPt_T(\rightCopy i),\quad\text{or}\\
+    \exists i,\ x.1=\main(\leftCopy i)\land z.1=\main(\rightCopy i)\land x.2\in\operatorname{retained}(x.1)\land z.2\in\operatorname{retained}(z.1)\land\cdots
+  \end{cases}
+\]
+and $\operatorname{MainPartner}(x,z)=\operatorname{mainPair}(x,z)\lor\operatorname{mainPair}(z,x)$,
+$\operatorname{BubblePartner}(x,y)=\operatorname{bubblePair}(x,y)\lor\operatorname{bubblePair}(y,x)$.
+
+\begin{lemma}[bubble partners]\label{lem:bub}
+If $x$ is a marked end then $x$ has no bubble partner: $\mathrm{hb}.\mathrm{inside}$ would put $x$ into a bubble
+disk, contradicting Lemma~\ref{lem:away} (\texttt{bubblePartner\_not\_end}).
+\end{lemma}
+
+\begin{lemma}[main partners with a smooth point]\label{lem:mainSmooth}
+If $q$ is smooth and $x$ a marked end, $\neg\operatorname{MainPartner}(q,x)$
+(\texttt{mainPartner\_not\_end}). At $\alpha.\main(i)=0$ the smooth point $q$ would be a marked end of the
+piece $\leftCopy i$ or $\rightCopy i$, against Lemma~\ref{lem:smooth}; at $\alpha.\main(i)>0$ the end $x$ would
+be retained, against Lemma~\ref{lem:retained}.
+\end{lemma}
+
+\begin{lemma}[main partners between the two block ends]\label{lem:mainEnds}
+$\neg\operatorname{MainPartner}(\blockEnd_T(r,0),\blockEnd_T(r,1))$ (\texttt{mainPartner\_not\_blockEnds}). Write
+$a=\operatorname{firstPiece}(r)$, $b=\operatorname{lastPiece}(r)$, so $a\le b$.
+\begin{enumerate}
+\item $\operatorname{mainPair}(\negPt(a),\posPt(b))$ at $\alpha.\main(j)=0$ forces $\negPt(a)=\posPt(\leftCopy j)$: Lemma~\ref{lem:negeqpos}.
+\item $\operatorname{mainPair}(\negPt(a),\posPt(b))$ at $\alpha.\main(j)>0$ forces $\negEnd(a)$ retained: Lemma~\ref{lem:retained}.
+\item $\operatorname{mainPair}(\posPt(b),\negPt(a))$ at $\alpha.\main(j)=0$ forces $b=\leftCopy(j)$ and $a=\rightCopy(j)$ (by
+  $T.\operatorname{main\_injective}$), so $a\le b$ reads $\rightCopy(j)\le\leftCopy(j)$, contradicting Lemma~\ref{lem:order}. This is
+  the statement that the two ends of a block can never be the same pair of adjacent negative/positive ends, because the
+  neck would run backwards across the block.
+\item $\operatorname{mainPair}(\posPt(b),\negPt(a))$ at $\alpha.\main(j)>0$ forces $\posEnd(b)$ retained: Lemma~\ref{lem:retained}.
+\end{enumerate}
+In particular the two ends of a block cannot be identified by a main pairing even when $a=b$ (a block consisting of a
+single piece): then cases 1 and 4 apply.
+\end{lemma}
+
+\section*{Main results}
+
+\begin{theorem}[C.1.3: the two ends of a block are distinct, \texttt{blockEndClass\_zero\_ne\_one}]
+For $\alpha.\main\in F.\operatorname{breakParams}$, $\mathrm{hb}$ and $\mathrm{hf}$,
+\[
+  F.\operatorname{blockEndClass}(D,\alpha,r,0)\neq F.\operatorname{blockEndClass}(D,\alpha,r,1).
+\]
+\end{theorem}
+\begin{proof}
+Assume equality in the quotient. By $\mathrm{hf}.\mathrm{eq\_iff}$ either the representatives coincide,
+$\negPt(a)=\posPt(b)$, or they are partners. If $\negPt(a)=\posPt(b)$ then $\main(a)=\main(b)$, so $a=b$; but then
+$\negEnd(a)=\posEnd(b)=\posEnd(a)$, contradicting $T.\operatorname{negEnd\_ne\_posEnd}(a)$ (the case $a<b$ alone is
+already impossible, and $a\le b$ leaves only $a=b$). If they are partners, $D.\operatorname{partner\_iff}$ gives a bubble
+partner (excluded by Lemma~\ref{lem:bub}) or a main partner (excluded by Lemma~\ref{lem:mainEnds}).
+\end{proof}
+
+\begin{theorem}[Def.~10.3.2(iii), \texttt{blockEndClass\_injective}]
+Under the same hypotheses the map $s\mapsto F.\operatorname{blockEndClass}(D,\alpha,r,s)$ on $\mathrm{Fin}(2)$ is injective.
+\end{theorem}
+\begin{proof}
+Case analysis on $s,s'\in\mathrm{Fin}(2)$; the two off--diagonal cases are Theorem~C.1.3 and its symmetric.
+\end{proof}
+
+\begin{theorem}[C.1.4 / Def.~10.3.2(iv)--(v), \texttt{smooth\_ne\_blockEndClass}]
+Under the same hypotheses, for a smooth extra mark $q$ with $D.\operatorname{Kept}(\alpha,q)$ and any $s\in\mathrm{Fin}(2)$,
+\[
+  \overline{\langle q,\text{kept}\rangle}\neq F.\operatorname{blockEndClass}(D,\alpha,r,s).
+\]
+\end{theorem}
+\begin{proof}
+Assume equality. By $\mathrm{hf}.\mathrm{eq\_iff}$ either $q=\blockEnd_T(r,s)$, which contradicts
+\texttt{blockEnd\_ne\_smooth} (Lemma~\ref{lem:smooth} through \texttt{blockEnd\_eq}), or $q$ and the block end are
+partners. A bubble partner puts the block end into a bubble disk
+(\texttt{blockEnd\_not\_mem\_bubbleDisk}, Lemma~\ref{lem:away}); a main partner is excluded by Lemma~\ref{lem:mainSmooth}.
+\end{proof}
+
+\section*{Remarks on the formalisation}
+\begin{itemize}
+\item All auxiliary lemmas are stated inside \texttt{FloerMorseDeformation} with the same section variables as the public
+  interface, so that the two target theorems have exactly the binder order of
+  \texttt{src/Targets/AN01ELSAE.lean}: $D,\alpha,F,\mathrm{ha},\mathrm{hb},\mathrm{hf},r$ (and $s,q,\mathrm{hk},\mathrm{hq}$).
+\item The block end at $s=0$ (resp.\ $s=1$) is reduced by \texttt{blockEnd\_zero/one}; the retained domain is handled through
+  $x\in\operatorname{retainedDomain}\Rightarrow x\in\operatorname{cylinderDomain}$ and \texttt{mem\_cylinderDomain\_iff}, never by
+  unfolding $\operatorname{retainedDomain}$ itself, so the glue--length inequalities play no role here.
+\item Nothing in this card assumes that marks with different $\beta$ are distinct, that the extra mark is in general
+  position, or that the analytic gluing exists; these belong to other cards of the DAG.
+\end{itemize}
+\end{document}

@@ -1,0 +1,35 @@
+\section*{FA02DPI: Two disjoint products}
+The declaration \texttt{FModule.elemStep\_prod\_disjoint} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiamond.ProdProd.Disjoint.Main}
+is checked by \texttt{Targets.FA02DPI} via \texttt{verify\_FA02DPI}.
+We use Pardon, arXiv:1309.2370v6, pp.~53--54,
+Definitions 7.1.4 and 7.1.7, especially (7.1.1) and (7.1.3)--(7.1.6).
+
+Let $i+1<j$ be the initial slots, numbered from zero.  The two pairs
+$(i,i+1)$ and $(j,j+1)$ are disjoint.  Contracting the first pair
+moves the second to slot $j-1$, while contracting the second leaves
+the first at $i$.  This argument uses the indices in (7.1.4), whose
+values may coincide.  In particular it applies to zero-dimensional
+factors as well.
+
+Write $T$ for the left-associated tensor with a leading unit.
+The lemma \texttt{elemStep\_prod} expresses each step as a regrouping
+followed by a tensor of component maps.  On each path,
+\texttt{Disjoint.pair\_natural} moves the first family of maps past the
+second regrouping.  Then \texttt{tensorFamMap\_comp} puts the two
+families together.  Denote the resulting maps by
+$R_k:T(X)\to T(Y_k)$ and $T(f_k):T(Y_k)\to T(Z)$ for $k=1,2$.
+
+The lemma \texttt{Disjoint.pair\_reassociate} gives an equality
+$H:Y_1=Y_2$ and $T(H)\circ R_1=R_2$, where $T(H)$ denotes transport.
+For each slot $s$, \texttt{Disjoint.product\_components} gives
+$f_1(s)=f_2(s)\circ H_s$, with $H_s$ the corresponding transport.
+The two multiplication slots use the actual cut and intermediate
+generator of (7.1.1) and (7.1.5), even when distinct faces coincide.
+Functoriality and \texttt{tensorFamMap\_eqToHom} therefore give
+\[
+  T(f_1)\circ R_1=T(f_2)\circ T(H)\circ R_1=T(f_2)\circ R_2 .
+\]
+The word stays in its original order throughout.  No braiding or
+strictness is needed.  This proves the disjoint square for a given
+common target, leaving the general order-independence problem separate.

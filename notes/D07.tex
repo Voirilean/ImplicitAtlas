@@ -1,0 +1,63 @@
+\section*{D07. Complexes on compact subsets}
+
+\paragraph{Conventions and restrictions.}
+We follow J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, Appendix A,
+Conventions A.0.1--2 and A.2.1, Definitions A.1.1--2, A.2.5 and A.5.1
+(pp.~113--117, 124).  Let $X$ be locally compact Hausdorff.
+In \texttt{ImplicitAtlas.Specs.KPresheaf}, \texttt{KSet} includes every
+compact subset of $X$, even the empty one.  A \texttt{KPresheaf} assigns
+a cochain complex of rational vector spaces $F(K)$ to each such $K$.
+For $M\subseteq L\subseteq K$, the restriction cochain maps satisfy
+$r_{KK}=1$ and $r_{LM}r_{KL}=r_{KM}$. The stalk at $x$ is $F(\{x\})$.
+In integer degree $i$, \texttt{vanishes} says that every cocycle is
+a coboundary, i.e.\ $\ker d^i=\operatorname{im}d^{i-1}$.
+
+\paragraph{Homotopy descent.}
+The predicate \texttt{isHomotopyKSheaf} joins the three tests of A.2.5.
+The first requires acyclicity of $F(\varnothing)$. For the second,
+write $U=A\cup B$ and $I=A\cap B$ for compact $A,B$.
+The total complex in \texttt{mvDescent} has terms
+\[
+ T^n = F^n(U)\oplus F^{n-1}(A)\oplus F^{n-1}(B)\oplus F^{n-2}(I)
+\]
+and differential
+\[
+ D(z,a,b,t)=(dz,\ r_{UA}z-da,\ r_{UB}z-db,\ r_{AI}a-r_{BI}b+dt).
+\]
+The internal signs are $+,-,+$ by column. They cancel mixed terms
+since restrictions commute with $d$. The remaining horizontal composite
+is zero because both paths from $U$ to $I$ give $r_{UI}$.
+The test asks for a preimage in $T^{n-1}$ of every element of $\ker D^n$.
+
+\paragraph{Continuity on compacts.}
+For the third test, order the compact neighbourhoods $L$ of $K$ by
+shrinking, so $K\subseteq\operatorname{int} L$. Intersections give
+common refinements. In a locally compact Hausdorff space, each point
+of $K$ has an open neighbourhood whose compact closure is contained
+in a prescribed open neighbourhood of $K$. Taking a finite subcover
+and its union $V$ gives a compact $\overline V$ in that open set.
+In particular these closures are cofinal, by taking the prescribed
+open set to be $\operatorname{int} L$. Thus one can evaluate the
+comparison map in (hShK3) on compact neighbourhoods.
+Filtered colimits of rational vector spaces are exact, hence commute
+with cohomology. In each degree $i$,
+\[
+ \varinjlim_{L} H^i(F(L)) \longrightarrow H^i(F(K))
+\]
+is surjective precisely when every cocycle on $K$ extends to a cocycle
+on some $L$ up to a coboundary on $K$. It is injective precisely when
+a cocycle on $L$ restricting to a coboundary on $K$ becomes a coboundary
+on some smaller compact neighbourhood $M\subseteq L$. These are the
+two conjuncts of \texttt{continuousOnCompacts}.
+
+\paragraph{Purity and verification.}
+By A.5.1, \texttt{isPure} further requires stalk cohomology to vanish
+outside degree zero. For each $x$ one must also find an open $U\ni x$
+and $N\in\mathbb Z$ with $H^i(F(K))=0$ for every compact $K\subseteq U$
+and every $i\le N$. This threshold may depend on $x$.
+The conclusions of A.5.3 and A.5.4 are left for later proofs.
+In \texttt{Targets.D07}, \texttt{verify\_d07\_restrictions} checks
+the two functor laws. The checks with suffixes \texttt{vanishes},
+\texttt{descent}, \texttt{purity}, \texttt{mvDescent}, and
+\texttt{continuousOnCompacts} unfold the indicated predicates.

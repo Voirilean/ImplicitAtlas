@@ -1,0 +1,63 @@
+\section*{DR04. Change of scalars for virtual cochains}
+
+\paragraph{Sources and interfaces.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, Definitions 4.2.6--7, pp.~36--37,
+especially (4.2.12) and the last paragraph of Definition 4.2.7,
+and Definition 5.4.2, p.~46, (5.4.1)--(5.4.2).
+The convention on cochains comes from HA01 through DR01
+(\texttt{ImplicitAtlas.Specs.Full.DR.ProjectiveModels}).
+All names below lie in \texttt{ImplicitAtlas.Full.DR}.
+The two examples in \texttt{Targets.DR04} check \texttt{extendTerm}
+by reduction and the rule \texttt{extendFunctional\_tmul}.
+
+\paragraph{Tensor on complexes.}
+A map of commutative rings $a\colon R\to S$ gives the algebra structure.
+The functor \texttt{extendCochains} applies $S\otimes_R-$ to each term,
+with differential $s\otimes x\mapsto s\otimes dx$ and arrow
+$s\otimes x\mapsto s\otimes f(x)$.  Thus $\eta(x)=1\otimes x$
+is an $R$-linear coefficient map commuting with both differentials
+and arrows.  For $u\colon M\to R$, extension followed by multiplication
+$S\otimes_R R\to S$ gives $u_S(s\otimes x)=s\,a(u(x))$.
+
+\paragraph{Finite group coefficients.}
+For a finite group $G$ acting on the coefficient module (including
+orientation twists), suppose $n=|G|$ is a unit in $R$.
+Then $p=n^{-1}\sum_{g\in G}\rho(g)$ has invariant image by left translation,
+and restricts to the identity on invariants.  The inverse order maps to
+the inverse order in $S$, so the extended projector is the average of
+the extended action (\texttt{averageProjector\_baseChange}).
+Writing $i$ for the inclusion of invariants and $q$ for the corestriction
+of $p$, we have $qi=1$ and $iq=p$.  Tensoring both identities proves
+injectivity and identifies the image of $1\otimes i$ with the invariants
+over $S$ (\texttt{fixedInclusionTensor\_spec} in
+\texttt{ImplicitAtlas.Impl.Full.DR.ExtensionOfScalars.Main}).
+This does not require tensoring to preserve arbitrary kernels.
+VA02 supplies the actual twisted actions. VA03 uses the separate
+transition factor $|\Gamma_{J\setminus J'}|^{-1}$ of Definition 4.2.6.
+
+\paragraph{Representatives and the derived comparison.}
+Use $V=C_{\rm vir}^{d+\bullet}(X\ {\rm rel}\ \partial;B)$ for a finite
+subatlas $B$ and $E=C_{-\bullet}(E;B)$ with its orientation conventions.
+The application of $p=s_*\colon V\to E$ is on the whole relative space.
+In \texttt{Normalizes}, a degree-zero cycle $e$ represents $[E]$ and
+$u$ kills boundaries and sends $e$ to $1$.  Tensor induction proves
+$u_S$ kills boundaries and $u_S(1\otimes e)=1$.
+The theorem \texttt{pushforwardExtension} gives naturality of $\eta$,
+the identity of homotopy classes of the two composites from the
+extended model, and $(u p^0)_S=u_S (1\otimes p^0)$.
+These are preservation statements for representatives. The construction
+of the geometric generator and its identification with the unit, as well
+as comparison with the independently constructed $S$-coefficient
+geometric complexes, are separate VA obligations.
+
+For every bounded-above termwise free complex $C$ and DR01 model
+$P\to C$, \texttt{DerivedTensorComparisonStatement} asks for
+K-projectivity of $C$ and $S\otimes_R P$, bounded-above freeness
+of $S\otimes_R C$, and the quasi-isomorphism
+$S\otimes_R P\to S\otimes_R C$. It also asks that extension preserve
+homotopies of chain maps. These are explicitly pending conclusions.
+\texttt{ExtensionOfScalarsStatement} packages the two statements for DR05.
+The passage through the relative duality isomorphism to Steenrod homology
+in (5.4.2) belongs to SA. No flatness or general commutation of cohomology
+with tensor product is presumed.

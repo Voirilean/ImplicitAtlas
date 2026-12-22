@@ -1,0 +1,38 @@
+\section*{SA01BH: the horizontal differential squares to zero}
+The target \texttt{Targets.SA01BH} uses
+\texttt{FaceSystem.horizontal\_sq} in
+\texttt{ImplicitAtlas.Impl.Full.SA.FaceHorizontal}, namespace
+\texttt{ImplicitAtlas.Full.SA.FaceSystem}.
+We work with the standard \v{C}ech differential in J.~Pardon,
+arXiv:1309.2370v6, Definitions A.9.2--3, equations (A.9.1)--(A.9.2),
+pp.~130--131, before the direct limit over rigid covers.
+Compare Definition A.4.10 and the finite-cover proof in
+\texttt{ImplicitAtlas.Specs.CechHorizontal}.
+
+Fix a column $p\geq0$, an internal degree $i$, and a set $T$ of $p+3$ labels.
+Write $r_T(a)=|\{c\in T:c<a\}|$ and $T_a=T\setminus\{a\}$.
+In the $T$-coordinate the square is a sum over ordered pairs
+$(a,b)$ with $a\in T$ and $b\in T_a$. By \texttt{map\_comp},
+the two successive maps from $S=T\setminus\{a,b\}$ through $T_a$
+to $T$ give exactly the map from $S$ to $T$ in degree $i$.
+The same holds through $T_b$ by \texttt{restrict\_twice}.
+The components of $x$ agree by commutation of erasures and
+\texttt{restrict\_congr}.
+
+For $a<b$ we have $r_{T_a}(b)+1=r_T(b)$ and $r_{T_b}(a)=r_T(a)$.
+Hence
+\[
+ (-1)^{r_T(a)+r_{T_a}(b)}+(-1)^{r_T(b)+r_{T_b}(a)}=0.
+\]
+The other order follows by exchange (\texttt{faceSign\_cancel}).
+Swapping the two labels is a fixed-point-free involution on the dependent
+pair type. Thus \texttt{pair\_cancel} sums to zero without dividing by two.
+This computation is finite at each coordinate, even for an infinite
+linearly ordered index set, and applies over any commutative ring.
+For an empty family of output coordinates the assertion follows by
+function extensionality as well.
+
+Together with \texttt{vertical\_sq} and \texttt{mixed} from
+\texttt{FaceColumns}, this supplies SA01B and its direct-sum totalization
+step with the three differential identities. No assertion about the
+direct limit or comparison of cohomology theories is used.

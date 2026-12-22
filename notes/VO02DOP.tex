@@ -1,0 +1,43 @@
+\section*{VO02DOP. Extension by zero on the interior}
+
+The target \texttt{Targets.VO02DOP} is proved by
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.openSections}
+in \texttt{ImplicitAtlas.Impl.Full.GA.BoundaryExact.OpenSections}.
+Write \(B=\partial X\), \(j:X\setminus B\hookrightarrow X\), and
+\(F=O.\mathrm{openModule}\). Pardon, Definition~4.1.3 (p.~35),
+defines the relative orientation sheaf as \(j_!j^*F\).
+We construct the first nonzero arrow of (4.4.2) (p.~39),
+as in (A.6.2)--(A.6.3) (p.~126), and prove
+\[
+ \mathrm{im}\bigl(\varphi_U:(j_!j^*F)(U)\longrightarrow F(U)\bigr)
+ = \{t\in F(U)\mid t_x=0\text{ for every }x\in U\cap B\}.
+\]
+The Lean statement describes the right side as locally represented
+families of germs. This description also works for the empty open set.
+
+\paragraph{Construction and forward implication.}
+Apply \texttt{ExtensionCounit.exists\_counit} to the open embedding
+\(j\) and the sheaf \(F\). Its morphism glues the given section on
+\(U\setminus B\) to zero near each point of \(U\cap B\).
+The germs of the glued section are locally represented by that section.
+The zero-neighborhood criterion
+\texttt{StalkKernel.openGerm\_eq\_zero\_iff} gives the required boundary
+vanishing.
+
+\paragraph{Reverse implication.}
+By \texttt{GermFamily.germFamilyMap\_bijective}, a locally represented
+family \(s\) on \(U\) is the germ family of a unique \(t\in F(U)\).
+At each \(x\in U\cap B\) the equality \(s(x)=0\) gives an open
+\(x\in V\subseteq U\) on which \(t|_V=0\). In
+\texttt{pullback\_support} the two restriction formulas for
+\texttt{inverseOpenSection} identify the restriction of the pullback
+with the pullback of \(t|_V\). By linearity this is zero.
+Thus the pullback belongs to the extension by zero, and the
+characterization of the counit sends it back to \(t\).
+
+\paragraph{Interior stalks.}
+Every \(x\notin B\) is the image of its canonical lift through \(j\).
+Apply \texttt{ExtensionStalk.stalk\_bijective} with the very same
+counit characterization. The morphism on stalks is a bijection at
+such \(x\). This uses no choice of boundary orientation and makes no
+claim of surjectivity of the second arrow on arbitrary open sections.

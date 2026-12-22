@@ -1,0 +1,77 @@
+\section*{EL05SN. Evaluation on the normalization}
+\paragraph{Scope.}
+This is the specification in
+\texttt{ImplicitAtlas.Specs.Full.EL.SectionPointValues}, tested by
+\texttt{Targets.EL05SN}. We follow Pardon, arXiv:1309.2370v6,
+(B.1.6)--(B.1.8), pp.~137--138, B.4 and the beginning of B.5,
+pp.~142--144, and C.1.6, pp.~169--170.
+Let $\widetilde C$ be a compact Hausdorff normalization with a finite
+smooth plane chart system and smooth real bundle cocycle of finite rank.
+All these data may vary in \texttt{Type 0}. The relatively compact open
+cores cover $\widetilde C$. We take $k\in\mathbb N$, $1<p<\infty$,
+$kp>2$, specializing in B.4 to $k\geq 6$, $p=2$.
+
+\paragraph{Point values and quotient.}
+For every Sobolev family $s$, every $z$, and every chart $a$ containing
+$z$, \texttt{SectionPointAnalysis} asks that there be a unique vector
+$v$ obtained by evaluating a continuous local representative of $s_a$
+at $\varphi_a(z)$. The actual a.e.\ equivalence uses whole chart targets,
+while the norm uses the cores. A change on a null set leaves the same
+continuous witness valid by restriction of measures. On the intersection
+of two open witness domains, full support of Lebesgue measure and
+continuity turn a.e.\ equality into equality everywhere. These arguments
+prove \texttt{pointValue\_of\_sameSectionAE} and
+\texttt{pointValue\_unique}. Evaluation must obey
+$v_b=g_{ab}(z)v_a$ on overlaps, even away from the core of $b$.
+
+The statement includes existence of a Banach realization on the actual
+quotient \texttt{NormalizedClasses}. For every normed structure realizing
+the indicated norm and operations, it asks for a unique continuous
+linear evaluation at each such $(a,z)$ satisfying the prescription on
+every representative. Given this existence, \texttt{normalizedEvaluation}
+selects that operator and \texttt{normalizedEvaluation\_bound} proves
+$\|v_a\|\leq\|\mathrm{ev}_{a,z}\|\|s\|_{k,p}$. The constant can depend
+on the chart and the point. The quotient representative chosen with
+\texttt{Quotient.out} only supplies the family for the geometric
+predicate. Its raw value at the point is never used.
+
+\paragraph{Matching.}
+For each finite family of ordinary node pairs and marked points, let
+$P_i,M_i,Q_j$ be the actual evaluations at the two lifts and the marks.
+The two frames at the lifts describe the same fibre $T_{u(n_i)}X$.
+The matrix $G_i$ carries plus coordinates to minus coordinates through
+this identification. In a common transported frame it is the identity.
+The constraints are
+\[
+   G_iP_i\xi=M_i\xi,\qquad Q_j\xi\in U_j .
+\]
+For incidence constraints $U_j$ is the tangent space in the marked frame.
+The results hold for all subspaces $U_j$ of the finite dimensional fibre.
+Point value uniqueness proves both implications in
+\texttt{geometric\_node\_matching}. The equalizers and inverse images of
+closed subspaces are closed. Hence their intersection is complete in
+the realized Banach space, as shown by
+\texttt{normalizedMatching\_of\_evaluations}. Only the source values
+are matched. There is no derivative matching and the normalized
+$W^{k-1,p}$ form summand in \texttt{fibreModel} has no such constraints.
+
+\paragraph{Main breaks and open obligations.}
+Delete the lifts of all main breaks before forming the pairs in
+\texttt{FloerBubbleMatching}. In outward coordinates on each main
+half-cylinder, \texttt{MainTailConditions} uses the same prescribed
+orbit $\gamma$ for the ends over one break. In a fixed local frame the
+tests are weighted square integrability with density $e^{2\delta s}$
+of derivatives through order $k$ of $\exp^{-1}_{\gamma(t)}u$
+and through order $k-1$ of $\mathrm{PT}_{u\to\gamma}\eta$,
+respectively, beyond a sufficiently large cutoff. Here $k\geq6$ and
+$0<\delta<1$ with the additional spectral restriction for Fredholm
+results treated separately. Negative ends use reversed longitudinal
+coordinates. The orbit, transport chart and frame are inputs to these
+local tests. No free constant is matched at a main break.
+AN03 handles the full weighted construction.
+
+The theorem \texttt{sectionPointAnalysis\_of\_evaluations} reduces
+the specification to Banach realization, existence of the bounded
+evaluations, and frame compatibility. Those analytic assertions remain
+to be proved. The locked consequence \texttt{sectionPointAnalysis\_spec}
+extracts the point value assertion from the specification.

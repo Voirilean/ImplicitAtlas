@@ -1,0 +1,51 @@
+\section*{VA02V: the canonical class of an obstruction space}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, pp.~35--37, Definition 4.2.4, (4.2.3) and (4.2.7).
+The target is \texttt{Targets.VA02V}. The declarations below are in
+\texttt{ImplicitAtlas.Full.VA}, in \texttt{Specs.Full.VA.VectorFundamental}
+and \texttt{Impl.Full.VA.VectorFundamental.Evaluation}.
+
+\paragraph{The two gradings.}
+Fix a commutative ring $R$, a label system $L$ and any finite set of labels $I$.
+Write $E=E_I$, $m=\dim E$ and
+$C=C_\bullet(E,E\setminus\{0\};R)$.
+The module $o=H_m(C)$ is \texttt{GA.ObsLine}.
+The maps of pairs induced by the linear action of $\Gamma_I$ satisfy identity
+and composition by functoriality (\texttt{vectorAction\_one},
+\texttt{vectorAction\_mul}). Thus \texttt{vectorChains} has terms
+\[
+ D_n=(C_n\otimes_R o^\vee)^{\Gamma_I},\qquad
+ g(c\otimes\ell)=g_*c\otimes(\ell\circ(g^{-1})_*).
+\]
+The differential is the restriction of $\partial\otimes 1$ from VA02T.
+The complex \texttt{vectorMinus} in (4.2.7) places $D_n$ in
+cochain degree $m-n$ via \texttt{HA.regradeFunctor}.
+The chain complex \texttt{vectorPlus} in (4.2.3) reflects the index, so that
+$D_n$ lies in degree $n-m$. The original differential lowers the latter
+index by one. The two degree identifications and zero-padding for negative
+original chain degrees are proved in \texttt{vectorMinusIso},
+\texttt{vectorPlusIso}, \texttt{vectorMinus\_zero} and
+\texttt{vectorPlus\_zero}.
+
+\paragraph{Evaluation and normalization.}
+For each $v\in o$, include $D_n$ into the tensor product and contract
+$c\otimes\ell\mapsto\ell(v)c$. On a pure tensor,
+$\partial(\ell(v)c)=\ell(v)\partial c$. By tensor induction this is natural
+for all linear maps on the first factor (\texttt{Twisted.contract\_natural}).
+In particular \texttt{fixedEval} gives a chain map, specialized here as
+$\mathrm{ev}_v=\texttt{vectorEval}(v):D\to C$.
+A class $x\in H_m(D)$ satisfies \texttt{IsVectorFundamental} precisely when
+$H_m(\mathrm{ev}_v)(x)=v$ for every $v\in o$. This tests the identity on the
+full orientation module without a basis. For such $x$ the evaluation of
+$rx$ is $rv$ (\texttt{vectorClass\_smul\_eval}).
+
+\paragraph{Proof obligations.}
+Under \texttt{GA.UnitsAt} (Convention 4.0.1), \texttt{VectorClassStatement}
+asks for existence and uniqueness of $x$, bijectivity of $r\mapsto rx$
+and vanishing of $H_n(D)$ for $n\ne m$. These three assertions remain to
+be proved. The operation \texttt{vectorClass} requires the unique-existence
+proof alone. Given the full statement and the unit condition,
+\texttt{vectorClassIso} inverts the resulting multiplication map, and
+\texttt{vectorClassIso\_apply} proves that its value at the canonical
+class is $1$. No orientation, homology isomorphism or normalized transfer
+is supplied as initial data.

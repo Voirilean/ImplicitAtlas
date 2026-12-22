@@ -1,0 +1,43 @@
+\section*{FA02FP: A first product in a block map}
+The target \texttt{Targets.FA02FP} checks
+\texttt{FModule.byBlocks\_prod} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.Main}.
+We use Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+pp.~53--54, Definitions 7.1.4 and 7.1.7, equations (7.1.1) and
+(7.1.3)--(7.1.7).
+
+Let \(a\xrightarrow{e}b\xrightarrow{c}d\) be coarsenings with \(e\) an
+elementary product. For any respective block witnesses \(B,A\) for \(c\)
+and \(ce\), write \(D(c,B)\) for regrouping at the retained breaks and
+applying (7.1.6) in each block. With composition written in the usual
+right-to-left order, the required relation is
+\[
+ D(c,B)\circ W(e)=D(ce,A).
+\]
+The two inputs of (7.1.1) are adjacent and remain in one block of \(ce\),
+since the intervening break has been removed. The comparison uses their
+positions, even when distinct breaks have the same vertex index.
+
+Write \(X\) for the paired word before the componentwise map \(f\) to the
+word of \(b\). Extend \(X\) by the tensor unit outside its finite range.
+Every component used in the proof lies in that range.
+Let \(P\) be the pairing, \(R\) the regrouping, and \(T\) the ordered
+tensor of arrows. Suppressing canonical transports, the lemmas
+\texttt{product\_block\_naturality} and \texttt{product\_block\_pair}
+give
+\[
+ R_c T(f)=T(f_i) R_X,\qquad
+ R_X P=T(g_i) R_{ce}.
+\]
+Here \(f_i\) denotes the tensor of the components in block \(i\).
+The arrow \(g_i\) is the local pairing in the affected block and an
+equality transport elsewhere. If \(u_i\) and \(v_i\) are the respective
+block composition maps of \(B\) and \(A\), then
+\texttt{product\_block\_component} gives \(u_i f_i g_i=v_i\).
+In the affected block this uses the same cut and intermediate generator
+as the original product. Functoriality of the ordered tensor now yields
+\(T(u_i f_i g_i) R_{ce}=T(v_i)R_{ce}\).
+All regroupings use the monoidal constraints. No cancellation, strictness,
+symmetry, or exclusion of zero-dimensional factors is needed.
+The argument proves the product step for the diagram entering (7.1.7).

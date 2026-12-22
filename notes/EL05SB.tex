@@ -1,0 +1,104 @@
+\section*{EL05SB. Almost-everywhere quotient of the Sobolev sections and its Banach structure}
+The module \texttt{ImplicitAtlas.Specs.Full.EL.SectionBanach} supplies
+\texttt{Targets.EL05SB} with the transparent, parameterless proposition
+\texttt{SectionBanachAnalysis} and the theorem
+\texttt{sectionBanachAnalysis\_spec}.
+References are to Pardon, arXiv:1309.2370v6, (B.1.6), pp.~137--138, and
+B.4, p.~142; the Banach structure is stated there only up to
+commensurability of the norms defined with a finite atlas.
+
+\paragraph{Objects.}
+Everything is built on the actual definitions of \texttt{NormalizedSobolev}.
+A \emph{section} is a family of local expressions
+$s_a:\mathbb R^2\to\mathbb R^\iota$ over a finite chart system with
+relatively compact open cores covering the surface.
+\texttt{sobolevSections} requires compatibility almost everywhere on the
+\emph{full} chart overlaps and $W^{k,p}$ on every core.
+\texttt{sobolevNorm} is the sum over charts and components of the chart norms
+on the cores. \texttt{SameSectionAE} compares the local expressions almost
+everywhere on all chart targets, and \texttt{NormalizedClasses} is the
+resulting quotient of the subtype of sections, not of all functions.
+No section ever has a pointwise value in these statements.
+
+\paragraph{Proved here.}
+\begin{itemize}
+\item The chart norm depends only on the a.e.\ class: the sets of weak jets
+  of two a.e.\ equal functions coincide, so the infima coincide
+  (\texttt{chartSobolevNorm\_congr\_ae}); hence \texttt{sobolevNorm} is
+  constant on classes, because cores lie in the chart targets
+  (\texttt{sobolevNorm\_congr\_ae}). No uniqueness of weak derivatives is used.
+\item Sum and real multiples of a.e.\ equal representatives are a.e.\ equal.
+  Under \texttt{SobolevSectionsLinear} the zero, sum, scalar multiple and norm
+  are defined concretely on the quotient (\texttt{classZero},
+  \texttt{classAdd}, \texttt{classSMul}, \texttt{classNorm}) with the
+  computation rules on \texttt{sectionClass} representatives, and
+  \texttt{classAddCommGroup}, \texttt{classModule},
+  \texttt{classNormedAddCommGroup}, \texttt{classNormedSpace} assemble the
+  group, module and norm from the surjection onto the quotient.
+\item Unique identification: any normed structure with
+  \texttt{RealizesSectionNorm} has exactly these operations
+  (\texttt{realizes\_zero\_eq}, \texttt{realizes\_add\_eq},
+  \texttt{realizes\_smul\_eq}, \texttt{realizes\_neg\_eq},
+  \texttt{realizes\_norm\_eq}), so two realizations agree.
+\item \texttt{sectionBanachExists\_of\_facts}: the five facts of
+  \texttt{SectionBanachFacts} imply \texttt{SectionBanachExists}.
+  Completeness of the quotient is derived from \texttt{SobolevSectionsComplete}
+  for the real exponent \texttt{p.toReal}, choosing representatives of a
+  Cauchy sequence and using that the distance of two classes is
+  \texttt{sobolevNorm} of the difference of representatives.
+\item \texttt{fibreModelBanach\_of\_banach}: for the right-hand side
+  $W^{k-1,p}(\tilde C,\Omega^{0,1}\otimes u^*TX)\oplus E/E'$ with
+  $E/E'$ finite dimensional, the sum norm $\|a\|+\|b\|$ agrees with
+  \texttt{fibreModelNorm} on representatives and a sequence which is
+  Cauchy for it converges. The second factor is complete as a finite
+  dimensional quotient; the first is the quotient above of order $k-1$.
+  \emph{No matching at the nodes} is imposed on this side.
+\end{itemize}
+
+\paragraph{Assumed in \texttt{SectionBanachAnalysis}, not proved.}
+For all raw surfaces $\mathrm{Surf}$ (in \texttt{Type}), all compact Hausdorff
+topologies, all finite atlases $A$, all finite ranks $\iota$, every chart
+system $S$ and bundle cocycle $T$ with \texttt{SmoothNormalizedAtlas}, every
+$k\in\mathbb N$ and every $1<p<\infty$, the five facts hold:
+\begin{enumerate}
+\item \texttt{SobolevSectionsLinear}: sums and real multiples of sections are
+  sections. The weak derivatives of a sum are the sums of the jets, and the
+  compatibility relation is linear in the section with matrix coefficients.
+\item \texttt{SobolevSectionsComplete} at the real exponent $p$: every
+  sequence of sections Cauchy for \texttt{sobolevNorm} converges to a
+  section. On each core this is completeness of $W^{k,p}$ of EL01;
+  the compatibility on the full overlaps passes to the limit because
+  on every relatively compact piece of the overlap the smooth change of
+  variables and the transition matrices have bounded Jacobian and are bounded
+  below, and the overlaps are exhausted by such pieces; the limit on the
+  rest of a chart target is then determined by compatibility with a core
+  containing the point.
+\item \texttt{SectionNormDefinite}: $\|s\|=0$ iff $s$ vanishes almost everywhere
+  on all chart targets. The direction ``$\Leftarrow$'' is elementary.
+  For ``$\Rightarrow$'': a component of a section in $W^{k,p}$ of a core
+  has a jet, so a vanishing norm gives an a.e.\ zero core expression;
+  every point of every chart target lies over a point of the surface, hence
+  in some core, and null sets are preserved by the smooth chart changes
+  (the change and its inverse are $C^1$ on open sets).
+\item \texttt{SectionNormTriangle}: Minkowski for the chart norms, since a sum
+  of jets is a jet of the sum, and for the finite sums over charts and
+  components.
+\item \texttt{SectionNormHomogeneous}: $\|cs\|=|c|\,\|s\|$, since $c$ times a
+  jet is a jet of $cs$.
+\end{enumerate}
+These quantifiers are universal over \emph{all} $(k,p)$ with
+$p\in(1,\infty)$ and have no node, marked point or asymptotic condition.
+The norm is one choice; Pardon fixes it only up to commensurability, so
+no independence of the atlas or cutoff is asserted or used.
+The facts are mathematical statements about weak derivatives and Jacobians,
+not definitions; they are the hypothesis of the final theorem only. The
+topological hypotheses \texttt{CompactSpace} and \texttt{T2Space} of the
+raw surface are carried in the statement as in the target and are not used by
+the proofs here.
+
+\paragraph{What is not claimed.}
+The facts are not proved here: they need EL01--EL04 (local Banach
+property, interior estimates and the uniqueness of weak jets) and the change of
+variables for null sets. The existence of point evaluations and node matching
+are the business of later cards. Elliptic regularity, Fredholm statements and
+the unweighted/weighted comparison are not touched.

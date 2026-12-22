@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\title{VA03EOX：通用位置下仿射单形的格路乘积只有一项过原点}
+\date{}
+\begin{document}
+\maketitle
+
+\section{目标}
+出处：Pardon, arXiv:1309.2370v6, Remark 4.2.2（p.35）；单形乘积的格路剖分见 Hatcher \S3.B。
+设 $\dim E=p$，$\dim F=q$。构造含原点于内部的仿射单形 $\sigma,\tau$ 与格路 $\pi$，使
+$(\sigma\times\tau)\circ\pi$ 在内点取 $0$、顶点仿射无关，且在相对链
+$C_{p+q}(E\times F,\;E\times F\setminus 0)$ 中
+\[
+  \sigma * \tau=(-1)^{\mathrm{inv}(\pi)}\,[(\sigma\times\tau)\circ\pi].
+\]
+Lean 声明：\texttt{ImplicitAtlas.Full.HA.genericShuffleSimplex}，
+位于 \texttt{Impl/Full/HA/GenericShuffle/Main.lean}。
+
+\section{构造}
+令 $\pi_0$ 为先走 $q$ 步竖直、再走 $p$ 步水平的格路（\texttt{upRightPath}），
+$\pi_0(k)=(\max(k-q,0),\min(k,q))$。令 $c$ 为 $\Delta^{p+q}$ 的重心，$(a,b)$ 为 $c$ 沿 $\pi_0$
+的两个投影。路径经过每个下标，故 $a_i,b_j,c_k$ 全部非零。
+取 $E$ 的仿射标架 $v^0=(0,e_1,\dots,e_p)$ 并平移 $v_i=v^0_i-\sum_j a_jv^0_j$。
+平移保持仿射无关，且对 $x\in\Delta^p$，$\sum x_iv_i=0\iff x=a$（\texttt{exists\_affine\_frame}）。
+$F$ 中的 $w$ 与 $b$ 同理。$\sigma,\tau$ 为以 $v,w$ 为顶点的仿射单形。
+
+\section{只有 $\pi_0$ 过原点}
+\begin{lemma}[\texttt{eq\_upRightPath}]
+若格路 $\pi$ 与 $u\in\Delta^{p+q}$ 满足两个投影分别为 $a,b$，则 $\pi=\pi_0$。
+\end{lemma}
+\begin{proof}
+归纳证明 $\pi(k)=\pi_0(k)$。只需排除 $k<q$ 时从 $(0,k)$ 走水平步（$k\ge q$ 时竖直步超出范围）。
+若走水平步，则第一坐标为 $0$ 的下标恰为 $\{0,\dots,k\}$，故 $a_0=u_0+\dots+u_k$。
+这些下标的第二坐标都 $\le k$，故 $u_0+\dots+u_k\le b_0+\dots+b_k=c_0+\dots+c_k$。
+另一方面 $a_0=c_0+\dots+c_q>c_0+\dots+c_k$（$k<q$，$c$ 各分量为正）。矛盾。
+\end{proof}
+因此 $\pi\ne\pi_0$ 时 $(\sigma\times\tau)\circ\pi$ 落在 $E\times F\setminus 0$ 中，在相对链里为零。
+\texttt{relativeShuffle\_apply\_single} 的和式只剩 $\pi_0$ 一项，即所求等式。
+
+\section{顶点与仿射性}
+$(\sigma\times\tau)\circ\pi_0(u)=\sum_k u_k\,(v_{\pi_0(k)_1},w_{\pi_0(k)_2})$（合并纤维求和）。
+仿射无关：若 $\sum\lambda_k=0$ 且 $\sum\lambda_k(v_{\pi_0(k)_1},w_{\pi_0(k)_2})=0$，由 $v,w$ 仿射无关，
+各纤维上的 $\lambda$ 之和为零。$j<q$ 的第二坐标纤维是单点 $\{j\}$，$i\ge1$ 的第一坐标纤维是单点
+$\{q+i\}$，故除 $\lambda_q$ 外全为零，再由总和为零得 $\lambda_q=0$。
+
+\section{范围}
+系数环为任意交换环。本卡是存在性命题，只给出一组具体的通用位置数据，未断言对一切通用位置成立；
+不涉及局部同调计算。
+\end{document}

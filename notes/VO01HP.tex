@@ -1,0 +1,81 @@
+\section*{VO01HP: exterior products in point-local homology}
+The target is \texttt{Targets.VO01HP}. The implementation is in
+\texttt{ImplicitAtlas.Specs.Full.HA.LocalHomologyProduct}, in the namespace
+\texttt{ImplicitAtlas.Full.HA}. This is the point product used for the normal
+comparison in VO01. We use Pardon, \emph{An algebraic approach to virtual
+fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+Definitions 4.1.1--4.1.3 (pp.~34--35), Remark 4.2.2 and diagram (4.2.2)
+(p.~35), and Definition A.6.2 (p.~126).
+
+\paragraph{Objects and coefficients.}
+Fix any commutative ring $R$. For spaces $X,Y$, subsets $A\subseteq X$,
+$B\subseteq Y$, and $p,q\geq 0$, let $C(X,A)$ be the cokernel of the inclusion
+of singular simplicial chains on $A$ into those on $X$ (\texttt{singularPair}).
+Write $D=C(X\times Y,A\times Y\cup X\times B)$. The map
+$\operatorname{sh}_{p,q}: C_p(X,A)\times C_q(Y,B)\to D_{p+q}$ is
+\texttt{relativeShuffle} from VO01EZ. It sums the affine simplices in the
+standard subdivision of $\Delta^p\times\Delta^q$, each with sign
+$(-1)^{\operatorname{inv}(\pi)}$ for its lattice path $\pi$.
+For $x\in X$ and $y\in Y$ take $A=X\setminus\{x\}$ and $B=Y\setminus\{y\}$.
+The lemma \texttt{pointShuffleSet} proves
+\[
+ A\times Y\ \cup\ X\times B=(X\times Y)\setminus\{(x,y)\}
+\]
+by expanding membership. This equality induces the only change of relative
+subset in the construction. Write $H_p(X,x)=H_p(X,A;R)$, namely
+\texttt{pointH} from \texttt{PointTransport}. In particular the case of a
+vector space at zero in its top degree gives Definition 4.1.1.
+
+\paragraph{Descent proved under the single chain hypothesis.}
+Fix $h:\texttt{RelativeShuffleLeibniz}\ R$. For every pair of cycles $a,b$
+of degrees $p,q$, the Leibniz formula gives
+$d\operatorname{sh}(a,b)=0$.
+\texttt{LocalProduct.closed} uses the two one-sided formulas when one degree
+is zero, and the shape of a nonnegative chain complex when both vanish.
+The bilinear kernel lift and
+\texttt{shuffleCycle\_rep} identify the underlying chain of the lifted cycle
+with $\operatorname{sh}(a,b)$. For any complex $K$, $\pi_n:Z_nK\to H_nK$
+is the cokernel of $K_{n+1}\to Z_nK$.
+The lemma \texttt{class\_zero\_rep} uses exactness at $Z_nK$ to choose an
+actual bounding chain whenever the class vanishes. Conversely
+\texttt{class\_zero} shows that every boundary has zero class.
+For $a=du$ or $b=dv$, respectively, the required bounding chains are given by
+\[
+ \operatorname{sh}(du,b)=d\operatorname{sh}(u,b),\qquad
+ \operatorname{sh}(a,dv)=d\bigl((-1)^p\operatorname{sh}(a,v)\bigr).
+\]
+Here the other argument is a cycle. In \texttt{boundary\_left} we transport
+the target degree along $p+(q+1)=(p+1)+q$. In \texttt{boundary\_right}
+the two signs cancel because $((-1)^p)^2=1$. The maps therefore descend
+first through $\pi_q$, then through $\pi_p$ by surjectivity, giving
+\texttt{relativeCross}. Specialization gives \texttt{pointCrossBilinear},
+whose tensor lift \texttt{pointCross} satisfies \texttt{pointCross\_rep}:
+\[
+ H_p(X,x)\otimes_R H_q(Y,y)\longrightarrow H_{p+q}(X\times Y,(x,y)),
+ \qquad [a]\otimes[b]\longmapsto[\operatorname{sh}_{p,q}(a,b)].
+\]
+No chart, orientation, or chosen identification of free modules enters this map.
+
+\paragraph{Separate open obligations.}
+The chain identity $h$ itself still requires proof. Each of the following
+propositions quantifies over all such $h$ and all the points, spaces and
+degrees above.
+\begin{itemize}
+\item \texttt{PointCrossNaturality}: for all spaces $X',Y'$, points $x',y'$
+and continuous $f:X\to X'$, $g:Y\to Y'$ carrying the respective punctured
+sets into the punctured sets, and all classes $u,v$,
+$(f\times g)_*(u\times v)=f_*u\times g_*v$. All induced maps use
+\texttt{pointMap}.
+\item \texttt{PointCrossSymmetry}: for all $u,v$ as above, interchanging
+factors gives $\tau_*(u\times v)=(-1)^{pq}(v\times u)$,
+transporting $q+p$ to $p+q$. This is the graded switch in (4.2.2).
+\item \texttt{PointCrossLocalIso}: for Hausdorff $X,Y$, for every open
+partial homeomorphism to $\mathbb R^p$ containing $x$ in its source and
+every such chart to $\mathbb R^q$ containing $y$, the displayed tensor
+map is bijective. This is a local top-degree obligation for the orientation
+comparison of VO01. It makes no claim for arbitrary spaces or arbitrary
+degrees without these charts. It does not supply the chain identity.
+\end{itemize}
+For a manifold with boundary, Definition A.6.2 uses extension from its
+interior. Boundary orientation data and the compatible chart identifications
+of Definition 4.1.3 belong to subsequent cards.

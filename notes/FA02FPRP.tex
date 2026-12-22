@@ -1,0 +1,35 @@
+\section*{FA02FPRP: pairing on prefixes of a factorization}
+The target \texttt{Targets.FA02FPRP} checks
+\texttt{FModule.prefix\_pairing} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.Pairing.Prefix.Main}.
+We follow Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+Definitions 7.1.4 and 7.1.7, pp.~53--54, equations (7.1.1) and
+(7.1.3)--(7.1.7). This lemma accounts for the reassociation preceding
+one product when forming the ordered block maps for the boundary diagram.
+
+Let $e:a\to b$ merge at slot $k$ (numbered from zero) and let $c:b\to d$
+be a further coarsening. For a retained break $j$ write $p=c.\mathrm{cut}(j)$.
+The embedding of breaks for $e$ omits $k+1$, so the source prefix ends at
+\[
+ (e;c).\mathrm{cut}(j)=
+ \begin{cases}p & p\le k,\\ p+1 & k<p.\end{cases}
+\]
+This also holds after the last break by extension with the final length.
+The proof uses indices of factors rather than distinctness of simplex
+vertices at consecutive breaks. It allows zero-dimensional factors.
+
+Put $X_i=W(a_i)$ and let $\chi$ agree with the paired family on the
+first $b.m$ entries. If $p\le k$, all visible entries agree and the prefix
+arrow is equality transport. Otherwise the source has length $p+1$.
+Apply \texttt{tensorPair} there at $k$ and transport the result to the
+target prefix. Its entries before, at, and after $k$ are respectively
+$X_i$, $X_k\otimes X_{k+1}$, and $X_{i+1}$. Thus no value of $\chi$
+beyond its specified finite range is used.
+
+At zero, both groupings transport to the leading tensor unit and the
+two transports compose. At the final break $p=b.m$, the slot necessarily
+lies in the prefix. Identifying lengths, finite families, and slots by
+equality induction gives exactly the original full pairing with its two
+endpoint transports. No strictness, symmetry, or cancellation of
+monomorphisms is used. The local splitting squares belong to the
+other sublemmas.

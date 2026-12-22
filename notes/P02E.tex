@@ -1,0 +1,31 @@
+\section*{P02E. Regular points lift along footprint maps}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370, Definition 3.1.1 (x) (pp.~31--32) and
+equation (5.3.2) (p.~44); the PDF is \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}.
+The Lean module is
+\texttt{ImplicitAtlas.Impl.PhaseOne.Sections.Transversality.RegularLift.Main}. This is one of the
+seven cards into which P02 was split; it proves the lifting half of the transversality clause
+of Definition 3.1.1.
+
+\paragraph{Statement.}
+Let $s$ be a smooth section, $D$ a thickening, and $I\subseteq J$ finite index sets.
+\texttt{thickRegular\_of\_foot}: if $y\in X_J$ is related to $x\in X_I$ by the footprint map
+(\texttt{Foot} for \texttt{sectionFootprints}) and $x$ is regular for $I$, then $y$ is regular for $J$.
+Regular means that the total derivative of the thickened equation (5.3.1) at the point is onto
+$\mathbb R^r$, as defined by \texttt{thickRegular} (card D03).
+
+\paragraph{Proof.}
+By \texttt{sectionFoot\_iff}, $y$ and $x$ have the same base point $x_1$, the coordinates of $y$ outside $I$ vanish
+and the coordinates inside $I$ agree. Hence $y=(x_1,\iota x_2)$ where $\iota$ is extension by zero
+(\texttt{obsExtend\_obsRestrict}). Since $y\in X_J$ we have $x_1\in V_a$ for all $a\in J$. By
+\texttt{thickVertical\_obsExtend} (card P02A),
+\[
+ \texttt{thickVertical}_J(y)(v,\iota w)=\texttt{thickVertical}_I(x)(v,w).
+\]
+Given $w_0\in\mathbb R^r$ the surjectivity of $\texttt{thickVertical}_I(x)$ provides $(v,w)$ with
+value $w_0$; then $(v,\iota w)$ is a preimage for $\texttt{thickVertical}_J(y)$. So the latter is onto.
+
+\paragraph{Scope.}
+No compactness, no assumption on the covering condition, and no claim about the local projection
+(Definition 3.1.1 (ix)) is made here; that is a separate card. Only the pair $(x,y)$ in the graph of
+the footprint map is treated, and the case $I=J$ is included (then $y=x$).

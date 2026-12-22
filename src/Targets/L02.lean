@@ -1,0 +1,14 @@
+import ImplicitAtlas.Specs.Full.AN.Floer.EndGluing
+namespace ImplicitAtlas.Full.AN
+#check @GluingParams
+#check @GluingParams.bubbleGlue
+#check @GluingParams.mainGlue
+#check @GluingParams.bubbleTruncated
+#check @GluingParams.mainTruncated
+#check @GluingParams.bubbleGlue_involutive
+#check @IsGluedCylinderMap
+#check @IsGluedCylinderMap.main_agree
+#check @IsGluedCylinderMap.glue_bubble
+#check @IsGluedCylinderMap.glue_main
+#check @IsGluedCylinderMap.holomorphic
+end ImplicitAtlas.Full.AN

@@ -1,0 +1,33 @@
+\section*{Push-forward chain map $u_*:C_\bullet(F)\to C_\bullet(G)$ (Pardon, Def.~A.9.11)}
+The contract \texttt{Targets.SA04TB} follows Pardon, arXiv:1309.2370v6, pp.~132--133,
+Definition~A.9.11.  Given a transport map $u:F\to G$ over a nerve arrow $a:P\to Q$, the
+push-forward $u_*:C_p(F)\to C_p(G)$ (degree $0$) is given on a generator $S\otimes x$ by
+$0$ if $a.\mathrm{vertex}$ is not injective on $S$, and otherwise by
+$\mathrm{pullSign}(a.\mathrm{vertex},S)\cdot (a.\mathrm{imageFace}\,S)\otimes
+G_{\min S\to\min a(S)}\,u_{\min S}(x)$.
+It commutes with the boundary, is the identity for $u$ the identity on actual vertices, is
+compatible with composition, and depends only on the vertex map on non-empty pieces.
+
+\paragraph{Declarations.}
+\begin{itemize}
+\item \verb|transportPushCoefficient|, \verb|transportPush|, \verb|transportChainMapDegree|,
+  \verb|transportChainMap| (\texttt{Specs/Full/SA/TransportChainPushDef}): the data.
+  \verb|transportChainMap| is the morphism of cochain complexes with components
+  \verb|transportChainMapDegree|.
+\item \verb|transportPush_kept|, \verb|transportPush_collapsed| (\texttt{Impl/.../BoundaryKept}):
+  the coordinate formulas on a face on which the vertex map is injective, respectively not.
+\item \verb|transportPush_boundary| (\texttt{Impl/.../Boundary}): compatibility with $\partial$,
+  using \verb|transportBoundary_lof|, \verb|transportEdge_triangle| and the sign compatibility
+  of \verb|faceSign| and \verb|pullSign|.
+\item \verb|transportChainMap_f|, \verb|transportChainMap_id|, \verb|transportChainMap_comp|,
+  \verb|transportChainMap_agree| (\texttt{Impl/.../ChainMap}): the coordinate formula of the
+  assembled chain map, identity, composition and equality when the actual vertices agree.
+\item The sink module \texttt{Specs/Full/SA/TransportChainPush} only imports the above; it adds
+  no definition and no proof.
+\end{itemize}
+
+\paragraph{Scope.}
+General commutative ring $R$; the integer signs are kept as integers and mapped to $R$.
+Identity, composition and equality are stated pointwise on actual (non-empty) vertices with
+transports \verb|eqToHom| aligning fibres, as in the contract; nothing is assumed about
+\verb|NerveArrow.identity| or composition.

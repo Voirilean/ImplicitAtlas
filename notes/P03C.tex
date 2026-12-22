@@ -1,0 +1,35 @@
+\section*{P03C --- Augmentation for homotopy K-sheaves}
+The target \texttt{Targets.P03C} (\texttt{verify\_p03c}) uses the two theorems in
+\texttt{ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Assembly.Main}
+in the namespace \texttt{ImplicitAtlas.PhaseOne}.
+We follow Pardon, arXiv:1309.2370, Definition A.4.10, equation (A.4.6)
+and Proposition A.4.14, pp.~121--122. Fix a compact Hausdorff space $X$,
+a complex of rational K-presheaves $F$ satisfying (hShK1) and (hShK2),
+and any integer $q$.
+
+\paragraph{Finite covers.}
+For each finite compact cover $C$, write $a_C\colon H^q(F(X))\to
+H^q(\check C^\bullet(X;F;C))$ for the augmentation on cohomology.
+The theorem \texttt{cechAugmentation\_bijective} proceeds by induction on
+the number of pieces. A zero-piece cover forces $X=\varnothing$ and
+(hShK1) gives the empty case. For one piece the sole piece is $X$.
+These are the two base cases of P03A. For $n+2$ pieces merge the first
+two to get $C'$ with $n+1$ pieces. By \texttt{cechAugmentation\_refine}
+and functoriality, $a_C=H^q(r)a_{C'}$ for the refinement $r$ back to $C$.
+P03B's \texttt{mergeRefine\_bijective} gives bijectivity of $H^q(r)$ by
+the filtered cone argument using (hShK2). The induction hypothesis
+gives bijectivity of $a_{C'}$.
+
+\paragraph{Direct limit.}
+Let $i_C$ be the inclusion into the direct sum over all covers and $\pi$
+its quotient by the refinement relations. Define the linear map
+$\sigma$ by $\sigma i_C=a_C^{-1}$ on each summand via
+\texttt{DirectSum.toModule}. Given any refinement $r$ from $C$ to $D$
+on complexes, write $x=a_C y$. Then $H^q(r)x=a_Dy$ by compatibility.
+Thus $\sigma$ sends $i_Cx-i_DH^q(r)x$ to $y-y=0$ and descends through
+$\pi$. For the canonical augmentation $a$ into the limit the descended
+map is a left inverse by evaluating at the trivial cover.
+Moreover $a\sigma i_C x=a y=\pi i_C a_Cy=\pi i_Cx$ by
+\texttt{cechAugmentH\_cover}. Equality on summands gives $a\sigma=\pi$.
+Since $\pi$ is onto, this proves surjectivity and finishes
+\texttt{cechAugment\_bijective}.

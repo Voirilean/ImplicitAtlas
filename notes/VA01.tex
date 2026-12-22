@@ -1,0 +1,191 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[utf8]{inputenc}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\title{VA01 -- Pardon Def.~4.2.1: the deformation space $X_{I,J,\mathcal A}$, its
+$\Gamma_{\mathcal A}$-action and the structure maps (4.2.1)}
+\author{Voirilean card implicit-atlas:VA01 (SPEC, VA group)}
+\date{%
+Source: A.~Pardon, \emph{Virtual fundamental classes of closed submanifolds of smooth DM stacks},
+\texttt{docs/pardon.pdf}; page numbers refer to the arXiv PDF (p.~35: Def.~4.2.1 and (4.2.1);
+p.~36: Def.~4.2.5; p.~37: Lemma~4.3.1 and footnote~20).%
+}
+
+\begin{document}
+\maketitle
+
+\section{What is locked}
+The target \texttt{src/Targets/VA01.lean} fixes three definitions by \texttt{Iff.rfl}:
+\begin{itemize}
+\item \texttt{deform A I J : Set (GA.E A.lab Finset.univ $\times$ ($\iota\to\mathbb R$) $\times$ A.charts.space J)},
+\item \texttt{supp A I J K : Set $\llcorner$deform A I J$\lrcorner$} for \texttt{K : KSet X},
+\item \texttt{boundaryPart A I J : Set $\llcorner$deform A I J$\lrcorner$}.
+\end{itemize}
+The variable line is the one of the target
+(\texttt{[CompactSpace X] [T2Space X] [DecidableEq $\iota$] [Fintype $\iota$]}), and
+\texttt{positiveIndex} is the only auxiliary definition needed to state them.
+
+\section{Pardon Def.~4.2.1 (p.~35) and the Lean definitions}
+
+\begin{definition}[Pardon, Def.~4.2.1, p.~35]
+For $I\subseteq J\subseteq\mathcal A$ let
+\[
+  X_{I,J,\mathcal A}\;:=\;\bigl\{(e,t,x)\in E_{\mathcal A}\times\mathbb R^{\mathcal A}_{\ge0}\times X_J^{\mathrm{reg}}\;:\;
+  t|_{\mathcal A\setminus I}=0,\;\;
+  (\pi_{\mathcal A\to J}e)_{\alpha} = t_\alpha\,e_\alpha\ (\alpha\in J),\;\;
+  x\in\psi_{J^+\!,J}^{-1}\bigl(X_{J^+}^{\mathrm{reg}}\bigr)\bigr\},
+\]
+where $J^+:=\{\alpha\in J\mid t_\alpha>0\}$ is the \emph{positive index set} and
+$\pi_{\mathcal A\to J}:E_{\mathcal A}\to E_J$ is the projection onto the $E_J$-summand
+($E_{\mathcal A}=E_J\oplus E_{\mathcal A\setminus J}$).
+For $K\subseteq X$ compact let $X^K_{I,J,\mathcal A}:=\{(e,t,x)\in X_{I,J,\mathcal A}:e=0,\ x\in\psi_{\emptyset J}^{-1}(K)\}$
+and $(\partial X)_{I,J,\mathcal A}:=\{(e,t,x)\in X_{I,J,\mathcal A}:x\in\partial X_J^{\mathrm{reg}}\}$.
+\end{definition}
+
+In the Lean model the atlas is a \texttt{GA.Atlas X $\iota$ d} (GA07): $\iota$ is the index set and
+$\mathcal A$ is all of it (\texttt{Finset.univ}), the chart space $X_J$ is \texttt{A.charts.space J},
+the regular locus $X_J^{\mathrm{reg}}$ is \texttt{A.charts.reg J}, the quotient footprint
+$\psi_{\emptyset J}^{-1}(\cdot)$ is \texttt{GA.Foot A.transitions $\emptyset$ J}, and
+$E_\alpha$ is \texttt{GA.E A.lab Finset.univ} (a product of \texttt{VFC.Rn (A.charts.dim a)}).
+
+\begin{itemize}
+\item \texttt{positiveIndex t := Finset.univ.filter (fun a =$>$ 0 $<$ t a)}: this is exactly
+  Pardon's $J^+=\{\alpha\in J\mid t_\alpha>0\}$, computed in $\iota$; since $t|_{\mathcal A\setminus I}=0$
+  one automatically has \texttt{positiveIndex t $\subseteq$ I} (\texttt{deform\_positive\_subset}),
+  so intersecting with $J$ is redundant (the paper's $J^+$ equals \texttt{positiveIndex t} for
+  $I\subseteq J$).
+\item \texttt{deform A I J} is the set of $p=(e,t,x)$ with
+  \texttt{I $\subseteq$ J}, \texttt{x $\in$ reg J}, \texttt{0 $\le$ t a} for all $a$,
+  \texttt{a $\notin$ I $\to$ t a = 0},
+  \texttt{A.charts.coord J a x = t a.val $\bullet$ e $\langle$a.val, $\_\rangle$} for \texttt{a : $\llcorner$J$\lrcorner$}
+  (this is $(\pi_{\mathcal A\to J}e)_\alpha=t_\alpha e_\alpha$: the $J$-chart coordinates of $x$),
+  and \texttt{$\exists$ y $\in$ A.charts.reg (positiveIndex t), GA.Foot A.transitions (positiveIndex t) J x y}.
+  The last clause is the quotient form of $x\in\psi_{J^+\!,J}^{-1}(X_{J^+}^{\mathrm{reg}})$:
+  \texttt{GA.Foot P I J y x} means $x=\psi_{IJ}(y)$ for some $y$ in the footprint, so it reads
+  ``$x$ is the image of a regular point of $X_{J^+}$''. Compared with PhaseOne (card D11) the
+  clause \texttt{A.valid} disappears (an atlas is valid by type in GA) and \texttt{E} is the GA product.
+  \texttt{mem\_deform} is \texttt{Iff.rfl}, matching the target verbatim.
+\item \texttt{supp A I J K = \{p | p.val.1 = 0 $\wedge$ $\exists$ x $\in$ K.val, GA.Foot A.transitions $\emptyset$ J p.val.2.2 (A.base x)\}}
+  is $X^K_{I,J,\mathcal A}$: $e=0$ and $x\in\psi_{\emptyset J}^{-1}(K)$, where \texttt{A.base : X $\simeq_t$ space $\emptyset$}
+  identifies $X$ with the quotient footprint $X_\emptyset$.
+\item \texttt{boundaryPart A I J = \{p | p.val.2.2 $\in$ A.charts.bd J\}} is $(\partial X)_{I,J,\mathcal A}$:
+  the \emph{atlas} boundary only. The faces $\{t_\alpha=0\}$, $\alpha\in I$, are recorded separately as
+  \texttt{face A I J a = \{p | p.val.2.1 a = 0\}}: by Lemma~4.3.1 (p.~37) $\partial X_{I,J,\mathcal A}$ is the union
+  of the two kinds of pieces, ``the locus where $x\in\partial X_J^{\mathrm{reg}}$ (which is precisely
+  $(\partial X)_{I,J,\mathcal A}$) and the locus where $t_\alpha=0$ for some $\alpha\in I$'',
+  and only the first one is a closed tamely embedded codimension zero submanifold with boundary.
+  \texttt{boundaryPart} is closed (\texttt{isClosed\_boundaryPart}); \texttt{mem\_supp}, \texttt{mem\_boundaryPart}
+  are \texttt{Iff.rfl} and match the target verbatim.
+\end{itemize}
+
+\section{The $\Gamma_{\mathcal A}$-action (p.~35, after (4.2.1))}
+$\Gamma_{\mathcal A}$ acts on $X_{I,J,\mathcal A}$ through its action on $E_{\mathcal A}$ and its
+projection $\Gamma_{\mathcal A}\to\Gamma_J$ on $X_J^{\mathrm{reg}}$. In Lean
+(\texttt{Labels.lean}: \texttt{GA.Gamma}, \texttt{GA.gammaRes}, \texttt{GA.rhoI}, \texttt{Charts.act}):
+\[
+  \texttt{deformAct A I J g p = \ensuremath{\langle}(rhoI A.lab Finset.univ g p.val.1,\; p.val.2.1,\;
+  A.charts.act J (gammaRes A.lab (Finset.subset\_univ J) g) p.val.2.2,\; \_\ensuremath{\rangle}}.
+\]
+\texttt{deformAct\_mem} proves that this is again in \texttt{deform A I J}: regularity is preserved
+(\texttt{Charts.reg\_act}), the coordinate condition uses \texttt{Charts.coord\_act} and
+\texttt{rhoI\_apply} together with the $\rho$-equivariance of \texttt{L.$\rho$}, and the footprint
+condition is \texttt{GA.Foot.act} restricted along \texttt{positiveIndex t $\subseteq$ J}.
+The time coordinate is unchanged (\texttt{deformAct\_time}); the action is by continuous maps
+(\texttt{continuous\_deformAct}), unital and multiplicative (\texttt{deformAct\_one},
+\texttt{deformAct\_mul}) hence a genuine $\Gamma_{\mathcal A}$-action, and it preserves
+\texttt{boundaryPart} and \texttt{supp} (\texttt{deformAct\_mem\_boundaryPart\_iff},
+\texttt{deformAct\_mem\_supp\_iff}; for the latter one uses that \texttt{rhoI} is injective
+(\texttt{rhoI\_injective}) and that $\Gamma_{\mathcal A}$ acts trivially on $X_\emptyset$
+(\texttt{Charts.act\_empty})).
+
+\section{The structure maps (4.2.1), p.~35}
+For $I\subseteq I'\subseteq J'\subseteq J\subseteq\mathcal A$ Pardon defines (4.2.1)
+\[
+  X_{I,J,\mathcal A}\times E_{\mathcal A\setminus\mathcal A}\;\longrightarrow\;X_{I',J',\mathcal A},\qquad
+  (e,t,x;e'')\longmapsto\bigl(e\oplus e'',\,t\oplus 0,\,\psi_{J'J}(x)\bigr),
+\]
+and, for $\mathcal A\subseteq\mathcal A'$, more generally $X_{I,J,\mathcal A}\times E_{\mathcal A'\setminus\mathcal A}\to X_{I',J',\mathcal A'}$
+with the same formula; these are continuous, compatible with the $\Gamma$-actions, with the supports
+and with the boundary parts, and satisfy identity and composition laws.
+
+\begin{itemize}
+\item \emph{Same atlas} ($\mathcal A'=\mathcal A$, so $E_{\mathcal A'\setminus\mathcal A}=0$):
+  \texttt{deformMap A I J hI hI' hJ : C($\llcorner$deform A I J$\lrcorner$, $\llcorner$deform A I' J'$\lrcorner$)}
+  sends $(e,t,x)$ to $(e,t,\psi_{J'J}(x))$, where
+  \texttt{deformProj A hI hI' hJ p := (A.transitions.psi J' J hJ $\langle$p.val.2.2, deform\_extraZero\_of\_subset A hI hI' hJ p$\rangle$).val};
+  the proof that $x$ lies in \texttt{GA.extraZero A.charts J' J} is exactly the $t|_{I\setminus I'}$-part of
+  $t\oplus 0$, i.e.\ $x\in\psi_{J'J}^{-1}(X_{J'})$ because $t$ vanishes on $I\setminus I'$.
+  Continuity is part of the definition (\texttt{ContinuousMap}); \texttt{deformMap\_foot} is
+  \texttt{GA.Foot A.transitions J' J x (deformMap .. p).val.2.2} and \texttt{Foot\_deformMap} its converse.
+\item The structure maps commute with the maps to $E_{\mathcal A}$ and $\mathbb R^{\mathcal A}$
+  (\texttt{deformMap\_vec}, \texttt{deformMap\_time}), preserve supports and boundary parts
+  (\texttt{deformMap\_mem\_supp\_iff}, \texttt{deformMap\_mem\_boundaryPart\_iff}; both use the
+  composition and boundary clauses of \texttt{GA.Compatible} and \texttt{GA.Foot.act}),
+  preserve the faces (\texttt{deformMap\_mem\_face\_iff}) and commute with the $\Gamma_{\mathcal A}$-action
+  (\texttt{deformMap\_equivariant}, via \texttt{Footprints.equivariant}).
+\item Identity and composition (\texttt{deformMap\_id}, \texttt{deformMap\_comp}) are the clauses
+  $\psi_{JJ}=\mathrm{id}$ and $\psi_{J''J'}\circ\psi_{J'J}=\psi_{J''J}$ of \texttt{GA.Compatible}.
+\end{itemize}
+
+\emph{General extension $\mathcal A\subseteq\mathcal A'$ (statement only).}
+In the GA model the index type $\iota$ is arbitrary, so an extension is an embedding
+\texttt{f : $\iota$ $\hookrightarrow$ $\iota'$} of index sets, and the inclusion of the smaller atlas into
+the larger one is \emph{data} (identifications $E_\alpha\simeq E_{f\alpha}$, $X_J\simeq X_{fJ}$,
+$\psi^{(\mathcal A)}=\psi^{(\mathcal A')}$, $\ldots$) which GA does not provide. Rather than
+postulating a structure of identifications, \texttt{ExtensionMapStatement A A' f hI hI' hJ K} takes
+as explicit premises a \emph{padding map}
+\texttt{pad : C($llcorner$deform A I J$\lrcorner$, $\llcorner$deform A' (f '' I) (f '' J)$\lrcorner$)}
+which identifies the time coordinates (\texttt{(pad p).val.2.1 (f b) = p.val.2.1 b}) and transports
+\texttt{supp} and \texttt{boundaryPart}, and asserts the existence of a continuous
+\texttt{$\Phi$ : C($\llcorner$deform A I J$\lrcorner$ $\times$ GA.E A'.lab (Finset.univ $\backslash$ f '' Finset.univ), $\llcorner$deform A' (f '' I') (f '' J')$\lrcorner$)}
+with
+\texttt{( $\Phi$ (p, v)).val.2.1 = Function.extend f p.val.2.1 0} (this is $t\oplus 0$),
+the $E$-coordinate equal to $e\oplus v$ (\texttt{GA.eCompl} of it is \texttt{v}, and it agrees with
+\texttt{pad p} on \texttt{f '' Finset.univ}), the chart point equal to
+\texttt{GA.Foot A'.transitions (f '' J') (f '' J) (pad p).val.2.2 ($\Phi$ (p, v)).val.2.2}
+(this is $\psi_{J'J}(x)$), support and boundary transported, and the identity and composition laws.
+Every item is a \emph{conclusion} (continuity included); the hypotheses are exactly what
+``$\mathcal A\subseteq\mathcal A'$'' is used for in the paper. The case $\mathcal A'=\mathcal A$ is
+realised by \texttt{deformMap} above (with $E_{\mathcal A\setminus\mathcal A}=0$).
+
+\section{Compatibility with PhaseOne (D11, D18) -- statement}
+\texttt{TrivialCompatStatement B} compares the present definitions with PhaseOne's
+\texttt{ImplicitAtlas.deformation B I J} (card D11) and \texttt{ImplicitAtlas.deformationMap B h g k}
+(card D18) over the trivial-group atlas \texttt{GA.ofTrivial B}: it asserts homeomorphisms
+\texttt{e : $\llcorner$deform (GA.ofTrivial B) I J$\lrcorner$ $\simeq_t$ $\llcorner$ImplicitAtlas.deformation B I J$\lrcorner$}
+such that \texttt{e' $\circ$ deformMap = deformationMap B h g k $\circ$ e}. The comparison is
+a statement for a later card; note that PhaseOne's \texttt{Atlas.valid} is a bundle of instances
+(\texttt{IsAtlas}), not a proposition, so no ``validity'' premise is needed or available.
+
+\section{Recorded for VA04 (Lemma~4.3.1, p.~37)}
+``It follows from the submersion axiom that $X_{I,J,\mathcal A}$ is a topological manifold of dimension
+$\mathrm{vdim}_{\mathcal A}X+\dim E_{\mathcal A}+\#I$ with boundary (not necessarily second countable or
+paracompact). The boundary $\partial(X_{I,J,\mathcal A})$ is a (not necessarily disjoint) union of two pieces
+$\ldots$ the first piece $(\partial X)_{I,J,\mathcal A}\subseteq\partial(X_{I,J,\mathcal A})$ is a closed
+tamely embedded codimension zero submanifold with boundary.'' (Footnote~20: in fact a manifold with corners.)
+\begin{itemize}
+\item \texttt{DeformationManifoldStatement A I J}: there are a model with corners \texttt{I₀} on a
+  normed space \texttt{H} and a set $\mathcal C$ of partial homeomorphisms covering \texttt{deform A I J}
+  with pairwise open transition sources (a topological manifold with boundary, not required to be
+  second countable or paracompact), such that \texttt{(n : ℤ) = d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ)}
+  and such that a point lies on the frontier of the model (i.e.\ on $\partial X_{I,J,\mathcal A}$)
+  iff it lies in \texttt{boundaryPart A I J $\cup$ $\bigcup_{\alpha\in I}$ face A I J $\alpha$}.
+  The submersion axiom is part of the \texttt{GA.Atlas} structure, so no extra premise is needed.
+\item \texttt{BoundaryTameEmbeddingStatement A I J}: \texttt{boundaryPart A I J} carries a
+  manifold-with-boundary atlas $\mathcal B$ of the same dimension \texttt{n} whose members are
+  restrictions of members of an atlas $\mathcal C$ of \texttt{deform A I J} (this is the
+  ``closed tamely embedded codimension zero submanifold with boundary'' of Lemma~4.3.1).
+\end{itemize}
+These are recorded as \texttt{Prop}s; the dimension count is
+$\mathrm{vdim}_{\mathcal A}X+\dim E_{\mathcal A}+\#I$ (\texttt{A.dim} is $d=\mathrm{vdim}_{\mathcal A}X$
+and \texttt{GA.dimE A.lab Finset.univ} is $\dim E_{\mathcal A}$).
+
+\section{Files}
+\begin{itemize}
+\item \texttt{src/ImplicitAtlas/Specs/Full/VA/EquivariantDeformation.lean}: all definitions, the basic
+  theory (proved) and the statements (Props) listed above.
+\item \texttt{src/ImplicitAtlas/Impl/Full/VA/EquivariantDeformation/Basic.lean}: \texttt{positiveIndex\_compl}
+  and \texttt{deform\_mem\_face\_iff}.
+\end{itemize}
+\end{document}

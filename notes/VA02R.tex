@@ -1,0 +1,55 @@
+\section*{VA02R. Relative partial virtual cochains}
+The declarations checked by \texttt{Targets.VA02R} are in
+\texttt{ImplicitAtlas.Full.VA}, in the modules
+\texttt{Impl.Full.VA.RelativePartial.Basic} and
+\texttt{Specs.Full.VA.RelativePartial}.
+We use Pardon, arXiv:1309.2370v6, pp.~35--37, Definition~4.2.1,
+Remark~4.2.2 and Definitions~4.2.5--6.
+
+\paragraph{The support pair and its action.}
+Fix the finite atlas $\mathcal A$ of virtual dimension $d$ and
+$I\subseteq J\subseteq\mathcal A$.
+For compact $K\subseteq X$ let $P=X_{I,J,\mathcal A}$ and
+$Z_K=X^K_{I,J,\mathcal A}$ as in VA01.
+Write $m=d+\dim E_{\mathcal A}$, $G=\Gamma_{\mathcal A}$ and
+$L=o_{E_{\mathcal A}}$ over $R$.
+Formula (4.2.4) is realized by
+\[
+  C^q_{\rm vir}(K\ {\rm rel}\ \partial;\mathcal A)_{IJ}
+  =
+  \big(C_{m-q}(P,P\setminus Z_K;R)\otimes_R L^\vee\big)^G .
+\]
+Here \texttt{rawChains} uses the cokernel of chains on the complement.
+The support equivalence for the deformation action makes
+\texttt{deformChainAct} a genuine map of relative chains.
+The identity and composition laws of \texttt{HA.pairMap} give the left action.
+On the dual factor $g$ acts by $\ell\mapsto\ell\circ g^{-1}$.
+Thus \texttt{twistAction} is multiplicative, and
+\texttt{twistedChains} applies VA02T's fixed subcomplex with
+differential $\partial\otimes 1$. No averaging is used.
+
+\paragraph{Restriction and grading.}
+If $L_0\subseteq K$ then $Z_{L_0}\subseteq Z_K$ by the footprint description.
+The identity of $P$ preserves the resulting pairs in the direction
+$K\to L_0$. The induced \texttt{rawRestrict} commutes with $G$.
+Functoriality of \texttt{fixedMap} yields
+\texttt{twistedRestrict\_id} and \texttt{twistedRestrict\_comp}.
+Applying \texttt{HA.regradeFunctor} gives the compact presheaf
+\texttt{partialRel}. Its degree $m-n$ recovers the $n$th fixed chain
+module by \texttt{partialRelIso}, and \texttt{partialRel\_zero}
+shows that $q>m$ gives the zero object.
+
+\paragraph{Transfer.}
+For $I\subseteq I'\subseteq J'\subseteq J$ at fixed $\mathcal A$,
+(4.2.1) pulls back the new support to the old support. Its equivariance
+yields \texttt{deformChain\_natural} by composition of maps of pairs.
+The map in \texttt{relTransfer\_app} is the resulting chain map tensored
+with the identity on $L^\vee$, restricted to fixed chains and regraded.
+Because restrictions come from identity maps, the two paths in the
+naturality square are equal already on the underlying pairs.
+The same functorial argument applied to the identity and composition
+of deformation maps proves \texttt{relTransfer\_id} and
+\texttt{relTransfer\_comp}. This is the relative version of (4.2.8).
+The absolute boundary cone (4.2.5) is separate. The factor
+$(\#\Gamma_{J\setminus J'})^{-1}$ is reserved for VA03, the diagram
+entering (4.2.9)--(4.2.10), and does not occur in this transfer.

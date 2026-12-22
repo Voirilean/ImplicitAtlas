@@ -1,0 +1,67 @@
+\section{MC01. Compatible gradients and the Morse--Smale condition}
+The module \texttt{ImplicitAtlas.Specs.Full.MC.MorseSmale} imports \texttt{ImplicitAtlas.Impl.Full.MC.MorseSmale.Basic} for the simplex sign and the symmetry of transversality and supplies
+\texttt{Targets.MC01}.  We follow Pardon, arXiv:1309.2370v6,
+\S10.5, pp.~106--108, especially the hypotheses of Lemma 10.5.4.
+The underlying closed symplectic manifold is \texttt{GW.ClosedSymplectic}.
+A \texttt{CompatibleJ} is a smooth tame structure with the additional
+invariance $\omega(Jv,Jw)=\omega(v,w)$ used at the vertices of HF02.
+Thus $g(v,w)=\omega(v,Jw)$ is positive definite and symmetric
+(\texttt{metric\_pos}, \texttt{metric\_symm}).
+For a smooth autonomous $H_0$ the convention of HF01 and
+\texttt{AN.hamiltonianField} is $\omega(X_{H_0},v)=dH_0(v)$.
+Consequently $g(JX_{H_0},v)=dH_0(v)$ (\texttt{gradient\_spec}).
+
+\paragraph{Time and signs.}
+With $j\partial_s=\partial_t$ and $A\partial_s=X_{H_0}$ in (10.2.1),
+a graph independent of $t$ satisfies $J\partial_s u+X_{H_0}=0$.
+Using $J^2=-1$ gives $\partial_s u=JX_{H_0}=+\operatorname{grad}_g H_0$
+(\texttt{invariantGraph\_iff}).  Use \texttt{gradientLine} in MC02
+with the source at $-\infty$ and the target at $+\infty$.
+Reversing time gives \texttt{descentLine}, exchanging stable and
+unstable leaves and reversing the endpoints, as required for the
+transpose convention of MC03.
+The independent parameter trajectory uses HF02 without changing (10.1.2).
+Indeed \texttt{simplexVelocity\_sign} proves that the prescribed
+$+\pi\sin(\pi x_i)$ equals $-(d/dx_i)\cos(\pi x_i)$.
+Thus the two factors have explicit separate signs.  In the usual
+descending convention their product corresponds to $f-H_0$ with
+$f=\sum_i\cos(\pi x_i)$.  The shorthand $H+f$ in the discussion of
+Proposition 10.5.2 needs the corresponding sign translation when
+using a single ordinary gradient convention.
+
+\paragraph{Critical points and tangent images.}
+For a fixed preferred chart at $p$, put $h=H_0\circ\varphi_p^{-1}$.
+The first target is the formula $Dh(\varphi_p(p))=0$ defining
+\texttt{criticalLocus}.  At such a point the term involving the first
+derivative in the second-order coordinate change vanishes.
+The Hessian is $D^2h(\varphi_p(p))$.  Its injectivity as a map to
+covectors is the nondegeneracy condition in \texttt{IsMorse}.
+The index $k$ is the supremum of dimensions of strictly negative
+subspaces, bounded by $\dim M$.
+For the complete ascending flow $\Phi$, define $W^s(p)$ and $W^u(p)$
+by convergence to $p$ as $s\to+\infty$ and $s\to-\infty$, respectively.
+For each time end, \texttt{decaying} tests whether the squared
+$g$-length of $D\Phi_s(x)v$ tends to zero there.
+The tangent candidate is the span of these velocities.
+At every $x\in W^u(p)\cap W^s(q)$ for every critical pair, including
+$p=q$, \texttt{IsMorseSmale} requires
+$T_xW^u(p)+T_xW^s(q)=T_xM$. This is precisely the second target
+\texttt{transverseTangents} on the two image subspaces.
+
+\paragraph{Obligations.}
+For each closed symplectic $M$, \texttt{MorseSmaleStatement} is a
+proposition to prove for MC05. Its first conjunct asks for some
+compatible $J$, smooth Morse $H_0$ and complete flow satisfying
+the intersection condition.  Its second asks for flow existence,
+uniqueness on trajectories, time reversal and identification of fixed
+points of the entire flow for every compatible $J$ and smooth function.
+The last asks for finiteness of the critical set for each Morse function
+and, for every compatible $J$ and its flow, the stable manifold conclusions.
+Specifically the index is attained, and smooth injective immersions
+from Euclidean spaces of dimensions $k$ and $\dim M-k$ parametrize the
+stable and unstable leaves.  Their differential images must equal both
+the raw decay sets and the tangent candidates at each point. At $p$ the
+spaces must be the negative and positive spectral subspaces respectively,
+using $\operatorname{Hess}(v,-)=\lambda g(v,-)$.
+These are unproved obligations. The small positive scaling, nondegeneracy
+of the time-one map and Floer regularity in Lemma 10.5.4 belong to MC05.

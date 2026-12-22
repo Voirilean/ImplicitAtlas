@@ -1,0 +1,33 @@
+\section*{FA02ER: Strict precedence of factors}
+\texttt{Targets.FA02ER} checks
+\texttt{ImplicitAtlas.Full.FA.Decomposition.factors\_precede}
+from \texttt{ImplicitAtlas.Impl.Full.FA.DecompositionPrecedence}.
+The reference is J.~Pardon, arXiv:1309.2370v6, pp.~53--54,
+Definitions 7.1.3--4 and 7.1.6--7, equations (7.1.1)--(7.1.6).
+
+Let $t=(\sigma,p,q)$ and consider the $i$th factor
+$(\tau,p_i,p_{i+1})$ among $m\geq2$ factors, indexed from $0$.
+The strictly increasing position map injects the ordered vertices of
+$\tau$ into those of $\sigma$. If the dimension drops, Definition
+7.1.3(i) applies. Otherwise this map is the identity since an increasing
+bijection of a finite chain fixes each element. Thus $\tau=\sigma$,
+and the position starts at $0$ and ends at $n=\dim\sigma$.
+
+Any preceding factor must end at $0$ if its successor starts there.
+It must then start at $0$ as well, hence has dimension zero by injectivity.
+Its admissibility forces a strict increase of action. The initial
+generator and the identified adjacent generators give, by backward
+induction on the prefix,
+$a(p)\leq a(p_i)$ with strict inequality if $i>0$.
+Starting from vertex $n$ and inducting on the remaining suffix yields
+$a(p_{i+1})\leq a(q)$ with strict inequality if $i+1<m$.
+The equalities of generators are used in their total space before
+applying the real-valued action. At least one bound is strict since $m\geq2$,
+as required by Definition 7.1.3(ii). This includes $n=0$ and permits
+repeated breakpoints. No action monotonicity is used on positive-dimensional factors.
+
+Via \texttt{FlowFactors.toDecomposition}, FA02E may apply this result to
+supported decompositions in the strata of \S7.2. It supplies the comparison
+for multiple factors in the support-dependent order of \S7.4, Definition
+7.4.5. The support characterization, the single-factor case and
+well-foundedness are separate questions.

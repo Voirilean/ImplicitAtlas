@@ -1,0 +1,69 @@
+\section*{DR02: the complex of derived morphisms and the ordinary pairing}
+Pardon, arXiv:1309.2370v6, Convention A.0.3 (p.~114), Lemma A.9.12
+and (A.9.11), pp.~133--135, and Definition 5.4.2, (5.4.1)--(5.4.2),
+p.~46. All declarations below are in
+\texttt{ImplicitAtlas.Full.DR}, with auxiliary lemmas in
+\texttt{HomProduct}. The implementation files are under
+\texttt{ImplicitAtlas.Impl.Full.DR.DerivedHom}. The public
+\texttt{Specs.Full.DR.DerivedHom} imports them in the order
+\texttt{Basic}, \texttt{Classes}, \texttt{Evaluation} via a single dependency chain.
+
+\paragraph{The complex.}
+Given the DR01 model $p:P\to C$, take
+\[
+  \mathrm{RHom}(C,D)^q=\prod_{i\in\mathbb Z}
+     \operatorname{Hom}_R(P^i,D^{i+q}),\qquad
+  (\delta f)^i=d_D f^i-(-1)^q f^{i+1}d_P .
+\]
+Here and below $P$ in formulas denotes the source of the model.
+\texttt{derivedHomComplex} accepts any two complexes, and
+\texttt{modelRHom} applies it to this replacement. The shift of the
+sign in \texttt{sign\_next} cancels the mixed terms in
+\texttt{delta\_sq}. The two pure terms vanish by the complex identities.
+\texttt{move} only changes the parenthesization or order of integer indices.
+\texttt{derivedHomMap} acts by $f\mapsto vfu$ with the first variable
+contravariant. The chain map, identity and composition laws are proved.
+The two tests of \texttt{Targets.DR02} use
+\texttt{derivedHom\_term} and \texttt{dualBoundary}.
+
+\paragraph{Independent parity.}
+For genuine bigradings the source strand $a$ has parity $\bar i+a$
+in degree $i$, and the target strand is $a+b$. The map has parity
+$\epsilon=\bar q+b$. In \texttt{superHomBlock} we twist the source
+differential by $(-1)^b$, so that the second term has the Koszul
+factor $(-1)^q(-1)^b=(-1)^\epsilon$ (\texttt{superHomSign}).
+\texttt{superHom} takes the product over $a$ and reindexes by
+$\epsilon$. Its differential increases degree and parity by one.
+Evaluation puts the map first, as in A.0.3.
+
+\paragraph{Representatives and boundaries.}
+\texttt{cycle\_iff} identifies degree-$q$ cocycles with maps
+$P\to D[q]$ using HA01's shifted differential.
+A homotopy $h$ yields the primitive $(-1)^q h$ in degree $q-1$,
+and the same sign converts back (\texttt{boundary\_iff}).
+Using the kernel and cokernel diagrams for the actual homology object
+gives \texttt{shiftEquiv} and \texttt{homotopyHZero}. In particular
+\texttt{derivedClassEquiv} identifies
+$\operatorname{Hom}_{D(R)}(C,M[-d])$ with
+$H^{-d}\mathrm{RHom}(C,M[0])$ in both directions.
+
+\paragraph{Projection.}
+The coefficient module is concentrated in degree zero.
+\texttt{readForm} reads degree $d$.
+The equation $u d^{d-1}=0$ and the formula
+$u-u'=v d^d$ for homotopic representatives follow in
+\texttt{read\_closed} and \texttt{read\_homotopic}.
+The form factors through the cokernel of the incoming differential,
+then restricts to cohomology. The difference vanishes on cycles.
+Transport along $H^d(p)^{-1}$ yields \texttt{dualProjection}.
+The resulting map \texttt{projectDerivedDual} is linear by
+\texttt{projection\_formula} on representatives.
+No invertibility is asserted for this map over a general ring.
+
+\paragraph{Open obligations for DR05 and SA05.}
+\texttt{DerivedHomStatements} records comparison of models,
+naturality of the shift identification and projection, the converse
+representative assertions, and the comparison in (5.4.1) for a free
+bounded-above source and quasi-isomorphic coefficient model.
+The geometric input to (A.9.11), finite free local stalks, the relative
+triangle, and the actual virtual class in (5.4.2) belong downstream.

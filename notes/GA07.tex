@@ -1,0 +1,184 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newcommand{\Pardon}{Pardon, \emph{Implicit atlases, Gromov--Witten invariants and Lagrangian Floer theory}, arXiv:1309.2370v6}
+
+\title{GA07: Virtual orientation sheaves --- descent and relative extension by zero\\
+\large (SPEC sink of the GA group; \Pardon, pp.~34--35, 39, 126)}
+\author{Voirilean worker hlxy / card-ga07b}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Scope of the card}
+
+Card \textbf{GA07} (\texttt{implicit-atlas:GA07}, kind SPEC) closes the GA group. Its deliverable
+is the module \texttt{src/ImplicitAtlas/Specs/Full/GA/VirtualOrientation.lean} together with the
+implementation module \texttt{src/ImplicitAtlas/Impl/Full/GA/VirtualOrientation/Basic.lean}. The
+locked target \texttt{src/Targets/GA07.lean} asks for three equivalences to hold by
+\texttt{Iff.rfl}; the card description additionally asks for a public, parameter-free, transparent
+definition \texttt{AtlasGeometry~:~Prop} stating all conclusions of \Pardon{} \S3 and \S4.1 on the
+raw data of cards GA01--GA06, VO01 and VO02.
+
+\section{The three locked definitions}
+
+The target names already exist in the main line with exactly the shapes required by the target, so
+\texttt{VirtualOrientation.lean} re-exports them unchanged (no redefinition, hence no shadowing);
+the three \texttt{Iff.rfl} examples of the target unfold definitionally.
+
+\begin{itemize}
+\item \textbf{Relative sections} (\Pardon{}, Definition~4.1.3 and (4.4.2), p.~35; card GA06/VO02):
+\begin{verbatim}
+def IsRelativeSection (O : OrientationSystem X R) (B K : Set X)
+    (s : ∀ x : ↥K, O.fiber x.val) : Prop :=
+  IsSection O K s ∧ ∀ x : ↥K, x.val ∈ B → s x = 0
+\end{verbatim}
+(\texttt{Specs/Full/GA/OrientationSystem.lean}, defined before GA07 by the GA06 group). A section
+of the orientation sheaf on $K$ which vanishes on $B\cap K$.
+\item \textbf{Orientations} (\Pardon{}, Definition~4.1.3, p.~35; card VO01):
+\begin{verbatim}
+abbrev OrientationIdentification (A : Atlas X ι d) (R) [CommRing R] (O : OrientationSystem X R) :=
+  ∀ (I : Finset ι) (x : X) (y : A.Regular I),
+    Foot A.transitions ∅ I y.val (A.base x) → (O.fiber x ≃ₗ[R] (ObsLine A.lab I R →ₗ[R] chartLine A I y R))
+def CompatibleIdentification (A) (R) [CommRing R] (O) (e : OrientationIdentification A R O) : Prop :=
+  SheafIdentification A R O e ∧ EquivariantIdentification A R O e ∧ NormalCompatible A R O e
+def IsOrientation (A : Atlas X ι d) (R) [CommRing R] (O : OrientationSystem X R) : Prop :=
+  ∃ e : OrientationIdentification A R O, CompatibleIdentification A R O e
+\end{verbatim}
+(\texttt{Specs/Full/GA/OrientationDescent.lean} and \texttt{OrientationSystem.lean}). An orientation
+is an identification of the stalk $o_X|_x$ with the obstruction line $\mathrm{ObsLine}$ tensored
+with the chart line, at every regular footprint over $x$, which is (i) induced by sheaf
+isomorphisms on the regular zero sets (\texttt{SheafIdentification}, card VO01SH), (ii)
+equivariant under the stabilizer action (\texttt{EquivariantIdentification}, card VO01EQ) and
+(iii) compatible with the normal comparison isomorphisms (\texttt{NormalCompatible}, card VO01NC).
+This is the condition of Definition~4.1.3: the isomorphisms come from the sheaf and are compatible
+along all transition maps, not merely isomorphisms of stalk dimensions.
+\item \textbf{Existence} (\Pardon{}, Definition~4.1.3 and Theorem~4.1.3 / A.6.2, pp.~35, 39, 126):
+\begin{verbatim}
+def OrientationExists (A : Atlas X ι d) (R : Type) [CommRing R] : Prop :=
+  UnitsAt A.lab R → LocallyOrientable A → ∃ O : OrientationSystem X R, IsOrientation A R O
+\end{verbatim}
+(\texttt{Specs/Full/GA/OrientationExistence.lean}, card VO02A). The orders of all covering groups
+are invertible in $R$ and the atlas is locally orientable (\S4.1, p.~35); the conclusion is the
+existence of the virtual orientation sheaf.
+\end{itemize}
+
+\section{\texttt{AtlasGeometry}: the summary statement}
+
+\Pardon{} \S3 constructs implicit atlases from label systems (finite covering groups
+$\Gamma_a$ and real obstruction representations $E_a$, Definition~3.1.1 (i)--(ii), 4.0.1), chart
+systems of thickenings $X_I$ on an arbitrary index set (3.1.1 (iii)--(v)), footprints
+$\psi_{IJ}$ (3.1.1 (vi)--(vii)), and atlases with their regular lifts and local projections
+(3.1.1 (ix)--(x), 3.2.1). \S4.1 defines the virtual orientation sheaf $o_X$ and the obstruction
+and chart lines (4.1.1--4.1.2), the orientation condition (4.1.3), and its descent to the boundary
+(4.4.2, A.6.2). The following parameter-free transparent Prop collects every conclusion that has
+to be \emph{proved} on these data; nothing is added to the data of an atlas.
+
+\begin{verbatim}
+def LabelsGeometry : Prop :=
+  ∀ (ι : Type) (L : Labels.{0,0} ι) [DecidableEq ι] (I J : Finset ι) (h : I ⊆ J) (R : Type)
+    [CommRing R] [FiniteDimensional ℝ (E L I)],
+    cardGamma L I ∧ unitsAtGamma L I R ∧ gammaSplit L h ∧ gammaExtendRes L h ∧
+      eRes_equivariant L h ∧ eSplit L h ∧ dimEDecomposition L I ∧ EDirectSum L I ∧
+      ∀ a : ι, coordinateModel L a
+\end{verbatim}
+\Pardon{} 3.1.1 (i)--(ii), 4.0.1 (card GA01): $|\Gamma_I|=\prod_{a\in I}|\Gamma_a|$, the
+invertibility of $|\Gamma_I|$, the splitting $\Gamma_J\cong\Gamma_I\times\Gamma_{J\setminus I}$ and
+its restriction/extension maps, the $\Gamma_J$-equivariant splitting
+$E_J\cong E_I\times E_{J\setminus I}$, $\dim E_I=\sum_{a\in I}\dim E_a$, the direct sum
+decomposition and the coordinate model $E_a\cong\mathbb R^{\dim E_a}$.
+
+\begin{verbatim}
+def FootprintGeometry : Prop :=
+  ∀ (ι : Type) (L : Labels.{0,0} ι) [DecidableEq ι] (C : Charts.{0,0,0} L) (P : Footprints C)
+    (I J : Finset ι) (h : I ⊆ J),
+    Compatible P ∧ GammaKernelEquiv L h ∧ FootprintQuotientHomeo P h
+\end{verbatim}
+\Pardon{} 3.1.1 (vi)--(vii) (cards GA02--GA03): compatibility of the footprints, the identification of
+the kernel of $\Gamma_J\to\Gamma_I$ with $\Gamma_{J\setminus I}$, and the description of the
+footprint of $\psi_{IJ}$ as the quotient of the extra coordinates by the free action of the kernel.
+Freeness itself (\emph{only} over regular points) is part of the atlas data (\texttt{Atlas.lifts},
+3.1.1 (vi)), hence an input and not a conclusion; regular lifts and local projections
+(\texttt{Atlas.lifts}, \texttt{LocalProjection}, 3.1.1 (ix)--(x) and 3.2.1 (ii)) are likewise data.
+
+\begin{verbatim}
+def RestrictionGeometry : Prop :=
+  ∀ (ι : Type) [DecidableEq ι] (X : Type) [TopologicalSpace X] [CompactSpace X] [T2Space X]
+    (d : ℤ) (A : Atlas X ι d),
+    BoundaryRestrictionValid A ∧ FiniteSubatlasExists A ∧ FiniteSubatlasUnion A ∧
+      (∀ S : Set ι, RestrictionIffSubatlas A S) ∧ ∀ Sh : Shrinking A, ShrinkValid Sh
+\end{verbatim}
+\Pardon{} 3.2.3 (the boundary atlas is an implicit atlas of dimension $d-1$), 5.1.1 (finite
+subatlases exist and are stable under union), 5.2.1--5.2.3 (restriction to a subset $S$ of the
+index set is an atlas iff $S$ is a subatlas; shrinking) --- card GA05.
+
+\begin{verbatim}
+def OrientationGeometry : Prop :=
+  ∀ (ι : Type) [DecidableEq ι] (X : Type) [TopologicalSpace X] [CompactSpace X] [T2Space X]
+    (d : ℤ) (A : Atlas X ι d) (R : Type) [CommRing R],
+    OrientationUniqueIsomorphism A R ∧
+      ∀ h : BoundaryRestrictionValid A, OrientationExists A R → BoundaryOrientationExists A R h
+\end{verbatim}
+\Pardon{} 4.1.3 and A.6.2 (cards GA06, VO01, VO02A): uniqueness of $o_X$ up to a unique isomorphism
+compatible with the identifications, existence under invertibility and local orientability, and the
+induced orientation of the boundary atlas.
+
+\begin{verbatim}
+def RelativeOrientationGeometry : Prop :=
+  ∀ (ι : Type) [DecidableEq ι] (X : Type) [TopologicalSpace X] [CompactSpace X] [T2Space X]
+    (d : ℤ) (A : Atlas X ι d) (R : Type) [CommRing R] (h : BoundaryRestrictionValid A)
+    (O : OrientationSystem X R) (Obd : OrientationSystem ↥A.boundary R)
+    (e : OrientationIdentification A R O) (he : CompatibleIdentification A R O e)
+    (eb : OrientationIdentification (boundaryAtlas A h) R Obd)
+    (heb : CompatibleIdentification (boundaryAtlas A h) R Obd eb),
+    RelativeBoundaryExact A h O Obd e he eb heb
+\end{verbatim}
+\Pardon{} 4.1.3, 4.4.2 and A.6.2 (card VO02): for compatible orientations on $X$ and on its
+boundary, the sheaf of relative sections of $o_X$ (extension by zero of the restriction to the
+interior) and the stalk sequence $0\to o_{\partial X}\to o_X\to j_!j^*o_X\to 0$ are exact and
+compatible with the chart orientations.
+
+\begin{verbatim}
+def AtlasGeometry : Prop :=
+  LabelsGeometry ∧ FootprintGeometry ∧ RestrictionGeometry ∧ OrientationGeometry ∧
+    RelativeOrientationGeometry
+\end{verbatim}
+
+\section{Remarks}
+
+\begin{itemize}
+\item \textbf{Topological versus smooth.} No statement of \texttt{AtlasGeometry} uses a charted-space
+structure or \texttt{Atlas.SmoothStructure}; the smooth conditions (3.1.3) are separate data and are
+kept apart from the topological conclusions, as the card requires.
+\item \textbf{Hypotheses versus conclusions.} The only hypotheses appearing on the left of an
+implication are the ones the paper imposes: invertibility of the group orders (\texttt{UnitsAt}),
+local orientability (\texttt{LocallyOrientable}, inside \texttt{OrientationExists}), validity of
+the boundary atlas when speaking of its orientation (which is itself a conclusion of
+\texttt{RestrictionGeometry}), and compatibility of the two orientations in the relative statement.
+No pending result is packaged as a hypothesis.
+\item \textbf{Projections.} \texttt{Impl/Full/GA/VirtualOrientation/Basic.lean} provides the block
+projections (\texttt{AtlasGeometry.labels}, \texttt{.footprints}, \texttt{.restriction},
+\texttt{.orientation}, \texttt{.relative}), the transparent equivalence \texttt{atlasGeometry\_iff},
+and sample instantiations \texttt{LabelsGeometry.cardGamma},
+\texttt{RestrictionGeometry.boundary} and \texttt{RestrictionGeometry.subatlas} for downstream cards.
+\end{itemize}
+
+\section{Notes for downstream cards (VA, SA, EQ, GW, HF, XP03)}
+
+\begin{itemize}
+\item VA cards consume \texttt{IsOrientation}, \texttt{OrientationExists},
+\texttt{OrientationUniqueIsomorphism} and \texttt{RelativeBoundaryExact} directly from
+\texttt{ImplicitAtlas.Full.GA}; the target of GA07 adds no new names beyond \texttt{AtlasGeometry}.
+\item The uniqueness statement \texttt{OrientationUniqueIsomorphism A R} quantifies over all pairs
+of orientation systems with compatible identifications and produces a \emph{unique} sheaf
+isomorphism respecting the chart identifications (\texttt{RespectsOrientation}); this is the form
+needed for the orientation comparison isomorphisms of \S4.3 (VA04).
+\item \texttt{OrientationExists} takes the ring $R$ explicitly, so relative invariants over $\mathbb Q$
+or $\mathbb Z$ can be treated uniformly; the invertibility of $|\Gamma_I|$ is a hypothesis, not a
+conclusion.
+\end{itemize}
+
+\end{document}

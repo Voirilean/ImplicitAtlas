@@ -1,0 +1,113 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+
+\begin{document}
+\title{FA07：分次 Novikov 完备、复形范畴与 dg 神经}
+\author{Voirilean 项目 implicit-atlas}
+\date{2026年12月21日}
+\maketitle
+
+\section{原文位置与范围}
+依据 Pardon, arXiv:1309.2370v6，§7.6（第 67--68 页）：Definition 7.6.1（分次环上的微分分次模）、
+7.6.2（范畴 $\mathrm{Ch}_S$）、7.6.3（$H^0(\mathrm{Ch}_S)$）、7.6.4（dg 神经 $N_{\mathrm{dg}}(\mathrm{Ch}_S)$）、
+7.6.5（图 $X_\bullet\to N_{\mathrm{dg}}(\mathrm{Ch}_S)$，恒等式 (7.6.1)、(7.6.2)，低维解释 i--iii，
+遗忘函子 (7.6.3)）；§7.7（第 69 页）Definition 7.7.2（Novikov 环 $R[[T]]$）及 Definition 7.7.3 的开头
+（$R[[P_z]]$ 是分次 $R[[H]]$-模）；$H$-等变流范畴的 (vi)--(viii)（Definition 7.2.1，第 54 页）给出
+$H$ 对 $P$ 的自由作用与同态 $\mathrm{gr}:H\to\mathbb Z$、$a:H\to\mathbb R$。
+本卡不含 (7.7.3) 中 $f_\sigma$ 的构造、$\mathrm{Ch}_S$ 的范畴结构的全部公理（见 FA08），也不含 $\infty$-范畴语言。
+
+\section{依赖与衔接}
+依赖 FA01（\texttt{ImplicitAtlas.Specs.Full.FA.FlowIndex}）：半单纯集 \texttt{SemiBase}、面映射
+\texttt{Z.face}、顶点 \texttt{vertex}/\texttt{vertexAt}/\texttt{lastVertex} 及等式
+\texttt{vertex\_face}、\texttt{lastVertex\_face}，单纯集 \texttt{SimpBase}。下游：FA08（§§7.7--7.8，
+把 (7.7.3) 的 $f_\sigma$ 装配成 \texttt{DgNerveDiagram}、下降到 $H^0$）、FA06（链系统）、
+EQ07、FC01/FC02（实际 Novikov 系数环）。
+
+\section{Lean 声明（命名空间 \texttt{ImplicitAtlas.Full.FA}）}
+Specs 文件 \texttt{src/ImplicitAtlas/Specs/Full/FA/NovikovNerve.lean}。
+
+\subsection*{Novikov 级数（Def.\ 7.7.2）}
+\begin{itemize}
+\item \texttt{novikovSeries gr a}：满足 (i) 只有有限个次数、(ii) 对每个 $M$ 满足 $a(t)<M$ 的非零项有限
+ 的函数 $c:T\to R$（目标文件 \texttt{src/Targets/FA07.lean} 以 \texttt{Iff.rfl} 核对）。\texttt{novikovSubmodule}
+ 证明它是 $R$-子模；\texttt{novikovPiece} 为次数 $n$ 的片；\texttt{NovikovGraded} 是“$R[[T]]$ 是各次数片的
+ 内直和”的陈述，在 Impl 中证明为 \texttt{novikovGraded}（有限次数条件正是使和为直和而非乘积的原因）。
+\item \texttt{novikovFiltration}：作用量滤过 $F_M=\{c:\ c_t\neq 0\Rightarrow a(t)\ge M\}$，生成 $a$-进拓扑
+ $|t|_a=e^{-a(t)}$；\texttt{IsActionBounded}：线性映射把 $F_M$ 送入 $F_{M-C}$（即 7.7.3 中的“有界、连续”）。
+\end{itemize}
+\subsection*{群 $H$ 上的卷积环与模}
+\begin{itemize}
+\item \texttt{GradedActionGroup}：群 $H$ 与同态 $\mathrm{gr},a$；\texttt{GradedActionSet}：$H$ 的自由作用集
+ $P$ 与 $\mathrm{gr}(hp)=\mathrm{gr}(h)+\mathrm{gr}(p)$、$a(hp)=a(h)+a(p)$（Def.\ 7.2.1 (vi)--(viii)）。
+\item \texttt{novikovConv}（卷积 $(c*d)_t=\sum_g c_g d_{g^{-1}t}$，用 \texttt{finsum}）、\texttt{novikovOne}、
+ \texttt{novikovAct}（$(c\cdot x)_p=\sum_h c_h x_{h^{-1}p}$）。
+\item 陈述 \texttt{NovikovConvClosed}、\texttt{NovikovConvRingAxioms}、\texttt{NovikovConvGraded}、
+ \texttt{NovikovActClosed}、\texttt{NovikovModuleAxioms}；全部在 Impl 中证明
+ （\texttt{novikovConvClosed}、\texttt{novikovConvRingAxioms}、\texttt{novikovConvGraded}、
+ \texttt{novikovActClosed}、\texttt{novikovModuleAxioms}）。关键是有限性：
+ 对固定 $p$，$\{(h,k):c_hd_kx_{(hk)^{-1}p}\neq0\}$ 含于两个“有下界且作用量有界”的有限集之积
+ （\texttt{finite\_support\_pair}，用 (ii) 与 $R[[\cdot]]$ 支撑的下界 \texttt{exists\_lowerBound}），
+ 结合律由 \texttt{finsum\_curry} 与双射 $(g,h)\mapsto(h,h^{-1}g)$ 得到（\texttt{novikovAct\_assoc}）。
+\item Impl 进一步构造 \texttt{NovikovRing R Γ}（$R[[H]]$ 作为 \texttt{novikovSubmodule} 的子类型）：
+ \texttt{Semiring}（卷积）及 $R$ 为环时的 \texttt{Ring} 实例；\texttt{NovikovRing.moduleOfSet}：
+ $R[[P]]$ 作为 $R[[H]]$ 的左模（Def.\ 7.7.3 开头“clearly a graded $R[[H]]$-module”的模结构部分）。
+\end{itemize}
+\subsection*{分次环上的复形（Def.\ 7.6.1--7.6.3）}
+\begin{itemize}
+\item \texttt{GradedRingStr S}：$S$ 的 $\mathbb Z$-分次（\texttt{DirectSum.IsInternal}、$1\in S_0$、
+ $S_iS_j\subseteq S_{i+j}$）；\texttt{GradedModule}：分次 $S$-模；\texttt{GradedModule.Hom A B k}：
+ $S$-线性、次数 $k$ 的映射。按原文，分次模之间的映射是普通 $S$-线性映射（不加 Koszul 符号），
+ 与 (7.7.3) 后“$f_\sigma$ 是 $R[[H]]$-线性”的说法一致。
+\item \texttt{DgModule}（$d$ 次数 $+1$，$d^2=0$）、\texttt{ChainMap}（次数 0 且与 $d$ 交换）、
+ \texttt{ChainHomotopic}（存在次数 $-1$ 的 $h$ 使 $f-g=dh+hd$）、其等价关系证明
+ （\texttt{chainHomotopic\_refl/symm/trans}）、\texttt{homotopySetoid}、
+ \texttt{H0Hom A B}：链映射模链同伦的商。
+\end{itemize}
+\subsection*{dg 神经（Def.\ 7.6.5）}
+\begin{itemize}
+\item \texttt{dgCompatibility n left right face}：(7.6.1) 的形状 $\sum_{k=0}^n(-1)^k\,\mathrm{right}_k(\mathrm{left}_k x)
+ =\sum_{k=1}^{n-1}(-1)^k\,\mathrm{face}_k x$（目标文件以 \texttt{Iff.rfl} 核对）。
+\item 落实为 FA01 的真实面映射：\texttt{faceEdge} 把单形 $\sigma$ 的面 $\sigma|[f(0)\ldots f(m)]$ 的结构映射
+ 视为 $A_{\sigma(f0)}\to A_{\sigma(fm)}$，用 \texttt{vertex\_face}/\texttt{lastVertex\_face} 通过
+ \texttt{vertexCast}（沿顶点等式搬运元素）调整两端；\texttt{leftEdge} 取前缀 $[0\ldots k]$（嵌入
+ \texttt{intervalEmb 0 k}），\texttt{rightEdge} 取后缀 $[k\ldots n]$，\texttt{skipEdge} 取删去单个内部顶点 $k$
+ 的面（嵌入 \texttt{Fin.succAbove k}，仅在 $1\le k\le n-1$ 时使用，其余记作 $0$）。
+ \texttt{DgRelation obj map σ} 即 (7.6.1)。
+\item \texttt{DgNerveDiagram Z S G}：每个顶点一个分次模，每个 $n$-单形 $\sigma$ 一个次数 $1-n$ 的映射
+ $f_\sigma:A_{\sigma(0)}\to A_{\sigma(n)}$，且 (7.6.1) 对一切单形成立。
+\item (7.6.2)：\texttt{IsDegenerate X σ}（$\sigma$ 是低维单形沿满射的像），
+ \texttt{SimpDgNerveDiagram}（仅单纯集）：退化 1-单形的 $f_\sigma$ 是恒等（顶点相同，经 \texttt{vertexCast}），
+ 其余退化单形 $f_\sigma=0$。半单纯集不含此条。
+\item 低维情形（定理，已证）：\texttt{dgRelation\_zero}（$n=0$：$f_0\circ f_0=0$，$(A_v,f_0)$ 为复形）、
+ \texttt{dgRelation\_one}（$n=1$：$f_{01}f_0=f_1f_{01}$，$f_{01}$ 为链映射）、
+ \texttt{dgRelation\_two}（$n=2$：$f_{012}f_0-f_{12}f_{01}+f_2f_{012}=-f_{02}$，$f_{012}$ 是 $f_{02}$ 与
+ $f_{12}f_{01}$ 之间的链同伦）。
+\item (7.6.3) 遗忘映射：\texttt{ChDiagram}（图 $Z_\bullet\to\mathrm{Ch}_S$：顶点 dg 模、边链映射、2-单形满足
+ $f_{12}f_{01}=f_{02}$，写在 $\tau$ 的真实面上）、\texttt{chMapData}（$f_v=d_v$、$f_e$、维数 $\ge2$ 取 0）、
+ \texttt{ChDiagram.NerveRelations}（陈述：该数据满足 (7.6.1) 的各维，$n\ge3$ 时两侧皆为零）、
+ \texttt{ChDiagram.toDgNerveDiagram}（在该陈述成立时得到神经图）；\texttt{SimpChDiagram}（加上退化边为恒等）；
+ \texttt{H0Diagram}（图 $Z_\bullet\to H^0(\mathrm{Ch}_S)$：边取链映射代表元，每个 2-单形存在链同伦）及合成映射
+ \texttt{ChDiagram.toH0Diagram}。
+\end{itemize}
+
+\section{已证与未证}
+已证：目标两式；Novikov 级数的子模结构与分次直和（\texttt{novikovGraded}）；卷积的闭合、结合律、单位、分配、
+次数相加；作用的闭合、模公理；\texttt{NovikovRing} 的 \texttt{Semiring}/\texttt{Ring} 实例与
+\texttt{moduleOfSet}；链同伦的等价关系；$n=0,1,2$ 的 (7.6.1) 展开定理。
+
+未证（陈述保留在 Spec 中，不作假设）：\texttt{ChDiagram.NerveRelations}（需把 \texttt{chMapData} 在面上展开，
+并识别 $n\le 2$ 的面）；由 $N_{\mathrm{dg}}$ 图得到每个顶点的 dg 模结构及到 $H^0$ 图的第二个箭头
+（由 \texttt{dgRelation\_zero/one/two} 提供数学内容，装配留给 FA08）；\texttt{GradedRingStr (NovikovRing R Γ)}
+与 $R[[P]]$ 的 \texttt{GradedModule} 结构（由 \texttt{novikovGraded}、\texttt{novikovConvGraded} 与作用的次数相加
+装配）；$H^0(\mathrm{Ch}_S)$ 上合成的良定义性。
+
+\section{选择与边界}
+\begin{itemize}
+\item $R[[T]]$ 只假设 \texttt{[Zero R]}（目标）；子模与环结构假设 \texttt{[Semiring R]}。卷积用 \texttt{finsum}，在 Novikov
+ 级数上它恰是有限和（支撑有限由两个有限性条件保证），对一般函数则为 $0$ 的“垃圾值”，不进入任何定理的结论。
+\item 顶点上的对象放在 $Z.\mathrm{cell}\ 0$ 上，边映射的两端类型由 FA01 的命题等式搬运，所有搬运经
+ \texttt{vertexCast}，证明无关，只依赖等式。\texttt{clampFin} 把自然数 $k$ 截断到 $\{0,\ldots,n\}$，只为让
+ \texttt{dgCompatibility} 的 $\mathbb N$-索引族 \texttt{left/right} 有定义；求和只用到 $0\le k\le n$。
+\item 所有定义保持论文的零次/一次约定：$d$ 次数 $+1$，$f_\sigma$ 次数 $1-n$。
+\end{itemize}
+\end{document}

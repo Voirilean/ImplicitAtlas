@@ -1,0 +1,51 @@
+\section*{SA04C. Constant coefficients and the pushforward}
+The reference is Pardon, arXiv:1309.2370v6, pp.~132--133,
+Definitions A.9.9 and A.9.11, especially (A.9.9). The target is
+\texttt{Targets.SA04C}. The implementation is
+\texttt{ImplicitAtlas.Specs.Full.SA.ConstantNerveSystem} in the namespace
+\texttt{ImplicitAtlas.Full.SA}.
+
+For a partition $P$, take the nerve of the cover by the closures.
+The group of cochains in degree $-p$ is the free $R$-module on its
+$p$-simplices, identified by \texttt{nerveBasis}. The boundary has degree
+$+1$ and the positive cochain degrees are zero. We work over a commutative
+ring $R$, recovering the integral formula by setting $R=\mathbb Z$.
+The vertex order fixes orientations. On a basis simplex the map
+\texttt{nerveChainMap} uses the signed image if distinct vertices remain
+distinct and zero otherwise. The boundary identity proved in
+\texttt{NerveBoundaryMap} gives the cochain condition. The component
+formulas from \texttt{NerveMapComposition} give identities and composition.
+
+Write $P\le P'$ when $P'$ refines $P$. The arrow
+$N(P')\to N(P)$ takes a piece into a containing piece. An empty piece,
+allowed by the implementation of \texttt{Pieces}, cannot occur in any
+simplex. For a nonempty piece, one point of it determines the target
+piece by disjointness. Hence maps over the same function agree at all
+actual vertices and induce equal chain maps even if their choices on
+empty pieces differ. This proves the inverse system laws for
+\texttt{nerveSystem}, with \texttt{nerveBasis\_step} the transition formula.
+
+For $f\colon X\to Y$ continuous, the preimage of each piece defines a
+monotone index change $u_f\colon P(Y)\to P(X)$. A point common to
+closures maps to a point common to their image closures.
+The comparison $N(u_f Q)\to N(Q)$ therefore acts on chains.
+Both routes through a refinement square lie over $f$ and agree by the
+same nonempty-piece argument. On the product model of the derived
+inverse limit from Definition A.9.5, the resulting \texttt{steenrodPush}
+acts on a weak chain $\sigma=(Q_0\le\cdots\le Q_q)$ by
+\[
+ (f_*x)_{q,\sigma} =
+ C^{n-q}\bigl(N(u_fQ_0)\to N(Q_0)\bigr)
+ \bigl(x_{q,u_f\circ\sigma}\bigr).
+\]
+This uses \texttt{InverseComplex.alongMap}. No cofinality is needed to
+define this map. The index equalities $u_1=1$ and
+$u_{g\circ f}=u_f\circ u_g$ follow by taking preimages. After transport
+along these equalities, \texttt{NerveChains.Lift.push\_eq} removes
+the dependence on the chosen vertex lifts. Composition on the first
+vertex then proves \texttt{steenrodPush\_comp}, and the identity lift
+gives \texttt{steenrodPush\_id}.
+
+The construction makes sense for all spaces. The interpretation and
+comparison for compact Hausdorff spaces, locally constant coefficients,
+and relative groups are outside this card.

@@ -1,0 +1,32 @@
+\section*{D31. Degree-zero coefficients on compact subsets}
+
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370, Definition
+A.4.10 (p.~121), views a presheaf of coefficients in the \v{C}ech
+construction (A.4.6) as a complex concentrated in degree zero. The
+coefficients in Proposition A.5.4, equation (A.5.1) (p.~124), are
+$H^0\mathcal F^\bullet$.
+
+Let $\mathcal F^\bullet$ be any presheaf of cochain complexes of rational
+vector spaces on compact subsets of $X$. Write $S_0$ for the functor
+placing a vector space in degree zero with all other terms zero.
+For compact $L\subseteq K$ put
+\[
+  G(K)=S_0\!\left(
+    \ker(d_K^0)/\operatorname{im}(d_K^{-1})\right),\qquad
+  r^G_{KL}=S_0\!\left(H^0(r^{\mathcal F}_{KL})\right).
+\]
+The restriction is a cochain map, hence preserves cycles and boundaries.
+Both $H^0$ and $S_0$ preserve identities and composition. Thus
+$r^G_{KK}=1$ and $r^G_{LM}\circ r^G_{KL}=r^G_{KM}$ whenever
+$M\subseteq L\subseteq K$, including empty compact sets.
+
+In \texttt{ImplicitAtlas.Specs.DegreeZeroPresheaf},
+\texttt{ImplicitAtlas.degreeZeroPresheaf} implements $G$ using
+\texttt{homologyMap} on cochain complexes and \texttt{singleFunctor}.
+The object and restriction formulas are checked by
+\texttt{verify\_d31\_obj} and \texttt{verify\_d31\_res} in
+\texttt{Targets.D31}. No purity or trivialization is required here.
+Strong vanishing and the sheaf condition in Lemma A.5.3 (p.~124), as
+well as the comparison in (A.5.1), are separate results under the
+paper's purity hypotheses.

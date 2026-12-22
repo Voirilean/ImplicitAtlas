@@ -1,0 +1,44 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+
+\title{VA03EL: the alternating boundary of the ordered lattice-path product\\
+\small Pardon, arXiv:1309.2370v6, pp.~34--37, Remark 4.2.2 and (4.2.13)}
+\author{Voirilean card implicit-atlas:VA03EL (notes/VA03EL.tex)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Conventions and the sign correction}
+In \texttt{HA.pathSimplex} the first coordinate belongs to $\sigma$ (horizontal) and the second to
+$\tau$ (vertical).  \texttt{HA.LatticePath.invCount} adds, at each vertical step, the number of
+horizontal steps already made.  The standard product with the left factor first counts the vertical
+steps before each horizontal step, and the two counts add up to $pq$ (card VA03ELS).  Hence the
+corrected product is $a\times b=(-1)^{pq}\,\mathtt{relativeShuffle}(a,b)$.  In degrees $(1,1)$ the
+path ``horizontal then vertical'' gets sign $+$ and ``vertical then horizontal'' sign $-$
+(\texttt{shuffle\_path\_complement}).  The unproved proposition \texttt{HA.RelativeShuffleLeibniz}
+concerns the uncorrected product and is not used.
+
+\section*{Statement (\texttt{adjoin\_shuffle\_boundary})}
+For relative singular chains $a$ of degree $p$ and $b$ of degree $q$,
+\[\partial(a\times b)=\partial a\times b+(-1)^{p}\,a\times\partial b,\]
+in three clauses: $p,q\ge1$; $p=0$, $q\ge1$ (only the second term); $p\ge1$, $q=0$ (only the first
+term, after the degree identification $p+0=p$).
+
+\section*{Proof}
+For $p,q\ge1$ both sides are bilinear in $(a,b)$ (the degree transport \texttt{HA.relCast} is
+linear), and $\mathtt{singularPairProj}$ is surjective, so it suffices to take projected singular
+simplices; this is \texttt{shuffle\_positive\_generators} (card VA03ELM): the faces of the
+lattice-path simplices are either faces on which both projections are surjective (adjacent paths,
+cancelling in pairs), faces missing a level of the first coordinate (the term $\partial a\times b$)
+or faces missing a level of the second (the term $(-1)^p a\times\partial b$).  The two clauses with a
+zero-dimensional factor are \texttt{shuffle\_zero\_faces} (card VA03ELZ).
+
+\section*{Scope}
+No hypothesis is added.  Naturality, symmetry and the Eilenberg--Zilber quasi-isomorphism are not
+part of this card.
+
+\end{document}

@@ -1,0 +1,93 @@
+\section*{VO01: descent of the virtual orientation sheaf}
+Reference: J. Pardon, arXiv:1309.2370v6, Definitions 3.1.1, 3.2.1,
+4.1.1--4.1.3 (pp.~31--35), Convention A.0.3, A.1 and A.6.2.
+The module \texttt{ImplicitAtlas.Specs.Full.GA.OrientationDescent}
+assembles the specifications for \texttt{Targets.VO01} in
+\texttt{ImplicitAtlas.Full.GA}. Throughout $R$ is a commutative ring,
+$A$ an atlas of virtual dimension $d$ on a compact Hausdorff $X$,
+and chart indices are finite subsets of the given index set.
+
+\paragraph{Coefficients and sections.}
+For every point $x$, \texttt{OrientationSystem} requires an open
+neighbourhood $U$ on which the restriction of the sheaf $O$ of
+$R$-modules is isomorphic to the constant sheaf $R$.
+The fibre is the colimit over open neighbourhoods of $x$.
+The compact-set diagram is $\alpha O$ and
+\texttt{OpenCompactComparison} states the comparison via both
+unit and counit for locally compact Hausdorff spaces (A.1.2--8).
+For arbitrary $K\subseteq X$ a family $s(x)\in O_x$ satisfies
+\texttt{IsSection} if for each $x\in K$ a single open section near
+$x$ represents all $s(y)$ on the intersection with $K$.
+For open $K$ this is definitionally local representability and gives
+a section of the associated sheaf, compatibly with the germ-family
+map. For any $B\subseteq X$, \texttt{IsRelativeSection} further
+requires $s(x)=0$ for each $x\in K\cap B$.
+
+\paragraph{One family of identifications.}
+For each $I,x$ and regular $y$ with $\psi_{\varnothing I}(y)=x$
+(using the base homeomorphism), write
+\[
+ e_{I,x,y}:O_x\xrightarrow{\sim}
+   \operatorname{Hom}_R(o_{E_I},o_{X_I^{\rm reg},y}).
+\]
+Here $o_{E_I}=H_{\dim E_I}(E_I,E_I\setminus\{0\};R)$
+(Definition 4.1.1), and the chart line uses the local top homology
+in the interior and the boundary line in degree one lower at the
+boundary (A.6.2). \texttt{IsOrientation} quantifies existentially
+over this one family. \texttt{CompatibleIdentification} imposes
+all three conditions of Definition 4.1.3 on it.
+\begin{enumerate}
+\item For each open subset of each regular zero set, $e$ and $e^{-1}$
+preserve sections. \texttt{SheafIdentification} uses locally pulled
+back germs on the left and locally represented relative cycles on
+the right, including the boundary part of the cone in (A.6.7).
+The comparison of this cycle description with the abstract orientation
+sheaf remains a separate assertion of VO01SH.
+\item For each $g\in\Gamma_I$, $v\in O_x$ and $w\in o_{E_I}$,
+$e_{I,x,gy}(v)(g_*w)=g_*(e_{I,x,y}(v)(w))$.
+\texttt{EquivariantIdentification} includes this transport equation
+and its fixed-point form using the stabilizer actions (Definition 4.1.2).
+\item For $I\subseteq J$ and $\psi_{IJ}(z)=y$ with both points regular,
+let $N=o_{E_{J\setminus I}}$. In every local projection model of
+3.1.1(ix) and 3.2.1(ii), the two product decompositions $D_E,D_X$
+place $N$ last. They use point homology transport, excision and
+the inverse of the relative cross product (on the boundary use
+the restricted model). The extension is
+$f\mapsto D_X^{-1}(f\otimes {\rm id}_N) D_E$.
+The identity is even, so A.0.3 gives sign $+1$ in this order.
+\texttt{NormalComparison} is its inverse under the product and
+bijectivity obligations of VO01NC. \texttt{NormalCompatible} requires
+these obligations, the existence of models, independence, equivariance,
+composition and identity, and the comparison square for all $v\in O_x$.
+For a given upper footprint $\psi_{\varnothing J}(z)=x$,
+\texttt{orientationFoot} uses composition and the fact that
+$\psi_{IJ}$ is single-valued to obtain $\psi_{\varnothing I}(y)=x$.
+Then \texttt{CompatibleIdentification.compare} proves the linear-map
+identity $e_{I,x,y}={\rm NormalComparison}\circ e_{J,x,z}$.
+\end{enumerate}
+
+\paragraph{Uniqueness of equipped sheaves.}
+\texttt{OrientationUniqueIsomorphism} states that for any two systems
+and compatible families $(O,e),(O',e')$ there is exactly one natural
+transformation $\phi:O\to O'$ which is invertible and satisfies
+$e'_{I,x,y}\phi_x=e_{I,x,y}$ at every footprint.
+\texttt{fiberMap} is induced by neighbourhood colimits, and
+\texttt{fiberIso} uses the inverse natural transformation.
+By the covering axiom 3.1.1(x), for every $x$ one can choose a regular
+lift. Cancelling $e'_{I,x,y}$ proves agreement of any two such maps
+on that stalk (\texttt{RespectsOrientation.fiber\_unique}).
+This specification does not prove the full unique-isomorphism assertion,
+the point product laws, or the existence of an orientation system.
+
+\paragraph{Implemented section lemmas.}
+In \texttt{ImplicitAtlas.Impl.Full.GA.OrientationDescent.Sections},
+\texttt{IsSection.map} and \texttt{IsRelativeSection.map}
+apply to every morphism $\phi$ and arbitrary subsets $B,K$.
+Apply $\phi$ to each local representative, use naturality of germs,
+and use linearity at the vanishing points.
+For two morphisms respecting the same identifications,
+\texttt{RespectsOrientation.sheafify\_unique} gives equality after
+sheafification by evaluating each germ family pointwise.
+If the map from the target to its associated sheaf is a monomorphism,
+naturality and cancellation give equality of the original morphisms
+(\texttt{unique\_of\_mono}). This last hypothesis is explicit.

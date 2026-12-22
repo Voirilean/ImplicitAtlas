@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\title{VA06: Cell-Like Stratifications and Normal Orientation Lines}
+\author{Implicit Atlas Formalization}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Source and Scope}
+This SPEC card formalizes Section~6.1 of J.~Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}
+(arXiv:1309.2370v6, pp.~46--48), specifically:
+\begin{itemize}
+  \item \textbf{Definition 6.1.1} (pp.~46--47): lower semicontinuous stratification $X \to S$ by a poset $S$, downward-closed boundary $\partial S \subseteq S$, and closedness of $\partial X = X_{\partial S}$, $X_{\le s}$, $X_{<s}$.
+  \item \textbf{Definition 6.1.2} (p.~47): cell-like stratification of a topological manifold with boundary $(M,\partial M) \to (S,\partial S)$ with dimension function $\dim : S \to \mathbb{Z}$, requiring each $(M_{\le s}, M_{<s})$ to be a topological manifold with boundary of dimension $\dim s$ (without requiring homeomorphism to a ball), and its induced restrictions to $\partial M \to \partial S$ and $(M_{\le s}, M_{<s}) \to (S_{\le s}, S_{<s})$.
+  \item \textbf{Lemma 6.1.5} (p.~47): local properties (i)--(v) of cell-like stratifications (boundary inclusion, dimension bound for nonempty strata, openness of top-dimensional strata, uniqueness $\#S_{>s}=1$ at codimension-$1$ boundary strata, and $\#S_{>s}=2$ with two-sided collars and local flatness at codimension-$1$ interior strata).
+  \item \textbf{Definition 6.1.6} (p.~48): implicit atlas with boundary and cell-like stratification over a finite poset $S$, $\Gamma_I$-invariant chart stratifications compatible along footprints $\psi_{IJ}$, modified submersion local models with shifted dimension $s \mapsto \dim s + \dim E_I$, $\mathbb{Z}/2$-graded rank-one free $\mathbb{Z}$-module orientation lines $\mathfrak{o}_s$, odd codimension-$1$ coboundary maps $\mathfrak{o}_s \to \mathfrak{o}_t$, normal orientation sheaf isomorphisms $\mathfrak{o}_{(X_I^{\mathrm{reg}})_{\le s}} \otimes \mathfrak{o}_s \xrightarrow{\sim} \mathfrak{o}_{X_I^{\mathrm{reg}}}$ satisfying compatibility with $\psi_{IJ}$ and diagram~(6.1.1), and restriction to $\partial X \to \partial S$ (twisting by $\mathfrak{o}_{\mathbb{R}}$) and $(X_{\le s}, X_{<s}) \to (S_{\le s}, S_{<s})$ (twisting by $\mathfrak{o}_s^\vee$).
+\end{itemize}
+Remark~6.1.7 (weakened non-embedded-face generalization) is intentionally omitted per scope.
+
+\section{Dependencies}
+\begin{itemize}
+  \item Upstream card \texttt{VA01} (\texttt{ImplicitAtlas.Specs.Full.VA.EquivariantDeformation}).
+  \item Geometry and orientation foundations from \texttt{GA}:
+    \texttt{ImplicitAtlas.Specs.Full.GA.Atlas} (\texttt{GA.Atlas}, \texttt{GA.Foot}, \texttt{GA.added}, \texttt{GA.dimE}),
+    \texttt{ImplicitAtlas.Specs.Full.GA.Restriction} (\texttt{GA.PreAtlas}, \texttt{GA.boundaryPre}, \texttt{GA.BoundaryRestrictionValid}), and
+    \texttt{ImplicitAtlas.Specs.Full.GA.OrientationSystem} (\texttt{GA.OrientationSystem}, \texttt{GA.IsSection}).
+\end{itemize}
+
+\section{Lean Declarations}
+All primary definitions and statements live in \texttt{src/ImplicitAtlas/Specs/Full/VA/CellStrata.lean} (namespace \texttt{ImplicitAtlas.Full.VA}), with helper lemmas in \texttt{src/ImplicitAtlas/Impl/Full/VA/CellStrata/Basic.lean}:
+\begin{itemize}
+  \item \textbf{Def.~6.1.1}: \texttt{Stratification}, \texttt{closedStratum}, \texttt{lowerStrata}, \texttt{openStratum}, \texttt{upperStrata}, \texttt{boundarySet}, \texttt{incidences}; proven closedness lemmas \texttt{isClosed\_preimage\_downward}, \texttt{isClosed\_boundarySet}, \texttt{isClosed\_closedStratum}, \texttt{isClosed\_lowerStrata}; restrictions \texttt{Stratification.pullback}, \texttt{Stratification.restrictBoundary}, \texttt{Stratification.restrictClosed}, \texttt{Stratification.restrictLower}.
+  \item \textbf{Def.~6.1.2}: \texttt{IsTopologicalManifoldWithBoundary}, \texttt{IsCellLike}, and statements \texttt{CellLikeBoundaryStatement}, \texttt{CellLikeRestrictClosedStatement}.
+  \item \textbf{Lemma~6.1.5}: \texttt{lemma615\_i} (proved), \texttt{TwoSidedCollar}, and \texttt{CellLikeLocalPropertiesStatement} (items (ii)--(v)).
+  \item \textbf{Def.~6.1.6 (orientation data)}: \texttt{GradedOrientationLine} (with \texttt{tensor}, \texttt{dual}, \texttt{oR}, \texttt{baseChange}), \texttt{StratumOrientationData} (with \texttt{twist}, \texttt{twistBoundary}, \texttt{twistClosed}).
+  \item \textbf{Def.~6.1.6 (stratified atlas \& diagram (6.1.1))}: \texttt{strataAgree}, \texttt{StratifiedLocalProjection}, \texttt{regClosedStratum}, \texttt{regLowerStrata}, \texttt{NormalOrientationCompatibility} (including \texttt{foot\_compat} and \texttt{diagram\_611}), \texttt{StratifiedAtlas}, \texttt{StratifiedAtlas.chartStratification}.
+  \item \textbf{Def.~6.1.6 (restrictions)}: \texttt{StratifiedAtlas.boundaryChartLevel}, \texttt{StratifiedAtlas.BoundaryStratifiedRestrictionStatement}, explicit \texttt{PreAtlas} construction \texttt{StratifiedAtlas.closedStratumCharts}, \texttt{closedStratumTransitions}, \texttt{closedStratumBase}, \texttt{closedStratumPre}, and \texttt{StratifiedAtlas.ClosedStratumRestrictionStatement}.
+\end{itemize}
+
+\section{Interface with Downstream Cards}
+\begin{itemize}
+  \item \texttt{Targets/VA06.lean} locks the definitional identities for \texttt{closedStratum}, \texttt{lowerStrata}, \texttt{incidences}, and \texttt{strataAgree}.
+  \item \texttt{VA07} (\texttt{StratumTotal.lean}, Def.~6.2.2 \& Prop.~6.2.3) uses \texttt{Stratification} (including \texttt{boundary} and \texttt{dim}), \texttt{StratifiedAtlas}, \texttt{StratumOrientationData} (and \texttt{GradedOrientationLine.baseChange}), \texttt{NormalOrientationCompatibility}, and \texttt{ClosedStratumRestrictionStatement} to build the stratified virtual cochain complex $C^\bullet_{\mathrm{vir}}(K, S; \mathcal{A})$ and state its quasi-isomorphism with $C^\bullet_{\mathrm{vir}}(K; \mathcal{A})$.
+  \item \texttt{VA08} (\texttt{AtlasProduct.lean}, Def.~6.3.1--2) combines \texttt{VA05} and \texttt{VA07} with the stratified atlas interface to formulate product stratifications with Koszul signs and the group-level \texttt{VirtualCycle} proposition.
+\end{itemize}
+
+\end{document}

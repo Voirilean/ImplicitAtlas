@@ -1,0 +1,38 @@
+\section*{VO02DTRS-A. Transport of cycle classes}
+\paragraph{Scope.}
+The four checks in \texttt{Targets.VO02DTRS-A} use
+\texttt{ImplicitAtlas.Impl.Full.GA.BoundaryExact.EdgeClass},
+namespace \texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact}.
+Pardon, arXiv:1309.2370v6, Definition 4.1.3 and Remark 4.2.2 (p.~35)
+describe the orientation sheaf and relative singular chains.  In (A.6.3)
+(p.~126) restriction to the boundary uses the boundary homomorphism.
+In (A.6.7) (p.~127) the first component of a degree-zero relative cycle
+is a cycle in degree $n-1$ on the boundary. The following elementary
+functoriality checks let a chain map carry this component and its class
+together. They do not assert that an arbitrary map of stalks preserves
+sections.
+
+\paragraph{Complex shape and cycles.}
+For any commutative ring $R$ take $\mathbf N$-graded chain complexes of
+$R$-modules. In \texttt{down\_next\_eq} the successor case follows from
+the shape relation $j+1=k$. At $k=0$ no outgoing relation exists and
+the default index is $0$, agreeing with truncated subtraction.
+For \texttt{chainClass\_map}, write $a(r)=rb$ for a cycle $b$ of $P$
+in degree $k$. This factors as $\widetilde a$ through $Z_k(P)$ since
+$d_P a=0$. For a chain map $\varphi:P\to Q$ take
+$a'(r)=r\varphi_k(b)$. The two maps
+$Z_k(\varphi)\widetilde a$ and $\widetilde {a'}$ agree after inclusion
+into $Q_k$ by linearity. The inclusion is monic, so the maps agree.
+Naturality of the quotient $\pi:Z_k\to H_k$ gives
+\[
+ H_k(\varphi)\pi_P\widetilde a=\pi_Q\widetilde {a'} .
+\]
+Evaluation at $1$ gives the required identity of classes precisely with
+the convention of \texttt{chainClass}.
+
+\paragraph{Representatives.}
+In \texttt{isClassOf\_map} a witness for the source gives $d_P b=0$
+and $v=[b]$. The chain map identity yields
+$d_Q\varphi_k(b)=\varphi_{k-1}(d_P b)=0$, so the preceding identity
+gives the target witness. In \texttt{isClassOf\_cast\_degree} equality
+induction reduces both transports to identity maps.

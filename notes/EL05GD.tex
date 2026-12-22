@@ -1,0 +1,72 @@
+\section*{EL05GD: the weak Floer derivative on a cylinder}
+\texttt{Targets.EL05GD} checks the signatures of
+\texttt{RealizesFloerDerivative} and \texttt{FloerDerivativeAnalysis} in
+\texttt{ImplicitAtlas.Specs.Full.EL.FloerDerivative}.
+The geometric input is Pardon, arXiv:1309.2370v6,
+(C.1.8--9), pp.~169--170, C.4 and Lemma C.5.1, pp.~174--175,
+the proof of Proposition C.11.1, p.~188, and (C.13.4), pp.~192--193.
+
+\paragraph{Domain and convention.}
+We use the unthickened cylinder with $t\in\mathbb R/\mathbb Z$ measured in
+turns and $s\in\mathbb R$ unchanged, $j\partial_s=\partial_t$.
+The order $(p,q)$ of (C.13.5) pairs the negative end $q$ with $H_0$
+and the positive end $p$ with $H_1$, following the asymptotic condition
+in the last sentence on p.~192 where the initial enumeration conflicts.
+In a product the positive piece $(p,q)$ precedes $(q,r)$.
+The data require $k\ge6$, $0<\delta<1$ below the absolute spectral
+threshold on both ends. The source model uses order $k$, the target
+order $k-1$, with the same exponential weight and no constant mode.
+No equation is imposed on $u$.
+
+\paragraph{Graph.}
+Over each lifted patch \texttt{FloerPatch.IsFirstJet} tests $U=du$ and
+$V=d\xi$ by real integration by parts in the target chart and a finite
+frame, with $\xi$ expressed using the differential of the chart.
+\texttt{FloerWeakEquation} asks that such columns exist, and for every
+choice the following identity hold almost everywhere on that patch:
+\[
+ \eta(v)=\tfrac12\big(L(v)+J L(jv)\big),\qquad
+ L(v)=V(v)+\Gamma(U(v),\xi)+T(\xi,U(v))+c\,dt(v)\nabla_\xi X_H .
+\]
+The symbols are those of the corrected connection from p.~193,
+with spatial derivatives taken at fixed $s,t$. No moving intersection,
+obstruction, or free end variable occurs. The torsion term is retained
+even away from the zero set. The formula applies to all directions
+outside a common null set in the patch. In the notation of C.5.1,
+only (C.5.4--5) enter. With the same $X_H$ and $dt$, (C.5.5) prints
+$c=+2$, whereas the proof of C.11.1 uses $c=-1$. The proved lemma
+\texttt{floerPrincipalTensor\_shift} computes the unprojected difference
+$3dt\otimes\nabla_\xi X_H$. The trajectory version gives
+$2\eta(\partial_s)=L(\partial_s)+J L(\partial_t)$, proved in
+\texttt{DerivativeFormula.axis}. Only this version is used for the
+Fredholm assertion and spectral comparison.
+
+\paragraph{Proved formal consequences.}
+\texttt{RealizesFloerDerivativeOn} identifies the graph on each pair
+of model representatives, for every presentation of the canonical
+connection and with a witness of its existence. Given two realizations
+and comparisons preserving representatives, take a source representative
+and an output representative for the first operator. The exact graph
+condition makes that output represent the second operator's value as
+well. Target uniqueness proves \texttt{commutes}, and identity comparisons
+give \texttt{unique}. The modelwise Fredholm claim implies Fredholmness
+for any realization by this uniqueness. The comparison assertion follows
+conditionally from the section comparison theorem.
+
+\paragraph{Smooth comparison and open obligations.}
+A bundle dictionary alone says nothing about the coefficients of an
+operator. In a smooth presentation \texttt{FloerLocalCoefficients}
+tests arbitrary affine first jets $v+A(z-z_0)$ after changing to the
+source frame before differentiation. The form is read on the image of
+the first coordinate vector under the chart lift. Tests are imposed
+on the core charts and the two signed ends. Given admissibility in the
+cylindrical theory and these coefficient identities,
+\texttt{FloerDerivativeWeakBridge} states equivalence with
+\texttt{IsWeakImage} on corresponding representatives.
+\texttt{weakImage\_iff} extracts the graph from this comparison.
+No smooth presentation is required of a general Sobolev map.
+The existence of complete models and bounded realizations for each
+legal input, the Fredholm theorem, existence of comparison
+isomorphisms, and the weak bridge remain analytic propositions to prove.
+Neither Fredholmness nor surjectivity is a hypothesis in the
+realization criterion.

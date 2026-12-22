@@ -1,0 +1,83 @@
+\section*{GW04. Incidence and thickening data}
+
+The reference is Pardon, \emph{An algebraic approach to virtual fundamental
+cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+p.~96, Definitions 9.2.1--2 and the input in 9.2.3(ii--iii), including
+footnotes 31--32. The module
+\texttt{ImplicitAtlas.Specs.Full.GW.ThickeningDatum} imports
+\texttt{ImplicitAtlas.Impl.Full.GW.ThickeningDatum.Geometry}.
+The two examples in \texttt{Targets.GW04} unfold \texttt{incidence} and
+\texttt{markedRange} in \texttt{ImplicitAtlas.Full.GW}.
+
+\paragraph{The divisor and the derivative.}
+The adapted charts from \texttt{AN.CodimTwoSubmanifold} cut out the
+embedded divisor by two independent real normal coordinates and, on
+the boundary, one independent inequality. The extra field in
+\texttt{IncidenceDivisor} requires compactness. Let $\nu:\widetilde C\to C$
+be the normalization and $S$ the union of nodes and original markings.
+For $p\notin S$ there is a unique $a$ over $p$ by
+\texttt{branchAt\_unique}. The homomorphism in \texttt{normalDerivative} is
+\[
+ T_a\widetilde C \xrightarrow{\,d(u\circ\nu)_a\,} T_{u(p)}X
+ \xrightarrow{\ q\ } T_{u(p)}X/T_{u(p)}D .
+\]
+Transport uses $\nu(a)=p$. In \texttt{TransverseToDivisor}, smoothness
+uses the normalization, $u^{-1}(\partial D)$ is empty, and each intersection
+avoids $S$ and has surjective normal derivative. Thus no choice of a
+branch at a node can make that node an admissible intersection.
+Surjectivity means exactly that each vector differs from one in the
+derivative image by a vector tangent to $D$, as proved in
+\texttt{normalDerivative\_surjective\_iff}.
+\texttt{MeetsExactly} adds an equivalence with $\mathrm{Fin}(r)$ under
+an existence quantifier. In particular $r=0$ means that the smooth map
+misses $D$. Given any enumeration of the preimage,
+\texttt{extra\_legal} proves that the new marks are distinct and legal.
+\texttt{withIntersections} preserves the curve and \texttt{drop\_intersections}
+recovers the original marked object without contracting any components.
+
+\paragraph{Chart and universal curve.}
+The inequality $2g+n+r>2$ is the DM stable range for the augmented
+marking. A global ordering of the last $r$ labels over $M$ is unnecessary.
+\texttt{AuxiliaryIso} uses DM03's reindexing of precisely those labels.
+\texttt{auxiliaryClass\_eq\_iff} identifies the arrows up to existence
+with equality of unordered classes. The smooth family in
+\texttt{ThickeningFamily} uses an underlying unmarked projection and
+remembers all $n+r$ points on each actual fibre. Its fibre identifications
+commute with the analytic normalizations. The given finite group acts
+smoothly on the base and on the total space. Every arrow between two
+objects over base points comes from a unique group element with the given
+base and fibre action. No injectivity of the action on the base is required.
+\texttt{base\_eq\_iff} and \texttt{orbitEquiv} identify the orbit space
+with the image on classes.
+The smooth open orbifold condition in \texttt{openPresentation} requires
+openness tested in the ordered DM charts and a local diffeomorphism with
+the DM family over the entire base overlap at each prescribed arrow.
+All markings are transported, allowing permutations only among auxiliary
+points. This describes the orbifold pullback by local trivializations
+over charts, retaining the whole nodal curve even at an object with
+nontrivial stabilizer. We use the variable-dimensional DM05 charts.
+\texttt{atlas\_of\_curveFamilies} extracts the needed coverage and
+compatibility conditionally from the DM statement.
+
+\paragraph{The perturbation.}
+The last two entries in \texttt{ThickeningDatum} are a finitely generated
+$\mathbb R[\Gamma]$-module and an equivariant perturbation. The scalar
+tower restricts the action to the underlying real space and
+\texttt{ObstructionModule.act} uses the basis element $[\gamma]$.
+The form in \texttt{EquivariantPerturbation} is AN's smooth vertical
+form with zero additional moving arguments. For $v\in\ker d\pi_z$ it obeys
+\[
+ \lambda(e)_{z,x}(jv)=-J_x\lambda(e)_{z,x}(v),\qquad
+ \lambda([\gamma]e)_{\gamma z,x}(d\gamma_z v)=\lambda(e)_{z,x}(v).
+\]
+Differentiating the equivariant projection yields \texttt{actVertical}.
+The inverse action shows that smooth points remain smooth.
+A common open neighbourhood of the singular and marked loci has zero
+evaluation for all parameters and target points.
+\texttt{onBranch} pulls back to the normalization and evaluates to zero
+on the two branches over each node. Its antilinearity follows from
+compatibility of the vertical and normalization complex structures.
+
+These definitions specify the input to equation (9.2.1). Existence of
+the DM atlas, choices covering the moduli space, and regularity of
+thickened solutions require separate proofs.

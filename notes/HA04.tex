@@ -1,0 +1,63 @@
+\section*{HA04: Homotopy descent and purity on compact sets}
+\paragraph{Conventions.}
+We use Pardon, arXiv:1309.2370v6, Appendix A, pp.~114--118 and
+124--125, and the locally compact Hausdorff hypothesis of A.0.1.
+In \texttt{ImplicitAtlas.Full.HA}, the coefficient ring $R$ is commutative.
+The compact subsets include the empty set.
+The complexes, natural transformations, cones and point values are those of
+\texttt{GradedCoefficients} (HA01).
+The locked \texttt{Targets.HA04} tests the unfoldings of
+\texttt{weakLower} and \texttt{pureK} in
+\texttt{Specs.Full.HA.HomotopyDescent}.
+
+\paragraph{Descent.}
+For A.2.5 we generalize D07.  The three clauses of \texttt{homK} are
+acyclicity on the empty set, acyclicity of the two-set total complex
+and continuity.  For $U=A\cup B$, $I=A\cap B$ the total differential is
+\[
+  (z,a,b,t)\longmapsto
+  (dz,z|_A-da,z|_B-db,a|_I-b|_I+dt)
+\]
+in column degrees $n,n-1,n-1,n-2$ on the source.
+\texttt{mvDescent} expands the assertion that each cocycle is a boundary.
+The two restrictions to $I$ of a section on $U$ agree by functoriality,
+which cancels the mixed terms.
+For \texttt{classComparison} we require that every cohomology class on $K$
+extends to a member of the family and that a class in the kernel vanishes
+after shrinking within the family. These are surjectivity and injectivity
+of the comparison, since filtered colimits of modules are exact.
+For \texttt{compactContinuity} the family is the compact neighbourhoods.
+Every open neighbourhood of $K$ contains a compact neighbourhood obtained
+as the closure of a relatively compact open neighbourhood, by local
+compactness, regularity and compactness of $K$. Thus these indices suffice.
+The formulation also permits arbitrary nonempty filtered families with
+given intersection in A.2.13, which assumes only the third clause.
+
+\paragraph{Constructions and assertions.}
+\texttt{restrictK} sends a compact set in a subspace to its ambient image.
+This agrees objectwise with the inclusion case of the pullback of HA02.
+\texttt{kCone} uses the cone convention of HA01 with components
+$F^{n+1}\oplus G^n$ and block diagonal restrictions.
+Shifting by $-1$ gives the degrees of the bracket in A.2.10.
+\texttt{KFiltration} specifies a finite chain from zero to the given
+complex and degreewise short exact sequences of presheaves with the
+graded pieces as quotients.  No splitting is needed.
+\texttt{sheafH} is the three-part condition A.1.4 applied to $H^i$,
+including uniqueness of gluing without imposing surjectivity onto sections
+on the intersection.  In \texttt{DescentStatement} the invariance,
+extension, lowest-degree and filtered-intersection assertions (A.2.10--13)
+are separate propositions. For A.2.12 only the immediately preceding
+cohomology must vanish. No equivalence from Remark A.2.8 is used.
+
+\paragraph{Purity.}
+A.5.1 requires concentration in degree zero on every singleton and a
+neighbourhood of each point with a single integer lower bound for all
+compact subsets of that neighbourhood.  Neither clause replaces the other.
+The strong vanishing and sheaf conclusions of A.5.3 and the gluing
+criterion A.5.5 for an open and a closed set covering $X$ are separate
+statements.  The comparison A.5.4 belongs to HA05.
+\texttt{Impl.Full.HA.HomotopyDescent.Basic} proves the cohomological
+restriction laws, the singleton and weak lower bound formulas on a
+subspace, and purity of the restriction once descent there is known.
+Strong vanishing gives the bound $-1$ on all of $X$. Given A.2.12,
+vanishing at $-1$ yields the sheaf condition for $H^0$.

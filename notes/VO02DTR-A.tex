@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\title{VO02DTR-A: Independence of the boundary comparison from the boundary chart}
+\author{Voirilean card VO02DTR-A (Pardon, Def.\ 4.1.3)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+Pardon, \emph{Implicit atlas and virtual fundamental chains}, Def.~4.1.3 (pp.~35, 39, 126), the
+boundary comparison (A.6.3).  Lean target \texttt{Targets.VO02DTR-A}; implementation
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.edgeIndependent} in
+\texttt{Impl/Full/GA/BoundaryExact/ChartTransport/EdgeIndependent.lean}.  Inputs:
+\texttt{viaEdge} and \texttt{edgeOrbit} (VO02DTRO, \texttt{EdgeOrbit.lean}),
+\texttt{edgeNormal} (VO02DTRN, \texttt{EdgeNormal.lean}).
+
+\section*{Statement}
+Let $A$ be an atlas on $X$, $h : \mathrm{BoundaryRestrictionValid}\ A$, so that
+$B := \mathrm{boundaryAtlas}\ A\ h$ is an atlas on $\partial X$.  Fix orientation systems $O$ on
+$X$, $O_{\partial}$ on $\partial X$ and compatible identifications $e$, $e_{\partial}$.  For a
+boundary point $x\in\partial X$ and a boundary chart $(I,y)$, $y\in B.\mathrm{Regular}\ I$,
+lying over $x$ (a footprint $p : \mathrm{Foot}\ B.\mathrm{transitions}\ \emptyset\ I\ y\ (B.\mathrm{base}\ x)$),
+the edge transport
+\[
+  \mathrm{viaEdge}\ A\ h\ O\ O_{\partial}\ e\ e_{\partial}\ x\ I\ y\ p :
+  O.\mathrm{fiber}\ x \simeq O_{\partial}.\mathrm{fiber}\ x
+\]
+is the composition (A.6.3) of the interior identification in chart $I$, the order swap
+$\mathrm{edgeLine}$, and the inverse boundary identification in the same chart.
+
+\begin{theorem}[edgeIndependent]
+  For any two boundary charts $(I,y)$, $(J,z)$ over the same boundary point $x$, with footprints
+  $p$, $q$ as above,
+  \[
+    \mathrm{viaEdge}\ \cdots\ x\ I\ y\ p \;=\; \mathrm{viaEdge}\ \cdots\ x\ J\ z\ q .
+  \]
+\end{theorem}
+
+No hypothesis beyond those of \texttt{edgeOrbit} and \texttt{edgeNormal} is used.
+
+\section*{Proof}
+Write $B = \mathrm{boundaryAtlas}\ A\ h$ and let $\psi_{IJ}$, $U_{IJ}$, $\mathrm{reg}$ denote the
+footprint maps, footprints and regular loci of $B$.  The argument uses only the atlas axioms of
+$B$ (compatibility (i),(ii),(v), surjectivity of $\psi$, the fibre/orbit description, regularity
+of the action, and the lifting axiom), together with the two already proven special cases.
+
+\begin{lemma}[foot\_mem\_of]
+  If $\mathrm{Foot}\ B.\mathrm{transitions}\ \emptyset\ I\ y\ (B.\mathrm{base}\ x)$, then
+  $B.\mathrm{base}\ x\in U_{\emptyset,I}$.
+\end{lemma}
+\begin{proof}
+  Unfold $\mathrm{Foot}$: $B.\mathrm{base}\ x=\psi_{\emptyset I}(y)$ and $\psi_{\emptyset I}$ takes
+  values in $U_{\emptyset,I}$.
+\end{proof}
+
+\begin{lemma}[viaEdge\_extend]\label{lem:extend}
+  Let $K\supseteq I$ with $B.\mathrm{base}\ x\in U_{\emptyset,K}$.  For every chart $(I,y)$ over
+  $x$ there exist $w\in B.\mathrm{Regular}\ K$ over $x$ (a footprint
+  $s:\mathrm{Foot}\ \emptyset\ K\ w\ (B.\mathrm{base}\ x)$) with
+  $\mathrm{viaEdge}\ x\ I\ y\ p=\mathrm{viaEdge}\ x\ K\ w\ s$.
+\end{lemma}
+\begin{proof}
+  Surjectivity of $\psi_{\emptyset K}$ gives $a$ in the zero set of the added coordinates with
+  $\psi_{\emptyset K}(a)=B.\mathrm{base}\ x$, i.e.\ $\mathrm{Foot}\ \emptyset\ K\ a\ (B.\mathrm{base}\ x)$.
+  Compatibility (ii) ($\psi_{IK}\psi_{\emptyset I}=\psi_{\emptyset K}$) applied to this footprint
+  gives $y'$ with $\mathrm{Foot}\ I\ K\ a\ y'$ and $\mathrm{Foot}\ \emptyset\ I\ y'\ (B.\mathrm{base}\ x)$.
+  By the fibre description (\texttt{Foot.fibre}), $y'$ lies in the orbit of $y$: $y'=g\,y$ for
+  some $g\in\Gamma_I$ restricting to $1$, hence $y'\in\mathrm{reg}\ I$ by regularity of the action.
+  The lifting axiom for $I\subseteq K$ then shows $a\in\mathrm{reg}\ K$, so
+  $w:=\langle a,\_\rangle\in B.\mathrm{Regular}\ K$.  Finally
+  \[
+    \mathrm{viaEdge}\ x\ I\ y\ p
+    \overset{\mathrm{edgeOrbit}}{=} \mathrm{viaEdge}\ x\ I\ \langle y',\_\rangle\ \_
+    \overset{\mathrm{edgeNormal}}{=} \mathrm{viaEdge}\ x\ K\ w\ s ,
+  \]
+  the second step using the footprint $\mathrm{Foot}\ I\ K\ w\ \langle y',\_\rangle$.
+\end{proof}
+
+\begin{proof}[Proof of the theorem]
+  Set $K:=I\cup J$.  By Lemma 1 (foot\_mem\_of), $B.\mathrm{base}\ x$
+  lies in $U_{\emptyset,I}$ and $U_{\emptyset,J}$; compatibility (v)
+  ($U_{\emptyset,I}\cap U_{\emptyset,J}=U_{\emptyset,I\cup J}$) gives
+  $B.\mathrm{base}\ x\in U_{\emptyset,K}$.  Lemma~\ref{lem:extend} for $I\subseteq K$ and for
+  $J\subseteq K$ gives charts $w$, $w'$ over $K$ with
+  $\mathrm{viaEdge}\ x\ I\ y\ p=\mathrm{viaEdge}\ x\ K\ w\ s$ and
+  $\mathrm{viaEdge}\ x\ J\ z\ q=\mathrm{viaEdge}\ x\ K\ w'\ s'$.  Both $w$ and $w'$ lie over the
+  same point $x$ with the same index set $K$, so \texttt{edgeOrbit} gives
+  $\mathrm{viaEdge}\ x\ K\ w\ s=\mathrm{viaEdge}\ x\ K\ w'\ s'$, and the claim follows.
+\end{proof}
+
+\section*{Lean structure}
+\begin{verbatim}
+private theorem foot_mem_of (A h x) {I y} (hf : Foot B.transitions ∅ I y (B.base x)) :
+    B.base x ∈ B.charts.foot ∅ I
+private theorem viaEdge_extend (A h O Obd e he eb heb) (hIK : I ⊆ K) (x) (hxK : B.base x ∈ B.charts.foot ∅ K)
+    (y : B.Regular I) (p : Foot B.transitions ∅ I y.val (B.base x)) :
+    ∃ (w : B.Regular K) (s : Foot B.transitions ∅ K w.val (B.base x)),
+      viaEdge A h O Obd e eb x I y p = viaEdge A h O Obd e eb x K w s
+theorem edgeIndependent A h O Obd e he eb heb x I J y z p q :
+    viaEdge A h O Obd e eb x I y p = viaEdge A h O Obd e eb x J z q
+\end{verbatim}
+Key steps in Lean: \texttt{obtain ⟨a, ha⟩ := B.transitions.surj ∅ K (Finset.empty_subset K) ⟨B.base x, hxK⟩};
+\texttt{(B.compatible.2.1 ∅ I K … a.val (B.base x)).mp hs} (composition);
+\texttt{(Foot.fibre B.transitions (Finset.empty_subset I) p).mp hp'} (orbit);
+\texttt{(B.lifts I K hIK a.val y' hr hreg).1} (regularity of the lift);
+footprint union \texttt{B.compatible.2.2.2.2.1 ∅ I J …} via \texttt{Set.ext\_iff}.
+The axiom audit passes (no \texttt{sorry}/\texttt{axiom}).
+
+\end{document}

@@ -1,0 +1,33 @@
+\section*{FA02EM --- one product step}
+The target \texttt{Targets.FA02EM} uses
+\texttt{FlowFactors.Coarsens.prod\_factor} from
+\texttt{ImplicitAtlas.Impl.Full.FA.ProductStepFactors}.
+We follow Pardon, arXiv:1309.2370v6, pp.~53--54,
+Definitions 7.1.3--4 and 7.1.6--7, especially (7.1.1) and (7.1.3)--(7.1.6).
+
+For a strictly increasing map $f:[m]\to[n]$, counting positions on
+either side gives $i\le f(i)\le i+n-m$.  The proof uses induction from
+the two ends.  Hence the map on the vertex chain in an elementary product
+is the identity on values.  The map on break indices embeds $[m-1]$
+into $[m]$, so successive retained indices have difference one or two.
+This count uses indices, not the possibly repeated breakpoint positions.
+
+In the first case, the restricted simplex and both total generators
+coincide with those of the retained factor. In the second case, denote
+the three successive positions in the old vertex chain by $x\le y\le z$.
+Cut the new factor at $k=y-x$ in its simplex of dimension $z-x$.
+The left and right embeddings have offsets $x$ and $x+k=y$.
+Functoriality of face restriction thus identifies the restrictions
+with the two old simplices. Transport the last generator of the left
+one to vertex $k$. Its equality in the total generator set with the
+first generator of the right one gives precisely the common input
+of (7.1.1). If $x=y$ or $y=z$, the corresponding old triple supplies
+the strict action inequality required by Definition 7.1.3.
+This also covers $x=y=z$ without any global monotonicity hypothesis.
+
+The result provides the product case of support closure for FA02E:
+each factor either retains its support witness or inherits one from
+two adjacent factors by \texttt{Supp.prod}. It preserves the positions
+needed by the stratification in \S7.2. The same \texttt{ProdDatum}
+allows the two predecessor lemmas to apply in the factor order used
+in \S7.4. No global well-foundedness or support equivalence is assumed.

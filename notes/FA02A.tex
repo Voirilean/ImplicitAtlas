@@ -1,0 +1,193 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{FA02A：F 模的定义——乘法 (7.1.1)、内面 (7.1.2)、三类交换律、态射与拉回\\
+（Pardon Def.\,7.1.4，pp.\,53--54）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}, §7.1，第 53--54 页：
+Def.\,7.1.2（生成元集）、Def.\,7.1.3（三元组与偏序 $\prec$）、Def.\,7.1.4（F 模）及其后的 (7.1.1)、(7.1.2)、(7.1.6)
+与拉回 $f^*W(\sigma,p,q):=W(f(\sigma),p,q)$。本卡只做\textbf{定义}与不依赖权重的组合引理，
+(7.1.6) 的“与顺序无关”不是结构体字段，留给下游 FA02D 作为定理证明。
+
+\subsection*{本卡依赖的已集成声明（不重新定义）}
+\texttt{FlowIndex}：\texttt{SemiBase}（\texttt{cell, face, face\_id, face\_comp}，
+\texttt{vertexAt/vertex/lastVertex}，\texttt{SemiBase.Hom}）、\texttt{FactorPos}、\texttt{Generators}
+（\texttt{gen, grade, action}，\texttt{Generators.pullback}）、\texttt{FlowTriple}（\texttt{n,σ,p,q,allowed}）、
+\texttt{precedes}、\texttt{FlowTriple.along}。
+\texttt{FlowFactorsCore}：\texttt{FlowFactors.total\_cast}（总生成元上的 \texttt{cast} 恒等式）、
+\texttt{AbsorbingInitial}。
+
+\subsection*{产出（命名空间 \texttt{ImplicitAtlas.Full.FA}）}
+定义与目标签名所需引理在 \texttt{src/ImplicitAtlas/Specs/Full/FA/FModuleDef.lean}；纯证明部分在
+\texttt{src/ImplicitAtlas/Impl/Full/FA/FModuleDef/} 下两个文件：
+\texttt{IteratedRestrictions.lean}（第 2 节的九个三元组等式及辅助的 \texttt{slicePos, FlowTriple.mid, face\_sigma\_congr} 等）与
+\texttt{PullbackFunctoriality.lean}（\texttt{ProdDatum.eq\_of, prodMap\_congr, faceMap\_congr, isoOfAppIsIso,
+along\_id, along\_comp, pullback\_id, pullback\_comp}）。
+\begin{center}
+\begin{tabular}{p{5.2cm}p{7.6cm}}
+\hline
+数学内容 & Lean 声明\\
+\hline
+三元组 $(\sigma|_{[0..k]},p,q)$, $(\sigma|_{[k..n]},q,r)$, $(\sigma|_{[0..\hat k..n]},p,r)$ &
+\texttt{FlowTriple.left, right, omit}（基于 \texttt{FlowTriple.sub}）\\
+维数与先于关系 & \texttt{left\_n, right\_n, omit\_n}；\texttt{left\_precedes, right\_precedes, omit\_precedes}\\
+迭代限制的三元组等式 &
+\texttt{left\_left, right\_left, left\_right, right\_right, omit\_omit, left\_omit,
+right\_omit\_of\_lt, left\_omit\_of\_gt, omit\_right}\\
+F 模 &
+\texttt{FModule}（字段 \texttt{obj, prod, face, assoc, face\_face, prod\_face\_left, prod\_face\_right}）\\
+态射与范畴 & \texttt{FModule.Hom}、\texttt{instance : Category (FModule C P)}、\texttt{FModule.hom\_ext}\\
+零模 & \texttt{FModule.zero}（\texttt{[HasInitial C] [AbsorbingInitial C]}）\\
+拉回 &
+\texttt{FModule.pullback}、\texttt{pullback\_obj}（\texttt{rfl}）、\texttt{pullbackHom}、\texttt{pullbackFunctor}、
+\texttt{pullback\_id}、\texttt{pullback\_comp}\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{三元组上的三个算子}
+
+设 $t=(\sigma,p,r)$，$\dim\sigma=n$。对 $0\le k\le n$ 与 $q\in P_{\sigma(k)}$，(7.1.1) 的定义域指标是
+\[
+t.\mathrm{left}(k,q)=(\sigma|_{[0\dots k]},p,q),\qquad t.\mathrm{right}(k,q)=(\sigma|_{[k\dots n]},q,r),
+\]
+合法性条件 $\mathrm{hl}:\ 0<k\vee a(p)<a(q)$，$\mathrm{hr}:\ k<n\vee a(q)<a(r)$ 恰好是三元组的 \texttt{allowed}
+条件（$\dim>0$ 或端点作用递增）。(7.1.2) 的定义域指标是 $t.\mathrm{omit}(k)=(\sigma|_{[0\dots\hat k\dots n]},p,r)$，
+$0<k<n$。
+
+\paragraph{构造。} 三者都经通用算子 \texttt{FlowTriple.sub}（取定位置 \texttt{FactorPos} 上的面并指定端点生成元）
+得到。端点生成元以\textbf{总集合} \texttt{P.total}$=\coprod_z P_z$ 的元素给出，并附带“其底点等于 $\sigma$ 在该位置的顶点”的
+\emph{证明}，因此陈述中不出现 \texttt{cast}；所需的底点等式来自 \texttt{SemiBase.vertex\_face/lastVertex\_face}。
+\texttt{ext\_total} 说明两个三元组相等当且仅当底单形（作 $\Sigma n,\,Z_n$ 的元素）与两个端点生成元（作总集合元素）
+相等；\texttt{sub\_p\_total, sub\_q\_total} 给出 $p,q$ 在总集合中的值。
+
+\paragraph{引理。} $\mathrm{left}$ 的维数为 $k$，$\mathrm{right}$ 的维数为 $n-k$，$\mathrm{omit}$ 的维数为 $n-1$
+（\texttt{left\_n, right\_n, omit\_n}，均 \texttt{rfl}）。
+\texttt{left\_precedes, right\_precedes, omit\_precedes} 证明三者都严格先于 $t$（Def.\,7.1.3）：
+$\mathrm{left}$ 在 $k<n$ 时 $\sigma|_{[0..k]}$ 是正余维面，属于 (i)；$k=n$ 时底单形仍为 $\sigma$，$p$ 不变，
+右端生成元由 $r$ 换成 $q$，由 $\mathrm{hr}$ 的 $a(q)<a(r)$ 得 (ii) 的严格不等式。$\mathrm{right}$ 的 $k=0$ 情形对称，用
+$\mathrm{hl}$ 的 $a(p)<a(q)$。$\mathrm{omit}$ 总是余维 $1$ 的面。
+
+\section{迭代限制的三元组等式（第 2 项）}
+
+Pardon (7.1.6) 比较两种“先限制再限制”的顺序，它们归结为下面九个等式，在 Lean 中均已证明（\texttt{FlowTriple} 之间的等式，
+位置参数以数值假设 \texttt{k₁.val=…} 给出，没有 \texttt{cast}；中间生成元以 \texttt{(⟨\_,q₁⟩ : P.total) = ⟨\_,q⟩} 给出）：
+\begin{enumerate}
+\item \texttt{left\_left}：$(t.\mathrm{left}\,l).\mathrm{left}\,k=t.\mathrm{left}\,k$（$k\le l$）。
+\item \texttt{right\_left}：$(t.\mathrm{left}\,l).\mathrm{right}\,k=t.\mathrm{mid}(k,l)=(\sigma|_{[k..l]},q,q')$。
+\item \texttt{left\_right}：$(t.\mathrm{right}\,k).\mathrm{left}\,(l-k)=t.\mathrm{mid}(k,l)$。
+\item \texttt{right\_right}：$(t.\mathrm{right}\,k).\mathrm{right}\,(l-k)=t.\mathrm{right}\,l$。
+\item \texttt{omit\_omit}：$k<l$ 时 $(t.\mathrm{omit}\,l).\mathrm{omit}\,k=(t.\mathrm{omit}\,k).\mathrm{omit}\,(l-1)$。
+\item \texttt{left\_omit}：$j<k$ 时 $(t.\mathrm{omit}\,j).\mathrm{left}\,(k-1)=(t.\mathrm{left}\,k).\mathrm{omit}\,j$。
+\item \texttt{right\_omit\_of\_lt}：$j<k$ 时 $(t.\mathrm{omit}\,j).\mathrm{right}\,(k-1)=t.\mathrm{right}\,k$。
+\item \texttt{left\_omit\_of\_gt}：$k<j$ 时 $(t.\mathrm{omit}\,j).\mathrm{left}\,k=t.\mathrm{left}\,k$。
+\item \texttt{omit\_right}：$k<j$ 时 $(t.\mathrm{right}\,k).\mathrm{omit}\,(j-k)=(t.\mathrm{omit}\,j).\mathrm{right}\,k$。
+\end{enumerate}
+证明的共同骨架：用 \texttt{ext\_total} 化为底单形等式与两个端点等式；底单形用
+\texttt{face\_comp}（\texttt{face\_comp\_sigma\_congr}、\texttt{face\_comp\_sigma\_congr₂}）和
+\texttt{face\_sigma\_congr}（嵌入函数逐点相等则面相等）；端点用 \texttt{total\_cast}。
+这些等式是 \texttt{FModule} 四条相容律“有数据可用”的依据：\texttt{assoc} 对应 1–4，
+\texttt{face\_face} 对应 5，\texttt{prod\_face\_left} 对应 6、7，\texttt{prod\_face\_right} 对应 8、9。
+
+\section{F 模（第 3 项）}
+
+\paragraph{数据与分解数据。} \texttt{FModuleData} 含 $W(\sigma,p,q)$（\texttt{obj}）、乘法 $W.\mathrm{prod}\,t\,k\,q\,\mathrm{hl}\,\mathrm{hr}:
+W(t.\mathrm{left})\otimes W(t.\mathrm{right})\to W(t)$（(7.1.1)）与内面 $W.\mathrm{face}\,t\,k\,h_0\,h_n:
+W(t.\mathrm{omit})\to W(t)$（(7.1.2)）。相容律要谈论“某个域三元组恰好等于 $t.\mathrm{left}$”的乘法，
+为此引入两个只带证明的数据结构：
+\begin{itemize}
+\item \texttt{ProdDatum T A B}：位置 $k$、中间生成元 $q$、合法性证明、以及 $T.\mathrm{left}\,k\,q=A$、$T.\mathrm{right}\,k\,q=B$ 的\emph{等式证明}；
+\item \texttt{FaceDatum T X}：位置 $k$、$0<k<n$ 的证明、以及 $T.\mathrm{omit}\,k=X$ 的等式证明。
+\end{itemize}
+\texttt{FModuleData.prodMap d}、\texttt{faceMap d} 把基本映射沿这些等式用 \texttt{eqToHom} 运输到所需的
+$W(A)\otimes W(B)\to W(T)$ 与 $W(X)\to W(T)$。这样相容律可以对\emph{任何}命题上相等的三元组表述，
+而不需要在陈述里写 \texttt{cast}。
+
+\paragraph{四条相容律（结构体字段）。}
+\begin{description}
+\item[\texttt{assoc}] 对 $T_1=A\otimes B$、$T=T_1\otimes D$、$T_2=B\otimes D$、$T=A\otimes T_2$：
+$(m_{AB}\otimes 1_D)\,m_{T_1D}=\alpha_{A,B,D}\,(1_A\otimes m_{BD})\,m_{AT_2}$。
+指标 $0\le k\le l\le n$ 的情形包含 $k=l$ 的退化情形（中间因子 $B=(\sigma|_{[k]},q,q')$ 是 0 维三元组）。
+\item[\texttt{face\_face}] 两个面 $0<k<l<n$ 可交换：先去 $l$ 再去 $k$ 等于先去 $k$ 再去 $l-1$。位置约束写成假设
+\texttt{a.k<b.k}、\texttt{c.k=b.k-1}、\texttt{d.k=a.k}。
+\item[\texttt{prod\_face\_left}、\texttt{prod\_face\_right}] 乘法与某个因子内的面可交换，位置通过 \texttt{k} 的数值假设固定
+（左因子去 $j<k$ 后，乘法指标变为 $k-1$；右因子去 $j-k$ 后，乘法指标不变）。
+\end{description}
+(7.1.6) 的“与顺序无关”\textbf{不是字段}，它是由这四条律推出的定理（FA02D）。
+
+\paragraph{为什么 \texttt{face\_face} 等需要位置假设而 \texttt{assoc} 不需要。}
+\texttt{ProdDatum} 是\emph{命题}（\texttt{ProdDatum.eq\_of}）：位置 $k$ 由 $A$ 的维数决定，中间生成元 $q$ 由 $A$ 的末端生成元
+（总集合中）决定，所以给定 $T,A,B$ 至多有一个乘积数据。\texttt{FaceDatum} 则不然：不同的 $k$ 可能给出同一个面
+（半单纯集中 $\sigma|_{[0,1,3]}=\sigma|_{[0,2,3]}$ 可以成立），故面律必须指明所去除顶点的位置，否则会把不同的面强行认同。
+
+\section{态射、范畴与零模（第 4、5 项前半）}
+\texttt{FModule.Hom W W'} 是一族 $W(t)\to W'(t)$，与 \texttt{prod}、\texttt{face} 交换；\texttt{Hom.id, Hom.comp}、
+范畴实例及 \texttt{id\_app, comp\_app, hom\_ext} 都是直接验证。
+
+\texttt{FModule.zero} 在 \texttt{[HasInitial C] [AbsorbingInitial C]} 下令每个 $W(t)$ 为始对象 $\bot$，
+\texttt{face} 为恒等，\texttt{prod} 为 $\bot\otimes\bot\to\bot$ 的唯一态射；四条相容律由始对象（及 $\bot\otimes Y$ 仍始，
+\texttt{isInitial\_tensor\_left}）的万有性质得到。这说明 Def.\,7.1.4 对一切带吸收始对象的幺半范畴都有（平凡）满足实例，
+结构不是空的。
+
+\section{拉回（第 4 项后半）}
+
+对 $f:Y_\bullet\to Z_\bullet$ 与 $Z$ 上的生成元 $P$，\texttt{Generators.pullback f P} 是 $(f^*P)_y=P_{f(y)}$。
+\texttt{FlowTriple.along f}：$(\sigma,p,q)$（生成元在 $f^*P$ 中）$\mapsto(f(\sigma),p,q)$，其中 $p,q$ 经
+$f(\sigma(0))=(f\sigma)(0)$ 与 $f(\sigma(n))=(f\sigma)(n)$ 运输（\texttt{cast}，仅出现在 \texttt{FlowTriple.along} 的定义里，
+\texttt{castVertexAt, action\_castVertexAt} 保证作用值不变）。
+
+\paragraph{交换引理。} \texttt{along\_left, along\_right, along\_omit}：$f$ 与 left/right/omit 交换，即
+$(t.\mathrm{left}\,k\,q).\mathrm{along}\,f=(t.\mathrm{along}\,f).\mathrm{left}\,k\,(\mathrm{cast}\,q)$（余下类似），证明基于
+\texttt{SemiBase.Hom.comm}（\texttt{FactorPos.face\_comm}）与 \texttt{total\_cast}。\texttt{left\_cond\_along, right\_cond\_along}
+说明合法性条件在 \texttt{along} 下保持。
+
+\paragraph{拉回 F 模。} \texttt{FModule.pullback f W} 取 $\mathrm{obj}\;t:=W.\mathrm{obj}(t.\mathrm{along}\,f)$，\texttt{prod, face} 取
+$W$ 的对应映射再与 \texttt{eqToHom}（来自上述交换引理）复合。四条相容律的验证：对每个分解数据 $d$ 用
+\texttt{ProdDatum.along}、\texttt{FaceDatum.along} 把它送到底空间上的分解数据，
+\texttt{FModuleData.pullback\_prodMap, pullback\_faceMap} 证明
+$(f^*W).\mathrm{prodMap}\,d=W.\mathrm{prodMap}\,(d.\mathrm{along}\,f)$（\texttt{rcases} 掉等式证明后 \texttt{simp}），
+于是 $f^*W$ 的各条律就是 $W$ 的同一律在 $d.\mathrm{along}\,f$ 上的实例。\texttt{pullback\_obj} 对 \texttt{rfl} 成立：
+$(f^*W)(\sigma,p,q)=W(f(\sigma),p,q)$ 即定义。
+
+\paragraph{态射上的函子性。} \texttt{pullbackHom}、\texttt{pullbackFunctor}：$f^*\varphi_t:=\varphi_{t.\mathrm{along}\,f}$，
+与 \texttt{prod/face} 交换由 $\varphi$ 的交换律与 \texttt{eqToHom} 的自然性（\texttt{eqToHom\_app\_naturality}）得到；
+\texttt{map\_id, map\_comp} 为 \texttt{rfl}。
+
+\paragraph{\texttt{pullback\_id} 与 \texttt{pullback\_comp}（至多相差典范同构）。}
+$\mathrm{id}^*P=P$、$\mathrm{id}(\sigma)=\sigma$ 在 Lean 中按定义成立，所以
+\texttt{FModule.pullback\_id W : W.pullback (SemiBase.Hom.id Z) ≅ W}，分量为 \texttt{eqToHom}（恒等）；
+对复合，$f^*(g^*P)$ 与 $(g\circ f)^*P$ 也按定义相同，但 \texttt{(t.along f).along g} 与 \texttt{t.along (g.comp f)}
+只命题上相等（\texttt{FlowTriple.along\_comp}，证明用 \texttt{ext\_total} 与两次 \texttt{total\_cast}），
+故
+\texttt{FModule.pullback\_comp f g W : (W.pullback g).pullback f ≅ W.pullback (g.comp f)}，分量为 \texttt{eqToHom (congrArg W.obj (along\_comp ..))}。
+两个同构的态射性（与 prod、face 交换）用两个通用引理：
+\texttt{FModuleData.prodMap\_congr}、\texttt{faceMap\_congr}（沿三元组等式运输乘法/内面；乘积数据唯一，内面数据在同位置时相同）。
+可逆性由 \texttt{FModule.isoOfAppIsIso}：逐分量可逆的态射必为同构（逆的 \texttt{comm\_prod, comm\_face} 用 \texttt{IsIso.inv\_hom\_id} 与
+\texttt{tensor\_comp} 推出）。
+
+\section{与后续卡的接口}
+\begin{itemize}
+\item \textbf{FA02D}：证明 (7.1.6) 的顺序无关性；使用 \texttt{FModule.assoc, face\_face, prod\_face\_left, prod\_face\_right}
+与第 2 节的九个三元组等式。
+\item \textbf{§7.2 的图册}：指标集 $\overline{\mathcal A}(\sigma,p,q)$ 的因子位置由 \texttt{FactorPos} 给出；$W$ 在图册上的
+Kuranishi 数据通过 \texttt{FModule.obj} 的三元组指标进入，乘法/内面对应 (7.2.1) 的边界分解。
+\item \textbf{§7.4 的映射柱}：$f^*W$ 的 \texttt{pullback\_id, pullback\_comp} 是后续在 $Y\times[0,1]$ 上粘合
+时需要的函子性，\texttt{FModule.zero} 提供空支撑的基本实例。
+\end{itemize}
+
+\section{诚实声明}
+\begin{itemize}
+\item 本卡未证明任何与权重/积分有关的结论，仅为定义及组合恒等式；不含 \texttt{sorry}、\texttt{axiom}。
+\item 相容律以“分解数据”形式作为结构体字段叙述；对任何具体的 $(T,A,B)$，使相应数据存在的三元组等式由第 2 节给出。
+\texttt{FModule.zero} 说明结构体对任何带吸收始对象的幺半范畴非空（该实例中各律由始对象的万有性质成立）。
+\item Pardon 的 (7.1.6) 比较一个三元组的所有分解顺序。本卡把相容律取为四条交换律，没有声称它们推出顺序无关；
+是否以及如何推出，是 FA02D 要证明的内容。
+\end{itemize}
+\end{document}

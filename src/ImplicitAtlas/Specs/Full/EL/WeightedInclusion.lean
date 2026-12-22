@@ -1,0 +1,191 @@
+import ImplicitAtlas.Specs.Full.EL.CylindricalElliptic
+import ImplicitAtlas.Specs.Full.EL.NormalizedElliptic
+
+/-! Vertical arrows in Pardon (B.5.7)–(B.5.8), with the main ends of C.4 retained.
+The existence and analytic estimates are statements. -/
+noncomputable section
+namespace ImplicitAtlas.Full.EL
+open MeasureTheory
+
+/-- The missing point belongs to the ordinary chart. -/
+def bubbleDisc : Set PlaneCoord := Metric.ball 0 1
+
+/-- Sign of the outward longitudinal coordinate relative to s. -/
+def EndDirection.outwardSign : EndDirection → ℝ
+  | .positive => 1
+  | .negative => -1
+
+/-- t = y 0 has period one, s = y 1. The holomorphic parameter is
+exp(-ε ((s-N)+2πit)), with ε = +1 on positive and -1 on negative ends. -/
+def bubbleParam (dir : EndDirection) (N : ℝ) (y : PlaneCoord) : PlaneCoord :=
+  let r := Real.exp (-(dir.region N).distance y)
+  let θ := -dir.outwardSign * (2 * Real.pi) * y 0
+  !₂[r * Real.cos θ, r * Real.sin θ]
+
+/-- The conjugated remainder after splitting off the centre value. -/
+def discRemainder (dir : EndDirection) (N δ : ℝ) (f : PlaneCoord → ℝ) (y : PlaneCoord) : ℝ :=
+  Real.exp (δ * (dir.region N).distance y) * (f (bubbleParam dir N y) - f 0)
+
+/-- Pullback of a real one-form by the full differential, in either coordinate direction. -/
+def discFormPull (dir : EndDirection) (N : ℝ) (ω : Fin 2 → PlaneCoord → ℝ)
+    (j : Fin 2) (y : PlaneCoord) : ℝ :=
+  ∑ i, (fderiv ℝ (bubbleParam dir N) y (planeDir j)) i * ω i (bubbleParam dir N y)
+
+/-- The estimates in the remark after (B.5.7). The continuous representative
+fixes the centre value. No constant is subtracted from a one-form. -/
+def PullbackNormBound : Prop :=
+  (∀ δ : ℝ, IntegrableOn (fun z : PlaneCoord => ‖z‖ ^ (-2 * δ)) bubbleDisc ↔ δ < 1) ∧
+  ∀ (k : ℕ), IsStandingOrder k → ∀ δ : ℝ, 0 < δ → δ < 1 →
+    ∃ C : ℝ, 0 < C ∧ ∀ (dir : EndDirection) (N : ℝ),
+      let r := dir.region N
+      (∀ f : PlaneCoord → ℝ, ContinuousOn f bubbleDisc → IsChartSobolev bubbleDisc k 2 f →
+        IsEndSobolev r k (discRemainder dir N δ f) ∧
+        |f 0| + endSobolevNorm r k (discRemainder dir N δ f) ≤
+          C * chartSobolevNorm bubbleDisc k 2 f ∧
+        ∀ z ∈ bubbleDisc, |f z - f 0| ≤ C * chartSobolevNorm bubbleDisc k 2 f * ‖z‖) ∧
+      (∀ ω : Fin 2 → PlaneCoord → ℝ, (∀ i, IsChartSobolev bubbleDisc (k - 1) 2 (ω i)) →
+        let g := fun (j : Fin 2) (y : PlaneCoord) =>
+          Real.exp (δ * r.distance y) * discFormPull dir N ω j y
+        (∀ j, IsEndSobolev r (k - 1) (g j)) ∧
+        (∑ j, endSobolevNorm r (k - 1) (g j)) ≤
+          C * ∑ i, chartSobolevNorm bubbleDisc (k - 1) 2 (ω i))
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+
+/-- Local coefficient in a complex frame of the disc, as in
+CompactNormalizedBundle.zeroOne. The input records η(∂₀), and η(∂₁) = -J η(∂₀).
+The output is the value of the pulled back form on ∂s. -/
+def bubbleTargetPull (dir : EndDirection) (N : ℝ) (J : Matrix ι ι ℝ)
+    (f : PlaneCoord → ι → ℝ) (y : PlaneCoord) : ι → ℝ :=
+  let v := fderiv ℝ (bubbleParam dir N) y (planeDir 1)
+  let a := f (bubbleParam dir N y)
+  v 0 • a - v 1 • J.mulVec a
+
+variable (D : CylindricalEllipticData ι)
+
+/-- Same shape for both ordinary tuples. On a bubble these are actual disc
+coefficients. Main source entries are conjugated, main target entries are raw. -/
+abbrev OrdinaryTuple := SectionFamily D.A ι × (D.E → PlaneCoord → ι → ℝ)
+
+/-- Ordinary means no cylinder on the bubble and the unchanged main exponent. -/
+def ordinaryEndModel (δb δm : ℝ) (e : D.E) : Option ℝ :=
+  let w := comparisonWeights δb δm false
+  match (D.endData e).spectral with
+  | .bubble .. => w.1
+  | .main _ => some w.2
+
+/-- Raw source in the strip frame, used for the collar and the weak equation. -/
+def ordinarySrcExpr (δb δm : ℝ) (u : OrdinaryTuple D) (e : D.E) (y : PlaneCoord) : ι → ℝ :=
+  let a := D.endData e
+  match ordinaryEndModel D δb δm e with
+  | none => u.2 e (bubbleParam a.direction a.start y)
+  | some δ => Real.exp (-δ * a.region.distance y) • u.2 e y
+
+/-- The exact representative-level vertical map of functions. -/
+def incSrcRep (δb δm : ℝ) (u : OrdinaryTuple D) : SrcTuple D :=
+  (u.1, fun e => match ordinaryEndModel D δb δm e with
+    | none => u.2 e 0
+    | some _ => 0,
+   fun e y => match ordinaryEndModel D δb δm e with
+    | none => Real.exp (δb * (D.endData e).region.distance y) •
+        (ordinarySrcExpr D δb δm u e y - u.2 e 0)
+    | some _ => u.2 e y)
+
+/-- The exact representative-level vertical map of (0,1)-forms. -/
+def incTgtRep (η : OrdinaryTuple D) : TgtTuple D :=
+  (η.1, fun e => match (D.endData e).spectral with
+    | .bubble J _ => bubbleTargetPull (D.endData e).direction (D.endData e).start J (η.2 e)
+    | .main _ => η.2 e)
+
+variable (k : ℕ) (δb δm : ℝ)
+
+def ordinarySrcSections : Set (OrdinaryTuple D) :=
+  {u | IsSobolevSection D.S D.src k 2 u.1 ∧
+    (∀ e, match ordinaryEndModel D δb δm e with
+      | none => IsChartSobolevVec bubbleDisc k 2 (u.2 e) ∧ ContinuousOn (u.2 e) bubbleDisc
+      | some _ => IsEndSobolevVec (D.endData e).region k (u.2 e)) ∧
+    ∀ e, ∀ᵐ y ∂(volume.restrict (D.endData e).collar),
+      u.1 (D.endData e).chartIdx ((D.endData e).change y) =
+        ((D.endData e).srcFrame y).mulVec (ordinarySrcExpr D δb δm u e y)}
+
+def ordinarySrcNorm (u : OrdinaryTuple D) : ℝ :=
+  sobolevNorm D.S k 2 u.1 + ∑ e, match ordinaryEndModel D δb δm e with
+    | none => chartSobolevNormVec bubbleDisc k 2 (u.2 e)
+    | some _ => endSobolevNormVec (D.endData e).region k (u.2 e)
+
+def ordinaryTgtSections : Set (OrdinaryTuple D) :=
+  {η | IsSobolevSection D.S D.tgt (k - 1) 2 η.1 ∧
+    (∀ e, match ordinaryEndModel D δb δm e with
+      | none => IsChartSobolevVec bubbleDisc (k - 1) 2 (η.2 e)
+      | some δ => IsEndSobolevVec (D.endData e).region (k - 1)
+          (fun y => Real.exp (δ * (D.endData e).region.distance y) • η.2 e y)) ∧
+    ∀ e, ∀ᵐ y ∂(volume.restrict (D.endData e).collar),
+      η.1 (D.endData e).chartIdx ((D.endData e).change y) =
+        ((D.endData e).tgtFrame y).mulVec ((incTgtRep D η).2 e y)}
+
+def ordinaryTgtNorm (η : OrdinaryTuple D) : ℝ :=
+  sobolevNorm D.S (k - 1) 2 η.1 + ∑ e, match ordinaryEndModel D δb δm e with
+    | none => chartSobolevNormVec bubbleDisc (k - 1) 2 (η.2 e)
+    | some δ => endSobolevNormVec (D.endData e).region (k - 1)
+        (fun y => Real.exp (δ * (D.endData e).region.distance y) • η.2 e y)
+
+/-- The same differential expression, written on core charts and the
+punctured discs in cylinder coordinates. Regularity across the puncture
+is imposed on both representatives by the ordinary carriers. -/
+def IsOrdinaryWeakImage (u η : OrdinaryTuple D) : Prop :=
+  (∀ a, (D.op a).WeakEquation (D.S.chart a).target (u.1 a) (η.1 a)) ∧
+    ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
+      (ordinarySrcExpr D δb δm u e) ((incTgtRep D η).2 e)
+
+/-- A realization of the two rows and their actual vertical inclusions.
+Neither Fredholmness nor lifting is a field of this structure. -/
+structure ComparisonRealization : Type 1 where
+  (XsOrd XtOrd XsW XtW : Type)
+  [groupSOrd : NormedAddCommGroup XsOrd]
+  [spaceSOrd : NormedSpace ℝ XsOrd]
+  [completeSOrd : CompleteSpace XsOrd]
+  [groupTOrd : NormedAddCommGroup XtOrd]
+  [spaceTOrd : NormedSpace ℝ XtOrd]
+  [completeTOrd : CompleteSpace XtOrd]
+  [groupSW : NormedAddCommGroup XsW]
+  [spaceSW : NormedSpace ℝ XsW]
+  [completeSW : CompleteSpace XsW]
+  [groupTW : NormedAddCommGroup XtW]
+  [spaceTW : NormedSpace ℝ XtW]
+  [completeTW : CompleteSpace XtW]
+  relSOrd : XsOrd → OrdinaryTuple D → Prop
+  relTOrd : XtOrd → OrdinaryTuple D → Prop
+  relSW : XsW → SrcTuple D → Prop
+  relTW : XtW → TgtTuple D → Prop
+  classSOrd : IsClassRealization XsOrd relSOrd
+    (ordinarySrcSections D k δb δm) (ordinarySrcNorm D k δb δm)
+  classTOrd : IsClassRealization XtOrd relTOrd
+    (ordinaryTgtSections D k δb δm) (ordinaryTgtNorm D k δb δm)
+  classSW : IsClassRealization XsW relSW (srcSections D k δb δm) (srcNorm D k)
+  classTW : IsClassRealization XtW relTW (tgtSections D k δb δm) (tgtNorm D k δb δm)
+  opOrd : XsOrd →L[ℝ] XtOrd
+  opW : XsW →L[ℝ] XtW
+  realizesOrd : ∀ x u η, relSOrd x u → relTOrd (opOrd x) η → IsOrdinaryWeakImage D δb δm u η
+  realizesW : ∀ x u η, relSW x u → relTW (opW x) η → IsWeakImage D δb δm u η
+  incS : XsOrd →L[ℝ] XsW
+  incT : XtOrd →L[ℝ] XtW
+  incS_rep : ∀ x u, relSOrd x u → relSW (incS x) (incSrcRep D δb δm u)
+  incT_rep : ∀ x η, relTOrd x η → relTW (incT x) (incTgtRep D η)
+  incS_injective : Function.Injective incS
+  incT_injective : Function.Injective incT
+  incT_dense : DenseRange incT
+  commute : ∀ x, opW (incS x) = incT (opOrd x)
+
+namespace ComparisonRealization
+attribute [instance] groupSOrd spaceSOrd completeSOrd groupTOrd spaceTOrd completeTOrd
+  groupSW spaceSW completeSW groupTW spaceTW completeTW
+end ComparisonRealization
+
+/-- Existence problem for the vertical maps only, with the admissibility
+requirements of the cylindrical model. -/
+def WeightedInclusionStatement : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (D : CylindricalEllipticData ι) (k : ℕ)
+    (δb δm : ℝ), D.Admissible k δb δm → Nonempty (ComparisonRealization D k δb δm)
+
+end ImplicitAtlas.Full.EL
+end

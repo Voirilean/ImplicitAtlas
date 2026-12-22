@@ -1,0 +1,57 @@
+\section*{FA02EP. Concatenation of product witnesses}
+The specification \texttt{Targets.FA02EP} uses
+\texttt{ImplicitAtlas.Specs.Full.FA.FlowFactorsConcat} in the namespace
+\texttt{ImplicitAtlas.Full.FA.FlowFactors}. The reference is J.~Pardon,
+arXiv:1309.2370v6, pp.~53--54, Definitions 7.1.3--7.1.7.
+
+\paragraph{Data.}
+Fix a triple $(\sigma,p,r)$ of dimension $n$, a position $0\le k\le n$,
+and a generator $q$ over $\sigma(k)$ making both source triples of
+(7.1.1) admissible. Let $L,R$ be choices (7.1.3)--(7.1.5) on the two
+sources. The construction \texttt{concat} identifies the final index of
+the left list with the initial index of the right list. Its size formula
+\texttt{concat\_size} gives $m=m_L+m_R$ and $\ell=\ell_L+\ell_R$.
+The chain, cuts and labels are given on overlapping intervals by
+\[
+\begin{array}{ll}
+ j_u=j^L_u,&j_{\ell_L+v}=k+j^R_v,\\
+ a_i=a^L_i,&a_{m_L+h}=\ell_L+a^R_h,\\
+ p_i=p^L_i,&p_{m_L+h}=p^R_h.
+\end{array}
+\]
+The three agreements at the join are respectively $k$, $\ell_L$ and
+the total generator $(\sigma(k),q)$. The last equality takes place in
+the dependent sum of the generator sets. Face composition identifies its
+base with the required vertex and transport gives the actual label.
+The chain is strictly increasing, and the cuts are only weakly increasing.
+Each pair of successive cuts belongs to one original interval, so equal
+cuts retain their original strict action inequality. This argument
+includes $k=0$ and $k=n$.
+
+\paragraph{Factor identification.}
+For an edge in either interval let $d$ be $0$ on the left or $\ell_L$
+on the right. Both bounding cuts translate by $d$, hence their difference
+is unchanged. In the restricted chain the vertex at offset $x$ is the
+original position at $a_i+x$ followed by the corresponding face embedding.
+Functoriality of faces and equality of both total endpoint generators
+give equality of triples by \texttt{FlowTriple.ext\_total}.
+The two indexed equalities \texttt{concat\_factor\_left} and
+\texttt{concat\_factor\_right} yield \texttt{concat\_factor}.
+
+\paragraph{Use.}
+Consequently a separate nonzero witness for each factor of the two lists
+suffices in the product step of FA02E (Definition 7.1.6). No conclusion
+about a tensor product being nonzero is required. The retained indices
+also distinguish repeated occurrences in the strata of Definition 7.1.7
+and \S7.2, and allow the same factor occurrences to be tracked in the
+order used in \S7.4. Well-foundedness and the full support equivalence
+are separate obligations.
+
+\paragraph{Witness interface.}
+In \texttt{ImplicitAtlas.Impl.Full.FA.FlowFactorsConcat.Witness},
+\texttt{concat\_forall\_factor\_iff} specializes the indexed equalities to
+any predicate $Q$ on triples. Testing a concatenated witness on all its
+factors is equivalent to testing both inputs. Indeed, the left factor
+$i$ occurs at $i$ and the right factor $j$ at $m_L+j$. Conversely each
+index belongs to one of these blocks. Thus \texttt{product\_witness}
+gives closure of the existential formulation under (7.1.1).

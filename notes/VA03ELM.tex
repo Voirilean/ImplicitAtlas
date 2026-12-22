@@ -1,0 +1,63 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+
+\title{VA03ELM: the Leibniz identity on projected singular simplices of positive degree\\
+\small Pardon, arXiv:1309.2370v6, Remark 4.2.2 (p.~35), used for (4.2.13) (p.~37)}
+\author{Voirilean card implicit-atlas:VA03ELM (notes/VA03ELM.tex)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Statement (\texttt{shuffle\_positive\_generators})}
+Let $R$ be a commutative ring, $(X,A)$ and $(Y,B)$ pairs, $\sigma:\Delta^{p+1}\to X$ and
+$\tau:\Delta^{q+1}\to Y$ singular simplices, $a=[\sigma]u\in C_{p+1}(X,A)$ and
+$b=[\tau]v\in C_{q+1}(Y,B)$.  Write $\times'_{m,n}=(-1)^{mn}\times_{m,n}$ for the signed
+subdivision \texttt{HA.relativeShuffle} with target $(X\times Y,\;A\times Y\cup X\times B)$.  Then
+\[
+\partial(a\times' b)=(\partial a)\times' b+(-1)^{p+1}\,a\times'(\partial b),
+\]
+with the degree transport $p+(q+1)=p+1+q$ (\texttt{HA.relCast}) on the first term.
+This is stated for projected generators only; bilinear extension belongs to the parent card.
+No use is made of \texttt{HA.RelativeShuffleLeibniz}.
+
+\section*{Proof}
+\paragraph{Boundary of a projected simplex.}  By the alternating face map complex,
+$\partial[s]c=\sum_i(-1)^i[s\circ\delta_i]c$, and the projection to relative chains is a chain
+map (\texttt{OnGenerators.pair\_d\_single}).
+
+\paragraph{Expansion.}  By the generator formula for \texttt{relativeShuffle},
+\[
+\partial(a\times'b)=\sum_{\pi}\sum_{i=0}^{p+q+2}
+(-1)^{(p+1)(q+1)+\mathrm{inv}(\pi)+i}\,G(\pi\circ\delta_i),
+\]
+where $\pi$ runs over lattice paths of type $(p+1,q+1)$ and $G(w)=[F(w)]uv$, with
+$F$ the affine product simplex of \texttt{shuffle\_affine\_faces} (VA03ELG), so that
+$F(\pi\circ\delta_i)=s_\pi\circ\delta_i$ for the product simplex $s_\pi$ of $\pi$.
+
+\paragraph{Three kinds of faces.}  A pair $(\pi,i)$ is in exactly one of the classes:
+(C) both projections of $\pi\circ\delta_i$ surjective; (H) the first projection not surjective;
+(V) the first surjective and the second not.
+\begin{itemize}
+\item (C) sums to zero (VA03ELC, \texttt{shuffle\_inner\_faces}).
+\item (H) sums to $\sum_{j}\sum_{\rho}(-1)^{p(q+1)+\mathrm{inv}(\rho)+j}
+G((\delta_j\times\mathrm{id})\circ\rho)$, $\rho$ of type $(p,q+1)$
+(VA03ELH, \texttt{shuffle\_horizontal\_faces}).  Since $\partial a=\sum_j(-1)^j[\sigma\circ\delta_j]u$
+and $F((\delta_j\times\mathrm{id})\circ\rho)$ is the product simplex of $\rho$ for
+$\sigma\circ\delta_j,\tau$, this is $(\partial a)\times'b$, including the sign $(-1)^{p(q+1)}$.
+\item (V) sums to $\sum_{j}\sum_{\rho}(-1)^{(p+1)q+\mathrm{inv}(\rho)+j+(p+1)}
+G((\mathrm{id}\times\delta_j)\circ\rho)$, $\rho$ of type $(p+1,q)$
+(VA03ELV, \texttt{shuffle\_vertical\_faces}).  The factor $(-1)^{(p+1)q}$ is the sign in
+$\times'_{p+1,q}$ and $(-1)^{p+1}$ is the Koszul sign in front of $a\times'(\partial b)$.
+\end{itemize}
+Adding the three classes gives the identity. \qed
+
+\section*{Lean declarations}
+\texttt{src/ImplicitAtlas/Impl/Full/VA/ShuffleFaces/OnGenerators.lean}, namespace
+\texttt{ImplicitAtlas.Full.VA}: \texttt{shuffle\_positive\_generators}; helpers in
+\texttt{OnGenerators}: \texttt{sign\_smul}, \texttt{single\_sign}, \texttt{singular\_d\_single},
+\texttt{pair\_d\_single}, \texttt{relCast\_proj\_single}.
+\end{document}

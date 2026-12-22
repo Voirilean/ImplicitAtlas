@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{EL05GS: Banach models of the weighted sections along a Floer cylinder}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6:
+C.1.6 (pp.~169--170, (C.1.8)--(C.1.9)): the spaces $W^{k,2,\delta}(u^*TM)$ and
+$W^{k-1,2,\delta}(\Omega^{0,1}\otimes u^*TM)$ on the cylinder with fixed orbits $p$ (positive end)
+and $q$ (negative end) and \emph{no free constant}; C.4 (pp.~172--175): the weighted norms in frames
+relative to the orbit, with the integrals over one period; C.13.2 (p.~193).  Conventions
+(shared with the Floer cards): the negative end $q$ is paired with $H_0$, the positive end $p$ with
+$H_1$, (C.13.5) is written first for the positive side $(p,q)$ and then for the negative side
+$(q,r)$.  Time is measured in turns, one period is $1$ (the coordinate $y_0=t$); the axial coordinate
+is $y_1=s$; no angle appears, so no rescaling of the weights is needed.
+File: \texttt{src/ImplicitAtlas/Specs/Full/EL/FloerSectionModels.lean} (namespace
+\texttt{ImplicitAtlas.Full.EL}); it imports \texttt{FloerWeightedMaps} (hence \texttt{FloerEnds}, \texttt{SobolevBundle},
+\texttt{WeakDerivatives}) and \texttt{CylindricalElliptic} (for \texttt{IsClassRealization} and the EL04 models).
+
+\section*{Geometric input}
+$x$ is a \texttt{FloerOperatorDatum}: a closed symplectic target $T$ with $E$ its model space,
+orbits $p,q$, a path $(H,J)$ with $J_s$ compatible with $\sigma$, a continuous map
+$u\colon S^1\times\mathbb R\to M$ asymptotic to the orbits, orders $k\ge6$ and a weight
+$0<\delta<1$, and the membership \texttt{IsFloerWeightedMap} ($u$ locally $W^{k,2}$; the log
+coordinates relative to the orbit have weighted $L^2$ derivatives up to order $k$ on both ends).
+No equation is imposed on $u$ and no smooth pull-back atlas is assumed: $u$ is only $C^{k-2}$.
+
+\section*{Definitions (all concrete)}
+\begin{enumerate}
+\item \textbf{Sections.}  A section of $u^*TM$ over the lifted cylinder $\mathbb R^2$ is recorded by
+its values $\xi(y)\in T_{u(y)}M$ (in Mathlib $\mathrm{TangentSpace}\,I\,z=E$), \texttt{FloerAlong}.
+Its \emph{geometric coordinates} in a \texttt{FloerPatch} $P=(x_0,e,V)$ (a chart of $M$ at $x_0$,
+a frame $e\colon E\simeq\mathbb R^n$, an open $V\subset\mathbb R^2$ with compact closure mapped by $u$ into the
+chart domain) are $P.\mathrm{expr}\,\xi\,(y)=e\bigl(d(\mathrm{extChartAt}\,x_0)_{u(y)}\,\xi(y)\bigr)$.
+A real $1$-form is \texttt{FloerForms} $=\{\eta\colon\mathbb R^2\to\mathrm{Hom}_{\mathbb R}(\mathbb R^2,E)\}$;
+it is a $(0,1)$-form if it is anti-linear: $\eta_y(jv)=-J_{y_1}(u(y))\,\eta_y(v)$ a.e.,
+with $j\partial_s=\partial_t$ (\texttt{planeRot}).
+\item \textbf{Sobolev conditions.}  \texttt{IsLocalSobolev k f}: $P.\mathrm{expr}\,f\in W^{k,2}(V)$ for
+\emph{every} patch (weak derivatives of \texttt{WeakDerivatives}).  End condition
+\texttt{IsFloerTail k $\delta$ N f}: the tube expression
+$\mathrm{tubeExpr}\,b\,A\,\xi(y)=d(\log_{y_0})_{u(y)}\,\xi(\mathrm{refl}_b\,y)$ (the smooth tube $A$ of the orbit; the
+negative end is reflected before differentiating) has weak derivatives up to order $k$ on the open
+lifted strip $y_1>N$, periodic in $y_0$, with
+$\sum_{i,|ab|\le k}\int_{[0,1)\times[N,\infty)}|G_{i,ab}|^2e^{2\delta y_1}<\infty$ (one period).
+Finiteness of the weighted integral for $\delta>0$ excludes a free constant on both main ends.
+\item \textbf{Carriers and norms.}  A \texttt{FloerNormChoice} is a cut $N\ge0$, one tube per end
+which contains $u$ beyond $N$, and finitely many patches covering $\{0\le t\le1,\ |s|\le N\}$.
+\texttt{sourceCarrier}: periodic, \texttt{IsLocalSobolev k}, \texttt{IsFloerTail k} on both ends;
+\texttt{sourceNorm}: sum of the chart norms on the patches and the weighted tail norms.
+\texttt{targetCarrier}: periodic, anti-linear, both components $\eta(\partial_s),\eta(\partial_t)$ satisfy the
+conditions for order $k-1$; \texttt{targetNorm}: the sum over the two components.
+\item \textbf{Models.}  \texttt{FloerSourceModel x W} and \texttt{FloerTargetModel x Y}: for a given real
+normed space, a norm choice, a relation \texttt{rel} (``$\xi$ represents $w$'') such that
+\texttt{IsClassRealization} holds (every element has a representative; representatives lie in the
+carrier and have the norm of the element; additivity and homogeneity; every section of the
+carrier represents an element; a representative determines the element) and the a.e.\ closure
+\texttt{ae\_rep}.  Completeness is \emph{not} part of a model.
+\item \textbf{Operator criterion.}  \texttt{IsPatchRep}, \texttt{HasPatchValue} (pointwise and local
+representative relations), \texttt{FloerChartTransition}, \texttt{FloerTransitionLaw} (the transition
+rule: the coordinates in the second chart are the derivative of the chart change applied to the
+first), and the geometric comparison \texttt{Compares}: $e$ identifies two models if the same section
+represents $w$ and $e\,w$.
+\item \textbf{Link with EL04.}  \texttt{FloerEL04Dictionary}: lifts of the core charts of an EL04
+\texttt{CylindricalEllipticData}, smooth frames of $u^*TM$ and of the $(0,1)$-forms, two main ends,
+collar compatibility, cocycle compatibility; \texttt{SrcCorr}, \texttt{TgtCorr}: a tuple of EL04 and a
+section along $u$ describe the same object.  \texttt{FloerEL04Bridge}: for an admissible
+presentation, every EL04 realization and every Floer model, the spaces are identified by a unique
+isomorphism compatible with the representatives.
+\end{enumerate}
+
+\section*{Proved here}
+Only formal consequences: \texttt{isFloerTail\_iff\_bound} (the finiteness of \texttt{FloerTailBound}),
+\texttt{rel\_injective}, \texttt{isPatchRep\_expr}, and the uniqueness of comparisons
+(\texttt{Compares.unique}).
+
+\section*{Not proved (all in the Prop \texttt{FloerSectionAnalysis})}
+\begin{itemize}
+\item the existence of norm choices for every datum (finite cover of the compact part by patches;
+tubes from \texttt{IsFloerWeightedMap});
+\item for every datum and every choice the existence of \emph{complete} normed spaces realizing the
+source and the target (quantified over all data and all choices: $\forall x\,\forall c\,\exists W$);
+\item the independence of the choices (patches, cut, tubes, the frame relative to the orbit versus
+parallel translation): any two models of the same datum are identified by a unique isomorphism
+of topological vector spaces compatible with the representatives;
+\item the transition rule \texttt{FloerTransitionLaw} (chain rule for the charts);
+\item the bridge \texttt{FloerEL04Bridge} for smooth presentations only.
+\end{itemize}
+The operator (the linearization), its realization by weak equations and Fredholmness are \emph{not}
+defined here; the parent cards express them through \texttt{IsPatchRep} and \texttt{Compares}.
+The order of the quantifiers is: data $x$, then choice $c$, then spaces and models;
+$\delta,k$ are those of $x$.
+
+\section*{Caveats}
+The orientation conventions of the target in \texttt{TgtCorr} (value on $\partial_0$ of the chart
+of $D$) are part of the dictionary and are not derived from the complex structure of $D$; a
+presentation with the opposite orientation would need a different dictionary.  Smoothness of frames is
+tested coefficientwise in patches, so that a rough $u$ does not need a smooth atlas.
+
+\end{document}

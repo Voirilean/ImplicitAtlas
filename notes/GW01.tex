@@ -1,0 +1,79 @@
+\section*{GW01. Closed symplectic targets and tame structures}
+The reference is J.~Pardon, arXiv:1309.2370v6, pp.~94--95,
+98, 100--103 and 136--137.  The specification is
+\texttt{ImplicitAtlas.Specs.Full.GW.TameGeometry} and the proofs are in
+\texttt{ImplicitAtlas.Impl.Full.GW.TameGeometry.Basic}.
+The three tests in \texttt{Targets.GW01} unfold
+\texttt{symplecticFiber}, \texttt{tameFiber} and \texttt{curveDbar}.
+
+\paragraph{Target and path.}
+In \S9.1 and \S10 the target is a smooth closed symplectic manifold.
+\texttt{ClosedSymplectic} uses a compact Hausdorff space charted on the whole
+finite dimensional real vector space $E$.  Its field \texttt{symp} uses the
+AN01 definition \texttt{AN.SymplecticStructure}. In an inverse chart $\psi$
+write $a_y(v,w)=\omega_{\psi(y)}(D\psi_yv,D\psi_yw)$. The coefficients are
+smooth and
+\[
+ D_u a(v,w)+D_v a(w,u)+D_w a(u,v)=0.
+\]
+The proof \texttt{ClosedSymplectic.fiber} uses skew symmetry on $(v,v)$
+and injectivity of contraction with $\omega$.  A \texttt{TameJ} is a smooth
+almost complex structure acting smoothly on the tangent bundle and satisfying
+$\omega(v,Jv)>0$ for $v\ne0$.  The two identities checked by
+\texttt{TameJ.fiber} use AN's square and tameness conditions.  In particular
+$\omega(Jv,Jw)=\omega(v,w)$ is not imposed.  The extra restrictions at the
+vertices in Definition 10.1.3 belong to the Floer simplex.  The Hamiltonian
+field in Definition 10.1.2 can use \texttt{AN.hamiltonianField} on
+\texttt{symp} directly.
+
+For the proof of Lemma 9.3.2, \texttt{TamePath} requires joint smoothness
+of $(t,v)\mapsto J_t v$ up to both ends of $[0,1]$, using an ambient
+representative restricted to that interval.  \texttt{TamePathStatement}
+records the existence problem separately.
+
+\paragraph{Normalization and integral classes.}
+For Definitions 9.1.2--3 and (B.1.1)--(B.1.5), supply the normalization
+$\nu:S\to C$ of the curve, where $S$ is an \texttt{AN.NormalizingSurface}.
+The helper functions are parametrized by $\nu$ so they also apply to each
+fibre of the AN family. The curve data in the calling module must supply
+the actual normalization. For $f=u\circ\nu$,
+\[
+ \bar\partial_J f(v)=\tfrac12\bigl(df(v)+Jdf(jv)\bigr).
+\]
+\texttt{IsHolomorphicOnNormalization} requires smoothness and vanishing on
+each branch.  The proof \texttt{normalizedDbar\_antilinear} applies AN01's
+antilinear projection lemma, since $df(j^2v)=df(-v)=-df(v)$.
+No regularity of the linearized operator is assumed.
+The group $H_2(X;\mathbb Z)$ and pushforward use
+\texttt{AN.SingHom.Homology} and \texttt{homologyMap} in degree two.
+\texttt{PushesCurveClass} requires $f_*[S]=\beta$, with $[S]$ specified
+by the positively oriented local classes on every component.
+
+\paragraph{First Chern pairing.}
+Equation (9.2.4) and Definition 10.2.3(ii) use
+$2\langle c_1(TX),\beta\rangle$.  The functional here gives the pairing
+before multiplication by two.  We spell out the usual determinant-line
+obstruction model of $c_1$ to fix the meaning of the pairing used in those
+formulas.  On $T_xX$ the scalar $a+ib$ acts by $av+bJv$.
+The module laws follow from real linearity and $J^2=-1$.
+\texttt{TameJ.I\_smul} identifies multiplication by $i$ with $J$.
+
+In \texttt{Chern.Frames} we choose a complex frame at each point and
+extend along each singular edge once, with both endpoints fixed. On a
+singular triangle $\sigma$ trivialize the pulled back tangent bundle with
+a frame $G$. Express the edge frame $F_i$ in this trivialization and take a
+continuous logarithm $L_i$ of $\det(G^{-1}F_i)$ on face $i$.
+The degree of the boundary section of the determinant line is
+\[
+ \frac{1}{2\pi}\sum_{i=0}^2(-1)^i
+  \bigl(\operatorname{Im} L_i(1)-\operatorname{Im} L_i(0)\bigr).
+\]
+\texttt{IsFirstChernPairing} requires existence of such frame data and
+equality of the integral functional on each cycle with the sum of these
+degrees including multiplicities, for every such choice. For fixed $J$,
+\texttt{firstChernPairing\_unique} compares two functionals on a cycle
+representing each class, using the same frames.  Existence, including
+integral descent and choice independence, and invariance under change of
+tame structure are obligations in \texttt{FirstChernStatement}.
+These standard background assertions and the existence of paths have
+not been used as hypotheses in the geometric data.

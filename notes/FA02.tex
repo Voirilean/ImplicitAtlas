@@ -1,0 +1,109 @@
+% FA02 · Pardon, Definitions 7.1.4--7.1.7 (\S7.1, pp. 53--54), (7.1.1)--(7.1.7)
+% F-modules, decomposition data, support and the stratified boundary map.
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{FA02: F-modules, decompositions (7.1.3)--(7.1.5), support and boundary (Pardon, Def.~7.1.4--7.1.7)}
+\author{Voirilean card implicit-atlas:FA02 (SPEC)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S7.1, pp.~53--54: Def.~7.1.4 (F-modules in a monoidal category with an
+absorbing initial object), the product maps (7.1.1), the face maps (7.1.2), the decomposition
+data (7.1.3)--(7.1.5), the ordered tensor product (7.1.6), Def.~7.1.6 (support) and Def.~7.1.7
+(the poset $S_W(\sigma,p,q)$ and the boundary map (7.1.7)).
+Also consulted: \texttt{docs/shared/notes/pardon-full-scope.md}.
+
+\section*{Locked target}
+\texttt{src/Targets/FA02.lean} imports \texttt{ImplicitAtlas.Specs.Full.FA.FlowFactors} and checks
+that for $u : \texttt{FlowFactors}\ t$:
+\begin{enumerate}
+  \item $\texttt{StrictMono}\ u.j \wedge \texttt{Monotone}\ u.a := \langle u.j\_mono, u.a\_mono\rangle$;
+  \item $u.\texttt{codim} = (u.m - 1) + (t.n - u.ell) := \texttt{rfl}$;
+  \item for $i : \texttt{Fin}\ u.m$, $u.a\ i.\texttt{castSucc} < u.a\ i.\texttt{succ}$ or
+    $\texttt{P.action}\ \_\ (u.\texttt{label}\ i.\texttt{castSucc}) < \texttt{P.action}\ \_\ (u.\texttt{label}\ i.\texttt{succ}) := u.\texttt{admissible}\ i$.
+\end{enumerate}
+
+\section*{Deliverable}
+The mathematics of \S7.1 was already present on the mainline (cards FA02C, FA01, FA02F*, FA02G
+and their implementations); the only missing piece was the file the target imports.  The card
+therefore delivers the \textbf{entry point of \S7.1},
+\texttt{src/ImplicitAtlas/Specs/Full/FA/FlowFactors.lean}, which re-exports the existing modules
+\emph{without redefining any declaration} and records the reading of (7.1.3)--(7.1.6) against the
+decomposition data:
+\begin{itemize}
+  \item \texttt{ImplicitAtlas.Full.FA.FlowFactors.codim\_def (u) : u.codim = (u.m - 1) + (t.n - u.ell) := rfl}
+    --- Def.~7.1.5: $\operatorname{codim}(s) = (m-1) + (n-\ell)$, the number of product steps
+    ($m-1$) plus face steps ($n-\ell$) separating $s$ from $s_{\mathrm{top}}$;
+  \item \texttt{FlowFactors.j\_mono\_and\_a\_mono (u) : StrictMono u.j $\wedge$ Monotone u.a}
+    --- (7.1.3)--(7.1.4): $j$ strictly increasing, $a$ non-decreasing;
+  \item \texttt{FlowFactors.admissible\_def (u) (i : Fin u.m)} --- (7.1.5): each step is a face
+    step ($a_i < a_{i+1}$) or a product step whose factor
+    $(\sigma|[j_{a_i},\dots,j_{a_{i+1}}], p_i, p_{i+1})$ is an allowed triple.
+\end{itemize}
+No new mathematical object is introduced: the three lemmas are the hypotheses of the paper as
+retained by the mainline structure \texttt{FlowFactors}, unfolded once so that the target and the
+downstream cards (7.2 atlas, 7.4 mapping cylinder) can cite them by name.
+
+\section*{Where each item of the paper lives}
+\begin{longtable}{p{0.30\textwidth}p{0.36\textwidth}p{0.28\textwidth}}
+\hline
+Paper item & Declaration & Module \\
+\hline
+\endhead
+Def.~7.1.4, coefficient category: monoidal $\mathcal C$ with initial $0$, $X\otimes 0 = 0 = 0\otimes X$
+  & \texttt{AbsorbingInitial C}, \texttt{IsInitialObj} & \texttt{Specs/Full/FA/FlowFactorsCore} \\
+(i) spaces, (ii) posets, (iii) $R$-complexes with Koszul sign
+  & \texttt{TopCat} / \texttt{PartOrd} / \texttt{SuperComplex R} instances & \texttt{Specs/Full/FA/FModuleModels} \\
+Def.~7.1.4: $W(\sigma,p,q)$, product maps (7.1.1), face maps (7.1.2), pullbacks, three commutative laws
+  & \texttt{FModule C P}, \texttt{FModuleData}, \texttt{FModule.pullback}, \texttt{FModule.pullbackFunctor} & \texttt{Specs/Full/FA/FModuleDef} \\
+(7.1.3)--(7.1.5): $0\le\ell\le n$, $1\le m$, $j$ strict, $a$ non-decreasing, $p_0=p$, $p_m=q$, admissibility
+  & \texttt{structure FlowFactors t} (fields \texttt{j\_mono}, \texttt{a\_mono}, \texttt{label\_first}, \texttt{label\_last}, \texttt{admissible}) & \texttt{Specs/Full/FA/FlowFactorsCore} \\
+$\operatorname{codim}(s) = (m-1)+(n-\ell)$ & \texttt{FlowFactors.codim}, \texttt{codim\_def} & \texttt{FlowFactorsCore}, \texttt{FlowFactors} \\
+the $i$-th factor on the left of (7.1.6); $s_{\mathrm{top}}$
+  & \texttt{FlowFactors.factor}, \texttt{FlowFactors.top} & \texttt{Specs/Full/FA/FlowFactorsCore} \\
+Def.~7.1.7 order: ``formally applying product/face maps''
+  & \texttt{FlowFactors.Coarsens}, \texttt{FlowFactors.Le}, \texttt{Coarsens.IsProd}, \texttt{Coarsens.IsFace}, \texttt{exists\_elementary} & \texttt{FlowFactorsCore}, \texttt{Specs/Full/FA/DecompositionOrder} \\
+$1\le m$ (a theorem, not a field) & \texttt{FlowFactors.m\_pos} & \texttt{Impl/Full/FA/CoarseningOrder} \\
+factor-level product and face maps & \texttt{FlowFactorsConcat}, \texttt{FlowFactorsFaceLift} & \texttt{Specs/Full/FA/} \\
+(7.1.6) $W(\sigma,p,q)\to\bigotimes_i W(\sigma_i,p_i,p_{i+1})$ and its independence of the order of the steps
+  & blocks, elementary steps, \texttt{FModule.compose}, \texttt{FModule.blockArrow}, confluence & \texttt{Specs/Full/FA/FModuleBlocks}, \texttt{FModuleStep}, \texttt{FModuleCompose} \\
+Def.~7.1.6 support: least set containing $W(\sigma,p,q)\neq 0$ and closed under (7.1.1), (7.1.2)
+  & \texttt{FModule.Supp} (inductive), \texttt{Supp.minimal}, \texttt{FModule.supp\_iff\_exists} & \texttt{Specs/Full/FA/FModuleStrata} \\
+Def.~7.1.7 $S_W(\sigma,p,q)$, its order, $\operatorname{codim}$, $s_{\mathrm{top}}$ (only for triples in the support)
+  & \texttt{FModule.Strata W t}, \texttt{Strata.codim}, \texttt{Strata.top}, \texttt{Strata.nonempty\_iff}, \texttt{Strata.codim\_eq\_zero\_iff} & \texttt{Specs/Full/FA/FModuleStrata} \\
+merge and face posets acting on $S_W$
+  & \texttt{PosetOfStrata.product}, \texttt{innerFace}, \texttt{factors}, \texttt{strataModule} & \texttt{Specs/Full/FA/PosetOfStrata} \\
+(7.1.7): $\operatorname{obj}(s)=\bigotimes W(\text{factors})$, boundary $\partial S_W$, colimit $\to W(\sigma,p,q)$
+  & \texttt{Strata.obj}, \texttt{Strata.map}, \texttt{Strata.Boundary}, \texttt{strataDiagram}, \texttt{boundaryDiagram}, \texttt{boundaryCocone}, \texttt{boundaryMap}, \texttt{boundaryMap\_unique} & \texttt{Specs/Full/FA/FModuleDiagram} \\
+\hline
+\end{longtable}
+
+\section*{Remarks on faithfulness}
+\begin{enumerate}
+  \item \textbf{Strict $j$, non-decreasing $a$, admissible factors.}  The paper's (7.1.3)--(7.1.5) are
+    fields of \texttt{FlowFactors}; nothing is weakened.  The paper assumes $1\le m$; on the mainline
+    this is a consequence of the other hypotheses (if $m=0$ then $\ell=n=0$, so $p\neq q$ by
+    admissibility of the triple, while $p_0=p_m$ forces $p=q$), recorded as \texttt{m\_pos} and not
+    duplicated here.
+  \item \textbf{Codimension.}  \texttt{codim} is \emph{defined} as $(m-1)+(n-\ell)$ (Def.~7.1.5), so the
+    target's second example holds by \texttt{rfl}; \texttt{codim\_def} is the named form.
+  \item \textbf{Top only on the support.}  \texttt{Strata.top} takes \texttt{h : W.Supp t}; the boundary map
+    \texttt{boundaryMap t h : colimit (boundaryDiagram t h) $\to$ W.obj t} is the colimit desc of the cocone of
+    the composites (7.1.6), with no monomorphism assumption on the structure maps --- exactly (7.1.7).
+  \item \textbf{Nothing stronger than the paper.}  The only new declarations are the three unfoldings
+    above; all definitions are the mainline ones.
+\end{enumerate}
+
+\section*{Checks}
+\texttt{check --kind SOURCE}: passed.  \texttt{check --kind LEAN --path src/ImplicitAtlas/Specs/Full/FA/FlowFactors.lean}:
+success.  No \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/\texttt{implemented\_by}/\texttt{unsafe};
+no import of \texttt{Targets}.
+\end{document}

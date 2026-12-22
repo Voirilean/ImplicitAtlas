@@ -1,0 +1,51 @@
+\section{SA04TA: chains of a partition nerve with transport}
+
+Pardon, Definitions A.9.9--11, pp.~132--133, defines the Steenrod
+complex by a derived inverse limit in (A.9.9).  Here we construct one
+term of that diagram with local coefficients.  The input is the edge
+transport already defined on the nerve of the closures.  For a sheaf,
+the choice of partition and compatible local trivializations belongs to
+the construction of that input.
+
+Fix a commutative ring \(R\), a partition \(P\), and a transport system
+\(F\) of \(R\)-modules.  Choose the orientation of each face by the order
+\texttt{nerveOrder}.  The module in degree \(-p\), for \(p\geq 0\), is
+\[
+ C^{-p}=\bigoplus_{\substack{|S|=p+1\\
+       \bigcap_{v\in S}\overline v\ne\varnothing}} F_{\min S}.
+\]
+In particular degree zero contains the vertex terms.  This convention
+is forced both by (A.9.9) and by the target
+\texttt{transportComplex\_d\_zero}, whose codomain is the direct sum
+for \(p=0\).  Only strictly positive degrees are zero.  The differential
+out of degree zero vanishes.
+
+Write \(\iota_S\) for the direct-sum inclusion, \(T_a=S\setminus\{a\}\),
+\(r_S(a)=|\{b\in S:b<a\}|\), and \(t_{vw}\) for edge transport.
+For \(|S|\geq 2\), \texttt{transportBoundary\_lof} gives
+\[
+ \partial\iota_S(z)=\sum_{a\in S}(-1)^{r_S(a)}
+       \iota_{T_a}\bigl(t_{\min S,\min T_a}(z)\bigr).
+\]
+The edge exists since any witness to the intersection defining \(S\)
+belongs to both closures.  If the first vertex is unchanged the edge
+acts as the identity.
+
+For two deletions of distinct vertices \(a,b\) put
+\(U=S\setminus\{a,b\}\).  The same witness lies in the closures of the
+three first vertices along either path.  Thus
+\texttt{transportEdge\_triangle} replaces each composite by
+\(t_{\min S,\min U}\).  Equality of the two final faces allows both
+vectors to be compared in the same summand.  If \(a<b\), deleting
+\(a\) decreases the rank of \(b\) by one, whereas deleting \(b\) leaves
+the rank of \(a\) unchanged.  Consequently the two signed summands add
+to zero.  As in the constant-coefficient module \texttt{NerveComplex},
+the involution \((a,b)\mapsto(b,a)\) on ordered deletions has no fixed
+point.  Summing by this involution requires no division by two.
+Direct-sum extensionality now yields \texttt{transportBoundary\_sq}.
+
+The target \texttt{Targets.SA04TA} checks the resulting
+\texttt{transportComplex} and its coordinates in
+\texttt{ImplicitAtlas.Specs.Full.SA.TransportChainDef}.
+The chain map for a change of partition or coefficients and the derived
+inverse limit are separate constructions.

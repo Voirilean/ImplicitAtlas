@@ -1,0 +1,66 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\title{VA03ELV: outer faces missing a second-coordinate level (Pardon, Remark 4.2.2)}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Remark~4.2.2 (p.~35): the standard subdivision of
+a product of simplices; it is used for (4.2.13) on p.~37.
+
+\section*{Statement}
+Let $\pi$ run over lattice paths $(0,0)\to(p+1,q+1)$, $\pi_k=(a_k,b_k)$, and write
+$\operatorname{inv}\pi$ for the sum of $a_k$ over the vertical steps $k\to k+1$.  Let
+$F$ be a function of sequences of $p+q+2$ vertices with values in an abelian group.  Summing over
+all pairs $(\pi,i)$ such that the face $\pi\circ\delta_i$ is still surjective on the first
+coordinate and no longer surjective on the second,
+\[
+\sum_{(\pi,i)}(-1)^{(p+1)(q+1)+\operatorname{inv}\pi+i}F(\pi\circ\delta_i)
+=\sum_{j=0}^{q+1}\sum_{\rho}(-1)^{(p+1)q+\operatorname{inv}\rho+j+(p+1)}
+F(\rho_1,\delta_j\rho_2),
+\]
+where $\rho$ runs over lattice paths $(0,0)\to(p+1,q)$.  The extra sign $(-1)^{p+1}$ is the one
+in front of the boundary of the second factor ($p+1$ is the dimension of the first).
+
+Lean: \texttt{ImplicitAtlas.Full.VA.shuffle\_vertical\_faces} in
+\texttt{Impl/Full/VA/ShuffleFaces/VerticalFaces.lean}.
+
+\section*{Proof}
+\paragraph{The bijection.}
+A lattice path is the same as a sequence which is monotone in both coordinates and has
+$a_k+b_k=k$.  Given $(j,\rho)$, let $i$ be the number of vertices of $\rho$ with second
+coordinate $<j$.  By monotonicity these are exactly the vertices $k<i$, and $\rho$ crosses the
+level $j$ at first coordinate $a=i-j$: all $k<i$ have $\rho_{1,k}\le a$ and all $k\ge i$ have
+$\rho_{1,k}\ge a$.  Hence inserting the vertex $(a,j)$ at position $i$ into
+$(\rho_1,\delta_j\rho_2)$ gives a monotone sequence with the right ranks, i.e.\ a lattice path
+$\pi$, and $\pi\circ\delta_i=(\rho_1,\delta_j\rho_2)$.  The first coordinate of this face is
+surjective (that of $\rho$ is) and the second misses $j$.
+
+Conversely, if the second coordinate of $\pi\circ\delta_i$ is not surjective, it misses a level
+$j$; since that of $\pi$ is surjective, $b_i=j$ and no other vertex has level $j$.  So the
+vertices $k<i$ of the face have level $<j$, the others level $>j$, and lowering the latter by one
+gives $\rho$.  The two constructions are mutually inverse; $j$ is recovered as $b_i$ and $\rho$
+from the face, so the map is injective.
+
+\paragraph{The sign.}
+For every lattice path $(0,0)\to(p,q)$ a telescoping sum along the path gives
+\[
+2\operatorname{inv}\pi+2\sum_{k}b_k=2pq+q(q+1),
+\]
+because $f_k=2a_kb_k+b_k(b_k+1)$ increases by $2b_{k+1}$ on a horizontal step and by
+$2b_{k+1}+2a_k$ on a vertical one.  For the inserted path,
+$\sum b(\pi)+i=\sum b(\rho)+j+(p+q+2)$.  Subtracting the two instances of the identity yields
+$\operatorname{inv}\pi+j=\operatorname{inv}\rho+i$, so
+\[
+(p+1)(q+1)+\operatorname{inv}\pi+i=(p+1)q+\operatorname{inv}\rho+j+(p+1)+2(i-j),
+\]
+and the two signs agree.
+
+\section*{Scope}
+Only the combinatorial reindexing of this family of outer faces; no use is made of the relative
+shuffle Leibniz rule, and no additional hypothesis is assumed.  Horizontal outer faces and
+internal cancellations are separate cards.
+\end{document}

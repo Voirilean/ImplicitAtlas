@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{FA02G5: elementwise computation in the Cartesian monoidal category $\mathbf{PartOrd}$}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, arXiv:1309.2370v6, pp.~53--54: Definition~7.1.4 (axioms (i)--(iii) of an F-module poset)
+and Definition~7.1.7 (``$S_W$ is itself an F-module poset'').  This card contains no mathematics
+of the paper: it is Mathlib plumbing that lets the sink card FA02G (\texttt{FModule.strataModule})
+verify the associativity, unit and functoriality laws, which are \emph{on-the-nose} equalities of
+morphisms of $\mathbf{PartOrd}$, pointwise.
+
+\section*{Setting}
+$\mathbf{PartOrd}$ carries the Cartesian monoidal structure \texttt{monoidalOfHasFiniteProducts}
+of \texttt{Specs/Full/FA/FModuleModels.lean}, and
+$\mathrm{tensorEquiv}_{X,Y}\colon X\otimes Y\simeq_o X\times Y$ is the order isomorphism induced by
+$\mathrm{conePointUniqueUpToIso}(\mathrm{prodIsProd})(\mathrm{prodFanIsLimit})$.
+Morphisms are bundled monotone maps; \texttt{asOrderHom} turns a morphism into such a map.
+
+\section*{Declarations (all in \texttt{ImplicitAtlas.Full.FA}, file \texttt{Impl/Full/FA/PartOrdCartesian/Basic.lean})}
+\begin{itemize}
+\item \texttt{PartOrd.fst}, \texttt{PartOrd.snd}, \texttt{PartOrd.asOrderHom}; helpers
+\texttt{asOrderHom\_congr}, \texttt{asOrderHom\_comp}, \texttt{asOrderHom\_id}.
+\item \texttt{tensorEquiv\_apply}: $\mathrm{tensorEquiv}\,x=(\mathrm{fst}\,x,\mathrm{snd}\,x)$.
+\item \texttt{tensorHom\_apply}, \texttt{whiskerRight\_apply}, \texttt{whiskerLeft\_apply}:
+$f\otimes g$, $f\triangleright Z$, $X\triangleleft g$ act componentwise.
+\item \texttt{associator\_fst}, \texttt{associator\_snd\_fst}, \texttt{associator\_snd\_snd},
+\texttt{associator\_apply}: the three components of $\alpha_{X,Y,Z}$.
+\item \texttt{eqToHom\_apply}: $\mathrm{eqToHom}(h)\,x=\mathrm{cast}(\ldots)\,x$.
+\end{itemize}
+The statements are exactly those of the card.
+
+\section*{Proofs}
+\begin{enumerate}
+\item \texttt{tensorEquiv\_apply}: the two components of $\mathrm{conePointUniqueUpToIso}.\mathrm{hom}$
+are the two projections (\texttt{IsLimit.conePointUniqueUpToIso\_hom\_comp} for \texttt{left},
+\texttt{right}); evaluate at $x$ and use \texttt{Prod.ext}.
+\item \texttt{tensorHom\_apply}: rewrite both sides with \texttt{tensorEquiv\_apply} and use
+\texttt{prod.map\_fst}, \texttt{prod.map\_snd} ($f\otimes g=\mathrm{prod.map}\,f\,g$ definitionally in
+\texttt{monoidalOfHasFiniteProducts}) evaluated at $x$.  The two whiskerings are the special cases
+$g=\mathbf 1$, $f=\mathbf 1$ (also definitional).
+\item associator: $\alpha_{X,Y,Z}=\mathrm{prod.associator}$ is definitional, with
+$\mathrm{hom}=\mathrm{prod.lift}(\mathrm{fst}\gg\mathrm{fst},\ \mathrm{prod.lift}(\mathrm{fst}\gg\mathrm{snd},\mathrm{snd}))$;
+\texttt{simp} with \texttt{prod.lift\_fst}, \texttt{prod.lift\_snd} gives the three morphism identities,
+which are evaluated at $x$.  \texttt{associator\_apply} follows from \texttt{tensorEquiv\_apply}.
+\item \texttt{eqToHom\_apply}: \texttt{subst}, then both sides are $x$.
+\end{enumerate}
+No hypothesis beyond the definitions is used; nothing is weakened relative to the card.
+
+\end{document}

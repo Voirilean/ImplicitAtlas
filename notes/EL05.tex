@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\newtheorem{remark}{Remark}
+\newcommand{\ker}{\operatorname{ker}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\ind}{\operatorname{ind}}
+\newcommand{\Fred}{\mathrm{Fred}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\id}{\mathrm{id}}
+
+\title{Card EL05 (implicit-atlas, SPEC sink): Fredholm determinant lines,\\ integer orientations and finite dimensional stabilization}
+\author{Voirilean worker hlxy / card-el05}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+Pardon, \emph{An implicit atlas for integral compact Lie group actions}, arXiv:1309.2370v6:
+Appendix~B.13 (pp.~163--164), Appendix~C.13.2--3 (pp.~192--199), equations (C.13.4--5) and
+(C.13.19--22). Supporting sources for the conjuncts: B.1.5--8, B.4--B.5 (Lemma~B.5.2, pp.~145--146),
+C.1.6, C.4 (p.~174), C.5 (pp.~174--175), C.11 (pp.~188--191), C.13.2--5 (pp.~192--194),
+(C.13.21)--(C.13.24) (pp.~197--199), and Floer--Hofer [FH93, Theorem~10, Proposition~9].
+Project map: \texttt{docs/shared/notes/pardon-full-scope.md}, row \texttt{EL.FredholmAnalysis}.
+
+\section*{0. Deliverables}
+\begin{itemize}
+\item \texttt{src/ImplicitAtlas/Specs/Full/EL/FredholmDeterminant.lean} (owned): the import entry of
+  the analytic group and the transparent parameterless statement
+  \texttt{def FredholmAnalysis : Prop}, the conjunction of the statement blocks of EL01--EL05.
+\item \texttt{src/ImplicitAtlas/Impl/Full/EL/FredholmDeterminant/Basic.lean} (owned directory):
+  the definitional unfolding lemmas (\texttt{rfl} level) of the two objects checked by the target, the
+  restriction of the stabilization $\Lambda\oplus D$ to its two summands, and the projections of
+  \texttt{FredholmAnalysis} onto the statement blocks.
+\item \texttt{notes/EL05.tex}: this note.
+\end{itemize}
+No statement of the group is used as a hypothesis in any definition of the group; no conjunct of
+\texttt{FredholmAnalysis} is a field of a structure; no global trivialization and no gluing
+compatibility is presupposed.
+
+\section*{1. The two definitional facts checked by the target}
+
+The target of the card checks by \texttt{rfl} that the names \texttt{determinantModel} and
+\texttt{stabilizedValue} resolve to the forms of Pardon B.13 and (C.13.21).  Both objects are already on the
+main line, defined in \texttt{src/ImplicitAtlas/Specs/Full/EL/FredholmLine.lean} (card EL05S), so the owned
+spec file only \emph{re-exports} them; redefining them would be a name clash.
+
+\begin{itemize}
+\item \textbf{Real determinant line} (B.13, C.13.2). For a bounded operator $D:W\to Y$ between real Banach
+  spaces, with $\ker D$ and $\coker D=Y/\overline{D(W)}$ (finite dimensional when $D$ is Fredholm),
+  \[
+  \det\ker D\otimes(\det\coker D)^{*}
+  \;=\; \Hom\!\left(\Lambda^{\max}\ker D,\ \Lambda^{\max}\coker D\right),
+  \qquad
+  \Lambda^{\max}V:=\textstyle\bigwedge\nolimits^{\dim V} V .
+  \]
+  In Lean: \texttt{topRealForms V := AlternatingMap $\mathbb{R}$ V $\mathbb{R}$ (Fin (Module.finrank $\mathbb{R}$ V))} and
+  \texttt{determinantModel D := topRealForms (operatorKernel D) $\to_{\mathbb{R}}$ topRealForms (operatorCokernel D)}
+  (\texttt{FredholmLine.lean}, line~22).  This is a \emph{real} one dimensional space; it is not the
+  integer orientation line.  Recorded as \texttt{determinantModel\_eq\_hom} in \texttt{Basic.lean}.
+\item \textbf{Index parity} (B.13). \texttt{determinantParity D := (operatorIndex D : $\mathbb{Z}/2$)}.  The
+  parity carried through all the constructions is the parity of the \emph{index}, never the parity of the
+  dimension of the kernel; recorded as \texttt{determinantParity\_eq}.
+\item \textbf{Stabilization $\Lambda\oplus D$} ((C.13.21)). For a finite dimensional auxiliary space $F$ and
+  $L:F\to Y$, the stabilized operator $F\oplus W\to Y$, auxiliary directions first, is
+  $(a,w)\mapsto La+Dw$.  In Lean:
+  \texttt{stabilizedValue D L := L.comp (LinearMap.fst) + D.toLinearMap.comp (LinearMap.snd)}
+  (\texttt{FredholmLine.lean}, line~31).  Recorded as \texttt{stabilizedValue\_apply}; the restrictions
+  \texttt{stabilizedValue\_comp\_inl : (stabilizedValue D L).comp (inl) = L} and
+  \texttt{stabilizedValue\_comp\_inr : \dots.comp (inr) = D.toLinearMap} are proved by extensionality and the
+  previous lemma.
+\end{itemize}
+
+Related objects on the main line, used by the statement blocks and re-exported through the imports:
+the exact stabilization sequence \texttt{stabilizationInclusion}, \texttt{stabilizationProjection},
+\texttt{stabilizationBoundary} and \texttt{stabilization\_surjective\_iff}, \texttt{exists\_stabilization};
+the chart model \texttt{stabilizedModel D L = topRealForms (stabilizedKernel D L) $\to_{\mathbb{R}}$ topRealForms F};
+the integer orientation line
+\texttt{fredholmOrientation D := orientationLattice (determinantModel D)}, a rank one
+$\mathbb{Z}$--submodule of the odd positively homogeneous integer valued functionals on the real line
+(parity graded, of parity \texttt{determinantParity D} when $D$ is Fredholm), read from the real line through
+\texttt{DetFrame.eval} and never identified with it.
+
+\section*{2. The statement \texttt{FredholmAnalysis}}
+
+\texttt{FredholmAnalysis : Prop} is the conjunction, in this order, of the following eighteen blocks.  Every block is
+a parameterless proposition of the group; the quantified objects are the \emph{original mathematical inputs}
+(charts, cocycles, weights, operators, paths, frames, cylinder data), and all constructions and compatibility
+conditions stand on the conclusion side.
+
+\begin{longtable}{@{}p{0.27\textwidth}p{0.2\textwidth}p{0.45\textwidth}@{}}
+\toprule
+Block & Pardon, card & Quantified inputs $\Rightarrow$ conclusions \\
+\midrule
+\endhead
+\texttt{SobolevLegalityAnalysis} & B.1.5--8, B.4--B.5, C.1.6; EL01, EL02, EL05S &
+ $=$ \texttt{LocalChartAnalysis} $\wedge$ \texttt{SectionBanachAnalysis} $\wedge$ \texttt{SectionAtlasAnalysis}
+ $\wedge$ \texttt{SectionPointAnalysis} $\wedge$ \texttt{SectionExpAnalysis} $\wedge$
+ \texttt{SectionMovingAnalysis}: for a compact surface with charts and a bundle, the local chart Sobolev
+ spaces and embeddings, the Banach model of sections, the comparison of the section atlas, point values,
+ exponential transport, moving intersections. \\
+\texttt{AsymptoticAnalysis} & B.5.2, C.11.1--2; EL03, EL05B &
+ for every finite dimensional nontrivial $V$ and every $J:V\to V$ the angular mode decomposition
+ (\texttt{AngularModes J}); \texttt{MainEndAnalysis}: for every orbit frame, asymptotic operator, growth rate and
+ chart, the spectral claim (self-adjoint, spectral gap), an exponential chart and the decay claim;
+ \texttt{InteriorEstimateClaim}. \\
+\texttt{EllipticFredholmAnalysis} & Lemma B.5.2 pp.~145--146, C.4, C.5, C.11; EL04 &
+ $=$ \texttt{LocalEllipticAnalysis} $\wedge$ \texttt{CompactNormalizationAnalysis} $\wedge$
+ \texttt{CylindricalEllipticAnalysis} $\wedge$ \texttt{WeightedInclusionStatement} $\wedge$
+ \texttt{LinearizedPerturbationAnalysis} $\wedge$ \texttt{CompactPerturbationStable} $\wedge$
+ \texttt{FiniteDimensionalExtensionStable} $\wedge$ \texttt{ClosedFiniteCodimRestrictionStable} $\wedge$
+ \texttt{EllipticFredholmComparison}: local elliptic estimates and node removability, compact normalization, the
+ cylindrical Fredholm property, the weighted inclusion square, compact order zero part and lifting, the three
+ abstract stability facts, and the comparison of the ordinary and weighted rows of the linearized operator
+ $D_{\alpha,w,y}$ of (C.5.3). \\
+\texttt{StabilizationAnalysis} & C.13.2--3, (C.13.21); EL05 &
+ for every finite dimensional $V$, $\dim\Lambda^{\max}V=1$; for every $D$, $L$ with $D$ Fredholm and
+ \texttt{stabilizedValue D L} surjective: $\dim\det D=1$, $\dim\det\ker(\Lambda\oplus D)\otimes(\det F)^{*}=1$,
+ $\dim\ker(\Lambda\oplus D)=\ind D+\dim F$ as integers, the charts \texttt{chartChoices},
+ \texttt{chartPermutation}, \texttt{chartOnto}; for every second operator and model,
+ \texttt{chartNaturality}; for every third one, \texttt{chartSum} (compatibility with direct sums). \\
+\texttt{IntegralOrientationAnalysis} & B.13 pp.~163--164, C.13.2; EL05 &
+ \texttt{RealLineTensorCompatibility} $\wedge$ \texttt{RealLineDualCompatibility} $\wedge$
+ for all $D:W\to Y$, $E:X\to Z$ Fredholm, \texttt{IntegralSumCompatibility D E}: the integer orientation
+ line read from the real line, its tensor product and interchange sign $(-1)^{pq}$, duality, and the
+ direct sum formula. \\
+\texttt{DeterminantFamilyAnalysis} & C.13.3, (C.13.19--22); EL05 &
+ \texttt{IntervalAnalysis} $\wedge$ \texttt{CorrectionAnalysis} $\wedge$
+ $\exists\,h:\texttt{PathLifting},\ \exists\,g:\texttt{CompactAnalysis},\ \texttt{TransportLaws h g}$:
+ stabilization of a Fredholm family over an interval, the correction of the right inverse, the charts of
+ the determinant family, the path lifting, the compact comparison, and the transport laws (locally constant
+ transitions, agreement with the compact comparison). \\
+\texttt{FloerLinearizationAnalysis} & C.13.2--5 pp.~192--194; EL05 subcards &
+ the Floer cylinder data, the original linearized operator and its Fredholm property; theorems
+ \texttt{.exists\_linearization}, \texttt{.fredholm}, \texttt{.conj} (conjugation of the modelled
+ linearizations) on the main line. \\
+\texttt{FloerDerivativeAnalysis}, \texttt{FloerSectionAnalysis} & C.13.2--5; EL05 subcards &
+ the weighted models of the source and the target, the derivative of the section model and its comparison
+ with the original linearization (\texttt{FloerSectionAnalysis.derivativeComparison : FloerDerivativeComparison}). \\
+\texttt{FloerEndAnalysis}, \texttt{FloerConnectionAnalysis} & C.13.2--5; EL05 subcards &
+ the ends of the Floer cylinder and the covariant derivative along it (\texttt{FloerConnectionLegality}). \\
+\texttt{FloerCoordinateAnalysis}, \texttt{FloerMapAnalysis}, \texttt{FloerTopologyAnalysis},
+\texttt{FloerRelativeAnalysis}, \texttt{FloerThickeningAnalysis}, \texttt{FloerTubeAnalysis} & C.13.2--5; EL05 subcards &
+ coordinates, weighted maps, topology of the locus, the relative class, the thickened derivative and the
+ tube neighbourhoods.  \texttt{FloerRelativeAnalysis} is already proved on the main line
+ (\texttt{theorem floerRelativeAnalysis}); it is kept in the conjunction for completeness of the block. \\
+\texttt{FloerHoferAnalysis} & C.13.2, (C.13.5), (C.13.21)--(C.13.24) pp.~192--194, 197--199; [FH93 Thm~10, Prop~9]; EL05H &
+ $=$ \texttt{FloerOrientationLocalSystem} $\wedge$ $(\forall h:\texttt{PathLifting},\ \texttt{FloerOrientationCoherent h})$
+ $\wedge$ \texttt{FloerConjugationFrameIndependent} $\wedge$ \texttt{FloerGluingExistence} $\wedge$
+ $(\forall h,\ \texttt{FloerGluingNatural h})$ $\wedge$ $(\forall h,\ \texttt{FloerGluingAssociative h})$ $\wedge$
+ \texttt{FloerComparisonCriteria}: the orientation local system $o_{p,q}$, coherent transports, frame
+ independence of the conjugation, existence and uniqueness of the gluing isomorphism
+ $\Phi:o_{p,q}\otimes o_{q,r}\to o_{p,r}$, its naturality and associativity, and the comparison criteria. \\
+\bottomrule
+\end{longtable}
+
+\begin{remark}[How to expand for the review]
+In Lean the projection onto the $k$-th block is \texttt{FredholmAnalysis.<name>} from \texttt{Basic.lean}
+(e.g.\ \texttt{FredholmAnalysis.stabilization}, \texttt{FredholmAnalysis.floerHofer}); the equivalence with the
+displayed conjunction is \texttt{fredholmAnalysis\_iff} (by \texttt{Iff.rfl}).  The inner conjunctions of each block
+are unfolded by the definitions of the block (\texttt{SobolevLegality.lean}, \texttt{AsymptoticAnalysis.lean},
+\texttt{EllipticFredholm.lean}, \texttt{StabilizationCharts.lean}, \texttt{IntegralOrientation.lean},
+\texttt{DeterminantFamilies.lean}, \texttt{FloerHoferOrientation.lean} and the \texttt{Floer*.lean} statement files).
+\end{remark}
+
+\begin{remark}[Real line versus integer orientation line]
+The real determinant line \texttt{determinantModel D} is the object whose dimension, charts and transports are
+compared; the integer orientation module \texttt{fredholmOrientation D} is derived from it and is the object
+glued by Floer--Hofer.  The stabilization acts on both through \texttt{stabilizedValue}: on the real line
+through \texttt{stabilizedModel}, on the integer line through \texttt{DetFrame.transport} and
+\texttt{FamilyDet.pathTransport}.  The two lines are never identified.
+\end{remark}
+
+\begin{remark}[Scope boundary]
+The remaining analytic input of the gluing theorem B.1.1 (the boundary maps and the norm estimates of
+(C.13.22)--(C.13.24)) belongs to the gluing cards AN05--AN08, which compare the two local charts on concrete
+boundary diagrams through \texttt{FloerComparisonCriteria}; it is not asserted here.
+\end{remark}
+
+\section*{3. Checks}
+\begin{itemize}
+\item \texttt{check --kind SOURCE}: PASSED.
+\item \texttt{check --kind LEAN --path src/ImplicitAtlas/Impl/Full/EL/FredholmDeterminant/Basic.lean}:
+  PASSED (the spec module \texttt{Specs.Full.EL.FredholmDeterminant} is built as its import; the two \texttt{rfl}
+  lemmas are the statements of the target's examples).
+\item \texttt{check --kind CHECK} and \texttt{finish}: see the review file.
+\end{itemize}
+
+\end{document}

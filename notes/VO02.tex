@@ -1,0 +1,84 @@
+\section*{VO02. Relative orientation and the boundary map}
+
+\paragraph{Scope and quantifiers.}
+We follow J.~Pardon, arXiv:1309.2370v6, pp.~34--35, 39 and 126.
+Throughout, $X$ is compact Hausdorff, $R$ a commutative ring, $A$
+an implicit atlas of virtual dimension $d\in\mathbb Z$ indexed by
+$\iota$ with decidable equality. Chart indices $I$ are finite subsets.
+Write $B=\partial X$, $j:X\setminus B\hookrightarrow X$,
+$i:B\hookrightarrow X$. For boundary statements we use the validity
+of the restricted atlas $A_B$ of dimension $d-1$.
+
+\paragraph{Definitions 4.1.2--3, Convention 4.0.1.}
+The target \texttt{Targets.VO02} unfolds \texttt{OrientationExists}
+from \texttt{OrientationExistence}. For every such $A,R$, if the
+group orders are units in $R$ and the stabilizer at every regular
+zero acts trivially on the orientation comparison line, the statement
+asks for a locally constant rank-one system $O$ with
+$\mathrm{IsOrientation}(A,R,O)$. This means that there are
+identifications $e$ over all charts and all lifts, equivariant,
+compatible with the normal decompositions and preserving sections in
+both directions. The boundary version \texttt{BoundaryOrientationExists}
+asks, given the existence statement for $A$ and local orientability
+of $A_B$, for such an $O_B$ on $B$.
+The lemma \texttt{boundaryOrientation\_of\_units} applies the existence
+statement for $A_B$ under the explicit unit condition, using the same
+labels. A conditional assertion for $A$ alone does not imply the unit
+condition. Existence and uniqueness of equipped systems remain separate
+descent problems.
+
+\paragraph{First arrow.}
+For each $O$, \texttt{relativeOpen} is $j_!j^*O$ (Definition 4.1.3).
+The counit \texttt{relativeInclusion} sends $a$ on any open $U$
+to the unique section restricting to $a$ and vanishing locally at
+each point of $U\cap B$. For any family on $U$, local representability
+and zero boundary germs are necessary and sufficient to come from
+such an $a$. Indeed the sheaf condition glues the family, and the
+zero-germ criterion gives the required local vanishing. On every compact
+$K$ we obtain the same description via the colimit over neighborhoods
+and \texttt{relativeCompactSections\_of\_open}.
+These two conclusions are \texttt{relativeInclusion\_sections}.
+
+\paragraph{Second arrow.}
+For every $O,O_B$ and any two compatible identifications $e,e_B$,
+\texttt{boundaryFiber} gives $\tau_x:O_{i(x)}\simeq (O_B)_x$
+for every $x\in B$. On every lift $y$ its formula uses the comparison
+$\beta_{I,y}=\texttt{edgeLine}$ on local homology. The relative-cycle
+description uses the boundary component of the cycle, as in the pair
+boundary map of (A.6.3). The section property from VO02DTRS is essential.
+For any continuous $i:Y\to X$, systems $O,P$, and fibre comparisons
+$\tau_y$ carrying every section to a locally represented family,
+\texttt{Impl.RelativeVirtualOrientation.glue} reconstructs a unique
+morphism $\psi:O\to i_*P$ by inverting the germ-family map on
+$i^{-1}U$ for every open $U$. Equality of germs implies naturality
+and uniqueness. Applying this to $P=O_B$ gives
+\texttt{boundaryRestriction}. For every boundary point $x$,
+\texttt{boundaryDirectIso} is the map $\sigma_x$ identifying the germ
+of a direct-image section with that of the same section on $B$.
+Thus $\sigma_x\psi_{i(x)}=\tau_x$.
+
+\paragraph{Remark 4.4.1.}
+For every boundary lift and every $L:o_{E_I}\to o_{X_I^{\rm reg},y}$,
+\texttt{boundaryRestrictionEven} gives
+$e_B\sigma_x\psi_{i(x)}e^{-1}(L)=\beta_{I,y}\circ L$.
+The obstruction factor stays in place. With the normal line suppressed
+the arrow is odd, since $(d-1)-d=1$ modulo two. With the oriented real
+normal line on the right its degree is zero, since $(d-1)+1=d$.
+\texttt{boundaryRestriction\_degree} verifies both calculations for
+every integer. The half-space coordinate gives the local normal
+direction in the topological model. The smooth normal-bundle
+interpretation requires smooth charts and is not assumed here.
+
+\paragraph{Exactness.}
+For these very arrows, \texttt{relativeOrientationSequence} includes
+the short exact sequence on stalks of (4.4.2)
+\[
+ 0\longrightarrow j_!j^*O \longrightarrow O
+ \longrightarrow i_*O_B \longrightarrow 0.
+\]
+Off $B$ the first map is an isomorphism and the direct-image stalk is
+zero. This corrects the interior typo in item (4) of the card description.
+On $B$ the extension-by-zero stalk is zero and the second map is an
+isomorphism. We do not claim surjectivity on arbitrary open sections.
+The cochain sequence (4.4.1) and the comparisons (4.4.3)--(4.4.4) in
+Proposition 4.4.2 require further virtual cochain results.

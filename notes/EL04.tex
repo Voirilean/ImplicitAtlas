@@ -1,0 +1,130 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{EL04：椭圆正则、Fredholm 指标和加权比较\\
+（Pardon Lemma B.5.2、C.4、C.5、C.11，pp.\,145--146, 174--175, 188--191）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}：
+\begin{itemize}
+\item pp.\,145--146：Lemma B.5.2 及其证明，交换方块 (B.5.7)，两行 (B.5.8)，端点测试范数估计 (B.5.9)；
+\item p.\,174：C.4 末段，“Floer 情形加权只置于泡端/颈，主端权小于谱隙保持不变”，其比较的论证即 Lemma B.5.2；
+\item pp.\,174--175：C.5，带基点截面 $F_{\alpha,w,y}$、其导数 $D_{\alpha,w,y}$ (C.5.3) 与公式 (C.5.4)--(C.5.8)；
+\item pp.\,188--191：C.11，Prop.\,C.11.1（非退化周期轨道端的指数衰减，谱隙 $\delta$）与 Lemma C.11.2
+（$J$-全纯曲线小扰动的内部正则估计，用 $\Delta$ 的椭圆估计逐步提升）。
+\end{itemize}
+
+\subsection*{依赖的已集成声明（不重新定义）}
+\begin{itemize}
+\item EL02 \texttt{SobolevBundle}：\texttt{IsPointValue}、\texttt{NodePair}、\texttt{MarkedPoint}、
+  \texttt{nodalMatchedSections}。
+\item EL03 \texttt{EndSpectrum}：谱隙 \texttt{isEndGap}、\texttt{AdmissibleEndWeights}（$0<\delta_b<1$，
+  $0<\delta_m<1$，$\delta_m<$ 每个主端的谱隙）。
+\item EL04L \texttt{EllipticLocal}：\texttt{LocalEllipticAnalysis}（内部正则/估计、缺陷估计与消失、结点可去性）。
+\item EL04N \texttt{NormalizedElliptic}：\texttt{CompactNormalizationAnalysis}、\texttt{continuousNodalSubspace}。
+\item EL04W \texttt{CylindricalElliptic}：\texttt{CylindricalEllipticAnalysis}（[LM85] 柱端 Fredholm 性）。
+\item EL04V \texttt{WeightedInclusion}、\texttt{FredholmSquare}：\texttt{ComparisonRealization}（(B.5.7) 的
+  竖直嵌入 \texttt{incS}、\texttt{incT}，\texttt{commute}，\texttt{incT\_dense}），\texttt{fredholmCondition}、
+  \texttt{operatorIndex}、\texttt{squareKernelMap}、\texttt{squareCokernelMap}、\texttt{comparison\_criterion}、
+  三个抽象稳定性命题。
+\item EL04P \texttt{LinearizedPerturbation}：\texttt{LinearizedDatum}（含 $E$、$D,H$ 的切条件、移动交点）、
+  \texttt{ZeroOrderPart}、\texttt{CompactZeroOrder}、\texttt{NodalLifting}、\texttt{LinearizedPerturbationAnalysis}。
+\end{itemize}
+
+\section{数学内容与组装}
+
+Lemma B.5.2 的方块 (B.5.7) 的上行是加权算子
+$W^{k,2,\delta}(C_\alpha,u^*TX)_{D}\oplus E\to W^{k-1,2,\delta}(\ldots)$，下行是普通算子，竖直映射是嵌入。
+结论：两行都是 Fredholm，且诱导的核映射（下行$\to$上行）和余核映射都是同构，因此整数指标相等。
+证明（p.\,146）：核映射单射、余核映射满射由右竖直嵌入稠密与上行像闭得出；核映射满射、余核映射单射
+由提升性质“$D\xi=\eta$，$\xi\in W^{k,2,\delta}$，$\eta\in W^{k-1,2}\Rightarrow\xi\in W^{k,2}$”得出，
+而提升由支撑在结点的分布 $\varepsilon$ 与 (B.5.9) 的界 $|\langle\varepsilon,\phi\rangle|\le c\|\phi\|_{1,1}$ 得出。
+
+本模块把这些写成对\emph{实际线性化算子}的陈述，保留 $E$ 与 $D,H$ 约束：
+\begin{itemize}
+\item 行的源空间是 $\mathcal L\times E$，其中 $\mathcal L$ 是结点匹配（同一纤维内）与标记点切条件
+  （\texttt{L.tangent}）切出的子空间（\texttt{RowEvaluations.subspace}，即 \texttt{continuousNodalSubspace}）；
+\item 行算子是 $(\xi,b)\mapsto D\xi+\Phi(\xi,b)$（\texttt{fullRow}），$D$ 是 \texttt{ComparisonRealization}
+  的 \texttt{opOrd}/\texttt{opW}，$\Phi$ 是 (C.5.6)、(C.5.8) 的有限维项
+  $b\mapsto\lambda(b)$，$\xi\mapsto-\sum_i d\lambda_i(\mathrm{proj}_i\,\xi(x_i))$（\texttt{FiniteTermMap}），
+  它只由其在代表元上的作用刻画（\texttt{IsFiniteTermImage}：在核心上等于 \texttt{L.finiteTerms}，在各端上为零）；
+\item 竖直映射是 $(\xi,b)\mapsto(\mathrm{incS}\,\xi,b)$ 与 \texttt{incT}（\texttt{fullInclusion}）。
+\end{itemize}
+
+\section{声明表}
+
+文件：\texttt{src/ImplicitAtlas/Specs/Full/EL/EllipticFredholm.lean}（命名空间 \texttt{ImplicitAtlas.Full.EL}）。
+\begin{center}
+\begin{tabular}{p{5.0cm}p{8.0cm}}
+\hline
+数学内容 & Lean 声明\\
+\hline
+有限维项的代表元刻画 & \texttt{IsFiniteTermImage}、\texttt{FiniteTermMap}\\
+行的点值（结点、标记点、移动交点） & \texttt{RowEvaluations}、\texttt{RowEvaluations.subspace}\\
+两行的算子与竖直映射 & \texttt{fullRow}、\texttt{fullInclusion}、\texttt{ordRep}、\texttt{wRep}\\
+一对行的结论 & \texttt{RowComparisonConclusion}（Fredholm、子空间对应、交换、核/余核双射、指标相等）\\
+对一个比较实现的陈述 & \texttt{ConstrainedComparison}、\texttt{ConstrainedRowsExist}\\
+对所有容许数据的陈述 & \texttt{EllipticFredholmComparison}\\
+本卡总汇 & \texttt{EllipticFredholmAnalysis}\\
+\hline
+\end{tabular}
+\end{center}
+\texttt{EllipticFredholmAnalysis} 是下列待证命题的合取：\texttt{LocalEllipticAnalysis}（局部椭圆估计与结点可去性，
+(B.5.9) 与 C.11.2 的内部正则估计）、\texttt{CompactNormalizationAnalysis}（紧曲面椭圆正则与下行 Fredholm）、
+\texttt{CylindricalEllipticAnalysis}（[LM85] 柱端 Fredholm，在 \texttt{Admissible} 条件下）、
+\texttt{WeightedInclusionStatement}、\texttt{LinearizedPerturbationAnalysis}（紧的零阶部分与结点移除后的提升）、
+三个抽象稳定性命题（紧扰动、有限维延拓、闭有限余维限制）、\texttt{EllipticFredholmComparison}。
+
+纯证明文件：\texttt{src/ImplicitAtlas/Impl/Full/EL/EllipticFredholm/RowComparison.lean}：
+\begin{itemize}
+\item \texttt{fullRow\_apply}、\texttt{fullInclusion\_fst/snd/injective}、\texttt{RowEvaluations.mem\_subspace\_iff}；
+\item \texttt{comparison\_of\_geometric\_inputs}：在下面的几何输入成立时（见第 4 节），\texttt{RowComparisonConclusion}
+  成立；证明只用 \texttt{comparison\_criterion}；
+\item \texttt{ordinaryEndModel\_main/bubble}：主端保留权 $\delta_m$，泡端回到圆盘模型；
+\item 三个投影引理。
+\end{itemize}
+
+\section{待证清单（均为陈述，从不作为假设）}
+
+\texttt{comparison\_of\_geometric\_inputs} 的几何输入，也是 \texttt{EllipticFredholmComparison} 的证明义务：
+\begin{enumerate}
+\item 点值唯一性：连续代表元的值唯一，故两行的点值与 \texttt{incS} 相容（\texttt{hP, hM, hQ}）；
+\item 核心形式属于普通目标空间，且 \texttt{incT} 把有限维项映为有限维项（\texttt{hFT, hFR}）；
+  同时 \texttt{ConstrainedRowsExist} 中的存在性（Sobolev 嵌入 $W^{k,2}\hookrightarrow C^0$，$k\ge6$）；
+\item 结点移除后的提升 \texttt{NodalLifting}：来自 (B.5.9) 与 \texttt{ChartNodeRemovability}；
+\item 两个完整行的 Fredholm 性：下行由紧曲面上的椭圆正则（\texttt{CompactNormalizationAnalysis}）、
+  上行由 [LM85]（\texttt{CylindricalEllipticAnalysis}），再由紧扰动、有限维延拓与闭有限余维限制稳定性
+  （\texttt{ZeroOrderPart} 的紧性、$E$、结点与 $D,H$ 约束）得出。
+\end{enumerate}
+提升性质不能由交换性推出；每个条件在本卡中都只以陈述形式出现。
+
+\section{与 C.11 的衔接}
+
+Prop.\,C.11.1 中的 $\delta$ 是渐近算子 $J L_{X_H}$ 的最小非零特征值的绝对值，非退化时为正，对应 EL03 的
+\texttt{isEndGap} 与 \texttt{OrbitFrame.spectralClaim}；\texttt{AdmissibleEndWeights} 要求主端权小于该谱隙。
+C.11.1 的指数衰减估计与 C.11.2 的内部估计（把 $\|D^k\xi\|$ 控制在 $\|\xi\|_{L^2}$ 之下）属于后续分析卡
+（GW/HF 的满射性与粘合），本卡只提供其所需的椭圆内部估计陈述（\texttt{ChartInteriorEstimate}）与加权比较。
+
+\section{与其他模块的衔接}
+
+\begin{itemize}
+\item EL05（Fredholm 行列式实线、整数定向）使用 \texttt{fredholmCondition}、\texttt{operatorIndex} 与
+  \texttt{EllipticFredholmComparison}：在泡端加权与否不改变指数、核与余核，因而定向线可比较；
+\item AN03、AN04（加权空间、基点截面与 Fredholm 线性化）使用 \texttt{ConstrainedComparison} 作为 C.5 中
+  $D_{\alpha,w,y}$ 的 Fredholm 性与加权无关性的来源；
+\item 实际几何对象的实例（GW、HF）须提供 \texttt{LinearizedDatum} 与 \texttt{Admissible} 的验证。
+\end{itemize}
+
+\section{诚实性说明}
+
+未减弱 Lemma B.5.2：所有结论针对任意比较实现、任意有限个结点、任意满足规格的点值与有限维项；结构体中不含
+Fredholm、紧、提升或同构等字段；\texttt{ConstrainedRowsExist} 防止全称陈述因数据缺失而空洞。
+对任意有界算子不要求这些结论。
+
+\end{document}

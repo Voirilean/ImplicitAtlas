@@ -1,0 +1,37 @@
+\section*{HA02E: Extension by zero for open embeddings}
+The interface checked by \texttt{Targets.HA02E} lives in
+\texttt{ImplicitAtlas.Specs.Full.HA.OpenExtensionByZero}.
+We follow Pardon, Definition A.3.5(ii), p.~119, using the open-set
+presheaves and sheaf condition of A.1.3 supplied by
+\texttt{ModulePresheaves} for HA02.
+
+For an open embedding $j:X\to Y$ and an $R$-module presheaf $F$, put
+$D=j_*F$.  The predicate \texttt{zeroNearOutside} on $s\in D(U)$ is
+\[
+ \forall y\in U\setminus j(X)\quad
+ \exists V\text{ open},\quad y\in V\subseteq U,\qquad s|_V=0.
+\]
+Here the last restriction lies in $F(j^{-1}V)$.  A separate
+neighborhood is allowed at each exterior point.  No compactness of
+the support is imposed.  Intersect the two neighborhoods for a sum,
+retain the same one for a scalar multiple, and intersect with the new
+domain on restriction.  This gives \texttt{extensionSubmodule} and
+the restriction maps of \texttt{extensionByZero}.  Their identity
+and composition laws follow by forgetting the membership proofs.
+
+The maps \texttt{extensionInclusion} are componentwise injective and
+therefore monic in the functor category.  Naturality of a morphism of
+presheaves takes a vanishing restriction to a vanishing restriction.
+Thus \texttt{extensionByZeroMap} is the restriction of the direct
+image map, preserving identities and compositions.  The inclusion
+commutes with these maps.
+
+For \texttt{ExtensionByZeroPreservesSheaves}, first pull the cover
+back along $j$.  Inverse image commutes with unions and intersections,
+so unique gluing for $F$ gives unique gluing for $D$, including the
+empty cover.  At each exterior point of the union choose one cover
+member containing the point.  The section there vanishes on a smaller
+neighborhood, and by composition of restrictions the glued section
+vanishes on that same neighborhood.  Its uniqueness follows from
+uniqueness in $D$.  The proof does not require the additional space
+hypotheses in Convention A.0.1.

@@ -1,0 +1,132 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{defn}{Definition}
+\newtheorem{prop}{Proposition}
+\title{AN02 --- Node resolution, break stratification and pregluing\\
+{\small (Pardon, \emph{An extended Floer complex on the free loop space}, B.2--B.3, C.1.3, C.3)}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Scope}
+The card covers (B.2.1--B.2.6), (B.3.1--B.3.5), (C.1.2--C.1.7) and (C.3.1--C.3.5).
+The \emph{combinatorial} layer of \S B -- the strata $C_\alpha$, the attaching maps
+$j_y$, $A_y$, the Morse trajectories $\ell_{\alpha,w}$ and the $\le\mathfrak{s}$ constraints
+$(H_i)_{\le\mathfrak{s}}$ -- is already on the main line
+(\texttt{FloerMorse.breakParams}, \texttt{FloerMorse.trajectory},
+\texttt{FloerMorse.sliceWithin}, \texttt{FloerMorse.HasLocalTrajectories},
+\texttt{GluedCurve}, \texttt{FloerCylinderTree}).  This card adds the \emph{analytic}
+pregluing layer and the gluing-parameter bookkeeping of the necks.  Nothing in the
+definitions presupposes the conclusions of the paper: every smoothness, degeneration and
+compatibility statement is a \texttt{Prop}-valued definition marked ``to be proved''.
+
+\section*{1. Gluing parameters (B.2.1--B.2.6)}
+\begin{defn}[\texttt{neckParameters}]
+$\mathrm{neckParameters}(d,b,f)\subseteq(\mathbb{C}^d)\times(\mathbb{R}_{\ge0}^b)$ is the set of
+pairs $p=(p_1,p_2)$ with $p_2\ge0$ and $p_2(i)=0$ for every forced break point $i\in f$.
+\end{defn}
+The $d$ bubble nodes carry a complex parameter $e^{-6S+i\theta}$ (recorded in $p_1$); the
+$b$ main break points carry a non-negative real parameter $e^{-6S}$ (recorded in $p_2$).
+Forced break points carry the parameter $0$, and the parameter $0$ keeps the original node
+(B.2.3).  \texttt{GluingParams.toNeckParameters} / \texttt{ofNeckParameters} identify
+$\mathrm{neckParameters}(d,b,\varnothing)$ with the parameters of a Morse trajectory
+with $b+1$ components (\texttt{GluingParams d (b+1)} has $b$ main parameters).
+
+\section*{2. Seams and flattening (B.3.1--B.3.2, C.3.1--C.3.2)}
+\begin{defn}[\texttt{flattenEnd}]
+$\mathrm{flattenEnd}(\chi,S,s,v):=\chi(S-s)\,v$.
+\end{defn}
+\begin{defn}[seams]
+On a bubble neck $[0,6S]\times T$ with node $\theta_0$ the coincidence relation is
+$\mathrm{bubbleSeam}(S,\theta_0)(s,t)=(6S-s,\theta_0-t)$ (B.2.4, B.3.1); on a main neck
+$[N,6S-N]$ it is $\mathrm{mainSeam}(S)(s,t)=(s-6S,t)$ (C.3.1).  The point versions
+\texttt{bubbleSeamPoint}, \texttt{mainSeamPoint} are the induced maps.
+\end{defn}
+\begin{prop}
+$\mathrm{bubbleSeam}$ is an involution (\texttt{bubbleSeam\_involutive});
+$\mathrm{mainSeamPoint}(S)(q_1+6S,q_2)=q$ (\texttt{mainSeamPoint\_leftInverse});
+$\mathrm{bubbleSeam}$ maps $[0,6S]$ to itself (\texttt{bubbleSeam\_mem\_Icc}).
+\end{prop}
+The instantiation $T=\mathbb{R}/2\pi\mathbb{Z}=\texttt{AngleCircle}$ and the bridges to
+\texttt{GluingParams.bubbleGlue} / \texttt{mainGlue} are \texttt{bubbleGlue\_eq\_bubbleSeam},
+\texttt{mainGlue\_eq\_mainSeam} and \texttt{FloerMorse.glueLength\_exp}:
+$\mathrm{glueLength}\,\lVert e^{-6S+i\theta}\rVert=6S$.
+
+\section*{3. Pregluing (C.1.2--C.1.7, C.3.1--C.3.5)}
+\begin{defn}[\texttt{PregluingCutoff}]
+A smooth $\chi:\mathbb{R}\to[0,1]$ with $\chi=0$ on $(-\infty,0]$ and $\chi=1$ on $[1,\infty)$.
+\end{defn}
+\begin{defn}[\texttt{PregluingChart}]
+An exponential map $\exp:T\times V\to X$ with $\exp_t(0)=\mathrm{centre}(t)$, jointly
+continuous, and a parallel-transport family $PT_t(x,y):V\to V$ (linear), with $PT_t(x,x)=\mathrm{id}$
+and joint continuity.  \texttt{IsJLinear} $J$ $C$ expresses the compatibility of the transport
+with the fixed linear connection $J$: $PT_t(x,y)\circ J_t(x)=J_t(y)\circ PT_t(x,y)$.
+\end{defn}
+\begin{defn}[flattened ends]
+$\mathrm{flattenedEndMap}(\chi,S,u)(q)=u(q)$ for $q_1\le S-1$,
+$=\chi(S-q_1)u(q)$ for $S-1\le q_1\le S$, $=0$ for $S\le q_1$; the negative end
+$\mathrm{flattenedNegEndMap}$ is the same with $-q_1$ in place of $q_1$.
+\end{defn}
+\begin{defn}[preglued maps, B.3.3 and C.3.5]
+With $q'=\mathrm{bubbleSeamPoint}(S,\theta)(q)$ (resp.\ $q'=\mathrm{mainSeamPoint}(S)(q)$),
+\[
+\mathrm{pregluedBubbleMap}(\chi,S,\theta,u,u')(q)=
+\begin{cases}
+u(q) & q_1\le S-1,\\
+\chi(S-q_1)u(q) & S-1\le q_1\le S,\\
+0 & S\le q_1\le 5S,\\
+\chi(S-q'_1)\,u'(q') & 5S\le q_1\le 5S+1,\\
+u'(q') & 5S+1\le q_1.
+\end{cases}
+\]
+The main map $\mathrm{pregluedMainMap}$ is the same formula with $q'=\mathrm{mainSeamPoint}(S)(q)$
+and $\chi(S+q_1)$ in place of $\chi(S-q_1')$ (since $-q'_1=q_1-6S$).
+\end{defn}
+\begin{defn}[preglued kernel vectors, B.3.5 and C.3.5]
+The preglued vector field is $\xi$ on $q_1\le S-1$, the transported $PT_{q_2}(u,U)\xi$ on
+$S-1\le q_1\le S$, the blend $(1-\chi(q_1-S))\,PT\,\xi+\chi(q_1-S)\,\xi_n$ on $S\le q_1\le S+1$,
+the node (resp.\ asymptotic) vector $\xi_n$ on $S+1\le q_1\le 5S-1$, the symmetric blend on
+$5S-1\le q_1\le 5S$, the transported $\xi'(q')$ on $5S\le q_1\le 5S+1$ and $\xi'(q')$ beyond.
+\end{defn}
+\begin{prop}[proved in the Spec file]
+On the middle band $S<q_1\le5S$ both preglued maps equal $0$ (\texttt{pregluedBubbleMap\_eq\_center},
+\texttt{pregluedMainMap\_eq\_center}); for $q_1\ge5S+1$ (and $S\ge0$) they equal $u'(q')$
+(\texttt{\dots\_eq\_right}); for $q_1\le S-1$ they equal $u(q)$ (\texttt{\dots\_eq\_left}); on
+$q_1\le5S$ they are determined by the first end alone (\texttt{\dots\_eq\_flattened\_left}); and
+for $S\ge R+1$ the pregluing is the original map on $[0,R]\times T$, eventually in $S$
+(\texttt{\dots\_eqOn\_left}, \texttt{\dots\_eventually\_eq\_left}) -- the degeneration at the
+original node (C.1.6).
+\end{prop}
+\begin{prop}[stated, to be proved]
+\texttt{PregluedBubbleMapSmooth} ($C^\infty$ on $\mathrm{bubbleNeck}(S,\mathbb{R})=[0,6S]\times\mathbb{R}$),
+\texttt{PregluedMainMapSmooth} (on $[N,6S-N]$ and $[-6S+N,-N]$), the analogues for the fields,
+\texttt{Preglued*MapContinuous} / \texttt{Preglued*FieldContinuous} (continuity through the
+exponential map of a chart), \texttt{PregluedBubbleMapCompatible} (agrees with the flattened second
+end composed with the seam on $\{q_1\ge S\}$, B.3.4), \texttt{PregluedMainMapCompatible}, and
+linearity of the preglued vectors in $(\xi,\xi',\xi_n)$.  They are defined only for the
+parameters for which the data are defined, i.e.\ in a neighbourhood of sufficiently small
+parameters, as in C.3.
+\end{prop}
+
+\section*{Implementation}
+\texttt{Impl/Full/AN/NodeResolution/Basic.lean} contains the \texttt{rfl}-level unfolding lemmas
+(\texttt{neckParameters\_apply}, \texttt{bubbleSeam\_apply}, \texttt{mainSeam\_apply},
+\texttt{flattenEnd\_apply}, \texttt{preglued*\_apply}) and the junction identities
+$\chi(S-S)=0\Rightarrow\mathrm{flattenEnd}=0$ (\texttt{flattenEnd\_eq\_zero}),
+$\chi(1)=1\Rightarrow\mathrm{flattenEnd}=\mathrm{id}$ (\texttt{flattenEnd\_eq\_self}), the
+centre-band identities (\texttt{pregluedBubbleMap\_center}, \texttt{pregluedMainMap\_center}) and
+the flattening-band identities (\texttt{pregluedBubbleMap\_flatten\_band},
+\texttt{pregluedMainMap\_flatten\_band}).  They are exactly the continuity conditions at the
+junctions $q_1=S-1,S,5S,5S+1$ used in the proof of the smoothness propositions above.
+
+\section*{Lean notes}
+Section variables: \texttt{T} with \texttt{[AddCommGroup T]} is declared once at namespace
+level; \texttt{mainSeam}, \texttt{mainSeamPoint} and their lemmas \texttt{omit} the instance so
+that the target signature $\{T:\mathrm{Type}\}\;(S\;s:\mathbb{R})\;(t:T)$ is matched.  The
+piecewise definitions use \texttt{if \dots then \dots else} on \texttt{Real}, hence
+\texttt{noncomputable def}.  Smoothness statements use the covering $T=\mathbb{R}$ because
+\texttt{ContDiffOn} requires a normed domain.
+
+\end{document}

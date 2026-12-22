@@ -1,0 +1,37 @@
+\section{A common coarsening for ordered products}
+Pardon, arXiv:1309.2370v6, pp.~53--54, Definitions 7.1.4 and 7.1.7,
+equations (7.1.1) and (7.1.3)--(7.1.6).
+The declaration \texttt{FlowFactors.Coarsens.prod\_ordered\_join} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiamond.ProdProd.Join.Main}
+implements the statement checked by \texttt{Targets.FA02DPJ}.
+This is the index calculation underlying the two-product case of
+compatibility, before applying any morphisms of a monoidal category.
+
+\paragraph{Deleting one breakpoint.}
+A product at zero-based slot $k$ omits the breakpoint with index $k+1$.
+Its embedding sends $r$ to $s_k(r)=r$ for $r\leq k$ and $r+1$ otherwise.
+It fixes the first and last positions in the sense of pointed ordinals.
+Keep the vertex chain and restrict the breakpoints and labels along this
+embedding.  For any two remaining indices in increasing order, either the
+breakpoint value increases or the action strictly increases.  Indeed,
+if the values agree, monotonicity forces the entire intervening block to be
+constant and successive action inequalities compose.
+The skip formula at $k$ and $k+1$ recovers exactly slot $k$.
+
+\paragraph{Comparing the branches.}
+For initial slots $i<j$, delete next at $j-1$ on the first branch and
+$i$ on the second.  Both composite embeddings give
+\[
+  s_i(s_{j-1}(r))=s_j(s_i(r))=
+  \begin{cases}
+     r & r\le i,\\
+     r+1 & i<r<j,\\
+     r+2 & j\le r.
+  \end{cases}
+\]
+Since each vertex embedding preserves length it is the identity after
+transport.  Thus the target chains and their breakpoint maps agree.
+Equality of labels in the total generator space then gives equality in
+the identified fibers.  This yields a common target with the stated
+slots even when $j=i+1$, when the middle range is empty.  Repeated
+breakpoint values and zero-dimensional factors are permitted throughout.

@@ -1,0 +1,58 @@
+\section*{FA02E: Support and strata of an F-module}
+The interface checked by \texttt{Targets.FA02E} is in
+\texttt{ImplicitAtlas.Specs.Full.FA.FModuleStrata}, namespace \texttt{ImplicitAtlas.Full.FA};
+the link to the factor order is in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleStrata.Precedence}. References: Pardon,
+arXiv:1309.2370v6, \S7.1, Definition 7.1.6 and Definition 7.1.7, p.~54; (7.1.1)--(7.1.6), p.~53.
+
+\paragraph{Conventions.}
+$W$ is an F-module in a monoidal category $C$ (FA02A, \texttt{FModule C P}); ``$W(\sigma,p,q)\neq0$'' is read as
+$\neg$\texttt{IsInitialObj}$(W(\sigma,p,q))$ (the empty space, empty poset, zero complex; FA02 Core). A choice
+(7.1.3)--(7.1.5) with $p_0=p$, $p_m=q$ is an element $u$ of \texttt{FlowFactors t}, $t=(\sigma,p,q)$, and
+the factor $u.\texttt{factor}\ i=(\sigma|[j_{a_i}\dots j_{a_{i+1}}],p_i,p_{i+1})$ is the $i$-th triple on the left of (7.1.6).
+No finiteness, no monoidal symmetry and no hypothesis on $W$ are used.
+
+\paragraph{Definition 7.1.6: \texttt{FModule.Supp}.}
+An inductive predicate on triples with three rules: \texttt{nonzero} ($W(t)\neq0\Rightarrow t\in\operatorname{supp}W$), \texttt{prod}
+(for $t=(\sigma,p,r)$, $0\le k\le n$ and $q\in P_{\sigma(k)}$ with the admissibility conditions of (7.1.1): if
+$(\sigma|[0..k],p,q)$ and $(\sigma|[k..n],q,r)$ lie in the set then so does $t$) and \texttt{face} (if the triple
+$(\sigma|[0..\hat k..n],p,q)$ of (7.1.2) lies in the set so does $t$). An inductive predicate is the least fixed point, i.e.\
+the smallest collection with these properties; this is made explicit by \texttt{Supp.minimal}. The closure under the data
+\texttt{ProdDatum}/\texttt{FaceDatum} of the F-module axioms is \texttt{Supp.of\_prodDatum}, \texttt{Supp.of\_faceDatum}.
+
+\paragraph{Theorem \texttt{supp\_iff\_exists}} (the ``equivalently'' of 7.1.6):
+$t\in\operatorname{supp}W\iff\exists u:\texttt{FlowFactors}\ t,\ \forall i,\ W(u.\texttt{factor}\ i)\neq0$.
+($\Rightarrow$) Induction on the three rules. For \texttt{nonzero} take $s_{\rm top}$ ($m=1$, $\ell=n$, the only factor is $t$,
+\texttt{top\_factor}). For \texttt{prod} concatenate witnesses of the two halves (\texttt{FlowFactors.concat}, FA02EP; the factors
+of the concatenation are exactly the factors of the two inputs, \texttt{product\_witness}). For \texttt{face} insert the
+vertex $k$ into the chain without changing breakpoints and labels (\texttt{insertVertex}, FA02EF; each factor is unchanged,
+\texttt{insertVertex\_all}).
+($\Leftarrow$, \texttt{Supp.of\_factors}) Induction on $\operatorname{codim}u=(m-1)+(n-\ell)$. If it is $0$ then $u=s_{\rm top}$ and the unique factor
+is $t$. Otherwise there is an elementary coarsening $u\to u'$, one product map ($m\mapsto m-1$) or one face map
+($\ell\mapsto\ell+1$), lowering $\operatorname{codim}$ by one (\texttt{exists\_elementary}, FA02C). By
+\texttt{Coarsens.prod\_factor} (FA02EM) each factor of $u'$ is a factor of $u$ or the product of two adjacent factors
+of $u$ (a \texttt{ProdDatum}), and by \texttt{Coarsens.face\_factor} (FA02EI) a factor of $u'$ is a factor of $u$ or an inner face of one;
+in each case it lies in the support by the rules \texttt{prod}, \texttt{face}. Apply the induction hypothesis to $u'$.
+
+\paragraph{Definition 7.1.7: \texttt{FModule.Strata}.}
+$S_W(\sigma,p,q)=\{u:\texttt{FlowFactors}\ t\mid\forall i,\ u.\texttt{factor}\ i\in\operatorname{supp}W\}$, a subtype; the partial order is
+the subtype order of the order of FA02C (``obtained by formally applying product/face maps'', \texttt{FlowFactors.Le}); \texttt{Strata.le\_iff}
+is \texttt{Iff.rfl}. \texttt{Strata.codim} $=(m-1)+(n-\ell)$ is order reversing (\texttt{codim\_antitone}, \texttt{codim\_strictAnti}).
+\texttt{Strata.top} is $s_{\rm top}$ ($\ell=n$, $m=1$) for $t\in\operatorname{supp}W$; \texttt{le\_top} (maximum), \texttt{top\_val},
+\texttt{codim\_eq\_zero\_iff} (the only element of codimension $0$) and \texttt{nonempty\_iff}:
+$S_W(\sigma,p,q)\neq\emptyset\iff(\sigma,p,q)\in\operatorname{supp}W$ (so $s_{\rm top}$ exists exactly for triples in the support;
+$\Leftarrow$ by \texttt{top}, $\Rightarrow$ by \texttt{Supp.of\_factors}).
+
+\paragraph{Strict precedence of factors} (p.~53, (7.1.1)--(7.1.2) ``the triples indexing the domain strictly precede the target'').
+\texttt{FModule.Strata.factor\_precedes}: if $s\in S_W(t)$ has $m\ge2$ then every factor strictly precedes $t$ (\texttt{precedes}, Def.~7.1.3).
+Proof: \texttt{FlowFactors.toDecomposition} (FA02 Core) turns $s$ into a position-based \texttt{Decomposition} of $t$ whose $i$-th factor is
+$s.\texttt{factor}\ i$ (\texttt{toDecomposition\_fac}, \texttt{rfl}) and \texttt{Decomposition.factors\_precede} (FA02ER) proves the
+statement \texttt{decomposition\_factors\_precede} of FA01. This is the input for the later well-founded induction over the factor
+order; the global well-foundedness is not asserted here.
+
+\paragraph{Dependencies and uses.}
+Uses FA02A (\texttt{FModule}, \texttt{ProdDatum}, \texttt{FaceDatum}, \texttt{left/right/omit}), FA02C (order, \texttt{codim}, \texttt{top},
+\texttt{exists\_elementary}), FA02EP, FA02EF, FA02EM, FA02EI, FA02ER. It is used by FA02F (the diagram $s\mapsto W(\sigma,p,q,s)$ and
+the boundary map (7.1.7)) and FA02G ($S_W$ as an F-module poset); see \S7.2 (flow category diagrams, p.~54--55) and \S7.4 (mapping cylinders).
+\paragraph{Scope.} Nothing about (7.1.6) being independent of the order, about the F-module poset structure on $S_W$ or the
+colimit (7.1.7) is stated here.

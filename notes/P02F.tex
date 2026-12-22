@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{P02F: local chart of the thickening onto the Euclidean zero set}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+Lean: \texttt{ImplicitAtlas.PhaseOne.thickChart\_exists} in
+\texttt{src/ImplicitAtlas/Impl/PhaseOne/Sections/Transversality/ThickChart/Main.lean}
+(contract \texttt{src/Targets/P02F.lean}, unchanged).
+Let $s$ be a smooth section of a rank-$r$ bundle $E\to B$ over an $n$-manifold, $D$ a thickening
+datum with obstruction spaces $\mathbb R^{k_a}$, $J$ a finite index set, and
+$X_J=\{(x,e)\in B\times\mathrm{Obs}_J:\ x\in V_a\ (a\in J),\ s(x)+\sum_{a\in J}L_a(x)e_a=0\}$.
+For $x_0\in B$ let $\varphi=\texttt{chartAt}\,x_0$ and $\tau=\texttt{trivializationAt}\,x_0$ and
+$F(u,e)=\mathrm{pr}_2\,\tau\bigl(\varphi^{-1}(u),\,s(\varphi^{-1}u)+\sum_a L_a(\varphi^{-1}u)e_a\bigr)\in\mathbb R^r$
+(\texttt{thickLocal}, card P02A).
+If $y=(x,e)\in X_J$ with $x\in\mathrm{dom}\,\varphi\cap\mathrm{baseSet}(\tau)$, then there is a
+partial homeomorphism $\Phi:X_J\rightharpoonup F^{-1}(0)\subset\mathbb R^n\times\mathrm{Obs}_J$
+with $y\in\mathrm{source}(\Phi)$ and $\Phi(x',e')=(\varphi(x'),e')$ on its source.
+
+\section*{Literature}
+Pardon, arXiv:1309.2370, Definition 3.1.1 (ix) and (5.3.1) (pp.\ 31--32, 44): the chart of the
+thickening in a base chart.
+
+\section*{Proof}
+Take
+\begin{align*}
+S&=\{(x',e')\in X_J:\ x'\in\mathrm{dom}\,\varphi\cap\mathrm{baseSet}(\tau)\},\\
+T&=\{(u,e')\in F^{-1}(0):\ u\in\mathrm{target}\,\varphi,\ \varphi^{-1}u\in\mathrm{baseSet}(\tau),\
+\varphi^{-1}u\in V_a\ (a\in J)\}
+\end{align*}
+($T$ is the preimage in $F^{-1}(0)$ of the open set \texttt{thickLocalDomain} of P02A), and
+$\Phi(x',e')=(\varphi(x'),e')$, $\Phi^{-1}(u,e')=(\varphi^{-1}(u),e')$.
+\begin{enumerate}
+\item $S$ and $T$ are open: $S$ is the preimage of the open set
+$\mathrm{dom}\,\varphi\cap\mathrm{baseSet}(\tau)$ under the continuous map $(x',e')\mapsto x'$; $T$ is the
+preimage of \texttt{thickLocalDomain} (open by P02A) under the inclusion into $\mathbb R^n\times\mathrm{Obs}_J$.
+\item $\Phi$ maps $S$ into $T$. For $(x',e')\in S$ one has $\varphi^{-1}\varphi x'=x'$ on $\mathrm{dom}\,\varphi$,
+so $\varphi x'\in\mathrm{target}\,\varphi$, $\varphi^{-1}(\varphi x')=x'\in\mathrm{baseSet}(\tau)$ and
+$\in V_a$ for $a\in J$ (since $(x',e')\in X_J$). The point lies in $F^{-1}(0)$: by
+\texttt{thickLocal\_eq\_zero\_iff} (valid because $\varphi^{-1}(\varphi x')\in\mathrm{baseSet}(\tau)$,
+where $\tau$ is a linear isomorphism on the fibre) $F(\varphi x',e')=0$ iff the thickened equation
+vanishes at $\varphi^{-1}\varphi x'=x'$, which holds since $(x',e')\in X_J$.
+\item $\Phi^{-1}$ maps $T$ into $S$: for $(u,e')\in T$, $\varphi^{-1}u\in\mathrm{dom}\,\varphi$
+(\texttt{map\_target}), $\in\mathrm{baseSet}(\tau)$ by definition, and $\in V_a$ for $a\in J$; the equation
+at $\varphi^{-1}u$ vanishes by \texttt{thickLocal\_eq\_zero\_iff} applied to $F(u,e')=0$ (again
+$\varphi^{-1}u\in\mathrm{baseSet}(\tau)$). Hence $(\varphi^{-1}u,e')\in X_J$.
+\item The two maps are mutually inverse on $S$, $T$ by $\varphi^{-1}\varphi=\mathrm{id}$ on $\mathrm{dom}\,\varphi$ and
+$\varphi\varphi^{-1}=\mathrm{id}$ on $\mathrm{target}\,\varphi$.
+\item Continuity on $S$ and $T$: composing with the (inducing) inclusion into the ambient product
+reduces both to continuity of $(x',e')\mapsto(\varphi x',e')$ on $\mathrm{dom}\,\varphi$ and of
+$(u,e')\mapsto(\varphi^{-1}u,e')$ on $\mathrm{target}\,\varphi$, which is the continuity of the chart
+and its inverse.
+\item Total functions: the maps of a \texttt{PartialHomeomorph} must be defined on all of $X_J$, resp.\ on the whole
+Euclidean zero set. Outside $S$ (resp.\ $T$) the proof uses the constant value $\Phi(y)$ (resp.\ $y$);
+this value is irrelevant: it is never used on the source or target. The point $y$ itself exists, with $y\in S$,
+by hypothesis.
+\end{enumerate}
+Finally $y\in S$ by hypothesis and $\Phi(x',e')=(\varphi x',e')$ on $S$ is the definition.
+
+\section*{Scope}
+No smoothness of $F$ or regularity of $F^{-1}(0)$ is used; the statement is only that the chart is a
+homeomorphism of subspaces. Joint smoothness and the submersion property enter later through P02A and the regular-locus cards.
+\end{document}

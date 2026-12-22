@@ -1,0 +1,106 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\title{VO02A notes: Virtual orientation sheaf existence \\ (Pardon, Def.~4.1.2--4.1.3, Convention 4.0.1)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Card and files}
+\begin{itemize}
+  \item Card: \texttt{implicit-atlas:VO02A} (SPEC), file \texttt{src/ImplicitAtlas/Specs/Full/GA/OrientationExistence.lean}.
+  \item Declarations: \verb|ImplicitAtlas.Full.GA.OrientationExists|,
+    \verb|ImplicitAtlas.Full.GA.BoundaryOrientationExists|.
+  \item Locked target: \texttt{src/Targets/VO02A.lean} checks both definitions by \verb|Iff.rfl|, i.e.\ the
+    targets are exactly the unfoldings below; no proof content is required or present.
+  \item This card only \emph{states} existence; it proves nothing. Existence (the construction of
+    $o_{X,A}$) is deferred to the follow-up card VO02B.
+\end{itemize}
+
+\section*{Paper reference (Pardon, arXiv:1309.2370)}
+\begin{description}
+  \item[Convention 4.0.1] A fixed ground ring $R$; all implicit atlases $A$ are restricted so that
+    $\#\Gamma_\alpha$ is invertible in $R$ for every $\alpha\in A$. Formalised as \texttt{UnitsAt A.lab R} (GA06).
+  \item[Definition 4.1.2 (locally orientable implicit atlas)] For every $I\subseteq A$ and every
+    $x\in(s_I|_{X^{reg}_I})^{-1}(0)$ the stabilizer $(\Gamma_I)_x$ acts trivially on
+    $(o_{X^{reg}_I})_x\otimes o^\vee_{E_I}$ (an action by a sign $(\Gamma_I)_x\to\{\pm1\}$). Formalised as
+    \texttt{LocallyOrientable A} (GA06); independent of $R$ under Convention 4.0.1.
+  \item[Definition 4.1.3 (virtual orientation sheaf)] For a space $X$ with locally orientable implicit atlas
+    $A$ with boundary there exists a sheaf $o_{X,A}$ on $X$ with $\Gamma_I$-equivariant isomorphisms
+    $\psi^*_{\varnothing I} o_{X,A}\cong o_{X^{reg}_I}\otimes o^\vee_{E_I}$ over $(s_I|_{X^{reg}_I})^{-1}(0)$
+    for all $I\subseteq A$, compatible with the maps $\psi_{IJ}$; it is unique up to unique isomorphism and locally
+    isomorphic to the constant sheaf $R$. Formalised (VO01) as \texttt{OrientationSystem X R} together with
+    the predicate \texttt{IsOrientation A R O}.
+  \item[Definition 3.2.3 (boundary atlas)] The restriction $A|_{\partial X}$, formalised (GA05) as
+    \texttt{boundaryAtlas A h} for \texttt{h : BoundaryRestrictionValid A}.
+\end{description}
+
+\section*{Definitions and alignment}
+Lean preamble:
+\begin{verbatim}
+variable {X : Type} [TopologicalSpace X] {R : Type} [CommRing R]
+variable {ι : Type} [DecidableEq ι] [CompactSpace X] [T2Space X] {d : ℤ}
+
+def OrientationExists (A : Atlas X ι d) (R : Type) [CommRing R] : Prop :=
+  UnitsAt A.lab R → LocallyOrientable A → ∃ O : OrientationSystem X R, IsOrientation A R O
+
+def BoundaryOrientationExists (A : Atlas X ι d) (R : Type) [CommRing R]
+    (h : BoundaryRestrictionValid A) : Prop :=
+  OrientationExists A R → LocallyOrientable (boundaryAtlas A h) →
+    ∃ Obd : OrientationSystem ↥A.boundary R, IsOrientation (boundaryAtlas A h) R Obd
+\end{verbatim}
+
+\subsection*{\texttt{OrientationExists A R}}
+Quantifier structure, compared with the paper:
+\begin{enumerate}
+  \item \texttt{UnitsAt A.lab R} is the hypothesis of Convention 4.0.1 ($\#\Gamma_\alpha$ invertible in $R$
+    for all labels $\alpha$). It enters as an implication, not as an instance argument, so that the proposition
+    can be stated over an arbitrary \texttt{[CommRing R]} and the invertibility hypothesis is reused verbatim by
+    the target. The paper fixes $R$ globally and imposes invertibility as a standing restriction; encoding it as
+    a premise is the faithful way to make it a \texttt{Prop} depending on $R$.
+  \item \texttt{LocallyOrientable A} is the hypothesis of Definition 4.1.2. The paper's Definition 4.1.3 is stated
+    only for locally orientable atlases, so it is a premise here as well (GA06).
+  \item The conclusion $\exists O,\ \texttt{IsOrientation A R O}$ is the existence part of Definition 4.1.3: a sheaf
+    $o_{X,A}$ on $X$ with the $\Gamma_I$-equivariant isomorphisms $\psi^*_{\varnothing I}o_{X,A}\cong o_{X^{reg}_I}\otimes o^\vee_{E_I}$
+    compatible under $\psi_{IJ}$. The data and compatibilities are exactly the fields of \texttt{IsOrientation} (VO01).
+  \item The finiteness/non-Hausdorff-quotient standing hypotheses of the paper (finite atlas) are carried by the
+    type \texttt{Atlas X ι d} with its instances \texttt{[DecidableEq ι] [CompactSpace X] [T2Space X]} (GA01).
+\end{enumerate}
+What is deliberately \emph{not} asserted: the uniqueness of $o_{X,A}$ up to unique isomorphism and the local
+isomorphism with the constant sheaf $R$. Both follow from \texttt{IsOrientation} once existence is available, and
+asserting only existence keeps the specification \emph{weaker} than (hence not stronger than) the paper.
+Existence itself is not proved in this file.
+
+\subsection*{\texttt{BoundaryOrientationExists A R h}}
+Definition 4.1.3 applied to the boundary atlas $\partial A$ of Definition 3.2.3:
+\[
+  \texttt{OrientationExists A R}\ \to\ \texttt{LocallyOrientable (boundaryAtlas A h)}\ \to\
+  \exists O_{\partial},\ \texttt{IsOrientation (boundaryAtlas A h) R O}_{\partial}.
+\]
+The boundary atlas has the same label set as $A$, so \texttt{UnitsAt (boundaryAtlas A h).lab R} is equivalent to
+\texttt{UnitsAt A.lab R}; hence the only additional premises are local orientability of $A$ (through
+\texttt{OrientationExists A R}, which already contains it) and local orientability of the restriction to $\partial X$.
+The conclusion lives on the subspace \texttt{↥A.boundary} of $X$. This is the existence statement needed for the
+relative complex $C^\bullet_{vir}(X\ \mathrm{rel}\ \partial;A)$ and for Lemma 5.2.4 ($\partial[X]^{vir}=[\partial X]^{vir}$).
+
+\section*{Interface to neighbouring cards}
+\begin{itemize}
+  \item VO01 (\texttt{OrientationSystem.lean}): \texttt{OrientationSystem X R} (the sheaf $o_X$ with its
+    equivariant identifications) and \texttt{IsOrientation A R O}. Imported directly; both definitions here
+    only refer to these two names.
+  \item GA06: \texttt{UnitsAt}, \texttt{LocallyOrientable} (Definitions 4.0.1/4.1.2).
+  \item GA05: \texttt{boundaryAtlas}, \texttt{BoundaryRestrictionValid}, \texttt{A.boundary} (Definition 3.2.3).
+  \item VO02B (follow-up): prove \texttt{OrientationExists A R} under its two premises, i.e.\ construct
+    $O$ and verify \texttt{IsOrientation A R O}; and deduce local orientability of $\partial A$ from that of $A$
+    to obtain \texttt{BoundaryOrientationExists}.
+\end{itemize}
+
+\section*{Check record}
+\begin{itemize}
+  \item \texttt{check --kind SOURCE}: PASSED.
+  \item \texttt{check --kind LEAN --path src/ImplicitAtlas/Specs/Full/GA/OrientationExistence.lean --wait}: PASSED,
+    no error or warning in the file.
+\end{itemize}
+
+\end{document}

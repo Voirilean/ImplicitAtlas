@@ -1,0 +1,36 @@
+\section*{FA02FPRL：配对槽已经在前缀内的分块公式}
+对应 Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6，第 53--54 页，定义 7.1.4、7.1.7 及
+(7.1.1)、(7.1.3)--(7.1.7)。
+\texttt{Targets.FA02FPRL} 核对
+\texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.Pairing.Earlier.Main}
+中的 \texttt{FModule.split\_pair\_earlier}。
+本引理细化 (7.1.6) 中一次乘法之前的相邻张量配对，
+用于把 (7.1.7) 的结构箭头写成连续块的复合。
+
+设 $e\colon a\to b$ 删去乘法槽 $k$ 后的断点，
+$c\colon b\to d$ 是下一次粗化。令
+$l=c(i)$，$r=c(i+1)$，其中 $c$ 作用于断点的索引。
+若 $k<l$，则跳位公式给出源上的两切点分别是 $l+1,r+1$。
+于是两块宽度同为 $n=r-l$。记 $X$ 为配对前的词，$\chi$ 为配对后的词。
+对 $0\le j<n$，有 $k<l+j<r\le m_b$，
+故 $X_{l+1+j}=\chi_{l+j}$。
+只在给定有限范围内使用 $\chi$ 的规格。
+
+以 $T(X,s)$ 表示带前导幺元的左结合前缀，
+$S(X,s,n)$ 表示将 $T(X,s+n)$ 拆出长度 $n$ 后段的同构。
+记 $f_s$ 为把 $T(X,s+1)$ 配对到 $T(\chi,s)$ 的箭头。
+依赖长度等式的搬运由 \texttt{Pairs} 记录，同一位置的该箭头唯一。
+对 $n$ 归纳，得到
+\[
+ S(\chi,l,n)\circ f_{l+n}
+   =(f_l\otimes g_n)\circ S(X,l+1,n),
+\]
+其中 $g_n$ 来自后段对象的等式。空后段用右单位同构的逆的自然性。
+后继步中槽仍在旧前缀里，故 \texttt{tensorPair}
+沿 \texttt{castSucc} 递推为原配对张量末因子的恒等箭头，
+再按 \texttt{pairFam\_castSucc} 搬运。
+张量的复合律和结合子的自然性给出上式。
+最后用前缀配对的唯一性及两端长度等式还原给定的 $f$。
+证明保留单位与结合子，不要求严格性、对称性或单态，
+也不限制原分解中的重复断点和零维因子。

@@ -1,0 +1,42 @@
+\section*{Continuation parameters and the standard Morse flow (Pardon, Def.~10.1.3--4)}
+The contract \texttt{Targets.HF02} follows Pardon, arXiv:1309.2370v6, pp.~101--102:
+Definition~10.1.3 (the simplicial families $H_\bullet(M)$, $J_\bullet(M)$,
+$JH_\bullet(M)=J_\bullet(M)\times H_\bullet(M)$), Definition~10.1.4 (the broken flow lines of the
+standard Morse function on the ordered simplex), and the displayed equations (10.1.1)--(10.1.4).
+The card is the sink of the split into HF02A (continuation families) and HF02B (standard Morse
+flow); the sink fixes the names of the ordered parameter space, the potential and the velocity.
+
+\paragraph{Declarations.}
+\begin{itemize}
+\item \verb|orderedParameter|, \verb|simplexPotential|, \verb|simplexVelocity|
+  (\texttt{Specs/Full/HF/ContinuationSimplex}): the ordered parameter space of (10.1.1) with the
+  redundant coordinate $x_0=0$ removed, i.e.\ $0\le x_1\le\dots\le x_n\le 1$ (Lean index $j$ is the
+  paper coordinate $j+1$); the potential $f(x)=\sum_i\cos(\pi x_i)$; and the flow vector field of
+  (10.1.2) with the \emph{positive} sign, $(\pi\sin(\pi x_i))_i$ (upward gradient convention of the
+  paper's display, not the negative gradient).  They are named aliases, equal by definition to
+  \verb|AN.floerSimplex|, \verb|AN.FloerSimplex.potential| and \verb|AN.FloerSimplex.velocity|.
+  The lemmas \verb|mem_orderedParameter_iff|, \verb|orderedParameter_eq|,
+  \verb|simplexPotential_eq|, \verb|simplexVelocity_eq| are the unfolding statements (by \verb|rfl|).
+\item \texttt{Specs/Full/HF/ContinuationFamilies} (HF02A): the families \verb|HFamily|,
+  \verb|JFamily| and the cells \verb|HCell|, \verb|JCell|, \verb|JHCell| (smooth, constant near
+  the vertices, regular, respectively $\omega$-compatible at the vertices), the affine face and
+  degeneracy maps \verb|simplexMap|, the obligation \verb|FamiliesClosed|, and the quantified
+  statement \verb|FamiliesAreContractibleKan| of the contractible Kan extension property;
+  everything is a \verb|Prop| and never a hypothesis of a definition.
+\item \texttt{Specs/Full/HF/BrokenTrajectories} (HF02B): \verb|BrokenTrajectory|,
+  \verb|TranslationEquiv|, \verb|BrokenEquiv| and their equivalence statements, the cube
+  \verb|cube|, \verb|cubeProduct|, \verb|cubeFace|, \verb|CubeParametrization| and the statements
+  \verb|CubeParametrizationStatement|, \verb|FaceMapsStatement| for $n>0$; the case $n=0$ is kept
+  (the cube is a point).
+\end{itemize}
+
+\paragraph{Dependencies and interfaces.}
+Depends on HF01 (Hamiltonians, capped orbits), on the simplicial sets of FA
+(\texttt{FA.SemiBase}, \texttt{FA.SimpBase}) and on \texttt{AN.Floer.MorseSimplex}
+(\verb|floerSimplex|, \verb|FloerMorsePath|).  The sink module imports both children, so every
+later HF/MC module needs only \texttt{ContinuationSimplex}.
+
+\paragraph{Scope.}
+Definitions and quantified statements only; nothing is proved here beyond the unfolding lemmas and the two elementary facts of \texttt{Basic}.
+In particular the contractible Kan extension property and the cube parametrization of
+$F(\Delta^n)$ are statements, not theorems.

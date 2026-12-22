@@ -1,0 +1,139 @@
+% Card HF02B (SPEC) — notes/HF02B.tex
+% Pardon, Definition 10.1.4, (10.1.2)–(10.1.4) (pp. 101–102) and §C.13.1 (pp. 191–192):
+% broken Morse flow lines on the ordered simplex, translation equivalence, cube coordinates,
+% and the product/face maps (10.1.3), (10.1.4).
+\section{HF02B: Broken Morse flow lines on $\Delta^n$ and the cube $[0,1]^{n-1}$}
+
+\subsection{Paper location}
+\begin{itemize}
+  \item \textbf{Definition 10.1.4 (Standard Morse function on $\Delta^n$), p.~101.}
+    $\Delta^n=\{x\in[0,1]^{n+1}:0=x_0\le\cdots\le x_n\le1\}$ \tag{10.1.1}; the $i$-th vertex has
+    $x_{n-i}=0$, $x_{n-i+1}=1$; $f(x)=\sum_{i=1}^n\cos\pi x_i$, $\nabla f=\sum_i\pi\sin(\pi x_i)\,
+    \partial/\partial x_i$ \tag{10.1.2}; $\nabla f$ is tangent to the boundary, its critical points are the
+    vertices, and for any facet inclusion $\Delta^k\hookrightarrow\Delta^n$ the pushforward of $\nabla f$
+    is again $\nabla f$.
+  \item \textbf{p.~102.} ``The space $F(\Delta^n)$ of broken Morse flow lines from vertex 0 (index $n$) to
+    vertex $n$ (index $0$) is homeomorphic to a cube $[0,1]^{n-1}$, the factors being naturally indexed by
+    the middle vertices $1,\dots,n-1$. A flow line is broken at a vertex $i$ iff the corresponding coordinate
+    equals 1. For any simplex $\sigma$ there are canonical compatible product/face maps
+    $F(\sigma|_{[0\dots k]})\times F(\sigma|_{[k\dots n]})\to F(\sigma)$ \tag{10.1.3} and
+    $F(\sigma|_{[0\dots\hat k\dots n]})\to F(\sigma)$ \tag{10.1.4}.''
+  \item \textbf{\S C.13.1, pp.~191--192.} $f:\mathbb R\to[0,1]$ is the unique solution of $f(0)=\tfrac12$,
+    $f'(x)=\pi\sin(\pi f(x))$. Every flow line $\ell:\mathbb R\to\Delta^n$ is
+    $\ell(t)=(f(t+a_1),\dots,f(t+a_n))$ for some $a_1\le\cdots\le a_n$, unique up to an overall constant.
+    The flow lines are parameterized by $(b_1,\dots,b_{n-1})\in[0,\infty)^{n-1}$, $b_i=a_{i+1}-a_i$; this
+    extends to a homeomorphism $[0,\infty]^{n-1}\to F(\Delta^n)$; $b_k=\infty$ iff the line is broken at
+    vertex $k$, and $b_k=0$ iff the line factors through $\Delta^{[0\dots\hat k\dots n]}$. For
+    $\dim\sigma=0$ the space of flow lines is morally $\mathrm{pt}/\mathbb R$.
+  \item \textbf{Definition 10.2.2 (ii), p.~102} (used for the notion of broken line). $\ell:\coprod_{i=1}^k
+    \mathbb R\to\Delta^n$ is a broken flow line with vertex sequence $0=v_0\le\cdots\le v_k=n$; constant
+    flow lines ($v_i=v_{i+1}$) are allowed. An isomorphism of Floer trajectories acts on $\ell$ by
+    translation on each factor and respects the ordering of the terms ($k(C)=k(C')$).
+\end{itemize}
+
+\subsection{Lean file and locked target}
+File \texttt{src/ImplicitAtlas/Specs/Full/HF/BrokenTrajectories.lean}, namespace
+\texttt{ImplicitAtlas.Full.HF}, imports \texttt{AN.Floer.MorseSimplex} and \texttt{HF.ContinuationFamilies}.
+The target \texttt{src/Targets/HF02B.lean} locks three definitional equalities:
+\texttt{wave t = (2/π)·arctan(exp(πt))} by \texttt{rfl}; \texttt{b ∈ cube n ↔ ∀ i, b i ∈ Icc 0 1} by
+\texttt{Iff.rfl}; \texttt{translateLine line c i t = line i (t + c i)} by \texttt{rfl}.
+
+\subsection{Correspondence paper $\to$ Lean}
+\begin{center}
+\begin{tabular}{l|l}
+  paper & Lean \\\hline
+  $f:\mathbb R\to[0,1]$, $f(0)=\tfrac12$, $f'=\pi\sin(\pi f)$ & \texttt{wave t = (2/π)·arctan(exp(π t))}; laws in \texttt{WaveLaws} \\
+  flow line $\ell(t)=(f(t+a_1),\dots,f(t+a_n))$, $a_1\le\cdots\le a_n$ & \texttt{ShiftLine n} (\texttt{shift}, \texttt{mono}), \texttt{ShiftLine.line a t i = wave (t + a.shift i)} \\
+  flow line in the face $[v,w]$ & \texttt{faceWave v w a t j}: $0$ for $j<n-w$, $1$ for $j\ge n-v$, \texttt{wave (t + a.shift (j-(n-w)))} in between \\
+  velocity field (10.1.2) & \texttt{AN.FloerSimplex.velocity x i = π·sin(π·x i)} (positive sign) \\
+  $i$-th vertex & \texttt{vertexPt i = AN.FloerSimplex.vertex i}, i.e.\ \texttt{vertexPt i j = if n ≤ j + i then 1 else 0} \\
+  $\nabla f$ tangent to faces; classification up to overall constant & \texttt{ShiftLineLaws n}, \texttt{LineClassificationStatement n} \\
+  broken flow line with $k$ pieces, constant pieces allowed & \texttt{BrokenTrajectory n := Σ k, AN.FloerMorsePath n (k+1)} \\
+  $\ell'=\ell\circ\iota_2$ (translation on each factor) & \texttt{translateLine}, \texttt{TranslationEquiv p q} (same number of pieces), \texttt{TranslationEquivIsEquivalence n} \\
+  $F(\Delta^n)$ = broken lines modulo translation & \texttt{BrokenEquiv p q}: non-constant pieces correspond in order and differ by translation; \texttt{BrokenEquivIsEquivalence n} \\
+  broken at vertex $i$ & \texttt{BrokenAt p k := k ∈ Set.range p.2.vertex} \\
+  factors through $\Delta^{[0\dots\hat k\dots n]}$ & \texttt{FactorsThrough p k}: \texttt{simplexBary (line i t) k = 0} for all pieces \\
+  $[0,1]^{n-1}$, factors indexed by middle vertices & \texttt{cube n := \{b : Fin (n-1) → ℝ // ∀ i, b i ∈ Icc 0 1\}}, factor $i\leftrightarrow$ vertex $i+1$ \\
+  topology of $F(\Delta^n)$ & \texttt{fDeltaTopology n ψ} (induced by the cube coordinates) \\
+  (10.1.3) in coordinates & \texttt{cubeProduct k b b'}: $(b,1,b')$ with the $1$ at the factor of $k$ \\
+  (10.1.4) in coordinates & \texttt{cubeFace k hk hk' b}: $b$ with $0$ inserted at the factor of $k$ (middle vertex) \\
+  homeomorphism $[0,\infty]^{n-1}\to F(\Delta^n)$ & \texttt{CubeParametrization n} (fields \texttt{ofCube}, \texttt{coord}, \texttt{coord\_ofCube}, \texttt{ofCube\_coord}, \texttt{coord\_const}, \texttt{broken\_iff}, \texttt{through\_iff}, \texttt{homeo}) \\
+  $F(\Delta^n)\cong[0,1]^{n-1}$ for all $n\ge0$ & \texttt{CubeParametrizationStatement n := Nonempty (CubeParametrization n)} \\
+  canonical product/face maps (10.1.3), (10.1.4) & \texttt{FaceMapsStatement n} \\
+  well-definedness on $F(\Delta^n)$ & \texttt{BrokenEquivLaws n}
+\end{tabular}
+\end{center}
+
+\subsection{Design decisions}
+\begin{itemize}
+  \item \textbf{Coordinates and vertices.} Lean index $j\in\mathrm{Fin}\,n$ is the coordinate $x_{j+1}$ of
+    the paper, so \texttt{vertexPt v j = 1} iff $j\ge n-v$ (the last $v$ entries are one). The face $[v,w]$
+    ($v\le w$) consists of the $x$ with $x_j=0$ for $j<n-w$ and $x_j=1$ for $j\ge n-v$; its $w-v$ moving
+    coordinates are $x_j=\texttt{wave}(t+a_{j-(n-w)})$. \texttt{faceWave} implements exactly this; the
+    parent-card draft used the opposite convention (first $v$ entries zero), which made the classification
+    statement false for $n\ge2$.
+  \item \textbf{Two equivalence relations.} \texttt{TranslationEquiv} is the relation induced by the
+    isomorphisms of Floer trajectories (Definition 10.2.2): same number of pieces, each piece a translate.
+    The cube $[0,1]^{n-1}$ does not record constant pieces (a constant piece at a vertex is just a
+    re-parametrization of ``being broken there'', and for $n=0$ all pieces are constant), so the quotient of
+    the raw broken lines by \texttt{TranslationEquiv} is not the cube: for $n=1$ the single-piece line and
+    the line ``constant at vertex $0$, then one piece'' are not translation-equivalent. The space
+    $F(\Delta^n)$ of p.~102 is therefore the raw broken lines modulo \texttt{BrokenEquiv} (non-constant pieces
+    correspond in order, up to translation), which is the equivalence relation generated by
+    \texttt{TranslationEquiv} and insertion/deletion of constant pieces. Both relations are kept; the
+    bridge \texttt{BrokenEquivLaws} states that translation equivalence implies \texttt{BrokenEquiv} and that
+    \texttt{BrokenAt} and \texttt{FactorsThrough} at middle vertices depend only on the \texttt{BrokenEquiv}
+    class (so \texttt{broken\_iff}/\texttt{through\_iff} are statements about $F(\Delta^n)$).
+  \item \textbf{Cube coordinates.} The paper's $b_k\in[0,\infty]$ (gap $a_{k+1}-a_k$, $=\infty$ at a break)
+    is compressed to $[0,1]$ with $1$ at a break and $0$ when the line factors through the opposite face; the
+    paper does not fix the compression map $[0,\infty]\to[0,1]$, so \texttt{CubeParametrization} is an
+    abstract structure (\texttt{coord}/\texttt{ofCube} with \texttt{broken\_iff}, \texttt{through\_iff} and
+    the homeomorphism of the quotient with the induced topology). For $n=0$ the cube is the one-point space
+    \texttt{Fin 0 → ℝ} and all broken lines are \texttt{BrokenEquiv}.
+  \item \textbf{Product and face maps.} In cube coordinates (10.1.3) is $(b,b')\mapsto(b,1,b')$ with the $1$
+    at the factor of $k$, and (10.1.4) is $b\mapsto(b_1,\dots,0,\dots)$ with the $0$ at the factor of the
+    middle vertex $k$ ($1\le k\le n-1$, as in \S C.13.1: ``$0<k<n$''). \texttt{FaceMapsStatement} asks, for
+    every cube parametrization, for maps respecting \texttt{BrokenEquiv} that are these formulas in
+    coordinates. (A single map that is the cube product in the coordinates of \emph{all} parametrizations at
+    once cannot exist, since the compression maps may differ; the geometric concatenation is recovered by a
+    PROOF card from \texttt{FaceMapsStatement} together with any chosen parametrization.)
+  \item \textbf{Every conclusion is a \texttt{Prop}.} \texttt{WaveLaws}, \texttt{ShiftLineLaws n},
+    \texttt{LineClassificationStatement n}, \texttt{TranslationEquivIsEquivalence n},
+    \texttt{BrokenEquivIsEquivalence n}, \texttt{BrokenEquivLaws n}, \texttt{FaceMapsStatement n} and
+    \texttt{CubeParametrizationStatement n} are \texttt{Prop}s; the definitions carry no such premises.
+\end{itemize}
+
+\subsection{Dependencies and connection to other cards}
+\begin{itemize}
+  \item \textbf{AN} (\texttt{Specs/Full/AN/Floer/MorseSimplex.lean}): \texttt{AN.floerSimplex n} (ordered
+    simplex (10.1.1)), \texttt{AN.FloerSimplex.vertex}, \texttt{AN.FloerSimplex.velocity} (10.1.2),
+    \texttt{AN.FloerMorsePath n k} (broken line with $k$ pieces: \texttt{vertex}, \texttt{line},
+    \texttt{smooth}, \texttt{flow}, \texttt{leftLimit}, \texttt{rightLimit}).
+  \item \textbf{HF02A} (\texttt{Specs/Full/HF/ContinuationFamilies.lean}): \texttt{simplexBary}
+    (barycentric coordinate $\lambda_k$, vanishing on the face opposite $k$) and \texttt{vertexPt}.
+  \item Downstream: Definition 10.2.2 Floer trajectories $(C,\ell,u)$ carry a raw
+    \texttt{BrokenTrajectory n} (with constant pieces, matching $k(C)$); their isomorphisms act through
+    \texttt{TranslationEquiv}; the class in $F(\Delta^n)$ is the \texttt{BrokenEquiv} class; (10.1.3) and
+    (10.1.4) are used for the product and face maps of the flow category diagram (Definition 10.2.3) and for
+    the orientation identification of \S C.13.1.
+\end{itemize}
+
+\subsection{Facts stated here and still to be proven (later PROOF cards)}
+\begin{enumerate}
+  \item \texttt{WaveLaws}: \texttt{wave 0 = 1/2}; $\texttt{wave}'(t)=\pi\sin(\pi\,\texttt{wave}\,t)$; limits
+    $0$ at $-\infty$ and $1$ at $+\infty$; $0<\texttt{wave}<1$; strictly monotone.
+  \item \texttt{ShiftLineLaws n}: shift lines and face waves lie in the ordered simplex, solve the flow
+    equation with the velocity (10.1.2), and have the vertex limits (\texttt{vertexPt v} at $-\infty$,
+    \texttt{vertexPt w} at $+\infty$).
+  \item \texttt{LineClassificationStatement n}: a coordinatewise solution of $\dot x_j=\pi\sin(\pi x_j)$ in
+    the simplex with vertex limits $v,w$ is \texttt{faceWave v w a} for a unique monotone $a$ up to an
+    overall constant (via uniqueness of the one-dimensional ODE and the fact that coordinates are
+    non-decreasing along the flow).
+  \item \texttt{TranslationEquivIsEquivalence n}, \texttt{BrokenEquivIsEquivalence n},
+    \texttt{BrokenEquivLaws n}.
+  \item \texttt{CubeParametrizationStatement n} (for every $n$): existence of the cube parametrization
+    (concatenation of shift lines on the pieces cut out by the break set, compressed gaps; the homeomorphism
+    of the quotient with the induced topology).
+  \item \texttt{FaceMapsStatement n}: concatenation at $k$ and passage through the face opposite $k$, in
+    coordinates \texttt{cubeProduct k} and \texttt{cubeFace k}.
+\end{enumerate}

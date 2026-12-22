@@ -1,0 +1,110 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{AN01F：Floer 局部解空间 $\overline{\mathcal M}(M)$\\
+（Pardon C.1.5，(C.1.5)--(C.1.7)，第 169 页）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}，附录 C.1.5 ``A new moduli space $\mathcal M(M)$''
+（第 169 页）：$\mathcal M(M)$ 为元组 $(\alpha,w,y,u,e,\{x^i\}_{1\le i\le r})$ 的模空间，其中
+
+\begin{enumerate}
+\item[(i)] $\alpha\in\mathbb C^d\times(\mathbb R^{k-1}_{\ge0})^{\le\mathfrak s}$；
+\item[(ii)] $w\in\prod_{i=1}^{k'}(H^i)^{\le\mathfrak s}$；
+\item[(iii)] $y\in\mathbb R^*$；
+\item[(iv)] $u\colon C_\alpha\setminus\{q_0,\dots,q_k\}\to M$ 光滑、有限能量，在 $q_i$（当 $q_i$ 处的粘合参数 $\alpha$ 为零时）渐近于 $\gamma_i$，且
+  $u(p_i)\in D^\circ$ $(1\le i\le L)$，$u(p'_i)\in H^\circ$ $(1\le i\le L')$；
+\item[(v)] $e\in E$；
+\item[(vi)] $x^i\in C_\alpha$（非结点）满足 $(\mathrm{id}_{M\times S^1}\times\ell_{\alpha,w})\big((u\times A_y)(x^i)\big)\in D_i$ 且横截相交 $(1\le i\le r)$；
+\item[(vii)] 方程 (C.1.7)：
+  $\big(du+2\,d(\mathrm{proj}_{S^1}A_y)\otimes X_{H((\ell_{\alpha,w}\times\mathrm{id}_{S^1})(A_y(\cdot)))}+\lambda(e)(\alpha,y,x^1,\dots,x^r,\cdot,u(\cdot))\big)^{0,1}_{j_y,J(\ell_{\alpha,w}(A_y(\cdot)))}=0$。
+\end{enumerate}
+
+拓扑：``一致收敛拓扑''。令 $\overline M:=\mathbb C^d\times(\mathbb R^{k-1}_{\ge0})^{\le\mathfrak s}$，
+$\overline C^{\$}\to\overline M$ 为纤维在 $\alpha$ 处是把 $C_\alpha$ 的每个 $q_i$ $(0\le i\le k)$ 换成一个 $S^1$ 的 $C^{\$}_\alpha$ 的丛
+（当相应 $\alpha$ 为零时 $u$ 连续延拓到 $C^\$_\alpha$ 并在 $q_i$ 上的 $S^1$ 上取 $\gamma_i(t)$）；
+对 $w,y,e,\{x^i\}$ 取``显然的''拓扑，对 $u$ 的图取 $\overline C^{\$}\times M$ 内的 Hausdorff 拓扑。
+基点 $(0,0,0,u_0,e_0,\{x^i_0\})$ 是 $\mathcal M(M)$ 的点；该陈述的证明不在本卡，留给后续卡（AN08）。
+(C.1.6) 的正则轨迹 $\mathcal M(M)^{\rm reg}$ 不并入定义。
+
+\subsection*{本卡只做}
+把已集成的各块装配为 $\mathcal M(M)$ 的定义与拓扑，不添加任何关于紧性、正则性、Fredholm 性的字段或前提，也不引入新的待证结论。
+
+\subsection*{依赖（均已集成）}
+\begin{itemize}
+\item AN01A：\texttt{floerResidual}（(C.1.7) 的逐点反线性残差）；
+\item AN01B：\texttt{CodimTwoSubmanifold}（含 $D^\circ$ 即 \texttt{interior}）与 \texttt{IsTransverseAt}；
+\item AN01E：\texttt{FloerLocalInput}（$\sigma,\gamma^\pm,T,p,u_0,\mathfrak s,D_m,\mathcal S,\dots$）、\texttt{FloerLocalInput.Parameters}
+  （$z=(\alpha_{\rm bubble},\alpha_{\rm main},y,\{x^i\})$ 加 $w$）、\texttt{residual}、\texttt{IsTrajectory}、\texttt{FloerSlices}
+  （\texttt{FloerIntersections}、\texttt{FloerBubbleSlice}、\texttt{FloerMainSlice}）；
+\item AN01FA：\texttt{FloerBrokenSource}（基 $\overline M$ 即 \texttt{Base}、带 $S^1$ 的纤维 $C^{\$}_\alpha$ 即 \texttt{fibre}、全空间 \texttt{Total} 及其拓扑、
+  \texttt{isEnd}、\texttt{circle}）；
+\item AN01FB：\texttt{FloerDeformedMap}（\texttt{Data}、\texttt{IsSmooth}、\texttt{IsAsymptotic}、\texttt{HasFiniteEnergy}、\texttt{IsSolution}）。
+\end{itemize}
+
+\section{定义与逐条对应}
+
+\subsection*{参数与系数}
+(i)--(iii) 与 $x^i$ 是 \texttt{FloerLocalInput.Parameters} 的字段：\texttt{admissible} 含 $\alpha\in$ \texttt{Dm.breakParams}（非负且在强制断点处为零）、
+$y\in D.U$；\texttt{small} 为粘合充分小（论文脚注 52：``只关心 $\alpha$ 在零的邻域''）；\texttt{slice} 为 $w\in\prod(H^i)^{\le\mathfrak s}$。
+与此对应的三个独立引理 \texttt{alpha\_mem\_breakParams}、\texttt{weights\_mem}、\texttt{cylinderParam\_mem} 记录这些条件。
+(v) $e\in E$ 是 \texttt{FloerLocalInput.Coefficients} 的元素。
+
+\subsection*{(iv) 的附加入射条件}
+\texttt{BubbleIncidence}：每个 $p_i$（\texttt{bubblePoint}）是 $C_\alpha$ 的保留点，且 $u(p_i)\in D^\circ=D\setminus\partial D$（\texttt{interior}）；
+\texttt{MainIncidence}：每个 $p'_j$（\texttt{mainSlicePoint}）是保留点，且 $u(p'_j)\in H^\circ=H\setminus\partial H$。
+光滑、渐近、有限能量取自 AN01FB 的 \texttt{IsSmooth}、\texttt{IsAsymptotic}、\texttt{HasFiniteEnergy}（渐近仅在 $q_i$ 处粘合参数为零，即 \texttt{isEnd}，时要求）。
+
+\subsection*{(vi) 标记点}
+\texttt{mark a i} 是第 $i$ 个移动标记 $x^i$，即基交点 $x_0^i$ 所在分支加参数中的第 $i$ 个标记坐标（\texttt{mark\_origin\_eq\_pointOf}：在基参数处即 $x_0^i$；
+\texttt{movingMark\_eq\_mark}：与 $\lambda$ 求和中使用的 \texttt{FloerSlices.movingMark} 经重指标 $\Sigma_\beta\mathrm{Fin}\,r_\beta\simeq\mathrm{Fin}\,r$ 一致）。
+\texttt{trajectoryMap} 是 $(u,\,t\circ A_y,\,\ell_{\alpha,w}\circ s\circ A_y)\colon C_0\to M\times S^1\times\Delta^n\subseteq M\times S^1\times\mathbb R^n$
+（\texttt{trajectoryMap\_origin}：在基数据处即建筑的 $(u_0,t\circ A_0,\ell_0\circ s\circ A_0)$）。
+\texttt{MarkConditions}：每个 $x^i$ 是光滑非结点保留点，$\texttt{trajectoryMap}(x^i)\in D_i$（\texttt{thickSet}，即
+$\tilde D_\beta$ 的重复），且在全积 $M\times S^1\times\mathbb R^n$ 内横截（\texttt{FloerFaceNeighbourhood.IsTransverseAt}，与 C.1.1 中基交点的横截条件相同）。
+
+\subsection*{(vii) 方程}
+\texttt{IsSolution}（AN01FB）：关系 \texttt{IsTrajectory}（$\ell_{\alpha,w}$ 的定义关系）加上在每个保留光滑点上 (C.1.7) 的 $(0,1)$ 部分为零。
+
+\subsection*{一个点}
+\texttt{FloerLocalModuli.IsPoint L d}：代表 $d=(a,\ell,u,e)$ 满足 (iv)、(vi)、(vii) 的全部条件（(i)--(iii)、(v) 在 $d.a$、$d.param$ 的类型中）。
+$\ell_{\alpha,w}$ 在论文中是满足其定义关系的唯一轨迹，故不作为额外坐标，而在 \texttt{exists\_rep} 中存在量化，同时存在量化的是
+$u$ 在正规化上的一个代表：
+\[
+\overline{\mathcal M}(M)\;=\;\{(a,e,G)\;:\;\exists(\ell,f),\ \texttt{IsPoint}\,(a,\ell,f,e)\ \wedge\ G=\mathrm{graph}(a,\ell,f,e)\}.
+\]
+这里 $G$ 是 $u$ 的图 \texttt{dataGraph}：$C_\alpha$ 的保留点（$u$ 的值）并上对每个真正的端 $q_i$ 的圆周（值 $\gamma_i(t)$），
+全部落在 $\overline C^{\$}\times M$ 中。因此两个仅在 $u$ 无定义之点的代表不同的数据给出同一点（\texttt{dataGraph\_fst}、\texttt{mem\_dataGraph\_curve}、
+\texttt{mem\_dataGraph\_circle}、\texttt{graph\_fst}、\texttt{exists\_data}、\texttt{ofData}）。
+
+\section{拓扑}
+
+\begin{itemize}
+\item 在 $\alpha\in\overline M$（\texttt{FloerBrokenSource.Base} 的拓扑）、$w$（\texttt{L.Weights} 的积拓扑）、$y$、标记 $\{x^i\}$ 上取积拓扑；
+\item $E=\bigoplus E_\beta$ 是有限维实向量空间，取其典范拓扑（使所有线性泛函连续的最粗拓扑，\texttt{FloerObstruction.linearTopology}；
+  有限维时即通常拓扑），不选基；
+\item 图 $G\subseteq\overline C^{\$}\times M$ 上取 Hausdorff 拓扑（\texttt{hausdorffTopology}）：由球 $\{G':d_H(G,G')<\varepsilon\}$ 生成，
+  $d_H$ 为 Hausdorff 扩展距离（\texttt{EMetric.hausdorffEdist}）。它需要 $\overline C^{\$}\times M$ 上的度量；按任务要求，度量作为输入
+  \texttt{FloerGraphMetric}（一个 \texttt{PseudoEMetricSpace} 加``诱导 $\overline C^{\$}\times M$ 的积拓扑''的相容性命题 \texttt{compatible}），
+  不断言其存在；
+\item \texttt{FloerLocalModuli.topology G} 为 $(\overline\alpha,w,y,\{x^i\},e,G)\colon\overline{\mathcal M}(M)\to\overline M\times\cdots$ 诱导的拓扑；
+  \texttt{continuous\_toBase}、\texttt{continuous\_graph} 验证到 $\overline M$ 的投影与图映射连续。
+\end{itemize}
+
+\section{未断言之事与范围说明}
+
+\begin{itemize}
+\item 不断言（也不作为字段）$\overline{\mathcal M}(M)$ 紧、$\mathcal M(M)^{\rm reg}$（C.1.6）、线性化的 Fredholm 性、横截性之外的任何正则性；
+\item 不断言基点 $(0,0,0,u_0,e_0,\{x_0^i\})\in\overline{\mathcal M}(M)$：其陈述 \texttt{IsPoint L (FloerDeformedMap.origin L)} 与 \texttt{ofData} 的使用留给 AN08；
+\item 不断言 $\overline C^{\$}\times M$ 上存在相容度量，不断言 $\ell_{\alpha,w}$ 的唯一性（唯一性只由论文的``唯一刻画''给出，这里仅以存在量化使用）；
+\item 为使 (C.1.7) 在 $\alpha\ne0$ 的颈上也有意义，所有条件均以 AN01FB 的 \texttt{IsSolution} 与 \texttt{branch} 的保留域为准，不另行引入；
+\item 不引入加权 Sobolev 空间 (C.1.8)--(C.1.9)；它们属于 C.1.6，即后续卡。
+\end{itemize}
+
+\end{document}

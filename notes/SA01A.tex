@@ -1,0 +1,54 @@
+\section*{SA01A. Rigid covers and faces}
+The examples in \texttt{Targets.SA01A} use
+\texttt{ImplicitAtlas.Specs.Full.SA.RigidCover} in the namespace
+\texttt{ImplicitAtlas.Full.SA}. We follow J.~Pardon, arXiv:1309.2370v6,
+Appendix A.9, Definitions A.9.1--4, pp.~130--131. The only project import
+is \texttt{ImplicitAtlas.Specs.KPresheaf}, which supplies \texttt{KSet}.
+
+\paragraph{Indexing and refinement.}
+For a cover $V$ of $X$, the family $x\mapsto V_x$ of opens has finite
+range and satisfies $\overline{\{x:V_x=P\}}\subseteq P$ for every $P$.
+Taking $P=V_x$ yields \texttt{RigidCover.mem\_U}.
+Indices are still the points of $X$, even when several values coincide.
+Write $V\le W$ when $W_x\subseteq V_x$ for all $x$.
+The constant whole-space family exists even on the empty space.
+The family $(V\mathbin{\mathrm{common}} W)_x=V_x\cap W_x$
+is an upper bound in this preorder.
+
+\paragraph{Finite fibers.}
+Suppose a labeling $g$ takes values in a finite set $L$ and the open
+assigned to label $i$ is $A_i$. If $\overline{g^{-1}(i)}\subseteq A_i$,
+then
+\[
+ \overline{\{x:A_{g(x)}=P\}}
+ \subseteq \bigcup_{\substack{i\in L\A_i=P}}\overline{g^{-1}(i)}
+ \subseteq P .
+\]
+Here $g^{-1}(i)$ denotes the fiber at $i$. The first inclusion uses
+commutation of closure with finite unions. For \texttt{RigidCover.common},
+use labels $(V_x,W_x)$ and bound the closure of a pair fiber by each
+coordinate fiber closure. For \texttt{rigidPull} along a continuous
+$f:X\to Y$, use $g(x)=V_{f(x)}$ and $A_i=f^{-1}(i)$. The fiber estimate
+follows from $\overline{f^{-1}(B)}\subseteq f^{-1}(\overline{B})$.
+This allows two target opens with the same preimage. Pointwise preimages
+preserve the refinement relation, identities and composition.
+
+\paragraph{Faces for (A.9.1) and (A.9.2).}
+For a finite subset $T\subseteq X$, \texttt{rigidOpenFace} gives the open
+intersection $O_T=\bigcap_{i\in T}V_i$, and \texttt{rigidCompactFace}
+gives the closed intersection $C_T=\bigcap_{i\in T}\overline{V_i}$.
+Both are $X$ for $T=\varnothing$. Both shrink on enlarging $T$ or
+refining the cover, and $O_T\subseteq C_T$. Compactness of $X$ is used
+only to package $C_T$ as \texttt{rigidFace} in \texttt{KSet}.
+For the pullback cover, the open face equals $f^{-1}(O_{f(T)})$,
+whereas the closed face is contained in $f^{-1}(C_{f(T)})$ by continuity.
+These maps give restriction directions for the sheaf and compact-set
+systems of SA01D and their pullbacks in SA01E.
+
+\paragraph{Universal property.}
+In \texttt{ImplicitAtlas.Impl.Full.SA.RigidCover.Refinement},
+\texttt{RigidCover.common\_le\_iff} identifies the common refinement
+as a least upper bound. Indeed $Z_i\subseteq V_i\cap W_i$ is equivalent
+to the two separate inclusions. The whole-space cover is least.
+Preimages preserve the whole space and binary intersections, yielding
+\texttt{rigidPull\_whole} and \texttt{rigidPull\_common}.

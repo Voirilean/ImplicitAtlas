@@ -1,0 +1,49 @@
+\section*{MC03-A：Morse 定向线与刚性轨迹的符号}
+\texttt{Targets.MC03-A} 对应
+\texttt{ImplicitAtlas.Specs.Full.MC.MorseOrientationSign} 中
+\texttt{ImplicitAtlas.Full.MC.MorseOrientation} 的定义与定理。
+以下编号均据 Pardon, arXiv:1309.2370v6。
+
+\paragraph{平移方向与积分生成元。}
+按第191--192页 (C.13.1) 和 Remark C.13.1，零维单纯形的因子为
+$o_{\mathbb R}^{\vee}$，来自对平移取商。这里的负方向指次数 $-1$
+的因子，不能把一般的 Morse 负子空间当成一维。
+复用 EL05H 的积分定向格，在实数 $1$ 所在的射线上取值给出
+$e:o_{\mathbb R}\simeq\mathbb Z$。令 $g=e^{-1}(1)$，则
+$[{\mathbb R}]^\vee=e$，右配对 $g\otimes e\mapsto1$。
+由 $x=e(x)g$ 得 $\varphi(x)=e(x)\varphi(g)$，
+即 \texttt{negativeLine\_eq\_smul}。
+\texttt{IsOrientationGenerator} 用取值是整数单位表示相对于给定评价的生成性。
+当评价是线性同构时，两套坐标只相差单位，见
+\texttt{generator\_change}。因此正负计数等于积分评价。
+
+\paragraph{单纯形与粘合。}
+\texttt{SimplexOrientationSystem} 使用标准积分坐标。
+维数一为空张量积，之后每加一个间隙便添加一个有序实线因子。
+\texttt{vertex\_generator} 与 \texttt{addGap\_generator} 验证生成元。
+(C.13.2) 的断开映射系数是 $(-1)^{k+1}$，允许 $0\le k\le n$；
+(C.13.3) 的面映射系数是 $(-1)^k$，只允许 $0<k<n$。
+\texttt{FloerOrientationLines} 对固定路径类使用 (C.13.5) 的偶结合粘合，
+\texttt{CoherentTrivialization} 是另外给出的乘法相容坐标。
+(C.13.8) 先作断开与逆粘合，再交换中间两因子，
+故生成元系数还需乘 $(-1)^{(n-k-1)|o_{p,q}|}$；
+(C.13.9) 仅作用于第一因子。两式的代数计算分别见
+\texttt{c138\_generator} 和 \texttt{c139\_generator}。
+几何边界同构与代数同构一致仍是第193页 Proposition C.13.2 的任务，
+其中 \texttt{C138Statement} 明确给出待证等式。
+
+\paragraph{符号与几何输入。}
+按第106页取 Morse 指标加标签次数。使用 MC02 的
+\texttt{MorseSpace}、轨迹像与实际面嵌入刻画乘积及面映射。
+\texttt{CoherentMorseOrientation} 表示在上述线中局部常值的定向生成元截面，
+同时满足第56页 (7.2.4)--(7.2.5)。由乘积律施以两点的张量评价并用符号平方为一，得到
+\[
+ \operatorname{sgn}_{\partial}(u\#v)=
+ (-1)^{\mathrm{gr}(p)}\operatorname{sgn}(u)\operatorname{sgn}(v).
+\]
+左边是 $d\omega$ 的评价，要先应用 (C.13.8)。
+按第73页 (7.8.1) 与第109、112页，刚性轨迹的贡献来自点基本类上的评价。
+\texttt{RigidSlice.evaluation} 以去平移后的可逆线性化、行列式比较和空标架给出此评价的模型。
+\texttt{pointRay\_ne} 用行列式标架在体积形式上的值为一证明射线非零。
+几何比较的构造、相干定向的存在和与通常 Morse 定向的一致性仍需后续证明。
+本卡不推断任意线性同构都给出几何符号，也不预设边界计数相消。

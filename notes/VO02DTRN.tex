@@ -1,0 +1,36 @@
+\section*{VO02DTRN：边界限制与法向扩张的相容性}
+\paragraph{出处与范围}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6，定义 4.1.3（第 35 页）要求
+定向层的局部识别与坐标变换相容。定义 A.6.2 和式 (A.6.3)（第 126 页）
+给出边界定向的局部同调解释。此处验证式 (4.4.2) 的边界箭头在同一足迹上
+沿 $I\subseteq J$ 的相容性，按注记 4.4.1（第 39 页）使用偶约定。
+
+\paragraph{证明}
+固定 $x\in\partial X$，以及位于其上的两个相容正则提升 $y,z$。
+以 $e_I,e_J$ 表示原图册的茎识别，以 $b_I,b_J$ 表示边界图册的茎识别。
+令 $L_I$ 表示边界局部同调线的典范传递，$T_I$ 表示对同态后复合
+$L_I$ 的映射，$T_J$ 同理。图卡给出的茎传递是
+$\tau_I=b_I^{-1}T_I e_I$。
+
+忘掉边界子类型数据，三条足迹关系仍成立。由原图册识别的
+\texttt{NormalCompatible} 取法向模型 $c$。
+\texttt{extensionSquare} 用边界上的限制模型 $c_b$ 给出
+$T_J N=N_b T_I$，其中 $N,N_b$ 分别是两图册的法向扩张。
+该交换式使用已证的边界模型限制、切除传递同胚自然性和局部叉积自然性。
+两边的新增法向因子始终放在右侧，张量上的恒等映射为偶，不产生换位符号。
+
+\texttt{CompatibleIdentification.compare} 中的比较是扩张的逆，
+故 $e_J=N e_I$ 和 $b_J=N_b b_I$。于是每个茎向量 $v$ 满足
+\[
+ b_J\tau_I(v)=N_b T_I e_I(v)=T_J N e_I(v)=T_J e_J(v)=b_J\tau_J(v).
+\]
+由 $b_J$ 单射及线性同构的外延性得到 $\tau_I=\tau_J$。
+此论证对给定的两组相容识别成立，不含识别本身存在性的断言。
+
+\paragraph{形式化}
+\texttt{Targets.VO02DTRN} 对应模块
+\texttt{ImplicitAtlas.Impl.Full.GA.BoundaryExact.EdgeNormal} 中的
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.edgeNormal}。
+辅助引理 \texttt{extendIdentification} 和 \texttt{identifyViaEdge}
+分别验证扩张方向的识别公式与单张图卡的传递公式。

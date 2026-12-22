@@ -1,0 +1,43 @@
+\section*{AN01ELB: Relabeling the intersection points}
+Pardon, arXiv:1309.2370v6, p.~104, Definitions 10.3.1(ii),(iv)
+and 10.3.2(v), uses $S_r$ for the labels of the $r$ additional
+intersections. The two ends $x^-,x^+$ retain their order.
+The perturbation is equivariant and is supported away from the nodes
+and markings. This card specifies the action on the source family
+needed to formulate that condition.
+
+\paragraph{Convention.}
+In \texttt{ImplicitAtlas.Specs.Full.AN.Floer.MarkedRelabel},
+\texttt{MarkedRelabelAction} equips a marked family $\pi:C\to B$
+with smooth left actions $b_\sigma$ and $t_\sigma$ on the base
+and total space. Thus $\pi t_\sigma=b_\sigma\pi$ and
+$t_{\sigma\tau}=t_\sigma t_\tau$. For the sections we require
+\[
+ t_\sigma x^\pm(s)=x^\pm(b_\sigma s),\qquad
+ t_\sigma z_i(s)=z_{\sigma i}(b_\sigma s).
+\]
+The fixed end labels allow the base point to move.
+The equations checked in \texttt{Targets.AN01ELB} also specify
+preservation of the smooth locus and vertical tangent spaces.
+The general action interface makes sense for all $r$. The bound
+$r\geq 1$ belongs to the thickening datum.
+
+\paragraph{Consequences.}
+In \texttt{ImplicitAtlas.Impl.Full.AN.Floer.MarkedRelabel.Action},
+the action identities for $\sigma^{-1}\sigma$ and $\sigma\sigma^{-1}$
+give inverse maps. Equivariance of $\pi$ restricts them to the mutually
+inverse continuous maps of \texttt{fibreHomeomorph} between the fibres
+over $s$ and $b_\sigma s$. This also works at nodal fibres.
+Applying $t_{\sigma^{-1}}$ to the equation
+$t_\sigma(c)=z_i(b_\sigma s)$ gives $c=z_{\sigma^{-1}i}(s)$,
+the reverse implication following by relabeling again.
+The map \texttt{verticalMap} restricts the actual derivative
+$Dt_\sigma$ to $\ker D\pi$ and corestricts its range to the transported
+kernel. In \texttt{verticalMap\_j}, equality on each vector gives
+\[
+ (Dt_\sigma)^{\rm vert}_c j_c
+   =j_{t_\sigma(c)} (Dt_\sigma)^{\rm vert}_c
+\]
+on the smooth locus. No complex structure is evaluated at a node.
+The existence, uniqueness or freeness of the action and the construction
+of the universal curve are outside these statements.

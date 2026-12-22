@@ -1,0 +1,35 @@
+\section*{FA02DSF: Locating the inner face in a decomposition}
+The target \texttt{Targets.FA02DSF} uses
+\texttt{ImplicitAtlas.Full.FA.FlowFactors.Coarsens.inner\_face\_slot}
+from \texttt{ImplicitAtlas.Impl.Full.FA.InnerFaceSlot}.
+We follow J.~Pardon, arXiv:1309.2370v6, pp.~53--54, Definitions
+7.1.3, 7.1.4 and 7.1.7, especially (7.1.2)--(7.1.6).
+
+Let $a\to b$ insert one vertex without removing any breakpoints.
+The embedding of breakpoint indices is strictly increasing between two
+equal finite ordinals, hence is the identity after transport.
+The embedding of chain indices omits a vertex $r$ by cardinality.
+Factoring through the order-preserving skip of $r$ again gives an
+endomorphism of a finite ordinal, hence the identity. Thus the embedding
+sends $x<r$ to $x$ and $x\ge r$ to $x+1$.
+Every breakpoint $B_i$ in $b$ belongs to the image, so $B_i\ne r$.
+The two extreme breakpoints correspond under the embedding, which yields
+$0<r<\ell_b$.
+
+The lemma \texttt{gap\_slot} proves that exactly one index $i$ satisfies
+$B_i<r<B_{i+1}$. Without such an index, induction starting from $B_0=0$
+would keep every breakpoint below $r$, contradicting $B_m=\ell_b$.
+Monotonicity makes two such open intervals disjoint even if some
+breakpoints coincide.
+
+The comparison \texttt{slot\_compare} refines the argument of
+\texttt{FaceStepFactors.face\_factor} (the theorem \texttt{face\_factor}
+in the same namespace) by fixing the global skip before comparing factors.
+In the distinguished interval put $k=r-B_i$. Then
+$0<k<B_{i+1}-B_i$. Skipping $k$ locally and then using the new interval
+embedding gives exactly the old embedding, vertex by vertex. Composition
+of faces and equality of the transported endpoint labels give the required
+\texttt{FaceDatum}. On all other intervals the shift is uniform, so the
+factor triples agree unchanged, including zero-dimensional ones. The
+location is obtained from the chain map itself, even when two faces
+of the simplex agree. No tensor operations or coherence claims are needed.

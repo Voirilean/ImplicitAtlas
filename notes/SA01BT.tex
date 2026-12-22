@@ -1,0 +1,67 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{SA01BT: 对列取直和的总微分与总复形}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+依据 Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6），附录 A.9.1：
+\begin{itemize}
+ \item \textbf{Def.~A.9.3} 与公式 \textbf{(A.9.2)}（p.~131）：
+ \[
+  \check C^\bullet(X;F^\bullet)\;:=\;\varinjlim_{\{U_x\}}\ \bigoplus_{p\ge 0}\ \prod_{\substack{S\subseteq X\\|S|=p+1}} F^{\bullet-p}\Big(\bigcap_{x\in S}U_x\Big),
+ \]
+ 带标准 Čech 微分，加上 $F^\bullet$ 的内部微分。
+ \item \textbf{Def.~A.9.2} 与 (A.9.1)（p.~130）：层的情形，同样的直和--乘积结构。参照 \textbf{Def.~A.4.10}（主线 \texttt{ImplicitAtlas.CechTotal}）。
+\end{itemize}
+本卡只处理对固定覆盖取直极限之前的复形；极限与覆盖的细化不在本卡。注意原文是 $\bigoplus_{p}\prod_{|S|=p+1}$：对 $p$ 取\textbf{直和}，对子集取\textbf{乘积}。
+
+\section{Lean 声明}
+
+文件 \texttt{src/ImplicitAtlas/Specs/Full/SA/FaceTotal.lean}，命名空间 \texttt{ImplicitAtlas.Full.SA.FaceSystem}，导入 \texttt{ImplicitAtlas.Impl.Full.SA.FaceHorizontal}。对任意交换环 $R$ 与任意线序类型 $I$（可无限或空），不要求 $2$ 可逆，不加拓扑假设。
+
+\begin{definition}
+\begin{align*}
+ \texttt{Cochains}\ q &:= \bigoplus_{p\in\mathbb N}\texttt{Column}\ p\ (q-p),\\
+ \texttt{cechDOn}\ q\ p\ (x) &:= \texttt{lof}_{p+1}\big(\texttt{hStep}\ p\ e\ x\big)+\texttt{lof}_{p}\big(\texttt{vertical}\ p\ (q-p)\ (q+1-p)\ x\big),\\
+ \texttt{cechD}\ q &:= \texttt{DirectSum.toModule}\ (\texttt{cechDOn}\ q),\\
+ \texttt{total} &:= \texttt{CochainComplex.of}\ (q\mapsto \texttt{ModuleCat.of}\ R\ (\texttt{Cochains}\ q))\ (q\mapsto\texttt{ModuleCat.ofHom}(\texttt{cechD}\ q))\ \cdots
+\end{align*}
+其中 $e\colon q-p=q+1-(p+1)$ 是内部次数的等式，\texttt{hStep} 是沿此等式传输的 \texttt{horizontal}，\texttt{vertical} 是乘以 $(-1)^p$ 的内部微分（SA01B 的 \texttt{FaceColumns}）。
+\end{definition}
+
+\paragraph{已证的陈述。}
+\begin{itemize}
+ \item \texttt{cechD\_lof}：$\texttt{cechD}\,q\,(\texttt{lof}_p\,x)=\texttt{lof}_{p+1}(\texttt{hStep}\,p\,e\,x)+\texttt{lof}_p(\texttt{vertical}\,p\,(q-p)\,(q+1-p)\,x)$（目标文件逐字核对）。
+ \item \texttt{hStep\_hStep}：沿传输的 Čech 步骤两次为零，由 SA01BH 的 \texttt{horizontal\_sq} 经 \texttt{subst} 得到。
+ \item \texttt{cechD\_sq}：$\texttt{cechD}\,(q+1)\circ\texttt{cechD}\,q=0$。对 $p$ 号列上的生成元展开，按 $\texttt{lof}_{p+2}$、$\texttt{lof}_{p+1}$、$\texttt{lof}_p$ 三个位置分组：位置 $p+2$ 是 \texttt{hStep\_hStep}（即 \texttt{horizontal\_sq}），位置 $p+1$ 是 \texttt{mixed\_hStep}（水平与内部微分反交换，已含次数传输），位置 $p$ 是 \texttt{vertical\_sq}。直和上的一般元素由 \texttt{DirectSum.induction\_on} 归结为生成元。
+ \item \texttt{total}：由 \texttt{CochainComplex.of} 构造。\texttt{total\_X}：$\texttt{total}.X\,q=\texttt{ModuleCat.of}\,R\,(\bigoplus_p\texttt{Column}\,p\,(q-p))$（\texttt{rfl}）；\texttt{total\_d}：$\texttt{total}.d\,q\,(q+1)=\texttt{ModuleCat.ofHom}(\texttt{cechD}\,q)$。由此 \texttt{total.X q} 定义上就是对应的 \texttt{ModuleCat.of}，逐列映射可以直接作用。
+\end{itemize}
+
+符号约定：与主线 \texttt{CechTotal} 的符号一致，总微分 $=$ Čech 微分 $+ (-1)^p\cdot$ 内部微分，其中 $(-1)^p$ 由 \texttt{vertical} 承载；各列内部次数 $q-p$ 使得 \texttt{hStep} 的传输等式 $q-p=q+1-(p+1)$ 成立。
+
+\section{假设与边界}
+
+\begin{itemize}
+ \item 定义里没有任何假设；没有把待证结论放进结构字段，也没有替换对象。
+ \item 没有有限性：不要求 $I$ 有限，不要求 $2$ 可除，$p$ 方向是直和（\texttt{DirectSum}）而非积。
+ \item 本卡不含对覆盖的直极限、Čech 上同调的计算与下游的拟同构（见 SA01B 及其后继）。
+\end{itemize}
+
+\section{衔接}
+
+\begin{itemize}
+ \item 上游：SA01B（\texttt{FaceColumns}：\texttt{FaceSystem}、\texttt{Column}、\texttt{horizontal}、\texttt{hStep}、\texttt{vertical}、\texttt{vertical\_sq}、\texttt{mixed}、\texttt{mixed\_hStep}）与 SA01BH（\texttt{FaceHorizontal}：\texttt{horizontal\_sq}）。
+ \item 下游：SA01B 汇点把 \texttt{FaceSystem.total} 作为固定覆盖上的 Čech 总复形使用，并对其作逐列映射（\texttt{total\_X} 的 \texttt{rfl} 保证可以直接作用于 \texttt{DirectSum.lof}）。
+\end{itemize}
+\end{document}

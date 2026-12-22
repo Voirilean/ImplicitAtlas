@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\newcommand{\Lean}[1]{\texttt{#\detokenize{#1}}}
+
+\title{GA01: Covering groups and real obstruction representations\\
+\large Pardon, \emph{Implicit atlases and virtual fundamental cycles}
+(arXiv:1309.2370v6), Definition 3.1.1 (i)--(ii) and Convention 4.0.1}
+\author{Card \texttt{GA01} (kind \texttt{SPEC}), project \texttt{implicit-atlas}\\
+Module \texttt{src/ImplicitAtlas/Specs/Full/GA/Labels.lean}}
+\date{2026-12-21}
+
+\begin{document}
+\maketitle
+
+\section{Location in the paper}
+
+\begin{itemize}
+  \item \textbf{p.~31, Definition 3.1.1 (Implicit atlas), item (i) (Covering groups).}
+  ``A finite group $\Gamma_\alpha$ for all $\alpha\in A$ (let
+  $\Gamma_I:=\prod_{\alpha\in I}\Gamma_\alpha$).''
+  \item \textbf{p.~31, Definition 3.1.1, item (ii) (Obstruction spaces).}
+  ``A finitely generated $\mathbb R[\Gamma_\alpha]$-module $E_\alpha$ for all $\alpha\in A$
+  (let $E_I:=\bigoplus_{\alpha\in I}E_\alpha$).''
+  \item \textbf{p.~33, Convention 4.0.1.} ``In this section, we work over a fixed ground ring
+  $R$, and everything takes place in the category of $R$-modules. We restrict to implicit
+  atlases $\mathcal A$ for which $\#\Gamma_\alpha$ is invertible in $R$ for all
+  $\alpha\in A$.''
+\end{itemize}
+
+The remaining items of Definition 3.1.1 (thickenings $X_I$, Kuranishi maps $s_\alpha$,
+footprints, the regular locus and the compatibility/transversality axioms, pp.~31--32) and
+Definition 3.2.1 (boundary, p.~33) belong to cards GA02--GA04; the virtual cochain complexes of
+\S4 that are built under Convention 4.0.1 belong to the VA cards. This card fixes only the
+algebraic data attached to the index set.
+
+The index set $A$ of the paper is the arbitrary type $\iota$ of Lean; only the sets
+$I:\mathrm{Finset}\;\iota$ are finite, as in the paper (which takes finite subsets $I\subseteq A$).
+
+\section{Definitions (Lean namespace \texttt{ImplicitAtlas.Full.GA})}
+
+\begin{itemize}
+  \item \textbf{Structure \Lean{Labels ι}} (Pardon 3.1.1 (i)--(ii)). For every index
+  $a:\iota$:
+  \begin{itemize}
+    \item a finite group \Lean{Γ a : Type u} with \Lean{group : ∀ a, Group (Γ a)} and
+    \Lean{finiteGroup : ∀ a, Fintype (Γ a)} as fields (Pardon's $\Gamma_\alpha$; the group
+    order is $\#\Gamma_\alpha$ = \Lean{Fintype.card (L.Γ a)});
+    \item a finite-dimensional real normed space \Lean{E a : Type v}
+    (\Lean{NormedAddCommGroup}, \Lean{NormedSpace ℝ}, \Lean{FiniteDimensional ℝ}) -- Pardon's
+    finitely generated $\mathbb R[\Gamma_\alpha]$-module $E_\alpha$. The norm only endows
+    $E_\alpha$ with the canonical topology of a finite-dimensional real vector space (all
+    norms on such a space are equivalent); no basis and no orientation are part of the data;
+    \item a continuous linear representation \Lean{ρ a : Γ a →* (E a →L[ℝ] E a)}. Since
+    $\Gamma_a$ is finite (discrete), this is exactly a finitely generated
+    $\mathbb R[\Gamma_a]$-module. The action is \emph{not} required to preserve any
+    orientation (card description: ``不要求作用保定向'').
+  \end{itemize}
+  \item \Lean{Labels.dim L a := Module.finrank ℝ (L.E a)} (dimension $\dim E_\alpha$) and
+  \Lean{dimE L I := ∑ a ∈ I, L.dim a} ($\dim E_I$).
+  \item \textbf{Coordinate model of the product and the finite direct sum.}
+  \Lean{Gamma L I := (a : ↥I) → L.Γ a.val} is $\Gamma_I=\prod_{a\in I}\Gamma_a$ and
+  \Lean{E L I := (a : ↥I) → L.E a.val} is $E_I=\bigoplus_{a\in I}E_a$. Over a finite index
+  set the direct sum and the product coincide, so the function space is the finite direct
+  sum; this is made precise by the statement \Lean{EDirectSum} below. The induced structures
+  (product group, normed space, module, finite dimensionality) are the canonical \Lean{Pi}
+  instances.
+  \item \textbf{Group operations and continuous linear action.} \Lean{rhoI L I : Gamma L I →* (E L I →L[ℝ] E L I)}
+  is the diagonal action $ (g\cdot e)_a := \rho_a(g_a)(e_a)$; \Lean{obsAction L I g e a := L.ρ a.val (g a) (e a)}
+  is its $a$-th coordinate and \Lean{rhoI_apply} says that the two agree definitionally.
+  \item \textbf{Restriction, complement and extension} (for \Lean{h : I ⊆ J}):
+  \begin{itemize}
+    \item \Lean{gammaRes L h : Gamma L J →* Gamma L I}, \Lean{gammaRes L h g a = g ⟨a.val, h a.property⟩}
+    (projection $\Gamma_J\twoheadrightarrow\Gamma_I$);
+    \item \Lean{gammaCompl L h g : Gamma L (J \ I)} (projection onto the complement);
+    \item \Lean{gammaExtend L h g : Gamma L J} extends $g\in\Gamma_I$ by the unit on
+    $J\setminus I$;
+    \item \Lean{eRes L h : E L J →L[ℝ] E L I}, \Lean{eCompl L h}, \Lean{eExtend L h} (extension
+    by $0$): the linear analogues.
+  \end{itemize}
+  \item \textbf{Convention 4.0.1 as a separate condition.}
+  \Lean{UnitsAt L R : Prop := ∀ a : ι, IsUnit ((@Fintype.card (L.Γ a) (L.finiteGroup a) : ℕ) : R)}
+  for a commutative ring $R$. It is deliberately \emph{not} a field of \Lean{Labels}: the
+  representation data of the atlas are real (hence defined over the integers as well), so the
+  geometric orientation data of \S4.1 is retained independently of the coefficient ring, and
+  the invertibility of the group orders is imposed only where the paper imposes it (\S4).
+\end{itemize}
+
+\section{Statements (stated as propositions, not proved here)}
+
+\begin{itemize}
+  \item \Lean{cardGamma L I} : $\#\Gamma_I=\prod_{a\in I}\#\Gamma_a$ (product order; needs
+  \Lean{DecidableEq ι} to make \Lean{Gamma L I} a \Lean{Fintype}).
+  \item \Lean{unitsAtGamma L I R} : \Lean{UnitsAt L R → IsUnit ((Fintype.card (Gamma L I) : ℕ) : R)}
+  (Convention 4.0.1 passes to product groups).
+  \item \Lean{gammaSplit L h} : there is a group isomorphism
+  $\Gamma_J\cong\Gamma_I\times\Gamma_{J\setminus I}$ carrying $g$ to
+  $(\mathrm{gammaRes}\,g,\mathrm{gammaCompl}\,g)$ (block decomposition).
+  \item \Lean{gammaExtendRes L h} : \Lean{gammaRes L h (gammaExtend L h g) = g}.
+  \item \Lean{eRes_equivariant L h} : \Lean{eRes L h (rhoI L J g e) = rhoI L I (gammaRes L h g) (eRes L h e)}
+  (restriction is equivariant).
+  \item \Lean{eSplit L h} : linear isomorphism $E_J\cong E_I\times E_{J\setminus I}$ through
+  \Lean{eRes} and \Lean{eCompl}.
+  \item \Lean{dimEDecomposition L I} : \Lean{Module.finrank ℝ (E L I) = dimE L I}.
+  \item \Lean{EDirectSum L I} : for every \Lean{e : E L I},
+  \Lean{∑ a ∈ I.attach, eExtend L (Finset.singleton_subset_iff.mpr a.property) (eRes L (Finset.singleton_subset_iff.mpr a.property) e) = e};
+  this is the coordinate decomposition expressing that \Lean{E I} is the finite direct sum of the
+  spaces \Lean{E a}, \Lean{a ∈ I} (for a finite index set the function space \Lean{↥I → E a} is
+  canonically the direct sum).
+  (the function space is the finite direct sum).
+  \item \Lean{coordinateModel L a} : \Lean{Nonempty (L.E a ≃ₗ[ℝ] VFC.Rn (L.dim a))} -- the
+  coordinate model $\mathbb R^{\dim E_a}$.
+\end{itemize}
+
+\section{Dependencies and interface with other modules}
+
+\begin{itemize}
+  \item \texttt{import Mathlib} and \texttt{import VirtualFundamentalClass.Specs.BundleOrientation}
+  for the model space \Lean{VFC.Rn d = EuclideanSpace ℝ (Fin d)} fixed by card D01 of the
+  upstream project \texttt{virtual-fundamental-class} (pinned revision 212). Real bases enter
+  only through this coordinate model (``实基只用于坐标'').
+  \item Downstream cards import \Lean{ImplicitAtlas.Specs.Full.GA.Labels}: GA02 (thickenings
+  $X_I$ as $\Gamma_I$-spaces with Kuranishi maps $s_\alpha:X_I\to E_\alpha$) uses
+  \Lean{Gamma}, \Lean{E}, \Lean{rhoI}, \Lean{eRes}, \Lean{gammaRes}, \Lean{gammaExtend};
+  GA05 (restriction to sub-atlases) uses \Lean{gammaRes}/\Lean{gammaCompl} and the splittings;
+  GA06 (orientation lines and stabiliser actions) uses \Lean{ρ} as a continuous linear
+  representation on a finite-dimensional real space (its determinant sign is \emph{not}
+  restricted to be positive); the VA cards impose \Lean{UnitsAt L R} exactly as in
+  Convention 4.0.1 and use \Lean{cardGamma}/\Lean{unitsAtGamma}.
+  \item The target file \texttt{src/Targets/GA01.lean} checks definitional unfoldings:
+  \lean{dimE}, \lean{obsAction}, \lean{gammaRes} and \lean{UnitsAt} reduce by \lean{rfl}/\lean{Iff.rfl}.
+\end{itemize}
+
+\end{document}

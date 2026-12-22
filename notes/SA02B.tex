@@ -1,0 +1,45 @@
+\section{The product model for the derived inverse limit}
+\label{sec:SA02B}
+For \texttt{Targets.SA02B} we use Pardon, Appendix A.9.2,
+Definition A.9.5, equation (A.9.3), p.~131.  Let $R$ be a commutative
+ring and $F$ an inverse system of cochain complexes of $R$-modules on a
+preorder $I$, with transition maps $u_{ab}:F_b\to F_a$ for $a\le b$.
+For every integer $n$ the underlying module is
+\[
+  T^n=\prod_{q\ge 0}\prod_{\sigma:[q]\to I}
+         F_{\sigma(0)}^{n-q}.
+\]
+Here $[q]=\{0,\ldots,q\}$ and $\sigma$ is order preserving. This
+includes chains with repeated vertices. There is no finite support
+condition on either index. In \texttt{ImplicitAtlas.Specs.Full.SA.ChainProductTotal},
+\texttt{derivedLimit} has precisely these modules and
+\texttt{limitCoordinates} is the identity in the indicated coordinates.
+
+Write $\partial_k\sigma$ for the chain obtained by omitting position $k$.
+In \texttt{ImplicitAtlas.Impl.Full.SA.ChainProductTotal.Columns},
+\texttt{mono\_succAbove} ensures that this is again a chain.
+The horizontal operator on the column of degree $q$ is
+\[
+ (H x)_{q+1,\sigma}=\sum_{k=0}^{q+1}(-1)^k
+ u_{\sigma(0),(\partial_k\sigma)(0)}\,x_{q,\partial_k\sigma}.
+\]
+For $k=0$ the coefficient map goes from the second vertex to the
+first. For every other $k$ it is the identity by the unit law.
+The component $(Hx)_{0,\sigma}$ vanishes.
+Two deletions at positions $a$ then $b$ with $b<a$ omit the same
+positions as deletions at $b$ then $a-1$. The two coefficient maps
+agree by composition of the inverse transitions. Their signs are
+opposite. The fixed-point-free involution \texttt{barPairInv} on
+positions pairs all terms even when the labels coincide. This proves
+\texttt{horizontal\_sq} without dividing by two.
+
+The internal operator $V$ is $(-1)^q d_{F_{\sigma(0)}}$ in column $q$.
+It squares to zero and anticommutes with $H$ since the transitions
+are chain maps and consecutive columns carry opposite signs.
+In \texttt{ChainProductTotal.Total}, \texttt{totalD\_sq} combines
+these three identities on products, using only the current and
+preceding columns at each output. Transport along
+$n-q=(n+1)-(q+1)$ accounts for the degree shifts in
+\texttt{derivedLimit\_d\_succ} and \texttt{derivedLimit\_d\_zero}.
+This construction does not address cofinality or invariance under
+levelwise quasi-isomorphisms.

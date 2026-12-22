@@ -1,0 +1,50 @@
+\section*{AN01E --- Input to the local Hamiltonian Floer model}
+The declaration checked in \texttt{Targets.AN01E} is
+\texttt{ImplicitAtlas.Full.AN.FloerLocalInput} in
+\texttt{ImplicitAtlas.Specs.Full.AN.FloerData}.
+We follow Pardon, arXiv:1309.2370v6, Appendix C.1, pp.~164--169,
+Definitions 10.1.3--4 and the two cases of Propositions 10.3.3 and 10.6.2.
+
+\paragraph{Fixed choices.}
+The tree of normalized spheres carries the $A_0^i$ and the labels at the
+punctures.  Over this tree, the path $\ell_0$ and Hamiltonian simplex
+$\sigma$ fix the types of the intermediate orbits of the smooth finite-energy
+building $u_0$.  Its actual orbit family indexes the fit to the stratum.
+The intersection indices $(\beta,a)$ are reindexed by
+$1,\ldots,\sum_\beta r_\beta$.  The face collar in the slices thickens
+$D_\beta\setminus\partial^{\rm ess}D_\beta$ before this reindexing.
+The lemma \texttt{mark\_origin} recovers the product incidence.  Transversality
+there is supplied by \texttt{FloerIntersections.isTransverse}.
+The two further slices in $M$ are disjoint.  One uses $du_0$ against the
+codimension two slice $D$, the other uses the $s$ derivative against $H$.
+
+\paragraph{Parameters and sections.}
+The coordinates $z=(\alpha_{\rm bubble},\alpha_{\rm main},y,x)$
+are restricted to the relative neighborhood given by the intersection of
+the summand domains.  This is a neighborhood by finite intersection
+(\texttt{lambdaDomain\_near}), also for an empty index set.
+\texttt{Parameters} adds the long neck condition and $w_i$ in the
+restricted transverse slices. \texttt{forced\_zero} fixes the separators of
+the stratum. \texttt{IsTrajectory} uses the glued-axis ODE with prescribed
+slice projections. At the origin it holds for $\ell_0$ by
+\texttt{origin\_trajectory}, and \texttt{cylinder\_origin} recovers $A_0$.
+The marked identifications in the perturbation include the central maps
+$\phi_0^\beta$ and use the contraction to the stabilized subcurve when
+required. Each term is pulled back by the vertical differential, extended
+by zero outside the block, and lifted to the normalization.
+The first projection of the tensor pair $(\eta(v),\eta(j_yv))$
+gives the real form.  Linearity and finite summation give
+\texttt{lambdaForm\_sum}; each lift vanishes over the ends and necks,
+hence so does the sum by \texttt{lambdaForm\_ends}.
+
+\paragraph{Equation.}
+With $Z=\exp(s+it)$ and Hamiltonian time in turns,
+$d\tau=\operatorname{Im}(dZ/Z)/(2\pi)$.
+We use the projection of the full sum
+$du+2d\tau\otimes X_H+\lambda(e)$ as in (C.1.1).
+The two complex structures square to minus the identity and the sum
+is odd in the tangent vector, giving \texttt{residual\_antilinear}.
+\texttt{BaseEquation} tests its vanishing at the base choices on every
+punctured branch. Joint smoothness of the perturbation and the base equation
+are explicit propositions. No existence, compactness, regularity, Fredholm
+or local moduli space theorem is proved or imposed here.

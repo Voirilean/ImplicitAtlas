@@ -1,0 +1,184 @@
+% Card MC02A (SPEC, implicit-atlas) — notes/MC02A.tex
+% File: src/ImplicitAtlas/Specs/Full/MC/BrokenGradientLines.lean
+% Paper: Pardon, "Implicit atlas", arXiv:1309.2370v6, p. 106–107, Definition 10.5.1;
+%        Proposition 10.5.2; Wehrheim [Weh12, Remark 2.1 (iii), Theorem 2.3].
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\M}{M}
+\newcommand{\traj}{\mathrm{MorseTrajectory}}
+\newcommand{\iso}{\mathrm{TrajectoryIso}}
+\title{MC02A: Broken gradient trajectories \\ (Pardon v6, Definition 10.5.1)}
+\date{2026-12-22}
+\begin{document}
+\maketitle
+
+\section*{Scope and dependencies}
+Module \lean{ImplicitAtlas.Full.MC.BrokenGradientLines} (namespace \lean{ImplicitAtlas.Full.MC}),
+namespace prefix \lean{MC}. It is the first of the three SPEC sub-cards of MC02 and is the
+base of MC02B (\lean{BrokenLineTopology.lean}) and MC02C (\lean{WehrheimStatements.lean});
+the parent card only re-exports the three sub-files.
+
+Imports (no reverse import of \lean{Targets}):
+\begin{itemize}
+\item \lean{Mathlib};
+\item \lean{ImplicitAtlas.Specs.Full.MC.MorseSmale} (MC01): the closed symplectic manifold
+  $\M = $ \lean{GW.ClosedSymplectic E X} over the modelled space $X$, the compatible almost
+  complex structure \lean{J : CompatibleJ M}, the Morse data \lean{criticalLocus E f},
+  \lean{IsMorse E f}, and the flow equation \lean{descentLine J f u} (negative gradient
+  line of $f$ for the metric $\omega(\cdot,J\cdot)$, Pardon (10.2.1));
+\item \lean{ImplicitAtlas.Specs.Full.AN.Floer.MorseSimplex} (AN): the simplex
+  \lean{AN.FloerSimplex n} with vertices \lean{AN.FloerSimplex.vertex : Fin (n+1) -> FloerSimplex n},
+  the prescribed velocity (10.1.2), and the broken flow line
+  \lean{AN.FloerMorsePath n k} on $\Delta^n$.
+\end{itemize}
+The two ``Iff.rfl-level'' predicates \lean{lineEnds} and \lean{simultaneousShift} that the
+parent target unfolds by \lean{Iff.rfl} live in this file (the parent re-exports them).
+
+\section*{Paper text (Pardon v6, p. 106, Definition 10.5.1)}
+\emph{Let $\sigma\in *$ be the $n$-simplex and $p,q\in P=\mathrm{crit}(H)\times\pi$. A Morse
+trajectory of type $(\sigma,p,q)$ is a triple $(k,\ell,u)$ where: (i) $k\ge 1$ is a positive
+integer; (ii) $\ell:\coprod_{i=1}^k\RR\to\Delta^n$ is a broken Morse flow line from vertex $0$ to
+vertex $n$; constant flow lines are allowed ($v_i=v_{i+1}$); (iii) $u:\coprod_{i=1}^k\RR\to\M$ is a
+broken Morse flow line from $p$ to $q$; constant flow lines are allowed; (iv) the $\pi$-components
+of $p$ and $q$ agree. An isomorphism $\iota:(k,\ell,u)\to(k',\ell',u')$ is an isomorphism
+$\coprod_{i=1}^k\RR\to\coprod_{i=1}^{k'}\RR$ acting by translation on each factor and respecting
+the ordering of the terms (so $k=k'$) with $u=u'\circ\iota$ and $\ell=\ell'\circ\iota$. A Morse
+trajectory is \emph{stable} iff its automorphism group is finite.}
+
+\section*{Definitions and quantifiers}
+
+\subsection*{Ends of a line and simultaneous translation}
+\begin{align*}
+\lean{lineEnds}\ (u:\RR\to M)\ (p\ q:M) :\Prop
+&:\iff \lean{Tendsto}\ u\ \lean{atBot}\ (\mathcal N p)\ \land\ \lean{Tendsto}\ u\ \lean{atTop}\ (\mathcal N q),\\
+\lean{simultaneousShift}\ (l\ l':\RR\to P)\ (u\ u':\RR\to M) :\Prop
+&:\iff \exists a:\RR,\ \forall t:\RR,\ l\,t=l'(t+a)\ \land\ u\,t=u'(t+a).
+\end{align*}
+\lean{lineEnds} is the limit condition of an unbroken piece: it converges to $p$ as $t\to-\infty$
+and to $q$ as $t\to+\infty$ (any topological space $M$; no metric is used).
+\lean{simultaneousShift} $l\,l'\,u\,u'$ says that the pair $(l,u):\RR\to P\times M$ is a common
+translate of $(l',u')$: \emph{one} real number $a$ shifts both components. This is exactly the
+action of a translation of one factor of $\coprod\RR$ on both $\ell$ and $u$ (Definition 10.5.1,
+$u=u'\circ\iota$, $\ell=\ell'\circ\iota$). Both definitions are required verbatim by the parent
+target (\lean{Iff.rfl}), hence they are kept as plain definitions.
+
+\subsection*{The structure \lean{MorseTrajectory J f n Λ}}
+For $\M:$ \lean{GW.ClosedSymplectic E X}, \lean{J : CompatibleJ M}, $f:X\to\RR$, $n:\NN$ and a
+label type $\Lambda$ (standing for $\pi$), \lean{MorseTrajectory J f n Λ} is the structure with
+fields (paper items in brackets):
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Lean field & type / statement & Def.\ 10.5.1 \\
+\hline
+\lean{k} & $\NN$ & \\
+\lean{positive} & $0<k$ & (i) $k\ge1$ \\
+\lean{line} & \lean{AN.FloerMorsePath n k} & (ii) $\ell$ broken flow line $0\to n$ \\
+\lean{u} & \lean{Fin k -> (RR -> X)} & (iii) pieces $u_1,\dots,u_k$ \\
+\lean{crit} & \lean{Fin (k+1) -> X} & (iii) the break points $p_0,\dots,p_k$ \\
+\lean{critLocus} & $\forall i,\ \lean{crit}\ i\in\lean{criticalLocus\ E\ f}$ & (iii) they are critical points \\
+\lean{flow} & $\forall i,\ \lean{descentLine\ J\ f\ (u\ i)}$ & (iii) each piece is a flow line \\
+\lean{ends} & $\forall i:\lean{Fin\ k},\ \lean{lineEnds\ (u\ i)\ (crit\ i.castSucc)\ (crit\ i.succ)}$ & (iii) from $p_i$ to $p_{i+1}$ \\
+\lean{labelFrom}, \lean{labelTo} & $\Lambda$ & the $\pi$-components of $p$, $q$ \\
+\lean{label\_agree} & $\lean{labelFrom}=\lean{labelTo}$ & (iv) \\
+\hline
+\end{tabular}
+\end{center}
+Here \lean{AN.FloerMorsePath n k} already contains \lean{positive : 0 < k}, a monotone vertex
+sequence \lean{vertex : Fin (k+1) -> Fin (n+1)} with \lean{vertex 0 = 0} and
+\lean{vertex (Fin.last k) = Fin.last n} (so constant pieces $v_i=v_{i+1}$ are allowed, as the paper
+requires), smooth pieces \lean{line : Fin k -> RR -> FloerSimplex n} solving the prescribed
+equation (10.1.2), and the one-sided limits at the vertices. The $X$-component is a broken
+negative gradient line of $f$ (\lean{descentLine}, MC01) whose consecutive pieces have matching
+limits \lean{crit i} (all critical, \lean{critLocus}); constant pieces ($u_i\equiv p_i=p_{i+1}$)
+are \emph{not} excluded, as in the paper. The points of $P=\mathrm{crit}(H)\times\pi$ are
+reconstructed as \lean{MorseTrajectory.source σ = (σ.crit ⟨0, _⟩, σ.labelFrom)} and
+\lean{MorseTrajectory.target σ = (σ.crit (Fin.last σ.k), σ.labelTo)}; the type $(\sigma_n,p,q)$ of
+the trajectory is $(n,\lean{source}\ \sigma,\lean{target}\ \sigma)$. Nothing from
+Proposition~10.5.2 (compactness, manifold structure, exclusion of constant pieces) enters the
+structure.
+
+\subsection*{Isomorphisms}
+\[
+\lean{TrajectoryIso}\ \sigma\ \tau :\iff
+\exists\ \lean{hk}:\sigma.k=\tau.k,\ \forall i:\lean{Fin\ \sigma.k},\
+\lean{simultaneousShift}\ (\sigma.\lean{line}.\lean{line}\ i)\ (\tau.\lean{line}.\lean{line}\ (\lean{Fin.cast\ hk}\ i))\
+(\sigma.u\ i)\ (\tau.u\ (\lean{Fin.cast\ hk}\ i)).
+\]
+This is Definition 10.5.1's $\iota$: $k=k'$, the $i$-th factor is mapped to the $i$-th factor
+(\lean{Fin.cast hk}, ``respecting the ordering''; no permutation), by a translation $a_i$ (one
+existential per piece, inside \lean{simultaneousShift}), acting simultaneously on $\ell$ and $u$.
+\begin{itemize}
+\item \lean{TrajectoryIso.refl}, \lean{.symm}, \lean{.trans}: translations $0$, $-a_i$, $a_i+a'_i$;
+  instance \lean{trajectoryIsoEquivalence} : \lean{Equivalence (TrajectoryIso)} (used by MC02B
+  for the Setoid / \lean{Quotient}); \lean{TrajectoryIso.k\_eq} is the first projection.
+\item \lean{TrajectoryIso.crit} and \lean{TrajectoryIso.vertex}: an isomorphism transports the
+  critical points (\lean{crit}) and the vertices (\lean{line.vertex}) of $\sigma$ to those of $\tau$.
+  Proof: the shift of a piece does not change its limits (\lean{tendsto\_shift\_atBot},
+  \lean{tendsto\_shift\_atTop}, proved from \lean{tendsto\_add\_const\_atBot'/atTop'} and
+  \lean{Filter.Tendsto.comp}); two limits in a Hausdorff space coincide (\lean{M.hausdorff} from
+  \lean{GW.ClosedSymplectic}, i.e.\ \lean{tendsto\_nhds\_unique}); for the vertices one also uses
+  that the vertices of $\Delta^n$ are pairwise distinct (\lean{FloerSimplex\_vertex\_injective},
+  proved by evaluating \lean{AN.FloerSimplex.vertex} at the coordinate $n-v-1$). The cases
+  $i=\lean{Fin.last}$ and $i=\lean{castSucc}$ are handled separately
+  (\lean{.crit\_last}, \lean{.crit\_castSucc}, \lean{.vertex\_last}, \lean{.vertex\_castSucc})
+  and combined by \lean{Fin.lastCases}; \lean{MorseTrajectory.lastPiece} (with
+  \lean{lastPiece\_succ : σ.lastPiece.succ = Fin.last σ.k}) is the piece ending at $p_k$.
+\item \lean{lineEnds\_shift}: \lean{lineEnds (fun t => u (t+a)) p q <-> lineEnds u p q}; the
+  asymptotic conditions are translation invariant, so the pieces of isomorphic trajectories have
+  the same end points.
+\end{itemize}
+
+\subsection*{Stability}
+\begin{align*}
+\lean{MorseTrajectory.automorphisms}\ \sigma &:= \{a:\lean{Fin\ \sigma.k}\to\RR\mid
+\forall i\ t,\ \sigma.\lean{line}.\lean{line}\ i\ t=\sigma.\lean{line}.\lean{line}\ i\ (t+a\ i)\ \land\
+\sigma.u\ i\ t=\sigma.u\ i\ (t+a\ i)\},\\
+\lean{Stable}\ \sigma &:= (\sigma.\lean{automorphisms}).\lean{Finite},\\
+\lean{ConstantPiece}\ \sigma\ i &:\iff \exists x:X\times\lean{AN.FloerSimplex\ n},\ \forall t,\
+(\sigma.u\ i\ t,\ \sigma.\lean{line}.\lean{line}\ i\ t)=x .
+\end{align*}
+\lean{automorphisms} is the group of self-isomorphisms of Definition 10.5.1 realised as the set of
+translation vectors fixed by $\sigma$ (for $k=k'$ the order-respecting isomorphisms of
+$\coprod_{i=1}^k\RR$ are exactly the tuples $a=(a_i)$), and \lean{Stable} is finiteness of this set,
+verbatim from the paper. \lean{ConstantPiece} says that the $i$-th piece of the trajectory in
+$\M\times\Delta^n$ is a constant flow line (both components constant).
+\begin{itemize}
+\item \lean{not\_stable\_of\_constantPiece}: if piece $i$ is constant then
+  $c\mapsto(c\text{ at }i,\ 0\text{ elsewhere})$ is an injective map $\RR\to\sigma.\lean{automorphisms}$
+  (\lean{Set.infinite\_range\_of\_injective}), so $\sigma$ is not stable. This is the easy half of
+  ``stable $\iff$ no constant piece'' (Wehrheim, Remark 2.1 (iii): flow lines are in one-to-one
+  correspondence with their images except for constant trajectories).
+\item \lean{StabilityStatement J f n Λ : Prop} $:=$
+  \lean{IsMorse E f -> forall σ, Stable σ <-> forall i, ¬ ConstantPiece σ i}.
+  It is a \emph{statement} (unproved here, to be proved in a later proof card): the hypothesis
+  \lean{IsMorse E f} (smooth $f$ with non-degenerate Hessian at its critical points) is weaker than
+  the Morse--Smale hypothesis of Pardon's Proposition 10.5.2, and the statement is exactly what
+  Proposition 10.5.2 / MC02C need to exclude constant pieces from $\M^{\mathrm{morse}}(\sigma,p,q)$.
+\end{itemize}
+
+\section*{Alignment check (Definition 10.5.1 versus the Lean definitions)}
+\begin{enumerate}
+\item[(i)] $k\ge1$: \lean{positive : 0 < k}. No upper bound on $k$, no $k$ fixed by $\sigma$.
+\item[(ii)] $\ell:\coprod_{i=1}^k\RR\to\Delta^n$ broken flow line $0\to n$ with constant pieces
+  allowed: \lean{line : AN.FloerMorsePath n k} (monotone, not strictly monotone, vertices).
+\item[(iii)] $u$ broken flow line $p\to q$ with constant pieces allowed: \lean{u}, \lean{crit},
+  \lean{critLocus}, \lean{flow}, \lean{ends}; no non-constancy field.
+\item[(iv)] $\pi$-components agree: \lean{label\_agree}.
+\item Isomorphisms: order-respecting translations with $k=k'$, $u=u'\circ\iota$, $\ell=\ell'\circ\iota$:
+  \lean{TrajectoryIso} through \lean{simultaneousShift} and \lean{Fin.cast hk}.
+\item Stable $:=$ finite automorphism group: \lean{Stable} $:=$ \lean{automorphisms.Finite}.
+\end{enumerate}
+No hypothesis of the paper is dropped, no conclusion of the paper (Proposition 10.5.2) is assumed
+as a field of the structure, and nothing is asserted beyond the definitions except the elementary
+lemma \lean{not\_stable\_of\_constantPiece}.
+
+\section*{Forbidden constructs}
+The file contains no \lean{sorry}, \lean{admit}, \lean{axiom}, \lean{native\_decide},
+\lean{implemented\_by}, \lean{unsafe} and no import of \lean{Targets}.
+\end{document}

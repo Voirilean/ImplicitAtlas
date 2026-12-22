@@ -1,0 +1,87 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\title{FA02DPIR: reassociation of two disjoint adjacent-pair merges}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source and scope}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, pp.~53--54, Definition~7.1.4
+(equation (7.1.1)), the identities (7.1.3)--(7.1.6) and Definition~7.1.7.
+In a monoidal category $\mathcal C$ (no symmetry, strictness or distinctness of objects is assumed)
+let $\otimes_n(X)=(\cdots((\mathbb 1\otimes X_0)\otimes X_1)\cdots)\otimes X_{n-1}$ be the
+left-bracketed tensor power of a family $X\colon \mathrm{Fin}\,n\to\mathcal C$
+(\texttt{tensorFam}).  For $X\colon\mathrm{Fin}(n+1)\to\mathcal C$ and $k\in\mathrm{Fin}\,n$ let
+$X/k\colon \mathrm{Fin}\,n\to\mathcal C$ be the family obtained by merging the adjacent entries
+$k,k+1$ into $X_k\otimes X_{k+1}$ (\texttt{pairFam}), and let
+$\mu_k\colon\otimes_{n+1}(X)\to\otimes_n(X/k)$ be the canonical re-bracketing morphism
+(\texttt{tensorPair}).
+
+\section*{Statement}
+\begin{theorem}[\texttt{ImplicitAtlas.Full.FA.Disjoint.pair\_reassociate}]
+Let $X\colon\mathrm{Fin}\,m\to\mathcal C$, $i\in\mathrm{Fin}\,k_1$, $j\in\mathrm{Fin}\,k_2$,
+$l,r\in\mathrm{Fin}\,n$, with $k_1+1=k_2+1=m$, $n+1=k_1=k_2$, and
+$i+1<j$, $l+1=j$, $r=i$.
+Then $(X/i)/l=(X/j)/r$ as families, and (after the evident transports along the equalities of
+lengths, expressed by \texttt{eqToHom} of \texttt{tensorFam\_cast})
+\[
+ \mu_l\circ\mu_i \;=\; \mu_r\circ\mu_j .
+\]
+\end{theorem}
+All cast/transport data are exactly those of the locked target
+\texttt{src/Targets/FA02DPIR.lean}; nothing is weakened.
+
+\section*{Proof}
+\paragraph{Family identity.}
+\texttt{pairFam\_disjoint}: for $X\colon \mathrm{Fin}(n+2)\to\mathcal C$, both sides are, at
+index $x$, $X_{x}$, $X_x\otimes X_{x+1}$, $X_{x+1}$, $X_{x+1}\otimes X_{x+2}$ or $X_{x+2}$
+according as $x<r$, $x=r$, $r<x<l$, $x=l$, $x>l$ (using $r<l$ which follows from the
+hypotheses).  This is a finite case analysis of the nested \texttt{if} expressions, closed by
+\texttt{omega} and the definitional equality $\texttt{succ}\circ\texttt{castSucc}=
+\texttt{castSucc}\circ\texttt{succ}$.
+
+\paragraph{Generalised morphism.}
+For an equality $h\colon X/k=Y$ put
+$\texttt{pairMor}(X,k,Y,h)=\mu_k\circ\texttt{eqToHom}(\mathrm{congrArg}\ \otimes_n\ h)$.
+Elementary lemmas: \texttt{pairMor\_castSucc} (the merge at $k=i^{\mathrm{cs}}$ is
+$\texttt{pairMor}$ of the initial segment tensored with the identity of the last factor),
+\texttt{pairMor\_last} (the merge at the last index is the associator followed by an
+\texttt{eqToHom}-tensor), \texttt{pairMor\_congr}, \texttt{pairMor\_comp\_eqToHom},
+\texttt{tensor\_eqToHom\_eqToHom}, \texttt{tensor\_comp\_eqToHom}.
+
+\paragraph{Key lemma (\texttt{disjoint\_aux}).}
+By induction on $n$, for all $X\colon\mathrm{Fin}(n+2)\to\mathcal C$, $i,j,l,r$ with
+$i+1<j$, $l+1=j$, $r=i$ and all $Y_1,Y_2,Z$ with $X/i=Y_1$, $X/j=Y_2$, $Y_1/l=Z$, $Y_2/r=Z$:
+\[
+ \texttt{pairMor}(X,i,Y_1)\circ\texttt{pairMor}(Y_1,l,Z)
+ =\texttt{pairMor}(X,j,Y_2)\circ\texttt{pairMor}(Y_2,r,Z).
+\]
+\emph{Case $j$ is not the last index.}  Both outer merges are $\texttt{castSucc}$ merges, so by
+\texttt{pairMor\_castSucc} each composite is $(\text{merge pair on the initial segment})
+\otimes\mathrm{id}$; the induction hypothesis on the initial segment finishes the case after
+$(f\otimes\mathrm{id})\circ(g\otimes\mathrm{id})=(f\circ g)\otimes\mathrm{id}$.
+
+\emph{Case $j$ is the last index.}  Then $i\le n$ is a $\texttt{castSucc}$ index and the
+right-hand merge begins with an associator.  The two sides differ by the naturality of the
+associator in its first variable (\texttt{associator\_naturality}): the left-hand composite
+moves the merge $\mu_i$ of the initial segment through the associator.  After using
+\texttt{pairMor\_comp\_eqToHom}, \texttt{pairMor\_congr} and
+$\texttt{eqToHom}\otimes\texttt{eqToHom}=\texttt{eqToHom}$ the sides agree.
+
+\paragraph{Conclusion.}
+Substitute $k_1+1=m$, $k_2=k_1$, $n+1=k_1$ (all \texttt{subst}), so every
+\texttt{eqToHom} of \texttt{tensorFam\_cast} becomes the identity, apply
+\texttt{pairFam\_disjoint} for the witness $H$ and \texttt{disjoint\_aux} with
+$Y_1=X/i$, $Y_2=X/j$, $Z=Y_2/r$.
+
+\section*{Lean declarations}
+\texttt{ImplicitAtlas/Impl/Full/FA/FModuleDiamond/ProdProd/Disjoint/Reassociation.lean}:
+\texttt{tensor\_eqToHom\_eqToHom}, \texttt{tensor\_comp\_eqToHom}, \texttt{pairMor},
+\texttt{pairMor\_castSucc}, \texttt{pairMor\_last}, \texttt{pairMor\_congr},
+\texttt{pairMor\_comp\_eqToHom}, \texttt{eqToHom\_tensor\_split}, \texttt{disjoint\_aux},
+\texttt{pairFam\_disjoint}, \texttt{pair\_reassociate}.
+All are fully proved; no \texttt{sorry}, axiom, or extra hypothesis.
+\end{document}

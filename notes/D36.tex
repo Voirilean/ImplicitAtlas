@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D36: 增广到 Čech 直极限\\ \small (\texttt{ImplicitAtlas/Specs/CechAugmentationLimit.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：Proposition~A.4.14（p.~122）``若 $F^\bullet$ 满足 (hShK~1)、(hShK~2)，则典范映射 $H^\bullet F^\bullet(X)\to\check H^\bullet(X;F^\bullet)$ 为同构''。证明的第一步是增广 $F^\bullet(X)\to\check C^\bullet(X;F^\bullet;K_1,\dots,K_n)$（D24）；公式 (A.5.3)（p.~125，Proposition~A.5.4 的证明）的第一箭头 $H^\bullet[F^0(X)\to\cdots]\to\check H^\bullet(X;[F^0\to\cdots])$ 即此典范映射。Čech 上同调 $\check H^\bullet(X;F)$ 为有限紧覆盖上的直极限（Remarks~A.4.1–A.4.2，Definition~A.4.10 与 (A.4.6)，pp.~119–121；D30）。
+
+本卡只做``典范映射的构造与对任意覆盖的生成元公式''：对任意复形 $F$ 与紧空间 $X$（不假设 $X\neq\emptyset$，不假设 (hShK~1)/(hShK~2)）。不证明它是同构（那是 Prop.~A.4.14 本身，需要这两条假设）。
+
+\section*{定义约定（Lean 名称）}
+\begin{itemize}
+\item \texttt{trivialCover X}：只含单片 $X$ 的覆盖（$n=1$，\texttt{piece \_ = univ}）；此时 $\check C^\bullet(X;F;X)=F^\bullet(X)$（论文：``base case $n=1$ is obvious''）。
+\item \texttt{cechAugmentation C F}（D24）：增广链映射，列 $0$ 为对各单片的限制，正列为零。
+\item \texttt{cechRefine C D f h F}（D29）：由 $f:\mathrm{Fin}\,m\to\mathrm{Fin}\,n$、$D.\mathrm{piece}_j\subseteq C.\mathrm{piece}_{f(j)}$ 给出的细化链映射；在单纯形 $T$ 上为 $\mathrm{refineSign}\,f\,T$ 乘限制（$f$ 在 $T$ 上单射）或零。
+\item \texttt{CechH F q}、\texttt{coverIn}、\texttt{cechRelations}（D30）：$\check H^q$ 实现为各覆盖上上同调的直和模去关系 $x_C-H(\text{refine})(x)_D$。
+\item \texttt{cechAugmentH F q : H^q(F(X)) →ₗ[ℚ] CechH F q}：$\mathrm{mkQ}\circ\mathrm{coverIn}_{\text{trivial}}\circ H^q(\text{aug}_{\text{trivial}})$。
+\end{itemize}
+
+\section*{良定义性与证明}
+\begin{enumerate}
+\item \textbf{增广与细化严格相容}（\texttt{cechAugmentation\_refine}）：$\mathrm{aug}_C\circ\mathrm{refine}_f=\mathrm{aug}_D$ 作为链映射相等。逐元素在列 $p$、单纯形 $T$ 处验证：
+ \begin{itemize}
+ \item $p\ge1$：两侧增广的第 $p$ 列均为零（\texttt{cechAugmentation\_succ}），细化与线性映射保持零，故两侧皆零（\texttt{split\_ifs} 后 \texttt{simp}）。
+ \item $p=0$：$T=\{j\}$ 为单点，$f(T)=\{f(j)\}$ 仍为单点，故细化分支非零；符号 $\mathrm{refineSign}\,f\,\{j\}=1$（无逆序，\texttt{refineSign\_singleton}）；两次限制 $F(X)\to F(C_{f(j)})\to F(D_j)$ 合成为 $F(X)\to F(D_j)$（预层的 \texttt{res\_comp}）。内部次数在增广中经转型 $q=q-0$，为此用对任意 $e:q=i$ 成立的版本 \texttt{aug\_refine\_zero\_col}，对 $e$ 作 \texttt{subst} 去掉转型。
+ \end{itemize}
+\item \textbf{映射的定义不依赖覆盖}（\texttt{cechAugmentH\_cover}）：对任意有限紧覆盖 $C$（允许空覆盖、重复片），\texttt{trivialCover} 经常值函数 $f:\mathrm{Fin}\,n\to\mathrm{Fin}\,1$ 被 $C$ 细化（因 $C.\mathrm{piece}_j\subseteq X$），D30 的 \texttt{coverIn\_refine} 给出 $\mathrm{mkQ}(\mathrm{coverIn}_{T}\,y)=\mathrm{mkQ}(\mathrm{coverIn}_C(H(\mathrm{refine}_f)\,y))$；取 $y=H(\mathrm{aug}_T)(x)$，再由 \texttt{homologyMap\_comp} 与第 1 步得 $H(\mathrm{refine}_f)H(\mathrm{aug}_T)=H(\mathrm{aug}_C)$。这就是任意覆盖上的生成元公式，对应锁定目标 \texttt{verify\_d36\_cover}。
+\end{enumerate}
+
+\section*{Lean 对应}
+\texttt{trivialCover}, \texttt{cechAugmentH}, \texttt{cechAugmentH\_cover}（锁定目标 \texttt{Targets/D36.lean} 的 \texttt{verify\_d36\_cover}），以及辅助 \texttt{refineSign\_singleton}, \texttt{aug\_refine\_zero\_col}, \texttt{cechAugmentation\_refine}。
+
+\section*{适用范围}
+对任意紧 Hausdorff 空间 $X$ 与任意 K-预层复形 $F$ 成立，空空间允许（空覆盖 $n=0$）；$F$ 的任何 K-层条件均未使用。\emph{不}断言（留后续任务）：\texttt{cechAugmentH} 是双射/同构（Proposition~A.4.14 的内容，需 (hShK~1)(hShK~2) 与论文的归纳论证）；(A.5.3) 的第二、第三箭头与纯性；不同细化函数诱导相同上同调映射（Remark~A.4.1，本卡未用，关系对每个细化函数各自施加）。
+\end{document}

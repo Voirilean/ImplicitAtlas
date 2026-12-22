@@ -1,0 +1,150 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\title{SA03: Unordered partitions and the nerve of their closed coverings\\
+\large Pardon, Def.~A.9.9 and Lemma~A.9.10 (pp.~132--133, (A.9.8))}
+\author{Voirilean implicit-atlas (SPEC card SA03)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source}
+
+R.~Pardon, \emph{Constructing smooth virtual fundamental cycles for almost complex manifolds},
+arXiv:1309.2370, Appendix~A.9: Def.~A.9.9 (p.~132) and Lemma~A.9.10 (p.~132--133) with the natural
+map (A.9.8). Local copy: \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}
+(pp.~131--132 of the PDF file). Definitions below follow the paper; where the Lean encoding
+differs, the difference is stated explicitly in Section~\ref{sec:dev}.
+
+\section*{What the paper says}
+
+\begin{definition}[Def.~A.9.9]
+A \emph{partition} of a set $X$ is a decomposition $X=\bigsqcup_{i=1}^{n}E_i$ into finitely many
+pairwise disjoint nonempty subsets; it is \emph{unordered} (a set of subsets). Its associated
+\emph{finite closed covering} is $X=\bigcup_i \overline{E_i}$ and its \emph{nerve}
+$N(X;\{E_i\})$ is the simplicial complex with vertices $\{1,\dots,n\}$ in which $S$ spans a simplex
+iff $\bigcap_{i\in S}\overline{E_i}\neq\emptyset$. A partition $\{F_j\}$ \emph{refines} $\{E_i\}$ iff
+for every $j$ there is an (necessarily unique) $i$ with $F_j\subseteq E_i$; a refinement induces a
+nerve map $N(X;\{F_j\})\to N(X;\{E_i\})$. The partitions of $X$ form a set with at most one morphism
+between any two of them, the resulting poset is cofinite, each nerve is finite, the transition maps
+of realizations are surjective, any two partitions have a minimal common refinement, and a map
+$f:X\to Y$ pulls a partition $\{E_i\}$ of $Y$ back to the partition $\{f^{-1}(E_i)\}$ of $X$ with a
+nerve map $N(X;\{f^{-1}E_i\})\to N(Y;\{E_i\})$.
+\end{definition}
+
+\begin{lemma}[Lemma~A.9.10]
+If $X$ is compact then there is a natural map
+\begin{equation}\label{eq:A98}
+\varinjlim_{\{E_i\}} N\bigl(X;\{E_i\}\bigr)\;\longrightarrow\;X
+\end{equation}
+inducing an isomorphism on \v{C}ech cohomology. (Here $\varinjlim$ is the inverse limit over the
+refinement poset.) The proof exhibits a correspondence $C\subseteq X\times N(X;\{E_i\})$ whose fiber
+over $x$ is the complete simplex on $\{\,i : x\in \overline{E_i}\,\}$, and shows that the inverse
+limit of the correspondences maps bijectively, hence homeomorphically, to $\varinjlim N$.
+\end{lemma}
+
+\section*{What is defined (\texttt{src/ImplicitAtlas/Specs/Full/SA/PartitionNerve.lean})}
+
+Namespace \texttt{ImplicitAtlas.Full.SA}, variable \texttt{\{X : Type\}}, import of
+\texttt{ImplicitAtlas.Specs.PhaseOne}. The two target examples are satisfied by
+\texttt{Pieces.le} (through the \texttt{Preorder} instance) and by \texttt{nerveFaces}, both up to
+definitional equality (\texttt{Iff.rfl} / \texttt{rfl}).
+
+\begin{itemize}
+\item \texttt{structure Pieces (X : Type)} with fields \texttt{parts : Finset (Set X)},
+  \texttt{pairwiseDisjoint}, \texttt{covers}. No topology.
+\item \texttt{Pieces.le P Q : Prop := ∀ F ∈ Q.parts, ∃ E ∈ P.parts, F ⊆ E};
+  \texttt{instance : Preorder (Pieces X)} (coarse $\le$ fine); \texttt{Pieces.le\_iff};
+  \texttt{Pieces.exists\_mem}, \texttt{Pieces.union\_eq\_univ}, \texttt{Pieces.disjoint\_of\_mem}.
+\item \texttt{Pieces.commonRefinement P Q} (pieces $E\cap F$), \texttt{le\_commonRefinement\_left/right},
+  \texttt{exists\_commonRefinement} (directedness).
+\item \texttt{Pieces.comap f Q} (pieces $f^{-1}(F)$), \texttt{Pieces.comapVertex},
+  \texttt{preimage\_comapVertex}, \texttt{comapVertex\_face} (needs \texttt{Continuous f}).
+\item \texttt{nerveFaces P p : Type := \{T : Finset ↥P.parts // T.card = p+1 ∧ ∃ x, ∀ E ∈ T, x ∈ closure E.val\}}
+  (needs \texttt{[TopologicalSpace X]}).
+\item \texttt{Pieces.coarseOf hPQ F : ↥P.parts} (vertex map fine$\to$coarse), \texttt{subset\_coarseOf},
+  \texttt{coarseOf\_face}.
+\item \texttt{Pieces.correspondence P : Set (X × Σ p, nerveFaces P p)}, \texttt{mem\_correspondence}.
+\item \texttt{structure NerveRealization X [TopologicalSpace X]}: \texttt{space},
+  \texttt{topology}, \texttt{toCoarse} (fine$\to$coarse), \texttt{toCoarse\_continuous/id/comp},
+  \texttt{carrier}, \texttt{carrier\_toCoarse}; \texttt{NerveRealization.invLimit} with the
+  subspace topology of the product.
+\item \texttt{lemA910Statement [CompactSpace X] [T2Space X] : Prop} --- the statement of
+  Lemma~A.9.10 (a continuous $\varphi:\varinjlim N\to X$ determined by the correspondence).
+\item \texttt{Pieces.compactCoverStatement}, \texttt{Pieces.cofiniteStatement} (statements only).
+\end{itemize}
+
+Only the elementary consequences of Def.~A.9.9 (disjointness, common refinement, pullback, face
+levels of the nerve maps) are \emph{proven}; Lemma~A.9.10, the cofiniteness, and the closed-covering
+interface are stated as \texttt{Prop}s and deliberately not proven and not asserted.
+
+\section{Design decisions and deviations from the paper}\label{sec:dev}
+
+\begin{enumerate}
+\item \textbf{Empty pieces are allowed.} Pardon's pieces are nonempty; here \texttt{Pieces} is the
+  topology-free structure with \texttt{parts : Finset (Set X)}. Reasons: (i) the minimal common
+  refinement $E\cap F$ and the pullback $f^{-1}(F)$ then are literal definitions without a
+  ``delete empty pieces'' step, which would require decidability of $E=\emptyset$ for a set $E$ and
+  makes the vertex maps non-literal; (ii) an empty piece has empty closure, so it lies in no face
+  of the nerve and the nerve is unchanged. The first target example requires \texttt{Pieces} and
+  $\le$ to be topology-free, so no ``closed pieces'' or compactness is built into the order.
+\item \textbf{Preorder, not partial order.} With empty pieces allowed, two partitions with the same
+  nonempty pieces are $\le$ each other; the order is a \texttt{Preorder}. Only directedness
+  (\texttt{exists\_commonRefinement}) is needed for the inverse system, so nothing is lost. The
+  cofinite property is correspondingly stated for partitions without empty pieces
+  (\texttt{cofiniteStatement}).
+\item \textbf{Direction of the order.} Following the locked \texttt{CompactCover.Refines} convention
+  (fine refines coarse) and the target, $P\le Q$ means \emph{$Q$ is finer than $P$}; so the inverse
+  system is indexed by $(\mathrm{Pieces}\,X,\le)^{\mathrm{op}}$ in the usual category-theoretic
+  sense, exactly as in Pardon's ``the transition maps go from the nerve of the finer partition to
+  that of the coarser one''.
+\item \textbf{Nerve faces as a subtype.} \texttt{nerveFaces P p} is a \texttt{Type} (a subtype of
+  \texttt{Finset ↥P.parts}), as the target demands (\texttt{=} and \texttt{rfl}). A face coerces to
+  a finite set of pieces, which is the form used in the correspondence and the carrier simplices.
+\item \textbf{Surjectivity of transition maps not stated.} Pardon's transition maps of
+  realizations are surjective only when pieces have nonempty closure / after passing to the
+  ``closed covering'' picture; at the face level it is false in general (a coarse piece may be
+  split into several fine pieces whose closures do not meet). The realization is therefore packaged
+  as \texttt{NerveRealization} data to be constructed by a later card, and \texttt{lemA910Statement}
+  only asks for the continuous map $\varphi$ and its compatibility with the correspondence.
+\item \textbf{No homeomorphism asserted.} Following the card, the statement does not assert that
+  $\varphi$ is bijective or a homeomorphism (Pardon's proof shows this for compact Hausdorff $X$),
+  and the \v{C}ech-isomorphism half of Lemma~A.9.10 is left to be phrased with
+  \texttt{ImplicitAtlas.Specs.PhaseOne} once SA04 fixes the inverse system.
+\item \textbf{Choice principle.} \texttt{Pieces.coarseOf} chooses, for a fine piece $F$, a coarse
+  piece $E\supseteq F$ via \texttt{Classical.choice} (\texttt{Exists.choose}); it is unique on
+  pieces with nonempty closure because distinct pieces are disjoint
+  (\texttt{Pieces.disjoint\_of\_mem}). Everything is \texttt{noncomputable}, as the target requires.
+\end{enumerate}
+
+\section*{Interface for SA04 (Def.~A.9.11, Steenrod chains)}
+
+\begin{itemize}
+\item Index category: \texttt{Pieces X} with \texttt{Preorder} \texttt{≤} (coarse $\le$ fine),
+  directed via \texttt{Pieces.exists\_commonRefinement : ∀ P Q, ∃ R, P ≤ R ∧ Q ≤ R}; a Mathlib
+  \texttt{IsDirected} instance can be derived from it in SA04 (not added here to avoid depending on
+  the exact Mathlib signature).
+\item $p$-simplices: \texttt{nerveFaces P p} (\texttt{Type}), with \texttt{T.val : Finset ↥P.parts}
+  and \texttt{T.2.2 : ∃ x, ∀ E ∈ T.val, x ∈ closure E.val}.
+\item Transition on faces: \texttt{Pieces.coarseOf hPQ : ↥Q.parts → ↥P.parts} for \texttt{hPQ : P ≤ Q}
+  (fine $\to$ coarse), with \texttt{Pieces.coarseOf\_face} proving that \texttt{T.val.image
+  (Pieces.coarseOf hPQ)} is again a face (the common point of the closures is preserved). Note the
+  image may have smaller cardinality, so this is a simplicial (non-injective) map, as in the paper.
+\item Pullback: \texttt{Pieces.comap f Q} and \texttt{Pieces.comapVertex\_face} for continuous
+  \texttt{f}; closed covering interface: \texttt{Pieces.compactCoverStatement} (to be proven when
+  \texttt{CompactCover} is needed by SA04).
+\item Geometric realization: the record \texttt{NerveRealization X} and its \texttt{invLimit}; the
+  statement of Lemma~A.9.10 is \texttt{lemA910Statement}.
+\end{itemize}
+
+\section*{Verification}
+
+\texttt{check --kind LEAN} on the file and \texttt{check --kind CHECK} (which compiles the target
+\texttt{src/Targets/SA03.lean} against it) both pass; no forbidden constructs are used. The file
+contains no proofs of Lemma~A.9.10, of cofiniteness, or of the closed-covering statement.
+
+\end{document}

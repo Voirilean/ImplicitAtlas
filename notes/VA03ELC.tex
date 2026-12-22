@@ -1,0 +1,57 @@
+\documentclass{ctexart}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\title{VA03ELC：内部转角面的反号抵消}
+\author{dq-worker-1}
+\date{2026年12月22日}
+\begin{document}
+\maketitle
+
+\section{范围与出处}
+J.~Pardon，\emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}，arXiv:1309.2370v6，Remark 4.2.2（p.35），
+乘积单形的标准细分；供 (4.2.13)（p.37）使用。本卡只处理两投影仍满射的面
+（细分的内部面）。没有使用尚未证明的 \texttt{HA.RelativeShuffleLeibniz}。
+
+\section{记号与符号}
+$\pi$ 是 $(p+1,q+1)$ 格路，顶点 $v_k=(a_k,b_k)$，$0\le k\le n=p+q+2$，
+$a_k+b_k=k$。删去第 $i$ 个顶点得到面序列 $d_i\pi$。该面的系数是
+$(-1)^{(p+1)(q+1)+\mathrm{inv}(\pi)+i}$，其中 $\mathrm{inv}$ 是
+\texttt{HA.LatticePath.invCount}。结论是对任意加法群 $M$ 和任意顶点测试函数 $F$，
+\[
+  \sum_{\pi}\sum_{i\ \text{内部}}
+  (-1)^{(p+1)(q+1)+\mathrm{inv}(\pi)+i}\,F(d_i\pi)=0 ,
+\]
+“内部”指 $d_i\pi$ 到两个因子的投影都是满射。取 $F$ 为到自由加法群的生成元映射，
+即得有向细分在自由加法群中的抵消。
+
+\section{内部面即转角}
+\begin{lemma}
+若 $d_i\pi$ 的两个投影都满射，则 $0<i<n$ 且 $v_{i+1}-v_{i-1}=(1,1)$。
+\end{lemma}
+\begin{proof}
+$a,b$ 单调不减。$i=0$ 时须有某个 $v\ne0$ 使 $a_v=0$，某个 $w\ne0$ 使 $b_w=0$，
+于是 $a_1=b_1=0$，与 $a_1+b_1=1$ 矛盾；$i=n$ 类似。内部情形，值 $a_i$ 在别处取到
+迫使 $a_{i-1}=a_i$ 或 $a_{i+1}=a_i$，对 $b$ 同样。结合 $a_k+b_k=k$，只能是前一步
+与后一步一横一纵。
+\end{proof}
+
+\section{对合}
+在内部转角处把 $v_i$ 换成 $v_{i-1}+v_{i+1}-v_i$，即交换相邻的横纵两步，得到
+$\pi'$。则：
+\begin{enumerate}
+\item $\pi'$ 仍是格路，且同一指标 $i$ 仍是转角；
+\item $d_i\pi'=d_i\pi$，因此测试函数值与满射条件不变；
+\item 再交换一次回到 $\pi$，且 $\pi'\ne\pi$；
+\item $\mathrm{inv}(\pi')=\mathrm{inv}(\pi)\pm1$。
+\end{enumerate}
+第 4 条：$\pi,\pi'$ 只在第 $i-1$、$i$ 两步不同。先横后纵时这两步对
+$\mathrm{inv}$ 的贡献和为 $a_{i-1}+1$，先纵后横时为 $a_{i-1}$。
+所以两项系数相反，全和为零。
+
+\section{Lean 声明}
+\texttt{ImplicitAtlas.Full.VA.shuffle\_inner\_faces}（锁定目标
+\texttt{Targets/VA03ELC.lean}），文件
+\texttt{Impl/Full/VA/ShuffleFaces/InnerFaces.lean}。其余为该文件内的私有引理。
+\end{document}

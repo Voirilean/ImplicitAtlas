@@ -1,0 +1,59 @@
+\section*{SA02. Product totalization and derived inverse limits}
+We follow J. Pardon, arXiv:1309.2370v6, pp.~131--132, Appendix A.9.2,
+Definitions A.9.5--6 and the maps in Lemmas A.9.7--8.
+In \texttt{ImplicitAtlas.Full.SA}, the modules
+\texttt{InverseSystem} and \texttt{ChainProductTotal} supply the
+inverse transition law and the coordinate isomorphism checked by
+\texttt{Targets.SA02}.  With a commutative ring $R$ and an inverse
+system $F$ of cochain complexes the term of degree $n$ is
+\[
+  \prod_{q\geq 0}\ \prod_{\sigma:[q]\to I\ {\rm monotone}}
+           F_{\sigma(0)}^{n-q}.
+\]
+Repeated vertices contribute their own coordinates.  In column $q$,
+the internal differential has sign $(-1)^q$.  The other summand is
+zero for $q=0$ and otherwise sums over the deletions of a vertex
+with sign $(-1)^k$ at position $k$.  The first deletion needs the
+inverse transition from $\sigma(1)$ to $\sigma(0)$.  Every subsequent
+deletion fixes the initial vertex.  Only two input columns are needed
+to evaluate any output coordinate, even for unbounded complexes.
+
+\paragraph{Maps.}
+The implementation \texttt{DerivedLimit.Maps} combines a monotone
+$u:J\to I$ and a morphism $a:u^*F\to G$. In degree $n$ it uses
+\[
+  x\longmapsto
+  \left(a_{\sigma(0)}^{n-q}x_{q,u\circ\sigma}\right)_{q,\sigma}.
+\]
+Composition with $u$ commutes with each positional deletion.
+The naturality square for $a$ supplies the first transition, giving
+\texttt{along\_horizontal}.  Each component of $a$ is a chain map,
+giving \texttt{along\_vertical}.  Transport of the integer degree
+on the horizontal part and addition give \texttt{alongTotal\_d}.
+There is no injectivity condition on $u$.
+Specializing to the identity on the indices gives
+\texttt{derivedLimitFunctor}.  Identity coefficients give
+\texttt{limitRestriction}. Their naturality and composition laws
+follow by evaluation in each coordinate. These constructions allow
+restriction of the systems of partition nerves in Definition A.9.11.
+
+\paragraph{Comparison statements.}
+For $A:I^{\rm op}\to R\text{-}{\rm Mod}$,
+\texttt{higherLimit} takes the $i$th cohomology after applying
+\texttt{degreeZeroSystem} and \texttt{derivedLimit}. For $R=\mathbb Z$
+this is (A.9.4).  For nonempty directed indices, the propositions
+\texttt{HigherLimitCofinality} and \texttt{DerivedLimitCofinality}
+ask that when every $i$ is below some $u(j)$, restriction induce
+an isomorphism in (A.9.5) and a quasi-isomorphism in (A.9.6),
+respectively. \texttt{DerivedLimitPreservesQuasiIso} asks that
+objectwise quasi-isomorphisms induce a quasi-isomorphism in (A.9.7).
+These are separate statements, with no comparison data among the
+inputs of the construction. The comparisons themselves remain open.
+The proved implication
+\texttt{higherLimitCofinality\_of\_derived} applies the
+quasi-isomorphism comparison to degree zero and uses its action
+on cohomology.  The functor \texttt{higherLimitFunctor} acts first
+by the degree-zero embedding of component maps, then by coefficient
+change on products and finally by cohomology.
+\texttt{higherRestriction\_naturality} follows by applying cohomology
+to the restriction square.

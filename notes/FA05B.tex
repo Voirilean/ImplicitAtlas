@@ -1,0 +1,73 @@
+\section*{FA05B. Mapping cylinder (7.4.7) and cofibrant replacement $Q_W$ (Def.~7.4.5)}
+The module \texttt{ImplicitAtlas.Specs.Full.FA.MappingCylinderTerm} supplies
+\texttt{Targets.FA05B}. References are to Pardon, arXiv:1309.2370v6,
+\S7.4, pp.~60--62: the diagram (7.4.7), Definition 7.4.5 and Lemma 7.4.9.
+It imports \texttt{FlowCofibration} (FA05A) and does not redefine
+\texttt{flowCofibration} or \texttt{cylinderTerm}.
+
+\paragraph{Mapping cylinder.}
+For a chain map $g:K\to L$ of complexes of $R$-modules put
+$\mathrm{Cyl}(g)^i=K^{i+1}\times K^i\times L^i$ with
+$d(x,a,b)=(-dx,\;da-x,\;db+gx)$. Then $d^2=0$ because $d^2=0$ on $K,L$
+and $dg=gd$; this is \texttt{cylD\_d\_d}, and the complex is
+\texttt{mappingCylinder g} (built with \texttt{CochainComplex.of}).
+Terms agree with \texttt{cylTerm} (\texttt{mappingCylinder\_X}, by
+\texttt{rfl}) and with \texttt{cylinderTerm} of the data
+$A=K(\cdot+1)$, $B=L$ after the cancellation $(i-1)+1=i$
+(\texttt{mappingCylinder\_term}). The chain maps are
+$\mathrm{incl}(a)=(0,a,0)$, $\mathrm{base}(b)=(0,0,b)$ and
+$\mathrm{proj}(x,a,b)=b+ga$; proved: $\mathrm{proj}\circ\mathrm{incl}=g$,
+$\mathrm{proj}\circ\mathrm{base}=\mathrm{id}$ and $\mathrm{proj}$ is
+termwise surjective.
+
+\paragraph{Statements.}
+\texttt{cylProj\_qis\_stmt} (proj is a quasi-isomorphism),
+\texttt{cofibration\_cylIncl\_stmt} (for $K,L$ cofibrant, incl is a
+cofibration) and \texttt{cofibrant\_mappingCylinder\_stmt} (for $K,L$
+cofibrant the cylinder is cofibrant) are stated as propositions; their
+proofs belong to the Impl cards.
+\emph{Remark on the target.} The locked statement
+\texttt{cofibrant\_cylIncl\_stmt g} has only the hypothesis ``$K$
+cofibrant''. The cokernel of $\mathrm{incl}$ in degree $i$ is
+$K^{i+1}\times L^i$, so this implication fails when $L$ has a
+non-projective term (take $K=0$). It is kept verbatim because the target
+fixes it by \texttt{Iff.rfl}; the correct statement is
+\texttt{cofibration\_cylIncl\_stmt}, which is what the paper uses
+(``the domain and codomain are both cofibrant'').
+
+\paragraph{Cone.}
+For Lemma 7.4.9 (surjection $[A^\bullet\to B^{\bullet-1}]\to A^\bullet$):
+\texttt{coneShift f} has terms $A^{i+1}\times B^i$ and differential
+$(a,b)\mapsto(-da,\;fa+db)$, i.e.\ Pardon's cone shifted by one so that
+all indices have the form $i+1$; $d^2=0$ by $df=fd$. The target
+\texttt{shiftUp A}$=A[1]$ has terms $A^{i+1}$ and differential $-d$;
+\texttt{coneProj f} is $(a,b)\mapsto a$, a chain map, termwise surjective
+(\texttt{coneProj\_surjective}).
+
+\paragraph{Definition 7.4.5.}
+The factor order is \texttt{FModule.factorPrec} $=$ \texttt{FactorOrder}
+for the set \texttt{strataSet} of decompositions arising from elements of
+$S_W(\sigma,p,q)$ through \texttt{toDecomposition}; unfolding gives
+$t'\ne t$ and some decomposition of $t$ in $S_W$ having $t'$ as a
+factor, as in the paper. The statement
+\texttt{factorPrec\_wellFounded\_stmt} says that finiteness of every $S_W$
+implies well-foundedness (the paper's claim). The structure
+\texttt{FModule.CofibrantReplacement W} records: an F-module $Q$ and a map
+$\pi:Q\to W$ of F-modules, $Q$ cofibrant, $\operatorname{supp}Q=
+\operatorname{supp}W$, $\pi$ termwise surjective and a quasi-isomorphism,
+and for every triple an isomorphism of $Q(\sigma,p,q)$ with a mapping
+cylinder of a map $g:K\to W(\sigma,p,q)$, $K$ cofibrant, carrying $\pi$ to
+the projection. We use an isomorphism rather than equality of objects.
+The paper additionally identifies $K$ with
+$\operatorname{colim}_{s\in\partial S_W}Q(s)$ and the structure maps into $Q$ with
+the top map; this is not recorded (only weaker data are required), so the
+existence statement
+\texttt{cofibrant\_replacement\_exists\_stmt} is not stronger than the
+paper. Its hypotheses are $W$ cofibrant in the sense of Def.~7.4.2 over
+$\mathbb Z$ (which includes the paper's condition (i)) and every $S_W$
+finite. \texttt{lift\_stmt} states functoriality: a map $W\to W'$ lifts
+to $Q_W\to Q_{W'}$ compatibly with $\pi$.
+
+\paragraph{Not proved here.}
+Quasi-isomorphism of the projection, the cofibration and cofibrancy
+statements, well-foundedness, the existence and functoriality of $Q_W$.

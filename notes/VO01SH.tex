@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\Reg}{\mathrm{reg}}
+\newcommand{\ObsLine}{\mathrm{ObsLine}}
+\title{VO01SH: the sheaf condition for the orientation identification\\
+(Pardon, Def.\ 4.1.3; A.1.2--3, A.6.2--A.6.5, A.6.7)}
+\author{Spec card \texttt{VO01SH}}
+\date{}
+\begin{document}
+\maketitle
+
+\section{What is formalised}
+
+Target (read-only, \texttt{Targets/VO01SH.lean}): for an atlas $A$ on a compact Hausdorff space $X$,
+a commutative ring $R$, an orientation system $O$ and a family of stalkwise isomorphisms
+$e$ (\texttt{OrientationIdentification A R O}, card VO01)
+\[
+ e_{I,x,y}\colon O_x\ \xrightarrow{\ \cong\ }\ \operatorname{Hom}_R(\ObsLine_I,\ \mathrm{chartLine}_{I}(y)),
+ \qquad y\in X_I^{\Reg},\ \ \mathrm{Foot}_{\emptyset I}(y,\mathrm{base}\,x),
+\]
+the proposition \texttt{SheafIdentification A R O e}.  It is the exact meaning of
+the sentence of Pardon, Def.\ 4.1.3 (``$\psi_{\emptyset I}^*o_{X,A}\cong o_{X_I^{\Reg}}\otimes o_{E_I}^\vee$
+as sheaves on $(s_I|_{X_I^\Reg})^{-1}(0)$'') for the stalkwise datum $e$:
+\emph{$e$ and $e^{-1}$ map local sections to local sections}.  No pointwise isomorphism is called a
+sheaf morphism.
+
+\section{Objects and quantifiers}
+
+\begin{enumerate}
+\item $Z_I:=\texttt{RegularZero A I}=\{(x,y)\in X\times X_I^\Reg\mid \mathrm{Foot}_{\emptyset I}(y,\mathrm{base}\,x)\}$
+ with the induced (product) topology, projections $\mathrm{pr}_1\colon Z_I\to X$,
+ $\mathrm{pr}_2\colon Z_I\to X_I^\Reg$.  (This is the zero set of $s_I$ restricted to the regular locus,
+ seen over $X$ through $\psi_{\emptyset I}$.)
+\item \textbf{Left sections} (\texttt{IsPulledBackSection O f s}, $f=\mathrm{pr}_1|_S$): a family $s_z\in O_{\mathrm{pr}_1z}$
+ ($O_x=\texttt{openStalk}$) such that $\forall z_0\ \exists V\ni \mathrm{pr}_1z_0,\ a\in O(V)$ with
+ $s_z=\texttt{openGerm}_V(a)$ for all $z$ with $\mathrm{pr}_1 z\in V$.  This is the sections of the
+ inverse image $\texttt{inverseOpen}\ \mathrm{pr}_1\ O$ (HA A.1.2--3, sheafification of the
+ presheaf inverse image: locally represented families of germs).
+ For $f=\mathrm{val}$ it is \texttt{IsSection}.
+\item \textbf{Relief cycles} (\texttt{ReliefCycle A I R K}) for a compact $K\subset X_I^\Reg$ and
+ $n=\texttt{regDim}$: a pair $(a,b)$, $a\in C_{n-1}(\partial X_I^\Reg,\partial X_I^\Reg\setminus K)$,
+ $b\in C_n(X_I^\Reg,X_I^\Reg\setminus K)$, with $\partial a=0$ and $\partial b=-\iota_*a$.
+ These are the $0$-cycles of the mapping cone (convention A.0.2, HA01 \texttt{kCone}, HA06
+ \texttt{boundaryReliefComplex}) of $C_{n-1-\bullet}(\partial X,\partial X\setminus K)\to C_{n-\bullet}(X,X\setminus K)$
+ of (A.6.7), whose $H^0$ computes $o_{X_I^\Reg}=j_*o_{X_I^{\mathrm{int}}}$ (A.6.5, $N=\partial X$).
+\item \textbf{Representation} (\texttt{ReliefCycle.Represents c z hz v}), $z\in K$, $v\in\mathrm{chartLine}_I(z)$:
+ \begin{itemize}
+ \item $z\notin\partial X_I^\Reg$: $v$ equals (via \texttt{chartLine\_of\_not\_bd}) the class in
+ $H_n(X^\Reg,X^\Reg\setminus z)$ of the image of $b$ under
+ $C_n(X,X\setminus K)\to C_n(X,X\setminus z)$ (A.6.2: restriction of the relative class to the point);
+ \item $z\in\partial X_I^\Reg$: $v$ equals (via \texttt{chartLine\_of\_bd}) the class in
+ $H_{n-1}(\partial X^\Reg,\partial X^\Reg\setminus z)$ of the image of $a$ (A.6.3: connecting
+ homomorphism; outward normal first, built into the cone).
+ \end{itemize}
+ Both cases are read off \emph{one and the same} cycle $(a,b)$, so a section is compatible across
+ the boundary; it is not just locally constant on each layer.
+\item \textbf{Right sections} (\texttt{IsRegularSection A I R S t}): $t_z\colon\ObsLine_I\to\mathrm{chartLine}_I(\mathrm{pr}_2z)$
+ $R$-linear; for every $z_0\in S$ there is a compact $K\subset X_I^\Reg$ with $\mathrm{pr}_2z_0\in\operatorname{int}K$
+ such that for every $w\in\ObsLine_I$ there is a relief cycle on $K$ representing $t_z(w)$ for all $z\in S$,
+ $\mathrm{pr}_2z\in K$.  $K$ does not depend on $w$ (Hom out of a constant sheaf of finite presentation
+ is a compatible family of homomorphisms; $\ObsLine$ is rank one).
+\item \textbf{The condition} (\texttt{SheafIdentification A R O e}):
+ for all finite $I$ and all \emph{open} $S\subset Z_I$:
+ (i) for every left section $s$ over $S$, $z\mapsto e_{I,\mathrm{pr}_1z,\mathrm{pr}_2z}(s_z)$ is a right section over $S$;
+ (ii) for every right section $t$ over $S$, $z\mapsto e^{-1}(t_z)$ is a left section over $S$.
+\end{enumerate}
+
+\section{Sources and signs}
+
+\begin{itemize}
+\item Pardon (arXiv:1309.2370v6): Def.\ 4.1.1--4.1.3 (orientation of an atlas; (ix) of 3.1.1); A.1.2--3 (inverse image of sheaves);
+ A.6.2 (restriction of the relative class to a point for compact sets); A.6.3 (boundary identification);
+ A.6.5, A.6.7 (the complex computing $o_M$, with $N=\partial M$); A.0.2 (cone convention).
+\item Sign: $\partial b=-\iota_*a$ is the cycle condition of the cone with differential $(a,b)\mapsto(-\partial a,\ \iota_*a+\partial b)$;
+ it is unchanged by the shift $[-1]$ of \texttt{boundaryReliefComplex}.  The boundary value is the class of $a$
+ (not of $-a$).  The opposite convention changes the stalk identification
+ $\Phi$ of \texttt{StalkIdentificationByRelief} by $-1$ on the boundary line only; it is a convention
+ to be fixed together with $\Phi$ (cards VO01/GA06), not a hypothesis of the condition.
+\end{itemize}
+
+\section{Proved here vs.\ only stated}
+
+\emph{Proved}: \texttt{isPulledBackSection\_germ} (germs of one open section are a left section over the preimage),
+\texttt{IsPulledBackSection.comap} (restriction along a map of index spaces), \texttt{openStalk\_regularOrientation}.
+
+\emph{Definitions of sheaves}: \texttt{regularOrientation} $=\texttt{directOpen}\ \texttt{interiorIncl}\ (\texttt{orientationOpen}\ R\ n)$ ($=j_*o_{\mathrm{int}}$),
+\texttt{leftSheaf} $=\texttt{inverseOpen}\ \mathrm{pr}_1\ O$, \texttt{rightSheaf}
+$=\texttt{internalHomOpen}\ (\texttt{constantOpen}\ \ObsLine)\ (\texttt{inverseOpen}\ \mathrm{pr}_2\ \texttt{regularOrientation})$.
+
+\emph{Only stated as propositions (not hypotheses of any definition, not axioms)}:
+\begin{enumerate}
+\item \texttt{ReliefCyclesComputeSections $\Phi$}: relief cycles locally represent the open sections of
+ \texttt{regularOrientation} and every relief cycle on $K$ comes from an open section on a neighbourhood of $K$ (A.6.5, A.6.2, A.6.3).
+\item \texttt{StalkIdentificationByRelief}: there are isomorphisms $\Phi_x\colon o_{\Reg,x}\cong\mathrm{chartLine}_I(x)$ with (1).
+\item \texttt{PsiSheafIsomorphism}: $\texttt{leftSheaf}\cong\texttt{rightSheaf}$ on every $Z_I$ (Def.\ 4.1.3, abstract form).
+\item \texttt{SheafIdentificationGivesSheafIsomorphism}: under (2), $e$ with \texttt{SheafIdentification} gives (3);
+ \texttt{SheafIsomorphismGivesSheafIdentification}: converse.  These express ``\texttt{SheafIdentification} is the
+ stalkwise form of the $\psi^*$ sheaf isomorphism''.
+\end{enumerate}
+
+\section{What is not claimed}
+
+No \texttt{IsOrientation}, no existence of $e$, no uniqueness (card VO01).  No statement that
+the relief cycles form the sections of $o_{\Reg}$ is asserted in the definitions: \texttt{IsRegularSection} is
+\emph{defined} through cycles, the comparison with the sheaf \texttt{rightSheaf} is the proposition (1)--(4) above.
+
+\section{Differences from the original card VO01}
+
+The original VO01 asked for pointwise isomorphisms with a sheaf compatibility.  Here the compatibility is
+the explicit preservation of local sections on $Z_I$, with the right-hand sections specified at
+chain level so that interior and boundary points are handled by one cycle (the stalk identifications
+\texttt{InteriorStalkIdentification}/\texttt{BoundaryStalkIdentification} of GA06 are only
+\texttt{Nonempty}-statements and cannot express compatibility).
+
+\section{Still to prove (for later cards)}
+
+(a) (1)--(2) of \S4; (b) \texttt{SheafIdentification} is stable under restriction/refinement of $K$
+(restrict a relief cycle by $C(X,X\setminus K)\to C(X,X\setminus K')$, $K'\subset K$); (c) compatibility of $e$ with
+the transitions $\psi_{IJ}$ (VO01); (d) existence and uniqueness (VO01).  Degenerate case $\texttt{regDim}=0$: $n-1$ is the truncated natural subtraction, exactly as in \texttt{boundaryLine} of GA06, so the indexing agrees with the existing chart lines; nothing about the geometry of such charts is assumed here.
+\end{document}

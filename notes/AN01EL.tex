@@ -1,0 +1,98 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{AN01EL：稳定化、扰动拉回及求和——线性映射 $\lambda$ 的装配\\
+（Pardon C.1(v)、C.1.4，(C.1.5)--(C.1.6)，第 103--104、108--109、165、168--169 页）}
+\author{dq-worker-1}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}：Def.~10.3.1 (iii)--(iv)（增厚数据 $(D_\beta,r_\beta,E_\beta,\lambda_\beta)$）、
+Def.~10.3.2 (v)、Prop.~10.3.3、Def.~10.6.1、Prop.~10.6.2，以及附录 C.1.4 ``Linear map $\lambda$''（第 168--169 页）：
+对每个 $\beta\in I$ 的线性映射
+\[
+\lambda_\beta\colon E_\beta\longrightarrow C^\infty\bigl(\mathcal C_{0,2+r_\beta}\times M,\ \Omega^{0,1}_{\mathcal C_{0,2+r_\beta}/\mathcal M_{0,2+r_\beta}}\otimes_{\mathbb R}TM\bigr)\tag{C.1.5}
+\]
+被重新打包为 (C.1.6) 的单个线性映射
+$\lambda\colon E\to C^\infty(\mathbb C^d\times(\mathbb R^{k-1}_{\ge0})^{\le\mathfrak s}\times\mathbb R^*\times C_0^r\times C_0\times M,\Omega^1_{C_0}\otimes_{\mathbb R}TM)$，$E=\bigoplus_\beta E_\beta$：
+对 $e\in E$，$\alpha$，$y$ 与靠近 $x_0^i$ 的点 $x^1,\dots,x^r\in C_0$，把 $\lambda_\beta(\mathrm{proj}_{E_\beta}e)$ 沿
+$\varphi_\beta\colon(C_\alpha)_\beta\to\mathcal C_{0,2+r_\beta}$（Prop.~10.3.3；在 Prop.~10.6.2 的设定下取稳定化
+$((C_\alpha)_\beta)^{\mathrm{st}}\to\mathcal C_{0,2+r_\beta}$，而 $(C_\alpha)_\beta\to((C_\alpha)_\beta)^{\mathrm{st}}$ 收缩那些其组成
+$(C_0)_\beta$ 的分支全被 $(C_0)_\beta\to((C_0)_\beta)^{\mathrm{st}}$ 收缩的分量）拉回，在 $(C_\alpha)_\beta$ 之外取零；
+``不妨设 $C_0$ 的端取得足够小，使这一截面在 $C_\alpha$ 的端/颈上为零''，于是得到 $C_0\times M\to\Omega^{0,1}_{C_0,j_y}\otimes_{\mathbb R}TM\subseteq\Omega^1_{C_0}\otimes_{\mathbb R}TM$ 的良定提升；
+$\lambda(e)(\alpha,y,x^1,\dots,x^r,\cdot,\cdot)$ 定义为所有 $\beta\in I$ 上这些截面的和。$\lambda$ 属 $C^\infty$，因为部分复合
+$C_0\to C_\alpha\to(C_\alpha)_\beta\to\mathcal C_{0,2+r_\beta}$ 光滑依赖于 $\alpha,y,x^1,\dots,x^r$。
+论文只在 $\{0\}\times\{0\}\times\{x_0^1\}\times\cdots\times\{x_0^r\}\times C_0\times M$ 的小邻域内定义 $\lambda$。
+(C.1.7) 中的 $(0,1)$ 部分同时对 $j_y$ 与 $J$ 取；本卡只处理对 $j_y$ 的 $(0,1)$ 型，$J$ 投影不施加。
+
+\subsection*{本卡做的事}
+把已集成的各块装配成单个对象 \texttt{FloerPerturbation}（文件
+\texttt{Specs/Full/AN/Floer/FloerPerturbation.lean}），并定义 (C.1.6) 的线性映射 \texttt{FloerPerturbation.perturbation}。
+不引入新的几何定义：单项数据全部来自已集成模块，求和用已有的 \texttt{FloerObstruction.assemble}。
+
+\subsection*{依赖（均已集成）}
+\texttt{FloerSlices}（AN01ED：\texttt{LambdaCoordinates}、\texttt{lambdaDomain}、\texttt{obstructionRanks}、\texttt{Obstructions}）；
+\texttt{FloerCylinderDeformation}（AN01EY：$C_0$ 的端、颈与 $j_y$）；
+\texttt{FloerMarkedSubcurve}（$(C_\alpha)_\beta$、\texttt{contracts}、\texttt{stabilized}、\texttt{quot}）；
+\texttt{FloerUniversalCurve}、\texttt{FloerObstruction}、\texttt{FloerVerticalPerturbation}（$\lambda_\beta$）、
+\texttt{FloerFibreMap}（$\varphi_0^\beta$、$\varphi^\beta$）、\texttt{FloerPulledSection}（AN01ELP：单项竖直拉回、零延拓、端颈消失、提升）。
+未触及 \texttt{AN01F} 的基点定理。
+
+\section{对象与坐标}
+
+\begin{itemize}
+\item \texttt{FloerPerturbation S D Csub U V}：参数为切片 \texttt{S}、圆柱形变 \texttt{D}、带标记子曲线 \texttt{Csub}、
+  普适曲线族 \texttt{U : ∀ β, FloerUniversalCurve (r\_β) (Bm β) (Cm β)}（底空间、全空间及其模型可依赖 $\beta$）、
+  障碍表示 \texttt{V : ∀ β, FloerObstruction (r\_β)}（有限维实 $S_{r_\beta}$-模 $E_\beta$）。
+\item 字段：\texttt{baseVector}（$e_0\in E=\bigoplus_\beta E_\beta$，即 \texttt{FloerObstruction.Total V}）；
+  \texttt{vertical}（$\lambda_\beta$，$S_{r_\beta}$-等变、沿竖直向量求值光滑、在 $\mathrm{special}\times M$ 的开邻域为零）；
+  \texttt{fibreMap}（$\varphi_0^\beta$ 及邻近参数处的 $\varphi^\beta$，保持两端与 $r_\beta$ 个标记并是到相应纤维的同构）；
+  \texttt{pulled}（单项拉回，含端与参数邻域的``足够小''的选择）。
+\item 公共参数邻域 \texttt{commonDomain} $=\{z\in\texttt{Csub.domain}\mid\forall\beta,\ z\in(\texttt{pulled}\ \beta).\texttt{domain}\}$，
+  有限个邻域的交（\texttt{commonDomain\_mem\_nhds}，需 \texttt{ι} 非空）。
+\item \texttt{perturbation z q m}：$E\to\mathrm{Hom}_{\mathbb R}(T_qC_0,T_mM\times T_mM)$，$e\mapsto\sum_\beta(\texttt{pulled}\ \beta).\texttt{lift}\ z\ q\ m\ (e_\beta)$。
+  参数 $z=(\alpha,y,x^1,\dots,x^r)$ 为 \texttt{S.LambdaCoordinates D}；$q=(\text{分支},\text{黎曼球上的点})$ 是 $C_0$ 的点；$m\in M$。
+  值是实余切张量 $v\mapsto(\eta v,\eta(j_yv))$，即 $\Omega^{0,1}_{C_0,j_y}\otimes_{\mathbb R}TM$ 的实模型，
+  区别于随后对 $J$ 的投影。
+\end{itemize}
+
+\section{已证明（均为初等引理，Spec 内给出证明）}
+
+\begin{itemize}
+\item \texttt{perturbation\_apply}：$\lambda(e)=\sum_\beta\mathrm{lift}_\beta(e_\beta)$（求和公式）；\texttt{perturbation\_single}：只支撑在单个 $E_\beta$ 的向量；
+  \texttt{perturbation\_baseVector}、\texttt{perturbation\_zero}。
+\item \texttt{perturbation\_antilinear}：$\lambda(j_yv)=(\lambda(v)_2,-\lambda(v)_1)$（对 $j_y$ 为 $(0,1)$ 型，用 $j_y^2=-1$）。
+\item \texttt{perturbation\_eq\_zero\_of\_ends}：在公共邻域内，泡端、主端、颈上 $\lambda$ 为零（``端足够小''的条件）；
+  \texttt{perturbation\_eq\_zero\_of\_not\_retained}：被截去的部分取零。
+\item \texttt{perturbation\_eq\_sum\_tensorValue}：纤维映射在 $q$ 处全纯时，$\lambda$ 等于 $\sum_\beta\lambda_\beta(e_\beta)\circ d\varphi_\beta$ 的张量。
+\item Prop.~10.3.3 与 Prop.~10.6.2 的区分：\texttt{unstabilizedMap}（无收缩时 $\varphi_\beta$ 定义在 $(C_\alpha)_\beta$ 本身）、
+  \texttt{no\_contraction}、\texttt{contracts\_iff\_constituents}（一个分量被收缩当且仅当其所有组成分支在基点被收缩）、
+  \texttt{contracts\_origin\_iff}；\texttt{fibreMap\_mark}、\texttt{fibreMap\_end}（标记与两端到相应截面）；
+  \texttt{fibreMap\_origin}（基点处 $\varphi^\beta=\varphi_0^\beta$）。
+\end{itemize}
+
+\section{待证的陈述（只作 \texttt{Prop}，不作任何假设）}
+
+\begin{itemize}
+\item \texttt{IsSmooth}：$\lambda$ 的联合光滑性，沿用 \texttt{FloerPulledSection.IsSmooth} 的``在切向量上求值''模型：对每个分支 $c$ 与 $e\in E$，
+  存在两个光滑映射 $g_1,g_2\colon(\mathrm{Coordinates}\times T\mathbb S^2)\times M\to TM$，分别对应 $\eta$ 与 $\eta\circ j_y$，在公共邻域的像上 $C^\infty$ 且与 \texttt{perturbation} 一致。
+\item \texttt{SumSmoothStatement}：每个单项的联合光滑性蕴含总和的联合光滑性。
+\item \texttt{SmoothFromLocalStatement}：所有纤维映射 $\varphi^\beta$ 联合光滑（\texttt{FloerFibreMap.JointlySmooth}）蕴含 $\lambda$ 联合光滑
+  （即论文``since the partially defined composition depends smoothly on $\alpha,y,x^1,\dots,x^r$''）。
+\item \texttt{UniversalCurves}：曲线 $U_\beta$ 的普适性是 \texttt{FloerUniversalCurve} 的独立谓词，未作为字段。
+\end{itemize}
+
+\section{接合与未声明的内容}
+
+\begin{itemize}
+\item 与 AN01F 的接合：\texttt{baseVector}（$e_0$）与 \texttt{perturbation}（(C.1.6) 的 $\lambda$）提供 (C.1.7)
+  所需的 $E$-数据；本卡不规定 $(u_0,e_0)$ 是否解 (C.1.7)（基点定理属 AN01F），也不对 $\lambda$ 取 $J$ 投影。
+\item 不假定任何模空间紧、正则或 Fredholm；不断言足够小的端与参数邻域存在；不断言纤维映射的存在、唯一或光滑依赖
+  （均为 \texttt{FloerFibreMap} 的独立陈述）；不含任何 \texttt{sorry}、公理或比较同构的假设。
+\item $\lambda$ 仅在公共邻域内有意义：邻域之外 \texttt{perturbation} 取各单项的和，其值不带任何断言。
+\end{itemize}
+\end{document}

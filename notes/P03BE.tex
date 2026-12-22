@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\theoremstyle{definition}
+\newtheorem{remark}{注记}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Cech}{\check{\mathrm{C}}}
+
+\title{P03BE：奇数层（Mayer--Vietoris 片）的映射锥分次步}
+\author{implicit-atlas}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{范围与文献}
+
+本卡对应 Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}（arXiv:1309.2370）Proposition A.4.14（p.~122）归纳步的``奇数层'':
+把有限紧覆盖 $\mathcal D=(K_0,K_1,\dots,K_{n+1})$ 的前两个成员合并为 $K_0\cup K_1$ 得到覆盖
+$\mathcal D'$ (Lean: \texttt{mergedCover D}, 指标 $\mathrm{Fin}(n+1)$, 合并映射 \texttt{mergeFun n}) 后,
+比较 Čech 全复形的映射 $\varphi:\mathrm{Tot}\,\Cech(\mathcal D';F)\to \mathrm{Tot}\,\Cech(\mathcal D;F)$ 的映射锥,
+并用滤过
+\[
+  \mathrm{coarseLevel}(S)=2\,\#\{j\in S\mid j\ge1\}+[0\in S],\qquad
+  \mathrm{fineLevel}(T)=2\,\#\{j\in T\mid j\ge2\}+[\exists j\in T,\ j<2]
+\]
+分层。本卡证明\textbf{奇数层} $k=2m+1$ 的分次步 (Lean: \texttt{gradedStep\_odd}, 目标 \texttt{src/Targets/P03BE.lean})。
+唯一使用的预层性质为 Mayer--Vietoris 下降性 \texttt{KPresheaf.mvDescent} (作为显式假设 $h_2$ 出现在签名中)。
+偶数层不在本卡范围内。没有减弱目标，也没有新增公理。
+
+\section{数学内容}
+
+设 $(z,x)$ 是锥的余圈 ($z\in\mathrm{Tot}^{q+2}(\mathcal D')$, $x\in\mathrm{Tot}^{q+1}(\mathcal D)$,
+$dz=0$, $dx=\varphi z$), 且 $z$, $x$ 在滤过层 $<2m+1$ 处为零。
+断言存在 $y\in \mathrm{Tot}^{q+1}(\mathcal D')$, $w\in\mathrm{Tot}^{q}(\mathcal D)$,
+使 $dy-z$ 与 $\varphi y+dw-x$ 分别落在层 $\ge 2m+2$。
+
+\paragraph{分块。}
+层恰为 $2m+1$ 的单形恰由 $m$ 元子集 $V\subseteq\mathrm{Fin}\,n$ 分类
+(\texttt{coarse\_classify}, \texttt{fine\_classify}): 粗单形 $s_V=\{0\}\cup(V+1)$,
+细单形 $t_0(V)=\{0\}\cup(V+2)$, $t_1(V)=\{1\}\cup(V+2)$, $t_{01}(V)=\{0,1\}\cup(V+2)$,
+它们在 \texttt{mergeFun n} 下都映到 $s_V$, 且 $\varphi$ 的符号为 $1$ (\texttt{refineSign\_mergeFun})。
+对应的紧集为
+$U=(K_0\cup K_1)\cap K_V$, $A=K_0\cap K_V$, $B=K_1\cap K_V$, $I=K_0\cap K_1\cap K_V$
+(\texttt{ov\_union}, \texttt{ov\_inter}, \texttt{ov\_sub*})。
+
+\paragraph{块方程。}
+记 $\sigma=(-1)^m$, $\tau=(-1)^{m+1}=-\sigma$。因为 $z,x$ 在较低层为零, 余圈方程在 $s_V,t_0,t_1,t_{01}$
+处退化为 (\texttt{cechD\_apply\_of\_faces}, \texttt{horizontal\_t01}):
+\begin{align*}
+  \sigma\,d z_{s_V}&=0,\\
+  \sigma\,d x_{t_0}&=\mathrm{res}\,z_{s_V},\qquad
+  \sigma\,d x_{t_1}=\mathrm{res}\,z_{s_V},\\
+  \mathrm{res}\,x_{t_1}-\mathrm{res}\,x_{t_0}&+\tau\,d x_{t_{01}}=0.
+\end{align*}
+这正是 \texttt{mvDescent} 的四条假设 (取 $A,B,U=A\cup B,I=A\cap B$)。
+\texttt{mv\_block} 把符号 $\sigma,\tau$ 吸收后给出 $(Y,W_u,W_v,W_w)$ 满足
+\begin{align*}
+  \sigma\,dY&=z_{s_V},\\
+  \mathrm{res}\,Y+\sigma\,dW_u&=x_{t_0},\qquad \mathrm{res}\,Y+\sigma\,dW_v=x_{t_1},\\
+  \mathrm{res}\,W_v-\mathrm{res}\,W_u&+\tau\,dW_w=x_{t_{01}}.
+\end{align*}
+(\texttt{odd\_block}, 结构 \texttt{OddBlock})。内部次数全部以抽象整数加等式给出, 故可逐字应用到
+Čech 全复形的次数 $q+1-m$, $q-m$, $q-(m+1)$ 上。
+
+\paragraph{装配。}
+对不同的 $V$, 单形 $s_V$ (列 $m$)、$t_0(V),t_1(V)$ (列 $m$)、$t_{01}(V)$ (列 $m+1$) 两两不同
+(\texttt{sUe\_inj}, \texttt{t0e\_inj}, \texttt{t1e\_inj}, \texttt{t01e\_inj}, \texttt{t0e\_ne\_t1e}),
+故可在每列上取支撑在这些单形上的上链 (\texttt{exists\_single\_sum}):
+$y_m=\sum_V Y_V\,[s_V]$, $w_m=\sum_V (W_{u,V}[t_0(V)]+W_{v,V}[t_1(V)])$, $w_{m+1}=\sum_V W_{w,V}[t_{01}(V)]$,
+其余列为 $0$。 $y,w$ 在层 $<2m+1$ 为零 (支撑恰在层 $2m+1$)。于是 $dy-z$, $\varphi y+dw-x$ 在层 $<2m+1$ 为零,
+并在层恰为 $2m+1$ 处按上述块方程为零 (\texttt{mem\_coarseFil\_succ\_of\_level},
+\texttt{mem\_fineFil\_succ\_of\_level}), 得到层 $\ge 2m+2$。
+
+\section{Lean 声明对照 (``已证'')}
+
+命名空间 \texttt{ImplicitAtlas.PhaseOne}, 文件位于 \texttt{Impl/PhaseOne/Comparison/Augmentation/Merged/OddStep*}:
+\begin{itemize}
+  \item \texttt{OddStep/Simplices.lean}: 单形 \texttt{t0, t1, t01, sU}, 层的计算, \texttt{fine\_classify}, \texttt{coarse\_classify}, 注入性;
+  \item \texttt{OddStep/Component.lean}: \texttt{cechD\_apply\_of\_faces}, \texttt{cechD\_succ\_apply}, \texttt{horizontal\_t01},
+        \texttt{refine\_apply\_pos}, \texttt{refine\_apply\_neg}, 层的递升引理;
+  \item \texttt{OddStep/MV.lean}: \texttt{mv\_block} (由 \texttt{mvDescent} 得块解);
+  \item \texttt{OddStep/Block.lean}: \texttt{OddBlock}, \texttt{odd\_block};
+  \item \texttt{OddStep.lean}: \texttt{exists\_single\_sum}, \texttt{oddStep\_gen}, \texttt{gradedStep\_odd}。
+\end{itemize}
+
+\begin{theorem}[\texttt{gradedStep\_odd}]
+对任意预层 $F$, 满足 \texttt{F.mvDescent}, 任意 $D:\mathrm{CompactCover}\,X\,(n+2)$ 与奇数 $k$, 命题 \texttt{GradedStep F D k} 成立。
+\end{theorem}
+
+\paragraph{范围声明。} 结论为 $F$ 在 \texttt{mvDescent} 假设下的条件定理, 假设在签名中显式可见; 没有任何内容被放入结构字段;
+未使用 \texttt{sorry}、新公理、\texttt{native\_decide} 或 \texttt{implemented\_by}。偶数层与整个归纳的合并由其他子卡处理。
+
+\end{document}

@@ -1,0 +1,44 @@
+\section*{VO02DTRNS: normal extension and the edge identification of chart lines}
+
+\paragraph{Source.}
+J.~Pardon, arXiv:1309.2370v6, Definition~4.1.3 (p.~35, the normal-extension compatibility with $\psi_{IJ}$),
+Remark~4.4.1 (the boundary orientation and the swap of the two boundary hypersurfaces), the edge line
+(A.6.3) and its excision compatibility (pp.~39, 126).  File:
+\texttt{Impl/Full/GA/BoundaryExact/EdgeExtension.lean}, namespace
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact}.  Parents: VO02DEO (\texttt{edgeLine}, \texttt{edgeSwap}),
+VO02DEM (\texttt{restrictEdgeModel}), VO02DEX (\texttt{transportSquare}), VO02DPC (\texttt{crossLeftHomeomorph}).
+
+\paragraph{Statement.}
+\texttt{extensionSquare A h I J hIJ y z r c u ub rA}: for a boundary-restriction-valid atlas $A$ and a normal model $c$ of $A$
+at the boundary points $y\in\partial X_I^{\rm reg}$, $z\in\partial X_J^{\rm reg}$ there is a normal model $cb$ of the boundary atlas
+(namely the restriction of $c$ read through \texttt{edgeSwap}) such that for every
+$f:o_{E_I}\to o_{X_I^{\rm reg},y}$
+\[
+ \mathrm{edge}_J\circ \mathrm{normalExtension}_{A}(f)\;=\;\mathrm{normalExtension}_{\partial A}(\mathrm{edge}_I\circ f)
+\]
+as linear maps $o_{E_J}\to o_{\partial X_J^{\rm reg},z}$.  Nothing is assumed beyond the locked hypotheses (the two
+\texttt{NormalProductLaws}); no sign is introduced: the normal factor is on the right on both sides (A.0.3).
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item \emph{Reduction to pure tensors.}  The two obstruction decompositions $o_{E_J}\cong o_{E_I}\otimes o_{E_{J\setminus I}}$ of $A$ and $\partial A$
+ coincide (they depend on the laws only through proof-irrelevant data), so both sides are $\mathrm{chartDecomposition}^{-1}\circ(f\otimes\mathrm{id})$ composed with the
+ same $\mathrm{obsDecomposition}$.  By \texttt{TensorProduct.induction\_on} it suffices to treat $a\otimes n$ (\texttt{edgeLine\_decomposition}).
+\item \emph{Formula for the decomposition.}  \texttt{chartDecomposition\_symm\_boundary} / \texttt{\_interior} compute the inverse of
+ \texttt{chartDecomposition} on $a\otimes n$ in the two branches (boundary point of $A$: restrict to the edge chart $c.\mathrm{edge}$; interior point of $\partial A$: use the chart
+ $cb.\mathrm{chart}$), as the excision transport at $z$ of the inverse point-product (\texttt{inverseCross}), up to the chart-line casts
+ (\texttt{mpr2\_symm\_apply}).
+\item \emph{Edge line.}  \texttt{edgeLine\_eq} writes the edge line as the point-homology map of \texttt{edgeSwap} with the degree cast
+ $\mathrm{regDim}\,\partial A=\mathrm{regDim}\,A-1$; \texttt{pointHomeomorph\_castPt}, \texttt{pointTransport\_castPt} commute the degree cast with the map and the transport.
+\item \emph{Abstract square} (\texttt{edgeProductSquare}).  For homeomorphisms $a:U\simeq U'$, $e:V\simeq V'$, transports $T_A,T_B$ and the point product, if the transports satisfy
+ the naturality square for $e\times\mathrm{id}_N$ (obtained from \texttt{transportSquare} applied to $a=\mathrm{edgeSwap}_J$,
+ $b=\mathrm{edgeSwap}_I\times\mathrm{id}$ and the two charts, using the identities $(hs),(ht)$ of \texttt{restrictEdgeModel}), then the inverse point products intertwine:
+ after \texttt{subst} of all degree and point equalities, this is naturality of the point product in the left factor (\texttt{crossLeftHomeomorph}).
+\item \emph{Assembly.}  Instantiating the abstract square with $z$, $y$, $n_0=0$, $p_0=c.\mathrm{edge}(z)$, $q_0=cb.\mathrm{chart}(z)$ and the degree splittings
+ $\mathrm{regDim}A_J-1=(\mathrm{regDim}A_I-1)+\dim E_{J\setminus I}$ and $\mathrm{regDim}\,\partial A_J=\mathrm{regDim}\,\partial A_I+\dim E_{J\setminus I}$
+ gives \texttt{edgeLine\_decomposition}, hence \texttt{extensionSquare}.
+\end{enumerate}
+
+\paragraph{Limits.}
+Only the commutation of the two extensions is proved, for the model $cb$ produced by \texttt{restrictEdgeModel}.  Independence of the model, bijectivity of
+the extension and the global descent are separate statements and are not claimed here.

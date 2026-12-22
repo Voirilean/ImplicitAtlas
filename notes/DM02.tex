@@ -1,0 +1,67 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{DM02 --- Pardon Def.\ 9.2.1(iv), footnote 32, (B.1.3): local families of the universal curve
+and equivariant pullback}
+\begin{document}
+\maketitle
+
+\section*{Sources (R.~Pardon, \emph{Analytic tools for enumerating nodal curves}, as cited in
+\texttt{docs/shared/notes/pardon-full-scope.md})}
+\begin{itemize}
+\item \textbf{Def.~9.2.1(iv), p.~96}: an \'etale chart $(U,\phi_\alpha:M_{g,n}\to U)$ of the coarse moduli
+space, the \emph{local family} $\pi:C_\alpha\to M_\alpha$ with $n$ marked sections, the orbifold group
+$\Gamma_\alpha$, the identification of $C_\alpha$ with the fibre product
+$U\times_{M_{g,n}} C_{g,n}$, and the action of $\Gamma_\alpha$ on $C_\alpha$ over its action on $M_\alpha$.
+\item \textbf{Footnote 32, p.~96}: $C_\alpha$ is a pullback only after choosing lifts of the \'etale
+charts; one must \emph{not} take a set-theoretic pullback on the coarse space, nor quotient the fibres by
+their automorphism groups before pulling back.
+\item \textbf{p.~97 (uniqueness)}: the identification $\phi_\alpha$ is unique up to the action of
+$\Gamma_\alpha$; see also Remark 2.1.6, p.~14.
+\item \textbf{(B.1.3), p.~136}: the full nodal family $C\to\bar M$ with $C^\circ\subseteq C$ the open
+subset where the fibres are smooth, and the vertical tangent bundle $T_{C/\bar M}=\ker d\pi$.
+\item \textbf{(B.1.4), p.~137}: $\Omega^{0,1}_{C^\circ/\bar M}$, the $(0,1)$-forms on the complexified
+vertical cotangent bundle $T^*_{C^\circ/\bar M}\otimes_\mathbb R\mathbb C$, with $j$ the complex structure.
+\item \textbf{(B.1.9), p.~139}: the classifying map $\tilde\phi_\alpha(y^1,\dots,y^{r_\alpha},\cdot)$ of
+the stabilized family; it ``classifies the curve in the last factor after forgetting the last $\ell$
+marked points and adding $y^1,\dots,y^{r_\alpha}$ as marked points''.
+\end{itemize}
+
+\section*{Lean objects (\texttt{Specs/Full/DM/UniversalChart.lean}, \texttt{Impl/Full/DM/UniversalChart/Basic.lean})}
+\begin{itemize}
+\item \texttt{carryFiber $\pi$ h g s z}: transport of a point of the fibre $\pi^{-1}(s)$ along an
+equivariant map ($\pi(g\cdot z)=g\cdot\pi z$) --- the fibre-wise action in Def.~9.2.1(iv); the locked
+target is its defining equation, \texttt{carryFiber\_one/mul} show it is an action.
+\item \texttt{OrbifoldChart.EquivariantLift P}: a lift of the $\Gamma_\alpha$-action on $M_\alpha$ to the
+\emph{actual} curves: \texttt{map m $\gamma$ : curve (fibre m) $\simeq$ curve (fibre ($\gamma\bullet$m))},
+with \texttt{transport} (\texttt{carryFiber} then \texttt{map}, footnote 32), \texttt{iso} and \texttt{mark}
+(isomorphism of marked curves, Def.~9.1.1). \texttt{EquivariantLift.markedIso} produces DM01's
+\texttt{OrbifoldChart.lift}.
+\item \texttt{PullbackFamily P L} (B.1.3): an AN \texttt{NodalCurveFamily} over $M_\alpha$ whose fibre over
+$m$ \emph{is} \texttt{fibre m} (\texttt{fibreEquiv}), with marking sections, an equivariant
+$\Gamma_\alpha$-action (\texttt{proj\_equivariant}, \texttt{transport}), continuous.
+\item Vertical objects (B.1.3)--(B.1.4): \texttt{PullbackFamily.vertical} ($=\ker d\pi$),
+\texttt{smoothLocus} ($C^\circ$), \texttt{verticalCotangentComplex} ($T^*_{C^\circ/M}\otimes\mathbb C$),
+\texttt{precompJ} ($\alpha\mapsto\alpha\circ j$), \texttt{verticalForms01} ($\ker(j^*+i)$),
+\texttt{mem\_verticalForms01\_iff}.
+\item Overlaps (2.1.1)--(2.1.2), p.~97: \texttt{transitionSet}, \texttt{ChartTransition},
+\texttt{ChartTransition.torsor}; \texttt{markedIso\_torsor}: two identifications of a curve with the chart
+fibre differ by a \emph{unique} marked automorphism (\texttt{markedAutomorphismSubgroup} of DM01).
+\item Classifying property: \texttt{OrbifoldChart.ClassifiesAt}, \texttt{classifiesAt\_iff} (coarse point in
+the range of \texttt{classOf}), \texttt{classifiesAt\_unique} (unique up to $\Gamma_\alpha$),
+\texttt{ClassifyingLift}, \texttt{comap} (lift compatibility), \texttt{unique}.
+\item \textbf{To be proved} (downstream cards): \texttt{MarkingAddition.liftStatement} (B.1.9),
+\texttt{UniversalCurve.coarseFibreStatement} (a fibre of the coarse universal curve is the quotient of
+the actual curve by its marked automorphism group).
+\item Footnote 32 formalised: \texttt{UniversalCurve.coarseProjQuot} and
+\texttt{OrbifoldChart.toCoarsePullback\_eq\_iff}: the set-level pullback of the \emph{coarse} universal curve
+identifies two points of $C_{\text{fibre}\,m}$ exactly when a marked automorphism of the actual curve
+carries one to the other --- the actual curve is recovered only when the marked automorphism group acts
+trivially on points.
+\end{itemize}
+
+\section*{Conventions and caveats}
+All statements are set-theoretic / algebraic (orbifold charts as in DM01, analytic inputs imported from
+AN's \texttt{NodalCurveFamily}/\texttt{NodalGeometry}); smoothness of the $\Gamma_\alpha$-action, \'etaleness
+and the topology of the local family are deferred to the topological cards (DM04/DM05). No
+\textrm{sorry}/\textrm{axiom} is used.
+\end{document}

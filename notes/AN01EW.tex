@@ -1,0 +1,107 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{remark}[definition]{Remark}
+
+\title{AN01EW：分层断点参数、横切片与 $\ell_{\alpha,w}$（Pardon C.1.3）}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+依据 Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）：
+
+\begin{itemize}
+ \item \textbf{C.1.3}（pp.~166--168）：$\prod_{i=1}^k\mathbb R$ 的粘合 $(\prod\mathbb R)_\alpha$、主参数 $\alpha\in\mathbb C^d\times(\mathbb R_{\ge0}^{k-1})^{\le\mathfrak s}$、横切片 $H^i$、厚化 $\bar H^i$、投影与 $\ell_{\alpha,w}$。本卡只做\emph{单纯形一侧}（$\ell$、$\alpha$ 的实部、$w$）；曲线粘合 $C_\alpha$、圆形端、$j_y$、$A_y$（(C.1.2)--(C.1.4) 的曲线部分）属于兄弟卡。
+ \item Def.~10.1.4 与 (10.1.2)：标准 Morse 流 $\nabla f=\sum\pi\sin(\pi x_i)\partial_{x_i}$。
+ \item Def.~7.1.7（含 (7.1.3)--(7.1.5)）：层 $\mathfrak s$ 是面 $0=j_0<\dots<j_\ell=n$、断点 $0=a_0\le\dots\le a_m=\ell$ 与生成元 $p_r\in P_{\sigma(j_{a_r})}$。
+ \item Def.~10.2.2：Floer 轨迹，及 AN01ES 的 \texttt{FloerMorsePath}。
+\end{itemize}
+
+\section{与前置模块共用的数据}
+
+本卡直接使用 AN01ES（\texttt{Floer/MorseSimplex.lean}）已有的 \texttt{FloerSimplex}、\texttt{Face}、\texttt{faceInclusion}、\texttt{vertex}、\texttt{velocity}、\texttt{FloerMorsePath}、\texttt{segmentFace}、\texttt{segmentSimplex}、\texttt{Nonconstant}，没有重复引入副本。C.1.3 的这部分不出现目标流形 $M$ 的几何，所以不引入 \texttt{TargetGeometry}；$J,H$ 通过后续卡接入。
+
+\section{Lean 声明与论文对应}
+
+文件：\texttt{src/ImplicitAtlas/Specs/Full/AN/Floer/MorseDeformation.lean}，命名空间 \texttt{ImplicitAtlas.Full.AN}（辅助定义在 \texttt{FloerMorse} 下）。
+
+\subsection*{层 $\mathfrak s$ 及其与基路径的关系}
+
+\begin{itemize}
+ \item \texttt{FloerStratum n Orbit}：数据 (7.1.3)--(7.1.5)。\texttt{vertex} 是严格递增的面 $0=j_0<\dots<j_\ell=n$，\texttt{cut} 是单调的 $0=a_0\le\dots\le a_m=\ell$，\texttt{orbit r} 是顶点 $j_{a_r}$ 上的生成元。\texttt{Orbit v} 是顶点 $v$ 上生成元的集合（论文 Def.~7.1.2 的 $P/Z$）；装配时取 $P_{H(v)}$。
+ \item \texttt{FloerStratum.blockFace r}、\texttt{blockSimplex r}：第 $r$ 个因子的面 $\Delta^{[i_0\dots i_m]}=\Delta^{[j_{a_{r-1}}\dots j_{a_r}]}$。
+ \item \texttt{FloerStratumFit}：基数据 $(\ell_0,\gamma)$ 属于 $M^{\le\mathfrak s}$。字段 \texttt{cut} 把 $\mathfrak s$ 的断点序列 $(j_{a_r},p_r)$ 嵌入路径的 $(v_i,\gamma_i)_{0\le i\le k}$（严格单调、两端对齐），\texttt{vertex\_cut}、\texttt{orbit\_cut} 要求顶点与轨道一致，\texttt{inside} 要求相邻两个 \texttt{cut} 之间的所有段落在对应因子的面中。\texttt{FloerMorsePath} 不带轨道，$\gamma_i\in P_{H(v_i)}$ 作为渐近数据显式传入（Def.~10.2.2(iii)）。
+ \item \texttt{FloerMorseDeformation.forcedBreak j}：断点 $q_{j+1}$ 被 $\mathfrak s$ 强制，当且仅当它是 $\mathfrak s$ 的乘积分隔处，即存在 $0<r<m$ 使 \texttt{cut r}$=j+1$。这是论文“if the break in the trajectory at $(v_i,\gamma_i)$ is dictated by the stratum $\mathfrak s$”。
+ \item \texttt{FloerMorseDeformation.breakParams}：$(\mathbb R_{\ge0}^{k-1})^{\le\mathfrak s}$，即 $\alpha_j\ge0$，且强制断点处 $\alpha_j=0$。\textbf{不要求其余参数非零。}
+\end{itemize}
+
+\subsection*{粘合实轴与 $\ell_{\alpha,w}$}
+
+指标约定：$k$ 段按 \texttt{Fin k} 从 $0$ 编号；断点 $q_{j+1}$ 介于第 $j$ 段与第 $j+1$ 段之间，参数 $\alpha_j$ 的指标取 \texttt{Fin (k-1)}（\texttt{leftCopy j}=$j$，\texttt{rightCopy j}=$j+1$）。这与论文中 $\alpha\in\mathbb R_{\ge0}^{k-1}$、$q_1,\dots,q_{k-1}$ 的自然对应一致，也是与圆柱形变（曲线粘合）一侧共用的实参数指标。
+
+\begin{itemize}
+ \item \texttt{glueLength a}$=-\log a$。$\alpha=e^{-6S}$ 时它就是 $6S$。
+ \item \texttt{gluedAxis}$\ \alpha\ i$：第 $i$ 份 $\mathbb R$ 截断后的轴。若 $\alpha_j>0$，则第 $j$ 份截为 $s\le 6S$，第 $j+1$ 份截为 $s\ge-6S$；$\alpha_j=0$ 时不动。
+ \item \texttt{IsGluedFlow p $\alpha$ $\ell$}：$\ell$ 是 $(\coprod\mathbb R)_\alpha\to\Delta^n$ 上的 (10.1.2) 的流线，按各份给出。字段：\texttt{admissible}（$0\le\alpha_j\le1$，即 $S\ge0$，只在 0 附近的小参数有意义，对应脚注 52）、\texttt{flow}（每份轴上每个坐标 \texttt{HasDerivWithinAt}，导数是 \texttt{velocity}）、\texttt{overlap}（$[0,6S]$ 与 $[-6S,0]$ 经 $s'=s-6S$ 等同）、\texttt{leftEnd}/\texttt{rightEnd}（没有粘到前一份/后一份的端点，渐近于基路径的顶点 $v_{i-1}$/$v_i$，“broken at the same sequence of vertices”）。
+ \item \texttt{FloerMorseDeformation.trajectory D $\alpha$ $w$ $\ell$}：$\ell_{\alpha,w}$ 的定义，即 \texttt{IsGluedFlow}，且对每个非常值段 $i$，$\ell^i(0_i)\in\bar H^i$ 并投影为 $w_i$。这是\textbf{解的定义}，不是结构字段。
+\end{itemize}
+
+\subsection*{横切片}
+
+对每个非常值段 $i$（\texttt{p.Nonconstant}），\texttt{FloerSliceAt p i}：
+
+\begin{itemize}
+ \item \texttt{surface : FloerHypersurface p i}：开邻域 \texttt{nbhd} 和光滑函数 \texttt{defining}（光滑取 \texttt{ContDiff ℝ ∞}，不是 \texttt{⊤}），要求在 \texttt{nbhd} 上 \texttt{defining} 沿速度场 (10.1.2) 的方向导数处处非零。$H^i$（\texttt{FloerHypersurface.set}）是 \texttt{defining}$=0$ 在面 $\Delta^{[v_{i-1}\dots v_i]}$ 与 \texttt{nbhd} 内的集合，所以是面内的余维一光滑超曲面，且与流横截。
+ \item \texttt{base\_mem}：$\ell_0^i(0)\in H^i$，即论文“经过 $\ell_0^i(0)$”。
+ \item \texttt{param}/\texttt{invParam}：邻域参数化 $\Delta^{[v_{i-1}\dots v_i]}\times[0,\varepsilon)^N\to\Delta^n$ 及其逆，光滑；在 $0$ 处限制为面的包含 (\texttt{param\_face})；像是面在 $\Delta^n$ 中的相对开邻域 (\texttt{param\_nbhd})。
+ \item \texttt{thick}$=\bar H^i=H^i\times[0,\varepsilon)^N$（$H^i\times$ 的 \texttt{param} 像），\texttt{proj} 为 $\bar H^i\to H^i$（忘掉法向坐标，取 \texttt{invParam} 的第一个分量）。
+ \item \texttt{FloerMorseDeformation.sliceWithin}：$(H^i)^{\le\mathfrak s}=H^i\cap\Delta^{[i_0\dots i_m]}\cap\Delta^{[v_{i-1}\dots v_i]}$，其中 $[i_0\dots i_m]$ 是 $\mathfrak s$ 中含第 $i$ 段的因子的面；$w$ 的相关范围是各 $(H^i)^{\le\mathfrak s}$ 之积。
+\end{itemize}
+
+\section{对原文的澄清（需如实记录）}
+
+\begin{enumerate}
+ \item \textbf{法向坐标指标集。}原文写 $[0,\epsilon)^{\{1,\dots,n\}\setminus\{v_{i-1},\dots,v_i\}}$。当 $v_{i-1}>0$ 时该指标集只有 $n-(v_i-v_{i-1})-1$ 个元素，而 $\Delta^{[v_{i-1}\dots v_i]}$ 在 $\Delta^n$ 中的余维是 $n-(v_i-v_{i-1})$，维数对不上（参数化的像必须是 $n$ 维邻域，$\bar H^i$ 也必须是余维一）。这里按维数取法向坐标数 $N=n-\texttt{faceDim}$，即离开该面的方向，用 \texttt{Fin N} 编号。$v_{i-1}=0$ 时两者一致。
+ \item \textbf{层的支撑条件。}Def.~7.1.7 只取每个因子都在 $\operatorname{supp}$ 内的选择。这里允许任意组合数据；因子非空由基路径落入（\texttt{inside}）自动保证。因此这里的层集合包含论文的层集合，不收紧论文。
+ \item \textbf{$\mathfrak s$ 与路径的配对作为数据。}\texttt{cut} 给出 $\mathfrak s$ 的断点在路径中的位置，而不是由顶点/轨道序列推出，因为连续相同的 $(v_i,\gamma_i)$（平凡圆柱）使位置不唯一；论文中的稳定轨迹没有这种情形。\texttt{exists\_block} 证明每个段恰落入一个因子的位置区间。
+ \item \textbf{超曲面的表述。}用定义函数加横截条件表达“局部横截超曲面”。面在有序坐标下是仿射切片，速度场与面相切，所以 $\{ \texttt{defining}=0\}\cap$ 面 是面内的余维一子流形，切空间不含速度。方向导数条件要求在整个 \texttt{nbhd} 上成立，这与缩小邻域等价。
+ \item \textbf{$\varepsilon$。}论文里是单个 $\varepsilon$，这里每个非常值段各取一个 $\varepsilon$，等价于取最小者。
+\end{enumerate}
+
+\section{已证引理}
+
+\begin{itemize}
+ \item \texttt{FloerSliceAt.base\_mem\_thick}：基点 $\ell_0^i(0)$ 在 $\bar H^i$ 内且投影为自身；\texttt{proj\_param}：$\mathrm{param}(z)$ 的投影是 $z$ 的面分量的像。
+ \item \texttt{FloerStratumFit.exists\_block}：每个段落在 $\mathfrak s$ 的某个因子的位置区间内。
+ \item \texttt{FloerMorseDeformation.origin\_mem\_sliceWithin}：基值 $0=\prod\ell_0^i(0)\in\prod(H^i)^{\le\mathfrak s}$。
+ \item \texttt{FloerMorseDeformation.trajectory\_base}：\textbf{恢复}。$\alpha=0$、$w=$ 基值时基路径 $\ell_0$ 满足 \texttt{trajectory}。
+ \item \texttt{zero\_mem\_breakParams}、\texttt{zero\_mem\_gluedAxis}（各份的原点 $0_i$ 在截断后仍在轴上，需 $\alpha\le1$）、\texttt{not\_forcedBreak\_of\_blocks\_eq\_one}（单因子层，即顶层，没有强制断点）。
+\end{itemize}
+
+\section{未证命题（陈述，不作假设）}
+
+\texttt{FloerMorseDeformation.HasLocalTrajectories}：存在 $(0,0)$ 的邻域 $U$，使得对 $U$ 内属于 $(\mathbb R^{k-1}_{\ge0})^{\le\mathfrak s}\times\prod(H^i)^{\le\mathfrak s}$ 的 $(\alpha,w)$，$\ell_{\alpha,w}$ 存在，且任意两个解在各截断轴上一致。论文说它“simply by explicitly integrating the Morse flow on $\Delta^n$”，这里不当作字段，也不断言全局唯一。唯一性只能在截断轴上陈述，轴外的值不受约束。
+
+\section{范围与边界}
+
+\begin{itemize}
+ \item 本卡没有紧性、正则性、Fredholm 性假设，没有把待证结论放进字段。\texttt{FloerSliceAt}、\texttt{FloerStratumFit} 的字段都是论文对数据的选择或条件。
+ \item 局部构造只要求在小参数邻域内（$\alpha\le1$，存在性命题只要求 $(0,0)$ 的邻域）。
+ \item 本卡没有给出具体的非空例；各字段的可满足性来自面的重心坐标邻域参数化与显式积分，留给后续使用它的卡。
+\end{itemize}
+
+\section{与父卡及兄弟卡的接合}
+
+\begin{itemize}
+ \item 父卡 AN01E 装配 $(C_0,\ell_0,u_0,\dots)$：路径 \texttt{p}、渐近轨道 \texttt{γ}（来自 AN01EU）、层 $\mathfrak s\in SM(\sigma,p,q)$ 给出 \texttt{FloerStratumFit}，选择切片后得到 \texttt{FloerMorseDeformation Orbit p γ st}。切片 $H^i$ 不依赖 $\mathfrak s$，同一个 \texttt{slice} 可用于所有 $\mathfrak s$。
+ \item 圆柱/曲线粘合一侧（AN01EY）的复参数 $\mathbb C^d$ 与这里的 \texttt{breakParams} 一起构成 $\mathbb C^d\times(\mathbb R_{\ge0}^{k-1})^{\le\mathfrak s}$；两边的实参数用同一个指标 \texttt{Fin (k-1)}（第 $j$ 个参数对应 $q_{j+1}$），粘合长度同为 $6S=-\log\alpha_j$，实轴等同同为 $s'=s-6S$。
+ \item AN01ED 的两种稳定切片、AN01EL 的 $\lambda$ 拉回与求和，使用这里的 \texttt{slice}、\texttt{breakParams} 和 \texttt{trajectory}。
+\end{itemize}
+
+\end{document}

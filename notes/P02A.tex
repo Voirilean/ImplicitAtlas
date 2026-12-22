@@ -1,0 +1,62 @@
+\section*{P02A. The thickened equation in a fixed chart and trivialization}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370, Definition 5.3.1,
+equations (5.3.1)--(5.3.2) (p.~44), and Definition 3.1.1 (vi)--(x) (pp.~31--32); the PDF is
+\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}. The Lean module is
+\texttt{ImplicitAtlas.Impl.PhaseOne.Sections.Transversality.LocalEq.Main}. Pardon passes over this
+step with the words ``by the implicit function theorem''. This is the first of the seven cards
+into which P02 was split; it makes the coordinate expression of (5.3.1) precise.
+
+\paragraph{Definitions.}
+Let $s$ be a smooth section of $E\to B$ and let $D$ be a thickening, with obstruction maps
+$L_a(y):\mathbb R^{k_a}\to E_y$ that are jointly smooth over the open set $V_a$. For a finite
+index set $I$ the thickened equation is
+\[
+ F_I(y,e)=s(y)+\sum_{a\in I}L_a(y)\,e_a\in E_y .
+\]
+For $x_0\in B$ write $c=\mathrm{chartAt}\,x_0$ and $\tau=\mathrm{trivializationAt}\,x_0$.
+\texttt{thickLocal s D I x₀} is the function
+\[
+ G_{x_0}(u,e)=\mathrm{pr}_2\,\tau\bigl(c^{-1}u,\;F_I(c^{-1}u,e)\bigr)\in\mathbb R^r,
+ \qquad (u,e)\in\mathbb R^n\times\mathrm{Obs}_I .
+\]
+\texttt{thickLocalDomain D I x₀} is the set of $(u,e)$ with $u\in c.\mathrm{target}$,
+$c^{-1}u\in\tau.\mathrm{baseSet}$ and $c^{-1}u\in V_a$ for all $a\in I$. By definition
+\texttt{thickVertical s D I (x,e)} is the total derivative of $G_x$ at $(c(x),e)$; this is the
+\texttt{rfl} statement \texttt{verify\_p02a\_vertical} of the target.
+The derivative is jointly in the base point and in $e$, because $L_a$ depends on the base point.
+
+\paragraph{Results (all proved in Lean).}
+\begin{enumerate}
+\item \texttt{isOpen\_thickLocalDomain}. The set is $\mathrm{pr}_1^{-1}$ of
+$c.\mathrm{target}\cap c^{-1}{}^{-1}\bigl(\tau.\mathrm{baseSet}\cap\bigcap_{a\in I}V_a\bigr)$, which is open since
+$c^{-1}$ is continuous on the open set $c.\mathrm{target}$ and finite intersections of opens are open.
+\item \texttt{contDiffOn\_thickLocal}. On the domain the fibre $\tau_y$ is a linear isomorphism
+$E_y\to\mathbb R^r$, so
+\[
+ G_{x_0}(u,e)=\mathrm{pr}_2\tau(c^{-1}u,s(c^{-1}u))+\sum_{a\in I}\mathrm{pr}_2\tau(c^{-1}u,L_a(c^{-1}u)e_a).
+\]
+Each term is a composite of smooth maps: $c^{-1}$ is smooth on the chart target, the section $s$ and the
+maps $(y,t)\mapsto(y,L_a(y)t)$ are smooth (the latter on $V_a\times\mathbb R^{k_a}$, which contains the image
+of the domain), $\tau$ is smooth on its source, and the projection to the fibre component is smooth. Hence
+$G_{x_0}$ is $C^\infty$ near each point of the (open) domain.
+The helper \texttt{contDiffAt\_fibre\_comp} packages the last two steps.
+\item \texttt{thickLocal\_eq\_zero\_iff}. For $c^{-1}u\in\tau.\mathrm{baseSet}$ the fibre map of
+$\tau$ is a linear equivalence, so $G_{x_0}(u,e)=0$ iff $F_I(c^{-1}u,e)=0$.
+\item \texttt{thickLocal\_obsExtend}. Extending $e\in\mathrm{Obs}_I$ by zero to $\mathrm{Obs}_J$, $I\subseteq J$,
+does not change $F$ (Specs lemma \texttt{thickEq\_obsExtend}), hence $G_J(u,\iota e)=G_I(u,e)$.
+\item \texttt{thickVertical\_obsExtend}. Let $\iota:\mathrm{Obs}_I\to\mathrm{Obs}_J$ be extension by zero
+(\texttt{obsExtendL}, a continuous linear map) and $P=\mathrm{id}\times\iota$. Then $G_I=G_J\circ P$. If
+$x\in V_a$ for all $a\in J$ the point $(c(x),\iota e)$ lies in the domain, so $G_J$ is differentiable there, and the
+chain rule gives
+\[
+ \texttt{thickVertical}_I(x,e)(v,w)=\texttt{thickVertical}_J(x,\iota e)(v,\iota w).
+\]
+\end{enumerate}
+
+\paragraph{Scope.}
+No compactness, Hausdorff property, regularity of $s$ or covering hypothesis is used, and nothing about
+the regular locus is asserted. The statements are about the thickened equation as a map; membership in
+\texttt{thickSpace} is not needed except for the base-point conditions listed in the hypotheses.
+The results are used by the later cards (chart change, openness of the regular locus,
+lifting of regular points and the local projection).

@@ -1,0 +1,143 @@
+% HA08B：gluingCover 与 A.8.2 纯性/唯一全局同构陈述（SPEC 卡笔记）
+% 论文依据：Pardon, arXiv:1309.2370, 引理 A.8.2（pp. 129--130）。
+% 本卡只交付定义与陈述（并附 rfl 级展开引理），A.8.2 本体的证明留给后续 PROOF 卡。
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{definition}{定义}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\newcommand{\Opens}{\mathrm{Opens}}
+\newcommand{\res}{\mathrm{res}}
+\newcommand{\tot}{\mathrm{tot}}
+
+\title{HA08B 笔记：粘合覆盖、区间片段与 A.8.2 纯性/唯一全局同构陈述}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{目标与论文依据}
+
+卡片 HA08B（SPEC）要求按照 Pardon（arXiv:1309.2370）引理 A.8.2 的陈述形式，在 Mathlib 中给出以下
+公共定义并锁定陈述，本卡不证明：
+粘合覆盖 \texttt{gluingCover}、粘合包含 \texttt{gluingInclusion}、
+区间片段 \texttt{gluingPiece}、区间结构映射 \texttt{gluingPieceMap}、
+相容同构系统 \texttt{GluingIsos}、余单位 \texttt{gluingCounit}，
+以及 A.8.2 的形式化陈述 \texttt{PureGluingStatement}。
+
+A.8.2 的原始含义（pp.~129--130）：设 $X$ 为 Hausdorff 空间，$R$ 交换环，
+$\{U_I\}_{I}$ 是满足闭包条件的有限指标开覆盖，$G$ 为 $X$ 上的 $R$-模层（满足开层条件），
+$F$ 为区间范畴上的纯 $K$-图。若对每个区间 $I\subseteq J$ 给定同构
+$\alpha(G|_{U_I\cap U_J})_! \cong H^0(F_{IJ})$，且这些同构与结构映射相容（构成相容同构系统），
+则 $K(\tot F)$ 是纯的，且存在\textbf{唯一}的从 $\alpha G$ 到 $H^0(K(\tot F))$ 的图同态 $\varphi$，
+使得对每个 $I$ 有 $\varepsilon_I\circ\varphi = e_{II}\circ H^0(\text{顶点包含})$。
+
+Lean 陈述与论文逐项对应：$\alpha G$ 实现为 \texttt{alphaToCompact}（HA05），
+$H^0$ 实现为 \texttt{homologyModuleK}（HA06），$K(\tot F)$ 实现为 \texttt{totalKDiagram}（HA08A），
+``由 $U_I\cap U_J$ 之外的芽为零的截面'' 实现为下文的 \texttt{vanishingSubmodule}，
+$(G|_{U_I\cap U_J})_! \to \alpha G$ 的余单位实现为 \texttt{gluingCounit}。
+
+\section{粘合覆盖 \texttt{gluingCover}}
+
+\begin{definition}[粘合覆盖]
+  设 $X$ 为拓扑空间，$\iota$ 有限类型，$U:\mathrm{Finset}\,\iota\to \mathrm{Set}\,X$。
+  $\mathrm{gluingCover}\,U$ 是四条性质的合取（Lean 中为 \texttt{Iff.rfl} 的定义）：
+  \begin{enumerate}
+    \item 开性：每个 $U_I$ 开；
+    \item 覆盖：每点 $x$ 属于某个 $U_I$；
+    \item (i) 对 $I\subseteq J\subseteq K$，$U_I\cap U_K\subseteq U_J$；
+    \item (ii) 对任意 $I,J$，$U_I\cap U_J\subseteq U_{I\cup J}$。
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[片段缩小，\texttt{gluingCover.piece\_subset}]
+  在 $\mathrm{gluingCover}\,U$ 下，若 $I\subseteq I'\subseteq J'\subseteq J$，则
+  $U_I\cap U_J\subseteq U_{I'}\cap U_{J'}$。
+\end{lemma}
+\begin{proof}
+  设 $x\in U_I\cap U_J$。对三元组 $(I,I',J)$ 用 (i) 得 $x\in U_{I'}$；对三元组 $(I',J',J)$ 用 (i) 得 $x\in U_{J'}$。
+\end{proof}
+
+\section{区间片段 \texttt{gluingPiece}}
+
+\begin{definition}[粘合包含]
+  $\mathrm{gluingInclusion}\,U\,I\,J : U_I\cap U_J\hookrightarrow X$ 为子类型包含；
+  当 $U_I,U_J$ 开时它是开嵌入（\texttt{gluingInclusion\_isOpenEmbedding}）。
+\end{definition}
+
+\begin{definition}[消失子模]
+  对 $G:\Opens X\to\R\text{-}\mathrm{Mod}$，$S\subseteq X$，开集 $O$，
+  \[
+    \mathrm{vanishingSubmodule}\,G\,S\,O
+    =\{s\in G(O)\mid \forall y\in O,\ y\notin S\Rightarrow
+       \exists\,V\ni y,\ V\subseteq O,\ \res_{OV}s=0\}.
+  \]
+  这是 $G(O)$ 的子模（对加法用 $V\cap W$，对数乘直接）。关键引理：
+  \texttt{vanishingSubmodule\_mono}（$S\subseteq T$ 时 $S$-消失 $\Rightarrow$ $T$-消失）与
+  \texttt{vanishingSubmodule\_res}（限制保持消失性）。
+\end{definition}
+
+\begin{definition}[区间片段]
+  $\mathrm{gluingPiece}\,G\,U\,I\,J$ 是 $X$ 上的 $R$-模预层（\texttt{OpenModule}），在开集 $O$ 上取
+  $\mathrm{vanishingSubmodule}\,G\,(U_I\cap U_J)\,O$，限制映射为 $G$ 的限制。
+\end{definition}
+
+\begin{definition}[结构映射与余单位]
+  对 $I\subseteq I'\subseteq J'\subseteq J$，由片段缩小引理与单调性得预层态射
+  \[
+    \mathrm{gluingPieceMap}\,G\,U\,hU\,h\,h'\,h'' : \mathrm{gluingPiece}\,G\,U\,I\,J
+    \longrightarrow \mathrm{gluingPiece}\,G\,U\,I'\,J',
+  \]
+  逐点即子模包含。\texttt{gluingPieceCounit} 是子模包含 $\mathrm{gluingPiece}\,G\,U\,I\,I\to G$，
+  \texttt{gluingCounit} 是它在 $\alpha$ 下的像
+  $\alpha(\mathrm{gluingPiece}\,G\,U\,I\,I)\to\alpha G$。
+\end{definition}
+
+\section{A.8.2 的陈述 \texttt{PureGluingStatement}}
+
+\begin{definition}[相容同构系统]
+  $\mathrm{GluingIsos}\,G\,U\,hU\,F$ 是一个结构：对每个区间 $I\subseteq J$ 给定同构
+  \[
+    \mathrm{iso}\,I\,J\,h:\ \alpha(\mathrm{gluingPiece}\,G\,U\,I\,J)\ \cong\ H^0(F_{IJ}),
+  \]
+  且对 $I\subseteq I'\subseteq J'\subseteq J$，同构与结构映射交换：
+  $\alpha(\mathrm{gluingPieceMap})\circ\mathrm{iso}\,I'J' = \mathrm{iso}\,IJ\circ H^0(F\text{ 的结构映射})$。
+\end{definition}
+
+\begin{theorem}[A.8.2 的形式化陈述，\texttt{PureGluingStatement}]
+  设 $X$ 为 Hausdorff 空间，$\iota$ 有限。对任意粘合覆盖 $U$、满足开层条件的 $G$、
+  既同伦又纯的 $K$-图 $F$，以及相容同构系统 $e$：
+  \begin{enumerate}
+    \item $K(\tot F)$ 是纯的；
+    \item 存在唯一的图同态 $\varphi:\alpha G\to H^0(K(\tot F))$，它同构，且对每个 $I$，
+      $\mathrm{gluingCounit}\,I\circ\varphi = e_{II}\circ H^0(\text{顶点包含}_I)$。
+  \end{enumerate}
+\end{theorem}
+
+本卡\textbf{不}证明该定理；它只作为 \texttt{Prop} 定义锁定在 Specs 中，供后续 PROOF 卡引用。
+注意 $[T2Space X]$ 是 \texttt{PureGluingStatement} 自身的实例隐参数，$R,X,\iota$ 显式。
+
+\section{实现文件 \texttt{Impl/Full/HA/PureGluingDescent/Basic.lean}}
+
+实现目录下放置 rfl 级展开引理（已通过 LEAN 检查）：
+\begin{itemize}
+  \item \texttt{vanishingSubmodule\_mem}：成员资格的 $\mathrm{Iff.rfl}$ 展开；
+  \item \texttt{vanish\_mem\_openGerm}：消失截面在 $S$ 之外一点的芽为零（用 HA05 的 \texttt{openGerm\_res}）；
+  \item \texttt{gluingPiece\_obj}、\texttt{gluingPiece\_apply}、\texttt{gluingPiece\_res\_eq\_zero}：片段的逐元素展开；
+  \item \texttt{gluingPiece\_openGerm\_eq\_zero}、\texttt{compactStalk\_alphaToCompact\_gluingPiece}：片段的茎；
+  \item \texttt{gluingPieceMap\_apply}、\texttt{gluingPieceMap\_id}、\texttt{gluingPieceMap\_comp}：结构映射的函子性；
+  \item \texttt{gluingPieceCounit\_apply}、\texttt{gluingCounit\_eq}：余单位的展开。
+\end{itemize}
+
+\section{给后续 PROOF 卡的提示}
+
+\begin{itemize}
+  \item 证明 A.8.2 应按论文谱序列加逐点计算：先用 \texttt{vanishingSubmodule} 在 $p\notin U_I\cap U_J$ 处芽为零
+    （\texttt{gluingPiece\_openGerm\_eq\_zero}）把问题局部化到 $\alpha$ 的紧茎上，再用 \texttt{compactStalk\_alphaToCompact\_gluingPiece}。
+  \item \texttt{vanishingSubmodule} 与 HA03 的 $\mathrm{extensionByZero}$（$j_!j^*$）之间的关系尚未在本卡中证明；
+    若后续卡需要 $j_!j^*$ 的泛性质，需先证 \texttt{vanishingSubmodule} 与 $\mathrm{extensionByZero}$ 的对象部分一致。
+  \item 唯一性可从 \texttt{gluingCounit} 的分离性入手：需说明 $\alpha G$ 上由各 $\alpha(\mathrm{gluingPiece}\,G\,U\,I\,I)$ 的余单位共同决定的图同态至多一个。
+\end{itemize}
+
+\end{document}

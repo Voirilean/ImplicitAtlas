@@ -1,0 +1,35 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D09: 截面图数据和空指标基空间同胚\\ \small (\texttt{ImplicitAtlas/Specs/SectionCharts.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370：Definition~5.3.1、方程 (5.3.1)–(5.3.2)（p.~44）；Definition~3.1.1（pp.~31--32）。模型为无边界、平凡覆盖群，$B$ 为 Hausdorff 的 $n$ 维光滑流形，$E\to B$ 为秩 $r$ 光滑丛，$s$ 为光滑截面，$D$ 为 D02 的局部阻碍族。本卡复用 D01（\texttt{ChartData}）、D02（\texttt{thickSpace}、\texttt{thickOpen}）、D03（\texttt{thickRegular}），把它们打包成图数据，并给出空指标集的基空间同胚。不需要正则覆盖、$B$ 紧或 $n\ge r$。
+
+\section*{定义约定}
+\texttt{sectionCharts s D : ChartData ι}：
+\begin{itemize}
+\item 第 $a$ 个阻碍空间的维数 $\dim a=k_a$；
+\item 有限指标集 $I$ 对应的增厚空间是 $\mathrm{thickSpace}_I\subseteq B\times\mathrm{Obs}_I$（带子空间拓扑，\texttt{TopCat.of}）；因 $B$ 与各 $\mathbb R^{k_a}$ 都是 Hausdorff，子空间 Hausdorff，\texttt{haus} 成立；
+\item 点 $(x,e)$ 在 $a\in I$ 处的 Kuranishi 坐标是 $e_a$，它是 $\mathrm{Obs}_I$ 的投影，故连续；
+\item $I$ 在 $J$ 中的足迹是 \texttt{thickOpen}，它在 $\mathrm{thickSpace}_I$ 中开（D02 已证）；
+\item 正则点集 $\mathrm{reg}_I=\mathrm{thickRegular}_I$，即联合导数满射的零点（D03）。
+\end{itemize}
+各字段都是 D01--D03 已有对象的定义性重述（Lean 中均为 \texttt{rfl}）。足迹相容、(ix) 局部投影与覆盖条件 (x) 均\emph{不}在此断言。
+
+\section*{良定义性与同胚}
+\texttt{sectionBase s D : zeros s}$\ \simeq_{\mathrm{top}}\ \mathrm{thickSpace}_\emptyset$ 由 $x\mapsto(x,0)$ 给出，逆为第一投影。
+\begin{itemize}
+\item 良定义：$x\in Z(s)$ 时 $(x,0)\in\mathrm{thickSpace}_\emptyset$，因为 $\mathrm{thickEq}_\emptyset(x,0)=s(x)=0$（D02 \texttt{thick\_empty}）。
+\item 空指标集上的阻碍参数唯一：$\mathrm{Obs}_\emptyset$ 是空积，故任意 $e=0$（\texttt{obs\_empty\_eq}）。从而 $\mathrm{thickSpace}_\emptyset$ 中的点由其基点决定，第一投影把它送到 $Z(s)$：基点 $y$ 满足 $s(y)=\mathrm{thickEq}_\emptyset(y,0)=0$。
+\item 两个合成都是恒等：$x\mapsto(x,0)\mapsto x$ 显然；$(y,e)\mapsto y\mapsto(y,0)$ 且 $e=0$，故回到 $(y,e)$。
+\item 连续性：两个方向分别是 $x\mapsto(x,0)$ 与第一投影在子空间上的限制，都连续（Lean 中用 \texttt{Continuous.subtype\_mk}）。
+\end{itemize}
+\texttt{sectionBase\_fst} 给出 $(\mathrm{sectionBase}\,x).1=x$。对 $Z(s)=\emptyset$ 同样成立（此时两边均为空空间），无需任何假设。
+
+\section*{适用范围}
+定义与同胚对每个 $s$ 与每个 $D$ 都成立。后续任务需自行证明：足迹相容性、局部投影 (ix)、正则覆盖 (x) 的存在性（需要 $Z(s)$ 紧与有限族），以及与 Def.~3.1.1 的其余条件的核对。
+\end{document}

@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+
+\title{VO02D: The relative orientation sequence (Pardon, (4.4.2), Remark 4.4.1)}
+\author{Voirilean card VO02D (Pardon, \S4.4, (4.4.2), Remark 4.4.1)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+Pardon, \emph{Implicit atlas and virtual fundamental chains}, pp.~35, 39, 126: Def.~4.1.3 (the
+orientation germs $o_X$ and the boundary germs $o_{\partial X}$), (4.4.2) (the short exact
+sequence of sheaves of orientations on $X$, relative orientations on $X$ rel $\partial X$, and
+orientations on $\partial X$) and Remark 4.4.1 (the restriction to the boundary is \emph{even},
+i.e.\ carries no sign on the boundary charts).  Lean target \texttt{Targets.VO02D}; implemented by
+\texttt{ImplicitAtlas.Full.GA.Impl.BoundaryRestriction.relativeBoundaryExact} in
+\texttt{Impl/Full/GA/BoundaryRestriction.lean}.  This card is the meeting point (single
+confluence) of the VO02D sub--DAG: it adds no construction of its own but assembles
+\begin{itemize}
+  \item VO02DKP: \texttt{Impl.BoundaryExact.compactSections} (\texttt{CompactSections.lean}) --
+    the map $\varphi:o_{X\,\mathrm{rel}\,\partial}\to o_X$, its open and compact section
+    descriptions and the bijectivity of $\varphi_x$ at interior points;
+  \item VO02DAR: \texttt{Impl.BoundaryExact.boundaryArrow} (\texttt{BoundaryArrow.lean}) --
+    the map $\psi:o_X\to i_*o_{\partial X}$, the stalk identification $\sigma$, the chart
+    comparisons $\beta$, the evenness of Remark 4.4.1 and the bijectivity of $\psi_x$ at
+    boundary points;
+  \item VO02DST / VO02C (Specs, \texttt{RelativeExtension.lean}): the subsingleton stalks
+    \texttt{relativeOpen\_stalk\_boundary} and \texttt{boundaryDirect\_stalk\_interior}.
+\end{itemize}
+
+\section*{Statement}
+Let $A$ be an atlas on $X$ with \texttt{BoundaryRestrictionValid} $h$, $O$ an orientation system
+on $X$, $O_{\partial}$ an orientation system on $\partial X$, and $e$, $e_{\partial}$ compatible
+identifications (with compatibility data $he$, $heb$).  Write $i:\partial X\to X$ for
+\texttt{boundaryInclusion}, $o_{X\,\mathrm{rel}\,\partial}:=j_!j^*o_X$ for
+\texttt{relativeOpen} ($j$ the inclusion of the interior) and $i_*o_{\partial X}$ for
+\texttt{HA.directOpen}.
+
+\begin{theorem}[relativeBoundaryExact]
+  There exist $\varphi:o_{X\,\mathrm{rel}\,\partial}\to o_X$, $\psi:o_X\to i_*o_{\partial X}$,
+  stalk identifications $\sigma_x:(i_*o_{\partial X})_x\simeq o_{\partial X,x}$ ($x\in\partial X$)
+  and chart comparisons $\beta$ such that
+  \begin{enumerate}
+    \item (\texttt{RelativeStalkExact}) for every $x\in X$ the sequence of stalks
+      \[
+        (o_{X\,\mathrm{rel}\,\partial})_x \xrightarrow{\ \varphi_x\ } (o_X)_x
+        \xrightarrow{\ \psi_x\ } (i_*o_{\partial X})_x
+      \]
+      is exact: $\varphi_x$ is injective, $\ker\psi_x=\operatorname{im}\varphi_x$ and $\psi_x$ is
+      onto;
+    \item (\texttt{RelativeOpenSections}, \texttt{RelativeCompactSections}) the sections of
+      $o_{X\,\mathrm{rel}\,\partial}$ over an open set $U$, resp.\ over a compact set $K$, are
+      exactly the families of germs of $o_X$ vanishing along $\partial X$;
+    \item (\texttt{BoundaryStalkId}) $\sigma_x$ identifies the germ of a section $s$ of $i_*o_{\partial X}$
+      with the germ of the same section regarded as a section of $o_{\partial X}$ over $i^{-1}U$;
+    \item (\texttt{BoundaryRestrictionEven}) for $x\in\partial X$, a boundary chart $(I,y')$ over
+      $x$ and every $L:\mathrm{ObsLine}\ I\to\mathrm{chartLine}_A\ I\,y'$,
+      \[
+        e_{\partial}\,I\,x\,y'\bigl(\sigma_x\,\psi_x\,(e\,I\,x\,y')^{-1}L\bigr)=\beta_{I,y'}\circ L .
+      \]
+  \end{enumerate}
+\end{theorem}
+
+\section*{Proof}
+Take $\varphi$ from \texttt{compactSections} $A\ O$, which gives (2) and
+\[
+  \forall x\notin\partial X,\quad \varphi_x\ \text{bijective},
+\]
+and $\psi,\sigma,\beta$ from \texttt{boundaryArrow} $A\ h\ O\ O_{\partial}\ e\ he\ e_{\partial}\ heb$, which
+gives (3), (4) and
+\[
+  \forall x\in\partial X,\quad \psi_x\ \text{bijective}.
+\]
+Items (2)--(4) are exactly the components of \texttt{RelativeBoundaryExact} other than (1), so it
+remains to prove the stalk exactness (1), which is the only new argument of this card.  Let $x\in X$
+and distinguish whether $x$ lies on the boundary.
+
+\paragraph{Boundary points.}
+If $x\in\partial X$, the stalk $(o_{X\,\mathrm{rel}\,\partial})_x$ is a subsingleton
+(\texttt{relativeOpen\_stalk\_boundary}: the defining neighbourhood condition of $j_!j^*o_X$ kills
+every germ at a boundary point).  Hence $\varphi_x$ is trivially injective, and its image is
+$\{0\}$.  Since $\psi_x$ is injective, $\ker\psi_x=\{0\}=\operatorname{im}\varphi_x$, and since
+$\psi_x$ is surjective the sequence is exact at all three places.
+
+\paragraph{Interior points.}
+If $x\notin\partial X$, the stalk $(i_*o_{\partial X})_x$ is a subsingleton
+(\texttt{boundaryDirect\_stalk\_interior}: the open set $X\setminus\partial X$ is a neighbourhood
+of $x$ disjoint from $i^{-1}$--images, so the colimit over neighbourhoods of $\{x\}$ sees only the
+zero module).  Hence $\psi_x$ is trivially surjective and $\ker\psi_x$ is the whole stalk
+$(o_X)_x$, which is the image of $\varphi_x$ because $\varphi_x$ is bijective; $\varphi_x$ is
+injective.  Again the sequence is exact at all three places.
+
+Together, $\langle\varphi,\psi,\sigma,\beta\rangle$ witnesses \texttt{RelativeBoundaryExact}.
+\qed
+
+\section*{Remarks}
+\begin{itemize}
+  \item The argument uses nothing about $e_{\partial}$ beyond what \texttt{boundaryArrow} already
+    needs; the hypotheses $he$, $heb$ delimit the context of the packaged statement exactly as in
+    the Spec (they are not used in the body of the Spec's definition beyond delimiting it).
+  \item No surjectivity of $\psi_U$ on sections over an arbitrary open set is claimed or needed:
+    (4.4.2) is exact on stalks, and the section descriptions concern $\varphi$ only.
+  \item The implemented statement is exactly the locked target \texttt{Targets.VO02D}; no
+    hypothesis was added and no \texttt{sorry}/\texttt{axiom} occurs (axiom audit of the project
+    passed).
+\end{itemize}
+
+\end{document}

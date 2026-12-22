@@ -1,0 +1,126 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\title{SA01D: Rigid \v{C}ech complexes of sheaves, $K$-supported sections and compact presheaves}
+\author{Voirilean card SA01D (implicit-atlas)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, \texttt{arXiv:1309.2370v6}, Appendix A.9, Definition A.9.2--3 and equations
+(A.9.1)--(A.9.2), pp.~130--131. The module
+\texttt{ImplicitAtlas.Specs.Full.SA.RigidCechComplexes} is the single entry point for the
+three rigid \v{C}ech complexes of a topological space $X$ built from rigid covers
+(\texttt{RigidCover X}, index \texttt{RigidIndex X} with its fixed linear order) and their
+finite faces $S\in\mathrm{Finset}(\mathrm{RigidIndex}\,X)$. Each complex is the direct limit
+over rigid covers of the total complex of a face system (\texttt{FaceSystem}, \texttt{.total}).
+The relation with Pardon's HA is deliberately not discussed.
+
+\section*{The three systems}
+Throughout $R$ is a commutative ring and $F$ an \texttt{OpenPresheaf $R$ X}, i.e. a
+presheaf of $R$-modules on the opens of $X$; $V=(U_x)_{x\in\mathrm{RigidIndex}\,X}$ is a rigid
+cover and $\bigcap_S U_x$ is \texttt{rigidOpenFace V S}.
+
+\paragraph{Sheaf coefficients (A.9.1).} Implemented in the sibling module
+\texttt{RigidOpenCech}: $(\mathrm{sheafSystem}\,F\,V)(S)=F(\bigcap_S U_x)$ concentrated in
+degree $0$, restriction maps for $S\subseteq T$, refinements \texttt{sheafRefine F h} for
+$V\le W$, the diagram \texttt{sheafCechFunctor F : RigidCover X ⥤ CochainComplex},
+$V\mapsto(\mathrm{sheafSystem}\,F\,V).\mathrm{total}$, and
+$\mathrm{sheafCech}\,F=\varinjlim_V(\mathrm{sheafSystem}\,F\,V).\mathrm{total}$ with canonical
+maps \texttt{sheafCechIn F V}.
+
+\paragraph{$K$-supported sections (A.9.1), this card.} Assume $X$ is Hausdorff
+(\texttt{T2Space X}) and let $K\in\mathrm{KSet}\,X=\{K:\mathrm{Set}\,X\mid\mathrm{IsCompact}\ K\}$.
+Writing \texttt{Support.presheaf F K} for the presheaf $U\mapsto\ker\big(F(U)\to F(U\setminus K)\big)$
+(module \texttt{SupportedSections}), we define
+\[
+  \mathrm{supportSystem}\,F\,K\,V:=\mathrm{sheafSystem}\,(\mathrm{Support.presheaf}\,F\,K)\,V,
+\qquad
+  (\mathrm{supportSystem}\,F\,K\,V)(S)=\ker\!\big(F(\bigcap_S U_x)\to F(\bigcap_S U_x\cap\mathrm{openCompl}\,K)\big)
+\]
+concentrated in degree $0$ (\texttt{supportSystem\_obj}, where \texttt{openCompl K} is the open
+complement of $K$, which is open precisely because $X$ is Hausdorff). Then
+\[
+  \mathrm{supportCechFunctor}\,F\,K:=\mathrm{sheafCechFunctor}\,(\mathrm{Support.presheaf}\,F\,K),\qquad
+  \mathrm{supportCech}\,F\,K:=\varinjlim_V(\mathrm{supportSystem}\,F\,K\,V).\mathrm{total},
+\]
+with canonical maps \texttt{supportCechIn F K V}.
+
+\paragraph{Functoriality in the support.} For $K\le L$ the inclusion of presheaves
+\texttt{Support.enlarge F h : Support.presheaf F K ⟶ Support.presheaf F L} induces a natural
+transformation \texttt{supportNat F h} of the diagrams over rigid covers and, by passing to the
+direct limit, a map
+\[
+  \mathrm{supportMono}\,F\,h:\mathrm{supportCech}\,F\,K\longrightarrow\mathrm{supportCech}\,F\,L .
+\]
+It is characterized by \texttt{supportCechIn\_supportMono}:
+$\mathrm{supportCechIn}\,F\,K\,V\gg\mathrm{supportMono}\,F\,h
+=(\mathrm{sheafSystemMap}\,(\mathrm{Support.enlarge}\,F\,h)\,V).\mathrm{total}\gg\mathrm{supportCechIn}\,F\,L\,V$.
+Using \texttt{colimit.hom\_ext} and the functoriality of \texttt{Support.enlarge}
+(\texttt{supportEnlarge\_id}, \texttt{supportEnlarge\_comp}) together with
+\texttt{sheafSystemMap\_id} and \texttt{sheafSystemMap\_comp}, one obtains
+\[
+  \mathrm{supportMono}\,F\,(\mathrm{le\_refl}\,K)=\mathbf 1,\qquad
+  \mathrm{supportMono}\,F\,h\gg\mathrm{supportMono}\,F\,g=\mathrm{supportMono}\,F\,(h.\mathrm{trans}\,g).
+\]
+
+\paragraph{Compactly supported complex.} The set \texttt{KSet X} of compact subsets carries
+the preorder category \texttt{Preorder.smallCategory} (morphisms $K\to L$ are proofs of
+$K\le L$). By the two identities above, $K\mapsto\mathrm{supportCech}\,F\,K$ becomes a functor
+\[
+  \mathrm{compactSupportFunctor}\,F:\mathrm{KSet}\,X\longrightarrow\mathrm{CochainComplex}\,(\mathrm{ModuleCat}\,R)\,\mathbb Z,
+\]
+whose action on morphisms is the named map \texttt{compactSupportMap F i = supportMono F (leOfHom i)}
+(laws \texttt{compactSupportMap\_id}, \texttt{compactSupportMap\_comp}). The compactly
+supported \v{C}ech complex and its canonical maps are
+\[
+  \mathrm{compactSupportCech}\,F:=\varinjlim_{K\in\mathrm{KSet}\,X}\mathrm{supportCech}\,F\,K,
+  \qquad
+  \mathrm{compactSupportCechIn}\,F\,K:=\mathrm{colimit.\iota}\,(\mathrm{compactSupportFunctor}\,F)\,K .
+\]
+Note that \texttt{KSet X} is a filtered (directed) index category, so the direct limit is the
+expected one; its explicit filteredness is not needed for the statements of this card.
+
+\paragraph{Compact presheaf coefficients (A.9.2).} Implemented in the sibling module
+\texttt{RigidKCech}: for $F:\mathrm{KPresheaf}\,X$,
+$(\mathrm{kSystem}\,F\,V)(S)=F(\bigcap_S\overline{U_x})$ (\texttt{rigidFace V S}), with
+refinements \texttt{kRefine F h}, the diagram \texttt{kCechFunctor F}, and
+$\mathrm{kCech}\,F=\varinjlim_V(\mathrm{kSystem}\,F\,V).\mathrm{total}$ with maps \texttt{kCechIn F V}.
+
+\section*{Auxiliary lemmas (module \texttt{Maps})}
+\begin{itemize}
+  \item \texttt{FaceSystem.Hom.ext\_app}: two face-system homomorphisms agreeing on every face are equal.
+  \item \texttt{openZeroMap $\alpha$} and \texttt{sheafSystemMap $\alpha$ V}: a natural transformation
+    $\alpha:G\to H$ of presheaves acts degree-wise on the systems of $V$; identities
+    \texttt{sheafSystemMap\_id}, \texttt{sheafSystemMap\_comp}.
+  \item \texttt{sheafRefine\_comp\_map}: refinements commute with the action of $\alpha$.
+\end{itemize}
+These are exactly the facewise naturality statements needed to make
+\texttt{supportNat} a natural transformation and to prove the two functor laws.
+
+\section*{Interface lemmas (Impl module \texttt{RigidCechComplexes/Support})}
+\[
+  \mathrm{supportMono}\,F\,h\gg\mathrm{compactSupportCechIn}\,F\,L=\mathrm{compactSupportCechIn}\,F\,K
+  \qquad(\texttt{supportMono\_compactIn}),
+\]
+which is \texttt{colimit.w}, and its cover-level form
+\texttt{compactSupportCechIn\_supportMono}:
+$\mathrm{supportCechIn}\,F\,K\,V\gg\mathrm{compactSupportCechIn}\,F\,K
+=(\mathrm{sheafSystemMap}\,(\mathrm{Support.enlarge}\,F\,h)\,V).\mathrm{total}\gg\mathrm{supportCechIn}\,F\,L\,V\gg\mathrm{compactSupportCechIn}\,F\,L$.
+
+\section*{Remarks on the formalization}
+\begin{itemize}
+  \item The choice of the linear order on \texttt{RigidIndex X} is a convention only; independence of
+    this choice is left for future cards, as in the card description.
+  \item All direct limits are taken over the whole preorder category \texttt{RigidCover X}
+    (resp.\ \texttt{KSet X}); no statement here is stronger than the paper's
+    ``direct limit over rigid covers / compact subsets''.
+  \item \texttt{supportMono} is defined via \texttt{colimit.desc} from the cocone
+    $\mathrm{supportNat}\,F\,h\gg\iota$; this is the universal way to extend a morphism of diagrams
+    to the direct limits and gives the characterization \texttt{supportCechIn\_supportMono} for free.
+\end{itemize}
+
+\end{document}

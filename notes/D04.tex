@@ -1,0 +1,43 @@
+\section*{D04. The two-chart deformation}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, \S2.3.4, pp.~21--22,
+equations (2.3.11), (2.3.14) and (2.3.15), supplies the space and the two
+maps used in Stage~3 of the roadmap.
+
+In \texttt{ImplicitAtlas.Specs.TwoChart}, write $Z=X_{\alpha\beta}$
+for the overlap thickening and let $f\colon Z\to E_\alpha$ and
+$g\colon Z\to E_\beta$ be continuous.  We use \texttt{VFC.Rn} for
+$E_\alpha=\mathbb R^a$ and $E_\beta=\mathbb R^b$ and the product to
+model their finite direct sum.  The subspace \texttt{doubleDeformation}
+is
+\[
+ Y=\{((u,v),t,z)\in (E_\alpha\times E_\beta)\times[0,1]\times Z
+       \mid f(z)=tu,\quad g(z)=(1-t)v\}.
+\]
+The map \texttt{obstruction} is the restriction of the first projection
+$((u,v),t,z)\mapsto(u,v)$.  The two endpoint maps are
+\[
+\begin{aligned}
+ \texttt{atOne}\colon g^{-1}(0)\times E_\beta&\longrightarrow Y,
+ & (z,v)&\longmapsto ((f(z),v),1,z),\\
+ \texttt{atZero}\colon E_\alpha\times f^{-1}(0)&\longrightarrow Y,
+ & (u,z)&\longmapsto ((u,g(z)),0,z).
+\end{aligned}
+\]
+At $t=1$ the equations determine $u=f(z)$ and only require $g(z)=0$,
+leaving $v$ free. At $t=0$ they determine $v=g(z)$ and require
+$f(z)=0$, leaving $u$ free. This verifies membership in each case.
+Continuity follows by products and passage to the subspace.
+The inverse on each corresponding fibre reads off $(z,v)$ or $(u,z)$
+by projections. For trivial groups, Definition~3.1.1, compatibility
+axiom~(v), identifies these zero sets with the footprints
+$U_{\alpha,\alpha\beta}$ and $U_{\beta,\alpha\beta}$ respectively.
+
+The checks in \texttt{Targets.D04} are
+\texttt{verify\_d04\_dnc}, \texttt{verify\_d04\_proj},
+\texttt{verify\_d04\_One} and \texttt{verify\_d04\_Zero}.
+They use definitional equality of the predicate and the three underlying
+maps. No transversality or manifold conclusion is imposed for arbitrary
+$f,g$. The coupled parameters $t,1-t$ belong to the two-chart model
+alone. Definition~4.2.1 uses independent nonnegative parameters and
+a regularity condition on the footprint of the positive indices.

@@ -1,0 +1,103 @@
+% AN4-B 笔记：线性化 Fredholm 性、联合正则性与核预粘合
+% Pardon, arXiv:1309.2370v6：Lemma B.5.2 与 (B.5.7)–(B.5.10)（pp. 145–146）；(C.5.9)、Definition C.5.2 (C.5.10)–(C.5.11)（pp. 175–176）
+% 文件：src/ImplicitAtlas/Specs/Full/AN/LinearizationRegularity.lean（namespace ImplicitAtlas.Full.AN）
+% 验收目标：src/Targets/AN4-B.lean
+
+\section{依赖与衔接}
+\begin{itemize}
+  \item \texttt{ImplicitAtlas.Specs.Full.AN.LocalSectionMap}（AN4-A）：局部截面映射 $F_{\alpha,y}$、加权延拓
+    $F_w$、线性化算子 \texttt{linearizedOperator} $:= \mathrm{d}F_w(0)$（(B.5.2)）与 \texttt{HasLinearizationFormula}。
+    本卡把该算子在固定参数处的导数抽象为有界线性算子 $D$（无权）与 $D'$（加权），不重复定义。
+  \item \texttt{ImplicitAtlas.Specs.Full.EL.FredholmSquare}（EL04）：
+    \texttt{fredholmCondition} $D$ := 值域闭 $\wedge$ $\ker D$ 有限维 $\wedge$ $\mathrm{coker}\,D$ 有限维；
+    \texttt{operatorIndex} $D := \dim\ker D-\dim\mathrm{coker}\,D\in\mathbb Z$；
+    \texttt{squareKernelMap} $D\,D'\,i\,j\,h : \ker D\to\ker D'$，\texttt{squareCokernelMap} $D\,D'\,i\,j\,h : Y/\mathrm{range}\,D\to Z/\mathrm{range}\,D'$
+    （均由下图行指向上图行）；\texttt{comparison\_criterion}（p. 146 的比较判据）。
+  \item \texttt{ImplicitAtlas.Specs.Full.AN.NodeResolution}（AN02）：\texttt{PregluingChart}、\texttt{PregluingCutoff}（C.3.2）、
+    \texttt{pregluedBubbleField}（B.3.5）、\texttt{pregluedMainField}（C.3.5）、\texttt{Preglued*FieldLinear}、\texttt{Preglued*FieldContinuous}、
+    \texttt{bubbleSeamPoint} $S\,\theta\,q := (6S-s,\ \theta-t)$、\texttt{mainSeamPoint} $S\,q := (s-6S,\ t)$。
+\end{itemize}
+
+\section{平方 (B.5.7) 与 Lemma B.5.2：\texttt{LinearizationFredholm}}
+设 $W,V,Y,Z$ 为实 Banach 空间，$D:W\to Y$（下图行，无权 $W^{k,2}\to W^{k-1,2}$），
+$D':V\to Z$（上图行，加权 $W^{k,2,\delta}\to W^{k-1,2,\delta}$），铅直映射 $i:W\to V$，$j:Y\to Z$ 为 (B.5.7) 中的包含，
+交换性 $h:\forall x,\ D'(i x)=j(D x)$。论文 Lemma B.5.2：两水平算子 Fredholm，且由下图行的核（余核）到上图行的核（余核）
+的诱导映射是同构。定义
+\[
+\texttt{LinearizationFredholm}\ D\ D'\ i\ j\ h :=
+\texttt{fredholmCondition}\ D\wedge \texttt{fredholmCondition}\ D'
+\wedge \mathrm{Bijective}(\texttt{squareKernelMap})\wedge\mathrm{Bijective}(\texttt{squareCokernelMap})
+\wedge \texttt{operatorIndex}\ D=\texttt{operatorIndex}\ D'.
+\]
+指标相等是核、余核双射的推论（EL04 \texttt{operatorIndex\_eq\_of\_squareMaps\_bijective}），与论文结论等价，不更强。
+逐项核对：名称（Fredholm、核/余核比较、指标）、方向（$\ker D\to\ker D'$、$\mathrm{coker}\,D\to\mathrm{coker}\,D'$，
+即论文 ``from the kernel (resp. cokernel) of the bottom horizontal map to the kernel (resp. cokernel) of the top'')、
+编号（Lemma B.5.2，(B.5.7)–(B.5.9)）均一致。
+
+\subsection{椭圆正则性输入：\texttt{EllipticLifting} 与 \texttt{linearizationFredholm\_of\_lift}}
+p. 146：核映射满射与余核映射单射归结为 ``若 $D_{\alpha,y}\xi=\eta$，$\xi\in W^{k,2,\delta}$，$\eta\in W^{k-1,2}$，则 $\xi\in W^{k,2}$''，
+即在上图行中 $D'\xi\in\mathrm{range}\,j\Rightarrow\xi\in\mathrm{range}\,i$。定义
+\[
+\texttt{EllipticLifting}\ D\ D'\ i\ j := \forall x:V,\ D'\,x\in\mathrm{range}\,j\to x\in\mathrm{range}\,i .
+\]
+这是 Prop，是待证结论（AN4-C \texttt{EllipticRegularityOfLinearization}），不是任何定义的前提。
+\[
+\texttt{linearizationFredholm\_of\_lift}\ (h)\ (h_i:i\ \text{单})\ (h_j:j\ \text{单})\ (h_{\mathrm{dense}}:\mathrm{DenseRange}\ j)
+\ (h_D)(h_{D'})(\text{lift}) : \texttt{LinearizationFredholm}\ D\ D'\ i\ j\ h .
+\]
+前提与 EL04 \texttt{comparison\_criterion} 完全一致，且对应论文证明中用到的事实：$i$ 单（``the map on kernels is obviously
+injective''），$j$ 单（使 $\eta$ 由 $D'\xi$ 唯一确定），$j$ 稠密（``the rightmost vertical inclusion is dense''，用于余核映射满射），
+$D'$ Fredholm（上图值域闭），$D$ Fredholm（``both horizontal operators are Fredholm''）。证明一行：由 \texttt{comparison\_criterion} 得三重结论并重组。
+
+\section{(B.5.10)、(C.5.9)：\texttt{KernelProjectionSurjective}、\texttt{LinearizationRegular}、\texttt{surjective\_pair\_iff}}
+(B.5.10)：$K:=\ker D_{0,0}\subseteq C^\infty(C_0,u_0^*T^X)_D\oplus E$；``$(0,0,u^0,\{x_i^0\},e^0)\in\bar M(X)^{reg}$ 等价于 $D_{0,0}$ 满射且
+$K\twoheadrightarrow E/E'$ 满射''。(C.5.9) 对 $D_{0,0,0}$、$E$ 同样陈述。令 $Z$ 扮演 $E/E'$，$\mathrm{pr}:W\to Z$ 为扰动系数到 $E/E'$ 的投影：
+\[
+\texttt{KernelProjectionSurjective}\ D\ \mathrm{pr} := \mathrm{Surjective}\big(v:\ker D\mapsto \mathrm{pr}\,v\big),\qquad
+\texttt{LinearizationRegular}\ D\ \mathrm{pr} := \mathrm{Surjective}\ D\wedge \texttt{KernelProjectionSurjective}\ D\ \mathrm{pr}.
+\]
+\texttt{surjective\_pair\_iff}（已证）：$\mathrm{Surjective}\big(v\mapsto(Dv,\mathrm{pr}\,v)\big)\iff\texttt{LinearizationRegular}\ D\ \mathrm{pr}$。
+证明：($\Leftarrow$) 取 $v_1$ 使 $Dv_1=y$，取 $\kappa\in K$ 使 $\mathrm{pr}\,\kappa=z-\mathrm{pr}\,v_1$，则 $v=v_1+\kappa$；
+($\Rightarrow$) 分别取 $(y,0)$ 与 $(0,z)$。该等式即父卡 AN04 \texttt{jointRegular} 的内核；与几何正则性
+$\in\bar M(X)^{reg}$ 的等价留给 AN4-C（\texttt{RegularInModel} 等）。
+
+\section{Definition C.5.2：核预粘合 \texttt{PregluedKernelData}、\texttt{PregluedKernelVector}}
+对 $\kappa\in K\subseteq C^\infty(C_0,u_0^*TM)_{D,H}\oplus E$，(C.5.10) 在泡颈 $S^1\times[0,6S]$、(C.5.11) 在主颈 $S^1\times[N,6S-N]$ 上定义 $\kappa_\alpha$，
+颈外 $\kappa_\alpha=\kappa$。结构 \texttt{PregluedKernelData} 收集 AN02 \texttt{pregluedBubbleField}/\texttt{pregluedMainField} 所需数据：
+预粘合图 $C$、截断函数 $\chi$（C.3.2）、$S$、$N$、缝合参数 $\theta$、平行移动族 $PT$、两端映射 $u,u'$、
+核向量 $\xi$（$\kappa$）、$\xi'$（第二端 $\kappa(t',s')$）、节点向量 $\xi n$（$\kappa(n_0^0)$）、移动的基映射 $U$（$u_\alpha$）。
+\[
+\texttt{bubbleVector}\ D\ q := \texttt{pregluedBubbleField}\ \chi\ S\ \theta\ PT\ u\ u'\ \xi\ \xi'\ \xi n\ U\ q,\qquad
+\texttt{mainVector}\ D\ q := \texttt{pregluedMainField}\ \chi\ S\ PT\ u\ u'\ \xi\ \xi'\ 0\ U\ q .
+\]
+与论文逐段对照：(C.5.10) $s\le S-1$ 为 $\kappa$；$S-1\le s\le S$ 为 $PT_{u_0\to u_\alpha}[\kappa]$；$S\le s\le S+1$ 为
+$PT[\kappa]\,(1-\chi(s-S))+\chi(s-S)\,\kappa(n)$；$S+1\le s\le 5S-1$ 为 $\kappa(n)$；$5S-1\le s\le 5S$ 为
+$PT[\kappa(t',s')]\,(1-\chi(s'-S))+\chi(s'-S)\,\kappa(n)$；$5S\le s\le 5S+1$ 为 $PT[\kappa(t',s')]$；$s\ge 5S+1$ 为 $\kappa(t',s')$——
+AN02 的泡颈公式（$s'=6S-s$，$\texttt{bubbleSeamPoint}$）逐项一致。(C.5.11) 主颈中间常数是 $0$（$\kappa$ 在主端的渐近值，见 (C.6.4)
+$\|D^j\kappa(t,s)\|\le c_j e^{-\delta' s}\|\kappa\|$），且 $S\le s\le S+1$、$5S-1\le s\le 5S$ 两段只含 $PT[\kappa]\,(1-\chi)$ 项：
+AN02 的主颈公式以 $\xi n=0$ 代入后与 (C.5.11) 逐项一致（$\texttt{mainSeamPoint}$，$\chi(-s'-S)=\chi(5S-s)$）。
+因此 \texttt{mainVector} 把 AN02 的常数参数实例化为 $0$，而 $\xi n$ 只用于泡颈。
+
+\texttt{PregluedKernelVector} $D$（Prop）为以下合取：
+\begin{enumerate}
+  \item \texttt{PregluedBubbleFieldLinear}：$\forall\xi\,\xi'\,\xi n\ c$，$\kappa_\alpha$ 关于 $(\xi,\xi',\xi n)$ 齐次（线性）；
+  \item \texttt{PregluedMainFieldLinear}：主颈同上；
+  \item \texttt{PregluedBubbleFieldContinuous}：$u,u',\xi,\xi'$ 在闭泡颈 $[0,6S]\times T$ 上连续 $\Rightarrow$
+    $q\mapsto \exp_{q_2}(\kappa_\alpha(q))$ 在闭泡颈上连续（经指数映射连续）；
+  \item \texttt{PregluedMainFieldContinuous}：主颈 $[N,6S-N]\times T$ 上同上（常数 $0$）；
+  \item $\texttt{EqOn}\ \texttt{bubbleVector}\ \xi\ \{q\mid q_1\le S-1\}$ 与 $\texttt{EqOn}\ \texttt{mainVector}\ \xi\ \{q\mid q_1\le S-1\}$
+    （(C.5.10)、(C.5.11) 第一行；目标 \texttt{Targets.AN4-B} 第三例取 $h.2.2.2.2.1$）；
+  \item $\texttt{EqOn}\ \texttt{bubbleVector}\ (\lambda q.\ \xi'(\texttt{bubbleSeamPoint}\ S\ \theta\ q))\ \{q\mid 5S+1<q_1\}$ 与
+    主颈的 $\xi'(\texttt{mainSeamPoint}\ S\ q)$ 版本（(C.5.10)、(C.5.11) 末行，即 ``away from the necks, $\kappa_\alpha$ coincides with $\kappa$''）。
+\end{enumerate}
+AN02 已证 \texttt{pregluedBubbleField\_eq\_left}/\texttt{\_eq\_right}、\texttt{pregluedMainField\_eq\_left}/\texttt{\_eq\_right}
+（右端需 $0\le S$），故第 5、6 项可由 AN02 直接导出；第 1–4 项是待证结论，由 AN05（预粘合估计）具体实例化后证明。
+
+\section{验收目标 \texttt{Targets/AN4-B.lean}}
+\begin{enumerate}
+  \item $\texttt{LinearizationRegular}\ D\ \mathrm{pr}\iff\mathrm{Surjective}(v\mapsto(Dv,\mathrm{pr}\,v))$：\texttt{(surjective\_pair\_iff D pr).symm}；
+  \item 在 $h,h_i,h_j,h_{\mathrm{dense}},h_D,h_{D'}$、\texttt{lift} 下 \texttt{LinearizationFredholm} $D\ D'\ i\ j\ h$：
+    \texttt{linearizationFredholm\_of\_lift}；
+  \item $h:\texttt{PregluedKernelVector}\ D$，$q_1\le S-1\Rightarrow$ $D.\texttt{bubbleVector}\ q=D.\xi\ q$：$h.2.2.2.2.1\ hq$。
+\end{enumerate}
+全部为 Prop 陈述或已证引理，无 sorry/admit/axiom，不 import Targets。

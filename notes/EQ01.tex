@@ -1,0 +1,101 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{EQ01: Pardon \S\S8.0--8.1、(8.4.1)--(8.4.6) —— Borel 空间、Dress 链与 Gysin 序列}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+依据 Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6），印刷页 pp.~73--78（PDF 第 74--79 页）：
+
+\begin{itemize}
+ \item \textbf{Convention~8.0.1}（p.~73）：基环 $R$，$\#(S^1)_p$ 在 $R$ 中可逆（落到 \texttt{IsUnit}）。
+ \item \textbf{Def.~8.1.1 与 (8.1.1)--(8.1.2)}（p.~74）：主 $S^1$ 丛 $\pi\colon E\to B$ 的 Gysin 长正合列
+ $\cdots\to H_{\bullet-1}(B)\xrightarrow{\cap e}H_\bullet(E)$ 之说法见原文；对 $S^1$-空间 $X$，用主丛 $X\times ES^1\to (X\times ES^1)/S^1$ 得
+ $\cdots\to H^{S^1}_{\bullet-1}(X)\xrightarrow{\pi^!}H_\bullet(X)\xrightarrow{\pi_*}H^{S^1}_\bullet(X)\xrightarrow{\cap e}H^{S^1}_{\bullet-2}(X)\to\cdots$，相对版本同理。
+ \item \textbf{Lemma~8.1.2、8.1.3、8.1.4}（pp.~74--75）。
+ \item \textbf{\S 8.4 与 (8.4.1)--(8.4.6)}（pp.~77--78）：模型 $C^{S^1}_\bullet$ 的函子性要求 (8.4.1)--(8.4.4)；Dress 双复形 (8.4.5)；$C^{S^1}_{\bullet-1}(X):=\{\gamma\in C_\bullet(\pi)\mid\gamma,d\gamma\text{ 无 }q\text{-次数}<1\text{ 的分量}\}$ (8.4.6)；映射 (8.4.1)、(8.4.2) 的构造。
+\end{itemize}
+
+\section{Lean 声明（\texttt{src/ImplicitAtlas/Specs/Full/EQ/BorelDress.lean}，命名空间 \texttt{ImplicitAtlas.Full.EQ}）}
+
+\subsection*{具体定义（无隐藏假设）}
+
+\begin{itemize}
+ \item 圆周作用 \texttt{Rotation}（连续作用，\texttt{act\_one}、\texttt{act\_mul}），\texttt{trivial}、\texttt{IsTrivial}、\texttt{stabilizer}、\texttt{stabilizerOrder}（$\#(S^1)_x$，无限时取 $0$）、\texttt{IsAlmostFree}、\texttt{IsFree}、\texttt{IsInvariant}、\texttt{restrict}、对角作用 \texttt{prod}、\texttt{prodTrivial}、\texttt{IsEquivariant}。
+ \item Borel 空间 $(X\times ES^1)/S^1$：\texttt{diagonalOrbit}（轨道关系）、\texttt{BorelSpace}（\texttt{Quot}，商拓扑）、\texttt{borelProjection}（即 $\pi$）、\texttt{borelMap}（等变映射诱导的映射）；\texttt{diagonalOrbit\_equivalence}、\texttt{borelProjection\_eq\_iff}（已证）。
+ \item 单纯形、shuffle 与奇异链：\texttt{Simplex}、\texttt{Simplex.map}/\texttt{face}/\texttt{vertex}、\texttt{Shuffle}（\texttt{sign}、\texttt{toProd}，阶梯状剖分）、\texttt{SingChain}、\texttt{singDiff}、\texttt{singMap}、\texttt{singSub}。
+ \item 一般偶复形同调：\texttt{pairCycles}、\texttt{pairBoundaries}、\texttt{pairHomology}（由公式定义，不含 $d^2=0$ 之证明义务）；诱导映射 \texttt{pairHomologyMapAt}（对相容的线性映射取 \texttt{Submodule.mapQ}，否则取 $0$；相容性 \texttt{PairMapCompatible} 在下面作为陈述列出）；换环 \texttt{pairHomologyBC}（$R\otimes_{\mathbb Z}$）。
+ \item \textbf{Dress 双复形 (8.4.5)}：\texttt{DressSquare}（方块 $\Delta^p\times\Delta^q\to E$ 覆盖 $\Delta^p\to B$，交换性为字段）、\texttt{DressGen}、\texttt{DressChain}（自由群）、\texttt{horizBoundary}（$\partial\Delta^p\times\Delta^q$）、\texttt{vertBoundary}（$\Delta^p\times\partial\Delta^q$，带符号 $(-1)^p$）、全微分 \texttt{dressDiff}、剖分 \texttt{subdivide}（EZ shuffle）。
+ \item \textbf{(8.4.6)}：\texttt{qZeroPart}（$q=0$ 分量投影）、\texttt{dressCut}（通用截断：$p\,z=0\wedge q(d z)=0$）、\texttt{equivChain}（$C^{S^1}_k\subset C_{k+1}(\pi)$，子模）、\texttt{dressSub}（落在 $A\subset E$ 上的子复形）、同调 \texttt{dressHomology}、\texttt{equivHomology}、\texttt{singHomology}、\texttt{equivHomologyR}、\texttt{singHomologyR}。
+ \item \textbf{(8.4.1) Gysin 映射 $\pi^!$}：\texttt{gysinMap}（剖分后取 $X\times ES^1\to X$）、\texttt{gysinHomologyMap}、\texttt{gysinHomologyMapR}；\texttt{overSubspace}、\texttt{borelSubspace}（相对对 $(X,A)$ 的模型）。
+ \item \textbf{(8.4.2) 乘积}：\texttt{ezSing}（奇异链的 EZ 乘积）、\texttt{ezSquare}、\texttt{ezDress}（$C_\bullet(\pi_X)\otimes C_\bullet(Y)\to C_\bullet(\pi_{X\times Y})$，$Y$ 上平凡作用）。
+ \item \textbf{Gysin 序列的模型}：\texttt{equivChainAt}、\texttt{gysinQuotientSub}、\texttt{gysinQuotientHomology}（商复形 $C_\bullet(\pi)/C^{S^1}_{\bullet-1}$ 的同调）、\texttt{equivInclusion}、\texttt{quotientProjection}、\texttt{dressBase}（$C_\bullet(\pi)\to C_\bullet(B)$）、\texttt{fstHomology}、\texttt{quotientToBorel}、\texttt{basePointMap}、\texttt{piStar}（$\pi_*$，由 $x\mapsto[(x,e_0)]$ 诱导）、\texttt{piStarR}、\texttt{IsGysinConnecting}（连接同态的刻画）、\texttt{EulerCapVanishesR}。
+ \item 丛的谓词：\texttt{IsSerreFibration}（对所有方体有同伦提升）、\texttt{IsPrincipalBundle}（自由、纤维为轨道、有局部截面且 $e=c(e)\cdot s(\pi e)$ 连续）、\texttt{IsES1}（自由、可缩、$E\to E/S^1$ 主丛）、\texttt{ES1Exists}。
+\end{itemize}
+
+\subsection*{待证陈述（\texttt{Prop}，均不作为任何定义的前提）}
+
+\begin{itemize}
+ \item 良定性：\texttt{DressSquareZero}（$d^2=0$）、\texttt{EquivSubcomplex}（$C^{S^1}$ 是子复形；由 $d^2=0$ 推出，见 \texttt{Impl/.../Basic.lean} 的 \texttt{equivSubcomplex\_of\_dressSquareZero}）、\texttt{SubdivideChainMap}、\texttt{DressBaseChainMap}、\texttt{ModelMapsWellDefined}（诸映射保相对圈与边缘）、\texttt{GysinCompatibleR}（$R$ 系数的 $\pi^!$ 相容；\texttt{Lemma812} 的合取项，避免 \texttt{pairHomologyMapAt} 在不相容时取 $0$ 使 ``$\pi^!=0$'' 变成空洞陈述）。
+ \item \textbf{Dress 定理}：\texttt{DressQuasiIso}（Serre 纤维化 $\pi$ 及相对时的 $\pi|_A\colon A\to\pi(A)$ 的剖分映射是拟同构）；\texttt{PrincipalImpliesSerre}；\texttt{BorelProjectionPrincipal}（$\texttt{IsES1}\ b\Rightarrow X\times ES^1\to(X\times ES^1)/S^1$ 是主丛）。
+ \item \texttt{ModelComputesBorel}：$C^{S^1}_\bullet$ 的同调自然同构于 Borel 同调（原文 p.~78 对 $p$-滤过的谱序列比较）。
+ \item \textbf{(8.1.1)--(8.1.2)}：\texttt{GysinSequence}。
+ \item \textbf{(8.4.1) 的函子性}：\texttt{RestrictionInjective}（$C^{S^1}(A)\to C^{S^1}(X)$ 单射，像为 \texttt{dressSub}）。
+ \item \textbf{(8.4.2)--(8.4.4)}：\texttt{ProductPreservesEquiv}、\texttt{ProductChainMap}（Leibniz 律）、\texttt{ProductAssociativity}（(8.4.3)）、\texttt{ProductGysinCompatible}（(8.4.4)）。
+ \item \textbf{Lemma~8.1.2/8.1.3/8.1.4}：\texttt{Lemma812}、\texttt{Lemma813}、\texttt{Lemma814}（保持原文的全部前提：平凡作用；局部紧 Hausdorff、在 $p$ 处几乎自由、$\#(S^1)_p$ 在 $R$ 中可逆；拓扑 $S^1$-流形、$p$ 附近几乎自由）。
+\end{itemize}
+
+\section{模型分析与建模选择}
+
+\paragraph{(8.4.6) 的指标。} $C^{S^1}_{k}$ 是 $C_{k+1}(\pi)$（总次数 $k+1$）的子群：$\gamma$ 与 $d\gamma$（总次数 $k$）都没有 $q<1$ 的分量。\texttt{dressCut} 把这两个条件打包成 $p\,z=0\wedge q(d z)=0$。
+
+\paragraph{Gysin 序列即模型中短正合列的长正合列。} 令 $N_n:=C^{S^1}_{n-1}\subset C_n(\pi)$。则 $0\to N_\bullet\to C_\bullet(\pi)\to Q_\bullet\to0$ 的长正合列为
+\[\cdots\to H^{S^1}_{k}\to H_{k+1}(C(\pi))\to H_{k+1}(Q)\to H^{S^1}_{k-1}\to\cdots,\]
+其中 $H_\bullet(C(\pi))\cong H_\bullet(X)$（Dress + $ES^1$ 可缩）、$H_\bullet(Q)\cong H^{S^1}_\bullet(X)$（见下）。对应 (8.1.2) 的 $\pi^!$、$\pi_*$、$\cap e$。\texttt{GysinSequence} 把这个翻译陈述为：\texttt{fstHomology} 与 \texttt{quotientToBorel} 双射，$\pi_*=\texttt{piStar}$ 与它们相容，模型长序列在三处正合（含低次数的边缘情形），连接同态 $\delta$ 由 \texttt{IsGysinConnecting} 刻画。
+
+\paragraph{关于 $Q_\bullet\simeq C_\bullet(B)$。} 原文只断言 $C^{S^1}_\bullet$ 的同调是 $H^{S^1}_\bullet$（通过 $p$-滤过谱序列比较 $E^2_{p,q}$：在 $q\ge1$ 与 $C_\bullet(\pi)$ 相同、其余为零）。同一论证给出 $Q_\bullet$ 的 $E^2$ 只剩 $q=0$ 行 $H_p(B;H_0(S^1))=H_p(B)$，故 \texttt{dressBase}（$q=0$ 的方块取其底边）诱导同构。这是\textbf{本卡对原文论证的一种表述}，在 \texttt{GysinSequence} 中作为陈述（\texttt{quotientToBorel} 双射），不是原文的字面命题。
+
+\paragraph{乘积符号（我的发现，未经 Lean 验证）。} 按 (8.4.2) 的字面构造，对生成元 $(p,q,s)$ 与单形 $\tau\colon\Delta^{p'}\to Y$，先取 $\Delta^{p+p'}\to\Delta^p\times\Delta^{p'}$ 的 shuffle 剖分再保留 $\Delta^q$。此时图 (8.4.4) 的两条路径相差一个符号 $(-1)^{p'q}$：左路径对 $\Delta^p\times\Delta^{p'}\times\Delta^q$ 的三向 shuffle 按方块次序 $[p,p',q]$ 取符号，右路径（先 $\Delta^p\times\Delta^q$ 的 shuffle，再并入 $\Delta^{p'}$）按次序 $[p,q,p']$ 取符号；两种次序之差是 $p'$ 块与 $q$ 块的换位，符号 $(-1)^{p'q}$。同一 Koszul 符号也是乘积成为链映射所需（$q$ 方向的竖直边缘符号 $(-1)^p$ 要穿过 $\tau$）。因此在 \texttt{ezDress} 的定义中\textbf{直接包含} $(-1)^{p'q}$，这不影响 (8.4.3) 的陈述形式（两边符号一致，见 \texttt{ProductAssociativity} 的符号核对：$(-1)^{pq}(-1)^{p'q}=(-1)^{(p+p')q}$）。
+
+\paragraph{Euler 类（限制，必须如实说明）。} Euler 类 $e(X)\in H^2_{S^1}(X)$ 及其与链的卡积在本文件中\textbf{没有构造为元素}。$\cap e$ 以模型的连接同态刻画（\texttt{IsGysinConnecting}：$z$ 为 Gysin 商的相对圈、$w\in C^{S^1}_k$ 满足 $dz-w\in C_\bullet(\pi|_A)$ 时 $\delta[z]=[w]$）；这等价于原文所用的 (8.1.1) 的等同（序列是 mapping cone 的对的长正合列，Thom 类给出 $H_{\bullet+2}(B,E)\cong H_\bullet(B)$），但没有独立地给出 Thom 类或上同调类。相应地，Lemma~8.1.3 中的 ``$e(K)$ 消失'' 记为其操作形式 \texttt{EulerCapVanishesR}（模型的 Euler 帽算子为零）；这比 ``$e(K)=0$'' 弱（后者蕴涵前者）。
+
+\paragraph{Lemma~8.1.4 的限制。} 该引理中的 $H^1(S^1p;o_M)$（定向层的扭转系数同调）及 (8.1.5) 的 Poincaré 对偶\textbf{没有}建模（需要扭转系数的上同调），\texttt{Lemma814} 只陈述 (8.1.4) 的不涉及 $o_M$ 的部分：$k\ne d-1$ 时 $H^{S^1}_k(M,M\setminus S^1p;R)=0$，以及 (8.1.7) 中 $\pi^!\colon H^{S^1}_{d-1}\to H_d$ 为同构。$\pi_*\colon H_{d-1}\to H^{S^1}_{d-1}$ 的同构（(8.1.7) 第一箭头）在模型中通过 \texttt{GysinSequence} 的 $\pi_*$ 相容性表达，未单独重复。
+
+\paragraph{其它选择。}
+\begin{itemize}
+ \item 链群为整系数自由群；$R$ 系数通过 \texttt{LinearMap.baseChange} 张量上去（\texttt{pairHomologyBC}），对应原文 ``tensor up to any base ring $R$''。乘积 \texttt{ezDress} 只在整系数上定义（$R$ 系数的乘积是 $R\otimes_{\mathbb Z}$ 之后的同一公式）。
+ \item 所有诱导映射用 \texttt{pairHomologyMapAt}（相容则取 \texttt{mapQ}，否则 $0$）；相容性（\texttt{PairMapCompatible}）作为 \texttt{ModelMapsWellDefined} 陈述，不作为假设。
+ \item $ES^1$ 取为参数 $b$，\texttt{IsES1 b} 是谓词；\texttt{ES1Exists} 是存在性陈述，不在这里构造具体模型（例如 $\ell^2(\mathbb N,\mathbb C)$ 的单位球面）。
+ \item 单形取 \texttt{stdSimplex}，面映射为顶点映射诱导的仿射映射；shuffle 的符号取置换的逆序数奇偶。
+\end{itemize}
+
+\section{实现文件（均无占位证明）}
+
+\texttt{src/ImplicitAtlas/Impl/Full/EQ/BorelDress/Basic.lean}：\texttt{equivSubcomplex\_of\_dressSquareZero}（$d^2=0\Rightarrow C^{S^1}$ 是子复形，核对 \texttt{equivChain} 的指标）与 \texttt{qZeroPart\_apply\_of\_mem\_equivChain}。规格文件内另有已证引理 \texttt{diagonalOrbit\_equivalence}、\texttt{borelProjection\_eq\_iff}。
+
+\section{衔接}
+
+\begin{itemize}
+ \item EQ02--EQ04（$S^1$-等变虚拟链复形、定向、几乎自由情形的同调）依赖 \texttt{equivChain}、\texttt{gysinMap}、\texttt{gysinHomologyMapR}、\texttt{EulerCapVanishesR}、\texttt{Lemma813}、\texttt{Lemma814}。
+ \item EQ06（$S^1$-MF 集）使用 \texttt{ezDress} 的乘积与 (8.4.3)--(8.4.4) 的陈述。
+ \item 目标文件 \texttt{Targets/EQ01.lean} 只用到 \texttt{Rotation}、\texttt{diagonalOrbit}、\texttt{borelProjection}、\texttt{dressCut}（已核对编译通过）。
+ \item 本规格文件只依赖 Mathlib（不引用上游 \texttt{VFC.chainsQ}：本卡的链是整系数的单纯自由群，$\mathbb Q$ 系数链复形的联系由后续卡通过 \texttt{pairHomologyBC} 建立）。
+\end{itemize}
+
+\section{假设与边界}
+
+\begin{itemize}
+ \item 所有定义是无条件的数据或命题；没有把待证结论放进结构字段，没有 \texttt{sorry}/公理等（由 \texttt{vl.sh check} 核对）。
+ \item 上面所有 \texttt{Prop} 陈述\textbf{均未证明}，其中 \texttt{ProductChainMap}、\texttt{ProductAssociativity}、\texttt{ProductGysinCompatible}、\texttt{GysinSequence}、\texttt{Lemma812}--\texttt{Lemma814} 及符号 $(-1)^{p'q}$ 的选择是我对论文陈述的形式化，并非由 Lean 验证为真。
+\end{itemize}
+\end{document}

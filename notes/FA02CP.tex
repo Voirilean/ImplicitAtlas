@@ -1,0 +1,41 @@
+\section*{FA02CP: One product in a coarsening}
+The example in \texttt{Targets.FA02CP} uses
+\texttt{FlowFactors.Coarsens.product\_step} in
+\texttt{ImplicitAtlas.Impl.Full.FA.ProductCoarsening}. We follow
+Pardon, arXiv:1309.2370v6, pp.~53--54, Definitions 7.1.3, 7.1.4
+and 7.1.7, especially (7.1.1) and (7.1.3)--(7.1.6).
+
+\paragraph{Deleting one breakpoint.}
+Write $[m]=\{0,\ldots,m\}$. Let $u$ coarsen to $v$ and suppose
+$m_v<m_u$. The strictly increasing map $f\colon [m_v]\to[m_u]$
+of surviving breakpoint indices misses an index $k$ by cardinality.
+It preserves both endpoints, so $0<k<m_u$.
+The increasing injection $e\colon[m_u-1]\to[m_u]$ takes $i$ to
+$i$ for $i<k$ and to $i+1$ otherwise. Its image contains the image
+of $f$. Thus $f=e\circ g$ for an increasing injection $g$ preserving
+both endpoints, by strict monotonicity of $e$ and $f$.
+This is the finite-order argument in \texttt{omit\_one}.
+
+\paragraph{Admissibility.}
+Keep $j_u$ and $\ell_u$ unchanged and take $a_w=a_u\circ e$,
+$p^w_i=p^u_{e(i)}$. These labels already lie over the required
+vertices, including both endpoints. For $i<i'$ in $[m_u]$, either
+$a_u(i)<a_u(i')$ or $a_u$ is constant on the whole interval.
+In the latter case each consecutive pair has strictly increasing
+action by Definition 7.1.3, so the endpoint actions increase strictly
+by transitivity. This is \texttt{interval\_allowed}, applied to each
+pair $e(r),e(r+1)$. It includes the merged factor from $k-1$ to
+$k+1$, even when its simplex is a vertex. No action comparison is
+required across a positive-dimensional factor.
+
+\paragraph{The remaining coarsening.}
+The maps $(e,\mathrm{id})$ give $u\leq w$. The maps
+$(g,\iota_j)$ with the original vertex-chain embedding give
+$w\leq v$ by $e\circ g=f$, including equality of the labels in the
+total generator space. Thus $m_w+1=m_u$ and $\ell_w=\ell_u$.
+This is precisely one formal application of (7.1.1).
+When restricting to support, Definition 7.1.6 supplies closure under
+this product. Such arrows index the strata of Definition 7.2.1 and
+the boundary diagram used before the mapping cylinder in
+\S7.4, (7.4.7). Here we prove only the combinatorial step, without
+choosing an $F$-module or asserting any topological properties.

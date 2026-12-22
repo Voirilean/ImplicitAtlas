@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\title{VO02DAR: The boundary restriction as a map of sheaves (Pardon, (4.4.2), Remark 4.4.1)}
+\author{Voirilean card VO02DAR (Pardon, Def.~4.1.3, (A.6.3))}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+Pardon, \emph{Implicit atlas and virtual fundamental chains}, pp.~35, 39, 126: Def.~4.1.3 (the
+orientation germs $o_X$ and the boundary germ $o_{\partial X}$), (4.4.2) and Remark 4.4.1 (the
+restriction of orientations to the boundary, which is \emph{even} on the boundary charts), and
+(A.6.3) (the boundary comparison on the level of charts).  Lean target \texttt{Targets.VO02DAR};
+implementation \texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.boundaryArrow} in
+\texttt{Impl/Full/GA/BoundaryExact/BoundaryArrow.lean}.  Inputs: the boundary transport $\tau$
+with its chart formula (VO02DTR, \texttt{ChartTransport.lean}), the stalk identification $\sigma$
+of the direct image (VO02DST, \texttt{DirectStalk.lean}: \texttt{directStalk}), the sheaf property
+of orientation germs (\texttt{HA.Impl.GermFamily.germFamilyMap\_bijective}) and the
+representation of around-stalk classes by germs (\texttt{HA.Impl.AroundKernel.exists\_rep}).
+
+\section*{Statement}
+Let $A$ be an atlas on $X$, $h:\mathrm{BoundaryRestrictionValid}\ A$, $O$ an orientation system
+on $X$, $O_{\partial}$ an orientation system on $\partial X=\partial A$ and $e$, $e_{\partial}$
+compatible identifications.  Write $i:\partial X\to X$ for \texttt{boundaryInclusion} and
+$G:=i_*o_{\partial}$ for \texttt{HA.directOpen}.
+
+\begin{theorem}[boundaryArrow]
+  There exist a map of sheaves $\psi:o_X\to i_*o_{\partial}$, a stalk identification
+  $\sigma_x:(i_*o_{\partial})_x\simeq o_{\partial,x}$ for $x\in\partial X$ and chartwise
+  comparisons $\beta_{I,y'}$ of the orientation lines such that
+  \begin{enumerate}
+    \item $\sigma$ is the identity on germs (\texttt{BoundaryStalkId});
+    \item the restriction is even on every boundary chart (\texttt{BoundaryRestrictionEven}):
+      for a boundary chart $(I,y')$ over $x$ and every linear map
+      $L:\mathrm{ObsLine}\ I\to\mathrm{chartLine}_A\ I\ y'$,
+      \[
+        e_{\partial}\, I\, x\, y'\;\bigl(\sigma_x\,\psi_x\,(e\,I\,x\,y')^{-1}L\bigr)
+        \;=\;\beta_{I,y'}\circ L ;
+      \]
+    \item $\psi_x$ is bijective on the stalks at every boundary point $x\in\partial X$.
+  \end{enumerate}
+\end{theorem}
+
+No surjectivity of $\psi_U$ on sections over an arbitrary open set $U$ is claimed: the
+bijectivity holds on stalks at boundary points only, which is what the parent card VO02D needs
+together with the subsingleton statements of \texttt{DirectStalk.lean} (interior points).
+
+\section*{Proof}
+\subsection*{Step 1: the transport and its chart formula (VO02DTR)}
+\texttt{chartTransport} provides linear isomorphisms $\tau_x:o_{X,x}\simeq o_{\partial,x}$ for
+$x\in\partial X$ and $\beta_{I,y'}$ such that for every open $U\subseteq X$ and section
+$a\in o_X(U)$ the family of germs
+\[
+  x\;\longmapsto\;\tau_x\,\mathrm{germ}_x a,\qquad x\in i^{-1}U,
+\]
+is locally represented (Pardon Def.~4.1.3 / (A.6.3) on the level of charts), and such that
+$\tau_x\,(e\,I\,x\,y')^{-1}=\beta_{I,y'}$ on chart lines.
+
+\subsection*{Step 2: gluing the transported germs (Remark 4.4.1)}
+Since $o_{\partial}$ is a sheaf, the map sending a section to its family of germs is a
+bijection onto the locally represented families (\texttt{germFamilyMap\_bijective}); call its
+inverse $g_V$.  For $U\subseteq X$ open define
+\[
+  \psi_U:\ o_X(U)\longrightarrow o_{\partial}(i^{-1}U),\qquad
+  \psi_U(a):=g_{i^{-1}U}\bigl(x\mapsto\tau_x\,\mathrm{germ}_x a\bigr).
+\]
+By construction $\mathrm{germ}_x(\psi_U(a))=\tau_x\,\mathrm{germ}_x a$ for all $x\in i^{-1}U$
+(Lemma 1).  Each $\psi_U$ is linear, and for $V\subseteq U$ the germs of
+$\psi_V(a|_V)$ and of $\psi_U(a)|_V$ agree at every point of $i^{-1}V$ (both equal
+$\tau_x\mathrm{germ}_x a$ by Lemma 1 and \texttt{openGerm\_res}), so the two sections coincide by
+the sheaf property.  Hence $\psi$ is a map of sheaves.
+
+\begin{lemma}[germ formula]\label{lem:germ}
+  For $x\in\partial X$ and $a\in o_X(U)$ with $x\in U$:
+  $\mathrm{germ}_x(\psi_U(a))=\tau_x(\mathrm{germ}_x a)$, and consequently on stalks
+  $\sigma_x\circ\psi_x=\tau_x$.
+\end{lemma}
+\begin{proof}
+  The first equality is the defining property of $g$.  For the second, every class in $o_{X,x}$
+  is represented by a germ (\texttt{exists\_rep}), the map on stalks is computed on germs
+  (\texttt{aroundStalkMap\_germ}, from \texttt{aroundStalkMap\_ι}), and $\sigma_x$ is the
+  identity on germs of $i_*o_{\partial}$ (\texttt{BoundaryStalkId}, from \texttt{directStalk}).
+\end{proof}
+
+\subsection*{Step 3: evenness and bijectivity}
+The evenness (2) is the chart formula of $\tau$ rewritten through Lemma~\ref{lem:germ}.  Since
+$\tau_x$ is an isomorphism and $\sigma_x\circ\psi_x=\tau_x$, the map $\psi_x$ is injective (as
+a composite with the injective $\sigma_x$ after $\psi_x$, i.e.\ $\tau_x$ injective forces
+$\psi_x$ injective) and surjective: a preimage of $u\in(i_*o_{\partial})_x$ is
+$\tau_x^{-1}(\sigma_x u)$, because $\sigma_x(\psi_x(\tau_x^{-1}(\sigma_x u)))=\sigma_x u$ and
+$\sigma_x$ is injective.  \qed
+
+\section*{Lean structure}
+\begin{verbatim}
+private theorem germ_ext' {F : OpenModule R X} (hF : OpenSheafCondition F) {U : Opens X} {a b : F.obj U}
+    (e : ∀ x : U, openGerm F U x.val x.property a = openGerm F U x.val x.property b) : a = b
+private theorem aroundStalkMap_germ {F G : OpenModule R X} (u : F.Hom G) (x : X) (V : Opens X)
+    (hx : x ∈ V) (b : F.obj V) :
+    ⇑(aroundStalkMap u {x}) (openGerm F V x hx b) = openGerm G V x hx (u.app (op V) b)
+theorem boundaryArrow {ι : Type} [DecidableEq ι] [CompactSpace X] [T2Space X] {d : ℤ}
+    (A : Atlas X ι d) (h : BoundaryRestrictionValid A) (O : OrientationSystem X R)
+    (Obd : OrientationSystem ↥A.boundary R) (e : OrientationIdentification A R O)
+    (he : CompatibleIdentification A R O e) (eb : OrientationIdentification (boundaryAtlas A h) R Obd)
+    (heb : CompatibleIdentification (boundaryAtlas A h) R Obd eb) :
+    ∃ (ψ : O.openModule.Hom (HA.directOpen (boundaryInclusion A) Obd.openModule))
+      (σ : ∀ x : ↥A.boundary, HA.openStalk (HA.directOpen (boundaryInclusion A) Obd.openModule) x.val ≃ₗ[R] Obd.fiber x)
+      (β : ∀ (I : Finset ι) (y' : (boundaryAtlas A h).Regular I),
+        chartLine A I ⟨y'.val.val, y'.property⟩ R ≃ₗ[R] chartLine (boundaryAtlas A h) I y' R),
+      BoundaryStalkId A Obd σ ∧ BoundaryRestrictionEven A h O Obd e eb ψ σ β ∧
+      (∀ x : ↥A.boundary, Function.Bijective ⇑(HA.aroundStalkMap ψ {x.val}))
+\end{verbatim}
+Key steps in Lean: \texttt{obtain ⟨τ, β, hsec, hβ⟩ := chartTransport …};
+\texttt{obtain ⟨σ, hσ⟩ := directStalk A Obd} (so \texttt{BoundaryStalkId} is immediate);
+\texttt{hglue V := LinearEquiv.ofBijective \_ (germFamilyMap\_bijective Obd.sheaf V)} (a
+\texttt{let}, so that its coercion unfolds to \texttt{germFamilyMap}); the section
+$\psi_U(a)$ is \texttt{(hglue \_).symm.toLinearMap ∘ₗ LinearMap.codRestrict \_ (LinearMap.pi
+fun x => (τ x.val).toLinearMap ∘ₗ (openGerm …).hom) (hsec U a)}; naturality is proved with
+\texttt{ModuleCat.hom\_ext} (an equation of \texttt{LinearMap}s here), \texttt{LinearMap.ext} and
+\texttt{germ\_ext'}; the stalk formula is \texttt{hgerm : ∀ x v, ⇑(σ x) (⇑(aroundStalkMap ψ \{x.val\}) v) = ⇑(τ x) v}.
+The source check, the formal check and the axiom audit pass (no \texttt{sorry}/\texttt{axiom}).
+
+\end{document}

@@ -1,0 +1,52 @@
+\section*{Adjacent tensor pairing and re-bracketing by target breakpoints}
+The contract \texttt{Targets.FA02FPR} follows Pardon, arXiv:1309.2370v6, \S7.1,
+(7.1.1), (7.1.6)--(7.1.7).  Let $e:a\to b$ be a product coarsening (it merges the factors
+$s,s+1$ of $a$ into one factor of $b$, $s$ being the product slot), let $c:b\to d$ be an
+arbitrary coarsening and let $\chi$ be the tensor word of $b$ (the word of $a$ with the
+entries $s,s+1$ paired).  The statement says: applying $\texttt{tensorPair}$ to the whole word of
+$a$ and then re-bracketing by the cuts of $c$ equals re-bracketing $a$ by the cuts of $e\cdot c$
+and then applying one local arrow $g_i$ in each block, where $g_i$ is a transport outside the
+block that contains the pair and a shifted \texttt{tensorPair} inside it.
+
+\paragraph{Declarations.}
+\begin{itemize}
+\item \verb|FModule.product_block_pair| (\texttt{Impl/Full/FA/FactorBlocks/Product/Pairing/Main}):
+  the contract.
+\item \verb|TensorBlocks.group_square| (\texttt{Main}): abstract compatibility of a family of
+  prefix arrows $f_n:\mathrm{prefix}_X(p_n)\to\mathrm{prefix}_Y(q_n)$ with the iterated regrouping
+  \verb|group|, by induction on the number $n$ of intervals; the inductive step is the square
+  $f_{n+1}\,\mathrm{split}_Y=\mathrm{split}_X(f_n\otimes G_n)$ whiskered by the previous stage.
+  \verb|comp_sq|, \verb|group_succ_hom| are its elementary ingredients.
+\item \verb|FModule.prefix_pairing| (\texttt{Pairing/Prefix/Main}, child FA02FPRP): the prefix arrows
+  $f_j$ for every cut $j$, the transport formula when the cut is $\le s$, the shifted
+  \texttt{tensorPair} when $s<$ cut, the compatibility with $\mathrm{group}$ at $0$ and the
+  comparison of the endpoint with the global \texttt{tensorPair}.
+\item \verb|FModule.split_pair_earlier|, \verb|FModule.split_pair_within|,
+  \verb|FModule.split_pair_later| (children FA02FPRL, FA02FPRM, FA02FPRR): the three split
+  formulas in a block lying to the right, inside, or to the left of the slot.
+\end{itemize}
+
+\paragraph{Proof.}
+Let $f_j$ be the arrows of \verb|prefix_pairing|.  For each $i<d.m$ exactly one of three cases holds:
+(a) $s<c.\mathrm{cut}\,i$ (the pair is in the prefix; both cuts of the block are shifted by one);
+(b) $c.\mathrm{cut}\,i\le s<c.\mathrm{cut}(i+1)$ (the pair lies inside the block);
+(c) $c.\mathrm{cut}(i+1)\le s$ (the pair is to the right; both cuts agree).
+The corresponding child lemma yields $g_i$ together with the square
+\[
+ f_{i+1}\circ\bigl(\mathrm{cast}\circ\mathrm{split}^\chi\bigr)
+ =\bigl(\mathrm{cast}\circ\mathrm{split}^{W}\bigr)\circ(f_i\otimes g_i),
+\]
+and the shape of $g_i$: an equality transport in (a),(c), and
+$\mathrm{cast}\circ\texttt{tensorPair}\circ\mathrm{cast}$ with the local slot $k=s-c.\mathrm{cut}\,i$
+in (b).  Choosing $g_i$ for all $i$ (finite choice) gives the claimed shape.  Then
+\verb|group_square| with $N=d.m$, $n=d.m$ gives $f_{d.m}\circ\mathrm{group}^\chi=
+\mathrm{group}^W\circ\texttt{tensorFamMap}\ g$, because $f_0\circ\mathrm{group}^\chi_0=\mathrm{group}^W_0$.
+The endpoint clause of \verb|prefix_pairing| replaces the composite of the transports and
+\texttt{tensorPair} by $\mathrm{cast}\circ f_{d.m}$, and unfolding \verb|FModule.regroup| gives the
+asserted equation.
+
+\paragraph{Degenerate cases.}
+Repeated breakpoints (zero-length blocks) are covered by the lemma because only $\le$ between
+consecutive cuts is used; the unit entries $\mathbf 1$ added by \verb|blockEntry| beyond $a.m$ are
+untouched; blocks of width $0$ in case (a), (c) are transports along an equality of units.
+No strictness, symmetry or monomorphism assumption is used.

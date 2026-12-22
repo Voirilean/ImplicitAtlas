@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+
+\title{Card P01 --- Pardon, Definition 5.3.1 and 3.1.1 (x): finite regular cover for compact zero sets}
+\author{implicit-atlas / PhaseOne / Sections / FiniteCover}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+R.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, Definition~3.1.1 (condition (x), the covering condition) and
+Definition~5.3.1 (thickenings and the regular locus).  The Lean statement follows the
+project specs in \texttt{src/ImplicitAtlas/Specs/SectionThickening.lean} (thickening
+\texttt{Thickening}, thickened equation \texttt{thickEq}, thickened space \texttt{thickSpace},
+vertical derivative \texttt{thickVertical}) and \texttt{src/ImplicitAtlas/Specs/SectionRegular.lean}
+(\texttt{regularCover}, \texttt{mem\_thickRegular}, \texttt{mem\_thickSpace\_zero}).
+
+\section*{Statement}
+
+Let $B$ be a boundaryless $C^\infty$ manifold charted on $\mathbb{R}^n$, $E\to B$ a smooth
+vector bundle with rank-$r$ fibre modelled on $\mathbb{R}^r$, and $s$ a smooth section of $E$.
+In the Lean encoding a \emph{thickening} of $s$ is a triple $D=(V,\Omega,L)$ consisting of open
+sets $V_a\subseteq B$, a smooth family of frames and for each obstruction index $a$ a linear
+map $L_a:\mathbb{R}^r\to E_x$ (an inverse frame), so that the thickened equation on
+$\Omega=\bigcap_a V_a$ is
+\[
+  F_D(x,u) \;=\; s(x) + \sum_{a} L_a(x)\,u_a \;=\; 0 .
+\]
+Pardon's condition (x) of Definition~3.1.1 asks that the thickenings cover the zero set: every
+zero of $s$ is, at the zero obstruction parameter, a regular point of the thickening for some
+finite index set.  Definition~5.3.1 defines the regular locus as the points at which the
+vertical derivative (the derivative with respect to the obstruction variables) is surjective.
+
+\begin{theorem}[target \texttt{finiteRegularCover}]
+Assume the zero set $\operatorname{zeros}(s)=\{x\in B\mid s(x)=0\}$ is compact.  Then there exist
+$m\in\mathbb{N}$, obstruction dimensions $k:\{1,\dots,m\}\to\mathbb{N}$ and a thickening $D$ of
+$s$ with index type $\operatorname{Fin} m$ such that \texttt{regularCover} $s\,D$ holds: for
+every zero $x$ of $s$ there is a finite $I$ with $(x,0)\in\operatorname{thickSpace}_D I$ and the
+vertical derivative of the thickened equation at $(x,0)$ is surjective.
+\end{theorem}
+
+\section*{Construction}
+
+Fix the obstruction dimension $k\equiv r$.  Since $E\to B$ is a smooth vector bundle with
+the standard fibre $\mathbb{R}^r$, its trivialization atlas provides, for each $y\in B$, a
+trivialization $e_y$ of $E$ over the open base set $e_y.\mathrm{baseSet}\ni y$.  The sets
+$\{e_y.\mathrm{baseSet}\}_{y\in B}$ form an open cover of $B$; by compactness of
+$\operatorname{zeros}(s)$ there is a finite subfamily indexed by a finite set $t\subseteq B$
+covering $\operatorname{zeros}(s)$ (Mathlib: \texttt{IsCompact.elim\_finite\_subcover}).  Let
+$m=\lvert t\rvert$, identify $\operatorname{Fin} m\cong t$ via \texttt{Finset.equivFin}, and
+define the thickening $D$ by
+\[
+  V_a:=e_{t_a}.\mathrm{baseSet},\qquad
+  L_a(x):= e_{t_a}.\mathrm{symmL}(x)\;:\;\mathbb{R}^r\xrightarrow{\;\sim\;}E_x ,
+\]
+the inverse of the frame of $e_{t_a}$ at $x$, which is a smooth family of frames over $V_a$
+(\texttt{contMDiffOn\_trivFrame}).
+
+\section*{Regularity at a zero}
+
+Let $x\in\operatorname{zeros}(s)$ and let $e$ be a trivialization from the cover with
+$x\in e.\mathrm{baseSet}$.  Write the thickened equation in the chart of $B$ at $x$ and in the
+trivialization $e_x$ at $x$:
+\[
+  \Phi(u,w)\;=\;\bigl(e_x\,\theta^{-1}(u)\bigr).\mathrm{snd}\bigl(s(\theta^{-1}(u)) + w\langle a\rangle\bigr),
+\qquad u\in\mathbb{R}^n,\; w\in\mathbb{R}^r .
+\]
+Here $\theta^{-1}$ is the inverse chart, $e_x$ is the trivialization at $x$, and the
+obstruction term is $w\mapsto L(\theta^{-1}(u))\,w$ with $L$ the inverse frame of $e$.  By the
+chain rule, the derivative of $\Phi$ at $(\theta(x),0)$ is the sum of
+\begin{itemize}
+  \item the derivative of $u\mapsto e_x.\mathrm{snd}(s(\theta^{-1}(u)))$ in the $u$-direction,
+  composed with the projection onto the $u$-coordinate (it involves the derivative of $s$, of the
+  chart inverse and of the trivialization; this term is irrelevant for surjectivity), and
+  \item the derivative of the obstruction term $w\mapsto \mathrm{coordChange}(e,e_x)(x)\,w$,
+  composed with the projection onto the $w$-coordinate.
+\end{itemize}
+The coordinate change $\mathrm{coordChange}(e,e_x)(x)$ is a \emph{linear isomorphism}
+$\mathbb{R}^r\to\mathbb{R}^r$ (Mathlib: \texttt{Trivialization.coordChangeL}, a
+\texttt{ContinuousLinearEquiv}); hence the second summand is surjective onto $\mathbb{R}^r$,
+and a continuous linear map $P+Q$ with $Q$ surjective is surjective
+(\texttt{surjective\_comp\_add\_snd}).  This is exactly the content of
+\texttt{surjective\_thickVertical\_single}: for the one-element index set $I=\{a\}$ and
+$L_a=\mathrm{symmL}$ of $e$, the vertical derivative at $(x,0)$ is onto.
+
+\begin{lemma}[\texttt{hasFDerivAt\_thickShape}]
+For $\varphi:\mathbb{R}^n\to\mathbb{R}^r$ differentiable at $u_0$ and
+$g:\mathbb{R}^n\to(\mathbb{R}^r\to\mathbb{R}^r)$ continuous at $u_0$, the map
+$(u,w)\mapsto\varphi(u)+g(u)\,(w\,\langle a\rangle)$ is differentiable at $(u_0,0)$ with
+derivative $D\varphi(u_0)\circ\pi_1 + g(u_0)\circ\pi_{\langle a\rangle}\circ\pi_2$.
+\end{lemma}
+
+The smoothness of the ingredients is furnished by Mathlib's vector-bundle API: the section is
+smooth in the trivialization (\texttt{Bundle.contMDiffAt\_section}), the chart inverse is smooth
+on the chart target (\texttt{contMDiffOn\_chart\_symm}), and the coordinate change between
+atlas trivializations is smooth on the intersection of the base sets
+(\texttt{contMDiffOn\_coordChangeL}).  The algebraic identity
+$\mathrm{coordChange}(e,e_x)(x)\,w = e_x.\mathrm{snd}\bigl(s(x)+e.\mathrm{symm}(x)\,w\bigr)-s(x)$
+is \texttt{Trivialization.coordChangeL\_apply} together with
+\texttt{Trivialization.linearMapAt\_apply} and \texttt{Trivialization.symmL\_apply}; this
+identifies the thickened equation in the chart with the shape above.
+
+\section*{Conclusion}
+
+For a zero $x$ of $s$ choose $y\in t$ with $x\in e_y.\mathrm{baseSet}$ and
+$I=\{a\}$, $a$ the index of $y$.  Then $(x,0)\in\operatorname{thickSpace}_D I$ by
+\texttt{mem\_thickSpace\_zero} (as $x\in V_a$), and the vertical derivative at $(x,0)$ is
+surjective by the lemma above, so $(x,0)\in\operatorname{thickRegular}_D I$.  This is
+precisely \texttt{regularCover} $s\,D$.
+
+\section*{Lean facts recorded for later cards}
+\begin{itemize}
+  \item \texttt{ImplicitAtlas.PhaseOne.Auxiliary.hasFDerivAt\_apply\_snd}: derivative of
+  $u\mapsto g(u)(\Lambda(u.2))$ at $(a_0,0)$ is $(g\,a_0)\circ\Lambda\circ\pi_2$.
+  \item \texttt{ImplicitAtlas.PhaseOne.Auxiliary.surjective\_comp\_add\_snd}: $P+Q$ surjective
+  when $Q$ is surjective.
+  \item \texttt{ImplicitAtlas.PhaseOne.thickEq\_singleton}, \texttt{contMDiffOn\_trivFrame},
+  \texttt{hasFDerivAt\_thickShape}, \texttt{surjective\_thickVertical\_single},
+  \texttt{finiteRegularCover}.
+\end{itemize}
+\end{document}

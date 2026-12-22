@@ -1,0 +1,153 @@
+% notes/VO02DOP-B.tex
+% 邻域滤余极限的一般演算：aroundSections 的元素表示与核（任意子集 S）
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{VO02DOP-B: Neighbourhood-filter colimit calculus for arbitrary subsets\\
+\large Element representatives and the kernel of \texttt{aroundSections F S}}
+
+\begin{document}
+\maketitle
+
+\section{Targets and implementation}
+
+Implementation module: \texttt{src/ImplicitAtlas/Impl/Full/HA/AroundKernel/Main.lean},
+namespace \texttt{ImplicitAtlas.Full.HA.Impl.AroundKernel} (card VO02DOP-B, PROOF).
+The two locked targets of \texttt{src/Targets/VO02DOP-B.lean} are proved verbatim:
+\begin{itemize}
+  \item \texttt{exists\_rep (F : OpenModule R X) (S : Set X) (a : aroundSections F S) :}
+    \texttt{$\exists$ (V : Opens X) (h : S $\subseteq$ V.1) (b : F.obj V),}
+    \texttt{colimit.$\iota$ (openAroundDiagram F S) (op $\langle$V, h$\rangle$) b = a}
+  \item \texttt{around\_eq\_zero\_iff (F : OpenModule R X) (S : Set X) (V : Opens X) (h : S $\subseteq$ V.1) (b : F.obj V) :}
+    \texttt{colimit.$\iota$ (openAroundDiagram F S) (op $\langle$V, h$\rangle$) b = 0}
+    \texttt{$\leftrightarrow$ $\exists$ (W : Opens X) (\_ : S $\subseteq$ W.1) (hW : W $\le$ V), F.res V W hW b = 0}
+\end{itemize}
+Auxiliary declarations (all in the same namespace): \texttt{Nbhds}, its
+\texttt{Preorder}/\texttt{DecidableEq}/\texttt{Nonempty}/\texttt{IsDirected} instances,
+\texttt{nbhdDiagram}, \texttt{nbhdRes}, the \texttt{DirectedSystem} instance,
+\texttt{toNbhds}, \texttt{toAround}, \texttt{nbhdCocone}, \texttt{nbhdInj}, \texttt{nbhdInj\_comp},
+\texttt{nbhdCompat}, \texttt{nbhdLift}, \texttt{nbhdLift\_of}, \texttt{nbhdLiftHom},
+\texttt{nbhdLift\_desc}, \texttt{around\_$\iota$\_res}.
+
+\section{Statement}
+
+Let $X$ be a topological space, $R$ a commutative ring and $F$ a presheaf of $R$-modules
+on $X$ (\texttt{OpenModule R X}). For an arbitrary subset $S\subseteq X$ the Specs define
+(\texttt{Specs/Full/HA/ModulePresheaves.lean})
+\[
+  \mathrm{OpenAround}(S)=\{U\in\mathrm{Opens}(X)\mid S\subseteq U\},\qquad
+  \mathrm{aroundSections}(F,S)=\varinjlim_{U\supseteq S}F(U)
+  =\texttt{colimit (openAroundDiagram F S)},
+\]
+the colimit of $F$ restricted to $\mathrm{OpenAround}(S)^{\mathrm{op}}$, i.e. the module of
+sections of $F$ ``over an unspecified neighbourhood of $S$'' (the colimit over the
+neighbourhood filter of $S$). For $S=\{y\}$ this is the stalk $F_y$; for general $S$ it
+is the standard intermediate object between global sections and stalks.
+
+\begin{theorem}[Element representatives]\label{thm:rep}
+Every $a\in\mathrm{aroundSections}(F,S)$ is represented by a section $b\in F(V)$ over
+some open neighbourhood $V\supseteq S$:
+\[
+  \exists\,V\supseteq S,\ \exists\,b\in F(V):\quad \iota_V(b)=a .
+\]
+\end{theorem}
+
+\begin{theorem}[Kernel of a colimit injection]\label{thm:ker}
+For $V\supseteq S$ open and $b\in F(V)$,
+\[
+  \iota_V(b)=0\ \Longleftrightarrow\ \exists\,W\ \text{open},\ S\subseteq W\subseteq V,\ F(V\to W)(b)=0 .
+\]
+\end{theorem}
+Both statements are the standard sheaf-theoretic description of filtered colimits
+of modules: elements are represented on some stage, and they vanish iff they vanish on
+some later stage. No hypothesis beyond the locked target is used (no strengthening, no
+extra assumption); $F$ is an arbitrary presheaf of modules and $S$ an arbitrary subset.
+
+\section{Literature}
+
+The card description fixes the following references.
+\begin{itemize}
+  \item Pardon, Appendix A.1.2--A.1.3 and A.3.5(i)(ii) (pp.~114--119): defines stalks,
+    inverse images and extension by zero for (modules of) sections, but does not isolate
+    the present layer-theoretic lemma as a separate statement.
+  \item Hartshorne, \emph{Algebraic Geometry}, Ch.~II, Exercise 1.19: stalks as direct
+    limits over (reverse-ordered) neighbourhoods and their element-wise description.
+  \item Kashiwara--Schapira, \emph{Sheaves in Topology}, \S2.3: filtered colimits over
+    neighbourhood systems, inductive limits of modules and their explicit description.
+\end{itemize}
+The proofs are therefore self-developed along the standard route (the same route as the
+main-line precedent \texttt{Impl/Full/HA/StalkKernel.lean}, card VO02DOP-A, which treats
+$S=\{y\}$); the only new ingredient for arbitrary $S$ is that the neighbourhood system of
+$S$ is still nonempty and directed.
+
+\section{Proof outline}
+
+\subsection*{Index category}
+Let $\mathcal N(S)$ be the subtype $\{U\in\mathrm{Opens}(X)\mid S\subseteq U\}$ with the
+\emph{reverse} inclusion preorder ($U\le W\iff W\subseteq U$); this is the index category
+underlying $\mathrm{OpenAround}(S)^{\mathrm{op}}$. It is:
+nonempty ($X$ itself, \texttt{Set.subset\_univ}), directed ($U\cap W$ dominates $U$ and $W$,
+\texttt{Set.subset\_inter}), with decidable equality (\texttt{Classical.decEq}). These are
+exactly the hypotheses of Mathlib's \texttt{Module.DirectLimit}, so the diagram
+$G:i\mapsto F(i.1)$ with maps $G(i)\to G(j)$ for $i\le j$ (the restriction $F(i.1\to j.1)$,
+\texttt{nbhdRes}) is a directed system (\texttt{F.res\_id}, \texttt{F.res\_comp}) and
+$\varinjlim^{\mathrm{Dir}} G:=\texttt{Module.DirectLimit}$ exists. The identifiers
+\texttt{toNbhds}/\texttt{toAround} mediate between $\mathrm{OpenAround}(S)$ and
+$\mathcal N(S)$.
+
+\subsection*{The two comparison maps}
+\begin{itemize}
+  \item $\iota_i:=\texttt{nbhdInj }i:\ G(i)\to\varinjlim$ are the colimit injections as
+    linear maps; \texttt{nbhdInj\_comp} is the cocone condition $\iota_i=\iota_j\circ G(i\to j)$
+    (from \texttt{colimit.w}).
+  \item $\theta:\varinjlim\to\varinjlim^{\mathrm{Dir}}G$ is \texttt{colimit.desc} applied to the
+    cocone \texttt{nbhdCocone} with vertex $\varinjlim^{\mathrm{Dir}}G$ and legs
+    \texttt{Module.DirectLimit.of} (naturality is \texttt{Module.DirectLimit.of\_f}).
+  \item $\rho:\varinjlim^{\mathrm{Dir}}G\to\varinjlim$ is \texttt{Module.DirectLimit.lift}
+    applied to the family $\iota_i$, compatible by \texttt{nbhdInj\_comp}
+    (\texttt{nbhdCompat}); \texttt{nbhdLift\_of} is \texttt{Module.DirectLimit.lift\_of}:
+    $\rho([y]_i)=\iota_i(y)$.
+\end{itemize}
+\begin{lemma}[\texttt{nbhdLift\_desc}]\label{lem:split}
+$\rho\circ\theta=\mathrm{id}_{\varinjlim}$.
+\end{lemma}
+\begin{proof}
+By \texttt{colimit.hom\_ext} it suffices to compose with the injections; there
+$\iota_j\gg(\theta\gg\rho)=(\iota_j\gg\theta)\gg\rho$ becomes
+$\texttt{Module.DirectLimit.of}\gg\rho$, which is $\iota_j$ by \texttt{lift\_of}
+(applied pointwise via \texttt{ModuleCat.hom\_ext}/\texttt{LinearMap.ext}).
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{thm:rep}}
+For $a\in\varinjlim$ we have $a=\rho(\theta(a))$ by Lemma~\ref{lem:split}. By
+\texttt{Module.DirectLimit.exists\_of} (needs $\mathcal N(S)$ nonempty and directed) there
+are $i=(V,S\subseteq V)$ and $y\in F(V)$ with $\theta(a)=[y]_i$. Hence
+$a=\rho([y]_i)=\iota_V(y)$, i.e. $a$ is represented by $y$ on the neighbourhood $V$ of $S$.
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{thm:ker}}
+($\Rightarrow$) Applying $\theta$ to $\iota_V(b)=0$ gives, by \texttt{colimit.$\iota$\_desc},
+$[b]_{V}=0$ in $\varinjlim^{\mathrm{Dir}}G$; by \texttt{Module.DirectLimit.of.zero\_exact}
+(directed system over a directed index) there is $j\ge V$, i.e. an open
+$W\supseteq S$ with $W\subseteq V$, such that the restriction $F(V\to W)$ kills $b$.
+
+($\Leftarrow$) If $F(V\to W)(b)=0$ then $\iota_V(b)=\iota_W(F(V\to W)(b))$ by the cocone
+condition (\texttt{around\_$\iota$\_res} $=$ \texttt{nbhdInj\_comp}), and
+$\iota_W(0)=0$ (\texttt{map\_zero}). Hence $\iota_V(b)=0$.
+\end{proof}
+
+\begin{remark}
+The two comparison maps $\theta,\rho$ are mutually inverse; we only need
+$\rho\circ\theta=\mathrm{id}$ (which suffices for both theorems). Compared with the
+point-version \texttt{StalkKernel} (VO02DOP-A), whose target only needed the
+``$\Rightarrow$'' direction of Theorem~\ref{thm:ker} via \texttt{colimit.desc}, the
+representative statement Theorem~\ref{thm:rep} and the split Lemma~\ref{lem:split} are
+the new ingredients here; everything else is the same computation with $\{y\}$ replaced by $S$.
+\end{remark}
+
+\end{document}

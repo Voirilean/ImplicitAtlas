@@ -1,0 +1,41 @@
+\section*{Parameterized Morse lines on the ordered simplex}
+The checks in \texttt{Targets.AN01ES} concern
+\texttt{ImplicitAtlas.Full.AN.FloerMorsePath} and its projections
+\texttt{vertex} and \texttt{line}, defined in
+\texttt{ImplicitAtlas.Specs.Full.AN.Floer.MorseSimplex}.
+
+\paragraph{Coordinates and faces.}
+Following Pardon, Definition 10.1.4, (10.1.1), pp.~101--102, we suppress
+$x_0=0$. The entry $j$ of an ordered real vector indexed by
+$\mathrm{Fin}(n)$ is $x_{j+1}$, with $0\le x_1\le\cdots\le x_n\le1$.
+Vertex $i$ has $i$ final ones. In dimension $m$, write $T_0=1$ and
+$T_r=x_{m-r+1}$ for $1\le r\le m$. These are the tails of the barycentric
+weights, in decreasing order. For a strictly increasing vertex map
+$e\colon [m]\hookrightarrow[n]$, the image coordinate $j$ (zero based) is
+\[
+  \max\bigl(\{0\}\cup\{T_r\mid e(r)+j\ge n\}\bigr).
+\]
+Indeed the first eligible tail gives the sum of all weights on the
+eligible vertices. The output tail at $e(r)$ recovers $T_r$ by strict
+monotonicity. This proves injectivity even for $m=0$. The lemma
+\texttt{faceInclusion\_vertex} checks the vertex indexing directly.
+
+\paragraph{Flow and breaks.}
+The potential is $\sum_{a=1}^n\cos(\pi x_a)$. We use the sign printed in
+(10.1.2), $\dot x_a=+\pi\sin(\pi x_a)$, which is the negative Euclidean
+gradient of this potential. Each of the $k\ge1$ lines is smooth in the
+ambient real vector space, stays in the simplex, satisfies the coordinate
+derivative equations, and converges at $-\infty,+\infty$ to the specified
+adjacent vertices. As in Definition 10.2.2(ii) and Appendix C.1(ii),
+p.~165, $0=v_0\le\cdots\le v_k=n$. Repeated vertices allow constant
+pieces, including all pieces when $n=0$.
+
+\paragraph{Use in the local problem.}
+The line with Lean index $i$ belongs to the $(i+1)$st main component of
+the local Floer datum. We retain its time parameter for evaluation at zero.
+For Appendix C.1.3, p.~168, \texttt{Nonconstant} selects exactly the lines
+taking two different values. The face for a transverse slice is the image
+of the consecutive vertex list $[v_i,\ldots,v_{i+1}]$ supplied by
+\texttt{segmentFace} and \texttt{segmentSimplex}.
+The choice of local slices and the construction of glued trajectories
+are separate from the parameterized input.

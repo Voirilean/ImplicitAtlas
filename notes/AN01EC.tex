@@ -1,0 +1,144 @@
+\section*{AN01EC: genus-zero nodal curve and holomorphic principal cylinder}
+The definitions in \texttt{ImplicitAtlas.Specs.Full.AN.Floer.CylinderTree}
+follow J.~Pardon, \emph{An algebraic approach to virtual fundamental
+cycles on moduli spaces of pseudo-holomorphic curves}
+(arXiv:1309.2370v6), Definition~10.2.2\,(i),(iii) (pp.~102--103) and
+\S C.1\,(i),(iii) (pp.~164--165). They contain only the domain curve and the
+cylinder-valued maps $A_0^i$; the almost complex structure $J$ on the
+target, the Hamiltonian data, the flow lines $\ell_0^i$, the finite energy
+maps $u_0^i$, the orbits $\gamma_i$ and the equation (C.1.1) belong to the
+parent card \texttt{AN01E} and to its siblings \texttt{AN01EU}
+(finite energy, asymptotic conditions), \texttt{AN01EY} (circular ends,
+domain deformations, gluing coordinates) and \texttt{AN01EH}/\texttt{AN01ES}
+(simplices and Morse flows).  No compactness, regularity or
+Fredholm property of any moduli space is used or assumed.
+
+\paragraph{The Riemann sphere (\texttt{RiemannSphere}).}
+Every irreducible component is the sphere $\mathbb C\cup\{\infty\}$,
+Mathlib's \texttt{OnePoint $\mathbb C$}.  We give it the atlas
+$\{z,\,1/z\}$ (charts \texttt{chart0}, \texttt{chartInf}; the inversion
+$\iota(z)=1/z$ is the homeomorphism \texttt{invHomeo}).  The theorem
+\texttt{isManifold\_riemannSphere} proves that the transition maps
+$w\mapsto w^{-1}$ on $\mathbb C\setminus\{0\}$ lie in $C^n$ for every
+$n\in\mathrm{WithTop}\,\mathbb N^\infty$ (in particular for $n=\omega$,
+the analytic class of this Mathlib, and $n=\infty$), over $\mathbb C$ and
+over $\mathbb R$.  Hence \texttt{RiemannSphere} is a
+\texttt{ChartedSpace $\mathbb C$} with \texttt{IsManifold}
+instances for $\mathcal I(\mathbb C,\mathbb C)$ and
+$\mathcal I(\mathbb R,\mathbb C)$; \texttt{riemannSphereSurface} is the
+resulting compact Riemann surface of \texttt{NormalizingSurface}
+(AN01C), so tangent planes, $j$ and \texttt{ContMDiff} of
+AN01B/AN01C can be used on each branch verbatim.  Holomorphy of a map on an
+open subset $U$ of a sphere is \texttt{MDifferentiableOn} for the models $\mathcal I(\mathbb C,\mathbb C)$.
+
+\paragraph{The cylinder $S^1\times\mathbb R$ (\texttt{Cylinder}).}
+Coordinates are $(t,s)$ with the standard complex coordinate
+$z=\exp(s+it)$ (p.~165, item iii).  Consequently $t$ has period $2\pi$:
+\texttt{AngleCircle} $=\mathbb R/2\pi\mathbb Z$ (\texttt{AddCircle (2*Real.pi)}),
+\texttt{Cylinder} $=$ \texttt{AngleCircle}$\times\mathbb R$ and
+\[
+ \texttt{Cylinder.coord}(t,s)=e^{s}\,e^{it}=\exp(s+it)
+ \quad(\texttt{coord\_mk}).
+\]
+The map \texttt{coord} is injective (\texttt{coord\_injective}) and its range
+is $\mathbb C\setminus\{0\}$ (\texttt{coord\_ne\_zero},
+\texttt{exists\_coord\_eq}); it is the standard biholomorphism
+$S^1\times\mathbb R\cong\mathbb C^*$.  Therefore a map into $S^1\times\mathbb R$ is
+holomorphic exactly when its composition with \texttt{coord} is holomorphic
+as a $\mathbb C$-valued map; this is how holomorphy of $A_0^i$ is
+expressed.  If the Hamiltonian circle is normalised as $\mathbb R/\mathbb Z$ with
+coordinate $\tau$, the conversion is $t=2\pi\tau$
+(\texttt{unitCircleToAngle}, \texttt{unitCircleToAngle\_mk}); this card
+fixes only the period $2\pi$ forced by $z=\exp(s+it)$ and the conversion.
+
+\paragraph{The tree of spheres (\texttt{FloerCylinderTree}).}
+Data of $\texttt{FloerCylinderTree}\ k$ ($k\ge1$, \texttt{one\_le}),
+with $0$-based piece index $i\in\texttt{Fin}\,k$ (the paper's piece $i+1$,
+marked points $q_i=\texttt{negEnd}\,i$ and $q_{i+1}=\texttt{posEnd}\,i$):
+\begin{itemize}
+\item branches \texttt{Fin nBranch}, each a copy of the sphere; the points of
+ the normalization are pairs (\texttt{Branch}, point) (\texttt{Preimage}); unstable
+ branches are allowed;
+\item \texttt{pieceOf}: the piece $C_0^{(i)}$ containing a branch, and
+ \texttt{main}: the main branch of each piece, with
+ \texttt{main\_piece}.  The sequence $\texttt{main}\,0,\dots,\texttt{main}\,(k-1)$
+ is the ordered path from $x^-=q_0$ to $x^+=q_k$ in the dual graph
+ (consecutive main branches are joined at $q_1,\dots,q_{k-1}$; this is
+ the relation \texttt{GlueRel});
+\item the positions \texttt{negEnd}, \texttt{posEnd} of $q_{i}$, $q_{i+1}$
+ on the sphere of \texttt{main}\,$i$, distinct (\texttt{negEnd\_ne\_posEnd});
+\item \texttt{bubbleNode}: for every bubble node (all nodes except
+ $q_1,\dots,q_{k-1}$) its two preimages on the normalization; the two
+ sides lie in the same piece (\texttt{bubbleNode\_piece}); all node
+ preimages are pairwise distinct (\texttt{bubbleNode\_injective}) and
+ different from the marked points (\texttt{ends\_ne\_bubbleNode}), so
+ nodes are never smooth points;
+\item genus zero of each piece: the dual graph of the piece is connected
+ (\texttt{piece\_connected}) and has exactly one node fewer than branches
+ (\texttt{piece\_card}), i.e.\ it is a tree.  With the chain of pieces
+ glued at single points $q_i$ this makes $C_0$ a tree of spheres.
+\end{itemize}
+The curve $C_0$ is \texttt{Curve}: the quotient, with the quotient topology,
+of the finite disjoint union of spheres (\texttt{Fin nBranch} $\times$
+\texttt{RiemannSphere}) by the equivalence relation generated by the pairings
+$b_{n,0}\sim b_{n,1}$ and $q_{i+1}\in C_0^{(i)}\sim q_{i+1}\in C_0^{(i+1)}$
+(\texttt{GlueRel}, \texttt{glueSetoid}, \texttt{curveMk},
+\texttt{curveMk\_bubbleNode}, \texttt{curveMk\_posPoint\_eq\_negPoint}).
+The requested indices are: branches (\texttt{Branch}, \texttt{IsMainBranch},
+\texttt{IsBubbleBranch}; main branches are exactly those containing some
+$q_j$, \texttt{main\_injective}), special points
+(\texttt{SpecialIndex} $=\texttt{Fin}\,(k{+}1)\oplus\texttt{Fin nBubble}$,
+\texttt{markPoint}, \texttt{bubbleNodePoint}, \texttt{specialPoint}), nodes and
+non-nodal points (\texttt{nodePoints}, \texttt{nonNodal}), pieces
+(\texttt{PieceNorm}, \texttt{piece}) and punctured regions
+(\texttt{puncturedNorm}, \texttt{puncturedPiece}, and the sphere-level domains
+\texttt{cylinderDomain}; \texttt{mem\_cylinderDomain\_iff} identifies the
+two descriptions).
+
+\paragraph{The maps $A_0^i$ (\texttt{cylinder}).}
+\texttt{cylinder i c x} is the value of $A_0^i$ at the point $x$ of the sphere
+of the branch $c$ of piece $i$; i.e.\ $A_0^i$ is written along the
+normalization.  Only its values on \texttt{cylinderDomain} (the whole sphere for
+bubble branches, the sphere minus $\{q_i,q_{i+1}\}$ for the main branch) are
+constrained; the values at the removed points are junk and unused.
+\begin{itemize}
+\item \texttt{cylinder\_holomorphic}: on every branch of piece $i$,
+ $\texttt{coord}\circ A_0^i$ is holomorphic on the domain;
+\item \texttt{cylinder\_node}: the two values at the preimages of every bubble node
+ agree, so $A_0^i$ is a map on the nodal curve $C_0^{(i)}\setminus\{q_{i},q_{i+1}\}$
+ (nodes are not treated as smooth points);
+\item \texttt{cylinder\_main\_bijective}: on the main branch minus the two ends,
+ $A_0^i$ is a holomorphic bijection onto $S^1\times\mathbb R$, hence a
+ biholomorphism;
+\item \texttt{cylinder\_tendsto\_neg}, \texttt{cylinder\_tendsto\_pos}:
+ along punctured neighbourhoods of $q_i$ (resp.\ $q_{i+1}$) in the main branch
+ the coordinate $s$ tends to $-\infty$ (resp.\ $+\infty$).
+\end{itemize}
+Since $S^1\times\mathbb R\cong\mathbb C^*$ contains no compact complex
+curve, holomorphy on a whole bubble branch together with the node
+condition forces $A_0^i$ to be constant on every bubble tree (the remark
+of p.~165); we do not formalise this consequence here, nor the descent
+of $A_0^i$ to a function on the punctured piece of $C_0$.
+
+\paragraph{Non-vacuity.}
+\texttt{standardCylinderTree} is the $k=1$ tree consisting of one sphere
+with $q_0=0$, $q_1=\infty$ and $A_0=(\arg z,\log|z|)$.  Its construction
+verifies that all fields of \texttt{FloerCylinderTree} (holomorphy,
+bijectivity, the two limits, tree condition) are simultaneously satisfiable
+(helpers \texttt{Cylinder.ofC}, \texttt{coord\_ofC}, \texttt{ofC\_coord},
+\texttt{toC\_ne\_zero}, \texttt{eq\_of\_toC\_eq}).
+
+\paragraph{Scope and use by the parent.}
+\texttt{Targets.AN01EC} checks the names \texttt{FloerCylinderTree},
+\texttt{FloerCylinderTree.main}, \texttt{.bubbleNode}, \texttt{.cylinder};
+all proofs are in the Specs module (no \texttt{sorry}, axioms or implemented-by).
+The parent \texttt{AN01E} should take a \texttt{FloerCylinderTree k} as the
+curve component of its local data and add: the flow lines $\ell_0^i$, the maps
+$u_0^i$ through the normalization (smoothness
+\texttt{ContMDiffOn} on each \texttt{cylinderDomain} for the real structure
+$\mathcal I(\mathbb R,\mathbb C)$), finite energy and
+the asymptotics to the orbits $\gamma_i$, and equation (C.1.1) with
+$d(\mathrm{proj}_{S^1}\circ A_0)$ obtained from \texttt{cylinder}
+and the $t$-coordinate.  The branch spheres share their smooth and complex
+structure with \texttt{NormalizingSurface}
+(\texttt{FloerCylinderTree.branchSurface}).

@@ -1,0 +1,57 @@
+\section*{SA01E: contravariant functoriality of rigid \v{C}ech pullback}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+Definitions A.9.1--4, pp.~130--131, with Remark A.4.1, note~42, p.~119.
+
+The interface checked by \texttt{Targets.SA01E} is exported by
+\texttt{ImplicitAtlas.Specs.Full.SA.RigidCechPullback}.
+For $f:X\to Y$ and a rigid cover $V$ indexed by the points of $Y$, the
+cover on $X$ has open sets $f^{-1}V_{f(x)}$. Equal open sets retain their
+distinct labels. For a finite simplex $S$ of labels, its image contributes
+zero if $|f(S)|<|S|$, and otherwise contributes the restriction with sign
+given by the permutation of the ordered labels. By the sign composition
+law and the coefficient squares, \texttt{PullDatum.pullback\_composite}
+identifies the two total maps on each cover. This argument works also
+when the simplex collapses, since a second image cannot restore cardinality.
+
+\paragraph{Open and compact faces.}
+For open presheaves the relevant intersections satisfy
+\[
+ \bigcap_{x\in S} f^{-1}V_{f(x)} =
+ f^{-1}\!\bigg(\bigcap_{y\in f(S)} V_y\bigg).
+\]
+For complexes of compact presheaves on compact spaces the map is a
+restriction along
+\[
+ \bigcap_{x\in S}\overline{f^{-1}V_{f(x)}} \subseteq
+ f^{-1}\!\bigg(\bigcap_{y\in f(S)} \overline{V_y}\bigg).
+\]
+The target is Hausdorff for taking compact preimages in this setting.
+The two squares are precisely \texttt{sheafPull\_composite} and
+\texttt{kPull\_composite}. Refinement compatibility
+(\texttt{sheafPull\_refine}, \texttt{kPull\_refine}) gives the maps out of
+the colimits in (A.9.1) and (A.9.2).
+Precomposing with each colimit injection reduces the identity and
+composition laws to those over a single cover. This proves
+\texttt{sheafCechPull\_id}, \texttt{sheafCechPull\_comp},
+\texttt{kCechPull\_id} and \texttt{kCechPull\_comp}.
+
+\paragraph{Proper maps.}
+For a compact support $K$ in the Hausdorff target, replace sections by the
+kernel of restriction away from $K$. Under pushforward this is the kernel
+for $f^{-1}K$, compact by properness. Thus the open presheaf argument
+applies at fixed support (\texttt{supportPull\_id} and
+\texttt{supportPull\_comp}). Compatibility with enlarging the support
+is \texttt{supportPull\_mono}. For $g:Y\to Z$ proper, precomposing
+with each support injection and using
+$f^{-1}(g^{-1}K)=(g\circ f)^{-1}K$ proves
+\texttt{compactSupportPull\_comp}; the identity is
+\texttt{compactSupportPull\_id}. The cochain construction applies to
+presheaves and in particular to the sheaves of A.9.4(ii).
+
+\paragraph{Characterization.}
+\texttt{ImplicitAtlas.Impl.Full.SA.RigidCechPullback.Descent} proves
+uniqueness from the formulas on covers, using colimit extensionality
+twice for compact supports. It also verifies naturality with respect to
+open coefficient morphisms on a cover by the naturality of degree-zero
+restriction. Comparison on cohomology with A.4 is a separate question.

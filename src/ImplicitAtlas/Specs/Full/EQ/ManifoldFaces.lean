@@ -1,0 +1,682 @@
+import Mathlib
+
+open Set Filter Topology
+open scoped TensorProduct
+
+noncomputable section
+namespace ImplicitAtlas.Full.EQ
+
+/-- Ambient Euclidean space of dimension `N`; polyhedra and PL maps are defined inside it. -/
+abbrev Euc (N : ℕ) := Fin N → ℝ
+
+/-- A compact polyhedron: a finite union of polytopes (convex hulls of finite point sets). -/
+def IsCompactPolyhedron {N : ℕ} (P : Set (Euc N)) : Prop :=
+  ∃ T : Finset (Finset (Euc N)), P = ⋃ σ ∈ T, convexHull ℝ (σ : Set (Euc N))
+
+/-- `f` is piecewise affine relative to the embedding `e`: the image of `e` is covered by finitely
+many polytopes, and on the part of each polytope met by the image, `f` is an affine function
+of `e`. -/
+def IsPLMap {X : Type*} {a b : ℕ} (e : X → Euc a) (f : X → Euc b) : Prop :=
+  ∃ T : Finset (Finset (Euc a)),
+    range e ⊆ ⋃ σ ∈ T, convexHull ℝ (σ : Set (Euc a)) ∧
+    ∀ σ ∈ T, ∃ L : Euc a →ᵃ[ℝ] Euc b,
+      ∀ x, e x ∈ convexHull ℝ (σ : Set (Euc a)) → f x = L (e x)
+
+/-- A piecewise-linear isomorphism between spaces embedded in Euclidean spaces: a bijection
+which is piecewise affine in both directions. -/
+structure PLEquiv {X Y : Type*} {a b : ℕ} (e : X → Euc a) (e' : Y → Euc b) where
+  toEquiv : X ≃ Y
+  pl : IsPLMap e (fun x => e' (toEquiv x))
+  pl_symm : IsPLMap e' (fun y => e (toEquiv.symm y))
+
+/-- The standard PL ball of dimension `k`: the unit cube. -/
+def cube (k : ℕ) : Set (Euc k) := Set.Icc 0 1
+
+/-- A PL `k`-ball inside `Euc N`. -/
+def IsPLBall {N : ℕ} (k : ℕ) (B : Set (Euc N)) : Prop :=
+  IsCompactPolyhedron B ∧
+    Nonempty (PLEquiv (Subtype.val : B → Euc N) (Subtype.val : cube k → Euc k))
+
+/-- A compact PL manifold with boundary of dimension `k` inside `Euc N`: a compact polyhedron
+every point of which has a PL `k`-ball neighbourhood. -/
+def IsPLManifold {N : ℕ} (k : ℕ) (P : Set (Euc N)) : Prop :=
+  IsCompactPolyhedron P ∧ ∀ x ∈ P, ∃ B : Set (Euc N), B ⊆ P ∧ B ∈ 𝓝[P] x ∧ IsPLBall k B
+
+/-- `x` is a manifold-interior point of the compact PL `k`-manifold `P`: some PL ball
+neighbourhood of `x` in `P` is carried by a PL isomorphism to the cube with `x` going to the
+open cube. -/
+def IsPLInteriorPoint {N : ℕ} (k : ℕ) (P : Set (Euc N)) (x : Euc N) : Prop :=
+  ∃ B : Set (Euc N), B ⊆ P ∧ B ∈ 𝓝[P] x ∧ IsPLBall k B ∧
+    ∃ (hx : x ∈ B) (E : PLEquiv (Subtype.val : B → Euc N) (Subtype.val : cube k → Euc k)),
+      ∀ i, 0 < (E.toEquiv ⟨x, hx⟩).1 i ∧ (E.toEquiv ⟨x, hx⟩).1 i < 1
+
+/-- A ball chart of a subset `A` of `Euc N`: a PL ball in `A`, with nonempty relative interior,
+and a PL isomorphism onto the cube of its dimension `k`. -/
+structure BallChart {N : ℕ} (A : Set (Euc N)) where
+  k : ℕ
+  dom : Set (Euc N)
+  dom_subset : dom ⊆ A
+  dom_ball : IsPLBall k dom
+  exists_nhd : ∃ x, dom ∈ 𝓝[A] x
+  toCube : PLEquiv (Subtype.val : dom → Euc N) (Subtype.val : cube k → Euc k)
+
+open Classical in
+/-- The chart as a total function (arbitrary off its domain). -/
+def BallChart.map {N : ℕ} {A : Set (Euc N)} (c : BallChart A) (x : Euc N) : Euc c.k :=
+  if h : x ∈ c.dom then (c.toCube.toEquiv ⟨x, h⟩).1 else 0
+
+/-- Sign of a real number as a unit of `ℤ`; used for the sign of a determinant. -/
+def signOf (r : ℝ) : ℤˣ := if 0 < r then 1 else -1
+
+/-- Reindex a vector along an equality of dimensions. -/
+def castVec {a b : ℕ} (h : a = b) (v : Euc a) : Euc b := fun i => v (Fin.cast h.symm i)
+
+/-- `g` is the linear part of the transition `u ↦ v` on `U` near `z`. -/
+def IsLinearGerm {X : Type*} {k : ℕ} (g : Euc k →ₗ[ℝ] Euc k) (u v : X → Euc k) (U : Set X)
+    (z : X) : Prop :=
+  ∀ x ∈ U, g (u x - u z) = v x - v z
+
+/-- Coherence of a sign assignment on the ball charts of `A`: whenever the transition between two
+charts of equal dimension is affine near an interior point of the overlap, the two signs differ by
+the sign of the determinant of its linear part. -/
+def IsCoherentSign {N : ℕ} {A : Set (Euc N)} (ε : BallChart A → ℤˣ) : Prop :=
+  ∀ (c c' : BallChart A) (h : c.k = c'.k) (z : Euc N) (U : Set (Euc N))
+    (g : Euc c.k →ₗ[ℝ] Euc c.k),
+    z ∈ U → U ⊆ c.dom ∩ c'.dom → U ∈ 𝓝[A] z →
+    IsLinearGerm g c.map (fun x => castVec h.symm (c'.map x)) U z →
+      ε c' = ε c * signOf (LinearMap.det g)
+
+/-- An orientation of the PL manifold `A`: a coherent assignment of signs to its ball charts. -/
+structure Orientation {N : ℕ} (A : Set (Euc N)) where
+  sign : BallChart A → ℤˣ
+  coherent : IsCoherentSign sign
+
+instance {N : ℕ} (A : Set (Euc N)) : Neg (Orientation A) where
+  neg o := ⟨fun c => -o.sign c, by
+    unfold IsCoherentSign
+    intro c c' h z U g hz hU hnhd hg
+    have := o.coherent c c' h z U g hz hU hnhd hg
+    simp [this]⟩
+
+/-! ### Orientation modules -/
+
+/-- The relations making `o + (-o) = 0`. -/
+def orRel {N : ℕ} (A : Set (Euc N)) : Submodule ℤ (Orientation A →₀ ℤ) :=
+  Submodule.span ℤ (Set.range fun o : Orientation A => Finsupp.single o (1 : ℤ) +
+    Finsupp.single (-o) 1)
+
+/-- The orientation module of `A`: the abelian group generated by its orientations, an
+orientation being identified with minus its opposite. For a compact connected orientable
+manifold it is infinite cyclic, but not canonically `ℤ`. -/
+abbrev OrMod {N : ℕ} (A : Set (Euc N)) : Type := (Orientation A →₀ ℤ) ⧸ orRel A
+
+/-- The class of an orientation. -/
+def OrMod.gen {N : ℕ} {A : Set (Euc N)} (o : Orientation A) : OrMod A :=
+  Submodule.Quotient.mk (Finsupp.single o (1 : ℤ))
+
+open Classical in
+/-- The linear map between orientation modules prescribed on generators by a relation `R`
+between orientations. It is the unique such map whenever one exists; the relations used
+below always have one for valid MF-sets (see the well-posedness statements). -/
+def specLinearMap {N N' : ℕ} {A : Set (Euc N)} {B : Set (Euc N')}
+    (R : Orientation A → Orientation B → Prop) : OrMod A →ₗ[ℤ] OrMod B :=
+  if h : ∃ β : OrMod A →ₗ[ℤ] OrMod B, ∀ o o', R o o' → β (OrMod.gen o) = OrMod.gen o' then
+    h.choose
+  else 0
+
+/-! ### PL manifolds with cells and MF-sets -/
+
+/-- Raw data of a PL manifold with cells `(M, S)` (Pardon Def. 8.7.2): a space embedded in a
+Euclidean space, a finite poset `S`, a stratification `M → S`, dimensions of faces and the top
+element. The defining conditions are `PLCellsData.IsPLCells`. -/
+structure PLCellsData where
+  amb : ℕ
+  space : Type
+  emb : space → Euc amb
+  S : Type
+  [order : PartialOrder S]
+  strat : space → S
+  dim : S → ℕ
+  top : S
+
+attribute [instance] PLCellsData.order
+
+/-- The topology of a PL manifold with cells is induced by its embedding. -/
+instance PLCellsData.topology (M : PLCellsData) : TopologicalSpace M.space :=
+  TopologicalSpace.induced M.emb inferInstance
+
+/-- The closed face `M^{≤s}`. -/
+def PLCellsData.closedFace (M : PLCellsData) (s : M.S) : Set M.space := {x | M.strat x ≤ s}
+
+/-- The dimension of `M` itself. -/
+def PLCellsData.topDim (M : PLCellsData) : ℕ := M.dim M.top
+
+/-- Pardon Def. 8.7.2 with Def. 6.1.1: `M → S` is lower semicontinuous (every `M^{≥s}` is
+open), `S` is finite with a unique maximal (equivalently, greatest) element `top`, every
+`M^{≤s}` is a connected nonempty orientable PL submanifold with boundary of dimension `dim s`
+(i), and its manifold interior is `M^s` (ii). -/
+def PLCellsData.IsPLCells (M : PLCellsData) : Prop :=
+  Function.Injective M.emb ∧ Finite M.S ∧
+  (∀ s, IsOpen {x | s ≤ M.strat x}) ∧
+  (∀ s, s ≤ M.top) ∧
+  ∀ s, IsConnected (M.emb '' M.closedFace s) ∧
+    Nonempty (Orientation (M.emb '' M.closedFace s)) ∧
+    IsPLManifold (M.dim s) (M.emb '' M.closedFace s) ∧
+    ∀ x, (x ∈ M.closedFace s ∧ IsPLInteriorPoint (M.dim s) (M.emb '' M.closedFace s) (M.emb x)) ↔
+      M.strat x = s
+
+/-- The carrier of `M` in the ambient space. -/
+def PLCellsData.carrier (M : PLCellsData) : Set (Euc M.amb) := Set.range M.emb
+
+/-- The identification of the face `s` of `M` with the PL manifold with cells `M'`: an
+isomorphism of stratified PL spaces `(M', S') ≅ (M^{≤s}, S^{≤s})`, given by the inclusion
+`incl` and the order embedding `σ` of strata. Both directions are piecewise affine. -/
+def IsFaceIdentification (M M' : PLCellsData) (s : M.S) (incl : M'.space → M.space)
+    (σ : M'.S → M.S) : Prop :=
+  Function.Injective incl ∧ Set.range incl = M.closedFace s ∧
+  (∃ e : M'.S ≃o Set.Iic s, ∀ t, (e t : M.S) = σ t) ∧
+  (∀ x, M.strat (incl x) = σ (M'.strat x)) ∧
+  (∀ t, M.dim (σ t) = M'.dim t) ∧
+  IsPLMap M'.emb (fun x => M.emb (incl x)) ∧
+  ∃ g : M.space → M'.space, (∀ x, g (incl x) = x) ∧
+    IsPLMap (fun y : M.closedFace s => M.emb y.1) (fun y => M'.emb (g y.1))
+
+/-- The combinatorial data of an MF-set (Pardon Def. 8.7.3): for every index `i` a space
+`cell i` (the underlying space of `M_i`) with its set `face i` of strata, and for every
+stratum `s` the index `child i s` of the face `M_i^{≤s}`, its inclusion `incl i s` and the
+embedding `parentFace i s` of the strata of the face into the strata of `M_i`. -/
+structure FaceIndex (I : Type) where
+  obj : I → PLCellsData
+  child : (i : I) → (obj i).S → I
+  incl : (i : I) → (s : (obj i).S) → (obj (child i s)).space → (obj i).space
+  parentFace : (i : I) → (s : (obj i).S) → (obj (child i s)).S → (obj i).S
+
+/-- Strata of `M_i`. -/
+abbrev FaceIndex.face {I : Type} (Y : FaceIndex I) (i : I) : Type := (Y.obj i).S
+
+/-- The underlying space of `M_i`. -/
+abbrev FaceIndex.cell {I : Type} (Y : FaceIndex I) (i : I) : Type := (Y.obj i).space
+
+/-- Restrict a function on `M_i` to a face. -/
+def restrictCell {I X : Type} (Y : FaceIndex I) (i : I) (s : Y.face i) (f : Y.cell i → X) :
+    Y.cell (Y.child i s) → X :=
+  fun x => f (Y.incl i s x)
+
+/-- Strict transitivity of the face identifications (Pardon Def. 8.7.3 (ii)): a maximal
+stratum is identified by the identity; for a nested pair of faces the indices agree and the two
+identifications of the smaller face, on points and on strata, coincide. -/
+def strictFaces {I : Type} (Y : FaceIndex I) : Prop :=
+  (∀ (i : I) (s : Y.face i), IsMax s → ∃ h : Y.child i s = i,
+      (∀ x : Y.cell (Y.child i s), Y.incl i s x = cast (congrArg Y.cell h) x) ∧
+      (∀ t : Y.face (Y.child i s), Y.parentFace i s t = cast (congrArg Y.face h) t)) ∧
+  (∀ (i : I) (s : Y.face i) (t : Y.face (Y.child i s)),
+      Y.child (Y.child i s) t = Y.child i (Y.parentFace i s t)) ∧
+  (∀ (i : I) (s : Y.face i) (t : Y.face (Y.child i s))
+      (h : Y.child (Y.child i s) t = Y.child i (Y.parentFace i s t))
+      (x : Y.cell (Y.child (Y.child i s) t)),
+      Y.incl i s (Y.incl (Y.child i s) t x) =
+        Y.incl i (Y.parentFace i s t) (cast (congrArg Y.cell h) x)) ∧
+  (∀ (i : I) (s : Y.face i) (t : Y.face (Y.child i s))
+      (h : Y.child (Y.child i s) t = Y.child i (Y.parentFace i s t))
+      (u : Y.face (Y.child (Y.child i s) t)),
+      Y.parentFace i s (Y.parentFace (Y.child i s) t u) =
+        Y.parentFace i (Y.parentFace i s t) (cast (congrArg Y.face h) u))
+
+/-- Geometric validity of the data of an MF-set: every `(M_i, S_i)` is a PL manifold with
+cells and every face identification is a stratified PL isomorphism onto the closed face. -/
+def FaceIndex.Valid {I : Type} (Y : FaceIndex I) : Prop :=
+  (∀ i, (Y.obj i).IsPLCells) ∧
+  ∀ (i : I) (s : Y.face i), IsFaceIdentification (Y.obj i) (Y.obj (Y.child i s)) s
+    (Y.incl i s) (Y.parentFace i s)
+
+/-- An MF-set (Pardon Def. 8.7.3). -/
+structure MFSet (I : Type) extends FaceIndex I where
+  valid : toFaceIndex.Valid
+  strict : strictFaces toFaceIndex
+
+/-! ### Morphisms and the symmetric monoidal product -/
+
+/-- Raw data of a morphism of MF-sets (Pardon Def. 8.7.3): a map of index sets covered by
+bijections of the underlying spaces and of the strata. -/
+structure FaceIndex.Hom {I I' : Type} (Y : FaceIndex I) (Y' : FaceIndex I') where
+  toFun : I → I'
+  cellMap : (i : I) → Y.cell i ≃ Y'.cell (toFun i)
+  stratMap : (i : I) → Y.face i ≃o Y'.face (toFun i)
+
+/-- A morphism is valid when it is covered by isomorphisms of stratified PL spaces
+`(M_i, S_i) → (M_{f i}, S_{f i})`, preserving the dimension of faces, and is compatible with the
+face identifications on points and strata. -/
+def FaceIndex.Hom.Valid {I I' : Type} {Y : FaceIndex I} {Y' : FaceIndex I'} (φ : Y.Hom Y') :
+    Prop :=
+  (∀ i, IsPLMap (Y.obj i).emb (fun x => (Y'.obj (φ.toFun i)).emb (φ.cellMap i x)) ∧
+      IsPLMap (Y'.obj (φ.toFun i)).emb (fun y => (Y.obj i).emb ((φ.cellMap i).symm y)) ∧
+      (∀ x, (Y'.obj (φ.toFun i)).strat (φ.cellMap i x) = φ.stratMap i ((Y.obj i).strat x)) ∧
+      ∀ s, (Y'.obj (φ.toFun i)).dim (φ.stratMap i s) = (Y.obj i).dim s) ∧
+  ∀ (i : I) (s : Y.face i), ∃ h : Y'.child (φ.toFun i) (φ.stratMap i s) =
+      φ.toFun (Y.child i s),
+    (∀ x, φ.cellMap i (Y.incl i s x) =
+      Y'.incl (φ.toFun i) (φ.stratMap i s)
+        (cast (congrArg Y'.cell h.symm) (φ.cellMap (Y.child i s) x))) ∧
+    (∀ t, φ.stratMap i (Y.parentFace i s t) =
+      Y'.parentFace (φ.toFun i) (φ.stratMap i s)
+        (cast (congrArg Y'.face h.symm) (φ.stratMap (Y.child i s) t)))
+
+/-- The identity morphism. -/
+def FaceIndex.Hom.id {I : Type} (Y : FaceIndex I) : Y.Hom Y where
+  toFun := fun i => i
+  cellMap := fun _ => Equiv.refl _
+  stratMap := fun _ => OrderIso.refl _
+
+/-- Composition of morphisms. -/
+def FaceIndex.Hom.comp {I I' I'' : Type} {Y : FaceIndex I} {Y' : FaceIndex I'}
+    {Y'' : FaceIndex I''} (ψ : Y'.Hom Y'') (φ : Y.Hom Y') : Y.Hom Y'' where
+  toFun := fun i => ψ.toFun (φ.toFun i)
+  cellMap := fun i => (φ.cellMap i).trans (ψ.cellMap (φ.toFun i))
+  stratMap := fun i => (φ.stratMap i).trans (ψ.stratMap (φ.toFun i))
+
+/-- The product of two PL manifolds with cells: product space, product poset, the product
+stratification, additive dimension. -/
+abbrev PLCellsData.prod (M M' : PLCellsData) : PLCellsData where
+  amb := M.amb + M'.amb
+  space := M.space × M'.space
+  emb := fun p => Fin.append (M.emb p.1) (M'.emb p.2)
+  S := M.S × M'.S
+  order := inferInstance
+  strat := fun p => (M.strat p.1, M'.strat p.2)
+  dim := fun s => M.dim s.1 + M'.dim s.2
+  top := (M.top, M'.top)
+
+/-- The product of MF-sets `{M_i × M'_j}_{(i,j)}` (Pardon, symmetric monoidal structure after
+Def. 8.7.3): a face of `M_i × M'_j` is a product of faces. -/
+abbrev FaceIndex.prod {I I' : Type} (Y : FaceIndex I) (Y' : FaceIndex I') : FaceIndex (I × I') where
+  obj := fun p => (Y.obj p.1).prod (Y'.obj p.2)
+  child := fun p s => (Y.child p.1 s.1, Y'.child p.2 s.2)
+  incl := fun p s x => (Y.incl p.1 s.1 x.1, Y'.incl p.2 s.2 x.2)
+  parentFace := fun p s t => (Y.parentFace p.1 s.1 t.1, Y'.parentFace p.2 s.2 t.2)
+
+/-- The one-point PL manifold with cells. -/
+def PLCellsData.point : PLCellsData where
+  amb := 0
+  space := PUnit
+  emb := fun _ => 0
+  S := PUnit
+  order := inferInstance
+  strat := fun _ => PUnit.unit
+  dim := fun _ => 0
+  top := PUnit.unit
+
+/-- The unit of the product: the MF-set with the single member `pt`. -/
+def FaceIndex.unit : FaceIndex Unit where
+  obj := fun _ => PLCellsData.point
+  child := fun _ _ => ()
+  incl := fun _ _ x => x
+  parentFace := fun _ _ t => t
+
+/-- The symmetry isomorphism `Y × Y' → Y' × Y`. -/
+def FaceIndex.swap {I I' : Type} (Y : FaceIndex I) (Y' : FaceIndex I') :
+    (Y.prod Y').Hom (Y'.prod Y) where
+  toFun := Prod.swap
+  cellMap := fun _ => Equiv.prodComm _ _
+  stratMap := fun _ => OrderIso.prodComm
+
+/-- The associativity isomorphism `(Y × Y') × Y'' → Y × (Y' × Y'')`. -/
+def FaceIndex.assoc {I I' I'' : Type} (Y : FaceIndex I) (Y' : FaceIndex I')
+    (Y'' : FaceIndex I'') : ((Y.prod Y').prod Y'').Hom (Y.prod (Y'.prod Y'')) where
+  toFun := fun p => (p.1.1, (p.1.2, p.2))
+  cellMap := fun p => Equiv.prodAssoc _ _ _
+  stratMap := fun p =>
+    { toEquiv := Equiv.prodAssoc _ _ _
+      map_rel_iff' := by
+        rintro ⟨⟨a1, a2⟩, a3⟩ ⟨⟨b1, b2⟩, b3⟩
+        change (a1, (a2, a3)) ≤ (b1, (b2, b3)) ↔ ((a1, a2), a3) ≤ ((b1, b2), b3)
+        simp only [Prod.mk_le_mk, and_assoc] }
+
+/-- The unit isomorphism `unit × Y → Y`. -/
+def FaceIndex.leftUnit {I : Type} (Y : FaceIndex I) : (FaceIndex.unit.prod Y).Hom Y where
+  toFun := fun p => p.2
+  cellMap := fun p => Equiv.punitProd _
+  stratMap := fun p =>
+    { toEquiv := Equiv.punitProd _
+      map_rel_iff' := by
+        rintro ⟨a1, a2⟩ ⟨b1, b2⟩
+        change a2 ≤ b2 ↔ (a1, a2) ≤ (b1, b2)
+        simp only [Prod.mk_le_mk]
+        exact ⟨fun h => ⟨le_rfl, h⟩, fun h => h.2⟩ }
+
+/-! ### Orientation transport -/
+
+/-- Delete the coordinate `j` (of `Euc k`, `k = k' + 1`). -/
+def dropCoord {k k' : ℕ} (h : k = k' + 1) (j : Fin k) (v : Euc k) : Euc k' :=
+  fun i => v (Fin.cast h.symm ((Fin.cast h j).succAbove i))
+
+/-- The sign of the facet `x_j = 0` (`b = false`) or `x_j = 1` (`b = true`) of the cube in the
+outward-normal-first convention. -/
+def facetSign {k : ℕ} (j : Fin k) (b : Bool) : ℤˣ :=
+  if b then (-1) ^ (j : ℕ) else (-1) ^ ((j : ℕ) + 1)
+
+/-- `ε'` is the orientation induced on the codimension-one face `incl` by `ε`, in the
+outward-normal-first convention: in a cube chart of `M` in which the face lies in the facet
+`x_j = b`, and a chart `c'` of the face, the signs differ by the facet sign and by the sign of
+the determinant of the transition. -/
+def IsFaceOrientation {M M' : PLCellsData} (incl : M'.space → M.space)
+    (ε : Orientation M.carrier) (ε' : Orientation M'.carrier) : Prop :=
+  ∀ (c : BallChart M.carrier) (c' : BallChart M'.carrier) (h : c.k = c'.k + 1)
+    (j : Fin c.k) (b : Bool) (z : M'.space) (U : Set M'.space) (g : Euc c'.k →ₗ[ℝ] Euc c'.k),
+    z ∈ U → U ∈ 𝓝 z →
+    (∀ x ∈ U, M'.emb x ∈ c'.dom ∧ M.emb (incl x) ∈ c.dom ∧
+      c.map (M.emb (incl x)) j = if b then 1 else 0) →
+    IsLinearGerm g (fun x => c'.map (M'.emb x))
+      (fun x => dropCoord h j (c.map (M.emb (incl x)))) U z →
+    ε'.sign c' = ε.sign c * facetSign j b * signOf (LinearMap.det g)
+
+/-- `ε'` is the transport of `ε` along the map `φ` of PL manifolds of the same dimension. -/
+def IsTransportedOrientation {M M' : PLCellsData} (φ : M.space → M'.space)
+    (ε : Orientation M.carrier) (ε' : Orientation M'.carrier) : Prop :=
+  ∀ (c : BallChart M.carrier) (c' : BallChart M'.carrier) (h : c.k = c'.k) (z : M.space)
+    (U : Set M.space) (g : Euc c.k →ₗ[ℝ] Euc c.k),
+    z ∈ U → U ∈ 𝓝 z → (∀ x ∈ U, M.emb x ∈ c.dom ∧ M'.emb (φ x) ∈ c'.dom) →
+    IsLinearGerm g (fun x => c.map (M.emb x))
+      (fun x => castVec h.symm (c'.map (M'.emb (φ x)))) U z →
+    ε'.sign c' = ε.sign c * signOf (LinearMap.det g)
+
+/-- `ε` is the product orientation of `ε₁` and `ε₂`, measured against product charts. -/
+def IsProductOrientation {M M' : PLCellsData} (ε₁ : Orientation M.carrier)
+    (ε₂ : Orientation M'.carrier) (ε : Orientation (M.prod M').carrier) : Prop :=
+  ∀ (c₁ : BallChart M.carrier) (c₂ : BallChart M'.carrier) (c : BallChart (M.prod M').carrier)
+    (h : c.k = c₁.k + c₂.k) (z : (M.prod M').space) (U : Set (M.prod M').space)
+    (g : Euc c.k →ₗ[ℝ] Euc c.k),
+    z ∈ U → U ∈ 𝓝 z →
+    (∀ x ∈ U, M.emb x.1 ∈ c₁.dom ∧ M'.emb x.2 ∈ c₂.dom ∧ (M.prod M').emb x ∈ c.dom) →
+    IsLinearGerm g
+      (fun x => castVec h.symm (Fin.append (c₁.map (M.emb x.1)) (c₂.map (M'.emb x.2))))
+      (fun x => c.map ((M.prod M').emb x)) U z →
+    ε.sign c = ε₁.sign c₁ * ε₂.sign c₂ * signOf (LinearMap.det g)
+
+open Classical in
+/-- The bilinear map of orientation modules prescribed on generators by a relation. -/
+def specTensorMap {N N' N'' : ℕ} {A : Set (Euc N)} {B : Set (Euc N')} {C : Set (Euc N'')}
+    (R : Orientation A → Orientation B → Orientation C → Prop) :
+    OrMod A ⊗[ℤ] OrMod B →ₗ[ℤ] OrMod C :=
+  if h : ∃ β : OrMod A ⊗[ℤ] OrMod B →ₗ[ℤ] OrMod C,
+      ∀ o₁ o₂ o, R o₁ o₂ o → β (OrMod.gen o₁ ⊗ₜ OrMod.gen o₂) = OrMod.gen o then h.choose
+  else 0
+
+/-! ### MF chains -/
+
+section Chains
+
+variable {I I' : Type} (Y : FaceIndex I) (X : Type) [TopologicalSpace X]
+
+/-- The generators of degree `n` of the free chains of `Y` in `X`: a member `M_i` of the MF-set
+together with a continuous map `M_i → X`, `dim M_i = n`. Each generator carries a copy of the
+orientation module of `M_i`. -/
+def MFGen (n : ℕ) : Type := {p : (i : I) × C(Y.cell i, X) // (Y.obj p.1).topDim = n}
+
+/-- The orientation module of `M_i`. -/
+abbrev MFOr (i : I) : Type := OrMod (Y.obj i).carrier
+
+/-- The group of chains of degree `n`: the direct sum over generators of orientation modules
+(Pardon §8.7.1, footnote 27). -/
+abbrev mfChain (n : ℕ) : Type := DirectSum (MFGen Y X n) (fun p => MFOr Y p.1.1)
+
+open Classical in
+/-- The orientation map along the face `s` of `M_i`. -/
+def faceOr (i : I) (s : Y.face i) : MFOr Y i →ₗ[ℤ] MFOr Y (Y.child i s) :=
+  specLinearMap (IsFaceOrientation (Y.incl i s))
+
+open Classical in
+/-- The boundary of a generator: the sum over the codimension-one faces `s` of `M_i`,
+restricting the map and the orientation. -/
+def mfDiffGen (n : ℕ) (p : MFGen Y X (n + 1)) : MFOr Y p.1.1 →ₗ[ℤ] mfChain Y X n :=
+  ∑ᶠ s : Y.face p.1.1,
+    if h : (Y.obj (Y.child p.1.1 s)).topDim + 1 = (Y.obj p.1.1).topDim ∧
+        Continuous (restrictCell Y p.1.1 s ⇑p.1.2) then
+      (DirectSum.lof ℤ (MFGen Y X n) (fun q => MFOr Y q.1.1)
+        ⟨⟨Y.child p.1.1 s, ⟨restrictCell Y p.1.1 s ⇑p.1.2, h.2⟩⟩, by
+          change (Y.obj (Y.child p.1.1 s)).topDim = n
+          have h1 := h.1
+          have h2 := p.2
+          omega⟩) ∘ₗ
+        faceOr Y p.1.1 s
+    else 0
+
+open Classical in
+/-- The differential of the chain complex `C^Y_•(X)`: the sum over codimension-one faces. -/
+def mfDiff (n : ℕ) : mfChain Y X (n + 1) →ₗ[ℤ] mfChain Y X n :=
+  DirectSum.toModule ℤ (MFGen Y X (n + 1)) (mfChain Y X n) (fun p => mfDiffGen Y X n p)
+
+/-- Cycles of degree `n` (everything in degree zero). -/
+def mfCycles : (n : ℕ) → Submodule ℤ (mfChain Y X n)
+  | 0 => ⊤
+  | n + 1 => LinearMap.ker (mfDiff Y X n)
+
+/-- Boundaries of degree `n`. -/
+def mfBoundaries (n : ℕ) : Submodule ℤ (mfChain Y X n) := LinearMap.range (mfDiff Y X n)
+
+/-- The homology `H^Y_n(X)` of the MF chains. -/
+abbrev mfHomology (n : ℕ) : Type :=
+  (mfCycles Y X n) ⧸ (mfBoundaries Y X n).comap (mfCycles Y X n).subtype
+
+variable {Y} {Y' : FaceIndex I'}
+
+open Classical in
+/-- The image of a generator under a morphism of MF-sets. -/
+def mfPushGen (φ : Y.Hom Y') (n : ℕ) (p : MFGen Y X n) : MFOr Y p.1.1 →ₗ[ℤ] mfChain Y' X n :=
+  if h : Continuous (⇑p.1.2 ∘ (φ.cellMap p.1.1).symm) ∧
+      (Y'.obj (φ.toFun p.1.1)).topDim = n then
+    (DirectSum.lof ℤ (MFGen Y' X n) (fun q => MFOr Y' q.1.1)
+      ⟨⟨φ.toFun p.1.1, ⟨⇑p.1.2 ∘ (φ.cellMap p.1.1).symm, h.1⟩⟩, h.2⟩) ∘ₗ
+      specLinearMap (IsTransportedOrientation (φ.cellMap p.1.1))
+  else 0
+
+open Classical in
+/-- The map on chains induced by a morphism of MF-sets. -/
+def mfPush (φ : Y.Hom Y') (n : ℕ) : mfChain Y X n →ₗ[ℤ] mfChain Y' X n :=
+  DirectSum.toModule ℤ (MFGen Y X n) (mfChain Y' X n) (fun p => mfPushGen X φ n p)
+
+end Chains
+
+/-! ### The product map (8.7.1) -/
+
+section ProductChains
+
+variable {I I' : Type} (Y : FaceIndex I) (Y' : FaceIndex I') (X X' : Type)
+  [TopologicalSpace X] [TopologicalSpace X']
+
+open Classical in
+/-- On generators `(M_i → X)` and `(M'_j → X')`, the product `M_i × M'_j → X × X'` with the
+product orientation. -/
+def mfProdGen (p q : ℕ) (a : MFGen Y X p) (b : MFGen Y' X' q) :
+    MFOr Y a.1.1 ⊗[ℤ] MFOr Y' b.1.1 →ₗ[ℤ] mfChain (Y.prod Y') (X × X') (p + q) :=
+  if h : @Continuous ((Y.prod Y').cell (a.1.1, b.1.1)) (X × X')
+      (PLCellsData.topology ((Y.prod Y').obj (a.1.1, b.1.1))) _
+      (fun x => (a.1.2 x.1, b.1.2 x.2)) then
+    (DirectSum.lof ℤ (MFGen (Y.prod Y') (X × X') (p + q))
+      (fun r => MFOr (Y.prod Y') r.1.1)
+      ⟨⟨(a.1.1, b.1.1),
+        @ContinuousMap.mk _ _ (PLCellsData.topology ((Y.prod Y').obj (a.1.1, b.1.1))) _
+          (fun x => (a.1.2 x.1, b.1.2 x.2)) h⟩,
+        (congrArg₂ (· + ·) a.2 b.2 : _)⟩) ∘ₗ
+      specTensorMap (IsProductOrientation (M := Y.obj a.1.1) (M' := Y'.obj b.1.1))
+  else 0
+
+open Classical in
+/-- The natural map (8.7.1) `C^Y_p(X) ⊗ C^{Y'}_q(X') → C^{Y × Y'}_{p+q}(X × X')`. -/
+def mfProd (p q : ℕ) :
+    mfChain Y X p ⊗[ℤ] mfChain Y' X' q →ₗ[ℤ] mfChain (Y.prod Y') (X × X') (p + q) :=
+  (DirectSum.toModule ℤ (MFGen Y X p × MFGen Y' X' q) (mfChain (Y.prod Y') (X × X') (p + q))
+    (fun ab => mfProdGen Y Y' X X' p q ab.1 ab.2)) ∘ₗ
+    (TensorProduct.directSum ℤ ℤ (fun a : MFGen Y X p => MFOr Y a.1.1)
+      (fun b : MFGen Y' X' q => MFOr Y' b.1.1)).toLinearMap
+
+end ProductChains
+
+/-! ### Saturation (Pardon Def. 8.7.6) -/
+
+/-- An isomorphism of stratified PL spaces `(M, S) ≅ (M', S')` preserving dimensions. -/
+def IsCellsIso (M M' : PLCellsData) (e : M.space ≃ M'.space) (σ : M.S ≃o M'.S) : Prop :=
+  IsPLMap M.emb (fun x => M'.emb (e x)) ∧ IsPLMap M'.emb (fun y => M.emb (e.symm y)) ∧
+  (∀ x, M'.strat (e x) = σ (M.strat x)) ∧ ∀ s, M'.dim (σ s) = M.dim s
+
+/-- A filling of the positive-codimension faces of `M` by members of `Y` (the data in
+Def. 8.7.6): for every stratum `s` of positive codimension an index `idx s` of `Y` and an
+identification of `(M_{idx s}, S_{idx s})` with the face `(M^{≤s}, S^{≤s})`. -/
+structure BoundaryFilling {I : Type} (Y : FaceIndex I) (M : PLCellsData) where
+  idx : (s : M.S) → M.dim s < M.topDim → I
+  incl : (s : M.S) → (h : M.dim s < M.topDim) → (Y.obj (idx s h)).space → M.space
+  parentFace : (s : M.S) → (h : M.dim s < M.topDim) → (Y.obj (idx s h)).S → M.S
+
+/-- Each identification of a filling is an isomorphism onto the closed face. -/
+def BoundaryFilling.Valid {I : Type} {Y : FaceIndex I} {M : PLCellsData}
+    (F : BoundaryFilling Y M) : Prop :=
+  ∀ (s : M.S) (h : M.dim s < M.topDim),
+    IsFaceIdentification M (Y.obj (F.idx s h)) s (F.incl s h) (F.parentFace s h)
+
+/-- The indices and isomorphisms of a filling are (strictly) transitive: a face of a filling
+member is the filling member of the corresponding smaller stratum, with the same inclusions. -/
+def BoundaryFilling.Strict {I : Type} {Y : FaceIndex I} {M : PLCellsData}
+    (F : BoundaryFilling Y M) : Prop :=
+  ∀ (s : M.S) (h : M.dim s < M.topDim) (t : (Y.obj (F.idx s h)).S),
+    ∃ (h' : M.dim (F.parentFace s h t) < M.topDim)
+      (e : F.idx (F.parentFace s h t) h' = Y.child (F.idx s h) t),
+      (∀ x, F.incl (F.parentFace s h t) h' x =
+        F.incl s h (Y.incl (F.idx s h) t (cast (congrArg Y.cell e) x))) ∧
+      ∀ u, F.parentFace (F.parentFace s h t) h' u =
+        F.parentFace s h (Y.parentFace (F.idx s h) t (cast (congrArg Y.face e) u))
+
+/-- Pardon Def. 8.7.6: an MF-set is saturated if every PL manifold with cells whose
+positive-codimension faces are (strictly transitively) filled by members of `Y` is itself,
+by an isomorphism respecting the given face identifications, a member of `Y`. -/
+def FaceIndex.IsSaturated {I : Type} (Y : FaceIndex I) : Prop :=
+  ∀ (M : PLCellsData) (F : BoundaryFilling Y M), M.IsPLCells → F.Valid → F.Strict →
+    ∃ (i : I) (e : Y.cell i ≃ M.space) (σ : Y.face i ≃o M.S),
+      IsCellsIso (Y.obj i) M e σ ∧
+      ∀ (s : M.S) (h : M.dim s < M.topDim), ∃ hc : Y.child i (σ.symm s) = F.idx s h,
+        (∀ x, e (Y.incl i (σ.symm s) (cast (congrArg Y.cell hc.symm) x)) = F.incl s h x) ∧
+        ∀ t, σ (Y.parentFace i (σ.symm s) (cast (congrArg Y.face hc.symm) t)) =
+          F.parentFace s h t
+
+/-- A morphism of MF-sets. -/
+def MFSet.Hom {I I' : Type} (Y : MFSet I) (Y' : MFSet I') : Type :=
+  {φ : Y.toFaceIndex.Hom Y'.toFaceIndex // φ.Valid}
+
+/-- Pardon §8.7.1: every MF-set embeds, by an injective morphism, in a saturated MF-set
+(constructed non-canonically as a colimit adding all fillings of dimension `n` successively). -/
+def SaturatedExtension : Prop :=
+  ∀ {I : Type} (Y : MFSet I), ∃ (J : Type) (Z : MFSet J) (φ : Y.toFaceIndex.Hom Z.toFaceIndex),
+    φ.Valid ∧ Function.Injective φ.toFun ∧ Z.toFaceIndex.IsSaturated
+
+/-! ### The comparison with simplicial chains (Pardon Example 8.7.5, Lemma 8.7.7) -/
+
+private theorem simplex_support_nonempty {n : ℕ} (x : stdSimplex ℝ (Fin (n + 1))) :
+    (Finset.univ.filter (fun i => x.1 i ≠ 0)).Nonempty := by
+  classical
+  by_contra h
+  rw [Finset.not_nonempty_iff_eq_empty, Finset.filter_eq_empty_iff] at h
+  have h0 : ∑ i, x.1 i = 0 :=
+    Finset.sum_eq_zero (fun i hi => by simpa using h (Finset.mem_univ i))
+  have h1 : ∑ i, x.1 i = 1 := x.2.2
+  rw [h0] at h1
+  exact zero_ne_one h1
+
+open Classical in
+/-- The standard `n`-simplex with its simplicial stratification: strata are the nonempty
+subsets of the vertices, the stratum of a point is its support. -/
+def simplexCells (n : ℕ) : PLCellsData where
+  amb := n + 1
+  space := stdSimplex ℝ (Fin (n + 1))
+  emb := Subtype.val
+  S := {T : Finset (Fin (n + 1)) // T.Nonempty}
+  order := inferInstance
+  strat := fun x => ⟨Finset.univ.filter (fun i => x.1 i ≠ 0), simplex_support_nonempty x⟩
+  dim := fun T => T.1.card - 1
+  top := ⟨Finset.univ, Finset.univ_nonempty⟩
+
+/-- `Δ` is the MF-set of standard simplices (Example 8.7.5): for each `n`, `Δ_n` is the
+standard `n`-simplex with its simplicial strata, and the face identification of the face
+spanned by a subset `T` of the vertices is the increasing identification with the standard
+simplex of dimension `|T| - 1`. -/
+def IsSimplexModel (Δ : FaceIndex ℕ) : Prop :=
+  ∃ (φ : ∀ n, (Δ.obj n).space ≃ (simplexCells n).space)
+    (e : ∀ n, (Δ.obj n).S ≃o (simplexCells n).S),
+    (∀ n, IsCellsIso (Δ.obj n) (simplexCells n) (φ n) (e n)) ∧
+    ∀ (n : ℕ) (s : (Δ.obj n).S), ∃ ψ : Fin (Δ.child n s + 1) ↪o Fin (n + 1),
+      Finset.univ.map ψ.toEmbedding = (e n s).1 ∧
+      (∀ x : Δ.cell (Δ.child n s), (φ n (Δ.incl n s x)).1 =
+        fun j => ∑ i, if ψ i = j then (φ (Δ.child n s) x).1 i else 0) ∧
+      ∀ t : (Δ.obj (Δ.child n s)).S,
+        (e n (Δ.parentFace n s t)).1 = (e (Δ.child n s) t).1.map ψ.toEmbedding
+
+/-- `β` is the map on homology induced by the morphism `φ`: `φ` carries cycles to cycles, and
+`β` is the induced map on classes. -/
+def IsInducedHomologyMap {I I' : Type} {Y : FaceIndex I} {Y' : FaceIndex I'} (φ : Y.Hom Y')
+    (X : Type) [TopologicalSpace X] (n : ℕ)
+    (β : mfHomology Y X n →ₗ[ℤ] mfHomology Y' X n) : Prop :=
+  ∃ hc : ∀ z ∈ mfCycles Y X n, mfPush X φ n z ∈ mfCycles Y' X n,
+    ∀ z : mfCycles Y X n,
+      β (Submodule.Quotient.mk z) = Submodule.Quotient.mk ⟨mfPush X φ n z, hc z z.2⟩
+
+/-- **Pardon Lemma 8.7.7** (statement). Let `Δ` be the MF-set of standard simplices, whose
+chains are the singular chains by definition, and `Y` a saturated MF-set. Then there is a
+morphism `Δ → Y`; each induces on homology a map `H_•(X) → H^Y_•(X)` which is an isomorphism
+(8.7.2); and any two such morphisms induce the same map. -/
+def SaturatedComparison : Prop :=
+  ∀ (Δ : MFSet ℕ), IsSimplexModel Δ.toFaceIndex → ∀ {I : Type} (Y : MFSet I),
+    Y.toFaceIndex.IsSaturated → ∀ (X : Type) [TopologicalSpace X] (n : ℕ),
+      (∃ φ : Δ.toFaceIndex.Hom Y.toFaceIndex, φ.Valid) ∧
+      (∀ φ : Δ.toFaceIndex.Hom Y.toFaceIndex, φ.Valid →
+        ∃ β, IsInducedHomologyMap φ X n β ∧ Function.Bijective β) ∧
+      ∀ (φ ψ : Δ.toFaceIndex.Hom Y.toFaceIndex) (βφ βψ : mfHomology Δ.toFaceIndex X n →ₗ[ℤ]
+          mfHomology Y.toFaceIndex X n),
+        φ.Valid → ψ.Valid → IsInducedHomologyMap φ X n βφ → IsInducedHomologyMap ψ X n βψ →
+          βφ = βψ
+
+/-! ### Well-posedness statements (proof obligations, not assumptions) -/
+
+/-- The orientation induced on a codimension-one face exists and is unique (Pardon: "the obvious
+sum over all codimension one faces" of the differential of `C^Y_•(X)` uses it). -/
+def FaceOrientationWellPosed : Prop :=
+  ∀ {I : Type} (Y : MFSet I) (i : I) (s : Y.face i),
+    (Y.obj (Y.child i s)).topDim + 1 = (Y.obj i).topDim →
+      ∀ ε : Orientation (Y.obj i).carrier,
+        ∃! ε' : Orientation (Y.obj (Y.child i s)).carrier,
+          IsFaceOrientation (Y.incl i s) ε ε'
+
+/-- The orientation transported along an isomorphism of MF-sets exists and is unique. -/
+def TransportWellPosed : Prop :=
+  ∀ {I I' : Type} {Y : MFSet I} {Y' : MFSet I'} (φ : Y.Hom Y') (i : I)
+    (ε : Orientation (Y.obj i).carrier),
+    ∃! ε' : Orientation (Y'.obj (φ.1.toFun i)).carrier,
+      IsTransportedOrientation (φ.1.cellMap i) ε ε'
+
+/-- The product orientation of two oriented PL manifolds with cells exists and is unique. -/
+def ProductOrientationWellPosed : Prop :=
+  ∀ (M M' : PLCellsData), M.IsPLCells → M'.IsPLCells →
+    ∀ (ε₁ : Orientation M.carrier) (ε₂ : Orientation M'.carrier),
+      ∃! ε : Orientation (M.prod M').carrier, IsProductOrientation ε₁ ε₂ ε
+
+/-- The product of MF-sets is an MF-set, and the symmetry, associativity and unit maps are
+valid isomorphisms (the symmetric monoidal structure of Pardon after Def. 8.7.3). -/
+def ProductIsMFSet : Prop :=
+  (∀ {I I' : Type} (Y : MFSet I) (Y' : MFSet I'),
+    (Y.toFaceIndex.prod Y'.toFaceIndex).Valid ∧ strictFaces (Y.toFaceIndex.prod Y'.toFaceIndex) ∧
+    (FaceIndex.swap Y.toFaceIndex Y'.toFaceIndex).Valid) ∧
+  (∀ {I I' I'' : Type} (Y : MFSet I) (Y' : MFSet I') (Y'' : MFSet I''),
+    (FaceIndex.assoc Y.toFaceIndex Y'.toFaceIndex Y''.toFaceIndex).Valid) ∧
+  (∀ {I : Type} (Y : MFSet I), (FaceIndex.leftUnit Y.toFaceIndex).Valid) ∧
+  FaceIndex.unit.Valid ∧ strictFaces FaceIndex.unit
+
+/-- `C^Y_•(X)` is a chain complex: the boundary of a boundary vanishes. -/
+def MFSquareZero : Prop :=
+  ∀ {I : Type} (Y : MFSet I) (X : Type) [TopologicalSpace X] (n : ℕ),
+    (mfDiff Y.toFaceIndex X n).comp (mfDiff Y.toFaceIndex X (n + 1)) = 0
+
+/-- The statements needed so that the objects above are the chain complexes of Pardon
+§8.7.1: the orientation maps are well defined, the differential squares to zero, the product of
+MF-sets is an MF-set. -/
+def MFFoundations : Prop :=
+  FaceOrientationWellPosed ∧ TransportWellPosed ∧ ProductOrientationWellPosed ∧ MFSquareZero ∧
+    ProductIsMFSet
+
+end ImplicitAtlas.Full.EQ
+end

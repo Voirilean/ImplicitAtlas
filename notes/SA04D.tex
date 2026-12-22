@@ -1,0 +1,33 @@
+\section{The complex of one closed-cover nerve}
+The declarations in \texttt{ImplicitAtlas.Specs.Full.SA.NerveComplex}
+implement the inner chain complex of Pardon, Definitions A.9.9--11,
+pp.~132--133, equation (A.9.9), as tested by \texttt{Targets.SA04D}.
+We use the simplices and boundary from \texttt{NerveOperators}. For a
+partition $P$ and a commutative ring $R$, the group in degree $-p$ is
+\[
+ C^{-p}=\bigoplus_{\substack{S\subseteq P,\ |S|=p+1\\
+              \bigcap_{E\in S}\overline E\ne\varnothing}} R[S]
+ \qquad(p\ge 0).
+\]
+The order on the pieces fixes a basis orientation. An empty piece
+cannot occur in a simplex, and the empty partition gives zero groups.
+The construction of this single nerve uses no compactness assumption
+on the space. The paper takes a derived inverse limit over partitions
+of a compact space. That operation is a separate step.
+
+For $a\in S$ put $i_S(a)=|\{b\in S:b<a\}|$. The boundary of $[S]$
+for $|S|\ge 2$ sums $(-1)^{i_S(a)}[S\setminus\{a\}]$ over $a\in S$.
+For $|S|\ge 3$, the two orders of deleting distinct $a,b$ yield the
+same basis element. If $a<b$, deleting $a$ decreases the position
+of $b$ by one and deleting $b$ leaves the position of $a$ unchanged.
+Thus the coefficients are opposite. The swap of the ordered pair
+is a fixed-point-free involution, giving \texttt{nerveBoundary\_sq}
+by linearity, with no division by two. This follows the deletion
+argument of \texttt{FaceHorizontal} on free generators.
+
+The integer-indexed \texttt{nerveComplex} has zero groups in positive
+degrees, represented by functions on the empty type. The map out of
+degree zero is zero, so no augmentation is introduced.
+\texttt{nerveCoordinates}, \texttt{nerveComplex\_positive} and
+\texttt{nerveCoordinates\_d} give the groups, their vanishing and
+the boundary formula in these coordinates.

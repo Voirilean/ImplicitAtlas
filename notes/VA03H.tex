@@ -1,0 +1,75 @@
+\section*{VA03H: Homotopy colimit compact-set presheaves and relative-to-absolute inclusion}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, v6, pp.~34--37,
+Definition~4.2.6, equations~(4.2.6), (4.2.9)--(4.2.11), and
+Appendix~A.7.2, equation~(A.7.1).
+The declarations checked by \texttt{Targets.VA03H} live in
+\texttt{ImplicitAtlas.Full.VA}:
+\texttt{Impl/Full/VA/VirtualPresheaves/Diagrams.lean} constructs the
+diagram homomorphisms and flag-level evaluation lemma, and
+\texttt{Specs/Full/VA/VirtualPresheaves.lean} defines the two
+\texttt{HA.KComplex} presheaves and the \texttt{HA.KArrow} morphism.
+
+\paragraph{Diagram homomorphisms.}
+Fix a finite atlas $A$ on $X$ with label set $\iota$, a commutative
+ring $R$ in which every $\#\Gamma_i$ is a unit (\texttt{GA.UnitsAt}),
+and compact subsets $L\subseteq K\subseteq X$.
+From VA03W, the normalized interval diagrams \texttt{relDiagram} and
+\texttt{absDiagram} over $\mathrm{Finset}\,\iota$ have the partial
+virtual cochain complexes \texttt{partialRel} and \texttt{partialAbs}
+at each interval $[I,J]$ and structure maps weighted on the right
+endpoint by $w(J,J')=(\#\Gamma_{J\setminus J'})^{-1}$.
+\begin{itemize}
+\item \texttt{relDiagramRes} and \texttt{absDiagramRes} assemble the
+  intervalwise compact restrictions $(K\supseteq L)$ into
+  \texttt{HA.DiagramHom}. Naturality with respect to the weighted
+  structure maps follows from the naturality of \texttt{relTransfer}
+  and \texttt{absTransfer} together with $R$-linearity of composition.
+  Identity and composition laws (\texttt{relDiagramRes\_id},
+  \texttt{relDiagramRes\_comp}, \texttt{absDiagramRes\_id},
+  \texttt{absDiagramRes\_comp}) follow intervalwise via
+  \texttt{HA.DiagramHom.ext}.
+\item \texttt{inclDiagramHom} assembles the intervalwise
+  relative-to-absolute inclusions \texttt{partialIncl}~(4.2.6) into a
+  \texttt{HA.DiagramHom} from \texttt{relDiagram} to \texttt{absDiagram};
+  naturality is \texttt{weighted\_incl\_transfer} from VA03W.
+  Compatibility with compact restriction
+  (\texttt{inclDiagramHom\_naturality}) follows intervalwise from the
+  \texttt{HA.KArrow} naturality of \texttt{partialIncl}.
+\end{itemize}
+
+\paragraph{Presheaves, natural map, and flag/vertex formulas.}
+Applying \texttt{HA.totalDiagram} and \texttt{HA.totalMap} yields:
+\begin{itemize}
+\item \texttt{virtualRel} and \texttt{virtualAbs} as objects of
+  \texttt{HA.KComplex R X}, with definitional object equalities
+  \texttt{virtualRel\_obj} and \texttt{virtualAbs\_obj} to
+  \texttt{HA.totalDiagram (relDiagram A R h K)} and
+  \texttt{HA.totalDiagram (absDiagram A R h K)}. Functoriality in $K$
+  uses \texttt{HA.totalMap\_id} and \texttt{HA.totalMap\_comp}.
+\item \texttt{virtualIncl} as a \texttt{HA.KArrow} from
+  \texttt{virtualRel} to \texttt{virtualAbs}, whose component at $K$
+  is \texttt{HA.totalMap (inclDiagramHom A R h K)}, with naturality in
+  $K$ proved from \texttt{HA.totalMap\_comp} and
+  \texttt{inclDiagramHom\_naturality}.
+\item \texttt{virtualRel\_res\_flag}, \texttt{virtualAbs\_res\_flag},
+  and \texttt{virtualIncl\_app\_flag} verify the explicit action on
+  every strict flag $\sigma$ in \texttt{HA.BarFlag (Finset $\iota$) p}
+  via \texttt{totalMap\_flag}.
+\item \texttt{virtualIncl\_vertex} checks that on each diagonal vertex
+  $I$, \texttt{HA.vertexIncl} intertwines \texttt{virtualIncl} with
+  \texttt{partialIncl A R I I} (4.2.6), via
+  \texttt{HA.vertexIncl\_naturality}; \texttt{virtualRel\_vertex\_res}
+  and \texttt{virtualAbs\_vertex\_res} record the analogous vertex
+  compatibility for compact restrictions.
+\end{itemize}
+
+\paragraph{Proved vs.\ deferred items.}
+Proved here: the \texttt{HA.KComplex} structures for~(4.2.9)--(4.2.10),
+the non-zero canonical \texttt{HA.KArrow} inclusion~(4.2.11), strict-flag
+component formulas, and vertex compatibility with~(4.2.6).
+Deferred to downstream cards: the full-space relative obstruction
+projection~(4.2.12) and footnote~17 coordinate comparison (VA03P),
+homotopy colimit extension under adjoining obstructions~(4.2.14)
+(VA03G), freeness and change-of-scalars comparison statements (VA03B),
+and orientation comparison / boundary long exact sequence (VA04).

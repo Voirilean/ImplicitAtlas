@@ -1,0 +1,29 @@
+\section*{HA02R. Presheaf inverse image before sheafification}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition A.3.5(i),
+p.~119, first constructs a presheaf. For a continuous map $f:X\to Y$ and a
+presheaf $F$ of modules over a commutative ring $R$, its value on an open
+$U\subseteq X$ is
+\[
+  P_f(F)(U) = \varinjlim_{V\text{ open in }Y,\ f(U)\subseteq V} F(V).
+\]
+The neighborhoods are ordered by reverse inclusion. For $W\subseteq U$,
+each such $V$ contains $f(W)$, so the restriction sends a representative in
+$F(V)$ to the same representative over $f(W)$. This works even for the
+empty set, without requiring that $f(U)$ be open or compact or that $f$
+be injective.
+
+In \texttt{ImplicitAtlas.Specs.Full.HA.RawInverseImage}, the namespace
+\texttt{ImplicitAtlas.Full.HA} provides \texttt{rawInverseOpen} and
+\texttt{rawInverseOpenMap}. The object, restriction and component equations
+in \texttt{Targets.HA02R} hold by definition. For a morphism $u:F\to G$,
+the component on $U$ sends the class represented by $s\in F(V)$ to that
+represented by $u_V(s)\in G(V)$. This commutes with the change of
+neighborhood index by \texttt{aroundRes\_stalkMap}.
+Applying \texttt{aroundStalkMap\_id} and \texttt{aroundStalkMap\_comp}
+componentwise gives \texttt{rawInverseOpenMap\_id} and
+\texttt{rawInverseOpenMap\_comp}.
+
+This construction imposes no gluing condition. HA02Q supplies
+sheafification, which HA02P applies to this presheaf to obtain the sheaf
+inverse image in Definition A.3.5(i).

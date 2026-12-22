@@ -1,0 +1,37 @@
+\subsection*{FA02FPG: the product inside a retained interval}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, pp.~53--54,
+Definitions 7.1.4 and 7.1.7, (7.1.1) and (7.1.3)--(7.1.7).
+The declaration \texttt{FlowFactors.Coarsens.product\_block\_word} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.LocalWord.Main}
+supplies the local combinatorics required by \texttt{Targets.FA02FPG}.
+
+Let $e:a\to b$ multiply two adjacent factors, and $c:b\to d$ be a
+further coarsening. Number factors from zero and let $p$ be the position
+of the merged factor in $b$. The retained breakpoint embedding of $e$ is
+\[
+ f(r)=\begin{cases}r&r\le p,\\ r+1&r>p.\end{cases}
+\]
+The strictly increasing vertex embedding between chains of equal size is
+the identity on indices. For the $i$-th factor of $d$, let $x,y$ be the
+two consecutive cuts of $c$. The corresponding cuts of $e$ followed by
+$c$ are $f(x),f(y)$. On the local breakpoints define
+\[
+ g(k)=f(x+k)-f(x),\qquad 0\le k\le y-x .
+\]
+By strict monotonicity this defines an endpoint-preserving embedding
+into the interval from $0$ to $f(y)-f(x)$. The local vertex chains have
+identical lengths because $e$ transports the retained breaks without
+changing their vertex coordinates. Translating the vertex, break and
+generator rows back to the ambient words verifies the three compatibility
+equations of a local coarsening $q$. In particular, generator equality
+is checked in the total space before any identifications of fibers.
+
+If $p<x$ or $y\le p$, the two local words have equal numbers of factors.
+Their equal chain lengths and the coarsening $q$ then give equality of
+words. If $x\le p<y$, the difference $f(y)-f(x)$ is $y-x+1$, so $q$ is
+an elementary multiplication. At its slot $s$ the values $g(s)$ and
+$g(s+1)$ differ by two. The formula for $f$ forces $x+s=p$.
+All comparisons use breakpoint indices, so coincident break values,
+zero-dimensional factors, and equal faces require no exclusions.
+The tensor reassociation and the ensuing map equality are separate tasks.

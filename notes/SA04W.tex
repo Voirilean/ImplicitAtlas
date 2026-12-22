@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hmargin=2.5cm]{geometry}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{statement}{Statement}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\title{SA04W: Local coefficient systems, change of trivialization and pushforward\\
+\large (Pardon v6, Def. A.9.9--A.9.11)}
+\author{Voirilean card SA04W (SPEC), file \texttt{Specs/Full/SA/LocalNerveSystem.lean}}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{0. Sources and scope}
+Pardon, \emph{Steenrod--Pontryagin duality}, v6, pp.~132--133, Def.~A.9.11 (with (A.9.9)) and
+Def.~A.9.9: the local Steenrod cohomology of a local coefficient system with an adapted partition
+is the derived inverse limit of the nerve complexes over all refinements of the base partition; a
+continuous map $f:X\to Y$ together with a sheaf morphism $F\to f^{*}G$ produces a pushforward
+after passing to common refinements of the source; a change of trivialization is compared through a
+cofinal roof, never through an assumed strict inverse-system map. All statements are for a general
+commutative ring $R$, with $\mathbb Z$-grading retained (complexes are chain-indexed, $H^d=H_{-d}$).
+This card assembles the systems of cards SA04L (adapted partitions), SA04T (transport chains) and
+SA04C (constant model) and states the to-be-proved comparison theorems as propositions; no
+statement is used as a hypothesis of a definition.
+
+\section*{1. The inverse system and its derived limit (Def.~A.9.11, (A.9.9))}
+Let $X$ be a topological space and $A$ an adapted partition with coefficients $R$ (card SA04L).
+Write $A.\mathrm{Refines}=\{P\in\mathrm{Pieces}(X)\mid A.\mathrm{base}\le P\}$; it is a preorder.
+
+\begin{definition}[\texttt{localNerveSystem}]
+$\mathrm{localNerveSystem}(A)$ is the inverse system (inverse complex of $R$-modules) on
+$A.\mathrm{Refines}$ with objects $\mathrm{transportComplex}(A.\mathrm{transport}(P))$ (card SA04T)
+and transition maps along $V\le W$ the pushforwards
+$\mathrm{transportChainMap}(A.\mathrm{step}(V\le W))$. The identities and composition laws of card
+SA04L (valid at the actual vertices) give $\mathrm{step\_id}$ and $\mathrm{step\_comp}$.
+\end{definition}
+
+\begin{definition}[\texttt{localSteenrod}, \texttt{localSteenrodH}]
+$\mathrm{localStenrod}(A):=\mathrm{derivedLimit}(\mathrm{localNerveSystem}(A))$ (Def.~A.9.5, card
+SA04C/DerivedLimit), a cochain complex of $R$-modules, and
+$\mathrm{localSteenrodH}(A,d):=\mathrm{localSteenrod}(A).\mathrm{homology}(-d)$. The locked target
+uses the definitional unfolding $\mathrm{localSteenrodH}(A,d)
+=(\mathrm{derivedLimit}(\mathrm{localNerveSystem}(A))).\mathrm{homology}(-d)$, which holds by
+\texttt{rfl}; the lemma \texttt{localSteenrodH\_eq} records it.
+\end{definition}
+
+\begin{proposition}[\texttt{localNerveSystem\_directed}, \texttt{localNerveSystem\_cofinal}]
+$A.\mathrm{Refines}$ is directed and nonempty, and the forgetful map $A.\mathrm{forget}$ has cofinal
+image (Pardon A.9.7); both are re-exports of the corresponding facts of card SA04L.
+\end{proposition}
+
+\section*{2. Pushforward data along $f:X\to Y$ (Def.~A.9.11)}
+Fix adapted partitions $A$ on $X$, $B$ on $Y$, a continuous map $f$ and a monotone map
+$\mathrm{src}:B.\mathrm{Refines}\to A.\mathrm{Refines}$ (a common refinement of the source).
+
+\begin{definition}[\texttt{LocalLift}]
+A \emph{local lift} $L$ over $\mathrm{src}$ consists of
+\begin{itemize}
+\item a nerve arrow $\mathrm{arrow}(Q): \mathrm{src}(Q)\to Q$ for every $Q\in B.\mathrm{Refines}$,
+whose vertex maps send every source piece $v$ into a piece $f(v)\subset\mathrm{arrow}(Q)(v)$
+(\texttt{over}: $\mathrm{MapsTo}(f,v,\mathrm{arrow}(Q)(v))$);
+\item a transport map $\mathrm{push}(Q)$ over $\mathrm{arrow}(Q)$ from $A.\mathrm{transport}(\mathrm{src}(Q))$
+to $B.\mathrm{transport}(Q)$;
+\item coherence (\texttt{coherent}): for every $Q\le Q'$ the square
+$\mathrm{transportChainMap}(A.\mathrm{step}(\mathrm{src}(Q\le Q'))) \gg \mathrm{transportChainMap}(\mathrm{push}(Q))
+=\mathrm{transportChainMap}(\mathrm{push}(Q')) \gg \mathrm{transportChainMap}(B.\mathrm{step}(Q\le Q'))$ commutes.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[comparison and pushforward]
+$\mathrm{comparison}(L)$ is the morphism of inverse systems from the reindexed system
+$\mathrm{localNerveSystem}(A).\mathrm{reindex}(\mathrm{src})$ to $\mathrm{localNerveSystem}(B)$
+with components $\mathrm{transportChainMap}(\mathrm{push}(Q))$ (coherence is exactly the
+commutation condition of \texttt{InverseComplex.Hom}). The derived pushforward is
+\[
+\mathrm{pushforward}(L):=\mathrm{localNerveSystem}(A).\mathrm{alongMap}(\mathrm{src},\mathrm{comparison}(L))
+:\mathrm{localSteenrod}(A)\longrightarrow\mathrm{localSteenrod}(B),
+\]
+and $\mathrm{pushforwardH}(L,d)$ is its map on homology in degree $-d$.
+\end{definition}
+
+\begin{proposition}[identity and composition]
+$\mathrm{identity}(A)$ is the lift of $A$ along $\mathrm{id}_X$ with arrows
+$\mathrm{NerveArrow.identity}$ and transport maps $\mathrm{TransportMap.id}$; one has
+$\mathrm{pushforward}(\mathrm{identity}(A))=\mathrm{id}$ (\texttt{pushforward\_id}). More generally,
+$\mathrm{alongMap}$ composes with composed index maps without any cofinality assumption
+(\texttt{InverseComplex.alongMap\_comp}): for $v:K\to J$, $u:J\to I$, $a:F.\mathrm{reindex}(u)\to G$
+and $b:G.\mathrm{reindex}(v)\to H$,
+$F.\mathrm{alongMap}(u\circ v,\,(a.\mathrm{reindex}\,v)\gg b)
+=F.\mathrm{alongMap}(u,a)\gg G.\mathrm{alongMap}(v,b)$; this is the identity underlying
+the compatibility of the pushforward with composition.
+\end{proposition}
+
+\section*{3. Statements to be proved (pushforward)}
+All following items are \texttt{Prop}s in the file, explicitly tagged \emph{to be proved}; they are
+not assumed anywhere.
+
+\begin{statement}[\texttt{TransportSquareStatement}: coordinate compatibility]
+Given transport maps $u:F'\to F$, $v:G'\to G$, $p:F'\to G'$, $q:F\to G$ over nerve arrows such that
+the two vertex routes agree on the nonempty pieces of the coarser source, if the fibre maps commute
+at every actual (nonempty) vertex, then
+$\mathrm{transportChainMap}(u)\gg\mathrm{transportChainMap}(q)
+=\mathrm{transportChainMap}(p)\gg\mathrm{transportChainMap}(v)$.
+This is the criterion that produces the coherence field of a lift from fibre-level data. Note that
+no constancy on the closed intersections of pieces that have \emph{not} been refined is required:
+the hypotheses only concern actual vertices; if a sharper adaptedness assumption is needed it must be
+stated by the proving card, never hidden here.
+\end{statement}
+
+\begin{statement}[\texttt{LocalLiftExistenceStatement}: existence, listed separately]
+Given vertex arrows $\mathrm{arrow}(Q)$ and fibre maps $g(Q,v)$ commuting with the edge maps of both
+local systems and with the refinement maps at the actual vertices, there exist transport maps
+$\mathrm{push}(Q)$ with $\mathrm{push}(Q).\mathrm{app}(v)=g(Q,v)$ on all pieces, satisfying the
+coherence of Def.~A.9.11. This is the form in which a sheaf morphism $F\to f^{*}G$ produces a
+pushforward. Existence is a separate statement from the construction.
+\end{statement}
+
+\begin{statement}[\texttt{LocalPushIndependentStatement}: independence of choices]
+Two lifts over the same $\mathrm{src}$ whose vertex maps and fibre maps agree at every nonempty piece
+induce the same derived pushforward: the trivializations chosen on empty pieces do not matter.
+\end{statement}
+
+\begin{statement}[\texttt{LocalPushCompStatement}: composition]
+If $c$ over $v\circ u$ is a lift whose transport maps compose those of $a$ over $u$ and $b$ over $v$
+at every level, then $\mathrm{pushforward}(c)=\mathrm{pushforward}(a)\gg\mathrm{pushforward}(b)$.
+\end{statement}
+
+\section*{4. Change of trivialization: common refinements and the cofinal roof (A.9.6)}
+For two adapted partitions $A,B$ on the same space $X$ let
+$\mathrm{CommonRefinements}(A,B)=\{T\mid A.\mathrm{base}\le T,\ B.\mathrm{base}\le T\}$ with the two
+forgetful monotone maps $\mathrm{toLeft}$ and $\mathrm{toRight}$.
+
+\begin{proposition}[\texttt{common\_directed}, \texttt{toLeft\_cofinal}, \texttt{toRight\_cofinal}]
+$\mathrm{CommonRefinements}(A,B)$ is directed and nonempty ($V\cap W$ is a common refinement of $V$
+and $W$), and both $\mathrm{toLeft}$ and $\mathrm{toRight}$ have cofinal image.
+\end{proposition}
+
+\begin{definition}[\texttt{ChangeTrivialization}]
+A change of trivialization from $A$ to $B$ assigns to every common refinement $T$ a transport map
+$\mathrm{map}(T)$ over the identity nerve arrow of $T$ from $A.\mathrm{transport}(\mathrm{toLeft}(T))$
+to $B.\mathrm{transport}(\mathrm{toRight}(T))$, coherently for $T\le T'$. Its \emph{comparison} is the
+morphism of inverse systems between the two restricted systems, and its \emph{roof} is
+$\mathrm{roof}(c):=\mathrm{localNerveSystem}(A).\mathrm{alongMap}(\mathrm{toLeft},\mathrm{comparison}(c))$,
+a map $\mathrm{localSteenrod}(A)\to\mathrm{derivedLimit}(\mathrm{localNerveSystem}(B).\mathrm{reindex}(\mathrm{toRight}))$.
+No strict inverse-system map between the two systems is assumed.
+\end{definition}
+
+\begin{statement}[\texttt{BaseChangeStatement}: the zig-zag through cofinal restrictions]
+Assume $B.\mathrm{Refines}$ and $\mathrm{CommonRefinements}(A,B)$ are directed, $\mathrm{toRight}$
+is cofinal and the derived-limit cofinality (A.9.6) holds for $B.\mathrm{Refines}$. Then in every
+degree $d$ there is a \emph{unique} map $\varphi$ of local Steenrod cohomology groups making
+\[
+\xi_d\circ\varphi=\mathrm{roof}(c)_{*}\,,\qquad
+\xi_d:=\mathrm{homologyMap}\big(\mathrm{limitRestriction}(\mathrm{localNerveSystem}(B),\mathrm{toRight})\big)(-d)
+\]
+commute; the map $\xi_d$ is an isomorphism by cofinality. If moreover $A.\mathrm{Refines}$ is
+directed, $\mathrm{toLeft}$ is cofinal, the derived-limit cofinality holds on the $A$-side and every
+$\mathrm{transportChainMap}(\mathrm{map}(T))$ is a quasi-isomorphism, then $\varphi$ is an
+isomorphism. All hypotheses are displayed in the statement.
+\end{statement}
+
+\begin{statement}[\texttt{ChangeTrivializationExistenceStatement}: existence]
+For comparable adapted partitions (card SA04L, \texttt{Comparable}) with equal coefficient sheaves
+there exist a change of trivialization and a common refinement on whose nonempty pieces the maps are
+isomorphisms.
+\end{statement}
+
+\section*{5. Compatibility with the constant-coefficient model}
+\begin{statement}[\texttt{ConstantModelStatement}]
+For the canonical adapted partition $A_c$ of the constant sheaf $R$ on $X$ (card SA04C) there is a
+morphism of inverse systems from $\mathrm{localNerveSystem}(A_c)$ to the constant-coefficient nerve
+system $\mathrm{nerveSystem}(R,X)$ reindexed along $A_c.\mathrm{forget}$, which in every degree $p+1$
+sends the generator $(S,r)$ of the nerve complex to the coordinate $r\cdot[S]$. This is the
+statement that the general construction reproduces the constant model of (A.9.9).
+\end{statement}
+
+\section*{6. Closed subspaces and restricted coefficients}
+For a subset $Z\subset X$ the trace of a partition $P$ is the partition
+$\mathrm{Pieces.restrict}(Z,P)$ whose pieces are the traces $E\cap Z$ (only nonempty traces are
+retained); $P\le Q$ implies $\mathrm{restrict}(Z,P)\le\mathrm{restrict}(Z,Q)$
+(\texttt{restrict\_mono}). For an adapted partition $A$ the map
+$\mathrm{restrictSource}(A,Z):A.\mathrm{Refines}\to\{T\mid\mathrm{restrict}(Z,A.\mathrm{base})\le T\}$
+is monotone.
+
+\begin{statement}[\texttt{RestrictedModelStatement}]
+If $Z$ is closed, there exist a coefficient system on $Z$, an adapted partition with base
+$\mathrm{restrict}(Z,A.\mathrm{base})$ (model, stalk charts and descent datum as in card SA04L) and a
+lift of the inclusion $\iota:Z\hookrightarrow X$ over $\mathrm{restrictSource}(A,Z)$ whose vertex
+maps send every nonempty trace $v$ to a piece of $P$ whose trace is $v$. The parent card uses
+$\mathrm{pushforward}(L):\mathrm{localSteenrod}(A_{|Z})\to\mathrm{localSteenrod}(A)$ to attach the
+relative cone.
+\end{statement}
+
+\section*{7. Verification record}
+\begin{itemize}
+\item File \texttt{src/ImplicitAtlas/Specs/Full/SA/LocalNerveSystem.lean} (single file, $393$ lines,
+SHA-256 prefix \texttt{38CA1C2060D5}) imports Mathlib and the public modules
+\texttt{NerveOperators}, \texttt{PartitionCoefficients}, \texttt{TransportChains},
+\texttt{ConstantNerveSystem}; it never imports \texttt{Targets}.
+\item Remote \texttt{check --kind LEAN} passed (job \texttt{b1f14ed7}): no error, no warning in the
+file; the only warning in the log is the pre-existing one in \texttt{CechAugmentation.lean}.
+\item Locked target \texttt{src/Targets/SA04W.lean}: the four examples typecheck against the
+definitions above; the last one is \texttt{rfl}.
+\item No \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide} appears; all
+to-be-proved items are \texttt{Prop}-valued statements, not hypotheses of definitions.
+\end{itemize}
+\end{document}

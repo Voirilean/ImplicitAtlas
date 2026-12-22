@@ -1,0 +1,37 @@
+\section*{Naturality for adjacent regrouping}
+\noindent\textbf{Reference.} J.~Pardon, arXiv:1309.2370v6,
+pp.~53--54, Definition~7.1.4, (7.1.1) and (7.1.3)--(7.1.6),
+and Definition~7.1.7. This is the naturality calculation needed when
+two products act in disjoint positions of the source of (7.1.6).
+It does not by itself prove order independence.
+
+\noindent\textbf{Formal statements.}
+\texttt{Targets.FA02DPIN} checks \texttt{verify\_FA02DPIN} via
+\texttt{ImplicitAtlas.Full.FA.Disjoint.pair\_natural} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiamond.ProdProd.Disjoint.Naturality}.
+
+Write $T(X)$ for the tensor word built by appending to the right, starting
+from the unit object. For $0\le k<n$, let $P_k$ group entries $k,k+1$
+of a word of length $n+1$. Define
+\[
+ (P_k f)_i=
+ \begin{cases}
+ f_i & i<k,\\
+ f_k\otimes f_{k+1} & i=k,\\
+ f_{i+1} & i>k .
+ \end{cases}
+\]
+We express these three formulas by heterogeneous equality since the
+source and target objects are defined by cases. For the reassociation
+$r_k(X)\colon T(X)\to T(P_kX)$, we prove the ordinary morphism equality
+\[
+ r_k(Y)\circ T(f)= T(P_k f)\circ r_k(X).
+\]
+Eliminate the length identification first, and induct on $n$. There is
+no slot at $n=0$. For the last slot this is precisely naturality of the
+associator on the prefix and the last two entries. For an earlier slot,
+tensor the inductive square with the final component, using functoriality
+of the tensor product. In both cases the prefix family and final object
+are identified separately. Substitution reduces the resulting transports
+to identities. This retains the leading unit, needs no symmetry or
+strict associativity, and allows coincident entries.

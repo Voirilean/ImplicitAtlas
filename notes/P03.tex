@@ -1,0 +1,53 @@
+\section*{P03. The augmentation isomorphism}
+Pardon, Definition A.4.10, (A.4.6), and Proposition A.4.14, pp.~121--122.
+The module
+\texttt{ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Result}
+imports \texttt{Assembly.Main} in the same directory and thereby exports
+\texttt{ImplicitAtlas.PhaseOne.cechAugment\_bijective}, used by
+\texttt{Targets.P03} in \texttt{verify\_p03}.
+
+Let $X$ be compact Hausdorff and $F$ a complex of rational
+$K$-presheaves satisfying (hShK1) and (hShK2).
+For each $q\in\mathbb Z$ the first arrow of (A.5.3) is an isomorphism
+\[
+  H^q(F(X))\longrightarrow \check H^q(X;F).
+\]
+In particular no purity hypothesis is needed for this arrow.
+
+\paragraph{Finite covers.}
+For a finite compact cover $C$ write $a_C$ for the map induced by the
+augmentation to its total complex, whose column $p$ in degree $q$ uses
+internal degree $q-p$. The proof of
+\texttt{cechAugmentation\_bijective} proceeds by the number of pieces.
+For the empty cover $X$ must be empty, so (hShK1) gives zero on both sides.
+For one piece the only column is $F(X)$ and the augmentation identifies it
+with the source. These cases use \texttt{cechAugmentation\_bijective\_empty}
+and \texttt{cechAugmentation\_bijective\_one}.
+
+For at least two pieces let $B$ be the cover merging $K_1,K_2$.
+The identity \texttt{cechAugmentation\_refine} factors $a_C$ as $a_B$
+followed by refinement. By \texttt{mergeRefine\_bijective} this refinement
+induces an isomorphism. Indeed the finite cone filtration counts selected
+indices beyond the first two, separating the identity and descent blocks
+in two successive steps. For each intersection $K$ of the remaining
+selected pieces, the identity cone is acyclic and the other block is the
+shifted total complex of
+\[
+ F(K\cap(K_1\cup K_2))\longrightarrow
+ F(K\cap K_1)\oplus F(K\cap K_2)\longrightarrow F(K\cap K_1\cap K_2).
+\]
+This is acyclic by (hShK2), expressed by \texttt{mvDescent}.
+The finite filtration thus proves the induction step.
+
+\paragraph{Direct limit.}
+On the direct sum of cover cohomologies define $\sigma$ by
+$\sigma\circ\iota_C=a_C^{-1}$, where $\iota_C$ is \texttt{coverIn}.
+For every refinement $r$ from the cohomology of $C$ to that of $D$,
+$r a_C=a_D$. Writing $x=a_C y$ shows
+$\sigma(\iota_C x-\iota_D r x)=y-y=0$.
+Thus $\sigma$ descends through \texttt{cechRelations} to \texttt{CechH}.
+Evaluation on the trivial cover gives a left inverse to \texttt{cechAugmentH}.
+For the right inverse use \texttt{cechAugmentH\_cover}, which follows
+from \texttt{coverIn\_refine} and says the image of $y$ is represented
+by $\iota_C a_C y$ for every $C$. These classes generate the quotient.
+The argument allows repetitions of compact pieces and all refinement functions.

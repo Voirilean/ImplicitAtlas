@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\begin{document}
+
+\title{D28: signs of the standard refinement of simplices}
+\author{}
+\date{}
+\maketitle
+
+\section*{Source and scope}
+
+\textbf{Literature.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370
+(\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}), Appendix A.4:
+\begin{itemize}
+\item p.~119: Remark A.4.1 (a refinement of a cover $\{U_\alpha\}_{\alpha\in A}$ is a cover
+  $\{U_\beta\}_{\beta\in B}$ with a map $f:B\to A$ such that $U_\beta\subseteq U_{f(\beta)}$;
+  different refinements induce different maps of \v{C}ech complexes, which agree on cohomology), and
+  footnote 42 (the signs of the differential are canonical only after tensoring each term with the
+  orientation lines $\mathbb Z_{o_1}\oplus\mathbb Z_{o_2}$ of the simplex on the vertex set $S$);
+\item p.~121: Definition A.4.10, equation (A.4.6), the \v{C}ech complex of a complex of
+  $K$-presheaves with respect to a finite compact cover $X=\bigcup_{i=1}^nK_i$, with terms indexed
+  by $1\le i_0<\dots<i_p\le n$ and the standard \v{C}ech differential.
+\end{itemize}
+Roadmap: \texttt{docs/shared/pardon\_lean\_formalization\_roadmap.md}, \S\S4--5 and 11--12.
+
+\textbf{Scope.}  Only the finite combinatorial part of the standard refinement is proved: the sign
+and the compatibility of the signs with the faces.  The action of the refinement on \v{C}ech cochains,
+the compact-cover structures, and the independence of the refinement on cohomology (Remark A.4.1)
+are not part of this card.  The conventions for the face signs are those of D15
+(\texttt{cechHorizontal}): the face of $T$ obtained by deleting $a$ has sign
+$(-1)^{\#\{b\in T:\,b<a\}}$, the zero-based position of $a$ in $T$.
+
+\section*{Definition (Lean: \texttt{ImplicitAtlas/Specs/RefinementSign.lean})}
+
+For a function $f:\mathrm{Fin}\,m\to\mathrm{Fin}\,n$ (a refinement of finite compact covers indexed by
+the ordered sets $\{0<\dots<m-1\}$, $\{0<\dots<n-1\}$) and $T\subseteq\mathrm{Fin}\,m$, let
+\[
+ \mathrm{inv}_f(T)=\#\{(a,b)\in T\times T:\ a<b,\ f(b)<f(a)\},\qquad
+ \texttt{refineSign}\,f\,T=(-1)^{\mathrm{inv}_f(T)}\in\Q .
+\]
+When $f$ is injective on $T$ this is the sign of the permutation which sorts $f(T)$ increasingly
+when $T$ is listed increasingly.  The refinement of a \v{C}ech cochain $x=(x_R)$ then has components
+$\texttt{refineSign}\,f\,T\cdot x_{f(T)}$ for $f$ injective on $T$ and $0$ otherwise; this
+identification of the action is stated for orientation only and is not formalised here.
+
+\section*{The identity}
+
+\begin{proposition}[\texttt{refineSign\_face}]
+Let $T\subseteq\mathrm{Fin}\,m$ and $R\subseteq\mathrm{Fin}\,n$ with $|R|+1=|T|$.  Then
+\[
+ \sum_{a\in T}\bigl[f(T\smallsetminus a)=R\bigr]\,(-1)^{\#\{b\in T:b<a\}}\,\texttt{refineSign}\,f\,(T\smallsetminus a)
+ =\begin{cases}\displaystyle\sum_{b\in f(T)}\bigl[f(T)\smallsetminus b=R\bigr]\,\texttt{refineSign}\,f\,T\,(-1)^{\#\{c\in f(T):c<b\}}
+   & \text{if }|f(T)|=|T|,\\[1ex] 0&\text{otherwise,}\end{cases}
+\]
+where $[P]\in\{0,1\}$ is the indicator.  The statement holds for every function $f$ (no
+monotonicity or injectivity assumption).
+\end{proposition}
+
+The left side is the coefficient of $x_R$ in the \v{C}ech differential of the refined cochain
+(deleting a point of $T$, then refining); the right side is the coefficient in the refinement
+of the \v{C}ech differential (deleting a point of $f(T)$, then refining $T$).  The proposition
+thus says that the refinement commutes with the \v{C}ech differential coefficientwise.
+
+\begin{proof}
+\emph{Injective case.}  Here $|f(T)|=|T|$ is equivalent to injectivity of $f$ on $T$.  Then $f$
+induces a bijection $T\to f(T)$, $a\mapsto b=f(a)$, and $f(T\smallsetminus a)=f(T)\smallsetminus f(a)$,
+so the two sums match term by term, and it suffices to show
+\[
+ (-1)^{p}\,\texttt{refineSign}\,f\,(T\smallsetminus a)=\texttt{refineSign}\,f\,T\cdot(-1)^{q},
+ \qquad p=\#\{c\in T:c<a\},\ q=\#\{c\in T:f(c)<f(a)\}
+\]
+(with $q=\#\{c'\in f(T):c'<f(a)\}$ by injectivity).  The inversions of $T$ are those of
+$T\smallsetminus a$ together with $P_1=\#\{c<a:\ f(a)<f(c)\}$ and
+$P_2=\#\{c>a:\ f(c)<f(a)\}$ (all in $T$).  For $c\in T\smallsetminus a$ one has $f(c)\ne f(a)$, and
+\[
+ [c<a]+[f(c)<f(a)]+[a<c\wedge f(c)<f(a)]+[c<a\wedge f(a)<f(c)] \in\{0,2\},
+\]
+by checking the cases $c<a$ and $c>a$.  Summing over $c$ gives $p+q+P_1+P_2$ even, hence
+$(-1)^{\mathrm{inv}_f(T)}=(-1)^{\mathrm{inv}_f(T\smallsetminus a)+p+q}$, which is the claim after
+multiplying by $(-1)^q$ (Lean: \texttt{sign\_erase}, \texttt{face\_injective}).
+
+\emph{Non-injective case.}  We show the left side vanishes.  If no $a$ satisfies
+$f(T\smallsetminus a)=R$ all terms are zero.  Otherwise let $a_0$ be such a point.  Since
+$|f(T\smallsetminus a_0)|=|R|=|T|-1=|T\smallsetminus a_0|$, $f$ is injective on $T\smallsetminus a_0$,
+but not on $T$, so there is a unique $a_1\ne a_0$ in $T$ with $f(a_1)=f(a_0)$.  For any other
+$a\in T$, the set $T\smallsetminus a$ contains both $a_0$ and $a_1$, so $f$ is not injective on it
+and $|f(T\smallsetminus a)|<|R|$, so its term vanishes.  Hence the left side is the sum of the two
+terms for $a_0$ and $a_1$; both indicators hold, since $f(T\smallsetminus a_1)=f(T\smallsetminus a_0)$.
+Say $a_0<a_1$ and write $v=f(a_0)=f(a_1)$ and $U=T\smallsetminus\{a_0,a_1\}$.  Then
+$\mathrm{inv}_f(T\smallsetminus a_0)$ and $\mathrm{inv}_f(T\smallsetminus a_1)$ both contain
+$\mathrm{inv}_f(U)$ together with the inversions of $a_1$ resp.\ $a_0$ against $U$.  Also
+$\#\{b\in T:b<a_0\}=\#\{x\in U:x<a_0\}$ and $\#\{b\in T:b<a_1\}=1+\#\{x\in U:x<a_1\}$.  For
+$x\in U$ (so $f(x)\neq v$) the quantity
+\[
+ [a_1<x\wedge f(x)<v]+[x<a_1\wedge v<f(x)]+[a_0<x\wedge f(x)<v]+[x<a_0\wedge v<f(x)]+[x<a_0]+[x<a_1]
+\]
+equals $2[v<f(x)]+2$ for $x<a_0$, equals $2$ for $a_0<x<a_1$, and equals $2[f(x)<v]$ for $x>a_1$,
+so it is even.  Therefore the total exponent
+$\mathrm{inv}_f(T\smallsetminus a_0)+\#\{b<a_0\}+\mathrm{inv}_f(T\smallsetminus a_1)+\#\{b<a_1\}$ is odd,
+the two terms have product $-1$, and as each is $\pm1$ they are opposite and cancel (Lean:
+\texttt{sign\_pair}).  If $a_1<a_0$ the roles are exchanged.
+\end{proof}
+
+\section*{Lean status}
+
+\texttt{refineSign} and \texttt{refineSign\_face} are proved in
+\texttt{src/ImplicitAtlas/Specs/RefinementSign.lean} and agree with \texttt{src/Targets/D28.lean};
+\texttt{verify\_d28\_sign} holds by \texttt{rfl} since the definition is the target formula.  Helper
+lemmas are in the namespace \texttt{ImplicitAtlas.RefineSignAux}.  Not covered: the action on cochains,
+the composition of two refinements ($\texttt{refineSign}$ of a composite), and the
+cohomological independence of Remark A.4.1.
+
+\end{document}

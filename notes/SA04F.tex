@@ -1,0 +1,41 @@
+\section*{SA04F. Functoriality on the oriented nerve}
+Pardon, Definitions A.9.9 and A.9.11, pp.~132--133,
+equation (A.9.9). The examples in \texttt{Targets.SA04F}
+are supplied by \texttt{ImplicitAtlas.Impl.Full.SA.NerveMapComposition}.
+We work at the level of the chain groups for one partition at a time.
+The result is independent of compactness and applies in particular
+to the compact spaces of Definition A.9.11.
+
+Fix a commutative ring $R$. The module in degree $p$ is free on
+sets $S$ of $p+1$ pieces with intersecting closures. We use the
+increasing orientation from \texttt{nerveOrder} in
+\texttt{NerveOperators}. For a nerve arrow $a$, the formulas
+\texttt{nerveMap\_kept} and \texttt{nerveMap\_collapsed} are
+\[
+ a_*(r[S]) =
+ \begin{cases}
+ r\,\varepsilon(a,S)[aS] & \text{if $a$ is injective on $S$},\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+Here $\varepsilon$ is the integer sign of the reordering of the
+image vertices, mapped into $R$. The linear maps are determined
+by this calculation on singletons with arbitrary coefficient.
+
+The identity has no inversions. For $a$ followed by $b$, a collapse
+at either stage forces a collapse of $b\circ a$ on $S$. Otherwise
+$(b\circ a)S=b(aS)$ and
+\[
+ \varepsilon(b\circ a,S)=\varepsilon(a,S)\varepsilon(b,aS).
+\]
+These facts give \texttt{nerveMap\_id} and \texttt{nerveMap\_comp}
+using \texttt{pullSign\_identity} and \texttt{pullSign\_composite}
+from \texttt{PullOrientationComp}. No division in $R$ is involved.
+
+Pardon's pieces are nonempty. The formal partition data also allow
+the empty piece to facilitate taking preimages. The lemma
+\texttt{NerveArrow.actual\_vertex} excludes it from every generator,
+since its closure is empty. Agreement on the nonempty pieces therefore
+preserves injectivity on $S$, the image set, and each inversion test on
+$S\times S$. This proves \texttt{nerveMap\_congr} without selecting a
+canonical image of the empty piece.

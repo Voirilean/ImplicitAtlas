@@ -1,0 +1,76 @@
+\section{Rigid \v Cech cochains and comparison}
+The entry point for \texttt{Targets.SA01} is
+\texttt{ImplicitAtlas.Specs.Full.SA.RigidCech}.
+We use Pardon, arXiv:1309.2370v6, pp.~113--115, 119--122, 124 and 130--131,
+especially Definitions A.9.1--4.
+
+\paragraph{Actual complexes and maps.}
+For compact Hausdorff $X$, the cover $V$ in \texttt{RigidCover} has
+finitely many values and keeps every label $x\in X$.
+The containment $\overline{\{x:U_x=W\}}\subseteq W$ gives $x\in U_x$.
+Pointwise intersection gives a common refinement. Under $f:X\to Y$
+the member indexed by $x$ becomes $f^{-1}U_{f(x)}$.
+Write $O_S=\bigcap_{x\in S}U_x$ and $K_S=\bigcap_{x\in S}\overline{U_x}$.
+For an arbitrary commutative coefficient ring $R$, we use
+\[
+ C^q(V)=\bigoplus_{p\geq 0}\prod_{|S|=p+1} F^{q-p}(K_S).
+\]
+For open coefficients replace $K_S$ by $O_S$ and concentrate sections in
+degree zero. The differential in \texttt{FaceSystem.total} is the alternating
+face differential plus $(-1)^p d_F$. Pullback uses the orientation
+sign of the image simplex and zero for a dimension drop (Remark A.4.1,
+footnote 42). On compact faces we restrict along
+$K_S(f^*V)\subseteq f^{-1}K_{f(S)}(V)$, which need not be an equality.
+
+\texttt{RigidCechComplexes} and \texttt{RigidCechPullback} provide the
+direct limits over rigid covers, the kernel of restriction from $U$
+to $U\setminus K$, the next direct limit over $K$, and proper pullback.
+We use \texttt{HA.OpenModule.diagram} and generalize
+\texttt{RigidKCech} and \texttt{PullCompactComposition} to
+\texttt{HA.KComplex} in \texttt{SA.RigidCech.kCech}. Use
+\texttt{singleK} in degree zero. The identity and composition laws are
+proved for the generalization. The implementation module
+\texttt{ImplicitAtlas.Impl.Full.SA.RigidCech.Comparison} checks the
+rational specialization, both HA pushforwards and the outer support
+square on cohomology.
+
+\paragraph{Canonical comparison questions.}
+For (A.4.1) and (A.4.6), use finite covers (A.4.4 for compact spaces)
+and take cohomology first. The index is $\mathrm{Fin}(n)$ with $n=0$
+allowed. \texttt{FinCover.exactFace} fixes every intersection.
+Every refinement $r:W\to U$ on labels imposes $a_W H^q(r^*)=a_U$.
+\texttt{IsDirectLimit} is the universal property of the direct sum
+modulo these relations. \texttt{IsDirectLimit.uniqueIso} proves that
+two realizations have a unique isomorphism respecting all generators.
+The HA open and compact comparison modules were unavailable at the time
+of this card. The universal property avoids choosing their carriers.
+\texttt{Matches} also requires $H^q(\iota_V)=a_W H^q(r^*)$ whenever the
+finite family $W$ refines the rigid one $V$. \texttt{RealizesPull}
+specifies pullback on these generators, including inverse image covers
+followed by further refinement. \texttt{EnlargeAgreement} uses the
+kernel inclusions. For $\overline{W_x}\subseteq V_x$,
+\texttt{germMap} takes sections on $O_S(V)$ to their germs around
+$K_S(W)$ via (A.1.2). This fixes the chain comparison required by
+\texttt{SheafChainAgreement}. The assembled \texttt{SheafQuestions}
+and \texttt{CompactQuestions} are propositions awaiting review.
+
+\paragraph{Caution about A.9.3.}
+\texttt{AllCompactComparisonQuestion} retains the literal union reading
+of (A.4.6). \texttt{InteriorComparisonQuestion} separately requires that
+the interiors cover. The following obstruction concerns the former.
+On $X=[-1,1]$ put $F(K)=\mathbb Z$ if $0\in\mathrm{int}_X(K)$ and
+$F(K)=0$ otherwise, in degree zero. Use the identity between two copies
+of $\mathbb Z$ and zero otherwise. Restrictions compose since the
+neighbourhood property is upward closed. In a rigid family the label $0$
+contributes a copy of $\mathbb Z$. Any two contributing compact members
+intersect in a neighbourhood of zero. Thus a degree-zero cocycle has one
+common integer on the contributing vertices and zero elsewhere. There
+are no incoming boundaries. Refinements preserve this integer at label
+$0$, so the rigid limit retains $\mathbb Z$ in degree zero. In contrast,
+the compact cover by the two closed half intervals and all its refinements
+have zero coefficients on every nonempty index set. Intersecting with
+the two halves refines any finite compact cover, so the union-only limit
+is zero. This is a mathematical check, not a machine-verified
+counterexample. The comparison has been isolated for review and is
+never used to prove another result. The locked target checks only
+the geometric formulas in A.9.1--4.

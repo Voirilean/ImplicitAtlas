@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+
+\title{VA03ELG: vertex deletion and the three face formulas of the product-simplex subdivision\\
+\small Pardon, arXiv:1309.2370v6, Remark 4.2.2 (p.~35), used for (4.2.13) (p.~37)}
+\author{Voirilean card implicit-atlas:VA03ELG (notes/VA03ELG.tex)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Notation}
+For a vertex sequence $v:\{0,\dots,n\}\to\{0,\dots,a\}\times\{0,\dots,b\}$ let
+$L_v:\Delta^n\to\Delta^a\times\Delta^b$ be the affine map which adds the barycentric coordinates
+over the fibres of each coordinate of $v$ (\texttt{AffineFaces.point}), and put
+$F_{\sigma,\tau}(v)=(\sigma\times\tau)\circ L_v$ (\texttt{AffineFaces.affineProd}).  A lattice path
+$\pi$ (\texttt{HA.LatticePath}) gives the signed product simplex
+$\texttt{shuffleSimplex}\,\pi\,\sigma\,\tau=F_{\sigma,\tau}(\pi)$ (definitional equality).
+
+\section*{Statement (\texttt{shuffle\_affine\_faces})}
+For $\sigma:\Delta^{p+1}\to X$, $\tau:\Delta^{q+1}\to Y$ there is $F$ on vertex sequences of length
+$p+q+2$ such that
+\begin{enumerate}
+\item $F(\pi\circ\delta_i)=F_{\sigma,\tau}(\pi)\circ\delta_i$ for every path $\pi$ of type
+  $(p+1,q+1)$ and every vertex $i$ (deletion of a vertex);
+\item if $\rho$ is a path of type $(p,q+1)$, then $F$ of the sequence obtained by inserting the
+  missing label $j$ in the first coordinate, $k\mapsto(\delta_j\rho_1(k),\rho_2(k))$, equals
+  $\texttt{shuffleSimplex}\,\rho\,(\sigma\circ\delta_j)\,\tau$ (after the dimension equality
+  $p+(q+1)=p+1+q$);
+\item if $\rho$ is a path of type $(p+1,q)$, inserting the label $j$ in the second coordinate gives
+  $\texttt{shuffleSimplex}\,\rho\,\sigma\,(\tau\circ\delta_j)$.
+\end{enumerate}
+
+\section*{Proof}
+Take $F=F_{\sigma,\tau}$.  All three formulas are naturality of $L$:
+\begin{itemize}
+\item in the source, $L_v\circ f_*=L_{v\circ f}$ for a simplicial map $f$ (\texttt{point\_toTop}):
+  $\sum_{j}\big(\sum_{f(k)=j}u_k\big)[v(j)=i]=\sum_k u_k[v(f(k))=i]$;
+\item in the target, $f_*\circ L_w=L_{f\circ w}$ (\texttt{toTop\_point}), by exchanging the two finite sums;
+\item the transport along $p+(q+1)=p+1+q$ is removed by substituting the equality
+  (\texttt{affineProd\_cast}).
+\end{itemize}
+Since $F$ depends only on the ordered vertex sequence, a corner face described in two ways (two
+adjacent lattice paths, or a deletion and an insertion) automatically takes the same value, which is
+what (4.2.13) needs for the cancellation of interior faces.
+
+\section*{Dependencies and scope}
+Only \texttt{HA.LatticePath} and \texttt{HA.shuffleSimplex} (and Mathlib's
+\texttt{SimplexCategory.toTop}).  No unproved statement such as \texttt{HA.RelativeShuffleLeibniz} is
+used and no hypothesis is added.  Signs, the cancellation of interior faces and the Leibniz formula
+are not part of this card (they are assembled by the parent cards of VA03).
+
+\end{document}

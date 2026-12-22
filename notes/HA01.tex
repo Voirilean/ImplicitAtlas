@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{HA01 · Pardon A.0.1--4, A.1.1--2, A.2.1 \\ 一般系数、分次、移次、截断、总复形、锥、K-预层复形}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{范围 (Specs/Full/HA/GradedCoefficients.lean)}
+本卡为 \texttt{Specs/Full/} 层的基础卡：只给定义与陈述 (Prop)，不断言待证结论、不加 axiom。
+所有定义取值于一般交换环 $R$；PhaseOne 的有理系数 $K$-预层通过 $\mathbb{Q}$-特化桥接。
+
+\section*{A.0.3 $\mathbb{Z}/2$-分次与 Koszul 符号}
+\begin{itemize}
+  \item $\texttt{parityOf} : \mathbb{Z}\to\mathbb{Z}/2$ 为模二归约；奇偶分次\textbf{不能}总设成次数 mod 2 (Pardon A.0.3)，
+  故 $\mathbb{Z}/2$-分次独立给出：$\texttt{BigradedComplex}$，$X^{i}_{\varepsilon}$，
+  $d^{i}_{\varepsilon}:X^{i}_{\varepsilon}\to X^{i+1}_{\varepsilon+1}$ 总为奇，链映射总为偶 ($\texttt{BigradedArrow}$)。
+  \item $\texttt{exchangeSign}\,R\,a\,b=(-1)^{ab}$；超张量
+  $(A\otimes B)_c=A_0\otimes B_c\oplus A_1\otimes B_{c+1}$；
+  超交换 $a\otimes b\mapsto(-1)^{|a||b|}b\otimes a$ ($\texttt{superFlip}$)；
+  作用 $\operatorname{Hom}(A,B)\otimes A\to B$，$f\otimes a\mapsto f(a)$ ($\texttt{superEval}$)。
+  在纯张量上的取值以 $\texttt{SuperFlipPureTensor}$、$\texttt{SuperEvalPureTensor}$ 陈述 (待证)。
+\end{itemize}
+
+\section*{A.0.2 上链复形、移次、截断、零调、拟同构、总复形、锥}
+\begin{itemize}
+  \item $\texttt{ComplexOf}\,R=\texttt{CochainComplex}\,(\texttt{ModuleCat}\,R)\,\mathbb{Z}$。
+  \item 移次 $\texttt{shiftComplex}\,C\,n$：$(C[n])^i=C^{i+n}$，微分取标准符号 $d_{C[n]}=(-1)^n d_C$
+  ($\texttt{shiftSign}$)。该符号使 $B[-1]\to\operatorname{cone}(u)$ 与 $\operatorname{cone}(u)\to A[1]$ 成为链映射。
+  \item 截断复用 Mathlib：$\tau_{\ge i}C=\texttt{truncGE}$、$\tau_{\le i}C=\texttt{truncLE}$
+  (与 Pardon 的 $\ker/\operatorname{coker}$ 定义一致)。
+  \item 零调 $\texttt{AcyclicAt}$：闭链均可打回原像；$\texttt{acyclic\_iff\_homology\_isZero}$ 陈述与上同调为零等价 (待证)。
+  拟同构 $\texttt{isQuasiIso}\,u$：各阶 $H^q(u)$ 双射。
+  \item 有限列总复形：$\texttt{ColumnComplex}$ 给出列与竖直微分，$\texttt{TotalComplexOf}\,A\,n\,T$ 陈述 $T$ 为
+  $[A_0\to\cdots\to A_n]$ 的总复形：$T^m\cong\bigoplus_p A_p^{m-p}$，横微分带符号 $(-1)^p$，竖微分不带符号 (待证)。
+  \item 映射锥：$\operatorname{cone}(u)^m=A^{m+1}\oplus B^m$，$d(a,b)=(-d_Aa,\,u^{m+1}(a)+d_Bb)$，
+  即 Pardon $[A\to B^{-1}]$ 的 $[1]$-移次 (免去指标转换)；Pardon 原始约定由 $\texttt{pardonCone}=(\operatorname{cone}u)[-1]$ 给出。
+  链映射 $\texttt{coneIncl}:B\to\operatorname{cone}(u)$、$\texttt{coneProj}:\operatorname{cone}(u)\to A[1]$，复合为零；
+  正合性与「$u$ 拟同构 $\iff$ 锥零调」分别以 $\texttt{cone\_exact}$、$\texttt{cone\_acyclic\_iff}$ 陈述 (待证)。
+\end{itemize}
+
+\section*{A.1.1--A.1.2 / A.2.1 K-预层取值于复形}
+\begin{itemize}
+  \item $\texttt{KComplex}\,R\,X$：$\texttt{KSet}\,X=\{K\subseteq X\mid K\text{ 紧}\}$ 上的反变预层，取值于 $\texttt{ComplexOf}\,R$；
+  $\texttt{res}\,K\,L\,h:F(K)\to F(L)$ ($h:L\subseteq K$)，$\texttt{res\_id}$、$\texttt{res\_comp}$。
+  态射 $\texttt{KArrow}$ 为自然变换；$\texttt{KComplex}\,R\,X$ 构成范畴 ($\texttt{KArrow.ext}$ 为外延性)。
+  \item A.1.2 单点茎 $F_p:=F(\{p\})$ 即 $\texttt{pointValue}$ (由 $\texttt{isCompact\_singleton}$)。
+  \item A.2.1 逐对象拟同构 $\texttt{objectwiseIso}$；单点茎版 $\texttt{stalkQuasiIso}$；
+  $\texttt{objectwiseIso\_iff\_cone}$ 陈述与锥零调的等价 (待证)。
+  \item 逐对象移次 $\texttt{objectwiseShift}$；逐对象零调 $\texttt{objectwiseAcyclic}$。
+  \item 有理特化桥接：$\texttt{toKPresheaf}:KComplex\,\mathbb{Q}\,X\cong KPresheaf\,X:\texttt{ofKPresheaf}$，
+  态射层 $\texttt{toKPresheafMap}$/$\texttt{ofKPresheafMap}$ ($KMap$)。
+  A.2.1 上同调预层 $\texttt{homologyKComplex}\,F\,n$：$K\mapsto H^n(F(K))$ (集中在次数 0)，及其诱导态射 $\texttt{homologyKComplexArrow}$。
+\end{itemize}
+
+\section*{A.0.1 / A.0.4}
+局部紧 Hausdorff (A.0.1) 与正向极限 (A.0.4) 仅在需要处出现；本卡定义不依赖它们。
+
+\end{document}

@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+
+\title{VA03ELH: renumbering of the outer faces with a missing first coordinate\\
+\small Pardon, arXiv:1309.2370v6, Remark 4.2.2 (p.~35), used for (4.2.13) (p.~37)}
+\author{Voirilean card implicit-atlas:VA03ELH (notes/VA03ELH.tex)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Statement (\texttt{shuffle\_horizontal\_faces})}
+For every abelian group $M$ and every function $F$ on vertex sequences,
+\[
+\sum_{\substack{(\pi,i):\ \mathrm{pr}_1\circ\pi\circ\delta_i\\ \text{not surjective}}}
+(-1)^{(p+1)(q+1)+\mathrm{inv}(\pi)+i}F(\pi\circ\delta_i)
+=\sum_{j=0}^{p+1}\sum_{\rho}(-1)^{p(q+1)+\mathrm{inv}(\rho)+j}F\big((\delta_j\times\mathrm{id})\circ\rho\big),
+\]
+where $\pi$ runs over lattice paths of type $(p+1,q+1)$ and $\rho$ over those of type $(p,q+1)$.
+This is an identity of formal sums: nothing like injectivity of $F$ is used.
+
+\section*{Proof}
+Write $x_k(\pi)$ for the first coordinate of the $k$-th vertex; the second one is $k-x_k$ (rank).
+
+\paragraph{The bijection.}  $\mathrm{pr}_1\circ\pi\circ\delta_i$ is not surjective iff vertex $i$
+is the only vertex of $\pi$ in its column $j=x_i(\pi)$.  Given $(j,\rho)$ let
+$c=c(\rho,j)$ be the index of the first vertex of $\rho$ with $x\ge j$ (the number of vertices if
+there is none) and define $\pi$ by $x_m(\pi)=x_m(\rho)$ for $m<c$, $x_c(\pi)=j$,
+$x_m(\pi)=x_{m-1}(\rho)+1$ for $m>c$ (\texttt{HorizontalFaces.ins}).  The end cases $j=0$
+($c=0$) and $j=p+1$ ($c$ past the last vertex) are included.  Then $\pi\circ\delta_c=
+(\delta_j\times\mathrm{id})\circ\rho$ (\texttt{ins\_delete}), the map $(j,\rho)\mapsto(\pi,c)$ is
+injective because $j=x_c(\pi)$ and $\delta_j$ is injective, and it is surjective onto the faces
+with a missing column (\texttt{exists\_insert}: the neighbours of the removed vertex are in columns
+$j-1$ and $j+1$, so removing it and lowering the later columns by one is a lattice path).
+
+\paragraph{Signs.}  A telescoping induction gives, for a path of type $(a,b)$,
+\[2\,\mathrm{inv}(\pi)+a(a+1)=2\sum_{k=0}^{a+b}x_k(\pi)\qquad(\texttt{two\_invCount}).\]
+Since $\sum_m x_m(\pi)=\sum_k x_k(\rho)+j+(p+q+2-c)$, it follows that
+$\mathrm{inv}(\pi)+c=\mathrm{inv}(\rho)+j+(q+1)$ (\texttt{invCount\_ins}), hence
+\[(p+1)(q+1)+\mathrm{inv}(\pi)+c=p(q+1)+\mathrm{inv}(\rho)+j+2(q+1).\]
+
+\section*{Dependencies and scope}
+Only \texttt{HA.LatticePath} with \texttt{invCount}.  The card's declared dependency VA03ELS
+(complementary inversion count) is not needed: the formula \texttt{two\_invCount} is proved
+directly.  No unproved statement (\texttt{HA.RelativeShuffleLeibniz}) is used and no hypothesis is
+added.  The other faces (missing second coordinate, interior faces) are not part of this card.
+
+\end{document}

@@ -1,0 +1,60 @@
+\section*{Local confluence of a product and an inner face map}
+The contract \texttt{Targets.FA02DM} follows Pardon, arXiv:1309.2370v6, \S7.1,
+(7.1.1)--(7.1.6), Definition~7.1.4~(iii) and Definition~7.1.7.
+It states the local confluence of one product step and one face step of the tensor word
+(7.1.6): if a decomposition $u$ is coarsened to $v_1$ by one product $c_1$ and to $v_2$ by one
+face map $c_2$, then \verb|W.Diamond c₁ (Or.inl h₁) c₂ (Or.inr h₂)| holds.
+
+\paragraph{Declarations.}
+\begin{itemize}
+\item \verb|FModule.elemStep_diamond_prod_face| (\texttt{Impl/Full/FA/FModuleDiamond/ProdFace/Main}):
+  the contract; the first alternative of \verb|Diamond| is impossible (the numbers of factors
+  differ) and the second is given by the common coarsening below.
+\item \verb|FModule.prodFace_square| (\texttt{Main}): the equality of the two composites
+  \verb|productStep p₁ ≫ faceStep q₁ = faceStep p₂ ≫ productStep q₂| for the chosen positions.
+\item \verb|prodFaceW|, \verb|prodFaceD₁|, \verb|prodFaceD₂|, \verb|prodFaceD₁_isFace|,
+  \verb|prodFaceD₂_isProd| (\texttt{Witness}): the common coarsening $w$ (the factors of $v_2$ with
+  the two factors at the deleted breakpoint of $c_1$ merged, equivalently those of $v_1$ with the
+  vertex of $c_2$ inserted) and the two elementary coarsenings $v_1\to w$ (face) and $v_2\to w$
+  (product).  Only the combinatorial data of the decompositions is used.
+\item \verb|tensorPair_natural|, \verb|tensorFam_cast_natural|, \verb|diamond_pair| (\texttt{Natural}):
+  componentwise maps of left-associated tensor words commute with the reassociation exposing one
+  adjacent pair, up to the evident map \verb|pairMap| on the paired family (interchange law).
+\item \verb|bridge| (\texttt{Bridge}): after moving the reindexings of the tensor words to the
+  front, the square is the abstract square of \verb|diamond_pair|.
+\item \verb|prodComp_lt|, \verb|prodComp_gt|, \verb|prodComp_slot|, \verb|prodComp_at|,
+  \verb|faceComp_slot|, \verb|faceComp_off|, \verb|faceComp_at|, \verb|faceMap_transport|,
+  \verb|prodMap_transport|, \verb|core_left|, \verb|core_right| (\texttt{Components}): the
+  components of the elementary operations at each factor; \verb|core_left| and \verb|core_right|
+  are Definition~7.1.4~(iii-a) and (iii-b) with transports.
+\item \verb|slot₂_val|, \verb|gap_eq|, \verb|slot₁_rel|, \verb|k₁_same|, \verb|cuts_left|,
+  \verb|cuts_right|, \verb|cuts_other|, \verb|mid_eq| (\texttt{Positions}): the relations between
+  the positions of the four steps.
+\item \verb|hcomp_lt|, \verb|hcomp_eq|, \verb|hcomp_gt|, \verb|hcomp_all| (\texttt{Cases}): the
+  componentwise square.
+\end{itemize}
+
+\paragraph{Proof outline.}
+Let $s$ be the product slot of $c_1$ (it merges the factors $s,s+1$ of $u$), let $g$ be the
+inserted vertex of $c_2$ and $i_0$ the factor of $v_2$ that contains $g$.  The step $d_2:v_2\to w$
+is the product at the same slot $s$, and $d_1:v_1\to w$ is the face map at the same vertex $g$,
+in the factor $t_1=i_0$ if $i_0\le s$ and $t_1=i_0-1$ if $i_0>s$ (so $t_1=s$ for
+$i_0\in\{s,s+1\}$).  This is a computation with the breakpoints $a$ of $u$, $v_2$ and $w$ and the
+monotonicity of $a$.  Moving all transports of the tensor words to the front and using the
+naturality of the reassociation, the equality of the two tensor maps reduces to the equality
+of the components at each factor $i$ of $w$:
+\begin{itemize}
+\item $i<s$ or $i>s$: all maps are transports except possibly one face map, namely when $i$
+  contains the inserted vertex; the two face maps have the same local index (a computation with
+  $a$), hence agree after transport.
+\item $i=s$ and $i_0=s$: the left factor receives the vertex; this is $(\mathrm{iii\text{-}a})$
+  with $e'.k=e.k$ and $d'.k+1=d.k$, the cut of the product growing by one when the vertex lies in
+  its left factor.
+\item $i=s$ and $i_0=s+1$: the right factor receives the vertex; this is $(\mathrm{iii\text{-}b})$
+  with $d'.k=d.k$ and $e'.k=d.k+e.k$.
+\item $i=s$ and $i_0\notin\{s,s+1\}$: the two products have the same local cut and the same
+  middle label, hence agree after transport.
+\end{itemize}
+The statement is unconditional: no hypothesis on the $F$-module or on the decompositions is used
+beyond the data of the elementary steps.  The proof uses only the standard axioms
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.

@@ -1,0 +1,36 @@
+\section*{VO02DOP-C: Recovering a sheaf from its germs}
+
+The example in \texttt{Targets.VO02DOP-C} is proved by
+\texttt{ImplicitAtlas.Full.HA.Impl.GermFamily.germFamilyMap\_bijective}
+in \texttt{ImplicitAtlas.Impl.Full.HA.GermFamily.Main}.
+For any commutative ring $R$, topological space $X$, sheaf $F$ of
+$R$-modules on the opens of $X$, and open $U$, the canonical map
+\[
+ F(U)\longrightarrow
+ \{s\in\prod_{x\in U}F_x\mid s\text{ is locally represented by sections of }F\}
+\]
+is bijective.
+
+\paragraph{Sources.}
+Pardon, arXiv:1309.2370v6, Definitions A.1.2 and A.1.3 (p.~114)
+give the stalk and sheaf condition. Definition A.3.5(i) (p.~119)
+uses sheafification for pullback. The following argument establishes
+the needed identity on sheaves directly from those definitions.
+
+\paragraph{Uniqueness.}
+The helper \texttt{glueOn} expresses the sheaf condition with an
+explicit equality $U=\bigcup_i V_i$. If $a,b\in F(U)$ have equal germs,
+$\operatorname{germ}_x(a-b)=0$ for each $x\in U$. By
+\texttt{StalkKernel.openGerm\_eq\_zero\_iff} (VO02DOP-A) choose a
+neighborhood $V_x\subseteq U$ on which $a-b$ vanishes. Both $a-b$ and
+zero glue the zero family on this cover. Uniqueness gives $a=b$,
+as formalized in \texttt{germ\_ext}.
+
+\paragraph{Existence.}
+Choose a representative $t_x\in F(W_x)$ near each $x$ for a given
+family $s$. Restrict to $V_x=U\cap W_x$. By \texttt{openGerm\_res}
+the restrictions on $V_x\cap V_y$ have the same germs, namely the
+prescribed $s_z$ at each point $z$ there. By uniqueness on this
+intersection they agree. The sheaf condition gives a section on $U$.
+Taking its germ at $x$ through $V_x$ recovers $s_x$. The same argument
+uses the empty cover when $U$ is empty.

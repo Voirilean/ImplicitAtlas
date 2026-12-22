@@ -1,0 +1,46 @@
+\section*{P05. Push formula and supported cone of the two-chart arrow}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, \S\S2.3.4--2.3.5, equations (2.3.12)--(2.3.16) and the paragraphs on
+pp.~23--24 (arXiv:1309.2370). Setting: a compact Hausdorff space $X$, an atlas
+$\mathcal A$ with index set $\{\alpha,\beta\}$ ($=\texttt{false},\texttt{true}$) of virtual
+dimension $d$ with trivial covering groups, satisfying the standing assumption of \S2.3
+(\texttt{Proto A}: the regular locus over $\emptyset$ is empty, and over every nonempty index set
+it is everything).
+
+\paragraph{Statement.}
+The target theorem \texttt{verify\_p05} is the conjunction
+\[
+ \texttt{PairPushFormula}\ \mathcal A\ \wedge\ \texttt{SupportedCone}\ \mathcal A\
+ (\texttt{pairModel}\ \mathcal A\ h)\ (\texttt{pairModelIso}\ \mathcal A\ h).
+\]
+Its Lean proof is the module \texttt{Impl/PhaseOne/Pair/Support/Result.lean} (theorem
+\texttt{pairModel\_spec}), which only forms the conjunction of two previously integrated results.
+
+\paragraph{The two components.}
+\begin{itemize}
+\item \texttt{pairPushFormula} (\texttt{Support/Push/Result.lean}): the global push
+ \texttt{atlasTwoPush} restricted to the target summand of the cone of (2.3.12) is the regraded
+ triple obstruction projection \texttt{twoProjection}, and its restriction to the shifted
+ source summand (the composite with $\mathrm{inl}$, a cochain of degree $-1$) is zero. This is
+ \texttt{twoConePush\_right} and \texttt{twoConePush\_left} of D14, since \texttt{atlasTwoPush} is
+ \texttt{twoConePush} by definition. Hypothesis \texttt{Proto A} is not used.
+\item \texttt{pairModel\_supportedCone} (\texttt{Support/Cutoff/Main.lean}): for every compact $K$
+ the complex $F(K)=\texttt{pairModel}\ \mathcal A\ h\ .\texttt{obj}\ K$ is the mapping cone of the
+ arrow (2.3.12) cut to the support over $K$ (every term replaced by its quotient away from the
+ points outside the support over $K$); the restriction maps are the cone maps of the identity maps
+ of the pairs. For $K=X$ the cuts are isomorphisms, since a point of an endpoint term with
+ vanishing obstruction vector lies over a point of $X$, which gives \texttt{pairModelIso}.
+ For every compact $K$ and every $q\in\mathbb Z$ the composite
+ $\texttt{pairModelIso}.\texttt{hom}\gg\texttt{res}_{X,K}$ in degree $q$ is surjective, because the
+ cuts are quotient maps of relative chain complexes and a cone map of degreewise epimorphisms is
+ degreewise epi; and an element $z$ of the global cone in degree $q$ is killed by it iff
+ $\texttt{cutSource}_K(\mathrm{fst}\,z)=0$ in degree $q+1$ and $\texttt{cutTarget}_K(\mathrm{snd}\,z)=0$
+ in degree $q$ (\texttt{pairModel\_kernel}).
+\end{itemize}
+
+\paragraph{Scope.}
+Nothing beyond the two specified statements is asserted: no purity, comparison isomorphism or
+descent property of the presheaf $F$ is claimed (these belong to \texttt{TwoChartTheorem}, whose
+other conjuncts are separate tasks). Both the construction of $F$ and the push formula use only
+the cancellation \texttt{twoArrow\_projection} of D13 and the identification of the cone, never a
+comparison isomorphism.

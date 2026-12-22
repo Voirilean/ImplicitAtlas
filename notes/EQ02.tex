@@ -1,0 +1,77 @@
+\section{EQ02. Circle-equivariant atlases and orientation coefficients}
+
+\paragraph{Scope.}
+Pardon, arXiv:1309.2370v6, Convention 8.0.1 (p.~74), Definitions
+8.2.1 and 8.3.1 (p.~76), with Definitions 4.1.2--3 (p.~34),
+(4.4.2) (p.~39), A.6.2 (p.~126), the supports of 8.4.2 (p.~78),
+and the closed partition (8.7.36) (p.~91).
+The tests in \texttt{Targets.EQ02} unfold \texttt{orbitUnits},
+\texttt{chartActionLaws} and \texttt{trivialStabOnLine}.
+The implementation uses \texttt{ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation},
+exported by \texttt{ImplicitAtlas.Specs.Full.EQ.CircleAtlas}.
+All unqualified names below are in \texttt{ImplicitAtlas.Full.EQ}
+or its \texttt{CircleAtlas} namespace.
+
+\paragraph{Geometry.}
+For $A$ a GA atlas, \texttt{CircleAtlas} gives continuous rotations of $X$
+and $X_I$ intertwining the given $X\simeq X_\emptyset$. They commute
+with $\Gamma_I$, fix the values of each obstruction coordinate, and
+preserve the regular and boundary loci. For a supplied stratification
+$\sigma_I$, \texttt{preservesStrata} asks $\sigma_I(ty)=\sigma_I(y)$.
+There is no smoothness hypothesis. The graph condition on the actual
+GA footprint is equivalent to equivariance of its function on the
+added-zero locus. Indeed, the coordinates there stay zero, and evaluating
+the graph condition at $(y,\psi_{IJ}(y))$ gives \texttt{psi}.
+Conversely substitute the value of the function for the second component.
+The fibres are already the kernel orbits by GA03.
+
+On the VA01 deformation space for a finite atlas the action is
+$(e,r,y)\mapsto(e,r,ty)$. The coordinate equations and the regularity of
+the positive-index footprint persist. Thus \texttt{deformRotation}
+is continuous and commutes with the full finite group action.
+It preserves the parameter faces and atlas boundary separately, and
+preserves the support over any invariant compact set. Uniqueness of
+the footprint at an intermediate chart proves
+\texttt{deformMap\_equivariant}.
+
+\paragraph{Coefficients.}
+$\texttt{coefficients}\ R\ U$ requires $|\Gamma_\alpha|\in R^\times$
+for each label and finite $(S^1)_x$ of invertible order for each $x\in U$.
+On $U=X$ this is the full almost-free convention, via \texttt{orbitUnits\_univ}.
+For (8.7.36) use \texttt{partitionCoefficients} with
+$U=X_1$, retaining $X_0$ without any such order test.
+\texttt{fixedAndMoving} is the special case with pointwise fixed $X_0$.
+No condition on coefficients is built into the action itself.
+
+\paragraph{Orientation.}
+For an equipped GA07 orientation system with identifications $e_y$ over
+$x$, take a regular lift $y$. The formula for a vector $v$ is
+\[
+  T_{t,x}(v) = e_{ty}^{-1}\big((t|_{X_I^{\rm reg}})_*\circ e_y(v)\big).
+\]
+Here the obstruction line is unchanged. At a boundary point the
+homology map is that of the boundary in degree one lower. The map
+\texttt{rotateLine} uses the actual homeomorphisms and local homology
+of HA, and \texttt{chartLift\_formula} proves the displayed comparison.
+\texttt{lift} chooses a chart by covering. Any family realizing the
+formula in all charts coincides with it by \texttt{lift\_unique}.
+For $t\in(S^1)_x$ the equality $tx=x$ returns the result to the original
+fibre. Under the lift laws, \texttt{stab\_one} and \texttt{stab\_mul}
+give the representation there by composition of these equality transports.
+\texttt{LocallyCircleOrientable} tests ordinary local orientability
+and triviality of all these maps on the equipped system. A free action
+suffices for the latter under descent, but is not required.
+
+\paragraph{Orbit sheaves and open problems.}
+The quotient projection $\pi$ is continuous and onto, with precisely
+the orbits as fibres. The direct images over $V$ take the sections of
+$o_X$ or $j_!j^*o_X$ over $\pi^{-1}V$. The gluing proof
+\texttt{direct\_sheaf} pulls back the open covering including all
+intersections, then uses existence and uniqueness upstairs.
+\texttt{orbitInclusion} pushes forward the GA relative inclusion.
+These objects supply the coefficients for (8.0.4--5).
+\texttt{NaturalLift} remains to be proved, including independence of
+the chosen lift, the action laws, local representation in the group
+parameter, and the sign assertion. \texttt{OrbitRankOne} records the
+remaining local triviality conclusion of 8.3.1. No comparison with
+equivariant virtual cohomology is used here.

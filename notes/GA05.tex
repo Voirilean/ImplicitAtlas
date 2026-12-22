@@ -1,0 +1,78 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+
+\begin{document}
+\title{GA05：边界限制、有限子图册与缩小}
+\author{Voirilean 项目 implicit-atlas}
+\date{2026年12月21日}
+\maketitle
+
+\section{原文位置与范围}
+依据 Pardon, arXiv:1309.2370v6：Definition 3.2.3（图册对边界的限制，第 33 页）、
+Definition 5.1.1（有限子图册的存在与并，第 41 页）、Lemma 5.2.1（取子图册）、
+Lemma 5.2.2（缩小图表）、Lemma 5.2.3（不交并）（第 41--42 页）。
+本卡只处理这些操作对图册公理的影响，不含虚基本类及其不变性（后者属 VA05，不是任何定义的字段），
+也不要求任意缩小自动成为图册。
+
+\section{依赖与衔接}
+依赖 GA04（\texttt{Atlas}、\texttt{regularImage}、\texttt{LocalProjection}）、GA03（\texttt{Footprints}、\texttt{Foot}、\texttt{Compatible}）、
+GA02（\texttt{Charts}、\texttt{extraZero}）、GA01（\texttt{Labels}、\texttt{Gamma}）。
+下游：GA06/GA07 与 VA05 使用 \texttt{IsSubatlas}、\texttt{FiniteSubatlasExists}、边界图册 \texttt{Atlas.boundaryRestriction}；
+XP 系列使用不交并 \texttt{Atlas.disjointUnion}。
+
+\section{公共数据：\texttt{PreAtlas}}
+\texttt{PreAtlas X lab}：固定标签 \texttt{lab} 下的图表族、足迹映射与底空间同胚（不含公理）；
+\texttt{PreAtlas.Valid d} 恰为 \texttt{Atlas} 的四组公理字段（相容性、正则轨迹开性、正则提升含局部投影与自由性、覆盖）；
+\texttt{Atlas.ofPre} 由有效的 \texttt{PreAtlas} 得到 \texttt{Atlas}；\texttt{Atlas.toPre}、\texttt{Atlas.toPre\_valid} 给出反向。
+下列各操作均先给出 \texttt{PreAtlas}（其中所有数据层的字段都有证明），再把“成为图册”写成命题。
+
+\section{Lean 声明（命名空间 \texttt{ImplicitAtlas.Full.GA}，Specs/Full/GA/Restriction.lean）}
+\begin{itemize}
+\item \textbf{有限子图册（5.1.1）}：\texttt{IsSubatlas A S}（$S\subseteq\iota$ 上覆盖公理：每点属于某有限 $I\subseteq S$ 的 \texttt{regularImage}）；
+ \texttt{FiniteSubatlasExists A}（目标文件以 \texttt{Iff.rfl} 核对）；\texttt{FiniteSubatlasUnion A}（有限并仍为子图册）。
+\item \textbf{边界（3.2.3）}：\texttt{BoundaryFoot}、\texttt{BoundaryCoord}、\texttt{BoundaryReg}（目标文件核对）；
+ \texttt{boundaryCharts}（$\partial X_I$ 为增厚空间，同一标签、限制的作用与坐标、足迹、正则轨迹，自身边界为空）；
+ \texttt{foot\_bd\_iff}（相容公理：足迹映射保持并反射边界）；\texttt{boundaryPsi}、\texttt{boundaryTransitions}
+ （$\psi_{IJ}$ 限制到 $\partial X_J$，值落在 $\partial X_I$）；\texttt{boundaryPre}（底空间同胚 $\partial X\simeq\partial X_\emptyset$）；
+ \texttt{BoundaryRestrictionValid A}：该数据是维数 $d-1$ 的图册；\texttt{boundaryAtlas}。
+\item \textbf{按包含重索引的限制（5.2.1）}：\texttt{upSet S}（有限 $I\subseteq S$ 视为 $\iota$ 的有限子集）、\texttt{Labels.restrict}、
+ \texttt{Charts.restrict}（$X'_I:=X_{\mathrm{up}\,I}$，同一作用、坐标、足迹、正则轨迹与边界）、\texttt{Footprints.restrict}、
+ \texttt{Atlas.restrictPre}；\texttt{RestrictionValid}、\texttt{RestrictionIffSubatlas}（陈述：限制是图册当且仅当 $S$ 满足覆盖条件）、
+ \texttt{Atlas.restrict}。
+\item \textbf{沿开子空间缩小（5.2.2）}：\texttt{Shrinking A}（开且不变的 $X'_I$、$U'_{IJ}\subseteq U_{IJ}\cap X'_I$、$X'^{\mathrm{reg}}_I$，
+ $X'_\emptyset=X_\emptyset$，$\psi_{IJ}$ 限制后落入并满射到 $U'_{IJ}$）、\texttt{Shrinking.charts}、\texttt{Shrinking.transitions}、
+ \texttt{Shrinking.toPre}；\texttt{ShrinkValid}：缩小后仍满足图册条件（不自动成立）；\texttt{Atlas.shrink}。
+\item \textbf{不交并（5.2.3）}：\texttt{Charts.sum}（$(X\sqcup Y)_I=X_I\sqcup Y_I$，同一标签）、\texttt{Footprints.sum}（\texttt{sumPsi}）、
+ \texttt{PreAtlas.union}、\texttt{Atlas.unionPre}；\texttt{DisjointUnionStructure}（陈述：并为图册当且仅当两个加项均为）；
+ \texttt{AtlasUnionValid}、\texttt{Atlas.union}。
+\end{itemize}
+
+\section{已证（Impl/Full/GA/Restriction/）}
+\begin{itemize}
+\item \texttt{Subatlas.lean}：\texttt{finiteSubatlasExists}（紧性：\texttt{regularImage} 为开覆盖）、\texttt{finiteSubatlasUnion}、
+ \texttt{isSubatlas\_mono}、\texttt{isSubatlas\_univ}、\texttt{isSubatlas\_of\_restrictionValid}。
+\item \texttt{Boundary.lean}：\texttt{foot\_boundary\_iff}、\texttt{boundary\_compatible}（七条相容律）、\texttt{boundary\_reg\_open}、
+ \texttt{boundary\_covering}（边界点 $x$ 的覆盖，由 $\psi$ 保边界）、\texttt{boundaryLocalProjection}
+ （边界点处的半空间局部模型 $\mathbb R_{\ge0}\times\mathbb R^m\times E_{J\setminus I}$ 限制为 $\mathbb R^m\times E_{J\setminus I}$ 的内部模型，
+ 维数 $d-1$）、\texttt{boundaryRestrictionValid}、\texttt{Atlas.boundaryRestriction}、\texttt{boundaryRestriction\_boundaryless}。
+\item \texttt{Subset.lean}：\texttt{foot\_restrict\_iff}、\texttt{restrict\_compatible}、\texttt{localProjection\_restrict}
+ （沿 \texttt{eDown} 重索引附加坐标空间）、\texttt{restrictionValid\_of\_isSubatlas}、\texttt{restrictionIffSubatlas}、
+ \texttt{Atlas.restrictSubatlas}。
+\item \texttt{Union.lean}：\texttt{localModel\_pullback}、\texttt{localModel\_extend}（开嵌入下的局部模型）、
+ \texttt{localProjection\_embed}、\texttt{foot\_sum\_inl/inr}（图仅连接同侧点）、\texttt{compatible\_sum\_left/right}、
+ \texttt{compatible\_sum}、\texttt{lifts\_sum\_left/right}、\texttt{lifts\_sum}、\texttt{disjointUnionStructure}（Lemma 5.2.3 的公理部分）、
+ \texttt{atlasUnionValid}、\texttt{Atlas.disjointUnion}。
+\end{itemize}
+
+\section{选择与边界}
+\begin{itemize}
+\item 子图册以 $S\subseteq\iota$ 与覆盖条件刻画；“按包含重索引”用 \texttt{Labels.restrict} 等沿 \texttt{Subtype.val} 实现，
+ \texttt{Gamma}、\texttt{E} 的重索引不需类型转换（成员证明的投影直接定义）。
+\item 缩小 \texttt{Shrinking} 把“$\psi$ 限制后落入并满射到 $U'_{IJ}$”作为数据字段，其余图册公理（\texttt{ShrinkValid}）
+ 保持为待满足条件；\texttt{Shrinking} 不蕴含图册，也不涉及虚基本类。
+\item 不交并取固定标签 \texttt{lab}（同一指标与阻碍数据）及同一维数 $d$；\texttt{Atlas.unionPre} 对 \texttt{B.lab = A.lab} 作类型转换。
+\item 边界限制中 \texttt{Footprints.opn} 的证明使用 $\psi_{IJ}$ 在 $\psi^{-1}(\partial X_I)=\partial X_J\cap$ 零集上的限制；
+ 局部模型的限制利用边界点处半空间坐标为 $0$。
+\end{itemize}
+
+\end{document}

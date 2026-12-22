@@ -1,0 +1,95 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{AN07. Projected gluing germs}
+Source: J. Pardon, arXiv:1309.2370v6, pp.~155--163, 171,
+185--191, especially (B.10.1--4), (C.2.1), (C.10.1--4).
+\texttt{ImplicitAtlas.Specs.Full.AN.GluingGerm} imports the AN07A
+chart and AN07B neck interfaces. The two tests in \texttt{Targets.AN07}
+unfold \texttt{projectedChart} and \texttt{cylinderBound} by definition.
+
+\paragraph{Domains and readout.}
+Write $K=\ker dF_0(0)$, the AN05 \texttt{BasedDirections}.
+In B the space $P$ is $\mathbb C^d\times\mathbb R^{\dim M_d}$.
+In C, \texttt{FloerChartParameters} takes the product of the bubble
+coordinates, \texttt{breakParams} (nonnegative with prescribed zeros),
+the \texttt{sliceWithin} subspaces for nonconstant segments, and the
+real $y$ coordinates. Reordering $y,w$ gives exactly (C.2.1).
+Work at $(p_0,0)$, using the original transverse intersections for
+the $w$ coordinates. For $p$ in either parameter space, put
+$v=\texttt{correctedKernelVector}(p,\kappa)$ from AN06. The readout
+of \texttt{gluingGerm} in the neighborhood of interest is
+\[
+ (p,\exp_{u_\alpha}v,e_0+\operatorname{pr}_E v).
+\]
+In this formula the exponential uses the section component.
+The geometric realization recovers the marks and the moduli point
+with its graph topology. Its coordinate map must recover this tuple
+locally. Only this local property enters the theorem. A realization
+off the germ has no geometric significance. The regular locus is
+\texttt{gluingRegularSet}, formed from the AN04 \texttt{jointRegular}
+test on the section centered at each solution and the projection
+of its coefficient to $E/E'$.
+
+\paragraph{Proved reductions.}
+In \texttt{ImplicitAtlas.Impl.Full.AN.GluingGerm.Projection},
+\texttt{corrected\_evaluation} uses AN06's conclusion
+$v-\kappa_\alpha\in\operatorname{im}Q$.
+Thus $L v=L\kappa_\alpha$ whenever $LQ=0$.
+With $L\kappa_\alpha=L_0\kappa$ and $L_0$ injective on $K$,
+\texttt{corrected\_injective} recovers $\kappa$ from $v$.
+This is the linear part of Lemmas B.10.3 and C.10.3.
+For the coefficient modulo $E'$, AN05's
+\texttt{coefficient\_mem\_of\_site\_zero} supplies the required
+inclusion from normalization at the sites with $E''\subseteq E'$.
+If pregluing preserves the coefficient, then
+\texttt{corrected\_coefficient\_class} gives
+\[
+ (p,[e_0+\operatorname{pr}_E v])=(p,[e_0+\operatorname{coef}(\kappa)]).
+\]
+This calculation keeps all non-kernel coordinates on both sides.
+The theorem \texttt{gluingGerm\_of\_local\_estimates} combines this
+identity on a neighborhood with the AN07A proof of Lemma B.12.1.
+In a locally compact Hausdorff source one shrinks to a compact
+neighborhood of injectivity and continuity, then uses coverage of a
+neighborhood in the Hausdorff target to restrict to an open image.
+
+\paragraph{Analytic statements for subsequent work.}
+\texttt{BubbleNeckEstimate} gives Proposition B.11.1 on a finite
+neck. For $\mu<1$ choose $\epsilon$ before the derivative order,
+and allow $c_j$ to depend on the $C^j$ bound for $J$. For $j\geq 1$,
+$|s|\leq R-1$ and boundary energy $B_\partial<\epsilon$ the bound is
+$c_j e^{\mu(|s|-R)}\sqrt{B_\partial}$. Smooth extensions are
+used for derivatives at the ends. The unit ball is Euclidean and
+equivalent product norms for derivatives and boundary energy rescale
+the constants. The proof on pp.~159--162 starts with derivative
+energy. Extending this bound to $j=0$ for the raw map, as suggested
+by the unrestricted natural index of AN07B's
+\texttt{NeckDecayStatement}, fails for a constant nonzero map to
+the unit ball with $J=J_{\rm std}$, since $B_\partial=0$.
+That stronger predicate and the uncentered
+\texttt{NeckDecayBridgesConvergence} are not used.
+
+For the geometric data of (C.11.1--4), \texttt{FloerEndEstimate}
+records the symmetry identity on smooth sections, the vanishing jets
+of the nonlinear terms and the positive gap $\delta$ for a
+nondegenerate orbit. The gap must be the least absolute eigenvalue
+and agree with the variational formula. The bundle maps depend on
+$t$ and the fiber variable. The equation and smallness are imposed
+only on the relevant cylinder. For each $\mu<1$ the two half-end
+estimates and the finite estimate use a common threshold, including
+order zero for the displacement from the orbit. For $1\le s\le N-1$
+the last bound is
+$c_j(e^{-\mu\delta s}\|\xi_0\|_2+
+e^{-\mu\delta(N-s)}\|\xi_N\|_2)$.
+
+\texttt{GraphToWeightedCorrection} separates convergence in the
+moduli topology from convergence of the exponential displacements
+in the moving weighted norms. Propositions B.11.5 and C.11.3 use
+interior elliptic estimates, decay and the unique small solution
+from AN06. The geometric realizations, spectral assertions, decay,
+weighted convergence and \texttt{GluingMapAssertions} (center,
+regular image, local injectivity, continuity and coverage for every
+neighborhood) remain proof obligations. No smooth coordinate changes
+or circle equivariance are required. AN08 concerns orientation.
+\end{document}

@@ -1,0 +1,50 @@
+\section*{MC02. Stable broken Morse trajectories}
+The public entry point is \texttt{ImplicitAtlas.Specs.Full.MC.BrokenMorseLines}.
+The proofs are in \texttt{ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability}.
+The two tests in \texttt{Targets.MC02} unfold \texttt{lineEnds} and
+\texttt{simultaneousShift} from MC02A.  A single real number translates
+both components on a given piece. Different pieces have independent shifts.
+
+\paragraph{The space.}
+Pardon, arXiv:1309.2370v6, p.~107, Definition 10.5.1 fixes $k\geq 1$,
+a vertex sequence $0=v_0\leq\cdots\leq v_k=n$ and a matching
+sequence of critical points, with the same $\pi$-label at both ends.
+MC02A uses the HF02 simplex equation and the MC01 descent convention
+$\dot u=-\nabla H(u)$, with limits in order at $-\infty,+\infty$.
+The flow in the MC01 Morse--Smale predicate uses the reverse time
+convention. Reversing time exchanges the two leaves in the transversality
+test. MC02B forms the quotient \texttt{MorseSpace} of stable trajectories.
+Its topology comes from the Vietoris topology on images including the
+endpoints, as in the critical-end case of Wehrheim, arXiv:1205.0713,
+\S2.1, (2.1.1). The metric comparison
+\texttt{VietorisHausdorffStatement} is a separate proof obligation.
+
+\paragraph{Stability and concatenation.}
+For a common translation period $a\ne0$ on a piece, set $b=|a|$.
+At every time $t$ the pair of values at $t+mb$ is constant for $m\in\mathbb N$.
+As $m$ tends to infinity, uniqueness of limits in each Hausdorff factor
+identifies the pair with its endpoint, independently of $t$.
+Thus every automorphism is trivial when no product piece is constant.
+A constant product piece admits all real shifts by MC02A.
+This proves \texttt{stable\_iff\_no\_constant} and
+\texttt{stabilityStatement} directly from the definition, without a
+nondegeneracy hypothesis. A single component may still be constant.
+In \texttt{ConcatData.stable}, nonconstancy of the matching input
+pieces now gives stability of their concatenation. Combining this with
+MC02C's representative decomposition gives \texttt{stratum\_eq\_glue\_range}.
+This is equality of sets of classes, with no additional stability witness.
+
+\paragraph{Corners.}
+Pardon, Proposition 10.5.2, uses Wehrheim, Definition 2.2 and Theorem 2.3,
+on $M$ for $n=0$ and the product equations for $H+f$ on $M\times\Delta^n$
+in general. MC02C states the compactness, metrizability and compatible
+topological chart conclusions as \texttt{WehrheimStatement}.
+They remain to be proved. Pardon, \S C.13.1, p.~192, distinguishes
+$b_i=\infty$ (breaking) from $b_i=0$ (a deleted middle vertex).
+The breaking depth is $k-1$ and the latter faces also contribute to
+the total corner depth. For $n\leq1$ there is no middle vertex.
+Given the regularity conclusion in dimension one, use
+\texttt{IsMorseCornerAtlas.ordinary\_eq} and the two-piece
+concatenation formula to obtain \texttt{pair\_boundary\_of\_wehrheim}.
+For larger simplices the full one-dimensional boundary formula of
+MC02C retains the extra one-piece face term.

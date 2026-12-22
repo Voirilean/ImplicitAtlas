@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Pardon A.1.10 (A.1.8--9): Filtered intersections of compact sets and the canonical comparison}
+\author{Voirilean card HA02F (Lean module \texttt{ImplicitAtlas.Specs.Full.HA.FilteredCompactIntersection})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Purpose and scope}
+
+This card realizes, in the sense of Pardon's \emph{Implicit Atlas} (v6, Appendix~A, A.1.8--A.1.10, pp.~114--119),
+the construction of the canonical comparison map from sections over a filtered family of compact sets to
+sections over their full intersection. It \emph{constructs} the map and proves its formula on every
+colimit structure arrow. It does \textbf{not} prove that the comparison is an isomorphism: that statement
+requires the sheaf condition and belongs to the parent card HA02, which will use \texttt{shKThree} as the
+unique sheaf-level hypothesis. Nothing here is stronger than the paper.
+
+Everything is built on the mainline definitions of \texttt{ImplicitAtlas.Specs.Full.HA.ModulePresheaves}
+(\texttt{ModuleDiagram}, \texttt{CompactModule}, \texttt{ModuleDiagram.diagram}, \texttt{ModuleDiagram.along}).
+The base ring is an arbitrary commutative ring; topological hypotheses are added only where the statement
+needs them (Hausdorffness enters only through the compactness of the full intersection).
+
+\section*{Public interface (Lean names, namespace \texttt{ImplicitAtlas.Full.HA})}
+
+\begin{itemize}
+  \item \texttt{structure FilteredCompacts (X : Type) [TopologicalSpace X]} with fields
+    \texttt{family : Set (KSet X)}, \texttt{nonempty : family.Nonempty},
+    \texttt{directed : $\forall$ K L $\in$ family, $\exists$ M $\in$ family, M $\le$ K $\wedge$ M $\le$ L}.
+  \item \texttt{FilteredCompacts.members A := \{K : KSet X // K $\in$ A.family\}} and the order embedding
+    \texttt{FilteredCompacts.inclusion A : A.members $\to$o KSet X}.
+  \item \texttt{meetCompact [T2Space X] A : KSet X}, with
+    \texttt{meetCompact\_val A : (meetCompact A).1 = $\bigcap$ (K : A.members), K.1},
+    \texttt{mem\_meetCompact A : x $\in$ (meetCompact A).1 $\leftrightarrow$ $\forall$ K $\in$ A.family, x $\in$ K.1},
+    \texttt{meetCompact\_le A (K : A.members) : meetCompact A $\le$ K} and
+    \texttt{meetCompact\_le\_of\_mem A (hK : K $\in$ A.family) : meetCompact A $\le$ K}.
+  \item \texttt{filteredDiagram G A : (A.members)$^{\mathrm{op}}$ $\to$ ModuleCat R} :=
+    \texttt{(G.along A.inclusion).diagram}; \texttt{filteredSections G A := colimit (filteredDiagram G A)}.
+  \item \texttt{filteredCocone G A : Cocone (filteredDiagram G A)} (restriction to the intersection),
+    \texttt{filteredComparison G A : filteredSections G A $\to$ G.obj (meetCompact A)} :=
+    \texttt{colimit.desc \_ (filteredCocone G A)}.
+  \item \texttt{filteredComparison\_$\iota$ G A K : colimit.$\iota$ \_ (op K) $\gg$ filteredComparison G A =
+    G.res K (meetCompact A) (meetCompact\_le A K)} and its pointwise form
+    \texttt{filteredComparison\_$\iota$\_apply}.
+\end{itemize}
+
+\section*{Correspondence with the paper}
+
+\paragraph{A.1.8: filtered families of compact sets.}
+\begin{definition}[Pardon A.1.8]
+A \emph{filtered family of compact subsets} of $X$ is a nonempty collection $\mathcal A$ of compact subsets of $X$
+such that for any $K, L \in \mathcal A$ there is $M \in \mathcal A$ with $M \subseteq K$ and $M \subseteq L$.
+\end{definition}
+The Lean structure \texttt{FilteredCompacts X} models the collection as a subset \texttt{family} of
+\texttt{KSet X} (compact subsets with their compactness proof, as in the mainline \texttt{PhaseOne} definition).
+Following the paper, we impose \textbf{no} chain condition (the index category is not required to be linearly
+ordered) and \textbf{no} nonemptiness of individual members. The category-theoretic role of the filter
+condition is that the opposite order $(A.\mathrm{members})^{\mathrm{op}}$ is directed, which is what makes the
+colimit of sections over the family computable by a single member; that computation is used by the parent card,
+not here.
+
+\begin{proposition}[Pardon A.1.8, compactness of the intersection]\label{p:meet}
+Let $X$ be Hausdorff and $\mathcal A$ a filtered family of compact subsets of $X$. Then
+$K_{\mathcal A} := \bigcap_{K \in \mathcal A} K$ is compact, and $K_{\mathcal A} \subseteq K$ for every
+$K \in \mathcal A$.
+\end{proposition}
+\begin{proof}
+Choose $K_0 \in \mathcal A$ (nonemptiness). Each member is compact, hence closed since $X$ is Hausdorff, so
+$K_{\mathcal A}$ is an intersection of closed sets, hence closed. It is a closed subset of the compact set
+$K_0$, hence compact. The containments are immediate from the definition of the intersection.
+\end{proof}
+This is \texttt{meetCompact}, with underlying set \texttt{meetCompact\_val}, membership criterion
+\texttt{mem\_meetCompact}, and containments \texttt{meetCompact\_le}, \texttt{meetCompact\_le\_of\_mem}.
+In Lean the intersection is written over the subtype \texttt{A.members}; the underlying-set formula is the
+literal one, and membership in the intersection is equivalent to membership in every member of
+\texttt{A.family}. (Note that in general topology, ``closed subset of a compact set is compact'' needs no
+separation axiom; the Hausdorff hypothesis is used only to know that compact sets are closed.)
+
+\paragraph{A.1.9: sections over a filtered family.}
+\begin{definition}[Pardon A.1.9]
+For a presheaf $G$ of $R$-modules on compact subsets of $X$ and a filtered family $\mathcal A$, the
+\emph{sections of $G$ over $\mathcal A$} are
+$G(\mathcal A) := \varinjlim_{K \in \mathcal A} G(K)$,
+the colimit over the members ordered by inclusion (i.e. the colimit, in the opposite order, of the
+restriction diagram of $G$).
+\end{definition}
+In Lean, \texttt{filteredDiagram G A} is the diagram $(G.\mathrm{along\ A.inclusion}).\mathrm{diagram}$,
+which is the mainline \texttt{ModuleDiagram.diagram} of the restriction presheaf restricted to the members
+of $\mathcal A$; it is a genuine functor $(A.\mathrm{members})^{\mathrm{op}} \to \mathrm{ModuleCat}\,R$
+sending $K$ to \texttt{G.obj K} and an inclusion $K \subseteq L$ (as a map $L \to K$ in the opposite order) to
+\texttt{G.res L K}. \texttt{filteredSections G A} is the \texttt{colimit} of this diagram, so it is the actual
+colimit and not an arbitrary chosen object: this is what the parent card needs in order to invoke universal
+properties of the colimit.
+
+\paragraph{A.1.10: the canonical comparison.}
+\begin{definition}[Pardon A.1.10]
+Restriction to $K_{\mathcal A}$ gives maps $G(K) \to G(K_{\mathcal A})$, $K \in \mathcal A$, compatible with
+the restriction maps of $G$, hence a cocone on the diagram of A.1.9, hence a canonical map
+$G(\mathcal A) \to G(K_{\mathcal A})$.
+\end{definition}
+The cocone is \texttt{filteredCocone G A}: its vertex is \texttt{G.obj (meetCompact A)} and its structure map
+at $K$ is \texttt{G.res K (meetCompact A) (meetCompact\_le A K)}. The naturality condition is exactly the
+mainline \texttt{res\_comp} of \texttt{ModuleDiagram}: for $K \subseteq L$ in the family, restriction from $L$ to
+$K$ followed by restriction from $K$ to $K_{\mathcal A}$ equals restriction from $L$ to $K_{\mathcal A}$.
+The comparison \texttt{filteredComparison G A} is \texttt{colimit.desc} applied to this cocone.
+
+\begin{proposition}[formula on structure arrows]\label{p:iota}
+For every $K \in \mathcal A$, the composite
+$\colim{\iota}_K : G(K) \to G(\mathcal A) \xrightarrow{\ \mathrm{cmp}\ } G(K_{\mathcal A})$
+equals the restriction $G(K) \to G(K_{\mathcal A})$.
+\end{proposition}
+\begin{proof}
+This is the defining property of the map induced by a colimit on a cocone: the map out of a colimit is
+characterized by its composites with the structure maps.
+\end{proof}
+In Lean this is \texttt{filteredComparison\_$\iota$}, proved by \texttt{colimit.ι\_desc}, and the pointwise
+version \texttt{filteredComparison\_$\iota$\_apply} follows by evaluating at a section (using that composition
+in \texttt{ModuleCat} is composition of linear maps, \texttt{ConcreteCategory.comp\_apply}).
+
+\section*{Relation to the parent card HA02}
+
+The parent card states that for a sheaf satisfying \texttt{shKThree} the arrow
+\texttt{filteredComparison G A : filteredSections G A $\to$ G.obj (meetCompact A)} is an isomorphism, and
+imports only this module. Proposition~\ref{p:iota} is the input it uses: on each structure arrow the comparison
+is a plain restriction map, so surjectivity and injectivity statements about the comparison reduce to
+statements about restrictions along inclusions $K_{\mathcal A} \subseteq K$ for $K \in \mathcal A$, which is
+where \texttt{shKThree} enters. No sheaf hypothesis, no preservation of limits, and no invertibility is
+asserted in this module.
+
+\section*{Remarks on the formalization}
+
+\begin{remark}
+\texttt{FilteredCompacts} is parametrized by \texttt{(X : Type) [TopologicalSpace X]} without Hausdorffness:
+the filter condition of A.1.8 is purely combinatorial. Hausdorffness \texttt{[T2Space X]} appears only in
+\texttt{meetCompact} and in every statement that mentions \texttt{meetCompact A}.
+\end{remark}
+
+\begin{remark}
+The order on \texttt{A.members} is the induced order of \texttt{KSet X} (inclusion of the underlying sets), and
+\texttt{FilteredCompacts.inclusion} is an order embedding, so \texttt{G.along A.inclusion} is the presheaf
+restricted to the family, exactly as in A.1.9.
+\end{remark}
+
+\begin{remark}
+The directedness field \texttt{directed} is not used in this module. It is part of the paper's definition
+(A.1.8) and is recorded so that the parent card can use it (it is what makes the index category filtered and
+therefore makes the colimit of sections computable from a single member).
+\end{remark}
+
+\end{document}

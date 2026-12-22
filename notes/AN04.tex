@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{listings}
+\usepackage{xcolor}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\lstset{basicstyle=\ttfamily\small,breaklines=true}
+\title{AN04 --- Based sections at the base point and joint regularity\\
+  \large Pardon (B.5.10), (C.5.9): the linearization at the base point, its kernel, and regularity}
+\author{Voirilean card implicit-atlas:AN04 (SPEC sink of the AN04 split)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. References and scope}
+
+Pardon, \emph{On the virtual fundamental chain of a compact genus-zero moduli space of
+pseudoholomorphic curves}, arXiv:1309.2370v6: p.~146 (GW theory, (B.5.10)) and p.~175 (Floer
+theory, (C.5.9)).
+
+This card is the sink of the AN04 split: the definitions of the based kernel and of joint
+regularity are fixed here (the target \texttt{Targets/AN04.lean}), and they are bridged to the
+statements of the sub-cards
+AN4-A (\texttt{LocalSectionMap}: \texttt{linearizedOperator}, \texttt{HasLinearizationFormula}) and
+AN4-B (\texttt{LinearizationRegularity}: \texttt{KernelProjectionSurjective},
+\texttt{LinearizationRegular}, \texttt{surjective\_pair\_iff}).
+No lemma of the sub-cards is reproved; nothing from \texttt{Targets} is imported.
+
+\section*{1. Definitions}
+
+File \texttt{src/ImplicitAtlas/Specs/Full/AN/BasedSection.lean}, namespace \texttt{ImplicitAtlas.Full.AN}.
+Throughout $W, Y, Z$ are real normed spaces; $F : W \to Y$ is the local section map in the
+exponential chart (the base point is the origin $(\xi, e) = (0,0)$) and
+$\mathrm{pr} : W \to Z$ is the continuous linear projection of the perturbation coefficients onto
+$E/E'$.
+
+\begin{definition}[Based kernel, (B.5.10), (C.5.9): $K = \ker D_0$]
+\begin{lstlisting}
+def basedKernel (F : W → Y) : Set W := {v | (fderiv ℝ F 0) v = 0}
+\end{lstlisting}
+$D_0 := \mathrm{d}F(0)$ is the derivative of $F$ at the base point (the linearized operator
+(B.5.2), (C.5.3) at the base point) and $\mathrm{basedKernel}\ F = \ker D_0$.  Membership is
+definitional: $v \in \mathrm{basedKernel}\ F \leftrightarrow D_0 v = 0$ (\texttt{Iff.rfl}, the first
+target example; \texttt{mem\_basedKernel}).
+\end{definition}
+
+\begin{definition}[Joint regularity, (B.5.10), (C.5.9)]
+\begin{lstlisting}
+def jointRegular (F : W → Y) (pr : W →L[ℝ] Z) : Prop :=
+  DifferentiableAt ℝ F 0 ∧ Function.Surjective (fun v : W => ((fderiv ℝ F 0) v, pr v))
+\end{lstlisting}
+$F$ is differentiable at the base point and $v \mapsto (D_0 v, \mathrm{pr}\, v)$ is surjective
+(the second target example, \texttt{Iff.rfl}).
+\end{definition}
+
+\section*{2. Alignment with the paper}
+
+In (B.5.10) resp.~(C.5.9) the point $(0,0,u_0,\{x_i^0\},e_0)$ is \emph{regular} iff the
+linearization $D_{0,0}$ at the base point is onto and the induced map
+$K = \ker D_{0,0} \to E/E'$ is onto.  Pardon rewrites this as the surjectivity of
+$v \mapsto (D_{0,0} v, \mathrm{pr}\,v)$: a solution of $D_0 v = y$, $\mathrm{pr}\,v = z$ is
+$v = v_1 + \kappa$ with $D_0 v_1 = y$ and $\kappa \in K$ mapping to $z - \mathrm{pr}\,v_1$, and
+conversely.  This is \texttt{surjective\_pair\_iff} of AN4-B.
+
+\begin{itemize}
+\item \textbf{basedKernel} $= K$: no hypothesis added or removed; $D_0$ is $\mathrm{d}F(0)$, the
+  derivative at the base point.
+\item \textbf{jointRegular} $=$ ``$D_0$ onto and $K \to E/E'$ onto'' \emph{plus} the differentiability of
+  $F$ at $0$.  The differentiability is the only additional clause and it is fixed by the target
+  signature of the parent card; it is not an extra hypothesis of the paper either: in the paper
+  $D_0$ \emph{is} the linearization, i.e.\ the derivative of the (weighted extension of the) section
+  map at the origin, which exists by Lemma B.5.1 / C.5.1.  In Lean
+  $\mathrm{fderiv}\ \mathbb{R}\ F\ 0$ is defined for every $F$ and equals $0$ when $F$ is not
+  differentiable at $0$; the clause only excludes the degenerate case in which ``$D_0$'' is not a
+  linearization at all.
+\end{itemize}
+
+\section*{3. Bridging lemmas}
+
+The bridges to AN4-B live in the Specs file \texttt{Specs/Full/AN/BasedSection.lean}; the bridges to
+AN4-A live in \texttt{Impl/Full/AN/BasedSection/Regularity.lean} (namespace \texttt{ImplicitAtlas.Full.AN}
+in both).
+
+\begin{lemma}[\texttt{basedKernel\_eq\_ker}]
+$\mathrm{basedKernel}\ F = \ker (D_0 : W \to_{\mathbb{R}} Y)$ as a submodule
+(\texttt{LinearMap.ker (fderiv ℝ F 0).toLinearMap}, coerced to a \texttt{Set}).
+\end{lemma}
+
+\begin{lemma}[\texttt{kernelProjectionSurjective\_iff\_based}]
+$\mathrm{KernelProjectionSurjective}\ D_0\ \mathrm{pr}$ (AN4-B: $\mathrm{pr}$ surjective on
+$\ker D_0$) $\leftrightarrow$ $\mathrm{pr}$ is surjective on $\mathrm{basedKernel}\ F$.
+\end{lemma}
+
+\begin{lemma}[\texttt{jointRegular\_iff\_linearizationRegular}]
+If $F$ is differentiable at $0$ then
+$\mathrm{jointRegular}\ F\ \mathrm{pr} \leftrightarrow \mathrm{LinearizationRegular}\ D_0\ \mathrm{pr}$
+(AN4-B: $D_0$ onto $\wedge$ $\mathrm{pr}$ surjective on $\ker D_0$).
+\end{lemma}
+The proof is \texttt{surjective\_pair\_iff} of AN4-B; the hypothesis is needed because
+$\mathrm{fderiv}$ of a non-differentiable map is $0$ (\S 2).  Without the hypothesis the
+implications $\mathrm{jointRegular} \Rightarrow \mathrm{LinearizationRegular}$
+(\texttt{jointRegular.linearizationRegular}) and
+$\mathrm{jointRegular} \Rightarrow \mathrm{DifferentiableAt}\ \mathbb{R}\ F\ 0$
+(\texttt{jointRegular.differentiableAt}) hold unconditionally.
+
+\begin{lemma}[\texttt{jointRegular\_iff\_of\_differentiable}]
+If $F$ is differentiable at $0$ then $\mathrm{jointRegular}\ F\ \mathrm{pr}$ iff $D_0$ is onto and
+$\mathrm{pr}$ is surjective on $\mathrm{basedKernel}\ F$ — the two conditions of (B.5.10), (C.5.9)
+written with the based kernel.
+\end{lemma}
+
+\begin{lemma}[Bridge to AN4-A, \texttt{Impl/Full/AN/BasedSection/Regularity.lean}]
+For a local section map $F$ (\texttt{LocalSectionMap} $\iota$), a weighted Banach realization $R$
+(AN03), $k, \delta_b, \delta_m$ and the weighted extension $F_w : R.X_s \times F.P \to R.X_t$:
+\begin{enumerate}
+\item \texttt{basedKernel\_eq\_linearizedOperator}:
+  $\mathrm{basedKernel}\ F_w = \ker(\texttt{linearizedOperator}\ F\ k\ \delta_b\ \delta_m\ R\ F_w)$
+  (definitional, since \texttt{linearizedOperator} $:= \mathrm{fderiv}\ \mathbb{R}\ F_w\ 0$);
+  \texttt{mem\_basedKernel\_linearizedOperator} is the membership form ($\xi \in \mathrm{basedKernel}\ F_w
+  \leftrightarrow D_{\alpha,y}\xi = 0$).
+\item \texttt{kernelProjectionSurjective\_iff\_based\_linearizedOperator}: AN4-B
+  $\mathrm{KernelProjectionSurjective}\ D_{\alpha,y}\ \mathrm{pr}$ iff $\mathrm{pr}$ is surjective on
+  $\mathrm{basedKernel}\ F_w$.
+\item \texttt{hasLinearizationFormula\_jointRegular\_iff}: if
+  \texttt{HasLinearizationFormula} $F\ k\ \delta_b\ \delta_m\ R\ F_w\ L$ (Lemma B.5.1 (B.5.3) /
+  C.5.1 (C.5.4)--(C.5.8)) holds, then
+  $\mathrm{jointRegular}\ F_w\ \mathrm{pr} \leftrightarrow
+  \mathrm{LinearizationRegular}\ (\texttt{linearizedOperator}\ F\ k\ \delta_b\ \delta_m\ R\ F_w)\ \mathrm{pr}$;
+  the differentiability hypothesis is the first clause of \texttt{HasLinearizationFormula}.
+  \texttt{hasLinearizationFormula\_jointRegular\_iff'} is the three-clause form (onto and surjective
+  on $\mathrm{basedKernel}\ F_w$).
+\end{enumerate}
+\end{lemma}
+
+\section*{4. Proof main line}
+
+All statements are definitional or follow from \texttt{surjective\_pair\_iff} (AN4-B):
+\begin{itemize}
+\item \texttt{mem\_basedKernel}: \texttt{Iff.rfl}.
+\item \texttt{basedKernel\_eq\_ker}: \texttt{Set.ext}, \texttt{LinearMap.mem\_ker},
+  \texttt{ContinuousLinearMap.coe\_coe}.
+\item \texttt{kernelProjectionSurjective\_iff\_based}: a preimage $k \in \ker D_0$ is the based
+  section $k$ with $D_0 k = 0$, and conversely.
+\item \texttt{jointRegular\_iff\_linearizationRegular}: \texttt{surjective\_pair\_iff} in both
+  directions; the converse takes the differentiability from the hypothesis.
+  \texttt{jointRegular\_iff\_of\_differentiable}: rewrite by the two preceding lemmas.
+\item \texttt{Impl/Full/AN/BasedSection/Regularity.lean}: the preceding lemmas applied to $F_w$, with
+  \texttt{linearizedOperator} and \texttt{HasLinearizationFormula} unfolded.
+\end{itemize}
+
+\section*{5. Target}
+
+\texttt{src/Targets/AN04.lean} consists of two \texttt{Iff.rfl} examples unfolding the definitions:
+$v \in \mathrm{basedKernel}\ F \leftrightarrow D_0 v = 0$ and
+$\mathrm{jointRegular}\ F\ \mathrm{pr} \leftrightarrow \mathrm{DifferentiableAt}\ \mathbb{R}\ F\ 0 \wedge
+\mathrm{Surjective}\ (v \mapsto (D_0 v, \mathrm{pr}\,v))$.
+
+\section*{6. Hints for downstream cards}
+
+\begin{itemize}
+\item Kernel vectors (AN05 pregluing) are elements of $\mathrm{basedKernel}\ F_w$ or of
+  $\ker(\texttt{linearizedOperator}\ \cdots)$; the two are interchangeable by
+  \texttt{basedKernel\_eq\_linearizedOperator}.
+\item Regularity statements (AN4-C): pass between the parent card's \texttt{jointRegular} and
+  AN4-B's \texttt{LinearizationRegular} with \texttt{jointRegular\_iff\_linearizationRegular} (or
+  \texttt{hasLinearizationFormula\_jointRegular\_iff}).
+\item \texttt{fderiv ℝ F 0} is the linearization only when $F$ is differentiable at $0$; from a
+  \texttt{jointRegular} hypothesis the differentiability is available as \texttt{h.differentiableAt}.
+\item Lean pitfall met here: after \texttt{rw [basedKernel\_eq\_ker]} the goal
+  \texttt{Surjective (fun v : ↥↑(ker …) => …) ↔ Surjective (fun v : ↥(ker …) => …)} is not closed by
+  reducible \texttt{rfl} (\texttt{Set.Elem} is not reducible); prove by explicit preimages.
+\end{itemize}
+
+\end{document}

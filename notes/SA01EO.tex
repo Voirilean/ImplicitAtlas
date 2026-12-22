@@ -1,0 +1,71 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{SA01EO：开交上逐面限制的恒等与复合\\
+（Pardon Def.\,A.9.4 (i)，pp.\,130--131；Remark A.4.1 脚注 42）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}，附录 A.9，第 130--131 页：
+Def.\,A.9.1--4（刚性开覆盖、带支撑的 Čech 上链、拉回）。本卡只处理开交（对层 $F$ 的截面）上
+拉回的\textbf{系数方块}，即 A.9.4 (i)，不涉及符号和水平微分（脚注 42 的符号 \texttt{pullSign} 属于兄弟卡）。
+
+\subsection*{依赖（均已集成，不重新定义）}
+\texttt{Specs/Full/SA/RigidPullbackData.lean}：\texttt{rigidIndexMap}、\texttt{imageLabels}、
+\texttt{inverseOpen}、\texttt{pushforward}、\texttt{rigidOpenFace\_inverse}、\texttt{sheafPullDatum}、
+\texttt{PullDatum.IsIdentity}、\texttt{PullDatum.IsComposite}；\texttt{RigidOpenCech}：\texttt{openRestrictZero}、
+\texttt{openRestrictZero\_id}、\texttt{openRestrictZero\_comp}。
+
+\section{数学内容}
+
+设 $f\colon X\to Y$，$V$ 是 $Y$ 的刚性覆盖，$F$ 是 $X$ 上的开预层。对有限标号集 $S\subseteq X$，
+\texttt{sheafPullDatum f F V} 的系数映射是限制
+\[
+F\bigl(f^{-1}\textstyle\bigcap_{j\in f(S)}V_j\bigr)\longrightarrow
+F\bigl(\textstyle\bigcap_{i\in S}V_{f(i)}\bigr),
+\]
+沿开集的包含关系，包含关系由等式 $\bigcap_{i\in S}f^{-1}V_{f(i)}=f^{-1}\bigcap_{j\in f(S)}V_j$
+（\texttt{rigidOpenFace\_inverse}）得出。
+
+\paragraph{引理 1（恒等）。} 对 $f=\mathrm{id}$，系数映射是沿 $S.\mathrm{image}\,\mathrm{id}=S$ 的典范搬运
+$\mathrm{eqToHom}$。证明：若 $U=V$ 则 $F(U)\to F(V)$ 的限制是 $\mathrm{eqToHom}$（\texttt{subst}，
+再用 \texttt{openRestrictZero\_id} 与 $\mathrm{eqToHom}_{\mathrm{refl}}=\mathrm{id}$）。
+
+\paragraph{引理 2（复合）。} 对 $f\colon X\to Y$，$g\colon Y\to Z$，$V$ 为 $Z$ 的覆盖，
+\[
+E_{(S.\mathrm{image}\,f)}\circ D_S
+=\mathrm{eqToHom}\circ H_S,
+\]
+其中 $D=$ \texttt{sheafPullDatum f F (rigidPull g V)}，$E=$ \texttt{sheafPullDatum g (pushforward f F) V}，
+$H=$ \texttt{sheafPullDatum (g.comp f) F V}，$\mathrm{eqToHom}$ 沿 \texttt{Finset.image\_image}。
+证明：先把 $E$ 在 $F$ 的层次读出（\texttt{pushforward} 的对象是定义等式），则两个限制相接，
+由 \texttt{openRestrictZero\_comp} 合成一个限制；右端的 $\mathrm{eqToHom}$ 与限制在目标开集的等式下
+可以相消（\texttt{subst}、$\mathrm{eqToHom}_{\mathrm{refl}}$、\texttt{Category.id\_comp}）。命题用到的只是
+开集等式与 $\le$ 的证明无关性。
+
+\section{声明表}
+
+文件：\texttt{src/ImplicitAtlas/Impl/Full/SA/PullOpenComposition.lean}（命名空间 \texttt{ImplicitAtlas.Full.SA}）。
+\begin{center}
+\begin{tabular}{p{5.2cm}p{7.6cm}}
+\hline
+数学内容 & Lean 声明\\
+\hline
+沿开集等式的限制是搬运 & \texttt{openRestrictZero\_eq\_eqToHom}\\
+两次限制与搬运相接 & \texttt{openRestrictZero\_comp\_eqToHom}\\
+恒等的系数映射 & \texttt{sheafPull\_identity}\\
+复合的系数方块 & \texttt{sheafPull\_composite}\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{与其他模块的衔接}
+
+父卡 SA01E 汇总：经 \texttt{colimit.hom\_ext} 使用这两个系数恒等式，证明开交上的三种拉回（开、紧、带支撑）
+的恒等与复合律，再与符号（\texttt{pullSign}）和水平微分结合。本卡不加入新假设，也没有以任意态射替换限制或带符号拉回。
+\end{document}

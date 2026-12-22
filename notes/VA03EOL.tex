@@ -1,0 +1,67 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,xeCJK}
+\newtheorem*{theorem*}{定理}
+\newtheorem*{lemma*}{引理}
+\begin{document}
+\section*{VA03EOL：仿射单形生成顶次局部同调（Pardon Def.~4.1.1）}
+
+\begin{theorem*}
+$E$ 为 $n$ 维实赋范空间，$\sigma$ 为顶点 $v_0,\dots,v_n$ 仿射无关的仿射奇异单形，
+$0=\sum w_iv_i$ 且所有 $w_i\neq 0$（从而 $w_i>0$）。则 $\sigma$ 是 $(E,E\setminus 0)$
+的相对闭链，且 $r\mapsto r[\sigma]$ 是 $R\to H_n(E,E\setminus 0;R)$ 的双射
+（$R$ 为任意交换环）。
+\end{theorem*}
+Lean：\verb|ImplicitAtlas.Full.HA.affineSimplex_generates|。
+
+\subsection*{记号}
+子空间 $Y\subseteq E$ 上的链用 $E$ 的奇异链中“所有单形像含于 $Y$”的子模描述。
+称 $z$ \emph{生成} $Y$ 的 $m$ 次约化同调，若 $z$ 是 $Y$ 中的约化闭链
+（$m=0$ 时指增广为零）、每个约化闭链同调于唯一倍数系数 $rz$、
+且 $rz$ 为边缘时 $r=0$。
+
+\subsection*{锥算子}
+若 $Y$ 关于 $p$ 星形，对单形 $\tau:\Delta^q\to Y$ 定义
+$K\tau(s,(1-s)u)=sp+(1-s)\tau(u)$。映射 $(s,u)\mapsto(s,(1-s)u)$ 是紧空间到
+Hausdorff 空间的连续满射，故 $K\tau$ 连续。面公式给出
+$\partial Kc=c-K\partial c$（正次数）与 $\partial Kc=c-\varepsilon(c)[p]$（零次）。
+于是星形集上的约化闭链都是边缘。
+
+\subsection*{覆盖上的归纳}
+\begin{lemma*}
+设 $U_0,\dots,U_n$（$n\ge 1$）是 $E$ 中开凸集，$\bigcap U_i=\emptyset$，
+点 $p_j\in\bigcap_{i\ne j}U_i$。则以 $p_j$ 为顶点的仿射单形 $\sigma_p$
+的边缘 $\partial\sigma_p$ 生成 $\bigcup U_i$ 的 $n-1$ 次约化同调。
+\end{lemma*}
+\begin{proof}
+$n=1$：$U_0,U_1$ 是不交的非空凸开集，$\partial\sigma_p=[p_1]-[p_0]$。零单形与
+一单形（连通）各落在其中一个集合内，由两个凸集的零调性直接得结论。
+
+归纳步（$n\to n+1$）：令 $A=U_{n+1}$，$B=\bigcup_{i\le n}U_i$。
+$B$ 关于 $p_{n+1}$ 星形；$A\cap B=\bigcup_{i\le n}(U_i\cap U_{n+1})$
+仍是同类覆盖，点仍取 $p_0,\dots,p_n$，其单形正是 $\sigma_p$ 的第 $n+1$ 个面 $f$。
+写 $\partial\sigma_p=\epsilon f+r_B$（$\epsilon=(-1)^{n+1}$，
+$r_B$ 支撑在 $B$，且 $\partial r_B=-\epsilon\,\partial f$）。
+\emph{满射性}：对闭链 $y$，由小单形定理 $y=a+b+\partial w$（$a\subset A$，$b\subset B$）。
+$u=\partial a=-\partial b$ 支撑在 $A\cap B$，归纳假设给出 $u=r\,\partial f+\partial t$。
+则 $a-rf-t$ 是 $A$ 中闭链、$b+t-\epsilon r\,r_B$ 是 $B$ 中闭链，均为边缘，故
+$y$ 同调于 $\epsilon r\,\partial\sigma_p$。
+\emph{单射性}：若 $r\,\partial\sigma_p=\partial c$，同样分解 $c=a+b+\partial w$，
+$u=\partial a-r\epsilon f=r\,r_B-\partial b$ 支撑在 $A\cap B$，且
+$\partial u=-r\epsilon\,\partial f$；归纳假设的单射性给出 $r=0$。
+\end{proof}
+
+\subsection*{结论}
+$n=0$ 时 $E$ 为一点、$E\setminus 0=\emptyset$，直接验证。$n\ge 1$ 时设 $\beta_i$
+为关于 $(v_i)$ 的重心坐标，$U_i=\{x:\beta_i(x)<w_i\}$。这些是开半空间，
+$\bigcup U_i=E\setminus 0$（两边坐标和均为 $1$），$\bigcap U_i=\emptyset$，
+且 $v_j\in U_i$（$i\ne j$）。由引理 $\partial\sigma$ 生成 $E\setminus 0$ 的
+$n-1$ 次约化同调。又 $E$ 本身可缩（锥算子），故由链层面的连接同态论证：
+相对闭链 $d$ 有 $\partial d=r\,\partial\sigma+\partial t$，于是
+$d-r\sigma-t$ 是 $E$ 中闭链从而是边缘；而 $r\sigma=\partial t+a$（$a\subset E\setminus0$）
+蕴含 $r\,\partial\sigma=\partial a$，故 $r=0$。
+
+\subsection*{与文献的关系}
+Pardon v6 p.34 Def.~4.1.1 以 $H_{\dim E}(E,E\setminus 0)$ 定义定向模；
+所需的自由性与生成元是 Hatcher Example 2.23 与 Theorem 2.20 的内容。这里不经过
+同伦不变性，而用开半空间覆盖与 Mayer--Vietoris（经小单形定理 VA03EOS）。
+\end{document}

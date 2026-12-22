@@ -1,0 +1,107 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{AN01D：GW 局部输入与解空间 $\overline{\mathcal M}(X)$ （Hausdorff 图拓扑）\\
+（Pardon (B.1.1)--(B.1.5)，pp.\,136--137）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+\begin{center}
+\begin{tabular}{p{4.6cm}p{3.0cm}p{5.6cm}}
+\hline
+内容 & 原文位置 & Lean 声明（\texttt{ImplicitAtlas.Full.AN}）\\
+\hline
+$(X,J)$、$D,D_1,\dots,D_r$ & (B.1.1)--(B.1.2), p.\,136 & \texttt{GWLocalInput.J, D, Dpt}\\
+族 $\overline{\mathcal C}\to\overline{\mathcal M}$ 与标记截面 & (B.1.3), p.\,136 &
+\texttt{GWLocalInput.family, geometry}\\
+有限维 $E$ 与 $\lambda:E\to C^\infty(\dots)$ & (B.1.4), p.\,137 &
+\texttt{GWLocalInput.perturbation}\\
+类 $\beta\in H_2(X;\mathbb Z)$ & p.\,137 & \texttt{GWLocalInput.beta}\\
+整系数奇异同调 $H_k(Y,A;\mathbb Z)$ 与推前 & p.\,137 &
+\texttt{SingHom.relHomology, Homology, relMap, homologyMap}\\
+$[C_s]=\nu_*[\tilde C_s]$ 与 $u_*[C_s]=\beta$ & p.\,137 &
+\texttt{IsFundamentalClass}, \texttt{NormalizingSurface.PushesFundamentalClass}\\
+集合 $\overline{\mathcal M}(X)$ & (B.1.5), p.\,137 &
+\texttt{GWTuple}, \texttt{GWTuple.IsModuliPoint}, \texttt{GWLocalModuli}\\
+方程 $\bar\partial u+\lambda(e)(x_1,\dots,x_r,\cdot,u(\cdot))=0$ & (B.1.5) &
+\texttt{GWTuple.Equation}（使用 AN01A 的 \texttt{gwResidual}）\\
+一致收敛拓扑（图的 Hausdorff 距离） & (B.1.5) 末，p.\,137 &
+\texttt{GraphMetric}, \texttt{GraphMetric.hausdorffTopology}, \texttt{TopologicalSpace (GWTuple I)}\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{直接前置}
+AN01A（\texttt{PointwiseEquations}：\texttt{gwResidual}）、AN01B（\texttt{TargetGeometry}：
+\texttt{AlmostComplexStructure}、\texttt{CodimTwoSubmanifold}、\texttt{IsTransverseAt}；
+\texttt{NodalFamily}：\texttt{NodalCurveFamily}、\texttt{NodalGeometry}、\texttt{FibreNormalization}、
+\texttt{NodalPerturbation}）与 Mathlib。输入类型全部沿用上述卡，未重复定义。
+
+\section{整系数奇异同调（本卡自建）}
+
+固定版本的 Mathlib 没有整系数奇异同调函子，故本卡在 \texttt{SingHom} 中直接构造：
+\begin{itemize}
+\item $n$ 维奇异单形 $C(\Delta^n,Y)$，$\Delta^n=\texttt{stdSimplex}\;\mathbb R\;(\mathrm{Fin}\,(n{+}1))$；
+$n$ 链 $C_n(Y)=\bigl(C(\Delta^n,Y)\to_0\mathbb Z\bigr)$（有限支撑函数）。
+\item 面映射 $\delta_i:\Delta^n\to\Delta^{n+1}$ 在第 $i$ 个重心坐标处插入 $0$
+（\texttt{faceMap}，连续性与落在标准单形内已证）；
+$\partial\sigma=\sum_i(-1)^i\sigma\circ\delta_i$（\texttt{boundaryPos}），$\partial_0=0$。
+\item 推前 $f_\#\sigma=f\circ\sigma$（\texttt{pushChain}），已证 $\partial f_\#=f_\#\partial$
+（\texttt{boundary\_pushChain}）。
+\item 偶对 $(Y,A)$：$C_k(A)$ 为由像含于 $A$ 的单形支撑的链；相对圈
+$Z_k(Y,A)=\{c\mid\partial c\in C_{k-1}(A)\}$；相对边缘 $\partial C_{k+1}+C_k(A)$；
+$H_k(Y,A;\mathbb Z)=Z_k(Y,A)/\bigl(Z_k(Y,A)\cap(\partial C_{k+1}+C_k(A))\bigr)$
+（\texttt{relHomology}）。绝对同调 $H_k(Y;\mathbb Z)$ 取 $A=\emptyset$（\texttt{Homology}）。
+\item 偶对映射 $f:(Y,A)\to(Z,B)$ 诱导 \texttt{relMap}（已证保持相对圈与相对边缘）；
+\texttt{homologyMap} 为绝对推前 $f_*$，\texttt{absToRel} 为 $H_k(Y)\to H_k(Y,A)$。
+\end{itemize}
+经典恒等式 $\partial\partial=0$ 使上述商为通常的同调群；该恒等式本卡不使用，也未形式化
+（定义中边缘取与圈的交，故商在任何情形下都是良定义的模）。
+
+\section{基本类与 $u_*[C_s]=\beta$}
+
+对紧 Riemann 面 $S$（可不连通，\texttt{NormalizingSurface}）与 $z\in S$，局部定向类集合
+\texttt{localOrientationClasses S z} $\subseteq H_2(S,S\setminus\{z\};\mathbb Z)$
+为全体 $[e^{-1}\circ T]$：$e=$\texttt{chartAt}$\,\mathbb C\,z$，
+$T$ 是 $e$ 的值域内、逆时针（$\operatorname{Im}(\overline{b-a}(c-a))>0$）、且 $e(z)$ 落在其内部的
+仿射三角形。它恰为复定向给出的 $H_2(S,S\setminus z)\cong\mathbb Z$ 的生成元（此事不在本卡证明）。
+\texttt{IsFundamentalClass S c} 定义为：对所有 $z$，$c$ 在 $H_2(S,S\setminus z)$ 中的像属于该集合
+（Hatcher §3.3 的基本类定义）。\texttt{S.PushesFundamentalClass f β} 为：$f$ 连续且存在基本类
+$c$ 使 $f_*c=\beta$。取 $S=\tilde C_s$、$f=u\circ\nu$ 得 $u_*[C_s]=(u\circ\nu)_*[\tilde C_s]=\beta$。
+
+\section{$\overline{\mathcal M}(X)$ 与拓扑}
+
+\texttt{GWTuple I} 是 $(s,u,\{x_i\},e)$，其中 $u:C_s\to X$，$x_i\in C_s$。
+\texttt{GWTuple.IsModuliPoint} 逐条给出 (B.1.5)：
+(i) 存在使所有 $x_i$ 为非结点的证明，$u$ 光滑（在正规化上，\texttt{FibreNormalization.IsSmooth}）、
+$u_*[C_s]=\beta$；(ii) $u(p_{n+i})\in D^\circ$（$1\le i\le\ell$）；(iii) $u(x_i)\in D_i^\circ$
+且 $u\pitchfork D_i$ 于 $x_i$（经由 $x_i$ 的唯一原像，\texttt{IsTransverseAt}）；
+(iv) 在 $\tilde C_s$ 的每点方程 \texttt{gwResidual}$=0$，微扰经 \texttt{NodalPerturbation.pullback}
+拉回（结点原像处为 $0$）。\texttt{GWLocalModuli I} 为满足上述条件的元组所成子类型。
+
+拓扑：$C\times X$ 上的度量是输入 \texttt{GraphMetric}，要求诱导乘积拓扑
+（\texttt{compatible}）。$\mathrm{Set}(C\times X)$ 上以 \texttt{EMetric.hausdorffEdist}
+构成伪扩展度量空间（\texttt{GraphMetric.setPseudoEMetric}），其拓扑为
+\texttt{hausdorffTopology}；\texttt{GWTuple} 的拓扑是 $s$、$\{x_i\}\in C^r$、$e$ 的乘积拓扑与
+$u\mapsto\operatorname{graph}(u)$ 的拉回拓扑之交（\texttt{inf}），\texttt{GWLocalModuli}
+带子空间拓扑；已证四个坐标映射连续（\texttt{GWTuple.continuous\_base, \_graph, \_pts, \_param}）。
+
+\section{不声称的内容}
+\begin{itemize}
+\item 不假设 $\overline{\mathcal M}(X)$ 紧；不含正则轨迹 $\overline{\mathcal M}(X)^{\rm reg}$、
+线性化算子、Fredholm 性质或流形性（属 AN04 及后续）。
+\item 基本类的存在唯一性、$\partial\partial=0$、局部定向类为单点集，均为经典定理，本卡不证明；
+定义不以其为字段。
+\item 到 $\overline{\mathcal M}_{g,n+\ell}$ 的 étale 映射不是输入（同 AN01B 的约定）。
+\end{itemize}
+
+\section{下游}
+AN04（正则轨迹与局部流形图，使用 \texttt{GWLocalModuli} 与拓扑）、
+AN03/AN08（加权空间与整体化，使用 \texttt{GWLocalInput}）、GW01/GW02/GW06。
+
+\end{document}

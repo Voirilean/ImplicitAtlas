@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+
+\title{SA01EK：紧面限制系数方块的恒等律与复合律}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）：Definitions A.9.1--A.9.4 与公式 (A.9.2)（pp.~130--131），以及 Remark A.4.1 脚注 42（p.~119）的符号约定。
+
+\section{对象}
+
+设 $f:X\to Y$ 连续，$V$ 是 $Y$ 的刚性覆盖，$F$ 是 $X$ 上的 K-预层复形。\texttt{rigidPull f V} 是拉回覆盖，每个源点 $x$ 独立成一个指标，$(f^*V)_x=f^{-1}(V_{f(x)})$。有限集 $S\subseteq X$ 的紧面是闭包的交
+\[
+ \mathrm{rigidFace}(f^*V,S)=\bigcap_{x\in S}\overline{f^{-1}V_{f(x)}},\qquad
+ \mathrm{rigidFace}(V,f(S))=\bigcap_{y\in f(S)}\overline{V_y}.
+\]
+一般地闭包与原像不交换，只有包含
+\[
+ \mathrm{rigidFace}(f^*V,S)\subseteq f^{-1}\mathrm{rigidFace}(V,f(S))
+\]
+（\texttt{rigidCompactFace\_pull\_subset}，依赖已有文件）。系数映射
+\[
+ \mathrm{app}_S:\ (f_*F)(\mathrm{rigidFace}(V,f(S)))=F\bigl(f^{-1}\mathrm{rigidFace}(V,f(S))\bigr)\longrightarrow F\bigl(\mathrm{rigidFace}(f^*V,S)\bigr)
+\]
+就是 $F$ 沿这个包含的限制（\texttt{kPullDatum}，依赖文件 \texttt{Specs/Full/SA/RigidPullbackData}）。\textbf{本卡不假定闭包与原像交换，也不使用任何带符号的拉回}：符号 \texttt{pullSign} 不出现。
+
+\section{已证明}
+
+名字都在命名空间 \texttt{ImplicitAtlas.Full.SA}。
+
+\begin{itemize}
+\item \texttt{kRes\_eq\_eqToHom}：若紧集 $K=L$，则 $F.\mathrm{res}\,K\,L=\mathrm{eqToHom}$。证明：\texttt{subst}，再用 \texttt{res\_id}。
+\item \texttt{kRes\_cast}：若 $K=K'$，则 $F.\mathrm{res}\,K\,L=\mathrm{eqToHom}(F.\mathrm{obj}\ \text{of the equality})\circ F.\mathrm{res}\,K'\,L$。证明：\texttt{subst}。
+\item \texttt{kPull\_identity}：对紧 Hausdorff 的 $X$，$F$，$V$，
+  \texttt{PullDatum.IsIdentity (kPullDatum (ContinuousMap.id X) F V)}。即对每个有限集 $S$，$\mathrm{app}_S=\mathrm{eqToHom}$（沿 $S.\mathrm{image}\ \mathrm{id}=S$ 搬运）。证明：目标源和目标两个紧集由 \texttt{Finset.image\_id} 相等（再用 \texttt{rigidPull\_id} 的定义相等），用 \texttt{kRes\_eq\_eqToHom}。
+\item \texttt{kPull\_composite}：对紧的 $X,Y,Z$（$Y,Z$ Hausdorff），$f:X\to Y$，$g:Y\to Z$，$V$ 为 $Z$ 的刚性覆盖，
+  \[
+  \texttt{PullDatum.IsComposite}\ (\texttt{kPullDatum}\ f\ F\ (g^*V))\ (\texttt{kPullDatum}\ g\ (f_*F)\ V)\ (\texttt{kPullDatum}\ (g\circ f)\ F\ V).
+  \]
+  即 $\mathrm{app}^{g}_{f(S)}\ \text{接}\ \mathrm{app}^{f}_{S}$ 等于 $\mathrm{eqToHom}\ \text{接}\ \mathrm{app}^{g\circ f}_{S}$，其中 eqToHom 沿 \texttt{Finset.image\_image}：$(S.\mathrm{image}\ f).\mathrm{image}\ g=S.\mathrm{image}\ (g\circ f)$。证明：先用 \texttt{res\_comp} 把左边写成一次限制，再用 \texttt{kRes\_cast} 与两个紧集之间的相等（由 \texttt{image\_image} 得出）。
+\end{itemize}
+
+\section{范围与不做的事}
+
+\begin{itemize}
+\item 只证明系数方块（不含符号）的恒等与复合。带符号拉回在直和总复形上的恒等与复合，由父卡 SA01E 经 \texttt{colimit.hom\_ext} 汇总。
+\item 不用闭包与原像交换：每一步只用 \texttt{rigidCompactFace\_pull\_subset} 给出的包含与 \texttt{F.res\_comp}、\texttt{F.res\_id}。
+\item 紧致性只用于构造面；复合只要求 $Y,Z$ 为 Hausdorff（因 \texttt{kPush} 需要目标 Hausdorff），恒等时要求 $X$ 为 Hausdorff。没有加入新的假设。
+\item 没有 \texttt{sorry}、\texttt{admit}、\texttt{axiom}、\texttt{native\_decide}、\texttt{implemented\_by}；没有 \texttt{import Targets}。
+\end{itemize}
+
+\end{document}

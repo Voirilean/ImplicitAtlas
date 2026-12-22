@@ -1,0 +1,90 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\title{FA02FF: Pardon (7.1.6)--(7.1.7)\\ \large Compatibility of the block composition with a first face map}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Reference}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S7.1, pp.~53--54: equations (7.1.3)--(7.1.7) and
+Definition~7.1.7 (the order on $S_W(\sigma,p,q)$ induced by formally applying
+product and face maps). The inputs of each smaller instance of (7.1.6) are the
+consecutive intervals between two retained breakpoints.
+
+\section*{Acceptance target}
+\texttt{Targets.FA02FF} (namespace \texttt{ImplicitAtlas.Full\_.FA}):
+for $W : \mathrm{FModule}\ C\ P$, a face map $e : a \Rightarrow b$
+(\texttt{he : e.IsFace}, Pardon (7.1.2): $m$ unchanged, $\ell \mapsto \ell+1$),
+a further coarsening $c : b \Rightarrow d$ and arbitrary block families
+$B : \forall i,\ c.\mathrm{Block}\ i$, $A : \forall i,\ (e.\mathrm{trans}\ c).\mathrm{Block}\ i$,
+\[
+  W.\mathrm{elemStep}\ e\ (\mathrm{Or.inr}\ he) \gg W.\mathrm{byBlocks}\ c\ B
+  \;=\; W.\mathrm{byBlocks}\ (e.\mathrm{trans}\ c)\ A .
+\]
+Implemented as \texttt{FModule.byBlocks\_face} in
+\texttt{Impl/Full/FA/FactorBlocks/Face/Main.lean}.
+
+\section*{Ingredients}
+\begin{itemize}
+\item \texttt{FModule.byBlocks} (\texttt{Specs/Full/FA/FModuleBlocks.lean}):
+  \[
+    W.\mathrm{byBlocks}\ c\ B \;=\; (W.\mathrm{regroup}\ c).\mathrm{hom} \gg
+    \mathrm{tensorFamMap}\big(i \mapsto \mathrm{eqToHom}(W.\mathrm{block\_tensor}\ c\ i\ B_i)
+    \gg W.\mathrm{compose}\ B_i.\mathrm{word}\big),
+  \]
+  i.e.\ the regrouping \texttt{TensorBlocks.group} of the tensor word along the cut
+  sequence of $c$, followed by the block evaluations of (7.1.6).
+\item \texttt{FModule.face\_regroup} (FA02FFR): naturality of the regrouping under a
+  first face map, with the cut sequence of $e.\mathrm{trans}\ c$ identified with the one of $c$
+  via a pointwise face map $g$ on the tensor entries.
+\item \texttt{FModule.face\_block\_compose} (FA02FFC): on each block $i$ the face map on
+  the entries commutes with the block evaluation.
+\item \texttt{tensorFamMap\_comp} (\texttt{Impl/Full/FA/FModuleStep/Slots.lean}):
+  componentwise composition of \texttt{tensorFamMap}.
+\end{itemize}
+
+\section*{Proof}
+\begin{enumerate}
+\item \emph{The face map moves no breakpoint.} Since \texttt{he.1 : b.m = a.m}, the strictly
+  monotone embedding $e.\iota_a : \mathrm{Fin}(b.m+1)\to\mathrm{Fin}(a.m+1)$ becomes a strictly
+  monotone self-map of $\mathrm{Fin}(b.m+1)$, hence the identity on values
+  (\texttt{Coarsens.\textipa{\iota}a\_val\_of\_m\_eq}, using
+  \texttt{StrictMono.le\_id} / \texttt{StrictMono.id\_le}). As
+  $(e.\mathrm{trans}\ c).\iota_a = e.\iota_a \circ c.\iota_a$ and $a.m = b.m$ at the
+  right end, \texttt{Coarsens.face\_trans\_cut : (e.trans c).cut = c.cut}
+  (\texttt{Coarsens.cut} reads off the values of $\iota_a$ up to $d.m$ and $a.m$ beyond).
+\item \emph{The entrywise face map.} \texttt{FModule.faceEntry} applies (7.1.2) on the unique
+  changed factor (\texttt{W.faceComponent (e.facePosition he)}) on each entry $n < b.m$ and is
+  the identity on the common tensor unit beyond; \texttt{faceEntry\_at} states the
+  hypothesis \texttt{hg} of \texttt{face\_regroup} for it.
+\item \emph{Naturality of the regrouping.} Rewriting with \texttt{face\_regroup} gives
+  \[
+    W.\mathrm{elemStep}\ e\ (\mathrm{Or.inr}\ he) \gg W.\mathrm{byBlocks}\ c\ B
+    = (W.\mathrm{regroup}\ (e.\mathrm{trans}\ c)).\mathrm{hom} \gg
+      \big(\mathrm{tensorFamMap}\ g_i \gg \mathrm{tensorFamMap}\ b_i\big),
+  \]
+  where $g_i$ is the face map on block $i$ (after the transport along
+  \texttt{face\_trans\_cut}) and $b_i = \mathrm{eqToHom}(W.\mathrm{block\_tensor}\ c\ i\ B_i)
+  \gg W.\mathrm{compose}\ B_i.\mathrm{word}$.
+\item \emph{Per block.} By \texttt{tensorFamMap\_comp} the two componentwise maps compose
+  componentwise, and for every $i$ the composite $g_i \gg b_i$ equals
+  $\mathrm{eqToHom}(W.\mathrm{block\_tensor}\ (e.\mathrm{trans}\ c)\ i\ A_i) \gg
+  W.\mathrm{compose}\ A_i.\mathrm{word}$ by \texttt{face\_block\_compose}. Hence the right-hand
+  side is exactly $W.\mathrm{byBlocks}\ (e.\mathrm{trans}\ c)\ A$.
+\end{enumerate}
+
+No strictness or symmetry of the monoidal structure is assumed, breakpoints may repeat,
+factors may be zero-dimensional, distinct positions may give the same face, and
+$W.\mathrm{compose}$ is never assumed monic (the regrouping is an isomorphism, so
+reassociation is handled by \texttt{TensorBlocks.group} and its naturality, not by cancellation).
+
+\section*{Dependencies}
+\texttt{Impl/Full/FA/FactorBlocks/Face/Regroup/Main.lean} (FA02FFR),
+\texttt{Impl/Full/FA/FactorBlocks/Face/Restriction/Main.lean} (FA02FFC),
+\texttt{Specs/Full/FA/FModuleBlocks.lean}, \texttt{Specs/Full/FA/FModuleStep.lean},
+\texttt{Impl/Full/FA/CoarseningOrder.lean}.
+\end{document}

@@ -1,0 +1,42 @@
+\section*{FA02EF: Interior face extension of a factorization}
+The declarations used by \texttt{Targets.FA02EF} are in
+\texttt{ImplicitAtlas.Specs.Full.FA.FlowFactorsFaceLift}, namespace
+\texttt{ImplicitAtlas.Full.FA.FlowFactors}.
+We use Pardon, arXiv:1309.2370v6, pp.~53--54, Definitions 7.1.3--7.1.7.
+
+Fix $t=(\sigma,p,q)$ and $0<k<n$.  Write $\delta$ for the increasing
+inclusion $[n-1]\to[n]$ skipping $k$.  Start with data (7.1.3)--(7.1.5)
+on $(\sigma|_\delta,p,q)$.  For (7.1.2), \texttt{insertVertex} takes
+$j$ to $\delta\circ j$ and keeps the same $\ell,m$ and weakly increasing
+breakpoints $a_i$.  This is \texttt{insertVertex\_size}, and
+\texttt{insertVertex\_avoids} proves that $k$ is still absent from the
+selected chain.  The endpoint identities use that $k$ is interior.
+The semisimplicial identity on each vertex transports $p_i$ to the
+appropriate fiber.  The total generator and its action are unchanged,
+so even for $a_i=a_{i+1}$ the original strict action inequality suffices.
+
+For the factor at $i$ write $f_i(r)=j(a_i+r)$ with
+$0\le r\le a_{i+1}-a_i$.  Its new simplex is
+$\sigma|_{\delta\circ f_i}=(\sigma|_\delta)|_{f_i}$ by face composition.
+The total endpoint generators agree by \texttt{insertVertex\_label}.
+Thus \texttt{FlowTriple.ext\_total} gives equality of the triples in (7.1.6)
+at the same index (\texttt{insertVertex\_factor\_eq},
+\texttt{insertVertex\_factor}).
+
+Consequently \texttt{insertVertex\_all} transfers any predicate on the
+individual factors.  For FA02E this carries the witnesses of nonzero
+factors in Definition 7.1.6 along the face operation without inferring
+nonvanishing from a morphism.  Applied to support itself, it carries the
+factor condition for strata used in Section~7.2.  In Section~7.4 (p.~61)
+it preserves the occurrence of a factor in such a witness.  Neither
+finiteness of the strata nor well-foundedness of the factor order is used.
+
+The companion module \texttt{ImplicitAtlas.Impl.Full.FA.FlowFactorsFaceLift.Order}
+proves \texttt{insertVertex\_le\_iff}. The same pair of subsequence
+embeddings witnesses coarsening in either direction of this equivalence,
+since $\delta$ is injective and the total labels are preserved.
+Moreover $\ell\le n-1$ by injectivity of $j$, so replacing the ambient
+dimension $n-1$ by $n$ increases $(m-1)+(n-1-\ell)$ by precisely one
+(\texttt{insertVertex\_codim}).  This is the boundary direction of the
+face inclusion, distinct from inserting an extra selected vertex within
+a fixed ambient simplex.

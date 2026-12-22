@@ -1,0 +1,83 @@
+\section*{EL05D: stabilization coordinates for the determinant line}
+The reference is J.~Pardon, arXiv:1309.2370v6, Appendix C.13.2--3,
+pp.~193--194 and 198, especially (C.13.21)--(C.13.22).
+The finite-dimensional stabilization used for gluing in (C.13.5)
+places the auxiliary space first in (C.13.21).
+The following ordered-frame convention makes that order explicit.
+Pardon does not prescribe the coordinate formula for top forms.
+The locked checks in \texttt{Targets.EL05D} use
+\texttt{ImplicitAtlas.Full.EL.stabilizationChart} and
+\texttt{StabilizationAnalysis} from
+\texttt{ImplicitAtlas.Specs.Full.EL.StabilizationCharts}.
+
+\paragraph{The two compatible splittings.}
+Let $D:W\to Y$ be any bounded real Fredholm operator (closed range and
+finite-dimensional kernel $A$ and cokernel $C$), and $L:F\to Y$ any
+linear map from a finite-dimensional real space. Assume $L\oplus D$
+surjective. Completeness of $W,Y$ is not needed for these fibrewise
+identifications. Put $K=\ker(L\oplus D)$, let $p:K\to F$ be projection,
+and put $B=p(K)$. The sequence from \texttt{FredholmLine} is
+\[
+  0\longrightarrow A\xrightarrow{i}K\xrightarrow{p}F
+     \xrightarrow{q}C\longrightarrow 0,\qquad
+  i(a)=(0,a),\quad q(f)=[Lf].
+\]
+Choose linear sections $s:B\to K$ and $t:C\to F$ of the corestriction
+of $p$ and of $q$, respectively. The proof \texttt{DetFrame.split}
+constructs the isomorphisms
+\[
+  B\oplus A\longrightarrow K,\ (b,a)\mapsto s(b)+i(a),\qquad
+  B\oplus C\longrightarrow F,\ (b,c)\mapsto b+t(c).
+\]
+Indeed, after projecting, subtract the lift of the quotient coordinate.
+Exactness and injectivity identify the residual coordinate uniquely.
+This proves finite-dimensionality of $K$, $\dim B+\dim C=\dim F$ and
+$\dim K=\operatorname{ind}D+\dim F$ with the last formula over the integers.
+
+\paragraph{Coordinates and their signs.}
+For an ordered basis $a$ of $A$ the top alternating form $a^*$ has
+$a^*(a)=1$. Evaluation on $a$ has inverse $r\mapsto r a^*$, including in
+dimension zero. Thus the real determinant model
+$\operatorname{Hom}(\det A^*,\det C^*)$ has coordinate
+$x\mapsto x(a^*)(c)$ in frames $a,c$. Both top-form and Hom spaces
+have rank one. For any ordered basis $b$ of $B$, the map
+$\Phi_L=\texttt{adaptedChart}$ is defined by
+\[
+  (\Phi_L x)((s b,i a)^*)(b,t c)= x(a^*)(c).
+\]
+The same $b$ appears twice. The left block in each frame realizes the
+auxiliary directions first. Moving $i a$ to the front instead costs
+$(-1)^{\dim A\,\dim B}$ with $\dim B=\dim F-\dim C$, so dropping the
+permutation when the cokernel jumps would change the comparison.
+Prepending a further stabilizing summand $G$ allows a lift of its basis
+in the enlarged kernel, with the same initial block in the enlarged
+auxiliary space. This explains the order relevant for continuous
+transition maps. No global choice of frames over a parameter space
+is assumed. For surjective $D$, the projection onto $F$ is surjective
+by solving $Dx=-Lf$ and the cokernel frame is empty.
+
+\paragraph{Composition and scope.}
+\texttt{stabilizationChart} uses the indicated lifts and finite bases
+selected fibrewise. For any second and third surjective stabilizations
+$M,N$ of the same $D$, the transition is
+$T_{LM}=\Phi_M\Phi_L^{-1}$. The identities $T_{LL}=1$ and
+$T_{MN}T_{LM}=T_{LN}$ follow in Lean by cancellation.
+The direct sum convention on ordered kernel and cokernel bases for two
+operators $D,D'$ uses the sign
+$(-1)^{\operatorname{ind} D\cdot\dim C'}$.
+After stabilization the exponent becomes
+$\operatorname{ind} D\cdot\dim F'$.
+Their difference modulo two is $(\dim A+\dim C)\dim B'$,
+precisely from moving the second image block past the first kernel
+and cokernel. This agrees with the degree convention in EL05O.
+
+\texttt{StabilizationAnalysis} collects rank and dimension statements
+along with outstanding obligations. These include independence of all
+three bases and both lifts, the kernel-first permutation formula,
+the full surjective reduction, naturality for every commuting
+isomorphism of four-term sequences, and the signed sum identity
+for any presentation of their ordered direct sum. The hypotheses
+compare the actual four spaces and three arrows, with no hypothesis
+on determinant maps. EL05T handles topology and continuity over
+families. EL05H handles geometric gluing, and EL05 incorporates this
+conjunction in \texttt{FredholmAnalysis}.

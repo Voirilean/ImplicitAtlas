@@ -1,0 +1,37 @@
+\section*{SA01DS. Sections with prescribed support}
+The interface \texttt{Targets.SA01DS} uses declarations of
+\texttt{ImplicitAtlas.Specs.Full.SA.SupportedSections} in
+\texttt{ImplicitAtlas.Full.SA}. We implement the coefficient substitution
+in J.~Pardon, arXiv:1309.2370v6, Definition A.9.2, p.~130, following (A.9.1).
+
+Let $X$ be Hausdorff and $F$ a presheaf of modules over a commutative ring
+$R$. For compact $K\subseteq X$, its complement \texttt{openCompl} is
+open. Define
+\[
+  F_K(U)=\ker\bigl(F(U)\longrightarrow F(U\setminus K)\bigr).
+\]
+Here the kernel is taken in $R$-modules. This step uses only restriction
+maps, so it applies in particular to the sheaf in the cited definition.
+Neither $U$ nor $X$ needs to be compact for this step.
+
+For $V\subseteq U$ and $K\subseteq L$ one has
+$V\setminus L\subseteq U\setminus K$. The two composites from $F(U)$
+to $F(V\setminus L)$ coincide by functoriality. The induced kernel map
+\texttt{Support.transport} sends $F_K(U)$ to $F_L(V)$.
+Composing it with the kernel inclusion yields the original inclusion
+followed by restriction. Since that inclusion at the target is monic,
+identities, composition and commutation of restriction with enlargement
+follow by cancellation. This constructs \texttt{supportedSections}.
+The natural inclusion \texttt{supportedInclusion} satisfies
+\texttt{supportedInclusion\_mono} because enlargement at fixed $U$
+uses the identity on $F(U)$.
+
+SA01D can evaluate these presheaves on the open intersections of a rigid
+cover, then take the colimit over refinements and finally over compact
+supports. Those colimits are separate from this coefficient construction.
+
+In \texttt{ImplicitAtlas.Impl.Full.SA.SupportedSections.Inclusion},
+\texttt{supportedInclusion\_isMono} follows from componentwise
+cancellation of kernel inclusions. It follows by composition with the
+inclusion into $F$ that each support transition $F_K\to F_L$ is monic
+(\texttt{supportedSections\_map\_mono}).

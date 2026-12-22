@@ -1,0 +1,44 @@
+\section*{HF07: finite free ranks}
+Pardon, pp.~112--113, Lemmas 10.8.1--2 and Corollary 10.7.3,
+equations (10.7.4)--(10.7.6).
+The names used by \texttt{Targets.HF07} are in
+\texttt{ImplicitAtlas.Full.HF}. The module
+\texttt{ImplicitAtlas.Specs.Full.HF.FreeRankBound} states
+\texttt{injectionRankBound} and \texttt{homologyRankBound}.
+We take $R$ commutative and nonzero to have invariant basis number.
+Only finite ordered coordinates $R^{\mathrm{Fin}(n)}$ are needed.
+A product with finite index set agrees with the free direct sum.
+There is no infinite-product assertion.
+
+\paragraph{Actual quotient.}
+With $d^2=0$ write $Z=\ker d$. Restrict the codomain of $d$ to $Z$
+and take its range $B$ (\texttt{cycleBoundaries}).
+Then $x\in B$ if and only if its underlying vector is $dy$ for some $y$.
+The module \texttt{differentialHomology} is $Z/B$.
+By \texttt{differentialHomology\_equiv\_iff}, an isomorphism $Z/B\simeq H$
+gives a surjection $q:Z\to H$ with this exact zero criterion by composition
+with the projection. Conversely $\ker q=B$ and the first isomorphism
+theorem identifies $Z/B$ with $H$.
+
+\paragraph{Ranks.}
+In \texttt{ImplicitAtlas.Impl.Full.HF.FreeRankBound.Proofs},
+\texttt{injectionRankBound\_holds} uses Mathlib's
+\texttt{le\_of\_fin\_injective}, the strong rank condition for $R$.
+This invokes the finite form of Lemma 10.8.2 directly, without reproving
+the Artin local reduction on p.~113. For Lemma 10.8.1, lift the identity
+of the free target $R^h$ through $q$ by projectivity. Its lift $t$ is
+injective since $qt=1$. Composing $t$ with $Z\hookrightarrow M$ gives
+\texttt{cyclesSection} and hence \texttt{homologyRankBound\_holds}.
+Surjectivity suffices for the lift. The zero criterion and $d^2=0$
+ensure the target is precisely the homology. No splitting of $d$,
+domain hypothesis, or field hypothesis is needed.
+The map \texttt{finiteRankCoordinates} reindexes arbitrary finite bases
+by finite ordinals. Applying these coordinate isomorphisms gives
+\texttt{injectionRankBound\_basis} and \texttt{homologyRankBound\_basis},
+including the empty basis.
+
+\paragraph{Interface to HF08.}
+With $R=\mathbb Q[[\pi]]$ and finite bases supplied by the Floer computation,
+\texttt{differentialHomology\_finrank\_le} gives (10.7.6).
+The rank of the chain module in (10.7.4) and identification of homology
+in (10.7.5) belong to the Floer calculation. They are not established here.

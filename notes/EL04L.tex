@@ -1,0 +1,73 @@
+\section*{EL04L: Local elliptic systems at a node}
+The interface checked by \texttt{Targets.EL04L} is in
+\texttt{ImplicitAtlas.Specs.Full.EL.EllipticLocal}, namespace
+\texttt{ImplicitAtlas.Full.EL}. The references are Pardon, arXiv:1309.2370v6,
+Lemma B.5.1, p.~144, and Lemma B.5.2, pp.~145--146, especially (B.5.9).
+
+\paragraph{Frames and adjoint.}
+Fix an open plane chart $U$ on one branch of the normalization. In real frames
+write $D=\sum_{d=0}^1 A^d\partial_d+B$ with smooth coefficients.
+\texttt{ChartFirstOrder.SmoothEllipticOn} requires the real symbol
+$\sum_d \zeta_d A^d(x)$ to be bijective for every $x\in U$ and $\zeta\ne0$.
+In a holomorphic coordinate the projected connection in (B.5.8), evaluated
+on $\partial_0$, has $A^0=I/2$, $A^1=J/2$,
+$B=(\Gamma_0+J\Gamma_1)/2$.
+\texttt{fromConnection} also permits an additional local zero-order matrix.
+For $J^2=-I$ the symbol times $(\zeta_0 I-\zeta_1 J)/2$ is
+$|\zeta|^2 I/4$. The conversion of bundle data on overlapping charts
+belongs to EL04N.
+
+In (B.5.3), write the nonlocal terms as $\sum_j c_jh_j$ using components
+of $-\mathrm{proj}\,\xi(x_i)$ and of $\mathrm{proj}_E\xi$ for the coefficients.
+Use \texttt{effectiveChartRhs} to replace the original right-hand side by
+$\eta=\eta_{\rm orig}-\sum_j c_j h_j$ before using the local theory.
+The constants are evaluated on the global input, even for marked points
+outside this chart. With Lebesgue measure and paired real frames,
+$D^*v=B^tv-\sum_d\partial_d((A^d)^tv)$.
+For $v=\phi e_b$, \texttt{adjointTest} supplies the actual adjoint in
+\texttt{nodeDefectPairing}, giving
+\[
+ \epsilon_b(\phi)=\int_U\sum_a u_a(D^*v)_a-\int_U\eta_b\phi .
+\]
+\texttt{WeakEquation} requires local integrability and vanishing on every
+smooth scalar test with compact closed support in $U$, for each $b$.
+
+\paragraph{Interior statements.}
+For $k\ge1$, \texttt{ChartInteriorRegularity} records the gain to
+$W^{k,2}_{\rm loc}$ for a weak solution in $L^2_{\rm loc}$ (or continuous)
+with $\eta\in W^{k-1,2}_{\rm loc}$. For open $V\Subset W\Subset U$,
+\texttt{ChartInteriorEstimate} asks for
+\[
+ \|u\|_{W^{k,2}(V)}\le C\bigl(\|u\|_{L^2(W)}
+                         +\|\eta\|_{W^{k-1,2}(W)}\bigr).
+\]
+The constant depends on the system, domains and order, independently of
+$u,\eta$. These are local versions of the elliptic regularity invoked in
+(B.5.8) and after (B.5.9), using the component norms of EL01--02.
+
+\paragraph{Removal.}
+For a finite set $N\subseteq U$ of preimages of nodes, the theorem
+\texttt{support\_of\_punctured} uses the equality of the restricted measures
+on $U$ and $U\setminus N$ to show that the defect is supported in $N$.
+The continuous extension $u$ and continuous effective $\eta$ are bounded
+on compact subsets, as proved in \texttt{chartLocallyBounded\_of\_continuous}.
+For tests supported in each relatively compact open neighborhood,
+\texttt{ChartDefectEstimate} asks for the bound
+\[
+ |\epsilon_b(\phi)|\le C\left(\int_U|\phi|+
+                        \sum_{d=0}^1\int_U|\partial_d\phi|\right).
+\]
+This endpoint norm is written directly, outside the range $1<p<\infty$.
+\texttt{ChartDefectVanishing} expresses the exclusion of nonzero finite
+point-supported defects by this bound in dimension two.
+\texttt{chartNodeRemovability\_of\_local} proves the reduction from these
+two statements and interior regularity to recovery of the full equation
+and $W^{k,2}_{\rm loc}$ at standing order $k\ge6$.
+The analytic statements grouped in \texttt{LocalEllipticAnalysis} remain
+proof obligations. EL04 applies the local result to the weighted-to-ordinary
+regularity step for (B.5.7). Global matching, the Fredholm comparison and the
+determinant lines of EL05 are separate from this local assertion.
+
+The reduction and the assembly theorem
+\texttt{localEllipticAnalysis\_of\_estimates} are in
+\texttt{ImplicitAtlas.Impl.Full.EL.EllipticLocal.Reduction}.

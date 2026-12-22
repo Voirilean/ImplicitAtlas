@@ -1,0 +1,54 @@
+\section*{FA02D --- Composition in an F-module}
+
+\paragraph{Source and conventions.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, pp.~53--54, Definition~7.1.4
+and equations (7.1.1)--(7.1.6), with the codimension from Definition~7.1.7.
+Fix a triple $t=(\sigma,p,q)$ of dimension $n$. A decomposition $a$ has a strictly
+increasing vertex chain of length $\ell+1$, a weakly increasing chain of $m+1$
+breaks and the corresponding generators. We use the existing
+\texttt{FlowFactors} and \texttt{FModule.tensorFactors}. The latter tensors the
+$m$ factor objects from left to right starting at the monoidal unit. We keep
+repeated breaks and the action restriction on zero-dimensional factors.
+
+\paragraph{Construction.}
+In \texttt{ImplicitAtlas.Specs.Full.FA.FModuleCompose}, the morphism
+$E_a=\texttt{W.compose}\ a$ has source the tensor word and target $W(t)$.
+At the unique decomposition of codimension zero, \texttt{compose\_top}
+is the left unitor followed by transport along \texttt{top\_factor}.
+For a nontrivial word, \texttt{exists\_elementary} supplies a first operation
+$c:a\to b$. We choose one and compose its actual tensor morphism $T_c$ with $E_b$.
+This recursion terminates because $s(a)=(m-1)+(n-\ell)$ decreases by one.
+
+\paragraph{Independence of the first step.}
+In \texttt{ImplicitAtlas.Impl.Full.FA.FModuleCompose.Confluence},
+\texttt{elemStep\_diamond} combines the product--product, face--face and
+product--face squares, reversing the last comparison when necessary.
+These cover coincident operations, adjacent products, face operations in the
+same factor, faces meeting either input of a product and disjoint operations.
+For a family $f$ satisfying the formula for one chosen step at each positive
+codimension, compare that step $c'$ with any step $c$. Coincident successors
+give the same first map after transport. Otherwise take the supplied common
+successor $w$ and second steps $d,d'$. The induction hypothesis on the two
+strictly smaller codimensions and the commutative square give
+\[
+ f_b\circ T_c=f_w\circ T_d\circ T_c
+ =f_w\circ T_{d'}\circ T_{c'}=f_{b'}\circ T_{c'}=f_a .
+\]
+This proves \texttt{follows\_all\_steps}. Applying it to the recursion yields
+\texttt{elemStep\_compose} in the specification, as tested by
+\texttt{Targets.FA02D}. No cancellation, symmetry or strict associativity of
+the tensor product is required.
+
+\paragraph{All orders and further uses.}
+In \texttt{ImplicitAtlas.Impl.Full.FA.FModuleCompose.Chains},
+\texttt{exists\_evaluation} constructs a complete sequence and
+\texttt{evaluation\_iff} identifies all its possible counts and morphisms.
+Starting with $a$, each product lowers $m$ by one and each face increases
+$\ell$ by one. The final pair is $(1,n)$, so the counts are precisely $m-1$
+and $n-\ell$. Every complete sequence gives $E_a$. Furthermore
+\texttt{compose\_desc} identifies any family of maps compatible with all
+steps once its value on the top word is prescribed through the left unitor.
+This provides the compatible maps needed for the strata of Definition~7.2.1
+and for the boundary construction (7.1.7) used in the mapping cylinders of
+\S7.4. The colimit and the atlas conditions are separate tasks.

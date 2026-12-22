@@ -1,0 +1,42 @@
+\section*{FA02CF --- Inserting an interior position}
+The target \texttt{Targets.FA02CF} uses
+\texttt{FlowFactors.Coarsens.face\_step} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FaceCoarsening}.
+We work with the index data of Pardon, arXiv:1309.2370v6,
+pp.~53--54, (7.1.2)--(7.1.6) and Definition~7.1.7, before imposing
+the support of an $F$-module.
+
+Write $[d]=\{0,\ldots,d\}$ and let $f\colon[\ell_u]\to[\ell_v]$ be
+the strictly increasing inclusion from the given coarsening $c$.
+Since $j_v f=j_u$ and both chains contain their endpoints, $f$
+preserves both endpoints. As $\ell_u<\ell_v$, choose $x$ outside
+the image of $f$. In particular $x$ differs from every $f(a_u(i))$.
+The first index $i$ with $f(a_u(i))>x$ exists and is positive.
+Then $f(a_u(i-1))<x<f(a_u(i))$, even if other breakpoints repeat.
+This gives precisely the interior position required in (7.1.2).
+
+In \texttt{insertPosition} enumerate $\mathrm{im}(f)\cup\{x\}$
+in increasing order by $e\colon[\ell_u+1]\to[\ell_v]$.
+The unique preimages of the $f(k)$ define a strictly increasing
+$b$ with $eb=f$. Since $f$ preserves the ends and $e$ reflects
+order, $b$ preserves the ends as well. Set
+\[
+ m_w=m_u,\qquad \ell_w=\ell_u+1,\qquad j_w=j_v e,\qquad a_w=b a_u.
+\]
+Transport each generator along $j_w a_w(i)=j_u a_u(i)$.
+The total generator and its action are unchanged by
+\texttt{total\_cast} and \texttt{action\_cast}. Thus the strict
+breakpoint inequalities are preserved by $b$, and every required
+strict action inequality is preserved even for stationary intervals.
+
+The two coarsenings use the pairs of inclusions
+$(\mathrm{id},b)$ and $(c_{\!a},e)$, respectively, where $c_{\!a}$
+denotes the original breakpoint inclusion. The latter works because
+$eb=f$. The target specifies $m_v=m_u$ to single out the face stage
+of the induction. Reusing $c_{\!a}$ makes the construction independent
+of this equality.
+This provides the face step in the order indexing the strata of
+Definition~7.2.1. With support imposed, it also describes one of
+the arrows between proper strata when both occur in the boundary
+colimit of (7.4.7), used in the mapping cylinder construction on p.~61.
+No support or finiteness hypothesis on a module is used here.

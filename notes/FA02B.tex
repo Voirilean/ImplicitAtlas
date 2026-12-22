@@ -1,0 +1,75 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{FA02B: F 模的三种系数范畴：空间、偏序集、Koszul 符号复形}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+依据 Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）\S 7.1，pp.~53--54：Def.~7.1.4 要求系数范畴 $\mathcal C$ 是幺半范畴并有初对象 $0$，使得 $X\otimes 0=0=0\otimes X$（Lean 中为 \texttt{AbsorbingInitial}，由父卡 FA02 的 \texttt{FlowFactorsCore} 固定，等号读作``是初对象''）。文中用到三类：(i) 空间范畴与积（F-module space）；(ii) 偏序集范畴与积（F-module poset）；(iii) 链复形范畴与张量积，所用对称幺半结构是\emph{超张量积}，即带 Koszul 符号（F-module complex）。本卡把三种模型具体接上，不涉及 F 模本身的定义。
+
+\section{Lean 声明}
+
+文件 \texttt{src/ImplicitAtlas/Specs/Full/FA/FModuleModels.lean}，命名空间 \texttt{ImplicitAtlas.Full.FA}，导入 \texttt{FlowFactorsCore}（\texttt{IsInitialObj}、\texttt{AbsorbingInitial}，未重定义、未改名）。
+
+\paragraph{(i) \texttt{TopCat}。}
+\begin{itemize}
+ \item 幺半结构：\texttt{monoidalOfHasFiniteProducts}（范畴积），$X\otimes Y=X\times Y$。
+ \item \texttt{TopCat.tensorHomeo X Y : ↥(X ⊗ Y) ≃ₜ ↥X × ↥Y}，取自 \texttt{TopCat.prodIsoProd}。
+ \item \texttt{TopCat.isInitialObj\_iff : IsInitialObj X ↔ IsEmpty X}：$\Rightarrow$ 作到 \texttt{ULift Empty} 的态射；$\Leftarrow$ 空空间到任意空间有唯一连续映射。
+ \item \texttt{AbsorbingInitial TopCat}：$X\otimes 0$ 的底空间同胚于 $X\times\emptyset$，故为空，故初始。
+\end{itemize}
+
+\paragraph{(ii) \texttt{PartOrd}。} Mathlib 此版本没有 \texttt{PartOrd} 的极限与幺半结构，这里自行构造：
+\begin{itemize}
+ \item \texttt{PartOrd.prodFan}、\texttt{PartOrd.prodFanIsLimit}：积偏序（逐点序）与两个投影构成极限锥（\texttt{BinaryFan.IsLimit.mk}）；终对象 \texttt{PUnit}（\texttt{isTerminalPUnit}）；初对象空偏序集 \texttt{EmptyPoset}（\texttt{ULift Empty} 带显式偏序，\texttt{isInitialEmpty}，因为 \texttt{PEmpty} 在此版本没有 \texttt{PartialOrder} 实例）。
+ \item \texttt{HasTerminal}、\texttt{HasInitial}、\texttt{HasBinaryProducts} 实例，再由 \texttt{monoidalOfHasFiniteProducts} 得幺半结构。
+ \item \texttt{PartOrd.orderIsoOfIso}：偏序集范畴的同构给出序同构；\texttt{PartOrd.tensorEquiv X Y : ↥(X ⊗ Y) ≃o ↥X × ↥Y}（由极限的唯一性同构）。
+ \item \texttt{PartOrd.isInitialObj\_iff}、\texttt{AbsorbingInitial PartOrd}：与空间的情形相同。
+\end{itemize}
+
+\paragraph{(iii) \texttt{SuperComplex R}。} \texttt{SuperComplex R := HomologicalComplex (ModuleCat.\{u\} R) (ComplexShape.up ℤ)}。
+\begin{itemize}
+ \item \textbf{宇宙障碍。} Mathlib 的 \texttt{HomologicalComplex.monoidalCategory} 要求复形指标类型 $I$ 与系数范畴的态射处于同一宇宙；$\mathbb Z:\mathrm{Type}$，而 \texttt{ModuleCat.\{u\} R} 的态射在 \texttt{Type u}，所以对 $u>0$ 不能直接用（直接尝试会报 \texttt{Category.\{0,u+1\} (ModuleCat R)} 合成失败）。
+ \item \textbf{做法。} 取指标 \texttt{ULift.\{u\} ℤ}：\texttt{ComplexShape.TensorSigns (up (ULift ℤ))} 实例 \texttt{SuperComplex.instTensorSigns} 取 $\varepsilon'(n)=(-1)^{n}$（\texttt{Int.negOnePow}），用 Mathlib 的 \texttt{HomologicalComplex.monoidalCategory} 得 \texttt{SuperComplex.Lift R} 的幺半结构；再用 \texttt{SuperComplex.reindexEquiv}（\texttt{toLiftFunctor}、\texttt{toIntFunctor} 构成的范畴等价，单位与余单位为恒等同构）和 \texttt{Monoidal.transport} 把它搬回 $\mathbb Z$ 指标的 \texttt{SuperComplex R}。因此 \texttt{SuperComplex R} 的定义与卡片要求一致，\texttt{K.X n} 对 \texttt{n : ℤ} 直接可用。
+ \item \textbf{Mathlib 所需的系数范畴实例。} \texttt{(curriedTensor (ModuleCat.\{u\} R)).Additive}（由 \texttt{MonoidalPreadditive.add\_whiskerRight} 得）与 \texttt{curriedTensor} 的 \texttt{obj X}、\texttt{flip.obj X} 保 $(u,u)$ 大小余极限（借 \texttt{tensorLeft X} 为左伴随，以及对称性 $X\otimes Y\cong Y\otimes X$）；这些在文件内是 \texttt{local instance}，不外泄。
+ \item \texttt{SuperComplex.Lift.whiskerLeft\_zero}、\texttt{zero\_whiskerRight}：$K\triangleleft 0=0$，$0\triangleright M=0$，对 \texttt{ιMapBifunctor} 逐个分量检验。由此 \texttt{isZero\_tensor\_right}、\texttt{isZero\_tensor\_left}：零复形与任意复形的张量积是零复形；再沿等价搬到 \texttt{SuperComplex R}。
+ \item \texttt{SuperComplex.isInitialObj\_iff R K : IsInitialObj K ↔ ∀ n : ℤ, Subsingleton (K.X n)}：复形是初对象 $\Leftrightarrow$ 是零对象 $\Leftrightarrow$ 每个分次是零模 $\Leftrightarrow$ 是平凡模（\texttt{isZero\_iff\_forall}、\texttt{ModuleCat.isZero\_iff\_subsingleton'}）。
+ \item \texttt{AbsorbingInitial (SuperComplex R)}：初对象是零对象，$K\otimes 0$、$0\otimes K$ 是零对象，故初始。
+\end{itemize}
+
+\section{Koszul 符号（Impl）}
+
+文件 \texttt{src/ImplicitAtlas/Impl/Full/FA/FModuleModels/Koszul.lean}。\emph{总复形的符号：}
+\begin{itemize}
+ \item \texttt{tensorSigns\_ε'}：$\varepsilon'(n)=(-1)^n$（\texttt{Int.negOnePow}），\texttt{rfl}；
+ \item \texttt{ε₁\_eq}：$\varepsilon_1(i_1,i_2)=1$；\texttt{ε₂\_eq}：$\varepsilon_2(i_1,i_2)=(-1)^{i_1}$；
+ \item \texttt{Lift.d₂\_eq}：在 $K\otimes L$ 的 $(i_1,i_2)$ 分量上，第二部分微分为
+ \[ \mathrm d_2 = (-1)^{i_1}\ \big(\mathrm{id}_{K^{i_1}}\otimes \mathrm d^{i_2}_L\big)\ ;\ \iota_{i_1,i_2'}, \]
+ 加上不带符号的 $\mathrm d_1=(\mathrm d_K\otimes\mathrm{id})\ ;\ \iota$（Mathlib 的 \texttt{mapBifunctor.d\_eq}：$\mathrm d=\mathrm d_1+\mathrm d_2$），即 $\mathrm d(x\otimes y)=\mathrm dx\otimes y+(-1)^{|x|}x\otimes\mathrm dy$。这就是论文所指的超张量积（带 Koszul 符号）。
+\end{itemize}
+
+\section{假设与边界}
+
+\begin{itemize}
+ \item 没有把待证结论放进结构字段，也没有更换对象；\texttt{SuperComplex}、\texttt{PartOrd} 的幺半结构都是具体构造。
+ \item 本卡不证明对称性（辫结构）；F 模的定义不需要它。若需要，在 \texttt{SuperComplex.Lift} 上有 Mathlib 的 \texttt{HomologicalComplex} 对称结构的可能，但本卡不涉及。
+ \item 本卡不涉及 F 模、态射、拉回、(7.1.6)、支撑等父卡 FA02 的其余合同（由其他子卡完成）。
+\end{itemize}
+
+\section{衔接}
+
+\begin{itemize}
+ \item 上游：\texttt{FlowFactorsCore}（\texttt{IsInitialObj}、\texttt{AbsorbingInitial}）。
+ \item 下游：FA02 的 F 模、态射与拉回把本文件中的三个范畴作为系数范畴 $\mathcal C$ 使用；\S 7.2 图册与 \S 7.4 映射柱用到它们的幺半结构与\texttt{isInitialObj\_iff}。
+\end{itemize}
+\end{document}

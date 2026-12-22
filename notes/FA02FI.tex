@@ -1,0 +1,40 @@
+\section{FA02FI: Identity in the block diagram}
+The check in \texttt{Targets.FA02FI} uses
+\texttt{FModule.byBlocks\_refl} from
+\texttt{ImplicitAtlas.Impl.Full.FA.FactorBlocks.Identity.Main}.
+We follow Pardon, \emph{An algebraic approach to virtual fundamental
+cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+pp.~53--54, Definitions 7.1.4 and 7.1.7, equations (7.1.3)--(7.1.7).
+
+\paragraph{One factor per block.}
+For the identity coarsening the two index embeddings are identities.
+The cuts therefore satisfy $p(j)=j$ for $0\leq j\leq m$.
+Every block of the given witness has one factor and vertex-chain length
+$a_{i+1}-a_i$, which equals the dimension of the target factor.
+Its codimension is zero, even if $a_{i+1}=a_i$.
+By \texttt{codim\_eq\_zero\_iff} the block is the trivial decomposition.
+Thus \texttt{compose\_top} identifies (7.1.6) on that block with
+$\lambda_{X_i}\colon \mathbf{1}\otimes X_i\to X_i$, after transporting
+the unique factor along \texttt{top\_factor}. Naturality of the left
+unitor makes this identification compatible with \texttt{block\_tensor}.
+
+\paragraph{Cancellation in the prefix.}
+Write $U$ for the left-associated prefix, with empty prefix $\mathbf{1}$.
+Splitting off a singleton $X$ and evaluating it gives
+\[
+ U\otimes X \xrightarrow{\rho_U^{-1}\otimes 1}
+ (U\otimes\mathbf{1})\otimes X
+ \xrightarrow{\alpha_{U,\mathbf{1},X}}
+ U\otimes(\mathbf{1}\otimes X)
+ \xrightarrow{1\otimes\lambda_X} U\otimes X .
+\]
+The triangle identity reduces the last two arrows to $\rho_U\otimes 1$.
+In \texttt{TensorBlocks.group\_singletons} we apply this calculation
+inductively. Functoriality of tensor product first combines the prefix
+regrouping and the evaluations on its blocks. The induction hypothesis
+reduces that composite to equality transport. Only the displayed
+calculation remains. At $m$ the resulting transport cancels the
+initial \texttt{prefix\_end} and \texttt{cut\_end} reindexing.
+This proves the identity law for every block witness in the diagram
+of (7.1.7), without strictness, symmetry or cancellation of an
+F-module operation. The composition law is a separate obligation.

@@ -1,0 +1,49 @@
+\section*{VO02B: relative virtual orientation coefficients}
+\texttt{Targets.VO02B} uses
+\texttt{ImplicitAtlas.Specs.Full.GA.RelativeExtension}.
+We follow Pardon, arXiv:1309.2370v6, Definition 4.1.3 (p.~35),
+(4.4.2) and Remark 4.4.1 (p.~39), and the manifold model of
+Definition A.6.2, (A.6.1)--(A.6.3) (p.~126).
+
+For every compact Hausdorff $X$, atlas $A$ with virtual dimension $d$
+and label type $\iota$ with decidable equality, set $B=A.\mathrm{boundary}$.
+The atlas gives closedness of $B$, so \texttt{interiorOpens} is
+$U=X\setminus B$. The maps \texttt{interiorInclusion} and
+\texttt{boundaryInclusion} are $j:U\hookrightarrow X$ and $i:B\hookrightarrow X$.
+For any commutative ring $R$ and orientation system $O$ over $X$,
+\texttt{interiorOpen} is $j^*O$ and \texttt{relativeOpen} is
+$L=j_!j^*O$. We use the sheafified inverse image and the neighborhood
+vanishing submodule of the ordinary direct image (HA, Definition A.3.5).
+The restriction and extension sheaf lemmas give \texttt{relativeOpen\_sheaf}.
+These constructions accept $O$ as a variable. Existence and the chart
+identifications are separate obligations of VO02A and VO01.
+
+For a morphism $\varphi:L\to O$, \texttt{RelativeOpenSections} asserts
+for each open $V$ that the image of $L(V)$ under $\varphi$ followed by
+taking germs is exactly the set of families $(s_x\in O_x)_{x\in V}$
+locally represented by sections of $O$ and zero on $B\cap V$.
+For each compact $K$, \texttt{RelativeCompactSections} uses the same
+criterion on $K$ with source $\varinjlim_{V\supseteq K}L(V)$
+over open neighborhoods (A.1.6). The map \texttt{relativeCompactGerms}
+applies \texttt{aroundStalkMap} along $K$ then \texttt{aroundRes}
+to each singleton. Both predicates specify both inclusions of the image.
+
+For any orientation system $O_B$ on $B$ and map $\psi:O\to i_*O_B$,
+\texttt{RelativeStalkExact} asks at every $x\in X$ for
+\[
+  0\longrightarrow L_x\xrightarrow{\varphi_x}O_x
+   \xrightarrow{\psi_x}(i_*O_B)_x\longrightarrow 0
+\]
+to be exact. No surjectivity on arbitrary open sections is required.
+If $x\in B$, every representative of a germ of $L$ vanishes after
+restriction to a smaller neighborhood by the defining condition of $j_!$.
+If $x\notin B$, intersecting any neighborhood with $U$ gives empty
+inverse image in $B$, where the empty sheaf cover forces the only
+section to be zero. In each case the colimit identity equals zero by
+testing on all structure arrows. Thus $L_x=0$ on $B$ and
+$(i_*O_B)_x=0$ off $B$. Under stalk exactness, the first fact makes
+$\psi_x$ bijective on $B$, and the second makes $\psi_x=0$ and
+$\varphi_x$ bijective off $B$. In particular the interior relative
+stalk retains the ordinary orientation line. VO02C and VO02D must
+still specify and construct the maps with their chart and normal-line
+compatibilities, and prove the section and exactness predicates.

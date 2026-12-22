@@ -1,0 +1,75 @@
+\section*{VA03P: the full-space relative obstruction projection in two coordinates}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, v6, pp.~34--37, Definitions 4.2.5--4.2.7,
+equations (4.2.7), (4.2.8), (4.2.12), footnote~17, and Appendix~A.7.2,
+equation~(A.7.1). Only $X$ rel $\partial$ is treated. The declarations checked by
+\texttt{Targets.VA03P} are \texttt{ImplicitAtlas.Full.VA.virtualPush\_vertex},
+\texttt{virtualPush\_positive} and \texttt{raw\_edge\_defect}.
+
+Fix a finite atlas $A$, a commutative ring $R$ in which every $\#\Gamma_i$ is a
+unit (\texttt{GA.UnitsAt}), and write $\Gamma_I$ for the product group of $I$,
+$w(J,J')=(\#\Gamma_{J\setminus J'})^{-1}$ for $J'\subseteq J$, and
+$\pi_{IJ}$ for (4.2.7) on the partial complex at $[I,J]$
+(\texttt{partialPush A R I J}, with the index shift $d+q\mapsto q$).
+
+\paragraph{The source text and the coordinate issue.}
+Definition~4.2.6 takes the hocolim of the partial complexes with structure maps
+$w(J,J')$ times (4.2.8), and states that (4.2.12) is given by (4.2.7) on the
+$p=0$ part and is zero on the rest. The transfers (4.2.8) preserve the original
+projection (VA02, \texttt{relTransfer\_partialPush\_f}). Hence on a strict edge
+$I<J$ (A.7.1: the face forgetting $I$ lands in $J$, the face forgetting $J$
+lands in $I$ and carries $w(J,I)=1/\#\Gamma_{J\setminus I}$), applying the
+unweighted projections literally gives
+\[
+  \pi_{JJ}(t_J x)-\pi_{II}\bigl(w(J,I)\,t_I x\bigr)=(1-w(J,I))\,\pi_{IJ}x .
+\]
+This is \texttt{raw\_edge\_defect}. It vanishes exactly when
+$(\#\Gamma_{J\setminus I}-1)\,\pi_{IJ}x=0$
+(\texttt{raw\_edge\_defect\_eq\_zero\_iff}), in particular when
+$\#\Gamma_{J\setminus I}=1$; it does not vanish in general. Therefore the literal
+formula, read on the weighted diagram, is \emph{not} claimed to be a chain map.
+This is a difference between the printed text and the coordinate
+interpretation used here; no statement is made beyond it.
+
+\paragraph{Unweighted coordinates.}
+\texttt{toRawHom} multiplies the interval $[I,J]$ by $w(J,\emptyset)=1/\#\Gamma_J$
+and is a map of homotopy diagrams from \texttt{relDiagram} to the unweighted
+\texttt{rawRelDiagram}, because
+$w(J,J')\,w(J',\emptyset)=w(J,\emptyset)$. Its inverse \texttt{ofRawHom}
+multiplies by $\#\Gamma_J$, using $w(J,J')\#\Gamma_J=\#\Gamma_{J'}$
+(\texttt{weight\_mul\_card}). Both composites are identities
+(\texttt{toRawHom\_comp\_ofRawHom}, \texttt{ofRawHom\_comp\_toRawHom}), the
+factor at $J=\emptyset$ is $1$ (\texttt{toRawHom\_app\_empty}), and the induced
+isomorphism of hocolims is \texttt{weightedRawIso}.
+
+\paragraph{The projection in the unweighted diagram.}
+\texttt{rawPush} is (4.2.7) on column $p=0$ and zero on columns $p\ge 1$, read
+literally as on p.~36. It is a chain map (\texttt{rawPush\_comm}):
+\begin{itemize}
+\item on a vertex, the total differential is the internal differential
+  (\texttt{flagD\_zero\_in}) and $\pi_{II}$ is a chain map;
+\item on a strict edge, the map vanishes on the source, the vertical part stays
+  in column $1$, and the horizontal part is the difference of the two faces;
+  by \texttt{rawPush\_face} each face has projection $\pi_{IJ}$, so the two
+  cancel;
+\item for $p\ge 2$ both sides are zero.
+\end{itemize}
+
+\paragraph{The locked components.}
+\texttt{virtualPush} is \texttt{rawPush} composed with \texttt{weightedRawIso}.
+Consequently it is a chain map by construction, its value on the vertex $I$ is
+$w(I,\emptyset)\,\pi_{II}$ (\texttt{virtualPush\_vertex}), equivalently the
+vertex inclusion scaled by $\#\Gamma_I$ recovers $\pi_{II}$
+(\texttt{virtualPush\_scaled\_vertex}), and it is zero on every positive column
+(\texttt{virtualPush\_positive}). The first-order cancellation in the weighted
+coordinates, $w(J,\emptyset)\pi(t_Jx)-w(I,\emptyset)\pi(w(J,I)t_Ix)=0$, is
+\texttt{weighted\_edge\_cancel}.
+
+\paragraph{Proved and deferred.}
+Proved: the two coordinate systems and their isomorphism, the chain map
+\texttt{virtualPush} on $X$ rel $\partial$, its vertex and higher-column values,
+the exact defect of the literal formula and its vanishing criterion. Not proved
+and not claimed here: any statement about the absolute complex or a proper
+compact subset $K$, the extension under adjoining obstructions (4.2.14), purity
+or comparison isomorphisms (Lemma~4.3.1 onward), and the virtual fundamental
+class functional.

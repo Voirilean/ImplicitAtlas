@@ -1,0 +1,82 @@
+\section*{EL05GE. A fixed-parameter pair of Floer operators}
+The target \texttt{Targets.EL05GE} checks the declarations
+\texttt{IsThickenedFloerPair} and \texttt{FloerThickeningAnalysis}
+in \texttt{ImplicitAtlas.Specs.Full.EL.FloerThickeningDerivative}.
+The source is Pardon, arXiv:1309.2370v6, pp.~168--170,
+174--175 and 194, especially (C.1.5--7), Lemma C.5.1 and
+(C.13.10--11). This is a specification with algebraic lemmas.
+
+\paragraph{Fixed data.}
+Work in charts on the normalization at fixed $\alpha,w,y,\ell$.
+Use the finite-dimensional total $E=E_I$ and the total real tensor
+$\lambda$ obtained by summing the pulled-back $\lambda_\beta$ of
+C.1.4. Its independent slots are the transverse marks, the point on
+the branch and the target coordinate. It is linear in $e\in E$.
+The chart data specify its germ directly. Construction of the universal
+curve pullbacks is outside this comparison. The tensor vanishes in an
+open neck region containing the collars and the two branches of each
+specified node, locally uniformly in the mark slots, for every target
+point in the chart. On the attached ends the three corrections are zero.
+The EL04 source frames are the actual target coordinate differentials.
+Time is lifted in turns, modulo one on overlaps. There is no rescaling of
+the axial coordinate or its weight. For the two-ended presentation use
+$q,H_0$ at the negative end and $p,H_1$ at the positive end, hence
+$(p,q)$ before $(q,r)$ in (C.13.5).
+
+The simplex is tame throughout. Its vertex structures are compatible,
+and the Hamiltonian and complex structure on main collars agree with
+vertex data. In the interior we use a chosen smooth $J$-linear connection
+with the Christoffel change law along the graph. At compatible parameters
+one can use the corrected Levi-Civita convention of p.~194.
+Tameness alone does not turn $\omega(-,J-)$ into a symmetric metric.
+The comparison never needs the nonlinear equation or regularity of the
+point as a solution. The principal term retains the covariant derivative,
+torsion and Hamiltonian derivative. As in the unthickened module,
+the printed coefficient $2$ and the trajectory convention $-1$ are
+distinct choices. The weak graph bridge concerns the latter.
+
+\paragraph{The three variations.}
+Write $G=(u,t,\ell)$ in local coordinates and $N_i$ for two local
+defining equations of the slice. If $A_i=d(N_i\circ G)_{x_i}$ is
+invertible, the displacement equation is
+$A_i h+dN_i(\xi(x_i),0,0)=0$.
+By injectivity, $h=-\mathrm{proj}_i\xi(x_i)$
+(\texttt{ChartData.displacement}). In particular the time and simplex
+coordinates vary along a displaced mark, while the input variation has
+zero components there. For a real tensor $U$ take the value of its
+$(0,1)$-projection on the first axis of a holomorphic coordinate frame,
+$P(U)=(U_0+JU_1)/2$. Apply $P$ to the entire sum. Its linearity gives
+\[
+ D(c,\xi)-D_{\rm hol}(c,\xi)
+ = P\left(\sum_i d_{x_i}\lambda(e_0)
+   [-\mathrm{proj}_i\xi(x_i)]
+   +\nabla^{M}_{\xi}\lambda(e_0)+\lambda(c)\right).
+\]
+Here the middle summand has columns $d_M\lambda_j(e_0)\xi+
+\Gamma(\xi,\lambda_j(e_0))$. The lemma
+\texttt{ChartData.split\_total} identifies this formula on jets with
+EL04's unthickened operator, a smooth natural matrix multiplier $Z$
+vanishing on the collars, and \texttt{LinearizedDatum.finiteTerms}.
+
+\paragraph{Operators and remaining obligations.}
+In a simultaneous EL04 realization, evaluation uses continuous
+representatives. Node matching and the $D,H$ tangencies constrain only
+the source $W$. With no such conditions \texttt{smooth\_source} identifies
+it with the full vector-field space. Both maps have source $E\times W$
+and the same weighted form target, of orders $k$ and $k-1$ respectively.
+The first endpoint kills $E$. The path is
+$D_{\rm hol}+t(D-D_{\rm hol})$. Its continuity, endpoints and exact
+difference are proved. On matching smooth trajectory presentations
+\texttt{weakGraph} transfers the unthickened output to the graph of
+\texttt{FloerDerivative} conditional on its weak comparison statement.
+
+The closed proposition includes that weak comparison as an obligation.
+For every EL04 datum, legal chart presentation, admissible order and
+weights and finite system of matching nodes it asks for a realization.
+For every such realization it asks for finite rank of the evaluated
+terms, compactness of the specified spatial multiplier and total
+difference, Fredholmness and index equality along the path, and the
+index contribution $\dim_{\mathbb R}E$. These assertions remain to be
+proved. No general compactness of arbitrary perturbations, surjectivity,
+orientation transport or gluing is concluded. Orientation gluing belongs
+to AN08.

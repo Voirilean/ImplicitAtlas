@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newcommand{\bd}{\partial}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\E}{E}
+\newcommand{\boundaryAtlas}{\partial A}
+\title{VO02DTRNM: Restricting the normal model to the boundary\\
+  \small (Pardon, \texttt{arXiv:1309.2370v6}, \S3.2 Lemmas 3.2.1--3, Definition 4.1.3 p.~35)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Declarations}
+\begin{itemize}
+  \item Target: \texttt{Targets.VO02DTRNM} --- \texttt{restrictEdgeModel} (verbatim signature, unlocked hypotheses only).
+  \item \texttt{ImplicitAtlas.Full.GA.Impl.BoundaryExact.restrictEdgeChart} (definition),
+    \texttt{restrictEdgeChart\_apply}, \texttt{restrictEdgeChart\_source} (characteristic lemmas, both \texttt{rfl}/\texttt{Iff.rfl}),
+    \texttt{restrictEdgeModel} (the target statement).
+\end{itemize}
+
+\section*{Setting}
+Let $A$ be a compact $T_2$ atlas of dimension $d$ on $X$, $h : \BoundaryRestrictionValid A$, and
+$\boundaryAtlas := \boundaryAtlas A h$ the boundary atlas of dimension $d-1$ (\texttt{Specs/Full/GA/BoundaryRestriction}).
+Fix $I \subseteq J$, a footprint $r : \Foot(\boundaryAtlas.\mathrm{transitions}\ I\ J\ z\ y)$ and an ambient normal model
+$c : \NormalModel A\ I\ J\ \langle y, \_\rangle\ \langle z, \_\rangle$ (\texttt{Specs/Full/GA/RelativeExtension}):
+$c$ carries a chart $c.\mathrm{chart}$, an edge chart
+\[
+  c.\mathrm{edge} : \bd X_J^{\reg} \longrightarrow \bd X_I^{\reg} \times \E_{J\setminus I},
+\]
+a local projection, and compatibility axioms $c.\mathrm{edgeEq}$ (on the edge source, $c.\mathrm{chart} = c.\mathrm{edge}$),
+$c.\mathrm{atPoint}$, $c.\mathrm{edgeSource}$, $c.\mathrm{normal}$, $c.\mathrm{slice}$.
+
+The boundary atlas has the same footprint space as $A$ but \emph{empty} boundary:
+$\boundaryAtlas.\mathrm{charts}.\mathrm{bd}\ K = \varnothing$ for every $K$ (\texttt{rfl}),
+so $(\boundaryAtlas).\Regular K \simeq \bd X_K^{\reg}$ through the swapping homeomorphism
+$\mathrm{edgeSwap}\ K : \bd X_K^{\reg} \simeq (\boundaryAtlas).\Regular K$ (\texttt{Impl/Full/GA/BoundaryExact/EdgeOrbit}).
+
+\section*{Construction}
+The chart of the restricted model is the conjugate of $c.\mathrm{edge}$:
+\[
+  \mathrm{restrictEdgeChart}\ c
+  := \bigl((\mathrm{edgeSwap}\ J)^{-1} \circ c.\mathrm{edge}\bigr) \circ \bigl(\mathrm{edgeSwap}\ I \times \mathrm{id}_{\E_{J\setminus I}}\bigr)^{-1},
+\]
+i.e.\ $\mathrm{restrictEdgeChart}\ c\ w = (\mathrm{edgeSwap}\ I\ (c.\mathrm{edge}((\mathrm{edgeSwap}\ J)^{-1} w)).1,\ (c.\mathrm{edge}((\mathrm{edgeSwap}\ J)^{-1} w)).2)$
+(\texttt{restrictEdgeChart\_apply} is \texttt{rfl}), with source
+$\{w \mid (\mathrm{edgeSwap}\ J)^{-1} w \in c.\mathrm{edge}.\mathrm{source}\}$ (\texttt{restrictEdgeChart\_source}).
+
+\begin{lemma}[\texttt{restrictEdgeModel}; Pardon 3.2.1--3, Def.~4.1.3]
+There exists $\mathrm{cb} : \NormalModel \boundaryAtlas\ I\ J\ y\ z$ with
+$\mathrm{cb}.\mathrm{chart} = \mathrm{restrictEdgeChart}\ c$, in particular
+\[
+  w \in c.\mathrm{edge}.\mathrm{source} \iff \mathrm{edgeSwap}\ J\ w \in \mathrm{cb}.\mathrm{chart}.\mathrm{source},
+  \qquad
+  \mathrm{cb}.\mathrm{chart}(\mathrm{edgeSwap}\ J\ w) = (\mathrm{edgeSwap}\ I\ (c.\mathrm{edge}\ w).1,\ (c.\mathrm{edge}\ w).2).
+\]
+Only existence of the model and the stated square are asserted; no global product decomposition is produced.
+\end{lemma}
+
+\begin{proof}
+Verification of each field of \texttt{NormalModel} for the boundary atlas.
+\begin{itemize}
+  \item \textbf{projection}: the local projection at $z$ is the lift $(\boundaryAtlas).\mathrm{lifts}\ I\ J\ hIJ\ z\ y\ r$ that the boundary atlas supplies over its own footprint (its second component is a \texttt{LocalProjection} of dimension $d-1$).
+  \item \textbf{atSource / atPoint}: $z \in c.\mathrm{edge}.\mathrm{source}$ because $(\mathrm{edgeSwap}\ J)^{-1} z$ lies in the regular locus and $c.\mathrm{atSource}$ holds; applying $c.\mathrm{edgeEq}$ there and then $c.\mathrm{atPoint}$ gives
+        $c.\mathrm{edge}((\mathrm{edgeSwap}\ J)^{-1} z) = c.\mathrm{chart}(\ldots) = (\langle y,\_\rangle, 0)$, so $\mathrm{cb}.\mathrm{chart}\ z = (\mathrm{edgeSwap}\ I\ \langle y,\_\rangle, 0) = (y, 0)$.
+  \item \textbf{normal}: for $w$ in the chart source, $c.\mathrm{normal}$ at $(\mathrm{edgeSwap}\ J)^{-1} w$ says that the added coordinate of $c.\mathrm{chart}$ equals $\mathrm{added}\ I\ J\ ((\mathrm{edgeSwap}\ J)^{-1} w)$; transport along $c.\mathrm{edgeEq}$ to the second component of $\mathrm{cb}.\mathrm{chart}\ w$.
+  \item \textbf{slice}: if the added coordinate vanishes, $c.\mathrm{slice}$ puts the first component of $c.\mathrm{chart}$ in the footprint $\bd X_I$; via $c.\mathrm{edgeEq}$ this is the first component of $\mathrm{cb}.\mathrm{chart}\ w$, and \texttt{foot\_boundary\_iff} transfers it to the boundary atlas footprint.
+  \item \textbf{boundary}: $\bd(\boundaryAtlas).\mathrm{bd} = \varnothing = \varnothing$, trivially.
+  \item \textbf{edge, edgeSource, edgeTarget, edgeEq}: the second layer of $\boundaryAtlas$ is the empty partial homeomorphism $\varnothing \to \varnothing$ between the (empty) regular boundaries of the boundary atlas; the instance $\IsEmpty((\boundaryAtlas).\BoundaryRegular\ K)$ comes from $\boundaryAtlas.\mathrm{charts}.\mathrm{bd}\ K = \varnothing$. The remaining edge axioms are vacuous by emptiness.
+\end{itemize}
+The two statements of the square follow from \texttt{restrictEdgeChart\_source} and \texttt{restrictEdgeChart\_apply} together with $(\mathrm{edgeSwap}\ J)^{-1}(\mathrm{edgeSwap}\ J\ w) = w$ (\texttt{Homeomorph.symm\_apply\_apply}).
+\end{proof}
+
+\section*{Notes on the formalisation}
+\begin{itemize}
+  \item $(\boundaryAtlas).\Regular I$ and $\bd X_I^{\reg}$ are \emph{not} definitionally equal; all transfers go through $\mathrm{edgeSwap}$ explicitly.
+  \item The empty partial homeomorphism is built directly as a \texttt{PartialEquiv} with $\varnothing$ source/target; every function field eliminates the (empty) domain via \texttt{False.elim (IsEmpty.false \ldots)}.
+  \item No \texttt{sorry}/\texttt{axiom}; the axiom audit over the whole project passes.
+\end{itemize}
+
+\end{document}

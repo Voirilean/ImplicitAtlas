@@ -1,0 +1,47 @@
+\section*{D05. Rational relative chains and maps of pairs}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370, Remark 4.2.2
+(p.~35) and \S 2.3.4, (2.3.12)--(2.3.16) (pp.~22--23).
+
+\paragraph{Convention.}
+Write $C$ for the ordinary nonnegative rational singular simplicial chain
+functor \texttt{VFC.chainsQ}. For a subspace $i_A\colon A\hookrightarrow X$
+take the cokernel in chain complexes
+\[
+ C(A)\xrightarrow{C(i_A)} C(X)\xrightarrow{\pi_A} C(X,A).
+\]
+Thus in degree $n$ one quotients by chains coming from $A$. For support on
+$Z$ one takes $A=X\setminus Z$. This construction requires neither closedness
+of $A$ nor compactness of $X$. Extension by zero in negative degrees and
+integer reindexing for the virtual cochain complex are subsequent operations.
+
+\paragraph{Descent.}
+For a continuous $f\colon X\to Y$ with $f(A)\subseteq B$, the restriction
+$g\colon A\to B$ is continuous in the subspace topologies. Since
+$f i_A=i_B g$, functoriality gives
+\[
+ \pi_B C(f) C(i_A)=\pi_B C(i_B) C(g)=0 .
+\]
+The cokernel therefore yields a unique chain map $\bar f$ satisfying
+$\bar f\pi_A=\pi_B C(f)$. The projection $\pi_A$ is epic, so the same square,
+applied twice, identifies a composite of relative maps with the map of the
+composite.
+
+\paragraph{Endpoints.}
+For the endpoint embeddings $j$ at $t=1$ and $t=0$ in (2.3.14)--(2.3.15)
+let $p$ be the obstruction projection of the deformation space. The
+subspaces divided out are $\{p j\ne 0\}$ and $\{p\ne 0\}$, respectively
+in the source and target of $j$. Applying the square to $j$ and $p$ gives
+$\bar p\,\bar j=\overline{p j}$. The same argument works for the exterior
+legs (2.3.13) and (2.3.16), allowing opposite signs at each endpoint in
+(2.3.12). The mapping cone is outside this construction.
+
+\paragraph{Lean correspondence.}
+In \texttt{ImplicitAtlas.Specs.RelativeChains}, \texttt{relativeInclusion},
+\texttt{relativeChains}, and \texttt{relative}$\pi$ give the three definitions
+checked in \texttt{Targets.D05} by
+\texttt{verify\_d05\_inclusion}, \texttt{verify\_d05\_complex}, and
+\texttt{verify\_d05\_projection}. The construction \texttt{relativeMap}
+uses cokernel descent, and \texttt{relativeMap\_comm} supplies
+\texttt{verify\_d05\_naturality}. The instance
+\texttt{relative}$\pi$\texttt{\_epi} exposes cancellation by the projection.

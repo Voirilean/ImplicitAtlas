@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{P03BA: definitions for the merge step of Pardon A.4.14}
+
+\textbf{Source.} Pardon, arXiv:1309.2370, Prop.\ A.4.14 (p.~122), inductive step: merging the first two
+pieces $K_0,K_1$ of a finite compact cover $D=(K_0,\dots,K_{n+1})$.
+
+\paragraph{Cover and index map.}
+\texttt{mergeFun n} sends $0,1\mapsto 0$ and $j+2\mapsto j+1$; it is monotone, hence has no inversions
+and the refinement sign \texttt{refineSign} is $1$ on every simplex.
+\texttt{mergedCover D} has pieces $K_0\cup K_1,K_2,\dots,K_{n+1}$; \texttt{mergedCover\_refines}
+shows $(\texttt{mergedCover}\;D)$ is refined by $D$ along \texttt{mergeFun}.
+
+\paragraph{Levels and filtration.}
+For a coarse simplex $S\subseteq\{0,\dots,n\}$ put
+$\lambda(S)=2\,\#\{j\in S: j\ge 1\}+[0\in S]$, for a fine simplex $T\subseteq\{0,\dots,n+1\}$
+put $\lambda'(T)=2\,\#\{j\in T:j\ge 2\}+[T\cap\{0,1\}\neq\emptyset]$.
+Adding a vertex to a simplex never lowers the level, vertical differentials do not move the
+simplex, and (when \texttt{mergeFun} is injective on $T$) $\lambda(f(T))=\lambda'(T)$.
+\texttt{coarseFil}/\texttt{fineFil} are the submodules of cochains vanishing on all simplices of
+level $<k$; they correspond to the filtration ``by the number of unmerged indices'' of the proof
+on p.~122, refined so that the identity pieces (even levels) and the Mayer--Vietoris pieces
+(odd levels) are separate graded pieces.
+\texttt{GradedStep} is the elementwise statement that the graded piece of the cone of the
+refinement map at level $k$ is acyclic (modulo level $k+1$); it is proved for even $k$
+(identity pieces) and odd $k$ (hypothesis \texttt{mvDescent}) in the sibling cards, and combined
+by the generic filtered-cone lemma.
+
+All definitions are in \texttt{Merged/Defs.lean}; the lemmas \texttt{mem\_coarseFil},
+\texttt{mem\_fineFil} are \texttt{Iff.rfl}, and \texttt{mem\_coarseFil\_zero},
+\texttt{mem\_fineFil\_zero} express $\mathrm{Fil}^0=\top$.
+\end{document}

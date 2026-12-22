@@ -1,0 +1,63 @@
+\section*{AN05: pregluing and normalized inverses}
+Reference: J.~Pardon, arXiv:1309.2370v6, pp.~146--152 and 176--183.
+The module \texttt{ImplicitAtlas.Specs.Full.AN.NeumannCorrection} uses
+\texttt{BasedSection} (AN04), in particular the derivative of the weighted
+local section at zero. The two definitional tests in \texttt{Targets.AN05}
+are \texttt{correctedValue} and \texttt{normalizedInverse}.
+
+\paragraph{Base point.}
+Take the smooth core of the original curve, away from ends and nodes.
+With tangent frames at the selected points, \texttt{siteEvaluation}
+is the product of the quotients of evaluation by $V_i$ and the coefficient
+map modulo $E''\subset E'\subset E$. The existence of suitable sites
+(\texttt{EvaluationChoice}) under joint regularity is the geometric issue
+in (B.7.3) and (C.7.3), using unique continuation or shrinking the ends.
+Given the sites, the map $(D_0,L_0)$ is bijective: lift the first component
+and correct the second by an element of $K=\ker D_0$. Injectivity follows
+from injectivity on $K$. The Banach isomorphism theorem gives a bounded
+inverse. Its restriction to pairs $(y,0)$ is $Q_0$ with image $\ker L_0$.
+The perturbation component lies in $E''$, hence in $E'$.
+
+\paragraph{Moving fibers.}
+Use the weighted source with the applicable tangency constraints and
+coefficients, and the subspace of forms of type $(0,1)$.
+\texttt{GluingFiber.Represents} expresses the trace and linearization
+compatibility with the ambient AN04 map. In the formulas below the
+parameter filter is the neighborhood filter of zero within the permitted
+parameters, including the strata with forced breaks. The order, admissible
+weights, metrics, ends, and cutoffs are fixed.
+With $6S_i=-\log|\alpha_i|$ for opened nodes, the rates in
+(B.6.1), (B.6.3), (C.6.5), (C.6.7) are
+\[
+ r_B=|y|+\sum_{\alpha_i\ne0} e^{-(1-\delta)S_i},
+ \qquad r_C=|\alpha|^\epsilon+|w|+|y|,\quad\epsilon>0.
+\]
+Here $w$ uses the fixed local coordinates of C.6. The bounds to prove are
+$\|F_p(0)\|\le Cr$ and $\|D_p\kappa_\alpha\|\le Cr\|\kappa\|$
+for all $\kappa\in K$, with one neighborhood and one constant.
+Kernel pregluing uses AN02 and AN04, not the longer cutoff used below.
+
+\paragraph{Transport and correction.}
+In (B.7.7) the incoming path cuts at $3S$ with a complementary cutoff,
+transports back and pulls forms back by $I_y$. In (C.7.8) first convert
+the target complex type, also on the core, then apply the inverse tensor
+type change and parallel transport. The outgoing path transports, keeping
+the coefficient, and glues between $2S$ and $4S$, subtracting the node value
+before blending on bubble necks. On main necks that value is zero, the
+second end uses $s'=s-6S$, and its outward length is $-s'$.
+The trace requirements in \texttt{GluingRealization} specify the two
+bounded paths in frames. Constructing their geometric realizations on
+weighted spaces and proving the uniform estimates remain obligations.
+Writing these paths as $B,G$, the operator is $T=GQ_0B$.
+Preservation of evaluation on the core gives $L_pT=0$.
+The bounds of Propositions B.7.7 and C.7.5, in particular
+$\|T\|\le C$ and $\|1-D_pT\|\to0$, remain to be proved for this family.
+
+For $R=1-D_pT$, operator norm convergence of $\sum_n R^n$ is required by
+\texttt{correctedOperator}. Evaluation of this sum agrees with the pointwise
+iterate expression. When $\|R\|<1$, telescoping gives
+$(1-R)\sum_n R^n=1$ and thus $D_p Q=1$ for $Q=T\sum_n R^n$.
+The image stays in $\ker L_p$. Eventually $\|R\|\le1/2$, so the sum
+has norm at most two and $\|Q\|\le2C$. This conditional implication
+(\texttt{corrected\_of\_approximate}) proves the operator step of
+B.7.9 and C.7.7 in \texttt{Impl.Full.AN.NeumannCorrection.Uniform} for use in AN06.

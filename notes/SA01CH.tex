@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{SA01CH: signed pullback along an arbitrary index map commutes with the \v{C}ech horizontal differential}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves} (arXiv:1309.2370v6): Remark~A.4.1 and footnote~42 (p.~119); Definitions
+A.9.2--A.9.4 (pp.~130--131), formulas (A.9.1)--(A.9.2) (the \v{C}ech horizontal differential and
+the pullback of a \v{C}ech datum along an arbitrary map of index sets).
+
+\section*{Statement (Lean: \texttt{ImplicitAtlas.Full.SA.PullDatum.column\_horizontal})}
+Let $g\colon I\to J$ be an arbitrary map of linearly ordered index types, $R$ an arbitrary commutative
+ring, $A$ a face system on $I$, $B$ a face system on $J$ and $D$ a pull datum (maps
+$D_S\colon B(gS)\to A(S)$, natural in $S\subseteq T$).  Let $g^{*}$ be the signed pullback
+$(g^{*}x)_S=(-1)^{\operatorname{inv}(g,S)}D_S(x_{gS})$ if $|gS|=p+1$ and $0$ otherwise.  Then
+$$ g^{*}\,\delta^{B}_h x \;=\; \delta^{A}_h\, g^{*}x \qquad (x\in B\text{-column } p),$$
+where $\delta_h$ is the horizontal \v{C}ech differential, $(\delta_h x)_T=\sum_{a\in T}
+(-1)^{\#\{b\in T\,:\,b<a\}}\,\rho_{T\setminus a,T}\,x_{T\setminus a}$.
+No monotonicity or injectivity of $g$, no finiteness of $I,J$ and no invertibility of $2$ is used.
+
+\section*{Dependencies}
+SA01CF (\texttt{PullColumns}: the signed pullback map \texttt{PullDatum.column}), SA01CV
+(\texttt{PullFaces}: the integer sign identity \texttt{pullSign\_face}); also
+\texttt{PullOrientation} (\texttt{pullSign}, \texttt{PullDatum}) and \texttt{FaceColumns}
+(\texttt{FaceSystem.horizontal}, \texttt{faceSign}).
+
+\section*{Proof}
+Fix $T$ with $|T|=p+2$ and write $gT$ for its image.
+
+\emph{Atoms.} For $S\subseteq gT$ with $|S|=p+1$ put
+$\alpha_S:=D_T\bigl(\rho^{B}_{S,gT}\,x_S\bigr)\in A(T)$, and $\alpha_S:=0$ otherwise
+(\texttt{pullAtom}).
+
+\emph{Left side of the face identity (\texttt{face\_left}).}  For $U\subseteq T$,
+$|U|=p+1$ and $c\in\mathbb Z$: if $|gU|=p+1$, naturality of $D$ gives
+$\rho^{A}_{U,T}D_U(x_{gU})=D_T(\rho^{B}_{gU,gT}x_{gU})=\alpha_{gU}$, so
+$c\,\rho^{A}_{U,T}(g^{*}x)_U=c(-1)^{\operatorname{inv}(g,U)}\alpha_{gU}$; if $|gU|<p+1$ both sides are
+zero.  Hence
+$$c\,\rho^{A}_{U,T}(g^{*}x)_U=\sum_{S\in\binom{gT}{p+1}}\bigl[gU=S\bigr]\,c\,(-1)^{\operatorname{inv}(g,U)}\alpha_S .$$
+
+\emph{Right side (\texttt{face\_right}).} If $|gT|=p+2$, then
+$D_T((\delta_h^{B}x)_{gT})=\sum_{b\in gT}(-1)^{\#\{c\in gT:c<b\}}D_T(\rho^B_{gT\setminus b,gT}x_{gT\setminus b})
+=\sum_{S}\bigl(\sum_{b\in gT}[gT\setminus b=S]\,\operatorname{sgn}(gT,b)\bigr)\alpha_S .$
+
+\emph{Coefficients.}  Summing the left identity over the faces $a\in T$ and exchanging the
+two sums, $(\delta_h^{A}g^{*}x)_T=\sum_S\bigl(\sum_{a\in T}[g(T\setminus a)=S]\operatorname{sgn}(T,a)
+(-1)^{\operatorname{inv}(g,T\setminus a)}\bigr)\alpha_S$.  By \texttt{pullSign\_face} (a statement in
+$\mathbb Z$, proved in SA01CV) this coefficient equals
+$\sum_{b\in gT}[gT\setminus b=S]\,(-1)^{\operatorname{inv}(g,T)}\operatorname{sgn}(gT,b)$ if
+$|gT|=|T|$, and $0$ otherwise.  If $|gT|=p+2$, this is $(-1)^{\operatorname{inv}(g,T)}$ times the right-hand
+coefficient, i.e.\ $(g^{*}\delta_h^{B}x)_T=(\delta_h^{A}g^{*}x)_T$; if $|gT|\neq p+2$ the coefficient vanishes and
+also $(g^{*}\delta_h^{B}x)_T=0$ by definition of $g^*$.
+
+\emph{Signs over an arbitrary ring.}  The sign $(-1)^n\in R$ acts on any $R$-module as the integer sign
+$(-1)^n\in\mathbb Z$ (\texttt{neg\_one\_pow\_smul}, \texttt{faceSign\_smul}); therefore all counting
+is performed in $\mathbb Z$ and no hypothesis on $R$ is needed.  The grouping of the sums by the value of the
+image face is \texttt{sum\_fiber\_int}.
+
+\section*{Lean declarations}
+\texttt{neg\_one\_pow\_smul}, \texttt{faceSign\_smul}, \texttt{sum\_fiber\_int},
+\texttt{PullDatum.app\_natural\_apply}, \texttt{PullDatum.pullAtom} (+\texttt{pullAtom\_eq}),
+\texttt{PullDatum.face\_left}, \texttt{PullDatum.face\_right}, \texttt{PullDatum.column\_horizontal}
+in \texttt{src/ImplicitAtlas/Impl/Full/SA/PullHorizontal.lean}.  The argument is the general-index
+version of \texttt{cechHorizontal\_refineCol} of the mainline (\texttt{Specs/CechRefinement.lean}).
+
+\end{document}

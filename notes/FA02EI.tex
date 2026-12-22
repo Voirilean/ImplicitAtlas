@@ -1,0 +1,33 @@
+\section*{FA02EI. Restricting an elementary face step to a single factor}
+\texttt{Targets.FA02EI} checks
+\texttt{FlowFactors.Coarsens.face\_factor} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FaceStepFactors}.
+We use Pardon, arXiv:1309.2370v6, pp.~53--54,
+Definitions 7.1.3--4 and 7.1.6--7, especially (7.1.2)--(7.1.6).
+
+Let \(a\to b\) be an elementary face step. The strictly increasing map of
+breakpoint indices has source and target of equal size and hence preserves
+each index. Equality of the labels in the total generator set identifies
+both endpoints of corresponding factors, even when a breakpoint repeats.
+The vertex-chain inclusion \(f\) misses a position \(r\), by cardinality.
+Factoring through the map skipping \(r\) gives a strictly increasing
+endomorphism of a finite linear order, hence the identity. In particular
+\(f(x)=x+\mathbf{1}_{x\ge r}\).
+
+Fix a factor with old breakpoint positions \(L\le R\).
+If \(r\le L\) or \(R<r\), the translated sequence
+\(f(L+s)-f(L)\) equals \(s\) throughout the factor.
+The restrictions and therefore the triples agree. This includes \(L=R\).
+If \(L<r\le R\), the new dimension is \(R-L+1\) and
+\(f(L+s)-f(L)=s+\mathbf{1}_{s\ge r-L}\).
+Thus \(k=r-L\) is strictly between the new endpoints. Restricting the
+new factor by omitting \(k\) gives the old simplex by functoriality of
+face restriction. Equality of endpoint labels gives the required
+\texttt{FaceDatum} of (7.1.2).
+
+Consequently FA02E can propagate support through this step using closure
+under face maps. This supplies the face part of the order on the supported
+strata in \S7.2. In the changed case the original triple has a face of
+positive codimension as its underlying simplex, the first alternative of
+Definition 7.1.3 used in the factor order of \S7.4. No global
+well-foundedness or support equivalence is assumed.

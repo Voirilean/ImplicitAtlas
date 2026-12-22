@@ -1,0 +1,66 @@
+\section*{MC02C. Topological regularity and the two kinds of faces}
+
+The four examples of \texttt{Targets.MC02C} use
+\texttt{ImplicitAtlas.Specs.Full.MC.WehrheimStatements}, building on
+\texttt{BrokenGradientLines} and \texttt{BrokenLineTopology}.
+Pardon, Definition 10.5.1 and Proposition 10.5.2 (p.~107), applies
+Wehrheim, Definition 2.2 and Theorem 2.3, with two critical ends.
+At simplex dimension zero this is the problem on $M$. In general the
+coordinates of each piece solve the product equation for $H+f$ on
+$M\times\Delta^n$. In the notation of MC02A, the variable named
+\texttt{f} is $H$, while the simplex potential is $\sum_i\cos(\pi x_i)$.
+The descending equation on $M$ and the simplex velocity
+$\pi\sin(\pi x_i)$ agree with the product descent convention.
+The positive flow used to test Morse--Smale transversality exchanges
+stable and unstable leaves under time reversal. The two vertices
+have indices $n$ and $0$ by Definition 10.1.4. Thus the index drop,
+less common translation, is
+\[
+ d=\operatorname{ind}(p)+n-\operatorname{ind}(q)-1.
+\]
+The projection to $M$ is implicit in these indices. The labels on the
+endpoints must agree for there to be any trajectory.
+
+\paragraph{Topological data.}
+\texttt{WehrheimStatement} is a proof obligation. Under the Morse--Smale
+condition it requires compactness and metrizability for MC02B's actual
+quotient topology, emptiness for $d<0$, and an orthant atlas in dimension
+$\max(d,0)$. This uses no Euclidean normal form and asks for no smooth
+transition maps. Each chart is a homeomorphism between open subsets of
+the space and $[0,\infty)^m$. Charts preserve total depth and the number
+of vanishing coordinates marked as breaking directions on overlaps.
+These are extra structure on the space. A general homeomorphism can
+flatten a quadrant into a half-plane. Consequently the three-argument
+\texttt{cornerStratum} notation chooses an atlas when available (otherwise
+the empty chart family), and all geometric statements pass their actual
+chart family explicitly. \texttt{cornerDepthStatement} proves uniqueness
+and the upper bound $m$ for depth in each such atlas.
+
+\paragraph{The stratification and boundary.}
+Equations (10.1.3)--(10.1.4) and Appendix C.13.1 (pp.~191--192)
+distinguish $b_i=\infty$ (a break) from $b_i=0$ (a simplex face,
+where two consecutive ordered coordinates agree on the image).
+For example the unbroken diagonal in $\Delta^2$ is a parameter face.
+Accordingly the breaking stratum of depth $k$ consists of trajectories
+with $k+1$ pieces. The total corner depth is
+\[
+ (\text{number of pieces}-1)+\text{number of deleted middle vertices}.
+\]
+The lemmas \texttt{breaking\_eq}, \texttt{corner\_eq} and
+\texttt{ordinary\_eq} prove these descriptions from the specified
+compatibility of an atlas with the trajectory space. There are no
+deleted middle vertices for $n\leq 1$.
+
+\texttt{stratum\_eq\_concatenations} proves the matching description
+directly. A stable representative has no constant product piece, since
+such a piece would have infinitely many shifts. Reading off the vertices,
+critical points and pieces gives MC02B's concatenation data and recovers
+the same class. Conversely the length of a concatenation is its number
+of pieces. For $k=2$ the middle vertex and middle critical point are
+shared and the two translations are independent.
+\texttt{brokenPair\_of\_wehrheim} now proves that in dimension one the
+breaking boundary consists exactly of these pairs. The remaining boundary
+has one piece and one deletion. In particular for the ordinary Morse
+differential the entire one-dimensional boundary consists of broken pairs.
+The geometric compactness and existence of compatible charts remain to
+be proved. No signed counts or orientation claims are made here.

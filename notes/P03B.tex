@@ -1,0 +1,45 @@
+\section*{P03B: Refinement after merging two pieces}
+
+The target \texttt{Targets.P03B} checks \texttt{verify\_p03b} via
+\texttt{ImplicitAtlas.PhaseOne.mergeRefine\_bijective} in
+\texttt{ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Merged.Main}.
+This is the inductive step of J.~Pardon, arXiv:1309.2370,
+Proposition A.4.14, p.~122.
+
+Let $D=(K_0,K_1,\ldots,K_{n+1})$ be a finite compact cover.
+Write $C=(K_0\cup K_1,K_2,\ldots,K_{n+1})$ and let $f$ denote
+the refinement from the total \v{C}ech complex of $C$ to that of $D$.
+The index map sends $0,1$ to $0$ and $i+2$ to $i+1$.
+
+\paragraph{Finite filtration.}
+For a simplex let $r$ count the unmerged indices and set
+$\ell=2r+\epsilon$, where $\epsilon=1$ if the simplex meets the
+merged piece on the coarse side or either of its two pieces on the fine
+side, and $\epsilon=0$ otherwise. This refines Pardon's count by
+separating the two kinds of summands. The submodules
+\texttt{coarseFil} and \texttt{fineFil} at $k$ consist of cochains
+vanishing on all simplices with $\ell<k$. They contain every cochain
+at $k=0$ and vanish at $N=2(n+1)$ since $r\le n$ and $\epsilon\le1$.
+The endpoint lemmas in \texttt{Defs} and \texttt{FilStable} apply
+also for $n=0$.
+
+\paragraph{Successive corrections.}
+Fix the unmerged indices and write $K$ for their intersection,
+taking $K=X$ for the empty family. At level $2r$, the identity on
+$F(K)$ gives \texttt{gradedStep\_even}. At level $2r+1$ the terms are
+\[
+ F(K\cap(K_0\cup K_1)) \longrightarrow
+ F(K\cap K_0)\oplus F(K\cap K_1) \longrightarrow
+ F(K\cap K_0\cap K_1).
+\]
+Here \texttt{gradedStep\_odd} applies the two-set descent assumption
+\texttt{F.mvDescent} (hShK2). In the cone convention of
+\texttt{GradedStep}, a pair $(z,x)$ in filtration $k$ satisfying
+$dz=0$ and $dx=fz$ admits $y,w$ such that
+$(z-dy,x-fy-dw)$ lies in filtration $k+1$.
+This residual pair again satisfies the cone equations since $df=fd$
+and $d^2=0$. Thus \texttt{homologyMap\_bijective\_of\_filtered}
+iterates the corrections to level $N$, where the residual pair vanishes.
+The equation $z=dy$ proves injectivity when $fz=dx$.
+Taking $z=0$ gives $dy=0$ and $x=fy+dw$, proving surjectivity.
+This establishes the refinement claim for every integer degree.

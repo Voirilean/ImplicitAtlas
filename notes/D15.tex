@@ -1,0 +1,31 @@
+\section*{D15: Horizontal differential for a finite compact cover}
+Following J. Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, Definition A.4.10, formula (A.4.6)
+on p.~121, we fix a compact Hausdorff space $X$, a compact cover
+$(K_a)_{a\in\mathrm{Fin}(n)}$, and a complex $F$ of rational
+$\mathcal K$-presheaves. Write $K_S=\bigcap_{a\in S}K_a$.
+In \texttt{ImplicitAtlas.Specs.CechHorizontal}, the type
+\texttt{CechColumn} in column $p\geq 0$ and internal degree $i\in\mathbb Z$ is
+\[
+  C^{p,i}=\prod_{|S|=p+1} F^i(K_S).
+\]
+This finite product realizes the finite direct sum in total degree $i+p$.
+A missing column is the zero space, including when the cover is empty.
+
+For $a\in T$, put $r_T(a)=|\{b\in T:b<a\}|$. The linear map
+\texttt{cechHorizontal} has components
+\[
+ (\delta x)_T=\sum_{a\in T}(-1)^{r_T(a)}
+    \left.x_{T\setminus\{a\}}\right|_{K_T},\qquad |T|=p+2.
+\]
+Indeed $K_T\subseteq K_{T\setminus\{a\}}$, so \texttt{faceRes} gives the
+restriction in the indicated direction. The increasing order fixes all signs.
+
+For \texttt{cechHorizontal\_sq}, fix $|T|=p+3$. Ordered pairs of distinct
+indices $(a,b)$ are interchanged by a fixed-point-free involution.
+Both composites restrict from $K_{T\setminus\{a,b\}}$ to $K_T$ by
+\texttt{KPresheaf.res\_comp}. If $a<b$, deleting $a$ lowers the rank of $b$
+by one, whereas deleting $b$ leaves the rank of $a$ unchanged. Hence the
+paired terms cancel. This proves $\delta^2=0$ without a descent hypothesis.
+The two checks in \texttt{Targets.D15} verify the face formula and this identity.
+The total differential, refinement maps and direct limit lie beyond this step.

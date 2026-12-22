@@ -1,0 +1,60 @@
+\section*{EL05GC. The pointwise unthickened operator}
+\texttt{Targets.EL05GC} checks the declarations in
+\texttt{ImplicitAtlas.Specs.Full.EL.FloerCovariantDerivative}.
+The reference is Pardon, arXiv 1309.2370v6, pp.\ 174--175, 188 and
+192--194, Lemma C.5.1, the proof of Proposition C.11.1 and (C.13.4).
+All statements in \texttt{FloerConnectionAnalysis} quantify over the original
+\texttt{FloerCylinderInput}. Thus the negative end is $q$ for $H_0$,
+and the positive end is $p$ for $H_1$, following the limiting conditions
+at the bottom of p.\ 192 rather than the conflicting opening assignment.
+The positive-side $(p,q)$ factor precedes $(q,r)$ in (C.13.5).
+
+\paragraph{Connection.}
+In an extended chart centred at $a$ we push the complex structure and
+Hamiltonian field into coordinates using the chart differential and pull
+the metric back using the differential of the inverse. We work on the
+chart image of the boundaryless target. At fixed $s$ the metric
+$g(v,w)=\omega(v,Jw)$ is symmetric and positive definite by compatibility.
+In \texttt{FloerConnectionData}, $A$ is a smooth family of symmetric
+Christoffel symbols satisfying
+\[
+  d g(v,w)[u]=g(A(u,v),w)+g(v,A(u,w))
+\]
+for constant coordinate vectors and the connection change rule on every
+overlap. These are the Levi-Civita conditions.
+In these coordinates the connection from p.\ 193 has symbols
+\[
+ B(v,w)=\tfrac12(A(v,w)-J(dJ[v]w+A(v,Jw))).
+\]
+Using $J^2=-1$ and its differential we prove the formula
+$\nabla_v Y=(\nabla^0_vY-J\nabla^0_v(JY))/2$ and $\nabla J=0$.
+The torsion $T(v,w)=B(v,w)-B(w,v)$ converts
+$d\xi+B(du,\xi)+T(\xi,du)$ into $d\xi+B(\xi,du)$ even away from a solution.
+
+\paragraph{Two time conventions.}
+We take $(t,s)$ in turns and axial distance, with $j\partial_s=\partial_t$
+and $\iota_{X_H}\omega=dH$. For $c\in\{2,-1\}$ the formula in
+\texttt{floerPrincipalValue} is the real cotangent tensor
+\[
+ \left(d\xi+B(du,\xi)+T(\xi,du)
+       +c\,dt\otimes(dX_H[\xi]+B(\xi,X_H))\right)^{0,1}.
+\]
+Projection sends $L$ to $(L+JLj)/2$. No thickening terms from (C.5.6--8)
+are present. The printed (C.5.5) uses $c=2$, consistent with
+\texttt{AN.floerResidual}. The proof on p.\ 188 uses $c=-1$,
+for which twice the axial value of the nonlinear residual is
+$u_s+J(u_t-X_H)$. With fixed $dt$ and $X_H$ these conventions need not agree.
+The real derivative of the field is taken in the target direction only.
+
+\paragraph{Variation and obligations.}
+For a path of first jets $(Y_r,D_r)$ the ordinary derivative of the
+residual differs from its covariant derivative by the output connection
+term $B(\xi,R_0)$. The proof uses the product rule and compatibility with
+$J$. Input jets are coordinate vectors and linear maps and so also permit
+representatives of weak derivatives. Existence, uniqueness on chart
+domains and geometric legality of the connection remain obligations in
+\texttt{FloerConnectionLegality}. The specialization to arbitrary local
+$C^2$ variations through the actual map, including interchange of the
+two differentiations, is posed in \texttt{FloerVariationCorrespondence}.
+Sobolev realizations, operator estimates and Fredholm properties are
+separate downstream tasks.

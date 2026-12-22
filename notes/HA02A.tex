@@ -1,0 +1,48 @@
+\section*{HA02A.  Comparison between opens and compact sets}
+The module \texttt{ImplicitAtlas.Specs.Full.HA.SheafComparison} implements
+Pardon, Appendix A, Definitions A.1.4 and A.1.6, and the actual arrows of
+Lemma A.1.8, equations (A.1.6) and (A.1.7), pp.~114--116.
+The objects take values in modules over a commutative ring $R$.
+Write $L$ for \texttt{alphaToCompact} (HA02N) and $D$ for
+\texttt{alphaToOpen} (HA02I). For $K\subseteq U$ with $K$ compact and $U$ open,
+write
+\[
+ i^F_{U,K}:F(U)\longrightarrow (LF)(K)
+   =\mathop{\mathrm{colim}}_{V\supseteq K}F(V),\qquad
+ p^G_{U,K}:(DG)(U)=\lim_{C\subseteq U}G(C)\longrightarrow G(K).
+\]
+Here $V$ runs over open neighborhoods and $C$ over compact subsets.
+Both diagrams use the opposite of inclusion, and all maps are restrictions.
+The empty compact set is included.
+
+\paragraph{Unit and counit.}
+For fixed $U$, the maps $i^F_{U,K}$ form a cone as $K$ varies.
+For fixed $K$, the maps $p^G_{U,K}$ form a cocone as $U$ varies.
+Thus the limit lift and colimit descent give
+$\eta_F:F\to DLF$ and $\epsilon_G:LDG\to G$. Their determining formulas are
+\[
+ p^{LF}_{U,K}\circ\eta_F(U)=i^F_{U,K},\qquad
+ \epsilon_G(K)\circ i^{DG}_{U,K}=p^G_{U,K}.
+\]
+These are the computation rules of \texttt{alphaUnit} and
+\texttt{alphaCounit}. Their compatibility with restriction follows by
+projecting at every $K$ and precomposing at every $U$, respectively.
+The same tests prove naturality for presheaf morphisms and both triangle
+identities. No topological separation hypothesis enters these constructions.
+
+\paragraph{Adjunction and scope.}
+The bijection \texttt{alphaHomEquiv} takes $f:LF\to G$ to
+$Df\circ\eta_F$ and takes $g:F\to DG$ back to $\epsilon_G\circ Lg$.
+On every incident pair $(U,K)$ these formulas identify
+$f_K\circ i^F_{U,K}$ with $p^G_{U,K}\circ g_U$. The projection and
+injection tests therefore prove that the two operations are inverse.
+This proves \texttt{PresheafAdjunctionStatement}.
+
+For \texttt{Targets.HA02A} and the parent HA02,
+\texttt{shKThree} is exactly invertibility of every $\epsilon_G(K)$,
+and \texttt{CompactSheafCondition} combines it with vanishing on the
+empty set and two-compact gluing. Under Convention A.0.1,
+\texttt{IntersectionNeighborhoodStatement} states Lemma A.1.7 and
+\texttt{SheafEquivalenceStatement} states preservation in both directions
+and invertibility of these specific comparisons on sheaves. These two
+topological statements remain to be proved.

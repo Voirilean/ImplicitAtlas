@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D22: 同伦余极限的直和列与交替边界\\ \small (\texttt{ImplicitAtlas/Specs/BarHorizontal.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：Appendix~A.7，Definition~A.7.1（同伦图，p.~128）与 Definition~A.7.2（同伦余极限）的公式 (A.7.1)：
+\[
+\mathrm{hocolim}_{s\preceq t\in S}A^\bullet_{s,t}:=\bigoplus_{p\ge0}\ \bigoplus_{s_0\prec\cdots\prec s_p\in S}A^{\bullet+p}_{s_0,s_p},
+\]
+其微分（使 $p$ 减小）``由遗忘某个 $s_i$ 的交替和（加上内部微分）''给出；脚注~45 说明使用严格递增链（非退化单形）。本卡只做\emph{水平}部分：固定内部次数 $q$，建立各列并证明相邻水平边界的平方为零。模型：$S$ 为有限偏序集，$A_{s,t}$ 为 $\mathbb Q$ 上整数分次上链复形（与 D21 \texttt{HomDiagram} 一致）。
+
+\section*{定义约定（Lean：\texttt{ImplicitAtlas.BarColumn} 等）}
+\begin{itemize}
+\item 链用 D21 的 \texttt{BarFlag S p}$=$\texttt{Fin (p+1) ↪o S}（严格递增）；\texttt{barFace σ i} 为删去第 $i$ 个元素（$i$ 从 $0$ 起算）；\texttt{barFaceMap F σ i} 为收缩区间 $[\sigma_0,\sigma_{p+1}]\supseteq[\sigma_{0'},\sigma_{p'}]$ 的结构映射 $A_{\sigma_0,\sigma_{p+1}}\to A_{\sigma_{0'},\sigma_{p'}}$。
+\item \texttt{BarColumn F p q}$=\bigoplus_{\sigma\in\mathrm{BarFlag}\,S\,p}(A_{\sigma_0,\sigma_p})_q$，用 \texttt{DirectSum}（\texttt{⨁}）；\texttt{barIn F p q σ} 为 \texttt{DirectSum.lof}，即第 $\sigma$ 个直和因子的嵌入。
+\item \texttt{barHorizontal F p q : BarColumn F (p+1) q →ₗ[ℚ] BarColumn F p q}：在 $\sigma$ 的直和因子上取
+$\sum_{i=0}^{p+1}(-1)^i\,\iota_{\sigma\setminus\sigma_i}\circ(\text{face map}_i)$，符号按删去位置从零起算。
+\item 列 $p$、内部次数 $q$ 的总次数为 $q-p$（论文中 $A^{\bullet+p}$）；总化与内部微分在后续卡中处理。
+\end{itemize}
+
+\section*{良定义性与证明}
+\begin{enumerate}
+\item \texttt{barHorizontal} 是 \texttt{DirectSum.toModule} 作用在每个因子上的线性映射的有限和，故为 $\mathbb Q$-线性映射；\texttt{barHorizontal\_in} 给出在因子上的显式公式（\texttt{DirectSum.toModule\_lof}）。
+\item \textbf{平方为零。}（\texttt{barHorizontal\_sq}）由 \texttt{DirectSum.linearMap\_ext} 只需在因子 $\sigma\in\mathrm{BarFlag}\,S\,(p+2)$ 上验证。两次边界给出双重和 $\sum_{i,j}(-1)^{i+j}\,T_{ij}$，其中 $T_{ij}$ 为先删 $\sigma_i$、再删剩余链的第 $j$ 个元素（\texttt{barDoubleFace}）：
+ \begin{itemize}
+ \item 若 $j<i$，两次删除删去的是 $\sigma$ 的第 $j$ 与第 $i$ 个元素，故同样的两个元素也由 $(i',j')=(j,i-1)$ 删去：\texttt{barFace\_barFace\_of\_lt}（用 \texttt{Fin.succAbove} 的取值公式 \texttt{val\_succAbove'} 与 \texttt{omega} 验证 \texttt{fin\_succAbove\_succAbove\_of\_lt}）；
+ \item 两组面映射相同：每组复合为收缩到同一区间的结构映射（\texttt{HomDiagram.map\_comp}，\texttt{barDoubleFace\_eq}）；链的相等通过 \texttt{subst} 处理（\texttt{barIn\_map\_congr}，对任意证明项均成立），故 $T_{ij}=T_{i'j'}$（\texttt{barDoubleFace\_pair}）；
+ \item 符号 $(-1)^{i+j}$ 与 $(-1)^{i'+j'}=(-1)^{i+j-1}$ 相反（\texttt{barDoubleFace\_cancel}）。
+ \end{itemize}
+ 用对合 \texttt{barPairInv}（$j<i$ 时 $(i,j)\mapsto(j,i-1)$，否则 $(i,j)\mapsto(j+1,i)$；它是对合且无不动点）和 \texttt{Finset.sum\_involution} 得双重和为零（\texttt{barDoubleFace\_sum\_zero}），再由 \texttt{Fintype.sum\_prod\_type} 还原为先对 $i$ 后对 $j$ 的求和。
+\end{enumerate}
+
+\section*{Lean 对应}
+\texttt{BarColumn}, \texttt{barIn}, \texttt{barHorizontal}, \texttt{barHorizontal\_in}, \texttt{barHorizontal\_sq}（锁定目标 \texttt{Targets/D22.lean} 的 \texttt{verify\_d22\_in}、\texttt{verify\_d22\_barHorizontal\_in}、\texttt{verify\_d22\_barHorizontal\_sq}），以及辅助声明 \texttt{val\_succAbove'}、\texttt{fin\_succAbove\_succAbove\_of\_lt}、\texttt{barFace\_barFace\_of\_lt}、\texttt{barIn\_map\_congr}、\texttt{barDoubleFace}、\texttt{barDoubleFace\_eq}、\texttt{barDoubleFace\_pair}、\texttt{barDoubleFace\_cancel}、\texttt{barPairInv}（及其性质）、\texttt{barDoubleFace\_sum\_zero}、\texttt{barHorizontal\_sq\_in}。
+
+\section*{适用范围}
+对任意有限偏序集上的同伦图成立，只用函子性 \texttt{map\_comp}，不需要任何映射是拟同构。\emph{不}断言（留后续任务）：各 $A_{s,t}$ 的内部微分与水平边界的相容、使总化成为复形所需的符号约定、整个同伦余极限的定义以及 Lemma~A.7.3 / A.7.4 的拟同构结论。
+\end{document}

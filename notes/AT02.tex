@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{AT02: Smooth periodic Hamiltonians and the true flow equation\\
+\small Pardon, \emph{ArithmeticFloer}, Def.~10.1.2, (10.2.1), \S C.11 (v6)}
+\author{Voirilean card implicit-atlas:AT02 (SPEC)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope and files}
+
+\textbf{Files.} Specification \texttt{src/ImplicitAtlas/Specs/Full/AT/HamiltonEquation.lean}; unfolding
+lemmmas \texttt{src/ImplicitAtlas/Impl/Full/AT/HamiltonEquation/Basic.lean}. The card depends only on
+AT01 (\texttt{ClosedSymplecticForm.lean}: \texttt{LocalTwoForm}, \texttt{symplecticInCharts},
+\texttt{ClosedSmoothInput}) and on the mainline AN/GW specifications reachable through it.
+
+\textbf{Standing data.} $E$ is a normed space over $\mathbb R$ (the model space), $M$ a charted space
+over $E$. A \emph{local two-form} is a chartwise family $\omega_p(y)\colon E\times E\to\mathbb R$ of
+skew bilinear forms (\texttt{LocalTwoForm E M}, AT01); a Hamiltonian is a lift
+$H\colon\mathbb R\times M\to\mathbb R$ of a map $M\times S^1\to\mathbb R$.
+
+Throughout, $\mathrm{chart}_p\colon M\supseteq U_p\to E$ denotes \texttt{chartAt E p}, $y_p=\mathrm{chart}_p(\cdot)$,
+and for fixed $t$ we write
+\[
+  dH^{p}_t(y)\;:=\;\mathrm{fderiv}\;\bigl(z\mapsto H(t,\mathrm{chart}_p^{-1}(z))\bigr)(y)\in E^*,\qquad
+  \omega^p_y(\cdot,\cdot):=\texttt{sympForm}\ p\ y .
+\]
+
+\section*{1. Definitions (Pardon Def.~10.1.2)}
+
+\begin{definition}[Smooth periodic Hamiltonian: \texttt{periodicHamiltonian E H}]
+$H$ is smooth and $1$-periodic in time:
+\[
+  H(t+1,x)=H(t,x)\quad\text{for all }t,x,
+  \qquad
+  (s,z)\mapsto H\bigl(s,\mathrm{chart}_p^{-1}(z)\bigr)\ \text{is }C^\infty\text{ at }(t,y)
+  \ \text{for all }p,\ t,\ y\in \mathrm{chart}_p(U_p).
+\]
+\end{definition}
+
+\begin{definition}[Hamiltonian curve: \texttt{hamiltonCurve E sympForm H $\gamma$}]
+A curve $\gamma\colon\mathbb R\to M$ is continuous, and for every $t$ and every chart at $p$ with
+$\gamma(t)\in U_p$ the representative $s\mapsto \mathrm{chart}_p(\gamma(s))$ is differentiable at $t$
+with velocity $v\in E$ satisfying
+\[
+  \omega^p_{\mathrm{chart}_p(\gamma(t))}(v,w)\;=\;-dH^p_t\bigl(\mathrm{chart}_p(\gamma(t))\bigr)(w)
+  \qquad\text{for all }w\in E. \tag{H}
+\]
+Equation \textup{(H)} is the chart form of $\gamma'(t)=X_H(t)(\gamma(t))$ with the convention
+$\omega(X_H,\cdot\,)=-dH$.
+\end{definition}
+
+\begin{definition}[Periodic orbit: \texttt{periodicOrbit E sympForm H $\gamma$}]
+A Hamiltonian curve which is $1$-periodic: $\gamma(t+1)=\gamma(t)$. This is a smooth map
+$S^1\to M$ solving the equation of Def.~10.1.2, lifted to $\mathbb R$.
+\end{definition}
+
+\begin{definition}[Hamiltonian flow from the identity: \texttt{solvesHamilton E sympForm H flow}]
+$\mathrm{flow}\colon\mathbb R\times M\to M$ satisfies $\mathrm{flow}(0,x)=x$, is jointly continuous, and
+for all $t,x,p$ with $\mathrm{flow}(t,x)\in U_p$ the trajectory $s\mapsto\mathrm{chart}_p(\mathrm{flow}(s,x))$ is
+differentiable at $t$ with a velocity $v$ satisfying \textup{(H)} at $\mathrm{flow}(t,x)$.
+\end{definition}
+
+\begin{definition}[Chartwise Hamiltonian vector field: \texttt{hamiltonVectorExistsUnique E sympForm H}]
+If $\omega^p_y$ is nondegenerate in the first slot on every chart target (\texttt{GW.symplecticFiber}),
+then for every $(t,p,y\in\mathrm{chart}_p(U_p))$ there is a \emph{unique} $X_H\in E$ with
+$\omega^p_y(X_H,w)=-dH^p_t(y)(w)$ for all $w$.
+\end{definition}
+
+\begin{remark}[Target signature]
+The two locked statements of \texttt{src/Targets/AT02.lean} are \texttt{Iff.rfl} for
+\texttt{periodicHamiltonian} and \texttt{solvesHamilton}: the definitions above are literally the
+right-hand sides of the target. In this Mathlib version \texttt{HasDerivAt : (𝕜 → F) → F → 𝕜 → Prop}
+takes the derivative as a vector of $F$, hence \texttt{∃ v : E, HasDerivAt … v t} is well typed and
+no coercion of $\mathbb R\to_{L}E$ is involved.
+\end{remark}
+
+\section*{2. Propositions stated by the card}
+
+All of the following are \texttt{Prop}-valued definitions. They are never hypotheses of another
+definition; in particular nothing about the number of periodic orbits is assumed.
+
+\begin{proposition}[\texttt{hamiltonFlowExistsUnique}]
+On a closed smooth manifold with smooth closed nondegenerate form in charts
+(\texttt{ClosedSmoothInput E M}, \texttt{symplecticInCharts E sympForm}) every smooth periodic
+Hamiltonian admits a unique flow from the identity:
+$\exists!\,\mathrm{flow},\ \texttt{solvesHamilton E sympForm H flow}$.
+\end{proposition}
+
+\emph{Why true.} By \S1 the chartwise vector field $(t,y)\mapsto X_H(t,y)$ is $C^\infty$ in $(t,y)$
+(smoothness of $H$ and of $\omega$, nondegeneracy and Cramer's rule), hence locally Lipschitz.
+Picard--Lindel\"of gives local existence and uniqueness in charts; these local solutions glue over
+chart changes by the transformation law of \texttt{symplecticInCharts} (AT01), and compactness of
+$M$ gives a flow defined for all times. Any two solutions coincide on their common domain of definition by
+local uniqueness, which gives $\exists!$.
+
+\begin{proposition}[\texttt{hamiltonFlowSmoothDependence}]
+For any solution $\mathrm{flow}$ and charts at $q$ (initial value) and $p$ (value), the map
+$(s,z)\mapsto \mathrm{chart}_p\bigl(\mathrm{flow}(s,\mathrm{chart}_q^{-1}(z))\bigr)$ is $C^\infty$ at
+$(t_0,\mathrm{chart}_q(x_0))$ whenever $\mathrm{flow}(t_0,x_0)\in U_p$.
+\end{proposition}
+
+\emph{Why true.} Standard smooth dependence on parameters for locally Lipschitz vector fields that are
+$C^\infty$ in $(t,y)$; the chart change is a diffeomorphism between the chart sources.
+
+\begin{proposition}[\texttt{hamiltonFlowIntegerShift}]
+$H(t+1)=H(t)$ implies $\mathrm{flow}(t+n,x)=\mathrm{flow}\bigl(t,\mathrm{flow}(n,x)\bigr)$ for all
+$n\in\mathbb Z$, $t\in\mathbb R$, $x\in M$.
+\end{proposition}
+
+\emph{Why true.} Both sides are Hamiltonian curves with the same value at $t=0$ and time-shifted by $n$;
+the equation is invariant under $t\mapsto t+n$ because $H$ is $1$-periodic, so conclude by uniqueness.
+(Only integer shifts: $H$ is not assumed $\mathbb R$-periodic in time, so no full semi-group law is stated.)
+
+\begin{proposition}[\texttt{periodicOrbitExtension}]
+For any solution $\mathrm{flow}$:
+\begin{enumerate}[label=(\roman*)]
+\item if $\mathrm{flow}(1,x)=x$ then $t\mapsto\mathrm{flow}(t,x)$ is a periodic orbit;
+\item every periodic orbit $\gamma$ satisfies $\mathrm{flow}(1,\gamma(0))=\gamma(0)$ and
+$\gamma(t)=\mathrm{flow}(t,\gamma(0))$ for all $t$.
+\end{enumerate}
+Periodic orbits of $H$ are therefore exactly the trajectories through the fixed points of the time-$1$
+map $\varphi_H=\mathrm{flow}(1)$ of Def.~10.1.2.
+\end{proposition}
+
+\emph{Why true.} (i) $\mathrm{flow}(t+1,x)=\mathrm{flow}(t,\mathrm{flow}(1,x))=\mathrm{flow}(t,x)$ by the integer
+shift; the trajectory is a Hamiltonian curve by definition of \texttt{solvesHamilton}.
+(ii) $\gamma$ and $t\mapsto\mathrm{flow}(t,\gamma(0))$ are Hamiltonian curves with the same value at $t=0$,
+hence equal by local uniqueness; then $\mathrm{flow}(1,\gamma(0))=\gamma(1)=\gamma(0)$.
+
+\begin{remark}
+Nondegeneracy of the fixed points ($C^\infty(M\times S^1)_{\mathrm{reg}}$ in Def.~10.1.2), the cap
+classes of Def.~10.1.1/10.2.1 and the set $P_H$ are \emph{not} part of this card: they belong to HF01.
+\end{remark}
+
+\section*{3. Docking with the Floer equation (10.2.1), \S C.11 and \S10.5}
+
+Fix a chartwise almost complex structure $J^p_y\in\mathrm{End}(E)$ (\texttt{LocalEndo E M}). Write
+$g^p_y(\xi,\eta):=\omega^p_y(\xi,J^p_y\eta)$ (\texttt{metricOf}).
+\texttt{compatibleAlmostComplex E sympForm J} requires $J^2=-\mathrm{id}$ and smooth coefficients on
+chart targets, $\omega(J\cdot,J\cdot)=\omega$, and $g>0$ (§9.1).
+
+\begin{definition}[Stationary Floer cylinder: \texttt{stationaryFloerCylinder E sympForm H J $\gamma$}]
+$\gamma$ is continuous and for all $t,p$ with $\gamma(t)\in U_p$ the representative is differentiable at
+$t$ with velocity $v$ such that for \emph{every} $X\in E$ with $\omega^p_{y}(X,w)=-dH^p_t(y)(w)$ ($y=\mathrm{chart}_p(\gamma(t))$):
+\[
+  J^p_y\,(v-X)\;=\;0 .
+\]
+This is the chart form of the Floer equation $\partial_su+J(\partial_tu-X_H)=0$ of (10.2.1)/\S C.11 for the
+stationary cylinder $u(s,t)=\gamma(t)$, for which $\partial_su=0$ and $\partial_tu=\gamma'$.
+\end{definition}
+
+\begin{proposition}[\texttt{hamiltonEquationToFloer}]
+Assume $E$ finite-dimensional, \texttt{symplecticInCharts E sympForm} and $J^2=-\mathrm{id}$ on chart
+targets. Then for every curve $\gamma$,
+$\texttt{hamiltonCurve}\ \gamma\iff\texttt{stationaryFloerCylinder}\ \gamma$.
+\end{proposition}
+
+\emph{Why true.} ($\Rightarrow$) The velocity $v$ of a Hamiltonian curve satisfies (H); any $X$ with the same
+contraction equals $v$ by first-slot nondegeneracy, so $J(v-X)=0$. ($\Leftarrow$) First-slot nondegeneracy makes
+$X\mapsto\omega^p_y(X,\cdot\cdot)$ an injective linear map $E\to E^*$, which is surjective in finite dimension, so a
+vector $X$ with $\omega^p_y(X,\cdot)=-dH^p_t(y)$ exists; $J(v-X)=0$ and $J$ injective give $v=X$, i.e. (H).
+Consequently the $1$-periodic stationary solutions of (10.2.1) are exactly the periodic orbits of
+Def.~10.1.2 --- the generators of Def.~10.2.1 and the asymptotic limits of the Floer trajectories of
+Def.~10.2.2 (HF01/HF03).
+
+\begin{proposition}[\texttt{hamiltonFloerNegativeGradient}]
+For $J^2=-\mathrm{id}$ on chart targets, all $t,p,y\in\mathrm{chart}_p(U_p)$, $v,X\in E$ with
+$\omega^p_y(X,w)=-dH^p_t(y)(w)$ for all $w$, and all $\xi\in E$:
+\[
+  g^p_y\bigl(\xi,\,J^p_y(v-X)\bigr)\;=\;-\omega^p_y(\xi,v)+dH^p_t(y)(\xi).
+\]
+\end{proposition}
+
+\emph{Why true.} $g(\xi,J\eta)=\omega(\xi,J^2\eta)=-\omega(\xi,\eta)$; apply with $\eta=v-X$ and use
+$\omega(\xi,X)=dH(\xi)$. Reading $v=\partial_tu$: $J(\partial_tu-X_H)$ is the $g$-gradient of the density of the
+action functional $\mathcal A$ (whose differential in the direction $\xi$ is
+$\int\bigl(-\omega(\xi,\partial_tu)+dH(\xi)\bigr)\,dt$), so $\partial_su+J(\partial_tu-X_H)=0$ is the negative
+gradient flow of $\mathcal A$ for $g=\omega(\cdot,J\cdot)$, as used in \S C.11.
+
+\begin{proposition}[\texttt{hamiltonEquationToMorse}; Lemma 10.5.3]
+Let $H$ be time-independent ($H(t,x)=H(0,x)$) and $\omega(J\cdot,J\cdot)=\omega$ on chart targets. Then for the
+Hamiltonian vector $X_H$ at $(p,y)$ and all $\xi$:
+$g^p_y\bigl(J^p_yX_H,\xi\bigr)=-dH^p_0(y)(\xi)$, i.e. $J X_H=-\nabla_g H$.
+\end{proposition}
+
+\emph{Why true.} $g(JX_H,\xi)=\omega(JX_H,J\xi)=\omega(X_H,\xi)=-dH(\xi)$. Hence the $S^1$-invariant solutions of
+(10.2.1) ($\partial_tu=0$, so $\partial_su=JX_H=-\nabla_gH$) are the Morse flow lines of $H$ for the metric
+$g=\omega(\cdot,J\cdot)$ --- the content of Lemma 10.5.3 used in \S10.5 (MC01--MC05). Lemma 10.5.4 (openness and
+transversality for $H=\varepsilon H_0$) is not part of this card.
+
+\section*{4. Conversion to the tangent bundle input (GW01 / AN)}
+
+The mainline specification \texttt{AN.SymplecticStructure $\sigma$} carries a tangent-bundle two-form
+$\sigma.\mathrm{omega}(x)$ on $\mathrm{TangentSpace}(x)=E$ and the Hamiltonian field
+$\texttt{AN.hamiltonianField}\ \sigma\ (H\,t)\ x=(\sigma.\mathrm{flat}\ x)^{-1}(d(H\,t)_x)$ with
+\emph{convention} $\omega(X_H,w)=+dH(w)$ (\texttt{AN.hamiltonianField\_spec}).
+
+\begin{proposition}[\texttt{hamiltonFlowTangentBundleCompat}]
+Assume $\sigma.\mathrm{omega}(x)=\omega^x_{\mathrm{chart}_x(x)}$ at each point (rule of \texttt{LocalToGW}, AT01),
+\texttt{symplecticInCharts}, and $H$ of class $C^\infty$ on $\mathbb R\times M$. For any $\mathrm{flow}$ with
+$\mathrm{flow}(0,x)=x$ and jointly continuous:
+\[
+  \texttt{solvesHamilton E sympForm H flow}
+  \iff
+  \forall t,x:\ \tfrac{d}{dr}\mathrm{chart}_{\mathrm{flow}(t,x)}\bigl(\mathrm{flow}(r,x)\bigr)\Big|_{r=t}
+  =-\texttt{AN.hamiltonianField}\ \sigma\ (H\,t)\ (\mathrm{flow}(t,x)).
+\]
+\end{proposition}
+
+\emph{Why true.} ($\Leftarrow$) In the chart at $z=\mathrm{flow}(t,x)$ the hypothesis and
+\texttt{hamiltonianField\_spec} give (H) for the chart at $z$; for any other chart at $p$ around $z$ the velocity
+transforms by the derivative $D$ of the transition map, the chain rule turns $dH^z$ into $dH^p\circ D^{-1}$, and the
+gluing law of \texttt{symplecticInCharts} transports the contraction identity; differentiability in the other chart
+follows from $\sigma.\mathrm{manifold}$. ($\Rightarrow$) Take $p=z=\mathrm{flow}(t,x)$ in (H); then
+$\sigma.\mathrm{omega}(z)\,v\,w=-d(H\,t)^z(w)=-\sigma.\mathrm{omega}(z)(X_H,w)$, and second-slot nondegeneracy of
+$\sigma.\mathrm{omega}$ (skew $+$ first-slot nondegenerate) gives $v=-X_H$.
+
+\begin{remark}[Sign convention]\label{rem:sign}
+The convention of the locked target, $\omega(X_H,\cdot)=-dH$, is the one under which
+$\partial_su+J(\partial_tu-X_H)=0$ is the \emph{negative} gradient flow of the classical action
+$\mathcal A=-\int_D\omega+\int H\,dt$ and under which $S^1$-invariant Floer trajectories are the Morse flow lines of
+$H$ itself (Lemma 10.5.3). The mainline \texttt{AN.hamiltonianField} uses the opposite sign
+($\iota_{X_H}\omega=dH$); thus an AT02 trajectory of $H$ is an AN/EL trajectory of $-H$, which is exactly what
+\texttt{hamiltonFlowTangentBundleCompat} records. Pardon does not fix the sign of $X_H$; both conventions are
+acceptable but downstream cards (HF01/HF03 asymptotics, MC01--MC05 Morse identification, HF06) must use one
+consistently.
+\end{remark}
+
+\section*{5. Lean remarks}
+
+\begin{itemize}
+\item All definitions are \texttt{Prop}s; the unfolding lemmas in \texttt{Impl/Full/AT/HamiltonEquation/Basic.lean}
+(\texttt{*\_iff}, \texttt{periodicHamiltonian.mk/period/smooth}, \texttt{solvesHamilton.hamiltonCurve},
+\texttt{metricOf\_apply}) are \texttt{Iff.rfl}/\texttt{rfl} or elementary; \texttt{hamiltonVectorUnique} proves the
+uniqueness half of Def.~1.6 from \texttt{symplecticInCharts}.
+\item The existence half of \texttt{hamiltonVectorExistsUnique} needs finite-dimensionality (injective linear map
+$E\to E^*$ surjective), so it is stated as a proposition and not proved here.
+\item No \texttt{sorry}/\texttt{axiom}; the file does not import \texttt{Targets}.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,98 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{FA02G3: products commute with interior faces (Pardon, Def.~7.1.4(iii))}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source and scope}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, pp.~53--54, Definition~7.1.4 (axiom (iii): the product maps (7.1.1)
+and the face maps (7.1.2) commute) and p.~54, Definition~7.1.7 ($S_W(\sigma,p,q)$ is itself an
+F-module poset).  A decomposition of a triple $t=(\sigma,p,q)$ is encoded as
+$u\in\texttt{FlowFactors}\ t$ with data $m,\ell,j,a$ and labels.  Two operations are used:
+\begin{itemize}
+\item $\texttt{concat}$ (the product (7.1.1)): for a product datum $d=(k,q)$ with
+  $A=t|_{[0,k]}$, $B=t|_{[k,n]}$ and decompositions $a$ of $A$, $b$ of $B$ it produces the
+  decomposition of $t$ with $m=a.m+b.m$, $\ell=a.\ell+b.\ell$, chain
+  $j=(j_a\text{ in }[0,k])\ ++\ (k+j_b)$, breakpoints $a.a\ ++\ (a.\ell+b.a)$ and the labels
+  of $a$ followed by those of $b$;
+\item $\texttt{insertVertex}$ (the face lift (7.1.2)): for a face datum $e=(k)$ with
+  $X=t|_{[0,\dots,\hat k,\dots,n]}$ and a decomposition $x$ of $X$ it produces the decomposition
+  of $t$ with the same $m,\ell,a$, labels, and chain $\hat k\circ j_x$, where
+  $\hat k=\texttt{succAbove}\ k$.
+\end{itemize}
+
+\section*{Statements}
+\begin{theorem}[\texttt{FlowFactors.concat\_insertVertex\_left}]
+Let $d\colon T=A\otimes B$, $e\colon A'=A\setminus\{e.k\}$, $d'\colon T'=A'\otimes B$,
+$e'\colon T'=T\setminus\{e'.k\}$ with $e'.k=e.k$ and $d'.k+1=d.k$, and let $\alpha$ be a
+decomposition of $A'$ and $\beta$ of $B$.  Then, on the nose in $\texttt{FlowFactors}\ T$,
+\[
+ \texttt{concat}_d\bigl(\texttt{insertVertex}_e\,\alpha,\ \beta\bigr)
+ =\texttt{insertVertex}_{e'}\bigl(\texttt{concat}_{d'}(\alpha,\beta)\bigr),
+\]
+with the $\texttt{cast}$s along $d.\mathrm{left\_eq}$, $e.\mathrm{omit\_eq}$, \dots\ exactly as
+in the locked target.
+\end{theorem}
+\begin{theorem}[\texttt{FlowFactors.concat\_insertVertex\_right}]
+Same with the face $e$ in the right factor, hypotheses $d'.k=d.k$ and $e'.k=d.k+e.k$.
+\end{theorem}
+Both are the verification of the displayed formulas of Definition~7.1.7; no hypothesis is added
+or weakened: the numerical relations between the break positions are exactly the ones in the
+statement.
+
+\section*{Proof}
+\paragraph{Extensionality (\texttt{ext\_data}).}
+Two decompositions $u,v\in\texttt{FlowFactors}\ t$ are equal as soon as
+$u.m=v.m$, $u.\ell=v.\ell$, $(u.j\,i)=(v.j\,i')$ and $(u.a\,i)=(v.a\,i')$ as natural numbers
+whenever $i=i'$ as naturals, and the total generators of the labels agree: after destructing and
+substituting the lengths, $j$ and $a$ are equal by function extensionality, then the labels by
+injectivity of $\Sigma$-pairs.
+
+\paragraph{Casts.}
+For $h\colon s=s'$ and $x\in\texttt{FlowFactors}\ s$ the cast $x'=h_*x$ has the same $m,\ell$, and
+$j,a$, labels agree after identifying indices by their natural values (\texttt{cast\_*},
+proved by \texttt{subst}).
+
+\paragraph{Product.}
+\texttt{concatC\_*}: for $x$ over $A$, $y$ over $B$ and cast arguments
+$\texttt{concat}(h_{A*}x,h_{B*}y)$ we have $m=x.m+y.m$, $\ell=x.\ell+y.\ell$ and, for an index $i$,
+\begin{align*}
+ i\le x.\ell&\ \Rightarrow\ j(i)=x.j(i),& i\ge x.\ell&\ \Rightarrow\ j(i)=k+y.j(i-x.\ell),\\
+ i\le x.m&\ \Rightarrow\ a(i)=x.a(i),& i\ge x.m&\ \Rightarrow\ a(i)=x.\ell+y.a(i-x.m),
+\end{align*}
+and the labels are those of $x$ resp.\ $y$.  These follow from the join lemmas
+\texttt{chainL/R}, \texttt{cutsL/R}, \texttt{tagsL/R} of the product construction and the cast
+lemmas.
+
+\paragraph{Face lift.}
+\texttt{insertC\_*}: $m,\ell,a$ and the labels are those of $x$, and $j(i)=\hat k(x.j(i))$,
+i.e.\ $x.j(i)$ if $x.j(i)<k$ and $x.j(i)+1$ otherwise (\texttt{insertVertex\_j\_val}, from
+\texttt{succAbove\_val}), recorded as a disjunction to be fed to \texttt{omega}.
+
+\paragraph{Left case.}
+$m$, $\ell$, $a$ and labels agree by the formulas above.  For $j$ and an index $i\le\alpha.\ell$:
+the left side is $\hat e.k(\alpha.j\,i)$, the right side $\widehat{e'.k}(\alpha.j\,i)$ and
+$e'.k=e.k$.  For $i>\alpha.\ell$: the left side is $d.k+\beta.j(i-\alpha.\ell)$; the right side is
+$\widehat{e'.k}(d'.k+\beta.j(\cdot))$ with $e'.k=e.k<A.n=d.k=d'.k+1$, so $e'.k\le d'.k\le
+d'.k+\beta.j(\cdot)$ and the right side is $d'.k+1+\beta.j(\cdot)=d.k+\beta.j(\cdot)$.
+
+\paragraph{Right case.}
+For $i\le\alpha.\ell$: the left side is $\alpha.j\,i\le A.n=d.k<d.k+e.k=e'.k$, hence the right
+side $\widehat{e'.k}(\alpha.j\,i)=\alpha.j\,i$ as well.  For $i>\alpha.\ell$: the left side is
+$d.k+\hat e.k(\beta.j(\cdot))$, the right side $\widehat{d.k+e.k}(d.k+\beta.j(\cdot))$, and
+$d.k+y<d.k+e.k\iff y<e.k$, so both are $d.k+\beta.j(\cdot)$ resp.\ $d.k+\beta.j(\cdot)+1$ in the
+same cases.
+
+\section*{Lean declarations}
+\texttt{ImplicitAtlas/Impl/Full/FA/StrataProdFace/ProdFace.lean}:
+\texttt{FlowFactors.ProdFaceAux.ext\_data}, \texttt{cast\_m/ell/j/a/label},
+\texttt{concatC\_m/ell/j\_left/j\_right/a\_left/a\_right/label\_left/label\_right},
+\texttt{insertVertex\_j\_val}, \texttt{insertC\_m/ell/j/a/label},
+\texttt{concat\_insertVertex\_left\_core}, \texttt{concat\_insertVertex\_right\_core},
+and the two target theorems \texttt{FlowFactors.concat\_insertVertex\_left},
+\texttt{FlowFactors.concat\_insertVertex\_right}.  Everything is fully proved; no
+\texttt{sorry}, axiom or extra hypothesis.
+\end{document}

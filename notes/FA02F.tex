@@ -1,0 +1,44 @@
+\section*{FA02F: the diagram of strata and the boundary morphism}
+
+\paragraph{Reference and declarations.}
+Pardon, \S7.1, pp.\ 53--54, Definition 7.1.7 and equations (7.1.3)--(7.1.7).
+The target \texttt{Targets.FA02F} uses
+\texttt{ImplicitAtlas.Specs.Full.FA.FModuleDiagram}, with auxiliary proofs in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiagram.Arrows}.
+
+\paragraph{Consecutive blocks.}
+Fix \(t=(\sigma,p,q)\) and a stratum \(s\) of \(S_W(t)\).
+Its object is the ordered tensor product of the entries on the left of (7.1.6),
+with the initial unit object and left association used by \texttt{tensorFactors}.
+For a coarsening \(c:s\leq s'\), consecutive retained breakpoints
+\(\iota_a(i),\iota_a(i+1)\) determine a smaller decomposition of the \(i\)-th
+factor of \(s'\). The embedding \(\iota_j\) records its actual vertex positions.
+The restriction retains labels, even at repeated breaks.
+By \texttt{block\_exists} and \texttt{block\_word\_unique}, this smaller decomposition
+exists and is unique. All remaining fields of the block are proofs.
+Thus \texttt{intervalBlock} and \texttt{blockArrow} depend only on \(c\), and
+\texttt{witness\_unique} removes dependence on the witness of the order relation.
+Explicitly the arrow rebrackets into these blocks, then tensors their (7.1.6)
+maps in order. No choice of a path in the poset defines this arrow.
+
+\paragraph{Functor and cocone.}
+The singleton block identity and the product and face compatibility lemmas
+give \texttt{blockArrow\_id} and \texttt{step\_blockArrow}.
+Taking the remaining coarsening to be the identity proves \texttt{map\_elem}.
+Induction on codimension via \texttt{diagram\_laws\_of\_steps} gives
+\[
+ M_{s,s'}\mathbin{\gg} M_{s',s''}=M_{s,s''},\qquad
+ M_{s,s'}\mathbin{\gg} \mu_{s'}=\mu_s,
+\]
+where \(\mu_s\) denotes (7.1.6). These are \texttt{map\_comp} and
+\texttt{map\_compose}. This proves functoriality without any cancellation
+hypothesis on \(\mu_{s'}\).
+
+\paragraph{Boundary.}
+For \(t\in\operatorname{supp}W\) remove only the top stratum, with the induced order.
+The second equality gives \texttt{boundaryCocone} on the restricted diagram.
+Whenever its colimit exists, \texttt{boundaryMap} is the unique morphism
+\(b\) from that colimit to \(W(t)\) satisfying \(\iota_s\mathbin{\gg}b=\mu_s\)
+for all non-top \(s\). The formula and uniqueness also apply to the empty boundary.
+This gives (7.1.7) for use in the atlas and mapping cylinder constructions of
+\S\S7.2 and 7.4. No monicity or topological embedding assertion is used.

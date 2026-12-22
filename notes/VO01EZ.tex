@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\theoremstyle{remark}
+\newtheorem{remark}{注}
+
+\title{VO01EZ笔记：Pardon 4.2.2、A.7.2 —— 奇异相对链乘积的带符号单形细分}
+\author{hlxy（Lean 卡片 implicit-atlas:VO01EZ，SPEC 模式）}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{0. 范围与文件}
+\begin{itemize}
+  \item Lean 文件：\texttt{src/ImplicitAtlas/Specs/Full/HA/RelativeShuffle.lean}（命名空间 \texttt{ImplicitAtlas.Full.HA}）。
+  \item 本卡为 \textbf{SPEC 卡}：只给出具体构造与被明确陈述的命题；未证的数学事实以 \texttt{Prop} 值的定义
+    （\texttt{RelativeShuffleLeibniz}、\texttt{RelativeShuffleNaturality}、\texttt{RelativeShuffleSymmetry}）留作待证，不写成公设、实例或图册字段。
+  \item 论文依据：J.\ Pardon, \emph{An implicit atlas for oriented link cobordisms and the Khovanov homology of link diagrams} (arXiv:1309.2370)，Remark 4.2.2（p.35）、附录 A.7（特别是 A.7.2）中的乘积细分、附录 A.0 的 Koszul 符号约定。
+\end{itemize}
+
+\section*{1. 量词与对象}
+固定任意交换环 $R$（\texttt{R : Type}，\texttt{[CommRing R]}）与拓扑空间 $X,Y$（\texttt{[TopologicalSpace X/Y]}），子集 $A\subseteq X$、$B\subseteq Y$，次数 $p,q\in\mathbb N$。
+奇异链复形与相对链复形均取自主线已有的
+\texttt{HA.singularFunctor R}（拓扑空间的奇异链复形函子）与 \texttt{HA.singularPair R A}（相对链复形，其第 $n$ 项是 $(singularPair R A).X n = C_n(X)/C_n(A)$）。
+相对链的次数记为 $\C^{\mathrm{rel}}_n(X,A) := \uparrow((singularPair\ R\ A).X\ n)$。
+
+目标相对集是
+\[
+  (A\times Y)\cup(X\times B)\subseteq X\times Y,
+\]
+在 Lean 中为 \texttt{relativeShuffleSet A B = A ×ˢ (Set.univ : Set Y) ∪ ((Set.univ : Set X) ×ˢ B)}（定义，可 \texttt{rw} 展开）。
+
+\section*{2. 构造}
+
+\subsection*{2.1 沿格路的仿射细分}
+对 $p,q\ge 0$，\texttt{HA.LatticePath p q} 的元素 $\pi$ 是 $\{0,\dots,p+q\}$ 上的格路，记其位置函数为 $\pi.\mathrm{pos}:\Fin(p+q+1)\to\Fin(p+1)\times\Fin(q+1)$，反序数为 $\pi.\mathrm{invCount}:\mathbb N$。
+
+\begin{definition}[重心坐标合并，\texttt{pathBary} / \texttt{pathSimplex}]
+对权函数 $w:\Fin(p+q+1)\to\Fin(r+1)$ 与 $u\in\Delta^{p+q}$，第 $i$ 个合并坐标为
+\[
+  \mathrm{pathBary}(w,i,u) \;=\; \sum_{k\in\Fin(p+q+1)} u_k\,\mathbf 1_{\{w(k)=i\}} .
+\]
+取 $w_1(k):=(\pi.\mathrm{pos}(k))_1$、$w_2(k):=(\pi.\mathrm{pos}(k))_2$，定义
+$\mathrm{pathSimplex}(\pi):\Delta^{p+q}\to\Delta^p\times\Delta^q$，
+$u\mapsto((\mathrm{pathBary}(w_1,\cdot,u)),(\mathrm{pathBary}(w_2,\cdot,u)))$。
+\end{definition}
+
+\begin{lemma}[\texttt{pathBary\_sum}、\texttt{continuous\_pathBary}、\texttt{continuous\_pathSimplex}]
+对每个 $u\in\Delta^{p+q}$ 有 $\sum_i \mathrm{pathBary}(w,i,u)=1$（因此 \texttt{pathSimplex} 良定），且各坐标连续，故 $\mathrm{pathSimplex}(\pi)$ 连续。
+\end{lemma}
+
+于是得到连续映射 \texttt{shuffleVertexMap π : C(Δ[p+q], Δ[p] × Δ[q])}，以及对连续奇异单形 $\sigma:\Delta^p\to X$、$\tau:\Delta^q\to Y$ 的乘积单形
+\[
+  \texttt{shuffleSimplex π σ τ} \;:=\; (\sigma\times\tau)\circ\mathrm{pathSimplex}(\pi)\ :\ \Delta^{p+q}\to X\times Y .
+\]
+
+\subsection*{2.2 绝对链上的带符号乘积}
+记 $C_n(X)=\texttt{singularChain R X n}$（自由 $R$-模，基为 $C(\Delta^n,X)$）。对 $\pi$ 定义双线性映射
+\[
+  \texttt{shuffleChainRaw R π}: C_p(X)\times C_q(Y)\to C_{p+q}(X\times Y),\qquad
+  (\sigma,\tau)\mapsto (-1)^{\pi.\mathrm{invCount}}\,[\texttt{shuffleSimplex π σ τ}],
+\]
+在 Lean 中由 \texttt{Finsupp.lift} 逐变量延拓（\texttt{liftAlong}）。对所有格路求和：
+\[
+  \texttt{shuffleChain R p q} \;:=\; \sum_{\pi\in\texttt{LatticePath p q}} \texttt{shuffleChainRaw R π}.
+\]
+\texttt{shuffleChain\_apply\_single} 给出生成元上的显式公式。
+
+\subsection*{2.3 下降到相对链}
+相对链是余核：$C^{\mathrm{rel}}_n(X,A)=C_n(X)/C_n(A)$，其中 $C_n(A)=\mathrm{range}\bigl(\texttt{subspaceChain R A}.f(n)\bigr)$
+（$A\subseteq X$ 的含入诱导的链映射，在第 $n$ 次是 $\C(\Delta^n,A)\hookrightarrow\C(\Delta^n,X)$ 上的自由模映射），且 $\ker(\texttt{singularPairProj R A}.f(n))=\mathrm{range}$（\texttt{singularPairProj\_ker\_eq\_range}）。本文件证明了逐次数的刻画：
+
+\begin{lemma}[\texttt{subspaceSubmodule}、\texttt{quotientDifferential}、\texttt{quotientComplex}、\texttt{quotientMap}]
+$C_n(A)$ 作为子模 $K_n(A)\le C_n(X)$；商模 $C_n(X)/K_n(A)$ 上的微分 $\partial_n$ 由 $C_n(X)$ 的微分下降得到并满足 $\partial^2=0$；商映射是链映射并与 $\texttt{subspaceChain}$ 复合为零。
+\end{lemma}
+
+\begin{lemma}[消失条件，\texttt{shuffleChain\_comp\_subspaceChain\_right} / \texttt{\_left}]
+对任意 $p,q$：
+若右因子取自 $B$-值子空间链（$\tau$ 的像落在 $B$ 中），或左因子取自 $A$-值子空间链，则 $\texttt{shuffleChain}$ 的结果经投影到 $C^{\mathrm{rel}}_{p+q}(X\times Y,\,A\times Y\cup X\times B)$ 后为零。
+\end{lemma}
+
+\begin{definition}[相对 shuffle 乘积，\texttt{relativeShuffle}]
+\[
+  \texttt{relativeShuffle R A B p q}\;:\;\C^{\mathrm{rel}}_p(X,A)\to_{R}\C^{\mathrm{rel}}_q(Y,B)\to_{R}
+  \C^{\mathrm{rel}}_{p+q}\bigl(X\times Y,\,(A\times Y)\cup(X\times B)\bigr)
+\]
+由 \texttt{shuffleChain R p q} 经投影 $\texttt{singularPairProj R (relativeShuffleSet A B)}$ 后，先沿 $\texttt{singularPairProj R B}$ 的余核（用 \texttt{descendBilinearLi}，以 \texttt{relativeShuffle\_cond\_right} 为下降条件），再沿 $\texttt{singularPairProj R A}$ 的余核（以 \texttt{relativeShuffle\_cond\_left}）下降而得。
+\end{definition}
+
+\begin{proposition}[生成元公式，\texttt{relativeShuffle\_apply\_single}]
+对 $\sigma\in\C(\Delta^p,X)$、$\tau\in\C(\Delta^q,Y)$、$a,b\in R$，
+\[
+  \texttt{relativeShuffle R A B p q}\bigl([\sigma]\,a,\,[\tau]\,b\bigr)
+  =\sum_{\pi\in\texttt{LatticePath p q}}(-1)^{\pi.\mathrm{invCount}}\,a\,b\,\bigl[\texttt{shuffleSimplex π σ τ}\bigr].
+\end{proposition}
+
+\begin{remark}
+\textbf{不}把 \texttt{HA.ezMap} 当作奇异链映射使用：其对象为图总复形（HA07 之前的构造），与本卡的相对奇异链不同。
+\end{remark}
+
+\section*{3. 与论文的对应}
+\begin{itemize}
+  \item \textbf{Remark 4.2.2 (p.35)}：乘积链复形上的 shuffle 乘积在相对情形把 $(X,A)\times(Y,B)$ 的链送到 $(X\times Y,\,A\times Y\cup X\times B)$ 的链。
+  \item \textbf{A.7.2（乘积细分）}：标准单形 $\Delta^{p+q}$ 沿格路被细分为若干 $\Delta^p\times\Delta^q$ 的仿射块；每条格路 $\pi$ 对应一块，符号 $(-1)^{\pi.\mathrm{invCount}}$。
+  \item \textbf{A.0（Koszul 约定）}：$\partial(a\times b)=\partial a\times b+(-1)^{p}a\times\partial b$，且交换时带 $(-1)^{pq}$。
+\end{itemize}
+
+\section*{4. 待证命题（本卡不要求证明）}
+以下三者均以 \texttt{Prop} 值定义给出，并在类型中以显式类型转移 \texttt{relCast}（\texttt{eqToHom} 的底层线性映射）处理次数指标的改写 $p+1+q$ 与 $p+q+1$、$p+1+0$ 与 $p$：
+
+\begin{proposition}[\texttt{RelativeShuffleLeibniz R}]
+对任意 $X,Y,A,B$：对 $p,q\ge0$ 与 $a\in\C^{\mathrm{rel}}_{p+1}(X,A)$、$b\in\C^{\mathrm{rel}}_{q+1}(Y,B)$，
+\[
+  \partial(a\times b)=\partial a\times b+(-1)^{p+1}a\times\partial b ;
+\]
+对 $q\ge0$、$a\in\C^{\mathrm{rel}}_0(X,A)$、$b\in\C^{\mathrm{rel}}_{q+1}(Y,B)$：$\partial(a\times b)=a\times\partial b$；
+对 $p\ge0$、$a\in\C^{\mathrm{rel}}_{p+1}(X,A)$、$b\in\C^{\mathrm{rel}}_0(Y,B)$：$\partial(a\times b)=\partial a\times b$。
+\end{proposition}
+
+\begin{proposition}[自然性，\texttt{RelativeShuffleNaturality R}]
+对连续映射 $f:X\to X'$、$g:Y\to Y'$，若 $f(A)\subseteq A'$、$g(B)\subseteq B'$（\texttt{Set.MapsTo}），则诱导的相对链映射 \texttt{relativeChainMap}（以 \texttt{ContinuousMap.prodMap f g} 与 \texttt{relativeShuffleSet\_mapsTo} 构造）与 shuffle 乘积交换。
+\end{proposition}
+
+\begin{proposition}[交换律，\texttt{RelativeShuffleSymmetry R}]
+对 $a\in\C^{\mathrm{rel}}_p(X,A)$、$b\in\C^{\mathrm{rel}}_q(Y,B)$，经交换映射 $\mathrm{swap}:X\times Y\to Y\times X$（\texttt{relativeShuffleSet\_swap}）有
+\[
+  b\times a \;=\;(-1)^{pq}\,\mathrm{swap}_*(a\times b).
+\]
+\end{proposition}
+
+\section*{5. 辅助引理（已证）}
+\begin{itemize}
+  \item \texttt{descendAlong}、\texttt{descendBilinear}、\texttt{descendBilinearLi}：沿满射线性映射下降双线性映射的一般引理（\texttt{descendBilinearLi}：若 $f:N\to N'$ 满，$L:M\to N\to P$ 双线性，且 $\forall x\,y,\ f(y)=0\Rightarrow L(x,y)=0$，则得到 $M\to N'\to P$）。
+  \item \texttt{postcomp2}、\texttt{precomp1}、\texttt{precomp2} 及其 \texttt{\_apply} 公式：双线性映射与线性映射的复合。
+  \item \texttt{linearMap\_ext\_single}：由 \texttt{Finsupp.induction} 得到的“逐生成元”线性映射比较原理（两条线性映射在所有 \texttt{Finsupp.single} 上相等则相等）。
+  \item \texttt{mkQ\_eq\_zero}、\texttt{quotientDifferential\_eq\_mapQ}、\texttt{quotientDifferential\_sq}、\texttt{quotientMap\_comp}、\texttt{subspaceChain\_apply\_single}、\texttt{singularPairProj\_apply\_subspaceChain}、\texttt{singularPairProj\_ker\_le\_range}、\texttt{singularPairProj\_ker\_eq\_range}、\texttt{singularPairProj\_single\_of\_mem}、\texttt{singularPairProj\_surjective}：相对链余核的逐次数描述。
+  \item \texttt{restrictMap}、\texttt{subspaceChain\_comp}：子空间含入与 $(singularFunctor\ R).\mathrm{map}\ f$ 的交换（自然性所需）；\texttt{relativeChainMap}：$(f(A)\subseteq A')$ 诱导的相对链映射。
+\end{itemize}
+
+\section*{6. 符号表}
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Lean 名称 & 含义 \\
+\hline
+\texttt{stdSimplex n} & $\Delta^n$（\texttt{SimplexCategory.toTop.obj (SimplexCategory.mk n)}） \\
+\texttt{pathBary} / \texttt{pathSimplex} & 重心坐标合并 / 格路给出的仿射映射 $\Delta^{p+q}\to\Delta^p\times\Delta^q$ \\
+\texttt{shuffleVertexMap} & 上述仿射映射的连续版本 \texttt{C(Δ[p+q], Δ[p] × Δ[q])} \\
+\texttt{shuffleSimplex π σ τ} & 乘积单形 $(\sigma\times\tau)\circ\mathrm{pathSimplex}(\pi)$ \\
+\texttt{shuffleChainRaw R π} & 单条格路的带符号贡献 $(-1)^{\pi.\mathrm{invCount}}[\cdot]$ \\
+\texttt{shuffleChain R p q} & $\sum_{\pi}\texttt{shuffleChainRaw R π}$（绝对链层面） \\
+\texttt{relativeShuffleSet A B} & $(A\times Y)\cup(X\times B)$ \\
+\texttt{relativeShuffle R A B p q} & 相对 shuffle 乘积（目标签名） \\
+\texttt{relCast R h} & 次数指标改写 $p+1+q\leftrightarrow p+q+1$、$p+1+0\leftrightarrow p$ 的恒等转运 \\
+\texttt{subspaceChain R A} & $C(A)\to C(X)$ 含入链映射（主线） \\
+\texttt{singularPairProj R A} & $C(X)\to C^{\mathrm{rel}}(X,A)$ 投影（主线） \\
+\hline
+\end{tabular}
+\end{center}
+
+\end{document}

@@ -1,0 +1,44 @@
+\section*{VA02B：绝对部分虚上链与边界锥}
+依据 Pardon, arXiv:1309.2370v6，第 35--37 页，定义 4.2.1、4.2.5，
+式 (4.2.1)、(4.2.4)--(4.2.6)、(4.2.8)。
+\texttt{Targets.VA02B} 的接口位于
+\texttt{ImplicitAtlas.Specs.Full.VA.BoundaryPartial}，
+其两个实现模块为 \texttt{Impl.Full.VA.BoundaryPartial.Boundary} 和
+\texttt{Impl.Full.VA.BoundaryPartial.Cone}。以下固定有限图册与交换系数环 $R$。
+
+\paragraph{边界与支撑。}
+设 $Z=X_{I,J,\mathcal A}$，$B=(\partial X)_{I,J,\mathcal A}$，
+$j:B\hookrightarrow Z$。这里 $B$ 取图册边界分量，不添加参数正交象限的面。
+由足迹的边界相容性，若 $p\in B$ 且其零点坐标投到 $x\in K$，
+则 $x\in\partial X$，故
+$j^{-1} Z^K=B^{K\cap\partial X}$，见
+\texttt{mem\_boundarySupport}。
+先取 $(B,B\setminus j^{-1} Z^K)$ 的相对奇异链，
+与 $o_{E_{\mathcal A}}^\vee$ 张量后取全群 $\Gamma_{\mathcal A}$ 的对角不变项。
+\texttt{boundaryChains} 使用 VA02T 的逆元对偶作用。
+集合缩小时，支撑补集变大，恒等映射诱导商链限制。
+式 (4.2.1) 在固定图册时保持边界且支撑为原像，故也诱导边界转移。
+这些映射都是等变的，恒等律与复合律由对映射的函子性得到。
+
+\paragraph{锥及自然性。}
+令 $m=d+\dim E_{\mathcal A}$。边界与主体均先按 $n\mapsto m-n$
+重分次并在负链次补零，记所得复形为 $F$ 与 $G$。
+包含 $j$ 诱导自然映射 $u:F\to G$（\texttt{boundaryArrow}）。
+\texttt{partialAbs} 取 \texttt{HA.kCone}，
+\[
+ C^q=F^{q+1}\oplus G^q,\qquad
+ D(x,y)=(-d_F x,u^{q+1}x+d_G y).
+\]
+因此边界坐标链次为 $m-1-q$，无需再平移。
+\texttt{partialAbs\_d} 验证这个符号，
+\texttt{partialIncl} 给出 (4.2.6) 的逐次单射 $y\mapsto(0,y)$。
+
+对 $I\subseteq I'\subseteq J'\subseteq J$，
+边界和主体的转移 $a,b$ 满足 $u'a=bu$，
+因为两条对映射的复合均为同一形变映射限制到边界
+（\texttt{boundary\_square}）。
+故 \texttt{absTransfer} 为 $(x,y)\mapsto(a^{q+1}x,b^q y)$。
+它与微分、紧集限制及相对包含交换，并保持恒等与复合，
+见 \texttt{incl\_transfer}、\texttt{absTransfer\_id}、
+\texttt{absTransfer\_comp}。本卡证明的是 (4.2.8) 的未归一化映射。
+(4.2.7) 的全空间投影留给 VA02，(4.2.9)--(4.2.10) 的群阶归一化和同伦余极限留给 VA03。

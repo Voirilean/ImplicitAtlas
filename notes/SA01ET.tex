@@ -1,0 +1,39 @@
+\section*{SA01ET. Functoriality of signed pullback on total cochains}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Remark A.4.1 and footnote 42
+on p.~119, Definitions A.9.1--4 and (A.9.1)--(A.9.2) on pp.~130--131.
+The targets in \texttt{Targets.SA01ET} use the two total-map theorems of
+\texttt{ImplicitAtlas.Impl.Full.SA.PullTotalComp}, in the namespace
+\texttt{ImplicitAtlas.Full.SA.PullDatum}.
+
+Let $S$ have $p+1$ distinct labels. Labels remain distinct even if their open
+sets agree. For $a:I\to J$, write $aS$ for the image. With increasing
+orientations, the $S$ component of pullback of $x$ is
+\[
+ (D^*x)_S=\begin{cases}
+  \epsilon(a,S)D_S(x_{aS})& |aS|=p+1,\\
+  0& |aS|<p+1 .
+ \end{cases}
+\]
+Here $D_S$ is the prescribed coefficient map and $\epsilon$ compares the
+orientations of the two simplices. The identity has sign $1$. Its image
+coincides with $S$, and transport of the corresponding component is trivial by
+equality induction. This proves \texttt{column\_identity} under
+\texttt{IsIdentity}.
+
+For $b:J\to L$, the sizes satisfy $|b(aS)|\le |aS|\le |S|$.
+If either inequality is strict, the iterated pullback and the composite both
+vanish in the $S$ component. Otherwise $b\circ a$ is injective on $S$.
+Apply \texttt{pullSign\_composite} to obtain
+$\epsilon(b\circ a,S)=\epsilon(a,S)\epsilon(b,aS)$.
+The coefficient square \texttt{IsComposite} identifies $D_S E_{aS}$ with
+$H_S$ after transport from $b(aS)$ to $(b\circ a)S$. Combining this with
+integer linearity gives \texttt{column\_composite}. We require neither
+global injectivity nor order preservation.
+
+In degree $q$, test the linear maps on every direct summand of bidegree
+$(p,q-p)$ using \texttt{pullbackMap\_lof}, the cochain formula underlying
+\texttt{pullback\_lof}. Applying the column results gives
+\texttt{pullback\_identity} and \texttt{pullback\_composite}. These are
+equalities of cochain maps before passage to the direct limit over covers.

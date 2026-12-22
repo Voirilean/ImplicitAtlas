@@ -1,0 +1,85 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{FA02FFC：块内面映射与局部 (7.1.6) 的复合\\
+（Pardon §7.1，Def.\,7.1.4、7.1.7，(7.1.2)--(7.1.7)，第 53--54 页）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+Pardon §7.1：(7.1.2) 内顶点插入给出的面映射，(7.1.6) 对一个分解 $a$ 的整体复合，Def.\,7.1.7 中的
+粗化偏序。(7.1.6) 的复合按目标块（相邻断点之间的区间）逐块进行；本卡证明\textbf{一个面粗化
+$e\colon a\to b$ 后接块分解 $c\colon b\to d$ 时，每个目标块上的复合恒等式}：
+面映射在 $b$ 的各因子上的分量，经等式搬运后要么什么也不做（该块不含被改变的槽），
+要么恰是局部块字上对应的面映射，而局部块字之间的复合由 \texttt{elemStep\_compose} 给出。
+
+\subsection*{依赖（均已集成）}
+\texttt{Specs/Full/FA/FModuleBlocks.lean}（\texttt{blockEntry}、\texttt{block\_tensor}、\texttt{Coarsens.Block}、
+\texttt{Coarsens.cut}/\texttt{width}/\texttt{sourceIndex}）；\texttt{Specs/Full/FA/FModuleDef.lean}、\texttt{FModuleStep}
+（\texttt{FaceDatum}、\texttt{faceMap}、\texttt{faceComponent}、\texttt{faceStep}、\texttt{elemStep\_face}）；
+\texttt{FModuleCompose}（\texttt{compose}、\texttt{elemStep\_compose}）；
+\texttt{Impl/Full/FA/FactorBlocks/Face/Geometry/Main.lean}（\texttt{Coarsens.face\_block\_cases}：块内分类，
+即 FA02FFG 的几何结论）。不假设严格幺半、对称或 \texttt{W.compose} 为单态；允许重复断点、零维因子和相同的单形面。
+
+\section{数学内容}
+
+记 $e\colon a\to b$ 为面粗化，$c\colon b\to d$。设 $h\colon (e\cdot c).\mathrm{cut}=c.\mathrm{cut}$（面不改变断点编号），
+$g_n\colon W(\text{第 }n\text{ 项于 }a)\to W(\text{第 }n\text{ 项于 }b)$ 是 \texttt{blockEntry} 层面的分量，
+并满足 $g_j=\text{(搬运)}\circ \mathrm{faceComponent}_{e}(j)\circ\text{(搬运)}$（\texttt{hg}）。
+对目标块 $i$，$B$ 是 $c$ 的块，$A$ 是 $e\cdot c$ 的块。所证等式为
+\[
+\bigl(\mathrm{cast}\circ\textstyle\bigotimes_{k<w_i} g_{\mathrm{cut}_i+k}\bigr)\;\circ\;
+(\mathrm{cast}_B\circ\mathrm{compose}_{B.\mathrm{word}})
+=\mathrm{cast}_A\circ\mathrm{compose}_{A.\mathrm{word}} .
+\]
+
+\paragraph{块的分类（FA02FFG）。}
+\texttt{Coarsens.face\_block\_cases} 给出两种情形：
+\begin{enumerate}
+\item $A.\mathrm{word}=B.\mathrm{word}$，且该块的任何源位置都不是 $e$ 的被改变槽。此时由 \texttt{FacePosition.other}，
+  所有分量 $\mathrm{faceComponent}_e(j)$ 都是等式搬运 \texttt{eqToHom}，故 $g_{\mathrm{cut}_i+k}$ 与整个张量积都是
+  \texttt{eqToHom}（\texttt{tensorFamMap\_eqToHom}）；两端的 \texttt{compose} 由 $A.\mathrm{word}=B.\mathrm{word}$ 对接。
+\item 存在局部面粗化 $x\colon A.\mathrm{word}\to B.\mathrm{word}$，其被改变槽位置满足
+  $\mathrm{cut}_i+\mathrm{slot}_x=\mathrm{slot}_e$ 且局部 $\mathrm{datum}.k=\mathrm{datum}_e.k$。
+\end{enumerate}
+
+\paragraph{情形 2 的证明。}
+(a) 纯张量字的\textbf{长度搬运}引理 \texttt{tensorFamMap\_transport}：若 $n=n'$ 且分量逐点相差等式搬运，
+则 $\bigotimes_{k<n}f_k$ 与 $\bigotimes_{k<n'}f'_k$ 相差对应的 \texttt{eqToHom}（对 $n=n'$ 作 \texttt{subst}，归结为
+\texttt{tensorFamMap\_congr}）。
+(b) 逐分量比较：对 $k<w_i$，若 $k$ 是局部槽 $\mathrm{slot}_x$，则 $\mathrm{cut}_i+k=\mathrm{slot}_e$，
+两侧分别是 $\mathrm{faceMap}(\mathrm{datum}_e)$ 与 $\mathrm{faceMap}(\mathrm{datum}_x)$ 两端各加一个 \texttt{eqToHom}，
+而二者的 $k$ 相同、目标三元组 $b.\mathrm{factor}(\mathrm{slot}_e)=B.\mathrm{word}.\mathrm{factor}(\mathrm{slot}_x)$、
+源三元组 $a.\mathrm{factor}(\mathrm{slot}_e)=A.\mathrm{word}.\mathrm{factor}(\mathrm{slot}_x)$ 均由 \texttt{Block.factors} 与槽位置公式得出；
+\texttt{FaceDatum} 只含 $k$ 与命题，故这两个 \texttt{faceMap} 相差等式搬运
+（\texttt{eqToHom\_faceMap\_eqToHom}）。若 $k\ne\mathrm{slot}_x$，则 $\mathrm{cut}_i+k\ne\mathrm{slot}_e$，
+两侧分量都是 \texttt{eqToHom}。
+(c) 由 (a)(b)，$\mathrm{cast}\circ\bigotimes g=\mathrm{cast}\circ\mathrm{faceStep}(x)$，
+即等于 $\mathrm{elemStep}(x,\mathrm{face})$，再用 \texttt{elemStep\_compose x} 把 $\mathrm{compose}_{A.\mathrm{word}}$ 写成
+$\mathrm{elemStep}(x)\circ\mathrm{compose}_{B.\mathrm{word}}$ 即得。
+
+\section{声明表}
+
+文件：\texttt{src/ImplicitAtlas/Impl/Full/FA/FactorBlocks/Face/Restriction/Main.lean}（命名空间 \texttt{ImplicitAtlas.Full.FA}）。
+\begin{center}
+\begin{tabular}{p{5.0cm}p{8.0cm}}
+\hline
+数学内容 & Lean 声明\\
+\hline
+张量字长度搬运 & \texttt{tensorFamMap\_transport}，\texttt{tensorFam\_transport\_eq}\\
+面分量在槽位 / 非槽位 & \texttt{FModule.faceComponent\_slot}，\texttt{faceComponent\_ne}，\texttt{faceComponent\_of\_eq}\\
+面映射只依赖局部指标 & \texttt{FModule.eqToHom\_faceMap\_eqToHom}\\
+\textbf{块内面映射与局部 (7.1.6) 的复合} & \texttt{FModule.face\_block\_compose}（锁定签名，与 \texttt{src/Targets/FA02FFC.lean} 逐字一致）\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{假设与未证部分}
+定理陈述中除 \texttt{h}（断点编号不变，即 $\mathrm{cut}$ 相等）与 \texttt{hg}（$g$ 由面分量在实际因子上给出，
+即 $g$ 的定义式）外没有额外假设；这两项在父卡装配时已被验证可满足（\texttt{byBlocks\_face} 中取
+$h$ 为 \texttt{cut} 不变，$g$ 为分段定义）。无 \texttt{sorry}、新公理、\texttt{native\_decide}、\texttt{implemented\_by}。
+\end{document}

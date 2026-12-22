@@ -1,0 +1,85 @@
+\section{Cylinder weights and the periodic asymptotic operator}
+The two tests in \texttt{Targets.EL03} unfold \texttt{weightedConjugate}
+and \texttt{isEndGap} in \texttt{ImplicitAtlas.Specs.Full.EL.EndSpectrum}.
+We use Pardon, arXiv 1309.2370v6, Appendix B, pp.~143--146 and
+Appendix C, pp.~169--170, 173--174 and 188--190.
+
+\paragraph{Weights.}
+Use \texttt{SectionFamily} and \texttt{PlaneCoord} of the EL01--02
+models, with coordinates $(t,s)$ and one period $0\le t<1$.
+For a positive end, negative end and finite neck respectively,
+\texttt{CylinderRegion.distance} gives
+\[
+ \rho=s-a,\qquad \rho=b-s,\qquad
+ \rho=\min(s-a,b-s).
+\]
+In (C.4.4) take $a=N$, $b=6S-N$ with $N<3S$.
+The parameter of \texttt{neckFamily} can range over a singleton or a
+gluing family. For a bubble use $N=0$. The formula
+$D_\delta u=e^{\delta\rho}D(e^{-\delta\rho}u)$ is pointwise.
+No differentiability of the minimum at the seam, equivalence uniform
+in $S$, or identification with a higher order norm is asserted.
+
+For a source with free mode, (B.4.3) and (C.4.1--2) give
+$c=\xi(n)$ or $c=\int_0^1\xi(t,3S)\,dt$ using the continuous representative.
+Apply \texttt{SourceMode.valid} before using the latter integral.
+The pair returned by \texttt{splitWeightedSource} is
+$(c,e^{\delta\rho}(\xi-c))$. Its recovery lemma follows by cancellation
+of the two exponentials. In \texttt{conjugateSection} the argument of
+$D$ is $c+e^{-\delta\rho}u$ and the target receives the whole weight.
+There is no subtraction on a main end ($c=0$) or in the target.
+The two distinct exponents of \texttt{AdmissibleEndWeights} may be
+specialized to the common exponent of C.1.6. AN03 supplies the
+integrability and Sobolev conditions on the actual sections.
+
+\paragraph{Domain and graph.}
+For (C.11.1--2) choose a smooth periodic orthonormal frame $e_t$ of
+$\gamma^*TM$ for $g=\omega(\cdot,J\cdot)$.
+The metric identity of \texttt{OrbitFrame} and the integral formula
+for the real Hilbert space \texttt{OrbitL2} give
+\[
+ (u,v)=\int_{(0,1]}\omega_{\gamma(t)}(e_t u(t),J e_t v(t))\,dt .
+\]
+Changing the endpoint of the fundamental interval is immaterial here.
+The domain \texttt{orbitH1} consists of the classes $u$ with some
+$w\in L^2$ satisfying $(w,\phi)=-(u,\phi')$ for every smooth periodic
+test function. Periodic tests detect a jump at the seam.
+Addition and scalar multiplication preserve this condition by bilinearity.
+
+Using the Hamiltonian convention of \texttt{AN.TargetGeometry},
+let $\Phi_t$ be the local flow from time zero and
+$P(t)=e_t^{-1}d\Phi_t|_{\gamma(0)}e_0$. The flow region contains
+the orbit of the initial point over all times and can shrink in space.
+Differentiating in the transported frame gives
+\[
+ \mathcal L_{X_H}u=P(P^{-1}u)'=w-P'P^{-1}u.
+\]
+Thus \texttt{OrbitFrame.graph} requires almost everywhere that $P(t)v=u(t)$
+and $z(t)=e_t^{-1}Je_t(w(t)-P'(t)v)$, differentiating with $v$ fixed.
+Equality with this graph determines the linear map uniquely by extensionality.
+No continuity on all of $L^2$ is required.
+
+\paragraph{Remaining analytic claims.}
+A gap is a positive attained minimum of the absolute values of real
+eigenvalues, including zero in the search. Uniqueness follows from
+antisymmetry and an eigenvalue of magnitude below it contradicts minimality.
+\texttt{OrbitFrame.spectralClaim} records the pending density, realization,
+adjoint graph equality and, for nondegenerate orbits of positive rank,
+the gap and lower bound of C.11.1. Rank zero has no eigenvectors.
+The bubble claim of Lemma B.5.2 uses the angular derivative
+$(2\pi)^{-1}\partial_t$ in a unit-period coordinate for the integer
+spectrum, keeping the zero mode. These spectral statements and the
+Fredholm comparison of EL04 remain to be proved.
+For AN07, \texttt{CylinderRegion.decayBound} records the boundary factors
+for $\mu<1$ on the two half cylinders and their sum on a finite cylinder.
+Proposition C.11.1 estimates derivatives a distance at least one from
+each finite boundary for solutions staying sufficiently near the orbit.
+No such decay estimate is assumed here.
+
+\paragraph{Derived consequences.}
+\texttt{ImplicitAtlas.Impl.Full.EL.EndSpectrum.Consequences}
+extracts a minimizing eigenpair. The exclusion argument forces any vector
+in a subcritical shifted kernel to vanish. Taking shift zero on a
+difference proves injectivity. Finally \texttt{bubble\_weight\_excluded}
+uses the lack of integers strictly between zero and one, conditional
+on the bubble spectrum calculation.

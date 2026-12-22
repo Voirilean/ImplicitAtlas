@@ -1,0 +1,107 @@
+\section*{GW06. Vertical regularity and the incidence model}
+
+We follow Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+arXiv:1309.2370v6, pp.~97--98, 137--139 and 163--164.
+The tests in \texttt{Targets.GW06} concern \texttt{verticalRegular}
+and \texttt{virtualDimension} in \texttt{ImplicitAtlas.Full.GW}.
+The implementation modules live under
+\texttt{ImplicitAtlas.Impl.Full.GW.VerticalRegularity}.
+The specification module of the same suffix reexports these and states
+\texttt{Vertical.RegularityPackage}.
+
+\paragraph{Fixed domain.}
+For a representative $a=(C,u_0,\phi,e_0)$ of a GW05 class,
+\texttt{thickAut} retains precisely the analytic permutations that fix
+the original ordered marks, $u_0$, and every $\phi_i$. For a nonempty
+index set, injectivity of any one fibre identification proves triviality.
+For the empty index set this is a genuine test.
+
+Take a real $p>1$ and an integer $k$ with $(k-1)p>2$.
+\texttt{Vertical.Cover} uses a finite system of relatively compact cores
+on the normalization. The source vectors take values in $u_0^*TX$ on $C$,
+so the values on paired branches coincide. The target consists of real
+linear anti-complex-linear forms on the normalization, with no matching.
+\texttt{Model} specifies complete realizations by their ranges and norms,
+using EL weak jets of orders $k$ and $k-1$ in smooth coordinates.
+The inequality puts both spaces in the continuous representative regime.
+The coefficient realization is linearly identified with the finite product
+of the actual GW04 modules.
+
+The local addition gives $u_\xi=\exp_{u_0}\xi$. In (9.2.3) the incidence
+test on nearby maps is first order. Imposing infinite differentiability
+of these maps would wrongly exclude Sobolev variations. We require
+transversality, avoidance of special points and divisor boundary, and an
+actual marked fibre isomorphism, with the extra marks unordered.
+The section in this trivialization is
+\[
+ F(\xi,e)=P_\xi\left(\bar\partial u_\xi+
+      \sum_i\lambda_i(e_i)(\phi_i(\xi),u_\xi)\right).
+\]
+The pullback uses the derivative on each branch, as in (9.2.2).
+\texttt{Chart.zero} follows from the GW05 equation and definiteness of
+the target norm. Thus \texttt{Chart.criterion} reduces transversality
+to surjectivity with the separate automorphism test.
+In a presentation $F(q)=B(q,\phi(\xi))$ the derivative is
+$DB(v,0)+DB(0,D\phi(v_1))$ by the chain rule and linearity.
+The second term cannot simply be dropped.
+\texttt{ChartObligations} asks for the lift germ and arbitrary finite
+differentiability for sufficiently large order, and for equivalence of
+surjectivity at any two realizations of the same class.
+
+\paragraph{Passage to Appendix B.}
+Choose a transverse divisor and the minimal number $\ell$ of its
+intersection points stabilizing the marked domain. Only finiteness of
+the marked automorphism group is required here. Work on a DM05 patch
+of type $(g,n+\ell)$, using the actual fibre. For each $i$, forget the
+last $\ell$ marks and add the $r_i$ nearby incidence labels. The
+central identification specifies the branch of the lift (B.1.9).
+\texttt{Slice.input} uses the AN family, one copy of $D_i$ per label,
+the total $r=\sum_i r_i$, and the original class $\beta$.
+\texttt{Slice.Assembled} requires the smooth nodal perturbation to agree
+with the cut-off sum of the pullbacks in the last variable. The cutoff
+is one near the marked configuration. The germ comparison
+\texttt{Slice.Moving} uses these lifts on the central fibre.
+The incidence tangent variables obey
+$\xi(p_{n+j})\in TD$. Equation (B.1.8) appends $[e]\in E/E'$.
+Surjectivity of the augmented linear map is equivalent to surjectivity
+of the first component on vectors with coefficient in $E'$:
+to reach $(y,[b])$ subtract the image of $(0,b)$ and solve the
+remaining equation in this subspace. Dropping the constraints recovers
+vertical surjectivity. The reverse geometric implication at the chosen
+minimal slice remains to be proved.
+
+\paragraph{Projection and orientation.}
+\texttt{Slice.Comparison} asks for a homeomorphism of open
+neighbourhoods with the same maps, lifts, and coefficients.
+For $I\subseteq K$, the projection to the remaining coordinates
+is onto by extension by zero. Its kernel is precisely the subspace
+supported on $I$. Therefore $E_K/E_I\simeq E_{K\setminus I}$,
+with the coefficient of the local solution mapping to the actual
+section $s_{K\setminus I}$.
+For $I=K$ the subspace is all of $E_K$.
+The dimension formula is an integer identity:
+\[
+ (6g-6+2(n+\ell))+(1-g)\dim X+2c_1\beta+\dim E-2\ell
+  =\operatorname{vdim}+\dim E.
+\]
+Nonnegativity is asserted only at the relevant points.
+
+For each finite family, take its GW03/GW05 topology and the GW01 Chern
+number. \texttt{OpenOriented} asks for openness, the $E'=E$ comparison,
+the manifold dimension and the orientation isomorphism.
+\texttt{Projection} asks for the $E'=E_I$ comparison and (9.2.5)
+over the regular inverse image. AN lists the projected factor first.
+GW05 quantifies over all curves in a higher universe, so we ask for
+homeomorphic small presentations before using the AN manifold and local
+homology predicates. These presentations occur among the conclusions.
+There is no requirement of differentiable gluing transitions.
+For (iii), both orientation fibres use relative integral homology at a
+point. Local constancy of the comparison is expressed by one relative
+cycle near each point for each fixed input. Following B.13 the choice of
+sign is fixed on the smooth-domain locus by reduction to complex Fredholm
+orientation. \texttt{canonicalExtension} requires the smooth-locus
+comparison to exist and any such normalization to extend uniquely.
+It does not choose an absolute sign in isolation. Constructing the smooth
+comparison via determinant lines and proving the extension, chart
+existence, elliptic independence, incidence comparisons and topological
+gluing remain proof obligations.

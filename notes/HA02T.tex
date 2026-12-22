@@ -1,0 +1,47 @@
+\section*{HA02T: restriction, locally constant modules, tensor product and dual}
+
+\paragraph{Sources and parent.}
+J.~Pardon, arXiv:1309.2370v6, Appendix~A.1.9, A.3.5\,(i) and A.6 (pp.~114--119).  Parent card: HA02P (\texttt{inverseOpen}, \texttt{sheafifyOpen},
+\texttt{toSheafification}, \texttt{OpenSheafCondition}); the presheaf conventions are those of \texttt{ModulePresheaves}
+(\texttt{OpenModule}, \texttt{ModuleDiagram}).  Everything is stated for an arbitrary commutative ring $R$ and arbitrary topological spaces;
+the condition of A.0.1 (locally compact Hausdorff) is not needed for any definition.  File:
+\texttt{Specs/Full/HA/LocalCoefficientOperations.lean}.
+
+\paragraph{Public interface.}
+\begin{itemize}
+\item \emph{Restriction to an open subspace.}  \texttt{openInclusion U}, \texttt{restrictOpen F U} $:=$ \texttt{inverseOpen (openInclusion U) F} (so a
+ sheafification, as in A.3.5\,(i), not a re-indexing), \texttt{restrictOpenMap} (functorial in morphisms; \texttt{restrictOpenMap\_id}, \texttt{\_comp}),
+ \texttt{restrictOpenSection} (a section over an open $V\supseteq W$ restricts to $W\subseteq U$) with \texttt{restrictOpenSection\_naturality},
+ \texttt{\_res}, \texttt{\_representative}, and \texttt{openSheafCondition\_restrictOpen}.
+\item \emph{Constant sheaves.}  \texttt{constantPresheaf M}, \texttt{constantOpen M} $:=$ \texttt{sheafifyOpen (constantPresheaf M)} (locally represented families of germs),
+ its unit \texttt{toConstantOpen} and \texttt{openSheafCondition\_constantOpen}.
+\item \emph{Locally constant modules.}  \texttt{LocallyConstantModule F}: $F$ satisfies the sheaf condition and every point has an open neighbourhood $U$ and a module $M$ with
+ \texttt{restrictOpen F U} $\cong$ \texttt{constantOpen M} as presheaves on $U$.  $M$ may vary with the point; no global triviality and no fixed rank is assumed.
+ \texttt{LocallyFiniteFree F}: the same with $M=R^n$, $n$ depending on the point; \texttt{LocallyFiniteFree.locallyConstant}.
+\item \emph{Tensor product.}  \texttt{rawTensorOpen F G} (sectionwise $F(U)\otimes_R G(U)$ with the tensor of the restriction maps),
+ \texttt{tensorOpen F G} $:=$ \texttt{sheafifyOpen (rawTensorOpen F G)} (definitionally, \texttt{tensorOpen\_def}), the unit \texttt{toTensorOpen},
+ the maps \texttt{rawTensorOpenMap}, \texttt{tensorOpenMap} (naturality \texttt{toTensorOpen\_naturality}), \texttt{openSheafCondition\_tensorOpen},
+ and the unsigned symmetry \texttt{rawTensorOpenSwap}, \texttt{tensorOpenSwap}.
+\item \emph{Dual.}  \texttt{homSections F G U} (the module of natural transformations of $F|_U\to G|_U$: for every open $V\le U$ an $R$-linear map $F(V)\to G(V)$ compatible with the
+ restrictions inside $U$), \texttt{internalHomOpen F G} (restriction by restricting the transformation), \texttt{dualOpen F} $:=$ \texttt{internalHomOpen F (constantOpen R)} (definitionally,
+ \texttt{dualOpen\_def}).  The dual is \emph{not} the sectionwise module dual with reversed restriction maps: the sections over $U$ are the natural transformations over all opens inside $U$.
+ Functoriality: \texttt{internalHomOpenMapLeft}, \texttt{internalHomOpenMapRight}, \texttt{dualOpenMap} (contravariant).
+\item \emph{Evaluation and restriction.}  \texttt{evalHomSections}, \texttt{evalDual F : (rawTensorOpen (dualOpen F) F).Hom (constantOpen R)}, $\varphi\otimes s\mapsto\varphi_U(s)$ (HA01's convention
+ $\mathrm{Hom}(A,B)\otimes A\to B$, $f\otimes a\mapsto f(a)$, \texttt{superEval}, with no sign), a morphism of presheaves, hence compatible with restriction (\texttt{evalDual\_res}).
+ The canonical map to the double dual \texttt{biDualHom}, \texttt{biDualMap : F.Hom (dualOpen (dualOpen F))}, $s\mapsto(\varphi\mapsto\varphi(s))$.
+\end{itemize}
+
+\paragraph{Parity and signs (HA01).}  A presheaf of modules is ungraded; its tensor product has the unsigned swap $a\otimes b\mapsto b\otimes a$ (\texttt{tensorOpenSwap}).
+The Koszul sign $(-1)^{|a||b|}$ (\texttt{exchangeSign}, \texttt{superFlip}) of HA01 belongs to the $\mathbb Z/2$-graded modules and is not used in this file; the two are
+different maps.  The evaluation has the HA01 argument order $\mathrm{Hom}\otimes A\to B$.
+
+\paragraph{Statements to be proved, with their conditions.}  Three statements are recorded as \texttt{Prop}s, not assumed anywhere:
+\texttt{TensorLocallyConstant} (the tensor product of locally constant modules is locally constant; no rank condition),
+\texttt{DualLocallyFiniteFree} (the dual of a locally free module of finite rank is locally free of finite rank) and
+\texttt{BiDualIsoOfLocallyFiniteFree} ($\mathrm{biDualMap}$ is an isomorphism on all sections for locally free modules of finite rank).
+For locally constant modules of infinite rank, or for general presheaves, no dual or double-dual comparison is claimed.
+Not done here (later cards): the proofs of these statements, the comparison $F^\vee\otimes G\to\mathcal Hom(F,G)$, restriction compatibility of tensor and dual, the compact-support versions.
+
+\paragraph{Well-definedness verified in Lean.}  The presheaf axioms (\texttt{res\_id}, \texttt{res\_comp}) of \texttt{rawTensorOpen}, \texttt{internalHomOpen} and \texttt{constantPresheaf};
+the submodule axioms of \texttt{homSections}; the linearity and naturality of the restriction \texttt{homSectionsRes}, of \texttt{internalHomOpenMapLeft/Right}, of \texttt{evalDual} and of
+\texttt{biDualMap}.  No \texttt{sorry}, axiom or arbitrary arrow is used; no conclusion is a field.

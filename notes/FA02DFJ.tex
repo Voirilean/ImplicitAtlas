@@ -1,0 +1,40 @@
+\section{Joining two elementary inner faces}
+The statement in \texttt{Targets.FA02DFJ} is proved by
+\texttt{FlowFactors.Coarsens.face\_join} in
+\texttt{ImplicitAtlas.Impl.Full.FA.FModuleDiamond.FaceJoin.Main}.
+This is the combinatorial part of the two-face commutation in
+Pardon, arXiv:1309.2370v6, pp.~53--54, Definitions 7.1.4 and 7.1.7,
+equations (7.1.2)--(7.1.6).
+
+For a decomposition $u$ let $J_u$ be the image of the strictly
+increasing map $j$ of (7.1.3) in the ordered vertex positions of
+the original simplex. Its size is $\ell_u+1$. For each of the two
+face steps $x\to y_i$, the image $J_{y_i}$ contains $J_x$ and has
+exactly one additional position. Moreover the embedding of breakpoint
+indices into those of $x$ is bijective, since their counts are equal.
+
+Suppose $x\to w$ is any coarsening with $J_{y_i}\subseteq J_w$.
+The map $y_i\to w$ on vertex indices is obtained by taking the
+unique preimages in the increasing enumeration of $J_w$.
+On breakpoint indices one composes the map from $w$ to $x$ with
+the inverse of the bijective embedding for $x\to y_i$.
+Injectivity of the enumeration of $J_w$ proves compatibility with
+the breakpoint maps. Equality of labels follows in the total
+generator space. Thus if $J_{y_1}\subseteq J_{y_2}$, taking $w=y_2$
+and using equality of the two lengths gives $y_1=y_2$.
+
+Otherwise the union $J_{y_1}\cup J_{y_2}$ strictly contains $J_{y_2}$
+and has size $\ell_x+3$ by inclusion-exclusion, since the intersection
+contains $J_x$. Enumerate the union in order. This new chain contains
+both endpoints. Push the breakpoint function of $x$ forward along
+the resulting index embedding, transporting the generators of (7.1.5)
+along equalities of their base vertices. Their actions are unchanged,
+so the strict action inequality on zero-dimensional factors survives.
+The preceding construction gives face steps $y_i\to w$, since the new
+chain has one more vertex than either successor and the number of
+factors is unchanged. If both steps omitted the same position in $w$,
+their index embeddings would agree after identifying their domains
+by rank, by the skip formula of \texttt{FacePosition}. This would give
+$J_{y_1}\subseteq J_{y_2}$, a contradiction. The argument does not
+require distinct simplex faces or strictly increasing breakpoints.
+The equality of the induced tensor maps is a separate step.

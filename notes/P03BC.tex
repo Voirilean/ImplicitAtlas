@@ -1,0 +1,33 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{P03BC: Čech 总复形的层滤过对 $\check C$ 微分与细化映射稳定，顶层为零\\ \small (\texttt{Impl/PhaseOne/Comparison/Augmentation/Merged/FilStable.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, arXiv:1309.2370, Proposition~A.4.14（p.~122）归纳步：合并有限紧覆盖 $D=(K_0,\dots,K_{n+1})$ 的前两片 $K_0,K_1$ 得 $\mathrm{mergedCover}\,D=(K_0\cup K_1,K_2,\dots)$。本卡是 P03B（细化映射 $\mathrm{cechRefine}$ 是拟同构）的子卡，只证明滤过的稳定性与顶层为零；滤过的定义（\texttt{coarseLevel}、\texttt{fineLevel}、\texttt{coarseFil}、\texttt{fineFil}）见 P03BA（\texttt{Merged/Defs.lean}）。
+
+层：粗单形 $S\subseteq\{0,\dots,n\}$ 的层 $\mathrm{coarseLevel}(S)=2\,\#\{j\in S:j\ge1\}+[0\in S]$；细单形 $T\subseteq\{0,\dots,n+1\}$ 的层 $\mathrm{fineLevel}(T)=2\,\#\{j\in T:j\ge2\}+[\exists j\in T,\ j<2]$。滤过 $\mathrm{Fil}^k$ 由在所有层 $<k$ 的单形上分量为零的上链构成。
+
+声明（五条，与卡片语句逐字一致）：\texttt{cechD\_mem\_coarseFil}、\texttt{cechD\_mem\_fineFil}、\texttt{refine\_mem\_fineFil}、\texttt{coarseFil\_eq\_zero\_of\_top}、\texttt{fineFil\_eq\_zero\_of\_top}。无任何额外假设。
+
+\section*{证明}
+\begin{enumerate}
+\item \textbf{层的单调性}（\texttt{filStable\_coarseLevel\_mono}、\texttt{filStable\_fineLevel\_mono}）：$S\subseteq S'\Rightarrow$ 过滤集基数不减（\texttt{Finset.card\_le\_card}），且指示项不减；故层不减。
+\item \textbf{微分保持滤过}（\texttt{filStable\_cechD\_vanishing}，对任意单调层函数）：设 $z$ 在层 $<k$ 的单形上为零，$S$ 是层 $<k$ 的单形。
+  \begin{itemize}
+  \item $p=0$：\texttt{cechD\_zero} 给 $(Dz)_S=d(z_S)=d(0)=0$。
+  \item $p+1$：\texttt{cechD\_succ} 给 $(Dz)_S=\text{cast}\big(\delta z_p\big)_S+(-1)^{p+1}d(z_{p+1,S})$。第二项因 $z_S=0$ 为零。第一项中 \texttt{cechHorizontal\_apply'} 把 $(\delta z_p)_S$ 写成 $\sum_{a\in S}\pm\,\mathrm{res}\,(z_{S\setminus a})$，而 $S\setminus a\subseteq S$ 故层 $\le$ 层$(S)<k$，每项为零；cast 只改变内部次数的恒等同一（\texttt{filStable\_cast\_column\_apply\_zero}，对等式 \texttt{subst}）。
+  \end{itemize}
+  取粗层、细层的单调性得 \texttt{cechD\_mem\_coarseFil}、\texttt{cechD\_mem\_fineFil}（用 \texttt{cechTotal\_d} 把总复形微分化为 \texttt{cechD}）。
+\item \textbf{层的像公式}（\texttt{filStable\_coarseLevel\_image}）：$\mathrm{mergeFun}$ 满足 $\mathrm{mergeFun}(i).\mathrm{val}=i.\mathrm{val}-1$（\texttt{filStable\_mergeFun\_val}）。于是
+  $(T.\mathrm{image}\,f).\mathrm{filter}(1\le\cdot)=(T.\mathrm{filter}(2\le\cdot)).\mathrm{image}\,f$，$f$ 在 $\{i\ge2\}$ 上单射故基数相等；且 $0\in T.\mathrm{image}\,f\iff\exists j\in T,\ j<2$。故对所有 $T$：$\mathrm{coarseLevel}(f(T))=\mathrm{fineLevel}(T)$（此式对一般 $T$ 成立，无需 $f|_T$ 单射）。
+\item \textbf{细化映射保持滤过}（\texttt{refine\_mem\_fineFil}）：由 \texttt{cechRefine\_apply}，在细单形 $T$（$\mathrm{fineLevel}(T)<k$）处的分量，当 $\#f(T)=p+1$ 时是 $\mathrm{refineSign}\cdot\mathrm{res}(z_{f(T)})$，否则为 $0$。前一情形由 3，$\mathrm{coarseLevel}(f(T))=\mathrm{fineLevel}(T)<k$，故 $z_{f(T)}=0$，分量为零。
+\item \textbf{顶层为零}：粗单形 $S$ 的过滤集 $\{j\in S:j\ge1\}\subseteq\{0,\dots,n\}\setminus\{0\}$，基数 $\le n$，故 $\mathrm{coarseLevel}(S)\le2n+1<2(n+1)\le k$（\texttt{filStable\_coarseLevel\_le}）。因此 $\mathrm{coarseFil}$ 中的 $z$ 在所有 $(p,S)$ 分量为零，\texttt{funext} 得 $z=0$。细单形用 3：$\mathrm{fineLevel}(T)=\mathrm{coarseLevel}(f(T))\le2n+1$，同样得 \texttt{fineFil\_eq\_zero\_of\_top}。
+\end{enumerate}
+
+\section*{Lean 对应}
+\texttt{filStable\_coarseLevel\_mono}、\texttt{filStable\_fineLevel\_mono}、\texttt{filStable\_mergeFun\_val}、\texttt{filStable\_coarseLevel\_image}、\texttt{filStable\_coarseLevel\_le}、\texttt{filStable\_cechTotal\_d\_apply}、\texttt{filStable\_cast\_column\_apply\_zero}、\texttt{filStable\_cechD\_vanishing}，以及主定理五条。依赖 P03BA（\texttt{Merged/Defs.lean}）与规格 \texttt{CechTotal}、\texttt{CechRefinement}、\texttt{CechHorizontal}。后续 P03BB（通用滤过引理）与 P03B 组装使用这些稳定性与顶层为零。
+\end{document}

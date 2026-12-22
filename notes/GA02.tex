@@ -1,0 +1,75 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+
+\begin{document}
+\title{GA02：等变增厚空间、零坐标和边界}
+\author{Voirilean 项目 implicit-atlas}
+\date{2026年12月21日}
+\maketitle
+
+\section{原文位置与范围}
+依据 Pardon, arXiv:1309.2370v6：Definition 3.1.1 的 (iii)（增厚）、(iv)（Kuranishi 映射）、
+(v)（足迹）、(vii)（正则轨迹）（第 31--32 页）与 Definition 3.2.1（带边界的隐式图册，第 33 页，
+$\Gamma_I$-不变闭子集 $\partial X_I$）。
+本卡把项目卡 D01（\texttt{ImplicitAtlas.ChartData}，平凡群、无边界）的“有限子集布局”
+推广到一般覆盖群：每个有限指标集 $I\subseteq A$ 一个 Hausdorff $\Gamma_I$-空间 $X_I$，
+指标集 $A$ 本身（类型 \texttt{ι}）任意。
+不含：足迹映射 $\psi_{IJ}$ 与相容性公理（GA03）、开性、下沉、覆盖等横截公理（GA04）、
+光滑结构（Def.\ 3.1.3）、紧性、可数性、群作用自由性与整个增厚空间的正则性。
+
+\section{依赖与衔接}
+依赖 GA01（\texttt{ImplicitAtlas.Specs.Full.GA.Labels}）：覆盖群与实阻碍表示 \texttt{Labels}、
+$\Gamma_I$ 的坐标模型 \texttt{Gamma L I}、商为 $\Gamma_I\to\Gamma_a$ 的投影、限制同态 \texttt{gammaRes}、
+对角表示 \texttt{rhoI}。下游：GA03（\texttt{Footprints}：$\psi_{IJ}$ 定义在 \texttt{extraZero C I J} 上并等变）、
+GA04（\texttt{Atlas}、\texttt{regularZero} 与覆盖公理、与 D01 的特化）、GA05（\texttt{foot}、\texttt{bd} 的限制）、
+GA06/GA07、VA01、EQ02 等，均使用 \texttt{Charts} 的字段
+\texttt{space/act/coord/foot/reg/bd}。
+
+\section{Lean 声明（命名空间 \texttt{ImplicitAtlas.Full.GA}）}
+文件 \texttt{src/ImplicitAtlas/Specs/Full/GA/Thickenings.lean}。
+\begin{itemize}
+\item \texttt{Charts L}：(iii) \texttt{space I}（拓扑 Hausdorff，\texttt{I = ∅} 即底空间 $X_\emptyset$），
+ \texttt{act I g}（对每个 $g\in\Gamma_I$ 连续，\texttt{act\_one}、\texttt{act\_mul}：单位与乘法律）；
+ (iv) \texttt{coord I a}（$s_a\colon X_I\to E_a$，连续）与 \texttt{coord\_act}
+ （沿投影 $\Gamma_I\to\Gamma_a$ 等变：$s_a(gx)=\rho_a(g_a)s_a(x)$，目标文件以 \texttt{C.coord\_act} 核对）；
+ (v) \texttt{foot I J}（$U_{IJ}\subseteq X_I$，$I\subseteq J$ 时开且 $\Gamma_I$-不变）；
+ (vii) \texttt{reg I}（$\Gamma_I$-不变子集，不要求开）；
+ Def.\ 3.2.1：\texttt{bd I}（$\Gamma_I$-不变闭子集，\texttt{bd\_closed}；无边界图册取 \texttt{bd I = ∅}）。
+\item 零集（均为 \texttt{Set (C.space J)}）：\texttt{extraZero C I J}
+ $=\{y\mid s_a(y)=0,\ a\in J\setminus I\}=(s_{J\setminus I}|X_J)^{-1}(0)$，即 $\psi_{IJ}$ 的定义域
+ （目标以 \texttt{Iff.rfl} 核对）；\texttt{fullZero C I = extraZero C ∅ I}（所有坐标为零）；
+ \texttt{regularZero C I = C.reg I ∩ extraZero C ∅ I}（目标以 \texttt{rfl} 核对，覆盖公理 (x) 的 $(s_I|X_I^{reg})^{-1}(0)$）；
+ \texttt{boundaryZero C I J = C.bd J ∩ extraZero C I J}（Def.\ 3.2.1 (i) 的 $(s_{J\setminus I}|\partial X_J)^{-1}(0)$）。
+\item \texttt{Charts.obs h}：$s_I|X_J\colon X_J\to E_I$（$I\subseteq J$）；\texttt{Charts.resAct h g}：
+ $\Gamma_J$ 经限制同态 \texttt{gammaRes} 在 $X_I$ 上的作用。
+\end{itemize}
+
+\section{已证引理}
+Specs 中保留下游直接需要的核心引理；其余证明在 \texttt{src/ImplicitAtlas/Impl/Full/GA/Thickenings/Basic.lean}。
+\begin{itemize}
+\item 空指标：\texttt{Gamma.eq\_one\_of\_empty}（$\Gamma_\emptyset$ 平凡）、\texttt{Charts.act\_empty}（$X_\emptyset$ 上作用平凡）。
+\item 作用：\texttt{act\_inv\_act}、\texttt{act\_act\_inv}、\texttt{actHomeo}（每个群元是 $X_I$ 的同胚）；
+ \texttt{act\_mem\_foot\_iff}、\texttt{act\_mem\_reg\_iff}、\texttt{act\_mem\_bd\_iff}（不变性取双向）；
+ \texttt{resAct\_one}、\texttt{resAct\_mul}、\texttt{continuous\_resAct}、\texttt{resAct\_mem\_foot}（Impl）。
+\item 坐标（Impl）：\texttt{continuous\_obs}、\texttt{obs\_act}（$s_I$ 对 $\Gamma_J\to\Gamma_I$ 的限制等变）、
+ \texttt{extraZero\_iff\_obs}（\texttt{extraZero} 恰为 $s_{J\setminus I}=0$ 的零集）。
+\item 零集：\texttt{extraZero\_self}、\texttt{extraZero\_mono}（$I\subseteq I'$ 时 \texttt{extraZero C I J}
+ $\subseteq$ \texttt{extraZero C I' J}）、\texttt{act\_mem\_extraZero}（$\Gamma_J$-不变，因 $\rho_a(g_a)$ 线性保持零）、
+ \texttt{isClosed\_extraZero}（Specs）；\texttt{fullZero\_subset\_extraZero}、\texttt{regularZero\_subset\_fullZero}、
+ \texttt{boundaryZero\_subset\_bd}、\texttt{act\_mem\_fullZero}、\texttt{act\_mem\_regularZero}、
+ \texttt{act\_mem\_boundaryZero}、\texttt{isClosed\_fullZero}、\texttt{isClosed\_boundaryZero}（Impl）。
+\end{itemize}
+
+\section{选择与边界}
+\begin{itemize}
+\item 坐标连续：Pardon 的 Def.\ 3.1.1 (iv) 只写“function”，但 D01 的 \texttt{ChartData.continuous\_coord}、
+ 引言的单图模型（“continuous $s_\alpha$”）与下沉/同胚公理都需要连续性；这里按 D01 沿用，
+ 并只在零集闭性等引理中使用。
+\item 足迹只对 $I\subseteq J$ 约束（与 D01 一致），故 \texttt{foot I J} 对所有 \texttt{I J} 有定义；
+ 不变性只设一个方向，双向由群的逆得到（\texttt{act\_mem\_foot\_iff} 等）。
+\item 空指标图 $X_\emptyset$ 保留；它是图册的底空间，在本层不假定紧致或与某空间同胚（GA04 的 \texttt{Atlas.base}）。
+\item \texttt{Charts} 的宇宙：指标集 \texttt{ι : Type u}、空间 \texttt{Type w}，目标文件在 \texttt{Type} 层使用。
+ \texttt{gammaOne} 留给 GA03（其目标中出现该名字）。
+\item 本层不要求 $X_I$ 紧致、可数、群作用自由、$X_I^{reg}$ 开或非空；这些分别属于 GA03--GA05 或应用。
+\end{itemize}
+\end{document}

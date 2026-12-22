@@ -1,0 +1,212 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\title{HA08：同调代数附录 A.0--A.8 的总命题 \texttt{HomologicalAlgebra}}
+\author{dq-worker-4}
+\date{2026年12月21日}
+
+\newcommand{\Lean}[1]{\texttt{#1}}
+\newcommand{\Cech}{\v{C}ech}
+
+\begin{document}
+\maketitle
+
+\section{目标与范围}
+
+本卡（\Lean{implicit-atlas:HA08}，SPEC 卡）是 Pardon \emph{An algebraic approach to virtual
+fundamental cycles on moduli spaces of pseudo-holomorphic curves}（arXiv:1309.2370）附录 A
+``Homological algebra''（A.0--A.8）的\emph{汇点}：
+在 \Lean{ImplicitAtlas.Full.HA} 命名空间中发布一个\textbf{无参数、透明}的命题
+\[
+  \Lean{HomologicalAlgebra} : \mathrm{Prop},
+\]
+它是附录 A 全部待证陈述的合取。供 XP03 展开并逐个核对。
+
+\paragraph{形式化纪律（逐条核对）.}
+\begin{enumerate}[label=(\roman*)]
+\item \Lean{HomologicalAlgebra} 是 \emph{待证结论}，不是假设：每个合取支都只在结论侧出现被构造的对象与相容性断言，
+      原始输入（环 $R$、空间 $X$、连续映射 $f$、层/复形/覆盖/图）\textbf{全部由全称量词量化}。
+\item 合取支中没有空/占位命题，没有把结论包装成结构字段或前提；所有前提都是论文中出现的前提
+      （交换环、Hausdorff、紧、局部紧、$f$ 真、$f$ 单、$M$ 是带边流形、$X,N$ 闭、$N$ 驯服等）。
+\item 不强于论文：每个合取支的前提不少于对应论文陈述；Lean 中额外出现的类型类实例参数都是论文的标准假设
+      （见下表的“量词前缀”列）。
+\item 本文件不含任何假设或定理证明；证明在 Impl 侧（后续卡）完成。
+\end{enumerate}
+
+\section{公共定义位置}
+
+\begin{itemize}
+\item \Lean{src/ImplicitAtlas/Specs/Full/HA/PureDiagramGluing.lean}：
+  \Lean{pureComparisonClaim}、\Lean{HomologicalAlgebra}（本卡拥有）。
+\item \Lean{src/ImplicitAtlas/Specs/Full/HA/IntervalTotalization.lean}：
+  \Lean{HocolimHomotopyKStatement}（A.8.1；HA08B）。
+\item \Lean{src/ImplicitAtlas/Specs/Full/HA/PureGluingDescent.lean}：
+  \Lean{gluingCover}、\Lean{PureGluingStatement}（A.8.2；HA08B）。
+\item 其余各支分别来自 HA01（\Lean{GradedCoefficients}）、HA02（\Lean{SheafOperations}、
+  \Lean{SheafComparison}）、HA03（\Lean{OpenCechSupports}）、HA04（\Lean{HomotopyDescent}）、
+  HA05（\Lean{CompactCechComparison}）、HA06（\Lean{RelativeDuality}）、HA07（\Lean{HomotopyTensor}）。
+\end{itemize}
+依赖：HA05、HA06、HA07、HA08B（均已完成）；目标文件 \Lean{src/Targets/HA08.lean} 含两条
+\Lean{Iff.rfl} 例子：\Lean{gluingCover U} 展开为 ``每个 $U_I$ 开，$\{U_I\}$ 覆盖，三层包含 $U_I\cap U_K\subseteq U_J$
+（$I\subseteq J\subseteq K$），以及 $U_I\cap U_J\subseteq U_{I\cup J}$''，和 \Lean{pureComparisonClaim R X}
+展开为 $\forall F,\ \Lean{pureK}\,F\to\Lean{comparison}\,F$。
+
+\section{合取支清单（按 Lean 中出现次序，共 11 个顶层合取支）}
+
+记号：\Lean{ComplexOf R} 为 $R$-模复形范畴，\Lean{KComplex R X} 为 $X$ 上的 $K$-预层复形，
+\Lean{KArrow} 为其态射，$\check H$ 记 \Cech\ 上同调。
+
+\subsection*{(1) A.0--A.1（HA01，\Lean{GradedCoefficients}）}
+量词前缀：$\forall R$ [CommRing]。结论依次为：
+\begin{itemize}
+\item \Lean{SuperFlipPureTensor R}：交换符号在纯张量上的取值（A.0 的 Koszul 符号约定）。
+\item $\forall\, f:A\to B$ 在 \Lean{ComplexOf R}：\Lean{cone_exact f}（短正合列 $0\to B\to\mathrm{cone}(f)\to A[1]\to0$，A.0.2）
+      与 \Lean{cone_acyclic_iff f}（$f$ 拟同构 $\iff$ $\mathrm{cone}(f)$ 零调，A.0.2）。
+\item $\forall C$：\Lean{acyclic_iff_homology_isZero C}（零调 $\iff$ 上同调全为零）。
+\item $\forall X$ [TopologicalSpace]，$\forall F,G$ \Lean{KComplex R X}，$\forall u:F\to G$：
+      \Lean{objectwiseIso_iff_cone u}（逐对象拟同构 $\iff$ 每个对象上的锥零调，A.0.2）。
+\end{itemize}
+
+\subsection*{(2) A.5（HA05，\Lean{CompactCechComparison}）}
+量词前缀：$\forall R$ [CommRing]，$\forall X$ [TopologicalSpace, CompactSpace, T2Space]。
+结论为 14 个 \Lean{CompactCech.*Statement R X} 的合取：
+\begin{itemize}
+\item \Lean{PureComparisonStatement}：Prop.\ A.5.4，式 (A.5.1)：纯同伦 $K$-层 $F$ 的 (A.5.3) 三个箭头皆同构，
+      $H^\bullet F(X)\cong\check H^\bullet(X;H^0F)$。
+\item \Lean{PureColumnsComparisonStatement}：Prop.\ A.5.4，式 (A.5.2)：各列为纯同伦 $K$-层的总复形。
+\item \Lean{OpenCompactComparisonStatement}：Lem.\ A.4.11：开 \Cech\ 到紧 \Cech\ 的比较映射是（唯一的）同构。
+\item \Lean{AcyclicStalksStatement}：Lem.\ A.4.17。
+\item \Lean{ConeSequenceStatement}：式 (A.4.9)，锥的长正合列。
+\item \Lean{GermCocycleStatement}：上闭链的芽族是 $\alpha_*F$ 紧 \Cech\ 复形的上闭链（Lem.\ A.4.11 的证明步骤）。
+\item \Lean{HomotopySheafSelfStatement}：Prop.\ A.4.14。
+\item \Lean{LongExactSequenceStatement}：Lem.\ A.4.20。
+\item \Lean{ModuleZeroStatement}：Lem.\ A.4.15。
+\item \Lean{QuasiIsoInvarianceStatement}：Lem.\ A.4.12（$\check H^\bullet$ 保拟同构，无其他假设）。
+\item \Lean{QuasiIsoOnStalksStatement}：Cor.\ A.4.19。
+\item \Lean{StalksVanishStatement}：Lem.\ A.4.16。
+\item \Lean{StalkwiseInvarianceStatement}：Prop.\ A.4.18。
+\item \Lean{HypercohomologySpectralSequenceStatement}：Lem.\ A.4.13（有界下复形的超上同调谱序列，收敛，$E_1$ 的识别是陈述的一部分）。
+\end{itemize}
+
+\subsection*{(3) A.2（HA04，\Lean{HomotopyDescent}）}
+量词前缀：$\forall R,X$ [CommRing R, TopologicalSpace X, T2Space X, LocallyCompactSpace X]。
+结论为 8 个 \Lean{DescentStatement.*}，各自量化 $F,G,u,P,i,S$：
+\Lean{quasiIso}（A.2.10 三条件各自）、\Lean{coneClosed}（A.2.10--11）、\Lean{extension}（A.2.11，$n$ 阶滤过，量化 \Lean{KFiltration F n}）、
+\Lean{lowest}（A.2.12，量化 $i\in\mathbb Z$）、\Lean{filteredIntersection}（A.2.13，仅用连续性条件）、
+\Lean{restriction}（对局部紧子空间 $S$ 的限制，A.3 与 A.5.3 的证明）、\Lean{strongVanishing}（A.5.3）、
+\Lean{openClosed}（A.5.5，不要求不交）。
+
+\subsection*{(4) A.3 与 A.1.7/A.1.8/A.1.10（HA02，\Lean{SheafOperations}、\Lean{SheafComparison}）}
+量词前缀：$\forall R,X,Y$ [CommRing R]，$X,Y$ 为 T2 局部紧。结论为：
+\Lean{FilteredIntersectionStatement}（A.1.10，式 (A.1.8)）、\Lean{SheafEquivalenceStatement}（A.1.8）、
+\Lean{PresheafAdjunctionStatement}、\Lean{IntersectionNeighborhoodStatement}（Lem.\ A.1.7，含空族）；
+对每个真映射 $f:X\to Y$（\Lean{hf : ∀ L, IsCompact (f ⁻¹' L)}）：\Lean{ProperNeighborhoodStatement}（A.3.2）；
+对每个开模 $F$：\Lean{ProperSheafComparisonStatement}（A.3.4）、\Lean{DirectOpenStatement}（A.3.3）、
+\Lean{PullbackStatement}（Def.\ A.4.6(i)）、\Lean{CompactPullbackStatement}（A.4.6(ii)）、
+\Lean{FiniteFiberStatement}（Lem.\ A.4.8，有限纤维真映射）；
+对每个紧模 $G$：\Lean{DirectCompactStatement}（A.3.3）；对每个 $K$-复形 $G$：\Lean{DirectKStatement}（A.3.3）；
+对单射连续 $f$ 与 $G:\mathrm{KComplex}\,R\,Y$：\Lean{InverseKStatement}（A.3.6，单射不必是嵌入）；
+对每个开复形 $F$：\Lean{DirectHomOpenStatement}。
+
+\subsection*{(5) A.4（HA03，\Lean{OpenCechSupports}）}
+量词前缀：$\forall R,X,Y$ [CommRing R]，$X,Y$ 为 T2。结论：
+\Lean{CoverDirectedStatement X}（Rem.\ A.4.1）；若 $X$ 为空：\Lean{EmptyCoverFinalStatement}、\Lean{EmptySpaceStatement}（Rem.\ A.4.2）；
+对开模 $F$：\Lean{CechComplexStatement}（(A.4.1)，$d^2=0$）、\Lean{RefinementIndependenceStatement}（Rem.\ A.4.1）；
+对每个态射 $u$、加细 $V\to W$、次数 $p$：\Lean{CechMapStatement}；
+若 $X$ 紧：\Lean{CompactRefinementStatement}、\Lean{FiniteCoversStatement}（Lem.\ A.4.4）、\Lean{CompactSupportsStatement}（Lem.\ A.4.5）；
+对开嵌入 $j:X\to Y$：\Lean{ExtensionByZeroStatement}（Lem.\ A.4.7）。
+
+\subsection*{(6) A.6（HA06，\Lean{RelativeDuality}）}
+量词前缀：$\forall R$ [CommRing]，$\forall n$ [NeZero n]，$\forall M$ [TopologicalSpace, ChartedSpace (EuclideanHalfSpace n) M]。
+结论：\Lean{OrientationConeComparison}（A.6.5 在 $N=\partial M$ 的 $o_M=j_*o_{M\setminus\partial M}$）、
+\Lean{BoundaryTargetComparison}、\Lean{OrientationBoundarySequence}（(A.6.3)）、
+\Lean{OrientationInteriorLocallyFree}（内部为秩一自由局部常值层；不假设整体可定向）、
+\Lean{ReliefDuality}（Lem.\ A.6.4，层论部分）、\Lean{NoBoundaryRelief}（(A.6.6)，$N=\emptyset$）。
+
+\subsection*{(7) (A.6.5) 的实例化（连接 §4、§6、A.9）}
+量词前缀：$\forall R,n,M$ 同上，$\forall X,N\subseteq M$（\Lean{[T2Space X] [LocallyCompactSpace X]}）。
+前提：$X$ 闭，$N$ 为驯服边界子流形（\Lean{IsTameBoundarySubmanifold}）。
+结论：\Lean{ReliefGlobalComparison}，其中 $H_c^i$ 取为实际的紧支撑 \Cech\ 上同调
+$\check H^i_c\bigl(X;\ \alpha_*(\text{relief sheaf})\bigr)$，即
+\Lean{CompactCech.compactCechH (moduleKComplex (alphaToCompact (reliefSheaf R n X N))) i}。
+这一支把 HA06 的抽象族 \Lean{Hc} 实例化为 HA05 的真实对象，因此不是空洞的：
+$H^i[C_{n-1-\bullet}(N,N\smallsetminus X)\to C_{n-\bullet}(M,M\smallsetminus X)]\cong\check H^i_c(X;i^*j_!j^*o_M)$。
+
+\subsection*{(8) A.7（HA07，\Lean{HomotopyTensor}）：hocolim}
+量词前缀：$\forall R$ [CommRing]，$\forall S$ [PartialOrder, Fintype]。
+结论：\Lean{HocolimTerminalStatement}（Lem.\ A.7.3：$S$ 有唯一极大元时 $A_{\mathrm{top},\mathrm{top}}\to\mathrm{hocolim}\,A$ 拟同构）、
+\Lean{HocolimQuasiIsoStatement}（Lem.\ A.7.4：hocolim 保拟同构）。
+
+\subsection*{(9) A.7（HA07）：Eilenberg--Zilber}
+量词前缀：$\forall R$ [CommRing]，$\forall S,T$ [PartialOrder, Fintype]。
+结论：\Lean{EZCommutesStatement}（(A.7.2) 对所有同伦图为链映射）与 \Lean{EZQuasiIsoStatement}（脚注 46：(A.7.2) 为拟同构）。
+
+\subsection*{(10) Lemma A.8.1（HA08B，\Lean{IntervalTotalization}）}
+量词前缀：$\forall R$ [CommRing]，$\forall X$ [TopologicalSpace]，$\forall S$ [PartialOrder, Fintype]。
+结论 \Lean{HocolimHomotopyKStatement R X S}：
+\[
+  \forall F:\mathrm{KDiagram}\,R\,X\,S,\quad
+  \Lean{homKDiagram}\,F\ \Longrightarrow\ \Lean{homK}\,(\Lean{totalKDiagram}\,F).
+\]
+论文：Lemma A.8.1，有限偏序集 $S$ 上同伦 $K$-层图的总化仍为同伦 $K$-层。
+此处前提 \Lean{homKDiagram F}（每个顶点为同伦 $K$-层，且图的结构映射为 $K$-层映射）是论文的前提，不是结论。
+
+\subsection*{(11) Lemma A.8.2（HA08B，\Lean{PureGluingDescent}）}
+量词前缀：$\forall R$ [CommRing]，$\forall X$ [TopologicalSpace, T2Space]，$\forall\iota$ [DecidableEq, Fintype]。
+\Lean{PureGluingStatement R X ι} 展开为：
+\begin{quote}
+对每个 $U:\mathrm{Finset}\,\iota\to\mathrm{Set}\,X$ 与 \Lean{hU : gluingCover U}，
+每个满足 \Lean{OpenSheafCondition} 的开模 $G$，
+每个 \Lean{KDiagram R X (Finset ι)} $F$ 满足 \Lean{homKDiagram F} 且 \Lean{pureKDiagram F}，
+每个相容同构系 \Lean{e : GluingIsos G U hU F}：
+\Lean{pureK (totalKDiagram F)}，且存在唯一的 $\varphi:\alpha(G)\to H^0(\text{total}\,F)$
+（在 \Lean{alphaToCompact G} 与 \Lean{homologyModuleK (totalKDiagram F) 0} 的模图之间）
+使 $\varphi$ 为同构，并且对每个 $I$ 有 $\Lean{gluingCounit}\,I\ ;\ \varphi
+= (e_{I,I})_{\mathrm{hom}}\ ;\ H^0(\text{vertex inclusion at }I)$。
+\end{quote}
+论文：Lemma A.8.2。\Lean{gluingCover} 的四条（开、覆盖、中间包含、并包含）是论文 gluing cover 的定义。
+相容同构系 $e$ 与 $F$ 的前提是论文的假设；总化纯、$\varphi$ 的存在、唯一与相容是论文的结论。
+
+\section{与其它模块的连接}
+
+\begin{itemize}
+\item §4（virtual cycles / Kuranishi 图册）：用 (A.6.5) 实例化支的紧支撑 \Cech\ 上同调；
+\item §6（Poincar\'e--Lefschetz 对偶）：支 (6) 与 (7)；
+\item A.9（推前/传输链）：用 (A.2)--(A.3) 的逆像、直接像与 (A.4) 的 \Cech\ 复形；
+\item XP03：把 \Lean{HomologicalAlgebra} 展开，逐支对照上表核对量词前缀。
+\end{itemize}
+
+\section{原文位置对照}
+
+\begin{center}
+\begin{tabular}{ll}
+合取支 & 论文位置 \\\hline
+(1) & A.0, A.0.2, A.1 \\
+(2) & A.4.11--A.4.20, A.5.4 \\
+(3) & A.2.10--A.2.13, A.5.3, A.5.5 \\
+(4) & A.1.7, A.1.8, A.1.10, A.3.2--A.3.6, A.4.6, A.4.8 \\
+(5) & A.4.1--A.4.8 \\
+(6) & A.6.3--A.6.6 \\
+(7) & (A.6.5) \\
+(8), (9) & A.7.2--A.7.4, 脚注 46 \\
+(10) & A.8.1 \\
+(11) & A.8.2 \\
+\end{tabular}
+\end{center}
+
+\section{Impl 侧：投影引理}
+
+\Lean{src/ImplicitAtlas/Impl/Full/HA/PureDiagramGluing/Basic.lean} 给出 \Lean{pureComparisonClaim\_iff}
+（展开）与 \Lean{HomologicalAlgebra.pureComparison}、\Lean{pureColumnsComparison}、\Lean{hocolimTerminal}、
+\Lean{hocolimQuasiIso}、\Lean{ezCommutes}、\Lean{ezQuasiIso}、\Lean{hocolimHomotopyK}、\Lean{pureGluing}：
+它们只是从假设 \Lean{h : HomologicalAlgebra} 中取出对应合取支（右嵌套的第 2、8、9、10、11 项），
+不含任何新的数学内容，供下游卡与 XP03 直接使用。
+
+\section{状态}
+
+\Lean{HomologicalAlgebra} 已在 \Lean{PureDiagramGluing.lean} 中发布（11 个顶层合取支）；本卡只增加 (10)(11) 两支并更新文档，
+(1)--(9) 沿用前序卡的陈述，核对量词不变。合取支均是\textbf{待证结论}，未证明部分不在本卡主张范围内。
+
+\end{document}

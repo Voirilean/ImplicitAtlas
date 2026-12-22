@@ -1,0 +1,83 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\title{FA01 notes: Pardon Def.~7.1.1--3 --- semisimplicial index, graded generators, flow triples}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes} (arXiv:1309.2370v6),
+\S7.0--7.1, pp.~51--53: Convention 7.0.1 (ground ring), Definition 7.1.1 (semisimplicial sets),
+7.1.2 (sets of generators and pullbacks), 7.1.3 (triples $(\sigma,p,q)$ and the order $\prec$).
+Later material encoded here as bookkeeping: the factor positions of (7.1.3)--(7.1.6) (p.~54), the
+index sets (7.2.1) (p.~55, footnote~21), the factor order $\preceq_W$ of Def.~7.4.5 (p.~61) and
+Prop.~7.5.5 (p.~64).
+
+\section*{File}
+\texttt{src/ImplicitAtlas/Specs/Full/FA/FlowIndex.lean}, namespace \texttt{ImplicitAtlas.Full.FA}.
+Definitions and statement-\texttt{Prop}s only. Nothing from the paper is proved (beyond trivial API
+lemmas such as \texttt{SemiBase.vertex\_face}); no \texttt{axiom}.
+
+\section*{Encoding decisions}
+\begin{itemize}
+\item Objects of $\Delta$ are encoded as $\mathrm{Fin}(n+1)$, $n\in\mathbb N$ (every finite nonempty
+  totally ordered set is order-isomorphic to exactly one); morphisms of $\Delta$ are
+  \texttt{Monotone f}, morphisms of $\Delta_{\mathrm{inj}}$ are \texttt{StrictMono f}.
+\item \texttt{SemiBase} $=$ semisimplicial set: \texttt{cell n} $=Z_n$ (the set of $n$-simplices,
+  with $n+1$ vertices $0,\dots,n$), \texttt{face $\sigma$ f hf} $=\sigma|[f(0),\dots,f(n)]$, with the
+  functoriality of face restriction as fields \texttt{face\_id} and \texttt{face\_comp}.
+  \texttt{SimpBase} $=$ simplicial set (action of all monotone maps: faces and degeneracies);
+  \texttt{SimpBase.toSemiBase} forgets degeneracies. \texttt{SemiBase.Hom Y Z} $=$ morphism of
+  semisimplicial sets (natural transformation), with \texttt{id} and \texttt{comp}.
+\item Vertices: \texttt{vertexAt $\sigma$ i} $=\sigma|[i]$, \texttt{vertex $\sigma$} $=\sigma(0)$,
+  \texttt{lastVertex $\sigma$} $=\sigma(n)$.
+\item \texttt{Generators Z}: \texttt{gen z} ($=P_z$) for \texttt{z : Z.cell 0}, \texttt{grade z : gen z $\to$ $\mathbb Z$},
+  \texttt{action z : gen z $\to$ $\mathbb R$}. The vertex is an \emph{explicit} argument of
+  \texttt{grade}/\texttt{action} so that the target's \texttt{P.action \_ t.p} elaborates (the hole is
+  the vertex $\sigma(0)$). Pullback \texttt{Generators.pullback f P} (Def.~7.1.2:
+  $(f^*P)_y:=P_{f(y)}$), also along a bare vertex map.
+\item \texttt{FlowTriple P}: fields \texttt{n}, \texttt{$\sigma$ : Z.cell n}, \texttt{p}, \texttt{q},
+  \texttt{allowed : 0 < n $\vee$ a(p) < a(q)}; \texttt{vdim} $=gr(q)-gr(p)+n-1$ as a \texttt{def}
+  (so the target's \texttt{rfl} holds); \texttt{precedes} is Def.~7.1.3 verbatim.
+\item \texttt{FactorPos n}: an injection \texttt{emb : Fin (m+1) $\to$ Fin (n+1)}. We keep the
+  embedding rather than only the face $\sigma|[i_0\dots i_m]$: the same face may arise from
+  different embeddings and (7.2.1) is a coproduct over positions (footnote~21).
+\item \texttt{Decomposition t}: a choice of (7.1.3)--(7.1.5) as a chain of $m$ factor triples
+  (\texttt{fac i}, the left-hand factors of (7.1.6)) together with their positions \texttt{pos i}
+  inside $\sigma$; \texttt{vertices}, \texttt{codim} $=(m-1)+(n-\ell)$, the top element
+  \texttt{top t} ($\ell=n$, $m=1$), and \texttt{HasFactor}.
+  \texttt{FactorOrder P S} is $\preceq_W$ of Def.~7.4.5 for a support predicate $S$ (strict part).
+\end{itemize}
+
+\section*{Statements recorded, unproven (for later cards)}
+\begin{itemize}
+\item \texttt{precedes\_isPartialOrder}: $\prec$ is irreflexive and transitive (p.~53).
+\item \texttt{decomposition\_factors\_precede}: every factor of a decomposition with at least two
+  factors strictly precedes $t$ (p.~53: the domain triples of (7.1.1), (7.1.2) strictly precede the target).
+\item \texttt{along\_compat}: base change $f:Y_\bullet\to Z_\bullet$ preserves \texttt{vdim} and $\prec$.
+\item \texttt{factorOrder\_wellFounded}: Def.~7.4.5 --- $\preceq_W$ is well-founded when each
+  $S_W(\sigma,p,q)$ is finite.
+\end{itemize}
+
+\section*{Caveat on Def.~7.4.5}
+The paper argues that $\preceq_W$ is well-founded ``since each $S_W(\sigma,p,q)$ is finite''. That
+premise alone does not appear to suffice: take $Z_0=\{z\}$ a single vertex, generators $p_{2^{-i}}$
+with $a(p_{2^{-i}})=2^{-i}$ and $p_1$ with $a(p_1)=1$, and $W\neq 0$ on every allowed pair. Each
+$S_W(z,p,q)$ is finite (chains through finitely many generators), yet
+$(z,p_{2^{-i}},p_1)\succ(z,p_{2^{-(i+1)}},p_1)$ for all $i$ via the decomposition
+$[(z,p_{2^{-i}},p_{2^{-(i+1)}}),(z,p_{2^{-(i+1)}},p_1)]$, an infinite strictly decreasing sequence.
+An additional hypothesis seems necessary (e.g.\ a uniform lower bound on actions with finitely
+many generators below any bound, or restricting to triples in $\operatorname{supp}W$ with such a
+bound). Flagged for the card that proves Prop.~7.5.5; nothing here depends on it.
+
+\section*{Interface for later cards}
+FA02 (FlowFactors): impose the support condition ``every factor lies in $\operatorname{supp}W$'' on
+\texttt{Decomposition} to obtain $S_W(\sigma,p,q)$ (Def.~7.1.7); define the product and face maps
+(7.1.1), (7.1.2); prove \texttt{decomposition\_factors\_precede} and \texttt{precedes\_isPartialOrder}.
+FA03 (FlowAtlas): build (7.2.1) as a coproduct over \texttt{FactorPos t.n} $\times$ endpoint
+generators $(p',q')$, restricting to those that occur as a factor (\texttt{Decomposition.HasFactor})
+of some $s\ge$ the stratum, and use \texttt{FlowTriple.along} / \texttt{FactorPos.face\_comm} for
+base changes.
+\end{document}

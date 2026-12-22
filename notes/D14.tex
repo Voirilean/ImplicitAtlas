@@ -1,0 +1,74 @@
+\section*{D14. The mapping cone of the two-chart arrow and the push to the origin}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, \S 2.3.4, equation (2.3.12) and
+the first paragraph of p.~23 (file
+\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}); the project
+roadmap is \texttt{docs/shared/pardon\_lean\_formalization\_roadmap.md}. The Lean
+declarations are in \texttt{ImplicitAtlas.Specs.TwoChartCone}. They build on
+D12 (\texttt{chainRegrade}) and D13 (\texttt{twoArrow}, \texttt{twoProjection},
+\texttt{twoArrow\_projection}).
+
+\paragraph{Data and grading convention.}
+Fix $m\in\mathbb Z$. This is the single chain-degree offset shared by all five
+complexes of (2.3.12), which in the paper is $\dim X_{\alpha\beta}$, that is
+$d+a+b$. For a rational chain complex $K$ indexed by $\mathbb N$, $F_m(K)=
+\texttt{chainRegrade}\,m\,K$ has $K_n$ in cochain degree $m-n$ and zero in
+degrees above $m$ (D12). All of $F_m$ is applied with the same $m$; we do
+not shift the source and the target separately. The only shift is the one
+built into the mapping cone, which in the Mathlib convention is
+\[
+ \mathrm{Cone}(\varphi)^n=F^{\,n+1}\oplus G^{\,n},\qquad
+ \mathrm{inl}:F\to\mathrm{Cone}(\varphi)\ \text{of degree }-1,\quad
+ \mathrm{inr}:G\to\mathrm{Cone}(\varphi).
+\]
+Let $\Phi$ be the signed matrix of D13 and $\Pi$ the three-term projection to
+$C(\mathbb R^a\times\mathbb R^b,\{w\neq0\})$. Both are chain maps of rational
+relative singular chains.
+
+\paragraph{Definitions.}
+\begin{itemize}
+\item \texttt{twoCone}$=\mathrm{Cone}\bigl(F_m(\Phi)\bigr)$, where
+$F_m(\Phi)$ is \texttt{(chainRegrade m).map (twoArrow ...)}. It is an
+\texttt{abbrev} for \texttt{CochainComplex.mappingCone}; this is exactly the
+statement checked in \texttt{Targets.D14}.
+\item \texttt{twoConePush}$:\mathrm{Cone}(F_m\Phi)\to F_m(C(\mathbb R^a\times
+\mathbb R^b,\{w\ne0\}))$ is \texttt{CochainComplex.mappingCone.desc} applied to
+$\alpha=0$, a cochain of degree $-1$ from $F_m(\mathrm{source})$, and
+$\beta=F_m(\Pi)$.
+\end{itemize}
+
+\paragraph{Well-definedness.}
+\texttt{mappingCone.desc} needs a cohomological condition between $\alpha$ and
+$\beta$, namely $\delta\alpha=\mathrm{ofHom}(F_m\Phi\gg\beta)$. With $\alpha=0$
+the left side is zero. For the right side,
+\[
+ F_m(\Phi)\gg F_m(\Pi)=F_m(\Phi\gg\Pi)=F_m(0)=0 .
+\]
+The first step is functoriality of \texttt{chainRegrade}; the second is
+\texttt{twoArrow\_projection} of D13, which is the cancellation of the two
+legs over each common endpoint; the third uses that \texttt{chainRegrade m}
+preserves zero morphisms (instance in D12). We record the composite as
+\texttt{twoArrow\_regrade\_projection}. The cone exists because the category of
+rational modules has binary biproducts, so the homotopy cofibre is available
+for every morphism. No hypothesis beyond \texttt{hu}, \texttt{hv} of D13
+enters, and no orientation, smoothness, compactness or transversality is used.
+
+\paragraph{The two identities.}
+\begin{itemize}
+\item \texttt{twoConePush\_right}:
+$\mathrm{inr}\gg\texttt{twoConePush}=F_m(\Pi)$. This is the universal
+property of \texttt{mappingCone.desc} on the second summand
+(\texttt{mappingCone.inr\_desc}).
+\item \texttt{twoConePush\_left}: the composite of the degree $-1$ cochain
+$\mathrm{inl}$ with the degree $0$ cochain \texttt{ofHom twoConePush} is $0$,
+the chosen $\alpha$ (\texttt{mappingCone.inl\_desc}). Here $(-1)+0=-1$ is the
+degree equation.
+\end{itemize}
+
+\paragraph{Scope.}
+This card introduces the cone and the zero extension of the obstruction
+projection only. It does \emph{not} assert that the cone is acyclic, that
+\texttt{twoConePush} is a quasi-isomorphism, or the comparison isomorphism
+(2.3.17); the cancellation used is the one proved in D13, never a comparison
+isomorphism. Statements about the homology of \texttt{twoCone} are separate
+tasks.

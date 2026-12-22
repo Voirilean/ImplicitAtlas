@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\title{EL04K: Fredholm condition, index and commutative squares (Pardon, Lemma B.5.2)}
+\author{implicit-atlas}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, arXiv:1309.2370v6. Lemma~B.5.2 with the commutative square (B.5.7) and the reduction (B.5.8),
+pp.~145--146, including the pairing argument (B.5.9); the remark on p.~174 (after the weighted spaces of
+C.4) that the Fredholm index and the kernel and cokernel of the linearized operators do not change when
+weights are put in the bubble ends or necks, ``the argument from Lemma B.5.2 applies without
+modification''. The citation [LM85] (Lockhart--McOwen) supplies the Fredholm property of the weighted row;
+it is an input to the parent card, not something proved here.
+
+In (B.5.7) the bottom row is the unweighted operator $D\colon W\to Y$, the top row the weighted operator
+$D'\colon V\to Z$, and the verticals are the inclusions $i\colon W\to V$ and $j\colon Y\to Z$ with
+$D'\circ i=j\circ D$. The lemma says that both rows are Fredholm and that the induced maps
+$\ker D\to\ker D'$ and $\operatorname{coker}D\to\operatorname{coker}D'$ are isomorphisms.
+
+\section*{Lean declarations}
+Module \texttt{ImplicitAtlas.Specs.Full.EL.FredholmSquare}, namespace \texttt{ImplicitAtlas.Full.EL}.
+Everything is for real normed spaces $W,Y,V,Z$; completeness is assumed only in the three statements below.
+\begin{itemize}
+\item \texttt{fredholmCondition D}: $\operatorname{range}D$ closed, $\ker D$ and $Y/\operatorname{range}D$ finite
+  dimensional. \texttt{fredholmCondition\_iff\_isFredholmOperator} proves it equivalent to
+  \texttt{IsFredholmOperator} of EL02 (\texttt{SobolevBundle}), the section vertical differential
+  being the intended application there.
+\item \texttt{operatorIndex D} $=\dim\ker D-\dim(Y/\operatorname{range}D)\in\mathbb Z$.
+\item \texttt{squareKernelMap}: restriction of $i$ to $\ker D\to\ker D'$, \texttt{squareKernelMap\_val}
+  ($=i\,x$). \texttt{squareCokernelMap}: the map induced by $j$, \texttt{squareCokernelMap\_mk}
+  ($[y]\mapsto[j\,y]$). The hypothesis of commutativity $D'(i\,x)=j(D\,x)$ is an explicit argument.
+\item \texttt{operatorIndex\_eq\_of\_squareMaps\_bijective}: if both induced maps are bijective then
+  $\operatorname{ind}D=\operatorname{ind}D'$, from the two linear equivalences; it is not assumed that the
+  square gives an isomorphism.
+\item The comparison criterion of p.~146:
+  \texttt{squareKernelMap\_injective}, \texttt{squareKernelMap\_surjective},
+  \texttt{squareCokernelMap\_surjective}, \texttt{squareCokernelMap\_injective},
+  \texttt{squareMaps\_bijective\_of\_lift} (minimal hypotheses) and \texttt{comparison\_criterion}
+  (both rows Fredholm as in the paper, with the index equality).
+\item Statements to be proved over real Banach spaces, as propositions (never assumed):
+  \texttt{CompactPerturbationStable} ($D$ Fredholm, $K$ \texttt{IsCompactOperator} $\Rightarrow$ $D+K$ Fredholm,
+  same index; Lemma B.5.1 ``plus compact terms''); \texttt{FiniteDimensionalExtensionStable}
+  (forgetting the summand $E$: $D\oplus A\colon W\times F\to Y$ is Fredholm of index $\operatorname{ind}D+\dim F$);
+  \texttt{ClosedFiniteCodimRestrictionStable} (restriction of a Fredholm operator to a closed subspace of
+  finite codimension, $W^{k,2,\delta}(C,V)\subset W^{k,2,\delta}(\tilde C,V)$, is Fredholm of index
+  $\operatorname{ind}D-\operatorname{codim}W_0$). In each the Fredholm property of the original operator is a hypothesis.
+\end{itemize}
+
+\section*{Proofs of the comparison criterion}
+Let $i,j$ be injective, $j$ of dense range, the top row $D'$ with closed range of finite codimension, and the lifting
+property (L): $D'x\in\operatorname{range}j\Rightarrow x\in\operatorname{range}i$.
+\begin{itemize}
+\item \emph{Kernel map injective}: it is the restriction of the injective $i$.
+\item \emph{Kernel map surjective}: if $D'x=0=j0$, then (L) gives $x=i\,w$, and $j(Dw)=D'(iw)=0$, so $Dw=0$
+  because $j$ is injective.
+\item \emph{Cokernel map injective}: if $j\,y=D'x$ then (L) gives $x=iw$, hence $j\,y=j(Dw)$, $y=Dw$ by
+  injectivity of $j$, so $[y]=0$.
+\item \emph{Cokernel map surjective} (the paper's ``use the fact that the image of the top horizontal map is
+  closed and the rightmost vertical inclusion is dense''): the lemma
+  \texttt{sup\_eq\_top\_of\_dense\_of\_closed\_finiteCodim} says that a dense subspace $S$ and a closed subspace
+  $N$ of finite codimension satisfy $S+N=Z$. Indeed $\pi\colon Z\to Z/N$ is continuous and onto, so
+  $\pi(S)$ is dense; it is a subspace of the finite dimensional Hausdorff space $Z/N$, hence closed, hence everything.
+\end{itemize}
+
+\section*{Witnesses (module \texttt{ImplicitAtlas.Impl.Full.EL.FredholmSquare.Witnesses})}
+Sanity checks of the definitions, no regularity statement.
+\begin{itemize}
+\item \texttt{fredholmCondition\_id}, \texttt{operatorIndex\_id}: the identity is Fredholm of index $0$.
+\item \texttt{fredholmCondition\_of\_finiteDimensional}, \texttt{operatorIndex\_of\_finiteDimensional}: between finite
+  dimensional spaces every operator is Fredholm with $\operatorname{ind}D=\dim W-\dim Y$ (rank--nullity).
+\item \texttt{identitySquare\_bijective}: the identity square meets all hypotheses of the comparison criterion.
+\item \texttt{counterSquare\_*}: $D=\mathrm{id}_{\mathbb R}$, $D'=\mathrm{pr}_1\colon\mathbb R^2\to\mathbb R$, $i=\mathrm{inl}$,
+  $j=\mathrm{id}$. The square commutes, $i,j$ are injective, $j$ is dense, both rows are Fredholm, yet the kernel map is
+  not surjective ($(0,1)\in\ker D'$ is not in the image of $i$) and the indices are $0\ne1$. Hence a commutative
+  square alone never gives isomorphisms, and the lifting property of p.~146 must be proved for the concrete operators.
+\end{itemize}
+
+\section*{Scope and conditions}
+The lifting property (L) is exactly the paper's step ``if $D_{\alpha,y}\xi=\eta$ with $\xi\in W^{k,2,\delta}$ and
+$\eta\in W^{k-1,2}$ then $\xi\in W^{k,2}$'' (elliptic regularity and the absence of a distribution supported on the nodes,
+(B.5.9)). It is a hypothesis here and is listed in the parent card as a statement to be proved for the concrete
+operators; no commutative square is claimed to give an isomorphism on its own. The Fredholm property of the weighted row
+(Lockhart--McOwen, weight $\delta\in(0,1)$ not an eigenvalue of the asymptotic operators), the elliptic regularity on the
+compact surface $\tilde C$ and the three stability statements above are likewise left to the parent card. This card uses
+only the definitions of EL02 (\texttt{IsFredholmOperator}); the weights, Sobolev spaces and the concrete operators
+$D_{\alpha,y}$, $D_{\alpha,w,y}$ are not touched here.
+
+\section*{Relation to other cards}
+The parent EL04 imports \texttt{fredholmCondition} and \texttt{operatorIndex} from this module. EL05 (Fredholm
+determinant lines and integer orientation, B.13, C.13.2--3) uses the integer index and the induced maps on kernel and
+cokernel from here.
+\end{document}

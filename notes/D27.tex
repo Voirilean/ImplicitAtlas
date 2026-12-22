@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{D27: 全空间虚上链的阻碍推前\\ \small (\texttt{ImplicitAtlas/Specs/VirtualPush.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370（仓库副本 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）：Definition~4.2.6 之后的典范映射 (4.2.12)（p.~36）：``(4.2.12) is given by (4.2.7) on the $p=0$ part of the hocolim and is zero on the rest''。其中 (4.2.7) 为由投影 $X_{I,J,\mathcal A}\to E_{\mathcal A}$ 诱导的映射（p.~36，对应 Definition~4.2.4、公式 (4.2.3)，p.~35），hocolim 为 Definition~A.7.2（公式 (A.7.1)，p.~128）。
+
+本卡的模型与 D16/D20 一致：固定有限图册 $\mathcal A$、无边界、覆盖群平凡（归一化因子 $1$）、常值有理定向系数；紧集只取 $K=X$（此时支撑是 $\{e=0\}$，D20 的 \texttt{deformationObs\_pair}）。目标是阻碍空间 $E_{\mathcal A}$ 的相对链 $(E_{\mathcal A},E_{\mathcal A}\setminus0)$，与 \texttt{partialPush}（D20）相同，经 \texttt{chainRegrade} 作同样的 $d+\dim E_{\mathcal A}$ 移次。
+
+\section*{定义约定（Lean 名称）}
+\begin{itemize}
+\item \texttt{HomDiagramCone F Z}：同伦图 $F$ 到复形 $Z$ 的锥，即链映射 $\psi_{a,b}:F_{a,b}\to Z$，且对每个收缩 $[a,b]\supseteq[c,d]$ 有 $F.\mathrm{map}\circ\psi_{c,d}=\psi_{a,b}$（\texttt{naturality}）；\texttt{ψ.term σ} 为链 $\sigma$ 的因子 $F_{\sigma_0,\sigma_p}\to Z$ 上的分量。
+\item \texttt{barColumnPush ψ a}：第 $0$ 列内部次数 $a$ 上按单点链 $(s)$ 的因子作用 $\psi_{s,s}$（\texttt{DirectSum.toModule}）。第 $0$ 列在总次数 $q$ 处内部次数为 $q+0$，二者仅命题相等，用 \texttt{subst} 定义的 \texttt{barColPushStep ψ e}（$e:a=b$）处理转型。
+\item \texttt{barConeComp}、\texttt{barConeGraded}、\texttt{barConeMap ψ : barTotal F ⟶ Z}：$p=0$ 的列取 \texttt{barColPushStep}，$p\ge1$ 的列取零（\texttt{DirectSum.toModule}），打包为 D25 总复形上的链映射。
+\item \texttt{virtualCone A}：分量取 \texttt{partialPush A I J}，锥条件为 D20 的 \texttt{partialTransition\_push}；\texttt{virtualPush A}$=$\texttt{barConeMap (virtualCone A)}，定义域 \texttt{barTotal (virtualDiagram A ⟨univ,\_⟩)}（即 \texttt{(virtualCochains A).obj ⟨univ,\_⟩}），陪域 \texttt{(chainRegrade (d + ∑ dim)).obj (relativeChains \{w | w ≠ 0\})}。
+\end{itemize}
+
+\section*{良定义性与证明}
+\texttt{barConeMap} 须与总微分 $d=\partial_h+\partial_v$ 交换（\texttt{barConeGraded\_d}），按总次数 $q$ 的各列分情形：
+\begin{enumerate}
+\item \textbf{第 $0$ 列。}$\partial_h=0$，$d=\partial_v=$ 内部微分（$(-1)^0=1$）；因 $\psi$ 为链映射，\texttt{barColumnPush\_internal}（\texttt{cochainHom\_comm}），再由 \texttt{barColPushStep\_internal} 处理两处转型，得 $\Phi(dx)=d\,\Phi(x)$。
+\item \textbf{第 $1$ 列。}$\Phi(x)=0$，故须 $\Phi(dx)=0$：$\partial_v x$ 在第 $1$ 列，被 $\Phi$ 送到零；$\partial_h x$ 在第 $0$ 列，等于 $\sum_{i=0}^{1}(-1)^i\iota_{(\sigma\setminus\sigma_i)}(\text{face}_i\,x)$。\texttt{barFaceMap F σ i} 就是同伦图的结构映射，由锥条件 $\psi_{\mathrm{face}_i\sigma}\circ F.\mathrm{map}=\psi_\sigma$（\texttt{barFaceMap\_cone}）两项均为 $\psi_\sigma(x)$，符号 $+1,-1$ 相消（\texttt{barColumnPush\_horizontal}，其中即为“列 1 两端经 \texttt{partialTransition\_push} 互相抵消”）；次数转型见 \texttt{barColPushStep\_barHStep}。
+\item \textbf{第 $p+2\ge2$ 列。}$dx$ 的两部分落在第 $p+1\ge1$ 与第 $p+2$ 列，$\Phi$ 均为零，同样 $\Phi(x)=0$。
+\end{enumerate}
+由 \texttt{CochainComplex.of\_d}（D25 \texttt{barTotal\_d}）转为 \texttt{HomologicalComplex.Hom.comm'}。锁定目标：\texttt{virtualPush\_zero}（第 $0$ 列因子上等于 \texttt{partialPush}，经 \texttt{barColPushStep\_cast} 消去 \texttt{cast}）与 \texttt{virtualPush\_succ}（正列因子上为零，\texttt{barConeGraded\_in\_succ}）。
+
+\section*{Lean 对应}
+\texttt{HomDiagramCone}, \texttt{HomDiagramCone.term}, \texttt{barFaceMap\_cone}, \texttt{barColumnPush}, \texttt{barColumnPush\_in}, \texttt{barColumnPush\_internal}, \texttt{barColumnPush\_horizontal}, \texttt{barColPushStep}, \texttt{barColPushStep\_internal}, \texttt{barColPushStep\_barHStep}, \texttt{barColPushStep\_cast}, \texttt{barConeComp}, \texttt{barConeGraded}, \texttt{barConeGraded\_in\_zero}, \texttt{barConeGraded\_in\_succ}, \texttt{barConeGraded\_d}, \texttt{barConeMap}, \texttt{virtualCone}, \texttt{virtualPush}, \texttt{virtualPush\_zero}, \texttt{virtualPush\_succ}（锁定目标 \texttt{Targets/D27.lean} 的 \texttt{verify\_d27\_zero}、\texttt{verify\_d27\_succ}）。
+
+\section*{适用范围}
+固定有限图册、无边界、平凡覆盖群、常值有理定向系数、紧集 $K=X$。锥的一般构造对任意有限偏序集上的同伦图与任意复形成立，只用锥条件，不要求任何映射为拟同构。\emph{不}断言（留后续任务）：移次后的目标同调与 $\mathbb Q$ 的同构 $H_\bullet(E,\mathcal A)\cong\mathbb Q$ 或 (4.2.3) 的定向恒等；虚类泛函；$\texttt{virtualPush}$ 与对更小紧集限制的相容性（目标不依赖 $K$，本卡不作此陈述）；含边界版本 (4.2.11)；任何拟同构或比较结论。
+\end{document}

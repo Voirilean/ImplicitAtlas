@@ -1,0 +1,55 @@
+\section*{VA02T: twisted invariant chains}
+
+\paragraph{Source and scope.}
+Pardon, arXiv:1309.2370v6, pp.~35--37, Definitions 4.2.4 and 4.2.5,
+equations (4.2.3) and (4.2.4), uses the same algebra with two different
+relative singular chain complexes. For a finite label set $I$, let
+$G=\Gamma_I$, $T=o_{E_I}$ and $T^\vee=\operatorname{Hom}_R(T,R)$.
+For an ordinary chain complex $C$ the common construction in degree
+$n\geq 0$ is
+\[
+ F(C)_n=\{z\in C_n\otimes_R T^\vee\mid
+     (\rho(g)_n\otimes a(g^{-1})^\vee)z=z\text{ for all }g\in G\}.
+\]
+Here $a$ is the induced action on local homology from
+\texttt{GA.obsLineAction}. This uses the dual of the inverse even over
+a general commutative coefficient ring. Indeed,
+$a((gh)^{-1})^\vee=a(g^{-1})^\vee a(h^{-1})^\vee$ since duality
+reverses composition. Thus the diagonal has the left action laws whenever
+$\rho$ does. Neither a choice of basis nor division by $|G|$ enters.
+
+\paragraph{Construction and proof.}
+In \texttt{ImplicitAtlas.Impl.Full.VA.InvariantComplex.Basic},
+\texttt{fixedTerm} is the submodule given by all the displayed equations,
+and \texttt{asModule} bundles its underlying subtype.
+For every map $u$ intertwining endomorphisms $p$ and $q$, and any
+endomorphism $t$ of $T^\vee$, functoriality of the tensor product gives
+\[
+ (q\otimes t)(u\otimes 1)=(u\otimes 1)(p\otimes t).
+\]
+The lemmas \texttt{Twisted.interchange} and \texttt{Twisted.restrict}
+therefore restrict $u\otimes 1$ to fixed submodules. In
+\texttt{ImplicitAtlas.Specs.Full.VA.InvariantComplex},
+\texttt{dualObs\_mul} and \texttt{diagonal\_mul} implement the action
+calculation. Taking $u=\partial$ gives \texttt{fixedChains}.
+Each $\rho(g)$ is a chain map, so the intertwining hypothesis holds
+independently of the group laws. The restricted differential has the
+required shape and squares to zero because tensoring on the left sends
+zero to zero and preserves composition. The inclusion \texttt{fixedVal}
+is injective with image exactly the common fixed module.
+Taking $u=f_n$ for an equivariant chain map gives \texttt{fixedMap}.
+Its chain map equation, identity and composition laws follow on applying
+the inclusion and using the corresponding laws of $f_n\otimes 1$.
+The tests in \texttt{Targets.VA02T} use \texttt{fixedX}, \texttt{fixedD},
+\texttt{fixedMap\_val}, \texttt{fixedVal\_injective} and
+\texttt{fixedVal\_range} in \texttt{ImplicitAtlas.Full.VA}.
+
+\paragraph{Subsequent use.}
+For (4.2.3) take the relative chains of $(E_I,E_I\setminus\{0\})$
+in degree $\dim E_I+q$. For (4.2.4) replace the action index by $A$
+and take chains on the deformation space relative to the complement of
+the support over $K$ in degree $d+\dim E_A-q$. Reindexing and setting
+negative chain degrees to zero belong to those applications.
+The homology generator of (4.2.3), the cone in (4.2.5), and the
+normalization at the homotopy colimit in Definition 4.2.6 are separate
+steps. No freeness or base change assertion on p.~37 is used here.

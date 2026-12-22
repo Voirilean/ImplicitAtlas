@@ -1,0 +1,70 @@
+\section{Integral orientations of real lines (EL05O)}
+\texttt{Targets.EL05O} checks the evaluation formula and the type of
+\texttt{IntegralOrientationAnalysis} in
+\texttt{ImplicitAtlas.Specs.Full.EL.IntegralOrientation}.
+The input is the real determinant model from \texttt{FredholmLine}.
+The geometric references are Pardon, arXiv:1309.2370v6, B.13
+(pp.~163--164) and C.13.1--3 (pp.~191--194), especially footnote~54,
+Remark C.13.1, (C.13.5) and (C.13.8). The lattice realization below
+expresses the two orientations of a line without fixing a global generator.
+
+\paragraph{Evaluation.}
+For a finite dimensional real vector space $V$ with $\dim V=1$, let
+$o(V)$ consist of integer-valued odd functions on $V$ that are constant
+on every positive ray. Oddness forces $f(0)=0$. For any $v\ne0$, each
+$x\in V$ is uniquely $tv$, and $f(tv)$ is $f(v)$ for $t>0$, $-f(v)$
+for $t<0$, and zero for $t=0$. Conversely these formulas extend
+each integer to an odd function constant on positive rays.
+Thus \texttt{orientationEvalEquiv} identifies $o(V)$ with $\mathbb Z$
+by evaluation at the specified $v$. Replacing $v$ by $-v$ negates this
+trivialization. For a real linear isomorphism $e:U\to V$, the integral
+map is $f\mapsto f\circ e^{-1}$. Identity and composition are proved
+before specializing to dimension one.
+
+\paragraph{Grading and signs.}
+For parity $p,q\in\mathbb Z/2$ the tensor product over $\mathbb Z$ has
+parity $p+q$. Interchange takes $a\otimes b$ to $(-1)^{pq}b\otimes a$.
+The pure tensor formula and the double interchange identity hold without
+freeness hypotheses. On two lines, evaluations at $v,w\ne0$ give a
+tensor trivialization $f\otimes g\mapsto f(v)g(w)$.
+The right dual is $\operatorname{Hom}_{\mathbb Z}(A,\mathbb Z)$ of
+degree $-p$. Its pairing has the order $a\otimes l\mapsto l(a)$.
+In particular, the element corresponding to $1$ by evaluation at $v$
+pairs to $1$ with that evaluation, as in Remark C.13.1.
+The map is proved invertible for every $e:A\simeq\mathbb Z$.
+Indeed, writing $g=e^{-1}(1)$, one has $x=e(x)g$ and $l=l(g)e$,
+so every tensor is its pairing times $g\otimes e$. Interchange and
+evaluation both have degree zero.
+The odd geometric boundary maps (C.13.2--3) have their own signs
+$(-1)^{k+1}$ and $(-1)^k$ in the standard generators. Neither sign
+is built into the symmetry of the tensor product.
+
+\paragraph{Outstanding comparisons.}
+The following are statements in the transparent conjunction
+\texttt{IntegralOrientationAnalysis}, to be included by
+\texttt{FredholmAnalysis}. For each pair of real lines, the required
+unique tensor isomorphism is specified on all pure tensors by
+$m(f\otimes g)(v\otimes w)=f(v)g(w)$. For one real line, the required
+unique comparison of the real dual's lattice with the integral right
+dual is characterized by $d(g)(f)=f(v)g(l)$ whenever $l(v)=1$.
+These are the tensor and dual operations needed in B.13.
+For any two bounded Fredholm operators $D,E$ on real normed spaces,
+the last statement requires Fredholmness of $D\oplus E$ and addition
+of signed indices and of their parities. The grading is the signed
+index modulo two, including for negative index.
+The kernel comparison must pair the two vectors, and the cokernel
+comparison must send $([y],[z])$ to $[(y,z)]$. Existence of both is
+part of the conclusion. For ordered bases $k,c$ of kernel and cokernel,
+the actual determinant vector is $\omega\mapsto\omega(k)\det_c$.
+Its value on the two dual volume frames is proved to be $1$, including
+empty frames. Concatenate the ordered kernel frames and separately
+concatenate the cokernel frames of $D$ and $E$.
+The integral sum comparison is required to be the unique isomorphism
+whose evaluation there on $f\otimes g$ is the product of the evaluations
+at the original frames times
+$(-1)^{\operatorname{ind} D\cdot\dim\operatorname{coker} E}$.
+This is the convention coordinated with the auxiliary-first
+stabilization charts of EL05D, cf.\ (C.13.21). It is an explicit
+ordering convention, not an additional geometric boundary sign.
+No choice-independent family trivialization or Floer gluing theorem
+is inferred here.

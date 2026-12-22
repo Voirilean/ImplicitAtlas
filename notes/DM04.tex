@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\title{DM04 -- Rigidified image neighborhoods and the forgotten image\\
+\small (Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370, Def.~9.1.3, footnotes 30 and 34)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source}
+John Pardon, arXiv:1309.2370, \S9.1 (p.~95: Definition 9.1.3 and footnote 30) and \S9.2 (p.~97:
+Definition 9.2.4 and footnote 34). All Lean definitions below live in
+\texttt{ImplicitAtlas.Full.DM} (files \texttt{Specs/Full/DM/RigidifiedNeighborhood.lean} and
+\texttt{Impl/Full/DM/RigidifiedNeighborhood/Basic.lean}).
+
+\section*{Definition 9.1.3 (p.~95): the Gromov topology through rigidified image neighborhoods}
+\begin{quote}
+``A neighborhood base at a pair $(C,u)$ may be obtained as follows. We choose some $\ell$
+additional marked points on $C$ so that it has no automorphisms fixing these points, and we
+consider the graph $\Gamma_u \subseteq X\times \mathcal C_{g,n+\ell}$ \ldots A neighborhood base
+at $(C,u)$ is obtained taking all $J$-holomorphic maps from curves in $\mathcal M_{g,n+\ell}$ whose
+graph is close to $\Gamma_u$ in the Hausdorff topology (and forgetting the $\ell$ extra marked
+points). Choosing different $\ell'$ marked points yields an equivalent neighborhood base.''
+\end{quote}
+\begin{itemize}
+\item \texttt{markedNeighborhood (forget : R $\to$ M) (image : R $\to$ Set Y) (ball : Set (Set Y))}
+  $:=\{m \mid \exists z : R,\; \texttt{image}\,z \in \texttt{ball} \wedge \texttt{forget}\,z = m\}$.
+  $R$ is the type of rigidified representatives (curves of type $(g,n+\ell)$ carrying the map),
+  \texttt{forget} forgets the $\ell$ extra marked points and passes to the isomorphism class,
+  \texttt{image} $z$ is the graph $\Gamma_u\subseteq Y = X\times\mathcal C_{g,n+\ell}$, and
+  \texttt{ball} is one Hausdorff ball about the graph of the centre. The existential quantifier
+  ranges over \emph{all} representatives: a class $m$ lies in the neighborhood as soon as
+  \emph{some} representative has its graph in the ball (no demand that every representative does).
+  The locked target \texttt{m $\in$ markedNeighborhood forget image ball $\leftrightarrow$ $\exists$ z,
+  image z $\in$ ball $\wedge$ forget z = m} holds by \texttt{Iff.rfl}.
+\item \texttt{hausdorffBall K $\varepsilon$} $:=\{L \mid \texttt{IsCompact}\,L \wedge
+  \texttt{Metric.hausdorffDist}\,L\,K < \varepsilon\}$, \texttt{hausdorffBalls K} is the family of
+  these balls ($\varepsilon>0$); it is nonempty, contains $K$ when $K$ is compact, and is nested
+  (\texttt{hausdorffBalls\_nested}).
+\item \texttt{addMarks $\Gamma$ $\ell$ y hy}: the curve of type $(g,n+\ell)$ obtained by adding
+  the $\ell$ extra marks $y$ (first $n$ marks unchanged, \texttt{addMarks\_old}/\texttt{addMarks\_new}).
+  \texttt{Rigidification $\Gamma$}: a number $\ell$, marks $y$, legality \texttt{hy}, and
+  \texttt{rigid : Subsingleton (automorphismGroup (markedRelation g (n+$\ell$)) (addMarks $\Gamma$ $\ell$ y hy))}
+  -- ``no automorphisms fixing these points''; the re-marked curve is stable
+  (\texttt{Rigidification.stable}).
+\item \texttt{RigidifiedFamily M m}: $R$, a metric space $Y$, \texttt{forget}, \texttt{image}, a
+  representative \texttt{centre} of $m$ with compact graph; its neighborhood family is
+  \texttt{RigidifiedFamily.neighborhoods F $:=$ (markedNeighborhood F.forget F.image) '' hausdorffBalls (F.image F.centre)}.
+\item ``Equivalent neighborhood base'': \texttt{mutuallyCofinal N P} $:=$
+  $(\forall U\in N,\ \exists V\in P,\ V\subseteq U)\wedge(\forall V\in P,\ \exists U\in N,\ U\subseteq V)$
+  (locked target, \texttt{Iff.rfl}); symmetric, transitive, and for two families at the same
+  point the union is again filtered (\texttt{NeighborhoodSystem.gromov}).
+\end{itemize}
+
+\section*{Footnote 30 (p.~95): neighborhood systems}
+``A neighborhood base is necessarily nonempty and filtered \ldots Conversely, given a set $X$ and
+for every $x\in X$ a nonempty filtered collection of subsets $\{N_\alpha^x\}$ each containing $x$,
+there is a unique topology on $X$ such that $\{N_\alpha^x\}$ is a neighborhood base at $x$ for all
+$x\in X$.''
+\begin{itemize}
+\item \texttt{NeighborhoodSystem X N}: \texttt{nonempty}, \texttt{contains}, \texttt{filtered}.
+  Forward direction: \texttt{NeighborhoodSystem.of\_base} (a neighborhood base in the sense
+  $s\in\mathcal N(x)\leftrightarrow\exists U\in N\,x,\ U\subseteq s$ is a neighborhood system).
+\item Converse, to be proved (DM05): \texttt{NeighborhoodSystem.topologyStatement N} $:=
+  $\texttt{$\exists$! t : TopologicalSpace X, $\forall$ x, (nhds x).HasBasis (fun s => s $\in$ N x) id}.
+\item \texttt{GromovTopologyStatement M rig}: every point admits a rigidification, the families of
+  two rigidifications of the same point are \texttt{mutuallyCofinal}, and the union of the families
+  is a neighborhood system defining a unique topology (the Gromov topology of Def.~9.1.3).
+  Handed to GW03 (instantiation by stable maps) and DM05 (separation, compactness).
+\end{itemize}
+
+\section*{Footnote 34 (p.~97): the thickened topology}
+``When $I\neq\emptyset$, this topology is easy to define: it is simply given by using the Hausdorff
+distance on the image $C\subseteq X\times\prod_{\alpha\in I}\mathcal C_\alpha$'' (with ``the obvious
+topology for $e_\alpha$'', Def.~9.2.4).
+\begin{itemize}
+\item \texttt{thickenedNeighborhood image coord m} $:=\{N \mid \exists B $\in$ hausdorffBalls (image m),
+  $\exists V\in\mathcal N(\texttt{coord}\,m),\ N = \texttt{image}^{-1}(B)\cap\texttt{coord}^{-1}(V)\}$:
+  a Hausdorff ball about the image, pulled back, cut with an ordinary neighborhood of the
+  $e_\alpha$-coordinates. It is a neighborhood system when the images are compact
+  (\texttt{thickenedNeighborhood\_system}); \texttt{markedNeighborhood\_id} identifies the
+  Def.~9.1.3 neighborhood for the identity forgetful map with the pullback of the ball.
+\item \texttt{ThickenedTopologyStatement image coord}: the unique topology in which the thickened
+  neighborhoods form a neighborhood base -- handed to GW05.
+\end{itemize}
+
+\section*{Dependencies and interfaces}
+Depends on DM02 (\texttt{MarkedCurve}, \texttt{markedRelation}, \texttt{automorphismGroup},
+\texttt{IsStable}, \texttt{legalMarks}) and DM03 (\texttt{ForgetStabilize}: forgetting extra marks).
+GW03 must supply, for stable maps, the family \texttt{rig m} of rigidified image families and prove
+\texttt{GromovTopologyStatement}; GW05 must prove \texttt{ThickenedTopologyStatement} for
+$I$-thickened maps with $E=\prod_{\alpha\in I}E_\alpha$; DM05 consumes the resulting topology.
+\end{document}

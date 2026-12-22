@@ -1,0 +1,86 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{EQ05: 带胞腔 PL 流形、MF-集与 MF 链}
+\author{协作者 starry-sky-155}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\section{原文位置}
+
+依据 Pardon, \emph{Virtual fundamental cycles in symplectic topology}（arXiv:1309.2370v6）\S 8.7.1（pp.~82--84）：
+
+\begin{itemize}
+ \item \textbf{Def.~8.7.2}：带胞腔的 PL 流形 $(M,S)$：有限偏序集 $S$ 与分层 $M\to S$（Def.~6.1.1：下半连续，即每个 $M^{\ge s}$ 开）；(i) 每个 $M^{\le s}$ 是连通、非空、可定向、带边的 PL 流形；(ii) 其流形内部是 $M^s$；(iii) $S$ 有唯一极大元（即 $M$ 自身的层）。
+ \item \textbf{Def.~8.7.3}：MF-集 $Y$：指标集 $I$，每个 $i$ 对应带胞腔 PL 流形 $(M_i,S_i)$，以及对每个 $s\in S_i$ 的面 $M_i^{\le s}$ 与某个 $M_{i'}$ 的分层 PL 同构；顶层面的同构取恒等，嵌套面严格传递；态射与对称幺半积 $Y\times Y'$。
+ \item \textbf{(8.7.1)}：自由链 $C^Y_\bullet(X)$：由 $(i,f\colon M_i\to X\ \text{连续})$ 生成，系数取 $M_i$ 的定向模，微分为余维一面的（带外法向在先符号的）求和；乘积映射 $C^Y_p(X)\otimes C^{Y'}_q(X')\to C^{Y\times Y'}_{p+q}(X\times X')$。
+ \item \textbf{Example~8.7.5}：标准单形 MF-集 $\Delta$，其链就是奇异链。
+ \item \textbf{Def.~8.7.6}：饱和 MF-集：每个正余维面都已被 $Y$ 的成员（严格传递地）填充的带胞腔 PL 流形本身（在尊重面同构的意义下）是 $Y$ 的成员。\S 8.7.1 随后陈述：每个 MF-集嵌入某个饱和 MF-集（逐维添加所有填充，取余极限）。
+ \item \textbf{Lemma~8.7.7}：$Y$ 饱和 $\Rightarrow$ 存在态射 $\Delta\to Y$，诱导 $H_\bullet(X)\to H^Y_\bullet(X)$ 同构 (8.7.2)，且与选取无关。
+\end{itemize}
+不要求计算非饱和系统的奇异同调（卡片范围）。
+
+\section{Lean 声明}
+
+文件：\texttt{src/ImplicitAtlas/Specs/Full/EQ/ManifoldFaces.lean}，命名空间 \texttt{ImplicitAtlas.Full.EQ}。
+
+\paragraph{PL 与定向。} 紧致多面体与分片仿射映射取为 $\mathbb R^N$ 内的子集与嵌入（\texttt{IsCompactPolyhedron}、\texttt{IsPLMap}、\texttt{PLEquiv}）；PL 球为方体 $[0,1]^k$ 的 PL 同构像；\texttt{IsPLManifold}、\texttt{IsPLInteriorPoint} 用球形邻域图册给出。定向（\texttt{Orientation}）是球图上取值于 $\{\pm1\}$ 的相容符号函数：两图的转换在某点附近具有线性芽 $g$ 时，符号之比为 $\operatorname{sgn}\det g$（\texttt{IsCoherentSign}）。定向模 \texttt{OrMod A} 是定向上的自由 $\mathbb Z$-模模去 $o+(-o)$。
+
+\paragraph{带胞腔流形与 MF-集。}
+\begin{itemize}
+ \item \texttt{PLCellsData}（原始数据：空间、嵌入、$S$、分层、各层维数、顶层）与命题 \texttt{IsPLCells}（Def.~8.7.2 的 (i)--(iii)，下半连续性、顶层最大、连通性、可定向、PL 流形、内部 $=M^s$）。
+ \item \texttt{FaceIndex I}（原始数据：\texttt{obj}、\texttt{child}、\texttt{incl}、\texttt{parentFace}）、\texttt{FaceIndex.Valid}（每个 $M_i$ 带胞腔，每个面同构是分层 PL 同构，\texttt{IsFaceIdentification}）、\texttt{strictFaces}（顶层面取恒等；嵌套面指标与同构严格一致）；\texttt{MFSet I} 把三者打包。
+ \item 目标文件中的两个展开式均由 \texttt{h.2.1} 与 \texttt{rfl} 核对：\texttt{strictFaces} 第二合取项 $\texttt{child}(\texttt{child}\,i\,s)\,t=\texttt{child}\,i\,(\texttt{parentFace}\,i\,s\,t)$；\texttt{restrictCell Y i s f x = f (Y.incl i s x)}。
+ \item 态射 \texttt{FaceIndex.Hom}（指标映射、空间与层的覆盖同构）及 \texttt{Hom.Valid}（PL、保层保维数、与面同构相容）、\texttt{Hom.id}、\texttt{Hom.comp}；乘积 \texttt{FaceIndex.prod}、单位 \texttt{FaceIndex.unit}、对称 \texttt{swap}、结合 \texttt{assoc}、左单位 \texttt{leftUnit}。
+\end{itemize}
+
+\paragraph{链。} \texttt{MFGen}（生成元 $(i,f)$，$\dim M_i=n$）、\texttt{mfChain}（各生成元上定向模的直和）、\texttt{faceOr}（面定向的限制映射）、\texttt{mfDiff}（对余维一层求和，符号 \texttt{facetSign}），\texttt{mfCycles}、\texttt{mfBoundaries}、\texttt{mfHomology}（$\ker/\operatorname{im}$，不依赖 $d^2=0$ 的证明即可定义）；\texttt{mfPush}（态射的推出）、\texttt{mfProd}（(8.7.1) 乘积映射）。
+
+\paragraph{饱和与比较。} \texttt{IsCellsIso}、\texttt{BoundaryFilling}（含 \texttt{Valid}、\texttt{Strict}）、\texttt{FaceIndex.IsSaturated}（Def.~8.7.6）、\texttt{SaturatedExtension}（每个 MF-集有单射态射到饱和 MF-集）、\texttt{simplexCells}、\texttt{IsSimplexModel}（Example~8.7.5 的刻画）、\texttt{IsInducedHomologyMap}、\texttt{SaturatedComparison}（Lemma~8.7.7 的陈述：存在 $\Delta\to Y$；每个这样的态射诱导的同调映射是双射；任意两个态射诱导相同的映射）。
+
+\section{建模选择与证明义务（均为显式命题，不是假设）}
+
+\begin{itemize}
+ \item 原始数据与有效性分离：\texttt{FaceIndex}、\texttt{PLCellsData} 是无条件结构，有效性（\texttt{Valid}、\texttt{IsPLCells}、\texttt{strictFaces}）是命题，\texttt{MFSet} 把它们捆在一起。
+ \item 面的定向、沿同构的定向传输、乘积定向（\texttt{IsFaceOrientation}、\texttt{IsTransportedOrientation}、\texttt{IsProductOrientation}）按其定义关系给出；对应的线性映射由 \texttt{specLinearMap}、\texttt{specTensorMap}（存在满足关系的线性映射则取之，否则取 0）定义。它们良定当且仅当以下命题成立，这些命题以 \texttt{Prop} 形式列出，\textbf{不}作为任何定义的前提：
+ \begin{itemize}
+  \item \texttt{FaceOrientationWellPosed}：余维一面上的诱导定向存在且唯一；
+  \item \texttt{TransportWellPosed}：沿态射的传输定向存在且唯一；
+  \item \texttt{ProductOrientationWellPosed}：乘积定向存在且唯一；
+  \item \texttt{MFSquareZero}：$d\circ d=0$；
+  \item \texttt{ProductIsMFSet}：积 \texttt{FaceIndex.prod} 有效且严格，\texttt{swap}、\texttt{assoc}、\texttt{leftUnit}、\texttt{unit} 有效；
+  \item \texttt{MFFoundations}：上述全部之合取。
+ \end{itemize}
+ \item 本卡不构造具体的标准单形 MF-集，只用 \texttt{IsSimplexModel} 刻画它；不证明 $H_\bullet(\Delta)$ 是奇异同调，不证明 \texttt{SaturatedExtension}、\texttt{SaturatedComparison}（均为陈述）。
+ \item 链群取系数 $\mathbb Z$（上游项目常用 $\mathbb Q$ 系数的链复形；换系数是后续卡的事）。
+ \item 连续性用 \texttt{dite} 处理：对限制与推出得到的映射，仅当它连续时才产生生成元，因此 \texttt{mfDiff}、\texttt{mfPush} 不需要把连续性证明放进类型。
+ \item 维数通过 \texttt{BallChart.k} 字段保存，类型层面不含维数；各处用 \texttt{Fin.cast} 与 \texttt{castVec} 处理指标等式。
+\end{itemize}
+
+\section{实现文件}
+
+\texttt{src/ImplicitAtlas/Impl/Full/EQ/ManifoldFaces/Basic.lean} 给出基本 API 引理（均已证）：\texttt{OrMod.gen\_add\_gen\_neg}、\texttt{OrMod.gen\_neg}（相反定向的类是原类的负元）；\texttt{restrictCell\_apply}、\texttt{restrictCell\_restrictCell}（严格传递下嵌套面的两次限制等于复合面的限制）；\texttt{Hom.id\_toFun}、\texttt{Hom.comp\_toFun}；\texttt{mfCycles\_zero}、\texttt{mem\_mfCycles\_succ}；\texttt{mfBoundaries\_le\_mfCycles}（以 \texttt{MFSquareZero} 为显式前提：边缘是闭链）。
+
+\section{假设与边界}
+
+\begin{itemize}
+ \item 所有定义均为无条件结构或命题；没有把待证结论放进结构字段。
+ \item 全文无占位证明、无新增公理、无被禁用的编译指令（由 \texttt{vl.sh check} 核对）。
+ \item Def.~8.7.2 的 PL 流形条件取的是 $\mathbb R^N$ 内的紧致多面体且带球形邻域图册；这是 Pardon 所说 PL 流形的具体模型。
+\end{itemize}
+
+\section{衔接}
+
+\begin{itemize}
+ \item EQ06（$S^1$-MF 集）依赖 EQ01 与本卡，在 \texttt{MFSet} 之上加 $S^1$ 结构。
+ \item EQ07、EQ08 的目标使用 plain-type 抽象并引用本文件中的 \texttt{ManifoldFaces} 声明；\texttt{mfProd}、\texttt{mfPush}、\texttt{SaturatedComparison} 是其后续构造的入口。
+ \item 本文件只依赖 Mathlib；目标文件 \texttt{Targets/EQ05.lean} 另外 \texttt{import} \texttt{ImplicitAtlas.Specs.PhaseOne}，该导入不影响这里的声明。
+\end{itemize}
+\end{document}

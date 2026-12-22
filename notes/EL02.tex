@@ -1,0 +1,267 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,hyperref}
+
+\begin{document}
+\title{EL02：Banach 束、归一化匹配与切约束\\
+（Pardon (B.1.6)--(B.1.8)、B.4、C.1.6、C.4）}
+\author{dq-worker-4}
+\date{2026年12月21日}
+\maketitle
+
+\section{范围、出处与依赖}
+
+\subsection*{出处（arXiv:1309.2370v6）}
+\begin{center}
+\begin{tabular}{p{4.6cm}p{3.2cm}p{5.4cm}}
+\hline
+内容 & 原文位置 & Lean 声明（\texttt{ImplicitAtlas.Full.EL}）\\
+\hline
+$(k-\ell)p>2$ 与 $W^{k,p}\hookrightarrow C^\ell$ & B.1, p.\,138 &
+\texttt{evaluationOrder}, \texttt{evaluationOrder\_iff\_pointwise}\\
+$k\in\mathbb Z_{\ge6}$ & B.4, p.\,142；C.1.6, p.\,169 & \texttt{IsStandingOrder}\\
+``highly differentiable'' & B.1, pp.\,137--138 &
+\texttt{IsHighlyDifferentiable}, \texttt{IsDifferentiableUnderEvaluationOrder}\\
+$u^*TX$ 的固定平凡化（平行移动）& (B.4.1), p.\,142 &
+\texttt{ChartSystem}, \texttt{BundleCocycle}\\
+联络 $\nabla$ 与协变导数（线性化算子中的 $\nabla\xi$）& C.4.1, p.\,173；Lemma B.5.1, p.\,144 &
+\texttt{BundleConnection}, \texttt{BundleConnection.covariantDeriv}\\
+$W^{k,p}(\tilde C,u^*TX)$、范数``至多相差等价'' & B.4, p.\,142 &
+\texttt{SectionFamily}, \texttt{IsCompatibleFamily}, \texttt{IsSobolevSection},
+\texttt{sobolevSections}, \texttt{sobolevNorm}\\
+节点处匹配（正规化上两点的连续代表）& B.4, p.\,142 &
+\texttt{IsPointValue}, \texttt{NodePair}, \texttt{SatisfiesNodeMatching}\\
+切约束 $\xi(p_{n+i})\in T D$ & (B.1.6), p.\,137；C.1.6, p.\,170 &
+\texttt{MarkedPoint}, \texttt{SatisfiesTangentCondition}, \texttt{tangentSubspaceAt}\\
+线性匹配子空间 & 同上 & \texttt{matchedSections}, \texttt{nodalMatchedSections}\\
+纤维 $W^{k-1,p}\oplus E/E'$、$\|a\oplus b\|=\|a\|+\|b\|$ & (B.1.6), p.\,137；B.5, p.\,144 &
+\texttt{fibreModel}, \texttt{fibreModelNorm}\\
+$\mathfrak B=\{(u,e)\mid u(p_{n+i})\in D^\circ\}$ & (B.1.6) &
+\texttt{IsSobolevMapFamily}, \texttt{sobolevMapsThrough}\\
+指数图 $\xi\mapsto\exp_u\xi$、平移 $\mathsf{PT}_{\exp_u\xi\to u}$ &
+(B.5.4), (C.5.1), pp.\,144, 174 & \texttt{ExpTransportData}, \texttt{expChart}, \texttt{ptToBase}\\
+$D,H$ 全测地 & C.3, p.\,171 & \texttt{IsTotallyGeodesic}\\
+主断点：渐近轨 (C.1.8) & C.1.6, p.\,169 & \texttt{endStrip}, \texttt{endPeriod},
+\texttt{IsAsymptoticToOrbit}\\
+横截移动交点 $x_i$ & (B.1.7), pp.\,137--138；(C.1.10), p.\,170 &
+\texttt{IsMovingIntersection}, \texttt{IsMovingIntersectionUnique}\\
+局部 Banach 束截面、正则轨迹 (B.1.8)、Fredholm & B.1 末，p.\,138；C.1.6, p.\,170 &
+\texttt{LocalBanachSection}, \texttt{IsRegularAt}, \texttt{IsFredholmOperator},
+\texttt{IsFredholmAt}\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{直接前置}
+本卡只依赖 EL01（\texttt{WeakDerivatives}）：\texttt{PlaneCoord}（二维坐标平面与
+Lebesgue 测度）、\texttt{IsChartSobolev}（$W^{k,p}(U)$，由弱导数的分部积分定义）、
+\texttt{chartSobolevNorm}（以全部弱导数 jets 的 $L^p$ 范数之和的下确界定义的范数）、
+\texttt{IsChartRelCompact}、\texttt{chartMultiIndices}、\texttt{chartWeakDerivMulti}、
+\texttt{ChartSobolevPointwiseCondition}。其余仅用 Mathlib。
+
+\subsection*{范围声明}
+\begin{itemize}
+\item 本卡只给\textbf{定义和待证陈述}。没有任何 Sobolev 嵌入、完备性、椭圆正则性、
+ Fredholm 性或横截性\emph{定理}被证明、被假设或被藏进结构字段。
+ 与这些有关的命题只以 \texttt{Prop} 值的定义出现，并在下面第~\ref{sec:stmts} 节列出。
+\item 流形用坐标描述：底曲面用平面图册（与 EL01 一致，一切分析在图内进行），
+ 目标流形 $X$（或 $M$）用坐标片 $\mathbb R^\iota$，其指数映射与平行移动是数据
+ （\texttt{ExpTransportData}）。丛 $u^*TX$、$\Omega^{0,1}\otimes u^*TX$ 由逐图的标架及转移矩阵给出。
+\item 带权空间（B.4.1--3，C.4.1--3：端与颈上的指数权重范数）属于后续卡 AN03，不在本卡。
+ 渐近轨条件 (C.1.8) 是主端上\emph{映射}的定义，故在此处。
+\end{itemize}
+
+\section{数值条件}
+
+\texttt{evaluationOrder k l p} 就是 $1<p\wedge 2<(k-\ell)p$（实指数 $p$，与目标文件逐字一致）。
+\texttt{evaluationOrder\_iff\_pointwise}（已在 Lean 中证明）把它与 EL01 的
+\texttt{ChartSobolevPointwiseCondition k l (ENNReal.ofReal p)} 联系起来：
+当 $1<p$ 时二者等价（$\mathrm{toReal}\circ\mathrm{ofReal}=\mathrm{id}$）。
+
+``保留 $\ell$ 次可微所需 $k$ 的条件''：原文 (B.1.7) 后说 $x_i$ 在 $k\ge k_0(\ell)$ 时是 $C^\ell$ 的，
+并精确到 $W^{k,p}\hookrightarrow C^\ell$ 即 $(k-\ell)p>2$。
+\texttt{IsHighlyDifferentiable} 刻画前者（对每个 $\ell$ 存在 $k_0$），
+\texttt{IsDifferentiableUnderEvaluationOrder} 刻画后者（只要 \texttt{evaluationOrder k l p} 就是 $C^\ell$）。
+二者都是性质而非假设。
+
+\section{丛截面空间与图变换（EL01 的局部弱导数的整体化）}
+
+\paragraph{图册。}\texttt{ChartSystem Surf A}：集合 \texttt{Surf}（正规化 $\tilde C$ 或其一部分）上以
+\texttt{A} 为指标的平面图 \texttt{PartialEquiv Surf PlaneCoord}，目标为开集，源覆盖；
+每个图配有开的、相对紧的\emph{核} \texttt{core a}（相对紧由 EL01 的 \texttt{IsChartRelCompact} 给出），
+核覆盖。范数在核上计算：这就是 Pardon p.\,142 所说的``固定一个度量/有限图册定义范数，只需到等价''。
+图变换 $\mathrm{chart}_b\circ\mathrm{chart}_a^{-1}$ 在其（开）定义域上是 $C^{\mathrm{regularity}}$ 的。
+未使用 \texttt{Surf} 上的拓扑。
+
+\paragraph{丛。}\texttt{BundleCocycle S ι}：对每个图 $a$ 给出秩 $|\iota|$ 的标架，
+$\texttt{trans a b x}$ 把图 $a$ 标架下的坐标变为图 $b$ 标架下的坐标，满足恒等律、复合律（余循环条件），
+元素对图 $a$ 的坐标是 $C^{\mathrm{regularity}}$ 的。这里的标架就是 Pardon (B.4.1) 中固定的平凡化
+（沿测地线的平行移动），转移矩阵吸收了平凡化的变化；对 $\Omega^{0,1}\otimes u^*TX$，标架取
+$\partial/\partial s$ 与 (B.4.1) 的乘积（B.4.3, p.\,143）。联络和度量是丛的数据的一部分：
+它们只通过标架和逐点范数（这里用分量范数之和，等价于由标准正交标架得到的范数）影响空间，
+原文 Remark C.4.2 说明了对其选择不敏感（至多相差一致等价），此陈述\emph{未被假设}。
+
+\paragraph{联络。}\texttt{BundleConnection S T}：每个图 $a$ 给出联络形式 $\Gamma_a$（\texttt{gamma a y d} 是 $\Gamma_a(y)$ 在坐标向量
+$\partial_d$ 上的矩阵，对图坐标是 $C^{\mathrm{regularity}}$ 的），以及\emph{变换律}
+\[
+\Gamma_b(\varphi y)(d\varphi_y v)\cdot g=g\cdot\Gamma_a(y)(v)-dg_y(v),\qquad g=\texttt{trans a b},
+\]
+即 $\nabla_b(g\xi_a)=g\nabla_a\xi_a$（对 $\nabla\xi=d\xi+\Gamma\xi$ 在标架变换 $\xi_b=g\xi_a$ 下展开得到）。
+这样 $\nabla$ 在所有标架下是同一个算子。\texttt{covariantDeriv} 是 $\nabla_v s=ds(v)+\Gamma_a(y)(v)\,s(y)$。
+Pardon 在 $\gamma_i^*TM$ 上固定联络（C.4.1）并在线性化算子 (B.5.3) 中使用 $\nabla\xi$（Lemma B.5.1），
+这些使用属于后续卡；本卡只提供这一规格。联络的选择与空间无关，这一性质（B.1 末的``easy exercise''）\emph{未被假设}。
+
+\paragraph{截面。}\texttt{SectionFamily A ι}：每个图一个局部表达 $s_a:\mathrm{PlaneCoord}\to\iota\to\mathbb R$。
+\texttt{IsCompatibleFamily}：在每个图变换的定义域上，几乎处处 $s_b\circ\varphi_{ab}=\texttt{trans a b}\cdot s_a$。
+这里只能几乎处处，因为 $W^{k-1,p}$ 类没有逐点值。
+\texttt{IsSobolevSection k p}：相容，并且每个核上 $s_a$ 的每个分量在 EL01 意义下属于 $W^{k,p}$。
+\texttt{sobolevNorm}：各核上 EL01 范数（对分量求和）再对图求和（$A$ 有限）。
+
+\paragraph{待证陈述（\S\ref{sec:stmts}）。}\texttt{SobolevSectionsLinear}（对加法和数乘封闭）、
+\texttt{SobolevSectionsComplete}（在 $1<p$ 的前提下，对 \texttt{sobolevNorm} Cauchy 的 Sobolev 截面列收敛于 Sobolev 截面）。
+这两个陈述本身不构成 \texttt{NormedAddCommGroup} 或 \texttt{CompleteSpace} 实例：
+EL01 的范数是弱导数 jets 的下确界，其为范数需要证明。
+
+\section{匹配：\texttt{matchedSections}}
+
+目标文件要求的命题
+\[
+\xi\in\texttt{matchedSections}\ a\ b\ m\ T\iff(\forall i,\ a_i\xi=b_i\xi)\wedge\forall j,\ m_j\xi\in T_j
+\]
+由 \texttt{Iff.rfl} 成立（\texttt{mem\_matchedSections}）。\texttt{matchedSections} 是
+$W$ 的实线性子空间（\texttt{Submodule}，加法、零元、数乘封闭由线性映射的性质和 $T_j$ 的子空间性直接得到；
+这是定义的良定义性，不是待证定理）。几何含义：
+\begin{itemize}
+\item $a_i,b_i:W\to V$ 是同一纤维 $V$ 中的两个线性映射；对节点 $n_i$，
+ 它们是正规化上节点的两个原像处连续代表值，取在公共纤维 $T_{u(n_i)}X$ 中；
+\item $m_j:W\to V$ 是标记点处的值，$T_j\le V$ 是 $u(p_j)$ 处约束子流形的真实切空间。
+\end{itemize}
+它是 (B.1.6) 中 $\mathfrak B$ 在 $(u,e)$ 处的切空间，也是 C.1.6 中
+$W^{k,2,\delta}(C_\alpha,M)_{D,H}$ 的切约束。
+
+\section{泡结点：在同一纤维比较两侧连续代表}
+
+原文（B.4, p.\,142）：$W^{k,2}(C_\alpha,u_\alpha^*TX)$ 是 $u_\alpha^*TX$ 的截面空间，其拉回到 $\tilde C_\alpha$ 是
+$W^{k,2}$，等价于 $\tilde C_\alpha$ 上在 $\tilde C_\alpha\to C_\alpha$ 所认同的每对点处取值相同的 $W^{k,2}$ 截面
+（由于 $k\ge6$ 时 $W^{k,2}\hookrightarrow C^0$ 才有意义）。
+
+\paragraph{定义。}\texttt{IsPointValue S s a z v}：$z$ 在图 $a$ 内，$s_a$ 在 $z$ 的某个开邻域 $V\subseteq$
+图目标上几乎处处等于一个在 $V$ 上连续的 $F$，且 $F(\text{chart}_a z)=v$。
+两个在开集上几乎处处相等的连续函数在该开集上处处相等，所以 $v$ 唯一（\emph{未用到}，是待证引理）。
+\texttt{IsPointEvaluation} 刻画了线性映射 $\mathrm{ev}:W\to\mathbb R^\iota$ 是模型 $W$ 上的点值映射，
+这是\emph{规格}，不是任意给定的映射：当 \texttt{evaluationOrder k 0 p} 时其存在性是待证的。
+\texttt{NodePair}：正规化上被认同的两点 \texttt{plus}、\texttt{minus} 及包含它们的图，
+\texttt{glue} 是通过公共纤维 $T_{u(n)}X$ 把两个标架联系起来的可逆矩阵
+（用同一个以节点像 $u(n)$ 为中心的平行移动标架时为单位矩阵）。
+\texttt{SatisfiesNodeMatching}：存在 $v$，\texttt{plus} 处的值是 $v$，\texttt{minus} 处的值是 $\texttt{glue}\cdot v$。
+\emph{不匹配导数}，也不是把两端任意取值直接识别。
+
+\paragraph{右端定义在正规化上，不施加源的匹配。}
+\texttt{fibreModel}：$W^{k-1,p}(\tilde C,\Omega^{0,1}\otimes u^*TX)\oplus E/E'$，第一个因子是
+\emph{正规化上}的截面（\texttt{IsSobolevSection} 作用于丛 $F$ 的余循环，阶为 $k-1$），
+因为 $W^{k-1,p}$ 没有逐点值，所以右端\emph{没有任何节点匹配}；
+范数 \texttt{fibreModelNorm} 取 $\|a\|+\|b\|$ 的直和范数（B.5, p.\,144）。
+
+\paragraph{同一纤维的两个映射。}\texttt{nodeLeft n evP} 是 $\texttt{glue}\circ\mathrm{ev}_{\text{plus}}$，
+\texttt{nodalMatchedSections n evP evM evQ T} 就是以 \texttt{nodeLeft n evP}、\texttt{evM}、\texttt{evQ}、\texttt{T}
+实例化的 \texttt{matchedSections}。陈述 \texttt{NodalMatchedSectionsAreGeometric}（待证）：
+若 \texttt{evP}、\texttt{evM}、\texttt{evQ} 是点值映射，则 $\xi\in$ \texttt{nodalMatchedSections}
+当且仅当 \texttt{sec ξ} 满足每个节点的 \texttt{SatisfiesNodeMatching} 和每个标记点的
+\texttt{SatisfiesTangentCondition}。证明依赖点值唯一性。
+
+\section{标记点处的切约束：真实切子空间}
+
+\texttt{trueTangentSpace D x} 是 \texttt{tangentConeAt ℝ D x} 的线性张成：是集合 $D$ 自身的内蕴对象，
+\emph{不是任意给定的子空间}。\texttt{IsEmbeddedSubmanifoldAt r κ D x}：在 $x$ 附近 $D$ 是 $C^r$ 满射
+$g:N\to\mathbb R^\kappa$ 的零集（$r\ge1$）。\texttt{TrueTangentSpaceIsKernel}（待证）：此时切锥是线性子空间并且
+等于 $\ker dg_x$。\texttt{tangentSubspaceAt D x Φ}：把 $T_xD$ 用从坐标到纤维标架的矩阵 $\Phi$ 变到该纤维中
+（标架为坐标标架时 $\Phi=1$），这就是切条件 $\xi(p_j)\in T_{u(p_j)}D_j$ 中的 $T_j$。
+对 Floer 情形 (C.1.6) 同样用 $D$ 与 $H$ 两族标记点 $p_i$、$p'_i$。
+\texttt{IsTotallyGeodesic}：$D$ 关于指数映射全测地（C.3, p.\,171，使 $\exp_u\xi$ 保持约束成立）。
+
+\section{主断点：渐近轨，而非两端自由取值的识别}
+
+在正主端 $S^1\times[N,\infty)$ 上，C.1.6 的 $W^{k,2,\delta}(C_\alpha,M)$ 由 (C.1.8)
+\[
+\int_{S^1\times[N',\infty)}\sum_{j=0}^{k}\bigl|D^j[\exp^{-1}_{\gamma_i(t)}u(t,s)]\bigr|^2e^{2s\delta}\,dt\,ds<\infty
+\]
+定义：$u$ 以固定的周期轨道 $\gamma_i$ 为渐近线并以速率 $\delta$ 指数收敛，$\gamma_i$ 是\emph{数据}。
+\texttt{IsAsymptoticToOrbit E γ δ k N u} 把 $(t,s)$ 取为 \texttt{PlaneCoord} 的两个坐标，
+$t$ 在 $\mathbb R$ 上周期为 $1$（以 \texttt{γ(t+1)=γ t} 保证），对 \texttt{endStrip N}$=\mathbb R\times(N,\infty)$ 上的
+$\exp^{-1}_{\gamma(t)}u$ 的各个分量，要求所有阶 $\le k$ 的弱导数（\texttt{chartWeakDerivMulti}）存在，
+并且在一个周期 \texttt{endPeriod N} 上的带权 $L^2$ 积分有限。为避免周期方向上的 $L^2$ 积分发散，
+这里没有用 \texttt{HasChartWeakJet}（它要求整个条带上 $L^2$）。
+两侧在主断点处的联接是粘合（后续卡）的事，本卡不识别两端的自由取值。
+
+\section{指数图与平移}
+
+\texttt{ExpTransportData ι}：坐标片中的 $\exp$、$\log$、$\mathsf{PT}$ 及其开定义域，满足
+$\exp_x0=x$、$d\exp_x(0)=\mathrm{id}$、$\log_x\exp_x\xi=\xi$、$\exp_x\log_xy=y$、$\mathsf{PT}_{x\to x}=\mathrm{id}$，
+以及 $\exp$、$\log$、$\mathsf{PT}$ 的 $C^{\mathrm{regularity}}$ 光滑性。
+这些是 B.5.4、C.3 所用的全部性质；``$\exp$ 是某度量的指数映射''是目标 $X$ 的数据（GW01），不属于本卡。
+\texttt{expChart E u ξ}：逐图逐点 $\exp_{u_a(y)}\xi_a(y)$；
+\texttt{ptToBase E u ξ η}：$\mathsf{PT}_{\exp_u\xi\to u}\,\eta$，即 (B.5.4)、(C.5.1) 中的平移。
+
+\section{横截移动交点与局部 Banach 束截面}
+
+\paragraph{(B.1.7)。}\texttt{IsMovingIntersection uOf D x w₀ x₀ Ω}：Banach 图 $W$ 的开集 $\Omega\ni w_0$ 上，
+$x:W\to\mathrm{PlaneCoord}$ 连续，$x(w_0)=x_0$，$u_w(x(w))\in D$，且
+$du_w(x(w))$ 的像与 $T_{u(x)}D$（\texttt{trueTangentSpace}）张成整个纤维
+（即 $T_xC\oplus T_{u(x)}D\to T_{u(x)}X$ 满射）。\texttt{IsMovingIntersectionUnique} 是 $x$ 在 $w_0$ 附近的芽唯一性
+（原文``unique continuous functions'' 的唯一性部分）；两者都不是假设。
+
+\paragraph{(B.1.8)、C.1.6。}\texttt{LocalBanachSection W Z}：Banach 空间 $W$ 的开集上取值于 Banach 空间 $Z$
+的 $C^{\mathrm{regularity}}$ 映射（局部平凡化下的束截面），带基点。\texttt{IsRegularAt}：
+$1\le\mathrm{regularity}$、$\sigma(\mathrm{base})=0$ 且 $d\sigma_{\mathrm{base}}$ 满射——横截于零截面，
+即 $(s_0,u_0,\{x_i^0\},e_0)\in\overline{\mathcal M}(X)^{\mathrm{reg}}$。
+\texttt{IsFredholmOperator}/\texttt{IsFredholmAt}：核有限维、像闭且余核有限维
+（C.1.6：由 Lockhart--McOwen，对 $\delta>0$ 该截面是 Fredholm 的；这是待证陈述，未假设）。
+
+\section{可满足性见证（\texttt{Impl/Full/EL/SobolevBundle/Witnesses.lean}）}
+
+这些是对定义的检查，证明定义不是空的或平凡的；它们都不是 Sobolev 嵌入或正则性定理：
+\begin{itemize}
+\item \texttt{evaluationOrder\_six\_four\_two}：$(6-4)\cdot2=4>2$；
+ \texttt{not\_evaluationOrder\_four\_three\_two}：$(4-3)\cdot2=2\not>2$，所以阶条件是严格的；
+ \texttt{evaluationOrder\_standing}：$k\ge6$ 时 \texttt{evaluationOrder k (k-2) 2}（C.1.10 的 $C^{k-2}$）；
+ \texttt{evaluationOrder\_zero\_two}：$k\ge2$ 时 $W^{k,2}$ 有连续代表所需的阶。
+\item \texttt{mem\_matchedSections\_diagonal}：以 $\xi_1=\xi_2$ 匹配、无切条件得到 $\mathbb R^2$ 的对角；
+ \texttt{mem\_matchedSections\_tangent}：切条件 $\xi_1\in\{0\}$ 得到真子空间。
+\item \texttt{flatExpTransport}：平坦模型 $\exp_x\xi=x+\xi$，$\log_xy=y-x$，$\mathsf{PT}=\mathrm{id}$
+ 是 \texttt{ExpTransportData} 的实例（任意光滑阶 $r$，整个空间），说明该结构的全部条件相容。
+\item \texttt{trivialCocycle}、\texttt{trivialConnection}、\texttt{trivialConnection\_covariantDeriv}：
+ 恒等转移矩阵的平凡丛上，零联络满足变换律，其协变导数就是普通导数。
+\item \texttt{identityBanachSection}、\texttt{identityBanachSection\_isRegularAt}：$\mathbb R\to\mathbb R$ 的恒等截面在 $0$ 处正则。
+\end{itemize}
+
+\section{待证陈述清单}\label{sec:stmts}
+
+下列都以 \texttt{Prop} 值的\emph{定义}给出，没有被证明或假设：
+\begin{enumerate}
+\item \texttt{SobolevSectionsLinear}：$W^{k,p}$ 截面构成实向量空间。
+\item \texttt{SobolevSectionsComplete}：$W^{k,p}(\tilde C,E)$ 对 \texttt{sobolevNorm} 完备（$1<p<\infty$）。
+\item \texttt{NodalMatchedSectionsAreGeometric}：线性匹配子空间与几何节点匹配、切条件一致。
+\item \texttt{TrueTangentSpaceIsKernel}：嵌入子流形的真实切空间是定义子流形的满射的核。
+\item \texttt{IsDifferentiableUnderEvaluationOrder}：当 $(k-\ell)p>2$ 时 $x_i$ 是 $C^\ell$ 的（B.1.7）。
+\item \texttt{IsMovingIntersectionUnique}：$x_i$ 的芽的唯一性。
+\item \texttt{LocalBanachSection.IsFredholmAt}：C.1.6 的 Fredholm 性（Lockhart--McOwen）。
+\end{enumerate}
+另有（本卡未形式化为 \texttt{Prop}）：点值映射的存在性（$W^{k,p}\hookrightarrow C^0$）、点值唯一性、
+Sobolev 嵌入、与图、标架选择的无关性（B.1 ``easy exercise''、Remark C.4.2）。这些由后续证明卡完成。
+
+\section{与其他模块的衔接}
+\begin{itemize}
+\item \textbf{EL03}（端谱隙）：使用 \texttt{endStrip}、\texttt{endPeriod}、\texttt{IsAsymptoticToOrbit}、
+ \texttt{ChartSystem}（圆柱端 $[0,\infty)\times S^1$ 的坐标）。
+\item \textbf{EL04、EL05}（椭圆正则、Fredholm 指标、行列式线）：使用 \texttt{fibreModel}、\texttt{IsFredholmOperator}、
+ \texttt{LocalBanachSection}、\texttt{sobolevSections}、\texttt{sobolevNorm}。
+\item \textbf{AN03}（加权 Sobolev 空间）：在本卡的 \texttt{ChartSystem}/\texttt{BundleCocycle}/\texttt{SectionFamily} 之上
+ 加端、颈上的指数权重范数（B.4.1--3、C.4.1--3）。
+\item \textbf{AN04}（基点截面、联合正则性）：使用 \texttt{LocalBanachSection}、\texttt{IsRegularAt}、\texttt{expChart}、
+ \texttt{ptToBase}。
+\item \textbf{GW02}（带标记点结点曲线与归一化）：其正规化 $\tilde C$ 提供 \texttt{Surf}、\texttt{NodePair}、\texttt{MarkedPoint}
+ 的几何输入。\textbf{GW06}（垂直正则性）使用 \texttt{IsMovingIntersection}。\textbf{GW01} 提供目标流形与 \texttt{ExpTransportData}
+ 的真实实例。\textbf{AN08}（粘合定向）使用 \texttt{matchedSections} 的实例化。
+\end{itemize}
+
+本卡未导入也不反向导入 \texttt{Targets}。
+\end{document}

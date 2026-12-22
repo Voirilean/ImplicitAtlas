@@ -1,0 +1,58 @@
+\section*{SA04L. Local coefficients on partition nerves}
+\paragraph{References and scope.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, Appendix A, Definitions
+A.9.9 and A.9.11, pp.~132--133, especially the paragraph after (A.9.9).
+The interface in \texttt{Targets.SA04L} is supplied by
+\texttt{ImplicitAtlas.Specs.Full.SA.PartitionCoefficients}.
+We use \texttt{HA.ModulePresheaves} for the open presheaf, sheaf
+condition and stalk, and \texttt{SA.NerveOperators} for the refinement
+arrows and edge and triangle conventions. The ring is commutative.
+We do not use the finite free condition of Lemma A.9.12.
+
+\paragraph{Coordinates.}
+For a subset $S$ of $X$ a chart identifies each stalk $F_x$, $x\in S$,
+with a module $M$. Images of ambient sections must be locally constant
+on $S$, and each value of $M$ must be represented locally by an ambient
+section. Thus a family of germs on $S$ is locally representable precisely
+when its coordinates are locally constant. In one direction intersect the
+domain of a local representative with a neighborhood of constancy.
+In the other direction take a representative of the constant value and
+restrict it to the intersection. Injectivity of the chart then gives the
+required equality of germs. This also explains the use of closed sets
+in the partition construction.
+The constant sheaf is built from the submodules of locally constant
+functions, with gluing checked on arbitrary open covers. Evaluation
+descends to the stalk by the colimit property. The inverse sends a value
+to the germ of a global constant function. Restricting to a neighborhood
+of constancy proves the remaining inverse law.
+
+\paragraph{Descent and refinement.}
+Fix charts $c_{i,x}:F_x\to M_i$ over the closures of base pieces.
+The descent condition requires $c_{j,x}c_{i,x}^{-1}$ to be independent of
+$x$ on \emph{all} of the closed overlap. Local constancy on a disconnected
+overlap need not imply this, and for infinitely generated modules one
+must also distinguish local constancy on each element from simultaneous
+constancy of the whole map.
+For a refining piece use the model of its containing base piece.
+On an edge take the indicated transition at any point in the intersection.
+For a triangle we may use the same point in all three formulas. The
+middle chart cancels, giving the triangle identity in
+\texttt{AdaptedPartition.transport}.
+For an actual vertex the containing base piece is unique by disjointness.
+Hence \texttt{step} uses transport along equality of the base indices.
+The proofs \texttt{step\_id} and \texttt{step\_comp} include the vertex
+identifications. Empty pieces yield no generators, so a mismatch of
+indices there can be assigned the zero arrow. The canonical constant
+adaptation has one base piece $X$ and actual transition maps equal to
+identities. Even when $X$ is empty this contributes no spurious vertex.
+
+\paragraph{Indexing and choices.}
+Common refinement with the fixed base proves cofinality and directedness
+of the refinement system. \texttt{AdaptationExistenceStatement} and
+\texttt{AdaptationComparisonStatement} record separate questions about
+choosing descending charts and comparing two choices on a further common
+refinement. Neither assertion is assumed or proved. In particular the
+comparison question asks for a single change of coordinates on each
+finer closed piece. The chain grading, derived limit and comparison
+of the resulting systems are left to the downstream chain constructions.

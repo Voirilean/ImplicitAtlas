@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{AN01: Local moduli problems and the antilinear projection\\
+\small Pardon, \emph{The virtual fundamental class of the moduli space of pseudoholomorphic curves}
+(arXiv:1309.2370v6), (B.1.1--8), (C.1.1,7); pp.~136--139, 164--170}
+\author{Voirilean card implicit-atlas:AN01 (notes/AN01.tex)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope of the card}
+
+This card fixes the \emph{pointwise} local equations of the two local moduli problems of
+Pardon---Gromov--Witten curves with varying almost complex structure and perturbation
+(\S B.1) and Hamiltonian Floer trajectories with varying Hamiltonian--almost complex data
+(\S C.1)---and the common factor of both: the antilinear projection of a $1$-form with values
+in a complex vector space.  Everything is algebraic: the equations act on an
+\emph{abelian group $V$ with an $\mathbb R$-module structure} and an endomorphism $J$ of $V$
+(the ``complex structure'' at a point), no topology, no regularity, no compactness is
+assumed.  The Sobolev regular--locus statements, the weighted setups (B.4), the based
+sections (B.5) and the gluing orientations are owned by cards AN03, AN04, AN08, EL02, EL03
+and are deliberately \emph{not} restated here.
+
+The paper's ``definition'' status is respected: (B.1.5) and (C.1.1) are definitions of the
+equations; the moduli spaces $\bar M(X)$ and the local Floer moduli spaces are defined as the
+\emph{zero loci} of these equations inside the space of tuples satisfying the auxiliary
+geometric conditions.  No transversality, regularity or compactness conclusion is encoded.
+
+\section*{1. The antilinear projection}
+
+Fix a real vector space $(V,J)$ with $J$ a (not necessarily integrable) almost complex
+structure in the pointwise sense, and a complex domain with complex structure $j$ on a
+tangent space $U$.  For a $V$-valued $1$-form $\alpha$ on $U$ the decomposition into
+$J$-linear and $J$-antilinear parts is
+\[
+  \alpha = \alpha^{0,1} + \alpha^{1,0},\qquad
+  \alpha^{0,1} \;=\; \frac12\,\bigl(\alpha + J\alpha j\bigr),\qquad
+  \alpha^{1,0} \;=\; \frac12\,\bigl(\alpha - J\alpha j\bigr).
+\]
+\begin{definition}[antilinear part]
+  For $j : U \to U$, $J : V \to V$ and $\alpha : U \to V$ we set
+  \[
+    \mathtt{antilinearPart}\;j\,J\,\alpha \;:\; v \mapsto \tfrac12\bigl(\alpha(v) + J(\alpha(jv))\bigr).
+  \]
+  A form $\alpha$ is \emph{antilinear} ($\mathtt{IsAntilinear}\,j\,J\,\alpha$) if
+  $\alpha(jv) = -J\alpha(v)$; equivalently $\alpha = \alpha^{0,1}$ and
+  $\alpha^{1,0} = 0$.
+\end{definition}
+
+\begin{proposition}[basic algebra, PointwiseEquations / Basic.lean]
+  \begin{enumerate}
+    \item If $J^2 = -1$ then $J\alpha j$ is antilinear for every $\alpha$ and
+      $\alpha \mapsto \alpha^{0,1}$ is a projection onto the antilinear forms; in particular
+      $\alpha^{0,1}$ is antilinear, with $(\alpha^{0,1})(jv) = -J(\alpha^{0,1})(v)$.
+    \item If $\alpha$ is antilinear and $J^2=-1$ then $\alpha^{0,1}=\alpha$ and
+      $\alpha^{1,0} = 0$.
+    \item $\alpha\mapsto\alpha^{0,1}$ is additive in $\alpha$.
+  \end{enumerate}
+\end{proposition}
+
+\section*{2. Gromov--Witten: the local equation (B.1.5)}
+
+The local input of (B.1.1)--(B.1.4) (card AN01D, \texttt{GWLocalInput}) consists of: a smooth
+almost complex target $(X,\omega,J)$ with $J$ varying through a finite--dimensional space of
+\emph{smooth} perturbations supported away from a fixed divisor $D$; an \emph{\'etale} family
+of nodal curves $C \to M$ with sections (the marked points) and a normalization; the
+fundamental class $\beta \in H_2(X)$; $\ell$ extra markings mapping into the interior of $D$
+and $r$ movable markings required to intersect $D$ transversally; and a finite--dimensional
+space $E$ of linear perturbations of the equation, pulled back to the normalization and
+vanishing near the nodes.  The equation is then
+\[
+  \bar\partial_{J,j} u + L\;=\;0,
+\]
+where $u : \tilde C_s \to X$ is the map on the normalization, $L$ is the pulled--back
+perturbation (an antilinear $1$-form with values in $u^*TX$), and
+$\bar\partial_{J,j}u = \tfrac12(du + J\,du\,j)$.
+
+\begin{definition}[(B.1.5), pointwise]
+  For $j : U \to U$, $J : V \to V$, $du : U \to V$ and $L : U \to V$ the \emph{GW residual}
+  is
+  \[
+    \boxed{\;\mathtt{gwResidual}\;j\,J\,du\,L\;v \;=\; \tfrac12\bigl(du(v) + J(du(jv))\bigr) + L(v).\;}
+  \]
+\end{definition}
+
+\begin{definition}[(B.1.5), the moduli space]
+  \label{def:gwmoduli}
+  For a local input $I$ a \emph{tuple} $t = (s,u,\{x_i\},e)$ consists of a base point $s$ of
+  the family, a map $u$ on the normalization $\tilde C_s$, the $\ell$ interior and $r$
+  movable markings, and a perturbation parameter $e$.  For a tuple $t$ and a point $z$ of the
+  normalization we define the \emph{parametrized residual section}
+  \[
+    \mathtt{residualSection}_t(z) : T_z\tilde C_s \longrightarrow T_{u(z)}X,\qquad
+    v \mapsto \mathtt{gwResidual}\;j_z\;J_{u(z)}\;d(u\circ\nu)_z\;L_t(z)\;v ,
+  \]
+  where $\nu$ is the normalization map, $j_z$ is multiplication by $i$ on the Riemann surface
+  and $L_t(z)$ is the pulled--back perturbation.  The tuple satisfies the
+  \emph{equation} if $\mathtt{residualSection}_t(z)(v) = 0$ for all $z,v$; the tuple is a
+  \emph{moduli point} ($\mathtt{IsModuliPoint}$) if it satisfies the equation together with
+  the smoothness, fundamental--class, incidence (the interior markings map into
+  $\operatorname{int}D$) and transversality (the movable markings lie on $D$ and intersect it
+  transversally) conditions.  The moduli space $\bar M(X)$ of (B.1.5) is the type of moduli
+  points; its topology (uniform convergence of maps and Hausdorff convergence of the domains
+  and markings, cf.~(B.1.1)) is the one induced by the tuple topology.
+\end{definition}
+
+\begin{proposition}[Basic.lean]
+  \begin{enumerate}
+    \item $\mathtt{gwResidual}(v)=0\iff du(v)+J(du(jv)) = -2L(v)$; equivalently the
+      antilinear part of $du$ equals $-L(v)$.
+    \item $\mathtt{gwResidual}$ is additive in $L$, additive in $du$ (for $J$ linear) and
+      homogeneous in $L$; for linear $j,J,du,L$ it is linear in the direction $v$.
+    \item If $L$ is antilinear, $J^2=-1$ and $du\,j^2 = -du$, then $\mathtt{gwResidual}$ is
+      antilinear in $v$: the residual is itself a $(0,1)$-form.
+  \end{enumerate}
+\end{proposition}
+
+\section*{3. Floer: the local equation (C.1.1), (C.1.7)}
+
+The local input of (C.1.1)--(C.1.6) (cards AN01D/AN01F, \texttt{FloerLocalModuli} and the
+simplex data $H,J$) consists of a symplectic target $(M,\omega)$ with a simplex family of
+pairs $(H_\alpha,J_\alpha)$, the main cylinder, bubbles, broken trajectories and the Morse
+parameters of the asymptotic orbits (nondegenerate, finite energy); the perturbation data
+$D$ and the slices $D_i$ with incidence conditions for the asymptotic limits.  On the main
+cylinder with coordinate $t$ the equation for a map $u$ and a Hamiltonian term $X_H$ is the
+perturbed Cauchy--Riemann equation
+\[
+  \partial_t u + J\bigl(\partial_s u - X_H(u)\bigr)\;=\;0 ,
+\]
+which, written in the form of a $1$-form with values in $u^*TM$, reads
+$\tfrac12\bigl(du + 2\,dt\otimes X_H + J(du\,j + 2\,dt(j\,\cdot)\otimes X_H)\bigr) + L = 0$ for
+the antilinear perturbation $L$; here $dt(j\,\cdot)$ is the differential of $t$ composed with
+$j$ (the value of $dt$ on the $j$-rotated direction), which is exactly how the target of the
+card writes the second slot.  The sign of $X_H$ relative to the standard
+$\partial_s u + J(\partial_t u - X_H(u)) = 0$ is a convention of the orientation of the
+cylinder and is fixed by the HF cards through Pardon's (C.1.7); this card fixes only the
+algebraic form above.
+
+\begin{definition}[(C.1.1), (C.1.7), pointwise]
+  For $j : U \to U$, $J : V \to V$, $du, L : U \to V$, $dt : U \to \mathbb R$ and a vector
+  $X_H \in V$ the \emph{Floer residual} is
+  \[
+    \boxed{\;\mathtt{floerResidual}\;j\,J\,du\,L\,dt\,X_H\;v \;=\;
+      \tfrac12\Bigl(\bigl(du(v) + 2\,dt(v)\,X_H + L(v)\bigr)
+      + J\bigl(du(jv) + 2\,dt(jv)\,X_H + L(jv)\bigr)\Bigr).\;}
+  \]
+\end{definition}
+
+\begin{remark}
+  The factor $2$ and the position of the projection are exactly those of the target of the
+  card: the Hamiltonian term enters \emph{inside} the antilinear projection, as an
+  antilinear perturbation of $du$ would, while the external perturbation $L$ is kept in both
+  slots.  This matches (C.1.7), where the linear perturbation is added to the
+  $\bar\partial$-operator and the Hamiltonian direction is identified with a $1$-form via
+  $dt$.
+\end{remark}
+
+\begin{definition}[the local moduli space]
+  \label{def:floermoduli}
+  The local Floer moduli space (\texttt{FloerLocalModuli}, card AN01F) is the set of solutions
+  on the broken source with $t \in C^\infty$ boundary circles at the break points, modulo the
+  reparametrizations of the components, with the Hausdorff topology; a point is represented
+  by data $(a,\ell,u,c)$ with parameters $a$ (Morse parameters of the asymptotic orbits),
+  asymptotic orbits $\ell$, map $u$ and coefficients $c$ of the perturbation, satisfying the
+  trajectory and finite--energy conditions.  A representative \emph{solves the equation}
+  (\texttt{IsSolution}) if for every kept smooth point $q$ of the source and every $v$ the
+  Floer residual vanishes.
+\end{definition}
+
+\begin{proposition}[Basic.lean, LocalEquations.lean]
+  \begin{enumerate}
+    \item $\mathtt{floerResidual}(v)=0$ iff
+      $du(v) + 2dt(v)X_H + L(v) + J\bigl(du(jv)+2dt(jv)X_H+L(jv)\bigr) = 0$; equivalently
+      the antilinear part of $du + 2\,dt\otimes X_H + L$ vanishes at $v$.
+    \item The Floer residual with $dt = 0$ is the antilinear part of $du+L$ (not the GW
+      residual of $du$ with perturbation $L$: the latter keeps $L$ outside the projection).
+    \item If $J^2=-1$, $L$ is antilinear and $du\,j^2=-du$, $dt\,j^2=-dt$, then the Floer
+      residual is antilinear in $v$.
+    \item If moreover $J^2=-1$ and $L$ is antilinear then
+      $\mathtt{floerResidual} = \mathtt{gwResidual}(du + 2\,dt\otimes X_H, L)$: the Floer
+      equation is the GW equation of the Hamiltonian deformation of the map, with the same
+      external perturbation.  This is the bridge that the GW and HF cards (GW01, HF) use to
+      transport the linear and gluing statements between the two theories.
+    \item Every point of the local Floer moduli space has a representative whose residual
+      vanishes at every kept smooth point (the equation is compatible with the quotient).
+  \end{enumerate}
+\end{proposition}
+
+\section*{4. What is deliberately not asserted}
+
+\begin{itemize}
+  \item No regularity: the equations are stated for arbitrary maps $du$, $L$, $dt$; the
+    Sobolev and smooth--locus conditions are in cards AN03/EL02/EL03/AN04.
+  \item No compactness: the moduli spaces are plain types with the topology of the tuples; the
+    Hausdorff property and the convergence of break points are the subject of AN08 and the
+    gluing cards.
+  \item No transversality or orientability: $\bar M(X)$ is the zero locus of a parametrized
+    section over the space of tuples satisfying the geometric side conditions; the virtual
+    fundamental class, the orientation local system and the gluing are the subjects of
+    B.1.1 (AN08) and later cards.
+\end{itemize}
+
+\end{document}

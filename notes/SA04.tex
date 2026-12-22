@@ -1,0 +1,62 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{SA04: Steenrod chains (Pardon, Appendix A, p.133, (A.9.9)--(A.9.10))}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source}
+Pardon, Appendix A, p.133: Def.~A.9.9 (Choshovili's partition nerve and refinement maps),
+Def.~A.9.11 (equations (A.9.9)--(A.9.10)): the Steenrod chain complex of a compact space with
+coefficients in a local system, the pushforward, the relative model (mapping cone), the
+connecting map, and Marde\v{s}i\'c's theorem (A.9.10). p.129: Steenrod homology agrees with
+singular homology on finite CW complexes.
+
+\section*{Formalization (Specs/Full/SA/SteenrodChains.lean)}
+Let $R$ be a commutative ring, $X$ a topological space.
+
+\begin{itemize}
+\item \textbf{Steenrod homology.}
+  $\mathrm{SteenrodH}\,R\,X\,d := (\texttt{derivedLimit}(\texttt{nerveSystem}\,R\,X)).\mathrm{homology}(-d)$
+  (the term (A.9.9): the derived inverse limit over the pieces of the oriented nerve chains
+  of SA03, graded cohomologically by $p\mapsto -p$). The rfl-lock of the target
+  $\mathrm{SteenrodH}\,R\,X\,d = (\texttt{derivedLimit}(\texttt{nerveSystem}\,R\,X)).\mathrm{homology}(-d)$
+  holds definitionally (\texttt{SteenrodH\_eq}).
+\item \textbf{Per-piece basis.} \texttt{nerveBasis} (already present in the main line,
+  ConstantNerveSystem) is the coordinate isomorphism
+  $((\texttt{nerveSystem}\,R\,X).\mathrm{obj}\,P).X(-p)\simeq \texttt{nerveFaces}\,P\,p\to_0 R$;
+  it is re-exported, not redefined.
+\item \textbf{Pushforward.} For $f:X\to Y$ continuous,
+  $\texttt{steenrodPushH}\,R\,f\,d := \mathrm{homologyMap}(\texttt{steenrodPush}\,R\,f)(-d)$.
+  Proved: $\mathrm{id}$ (\texttt{steenrodPushH\_id}) and composition
+  $\texttt{steenrodPushH}\,R\,(g\circ f)\,d = \texttt{steenrodPushH}\,R\,f\,d \gg \texttt{steenrodPushH}\,R\,g\,d$.
+\item \textbf{Relative model (Def.~A.9.11).} For a subspace $Z\subseteq X$ with inclusion
+  $\iota_Z$, $\texttt{relativeSteenrodChainsH}\,R\,Z\,d$ is the homology of the mapping cone of
+  $\texttt{steenrodPush}\,R\,\iota_Z$ (via SA04P's \texttt{relativeSteenrodH}); the absolute-to-relative map
+  $\texttt{steenrodChainsToRelative}$ and the connecting map
+  $\texttt{steenrodChainsConnecting}:H(X,Z)\to H(Z)[d-1]$ (landing in the \emph{source}, i.e.\ the
+  subspace) are the SA04P maps specialized to $\iota_Z$. The three short exact sequences of the
+  pair are \texttt{steenrodChains\_exact\_absolute/\_relative/\_subspace}.
+\item \textbf{Locally constant coefficients (SA04W).} \texttt{relativeLocalSteenrodH} is the
+  relative model for a local lift; the SA04W statements (transport square, existence and
+  choice-independence of the pushforward, base change, change of trivialization, comparison
+  with the constant model, restricted model) are collected in
+  $\texttt{SteenrodLocalStatement}\,R$.
+\item \textbf{Finite CW complexes.} \texttt{singularChainComplex} (the alternating face map
+  complex of the free $R$-modules on the singular simplices, as in the upstream project
+  \texttt{VirtualFundamentalClass}) and \texttt{singularH}; the identification
+  $\mathrm{SteenrodH}\,R\,X\,k \cong \texttt{singularH}\,R\,X\,k$ for $k\in\mathbb N$ is asserted
+  only under \texttt{IsFiniteCWComplex} (homeomorphic to a skeleton of a Mathlib
+  \texttt{CWComplex} whose skeleton sequence stabilizes).
+\end{itemize}
+
+\section*{Status}
+\texttt{SteenrodChainsConstantStatement} (basis, functoriality, long exact sequence of a pair)
+is \emph{proved} in \texttt{Impl/Full/SA/SteenrodChains/Basic.lean}.
+\texttt{SteenrodLocalStatement} (SA04W statements) and \texttt{SteenrodFiniteCWStatement} are
+declared as \texttt{Prop} and collected in \texttt{SteenrodChainsStatement}; they are not
+assumed anywhere. General homology degrees are integers; the finite CW identification is stated
+in nonnegative degrees only (both theories vanish in negative degrees).
+
+\end{document}

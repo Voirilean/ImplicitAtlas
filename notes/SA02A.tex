@@ -1,0 +1,41 @@
+\section{SA02A: Inverse systems of cochain complexes}
+\label{sec:inverse-system}
+The input of Pardon, Definition A.9.5, p.~131, is an inverse system of
+complexes. Our public module
+\texttt{ImplicitAtlas.Specs.Full.SA.InverseSystem} imports
+\texttt{ImplicitAtlas.Impl.Full.SA.InverseSystem.Basic}.
+The tests in \texttt{Targets.SA02A} concern this input and its morphisms.
+
+\paragraph{Direction of the maps.}
+Let $R$ be a commutative ring and $I$ a preorder.
+An \texttt{InverseComplex} assigns to each $i$ a cochain complex $C_i$
+of $R$-modules, graded by $\mathbb Z$, and to $i\le j$ a cochain map
+$t_{ij}\colon C_j\to C_i$. We require
+\[
+ t_{ii}=1_{C_i},\qquad
+ t_{ij}\circ t_{jk}=t_{ik}\quad(i\le j\le k).
+\]
+In (A.9.3) a weak chain $i_0\le\cdots\le i_q$ carries the coefficient
+at $i_0$. Deleting the first vertex changes the coefficient to $C_{i_1}$,
+so the face contribution needs precisely $t_{i_0i_1}$.
+The identity law includes the case of a repeated first vertex.
+
+\paragraph{Comparison with diagrams.}
+A morphism $j^{\mathrm{op}}\to i^{\mathrm{op}}$ in the opposite preorder
+gives $i\le j$. Mapping it to $t_{ij}$ defines \texttt{toFunctor}.
+Conversely, \texttt{ofFunctor} evaluates the given diagram on the
+opposite of the arrow specified by $i\le j$. The two constructions are
+inverse by proof irrelevance for the order witnesses and the laws of
+the structures. The correspondence is packaged in \texttt{diagramEquiv}.
+
+\paragraph{Morphisms.}
+As in the input to Lemma A.9.8, p.~132, a morphism $\alpha\colon C\to D$
+consists of cochain maps satisfying
+$\alpha_i\circ t^C_{ij}=t^D_{ij}\circ\alpha_j$.
+Pasting these squares gives \texttt{Hom.comp}. The unit and associativity
+laws follow by equality of components. The same squares are the naturality
+conditions on the opposite preorder, giving \texttt{homEquiv}.
+These identifications preserve identity and composition and define the
+functor \texttt{diagram}. We impose no condition on the induced cohomology
+maps. Derived inverse limits, cofinality and the comparison maps in
+(A.9.5)--(A.9.7) are outside this construction.

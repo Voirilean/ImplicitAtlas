@@ -1,0 +1,96 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+
+\begin{document}
+\title{HA07：同伦图、同伦余极限、张量图与乘积细分}
+\author{Voirilean 项目 implicit-atlas}
+\date{2026年12月21日}
+\maketitle
+
+\section{原文位置与范围}
+依据 Pardon, arXiv:1309.2370v6, 附录 A.7（第 128 页）：Definition A.7.1（同伦图）、Definition A.7.2 与公式 (A.7.1)
+（同伦余极限）、Lemma A.7.3（对 hocolim 的终对象）、Lemma A.7.4（hocolim 保持拟同构）、
+Definition A.7.5 与公式 (A.7.2)（张量图与 Eilenberg--Zilber 型映射），以及脚注 45（严格链即 nerve 的非退化单形，系数系统）、
+脚注 46（(A.7.2) 总是拟同构）。正文中的使用处：(4.2.10)（$2^A$ 上的 hocolim）、(6.3.1)--(6.3.2)（乘积映射）、
+(7.3.3)--(7.3.7)（引理 A.7.3 与 A.7.5 的使用）。
+
+本卡是 SPEC 卡：只给定义与待证陈述。同伦图本身不带任何拟同构假设；A.7.3、A.7.4 与 (A.7.2) 的链映射性/拟同构性都以命题形式给出，
+不在本卡证明（Impl 中只含已证的辅助事实）。系数为任意交换环 $R$（A.0.1），与 PhaseOne 的 $\mathbb Q$ 版本 \texttt{HomDiagram} 独立（二者仅差系数环，未做形式桥接）。
+
+\section{依赖与衔接}
+依赖 HA01：\texttt{ComplexOf}、\texttt{shiftSign}（$(-1)^n$）、\texttt{parityOf}、\texttt{exchangeSign}、\texttt{cone}、\texttt{coneIncl}、\texttt{isQuasiIso}、\texttt{Acyclic}。
+推广 PhaseOne D21/D22/D25/D26（\texttt{HomDiagram}、\texttt{BarFlag}、\texttt{BarColumn}、\texttt{barHorizontal}、\texttt{barTotal}）。
+下游：HA08（A.8.1--A.8.2，纯同伦 K-层的 hocolim 与拼接）；§4 虚拟上链复形 $C^\bullet_{\rm vir}(X;A)$ 取 $2^A$ 上的 hocolim；§6--7 的乘积映射与 (7.3.3)--(7.3.7)。
+
+\section{Lean 声明（命名空间 \texttt{ImplicitAtlas.Full.HA}，Specs/Full/HA/HomotopyTensor.lean）}
+\begin{itemize}
+\item \textbf{同伦图（A.7.1）}：\texttt{Diagram R S}：对 $a\le b$ 的复形 \texttt{obj a b h}，对 $a\le c\le d\le b$ 的相容态射 \texttt{map h i l r}，
+ 以及 \texttt{map\_id}、\texttt{map\_comp}；\texttt{Diagram.const}。
+\item \textbf{严格链与删面}：\texttt{BarFlag S p}（$\mathrm{Fin}(p{+}1)\hookrightarrow_o S$）、\texttt{flagFace}、\texttt{flagValue}（$A_{s_0,s_p}$）、\texttt{flagFaceMap}。
+\item \textbf{(A.7.1) 的列与微分}：\texttt{flagColumn F p q}（第 $p$ 列，内部次数 $q$）、\texttt{flagIn}、\texttt{flagHorizontal}（删面交替和，符号 $(-1)^i$）、\texttt{flagInternal}；
+ \texttt{flagSum F q}（总次数 $q$ 项 $\bigoplus_p\bigoplus_\sigma A^{q+p}_{s_0,s_p}$）、\texttt{flagSumIn}、\texttt{flagD}（水平项加 $(-1)^p$ 乘内部微分）；
+ \texttt{flagHorizontal\_sq}、\texttt{flagInternal\_flagHorizontal}、\texttt{flagD\_sq}；\texttt{totalDiagram F}（$\operatorname{hocolim}A$ 的总复形）、\texttt{totalDiagram\_obj}（目标文件核对）、\texttt{totalDiagram\_d}、\texttt{totalDiagram\_zero}、\texttt{totalDiagram\_succ}。
+\item \textbf{顶点包含、右端缩小与锥}：\texttt{vertexFlag}、\texttt{vertexIncl F s : A\_{s,s} ⟶ totalDiagram F}（第 0 列、链 $(s)$ 的被加项）；\texttt{rightShrink}（$A_{s,t}\to A_{s,t'}$，$t'\le t$）、\texttt{rightShrinkCone}（$[A^{\bullet+1}_{s,t}\to A^\bullet_{s,t'}]$，A.7.3 证明中缀数商的直和项）、\texttt{rightShrinkConeIncl}。
+\item \textbf{A.7.3 的陈述}：\texttt{RightShrinkQuasiIso F}（每个右端缩小是拟同构）、\texttt{RightShrinkConeAcyclic F}（锥形式）、\texttt{HocolimTerminalStatement R S}：
+ 对有唯一极大元 \texttt{top} 的 $S$，若右端缩小都是拟同构则 \texttt{vertexIncl F top} 是拟同构。
+\item \textbf{A.7.4 的箭头与陈述}：\texttt{DiagramHom F G}（逐区间链映射并与结构映射交换）、\texttt{flagColumnMap}、\texttt{flagSumMap}、\texttt{totalMap u : totalDiagram F ⟶ totalDiagram G}（链映射）；
+ \texttt{HocolimQuasiIsoStatement R S}：逐区间拟同构诱导总复形拟同构。
+\item \textbf{张量积与张量图（A.7.5）}：\texttt{tensorCx A B}（复形张量积，$d(a\otimes b)=da\otimes b+(-1)^{|a|}a\otimes db$，\texttt{shiftSign}）、\texttt{tensorD\_sq}、\texttt{tensorMap}（函子性，\texttt{tensorMap\_id}、\texttt{tensorMap\_comp}）；
+ \texttt{Diagram.tensor F G : Diagram R (S × T)}，$(A\otimes B)_{(s,t),(s',t')}=A_{s,s'}\otimes B_{t,t'}$。
+\item \textbf{(A.7.2)：乘积细分的 Eilenberg--Zilber 映射}：\texttt{LatticePath p q}（$(p,q)$-shuffle，格点路径）、\texttt{LatticePath.flag}（$S\times T$ 中的严格链）、\texttt{LatticePath.invCount}、
+ \texttt{LatticePath.embed}（沿区间收缩的结构映射）、\texttt{ezTerm}、\texttt{ezColumn}、\texttt{ezBilin}、\texttt{ezMap}（逐次数线性映射）；
+ \texttt{EZCommutes F G}（链映射性，待证）、\texttt{ezArrow}（在 \texttt{EZCommutes} 之下的实际链映射 $\operatorname{hocolim}F\otimes\operatorname{hocolim}G\to\operatorname{hocolim}(F\otimes G)$）、
+ \texttt{EZCommutesStatement R S T}、\texttt{EZQuasiIsoStatement R S T}（脚注 46，待证）。
+\end{itemize}
+
+\section{符号约定与 (A.7.2) 的显式公式}
+\paragraph{总复形.}
+$T(F)^q=\bigoplus_{p\ge0}\bigoplus_{\sigma:\ s_0<\dots<s_p}A_{s_0,s_p}^{q+p}$。对 $x\in A_\sigma^{q+p}$：
+\[
+d x=\sum_{i=0}^{p}(-1)^i\,\iota_{\sigma\setminus i}\bigl(F(\,[s_0,s_p]\to[s_0',s_{p-1}']\,)x\bigr)+(-1)^p\,d_{A_\sigma}x .
+\]
+水平项使次数加一并将 $p$ 减一；内部微分取列符号 $(-1)^p$ 以便两部分反交换（\texttt{flagD\_sq}）。
+
+\paragraph{Koszul 符号.} 复形张量积 $d(a\otimes b)=da\otimes b+(-1)^{|a|}a\otimes db$，$|a|$ 为 $a$ 的次数；
+交换/作用符号沿用 HA01 的 \texttt{exchangeSign}、\texttt{shiftSign}。
+
+\paragraph{(A.7.2) 的公式.} 取 $x\in A_\sigma^{i+p}$（$x$ 在 $T(F)$ 中的总次数为 $i$，$\sigma$ 长 $p+1$），$y\in B_\tau^{j+q}$（总次数 $j$，$\tau$ 长 $q+1$）。
+$S\times T$ 的 nerve 是 $\Delta^p\times\Delta^q$ 的标准单纯细分；$(p+q)$-单形即从 $(0,0)$ 到 $(p,q)$ 的格点路径 $\pi$（$(p,q)$-shuffle），其顶点为 $(\sigma_{a_k},\tau_{b_k})$。
+定义
+\[
+\mathrm{EZ}(x\otimes y)=\sum_{\pi}(-1)^{\,iq+\operatorname{inv}(\pi)}\ \iota_\pi\bigl(x\otimes y\bigr),
+\]
+其中 $\operatorname{inv}(\pi)$ 是 $S$ 步先于 $T$ 步的对数（\texttt{invCount}）。路径 $\pi$ 的首末格点恰为 $(\sigma_0,\tau_0)$、$(\sigma_p,\tau_q)$，故 $x\otimes y\in A_{\sigma_0,\sigma_p}\otimes B_{\tau_0,\tau_q}=(A\otimes B)_{\pi_0,\pi_{p+q}}$；
+形式化中经 \texttt{LatticePath.embed}（张量图沿 $[(\sigma_0,\tau_0),(\sigma_p,\tau_q)]\supseteq[\pi_0,\pi_{p+q}]$ 的结构映射）写出，不依赖端点等式；对格点路径它是恒等。
+
+\paragraph{符号的由来 (链映射性的核对).}
+内部微分部分给出 $s(\pi;i{+}1,j)=(-1)^q s(\pi;i,j)$ 与 $s(\pi;i,j{+}1)=s(\pi;i,j)$，故 $s=(-1)^{iq}s_0(\pi)$。
+删面部分：删去路径中间的角点 (一步 $S$ 接一步 $T$ 与反之) 的两条路径给出同一个面且 $\operatorname{inv}$ 差一，故相消；
+删去夹在两个 $S$ 步（或首/末的 $S$ 步）之间的顶点对应 $\mathrm{EZ}$ 中 $\partial x\otimes y$ 的项，要求
+$s_0(\pi)=(-1)^{q+b}s_0(\pi')$（$b$ 为被删 $S$ 步之前的 $T$ 步数），这对 $\operatorname{inv}=\#\{S\text{ 先于 }T\}$ 成立；
+$T$ 步同理给出 $s_0(\pi)=(-1)^{a}s_0(\pi'')$。作者另外用 Python 在 $S$、$T$ 为 3 点链及菱形、$C$ 为两项复形的常值图上穷举核对了 $p,q\le2$ 的全部基元素
+（共 504 对，$d\circ\mathrm{EZ}=\mathrm{EZ}\circ d$ 全部成立；把符号改为只含 $\operatorname{inv}$ 或 $iq+p+q$ 会出现反例）。该核对只是符号旁证，不是 Lean 证明。
+
+\section{待证陈述与证明思路}
+\begin{itemize}
+\item \texttt{HocolimTerminalStatement}（A.7.3）：按 $s_0,\dots,s_p$ 中不等于 \texttt{top} 的个数过滤；零阶商是子复形 $A_{\rm top,top}$，其余商是 \texttt{rightShrinkCone} 的直和，由假设零调。
+ Impl 已证 \texttt{isTop\_of\_unique\_isMax}（有限偏序中唯一极大元即最大元）与 \texttt{hocolimTerminalStatement\_iff\_isTop}。
+\item \texttt{HocolimQuasiIsoStatement}（A.7.4）：hocolim 与映射锥可交换，归结为每项零调则总复形零调（有限过滤）。
+ 总映射的函子性（\texttt{totalMap\_id}、\texttt{totalMap\_comp}）已在 Impl 证明。
+\item \texttt{EZCommutesStatement}、\texttt{EZQuasiIsoStatement}（A.7.5/脚注 46）：见上节符号核对；拟同构性用 nerve 的细分。
+\end{itemize}
+
+\section{已证（Impl/Full/HA/HomotopyTensor/Basic.lean）}
+\texttt{exists\_isMax\_ge}、\texttt{isTop\_of\_unique\_isMax}、\texttt{hocolimTerminalStatement\_iff\_isTop}；\texttt{LatticePath.flag\_zero}、\texttt{flag\_last}、\texttt{flag\_apply}；
+\texttt{DiagramHom.id}、\texttt{DiagramHom.comp}、\texttt{totalMap\_id}、\texttt{totalMap\_comp}；\texttt{Diagram.tensor\_obj}、\texttt{Diagram.tensor\_map}。
+Spec 中随定义一并证明的：\texttt{flagHorizontal\_sq}、\texttt{flagD\_sq}（定义 \texttt{totalDiagram} 所需）、\texttt{vertexIncl} 的链映射性、\texttt{totalMap} 的链映射性、\texttt{tensorD\_sq}、\texttt{tensorMap} 的链映射性与函子性、\texttt{Diagram.tensor} 的 \texttt{map\_id}/\texttt{map\_comp}。
+
+\section{选择与边界}
+\begin{itemize}
+\item 严格递增链（脚注 45）：$s_0\prec\dots\prec s_p$ 用严格单调嵌入 \texttt{Fin (p+1) ↪o S}；无退化项，shuffle 路径自然是严格链。
+\item A.7.3 的假设写作 \texttt{IsMax top} 与 “每个极大元等于 \texttt{top}”，与原文 “唯一极大元” 一致；其 \texttt{IsTop} 形式的等价由 Impl 证明。
+\item 锥采用 HA01 的约定 $\mathrm{cone}(u)^m=A^{m+1}\times B^m$，即原文的 $[A^{\bullet+1}\to B^\bullet]$。
+\item (A.7.2) 的链映射性未证（是待证命题 \texttt{EZCommutes}）；\texttt{ezArrow} 把它作为假设取得实际箭头。
+\item 同伦图态射只要求逐区间链映射与结构映射交换（A.7.4 的 “compatible quasi-isomorphisms”）。
+\end{itemize}
+\end{document}

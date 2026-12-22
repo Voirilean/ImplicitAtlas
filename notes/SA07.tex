@@ -1,0 +1,77 @@
+\section*{SA07. Rational comparison on neighborhoods}
+The contract is \texttt{Targets.SA07}. All definitions below are in
+\texttt{ImplicitAtlas.Full.SA}, in \texttt{Specs.Full.SA.NeighborhoodShadow}.
+The assembly lemmas are in \texttt{Impl.Full.SA.NeighborhoodShadow.Assembly}.
+
+\paragraph{Reference and scope.}
+Pardon v6, (5.0.1)--(5.0.2), p.~41, and the opening of A.9, p.~130,
+give the comparison through \v{C}ech homology and the natural identification
+with ordinary homology in finite CW type. The last paragraph of \S5.4,
+p.~46, warns that the map to the neighborhood limit need not be an
+isomorphism. The construction for \texttt{VFC.LocalClass} is the project
+extension in roadmap \S\S1,7. We use rational constant coefficients and
+unreduced singular homology, including degree zero. The downstream section
+comparison in SA08 must include \texttt{NeighborhoodShadowStatement}
+and use the actual Steenrod lift after the indicated orientation
+identification.
+
+\paragraph{A concrete graph for the finite comparison.}
+\texttt{FinitePolyhedron} uses nonnegative barycentric coordinates of sum
+one and a downward closed set of admissible supports on a finite vertex set.
+An empty realization is allowed. In SA04 the derived-limit cochain complex
+of (A.9.9), p.~133, has homology in degree $-d$.
+For every partition $P$ of SA03, project a representative $b$ to its
+$q=0$ component at $P$, using \texttt{nerveBasis} for the result
+$\pi_P b$. This is the edge map to the closed-cover nerve.
+For $x\in X$, label $x$ by its unique actual piece in $P$.
+A singular simplex is small if all labels it meets have closures
+containing a common point. At each point the complement of the union
+of the finitely many closed pieces missing that point gives such a
+neighborhood. Thus subdivision is the relevant small-chain comparison.
+Send the ordered vertices to their labels with the sign from
+\texttt{pullSign}, putting repeated labels equal to zero in the
+oriented simplex chains. Denote this operation by $L_P$.
+
+\texttt{Shadow.Matches} requires a small representative of $y$ at every
+$P$, and for all such representatives $a$ and all $b$ representing $z$,
+\[
+             \pi_P b-L_Pa=\partial e_P,\qquad e_P\in C_{d+1}(N_P;\mathbb Q).
+\]
+The boundary is the actual \texttt{nerveBoundary}. The singular source
+is definitionally the upstream chain model at revision 212.
+\texttt{polyhedralImage} uses classical description on this graph.
+\texttt{PolyhedralComparisonStatement} requires unique solvability,
+the graph identity, linear bijectivity, naturality for all continuous
+maps between finite polyhedra and the normalization at a point.
+The latter compares unit coefficient at the actual vertex in each
+nerve with the unit singular zero-simplex. These are obligations, not
+data chosen as arbitrary isomorphisms.
+
+\paragraph{Windows and the inverse limit.}
+Let $B$ be a compact Hausdorff second countable smooth manifold without
+boundary, $S\subset B$ compact, $d\in\mathbb N$.
+\texttt{PolyhedraCofinal} requests a compact finite polyhedron
+$S\subseteq\operatorname{int}K\subseteq K\subseteq W$ in every open window.
+\texttt{IsWindowShadow} tests every factorization $S\subseteq K\subseteq W$,
+even without the interior condition, by the formula
+\[
+ v_W=(K\hookrightarrow W)_*^{\rm sing}
+       \,\texttt{polyhedralImage}_K\big((S\hookrightarrow K)_*^{\rm St}z\big).
+\]
+Here \texttt{steenrodPushH} is the map induced by SA03's chain map.
+The scoped degree-first notation in the contract expands to this map;
+\texttt{shadow\_chain\_push} and \texttt{shadow\_homology\_push}
+check the two conventions by reflexivity.
+
+The outstanding comparison and cofinality statements must in particular
+justify independence by enclosing $K\cup L$ in a common finite polyhedron
+inside $W$. For a continuous map of supports extending to a map of windows
+$g:U\to W$, the image of a compact intermediate polyhedron in $U$ is
+compact in $W$, so the same comparison applies to a polyhedron enclosing
+that image and the target support. This is the naturality requested in
+\texttt{WindowNaturality}. No finiteness of $W$ or nonemptiness of $S,W$
+is imposed. \texttt{windowCompatibility\_of\_independence} proves the
+transition identity by \texttt{VFC.push\_comp} and independence.
+\texttt{windowShadow\_of\_cofinal\_independent} constructs the unique
+compatible family under cofinality and independence. The full statement
+places all these obligations on the conclusion side.

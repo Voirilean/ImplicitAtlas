@@ -1,0 +1,31 @@
+\section*{D08: Finite compact covers and graded \v{C}ech terms}
+For \texttt{Targets.D08}, the module \texttt{ImplicitAtlas.Specs.CompactCover}
+uses the complexes and restrictions of \texttt{KPresheaf} from D07.
+We follow J.~Pardon, arXiv:1309.2370, Remarks A.4.1--2 (p.~119) and
+Definition A.4.10, equation (A.4.6) (p.~121).
+
+A \texttt{CompactCover} is an indexed family of compact subsets $K_i$
+whose union is $X$. Distinct indices may give the same set. No piece or
+intersection has to be nonempty. When $n=0$, the covering condition is
+satisfied precisely for the empty space, as in Remark A.4.2.
+The value of \texttt{overlap} at $S$ is
+$K_S=\{x\mid \forall i\in S,\ x\in K_i\}$. Each $K_i$ is closed by
+Hausdorffness; hence the intersection is closed in compact $X$ and is
+compact even for $S=\varnothing$, when $K_S=X$.
+
+The natural order of $\mathrm{Fin}(n)$ orders each $(p+1)$-element index
+set uniquely as $i_0<\cdots<i_p$. Thus each increasing tuple in (A.4.6)
+occurs once. In total degree $q$, column $p$ contributes the single factor
+$F^{q-p}(K_S)$ per such $S$, implemented by \texttt{term} using integer
+subtraction. If $S\subseteq T$, then $K_T\subseteq K_S$; contravariance
+therefore gives \texttt{faceRes} from $F^\bullet(K_S)$ to
+$F^\bullet(K_T)$. These are the restrictions before taking alternating
+signs, not the total differential.
+
+In \texttt{C.Refines D f}, $f$ goes from the fine indices to the coarse
+ones and $D_j\subseteq C_{f(j)}$. For $x\in D_S$ and $i\in f(S)$,
+choose $j\in S$ with $f(j)=i$. Then $x\in D_j\subseteq C_i$, proving
+\texttt{refinement\_subset}: $D_S\subseteq C_{f(S)}$. This argument
+allows repeated images, and does not identify the cochain maps for
+different choices of $f$. The cohomological direct limit is not part of
+these graded data.

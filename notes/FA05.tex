@@ -1,0 +1,73 @@
+\section*{FA05. Cofibrant replacement and integral lifts}
+We follow Pardon, arXiv:1309.2370v6, pp.~59--63, \S7.4.
+The two tests of \texttt{Targets.FA05} reduce to the definitions
+\texttt{flowCofibration} and \texttt{cylinderTerm}. For a map of modules
+the former means injectivity and projectivity of the cokernel. With the
+first input shifted to $K^{i+1}$, the latter gives
+$K^{i+1}\oplus K^i\oplus L^i$ for the cylinder of $K\to L$.
+
+\paragraph{Definitions 7.4.1--5.}
+FA05A (\texttt{FlowCofibration}) supplies the degreewise conditions and
+the boundary condition on an F-module, using FA02's strata. Lemmas
+7.4.3--4 there concern the strict lower set of a stratum and inclusions
+of finite downward closed sets, respectively. FA05B
+(\texttt{MappingCylinderTerm}) supplies the differential and chain maps
+of the cylinder. We use them in
+\texttt{Impl.Full.FA.CofibrantFlow.Replacement}.
+The input to Definition 7.4.5 consists of projective terms of each
+$W(t)$ and finiteness of each $S_W(t)$. In particular the input need not
+already satisfy a boundary cofibration condition.
+
+For $t$ supported, remove the top of $S_W(t)$. On this poset take
+the ordered tensor products of the earlier $Q$-values with their
+coarsening maps. The resulting diagram $D$ has a comparison $v$ to
+the boundary diagram of $W$ whose components are tensor products
+of the projections. Use the diagonal of (7.4.7)
+\[
+   g:\mathop{\rm colim}D\xrightarrow{\mathop{\rm colim} v}
+   \mathop{\rm colim}_{s\in\partial S_W(t)} W(t,s)
+   \longrightarrow W(t).
+\]
+The value \texttt{replacementStep} is $\operatorname{Cyl}(g)$.
+The attaching maps are the colimit legs followed by cylinder inclusion
+and $\pi_t$ is cylinder projection. Outside the support use zero.
+The graph \texttt{ReplacementSolution} records precisely these recursive
+equations up to isomorphism. The induction principle
+\texttt{replacementInduction} reduces to boundary factors conditional
+on \texttt{replacementOrder\_stmt}. Well-foundedness, a functorial
+solution with natural projection, and the conclusions of (i)--(iii)
+(cofibrancy, support equality and surjective quasi-isomorphism) remain
+proof obligations. No such conclusion is required of the input.
+
+\paragraph{Integral homology.}
+In \texttt{Impl.Full.FA.CofibrantFlow.Integral}, the index of
+\texttt{H} is the degree in a cochain complex. Thus $H_j$ of the paper
+is $H^{-j}$. In Lemma 7.4.6 the finite tensor word over $\mathbb Z$
+has vanishing $H^i$ for $i>0$ under the same condition on its
+degreewise projective factors. In Lemma 7.4.7 the sum of the colimit
+legs on cohomology is surjective for $i\geq0$ and both sides vanish
+for $i>0$. We retain finiteness and downward closure. The intended
+proofs use the integral K\"unneth theorem and induction removing a
+maximal stratum using (7.4.9), respectively.
+
+\paragraph{Representatives.}
+Lemmas 7.4.8--9 use cochain indices as printed and are proved here.
+If $f(a_1)-a=db$, choose $c$ with $f(c)=b$ and take $a_0=a_1-dc$.
+For a cone representative $(a',b')$ with $db'=f(a')$ and
+$a=a'+dx$, take $b=b'+f(x)$. The correction $(dx,f(x))$
+is a boundary in the convention $db=f(a)$, obtained by negating
+the second coordinate relative to the shifted cone of FA05B.
+
+\paragraph{Universal coefficients and lifting.}
+The dual in degree $i$ is $\operatorname{Hom}(A^{-i},\mathbb Z)$
+with coboundary given by precomposition. Lemma 7.4.10 states a
+natural exact sequence with left term
+$\operatorname{Ext}^1_{\mathbb Z}(H^{1-i}A,\mathbb Z)$ and right
+term $\operatorname{Hom}(H^{-i}A,\mathbb Z)$. We specify evaluation
+on cycles and both naturality squares. Lemma 7.4.11 requires
+$H^1 A=0$ for the source of the cofibration. The given extension
+on homology in (7.4.11) must be realized by the lifted cocycle.
+An isomorphism on degree-zero homology is not required.
+The planned proof lifts by (7.4.13), applies (7.4.12) to the
+difference, then extends the correcting functional using the
+degreewise splitting. These statements and 7.4.6--7 remain unproved.

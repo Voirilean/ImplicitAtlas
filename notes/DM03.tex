@@ -1,0 +1,87 @@
+\section*{DM03. Forgetful maps and local replacement of markings}
+
+The reference is J.~Pardon, arXiv:1309.2370v6, pp.~95--96,
+138--139, Definition~9.1.1, Definition~9.2.1(ii,iv), footnote~32,
+and equation~(B.1.9). The public module is
+\texttt{ImplicitAtlas.Specs.Full.DM.ForgetStabilize}, importing
+\texttt{ImplicitAtlas.Impl.Full.DM.ForgetStabilize.Basic}.
+All names below are in \texttt{ImplicitAtlas.Full.DM}.
+
+\paragraph{The auxiliary quotient.}
+Write \(l:[n]\amalg[r]\to C\). The left action \texttt{reorderAux}
+fixes \(l(i)\) on the first summand and sends \(l(j)\) on the second to
+\(l(\sigma^{-1}j)\). Thus \(\texttt{retained}(l,p)(i)=p(l(i))\)
+is invariant by reduction. These are the three checks in
+\texttt{Targets.DM03}. Transport through the finite sum equivalence
+gives \texttt{auxIndex} on the ordered tuple of length \(n+r\).
+A reindexing preserves the legal markings of GW02. Every automorphism
+of the reindexed tuple fixes the original marks by surjectivity of
+the permutation, so finiteness descends by an injection.
+The isomorphism on the normalization is unchanged when both tuples
+are permuted. This constructs \texttt{auxAction} on DM01's stable
+isomorphism classes. By \texttt{auxiliaryClass\_eq\_iff}, equality in
+\texttt{AuxiliaryQuotient} is exactly marked isomorphism after some
+permutation of the last labels. No quotient of individual chart fibres
+is taken.
+
+\paragraph{Two distinct forgetful operations.}
+The operation \texttt{dropAux} erases labels on the same surface.
+It is invariant under the action. In particular \texttt{twoEndedDomain}
+keeps a curve of type \((0,2)\) for \S10.2, since \(2g+n=2\) is outside
+the range of the stable target. A map or a rigidification can have
+finite stabilizer even where no stable unadorned domain exists.
+
+For the stable target \(2g+n>2\), \texttt{ContractsOne} collapses
+one genus-zero component with at most two remaining special points
+on the normalization. Both branches of a self-node are counted.
+The quotient map identifies exactly the points of that component,
+and its normalization away from the discarded component agrees
+biholomorphically with the new normalization. Thus the attachments
+of a contracted bridge have the same image. The inductive relation
+\texttt{Contraction} permits a finite sequence and a final change
+of representative, recomputing the special points at each step.
+Induction proves surjectivity and preservation of the surviving marks.
+\texttt{FamilyStabilization} requires these maps to assemble continuously
+over the same base, with stable output fibres and continuous sections.
+This describes the operation without postulating its existence.
+
+\paragraph{Universal projection.}
+\texttt{ForgetStabilizeStatement} asks for a unique value of the
+graph on each auxiliary orbit, and for each ordered stable source
+a contraction unique up to a unique isomorphism over the source.
+\texttt{forgetStable} uses a proof of that statement explicitly.
+For \(r=1\), the extra point of the universal curve is the
+\emph{image} of the forgotten mark. It can be a mark or a node.
+\texttt{UniversalProjectionStatement} expresses the isomorphism on
+coarse points with DM02's pointed quotient and its commutation with
+the projection. \texttt{chartProjection} proves the resulting
+projection equality on a chart whenever its point represents this
+image. Construction of the stabilization and the universal
+identification are still proof obligations.
+
+\paragraph{The germ in (B.1.9).}
+On the chart of type \((g,n+\ell)\) the labels \(y_1,\ldots,y_r\)
+replace the last \(\ell\) labels simultaneously. They are required
+to be legal together with the first \(n\) labels. They may coincide
+with discarded labels. The parameter topology is induced from the
+base and the \(r\) copies of the actual total space from DM02,
+including the base when \(r=0\). A \texttt{RemarkPoint} records the
+parameters, a target point, an ordering comparison, and a marked
+biholomorphism onto the corresponding stable fibre.
+No global lift for colliding labels is required.
+The specified central isomorphism is the composite of
+\(\phi_\alpha\) with \(\iota^{-1}\) in the source chart.
+
+\texttt{RemarkEtale} states the geometric property of the pullback:
+its projection to the parameters is locally a homeomorphism, and
+the target projection and evaluation on the last variable are
+continuous. This property must be established for the actual
+orbifold charts. Given it, \texttt{remarkLift\_of\_etale} constructs
+the pointed local section by taking the inverse in a chart at the
+specified isomorphism. Continuity puts a second section with the same
+central value in that chart after shrinking. Injectivity there gives
+equality of germs. \texttt{remarkEval\_continuous} evaluates this
+family continuously on a varying last point by the induced topology.
+Restriction to the smooth locus gives the last variable of (B.1.9).
+This topological argument does not prove analytic regularity of the
+families or the existence of the required orbifold charts.

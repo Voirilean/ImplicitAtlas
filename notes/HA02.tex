@@ -1,0 +1,76 @@
+\section*{HA02. Sheaves on open and compact sets and operations with supports}
+
+We use J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+Appendix A, pp.~113--119, and the scope in
+\texttt{docs/shared/notes/pardon-full-scope.md}. The ring $R$ is commutative.
+Convention A.0.1 imposes locally compact Hausdorff spaces for the comparison
+theorems. Some constructions and elementary lemmas work on arbitrary spaces.
+
+\paragraph{A.1.1--10.}
+The module \texttt{ImplicitAtlas.Specs.Full.HA.SheafOperations} reexports
+\texttt{ModulePresheaves}, \texttt{SheafComparison} (HA02A) and
+\texttt{FilteredCompactIntersection} (HA02F).
+Open and compact presheaves are contravariant module diagrams.
+For a point $x$ their stalks are respectively the direct limit over open
+neighbourhoods and the value on $\{x\}$.  The change of site uses
+\[
+ (\alpha^* F)(K)=\varinjlim_{U\supseteq K} F(U),\qquad
+ (\alpha_* G)(U)=\varprojlim_{K\subseteq U} G(K)
+\]
+with $U$ open, $K$ compact. Restriction to germs and projection from
+compatible families give the unit and counit (A.1.6--7).
+The open sheaf condition uses arbitrary families, including the empty family.
+The compact conditions are vanishing at the empty set, pairwise gluing and
+invertibility of the counit on each compactum.
+\texttt{SheafEquivalenceStatement} (A.1.8) asks for preservation and
+invertibility on sheaves. In \texttt{FilteredIntersectionStatement} (A.1.10)
+one only requires (ShK3). For a nonempty downward filtered family the map
+in (A.1.8) is induced by the restrictions
+$G(K_a)\to G(\bigcap_a K_a)$. The family can contain the empty set.
+The isomorphism assertions remain propositions to be proved.
+
+\paragraph{A.2.2 and A.3.1--4.}
+The open pushforward is precomposition by inverse image. For complexes
+\texttt{homOpen} uses the augmented product totalization over all tuples
+of a cover. Column zero takes the union, column $n>0$ takes the intersections
+of the $n$ entries. In total degree $q$ the component has degree $q-n$.
+The horizontal differential is the alternating sum omitting one entry,
+and the internal differential has sign $(-1)^n$. Pullback of the family
+commutes with these formulas. On compacta the hypothesis on $f:X\to Y$
+is that preimages of compact sets are compact. In A.3.2 the compactum
+$K$ must lie in $Y$ for $f^{-1}K$ to be defined. Given $f^{-1}K\subseteq U$,
+properness makes $V=Y\setminus f(X\setminus U)$ open. Then $K\subseteq V$
+and $f^{-1}V\subseteq U$. The comparison
+\[
+ \varinjlim_{V\supseteq K} F(f^{-1}V)\longrightarrow
+ \varinjlim_{U\supseteq f^{-1}K} F(U)
+\]
+is \texttt{properGermComparison}. Its defining equality on representatives
+implies naturality in $K$ and $F$. Its invertibility on sheaves is formulated
+in \texttt{ProperSheafComparisonStatement}.
+
+\paragraph{A.3.5--6 and interfaces.}
+\texttt{SheafInverseImage} sheafifies the direct limit over neighbourhoods
+of $f(U)$. In \texttt{OpenExtensionByZero} (HA02E), a section of $j_*F$
+lies in $j_!F$ when it vanishes near each exterior point in its domain.
+\texttt{LocalCoefficientOperations} (HA02T) supplies open restriction,
+locally constant modules, sheafified tensor product and internal dual;
+the bidual isomorphism statement there uses locally finite free modules.
+These interfaces support orientation and local coefficient constructions.
+The complex and descent predicates come from \texttt{GradedCoefficients}
+and \texttt{HomotopyDescent}. For injective continuous $f$, compact
+pullback uses the image and requires no embedding hypothesis.
+
+\paragraph{Verification boundary.}
+The examples in \texttt{Targets.HA02} test the object formulas for
+\texttt{directK} and \texttt{inverseK} by definitional equality.
+\texttt{ImplicitAtlas.Impl.Full.HA.SheafOperations.Basic} proves the
+neighbourhood lemma, naturality in coefficients, the two open pushforward
+results and the empty and two-set conditions on compacta. For the latter,
+preimages distribute over unions and intersections, and images do so for
+injective maps. Inclusion pullback agrees with \texttt{restrictK}.
+The remaining continuity and preservation assertions in
+\texttt{DirectCompactStatement}, \texttt{DirectKStatement} and
+\texttt{InverseKStatement} are specifications. No equivalence for homotopy
+sheaves is presumed.
