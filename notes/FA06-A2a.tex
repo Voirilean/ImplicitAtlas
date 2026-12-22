@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\title{FA06-A2a Notes: Pardon Def.~7.5.3 (i)--(ii) -- the atlas part of a simplex of the resolution}
+\author{Voirilean card implicit-atlas:FA06-A2a}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{Scope}
+These notes accompany \texttt{src/ImplicitAtlas/Specs/Full/FA/ResolutionAtlasData.lean}.
+Source: J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S7.5, Definition~7.5.3 (i) and (ii), pp.~62--63: a simplex
+$\Delta^n\to\tilde Z_\bullet$ consists of (i) a map $f:\Delta^n\to Z_\bullet$, where $\Delta^n$ is
+the semisimplicial $n$-simplex, and (ii) an $H$-invariant subatlas $B\subseteq f^*A$, meaning
+choices of $\bar B(\sigma,p,q)\subseteq\bar A(f(\sigma),p,q)$ with each $\bar B(\sigma,p,q)$ finite.
+The card only defines this data; nothing is proved.  Items (iii)--(vi) and Proposition~7.5.5 are
+not part of this card.
+
+\section{The structure}
+\begin{definition}
+Let $E$ be an $H$-equivariant flow category diagram over $Z_\bullet$ with generators $P$, let $A$
+be an $H$-equivariant implicit atlas on it, let $\omega$ be $H$-equivariant coherent orientations
+and let $n\ge 0$.  \texttt{ResolutionAtlasData E A $\omega$ n} consists of
+\begin{itemize}
+\item \texttt{toSemiMap}: the map $f:\Delta^n\to Z_\bullet$;
+\item \texttt{pullbackDiagram}, \texttt{pullbackAtlas}, \texttt{pullbackOrientation}: an
+  $H$-equivariant triple $(f^*X, f^*A, f^*\omega)$ over $\Delta^n$ with generators $f^*P$;
+\item \texttt{pullback\_fmodule}: the underlying F-module of $f^*X$ is the canonical pullback
+  of the F-module of $X$ along $f$;
+\item \texttt{B}: for every flow triple $t$ over $\Delta^n$ a set $\bar B(t)$ of indices of
+  $f^*A$;
+\item \texttt{B\_finite}: each $\bar B(t)$ is finite;
+\item \texttt{B\_invariant}: for all $g\in H$ and $t$, the action of $g$ on indices maps
+  $\bar B(t)$ onto $\bar B(gt)$.
+\end{itemize}
+\end{definition}
+The index types of an implicit atlas carry no decidable equality, so $\bar B(t)$ is a
+\texttt{Set} with a finiteness proof rather than a \texttt{Finset}.
+
+\section{What this structure does not assert}
+\begin{remark}
+Only the F-module of $f^*X$ is tied to $X$.  The structure does \emph{not} require the strata of
+$f^*X$, the atlas $f^*A$ or the orientations $f^*\omega$ to be the pullbacks of those of $X$, $A$
+and $\omega$ (Remark~7.5.4; compare the statements
+\texttt{CornerAtlas.PullbackStatement} and \texttt{CoherentOrientation.PullbackStatement}).
+In particular $A$ and $\omega$ enter only as parameters, and $\bar B(t)$ is a set of indices of
+\texttt{pullbackAtlas}, which is identified with $\bar A(f(\sigma),p,q)$ only once such a
+comparison is supplied.  By the decomposition of the parent card this comparison is left to the
+later cards that assemble the resolution.
+\end{remark}
+\end{document}
