@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage{ctex,amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\title{SA05：派生对偶与相对 Steenrod 虚类}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{范围与原文位置}
+Pardon, arXiv:1309.2370v6：Lemma A.9.12 与 (A.9.11)--(A.9.17)（pp.\,133--135）；
+Def.\,5.4.2 与 (5.4.1)--(5.4.2)、Remark 5.4.1（pp.\,45--46）。
+本卡为 SPEC：构造在 Lean 中给出定义（含链映射所需的证明），定理全部写成 \texttt{Prop}，
+不作为任何定义的前提。唯一在本卡证明的数学结论是
+\texttt{push\_connecting\_virtual}（由对的长正合列直接得到）。
+
+\section*{依赖}
+刚性 \v Cech 复形（SA01）、导出逆极限与局部系数链（SA02--SA04W：
+\texttt{derivedLimit}, \texttt{localSteenrod}, \texttt{LocalLift}）、
+相对 Steenrod 锥、DR 的局部对偶、投射模型与导出 Hom、VA04 的定向识别、
+VA05 的 $[E]\mapsto 1$ 与 (4.2.12)。
+
+\section*{构造（\texttt{Impl/Full/SA/DerivedVirtualClass}）}
+\begin{itemize}
+\item \texttt{Partition}：紧面给出的面系统及其沿标签映射的拉回；分割的 \v Cech 复形
+  \texttt{partCech}、细化映射与余极限 \texttt{partColim}（A.9.14）；增广 \texttt{kAug}。
+\item \texttt{Hocolim}：任意预序正向系统在非严格链上的同伦余极限（A.9.16），
+  内微分带 $(-1)^q$，面映射交错和。
+\item \texttt{Comparison}：加厚分割的余极限（A.9.13）及比较
+  $\alpha$（到刚性 \v Cech）、$\beta$（到分割余极限）；标架中常值截面
+  \texttt{Fpre} 上的复形 \texttt{complex917}（A.9.17）与 $\gamma$；
+  沿紧空间映射的限制 \texttt{cechAlong}。
+\end{itemize}
+$\alpha,\beta,\gamma$ 是拟同构、\texttt{complex917} 是 K-投射的，都只是待证命题。
+
+\section*{链对偶（\texttt{Specs}）}
+\texttt{DualSetup} 是 $\mathrm{Hom}(F,M)$ 的下降数据，局部模型与 $F$ 的标架对偶。
+\texttt{IsChainDuality} 用生成元公式刻画
+$\Theta: C_\bullet(X;\mathrm{Hom}(F,M))\to \mathrm{Hom}(A_{917},M)$：
+\[
+  \Theta(x)\bigl(z_{\sigma,S}\bigr)=(-1)^{n(n+1)/2}\,
+  \bigl\langle x_q(\sigma)(S),\,z(y)\bigr\rangle ,\qquad p=q-n,\ y\in\overline{S}.
+\]
+符号由 $\delta\varphi=-(-1)^n\varphi\circ d$（目标 $M[0]$）、\texttt{hocolim} 与
+\texttt{derivedLimit} 的约定决定：$\varepsilon(n+1)=(-1)^{n+1}\varepsilon(n)$。
+\texttt{LemmaA912Statement} 陈述比较的拟同构性、提升 $\lambda$（$\beta\lambda\simeq\gamma$）
+在同伦意义下唯一、以及满足公式的链同构存在唯一。
+闭对版本为 \texttt{PairSetup} 与 \texttt{RelativeDualityStatement}：子空间上的
+Steenrod 推前对偶于 A.9.17 之间的限制提升，并与相对 \v Cech 复形的纤维模型相容。
+\texttt{PairSetup.restricts} 要求 $X$ 上标架中的常值截面限制后仍常值；
+当 $M$ 不能分离点时，仅凭对偶配对推不出这一点。
+
+\section*{虚类（Def.\,5.4.2）}
+\texttt{VirtualInput} 收集 VA04/VA05 的选择；\texttt{VirtualResolution} 收集
+$(X,\partial X)$ 上的链对偶、相对 \v Cech 的 K-投射模型 $\mathrm{fib}(res)$、
+经 (A.5.3) 到虚上链的提升 $\mu$，以及规范代表 $y=s_*\circ\mu$。
+$s_*$ 经 $\tau_{\le0}$ 读出（\texttt{ReadsVirtual}）：要求 $(4.2.12)\circ\mu$
+同伦于取值在闭链上的映射，再对同调类作用 $[E]\mapsto1$；不选取闭链的直和补，
+也不任取线性泛函。\texttt{IsVirtualClass} 说明
+$z\in H_d(X,\partial X;\mathrm{Hom}(o_X,R))$ 经 $\Theta$ 与锥的对偶等于 $[y]$；
+\texttt{VirtualClassStatement} 为存在与唯一。
+\texttt{ProjectionStatement} 把 $z$ 投回 Def.\,5.1.1 的泛函
+$\tau\circ(4.2.12)\circ\mu$。Remark 5.4.1 的双射性只对域断言
+（\texttt{Remark541Statement}），一般环只有投影。
+
+\section*{\S5.2 性质的提升（全部待证）}
+\begin{itemize}
+\item 选择无关：\texttt{IndependenceStatement}。
+\item 5.2.1：\texttt{SubatlasVirtualMapStatement}（虚上链层输入）与
+  \texttt{LiftedSubatlasStatement}；取 $S=\varnothing$ 即含 5.2.6。
+\item 5.2.2：\texttt{LiftedShrinkStatement}。
+\item 5.2.3：\texttt{DisjointUnionVirtualStatement}、\texttt{ClassAdditivityStatement}；
+  一般的虚上链映射相容性为 \texttt{ClassNaturalityStatement}。
+\item 5.2.4：\texttt{LiftedBoundaryStatement}。\v Cech 连接同态是
+  $-\,$\texttt{fiberConnecting}，故代表元满足 $y_{\partial}\circ b\simeq-\,y\circ(0,-)$。
+\item 5.2.5：给定 5.2.4，由 \texttt{push\_connecting\_virtual} 得推前为零。
+  5.2.7 由 5.2.3 与 5.2.5 组合得到。
+\item 换系数：\texttt{CoefficientChangeStatement}（虚上链与 $s_*$ 与系数扩张交换）。
+\end{itemize}
+
+\section*{与其他模块的衔接}
+本卡给出 DR 文件所留给 SA05 的比较箭头与归一化虚类；下游（XP03 及以后的虚类应用）
+应引用 \texttt{IsVirtualClass} 与 \texttt{VirtualResolution}，而不是任意线性泛函。
+\end{document}

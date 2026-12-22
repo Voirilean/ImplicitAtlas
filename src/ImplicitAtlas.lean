@@ -205,6 +205,9 @@ import ImplicitAtlas.Impl.Full.MC.SmallHamiltonian.Basic
 import ImplicitAtlas.Impl.Full.SA.ChainProductTotal.Columns
 import ImplicitAtlas.Impl.Full.SA.ChainProductTotal.Total
 import ImplicitAtlas.Impl.Full.SA.DerivedLimit.Maps
+import ImplicitAtlas.Impl.Full.SA.DerivedVirtualClass.Comparison
+import ImplicitAtlas.Impl.Full.SA.DerivedVirtualClass.Hocolim
+import ImplicitAtlas.Impl.Full.SA.DerivedVirtualClass.Partition
 import ImplicitAtlas.Impl.Full.SA.FaceCech.TotalMap
 import ImplicitAtlas.Impl.Full.SA.FaceHorizontal
 import ImplicitAtlas.Impl.Full.SA.FacePullback.TotalMap
@@ -496,6 +499,7 @@ import ImplicitAtlas.Specs.Full.MC.WehrheimStatements
 import ImplicitAtlas.Specs.Full.SA.ChainProductTotal
 import ImplicitAtlas.Specs.Full.SA.ConstantNerveSystem
 import ImplicitAtlas.Specs.Full.SA.DerivedLimit
+import ImplicitAtlas.Specs.Full.SA.DerivedVirtualClass
 import ImplicitAtlas.Specs.Full.SA.FaceCech
 import ImplicitAtlas.Specs.Full.SA.FaceColumns
 import ImplicitAtlas.Specs.Full.SA.FaceMorphism
