@@ -258,6 +258,8 @@ import ImplicitAtlas.Impl.Full.VA.ShuffleFaces.PathSign
 import ImplicitAtlas.Impl.Full.VA.ShuffleFaces.VerticalFaces
 import ImplicitAtlas.Impl.Full.VA.ShuffleFaces.ZeroDegree
 import ImplicitAtlas.Impl.Full.VA.ShufflePairNaturality
+import ImplicitAtlas.Impl.Full.VA.StratumTotal.Basic
+import ImplicitAtlas.Impl.Full.VA.StratumTotal.Geometry
 import ImplicitAtlas.Impl.Full.VA.TensorBoundaryCone
 import ImplicitAtlas.Impl.Full.VA.TwistedPartial.Offset
 import ImplicitAtlas.Impl.Full.VA.TwistedPartial.Projection
@@ -539,6 +541,7 @@ import ImplicitAtlas.Specs.Full.VA.OrientedComparison
 import ImplicitAtlas.Specs.Full.VA.PartialExtension
 import ImplicitAtlas.Specs.Full.VA.RelativePartial
 import ImplicitAtlas.Specs.Full.VA.ShuffleComparison
+import ImplicitAtlas.Specs.Full.VA.StratumTotal
 import ImplicitAtlas.Specs.Full.VA.TwistedPartial
 import ImplicitAtlas.Specs.Full.VA.VectorFundamental
 import ImplicitAtlas.Specs.Full.VA.VirtualExtension

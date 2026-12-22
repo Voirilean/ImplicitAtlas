@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\title{VA07: Stratified virtual cochain complexes and the canonical comparison}
+\author{Implicit Atlas Formalization}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Source and scope}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, \S6.2, pp.~48--50: Definition~6.2.2
+((6.2.4)--(6.2.5)), the comparison map (6.2.6)--(6.2.7) and Proposition~6.2.3, using the
+orientation data of Definition~6.1.6 and Lemma~6.1.5.
+
+Dependencies: VA04 (oriented comparison of \S4.3--4.4) and VA06 (cell-like stratifications,
+\texttt{StratifiedAtlas}).
+
+Files: \texttt{Specs/Full/VA/StratumTotal.lean} (definitions, the two theorems below, the
+statements), \texttt{Impl/Full/VA/StratumTotal/Basic.lean} (algebra of degree shifts and of
+weighted chains) and \texttt{Impl/Full/VA/StratumTotal/Geometry.lean} (atlases on closed strata
+and the maps between their deformation spaces).
+
+\section{The complex}
+For a compactum $K\subseteq X$,
+\[
+  C^q(K,S;A)=\bigoplus_{s\in S} C^q_{\mathrm{vir}}(K\cap X_{\le s}\ \mathrm{rel}\ \partial;A)
+  \otimes o_s .
+\]
+The atlas on $X_{\le s}$ is \texttt{closedAtlas} (its validity \texttt{ClosedStratumValid} is the
+validity part of \texttt{StratifiedAtlas.ClosedStratumRestrictionStatement}). The summand is
+\texttt{stratumSummand}; \texttt{stratumTerm\_eq} identifies the sum with the locked type
+\texttt{stratumTerm}. The differential \texttt{stratumD} is
+\[
+  d(\gamma\otimes v)=d\gamma\otimes v+(-1)^q\sum_{t\ \mathrm{covers}\ s}
+  (i_{st})_*\gamma\otimes\delta_{st}v ,
+\]
+where $(i_{st})_*$ (\texttt{pushOp}) raises the cochain degree by one and $\delta_{st}$ is the
+coboundary map of the orientation data.
+
+\section{An explicit gap in the orientation data, and the two added hypotheses}
+\texttt{StratifiedAtlas} carries the coboundary maps $\delta_{st}$ and the boundary isomorphisms of
+the stratum orientation sheaves abstractly: diagram (6.1.1) relates them to each other, but the
+boundary isomorphisms are not tied to the geometric boundary maps. Hence two facts which Pardon
+derives from this compatibility and Lemma~6.1.5 cannot be derived from VA06. They are explicit
+hypotheses here:
+\begin{itemize}
+  \item \texttt{CoboundaryAnticommute}: for $\dim u=\dim s+2$,
+    $\sum_t\delta_{tu}\delta_{st}=0$. Needed for $d^2=0$.
+  \item \texttt{StratumFrames} (locally constant, invariant, footprint compatible
+    trivializations $o_t\cong\mathbb Z$ over the charts of the top strata) and
+    \texttt{InteriorFacesCancel}: at an interior stratum of codimension one the two adjacent top
+    strata induce opposite orientations. Needed for (6.2.7) to be a chain map.
+\end{itemize}
+A later card which ties the boundary isomorphisms to geometry should prove both.
+
+\section{Proved}
+\begin{itemize}
+  \item \texttt{stratumD\_sq}: $d^2=0$; this gives the complex \texttt{stratumTotal}
+    (Definition~6.2.2) and \texttt{stratumSquareZeroStatement\_holds}.
+  \item \texttt{stratumProjection\_d}: the map (6.2.6)--(6.2.7) commutes with the differentials;
+    this gives \texttt{stratumProjectionMap}. The top strata contribute the weighted pushforward
+    followed by the relative-to-absolute inclusion; the boundary strata of dimension $d-1$
+    contribute $(-1)^m$ times the weighted pushforward into the boundary summand of the cone,
+    $m$ being the cochain degree of the vertex, with the trivialization of $o_s$ obtained from a
+    top stratum through $\delta$. The proof treats separately boundary strata of codimension one
+    (homotopy formula), interior strata of codimension one (cancellation of the two faces),
+    boundary strata of codimension two (anticommutation), and the remaining strata.
+  \item \texttt{stratumProjection\_eq\_strataProjection}: the two components are those of the
+    locked \texttt{strataProjection}.
+\end{itemize}
+
+\section{Proposition 6.2.3 (stated, to be proved)}
+\begin{itemize}
+  \item \texttt{StratumQuasiIsoStatement}: for a locally orientable atlas,
+    \texttt{stratumProjectionMap} is a quasi-isomorphism.
+  \item \texttt{StratumOrientationSquareStatement}: the diagram of sheaves in degree zero. For
+    every stratum $s$, orientation identifications of $X$ and of $X_{\le s}$
+    (\texttt{IsAbsoluteOrientationIdentification} of VA04) and every trivialization of $o_s$,
+    there are isomorphisms of stalks $o_X\cong o_{X_{\le s}}$ such that for every $K$ the
+    projection to the summands $t\le s$, followed by (6.2.6) for $X_{\le s}$, is a cochain map
+    compatible with (6.2.6) for $X$ on $H^0$. Its value in each degree is
+    \texttt{contractLine lam (lowProj s q)}.
+  \item The lower square (relative cochains of $X_{\le s}$) is proved at the cochain level:
+    \texttt{lowProj\_in}.
+  \item \texttt{StratumSupportStatement}: for $K\subseteq X^s$ all summands $t<s$ vanish, so the
+    inclusion of the summand $s$ into $C(K\cap X_{\le s},S_{\le s};A)$ is an isomorphism.
+\end{itemize}
+No global constant orientation is assumed: the trivializations in \texttt{StratumFrames} are
+locally constant functions on the charts, and the identifications with orientation sheaves are
+stalkwise.
+
+\section{Interfaces}
+Later cards use \texttt{stratumTotal}, \texttt{stratumProjectionMap} and the three statements;
+they must supply \texttt{ClosedStratumValid}, \texttt{CoboundaryAnticommute},
+\texttt{StratumFrames} and \texttt{InteriorFacesCancel}.
+\end{document}
