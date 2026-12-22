@@ -1,0 +1,64 @@
+% SA06B · Pardon, Definition 5.3.2 and Remark 5.3.3 (arXiv:1309.2370v6, pp. 44--45)
+\section*{SA06B：定向局部系数、Thom 类与 Euler 类}
+
+\noindent 文献：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles \dots},
+arXiv:1309.2370v6，定义 5.3.2、注 5.3.3；相对与紧支撑 \v{C}ech 上同调的背景为附录 A.4.3 与
+Godement, \emph{Th\'eorie des faisceaux}, II.5.10。
+代码：定义与陈述在 \texttt{ImplicitAtlas/Specs/Full/SA/ThomEuler.lean}；标准单纯形生成元与半空间
+行列式闭性的证明在 \texttt{ImplicitAtlas/Impl/Full/SA/ThomEuler/Standard.lean}
+（\texttt{exists\_standardCycle}、\texttt{halfSpace\_boundary\_det}）。命名空间均为
+\texttt{ImplicitAtlas.Full.SA}。
+
+\subsection*{1. 定向局部系数 $o_E$}
+纤维定向 $o_V := H_r(V, V\setminus 0; R)$（\texttt{vectorOrientation}），连续线性同胚诱导
+\texttt{orientationMap}。模型纤维 $o_{\mathbb R^r}$ 由单纯形
+$[-(e_1+\dots+e_r), e_1,\dots,e_r]$ 的类生成（\texttt{standardGenerator}，已证为自由生成元
+\texttt{standardGenerator\_bijective}、\texttt{modelOrientation\_free}）。
+
+对 $g: X\to B$，$g^{-1}o_E$ 的具体模型是纤维定向族 $\sigma(x)\in o_{E_{g x}}$，要求在图册的每个
+局部平凡化下局部常值（\texttt{IsOrientationFamily}、\texttt{orientationAlong}）；
+$o_E = \texttt{orientationSheaf}$。已构造：拉回 \texttt{orientationPull}、到常值系数的比较
+\texttt{trivializationCoeff}；已证：层条件 \texttt{orientationAlong\_isSheaf}。
+待证陈述：茎 \texttt{OrientationStalkStatement}、局部常值秩一
+\texttt{OrientationLocallyConstantStatement}、平凡化同构
+\texttt{OrientationTrivializationStatement}、与层逆像一致
+\texttt{OrientationPullbackStatement}。
+
+\subsection*{2. 相对与紧支撑 \v{C}ech 上同调}
+对开集 $A\subseteq X$，对覆盖（\texttt{PairCover}）是 $X$ 的开覆盖加一个覆盖 $A$ 的子族。
+相对上链为在子族多元组上为零的交错上链；
+$\check H^p(X,A;F)$（\texttt{RelCechH}）是对覆盖细化的直接极限。当 $A = X\setminus Z$ 时它就是
+支撑在 $Z$ 上的上同调。映射对与系数映射诱导 \texttt{relPull}（良定性已证）；遗忘相对条件
+\texttt{toOpenCechH}。紧支撑版本
+$\check H^p_c(X;F)=\mathrm{colim}_{K}\check H^p(X,X\setminus K;F)$（\texttt{CompactH}），
+遗忘支撑 \texttt{compactForget}。
+
+这里没有直接用 A.4.3 的“支撑子预层”模型做单个闭支撑的情形：对固定闭集取子预层只在对紧集取
+极限后才给出正确结果（对零截面这样的单个闭支撑会得到错误的群）。紧支撑情形两种模型的一致性
+记为待证陈述 \texttt{CompactComparisonStatement}（局部紧可度量空间上的层）。
+
+\subsection*{3. Thom 类}
+$(\mathbb R^r,\mathbb R^r\setminus 0)$ 上取全空间加 $2r$ 个开半空间 $\pm x_i>0$ 的对覆盖。
+半空间余圈在 $(\mathbb R^r, x_1>0,\dots,x_r>0)$ 上取值 $g$，一般多元组取关联矩阵行列式乘 $g$；
+闭性与相对性已证（\texttt{halfSpaceCochain\_mem}）。典范类 \texttt{tautologicalClass} 取
+$g$ 为标准生成元。\textbf{符号约定}：\v{C}ech 上链在从属于覆盖的有序单形
+$[x_0,\dots,x_r]$ 上取值 $c(\alpha x_0,\dots,\alpha x_r)$，不另加符号；按此约定标准单纯形上的值
+恰为其自身代表的定向。这一归一化是本卡选定的，论文只写“典范类”。
+
+\texttt{IsThomClass}：$\tau\in \check H^r(E,E\setminus 0;p^*o_E)$ 在每个图册平凡化
+$U\times\mathbb R^r$（$U\subseteq$ 底集）上的拉回等于 $\mathrm{pr}_2^*$ 典范类。
+存在唯一性记为 \texttt{ThomClassStatement}，假设底空间可度量（流形情形满足）。
+
+\subsection*{4. Euler 类}
+$s^*\tau$ 落在支撑于 $s^{-1}(0)$ 的群中（\texttt{eulerSupported}）；
+$e(E)$ 为其在 $\check H^r(B;o_E)$ 中的像（\texttt{eulerClass}）；$s^{-1}(0)$ 紧时
+$e_c(E,s)\in\check H^r_c(B;o_E)$（\texttt{compactEulerClass}）。已证：遗忘支撑把 $e_c$ 送到
+$e$（\texttt{compactForget\_compactEulerClass}），紧零迹同伦在每个时刻有紧零点集
+（\texttt{SectionHomotopy.isCompact\_zeroSet}）。待证陈述：$e$ 与截面无关
+（\texttt{EulerIndependenceStatement}）、$e_c$ 的紧零迹同伦不变性
+（\texttt{CompactEulerHomotopyStatement}）、注 5.3.3 的例子：平凡丛
+$\mathbb R^r\times\mathbb R^r$ 的对角截面有非零 $e_c$（\texttt{TrivialBundleEulerStatement}，
+紧零点集已证）。任何定义都不因丛平凡而把 $e_c$ 取为零。
+
+\subsection*{父卡复用}
+\texttt{sectionSupport}、\texttt{relativeSection}、\texttt{compactZeroTrack}。

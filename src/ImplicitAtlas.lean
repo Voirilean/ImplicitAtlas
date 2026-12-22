@@ -229,6 +229,7 @@ import ImplicitAtlas.Impl.Full.SA.RigidOpenCech.Descent
 import ImplicitAtlas.Impl.Full.SA.SectionAtlas.Finite
 import ImplicitAtlas.Impl.Full.SA.SteenrodChains.Basic
 import ImplicitAtlas.Impl.Full.SA.SupportedSections.Inclusion
+import ImplicitAtlas.Impl.Full.SA.ThomEuler.Standard
 import ImplicitAtlas.Impl.Full.SA.TransportChainPush.Boundary
 import ImplicitAtlas.Impl.Full.SA.TransportChainPush.BoundaryKept
 import ImplicitAtlas.Impl.Full.SA.TransportChainPush.ChainMap
@@ -520,6 +521,7 @@ import ImplicitAtlas.Specs.Full.SA.RigidPullbackData
 import ImplicitAtlas.Specs.Full.SA.SectionAtlas
 import ImplicitAtlas.Specs.Full.SA.SteenrodChains
 import ImplicitAtlas.Specs.Full.SA.SupportedSections
+import ImplicitAtlas.Specs.Full.SA.ThomEuler
 import ImplicitAtlas.Specs.Full.SA.TransportChainDef
 import ImplicitAtlas.Specs.Full.SA.TransportChainPush
 import ImplicitAtlas.Specs.Full.SA.TransportChainPushDef
