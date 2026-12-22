@@ -1,0 +1,150 @@
+% VA08B — VA 组收口 · VirtualCycle：§§4–6 虚上链、定向、纯性、长正合列、VFC 泛函与乘积公式的验收陈述
+% 本笔记逐条列出 VirtualCycle 的每个合取项所量化的原始数学输入、所用命名陈述、Pardon 出处，
+% 以及 Impl 中的投影引理。供 XP03（正文展开）逐项核对。
+\documentclass{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,longtable,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue}
+\newcommand{\LC}[1]{\texttt{#1}}
+\newcommand{\PA}{Pardon}
+\title{VA08B: the acceptance statement \LC{VirtualCycle} (VA group, final conjunct)}
+\date{2026-12-22}
+
+\begin{document}
+\maketitle
+
+\section*{0. Files and shape}
+\begin{itemize}
+\item Statement: \LC{src/ImplicitAtlas/Specs/Full/VA/VirtualCycleStatement.lean} ---
+  \LC{def VirtualCycle : Prop} in namespace \LC{ImplicitAtlas.Full.VA}, no parameters, transparent,
+  \LC{import Mathlib} only through the already locked VA specification files
+  (\LC{Specs.PhaseOne}, \LC{VA.EquivariantDeformation}, \LC{VA.CellStrata}, \LC{VA.VirtualPresheaves},
+  \LC{VA.OrientedComparison}, \LC{VA.VirtualFunctional}, \LC{VA.VirtualTotal}, \LC{VA.StratumTotal},
+  \LC{VA.VirtualScalars}, \LC{VA.AtlasProductCore}).
+\item Projection lemmas: \LC{src/ImplicitAtlas/Impl/Full/VA/VirtualCycleStatement/Projections.lean} ---
+  47 theorems \LC{VirtualCycle.<name> (H : VirtualCycle) ...}, each is a component projection of \LC{H}
+  (right-nested conjunction; conjunct $k$ is \LC{H} followed by $k-1$ times \LC{.2} and then \LC{.1}).
+\item Target \LC{src/Targets/VA08B.lean}: \LC{example : Prop := VirtualCycle}.
+\end{itemize}
+
+\subsection*{Raw inputs quantified in every $\S4$--$\S5$ conjunct}
+For $X$ a compact Hausdorff space, $A$ an implicit atlas on $X$, $R$ a commutative ring in which the
+order of every labelling group is a unit, and $h$ a witness of the latter:
+\begin{align*}
+&\{X : \Type\}\ [\LC{TopologicalSpace}\ X]\ [\LC{CompactSpace}\ X]\ [\LC{T2Space}\ X]\
+ \{\iota\}\ [\LC{DecidableEq}\ \iota]\ [\LC{Fintype}\ \iota]\ \{d : \mathbb Z\}\\
+&\quad (A : \LC{GA.Atlas}\ X\ \iota\ d)\ (R : \Type)\ [\LC{CommRing}\ R]\
+ (h : \LC{GA.UnitsAt}\ A.\LC{lab}\ R).
+\end{align*}
+Every named statement is applied with explicit named arguments \LC{(A := A) (R := R) (h := h)}
+(so that the intended instantiation is on the record and not inferred).
+The T2 hypothesis is dropped exactly where the referenced VA statement itself does not require it
+(\LC{VirtualBaseChangeStatement}, \LC{EnlargementFundamentalStatement}, \LC{DeformationManifoldStatement},
+\LC{BoundaryTameEmbeddingStatement}, \LC{OrientedComparisonStatement}, \LC{VirtualLongExactStatement},
+the $\S5.1$--$\S5.2$ functional statements and \LC{BoundaryPushZeroStatement}); no statement carries a
+hypothesis that its source does not.
+
+\section*{1. The fifteen conjuncts}
+
+\begin{longtable}{@{}p{1.2cm}p{5.3cm}p{5.6cm}p{4.2cm}@{}}
+\toprule
+\# & Quantified inputs & Named statements & \PA{} source \\
+\midrule
+\endhead
+C1 & $X,\iota,d,A,R,h$ & \LC{VirtualTotalStatement (A := A) (R := R) (h := h)}:
+\LC{VirtualFreeStatement}, \LC{VirtualBaseChangeStatement},
+\LC{EnlargementPushStatement}, \LC{EnlargementFundamentalStatement} (VA03) &
+$\S4.1$--$\S4.2$, Def.~4.2.6--4.2.7 and the enlargement paragraph (twisted invariants are free, base change, pushforward along enlargements). \\
+C2 & $X,\iota,d,A$ & \LC{DeformationManifoldStatement A I J} for all finite $I\subseteq J\subseteq\iota$;
+\LC{BoundaryTameEmbeddingStatement A I J K}; \LC{ExtensionMapStatement} with its own bound hypotheses
+$hI : I\subseteq I'$, $hI' : I'\subseteq J'$, $hJ : J'\subseteq J$, $K$, over all $A'$, $f:\iota\hookrightarrow\iota'$, $I,I',J',J$ (VA01) &
+$\S4.2$, Def.~4.2.1 (equivariant deformation spaces are manifolds with corners; boundary is tamely embedded; extension map). \\
+C3 & $X,\iota,d,A,B$ & \LC{TrivialCompatStatement B} for every $B : \LC{GA.Atlas}\ X\ \iota\ d$ (VA01) & $\S4.2$, Def.~4.2.1 (compatibility with the PhaseOne deformation spaces over the same index). \\
+C4 & $X,\iota,d,A,R,h$ & \LC{pureComparison}, \LC{SliceQuasiIsoStatement},
+\LC{PartialPurityStatement}, $\forall O\ e\ he$, \LC{PartialZerothStatement O e he},
+\LC{OrientedComparisonStatement A R h} (VA04) &
+$\S4.3$, Lemmas 4.3.1--4.3.2 and Prop.~4.3.3 (purity of partial and total virtual cochains; comparison of the pure and the twisted-complex models; oriented identifications are quasi-isomorphisms). \\
+C5 & $X,\iota,d,A,R,h$ & \LC{Nonempty (VirtualCone A R h)}; $\forall\ \varphi$, \LC{VirtualLongExactStatement A R h φ} (VA04) &
+$\S4.3$, Thm.~4.3.4 (absolute virtual cochains are the cone of the boundary; long exact sequence). \\
+C6 & $X,\iota,d,A,R,h,O,hb,O_b,e,he,e_b,h_{eb}$ & \LC{PairSequenceStatement (A := A) (R := R) (h := h) (O := O) (hb := hb) (Obd := Obd) (e := e) (he := he) (eb := eb) (heb := heb)} (VA04) &
+$\S4.4$, Prop.~4.4.2 (pair sequence for every orientation data on $X$ and $\partial X$ compatible along the boundary). \\
+C7 & $X,\iota,d,A,R,h,O$ & \LC{functionalExistence}, \LC{SubatlasInvarianceStatement}, \LC{ShrinkInvarianceStatement},
+\LC{IdentificationChangeStatement}, \LC{RegularFundamentalStatement}, \LC{EnlargementComparisonStatement} (VA05) &
+$\S5.1$--$\S5.2$: Def.~5.1.1, Lemmas 5.2.1, 5.2.2, 5.2.6 and formula (5.1.2) (existence and independence of the VFC functional). \\
+C8 & $X,\iota,d,A,R,h,O,hb,O_b,e,he,e_b,h_{eb}$ & \LC{BoundaryClassStatement}, \LC{BoundaryPushZeroStatement}, \LC{CobordismStatement} (VA05) &
+$\S5.2$, Lemmas 5.2.4--5.2.5 and Remark 5.2.7 (the boundary class, vanishing of its pushforward, cobordism invariance). \\
+C9 & $R$ & \LC{DisjointUnionStatement R}, \LC{PushCorrespondenceStatement R} (VA05) &
+$\S5.2$, Lemma 5.2.3 and the pushforward correspondence along closed embeddings. \\
+C10 & $M,S,\sigma,n$; $X,S,\iota,d,SA$ & \LC{CellLikeBoundaryStatement σ n}, \LC{CellLikeLocalPropertiesStatement}, $\forall s$, \LC{CellLikeRestrictClosedStatement σ n s};
+\LC{StratifiedAtlas.BoundaryStratifiedRestrictionStatement}, $\forall s$, \LC{StratifiedAtlas.ClosedStratumRestrictionStatement s} (VA06) &
+$\S6.1$, Def.~6.1.1--6.1.2 and Lemma 6.1.5 (induced stratifications of a cell-like stratified space and their local properties; restriction to closed strata). \\
+C11 & $X,S,\iota,d,SA$ (+ $hv,R,h$, $F$) & \LC{CoboundaryAnticommute SA}; $\forall hv\ R\ h$: \LC{StratumSquareZeroStatement}, \LC{StratumSupportStatement};
+$\forall F$: \LC{StratumQuasiIsoStatement F}, \LC{StratumOrientationSquareStatement F} (VA07) &
+$\S6.2$, Def.~6.2.2 and Prop.~6.2.3 (coboundary maps anticommute, squares vanish, support, quasi-isomorphisms of stratum complexes, orientation square). \\
+C12 & $X,Y,A,B,R,h_A,h_B$ & $\exists\ P\ h_P$: \LC{ProductAtlasData A B P}, \LC{ProductDeformStatement A B P},
+$\exists\ T$: \LC{RelativeExteriorProductInducedStatement A B P hA hB hP T}, \LC{RelativeExteriorProductSheafStatement A B P hA hB hP T} (VA08A) &
+$\S6.3$, Def.~6.3.1--6.3.2 (product implicit atlas $A\sqcup B$ on $X\times Y$, deformation data, induced relative exterior product). \\
+C13 & $X,Y,Z,A,B,C,R,h_A,h_B,h_C,P,S,Q,Q'$ & four \LC{ProductAtlasData} hypotheses; $\forall\ h_P\ h_S\ h_Q\ h_{Q'}$: $\exists\ T_1..T_4\ w$,
+\LC{RelativeExteriorProductAssocStatement} (VA08A) & $\S6.3$, Def.~6.3.2, ``(6.3.1) is associative'' (three-fold product). \\
+C14 & $X,Y,S_1,S_2,\sigma_1,\sigma_2$; $S_1,S_2,dim_1,dim_2,O_1,O_2$ & \LC{ProductStratificationStatement σ₁ σ₂}; \LC{ProductOrientationStatement O₁ O₂} (VA08A) & $\S6.3$, Def.~6.3.1 (products of stratifications and of orientation data). \\
+C15 & $X,Y,S_1,S_2,\iota_1,\iota_2,d_1,d_2,SA,SB$ & \LC{ProductStratifiedAtlasStatement SA SB} (VA08A) & $\S6.3$, Def.~6.3.1 (product of two stratified implicit atlases). \\
+\bottomrule
+\end{longtable}
+
+\section*{2. Projection lemmas (\LC{Impl/Full/VA/VirtualCycleStatement/Projections.lean})}
+All take \LC{(H : VirtualCycle)} explicitly (a section \LC{variable} would not be auto-bound because \LC{H}
+does not occur in the statement types). Each proof is a chain of \LC{.1}/\LC{.2} projections followed by
+instantiation of the quantifiers; \LC{productAtlasData} destructures the existential with
+\LC{let ⟨P, _, hD, hDef, _⟩ := ...}.
+\begin{itemize}
+\item C1: \LC{virtualTotal}, \LC{virtualFree}, \LC{virtualBaseChange}, \LC{enlargementPush}, \LC{enlargementFundamental}.
+\item C2: \LC{deformationManifold} ($I\subseteq J$), \LC{boundaryTameEmbedding}, \LC{extensionMap}.
+\item C3: \LC{trivialCompat}. C4: \LC{pureComparison}, \LC{sliceQuasiIso}, \LC{partialPurity}, \LC{partialZeroth},
+  \LC{orientedComparison}, and \LC{orientedIdentification}, \LC{relativeIdentification}, \LC{absoluteIdentification}
+  (for \LC{hA : GA.LocallyOrientable A}: the $\exists u$ of \LC{OrientedComparisonStatement}, and the unique relative and absolute identifications).
+\item C5: \LC{virtualCone}, \LC{virtualLongExact}. C6: \LC{pairSequence}.
+\item C7: \LC{functionalExistence}, \LC{subatlasInvariance}, \LC{shrinkInvariance}, \LC{identificationChange},
+  \LC{regularFundamental}, \LC{enlargementComparison}.
+\item C8: \LC{boundaryClass}, \LC{boundaryPushZero}, \LC{cobordism}. C9: \LC{disjointUnion}, \LC{pushCorrespondence}.
+\item C10: \LC{cellLikeBoundary}, \LC{cellLikeLocalProperties}, \LC{cellLikeRestrictClosed},
+  \LC{boundaryStratifiedRestriction}, \LC{closedStratumRestriction}.
+\item C11: \LC{coboundaryAnticommute}, \LC{stratumSquareZero}, \LC{stratumSupport}, \LC{stratumQuasiIso}, \LC{stratumOrientationSquare}.
+\item C12--C15: \LC{productAtlasData}, \LC{productExteriorProduct}, \LC{exteriorProductAssoc}, \LC{productStratification},
+  \LC{productOrientation}, \LC{productStratifiedAtlas}.
+\end{itemize}
+
+\section*{3. Deliberate choices to be checked by XP03}
+\begin{enumerate}
+\item \textbf{No unproved fibre-product formula.} Nothing from the opening of $\S5$ beyond the statements of Def.~5.1.1 and
+  Lemmas 5.2.1--5.2.6 is asserted; the VFC functional statements are exactly the VA05 named statements.
+\item \textbf{Existentials kept as existentials.} \LC{RelativeExteriorProductInducedStatement}/\LC{SheafStatement} and
+  \LC{RelativeExteriorProductAssocStatement} take a (co)chain isomorphism $T$ (and a homotopy/scalar $w$) as a parameter; Def.~6.3.2 only asserts
+  \emph{existence} of these data, so \LC{VirtualCycle} quantifies $\exists\,T$ (resp.\ $\exists\,T_1,\dots,T_4,w$) rather than
+  pinning a choice the paper does not make. Likewise $\exists\,P\,h_P$ for the product atlas.
+\item \textbf{Non-vacuity.} C5 asserts \LC{Nonempty (VirtualCone A R h)} together with the long exact sequence for every $\varphi$,
+  so the sequence cannot be satisfied vacuously.
+\item \textbf{Frames.} \LC{StratumSquareZeroStatement} and \LC{StratumSupportStatement} are independent of a choice of
+  stratified frames (as in Prop.~6.2.3); \LC{StratumQuasiIsoStatement} and \LC{StratumOrientationSquareStatement} are
+  asserted for every frame $F$ because no canonical \LC{Nonempty (StratumFrames SA)} is available in VA07.
+\item \textbf{Oriented comparison.} \LC{OrientedComparisonStatement A R h} carries \LC{GA.LocallyOrientable A} as a hypothesis
+  (as in Prop.~4.3.3); the projections \LC{orientedIdentification}/\LC{relativeIdentification}/\LC{absoluteIdentification}
+  expose the existential identification and its uniqueness. \LC{tautologicalOnPoints} is not included (it demands $\forall\tau\,\kappa$, false).
+\item \textbf{Boundary.} \LC{InteriorFacesCancel} stays a hypothesis inside the pair-sequence/boundary statements of VA04/VA05,
+  it is not promoted to a conclusion of this card.
+\item \textbf{Cell-like.} C10 is asserted for every stratification $\sigma$ of any topological space $M$ with a partial order $S$
+  (Def.~6.1.1--6.1.2), and the restriction statements for every stratified atlas on a compact Hausdorff $X$ with finite $S$;
+  C11 for every stratified atlas with finite stratum set (p.~49).
+\item \textbf{Stratification/orientation products} are asserted as two separate universally quantified conjuncts because there is no
+  canonical \LC{Stratification}/\LC{StratumOrientationData} to project a pair onto.
+\item \textbf{Nested namespace.} The VA06 statements live in \LC{ImplicitAtlas.Full.VA.StratifiedAtlas}; the conjunct writes
+  \LC{StratifiedAtlas.BoundaryStratifiedRestrictionStatement (SA := SA)} etc.
+\end{enumerate}
+
+\section*{4. Verification record}
+\begin{itemize}
+\item \LC{check --kind LEAN} on the Specs file: PASSED (after fixing the \LC{ExtensionMapStatement} hypothesis binders, the
+  nested-namespace names and the parenthesised \LC{Hom} arrow after \LC{→}).
+\item \LC{check --kind LEAN} on the Impl file: PASSED (projection chains verified against the conjunct order above).
+\item No \LC{sorry}/\LC{admit}/\LC{axiom}/\LC{native_decide}/\LC{implemented_by}/\LC{unsafe}; no \LC{import Targets}.
+\end{itemize}
+\end{document}
