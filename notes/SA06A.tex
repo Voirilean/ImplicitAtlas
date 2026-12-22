@@ -1,0 +1,96 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+
+\begin{document}
+\title{SA06A：截面隐式图册的 GA 对接、光滑与带边界版本、联合线性化}
+\author{Voirilean 项目 implicit-atlas}
+\date{2026年12月22日}
+\maketitle
+
+\section{原文位置与范围}
+依据 Pardon, arXiv:1309.2370v6, \S5.3：Definition 5.3.1、(5.3.1)--(5.3.2)（第 43--44 页），
+以及 Proposition 5.3.4 证明中用到的两项输入（第 45 页）：$B\times[0,1]$ 上的同一构造，
+和“把 $V_\alpha$ 换为 $V_\alpha\times[0,1]$、$\lambda_\alpha$ 取自然延拓”的子图册嵌入。
+本卡交付定义与待证陈述；Euler 类、Thom 类与 Proposition 5.3.4 本身属于父卡 SA06。
+声明在命名空间 \texttt{ImplicitAtlas.Full.SA}，文件
+\texttt{Specs/Full/SA/SectionAtlas.lean} 与 \texttt{Impl/Full/SA/SectionAtlas/Finite.lean}。
+
+\section{增厚资料}
+Definition 5.3.1 的指标是所有三元组 $(V_\alpha,E_\alpha,\lambda_\alpha)$。
+\texttt{ThickeningDatum IB r E} 记录开集 $V$、秩 \texttt{dim}（$E_\alpha=\mathbb R^{\dim}$，
+即在有限维向量空间的同构类中取代表）和丛映射 $\lambda$。为使资料与 $V$ 上的丛映射一一对应，
+规定 $\lambda_x=0$（$x\notin V$）；光滑性只在 $V$ 上要求。底流形带任意
+\texttt{ModelWithCorners} $IB$，因此同一结构覆盖无边界、带边界与 $B\times[0,1]$。
+
+\section{无边界情形：到 \texttt{GA.Atlas} 的对接}
+\begin{itemize}
+\item \texttt{sectionGAAtlas s D h} 就是 \texttt{GA.ofTrivial (sectionAtlas s D h)}
+（覆盖群平凡、边界为空），复用主线 \texttt{sectionCharts}、\texttt{sectionFootprints}。
+\item \texttt{toThickening}、\texttt{allThickening}：全部资料作指标的增厚。
+\texttt{AllDataAtlasValid s}（待证）：它们构成 $\dim B-\operatorname{rank}E$ 维图册；
+\texttt{allDataAtlas} 在该陈述下给出 \texttt{GA.Atlas}。
+\item \texttt{SectionDataAtlas} 把局部增厚资料与图册公理一起保存。
+\item \texttt{exists\_finite\_sectionAtlas}（已证）：$s^{-1}(0)$ 紧时，有限多个资料已构成图册。
+由 \texttt{PhaseOne.finiteRegularCover} 与 \texttt{PhaseOne.atlasOfRegularCover} 得到；
+\texttt{regularCover\_thickeningData} 说明在 $V$ 外补零不改变正则覆盖（导数只依赖局部值）。
+\end{itemize}
+
+\section{光滑结构（Definition 3.1.3）}
+\texttt{SectionSmoothStructure} 由一个 \texttt{GA.Atlas.SmoothStructure} 加上两条“实际光滑图”条件组成：
+每个正则轨迹到 $B\times E_I$ 的包含 \texttt{sectionIncl} 光滑且切映射单射。
+\texttt{SectionSmoothStructureExists}（待证）是其存在性。
+
+\section{带边界底流形}
+\begin{itemize}
+\item \texttt{baseBoundary IB B}：被每个图卡送到模型值域边界的点；已证闭
+（\texttt{isClosed\_baseBoundary}），无边界模型时为空。
+\item \texttt{famSpace}、\texttt{famOpen}、\texttt{famFootprints}、\texttt{famCharts}
+（$\partial X_I=\{(x,e)\in X_I\mid x\in\partial B\}$）、\texttt{famPre : GA.PreAtlas}。
+所有数据层字段都有证明。
+\item \texttt{IsBoundaryModel}：模型值域是全空间或一个半空间，排除角点
+（Definition 3.2.1 的局部模型不含角点）。
+\item 待证：\texttt{BoundaryAtlasValidClaim}（正则覆盖 $\Rightarrow$ 带边界图册公理）、
+\texttt{AllDataRegularCoverClaim}、\texttt{BoundaryRestrictionClaim}（限制到边界为低一维图册）。
+\texttt{boundaryAtlas} 在公理成立时给出 \texttt{GA.Atlas}，\texttt{boundaryAtlas\_boundary}
+（已证）给出 $\partial X$ 恰为落在 $\partial B$ 上的零点。
+\end{itemize}
+
+\section{联合线性化 (5.3.2) 与正则轨迹}
+\texttt{jointLinearization} 是方程 (5.3.1) 在 $x$ 处图卡与平凡化下对 $(x,e)$ 的联合导数
+（边界点处在模型值域内取导数），因而含系数导数 $d\lambda_\alpha(\cdot,e_\alpha)$。
+\texttt{LinearizationFormula}（待证）写出
+\[
+ D(v,e')=\Bigl(ds+\sum_\alpha d\lambda_\alpha(\cdot,e_\alpha)\Bigr)v+\sum_\alpha\lambda_\alpha(x,e'_\alpha).
+\]
+
+\paragraph{对原文边界点条件的说明。}
+(5.3.2) 写的是整个 $T_xB\oplus\bigoplus E_\alpha$ 上满射。在边界点这不足以给出
+Definition 3.2.1 的半空间局部模型：取 $B=[0,\infty)$、$E$ 为秩 1 平凡丛、$s(x)=x$、$I=\emptyset$，
+则 $ds$ 在 $0$ 处满射，但 $X_\emptyset=\{0\}$ 是边界点且虚维数为 $0$，与边界点要求
+$\dim\ge 1$ 矛盾。因此 \texttt{famRegular} 要求方程在\emph{切于边界层}的方向
+（\texttt{tangentDirections}）与 $E_I$ 上已经满射。内点处它等价于 (5.3.2) 满射
+（\texttt{mem\_famRegular\_iff\_of\_interior}，已证）；原文字面条件保留为
+\texttt{famRegularFull}，并有 \texttt{famRegular\_subset\_full}。
+无边界时 \texttt{jointLinearization\_eq\_thickVertical}、\texttt{thickRegular\_iff\_surjective}、
+\texttt{famRegular\_eq\_thickRegular}（均已证）表明与主线正则轨迹完全一致。
+
+\section{子图册与比较}
+\begin{itemize}
+\item 有限子图册：\texttt{finiteSubfamilyClaim}（已证，用 \texttt{GA.finiteSubatlasExists}）。
+\item 重指标：对单射 $f:\kappa\to\iota$，\texttt{reindexSpace} 是
+$X_I(\varphi\circ f)\cong X_{f(I)}(\varphi)$，保持底点、坐标与足迹（已证）；
+\texttt{ReindexRegularClaim}（待证）是正则轨迹的对应。
+\item $B\times[0,1]$：\texttt{cylProj}、\texttt{CylBundle}（拉回丛）、\texttt{cylinderDatum}
+（$V\times[0,1]$ 与同一 $\lambda$），\texttt{cylinderDatum\_injective}（已证）。
+对满足 $s'(x,0)=s(x)$ 的同伦 $s'$，\texttt{cylinderSpaceMap} 为
+$(x,e)\mapsto((x,0),e)$：连续单射，像恰为 $X_I(s')$ 中落在 $B\times\{0\}$ 上的部分，
+落在 $\partial(B\times[0,1])$ 上，保持坐标与足迹（均已证）。
+\texttt{isBoundaryModel\_cylinder}：$B$ 无边界时 $B\times[0,1]$ 无角点。
+\texttt{CylinderRegularClaim}（待证）：该嵌入匹配正则轨迹。
+\end{itemize}
+
+\section{对父卡的接口}
+父卡 SA06 可直接使用 \texttt{sectionGAAtlas}、\texttt{SectionDataAtlas}、\texttt{famPre}、
+\texttt{boundaryAtlas} 与 \texttt{cylinderSpaceMap}。本文所列“待证”陈述均为 \texttt{Prop} 定义，
+未在任何结构字段或实例中被假设。
+\end{document}
