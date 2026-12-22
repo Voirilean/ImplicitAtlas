@@ -1,0 +1,38 @@
+\section{VA03E: the enlargement maps of the partial virtual cochains}
+
+References: J. Pardon, arXiv:1309.2370v6, \S4.2, (4.2.1), (4.2.5)--(4.2.6),
+(4.2.8)--(4.2.10), (4.2.13), Remark 4.2.2 and Convention 4.0.1.
+
+Let $S$ be a subset of the atlas index set, valid for restriction, $I\subseteq J\subseteq S$,
+and $E$ the obstruction directions outside $S$, with top class complex
+$C_{-\bullet}(E)$ (\texttt{vectorMinus}).
+
+\paragraph{Proved.}
+\begin{itemize}
+\item The absolute map $C(K;S)_{IJ}\otimes C_{-\bullet}(E)\to C(K;A)_{IJ}$
+  (\texttt{adjoinAbs}) is the map of boundary cones induced by the boundary map
+  \texttt{adjoinEdge}, the relative map \texttt{adjoinRel} (both from VA03EU) and the
+  commuting square \texttt{adjoin\_boundary}; the cone tensor identification is that of
+  VA03EC, so the Koszul signs and the cone shift are those of that construction.
+  On representatives $((x,y),z)$, $x$ a boundary and $y$ a relative cochain, it is
+  $(\texttt{adjoinEdge}(x\otimes z),\texttt{adjoinRel}(y\otimes z))$
+  (\texttt{adjoinAbs\_component}).
+\item Compatibility with the inclusion (4.2.6) of relative into absolute cochains
+  (\texttt{adjoin\_incl}), with restriction of the compact support
+  (\texttt{adjoinRel\_res}, \texttt{adjoinAbs\_res}) and with the unweighted transfers
+  (4.2.8) (\texttt{adjoinAbs\_transfer}).
+\item The weight $(\#\Gamma_{J\setminus J'})^{-1}$ of the restricted atlas equals that of
+  the full atlas (\texttt{adjoinWeight}), so both maps commute with the weighted transfers
+  of (4.2.9)--(4.2.10) (\texttt{adjoinRel\_weighted}, \texttt{adjoinAbs\_weighted}).
+\item (4.2.13) for $I\subseteq I'\subseteq J'\subseteq J$ with $I',J'$ intervals of the full
+  atlas: \texttt{adjoinRelTo}, \texttt{adjoinAbsTo}, compatible with the inclusion, with
+  restriction, and with shrinking the target or the source interval
+  (\texttt{adjoinTo\_incl}, \texttt{adjoinRelTo\_res}, \texttt{adjoinAbsTo\_res},
+  \texttt{adjoinRelTo\_target}, \texttt{adjoinAbsTo\_target},
+  \texttt{adjoinRelTo\_source}, \texttt{adjoinAbsTo\_source}).
+\end{itemize}
+
+\paragraph{Not done here.}
+The induced map (4.2.14) on homotopy colimits, associativity for iterated enlargements
+of the atlas, and compatibility with the fundamental-cycle map (4.2.12) are not proved in
+this card.

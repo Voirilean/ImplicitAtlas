@@ -242,6 +242,7 @@ import ImplicitAtlas.Impl.Full.VA.ExteriorTwistedShuffle.Basic
 import ImplicitAtlas.Impl.Full.VA.GlobalObstructionPush.Coordinates
 import ImplicitAtlas.Impl.Full.VA.GlobalObstructionPush.RawPush
 import ImplicitAtlas.Impl.Full.VA.InvariantComplex.Basic
+import ImplicitAtlas.Impl.Full.VA.PartialExtension.Weight
 import ImplicitAtlas.Impl.Full.VA.RegradedExteriorProduct
 import ImplicitAtlas.Impl.Full.VA.RelativePartial.Basic
 import ImplicitAtlas.Impl.Full.VA.ShuffleAlternatingFaces
@@ -525,6 +526,7 @@ import ImplicitAtlas.Specs.Full.VA.ExteriorDualLine
 import ImplicitAtlas.Specs.Full.VA.ExteriorTwistedShuffle
 import ImplicitAtlas.Specs.Full.VA.GlobalObstructionPush
 import ImplicitAtlas.Specs.Full.VA.InvariantComplex
+import ImplicitAtlas.Specs.Full.VA.PartialExtension
 import ImplicitAtlas.Specs.Full.VA.RelativePartial
 import ImplicitAtlas.Specs.Full.VA.ShuffleComparison
 import ImplicitAtlas.Specs.Full.VA.TwistedPartial
