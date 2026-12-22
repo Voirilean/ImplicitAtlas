@@ -236,6 +236,7 @@ import ImplicitAtlas.Impl.Full.VA.BoundaryPartial.Boundary
 import ImplicitAtlas.Impl.Full.VA.BoundaryPartial.Cone
 import ImplicitAtlas.Impl.Full.VA.CellStrata.Basic
 import ImplicitAtlas.Impl.Full.VA.EquivariantDeformation.Basic
+import ImplicitAtlas.Impl.Full.VA.ExteriorDeformationProduct.Basic
 import ImplicitAtlas.Impl.Full.VA.ExteriorDualLine.Basic
 import ImplicitAtlas.Impl.Full.VA.ExteriorTwistedShuffle.Basic
 import ImplicitAtlas.Impl.Full.VA.GlobalObstructionPush.Coordinates
@@ -519,6 +520,7 @@ import ImplicitAtlas.Specs.Full.VA.AdjoinObstructions
 import ImplicitAtlas.Specs.Full.VA.BoundaryPartial
 import ImplicitAtlas.Specs.Full.VA.CellStrata
 import ImplicitAtlas.Specs.Full.VA.EquivariantDeformation
+import ImplicitAtlas.Specs.Full.VA.ExteriorDeformationProduct
 import ImplicitAtlas.Specs.Full.VA.ExteriorDualLine
 import ImplicitAtlas.Specs.Full.VA.ExteriorTwistedShuffle
 import ImplicitAtlas.Specs.Full.VA.GlobalObstructionPush

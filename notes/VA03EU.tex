@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\Sh}{\mathrm{Sh}}
+\title{VA03EU: the exterior product of the enlargement of the atlas, interior and boundary\\
+{\large Pardon, \emph{An algebraic approach to virtual fundamental cycles}, (4.2.1), (4.2.4)--(4.2.5), (4.2.13)}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{0. Source and data}
+\textbf{Source.} J.~Pardon, arXiv:1309.2370v6, pp.~34--37: (4.2.1), (4.2.4)--(4.2.5), (4.2.13).
+\textbf{Dependencies.} VA03EG (\texttt{RegradedPairing}, the reverse-graded tensor product),
+VA03ET (\texttt{adjoinRaw}, the twisted lattice-path product with its Leibniz rule, naturality and
+invariance), the extension \texttt{extendDeformation} of (4.2.1), and \texttt{partialRel},
+\texttt{boundaryK}.
+
+Put $m=d+\dim E_{\mathrm{old}}$, $n=\dim E_{\mathrm{new}}$, $k=d+\dim E$; then $k=m+n$
+(\texttt{adjoin\_degree}).  A chain of degree $p$ sits in cochain degree $m-p$, a new chain of degree
+$q$ in $n-q$.
+
+\section*{1. The pairing on invariant chains}
+Let $(Y,Z)$, $(Y',Z')$ be pairs with actions of $\Gamma_{\mathrm{old}}$ resp.\ $\Gamma$ and
+$f\colon Y\times E_{\mathrm{new}}\to Y'$ a map of pairs
+$(Z\times E_{\mathrm{new}}\cup Y\times(E_{\mathrm{new}}\setminus0))\to Z'$ with
+$f(\gamma_1y,\gamma_2v)=\gamma f(y,v)$.  For invariant twisted chains $x$, $y$ set
+\[P_{p,q}(x,y)=(f_*\otimes1)\,\mathrm{adjoinRaw}(x,y).\]
+\textbf{Invariance.}  Both arguments are invariant, so \texttt{adjoinRaw} is fixed by
+$((\gamma_1\times\gamma_2)_*,\gamma)$ (\texttt{adjoinRaw\_invariant}), and $\gamma f=f(\gamma_1\times\gamma_2)$
+(\texttt{rawPair\_invariant}).
+
+\textbf{Leibniz.}  $\partial P(x,y)=P(\partial x,y)+(-1)^pP(x,\partial y)$, with the two cases
+$p=0$ and $q=0$, because $f_*$ is a chain map and \texttt{adjoinRaw} satisfies the rule
+(\texttt{pairing\_leibniz}, \texttt{\_zero\_left}, \texttt{\_zero\_right}).  The lattice-path sign
+correction $(-1)^{pq}$ is already contained in \texttt{adjoinRaw} and is not applied again.
+
+Hence \texttt{RegradedPairing.build} gives a chain map
+$F\colon \mathrm{rg}_m(B)\otimes\mathrm{rg}_n(C)\to\mathrm{rg}_k(D)$ with components
+\[F(x\otimes y)=(-1)^{m(n-q)}P_{p,q}(x,y)\]
+(\texttt{productMap}, \texttt{productMap\_component}).
+
+\section*{2. Naturality}
+If $\varphi\colon(Y_1,Z_1)\to(Y_2,Z_2)$, $\psi\colon(Y'_1,Z'_1)\to(Y'_2,Z'_2)$ satisfy
+$\psi f_1=f_2(\varphi\times1)$, then $\psi_*F_1=F_2(\varphi_*\otimes1)$
+(\texttt{productMap\_natural}), by naturality of \texttt{adjoinRaw} in the first pair.
+
+\section*{3. The two instances}
+\textbf{Interior.}  $Y=X_{I,J}$, $Z$ the complement of the support over $K$, $Y'=X_{S^\uparrow I,S^\uparrow J}$
+and $f=$ \texttt{extendDeformation}.  By \texttt{extendDeformation\_supp}, $f(p,v)$ lies in the support
+exactly when $p$ does and $v=0$, so $f$ is a map of pairs; it is equivariant by
+\texttt{extendDeformation\_equivariant}.  This gives \texttt{adjoinRel}.
+
+\textbf{Boundary.}  $f$ preserves the atlas-boundary locus, and its restriction
+(\texttt{extendBoundary}) gives \texttt{adjoinEdge}.
+
+\textbf{Restriction to compacta} ($\varphi=\psi=\mathrm{id}$): \texttt{adjoinRel\_res},
+\texttt{adjoinEdge\_res}.  \textbf{Interval transfer} ($\varphi,\psi$ the maps of (4.2.1), using
+\texttt{extendDeformation\_natural}): \texttt{adjoinRel\_transfer}, \texttt{adjoinEdge\_transfer}.
+\textbf{Boundary inclusion} ($\varphi,\psi$ the subtype inclusions): \texttt{adjoin\_boundary}.
+\textbf{Component formulas}: \texttt{adjoinRel\_component}, \texttt{adjoinEdge\_component}.
+
+\section*{4. Lean files}
+\texttt{Impl/Full/VA/ExteriorDeformationProduct/Basic.lean} (namespace
+\texttt{VA.DeformationProduct}: the generic construction);
+\texttt{Specs/Full/VA/ExteriorDeformationProduct.lean} (the two instances and the locked
+declarations).  No Eilenberg--Zilber statement is assumed.
+\end{document}
