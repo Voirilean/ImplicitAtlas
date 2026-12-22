@@ -1,0 +1,31 @@
+\section{VA03G: enlargement of the atlas on the virtual cochain homotopy colimits}
+
+References: J. Pardon, arXiv:1309.2370v6, \S4.2, (4.2.9)--(4.2.14) and Definition A.7.2.
+
+Let $S$ be a sub-atlas and $E$ the obstruction directions outside $S$.
+
+\paragraph{Proved.}
+\begin{itemize}
+\item A general construction (\texttt{VirtualExtension.extend}): for diagrams $F$ over $P$,
+  $G$ over $Q$, an order embedding $e:P\to Q$, a complex $V$ and chain maps
+  $f_{ab}:F_{ab}\otimes V\to G_{ea,eb}$ commuting with the structure maps, the assignment
+  $\iota_\sigma x\otimes z\mapsto\iota_{e\sigma}f_{\sigma_0\sigma_p}(x\otimes z)$ is a chain
+  map $\mathrm{hocolim}\,F\otimes V\to\mathrm{hocolim}\,G$.
+  With $x$ of internal degree $i+p$, the column sign $(-1)^p$ turns the Koszul sign
+  $(-1)^{i+p}$ of the interval map into the sign $(-1)^i$ of the total degree, so no
+  additional sign is needed; face deletion commutes with $e$ and with $f$.
+\item (4.2.14): \texttt{extendVirtualRel}, \texttt{extendVirtualAbs}, with $e$ the map
+  \texttt{GA.upSet} and $f$ the maps (4.2.13) of VA03E; the factor $E$ stays on the right.
+  The group-order weights of the two atlases agree (VA03E), so only the condition of the
+  full atlas is used.
+\item Formulas on every strict flag (\texttt{extendVirtualRel\_flag},
+  \texttt{extendVirtualAbs\_flag}) and on vertices (\texttt{extendVirtualRel\_vertex},
+  \texttt{extendVirtualAbs\_vertex}).
+\item Compatibility with the inclusions (4.2.11) (\texttt{extendVirtual\_incl}) and with
+  restriction of the compact support (\texttt{extendVirtualRel\_res},
+  \texttt{extendVirtualAbs\_res}).
+\end{itemize}
+
+\paragraph{Not done here.}
+Compatibility with the pushforward (4.2.12), the square with fundamental classes and
+associativity for iterated enlargements are not proved in this card.
