@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{amsmath,amssymb,amsthm}\usepackage[margin=2.5cm]{geometry}
+\newtheorem{claim}{Claim}\newtheorem{definition}{Definition}\newtheorem{prop}{Proposition}
+\title{SA08A (SPEC): Section comparison core -- \texttt{SectionAgreement},
+\texttt{SectionComparisonStatement}, \texttt{KernelSignIdentification}}
+\author{Voirilean card implicit-atlas:SA08A}
+\date{Pardon \S5.3--5.4; roadmap \S7}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope}
+This card only \emph{states}. All propositions below are claims to be proved by the parent card
+SA08 and the XP series; nothing here is a construction, no comparison is assumed, and $z$ is
+never defined as a perturbation class. Everything is quantified over the raw mathematical
+inputs (sections, orientations, atlases, charts). File:
+\texttt{src/ImplicitAtlas/Specs/Full/SA/SectionComparisonCore.lean}.
+
+Notation: $B$ compact boundaryless smooth $n$-manifold (T2, second countable), $E\to B$ a smooth
+real rank-$r$ vector bundle, $o_B$, $o_E$ orientations, $s\in\Gamma(E)$ a section,
+$S=\operatorname{zeros}(s)$, $d+r=n$.
+
+\section*{1. \texttt{SectionAgreement} (locked target; roadmap \S7)}
+Lean (verbatim shape of the target, proved by \texttt{Iff.rfl}):
+\[
+\exists v:\mathtt{LocalClass}\ d\ S,\ \mathtt{IsWindowShadow}\ d\ S\ z\ v\ \wedge\ \mathtt{realizes}\ v\ \wedge\
+\forall w,\ \mathtt{realizes}\ w\to v=w\ \wedge\ \mathtt{ambient}\ v=\mathtt{ambient}\ w .
+\]
+\emph{Reading.} The Steenrod class $z\in\bar H_d(S;\mathbb Q)$ (SA04, constant coefficients)
+\emph{agrees with the section} when its window shadow (SA07, Pardon \S5.4: the class is
+determined by its shadows on windows $W\Subset S$) is the perturbation virtual class $v$.
+Upstream \texttt{realizes} already contains ``every localized perturbation $p$ and every
+fundamental representative $c$ of $s+p$'': $v(W)=[\,(s+p)^{-1}(0)\,]_{W}$ for every window,
+every $p$ with $s$ and $s+p$ cobounding in $W$, every fundamental class $c$. The conjunct
+$\forall w$ plugs into upstream \texttt{classTheorem}: uniqueness of the realizing class,
+the \texttt{fromZero} reduction at regular points, and homotopy invariance of the ambient
+class. The target uses only the base instances of \texttt{VFC} (no compactness of $B$).
+
+\emph{Paper location.} Pardon \S5.4 defines the Steenrod homology of $S$ through partitions
+and the virtual class through regularizations; the identity
+$\mathrm{neighborhoodShadow}([S]^{\mathrm{vir}})=[S]^{\mathrm{vir}}_{\mathrm{perturbation}}$ is
+the roadmap \S7 bridge (an extension beyond Pardon's text, which never compares the two
+models explicitly). This card's statement \texttt{SectionComparisonStatement} pins the
+constants in that identity.
+
+\section*{2. \texttt{SectionModelComparison} and \texttt{SectionComparisonStatement} (roadmap \S7)}
+\begin{definition}[comparison of the two models]
+For atlas data $(l,O,\theta,e,h,I,W)$ (Prop.~5.3.4 data $l$ Leibniz--shuffle, $O$ orientation
+system, $\theta$ fibre comparison, $e$ identification; SA05 \texttt{VirtualInput} $I$ with
+$I.e=e$; \texttt{VirtualResolution} $W$), a \emph{comparison} is a pair of degree-wise families
+\[
+\kappa_k:\bar H_k(S;\mathcal L_{\mathrm{loc}})\to\bar H_k(S;\mathbb Q),\qquad
+\kappa^{\partial}_k:\bar H_k(S,\partial S;\mathcal L_{\mathrm{loc}})\to\bar H_k(S,\partial S;\mathbb Q)
+\]
+with $\kappa_k$ an isomorphism for every $k$, intertwining the absolute$\to$relative maps
+(\texttt{steenrodChainsToRelative} on the constant side, \texttt{steenrodToRelative} of the
+mapping cone on the local side).
+\end{definition}
+Here $\mathcal L_{\mathrm{loc}}$ is Pardon's local system $o_S=o_B\otimes o_E^\vee|_S$ of
+Prop.~5.3.4, modelled by SA05's local Steenrod complex with coefficients in the orientation
+sheaf (\texttt{localSteenrod}, \texttt{W.S.B}), and $S$ carries the section atlas
+(\texttt{SectionDataAtlas}, $\partial S=\varnothing$ as a boundary, kept as
+\texttt{A.toGA.boundary} so that the statement does not depend on proving emptiness first).
+
+\begin{claim}[\texttt{SectionComparisonStatement}]
+Assume exactly the applicability conditions of the upstream section theorem:
+$\mathtt{orientedPair}\ o_B\ o_E$, $\mathtt{IsCompact}\ S$, $\mathtt{perturbations}\ s$.
+Then
+\begin{enumerate}
+\item $n<r\ \Rightarrow\ \mathtt{negativeTheorem}\ s$ (strictly negative degree: emptiness for
+every transverse representative; the negative degree is never truncated to $0$);
+\item for every $d\in\mathbb N$ with $d+r=n$ there is a \emph{single} class
+$z\in\bar H_d(S;\mathbb Q)$ with $\mathtt{SectionAgreement}\ o_B\ o_E\ s\ d\ z$ such that for
+\emph{every} allowed atlas choice ($l,O,\theta,e$ satisfying \texttt{IsStalkComparison},
+\texttt{IsCanonicalSectionFrame}, \texttt{CompatibleIdentification}; any units $h$; any $I$ with
+$I.e=e$; any $W$):
+(a) a comparison $\kappa$ exists (\texttt{Nonempty});
+(b) the relative virtual class $z_{\mathrm{rel}}=[S]^{\mathrm{vir}}$ of Def.~5.4.2
+(\texttt{IsVirtualClass}) lifts to an absolute class $z_{\mathrm{loc}}$ of the local model
+which $\kappa$ carries to the \emph{same} $z$ (at degree $(n:\mathbb Z)-r=(d:\mathbb Z)$).
+\end{enumerate}
+\end{claim}
+
+\emph{Why this shape.} ``$\exists z$ outside, $\forall$ atlas data inside'' is exactly the
+atlas-independence of the lifted class: $z$ does not depend on $l,O,\theta,e,h,I,W$. The
+comparison is existentially quantified (not universal: post-composition with automorphisms of
+the constant model would make a universal statement false; not a fixed canonical bridge: no
+named canonical bridge exists between SA05's sheaf model and SA04's constant model). The
+existential form still has content: it forces $z=0\iff z_{\mathrm{loc}}=0$ and forces the
+comparison to exist. The \texttt{VA.IsVFCWith} functional of SA06 is not needed at the class
+level; it enters when the Euler functional (SA06 \texttt{VirtualEulerStatement}) is paired with
+SA05's \texttt{ProjectionStatement} -- left to XP03.
+
+\section*{3. \texttt{orientationClass} and \texttt{KernelSignIdentification}}
+\begin{definition}
+For a basis-orientation $o$ of the model fibre $\mathbb R^m$,
+$\mathrm{orientationClass}(o)\in\bar H_m(\mathbb R^m,\mathbb R^m\setminus\{0\};R)$
+(\texttt{vectorOrientation}, Pardon A.6.2) is the standard generator if the standard basis is
+$o$-positive, its negative otherwise.
+\end{definition}
+\begin{claim}[\texttt{KernelSignIdentification}]
+For canonical-orientation data of Prop.~5.3.4, every $x\in S$ carrying a $d$-chart $\varphi$
+with kernel sign $a$ (\texttt{VFC.zeroChart}, upstream), and every witness $(b,v,w)$ of
+\texttt{VFC.kernelSign} (kernel vectors $d\varphi(\partial_1),\dots,d\varphi(\partial_d)$
+first, then lifts $v$ of the fibre basis $b$), there exist $t\in O_x$ and a fibre generator
+$\varepsilon$ with
+\[
+\varepsilon\mapsto\mathrm{orientationClass}(o_E|_x),\qquad
+\theta(x)(t)(\varepsilon)\mapsto\mathrm{orientationClass}(o_B|_x),\qquad
+a=\mathrm{frameSign}(w,o_B|_x)\cdot\mathrm{frameSign}(b,o_E|_x).
+\]
+\end{claim}
+\emph{Paper location.} Pardon \S5.3, (5.3.1) (the thickening $\mathbb R^r\times
+X^{\mathrm{reg}}_I$ and the sign convention for the orientation of the thickening) and
+Prop.~5.3.4 (the orientation system with $o_B=\theta(t)(o_E)$); A.6.2 for the local
+orientation class. The statement records that the ``kernel-first'' convention of upstream
+\texttt{kernelSign} and the canonical-frame identification of SA06 give the \emph{same}
+orientation of $T_xB$ and that the chart sign is the sign of the kernel-first frame.
+
+\emph{Limitation (for XP02).} A VFC chart $\varphi$ and a section-atlas chart $(I,y,p)$ are
+not linked by any named predicate; the first two conjuncts are satisfiable for a suitable $t$
+whenever $\theta_x$ is non-degenerate. Tying $t$ to the chart is the XP02 work; this claim
+fixes the conventions and the sign formula only.
+
+\section*{4. Check record}
+\texttt{check --kind SOURCE}: PASSED. \texttt{check --kind LEAN} on the spec file: PASSED
+(after fixing a \texttt{forall}-binder parse issue and the explicit argument order of
+\texttt{SectionModelComparison}; \texttt{VFC.negativeTheorem} takes only $s$). No
+\texttt{sorry}/\texttt{admit}/\texttt{axiom}; no \texttt{Targets} import.
+\end{document}
