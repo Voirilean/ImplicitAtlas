@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\title{SA08B · SteenrodAndComparison：SA01--SA07 与 SA08A 的总验收陈述}
+\author{Voirilean · implicit-atlas · SA08 汇点 B}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. 本卡的性质}
+
+本卡是 \textbf{SPEC} 卡，只交付陈述与投影引理，不含任何构造或证明：
+\begin{itemize}
+  \item \texttt{src/ImplicitAtlas/Specs/Full/SA/SteenrodAndComparisonStatement.lean}：
+    定义 \texttt{ImplicitAtlas.Full.SA.SteenrodAndComparison}，它是 SA01--SA07 与 SA08A
+    已锁定陈述的合取。每个叶子都是对应卡片陈述对其\textbf{自身参数}的全称闭包：
+    不增、不减、不重排任何前提。
+  \item \texttt{src/ImplicitAtlas/Impl/Full/SA/SteenrodAndComparisonStatement/Basic.lean}：
+    从 \texttt{hs : SteenrodAndComparison} 出发的全部投影引理（\texttt{steenrodModel}、
+    \texttt{derivedDuality}、\ldots、\texttt{sectionComparison}、\texttt{kernelSign}，以及各叶子），
+    供 XP03 按名引用而不必在右嵌套合取中导航。
+\end{itemize}
+锁定 target 只用到前六个投影
+\texttt{h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2}；
+SA08A 的两项按右嵌套末项规则追加在第六项内部：
+\begin{center}
+  \texttt{NeighborhoodShadowSummary := NeighborhoodShadowStatement ∧ SectionComparisonSummary ∧ KernelSignSummary},
+\end{center}
+于是 \texttt{h.2.2.2.2.2.1} 与 \texttt{h.2.2.2.2.2.2} 分别是 SA08A 的两项，而前六项的位置与含义不变。
+文件名 \texttt{SteenrodAndComparisonStatement.lean} 与定义名 \texttt{SteenrodAndComparison}
+由 target 的 import 与常量名固定。
+
+\section*{1. 合取清单（名称 · 来源卡 · Pardon 出处 · 量化的原始输入）}
+
+记号：$R$ 为交换环，$X$ 为紧 Hausdorff 空间，$F$ 为 $X$ 上的紧模层（\texttt{HA.CompactModule}），
+$M$ 为 $R$-模，$(A,h,O)$ 为带单位与定向系统的图集
+（\texttt{GA.Atlas X ι d}、\texttt{GA.UnitsAt A.lab R}、\texttt{GA.OrientationSystem X R}），
+$I$ 为虚拟输入（\texttt{VirtualInput A R h O}），$W$ 为虚拟消解（\texttt{VirtualResolution I}）；
+$(B,n,r,E,\iota,s,\mathfrak A)$ 为底流形、维数、向量丛、指标集、截面与截面图集
+（\texttt{SectionDataAtlas s ι}）。
+
+\begin{longtable}{p{0.21\textwidth}p{0.10\textwidth}p{0.26\textwidth}p{0.36\textwidth}}
+  \hline
+  Lean 陈述 & 来源卡 & Pardon & 全称量化的原始输入 \\
+  \hline
+  \multicolumn{4}{l}{\emph{第一项 \texttt{SteenrodModelStatement}（\texttt{h.1}）}}\\
+  \texttt{SteenrodChainsStatement ℚ} & SA03, SA04 &
+    (A.9.1)--(A.9.8) 刚性 \v Cech 模型；(A.9.9)--(A.9.10) 分拆神经；A.9.11 与有限 CW 识别 pp.~129--131 &
+    无自由输入（系数固定为 $\mathbb Q$，与 §5.4 的 Steenrod 虚拟类所用的有理系数一致）。SA04 的一般 $R$ 版本
+    \texttt{SteenrodChainsStatement R} 在 \texttt{SteenrodChains.lean} 中可直接引用。\\
+  \multicolumn{4}{l}{\emph{第二项 \texttt{DerivedDualityStatement}（\texttt{h.2.1}）}}\\
+  \texttt{DualSetupExistsStatement F M} & SA05 & Def.~A.9.11 p.~129--131 &
+    $R$；$X$ 紧 Hausdorff；$F$；$M$。\\
+  \texttt{LemmaA912Statement S} & SA05 & Lemma~A.9.12 pp.~133--135、(A.9.17) &
+    $R$；$X$ 紧（\textbf{不要求} $T_2$，与 SA05 签名一致）；$F$；$M$；$S$。\\
+  \texttt{PairSetupExistsStatement p S} $\wedge$ $\forall T$,\ \texttt{RelativeDualityStatement p S T} & SA05 & Lemma~A.9.12 闭对版本、(A.9.17) &
+    $R$；$X$（\textbf{不要求}紧或 $T_2$：闭对 $p$ 的定义本身不需要）；$F$；$M$；闭对 $p$；$S$。
+    相对对偶只在 $X$ 紧 Hausdorff 且 $p.Y$ 紧时对\emph{所有}配对 $T$ 陈述。\\
+  \texttt{VirtualInputStatement A R h O} & SA05 & Def.~5.4.2 pp.~45--46 &
+    $R$；$X$ 紧 Hausdorff；$\iota$ 有限可判定；$d\in\mathbb Z$；$A$；$h$；$O$。\\
+  \multicolumn{4}{l}{\emph{第三项 \texttt{VirtualClassLiftStatement}（\texttt{h.2.2.1}）}}\\
+  \texttt{VirtualClassStatement A R h O} $\wedge$ $\forall I\,W$,\ \texttt{ProjectionStatement W} & SA05 & Def.~5.4.2、(5.1.1) &
+    $R$；$X$ 紧 Hausdorff；$\iota$；$d$；$A$；$h$；$O$；$\partial A$ 紧；然后对\emph{所有}虚拟输入 $I$ 与消解 $W$。\\
+  \texttt{Remark541Statement} & SA05 & Remark~5.4.1 &
+    无自由输入（SA05 的全局陈述）。\\
+  \multicolumn{4}{l}{\emph{第四项 \texttt{LiftedInvarianceStatement}（\texttt{h.2.2.2.1}），§5.2.1--5.2.6 的提升版}}\\
+  \texttt{IndependenceStatement I} $\wedge$ \texttt{LiftedSubatlasStatement A R h O} $\wedge$ \texttt{LiftedShrinkStatement A R h O} & SA05 & §5.2.1、§5.2.2、§5.2.3 &
+    $R$；$X$ 紧 Hausdorff；$\iota$；$d$；$A$；$h$；$O$；$\partial A$ 紧；$I$。\\
+  \texttt{ClassNaturalityStatement W W'} & SA05 & §5.2.4 &
+    $R$；两个紧 Hausdorff 空间 $X,X'$；两个图集 $A,A'$ 及其 $h,h',O,O'$，边界紧；$I,I'$；$W,W'$。\\
+  \texttt{ClassAdditivityStatement W W' W''} & SA05 & §5.2.5 &
+    $R$；三个紧 Hausdorff 空间；三个图集及其数据，边界紧；$I,I',I''$；$W,W',W''$。\\
+  \texttt{DisjointUnionVirtualStatement ℚ} & SA05 & §5.2.5 &
+    无自由输入（有理系数，与 SA05 的陈述一致）。\\
+  \texttt{LiftedBoundaryStatement A R h O hb Obd e he eb heb} & SA05 & §5.2.6 &
+    $R$；$X$；$\iota$；$d$；$A,h,O$；边界限制合法性 $hb$；边界定向系统 $O_{\partial}$；
+    定向识别 $e$ 与相容性 $he$；边界的定向识别 $eb$ 与相容性 $heb$；$\partial A$ 与其边界紧。\\
+  \texttt{CoefficientChangeStatement A R h R'} & SA05 & §5.2.6 &
+    $R$；$X$；$\iota$；$d$；$A,h$；$R'$ 为 $R$-代数。\\
+  \multicolumn{4}{l}{\emph{第五项 \texttt{SectionEulerSummary}（\texttt{h.2.2.2.2.1}）}}\\
+  \texttt{CanonicalOrientationStatement R s A} & SA06 & §5.3.1 p.~43 &
+    $R$；$B$ Hausdorff；$n,r$；$B$ 为 $C^\infty$ 流形；向量丛 $E$（$C^\infty$）；$\iota$；截面 $s$；零集紧；截面图集 $A$。\\
+  $\forall$[\texttt{MetrizableSpace B}] \texttt{VirtualEulerDataStatement R s A} $\wedge$ \texttt{VirtualHomotopyStatement R s A} & SA06 & §5.3.2--5.3.3 p.~43--44 &
+    同上，另要求 $B$ 可度量化（SA06 的虚拟 Euler 数据与同伦不变性以此为前提）。\\
+  \texttt{SmoothEulerClassStatement (B := B) (r := r) (E := E) R} & SA06 & §5.3.2 &
+    $R$；$B$ 拓扑空间；$r$；拓扑向量丛 $E$（可度量化性在 SA06 陈述内部）。\\
+  \texttt{VirtualEulerSignStatement} & SA06 & Prop.~5.3.4 &
+    无自由输入（SA06 的全局陈述）。\\
+  \multicolumn{4}{l}{\emph{第六项 \texttt{NeighborhoodShadowSummary}（\texttt{h.2.2.2.2.2}）}}\\
+  \texttt{NeighborhoodShadowStatement} & SA07 & (5.0.1)--(5.0.2) &
+    无自由输入（SA07 的全局陈述）。\\
+  \multicolumn{4}{l}{\emph{第七项（追加）\texttt{SectionComparisonSummary ∧ KernelSignSummary}（\texttt{h.2.2.2.2.2.2}）}}\\
+  (7a) $\forall$\,\texttt{SectionComparisonStatement oB oE s A}，位于 \texttt{h.2.2.2.2.2.2.1} & SA08A & §5.4.2、Prop.~5.3.4、路线图 §7 &
+    $B$ 紧 Hausdorff；$n,r$；$B$ 为 $C^\infty$ 流形；$C^\infty$ 向量丛 $E$；
+    切丛定向 $o_B$；丛定向 $o_E$；$\iota$ 有限可判定；截面 $s$，零集紧；截面图集 $A$，
+    $A.\mathrm{toGA}$ 的边界紧。\\
+  \multicolumn{4}{l}{\emph{}(7b) 位于 \texttt{h.2.2.2.2.2.2.2}}\\
+  $\forall$\,\texttt{KernelSignIdentification oB oE l O θ e (d := d)} & SA08A & §5.3.1、Prop.~5.3.4 &
+    $R$ 任意交换环；$B$ Hausdorff；$n,r$；流形与丛数据；$o_B,o_E$；$\iota$；$s$，零集紧；$A$；
+    次数 $d\in\mathbb N$；Leibniz 结构 $l$；零集上的定向系统 $O$；
+    纤维比较 $\theta$；定向识别 $e$。\\
+  \hline
+\end{longtable}
+
+\section*{2. 与 stub 的差异（三处，均为签名核对后的必要修正）}
+
+\begin{enumerate}
+  \item \texttt{LemmaA912Statement} 的外层闭包\emph{不}含量词 \texttt{[T2Space X]}：SA05 的
+    \texttt{LemmaA912Statement} 签名只含 \texttt{[CompactSpace X]}，多加 $T_2$ 会使陈述比卡片弱化
+    （前提更强）。
+  \item \texttt{PairSetupExistsStatement} 的闭包不含紧性与 $T_2$（闭对的定义不需要）；
+    \texttt{RelativeDualityStatement} 则以嵌套实例量词
+    \texttt{∀ [CompactSpace X] [T2Space X] [CompactSpace ↥p.Y] (T : PairSetup p S)}
+    给出，恰好是 SA05 签名的前提。
+  \item \texttt{SectionComparisonStatement} 与 \texttt{KernelSignIdentification} 中 $o_B,o_E$ 为
+    \emph{显式}参数；\texttt{KernelSignIdentification} 的隐式参数 $d$ 不能从其余参数推出，
+    故以全命名参数方式给出（见第~3 节的 Lean 坑）。
+\end{enumerate}
+可选项 \texttt{lemmA910Statement}（PartitionNerve，A.9.10）\textbf{未}追加：本卡未能核对其显式签名
+（\texttt{PartitionNerve.lean} 不在本卡素材缓存内，且远程调用预算有限），按「有疑义则不做」处理。
+注意 \texttt{SteenrodChainsStatement} 以 \texttt{nerveSystem R X}（A.9.9）为输入，并不把 A.9.10
+作为合取项；若 SA08 父卡收尾者希望 A.9.10 进入总陈述，可作为新的右嵌套末项追加
+（\texttt{… ∧ (SectionComparisonSummary ∧ KernelSignSummary) ∧ lemA910Statement …}），
+不影响其余各项的投影。
+
+\section*{3. 给 XP03 的提示}
+
+\begin{itemize}
+  \item 投影引理位于 \texttt{ImplicitAtlas.Full.SA.SteenrodAndComparison.*}，叶子的参数均以定理级
+    binder 给出（与 Specs 中的全称闭包一致），例如
+    \texttt{theorem independence (hs) (R) [CommRing R] {X} … (A) (h) (O) [CompactSpace ↥A.boundary] (I) : IndependenceStatement I}。
+    \texttt{liftedSubatlas}、\texttt{liftedShrink} 需要一个 $I$（结论不依赖它；$I$ 的存在由
+    \texttt{virtualInput} 保证）。
+  \item Lean 4.16 的坑：一旦某次应用含\emph{任意}命名参数，位置参数便从第一个显式 binder 起匹配，
+    对隐式参数 \texttt{\{d\}} 用 \texttt{(d := d)} 会把 $o_B$ 错配到 $R$；解决办法是全部命名。
+  \item 对含 \texttt{∀ [inst], …} 的投影结果，\texttt{have h2 := (… ).2} 会自动实例化实例 binder，
+    直接 \texttt{h2.1} 即可，不必 \texttt{@h2 inst}。
+\end{itemize}
+
+\end{document}

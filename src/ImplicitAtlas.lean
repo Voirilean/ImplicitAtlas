@@ -232,6 +232,7 @@ import ImplicitAtlas.Impl.Full.SA.RigidOpenCech.Descent
 import ImplicitAtlas.Impl.Full.SA.SectionAtlas.Finite
 import ImplicitAtlas.Impl.Full.SA.SectionComparisonCore.SectionComparisonCore
 import ImplicitAtlas.Impl.Full.SA.SectionEuler.Coefficients
+import ImplicitAtlas.Impl.Full.SA.SteenrodAndComparisonStatement.Basic
 import ImplicitAtlas.Impl.Full.SA.SteenrodChains.Basic
 import ImplicitAtlas.Impl.Full.SA.SupportedSections.Inclusion
 import ImplicitAtlas.Impl.Full.SA.ThomEuler.Standard
@@ -531,6 +532,7 @@ import ImplicitAtlas.Specs.Full.SA.RigidPullbackData
 import ImplicitAtlas.Specs.Full.SA.SectionAtlas
 import ImplicitAtlas.Specs.Full.SA.SectionComparisonCore
 import ImplicitAtlas.Specs.Full.SA.SectionEuler
+import ImplicitAtlas.Specs.Full.SA.SteenrodAndComparisonStatement
 import ImplicitAtlas.Specs.Full.SA.SteenrodChains
 import ImplicitAtlas.Specs.Full.SA.SupportedSections
 import ImplicitAtlas.Specs.Full.SA.ThomEuler
