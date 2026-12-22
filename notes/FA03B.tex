@@ -1,0 +1,82 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{FA03-B: implicit atlases on flow category diagrams (Definition 7.2.4)}
+
+Source: J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S7.2, pp.~55--56: formula (7.2.1) with footnote~21 and Definition~7.2.4
+(data, local model, identifications (i)--(iii), equivariance, pullback).
+File: \texttt{Specs/Full/FA/CornerAtlas.lean}; helper lemmas:
+\texttt{Impl/Full/FA/CornerAtlas/Slots.lean}. Only definitions and statements; no existence of an
+atlas is claimed.
+
+\subsection*{Index sets (7.2.1)}
+A \emph{factor position} (\texttt{CornerSlot}) of $(\sigma,p,q)$ is $([i_0\dots i_m],p',q')$
+with $p'\in P_{\sigma(i_0)}$, $q'\in P_{\sigma(i_m)}$ admissible. Then
+\[
+ A(\sigma,p,q)_{\ge s}=\coprod \bar A(\sigma|[i_0\dots i_m],p',q')
+\]
+over the positions occurring as a factor of some $u\in S_X(\sigma,p,q)$ with $s\preceq u$
+(\texttt{cornerIndex}). The coproduct is over positions, so a set $\bar A$ can occur several
+times. The maps \texttt{restrIdx}, \texttt{faceIdx}, \texttt{prodIdx} are the tautological
+inclusions of (i)--(iii); \texttt{Slots.lean} proves that the positions, triples and the condition
+``occurs above $s$'' are transported correctly.
+
+\subsection*{The atlases}
+\texttt{CornerAtlas} gives, for every $(\sigma,p,q)$ and $s\in S_X(\sigma,p,q)$, a
+\texttt{VA.StratifiedAtlas} (Definition~6.1.6) on $X(\sigma,p,q)_{\le s}$, stratified by
+$S_X(\sigma,p,q)_{\le s}$, of virtual dimension
+$\mathrm{gr}(q)-\mathrm{gr}(p)+\dim\sigma-1-\mathrm{codim}\,s$, with base stratification the
+restriction of the stratification of the flow category diagram (\texttt{baseStrata\_eq}).
+
+\subsection*{Local model and orientation data}
+An operation applicable to $s_0$ is recorded by its result: $G(s_0,s)$ (\texttt{cornerOps}) is the
+set of $c\preceq s$ obtained from $s_0$ by one product or face map.
+\texttt{BooleanIntervalStatement}: $2^{G(s_0,s)}\cong S_X^{s_0\preceq\cdot\preceq s}$ with
+$\emptyset\mapsto s_0$ and $\{g\}\mapsto g$. \texttt{LocalModelStatement}: near a regular point of
+type $s_0$ the thickening is modelled on $\mathbb R_{\ge0}^{G(s_0,s)}\times\mathbb R^N$ with
+$\#G+N=\mathrm{vdim}+\dim E_I$, and a point lies in the stratum obtained by applying the operations
+whose coordinates are positive. \texttt{OrientationDataStatement}: the line $o_{s_0}$ is
+$o_{\mathbb R}^{\otimes G(s_0,s)}$, encoded by one generator for every ordering of $G(s_0,s)$,
+changing by the sign of a permutation, of parity $\#G$; the coboundary $o_{s_0}\to o_{s_1}$
+removes the first factor, namely the operation giving $s_1$. The opposite sign convention is
+obtained by replacing the generators by $(-1)^{\#G}$ times themselves, so no generality is lost.
+
+\subsection*{Identifications (i)--(iii)}
+\texttt{IsRestriction}: an atlas is identified with the subatlas indexed by the image of an
+inclusion of index sets: same $(\Gamma_\alpha,E_\alpha,\rho_\alpha)$, homeomorphisms of the
+thickenings commuting with the group actions, coordinates $s_\alpha$, footprints and footprint
+maps, regular loci, boundaries and base maps. \texttt{IsRestrictionOfProd}: the same for the
+product atlas of Definition~6.3.1 (index set the disjoint union, thickenings $X_I\times Y_J$).
+\texttt{CornerIdentification} gives the identifications for (i) (restriction to the substratum),
+(ii) (inner faces, along the face map of $X$) and (iii) (products, along the product map of $X$);
+they preserve the chart stratifications. They are \emph{compatible}: (i) is transitive and commutes
+with (ii) and (iii), and (ii), (iii) satisfy the three laws of an F-module (Definition~7.1.4):
+\texttt{face\_face}, \texttt{prod\_face\_left/right}, \texttt{prod\_assoc}.
+\texttt{SeedIdentificationStatement} asserts that such a system exists.
+
+\subsection*{Pullback and equivariance}
+\texttt{PullbackStatement}: for $f:Y_\bullet\to Z_\bullet$ and the pullback diagram with
+underlying F-module $f^*X$, there is an atlas $f^*A$ with $\bar A_{f^*}(\sigma,p,q)=\bar
+A(f\sigma,p,q)$ whose atlases are those of $A$; identifications, local model and orientation data
+pull back. \texttt{EquivariantCornerAtlas}: an atlas with identifications and a lift of the
+action of $H$ to $\bar A$ (hence to $A_{\ge s}$) and to the thickenings, compatible with the
+identifications.
+
+\subsection*{Choices made in the formalisation}
+\begin{enumerate}
+\item Identified indices carry \emph{equal} labels $(\Gamma_\alpha,E_\alpha,\rho_\alpha)$, not
+merely isomorphic ones. This is a normalisation: the identifications are tautological inclusions of
+index sets in the paper. In the equivariant case $H$ acts freely on generators, so labels can be
+chosen invariantly.
+\item The equivariant structure requires that the action of $H$ on the strata posets is the
+translation of decompositions (\texttt{strataAct\_translate}); this is the meaning of the action of
+$H$ on $S_X$, and \texttt{EquivariantFlowCategoryDiagram} only records monotonicity and
+compatibility with the level maps.
+\item The sheaf-level fields of \texttt{VA.NormalOrientationCompatibility} (orientation sheaves of
+the thickenings and of their strata) are not asked to be transported by the identifications. In the
+paper they are the canonical orientation sheaves, not extra data; the data $o_s$ are fixed by
+\texttt{OrientationDataStatement}.
+\item Coherent orientations (Definition~7.2.6) belong to card FA03-C.
+\end{enumerate}
+\end{document}
