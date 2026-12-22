@@ -1,0 +1,130 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\title{Card FA06-A2b2: Definition 7.5.3 (v)--(vi) and Proposition 7.5.5 (ResolutionFundamentalData)}
+\author{Voirilean card FA06-A2b2 (SPEC), worker hlxy}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{Source}
+J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S7.5: Definition 7.5.3 items (v) and (vi) (pp.~62--63; text lines 2712--2739 of
+the arXiv plain-text extraction) and the statement of Proposition 7.5.5 (p.~64; text lines
+2740--2752).  Background quoted below: Definition 7.5.1 (system of chains, p.~62), Remark 7.5.2
+(p.~62), Definition 7.4.5 (cofibrant replacement $Q_W$, p.~60), (7.3.9)--(7.3.10) (p.~55),
+(4.2.3) (p.~36) and (5.1.1) (p.~40).
+
+Lean file: \texttt{src/ImplicitAtlas/Specs/Full/FA/ResolutionFundamentalData.lean}
+(namespace \texttt{ImplicitAtlas.Full.FA}, definitions only).
+Items (i)--(iv) of Definition 7.5.3 were formalised in card FA06-A2b1
+(\texttt{ResolutionChainData.lean}); the present structure extends that one.
+
+\section*{The data of Definition 7.5.3 (v)--(vi)}
+
+\begin{definition}[7.5.3 (v), quoted from p.~62]
+``An $H$-invariant system of chains $\tilde\lambda$ for $QC_\bullet(E;B)^+$ (degree
+$\operatorname{gr}(q)-\operatorname{gr}(p)+\dim\sigma-1$ and supported inside $\operatorname{supp} X$)
+whose image in $C_\bullet(E;B)^+$ coincides with $s_*\lambda$ (recall (7.3.10)).''
+\end{definition}
+
+\begin{definition}[7.5.3 (vi), quoted from p.~63]
+``An $H$-invariant map of $F$-modules $[[E]]:QC_\bullet(E;B)^+_{\mathbb Z}\to\mathbb Z$ which sends
+the fundamental class to $1$.  The LHS is defined over $\mathbb Z$; the RHS is the $F$-module
+which for every $(\sigma,p,q)$ is $\mathbb Z$ concentrated in degree zero (with the
+product/face maps being multiplication/identity).''
+\end{definition}
+
+\begin{proposition}[7.5.5, p.~64]
+The map $\pi:\widetilde Z_\bullet\to Z_\bullet$ has the right lifting property with respect to
+the inclusions $\partial\Delta^n\hookrightarrow\Delta^n$ for all $n$.
+\end{proposition}
+
+Here $Z_\bullet$ is the chain complex of the target of the resolution and $\widetilde Z_\bullet$
+is the cone construction of \S7.4 built from $Q=QC_\bullet(E;B)^+$ and $\lambda$; the point of the
+proposition is that the chain-level data (v)--(vi) make the obstruction complex of the resolution
+lift along the trivial fibration.  In the mainline this consequence is the boundary-lifting
+property of the induced semi-map:
+\texttt{resolutionBoundaryLifting~$\rho$ := boundaryLifting $\rho$.toResolutionChainData.toResolutionAtlasData.toSemiMap}
+(the locked target is this definitional unfolding, proved by \texttt{Iff.rfl}).
+
+\section*{Fields of \texttt{ResolutionFundamentalData} and their meaning}
+
+\begin{center}
+\begin{tabular}{lll}
+field & paper & content\\ \hline
+\texttt{obstruction} & $C_\bullet(E;B)^+$, Def 7.3.3 & $F$-module complex of chains on the obstruction spaces,\\
+ & & fundamental cycles in cochain degree $0$\\
+\texttt{obstruction\_supp} & after (7.3.9) & $\operatorname{supp} C_\bullet(E;B)^+\subseteq\operatorname{supp}X$\\
+\texttt{obstruction\_strata} & hypothesis of Def 7.4.5 & strata of $C_\bullet(E;B)^+$ are finite\\
+\texttt{replacement} & Def 7.4.5 & $Q=QC_\bullet(E;B)^+$, $\pi:Q\to C_\bullet(E;B)^+$ (cofibrant replacement:\\
+ & & surjective quasi-isomorphism, $\operatorname{supp}Q=\operatorname{supp}C_\bullet(E;B)^+$)\\
+\texttt{sStarData}, \texttt{sStarData\_chain} & (7.3.10) & $s_*:C^{\operatorname{vdim}+\bullet}_{\operatorname{vir}}(f^*X\ \mathrm{rel}\ \partial;B)^+\to C_{-\bullet}(E;B)^+$\\
+\texttt{lamTilde} & (v) & $\tilde\lambda_{\sigma,p,q}\in Q(\sigma,p,q)_0$\\
+\texttt{pi\_lamTilde} & (v) & $\pi(\tilde\lambda_{\sigma,p,q})=s_*\lambda_{\sigma,p,q}$\\
+\texttt{replacementAct}, \texttt{\_one}, \texttt{\_mul} & (v) & action of $H$ on $Q$\\
+\texttt{lamTilde\_invariant} & (v) & $\tilde\lambda$ is $H$-invariant\\
+\texttt{const}, \texttt{constIso}, \texttt{const\_vanish} & (vi) & the $F$-module $\mathbb Z$ concentrated in degree $0$\\
+\texttt{const\_prod}, \texttt{const\_face} & (vi) & products $=$ multiplication, faces $=$ identity\\
+\texttt{fundamentalCycle}, \texttt{\_closed} & (4.2.3) & the fundamental cycle $[E]\in C_0(E;B)^+$\\
+\texttt{fundamentalMap} & (vi) & $[[E]]:Q_{\mathbb Z}\to\mathbb Z$ as a map of $F$-modules\\
+\texttt{fundamental\_to\_one} & (vi) & $[[E]]$ sends the fundamental class to $1$\\
+\texttt{fundamental\_invariant} & (vi) & $[[E]]$ is $H$-invariant
+\end{tabular}
+\end{center}
+
+\paragraph{Support.} Since \texttt{FModule.CofibrantReplacement} provides
+$\operatorname{supp}Q\leftrightarrow\operatorname{supp}C_\bullet(E;B)^+$, the field
+\texttt{obstruction\_supp} expresses ``$\tilde\lambda$ supported inside $\operatorname{supp}X$''
+at the level of $F$-modules, exactly as item (iii) of card FA06-A2b1 (\texttt{relSupp}) does for
+$\lambda$.
+
+\paragraph{The map $s_*$.} The mainline convention (FA04, \texttt{AugmentedFlow/Obstruction.lean})
+is $s_*:\operatorname{shiftCx}(-\operatorname{vdim})(\mathrm{augRel})\to\mathrm{augObs}$, a chain map
+from the shifted relative complex.  Since $\texttt{cochainDegree}\ t=-\operatorname{vdim}(t)$ and
+$(C[n])^i=C^{i+n}$, the degree-$i$ component of this map has source
+$C_{\operatorname{vir}}^{i+\operatorname{cochainDegree}(t)}$ and target $C_{-\bullet}(E;B)^+{}_i$;
+this is the form of \texttt{sStarData}, and \texttt{sStarData\_chain} is the chain-map identity.
+The paper states that (7.3.10) is a map of $F$-modules (compatible with products and faces); that
+compatibility is a statement about the mainline construction of $s_*$ and is left to the
+implementation cards (FA04 statements \texttt{SStarFace}/\texttt{SStarProd}), not to this SPEC.
+
+\paragraph{Fundamental class.} ``$[[E]]$ sends the fundamental class to $1$'' is recorded on the
+chain level: every lift $w\in Q(\sigma,p,q)_0$ of the fundamental cycle
+$\texttt{fundamentalCycle}\in C_0(E;B)^+$ is sent to $1$.  This is well posed: two lifts of a
+cycle differ by a cycle in $\ker\pi$, which is null-homologous because $\pi$ is a quasi-isomorphism,
+and $[[E]]$ vanishes on boundaries because it is a chain map with values in a complex concentrated
+in degree $0$; hence the value on lifts equals the value of the induced map on homology at the
+fundamental class.
+
+\section*{Degree bookkeeping and the identity $d\tilde\lambda=\tilde\mu$}
+
+The paper normalises $C_\bullet(E;I)$ so that $[E_I]$ lies in degree $0$ ((4.2.3):
+$C_\bullet(E;I)=C_{\dim E_I+\bullet}(E_I,E_I\setminus 0;o^\vee_{E_I})$, with
+$H_\bullet(E;I)=R$ concentrated in degree zero), and (5.1.1) composes $s_*$ with the augmentation
+$[E_B]\mapsto1$; thus $s_*\lambda$ and the fundamental class live in degree $0$, and so does
+$\tilde\lambda$ by (v).
+
+In the mainline $F$-module formalism (card FA06-A1) the product and face maps are chain maps, and a
+system of chains in the sense of Definition 7.5.1 lives in degrees $d$ with
+$d(\text{left})+d(\text{right})=d(t)+1$, $d(\text{omit})=d(t)+1$ (the structure
+\texttt{Homogeneous}); this is satisfied by $d=-\operatorname{vdim}$, the degree of $\lambda$ (card
+FA06-A2b1 encodes $d\lambda=\mu$ as the chain-map identity of \texttt{chainMap}).  In the
+degree-$0$ normalisation forced by (vi), the identity $d\tilde\lambda=\tilde\mu$ of (7.5.1) is not
+homogeneous with respect to chain maps, so it cannot be recorded in this structure without changing
+the grading of $C_\bullet(E;B)^+$; the items of (v) that are used after Proposition 7.5.5 (the lift
+$\pi(\tilde\lambda)=s_*\lambda$, the support and the $H$-invariance) are recorded.  In particular
+$\tilde\lambda$ is \emph{not} required to be closed: $\pi(d\tilde\lambda)=d(s_*\lambda)=s_*\mu\neq0$
+in general.
+
+\section*{Red lines and conventions}
+No placeholders and no unsound declarations (the forbidden-word scan of the source is clean); no import of \texttt{Targets} or
+\texttt{ChainSystem.lean}; all imports are prefixed \texttt{ImplicitAtlas.Specs.*}; the target
+\texttt{resolutionBoundaryLifting~$\rho\ \leftrightarrow$ boundaryLifting \ldots} holds by
+\texttt{Iff.rfl}.  The binders of \texttt{resolutionBoundaryLifting} are implicit, matching the
+locked target; \texttt{Int.zero\_add} is used to transport $\lambda_t$ (degree
+$\operatorname{cochainDegree}(t)$) to the source degree $0+\operatorname{cochainDegree}(t)$ of
+$s_*$, since $0+n$ is not definitionally $n$ for a variable $n:\mathbb Z$.
+\end{document}
