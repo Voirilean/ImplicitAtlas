@@ -1,0 +1,57 @@
+% SA06 · Pardon, Section 5.3 (arXiv:1309.2370v6, pp. 43--45)
+\section*{SA06：带阻碍丛的流形（截面图册、Thom 类与紧支撑 Euler 类）}
+
+\noindent 文献：J.~Pardon, arXiv:1309.2370v6，定义 5.3.1、(5.3.1)--(5.3.2)、定义 5.3.2、注 5.3.3、
+命题 5.3.4 与 (5.3.3)，第 43--45 页。命名空间 \texttt{ImplicitAtlas.Full.SA}。所有未证结论都只写成
+\texttt{Prop}，没有任何一条被假设。
+
+\subsection*{分工与依赖}
+\begin{itemize}
+\item 定义 5.3.1、(5.3.2)、GA 图册对接、光滑与带边界版本、子图册比较、联合线性化：SA06A
+ （\texttt{Specs/Full/SA/SectionAtlas}，其中复用 \texttt{PhaseOne.finiteRegularCover}、
+ \texttt{atlasOfRegularCover}）。
+\item 定义 5.3.2、注 5.3.3（$o_E$、相对与紧支撑 \v{C}ech 上同调、Thom 类、$e$ 与 $e_c$、遗忘支撑）：
+ SA06B（\texttt{Specs/Full/SA/ThomEuler}）。
+\item 虚基本类泛函：VA05 的 \texttt{VA.IsVFCWith}；定向系统与标架：GA 卡。
+\item 本卡：命题 5.3.4 与 (5.3.3)（\texttt{Specs/Full/SA/SectionEuler}；系数层与配对的证明在
+ \texttt{Impl/Full/SA/SectionEuler/Coefficients}）。
+\end{itemize}
+
+\subsection*{系数}
+$o_B$ 取切丛的定向局部系数（\texttt{baseOrientation}）；$o_B\otimes o_E^\vee$ 实现为
+$\mathrm{Hom}(o_E,o_B)$ 的局部常值族（\texttt{homOrientation}）。配对
+$\mathrm{Hom}(o_E,o_B)\otimes o_E\to o_B$ 保持局部常值性已证（\texttt{isOrientationFamily\_eval}、
+\texttt{orientationPairing}）。
+
+\subsection*{典范比较 $o_X\cong o_B\otimes o_E^\vee$}
+\texttt{FibreComparison} 给出纤维同构 $\theta_x$，\texttt{IsStalkComparison} 要求它连续。
+\texttt{IsCanonicalSectionFrame} 在正则点 $y=(x,0)\in X_I^{\rm reg}$ 刻画标架：对任意局部乘积结构
+$\psi: M\to B\times E_I$（$M\subseteq\mathbb R^r\times X_I^{\rm reg}$，$\psi(0,z)=z$，(5.3.1) 左端在
+$\psi(v,z)$ 处的值为 $v$），
+\[ \varepsilon\times e_I(t)(w)\ \longmapsto\ \theta(t)(\varepsilon)\times w .\]
+方程方向的因子放在\textbf{左}侧：GA 卡把较大图册多出的 $E_{J\setminus I}$ 放在右侧，若 $E_x$ 也放右侧，
+则从 $I$ 到 $J$ 会多出 $(-1)^{r\cdot\dim E_{J\setminus I}}$，与法向兼容条件矛盾。
+这一刻画只用 $\psi$ 的拓扑性质；任意两个这样的 $\psi$ 相差一个保持 $v$ 坐标、在 $v=0$ 上为恒等的同胚，
+经 $v\mapsto tv$ 与恒等同痕，故局部定向相同。待证陈述：\texttt{CanonicalOrientationStatement}
+（局部可定向性与兼容典范标架的存在）。
+
+\subsection*{基本类与杯积}
+\texttt{IsPointClass}：$\kappa_u\in\check H^n(U,U\setminus u;o_B)$ 在坐标邻域上等于以 $u$ 为中心的坐标
+拉回的典范类。\texttt{IsBaseFundamentalClass}：$[U]$ 在每个点类上取 $1$。
+\texttt{IsCupProduct}：在带序指标的公共对覆盖上按“前面—后面”公式给出代表元。
+存在唯一性：\texttt{BaseFundamentalClassStatement}。
+
+\subsection*{命题 5.3.4}
+\texttt{VirtualEulerStatement}(sign)：对典范标架下由 \texttt{VA.IsVFCWith} 刻画的 $v=[X]^{\rm vir}$，
+以及任意开邻域 $U\supseteq X$、$\alpha\in\check H^{n-r}(U;o_B\otimes o_E^\vee)$、
+$c=\alpha\smile s^*\tau$，有 $v(\alpha|_X)=\mathrm{sign}\cdot[U](c)$；$n<r$ 时 $v=0$。
+\texttt{VirtualEulerSignStatement} 断言存在只依赖 $(n,r)$ 的普适符号 sign，使上式对所有数据成立。
+论文把这一符号吸收在“典范同构”中；它取决于 VA 卡 \v{C}ech--链比较的符号约定与杯积、帽积次序，
+本卡没有计算它。一个手算检验：$B=\mathbb R^r$、$s=\mathrm{id}$（$n=r$）时两边的归一化一致。
+\texttt{VirtualEulerDataStatement} 断言上述被量化的数据存在，且 $X$ 上每个类都来自某个邻域，
+因而该命题决定 $[X]^{\rm vir}$。底流形假设可度量化。
+
+\subsection*{(5.3.3)}
+\texttt{VirtualHomotopyStatement}：紧零迹同伦连接的两个截面，其典范定向下的虚基本类在零迹邻域的
+类上取值相同（论文中由 $\partial\tilde X = X\sqcup X'$ 的定向号与引理 5.2.3、5.2.5 的边界消去得到）。
+$e$ 与 $e_c$ 的独立性和同伦不变性汇总于 \texttt{SmoothEulerClassStatement}。
