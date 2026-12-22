@@ -262,6 +262,7 @@ import ImplicitAtlas.Impl.Full.VA.VectorFundamental.Evaluation
 import ImplicitAtlas.Impl.Full.VA.VirtualExtension.Total
 import ImplicitAtlas.Impl.Full.VA.VirtualPresheaves.Diagrams
 import ImplicitAtlas.Impl.Full.VA.VirtualScalars.ChainCoeff
+import ImplicitAtlas.Impl.Full.VA.VirtualTotal.Product
 import ImplicitAtlas.Impl.Full.VA.WeightedIntervals.Order
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Assembly.Main
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Homology
@@ -536,6 +537,7 @@ import ImplicitAtlas.Specs.Full.VA.VectorFundamental
 import ImplicitAtlas.Specs.Full.VA.VirtualExtension
 import ImplicitAtlas.Specs.Full.VA.VirtualPresheaves
 import ImplicitAtlas.Specs.Full.VA.VirtualScalars
+import ImplicitAtlas.Specs.Full.VA.VirtualTotal
 import ImplicitAtlas.Specs.Full.VA.WeightedIntervals
 import ImplicitAtlas.Specs.HomotopyDiagram
 import ImplicitAtlas.Specs.KPresheaf

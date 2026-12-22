@@ -1,0 +1,50 @@
+\section*{VA03：群阶归一化、同伦余极限与扩图推前（Pardon 定义 4.2.6--7）}
+
+出处：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, pp.~34--37, (4.2.8)--(4.2.14) 与脚注 17。
+路线对齐 \texttt{docs/shared/notes/pardon-full-scope.md}。
+前置：VA02、VA03B 以及同批子卡的已集成模块。
+
+总装模块：\texttt{ImplicitAtlas.Specs.Full.VA.VirtualTotal}；乘积与方块的证明在
+\texttt{ImplicitAtlas.Impl.Full.VA.VirtualTotal.Product}。
+
+\subsection*{由前置模块提供（已构造、已证）}
+
+\begin{itemize}
+\item 归一化权重 \texttt{transitionWeight}$=(\#\Gamma_{J\setminus J'})^{-1}$，
+逆元由 \texttt{GA.UnitsAt} 构造（\texttt{transitionWeight\_spec}）。
+\item 区间图 \texttt{relDiagram}、\texttt{absDiagram}，总复形预层
+\texttt{virtualRel}、\texttt{virtualAbs}（(4.2.9)、(4.2.10)），
+相对到绝对的自然映射 \texttt{virtualIncl}（(4.2.11)）。
+\item 全空间相对推前 \texttt{virtualPush}（(4.2.12)），顶点公式
+\texttt{virtualPush\_vertex}，一阶边界抵消 \texttt{weighted\_edge\_cancel}。
+不对一般紧集或绝对版定义 $s_*$。
+\item 扩图映射 \texttt{extendVirtualRel}、\texttt{extendVirtualAbs}（(4.2.14)），
+新增 $E$ 的链张量在右。
+\end{itemize}
+
+\textbf{坐标说明（脚注 17）。} 在有权坐标中按字面套用原投影不是链映射
+（\texttt{raw\_edge\_defect}），故在同构的无权图上按原文取 (4.2.7) 再拉回，
+顶点分量为 $(\#\Gamma_I)^{-1}$ 倍原投影。
+
+\subsection*{本卡新增}
+
+\begin{itemize}
+\item \texttt{vectorProduct}、\texttt{adjoinVectorAt}：阻碍扭链的 Eilenberg--Zilber 乘积
+$C(E_{A'})\otimes C(E_{A\setminus A'})\to C(E_A)$。
+\item \texttt{adjoinRel\_partialPush}（已证）：在每个区间上，扩图 (4.2.13) 与阻碍推前
+(4.2.7) 交换，使用部分虚上链的次数（移次 $d+\dim E$）。
+\item \texttt{adjoinVectorAt\_shift}（已证）：第一因子移次 $d$ 使乘积相差 Koszul 符号。
+因此在 (4.2.7) 的平移记号下，方块带符号 $(-1)^{dj}$，$j$ 为新增因子的次数。
+\end{itemize}
+
+\subsection*{待证陈述（未证明）}
+
+\begin{itemize}
+\item \texttt{EnlargementPushStatement}：同伦余极限层面的 (4.2.14) 与 (4.2.12) 方块，
+带上述符号。
+\item \texttt{EnlargementFundamentalStatement}：两个阻碍因子的基本类之积是整体阻碍空间的基本类。
+\item \texttt{VirtualFreeStatement}、\texttt{VirtualBaseChangeStatement}
+（VA03B）：逐次自由性与换系数。
+\item \texttt{VirtualTotalStatement}：以上全部的合取。
+\end{itemize}
