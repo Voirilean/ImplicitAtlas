@@ -1,0 +1,79 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{VA04：Pardon Lemmas 4.3.1--2、Prop.\ 4.3.3、Thm 4.3.4 与 Prop.\ 4.4.2}
+
+本卡是 SPEC：只给定义与待证陈述（文件
+\texttt{ImplicitAtlas/Specs/Full/VA/OrientedComparison.lean}，命名空间
+\texttt{ImplicitAtlas.Full.VA}）。原文为 Pardon, arXiv:1309.2370v6, pp.~37--40。
+凡下面称为“待证”的 \texttt{Prop} 均未证明，也没有被任何结构字段预设。
+
+\subsection*{原文与 Lean 对应}
+\begin{tabular}{ll}
+(4.3.1)--(4.3.2) 的系数 $j_!j^*o_X$、$j_!j^*o_{X\,\mathrm{rel}\,\partial}$ &
+\texttt{vanishingOpen}, \texttt{orientationComplex}, \texttt{outsideFoot}\\
+Lemma 4.3.1（纯性与 $H^0$） & \texttt{PartialPurityStatement}, \texttt{PartialZerothStatement}\\
+(4.3.13)--(4.3.14) 对角切片 & \texttt{sliceMap}, \texttt{sliceChainMap}, \texttt{boundarySliceChainMap}\\
+Lemma 4.3.2 & \texttt{SliceQuasiIsoStatement},
+\texttt{Is\{Relative,Absolute\}OrientationIdentification}\\
+Prop.\ 4.3.3 归一化粘合 & \texttt{NormalizedGluingStatement}, \texttt{AbsoluteGluingStatement}\\
+(4.3.17)--(4.3.18) & \texttt{comparisonSquare}, \texttt{pureComparison},\\
+ & \texttt{relativeIdentification}, \texttt{absoluteIdentification},
+ \texttt{OrientedComparisonStatement}\\
+(4.4.1) & \texttt{virtualBd}, \texttt{virtualBoundaryArrow}, \texttt{VirtualCone},
+\texttt{VirtualLongExactStatement}\\
+(4.4.2) & \texttt{orientationShortComplex}, \texttt{mem\_vanishing\_boundary\_iff}, \texttt{CechConnects}\\
+(4.4.3)--(4.4.4), Prop.\ 4.4.2 & \texttt{IsBoundaryOrientationIdentification},
+\texttt{PairSequenceStatement}\\
+\end{tabular}
+
+\subsection*{约定（原文未写成公式、本卡固定下来的部分）}
+\begin{itemize}
+\item \textbf{法向因子在右。} 切片取 $X_I^{\mathrm{reg}}\times E_{A\setminus I}$，
+$o_{E_A}\cong o_{E_I}\otimes o_{E_{A\setminus I}}$（\texttt{GA.obsDecomposition}），与
+\texttt{GA.chartDecomposition} 一致。局部公式为：切片类在 $(y,0)$ 处、与 $w\times v$ 配对后等于
+$\eta(w)\times v$，其中 $\eta=e_I(x,y)(s(x))$。若交换两个因子的顺序，不同 $I\subseteq J$
+的公式会相差 $(-1)^{d\dim E_{J\setminus I}}$。
+\item \textbf{归一化。} $H^0$ 识别按商映射的拉回取值（Lemma A.4.9），局部公式中没有群阶因子；
+群阶因子 $(\#\Gamma_{J\setminus J'})^{-1}$ 只出现在与 Definition 4.2.6 的转移映射的相容式中。
+\item \textbf{锥与边界。} 绝对复形是 \texttt{kCone(boundaryArrow)} 的锥，闭链 $(a,b)$ 满足
+$\partial b=-\iota a$；内点读 $b$，边界点读 $a$（外法向在前，(A.6.3)），与
+\texttt{GA.ReliefCycle} 的约定相同。
+\item \textbf{连接映射。} (4.4.3) 两侧都用短正合列的标准连接同态（提升后取微分）：虚拟侧它就是
+第一个箭头 $f_*$；层侧由 \texttt{CechConnects} 写出。注意 HA 的
+\texttt{KShortComplex.connecting} 经由锥定义、落在 $F[1]$ 上，与这里的标准约定可差符号，故未直接使用。
+\item \textbf{法向线。} 按 Remark 4.4.1，(4.4.2) 的最后一个箭头略去 $o_{\mathbb R}$，
+直接使用 \texttt{GA.boundaryRestriction}。
+\item \textbf{$\partial X$ 的识别。} (4.4.3) 第三列用局部公式固定：经
+\texttt{GA.boundaryFiber} 把 $o_{\partial X}$ 的纤维换回 $o_X$，再读边界切片类。由
+\texttt{boundaryFiber\_chart}，这等价于用边界图册的标架 $e^{\partial}$。第三列写成
+$\check H^\bullet(X;i_*o_{\partial X})$，它与 $\check H^\bullet(\partial X;o_{\partial X})$ 由 Lemma A.4.8 相同。
+\end{itemize}
+
+\subsection*{假设}
+\texttt{pureComparison} 与各待证命题要求图册有限、\texttt{GA.LocallyOrientable}，系数环中稳定子群阶可逆
+（\texttt{GA.UnitsAt}），允许带边。涉及定向的命题还要求
+\texttt{GA.IsOrientation} 或 \texttt{GA.CompatibleIdentification}。
+定向系统 $o_X$、$o_{\partial X}$ 的存在性不在本卡重复断言，由 GA 的
+\texttt{OrientationExists}、\texttt{BoundaryOrientationExists} 提供；边界图册的合法性为
+\texttt{GA.BoundaryRestrictionValid}。
+
+\subsection*{本卡中已证明的辅助事实}
+只证明使定义类型正确所必需的事实：切片点落在变形空间内、切片映射的 $\Gamma_A$ 等变性、
+扭链求值是链映射、虚拟边界复形的函子性、边界限制在 $j_!j^*o_X$ 上为零（故 (4.4.2) 是复形），
+以及 $\mathtt{mem\_vanishing\_boundary\_iff}$：消失子层恰为 \texttt{GA.relativeInclusion} 的像。
+
+消失子层及其与 \texttt{GA.relativeInclusion} 像的一致性、边界限制在其上为零、扭链求值这几项构造性
+支撑代码放在 \texttt{ImplicitAtlas/Impl/Full/VA/OrientedComparison/Coefficients.lean}。
+
+\subsection*{依赖与衔接}
+依赖：\texttt{VA.VirtualTotal}（部分与整体虚拟上链，VA03）、\texttt{GA.VirtualOrientation}、
+\texttt{GA.RelativeVirtualOrientation}、\texttt{HA.HomotopyDescent}（\texttt{pureK}）、
+\texttt{HA.CompactCechComparison}（紧 \v{C}ech 上同调与锥）。后续证明卡分别证明上述
+\texttt{Prop}；(4.2.12) 到基本链的比较与 5.x 的虚拟基本类使用
+\texttt{relativeIdentification}，它按本卡公式取定，不能换成任意线性同构。
+
+\end{document}

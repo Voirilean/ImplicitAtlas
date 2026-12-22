@@ -362,6 +362,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "VA03P"] },
     { module := voirileanMkName ["Targets", "VA03W"] },
     { module := voirileanMkName ["Targets", "VA03X"] },
+    { module := voirileanMkName ["Targets", "VA04"] },
     { module := voirileanMkName ["Targets", "VA06"] },
     { module := voirileanMkName ["Targets", "VO01"] },
     { module := voirileanMkName ["Targets", "VO01EQ"] },
