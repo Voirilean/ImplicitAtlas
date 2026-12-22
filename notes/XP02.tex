@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{amsmath,amssymb}\usepackage{hyperref}
+\title{XP02 -- Perturbation bridge (Pardon \S5.3.4, \S5.4.2, roadmap \S7)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Scope and paper locations}
+
+All references are to J.\ Pardon, \emph{Implicit atlases and intrinsic Steenrod homology}
+(arXiv:1309.2370v3, \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}); the
+project roadmap is \texttt{docs/shared/notes/pardon-full-scope.md}, \S7.
+\begin{itemize}
+\item \textbf{Proposition 5.3.4} (p.~44): $B$ smooth, $p:E\to B$ a smooth vector bundle,
+  $s:B\to E$ smooth with $s^{-1}(0)$ compact, $\mathcal A$ the implicit atlas on $X=s^{-1}(0)$
+  of Def.~5.3.1. ``Then there is a canonical isomorphism of sheaves $o_X=o_B\otimes o_E^\vee$ on
+  $X$ (in particular, $\mathcal A$ is locally orientable), and the image of $[X]_{\mathrm{vir}}$
+  in $H^{\dim B-\dim E}(B;o_B\otimes o_E^\vee)^\vee$ equals $\sec(E,s)\cap[B]$.'' The
+  proposition ``determines $[X]_{\mathrm{vir}}\in\check H_\bullet(X;o_X)^\vee$ uniquely''.
+\item \textbf{Definition 5.4.2} (p.~45): for a locally orientable atlas $\mathcal A$ of dimension
+  $d$ with boundary and a finite subatlas $\mathcal B\subseteq\mathcal A$,
+  $[X]^{\mathcal B}_{\mathrm{vir}}:=[s_*]\in\operatorname{Hom}_{D(R)}(\check C_\bullet(X;o_X\,\mathrm{rel}\,\partial),R[-d])
+  =H_d(X,\partial X;o_X^\vee)$, independent of $\mathcal B$; it projects to the class of
+  Def.~5.1.1.
+\item \textbf{Closing remark of \S5.4} (p.~46): Lemmas 5.2.1--5.2.6 and Prop.~5.3.4 generalize
+  to $[X]_{\mathrm{vir}}\in H_d(X,\partial X;o_X^\vee)$, but ``Proposition 5.3.4 does not
+  determine $[X]_{\mathrm{vir}}\in H_d(X,\partial X;o_X^\vee)$ uniquely since the map from the
+  Steenrod homology of $X$ to the inverse limit of the homology of its neighborhoods is not
+  necessarily an isomorphism''; it only determines the image.
+\item \textbf{Remark 5.2.7} (p.~43): the virtual class can be computed by perturbation
+  (shrinking charts / subatlases keep the class, Lemma 5.2.1).
+\end{itemize}
+
+\section{Setting in Lean}
+
+$B$ is a compact $T_2$ second countable smooth manifold modelled on $\mathbb R^n$,
+$E\to B$ a smooth real vector bundle of rank $r$, $s$ a smooth section, $d+r=n$. The
+compactness of $s^{-1}(0)$ required in Prop.~5.3.4 is automatic over a compact base:
+\begin{align*}
+  \texttt{zeros\_eq\_preimage} &: \; \texttt{VFC.zeros}\;s
+     = (\lambda x, (x,s\,x))^{-1}(\texttt{SA.zeroSectionSet}\;r) \quad(\text{definitional}),\\
+  \texttt{isClosed\_zeros} &: \; s^{-1}(0)\ \text{is closed (zero section is closed:
+     \texttt{SA.isOpen\_compl\_zeroSectionSet})},\\
+  \texttt{compactSpace\_zeros} &: \; s^{-1}(0)\ \text{is compact (closed in a compact space).}
+\end{align*}
+The implicit atlas of Def.~5.3.1 has trivial covering groups, hence no boundary:
+\texttt{sectionAtlas\_boundary\_eq} ($\partial\mathcal A=\varnothing$ via
+\texttt{GA.ofTrivial\_boundaryless}) and \texttt{compactSpace\_sectionBoundary}.
+
+\section{The relation \texttt{isSectionLift} (project definition)}
+
+Fix orientations $o_B$ of $B$ and $o_E$ of $E$. For $z\in H_d(s^{-1}(0);\mathbb Q)$
+(\texttt{SA.SteenrodH} with constant coefficients $\mathbb Q$) and $d+r=n$,
+\texttt{isSectionLift $o_B$ $o_E$ $s$ $d$ $h_d$ $z$} says that $z$ is \emph{produced} by an
+\emph{actual} finite section atlas, through the following chain
+(\texttt{SectionLiftAt}); every link is an equality or a hypothesis of the paper, and no
+existence is asserted:
+\begin{enumerate}
+\item \textbf{Actual atlas (P01/P02).} There are $m$ and $\mathcal A=\texttt{A}$ a
+  \texttt{SA.SectionDataAtlas $s$ (Fin $m$)} whose thickenings satisfy \texttt{regularCover}
+  (P01: \texttt{atlasOfRegularCover}; P02: \texttt{finiteRegularCover};
+  existence of the atlas: \texttt{SA.exists\_finite\_sectionAtlas}).
+\item \textbf{Trivialization of $o_X$ (Prop.~5.3.4).} There are $l$, $O$, $\theta$, $e$ with
+  \texttt{IsStalkComparison} ($o_X=o_B\otimes o_E^\vee$ stalkwise), \texttt{IsCanonicalSectionFrame}
+  (canonical frames), \texttt{CompatibleIdentification} (compatibility with atlas transitions), and
+  \texttt{KernelSignIdentification} ($o_B=\theta(x)(t)(o_E)$: identification of the canonical frames
+  relative to the \emph{given} $o_B,o_E$ -- this is the only place the orientations enter).
+\item \textbf{Virtual class (Def.~5.4.2).} There are $h$, a virtual input $I$ \emph{using} the
+  identification ($I.e=e$), a resolution $W$, and $z_{\mathrm{rel}}$ with
+  \texttt{IsVirtualClass $W$ $z_{\mathrm{rel}}$} in degree $\dim B-\dim E=(n:\mathbb Z)-r$.
+\item \textbf{No boundary (Def.~5.3.1 / 5.3.1).} $z_{\mathrm{rel}}$ is the image of an absolute
+  local class: $\texttt{steenrodToRelative}\;z_{\mathrm{loc}}=z_{\mathrm{rel}}$.
+\item \textbf{Comparison with the constant model (SA08A data).} A \texttt{SectionModelComparison}
+  $C$ (an isomorphism $\kappa$ commuting with both relative maps) carries $z_{\mathrm{loc}}$ to
+  $z$: $C.\kappa\;z_{\mathrm{loc}}=\texttt{castSteenrodH}\;z$.
+\end{enumerate}
+The comparison enters only as \emph{data} constrained by \texttt{SectionModelComparison}; there is
+no definitional map between the global constant model and the local model of an arbitrary adapted
+partition (this is why the relation refers to SA08A's constrained data rather than to a
+conclusion). Neither \texttt{VFC.realizes} nor any neighbourhood class is mentioned.
+
+\section{The statement \texttt{comparePerturbations} (project extension)}
+
+\texttt{comparePerturbations} is the verbatim target statement: for all $B,E,s,d$ with $d+r=n$
+there \emph{exists} a section lift $z$, and \emph{every} section lift $z$ satisfies
+\texttt{SA.SectionAgreement $o_B$ $o_E$ $s$ $d$ $z$} (SA08: the six-conjunct comparison of
+Steenrod and \v Cech models, orientation, product, naturality). This is the bridge to natural
+homology in the exact degree $d=\dim B-\operatorname{rank}E$ only; lower degrees ($d+r<n$) and
+negative degrees are SA08's business (cf.\ the closing remark of \S5.4 quoted above: the paper
+does not claim uniqueness of the Steenrod class from Prop.~5.3.4; the project's
+``for every produced $z$'' clause is therefore a genuine extension to be proved, not a quotation).
+
+\section{Results proved here}
+\begin{itemize}
+\item Spec: \texttt{zeros\_eq\_preimage}, \texttt{isClosed\_zeros}, \texttt{compactSpace\_zeros},
+  \texttt{sectionAtlas\_boundary\_eq}, \texttt{compactSpace\_sectionBoundary};
+  definitions \texttt{SectionLiftAt}, \texttt{isSectionLift}, \texttt{comparePerturbations}.
+\item Impl (\texttt{Impl/Full/XP/PerturbationBridge/Basic.lean}):
+  \texttt{relativeImage\_of\_lift}: in the chain above the relative image of $C.\kappa\;z_{\mathrm{loc}}$
+  in the constant model is $C.\kappa_{\mathrm{rel}}\;z_{\mathrm{rel}}$ (the commutative square of
+  \texttt{SectionModelComparison} evaluated on the absolute lift).
+\end{itemize}
+Nothing about the existence of the chain is assumed; it must come from SA08B (canonical data
+$l,O,\theta,e$ exist), SA04/SA05 (virtual class and comparison) and XP01 (\texttt{GeneralComparison}).
+\end{document}
