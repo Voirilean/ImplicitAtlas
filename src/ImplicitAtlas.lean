@@ -240,6 +240,7 @@ import ImplicitAtlas.Impl.Full.SA.TransportChainPush.Boundary
 import ImplicitAtlas.Impl.Full.SA.TransportChainPush.BoundaryKept
 import ImplicitAtlas.Impl.Full.SA.TransportChainPush.ChainMap
 import ImplicitAtlas.Impl.Full.VA.AdjoinObstructions.Coordinates
+import ImplicitAtlas.Impl.Full.VA.AtlasProduct.Basic
 import ImplicitAtlas.Impl.Full.VA.AtlasProductCore.Basic
 import ImplicitAtlas.Impl.Full.VA.BoundaryPartial.Boundary
 import ImplicitAtlas.Impl.Full.VA.BoundaryPartial.Cone
@@ -541,6 +542,7 @@ import ImplicitAtlas.Specs.Full.SA.TransportChainPush
 import ImplicitAtlas.Specs.Full.SA.TransportChainPushDef
 import ImplicitAtlas.Specs.Full.SA.TransportChains
 import ImplicitAtlas.Specs.Full.VA.AdjoinObstructions
+import ImplicitAtlas.Specs.Full.VA.AtlasProduct
 import ImplicitAtlas.Specs.Full.VA.AtlasProductCore
 import ImplicitAtlas.Specs.Full.VA.BoundaryPartial
 import ImplicitAtlas.Specs.Full.VA.CellStrata

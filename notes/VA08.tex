@@ -1,0 +1,141 @@
+% Card VA08 — Pardon Def. 6.3.1–2 · product atlases, compactly supported exterior product,
+% and the virtual fundamental cycle statement (VA-group sink).
+%
+% The card was split into two child cards (single sink, DAG):
+%   VA08A  Specs/Full/VA/AtlasProductCore.lean  + Impl/Full/VA/AtlasProductCore/
+%   VA08B  Specs/Full/VA/VirtualCycleStatement.lean + Impl/Full/VA/VirtualCycleStatement/
+% The parent file Specs/Full/VA/AtlasProduct.lean re-exports both; the parent Impl module
+% Impl/Full/VA/AtlasProduct/Basic.lean records the definitional lemmas locked by the target.
+% Status: both children are COMPLETED on the main line (VA08A: AtlasProductCore.lean, 506
+% lines; VA08B: VirtualCycle : Prop, a 12-item conjunction with projections in
+% Impl/Full/VA/VirtualCycleStatement/).  The parent only re-exports and records lemmas.
+
+\section{Pardon Def.~6.3.1--2 (pp.~50--51): products of implicit atlases}
+\label{sec:va08-product}
+
+\paragraph{Product index, boundary and support (Def.~6.3.1).}
+For atlases $A_1$ on $(X_1,\iota_1,d_1)$ and $A_2$ on $(X_2,\iota_2,d_2)$ the product atlas
+$A_1\sqcup A_2$ is the atlas on $X_1\times X_2$ with index set $\iota_1\sqcup\iota_2$ (formalised
+as $\iota\oplus\kappa$), labels $\mathrm{lab}(A_1\sqcup A_2)(a)=\mathrm{lab}(A_i)(a)$ for
+$a\in\iota_i$, and boundary
+\[
+  \partial(X_1\times X_2) \;=\; (\partial X_1\times X_2)\cup(X_1\times\partial X_2),
+\]
+i.e.\ $\texttt{productBoundary}\;B\;C=\{p\mid p_1\in B\ \lor\ p_2\in C\}$.  For a finite index
+set $I=I_1\sqcup I_2$ the chart space is $(A_1\sqcup A_2)(I)=A_1(I_1)\times A_2(I_2)$ and the
+regular locus is $\mathrm{reg}_{A_1\sqcup A_2}(I)=\mathrm{reg}_{A_1}(I_1)\times\mathrm{reg}_{A_2}(I_2)$
+(\texttt{productRegular}).  Compact supports multiply:
+$\texttt{productSupport}\;K_1\;K_2 = K_1\times K_2$ as a compact subset of $X_1\times X_2$.
+These three definitions are the definitional equalities locked by the target of the card.
+
+\paragraph{Stratified products (Def.~6.3.1).}
+If $(X_i,S_i)$ are stratified spaces with dimension functions $\dim_i$, the product is stratified by
+$S_1\times S_2$ with $\dim(s_1,s_2)=\dim_1(s_1)+\dim_2(s_2)$.  For orientation data
+$O_i=(\{\ell_i(s)\}_{s\in S_i},\{\partial^{O_i}_{s,t}\})$ the \emph{Koszul} product orientation
+data $O_1\times O_2$ has lines $\ell(s_1,s_2)=\ell_1(s_1)\otimes\ell_2(s_2)$ with parity
+$\mathrm{parity}(s_1,s_2)=\mathrm{parity}(s_1)+\mathrm{parity}(s_2)$, and coboundary maps
+\[
+  \partial_{(s_1,s_2),(t_1,s_2)}=\partial^1_{s_1,t_1}\otimes 1,\qquad
+  \partial_{(s_1,s_2),(s_1,t_2)}=1\otimes\partial^2_{s_2,t_2},
+\]
+with the Koszul sign when both coordinates are raised (only one coordinate can be raised along a
+covering relation, so these formulas determine the data).  This is the content of
+\texttt{ProductOrientationData}/\texttt{ProductOrientationStatement}.
+
+\paragraph{Relative exterior product (Def.~6.3.2, (6.3.1)--(6.3.3)).}
+Under the identification of deformation spaces
+$\mathrm{def}_{A_1\sqcup A_2}(I_1\sqcup I_2,J_1\sqcup J_2)
+ \cong \mathrm{def}_{A_1}(I_1,J_1)\times\mathrm{def}_{A_2}(I_2,J_2)$
+coming from the deformation-space product of VA01 (\texttt{ProductDeformStatement}),
+and using the exterior product of \S5 and Definition~A.7.5, Pardon defines the relative exterior
+product: for compact $K_i\subseteq X_i$ a map of virtual complexes
+\[
+  \mathrm{rel}_{A_1}(K_1)\ \otimes\ \mathrm{rel}_{A_2}(K_2)
+  \ \longrightarrow\ \mathrm{rel}_{A_1\sqcup A_2}(K_1\times K_2),
+\]
+together with its absolute and boundary counterparts, compatible with the maps induced by
+inclusions $K_1\subseteq L_1$, $K_2\subseteq L_2$, with $j_*$ (the relative-to-absolute
+inclusion), with the boundary maps, and with the partial complexes and the transfer maps
+$\mathrm{relTransfer}$ of the enlargement comparison (6.3.2).  The support is kept as an
+\emph{arbitrary} compact set $K_1\times K_2$ in (6.3.3) — no formula of the beginning of \S5
+(fibre products) is used.  The statement is \texttt{RelativeExteriorProductStatement}.
+
+\section{The virtual fundamental cycle statement (\texttt{VirtualCycle})}
+\label{sec:va08-virtual-cycle}
+
+\texttt{VirtualCycle : Prop} is a transparent, parameter-free definition.  Each conjunct
+quantifies the raw inputs: compact Hausdorff (T2) spaces $X$ (and $X_1,X_2$ for products),
+an implicit atlas $A$ (VA01: \texttt{GA.Atlas X $\iota$ d}), a coefficient ring $R$ with the
+unit hypothesis \texttt{GA.UnitsAt A.lab R} (the group orders are units in $R$), stratifications
+$S$ and orientation data $O$.  The conclusions asserted (all pending, none assumed) are:
+\begin{enumerate}
+  \item \S4.2, Def.~4.2.1 (VA01): the equivariant deformation spaces are manifolds with boundary
+        (\texttt{DeformationManifoldStatement}, \texttt{BoundaryTameEmbeddingStatement},
+        \texttt{ExtensionMapStatement});
+  \item \S4.2, Def.~4.2.6--7 (VA03): the virtual fundamental class and the enlargement pushforward
+        (\texttt{VirtualTotalStatement});
+  \item \S4.3, Thm~4.3.4 (VA04): the boundary long exact sequence
+        (\texttt{VirtualLongExactStatement}), purity (Prop.~4.3.3) and the comparison isomorphisms;
+  \item \S4.1: the virtual chain complexes are free and commute with base change
+        (\texttt{VirtualFreeStatement}, \texttt{VirtualBaseChangeStatement});
+  \item \S5, Def.~5.1.1 and Lem.~5.2.1--6 (VA05): existence of the VFC functional and its
+        independence (\texttt{functionalExistence}, \texttt{SubatlasInvarianceStatement},
+        \texttt{ShrinkInvarianceStatement}, \texttt{IdentificationChangeStatement},
+        \texttt{RegularFundamentalStatement}, \texttt{EnlargementComparisonStatement},
+        \texttt{DisjointUnionStatement}, \texttt{PushCorrespondenceStatement}), boundary class
+        and cobordism statements (\texttt{BoundaryClassStatement},
+        \texttt{BoundaryPushZeroStatement}, \texttt{CobordismStatement});
+  \item \S6.1 (VA06): cell-like boundary and local properties of the stratified structure;
+  \item \S6.2, Def.~6.2.2 and Prop.~6.2.3 (VA07): the stratum total complex, its square zero,
+        quasi-isomorphism and orientation square (\texttt{StratumSquareZeroStatement},
+        \texttt{StratumQuasiIsoStatement}, \texttt{StratumOrientationSquareStatement},
+        \texttt{StratumSupportStatement});
+  \item \S6.3, Def.~6.3.1--2 (VA08A): the product atlas, its deformation spaces, the Koszul
+        orientation product, the stratified product atlas and the relative exterior product
+        (Section~\ref{sec:va08-product}).
+\end{enumerate}
+Both child cards are completed on the main line.  VA08A delivers
+\texttt{Specs/Full/VA/AtlasProductCore.lean} (506 lines: Def.~6.3.1--2, the product atlas, the
+stratified product, the Koszul orientation product and the relative exterior product
+(6.3.1)--(6.3.3)) with \texttt{Impl/Full/VA/AtlasProductCore/}.  VA08B delivers
+\texttt{Specs/Full/VA/VirtualCycleStatement.lean}, where \texttt{VirtualCycle : Prop} is a
+transparent parameter-free conjunction whose single-statement decomposition lives in
+\texttt{Impl/Full/VA/VirtualCycleStatement/Projections.lean}.  The parent VA08 only re-exports both
+(this card's \texttt{Specs/Full/VA/AtlasProduct.lean}) and records the definitional lemmas locked
+by the target (\texttt{Impl/Full/VA/AtlasProduct/Basic.lean}).  Every quantifier is recorded with
+its source in the paper, so that card XP03 can unfold and check them.
+
+\paragraph{Overview of the \texttt{VirtualCycle} conjunction (main line, VA08B).}
+Each item quantifies the raw inputs (compact $T_2$ space $X$, implicit atlas $A$, coefficient
+ring $R$ with \texttt{GA.UnitsAt A.lab R}, stratification and orientation data) and asserts only
+conclusions (nothing pending is assumed).  The items, in the order of the main-line header, are:
+\begin{enumerate}
+  \item §4.1--4.2, Def.~4.2.6--7 [VA03]: \texttt{VirtualTotalStatement} --
+         \texttt{VirtualFreeStatement}, \texttt{VirtualBaseChangeStatement},
+         \texttt{EnlargementPushStatement}, \texttt{EnlargementFundamentalStatement};
+  \item §4.2, Def.~4.2.1 [VA01]: \texttt{DeformationManifoldStatement},
+         \texttt{BoundaryTameEmbeddingStatement}, \texttt{ExtensionMapStatement} (4.2.1);
+  \item [VA02]: \texttt{TrivialCompatStatement};
+  \item §4.3, Lem.~4.3.1--4.3.2 and Prop.~4.3.3 [VA04]: \texttt{pureComparison},
+         \texttt{SliceQuasiIsoStatement}, \texttt{PartialPurityStatement},
+         \texttt{PartialZerothStatement}, \texttt{OrientedComparisonStatement};
+  \item §4.3, Thm~4.3.4 [VA04]: \texttt{VirtualLongExactStatement};
+  \item §4.4, Prop.~4.4.2 [VA04]: \texttt{PairSequenceStatement};
+  \item §5.1--5.2, Def.~5.1.1 and Lem.~5.2.1--3 [VA05]: existence of the VFC functional and its
+         independence -- \texttt{SubatlasInvarianceStatement}, \texttt{ShrinkInvarianceStatement},
+         \texttt{IdentificationChangeStatement}, \texttt{RegularFundamentalStatement},
+         \texttt{EnlargementComparisonStatement};
+  \item §5.2, Lem.~5.2.4--5.2.5 and Rem.~5.2.7 [VA05]: \texttt{BoundaryClassStatement},
+         \texttt{BoundaryPushZeroStatement}, \texttt{CobordismStatement};
+  \item §5.2 [VA05]: \texttt{DisjointUnionStatement}, \texttt{PushCorrespondenceStatement};
+  \item §6.1, Def.~6.1.1--6.1.2 and Lem.~6.1.5 [VA06]: \texttt{CellLikeBoundaryStatement},
+         \texttt{CellLikeRestrictClosedStatement}, \texttt{CellLikeLocalPropertiesStatement},
+         \texttt{BoundaryStratifiedRestrictionStatement}, \texttt{ClosedStratumRestrictionStatement};
+  \item §6.2, Def.~6.2.2 and Prop.~6.2.3 [VA07]: \texttt{StratumSquareZeroStatement},
+         \texttt{StratumQuasiIsoStatement}, \texttt{StratumOrientationSquareStatement},
+         \texttt{StratumSupportStatement};
+  \item §6.3, Def.~6.3.1--2 (VA08A): \texttt{RelativeExteriorProductInducedStatement},
+         \texttt{RelativeExteriorProductSheafStatement} (6.3.3),
+         \texttt{RelativeExteriorProductAssocStatement}, \texttt{ProductStratificationStatement},
+         \texttt{ProductOrientationStatement}, \texttt{ProductStratifiedAtlasStatement}.
+\end{enumerate}
