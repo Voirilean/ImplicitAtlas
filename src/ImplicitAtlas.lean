@@ -442,6 +442,7 @@ import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
 import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
 import ImplicitAtlas.Specs.Full.FA.AugmentedFlow
+import ImplicitAtlas.Specs.Full.FA.BoundaryLifting
 import ImplicitAtlas.Specs.Full.FA.CofibrantFlow
 import ImplicitAtlas.Specs.Full.FA.CoherentOrientation
 import ImplicitAtlas.Specs.Full.FA.CornerAtlas

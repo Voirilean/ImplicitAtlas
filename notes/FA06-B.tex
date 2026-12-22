@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\title{FA06-B Notes: Pardon Prop.~7.5.5 -- semisimplicial maps, boundary data and boundary lifting}
+\author{Voirilean card implicit-atlas:FA06-B (FA06-BL)}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{Scope}
+These notes accompany the specification file
+\texttt{src/ImplicitAtlas/Specs/Full/FA/BoundaryLifting.lean}
+(Pardon, \emph{Implicit atlases and integral virtual fundamental classes}, arXiv:1309.2370v6,
+\S7.5, pp.~62--63: Def.~7.5.3, Rem.~7.5.4 and (7.5.2), Prop.~7.5.5 and (7.5.3)).
+The card fixes the semisimplicial language in which Proposition~7.5.5 is stated (maps of
+semisimplicial sets, the boundary data (ii)--(vi) of Def.~7.5.3 over $\partial\Delta^n$, and the
+extension property ``$\pi$ is a trivial Kan fibration''), and it records the elementary
+stability statements of Rem.~7.5.4 as propositions with explicit hypotheses.  All propositions are
+\texttt{Prop}-valued definitions; their proofs are left to the \texttt{Impl} cards descending from this
+one.  The proof of Proposition~7.5.5 itself (pp.~63--64: the $H$-equivariant induction on the
+triples $(\sigma,p,q)$ with the order $\preceq_X$, the colimit diagram (7.5.4), and the complexes of
+$K$-presheaves (7.5.5)--(7.5.13) on pp.~64--65) is \emph{not} part of this card.
+
+Throughout, $T$, $Z$, $Y$, $W$ are semisimplicial sets in the sense of FA01
+(\texttt{SemiBase}, \texttt{FlowIndex.lean}): a family of sets of simplices \texttt{T.cell n},
+$n\ge 0$, with face maps \texttt{T.face $\sigma$ f hf} indexed by strictly monotone maps
+$f : \{0<\dots<m\}\to\{0<\dots<n\}$ (in Lean: \texttt{f : Fin (n+1) $\to$ Fin (m+1)} with
+\texttt{StrictMono f}), satisfying the semisimplicial identities \texttt{face\_id} and
+\texttt{face\_comp}.  We write $\Delta^n$ for the semisimplicial $n$-simplex and $\partial\Delta^n$
+for its boundary.
+
+\section{Maps of semisimplicial sets (Def.~7.5.3(i))}
+\begin{definition}[SemiMap]
+A \emph{map} $\pi : T_\bullet\to Z_\bullet$ of semisimplicial sets is a family of maps
+$\pi_n : T_n\to Z_n$, $n\ge 0$, commuting with all face maps.
+\end{definition}
+\textbf{Lean.}  \texttt{structure SemiMap (T Z : SemiBase)} with fields
+\texttt{app : $\forall$ n, T.cell n $\to$ Z.cell n} (the dimension is \emph{explicit}, so that the
+locked target can be stated by \texttt{Iff.rfl}) and
+\texttt{comm : $\forall$ \{n m\} ($\sigma$ : T.cell m) (f) (hf), app n (T.face $\sigma$ f hf) = Z.face (app m $\sigma$) f hf}.
+FA01 already provides \texttt{SemiBase.Hom} with the dimension implicit; the bijections
+\texttt{SemiMap.ofHom} and \texttt{SemiMap.toHom} connect the two notions, and
+\texttt{SemiMap.ofHom\_id} and \texttt{SemiMap.ofHom\_comp} are \texttt{rfl}.  The category structure
+is \texttt{SemiMap.id}, \texttt{SemiMap.comp} (with \texttt{SemiMap.id\_app}, \texttt{SemiMap.comp\_app} by
+\texttt{rfl}) and \texttt{SemiMap.ext} (two maps agreeing in each dimension are equal).
+The paper's ``map $f : \Delta^n\to Z_\bullet$'' (Def.~7.5.3(i)) and ``map $f : Y_\bullet\to Z_\bullet$''
+(Rem.~7.5.4) are instances of \texttt{SemiMap}; the commutation with faces is the definitional
+property of morphisms of semisimplicial sets.
+
+\section{Boundary data over $\partial\Delta^n$ and \texttt{boundaryLifting}}
+\begin{definition}[LiftBoundary]
+Let $\pi : T_\bullet\to Z_\bullet$ and $\sigma\in Z_n$ (the simplex $f : \Delta^n\to Z_\bullet$ of
+Def.~7.5.3(i)).  \emph{Boundary data over $\partial\Delta^n$} (the data (ii)--(vi) of Def.~7.5.3,
+restricted to the boundary, read through the resolution $\pi$) consists of a lift
+$b.\mathrm{part}(f)\in T_m$ for every face $f : \Delta^m\hookrightarrow\Delta^n$ ($m<n$), such that
+$\pi(b.\mathrm{part}(f)) = \sigma|_f$ and $b.\mathrm{part}(f)|_g = b.\mathrm{part}(f\circ g)$ for
+every further face $g : \Delta^k\hookrightarrow\Delta^m$.
+\end{definition}
+\textbf{Lean.}  \texttt{structure LiftBoundary ($\pi$ : SemiMap T Z) \{n\} ($\sigma$ : Z.cell n)} with
+fields \texttt{part}, \texttt{part\_app} and \texttt{part\_face} exactly as above (the dimension bound is
+\texttt{h : m+1 $\le$ n}, i.e.\ $m<n$).  The restriction of boundary data to a face
+(\texttt{LiftBoundary.facePart}, with \texttt{facePart\_app}, \texttt{facePart\_face}) and the induced
+boundary data on \texttt{T.face $\tau$ f hf} for an $n$-simplex $\tau$ (\texttt{LiftBoundary.face}) are
+proved; the transitivity \texttt{h' $\le$ n} used in \texttt{face} is the chain
+\texttt{Nat.le\_trans h' (Nat.le\_of\_succ\_le h)}.
+\begin{proposition}[boundaryLifting; Prop.~7.5.5 in extension form]
+$\pi$ has the \emph{boundary lifting property} if for every $n\ge 0$, every $\sigma\in Z_n$ and
+every boundary data $b$ over $\partial\Delta^n$, there is $\tau\in T_n$ with $\pi(\tau)=\sigma$ and
+$\tau|_f = b.\mathrm{part}(f)$ for all faces $f$ of $\Delta^n$.
+\end{proposition}
+\textbf{Lean.}  \texttt{def boundaryLifting ($\pi$ : SemiMap T Z) : Prop := $\forall$ n $\sigma$ b, $\exists$ $\tau$ : T.cell n, $\pi$.app n $\tau$ = $\sigma$ $\wedge$ $\forall$ m h f hf, T.face $\tau$ f hf = b.part m h f hf}.
+This is the first sentence of the proof of Prop.~7.5.5 (p.~63): ``It is equivalent to show that
+given any $f : \Delta^n\to Z_\bullet$ along with data (ii)--(vi) over $\partial\Delta^n$, the data
+can be extended over $\Delta^n$.''  The equivalence with the literal form of Prop.~7.5.5 is
+recorded in \S5.  The locked target of the card is
+\texttt{boundaryLifting $\pi$ $\leftrightarrow$ $\forall$ n $\sigma$ b, $\exists$ $\tau$, $\pi$.app n $\tau$ = $\sigma$ $\wedge$ $\forall$ m h f hf, T.face $\tau$ f hf = b.part m h f hf},
+proved by \texttt{Iff.rfl}.  Note that $n=0$ is included (as in the paper, ``for all $n\ge 0$''):
+$\partial\Delta^0=\varnothing$, \texttt{LiftBoundary} has no parts, and \texttt{boundaryLifting}
+specialises to surjectivity of $\pi_0$.
+
+\section{Elementary stability statements (Rem.~7.5.4)}
+\begin{remark}[Rem.~7.5.4, Resolution commutes with pullback]
+For a map $f : Y_\bullet\to Z_\bullet$ there is a canonical fiber diagram of resolutions
+\begin{center}
+$\begin{array}{ccc}
+\widetilde Y_\bullet & \longrightarrow & \widetilde Z_\bullet \\[2pt]
+\big\downarrow & & \big\downarrow{}_{\pi} \\[2pt]
+Y_\bullet & \underset{f}{\longrightarrow} & Z_\bullet
+\end{array}$ \qquad (7.5.2),
+\end{center}
+i.e.\ the resolution of the pullback is the pullback of the resolution.
+\end{remark}
+\textbf{Lean.}  At the level of semisimplicial sets the fiber product of the diagram is
+\texttt{SemiBase.fiberProduct f $\pi$ : SemiBase} whose $n$-simplices are the pairs
+\texttt{$\langle\tau, y\rangle$ : T.cell n $\times$ Y.cell n} with \texttt{f.app n y = $\pi$.app n $\tau$}
+(a \texttt{Subtype}); faces are taken componentwise, and the defining equation is preserved by
+\texttt{SemiMap.comm} for $f$ and $\pi$ (\texttt{face\_id}, \texttt{face\_comp} by the semisimplicial
+identities of $T$ and $Y$).  The two projections are \texttt{SemiMap.fiberFst f $\pi$} and
+\texttt{SemiMap.fiberSnd f $\pi$}, and the square commutes:
+\texttt{theorem SemiMap.fiberSquare f $\pi$ : f.comp (fiberSnd f $\pi$) = $\pi$.comp (fiberFst f $\pi$)}
+(both composites send $\langle\tau,y\rangle$ to the common value $f(y)=\pi(\tau)$; \texttt{rfl}-level).
+The content of (7.5.2) for this card is the following \emph{statement}, recorded as a
+\texttt{Prop}-valued definition whose proof is left to the \texttt{Impl} cards:
+\texttt{def boundaryLifting\_pullback (f : SemiMap Y Z) ($\pi$ : SemiMap T Z) : Prop :=
+boundaryLifting $\pi$ $\to$ boundaryLifting (SemiMap.fiberSnd f $\pi$)}.
+Given boundary data $b$ over $\partial\Delta^n$ in the fiber product for the simplex
+$\langle\tau_0,y\rangle$ (so $\sigma = f(y) = \pi(\tau_0)$), one applies $\pi$ to the composite boundary
+data in $T$ to obtain $\tau$ with $\pi(\tau)=\sigma$ and the prescribed faces; then
+$\langle\tau,y\rangle$ is the lift.  Together with identity and composition,
+\begin{center}
+\texttt{def boundaryLifting\_id : Prop := boundaryLifting (SemiMap.id T)},\quad
+\texttt{def boundaryLifting\_comp ($\pi$ : SemiMap T Z) ($\chi$ : SemiMap Z W) : Prop :=
+boundaryLifting $\pi$ $\to$ boundaryLifting $\chi$ $\to$ boundaryLifting ($\chi$.comp $\pi$)},
+\end{center}
+these are the closure properties of trivial Kan fibrations under identity, composition and
+pullback.  The identification of the fiber product with the resolution $\widetilde Y_\bullet$
+constructed from the pulled-back atlas $f^*A$ and orientations $f^*\omega$ (the data (ii)--(vi) of
+Def.~7.5.3) is \emph{not} asserted here: it belongs to the chain-system/choose-resolution cards
+(FA06-A and the parent FA06), which re-export this file.
+
+\section{The literal form (7.5.3) of Prop.~7.5.5: $\partial\Delta^n\hookrightarrow\Delta^n$}
+\begin{definition}[$\Delta^n$, $\partial\Delta^n$]
+The semisimplicial $n$-simplex $\Delta^n$ has as $m$-simplices the strictly monotone maps
+$\{0<\dots<m\}\to\{0<\dots<n\}$, with faces given by precomposition.  The boundary
+$\partial\Delta^n$ is the semisimplicial subset of simplices of dimension $m<n$.
+\end{definition}
+\textbf{Lean.}  \texttt{SemiBase.stdSimplex n} (\texttt{cell m := \{f : Fin (m+1) $\to$ Fin (n+1) // StrictMono f\}},
+faces \texttt{$\langle\sigma$.$\circ$ g, $\sigma$.comp hg$\rangle$}) and \texttt{SemiBase.stdBoundary n}
+(\texttt{cell m := \{f // StrictMono f $\wedge$ m+1 $\le$ n\}}); the auxiliary
+\texttt{strictMono\_fin\_le : StrictMono (g : Fin (k+1) $\to$ Fin (m+1)) $\to$ k $\le$ m} (a strictly monotone
+map is injective, so $k+1\le m+1$ by \texttt{Fintype.card\_le\_of\_embedding}) shows that
+$\partial\Delta^n$ is closed under faces.  \texttt{SemiMap.boundaryIncl n : SemiMap (stdBoundary n) (stdSimplex n)}
+is the boundary inclusion $\partial\Delta^n\hookrightarrow\Delta^n$, and
+\texttt{SemiMap.fromCell ($\sigma$ : Z.cell n) : SemiMap (stdSimplex n) Z} is the map $f : \Delta^n\to Z_\bullet$
+of Def.~7.5.3(i) determined by $\sigma$ (its faces are \texttt{Z.face $\sigma$ f.1 f.2}, by
+\texttt{Z.face\_comp}).
+\begin{proposition}[boundaryRLP; Prop.~7.5.5, (7.5.3)]
+$\pi$ has the right lifting property with respect to the boundary inclusions: for every $n\ge 0$,
+every commuting solid diagram
+\begin{center}
+$\begin{array}{ccc}
+\partial\Delta^n & \overset{h}{\longrightarrow} & T_\bullet \\[2pt]
+\big\downarrow & \underset{H}{\dashleftarrow} & \big\downarrow{}_{\pi} \\[2pt]
+\Delta^n & \underset{\sigma}{\longrightarrow} & Z_\bullet
+\end{array}$ \qquad (7.5.3)
+\end{center}
+admits a dashed arrow $H : \Delta^n\to T_\bullet$ making both triangles commute.
+\end{proposition}
+\textbf{Lean.}
+\texttt{def boundaryRLP ($\pi$ : SemiMap T Z) : Prop := $\forall$ n ($\sigma$ : Z.cell n) (h : SemiMap (stdBoundary n) T),
+$\pi$.comp h = (fromCell $\sigma$).comp (boundaryIncl n) $\to$
+$\exists$ H : SemiMap (stdSimplex n) T, $\pi$.comp H = fromCell $\sigma$ $\wedge$ H.comp (boundaryIncl n) = h}.
+The upper triangle is the equality of maps $\partial\Delta^n\to Z_\bullet$, the lower one the
+equality of maps $\partial\Delta^n\to T_\bullet$.  The equivalence of the two formulations is
+recorded as
+\texttt{def boundaryLifting\_iff\_RLP ($\pi$ : SemiMap T Z) : Prop := boundaryLifting $\pi$ $\leftrightarrow$ boundaryRLP $\pi$}
+(proof left to the \texttt{Impl} cards: boundary data \texttt{b : LiftBoundary $\pi$ $\sigma$} are
+exactly the maps $h : \partial\Delta^n\to T_\bullet$ over $\sigma|_{\partial\Delta^n}$, by
+\texttt{part\_app}/\texttt{part\_face} and \texttt{SemiMap.comm}, and the lift $\tau$ is the map
+$H = $ \texttt{fromCell $\tau$} up to \texttt{SemiMap.ext}).
+
+\section{Dictionary and remarks}
+\begin{center}
+\begin{tabular}{ll}
+paper & Lean \\
+\hline
+map $T_\bullet\to Z_\bullet$ (Def.~7.5.3(i), Rem.~7.5.4) & \texttt{SemiMap}, \texttt{SemiMap.ofHom}/\texttt{toHom} \\
+identity, composition & \texttt{SemiMap.id}, \texttt{SemiMap.comp}, \texttt{SemiMap.ofHom\_id}, \texttt{SemiMap.ofHom\_comp} \\
+data (ii)--(vi) over $\partial\Delta^n$ for $f=\sigma$ & \texttt{LiftBoundary $\pi$ $\sigma$} (\texttt{part}, \texttt{part\_app}, \texttt{part\_face}) \\
+restriction to a face & \texttt{LiftBoundary.facePart}, \texttt{LiftBoundary.face} \\
+Prop.~7.5.5 (extension form, p.~63) & \texttt{boundaryLifting $\pi$} (locked target: \texttt{Iff.rfl}) \\
+Rem.~7.5.4, (7.5.2) & \texttt{SemiBase.fiberProduct}, \texttt{fiberFst}, \texttt{fiberSnd}, \texttt{fiberSquare}, \texttt{boundaryLifting\_pullback} \\
+closure under $\mathrm{id}$, composition & \texttt{boundaryLifting\_id}, \texttt{boundaryLifting\_comp} \\
+$\Delta^n$, $\partial\Delta^n$, $\partial\Delta^n\hookrightarrow\Delta^n$ & \texttt{stdSimplex n}, \texttt{stdBoundary n}, \texttt{boundaryIncl n} \\
+$f : \Delta^n\to Z_\bullet$ & \texttt{fromCell $\sigma$} \\
+Prop.~7.5.5, (7.5.3) & \texttt{boundaryRLP $\pi$}, \texttt{boundaryLifting\_iff\_RLP $\pi$}
+\end{tabular}
+\end{center}
+All statements are \texttt{Prop}-valued definitions with the hypotheses visible in the type; none of
+them is asserted unconditionally, and the file contains no \texttt{sorry}, \texttt{axiom} or other
+forbidden constructs.  The proofs of \texttt{boundaryLifting\_id}, \texttt{boundaryLifting\_comp},
+\texttt{boundaryLifting\_pullback} and \texttt{boundaryLifting\_iff\_RLP} are elementary from the
+definitions and are left to the \texttt{Impl} cards; the substance of Prop.~7.5.5 (the existence of the
+resolution and of the lift, pp.~63--65) is handled by the parent card FA06 and its descendants.
+
+\end{document}
