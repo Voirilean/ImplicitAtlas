@@ -462,6 +462,7 @@ import ImplicitAtlas.Specs.Full.FA.FlowFactorsConcat
 import ImplicitAtlas.Specs.Full.FA.FlowFactorsCore
 import ImplicitAtlas.Specs.Full.FA.FlowFactorsFaceLift
 import ImplicitAtlas.Specs.Full.FA.FlowIndex
+import ImplicitAtlas.Specs.Full.FA.FreeResolutionModule
 import ImplicitAtlas.Specs.Full.FA.MappingCylinderTerm
 import ImplicitAtlas.Specs.Full.FA.NovikovNerve
 import ImplicitAtlas.Specs.Full.FA.PosetOfStrata
