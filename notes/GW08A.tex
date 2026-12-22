@@ -1,0 +1,241 @@
+% GW08A · Pardon, "Implicit atlas with boundary", §9.1–9.3 (pp. 94–100): Definition 9.3.1.
+% Notes for the GW08A card (child A of GW08; file `src/ImplicitAtlas/Specs/Full/GW/GWClass.lean`).
+% Every field of `GWClassData` and every quantifier of `GWClassStatement` is listed with its paper
+% location so that the expansion card XP03 (WT.GWFull, 9.3.1–2: "对实际稳定映射图册、定向和虚类进行
+% 稳定化与评价推前并比较参数端点") can unfold the statement and check it against the text.
+% Page numbers follow the published pagination (§9 starts on p. 94; (9.2.4) is on p. 96; Thm. 9.2.10
+% and Def. 9.3.1 are on p. 98; Lemma 9.3.2 on p. 99).
+\section*{GW08A: Definition 9.3.1 — the Gromov--Witten class as a pushforward}
+
+\subsection*{Setting (§9 p.~94; §9.1 Def.~9.1.1/9.1.3 pp.~94–95; §9.2 pp.~95–98)}
+\begin{itemize}
+\item $(X,\omega)$ closed symplectic, modelled on the Banach space $E$: `ChartedSpace E X`,
+  `{M : ClosedSymplectic E X}` (GW01 `TameGeometry`).  $X$ is compact Hausdorff:
+  `[CompactSpace X] [T2Space X]` are hypotheses of `GWClassStatement` (Pardon: closed manifold).
+\item $J$ a smooth $\omega$-tame almost complex structure (§9.1 first line): `J : TameJ M`.
+\item $\beta\in H_2(X;\mathbb Z)$: `β : H₂ X`; $g,n\ge0$: `g n : ℕ` (Def.~9.3.1 "Fix nonnegative
+  integers $g$ and $n$"); $c=\langle c_1(X),\beta\rangle\in\mathbb Z$: `c : ℤ` (GW01
+  `FirstChernNumber J β c`, imposed at the GW08C level).
+\item $\bar M_{g,n}$: compact complex analytic orbifold (Def.~9.1.1), hence compact Hausdorff:
+  `Dm` with `[TopologicalSpace Dm] [CompactSpace Dm] [T2Space Dm]`, and `pt : DM.StableMarked g n → Dm`
+  is the coarse point of the stable curve $[C]$ (GW01/GW02/DM cards; `StableMarked g n` is the
+  isomorphism class of a stable nodal curve of type $(g,n)$ with its markings $l:\{1,\dots,n\}\to C$).
+\item $\bar M^{\beta}_{g,n}(X)$: stable $J$-holomorphic maps with $u_*[C]=\beta$ (Def.~9.1.3), endowed
+  with the Gromov topology, compact Hausdorff: `StableMapSpace J β g n` with the topology
+  `t : TopologicalSpace (StableMapSpace J β g n)` (GW02 `StableMapTopologyStatement` presents $t$).
+\item The implicit atlas $\mathcal A^{GW}$ (§9.2: Def.~9.2.1 thickening data, Def.~9.2.3/9.2.4
+  $I$-thickened maps, Prop.~9.2.6 regularity, Thm.~9.2.10 "$\mathcal A^{GW}$ is an implicit atlas on
+  $\bar M^{\beta}_{g,n}(X)$"): `atlas : ThickeningAtlas` (GW02/GW03) and a family
+  `data : Idx → ThickeningDatum g n atlas J` assembling into `gwAtlas data β … : GA.Atlas … d`
+  (GW06 `Impl.Full.GW.AtlasCoverage.Atlas`, re-exported through `Specs.Full.GW.AtlasCoverage`).
+\item `D : GraphMetrics X` (GW04): the Sobolev norms/graph metrics used to state the Gromov topology
+  and the regularity package; no paper content of its own (footnote~34 of §9.2, Appendix~B).
+\end{itemize}
+
+\subsection*{The tautological map on representatives (Def.~9.3.1, p.~98)}
+\begin{itemize}
+\item Paper: $[\bar M^{\beta}_{g,n}(X)]^{vir}$ is pushed forward under the tautological map
+  $\bar M^{\beta}_{g,n}(X)\to\bar M_{g,n}\times X^n$, $[C,u]\mapsto([C],(u(l_1),\dots,u(l_n)))$.
+\item `tautological {C X D : Type} {n : ℕ} (st : D) (l : Fin n → C) (u : C → X) : D × (Fin n → X) :=
+  (st, fun i => u (l i))` — the shape of the map on a representative: `st` is the coarse point of
+  the marked curve, `l : Fin n → C` the markings (Def.~9.1.1 "$l:\{1,\dots,n\}\to C$ injective"),
+  `u : C → X` the map.  Target (locked): `tautological st l u = (st, fun i => u (l i)) := rfl`.
+\item `tautologicalMap (coarse : StableMapSpace J β g n → Dm) x := (coarse x, fun i => stableEvaluation i x)`
+  — the map on the moduli space itself: first component the coarse point, second the evaluations
+  $u_x(l_i)$ (GW02 `stableEvaluation`, Impl/StableMaps).  `tautologicalMap_classOf`: on the class of
+  `a : StableMap J β g n` this is `tautological (coarse a.classOf) a.domain.mark a.u` (`rfl`).
+\item `TautologicalMapStatement J β g n t Dm pt : Prop := ∃ coarse : StableMapSpace J β g n → Dm,
+  (∀ a : StableMap J β g n, ∃ s : DM.Stabilization (g := g) (n := n) (r := 0) a.domain,
+  coarse a.classOf = pt s.target) ∧ @Continuous _ _ t _ (tautologicalMap coarse)`.
+  Quantifiers: $\exists$ the "forget $u$, stabilise the domain" map `coarse` ($[C]\in\bar M_{g,n}$ is the
+  stabilisation of the possibly unstable domain $(C,l)$ — DM `Stabilization` with $r=0$ auxiliary
+  markings, `s.target : StableMarked g n`, composed with `pt`); $\forall$ representatives `a` such a
+  stabilisation exists (DM stabilisation theorem, §9.1); and the tautological map is
+  \emph{continuous for the Gromov topology} `t` (Def.~9.1.3) into `Dm × (Fin n → X) = \bar M_{g,n}\times X^n$.
+  This is the "stabilisation $\times$ evaluation" pushforward of the scope note (WT.GWFull).
+\end{itemize}
+
+\subsection*{The degree (9.2.4), p.~96: `gwDegree`}
+\begin{itemize}
+\item Paper: $\mathrm{vdim}\,\bar M^{\beta}_{g,n}(X):=\dim\bar M_{g,n}+(1-g)\dim X+2\langle c_1(X),\beta\rangle$.
+\item `gwDegree (g n realDimX : ℕ) (c : ℤ) : ℤ := virtualDimension g n realDimX c` (locked target: `rfl`),
+  where the mainline `virtualDimension` (GW Vertical module, reached via `Specs.Full.GW.AtlasCoverage`) is
+  $(6g-6+2n)+(1-g)\,\mathrm{realDimX}+2c$: $\dim\bar M_{g,n}=3g-3+n$ is the complex dimension, so
+  $6g-6+2n$ is the real dimension of $\bar M_{g,n}$ (the implicit atlas lives on real thickenings);
+  `realDimX := Module.finrank ℝ E` is $\dim_{\mathbb R}X$; $c=\langle c_1(X),\beta\rangle$.
+  Target (locked): `gwDegree g n realDimX c = virtualDimension g n realDimX c := rfl`.
+\item The degree enters `GWClassStatement` through `hA : AtlasLaws … (gwDegree g n (Module.finrank ℝ E) c)`:
+  the assembled atlas `gwAtlas` has virtual dimension (9.2.4), which is the degree of the class (9.3.1).
+\end{itemize}
+
+\subsection*{Homology classes as functionals; pushforward (Def.~9.3.1): `pushedFunctional`, `gwClass`}
+\begin{itemize}
+\item Paper: $[\bar M^{\beta}_{g,n}(X)]^{vir}\in\check H^\bullet(\bar M^{\beta}_{g,n}(X);\mathbb Q)^\vee$
+  and $\mathrm{GW}^{\beta}_{g,n}(X)\in H_\bullet(\bar M_{g,n}\times X^n;\mathbb Q)$ is its pushforward.
+  Pardon writes the virtual class as a functional on rational \v Cech cohomology; a rational homology
+  class is represented by the functional it defines on rational \v Cech cohomology.  The pushforward
+  of a homology class along a continuous map $\tau$ is the transpose of the pullback
+  $\tau^*:\check H^\bullet(Y)\to\check H^\bullet(M)$: $\mathrm{GW}(\eta)=[M]^{vir}(\tau^*\eta)$.
+\item `pushedFunctional {M Y} [TopologicalSpace M/Y] [CompactSpace M/Y] [T2Space M/Y] {q : ℤ}
+  (F : KPresheaf M) (G : KPresheaf Y) (pull : CechH G q →ₗ[ℚ] CechH F q) (vfc : CechH F q →ₗ[ℚ] ℚ)
+  (η : CechH G q) : ℚ := vfc (pull η)`.  Quantifiers: compact Hausdorff source and target
+  (Def.~9.1.3 compact Hausdorff; $\bar M_{g,n}\times X^n$ compact), `F`/`G` rational $K$-presheaves
+  (`Specs.CechCohomology`, `KPresheaf`, `CechH` — mainline, no instance added), `q` the (virtual)
+  degree, `pull` the pullback, `vfc` the virtual class functional, `η` a cohomology class of the target.
+  Locked target: `pushedFunctional (q := q) F G pull vfc η = vfc (pull η) := rfl`.
+\item `gwClass {Y} [Top] [Compact] [T2] {q} {W} [AddCommGroup W] [Module ℚ W] (G : KPresheaf Y)
+  (pull : CechH G q →ₗ[ℚ] W) (vfc : W →ₗ[ℚ] ℚ) : CechH G q →ₗ[ℚ] ℚ := LinearMap.comp vfc pull` —
+  the same formula as a linear map, with the virtual class carried by a general rational vector space
+  `W` (e.g. the virtual \v Cech cohomology `HA.compactCechH (VA.orientationComplex O A.boundary) d`).
+  `gwClass_apply : gwClass G pull vfc η = vfc (pull η)` (`rfl`, locked target) and
+  `pushedFunctional_eq_gwClass : pushedFunctional (q := q) F G pull vfc η = gwClass G pull vfc η`.
+\item Laws (section `Laws`): `gwClass_add`, `gwClass_smul`, `gwClass_zero` (linearity in $\eta$ — the
+  class is a homology class, i.e. a linear functional), `gwClass_smul_vfc` (scaling the virtual class
+  scales the class: linearity of $\tau_*$), `gwClass_comp` (functoriality along composites of linear
+  maps), `gwClass_zero_vfc`, `gwClass_zero_pull`.  These are algebraic identities, no paper content.
+\end{itemize}
+
+\subsection*{The constant rational presheaf: `constKPresheaf`}
+\begin{itemize}
+\item `constKPresheaf (Y) : KPresheaf Y` — the complex with $\mathbb Q$ in degree zero and identity
+  restrictions; `CechH (constKPresheaf Y) q` is the rational \v Cech cohomology $\check H^q(Y;\mathbb Q)$
+  (HA05 comparison, Pardon A.5.4), the home of the cohomology classes paired with
+  $\mathrm{GW}^{\beta}_{g,n}(X)$.  It is a plain definition (not an instance), used through the field
+  `hG : G = constKPresheaf Y` of `GWClassData`.
+\end{itemize}
+
+\subsection*{The Def.~9.3.1 package for one atlas (pp.~98–99): `structure GWClassData`, `GWClassDataAt`}
+`GWClassData {X} [Top] [Compact] [T2] {ι} [DecidableEq ι] {d : ℤ} (A : GA.Atlas X ι d) (Y) [Top] [Compact] [T2]`
+— here `X` is the space carrying the atlas (instantiated as the moduli space $\bar M^{\beta}_{g,n}(X)$
+with its compact Hausdorff chart topology), `d` its virtual dimension, `Y` the target of the
+tautological map (instantiated as `Dm × (Fin n → X)`).  Fields, each with its source:
+\begin{itemize}
+\item `hO : GA.UnitsAt A.lab ℚ` — the labels of the atlas over $\mathbb Q$ (coefficients of the
+  orientation system and of the virtual class are rational: $\check H^\bullet(\cdot;\mathbb Q)^\vee$).
+\item `O : GA.OrientationSystem X ℚ` — the virtual orientation sheaf (local system) induced by $A$
+  (§5.1, Prop.~9.2.6 "the virtual orientation sheaf induced by $\mathcal A^{GW}$").
+\item `e : GA.ChartIdentification A ℚ O`, `he : GA.CompatibleIdentification A ℚ O e` — the chart
+  identifications of the orientation system, compatible under the atlas transitions (Thm.~9.2.9, the
+  orientation systems of the thickenings glue canonically; Appendix~B).
+\item `orient : GA.IsOrientation A ℚ O` — "is canonically trivialised" (Prop.~9.2.6): the orientation
+  exists, i.e. the local system is trivialised (GW06 AN `IsOrientation`).
+\item `v : HA.compactCechH (VA.orientationComplex O A.boundary) d →ₗ[ℚ] ℚ` and
+  `vfc : VA.IsVFCWith A ℚ hO O e v` — the virtual fundamental class
+  $[\bar M^{\beta}_{g,n}(X)]^{vir}\in\check H^\bullet(\bar M^{\beta}_{g,n}(X);\mathbb Q)^\vee$ of
+  Def.~5.1.1 as a functional (Thm.~9.2.10 through VA: `IsVFCWith` is VA's virtual-cycle statement
+  "the functional `v` is the virtual class of the atlas", §5.2).
+\item `G : KPresheaf Y`, `hG : G = constKPresheaf Y` — the constant rational presheaf of the target
+  $Y=\bar M_{g,n}\times X^n$ (so that `CechH G d` $=\check H^d(Y;\mathbb Q)$).
+\item `pull : CechH G d →ₗ[ℚ] HA.compactCechH (VA.orientationComplex O A.boundary) d` — the pullback
+  $\tau^*$ on rational \v Cech cohomology induced by the tautological map (Pardon App.~A.5, canonical
+  comparison A.5.4), through which the virtual class is pushed forward to a class on $Y$.  The
+  Gromov--Witten class of (9.3.1) is `gwClass φ.G φ.pull φ.v : CechH φ.G (gwDegree …) →ₗ[ℚ] ℚ`.
+\end{itemize}
+`GWClassDataAt atlas J β g n c data hs h hst hb hf hA hcompact hc Y : Type 1 :=
+GWClassData (gwAtlas data β hs h hst hb hf _ hA hc hcompact) Y` — the same package for the atlas
+`gwAtlas` assembled from the family `data` (GW06/GW07), with the compact Hausdorff structure on the
+atlas space supplied by `chartTop data β hs τ ∅`, `hcompact` and `h.t2 ∅` (local `letI`, no new
+instance).  Locked target: the `Type 1` definition typechecks with exactly these arguments.
+
+\subsection*{The statement `GWClassStatement` — every quantifier}
+`GWClassStatement (atlas : ThickeningAtlas) (J : TameJ M) (β : H₂ X) (g n : ℕ) (D : GraphMetrics X) (c : ℤ)
+(Dm : Type) [TopologicalSpace Dm] [CompactSpace Dm] [T2Space Dm] [CompactSpace X] [T2Space X]
+(pt : DM.StableMarked g n → Dm) (t : TopologicalSpace (StableMapSpace J β g n)) : Prop` is
+\[
+\forall\,Idx\,[\mathrm{DecidableEq}]\;\forall\,data,\;\forall\,\tau,\;(\forall I,\ \mathrm{TopologyFor}\ D\ (\tau I))\to
+\mathrm{RegularityPackage}\to\forall\,hs\,h\,hst\,hb\,hf\,hA\,hcompact\,hc,\;
+\exists\,\varphi:\mathrm{GWClassDataAt}\ \dots\ (Dm\times(\mathrm{Fin}\,n\to X)),\;
+\mathrm{TautologicalMapStatement}\ J\,\beta\,g\,n\,t\,Dm\,pt .
+\]
+\begin{enumerate}
+\item $\forall\,Idx : \mathrm{Type}$ with `DecidableEq` — the index set $\mathcal A^{GW}$ of thickening
+  data (Def.~9.2.1); finite subsets $I\subseteq\mathcal A^{GW}$ are `I : Finset Idx` (Def.~9.2.3–9.2.4).
+\item $\forall\,data : Idx\to\mathrm{ThickeningDatum}\ g\,n\,atlas\,J$ — the thickening datum
+  $\alpha=(D_\alpha,r_\alpha,\Gamma_\alpha,M_\alpha,E_\alpha,\lambda_\alpha)$ attached to each index
+  (Def.~9.2.1 (i)–(vi); GW02/GW03).
+\item $\forall\,\tau : \forall I,\ \mathrm{TopologicalSpace}\ (\mathrm{GWSpace}\ data\,\beta\,I)$ — the
+  topology on $\bar M^{\beta}_{g,n}(X)_I$ for every finite $I$ (Def.~9.2.4: Gromov topology on $(u,\varphi_\alpha)$,
+  obvious topology on $e_\alpha$).
+\item $(\forall I,\ \mathrm{TopologyFor}\ D\ (\tau I))$ — each $\tau I$ is the Gromov topology built from
+  the graph metrics `D` (GW04/GW05; footnote~34).
+\item $\mathrm{Vertical.RegularityPackage}\ data\,\beta\,D$ — the regularity/transversality package
+  (Prop.~9.2.6 formal regularity implies topological regularity; proof in Appendix~B; GW05).
+\item $\forall\,hs : \forall I,\ \mathrm{Small}.\{0\}\ (\mathrm{GWSpace}\ data\,\beta\,I)$ — universe
+  bookkeeping only (no paper content).
+\item $\forall\,h : \mathrm{ChartLaws}\ data\,\beta\,hs\,\tau$ — the atlas laws of the charts
+  (Def.~9.2.4: the maps $s_\alpha:\bar M(X)_I\to E_\alpha$, the $\Gamma_I$-action, the transition
+  footprints $\psi_{IJ}$; GW06).
+\item $\forall\,hst : \mathrm{ForgetStableStatement}$, $hb : \mathrm{ForgetBijection}\ hst$ —
+  forgetting thickenings $\bar M^{\beta}_{g,n}(X)_J\to\bar M^{\beta}_{g,n}(X)_I$ and
+  $\bar M^{\beta}_{g,n}(X)=\bar M^{\beta}_{g,n}(X)_\emptyset$ (Def.~9.2.4 "It is clear by definition";
+  GW03).
+\item $\forall\,hf : \mathrm{FootLaws}$ — the laws of the footprints (GW06/GW07 `AtlasCoverage`).
+\item $\forall\,hA : \mathrm{AtlasLaws}\ \dots\ (\mathrm{gwFootprints}\ \dots)\ (\mathrm{gwDegree}\ g\,n\,
+  (\mathrm{finrank}\ \mathbb R\,E)\ c)$ — the implicit-atlas axioms with virtual dimension (9.2.4):
+  compatibility of footprints, openness of the regular parts (Prop.~9.2.6(i)), existence of lifts with
+  the local projections (9.2.5) (Prop.~9.2.6(ii)) and freeness of $\Gamma_{J\setminus I}$ on regular
+  points (text before Prop.~9.2.6).
+\item $\forall\,hcompact : \mathrm{CompactSpace}\ (\mathrm{chartTop}\ \dots\ \emptyset)$ —
+  compactness of $\bar M^{\beta}_{g,n}(X)$ (Def.~9.1.3 compact Hausdorff, Gromov compactness).
+\item $\forall\,hc : \mathrm{Covering}\ data\,\beta\,hst$ — the covering axiom (9.2.6): the regular
+  zeros of all finite thickenings cover the moduli space (GW06).
+\item Conclusion $\exists\,\varphi : \mathrm{GWClassDataAt}\ \dots\ (Dm\times(\mathrm{Fin}\,n\to X))$ —
+  the implicit atlas of Thm.~9.2.10 (assembled from `data` by `gwAtlas`, virtual dimension (9.2.4))
+  carries the data of Def.~9.3.1: orientation data of Prop.~9.2.6/Thm.~9.2.9, the virtual class of
+  Thm.~9.2.10 through VA, the constant rational presheaf of $\bar M_{g,n}\times X^n$ and the pullback
+  along the tautological map.  The existential of the paper is kept ($\exists$, nothing is assumed to
+  exist as a hypothesis).
+\item and $\mathrm{TautologicalMapStatement}\ J\,\beta\,g\,n\,t\,Dm\,pt$ — the tautological map is
+  defined (coarse point $=$ stabilisation of the domain) and continuous for the Gromov topology `t`.
+\end{enumerate}
+Locked target: `example … : Prop := GWClassStatement atlas J β g n D c Dm pt t`.
+
+\subsection*{Alignment remarks (for XP03 and the later GW cards)}
+\begin{itemize}
+\item \textbf{Stable range.} Def.~9.3.1 fixes $g,n$ with $2g+n>2$.  `GWClassStatement` is uniform in
+  $g,n,c$; the stable range `DM.stableRange g n` and $c=\langle c_1(X),\beta\rangle$
+  (`FirstChernNumber J β c`) are imposed where the statement is consumed, in GW08C
+  `GromovWittenStatement.lean` (`.gwClass : stableRange → FirstChernNumber … → PresentsGromov … →
+  GWClassStatement …`).  The GW08A target therefore has no `stableRange` hypothesis; nothing is lost
+  because `GWClassStatement` is only used in the stable range.
+\item \textbf{Compact/Hausdorff.} "compact Hausdorff" (Def.~9.1.3) and the closedness of $X$ are the
+  hypotheses `[CompactSpace …] [T2Space …]` and `hcompact`/`h.t2 ∅`; the paper's Gromov compactness
+  theorem is not re-proved here (it is GW02's `StableMapTopologyStatement`/later content).
+\item \textbf{"Canonically trivialised"} (Prop.~9.2.6) is read as the existence of the orientation
+  (`orient : GA.IsOrientation A ℚ O`) together with the compatible chart identifications of
+  Thm.~9.2.9 (`e`, `he`); the canonicity itself is the gluing statement of GW06/VA and is not
+  asserted here (no stronger "canonical" claim than the paper's construction).
+\item \textbf{Specific atlas vs.\ uniform statement.} The paper defines the class for the atlas
+  $\mathcal A^{GW}$ of Thm.~9.2.10.  The Lean statement is uniform over every family `data` of
+  thickening data satisfying the GW03–GW07 laws (the content of Thm.~9.2.10 is exactly that such a
+  family assembles into an implicit atlas `gwAtlas`, and $\mathcal A^{GW}$ is one such family); the
+  existential over the Def.~9.3.1 data is relative to that atlas.  This is the same generic reading
+  used for `AtlasTheorem` in GW06/GW08C and for VA.
+\item \textbf{What `GWClassStatement` does and does not pin down.} It asserts existence of the whole
+  Def.~9.3.1 package (orientation data, the virtual class functional `v` with `VA.IsVFCWith`, the
+  constant presheaf `G`, a linear `pull`) and continuity of the tautological map.  It does not
+  itself assert that the field `φ.pull` equals the \v Cech pullback induced by `tautologicalMap coarse`;
+  the docstring records this as the intended reading.  XP03 should construct `pull` as the actual
+  pullback (HA05 comparison + `Continuous` pullback along `tautologicalMap coarse`, through the VA
+  identification of the virtual \v Cech cohomology with `CechH` of the moduli space), so that
+  `gwClass φ.G φ.pull φ.v` is the pushforward of (9.3.1).  If a pinned-down version is wanted, an
+  extra conjunct can be added to `GWClassStatement` later without touching the GW08A target (the
+  target only uses it as a `Prop` with this signature) — this is left to the lead's decision and is
+  not done in this card (the draft is kept byte-identical to the SPLIT_TYPECHECK stub).
+\item \textbf{Degree convention.} (9.2.4) with $\dim\bar M_{g,n}$ the real dimension $6g-6+2n$:
+  `virtualDimension`; the class `gwClass φ.G φ.pull φ.v` pairs with `CechH φ.G d`, $d=\mathrm{gwDegree}$,
+  i.e. is a degree-$d$ rational homology class of $\bar M_{g,n}\times X^n$ as in (9.3.1).
+\item \textbf{For GW08B/GW08C.} `JPathDataConclusion` (GW08C) uses the projections `φ.v`, `φ.G`
+  (identified with `constKPresheaf` by `φ.hG`), `φ.pull` of a `φ : GWClassDataAt …`; the end classes
+  $v_0,v_1$ are `φ₀.v`, `φ₁.v` (Lemma~9.3.2).  `GromovWitten.lean` re-exports this file, so the
+  locked GW08 names `tautological` and `pushedFunctional` are visible through `Specs.Full.GW.GromovWitten`.
+\end{itemize}
+
+\subsection*{Checks performed (session 8db64194)}
+`check --kind SOURCE` PASSED; `check --kind LEAN --path src/ImplicitAtlas/Specs/Full/GW/GWClass.lean`
+PASSED (job e4d580c1, Lean v4.16.0, no diagnostic line in this file); `check --kind CHECK` and
+`finish` compile the locked target `src/Targets/GW08A.lean` (six `rfl`/`Type 1`/`Prop` examples)
+against this file.  No `sorry`/`admit`/`axiom`/`native_decide`/`implemented_by`/`unsafe`, no
+`import Targets`, no existing Spec/Target modified, no new instance (the only `letI` are local to
+`GWClassDataAt`).  The file is byte-identical to the stub that passed the GW08 `SPLIT_TYPECHECK` on
+2026-12-23; no API drift was observed, so no modification was needed.
