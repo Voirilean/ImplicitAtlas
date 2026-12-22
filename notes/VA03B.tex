@@ -1,0 +1,58 @@
+\section*{VA03B：自由性与换系数（Pardon 定义 4.2.7 末段）}
+
+出处：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, pp.~34--37, (4.2.3)--(4.2.14) 及定义 4.2.7 末段。
+路线对齐 \texttt{docs/shared/notes/pardon-full-scope.md}。
+
+模块：\texttt{ImplicitAtlas.Specs.Full.VA.VirtualScalars}，
+辅助证明 \texttt{ImplicitAtlas.Impl.Full.VA.VirtualScalars.ChainCoeff}。
+
+\subsection*{待证命题（本卡只陈述，未证明）}
+
+\begin{itemize}
+\item \texttt{VirtualFree}：两个总复形 \texttt{virtualRel}、\texttt{virtualAbs} 在每个紧集、
+每个次数上是自由 $R$-模。
+\item \texttt{PartialVirtualFree}、\texttt{BoundaryVirtualFree}、\texttt{ObstructionFree}：
+部分虚上链 (4.2.4)、(4.2.5)，边界复形，阻碍空间的扭链 (4.2.3) 逐次自由。
+\item \texttt{VirtualFreeStatement}：在群阶为单位的前提下上述四项同时成立。
+\item \texttt{VirtualBaseChangeStatement}：对任意交换环同态 $R\to T$，
+\texttt{VirtualBaseChange} 非空。
+\end{itemize}
+
+自由性的论证思路（未形式化）：链模以单纯形轨道为基，稳定子在定向线上的特征为 $\pm1$；
+特征非平凡的轨道贡献满足 $2r=0$ 的元素，而此时稳定子阶为偶数，$2$ 是单位，故贡献为零；
+其余轨道各贡献一个秩一自由模。
+
+\subsection*{链级比较由公式确定}
+
+\begin{itemize}
+\item \texttt{relCoeff}：相对奇异链上的实际换系数映射（对代表元逐系数施加 $R\to T$）。
+已证它是良定义的半线性映射，且在单纯形生成元上满足 \texttt{relCoeff\_gen}。
+\item \texttt{OrientationCoeff}：定向线 $o_E$ 上的映射须与闭链同调类相容（\texttt{obs\_class}），
+对偶定向线上的映射须满足
+$\varphi_T(\mathrm{obs}\,v)=\varphi(v)$ 在 $T$ 中的像（\texttt{dual\_obs}）。
+\item \texttt{IsTwistedCoeff}：扭不变链的比较在环境张量 $C\otimes o_E^\vee$ 上
+等于两个换系数映射的张量积。
+\item \texttt{VirtualComparison}：$E$、相对、边界三类复形由上述公式确定；
+绝对复形按锥的两个分量确定；两个总复形按严格链旗的生成元公式确定。
+\end{itemize}
+
+\subsection*{要求的交换性}
+
+\texttt{VirtualComparison} 的字段：限制（\texttt{*\_res}）；两个转移与边界转移
+（\texttt{rel\_transfer}、\texttt{abs\_transfer}、\texttt{bd\_transfer}）；
+边界映射与相对到绝对的包含（\texttt{boundary\_arrow}、\texttt{partial\_incl}、
+\texttt{virtual\_incl}）；全空间相对推前 (4.2.7)、(4.2.12)
+（\texttt{partial\_push}、\texttt{virtual\_push}）。
+扩图映射 (4.2.13)、(4.2.14) 的四个方块见 \texttt{VirtualEnlargementCompatible}，
+\texttt{VirtualBaseChange.enlarge} 要求它对每个有效子图册成立。
+
+\subsection*{已证内容}
+
+\begin{itemize}
+\item \texttt{unitsAt\_map}：群阶单位沿 $R\to T$ 保持。
+\item \texttt{transitionWeight\_map}：归一化权重对换系数自然。
+\item \texttt{virtualFree\_iff}、\texttt{virtualFree\_of\_statement}。
+\item \texttt{virtualBaseChange\_iso}、\texttt{virtualBaseChange\_iso\_of\_statement}：
+从待证结构投影出两个总复形的换系数同构。
+\end{itemize}
