@@ -50,6 +50,7 @@ import ImplicitAtlas.Impl.Full.EL.WeakDerivatives.Uniqueness
 import ImplicitAtlas.Impl.Full.EL.WeightedInclusion.Compatibility
 import ImplicitAtlas.Impl.Full.EQ.BorelDress.Basic
 import ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation
+import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic
 import ImplicitAtlas.Impl.Full.EQ.ManifoldFaces.Basic
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.Generators
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.ProdAction
@@ -422,6 +423,7 @@ import ImplicitAtlas.Specs.Full.EL.WeakDerivatives
 import ImplicitAtlas.Specs.Full.EL.WeightedInclusion
 import ImplicitAtlas.Specs.Full.EQ.BorelDress
 import ImplicitAtlas.Specs.Full.EQ.CircleAtlas
+import ImplicitAtlas.Specs.Full.EQ.CircleVirtual
 import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
 import ImplicitAtlas.Specs.Full.FA.CofibrantFlow

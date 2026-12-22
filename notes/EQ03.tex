@@ -1,0 +1,97 @@
+\section{EQ03: Pardon Def.~8.4.2 (8.4.7)–(8.4.16) — equivariant virtual cochains on the orbit space}
+\label{sec:eq03}
+
+\paragraph{Paper locations.} W.~Pardon, \emph{Implicit atlas with boundary and virtual fundamental
+classes}, Def.~8.4.2 pp.~77--78, equations (8.4.7)–(8.4.16); the diagram (8.0.3) p.~70;
+Def.~8.4.1 (Gysin map, (8.4.1)) and (8.4.2)–(8.4.6) pp.~76--77; the reused construction
+Def.~4.2.5--4.2.6, (4.2.3)–(4.2.14), pp.~40--41; Appendix A.7 (homotopy colimits of diagrams of
+complexes, homotopy $K$-sheaves).
+
+\subsection*{The complexes (8.4.7)}
+For a finite $S^1$-equivariant implicit atlas with boundary $(X,A)$ (type \texttt{CircleAtlas C},
+EQ01/EQ02), an equivariant compact set $K\subset X$ (replaced by its inverse image under
+$\pi\colon X\to X/S^1$: \texttt{orbitSupport a K}, so that the complexes are $K$-presheaves
+\texttt{HA.KComplex R (Orbits C.base)} on the orbit space), $R$ a commutative ring in which the
+orders of the isotropy groups $\Gamma_A$ are units (\texttt{GA.UnitsAt A.lab R}), and $I\subseteq
+J\subseteq A$, the paper defines
+\[
+  C^{S^1,vir}_\bullet(K\operatorname{rel}\partial;A)^{IJ}
+    :=C^{S^1}_{d+\dim E_A-\bullet-1}\bigl(X_{I,J,A},\,X_{I,J,A}\setminus X^K_{I,J,A};\,o^\vee_{E_A}\bigr)^{\Gamma_A},
+  \qquad
+  C^{S^1,vir}_\bullet(K;A)^{IJ}
+    :=C^{S^1}_{d+\dim E_A-\bullet-1}\bigl(X_{I,J,A};\,o^\vee_{E_A}\bigr)^{\Gamma_A},
+\]
+i.e.\ \emph{exactly} the construction of Def.~4.2.5 (4.2.4)–(4.2.5) (the project's
+\texttt{VA.partialRel}/\texttt{VA.partialAbs} of VA) with the ordinary chains $C_\bullet$ replaced
+by the $S^1$-equivariant chains $C^{S^1}_{\bullet-1}$ of (8.4.6) (the Dress complex
+\texttt{Dress.equivChain} of EQ01, with its $q$-degree shift $\bullet\mapsto\bullet-1$).  The
+twisted coefficients $o^\vee_{E_A}$, the finite group invariants $(\cdot)^{\Gamma_A}$ and the order
+normalisation $(\#\Gamma_{J\setminus J'})^{-1}$ of (4.2.9) are retained; the chain degree in
+cochain degree $q$ is \texttt{circleChainDegree d dimE\_A q} $=d+\dim E_A-q-1$.
+
+\subsection*{The structure of Def.~8.4.2}
+The paper endows these terms with: the relative-to-absolute maps (8.4.10), the transfers
+(8.4.12) for $I\subseteq I'\subseteq J'\subseteq J$, the comparison maps (8.4.9) with the ordinary
+virtual cochains induced by the Gysin map (8.4.1), the pushforward (8.4.11) to
+$s*_-C^{S^1}_{-\bullet-1}(E;A)$, the two homotopy colimits (8.4.8)
+\[
+  C^{S^1,vir}_\bullet(K\operatorname{rel}\partial;A),\qquad C^{S^1,vir}_\bullet(K;A)
+\]
+(over the interval poset $\mathcal P_{\le1}(A)$, Def.~A.7.2, and over the compact sets $K$, i.e.\
+the homotopy $K$-sheaf of Appendix A.7), the maps (8.4.13), the virtual pushforward (8.4.14), the
+enlargement maps (8.4.15)–(8.4.16) and the exterior product (8.4.2)–(8.4.4); the square (8.0.3)
+commutes, where the S${}^1$-equivariant pushforward exists \emph{only} in the relative version (it
+is an obstruction-theoretic pushforward through $s*_-C^{S^1}_{-\bullet-1}(E;A)$).
+
+\subsection*{Formalisation (\texttt{Specs/Full/EQ/CircleVirtual.lean})}
+\begin{itemize}
+\item \texttt{orbitSupport a K} $:=\pi^{-1}(K)$, \texttt{circleChainDegree}, and the shape
+\texttt{pushGysinSquare f g h l} of (8.0.3) ($f$ = $s*_-^{S^1}$, $g$ = comparison (8.0.2)/(8.4.9),
+$h$ = $\pi_!$ with $S^1$ acting trivially on $E_A$, $l$ = ordinary $s*_-$) are the locked
+target definitions; the degree-wise commutativity of (8.0.3) is the proposition
+\texttt{PushGysinDegreeStatement} and \texttt{PushGysinStatement}, instantiated as
+\texttt{PushGysinCircleStatement} for the circle atlas; \texttt{pushGysinCircleStatement\_iff}
+is its unfolding law (a pointwise equation in each degree).
+\item \texttt{CirclePartial A C R h hcmp} is a \emph{structure} carrying the data of
+(8.4.7)–(8.4.12) (\texttt{rel}, \texttt{abs}, \texttt{incl}, \texttt{relTransfer},
+\texttt{absTransfer}, \texttt{compareRel}, \texttt{compareAbs}, \texttt{minus}, \texttt{push})
+with the compatibilities of Def.~8.4.2 as fields (identity, composition, (8.4.10)$\circ$(8.4.12),
+(8.4.9)$\circ$(8.4.10), (8.4.9)$\circ$(8.4.12), (8.4.11)$\circ$(8.4.12)).  Existence is the
+proposition \texttt{CirclePartialStatement} $:=$ \texttt{Nonempty (CirclePartial ...)}; nothing
+assumes it.  The comparison maps are expressed through the pullback
+\texttt{orbitPullback C.base R (VA.partialRel A R I J) hcmp} of the ordinary VA term along
+$\pi$; the compactness of the inverse images \texttt{hcmp} is a hypothesis (as in the paper, where
+$K$ ranges over compact sets of $X/S^1$).
+\item On top of a \texttt{CirclePartial P} everything is constructed: the weighted interval
+diagrams \texttt{circleRelDiagram}/\texttt{circleAbsDiagram} (via \texttt{VA.weightRight}, the
+normalisation (4.2.9)), the two homotopy colimits \texttt{circleVirtualRel}/
+\texttt{circleVirtualAbs} (8.4.8) built from \texttt{HA.totalDiagram}/\texttt{HA.totalMap}
+exactly as \texttt{VA.virtualRel}/\texttt{VA.virtualAbs}, their restriction diagrams
+\texttt{circleRelDiagramHom} (with the unfolding laws \texttt{circleRelDiagram\_obj/\_map}),
+the map (8.4.13) \texttt{circleVirtualIncl}, the comparison (8.4.9)
+\texttt{circleCompareVirtualRel} on the colimits, and the second model \texttt{circleVirtualRelK}
+$:=$ \texttt{HA.totalKDiagram} of the weighted $K$-diagram \texttt{circleWeightedRelKDiagram}
+(HA08A), which agrees with the first model on objects (\texttt{circleVirtualRelK\_obj}).
+\item \texttt{CircleVirtual P} carries (8.4.14) (\texttt{pushVirtual}) with its vertex
+compatibility with (8.4.11); \texttt{CircleVirtualStatement} is its existence.
+\item Further propositions: \texttt{CircleDegreeShapeStatement} (vanishing of
+$C^{S^1,vir}(K\operatorname{rel}\partial;A)^{IJ}$ in degrees $q\ge d+\dim E_A$, forced by
+(8.4.7)), \texttt{CircleHomotopyKStatement} (homotopy $K$-sheaf property, Appendix A.7),
+\texttt{CircleEnlargementCompatibilityStatement} (compatibility of (8.4.15)–(8.4.16) with
+(4.2.13)–(4.2.14) through (8.4.9)) and \texttt{CircleProductCompatibilityStatement}
+(compatibility with the exterior product \texttt{VA.RelativeExteriorProduct} of VA08A through
+(8.4.9)), both stated as the commuting squares they assert.
+\end{itemize}
+The implementation \texttt{Impl/Full/EQ/CircleVirtual/Basic.lean} contains the elementary
+unfolding facts: $\pi^{-1}$ is monotone, commutes with unions and intersections, is
+$S^1$-invariant, the arithmetic of \texttt{circleChainDegree}, and the pasting laws
+(flip, identity, bottom and right paste) of \texttt{pushGysinSquare}.
+
+\subsection*{Design rationale}
+The chain-level construction of the $S^1$-terms $C^{S^1}_{\bullet-1}(X_{I,J,A},
+X_{I,J,A}\setminus X^K_{I,J,A};o^\vee_{E_A})^{\Gamma_A}$ requires the Dress complex of EQ01 together
+with the implicit-atlas chains of VA (twisted coefficients and invariants); this is deferred to a
+successor card (the data are exactly the fields of \texttt{CirclePartial}).  The spec fixes the
+\emph{shape} of Def.~8.4.2 (all maps and all compatibilities (8.4.7)–(8.4.16)), constructs the
+homotopy colimits and the virtual-level maps unconditionally, and isolates the existence
+assertions as propositions, so that no definition assumes the theorem it is part of.
