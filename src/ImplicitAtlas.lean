@@ -109,6 +109,7 @@ import ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.Pairing.Later.Main
 import ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.Pairing.Main
 import ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.Pairing.Prefix.Main
 import ImplicitAtlas.Impl.Full.FA.FactorBlocks.Product.Pairing.Within.Main
+import ImplicitAtlas.Impl.Full.FA.FlowCategory.Basic
 import ImplicitAtlas.Impl.Full.FA.FlowFactors.Basic
 import ImplicitAtlas.Impl.Full.FA.FlowFactorsConcat.Witness
 import ImplicitAtlas.Impl.Full.FA.FlowFactorsFaceLift.Order
@@ -435,6 +436,7 @@ import ImplicitAtlas.Specs.Full.FA.FModuleDiagram
 import ImplicitAtlas.Specs.Full.FA.FModuleModels
 import ImplicitAtlas.Specs.Full.FA.FModuleStep
 import ImplicitAtlas.Specs.Full.FA.FModuleStrata
+import ImplicitAtlas.Specs.Full.FA.FlowCategory
 import ImplicitAtlas.Specs.Full.FA.FlowCofibration
 import ImplicitAtlas.Specs.Full.FA.FlowFactors
 import ImplicitAtlas.Specs.Full.FA.FlowFactorsConcat
