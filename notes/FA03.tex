@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\title{FA03: Flow atlas package -- Pardon Definitions 7.2.1, 7.2.4, 7.2.6\\
+(equivariant flow category diagrams, corner atlases, coherent orientations)}
+\author{Voirilean card FA03 (implicit-atlas, hub SPEC card)}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{Reference and scope}
+Reference: Pardon, \emph{Implicit atlases and integral virtual fundamental classes}
+(arXiv:1309.2370v6), \S7.2, pp.~54--57:
+\begin{itemize}
+\item \textbf{Definition 7.2.1} (p.~54--55): flow category diagrams $X/Z^\bullet$ over a semisimplicial
+  set $Z^\bullet$ (compact Hausdorff spaces $X(\sigma,p,q)$, empty on non-admissible triples, finite
+  strata posets $S_X(\sigma,p,q)$, products and inner faces onto the closed strata, the finiteness
+  properties (iv)--(v), the pullback along $f:Y^\bullet\to Z^\bullet$, and the $H$-equivariant version
+  (vi)--(viii));
+\item \textbf{Definition 7.2.4} (p.~55--56): the implicit atlas $A$ on the flow category diagram with
+  boundary (\emph{corner atlas}): on the closed strata, virtual dimension $t.\mathrm{vdim}-\mathrm{codim}$,
+  local models given by boolean intervals in the non-negative orthant, normal orientations, and the
+  seed identifications (strata, inner faces, products); its $H$-equivariant and pullback versions;
+\item \textbf{Definition 7.2.6} (p.~56--57): coherent orientations $\omega(\sigma,p,q)\in
+  \check H^0(X(\sigma,p,q);o_{X(\sigma,p,q)})$, the product and face identifications (7.2.2)--(7.2.3),
+  the transformation laws (7.2.4) $\omega_1\times\omega_2=(-1)^{k+\operatorname{gr}(p)}\,d\omega$ and
+  (7.2.5) $-\omega(\hat\sigma,p,q)=(-1)^{k+\operatorname{gr}(p)}\,d\omega(\sigma,p,q)$, the Koszul rule of
+  signs for the double boundary (7.2.6)--(7.2.9), the $H$-equivariant version, and the pullback
+  $f^*\omega$.
+\end{itemize}
+The project note \texttt{docs/shared/notes/pardon-full-scope.md} assigns FA03 exactly these three
+definitions (row ``FA03 $|$ FA02, VA08 $|$ Pardon Def.~7.2.1, 7.2.4, 7.2.6'').
+
+\paragraph{Role of this card.} FA03 is the \emph{hub} SPEC card of the package. The three
+definitions were implemented by the sub-cards FA03A, FA03B and FA03C (all COMPLETED); FA03 is a
+light-weight closing card: it provides the single entry point
+\texttt{src/ImplicitAtlas/Specs/Full/FA/FlowAtlas.lean}, which re-exports (by transitive import) the
+complete package and fixes the three sign-level definitions of its locked target. Nothing beyond
+the paper is assumed; no definition of the sub-cards was changed.
+
+\section*{Files}
+\begin{itemize}
+\item \texttt{src/ImplicitAtlas/Specs/Full/FA/FlowAtlas.lean} (owned by FA03):
+  \[
+  \begin{aligned}
+  \texttt{def flowSign (k : \mathbb N) (g : \mathbb Z) : \mathbb Z} &\texttt{:= if ((k : \mathbb Z) + g) \% 2 = 0 then 1 else -1},\\
+  \texttt{def productOrientation \{A : Type\} [AddCommGroup A] (k : \mathbb N) (g : \mathbb Z) (x y : A) : Prop} &\texttt{:= x = flowSign k g \textbullet\ y},\\
+  \texttt{def faceOrientation \{A : Type\} [AddCommGroup A] (k : \mathbb N) (g : \mathbb Z) (x y : A) : Prop} &\texttt{:= -x = flowSign k g \textbullet\ y},
+  \end{aligned}
+  \]
+  and \texttt{flowFiniteness} (Definition 7.2.1 (iv)--(v)) is re-exported verbatim from FA03A.
+  The file imports \texttt{Specs.Full.FA.FlowCategory} (FA03A), \texttt{Specs.Full.FA.CornerAtlas}
+  (FA03B) and \texttt{Specs.Full.FA.CoherentOrientation} (FA03C), so
+  \texttt{import ImplicitAtlas.Specs.Full.FA.FlowAtlas} yields the whole package.
+\item \texttt{src/ImplicitAtlas/Impl/Full/FA/FlowAtlas/Basic.lean} (owned by FA03): the bridges
+  between \texttt{flowSign} and the signs of the neighbouring layers, and the elementary properties
+  of \texttt{flowSign} (Lemma~\ref{lem:flowSign} below).
+\item \texttt{notes/FA03.tex}: this note.
+\end{itemize}
+
+\section*{The three re-exported sub-packages and their interface}
+\begin{itemize}
+\item \textbf{FA03A} (\texttt{FlowCategory.lean}, Definition 7.2.1). \texttt{FlowCategoryDiagram Z P}
+  is the flow category diagram: an F-module space $X$ over $(Z,P)$ (\S7.1) with compact Hausdorff
+  spaces, \texttt{D.X.Strata t} the finite strata posets, \texttt{D.X.prod}/\texttt{D.X.face} the
+  products and inner faces landing on the closed strata (\texttt{level\_prod}, \texttt{level\_face}),
+  the finiteness (iv)--(v) via
+  \[
+  \texttt{flowFiniteness a b X := (\forall p M, \{q | Nonempty (X p q) \wedge b q < a p + M\}.Finite) \wedge
+  (\exists L, \forall p q, Nonempty (X p q) \to L \le b q - a p),}
+  \]
+  (iv) ``for every source $p$ and every $M$ only finitely many $q$ with $X(p,q)\neq\emptyset$ satisfy
+  $b(q)<a(p)+M$'' and (v) ``the differences $b(q)-a(p)$ over nonempty $X(p,q)$ are bounded below'';
+  applied to the generators of the first and last vertex of $\sigma$ with their actions. The
+  $H$-equivariant data is \texttt{GeneratorAction Z P H} (the action of $H$ on the generators, free
+  on generators, commuting with the grading and translating the actions by the group homomorphism
+  $H\to\mathbb R$), \texttt{EquivariantFlowCategoryDiagram Z P H} (the action lifted to the spaces
+  and the stratifications, \texttt{E.act}, \texttt{E.strataAct\_level}, \texttt{E.suppAct}), the
+  pullback \texttt{D.X.pullback f} with \texttt{Generators.pullback f P} and \texttt{FlowTriple.along f}.
+  FA03A is universe-polymorphic (\texttt{\{P Q : Type*\}}); the locked target instantiates it at
+  \texttt{Type}, so \texttt{flowFiniteness a b X} is \texttt{Iff.rfl} to the displayed conjunction.
+\item \textbf{FA03B} (\texttt{CornerAtlas.lean}, Definition 7.2.4). \texttt{CornerSpace D t s} is the
+  closed stratum $X(\sigma,p,q)_{\le s}$, \texttt{cornerDim t s = t.vdim - s.codim} is the virtual
+  dimension of the atlas on it, and \texttt{CornerAtlas D} is the corner atlas: for every $t$ and $s$
+  an implicit atlas with boundary on \texttt{CornerSpace D t s} (\texttt{A.atlas t s}), index
+  \texttt{A.index t s}, the restriction, face and product inclusions of indices
+  (\texttt{restrIdx}, \texttt{faceIdx}, \texttt{prodIdx}), the orientation data, and the statements
+  \texttt{CornerIdentification} (the seed identifications of strata, inner faces and products),
+  \texttt{SeedIdentificationStatement}, \texttt{BooleanIntervalStatement} (local models: boolean
+  intervals in the non-negative orthant, \texttt{IsElementaryStep}, \texttt{cornerOps}),
+  \texttt{LocalModelStatement}, \texttt{OrientationDataStatement}, \texttt{PullbackStatement}
+  (\texttt{IsPullbackSlot}, \texttt{IsPullbackStratum}) and the equivariant version
+  \texttt{EquivariantCornerAtlas E} (\texttt{IsTranslateSlot}, \texttt{IsTranslateStratum}).
+\item \textbf{FA03C} (\texttt{CoherentOrientation.lean}, Definition 7.2.6).
+  \texttt{paritySign k = if k \% 2 = 0 then 1 else -1}, i.e. $(-1)^k$, is the sign
+  $(-1)^{k+\operatorname{gr}(p)}$ of (7.2.4)--(7.2.5); \texttt{prodPoint}/\texttt{facePoint} are the
+  product (7.2.2) and face (7.2.3) maps on points with \texttt{level\_prodPoint}/\texttt{level\_facePoint};
+  \texttt{CoherentOrientation A} has the fields \texttt{O} (orientation systems on every closed
+  stratum), \texttt{isOrientation}, \texttt{locallyOrientable}, \texttt{d} (boundary orientation),
+  \texttt{ω}/\texttt{ω\_section} (global sections), \texttt{prodIso} (7.2.2), \texttt{faceIso} (7.2.3),
+  \texttt{prod\_law} (7.2.4), \texttt{face\_law} (7.2.5, one more minus sign), \texttt{doubleFace}
+  ((7.2.7)/(7.2.9)); \texttt{EquivariantCoherentOrientation E E'} adds \texttt{θ} and \texttt{invariant};
+  \texttt{CoherentOrientation.PullbackStatement A c : Prop} is the pullback $f^*\omega$, to be proved
+  downstream. The elementary lemmas on \texttt{paritySign} and the bridge
+  \texttt{paritySign\_eq\_shiftSign : paritySign k = HA.shiftSign \mathbb Z k} are in
+  \texttt{Impl/Full/FA/CoherentOrientation/Basic.lean}.
+\end{itemize}
+
+\section*{The sign-level definitions of the FA03 target}
+The locked target of FA03 (which imports \texttt{Specs.PhaseOne}, \texttt{Specs.Full.FA.FlowFactors},
+\texttt{Specs.Full.VA.AtlasProduct} and \texttt{Specs.Full.FA.FlowAtlas}) requires four definitional
+equalities in the namespace \texttt{ImplicitAtlas.Full.FA}. Their final shape and origin:
+\begin{enumerate}
+\item \texttt{flowFiniteness a b X \ensuremath{\leftrightarrow} (\ldots) := Iff.rfl}: \texttt{flowFiniteness} is
+  FA03A's definition (re-exported, not redefined -- a second definition would clash with the one in
+  \texttt{FlowCategory.lean}); the target instantiates the universes at \texttt{Type}.
+\item \texttt{flowSign k g = if ((k : \mathbb Z) + g) \% 2 = 0 then 1 else -1 := rfl}: defined in
+  \texttt{FlowAtlas.lean} (not present in FA03A/B/C, which only provide \texttt{paritySign : \mathbb Z\to\mathbb Z}).
+  The two arguments are the factor position $k\in\mathbb N$ (the vertex of the simplex at which the
+  product (7.2.2) or the face (7.2.3) is taken) and the degree $g\in\mathbb Z$ (the grade
+  $\operatorname{gr}(p)$ of the source generator); \texttt{flowSign k g = paritySign ((k : \mathbb Z) + g)}
+  by definition (Lemma~\ref{lem:flowSign}(1)). The value type is $\mathbb Z$ so that the sign acts by
+  \texttt{\textbullet} on every abelian group, in particular on the orientation lines of
+  \texttt{CoherentOrientation} (free of rank one over $\mathbb Z$).
+\item \texttt{productOrientation k g x y \ensuremath{\leftrightarrow} x = flowSign k g \textbullet\ y := Iff.rfl}:
+  the product law (7.2.4) $\omega_1\times\omega_2=(-1)^{k+\operatorname{gr}(p)}\,d\omega$ read as a
+  relation in an abelian group $A$: the product $x$ of the orientations of the two factors equals the
+  sign times the boundary orientation $y$ of the product stratum. This is the algebraic content of
+  \texttt{CoherentOrientation.prod\_law}, which states it pointwise on the orientation lines through
+  \texttt{prodIso}.
+\item \texttt{faceOrientation k g x y \ensuremath{\leftrightarrow} -x = flowSign k g \textbullet\ y := Iff.rfl}:
+  the face law (7.2.5) $-\omega(\hat\sigma,p,q)=(-1)^{k+\operatorname{gr}(p)}\,d\omega(\sigma,p,q)$: the
+  inner face carries \emph{one more minus sign} than the product (7.2.4). This is the algebraic content
+  of \texttt{CoherentOrientation.face\_law} (which has \texttt{-(faceIso \ldots (ω \ldots))} on the left).
+\end{enumerate}
+
+\begin{lemma}[Bridges and elementary properties, \texttt{Impl/Full/FA/FlowAtlas/Basic.lean}]
+\label{lem:flowSign}
+For $k,k_1,k_2\in\mathbb N$ and $g,g_1,g_2\in\mathbb Z$:
+\begin{enumerate}
+\item \texttt{flowSign\_eq\_paritySign}: $\texttt{flowSign k g}=\texttt{paritySign ((k : \mathbb Z) + g)}$ (\texttt{rfl}).
+\item \texttt{flowSign\_eq\_shiftSign}: $\texttt{flowSign k g}=\texttt{HA.shiftSign \mathbb Z ((k : \mathbb Z) + g)}$,
+  the \texttt{FA $\leftrightarrow$ HA} sign hook (through \texttt{paritySign\_eq\_shiftSign} of FA03C).
+\item \texttt{flowSign\_ne\_zero}: $\texttt{flowSign k g}\neq0$.
+\item \texttt{flowSign\_mul\_self}: $\texttt{flowSign k g}^2=1$ (the sign is its own inverse).
+\item \texttt{flowSign\_mul}: $\texttt{flowSign k\_1 g\_1 \cdot flowSign k\_2 g\_2 = flowSign (k\_1+k\_2) (g\_1+g\_2)}$
+  (multiplicativity in the factor position and in the degree; from \texttt{paritySign\_mul} and
+  $(k_1+k_2)+(g_1+g_2)=(k_1+g_1)+(k_2+g_2)$).
+\end{enumerate}
+\end{lemma}
+
+\section*{Checks}
+\texttt{check --kind SOURCE}: ok. \texttt{check --kind LEAN} on \texttt{FlowAtlas.lean} and the formal
+acceptance (\texttt{check --kind CHECK}, \texttt{finish}): PASSED. No
+\texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/\texttt{implemented\_by}/\texttt{unsafe};
+no \texttt{import Targets}; no file of FA03A/B/C was modified; no instance was added.
+
+\section*{Hints for downstream cards (FA04+)}
+\begin{itemize}
+\item Import \texttt{ImplicitAtlas.Specs.Full.FA.FlowAtlas} to get Definitions 7.2.1/7.2.4/7.2.6 as a
+  whole; the names live in \texttt{ImplicitAtlas.Full.FA} (\texttt{flowFiniteness}, \texttt{flowSign},
+  \texttt{productOrientation}, \texttt{faceOrientation}, \texttt{paritySign}, \texttt{FlowCategoryDiagram},
+  \texttt{GeneratorAction}, \texttt{EquivariantFlowCategoryDiagram}) and in
+  \texttt{ImplicitAtlas.Full.FA.CornerAtlas} (\texttt{CornerSpace}, \texttt{CornerAtlas},
+  \texttt{CornerIdentification}, \texttt{EquivariantCornerAtlas}, \texttt{CoherentOrientation},
+  \texttt{EquivariantCoherentOrientation}, \texttt{prodPoint}, \texttt{facePoint}).
+\item The sign bookkeeping: use \texttt{flowSign\_eq\_shiftSign} to pass from the orientation signs of
+  \texttt{FA} to the graded (super) signs \texttt{HA.shiftSign} used by \texttt{HA.exchangeSign}/
+  \texttt{HA.superTensorObj}; \texttt{flowSign\_mul}/\texttt{flowSign\_mul\_self} for the Koszul
+  bookkeeping of iterated products and faces.
+\item \texttt{productOrientation}/\texttt{faceOrientation} are the pointwise algebraic forms of
+  \texttt{prod\_law}/\texttt{face\_law}; \texttt{faceOrientation} carries the extra minus sign of
+  (7.2.5) on the left (\texttt{-x}), and \texttt{doubleFace} encodes the anticommutativity of the double
+  boundary ((7.2.7)/(7.2.9)).
+\item The pullback of coherent orientations is a statement (\texttt{CoherentOrientation.PullbackStatement})
+  to be combined with \texttt{CornerAtlas.PullbackStatement} (same hypotheses, same $\kappa$): construct
+  the corner atlas $B$ there, then transport the orientation system along $e$/$\theta$.
+\end{itemize}
+\end{document}
