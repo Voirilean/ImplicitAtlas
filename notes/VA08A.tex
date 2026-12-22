@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\title{VA08A notes: product implicit atlases, Koszul orientation lines and the relative exterior product}
+\author{Pardon, \emph{The implicit atlas theorem}, Def.~6.3.1--6.3.2 (pp.~50--51)}
+\date{Card implicit-atlas:VA08A (SPEC), session 6bd9eb21}
+
+\begin{document}
+\maketitle
+
+\section*{Scope}
+Source file \texttt{src/ImplicitAtlas/Specs/Full/VA/AtlasProductCore.lean} (definitions and
+statements only); elementary lemmas in
+\texttt{src/ImplicitAtlas/Impl/Full/VA/AtlasProductCore/Basic.lean}. Everything is aligned with
+Pardon \emph{The implicit atlas theorem} (\texttt{docs/shared/notes/pardon-full-scope.md}, \S6.3,
+Def.~6.3.1 p.~50, Def.~6.3.2 p.~51). No unproved fibre-product formula from the beginning of \S5
+is used; the statement \texttt{RelativeExteriorProduct} is exactly the one of the locked target
+\texttt{src/Targets/VA08A.lean}.
+
+\section*{Quantifiers and their origin}
+
+\begin{itemize}
+\item \textbf{productBoundary, productSupport, productIndex, productRegular}
+  (Def.~6.3.1, p.~50): $\partial(X_1\times X_2):=(\partial X_1\times X_2)\cup(X_1\times\partial X_2)$,
+  $(X_1\times X_2)_{I_1\sqcup I_2}:=(X_1)_{I_1}\times(X_2)_{I_2}$,
+  $(X_1\times X_2)^{\mathrm{reg}}_{I_1\sqcup I_2}:=(X_1)^{\mathrm{reg}}_{I_1}\times(X_2)^{\mathrm{reg}}_{I_2}$;
+  $K_1\times K_2$ for compact $K_i\subseteq X_i$ is the support of (6.3.3).
+\item \textbf{productLabels} (Def.~6.3.1): $A_1\sqcup A_2$ has index set $A_1\sqcup A_2$,
+  $\Gamma_{a}:=\Gamma_a$ for $a\in A_1$ and $\Gamma_b:=\Gamma'_b$ for $b\in A_2$, likewise for $E$.
+\item \textbf{ProductAtlasData / ProductAtlasStatement} (Def.~6.3.1): for \emph{all} homeomorphisms
+  $e_{I,J}$ of chart spaces, regular loci correspond and $e_{\emptyset,\emptyset}(b_{(p_1,p_2)})=(b_{p_1},b_{p_2})$.
+\item \textbf{ProductDeformStatement} (Def.~6.3.1, ``the rest of the data extended in the obvious manner''):
+  there is a family of homeomorphisms of deformation spaces, for all $I_1\subseteq I_2\subseteq J_2\subseteq J_1$
+  compatible with $\mathrm{supp}$, $\mathrm{boundaryPart}$, the maps (4.2.1) (\texttt{deformMap}),
+  and --- added in this card --- with the group actions (VA01 \texttt{deformAct}) of
+  $\Gamma_{I_1\sqcup I_2}=\Gamma_{I_1}\times\Gamma_{I_2}$ (\texttt{productGammaLeft/Right}); the
+  action laws themselves are VA01's \texttt{deformAct\_one/mul}.
+\item \textbf{ProductStratificationData/Statement} (Def.~6.3.1, cell-like refinement):
+  $S_1\times S_2$, $\partial(S_1\times S_2)=(\partial S_1\times S_2)\cup(S_1\times\partial S_2)$,
+  $\dim(s,t)=\dim s+\dim t$.
+\item \textbf{ProductOrientationData/Statement} (Def.~6.3.1): $o_{(s,t)}=o_s\otimes o_t$,
+  parity $|o_{(s,t)}|=|o_s|+|o_t|$, coboundaries $\partial_1\otimes 1$ and $1\otimes\partial_2$
+  (Koszul signs are carried by \texttt{StratumOrientationData}, HA \texttt{parityOf/exchangeSign}).
+\item \textbf{ProductStratifiedAtlasStatement} (Def.~6.3.1): the product of stratified implicit atlases.
+\item \textbf{RelativeExteriorProduct} (Def.~6.3.2):
+  \begin{itemize}
+  \item \texttt{rel/abs/bd}: (6.3.3) for arbitrary compact $K_1\subseteq X_1$, $K_2\subseteq X_2$, and its absolute
+    and boundary analogues.
+  \item \texttt{rel\_restrict/abs\_restrict/bd\_restrict}: ``compatible with restriction'' (6.3.3).
+  \item \texttt{incl}: compatibility with $C^\bullet_{\mathrm{vir}}(\cdot\;\mathrm{rel}\,\partial)\to C^\bullet_{\mathrm{vir}}(\cdot)$
+    (VA02 \texttt{virtualIncl}); \texttt{boundary}: compatibility with $C^\bullet_{\mathrm{vir}}(\partial\cdot)\to C^\bullet_{\mathrm{vir}}(\cdot\;\mathrm{rel}\,\partial)$
+    (VA04 \texttt{virtualBoundaryArrow}). These stand for Pardon's ``compatible with the maps (4.2.12) and (4.2.14)''.
+  \item \texttt{partialProduct} and \texttt{partialProduct\_transfer}: (6.3.2) on partial complexes and its compatibility with
+    (4.2.13) (which uses commutativity of (4.2.2)); \texttt{relTransfer} is VA02's (4.2.1).
+  \end{itemize}
+\item \textbf{RelativeExteriorProductInducedStatement} (Def.~6.3.2: ``using Definition A.7.5 they induce (6.3.1)''):
+  for all $K_1,K_2$ there are an Eilenberg--Zilber datum $h$ (\texttt{HA.EZCommutes}), a diagram $D$ on
+  $\mathrm{Finset}(\iota)\times\mathrm{Finset}(\kappa)$, a diagram morphism $u$ (intended: induced by
+  \texttt{partialProduct}) and an identification $w$, with
+  $\mathrm{rel}= \texttt{ezArrow}\,h \circ \texttt{totalMap}\,u \circ w$ (up to \texttt{virtualRel\_obj}).
+  The component condition on $u$ is deliberately not imposed (HA \texttt{DiagramHom} accessors are
+  internal to HA08); the parent card VA08/VA08B may add it.
+\item \textbf{RelativeExteriorProductAssocStatement} (Def.~6.3.2: ``(6.3.1) is associative''):
+  for all $K_1,K_2,K_3$ and the identification $w$ of supports under
+  $(x_1,x_2,z)\mapsto(x_1,(x_2,z))$, there is an associator $\alpha$ of \texttt{HA.tensorCx}
+  (canonical on generators, \texttt{tensorCxAssociator}) making
+  $(A\otimes B)\otimes C\to P\otimes C\to Q$ and $A\otimes(B\otimes C)\to A\otimes S\to Q'$ agree.
+\item \textbf{ExtTensorKComplex / RelativeExteriorProductSheafMap} ((6.3.3): ``inducing a map of sheaves
+  $p_1^*o_{X_1}\otimes p_2^*o_{X_2}\to o_{X_1\times X_2}$''): a K-complex on $X_1\times X_2$ with
+  identifications $\simeq C^\bullet_{\mathrm{vir}}(K_1)\otimes C^\bullet_{\mathrm{vir}}(K_2)$ compatible with
+  restriction, and a map of K-complexes to $C^\bullet_{\mathrm{vir}}(\cdot\;\mathrm{rel}\,\partial;A\sqcup B)$
+  which is (6.3.1) on products.
+\item \textbf{RelativeExteriorProduct.tautologicalOnPoints} ((6.3.3): ``tautological by checking locally
+  ($K_1,K_2$ single points) using Lemma 4.3.2''): for all $x_1,x_2$ and classes $z_i$, the orientation
+  class of the product is the Koszul product of the orientation classes, through the VA04
+  identifications $j_1,j_2,j_{12}$ (Prop.~4.3.3) and the degree-zero K\"unneth class map $\kappa$
+  (kept as an explicit parameter).
+  \end{itemize}
+
+\section*{Implemented lemmas (Impl)}
+$\Gamma/E$ of \texttt{productLabels} on \texttt{inl}/\texttt{inr} are the factor data (\texttt{rfl});
+\texttt{unitsAt\_productLabels}: $\mathrm{UnitsAt}(L_1\sqcup L_2)\leftrightarrow\mathrm{UnitsAt}(L_1)\wedge\mathrm{UnitsAt}(L_2)$;
+membership in \texttt{productIndex}, its union law and injectivity; \texttt{productGammaLeft/Right}
+on actual product labels; membership in \texttt{productSupport}; $\partial(X_1\times X_2)\subseteq(\partial X_1\times X_2)\cup(X_1\times\partial X_2)$.
+
+\section*{Remarks for the parent card VA08 (VA08B)}
+The locked statement is \texttt{RelativeExteriorProduct}; the additional statements are independent
+\texttt{Prop}s and may be re-exported or instantiated separately. The K\"unneth map $\kappa$ and the diagram
+morphism $u$ are the two places where the parent may want to supply canonical data.
+\end{document}
