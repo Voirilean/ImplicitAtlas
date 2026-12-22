@@ -1,0 +1,81 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{VA05：Pardon Def.\ 5.1.1、Lemmas 5.2.1--5.2.6 与 Remark 5.2.7}
+
+本卡是 SPEC：只给定义与待证陈述（文件
+\texttt{ImplicitAtlas/Specs/Full/VA/VirtualFunctional.lean}，支撑定义在
+\texttt{ImplicitAtlas/Impl/Full/VA/VirtualFunctional/Basic.lean}）。原文为
+Pardon, arXiv:1309.2370v6, pp.~40--43。凡称“待证”的 \texttt{Prop} 均未证明，
+也没有被任何结构字段预设。
+
+\subsection*{定义}
+对有限覆盖子图册 $S$，原文 (5.1.1) 是复合
+\[
+\check H^d(X;o_{X\,\mathrm{rel}\,\partial})\xrightarrow{\ c^{-1}\ }
+H^d_{\mathrm{vir}}(X\,\mathrm{rel}\,\partial;S)\xrightarrow{(4.2.12)}
+H_0(E_S,E_S\setminus 0)^{\mathrm{tw}}\xrightarrow{[E_S]\mapsto 1}R .
+\]
+\texttt{finiteFormula} 逐项写成：$j$ 是 VA04 的
+\texttt{IsRelativeOrientationIdentification}（标架为 \texttt{restrictFrames}），
+$c$ 满足 \texttt{comparisonSquare}（(A.5.1) 的公式），中间是 VA03 的
+\texttt{virtualPush}，$\tau$ 把 $E_S$ 的基本类送到 $1$
+（\texttt{IsObstructionTrace}；基本类的存在唯一性是
+\texttt{VectorClassStatement}），$v=$\,\texttt{evaluateCycle c push $\tau$}。
+\texttt{IsVFCWith A R h O e v} 要求 $e$ 相容、有限覆盖子图册存在，且\emph{每个}
+有限覆盖子图册都给出同一个 $v$；\texttt{functionalExistence} 是 (5.1.4) 的存在唯一性。
+
+\subsection*{原文与 Lean 对应}
+\begin{tabular}{ll}
+Def.\ 5.1.1, (5.1.1), (5.1.4) & \texttt{finiteFormula}, \texttt{IsVFCWith}, \texttt{IsVFC},
+\texttt{functionalExistence}\\
+(5.1.2) & \texttt{EnlargementComparisonStatement}\\
+(5.1.3) 中间方块 & VA03 \texttt{EnlargementPushStatement}\\
+(5.1.3) 右方块 & VA03 \texttt{EnlargementFundamentalStatement}\\
+Lemma 5.2.1 & \texttt{SubatlasInvarianceStatement}\\
+Lemma 5.2.2 & \texttt{ShrinkInvarianceStatement}（\texttt{FramesShrink}）\\
+更换 $(o_X,e)$ & \texttt{IdentificationChangeStatement}\\
+Lemma A.4.8（闭嵌入） & \texttt{PushCorrespondenceStatement}（\texttt{PushCorresponds}）\\
+Lemma 5.2.3 & \texttt{DisjointUnionStatement}（\texttt{FramesAlong}）\\
+Lemma 5.2.4 & \texttt{BoundaryClassStatement}\\
+Lemma 5.2.5 & \texttt{BoundaryPushZeroStatement}\\
+Lemma 5.2.6 & \texttt{RegularFundamentalStatement}\\
+Remark 5.2.7 & \texttt{CobordismStatement}\\
+\end{tabular}
+
+\subsection*{约定与范围}
+\begin{itemize}
+\item 次数：$\check H^d$ 与 $H^d_{\mathrm{vir}}$ 取普通上同调次数；(4.2.12) 从
+$H^d_{\mathrm{vir}}$ 落到反向分次的 $\mathtt{vectorMinus}$ 的 $H^0$，即 $E_S$ 的顶维同调。
+(5.1.2) 中扩充因子在右且位于反向次数 $0$，没有 Koszul 符号。
+\item 原文写 $X$ 上任意图册；Lean 中 $A$ 可以无限，公式只对有限覆盖子图册提出。
+5.2.4、5.2.5、5.2.7 依赖 VA04 的 (4.4.2)，那里要求有限指标集，故这三条对有限图册陈述；
+一般情形由 5.2.1 归约到一个有限覆盖子图册。(5.1.2) 同样对有限的大图册陈述，
+两个有限子图册的比较经由它们的并。
+\item 定向：$(o_X,e)$ 固定时泛函唯一；更换时沿系数层的双射态射比较。
+\item 5.2.2：收缩后的图册与原图册有相同的 $X$、$\partial X$，两边泛函在同一个群上。
+\item 5.2.3：两个图册取同一组标签与同一维数；要求并集预图册有效（GA05 的数据）。
+$o_{X\sqcup Y}=i_{X*}o_X\oplus i_{Y*}o_Y$ 通过限制态射 $\theta,\theta'$ 及标架相容刻画，
+类的对应用闭嵌入的预像覆盖（\texttt{PushCorresponds}）表达。
+\item 5.2.4 的 $\delta$ 是 VA04 的 \texttt{CechConnects}（标准提升后取微分），法向直线按
+Remark 4.4.1 省略。
+\item 5.2.6：“通常的基本类”在本文框架中即 $S=\varnothing$ 的公式（$E=0$，Poincaré--Lefschetz
+对偶后取增广）；陈述为 $\varnothing$ 覆盖 $X$ 且该公式恰好刻画 $[X]^{\mathrm{vir}}$。
+\item 5.2.7：只对给定的 $Y$ 与 $\partial Y$ 的开闭分解 $P\sqcup Q$ 陈述
+$[\partial Y]$ 的两部分在 $Y$ 中推前相反；若 $f:\partial Y\to Z$ 延拓为 $\tilde f$，
+取 $c=\tilde f^{*}\alpha$ 即得推前相等。两端各自的图册由 5.2.3 识别。
+没有假设扰动存在。
+\end{itemize}
+
+\subsection*{依赖与衔接}
+依赖 VA01--VA04（虚上链、推前、扩充、定向比较）、GA（图册、定向系统、限制、收缩、并、边界）与
+HA（紧支撑 Čech 上同调、系数态射）。SA 的 Steenrod 提升应使用同一个定向层
+\texttt{orientationComplex O A.boundary} 与同一个泛函 $v$（即 \texttt{IsVFCWith} 所刻画者），
+其提升以 $v$ 在 \texttt{compactCechH} 上的取值为相容条件。MC 侧调用
+$[X]^{\mathrm{vir}}$ 时同样以 \texttt{IsVFC} 为接口，所需的存在唯一性来自
+\texttt{functionalExistence} 的证明。
+
+\end{document}

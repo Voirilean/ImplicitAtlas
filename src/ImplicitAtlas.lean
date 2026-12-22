@@ -261,6 +261,7 @@ import ImplicitAtlas.Impl.Full.VA.TwistedPartial.Offset
 import ImplicitAtlas.Impl.Full.VA.TwistedPartial.Projection
 import ImplicitAtlas.Impl.Full.VA.VectorFundamental.Evaluation
 import ImplicitAtlas.Impl.Full.VA.VirtualExtension.Total
+import ImplicitAtlas.Impl.Full.VA.VirtualFunctional.Basic
 import ImplicitAtlas.Impl.Full.VA.VirtualPresheaves.Diagrams
 import ImplicitAtlas.Impl.Full.VA.VirtualScalars.ChainCoeff
 import ImplicitAtlas.Impl.Full.VA.VirtualTotal.Product
@@ -537,6 +538,7 @@ import ImplicitAtlas.Specs.Full.VA.ShuffleComparison
 import ImplicitAtlas.Specs.Full.VA.TwistedPartial
 import ImplicitAtlas.Specs.Full.VA.VectorFundamental
 import ImplicitAtlas.Specs.Full.VA.VirtualExtension
+import ImplicitAtlas.Specs.Full.VA.VirtualFunctional
 import ImplicitAtlas.Specs.Full.VA.VirtualPresheaves
 import ImplicitAtlas.Specs.Full.VA.VirtualScalars
 import ImplicitAtlas.Specs.Full.VA.VirtualTotal
