@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{FA04: Augmented virtual cochain complexes\\
+(Pardon, Definitions 7.3.1--7.3.3, (7.3.3)--(7.3.10))}
+\author{Voirilean card FA04 (implicit-atlas, SPEC card)}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Reference}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6:
+\begin{itemize}
+\item \S7.3, pp.~57--59: Definition 7.3.1 ((7.3.3), (7.3.4), the square (7.3.5)),
+  Definition 7.3.2 ((7.3.6)--(7.3.8)), Definition 7.3.3 ((7.3.9), (7.3.10));
+\item Appendix A.7: Definitions A.7.1, A.7.2, A.7.5, Lemma A.7.3;
+\item Definition 6.3.2 (exterior product); (4.2.2), (4.2.12), (4.2.14).
+\end{itemize}
+
+\section{What is constructed}
+Fix a corner atlas on a flow category diagram $X/Z^\bullet$ with finite index sets, a ring $R$
+in which the covering group orders are invertible, and a triple $t=(\sigma,p,q)$ with strata
+poset $S=S_X(t)$. The homotopy diagrams are indexed by $s\preceq u$ in $S$, with maps
+increasing $s$ and decreasing $u$.
+
+\begin{itemize}
+\item \textbf{(7.3.3).} The term $(s,u)$ is the relative virtual cochain complex of the closed
+  stratum $X_{\le s}$ with the atlas $A_{\ge u}$, shifted by $\operatorname{codim}s$
+  (\code{relTerm}). The map increasing $s$ is the pushforward between closed strata
+  (\code{pushMap}); the map decreasing $u$ is the restriction identification of subatlases,
+  followed by the product with a fundamental cycle of the added obstruction space and the
+  extension of the atlas (\code{restrMap}, \code{extendMap}, (4.2.14)). Result:
+  \code{relDiag}, \code{augRel}.
+\item \textbf{(7.3.4).} The same terms, except that for $s=u=s_{\mathrm{top}}$ the term is the
+  boundary cochain complex in degree one less (\code{bdTerm}, \code{bdDiag}, \code{augBd}).
+  The maps out of a term into the top term go through the boundary (\code{bdPush}).
+\item \textbf{(7.3.5).} \code{augArrow}, \code{relTop}, \code{bdTop}. The square commutes
+  (\code{augmented_square}).
+\item \textbf{(7.3.6), (7.3.7).} Face maps (\code{faceMap}, \code{facePush}) and product maps
+  (\code{prodMap}, \code{prodPush}) of degree one, both factoring through \code{augBd}. The
+  product uses the exterior product of Definition 6.3.2 and the Eilenberg--Zilber map (A.7.2).
+\item \textbf{Definition 7.3.3.} \code{obsDiag}, \code{augObs}, with face and product maps
+  \code{obsFace}, \code{obsProd}.
+\item \textbf{(7.3.10).} \code{sStar}, from the shift by $\mathrm{vdim}$ of
+  $C^\bullet_{\mathrm{vir}}(X\,\mathrm{rel}\,\partial;A)^+$ to $C_\bullet(E;A)^+$, induced
+  term by term by the pushforward (4.2.12).
+\end{itemize}
+
+\section{Statements}
+Proved in \code{Specs/Full/FA/AugmentedFlow.lean}:
+\begin{itemize}
+\item \code{relTerm_X}, \code{bdTerm_X}: the terms have the degrees of (7.3.3) and (7.3.4);
+\item \code{augmented_isZero_of_not_supp}: the supports of the three complexes are contained in
+  the support of $X$;
+\item \code{augmented_square}: (7.3.5) commutes.
+\end{itemize}
+Stated, to be proved:
+\begin{itemize}
+\item \code{AugmentedQuasiIsoStatement}: the inclusions of the terms $s=u=s_{\mathrm{top}}$ into
+  $C^\bullet_{\mathrm{vir}}(X\,\mathrm{rel}\,\partial;A)^+$ and into
+  $C^{\bullet-1}_{\mathrm{vir}}(\partial X;A)^+$ are quasi-isomorphisms. The paper deduces this
+  from Lemma A.7.3, since the maps decreasing $u$ are quasi-isomorphisms.
+\item \code{SStarFModuleStatement}: there is a choice of cycles, orientation signs and product
+  data for which all the diagrams and maps above are defined and $s_*$ respects the face maps
+  (\code{SStarFace}) and the product maps (\code{SStarProd}).
+\end{itemize}
+
+\section{Inputs and differences from the paper's presentation}
+The following points are explicit in the Lean signatures.
+\begin{enumerate}
+\item \textbf{Atlas data} (\code{AugmentationData}): the identifications of Definition 7.2.4
+  (\code{CornerIdentification}), validity of the closed strata and of the subatlases, and
+  invertibility of the group orders.
+\item \textbf{Cycles.} The paper fixes $[E_\alpha]$ for each $\alpha$ and uses their products.
+  Here a fundamental cycle of each added obstruction space is an input
+  (\code{VectorCycle}); the product formula is not constructed. Its consequences, the
+  compatibilities deduced in the paper from (4.2.2), are hypotheses of the constructions
+  (below), and the existence of cycles satisfying them is part of
+  \code{SStarFModuleStatement}, which may re-choose the cycles.
+\item \textbf{Compatibility laws.} \code{Coherent}, \code{ObsCoherent} (functoriality in $u$),
+  \code{PushCoherent}, \code{FaceCoherent}, \code{ObsFaceCoherent}, \code{ProductCoherent},
+  \code{ObsProdCoherent} (naturality). None of them is proved here. Functoriality of the
+  pushforward in $s$ and its compatibility with the passage to the boundary are proved
+  (\code{pushMap_comp}, \code{pushMap_bdPush}, \code{bdPush_arrow}).
+\item \textbf{Eilenberg--Zilber.} The product maps need (A.7.2) to be a chain map
+  (\code{HA.EZCommutes}), which is a pending statement of the HA modules.
+\item \textbf{Products of atlases.} The product atlas and its exterior product
+  (Definitions 6.3.1, 6.3.2) are inputs (\code{ProductInput}).
+\item \textbf{Signs.} The face and product maps carry orientation signs as data. The data of
+  Definition 7.2.4 used here does not fix them; \code{SStarFModuleStatement} asserts that they
+  can be chosen compatibly on the two sides of $s_*$. It does not identify them with the signs
+  of the coherent orientations of Definition 7.2.6.
+\end{enumerate}
+
+\section{Files and dependencies}
+All in \code{src/ImplicitAtlas/Impl/Full/FA/AugmentedFlow/}:
+\begin{itemize}
+\item \code{Reindex.lean}: pullback of a homotopy diagram along a strictly monotone map and the
+  induced map of homotopy colimits;
+\item \code{AtlasTransport.lean}: transport of vector chains and virtual cochains along
+  isomorphisms of labels and atlases;
+\item \code{Restrict.lean}: the atlas isomorphism between a subatlas on a closed stratum and the
+  restriction;
+\item \code{Shift.lean}: degree shifts, with the Koszul sign for tensor products;
+\item \code{Flow.lean}, \code{Diagrams.lean}: the terms, maps and diagrams of Definition 7.3.1;
+\item \code{Faces.lean}: Definition 7.3.2;
+\item \code{Obstruction.lean}: Definition 7.3.3 and (7.3.10).
+\end{itemize}
+Upstream: FA03 (flow atlases), the VA modules (virtual cochains, pushforward, extension of
+atlases, stratified and exterior products, vector fundamental classes) and the HA modules
+(homotopy colimits, shifts, Eilenberg--Zilber). Downstream, FA06 (chain systems), FA08 and
+EQ07 use \code{augRel}, \code{augBd}, \code{augObs}, \code{sStar} and the face and product
+maps; to use them they need proofs of the laws listed above and of
+\code{AugmentedQuasiIsoStatement}.
+\end{document}

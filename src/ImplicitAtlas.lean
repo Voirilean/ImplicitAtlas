@@ -56,6 +56,14 @@ import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Naturality
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.Generators
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.ProdAction
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.AtlasTransport
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Diagrams
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Faces
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Flow
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Obstruction
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Reindex
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Restrict
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Shift
 import ImplicitAtlas.Impl.Full.FA.CoarseningOrder
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Integral
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Replacement
@@ -433,6 +441,7 @@ import ImplicitAtlas.Specs.Full.EQ.CircleVirtual
 import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
 import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
+import ImplicitAtlas.Specs.Full.FA.AugmentedFlow
 import ImplicitAtlas.Specs.Full.FA.CofibrantFlow
 import ImplicitAtlas.Specs.Full.FA.CoherentOrientation
 import ImplicitAtlas.Specs.Full.FA.CornerAtlas
