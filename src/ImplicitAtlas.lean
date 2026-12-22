@@ -59,6 +59,7 @@ import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.ProdAction
 import ImplicitAtlas.Impl.Full.FA.CoarseningOrder
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Integral
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Replacement
+import ImplicitAtlas.Impl.Full.FA.CoherentOrientation.Basic
 import ImplicitAtlas.Impl.Full.FA.CornerAtlas.Slots
 import ImplicitAtlas.Impl.Full.FA.DecompositionOrder.Steps
 import ImplicitAtlas.Impl.Full.FA.DecompositionPrecedence
@@ -432,6 +433,7 @@ import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
 import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
 import ImplicitAtlas.Specs.Full.FA.CofibrantFlow
+import ImplicitAtlas.Specs.Full.FA.CoherentOrientation
 import ImplicitAtlas.Specs.Full.FA.CornerAtlas
 import ImplicitAtlas.Specs.Full.FA.DecompositionOrder
 import ImplicitAtlas.Specs.Full.FA.FModuleBlocks

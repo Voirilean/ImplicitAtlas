@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\title{FA03C: Coherent orientations (Definition 7.2.6, equations (7.2.2)--(7.2.9))}
+\author{Voirilean card FA03C (implicit-atlas)}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{Reference and scope}
+Reference: Pardon, \emph{Implicit atlases and applications}, Definition~7.2.6
+(``coherent orientation'') and equations (7.2.2)--(7.2.9), pp.~54--57.
+This card is a \textbf{SPEC} card: it introduces the definitions and the
+compatibility laws exactly as in the paper, proves the elementary algebraic
+lemmas that are directly provable, and leaves the genuine existence/uniqueness
+statements as propositions to be proved downstream (notably the pullback of
+coherent orientations, which is stated as a \texttt{Prop}).
+
+Lean files delivered:
+\begin{itemize}
+\item \texttt{src/ImplicitAtlas/Specs/Full/FA/CoherentOrientation.lean}:
+  \texttt{ImplicitAtlas.Full.FA.paritySign}, and in namespace
+  \texttt{ImplicitAtlas.Full.FA.CornerAtlas}: \texttt{prodPoint}, \texttt{facePoint},
+  \texttt{level\_prodPoint}, \texttt{level\_facePoint},
+  \texttt{CoherentOrientation}, \texttt{EquivariantCoherentOrientation},
+  \texttt{CoherentOrientation.PullbackStatement}.
+\item \texttt{src/ImplicitAtlas/Impl/Full/FA/CoherentOrientation/Basic.lean}: elementary lemmas
+  about \texttt{paritySign} and its identification with \texttt{HA.shiftSign}.
+\end{itemize}
+
+\section*{Setting}
+Let $Z$ be a semisimplicial base (\texttt{SemiBase}), $P$ generators over $Z$
+(\texttt{Generators Z}) and $D$ a flow category diagram over $(Z,P)$
+(\texttt{FA03A}: \texttt{FlowCategoryDiagram Z P}), with an implicit atlas
+$A$ (\texttt{FA03B}: \texttt{CornerAtlas D}). We write $X(\sigma,p,q)$ for the closed
+stratum of a flow triple $t=(\sigma,p,q)$ (\texttt{D.X.Strata t},
+\texttt{CornerSpace D t s}).
+
+\paragraph{Auxiliary points (Definition 7.1.6 products and faces).}
+For a flow triple $t$ of dimension $n$, an index $k\in\{0,\dots,n\}$ and a generator
+$q$ at the vertex $\sigma_k$ we let
+$t.\mathrm{left}=t|_{[0,k]}=(\sigma|[0,k],p,q)$, $t.\mathrm{right}=t|_{[k,n]}=(\sigma|[k,n],q,r)$
+and $t.\mathrm{omit}=t|[0,\dots,\hat k,\dots,n]$ be the left, right and face triples
+(\texttt{t.left}, \texttt{t.right}, \texttt{t.omit} from \texttt{FA03A}).
+\begin{itemize}
+\item \texttt{prodPoint t k q hl hr x y : D.X.obj t} is the image of $(x,y)$ under the product
+  map $X(\sigma|[0,k],p,q)\times X(\sigma|[k,n],q,r)\to\partial X(\sigma,p,r)\subset X(\sigma,p,r)$
+  (the map whose fibers are the boundaries of the flow-category pieces), and
+  \texttt{level\_prodPoint} states
+  $\mathrm{level}(\mathrm{prodPoint}(x,y))=\max(\mathrm{level}(x),\mathrm{level}(y))$,
+  so the product map is a morphism of filtered spaces onto the corner space at the top stratum.
+\item \texttt{facePoint t k h0 hn x : D.X.obj t} is the image of $x$ under the face map
+  $X(\sigma|[0,\dots,\hat k,\dots,n],p,q)\to\partial X(\sigma,p,q)\subset X(\sigma,p,q)$,
+  and \texttt{level\_facePoint} states $\mathrm{level}(\mathrm{facePoint}(x))=\mathrm{level}(x)$.
+\end{itemize}
+The support hypotheses (\texttt{D.X.Supp}) on $t.\mathrm{left}$, $t.\mathrm{right}$,
+$t.\mathrm{omit}$ and $t$ are taken from \texttt{FA03A} (\texttt{D.left\_supp},
+\texttt{D.right\_supp}, \texttt{D.face\_supp}); they are the hypotheses
+``$(\sigma,p,q)\in\operatorname{supp}X$'' of Definition 7.1.6.
+
+\section*{Definition 7.2.6 (coherent orientation)}
+A \emph{coherent orientation} on the implicit atlas $A$ (\texttt{structure CoherentOrientation A})
+consists of:
+\begin{enumerate}
+\item \textbf{Orientation system} (\texttt{O}): for every flow triple $t$ and every stratum
+  $s$ of $X(\sigma,p,q)$ a $\mathbb Z$-orientation system
+  $o_{X(\sigma,p,q)_{\le s}}$ on the corner space $X(\sigma,p,q)_{\le s}$
+  (\texttt{GA.OrientationSystem (CornerSpace D t s) ℤ} from the GA layer); we write
+  $o_{X(\sigma,p,q)}:=o_{X(\sigma,p,q)_{\le s_{\mathrm{top}}}}$.
+\item \texttt{isOrientation}: the implicit atlas $A(\sigma,p,q)_{\ge s}$ uses
+  $o_{X(\sigma,p,q)_{\le s}}$ as its orientation data
+  (\texttt{GA.OrientationIdentification (A.atlas t s).atlas ℤ (O t s)}).
+\item \texttt{locallyOrientable}: the implicit atlas is locally orientable
+  (\texttt{GA.LocallyOrientable}).
+\item \textbf{Boundary orientation operator} (\texttt{d}): a section $\nu$ of
+  $o_{X(\sigma,p,q)_{\le s}}$ induces the boundary orientation on every closed substratum
+  $X(\sigma,p,q)_{\le s'}$, $s'\le s$:
+  \[
+    d_{s,s'}(\nu)\in \Gamma\bigl(o_{X(\sigma,p,q)_{\le s'}}\bigr),\qquad
+    \texttt{d t s ν s' hs' x' hx'}.
+  \]
+\item \textbf{Global sections} (\texttt{ω}, \texttt{ω\_section}): for $(\sigma,p,q)\in\operatorname{supp}X$
+  a continuous global section $\omega(\sigma,p,q)\in\check H^0(X(\sigma,p,q);o_{X(\sigma,p,q)})$.
+\item \textbf{Product identification (7.2.2)} (\texttt{prodIso}): for every $k$ and $q$ at
+  $\sigma_k$ with the support conditions, a $\mathbb Z$-linear isomorphism of orientation lines
+  \[
+    o_{X(\sigma|[0,k],p,q)}(x)\otimes_{\mathbb Z} o_{X(\sigma|[k,n],q,r)}(y)
+    \;\xrightarrow{\;\cong\;}\;
+    o_{\partial X(\sigma,p,r)}\bigl(\mathrm{prod}(x,y)\bigr),
+  \]
+  covering the product map, i.e.\ the external tensor product
+  $o_{X(\sigma|[0,k],p,q)}\boxtimes o_{X(\sigma|[k,n],q,r)}$ is identified with the pullback
+  $(\mathrm{prod})^*o_{\partial X(\sigma,p,r)}$.
+\item \textbf{Face identification (7.2.3)} (\texttt{faceIso}): for $0<k<n$ a linear isomorphism
+  \[
+    o_{X(\sigma|[0,\dots,\hat k,\dots,n],p,q)}(x)\;\xrightarrow{\;\cong\;}\;
+    o_{X(\sigma,p,q)}\bigl(\mathrm{face}_k(x)\bigr),
+  \]
+  i.e.\ $o_{X(\sigma|[0,\dots,\hat k,\dots,n],p,q)}\cong(\mathrm{face}_k)^*o_{\partial X(\sigma,p,q)}$.
+\item \textbf{Product law (7.2.4)} (\texttt{prod\_law}): for every $k,q$ and sections
+  $\omega(\sigma|[0,k],p,q)(x)$, $\omega(\sigma|[k,n],q,r)(y)$,
+  \[
+    \omega(\sigma|[0,k],p,q)\times\omega(\sigma|[k,n],q,r)
+    =(-1)^{k+\operatorname{gr}(p)}\,d\,\omega(\sigma,p,r)
+  \]
+  evaluated at $\mathrm{prod}(x,y)$; the sign is \texttt{paritySign ((k : ℕ) : ℤ) + P.grade (Z.vertex t.σ) t.p}.
+\item \textbf{Face law (7.2.5)} (\texttt{face\_law}): for $0<k<n$,
+  \[
+    -\,\omega(\sigma|[0,\dots,\hat k,\dots,n],p,q)
+    =(-1)^{k+\operatorname{gr}(p)}\,d\,\omega(\sigma,p,q),
+  \]
+  i.e.\ the same as (7.2.4) with \emph{one additional minus sign} on the left.
+\item \textbf{Koszul rule for the double boundary ((7.2.7), (7.2.9))} (\texttt{doubleFace}):
+  for a section $\nu$ of $o_{X(\sigma,p,q)_{\le s}}$ and strata $s_1,s_1'\le s$ with a common
+  lower stratum $s_2\le s_1,s_1'$, the two iterated boundary orientations differ by $-1$:
+  \[
+    d_{s_1,s_2}\,d_{s,s_1}(\nu)=-\,d_{s_1',s_2}\,d_{s,s_1'}(\nu).
+  \]
+\end{enumerate}
+No condition is added and none is dropped relative to Definition 7.2.6: the ten fields above
+are the items of the definition, the two laws and the Koszul convention.
+
+\section*{Definition 7.2.6, equivariant version}
+Let $H$ be a group acting on $(Z,P)$, $E$ an $H$-equivariant flow category diagram
+(\texttt{FA03A}: \texttt{EquivariantFlowCategoryDiagram Z P H}) and $E'$ an equivariant corner
+atlas over it (\texttt{FA03B}: \texttt{EquivariantCornerAtlas E}). An \emph{$H$-equivariant
+coherent orientation} (\texttt{structure EquivariantCoherentOrientation E E'}) is a coherent
+orientation on $E'.\mathrm{toCornerAtlas}$ together with
+\begin{itemize}
+\item \texttt{θ}: for $g\in H$ linear isomorphisms of orientation lines covering the lifted
+  homeomorphisms $g:X(\sigma,p,q)\to X(g\sigma,gp,gq)$ of the closed strata,
+  $o_{X(\sigma,p,q)}(x)\cong o_{X(g\sigma,gp,gq)}(g x)$ (the action on the atlas is
+  $E.\mathrm{act}$, the induced action on triples is $E.\mathrm{gen.triple}$, and the support
+  is preserved by $E.\mathrm{suppAct}$; the level compatibility is $E.\mathrm{strataAct\_level}$
+  from \texttt{FA03A});
+\item \texttt{invariant}: the global sections are carried onto each other,
+  $\theta_g(\omega(\sigma,p,q)(x))=\omega(g\sigma,gp,gq)(g x)$.
+\end{itemize}
+
+\section*{Definition 7.2.6, pullback}
+\texttt{CoherentOrientation.PullbackStatement A c : Prop} states that coherent orientations
+pull back: given $c$ on $X/Z^\bullet$ and $f:Y^\bullet\to Z^\bullet$, together with the
+pullback diagram $E$ over $(Y, f^*P)$ (\texttt{Generators.pullback f P}), the identification
+$E.X = D.X.\mathrm{pullback}\ f$ of \texttt{FA03A}, homeomorphisms $\kappa$ of the closed strata
+of $E$ with the closed strata of $X$ indexed by $t.\mathrm{along}\ f$
+(\texttt{FlowTriple.along}), each of which is a pullback stratum
+(\texttt{IsPullbackStratum}, same hypotheses as \texttt{CornerAtlas.PullbackStatement} in
+\texttt{FA03B}), and the compatibility of the stratifications under $\kappa$, there exist a
+corner atlas $B$ on $E$ and a coherent orientation $c'$ on $B$ such that
+$B.\mathrm{index}\ t=A.\mathrm{index}\ (t.\mathrm{along}\ f)$ and for every $t$ in the support
+the closed strata are homeomorphic (\texttt{e}) and the orientation sheaves are identified
+(\texttt{θ}) carrying the global sections $\omega'$ of $c'$ to the global sections $\omega$ of
+$c$ along $e$: $\theta_x(\omega'(t)(x))=\omega(t.\mathrm{along}\ f)(e(x))$.
+This is a statement to be proved downstream; it is therefore a \texttt{Prop} and not a
+\texttt{structure}, and it is exactly the pullback of Definition 7.2.6 (nothing stronger: no
+functoriality in $f$ and no uniqueness of $(B,c')$ is asserted).
+
+\section*{The sign}
+$\texttt{paritySign}:(\mathbb Z)\to\mathbb Z$, $k\mapsto(-1)^k$ (i.e.\ $1$ if $k$ is even, $-1$
+otherwise), is the sign $(-1)^{k+\operatorname{gr}(p)}$ of (7.2.4), (7.2.5): the degree is
+$\texttt{P.grade (Z.vertex t.σ) t.p}$, so the exponent is $k+\operatorname{gr}(p)$ and the sign
+is $\texttt{paritySign}((k:\mathbb Z)+\operatorname{gr}(p))$. This is the scalar action
+(\texttt{smul}) on the orientation lines, which are free of rank one over $\mathbb Z$.
+
+In the graded algebra layer (\texttt{HA01}: \texttt{Specs/Full/HA/GradedCoefficients.lean})
+the same sign is \texttt{HA.shiftSign ℤ k = if HA.parityOf k = 0 then 1 else -1} with
+$\texttt{HA.parityOf}\colon\mathbb Z\to\mathbb Z/2$, $k\mapsto k\bmod 2$; it is used there for
+the Koszul rule in \texttt{HA.exchangeSign} and \texttt{HA.superTensorObj}. The bridge
+\texttt{paritySign\_eq\_shiftSign} identifies the two, so the signs in the orientation laws
+and in the graded coefficient algebra agree.
+
+\begin{lemma}[Elementary properties, \texttt{Basic.lean}]
+For $k,a,b\in\mathbb Z$:
+\begin{enumerate}
+\item \texttt{paritySign\_ne\_zero}: $\texttt{paritySign}\ k\neq0$.
+\item \texttt{paritySign\_zero}, \texttt{paritySign\_one}: $\texttt{paritySign}\ 0=1$,
+  $\texttt{paritySign}\ 1=-1$.
+\item \texttt{paritySign\_mul}: $\texttt{paritySign}\ (a+b)=\texttt{paritySign}\ a\cdot\texttt{paritySign}\ b$
+  (from $(a+b)\bmod 2=(a\bmod 2+b\bmod 2)\bmod 2$, proved by \texttt{omega}).
+\item \texttt{paritySign\_neg}: $\texttt{paritySign}\ (-k)=\texttt{paritySign}\ k$.
+\item \texttt{paritySign\_mul\_self}: $\texttt{paritySign}\ (k+k)=1$.
+\item \texttt{paritySign\_eq\_shiftSign}: $\texttt{paritySign}\ k=\texttt{HA.shiftSign}\ \mathbb Z\ k$.
+  Proof: write $k=k\bmod 2+2\,\lfloor k/2\rfloor$ (\texttt{omega}); the cast
+  $(k:\mathbb Z/2)$ equals the cast of $k\bmod2$ because $(2:\mathbb Z)=0$ in $\mathbb Z/2$;
+  then split on $k\bmod 2\in\{0,1\}$.
+\end{enumerate}
+\end{lemma}
+
+\section*{Adaptation to the final FA03B/FA03A API}
+The draft written by the splitter was adapted to the final \texttt{FA03B} API
+(\texttt{CornerAtlas.lean}) as follows; all changes are purely notational (equivalent minimal
+modification), the mathematical content is unchanged:
+\begin{itemize}
+\item \texttt{D.closedStratumSpace} (draft) is \texttt{CornerSpace D t s} in the final
+  \texttt{FA03B}; \texttt{A.cornerIndex} is \texttt{A.index}; membership in a stratum is via
+  \texttt{D.X.Strata t} and \texttt{FModule.Strata.top D.X t h}, and the level of a point is
+  \texttt{(D.stratification t).level x}.
+\item The triples $t.\mathrm{left}$, $t.\mathrm{right}$, $t.\mathrm{omit}$ and their support
+  lemmas, the grade $\texttt{P.grade}$, the action order and the pullback data
+  (\texttt{Generators.pullback}, \texttt{FlowTriple.along}, \texttt{D.X.pullback}) are taken from
+  \texttt{FA03A} (\texttt{FlowCategory.lean}); the equivariant data ($E.\mathrm{act}$,
+  $E.\mathrm{gen.triple}$, $E.\mathrm{suppAct}$, $E.\mathrm{strataAct\_level}$,
+  \texttt{EquivariantCornerAtlas}) from \texttt{FA03A}/\texttt{FA03B}.
+\item The pullback statement reuses verbatim the hypotheses of
+  \texttt{CornerAtlas.PullbackStatement} (\texttt{FA03B}) so that the two pullbacks (atlas and
+  orientations) can be constructed simultaneously downstream.
+\item \texttt{paritySign} lives in \texttt{ImplicitAtlas.Full.FA} (as required by the locked
+  target) and is referenced from \texttt{CornerAtlas} without renaming.
+\end{itemize}
+
+\section*{Notes for downstream cards}
+\begin{itemize}
+\item The product and face identifications (7.2.2), (7.2.3) are stated pointwise on the
+  orientation lines at the top stratum, with the boundary point
+  $\mathrm{prod}(x,y)$ or $\mathrm{face}_k(x)$ lying at its own level
+  (\texttt{le\_refl}); the sheaf-level external tensor product and pullback formulations
+  are recovered from the orientation systems by the GA layer.
+\item The signs: (7.2.5) carries one more minus sign than (7.2.4) (the boundary orientation of a
+  face is the orientation of the face, and the double boundary anticommutes by \texttt{doubleFace}).
+\item \texttt{PullbackStatement} only asks for the \emph{existence} of a pullback corner atlas
+  with the prescribed index and of orientations carried onto the given ones; combining it with
+  \texttt{CornerAtlas.PullbackStatement} (which produces $B$) is the natural downstream step.
+\end{itemize}
+\end{document}
