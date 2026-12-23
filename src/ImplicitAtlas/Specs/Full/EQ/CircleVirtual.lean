@@ -507,14 +507,17 @@ comparisons of (8.4.9)/(8.0.2) and `W` carries `C_{−•}(E;A'\A)` (`VA.vectorM
 def CircleEnlargementCompatibilityStatement {V₁ V₂ W O₁ O₂ : CochainComplex (ModuleCat.{0} R) ℤ}
     (compare₁ : V₁ ⟶ O₁) (compare₂ : V₂ ⟶ O₂) (ext : HA.tensorCx V₁ W ⟶ V₂)
     (extOrd : HA.tensorCx O₁ W ⟶ O₂) : Prop :=
-  ∃ cmp : HA.tensorCx V₁ W ⟶ HA.tensorCx O₁ W, cmp ≫ extOrd = ext ≫ compare₂
+  HA.tensorMap compare₁ (𝟙 W) ≫ extOrd = ext ≫ compare₂
 
-/-- Compatibility of the S¹-equivariant exterior product (8.4.2)–(8.4.4) on the virtual complexes
-with the exterior product `VA.RelativeExteriorProduct` of VA08A through the comparison (8.4.9). -/
+/-- Project interface for a product compatibility square through the specified comparison maps.
+The actual bottom input map is the tensor of the two given comparisons. Pardon
+(8.4.2)–(8.4.4) provides the one-sided product with ordinary chains (where the second
+comparison is the identity); this general diagram predicate does not assert that a product
+of two equivariant virtual complexes has been constructed. -/
 def CircleProductCompatibilityStatement {V₁ V₂ V₁₂ O₁ O₂ O₁₂ : CochainComplex (ModuleCat.{0} R) ℤ}
     (compare₁ : V₁ ⟶ O₁) (compare₂ : V₂ ⟶ O₂) (compare₁₂ : V₁₂ ⟶ O₁₂)
     (ez : HA.tensorCx V₁ V₂ ⟶ V₁₂) (e : HA.tensorCx O₁ O₂ ⟶ O₁₂) : Prop :=
-  ∃ cmp : HA.tensorCx V₁ V₂ ⟶ HA.tensorCx O₁ O₂, cmp ≫ e = ez ≫ compare₁₂
+  HA.tensorMap compare₁ compare₂ ≫ e = ez ≫ compare₁₂
 
 end Statements
 

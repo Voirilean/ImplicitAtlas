@@ -1,0 +1,62 @@
+\subsection*{FIX\_EQ03\_TENSOR\_COMPARISON: the actual comparison maps}
+
+Pardon, arXiv:1309.2370v6, printed p.78, (8.4.15)--(8.4.16)
+gives maps from the tensor product of the old equivariant
+virtual complex and ordinary obstruction chains for the added
+indices to the enlarged equivariant virtual complex, compatible
+with (8.4.9). Equations (4.2.13)--(4.2.14) give the
+corresponding ordinary enlargement. Writing $V_1,V_2$ for
+the two equivariant virtual complexes, $O_1,O_2$ for
+the ordinary complexes, and $W$ for the ordinary extra
+obstruction chain complex, the input comparison of
+the square is $\mathrm{compare}_1\otimes\mathrm{id}_W$,
+not an arbitrary chain map. The downstream comparison is
+$\mathrm{compare}_2$. No new map may be chosen to force
+the square to commute.
+
+The former \texttt{CircleEnlargementCompatibilityStatement}
+provided $\mathrm{compare}_1$ as an argument but never used
+it: it instead existentially quantified a new map between
+the tensor products. Similarly the project's generalized
+\texttt{CircleProductCompatibilityStatement} accepted two
+input comparisons and ignored both, quantifying an arbitrary
+new tensor-level comparison.
+
+For an explicit algebraic counterexample, take a cochain complex
+$C$ with $\mathbb Z$ in each degree and zero differentials,
+$T=C\otimes C$, and use $C$ for both first input complexes and
+$C$ for the ordinary factor. Both horizontal maps and the output
+comparison are the identity on $T$, and the specified input
+comparison is the zero endomorphism of $C$. The old enlargement
+predicate holds by choosing the new comparison to be $\mathrm{id}_T$;
+the same is true of the old product predicate when the second input
+comparison is $\mathrm{id}_C$. But the actual tensor comparison
+$0\otimes\mathrm{id}_C$ is not $\mathrm{id}_T$: evaluating on
+$1\otimes1$ in the $(0,0)$ summand gives zero rather than
+the nonzero generator. This example is machine-checked in a
+pre-fix scratch Lean job
+\texttt{135a1fb9-16b5-4fe1-aa30-830b01e89a55}.
+
+The repaired predicates use the existing, proved chain-map
+constructor \texttt{HA.tensorMap}. The enlargement condition is
+\[
+   \mathrm{extOrd}\circ(\mathrm{compare}_1\otimes\mathrm{id}_W)
+   =\mathrm{compare}_2\circ\mathrm{ext}.
+\]
+The generalized product condition fixes the input map to
+$\mathrm{compare}_1\otimes\mathrm{compare}_2$.
+The latter is an abstract project interface for specified chain
+maps, not a new claim about Pardon: (8.4.2)--(8.4.4) supplies the
+one-sided product of equivariant chains and ordinary chains,
+corresponding to an identity second comparison. No existence
+of a two-equivariant-factor virtual product is asserted here.
+
+Only the two comparison predicates and the clarification of their
+meaning are changed. The regression rejects the above example and
+accepts the identity square, without changing the locked target
+or other declarations. In particular this maintenance does not
+construct the whole concrete Dress virtual model behind the
+\texttt{CirclePartial} interface: its data fields and their
+geometric interpretation remain a distinct formalization obligation.
+Neither (8.4.15)--(8.4.16) nor an equivariant product existence
+theorem has been proved merely by repairing these specifications.
