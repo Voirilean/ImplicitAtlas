@@ -1,0 +1,68 @@
+\section*{WT03: Parameterized Implicit Atlas, Boundary Orientations, and \texttt{GWFull}}
+
+\subsection*{1. Primary References in Pardon v6}
+John Pardon, \emph{Implicit atlases and virtual fundamental cycles} (arXiv:1309.2370v6):
+\begin{itemize}
+  \item \textbf{Definition~3.2.3} (p.~33): implicit atlas with boundary $\mathcal{A}$ of dimension $\dim \mathcal{A}$ on a compact Hausdorff space $X$, chart boundary subsets $\partial M_I \subseteq M_I$, regular local projection models $\mathbb{R}_{\ge 0} \times \mathbb{R}^{n-1}$ along $\partial M_I$, and the induced boundaryless implicit atlas $\mathcal{A}|_{\partial X}$ of dimension $\dim \mathcal{A} - 1$ on $\partial X$.
+  \item \textbf{Remark~4.4.1} (p.~39): orientation convention on $\partial M_I$ and induced orientation isomorphism $(o_X)|_{\partial X} = o_{\partial X}$.
+  \item \textbf{Lemmas~5.2.1--5.2.5 and Remark~5.2.7} (pp.~41--43): restriction of relief cochains to $\partial X$, boundary relation for the virtual fundamental class functional on $(X, \mathcal{A})$ (Lemma~5.2.3), cobordism invariance of pushforwards along a continuous map $f \colon X \to Z$ extending $f_0 \colon X_0 \to Z$ and $f_1 \colon X_1 \to Z$ when $\partial X = X_0 \sqcup X_1$ with $(o_X)|_{X_1} = +o_{X_1}$ and $(o_X)|_{X_0} = -o_{X_0}$ (Lemma~5.2.5, Remark~5.2.7).
+  \item \textbf{Remark~2.2.1 and Footnote~33} (p.~27, p.~96, p.~100): set-theoretic smallness of the index set of thickening data via rigidified fixed-size parameter and obstruction spaces.
+  \item \textbf{Definition~9.1.3 and §9.1} (pp.~94--96) and \textbf{Appendix~B.1 / B.13} (pp.~137--139, 163--164): smooth $\omega$-tame almost complex structures $\mathcal{J}_\omega(X)$, contractibility / smooth path-connectedness of $\mathcal{J}_\omega(X)$, and Gromov compactness and Hausdorffness of moduli spaces of stable maps (both fixed-$J$ and parameterized over $[0, 1]$).
+  \item \textbf{Proposition~9.2.6} (pp.~97--98) and \textbf{Theorem~9.2.10} (p.~100): Gromov--Witten implicit atlas on $\overline{\mathcal{M}}_{g,n}^\beta(X)$ and canonical complex orientation normalization (Prop.~9.2.6(iii)).
+  \item \textbf{Definition~9.3.1 and Lemma~9.3.2} (pp.~98--100): Gromov--Witten class $\mathrm{GW}_{g,n}^\beta(X) \in H_d(\overline{\mathcal{M}}_{g,n} \times X^n; \mathbb{Q})$ and independence of the choice of smooth $\omega$-tame almost complex structure $J$ via a smooth path $\{J_t\}_{t \in [0, 1]}$, the parameterized moduli space $\overline{\mathcal{M}}_{g,n}^\beta(X, \{J_t\}_{t \in [0, 1]})$, its implicit atlas with boundary of virtual dimension $d + 1$, and boundary restriction to $\overline{\mathcal{M}}_{g,n}^\beta(X, J_1) \sqcup (-\overline{\mathcal{M}}_{g,n}^\beta(X, J_0))$.
+\end{itemize}
+
+\subsection*{2. Mathematical Constructions and Lean Declarations}
+All specifications are delivered in \texttt{src/ImplicitAtlas/Specs/Full/WT/FamilyIndependence.lean} under namespace \texttt{ImplicitAtlas.Full.WT}:
+\begin{itemize}
+  \item \textbf{Parameter interval and fixed-$J$ represented class}:
+    \begin{itemize}
+      \item \texttt{Interval := Set.Icc (0 : ℝ) 1}, endpoints \texttt{lo := ⟨0, ...⟩}, \texttt{hi := ⟨1, ...⟩}, and \texttt{lo\_ne\_hi}.
+      \item \texttt{IsClass P J c}: existence of \texttt{CompactSpace (maps P J)} and \texttt{T2Space (maps P J)} satisfying \texttt{@represented P J k t c} from \texttt{WT02} (simultaneous Čech-dual and Steenrod pushforward representation with Prop.~9.2.6(iii) normalized canonical complex orientation from \texttt{FIX\_WT02}).
+    \end{itemize}
+  \item \textbf{Smooth $\omega$-tame paths (\texttt{smoothPath})}:
+    \begin{itemize}
+      \item \texttt{smoothPath X γ} requires a map $F \colon \mathbb{R} \times TX \to TX$ that is $C^\infty$ on $[0, 1] \times TX$ (\texttt{ContMDiffOn}) and satisfies $F(t, (x, v)) = (x, J_t(x) v)$ for all $t \in [0, 1]$ and $(x, v) \in TX$.
+      \item Proved \texttt{smoothPath.toTamePath} (projection to \texttt{GW.TamePath} in \texttt{GW08}) and \texttt{smoothPath\_const}. No cobordism existence or homology statement is assumed inside \texttt{smoothPath}.
+    \end{itemize}
+  \item \textbf{Parameterized moduli space and actual parameterized Gromov topology (\texttt{family P γ})}:
+    \begin{itemize}
+      \item \texttt{FamilyMapSpace P γ := Σ t : Interval, GW.StableMapSpace (γ t).toTameJ P.homologyClass P.g P.n}, equipped with an unconditional \texttt{Small.\{0\}} instance \texttt{small\_familyMapSpace} proved via injection into $\mathrm{Interval} \times \Sigma_{c : \mathrm{CurveCode}} (c.T \to X)$.
+      \item \texttt{familyForgottenBall P γ D t a ρ ε}: parameterized Gromov subbasis neighborhood requiring $|t' - t| < \varepsilon$ together with extra markings $L$ whose graph in the $t$-independent metric product $D.\mathrm{product}\; g\; (n + \ell)$ is $\varepsilon$-Hausdorff-close to the rigidified center $(a, \rho)$ (\texttt{GW.graphClose}).
+      \item Proved \texttt{familyForgottenBall\_centre}, \texttt{familyForgottenBall\_mono}, \texttt{familyForgottenBall\_fiber} (exact fiberwise recovery of \texttt{GW.forgottenBall} at fixed $t$), \texttt{familyGromovBasis\_laws}, \texttt{continuous\_familySigmaFst}, \texttt{continuous\_fiberIntoFamily}, and \texttt{FamilyGromovTests.realise}.
+      \item \texttt{family P γ : TopCat.\{0\}} carries the actual coinduced parameterized Gromov topology whenever \texttt{HasFamilyGromov P γ} holds (parallel to \texttt{WT01.maps}), together with continuous time projection \texttt{familyTime}, injective fiber maps \texttt{familyFiberFun P γ t} (with disjoint ranges at \texttt{lo} and \texttt{hi}), and continuous extended stabilization-evaluation map \texttt{familyStEval P γ : C(family P γ, destination P)}.
+    \end{itemize}
+  \item \textbf{Parameterized thickening data, small label set, and concrete atlas with boundary}:
+    \begin{itemize}
+      \item \texttt{IsSmoothFamilyPerturbation} and \texttt{FamilyThickeningDatum P γ atlas}: $t$-independent thickening geometry $(D, r, \mathcal{C}/\mathcal{S}, \text{presentation}, E)$ paired with a $t$-varying $\Gamma_\alpha$-equivariant perturbation $\lambda_{\alpha, t}$ uniformly supported away from nodes and marked points and jointly $C^\infty$ in $(t, e, s, z, j)$, restricting at each $t \in [0, 1]$ to \texttt{GW.ThickeningDatum} via \texttt{atTime t}.
+      \item \texttt{SmallFamilyThickeningData P}, \texttt{MatchesFamilyThickeningDatum}, \texttt{familyLabels P γ : Type} (rigidified small index set per Remark~2.2.1 and fn.~33), and fiberwise label embeddings \texttt{familyLabelEmb P γ t : familyLabels P γ ↪ indexSet P (γ t)}.
+      \item \texttt{FamilyGWSpace}, \texttt{familyGWLabels}, \texttt{familyGWCharts} (with boundary locus $\partial M_I = \{y \mid t(y) = 0 \lor t(y) = 1\}$), \texttt{familyGWFootprints}, \texttt{familyGWAtlas} (virtual dimension \texttt{degree P + 1}), and \texttt{FamilyTopologyFor}.
+    \end{itemize}
+  \item \textbf{Boundary restriction, orientation sign convention, and \texttt{familyRealization}}:
+    \begin{itemize}
+      \item In \texttt{GA.OrientationSheafIdentification.ReliefCycle}, local relief chains satisfy $\partial(\mathrm{chain}) = -\iota_*(\mathrm{bdChain})$, and \texttt{GA.boundaryRestrictionEven} / \texttt{GA.boundaryFiber} transport stalk germs via \texttt{boundaryArrow}. Along $[0, 1]$ with inward coordinate at $t = 0$ and negative inward coordinate $1 - t$ at $t = 1$, orienting the 1-parameter direction so that $\mathrm{chain} = (-\sigma_{[0 \to 1]}) \times_{\mathrm{EZ}} \tau_M$ yields $\partial(\mathrm{chain}) = ([0] - [1]) \times \tau_M = -\iota_*((+1)[1] \times \tau_M + (-1)[0] \times \tau_M)$. Consequently, the induced boundary orientation carries sign \texttt{+1} at $t = 1$ (\texttt{hi}) and \texttt{-1} at $t = 0$ (\texttt{lo}) independently of chart dimension parity.
+      \item \texttt{EndpointBoundaryMatchesGW sign ... t\_end ι\_end} verifies that the clopen $t_{\mathrm{end}}$-component of \texttt{GA.boundaryAtlas A hbd} (dimension $(\mathrm{degree}\; P + 1) - 1 = \mathrm{degree}\; P$) matches \texttt{GW.gwAtlas (dataAt data t\_end)} and normalizes the boundary chart identification \texttt{eb} on \texttt{GA.boundaryFiber} against Prop.~9.2.6(iii)'s canonical complex orientation sign $\varepsilon \in \{+1, -1\}$ multiplied by \texttt{sign}.
+      \item \texttt{familyRealization} combines \texttt{smoothPath}, \texttt{HasFamilyGromov}, closed endpoint embeddings \texttt{i = familyFiberFun P γ lo} and \texttt{j = familyFiberFun P γ hi}, \texttt{f = familyStEval P γ}, \texttt{MatchesFamilyGWData}, \texttt{EndpointBoundaryMatchesGW (-1)} at \texttt{lo}, and \texttt{EndpointBoundaryMatchesGW 1} at \texttt{hi}. Neither \texttt{VA.CobordismStatement}, VFC existence, nor endpoint class equality is baked into \texttt{familyRealization}.
+    \end{itemize}
+  \item \textbf{Locked top-level predicates and §9 acceptance package}:
+    \begin{itemize}
+      \item \texttt{orientedFamily}, \texttt{cobordism}, and \texttt{GWFull} match all four \texttt{Iff.rfl} definitional locks in \texttt{src/Targets/WT03.lean}; basic projection and consequence lemmas (\texttt{isClass\_iff}, \texttt{orientedFamily\_iff}, \texttt{cobordism\_iff}, \texttt{gwFull\_iff}, \texttt{gwFull\_exists\_class}, \texttt{gwFull\_class\_eq}, \texttt{gwFull\_cobordism}, \texttt{SectionNineStatement.gwFull}) are delivered in \texttt{src/ImplicitAtlas/Impl/Full/WT/FamilyIndependence/Basic.lean}.
+      \item \texttt{SectionNineStatement : Prop} bundles \texttt{GW.GromovWitten}, \texttt{∀ P, StableInputStatement P}, \texttt{RepresentedPushStatement}, smooth path-connectedness of \texttt{Tame X}, existence of \texttt{orientedFamily} over every \texttt{smoothPath}, and \texttt{GWFull}.
+    \end{itemize}
+\end{itemize}
+
+\subsection*{3. Module Dependencies and Downstream Interfaces}
+\begin{itemize}
+  \item \textbf{Upstream dependencies}:
+    \begin{itemize}
+      \item \texttt{WT01} (\texttt{StableInput.lean}) and \texttt{WT02} / \texttt{FIX\_WT02} (\texttt{RepresentedPush.lean}): \texttt{Input}, \texttt{ClosedTarget}, \texttt{Tame}, \texttt{maps}, \texttt{degree}, \texttt{Output}, \texttt{destination}, \texttt{stEval}, \texttt{represented}, \texttt{IsComplexFrame}, \texttt{IsBasisLocalClass}, \texttt{orientationUnitGerm}.
+      \item \texttt{DM03} (\texttt{GromovBasis.lean}), \texttt{GW01}--\texttt{GW08} (\texttt{TameGeometry.lean}, \texttt{StableMaps.lean}, \texttt{ThickeningDatum.lean}, \texttt{ThickenedEquation.lean}, \texttt{VerticalRegularity.lean}, \texttt{AtlasCoverage.lean}, \texttt{JPath.lean}, \texttt{GromovWitten.lean}): Gromov topology presentation, thickening data, vertical Fredholm regularity, and \texttt{gwAtlas}.
+      \item \texttt{GA01}--\texttt{GA07} (\texttt{Atlas.lean}, \texttt{BoundaryRestriction.lean}, \texttt{OrientationSheafIdentification.lean}, \texttt{RelativeVirtualOrientation.lean}): implicit atlases with boundary, \texttt{BoundaryRestrictionValid}, \texttt{boundaryAtlas}, and \texttt{boundaryFiber}.
+    \end{itemize}
+  \item \textbf{Downstream consumers}:
+    \begin{itemize}
+      \item \texttt{Targets/WT03.lean}: verifies \texttt{IsClass}, \texttt{orientedFamily}, \texttt{cobordism}, and \texttt{GWFull} via \texttt{Iff.rfl}.
+      \item \texttt{FC01} (\texttt{Targets/FC01.lean}): imports \texttt{FamilyIndependence.lean} and uses \texttt{WT.ClosedTarget}.
+      \item \texttt{XP03} (\texttt{Targets/XP03.lean}) and \texttt{TERMINAL}: consume \texttt{WT.GWFull} (and \texttt{SectionNineStatement}), where \texttt{GWFull} is proved by combining §9 atlas existence/regularity with Lemmas~5.2.3 and~5.2.5 (\texttt{VA05}).
+    \end{itemize}
+\end{itemize}
