@@ -135,6 +135,7 @@ import ImplicitAtlas.Impl.Full.FA.PosetOfStrata.Codimension
 import ImplicitAtlas.Impl.Full.FA.ProductCoarsening
 import ImplicitAtlas.Impl.Full.FA.ProductSlot
 import ImplicitAtlas.Impl.Full.FA.ProductStepFactors
+import ImplicitAtlas.Impl.Full.FA.Resolution.Basic
 import ImplicitAtlas.Impl.Full.FA.StrataAssoc.Assoc
 import ImplicitAtlas.Impl.Full.FA.StrataFaceFace.FaceFace
 import ImplicitAtlas.Impl.Full.FA.StrataPosetMaps.Monotone
@@ -468,6 +469,7 @@ import ImplicitAtlas.Specs.Full.FA.FreeResolutionModule
 import ImplicitAtlas.Specs.Full.FA.MappingCylinderTerm
 import ImplicitAtlas.Specs.Full.FA.NovikovNerve
 import ImplicitAtlas.Specs.Full.FA.PosetOfStrata
+import ImplicitAtlas.Specs.Full.FA.Resolution
 import ImplicitAtlas.Specs.Full.FA.ResolutionAtlasData
 import ImplicitAtlas.Specs.Full.FA.ResolutionChainData
 import ImplicitAtlas.Specs.Full.FA.ResolutionData

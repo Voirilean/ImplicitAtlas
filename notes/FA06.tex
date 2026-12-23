@@ -1,0 +1,302 @@
+% notes/FA06.tex -- card implicit-atlas:FA06 (SPEC), worker hlxy
+% Pardon, "Implicit atlases and integral virtual fundamental classes" (arXiv:1309.2370v6),
+% S7.5 "Resolution Z~_bullet -> Z_bullet", pp. 62--66: Def. 7.5.1, Rem. 7.5.2, Def. 7.5.3 (i)--(vi),
+% Rem. 7.5.4, Prop. 7.5.5.  Overview of the confluence module Specs/Full/FA/Resolution.lean.
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{longtable}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cdeg}{\operatorname{cochainDegree}}
+\newcommand{\txt}[1]{\texttt{#1}}
+\title{Card FA06 notes: \S7.5 Resolution $\pi:\widetilde Z_\bullet\to Z_\bullet$ ---
+systems of chains, boundary lifting and resolution data (confluence card)}
+\author{Voirilean card FA06 (SPEC), worker hlxy}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{Source and scope}
+
+J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S7.5 ``Resolution $\widetilde Z_\bullet\to Z_\bullet$'', pp.~62--66
+(plain-text extraction of pp.~60--70: lines 108--297): Definition 7.5.1 (system of chains,
+formula (7.5.1), p.~62, L113--133), Remark 7.5.2 (p.~62, L134--139), Definition 7.5.3
+(the resolution $\pi$, items (i)--(vi); the header is on p.~62 and the items on p.~63, L140--160),
+Remark 7.5.4 (resolution commutes with pullback, (7.5.2), p.~63, L161--168), Proposition 7.5.5
+($\pi$ is a trivial Kan fibration, (7.5.3), statement p.~63, L169--176; proof pp.~64--66,
+L177--297, using (7.5.4)--(7.5.13)).
+
+This card is the \emph{confluence} (the SPEC confluence card) of the \S7.5 split DAG.  All child cards are
+\textbf{COMPLETED}; this card writes only
+\begin{itemize}
+\item \txt{src/ImplicitAtlas/Specs/Full/FA/Resolution.lean}: the re-export module (three imports,
+  no new declaration);
+\item \txt{src/ImplicitAtlas/Impl/Full/FA/Resolution/Basic.lean}: the implementation entry
+  (named definitional forms of the two locked targets);
+\item these notes.
+\end{itemize}
+Nothing in the existing \txt{Specs/} or \txt{Targets/} files was modified.
+
+\section*{What the locked target sees}
+
+\txt{src/Targets/FA06.lean} imports \txt{Specs.PhaseOne}, \txt{Specs.Full.FA.AugmentedFlow},
+\txt{Specs.Full.FA.CofibrantFlow} and \txt{Specs.Full.FA.Resolution}, and checks in the
+namespace \txt{ImplicitAtlas.Full.FA} that
+\begin{enumerate}
+\item \txt{systemBoundary n g products faces} is \emph{definitionally} the signed sum (7.5.1)
+  (\txt{rfl});
+\item \txt{boundaryLifting $\pi$} is \emph{definitionally} the face-data lifting property
+  ($\txt{Iff.rfl}$).
+\end{enumerate}
+Both hold because \txt{systemBoundary} (\txt{ChainSystem.lean}) and \txt{boundaryLifting}
+(\txt{BoundaryLifting.lean}) are \txt{def}s whose bodies are exactly these expressions.  The
+named copies live in \txt{ImplicitAtlas.Full.FA.Resolution.systemBoundary\_eq} and
+\txt{...Resolution.boundaryLifting\_iff} (\txt{Impl/Full/FA/Resolution/Basic.lean}).
+
+\section*{Definition 7.5.1 (p.~62): systems of chains and (7.5.1)}
+
+Let $W_\bullet$ be an $F$-module complex with each $S_W(\sigma,p,q)$ finite.  A system of chains
+$\lambda\in W_\bullet$ of degree $d(\sigma,p,q)$ is a collection
+$\lambda_{\sigma,p,q}\in W^{d(\sigma,p,q)}(\sigma,p,q)$ with $d\lambda_{\sigma,p,q}=\mu_{\sigma,p,q}$, where
+\begin{equation}\label{eq:751}
+\mu_{\sigma,p,r}:=\sum_{k=0}^{n}\sum_{q\in P_{\sigma(k)}}(-1)^{k+\operatorname{gr}(p)}
+\lambda_{\sigma|[0\ldots k],p,q}\cdot\lambda_{\sigma|[k\ldots n],q,r}
+-\sum_{k=1}^{n-1}(-1)^{k+\operatorname{gr}(p)}\lambda_{\sigma|[0\ldots\hat k\ldots n],p,r},
+\end{equation}
+using the product/face maps, together with the parity condition
+$\operatorname{parity}(\lambda_{\sigma,p,q})=\operatorname{gr}(q)-\operatorname{gr}(p)+\dim\sigma-1\in\Z/2$
+(Convention A.0.3).  In practice the degrees $d(\sigma,p,q)$ are chosen so that $\mu$ is
+formally homogeneous of the same degree as $d\lambda$.
+
+\begin{longtable}{p{0.30\textwidth}p{0.11\textwidth}p{0.51\textwidth}}
+\textbf{Lean} (\txt{ChainSystem.lean}) & \textbf{paper} & \textbf{content}\\ \hline
+\endfirsthead
+\textbf{Lean} (\txt{ChainSystem.lean}) & \textbf{paper} & \textbf{content}\\ \hline
+\endhead
+\txt{systemBoundary n g products faces} & (7.5.1) & the right hand side $\mu$: the sum over the vertices $0,\dots,n$ of
+  the product terms (\txt{products k : P k $\to_0$ M}, summed over the middle generators) minus the sum over
+  the inner vertices $1\le k<n$ of the face terms \txt{faces k}; the sign is \txt{flowSign k g}, $g=\operatorname{gr}(p)$\\
+\txt{MiddleIndex t k} & $q\in P_{\sigma(k)}$ & the generators which may stand at the vertex $k$ of $\sigma$ (empty for $k>\dim\sigma$)\\
+\txt{IsMiddleGenerator t k q} & (7.1.1) & both $(\sigma|[0..k],p,q)$ and $(\sigma|[k..n],q,r)$ are flow triples\\
+\txt{structure ChainSystem W deg} & Def.~7.5.1 & fields \txt{chain} ($\lambda_t\in(W.obj\,t).X(\deg t)$), \txt{products} (indexed by \txt{MiddleIndex}),
+  \txt{products\_mem}, \txt{faces}, \txt{faces\_mem} (zero off the inner vertices), \txt{boundary}
+  ($d\lambda_t=\txt{systemBoundary}\ t.n\ (\operatorname{gr}p)\ \dots$), \txt{parity}
+  (\txt{FreeResolution.ParityCompatible P deg})\\
+\txt{ChainSystem.IsSystemOfChains c hd} & Def.~7.5.1 & with \txt{hd : FreeResolution.Homogeneous P deg}: \txt{products\_eq} (the product term at $(k,q)$ is
+  $\lambda_{\mathrm{left}}\cdot\lambda_{\mathrm{right}}$ via \txt{W.prod}) and \txt{faces\_eq}
+  (the face term at $k$ is \txt{W.face} applied to $\lambda_{\mathrm{omit}}$), in cochain index $\deg t+1$\\
+\txt{Rem752Bijection F} & Rem.~7.5.2 & statement: chains of a map $\varphi:\Z[S_W]\to W_\bullet$ form a system of chains, and every
+  system of chains comes from a unique such $\varphi$ (to be proved)\\
+\end{longtable}
+
+``Formally homogeneous'' is \txt{FreeResolution.Homogeneous P deg}: $d(\mathrm{omit})=d(t)+1$ and
+$d(\mathrm{left})+d(\mathrm{right})=d(t)+1$; the pure tensors are \txt{FreeResolution.tensorElem}
+(FA06-A1, \txt{FreeResolutionModule.lean}).
+
+\section*{Remark 7.5.2 (p.~62): the free $F$-module $\Z[S_W]$}
+
+Systems of chains correspond bijectively to maps of $F$-modules $R[S_W]\to W_\bullet$, where
+$R[S_W](\sigma,p,q)$ is the free $R$-module on $S_W(\sigma,p,q)$ with differential
+$ds=\sum_{\operatorname{codim}(s'\preceq s)=1}s'$ (with signs) and the obvious product/face maps;
+intrinsically $R[S_W](\sigma,p,q)=\bigoplus_{s\in S_W(\sigma,p,q)}$(orientation line of Def.~7.2.4).
+In the mainline this is \txt{FreeResolutionModule} (card FA06-A1): $F:\txt{FreeResolutionModule }\Z\ W\ \deg$
+carries \txt{toFModule}, \txt{homogeneous} and \txt{chainOfFModuleHom}; the bijection is the
+\txt{Prop} \txt{Rem752Bijection F}.  This perspective is the key step of the proof of Prop.~7.5.5.
+
+\section*{Definition 7.5.3 (pp.~62--63): the resolution $\pi:\widetilde Z_\bullet\to Z_\bullet$}
+
+For an $H$-equivariant flow category diagram $X/Z_\bullet$ with implicit atlas $A$ and coherent
+orientations $\omega$, a simplex $\Delta^n\to\widetilde Z_\bullet$ consists of:
+(i) a map $f:\Delta^n\to Z_\bullet$; (ii) an $H$-invariant subatlas $B\subseteq f^*A$ with each
+$\bar B(\sigma,p,q)$ finite; (iii) an $H$-invariant collection of fundamental cycles
+$[E_\alpha]\in C_\bullet(E;\alpha)$, $\alpha\in\bar B$; (iv) an $H$-invariant system of chains
+$\lambda\in C^{vir}_\bullet(f^*X\ \mathrm{rel}\ \partial;B)^+$ (degree $0$, supported inside
+$\operatorname{supp}X$) whose $(\mu,\lambda)$ is a cycle in
+$[C^{vir}_\bullet(\partial f^*X;B)^+\to C^{vir}_\bullet(f^*X\ \mathrm{rel}\ \partial;B)^+]$ of class
+$f^*\omega\in\check H_0(f^*X;o_{f^*X})$; (v) an $H$-invariant system of chains $\tilde\lambda$ for
+$QC_\bullet(E;B)^+$ (degree $\operatorname{gr}(q)-\operatorname{gr}(p)+\dim\sigma-1$, supported inside
+$\operatorname{supp}X$) whose image in $C_\bullet(E;B)^+$ is $s_*\lambda$ (7.3.10); (vi) an
+$H$-invariant map of $F$-modules $[[E]]:{}_\Z QC_\bullet(E;B)^+\to\Z$ sending the fundamental
+class to $1$.
+
+The mainline name is the abbreviation (card FA06-A2, \txt{ResolutionData.lean})
+\begin{quote}\small
+\txt{abbrev ResolutionData \{Z : SemiBase\} \{P : Generators Z\} \{H : Type\} [Group H]}\\
+\txt{\ \ (E : EquivariantFlowCategoryDiagram Z P H) (A : EquivariantCornerAtlas E)}\\
+\txt{\ \ ($\omega$ : CornerAtlas.EquivariantCoherentOrientation E A) (n : $\mathbb{N}$) := ResolutionFundamentalData E A $\omega$ n}
+\end{quote}
+so that \txt{import ImplicitAtlas.Specs.Full.FA.ResolutionData} provides (i)--(vi) and
+\txt{resolutionBoundaryLifting} at once, and every field of the three structures is a projection
+of a $\rho:\txt{ResolutionData E A \omega n}$ (\txt{abbrev} is reducible).  Fields versus the text
+(field names as recorded in \txt{notes/FA06-A2.tex}; ``$\deg i$'' is cochain degree $i$):
+
+\begin{longtable}{p{0.30\textwidth}p{0.14\textwidth}p{0.48\textwidth}}
+\textbf{structure / Lean field} & \textbf{paper} & \textbf{content}\\ \hline
+\endfirsthead
+\textbf{structure / Lean field} & \textbf{paper} & \textbf{content}\\ \hline
+\endhead
+\multicolumn{3}{l}{\emph{(i)--(ii): \txt{ResolutionAtlasData E A $\omega$ n} (FA06-A2a, \txt{ResolutionAtlasData.lean})}}\\
+\txt{toSemiMap} & (i) & $f:\Delta^n\to Z_\bullet$, a semisimplicial map (\txt{SemiMap (stdSimplex n) Z})\\
+\txt{pullbackDiagram}, \txt{pullbackAtlas}, \txt{pullbackOrientation} & setup & $f^*X$, $f^*A$, $f^*\omega$ over $\Delta^n$\\
+\txt{pullback\_fmodule} & Def.~7.1.4 & the $F$-module of $f^*X$ is the canonical pullback\\
+\txt{B}, \txt{B\_finite}, \txt{B\_invariant} & (ii) & $\bar B(\sigma,p,q)\subseteq\bar A(f(\sigma),p,q)$, finite, $H$-invariant\\ \hline
+\multicolumn{3}{l}{\emph{(iii)--(iv): \txt{ResolutionChainData ... extends ResolutionAtlasData} (FA06-A2b1, \txt{ResolutionChainData.lean})}}\\
+\txt{obsLabel}, \txt{obsLabel\_spec}, \txt{obsLabel\_act} & (iii) & labels $\alpha\in\bar B$, equivariant\\
+\txt{cycle}, \txt{cycle\_invariant} & (iii) & $[E_\alpha]\in C_\bullet(E;\alpha)$, $H$-invariant collection\\
+\txt{relFModule}, \txt{relSupp}, \txt{relAct} & (iv) & $C^{vir}_\bullet(f^*X\ \mathrm{rel}\ \partial;B)^+$ as \txt{FModule (SuperComplex $\Z$)}, supported inside $\operatorname{supp}X$, with the $H$-action\\
+\txt{resolution}, \txt{chainMap}, \txt{chain\_invariant} & (iv) & $\lambda$ as a map of $F$-modules $\Z[S_W]\to W_\bullet$ (Rem.~7.5.2)\\
+\txt{bdFModule}, \txt{bdArrow}, \txt{mu}, \txt{mu\_closed} & (iv), (7.5.1) & $\tilde\mu_t$ in degree $\cdeg t+1$, closed; the arrow of the mapping cone\\
+\txt{d\_chain} & (iv) & $d\lambda_t=\txt{bdArrow}_t(\tilde\mu_t)$: $(\tilde\mu,\lambda)$ is a cycle\\
+\txt{coneIso}, \txt{pair\_class} & (iv) & cone homology $=\check H_\bullet(f^*X;o_{f^*X})$; class of $(\tilde\mu,\lambda)$ is $f^*\omega$\\ \hline
+\multicolumn{3}{l}{\emph{(v)--(vi): \txt{ResolutionFundamentalData ... extends ResolutionChainData} (FA06-A2b2, \txt{ResolutionFundamentalData.lean})}}\\
+\txt{obstruction}, \txt{obstruction\_supp}, \txt{obstruction\_strata} & $C_\bullet(E;B)^+$, Def.~7.3.3 & obstruction complex, support, finite strata\\
+\txt{replacement} & Def.~7.4.5 & $Q=QC_\bullet(E;B)^+$, $\pi:Q\to C_\bullet(E;B)^+$ (\txt{CofibrantReplacement})\\
+\txt{sStarData}, \txt{sStarData\_chain} & (7.3.10) & $s_*$ as a chain map\\
+\txt{lamTilde}, \txt{pi\_lamTilde}, \txt{lamTilde\_invariant} & (v) & $\tilde\lambda_t\in Q(t)_0$ with $\pi(\tilde\lambda_t)=s_*\lambda_t$, $H$-invariant\\
+\txt{const}, \txt{constIso}, \txt{const\_vanish}, \txt{const\_prod}, \txt{const\_face} & (vi) & $\Z$ concentrated in degree $0$ (product $=$ multiplication, face $=$ identity)\\
+\txt{fundamentalCycle}, \txt{fundamentalCycle\_closed} & (4.2.3) & $[E]\in C_0(E;B)^+$\\
+\txt{fundamentalMap}, \txt{fundamental\_to\_one}, \txt{fundamental\_invariant} & (vi) & $[[E]]:Q_\Z\to\Z$ sends every lift of $[E]$ to $1$\\ \hline
+\multicolumn{3}{l}{\emph{Prop.~7.5.5 for the resolution (same file)}}\\
+\txt{resolutionBoundaryLifting $\rho$} & Prop.~7.5.5 & \txt{boundaryLifting $\rho$.toSemiMap} (\txt{Prop}, implicit binders unified from $\rho$)\\
+\end{longtable}
+
+\section*{Remark 7.5.4 (p.~63): the resolution commutes with pullback, (7.5.2)}
+
+For $f:Y_\bullet\to Z_\bullet$ and $f^*X/Y_\bullet$ with $f^*A$, $f^*\omega$ there is a canonical
+fiber diagram $\widetilde Y_\bullet\to\widetilde Z_\bullet$ over $Y_\bullet\to Z_\bullet$.  In
+\texttt{BoundaryLifting.lean} the semisimplicial half of this is available: the fiber product
+\txt{SemiBase.fiberProduct f $\pi$} (an $n$-simplex is a pair $(\tau,y)$ with $f.app\,n\,y=\pi.app\,n\,\tau$),
+the projections \txt{SemiMap.fiberFst} / \txt{SemiMap.fiberSnd}, the proved commutation
+\txt{SemiMap.fiberSquare} ($f\circ\mathrm{pr}_Y=\pi\circ\mathrm{pr}_T$, by \txt{SemiMap.ext}), and
+the statement \txt{boundaryLifting\_pullback f $\pi$}:
+$\txt{boundaryLifting }\pi\to\txt{boundaryLifting (fiberSnd f \pi)}$.  The identification of the
+fiber product with the resolution of $f^*X$ (the ``canonical'' in Rem.~7.5.4) is not formalised
+here.
+
+\section*{Proposition 7.5.5 (p.~63): $\pi$ is a trivial Kan fibration}
+
+The map $\pi:\widetilde Z_\bullet\to Z_\bullet$ has the right lifting property with respect to the
+boundary inclusions $\partial\Delta^n\hookrightarrow\Delta^n$ for all $n\ge0$: every commuting
+square of solid arrows (7.5.3) admits a filler.  Mainline forms:
+\begin{longtable}{p{0.27\textwidth}p{0.15\textwidth}p{0.50\textwidth}}
+\textbf{Lean} & \textbf{paper} & \textbf{content}\\ \hline
+\endfirsthead
+\textbf{Lean} & \textbf{paper} & \textbf{content}\\ \hline
+\endhead
+\txt{SemiMap T Z} & $\pi:\widetilde Z_\bullet\to Z_\bullet$ & \txt{app : $\forall$ n, T.cell n $\to$ Z.cell n}, \txt{comm} with faces (\txt{SemiBase.Hom} of \txt{FlowIndex.lean} with the dimension explicit)\\
+\txt{LiftBoundary $\pi$ $\sigma$} & data (ii)--(vi) over $\partial\Delta^n$ & the pure face data of a lift: \txt{part m h f hf : T.cell m} for every face $f:\Delta^m\to\Delta^n$, projecting to \txt{Z.face $\sigma$ f hf} (\txt{part\_app}) and compatible with iterated faces (\txt{part\_face}); the sheaf data of (7.5.5--13) is left to the proof cards; the filling simplex is never an input\\
+\txt{boundaryLifting $\pi$} & Prop.~7.5.5 & $\forall\,n\,\sigma\,b,\ \exists\,\tau:\txt{T.cell n}$, $\pi.app\,n\,\tau=\sigma$ and \txt{T.face $\tau$ f hf = b.part m h f hf} for all faces ($n\ge0$ included)\\
+\txt{LiftBoundary.facePart}, \txt{LiftBoundary.face} & restriction & boundary data of a face \txt{Z.face $\sigma$ f hf} (proved to be \txt{LiftBoundary})\\
+\txt{boundaryLifting\_id}, \txt{boundaryLifting\_comp} & elementary stability & statements (\txt{Prop}): identity; composition $\chi\circ\pi$\\
+\txt{SemiBase.stdSimplex n}, \txt{SemiBase.stdBoundary n} & $\Delta^n$, $\partial\Delta^n$ & $m$-simplices: order-preserving injections $\txt{Fin (m+1)}\to\txt{Fin (n+1)}$ (resp.\ with $m+1\le n$)\\
+\txt{SemiMap.boundaryIncl n}, \txt{SemiMap.fromCell $\sigma$} & $\partial\Delta^n\hookrightarrow\Delta^n$, $\Delta^n\to Z_\bullet$ & the solid arrows of (7.5.3)\\
+\txt{boundaryRLP $\pi$} & (7.5.3) & the literal right lifting property with fillers \txt{H : SemiMap (stdSimplex n) T}\\
+\txt{boundaryLifting\_iff\_RLP $\pi$} & Prop.~7.5.5 & statement: $\txt{boundaryLifting }\pi\leftrightarrow\txt{boundaryRLP }\pi$\\
+\txt{resolutionBoundaryLifting $\rho$} & Prop.~7.5.5 & the property for the resolution $\pi$ of Definition 7.5.3\\
+\end{longtable}
+The locked target of FA06 checks the second line of \txt{boundaryLifting} by \txt{Iff.rfl}.
+
+\section*{Degree conventions (fixed; do not re-shift)}
+
+\begin{itemize}
+\item Paper: $C_\bullet(E;I)=C_{\dim E_I+\bullet}(E_I,E_I\setminus0;o^\vee_{E_I})$ ((4.2.3)), so $[E_I]$
+  is in degree $0$; $\lambda$ (iv) is written ``degree $0$'' and $\tilde\lambda$ (v) ``degree
+  $\operatorname{gr}(q)-\operatorname{gr}(p)+\dim\sigma-1$'' (parity, Convention A.0.3).
+\item Mainline (FA04, \txt{AugmentedFlow/Obstruction.lean}): the relative complex is \emph{not}
+  shifted; $\lambda_t$ lives in cochain degree $\cdeg t=-\operatorname{vdim}(t)$
+  (\txt{FreeResolution.cochainDegree}, FA06-A1); $\tilde\mu_t$ lives in $\cdeg t+1$;
+  $[E]$, $s_*\lambda$ and $\tilde\lambda$ live in cochain degree $0$.
+\item $\cdeg$ satisfies $d(\mathrm{left})+d(\mathrm{right})=d(t)+1$ and $d(\mathrm{omit})=d(t)+1$
+  (\txt{FreeResolution.Homogeneous}); this is what makes the right hand side of (7.5.1)
+  homogeneous of the degree of $d\lambda_t$.
+\item $d\tilde\lambda=\tilde\mu$ is \emph{not} homogeneous in the degree-$0$ normalisation and is
+  deliberately not encoded ($\pi(d\tilde\lambda)=s_*\mu\ne0$ in general); it is not needed for
+  Prop.~7.5.5.
+\end{itemize}
+
+\section*{Split DAG (all COMPLETED)}
+
+\begin{center}\small
+\begin{tabular}{llll}
+card & file (\txt{Specs/Full/FA/} unless stated) & content & depends on\\ \hline
+FA06-B & \txt{BoundaryLifting.lean} & \txt{SemiMap}, \txt{LiftBoundary}, \txt{boundaryLifting}, Rem.~7.5.4, (7.5.3) & FA04, FA05\\
+FA06-A1 & \txt{FreeResolutionModule.lean} & Rem.~7.5.2: $\Z[S_W]$, \txt{Homogeneous}, \txt{tensorElem} & FA04, FA05, FA06-B\\
+FA06-A2a & \txt{ResolutionAtlasData.lean} & Def.~7.5.3 (i)--(ii) & FA03-A, FlowAtlas, CoherentOrientation, FA06-B\\
+FA06-A2b1 & \txt{ResolutionChainData.lean} & (iii)--(iv), extends \txt{ResolutionAtlasData} & FA06-A1, FA06-A2a, AugmentedFlow\\
+FA06-A2b2 & \txt{ResolutionFundamentalData.lean} & (v)--(vi), \txt{resolutionBoundaryLifting} & FA06-A2b1, FA05\\
+FA06-A2 & \txt{ResolutionData.lean} & \txt{abbrev ResolutionData := ResolutionFundamentalData} & FA06-A2a, FA06-A2b1, FA06-A2b2\\
+FA06-A & \txt{ChainSystem.lean} & Def.~7.5.1, \txt{systemBoundary}, \txt{IsSystemOfChains}, \txt{Rem752Bijection} & FA04, FA05, FA06-B, FA06-A1, FA06-A2\\
+FA06 (this) & \txt{Resolution.lean}; \txt{Impl/Full/FA/Resolution/Basic.lean}; \txt{notes/FA06.tex} & confluence re-export, implementation entry, overview & FA04, FA05, FA06-A, FA06-B, FA06-A1, FA06-A2\\
+\end{tabular}
+\end{center}
+
+Import chain of the mainline (read in this session's workspace):
+\txt{Resolution.lean} $\to$ \txt{ChainSystem.lean} (imports \txt{ResolutionData},
+\txt{BoundaryLifting}, \txt{FlowAtlas}); \txt{ResolutionData.lean} $\to$
+\txt{ResolutionFundamentalData.lean} (imports Mathlib, \txt{BoundaryLifting},
+\txt{ResolutionChainData}, \txt{MappingCylinderTerm}) $\to$ \txt{ResolutionChainData.lean}
+(imports \txt{ResolutionAtlasData}, \txt{FreeResolutionModule}, \txt{AugmentedFlow}) $\to$
+\txt{ResolutionAtlasData.lean} (imports Mathlib, \txt{FlowAtlas}, \txt{BoundaryLifting});
+\txt{BoundaryLifting.lean} imports Mathlib and \txt{FlowIndex}.  No file of the DAG imports
+\txt{ChainSystem.lean} or \txt{Targets}; there is no cycle.  \txt{Resolution.lean} keeps the
+three imports explicit although \txt{ChainSystem.lean} already imports the other two (Lean accepts
+repeated transitive imports).
+
+\section*{Hints for FA07+}
+
+\begin{itemize}
+\item \textbf{Entry for Prop.~7.5.5.} Prove \txt{resolutionBoundaryLifting $\rho$} for
+  $\rho:\txt{ResolutionData E A \omega n}$; it unfolds to
+  $\txt{boundaryLifting $\rho$.toSemiMap}$.  Work with the face-data form \txt{boundaryLifting}
+  (a \txt{LiftBoundary $\pi$ $\sigma$} is exactly a \txt{SemiMap (stdBoundary n) T} over $\sigma$,
+  a filler is exactly a $\tau$ with the prescribed faces); \txt{boundaryRLP} should be reached only
+  through \txt{boundaryLifting\_iff\_RLP}, which is itself a statement to prove.
+\item \textbf{Shape of the proof (pp.~64--66).} $H$-equivariant induction over the triples
+  $(\sigma,p,q)$ for the well-founded order $\preceq_X$ (a factor of some element of the finite
+  $S_X(\sigma,p,q)$ precedes; $(\sigma,p,q)$ and $(\sigma,hp,hq)$ are incomparable because $H$
+  acts freely on $P$).  Inductive step: choose $\bar B(\sigma,p,q)$ finite so that the covering
+  condition holds (compactness); $[E_\alpha]$ trivial; $[[E]]_{\sigma,p,q}$ by Lemma 7.4.11 (the top
+  row of (7.5.4) is a cofibration between cofibrant complexes by Lemma 7.4.4; Lemma 7.4.7 gives the
+  surjection on $H_0$ and the vanishing of $H_{-1}$); the key step $\lambda_{\sigma,p,q}$ by
+  Lemma 7.4.9, i.e.\ $[\mu_{\sigma,p,q}]=d\omega(\sigma,p,q)$ in
+  $\check H_0(\partial X;o_{\partial X})$, verified over each stratum $X_{r_0}$ via the diagram
+  (7.5.5)--(7.5.8) of cycles, compared through $B^{\ge s_{top}}$ ((7.5.10)--(7.5.13)) with
+  Prop.~6.2.3; then $\tilde\lambda_{\sigma,p,q}$ by Lemma 7.4.8 ($\tilde\mu$ is null-homologous
+  since $Q\twoheadrightarrow W$ is a quasi-isomorphism).
+\item \textbf{Bridge (iv) $\leftrightarrow$ Def.~7.5.1.} With $W:=\rho.\txt{relFModule}$ and
+  $\deg:=\txt{FreeResolution.cochainDegree}$, the $F$-module map $\rho.\txt{chainMap}$ applied to the top
+  generator of $S_W(t)$ gives the chains $\lambda_t$; commutation with the product/face maps gives
+  \txt{products\_eq} / \txt{faces\_eq}, i.e.\ \txt{ChainSystem.IsSystemOfChains} with
+  $\rho.\txt{resolution}$ as the \txt{FreeResolutionModule} (\txt{Rem752Bijection}).
+  ``$d\lambda=\tilde\mu$'' is $\rho.\txt{d\_chain}$; ``$d\tilde\mu=0$'' is $\rho.\txt{mu\_closed}$;
+  the normalisation used in the key step is $\rho.\txt{pair\_class}$, on the fundamental class
+  $\rho.\txt{fundamental\_to\_one}$.
+\item \textbf{Degrees.} Do not re-shift $\lambda$ or $\tilde\lambda$; use $\cdeg$ and
+  \txt{Homogeneous} as above; $d\tilde\lambda=\tilde\mu$ is not available.
+\item \textbf{$n=0$ is included.} \txt{boundaryLifting} quantifies over all $n\ge0$: for a vertex,
+  \txt{LiftBoundary} carries only $\txt{part 0 ... id}=\tau$, so the statement specialises to
+  surjectivity of $\pi$ on $0$-simplices.  Do not assume $n\ge1$.
+\item \textbf{Already proved, free to use:} \txt{SemiMap.ext}, \txt{SemiMap.id\_app},
+  \txt{SemiMap.comp\_app}, \txt{SemiMap.ofHom\_id}, \txt{SemiMap.ofHom\_comp},
+  \txt{LiftBoundary.facePart\_app}, \txt{LiftBoundary.facePart\_face}, \txt{LiftBoundary.face},
+  \txt{SemiMap.fiberSquare}, \txt{strictMono\_fin\_le}.  Still statements: \txt{boundaryLifting\_id},
+  \txt{boundaryLifting\_comp}, \txt{boundaryLifting\_pullback}, \txt{boundaryLifting\_iff\_RLP},
+  \txt{Rem752Bijection}, \txt{resolutionBoundaryLifting}.
+\item \textbf{Pitfalls.} The binders of \txt{resolutionBoundaryLifting} are implicit (unified from
+  $\rho$); \txt{LiftBoundary.part} takes the hypotheses \txt{h : m+1 $\le$ n} and
+  \txt{hf : StrictMono f} explicitly; in stubs, unbound identifiers are auto-bound
+  (\txt{autoImplicit}) --- bind them.
+\end{itemize}
+
+\section*{Red lines and checks (this card)}
+
+Only the three owned paths were written.  The files import no \txt{Targets}, contain no placeholder
+and no unsound declaration (none of the protocol's banned tokens), and
+modify no existing \txt{Specs/} or \txt{Targets/} file.  Checks (toolchain leanprover/lean4:v4.16.0):
+SOURCE scan, LEAN check of \txt{Specs/Full/FA/Resolution.lean} and the acceptance \txt{CHECK}
+(see \txt{sessions/2a43e664-be6d-46cb-b22a-0479f3bc2014/review.md} for the job record).
+\end{document}
