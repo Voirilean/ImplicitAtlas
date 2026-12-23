@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\title{WT01: the typed input of the Gromov--Witten statement\\
+\small Pardon, arXiv:1309.2370v6, \S9.1 (pp.~94--96), (9.2.4), Def.~9.3.1 (pp.~98--100)}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source}
+\begin{itemize}
+\item Def.~9.1.1: nodal curves of type $(g,n)$ and the coarse space $\bar M_{g,n}$ of stable ones.
+\item Def.~9.1.2--9.1.3: stable maps in class $\beta$ and the Gromov topology on
+  $\bar M^\beta_{g,n}(X)$, for a closed symplectic manifold $X$ and a smooth $\omega$-tame $J$.
+\item (9.2.4): $\operatorname{vdim}=\dim\bar M_{g,n}+(1-g)\dim X+2\langle c_1(X),\beta\rangle$.
+\item Def.~9.3.1: $GW^\beta_{g,n}(X)\in H_*(\bar M_{g,n}\times X^n;\mathbb Q)$, the pushforward of
+  the virtual class along the stabilisation and evaluation map. Lemma~9.3.2: independence of $J$.
+\end{itemize}
+
+\section*{Declarations (namespace \texttt{ImplicitAtlas.Full.WT})}
+\subsection*{Coarse curve space}
+\texttt{HolomorphicPatch} selects the curve charts of DM05 (\texttt{DM.CurvePatch}) whose
+normalising surfaces map holomorphically to the total space; the patch structure itself only
+relates them differentiably. \texttt{dmTopology} is the final topology for the classifying maps
+of these charts. \texttt{DMspace g n} carries it on a copy of \texttt{DM.StableClasses g n} in the
+lowest universe; smallness is proved in \texttt{Impl/Full/WT/StableInput/Small.lean} by encoding a
+stable curve by sets of real numbers. \texttt{dmPoint} sends a stable marked curve to its class.
+\texttt{DMSpaceStatement} records what is to be proved: the charts cover the space, their
+classifying maps are open (so that the final topology is the Deligne--Mumford topology), and the
+space is compact Hausdorff. The comparison with the metric presentation
+\texttt{DM.rigidCurveComparison} of DM05 is not asserted here.
+
+\subsection*{Target and almost complex structures}
+\texttt{ClosedTarget} is a compact Hausdorff manifold modelled on all of $\mathbb R^{\dim}$ (hence
+without boundary) with a form $\omega$ written in the chart frame of each point, symplectic on
+each fibre. \texttt{smoothClosedForm} requires a smooth manifold structure, a finite-dimensional
+model, $\omega$ alternating, smooth and closed; smoothness and closedness are tested after pulling
+the values at nearby points back to one extended chart with its derivative
+(\texttt{AN.chartTwoForm}, \texttt{AN.extDeriv}). No global trivialisation of $TX$ is used.
+\texttt{smoothField} tests smoothness of a field of endomorphisms in each local tangent frame.
+\texttt{Tame} is the type of smooth tame almost complex structures. \texttt{ClosedTarget.toClosed}
+and \texttt{Tame.toTameJ} convert to the types of GW01; \texttt{smoothField\_tangent} proves that a
+smooth field gives a smooth bundle map of the tangent bundle.
+
+\subsection*{Input, degree, output}
+\texttt{Input} consists of $g$, $n$ with $2g+n>2$, a \texttt{ClosedTarget} and
+$\beta\in H_2(X;\mathbb Z)$ in the singular chain model of HA.
+\texttt{Input.homologyClass} transports $\beta$ to the singular homology model of GW01 by the map
+of chain complexes reindexing simplices (\texttt{Impl/Full/WT/StableInput/Homology.lean}); no
+inverse is needed or claimed. \texttt{cOnePair} is $\langle c_1(X),\beta\rangle$, characterised by
+\texttt{GW.FirstChernNumber} and chosen classically, with value $0$ if no such number exists.
+\texttt{degree} is \texttt{GW.gwDegree} (GW06, (9.2.4)). \texttt{Output} is
+$H_{\mathrm{degree}}(\bar M_{g,n}\times X^n;\mathbb Q)$, written cohomologically as
+$H^{-\mathrm{degree}}$ of the regraded singular chains; it vanishes for negative degree.
+
+\subsection*{Moduli space and evaluation}
+\texttt{maps} is \texttt{GW.StableMapSpace} with \texttt{GW.gromovTopology}, given graph metrics
+and the basis laws. \texttt{TautologicalStatement} is \texttt{GW.TautologicalMapStatement} with
+coarse space \texttt{DMspace} and point \texttt{dmPoint}: stabilisation of domains descends to
+classes, on representatives the map is \texttt{GW.tautological}, and it is continuous.
+
+\section*{Obligations}
+\texttt{StableInputStatement} collects: \texttt{DMSpaceStatement}; existence of a tame structure;
+\texttt{GW.FirstChernStatement}; and for every tame $J$ graph metrics with
+\texttt{GW.GromovTests} and \texttt{TautologicalStatement}. None of these is assumed by the input,
+and no atlas, compactness, comparison isomorphism or existence of Gromov--Witten classes is a
+field of it.
+
+\section*{Dependencies and use}
+DM05 (\texttt{CurvePatch}, neighbourhood bases), GW01/GW03 (tame geometry, stable maps), GW06
+(degree), GW08 (\texttt{tautological}, \texttt{TautologicalMapStatement}), HA (singular chains),
+the chain regrading of the phase-one specification. WT02 defines the represented pushforward of an
+atlas virtual class with values in \texttt{Output}; WT03 treats independence of the choices.
+\end{document}
