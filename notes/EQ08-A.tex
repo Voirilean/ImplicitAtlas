@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{hyperref}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newcommand{\N}{\mathbb{N}}
+
+\title{EQ08-A notes: Pardon \S8.7, (8.7.36)--(8.7.43) --- closed partitions,
+product/face rules, split thickening, and degenerate emptiness}
+\author{Voirilean card EQ08-A (SPEC)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope and alignment}
+
+All Lean definitions and lemmas of this card live in
+\texttt{src/ImplicitAtlas/Specs/Full/EQ/ClosedPieces.lean}
+(namespace \texttt{ImplicitAtlas.Full.EQ}), providing the foundational
+definition layer for Theorem~8.7.13 in John Pardon's
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves} (\S8.7, equations (8.7.36)--(8.7.43), pp.~92--93;
+see also \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}).
+Downstream cards \texttt{EQ08-B} (\texttt{MixedComplex.lean}),
+\texttt{EQ08-C} (\texttt{LocalizationStatement.lean}), and parent card
+\texttt{EQ08} (\texttt{FlowLocalization.lean}) build on and re-export these
+definitions.
+
+\section*{1. Locked definitions and paper locations}
+
+\begin{definition}[Closed partition (8.7.36), p.~92; Lean: \texttt{ClosedPieces}]
+For a topological space $X$, Pardon (8.7.36) decomposes $X$ into two disjoint
+closed subsets $X = X_0 \sqcup X_1$.  In Lean, \texttt{ClosedPieces X} encodes
+this via a \texttt{Bool}-valued indicator \texttt{side : X -> Bool}
+(\texttt{false} for $X_0$, \texttt{true} for $X_1$) together with
+\texttt{closed\_zero : IsClosed \{x | side x = false\}} and
+\texttt{closed\_one : IsClosed \{x | side x = true\}}.
+The helper definitions \texttt{ClosedPieces.pieceZero}, \texttt{ClosedPieces.pieceOne}
+and lemmas \texttt{ClosedPieces.pieceZero\_union\_pieceOne},
+\texttt{ClosedPieces.pieceZero\_disjoint\_pieceOne}, and
+\texttt{ClosedPieces.closed\_and\_cover} record that $X_0$ and $X_1$ are
+disjoint closed subsets covering $X$.
+\end{definition}
+
+\begin{definition}[Product rules (8.7.37)--(8.7.40), p.~92; Lean: \texttt{productPieces}]
+For topological spaces $X, Y, Z$ equipped with closed partitions $p, q, r$ and a
+product map $f : X \times Y \to Z$, Pardon's compatibility conditions
+\begin{align}
+  X_0 \times Y_0 &\longrightarrow Z_0, \tag{8.7.37} \\
+  X_0 \times Y_1 &\longrightarrow Z_1, \tag{8.7.38} \\
+  X_1 \times Y_0 &\longrightarrow Z_1, \tag{8.7.39} \\
+  X_1 \times Y_1 &\longrightarrow Z_1  \tag{8.7.40}
+\end{align}
+are captured definitionally by
+\[
+  \texttt{productPieces p q r f} :\iff
+  \forall x\,y,\; r.\mathrm{side}(f(x,y)) = (p.\mathrm{side}(x) \mathbin{\Vert} q.\mathrm{side}(y)).
+\]
+The lemmas \texttt{productPieces\_false\_false}, \texttt{productPieces\_false\_true},
+\texttt{productPieces\_true\_false}, \texttt{productPieces\_true\_true},
+\texttt{productPieces\_eq\_false\_iff}, and \texttt{productPieces\_eq\_true\_iff}
+record (8.7.37)--(8.7.40) and their converses.
+\end{definition}
+
+\begin{definition}[Face rules (8.7.41)--(8.7.42), p.~92; Lean: \texttt{facePieces}]
+For a face map $f : X \to Y$ (source first) between partitioned spaces,
+Pardon's compatibility conditions
+\begin{align}
+  X_0 &\longrightarrow Y_0, \tag{8.7.41} \\
+  X_1 &\longrightarrow Y_1  \tag{8.7.42}
+\end{align}
+are encoded definitionally as
+\[
+  \texttt{facePieces p q f} :\iff
+  \forall x,\; q.\mathrm{side}(f(x)) = p.\mathrm{side}(x),
+\]
+with consequences recorded by \texttt{facePieces\_false}, \texttt{facePieces\_true},
+\texttt{facePieces\_eq\_false\_iff}, and \texttt{facePieces\_eq\_true\_iff}.
+\end{definition}
+
+\begin{definition}[Split thickening (8.7.43), p.~93; Lean: \texttt{splitThickening}]
+Given a thickened space $T$ and closed subsets $U, V \subseteq T$ (corresponding
+to the two pieces $X_0, X_1$ inside a thickening), Pardon (8.7.43) forms the
+disjoint union of the two open complements $(T \setminus V) \sqcup (T \setminus U)$.
+In Lean this is defined as
+\[
+  \texttt{splitThickening (T := T) U V : Type := (↥(Vᶜ)) ⊕ (↥(Uᶜ))}.
+\]
+\end{definition}
+
+\begin{definition}[Degenerate-simplex emptiness, p.~92; Lean: \texttt{zeroDegeneracy}]
+Theorem~8.7.13 assumes that for every vertex $\sigma_0$ and every $p \neq q$,
+if $X(\sigma_0, p, q)_0 = \emptyset$ then $X(\sigma_n, p, q)_0 = \emptyset$ for
+all completely degenerate simplices $\sigma_n$.  For a family
+$X : \N \to P \to P \to \mathrm{Type}$ with indicators
+$s : \forall n\,p\,q,\; X\,n\,p\,q \to \mathrm{Bool}$, this is encoded
+definitionally as
+\[
+  \texttt{zeroDegeneracy X s} :\iff
+  \forall p\,q,\; p \neq q \to (\forall x,\; s\,0\,p\,q\,x \neq \mathrm{false})
+  \to \forall n\,x,\; s\,n\,p\,q\,x \neq \mathrm{false}.
+\]
+Lemma \texttt{zeroDegeneracy\_eq\_true} records the equivalent \texttt{true}-valued form.
+\end{definition}
+
+\section*{2. Verification against \texttt{Targets.EQ08-A}}
+
+The locked target file \texttt{src/Targets/EQ08-A.lean} checks all four
+definitional identities (\texttt{productPieces}, \texttt{splitThickening},
+\texttt{zeroDegeneracy}, \texttt{facePieces}) by \texttt{Iff.rfl}/\texttt{rfl}
+and checks the consequences (8.7.36)--(8.7.40) and the converse of (8.7.37)
+directly from \texttt{ClosedPieces.lean}.
+
+\end{document}
