@@ -212,6 +212,12 @@ import ImplicitAtlas.Impl.Full.HA.SmallChains.Chains
 import ImplicitAtlas.Impl.Full.HA.SmallChains.Main
 import ImplicitAtlas.Impl.Full.HA.SmallChains.Mesh
 import ImplicitAtlas.Impl.Full.HA.StalkKernel
+import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Betti
+import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Coordinates
+import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.FixedPoints
+import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Periodic
+import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Regression
+import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Uniqueness
 import ImplicitAtlas.Impl.Full.HF.CappedOrbits.Recapping
 import ImplicitAtlas.Impl.Full.HF.ContinuationSimplex.Basic
 import ImplicitAtlas.Impl.Full.HF.FloerAtlas.Residual
@@ -552,6 +558,7 @@ import ImplicitAtlas.Specs.Full.HA.SheafComparison
 import ImplicitAtlas.Specs.Full.HA.SheafInverseImage
 import ImplicitAtlas.Specs.Full.HA.SheafOperations
 import ImplicitAtlas.Specs.Full.HA.Sheafification
+import ImplicitAtlas.Specs.Full.HF.ArnoldFlow
 import ImplicitAtlas.Specs.Full.HF.BrokenTrajectories
 import ImplicitAtlas.Specs.Full.HF.CappedOrbits
 import ImplicitAtlas.Specs.Full.HF.ContinuationFamilies

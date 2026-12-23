@@ -1,0 +1,104 @@
+\section*{HF08-A: global Hamiltonian evolution, fixed points and Betti numbers}
+\textbf{Source.} Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, Definition 10.1.2, Corollary 10.7.3 (p.~112),
+especially (10.7.4)--(10.7.6), with the ordinary Morse comparison in
+Theorem 10.7.1.  The Hamiltonian is smooth and periodic in time, on a
+closed symplectic manifold, and time one is required to have nondegenerate
+fixed points for the counting argument.
+
+\paragraph{True periodic evolution.}
+HF01's \texttt{Flow H} constrains \(F_t\) only on \([0,1]\).
+The public \texttt{HF08GlobalExtension} demands actual smoothness
+and the time-periodic Hamilton equation for all real \(t\), agreement
+on the original interval and the covariance
+\[
+  \Phi_{t+1}(x)=\Phi_t(F_1(x)).
+\]
+The precise remaining geometric input \texttt{HF08PeriodicConstructionStatement}
+requires an actual time-one permutation \(e\) with smooth inverse and
+smoothness and the ODE for the specific candidate
+\[
+  \Phi_t(x)=F_{t-\lfloor t\rfloor}(e^{\lfloor t\rfloor}x).
+\]
+It is an existence obligation of closed-manifold ODE theory, not a
+supplied arbitrary trajectory.  \texttt{Periodic.lean} proves the
+interval agreement, including both endpoints, and the recurrence;
+\texttt{Uniqueness.lean} proves the integer-shift rule by integer
+induction (negative powers are inverse iterates), uniqueness by the
+floor decomposition, and derives \texttt{HF08GlobalFlowStatement}
+from the stated construction.  The actual global smooth ODE existence
+is not claimed to have been established in Lean.
+
+If \(F_1(x)=x\), the recurrence gives period one.
+For \(z\in S^1\), the representative \(u=\arg(z)/(2\pi)\) is
+in \((-1/2,1/2]\) and \texttt{turn\_arg} proves that \(u\) maps to
+\(z\) in HF01's period circle.  The unique \([0,1)\) representative is
+\(u\) if nonnegative and \(u+1\) otherwise.  The latter yields the same
+point on a fixed orbit by the recurrence, so
+\texttt{global\_periodLoop\_eq} identifies the actual loops exactly,
+and \texttt{extension\_fixedSet\_eq} identifies the actual sets of
+contractible fixed starting points.  No recapping multiplicities enter.
+
+A regression in \texttt{Regression.lean} constructs a valid HF01
+\texttt{Flow} with values arbitrarily overwritten at \(t<-1/8\), preserving
+all \([0,1]\) conditions (the derivative follows from eventual
+equality).  Its arg loop at \(-i\) is any chosen \(y\), although its
+time-one map is unchanged.  This is a machine-checked reason not to
+use the unconstrained negative original flow.  By contrast, at
+\(t=-1\) the constructed periodic evolution uses \(e^{-1}\).
+
+\paragraph{Intrinsic nondegeneracy and finiteness.}
+\texttt{Coordinates.lean} proves the manifold derivative at a fixed
+point equals the ordinary Frechet derivative in the same chart,
+explicitly dealing with the tangent-space transport.  For any
+smooth local chart and inverse at the point, the derivatives \(A,B\)
+satisfy \(BA=AB=1\) by the actual inverse identities near the point.
+The coordinate derivative is \(ADB\).  Nontrivial fixed vectors
+correspond under these linear isomorphisms; hence the criterion is
+coordinate-independent, not an extra assumption.
+\texttt{coordinateRegular} proves the HF01 \texttt{Regular} criterion
+equivalent to \texttt{timeOneRegular}.
+
+\texttt{FixedPoints.lean} applies the inverse function theorem to the
+coordinate equation \(g(y)=F_1(y)-y\).  The derivative \(D-1\) is
+injective by regularity and therefore surjective in finite dimension;
+the strict derivative is an isomorphism.  The equation has an isolated
+solution, transported back to the actual manifold.  The fixed set is
+closed by continuity in the Hausdorff manifold and compact since the
+manifold is compact.  Its subtype topology is discrete, hence it is
+finite.  The contractible subset is finite and its cardinality is at
+most the cardinality of the full fixed set.  These are Lean theorems,
+not postulated isolation or discreteness.  They also cover dimension
+zero and do not require the manifold to be connected.
+
+\paragraph{Betti calculation.}
+\texttt{HF08BettiSum} is the unreduced rational homology rank sum over
+\(0\le k\le\dim M\), using \texttt{VFC.HQ}.  It is proved equal to
+MC04's finite-index sum.  \texttt{Betti.lean} proves the bound on the
+actual Morse index by dimensions of negative Hessian subspaces;
+the fixed-degree rational Morse complex is the finite vector-space
+subquotient \texttt{MC.Comparison.QH}.  Degrees above the manifold
+dimension have no homogeneous cycles and therefore zero homology.
+Evaluation into the double dual is injective by a vector-space basis;
+the actual Morse comparison with the rational dual therefore proves
+finite-dimensionality and high-degree vanishing of ordinary
+\texttt{VFC.HQ}, without using MC04's separate \texttt{BettiConditions}
+as premises.
+
+The named \texttt{HF08MorseBettiConstruction} asks for an actual
+Morse--Smale input, a finite enumeration of the actual critical locus,
+and signed descents at one fixed lift with the MC04 rational comparison.
+The result \texttt{bettiFinite\_of\_geometricMorse} proves
+\texttt{HF08BettiFinite} from that geometric comparison; the ordinary
+Morse theorem and existence of Morse--Smale data are the genuine
+remaining external obligations.  \texttt{morseBettiConstruction\_of\_standard}
+uses the chain comparison, duality, and rationalization parts of MC04,
+not its Betti-condition clause.  No Floer computation, Arnold bound,
+or arbitrary homology rank is assumed.
+
+\paragraph{Integration.}
+The parent HF08 and HF08-D can use the explicit extension construction
+and geometric Morse comparison as conclusion-side existence
+obligations, plus the now-proved cardinality, coordinate, and Betti
+implications.  The parent target remains locked and unchanged.
+No assertion of Theorem 10.7.1 or Corollary 10.7.3 in full has been made.
