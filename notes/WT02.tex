@@ -1,0 +1,28 @@
+\section*{WT02: Represented Gromov--Witten Classes and Actual Pushforward Equations}
+
+\subsection*{Reference in Pardon v6}
+John Pardon, \emph{Implicit atlases and virtual fundamental cycles} (arXiv:1309.2370v6):
+\begin{itemize}
+  \item Remark~2.2.1 and footnote~33 (p.~96, p.~100): set-theoretic smallness of the index set of all thickening data via fixed-size rigidified parameter and obstruction spaces.
+  \item Definition~5.1.1 (p.~41): virtual fundamental class functional $[X]^{\mathrm{vir}} \in \check{H}^d(X; o_{X\,\mathrm{rel}\,\partial})^\vee$.
+  \item Definition~5.4.2 (pp.~45--46): lifted Steenrod virtual fundamental class $[s_*] \in H_d^{\mathrm{St}}(X, \partial X; o^\vee)$ via derived duality (Lemma~A.9.12, pp.~133--135) and compatibility with (5.1.1).
+  \item Proposition~9.2.6 (pp.~97--98) and Theorem~9.2.10 (p.~100): Gromov--Witten implicit atlas $\mathcal{A}$ on $\overline{\mathcal{M}}_{g,n}^\beta(X)$ and its canonical complex orientation identification.
+  \item Definition~9.3.1 (pp.~98--100): Gromov--Witten class $\mathrm{GW}_{g,n}^\beta(X) \in H_d(\overline{\mathcal{M}}_{g,n} \times X^n; \mathbb{Q})$ as the pushforward of the virtual fundamental class along the tautological stabilization-evaluation map $\mathrm{st} \times \mathrm{ev}$.
+\end{itemize}
+
+\subsection*{Dependencies and Module Interfaces}
+\begin{itemize}
+  \item \textbf{Upstream}: \texttt{WT01} (\texttt{StableInput.lean}: \texttt{Input}, \texttt{Tame}, \texttt{DMspace}, \texttt{maps}, \texttt{degree}, \texttt{Output}, \texttt{TautologicalStatement}), \texttt{GW07}/\texttt{GW08} (\texttt{GromovWitten.lean}, \texttt{AtlasCoverage.lean}, \texttt{Pullback.lean}: \texttt{gwAtlas}, \texttt{actualPullback}, \texttt{Vertical.OpenOriented}, \texttt{Vertical.RegularityPackage}), \texttt{VA05} (\texttt{VirtualFunctional.lean}: \texttt{VA.IsVFCWith}, \texttt{VA.finiteFormula}), \texttt{SA04}/\texttt{SA05}/\texttt{SA07} (\texttt{DerivedVirtualClass.lean}, \texttt{NeighborhoodShadow.lean}: \texttt{SA.SteenrodH}, \texttt{SA.steenrodPushH}, \texttt{SA.VirtualInput}, \texttt{SA.VirtualResolution}, \texttt{SA.IsVirtualClass}, \texttt{SA.ProjectionStatement}, \texttt{SA.Shadow.Matches}).
+  \item \textbf{Delivered specs} (\texttt{src/ImplicitAtlas/Specs/Full/WT/RepresentedPush.lean}):
+    \begin{itemize}
+      \item \texttt{destination}, \texttt{stEval}: target space $\overline{\mathcal{M}}_{g,n} \times X^n$ and continuous tautological evaluation map.
+      \item \texttt{SmallThickeningData}, \texttt{MatchesThickeningDatum}, \texttt{indexSet : Type}: fixed-size rigidified small representatives of thickening data preserving actual equivariant data and covering.
+      \item \texttt{ChartAtlas}, \texttt{SourceCech}, \texttt{ChartMatchesGW}, \texttt{IsCanonicalComplexOrientation}, \texttt{atlasRealization}: chart-by-chart equivariant GW07 realization and Prop.~9.2.6 canonical complex orientation.
+      \item \texttt{SingularMatchesSteenrod}, \texttt{singularImage}: natural singular-to-Steenrod comparison on \texttt{destination P} via \texttt{SA.Shadow.Matches}.
+      \item \texttt{CechPairsWithSteenrod}, \texttt{CechRepresentsFunctional}, \texttt{cechOfFunctional}, \texttt{pullTest}: finite-CW derived-duality pairing composed with \texttt{GW.actualPullback} along the passed-in continuous map and canonical orientation trivialization.
+      \item \texttt{realizesLift}: SA05 $[s_*]$ derived-duality criterion linking the Čech functional $v$ and its absolute Steenrod lift $z$.
+      \item \texttt{pushEquations}, \texttt{represented}, \texttt{RepresentedPushStatement}: locked target predicates and pending existence, uniqueness, and pushforward-compatibility obligations.
+    \end{itemize}
+  \item \textbf{Helper lemmas} (\texttt{src/ImplicitAtlas/Impl/Full/WT/RepresentedPush/Basic.lean}): \texttt{pushEquations\_iff}, \texttt{represented\_iff}, \texttt{singularImage\_spec}, \texttt{singularImage\_eq\_of\_unique}, and \texttt{pushEquations\_unique\_of\_singularImage\_inj}.
+  \item \textbf{Downstream}: consumed directly by \texttt{WT03} (\texttt{FamilyIndependence.lean}) via \texttt{destination}, \texttt{stEval}, and \texttt{@represented P J k t c}.
+\end{itemize}
