@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\title{Maintenance FIX\_HF05\_PROJECTION: regular dimensions and the complementary obstruction projection}
+\author{Voirilean, Implicit Atlas}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source and scope}
+Pardon, \emph{On the chain-level homotopy type of a Hamiltonian Floer homology}, arXiv:1309.2370v6, Def.~3.1.1 (pp.~31--32), Def.~3.2.1, Def.~10.3.2, Prop.~10.3.3 (10.3.2) (pp.~104--105), Def.~10.6.1, Prop.~10.6.2 (10.6.1) (p.~109). The equations are identical for the two atlases after the change of Morse-component stabilization. The owner explicitly authorized a maintenance of the HF05 dimension and projection contract. Only the specific definitions in \texttt{FloerAtlas.lean} and this note are changed. The old locked target and the original virtual-dimension formula are untouched.
+
+\section*{The errors}
+Write
+\[
+  d=\mathrm{gr}(q)-\mathrm{gr}(p)+n-1-\mathrm{codim}(\mathfrak{s}),
+  \qquad e_I=\dim_{\mathbb R}E_I.
+\]
+The integer regular dimension of $I$ is $d+e_I$. The previous \texttt{RegularLocalModel} set its local \texttt{d} to $(d+e_I)^+$ (here the superscript denotes conversion to a natural number), but then required the whole chart to have dimension $(d+e_I)^++e_I$ and the fibre to have dimension $(d+e_I)^+$. Both double-counted the obstruction space. It also demanded $s_I$ itself be a submersion everywhere in the $I$-regular locus. The paper only asserts the relative complementary projection above $\psi_{IJ}^{-1}(X_I^{\mathrm{reg}})$, not surjectivity of $s_I$ at arbitrary $I$-regular points. Note that $d$ can be negative: $d=-1,$ $e_I=2$ gives actual dimension one, not three. The guard is $d+e_I\ge0$ at regular points; $d\ge0$ is not required.
+
+The helper \texttt{AN.TopologicalSubmersionAt} takes its target dimension first and fibre dimension second, because its chart projects onto the first Euclidean factor. The previous HF05 statements passed those dimensions in the opposite order. With target $\mathbb{R}$ and first argument two, its linear equivalence requires $\mathbb{R}^2\simeq_{\mathbb R}\mathbb{R}$, impossible. Furthermore that helper requests a homeomorphism onto the entire product, whereas a local chart generally has an open subset of the product for its image. We use the corresponding open-subset product coordinates directly, with the actual obstruction space as the target.
+
+\section*{The corrected contract}
+For \(I\subset J\), (10.3.2) and (10.6.1) specify the projection
+\[
+  \mathbb R^{d+e_I}\times E_{J\setminus I}\longrightarrow E_{J\setminus I}.
+\]
+At corner strata the first factor is replaced by $\mathbb{R}_{\ge0}^{k}\times\mathbb{R}^{d+e_I-k}$, with $0\le k\le d+e_I$. The whole chart dimension is $(d+e_I)+\dim E_{J\setminus I}=d+e_J$. The second factor is never restricted to an orthant.
+
+\texttt{FloerCornerFactor} and \texttt{FloerCornerProjectionAt} encode the local open chart in that product. The equation comparing the second coordinate of the homeomorphism to the specified section is on every point of the ambient open source. The special $I=J$ case is now \texttt{RegularLocalModel}, with no nonzero complementary target and with the genuine obstruction coordinate identification $Z\simeq_{\mathbb R}\prod_{\alpha\in I}E_\alpha$. Its dimension is $d+e_I$, guarded by a nonnegative integer before converting to a natural chart dimension. The orthant model includes $k=0$ as the top-stratum local model; formal identification of the boundary coordinate strata with the actual geometric stratification remains a gluing obligation. It is not declared that every regular point belongs to the top stratum.
+
+\texttt{ComplementObstructionCoordinates} identifies $Z'$ linearly with $Z\times W$ and each factor with the actual product of old or newly introduced coefficient spaces. The first projection agrees with the existing $\rho$; both projections' actual component coordinates agree with the two packages' coefficient maps. The proofs \texttt{finrank\_split} and \texttt{new\_zero\_iff} show, respectively, that the dimensions really add and the new obstruction factor vanishes exactly when every added coordinate vanishes. This removes the freedom to choose an unrelated vector-space projection.
+
+The corrected \texttt{StabilizationStatement} (a property of the given packages and forgetful map, rather than a proof of gluing) distinguishes:
+\begin{itemize}
+\item the domain $\{s_{J\setminus I}=0\}$ in $X_J$, identified with the existing \texttt{thickenedFootprint};
+\item the open image of $\psi$ in $X_I$, not necessarily an open subset of $X_J$;
+\item continuity and the actual forgetful map on representative trajectories, with $s_I\psi=\rho s_J$;
+\item a one-way regularity implication $\psi(x)\in X_I^{\mathrm{reg}}\Rightarrow x\in X_J^{\mathrm{reg}}$ as in Def.~3.1.1(vi), not an equivalence; and
+\item at every such point an ambient $X_J$ projection chart for $s_{J\setminus I}$, with nonnegative fibre dimension and dimension addition, including the corner model.
+\end{itemize}
+The image-open and relative projection conditions are Def.~3.1.1 and Prop.~10.3.3(ii), not assertions of Lemma 10.3.4 which is a separate domain-stabilization lemma. A full family-level compatibility/gluing construction, quotient by the finite relabeling groups, actual identification of strata with corner coordinates, and the analytic linearization remain unproved. We do not strengthen the theorem by requiring the forgetful map on its zero fibre itself to be a submersion onto $E_I$.
+
+\section*{Verified regressions}
+Three concrete Lean examples in \texttt{FloerAtlas.lean} check the negative virtual dimension and duplicate rank error, disprove the invalid argument order of \texttt{AN.TopologicalSubmersionAt} using the invariant dimension of a linear equivalence, and prove that the zero fibre of the ordinary projection $\mathbb{R}\times\mathbb{R}\to\mathbb{R}$ is not open in the ambient product. The last proof uses the continuous embedding $t\mapsto(0,t)$ and a positive point in every open ball around zero. Hence even a perfectly regular projection with nonzero new obstruction dimension does not justify ambient openness of its zero fibre. The two coefficient-space consequences are also Lean proofs. None of these proves the analytic proposition itself.
+
+\section*{Separate upstream risks (not repaired here)}
+\texttt{FloerThickening.lean}, lines 480--498, defines \texttt{thickenedFootprint} via vanishing of every added coefficient and existence of a stable restriction, then \texttt{ThickenedFootprintOpenStatement} claims ambient openness in $X_J$. The above model refutes that claimed inference when there are nonzero complementary directions at a regular overlap. The identification with the whole zero fibre and open image in $X_I$ is stated as a compatibility obligation in HF05, not justified by the earlier erroneous open-footprint proposition. The earlier HF04 statement should be repaired separately.
+
+There is a second logically independent issue. In \texttt{StableTrajectories.lean}, lines 171--175, \texttt{FloerTrajectory} contains an equation field proving the \emph{unthickened} Floer equation. \texttt{FloerThickening.lean}, lines 271--272, uses that type as \texttt{ThickenedData.traj}, rather than the smooth building required by Def.~10.3.2(iii); at 339--341 \texttt{ThickenedTrajectory} then also requires the perturbed equation (10.3.1). Thus the existing type excludes general smooth building solutions of the perturbed equation whose unperturbed residual is nonzero. In HF05 at lines 128--139, \texttt{ThickenedLinearization.vary} returns a \texttt{ThickenedTrajectory}, so the right side of its \texttt{vary\_equation} is already true by the equation field of \texttt{vary v}. It follows directly that \texttt{eval (basedSection v) x} vanishes for all $v,x$. If evaluation separates target sections, the based section is identically zero and its derivative cannot model a nonzero Floer linearization. Without separation the interface may admit spurious operators. Def.~10.3.2 and Appendix C require off-shell variations and the actual based residual, not merely a zero-locus test on solutions. A repair of this larger type/analytic interface was not authorized by this maintenance and is not attempted. HF06-B's revised thickening and HF06-C's explicit actual linearization both require attention to it; one may state independent geometric obligations, but cannot treat the prior interface as a proved faithful analytic realization.
+
+\end{document}
+

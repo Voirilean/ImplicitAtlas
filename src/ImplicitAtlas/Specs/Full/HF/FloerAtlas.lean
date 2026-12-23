@@ -26,7 +26,9 @@ and (7.2.4)–(7.2.5) of §7.2.
 * **Prop. 10.3.3** (`RegularOpen`, `RegularLocalModel`, `RegularOriented`): openness and nonnegative
   virtual dimension; the local model of a submersion onto the obstruction space `E_I = ∏_{α∈I} E_α`;
   the coherent trivialization of the orientation local system, invariant under `Γ_I`.
-* **Lemma 10.3.4** (`StabilizationStatement`, `DomainStabilization`): stabilization from `I` to `J ⊇ I`.
+* **Def. 3.1.1 and Prop. 10.3.3(ii)** (`StabilizationStatement`): complement projection on the larger
+  thickening near the zero fibre over the smaller regular locus. **Lemma 10.3.4**
+  (`DomainStabilization`): stabilization of the domain.
 * **The sign laws (7.2.4)–(7.2.5)** (`productOrientationLaw`, `faceOrientationLaw`).
 * **Theorem 10.3.5** (`FloerAtlasStatement`) and **Definition 10.4.1** (`FloerObjectStatement`).
 
@@ -207,30 +209,43 @@ def regularSet (pkg : RegularPackage J Z) : Set (ThickenedModuli J) :=
 
 /-! ### Proposition 10.3.3 -/
 
-/-- **Prop. 10.3.3 (i)**: the regular locus is open in `M̄(σ,p,q)^{≤𝔰}_I`, and its virtual dimension
-`vdim M(σ,p,q)^{≤𝔰}_I` is nonnegative at every regular point. -/
+/-- **Prop. 10.3.3 (i)**: the regular locus is open in `M̄(σ,p,q)^{≤𝔰}_I`, and its shifted dimension
+`vdim M(σ,p,q)^{≤𝔰} + dim E_I` is nonnegative at every regular point. -/
 def RegularOpen (pkg : RegularPackage J Z) (gp gq : ℤ) (c : ℕ) : Prop := by
   letI := thickenedModuliTopology pkg.md
   exact IsOpen (regularSet pkg) ∧ ∀ x ∈ regularSet pkg, 0 ≤ pkg.dimension gp gq c
 
-/-- **Prop. 10.3.3 (ii)** (the local model, (10.3.2)): every regular point has an open neighbourhood
-`U` inside the regular locus, homeomorphic to a space `Y` that is locally Euclidean of dimension
-`vdim M_I + dim E_I`, on which the section `s_I` is a submersion onto `E_I` of fibre dimension
-`vdim M_I`: `M(σ,p,q)_I` is a topological manifold of the virtual dimension and `s_I` is locally a
-projection (a `ProjectionChart`). -/
+
+/-- For the integer dimension d of the first factor, k corner coordinates
+are nonnegative and the other d-k are real. The local coordinates lie in
+an open subset of this model, not necessarily the entire vector space. -/
+abbrev FloerCornerFactor (d k : ℕ) :=
+  (Fin k → NNReal) × EuclideanSpace ℝ (Fin (d - k))
+
+/-- Each chart directly recovers the complementary obstruction section
+as projection to the W-coordinate. Its source is open in X, not merely
+in the vanishing set, and its image is open in the corner product model. -/
+def FloerCornerProjectionAt {X : Type*} {W : Type*} [TopologicalSpace X] [TopologicalSpace W]
+    (s : X → W) (S : Set X) (x : X) (d : ℕ) : Prop :=
+  ∃ k : ℕ, k ≤ d ∧
+    ∃ V : Set X, IsOpen V ∧ x ∈ V ∧ V ⊆ S ∧
+      ∃ O : Set (FloerCornerFactor d k × W), IsOpen O ∧
+        ∃ e : ↥V ≃ₜ ↥O, ∀ y : ↥V, (e y).val.2 = s y.val
+
+/-- Prop. 10.3.3(ii), case I=J: the regular thickening has local dimension
+vdim + dim E_I, exactly once, allowing orthant charts. The complementary
+obstruction space is zero in this case; the full section s_I is NOT claimed
+to be a submersion throughout the I-regular locus. The integer is required
+to be nonnegative before using toNat. -/
 def RegularLocalModel (pkg : RegularPackage J Z) (gp gq : ℤ) (c : ℕ) : Prop := by
   letI := thickenedModuliTopology pkg.md
-  let d := (pkg.dimension gp gq c).toNat
-  let m := Module.finrank ℝ Z
-  refine (∀ x ∈ regularSet pkg, 0 ≤ pkg.dimension gp gq c ∧ ?_)
-  exact ∃ U : Set (ThickenedModuli J), ∃ hU : IsOpen U, ∃ hxU : x ∈ U, U ⊆ regularSet pkg ∧
-    ∃ Y : Type, ∃ _ : TopologicalSpace Y, ∃ e : ↥U ≃ₜ Y,
-      AN.LocallyEuclideanOfDimension (Set.univ : Set Y) (d + m) ∧
-      AN.TopologicalSubmersionAt (M := Y) (Z := Z) (fun y => pkg.obstructionSection (e.symm y).val) Set.univ
-        (e ⟨x, hxU⟩) d m ∧
-      ∃ V : Type, ∃ _ : TopologicalSpace V, AN.LocallyEuclideanOfDimension (Set.univ : Set V) d ∧
-        ∃ a : ProjectionChart (V := V) (s := fun y : Y => pkg.obstructionSection (e.symm y).val) (e ⟨x, hxU⟩),
-          a.IsOpenChart
+  let d := pkg.dimension gp gq c
+  exact (∃ e : Z ≃ₗ[ℝ] (∀ α : J, α.1.datum.obstruction.carrier),
+    ∀ z α, e z α = pkg.coordinate α z) ∧
+    ∀ x ∈ regularSet pkg, 0 ≤ d ∧
+    ∃ k : ℕ, k ≤ d.toNat ∧
+      ∃ V : Set (ThickenedModuli J), IsOpen V ∧ x ∈ V ∧ V ⊆ regularSet pkg ∧
+        ∃ O : Set (FloerCornerFactor d.toNat k), IsOpen O ∧ Nonempty (↥V ≃ₜ ↥O)
 
 /-- **Prop. 10.3.3 (iii)** (coherent trivialization of the orientation local system): every regular
 point carries the Fredholm orientation line of its linearization (free of rank one over `ℤ`); the local
@@ -254,28 +269,85 @@ def RegularOriented (pkg : RegularPackage J Z) (L : Type) [AddCommGroup L] : Pro
 
 variable {J' : Finset (FloerThickeningIndex U σ γm γp)} {Z' : Type} [NormedAddCommGroup Z'] [NormedSpace ℝ Z'] [FiniteDimensional ℝ Z']
 
-/-- **Lemma 10.3.4** (a): for `I ⊆ J`, on the footprint `U_{IJ}` (HF04 `thickenedFootprint`) the
-footprint is open in `M̄_J`, the `J`-regular locus over `U_{IJ}` is the inverse image under the
-forgetful map `ψ_{IJ}` of the `I`-regular locus, the sections satisfy (10.3.2)
-`s_I ∘ ψ_{IJ} = ρ ∘ s_J` for the projection `ρ : E_J → E_I`, and `ψ_{IJ}` is a submersion on the
-regular part of the footprint (locally the projection `V × E_{J∖I} → V` of the local models). -/
+
+/-- The actual new coordinate projection in (10.3.2). The old and new
+obstruction factors are linearly identified with the products of their
+specified component spaces. The two projections must recover the actual
+coordinate maps of both regular packages, not just abstract dimensions. -/
+structure ComplementObstructionCoordinates (pkg : RegularPackage J Z)
+    (pkg' : RegularPackage J' Z') (h : J ⊆ J') (ρ : Z' →L[ℝ] Z)
+    (W : Type) [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W] where
+  split : Z' ≃ₗ[ℝ] (Z × W)
+  old : Z ≃ₗ[ℝ] (∀ α : J, α.1.datum.obstruction.carrier)
+  new : W ≃ₗ[ℝ] (∀ α : {α : J' // α.1 ∉ J}, α.1.1.datum.obstruction.carrier)
+  oldProj : ∀ z, (split z).1 = ρ z
+  oldCoord : ∀ z α, old z α = pkg.coordinate α z
+  restrictCoord : ∀ z (α : J), old (split z).1 α =
+    pkg'.coordinate ⟨α.1, h α.2⟩ z
+  newCoord : ∀ z (α : {α : J' // α.1 ∉ J}), new (split z).2 α =
+    pkg'.coordinate α.1 z
+
+
+/-- The direct-sum identification fixes the obstruction ranks, hence the
+larger thickening dimension equals the smaller dimension plus precisely
+the number of new obstruction directions. -/
+theorem ComplementObstructionCoordinates.finrank_split
+    {pkg : RegularPackage J Z} {pkg' : RegularPackage J' Z'} {h : J ⊆ J'}
+    {ρ : Z' →L[ℝ] Z} {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [FiniteDimensional ℝ W] (C : ComplementObstructionCoordinates pkg pkg' h ρ W) :
+    Module.finrank ℝ Z' = Module.finrank ℝ Z + Module.finrank ℝ W := by
+  simpa [Module.finrank_prod] using C.split.finrank_eq
+
+/-- The new component is zero if and only if every actual added
+obstruction coordinate vanishes. -/
+theorem ComplementObstructionCoordinates.new_zero_iff
+    {pkg : RegularPackage J Z} {pkg' : RegularPackage J' Z'} {h : J ⊆ J'}
+    {ρ : Z' →L[ℝ] Z} {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [FiniteDimensional ℝ W] (C : ComplementObstructionCoordinates pkg pkg' h ρ W)
+    (z : Z') : (C.split z).2 = 0 ↔
+      ∀ α : {α : J' // α.1 ∉ J}, pkg'.coordinate α.1 z = 0 := by
+  constructor
+  · intro hz α
+    rw [← C.newCoord, hz, map_zero]
+    rfl
+  · intro hz
+    apply C.new.injective
+    rw [map_zero]
+    funext α
+    exact (C.newCoord z α).trans (hz α)
+
+/-- Proposition 10.3.3(ii), compatibility/open-image and transversality
+axioms of Definition 3.1.1, also (10.6.1). The domain of the forgetful map
+is the zero fibre, whereas its image is open in the SMALLER thickening.
+Regularity pulls back in the forward direction only. The complementary
+section, not the old section composed with forgetting, has a projection
+chart in the ambient larger thickening at every point over the smaller
+regular locus. Its fibre dimension is vdim + dim E_I; the target is
+the complement E_(J-I). This corrects the former misleading attribution
+of these claims to the domain-stabilization lemma 10.3.4. -/
 def StabilizationStatement (pkg : RegularPackage J Z) (pkg' : RegularPackage J' Z') (h : J ⊆ J')
     (ψ : ↥(thickenedFootprint h) → ThickenedModuli J) (ρ : Z' →L[ℝ] Z) (gp gq : ℤ) (c : ℕ) : Prop := by
   letI := thickenedModuliTopology pkg'.md
-  let d := (pkg'.dimension gp gq c - (Module.finrank ℝ Z : ℤ)).toNat
-  exact
-    IsOpen (thickenedFootprint h) ∧
-    (∀ x : ↥(thickenedFootprint h), x.val ∈ regularSet pkg' ↔ ψ x ∈ regularSet pkg) ∧
+  letI := thickenedModuliTopology pkg.md
+  exact ∃ (W : Type) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W)
+      (_ : FiniteDimensional ℝ W)
+      (C : ComplementObstructionCoordinates pkg pkg' h ρ W),
+    let sNew := fun x : ThickenedModuli J' => (C.split (pkg'.obstructionSection x)).2
+    IsOpen (Set.range ψ) ∧
+    Continuous ψ ∧
+    (∀ x : ThickenedModuli J', x ∈ thickenedFootprint h ↔ sNew x = 0) ∧
+    (∀ (b : StableThickened J') (a : ThickenedTrajectory J b.1.1)
+        (hx : Quot.mk _ b ∈ thickenedFootprint h),
+      a.IsStable → ThickenedData.IsRestriction h b.1.2.toThickenedData a.toThickenedData →
+      ∃ a' : StableThickened J, ψ ⟨Quot.mk _ b, hx⟩ = Quot.mk _ a' ∧
+        a'.1.1 = b.1.1 ∧ HEq a'.1.2 a) ∧
     (∀ x : ↥(thickenedFootprint h), pkg.obstructionSection (ψ x) = ρ (pkg'.obstructionSection x.val)) ∧
-    (∀ x : ↥(thickenedFootprint h), x.val ∈ regularSet pkg' →
-      ∃ U : Set ↥(thickenedFootprint h), ∃ hU : IsOpen U, ∃ hxU : x ∈ U,
-        (∀ y ∈ U, y.val ∈ regularSet pkg') ∧
-        ∃ Y : Type, ∃ _ : TopologicalSpace Y, ∃ e : ↥U ≃ₜ Y,
-          AN.TopologicalSubmersionAt (M := Y) (Z := Z)
-            (fun y => pkg.obstructionSection (ψ (e.symm y).val)) Set.univ (e ⟨x, hxU⟩) d
-            (Module.finrank ℝ Z))
+    (∀ x : ↥(thickenedFootprint h), ψ x ∈ regularSet pkg →
+      x.val ∈ regularSet pkg' ∧ 0 ≤ pkg.dimension gp gq c ∧
+      pkg'.dimension gp gq c = pkg.dimension gp gq c + (Module.finrank ℝ W : ℤ) ∧
+      FloerCornerProjectionAt sNew (regularSet pkg') x.val (pkg.dimension gp gq c).toNat)
 
-/-- **Lemma 10.3.4** (b), stabilization of the domain: every stable `I`-thickened trajectory is the
+/-- **Lemma 10.3.4**, stabilization of the domain: every stable `I`-thickened trajectory is the
 restriction of a stable `J`-thickened trajectory (`J ⊇ I`, the new coefficients vanish) whose
 automorphism group is trivial. -/
 def DomainStabilization (J₀ : Finset (FloerThickeningIndex U σ γm γp)) : Prop :=
@@ -337,6 +409,42 @@ def FloerObjectStatement (R : Type) [CommRing R] (pkg : RegularPackage J Z) (gp 
 end Atlas
 
 end Thickened
+
+
+/-! Numerical and topological regression examples for the HF05 correction.
+These are concrete proofs, not claims of Floer gluing. -/
+
+/-- Virtual dimension -1 is permitted when E_I has rank 2: the regular
+dimension is 1 and is not 1+2=3. -/
+example : flowDimension 0 0 0 0 = -1 ∧
+    flowDimension 0 0 0 0 + 2 = 1 ∧
+    flowDimension 0 0 0 0 + 2 + 2 ≠ 1 := by
+  norm_num [flowDimension]
+
+/-- The old AN parameter order would imply a linear equivalence R² ≃ R
+when the true target has rank 1. This is impossible, independent of the
+geometric source and map. -/
+example : ¬ AN.TopologicalSubmersionAt (M := ℝ × ℝ) (Z := ℝ)
+    Prod.snd Set.univ (0,0) 2 1 := by
+  rintro ⟨U, hU, hx, hS, e, φ, hp⟩
+  have h := φ.finrank_eq
+  simp at h
+
+/-- Even a regular projection with a one-dimensional new obstruction has
+a non-open zero fibre in the ambient thickening. -/
+example : ¬ IsOpen {x : ℝ × ℝ | x.2 = 0} := by
+  intro h
+  have hp := h.preimage (continuous_const.prod_mk continuous_id :
+    Continuous (fun y : ℝ => ((0 : ℝ), y)))
+  have he : (fun y : ℝ => ((0 : ℝ), y)) ⁻¹' {x : ℝ × ℝ | x.2 = 0} =
+      ({0} : Set ℝ) := by ext y; rfl
+  rw [he] at hp
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hp 0 (by simp)
+  have hmem : r / 2 ∈ Metric.ball (0 : ℝ) r := by
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (by positivity)]
+    linarith
+  have hz : r / 2 = 0 := hball hmem
+  linarith
 
 /-! ### The acceptance checks of the card, restated -/
 
