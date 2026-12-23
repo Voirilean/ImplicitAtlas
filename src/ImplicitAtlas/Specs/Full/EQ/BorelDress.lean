@@ -854,8 +854,10 @@ def ModelMapsWellDefined {X E : Type} [TopologicalSpace X] [TopologicalSpace E]
 /-- The Dress model computes equivariant homology: the homology of `C^{S¹}_•` (rel `A`) is
 `H^{S¹}_•(X, A) = H_•((X × ES¹)/S¹, (A × ES¹)/S¹)`, via isomorphisms natural in equivariant maps
 of pairs (Pardon p. 78: "we conclude that the homology of `C^{S¹}_•(X)` is indeed `H^{S¹}_•(X)`";
-the argument is a comparison of the `p`-filtration spectral sequences). -/
+the argument is a comparison of the `p`-filtration spectral sequences). The fixed model of ES¹
+in (8.4.6) must satisfy `IsES1 b`; arbitrary rotations need not have the indicated fibre. -/
 def ModelComputesBorel {E : Type} [TopologicalSpace E] (b : Rotation E) : Prop :=
+  IsES1 b →
   ∃ θ : ∀ (X : Type) [TopologicalSpace X] (a : Rotation X) (A : Set X) (k : ℕ),
       equivHomology (borelProjection a b) (overSubspace A) k ≃ₗ[ℤ]
         singHomology (BorelSpace a b) (borelSubspace a b A) k,
