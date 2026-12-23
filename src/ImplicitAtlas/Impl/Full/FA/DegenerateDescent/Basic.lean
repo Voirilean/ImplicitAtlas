@@ -74,10 +74,10 @@ def GeneratorAction.mulAction {Z : SemiBase} {P : Generators Z} {H : Type} [Grou
   one_smul p := ga.act_one z p
   mul_smul g h p := ga.act_mul z g h p
 
-theorem pullbackGenAction_smul {Z : SemiBase} {P : Generators Z} {H : Type} [Group H]
+theorem pullbackGenAction_smul {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
     {E : EquivariantFlowCategoryDiagram Z P H} {A : EquivariantCornerAtlas E}
-    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {n : ℕ}
-    (ρ : ResolutionData E A ω n) (v : (SemiBase.stdSimplex n).cell 0)
+    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {R : Type} [CommRing R] {n : ℕ}
+    (ρ : ResolutionData E A ω R n) (v : (SemiBase.stdSimplex n).cell 0)
     (g : H) (p : (Generators.pullback ρ.toSemiMap.toHom P).gen v) :
     letI := pullbackGenAction ρ v
     g • p = ρ.pullbackDiagram.gen.act v g p := rfl
@@ -220,10 +220,11 @@ theorem catalanNumber_two : catalanNumber 2 = 2 := by
 theorem catalanNumber_three : catalanNumber 3 = 5 := by
   simp [catalanNumber, Fin.sum_univ_three, catalanNumber_two]
 
-theorem twistedCoefficientAt_of_inadmissible {Z : SemiBase} {P : Generators Z}
+theorem twistedCoefficientAt_of_inadmissible {Z : SemiBase.{0}} {P : Generators.{0, 0} Z}
     {H : Type} [Group H] {E : EquivariantFlowCategoryDiagram Z P H}
     {A : EquivariantCornerAtlas E} {ω : CornerAtlas.EquivariantCoherentOrientation E A}
-    {n : ℕ} (ρ : ResolutionData E A ω n) {m : ℕ} (σ : (SemiBase.stdSimplex n).cell m)
+    {R : Type} [CommRing R] {n : ℕ} (ρ : ResolutionData E A ω R n) {m : ℕ}
+    (σ : (SemiBase.stdSimplex n).cell m)
     (p : (Generators.pullback ρ.toSemiMap.toHom P).gen ((SemiBase.stdSimplex n).vertex σ))
     (q : (Generators.pullback ρ.toSemiMap.toHom P).gen ((SemiBase.stdSimplex n).lastVertex σ))
     (h : ¬ (0 < m ∨ (Generators.pullback ρ.toSemiMap.toHom P).action _ p <

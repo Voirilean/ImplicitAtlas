@@ -107,14 +107,14 @@ end DgModule
 
 section Def773
 
-variable {Z : SemiBase} {P : Generators Z} {H : Type} [Group H]
+variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
 
-/-- **Definition 7.7.3** (p. 69): the integer coefficient `([[E]]_{σ,p,q} ⊗ id)(λ̃_{σ,p,q}) ∈ ℤ`
-attached to a flow triple `t` over a resolution simplex `ρ : ResolutionData E A ω n`. -/
+/-- **Definition 7.7.3** (p. 69): the coefficient `([[E]]_{σ,p,q} ⊗ id)(λ̃_{σ,p,q}) ∈ R`
+attached to a flow triple `t` over a resolution simplex `ρ : ResolutionData E A ω R n`. -/
 def twistedCoefficient {E : EquivariantFlowCategoryDiagram Z P H} {A : EquivariantCornerAtlas E}
-    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {n : ℕ}
-    (ρ : ResolutionData E A ω n)
-    (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P)) : ℤ :=
+    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {R : Type} [CommRing R] {n : ℕ}
+    (ρ : ResolutionData E A ω R n)
+    (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P)) : R :=
   (ρ.constIso t).symm (((ρ.fundamentalMap.app t).f 0).hom (ρ.lamTilde t))
 
 /-- **Definition 7.7.6 (i)–(ii)** (p. 72): the flow spaces `X(σᵢ, p, q)` of a degenerate system
@@ -126,13 +126,13 @@ def degenerateFlowSpace (E : EquivariantFlowCategoryDiagram Z P H) {v : Z.cell 0
     (cast (congrArg P.gen (hv i).symm) p)
     (cast (congrArg P.gen (hv' i).symm) q)
 
-/-- The integer coefficient `c_{σ,p,q}` of (7.7.3) for any simplex `σ` of `Δⁿ` and generators
+/-- The coefficient `c_{σ,p,q} ∈ R` of (7.7.3) for any simplex `σ` of `Δⁿ` and generators
 `p, q`, returning `0` when `(σ, p, q)` is inadmissible (where `X(σ, p, q) = ∅` and `λ̃ = 0`). -/
 def twistedCoefficientAt {E : EquivariantFlowCategoryDiagram Z P H} {A : EquivariantCornerAtlas E}
-    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {n : ℕ}
-    (ρ : ResolutionData E A ω n) {m : ℕ} (σ : (SemiBase.stdSimplex n).cell m)
+    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {R : Type} [CommRing R] {n : ℕ}
+    (ρ : ResolutionData E A ω R n) {m : ℕ} (σ : (SemiBase.stdSimplex n).cell m)
     (p : (Generators.pullback ρ.toSemiMap.toHom P).gen ((SemiBase.stdSimplex n).vertex σ))
-    (q : (Generators.pullback ρ.toSemiMap.toHom P).gen ((SemiBase.stdSimplex n).lastVertex σ)) : ℤ :=
+    (q : (Generators.pullback ρ.toSemiMap.toHom P).gen ((SemiBase.stdSimplex n).lastVertex σ)) : R :=
   if h : 0 < m ∨ (Generators.pullback ρ.toSemiMap.toHom P).action _ p <
       (Generators.pullback ρ.toSemiMap.toHom P).action _ q then
     twistedCoefficient ρ ⟨m, σ, p, q, h⟩
@@ -141,8 +141,8 @@ def twistedCoefficientAt {E : EquivariantFlowCategoryDiagram Z P H} {A : Equivar
 /-- The `MulAction H` on the pulled-back generator fiber `P̃.gen v` induced by
 `ρ.pullbackDiagram.gen.act`. -/
 def pullbackGenAction {E : EquivariantFlowCategoryDiagram Z P H} {A : EquivariantCornerAtlas E}
-    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {n : ℕ}
-    (ρ : ResolutionData E A ω n) (v : (SemiBase.stdSimplex n).cell 0) :
+    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {R : Type} [CommRing R] {n : ℕ}
+    (ρ : ResolutionData E A ω R n) (v : (SemiBase.stdSimplex n).cell 0) :
     MulAction H ((Generators.pullback ρ.toSemiMap.toHom P).gen v) where
   smul g p := ρ.pullbackDiagram.gen.act v g p
   one_smul p := ρ.pullbackDiagram.gen.act_one v p
@@ -151,30 +151,39 @@ def pullbackGenAction {E : EquivariantFlowCategoryDiagram Z P H} {A : Equivarian
 /-- **Definition 7.7.3 / (7.7.3)** (p. 69): the map `f_σ(x)(q) = ∑ᶠ_p x(p) · c_{σ,p,q}` on
 formal sums over the pulled-back generators `P̃ := Generators.pullback ρ.toSemiMap.toHom P`. -/
 def resolutionEdgeMapFun {E : EquivariantFlowCategoryDiagram Z P H} {A : EquivariantCornerAtlas E}
-    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {n : ℕ}
-    (ρ : ResolutionData E A ω n) {m : ℕ} (σ : (SemiBase.stdSimplex n).cell m)
-    (R : Type*) [CommRing R]
+    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {R : Type} [CommRing R] {n : ℕ}
+    (ρ : ResolutionData E A ω R n) {m : ℕ} (σ : (SemiBase.stdSimplex n).cell m)
     (x : (Generators.pullback ρ.toSemiMap.toHom P).gen ((SemiBase.stdSimplex n).vertex σ) → R)
     (q : (Generators.pullback ρ.toSemiMap.toHom P).gen ((SemiBase.stdSimplex n).lastVertex σ)) : R :=
-  ∑ᶠ p, x p * (twistedCoefficientAt ρ σ p q : R)
+  ∑ᶠ p, x p * twistedCoefficientAt ρ σ p q
 
 /-- Explicit face restriction data on `ResolutionData` needed to state `(7.6.1)` on the
-simplices of `Z̃•` (since FA06 defines `ResolutionData` per dimension without a built-in face
-operator). -/
+simplices of `Z̃•` (compatible with both `toSemiMap` and the induced twisted coefficients). -/
 structure ResolutionFaceData (E : EquivariantFlowCategoryDiagram Z P H)
-    (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A) where
+    (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
+    (R : Type) [CommRing R] where
   /-- Restriction of an `m`-simplex `ρ` along a face `f : Δ^k → Δ^m`. -/
-  face : ∀ {k m : ℕ} (_ : ResolutionData E A ω m)
-    (f : Fin (k + 1) → Fin (m + 1)), StrictMono f → ResolutionData E A ω k
+  face : ∀ {k m : ℕ} (_ : ResolutionData E A ω R m)
+    (f : Fin (k + 1) → Fin (m + 1)), StrictMono f → ResolutionData E A ω R k
   /-- Compatibility with `toSemiMap` face restriction. -/
-  toSemiMap_face : ∀ {k m : ℕ} (ρ : ResolutionData E A ω m)
+  toSemiMap_face : ∀ {k m : ℕ} (ρ : ResolutionData E A ω R m)
     (f : Fin (k + 1) → Fin (m + 1)) (hf : StrictMono f) {j : ℕ}
     (τ : (SemiBase.stdSimplex k).cell j),
     (face ρ f hf).toSemiMap.app j τ = ρ.toSemiMap.app j ⟨f ∘ τ.1, hf.comp τ.2⟩
+  /-- Compatibility of face restriction with the twisted resolution coefficients `(7.7.3)`. -/
+  twistedCoefficientAt_face : ∀ {k m : ℕ} (ρ : ResolutionData E A ω R m)
+    (f : Fin (k + 1) → Fin (m + 1)) (hf : StrictMono f) {j : ℕ}
+    (τ : (SemiBase.stdSimplex k).cell j)
+    (p : (Generators.pullback (face ρ f hf).toSemiMap.toHom P).gen ((SemiBase.stdSimplex k).vertex τ))
+    (q : (Generators.pullback (face ρ f hf).toSemiMap.toHom P).gen ((SemiBase.stdSimplex k).lastVertex τ)),
+    twistedCoefficientAt (face ρ f hf) τ p q =
+      twistedCoefficientAt ρ ⟨f ∘ τ.1, hf.comp τ.2⟩
+        (cast (congrArg P.gen (toSemiMap_face ρ f hf _)) p)
+        (cast (congrArg P.gen (toSemiMap_face ρ f hf _)) q)
   /-- Functoriality on identity. -/
-  face_id : ∀ {m : ℕ} (ρ : ResolutionData E A ω m), face ρ id strictMono_id = ρ
+  face_id : ∀ {m : ℕ} (ρ : ResolutionData E A ω R m), face ρ id strictMono_id = ρ
   /-- Functoriality on composition. -/
-  face_comp : ∀ {k j m : ℕ} (ρ : ResolutionData E A ω m)
+  face_comp : ∀ {k j m : ℕ} (ρ : ResolutionData E A ω R m)
     (g : Fin (j + 1) → Fin (m + 1)) (hg : StrictMono g)
     (f : Fin (k + 1) → Fin (j + 1)) (hf : StrictMono f),
     face (face ρ g hg) f hf = face ρ (g ∘ f) (hg.comp hf)
@@ -182,9 +191,9 @@ structure ResolutionFaceData (E : EquivariantFlowCategoryDiagram Z P H)
 /-- The semisimplicial resolution `Z̃•` built from `ResolutionData` and explicit
 `ResolutionFaceData`. -/
 def resolutionSemiBase {E : EquivariantFlowCategoryDiagram Z P H} {A : EquivariantCornerAtlas E}
-    {ω : CornerAtlas.EquivariantCoherentOrientation E A}
-    (F : ResolutionFaceData E A ω) : SemiBase where
-  cell n := ResolutionData E A ω n
+    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {R : Type} [CommRing R]
+    (F : ResolutionFaceData E A ω R) : SemiBase where
+  cell n := ResolutionData E A ω R n
   face ρ f hf := F.face ρ f hf
   face_id ρ := F.face_id ρ
   face_comp ρ g hg f hf := F.face_comp ρ g hg f hf
@@ -193,28 +202,52 @@ def resolutionSemiBase {E : EquivariantFlowCategoryDiagram Z P H} {A : Equivaria
 def topStdSimplex (n : ℕ) : (SemiBase.stdSimplex n).cell n :=
   ⟨id, strictMono_id⟩
 
+/-- Predicate stating that a `DgNerveDiagram` `H̃` over `resolutionSemiBase F` has all simplex maps
+`H̃.map ρ` equal to the twisted resolution maps `resolutionEdgeMapFun ρ (topStdSimplex n)` of
+(7.7.3) under the vertex carrier identifications `carrierEquiv`. -/
+def IsResolutionDiagram {E : EquivariantFlowCategoryDiagram Z P H}
+    {A : EquivariantCornerAtlas E} {ω : CornerAtlas.EquivariantCoherentOrientation E A}
+    {R : Type} [CommRing R] {F : ResolutionFaceData E A ω R}
+    {S : Type*} [Ring S] {G : GradedRingStr S}
+    (Htilde : DgNerveDiagram (resolutionSemiBase F) S G)
+    (carrierEquiv : ∀ v : (resolutionSemiBase F).cell 0,
+      (Htilde.obj v).carrier ≃
+        novikovSubmodule R
+          (P.grade (v.toSemiMap.app 0 (topStdSimplex 0)))
+          (P.action (v.toSemiMap.app 0 (topStdSimplex 0)))) : Prop :=
+  ∀ {n : ℕ} (ρ : (resolutionSemiBase F).cell n)
+    (x : (Htilde.obj ((resolutionSemiBase F).vertex ρ)).carrier)
+    (q : P.gen (((resolutionSemiBase F).lastVertex ρ).toSemiMap.app 0 (topStdSimplex 0))),
+    (carrierEquiv ((resolutionSemiBase F).lastVertex ρ)
+      ((Htilde.map ρ).toLinearMap x)).val q =
+      ∑ᶠ p : P.gen (((resolutionSemiBase F).vertex ρ).toSemiMap.app 0 (topStdSimplex 0)),
+        (carrierEquiv ((resolutionSemiBase F).vertex ρ) x).val p *
+          twistedCoefficientAt ρ (topStdSimplex n)
+            (cast (congrArg P.gen (F.toSemiMap_face ρ (fun _ => 0) (strictMono_fin_one _) (topStdSimplex 0))) p)
+            (cast (congrArg P.gen (F.toSemiMap_face ρ (fun _ => Fin.last n) (strictMono_fin_one _) (topStdSimplex 0))) q)
+
 /-- **Statement of Definition 7.7.3** (p. 69): for every `n`-simplex `ρ` of the resolution and
-`σ = id ∈ (Δⁿ)_n`, the map `f_σ = resolutionEdgeMapFun ρ σ R`:
+`σ = id ∈ (Δⁿ)_n`, the map `f_σ = resolutionEdgeMapFun ρ σ`:
 1. preserves the Novikov submodule `R[[P̃]]` (`novikovSubmodule`) and is `R`-linear on it;
 2. is homogeneous of degree `1 - n` on `novikovPiece`;
 3. is action-bounded (`∃ C, ∀ M, F_M ↦ F_{M - C}`, cf. `IsActionBounded` / Def. 7.2.1 (v));
 4. is `R[[H]]`-linear with respect to `novikovAct` and `pullbackGenAction`;
 5. induces a `DgNerveDiagram` over `resolutionSemiBase F` (i.e. satisfies `(7.6.1)` `DgRelation`
-   for every simplex `ρ` of the resolution). -/
+   for every simplex `ρ` of the resolution) whose simplex maps agree with `(7.7.3)`. -/
 def TwistedResolutionMapStatement (E : EquivariantFlowCategoryDiagram Z P H)
     (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
-    (R : Type*) [CommRing R] (Γ : GradedActionGroup H)
+    (R : Type) [CommRing R] (Γ : GradedActionGroup H)
     (_hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a)
-    (F : ResolutionFaceData E A ω)
+    (F : ResolutionFaceData E A ω R)
     (S : Type*) [Ring S] (G : GradedRingStr S)
     (obj : (resolutionSemiBase F).cell 0 → GradedModule S G)
     (carrierEquiv : ∀ v : (resolutionSemiBase F).cell 0,
       (obj v).carrier ≃
         novikovSubmodule R
-          ((Generators.pullback v.toSemiMap.toHom P).grade ((SemiBase.stdSimplex 0).vertex (topStdSimplex 0)))
-          ((Generators.pullback v.toSemiMap.toHom P).action ((SemiBase.stdSimplex 0).vertex (topStdSimplex 0)))) :
+          (P.grade (v.toSemiMap.app 0 (topStdSimplex 0)))
+          (P.action (v.toSemiMap.app 0 (topStdSimplex 0)))) :
     Prop :=
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω n),
+  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n),
     let Ptilde := Generators.pullback ρ.toSemiMap.toHom P
     let σ := topStdSimplex n
     let v0 := (SemiBase.stdSimplex n).vertex σ
@@ -223,7 +256,7 @@ def TwistedResolutionMapStatement (E : EquivariantFlowCategoryDiagram Z P H)
     let a0 := Ptilde.action v0
     let grn := Ptilde.grade vn
     let an := Ptilde.action vn
-    let f := resolutionEdgeMapFun ρ σ R
+    let f := resolutionEdgeMapFun ρ σ
     (∀ x ∈ novikovSubmodule R gr0 a0, f x ∈ novikovSubmodule R grn an) ∧
     (∀ x ∈ novikovSubmodule R gr0 a0, ∀ y ∈ novikovSubmodule R gr0 a0,
       f (x + y) = f x + f y) ∧
@@ -237,19 +270,11 @@ def TwistedResolutionMapStatement (E : EquivariantFlowCategoryDiagram Z P H)
      ∀ c ∈ novikovSeries (R := R) Γ.gr Γ.a,
        ∀ x ∈ novikovSeries (R := R) gr0 a0,
          f (novikovAct c x) = novikovAct c (f x))) ∧
-  (∃ map : ∀ {n : ℕ} (ρ : (resolutionSemiBase F).cell n),
-      GradedModule.Hom (obj ((resolutionSemiBase F).vertex ρ))
-        (obj ((resolutionSemiBase F).lastVertex ρ)) (1 - (n : ℤ)),
-    (∀ (ρ : (resolutionSemiBase F).cell 0) (x : (obj ρ).carrier),
-      ((carrierEquiv ρ
-          ((GradedModule.castHom (congrArg obj ((resolutionSemiBase F).lastVertex_zero_eq ρ))).toLinearMap
-            ((map ρ).toLinearMap
-              ((GradedModule.castHom (congrArg obj ((resolutionSemiBase F).vertex_zero ρ).symm)).toLinearMap x)))).val :
-        (Generators.pullback ρ.toSemiMap.toHom P).gen
-          ((SemiBase.stdSimplex 0).lastVertex (topStdSimplex 0)) → R) =
-      resolutionEdgeMapFun ρ (topStdSimplex 0) R (carrierEquiv ρ x).val) ∧
-    (∀ {n : ℕ} (ρ : (resolutionSemiBase F).cell n),
-      DgRelation obj (fun {_} τ => map τ) ρ))
+  (∃ Htilde : DgNerveDiagram (resolutionSemiBase F) S G,
+    ∃ hobj : Htilde.obj = obj,
+      IsResolutionDiagram Htilde
+        (fun v =>
+          (Equiv.cast (congrArg (fun f => (f v).carrier) hobj)).trans (carrierEquiv v)))
 
 end Def773
 
@@ -257,7 +282,7 @@ end Def773
 
 section Prop774
 
-variable {Z : SemiBase} {P : Generators Z} {H : Type} [Group H]
+variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
 
 /-- Catalan numbers `C_0 = 1`, `C_{n+1} = ∑_{i=0}^n C_i C_{n-i}` used in the series expansion
 (7.7.4)–(7.7.5) of Proposition 7.7.4 (p. 70). -/
@@ -292,7 +317,8 @@ def StrictlyIncreasesAction {T R : Type*} [Zero R] (a : T → ℝ) (ε : (T → 
 /-- **Statement of Proposition 7.7.4** (p. 70): for a degenerate system `d` at a vertex `v`
 satisfying `DegenerateSystemConditions`, any 1-simplex `ρ₁` of the resolution projecting to
 `d 1` (with coinciding endpoints over `v`) induces a chain map `f = 1 - ε : C → C` on the vertex
-dg-module `C` over `S = R[[H]]` such that:
+dg-module `C` over `S = R[[H]]` (pinned to `ρ₁` via `carrierEquiv`, `hDiff`, `hPerturb`, `hMap`)
+such that:
 1. the perturbation `ε = id - f` strictly increases action;
 2. `f` is chain homotopic to `DgModule.ChainMap.id C` (`DgModule.ChainHomotopic`);
 3. the Catalan-weighted series `(7.7.4)–(7.7.5)` converges to a chain homotopy witnessing
@@ -301,18 +327,39 @@ def Prop774Statement (E : EquivariantFlowCategoryDiagram Z P H)
     (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
     {v : Z.cell 0} (d : ∀ i : ℕ, Z.cell i)
     (hv : ∀ i, Z.vertex (d i) = v) (hv' : ∀ i, Z.lastVertex (d i) = v)
-    (R : Type*) [CommRing R]
+    (R : Type) [CommRing R]
     (reg : ∀ p : P.gen v, Set (degenerateFlowSpace E d hv hv' 1 p p))
     (orient : ∀ p : P.gen v, degenerateFlowSpace E d hv hv' 1 p p → R)
     (S : Type*) [Ring S] (G : GradedRingStr S)
     (C : DgModule S G)
-    (ρ₁ : ResolutionData E A ω 1)
+    (carrierEquiv : C.toGradedModule.carrier ≃ novikovSubmodule R (P.grade v) (P.action v))
+    (ρ₁ : ResolutionData E A ω R 1)
     (f : DgModule.ChainMap C C)
     (εFun : (P.gen v → R) → (P.gen v → R))
     (hEdge : ρ₁.toSemiMap.app 1 (topStdSimplex 1) = d 1)
+    (_hDiff : ∀ (x : C.toGradedModule.carrier) (q : P.gen v),
+      (carrierEquiv (C.d.toLinearMap x)).val q =
+        ∑ᶠ p : P.gen v,
+          (carrierEquiv x).val p * twistedCoefficientAt ρ₁ ((SemiBase.stdSimplex 1).vertex (topStdSimplex 1))
+            (cast (congrArg P.gen (by
+              have h0 : ρ₁.toSemiMap.app 0 ((SemiBase.stdSimplex 1).vertex ((SemiBase.stdSimplex 1).vertex (topStdSimplex 1))) = v := by
+                rw [(SemiBase.stdSimplex 1).vertex_zero]
+                rw [show (SemiBase.stdSimplex 1).vertex (topStdSimplex 1) =
+                  (SemiBase.stdSimplex 1).face (topStdSimplex 1) (fun _ => 0) (strictMono_fin_one _) from rfl]
+                rw [ρ₁.toSemiMap.comm, hEdge]
+                exact hv 1
+              exact h0.symm)) p)
+            (cast (congrArg P.gen (by
+              have h0 : ρ₁.toSemiMap.app 0 ((SemiBase.stdSimplex 1).lastVertex ((SemiBase.stdSimplex 1).vertex (topStdSimplex 1))) = v := by
+                rw [(SemiBase.stdSimplex 1).lastVertex_zero_eq]
+                rw [show (SemiBase.stdSimplex 1).vertex (topStdSimplex 1) =
+                  (SemiBase.stdSimplex 1).face (topStdSimplex 1) (fun _ => 0) (strictMono_fin_one _) from rfl]
+                rw [ρ₁.toSemiMap.comm, hEdge]
+                exact hv 1
+              exact h0.symm)) q))
     (_hPerturb : ∀ (x : P.gen v → R) (q : P.gen v),
       εFun x q = x q - ∑ᶠ p : P.gen v,
-        x p * (twistedCoefficientAt ρ₁ (topStdSimplex 1)
+        x p * twistedCoefficientAt ρ₁ (topStdSimplex 1)
           (cast (congrArg P.gen (by
             have h0 : ρ₁.toSemiMap.app 0 ((SemiBase.stdSimplex 1).vertex (topStdSimplex 1)) = v := by
               rw [show (SemiBase.stdSimplex 1).vertex (topStdSimplex 1) =
@@ -326,7 +373,10 @@ def Prop774Statement (E : EquivariantFlowCategoryDiagram Z P H)
                 (SemiBase.stdSimplex 1).face (topStdSimplex 1) (fun _ => Fin.last 1) (strictMono_fin_one _) from rfl]
               rw [ρ₁.toSemiMap.comm, hEdge]
               exact hv' 1
-            exact h1.symm)) q) : R)) : Prop :=
+            exact h1.symm)) q))
+    (_hMap : ∀ (x : C.toGradedModule.carrier) (q : P.gen v),
+      (carrierEquiv (f.toHom.toLinearMap x)).val q =
+        (carrierEquiv x).val q - εFun (carrierEquiv x).val q) : Prop :=
   DegenerateSystemConditions E d hv hv' R reg orient →
     StrictlyIncreasesAction (P.action v) εFun ∧
     DgModule.ChainHomotopic f (DgModule.ChainMap.id C) ∧
@@ -747,11 +797,16 @@ def FlowDescentStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H)
     (A : EquivariantCornerAtlas E)
     (ω : CornerAtlas.EquivariantCoherentOrientation E A)
-    (R : Type*) [CommRing R] (Γ : GradedActionGroup H)
-    (F : ResolutionFaceData E A ω)
+    (R : Type) [CommRing R] (Γ : GradedActionGroup H)
+    (F : ResolutionFaceData E A ω R)
     (π : SemiMap (resolutionSemiBase F) X.toSemiBase)
     (S : Type uS') [Ring S] (G : GradedRingStr S)
     (Htilde : DgNerveDiagram.{uS', _, uM'} (resolutionSemiBase F) S G)
+    (carrierEquiv : ∀ v : (resolutionSemiBase F).cell 0,
+      (Htilde.obj v).carrier ≃
+        novikovSubmodule R
+          (P.grade (v.toSemiMap.app 0 (topStdSimplex 0)))
+          (P.action (v.toSemiMap.app 0 (topStdSimplex 0))))
     (reg : ∀ (v : X.cell 0) (p : P.gen v),
       Set (degenerateFlowSpace E (degenerateSimplex X v)
         (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v) 1 p p))
@@ -759,11 +814,13 @@ def FlowDescentStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
       degenerateFlowSpace E (degenerateSimplex X v)
         (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v) 1 p p → R) : Prop :=
   (Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) →
+  (∀ {n : ℕ} (ρ : (resolutionSemiBase F).cell n), π.app n ρ = ρ.toSemiMap.app n (topStdSimplex n)) →
+  IsResolutionDiagram Htilde carrierEquiv →
   (∀ v : X.cell 0,
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω n), resolutionBoundaryLifting ρ) →
+  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
   boundaryLifting π →
   hornLifting π →
   (∃ (Hdiag : H0Diagram.{uS', 0, uM'} X.toSemiBase S G), Nonempty (DescentComparison π Htilde Hdiag)) ∧

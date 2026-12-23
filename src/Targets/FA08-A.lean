@@ -9,9 +9,10 @@ namespace ImplicitAtlas.Full.FA
 
 /-- Def. 7.7.3 (p. 69): the coefficient of (7.7.3) is the value of the `H`-invariant map `[[E]]`
 (Def. 7.5.1 (vi)) on the fundamental chain `λ̃` (Def. 7.5.1 (v)) of a simplex of the resolution. -/
-example {Z : SemiBase} {P : Generators Z} {H : Type} [Group H]
+example {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
     (E : EquivariantFlowCategoryDiagram Z P H) (A : EquivariantCornerAtlas E)
-    (ω : CornerAtlas.EquivariantCoherentOrientation E A) (n : ℕ) (ρ : ResolutionData E A ω n)
+    (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R] (n : ℕ)
+    (ρ : ResolutionData E A ω R n)
     (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P)) :
     twistedCoefficient ρ t =
       ((ρ.constIso t).symm (((ρ.fundamentalMap.app t).f 0).hom (ρ.lamTilde t))) := rfl

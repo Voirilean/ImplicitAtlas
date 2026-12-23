@@ -1,0 +1,33 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{Maintenance Notes: \texttt{FIX\_FA06\_FA08}}
+\author{Implicit Atlas Formalization}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Summary of Repairs}
+This maintenance card resolves specification underdetermination in \texttt{FA06} and strengthens the degenerate-descent and regular-counting statements in \texttt{FA08-A} and \texttt{FA08-B} to match Pardon, \emph{Implicit atlases and integral virtual fundamental classes} (arXiv:1309.2370v6), Convention~7.0.1 and \S\S7.3, 7.5, 7.7--7.8.
+
+\begin{enumerate}
+  \item \textbf{Ground ring generalization and \texttt{FA04} pinning (\texttt{FA06})}:
+  \begin{itemize}
+    \item Generalized \texttt{ResolutionChainData}, \texttt{ResolutionFundamentalData}, and \texttt{ResolutionData} from $\mathbb{Z}$ to an arbitrary commutative ring $(R : \mathrm{Type})$ with $[\mathrm{CommRing}\; R]$ (Convention~7.0.1), introducing \texttt{Resolution.ChainSystemData} over $R$ as the $R$-valued counterpart of eq.~(7.5.1).
+    \item Realized the finite $H$-invariant subatlas $B \subseteq f^*A$ as a concrete \texttt{subAtlasB : CornerAtlas pullbackDiagram.toFlowCategoryDiagram} together with \texttt{augData : AugmentedFlow.AugmentationData subAtlasB R}.
+    \item Pinned \texttt{relFModule}, \texttt{bdFModule}, \texttt{bdArrow}, and \texttt{obstruction} to the \texttt{FA04} shifted augmented complexes (\texttt{augRel}, \texttt{augBd}, \texttt{augArrow}, \texttt{augObs}) via explicit isomorphisms \texttt{relIso}, \texttt{bdIso}, \texttt{obsIso}, and compatibility \texttt{bdArrow\_compat}.
+    \item Pinned \texttt{sStarData} to \texttt{AugmentedFlow.sStar} (\texttt{sStarData\_eq}) and \texttt{fundamentalCycle} to \texttt{topVectorCycle} (\texttt{fundamentalCycle\_eq}), closing the degenerate $s^* = 0$, $\tilde{\lambda} = 0$ loophole.
+  \end{itemize}
+  \item \textbf{Degenerate descent and twisted resolution maps (\texttt{FA08-A})}:
+  \begin{itemize}
+    \item Adapted \texttt{twistedCoefficient}, \texttt{twistedCoefficientAt}, \texttt{resolutionEdgeMapFun}, \texttt{ResolutionFaceData}, \texttt{TwistedResolutionMapStatement}, \texttt{Prop774Statement}, and \texttt{FlowDescentStatement} to $R$-valued \texttt{ResolutionData E A $\omega$ R n}.
+    \item Added \texttt{twistedCoefficientAt\_face} to \texttt{ResolutionFaceData} to enforce face compatibility of twisted coefficients.
+    \item Added \texttt{IsResolutionDiagram} and strengthened \texttt{Prop774Statement} (tying $(C,f)$ to $\rho_1$ via \texttt{carrierEquiv}, differential, perturbation, and chain-map equations) and \texttt{FlowDescentStatement} (tying $\pi$ to $\rho \mapsto \rho.\mathrm{toSemiMap}$ and $\tilde{H}$ to \texttt{resolutionEdgeMapFun}).
+  \end{itemize}
+  \item \textbf{Regular counting and invariance statements (\texttt{FA08-B})}:
+  \begin{itemize}
+    \item Updated \texttt{MatrixCoefficientStatement}, \texttt{RegularCountingStatement}, \texttt{RegularCountingChStatement}, \texttt{Lemma781Statement}, \texttt{Lemma782Statement}, and \texttt{Lemma783Statement} to use $R$-parameterized \texttt{ResolutionData} and \texttt{ResolutionFaceData}, with \texttt{Lemma783Statement} quantifying separately over $R$- and $R'$-resolutions.
+  \end{itemize}
+\end{enumerate}
+
+\end{document}

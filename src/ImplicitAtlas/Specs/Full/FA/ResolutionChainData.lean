@@ -4,23 +4,28 @@ import ImplicitAtlas.Specs.Full.FA.AugmentedFlow
 
 /-!
 Pardon, *Implicit atlases and integral virtual fundamental classes* (arXiv:1309.2370v6), §7.5,
-Definition 7.5.3 (iii)–(iv) (pp. 62–63): the fundamental cycles `[E_α]` and the system of chains
-`λ`, written in the F-module language of Remark 7.5.2.  Card FA06-A2b1 (SPEC): definitions only.
+Definition 7.5.3 (iii)–(iv) (pp. 62–63) and Convention 7.0.1 (ground commutative ring `R`):
+the finite subatlas `B ⊆ f*A`, its §7.3 augmented complexes `C_•vir(f*X rel ∂;B)⁺` and
+`C_•vir(∂f*X;B)⁺`, the fundamental cycles `[E_α]`, and the system of chains `λ`.
 
-The complexes `C_•vir(f*X rel ∂;B)⁺` and `C_•vir(∂f*X;B)⁺`, the arrow between them, the action of
-`H` on the former and the identification of the homology of the mapping cone with the global
-sections of the orientation sheaf are data of this structure; they are not pinned to the
-constructions of §7.3, which require a finite index set for the whole atlas.  The sections
-`f*ω` are those of `pullbackOrientation`.  Items (v)–(vi) are added by the next card.
+Compared to the earlier `ℤ`-only, unpinned version:
+1. The ground ring is generalized from `ℤ` to an arbitrary commutative ring `R` (`[CommRing R]`),
+   matching Pardon Convention 7.0.1 and Lemma 7.8.3 (universal coefficients).
+2. The finite subatlas `B ⊆ f*A` is realized as a `CornerAtlas` (`subAtlasB`) with finite index
+   sets (`subAtlasB_index`, `subAtlasB_isRestriction`), carrying `AugmentedFlow.AugmentationData`
+   over `R` together with coherence proofs (`augCoh`, `augObsCoh`, `augPushCoh`).
+3. `relFModule`, `bdFModule`, and `bdArrow` are pinned via canonical isomorphisms (`relIso`,
+   `bdIso`, `bdArrow_eq`) to the §7.3 constructions `AugmentedFlow.augRel`, `AugmentedFlow.augBd`,
+   and `AugmentedFlow.augArrow` (shifted by `-2 * t.vdim` to match `FreeResolution.cochainDegree`).
 -/
 
 noncomputable section
 namespace ImplicitAtlas.Full.FA
 
 open CategoryTheory
-open scoped Classical
+open scoped Classical TensorProduct
 
-variable {Z : SemiBase} {P : Generators Z} {H : Type} [Group H]
+variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
 
 namespace Resolution
 
@@ -44,13 +49,157 @@ def actB {Y : SemiBase} {Q : Generators Y} {D : EquivariantFlowCategoryDiagram Y
     rw [← hB g α.1]
     exact Set.mem_image_of_mem _ α.2.2⟩
 
+/-- Finiteness of `subAtlasB.index t` deduced from `B_finite` and `subAtlasB_index`. -/
+def subAtlasBFinite {Y : SemiBase.{0}} {Q : Generators.{0, 0} Y}
+    {I : FlowTriple Q → Type}
+    {B : ∀ t : FlowTriple Q, Set (I t)} (hfin : ∀ t, (B t).Finite)
+    {J : FlowTriple Q → Type} (e : ∀ t, J t ≃ ↥(B t)) : ∀ t, Finite (J t) :=
+  fun t =>
+    letI : Finite ↥(B t) := (hfin t).to_subtype
+    Finite.of_equiv _ (e t).symm
+
+section AugHelpers
+
+variable {Y : SemiBase.{0}} {Q : Generators.{0, 0} Y} {D : FlowCategoryDiagram Y Q}
+  {subB : CornerAtlas D} {R : Type} [CommRing R]
+
+abbrev AugData (hfin : ∀ t, Finite (subB.index t)) :=
+  @AugmentedFlow.AugmentationData Y Q D subB hfin R _
+
+abbrev AugCoh {hfin : ∀ t, Finite (subB.index t)} (data : AugData (subB := subB) (R := R) hfin)
+    (t : FlowTriple Q) :=
+  @AugmentedFlow.Coherent Y Q D subB hfin R _ data t
+
+abbrev AugObsCoh {hfin : ∀ t, Finite (subB.index t)} (data : AugData (subB := subB) (R := R) hfin)
+    (t : FlowTriple Q) :=
+  @AugmentedFlow.ObsCoherent Y Q D subB hfin R _ data t
+
+abbrev AugPushCoh {hfin : ∀ t, Finite (subB.index t)} (data : AugData (subB := subB) (R := R) hfin)
+    (t : FlowTriple Q) :=
+  @AugmentedFlow.PushCoherent Y Q D subB hfin R _ data t
+
+abbrev augRelB {hfin : ∀ t, Finite (subB.index t)} {data : AugData (subB := subB) (R := R) hfin}
+    {t : FlowTriple Q} (coh : AugCoh data t) : SuperComplex R :=
+  @AugmentedFlow.augRel Y Q D subB hfin R _ data t coh
+
+abbrev augBdB {hfin : ∀ t, Finite (subB.index t)} {data : AugData (subB := subB) (R := R) hfin}
+    {t : FlowTriple Q} (coh : AugCoh data t) : SuperComplex R :=
+  @AugmentedFlow.augBd Y Q D subB hfin R _ data t coh
+
+abbrev augArrowB {hfin : ∀ t, Finite (subB.index t)} {data : AugData (subB := subB) (R := R) hfin}
+    {t : FlowTriple Q} (coh : AugCoh data t) : augBdB coh ⟶ augRelB coh :=
+  @AugmentedFlow.augArrow Y Q D subB hfin R _ data t coh
+
+abbrev augObsB {hfin : ∀ t, Finite (subB.index t)} {data : AugData (subB := subB) (R := R) hfin}
+    {t : FlowTriple Q} (oc : AugObsCoh data t) : SuperComplex R :=
+  @AugmentedFlow.augObs Y Q D subB hfin R _ data t oc
+
+abbrev obsDiagB {hfin : ∀ t, Finite (subB.index t)} {data : AugData (subB := subB) (R := R) hfin}
+    {t : FlowTriple Q} (oc : AugObsCoh data t) :=
+  @AugmentedFlow.obsDiag Y Q D subB hfin R _ data t oc
+
+abbrev sStarB {hfin : ∀ t, Finite (subB.index t)} {data : AugData (subB := subB) (R := R) hfin}
+    {t : FlowTriple Q} (pc : AugPushCoh data t) (coh : AugCoh data t) (oc : AugObsCoh data t) :
+    AugmentedFlow.shiftCx (-t.vdim) (augRelB coh) ⟶ augObsB oc :=
+  @AugmentedFlow.sStar Y Q D subB hfin R _ data t pc coh oc
+
+end AugHelpers
+
+/-- The right-hand side `μ` of (7.5.1) over an arbitrary additive commutative group `M`. -/
+def systemBoundaryR {M : Type} [AddCommGroup M] {I : ℕ → Type} (n : ℕ) (g : ℤ)
+    (products : ∀ k, I k →₀ M) (faces : ℕ → M) : M :=
+  (∑ k ∈ Finset.range (n + 1), flowSign k g • ((products k).sum fun _ x => x)) -
+    (∑ k ∈ Finset.Ico 1 n, flowSign k g • faces k)
+
+/-- The generators which may stand at vertex `k` of `t.σ`. -/
+abbrev MiddleIndexR {Y : SemiBase.{0}} {Q : Generators.{0, 0} Y} (t : FlowTriple Q) (k : ℕ) : Type :=
+  Σ' h : k < t.n + 1, Q.gen (Y.vertexAt t.σ ⟨k, h⟩)
+
+/-- `q` is a middle generator of `t = (σ, p, r)` at vertex `k`. -/
+def IsMiddleGeneratorR {Y : SemiBase.{0}} {Q : Generators.{0, 0} Y}
+    (t : FlowTriple Q) (k : ℕ) (q : MiddleIndexR t k) : Prop :=
+  (0 < k ∨ Q.action _ t.p < Q.action _ q.2) ∧ (k < t.n ∨ Q.action _ q.2 < Q.action _ t.q)
+
+/-- A system of chains `λ_t ∈ W(t)^{deg t}` (Definition 7.5.1, eq. (7.5.1)) for an `F`-module
+`W : FModule (SuperComplex R) Q` over an arbitrary commutative ring `R`. -/
+structure ChainSystemData {Y : SemiBase.{0}} {Q : Generators.{0, 0} Y}
+    {R : Type} [CommRing R] (W : FModule (SuperComplex R) Q) (deg : FlowTriple Q → ℤ) where
+  /-- The chains `λ_{σ,p,q}`. -/
+  chain : ∀ t : FlowTriple Q, (W.obj t).X (deg t)
+  /-- The product terms of `μ`, by vertex and middle generator. -/
+  products : ∀ (t : FlowTriple Q) (k : ℕ), MiddleIndexR t k →₀ (W.obj t).X (deg t + 1)
+  /-- Only middle generators carry product terms. -/
+  products_mem : ∀ (t : FlowTriple Q) (k : ℕ), ∀ q ∈ (products t k).support,
+    IsMiddleGeneratorR t k q
+  /-- The inner face terms of `μ`, by omitted vertex. -/
+  faces : ∀ (t : FlowTriple Q), ℕ → (W.obj t).X (deg t + 1)
+  /-- Only inner vertices `0 < k < n` carry face terms. -/
+  faces_mem : ∀ (t : FlowTriple Q) (k : ℕ), ¬ (0 < k ∧ k < t.n) → faces t k = 0
+  /-- (7.5.1): `dλ = μ`. -/
+  boundary : ∀ t : FlowTriple Q, ((W.obj t).d (deg t) (deg t + 1)).hom (chain t) =
+    systemBoundaryR t.n (Q.grade _ t.p) (products t) (faces t)
+  /-- Product terms are the images of `λ_left · λ_right` under `W.prod` (7.1.1). -/
+  products_eq : ∀ (hd : FreeResolution.Homogeneous Q deg)
+    (t : FlowTriple Q) (k : Fin (t.n + 1)) (q : Q.gen (Y.vertexAt t.σ k))
+    (hl : 0 < k.val ∨ Q.action _ t.p < Q.action _ q)
+    (hr : k.val < t.n ∨ Q.action _ q < Q.action _ t.q),
+    products t k.val ⟨k.isLt, q⟩ =
+      ((W.prod t k q hl hr).f (deg t + 1)).hom
+        (FreeResolution.tensorElem (W.obj (t.left k q hl)) (W.obj (t.right k q hr))
+          (deg (t.left k q hl)) (deg (t.right k q hr)) (deg t + 1) (hd.prod t k q hl hr)
+          (chain (t.left k q hl)) (chain (t.right k q hr)))
+  /-- Face terms are the images of `λ_{omit}` under `W.face` (7.1.2). -/
+  faces_eq : ∀ (hd : FreeResolution.Homogeneous Q deg)
+    (t : FlowTriple Q) (k : Fin (t.n + 1)) (h0 : 0 < k.val) (hn : k.val < t.n),
+    faces t k.val =
+      ((W.face t k h0 hn).f (deg t + 1)).hom
+        (((W.obj (t.omit k h0 hn)).XIsoOfEq (hd.face t k h0 hn)).hom.hom
+          (chain (t.omit k h0 hn)))
+
 end Resolution
 
-/-- Definition 7.5.3 (i)–(iv): an `n`-simplex `f` of the resolution with `(f*X, f*A, f*ω, B)`,
-the fundamental cycles `[E_α]` and the system of chains `λ`. -/
+/-- Definition 7.5.3 (i)–(iv) over a commutative ring `R`: an `n`-simplex `f` of the resolution
+with `(f*X, f*A, f*ω, B)`, the finite subatlas `B` equipped with its §7.3 augmentation data over
+`R`, the fundamental cycles `[E_α]`, and the system of chains `λ` pinned to the §7.3 augmented
+complexes `augRel`, `augBd`, `augArrow`. -/
 structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
-    (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A) (n : ℕ)
+    (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
+    (n : ℕ) (R : Type := ℤ) [CommRing R]
     extends ResolutionAtlasData E A ω n where
+  /-- The finite subatlas `B ⊆ f*A` realized as a `CornerAtlas` on `f*X`. -/
+  subAtlasB : CornerAtlas pullbackDiagram.toFlowCategoryDiagram
+  /-- Identification of the seed index sets of `subAtlasB` with `B(t)`. -/
+  subAtlasB_index : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
+    subAtlasB.index t ≃ ↥(B t)
+  /-- Chart homeomorphisms identifying `subAtlasB` with the subatlas `B` of `pullbackAtlas`. -/
+  subAtlasB_chartHomeo : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata t)
+    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index t s)),
+    (subAtlasB.atlas t s).atlas.charts.space I ≃ₜ
+      (pullbackAtlas.atlas t s).atlas.charts.space
+        (I.image (fun a =>
+          (⟨a.1, (subAtlasB_index a.1.1.triple a.2).val⟩ :
+            cornerIndex pullbackDiagram.toFlowCategoryDiagram pullbackAtlas.index t s)))
+  /-- Each stratum atlas of `subAtlasB` is a restriction of `pullbackAtlas` along `subAtlasB_index`. -/
+  subAtlasB_isRestriction : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata t),
+    IsRestriction (subAtlasB.atlas t s).atlas.toPre (pullbackAtlas.atlas t s).atlas.toPre
+      (fun a =>
+        (⟨a.1, (subAtlasB_index a.1.1.triple a.2).val⟩ :
+          cornerIndex pullbackDiagram.toFlowCategoryDiagram pullbackAtlas.index t s))
+      (fun x y => x = y) (subAtlasB_chartHomeo t s)
+  /-- §7.3 augmentation data for the finite subatlas `subAtlasB` over `R`. -/
+  augData :
+    Resolution.AugData (subB := subAtlasB) (R := R) (Resolution.subAtlasBFinite B_finite subAtlasB_index)
+  /-- §7.3 coherence of `relDiag` / `bdDiag` for `augData`. -/
+  augCoh :
+    ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P), Resolution.AugCoh augData t
+  /-- §7.3 coherence of `obsDiag` for `augData`. -/
+  augObsCoh :
+    ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P), Resolution.AugObsCoh augData t
+  /-- §7.3 naturality of `s_*` for `augData`. -/
+  augPushCoh :
+    ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P), Resolution.AugPushCoh augData t
   /-- The covering group, obstruction space and representation `(Γ_α, E_α, ρ_α)` of `α ∈ B̄`. -/
   obsLabel : (Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t)) → IndexLabel
   /-- At every corner at which `α` occurs, the atlas `f*A` carries the label of `α`. -/
@@ -63,21 +212,23 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
   obsLabel_act : ∀ (g : H)
     (α : Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t)),
     obsLabel (Resolution.actB pullbackAtlas B B_invariant g α) = obsLabel α
-  /-- (iii) one fundamental cycle `[E_α] ∈ C_•(E;α)` for every `α ∈ B̄`. -/
+  /-- (iii) one fundamental cycle `[E_α] ∈ C_•(E;α)` over `R` for every `α ∈ B̄`. -/
   cycle : ∀ α : Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t),
-    AugmentedFlow.VectorCycle ℤ (Resolution.unitLabels (obsLabel α)) Finset.univ
+    AugmentedFlow.VectorCycle R (Resolution.unitLabels (obsLabel α)) Finset.univ
   /-- (iii) the collection of cycles is `H`-invariant. -/
   cycle_invariant : ∀ (g : H)
     (α : Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t)),
     HEq (cycle (Resolution.actB pullbackAtlas B B_invariant g α)).val (cycle α).val
-  /-- (iv) `C_•vir(f*X rel ∂;B)⁺`, as an F-module of complexes. -/
-  relFModule : FModule (SuperComplex ℤ) (Generators.pullback toSemiMap.toHom P)
+  /-- (iv) `C_•vir(f*X rel ∂;B)⁺`, as an F-module of complexes of `R`-modules. -/
+  relFModule : FModule (SuperComplex R) (Generators.pullback toSemiMap.toHom P)
+  /-- Pinning `relFModule.obj t` to §7.3 `AugmentedFlow.augRel` (shifted to match `cochainDegree`). -/
+  relIso :
+    ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
+      relFModule.obj t ≅ AugmentedFlow.shiftCx (-2 * t.vdim) (Resolution.augRelB (augCoh t))
   /-- (iv) the chains are supported inside `supp f*X`. -/
   relSupp : ∀ t, relFModule.Supp t → pullbackDiagram.toFlowCategoryDiagram.X.Supp t
-  /-- The free F-module `ℤ[S_W]` of Remark 7.5.2 for `W = C_•vir(f*X rel ∂;B)⁺`. -/
-  resolution : FreeResolutionModule ℤ relFModule FreeResolution.cochainDegree
-  /-- (iv) the system of chains `λ`, as a map of F-modules `ℤ[S_W] → W` (Remark 7.5.2). -/
-  chainMap : resolution.toFModule ⟶ relFModule
+  /-- (iv) the system of chains `λ` on `C_•vir(f*X rel ∂;B)⁺` (Definition 7.5.1). -/
+  chainSystem : Resolution.ChainSystemData relFModule FreeResolution.cochainDegree
   /-- The action of `H` on `C_•vir(f*X rel ∂;B)⁺`. -/
   relAct : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     relFModule.obj t ⟶ relFModule.obj (pullbackDiagram.gen.triple g t)
@@ -88,30 +239,39 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
     HEq (relAct (g * h) t) (relAct h t ≫ relAct g (pullbackDiagram.gen.triple h t))
   /-- (iv) the system of chains `λ` is `H`-invariant. -/
   chain_invariant : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
-    HEq (((relAct g t).f (FreeResolution.cochainDegree t)).hom
-        (resolution.chainOfFModuleHom chainMap t))
-      (resolution.chainOfFModuleHom chainMap (pullbackDiagram.gen.triple g t))
+    HEq (((relAct g t).f (FreeResolution.cochainDegree t)).hom (chainSystem.chain t))
+      (chainSystem.chain (pullbackDiagram.gen.triple g t))
   /-- `C_•vir(∂f*X;B)⁺`. -/
-  bdFModule : FModule (SuperComplex ℤ) (Generators.pullback toSemiMap.toHom P)
+  bdFModule : FModule (SuperComplex R) (Generators.pullback toSemiMap.toHom P)
+  /-- Pinning `bdFModule.obj t` to §7.3 `AugmentedFlow.augBd` (shifted to match `cochainDegree`). -/
+  bdIso :
+    ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
+      bdFModule.obj t ≅ AugmentedFlow.shiftCx (-2 * t.vdim) (Resolution.augBdB (augCoh t))
   /-- The natural map `C_•vir(∂f*X;B)⁺ → C_•vir(f*X rel ∂;B)⁺`. -/
   bdArrow : bdFModule ⟶ relFModule
+  /-- Pinning `bdArrow.app t` to §7.3 `AugmentedFlow.augArrow`. -/
+  bdArrow_eq :
+    ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
+      (bdIso t).inv ≫ bdArrow.app t ≫ (relIso t).hom =
+        AugmentedFlow.shiftMap (Resolution.augArrowB (augCoh t)) (-2 * t.vdim)
   /-- The boundary chains `μ`. -/
   mu : ∀ t, (bdFModule.obj t).X (FreeResolution.cochainDegree t + 1)
   /-- `μ` is a cycle. -/
   mu_closed : ∀ t, ((bdFModule.obj t).d (FreeResolution.cochainDegree t + 1)
     (FreeResolution.cochainDegree t + 1 + 1)).hom (mu t) = 0
-  /-- `dλ = μ`. -/
+  /-- `dλ = μ` (via `bdArrow`). -/
   d_chain : ∀ t, ((relFModule.obj t).d (FreeResolution.cochainDegree t)
-      (FreeResolution.cochainDegree t + 1)).hom (resolution.chainOfFModuleHom chainMap t) =
+      (FreeResolution.cochainDegree t + 1)).hom (chainSystem.chain t) =
     ((bdArrow.app t).f (FreeResolution.cochainDegree t + 1)).hom (mu t)
   /-- The identification of the homology of the mapping cone of `bdArrow`, in the degree of `λ`,
-  with the global sections `Ȟ⁰(f*X; o)` of the orientation sheaf. -/
+  with `R ⊗_ℤ Ȟ⁰(f*X; o)` (global sections of the orientation sheaf with coefficients in `R`). -/
   coneIso : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
     (h : pullbackDiagram.toFlowCategoryDiagram.X.Supp t),
     (CochainComplex.mappingCone (bdArrow.app t)).homology (FreeResolution.cochainDegree t) ≅
-      (HA.sheafifyOpen (pullbackOrientation.O t
-        (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)).openModule).obj ⊤
-  /-- (iv) `(μ,λ)` is a cycle of the mapping cone whose class is `f*ω`.  With the sign
+      ModuleCat.of R (TensorProduct ℤ R
+        ↥((HA.sheafifyOpen (pullbackOrientation.O t
+          (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)).openModule).obj ⊤))
+  /-- (iv) `(μ,λ)` is a cycle of the mapping cone whose class is `1 ⊗ f*ω`.  With the sign
   convention of `CochainComplex.mappingCone` the cycle is `(-μ, λ)`. -/
   pair_class : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
     (h : pullbackDiagram.toFlowCategoryDiagram.X.Supp t),
@@ -121,12 +281,13 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
         ((CochainComplex.mappingCone.inl (bdArrow.app t)).v (FreeResolution.cochainDegree t + 1)
             (FreeResolution.cochainDegree t) (by omega)).hom (-(mu t)) +
           ((CochainComplex.mappingCone.inr (bdArrow.app t)).f
-            (FreeResolution.cochainDegree t)).hom (resolution.chainOfFModuleHom chainMap t) ∧
+            (FreeResolution.cochainDegree t)).hom (chainSystem.chain t) ∧
       (coneIso t h).hom.hom (((CochainComplex.mappingCone (bdArrow.app t)).homologyπ
           (FreeResolution.cochainDegree t)).hom z) =
-        GA.sectionToSheafification (pullbackOrientation.O t
-            (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)) ⊤
-          (fun x => pullbackOrientation.ω t h x.val) (pullbackOrientation.ω_section t h)
+        (1 : R) ⊗ₜ[ℤ]
+          (GA.sectionToSheafification (pullbackOrientation.O t
+              (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)) ⊤
+            (fun x => pullbackOrientation.ω t h x.val) (pullbackOrientation.ω_section t h))
 
 end ImplicitAtlas.Full.FA
 end

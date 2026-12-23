@@ -302,12 +302,13 @@ def MatrixCoefficientStatement (E : EquivariantFlowCategoryDiagram Z P H)
     (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
       (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
       ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ)
-    (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t)) : Prop :=
+    (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t))
+    (R : Type) [CommRing R] : Prop :=
   IsEverywhereRegular A.toCornerAtlas →
-  ∀ {n : ℕ} (ρ : ResolutionData E A ω n)
+  ∀ {n : ℕ} (ρ : ResolutionData E A ω R n)
     (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P)),
     twistedCoefficient ρ t =
-      regularTripleCount E ω orientEval hfin (t.along ρ.toSemiMap.toHom)
+      (regularTripleCount E ω orientEval hfin (t.along ρ.toSemiMap.toHom) : R)
 
 /-- **Statement of Proposition 7.8.4** (p. 73): under the hypotheses of Definition 7.7.6
 (`FlowDescentStatement` from FA08-A) together with `X = X^reg` (`IsEverywhereRegular`) and finite
@@ -324,8 +325,8 @@ def RegularCountingStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiB
       (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
       ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ)
     (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t))
-    (R : Type*) [CommRing R] (Γ : GradedActionGroup H)
-    (F : ResolutionFaceData E A ω)
+    (R : Type) [CommRing R] (Γ : GradedActionGroup H)
+    (F : ResolutionFaceData E A ω R)
     (π : SemiMap (resolutionSemiBase F) X.toSemiBase)
     (S : Type uS') [Ring S] (G : GradedRingStr S)
     (Htilde : DgNerveDiagram.{uS', _, uM'} (resolutionSemiBase F) S G)
@@ -343,11 +344,11 @@ def RegularCountingStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiB
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω n), resolutionBoundaryLifting ρ) →
+  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
   boundaryLifting π →
   hornLifting π →
   IsEverywhereRegular A.toCornerAtlas →
-  MatrixCoefficientStatement E A ω orientEval hfin →
+  MatrixCoefficientStatement E A ω orientEval hfin R →
   (∃ cCount : DescentComparison π Htilde Hprime.toH0Diagram,
     ∃ φ : H0DiagramIso Hdiag Hprime.toH0Diagram,
       (∀ v : (resolutionSemiBase F).cell 0,
@@ -368,8 +369,8 @@ def RegularCountingChStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSem
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H)
     (A : EquivariantCornerAtlas E)
     (ω : CornerAtlas.EquivariantCoherentOrientation E A)
-    (R : Type*) [CommRing R] (Γ : GradedActionGroup H)
-    (F : ResolutionFaceData E A ω)
+    (R : Type) [CommRing R] (Γ : GradedActionGroup H)
+    (F : ResolutionFaceData E A ω R)
     (π : SemiMap (resolutionSemiBase F) X.toSemiBase)
     (S : Type uS') [Ring S] (G : GradedRingStr S)
     (Htilde : DgNerveDiagram.{uS', _, uM'} (resolutionSemiBase F) S G)
@@ -387,7 +388,7 @@ def RegularCountingChStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSem
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω n), resolutionBoundaryLifting ρ) →
+  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
   boundaryLifting π →
   hornLifting π →
   IsEverywhereRegular A.toCornerAtlas →
@@ -473,8 +474,8 @@ def Lemma781Statement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     (ωB : CornerAtlas.EquivariantCoherentOrientation E B)
     (ωA : CornerAtlas.EquivariantCoherentOrientation E A)
     (_hω : SubatlasOrientationCompat sub ωB ωA)
-    (R : Type*) [CommRing R] (Γ : GradedActionGroup H)
-    (FB : ResolutionFaceData E B ωB) (FA : ResolutionFaceData E A ωA)
+    (R : Type) [CommRing R] (Γ : GradedActionGroup H)
+    (FB : ResolutionFaceData E B ωB R) (FA : ResolutionFaceData E A ωA R)
     (πB : SemiMap (resolutionSemiBase FB) X.toSemiBase)
     (πA : SemiMap (resolutionSemiBase FA) X.toSemiBase)
     (ι : SemiMap (resolutionSemiBase FB) (resolutionSemiBase FA))
@@ -496,8 +497,8 @@ def Lemma781Statement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E B ωB n), resolutionBoundaryLifting ρ) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ωA n), resolutionBoundaryLifting ρ) →
+  (∀ {n : ℕ} (ρ : ResolutionData E B ωB R n), resolutionBoundaryLifting ρ) →
+  (∀ {n : ℕ} (ρ : ResolutionData E A ωA R n), resolutionBoundaryLifting ρ) →
   boundaryLifting πB → hornLifting πB →
   boundaryLifting πA → hornLifting πA →
   ∀ (hπ : ∀ {n : ℕ} (ρ : (resolutionSemiBase FB).cell n), πA.app n (ι.app n ρ) = πB.app n ρ),
@@ -628,8 +629,8 @@ def Lemma782Statement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     (ω' : CornerAtlas.EquivariantCoherentOrientation E A')
     (ω : CornerAtlas.EquivariantCoherentOrientation E A)
     (_hω : ShrinkingOrientationCompat shr ω' ω)
-    (R : Type*) [CommRing R] (Γ : GradedActionGroup H)
-    (F' : ResolutionFaceData E A' ω') (FA : ResolutionFaceData E A ω)
+    (R : Type) [CommRing R] (Γ : GradedActionGroup H)
+    (F' : ResolutionFaceData E A' ω' R) (FA : ResolutionFaceData E A ω R)
     (π' : SemiMap (resolutionSemiBase F') X.toSemiBase)
     (πA : SemiMap (resolutionSemiBase FA) X.toSemiBase)
     (sMap : SemiMap (resolutionSemiBase F') (resolutionSemiBase FA))
@@ -651,8 +652,8 @@ def Lemma782Statement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A' ω' n), resolutionBoundaryLifting ρ) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω n), resolutionBoundaryLifting ρ) →
+  (∀ {n : ℕ} (ρ : ResolutionData E A' ω' R n), resolutionBoundaryLifting ρ) →
+  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
   boundaryLifting π' → hornLifting π' →
   boundaryLifting πA → hornLifting πA →
   ∀ (hπ : ∀ {n : ℕ} (ρ : (resolutionSemiBase F').cell n), πA.app n (sMap.app n ρ) = π'.app n ρ),
@@ -731,9 +732,9 @@ def Lemma783Statement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H)
     (A : EquivariantCornerAtlas E)
     (ω : CornerAtlas.EquivariantCoherentOrientation E A)
-    (R : Type*) [CommRing R] (R' : Type*) [CommRing R']
+    (R : Type) [CommRing R] (R' : Type) [CommRing R']
     (φ : R →+* R') (Γ : GradedActionGroup H)
-    (FR : ResolutionFaceData E A ω) (FR' : ResolutionFaceData E A ω)
+    (FR : ResolutionFaceData E A ω R) (FR' : ResolutionFaceData E A ω R')
     (πR : SemiMap (resolutionSemiBase FR) X.toSemiBase)
     (πR' : SemiMap (resolutionSemiBase FR') X.toSemiBase)
     (bMap : SemiMap (resolutionSemiBase FR) (resolutionSemiBase FR'))
@@ -764,7 +765,8 @@ def Lemma783Statement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R' (reg v) (fun p x => φ (orientR v p x))) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω n), resolutionBoundaryLifting ρ) →
+  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
+  (∀ {n : ℕ} (ρ : ResolutionData E A ω R' n), resolutionBoundaryLifting ρ) →
   boundaryLifting πR → hornLifting πR →
   boundaryLifting πR' → hornLifting πR' →
   ∀ (hπ : ∀ {n : ℕ} (ρ : (resolutionSemiBase FR).cell n), πR'.app n (bMap.app n ρ) = πR.app n ρ),
