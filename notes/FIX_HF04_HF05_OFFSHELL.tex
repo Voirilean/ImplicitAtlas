@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\title{Maintenance FIX\_HF04\_HF05\_OFFSHELL: raw buildings and the actual thickened Floer residual}
+\author{Voirilean, Implicit Atlas}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Sources and scope}
+Pardon, \emph{On the chain-level homotopy type of a Hamiltonian Floer homology}, arXiv:1309.2370v6, Def.~10.2.2(iii)--(iv) and (10.2.1), Def.~10.3.2(iii),(vii) and (10.3.1), pp.~102--105; Def.~9.2.5, Appendix C.1.6 and (C.2.1), (C.5.9). This second independent maintenance was explicitly authorized by the owner. The existing solved \texttt{FloerTrajectory} fields, constructor, and locked targets are preserved. The only changed files are the raw geometric layer in \texttt{StableTrajectories.lean}, the thickened model in \texttt{FloerThickening.lean}, the linearization in \texttt{FloerAtlas.lean}, the directly affected empty-thickening conversion in \texttt{MorseFixedBranch.lean}, and the two residual implementation helpers, with this note. The earlier projection and footprint repairs are retained.
+
+\section*{Why the old type was wrong}
+The paper's smooth building in Def.~10.2.2(iii) is specified separately from the unperturbed holomorphic equation in (iv). The datum used for a thickening in Def.~10.3.2(iii) is a smooth building; (vii) imposes
+\[
+ R_I(C,\ell,u,\varphi,e)
+ =\overline\partial u+\sum_{\alpha\in I}
+   \lambda_\alpha(e_\alpha)(\varphi_\alpha,u) =0,
+ \tag{10.3.1}
+\]
+with the designated zero extensions and antilinear projection. It does not additionally require the unperturbed residual to vanish. But the previous \texttt{ThickenedData.traj : FloerTrajectory} already imposed the unthickened equation. Adding the thickening equation then only permits perturbation terms whose sum is zero at those smooth points. A legitimate perturbed solution with nonzero unperturbed residual was excluded by the type.
+
+The other error is independent of the first. In the previous HF05 interface, \texttt{vary : W -> ThickenedTrajectory} required the perturbations to already solve the thickened equation. The previous \texttt{vary\_equation} field then implied every pointwise evaluation of the based section vanishes for every variation:
+\[
+  \texttt{(L.vary\_equation v).mpr (L.vary v).equation x}.
+\]
+This proof was machine checked against revision 474 in the card's scratch space (LEAN job \texttt{a23d6d0a-0dad-4368-ba19-1690afdd2130}, PASSED). It is a proof of the old forced-zero defect, not a problem of an incomplete analytic theorem. If pointwise evaluation separates sections, the old based section is identically zero; without separation, arbitrary unobserved target coordinates could still produce spurious operators.
+
+\section*{Raw geometry and solved bridge}
+\texttt{FloerTrajectoryData} now contains precisely the existing cylinder tree, Morse path and smooth building, without a \texttt{FloerEquation} field. The smooth building still carries its geometric smoothness, node agreement, asymptotics, finite energy, and cap/homology conditions. One obtains it from a solved trajectory by \texttt{toData}; \texttt{solve} accepts a proof of the actual unperturbed equation and reconstructs the old solved type. The round trips \texttt{solve\_toData} and \texttt{toData\_solve} are proved.
+
+The raw geometry has matching and isomorphism relations (including the same branch bijections, holomorphic domain maps, translations, gluing, endpoint and building comparisons), graph and face maps, and the same real-model antilinear differential. The solved geometry is compatible with these raw maps; the original solved matching constructor and projections are retained with an explicit equivalence to raw matching on the underlying solved data. Thus consumers of the old solved structure do not have to supply artificial raw equations. Thickened isomorphism and twisted relabeling now refer to the raw isomorphism. Topology is computed from the actual raw graph, not from an additional unperturbed solution.
+
+For the actual operator the card proves both the vanishing implication \texttt{equation\_of\_dbar\_zero} and the converse on the smooth cylinder domain, \texttt{dbar\_zero\_of\_equation}. The pointwise algebra uses $\frac12(du+Jduj)$, $J^2=-1$ and $J(-p)=-Jp$. In particular, \texttt{not\_equation\_of\_nonzero\_dbar} shows exactly why a solved underlying trajectory cannot represent a nonzero off-shell unperturbed residual.
+
+\section*{Thickening and the zero-index specialization}
+\texttt{ThickenedData.traj} now has the raw type. Its other fields remain the actual factor fits, intersections, transverse marked data, fibre identifications, coefficients and essential-boundary avoidance. The only thickened field which asserts the analytic equation is \texttt{ThickenedTrajectory.equation}, the actual perturbed equation (10.3.1). \texttt{ThickenedData.residual} remains the same sum on raw data; \texttt{residual\_eq\_zero\_iff} is still the definitional identity with the thickened equation. \texttt{ThickenedTrajectory.residual\_zero} is justified only for its solved thickened type.
+
+For the empty index the finite perturbation sum is zero. \texttt{empty\_dbar\_zero} proves the unperturbed residual vanishes from the empty thickening's equation, and \texttt{emptyUnthickened} constructs the actual solved Floer trajectory via the proven implication. There is no additional unperturbed-equation hypothesis. HF06-A's \texttt{emptyThickeningRegularLocus} now passes that reconstructed solved trajectory and its stated stability condition to the ordinary Floer quotient. Its geometry-only Morse-main-component predicate is also available on the raw data, with the solved predicate retained.
+
+\section*{Actual off-shell linearization}
+\texttt{ThickenedLinearization.vary} now has codomain \texttt{ThickenedData}, not the already-solved thickening. Its zero variation recovers the base point's raw data; the curve is fixed by \texttt{curveFixed}. The latter equality transports a tangent-vector argument on the base tree to the new tree. \texttt{residual\_eval} requires the pointwise evaluation of the Banach target section at every variation to equal the \emph{actual} thickened residual at the transported argument. This binds the section, not just a free zero-locus predicate, to the geometric operator in the existing model tangent space. An injective evaluation map rules out hidden target directions.
+
+The derivative remains \texttt{HasFDerivAt basedSection linearized 0}, so it is the derivative of the bound section. The new theorem \texttt{vary\_equation} derives the zero-evaluation criterion using transport in both directions, and \texttt{basedSection\_zero\_iff} derives the section-zero criterion using evaluation linearity and separation. A new regression \texttt{basedSection\_ne\_zero\_of\_residual} proves a nonzero actual residual forces the section to be nonzero rather than being erased by a solved-value condition. These are proofs of the interface consequences. They do not construct the actual Sobolev spaces, charts and trivializations, prove geometric differentiability or Fredholm theory, or prove surjectivity of the operator. The paper uses a local Banach chart of variations; a realization of this interface may extend the chart and section away from the base neighbourhood without affecting its derivative. The obstruction-quotient projection and orientation construction also require their existing geometric realization, which is not repaired as part of this independent card.
+
+\section*{Verification and limitations}
+The base-revision regression proves that the old variation was forced to have zero residual evaluation; the new machine-checked implications, actual pointwise residual equality, and empty-index solution construction demonstrate the corrected mathematical contract. A complete nonzero Floer perturbation exists in the geometric theory, but building a concrete smooth symplectic example in this project's analytic infrastructure is not attempted here. No artificial nonzero input is asserted as an axiom, and nothing is inferred about existence merely from the raw type. The verified algebraic and type-level regressions precisely address the two prior modelling errors.
+
+The current normalization-domain convention of the existing thickened residual and the prior restriction/footprint compatibility obligations are unchanged. In particular, the geometric proof identifying the full zero fibre, quotient and open image is separate. HF06-B and HF06-C should now use the raw model for revised thickenings and actual off-shell operators. The analytic existence, compatibility, stratifications, gluing, and orientation results of Prop.~10.3.3 and 10.6.2 remain specifications, not established theorems by this maintenance.
+
+\end{document}
+

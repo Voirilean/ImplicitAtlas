@@ -184,10 +184,15 @@ def AutonomousFloerRotationStatement (J : MC.CompatibleJ M) (f : X → ℝ)
 coordinate. This predicate on a specified component will also be used
 by Definition 10.6.1; it does not require neighboring components to be
 Morse or the whole stable trajectory to be fixed. -/
-def MorseMainComponent {k : ℕ} (a : FloerTrajectory σ γm γp k) (i : Fin k) : Prop :=
+def MorseMainComponentData {k : ℕ} (a : FloerTrajectoryData σ γm γp k) (i : Fin k) : Prop :=
   ∀ t : AN.AngleCircle, ∀ s : ℝ,
     a.tree.mainCylinderMap a.building.map i (t,s) =
       a.tree.mainCylinderMap a.building.map i (0,s)
+
+/-- The solved-trajectory predicate is the restriction of the geometric
+angle-independence condition to solved trajectories. -/
+def MorseMainComponent {k : ℕ} (a : FloerTrajectory σ γm γp k) (i : Fin k) : Prop :=
+  MorseMainComponentData a.toData i
 
 /-- By the proof of Lemma 10.5.3 a fixed stable trajectory has no bubbles,
 and every cylinder is independent of the circle coordinate; conversely
@@ -280,8 +285,8 @@ def emptyThickeningRegularLocus
     (L : LinearizationScheme (∅ : Finset (FloerThickeningIndex U σ γm γp))) :
     Set (FloerModuli σ γm γp) :=
   {x | ∃ (b : StableThickened (∅ : Finset (FloerThickeningIndex U σ γm γp)))
-      (h : b.1.2.traj.IsStable),
-    b.1.2.IsRegular (L b.1) ∧ StableTrajectory.mk b.1.2.traj h = x}
+      (h : b.1.2.emptyUnthickened.IsStable),
+    b.1.2.IsRegular (L b.1) ∧ StableTrajectory.mk b.1.2.emptyUnthickened h = x}
 
 /-- Regularity for the concrete unthickened trajectory, at zero simplex in
 the Salamon–Zehnder input and at general simplex in Lemma 10.5.4. The
@@ -360,4 +365,3 @@ end RegularFixedBranch
 
 end ImplicitAtlas.Full.HF
 end
-

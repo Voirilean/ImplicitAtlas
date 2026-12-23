@@ -162,6 +162,15 @@ def FloerEquation {k : ℕ} (σ : AN.FloerHamiltonianSimplex symp n) (T : AN.Flo
 
 variable (σ : AN.FloerHamiltonianSimplex symp n) (γm : σ.Orbit 0) (γp : σ.Orbit (Fin.last n))
 
+
+/-- The geometric data of Definition 10.2.2(i)-(iii), before imposing
+the Floer equation (iv). In particular smooth buildings in (10.3.1)
+may have nonzero unperturbed residual. -/
+structure FloerTrajectoryData (k : ℕ) where
+  tree : AN.FloerCylinderTree k
+  line : AN.FloerMorsePath n k
+  building : AN.FloerSmoothBuilding σ tree line γm γp
+
 /-- **Definition 10.2.2**: a Floer trajectory of type `(σ, p, q)` with `k` pieces, `p = γm`,
 `q = γp`: a nodal curve of type `(0,2)` written as a chain of `k` pieces (`tree`, with the
 holomorphic coordinates `A₀ⁱ`), a broken Morse flow line `line` from vertex `0` to vertex `n`
@@ -175,6 +184,27 @@ structure FloerTrajectory (k : ℕ) where
   equation : FloerEquation σ tree line building
 
 variable {σ γm γp}
+
+
+/-- Forget precisely the unperturbed equation. The solved trajectory's
+original fields and constructor remain unchanged. -/
+def FloerTrajectory.toData {k : ℕ} (a : FloerTrajectory σ γm γp k) :
+    FloerTrajectoryData σ γm γp k := ⟨a.tree, a.line, a.building⟩
+
+/-- Recover a solved trajectory only from a proof of the actual equation. -/
+def FloerTrajectoryData.solve {k : ℕ} (a : FloerTrajectoryData σ γm γp k)
+    (h : FloerEquation σ a.tree a.line a.building) : FloerTrajectory σ γm γp k :=
+  ⟨a.tree, a.line, a.building, h⟩
+
+@[simp] theorem FloerTrajectoryData.solve_toData {k : ℕ}
+    (a : FloerTrajectoryData σ γm γp k) (h : FloerEquation σ a.tree a.line a.building) :
+    (a.solve h).toData = a := by cases a; rfl
+
+@[simp] theorem FloerTrajectory.toData_solve {k : ℕ} (a : FloerTrajectory σ γm γp k) :
+    a.toData.solve a.equation = a := by cases a; rfl
+
+def FloerTrajectoryData.vertices {k : ℕ} (a : FloerTrajectoryData σ γm γp k) : BrokenVertices n k :=
+  brokenVertices a.line
 
 /-- The sequence of vertices `0 = v₀ ≤ ⋯ ≤ v_k = n`. -/
 def FloerTrajectory.vertices {k : ℕ} (a : FloerTrajectory σ γm γp k) : BrokenVertices n k :=
@@ -193,6 +223,38 @@ compatible with the marked points and the gluing), an order preserving translati
 (`shift i` on the `i`-th factor `ℝ`), `u' ∘ ι₁ = (id × ι₂) ∘ u` on the building, and the three
 relations `Rl` (on the points `ℓ(s)` of the simplices), `Rv` (on the vertices `vⱼ`) and `Ro` (on
 the capped orbits) with `ℓ' ∘ ι₂ ~ ℓ`.  For `Rl, Rv, Ro` the equalities this is an isomorphism. -/
+structure FloerTrajectoryData.Match {m n k : ℕ} {σ : AN.FloerHamiltonianSimplex symp m}
+    {σ' : AN.FloerHamiltonianSimplex symp n}
+    {γm : σ.Orbit 0} {γp : σ.Orbit (Fin.last m)} {γm' : σ'.Orbit 0} {γp' : σ'.Orbit (Fin.last n)}
+    (Rl : AN.FloerSimplex m → AN.FloerSimplex n → Prop) (Rv : Fin (m + 1) → Fin (n + 1) → Prop)
+    (Ro : (Σ v, σ.Orbit v) → (Σ v, σ'.Orbit v) → Prop)
+    (a : FloerTrajectoryData σ γm γp k) (b : FloerTrajectoryData σ' γm' γp' k) where
+  branch : a.tree.Branch ≃ b.tree.Branch
+  mob : a.tree.Branch → AN.RiemannSphere ≃ AN.RiemannSphere
+  shift : Fin k → ℝ
+  piece_eq : ∀ c, b.tree.pieceOf (branch c) = a.tree.pieceOf c
+  main_eq : ∀ i, branch (a.tree.main i) = b.tree.main i
+  mob_holomorphic : ∀ c, MDifferentiable 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) (mob c)
+  mob_symm_holomorphic : ∀ c, MDifferentiable 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) (mob c).symm
+  negEnd_eq : ∀ i, mob (a.tree.main i) (a.tree.negEnd i) = b.tree.negEnd i
+  posEnd_eq : ∀ i, mob (a.tree.main i) (a.tree.posEnd i) = b.tree.posEnd i
+  glue : ∀ x y : a.tree.Preimage, a.tree.GlueRel x y →
+    b.tree.GlueRel (preimageMap branch mob x) (preimageMap branch mob y)
+  glue_symm : ∀ x y : a.tree.Preimage,
+    b.tree.GlueRel (preimageMap branch mob x) (preimageMap branch mob y) → a.tree.GlueRel x y
+  cylinder_eq : ∀ (i : Fin k) (c : a.tree.Branch), a.tree.pieceOf c = i →
+    ∀ x ∈ AN.cylinderDomain a.tree.main a.tree.negEnd a.tree.posEnd i c,
+      b.tree.cylinder i (branch c) (mob c x) =
+        ((a.tree.cylinder i c x).1, (a.tree.cylinder i c x).2 + shift i)
+  line_rel : ∀ (i : Fin k) (s : ℝ), Rl (a.line.line i s) (b.line.line i (s + shift i))
+  vertex_rel : ∀ j, Rv (a.line.vertex j) (b.line.vertex j)
+  map_eq : ∀ (i : Fin k) (c : a.tree.Branch), a.tree.pieceOf c = i →
+    ∀ x ∈ AN.cylinderDomain a.tree.main a.tree.negEnd a.tree.posEnd i c,
+      b.building.map i (branch c) (mob c x) = a.building.map i c x
+  orbit_rel : ∀ j, Ro ⟨_, a.building.orbit j⟩ ⟨_, b.building.orbit j⟩
+
+/-- The original solved Match constructor and projections are retained;
+their geometric fields agree exactly with the raw Match. -/
 structure FloerTrajectory.Match {m n k : ℕ} {σ : AN.FloerHamiltonianSimplex symp m}
     {σ' : AN.FloerHamiltonianSimplex symp n}
     {γm : σ.Orbit 0} {γp : σ.Orbit (Fin.last m)} {γm' : σ'.Orbit 0} {γp' : σ'.Orbit (Fin.last n)}
@@ -223,6 +285,59 @@ structure FloerTrajectory.Match {m n k : ℕ} {σ : AN.FloerHamiltonianSimplex s
       b.building.map i (branch c) (mob c x) = a.building.map i c x
   orbit_rel : ∀ j, Ro ⟨_, a.building.orbit j⟩ ⟨_, b.building.orbit j⟩
 
+/-- Passage from a solved match to the underlying raw match is an
+equivalence. This verifies that raw matching does not discard or invent
+any geometric fields, while preserving the existing solved public API. -/
+def FloerTrajectory.Match.rawEquiv {m n k : ℕ} {σ : AN.FloerHamiltonianSimplex symp m}
+    {σ' : AN.FloerHamiltonianSimplex symp n}
+    {γm : σ.Orbit 0} {γp : σ.Orbit (Fin.last m)} {γm' : σ'.Orbit 0} {γp' : σ'.Orbit (Fin.last n)}
+    (Rl : AN.FloerSimplex m → AN.FloerSimplex n → Prop) (Rv : Fin (m + 1) → Fin (n + 1) → Prop)
+    (Ro : (Σ v, σ.Orbit v) → (Σ v, σ'.Orbit v) → Prop)
+    (a : FloerTrajectory σ γm γp k) (b : FloerTrajectory σ' γm' γp' k) :
+    FloerTrajectory.Match Rl Rv Ro a b ≃ FloerTrajectoryData.Match Rl Rv Ro a.toData b.toData where
+  toFun e := {
+    branch := e.branch
+    mob := e.mob
+    shift := e.shift
+    piece_eq := e.piece_eq
+    main_eq := e.main_eq
+    mob_holomorphic := e.mob_holomorphic
+    mob_symm_holomorphic := e.mob_symm_holomorphic
+    negEnd_eq := e.negEnd_eq
+    posEnd_eq := e.posEnd_eq
+    glue := e.glue
+    glue_symm := e.glue_symm
+    cylinder_eq := e.cylinder_eq
+    line_rel := e.line_rel
+    vertex_rel := e.vertex_rel
+    map_eq := e.map_eq
+    orbit_rel := e.orbit_rel
+  }
+  invFun e := {
+    branch := e.branch
+    mob := e.mob
+    shift := e.shift
+    piece_eq := e.piece_eq
+    main_eq := e.main_eq
+    mob_holomorphic := e.mob_holomorphic
+    mob_symm_holomorphic := e.mob_symm_holomorphic
+    negEnd_eq := e.negEnd_eq
+    posEnd_eq := e.posEnd_eq
+    glue := e.glue
+    glue_symm := e.glue_symm
+    cylinder_eq := e.cylinder_eq
+    line_rel := e.line_rel
+    vertex_rel := e.vertex_rel
+    map_eq := e.map_eq
+    orbit_rel := e.orbit_rel
+  }
+  left_inv := by intro e; cases e; rfl
+  right_inv := by intro e; cases e; rfl
+
+/-- Geometry-only self-isomorphism, without assuming an equation. -/
+abbrev FloerTrajectoryData.Iso {k : ℕ} (a b : FloerTrajectoryData σ γm γp k) :=
+  FloerTrajectoryData.Match (σ := σ) (σ' := σ) (· = ·) (· = ·) (fun x y => HEq x.2 y.2) a b
+
 /-- **An isomorphism of Floer trajectories** (end of Definition 10.2.2): `ι₁` an isomorphism of
 nodal curves of type `(0,2)`, `ι₂` an order preserving translation with `u = (id × ι₂⁻¹) ∘ u' ∘ ι₁`
 and `ℓ = ℓ' ∘ ι₂`.  (The existence of `ι₁` and the matching of the pieces give `k = k'`.) -/
@@ -232,6 +347,24 @@ abbrev FloerTrajectory.Iso {k : ℕ} (a b : FloerTrajectory σ γm γp k) :=
 /-! ### The identity isomorphism, stability, and the moduli set -/
 
 /-- The identity isomorphism of a Floer trajectory. -/
+def FloerTrajectoryData.Iso.refl {k : ℕ} (a : FloerTrajectoryData σ γm γp k) : FloerTrajectoryData.Iso a a where
+  branch := Equiv.refl _
+  mob := fun _ => Equiv.refl _
+  shift := fun _ => 0
+  piece_eq := fun _ => rfl
+  main_eq := fun _ => rfl
+  mob_holomorphic := fun _ => mdifferentiable_id
+  mob_symm_holomorphic := fun _ => mdifferentiable_id
+  negEnd_eq := fun _ => rfl
+  posEnd_eq := fun _ => rfl
+  glue := fun _ _ h => h
+  glue_symm := fun _ _ h => h
+  cylinder_eq := fun i c _ x _ => by simp
+  line_rel := fun i s => by simp
+  vertex_rel := fun _ => rfl
+  map_eq := fun _ _ _ _ _ => rfl
+  orbit_rel := fun _ => HEq.rfl
+
 def FloerTrajectory.Iso.refl {k : ℕ} (a : FloerTrajectory σ γm γp k) : FloerTrajectory.Iso a a where
   branch := Equiv.refl _
   mob := fun _ => Equiv.refl _
@@ -299,6 +432,18 @@ abbrev GraphSpace (M : Type) [TopologicalSpace M] (n : ℕ) : Type :=
 /-- The graph of `(u_M, t, ℓ(s))` over the punctured pieces of `C` (the main cylinders and all
 bubble branches), where `(t, s)` is the cylinder coordinate `A₀ⁱ`.  It is invariant under the
 translations `ι₂` and under reparametrization `ι₁`, since `ℓ` is composed with `s`. -/
+def FloerTrajectoryData.graphPoints {k : ℕ} (a : FloerTrajectoryData σ γm γp k) :
+    Set (GraphSpace M n) :=
+  {y | ∃ (i : Fin k) (c : a.tree.Branch), a.tree.pieceOf c = i ∧
+    ∃ x ∈ AN.cylinderDomain a.tree.main a.tree.negEnd a.tree.posEnd i c,
+      y = (a.building.map i c x, (a.tree.cylinder i c x).1,
+        a.line.line i (a.tree.cylinder i c x).2)}
+
+/-- The compactified graph: the closure, which contains the asymptotic loops
+`(γⱼ(t), t, vertex vⱼ)`. -/
+def FloerTrajectoryData.graph {k : ℕ} (a : FloerTrajectoryData σ γm γp k) : Set (GraphSpace M n) :=
+  closure a.graphPoints
+
 def FloerTrajectory.graphPoints {k : ℕ} (a : FloerTrajectory σ γm γp k) :
     Set (GraphSpace M n) :=
   {y | ∃ (i : Fin k) (c : a.tree.Branch), a.tree.pieceOf c = i ∧
@@ -310,6 +455,12 @@ def FloerTrajectory.graphPoints {k : ℕ} (a : FloerTrajectory σ γm γp k) :
 `(γⱼ(t), t, vertex vⱼ)`. -/
 def FloerTrajectory.graph {k : ℕ} (a : FloerTrajectory σ γm γp k) : Set (GraphSpace M n) :=
   closure a.graphPoints
+
+@[simp] theorem FloerTrajectory.toData_graphPoints {k : ℕ} (a : FloerTrajectory σ γm γp k) :
+    a.toData.graphPoints = a.graphPoints := rfl
+
+@[simp] theorem FloerTrajectory.toData_graph {k : ℕ} (a : FloerTrajectory σ γm γp k) :
+    a.toData.graph = a.graph := rfl
 
 /-- Isomorphic trajectories have the same compactified graph.  Proved in
 `Impl/Full/HF/StableTrajectories/Isomorphism.lean` (`graphIsIsoInvariant`). -/

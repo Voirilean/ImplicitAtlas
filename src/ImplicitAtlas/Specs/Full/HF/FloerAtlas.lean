@@ -124,22 +124,88 @@ structure ThickenedLinearization (W Y Zq : Type) [NormedAddCommGroup W] [NormedS
   /-- Pointwise evaluation of the target on the tangent vectors of the normalization of `C`. -/
   eval : Y → (a.traj.tree.Preimage × ℂ) → E × (ℝ × ℝ)
   eval_linear : ∀ (c : ℝ) (y y' : Y), eval (c • y + y') = fun x => c • eval y x + eval y' x
+  /-- Section values are determined by pointwise evaluation; hidden target
+  directions cannot create fictitious residual or surjectivity. -/
+  eval_injective : Function.Injective eval
   /-- The projection `pr` of the perturbation coefficients `E_I → E_I/E'_I`. -/
   projection : W →L[ℝ] Zq
   /-- The linearized operator `D₀` of the `I`-thickened equation (10.3.1) at the base point: the
   derivative at `0` of the based section, with the curve `C` fixed and `u, ℓ, e` varying jointly. -/
   linearized : W →L[ℝ] Y
   linearized_deriv : HasFDerivAt basedSection linearized 0
-  /-- The perturbed `I`-thickened trajectory `(C, ℓ + δℓ, u_ξ, φ, e + δe)` for the variation `v`. -/
-  vary : W → ThickenedTrajectory J k
-  vary_zero : vary 0 = a
-  /-- The curve `C` is fixed. -/
+
+  /-- Off-shell perturbation: the data of the smooth building, varying line,
+  marked points and coefficients, WITHOUT the equation (10.3.1). -/
+  vary : W → ThickenedData J k
+  vary_zero : vary 0 = a.toThickenedData
+  /-- The curve C is fixed; its equality transports the normalization
+  and tangent-vector arguments. -/
   curveFixed : ∀ v, (vary v).traj.tree = a.traj.tree
   /-- The base point solves (10.3.1). -/
   section_zero : basedSection 0 = 0
-  /-- The based section vanishes iff the perturbed trajectory solves (10.3.1). -/
-  vary_equation : ∀ v : W, (∀ x : a.traj.tree.Preimage × ℂ, eval (basedSection v) x = 0) ↔
-    (vary v).toThickenedData.Equation
+  /-- Pointwise equality with the actual off-shell residual, not merely
+  equality of zero loci. The fixed-tree equality identifies the domains
+  of evaluation; the target is the model tangent space used by residual. -/
+  residual_eval : ∀ (v : W) (x : a.traj.tree.Preimage × ℂ),
+    eval (basedSection v) x =
+      (vary v).residual
+        (cast (congrArg (fun T : AN.FloerCylinderTree k => T.Preimage × ℂ)
+          (curveFixed v).symm) x)
+
+namespace ThickenedLinearization
+variable {W Y Zq : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
+  [NormedAddCommGroup Y] [NormedSpace ℝ Y] [NormedAddCommGroup Zq] [NormedSpace ℝ Zq]
+  {a : ThickenedTrajectory J k} (L : ThickenedLinearization W Y Zq a)
+
+/-- Evaluation sends the zero section to zero, by linearity. -/
+theorem eval_zero (x : a.traj.tree.Preimage × ℂ) : L.eval 0 x = 0 := by
+  have h := congrFun (L.eval_linear 1 0 0) x
+  have h' : L.eval 0 x + 0 = L.eval 0 x + L.eval 0 x := by simpa using h
+  exact (add_left_cancel h').symm
+
+/-- The zero-locus equation is now a theorem of the pointwise faithful
+residual comparison, rather than an axiom about already-solved variations. -/
+theorem vary_equation (v : W) :
+    (∀ x : a.traj.tree.Preimage × ℂ, L.eval (L.basedSection v) x = 0) ↔
+      (L.vary v).Equation := by
+  change (∀ x : a.traj.tree.Preimage × ℂ, L.eval (L.basedSection v) x = 0) ↔
+    (∀ y : (L.vary v).traj.tree.Preimage × ℂ, (L.vary v).residual y = 0)
+  let e : ((L.vary v).traj.tree.Preimage × ℂ) = (a.traj.tree.Preimage × ℂ) :=
+    congrArg (fun T : AN.FloerCylinderTree k => T.Preimage × ℂ) (L.curveFixed v)
+  constructor
+  · intro h y
+    have hy := h (cast e y)
+    rw [L.residual_eval] at hy
+    change (L.vary v).residual (cast e.symm (cast e y)) = 0 at hy
+    simpa using hy
+  · intro h x
+    rw [L.residual_eval]
+    exact h _
+
+/-- The actual Banach-space section vanishes exactly on solutions. -/
+theorem basedSection_zero_iff (v : W) :
+    L.basedSection v = 0 ↔ (L.vary v).Equation := by
+  constructor
+  · intro h
+    apply (L.vary_equation v).mp
+    intro x
+    rw [h, L.eval_zero]
+  · intro h
+    apply L.eval_injective
+    funext x
+    exact ((L.vary_equation v).mpr h x).trans (L.eval_zero x).symm
+
+/-- Nonzero actual residual gives a nonzero based-section value. In the
+old interface the same variation was already required to solve the equation,
+making every residual evaluation zero. -/
+theorem basedSection_ne_zero_of_residual (v : W)
+    (y : (L.vary v).traj.tree.Preimage × ℂ)
+    (hn : (L.vary v).residual y ≠ 0) : L.basedSection v ≠ 0 := by
+  intro h
+  have he := (L.basedSection_zero_iff v).mp h
+  exact hn (show (L.vary v).residual y = 0 from he y)
+
+end ThickenedLinearization
 
 /-- Linearization data together with their Banach spaces (the spaces of C.1 depend on the curve). -/
 structure LinearizationBundle (a : ThickenedTrajectory J k) where

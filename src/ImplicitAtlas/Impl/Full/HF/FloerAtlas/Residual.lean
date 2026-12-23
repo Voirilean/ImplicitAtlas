@@ -63,6 +63,12 @@ theorem ThickenedData.residual_apply (d : ThickenedData J k)
     ThickenedData.residual d x = d.traj.dbar x + ∑ α ∈ Finset.univ, extendedTerm (d.termDomain α) (d.term α) x :=
   rfl
 
+/-- Only a thickened solution, not arbitrary off-shell data, carries
+the additional proof that the perturbed residual vanishes. -/
+theorem ThickenedTrajectory.residual_zero (a : ThickenedTrajectory J k)
+    (x : a.traj.tree.Preimage × ℂ) : a.toThickenedData.residual x = 0 :=
+  (ThickenedData.residual_eq_zero_iff a.toThickenedData).mpr a.equation x
+
 end Residual
 
 end ImplicitAtlas.Full.HF

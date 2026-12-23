@@ -20,14 +20,18 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {symp : AN.SymplecticStructure I M} {n : ℕ} {σ : AN.FloerHamiltonianSimplex symp n}
   {γm : σ.Orbit 0} {γp : σ.Orbit (Fin.last n)}
 
-theorem residualMatchesAN {k : ℕ} (a : FloerTrajectory σ γm γp k) : ResidualMatchesAN a := by
+theorem rawResidualMatchesAN {k : ℕ} (a : FloerTrajectoryData σ γm γp k) : RawResidualMatchesAN a := by
   intro x hhol
   rw [ImplicitAtlas.Impl.Full.AN.LocalEquations.floerResidual_apply']
   have h1 := hhol x.2
-  unfold FloerTrajectory.dbar AN.antilinearPart
+  unfold FloerTrajectoryData.dbar AN.antilinearPart
   simp only [floerJ, cylinderJ, cylinderA, cylinderTangentJ, h1, Prod.smul_fst, Prod.fst_add,
     AN.FloerSmoothBuilding.value, map_add, map_smul, map_sub, map_neg, map_zero, add_zero]
   module
+
+/-- The solved-trajectory version follows by restricting the raw operator. -/
+theorem residualMatchesAN {k : ℕ} (a : FloerTrajectory σ γm γp k) : ResidualMatchesAN a :=
+  rawResidualMatchesAN a.toData
 
 end ImplicitAtlas.Full.HF
 end

@@ -134,7 +134,7 @@ variable {σ : AN.FloerHamiltonianSimplex symp n} {γm : σ.Orbit 0} {γp : σ.O
 
 /-- The map `(id_{M×S¹} × ℓ) ∘ u : C → M × S¹ × Δ^{σ|[i₀…i_m]}` of Definition 10.3.2 (iv) on the
 normalization of the Floer trajectory, `ℓ` read in the coordinates of the face `e`. -/
-def FloerTrajectory.faceMap {k m : ℕ} (a : FloerTrajectory σ γm γp k)
+def FloerTrajectoryData.faceMap {k m : ℕ} (a : FloerTrajectoryData σ γm γp k)
     (e : AN.FloerSimplex.Face m n) (q : a.tree.Preimage) : AN.FloerAmbient M m :=
   (a.building.value q,
     AddCircle.toCircle (a.tree.cylinder (a.tree.pieceOf q.1) q.1 q.2).1,
@@ -144,7 +144,7 @@ def FloerTrajectory.faceMap {k m : ℕ} (a : FloerTrajectory σ γm γp k)
 `J = [[J^σ(ℓ(s)), A], [0, j]]` on `M × S¹ × ∐ ℝ` of (10.2.1), at the tangent vector `x.2` at the
 point `x.1` of the normalization.  It takes values in `T_{u}M × (ℝ × ℝ)`, written in the model
 `E × (ℝ × ℝ)`.  `∂̄u = 0` is `FloerEquation` of HF03. -/
-def FloerTrajectory.dbar {k : ℕ} (a : FloerTrajectory σ γm γp k)
+def FloerTrajectoryData.dbar {k : ℕ} (a : FloerTrajectoryData σ γm γp k)
     (x : a.tree.Preimage × ℂ) : E × (ℝ × ℝ) :=
   AN.antilinearPart (fun w : ℂ => Complex.I * w)
     (floerJ σ (a.line.line (a.tree.pieceOf x.1.1) (a.tree.cylinder (a.tree.pieceOf x.1.1) x.1.1 x.1.2).2)
@@ -152,6 +152,79 @@ def FloerTrajectory.dbar {k : ℕ} (a : FloerTrajectory σ γm γp k)
       (a.building.map (a.tree.pieceOf x.1.1) x.1.1 x.1.2))
     (fun w : ℂ => (mfderiv 𝓘(ℝ, ℂ) I (a.building.map (a.tree.pieceOf x.1.1) x.1.1) x.1.2 w,
       cylinderDifferential a.tree (a.tree.pieceOf x.1.1) x.1.1 x.1.2 w)) x.2
+
+
+/-- The original solved-trajectory interfaces delegate to the same raw geometry. -/
+def FloerTrajectory.faceMap {k m : ℕ} (a : FloerTrajectory σ γm γp k)
+    (e : AN.FloerSimplex.Face m n) (q : a.tree.Preimage) : AN.FloerAmbient M m :=
+  a.toData.faceMap e q
+
+def FloerTrajectory.dbar {k : ℕ} (a : FloerTrajectory σ γm γp k)
+    (x : a.tree.Preimage × ℂ) : E × (ℝ × ℝ) :=
+  a.toData.dbar x
+
+/-- The pointwise algebra: vanishing antilinear part implies the
+holomorphic equation. No solution hypothesis is imposed on du. -/
+private theorem holomorphic_of_antilinear_zero {A V : Type}
+    [AddCommGroup V] [Module ℝ V] (j : A → A) (J : V → V) (du : A → V)
+    (hj : ∀ p, J (J p) = -p) (hn : ∀ p, J (-p) = -(J p))
+    (v : A) (h : AN.antilinearPart j J du v = 0) : J (du v) = du (j v) := by
+  unfold AN.antilinearPart at h
+  have hs : du v + J (du (j v)) = 0 :=
+    (smul_eq_zero.mp h).resolve_left (by norm_num)
+  have he : du v = -(J (du (j v))) := by
+    calc
+      du v = (du v + J (du (j v))) - J (du (j v)) := by abel
+      _ = -(J (du (j v))) := by rw [hs, zero_sub]
+  rw [he, hn, hj, neg_neg]
+
+/-- If the actual residual of an off-shell building vanishes, one may
+recover the unperturbed Floer equation on every cylinder domain. -/
+theorem FloerTrajectoryData.equation_of_dbar_zero {k : ℕ}
+    (a : FloerTrajectoryData σ γm γp k)
+    (h : ∀ x : a.tree.Preimage × ℂ, a.dbar x = 0) :
+    FloerEquation σ a.tree a.line a.building := by
+  intro i c hc x hx v
+  subst i
+  let i := a.tree.pieceOf c
+  let j := floerJ σ (a.line.line i (a.tree.cylinder i c x).2)
+    (AN.unitCircleToAngle.symm (a.tree.cylinder i c x).1) (a.building.map i c x)
+  let d := fun w : ℂ => (mfderiv 𝓘(ℝ, ℂ) I (a.building.map i c) x w,
+    cylinderDifferential a.tree i c x w)
+  change j (d v) = d (Complex.I * v)
+  apply holomorphic_of_antilinear_zero (fun w : ℂ => Complex.I * w) j d
+  · intro p
+    exact floerJ_sq σ _ _ _ p
+  · intro p
+    change floerJ σ _ _ _ (-p) = -(floerJ σ _ _ _ p)
+    unfold floerJ cylinderJ cylinderA cylinderTangentJ
+    ext <;> simp [map_neg, neg_smul, smul_neg] <;> module
+  · simpa [FloerTrajectoryData.dbar, i, j, d] using h ((c,x),v)
+
+
+/-- Conversely any solved underlying trajectory has zero unperturbed
+residual on its cylinder domain. This exposes the old modelling defect:
+using a solved trajectory in ThickenedData excluded nonzero off-shell
+residual on those points before the perturbation was added. -/
+theorem FloerTrajectoryData.dbar_zero_of_equation {k : ℕ}
+    (a : FloerTrajectoryData σ γm γp k)
+    (h : FloerEquation σ a.tree a.line a.building) (x : a.tree.Preimage × ℂ)
+    (hx : x.1.2 ∈ AN.cylinderDomain a.tree.main a.tree.negEnd a.tree.posEnd
+      (a.tree.pieceOf x.1.1) x.1.1) : a.dbar x = 0 := by
+  have he := h (a.tree.pieceOf x.1.1) x.1.1 rfl x.1.2 hx x.2
+  simp only [FloerTrajectoryData.dbar, AN.antilinearPart]
+  rw [← he, floerJ_sq]
+  simp
+
+/-- Nonzero unperturbed residual is incompatible with an already solved
+trajectory, but is not excluded by the raw data type. -/
+theorem FloerTrajectoryData.not_equation_of_nonzero_dbar {k : ℕ}
+    (a : FloerTrajectoryData σ γm γp k) (x : a.tree.Preimage × ℂ)
+    (hx : x.1.2 ∈ AN.cylinderDomain a.tree.main a.tree.negEnd a.tree.posEnd
+      (a.tree.pieceOf x.1.1) x.1.1) (hn : a.dbar x ≠ 0) :
+    ¬ FloerEquation σ a.tree a.line a.building := by
+  intro h
+  exact hn (a.dbar_zero_of_equation h x hx)
 
 section Block
 
@@ -262,14 +335,14 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {γm : σ.Orbit 0} {γp : σ.Orbit (Fin.last n)}
 
 /-- **Definition 10.3.2 (i)–(vi), (viii)**: the data of an `I`-thickened Floer trajectory
-`(C, ℓ, u, {φ_α}, {e_α})`, without the equation (10.3.1): a Floer trajectory `(C, ℓ, u)` (i)–(iii),
+`(C, ℓ, u, {φ_α}, {e_α})`, without the equation (10.3.1): a raw smooth building `(C, ℓ, u)` (i)–(iii),
 for each `α ∈ I` the factor `C_α` of the stratum of `α` fitting the combinatorial type of `u`
 (`fit`), `r_α` distinct intersection points `pts` of `u|_{C_α}` with `D_α` (exactly `r_α`: `card_eq`,
 `marks_range`, `marks_injective`; at smooth points where the map is transverse to `D_α`:
 `smoothPoint`, `transverse`; `C̄_α ∩ ∂^{ess} D_α = ∅`: `avoidsEss`), the identification `φ_α` of
 the marked curve `C_α` with a fibre of `C̄_{0,2+r_α}` (`ident`) and `e_α ∈ E_α` (`coeff`). -/
 structure ThickenedData (J : Finset (FloerThickeningIndex U σ γm γp)) (k : ℕ) where
-  traj : FloerTrajectory σ γm γp k
+  traj : FloerTrajectoryData σ γm γp k
   fit : ∀ α : J, AN.FloerStratumFit α.1.stratum traj.line traj.building.orbit
   pts : ∀ α : J, Fin α.1.datum.core.r → traj.tree.Preimage
   ident : ∀ α : J, FibreIdentification traj.tree (blockBranches (fit α) α.1.block traj.tree)
@@ -340,12 +413,35 @@ structure ThickenedTrajectory (J : Finset (FloerThickeningIndex U σ γm γp)) (
     ThickenedData J k where
   equation : toThickenedData.Equation
 
+
+/-- At the empty index, the thickened equation is precisely vanishing of
+the raw residual; it in particular implies the unperturbed equation.
+No unperturbed-equation proof is stored in ThickenedData. -/
+theorem ThickenedTrajectory.empty_dbar_zero {k : ℕ}
+    (a : ThickenedTrajectory (∅ : Finset (FloerThickeningIndex U σ γm γp)) k) :
+    ∀ x : a.traj.tree.Preimage × ℂ, a.traj.dbar x = 0 := by
+  intro x
+  have h := a.equation
+  unfold ThickenedData.Equation floerThickEquation at h
+  simpa using h x
+
+/-- The underlying solved Floer trajectory for an empty thickening,
+constructed from the actual equation, not assumed as input. -/
+def ThickenedTrajectory.emptyUnthickened {k : ℕ}
+    (a : ThickenedTrajectory (∅ : Finset (FloerThickeningIndex U σ γm γp)) k) :
+    FloerTrajectory σ γm γp k :=
+  a.traj.solve (a.traj.equation_of_dbar_zero a.empty_dbar_zero)
+
+@[simp] theorem ThickenedTrajectory.emptyUnthickened_data {k : ℕ}
+    (a : ThickenedTrajectory (∅ : Finset (FloerThickeningIndex U σ γm γp)) k) :
+    a.emptyUnthickened.toData = a.traj := FloerTrajectoryData.solve_toData _ _
+
 /-- **An isomorphism of `I`-thickened Floer trajectories** (Definition 10.3.2, end): an isomorphism
 `(ι₁, ι₂)` of the Floer trajectories with `φ_α = φ'_α ∘ ι₁` (same base point of `M̄_{0,2+r_α}` and
 same image of every point in the universal curve) and `e_α = e'_α`. -/
 structure ThickenedTrajectory.Iso {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
     (a b : ThickenedTrajectory J k) where
-  curve : FloerTrajectory.Iso a.traj b.traj
+  curve : FloerTrajectoryData.Iso a.traj b.traj
   base_eq : ∀ α : J, (a.ident α).base = (b.ident α).base
   point_eq : ∀ (α : J) (q : a.traj.tree.Preimage)
     (hq : q.1 ∈ blockBranches (a.fit α) α.1.block a.traj.tree)
@@ -428,7 +524,7 @@ curve (`base_eq`, `point_eq`), and the coefficient is moved by the representatio
 (`coeff_eq`).  For `g = 1` this is an isomorphism in the sense of `ThickenedTrajectory.Iso`. -/
 structure ThickenedTrajectory.Twisted {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
     (g : ∀ α : J, α.1.datum.Γ) (a b : ThickenedTrajectory J k) where
-  curve : FloerTrajectory.Iso a.traj b.traj
+  curve : FloerTrajectoryData.Iso a.traj b.traj
   base_eq : ∀ α : J, (b.ident α).base =
     (U α.1.datum.core.r α.1.datum.core.one_le_r).relabel.base (g α) (a.ident α).base
   point_eq : ∀ (α : J) (q : a.traj.tree.Preimage)
@@ -602,7 +698,7 @@ holomorphic (`cylinderDifferential` commutes with `j`: `(dt, ds)∘j = (ds, -dt)
 of `∂̄u` of (10.2.1) is `AN.floerResidual` with `L = 0`, the Hamiltonian vector field
 `X = X_{H^σ(ℓ(s), ·, ·)}` and `dt_{C.1.1} = -(1/4π) dt` (the factor `2` of `floerResidual_apply'` and
 the unit `2π` of `cylinderA`). -/
-def ResidualMatchesAN {k : ℕ} (a : FloerTrajectory σ γm γp k) : Prop :=
+def RawResidualMatchesAN {k : ℕ} (a : FloerTrajectoryData σ γm γp k) : Prop :=
   ∀ x : a.tree.Preimage × ℂ,
     (∀ w : ℂ, cylinderDifferential a.tree (a.tree.pieceOf x.1.1) x.1.1 x.1.2 (Complex.I * w) =
       ((cylinderDifferential a.tree (a.tree.pieceOf x.1.1) x.1.1 x.1.2 w).2,
@@ -620,6 +716,10 @@ def ResidualMatchesAN {k : ℕ} (a : FloerTrajectory σ γm γp k) : Prop :=
           y (AN.unitCircleToAngle.symm (a.tree.cylinder (a.tree.pieceOf x.1.1) x.1.1 x.1.2).1))
           (a.building.value x.1))
         x.2
+
+/-- The old solved specialization retains its original interface. -/
+def ResidualMatchesAN {k : ℕ} (a : FloerTrajectory σ γm γp k) : Prop :=
+  RawResidualMatchesAN a.toData
 
 end Thickened
 
