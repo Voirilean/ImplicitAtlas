@@ -224,6 +224,10 @@ import ImplicitAtlas.Impl.Full.HF.FloerAtlas.Residual
 import ImplicitAtlas.Impl.Full.HF.FloerThickening.Residual
 import ImplicitAtlas.Impl.Full.HF.FloerThickening.ZeroExtension
 import ImplicitAtlas.Impl.Full.HF.FreeRankBound.Proofs
+import ImplicitAtlas.Impl.Full.HF.JointGromov.Compatibility
+import ImplicitAtlas.Impl.Full.HF.JointGromov.Invariance
+import ImplicitAtlas.Impl.Full.HF.JointGromov.Regression
+import ImplicitAtlas.Impl.Full.HF.JointGromov.Saturated
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Atlas
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Partition

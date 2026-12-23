@@ -542,6 +542,11 @@ same image of every point in the universal curve) and `e_α = e'_α`. -/
 structure ThickenedTrajectory.Iso {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
     (a b : ThickenedTrajectory J k) where
   curve : FloerTrajectoryData.Iso a.traj b.traj
+  /-- The actual domain of each partial fibre map is carried onto its
+  counterpart, as required by the equality of marked maps in Def. 10.3.2. -/
+  block_iff : ∀ (α : J) (c : a.traj.tree.Branch),
+    c ∈ blockBranches (a.fit α) α.1.block a.traj.tree ↔
+      curve.branch c ∈ blockBranches (b.fit α) α.1.block b.traj.tree
   base_eq : ∀ α : J, (a.ident α).base = (b.ident α).base
   point_eq : ∀ (α : J) (q : a.traj.tree.Preimage)
     (hq : q.1 ∈ blockBranches (a.fit α) α.1.block a.traj.tree)
@@ -588,21 +593,72 @@ def ThickenedModuli.coeffSection (x : ThickenedModuli J) : ∀ α : J, α.1.datu
 
 /-! ### Topology -/
 
-/-- Metric data for the Gromov topology of `I`-thickened trajectories: the metric of the ambient
-`M × S¹ × Δⁿ` of the graphs (as for `gromovTopology` of HF03), distances on the bases `M̄_{0,2+r}` of
-the identifications and norms on the finite-dimensional spaces `E_α`. -/
+
+/-- The actual joint graph on the block C_α, with its marked fibre
+coordinate φ_α, not merely the base of that fibre. -/
+def ThickenedData.markedGraph {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
+    (d : ThickenedData J k) (α : J) :
+    Set (GraphSpace M n × Cm α.1.datum.core.r) :=
+  closure {y | ∃ q : {q : d.traj.tree.Preimage //
+      q.1 ∈ blockBranches (d.fit α) α.1.block d.traj.tree},
+    q.val.2 ∈ AN.cylinderDomain d.traj.tree.main d.traj.tree.negEnd d.traj.tree.posEnd
+      (d.traj.tree.pieceOf q.val.1) q.val.1 ∧
+    y = ((d.traj.building.value q.val,
+      (d.traj.tree.cylinder (d.traj.tree.pieceOf q.val.1) q.val.1 q.val.2).1,
+      d.traj.line.line (d.traj.tree.pieceOf q.val.1)
+        (d.traj.tree.cylinder (d.traj.tree.pieceOf q.val.1) q.val.1 q.val.2).2),
+      (d.ident α).point q)}
+
+/-- A finite label set lives in Type 1 because obstruction data are
+themselves types. A finite enumeration into Type 0 permits using the
+existing Type-0 ambient GraphMetric without changing upstream types. -/
+noncomputable def jointLabel (J : Finset (FloerThickeningIndex U σ γm γp))
+    (i : Fin (Fintype.card (↥J))) : ↥J :=
+  (Fintype.equivFin (↥J)).symm i
+
+abbrev JointMarkedSpace (J : Finset (FloerThickeningIndex U σ γm γp)) :=
+  GraphSpace M n × (∀ i : Fin (Fintype.card (↥J)), Unit ⊕ Cm (jointLabel J i).1.datum.core.r)
+
+open Classical in
+/-- The simultaneous marked graph is a dependent product of the
+actual fibre coordinates. A label outside its own block is absent
+rather than being assigned an arbitrary point in a fibre. The sum
+topology distinguishes an absent label from a present one. -/
+def ThickenedData.jointMarkedGraph {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
+    (d : ThickenedData J k) :
+    Set (JointMarkedSpace J) :=
+  closure {y | ∃ q : d.traj.tree.Preimage,
+    q.2 ∈ AN.cylinderDomain d.traj.tree.main d.traj.tree.negEnd d.traj.tree.posEnd
+      (d.traj.tree.pieceOf q.1) q.1 ∧
+    y = ((d.traj.building.value q,
+      (d.traj.tree.cylinder (d.traj.tree.pieceOf q.1) q.1 q.2).1,
+      d.traj.line.line (d.traj.tree.pieceOf q.1)
+        (d.traj.tree.cylinder (d.traj.tree.pieceOf q.1) q.1 q.2).2),
+      fun i => let α := jointLabel J i
+        if h : q.1 ∈ blockBranches (d.fit α) α.1.block d.traj.tree then
+        Sum.inr ((d.ident α).point ⟨q,h⟩) else Sum.inl ())}
+
+/-- Compatible metrics on the actual raw graph, individual marked graphs,
+and the full simultaneous graph, together with the fibre-base distances
+and real obstruction norms.  All joint graph metrics are also used by B. -/
 structure ThickenedMetricData where
   graph : GraphMetric (GraphSpace M n)
+  joint : ∀ α : J, GraphMetric (GraphSpace M n × Cm α.1.datum.core.r)
+  jointAll : GraphMetric (JointMarkedSpace J)
   baseDist : ∀ r, Bm r → Bm r → ℝ
   coeffNorm : ∀ α : J, α.1.datum.obstruction.carrier → ℝ
 
 variable {J}
 
-/-- The `ε`-ball around a stable `I`-thickened trajectory: the graphs of the underlying trajectories
-are `ε`-close, and the bases of the identifications and the coefficients are `ε`-close. -/
+/-- The ε-ball compares raw, marked and simultaneous joint graphs in their actual ambient spaces,
+plus the fibre bases and the obstruction coefficients. -/
 def thickenedBall (md : ThickenedMetricData J) (a : StableThickened J) (ε : ℝ) :
     Set (StableThickened J) :=
-  {b | GraphClose md.graph a.1.2.traj.graph b.1.2.traj.graph ε ∧ ∀ α : J,
+  {b | GraphClose md.graph a.1.2.traj.graph b.1.2.traj.graph ε ∧
+    GraphClose md.jointAll (a.1.2.toThickenedData.jointMarkedGraph)
+      (b.1.2.toThickenedData.jointMarkedGraph) ε ∧ ∀ α : J,
+    GraphClose (md.joint α) (a.1.2.toThickenedData.markedGraph α)
+      (b.1.2.toThickenedData.markedGraph α) ε ∧
     md.baseDist α.1.datum.core.r ((a.1.2.ident α).base) ((b.1.2.ident α).base) < ε ∧
     md.coeffNorm α (a.1.2.coeff α - b.1.2.coeff α) < ε}
 
@@ -625,6 +681,11 @@ curve (`base_eq`, `point_eq`), and the coefficient is moved by the representatio
 structure ThickenedTrajectory.Twisted {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
     (g : ∀ α : J, α.1.datum.Γ) (a b : ThickenedTrajectory J k) where
   curve : FloerTrajectoryData.Iso a.traj b.traj
+  /-- The actual domain of each partial fibre map is carried onto its
+  counterpart, as required by the equality of marked maps in Def. 10.3.2. -/
+  block_iff : ∀ (α : J) (c : a.traj.tree.Branch),
+    c ∈ blockBranches (a.fit α) α.1.block a.traj.tree ↔
+      curve.branch c ∈ blockBranches (b.fit α) α.1.block b.traj.tree
   base_eq : ∀ α : J, (b.ident α).base =
     (U α.1.datum.core.r α.1.datum.core.one_le_r).relabel.base (g α) (a.ident α).base
   point_eq : ∀ (α : J) (q : a.traj.tree.Preimage)

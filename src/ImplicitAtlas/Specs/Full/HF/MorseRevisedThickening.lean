@@ -364,12 +364,41 @@ def RevisedThickenedData.markedGraph {J : Finset (FloerThickeningIndex U σ γm 
         (d.traj.tree.cylinder (d.traj.tree.pieceOf q.val.1) q.val.1 q.val.2).2),
       (d.ident α).point q)}
 
-/-- Metric data for the revised Gromov topology of (u,phi), not merely
-of the graph of u and universal-fibre base coordinates. The old metric
-data are retained for the old/new compatibility statement. -/
+
+open Classical in
+/-- The same simultaneous graph as in A, now with the contracted
+fibre maps of B. On every actual labelled block use φ_α, including
+its constant value on a contracted branch; outside the block the
+label is absent. This preserves joint information on overlaps. -/
+def RevisedThickenedData.jointMarkedGraph
+    {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
+    (d : RevisedThickenedData J k) :
+    Set (JointMarkedSpace J) :=
+  closure {y | ∃ q : d.traj.tree.Preimage,
+    q.2 ∈ AN.cylinderDomain d.traj.tree.main d.traj.tree.negEnd d.traj.tree.posEnd
+      (d.traj.tree.pieceOf q.1) q.1 ∧
+    y = ((d.traj.building.value q,
+      (d.traj.tree.cylinder (d.traj.tree.pieceOf q.1) q.1 q.2).1,
+      d.traj.line.line (d.traj.tree.pieceOf q.1)
+        (d.traj.tree.cylinder (d.traj.tree.pieceOf q.1) q.1 q.2).2),
+      fun i => let α := jointLabel J i
+        if h : q.1 ∈ d.branches α then
+        Sum.inr ((d.ident α).point ⟨q,h⟩) else Sum.inl ())}
+
+/-- B uses literally the same ambient metrics as A, now applied to the
+revised marked graphs. The former independent metric could not express
+the comparison of A and B as an identity on the uncontracted graphs. -/
 structure RevisedMetricData (J : Finset (FloerThickeningIndex U σ γm γp)) where
   old : ThickenedMetricData J
-  joint : ∀ α : J, GraphMetric (GraphSpace M n × Cm α.1.datum.core.r)
+
+/-- Preserve the existing consumer API; the individual marked metric is
+no longer independently chosen. -/
+abbrev RevisedMetricData.joint {J : Finset (FloerThickeningIndex U σ γm γp)} (md : RevisedMetricData J) (α : J) :=
+  md.old.joint α
+
+/-- Shared simultaneous marked-graph metric. -/
+abbrev RevisedMetricData.jointAll {J : Finset (FloerThickeningIndex U σ γm γp)} (md : RevisedMetricData J) :=
+  md.old.jointAll
 
 variable {J}
 
@@ -377,7 +406,9 @@ variable {J}
 and real perturbation coefficients. -/
 def revisedThickenedBall (md : RevisedMetricData J) (a : StableRevisedThickened J) (ε : ℝ) :
     Set (StableRevisedThickened J) :=
-  {b | GraphClose md.old.graph a.1.2.traj.graph b.1.2.traj.graph ε ∧ ∀ α : J,
+  {b | GraphClose md.old.graph a.1.2.traj.graph b.1.2.traj.graph ε ∧
+    GraphClose md.jointAll (a.1.2.toRevisedThickenedData.jointMarkedGraph)
+      (b.1.2.toRevisedThickenedData.jointMarkedGraph) ε ∧ ∀ α : J,
     GraphClose (md.joint α) (a.1.2.toRevisedThickenedData.markedGraph α)
       (b.1.2.toRevisedThickenedData.markedGraph α) ε ∧
     md.old.baseDist α.1.datum.core.r ((a.1.2.ident α).base) ((b.1.2.ident α).base) < ε ∧

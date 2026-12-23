@@ -1,0 +1,102 @@
+\section*{FIX\_HF04\_JOINT\_GROMOV: marked Gromov topology}
+
+\paragraph{Source and defect.}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}
+(arXiv:1309.2370v6), Definition 9.2.4 and footnote 34 (p.~96) specify
+the Hausdorff topology of the joint images of the maps and marked
+fibre maps, with the ordinary topology on the obstruction coefficients.
+Definition 10.3.2 (pp.~103--104) applies this to Floer trajectories,
+where the domain of each \(\phi_\alpha\) is the particular block
+\(C_\alpha\). Appendix C.1.5 (p.~168) also retains the actual ordered
+intersection points in its local moduli parameter space. The former
+\texttt{ThickenedMetricData} compared the raw graph,
+the base of each marked fibre, and the obstruction coefficient, but
+not the map into the fibre. This was independent of how faithful a
+metric was chosen on the former ambient spaces.
+
+The old observations can coincide for distinct stable thickened
+trajectories. A geometric example is the zero-dimensional closed
+symplectic target (a point) with a one-cylinder continuation
+trajectory over the one-simplex, with strictly monotone parameter
+line, no bubbles, zero Hamiltonian and zero perturbation. Take the
+two transverse divisor points at the same interior line coordinate
+and opposite angles; their normalized points on the standard
+sphere are \(1,-1\), with ends \(0,\infty\).
+The permutation of the two labels fixes the marked-family base,
+because the Mobius map \(z\mapsto-z\) identifies the two marked
+configurations after interchanging the extra labels. It is not an
+isomorphism of the smooth Floer building: the cylinder coordinate
+must preserve the angle and shift real time, the strictly monotone
+line forces the shift to vanish, and the cylinder coordinate is
+bijective on its punctured branch. Hence the distinct ordered marked
+points cannot be interchanged by a trajectory isomorphism. Both raw
+graphs, fibre bases and zero coefficients are identical. The full
+geometric example is a mathematical construction; an entire Lean
+instance of the universal family was not produced. In the held
+HF08-B session, scratch checks established the actual iso mechanism
+and the old indistinguishability for all metric data (not just a
+degenerate choice). Those observation-level conclusions are
+reconstructed and tested in the maintenance regression. GA
+\texttt{Thickenings} requires all finite chart spaces Hausdorff;
+thus loss of this information was an actual obstacle to the
+faithful ordinary A readout and A-to-B embedding, not just an
+alternate convention.
+
+\paragraph{Correction.}
+In \texttt{FloerThickening.lean}, each actual
+\texttt{ThickenedData.markedGraph} is the closure of the
+pointwise graph on its own block, keeping the raw building value,
+angle, continuation parameter and actual fibre point.
+\texttt{jointMarkedGraph} simultaneously records every label at
+one normalized point: absent coordinates are the left summand of
+\(1\sqcup C_\alpha\), present ones are the actual marked fibre
+point in the right summand. This distinguishes absence from a
+spurious assigned fibre point and retains correlations of labels on
+overlapping blocks. To preserve the Type-0 ambient \texttt{GraphMetric}
+interface without changing upstream universes, the finite label
+subtype (Type~1) is enumerated via its canonical finite equivalence
+with \(\mathrm{Fin}(|I|)\); the coordinates are actual label-indexed
+fibre types. Both the individual and simultaneous graph metrics,
+together with the raw metric, actual base distances and obstruction
+norms, enter \texttt{thickenedBall}. The example of diagonal versus
+off-diagonal pairs with identical individual projections illustrates
+why a simultaneous product is required.
+
+In \texttt{MorseRevisedThickening.lean} the analogous simultaneous
+graph uses the actual stabilized fibre maps; a contracted branch is
+recorded with its constant image, not removed from the graph.
+\texttt{RevisedMetricData.joint} and \texttt{jointAll} now read
+literally from the shared old metric rather than independently
+chosen metrics. The prior field-style consumers retain their
+names. We do not change the stabilized equation, contraction,
+raw/solved distinction, perturbation parameters or locked targets.
+
+Old \texttt{ThickenedTrajectory.Iso} and \texttt{Twisted} previously
+tested equality of the partial fibre maps only when both
+points happened to lie in the paired blocks. Definition 10.3.2
+requires the domain of the partial map to match as well. The
+\texttt{block\_iff} field, already present in B, is now required
+in A for the actual branch maps in both Iso and Twisted. This is
+needed for invariance of the absent/present coordinates and is
+not a new analytical assumption. The proof that the joint graphs
+are invariant explicitly uses the actual raw maps, the
+cylinder-domain compatibility, branch membership equivalence
+and marked point equality.
+
+\paragraph{Verification and limits.}
+\texttt{JointGromov/Invariance.lean} verifies the actual old and
+revised graph invariants for genuine isomorphisms, preserving the
+domain and label coordinates. \texttt{Compatibility.lean} compares
+the actual old/uncontracted representatives specified by
+\texttt{ExtendsOld} and the shared metrics.
+\texttt{Regression.lean} tests old observational degeneracy and
+separation of differing actual marked graphs by a positive radius;
+\texttt{Saturated.lean} addresses descent through generated
+equivalence and the resulting open ball images. This removes the
+particular collapse from omission of the ordered fibre data.
+Existence of the universal geometric charts, full reconstruction
+of a trajectory from compactified graphs, Hausdorffness of the
+entire moduli space, and existence/openness of the genuine A-to-B
+embedding remain geometric obligations: these statements are not
+declared proved by this topology correction. The held HF08-B
+session and all unrelated mathematical contracts remain unchanged.
