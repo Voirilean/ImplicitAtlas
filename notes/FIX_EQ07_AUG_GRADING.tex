@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,hyperref}
+\title{EQ07 maintenance: the grading and horizontal differential of the augmented double complex}
+\author{Voirilean card FIX\_EQ07\_AUG\_GRADING}
+\date{\today}
+\begin{document}
+\maketitle
+\section*{Source and confirmed defects}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+\href{https://arxiv.org/abs/1309.2370v6}{arXiv:1309.2370v6}, \S8.7.3,
+pp.~89--90, (8.7.28)--(8.7.35), specifies the double grading
+$p=\sum_\alpha i_\alpha$ and $q=\dim M_i$ (ordinary) or $q=\dim N_i$
+(equivariant). The fixed multi-index column is first computed in vertical
+degree $q$, then the remaining simplex differential produces the $E^2$ page.
+The definitions of \texttt{augmentedDegree}, \texttt{AugmentedGenKN} and
+\texttt{augmentedColumnHomology} use \emph{total} degree $n=p+q$.
+The previous \texttt{AugmentedE1Statement} passed $q$ as total degree,
+which is incorrect: take $A=\{*\}$, $k(*)=1$, $X=\{*\}$, $q=0$.
+No generator of total degree zero is possible, so the column homology is
+zero, whereas for a saturated MF-set Lemma 8.7.7 identifies the vertical
+degree-zero homology of a point with $\mathbb Z$.
+In the EQ08 audit scratch Lean check
+\texttt{81542f51-2e95-4f63-a5ef-5cd37517efc2} we verified that the
+zero-total-degree fixed column has no generator, its homology is
+subsingleton, and the old \texttt{AugmentedE1Statement} would force
+the degree-zero MF homology of any saturated model of a point to be
+subsingleton. The nonvanishing is the mathematical conclusion of the
+paper's saturated comparison, not an additional assumption in the new specification.
+
+The previous horizontal structure allowed the zero map: if the vertical
+boundary squares to zero, then choosing $d_h=0$ fulfills all three square-zero
+fields. But the direct sum of vertical columns then has a nonzero degree-one
+class from $k(*)=1$, vertical degree zero, for a saturated model of a point.
+It cannot compute $H_1(\{*\})=0$ as required by (8.7.31). The analogous
+equivariant claim also omitted the multi-index entirely in its $E^1$
+statement and allowed the zero horizontal boundary for $E^2$.
+These are defects in the definition and statement, rather than merely
+unproved results.
+
+\section*{Concrete correction}
+We retain the original chains and total degree convention. In the ordinary
+case the left-hand $E^1$ column now uses total degree
+$q+\sum_\alpha k(\alpha)$.
+In the equivariant case we form the actual sub-index of generators of
+multi-degree $k$, with the same degree offset and the actual orientation
+line of $N_i$. Inclusion and projection of this direct-sum summand restrict
+the vertical differential (which preserves $k$ by its generator formula).
+
+The horizontal boundary now has an explicit generator formula.
+Fix an ordering of the simplex indices to specify signs; for each
+$\alpha$ with $k(\alpha)>0$ decrease that coordinate by one, and leave all
+others untouched. The resulting multi-degree is \texttt{augDec}.
+We prove the identity
+$\sum \operatorname{augDec}(k,\alpha)+1=\sum k$.
+For each face $j$ of $\Delta^{k(\alpha)}$, \texttt{augFace} is the continuous
+product map which is the increasing simplex-face inclusion in that factor
+and the identity, transported along the index equalities, in all other
+factors. The paper uses Eilenberg--Zilber for products; the differential itself
+uses the alternating simplex faces.
+
+For a generator $g$ with manifold degree $q$, the horizontal boundary is
+\[
+  \partial_h g =
+  \sum_{\alpha\in\operatorname{supp}(k)}
+  \sum_{j=0}^{k(\alpha)}
+  (-1)^{q+\sum_{\beta<\alpha} k(\beta)+j}
+  g\circ(\operatorname{id}_{M_i}\times\operatorname{augFace}_{\alpha,j}).
+\]
+In the equivariant case $q=\dim N_i$, with the same sign convention and
+simplex face map, leaving the component over $(ES^1)_Y$ and its equivariance
+condition intact. Orientation modules are unchanged by a restriction in the
+simplex factor. The sum is genuinely finite and each term has total degree
+one less than the original generator. The construction is extended linearly
+by the direct sum universal property.
+Both horizontal structures now carry an order and a compatibility equation
+requiring their differential to equal this explicit boundary.
+The existing differential-square conditions remain; we have not assumed
+the spectral sequence collapse or the desired homology equivalence.
+
+\section*{Scope}
+This card modifies the ordinary and equivariant variants of the same
+double-complex model, and not earlier EQ01, EQ05 or any locked target.
+The relative long exact sequence from maintenance revision 463 remains
+untouched. Its compatibility conditions still refer to the actual horizontal
+differentials. The prior EQ07 three locked definitions of source, degree and
+principal monomorphism are unchanged. All comparison statements remain
+unproved specifications; checking their Lean declarations does not prove
+the claims of the paper. This maintenance corrects the explicitly
+identified indexing and arbitrary-horizontal-operator errors.
+The post-fix scratch regression checks the corrected $k(*)=1$ vertical-degree-zero
+statement, each horizontal compatibility equation, and that equivariant
+column projection composed with column inclusion is the identity. Lean job
+\texttt{9089e7b1-a734-447e-8392-a4ce2a1da105} passed.
+\end{document}

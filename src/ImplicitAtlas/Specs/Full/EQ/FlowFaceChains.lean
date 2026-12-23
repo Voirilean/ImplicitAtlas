@@ -291,13 +291,97 @@ abbrev augmentedRelativeChain {I I' : Type} (Y : MFSet I) (Y' : MFSet I') (A : T
 
 /-! #### The double complex structure and the `E²` statements -/
 
+open Classical in
+/-- Decrease one simplex index (8.7.24); the other indices are unchanged. -/
+def augDec {A : Type} (k : A →₀ ℕ) (a : A) : A →₀ ℕ :=
+  k.erase a + Finsupp.single a (k a - 1)
+
+theorem augDec_same {A : Type} (k : A →₀ ℕ) (a : A) :
+    augDec k a a = k a - 1 := by
+  classical
+  simp [augDec]
+
+theorem augDec_other {A : Type} (k : A →₀ ℕ) {a b : A} (h : b ≠ a) :
+    augDec k a b = k b := by
+  classical
+  simp [augDec, h, Ne.symm h]
+
+theorem augDec_sum {A : Type} (k : A →₀ ℕ) (a : A) (ha : 0 < k a) :
+    (augDec k a).sum (fun _ n => n) + 1 = k.sum (fun _ n => n) := by
+  classical
+  have he : augDec k a + Finsupp.single a 1 = k := by
+    ext b
+    by_cases h : b = a
+    · subst b
+      simp only [Finsupp.add_apply, augDec_same, Finsupp.single_eq_same]
+      omega
+    · simp [Finsupp.add_apply, augDec_other k h, h, Ne.symm h]
+  calc
+    _ = (augDec k a + Finsupp.single a 1).sum (fun _ n => n) := by
+      rw [Finsupp.sum_add_index (by simp) (by simp)]
+      simp
+    _ = _ := by rw [he]
+
+def mfSimplexCast {m n : ℕ} (h : m = n) : C(mfSimplex m, mfSimplex n) := by
+  subst n
+  exact ContinuousMap.id _
+
+open Classical in
+/-- The coordinate map of a face in the chosen simplex factor; identity up to the index equality elsewhere. -/
+def augFaceCoordinate {A : Type} (k : A →₀ ℕ) (a : A) (ha : 0 < k a)
+    (j : Fin (k a + 1)) (b : A) : C(mfSimplex (augDec k a b), mfSimplex (k b)) :=
+  if h : b = a then by
+    subst b
+    have hd : augDec k a a + 1 = k a := by rw [augDec_same]; omega
+    let j' : Fin (augDec k a a + 2) := Fin.cast (by omega) j
+    exact (mfSimplexCast hd).comp (Simplex.face j')
+  else mfSimplexCast (augDec_other k h)
+
+/-- The actual continuous face inclusion in one factor of the product of simplices. -/
+def augFace {A : Type} (k : A →₀ ℕ) (a : A) (ha : 0 < k a) (j : Fin (k a + 1)) :
+    C(((b : A) → mfSimplex (augDec k a b)), ((b : A) → mfSimplex (k b))) where
+  toFun x b := augFaceCoordinate k a ha j b (x b)
+  continuous_toFun := continuous_pi fun b =>
+    (augFaceCoordinate k a ha j b).continuous.comp (continuous_apply b)
+
+open Classical in
+/-- The alternating simplex faces, with the total-complex Koszul sign from the manifold degree and the preceding factors. -/
+def augmentedHorizGen {I : Type} (Y : MFSet I) (A : Type) [LinearOrder A]
+    (X : Type) [TopologicalSpace X] (n : ℕ)
+    (g : AugmentedGenN Y A X (n+1)) :
+    AugmentedOr Y A X g.1 →ₗ[ℤ] augmentedChain Y A X n :=
+  ∑ a ∈ g.1.k.support, ∑ j : Fin (g.1.k a+1),
+    if ha : 0 < g.1.k a then
+      ((-1 : ℤ) ^ ((Y.toFaceIndex.obj g.1.i).topDim +
+        (g.1.k.support.filter fun b => b < a).sum (fun b => g.1.k b) + j.val)) •
+      DirectSum.lof ℤ (AugmentedGenN Y A X n) (fun z => AugmentedOr Y A X z.1)
+        ⟨⟨g.1.i, augDec g.1.k a, fun z => g.1.f (z.1, augFace g.1.k a ha j z.2),
+          g.1.cont.comp (continuous_fst.prod_mk ((augFace g.1.k a ha j).continuous.comp continuous_snd))⟩,
+          by
+            show (Y.toFaceIndex.obj g.1.i).topDim + (augDec g.1.k a).sum (fun _ n => n) = n
+            have hs := augDec_sum g.1.k a ha
+            have hd : (Y.toFaceIndex.obj g.1.i).topDim + g.1.k.sum (fun _ n => n) = n+1 := g.2
+            omega⟩
+    else 0
+
+open Classical in
+/-- The actual horizontal differential in the product of simplex factors. -/
+def augmentedHorizDiff {I : Type} (Y : MFSet I) (A : Type) [LinearOrder A]
+    (X : Type) [TopologicalSpace X] (n : ℕ) :
+    augmentedChain Y A X (n+1) →ₗ[ℤ] augmentedChain Y A X n :=
+  DirectSum.toModule ℤ _ _ (fun g => augmentedHorizGen Y A X n g)
+
 /-- §8.7.3: the data of the horizontal differential of the double complex of augmented chains (the
-Eilenberg–Zilber subdivision of `Δ^p × Δ^q`, Remark 4.2.2, applied at each index `α`), of
+actual alternating simplex faces at each index `α` with the total sign), of
 bidegree `(-1, 0)`, together with the vanishing of the squares of the vertical, horizontal and
 total differentials. -/
 structure AugmentedHorizontal {I : Type} (Y : MFSet I) (A : Type) (X : Type) [TopologicalSpace X] where
+  /-- Order of the simplex factors, to specify the Koszul sign. -/
+  indexOrder : LinearOrder A
   /-- the horizontal differential -/
   d : (n : ℕ) → augmentedChain Y A X (n + 1) →ₗ[ℤ] augmentedChain Y A X n
+  /-- It is the actual boundary, not an arbitrary square-zero operator. -/
+  d_eq : ∀ n, letI := indexOrder; d n = augmentedHorizDiff Y A X n
   /-- the vertical differential squares to zero -/
   vcomp : ∀ n, (augmentedDiff Y A X n).comp (augmentedDiff Y A X (n + 1)) = 0
   /-- the horizontal differential squares to zero -/
@@ -508,11 +592,102 @@ def HasAugmentedForgetMap {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type) [
   ∃ F : ∀ n, augmentedEquivChain Y A X a n →ₗ[ℤ] augmentedChain Y.M A X (n + 1),
     ∀ n, (augmentedDiff Y.M A X (n + 1)).comp (F (n + 1)) = (F n).comp (augmentedEquivDiff Y A X a n)
 
+open Classical in
+/-- The equivariant horizontal boundary acts on the same simplex factors,
+without changing the chosen MF member, orientation of its quotient, or
+the equivariance data over (ES¹)_Y. The total sign uses dim N_i. -/
+def augmentedEquivHorizGen {I : Type} (Y : CircleMFSet I) (A : Type) [LinearOrder A]
+    (X : Type) [TopologicalSpace X] (a : Rotation X) (n : ℕ)
+    (g : EquivariantAugmentedGenN Y A X a (n+1)) :
+    EquivariantAugmentedOr Y A X a g.1 →ₗ[ℤ] augmentedEquivChain Y A X a n :=
+  ∑ α ∈ g.1.k.support, ∑ j : Fin (g.1.k α+1),
+    if ha : 0 < g.1.k α then
+      ((-1 : ℤ) ^ ((Y.S.Nobj g.1.i).topDim +
+        (g.1.k.support.filter fun β => β < α).sum (fun β => g.1.k β) + j.val)) •
+      DirectSum.lof ℤ (EquivariantAugmentedGenN Y A X a n)
+        (fun z => EquivariantAugmentedOr Y A X a z.1)
+        ⟨⟨g.1.i, augDec g.1.k α, fun z => g.1.f (z.1, augFace g.1.k α ha j z.2),
+          g.1.cont.comp (continuous_fst.prod_mk ((augFace g.1.k α ha j).continuous.comp continuous_snd)),
+          fun x v => g.1.over x (augFace g.1.k α ha j v),
+          fun c x v => g.1.equiv c x (augFace g.1.k α ha j v)⟩,
+          by
+            show (Y.S.Nobj g.1.i).topDim + (augDec g.1.k α).sum (fun _ n => n) = n
+            have hs := augDec_sum g.1.k α ha
+            have hd : (Y.S.Nobj g.1.i).topDim + g.1.k.sum (fun _ n => n) = n+1 := g.2
+            omega⟩
+    else 0
+
+open Classical in
+/-- The actual horizontal boundary of (8.7.27) on all equivariant chains. -/
+def augmentedEquivHorizDiff {I : Type} (Y : CircleMFSet I) (A : Type) [LinearOrder A]
+    (X : Type) [TopologicalSpace X] (a : Rotation X) (n : ℕ) :
+    augmentedEquivChain Y A X a (n+1) →ₗ[ℤ] augmentedEquivChain Y A X a n :=
+  DirectSum.toModule ℤ _ _ (fun g => augmentedEquivHorizGen Y A X a n g)
+
+/-! The equivariant fixed-multidegree column (8.7.32)--(8.7.34).
+As in the ordinary model, its chain index here is total degree. -/
+abbrev EquivariantAugmentedGenKN {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type)
+    [TopologicalSpace X] (a : Rotation X) (k : A →₀ ℕ) (n : ℕ) : Type :=
+  {g : EquivariantAugmentedGenN Y A X a n // g.1.k = k}
+
+abbrev augmentedEquivChainK {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type)
+    [TopologicalSpace X] (a : Rotation X) (k : A →₀ ℕ) (n : ℕ) : Type :=
+  DirectSum (EquivariantAugmentedGenKN Y A X a k n)
+    (fun g => EquivariantAugmentedOr Y A X a g.1.1)
+
+open Classical in
+/-- The canonical inclusion of the fixed multi-degree column. -/
+def augmentedEquivColumnIn {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type)
+    [TopologicalSpace X] (a : Rotation X) (k : A →₀ ℕ) (n : ℕ) :
+    augmentedEquivChainK Y A X a k n →ₗ[ℤ] augmentedEquivChain Y A X a n :=
+  DirectSum.toModule ℤ _ _ (fun g =>
+    DirectSum.lof ℤ (EquivariantAugmentedGenN Y A X a n)
+      (fun z => EquivariantAugmentedOr Y A X a z.1) g.1)
+
+open Classical in
+/-- Projection onto that column. The vertical differential preserves the
+multi-degree (by its generator formula), so inclusion / differential /
+projection is precisely the restriction to the column. -/
+def augmentedEquivColumnOut {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type)
+    [TopologicalSpace X] (a : Rotation X) (k : A →₀ ℕ) (n : ℕ) :
+    augmentedEquivChain Y A X a n →ₗ[ℤ] augmentedEquivChainK Y A X a k n :=
+  DirectSum.toModule ℤ _ _ (fun g =>
+    if hg : g.1.k = k then
+      DirectSum.lof ℤ (EquivariantAugmentedGenKN Y A X a k n)
+        (fun z => EquivariantAugmentedOr Y A X a z.1.1) ⟨g,hg⟩
+    else 0)
+
+def augmentedEquivDiffK {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type)
+    [TopologicalSpace X] (a : Rotation X) (k : A →₀ ℕ) (n : ℕ) :
+    augmentedEquivChainK Y A X a k (n+1) →ₗ[ℤ] augmentedEquivChainK Y A X a k n :=
+  (augmentedEquivColumnOut Y A X a k n).comp
+    ((augmentedEquivDiff Y A X a n).comp (augmentedEquivColumnIn Y A X a k (n+1)))
+
+def augmentedEquivCyclesK {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type)
+    [TopologicalSpace X] (a : Rotation X) (k : A →₀ ℕ) :
+    (n : ℕ) → Submodule ℤ (augmentedEquivChainK Y A X a k n)
+  | 0 => ⊤
+  | n + 1 => LinearMap.ker (augmentedEquivDiffK Y A X a k n)
+
+def augmentedEquivBoundariesK {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type)
+    [TopologicalSpace X] (a : Rotation X) (k : A →₀ ℕ) (n : ℕ) :
+    Submodule ℤ (augmentedEquivChainK Y A X a k n) :=
+  LinearMap.range (augmentedEquivDiffK Y A X a k n)
+
+/-- The homology of a fixed equivariant column, in total degree n. -/
+abbrev augmentedEquivColumnHomology {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type)
+    [TopologicalSpace X] (a : Rotation X) (k : A →₀ ℕ) (n : ℕ) : Type :=
+  (augmentedEquivCyclesK Y A X a k n) ⧸ (augmentedEquivBoundariesK Y A X a k n).comap
+    (augmentedEquivCyclesK Y A X a k n).subtype
 /-- §8.7.3: the horizontal differential of the equivariant double complex, as data. -/
 structure EquivariantAugmentedHorizontal {I : Type} (Y : CircleMFSet I) (A : Type) (X : Type)
     [TopologicalSpace X] (a : Rotation X) where
+  /-- Order of the simplex factors, to specify the Koszul sign. -/
+  indexOrder : LinearOrder A
   /-- the horizontal differential -/
   d : (n : ℕ) → augmentedEquivChain Y A X a (n + 1) →ₗ[ℤ] augmentedEquivChain Y A X a n
+  /-- It is the actual alternating simplex boundary. -/
+  d_eq : ∀ n, letI := indexOrder; d n = augmentedEquivHorizDiff Y A X a n
   /-- the vertical differential squares to zero -/
   vcomp : ∀ n, (augmentedEquivDiff Y A X a n).comp (augmentedEquivDiff Y A X a (n + 1)) = 0
   /-- the horizontal differential squares to zero -/
@@ -562,7 +737,7 @@ is the direct sum of its columns over the tuples `{i_α}`. -/
 def AugmentedE1Statement : Prop :=
   ∀ {I : Type} (Y : MFSet I), Y.toFaceIndex.IsSaturated →
     ∀ (A : Type) (X : Type) [TopologicalSpace X] (k : A →₀ ℕ),
-      ∃ φ : ∀ q, augmentedColumnHomology Y A X k q →ₗ[ℤ] mfHomology Y.toFaceIndex X q,
+      ∃ φ : ∀ q, augmentedColumnHomology Y A X k (q + k.sum (fun _ n => n)) →ₗ[ℤ] mfHomology Y.toFaceIndex X q,
         ∀ q, Function.Bijective ⇑(φ q)
 
 /-- (8.7.31): the augmented model computes singular homology: the total homology of the augmented
@@ -621,8 +796,9 @@ def AugmentedRelativeStatement : Prop :=
 homology is the equivariant homology of the equivariant simplex model. -/
 def EquivariantAugmentedStatement : Prop :=
   (∀ {I : Type} (Y : CircleMFSet I), Y.IsSaturated →
-      ∀ (A : Type) (X : Type) [TopologicalSpace X] (a : Rotation X) (_k : A →₀ ℕ),
-        ∃ φ : ∀ q, augmentedEquivHomology Y A X a q →ₗ[ℤ] cHomology Y.S X a q,
+      ∀ (A : Type) (X : Type) [TopologicalSpace X] (a : Rotation X) (k : A →₀ ℕ),
+        ∃ φ : ∀ q, augmentedEquivColumnHomology Y A X a k (q + k.sum (fun _ n => n)) →ₗ[ℤ]
+          cHomology Y.S X a q,
           ∀ q, Function.Bijective ⇑(φ q)) ∧
   (∀ {P : PLBundle} {M : FaceIndex (SimplexIndex P)} (Δ : CircleStructure M P),
       IsCircleSimplexModel Δ → ∀ {I : Type} (Y : CircleMFSet I), Y.IsSaturated →
