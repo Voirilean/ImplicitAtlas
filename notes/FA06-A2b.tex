@@ -1,0 +1,185 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{longtable}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\title{Card FA06-A2b: Definition 7.5.3 (iii)--(vi) and Proposition 7.5.5 --- the confluence name \texttt{ResolutionData}}
+\author{Voirilean card FA06-A2b (SPEC), worker hlxy}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{Source and scope}
+
+J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes}, arXiv:1309.2370v6,
+\S7.5: Definition 7.5.3 items (iii)--(vi) (pp.~62--63) and the statement of Proposition 7.5.5
+(p.~64).  Background: Definition 7.5.1 (system of chains), Remark 7.5.2 (p.~62), Definition 7.4.5
+(cofibrant replacement $Q_W$, p.~60), (7.3.9)--(7.3.10) (p.~55), (4.2.3) (p.~36), (5.1.1) (p.~40).
+
+Lean file (owned path of this card):
+\texttt{src/ImplicitAtlas/Specs/Full/FA/ResolutionData.lean}, namespace \texttt{ImplicitAtlas.Full.FA}.
+This card is the \emph{confluence point} of the two child cards into which FA06-A2b was split:
+
+\begin{center}
+\begin{tabular}{lll}
+card & file & content\\ \hline
+FA06-A2b1 (SPEC) & \texttt{Specs/Full/FA/ResolutionChainData.lean} & \texttt{structure ResolutionChainData ... extends ResolutionAtlasData}: (iii), (iv)\\
+FA06-A2b2 (SPEC) & \texttt{Specs/Full/FA/ResolutionFundamentalData.lean} & \texttt{structure ResolutionFundamentalData ... extends ResolutionChainData}: (v), (vi), \texttt{resolutionBoundaryLifting}\\
+FA06-A2b (this) & \texttt{Specs/Full/FA/ResolutionData.lean} & \texttt{abbrev ResolutionData := ResolutionFundamentalData} (re-export)\\
+\end{tabular}
+\end{center}
+
+The server forbids child cards from occupying the parent's \texttt{Specs} path, so the child structures
+live under the longer names and this card provides the single short name under which the downstream
+cards (FA06-A bridge to \texttt{ChainSystem}, FA07+) import the complete definition.
+
+\section*{The abbreviation}
+
+\begin{quote}
+\begin{verbatim}
+import ImplicitAtlas.Specs.Full.FA.ResolutionFundamentalData
+namespace ImplicitAtlas.Full.FA
+abbrev ResolutionData {Z : SemiBase} {P : Generators Z} {H : Type} [Group H]
+    (E : EquivariantFlowCategoryDiagram Z P H) (A : EquivariantCornerAtlas E)
+    (ω : CornerAtlas.EquivariantCoherentOrientation E A) (n : ℕ) :=
+  ResolutionFundamentalData E A ω n
+end ImplicitAtlas.Full.FA
+\end{verbatim}
+\end{quote}
+
+The binder shape is exactly that of the structure \texttt{ResolutionFundamentalData} (implicit
+\texttt{\{Z P H\} [Group H]}, explicit \texttt{(E) (A) (ω) (n)}); no \texttt{open} is needed because
+every identifier resolves inside the namespace \texttt{ImplicitAtlas.Full.FA} and \texttt{Group} is a
+root-namespace class of Mathlib, which \texttt{ResolutionFundamentalData.lean} imports.  Since
+\texttt{abbrev} is reducible, all projections (\texttt{toResolutionChainData},
+\texttt{toResolutionAtlasData}, \texttt{toSemiMap}, \ldots) and every field of the three structures
+are available on a \texttt{ρ : ResolutionData E A ω n} without unfolding, and
+\texttt{resolutionBoundaryLifting ρ} type-checks directly.  The file contains no proof and no
+instance; the locked target
+\texttt{example \{T Z : SemiBase\} (π : SemiMap T Z) : boundaryLifting π ↔ boundaryLifting π := Iff.rfl}
+is unchanged.
+
+\section*{Fields of the two child structures and the text of Definition 7.5.3}
+
+Items (iii)--(iv): \texttt{ResolutionChainData E A ω n} (card FA06-A2b1; field names as in the Lean file).
+
+\begin{center}
+\begin{tabular}{lll}
+field & paper & content\\ \hline
+\texttt{obsLabel}, \texttt{obsLabel\_spec}, \texttt{obsLabel\_act} & setup of (iii) & index labels for the obstruction strata $\alpha\in\bar B$, equivariant under $H$\\
+\texttt{cycle} & (iii) & one fundamental cycle $[E_\alpha]\in C_\bullet(E;\alpha)$ for every $\alpha\in\bar B$\\
+\texttt{cycle\_invariant} & (iii) & the collection $([E_\alpha])$ is $H$-invariant\\
+\texttt{relFModule} & (iv) & $C^{vir}_\bullet(f*X\ \mathrm{rel}\ \partial;B)^+$ as an $F$-module of complexes\\
+\texttt{relSupp} & (iv) & chains supported inside $\operatorname{supp} f*X$\\
+\texttt{resolution} & (iv), Rem.~7.5.2 & $\mathbb Z[S_W]\to W$, the free resolution of the relative complex (card FA06-A1)\\
+\texttt{chainMap} & (iv) & the system of chains $\lambda$, as a map of $F$-modules $\mathbb Z[S_W]\to W$\\
+\texttt{relAct}, \texttt{relAct\_one}, \texttt{relAct\_mul} & (iv) & action of $H$ on the relative complex\\
+\texttt{chain\_invariant} & (iv) & $\lambda$ is $H$-invariant\\
+\texttt{bdFModule}, \texttt{bdArrow} & (iv) & the boundary complex and its arrow to the relative complex\\
+\texttt{mu}, \texttt{mu\_closed} & (iv) & $\widetilde\mu$ (degree $\operatorname{cochainDegree}(t)+1$), closed\\
+\texttt{d\_chain} & (iv) & $d\lambda=\widetilde\mu$ (chain-map identity)\\
+\texttt{coneIso}, \texttt{pair\_class} & (iv) & $(\widetilde\mu,\lambda)$ is a cycle of the mapping cone whose class is $f^*\omega$
+\end{tabular}
+\end{center}
+
+Items (v)--(vi): \texttt{ResolutionFundamentalData E A ω n} (card FA06-A2b2; quoted from its notes).
+
+\begin{quote}
+\textbf{(v)} ``An $H$-invariant system of chains $\tilde\lambda$ for $QC_\bullet(E;B)^+$ (\dots supported
+inside $\operatorname{supp} X$) whose image in $C_\bullet(E;B)^+$ coincides with $s_*\lambda$ (recall
+(7.3.10)).'' \quad \textbf{(vi)} ``An $H$-invariant map of $F$-modules $[[E]]:QC_\bullet(E;B)^+_{\mathbb Z}\to\mathbb Z$
+which sends the fundamental class to $1$. \dots the RHS is the $F$-module which for every
+$(\sigma,p,q)$ is $\mathbb Z$ concentrated in degree zero (with the product/face maps being
+multiplication/identity).''
+\end{quote}
+
+\begin{center}
+\begin{tabular}{lll}
+field & paper & content\\ \hline
+\texttt{obstruction} & $C_\bullet(E;B)^+$, Def 7.3.3 & $F$-module complex of chains on the obstruction spaces, fundamental cycles in cochain degree $0$\\
+\texttt{obstruction\_supp} & after (7.3.9) & $\operatorname{supp} C_\bullet(E;B)^+\subseteq\operatorname{supp}X$\\
+\texttt{obstruction\_strata} & hypothesis of Def 7.4.5 & strata of $C_\bullet(E;B)^+$ are finite\\
+\texttt{replacement} & Def 7.4.5 & $Q=QC_\bullet(E;B)^+$, $\pi:Q\to C_\bullet(E;B)^+$ surjective quasi-isomorphism, $\operatorname{supp}Q=\operatorname{supp}C_\bullet(E;B)^+$\\
+\texttt{sStarData}, \texttt{sStarData\_chain} & (7.3.10) & $s_*:C^{\operatorname{vdim}+\bullet}_{vir}(f^*X\ \mathrm{rel}\ \partial;B)^+\to C_{-\bullet}(E;B)^+$\\
+\texttt{lamTilde} & (v) & $\tilde\lambda_{\sigma,p,q}\in Q(\sigma,p,q)_0$\\
+\texttt{pi\_lamTilde} & (v) & $\pi(\tilde\lambda_{\sigma,p,q})=s_*\lambda_{\sigma,p,q}$\\
+\texttt{replacementAct}, \texttt{\_one}, \texttt{\_mul} & (v) & action of $H$ on $Q$\\
+\texttt{lamTilde\_invariant} & (v) & $\tilde\lambda$ is $H$-invariant\\
+\texttt{const}, \texttt{constIso}, \texttt{const\_vanish} & (vi) & the $F$-module $\mathbb Z$ concentrated in degree $0$\\
+\texttt{const\_prod}, \texttt{const\_face} & (vi) & products $=$ multiplication, faces $=$ identity\\
+\texttt{fundamentalCycle}, \texttt{fundamentalCycle\_closed} & (4.2.3) & the fundamental cycle $[E]\in C_0(E;B)^+$\\
+\texttt{fundamentalMap} & (vi) & $[[E]]:Q_{\mathbb Z}\to\mathbb Z$ as a map of $F$-modules\\
+\texttt{fundamental\_to\_one} & (vi) & $[[E]]$ sends the fundamental class to $1$\\
+\texttt{fundamental\_invariant} & (vi) & $[[E]]$ is $H$-invariant
+\end{tabular}
+\end{center}
+
+\section*{Proposition 7.5.5 and the locked target}
+
+Proposition 7.5.5 states that $\pi:\widetilde Z_\bullet\to Z_\bullet$ has the right lifting property
+with respect to the inclusions $\partial\Delta^n\hookrightarrow\Delta^n$.  In the mainline this
+consequence is recorded as the boundary-lifting property of the semi-map induced by the underlying
+atlas data:
+\[
+\texttt{resolutionBoundaryLifting~$\rho$} := \texttt{boundaryLifting~$\rho$.toResolutionChainData.toResolutionAtlasData.toSemiMap},
+\]
+with \texttt{\{E A ω n\}} implicit binders (unified from the type of $\rho$), so that on a
+\texttt{ρ : ResolutionData E A ω n} the term \texttt{resolutionBoundaryLifting ρ} elaborates without
+further arguments.  The target of this card is the locked placeholder
+\texttt{boundaryLifting π ↔ boundaryLifting π := Iff.rfl}; the bridge from field (iv)
+(\texttt{pair\_class}) to \texttt{ChainSystem}/\texttt{ChainSystem.Tensorial} belongs to the parent
+card FA06-A.  The same import re-exports \texttt{resolutionBoundaryLifting}, hence
+\texttt{import ImplicitAtlas.Specs.Full.FA.ResolutionData} provides Definition 7.5.3 (i)--(vi) and the
+Proposition 7.5.5 statement at once.
+
+\section*{Degree bookkeeping}
+
+The paper normalises $C_\bullet(E;I)$ so that $[E_I]$ lies in degree $0$ ((4.2.3):
+$C_\bullet(E;I)=C_{\dim E_I+\bullet}(E_I,E_I\setminus 0;o^\vee_{E_I})$, homology $R$ in degree $0$), and
+(5.1.1) composes $s_*$ with the augmentation $[E_B]\mapsto1$.  The mainline convention (FA04,
+\texttt{AugmentedFlow/Obstruction.lean}) is $s_*:C^{\operatorname{vdim}+\bullet}_{vir}\to C_{-\bullet}(E;B)^+$,
+with \texttt{cochainDegree t $=$ $-$vdim(t)} and $(C[n])^i=C^{i+n}$.  The conventions recorded in the
+two child structures are therefore:
+
+\begin{itemize}
+\item $\lambda$ lives in cochain degree $\operatorname{cochainDegree}(t)=-\operatorname{vdim}(t)$; this is the degree
+for which $d(\text{left})+d(\text{right})=d(t)+1$ and $d(\text{omit})=d(t)+1$ (\texttt{Homogeneous} of
+card FA06-A1) hold, and $d\lambda=\widetilde\mu$ is recorded as the chain-map identity \texttt{d\_chain}
+with $\widetilde\mu$ in degree $\operatorname{cochainDegree}(t)+1$.
+\item $s_*\lambda$, the fundamental cycle $[E]$ and $\tilde\lambda$ live in cochain degree $0$
+(\texttt{sStarData} has source degree $i+\operatorname{cochainDegree}(t)$ in component $i$;
+\texttt{Int.zero\_add} transports $\lambda_t$ to $0+\operatorname{cochainDegree}(t)$).
+\item In the degree-$0$ normalisation the identity $d\tilde\lambda=\tilde\mu$ of (7.5.1) is
+\emph{not homogeneous} with respect to the chain maps \texttt{prod}/\texttt{face} of the mainline
+\texttt{FModule} formalism, so it is deliberately not encoded in \texttt{ResolutionFundamentalData};
+only the items of (v) used after Proposition 7.5.5 are recorded (the lift $\pi(\tilde\lambda)=s_*\lambda$,
+the support condition, the $H$-invariance).  In particular \texttt{lamTilde\_closed} does not exist
+on purpose: $\tilde\lambda$ is \emph{not} closed, since $\pi(d\tilde\lambda)=d(s_*\lambda)=s_*\mu\neq0$ in general.
+\item ``$[[E]]$ sends the fundamental class to $1$'' is recorded on the chain level (\texttt{fundamental\_to\_one}):
+every lift $w\in Q(\sigma,p,q)_0$ of \texttt{fundamentalCycle} is sent to $1$; this is well posed because two lifts
+differ by a cycle in $\ker\pi$, which is null-homologous ($\pi$ quasi-isomorphism), and $[[E]]$ vanishes on boundaries.
+\end{itemize}
+
+\section*{Red lines and checks}
+
+The file imports only \texttt{ImplicitAtlas.Specs.Full.FA.ResolutionFundamentalData} (which transitively
+imports \texttt{ResolutionChainData}, \texttt{ResolutionAtlasData}, \texttt{BoundaryLifting},
+\texttt{MappingCylinderTerm}, Mathlib); it never imports \texttt{Targets}, contains no placeholder and no
+unsound declaration; the \texttt{SOURCE} scan and the \texttt{LEAN} check of
+\texttt{ResolutionData.lean} (toolchain leanprover/lean4:v4.16.0) both passed.  Nothing in
+\texttt{Specs/} or \texttt{Targets/} outside the owned path was modified.
+
+\section*{Hints for the FA06-A parent and for FA07+}
+
+\begin{itemize}
+\item Import \texttt{ImplicitAtlas.Specs.Full.FA.ResolutionData}; use \texttt{ResolutionData E A ω n} as the
+type of the resolution data of an $n$-simplex and \texttt{resolutionBoundaryLifting ρ : Prop} for the
+Proposition 7.5.5 statement.  The fields of (i)--(vi) are projections of \texttt{ρ} (no \texttt{.to\ldots} needed).
+\item The bridge to \texttt{ChainSystem} should start from \texttt{pair\_class} (field (iv)) together with
+\texttt{fundamental\_to\_one} (field (vi)); \texttt{ChainSystem.lean} is not imported by any of the three SPEC files.
+\item Degree conventions are fixed as above: do not re-shift $\lambda$ or $\tilde\lambda$; the identity
+$d\tilde\lambda=\tilde\mu$ is not available and is not needed for the boundary-lifting statement.
+\item Child cards cannot own a parent's \texttt{Specs} path: keep this re-export file as the single import point.
+\end{itemize}
+\end{document}
