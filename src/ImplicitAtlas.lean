@@ -173,6 +173,7 @@ import ImplicitAtlas.Impl.Full.GA.Thickenings.Basic
 import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback
 import ImplicitAtlas.Impl.Full.GW.MarkedNodes.Topology
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic
 import ImplicitAtlas.Impl.Full.GW.TameGeometry.Basic
@@ -491,6 +492,7 @@ import ImplicitAtlas.Specs.Full.GA.Thickenings
 import ImplicitAtlas.Specs.Full.GA.VirtualOrientation
 import ImplicitAtlas.Specs.Full.GW.AtlasCoverage
 import ImplicitAtlas.Specs.Full.GW.GWClass
+import ImplicitAtlas.Specs.Full.GW.GromovWitten
 import ImplicitAtlas.Specs.Full.GW.JPath
 import ImplicitAtlas.Specs.Full.GW.MarkedNodes
 import ImplicitAtlas.Specs.Full.GW.StableMaps

@@ -1,0 +1,98 @@
+\section*{GW08: Gromov--Witten Rational Homology Classes and $J$-Independence}
+
+\subsection*{1. Literature Alignment (Pardon v6, arXiv:1309.2370v6)}
+This card formalizes the top-level specification for Section~9 of Pardon's
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}
+(arXiv:1309.2370v6, \S 9, pp.~94--100; Appendix~B; and \S 5.2, Lemmas~5.2.3--5.2.5 and Remark~5.2.7):
+\begin{itemize}
+  \item \textbf{Definition~9.3.1 (Gromov--Witten rational homology class):}
+  For a closed symplectic manifold $(X,\omega)$ of dimension $2m$ (modelled on $E$ with $\dim_{\mathbb{R}} E = \mathrm{finrank}_{\mathbb{R}} E$),
+  an $\omega$-tame almost complex structure $J$, a homology class $\beta \in H_2(X;\mathbb{Z})$,
+  and stable discrete data $(g,n)$ with $2g + n > 2$,
+  the Gromov--Witten virtual dimension is
+  \[
+    d = \mathrm{gwDegree}(g, n, \dim X, c_1(TX)(\beta))
+      = (\dim X - 6)(1 - g) + 2n + 2 c_1(TX)(\beta).
+  \]
+  Via the finite implicit atlas constructed in \S 9.2 (\texttt{gwAtlas}, with $\partial \overline{\mathcal{M}}^\beta_{g,n}(X,J) = \emptyset$),
+  the canonical orientation trivialization $\theta : \mathbb{Q}_M \xrightarrow{\sim} \mathfrak{o}$ (Prop.~9.2.6),
+  and the virtual fundamental class $v \in \check{H}^d(\overline{\mathcal{M}}^\beta_{g,n}(X,J);\mathfrak{o})^\vee$ (Thm.~9.2.10, \texttt{VA.IsVFCWith}),
+  pushforward along the continuous tautological map
+  \[
+    f = (\mathrm{st}, \mathrm{ev}_1, \dots, \mathrm{ev}_n) :
+    \overline{\mathcal{M}}^\beta_{g,n}(X,J) \longrightarrow \overline{\mathcal{M}}_{g,n} \times X^n
+  \]
+  produces the Gromov--Witten rational homology class
+  \[
+    \mathrm{GW}^\beta_{g,n}(X,\omega)
+    = f_*[\overline{\mathcal{M}}^\beta_{g,n}(X,J)]^{\mathrm{vir}}
+    \in \check{H}^d(\overline{\mathcal{M}}_{g,n} \times X^n; \mathbb{Q})^\vee.
+  \]
+  \item \textbf{Lemma~9.3.2 ($J$-independence):}
+  Given two $\omega$-tame almost complex structures $J_0, J_1$ joined by a smooth $\omega$-tame path
+  $p : [0,1] \to \mathcal{J}_\tau(X,\omega)$, the parameterised moduli space
+  $\overline{\mathcal{M}}^\beta_{g,n}(X,p)$ carries a compact Hausdorff topology and a finite implicit atlas with boundary
+  of virtual dimension $d + 1$ whose boundary is the clopen union of the two ends $t = 0$ and $t = 1$.
+  Applying \texttt{VA.CobordismStatement} (Remark~5.2.7, Lemmas~5.2.4--5.2.5) and functoriality of Čech pullback
+  along the continuous extension $f_p : \overline{\mathcal{M}}^\beta_{g,n}(X,p) \to \overline{\mathcal{M}}_{g,n} \times X^n$
+  yields equality of the pushed-forward rational homology classes at $J_0$ and $J_1$.
+\end{itemize}
+
+\subsection*{2. Actual Compact Čech Pullback (\texttt{Impl/Full/GW/GromovWitten/Pullback.lean})}
+Prior sub-specifications (\texttt{GW08A} and \texttt{GW08B}) left the cohomology pullback morphism \texttt{pull}
+as an unconstrained linear map parameter, which made universal quantification over \texttt{GWClassDataAt} false
+(witnessed by taking \texttt{pull := 0} while keeping a nonzero functional on the opposite side).
+To eliminate this defect cleanly while preserving all \texttt{GW08A}/\texttt{GW08B} target symbols
+(\texttt{tautological}, \texttt{pushedFunctional}, \texttt{gwDegree}, \texttt{tautologicalMap}),
+\texttt{ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback} constructs the genuine compact Čech pullback directly from
+\texttt{ImplicitAtlas.Specs.Full.HA.CompactCechComparison} and \texttt{VA.OrientedComparison}:
+\begin{itemize}
+  \item \texttt{constCompact Y} and \texttt{constRationalComplex Y}: the constant $\mathbb{Q}$-module compact-set presheaf
+  $\alpha\text{-}\mathrm{to}\text{-}\mathrm{compact}(\mathbb{Q}_Y)$ and its degree-$0$ $K$-complex on any compact Hausdorff space $Y$.
+  \item \texttt{constOpenPull f} and \texttt{alphaDirectMap f hf F}: the canonical morphism of open-set presheaves
+  $\mathbb{Q}_Y \to f_* \mathbb{Q}_M$ and its compact-set pushforward along a continuous map $f : M \to Y$.
+  \item \texttt{toVanishingEmpty O hB}: identification of $O.\mathrm{compact}$ with the boundary-vanishing compact module
+  when the atlas boundary $B = \emptyset$.
+  \item \texttt{tautCoeffArrow f O hB $\theta$}: the induced morphism of $K$-complexes
+  $\mathrm{constRationalComplex}(Y) \to f_*(\mathrm{orientationComplex}(O, B))$ from a global trivialization $\theta : \mathbb{Q}_M \to O$.
+  \item \texttt{actualPullback f O hB $\theta$ d} and \texttt{actualGWClass f O hB $\theta$ d v}:
+  the composite pullback
+  \[
+    \check{H}^d(Y; \mathbb{Q})
+    \xrightarrow{\;\mathrm{coefficient}(\mathrm{tautCoeffArrow})\;}
+    \check{H}^d(Y; f_*\,\mathrm{orientationComplex}(O,B))
+    \xrightarrow{\;\mathrm{pullback}(f)\;}
+    \check{H}^d(M; \mathrm{orientationComplex}(O,B)),
+  \]
+  paired with a virtual fundamental class $v$ via \texttt{LinearMap.comp v (actualPullback ...)}.
+  \item \texttt{chartToStableMap} and \texttt{gwAtlas\_boundary\_eq\_empty}: canonical equivalence between
+  \texttt{ChartSpace data $\beta$ hs $\emptyset$} and \texttt{StableMapSpace J $\beta$ g n}, together with the proof that
+  \texttt{(gwAtlas ...).boundary = $\emptyset$}.
+\end{itemize}
+
+\subsection*{3. Top-Level Proposition \texttt{GromovWitten : Prop} (\texttt{Specs/Full/GW/GromovWitten.lean})}
+\texttt{ImplicitAtlas.Full.GW.GromovWitten : Prop} is a parameter-free, transparent 10-fold conjunction
+whose clauses and named projections assemble all of \S 9, Appendix~B, and \S 5.2:
+\begin{enumerate}
+  \item \texttt{GromovWitten.tamePath} (\texttt{GW01}): \texttt{TamePathStatement} (path-connectedness of $\mathcal{J}_\tau(X,\omega)$).
+  \item \texttt{GromovWitten.firstChern} (\texttt{GW01}): \texttt{FirstChernStatement} ($c_1(TX, J)(\beta)$ independent of $J$).
+  \item \texttt{GromovWitten.stableMapTopology} (\texttt{GW02}, Appendix~B): \texttt{StableMapTopologyStatement} (compact Hausdorff Gromov topology on $\overline{\mathcal{M}}^\beta_{g,n}(X,J)$).
+  \item \texttt{GromovWitten.curveTopology} (\texttt{GW02}): \texttt{CurveTopologyStatement} (compact Hausdorff topology on $\overline{\mathcal{M}}_{g,n}$).
+  \item \texttt{GromovWitten.arithmeticGenusNonneg} (\texttt{GW02}): \texttt{ArithmeticGenusNonnegStatement}.
+  \item \texttt{GromovWitten.isoLiftUnique} (\texttt{GW03}): \texttt{IsoLiftUniqueStatement} (uniqueness of isomorphism lifts for stable maps).
+  \item \texttt{GromovWitten.atlasTheorem} (\texttt{GW04}--\texttt{GW07}, \S 9.2): \texttt{AtlasTheorem} (thickening families, vertical regularity, and finite implicit atlas assembly).
+  \item \texttt{GromovWitten.virtualCycle} (\texttt{VA}, \S 5): \texttt{VA.VirtualCycle} (existence, uniqueness, and functoriality of virtual fundamental cycles).
+  \item \texttt{GromovWitten.gwClass} (Def.~9.3.1): \texttt{ActualGWClassStatement} --- for every closed symplectic manifold $M$, stable $(g,n)$ with $2g+n>2$, $c_1$-number $c$, coarse curve space $(D_m, \mathrm{pt})$, Gromov-presenting topology $t$, and \S 9.2 thickening family, there exist a continuous tautological map $f$, orientation system $O$, compatible chart identification $e$, global trivialization isomorphism $\theta : \mathbb{Q}_M \cong O$, and virtual fundamental class $v$ satisfying \texttt{VA.IsVFCWith}.
+  \item \texttt{GromovWitten.jIndependent} (Lemma~9.3.2): \texttt{ActualJPathStatement} --- along any $\omega$-tame path $p$ from $J_0$ to $J_1$, there exists a compact Hausdorff parameterised moduli space \texttt{jPathSpace p $\beta$ g n} with a $(d+1)$-dimensional finite implicit atlas with boundary $A_p$, continuous endpoint inclusions $e_0, e_1$, continuous tautological extension $f_p$, orientation and VFC data satisfying \texttt{VA.CobordismStatement}, and endpoint orientation trivialization isomorphisms $\theta_0, \theta_1$ such that for all endpoint virtual fundamental classes $v_0, v_1$ satisfying \texttt{VA.IsVFCWith},
+  \[
+    \mathrm{actualGWClass}(f_1, O_1, h_{\mathrm{bd},1}, \theta_1.\mathrm{hom}, d, v_1)
+    =
+    \mathrm{actualGWClass}(f_0, O_0, h_{\mathrm{bd},0}, \theta_0.\mathrm{hom}, d, v_0).
+  \]
+\end{enumerate}
+
+\subsection*{4. Target Verification and Downstream Interface}
+\texttt{src/Targets/GW08.lean} verifies the defining \texttt{rfl} identities for \texttt{tautological} and
+\texttt{pushedFunctional} re-exported from \texttt{ImplicitAtlas.Specs.Full.GW.GWClass}.
+Downstream theorem cards (\texttt{WT01}--\texttt{WT03}) consume \texttt{ImplicitAtlas.Full.GW.GromovWitten}
+and its projections directly, with zero \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, or unsafe primitives.
