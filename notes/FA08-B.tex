@@ -1,0 +1,115 @@
+\section*{FA08-B: Pardon \S 7.8 --- Regular Counting Diagram, Proposition 7.8.4, and Invariance Lemmas 7.8.1--7.8.3}
+
+Reference: John Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S 7.8, pp.~72--73 (with forgetful functor \eqref{eq:7.6.3} on p.~68 and
+descent setup from Definition~7.7.6 on p.~72).
+
+\subsection*{Delivered Files}
+\begin{itemize}
+  \item \texttt{src/ImplicitAtlas/Specs/Full/FA/RegularCounting.lean}
+        (namespace \texttt{ImplicitAtlas.Full.FA}).
+  \item \texttt{src/ImplicitAtlas/Impl/Full/FA/RegularCounting/Basic.lean}
+        (zero-\texttt{sorry} algebraic, base-change, and $H^0$-diagram isomorphism lemmas).
+\end{itemize}
+
+\subsection*{Itemized Mapping to Pardon v6 and Explicit Quantifiers}
+\begin{enumerate}
+  \item \textbf{Oriented Counting Formula (7.8.1)--(7.8.2) (p.~73)}:
+  \begin{itemize}
+    \item \texttt{regularFlowCount} $\{R, X : \mathrm{Type}\}$ $[\mathrm{AddCommGroup}\;R]$
+          $[\mathrm{Fintype}\;X]$ $(n : \mathbb{N})$ $(gp, gq : \mathbb{Z})$
+          $(\mathrm{weight} : X \to R) : R$:
+          returns $\sum_{x \in X} \mathrm{weight}(x)$ if $gq - gp = 1 - n$ (i.e.\ $\mathrm{vdim}\, X(\sigma,p,q) = 0$)
+          and $0$ otherwise. Locked by \texttt{src/Targets/FA08-B.lean}.
+    \item \texttt{topCornerPoint}, \texttt{orientWeight}, \texttt{regularTripleCount},
+          \texttt{regularCountAt}: quantified over $Z : \mathrm{SemiBase}$,
+          $P : \mathrm{Generators}\;Z$, $H : \mathrm{Type}$ with $[\mathrm{Group}\;H]$,
+          $E : \mathrm{EquivariantFlowCategoryDiagram}\;Z\;P\;H$,
+          $A : \mathrm{EquivariantCornerAtlas}\;E$,
+          $\omega : \mathrm{CornerAtlas.EquivariantCoherentOrientation}\;E\;A$,
+          fiberwise evaluation maps \texttt{orientEval} on the top closed stratum
+          \texttt{CornerSpace} at \texttt{FModule.Strata.top}, and finiteness
+          $\mathrm{hfin} : \forall t : \mathrm{FlowTriple}\;P,\; \mathrm{Finite}\;\uparrow(E.X.\mathrm{obj}\;t)$.
+    \item \texttt{countingEdgeMapFun}: formula~(7.8.1)
+          $f_\sigma(x)(q) = \sum^f_{p \in P_{\sigma(0)}} x(p) \cdot \mathrm{regularCountAt}(\sigma,p,q)$
+          for a commutative ring $R$ and $\sigma : Z.\mathrm{cell}\;n$.
+    \item \texttt{IsEverywhereRegular}: formalizes $X = X^{\mathrm{reg}}$ (Remark~7.2.2,
+          Proposition~7.8.4) as regularity of every point in every chart thickening of $A$.
+    \item \texttt{CountingDiagramStatement}: explicit-hypothesis \texttt{Prop} quantified over
+          $E, A, \omega, \mathrm{orientEval}, \mathrm{hfin}, R, \Gamma, S, G, \mathrm{obj}, \mathrm{carrierEquiv}$;
+          assuming $\Gamma.\mathrm{gr} = E.\mathrm{gen.gr} \wedge \Gamma.a = E.\mathrm{gen.}a$ and
+          \texttt{IsEverywhereRegular}, asserts Novikov-submodule preservation, $R$-linearity,
+          homogeneity of degree $1-n$ on \texttt{novikovPiece}, action-boundedness on
+          \texttt{novikovFiltration}, $R[[H]]$-linearity under \texttt{novikovAct} and
+          \texttt{diagramGenAction}, and existence of a \texttt{DgNerveDiagram $Z$ $S$ $G$}
+          representing $H'(X)$ satisfying (7.6.1) \texttt{DgRelation} on all \texttt{SemiBase.face}
+          restrictions.
+  \end{itemize}
+
+  \item \textbf{Forgetful Functor $N_{\mathrm{dg}}(\mathrm{Ch}_S) \to H^0(\mathrm{Ch}_S)$ (7.6.3) (p.~68)}:
+  \begin{itemize}
+    \item \texttt{DgNerveDiagram.toH0Diagram}: constructs an \texttt{H0Diagram $Z$ $S$ $G$} from
+          any \texttt{DgNerveDiagram $Z$ $S$ $G$} using \texttt{vertexDg}, \texttt{edgeChainMap},
+          and \texttt{dgRelation\_two} with $h = H.\mathrm{map}\;\tau$ as the degree~$-1$ chain homotopy.
+  \end{itemize}
+
+  \item \textbf{Proposition 7.8.4 (p.~73, eqs.~(7.8.1)--(7.8.2))}:
+  \begin{itemize}
+    \item \texttt{MatrixCoefficientStatement}: quantified over $E, A, \omega, \mathrm{orientEval}, \mathrm{hfin}$;
+          assuming \texttt{IsEverywhereRegular}, states that for all $n : \mathbb{N}$,
+          $\rho : \mathrm{ResolutionData}\;E\;A\;\omega\;n$, and
+          $t : \mathrm{FlowTriple}\;(\mathrm{Generators.pullback}\;\rho.\mathrm{toSemiMap.toHom}\;P)$,
+          $\texttt{twistedCoefficient}\;\rho\;t = \texttt{regularTripleCount}\;E\;\omega\;\mathrm{orientEval}\;\mathrm{hfin}\;(t.\mathrm{along}\;\rho.\mathrm{toSemiMap.toHom})$
+          (eq.~(7.8.2)).
+    \item \texttt{RegularCountingStatement} and \texttt{RegularCountingChStatement}: quantified over
+          $X : \mathrm{SimpBase}$, $P, H, E, A, \omega, \mathrm{orientEval}, \mathrm{hfin}, R, \Gamma, F, \pi, S, G, \tilde{H}, H_{\mathrm{diag}}, c_{\mathrm{Desc}}, H', \mathrm{reg}, \mathrm{orient}$;
+          under the Definition~7.7.6 hypotheses (from \texttt{FA08-A}), \texttt{IsEverywhereRegular},
+          and \texttt{MatrixCoefficientStatement}, asserts existence and uniqueness up to
+          \texttt{H0DiagramIso.Equiv} of a canonical \texttt{H0DiagramIso} between the descended
+          diagram $H(X)$ and $H'(X).\mathrm{toH0Diagram}$ (or \texttt{ChDiagram.toH0Diagram} when
+          higher homotopies vanish).
+  \end{itemize}
+
+  \item \textbf{Lemma 7.8.1 --- Passing to a Subatlas (p.~72)}:
+  \begin{itemize}
+    \item \texttt{EquivariantSubatlas $B$ $A$}: explicit injective equivariant index inclusion
+          $\bar{B}(t) \hookrightarrow \bar{A}(t)$, chart homeomorphisms \texttt{chartHomeo},
+          \texttt{IsRestriction} on every stratum atlas, and stratification compatibility.
+    \item \texttt{SubatlasOrientationCompat}: compatibility of coherent orientations $\omega_B$ and $\omega_A$.
+    \item \texttt{Lemma781Statement}: under Definition~7.7.6 hypotheses for both $B$ and $A$,
+          compatibility $\pi_A \circ \iota = \pi_B$, and an $H^0$-isomorphism
+          $\tilde{H}_B \cong \iota^*\tilde{H}_A$, asserts a canonical \texttt{H0DiagramIso $H_A$ $H_B$}
+          unique up to \texttt{H0DiagramIso.Equiv}.
+  \end{itemize}
+
+  \item \textbf{Lemma 7.8.2 --- Shrinking the Charts (pp.~72--73)}:
+  \begin{itemize}
+    \item \texttt{EquivariantAtlasShrinking $A'$ $A$}: seed index equivalence $\bar{A}'(t) \simeq \bar{A}(t)$,
+          open embeddings \texttt{shrinkEmb} ($X'_I \subseteq X_I$ continuous, injective, open map),
+          restriction of labels, group actions, Kuranishi coordinates $s_I$, footprints
+          $U'_{IJ} \subseteq U_{IJ}$, regular loci $X'^{\mathrm{reg}}_I \subseteq X^{\mathrm{reg}}_I$,
+          transition maps $\psi_{IJ}$, base maps, and strata levels.
+    \item \texttt{ShrinkingOrientationCompat} and \texttt{Lemma782Statement}: canonical
+          \texttt{H0DiagramIso $H_A$ $H_{A'}$} unique up to \texttt{H0DiagramIso.Equiv}.
+  \end{itemize}
+
+  \item \textbf{Lemma 7.8.3 --- Universal Coefficients / Base Change (p.~73)}:
+  \begin{itemize}
+    \item \texttt{novikovMapBaseChange $\varphi$ $x$}: coefficientwise pushforward $R[[T]] \to R'[[T]]$
+          along a ring homomorphism $\varphi : R \to R'$.
+    \item \texttt{BaseChangeDiagramData $\Phi$ $H_R$ $H_{\mathrm{bc}}$}: explicit graded
+          $\Phi$-semilinear chain-map data witnessing $H_R \otimes_{R[[H]]} R'[[H]]$.
+    \item \texttt{Lemma783Statement}: under Definition~7.7.6 hypotheses over $R$ and $R'$ and
+          resolution base-change compatibility along $b : \tilde{Z}^R_\bullet \to \tilde{Z}^{R'}_\bullet$,
+          asserts a canonical \texttt{H0DiagramIso $H_{R'}$ $H_{R,\mathrm{bc}}$} unique up to
+          \texttt{H0DiagramIso.Equiv}.
+  \end{itemize}
+\end{enumerate}
+
+\subsection*{Implementation Support (\texttt{Impl/Full/FA/RegularCounting/Basic.lean})}
+Proves without \texttt{sorry}: dimension-vanishing, linearity, additivity, negation, subtraction,
+scalar-multiplication, empty/unique-space, bijection-invariance, and additive-homomorphism pushforward
+lemmas for \texttt{regularFlowCount}; Novikov-series, degree-piece, and filtration preservation for
+\texttt{novikovMapBaseChange}; and category operations \texttt{H0DiagramIso.refl},
+\texttt{H0DiagramIso.symm}, \texttt{H0DiagramIso.trans} with associativity, unit, and inverse laws
+up to \texttt{H0DiagramIso.Equiv}.
