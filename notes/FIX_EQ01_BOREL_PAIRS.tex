@@ -1,0 +1,55 @@
+\subsection*{FIX\_EQ01\_BOREL\_PAIRS: invariant relative subspaces}
+
+Pardon, arXiv:1309.2370v6, \S8.4, printed pp. 77--78,
+constructs relative equivariant chains as the cokernel of the inclusion
+of the chain model on an invariant subspace into the model on the
+ambient circle-space; (8.4.1)--(8.4.6) give the chain functor and its
+comparison with equivariant homology after fixing a genuine model of
+$ES^1$. The underlying relative object is a pair in the category of
+circle-spaces, rather than an arbitrary subset of a circle-space.
+
+The actual Lean model uses \texttt{overSubspace A} equal to
+$A\times E$, \texttt{dressSub} spanned by precisely those Dress squares
+whose total map lands in that set, and \texttt{equivHomology} formed
+by shifted cut cycles modulo boundaries and the intersection with the
+supported subcomplex. On the comparison side, \texttt{borelSubspace}
+is the image of $A\times E$ under the Borel projection.
+The original comparison even after the ES1 guard still quantified
+over arbitrary subsets.
+
+\paragraph{Counterexample.}
+Take a genuine contractible free circle-space $E=ES^1$, let
+$X=S^1$ with left translation and $A=\{1\}$.
+Then the map $[x,e]\mapsto x^{-1}e$ identifies the Borel quotient
+with $E$, with continuous inverse $e\mapsto[1,e]$. The image of
+$A\times E$ is thus all of the Borel quotient, so the right-hand
+relative singular homology in degree zero is zero.
+The restricted projection on $A\times E$ is the identity fibration
+up to this homeomorphism. Its supported Dress cut is acyclic: as in
+(8.4.6), the column filtration of the cut retains positive fibre
+homological degrees, and the point fibre has no such homology.
+The absolute cut on $X\times E$ has $H_0=H_0(E)=\mathbb Z$ by the
+circle fibre calculation in (8.4.6), and the homology of the relative
+cut is unchanged by quotienting by the acyclic supported cut.
+Equivalently, the vertical degree-one generator given by a loop around
+a circle fibre maps by subdivision and projection to the degree-one
+fundamental cycle of $X=S^1$. Its winding number is one, whereas all
+boundaries have zero winding and chains supported on $A\times E$
+project to constant chains. This detects a nonzero class even in the
+relative cut and already contradicts the stated isomorphism.
+
+\paragraph{Repair.}
+In \texttt{ModelComputesBorel}, the witness $\theta$ now takes a proof
+\texttt{hA : a.IsInvariant A}. The naturality clause quantifies over
+both source and target invariance proofs, and applies $\theta$ with
+these proofs. The \texttt{IsES1 b} guard is retained. No change to
+the underlying chain, support, homology, or Gysin definitions, any
+other statement, or the locked target is required. In particular the
+existing \texttt{GysinSequence} and \texttt{RestrictionInjective}
+already have the appropriate invariant-pair premise.
+
+This is a specification maintenance: the mathematical counterexample
+explains the necessary domain restriction and is not a Lean proof of
+the corrected comparison theorem itself. The required comparison
+remains a named proposition, not an assumption or an asserted
+unproved theorem.

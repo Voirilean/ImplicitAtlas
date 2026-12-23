@@ -855,16 +855,20 @@ def ModelMapsWellDefined {X E : Type} [TopologicalSpace X] [TopologicalSpace E]
 `H^{S¹}_•(X, A) = H_•((X × ES¹)/S¹, (A × ES¹)/S¹)`, via isomorphisms natural in equivariant maps
 of pairs (Pardon p. 78: "we conclude that the homology of `C^{S¹}_•(X)` is indeed `H^{S¹}_•(X)`";
 the argument is a comparison of the `p`-filtration spectral sequences). The fixed model of ES¹
-in (8.4.6) must satisfy `IsES1 b`; arbitrary rotations need not have the indicated fibre. -/
+in (8.4.6) must satisfy `IsES1 b`; arbitrary rotations need not have the indicated fibre.
+For the relative cokernel of (8.4.1), both subspaces must be invariant under their
+respective actions, so that the restrictions are themselves equivariant spaces and
+the supported Dress squares compute the Borel homology of those subspaces. -/
 def ModelComputesBorel {E : Type} [TopologicalSpace E] (b : Rotation E) : Prop :=
   IsES1 b →
-  ∃ θ : ∀ (X : Type) [TopologicalSpace X] (a : Rotation X) (A : Set X) (k : ℕ),
+  ∃ θ : ∀ (X : Type) [TopologicalSpace X] (a : Rotation X) (A : Set X) (hA : a.IsInvariant A) (k : ℕ),
       equivHomology (borelProjection a b) (overSubspace A) k ≃ₗ[ℤ]
         singHomology (BorelSpace a b) (borelSubspace a b A) k,
     ∀ (X X' : Type) [TopologicalSpace X] [TopologicalSpace X'] (a : Rotation X)
       (a' : Rotation X') (A : Set X) (A' : Set X') (φ : C(X, X')) (hφ : IsEquivariant a a' φ),
+      ∀ (hA : a.IsInvariant A) (hA' : a'.IsInvariant A'),
       φ '' A ⊆ A' → ∀ k : ℕ,
-      (θ X' a' A' k).toLinearMap ∘ₗ
+      (θ X' a' A' hA' k).toLinearMap ∘ₗ
         pairHomologyMapAt (M := DressShift (borelProjection a b))
           (fun k => dressDiff (borelProjection a b) (k + 1)) (equivChain (borelProjection a b))
           (fun k => dressSub (borelProjection a b) (overSubspace A) (k + 1))
@@ -876,7 +880,7 @@ def ModelComputesBorel {E : Type} [TopologicalSpace E] (b : Rotation E) : Prop :
         = pairHomologyMapAt (M := SingChain (BorelSpace a b)) (singDiff _) (fun _ => ⊤)
             (singSub _ (borelSubspace a b A)) (M' := SingChain (BorelSpace a' b)) (singDiff _)
             (fun _ => ⊤) (singSub _ (borelSubspace a' b A')) k k
-            (singMap (borelMap a a' b φ hφ) k) ∘ₗ (θ X a A k).toLinearMap
+            (singMap (borelMap a a' b φ hφ) k) ∘ₗ (θ X a A hA k).toLinearMap
 
 /-- **Pardon (8.1.1)–(8.1.2), the Gysin sequence of the model.**  For a model `b` of `ES¹`, an
 invariant subspace `A` and a base point `e₀`:
