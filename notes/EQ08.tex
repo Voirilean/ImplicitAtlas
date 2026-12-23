@@ -1,0 +1,207 @@
+\subsection*{EQ08: circle localization, closure of Section 8}
+
+The reference is Pardon, \emph{An algebraic approach to virtual
+fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+arXiv:1309.2370v6, printed pp.~74--94, particularly
+\S8.7.4--8.7.5, Theorem 8.7.13, (8.7.36)--(8.7.54).
+The public entry point \texttt{ImplicitAtlas.Specs.Full.EQ.FlowLocalization}
+imports \texttt{LocalizationStatement}, which in turn imports the
+concrete partition, mixed-chain, quotient and MF specifications.
+It re-exports the existing, transparent, parameter-free proposition
+\texttt{ImplicitAtlas.Full.EQ.CircleLocalization}. The theorem
+\texttt{circleLocalization\_iff} is a definitional equality of
+propositions, not a proof of any of its five conjuncts.
+The shared project note \texttt{circle-localization-defect.md}
+provided the checked closure module, adapted here against the
+repaired upstream baseline. The four locked target interface
+examples are unchanged.
+The companion implementation module
+\texttt{ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Basic} (under the
+implementation tree) records four proved consumer/regression
+lemmas: the trivial point fails ES1, its corrected guarded comparison
+holds, the comparison on genuine invariant pairs requires both
+hypotheses, and the localization statement is extractable from the
+five-family conjunction. These elementary lemmas are not geometric
+existence or localization proofs.
+
+\paragraph{Five statement families and quantification.}
+\begin{enumerate}
+\item \texttt{CircleGysinStatement} (\S8.1, (8.4.1)--(8.4.6)):
+existence of a genuine model $ES^1$, the principal-to-Serre
+and Borel principal bundle statements, then universal spaces
+$E$ with topology, rotations $b$, basepoints, spaces $X$ with
+topology, rotations $a$, and relative subspaces $A$. The comparison
+\texttt{ModelComputesBorel} is guarded by \texttt{IsES1 b};
+the natural relative equivalences now require
+\texttt{a.IsInvariant A} and both invariant pairs in naturality.
+The Gysin sequence has both hypotheses; Lemmas 8.1.2--8.1.4
+retain their respective trivial-action, locally compact Hausdorff,
+almost-free and unit-stabilizer conditions. The restriction,
+product, associativity and Gysin compatibility statements are
+explicitly included. These are propositions, not assumed results.
+The Euler cap operator is modeled through the connecting map,
+not an independently constructed Euler class; Lemma 8.1.4's
+twisted local duality portion is not fully developed.
+
+\item \texttt{CircleVanishingStatement} (Theorem 8.6.1 and
+Corollary 8.6.2): universal compact Hausdorff $X$, index type,
+virtual dimension, atlas and compatible circle atlas, commutative
+coefficient ring $R$. The internally guarded conclusions are
+\texttt{OrbitVFCVanishingStatement}, the degree-zero pullback
+identification, and \texttt{OrbitVFCZeroStatement}; the last
+requires virtual dimension zero. Almost freeness, local
+circle-orientation and invertibility conditions are recorded
+by \texttt{C.coefficients} and \texttt{LocallyCircleOrientable}.
+It asserts the quotient pushforward vanishes, not that the
+general original virtual fundamental class vanishes.
+
+\item \texttt{CircleQuotientComparisonStatement}
+(Def. 8.4.2, Lemma 8.5.1, Prop. 8.5.2, Thm. 8.5.3):
+universal compact Hausdorff $X$ with finite index set, compatible
+circle atlas, compact orbit space, commutative ring, unit
+finite-atlas group orders, and compact inverse images of
+compact orbit subsets. The existence of \texttt{CirclePartial}
+and \texttt{CircleVirtual}, degree bounds, homotopy $K$-property,
+partial and total purity, zeroth comparison, and canonical
+comparison square are conclusions. The partial/total purity
+and comparison require almost freeness with invertible
+stabilizer orders and local circle-orientability through their
+internal predicates. The comparison uses the orbit pullback
+of $K$-complexes, augmentation and truncation and degree-zero
+identification with orientation sections. The concrete
+Dress realization of the \texttt{CirclePartial} data remains
+a further formalization obligation: the interface fields
+specify diagrams and compatibility but do not by themselves
+construct all chain-group generators and geometric Gysin maps.
+
+\item \texttt{CircleMFStatement} (\S8.7.1--8.7.4):
+the ordinary and equivariant augmented E1/E2 statements,
+the relative sequence statement, and for every semisimplicial
+base, generator diagram and flow category diagram the saturated
+system existence statement (8.7.11) and augmented descent
+statement are conjuncts. In the ordinary and equivariant
+column comparisons the total degree is vertical degree plus
+the multi-index degree; the horizontal differential is the
+actual alternating sum of simplex faces. The relative
+statement uses the long exact sequence of the subcomplex
+and quotient, not an unwarranted short exact homology sequence.
+The ordinary/equivariant MF definitions and the saturation
+comparison of Lemmas 8.7.7 and 8.7.10 are imported; the full
+canonical normalization and general proofs of those
+comparisons are not supplied here. The BallChart repair
+requires an actual manifold point as the relative
+neighbourhood witness, retaining genuine zero-dimensional
+charts.
+
+\item \texttt{CircleLocalizationStatement} (Theorem 8.7.13):
+universal simplicial base $Z$, generator system $P$, group
+$H$, $H$-equivariant flow category diagram $E$, equivariant
+corner atlas $A$ and coherent orientation $\omega$, coefficient
+ring $R$, graded action group $\Gamma$ and graded Novikov ring
+structure; the grading pieces, action/grade agreement,
+degenerate regular-orientation data and
+\texttt{DegenerateSystemConditions} encode Definition 7.7.6.
+Finite atlas-group orders are required to be units. The
+compatible circle structure and invariant closed partition
+are quantified explicitly; finite circle stabilizers on
+the second piece must have unit orders. There is no
+requirement that the first piece be fixed by the circle.
+
+\texttt{ClosedFlowPartition} gives (8.7.36)--(8.7.42):
+the two closed disjoint pieces with product rule $00\to0$,
+$01,10,11\to1$, both face rules, circle and $H$ invariance,
+and the almost-free second piece. For unequal generators
+$p\ne q$ at any vertex, emptiness of the zero piece at
+the vertex forces emptiness at every completely degenerate
+simplex. Admissible triples retain the actual action
+inequality. The localized diagram, inclusion and restricted
+atlas and orientation are existential conclusions.
+\texttt{ClosedFlowInclusion} identifies first-piece spaces and
+their restricted product, face, $H$-action and strata;
+\texttt{LocalizedCornerAtlas} and \texttt{MFSplitLocalModel}
+use exactly the chart complement of the second piece and
+the disjoint union of the two open complements (8.7.43),
+with the inherited labels, footprint, action, and regular
+and boundary subsets.
+
+The two MF resolution systems, resolution projections and
+boundary/horn lifting, Novikov carrier equivalences,
+ordinary nerve coefficients and the mixed resolution
+zig-zag are conclusions. \texttt{MFMixedCell} ties its
+closed pieces to the original partition, its two local
+assemblies to the actual MF systems, and the two relative
+and boundary summands to the resulting diagrams and
+homotopy colimits. The product/face decomposition,
+maps to ordinary chains, mixed obstruction object and
+pushforward, its comparisons $\mathrm{id}\oplus\pi_!$ and
+$\mathrm{id}\oplus0$, the lifted fundamental chains and
+cofibrant replacement comparisons are supplied as explicit
+data and equations in the existential conclusion
+((8.7.44)--(8.7.54)). The obstruction zero piece is tied to
+the ordinary object and the equivariant piece uses the
+actual obstruction-vector pair with trivial circle action
+and the one-degree shift.
+The mixed nerve coefficients are evaluations of the lifted
+chain by the fundamental-class map, and the zig-zag
+endpoint comparisons agree with actual endpoint
+coefficients. Descent comparison isomorphisms identify the
+two \texttt{H0Diagram}s on $Z$ with the original and localized
+new resolutions, and the final comparison has the stated
+uniqueness up to homotopy.
+\end{enumerate}
+
+\paragraph{Old and new models.}
+Remark 8.7.12 explicitly distinguishes the homology constructed
+in \S8.7.4 from that of \S7 and does not prove their expected
+canonical identification. Under the user's authorized
+specification correction, EQ08-C states Thm. 8.7.13 only for the
+new augmented MF model. \texttt{OldNewLocalizationBridge}
+is a separate conditional interface, not a sixth conjunct of
+the theorem; it transports an isomorphism only if the two
+independent old/new comparisons are provided. No such
+comparison is assumed to exist here.
+
+\paragraph{Regression and earlier invalid-statement feedback.}
+The prior EQ08 invalid-statement report had an actual
+counterexample: the former \texttt{ModelComputesBorel} asserted
+equivalence even for the trivial circle action on a point,
+where the Dress cut gives zero in degree zero and singular
+homology gives $\mathbb Z$. Maintenance
+\texttt{FIX\_EQ01\_BOREL} (revision 466) added the indispensable
+$ES^1$ condition; \texttt{FIX\_EQ01\_BOREL\_PAIRS} (468)
+added invariant subspace hypotheses and verified the
+noninvariant singleton Borel-image counterexample.
+\texttt{FIX\_EQ07\_RELATIVE} (463) repaired the relative
+long exact sequence; \texttt{FIX\_EQ07\_AUG\_GRADING} (467)
+repaired E1 column degree and genuine horizontal maps;
+\texttt{FIX\_EQ05\_BALL\_CHART} (469) rejected the spurious
+singleton chart in a closed interval;
+\texttt{FIX\_EQ03\_TENSOR\_COMPARISON} (470) bound enlargement
+and abstract product commutative squares to the actual
+tensor comparison maps. Each was separately accepted
+with its documented check and regression. This eliminates
+the known counterexample to the old conjunction, but does
+not establish that the repaired proposition is a theorem.
+
+\paragraph{Scope and mathematical limits.}
+This card is an interface/specification closure, not a proof
+of Theorem 8.7.13 or of all Section 8. The helper lemmas in
+\texttt{FlowLocalization} prove conditional consequences of
+the given closed partition, the degeneracy condition and the
+split local chart equivalence. In addition to the limitations
+above, some MF mixed face, transfer, pushforward and Gysin maps
+are specified by typed geometric source and target objects
+and algebraic compatibility witnesses rather than by a fully
+proved generator-level definition. In particular
+\texttt{MixedAugmentedFModuleStatement} in EQ08-B is a general
+parameterized predicate with insufficient hypotheses for a
+universal assertion on arbitrary decompositions; it is
+neither a conjunct nor used as an established theorem in
+\texttt{CircleLocalization}. The C-stage mixed model instead
+binds the summands to its actual closed-piece assemblies,
+with compatibility as data in the existential conclusion.
+Future proof cards must establish the geometric realization
+and all remaining compatibility/existence proofs rather
+than treat this specification or successful typechecking
+as evidence of mathematical truth. No locked targets,
+prior accepted cards, or project settings are modified here.
