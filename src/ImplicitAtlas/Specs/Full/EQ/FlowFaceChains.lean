@@ -23,7 +23,7 @@ import ImplicitAtlas.Specs.Full.FA.FModuleModels
 * The double complex bigrading (`p = Σ_α i_α`, `q = dim M_i`) is recorded by the column complexes
   `augmentedChainK`/`augmentedColumnHomology` (fixed multi-degree) and by `AugmentedHorizontal`,
   the horizontal differential coming from the Eilenberg–Zilber subdivision (Remark 4.2.2).  The
-  statements (8.7.28)–(8.7.31) and (8.7.32)–(8.7.35) are `AugmentedE1Statement`,
+  statements (8.7.28)–(8.7.31), relative sequence for (8.7.23), and (8.7.32)–(8.7.35) are `AugmentedE1Statement`,
   `AugmentedE2Statement`, `AugmentedRelativeStatement`, and their `S¹`-versions.
 * §8.7.2 (p. 87).  An F-module of MF-sets is `MFFModule`: an F-module of total spaces (so the laws
   of Definition 7.1.4 hold) together with a decomposition into members forming an MF-set over each
@@ -574,20 +574,47 @@ def AugmentedE2Statement : Prop :=
       ∃ Δ : MFSet ℕ, IsSimplexModel Δ.toFaceIndex ∧
         Nonempty (augmentedTotalHomology h n ≃ₗ[ℤ] mfHomology Δ.toFaceIndex X n)
 
-/-- (8.7.32)–(8.7.33): the relative version.  For the relative chains `C•(X; X')` of a saturated
-pair, the vertical and horizontal differentials of the augmented double complex induce a double
-complex structure on the relative chains, and the relative total homology fits into the long exact
-sequence of the pair: there is a short exact sequence of the total homologies
-`H_•(X') → H_•(X; X') → H_•(X)`. -/
+/-- The relative augmented chains of (8.7.23) and their double complex in §8.7.3.
+For an inclusion of saturated models whose actual pushforward is injective and commutes with
+both differentials, the quotient inherits the differentials and there is a natural long exact
+sequence in total homology. The two degree-preserving maps are induced by the inclusion and
+quotient on chain representatives; the connecting map sends a relative cycle represented by
+`x` to the unique preimage of its boundary under the inclusion. All maps are taken together
+in every degree, including surjectivity of the quotient map on homology in degree zero. -/
 def AugmentedRelativeStatement : Prop :=
   ∀ {I I' : Type} (Y : MFSet I) (Y' : MFSet I'), Y.toFaceIndex.IsSaturated →
     Y'.toFaceIndex.IsSaturated →
     ∀ (A : Type) (X : Type) [TopologicalSpace X] (X' : Set X) (φ : Y'.toFaceIndex.Hom Y.toFaceIndex)
       (h : AugmentedHorizontal Y A X) (h' : AugmentedHorizontal Y' A X'),
-      ∃ hr : AugmentedRelativeHorizontal Y Y' A X X' φ h, ∀ n,
-        ∃ (ι : augmentedTotalHomology h' n →ₗ[ℤ] augmentedRelativeTotalHomology Y Y' A X X' φ h hr n)
-          (π : augmentedRelativeTotalHomology Y Y' A X X' φ h hr n →ₗ[ℤ] augmentedTotalHomology h n),
-          LinearMap.ker ι = ⊥ ∧ LinearMap.ker π = LinearMap.range ι ∧ LinearMap.range π = ⊤
+      let inc := augmentedPush Y' Y A X' X φ (fun z => (z : X))
+      let quot := fun n => Submodule.mkQ (augmentedSupported Y Y' A X X' φ n)
+      (∀ n, Function.Injective (inc n)) →
+      (∀ n, (augmentedDiff Y A X n).comp (inc (n + 1)) =
+        (inc n).comp (augmentedDiff Y' A X' n)) →
+      (∀ n, (h.d n).comp (inc (n + 1)) = (inc n).comp (h'.d n)) →
+      ∃ (hr : AugmentedRelativeHorizontal Y Y' A X X' φ h)
+        (ι : ∀ n, augmentedTotalHomology h' n →ₗ[ℤ] augmentedTotalHomology h n)
+        (π : ∀ n, augmentedTotalHomology h n →ₗ[ℤ]
+          augmentedRelativeTotalHomology Y Y' A X X' φ h hr n)
+        (δ : ∀ n, augmentedRelativeTotalHomology Y Y' A X X' φ h hr (n + 1) →ₗ[ℤ]
+          augmentedTotalHomology h' n),
+        -- Inclusion and projection are the maps of cycles modulo boundaries.
+        (∀ n (z : augmentedTotalCycles h' n), ∃ w : augmentedTotalCycles h n,
+          w.val = inc n z.val ∧ ι n (Submodule.mkQ _ z) = Submodule.mkQ _ w) ∧
+        (∀ n (z : augmentedTotalCycles h n),
+          ∃ w : augmentedRelativeTotalCycles Y Y' A X X' φ h hr n,
+            w.val = quot n z.val ∧ π n (Submodule.mkQ _ z) = Submodule.mkQ _ w) ∧
+        -- Boundary of a lift gives the connecting map, for every choice of lift.
+        (∀ n (z : augmentedRelativeTotalCycles Y Y' A X X' φ h hr (n + 1))
+          (x : augmentedChain Y A X (n + 1)), quot (n + 1) x = z.val →
+          ∃ y : augmentedTotalCycles h' n,
+            inc n y.val = augmentedTotalDiff h n x ∧
+            δ n (Submodule.mkQ _ z) = Submodule.mkQ _ y) ∧
+        -- Exactness at H_n(X), H_{n+1}(X,X'), H_n(X') and the degree-zero endpoint.
+        (∀ n, LinearMap.ker (π n) = LinearMap.range (ι n)) ∧
+        (∀ n, LinearMap.ker (δ n) = LinearMap.range (π (n + 1))) ∧
+        (∀ n, LinearMap.ker (ι n) = LinearMap.range (δ n)) ∧
+        LinearMap.range (π 0) = ⊤
 
 /-- (8.7.34)–(8.7.35): the `S¹`-equivariant version.  For a saturated `S¹`-MF-set the equivariant
 `E¹` term is the equivariant MF homology `H^{S¹}_•(X)` (`cHomology`), and the equivariant total

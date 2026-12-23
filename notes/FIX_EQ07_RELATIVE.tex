@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\title{Maintenance of EQ07: the relative augmented chain sequence}
+\author{Voirilean card FIX\_EQ07\_RELATIVE}
+\date{\today}
+\begin{document}
+\maketitle
+\section*{Source and correction}
+The relevant source is J. Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+\href{https://arxiv.org/abs/1309.2370v6}{arXiv:1309.2370v6},
+\S8.7.3, pp.~88--90. Equation (8.7.23) uses relative chains given by a quotient; the augmented generators are (8.7.24).
+The spectral-sequence descriptions are (8.7.28)--(8.7.35), with (8.7.32)--(8.7.33) concerning the equivariant double complex and its comparison,
+not a short exact sequence of homology groups.
+The previous EQ07 note's assertion of a short exact sequence
+$H_n(X')\to H_n(X,X')\to H_n(X)$ is incorrect.
+For $X'=X=\{*\}$ with identical standard saturated simplex models,
+the relative chain groups vanish while $H_0(X)=\mathbb Z$, so the asserted surjection fails.
+This note supersedes that assertion only.
+
+\section*{Chain-level formulation}
+Write $C'_n,C_n$ for the given augmented chain groups of $X',X$ and $i_n$ for
+the actual augmented pushforward along $\phi$ and the inclusion $X'\subseteq X$.
+The required hypotheses are injectivity of every $i_n$, and commutation with both
+vertical and horizontal differentials (hence with the total differential $d$).
+Saturation alone is not a substitute for injectivity or compatibility of the chosen horizontal operators.
+The relative groups are precisely $Q_n=C_n/\operatorname{im}(i_n)$.
+The actual quotient $p_n$ is surjective and has kernel $\operatorname{im}(i_n)$;
+both differentials descend through this quotient because they preserve that image.
+Thus the total differential on $Q$ squares to zero and $0\to C'\xrightarrow{i}C\xrightarrow{p}Q\to0$
+is a degreewise short exact sequence of complexes.
+
+\section*{Homology and the connecting map}
+The corrected specification is
+\[
+ \cdots\to H_{n+1}(Q)\xrightarrow{\delta_n}H_n(C')
+ \xrightarrow{i_*}H_n(C)\xrightarrow{p_*}H_n(Q)
+ \to\cdots\to H_0(Q)\to0.
+\]
+The two degree-preserving maps are determined by $[z]\mapsto[i_n z]$ and $[z]\mapsto[p_n z]$,
+respectively. To define $\delta_n$, choose a lift $x\in C_{n+1}$ of a cycle $z$ in $Q_{n+1}$.
+Then $p_n(dx)=0$, so there is a unique $y\in C'_n$ with $i_n y=dx$. For $n>0$,
+$i_{n-1}d'y=d^2x=0$ implies $d'y=0$; for $n=0$ all chains are cycles.
+Replacing $x$ by $x+i_{n+1}u$ changes $y$ by $d'u$, and changing the cycle by a boundary
+adds the differential of a lift, which leaves the boundary class unchanged.
+Consequently $\delta_n[z]=[y]$ is independent of choices and additive.
+For $\ker p_*=\operatorname{im} i_*$, if $pz$ is a boundary, subtract the boundary
+of a lift to express the resulting cycle as $iu$, with $u$ a cycle by injectivity.
+For $\ker\delta=\operatorname{im}p_*$, if $y=d'u$, then $x-iu$ is a cycle lifting $z$.
+For $\ker i_*=\operatorname{im}\delta$, if $iy=dx$, then $px$ is a relative cycle
+with connecting class $[y]$. The reverse inclusions follow directly from the same formulas.
+The degree-zero projection is surjective because all zero-chains are cycles.
+
+\section*{Lean scope}
+\texttt{AugmentedRelativeStatement} now states these exactness equations in all degrees,
+including the endpoint, with explicit representative equations for the three map families.
+The quotient and inclusion are the existing concrete maps, not unrelated abstract maps
+chosen solely to satisfy exactness. The connecting formula quantifies every lift.
+This is a corrected specification (a proposition), not an assertion that Lean has proved it.
+No old-model comparison of Remark 8.7.12 is invoked and the three locked EQ07 target definitions
+\texttt{augmentedSource}, \texttt{augmentedDegree}, and \texttt{principalMono} are unchanged.
+\end{document}
