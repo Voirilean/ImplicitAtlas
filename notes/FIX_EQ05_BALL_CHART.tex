@@ -1,0 +1,53 @@
+\subsection*{FIX\_EQ05\_BALL\_CHART: genuine relative neighbourhoods}
+
+Pardon, arXiv:1309.2370v6, \S8.7.1, Defs. 8.7.2--8.7.4
+(printed pp. 82--83), uses compact connected orientable PL
+manifolds with cells and the actual orientations of those
+manifolds to generate the MF chain groups. The Lean auxiliary
+\texttt{BallChart} represents a ball in the manifold with nonempty
+relative interior and a PL isomorphism to a cube. It is not a new
+object of the paper, but the means by which the implementation
+defines orientation and the induced orientations.
+
+The old field \texttt{exists\_nhd} required only
+$\exists x,\ \mathrm{dom}\in\mathcal N[A](x)$, without $x\in A$.
+For closed $A$ and $x\notin A$, $A^c$ is a neighbourhood of $x$.
+Since both $A$ and $A^c$ belong to the relative filter, their
+empty intersection implies $\mathcal N[A](x)=\bot$. Thus every
+set is a relative neighbourhood at this exterior point.
+In particular, let $A=[0,1]$ (in the Lean model $\mathrm{cube}(1)$)
+and $\mathrm{dom}=\{0\}$. The singleton is a compact polyhedron
+and is PL-isomorphic to the zero-dimensional cube, yet it is
+not a neighbourhood at any point of $A$: any such point must be
+$0$, and every ball of radius $\epsilon>0$ about $0$ contains
+$\min(\epsilon/2,1/2)>0$ in $A$. Choosing the exterior point $2$
+nevertheless gave a spurious zero-dimensional chart.
+
+The concrete pre-fix Lean regression in the EQ08 session,
+job \texttt{9528f868-1148-4fbd-941b-a66da984a24e}, verifies
+all these facts, including constructing the singleton PL ball,
+its PL isomorphism, the actual old \texttt{BallChart} with
+dimension zero, and the nonexistence of a genuine relative
+neighbourhood with that domain.
+
+This is consequential for the orientation model: a fake singleton
+chart cannot participate in \texttt{IsCoherentSign}'s transition
+test, since $z\in U\subseteq\{0\}$ and $U\in\mathcal N[A](z)$
+are impossible together. Hence, given any coherent sign assignment
+for the interval, independently changing the sign at this chart
+preserves coherence. It introduces a spurious orientation parameter
+unrelated to the manifold's two actual orientations. The resulting
+\texttt{OrMod} and induced face, transport and product orientation
+relations do not faithfully model the generators of \S8.7.1;
+the circle bundle orientation in EQ06 also uses this chart interface.
+
+The repair strengthens precisely the neighbourhood witness:
+\[
+  \exists x\in A,\quad \mathrm{dom}\in\mathcal N[A](x).
+\]
+The regression checks exclusion of the above fake chart after
+the change and the genuine point chart in a zero-dimensional
+manifold. Actual ball charts and the orientation relations,
+chain maps, and original locked target are otherwise unchanged.
+This is a minimal correction of a verified defect, not a
+proof of all orientation well-posedness statements.

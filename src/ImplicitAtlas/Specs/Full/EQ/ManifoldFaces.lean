@@ -57,7 +57,8 @@ structure BallChart {N : ℕ} (A : Set (Euc N)) where
   dom : Set (Euc N)
   dom_subset : dom ⊆ A
   dom_ball : IsPLBall k dom
-  exists_nhd : ∃ x, dom ∈ 𝓝[A] x
+  /-- The neighbourhood point lies in the manifold, not outside its closure. -/
+  exists_nhd : ∃ x ∈ A, dom ∈ 𝓝[A] x
   toCube : PLEquiv (Subtype.val : dom → Euc N) (Subtype.val : cube k → Euc k)
 
 open Classical in
