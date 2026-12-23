@@ -1,0 +1,37 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\title{Maintenance FIX\_HF04\_GLUE\_REL: nodal fibre identification through the generated equivalence}
+\author{Voirilean, Implicit Atlas}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Sources and scope}
+Pardon, \emph{On the chain-level homotopy type of a Hamiltonian Floer homology}, arXiv:1309.2370v6, Definition 10.2.2(i), Definition 10.3.2(v) (the marked nodal domain identified with a universal fibre), and Definition 9.2.4 (the geometric atlas data referred to in Definition 10.3.2). The B revision in Definition 10.6.1 contracts designated unstable components of the marked curve before identifying the stabilized curve with the universal fibre. Nodal gluing therefore concerns equality in the nodal curve, not merely the elementary directed node-pair relation on its normalization. This matches the AN model in \texttt{CylinderTree.lean}, which defines \texttt{glueSetoid} as \texttt{Relation.EqvGen.setoid T.GlueRel}. This maintenance was expressly authorized by the owner. It changes only the gluing field and directly related lemmas in \texttt{FloerThickening.lean} and this new note. The original HF04 target and all unrelated model, topology and metric definitions are untouched.
+
+\section*{The previous contradiction}
+In the AN normalization, \texttt{T.GlueRel p q} means either the directed pair of sides of an actual bubble node or the directed pair of ends of two adjacent main cylinders. It is not reflexive and not symmetric. The old
+\[
+\texttt{FibreIdentification.glue\_iff}\colon
+  \operatorname{GlueRel}(a,b)\ \Longleftrightarrow\
+  \nu(\operatorname{lift}a)=\nu(\operatorname{lift}b)
+\]
+was impossible: choose any normalized point of the selected block, for example the negative end whose membership is given by \texttt{minus\_mem}, and set $b=a$. The equality on the right is reflexive. The relation on the left would identify either two distinct bubble sides of the same node (contradicting the injectivity of \texttt{bubbleNode}) or equal main labels of adjacent pieces (contradicting \texttt{main\_injective}). This was verified in the preceding HF06-B session in scratch LEAN job \texttt{5ccb0f44-874f-44ca-919a-9f3b1cdec766}, PASSED: irreflexivity for every actual tree, the concrete example of the standard main cylinder at its negative end, and \texttt{False} from any old \texttt{FibreIdentification}. The scratch proof was removed rather than retained as a downstream impossibility assertion. Thus every nonempty-index old A thickening previously required impossible fibre data.
+
+\section*{The corrected relation}
+For the selected set of branches $S$, let $P_S$ be their full normalization, including the nodal points and block ends. The new transparent relation \texttt{FibreGlueRel} is
+\[
+  \sim_S=\operatorname{EqvGen}
+        \{(a,b)\in P_S^2: T.\mathrm{GlueRel}(a,b)\}.
+\]
+It is the generated equivalence on this block, formed after restricting the elementary pairs. This retains the nodes internal to the block but does not identify a block's external end with a point outside the block. The field \texttt{FibreIdentification.glue\_iff} now equates $a\sim_S b$ with equality of the normalized lift images under the fibre projection $\nu$. No spurious equality is introduced: the equivalence does not identify arbitrary pairs, and every identification lies within the global nodal equivalence of the AN tree. The marked ends and extra marked intersections remain the original prescribed sections, and all other fields (actual lift, holomorphic condition, base and differential) are unchanged.
+
+The elementary statements \texttt{fibreGlueRel\_equivalence}, \texttt{fibreGlueRel\_of\_pair}, \texttt{fibreGlueRel\_to\_ambient}, and \texttt{fibreGlueRel\_of\_no\_pairs} prove reflexivity, symmetry, transitivity, the preservation of actual elementary pairs, compatibility with the global quotient, and that in a block with no nodes the relation is equality. \texttt{FibreIdentification.point\_eq\_iff} translates equality of actual points into this quotient relation, and \texttt{node\_iff} distinguishes equality of actual fibre points from equality of distinct normalized preimages. These are direct compatibility lemmas, not further assumptions.
+
+The standard one-cylinder fixture tests reflexivity even though the raw relation has no pairs, and tests that distinct normalized points without nodes stay distinct. General bubble-node and adjacent-main-end examples verify that genuine pairings are retained. The relation agrees with the no-contraction case of HF06-B's actual generated marked-block relation: HF06-B adds precisely the collapsing pairs for unstable components, so when there are none its quotient relation reduces to the above generated gluing. The precise equivalence between equality in B's quotient and the repaired A relation, assuming no unstable branches, was independently machine checked against the updated A and actual B files (scratch LEAN job \texttt{24a61682-0184-467a-9783-04f6f0202e72}, PASSED; scratch removed). This is the relevant repair for the subsequent A/B comparison.
+
+\section*{Remaining proof boundary}
+This repair resolves the logical inconsistency of the A fibre-identification contract. It does not construct all marked universal fibre identifications, their geometric homeomorphisms, the A/B open embedding, covering, true analytic regular loci, or the Floer homology theorem. The existing HF04 topology uses graph closeness of $u$, base distances and perturbation coefficient norms. Definition 9.2.4 describes Gromov topology for the joint $(u,\varphi)$ data; HF06-B now records the marked joint graphs explicitly. Equality of the older base-only presentation with that geometric topology under additional hypotheses is a separate unproved modelling risk, not changed or assumed in this maintenance.
+\end{document}
+

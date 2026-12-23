@@ -270,6 +270,53 @@ variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
   {IX : ModelWithCorners ℝ EX HX} {IY : ModelWithCorners ℝ EY HY}
   [ChartedSpace HX X] [ChartedSpace HY Y]
 
+
+/-- The nodal equivalence on the normalization of the selected block.
+The elementary GlueRel pairs in AN are directed, not an equivalence
+relation; quotienting the block means taking their generated equivalence.
+Restrict to the block before generating the closure, as in the
+stabilized marked-block construction of HF06-B. -/
+abbrev FibreGlueRel {k : ℕ} (T : AN.FloerCylinderTree k) (S : Set T.Branch) :
+    {q : T.Preimage // q.1 ∈ S} → {q : T.Preimage // q.1 ∈ S} → Prop :=
+  Relation.EqvGen (fun a b : {q : T.Preimage // q.1 ∈ S} => T.GlueRel a.val b.val)
+
+theorem fibreGlueRel_equivalence {k : ℕ} (T : AN.FloerCylinderTree k) (S : Set T.Branch) :
+    Equivalence (FibreGlueRel T S) :=
+  ⟨Relation.EqvGen.refl, fun h => Relation.EqvGen.symm _ _ h,
+    fun h h' => Relation.EqvGen.trans _ _ _ h h'⟩
+
+/-- Every actual node pair is retained in the block quotient. -/
+theorem fibreGlueRel_of_pair {k : ℕ} {T : AN.FloerCylinderTree k} {S : Set T.Branch}
+    {a b : {q : T.Preimage // q.1 ∈ S}} (h : T.GlueRel a.val b.val) :
+    FibreGlueRel T S a b := Relation.EqvGen.rel _ _ h
+
+/-- The selected-block relation only identifies points also identified
+by the global nodal quotient. It never turns arbitrary pairs into
+equivalent points. -/
+theorem fibreGlueRel_to_ambient {k : ℕ} {T : AN.FloerCylinderTree k} {S : Set T.Branch}
+    {a b : {q : T.Preimage // q.1 ∈ S}} (h : FibreGlueRel T S a b) :
+    Relation.EqvGen T.GlueRel a.val b.val := by
+  induction h with
+  | rel x y h => exact Relation.EqvGen.rel _ _ h
+  | refl x => exact Relation.EqvGen.refl _
+  | symm x y h ih => exact Relation.EqvGen.symm _ _ ih
+  | trans x y z h h' ih ih' => exact Relation.EqvGen.trans _ _ _ ih ih'
+
+/-- If the block has no actual node pair, its quotient identifies
+only equal points, not all points. -/
+theorem fibreGlueRel_of_no_pairs {k : ℕ} {T : AN.FloerCylinderTree k} {S : Set T.Branch}
+    (hno : ∀ a b : {q : T.Preimage // q.1 ∈ S}, ¬ T.GlueRel a.val b.val)
+    (a b : {q : T.Preimage // q.1 ∈ S}) : FibreGlueRel T S a b ↔ a = b := by
+  constructor
+  · intro h
+    induction h with
+    | rel x y h => exact (hno x y h).elim
+    | refl x => rfl
+    | symm x y h ih => exact ih.symm
+    | trans x y z h h' ih ih' => exact ih.trans ih'
+  · rintro rfl
+    exact Relation.EqvGen.refl _
+
 /-- **Definition 10.3.2 (v)**: `φ_α : C_α → C̄_{0,2+r_α}` is an isomorphism of the nodal curve `C_α`
 (the union `S` of the irreducible components of its pieces; two marked points `x⁻, x⁺` and the `r_α`
 marked points `pts`, the intersections with `D_α`) with a *fibre* of the universal curve `Uc`: over a
@@ -283,7 +330,7 @@ structure FibreIdentification {k : ℕ} (T : AN.FloerCylinderTree k) (S : Set T.
   lift : {q : T.Preimage // q.1 ∈ S} ≃ (Uc.geometry.norm base).surface.carrier
   holomorphic : ∀ (c : T.Branch) (hc : c ∈ S),
     MDifferentiable 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) (fun x : AN.RiemannSphere => lift ⟨(c, x), hc⟩)
-  glue_iff : ∀ a b : {q : T.Preimage // q.1 ∈ S}, T.GlueRel a.1 b.1 ↔
+  glue_iff : ∀ a b : {q : T.Preimage // q.1 ∈ S}, FibreGlueRel T S a b ↔
     (Uc.geometry.norm base).ν (lift a) = (Uc.geometry.norm base).ν (lift b)
   minus_mem : xm.1 ∈ S
   plus_mem : xp.1 ∈ S
@@ -302,6 +349,26 @@ variable {k : ℕ} {T : AN.FloerCylinderTree k} {S : Set T.Branch} {xm xp : T.Pr
 def point (q : {q : T.Preimage // q.1 ∈ S}) : Y :=
   ((Uc.geometry.norm φ.base).ν (φ.lift q)).val
 
+
+/-- Equality of actual fibre points is equivalently equality in the
+generated nodal block quotient. This includes equal normalized points,
+both directions of each node pairing, and all forced identifications. -/
+theorem point_eq_iff (a b : {q : T.Preimage // q.1 ∈ S}) :
+    φ.point a = φ.point b ↔ FibreGlueRel T S a b :=
+  ⟨fun h => (φ.glue_iff a b).mpr (Subtype.ext h),
+    fun h => congrArg Subtype.val ((φ.glue_iff a b).mp h)⟩
+
+/-- Distinct normalized points over the same fibre point are precisely
+distinct points identified by the nodal quotient. -/
+theorem node_iff (a b : {q : T.Preimage // q.1 ∈ S}) :
+    (φ.point a = φ.point b ∧ φ.lift a ≠ φ.lift b) ↔ FibreGlueRel T S a b ∧ a ≠ b := by
+  rw [φ.point_eq_iff]
+  constructor
+  · rintro ⟨h,hn⟩
+    exact ⟨h, fun he => hn (congrArg φ.lift he)⟩
+  · rintro ⟨h,hn⟩
+    exact ⟨h, fun he => hn (φ.lift.injective he)⟩
+
 /-- The vertical derivative `dφ_q (w) ∈ T^{vert}_{φ(q)} C̄_{0,2+r}` of `φ` at the point `q` of a
 branch, applied to the tangent vector `w` of the sphere. -/
 def verticalDerivative (q : {q : T.Preimage // q.1 ∈ S}) (w : ℂ) :
@@ -310,6 +377,39 @@ def verticalDerivative (q : {q : T.Preimage // q.1 ∈ S}) (w : ℂ) :
     (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun y : AN.RiemannSphere => φ.lift ⟨(q.1.1, y), q.2⟩) q.1.2 w)
 
 end FibreIdentification
+
+/-! Concrete regression: the one-cylinder standard tree has no node
+pair. Reflexivity is still required, and distinct points stay distinct. -/
+
+example (q : {q : AN.standardCylinderTree.Preimage //
+    q.1 ∈ (Set.univ : Set AN.standardCylinderTree.Branch)}) :
+    FibreGlueRel AN.standardCylinderTree Set.univ q q :=
+  (fibreGlueRel_equivalence _ _).refl q
+
+example (a b : {q : AN.standardCylinderTree.Preimage //
+    q.1 ∈ (Set.univ : Set AN.standardCylinderTree.Branch)}) :
+    FibreGlueRel AN.standardCylinderTree Set.univ a b ↔ a = b := by
+  apply fibreGlueRel_of_no_pairs
+  intro x y h
+  rcases h with ⟨j,_,_⟩ | ⟨i,hi,_,_⟩
+  · exact j.elim0
+  · omega
+
+/-- An actual pair of distinct normalization sides of a bubble node
+remains glued; the generated relation does not separate the node. -/
+example {k : ℕ} (T : AN.FloerCylinderTree k) (S : Set T.Branch)
+    (j : Fin T.nBubble) (h₀ : (T.bubbleNode j 0).1 ∈ S)
+    (h₁ : (T.bubbleNode j 1).1 ∈ S) :
+    FibreGlueRel T S ⟨T.bubbleNode j 0,h₀⟩ ⟨T.bubbleNode j 1,h₁⟩ :=
+  fibreGlueRel_of_pair (Or.inl ⟨j,rfl,rfl⟩)
+
+/-- Likewise the actual adjacent main-end identification is retained. -/
+example {k : ℕ} (T : AN.FloerCylinderTree k) (S : Set T.Branch)
+    (i : Fin k) (hi : i.val + 1 < k)
+    (h₀ : (T.posPoint i).1 ∈ S) (h₁ : (T.negPoint ⟨i.val+1,hi⟩).1 ∈ S) :
+    FibreGlueRel T S ⟨T.posPoint i,h₀⟩ ⟨T.negPoint ⟨i.val+1,hi⟩,h₁⟩ :=
+  fibreGlueRel_of_pair (Or.inr ⟨i,hi,rfl,rfl⟩)
+
 
 end Fibre
 
