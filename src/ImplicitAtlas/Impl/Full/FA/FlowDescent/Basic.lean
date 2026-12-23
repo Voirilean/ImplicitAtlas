@@ -1,0 +1,150 @@
+import ImplicitAtlas.Specs.Full.FA.FlowDescent
+
+/-!
+# Card FA08: accessors for `FloerTheory` (Pardon §7.7–7.8)
+
+`FloerTheory` (FlowDescent.lean) is the parameter-free conjunction of the §7 conclusions.  This module
+extracts, from a proof `hT : FloerTheory`, each individual conclusion in the form in which §8 and §10
+consume it: the resolution `Z̃• → Z•` with its face data `F` and its map `π` (a trivial Kan fibration,
+Prop. 7.5.5), the twisted resolution maps (Def. 7.7.3), the abstract descent criterion (Lemma 7.7.5),
+the descent to `H⁰(Ch_{R[[H]]})` under the degeneracy conditions (Def. 7.7.6), and the regular counting
+diagram (Prop. 7.8.4).  Everything is a projection; no mathematics is added.
+-/
+
+noncomputable section
+namespace ImplicitAtlas.Full.FA
+
+variable {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase} {H : Type} [Group H]
+
+/-- Def. 7.5.3 + Prop. 7.5.5 (FA04–FA06): for every dimension `n` there is resolution data `ρ` whose
+boundary lifting holds. -/
+theorem FloerTheory.resolutionBoundaryLifting (hT : FloerTheory)
+    (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
+    (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
+    (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) (n : ℕ) :
+    ∃ ρ : ResolutionData E A ω R n, resolutionBoundaryLifting ρ :=
+  (hT X P H E A ω R Γ hΓ).1 n
+
+/-- Def. 7.5.3 + Prop. 7.5.5 (FA06): the resolution `π : Z̃• → Z•` exists, with face data `F`, and has
+the right lifting property with respect to the boundary inclusions and the horn inclusions. -/
+theorem FloerTheory.trivialKanResolution (hT : FloerTheory)
+    (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
+    (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
+    (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) :
+    ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
+      boundaryLifting π ∧ hornLifting π := by
+  obtain ⟨F, π, hb, hh, -⟩ := (hT X P H E A ω R Γ hΓ).2
+  exact ⟨F, π, hb, hh⟩
+
+/-- Def. 7.7.3, (7.7.3), (7.6.1) (FA08-A `TwistedResolutionMapStatement`): on the resolution, for every
+graded `S`-module presentation `obj` of the Novikov modules, the twisted resolution maps satisfy all
+the identities of §7.6–7.7 (additivity, `R`- and `R[[H]]`-linearity, degree, boundedness, dg-nerve
+relations). -/
+theorem FloerTheory.twistedResolutionMaps (hT : FloerTheory)
+    (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
+    (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
+    (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) (S : Type) [Ring S]
+    (G : GradedRingStr S) :
+    ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
+      boundaryLifting π ∧ hornLifting π ∧
+      ∀ (obj : (resolutionSemiBase F).cell 0 → GradedModule.{0, 0} S G)
+        (carrierEquiv : ∀ v : (resolutionSemiBase F).cell 0,
+          (obj v).carrier ≃ novikovSubmodule R (P.grade (v.toSemiMap.app 0 (topStdSimplex 0)))
+            (P.action (v.toSemiMap.app 0 (topStdSimplex 0)))),
+        TwistedResolutionMapStatement E A ω R Γ hΓ F S G obj carrierEquiv := by
+  obtain ⟨F, π, hb, hh, hAll⟩ := (hT X P H E A ω R Γ hΓ).2
+  exact ⟨F, π, hb, hh, fun obj carrierEquiv => (hAll S G).1 obj carrierEquiv⟩
+
+/-- Lemma 7.7.5 (FA08-A `Lemma775Statement`): the abstract descent criterion holds for every
+semisimplicial set over `X` equipped with a dg-nerve diagram. -/
+theorem FloerTheory.lemma775 (hT : FloerTheory)
+    (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
+    (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
+    (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) (S : Type) [Ring S]
+    (G : GradedRingStr S) :
+    ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
+      boundaryLifting π ∧ hornLifting π ∧
+      ∀ (Ztilde : SemiBase) (πt : SemiMap Ztilde X.toSemiBase)
+        (Ht : DgNerveDiagram.{0, 0, 0} Ztilde S G),
+        Lemma775Statement X Ztilde πt Ht := by
+  obtain ⟨F, π, hb, hh, hAll⟩ := (hT X P H E A ω R Γ hΓ).2
+  exact ⟨F, π, hb, hh, fun Ztilde πt Ht => (hAll S G).2.1 Ztilde πt Ht⟩
+
+/-- Def. 7.7.6 (FA08-A `FlowDescentStatement`): under the degeneracy conditions `degenerateFlowConditions`
+(Def. 7.7.6 (i)–(ii), expressed through the locked definition of this card) every dg-nerve diagram on
+the resolution descends to a diagram `H(X)_{A,ω} : X → H⁰(Ch_{R[[H]]})`, uniquely up to unique
+isomorphism. -/
+theorem FloerTheory.flowDescent (hT : FloerTheory)
+    (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
+    (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
+    (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) (S : Type) [Ring S]
+    (G : GradedRingStr S) :
+    ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
+      boundaryLifting π ∧ hornLifting π ∧
+      ∀ (Htilde : DgNerveDiagram.{0, 1, 0} (resolutionSemiBase F) S G)
+        (carrierEquiv : ∀ v : (resolutionSemiBase F).cell 0,
+          (Htilde.obj v).carrier ≃ novikovSubmodule R
+            (P.grade (v.toSemiMap.app 0 (topStdSimplex 0))) (P.action (v.toSemiMap.app 0 (topStdSimplex 0))))
+        (reg : ∀ (v : X.cell 0) (p : P.gen v),
+          Set (degenerateFlowSpace E (degenerateSimplex X v)
+            (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v) 1 p p))
+        (orient : ∀ (v : X.cell 0) (p : P.gen v),
+          degenerateFlowSpace E (degenerateSimplex X v)
+            (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v) 1 p p → R),
+        (∀ v : X.cell 0,
+          degenerateFlowConditions
+            (degenerateFlowSpace E (degenerateSimplex X v)
+              (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v))
+            (reg v) (orient v)) →
+        FlowDescentStatement E A ω R Γ F π S G Htilde carrierEquiv reg orient := by
+  obtain ⟨F, π, hb, hh, hAll⟩ := (hT X P H E A ω R Γ hΓ).2
+  exact ⟨F, π, hb, hh, fun Htilde carrierEquiv reg orient hdeg => ((hAll S G).2.2 Htilde carrierEquiv reg orient hdeg).1⟩
+
+/-- Prop. 7.8.4, (7.8.1)–(7.8.2) (FA08-B): when all flow spaces are finite and `X = X^reg`, there is an
+evaluation `orientEval` of the orientation local system on the top strata giving the matrix
+coefficients (7.8.2), the counting diagram `H'(X)` for every presentation of `R[[P_z]]`, and a
+dg-nerve diagram `H'` of `H'(X)` canonically isomorphic to every descent `Hdiag`. -/
+theorem FloerTheory.regularCounting (hT : FloerTheory)
+    (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
+    (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
+    (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) (S : Type) [Ring S]
+    (G : GradedRingStr S) :
+    ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
+      boundaryLifting π ∧ hornLifting π ∧
+      ∀ (Htilde : DgNerveDiagram.{0, 1, 0} (resolutionSemiBase F) S G)
+        (carrierEquiv : ∀ v : (resolutionSemiBase F).cell 0,
+          (Htilde.obj v).carrier ≃ novikovSubmodule R
+            (P.grade (v.toSemiMap.app 0 (topStdSimplex 0))) (P.action (v.toSemiMap.app 0 (topStdSimplex 0))))
+        (reg : ∀ (v : X.cell 0) (p : P.gen v),
+          Set (degenerateFlowSpace E (degenerateSimplex X v)
+            (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v) 1 p p))
+        (orient : ∀ (v : X.cell 0) (p : P.gen v),
+          degenerateFlowSpace E (degenerateSimplex X v)
+            (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v) 1 p p → R),
+        (∀ v : X.cell 0,
+          degenerateFlowConditions
+            (degenerateFlowSpace E (degenerateSimplex X v)
+              (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v))
+            (reg v) (orient v)) →
+        ∀ (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t)),
+          IsEverywhereRegular A.toCornerAtlas →
+          ∃ orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
+              (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
+              ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ,
+            MatrixCoefficientStatement E A ω orientEval hfin R ∧
+            (∀ (obj : X.cell 0 → GradedModule.{0, 0} S G)
+                (carrierEquiv : ∀ v : X.cell 0,
+                  (obj v).carrier ≃ novikovSubmodule R (P.grade v) (P.action v)),
+                CountingDiagramStatement E A ω orientEval hfin R Γ S G obj carrierEquiv) ∧
+            (∀ (Hdiag : H0Diagram.{0, 0, 0} X.toSemiBase S G)
+                (cDesc : DescentComparison π Htilde Hdiag),
+              ∃ Hprime : DgNerveDiagram.{0, 0, 0} X.toSemiBase S G,
+                RegularCountingStatement E A ω orientEval hfin R Γ F π S G Htilde Hdiag cDesc
+                  Hprime reg orient) := by
+  obtain ⟨F, π, hb, hh, hAll⟩ := (hT X P H E A ω R Γ hΓ).2
+  refine ⟨F, π, hb, hh, fun Htilde carrierEquiv reg orient hdeg hfin hreg => ?_⟩
+  obtain ⟨orientEval, hm, hc, Hprime, hR⟩ := ((hAll S G).2.2 Htilde carrierEquiv reg orient hdeg).2.2 hfin hreg
+  exact ⟨orientEval, hm, hc, fun Hdiag cDesc => ⟨Hprime, hR Hdiag cDesc⟩⟩
+
+end ImplicitAtlas.Full.FA
+end

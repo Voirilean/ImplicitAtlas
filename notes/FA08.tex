@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newtheorem{defn}{Definition}
+\newtheorem{prop}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\FX}{\mathbf{F}}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Rnov}{R[\![H]\!]}
+\title{Card FA08 -- Notes on \texttt{FloerTheory} (Pardon \S7.7--7.8)}
+\author{Voirilean card implicit-atlas:FA08 (SPEC)}
+\date{\today}
+
+\section{What this card delivers}
+\texttt{src/ImplicitAtlas/Specs/Full/FA/FlowDescent.lean} defines
+\begin{enumerate}
+\item the two locked definitions \texttt{degenerateFlowConditions} (verbatim target FA08) and
+  \texttt{regularFlowCount} (delivered by FA08-B in \texttt{RegularCounting.lean}; only imported, not redefined);
+\item the transparent bridge \texttt{degenerateFlowConditions\_iff} between the locked (untyped) definition and the
+  typed \texttt{DegenerateSystemConditions} of FA08-A (\texttt{DegenerateDescent.lean}); it is proved by \texttt{Iff.rfl},
+  i.e.\ the two definitions are literally the same predicate after unfolding;
+\item \texttt{def FloerTheory : Prop}, a parameter-free transparent conjunction of the conclusions of \S7, with every
+  quantifier ranging over a primitive mathematical input (flow category data, corner atlas, coherent orientation,
+  coefficient ring, graded action group). No conclusion is hidden in a hypothesis: every item below is either an
+  implication whose premise is a hypothesis stated in the paper, or a plain existence statement.
+\end{enumerate}
+\texttt{src/ImplicitAtlas/Impl/Full/FA/FlowDescent/Basic.lean} extracts the seven conjuncts as individual theorems
+from a proof \texttt{hT : FloerTheory}; nothing is added.
+
+\section{Variables and their paper counterparts}
+Fix the coefficient universe at level $0$ (the project convention for the FA block):
+\[
+\begin{array}{lll}
+\texttt{X : SimpBase.\{0\}} & X_\bullet & \text{underlying semisimplicial flow space (Def. 7.2.1 data)}\\
+\texttt{P : Generators.\{0,0\} X.toSemiBase} & \{P_{pq}\},\ \mu,\ \partial & \text{generating coefficient groups (Def. 3.2.3, Def. 7.2.1)}\\
+\texttt{H : Type}, \ \texttt{[Group H]} & H & \text{group acting equivariantly (Def. 2.5.1 / FA05 setting)}\\
+\texttt{E : EquivariantFlowCategoryDiagram X.toSemiBase P H} & (X_\bullet,\partial,\mu,H\curvearrowright) & \text{Def. 7.2.1 hypotheses = fields of the structure}\\
+\texttt{A : EquivariantCornerAtlas E} & \mathcal U & \text{equivariant corner atlas (Def. 3.3.2)}\\
+\texttt{\textomega : CornerAtlas.EquivariantCoherentOrientation E A} & (o,\mathfrak o) & \text{coherent orientation system (Def. 4.2.1)}\\
+\texttt{R : Type}, \ \texttt{[CommRing R]} & R & \text{coefficient ring (Novikov ring base)}\\
+\texttt{\Gam : GradedActionGroup H},\ \ h\Gam:\ \Gam.gr=E.gen.gr\wedge\Gam.a=E.gen.a & \Gam\curvearrowright R & \text{graded action on } R \text{ (Def. 7.4.1 / FA06)}
+\end{array}
+\]
+The compatibility $h\Gam$ is the only hypothesis that is not a structure field: it identifies the abstract graded
+action group with the one carried by the equivariant diagram (degree function and action), exactly as FA06's
+\texttt{TwistedResolutionMapStatement} requires. All prerequisites of \S7 (compactness / Hausdorffness of the flow spaces,
+finiteness of the $S_{X}$-sets, the finiteness condition on the generating coefficient groups) live inside the
+\texttt{FlowCategoryDiagram} structure delivered by FA03A and are not repeated.
+
+\section{The conjunction \texttt{FloerTheory}, item by item}
+The shape is
+\[
+\forall\, X\,P\,H\,E\,A\,\textomega\,R\,\Gam,\ h\Gam \to (C_1 \wedge C_2 \wedge \cdots \wedge C_7).
+\]
+
+\subsection{$C_1$: resolution data with boundary lifting (Def.\ 7.5.3, Prop.\ 7.5.5)}
+\[
+\forall n:\mathbb N,\ \exists \rho:\texttt{ResolutionData}\ E\,A\,\textomega\,R\,n,\ \texttt{resolutionBoundaryLifting}\ \rho .
+\]
+Source: Definition 7.5.3 (the resolution $Z_\bullet\to Z_\bullet$ of the augmented cosimplicial space) and Proposition 7.5.5
+(existence of the resolution with the right lifting property with respect to the boundary inclusions). FA04--FA06 proved
+that the face-by-face data (a \texttt{ResolutionData} per dimension) are the right bookkeeping; this item is the
+$H$-equivariant, corner-atlas-relative version.
+
+\subsection{$C_2$: the resolution is a trivial Kan fibration (Prop.\ 7.5.5)}
+\[
+\exists F:\texttt{ResolutionFaceData}\ E\,A\,\textomega\,R,\ \exists \pi:\texttt{SemiMap}\ (\texttt{resolutionSemiBase}\ F)\ X,\ 
+\texttt{boundaryLifting}\ \pi \wedge \texttt{hornLifting}\ \pi .
+\]
+$F$ packages all face data; $\pi$ is the augmentation $Z_\bullet\to Z_\bullet$ (a map of semisimplicial sets over $X$).
+This single pair $(F,\pi)$ is shared by items $C_3$--$C_7$, which is why it is quantified existentially here and not
+inside each item.
+
+\subsection{$C_3$: twisted resolution maps and all higher identities (Def.\ 7.7.3, (7.7.3), (7.6.1))}
+\[
+\forall S\,[\texttt{Ring}\ S]\ \forall G:\texttt{GradedRingStr}\ S,\ \forall\ \texttt{obj}\ \forall\ \texttt{carrierEquiv},\
+\texttt{TwistedResolutionMapStatement}\ E\,A\,\textomega\,R\,\Gam\,h\Gam\,F\,S\,G\ \texttt{obj}\ \texttt{carrierEquiv}.
+\]
+Here \texttt{obj} is a graded $S$-module over the vertices of $Z_\bullet$ and \texttt{carrierEquiv} an identification of its
+carrier with the Novikov modules $R[P^{\mathrm{tot}}_{z}]$ at each vertex (the presentation is part of the input, as in
+Def.\ 7.7.3 where the coefficient system is given). The statement (FA08-A) asserts the map $\lambda$ of Def.\ 7.7.3
+satisfies (7.7.3), the $R$- and $R[\![H]\!]$-linearity, the degree shift, the boundedness under the $P$-grading, and
+the differential graded nerve identities (7.6.1) for all composable chains. Universal quantification over the
+presentation is exactly the paper's ``for any such presentation''.
+
+\subsection{$C_4$: the abstract descent criterion (Lemma 7.7.5)}
+\[
+\forall \tilde Z:\texttt{SemiBase},\ \forall \pi_t:\tilde Z\to X,\ \forall H_t:\texttt{DgNerveDiagram}\ \tilde Z\,S\,G,\
+\texttt{Lemma775Statement}\ X\,\tilde Z\,\pi_t\,H_t .
+\]
+Source: Lemma 7.7.5 (a diagram on a semisimplicial set over $X$ descends to $H^0(\mathrm{Ch}_{R[\![H]\!]})$ if and only if
+the two conditions of the lemma hold). The lemma is stated for an arbitrary semisimplicial set over $X$; we therefore
+quantify over $\tilde Z$ and $\pi_t$ universally and do not restrict to the resolution.
+
+\subsection{$C_5$: descent under the degeneracy conditions (Def.\ 7.7.6)}
+\[
+\forall \tilde H:\texttt{DgNerveDiagram}\ \tilde Z\,S\,G,\ \forall\ \texttt{reg},\ \forall\ \texttt{orient},\
+\big(\forall v,\ \texttt{degenerateFlowConditions}\ (\texttt{degenerateFlowSpace}\ E\,v)\ \texttt{reg}\ v\ \texttt{orient}\ v\big)
+\to \texttt{FlowDescentStatement}\ E\,A\,\textomega\,R\,\Gam\,F\,\pi\,S\,G\,\tilde H\ \texttt{reg}\ \texttt{orient}.
+\]
+Source: Definition 7.7.6 (i)--(ii) are \emph{hypotheses} of the paper (``assume in addition that\dots''); the conclusion is
+the canonical descent of the diagram, unique up to unique isomorphism, and the comparison maps of Prop.\ 7.7.4. The
+locked predicate \texttt{degenerateFlowConditions} expresses (i): each degenerate flow space $X^{\mathrm{deg}}_{pp}$ is a
+singleton carrying the regular atlas and the trivial orientation; (ii): whenever $p\ne q$ and $X_{0,pq}=\varnothing$, all
+higher $X_{i,pq}$ are empty. The bridge \texttt{degenerateFlowConditions\_iff} shows this is literally the
+\texttt{DegenerateSystemConditions} under which FA08-A proves the descent theorem. The quantification is over \emph{every}
+regular set function \texttt{reg} and orientation \texttt{orient}; the hypothesis says they satisfy (i)--(ii) at every vertex.
+
+\subsection{$C_6$: naturality of descent -- three lemmas (Lemmas 7.8.1--7.8.3)}
+For every descent $(H,\tilde H,c)$ under the degeneracy conditions:
+\begin{align*}
+&\forall B\subseteq A\ (\texttt{sub}:\texttt{EquivariantSubatlas}\ B\,A),\ \omega_B,\ h\omega,\ F_B,\pi_B,\iota,\tilde H_B,H_B,c_B:
+ &&\texttt{Lemma781Statement}\ \dots &&\text{Lemma 7.8.1 (refining the atlas)};\\
+&\forall A'\ (\texttt{shr}:\texttt{EquivariantAtlasShrinking}\ A'\,A),\ \omega',\ h\omega',\ F',\pi',s,\tilde H',H',c':
+ &&\texttt{Lemma782Statement}\ \dots &&\text{Lemma 7.8.2 (shrinking the atlas)};\\
+&\forall R'\,[\texttt{CommRing}\ R']\ \forall\varphi:R\to R',\ F_{R'},\pi_{R'},b,\ S_R,S_{R'},\Phi,\tilde H_R,\tilde H_{R'},\tilde H'_{R'},H_R,H_{R'},H^{\mathrm{bc}}_{R'},\mathrm{bcData},c_{R'},c_{\mathrm{bc}}:
+ &&\texttt{Lemma783Statement}\ \dots &&\text{Lemma 7.8.3 (base change).}
+\end{align*}
+Each lemma of the paper has a fixed list of hypotheses (a second atlas / a shrinking / a ring map, together with the
+corresponding resolutions and descents); we quantify over all such data universally and state the paper's conclusion
+(\texttt{Lemma78*Statement} are FA08-B statements whose hypotheses are exactly those of the lemmas). The base-change item
+quantifies over the ring map $\varphi$ and the diagrams on both sides, including the base-changed diagram
+$H^{\mathrm{bc}}_{R'}$ on the same resolution $\tilde Z$, which is how Lemma 7.8.3 is used in \S9.
+
+\subsection{$C_7$: regular counting (Prop.\ 7.8.4, (7.8.1)--(7.8.2))}
+\[
+\forall\ \texttt{hfin}:\textstyle\big(\forall t,\ \texttt{Finite}\ X_t\big),\quad \texttt{IsEverywhereRegular}\ A \to
+\exists\ \texttt{orientEval},\ \texttt{MatrixCoefficientStatement} \wedge (\forall\texttt{obj},\ \texttt{CountingDiagramStatement}) \wedge
+\exists H',\ \forall H_{\mathrm{diag}},c,\ \texttt{RegularCountingStatement}\ \dots
+\]
+Source: Proposition 7.8.4 under the finiteness assumption of \S7.8 (all flow spaces finite) and $X=X^{\mathrm{reg}}$
+(every point of every flow space lies in a regular stratum); the orientation local system on the top strata is
+\emph{evaluated} to give the matrix coefficients (7.8.2), the counting diagram $H'(X)$ of (7.8.1) is defined for every
+presentation of $R[P_z]$, and $H'(X)$ is canonically isomorphic (through the resolution) to every descended diagram
+$H(X)_{A,\omega}$. We quantify \texttt{orientEval} existentially because the paper constructs it from the orientation
+local system; canonicity (independence of choices) is the content of Prop.\ 7.8.4's uniqueness statement and is handled
+inside \texttt{RegularCountingStatement}. The locked counting function
+$\texttt{regularFlowCount}\ n\ g_p\ g_q\ \texttt{weight} = \sum_x \texttt{weight}(x)$ if $g_q-g_p = 1-n$, else $0$,
+is the sum (7.8.1) over $\mathbb N$-graded pieces.
+
+\subsection{Presentation of the Novikov modules (input of items $C_3$, $C_5$)}
+Both \texttt{TwistedResolutionMapStatement} and \texttt{FlowDescentStatement} take as an explicit input a
+\texttt{carrierEquiv} : for every vertex $v$ of the resolution, an identification of the carrier of the coefficient
+module $(\tilde H v)$ with the Novikov module $R[P^{\mathrm{tot}}_{z(v)}]$ at the image vertex $z(v)$. This is the
+``choice of presentation'' of the coefficient system in Def.\ 7.7.3; it is quantified universally in $C_3$ and $C_5$,
+and FA08-A's statement includes $\texttt{IsResolutionDiagram}\ \tilde H\ \texttt{carrierEquiv}$ among its premises
+(the diagram is a resolution diagram \emph{with respect to} this presentation). The remaining premises of
+\texttt{FlowDescentStatement} (the compatibility $h\Gam$, the augmentation law of $\pi$, the degeneracy conditions at
+every vertex, the boundary lifting of all resolution data, the two lifting properties of $\pi$) are each either
+already among $h\Gam$, $C_1$, $C_2$ or the hypothesis of $C_5$; the statement is used in $C_5$ with exactly those
+instances, so $C_5$ is the paper's Theorem (Def.\ 7.7.6) with the paper's hypotheses.
+
+\section{Dependency status (read before XP03)}
+This card is the FA-group sink: \texttt{FloerTheory} refers to the upstream statements
+(\texttt{TwistedResolutionMapStatement}, \texttt{Lemma775Statement}, \texttt{FlowDescentStatement},
+\texttt{Lemma781/782/783Statement}, \texttt{MatrixCoefficientStatement}, \texttt{CountingDiagramStatement},
+\texttt{RegularCountingStatement}) \emph{by name} and takes their signatures from the mainline snapshot at session time
+(explicit base ring argument \texttt{R} with \texttt{[CommRing R]} in \texttt{ResolutionData}, \texttt{ResolutionFaceData},
+\texttt{MatrixCoefficientStatement}; \texttt{resolutionSemiBase F : SemiBase.\{1\}}).
+An \texttt{INVALID\_STATEMENT} feedback on this card (see \texttt{docs/shared/notes/fa06-resolution-data-unpinned.md})
+records that, in the pre-maintenance versions, FA06's \texttt{ResolutionData} left $s_*$, the complexes and the
+fundamental classes as free fields (not bound to the \S7.3 construction), which made
+\texttt{MatrixCoefficientStatement} and \texttt{Prop774Statement} false and left \texttt{FlowDescentStatement} short of
+Lemma 7.7.5 (ii). The repair is assigned to maintenance card \texttt{FIX\_FA06\_FA08} (FA06 / FA08-A / FA08-B locked
+files); \texttt{FloerTheory} then automatically inherits the repaired semantics, provided the repaired statements keep
+their names and argument order. If the maintenance changes a signature, only the corresponding conjunct of
+\texttt{FloerTheory} (and the matching accessor in \texttt{Impl/Full/FA/FlowDescent/Basic.lean}) has to be adapted.
+
+\section{Deliberate omissions}
+\begin{itemize}
+\item \texttt{Prop774Statement} (the explicit cast-formula of Prop.\ 7.7.4) is not included: the paper states Prop.\ 7.7.4 as
+  a consequence of the descent construction, and FA08-A's \texttt{FlowDescentStatement} already contains the uniqueness
+  and the comparison isomorphism. Including the cast formula would duplicate FA08-A's deliverable.
+\item \texttt{Remark 7.7.1} (an illustrative remark) and \S7.7's motivation are not formalised.
+\item The universes are fixed to $0$/$1$ rather than quantified: the FA block is developed at a fixed universe level,
+  and \texttt{resolutionSemiBase F : SemiBase.\{1\}} (the resolution lives one universe above $X$ because of the
+  cosimplicial totalisation), hence the explicit \texttt{DgNerveDiagram.\{0,1,0\}} on the resolution.
+\end{itemize}
+
+\section{For the downstream cards}
+\begin{itemize}
+\item \textbf{XP03}: expand \texttt{FloerTheory} into the \S8/\S9/\S10 statements by instantiating $X$ with the
+  Novikov nerve, $R$ with $R[\![H]\!]$, and using the accessors in \texttt{Impl/Full/FA/FlowDescent/Basic.lean}.
+\item \textbf{\S8 (trivial Kan fibration $\Rightarrow$ bijection)}: use \texttt{FloerTheory.trivialKanResolution}.
+\item \textbf{\S10 (truncated Floer theory)}: use \texttt{FloerTheory.flowDescent} and \texttt{FloerTheory.regularCounting}.
+\end{itemize}
+\end{document}
