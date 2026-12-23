@@ -1,0 +1,57 @@
+\documentclass{article}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{FA06-A：链系统与解消数据（Pardon, \S 7.5）}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{原文位置}
+J. Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S 7.5。节标题在第 62 页；定义 7.5.1（链系统，公式 (7.5.1)）与注记 7.5.2
+在第 63 页；定义 7.5.3 的第 i--vi 项在第 63--64 页；命题 7.5.5 在第 64 页。
+
+\section*{原文内容}
+设 $W^\bullet$ 是 F-模复形且每个 $S_W(\sigma,p,q)$ 有限。链系统是一族
+$\lambda_{\sigma,p,q}\in W^{d(\sigma,p,q)}(\sigma,p,q)$，满足
+$d\lambda=\mu$，其中
+\[
+\mu_{\sigma,p,r}=\sum_{k=0}^{n}\sum_{q\in P_{\sigma(k)}}(-1)^{k+\mathrm{gr}(p)}
+\lambda_{\sigma|[0\ldots k],p,q}\cdot\lambda_{\sigma|[k\ldots n],q,r}
+-\sum_{k=1}^{n-1}(-1)^{k+\mathrm{gr}(p)}
+\lambda_{\sigma|[0\ldots\hat k\ldots n],p,r},
+\]
+并要求 $\lambda_{\sigma,p,q}$ 的奇偶性为 $\mathrm{gr}(q)-\mathrm{gr}(p)+\dim\sigma-1$。
+
+\section*{Lean 声明（\texttt{Specs/Full/FA/ChainSystem.lean}）}
+\begin{itemize}
+\item \texttt{systemBoundary n g products faces}：(7.5.1) 的右端。$g=\mathrm{gr}(p)$，
+  符号为 \texttt{flowSign k g}$=(-1)^{k+g}$；第一个和取 $k=0,\dots,n$，
+  内面和取 $k=1,\dots,n-1$ 并整体带负号。
+\item \texttt{MiddleIndex}、\texttt{IsMiddleGenerator}：顶点 $k$ 处的中间生成元
+  $q\in P_{\sigma(k)}$，要求两个因子都仍是 flow triple（端点 $k=0$、$k=n$ 处由作用量
+  严格不等式保证）。
+\item \texttt{ChainSystem W deg}：链 $\lambda_t\in W(t)^{\deg t}$；乘积项（有限支撑）与
+  内面项位于次数 $\deg t+1$；支撑条件；$d\lambda=\mu$；奇偶性。
+\item \texttt{ChainSystem.IsSystemOfChains}：乘积项等于两个更小链经 (7.1.1) 的乘积，
+  内面项等于更小链经 (7.1.2) 的像。次数齐次性
+  （\texttt{FreeResolution.Homogeneous}）是显式前提。与 \texttt{ChainSystem} 合起来即
+  定义 7.5.1。
+\item \texttt{Rem752Bijection F}：注记 7.5.2 的陈述。对任意 $\varphi:\mathbb Z[S_W]\to W$，
+  $\lambda_t=\varphi(s_{\mathrm{top}})$ 是链系统；每个链系统恰好来自一个 $\varphi$。
+  支撑（定义 7.1.6）之外 $W(t)$ 是始对象，故链在那里自动为零。
+\end{itemize}
+
+复形按仓库约定为 $\mathbb Z$ 分次上链复形，微分次数 $+1$；生成元取自
+\texttt{Type}（\texttt{Generators.\{0,u\}}），与
+\texttt{FreeResolutionModule ℤ} 所在的 \texttt{ModuleCat ℤ} 一致。
+
+\section*{定义 7.5.3 与命题 7.5.5}
+定义 7.5.3 的第 i--vi 项由 \texttt{ResolutionData} 给出，命题 7.5.5 的提升陈述由
+\texttt{ResolutionData} 与 \texttt{BoundaryLifting} 给出；本模块导入它们，不重复定义。
+
+\section*{范围}
+本卡只交付定义与陈述。注记 7.5.2 的双射、$d^2=0$、$\mathbb Z[S_W]$ 的存在性均未证明。
+任务卡提到的 \texttt{stubFiles} 草稿在会话工作区与主线中都取不到，本文件按任务卡列出的
+声明形状重建。
+\end{document}
