@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{FIX\_WT02: Complex Orientation Normalization, Strict \v{C}ech--Steenrod Pairing, and Virtual Lift Compatibility}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+
+Maintenance card \texttt{FIX\_WT02} repairs three specification soundness gaps in
+\texttt{src/ImplicitAtlas/Specs/Full/WT/RepresentedPush.lean} while keeping the locked
+target signatures in \texttt{src/Targets/WT02.lean} (\texttt{pushEquations\_iff},
+\texttt{represented\_iff}) and downstream \texttt{WT03} compatibility completely intact.
+
+Before this fix, the predicate \texttt{represented P J c} suffered from three independent
+under-specification issues:
+\begin{enumerate}
+  \item \textbf{Unnormalized complex orientation (\texttt{IsCanonicalComplexOrientation})}:
+    the orientation data $(O, e, \theta)$ was invariant under arbitrary rescaling
+    $e \mapsto a \cdot e$ and $\theta \mapsto b \cdot \theta$ ($a, b \in \mathbb{Q}^\times$),
+    which scaled the virtual fundamental class and the pushforward class $c$ arbitrarily
+    (and allowed sign flips).
+  \item \textbf{Vacuous \v{C}ech--Steenrod pairing (\texttt{CechPairsWithSteenrod})}:
+    the class $\alpha \in \check{H}^d(Y;\mathbb{Q})$ was only constrained by the tautology
+    $\forall w,\, w = \alpha \to \mathrm{True}$, completely disconnecting $\alpha$ from the
+    rigid \v{C}ech representative $\alpha_{\mathrm{rig}}$ paired with $c \in H_d^{\mathrm{St}}(Y;\mathbb{Q})$
+    (making \texttt{represented P J c} force $c = 0$ via $\alpha_{\mathrm{rig}} = 0$ or
+    allowing arbitrary $\alpha$). Moreover, the trivialization change
+    $\mathrm{chg} : \mathrm{ChangeTrivialization}\,\mathbb{Q}\,S.B\,C_{\mathrm{const}}$
+    was unconstrained up to $\mathbb{Q}^\times$ scaling.
+  \item \textbf{Unconstrained lift trivialization (\texttt{realizesLift})}:
+    the change of trivialization $\mathrm{chg}$ relating the dualized orientation sections
+    $\mathcal{O}_M^\vee$ to the constant complex $C_{\mathrm{const}}$ in the Steenrod lift
+    was unconstrained, allowing arbitrary rescaling of the lifted class $z$ relative to the
+    virtual fundamental class $v = [M]^{\mathrm{vir}}$.
+\end{enumerate}
+
+\section{Fix 1: Pardon Prop.~9.2.6(iii) / App.~B.13 Complex Orientation Normalization}
+
+Following Pardon \cite[Prop.~9.2.6(iii), App.~B.13]{Pardon2016} (arXiv:1309.2370v6), for a
+strict Gromov--Witten chart at a point $p \in M_\alpha$ with index set $I = \mathrm{index}_p$
+and thick chart $X_\alpha = M_\alpha$:
+\begin{itemize}
+  \item \texttt{MatchesGWData} identifies the atlas data $(A, \mathrm{dim}_A)$ with the
+    thickened Gromov--Witten thickening data (\texttt{GW.ThickeningData}) via a chart-level
+    correspondence (\texttt{GW.ThickChartEquiv} / \texttt{modelObsEquiv}) matching the
+    obstruction bundle $E_\alpha \cong \prod_{a \in I} E_a$ and the linearized Cauchy--Riemann
+    stabilization data.
+  \item \texttt{ComplexOrientationNormalized} pins the composite
+    $e \circ \theta : \mathbb{Q}_M \xrightarrow{\;\theta\;} \mathcal{O}_{\mathrm{open}}
+    \xrightarrow{\;e\;} \mathcal{O}_A$
+    on every smooth regular point $p$ of every thickening stratum $X_\alpha$:
+    \begin{enumerate}
+      \item Using the stabilization chart isomorphism
+        \[
+          \mathrm{EL.stabilizationChart}(D_v, \Lambda_E) :
+          \det(D_v) \xrightarrow{\;\sim\;}
+          \operatorname{Hom}_{\mathbb{R}}\!\bigl(\Lambda^{\mathrm{top}} \ker(D_v \oplus \Lambda_E),\,
+          \Lambda^{\mathrm{top}} E_\alpha\bigr),
+        \]
+        a real basis $b_{\ker}$ of $\ker(D_v \oplus \Lambda_E)$ and a real basis $b_E$ of
+        $E_\alpha$ are required to agree with the canonical complex orientation
+        $\mathfrak{o}_{\mathrm{Fred}}(D_v)$ of the complex-linear Cauchy--Riemann operator
+        (where $\ker D_v$ and $\operatorname{coker} D_v$ carry their complex orientations via
+        \texttt{IsComplexFrame}).
+      \item On the local homology side, \texttt{IsBasisLocalClass} uses the canonical affine
+        basis simplex (\texttt{basisSimplex}, whose generator uniqueness is established by
+        \texttt{HA.affineSimplex\_generates}) to pick out the unit local homology classes
+        $[b_{\ker}] \in H_{n_{\alpha}}(\ker, \ker \setminus \{0\}; \mathbb{Q})$ and
+        $[b_E] \in H_{r_{\alpha}}(E_\alpha, E_\alpha \setminus \{0\}; \mathbb{Q})$.
+      \item The germ of $(e \circ \theta)(1)$ at $p$ (\texttt{orientationUnitGerm}) is required
+        to match the canonical ratio $[b_{\ker}] \otimes [b_E]^{-1}$ under the local slice
+        diffeomorphism and the obstruction coordinate equivalence \texttt{modelObsEquiv}.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Gauge invariance and rigidity.}
+Because \texttt{ComplexOrientationNormalized} constrains only the composition $e \circ \theta$
+at the unit $1 \in \mathbb{Q}$, the specification:
+\begin{itemize}
+  \item \emph{preserves} the genuine gauge equivalence
+    $(O, e, \theta) \mapsto (O, a^{-1} \cdot e, a \cdot \theta)$ for $a \in \mathbb{Q}^\times$,
+    since $(a^{-1} e) \circ (a \theta) = e \circ \theta$;
+  \item \emph{eliminates} independent rescalings $e \mapsto a \cdot e$ or
+    $\theta \mapsto b \cdot \theta$ ($a b \neq 1$), pinning both the magnitude and the sign
+    of the fundamental orientation class.
+\end{itemize}
+
+\section{Fix 2: Non-Vacuous \v{C}ech--Steenrod Pairing (\texttt{CechPairsWithSteenrod})}
+
+Two independent defects in \texttt{CechPairsWithSteenrod} are repaired:
+\begin{enumerate}
+  \item \textbf{Canonical comparison map from rigid \v{C}ech to compact \v{C}ech}:
+    For any finite compact family $U : \mathrm{SA.RigidCech.CompactFamily}\,Y$, we construct
+    the associated \texttt{CompactCover} \texttt{compactCoverOfFamily U}, the natural face
+    isomorphisms \texttt{rigidFaceIso} (with naturality \texttt{rigidFaceIso\_natural}),
+    column maps \texttt{rigidColMap} commuting with horizontal (\texttt{rigidColMap\_horizontal})
+    and vertical (\texttt{rigidColMap\_vertical}) differentials, and the resulting cochain map
+    \[
+      \mathrm{rigidFamilyToCompactTotal}(Y, U) :
+      \mathrm{SA.RigidCech.kCech}(\mathrm{singleK}(\mathrm{constCompact}\,Y))
+      \longrightarrow
+      \mathrm{HA.CompactCech.cechTotal}(\mathrm{compactCoverOfFamily}\,U, \mathrm{constRationalComplex}\,Y).
+    \]
+    The vacuous clause $\forall w,\, w = \alpha \to \mathrm{True}$ in
+    \texttt{CechPairsWithSteenrod} is replaced by the strict colimit equality
+    \[
+      \mathrm{mkQ}\!\Bigl(\mathrm{coverIn}\bigl(\mathrm{compactCoverOfFamily}\,U,\,
+      H^d(\mathrm{rigidFamilyToCompactTotal}(Y, U))(u)\bigr)\Bigr) = \alpha,
+    \]
+    directly tying the compact \v{C}ech class $\alpha \in \check{H}^d(Y;\mathbb{Q})$ to the
+    rigid \v{C}ech class $u$ paired with $c \in H_d^{\mathrm{St}}(Y;\mathbb{Q})$ via
+    \texttt{SA.RigidCech.dualPair}.
+  \item \textbf{Trivialization compatibility (\texttt{ChangeTrivializationCompatible})}:
+    We define \texttt{ChangeTrivializationCompatible G $\varphi$ S chg}, which asserts that at
+    every point $x$ in every adapted partition cell $T$, the pairing
+    \[
+      \mathrm{SA.germPair}\,F\,\mathbb{Q}\,S.B\,S.\theta\,S.\mathrm{ev}\,b\,x\,hx
+    \]
+    evaluated on the canonical stalk germ $\mathrm{canonicalCompactGerm}\,G\,\varphi\,x$
+    equals the evaluation of the transferred constant cochain
+    $\mathrm{chg.map}_0\bigl(S.B.\mathrm{incl}(\mathrm{toLeft}(T))\,b\bigr)$ at $x$.
+    In \texttt{CechPairsWithSteenrod}, we require
+    $\mathrm{ChangeTrivializationCompatible}\;(\mathrm{HA.constantOpen}\,\mathbb{Q})\;(\mathbf{1})\;S\;\mathrm{chg}$,
+    fixing the dual identification $\mathbb{Q}^\vee \cong \mathbb{Q}$ to the canonical unit
+    and ruling out arbitrary $\mathbb{Q}^\times$ rescaling of \texttt{chg}.
+\end{enumerate}
+
+\section{Fix 3: Compatible Trivialization in \texttt{realizesLift}}
+
+In \texttt{realizesLift}, the virtual resolution $W$ carries a dual setup
+$W.S : \mathrm{DualSetup}(\mathrm{VA.orientationSections}\,O\,\emptyset, \mathbb{Q})$, where
+definitionally
+\[
+  \mathrm{VA.orientationSections}\,O\,\emptyset = \mathrm{HA.alphaToCompact}(\mathrm{VA.vanishingOpen}\,O\,\emptyset).
+\]
+Composing the orientation isomorphism $\theta.\mathrm{hom} : \mathbb{Q}_M \to O.\mathrm{openModule}$
+with the canonical inclusion $\mathrm{GW.toVanishingEmpty}\,O\,\mathrm{rfl} : O.\mathrm{openModule} \to \mathrm{VA.vanishingOpen}\,O\,\emptyset$
+yields a canonical morphism $\varphi = \theta.\mathrm{hom} \gg \mathrm{GW.toVanishingEmpty}\,O\,\mathrm{rfl}$.
+Adding
+\[
+  \mathrm{ChangeTrivializationCompatible}\;(\mathrm{VA.vanishingOpen}\,O\,\emptyset)\;
+  (\theta.\mathrm{hom} \gg \mathrm{GW.toVanishingEmpty}\,O\,\mathrm{rfl})\;W.S\;\mathrm{chg}
+\]
+to \texttt{realizesLift} forces the trivialization change \texttt{chg} to match the dual
+isomorphism induced by $\theta$ on every stalk, eliminating the arbitrary scaling freedom of
+the Steenrod lift $z$ relative to the virtual fundamental class $v$.
+
+\section{Verification}
+
+\begin{itemize}
+  \item All locked target files (\texttt{src/Targets/WT02.lean}, \texttt{src/Targets/WT03.lean})
+    remain unmodified, and both \texttt{pushEquations\_iff} and \texttt{represented\_iff}
+    continue to hold definitionally (\texttt{Iff.rfl}).
+  \item Source audit (\texttt{SOURCE}), full build check (\texttt{CHECK}), and final
+    acceptance (\texttt{submit\_finish}) pass with zero \texttt{sorry}, \texttt{admit},
+    \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{unsafe}, or
+    \texttt{sorryAx}, and zero reverse imports of \texttt{Targets.*}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Pardon2016}
+J.~Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+Geometry \& Topology \textbf{20} (2016), 779--1034, \texttt{arXiv:1309.2370v6}.
+\end{thebibliography}
+
+\end{document}
