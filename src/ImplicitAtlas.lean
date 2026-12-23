@@ -51,6 +51,7 @@ import ImplicitAtlas.Impl.Full.EL.WeightedInclusion.Compatibility
 import ImplicitAtlas.Impl.Full.EQ.BorelDress.Basic
 import ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation
 import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic
+import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.Imp
 import ImplicitAtlas.Impl.Full.EQ.ManifoldFaces.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Naturality
@@ -446,6 +447,7 @@ import ImplicitAtlas.Specs.Full.EL.WeightedInclusion
 import ImplicitAtlas.Specs.Full.EQ.BorelDress
 import ImplicitAtlas.Specs.Full.EQ.CircleAtlas
 import ImplicitAtlas.Specs.Full.EQ.CircleVirtual
+import ImplicitAtlas.Specs.Full.EQ.FlowFaceChains
 import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
 import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
