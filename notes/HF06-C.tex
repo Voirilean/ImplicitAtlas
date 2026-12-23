@@ -1,0 +1,96 @@
+\section*{HF06-C: revised regular locus and projection charts}
+\paragraph{Reference.}
+J. Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+Proposition 10.6.2 (pp.~108--109), Definition 10.6.1, Section 10.5,
+Appendix C.1--C.2, C.5, C.11--C.13, and (7.2.4)--(7.2.5).
+This is a SPEC card: the geometric analytical construction is an
+explicit obligation. It is not a claimed Lean proof of the entirety of
+Appendix C.
+
+\paragraph{Dimensions and actual projection.}
+For a closed stratum $s$ the pertinent integer is
+\[
+ d_s=\operatorname{gr}(q)-\operatorname{gr}(p)+n-1-\operatorname{codim}s.
+\]
+With actual $E_I=\prod_{\alpha\in I}E_\alpha$, the rank of the first
+factor of (10.6.1) is $d_s+\dim E_I$, and the base is $E_{J\setminus I}$.
+The finite-dimensional linear equivalence in
+\texttt{RevisedComplement} matches every individual old and new
+coordinate. Its rank identity and zero-fibre identity are proved.
+Negative virtual dimension is permitted; only the shifted dimension
+at a regular point must be nonnegative. The locked
+\texttt{MorseRevisedProjectionChart} uses HF05's
+\texttt{ProjectionChart}; the actual moduli quotient has universe
+\texttt{Type 1}, hence its analogous open chart is expressed through
+\texttt{RevisedStratifiedProjectionAt}. At the top stratum it is
+Euclidean; in general it is an open domain in an orthant times a real
+space, with the corner and Euclidean ranks summing to the same shifted
+dimension. Membership in actual closed-stratum subsets is encoded by
+zero coordinates, not arbitrary declarations of a stratum. The chart
+is in the larger space, not just the zero fibre. The smaller footprint
+is the open image of the actual representative forgetful map.
+
+\paragraph{Analytic inputs.}
+The B raw residual is used literally. The fixed-curve variation is
+\texttt{RevisedThickenedData}, not an already-solved trajectory.
+The section is evaluated at every tangent vector of the
+normalization, with the fixed-tree transport, and its evaluation is
+injective. Accordingly the zero-section equivalence with the
+geometric equation is proved. Coefficient increments recover the
+actual coordinates; the quotient is the actual quotient of the
+finite-dimensional coefficient space by the chosen old subspace.
+For $I=J$ that subspace is the entire $E_J$; for $I\subset J$ it is the
+kernel of projection to $E_{J\setminus I}$. The regularity condition
+is trivial automorphism group and joint surjectivity; its equivalence
+with AN's kernel-surjectivity criterion is proved.
+
+\texttt{RevisedMarkedSliceStatement} compares the actual building,
+fit, marked points and datum with AN's C.1 slice objects.
+\texttt{RevisedWeightedFredholmStatement} states the weighted/unweighted
+comparison of C.5 with the actual derivative and residual.
+\texttt{RevisedANGluingStatement} uses the actual AN
+\texttt{FloerChartParameters}, based kernel, gluing readout and
+\texttt{GluingGermStatement} and identifies the open local graph model
+with the revised quotient, matching its actual section and regular
+locus. The C.11 neck estimates and centered weighted correction are
+separate named obligations. There is no requirement that all marked
+components be stable: the allowed unstable Morse components, their
+contraction and their zero perturbations are the actual HF06-B data.
+
+\paragraph{Orientations and compatibility.}
+The virtual line is the ordered tensor of the real parameter
+orientation and the actual sliced Fredholm determinant with the
+right dual of $o_{E_I}$; there is no independently selected abstract
+Fredholm line. The parameter-index identity retains the geometric
+parameter contribution omitted by a fixed-curve derivative.
+Operator comparisons use conjugation with actual kernel and cokernel
+maps, and local path transport is required to arise from a path of
+actual revised representatives and their conjugated linearizations.
+The induced maps on the obstruction orientation and its right dual
+are fixed on pure tensors. Relabeling and recapping conditions use
+the actual permutations and capped-trajectory matching, so the
+orientation generators must be preserved by the prescribed maps.
+A restriction comparison uses actual uncontracted representatives;
+covering transfer from A is proved from the true forgetful square and
+regularity inclusion, not from an arbitrary covering map.
+The Morse comparison uses the actual MC coherent orientation and
+projected graph of the empty-index solved B trajectory. The sign
+conditions for prescribed product and boundary maps are (7.2.4)--(7.2.5),
+with the C.13.2 geometric comparison to be constructed.
+
+\paragraph{Scope and limitations.}
+The analytic realization (weighted Sobolev charts, regularity,
+neck estimates, gluing, determinant transport and identification
+with geometric parameter and boundary orientation local systems)
+is not proved in this SPEC. The small autonomous Morse regime of
+Lemma 10.5.4 is required for the B footprint and fixed-branch
+geometric claims; the old A embedding and its orientation readout
+are comparison obligations. In particular the A topology and the
+full coherent boundary transport are not silently assumed to be
+derived from the abstract rank-one isomorphisms. This task neither
+changes HF05 nor modifies the locked target. Regressions instantiate a
+real corner projection with virtual dimension $-1$, old rank $2$
+and complementary rank $1$, and a top-stratum projection with Euclidean
+fibre rank $2$; a negative shifted rank cannot have a chart. The
+zero derivative is not onto a nontrivial target.
