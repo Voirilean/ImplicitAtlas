@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=2.5cm}
+\title{EQ08-C: closure of the circle-equivariant specifications and the new MF localization resolution}
+\author{Voirilean card EQ08-C}
+\date{\today}
+\begin{document}
+\maketitle
+\section*{Scope and correction authorized by the project owner}
+The source of the numbering is J. Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+\href{https://arxiv.org/abs/1309.2370v6}{arXiv:1309.2370v6}, in particular \S8.7.3--5, pp.~88--94.
+The original card description required an identification with the old \S7 resolution. The owner
+authorized correction of that scope on 2026-12-23 after review of Remark 8.7.12.
+The old \texttt{FA.ResolutionData} is an abbreviation for \texttt{ResolutionFundamentalData}, whose
+relative and obstruction complexes are explicitly fixed by \texttt{relIso} and \texttt{obsIso}
+to \S7.3. The paper's \S8.7.4 instead changes the underlying singular chain model, adding MF and
+circle-MF choices to each resolution simplex. Remark 8.7.12 says the resulting Floer groups are
+a priori different and leaves their expected canonical comparison with \S7 open.
+Theorem 8.7.13 compares the two resolutions using the \emph{new} model. Thus this card must not
+claim an unconditional old/new comparison.
+The locked target is unchanged: \texttt{CircleLocalization} is the same transparent
+five-way conjunction. \texttt{OldNewLocalizationBridge} is a separate optional conditional
+interface for transporting a new-model isomorphism along independently supplied old/new
+comparisons; it is not part of the conjunction and no such comparison is assumed by the
+localization theorem.
+All statements in this SPEC are propositions to be proved later, not proved author theorems.
+
+\section*{The first four clauses}
+\begin{itemize}
+\item \texttt{CircleGysinStatement}: \S8.1, Lemmas 8.1.2--8.1.4 and Gysin exactness
+and compatibility for the Borel/Dress models.
+\item \texttt{CircleVanishingStatement}: Theorem 8.6.1 and Corollary 8.6.2, concerning
+the quotient pushforward, not unrestricted vanishing of a virtual class.
+\item \texttt{CircleQuotientComparisonStatement}: Definition 8.4.2,
+Lemma 8.5.1, Proposition 8.5.2 and Theorem 8.5.3, with the raw atlas, ring and compact support
+data; the partial and virtual models are existential conclusions.
+\item \texttt{CircleMFStatement}: Proposition 8.7.11 and the statements of \S8.7.3--4.
+The relative statement is the corrected long exact homology sequence in maintenance revision 463,
+not the old incorrect short exact sequence. This closure reuses these upstream propositions by
+name. Separate review of upstream E1 total-degree indexing and the strength of the specification
+of horizontal differentials remains necessary; this card does not modify those declarations, or
+claim that compilation of the closure constitutes proofs of them.
+\end{itemize}
+
+\section*{Geometry of localization}
+The geometric inputs in \texttt{CircleFlowStructure} and \texttt{ClosedFlowPartition} are the
+compatible circle action on the complete equivariant flow and thickened atlas data,
+the closed invariant split $X=X_0\sqcup X_1$ of (8.7.36),
+four product rules (8.7.37)--(8.7.40), two face rules (8.7.41)--(8.7.42),
+almost freeness on $X_1$, and the degenerate-simplex emptiness implication at each vertex.
+The coefficient hypotheses are those of Convention 8.0.1 on the corresponding locus.
+\texttt{ClosedFlowInclusion} requires actual homeomorphisms to the prescribed first pieces and
+restrictions of the product/face and H-actions; strata retain the same factorization.
+\texttt{LocalizedCornerAtlas} identifies the new charts with the complement obtained by
+removing the other piece of the original zero set, and specifies the label identification,
+obstruction coordinates, regular and boundary loci, footprints and group action.
+In (8.7.43) the two pieces of a thickening are separately retained in the split model;
+they need not be disjoint as open subsets of the original thickening.
+
+\section*{The independent augmented resolutions of \S8.7.4}
+\texttt{MFPairModel} and \texttt{MFEquivPairModel} use the orientation-module direct
+sums of (8.7.24) and (8.7.27). For a pair $(V,T)$, the supported submodule is generated
+by the actual maps whose image lies in $T$, using the projection to $V$ for the equivariant
+generators. The chain group is the quotient by this submodule, tensored over $\mathbb Z$ with $R$.
+The differential on representatives is required to be the vertical plus horizontal differential
+of the given MF model, and the ordinary postcomposition map does not change the manifold or
+simplex indices of a generator.
+The local terms of \texttt{MFAtlasTerm} and \texttt{MFEquivAtlasTerm} apply this construction
+to the normal deformation space of Definition 4.2.1 and the actual support complement, including
+the boundary part. The twisted group-fixed chains are regraded by $d+\dim E$ in the ordinary
+case and $d+\dim E-1$ in the equivariant case. The normalized interval diagram and its
+homotopy colimit give the virtual chain terms; the second homotopy colimit is over the strata
+of the pulled back flow diagram, as in Definition 7.3.3.
+The obstruction term uses the relative pair $(E,E\setminus\{0\})$ and the reversal
+of homological grading. The original fixed obstruction cycles remain singular simplicial
+cycles, as prescribed by \S8.7.3.
+
+\texttt{MFAugmentedResolutionCell} extends only the geometric \texttt{FA.ResolutionAtlasData},
+not the old resolution with its singular-chain restrictions. A cell carries finite invariant
+subatlas data, the saturated MF and circle-MF F-module choices and boundary monomorphisms
+as in Proposition 8.7.11, relative/boundary and obstruction assemblies with their specified
+local presentations, the chain system $\lambda$ and $\mu$ representing the coherent
+orientation class in the mapping cone, the cofibrant replacement, invariant lifted chain,
+and the fundamental class evaluation. Its coefficient is
+\[
+ c_{\sigma,p,q}=[\![E]\!](\widetilde\lambda_{\sigma,p,q}),
+\]
+implemented by \texttt{mfCoefficient}; inadmissible triples contribute zero.
+\texttt{MFResolutionFaceData}, \texttt{mfResolutionSemiBase} and
+\texttt{IsMFResolutionDiagram} impose the face compatibility and the actual Novikov
+matrix coefficient formula (7.7.3) of the new resolution. The projection and horn/boundary
+lifting conditions for this new resolution are conclusions in localization, not assumed
+global comparison theorems.
+
+The graded coefficient ring in the localized statement is the actual
+\texttt{FA.NovikovRing R Gamma}. Its homogeneous pieces are the
+\texttt{novikovPiece} submodules, and \texttt{IsMFNovikovCarrier} requires the carrier
+identifications to preserve addition, homogeneous pieces and the given $R[[H]]$ action.
+This avoids asserting existence of a resolution nerve over an unrelated arbitrary ring.
+The local obstruction projection is the actual continuous deformation projection
+on chain representatives; the weighted vertex-column maps are as in the project
+normalization of (4.2.12), with zero projection on positive flag columns.
+The global relative-to-obstruction map is obtained by the corresponding natural
+transformation and shifted total diagram.
+
+\section*{Mixed chains and comparison}
+For the actual split thickening, \texttt{MFSplitLocalModel} carries its ordinary and
+equivariant local assemblies. \texttt{MFMixedCell} ties them to the pulled-back partition and
+to the two-summand F-module decompositions of (8.7.45)--(8.7.52).
+Both relative and boundary components, the obstruction components and their comparisons are
+represented separately, with the ordinary and equivariant obstruction summands shifted
+as prescribed. The relative chain system represents the coherent orientation class via the
+mapping cone. In (8.7.53) the obstruction maps have the formulas
+$\mathrm{id}\oplus\pi_!$ and $\mathrm{id}\oplus 0$,
+and the maps on cofibrant replacements commute with those two maps and the fundamental
+evaluation. The mixed coefficient is calculated from the actual mixed lifted chain.
+\texttt{MFMixedNerveData} ties the middle diagram of (8.7.44) to mixed choices over
+every simplex, compatible with face restrictions, and imposes its actual matrix coefficients.
+The theorem's conclusion compares both end coefficients to the corresponding mixed coefficients.
+The diagram of (8.7.44) and the stepwise descent comparisons of (8.7.54) yield
+\[
+ H_{\mathrm{MF}}(X)\cong H_{\mathrm{MF}}(X_0).
+\]
+The \texttt{MixedComparisonIsos} witness used by the conclusion is the same witness
+whose ordinary and localized ends descend the two new resolution diagrams; hence
+the returned canonical comparison is not an unrelated abstract isomorphism. The small
+rigidified zig-zag is compared over the common base to the larger concrete cell types,
+without asserting an equivalence between the old and new Floer groups.
+\end{document}
