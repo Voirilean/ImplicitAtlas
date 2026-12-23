@@ -71,6 +71,7 @@ import ImplicitAtlas.Impl.Full.FA.CoherentOrientation.Basic
 import ImplicitAtlas.Impl.Full.FA.CornerAtlas.Slots
 import ImplicitAtlas.Impl.Full.FA.DecompositionOrder.Steps
 import ImplicitAtlas.Impl.Full.FA.DecompositionPrecedence
+import ImplicitAtlas.Impl.Full.FA.DegenerateDescent.Basic
 import ImplicitAtlas.Impl.Full.FA.ElementaryWitness
 import ImplicitAtlas.Impl.Full.FA.FModuleCompose.Chains
 import ImplicitAtlas.Impl.Full.FA.FModuleCompose.Confluence
@@ -452,6 +453,7 @@ import ImplicitAtlas.Specs.Full.FA.CofibrantFlow
 import ImplicitAtlas.Specs.Full.FA.CoherentOrientation
 import ImplicitAtlas.Specs.Full.FA.CornerAtlas
 import ImplicitAtlas.Specs.Full.FA.DecompositionOrder
+import ImplicitAtlas.Specs.Full.FA.DegenerateDescent
 import ImplicitAtlas.Specs.Full.FA.FModuleBlocks
 import ImplicitAtlas.Specs.Full.FA.FModuleCompose
 import ImplicitAtlas.Specs.Full.FA.FModuleDef

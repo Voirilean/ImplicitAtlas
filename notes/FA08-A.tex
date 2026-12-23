@@ -1,0 +1,75 @@
+\section*{FA08-A: Pardon \S 7.7 --- Twisted Resolution Maps and Homotopy-Category Descent}
+
+Reference: John Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S 7.6--7.7, pp.~68--72.
+
+\subsection*{Delivered Files}
+\begin{itemize}
+  \item \texttt{src/ImplicitAtlas/Specs/Full/FA/DegenerateDescent.lean}
+        (namespace \texttt{ImplicitAtlas.Full.FA}).
+  \item \texttt{src/ImplicitAtlas/Impl/Full/FA/DegenerateDescent/Basic.lean}
+        (zero-\texttt{sorry} algebraic and simplicial support lemmas).
+\end{itemize}
+
+\subsection*{Itemized Mapping to Pardon v6}
+\begin{enumerate}
+  \item \textbf{Definition 7.7.3 (p.~69, eq.~(7.7.3))}:
+  \begin{itemize}
+    \item \texttt{twistedCoefficient $\rho$ $t$} $= (\rho.\mathrm{constIso}\;t)^{-1}(((\rho.\mathrm{fundamentalMap}.\mathrm{app}\;t).f\;0)(\rho.\mathrm{lamTilde}\;t)) \in \mathbb{Z}$,
+          quantified over $Z : \mathrm{SemiBase}$, $P : \mathrm{Generators}\;Z$, $H : \mathrm{Type}$ with $[ \mathrm{Group}\;H ]$,
+          $E : \mathrm{EquivariantFlowCategoryDiagram}\;Z\;P\;H$, $A : \mathrm{EquivariantCornerAtlas}\;E$,
+          $\omega : \mathrm{CornerAtlas.EquivariantCoherentOrientation}\;E\;A$, $n : \mathbb{N}$,
+          $\rho : \mathrm{ResolutionData}\;E\;A\;\omega\;n$, and
+          $t : \mathrm{FlowTriple}\;(\mathrm{Generators.pullback}\;\rho.\mathrm{toSemiMap.toHom}\;P)$.
+    \item \texttt{twistedCoefficientAt $\rho$ $\sigma$ $p$ $q$}: extends \texttt{twistedCoefficient} by $0$ on inadmissible triples.
+    \item \texttt{resolutionEdgeMapFun $\rho$ $\sigma$ $R$ $x$ $q$} $= \sum^f_p x(p) \cdot c_{\sigma,p,q}$,
+          for $\sigma : (\mathrm{SemiBase.stdSimplex}\;n).\mathrm{cell}\;m$ and commutative ring $R$.
+    \item \texttt{ResolutionFaceData $E$ $A$ $\omega$}: explicit face-restriction data on \texttt{ResolutionData}
+          compatible with \texttt{toSemiMap}, forming \texttt{resolutionSemiBase $F$}.
+    \item \texttt{TwistedResolutionMapStatement}: explicit-hypothesis \texttt{Prop} asserting for every
+          $n : \mathbb{N}$ and $\rho : \mathrm{ResolutionData}\;E\;A\;\omega\;n$ that $f_\sigma$
+          preserves \texttt{novikovSubmodule}, is $R$-linear on it, is homogeneous of degree $1-n$
+          on \texttt{novikovPiece}, is action-bounded on \texttt{novikovFiltration}, is $R[[H]]$-linear
+          with respect to \texttt{novikovAct} and \texttt{pullbackGenAction}, and induces a family of
+          degree $1-n$ maps satisfying \texttt{DgRelation} (eq.~(7.6.1), p.~68).
+  \end{itemize}
+
+  \item \textbf{Proposition 7.7.4 (p.~70, eqs.~(7.7.4)--(7.7.5))}:
+  \begin{itemize}
+    \item \texttt{degenerateFlowSpace $E$ $d$ $hv$ $hv'$ $i$ $p$ $q$} $= \mathrm{FModule.space}\;E.X\;(d\;i)\;(\mathrm{cast}\;\ldots\;p)\;(\mathrm{cast}\;\ldots\;q)$.
+    \item \texttt{DegenerateSystemConditions}: for a degenerate system $d : \forall i, Z.\mathrm{cell}\;i$
+          at a vertex $v$ with regularity predicate \texttt{reg} and orientation values \texttt{orient},
+          requires (i) each $X(\sigma_1,p,p)$ is a single regular point with $\omega(\sigma_1,p,p) = 1$,
+          and (ii) for $p \neq q$, $X(\sigma_0,p,q) = \emptyset \Rightarrow \forall i,\; X(\sigma_i,p,q) = \emptyset$.
+    \item \texttt{catalanNumber}: Catalan numbers $C_0 = 1$, $C_{n+1} = \sum_{i=0}^n C_i C_{n-i}$.
+    \item \texttt{Prop774Statement}: under \texttt{DegenerateSystemConditions}, any 1-simplex $\rho_1$
+          of the resolution lying over $d_1$ gives $f = 1 - \varepsilon$ with $\varepsilon$ strictly
+          increasing action (\texttt{StrictlyIncreasesAction}), \texttt{DgModule.ChainHomotopic $f$ (ChainMap.id $C$)},
+          and the Catalan-weighted homotopy series (7.7.4)--(7.7.5).
+  \end{itemize}
+
+  \item \textbf{Lemma 7.7.5 (p.~71, eqs.~(7.7.6)--(7.7.8))}:
+  \begin{itemize}
+    \item \texttt{LiftHorn} and \texttt{hornLifting}: explicit horn-lifting data $\Lambda^n_k \hookrightarrow \Delta^n$
+          ($n \ge 1$, $k \in \mathrm{Fin}(n+1)$) alongside \texttt{boundaryLifting} (FA06).
+    \item \texttt{H0DiagramIso}, \texttt{H0DiagramIso.Equiv}, \texttt{DescentComparison}:
+          vertex $H^0$-isomorphisms commuting with edges up to chain homotopy (eqs.~(7.7.6)--(7.7.8)).
+    \item \texttt{Lemma775Statement}: quantified over $X : \mathrm{SimpBase}$, $\tilde{Z} : \mathrm{SemiBase}$,
+          $\pi : \mathrm{SemiMap}\;\tilde{Z}\;X.\mathrm{toSemiBase}$, and $\tilde{H} : \mathrm{DgNerveDiagram}\;\tilde{Z}\;S\;G$;
+          assuming \texttt{boundaryLifting $\pi$}, \texttt{hornLifting $\pi$}, and that every loop
+          $1$-simplex projecting to a degenerate $1$-simplex induces $\mathrm{id}$ in $H^0$,
+          concludes existence and uniqueness up to unique $H^0$-isomorphism of the descended
+          \texttt{H0Diagram $X.\mathrm{toSemiBase}$ $S$ $G$}.
+  \end{itemize}
+
+  \item \textbf{Definition 7.7.6 (p.~72)}:
+  \begin{itemize}
+    \item \texttt{degenerateSimplex}, \texttt{degenerateSimplex\_vertex}, \texttt{degenerateSimplex\_lastVertex}:
+          the completely degenerate system $s_0^i(v)$ at each vertex $v$ of $X : \mathrm{SimpBase}$.
+    \item \texttt{FlowDescentStatement}: quantified over $X : \mathrm{SimpBase}$, $P$, $H$, $E$, $A$, $\omega$,
+          $R$, $\Gamma$, $F$, $\pi$, $S$, $G$, $\tilde{H}$, \texttt{reg}, \texttt{orient}; assumes
+          \texttt{DegenerateSystemConditions} at every vertex $v$, \texttt{resolutionBoundaryLifting},
+          \texttt{boundaryLifting $\pi$}, and \texttt{hornLifting $\pi$}, and states existence and
+          uniqueness up to unique isomorphism of the descended diagram $H(X)_{A,\omega} : X_\bullet \to H^0(\mathrm{Ch}_{R[[H]]})$.
+  \end{itemize}
+\end{enumerate}
