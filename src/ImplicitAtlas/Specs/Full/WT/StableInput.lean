@@ -242,9 +242,9 @@ def Output (P : Input) : ModuleCat.{0} ℚ :=
 
 /-! ### The moduli space of stable maps -/
 
-/-- The actual moduli space `M̄^β_{g,n}(X)` with its Gromov topology (Def. 9.1.3).  The
-graph metrics present the topology and the basis laws are still to be proved. -/
-def maps (P : Input) (J : Tame P.X) (D : GW.GraphMetrics P.X.space)
+/-- The actual moduli space `M̄^β_{g,n}(X)` with the Gromov topology determined by a given
+family of graph metrics `D` and basis laws `h` (Def. 9.1.3). -/
+def mapsWith (P : Input) (J : Tame P.X) (D : GW.GraphMetrics P.X.space)
     (h : DM.BasisLaws (GW.gromovBasis (J := J.toTameJ) (β := P.homologyClass)
       (g := P.g) (n := P.n) D)) : TopCat :=
   @TopCat.of (GW.StableMapSpace J.toTameJ P.homologyClass P.g P.n)
@@ -257,6 +257,55 @@ def TautologicalStatement (P : Input) (J : Tame P.X) (D : GW.GraphMetrics P.X.sp
       (g := P.g) (n := P.n) D)) : Prop :=
   GW.TautologicalMapStatement J.toTameJ P.homologyClass P.g P.n
     (GW.gromovTopology D J.toTameJ P.homologyClass P.g P.n h) (DMspace P.g P.n) dmPoint
+
+/-- `GW.StableMapSpace` is `Small.{0}`: every stable map's domain is isomorphic to some
+`c.curve` (`c : CurveCode P.g P.n : Type`), and transporting `u` yields a code in `Type`
+that uniquely determines the isomorphism class. -/
+instance small_stableMapSpace (P : Input) (J : Tame P.X) :
+    Small.{0} (GW.StableMapSpace J.toTameJ P.homologyClass P.g P.n) := by
+  classical
+  let Code : Type := Σ c : CurveCode P.g P.n, c.T → P.X.space
+  let encode : GW.StableMapSpace J.toTameJ P.homologyClass P.g P.n → Code := fun x =>
+    let a := Quotient.out x
+    let hc := exists_code a.domain
+    let e := hc.choose_spec.some
+    ⟨hc.choose, fun y => a.u (e.hom.symm y)⟩
+  have h_iso : ∀ {a b : GW.StableMap J.toTameJ P.homologyClass P.g P.n}
+      {ca cb : CurveCode P.g P.n} (ea : GW.MarkedCurve.Iso a.domain ca.curve)
+      (eb : GW.MarkedCurve.Iso b.domain cb.curve),
+      (⟨ca, fun z => a.u (ea.hom.symm z)⟩ : Code) = ⟨cb, fun z => b.u (eb.hom.symm z)⟩ →
+      a.Isomorphic b := by
+    intro a b ca cb ea eb h
+    rcases Sigma.mk.inj_iff.mp h with ⟨rfl, hu⟩
+    have hu' : (fun z => a.u (ea.hom.symm z)) = (fun z => b.u (eb.hom.symm z)) := eq_of_heq hu
+    refine ⟨ea.trans eb.symm, fun z => ?_⟩
+    have hz := congrFun hu' (ea.hom z)
+    change a.u z = b.u (eb.hom.symm (ea.hom z))
+    rw [← hz, Equiv.symm_apply_apply]
+  refine small_of_injective (f := encode) fun x y hxy => ?_
+  have h1 : (Quotient.out x).Isomorphic (Quotient.out y) := h_iso _ _ hxy
+  calc x = Quotient.mk _ (Quotient.out x) := (Quotient.out_eq x).symm
+    _ = Quotient.mk _ (Quotient.out y) := Quotient.sound h1
+    _ = y := Quotient.out_eq y
+
+open Classical in
+/-- The moduli space `M̄^β_{g,n}(X)` with its Gromov topology (Def. 9.1.3), as a space in
+`TopCat.{0}` via `Shrink.{0}` (matching `DMspace` and the targets `WT02` and `WT03`).  It
+picks a graph-metrics family satisfying the basis laws, Gromov tests and tautological-map
+statement when one exists (asserted by `StableInputStatement`), and the indiscrete topology
+`⊤` otherwise. -/
+def maps (P : Input) (J : Tame P.X) : TopCat.{0} :=
+  letI : TopologicalSpace (Shrink.{0} (GW.StableMapSpace J.toTameJ P.homologyClass P.g P.n)) :=
+    if hex : ∃ (D : GW.GraphMetrics P.X.space)
+        (h : DM.BasisLaws (GW.gromovBasis (J := J.toTameJ) (β := P.homologyClass)
+          (g := P.g) (n := P.n) D)),
+        GW.GromovTests D J.toTameJ P.homologyClass P.g P.n ∧ TautologicalStatement P J D h then
+      TopologicalSpace.coinduced
+        (equivShrink (GW.StableMapSpace J.toTameJ P.homologyClass P.g P.n))
+        (GW.gromovTopology hex.choose J.toTameJ P.homologyClass P.g P.n hex.choose_spec.choose)
+    else
+      ⊤
+  TopCat.of (Shrink.{0} (GW.StableMapSpace J.toTameJ P.homologyClass P.g P.n))
 
 /-- The statements about the input still to be proved. -/
 def StableInputStatement (P : Input) : Prop :=

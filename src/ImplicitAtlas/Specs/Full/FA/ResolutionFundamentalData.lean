@@ -96,9 +96,9 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   /-- (vi) Identification of the degree-zero part of `const` with `ℤ`. -/
   constIso : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
     ℤ ≃ₗ[ℤ] (const.obj t).X 0
-  /-- (vi) `const` is concentrated in degree zero. -/
+  /-- (vi) `const` is concentrated in degree zero (zero `ℤ`-module in non-zero degrees). -/
   const_vanish : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P)) (i : ℤ), i ≠ 0 →
-    IsEmpty ↥((const.obj t).X i)
+    Subsingleton ↥((const.obj t).X i)
   /-- (vi) The product maps of `ℤ` are multiplication (degree convention of `FA06-A1 Homogeneous`). -/
   const_prod : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P)) (k : Fin (t.n + 1))
     (q : (Generators.pullback toSemiMap.toHom P).gen (SemiBase.vertexAt _ t.σ k))
