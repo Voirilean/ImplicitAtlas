@@ -222,6 +222,7 @@ import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Atlas
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Partition
 import ImplicitAtlas.Impl.Full.HF.MorseFixedBranch.Basic
+import ImplicitAtlas.Impl.Full.HF.MorseLocalization.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Compatibility
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedThickening.Basic
@@ -560,6 +561,7 @@ import ImplicitAtlas.Specs.Full.HF.FloerThickening
 import ImplicitAtlas.Specs.Full.HF.FreeRankBound
 import ImplicitAtlas.Specs.Full.HF.MorseEquivariantSubatlas
 import ImplicitAtlas.Specs.Full.HF.MorseFixedBranch
+import ImplicitAtlas.Specs.Full.HF.MorseLocalization
 import ImplicitAtlas.Specs.Full.HF.MorseRevisedRegularity
 import ImplicitAtlas.Specs.Full.HF.MorseRevisedThickening
 import ImplicitAtlas.Specs.Full.HF.StableTrajectories
