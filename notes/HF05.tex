@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newcommand{\HF}{\mathrm{HF}}
+\newcommand{\vdim}{\mathrm{vdim}}
+\newcommand{\codim}{\mathrm{codim}}
+\newcommand{\gr}{\mathrm{gr}}
+
+\title{HF05 notes: Pardon Prop.~10.3.3, Lemma~10.3.4, Thm.~10.3.5, Def.~10.4.1 --- regular charts and the Hamiltonian Floer object}
+\author{Voirilean card implicit-atlas:HF05 (SPEC)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope and sources}
+All references are to Pardon, \emph{On the chain-level homotopy type of a Hamiltonian Floer homology}, arXiv:1309.2370v6
+(\texttt{docs/pardon-full-scope.md}, line numbers below are those of that extraction).
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Item & Paper location & Notes \\
+\hline
+Def.~10.3.1--10.3.2: $I$-thickened equation (10.3.1), $\overline M(\sigma,p,q)^{\le\mathfrak s}_I$, $s_I:E_I$ & p.~103--104 & extraction l.4560--4580 \\
+$\vdim M(\sigma,p,q)^{\le\mathfrak s}:=\gr(q)-\gr(p)+\dim\sigma-1-\codim\mathfrak s$ & p.~104, end of Def.~10.3.2 & extraction l.4579 \\
+Local model (10.3.2): $\mathbb R^{\vdim M_I+\dim E_I}\times\mathbb R^{\dim E_{J\setminus I}}\to\mathbb R^{\dim E_{J\setminus I}}$ & p.~104 & extraction l.4588 \\
+Prop.~10.3.3 (i) openness, (ii) local model, (iii) coherent trivialization & p.~105 & --- \\
+Lemma~10.3.4 (a) $U_{IJ}$, $\psi_{IJ}$, $s_I\circ\psi_{IJ}=\rho\circ s_J$; (b) domain stabilization & p.~105--106 & --- \\
+Thm.~10.3.5: $A^{\HF}$ is a $\pi$-equivariant implicit atlas on $M/J_\bullet(M)$ (Def.~10.2.3) & p.~106 & --- \\
+Def.~10.4.1: the Hamiltonian Floer object & p.~106--107 & --- \\
+C.1.6 (regularity of the linearized operator), (C.2.1) (the chart), C.13.2 (Fredholm orientations) & appendix & --- \\
+Def.~7.2.1 (iii) / (7.2.4), Def.~7.2.4, Def.~7.2.6, Def.~7.7.6 & \S7 & --- \\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{1. What is defined (and what is only stated)}
+The card is a SPEC card: \texttt{src/ImplicitAtlas/Specs/Full/HF/FloerAtlas.lean} introduces the \emph{definitions} of the objects
+appearing in \S10.3--10.4 and states the theorems as \texttt{Prop}s (\emph{obligations}); nothing is proved and nothing is assumed.
+The implementation helper \texttt{src/ImplicitAtlas/Impl/Full/HF/FloerAtlas/Residual.lean} contains only bookkeeping lemmas
+(residual vs.\ equation, algebra of the virtual dimension).
+
+\subsection*{1.1 The virtual dimension (\texttt{flowDimension}), Pardon p.~104}
+\[
+\texttt{flowDimension}\;g_p\;g_q\;n\;c \;=\; g_q-g_p+n-1-c
+\qquad\bigl(g_p=\gr(p),\ g_q=\gr(q),\ n=\dim\sigma,\ c=\codim\mathfrak s\bigr).
+\]
+This is the integer $\mu$ of Def.~7.2.1 (iii)/(7.2.4) for the flow category of Thm.~10.3.5; in the FA corner atlas it is
+\texttt{t.vdim - s.codim} (\texttt{FA.cornerDim}).  It is locked by the acceptance target (\texttt{rfl}).
+
+\subsection*{1.2 The local model (10.3.2) of a projection (\texttt{ProjectionChart})}
+\texttt{ProjectionChart (V := V) s x} for a map $s:X\to W$ at $x\in X$: open $source\subseteq X$, open $target\subseteq W$,
+$x\in source$, coordinates $\texttt{coord}:source\to V\times W$ whose second component is $s$ (so $s$ is the projection
+$V\times target\to target$).  The auxiliary predicate \texttt{ProjectionChart.IsOpenChart} additionally requires that $source$ be
+homeomorphic to an open subset of $V\times W$ through the coordinates (the chart property of Def.~3.2.1 used in Prop.~10.3.3 (ii)).
+The shape is locked by the acceptance target.
+
+\subsection*{1.3 Residual and linearization (Def.~10.3.1, C.1.6, (C.2.1))}
+\texttt{ThickenedData.residual} is the left hand side of the $I$-thickened equation (10.3.1)
+$\bar\partial u+\sum_{\alpha\in I}\lambda_\alpha(e_\alpha)(\phi_\alpha,u)$, with the $\alpha$-th term \texttt{d.term} of HF04
+(which goes through the antilinear projection \texttt{AN.antilinearPart}) extended by zero off $C_\alpha$;
+\texttt{ThickenedData.residual\_eq\_zero\_iff} identifies its vanishing with \texttt{ThickenedData.Equation}.
+
+\texttt{ThickenedLinearization} packages, at an $I$-thickened trajectory $a$:
+the \emph{based section} $F:v\mapsto\bar\partial u_{\xi(v)}+\sum_\alpha\lambda_\alpha(e_\alpha+\delta e_\alpha(v))(\phi_\alpha,u_{\xi(v)})$
+(\texttt{basedSection}), the pointwise evaluation on the normalization of $C$ (\texttt{eval}, pointwise linear),
+the projection $\mathrm{pr}:E_I\to E_I/E'_I$ of the perturbation coefficients (\texttt{projection}),
+the \emph{linearized operator} $D_0$ (\texttt{linearized}, required to be the derivative of the based section at $0$:
+\texttt{HasFDerivAt basedSection linearized 0}), the perturbed trajectory $(C,\ell+\delta\ell,u_\xi,\phi,e+\delta e)$
+(\texttt{vary}), the fact that the curve is fixed (\texttt{curveFixed}), and the fact that the zero locus of the based section is the
+equation of the perturbed trajectory.  The spaces of C.1 depend on the curve, hence the bundle-like wrapper
+\texttt{LinearizationBundle} and the scheme \texttt{LinearizationScheme} (a family over all $I$-thickened trajectories).
+
+\subsection*{1.4 The regular set (Pardon p.~105) and the chart data (\texttt{RegularPackage})}
+\texttt{ThickenedTrajectory.IsRegular}: trivial automorphism group (\texttt{Subsingleton (Iso a a)}; stability in HF04 only asks for
+finiteness) and $v\mapsto(D_0v,\mathrm{pr}\,v)$ onto (C.1.6 / (C.5.9)).  \texttt{RegularPackage} bundles the Gromov topology of HF04
+(\texttt{md}), a linearization scheme, the obstruction space $E_I=\prod_{\alpha\in I}E_\alpha$ modelled by a finite dimensional space $Z$
+with coordinates (\texttt{coordinate}), the section $s_I=(e_\alpha)_{\alpha\in I}$ (\texttt{section}, \texttt{sectionCoeff}), the Fredholm
+orientation lines of the linearizations (C.13.2) (\texttt{fred}) and their transport along relabelling isomorphisms (\texttt{transport}).
+\texttt{regularSet} is the set of classes of stable regular $I$-thickened trajectories; \texttt{RegularPackage.dimension} is
+$\vdim M_I+\dim E_I$.
+
+\section*{2. The statements (obligations)}
+\begin{itemize}
+\item \textbf{Prop.~10.3.3 (i)} \texttt{RegularOpen}: the regular locus is open and of nonnegative virtual dimension.
+\item \textbf{Prop.~10.3.3 (ii)} \texttt{RegularLocalModel}: every regular point has an open neighbourhood $U$ inside the regular locus,
+homeomorphic to a locally Euclidean space $Y$ of dimension $\vdim M_I+\dim E_I$ on which $s_I$ is a topological submersion of fibre
+dimension $\vdim M_I$ (\texttt{AN.TopologicalSubmersionAt}, \texttt{AN.LocallyEuclideanOfDimension} of AN08), with a
+\texttt{ProjectionChart} of $s_I$ (\texttt{IsOpenChart}) --- the local model (10.3.2).
+\item \textbf{Prop.~10.3.3 (iii)} \texttt{RegularOriented}: the Fredholm lines are free of rank one over $\mathbb Z$ over the regular locus,
+and the orientation local system is trivialized by one line $L$ coherently: the trivialization is invariant under the group
+$\Gamma_I=\prod_\alpha S_{r_\alpha}$ of relabelling isomorphisms through \texttt{transport} (C.13.2).
+\item \textbf{Lemma~10.3.4 (a)} \texttt{StabilizationStatement}: for $I\subseteq J$, the footprint $U_{IJ}$ (\texttt{thickenedFootprint} of HF04)
+is open in $\overline M_J$, the $J$-regular locus over $U_{IJ}$ is the inverse image under $\psi_{IJ}$ of the $I$-regular locus,
+$s_I\circ\psi_{IJ}=\rho\circ s_J$ for the projection $\rho:E_J\to E_I$, and $\psi_{IJ}$ is a submersion on the regular part
+(local model $V\times E_{J\setminus I}\to V$).
+\item \textbf{Lemma~10.3.4 (b)} \texttt{DomainStabilization}: every stable $I$-thickened trajectory is the restriction of a stable
+$J$-thickened trajectory with vanishing new coefficients and trivial automorphism group.
+\item \textbf{(7.2.4)--(7.2.5)} \texttt{productOrientationLaw}, \texttt{faceOrientationLaw}: through the gluing/deletion identifications
+of C.13.2 the orientations of the Hamiltonian Floer flow category satisfy \texttt{FA.productOrientation} and \texttt{FA.faceOrientation}
+(sign $\operatorname{flowSign}(k,g)=(-1)^{k+g}$).
+\item \textbf{Thm.~10.3.5} \texttt{FloerAtlasStatement}: the equivariant flow category diagram $E$ of the capped orbits carries a
+$\pi$-equivariant corner atlas \texttt{FA.EquivariantCornerAtlas} (Def.~7.2.4) with a coherent orientation
+\texttt{FA.CornerAtlas.EquivariantCoherentOrientation} (Def.~7.2.6), and the corner data over $(\sigma,p,q)$ are the $I$-thickened moduli
+spaces of HF04 with their regular loci: Prop.~10.3.3 (i)--(iii) on the top stratum ($c=0$) and Lemma~10.3.4 (b) for all index sets.
+\item \textbf{Def.~10.4.1} \texttt{FloerObjectStatement}: the implicit atlas of Thm.~10.3.5 yields, through Def.~7.7.6
+(\texttt{FA.FloerTheory}, FA08), the Hamiltonian Floer object $F_H:J^H_\bullet(M)\to H^0(Ch_R)$, $R=\mathbb Q[[\pi]]$, a single object on a
+contractible parameter; the graded $\pi$-action $\Gamma$ on the generators must agree with $E$
+(\texttt{$\Gamma.gr = E.gen.gr \wedge \Gamma.a = E.gen.a$}, exactly the hypothesis of \texttt{FA.FloerTheory}).
+\end{itemize}
+
+\section*{3. Remarks for the downstream cards}
+\begin{enumerate}
+\item \textbf{HF06 / EQ \S8.7.4.} The Morse--Floer model of \S8.7.4 produces a second object.  Following the card description, \emph{no}
+canonical isomorphism between the two models is postulated in this card; any comparison is a separate obligation.
+\item \textbf{Orientation.} The identification of \texttt{fred} with the Fredholm orientations of the linearized operators goes through
+AN08 \texttt{AN.FloerOrientationIdentification}, and the transports of C.13.2 through \texttt{AN.FloerHoferGluing}; the
+$\pi$-invariance required by the description is the invariance under $\Gamma_I$ in \texttt{RegularOriented}.
+\item \textbf{Bridge to AN08.} The gluing charts of AN08 (\texttt{AN.GluingGermStatement}, \texttt{AN.ProductProjectedChart},
+\texttt{AN.RegularSetIsManifold}) are the tool to discharge \texttt{RegularLocalModel}; this is left to the implementation cards.
+\end{enumerate}
+
+\section*{4. Acceptance}
+The target examples (\texttt{flowDimension} by \texttt{rfl}; the \texttt{ProjectionChart} projection property) are restated at the end of
+\texttt{FloerAtlas.lean}.  No \texttt{sorry}, no axioms, no targets are imported.
+\end{document}
