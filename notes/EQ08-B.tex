@@ -1,0 +1,65 @@
+\section*{EQ08-B: Mixed augmented complexes and comparison zig-zag}
+\paragraph{Reference.} John Pardon, \emph{An algebraic approach to virtual fundamental
+cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+\S8.7.5, Theorem 8.7.13, equations (8.7.44)--(8.7.54), pp. 92--94
+and the matrix coefficients immediately after (8.7.54).
+The paper's actual identifier is arXiv:1309.2370v6.
+The point here is to state the constructions and compatibility as definitions
+and propositions, not to assert the localization theorem.
+
+\paragraph{Mixed chains.} For a disjoint closed partition as in EQ08-A, the
+ordinary chains on the first piece and circle-equivariant chains on the second
+piece form a two-summand direct sum, represented degreewise by a product.
+The declarations \texttt{mixedPartialRelCarrier} and
+\texttt{mixedPartialAbsCarrier} use the partial virtual chain models of
+VA and CirclePartial, with stabilizer-unit assumptions explicitly indexed by
+the circle atlas. The degree and pushforward use CircleVirtual.
+\texttt{mixedAugmentedBoundaryCarrier} and
+\texttt{mixedAugmentedRelativeCarrier} give the augmented MF chain
+carriers, using the ordinary relative quotient and an explicitly supplied
+equivariant boundary submodule. The comparison to ordinary chains is
+the sum of inclusion and transfer, recorded in
+\texttt{MixedVirtualComparisonStatement}.
+
+\paragraph{Structure maps.} The four products have output piece 0 exactly
+in the 00 case; the 01, 10, and 11 products land in piece 1.
+The face maps preserve the piece. \texttt{MixedFModuleDecomposition} records
+their chain morphisms using the flow triple API.
+\texttt{MixedFModuleProductCompat} expresses the inclusions, direct-sum
+identifications, and commutation equations with the actual F-module product
+and face maps; \texttt{MixedFModuleFaceCompat} records the degreewise face
+identity. These are conditions to verify, not assumed consequences of
+localization.
+
+\paragraph{Obstruction maps and coefficients.}
+Equation (8.7.53) sends a pair $(a,b)$ respectively to
+$a+\pi_!(b)$ and $a$. The definitions \texttt{mixedGysin},
+\texttt{mixedZero} are kept exactly as required by
+\texttt{Targets/EQ08-B.lean}. Their first- and second-summand formulas and
+the equality for zero transfer are elementary additive identities.
+\texttt{MixedObstructionFModuleMaps} records the corresponding F-module
+maps and virtual pushforward. \texttt{MixedLiftStatement} expresses
+existence of a lifted chain system in a supplied cofibrant model with
+image equal to the entire mixed chain pushforward, and normalization of
+the evaluation on supplied fundamental and equivariant representatives.
+\texttt{MixedChainCoefficientData.coeffGysin} and
+\texttt{MixedChainCoefficientData.coeffZero} evaluate the two composites;
+when the transfer vanishes their equality follows from the pointwise
+zero-transfer identity, then application of the same evaluation function.
+
+\paragraph{Descent.} The five resolutions have the arrows of (8.7.44)
+and their commutation over the base. The boundary- and horn-lifting
+conditions and the identity on degenerate edges are explicitly the
+conditions of Proposition 7.5.5 and Proposition 7.7.4 using the existing FA
+interface. \texttt{MixedOuterResolutionCondition} records the two outer
+resolution conditions, and \texttt{MixedComparisonIsos} records the five
+descents and four comparison isomorphisms with their composite cocycle.
+\texttt{MixedHorizontalCompatible} matches the horizontal comparisons
+to the descents after transporting the common projected vertex; the
+left arrows use the inverse descended isomorphism. The last proposition
+\texttt{MixedDescentComparisonStatement} requires the lifting and
+comparison conditions together, with equivalence of comparison maps in
+the homotopy category. It does not assert that arbitrary unrelated diagrams
+have isomorphic descents merely because their projections are trivial Kan
+fibrations. These are specification statements for subsequent proofs, not
+unconditional claims that the geometric construction has been proved.

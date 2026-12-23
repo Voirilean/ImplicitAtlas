@@ -452,6 +452,7 @@ import ImplicitAtlas.Specs.Full.EQ.CircleVirtual
 import ImplicitAtlas.Specs.Full.EQ.ClosedPieces
 import ImplicitAtlas.Specs.Full.EQ.FlowFaceChains
 import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
+import ImplicitAtlas.Specs.Full.EQ.MixedComplex
 import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
 import ImplicitAtlas.Specs.Full.FA.AugmentedFlow
