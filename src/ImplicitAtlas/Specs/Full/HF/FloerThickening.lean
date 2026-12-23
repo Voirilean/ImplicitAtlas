@@ -43,7 +43,7 @@ Appendix C.1 (AN).
   of (C.1.1) is `ResidualMatchesAN` (proved in `Impl/Full/HF/FloerThickening/Residual.lean`).
 * **Isomorphisms, stability, the moduli set, its topology and the section** (`ThickenedTrajectory.Iso`,
   `IsStable`, `ThickenedModuli`, `thickenedModuliTopology`, `ThickenedModuli.coeffSection`).
-* **The group action, forgetful map and open footprints** are stated as propositions
+* **The group action, forgetful map and open footprint images** are stated as propositions
   (`ThickenedActionStatement`, `RestrictionEquationStatement`, `thickenedFootprint`,
   `ThickenedForgetStatement`, `ThickenedFootprintOpenStatement`); nothing is assumed.
 
@@ -456,7 +456,7 @@ def CoeffSectionEquivariantStatement (J : Finset (FloerThickeningIndex U σ γm 
     Nonempty (ThickenedTrajectory.Twisted g a b) →
     ∀ α : J, b.coeff α = α.1.datum.obstruction.action (g α) (a.coeff α)
 
-/-! ### Forgetting thickening data and the open footprints `U_{IJ}` -/
+/-! ### Forgetting thickening data and the open footprint images `U_{IJ}` -/
 
 /-- `a` is the `I`-thickened data obtained from the `J`-thickened data `b` (`I ⊆ J`) by forgetting
 `(φ_α, e_α)` for `α ∈ J \ I`: the same trajectory and the same data for `α ∈ I`. -/
@@ -474,28 +474,125 @@ def RestrictionEquationStatement {J J' : Finset (FloerThickeningIndex U σ γm �
   ∀ {k : ℕ} (b : ThickenedTrajectory J' k) (a : ThickenedData J k),
     (∀ α : J', α.1 ∉ J → b.coeff α = 0) → ThickenedData.IsRestriction h b.toThickenedData a → a.Equation
 
-/-- The footprint `U_{IJ} ⊆ M̄_J` (Definition 9.2.4 as invoked in Definition 10.3.2): the classes of
-stable `J`-thickened trajectories with `e_α = 0` for `α ∈ J \ I` whose restriction forgetting
-`J \ I` is a stable `I`-thickened trajectory. -/
+
+/-- The domain of the forgetful map (Definition 3.1.1(vi), Definition
+9.2.4 as invoked by Definition 10.3.2): classes in the larger thickening
+with zero newly introduced coefficients and a stable restriction to J.
+This is the existing zero-coefficient restriction domain, NOT the open
+footprint U_IJ in the smaller thickening. The historical identifier is
+retained for compatibility with HF05. -/
 def thickenedFootprint {J J' : Finset (FloerThickeningIndex U σ γm γp)} (h : J ⊆ J') :
     Set (ThickenedModuli J') :=
   {x | ∃ (b : StableThickened J') (a : ThickenedTrajectory J b.1.1),
     Quot.mk _ b = x ∧ (∀ α : J', α.1 ∉ J → b.1.2.coeff α = 0) ∧ a.IsStable ∧
       ThickenedData.IsRestriction h b.1.2.toThickenedData a.toThickenedData}
 
-/-- **The forgetful map `ψ_{IJ}`** (statement): on the footprint, forgetting `J \ I` is a
-well-defined map to `M̄_I`. -/
-def ThickenedForgetStatement {J J' : Finset (FloerThickeningIndex U σ γm γp)} (h : J ⊆ J') : Prop :=
-  ∃ ψ : ↥(thickenedFootprint h) → ThickenedModuli J,
-    ∀ (b : StableThickened J') (a : ThickenedTrajectory J b.1.1) (hx : Quot.mk _ b ∈ thickenedFootprint h),
-      a.IsStable → ThickenedData.IsRestriction h b.1.2.toThickenedData a.toThickenedData →
-      ∃ (a' : StableThickened J), ψ ⟨Quot.mk _ b, hx⟩ = Quot.mk _ a' ∧ a'.1.1 = b.1.1 ∧
-        HEq a'.1.2 a
+/-- A map is the actual forgetful map if its values are the stable
+restrictions on representative trajectories, keeping all old data.
+This condition identifies the map, independently of any openness claim. -/
+def IsThickenedForgetMap {J J' : Finset (FloerThickeningIndex U σ γm γp)}
+    (h : J ⊆ J') (ψ : ↥(thickenedFootprint h) → ThickenedModuli J) : Prop :=
+  ∀ (b : StableThickened J') (a : ThickenedTrajectory J b.1.1)
+      (hx : Quot.mk _ b ∈ thickenedFootprint h),
+    a.IsStable → ThickenedData.IsRestriction h b.1.2.toThickenedData a.toThickenedData →
+    ∃ (a' : StableThickened J), ψ ⟨Quot.mk _ b, hx⟩ = Quot.mk _ a' ∧ a'.1.1 = b.1.1 ∧
+      HEq a'.1.2 a
 
-/-- **The footprints are open** (statement): `U_{IJ}` is open for the topology of `M̄_J`. -/
+/-- Existence of the geometric forgetful map on the zero-coefficient
+restriction domain. -/
+def ThickenedForgetStatement {J J' : Finset (FloerThickeningIndex U σ γm γp)} (h : J ⊆ J') : Prop :=
+  ∃ ψ : ↥(thickenedFootprint h) → ThickenedModuli J, IsThickenedForgetMap h ψ
+
+/-- The true footprint U_IJ is the image in the SMALLER thickening.
+The proof that this is the geometric open footprint is an obligation;
+the definition does not assume openness of either subset. -/
+def thickenedFootprintImage {J J' : Finset (FloerThickeningIndex U σ γm γp)}
+    (h : J ⊆ J') (ψ : ↥(thickenedFootprint h) → ThickenedModuli J) :
+    Set (ThickenedModuli J) := Set.range ψ
+
+/-- Each actual stable restriction of a representative is represented in
+the footprint image. In particular the openness condition is not attached
+to an arbitrarily chosen image unrelated to forgetting. -/
+theorem IsThickenedForgetMap.restriction_mem_image
+    {J J' : Finset (FloerThickeningIndex U σ γm γp)} {h : J ⊆ J'}
+    {ψ : ↥(thickenedFootprint h) → ThickenedModuli J}
+    (H : IsThickenedForgetMap h ψ) (b : StableThickened J')
+    (a : ThickenedTrajectory J b.1.1) (hx : Quot.mk _ b ∈ thickenedFootprint h)
+    (ha : a.IsStable) (hr : ThickenedData.IsRestriction h b.1.2.toThickenedData a.toThickenedData) :
+    ∃ a' : StableThickened J, Quot.mk _ a' ∈ thickenedFootprintImage h ψ ∧
+      a'.1.1 = b.1.1 ∧ HEq a'.1.2 a := by
+  obtain ⟨a', he, hk, hh⟩ := H b a hx ha hr
+  exact ⟨a', ⟨⟨Quot.mk _ b, hx⟩, he⟩, hk, hh⟩
+
+/-- The representative condition determines at most one forgetful map.
+Thus a different open-image map cannot be substituted for the actual
+forgetful map. -/
+theorem IsThickenedForgetMap.unique
+    {J J' : Finset (FloerThickeningIndex U σ γm γp)} {h : J ⊆ J'}
+    {ψ ψ' : ↥(thickenedFootprint h) → ThickenedModuli J}
+    (H : IsThickenedForgetMap h ψ) (H' : IsThickenedForgetMap h ψ') : ψ = ψ' := by
+  funext x
+  obtain ⟨b,a,hb,hz,ha,hr⟩ := x.property
+  have hx : Quot.mk _ b ∈ thickenedFootprint h := by rw [hb]; exact x.property
+  obtain ⟨a₁,he₁,hk₁,hh₁⟩ := H b a hx ha hr
+  obtain ⟨a₂,he₂,hk₂,hh₂⟩ := H' b a hx ha hr
+  have hs₁ : a₁.1 = (⟨b.1.1,a⟩ : AnyThickened J) := Sigma.ext hk₁ hh₁
+  have hs₂ : a₂.1 = (⟨b.1.1,a⟩ : AnyThickened J) := Sigma.ext hk₂ hh₂
+  have hs : a₁ = a₂ := Subtype.ext (hs₁.trans hs₂.symm)
+  have hx' : (⟨Quot.mk _ b,hx⟩ : ↥(thickenedFootprint h)) = x := Subtype.ext hb
+  rw [← hx', he₁, he₂, hs]
+
+/-- Definition 3.1.1(v)-(vi) and Definition 9.2.4: the image of the
+actual forgetful map is open in the topology of the SMALLER thickening.
+Existence and actual representative compatibility of that same map are
+part of the statement, so there is no vacuous claim about empty images
+or a free map. No openness is claimed for its domain in the larger space. -/
 def ThickenedFootprintOpenStatement {J J' : Finset (FloerThickeningIndex U σ γm γp)}
-    (h : J ⊆ J') (md : ThickenedMetricData J') : Prop :=
-  @IsOpen _ (thickenedModuliTopology md) (thickenedFootprint h)
+    (h : J ⊆ J') (md : ThickenedMetricData J) : Prop :=
+  ∃ ψ : ↥(thickenedFootprint h) → ThickenedModuli J,
+    IsThickenedForgetMap h ψ ∧
+      @IsOpen _ (thickenedModuliTopology md) (thickenedFootprintImage h ψ)
+
+
+/-- A consumer which has constructed a genuine forgetful map may use the
+open-image statement for that very map, by uniqueness. -/
+theorem ThickenedFootprintOpenStatement.open_image
+    {J J' : Finset (FloerThickeningIndex U σ γm γp)} {h : J ⊆ J'}
+    {md : ThickenedMetricData J}
+    (H : ThickenedFootprintOpenStatement h md)
+    {ψ : ↥(thickenedFootprint h) → ThickenedModuli J}
+    (Hψ : IsThickenedForgetMap h ψ) :
+    @IsOpen _ (thickenedModuliTopology md) (thickenedFootprintImage h ψ) := by
+  obtain ⟨ψ', Hψ', hop⟩ := H
+  rw [Hψ.unique Hψ']
+  exact hop
+
+/-- The simplest nonzero complementary-obstruction projection has an open
+forgetful image and a non-open zero fibre. This regression distinguishes the
+two topological spaces in the footprint axiom. -/
+example :
+    let D : Set (ℝ × ℝ) := {x | x.2 = 0}
+    let ψ : ↥D → ℝ := fun x => x.val.1
+    IsOpen (Set.range ψ) ∧ ¬ IsOpen D := by
+  dsimp only
+  let D : Set (ℝ × ℝ) := {x | x.2 = 0}
+  let ψ : ↥D → ℝ := fun x => x.val.1
+  change IsOpen (Set.range ψ) ∧ ¬ IsOpen D
+  have hsurj : Function.Surjective ψ := fun x => ⟨⟨(x,0), rfl⟩, rfl⟩
+  refine ⟨?_, ?_⟩
+  · rw [Set.range_eq_univ.mpr hsurj]
+    exact isOpen_univ
+  · intro h
+    have hp := h.preimage (continuous_const.prod_mk continuous_id :
+      Continuous (fun y : ℝ => ((0 : ℝ), y)))
+    have he : (fun y : ℝ => ((0 : ℝ), y)) ⁻¹' D = ({0} : Set ℝ) := by ext y; rfl
+    rw [he] at hp
+    obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hp 0 (by simp)
+    have hmem : r / 2 ∈ Metric.ball (0 : ℝ) r := by
+      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (by positivity)]
+      linarith
+    have hz : r / 2 = 0 := hball hmem
+    linarith
 
 /-! ### Comparison with the local equation (C.1.1) -/
 

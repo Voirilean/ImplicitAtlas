@@ -1,0 +1,37 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\title{Maintenance FIX\_HF04\_FOOTPRINT: the domain and the image of the forgetful map}
+\author{Voirilean, Implicit Atlas}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Source and scope}
+Pardon, \emph{On the chain-level homotopy type of a Hamiltonian Floer homology}, arXiv:1309.2370v6, Definition 3.1.1(v)--(vi), compatibility axiom (v) (pp.~31--32), Definition 9.2.4 (p.~97), Definition 10.3.2 and (10.3.2) (p.~105), and the analogous (10.6.1) (p.~109). This user-authorized maintenance changes only the footprint section of \texttt{FloerThickening.lean} and this note. The old HF04 locked target is unchanged. This card does not change the analytic or off-shell trajectory model.
+
+\section*{The two spaces}
+For $I\subset J$ the paper writes the footprint $U_{IJ}\subset X_I$ as an open subset of the \emph{smaller} thickening. The forgetful map has domain
+\[
+ D_{IJ}=(s_{J\setminus I}|_{X_J})^{-1}(0)
+ \quad\text{and}\quad \psi_{IJ}:D_{IJ}\longrightarrow U_{IJ}.
+\]
+Definition 9.2.4 defines the image by the transverse intersection and fibre-identification conditions for the added divisors. The paper identifies $D_{IJ}/\Gamma_{J\setminus I}$ with $U_{IJ}$, using precisely the extra marked data, and the resulting footprint in $X_I$ is open. Its Floer definition invokes the same construction.
+
+The previous \texttt{thickenedFootprint} meant the domain, namely stable representatives whose new coefficients vanish and that have a stable restriction, but called it $U_{IJ}$. The previous \texttt{ThickenedFootprintOpenStatement} incorrectly required this set to be open in the ambient larger thickening. The local model of (10.3.2) demonstrates why that assertion fails whenever there is a nonzero new obstruction direction near a regular overlap.
+
+\section*{Repair and exact binding}
+The existing \texttt{thickenedFootprint} set is kept unchanged (historical name for compatibility with HF05); its documentation now clearly identifies it as the zero-coefficient restriction domain in $X_J$. The new \texttt{IsThickenedForgetMap} predicate extracts the existing representative condition: if a stable representative $b$ has a stable actual restriction $a$, the map must take the class of $b$ to a class represented by that restriction. \texttt{ThickenedForgetStatement} still requires existence of that actual map. \texttt{thickenedFootprintImage} is its range in $X_I$.
+
+The corrected \texttt{ThickenedFootprintOpenStatement} requires a map with the actual representative condition and the openness of that very map's image, using \texttt{ThickenedMetricData} of the \emph{smaller} index set. This is not an assertion about an arbitrary subset or map. \texttt{IsThickenedForgetMap.restriction\_mem\_image} proves that an actual restriction is represented in the image; \texttt{IsThickenedForgetMap.unique} proves that the representative condition determines the map uniquely, via equality of dependent trajectory representatives. \texttt{ThickenedFootprintOpenStatement.open\_image} translates the existential open-image contract to any genuine forgetful map a consumer has constructed. These proved facts are bookkeeping, not proofs of the analytic openness theorem.
+
+It remains a geometric obligation to construct the forgetful map, identify the whole new-coefficient zero fibre with the existing domain, verify invariance under the covering groups, identify the quotient with the open image, and prove that image open by the actual geometry. In particular requiring existence of a stable restriction in the current domain has not been removed, and equality with the whole zero fibre is not assumed. HF05's already repaired specification imposes the zero-fibre equality, continuity and the complementary projection around regular overlaps. No HF05 file or any other card is edited here.
+
+\section*{Machine-checkable counterexample and regression}
+Take $X_I=\mathbb{R}$ and $X_J=\mathbb{R}\times\mathbb{R}$, the new coefficient $s_{J\setminus I}(x,y)=y$. This is the basic local projection model. Its zero fibre $D=\{(x,0)\}$ has a surjective forgetful map $\psi:D\to\mathbb{R}$ sending $(x,0)$ to $x$. Its image is all of $\mathbb{R}$, hence open, but $D$ is not open in $X_J$. The Lean example in the repaired file constructs the surjectivity witness and disproves ambient openness by pulling back along $t\mapsto(0,t)$: an open neighbourhood of zero in $\mathbb{R}$ contains a strictly positive point, so $\{0\}$ is not open. This single example demonstrates simultaneously the required image-open property and the failure of the former domain-open property.
+
+\section*{Independent remaining issue}
+The current \texttt{ThickenedData.traj} uses an already unperturbed-equation-solving HF03 object, and the HF05 \texttt{vary} field uses objects satisfying the thickened equation. Def.~10.3.2 and Appendix C require an off-shell smooth building and its residual before the equations are imposed. Those separate, wider repairs are recorded in the prior HF05 maintenance note and are deliberately outside this card. The present footprint correction must not be read as proving those physical or analytic constructions.
+
+\end{document}
+
