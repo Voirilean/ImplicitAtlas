@@ -1,0 +1,29 @@
+\section*{PR\_ANALYSIS\_EL2-DET-COMPACT: compact perturbations along a straight line}
+
+\textbf{Statement.} Let $W,Y$ be real Banach spaces, $A,B\colon W\to Y$ bounded, $A$ Fredholm
+(closed range, finite-dimensional kernel and cokernel) and $B-A$ compact. Then
+$A+t(B-A)$ is Fredholm for every $t\in[0,1]$. No statement about the index is made.
+Lean: \texttt{Compact.compactAnalysis}, via \texttt{fredholm\_add\_compact} ($A+K$, $K$ compact).
+
+\textbf{Parametrix} (\texttt{parametrix}). Let $N=\ker A$ with continuous projection
+$f\colon W\to N$ and $M=\ker f$; let $C$ be an algebraic complement of the range of $A$, which is
+finite dimensional. The map $M\times C\to Y$, $(m,c)\mapsto Am+c$, is a continuous linear
+bijection of Banach spaces, hence an isomorphism. Writing its inverse as $(Q,\kappa)$ gives
+$AQ+\kappa=1_Y$ and $QA+p=1_W$ with $p=\iota_N f$; both $p$ and $\kappa$ have finite rank.
+
+\textbf{Sequential principle.} For $T=A+K$, a bounded sequence $x_n$ with $Tx_n$ convergent has
+a convergent subsequence: pass to a subsequence with $Kx_n$ and $px_n$ convergent and use
+$x_n=Q(Tx_n-Kx_n)+px_n$.
+
+\textbf{Kernel.} The principle makes the closed unit ball of $\ker T$ sequentially compact, so
+$\ker T$ is finite dimensional (Riesz).
+
+\textbf{Range.} Take a closed complement $M'$ of $\ker T$. If $T$ were not bounded below on $M'$
+there would be unit vectors $u_n\in M'$ with $Tu_n\to0$; a subsequential limit $a$ lies in
+$M'\cap\ker T=0$ and has norm one. Hence $T|_{M'}$ is antilipschitz and its range, which is the
+range of $T$, is closed.
+
+\textbf{Cokernel.} Put $Z=Y/\operatorname{ran}T$. If $\dim Z=\infty$, choose a bounded sequence
+$z_n\in Z$ with $\|z_n-z_m\|\ge1$ and bounded lifts $y_n$. From $y=AQy+\kappa y$ and
+$[Aw]=-[Kw]$ one gets $z_n=[\kappa y_n-KQy_n]$. Both terms converge along a subsequence,
+contradicting the separation.
