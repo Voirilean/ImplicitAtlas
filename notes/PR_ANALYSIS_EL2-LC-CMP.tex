@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-LC-CMP: the Arzel\`a--Ascoli step of Pardon (B.1.7)}
+
+\paragraph{Note for reviewers.}
+The card says that the definition \texttt{CompactLimit} is given in the typecheck stub of the
+card split. That stub is discarded after the split and could not be read (the file did not exist in
+the session workspace). The definition was rebuilt from the card description and from the way the
+downstream card PR\_ANALYSIS\_EL2-LC-AE calls \texttt{compactLimit}. Please compare it with the card.
+
+\paragraph{Statement.}
+All declarations are in \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.LocalChart.Compact}.
+\texttt{CompactLimit V l} says: if $V\subset\mathbb R^2$ is open with compact closure, $(u_n)$ are
+smooth functions on $\mathbb R^2$, $\alpha>0$, and for all $n$, $j\le l$ and $x,y\in\overline V$
+\[
+\|D^ju_n(x)\|\le C,\qquad \|D^ju_n(x)-D^ju_n(y)\|\le C\|x-y\|^{\alpha},
+\]
+then there are a strictly increasing $\varphi$ and $F\in C^l(V)$ with $D^ju_{\varphi(n)}\to D^jF$
+uniformly on $V$ for every $j\le l$. It is proved by \texttt{compactLimit}; the locked target is
+\texttt{verify\_PR\_ANALYSIS\_EL2\_LC\_Compact}. Convergence and regularity are asserted on $V$ only.
+
+\paragraph{Proof.}
+Put $J(x)=(D^0u(x),\dots,D^lu(x))$. The maps $J_n$ on the compact set $\overline V$ take values in
+a finite dimensional space, are uniformly bounded and uniformly H\"older, hence equicontinuous.
+By Arzel\`a--Ascoli a subsequence converges uniformly to $G=(G_0,\dots,G_l)$; one subsequence serves
+all orders, so no diagonal argument is needed. For $j<l$ the derivatives of $D^ju_{\varphi(n)}$ are
+the curried $D^{j+1}u_{\varphi(n)}$, which converge uniformly on $V$. By the theorem on uniform
+limits of derivatives, $G_j$ is differentiable on $V$ with derivative the curried $G_{j+1}$.
+Induction gives $D^jG_0=G_j$ on $V$ for $j\le l$, and continuity of the $G_j$ gives $G_0\in C^l(V)$.
+
+\paragraph{Reference.}
+J. Pardon, arXiv:1309.2370v6, Appendix B.1, formula (B.1.7); the compactness argument is the
+classical one, see L. C. Evans, Partial Differential Equations, \S5.6.3.
+\end{document}
