@@ -1,0 +1,52 @@
+\section*{PRC02A1-DIFF-HODGE: representing a real \v Cech $1$-cocycle by a holomorphic $1$-form}
+
+\subsection*{Statement}
+Let $M$ be a compact Hausdorff Riemann surface (not assumed connected, possibly empty) and
+$(U_i, b_{ij})$ a locally constant real \v Cech $1$-cocycle. There are a holomorphic $1$-form $q$
+(an element of \texttt{diffSpace M 1 0}) and real functions $G_i$ on $U_i$ such that near every point
+of $U_i$ the function $G_i$ is the real part of a holomorphic primitive of $q$, and
+$G_i-G_j=b_{ij}$ on $U_i\cap U_j$.
+Lean: \texttt{ImplicitAtlas.Full.DM.Impl.HodgeRep.holomorphicRepresentative}.
+
+\subsection*{Method}
+This is Weyl's method of orthogonal projection (Forster, \emph{Lectures on Riemann Surfaces}, \S19,
+harmonic differential forms). No Dirichlet problem and no de Rham or Dolbeault theory is used.
+
+\paragraph{1. Smooth primitives.}
+Choose a finite family of coordinate discs $D_j$ (radius $r_j$ in a chart $x_j$) covering $M$ whose
+doubled discs lie in a member $U_{\tau j}$ of the cover, and a subordinate smooth partition of unity
+$\rho_j$. Put $g_i=\sum_j\rho_j\, b_{i\tau j}$. The cocycle identity gives $g_i-g_k=b_{ik}$, and
+$g_i$ is smooth on $U_i$ (\texttt{exists\_primitives}). Since the $b_{ik}$ are locally constant,
+the differentials $dg_i$ agree and define a global $1$-form $\alpha$.
+
+\paragraph{2. Projection.}
+In the Hilbert space $\bigoplus_j L^2(Q_j;\mathbb C)$, where the $Q_j$ are the chart images of a
+measurable partition of $M$ subordinate to the discs, the Dirichlet pairing of continuous $1$-forms
+is chart independent. Let $\beta$ be the orthogonal projection of $\alpha$ onto the closure of
+$\{dw : w\in C^\infty(M,\mathbb R)\}$ and $u_n$ smooth with $du_n\to\beta$.
+
+\paragraph{3. Regularity on a disc.}
+On the disc of radius $2r_j$ put $k_n=g_{\tau j}-u_n$. The gradients $\nabla k_n$ are Cauchy in
+$L^2$ (the energy of a chart disc is bounded by the global norm), $k_n$ minus its average is Cauchy
+in $L^2$ by the Poincar\'e inequality on the disc, and $\int\nabla k_n\cdot\nabla\varphi\to0$ for
+test functions $\varphi$, because $\alpha-\beta$ is orthogonal to exact forms. Weyl's lemma
+(\texttt{planar\_regularity}, built on \texttt{weylHolomorphic}) gives a holomorphic $P_j$ on the disc
+of radius $3r_j/2$ and constants $c_{n,j}$ with
+$u_n-c_{n,j}\to F_j:=g_{\tau j}-\operatorname{Re}P_j$ in $L^2$ of the disc of radius $r_j$.
+
+\paragraph{4. Gluing the constants.}
+On a small disc inside $D_i\cap D_j$ (bounded change of variables) the constants $c_{n,j}-c_{n,i}$
+converge to $F_i-F_j$ (\texttt{tendsto\_const\_of\_sq}). Call $i\sim j$ if $c_{n,i}-c_{n,j}$
+converges; fix a representative $\bar\imath$ of each class and put $e_i=\lim(c_{n,i}-c_{n,\bar\imath})$.
+Then $\varphi=F_j+e_j$ on $D_j$ is a well defined function on $M$ with $du$-limit $\beta$ locally.
+Connectedness of $M$ is not needed.
+
+\paragraph{5. The form.}
+Set $G_i=g_i-\varphi$. Then $G_i-G_j=b_{ij}$, and on $U_i\cap D_j$
+\[
+ G_i=\operatorname{Re}P_j+b_{i\tau j}-e_j
+\]
+with $b_{i\tau j}$ locally constant. Thus each $G_i$ is locally the real part of a holomorphic
+function $H$, and $q(y)=\overline{\nabla G_{\iota(y)}(y)}$ in the preferred chart at $y$ is the
+derivative of $H$ in that chart (\texttt{representative\_of\_family}); the chart rule for the gradient
+gives the transformation law of a $1$-form.
