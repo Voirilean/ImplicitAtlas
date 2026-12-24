@@ -1,0 +1,47 @@
+% PR_DR_MODELS: acceptance node for the derived models
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_DR\_MODELS: K-projective models, derived Hom, change of coefficients}
+
+\paragraph{Sources.}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370: proof of Lemma A.9.12 and (A.9.17), \S5.4 with
+Remark 5.4.1 and (5.4.1)--(5.4.2), Definitions 4.2.7 and 5.4.2.  K-projective resolutions are
+those of N.~Spaltenstein, \emph{Resolutions of unbounded complexes}, Compositio Math.\ 65 (1988).
+
+\paragraph{Statement.}
+Let $R$ be a commutative ring.  A cochain complex $P$ of $R$-modules is \emph{K-projective} if
+every chain map from $P$ to an acyclic complex is null-homotopic.  A \emph{model} of $C$ is a
+K-projective complex with a quasi-isomorphism to $C$, and for a model $P$ of $C$ one sets
+$R\mathrm{Hom}(C,D):=\mathrm{Hom}_{K(R)}(P,D)$.  The target
+\texttt{verify\_pr\_dr\_models} asserts:
+\begin{enumerate}
+\item (fields only, Remark 5.4.1) for every field $K$, model $P$ of a complex $C$, module $M$
+and degree $d$, the projection from the derived dual to the dual of cohomology is bijective;
+\item (\texttt{resolutionStatements}) shifts preserve K-projectivity and quasi-isomorphisms and
+are fully faithful on $K(R)$; K-projectivity may equivalently be tested against all shifts of
+acyclic complexes; every complex has a model; a K-projective complex lifts uniquely up to
+homotopy along quasi-isomorphisms; models are unique up to a unique isomorphism in $K(R)$;
+derived composites exist uniquely and are compatible with chain maps, quasi-isomorphisms
+becoming invertible; bounded-above complexes of projectives are K-projective, as are complexes
+with a well-ordered continuous filtration with split steps and bounded-above free quotients
+(index types in the lowest universe);
+\item (\texttt{DerivedHomStatements}) independence of the model, naturality in shifts, chain
+representatives of dual classes together with their homotopy relation, naturality of the dual
+projection, and the comparison (5.4.1) for bounded-above free first arguments;
+\item for every commutative $R$-algebra $S$: the two statements on extension of scalars
+(Definitions 4.2.7 and 5.4.2) and compatibility of dual cycles and boundaries with base change.
+\end{enumerate}
+
+\paragraph{Proof.}
+The theorem is \texttt{ImplicitAtlas.Full.XP.derived\_models\_proved} in the module
+\texttt{DerivedModels/Proof.lean}, assembled in the card PR\_DRM\_ASSEMBLY from the sibling
+modules \texttt{Shifts}, \texttt{Existence}, \texttt{KProjective}, \texttt{Bounded},
+\texttt{Filtration}, \texttt{HomIndependence}, \texttt{Dual}, \texttt{Pairing} and
+\texttt{Scalars}, together with \texttt{DR.pushforwardExtension} and
+\texttt{DR.relativeScalars\_proof}.  Existence of models and the comparison of derived
+morphisms are conclusions of those modules, not hypotheses.  The mathematical arguments are
+recorded in the notes of the respective cards (\texttt{notes/PR\_DRM\_*.tex}).  This card adds
+no declarations; it verifies the locked target against the assembled theorem.
+\end{document}
