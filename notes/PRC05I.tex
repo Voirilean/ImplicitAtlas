@@ -1,0 +1,28 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRC05I: a pointed curve is recovered from its stabilization and the last mark}
+Source: J.~Pardon, arXiv:1309.2370, Definition 9.1.1 (universal curve $C_{g,n}\to\overline M_{g,n}$);
+F.~Knudsen, \emph{The projectivity of the moduli space of stable curves II}, Math.\ Scand.\ 52
+(1983), Proposition 2.1.
+
+Let $A$ be a stable $(g,n+1)$-curve, $T$ its stabilization after forgetting $p_{n+1}$ and
+$x\in T$ the image of $p_{n+1}$.
+
+\paragraph{Which case.} If $A$ without $p_{n+1}$ is stable, $T$ is that curve and $x$ is neither a
+node nor a mark. Otherwise the component $E$ carrying $p_{n+1}$ is contracted; stable curves have
+no unstable component (PRC05W-REDUCE-STABLE), so $E$ has genus $0$ and exactly three special
+points, $p_{n+1}$ and $z_1,z_2$, and $E$ has no self-node. Hence $x$ is a node (both $z_i$ are
+branches) or a mark (one $z_i$ is an old mark). So $x$ decides the case.
+
+\paragraph{Gluing.} Given $k\colon T\cong T'$ with $kx=x'$: in the stable case $k$ is the
+isomorphism. Otherwise the special points $z_i$, $z_i'$ correspond (a mark to the same mark, a
+branch to the branch over the point attached to the corresponding surviving branch). By
+uniformization (PRC05I-U) and three-point transitivity of M\"obius transformations there is
+$\varphi\colon E\cong E'$ matching $p_{n+1}$ and the $z_i$. Gluing $\varphi$ on $E$ with $k$ on
+the other components respects the node identifications and marks.
+
+\paragraph{Lean.} \texttt{pointedImageInjective} in
+\texttt{ImplicitAtlas.Full.DM.Impl.UniversalProjection}; main steps \texttt{sphere\_normalize},
+\texttt{three\_points}, \texttt{exists\_bubble}, \texttt{Bubble.pt\_special}, \texttt{glue}.
+\end{document}
