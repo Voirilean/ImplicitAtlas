@@ -1,0 +1,30 @@
+\section*{The derivative of the augmented zero equation}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, Appendix B.1, pp.~137--138,
+uses the implicit function theorem in (B.1.7) to obtain the moving
+intersection points. In surface and normal coordinates the intersection
+condition is a zero equation \(F(b,y)=0\). Transversality gives surjectivity
+of its derivative in the surface direction. This card verifies the
+invertibility of the linearization used in that implicit function step.
+
+Write \(D=dF_{(w,z)}\), \(A x=D(x,0)\), and \(B y=D(0,y)\).
+The derivative of \(y\mapsto(w,y)\) is \(y'\mapsto(0,y')\), so the
+chain rule identifies \(B\) with \(d(F(w,\cdot))_z\). Its domain and
+codomain both have real dimension two. Surjectivity thus makes \(B\)
+bijective, and finite dimensionality gives a continuous linear inverse.
+
+The differential of \((b,y)\mapsto(b,F(b,y))\) and its inverse are
+\[
+  L(x,y)=(x,Ax+By),
+  \qquad L^{-1}(x,v)=(x,B^{-1}(v-Ax)).
+\]
+The inverse is continuous and linear by composition with the coordinate
+projections and subtraction. In one composition the second coordinate
+reduces to \(B^{-1}(By)=y\), and in the other it reduces to
+\(Ax+(v-Ax)=v\).
+
+The Lean declaration \verb|augmentedHasFDerivAtEquiv| in the
+\verb|MovingIntersectionIFT.AugmentedDerivative| module constructs this
+continuous linear equivalence. The locked target is
+\verb|verify_PRA01_IF_ZERO_DERIV|.
