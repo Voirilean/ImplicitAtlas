@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{ctex,amsmath,amssymb,url}
+\title{PR\_ANALYSIS\_EL2-LC-MOL：磨光逼近子}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{对应论文}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, (B.1.7)：$W^{k,p}\hookrightarrow C^\ell$
+证明的第一步（Friedrichs 磨光）。标准参考：Evans, App.~C.4--C.5。
+
+\section*{声明}
+\begin{itemize}
+\item 定义 \path{MollifiedApproximants}
+\item 定理 \path{mollifiedApproximants}
+\end{itemize}
+均位于模块 \path{LocalChart/Mollified/Basic.lean}。目标为
+\path{Targets.PR_ANALYSIS_EL2-LC-MOL}。
+
+\section*{陈述}
+设 $U$ 开，$W$ 开且 $\overline W$ 是 $U$ 中紧集，$1<p<\infty$，$f$ 在 $U$ 上有直到 $k$ 阶、
+属于 $L^p(U)$ 的弱 jet $G$。记 $f_\varepsilon$ 为主线的磨光 \path{mollify U ε f}。
+存在 $\varepsilon_0>0$，对一切 $\varepsilon\in(0,\varepsilon_0)$：
+\begin{enumerate}
+\item $f_\varepsilon$ 光滑；
+\item 对 $|\alpha|\le k$、$x\in W$，$D^\alpha f_\varepsilon(x)=(G_\alpha)_\varepsilon(x)$；
+\item $\|D^\alpha f_\varepsilon\|_{L^p(W)}\le\|G_\alpha\|_{L^p(U)}$；
+\item $\sum_{|\alpha|\le k}\int_W|D^\alpha f_\varepsilon|^p\le
+      \sum_{|\alpha|\le k}\int_U|G_\alpha|^p$。
+\end{enumerate}
+
+\section*{证明}
+$(0,0)$ 阶给出 $f=G_{(0,0)}$ 在 $U$ 上几乎处处成立，而 $G_{(0,0)}\in L^p(U)$ 局部可积。
+磨光只在 $U$ 内的紧集上积分，故 $f_\varepsilon=(G_{(0,0)})_\varepsilon$，由此得光滑性
+（\path{mollify_contDiff}）。第 2 条是 \path{mollify_chartWeakJet}。第 3 条：在开集 $W$
+上用第 2 条替换，再放大积分区域到全平面，用卷积的 $L^p$ 压缩
+\path{mollify_eLpNorm_le}。第 4 条把每一项写成 $L^p$ 范数的 $p$ 次幂后逐项比较。
+
+\section*{范围}
+本卡不含 $\varepsilon\to0$ 的收敛；该结论由主线 \path{mollify_tendsto_eLpNorm} 提供，
+供下游 LC-AE 使用。
+
+\section*{定义来源（请验收者核对）}
+拆分 67b69ff8 的原桩读不到（\path{Mollified/Basic.lean} 返回 404，编译 job 5e40f4d0 报
+bad import）。定义 \path{MollifiedApproximants} 按卡片描述的路线与下游 LC-AE 卡的用法重建。
+\end{document}

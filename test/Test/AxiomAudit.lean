@@ -446,6 +446,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-COMPAT-INJECTIVE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-COMPAT-PROJ-OPEN"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-INT"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-LC-MOL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SA-GEO"] },
     { module := voirileanMkName ["Targets", "PR_DRM_ASSEMBLY"] },
     { module := voirileanMkName ["Targets", "PR_DRM_BOUNDED"] },
