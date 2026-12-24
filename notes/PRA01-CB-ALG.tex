@@ -1,0 +1,36 @@
+\section*{Local weak jet algebra (PRA01-CB-ALG)}
+
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+Appendix B.1, uses \(W^{k,p}\) in the Banach manifold (B.1.6) and takes
+\(1<p<\infty\). Appendix B.4 uses Sobolev norms on the normalization
+and in cylindrical coordinates. This card establishes the local
+algebra of the real coefficient jets underlying these constructions.
+
+Write \(\mu_U=\mathrm{vol}\!\restriction_U\). For a direction \(v\) and
+a smooth test function \(\phi\) compactly supported in \(U\), the
+function \(D_v\phi(x)=D\phi(x)[v]\) is smooth. Its closed support lies
+in that of \(\phi\), since \(D\phi\) vanishes wherever \(\phi\) vanishes
+on a neighborhood. Thus a locally integrable coefficient multiplied by
+either test function is integrable against \(\mu_U\) on an open chart:
+restrict to the compact support, multiply by a continuous factor,
+and extend the product by zero outside the support. This justifies
+splitting both integrals in the weak identity
+\[
+  \int_U f\,D_v\phi = -\int_U F\,\phi
+\]
+for sums of weak derivative pairs. For a real scalar, pull the scalar
+out of both integrals. The zero pair satisfies the identity directly.
+
+Iterate these facts by induction on the list of directions. The empty
+list uses equality \(\mu_U\)-almost everywhere. At a nonempty list,
+add or scale the intermediate witnesses and apply the first-order
+identity to those witnesses. Replacing the input representative uses
+transitivity at the empty list and keeps each intermediate witness.
+For each multi-index \(a+b\le k\), combine the word relation with
+closure of \(L^p(\mu_U)\) under the corresponding operation.
+
+The locked target \verb|PRA01-CB-ALG| checks the declarations
+\verb|zeroJet|, \verb|addJet|, \verb|smulJet|, and \verb|congrJet|
+in the implementation module
+\verb|ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.JetAlgebra|.

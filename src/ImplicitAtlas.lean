@@ -53,6 +53,7 @@ import ImplicitAtlas.Impl.Full.EL.FredholmSquare.Witnesses
 import ImplicitAtlas.Impl.Full.EL.LinearizedPerturbation.Reduction
 import ImplicitAtlas.Impl.Full.EL.NormalizedElliptic.NodalSubspace
 import ImplicitAtlas.Impl.Full.EL.SobolevBundle.Witnesses
+import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.JetAlgebra
 import ImplicitAtlas.Impl.Full.EL.WeakDerivatives.Uniqueness
 import ImplicitAtlas.Impl.Full.EL.WeightedInclusion.Compatibility
 import ImplicitAtlas.Impl.Full.EQ.BorelDress.Basic
