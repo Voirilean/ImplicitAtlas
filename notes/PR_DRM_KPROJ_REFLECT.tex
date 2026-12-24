@@ -1,0 +1,36 @@
+% PR_DRM_KPROJ_REFLECT: composing with a quasi-isomorphism reflects null-homotopy.
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\begin{document}
+
+\begin{theorem}
+Let $P$ be K-projective, $s\colon Q\to C$ a quasi-isomorphism and $g\colon P\to Q$ a chain map.
+If $sg$ is null-homotopic then $g$ is null-homotopic.
+\end{theorem}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, Lemma A.9.12 (p.~135), which cites Spaltenstein's K-projective
+resolutions.  This is the injectivity of $\mathrm{Hom}_K(P,Q)\to\mathrm{Hom}_K(P,C)$.
+
+Lean: \texttt{ImplicitAtlas.Full.DR.KProjective.reflect\_null\_chain} in
+\texttt{Impl/Full/XP/TerminalAlgebra/DerivedModels/KProjective/ConeReflect.lean}.
+
+\paragraph{Proof.}
+Write $s g^m = d_C k^m + k^{m+1} d_P$.  With $(\mathrm{cone}\,s)^m = Q^{m+1}\times C^m$ and
+$d(a,b)=(-d_Qa,\;sa+d_Cb)$, and $P[1]^m=P^{m+1}$ with differential $-d_P$, the maps
+\[
+\varphi^m = (g^{m+1},\,-k^{m+1})\colon P[1]^m\to(\mathrm{cone}\,s)^m
+\]
+form a chain map.  Shifting $P$ (not the cone) keeps all degrees literally equal.  The cone is
+acyclic because $s$ is a quasi-isomorphism and $P[1]$ is K-projective, so
+$\varphi = dH + Hd$.  The first component of this identity reads
+$g[1] = d_{Q[1]}(\mathrm{pr}_1H) + (\mathrm{pr}_1H)\,d_{P[1]}$, so $g[1]$ is null-homotopic.
+The shift is fully faithful on $K(R)$, hence $g$ is null-homotopic.
+
+\paragraph{Interfaces used.}
+\texttt{HA.cone}, \texttt{HA.cone\_d\_pair}, \texttt{HA.cone\_acyclic\_proof},
+\texttt{HA.acyclicAt\_iff\_zero}, \texttt{DR.Shifts.shiftKProjective},
+\texttt{DR.Shifts.shiftKHom}.
+
+\end{document}
