@@ -1,0 +1,157 @@
+% Notes for card implicit-atlas:PR_DRM_KPROJ
+% Pardon A.9.12 · K-projective ⇒ Hom_K(P,−) preserves quasi-isomorphisms;
+% model comparison, derived composition and functoriality.
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\newcommand{\KHom}{\operatorname{Hom}_{K(R)}}
+\newcommand{\DHom}{\mathbf{R}\!\operatorname{Hom}_{D(R)}}
+\title{PR\_DRM\_KPROJ: K-projective models compute derived morphisms\\
+  (Pardon, Lemma A.9.12)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target and deliverables}
+
+\begin{itemize}
+  \item Locked target: \texttt{src/Targets/PR\_DRM\_KPROJ.lean},
+    \texttt{ImplicitAtlas.Full.DR.KProjective.verify\_pr\_drm\_kproj}:
+    for every commutative ring $R$,
+    \[
+      \texttt{KProjectiveQuasiIsoStatement }R\;\wedge\;
+      \texttt{ModelComparisonStatement }R\;\wedge\;
+      \texttt{DerivedCompositionStatement }R\;\wedge\;
+      \texttt{DerivedFunctorialityStatement }R .
+    \]
+  \item Entry point (owned): \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DerivedModels/KProjective/Result.lean},
+    exporting \texttt{ImplicitAtlas.Full.DR.KProjective.kproj\_main} (namespace
+    \texttt{ImplicitAtlas.Full.DR.KProjective}) together with the four constituent theorems
+    \texttt{kProjectiveQuasiIsoStatement}, \texttt{modelComparisonStatement},
+    \texttt{derivedCompositionStatement}, \texttt{derivedFunctorialityStatement} and the
+    auxiliary lifting lemmas \texttt{comp\_quasiIso\_surjective},
+    \texttt{comp\_quasiIso\_injective}, \texttt{comp\_quasiIso\_unique}.
+  \item The two sibling cards PR\_DRM\_KPROJ\_LIFT and PR\_DRM\_KPROJ\_REFLECT (already on the main line,
+    files \texttt{KProjective/ConeLift.lean} and \texttt{KProjective/ConeReflect.lean}) are the only
+    K-projectivity input; this card is their sink and does not touch their files.
+\end{itemize}
+
+\section{Source in the literature}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Appendix A.9, proof of \textbf{Lemma A.9.12}
+(pp.~133--135), following Spaltenstein~\cite{Spa88}; and \S5.4, (5.4.1)--(5.4.2) (p.~46).
+
+Pardon computes $\DHom(C,D):=\KHom(P,D)$ ``using a K-projective resolution of the first argument
+(see Spaltenstein), where a complex $P^\bullet$ is called K-projective iff $\operatorname{Hom}^\bullet(P^\bullet,M^\bullet)$
+is acyclic for every acyclic $M^\bullet$''.  The content of Lemma A.9.12 that is formalised here is
+exactly the sentence that this computation is independent of the chosen resolution, and that
+composition and functoriality in $D(R)$ are well defined.  The cone comparison underlying it is
+Spaltenstein's: for a K-projective $P$ and a quasi-isomorphism $s:Q\to C$,
+\[
+  \KHom(P,Q)\xrightarrow{\;-\circ s\;}\KHom(P,C)
+\]
+is a bijection.
+
+\section{Interfaces reused}
+
+\begin{itemize}
+  \item Spec contract \texttt{ImplicitAtlas.Specs.Full.DR.ProjectiveModels}: \texttt{Cochains},
+    \texttt{nullChain}, \texttt{Homotopic}, \texttt{KHom} (\texttt{Quotient} of chain maps by chain
+    homotopy), \texttt{KHom.mk}, \texttt{KHom.comp}, \texttt{isKProjective}, \texttt{Model},
+    \texttt{derivedHom}, \texttt{derivedOfMap}, \texttt{IsDerivedComposite}, \texttt{ModelTransport},
+    and the four \texttt{Statement}s.
+  \item \texttt{HA.isQuasiIso} (\texttt{Specs/Full/HA/GradedCoefficients.lean}): $u$ is a
+    quasi-isomorphism iff $\operatorname{homologyMap}(u,q)$ is bijective in every degree $q$; this
+    is literally the field \texttt{Model.quasi}, so \texttt{P.quasi : HA.isQuasiIso P.toComplex}.
+  \item PR\_DRM\_KPROJ\_LIFT, \texttt{KProjective.ConeLift}:
+    \texttt{lift\_chain\_map (hP : isKProjective P) (s : Q ⟶ C) (hs : HA.isQuasiIso s) (f : P ⟶ C) :
+    ∃ g : P ⟶ Q, Homotopic (g ≫ s) f}.
+  \item PR\_DRM\_KPROJ\_REFLECT, \texttt{KProjective.ConeReflect}:
+    \texttt{reflect\_null\_chain (hP : isKProjective P) (s : Q ⟶ C) (hs : HA.isQuasiIso s) (g : P ⟶ Q) :
+    nullChain (g ≫ s) → nullChain g}.
+  \item \texttt{Impl/Full/DR/ProjectiveModels/Basic}: \texttt{KHom.comp\_mk}, \texttt{KHom.mk\_eq\_mk},
+    \texttt{KHom.exists\_rep}, \texttt{KHom.id\_comp}, \texttt{KHom.comp\_id}, \texttt{KHom.comp\_assoc}.
+\end{itemize}
+
+\section{Proof outline}
+
+\subsection*{(1) \texttt{KProjectiveQuasiIsoStatement}: $-\circ s$ is a bijection}
+
+For K-projective $P$ and a quasi-isomorphism $s:Q\to C$ consider
+$T_s:\KHom(P,Q)\to\KHom(P,C)$, $\varphi\mapsto\varphi\circ s$.
+
+\emph{Surjectivity} (\texttt{comp\_quasiIso\_surjective}).  Choose a chain map representative
+$f:P\to C$ of the class.  \texttt{lift\_chain\_map} produces $g:P\to Q$ with $g\circ s\simeq f$;
+then $\varphi:=\texttt{KHom.mk}\,g$ satisfies $\varphi\circ s=\texttt{KHom.mk}(g\gg s)
+=\texttt{KHom.mk}\,f$ by \texttt{KHom.mk\_eq\_mk}.
+
+\emph{Injectivity} (\texttt{comp\_quasiIso\_injective}).  If $\varphi\circ s=\psi\circ s$, choose
+representatives $g,g'$.  Then $g\circ s\simeq g'\circ s$, i.e.\ $(g-g')\circ s$ is null-homotopic
+(\texttt{Preadditive.sub\_comp}); \texttt{reflect\_null\_chain} makes $g-g'$ null-homotopic, so
+$g\simeq g'$ and $\varphi=\psi$.
+
+\subsection*{(2) \texttt{ModelComparisonStatement}: change of model}
+
+Let $P,P'$ be K-projective models of $C$ with replacement maps $s,s'$.  By surjectivity of $T_{s'}$
+there is $\varphi:P\to P'$ over $C$ ($\varphi\circ s'=s$), and by injectivity it is unique.
+For the inverse, take the transport $\psi:P'\to P$ in the other direction ($\psi\circ s=s'$).  Then
+\[
+  (\varphi\circ\psi)\circ s=\varphi\circ s'=s=\mathbf 1\circ s,\qquad
+  (\psi\circ\varphi)\circ s'=\psi\circ s=s'=\mathbf 1\circ s',
+\]
+and injectivity of $T_s$ on $\KHom(P,P)$ (resp.\ $T_{s'}$ on $\KHom(P',P')$) gives
+$\varphi\circ\psi=\mathbf 1$ and $\psi\circ\varphi=\mathbf 1$.  This is Pardon's statement that two
+K-projective resolutions are homotopy equivalent; here it is a direct corollary of the
+injectivity half, so no separate homotopy-equivalence lemma is needed.
+
+\subsection*{(3) \texttt{DerivedCompositionStatement}: composition in $D(R)$}
+
+Given $f\in\KHom(P,C')$ and $g\in\KHom(P',C'')$, let $\varphi$ be the (unique) lift of $f$ along
+$s'$ and put $h:=\varphi\circ g$.  Then $\texttt{IsDerivedComposite}\;P\;P'\;f\;g\;h$ holds by
+construction.  If $\psi$ also lifts $f$ and $\psi\circ g=h'$, injectivity gives $\psi=\varphi$,
+hence $h'=h$.
+
+\subsection*{(4) \texttt{DerivedFunctorialityStatement}}
+
+\emph{Compatibility with composition.  }For $u:C\to C'$, $v:C'\to C''$ let $\varphi$ be the lift of
+$\texttt{KHom.mk}(s\gg u)=\texttt{derivedOfMap}\,P\,u$ along $s'$.  Then
+\[
+  \varphi\circ\texttt{derivedOfMap}\,P'\,v
+  =\varphi\circ(s'\gg v)=(\varphi\circ s')\gg v=(s\gg u)\gg v=s\gg(u\gg v)
+\]
+by \texttt{KHom.comp\_assoc} and \texttt{Category.assoc}, which is
+$\texttt{derivedOfMap}\,P\,(u\gg v)$.
+
+\emph{Quasi-isomorphisms are invertible.  }Let $u:C\to C'$ be a quasi-isomorphism.  Since $P'$
+is K-projective, $T_u:\KHom(P',C)\to\KHom(P',C')$ is surjective; let $w:P'\to C$ be the lift of
+$s'$, i.e.\ $w\circ u=s'$.  With $\varphi_1$ the lift of $s\gg u$ along $s'$ and $\varphi_2$ the
+lift of $w$ along $s$ we have
+\[
+  \varphi_2\circ(s\gg u)=(\varphi_2\circ s)\gg u=w\gg u=s',
+\]
+so $w$ composed with $u$ is $\texttt{derivedOfMap}\,P'\,\mathbf 1$; and
+$(\varphi_1\circ w)\circ u=\varphi_1\circ s'=s\gg u=(\mathbf 1\circ s)\gg u$, so injectivity of $T_u$
+on $\KHom(P,C)$ gives $\varphi_1\circ w=\mathbf 1\circ s$, i.e.\ $u$ composed with $w$ is
+$\texttt{derivedOfMap}\,P\,\mathbf 1$.  (The card description suggested using the inverse transport
+from (2) for $w$; the lift of $s'$ along $u$ used here is the same class once (2) is available, and
+avoids composing quasi-isomorphisms.)
+
+\section{Conventions and pitfalls}
+
+\begin{itemize}
+  \item \texttt{ModelTransport}, \texttt{IsDerivedComposite}, \texttt{Function.Bijective} are
+    definitions that unfold to $\exists$/$\wedge$; anonymous constructors for $\exists!$ need all
+    three components ($\langle \varphi, h, \text{unique}\rangle$), otherwise the pair is flattened
+    into \texttt{Exists.intro}.
+  \item \texttt{derivedHom} and \texttt{derivedOfMap} are unfolded with \texttt{show} before
+    rewriting, since \texttt{rw} does not see through them.
+  \item The only Mathlib lemmas used are \texttt{Preadditive.sub\_comp} and \texttt{Category.assoc}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+  \bibitem{Spa88} N.~Spaltenstein, \emph{Resolutions of unbounded modules},
+    Comm.\ Algebra \textbf{16} (1988), 2333--2346.
+\end{thebibliography}
+
+\end{document}
