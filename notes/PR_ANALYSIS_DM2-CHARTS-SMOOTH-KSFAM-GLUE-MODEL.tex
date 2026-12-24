@@ -1,0 +1,28 @@
+% PR_ANALYSIS_DM2-CHARTS-SMOOTH-KSFAM-GLUE-MODEL
+\section*{光滑稳定曲线的 Schiffer 族}
+
+\textbf{结论}（\texttt{existsSchifferAtlas}）：设 $2g+n>2$，$A$ 为无节点稳定标记曲线，
+$p_1,\dots,p_m$（$m=3g+n-3$）为归一化 $N$ 上两两不同的非标记点。则存在全纯稳定曲线族、
+基点与中心纤维同构，带有 Schiffer 图册，且所有纤维无节点。
+
+\textbf{构造}。不做商空间粘合：全空间取 $B\times N$（乘积拓扑），只改变复结构。
+取 $\rho>0$ 使以 $p_i$ 为心的闭坐标圆盘位于坐标域内、两两不交且不含标记点；
+$a=\rho/4$，$B=\{t:\ |t_i|<a^2/4\}$。令
+\[
+\kappa(w)=\bar w/\max(|w|,a)^2 .
+\]
+$\kappa$ 整体 $a^{-2}$-Lipschitz，且 $|w|\ge a$ 时 $\kappa(w)=1/w$。故当 $|t|<a^2$ 时
+$w\mapsto w+t\kappa(w)$ 是 $\mathbb C$ 的同胚，其逆 $W_t(z)$ 对 $(t,z)$ 连续。
+圆盘内的坐标取 $(t,x)\mapsto(t,W_{t_i}(z_i(x)-z_i(p_i)))$，圆盘外
+（$|z_i-z_i(p_i)|\le\rho/2$ 之外）保持原坐标。重叠区 $|W|>a$，过渡函数是
+$w+t_i/w=z$ 的根，由反函数定理全纯。因此 Hausdorff 性、proper 性、纤维的拓扑与亏格
+都直接来自乘积；中心纤维 $W_0=\mathrm{id}$，与 $N$ 的复结构一致。
+
+\textbf{稳定性}。纤维的自同构有限（\texttt{finite\_fixing}）：若无限，则自同构流给出固定
+标记点的非平凡全纯 $\mathbb C$-流；非固定点轨道开，固定点集有限且其补集连通，从而补集为单一轨道
+$\mathbb C/\Gamma$，$\Gamma$ 离散。按 $\Gamma$ 的秩分为平面、柱面、环面三种，分别与
+$2g+n>2$ 矛盾。
+
+\textbf{模块}：\texttt{Model/Warp}（扭曲映射）、\texttt{Model/Charts}（图册与全纯过渡）、
+\texttt{Model/Family}（浸没、纤维归一化、竖直复结构）、\texttt{Model/Stable}（自同构有限）、
+\texttt{Model/Basic}（族与 Schiffer 图册）。
