@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\newtheorem*{remark}{Remark}
+\begin{document}
+\section*{PRA01-LC-MOL: mollification on two-dimensional charts}
+
+Let $\rho\ge0$ be smooth with compact support in $B_R(0)\subset\mathbb R^2$ and
+$\int\rho=1$, and put $\rho_\varepsilon(x)=\varepsilon^{-2}\rho(x/\varepsilon)$.  For open
+$U$ let
+\[K_\varepsilon=\{y:\ |y|\le\varepsilon^{-1},\ \operatorname{dist}(y,z)\ge\varepsilon
+\text{ for all }z\notin U\},\]
+a compact subset of $U$, and define $g_\varepsilon=(g\,1_{K_\varepsilon})*\rho_\varepsilon$.
+
+\begin{remark}
+The cut-off cannot be dropped.  For $U=\mathbb R^2\setminus\{0\}$ and $g=|y|^{-3}$ the
+integral $\int_U\rho_\varepsilon(x-y)g(y)\,dy$ diverges whenever the kernel covers the
+origin, so as a Lean function it takes the value $0$ there and is not continuous.  All the
+statements below hold for $g_\varepsilon$.
+\end{remark}
+
+\begin{theorem}
+\begin{enumerate}
+\item If $g\in L^1_{\rm loc}(U)$ then $g_\varepsilon$ is smooth on $\mathbb R^2$.
+\item $\|g_\varepsilon\|_{L^p(\mathbb R^2)}\le\|g\|_{L^p(U)}$ for $1\le p\le\infty$.
+\item $g_\varepsilon\to g$ in $L^p(U)$ for $1<p<\infty$.
+\item Weak derivatives commute with mollification on $V\Subset U$ for small $\varepsilon$.
+\item For $h\in C^\ell(U)$ the classical derivatives of order $\le\ell$ commute with
+mollification on $V$ and converge uniformly on $\overline V$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $g1_{K_\varepsilon}$ is integrable, so differentiate the convolution on the kernel.
+(2) For $p<\infty$ apply Jensen's inequality for the probability density
+$\rho_\varepsilon(x-\cdot)$ and Tonelli; $p=\infty$ is immediate.
+(3) Approximate $g1_U$ in $L^p$ by $\varphi\in C_c$; use (2) for the difference,
+$g1_{K_\varepsilon}\to g1_U$ by dominated convergence, and uniform convergence of
+$\varphi*\rho_\varepsilon$.
+(4) If $B_{\varepsilon R}(x)\subset K_\varepsilon$ then $y\mapsto\rho_\varepsilon(x-y)$ is a
+test function on $U$, and integration by parts gives
+$\partial_v g_\varepsilon(x)=(g')_\varepsilon(x)$; induct along the word of directions.
+(5) Multiply $h$ by a smooth cut-off equal to $1$ near $\overline V$ to get
+$H\in C^\ell_c$; near $\overline V$, $h_\varepsilon=H*\rho_\varepsilon$, and the derivatives
+fall on $H$.
+\end{proof}
+
+References: L.~C.~Evans, \emph{Partial Differential Equations}, App.~C.4--C.5;
+D.~Gilbarg, N.~Trudinger, \S7.2--7.3; R.~Adams, \S2.28--2.30.
+\end{document}

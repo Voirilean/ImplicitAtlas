@@ -360,6 +360,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRA01-IF-ZERO-OPEN"] },
     { module := voirileanMkName ["Targets", "PRA01-IF-ZERO"] },
     { module := voirileanMkName ["Targets", "PRA01-IF"] },
+    { module := voirileanMkName ["Targets", "PRA01-LC-MOL"] },
     { module := voirileanMkName ["Targets", "PRA01-LC-RK"] },
     { module := voirileanMkName ["Targets", "PRA01-SB-ALG"] },
     { module := voirileanMkName ["Targets", "PRA01-TG"] },
