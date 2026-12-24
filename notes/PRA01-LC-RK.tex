@@ -1,0 +1,28 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{PRA01-LC-RK：经典字导数与迭代 Riesz 核}
+依据：Pardon v6 (B.1.7)、(C.1.10)、\S C.4 引用的标准 Sobolev 嵌入；本卡为其中纯工具部分。
+Lean 模块 \texttt{ImplicitAtlas.Impl.Full.EL.SobolevChartEmbedding.RieszKernel}。
+
+\paragraph{字导数。}
+\texttt{chartWordDeriv} 按字递归取方向导数（末位字母先作用）。
+对光滑 $f$，沿 $\mathrm{List.ofFn}\,m$ 的字导数等于 $D^n f(x)[m]$，由此得
+\texttt{chartWordDeriv\_eq\_iteratedFDeriv}；对向量按标准基展开并用多线性，
+得 \texttt{norm\_iteratedFDeriv\_le}。
+
+\paragraph{核估计。}
+记 $B=B(z_0,r)$，$x\in\overline B$。二维中 $\int_{|w|\le R}|w|^{-s}<\infty$（$0<s<2$，层饼公式）。
+\begin{itemize}
+\item $m=1$：此时 $p>2$，共轭指数 $q<2$，Hölder 即得。
+\item $m=2$：取 $\varepsilon=1/q$。由 $|x-z|\le|x-y|+|y-z|$ 得
+\[|x-y|^{-1}|y-z|^{-1}\le\Big(\tfrac{|x-z|}{2}\Big)^{-\varepsilon}
+\big(|x-y|^{-(2-\varepsilon)}+|y-z|^{-(2-\varepsilon)}\big),\]
+对 $y$ 积分得内层核 $\le C_r|x-z|^{-\varepsilon}$；Tonelli 换序后再用 Hölder（$\varepsilon q=1<2$）。
+这一步不需要对数估计。
+\item $m\ge3$：归纳，$\int_B|x-y|^{-1}\,dy\le\int_{|w|\le 2r}|w|^{-1}<\infty$。
+\end{itemize}
+估计先在 $[0,\infty]$ 值积分上证明（\texttt{rieszKernelENN\_le}），
+再用 $\int f\le\int^-f$ 转回实值定义（\texttt{rieszKernelIntegral\_le}）。
+\end{document}
