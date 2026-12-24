@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRC02A1-RR-RES: a meromorphic $1$-form cannot have a single simple pole}
+Statement (Kn\"oppel, \emph{Riemann Surfaces}, TU Berlin 2020, Lemma 9.2.14 ``$\Rightarrow$'' and
+Corollary 9.2.3): if $E=D+\delta_p$, there cannot exist both $f\in\mathcal O_E$ with a pole of exact
+order at $p$ and $\omega\in K_{-D}$ of exact order $D_p$ at $p$. Otherwise $\xi=f\omega$ is
+meromorphic with exactly one pole, a simple one at $p$, contradicting the residue theorem.
+
+\paragraph{Residue theorem without Stokes.} Let $\bar\partial=\partial_x+i\partial_y$. Take radial
+cut-offs $b_0,\dots,b_N$ supported in chart discs, $b_0$ centred at $p$, whose interior sets
+$\{b_i=1\}$ cover $M$, and set $\varphi_i=b_i\prod_{j<i}(1-b_j)$. Then $\sum\varphi_i=1$,
+$\varphi_0=b_0$, and $\varphi_i=0$ near $p$ for $i\ne0$. The integral
+$\int_{\mathbb C}\psi\,(\bar\partial\varphi)\,\xi$ read in a chart does not depend on the chart
+(holomorphic change of variables: $\bar\partial$ picks up $\overline{\tau'}$, $\xi$ picks up $\tau'$,
+the measure $|\tau'|^2$). Hence
+\[\sum_i\int\bar\partial\varphi_i\,\xi=\sum_{i,j}\int\varphi_j\,\bar\partial\varphi_i\,\xi
+=\sum_j\int\varphi_j\,\bar\partial\Big(\sum_i\varphi_i\Big)\xi=0.\]
+For $i\ne0$ one has $\bar\partial\varphi_i\,\xi=\bar\partial(\varphi_i\xi)$ with $\varphi_i\xi$ a
+compactly supported $C^1$ function, so the integral vanishes. For $i=0$, with
+$\xi=H(z)/(z-c)$, $b_0=\beta(|z-c|^2)$,
+\[\int\bar\partial b_0\,\xi=2\int\beta'(|z-c|^2)\,H(z)
+=2H(c)\int\beta'(|z-c|^2)+\int\bar\partial\big(b_0\,(H-H(c))/(z-c)\big)
+=2H(c)\int\beta'(|z-c|^2)\ne0.\]
+
+Lean: \texttt{ImplicitAtlas.Full.DM.Impl.Deformation.RiemannRoch.not\_both\_jump}
+(file \texttt{Impl/Full/DM/Deformation/RiemannRoch/Residue/Basic.lean}); the key lemmas
+\texttt{Fm\_change}, \texttt{Fm\_one\_zero}, \texttt{pole\_integral} are in \texttt{ResidueAux}.
+\end{document}
