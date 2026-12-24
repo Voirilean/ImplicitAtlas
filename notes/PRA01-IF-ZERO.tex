@@ -1,0 +1,25 @@
+\paragraph{The local zero in Pardon, \S B.1, (B.1.7).}
+In local coordinates, the intersection condition becomes \(F(b,y)=0\)
+with two real equations and two real plane coordinates. Suppose \(F\)
+is jointly \(C^r\), \(r\geq 1\), \(F(w,z)=0\), and \(D_yF(w,z)\) is
+surjective. The equal finite dimensions make \(D_yF(w,z)\) invertible.
+The lemma \texttt{augmentedHasFDerivAtEquiv} then gives an invertible
+derivative for \(G(b,y)=(b,F(b,y))\) at \((w,z)\).
+
+The inverse function theorem gives a \(C^r\) local inverse \(H\) near
+\(G(w,z)=(w,0)\). Put \(x(b)=\pi_2H(b,0)\). The left inverse identity
+at \((w,z)\) gives \(x(w)=z\), and the right inverse identity at
+\((b,0)\) gives \(H(b,0)=(b,x(b))\) and \(F(b,x(b))=0\).
+
+Choose a product neighborhood of \((w,z)\) where the left inverse
+identity holds and where \(D_yF\) stays surjective by
+\texttt{eventuallySurjectivePlaneDerivative}. Choose its open plane
+factor \(U\) inside the prescribed neighborhood \(V\). Shrink the
+parameter factor to an open neighborhood \(\Omega\) so that \(x(b)\)
+belongs to \(U\), the right inverse identity applies, and \(x\) is
+\(C^r\) there. If \(y\in U\) also satisfies \(F(b,y)=0\), then
+\(H(G(b,y))=H(b,0)=(b,x(b))\), so \(y=x(b)\).
+
+The implementation is \texttt{parametricLocalZero} in
+\texttt{MovingIntersectionIFT.LocalZero}, verified by
+\texttt{verify\_PRA01\_IF\_ZERO}.
