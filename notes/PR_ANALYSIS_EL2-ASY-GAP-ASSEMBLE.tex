@@ -1,0 +1,18 @@
+% PR_ANALYSIS_EL2-ASY-GAP-ASSEMBLE 数学笔记
+\section*{PR\_ANALYSIS\_EL2-ASY-GAP-ASSEMBLE：最小绝对谱值与 (C.11.7)}
+
+\subsection*{结论}
+设 $A$ 是轨道上的自伴算子，定义域 $H^1$，$A$ 单射且图范数有界序列在 $L^2$ 中有收敛子列，
+$V$ 有限维非零。则存在 $\delta>0$，它是 $A$ 的特征值绝对值的最小值且被达到，并且
+$\delta\|u\|\le\|Au\|$。对应 Pardon arXiv:1309.2370v6 (C.11.7) 与 C.1.6。
+Lean 声明：\texttt{\ldots Asymptotic.Spectral.gapOfCompactGraph}。
+
+\subsection*{证明}
+由 INVERSE 卡得紧自伴逆 $T$：$T(Au)=u$。由 NORMEIG 卡得 $\mu,v\ne0$，$Tv=\mu v$，
+$|\mu|=\|T\|>0$。取 $\delta=\|T\|^{-1}$。
+\begin{itemize}
+\item 强制性：$\|u\|=\|T(Au)\|\le\|T\|\,\|Au\|$。
+\item 达到：取 $w$ 使 $Aw=v$、$w=Tv=\mu v$，则 $u=\mu^{-1}w=v\neq0$ 且 $Au=\mu^{-1}v$，
+  故 $\mu^{-1}$ 是特征值，$|\mu^{-1}|=\delta$。
+\item 下界：若 $Aw=\lambda w$ 且 $w\neq0$，则 $\delta\|w\|\le\|Aw\|=|\lambda|\,\|w\|$。
+\end{itemize}
