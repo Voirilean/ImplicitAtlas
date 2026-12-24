@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-SA-EST: a uniform bound for \texttt{reframe}}
+
+Reference: Pardon, arXiv:1309.2370v6, \S B.4 and Remark C.4.2 (the Sobolev norms are fixed only
+up to commensurability).  Lean declaration:
+\texttt{\ldots SectionAtlas.ReframeBound.reframe\_bound}.
+
+\paragraph{Statement.} Let $(S,T)$ and $(R,U)$ be smooth normalized atlases with jointly smooth
+change of frames $(M,N)$, let $k\in\mathbb N$ and $1<p<\infty$.  There is $C>0$ such that for
+every selector $q$ and every Sobolev section $s$ of $(S,T)$,
+\[\|\mathrm{reframe}_q s\|_{R} \le C\,\|s\|_{S}.\]
+This is one direction of commensurability.  The reverse direction is not claimed here.
+
+\paragraph{Uniformity of the gluing estimate.}
+The finite-cover statement of the chart calculus and the lemma \texttt{localPieces} choose their
+constants after the functions.  Both are redone with the constant chosen first.  For an open set
+$U$ covered by open sets $W_i$, a weak jet $H$ of $f$ on $U$ restricts to a jet on $W_i\cap U$,
+and
+\[\|f\|_{W^{k,p}(U)} \le \sum_{|\alpha|\le k}\|H_\alpha\|_{L^p(U)}
+  \le \sum_{|\alpha|\le k}\sum_i \|H_\alpha\|_{L^p(W_i\cap U)}
+  \le N \sum_i \|g_i\|_{W^{k,p}(W_i)},\]
+where $f=g_i$ almost everywhere on $W_i$ and $N$ is the number of multi-indices of order at
+most $k$.
+
+\paragraph{Proof of the bound.}
+Fix a chart $b$ of $R$.  Cover the closure of the core of $b$ by finitely many balls $B_j$, the
+closure of each lying in the target of $b$ and in the set of points whose coordinates in some
+chart $a_j$ of $S$ lie in the core of $a_j$.  On $B_j$ the reframed section is almost everywhere
+the matrix $M_{a_j b}$ applied to $s_{a_j}$ composed with the change of charts
+(\texttt{reframe\_ae}).  The pullback estimate, the matrix multiplier estimate and the gluing
+estimate bound its norm on the core of $b$ by a constant times
+$\sum_j\|s_{a_j}\|_{W^{k,p}(\mathrm{core}\,a_j)}$, and each term is at most $\|s\|_S$.  The
+balls and the constants depend only on the atlases, the matrices, $k$ and $p$.  Summing over $b$
+gives the claim.
+\end{document}
