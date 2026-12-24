@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PRC02A1-RR-ML-PAIR: the Dolbeault pairing vanishes under dual vanishing}
+
+Source: Kn\"oppel, \emph{Riemann surfaces}, Theorem~9.2.2 and Lemma~9.2.14, direction
+$\Leftarrow$.
+Lean module: \texttt{Impl/Full/DM/Deformation/RiemannRoch/MittagLeffler/Pairing.lean};
+main theorem \texttt{pairing\_zero}.
+
+Let $c=c_p$, $B$ the disk of radius $2r$ of the pole chart and
+$R(z)=\beta_r(|z-c|^2)$ the radial cut-off.  Put
+$\xi(z)=(z-c)^{-E(p)}\,g(\varphi_p^{-1}z)\,\kappa_p(z)$, where $\kappa_p$ is the chart factor.
+
+\begin{enumerate}
+\item Every point of $B$ is a removable singularity of $\xi$ (\texttt{zeta\_eq}).  At $c$,
+\texttt{DualVanishing} gives $g\kappa_p=(z-c)^{E(p)}h$, so $\xi=h$ off $c$.  At $z\ne c$ the
+point $x=\varphi_p^{-1}z$ differs from $p$, hence $D(x)=0$ (\texttt{avoids}); thus $g\kappa_x$
+is analytic at $x$, and the chart transition law $\kappa_p=(\kappa_x\circ\tau)\,\tau'$
+(\texttt{factor\_comp}, \texttt{tr\_analytic}) shows that $\xi$ is analytic near $z$.
+\item Let $F$ be the filled function, analytic on $B$, and $\Phi=R\,F$.  Since $R$ vanishes
+outside the disk of radius $r$, $\Phi$ is $C^1$ with compact support.
+\item $\bar\partial\Phi=(\bar\partial R)\,\xi$ everywhere: on the closed $r$-disk use
+$\bar\partial F=0$ and $\bar\partial R(c)=0$; outside it both sides vanish.
+\item Therefore the pairing equals $\int_{\mathbb C}\bar\partial\Phi=0$
+(\texttt{integral\_dbar}).
+\end{enumerate}
+The relation $E=D+[p]$ and the finiteness of the support of $D$ are part of the locked
+signature but are not needed for this direction: the pole chart already records the
+avoidance property, and the power $(z-c)^{E(p)}$ cancels for any value of $E(p)$.
+The vanishing of the pairing is proved, not assumed.
+\end{document}
