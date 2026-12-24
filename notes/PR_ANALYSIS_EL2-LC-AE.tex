@@ -1,0 +1,21 @@
+\section*{PR\_ANALYSIS\_EL2-LC-AE: $C^\ell$ representatives of chart Sobolev functions}
+
+Reference: Pardon, arXiv:1309.2370v6, (B.1.7), (B.1.8), (C.1.10).
+
+\paragraph{Statement.} Let $U\subset\mathbb R^2$ be open, $1<p<\infty$ and $2<(k-\ell)p$. Every
+$f\in W^{k,p}(U)$ agrees almost everywhere with a function in $C^\ell(U)$.
+
+\paragraph{Proof.} Fix one weak jet $G$ of $f$ and exhaust $U$ by the open sets
+$V_n=B_{n+1}(0)\setminus\overline{N}_{1/(n+1)}(U^c)$, which increase and have compact closure in $U$.
+Choose $W_n$ with $\overline{V_n}\subset W_n$ and $\overline{W_n}\subset U$, and one sequence of
+radii $\varepsilon_m\to 0$ admissible for $W_n$ whenever $m\ge n$. The mollifications
+$u_m=f_{\varepsilon_m}$, $m\ge n$, have $W^{k,p}(W_n)$ jet norm bounded by that of $G$ on $U$, so by
+the interior and H\"older estimates they are bounded in $C^{\ell,\alpha}(\overline{V_n})$.
+A subsequence converges in $C^\ell(V_n)$ to some $F_n$. It also converges to $G_{00}$ in
+$L^p(V_n)$, hence a further subsequence converges a.e., so $F_n=G_{00}=f$ a.e.\ on $V_n$.
+
+Since $F_n$ and $F_m$ are continuous on the open set $V_{\min(m,n)}$ and agree a.e.\ there, they
+agree everywhere on it. Hence they glue to $F\in C^\ell(U)$ with $F=f$ a.e.\ on $U$. No diagonal
+subsequence is required.
+
+Lean: \texttt{LocalChart.Representative.representativeEmbedding}.
