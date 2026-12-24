@@ -376,6 +376,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.MVTotal.Continuity
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.MVTotal.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.MVTotal.Systems
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.MVTotal.Total
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Purity.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Restriction
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic
