@@ -1,0 +1,18 @@
+\section*{PR\_DRM\_FILTRATION: 良序滤过判据}
+
+来源：J.~Pardon, arXiv:1309.2370v6, 引理 A.9.12 证明中对 (A.9.17) 的论证，引
+Spaltenstein [Spa88, p.131, 2.8 Corollary]。声明 \texttt{ImplicitAtlas.Full.DR.Filtration.freeFiltration\_main}。
+
+设 $P$ 带良序、连续、穷尽的子复形滤过 $(P_i)_{i\in I}$，相邻商 $P_i/P_j$（$j\lessdot i$）是上有界自由模复形。
+取零调 $D$ 与链映射 $f\colon P\to D$。对 $i$ 超限归纳构造 $f|_{P_i}$ 的零伦 $h_i$，使 $h_i|_{P_k}=h_k$ ($k<i$)。
+
+\textbf{后继步} $j\lessdot i$。商模自由，故 $P_j^n\subset P_i^n$ 逐次分裂，取投影 $\pi^n$ 并令 $H=h_j\pi$。
+链映射 $g=f-dH-Hd$ 在 $P_j$ 上为零，降为 $\bar g\colon P_i/P_j\to D$。商复形上有界且逐次投射，
+由 A.9.12 的上有界情形（\texttt{Bounded.bounded\_main}）它是 K-投射的，故 $\bar g=dk+kd$；
+令 $h_i=H+k\circ\mathrm{pr}$（\texttt{successor\_step}）。
+
+\textbf{极限步}（无前驱）。$P_i^n=\bigcup_{k<i}P_k^n$ 是链的并，相容的 $h_k$ 粘合
+（\texttt{glue\_chain}, \texttt{limit\_step}）。
+
+最后由穷尽性，对全体 $h_i$ 再粘合一次得到 $f$ 的零伦。分裂条件 (SplitSuccessors) 由商自由自动得到，
+证明中未另行使用。
