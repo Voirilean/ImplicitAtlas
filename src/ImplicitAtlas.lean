@@ -229,6 +229,7 @@ import ImplicitAtlas.Impl.Full.HF.JointGromov.Compatibility
 import ImplicitAtlas.Impl.Full.HF.JointGromov.Invariance
 import ImplicitAtlas.Impl.Full.HF.JointGromov.Regression
 import ImplicitAtlas.Impl.Full.HF.JointGromov.Saturated
+import ImplicitAtlas.Impl.Full.HF.MFVertexHomology.Functoriality
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Atlas
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Partition
@@ -574,6 +575,7 @@ import ImplicitAtlas.Specs.Full.HF.ContinuationSimplex
 import ImplicitAtlas.Specs.Full.HF.FloerAtlas
 import ImplicitAtlas.Specs.Full.HF.FloerThickening
 import ImplicitAtlas.Specs.Full.HF.FreeRankBound
+import ImplicitAtlas.Specs.Full.HF.MFVertexHomology
 import ImplicitAtlas.Specs.Full.HF.MorseEquivariantSubatlas
 import ImplicitAtlas.Specs.Full.HF.MorseFixedBranch
 import ImplicitAtlas.Specs.Full.HF.MorseLocalization
