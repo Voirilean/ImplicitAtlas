@@ -1,0 +1,27 @@
+\section{球面自映射的图卡解析性判据}
+黎曼球面 $\mathbb P^1=\mathbb C\cup\{\infty\}$ 用图卡 $z$（定义域 $\mathbb C$）与 $1/z$（定义域
+$\mathbb P^1\setminus\{0\}$）。自映射 $f$ 是 $C^n$ 的，当且仅当 $f$ 连续且下表四款在所列条件下成立。
+
+\begin{center}
+\begin{tabular}{llll}
+款 & 源图卡 & 目标图卡 & 条件 \\
+1 & $z$ & $z$ & $f(w)\ne\infty$ \\
+2 & $z$ & $1/z$ & $f(w)\ne 0$ \\
+3 & $1/z$ & $z$ & $f(1/w)\ne\infty$ \\
+4 & $1/z$ & $1/z$ & $f(1/w)\ne 0$
+\end{tabular}
+\end{center}
+
+\subsection*{证明}
+每一点处的 $C^n$ 性用首选图卡表述（有限点用 $z$，$\infty$ 用 $1/z$）。对所有 $y\in\mathbb P^1$ 有
+$\mathrm{toC}(1/y)=\mathrm{toC}(y)^{-1}$（$\mathrm{toC}(\infty)=0$），所以两图卡重叠处的换卡
+就是复数求逆；在 $w\ne 0$ 处还用到 $z\mapsto 1/z$ 本身的解析性。反向只需在首选图卡处取相应一款。
+
+对应 Lean 声明：
+\texttt{ImplicitAtlas.Full.DM.Impl.UniversalProjection.SphereRigidity.Chartwise.contMDiff\_sphere\_iff}。
+
+\subsection*{文献与衔接}
+R.~Miranda, \emph{Algebraic Curves and Riemann Surfaces}, AMS, 1995：射影直线及其自同构
+（Möbius 变换）在 $z$ 与 $1/z$ 两张图卡内验证全纯性。本卡未核对具体页码。
+本判据供父卡 PRC05S-RIGID-NORM 验证归一化后的 Möbius 映射全纯；与兄弟卡 PRC05S-RIGID-COORD
+分处不同命名空间。
