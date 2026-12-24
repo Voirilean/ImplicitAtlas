@@ -237,6 +237,7 @@ import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Compatibility
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedThickening.Basic
 import ImplicitAtlas.Impl.Full.HF.OrdinaryFloerGeometry.Cover
+import ImplicitAtlas.Impl.Full.HF.SphereNovikovAlgebra.Convolution
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism
 import ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability
 import ImplicitAtlas.Impl.Full.MC.MorseSingularComparison.Model
@@ -577,6 +578,7 @@ import ImplicitAtlas.Specs.Full.HF.MorseLocalization
 import ImplicitAtlas.Specs.Full.HF.MorseRevisedRegularity
 import ImplicitAtlas.Specs.Full.HF.MorseRevisedThickening
 import ImplicitAtlas.Specs.Full.HF.OrdinaryFloerGeometry
+import ImplicitAtlas.Specs.Full.HF.SphereNovikovAlgebra
 import ImplicitAtlas.Specs.Full.HF.StableTrajectories
 import ImplicitAtlas.Specs.Full.MC.BrokenGradientLines
 import ImplicitAtlas.Specs.Full.MC.BrokenLineTopology
