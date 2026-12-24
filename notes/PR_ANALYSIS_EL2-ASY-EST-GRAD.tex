@@ -1,0 +1,50 @@
+\section*{PR\_ANALYSIS\_EL2-ASY-EST-GRAD：小振幅 $J$-全纯映射的内部梯度界}
+
+正式声明：\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Estimate.gradientBound}
+（目标 \texttt{verify\_PR\_ANALYSIS\_EL2\_ASY\_EST\_GRAD}）。对应 Pardon, arXiv:1309.2370v6,
+Lemma C.11.2 证明中引用的 Gromov--Schwarz 引理。论文只引用而未给证明；下面是一个初等证明，
+不使用 Sobolev 估计、Calder\'on--Zygmund 或紧性论证。
+
+\subsection*{结论}
+
+设 $j$ 在单位球上光滑、$j^2=-1$、$\|D^mj\|\le B_0$ $(m\le 2)$，$w$ 在闭圆盘
+$\bar D_r(x_0)$ 上光滑、取值在单位球内，$w_x+j(w)w_y=0$，且 $\|w-c\|\le\delta$。
+记 $A=B_0+B_0^2$，取 $\delta=1/(192A)$。则在 $D_{r/2}(x_0)$ 上 $\|Dw\|\le 1/(Ar)$。
+
+\subsection*{第一步：二阶方程}
+
+令 $J=j\circ w$。对方程分别求 $x,y$ 导数，用 $J^2=-1$ 和二阶偏导对称性消去混合导数：
+\[
+  \Delta w = J\,J_y w_y - J_x w_y,\qquad\text{故}\qquad \|\Delta w\|\le A\,\|Dw\|^2 .
+\]
+只用到 $j$ 的零阶和一阶界。（\texttt{laplacian\_le}）
+
+\subsection*{第二步：Poisson 方程的内部梯度估计}
+
+设 $\|w-c\|\le N$、$\|\Delta w\|\le F$ 于 $x$ 周围半径 $2R$ 的圆盘。则对单位向量 $v$，
+\[
+  \|\partial_v w(x)\|\le \frac{3N}{R}+\frac{FR}{2}.
+\]
+取单位向量 $e$，令 $f=\langle e,w-c\rangle$，$u\perp v$，
+$\varphi(s,t)=\tfrac12\big(f(x+su+tv)-f(x+su-tv)\big)$，并取
+\[
+  \psi_\eta(s,t)=\frac{N}{R^2}\big(s^2+t(3R-t)\big)+\frac{(F+\eta)\,t(R-t)}{2}.
+\]
+在矩形 $[-R,R]\times[0,R]$ 的边界上 $\psi_\eta\ge\varphi$，内部
+$\Delta(\psi_\eta-\varphi)\le-\eta<0$，故最小值不能在内部取到（一维二阶导数判别），
+于是 $\varphi\le\psi_\eta$。对 $e$ 与 $-e$ 使用并在 $t=0$ 处求导，再令 $\eta\to0$。
+（\texttt{barrier}、\texttt{partial\_le}）证明中不需要 $u,v$ 正交，只需单位长度。
+
+\subsection*{第三步：吸收二次项}
+
+令 $\Phi(y)=\|Dw(y)\|\,(3r/4-|y-x_0|)$，在闭圆盘 $\bar D_{3r/4}(x_0)$ 上取最大值 $M$，
+最大点 $z$，$d=3r/4-|z-x_0|$，$P=\|Dw(z)\|$。在 $D_{d/2}(z)$ 上 $\|Dw\|\le 2P$。
+取 $R=td$，$t\le 1/4$，由第二步和 $\|Dw(z)\|\le 2\max_i\|\partial_iw(z)\|$ 得
+\[
+  M\le \frac{6\delta}{t}+4A\,t\,M^2 .
+\]
+取 $t=\min\big(1/4,\,1/(8AM)\big)$，二次项不超过 $M/2$，故 $Mt\le 12\delta$。
+若 $t=1/(8AM)$ 则 $1/(8A)\le 12\delta=1/(16A)$，矛盾；故 $t=1/4$，$M\le48\delta$。
+最后在 $D_{r/2}(x_0)$ 上 $3r/4-|y-x_0|\ge r/4$。（\texttt{gradientBound}）
+
+$\delta$ 与 $r$ 无关，与方程的尺度不变性一致；常数与维数 $n$ 无关。
