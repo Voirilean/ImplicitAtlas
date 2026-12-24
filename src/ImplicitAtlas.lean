@@ -53,6 +53,7 @@ import ImplicitAtlas.Impl.Full.EL.FredholmDeterminant.Basic
 import ImplicitAtlas.Impl.Full.EL.FredholmSquare.Witnesses
 import ImplicitAtlas.Impl.Full.EL.LinearizedPerturbation.Reduction
 import ImplicitAtlas.Impl.Full.EL.MovingIntersectionIFT.AugmentedDerivative
+import ImplicitAtlas.Impl.Full.EL.MovingIntersectionIFT.PartialSurjectivity
 import ImplicitAtlas.Impl.Full.EL.MovingIntersectionIFT.TangentKernel
 import ImplicitAtlas.Impl.Full.EL.NormalizedElliptic.NodalSubspace
 import ImplicitAtlas.Impl.Full.EL.SobolevBundle.Witnesses
