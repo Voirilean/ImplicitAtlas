@@ -1,0 +1,69 @@
+\section*{PR\_ANALYSIS\_EL2-LC-R2-GREEN: the logarithmic fundamental solution}
+\paragraph{References.}
+J. Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+arXiv:1309.2370v6, Appendix B.1, especially (B.1.7), uses the pointwise embedding condition
+$(k-\ell)p>2$ in dimension two. For the actual logarithmic fundamental solution and the
+second-order embedding argument, see Evans, \emph{Partial Differential Equations},
+Sections 2.2.1 and 5.6.3. The sign of the planar Riesz formula is the positive sign proved in
+card PR\_ANALYSIS\_EL2-LC-R1 (and checked independently by its SignRegression module).
+
+\paragraph{Exact statement and declarations.}
+The locked declaration \texttt{verify\_PR\_ANALYSIS\_EL2\_LC\_R2\_GREEN}
+is implemented by \texttt{LogPotential.logGreenRepresentation} in
+\texttt{LocalChart/LogPotential/Green.lean}. The coordinate plane is the existing
+\texttt{PlaneCoord = EuclideanSpace Real (Fin 2)} with Lebesgue volume.
+For every compactly supported $C^2$ function $g:\mathbb R^2\to\mathbb R$ and $x\in\mathbb R^2$,
+the genuine Hessian trace
+\[
+\Delta g(z)=\sum_{i=0}^1 D(Dg)(z)(e_i)(e_i)
+\]
+is \texttt{planeLaplacian}; the theorem asserts both integrability of
+$z\mapsto \log|x-z|\Delta g(z)$ and
+\[
+g(x)=\frac1{2\pi}\int_{\mathbb R^2}\log|x-z|\,\Delta g(z)\,dz.
+\]
+No new assumption about the representation is made.
+
+\paragraph{Proof.}
+For $\epsilon>0$ set
+\[
+L_{\epsilon,x}(z)=\tfrac12\log(|x-z|^2+\epsilon),
+\qquad K_{\epsilon,x,i}(z)=\frac{(x-z)_i}{|x-z|^2+\epsilon}.
+\]
+The Fr\'echet derivative is computed in \texttt{logReg\_deriv}, with
+$\partial_i L_{\epsilon,x}=-K_{\epsilon,x,i}$
+(\texttt{logReg\_deriv\_apply}).
+We take $\epsilon_n=(n+1)^{-1}$. At every $z\ne x$,
+$L_{\epsilon_n,x}(z)\to\log|x-z|$ and
+$K_{\epsilon_n,x,i}(z)\to ((x-z)/|x-z|^2)_i$.
+The singleton $\{x\}$ is null. Uniformly in $n$, off that singleton,
+\[
+|L_{\epsilon_n,x}(z)|\le |x-z|^{-1}+|x-z|^2+1,\qquad
+|K_{\epsilon_n,x,i}(z)|\le |x-z|^{-1}.
+\]
+The first follows by monotonicity of log, $\log r\ge -1/r$ and
+$\log a\le a$; the second follows by the Euclidean coordinate norm bound.
+The \texttt{singular\_lt\_top} proof reproduces the layer-cake argument from
+Riesz.Basic: for $0<s<2$ the level set measure at height $t>1$ is bounded by
+a constant times $t^{-2/s}$, integrable at infinity. Thus $1/|w|$ is integrable
+on bounded balls. For any continuous compactly supported scalar function $h$,
+\texttt{compact\_dominating} supplies an integrable majorant for the products
+with the above kernels. This yields actual integrability of the limits and
+dominated convergence of both integrals, in \texttt{log\_mul\_lim} and
+\texttt{kernel\_mul\_lim}.
+
+For $h(z)=Dg(z)e_i$, $h$ is $C^1$ and both $h$ and its directional derivative
+are compactly supported. The derivative of the latter is expressed directly
+as the actual Hessian in \texttt{ibp\_component}. Apply Mathlib's
+\texttt{integral\_mul\_fderiv\_eq\_neg\_fderiv\_mul\_of\_integrable}
+to $L_{\epsilon,x}$ and $h$ on the whole plane. The negative derivative
+of $L_{\epsilon,x}$ cancels the integration-by-parts sign:
+\[
+\int L_{\epsilon,x}\,\partial_i h=\int K_{\epsilon,x,i}\,h.
+\]
+Pass to the two dominated limits. Sum over the two real coordinate directions;
+\texttt{clm\_decomp} expands $Dg(z)K(x-z)$ as this finite sum. The resulting
+identity is exactly the integral in R1's \texttt{rieszRepresentation},
+with positive coefficient $(2\pi)^{-1}$. This proves both the stated
+integrability and value, without an estimate of $|K|$ in $L^q$ for $q>2$
+near the singularity (that would diverge).
