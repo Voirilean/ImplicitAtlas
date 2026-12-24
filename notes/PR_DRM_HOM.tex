@@ -1,0 +1,23 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_DRM\_HOM: the derived Hom does not depend on the K-projective model}
+Source: J.~Pardon, arXiv:1309.2370v6, Appendix A.9, (A.9.11), (A.9.12) and (5.4.1).
+
+\paragraph{Naturality.} For chain maps $u\colon P'\to P$ and $v\colon D\to D'$, the identification
+$\mathrm{Hom}_{K(R)}(P,D[q])\cong H^q\,\mathrm{Hom}^\bullet(P,D)$ (\texttt{shiftEquiv}) carries the map
+induced by $\mathrm{Hom}^\bullet(u,v)$ to $x\mapsto v[q]\circ x\circ u$.  On a representative
+$f\colon P\to D[q]$, the induced map on cycles sends the cycle of $f$ to the cycle of
+$v[q]\circ f\circ u$ (both have the same underlying family $i\mapsto v^{i+q}f^iu^i$), and
+$H^q$ is natural with respect to the projection from cycles.
+
+\paragraph{Independence.} Let $P,Q$ be two K-projective models of $C$.  By model comparison
+(A.9.12, card PR\_DRM\_KPROJ) there is a morphism $u\colon P\to Q$ over $C$, unique in $K(R)$, and it
+has a two-sided inverse $\psi$ in $K(R)$.  By naturality the map induced on $H^q$ by
+$\mathrm{Hom}^\bullet(u,1_D)$ is $x\mapsto x\circ u$, which is bijective with inverse
+$y\mapsto y\circ\psi$; hence $\mathrm{Hom}^\bullet(u,1_D)$ is a quasi-isomorphism.  Any two lifts
+$u,v$ over $C$ agree in $K(R)$, so they induce the same maps on cohomology.
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Full.DR.HomIndependence.naturality},
+\texttt{independence}, \texttt{homotopy\_main}.
+\end{document}
