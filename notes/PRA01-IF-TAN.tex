@@ -1,0 +1,29 @@
+\section*{PRA01-IF-TAN: Tangent space of a local defining submersion}
+
+The Lean declaration \verb|definingSubmersionTangent| in the
+\verb|MovingIntersectionIFT.TangentKernel| module supplies
+\verb|verify_PRA01_IF_TAN|.
+
+In Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, Appendix B.1, equation (B.1.5), transversality
+at an incidence point uses \(T_{u(x_i)}D_i\). In local coordinates write
+\(a=u(x_i)\), and suppose \(D_i\) agrees near \(a\) with the zero set of
+a \(C^r\) map \(g\) to \(\mathbb R^2\), with \(r\geq 1\) and \(L=dg_a\) onto.
+
+For a tangent-cone witness \(a+d_n\in D_i\) eventually,
+\(\lvert c_n\rvert\to\infty\) and \(c_nd_n\to v\), one has \(d_n\to0\) by
+multiplying by \(c_n^{-1}\). Thus \(g(a+d_n)=g(a)=0\) eventually.
+The derivative limit \(c_n(g(a+d_n)-g(a))\to Lv\) gives \(Lv=0\).
+
+For the converse choose a linear right inverse \(R\) of \(L\) and put
+\(K=\ker L\), \(P=1-RL\). The map \(G(x)=(Px,g(x))\) has derivative
+\((P,L)\) at \(a\), whose inverse sends \((k,y)\) to \(k+Ry\).
+The local inverse of \(G\) therefore has this inverse derivative at \(G(a)\).
+For \(v\in K\), apply the local inverse to \(G(a)+t(Pv,0)\).
+The resulting curve passes through \(a\), stays in \(D_i\) near zero,
+and has velocity \(v\). Taking \(t=1/n\) and scaling its displacements by
+\(n\) gives a tangent-cone witness for \(v\).
+
+The tangent cone is thus \(K\). Its real linear span, which is the
+locked definition of the true tangent space, is again \(K\).
+

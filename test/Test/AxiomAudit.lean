@@ -343,6 +343,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRA01-CB-ALG"] },
     { module := voirileanMkName ["Targets", "PRA01-CB-CL"] },
     { module := voirileanMkName ["Targets", "PRA01-CB-NRM"] },
+    { module := voirileanMkName ["Targets", "PRA01-IF-TAN"] },
     { module := voirileanMkName ["Targets", "PRATLAS-FP"] },
     { module := voirileanMkName ["Targets", "PRATLAS-LAB"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORIU"] },
