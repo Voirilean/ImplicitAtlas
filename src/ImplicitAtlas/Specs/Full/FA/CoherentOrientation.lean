@@ -1,5 +1,7 @@
 import Mathlib
 import ImplicitAtlas.Specs.Full.FA.CornerAtlas
+import ImplicitAtlas.Impl.Full.FA.PosetOfStrata.Codimension
+import ImplicitAtlas.Specs.Full.GA.OrientationDescent
 
 /-!
 Pardon, *Implicit atlases and integral virtual fundamental classes* (arXiv:1309.2370v6), §7.2
@@ -55,6 +57,69 @@ theorem level_facePoint (t : FlowTriple P) (k : Fin (t.n + 1)) (h0 : 0 < k.val) 
       FModule.Strata.innerFace D.X t k h0 hn ((D.stratification (t.omit k h0 hn)).level x) :=
   D.level_face t k h0 hn x
 
+/-- A genuine codimension-one incidence of supported factor decompositions.
+The lower stratum coarsens to the upper one by exactly one product or
+omitted-vertex operation, not by a reflexive or arbitrary comparison. -/
+def FaceIncidence (t : FlowTriple P) (lower upper : D.X.Strata t) : Prop :=
+  lower ≤ upper ∧ IsElementaryStep D lower upper ∧ lower.codim = upper.codim + 1
+
+/-- The two boundary orders remove different actual normals and end at
+one and the same supported codimension-two factor decomposition. -/
+def BoundaryDiamond (t : FlowTriple P) (s s₁ s₁' s₂ : D.X.Strata t) : Prop :=
+  FaceIncidence t s₁ s ∧ FaceIncidence t s₁' s ∧
+    FaceIncidence t s₂ s₁ ∧ FaceIncidence t s₂ s₁' ∧ s₁ ≠ s₁'
+
+/-- Top product stratum: its closure includes the deeper corners of
+both factors, while the face itself still has codimension one. -/
+def productFace (t : FlowTriple P) (k : Fin (t.n + 1)) (q : P.gen (Z.vertexAt t.σ k))
+    (hl : 0 < k.val ∨ P.action _ t.p < P.action _ q)
+    (hr : k.val < t.n ∨ P.action _ q < P.action _ t.q)
+    (h₁ : D.X.Supp (t.left k q hl)) (h₂ : D.X.Supp (t.right k q hr)) : D.X.Strata t :=
+  FModule.Strata.product D.X t k q hl hr (FModule.Strata.top D.X _ h₁)
+    (FModule.Strata.top D.X _ h₂)
+
+def omittedFace (t : FlowTriple P) (k : Fin (t.n + 1)) (h0 : 0 < k.val)
+    (hn : k.val < t.n) (h' : D.X.Supp (t.omit k h0 hn)) : D.X.Strata t :=
+  FModule.Strata.innerFace D.X t k h0 hn (FModule.Strata.top D.X _ h')
+
+theorem productFace_point_le (t : FlowTriple P) (k : Fin (t.n + 1)) (q : P.gen (Z.vertexAt t.σ k))
+    (hl : 0 < k.val ∨ P.action _ t.p < P.action _ q) (hr : k.val < t.n ∨ P.action _ q < P.action _ t.q)
+    (h₁ : D.X.Supp (t.left k q hl)) (h₂ : D.X.Supp (t.right k q hr))
+    (x : CornerSpace D (t.left k q hl) (FModule.Strata.top D.X _ h₁))
+    (y : CornerSpace D (t.right k q hr) (FModule.Strata.top D.X _ h₂)) :
+    (D.stratification t).level (prodPoint t k q hl hr x.val y.val) ≤ productFace t k q hl hr h₁ h₂ := by
+  rw [level_prodPoint]
+  exact FlowFactors.concat_mono x.property y.property
+
+theorem omittedFace_point_le (t : FlowTriple P) (k : Fin (t.n + 1)) (h0 : 0 < k.val)
+    (hn : k.val < t.n) (h' : D.X.Supp (t.omit k h0 hn))
+    (x : CornerSpace D (t.omit k h0 hn) (FModule.Strata.top D.X _ h')) :
+    (D.stratification t).level (facePoint t k h0 hn x.val) ≤ omittedFace t k h0 hn h' := by
+  rw [level_facePoint]
+  exact FlowFactors.insertVertex_mono x.property
+
+/-- The actual product operation removes exactly one normal. -/
+theorem productFace_incidence (t : FlowTriple P) (h : D.X.Supp t)
+    (k : Fin (t.n + 1)) (q : P.gen (Z.vertexAt t.σ k))
+    (hl : 0 < k.val ∨ P.action _ t.p < P.action _ q) (hr : k.val < t.n ∨ P.action _ q < P.action _ t.q)
+    (h₁ : D.X.Supp (t.left k q hl)) (h₂ : D.X.Supp (t.right k q hr)) :
+    FaceIncidence t (productFace t k q hl hr h₁ h₂) (FModule.Strata.top D.X t h) := by
+  refine ⟨FModule.Strata.le_top D.X t h _, ⟨FlowFactors.toTop _, Or.inl (FModule.Strata.product_top_step D.X t k q hl hr h₁ h₂)⟩, ?_⟩
+  unfold productFace
+  rw [FModule.Strata.codim_product]
+  change (FlowFactors.top _).codim + (FlowFactors.top _).codim + 1 = (FlowFactors.top t).codim + 1
+  simp [FlowFactors.codim_top]
+
+theorem omittedFace_incidence (t : FlowTriple P) (h : D.X.Supp t)
+    (k : Fin (t.n + 1)) (h0 : 0 < k.val) (hn : k.val < t.n)
+    (h' : D.X.Supp (t.omit k h0 hn)) :
+    FaceIncidence t (omittedFace t k h0 hn h') (FModule.Strata.top D.X t h) := by
+  refine ⟨FModule.Strata.le_top D.X t h _, ⟨FlowFactors.toTop _, Or.inr (FModule.Strata.innerFace_top_step D.X t k h0 hn h')⟩, ?_⟩
+  unfold omittedFace
+  rw [FModule.Strata.codim_innerFace]
+  change (FlowFactors.top _).codim + 1 = (FlowFactors.top t).codim + 1
+  simp [FlowFactors.codim_top]
+
 /-- Definition 7.2.6: a set of coherent orientations on a flow category diagram with locally
 orientable implicit atlas `A` (on the closed strata `CornerSpace D t s = X(σ,p,q)_{≤s}`). -/
 structure CoherentOrientation (A : CornerAtlas D) where
@@ -64,6 +129,10 @@ structure CoherentOrientation (A : CornerAtlas D) where
   /-- The implicit atlas `A(σ,p,q)_{≥s}` uses `o_{X(σ,p,q)_{≤s}}` as its orientation data. -/
   isOrientation : ∀ (t : FlowTriple P) (s : D.X.Strata t),
     GA.OrientationIdentification (A.atlas t s).atlas ℤ (O t s)
+  /-- The orientation identification is compatible with the actual chart
+  transitions, rather than a collection of unrelated fibre identifications. -/
+  orientationCompatible : ∀ (t : FlowTriple P) (s : D.X.Strata t),
+    GA.CompatibleIdentification (A.atlas t s).atlas ℤ (O t s) (isOrientation t s)
   /-- The implicit atlas is locally orientable (Definition 7.2.6). -/
   locallyOrientable : ∀ (t : FlowTriple P) (s : D.X.Strata t), GA.LocallyOrientable (A.atlas t s).atlas
   /-- The boundary orientation operator `d`: the orientation induced by a section `ν` of
@@ -74,6 +143,27 @@ structure CoherentOrientation (A : CornerAtlas D) where
     (∀ x : CornerSpace D t s, ↥((O t s).fiber x)) →
     ∀ (s' : D.X.Strata t), s' ≤ s → ∀ (x' : ↥(D.X.obj t)) (hx' : (D.stratification t).level x' ≤ s'),
       ↥((O t s').fiber ⟨x', hx'⟩)
+  /-- At an actual elementary face the induced boundary orientation is
+  a fibrewise linear isomorphism: the outward-normal orientation has
+  been removed. Arbitrary values of the totalized `d` outside such
+  incidences are not part of the boundary laws. -/
+  boundaryIso : ∀ (t : FlowTriple P) (s s' : D.X.Strata t) (h : FaceIncidence t s' s)
+    (x : D.X.obj t) (hx : (D.stratification t).level x ≤ s'),
+    ↥((O t s).fiber ⟨x, hx.trans h.1⟩) ≃ₗ[ℤ] ↥((O t s').fiber ⟨x,hx⟩)
+  boundaryReadout : ∀ (t : FlowTriple P) (s s' : D.X.Strata t)
+    (h : FaceIncidence t s' s) (ν : ∀ x : CornerSpace D t s, ↥((O t s).fiber x))
+    (x : D.X.obj t) (hx : (D.stratification t).level x ≤ s'),
+    d t s ν s' h.1 x hx = boundaryIso t s s' h x hx (ν ⟨x,hx.trans h.1⟩)
+  /-- The induced orientation of a genuine closed face is again a
+  section of its actual orientation sheaf. -/
+  boundarySection : ∀ (t : FlowTriple P) (s s' : D.X.Strata t)
+    (h : FaceIncidence t s' s) (ν : ∀ x : CornerSpace D t s, ↥((O t s).fiber x)),
+    GA.IsSection (O t s) Set.univ (fun x => ν x.val) →
+      GA.IsSection (O t s') Set.univ (fun x => d t s ν s' h.1 x.val.val x.val.property)
+  /-- The normal-coordinate line data on these same atlases (Def. 7.2.4).
+  In particular reordering actual normal factors changes their frame
+  by the permutation sign. -/
+  normalData : A.OrientationDataStatement
   /-- The global sections `ω(σ,p,q) ∈ Ḣ⁰(X(σ,p,q); o_{X(σ,p,q)})` (for `(σ,p,q) ∈ supp X`;
   outside the support the space is empty, cf. Definition 7.1.6). -/
   ω : ∀ (t : FlowTriple P) (h : D.X.Supp t) (x : CornerSpace D t (FModule.Strata.top D.X t h)),
@@ -90,18 +180,16 @@ structure CoherentOrientation (A : CornerAtlas D) where
     (y : CornerSpace D (t.right k q hr) (FModule.Strata.top D.X _ h₂)),
     (↥((O (t.left k q hl) (FModule.Strata.top D.X _ h₁)).fiber x) ⊗[ℤ]
       ↥((O (t.right k q hr) (FModule.Strata.top D.X _ h₂)).fiber y)) ≃ₗ[ℤ]
-      ↥((O t ((D.stratification t).level (prodPoint t k q hl hr x.val y.val))).fiber
-        ⟨prodPoint t k q hl hr x.val y.val,
-          le_refl ((D.stratification t).level (prodPoint t k q hl hr x.val y.val))⟩)
+      ↥((O t (productFace t k q hl hr h₁ h₂)).fiber
+        ⟨prodPoint t k q hl hr x.val y.val, productFace_point_le t k q hl hr h₁ h₂ x y⟩)
   /-- The isomorphism of orientation sheaves covering the face map (7.2.3):
   `o_{X(σ|[0…k̂…n],p,q)} ≅ (face)^* o_{∂X(σ,p,q)}`. -/
   faceIso : ∀ (t : FlowTriple P) (k : Fin (t.n + 1)) (h0 : 0 < k.val) (hn : k.val < t.n)
     (h' : D.X.Supp (t.omit k h0 hn))
     (x : CornerSpace D (t.omit k h0 hn) (FModule.Strata.top D.X _ h')),
     ↥((O (t.omit k h0 hn) (FModule.Strata.top D.X _ h')).fiber x) ≃ₗ[ℤ]
-      ↥((O t ((D.stratification t).level (facePoint t k h0 hn x.val))).fiber
-        ⟨facePoint t k h0 hn x.val,
-          le_refl ((D.stratification t).level (facePoint t k h0 hn x.val))⟩)
+      ↥((O t (omittedFace t k h0 hn h')).fiber
+        ⟨facePoint t k h0 hn x.val, omittedFace_point_le t k h0 hn h' x⟩)
   /-- (7.2.4): `ω(σ|[0…k],p,q) × ω(σ|[k…n],q,r) = (−1)^{k+gr(p)} dω(σ,p,r)`. -/
   prod_law : ∀ (t : FlowTriple P) (h : D.X.Supp t) (k : Fin (t.n + 1)) (q : P.gen (Z.vertexAt t.σ k))
     (hl : 0 < k.val ∨ P.action _ t.p < P.action _ q) (hr : k.val < t.n ∨ P.action _ q < P.action _ t.q)
@@ -111,9 +199,8 @@ structure CoherentOrientation (A : CornerAtlas D) where
     prodIso t k q hl hr h₁ h₂ x y (ω (t.left k q hl) h₁ x ⊗ₜ ω (t.right k q hr) h₂ y) =
       paritySign (((k : ℕ) : ℤ) + P.grade (Z.vertex t.σ) t.p) •
         d t (FModule.Strata.top D.X t h) (ω t h)
-          ((D.stratification t).level (prodPoint t k q hl hr x.val y.val))
-          (by rw [level_prodPoint]; exact FModule.Strata.le_top D.X t h _)
-          (prodPoint t k q hl hr x.val y.val) (le_refl _)
+          (productFace t k q hl hr h₁ h₂) (productFace_incidence t h k q hl hr h₁ h₂).1
+          (prodPoint t k q hl hr x.val y.val) (productFace_point_le t k q hl hr h₁ h₂ x y)
   /-- (7.2.5): `−ω(σ|[0…k̂…n],p,q) = (−1)^{k+gr(p)} dω(σ,p,q)` (one more minus sign than (7.2.4)). -/
   face_law : ∀ (t : FlowTriple P) (h : D.X.Supp t) (k : Fin (t.n + 1)) (h0 : 0 < k.val)
     (hn : k.val < t.n) (h' : D.X.Supp (t.omit k h0 hn))
@@ -121,15 +208,16 @@ structure CoherentOrientation (A : CornerAtlas D) where
     -(faceIso t k h0 hn h' x (ω (t.omit k h0 hn) h' x)) =
       paritySign (((k : ℕ) : ℤ) + P.grade (Z.vertex t.σ) t.p) •
         d t (FModule.Strata.top D.X t h) (ω t h)
-          ((D.stratification t).level (facePoint t k h0 hn x.val))
-          (by rw [level_facePoint]; exact FModule.Strata.le_top D.X t h _)
-          (facePoint t k h0 hn x.val) (le_refl _)
-  /-- Koszul rule of signs for the double boundary ((7.2.7), (7.2.9)): for a section `ν` of
-  `o_{X_{≤s}}` and two strata `s₁`, `s₁′` below `s` with a common stratum `s₂` below both, the
-  two iterated boundary orientations differ by `−1` (the two normal lines are exchanged). -/
+          (omittedFace t k h0 hn h') (omittedFace_incidence t h k h0 hn h').1
+          (facePoint t k h0 hn x.val) (omittedFace_point_le t k h0 hn h' x)
+  /-- Koszul sign for the two actual different orders of removing the
+  normal lines in a codimension-two corner ((7.2.6)–(7.2.9)).
+  A reflexive path, the same intermediate twice, or a skipped face is
+  not one of the two decompositions. -/
   doubleFace : ∀ (t : FlowTriple P) (s : D.X.Strata t)
     (ν : ∀ x : CornerSpace D t s, ↥((O t s).fiber x))
     (s₁ s₁' s₂ : D.X.Strata t) (h₁ : s₁ ≤ s) (h₁' : s₁' ≤ s) (h₂ : s₂ ≤ s₁) (h₂' : s₂ ≤ s₁')
+    (diamond : BoundaryDiamond t s s₁ s₁' s₂)
     (x' : ↥(D.X.obj t)) (hx' : (D.stratification t).level x' ≤ s₂),
     d t s₁ (fun x : CornerSpace D t s₁ => d t s ν s₁ h₁ x.val x.property) s₂ h₂ x' hx' =
       -(d t s₁' (fun x : CornerSpace D t s₁' => d t s ν s₁' h₁' x.val x.property) s₂ h₂' x' hx')

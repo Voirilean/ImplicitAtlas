@@ -75,6 +75,7 @@ import ImplicitAtlas.Impl.Full.FA.CoarseningOrder
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Integral
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Replacement
 import ImplicitAtlas.Impl.Full.FA.CoherentOrientation.Basic
+import ImplicitAtlas.Impl.Full.FA.CoherentOrientation.DoubleFace
 import ImplicitAtlas.Impl.Full.FA.CornerAtlas.Slots
 import ImplicitAtlas.Impl.Full.FA.DecompositionOrder.Steps
 import ImplicitAtlas.Impl.Full.FA.DecompositionPrecedence

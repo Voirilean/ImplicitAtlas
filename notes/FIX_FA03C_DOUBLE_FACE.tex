@@ -1,0 +1,52 @@
+\section*{FA03C repair: actual paired boundary orders}
+Pardon v6, pp.~56--57, Definition 7.2.6, equations (7.2.2)--(7.2.9).
+The old \texttt{doubleFace} field in \texttt{CoherentOrientation} applied
+to four arbitrary weak order relations.  In particular the two intermediate
+strata could coincide or all strata be equal.  The actual old-field
+diagnosis (Lean job \texttt{355202a3-f8d7-447b-91aa-4ac862b93ab3})
+proved that selecting the same path twice forces the resulting fibre
+element to equal its own negative.  Given a genuine integral orientation
+line isomorphism with $\mathbb{Z}$, the old law then forces this value to be
+zero.  A nonzero orientation from two successive outward-normal removals
+cannot satisfy the old law.
+
+The repaired \texttt{FaceIncidence} requires actual supported factor
+decompositions related by \texttt{IsElementaryStep}, namely a
+\texttt{FlowFactors.Coarsens} product or omitted-vertex operation, and
+exactly one unit of codimension.  A \texttt{BoundaryDiamond} consists of
+two such two-step paths with a common upper and lower stratum and
+different intermediates: the lower codimension is exactly two more than
+the upper one.  The coherent double-face law is only for these diamonds,
+where swapping the two normal lines reverses the sign.  The actual
+product and omitted-vertex maps from top inputs land in their named
+codimension-one \emph{closed} faces, even when the actual point lies at a
+deeper corner.  The proofs of this use the actual $F$-module stratum
+operations, monotonicity and codimensions, not arbitrary posets or
+fabricated intermediates.  The fibre isomorphisms and (7.2.4)--(7.2.5)
+are therefore now over the whole appropriate closed face.
+
+The pointwise orientation readout along a genuine face is a linear
+isomorphism between the actual orientation fibres, applied to the
+restriction of the actual input section.  It carries sections to sections,
+uses compatible chart identifications, and requires the normal-coordinate
+orientation data of the same corner atlas (Def.~7.2.4).  The implementation
+proves that one or two legitimate boundary restrictions preserve a nonzero
+orientation and that the actual paired fibre isomorphisms have the sign
+of the double-face law.  It checks the four sign formulae for the four
+ways of decomposing a codimension-two corner: product-product, face in
+the left factor before/after product, face in the right factor before/after
+product, and two omitted vertices.  For product-product and product-face
+the Koszul exponent is the virtual dimension of the actual left prefix
+triple $k+\mathrm{gr}(p')-\mathrm{gr}(p)-1$, established from the actual
+endpoint transports.  The integral normal-square regression has nonzero
+values of opposite sign on the two paths; this is an elementary linear
+model, not a machine-instantiated entire Floer diagram.
+
+The unchanged FA03C locked declarations remain public and the
+equivariance/pullback statements still use the same coherent orientations.
+The actual geometry must construct the compatible face fibre comparison
+from the outward-normal chart identification, verify the normal-line sign
+and the global section laws.  These are real geometric obligations of the
+coherent orientation construction, not proved by the combinatorial or
+linear algebra checks here.  No assertion that all analytic Floer
+orientation geometry has been proved is made.
