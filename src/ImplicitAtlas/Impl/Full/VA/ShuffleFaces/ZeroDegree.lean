@@ -151,7 +151,7 @@ private theorem leftShuffle (A : Set X) (B : Set Y) (n : ℕ)
     have inv : (vertical n).invCount = 0 := by simp [LatticePath.invCount, vertical]
     rw [relativeShuffle_apply_single, Fintype.sum_unique, adjoin_pairMap_f,
       adjoin_relativeChainMap_single, ← map_smul, Finsupp.smul_single]
-    simp only [show (default : LatticePath 0 n) = vertical n from rfl, inv, pow_zero, mul_one, smul_eq_mul]
+    simp only [show (default : LatticePath 0 n) = vertical n from rfl, Nat.zero_mul, Nat.mul_zero, zero_add, inv, pow_zero, mul_one, smul_eq_mul]
     exact transportSingle R _ (Nat.zero_add n) _ _ (leftEval n σ τ) _
 
 private theorem rightShuffle (A : Set X) (B : Set Y) (n : ℕ)
@@ -168,7 +168,7 @@ private theorem rightShuffle (A : Set X) (B : Set Y) (n : ℕ)
       ContinuousMap.ext (rightEval n σ τ)
     rw [relativeShuffle_apply_single, Fintype.sum_unique, adjoin_pairMap_f,
       adjoin_relativeChainMap_single, ← map_smul, Finsupp.smul_single]
-    simp only [show (default : LatticePath n 0) = horizontal n from rfl, inv, pow_zero, mul_one,
+    simp only [show (default : LatticePath n 0) = horizontal n from rfl, Nat.zero_mul, Nat.mul_zero, zero_add, inv, pow_zero, mul_one,
       smul_eq_mul, mul_comm r s, e]
     rfl
 

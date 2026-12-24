@@ -11,13 +11,13 @@ example (R : Type) [CommRing R] :
     let a : ↑((HA.singularPair R A).X (p+1)) := ((HA.singularPairProj R A).f (p+1)).hom' (Finsupp.single σ u);
     let b : ↑((HA.singularPair R B).X (q+1)) := ((HA.singularPairProj R B).f (q+1)).hom' (Finsupp.single τ v);
         ((HA.singularPair R (HA.relativeShuffleSet A B)).d (p + 1 + (q + 1)) (p + 1 + q)).hom'
-          ((((-1 : R) ^ (((p + 1) : ℕ) * (q + 1))) • HA.relativeShuffle R A B (p + 1) (q + 1)) a b)
+          ((HA.relativeShuffle R A B (p + 1) (q + 1)) a b)
         = (HA.relCast R (congrArg (HA.singularPair R ((A ×ˢ (Set.univ : Set Y)) ∪ ((Set.univ : Set X) ×ˢ B))).X
               ((Nat.add_assoc p q 1).symm.trans (Nat.add_right_comm p 1 q).symm))
-            ((((-1 : R) ^ ((p : ℕ) * (q + 1))) • HA.relativeShuffle R A B p (q + 1)) (((HA.singularPair R A).d (p + 1) p).hom' a) b) :
+            ((HA.relativeShuffle R A B p (q + 1)) (((HA.singularPair R A).d (p + 1) p).hom' a) b) :
             ↑((HA.singularPair R ((A ×ˢ (Set.univ : Set Y)) ∪ ((Set.univ : Set X) ×ˢ B))).X (p + 1 + q)))
           + (-1 : R) ^ (p + 1) •
-            (((-1 : R) ^ (((p + 1) : ℕ) * q)) • HA.relativeShuffle R A B (p + 1) q) a (((HA.singularPair R B).d (q + 1) q).hom' b) := by
+            (HA.relativeShuffle R A B (p + 1) q) a (((HA.singularPair R B).d (q + 1) q).hom' b) := by
   exact shuffle_positive_generators R
 
 end ImplicitAtlas.Full.VA

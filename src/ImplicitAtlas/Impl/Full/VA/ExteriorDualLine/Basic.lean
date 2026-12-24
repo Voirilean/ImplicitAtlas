@@ -71,11 +71,11 @@ end Generator
 section Shuffle
 variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y] (A : Set X) (B : Set Y)
 
-/-- The lattice-path product with the sign `(-1)^(pq)` of the left-factor-first convention. -/
+/-- The standard oriented lattice-path product (left factor first). -/
 def sh (p q : ℕ) :
     (singularPair R A).X p →ₗ[R] (singularPair R B).X q →ₗ[R]
       (singularPair R (relativeShuffleSet A B)).X (p+q) :=
-  (-1 : R)^(p*q) • relativeShuffle R A B p q
+  relativeShuffle R A B p q
 
 theorem sh_closed (p q : ℕ) (x : (singularPair R A).cycles p) (y : (singularPair R B).cycles q) :
     ((singularPair R (relativeShuffleSet A B)).d (p+q) ((ComplexShape.down ℕ).next (p+q))).hom'
@@ -282,10 +282,10 @@ theorem exists_generators (hp : Module.finrank ℝ E = p) (hq : Module.finrank �
     refine Eq.trans ?_ (congrArg (fun z => ((-1 : R)^(p*q) * (-1 : R)^π.invCount) • z) hg₃.symm)
     rw [hg₁, hg₂]
     change ((pairMap R _ _ (prodMapC Φ) (prod_mapsTo Φ)).f (p+q)).hom'
-      ((-1 : R)^(p*q) • relativeShuffle R ({0}ᶜ : Set E) ({0}ᶜ : Set F) p q
+      (relativeShuffle R ({0}ᶜ : Set E) ({0}ᶜ : Set F) p q
         (((singularPairProj R ({0}ᶜ : Set E)).f p).hom' (Finsupp.single σ (1 : R)))
         (((singularPairProj R ({0}ᶜ : Set F)).f q).hom' (Finsupp.single τ (1 : R)))) = _
-    rw [hprod, smul_smul, map_smul, map_generator]
+    rw [hprod, pow_add, map_smul, map_generator]
   have hε : ((-1 : R)^(p*q) * (-1 : R)^π.invCount) *
       ((-1 : R)^(p*q) * (-1 : R)^π.invCount) = 1 := by
     rw [mul_mul_mul_comm, ← mul_pow, ← mul_pow, neg_mul_neg, one_mul, one_pow, one_pow, one_mul]
@@ -458,16 +458,16 @@ theorem prodChain_natural (a : (singularPair R ({0}ᶜ : Set E)).X p)
       rw [map_generator, map_generator]
       change ((pairMap R _ _ γ hγ).f (p+q)).hom'
           (((pairMap R _ _ (prodMapC Φ) (prod_mapsTo Φ)).f (p+q)).hom'
-            ((-1 : R)^(p*q) • relativeShuffle R ({0}ᶜ : Set E) ({0}ᶜ : Set F) p q
+            (relativeShuffle R ({0}ᶜ : Set E) ({0}ᶜ : Set F) p q
               (((singularPairProj R ({0}ᶜ : Set E)).f p).hom' (Finsupp.single σ r))
               (((singularPairProj R ({0}ᶜ : Set F)).f q).hom' (Finsupp.single τ s)))) =
         ((pairMap R _ _ (prodMapC Φ) (prod_mapsTo Φ)).f (p+q)).hom'
-          ((-1 : R)^(p*q) • relativeShuffle R ({0}ᶜ : Set E) ({0}ᶜ : Set F) p q
+          (relativeShuffle R ({0}ᶜ : Set E) ({0}ᶜ : Set F) p q
             (((singularPairProj R ({0}ᶜ : Set E)).f p).hom' (Finsupp.single (α.comp σ) r))
             (((singularPairProj R ({0}ᶜ : Set F)).f q).hom' (Finsupp.single (β.comp τ) s)))
       rw [relativeShuffle_apply_single, relativeShuffle_apply_single]
-      simp only [map_smul, map_sum]
-      refine congrArg (fun z => (-1 : R)^(p*q) • z) (Finset.sum_congr rfl fun π _ => ?_)
+      simp only [map_sum]
+      refine Finset.sum_congr rfl fun π _ => ?_
       rw [map_generator, map_generator, map_generator]
       have hmap : γ.comp ((prodMapC Φ).comp (shuffleSimplex π σ τ)) =
           (prodMapC Φ).comp (shuffleSimplex π (α.comp σ) (β.comp τ)) :=

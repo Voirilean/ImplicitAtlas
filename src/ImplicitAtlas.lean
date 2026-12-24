@@ -341,6 +341,7 @@ import ImplicitAtlas.Impl.Full.HA.SmallChains.Chains
 import ImplicitAtlas.Impl.Full.HA.SmallChains.Main
 import ImplicitAtlas.Impl.Full.HA.SmallChains.Mesh
 import ImplicitAtlas.Impl.Full.HA.StalkKernel
+import ImplicitAtlas.Impl.Full.HA.StandardShuffleRegression
 import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Betti
 import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Coordinates
 import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.FixedPoints

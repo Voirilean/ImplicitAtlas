@@ -10,7 +10,7 @@ Pardon, arXiv:1309.2370v6, (4.2.3)–(4.2.5) and (4.2.13): the twisted lattice-p
 `adjoinRaw` multiplies a chain of an arbitrary relative pair `(Y, Z)` with a chain of the
 newly added obstruction space relative to the complement of the origin, together with the
 canonical product of the dual orientation lines.  It is defined on the whole tensor products,
-before taking invariants.  The chain factor is `(-1)^(pq)` times `HA.relativeShuffle`, so that
+before taking invariants.  The chain factor is the normalized `HA.relativeShuffle`, so that
 the product with the left factor first obeys the standard Leibniz rule.
 
 Here `J = univ \ upSet S univ` is the set of new labels.  Besides the pure tensor formula the
@@ -42,7 +42,7 @@ def adjoinRaw (p q : ℕ) :
           (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))))).X (p+q) ⊗[R]
         (Module.Dual R (GA.ObsLine L Finset.univ R))) :=
   TwistedShuffle.tensorPair
-    (((-1 : R)^(p*q)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p q)
     (adjoinDual L R S)
 
@@ -54,7 +54,7 @@ theorem adjoinRaw_tmul (p q : ℕ) :
       (v : (Module.Dual R
         (GA.ObsLine L (Finset.univ \ GA.upSet S Finset.univ : Finset ι) R))),
       adjoinRaw L R S Z p q (x ⊗ₜ[R] u) (y ⊗ₜ[R] v) =
-        (((-1 : R)^(p*q)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+        (HA.relativeShuffle R Z ({0}ᶜ : Set
             (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p q x y) ⊗ₜ[R]
           adjoinDual L R S u v := by
   intro x y u v
@@ -84,12 +84,12 @@ theorem adjoinRaw_leibniz (p q : ℕ)
               ((vectorPair R L (Finset.univ \ GA.upSet S Finset.univ : Finset ι)).d
                 (q+1) q).hom' LinearMap.id b) := by
   have h := TwistedShuffle.tensorPair_leibniz (R := R)
-    (((-1 : R)^((p+1)*(q+1))) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) (p+1) (q+1))
     (adjoinDual L R S)
-    (((-1 : R)^(p*(q+1))) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p (q+1))
-    (((-1 : R)^((p+1)*q)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) (p+1) q)
     ((HA.singularPair R Z).d (p+1) p).hom'
     ((vectorPair R L (Finset.univ \ GA.upSet S Finset.univ : Finset ι)).d (q+1) q).hom'
@@ -121,10 +121,10 @@ theorem adjoinRaw_leibniz_zero_left (q : ℕ)
           ((vectorPair R L (Finset.univ \ GA.upSet S Finset.univ : Finset ι)).d
             (q+1) q).hom' LinearMap.id b) := by
   have h := TwistedShuffle.tensorPair_map (R := R)
-    (((-1 : R)^(0*(q+1))) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) 0 (q+1))
     (adjoinDual L R S)
-    (((-1 : R)^(0*q)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) 0 q)
     (adjoinDual L R S)
     LinearMap.id LinearMap.id
@@ -157,10 +157,10 @@ theorem adjoinRaw_leibniz_zero_right (p : ℕ)
         (adjoinRaw L R S Z p 0
           (TensorProduct.map ((HA.singularPair R Z).d (p+1) p).hom' LinearMap.id a) b) := by
   have h := TwistedShuffle.tensorPair_map (R := R)
-    (((-1 : R)^((p+1)*0)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) (p+1) 0)
     (adjoinDual L R S)
-    ((((-1 : R)^(p*0)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    ((HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p 0).compr₂
         (HA.relCast R (congrArg (HA.singularPair R (HA.relativeShuffleSet Z
             ({0}ᶜ : Set (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))))).X
@@ -175,10 +175,10 @@ theorem adjoinRaw_leibniz_zero_right (p : ℕ)
   refine h.trans ?_
   rw [TensorProduct.map_id, LinearMap.id_apply]
   have h' := TwistedShuffle.tensorPair_map (R := R)
-    (((-1 : R)^(p*0)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p 0)
     (adjoinDual L R S)
-    ((((-1 : R)^(p*0)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    ((HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p 0).compr₂
         (HA.relCast R (congrArg (HA.singularPair R (HA.relativeShuffleSet Z
             ({0}ᶜ : Set (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))))).X
@@ -189,7 +189,8 @@ theorem adjoinRaw_leibniz_zero_right (p : ℕ)
             ({0}ᶜ : Set (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))))).X
       (Nat.add_zero p)))
     LinearMap.id
-    (fun _ _ => rfl) (fun _ _ => rfl)
+    (fun x y => by simp only [LinearMap.id_apply, LinearMap.compr₂_apply])
+    (fun u v => by simp only [LinearMap.id_apply])
     (TensorProduct.map ((HA.singularPair R Z).d (p+1) p).hom' LinearMap.id a) b
   rw [TensorProduct.map_id, LinearMap.id_apply, TensorProduct.map_id, LinearMap.id_apply] at h'
   exact h'.symm
@@ -211,10 +212,10 @@ theorem adjoinRaw_natural {Y' : Type} [TopologicalSpace Y'] (Z' : Set Y') (f : C
       adjoinRaw L R S Z' p q
         (TensorProduct.map ((HA.pairMap R Z Z' f hf).f p).hom' LinearMap.id a) b := by
   have h := TwistedShuffle.tensorPair_map (R := R)
-    (((-1 : R)^(p*q)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p q)
     (adjoinDual L R S)
-    (((-1 : R)^(p*q)) • HA.relativeShuffle R Z' ({0}ᶜ : Set
+    (HA.relativeShuffle R Z' ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p q)
     (adjoinDual L R S)
     ((HA.pairMap R Z Z' f hf).f p).hom' LinearMap.id LinearMap.id LinearMap.id
@@ -228,9 +229,7 @@ theorem adjoinRaw_natural {Y' : Type} [TopologicalSpace Y'] (Z' : Set Y') (f : C
           (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) Z' {0}ᶜ f
         (ContinuousMap.id _) hf (fun _ h => h) p q x y
       rw [HA.pairMap_id] at e
-      rw [LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-        LinearMap.smul_apply, map_smul]
-      exact congrArg _ e)
+      exact e)
     (fun _ _ => rfl) a b
   rw [TensorProduct.map_id, LinearMap.id_apply] at h
   exact h
@@ -258,18 +257,15 @@ theorem adjoinRaw_action (g : C(Y, Y)) (hg : Set.MapsTo g Z Z)
           (vectorAction R L (Finset.univ \ GA.upSet S Finset.univ : Finset ι)) q
           (GA.gammaCompl L (Finset.subset_univ (GA.upSet S Finset.univ)) γ) b) :=
   TwistedShuffle.tensorPair_map (R := R)
-    (((-1 : R)^(p*q)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p q)
     (adjoinDual L R S)
-    (((-1 : R)^(p*q)) • HA.relativeShuffle R Z ({0}ᶜ : Set
+    (HA.relativeShuffle R Z ({0}ᶜ : Set
       (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p q)
     (adjoinDual L R S)
     _ _ _ _ _ _
-    (fun x y => by
-      rw [LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-        LinearMap.smul_apply, map_smul]
-      exact congrArg _ (adjoin_pairMap_shuffle R Z _ Z _ g _ hg
-        (GA.rhoMap_mapsTo L _ _) p q x y))
+    (fun x y => adjoin_pairMap_shuffle R Z _ Z _ g _ hg
+        (GA.rhoMap_mapsTo L _ _) p q x y)
     (fun u v => adjoinDual_action L R S γ u v) a b
 
 /-- Products of invariant elements are invariant.  The hypotheses are about the whole tensor

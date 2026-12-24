@@ -236,7 +236,7 @@ theorem liftAlong_single {S M : Type} [AddCommGroup M] [Module R M] (f : S → M
   unfold liftAlong
   simp [Finsupp.lift_apply, Finsupp.sum_single_index]
 
-/-- 单条格路 `π` 贡献的双线性链映射（Koszul 符号 `(-1) ^ π.invCount`）。 -/
+/-- 单条格路 `π` 的未归一化内部链乘积（横先纵，符号 `(-1) ^ π.invCount`）。标准相对乘积在下降后归一化。 -/
 def shuffleChainRaw {p q : ℕ} (π : LatticePath p q) :
     singularChain R X p →ₗ[R] singularChain R Y q →ₗ[R] singularChain R (X × Y) (p + q) :=
   liftAlong R fun σ => liftAlong R fun τ =>
@@ -255,7 +255,7 @@ theorem shuffleChainRaw_single {p q : ℕ} (π : LatticePath p q) (σ : C(Δ[p],
       (Finsupp.single τ b)) = _
   rw [liftAlong_single, smul_smul, Finsupp.smul_single, smul_eq_mul]
 
-/-- 带符号 shuffle 乘积（绝对链层面）：对所有格路 `π : LatticePath p q` 求和。 -/
+/-- 内部未归一化格路求和：对所有格路 `π : LatticePath p q` 求和。不是标准链映射。 -/
 def shuffleChain (p q : ℕ) :
     singularChain R X p →ₗ[R] singularChain R Y q →ₗ[R] singularChain R (X × Y) (p + q) :=
   ∑ π : LatticePath p q, shuffleChainRaw R π
@@ -514,11 +514,11 @@ theorem relativeShuffle_cond_left (A : Set X) (B : Set Y) (p q : ℕ) (x : singu
   rw [← hy', LinearMap.flip_apply, descendBilinearLi_apply, postcomp2_apply]
   exact shuffleChain_comp_subspaceChain_left R A B p q w y'
 
-/-- **相对奇异链的带符号 shuffle 乘积**（Pardon 4.2.2 / A.7.2）：
+/-- 相对奇异链的未归一化格路构造（横步先于纵步的逆序计数；并非标准链映射）：
 `C_p(X, A) →ₗ C_q(Y, B) →ₗ C_{p+q}(X × Y, A × Y ∪ X × B)`。
 链层面乘积 `shuffleChain` 经 `singularPairProj` 投影后，依次沿 `singularPairProj B`、`singularPairProj A`
 的余核下降到两输入的相对链。 -/
-def relativeShuffle (A : Set X) (B : Set Y) (p q : ℕ) :
+def relativeShuffleReverse (A : Set X) (B : Set Y) (p q : ℕ) :
     ((singularPair R A).X p) →ₗ[R] ((singularPair R B).X q) →ₗ[R]
       ((singularPair R ((A ×ˢ (Set.univ : Set Y)) ∪ ((Set.univ : Set X) ×ˢ B))).X (p + q)) :=
   LinearMap.flip
@@ -531,15 +531,46 @@ def relativeShuffle (A : Set X) (B : Set Y) (p q : ℕ) :
       (fun y x hx => relativeShuffle_cond_left R A B p q x y hx))
 
 /-- 在生成元上的显式公式：对每条格路取乘积单形、乘 Koszul 符号，再投影到相对链。 -/
+theorem relativeShuffleReverse_apply_single (A : Set X) (B : Set Y) (p q : ℕ) (σ : C(Δ[p], X))
+    (τ : C(Δ[q], Y)) (a b : R) :
+    relativeShuffleReverse R A B p q (((singularPairProj R A).f p).hom' (Finsupp.single σ a))
+      (((singularPairProj R B).f q).hom' (Finsupp.single τ b)) =
+      ∑ π : LatticePath p q, ((singularPairProj R (relativeShuffleSet A B)).f (p + q)).hom'
+        (Finsupp.single (shuffleSimplex π σ τ) (a * b * (-1) ^ π.invCount)) := by
+  simp only [relativeShuffleReverse, LinearMap.flip_apply, descendBilinearLi_apply, postcomp2_apply,
+    shuffleChain_apply_single, map_sum]
+  rfl
+
+
+/-- The standard oriented Eilenberg–Zilber product, Pardon Remark 4.2.2.
+The old raw horizontal-before-vertical sign must be multiplied by `(-1)^(p*q)`.
+This convention leaves the homotopy-diagram lattice-path count untouched. -/
+def relativeShuffle (A : Set X) (B : Set Y) (p q : ℕ) :
+    ((singularPair R A).X p) →ₗ[R] ((singularPair R B).X q) →ₗ[R]
+      ((singularPair R ((A ×ˢ (Set.univ : Set Y)) ∪ ((Set.univ : Set X) ×ˢ B))).X (p + q)) :=
+  (-1 : R) ^ (p*q) • relativeShuffleReverse R A B p q
+
+/-- The formerly corrected product is definitionally the standard public product. -/
+theorem relativeShuffle_eq_normalizedReverse (A : Set X) (B : Set Y) (p q : ℕ) :
+    relativeShuffle R A B p q = (-1 : R) ^ (p*q) • relativeShuffleReverse R A B p q := rfl
+
+/-- Standard oriented product on actual projected simplices. -/
 theorem relativeShuffle_apply_single (A : Set X) (B : Set Y) (p q : ℕ) (σ : C(Δ[p], X))
     (τ : C(Δ[q], Y)) (a b : R) :
     relativeShuffle R A B p q (((singularPairProj R A).f p).hom' (Finsupp.single σ a))
       (((singularPairProj R B).f q).hom' (Finsupp.single τ b)) =
       ∑ π : LatticePath p q, ((singularPairProj R (relativeShuffleSet A B)).f (p + q)).hom'
-        (Finsupp.single (shuffleSimplex π σ τ) (a * b * (-1) ^ π.invCount)) := by
-  simp only [relativeShuffle, LinearMap.flip_apply, descendBilinearLi_apply, postcomp2_apply,
-    shuffleChain_apply_single, map_sum]
-  rfl
+        (Finsupp.single (shuffleSimplex π σ τ) (a * b * (-1) ^ (p*q + π.invCount))) := by
+  change ((-1 : R) ^ (p*q)) •
+    (relativeShuffleReverse R A B p q (((singularPairProj R A).f p).hom' (Finsupp.single σ a))
+      (((singularPairProj R B).f q).hom' (Finsupp.single τ b))) = _
+  rw [relativeShuffleReverse_apply_single, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun π _ => ?_
+  refine (map_smul ((singularPairProj R (relativeShuffleSet A B)).f (p+q)).hom'
+    ((-1 : R)^(p*q))
+    (Finsupp.single (shuffleSimplex π σ τ) (a*b*(-1)^π.invCount))).symm.trans ?_
+  rw [Finsupp.smul_single, smul_eq_mul, pow_add]
+  congr 2 <;> ring
 
 end Relative
 

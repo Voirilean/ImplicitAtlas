@@ -16,7 +16,7 @@ example (L : GA.Labels.{0,0} ι) (R : Type) [CommRing R] (S : Set ι) [Fintype �
 example (L : GA.Labels.{0,0} ι) (R : Type) [CommRing R] (S : Set ι) [Fintype ↥S] {Y : Type} [TopologicalSpace Y] (Z : Set Y) (p q : ℕ) :
     ∀ (x : (HA.singularPair R Z).X p) (y : (vectorPair R L (Finset.univ \ GA.upSet S Finset.univ : Finset ι)).X q) (u : (Module.Dual R (GA.ObsLine (L.restrict S) Finset.univ R))) (v : (Module.Dual R (GA.ObsLine L (Finset.univ \ GA.upSet S Finset.univ : Finset ι) R))),
       adjoinRaw L R S Z p q (x ⊗ₜ[R] u) (y ⊗ₜ[R] v) =
-        (((-1 : R)^(p*q)) • HA.relativeShuffle R Z ({0}ᶜ : Set (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p q x y) ⊗ₜ[R] adjoinDual L R S u v := by
+        (HA.relativeShuffle R Z ({0}ᶜ : Set (GA.E L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))) p q x y) ⊗ₜ[R] adjoinDual L R S u v := by
   exact adjoinRaw_tmul L R S Z p q
 
 end ImplicitAtlas.Full.VA

@@ -179,7 +179,7 @@ theorem pointCross_origin (h : RelativeShuffleLeibniz R) (p q : ℕ) :
   have hcyc : ((singularPair R (relativeShuffleSet ({0}ᶜ : Set (EuclideanSpace ℝ (Fin p)))
         ({0}ᶜ : Set (EuclideanSpace ℝ (Fin q))))).iCycles (p+q)).hom
         (LocalProduct.shuffleCycle R {0}ᶜ {0}ᶜ p q h z1 z2) =
-      (-1 : R) ^ π.invCount •
+      (-1 : R) ^ (p*q + π.invCount) •
         ((singularPairProj R (relativeShuffleSet ({0}ᶜ : Set (EuclideanSpace ℝ (Fin p)))
           ({0}ᶜ : Set (EuclideanSpace ℝ (Fin q))))).f (p+q)).hom'
           (Finsupp.single (shuffleSimplex π σ τ) (1 : R)) := by
@@ -187,7 +187,7 @@ theorem pointCross_origin (h : RelativeShuffleLeibniz R) (p q : ℕ) :
     exact hsh
   have hcross : pointCross R h (0 : EuclideanSpace ℝ (Fin p)) (0 : EuclideanSpace ℝ (Fin q)) p q
         (z1h ⊗ₜ[R] z2h) =
-      (-1 : R) ^ π.invCount •
+      (-1 : R) ^ (p*q + π.invCount) •
         ((singularPair R ({((0 : EuclideanSpace ℝ (Fin p)), (0 : EuclideanSpace ℝ (Fin q)))}ᶜ :
           Set (EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin q)))).homologyπ (p+q)).hom z0 := by
     refine (pointCross_rep R h 0 0 p q z1 z2).trans ?_
@@ -213,7 +213,7 @@ theorem pointCross_origin (h : RelativeShuffleLeibniz R) (p q : ℕ) :
   have hcomp : Function.Bijective (fun r : R =>
       pointCross R h (0 : EuclideanSpace ℝ (Fin p)) (0 : EuclideanSpace ℝ (Fin q)) p q
         (r • (z1h ⊗ₜ[R] z2h))) := by
-    obtain ⟨u, hu⟩ : IsUnit ((-1 : R) ^ π.invCount) := (isUnit_one.neg).pow _
+    obtain ⟨u, hu⟩ : IsUnit ((-1 : R) ^ (p*q + π.invCount)) := (isUnit_one.neg).pow _
     have he : (fun r : R =>
           pointCross R h (0 : EuclideanSpace ℝ (Fin p)) (0 : EuclideanSpace ℝ (Fin q)) p q
             (r • (z1h ⊗ₜ[R] z2h))) =

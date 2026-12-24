@@ -142,9 +142,7 @@ theorem adjoinDual_eval :
               ((HA.pairMap R _ _ ⟨_, Adjoin.vec_continuous S L⟩ hf).f
                 ((GA.dimE (L.restrict S) Finset.univ) +
                   (GA.dimE L (Finset.univ \ GA.upSet S Finset.univ : Finset ι)))
-                (((-1:R)^((GA.dimE (L.restrict S) Finset.univ) *
-                    (GA.dimE L (Finset.univ \ GA.upSet S Finset.univ : Finset ι)))) •
-                  HA.relativeShuffle R _ _ (GA.dimE (L.restrict S) Finset.univ)
+                (HA.relativeShuffle R _ _ (GA.dimE (L.restrict S) Finset.univ)
                     (GA.dimE L (Finset.univ \ GA.upSet S Finset.univ : Finset ι))
                     ((vectorPair R (L.restrict S) Finset.univ).iCycles
                       (GA.dimE (L.restrict S) Finset.univ) x)

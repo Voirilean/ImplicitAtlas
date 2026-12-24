@@ -407,7 +407,7 @@ theorem genericShuffleSimplex :
       relativeShuffle R ({0}ᶜ : Set E) ({0}ᶜ : Set F) p q
           (((singularPairProj R ({0}ᶜ : Set E)).f p).hom' (Finsupp.single σ (1 : R)))
           (((singularPairProj R ({0}ᶜ : Set F)).f q).hom' (Finsupp.single τ (1 : R))) =
-        (-1 : R) ^ π.invCount •
+        (-1 : R) ^ (p*q + π.invCount) •
           ((singularPairProj R (relativeShuffleSet ({0}ᶜ : Set E) ({0}ᶜ : Set F))).f (p+q)).hom'
             (Finsupp.single (shuffleSimplex π σ τ) (1 : R)) := by
   intro R _ E F _ _ _ _ _ _ p q hp hq

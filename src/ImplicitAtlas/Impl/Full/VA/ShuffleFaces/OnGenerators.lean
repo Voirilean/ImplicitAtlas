@@ -7,7 +7,7 @@ import ImplicitAtlas.Impl.Full.VA.ShuffleFaces.VerticalFaces
 # Pardon, Remark 4.2.2: the Leibniz identity on projected simplices
 
 Pardon, arXiv:1309.2370v6, Remark 4.2.2 (p. 35), the standard subdivision of
-`Δ^{p+1} × Δ^{q+1}`, used in (4.2.13).  With `Sh'_{p,q} = (-1)^{pq} Sh_{p,q}` we have
+`Δ^{p+1} × Δ^{q+1}`, used in (4.2.13).  With `Sh'_{p,q} = (-1)^{pq} ShReverse_{p,q}` (the standard relative product) we have
 `∂ Sh'(a, b) = Sh'(∂a, b) + (-1)^{p+1} Sh'(a, ∂b)` for `a`, `b` projected singular simplices.
 The boundary of each lattice-path simplex splits into the faces on which both projections are
 surjective (they cancel), those missing a level of the first coordinate (the first term) and those
@@ -89,7 +89,7 @@ open OnGenerators
 
 /-- Pardon, Remark 4.2.2: the Leibniz identity of the signed subdivision on projected simplices
 of positive degrees. -/
-theorem shuffle_positive_generators (R : Type) [CommRing R] :
+theorem shuffle_positive_generators_reverse_normalized (R : Type) [CommRing R] :
   ∀ {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y] (A : Set X) (B : Set Y),
     ∀ (p q : ℕ) (σ : C(HA.stdSimplex (p+1), X)) (τ : C(HA.stdSimplex (q+1), Y)) (u v : R),
     let a : ↑((HA.singularPair R A).X (p+1)) :=
@@ -97,13 +97,13 @@ theorem shuffle_positive_generators (R : Type) [CommRing R] :
     let b : ↑((HA.singularPair R B).X (q+1)) :=
       ((HA.singularPairProj R B).f (q+1)).hom' (Finsupp.single τ v);
         ((HA.singularPair R (HA.relativeShuffleSet A B)).d (p + 1 + (q + 1)) (p + 1 + q)).hom'
-          ((((-1 : R) ^ (((p + 1) : ℕ) * (q + 1))) • HA.relativeShuffle R A B (p + 1) (q + 1)) a b)
+          ((((-1 : R) ^ (((p + 1) : ℕ) * (q + 1))) • HA.relativeShuffleReverse R A B (p + 1) (q + 1)) a b)
         = (HA.relCast R (congrArg (HA.singularPair R ((A ×ˢ (Set.univ : Set Y)) ∪ ((Set.univ : Set X) ×ˢ B))).X
               ((Nat.add_assoc p q 1).symm.trans (Nat.add_right_comm p 1 q).symm))
-            ((((-1 : R) ^ ((p : ℕ) * (q + 1))) • HA.relativeShuffle R A B p (q + 1)) (((HA.singularPair R A).d (p + 1) p).hom' a) b) :
+            ((((-1 : R) ^ ((p : ℕ) * (q + 1))) • HA.relativeShuffleReverse R A B p (q + 1)) (((HA.singularPair R A).d (p + 1) p).hom' a) b) :
             ↑((HA.singularPair R ((A ×ˢ (Set.univ : Set Y)) ∪ ((Set.univ : Set X) ×ˢ B))).X (p + 1 + q)))
           + (-1 : R) ^ (p + 1) •
-            (((-1 : R) ^ (((p + 1) : ℕ) * q)) • HA.relativeShuffle R A B (p + 1) q) a (((HA.singularPair R B).d (q + 1) q).hom' b) := by
+            (((-1 : R) ^ (((p + 1) : ℕ) * q)) • HA.relativeShuffleReverse R A B (p + 1) q) a (((HA.singularPair R B).d (q + 1) q).hom' b) := by
   intro X Y _ _ A B p q σ τ u v
   dsimp only
   obtain ⟨F, hF1, hF2, hF3⟩ := shuffle_affine_faces p q σ τ
@@ -113,12 +113,12 @@ theorem shuffle_positive_generators (R : Type) [CommRing R] :
       (Finsupp.single (F w) (u * v))
   -- the boundary of the subdivision, path by path and face by face
   have hL : ((singularPair R (relativeShuffleSet A B)).d (p + 1 + (q + 1)) (p + 1 + q)).hom'
-        ((((-1 : R) ^ (((p + 1) : ℕ) * (q + 1))) • relativeShuffle R A B (p + 1) (q + 1))
+        ((((-1 : R) ^ (((p + 1) : ℕ) * (q + 1))) • relativeShuffleReverse R A B (p + 1) (q + 1))
           (((singularPairProj R A).f (p+1)).hom' (Finsupp.single σ u))
           (((singularPairProj R B).f (q+1)).hom' (Finsupp.single τ v))) =
       ∑ π : LatticePath (p+1) (q+1), ∑ i : Fin (p+1+q+2),
         ((-1 : ℤ) ^ ((p+1)*(q+1) + π.invCount + i.val)) • G (fun k => π.pos (i.succAbove k)) := by
-    rw [LinearMap.smul_apply, LinearMap.smul_apply, relativeShuffle_apply_single, sign_smul R,
+    rw [LinearMap.smul_apply, LinearMap.smul_apply, relativeShuffleReverse_apply_single, sign_smul R,
       map_zsmul, map_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl fun π _ => ?_
     have h1 : ((singularPair R (relativeShuffleSet A B)).d (p + 1 + (q + 1)) (p + 1 + q)).hom'
@@ -141,7 +141,7 @@ theorem shuffle_positive_generators (R : Type) [CommRing R] :
   -- the first factor
   have hH : relCast R (congrArg (singularPair R (relativeShuffleSet A B)).X
           ((Nat.add_assoc p q 1).symm.trans (Nat.add_right_comm p 1 q).symm))
-        ((((-1 : R) ^ ((p : ℕ) * (q + 1))) • relativeShuffle R A B p (q + 1))
+        ((((-1 : R) ^ ((p : ℕ) * (q + 1))) • relativeShuffleReverse R A B p (q + 1))
           (((singularPair R A).d (p + 1) p).hom'
             (((singularPairProj R A).f (p+1)).hom' (Finsupp.single σ u)))
           (((singularPairProj R B).f (q+1)).hom' (Finsupp.single τ v))) =
@@ -152,8 +152,8 @@ theorem shuffle_positive_generators (R : Type) [CommRing R] :
     rw [pair_d_single, LinearMap.smul_apply, LinearMap.smul_apply, map_sum, LinearMap.sum_apply,
       sign_smul R, Finset.smul_sum, map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [map_zsmul (relativeShuffle R A B p (q+1)), LinearMap.smul_apply,
-      relativeShuffle_apply_single, smul_smul, map_zsmul, map_sum, Finset.smul_sum]
+    rw [map_zsmul (relativeShuffleReverse R A B p (q+1)), LinearMap.smul_apply,
+      relativeShuffleReverse_apply_single, smul_smul, map_zsmul, map_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl fun ρ _ => ?_
     rw [single_sign R, map_zsmul, map_zsmul, smul_smul,
       relCast_proj_single R (relativeShuffleSet A B) (show p+(q+1) = p+1+q by omega)]
@@ -167,7 +167,7 @@ theorem shuffle_positive_generators (R : Type) [CommRing R] :
         (Finsupp.single s (u * v))) (hF2 j ρ).symm
   -- the second factor, with the Koszul sign
   have hV : (-1 : R) ^ (p + 1) •
-        (((-1 : R) ^ (((p + 1) : ℕ) * q)) • relativeShuffle R A B (p + 1) q)
+        (((-1 : R) ^ (((p + 1) : ℕ) * q)) • relativeShuffleReverse R A B (p + 1) q)
           (((singularPairProj R A).f (p+1)).hom' (Finsupp.single σ u))
           (((singularPair R B).d (q + 1) q).hom'
             (((singularPairProj R B).f (q+1)).hom' (Finsupp.single τ v))) =
@@ -177,7 +177,7 @@ theorem shuffle_positive_generators (R : Type) [CommRing R] :
     rw [pair_d_single, LinearMap.smul_apply, LinearMap.smul_apply, map_sum, sign_smul R,
       sign_smul R, smul_smul, Finset.smul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [map_zsmul ((relativeShuffle R A B (p+1) q) _), relativeShuffle_apply_single, smul_smul,
+    rw [map_zsmul ((relativeShuffleReverse R A B (p+1) q) _), relativeShuffleReverse_apply_single, smul_smul,
       Finset.smul_sum]
     refine Finset.sum_congr rfl fun ρ _ => ?_
     rw [single_sign R, map_zsmul, smul_smul]
@@ -212,6 +212,24 @@ theorem shuffle_positive_generators (R : Type) [CommRing R] :
   simp only [Finset.sum_add_distrib]
   rw [shuffle_inner_faces p q _ G, shuffle_horizontal_faces p q _ G,
     shuffle_vertical_faces p q _ G, zero_add]
+
+/-- Standard public product: the previously explicit normalizing factor is now part of its definition. -/
+theorem shuffle_positive_generators (R : Type) [CommRing R] :
+  ∀ {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y] (A : Set X) (B : Set Y),
+    ∀ (p q : ℕ) (σ : C(HA.stdSimplex (p+1), X)) (τ : C(HA.stdSimplex (q+1), Y)) (u v : R),
+    let a : ↑((HA.singularPair R A).X (p+1)) :=
+      ((HA.singularPairProj R A).f (p+1)).hom' (Finsupp.single σ u);
+    let b : ↑((HA.singularPair R B).X (q+1)) :=
+      ((HA.singularPairProj R B).f (q+1)).hom' (Finsupp.single τ v);
+        ((HA.singularPair R (HA.relativeShuffleSet A B)).d (p + 1 + (q + 1)) (p + 1 + q)).hom'
+          ((HA.relativeShuffle R A B (p + 1) (q + 1)) a b)
+        = (HA.relCast R (congrArg (HA.singularPair R ((A ×ˢ (Set.univ : Set Y)) ∪ ((Set.univ : Set X) ×ˢ B))).X
+              ((Nat.add_assoc p q 1).symm.trans (Nat.add_right_comm p 1 q).symm))
+            ((HA.relativeShuffle R A B p (q + 1)) (((HA.singularPair R A).d (p + 1) p).hom' a) b) :
+            ↑((HA.singularPair R ((A ×ˢ (Set.univ : Set Y)) ∪ ((Set.univ : Set X) ×ˢ B))).X (p + 1 + q)))
+          + (-1 : R) ^ (p + 1) •
+            (HA.relativeShuffle R A B (p + 1) q) a (((HA.singularPair R B).d (q + 1) q).hom' b) :=
+  shuffle_positive_generators_reverse_normalized R
 
 end ImplicitAtlas.Full.VA
 end
