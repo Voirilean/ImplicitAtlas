@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PRA01-LC-ICE: interior chart estimate}
+
+Reference: Pardon, arXiv:1309.2370, Appendix B.1 (B.1.7), C.1.6 (C.1.10), C.4; the local form of
+the Sobolev embedding $W^{k,p}\hookrightarrow C^{\ell}$ (Evans, \S5.6, Theorem 6).
+
+\begin{theorem}
+Let $U\subseteq\mathbb R^2$ be open, $1<p<\infty$ and $(k-\ell)p>2$. For every open
+$V\subset\subset U$ there is $C>0$ such that every $F\in W^{k,p}(U)\cap C^{\ell}(U)$ satisfies
+$|D^jF(x)|\le C\,\|F\|_{W^{k,p}(U)}$ for all $x\in\overline V$ and $j\le\ell$.
+\end{theorem}
+
+\begin{proof}
+Choose an open $V_1$ with $V\subset\subset V_1\subset\subset U$ (a thickening of $\overline V$) and
+let $C$ be the constant of the estimate for smooth functions on $(V,V_1)$. Let $G_\alpha$ be weak
+derivatives of $F$ in $L^p(U)$, $|\alpha|\le k$, and let $F_\varepsilon$ be the cut-off
+mollification of $F$. For small $\varepsilon$ one has
+$\partial^\alpha F_\varepsilon=(G_\alpha)_\varepsilon$ on $V_1$, and mollification does not increase
+$L^p$ norms, so $\|F_\varepsilon\|_{W^{k,p}(V_1)}\le\|F\|_{W^{k,p}(U)}$. Hence
+$|D^jF_\varepsilon(x)[m_1,\dots,m_j]|\le C\,\|F\|_{W^{k,p}(U)}\prod_i|m_i|$.
+Since $F\in C^\ell$ and $j\le\ell$, the derivative of $F_\varepsilon$ along $m_1,\dots,m_j$
+converges uniformly on $\overline V$ to that of $F$ as $\varepsilon\to0$. Passing to the limit for
+each fixed tuple $(m_1,\dots,m_j)$ and then taking the operator norm gives the claim.
+\end{proof}
+
+Lean: \texttt{interiorChartEstimate} in
+\texttt{Impl/Full/EL/SobolevChartEmbedding/InteriorEstimate.lean}, using
+\texttt{Mollifier} (\texttt{mollify\_chartWeakJet}, \texttt{mollify\_eLpNorm\_le},
+\texttt{mollify\_chartWordDeriv}) and \texttt{smoothInteriorEstimate}.
+\end{document}
