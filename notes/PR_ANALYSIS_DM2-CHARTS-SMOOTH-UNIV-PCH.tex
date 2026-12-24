@@ -1,0 +1,22 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV-PCH：光滑纤维附近的全纯积图卡}
+
+依据：Kodaira--Spencer, \emph{A theorem of completeness for complex analytic fibre spaces},
+Acta Math. 100 (1958)；Deligne--Mumford 1969 \S1 Lem.~(1.3), (1.4)。
+实现：\texttt{Charts/Smooth/Universality/ProductCharts/Basic.lean}，定理 \texttt{exists\_product\_chart}。
+
+\paragraph{浸没性。} 纤维 $F_b$ 无结点，则归一化单射（KSFAM 卡的 \texttt{normalization\_injective}），
+故 $F_b$ 各点没有两个原像，实微分满射；投影全纯，故复微分满射。
+
+\paragraph{坐标。} 在 $x$、$b$ 的坐标卡下记投影为 $g$。$\ker Dg$ 一维，取在其上非零的线性型 $\ell$。
+考虑 $G(w)=(\ell(w)-c(g(w)),\,g(w))$：当 $x$ 是第 $i$ 个标记点时取
+$c(s)=\ell(\sigma_i(s))$（$\sigma_i$ 为标记截面的坐标表示），否则 $c$ 为常数 $\ell(x)$。
+$DG$ 单射且两端维数相同，故可逆。由 $C^\omega$ 反函数定理，并缩小定义域使导数处处可逆，
+得局部双全纯，其逆在整个值域上解析。
+
+\paragraph{收缩。} 取圆盘与底邻域 $V$ 使坐标盒落在值域内。其余标记点用全空间的 Hausdorff 性分离，
+再由标记截面连续性缩小 $V$，使它们避开 $W$。
+\end{document}
