@@ -1,0 +1,30 @@
+% PRATLAS-ORI-CMP-MODEL
+\section{法向比较与局部模型无关、等变、恒等（Pardon Def.~4.1.3, A.0.3, A.6.2）}
+
+实现文件：\texttt{Impl/Full/XP/TerminalAtlas/OrientationExistence/ComparisonModel.lean}，
+总定理 \texttt{comparisonModelFacts}。比较映射 \texttt{NormalComparison} 是
+\texttt{normalExtension} 的逆，故只需研究后者。
+
+\paragraph{唯一的几何输入。}
+设 $e\colon X\supset\to B\times F$、$e'\colon X'\supset\to B'\times F$ 为两张局部积图，
+$\varphi\colon X\to X'$，单射 $\psi\colon B\to B'$、$\rho\colon F\to F$（$\rho 0=0$），
+$e(z)=(y,0)$，$e'(\varphi z)=(\psi y,0)$，并且法向坐标满足 $\mathrm{pr}_2e'\varphi=\rho\,\mathrm{pr}_2e$，
+零截面上 $\mathrm{pr}_1e'\varphi=\psi\,\mathrm{pr}_1e$。则在 $z$ 处的点局部同调上
+$(e')_*\varphi_*=(\psi\times\rho)_*e_*$。证明：在 $(y,0)$ 的积邻域上取同伦
+\[
+(w,s)\mapsto\bigl(\mathrm{pr}_1e'\varphi e^{-1}(\mathrm{pr}_1ew,(1-s)\,\mathrm{pr}_2ew),\;
+\rho\,\mathrm{pr}_2ew\bigr),
+\]
+它除 $z$ 外不经过目标点（由 $\rho,\psi,e$ 的单性），再用点同调的同伦不变性与切除。
+与点叉积的自然性合起来得到和叉积逆交换的方块。
+
+\paragraph{三条结论。}
+\emph{无关性}：取 $\varphi=\psi=\rho=\mathrm{id}$；零截面条件来自足迹的唯一性。
+\emph{等变性}：取 $\varphi,\psi,\rho$ 为 $g$、$g_I$、$g_{J\setminus I}$ 的作用；
+法向条件来自坐标 $s_a$ 的等变性，零截面条件来自 \texttt{Foot.act} 与足迹唯一性。
+障碍空间一侧由坐标分解与 $\rho_I$ 相容得到，法向线上 $g_*g^{-1}_*=\mathrm{id}$。
+\emph{恒等律}：$I=J$ 时 $J\setminus I=\varnothing$，局部模型在源上就是 $w\mapsto(w,0)$；
+两侧用同一个单位类 $\varepsilon$（在不交并上取一次，再沿开嵌入拉回），
+于是两个分解都是 $b\mapsto b\otimes\varepsilon$。
+
+内部点与边界点的论证相同，边界情形在边界子类型上用 \texttt{NormalModel.edgeAt}。
