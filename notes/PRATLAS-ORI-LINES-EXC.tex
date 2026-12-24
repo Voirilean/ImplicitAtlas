@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRATLAS-ORI-LINES-EXC: excision for point local homology}
+Source: J.~Pardon, arXiv:1309.2370, A.6.2; A.~Hatcher, \emph{Algebraic Topology}, Theorem 2.20 and
+Proposition 2.21.
+
+\paragraph{Statement.} For a Hausdorff space $Z$, an open set $U$, $z\in U$, a commutative ring $R$
+and every $n$, the inclusion induces a bijection $H_n(U,U\setminus z;R)\to H_n(Z,Z\setminus z;R)$.
+
+\paragraph{Proof.} Relative chains of $(X,A)$ are the chains of $X$ modulo the chains supported in
+$A$.  Put $V=Z\setminus\{z\}$; it is open and $\{U,V\}$ covers $Z$.  A small chain (each simplex in
+$U$ or in $V$) is the sum of a chain of $U$ and a chain supported in $V$, and a chain of $U$ whose
+image lies in $V$ is supported in $U\setminus z$.
+
+\emph{Surjectivity.} Let $c$ represent a relative class of $(Z,V)$. For $n=0$ the chain $c$ is
+already small.  For $n>0$, $\partial c$ is supported in $V$, so by the small simplices theorem
+$c=s+\partial b$ with $s$ small; writing $s=e+t$ with $e$ a chain of $U$ and $t$ supported in $V$,
+$\partial e=\partial c-\partial t$ is supported in $V$, so $e$ is a relative cycle of
+$(U,U\setminus z)$, and $c-e=t+\partial b$.
+
+\emph{Injectivity.} Let $e$ be a chain of $U$ with $e=\partial b-t'$, $t'$ supported in $V$, so
+$\partial b$ is small.  The small simplices theorem gives $b=s+\partial b'$ with $s=f+r$ small.
+Then $\partial b=\partial f+\partial r$, hence $\partial f-e=t'-\partial r$ is supported in $V$,
+and $e$ is a relative boundary in $(U,U\setminus z)$.
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Full.HA.Impl.LocalExcision.pointExcision}; the homological
+criterion is \texttt{homology\_bijective}, relative chains are described by \texttt{proj\_eq\_zero}
+and \texttt{supp\_reflect}, and the small simplices theorem is
+\texttt{ImplicitAtlas.Full.HA.smallSimplices\_boundary} (card VA03EOS).
+\end{document}
