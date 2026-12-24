@@ -1,0 +1,17 @@
+\section*{MONT: Montel's theorem on a disc}
+
+Statement (classical, Montel 1912; used in the analytic route to Deligne--Mumford 1969, \S1,
+Theorem (1.11)). Quantifiers: $x_0\in\mathbb C$ and $R>0$ fix the disc $B=B(x_0,R)$; $M\ge0$ is a
+uniform bound; $f_k$ are holomorphic on $B$ with $|f_k|\le M$ on $B$. Conclusion: there are a
+strictly increasing $\varphi$ and a holomorphic $A$ on $B$ with $f_{\varphi(k)}\to A$ locally
+uniformly on $B$.
+
+Proof. Choose a dense sequence $u_n$ in $B$; by compactness of $\prod_n\overline B(0,M)$ and
+sequential compactness a subsequence converges at every $u_n$. For $x\in B$ and
+$\delta=(R-|x-x_0|)/4$ the Cauchy estimate gives $|f_k'|\le M/\delta$ on $B(x,2\delta)$, hence the
+$f_k$ are equi-Lipschitz there; finitely many $u_n$ are $\eta$-dense in $\overline B(x,\delta)$,
+so the subsequence is uniformly Cauchy on $B(x,\delta)$. The pointwise limit is therefore a locally
+uniform limit, and it is holomorphic by Weierstrass. Mathlib has no general Montel theorem, so the
+argument follows the existing annulus version \texttt{montel\_annuli}.
+
+Lean: \texttt{MontelDisc.montel\_ball}.
