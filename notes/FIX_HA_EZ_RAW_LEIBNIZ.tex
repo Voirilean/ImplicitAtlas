@@ -1,0 +1,218 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpartir}
+\usepackage{hyperref}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true}
+\newtheorem{lemma}{Lemma}
+\newcommand{\sh}{\mathrm{sh}}
+\newcommand{\relsh}{\mathrm{relsh}}
+\newcommand{\bd}{\partial}
+
+\title{FIX\_HA\_EZ\_RAW\_LEIBNIZ: 修复 EZ 内部未归一化格路乘积的 Leibniz 符号}
+\author{Voirilean 维护卡会话 bead4e8c-d1b9-400a-bd34-a698b2703af9}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section{缺陷描述}
+
+锁定目标 \texttt{src/Targets/PRATLAS-ORI-CMP-ASSOC-EZ.lean} 中唯一错误的条目是
+\texttt{verify\_PRATLAS\_ORI\_CMP\_ASSOC\_EZ\_shuffle\_bd}: 它把内部\textbf{未归一化}的
+格路乘积 \texttt{shuffleChain R p q}（\texttt{Specs/Full/HA/RelativeShuffle.lean}，单条格路
+的符号是 $(-1)^{\mathrm{invCount}}$，\emph{没有}归一化因子 $(-1)^{pq}$）当成了公开的
+标准乘积 $\relsh = (-1)^{pq}\,\sh$，于是把标准乘积的 Leibniz 律
+(\texttt{RelativeShuffleLeibniz}，已在 \texttt{ShuffleLeibniz/Basic.lean} 证明)
+照搬到 $\sh$ 上：
+\[
+  \text{旧（假）：}\quad
+  \bd\,\sh_{p+1,q+1}(a,b)
+    = \mathrm{cast}\,\bigl(\sh_{p,q+1}(\bd a,b)\bigr)
+      + (-1)^{p+1}\,\sh_{p+1,q}(a,\bd b).
+\]
+机器反例（\texttt{docs/shared/notes/PRATLAS-ORI-CMP-ASSOC-EZ-drafts/Counterexample.lean}）：
+取 $p=q=0$，$R=X=Y=\mathbb R$，$a=b$ 为直线单形 $\sigma:t\mapsto t$，上链
+$\Phi(s)=(s(v_1)_2-s(v_0)_2)\,s(v_0)_1$ 在左边取 $-1$，在右边取 $+1$。
+正确的 raw 公式是
+\[
+  \text{新：}\quad
+  \bd\,\sh_{p+1,q+1}(a,b)
+    = (-1)^{q+1}\bullet \mathrm{cast}\,\bigl(\sh_{p,q+1}(\bd a,b)\bigr)
+      + \sh_{p+1,q}(a,\bd b).
+\]
+两条 degree-zero 公式 \texttt{shuffle\_bd\_zero\_left/right} 不受影响（$b$ 为 $0$ 次时符号
+$(-1)^{0+1}$ 不出现，只剩 $\sh(a,\bd b)$；$a$ 为 $0$ 次时 $( -1)^{q+1}\bullet\sh_{0,q+1}$
+恰是 \texttt{zero\_left}），保持原陈述。
+
+\section{论文位置（Pardon, arXiv:1309.2370v6）}
+
+修正后的陈述与论文的对应关系如下；论文本身并不单列 ``raw'' 公式，raw 公式是论文中
+标准张量微分在去掉归一化因子后的直接推论。
+
+\begin{enumerate}
+\item \textbf{Remark 4.2.2 (p.~35)}：对空间 $X,Y$ 有 Eilenberg--Zilber 映射
+  $C_\bullet(X)\otimes C_\bullet(Y)\to C_\bullet(X\times Y)$，对应
+  $\Delta^n\times\Delta^m$ 分成 $\binom{n+m}{n}$ 个 $\Delta^{n+m}$ 的标准重分；该映射结合、
+  交换。本项目的 \texttt{shuffleChain}/\texttt{relativeShuffle} 正是这一映射的两种模型：
+  \texttt{shuffleChain R p q} 按格路 $\pi\in\mathrm{LatticePath}\ p\ q$ 求和（格路与
+  $\binom{p+q}{p}$ 个重分单形一一对应），\texttt{relativeShuffle R A B p q} 是它的相对版本。
+\item \textbf{Convention A.0.3 (p.~114)}：符号约定固定为超张量积
+  $(f\otimes g)(a\otimes b)=(-1)^{|g||a|}f(a)\otimes g(b)$，微分均为奇。因此张量复形的微分是
+  \[
+    d(a\otimes b)=\bd a\otimes b+(-1)^{|a|}a\otimes \bd b .
+  \]
+  Eilenberg--Zilber 映射对该张量微分是链映射，这恰是\emph{归一化}乘积
+  $\relsh=(-1)^{pq}\sh$ 满足的 Leibniz 律（\texttt{relativeShuffleLeibniz}）：
+  $\bd\relsh(a,b)=\relsh(\bd a,b)+(-1)^{p+1}\relsh(a,\bd b)$。
+\item \textbf{推论}：raw 乘积与标准乘积相差 $(-1)^{pq}$（\texttt{relativeShuffle\_proj}），
+  两边乘 $(-1)^{(p+1)(q+1)}$，两个指数分别同余于 $q+1$ 与 $0\pmod 2$，得到上面的新公式。
+  这与卡面描述中的手推完全一致，并在本次工作中被机器证明（\texttt{shuffleChain\_bd}）。
+\end{enumerate}
+
+因此修正后的目标陈述与论文 Remark 4.2.2 + Convention A.0.3 的张量微分约定一致：
+归一化乘积遵守 Koszul 符号律；未归一化乘积只是相差一个纯量，其 Leibniz 律由同一约定推出。
+下游（\texttt{PRATLAS-ORI-CMP-ASSOC-HOMOTOPY}）把 \texttt{shuffleChain} 当链映射使用时，
+对应的张量微分是 $d(a\otimes b)=(-1)^{|b|}\bd a\otimes b+a\otimes\bd b$，与论文约定的
+\emph{通常}微分不同，须按此或显式归一化；这不是本卡的修改范围。
+
+\section{修改前后对照}
+
+\subsection*{目标文件 \texttt{src/Targets/PRATLAS-ORI-CMP-ASSOC-EZ.lean}（第 81--89 行）}
+
+修改前（第 84--88 行）：
+\begin{lstlisting}
+    bd R ((p + 1) + q) (shuffleChain R (p + 1) (q + 1) a b)
+      = cast (congrArg (singularChain R (X × Y))
+          ((Nat.add_assoc p q 1).symm.trans (Nat.add_right_comm p q 1)))
+          (shuffleChain R p (q + 1) (bd R p a) b)
+        + (-1 : R) ^ (p + 1) • shuffleChain R (p + 1) q a (bd R q b) :=
+\end{lstlisting}
+修改后：
+\begin{lstlisting}
+    bd R ((p + 1) + q) (shuffleChain R (p + 1) (q + 1) a b)
+      = (-1 : R) ^ (q + 1) • cast (congrArg (singularChain R (X × Y))
+          ((Nat.add_assoc p q 1).symm.trans (Nat.add_right_comm p q 1)))
+          (shuffleChain R p (q + 1) (bd R p a) b)
+        + shuffleChain R (p + 1) q a (bd R q b) :=
+\end{lstlisting}
+只改这一条；目标中其余 14 条 \texttt{verify\_*}、import、open 均未改动；目标文件无
+\texttt{sorry}/\texttt{axiom}。
+
+\subsection*{新文件 \texttt{src/ImplicitAtlas/Impl/Full/HA/CrossAssoc/RawBoundary.lean}}
+
+命名空间 \texttt{ImplicitAtlas.Full.HA.Impl.CrossAssoc.RawBoundary}，import
+\texttt{ImplicitAtlas.Impl.Full.HA.ShuffleLeibniz.Basic} 与
+\texttt{ImplicitAtlas.Impl.Full.HA.SmallChains.Chains}（不 import \texttt{Targets}）。签名：
+\begin{lstlisting}
+theorem neg_one_pow_two_mul (k : ℕ) : (-1 : R) ^ (2 * k) = 1
+theorem neg_one_pow_smul_smul (k : ℕ) {M : Type} [AddCommGroup M] [Module R M] (z : M) :
+    (-1 : R) ^ k • ((-1 : R) ^ k • z) = z
+theorem singularPairProj_bd {X : Type} [TopologicalSpace X] (A : Set X) (n : ℕ)
+    (x : singularChain R X (n + 1)) :
+    ((singularPair R A).d (n + 1) n).hom' (((singularPairProj R A).f (n + 1)).hom' x)
+      = ((singularPairProj R A).f n).hom' (bd R n x)
+theorem singularPairProj_cast {X : Type} [TopologicalSpace X] {m n : ℕ} (h : m = n) (A : Set X)
+    (z : singularChain R X m) :
+    ((singularPairProj R A).f n).hom' (cast (congrArg (singularChain R X) h) z)
+      = relCast R (congrArg (singularPair R A).X h) (((singularPairProj R A).f m).hom' z)
+theorem relativeShuffle_proj {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+    (A : Set X) (B : Set Y) (p q : ℕ) (x : singularChain R X p) (y : singularChain R Y q) :
+    relativeShuffle R A B p q (((singularPairProj R A).f p).hom' x)
+        (((singularPairProj R B).f q).hom' y)
+      = (-1 : R) ^ (p * q) • (((singularPairProj R (relativeShuffleSet A B)).f (p + q)).hom'
+          (shuffleChain R p q x y))
+theorem singularPairProj_eq_zero_of_isEmpty {X : Type} [TopologicalSpace X] (A : Set X)
+    (hA : IsEmpty ↥A) (n : ℕ) {x : singularChain R X n}
+    (h : ((singularPairProj R A).f n).hom' x = 0) : x = 0
+theorem singularPairProj_eq_of_isEmpty {X : Type} [TopologicalSpace X] (A : Set X)
+    (hA : IsEmpty ↥A) (n : ℕ) {x y : singularChain R X n}
+    (h : ((singularPairProj R A).f n).hom' x = ((singularPairProj R A).f n).hom' y) : x = y
+theorem isEmpty_relativeShuffleSet_empty_empty {X Y : Type} :
+    IsEmpty ↥(relativeShuffleSet (∅ : Set X) (∅ : Set Y))
+theorem shuffleChain_bd {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+    (p q : ℕ) (a : singularChain R X (p + 1)) (b : singularChain R Y (q + 1)) :
+    bd R ((p + 1) + q) (shuffleChain R (p + 1) (q + 1) a b)
+      = (-1 : R) ^ (q + 1) • cast (congrArg (singularChain R (X × Y))
+          ((Nat.add_assoc p q 1).symm.trans (Nat.add_right_comm p q 1)))
+          (shuffleChain R p (q + 1) (bd R p a) b)
+        + shuffleChain R (p + 1) q a (bd R q b)
+theorem shuffleChain_bd_zero_left {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+    (q : ℕ) (a : singularChain R X 0) (b : singularChain R Y (q + 1)) :
+    bd R (0 + q) (shuffleChain R 0 (q + 1) a b) = shuffleChain R 0 q a (bd R q b)
+theorem shuffleChain_bd_zero_right {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+    (p : ℕ) (a : singularChain R X (p + 1)) (b : singularChain R Y 0) :
+    bd R p (shuffleChain R (p + 1) 0 a b) = shuffleChain R p 0 (bd R p a) b
+\end{lstlisting}
+
+\section{证明概要（\texttt{shuffleChain\_bd}）}
+
+\begin{enumerate}
+\item \emph{符号引理}：$\mathsf{hs1}: (-1)^{p(q+1)}=(-1)^{(p+1)(q+1)}(-1)^{q+1}$，
+  $\mathsf{hs2}: (-1)^{p+1}(-1)^{(p+1)q}=(-1)^{(p+1)(q+1)}$，由 \texttt{pow\_add} 与
+  $(-1)^{2k}=1$ 得到。
+\item \emph{降到投影}：$A=B=\emptyset$ 时 $\relsh$ 的投影
+  \texttt{singularPairProj R (relativeShuffleSet ∅ ∅)} 单射
+  （\texttt{singularPairProj\_eq\_of\_isEmpty}：核包含在来自 $\emptyset$ 上奇异链的范围里，
+  而 $\emptyset$ 上的链群是子单元素群），因此只需比较两边的投影。
+\item \emph{应用标准 Leibniz 律}：对 $A=B=\emptyset$ 使用
+  \texttt{(relativeShuffleLeibniz R ∅ ∅).1 p q}，得到
+  $\bd\,\relsh(a,b)=\relsh(\bd a,b)+(-1)^{p+1}\relsh(a,\bd b)$ 在相对链上的等式。
+\item \emph{换回 raw 乘积}：用 \texttt{relativeShuffle\_proj} 把三项 $\relsh$ 换成
+  $(-1)^{pq}\sh$ 的投影，用 \texttt{singularPairProj\_bd} 把相对微分换成绝对微分，再把
+  \texttt{hs1}/\texttt{hs2} 代入并用 \texttt{smul\_smul}、\texttt{smul\_add} 整理：
+  第一项系数 $(-1)^{(p+1)(q+1)}(-1)^{p(q+1)}=(-1)^{q+1}$，第二项系数
+  $(-1)^{(p+1)(q+1)}(-1)^{p+1}(-1)^{(p+1)q}=1$。
+\item \emph{搬运 cast}：$\relsh(\bd a,b)$ 的相对下标是 $p+(q+1)$，目标是 $(p+1)+q$；
+  \texttt{singularPairProj\_cast} 把 \texttt{cast} 从投影下移出，与目标中的
+  \texttt{cast (congrArg (singularChain R (X × Y)) \dots)} 对齐，再对等式两边乘
+  $(-1)^{(p+1)(q+1)}$ 并用 \texttt{neg\_one\_pow\_smul\_smul} 消去。
+\end{enumerate}
+两条 degree-zero 定理使用 \texttt{(relativeShuffleLeibniz R ∅ ∅).2.1} 与 \texttt{.2.2}
+（同样对 $A=B=\emptyset$），并用 $(-1)^{0}=1$ 化简。
+
+\section{回归验证 \texttt{CrossAssoc/RawBoundaryRegression.lean}}
+
+把管理员反例逐字移植（\texttt{σ}, \texttt{φ}, \texttt{Φ}, \texttt{Φ\_single},
+\texttt{coface\_vertex}, \texttt{shuffle\_vertex}, 格路 \texttt{pXY}, \texttt{pYX},
+\texttt{p01}, \texttt{p10}, \texttt{univ11}, \texttt{inv\_XY}=1, \texttt{inv\_YX}=0,
+\texttt{Φ\_bd}, \texttt{bd\_σ}, \texttt{f0}, \texttt{f1}, \texttt{Φ01}, \texttt{Φ10}）并给出：
+\begin{itemize}
+\item \texttt{lhs : Φ (bd ℝ 1 (shuffleChain ℝ 1 1 (single ℝ σ 1) (single ℝ σ 1))) = -1}
+  与 \texttt{rhs : Φ (shuffleChain ℝ 0 1 (bd ℝ 0 (single ℝ σ 1)) (single ℝ σ 1)
+  + (-1)^(0+1) • shuffleChain ℝ 1 0 (single ℝ σ 1) (bd ℝ 0 (single ℝ σ 1))) = 1}：
+  旧公式的左边 $-1$、右边 $+1$，否定旧陈述。
+\item \texttt{shuffle\_bd\_old\_false}：旧的全称陈述
+  $\forall R\,[\mathrm{CommRing}\ R]\,\forall X\,Y\,\forall p\,q\,a\,b,\ \dots$ 的否定。
+\item \texttt{shuffle\_bd\_new\_apply}：新定理在 $p=q=0$ 的实例；
+  \texttt{rhs\_new}：新公式右边在 $\Phi$ 上取 $-1$；\texttt{shuffle\_bd\_new\_consistent}、
+  \texttt{shuffle\_bd\_new\_value}：两边都等于 $-1$，新公式与反例上链一致。
+\item \texttt{zero\_left\_apply}（$a=\omega$ 常值 $0$ 单形，$b=\sigma$）与
+  \texttt{zero\_right\_apply}：degree-zero 公式的实例。
+\end{itemize}
+\texttt{\#print axioms} 只依赖 \texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}。
+
+\section{机器验证}
+
+\begin{itemize}
+\item \texttt{check --kind LEAN} \texttt{CrossAssoc/RawBoundary.lean}：PASSED
+  （job aa524059-025d-4160-8879-9d0d979ef4bb）。
+\item \texttt{check --kind LEAN} \texttt{CrossAssoc/RawBoundaryRegression.lean}：PASSED
+  （job 12a020bf-1729-4f2c-bc6b-0cc1b5578ac2）。
+\item \texttt{check --kind LEAN} \texttt{src/Targets/PRATLAS-ORI-CMP-ASSOC-EZ.lean}
+  （\texttt{--stubs-file}，仅为未实现的 \texttt{EZ/Basic} 其余义务提供临时类型桩）：PASSED
+  （job 09152f2c-6800-48de-95bf-6ba292a20c30）。
+\item 中央 \texttt{check --kind CHECK} 与 \texttt{finish} 结果见 \texttt{review.md}。
+\end{itemize}
+
+\section{受影响的引用点}
+
+\texttt{shuffleChain\_bd} 原先在主线中不存在（父卡 \texttt{PRATLAS-ORI-CMP-ASSOC-EZ} 因
+此条目标为假而放弃，\texttt{CrossAssoc/EZ/Basic.lean} 尚未入主线）；本卡新增
+\texttt{CrossAssoc/RawBoundary.lean} 作为独立 raw boundary helper，
+\texttt{relativeShuffle}/\texttt{RelativeShuffleLeibniz}/\texttt{invCount} 及所有已完成
+targets 均未改动。\texttt{PRATLAS-ORI-CMP-ASSOC-HOMOTOPY} 卡面把 \texttt{shuffleChain\_bd}
+当作链映射性质使用，须按卡面说明改用反向张量微分或显式归一化（不在本卡 ownedPaths 内）。
+
+\end{document}

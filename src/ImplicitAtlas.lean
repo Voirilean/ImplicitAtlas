@@ -321,6 +321,8 @@ import ImplicitAtlas.Impl.Full.GW.VerticalRegularity.Vertical
 import ImplicitAtlas.Impl.Full.HA.AroundKernel.Main
 import ImplicitAtlas.Impl.Full.HA.CechEmptyNormalizationRegression
 import ImplicitAtlas.Impl.Full.HA.CompactCechComparison.Functoriality
+import ImplicitAtlas.Impl.Full.HA.CrossAssoc.RawBoundary
+import ImplicitAtlas.Impl.Full.HA.CrossAssoc.RawBoundaryRegression
 import ImplicitAtlas.Impl.Full.HA.ExtensionCounit.Main
 import ImplicitAtlas.Impl.Full.HA.ExtensionStalk.Main
 import ImplicitAtlas.Impl.Full.HA.GenericShuffle.Main
