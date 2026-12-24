@@ -38,6 +38,11 @@ import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.FixedFinite.Basic
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.H1Sphere.Basic
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.H1Torus.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannDegreeOne.Basic
+import ImplicitAtlas.Impl.Full.DM.RiemannDipole.Basic
+import ImplicitAtlas.Impl.Full.DM.RiemannDipole.Planar
+import ImplicitAtlas.Impl.Full.DM.RiemannDipole.Reg
+import ImplicitAtlas.Impl.Full.DM.RiemannDipole.Solve
+import ImplicitAtlas.Impl.Full.DM.RiemannDipole.Surface
 import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Homology
 import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Lifts

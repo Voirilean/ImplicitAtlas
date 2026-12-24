@@ -1,0 +1,33 @@
+\section*{PRC05I-U-DIPOLE: dipole harmonic functions on a compact Riemann surface}
+
+\paragraph{Statement.} Let $M$ be a compact connected Riemann surface, $p\in M$ and $c\in\mathbb C$.
+There is $u:M\to\mathbb R$, harmonic on $M\setminus\{p\}$, with $u=\mathrm{Re}\,\bigl(c/(z-z(p))\bigr)+\mathrm{Re}\,H$
+near $p$ for a holomorphic $H$, where $z$ is the preferred chart at $p$.
+(Forster, \emph{Lectures on Riemann Surfaces}, \S\S14, 16, 19: harmonic forms with prescribed
+principal part; here the existence step is Dirichlet's principle together with Weyl's lemma.)
+
+\paragraph{The model singularity} (\texttt{Basic.lean}). With $a=z(p)$ and a radial bump $\chi$ put
+$s=\chi\cdot\mathrm{Re}\,(c/(z-a))$ and $f=\Delta s$, $f(a)=0$. Then $f$ is continuous, supported in a
+compact annulus (\texttt{dens\_zero\_near}, \texttt{dens\_zero\_far}), and odd under $z\mapsto 2a-z$,
+so $\int f=0$ (\texttt{dens\_integral}).
+
+\paragraph{Planar calculus} (\texttt{Planar.lean}). Gradients, conformal invariance of the Dirichlet
+inner product, Green's identity for compactly supported test functions, a Poincar\'e inequality on a
+disc, and holomorphic primitives.
+
+\paragraph{Atlas and weak solution} (\texttt{Surface.lean}, \texttt{Solve.lean}). Choose a finite
+atlas of discs. The sum of the chart Dirichlet products gives a Hilbert space; a Poincar\'e
+inequality along chains of discs (connectedness) bounds $w\mapsto\int f\,w$ since $\int f=0$, and
+Riesz representation gives smooth $v_n$ and constants $a_n$ with $\nabla v_n$ and $v_n-a_n$ Cauchy
+in $L^2$ on every disc and $\int\nabla v_n\cdot\nabla\varphi\to\int f\varphi$
+(\texttt{exists\_weak\_solution}).
+
+\paragraph{Regularity} (\texttt{Reg.lean}). On a disc, such a sequence whose weak Laplacian tends to
+$0$ converges in $L^2$, after subtracting $a_n$, to the real part of a holomorphic function (Weyl's
+lemma, \texttt{planar\_regularity}).
+
+\paragraph{Conclusion} (\texttt{Basic.lean}). Green's identity (\texttt{green}) shows that
+$S=s\circ z$ satisfies $\int\nabla S\cdot\nabla\varphi=-\int f\varphi$ for test functions supported
+away from $p$. Hence $v_n+S$ is asymptotically weakly harmonic away from $p$, and $v_n$ is so near
+$p$. The local limits agree on overlaps (both are $L^2$ limits of $v_n+S-a_n$, and are continuous),
+so they glue to $u$; near $p$ one has $\chi=1$, giving the required form.
