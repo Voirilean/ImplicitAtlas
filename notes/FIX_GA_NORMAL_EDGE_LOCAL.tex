@@ -1,0 +1,65 @@
+\section*{Actual local boundary restriction of a normal model}
+
+Pardon, \emph{Implicit atlases and intrinsic virtual fundamental
+classes}, arXiv:1309.2370v6, Definitions 3.1.1(ix), 3.2.1--3, 4.1.3
+(pp.~32--35) and A.6.2: the obstruction-coordinate projection is
+a local product chart, including its boundary part. The actual domain
+and range of that boundary restriction can be empty. No choice of a
+point of the entire boundary is required by the definition.
+
+\paragraph{Defect and independent reproduction.}
+The former \texttt{NormalModel.edge} was a Lean
+\texttt{PartialHomeomorph} on the two entire regular boundaries.
+Although the source and target of a partial homeomorphism may both be
+empty, its underlying total function and inverse cannot run between
+nonempty and empty ambient types. The valid atlas with base $[0,1]$,
+empty-index chart the whole interval, singleton-index chart
+$(1/4,3/4)$, trivial groups and zero obstruction spaces, is due to
+starry-sky-155 (public project note
+\texttt{PRATLAS-ORI-counterexample.md}, original job
+352d401a). Their proof of the false former ORI target was independently
+reproduced in job b19efb98; the only axioms reported were propext,
+Classical.choice, Quot.sound. This was a defect in the model, not in
+the mathematical orientation-existence theorem.
+
+\paragraph{Corrected model.}
+The actual normal chart, at-source and at-point conditions, footprint
+slice, added coordinate and boundary equivalence are unchanged.
+\texttt{edgeSourceSet} and \texttt{edgeTargetSet} specify the open
+boundary restrictions. \texttt{edgeForward} and
+\texttt{edgeBackward} restrict the chart and its inverse using its
+actual boundary law. They are continuously mutually inverse, giving
+\texttt{edgeHomeomorph} even for empty subtypes.
+Only on a witnessed nonempty actual source may this homeomorphism be
+extended to the ambient total-function encoding
+\texttt{edge}. Off the local domain, witnesses are used only for
+irrelevant fallback values. \texttt{edgeAt} uses the actual
+boundary centre. The exact source, target, and coordinate equations
+are proved, not assumed. No boundary requirement or coordinate
+comparison has been dropped.
+
+\paragraph{Existing proofs and target.}
+\texttt{chartDecomposition} uses the edge at its actual boundary point.
+\texttt{restrictEdgeModel} transports the witnessed edge through
+\texttt{edgeSwap} and constructs the boundary atlas normal model
+without impossible extraneous boundary data. \texttt{extensionSquare}
+and the edge-line product comparison are re-proved on the same
+actual local chart and homology transports. The one explicitly
+authorized existing target VO02DTRNM changes solely the syntax
+\texttt{c.edge} to \texttt{c.edgeAt z.val.property}; the latter witness
+was already a premise inherent in the boundary-atlas point. The target
+still asserts exactly its full source and pointwise coordinate equality.
+The other completed target signatures are unchanged.
+
+\paragraph{Regression.}
+The original full atlas is retained in the regression module.
+\texttt{allModelsExist} constructs actual models over every footprint
+of that atlas, not only the counterexample midpoint.
+\texttt{noAmbientEdge} refutes the old total encoding independently;
+\texttt{middleEdgeEmpty} proves both actual local boundary subtypes
+empty; \texttt{actualLeftEdge} proves membership and exact value at
+the nonempty genuine endpoint edge. Scratch verification e6bfeabd
+and 98615077 established these constructions before publication.
+The maintenance does not prove \texttt{NormalModelExistence} for
+all atlases, or a global virtual orientation sheaf exists; those are
+separate geometric obligations.

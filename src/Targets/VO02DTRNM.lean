@@ -21,9 +21,9 @@ example {ι : Type} [DecidableEq ι] [CompactSpace X] [T2Space X] {d : ℤ}
     (r : Foot (boundaryAtlas A h).transitions I J z.val y.val)
     (c : NormalModel A I J ⟨y.val.val, y.property⟩ ⟨z.val.val, z.property⟩) :
     ∃ cb : NormalModel (boundaryAtlas A h) I J y z,
-      (∀ w, w ∈ c.edge.source ↔ edgeSwap A h J w ∈ cb.chart.source) ∧
-      (∀ w ∈ c.edge.source, cb.chart (edgeSwap A h J w) =
-        (edgeSwap A h I (c.edge w).1, (c.edge w).2)) :=
+      (∀ w, w ∈ (c.edgeAt z.val.property).source ↔ edgeSwap A h J w ∈ cb.chart.source) ∧
+      (∀ w ∈ (c.edgeAt z.val.property).source, cb.chart (edgeSwap A h J w) =
+        (edgeSwap A h I ((c.edgeAt z.val.property) w).1, ((c.edgeAt z.val.property) w).2)) :=
   restrictEdgeModel A h I J hIJ y z r c
 
 end Impl.BoundaryExact

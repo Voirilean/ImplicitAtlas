@@ -96,14 +96,14 @@ theorem chartDecomposition_symm_boundary (A : Atlas X ι d) (R : Type) [CommRing
     (u : NormalProductLaws A R) (I J : Finset ι) (h : I ⊆ J)
     (y : A.Regular I) (z : A.Regular J) (p : Foot A.transitions I J z.val y.val)
     (c : NormalModel A I J y z) (hy : y.val ∈ A.charts.bd I) (hz : z.val ∈ A.charts.bd J)
-    (he : (⟨z, hz⟩ : BoundaryRegular A J) ∈ c.edge.source)
-    (heq : c.edge ⟨z, hz⟩ = ((⟨y, hy⟩ : BoundaryRegular A I), (0 : E A.lab (J \ I))))
+    (he : (⟨z, hz⟩ : BoundaryRegular A J) ∈ (c.edgeAt hz).source)
+    (heq : (c.edgeAt hz) ⟨z, hz⟩ = ((⟨y, hy⟩ : BoundaryRegular A I), (0 : E A.lab (J \ I))))
     (hn : regDim A J - 1 = (regDim A I - 1) + dimE A.lab (J \ I))
     (a : chartLine A I y R) (nn : ObsLine A.lab (J \ I) R) :
     (chartDecomposition A R u I J h y z p c).symm (a ⊗ₜ[R] nn) =
       (eqToHom (chartLine_of_bd A J z hz R).symm).hom
-        ((HA.pointTransport R u.excision c.edge ⟨z, hz⟩ he (regDim A J - 1)).symm
-          ((NormalProduct.inverseCross R u.leibniz (c.edge ⟨z, hz⟩) (⟨y, hy⟩ : BoundaryRegular A I)
+        ((HA.pointTransport R u.excision (c.edgeAt hz) ⟨z, hz⟩ he (regDim A J - 1)).symm
+          ((NormalProduct.inverseCross R u.leibniz ((c.edgeAt hz) ⟨z, hz⟩) (⟨y, hy⟩ : BoundaryRegular A I)
             (0 : E A.lab (J \ I)) heq (regDim A J - 1) (regDim A I - 1) (dimE A.lab (J \ I)) hn
             (u.boundary I J h y z p c hy)).symm
             (((eqToHom (chartLine_of_bd A I y hy R)).hom a) ⊗ₜ[R] nn))) := by
@@ -174,9 +174,9 @@ theorem edgeLine_decomposition (A : Atlas X ι d) (h : BoundaryRestrictionValid 
     (u : NormalProductLaws A R) (ub : NormalProductLaws (boundaryAtlas A h) R)
     (rA : Foot A.transitions I J z.val.val y.val.val)
     (cb : NormalModel (boundaryAtlas A h) I J y z)
-    (hs : ∀ w, w ∈ c.edge.source ↔ edgeSwap A h J w ∈ cb.chart.source)
-    (ht : ∀ w ∈ c.edge.source,
-      cb.chart (edgeSwap A h J w) = (edgeSwap A h I (c.edge w).1, (c.edge w).2))
+    (hs : ∀ w, w ∈ (c.edgeAt z.val.property).source ↔ edgeSwap A h J w ∈ cb.chart.source)
+    (ht : ∀ w ∈ (c.edgeAt z.val.property).source,
+      cb.chart (edgeSwap A h J w) = (edgeSwap A h I ((c.edgeAt z.val.property) w).1, ((c.edgeAt z.val.property) w).2))
     (a : chartLine A I ⟨y.val.val, y.property⟩ R) (nn : ObsLine A.lab (J \ I) R) :
     edgeLine A h R J z
       ((chartDecomposition A R u I J hIJ ⟨y.val.val, y.property⟩ ⟨z.val.val, z.property⟩ rA c).symm
@@ -185,15 +185,15 @@ theorem edgeLine_decomposition (A : Atlas X ι d) (h : BoundaryRestrictionValid 
         (edgeLine A h R I y a ⊗ₜ[R] nn) := by
   have hy : (⟨y.val.val, y.property⟩ : A.Regular I).val ∈ A.charts.bd I := y.val.property
   have hz : (⟨z.val.val, z.property⟩ : A.Regular J).val ∈ A.charts.bd J := z.val.property
-  have hz' : (⟨⟨z.val.val, z.property⟩, hz⟩ : BoundaryRegular A J) ∈ c.edge.source :=
-    (c.edgeSource _).2 c.atSource
-  have heq : c.edge ⟨⟨z.val.val, z.property⟩, hz⟩ =
+  have hz' : (⟨⟨z.val.val, z.property⟩, hz⟩ : BoundaryRegular A J) ∈ (c.edgeAt z.val.property).source :=
+    (c.edgeAtSource z.val.property _).2 c.atSource
+  have heq : (c.edgeAt z.val.property) ⟨⟨z.val.val, z.property⟩, hz⟩ =
       ((⟨⟨y.val.val, y.property⟩, hy⟩ : BoundaryRegular A I), (0 : E A.lab (J \ I))) := by
-    have eq := (c.edgeEq _ hz').trans c.atPoint
+    have eq := (c.edgeAtEq z.val.property _ hz').trans c.atPoint
     obtain ⟨he₁, he₂⟩ := Prod.mk.inj eq
     exact Prod.ext (Subtype.ext he₁) he₂
   have hq : cb.chart z = ((edgeSwap A h I).prodCongr (Homeomorph.refl (E A.lab (J \ I))))
-      (c.edge ⟨⟨z.val.val, z.property⟩, hz⟩) := ht _ hz'
+      ((c.edgeAt z.val.property) ⟨⟨z.val.val, z.property⟩, hz⟩) := ht _ hz'
   rw [chartDecomposition_symm_boundary A R u I J hIJ _ _ rA c hy hz hz' heq
     (regDim_split_boundary A I J hIJ _ hy) a nn]
   rw [chartDecomposition_symm_interior (boundaryAtlas A h) R ub I J hIJ y z r cb
@@ -207,13 +207,13 @@ theorem edgeLine_decomposition (A : Atlas X ι d) (h : BoundaryRestrictionValid 
     (regDim_split (boundaryAtlas A h) I J hIJ y)
     (regDim_boundaryAtlas A h J).symm (regDim_boundaryAtlas A h I).symm
     (u.boundary I J hIJ _ _ rA c hy) (ub.interior I J hIJ y z r cb (fun h0 => h0))
-    (HA.pointTransport R u.excision c.edge ⟨⟨z.val.val, z.property⟩, hz⟩ hz' (regDim A J - 1))
+    (HA.pointTransport R u.excision (c.edgeAt z.val.property) ⟨⟨z.val.val, z.property⟩, hz⟩ hz' (regDim A J - 1))
     (HA.pointTransport R ub.excision cb.chart z cb.atSource (regDim (boundaryAtlas A h) J))
     ?_ _ nn
   intro x
   rw [← pointHomeomorph_castPt, ← pointTransport_castPt]
   exact transportSquare R u.excision (edgeSwap A h J) ((edgeSwap A h I).prodCongr
-    (Homeomorph.refl (E A.lab (J \ I)))) c.edge cb.chart hs ht ⟨⟨z.val.val, z.property⟩, hz⟩ hz'
+    (Homeomorph.refl (E A.lab (J \ I)))) (c.edgeAt z.val.property) cb.chart hs ht ⟨⟨z.val.val, z.property⟩, hz⟩ hz'
     (regDim (boundaryAtlas A h) J) _
 
 /-- **Pardon Def. 4.1.3, Remark 4.4.1**: the normal extension commutes with the edge

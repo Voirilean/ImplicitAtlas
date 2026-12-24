@@ -116,13 +116,13 @@ def chartDecomposition (u : NormalProductLaws A R) (I J : Finset ι) (h : I ⊆ 
       omega
     let z' : BoundaryRegular A J := ⟨z,hz⟩
     let y' : BoundaryRegular A I := ⟨y,hy⟩
-    have he : z' ∈ c.edge.source := (c.edgeSource z').mpr c.atSource
-    have heq : c.edge z' = (y',0) := by
-      have eq := (c.edgeEq z' he).trans c.atPoint
+    have he : z' ∈ (c.edgeAt hz).source := (c.edgeAtSource hz z').mpr c.atSource
+    have heq : (c.edgeAt hz) z' = (y',0) := by
+      have eq := (c.edgeAtEq hz z' he).trans c.atPoint
       obtain ⟨he₁,he₂⟩ := Prod.mk.inj eq
       exact Prod.ext (Subtype.ext he₁) he₂
     rw [chartLine_of_bd A J z hz R, chartLine_of_bd A I y hy R]
-    exact (HA.pointTransport R u.excision c.edge z' he (regDim A J - 1)).trans
+    exact (HA.pointTransport R u.excision (c.edgeAt hz) z' he (regDim A J - 1)).trans
       (inverseCross R u.leibniz _ y' 0 heq _ _ _ hn (u.boundary I J h y z p c hy))
   · have hz := mt b.mp hy
     have hn : regDim A J = regDim A I + dimE A.lab (J \ I) := by
