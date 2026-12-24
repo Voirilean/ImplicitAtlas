@@ -1,0 +1,32 @@
+\section*{Biholomorphic coordinate change on matched central fibres}
+
+Pardon, Appendix B.1.3 (Kodaira--Spencer completeness, the central marked curve).
+Lean: \texttt{centralCoordinateChange} in
+\texttt{Charts/Smooth/Universality/MatchedCharts/CentralCoordinates/Basic.lean}.
+
+Let $F$ be a curve family, $b$ a base point with node-free fibre, $Q$, $c$ a second family and
+$e\colon C_b\cong C'_c$ an isomorphism of marked curves. Take product charts
+$(r,V,W,\varphi,\psi)$ and $(r',V',W',\varphi',\psi')$ with $\psi_b(0)$ and $\psi'_c(0)$
+matched by $e$ at a point $x$.
+
+\paragraph{One side.}
+Since $C_b$ has no nodes, $\nu\colon N\to C_b$ is a homeomorphism. The map
+$\alpha(u)=\mathrm{realise}_b(\nu u)$ is holomorphic (\texttt{holNorm} and \texttt{descent}) and
+injective. Put $A=\alpha^{-1}(W)$, $f=\varphi\circ\alpha$ and
+$\gamma(z)=\alpha^{-1}(\psi(z,b))$. Then $f\colon A\to D_r$ and $\gamma\colon D_r\to A$ are
+mutually inverse, $f$ is holomorphic and $\gamma$ is continuous.
+
+\paragraph{Holomorphy of $\gamma$.}
+\texttt{analyticAt\_of\_rightInverse}: a continuous $G$ with $F\circ G=\mathrm{id}$ near $z_0$,
+$F$ analytic at $G(z_0)$, is analytic at $z_0$. Indeed $F'$ does not vanish identically near
+$G(z_0)$ (otherwise $F$ is constant there), so its zero at $G(z_0)$ is at worst isolated; off
+$z_0$ one has $F'(G z)\neq 0$, hence $G$ is differentiable, and the singularity at $z_0$ is
+removable.
+
+\paragraph{Coordinate change.}
+$h(z)=f'(\tilde e(\gamma z))$, where $\tilde e\colon N\cong N'$ is the lift of $e$, with inverse
+$w\mapsto f(\tilde e^{-1}(\gamma' w))$, on the open sets where both composites are defined.
+The base points match, so $\gamma'(0)=\tilde e(\gamma 0)$ and $h(0)=0$; and
+$\mathrm{realise}_c(e\,y)=\psi'(h z,c)$ whenever $\mathrm{realise}_b(y)=\psi(z,b)$.
+Analyticity of the coordinate change and matching of the centres are conclusions, not
+assumptions.
