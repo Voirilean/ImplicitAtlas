@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{SEP：一致图册中标号点的一致分离}
+
+\subsection*{陈述与量词出处}
+出处均指锁定目标 \texttt{src/Targets/SEP.lean}；数学背景是 Deligne--Mumford 1969
+\S1 Theorem (1.11)（$\mathrm{Isom}$ 的 proper 性），本引理是沿用主线解析路线的内部引理，
+文献中无逐字对应。
+\begin{itemize}
+\item $g,n$，族 $F$：任意稳定曲线族（\texttt{CurveFamilyData}）。
+\item $h_n$：所有纤维无结点（目标的前提；证明中不需要）。
+\item $b\in B$：中心点。
+\item $V_0,m,\Psi$：$b$ 的开邻域和 $m$ 个在 $\{|w|<4\}\times V_0$ 上连续的圆盘映射
+（主线 ATLAS 引理的输出形状）。
+\item 图册前提：每个纤维上 $\Psi_j$ 来自某个全纯图册（目标的前提；证明中不需要）。
+\item 结论 $V_1,d$：$V_1$ 开、含 $b$、闭包紧且含于 $V_0$，$0<d\le 1$。
+\item $a\in V_1$，$j$，$|c|\le 2$，$s,t$：若半径 $d$、中心 $c$ 的闭圆盘中有两点分别映到
+第 $s$、第 $t$ 个标号点，则 $s=t$。
+\end{itemize}
+
+\subsection*{证明}
+在局部紧 Hausdorff 的 $B$ 中取 $V_1$。令 $K=\overline D_3\times\overline D_3\times\overline V_1$，
+\[
+ S=\bigcup_{j,\;s\ne t}\{(w,w',a)\in K:\Psi_j(w,a)=p_s(a),\ \Psi_j(w',a)=p_t(a)\}.
+\]
+$S$ 是紧集。由于纤维上标号点两两不同（\texttt{NodalCurveFamily.distinct}），$S$ 与
+$\{w=w'\}$ 不交，故 $|w-w'|$ 在 $S$ 上有正下界 $\delta$。取 $d=\min(1,\delta/3)$：
+圆盘中的两点距离不超过 $2d<\delta$，且模不超过 $3$，所以对应三元组不能落在 $S$ 中。
+\end{document}
