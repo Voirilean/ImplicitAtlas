@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{proposition}{命题}
+\begin{document}
+
+\section*{PR\_HA\_IMAGES\_CECH\_PULLBACK\_SUP\_COCHAIN：带支持余链的拉回相容性}
+
+来源：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}（arXiv:1309.2370 v6），附录 A，Definition A.4.6 (ii)。
+
+设 $f:X\to Y$ 满足紧集的原像紧，$F$ 是 $X$ 上的开集模预层，$K\subseteq Y$ 紧，
+$\mathcal V=\{V_a\}$ 是 $Y$ 的开覆盖。因为
+$(f_*F)(V_{a_0}\cap\dots\cap V_{a_p})=F(f^{-1}V_{a_0}\cap\dots\cap f^{-1}V_{a_p})$，
+且支持在 $K$ 中的截面拉回后支持在 $f^{-1}K$ 中，得到
+\[
+f^*:C^p(\mathcal V;(f_*F)_K)\to C^p(f^{-1}\mathcal V;F_{f^{-1}K}),
+\]
+即 Spec 中的 \texttt{compactPullbackCochain}。
+
+\begin{proposition}
+$f^*$ 保持交替余链，与 \v{C}ech 微分交换，与覆盖细分交换，并与支持从 $K$ 扩大到
+$L\supseteq K$ 交换。
+\end{proposition}
+
+\begin{proof}
+在底层截面上 $(f^*c)(t)=c(t)$（\texttt{compactPullbackCochain\_val}：两侧的交开集相同，
+限制映射是恒等）。交替性的两个条件、微分的每一项、细分诱导的限制与支持包含映射在底层
+截面上都只是 $F$ 的限制映射，因此两边逐项相同。
+\end{proof}
+
+Lean 声明位于
+\texttt{Impl/Full/XP/TerminalAlgebra/SheafImages/SupportedCochainPullback.lean}：
+\texttt{compactPullbackCochain\_alt}、\texttt{\_d}、\texttt{\_refine}、\texttt{\_support}。
+细分的拉回沿用 A.4.6 (i) 卡的 \texttt{pullbackCoverRefinement}。
+
+范围：本卡只给出余链层面的相容性；上同调层面 $f^*$ 良定不在本卡。
+\end{document}
