@@ -75,6 +75,7 @@ import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.RigidificationExistence
 import ImplicitAtlas.Impl.Full.DM.Uniformization.Basic
 import ImplicitAtlas.Impl.Full.DM.UniversalChart.Basic
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Comparison
+import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Reduction
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SmoothPoint
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereGenus.Basic
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereRigidity.InfinityCoordinateRepair
