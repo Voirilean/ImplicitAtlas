@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+
+\section*{PR\_HA\_IMAGES\_CECH\_PULLBACK：普通及紧支 \v{C}ech 拉回}
+
+来源：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}（arXiv:1309.2370 v6），附录 A，Definition A.4.6 (i)、(ii)。
+
+\begin{theorem}
+对连续映射 $f:X\to Y$ 与 $X$ 上的开集模层 $F$，链层拉回诱导
+$f^*:\check H^\bullet(Y;f_*F)\to\check H^\bullet(X;F)$；若紧集的原像紧，还诱导
+$f^*:\check H^\bullet_c(Y;f_*F)\to\check H^\bullet_c(X;F)$。
+\end{theorem}
+
+\begin{proof}
+上同调定义为直和模中的闭链子模除以关系子模，故只需检查环境映射把闭链送到闭链、把关系
+送到关系。逐个生成元检查：
+\begin{enumerate}
+\item 单个覆盖 $\mathcal V$ 上的交替闭链映到 $f^{-1}\mathcal V$ 上的交替闭链，因为拉回保持
+  交替性并与 $d$ 交换；
+\item 余边界 $da$（$a$ 交替）映到 $d(f^*a)$；次数 $0$ 时没有非零余边界；
+\item 细分关系 $[g^*z]-[z]$ 映到沿拉回细分 $f^{-1}g$ 的同一类关系；
+\item 紧支情形另有扩大支持的关系 $[\iota z]-[z]$（$K\subseteq L$），拉回与支持包含交换，
+  映到 $f^{-1}K\subseteq f^{-1}L$ 的关系。
+\end{enumerate}
+\end{proof}
+
+结论不需要 $F$ 的层条件。Lean 声明位于
+\texttt{Impl/Full/XP/TerminalAlgebra/SheafImages/CechPullback.lean}：
+\texttt{cech\_pullback}、\texttt{cech\_compact\_pullback}。余链层面的相容性来自两张依赖卡
+（A.4.6 (i)、(ii)）。
+\end{document}

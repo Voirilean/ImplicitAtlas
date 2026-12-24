@@ -392,6 +392,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.MVTotal.Total
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Purity.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Restriction
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.CechPullback
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.DirectOpen
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.InverseK
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.Neighborhoods
