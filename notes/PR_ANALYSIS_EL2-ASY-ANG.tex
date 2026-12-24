@@ -1,0 +1,63 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ASY-ANG: the angular operator on a period-one orbit}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, proof of Lemma~B.5.2: the set of
+eigenvalues of the asymptotic linearized operator at any end is $\mathbb Z$, corresponding to
+the powers $z^n$ on $D^2\setminus 0$. This card provides the operator-theoretic statement for
+the flat model; Sobolev weights and the Fredholm theory are not treated here.
+
+Let $V$ be a finite-dimensional real inner product space, $L^2=L^2((0,1],V)$, and let a
+\emph{periodic test function} be a smooth $g:\mathbb R\to V$ of period one. A class
+$w\in L^2$ is the weak derivative of $u\in L^2$ if
+$\langle w,g\rangle=-\langle u,g'\rangle$ for every periodic test function $g$, and
+$H^1$ consists of the $u$ having one. For $J\in\mathrm{End}(V)$ put $Au=(2\pi)^{-1}Jw$.
+
+\begin{theorem}
+$H^1$ is dense in $L^2$. If $J^2=-1$ and $V\neq 0$, then $A$ has eigenvalue set exactly
+$\mathbb Z$ and its kernel consists of the classes that are a.e.\ constant; if moreover $J$
+is orthogonal, $A$ is self-adjoint on $H^1$.
+\end{theorem}
+
+\begin{proof}
+\emph{Separation and density.} If $z\in L^2$ is orthogonal to all periodic test functions, then
+for $\varphi\in C_c^\infty((0,1))$ and $e\in V$ the function $t\mapsto\varphi(t-\lfloor t\rfloor)e$
+is one, so $\int\varphi\,\langle z,e\rangle=0$ and hence $z=0$. Thus periodic test functions are
+dense, and each lies in $H^1$. The same separation gives uniqueness of weak derivatives.
+
+\emph{Primitives.} A weak derivative $w$ has mean zero (test against constants). Mean-zero
+classes are $L^2$ limits of mean-zero test functions $g_n$, whose primitives are periodic test
+functions and converge to $P w(t)=\int_0^t w$, since
+$\|\int_0^{\cdot}(g_n-w)\|_{L^2}\le\|g_n-w\|_{L^2}$. Hence $Pw\in H^1$ with derivative $w$.
+A class with derivative zero is orthogonal to $f'$ and therefore, writing a test function $g$
+of mean zero as $g=f'$, is a.e.\ constant. So every $u\in H^1$ with derivative $w$ is
+$c+Pw$ a.e. The same approximation gives integration by parts
+$\langle u',v\rangle=-\langle u,v'\rangle$ on $H^1$.
+
+\emph{Spectrum.} For $v\neq 0$ the mode $u=\cos(2\pi mt)v+\sin(2\pi mt)Jv$ with $m=-n$
+satisfies $Au=nu$. Conversely let $Au=au$, $u\neq0$. Then the continuous representative
+$F=c+Pw$ solves $F'=\theta JF$ with $\theta=-2\pi a$. Hence
+$G=\cos(\theta t)F-\sin(\theta t)JF$ is constant, equal to $c$, and
+$F=\cos(\theta t)c+\sin(\theta t)Jc$. In particular $c\neq0$, and periodicity gives
+$(\cos\theta-1)c=\sin\theta\,Jc$; applying $J$ yields $((\cos\theta-1)^2+\sin^2\theta)c=0$, so
+$\cos\theta=1$ and $a\in\mathbb Z$.
+
+\emph{Kernel.} $Au=0$ iff $u'=0$ iff $u$ is a.e.\ constant.
+
+\emph{Self-adjointness.} If $J$ is orthogonal it is skew, and integration by parts shows that
+$A$ is symmetric. If $\langle Au,y\rangle=\langle u,z\rangle$ for all $u\in H^1$, testing with
+periodic test functions shows that $Jy$ has weak derivative $2\pi z$; applying $J$, $y\in H^1$
+and $Ay=z$.
+\end{proof}
+
+\paragraph{Lean.} Module
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Angular.Basic}:
+\texttt{orbitDomainDense}, \texttt{angularModes}; intermediate results
+\texttt{eq\_zero\_of\_inner\_test}, \texttt{isOrbitDerivative\_prim},
+\texttt{exists\_const\_add\_prim}, \texttt{inner\_derivative\_left},
+\texttt{mode\_mem\_spectrum}, \texttt{spectrum\_subset}, \texttt{angOp\_eq\_zero\_iff},
+\texttt{orbitSelfAdjoint\_angOp}.
+\end{document}
