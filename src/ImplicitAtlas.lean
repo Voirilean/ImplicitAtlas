@@ -441,6 +441,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.DirectOpen
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.FilteredIntersection
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.FiniteFiberCover
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.FiniteFiberGluing
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.FiniteFiberRefinement.CechMapNaturality
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.InverseK
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.Neighborhoods
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.OrdinaryCochainPullback

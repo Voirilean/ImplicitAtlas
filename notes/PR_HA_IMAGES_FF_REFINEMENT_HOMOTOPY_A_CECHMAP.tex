@@ -1,0 +1,27 @@
+\section*{Naturality of the \v{C}ech cochain map}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, Remark A.4.1 and Definition A.4.3,
+equation (A.4.1) and footnote 42, describe the refinement maps and the
+orientation convention. The locked declaration
+\verb|verify_pr_ffrh_A_cechMap_naturality| is proved by
+\verb|CechMapNaturality.cechMap_naturality|.
+
+Write \(V_s=\bigcap_i V_{s_i}\) and \(W_t=\bigcap_i W_{t_i}\).
+For a refinement \(f\) and a coefficient morphism \(u:F\to G\), the
+component at \(t\) is \((u_{V_{f\circ t}}c(f\circ t))|_{W_t}\).
+A repeated index of \(t\) remains repeated in \(f\circ t\), so this
+component vanishes on every noninjective tuple. For a permutation
+\(\sigma\), restriction from \(W_{t\circ\sigma}\) to \(W_t\) after
+applying the cochain map agrees with restriction through \(V_{f\circ t}\)
+after applying the coefficient morphism. Both routes start at
+\(V_{(f\circ t)\circ\sigma}\), and agree by naturality of \(u\) and
+composition of restrictions. The source permutation identity then gives
+\(\operatorname{sgn}(\sigma)\) times the component at \(t\).
+
+Deleting position \(i\) commutes with applying \(f\) entrywise.
+For each such face the two routes restrict from its source intersection
+to the full target intersection, with the coefficient morphism commuting
+with restriction. Thus the face terms agree. Linearity carries the
+integer signs and the finite sum through the maps, giving the required
+equality with the differential.

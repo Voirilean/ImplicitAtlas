@@ -405,6 +405,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_GLUE_SECTIONS"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_PARTITION_COFINAL"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_PARTITION_GLUE"] },
+    { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_REFINEMENT_HOMOTOPY_A_CECHMAP"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FILTERED"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_INVERSE_K"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_NEIGHBORHOODS"] },
