@@ -1,0 +1,48 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{lemma}{Lemma}
+\newtheorem*{proposition}{Proposition}
+\begin{document}
+\section*{PR\_HA\_IMAGES\_FF\_GLUE\_SECTIONS: unique gluing of sections over disjoint tuple intersections}
+Source: Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves} (arXiv:1309.2370), Lemma A.4.8 (pushforward along a proper finite-fibre map preserves \v{C}ech cohomology via finite disjoint cover refinements).
+
+Let $R$ be a commutative ring, $X$ a topological space, and $F$ an open $R$-module presheaf on $X$ satisfying the sheaf condition $\mathrm{OpenSheafCondition}(F)$ (Pardon A.1.3, including the empty covering). Let $r\colon W\to V$ be a refinement of open covers satisfying $\mathrm{IsFiniteCechPartition}(r)$, and fix an $n$-tuple $t=(t_1,\dots,t_n)$ of indices of $V$. Write $V_t=\bigcap_i V_{t_i}$ and $W_u=\bigcap_i W_{u_i}$ for $u=(u_1,\dots,u_n)$ in $W$.
+
+\begin{lemma}
+$F(\emptyset)$ is a subsingleton (i.e.\ any two sections over the empty open set coincide).
+\end{lemma}
+\begin{proof}
+The empty family $U\colon \emptyset\to \mathrm{Opens}(X)$ has supremum $\bigsqcup \emptyset = \emptyset$ and satisfies the overlap compatibility condition vacuously. By $\mathrm{OpenSheafCondition}(F)$, there is a unique section $z\in F(\emptyset)$ satisfying the vacuous restriction condition; hence every $x,y\in F(\emptyset)$ satisfies $x=z=y$.
+\end{proof}
+
+\begin{proposition}
+For any family of sections $d_u \in F(W_u)$ indexed by tuples $u\colon \mathrm{Fin}\, n \to W.\iota$, there exists a unique section $s\in F(V_t)$ such that for every lift $u$ with $r\circ u = t$ and inclusion $h\colon W_u \subseteq V_t$,
+\[
+  \mathrm{res}_{V_t, W_u}(s) = d_u.
+\]
+\end{proposition}
+\begin{proof}
+By the preceding lemma (\texttt{finiteFiber\_tuple\_patches}, card \texttt{PR\_HA\_IMAGES\_FF\_GLUE\_PATCHES}), the lifted tuple intersections $\{W_u\}_{r\circ u = t}$ satisfy
+\[
+  \bigvee_{r\circ u = t} W_u = V_t, \qquad
+  W_u \cap W_v = \emptyset \quad (u \neq v).
+\]
+We verify pairwise overlap compatibility of the family $\{d_u\}_{r\circ u = t}$:
+\begin{itemize}
+  \item If $u = v$, then the two restriction maps $F(W_u) \to F(W_u \cap W_u)$ coincide (both are restriction along the same inclusion $W_u \cap W_u \le W_u$), so $\mathrm{res}(d_u) = \mathrm{res}(d_v)$ holds identically.
+  \item If $u \neq v$, then $W_u \cap W_v = \emptyset$, so $F(W_u \cap W_v)$ is a subsingleton by the lemma above, forcing $\mathrm{res}_{W_u, W_u\cap W_v}(d_u) = \mathrm{res}_{W_v, W_u\cap W_v}(d_v)$.
+\end{itemize}
+Applying $\mathrm{OpenSheafCondition}(F)$ to the covering $\{W_u\}_{r\circ u=t}$ and transporting along $\bigvee_{r\circ u=t} W_u = V_t$ yields a unique section $s\in F(V_t)$ restricting to $d_u$ on every $W_u$ with $r\circ u = t$. Notice that alternating signs/conditions are not needed at this stage and are handled in the parent card.
+\end{proof}
+
+\paragraph{Formalization map.}
+\begin{itemize}
+  \item Target contract: \texttt{src/Targets/PR\_HA\_IMAGES\_FF\_GLUE\_SECTIONS.lean} (\texttt{ImplicitAtlas.Full.XP.SheafImages.verify\_finiteFiber\_tuple\_glue}).
+  \item Implementation: \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/SheafImages/PartitionTupleSections.lean}:
+  \begin{itemize}
+    \item \texttt{openSheaf\_subsingleton\_bot}: uniqueness of sections over $\bot$ from the empty covering;
+    \item \texttt{openSheaf\_unique\_glue\_eq}: transport of unique gluing along $\bigsqcup_a U_a = W$;
+    \item \texttt{finiteFiber\_tuple\_glue}: main theorem combining \texttt{finiteFiber\_tuple\_patches} with the two helpers above.
+  \end{itemize}
+\end{itemize}
+\end{document}
