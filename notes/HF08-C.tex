@@ -1,0 +1,84 @@
+\section*{HF08-C：实际 Novikov/MF 比较与 Morse 计算}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+\S\S 7.7--7.8、8.7.4、10.6--10.8，尤其 (7.8.1)--(7.8.2)、
+Remark 8.7.12、Theorem 8.7.13、Theorem 10.7.1 与 (10.7.3)--(10.7.5)。
+本卡整合 C1--C3，保持 HF08-C 锁定目标原样。最终入口为
+\texttt{ImplicitAtlas.Impl.Full.HF.MFNovikovCalculation.Result}；
+规格核心仍在 \texttt{Specs.Full.HF.MFNovikovCalculation}。
+
+\paragraph{系数与生成元。}
+对实际球面类取 $\Lambda=\mathbb Q[[\pi]]$，次数 $2c_1$、作用 $\omega$。
+三角形 disk 模型中的 cap change group 经实际 \texttt{capIso} 与球面群对应，
+而非取相同 Chern/area 的商。\texttt{hfPullNovikov} 通过重索引实际有限次数、
+作用下有界的支撑以及以有限和定义的卷积，证明环同构并保持齐次分量；
+不另设乘法。\texttt{hfCappedOrbitEquiv} 从 CoverStatement 的真实 recap
+作用与唯一 shift 得到 $P_H\simeq\mathrm{Periodic}(H)\times\pi$；
+\texttt{hfPeriodicFinite} 用 HF08-A 的时间一固定点有限性及真实流线唯一性。
+\texttt{HF08OrbitCoordinates} 要求实际 MF 载体至 C1 的 free orbit 模的
+半线性坐标，系数逐点等于真实 capped generator、相对 \texttt{hfLift}
+的 recap shift 处的系数。这一坐标读出是构造义务，不以任意等秩模代替。
+
+\paragraph{同一 MF 与图册。}
+\texttt{HF08MFModel} 同时保存 EQ08 的 $F,\pi,\widetilde H$、实际
+\texttt{IsMFNovikovCarrier}、\texttt{IsMFResolutionDiagram}、
+投影、boundary/horn lifting、下降图与其实际比较。\texttt{HF08PointReadout}
+把小自主点的原图册限制到 HF08-B 的同一参数单形、原始流空间、原图册标签、
+系数与 transition；\texttt{HF08AtoBReadout} 将这些实际图册的开嵌、
+regular coverage、系数与 HF06 的 revised embedding/旧拓扑读出相绑。
+\texttt{HF08MFChartComparison} 通过共同 MF resolution 与相容下降比较，
+\texttt{HF08MFPointComparison} 则以上述真实点的拉回为起点。
+\texttt{HF08ActualCalculation} 的输出是同一图上的 B、真正 invariant
+subatlas、圆作用、closed partition（含 almost-free 有限稳定子及
+zeroDegenerate）、固定分支去除移动部分后的 atlas，及实际定向对应。
+\texttt{HF08MFLocalizationReadout} 保存 EQ08 新 mixed resolution 的
+两个实际端点、矩阵系数、carrier、投影、比较与 descent；不预设
+Remark 8.7.12 未证的 old/new comparison。退化对角一单形的实际空图册
+regular 与定向，以及真实 continuation 一单形的边链映射，均与这些图绑定。
+
+\paragraph{固定分支。}
+\texttt{HF08FixedMorseReadout} 使用正梯度 Floer 轨线 $p\to q$ 与
+同一势函数的负梯度 Morse 下降 $q\to p$；不将 $-f$ 的 Morse index
+误充 $f$ 的指数。刚性点的实际 bijection、稳定图像与 pieces 对应、
+几何定向、零 cap 分类与 $2c_1$ 共同固定计数。
+\texttt{hfZeroRegularCount} 仅在 \texttt{vdim=0} 时取真有限集合的定向和，
+其他维度为零，证明 \texttt{hfFixedSignedCount} 与 MC03/MC04 的实际
+\texttt{morseCoefficient} 一致（有支持的刚性空间），异 cap 的计数为零。
+既有 FA \texttt{RegularCounting.lean} 约第 69--99 行的
+\texttt{regularTripleCount}/\texttt{regularCountAt}/
+\texttt{CountingDiagramStatement} 要求所有流空间有限，对正维
+Morse 空间过强；(7.8.1) 仅零维计数。为本卡使用精确的零维有限接口，
+不改上游；独立维护应审计锁定目标、调用者和真正正维负控制。
+
+\paragraph{已证明的代数。}
+链同伦等价诱导实际 $\ker d/\operatorname{im}d$ 的保次线性等价
+（\texttt{hfH0HomologyIso}）。对实际 cap ring 同构，半线性坐标与
+微分交换时，循环和边界的两个半线性映射下降到商并互逆
+（\texttt{hfSemilinearHomologyIso}），故
+\texttt{hfMorseHomologyIso} 保留 MC04 的 \texttt{ClassDegree}。
+MC04 的 \texttt{BaseChange}, \texttt{RankFormula} 是对同一个
+\texttt{Descents.data} 的结论，不将同调等价放进原始几何输入。
+有限窗口换为真实直和：若 $\mathbb Q\otimes_{\mathbb Z}A=0$，
+对任一有理模 $L$，用 $q\mapsto ql$ 诱导张量映射，
+得 $l\otimes a=0$，故 $L\otimes_{\mathbb Z}A=0$；不错误断言
+整数奇异同调高阶全部为零。\texttt{hfSingularWindowIso} 显式以有限和
+延伸、坐标限制互逆并保持次数。通过真正的 boundary lifting 得到
+固定 MF 分解上的顶点，组合 continuation、点限制、A/B、B/不变子图册、
+mixed localization 与 descent 的链等价。最后
+\texttt{hfActualHomology}, \texttt{hfActualVertexHomology},
+\texttt{hfActualRank}, \texttt{hfActualVertexRank} 给出实际顶点的
+保次半线性等价与有限自由秩：
+\[
+ H(C)\simeq\bigoplus_{k\geq0}\Lambda\otimes_{\mathbb Z} H_k(X;\mathbb Z).
+\]
+该半线性等价正是通过实际 cap-group 环同构的 $\Lambda$ 线性等价，
+不声明非论文的自然性或 canonicality。
+
+\paragraph{证明边界。}
+\texttt{HF08MFCalculationStatement} 是构造命题，不是已证的整体分析定理。
+实际全局几何、HF06 局部图册的 regular 开嵌及覆盖、真实 MF 细化和
+退化读出、EQ08 的几何 localization existence、固定分支分析及有向读出、
+Morse 模型的 integral comparison、rationalization 与实际 BaseChange/
+RankFormula 同样作为输出或明确的上游定理义务保留。已证的是以这些
+具体几何/链坐标和 MC04 结果为前提的实际商同调代数与各项回归，
+未将外部分析定理当作已经在 Lean 中完成。
