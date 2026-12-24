@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\title{PR\_ANALYSIS\_EL2-ASY-SPEC-GEO：周期标架中的光滑系数（Pardon C.1.6、C.11.1）}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section{陈述}
+设 $(M,\sigma,J)$ 为无边界的目标（$I$ 的值域为整个模型空间），$\gamma$ 为带周期正交标架
+$G$ 的周期轨道。记线性化流在标架中的传输
+$L_t=\mathrm{frame}_t^{-1}\circ d(\phi_t)_{\gamma_0}\circ \mathrm{frame}_0$ 与复结构矩阵
+$J_t=\mathrm{frame}_t^{-1}\circ J(\gamma_t)\circ \mathrm{frame}_t$。则
+$t\mapsto L_t$、$t\mapsto J_t$ 光滑，$J_{t+1}=J_t$，$L_0=\mathrm{id}$。
+Lean 声明为 \texttt{Spectral.geometryCoefficients}
+（模块 \texttt{Asymptotic/Spectral/Geometry/Basic.lean}）。
+
+\section{证明}
+\textbf{轨道光滑。} $\gamma_t=\phi(t,\gamma_0)$，且 $(t,\gamma_0)$ 落在流的开定义域中。
+
+\textbf{坐标化。} 固定 $s_0$，取 $p=\gamma_{s_0}$ 处的图 $e_p$。对邻近的 $t$，
+\[\Phi_t=d(e_p)_{\gamma_t}\circ \mathrm{frame}_t\colon V\to E\]
+是线性同构（图的导数可逆）。逐向量地，$\Phi_t v$ 是光滑曲线
+$t\mapsto(\gamma_t,\mathrm{frame}_t v)$ 在切丛平凡化下的纤维坐标，故光滑；
+$V$ 有限维，所以 $t\mapsto\Phi_t$ 与 $t\mapsto\Phi_t^{-1}$ 光滑。
+
+\textbf{流导数。} 令 $g(t,y)=e_p(\phi_t(e_0^{-1}y))$，它在 $(s_0,y_0)$ 附近光滑，
+$W_t=D_yg(t,y_0)=d(e_p)_{\gamma_t}\circ d(\phi_t)_{\gamma_0}$ 随 $t$ 光滑。于是
+$L_t v=\Phi_t^{-1}W_t(\mathrm{frame}_0 v)$ 光滑。没有把流导数的正则性当作假设。
+
+\textbf{复结构。} 用支在 $p$ 的图内的光滑截断函数 $f$ 把局部坐标向量场延拓为整体光滑场
+$Y_u=f\cdot d(e_p^{-1})u$（需要 $M$ Hausdorff、$E$ 有限维）。由 $J$ 保持光滑向量场，
+$JY_u$ 光滑；在 $\gamma_t$ 邻近 $p$ 处 $f=1$，故
+$K_t u=d(e_p)_{\gamma_t}J(\gamma_t)d(e_p^{-1})u$ 光滑。最后
+$J_t=\Phi_t^{-1}K_t\Phi_t$。
+
+\textbf{周期与初值。} 标架周期性给出 $\mathrm{frame}_{t+1}=\mathrm{frame}_t$，
+结合 $\gamma_{t+1}=\gamma_t$ 得 $J_{t+1}=J_t$。在 $\gamma_0$ 附近 $\phi_0=\mathrm{id}$，
+故 $d(\phi_0)=\mathrm{id}$，$L_0=\mathrm{id}$。
+
+\section{范围}
+结论未使用传输的双射性假设（目标签名中保留）。未建立任何谱性质。
+\end{document}
