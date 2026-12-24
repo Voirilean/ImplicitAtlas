@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+
+\section*{PR\_HA\_IMAGES\_EQUIVALENCE：开集层与紧集层的等价}
+
+来源：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}（arXiv:1309.2370 v6），附录 A，A.1.8。$X$ 为局部紧 Hausdorff 空间。
+$\alpha_*F(K)=\varinjlim_{U\supseteq K}F(U)$，$\alpha^*G(U)=\varprojlim_{K\subseteq U}G(K)$。
+
+\begin{theorem}
+$\alpha_*$ 把开集层送到紧集层，$\alpha^*$ 把紧集层送到开集层；层上的单位与余单位都是同构。
+\end{theorem}
+
+\begin{proof}
+\textbf{$\alpha_*F$ 是紧集层。}
+(ShK1)：$F(\varnothing)=0$。
+(ShK2)：取代表 $x\in F(V)$、$y\in F(W)$。它们在 $A\cap B$ 的芽相同，故在某个邻域
+$N\supseteq A\cap B$ 上相同；由 A.1.7 取 $V'\supseteq A$、$W'\supseteq B$ 使
+$V'\cap W'\subseteq N$，在 $V\cap V'$ 与 $W\cap W'$ 上用开集层公理粘合。唯一性：差的代表在
+$A$、$B$ 的邻域上分别为零，从而在两邻域之并上为零。
+(ShK3)：对任意预层成立。满射由三角恒等式得到；单射取紧邻域 $L$（$K\subseteq\mathrm{int}\,L$），
+代表在 $L$ 的分量的芽在 $K$ 处为零，故在 $K$ 的某个更小邻域上整个相容族为零。
+
+\textbf{有限紧覆盖的粘合。}由 (ShK1)、(ShK2) 对覆盖块数归纳：$G(U)$ 上的元素由它在所有落在
+某一块内的紧子集上的限制决定，并且这些紧子集上的相容族可以粘合。
+
+\textbf{$\alpha^*G$ 是开集层。}给定开覆盖 $\{U_a\}$ 上的相容截面，每个落在某个 $U_a$ 内的紧集
+$M$ 有良定的值。紧集 $K\subseteq\bigcup U_a$ 被有限多个这样的紧集覆盖，用上一步粘合出 $K$ 上
+唯一的值；这些值相容，给出逆极限中的元素。
+
+\textbf{单位 $F\to\alpha^*\alpha_*F$ 是同构。}单射：所有紧集上的芽为零的截面，由局部紧性在一个
+开覆盖上为零。满射：对每点取紧邻域 $C_p$ 与代表 $y_p$，限制到 $\mathrm{int}\,C_p$；交叠处的
+相容性由单射性得到，粘合后用 (ShK1)、(ShK2) 的有限覆盖唯一性核对每个紧集上的值。
+
+\textbf{余单位。}其分量正是 (ShK3) 中的映射，故对紧集层是同构。
+\end{proof}
+
+Lean 声明位于 \texttt{Impl/Full/XP/TerminalAlgebra/SheafImages/SheafEquivalence.lean}：
+\texttt{sheaf\_equivalence}。有限紧覆盖的唯一性与粘合是 \texttt{compact\_ext}、
+\texttt{compact\_glue}。
+\end{document}
