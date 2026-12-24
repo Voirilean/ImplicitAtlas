@@ -1,0 +1,33 @@
+\section*{Schiffer annular transition}
+Pardon, (B.1.3) and Definition 9.2.1(iv); Schiffer variation of a smooth marked
+Riemann surface, ACG II, Chapter XI (the deformation picture associated to
+Deligne--Mumford, Lemmas 1.3--1.4).
+
+Put \(D=\{(t,z):|t|<r^2,\ r<|z|<R\}\), where \(0<r<R\), and write
+\(f(t,z)=(t,z+t/z)\). Denominators are nonzero on \(D\). Its complex
+Fr\'echet differential sends \((u,v)\) to
+\[
+ (u,z^{-1}u+(1-t/z^2)v).
+\]
+The second coefficient is nonzero because \(|t|<r^2<|z|^2\).
+The triangular differential is a continuous linear equivalence, proved
+by explicit solution for its second coordinate. The analytic inverse
+function theorem therefore supplies local partial homeomorphisms on
+neighborhoods of every point of \(D\). In addition, on the entire
+annulus, equality of outputs first gives equality of parameters. Equality
+of second coordinates implies \((z-w)(zw-t)=0\); the possibility
+\(zw=t\) is excluded by \(|zw|>r^2>|t|\).
+Consequently the map is injective on the full \(D\), not only locally.
+The images of open subsets of \(D\) are open by the local inverse theorem,
+and the resulting bijection onto its open image defines the actual
+\texttt{PartialHomeomorph}. At every point of its target the analytic
+inverse theorem gives the analytic inverse, so the two maps satisfy the
+stated analytic differentiability.
+
+The implementation also defines the exact prescribed \texttt{SchifferAtlas}
+geometric interface and \texttt{schifferCentralPoint}, with central
+marked isomorphism, actual holomorphic outer and inner coordinates and
+open covering, parameter derivative identity, exact transition identity
+and fixed marks. No principal-part extraction or KS injectivity is part
+of these fields. Downstream MODEL constructs this data and EXTRACT
+differentiates the transition relation.

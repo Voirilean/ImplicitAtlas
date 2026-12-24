@@ -448,6 +448,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-COMPAT-INJECTIVE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-COMPAT-PROJ-OPEN"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-COMPAT"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-KSFAM-GLUE-LOCAL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-KSFAM-POINTS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-ANG"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-BOOT"] },
