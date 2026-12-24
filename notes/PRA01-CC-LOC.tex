@@ -1,0 +1,15 @@
+\section*{有限开覆盖下 $W^{k,p}$ 的局部性（Pardon v6 B.1.6、B.4，第 142 页）}
+
+设 $U\subseteq\bigcup_{i}W_i$（有限开覆盖），$g_i\in W^{k,p}(W_i)$ 且在 $W_i$ 上几乎处处 $f=g_i$。则
+$f\in W^{k,p}(U)$，并且 $\|f\|_{W^{k,p}(U)}\le\sum_i C_i\|g_i\|_{W^{k,p}(W_i)}$，其中 $C_i$ 为导数指标个数加一。
+
+证明。对导数字按长度归纳。重叠 $W_i\cap W_j$ 上由弱导数的唯一性，各 $g_i$ 的弱导数几乎处处相等；
+取覆盖在 $U$ 上的不交可测加细即可粘出 $U$ 上的函数。弱导数恒等式是局部的：对试验函数 $\varphi$ 取
+$\operatorname{supp}\varphi$ 上从属于 $\{W_i\}$ 的光滑单位分解 $\rho_i$，把 $\varphi$ 写成
+$\sum_i\rho_i\varphi$，逐项用 $W_i\cap U$ 上的恒等式。$L^p$ 估计来自
+$\|H\|_{L^p(U)}\le\sum_i\|G_i\|_{L^p(W_i)}$。
+
+Lean 声明（命名空间 \texttt{ImplicitAtlas.Full.EL.Impl.SobolevChartCalculus}）：\texttt{finiteCover}。
+
+论文：Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}（arXiv:1309.2370 v6），附录 B.1.6、B.4，注记 C.4.2。
