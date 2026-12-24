@@ -1,0 +1,32 @@
+\documentclass[11pt]{article}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\title{PR\_ANALYSIS\_EL2-ASY-SPEC-GRAPH：周期弱导数域上的渐近算子（Pardon (C.11.1)--(C.11.2)）}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section{陈述}
+在带周期标架的轨道上记 $P_t$ 为标架中的线性化流，$C_t$ 为标架中的复结构矩阵。
+若每个 $P_t$ 双射，则周期一阶弱导数域 $H^1\subset L^2$ 稠密，且存在线性算子
+$A\colon H^1\to L^2$，其图恰为框架图。Lean 声明为
+\texttt{Spectral.graphRealization}（模块 \texttt{Asymptotic/Spectral/Graph/Basic.lean}）。
+
+\section{构造}
+由几何系数模块，$t\mapsto P_t$、$t\mapsto C_t$ 光滑。$V$ 有限维且 $P_t$ 可逆，故
+$t\mapsto P_t^{-1}$ 连续，$M_t=P'_tP_t^{-1}$ 连续，从而在 $[0,1]$ 上有界。
+连续系数给出 $L^2(0,1;V)$ 上的乘法算子。定义
+\[A u = C\cdot\bigl(u'-M u\bigr),\]
+其中 $u'$ 是唯一的周期弱导数。
+
+\section{图的一致性}
+框架图要求存在弱导数 $w$，使几乎处处有 $v$ 满足 $P_tv=u_t$ 且
+$z_t=C_t\,(w_t-\partial_t(P_rv)|_{r=t})$。弱导数唯一给出 $w=u'$；$P_t$ 单射给出
+$v=P_t^{-1}u_t$，并且 $\partial_t(P_r v)=P'_tv=M_tu_t$。因此图条件与 $Au=z$
+（$L^2$ 中几乎处处相等）两个方向等价。
+
+\section{范围}
+$\operatorname{rank}V=0$ 时同样成立。未建立自伴性或任何谱性质。
+\end{document}
