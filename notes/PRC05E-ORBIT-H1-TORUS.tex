@@ -1,0 +1,24 @@
+\section{环面 $\mathbb C/\Gamma$ 的一阶奇异同调}
+设 $w_1,w_2\in\mathbb C$ 在 $\mathbb R$ 上线性无关，$\Gamma=\mathbb Zw_1+\mathbb Zw_2$，
+$X\cong\mathbb C/\Gamma$。则 $\dim_{\mathbb Q}H_1(X;\mathbb Q)\le 3$（实际证明的是 $\le 2$）。
+
+\subsection*{证明}
+记 $p:\mathbb C\to\mathbb C/\Gamma$ 为投影，$[u,v]$ 为 $p$ 复合从 $u$ 到 $v$ 的直线段。
+\begin{enumerate}
+\item 仿射 $2$-单形给出 $[x,y]+[y,z]-[x,z]\in B_1$；对 $g\in\Gamma$ 有 $[g+a,g+b]=[a,b]$，
+  故 $[0,g]+[0,h]\equiv[0,g+h]\pmod{B_1}$。因此所有周期回路落在
+  $W=\mathbb Q[0,w_1]+\mathbb Q[0,w_2]+B_1$ 中。
+\item $\Gamma$ 离散：坐标函数连续，故存在 $\rho>0$，使 $g\in\Gamma$、$|g|<\rho$ 蕴含 $g=0$。
+  于是 $p$ 在半径 $\rho/2$ 的圆盘上是单射开映射，像集中的道路可连续提升到 $\mathbb C$。
+\item 提升道路与直线段在 $\mathbb C$ 中同伦。取 $s$ 为 $p$ 的任一截面并令
+  $\kappa(x)=[0,s(x)]$，则小道路 $\gamma$ 满足 $\gamma\equiv\kappa(\gamma(1))-\kappa(\gamma(0))\pmod W$。
+\item 用 Lebesgue 数引理把任意道路分成小段并求和，同一同余对所有道路成立；从而每个
+  $1$-闭链属于 $W$，$H_1$ 由 $[0,w_1],[0,w_2]$ 的两个类生成。
+\end{enumerate}
+对应 Lean 声明：\texttt{ImplicitAtlas.Full.DM.Impl.HolomorphicFlowOrbit.finrank\_H1\_torus}
+及 \texttt{H1Torus.cycles\_mem}。
+
+\subsection*{文献}
+A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, 2002：
+\S1.1（环面基本群），\S1.3（道路提升），\S2.A（$H_1$ 由回路生成）。
+卡片建议的 \S2.2 Mayer--Vietoris 计算未使用。
