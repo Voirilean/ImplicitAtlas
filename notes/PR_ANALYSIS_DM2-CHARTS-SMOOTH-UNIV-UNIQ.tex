@@ -1,0 +1,48 @@
+% PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-UNIQ
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+
+\section*{Germ uniqueness of classifying maps over a smooth Kodaira--Spencer injective fibre}
+
+\begin{theorem}
+Let $F\to B$ be a holomorphic family of stable curves of type $(g,n)$ (\texttt{CurveFamilyData}),
+$b\in B$ a point with node-free fibre at which the Kodaira--Spencer map is injective, $Q\to B'$ a
+second family, $c\in B'$ and $e$ an isomorphism from the fibre over $b$ to the fibre over $c$. Any
+two local classifying maps $(f_1,u_1)$, $(f_2,u_2)$ of $Q$ into $F$ restricting to $e^{-1}$ on the
+central fibre agree on a neighbourhood of $c$.
+\end{theorem}
+\noindent Lean: \texttt{Universality.classification\_germ\_unique}
+(module \texttt{Universality/Uniqueness/Basic}).
+
+This is the uniqueness half of the universality of Kuranishi families
+(Arbarello--Cornalba--Griffiths, \emph{Geometry of Algebraic Curves} II, Ch.~XI;
+Deligne--Mumford 1969, \S1), proved here directly by induction on the Taylor order in the base.
+
+\subsection*{Proof}
+Choose product charts $(z,s)$ of $Q$ at every point $y$ of the central fibre and write
+$G_i(z,\sigma)$ for $u_i$ read in the chart of $F$ at $u_1(y)$, and $H_i(\sigma)$ for $f_i$. Fix a
+direction $a$ and suppose all derivatives of order $<m$ of $H_1-H_2$ and $G_1-G_2$ along
+$\sigma=s_0+\tau a$ vanish at $\tau=0$. Let $w$ and $\xi(y)$ be the $m$-th Taylor coefficients.
+
+\begin{enumerate}
+\item (\texttt{tendsto\_lead\_moving}) $\tau^{-m}(G_1-G_2)(z(\tau),\tau)\to\xi(z(0))$ for any moving
+point $z(\tau)\to z(0)$.
+\item Since differentiable changes of chart are strictly differentiable
+(\texttt{tendsto\_smul\_sub\_of\_strict}), $\xi$ transforms as a tangent vector under change of product
+chart, $d\pi\,\xi=w$, and $\xi=d(\mathrm{mark}_i)\,w$ on the $i$-th mark.
+\item Hence $\xi$ is a holomorphic lift of $w$ along the central fibre, tangent to the marks.
+Kodaira--Spencer injectivity gives $w=0$.
+\item Now $\xi$ is vertical. The normalization of the fibre is an immersion spanning the vertical
+tangent spaces, so $\xi$ is the push-forward of a holomorphic vector field on the normalization
+vanishing at the marks.
+\item (\texttt{field\_eq\_zero}) On a node-free stable curve such a field vanishes: otherwise its
+holomorphic flow (\texttt{flow\_of\_field}) fixes the marks and gives infinitely many automorphisms.
+\end{enumerate}
+Thus all Taylor coefficients of $G_1-G_2$ and $H_1-H_2$ vanish, so $f_1=f_2$ and $u_1=u_2$ on
+discs about $c$. A finite subcover of the compact central fibre and properness of $Q\to B'$ give a
+neighbourhood $V$ of $c$ with $f_1=f_2$ on $V$ and $u_1=u_2$ on the whole preimage of $V$.
+
+\end{document}

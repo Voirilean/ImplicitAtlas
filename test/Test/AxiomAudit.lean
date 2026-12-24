@@ -471,6 +471,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-EXIST-CHARTS-FINITE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-EXIST-CHARTS-PAIR"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-PCH"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-UNIQ"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-ANG"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-CMP-ASSEMBLE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-CMP-DERBOUND"] },
