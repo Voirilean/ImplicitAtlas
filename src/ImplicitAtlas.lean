@@ -195,6 +195,7 @@ import ImplicitAtlas.Impl.Full.GA.Restriction.Union
 import ImplicitAtlas.Impl.Full.GA.StabilizerOrientation.Free
 import ImplicitAtlas.Impl.Full.GA.Thickenings.Basic
 import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.Basic
+import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.FootprintCorrection
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback

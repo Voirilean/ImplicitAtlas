@@ -45,13 +45,14 @@ def LabelsGeometry : Prop :=
 /-! ### Pardon 3.1.1 (vi)–(vii): quotient footprints -/
 
 /-- The statements of cards GA02–GA03 for every chart system on an arbitrary index set and every
-system of footprints: the footprints are compatible (`Compatible`), the kernel of
+compatible system of footprints: compatibility (`Compatible`) is an input axiom of
+Def. 3.1.1 (i)–(iv) and Def. 3.2.1(i), not a consequence of raw footprint maps. The kernel of
 `Γ_J → Γ_I` is `Γ_{J ∖ I}` (`GammaKernelEquiv`) and the footprint of `ψ_{IJ}` is the quotient of
-the extra coordinates by the free action of that kernel (`FootprintQuotientHomeo`). -/
+the extra coordinates by the action of that kernel (`FootprintQuotientHomeo`). -/
 def FootprintGeometry : Prop :=
   ∀ (ι : Type) (L : Labels.{0,0} ι) [DecidableEq ι] (C : Charts.{0,0,0} L) (P : Footprints C)
     (I J : Finset ι) (h : I ⊆ J),
-    Compatible P ∧ GammaKernelEquiv L h ∧ FootprintQuotientHomeo P h
+    Compatible P → GammaKernelEquiv L h ∧ FootprintQuotientHomeo P h
 
 /-! ### Pardon 3.2.3, 5.1.1 and 5.2.1–5.2.3: the boundary atlas, finite subatlases, restriction and shrinking -/
 
@@ -107,3 +108,4 @@ def AtlasGeometry : Prop :=
     RelativeOrientationGeometry
 
 end ImplicitAtlas.Full.GA
+

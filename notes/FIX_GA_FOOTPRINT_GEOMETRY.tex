@@ -1,0 +1,36 @@
+\paragraph{GA07 specification correction (Pardon, arXiv:1309.2370v6,
+Definition 3.1.1, pp.31--32, and Definition 3.2.1(i), p.33).}
+In the paper the compatibility axioms (i)--(iv), including the identity
+and composition of footprint maps, are requirements on the data of an
+implicit atlas. The orbit quotient homeomorphism is the separate axiom (v).
+The raw Lean structure Footprints gives actual continuous open surjections
+with orbit fibres and equivariance, so its induced quotient map is already
+proved to be a homeomorphism (GA03); the group kernel equivalence is likewise
+a genuine theorem about the product groups. These are not consequences
+of assuming the desired quotient homeomorphism as a result field.
+The older GA07 aggregate incorrectly required every raw system to satisfy
+all compatibility axioms. Two independent central feedback reports
+(99be4633-c8d5-4058-bf93-32fc475945dc and f81e5070-3add-4524-8aee-e4c40a1bd025)
+established that the false statement, and hence the previous ProjectTheorem, is impossible:
+the former job 12d57bad-88a1-45df-9bca-503c9e4bbc1f passed its Lean diagnosis.
+The new machine-checked regression preserves the exact old proposition as
+LegacyFootprintGeometry and proves its negation. On the discrete two-point
+space Bool, with trivial groups, coordinates zero and every footprint full,
+the swapping homeomorphism gives a raw valid Footprints system. Its graph
+takes true to false at the empty index, contradicting the identity axiom.
+The same raw data with identity maps instead satisfies every Compatible
+axiom, and the actual kernel equivalence and quotient homeomorphism hold.
+The theorem atlas_quotient also supplies these two conclusions for any genuine
+atlas, using its existing compatibility field. The concrete positive control
+tests compatibility of raw footprints; it does not purport to construct a
+regular finite-dimensional atlas.
+
+The correction is limited to FootprintGeometry: the required mathematical
+axioms are placed on the input side, and the two actual quotient results
+remain on the conclusion side with their existing proofs. Raw Charts,
+Footprints, Atlas, the proofs of GA03, and all existing target files are
+unchanged. This is an explicit semantic repair of the false aggregate, not
+a proof of that aggregate. AtlasGeometry and the corresponding conjunct
+of XP03/TERMINAL-2 intentionally refer to the corrected paper-faithful
+statement. Neither the remaining conjuncts nor the proof of the terminal
+theorem are asserted by this maintenance.

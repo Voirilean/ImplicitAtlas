@@ -244,6 +244,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "FC01"] },
     { module := voirileanMkName ["Targets", "FC02"] },
     { module := voirileanMkName ["Targets", "FC03"] },
+    { module := voirileanMkName ["Targets", "FIX_GA_FOOTPRINT_GEOMETRY"] },
     { module := voirileanMkName ["Targets", "GA01"] },
     { module := voirileanMkName ["Targets", "GA02"] },
     { module := voirileanMkName ["Targets", "GA03"] },
