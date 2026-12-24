@@ -1,0 +1,36 @@
+\section*{Repair of the infinity-coordinate contract}
+The standard affine charts of $\mathbb P^1(\mathbb C)$ are $z$ and $1/z$,
+with inverse infinity chart sending $0$ to $\infty$; this is the chart used
+in the rigidity argument for sphere automorphisms (Forster, \emph{Lectures
+on Riemann Surfaces}; Miranda, \emph{Algebraic Curves and Riemann Surfaces},
+projective-line automorphisms). Pardon uses stable genus-zero spheres in
+Definition 9.1.1. The project's concrete charts are those from
+\texttt{CylinderTree.lean}.
+
+The old expression was $w\mapsto [\phi(1/w)]^{-1}$ with the finite point
+chosen even at $w=0$, because field inversion is total. The analytic
+translation $\phi(z)=z+1$ fixes infinity; the old expression at zero is $1$,
+but the punctured limit is $0$. We prove this precise failure of continuity
+using the actual existing analytic \texttt{translateDiffeo (-1)}:
+\texttt{old\_translation\_coordinate\_not\_continuous}. Hence the old locked
+contract is false, as in the prior two machine/counterexample feedbacks.
+
+The repaired expression uses the genuine chart conjugation
+$\chi_\infty\circ\phi\circ\chi_\infty^{-1}$, equal to the old expression on the
+punctured domain and taking value zero at zero. In
+\texttt{corrected\_infinity\_coordinates}, chartwise analyticity gives the
+entire finite coordinate map. The infinity chart conjugations of $\phi$ and
+$\phi^{-1}$ are differentiable at zero and locally inverse, using continuity
+and openness of the actual chart domain. Their composite is locally the
+identity. The complex chain rule gives $g'(0)f'(0)=1$, proving $f'(0)\ne0$.
+This is the full corrected theorem without new hypotheses.
+\texttt{translated\_infinity\_coordinate\_correct} is a positive regression
+using the same analytic translation as the negative example.
+
+Only \texttt{src/Targets/PRC05S-RIGID-COORD.lean} is changed among locked
+targets. The replacement preserves the intended geometric statement,
+finite-coordinate differentiability, and nonzero infinity derivative.
+The proof helper is fully verified; the real forwarding declaration in
+the original unfinished leaf implementation is supplied only for staged
+preflight, not published as part of maintenance. The parent and affine
+classification locked targets remain unchanged.
