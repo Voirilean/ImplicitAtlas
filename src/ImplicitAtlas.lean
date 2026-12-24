@@ -41,6 +41,7 @@ import ImplicitAtlas.Impl.Full.DM.ElementaryContraction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetReduction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetStabilize.Basic
 import ImplicitAtlas.Impl.Full.DM.GromovBasis.Basic
+import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.ConnectedPuncture.Basic
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.ConnectedPuncture.LocalDisc
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.ConnectedPuncture.PunctureTopology
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.ConnectedPuncture.PuncturedBall
