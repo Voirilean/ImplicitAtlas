@@ -1,0 +1,23 @@
+\section*{PRA01-CC-MUL: smooth matrix multiplication on $W^{k,p}$}
+
+Reference: Pardon, arXiv:1309.2370v6, Appendix B.4 (p.~142), Remark C.4.2 and B.1.6.
+
+\paragraph{Statement.} Let $U\subset\mathbb R^2$ be open, $M\colon U\to\mathbb R^{\iota\times\iota}$
+smooth, $k\in\mathbb N$, $1<p<\infty$ and $W$ open with $\overline W$ compact and contained in $U$.
+There is $C>0$, independent of $f$, such that $f\in W^{k,p}(W;\mathbb R^\iota)$ implies
+$Mf\in W^{k,p}(W;\mathbb R^\iota)$ and $\|Mf\|_{k,p}\le C\|f\|_{k,p}$
+(Lean: \texttt{ImplicitAtlas.Full.EL.Impl.SobolevChartCalculus.matrixMultiplier}).
+
+\paragraph{Proof.} Take first a scalar smooth $a$ and $f$ with weak jet $(G_m)_{|m|\le k}$.
+The entries of a weak jet are successive weak derivatives of each other: for the words
+$\partial_0^i\partial_1^j$ this follows from almost everywhere uniqueness of weak derivative
+words. Apply the first order rule $\partial_v(cG)=c\,\partial_vG+G\,\partial_vc$ repeatedly,
+first $j$ times in the direction $\partial_1$ starting from $aG_{0,0}$, then $i$ times in the
+direction $\partial_0$. This produces a finite list of terms $(c,m)$, with $c$ a derivative of
+$a$ and $m\le(i,j)$ componentwise, such that $\sum c\,G_m$ is the weak derivative
+$\partial_0^i\partial_1^j(af)$. No commutation of weak derivatives is used.
+Each $c$ is continuous on $U$, hence bounded on $\overline W$, so
+$\|cG_m\|_{L^p(W)}\le \sup_{\overline W}|c|\,\|G_m\|_{L^p(W)}$. Summing the finitely many terms and
+using the coordinate bounds of the jet norm gives $\|af\|_{k,p}\le C_a\|f\|_{k,p}$.
+The matrix case follows from $(Mf)_i=\sum_jM_{ij}f_j$, finite sums of weak jets and the triangle
+inequality, with $C=1+\sum_{i,j}C_{M_{ij}}$.
