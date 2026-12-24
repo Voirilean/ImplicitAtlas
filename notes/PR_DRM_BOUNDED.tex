@@ -1,0 +1,28 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\title{Bounded above complexes of projectives are K-projective (card
+\texttt{PR\_DRM\_BOUNDED})}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent Source: Pardon, arXiv:1309.2370v6, proof of Lemma A.9.12 (p.~134): ``any bounded
+above complex of projective modules is K-projective'', citing Spaltenstein [Spa88].
+
+\begin{theorem}[\texttt{ImplicitAtlas.Full.DR.Bounded.bounded\_main}]
+Lean: \texttt{ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DerivedModels/Bounded/Result.lean}.
+Let $R$ be a commutative ring and $P$ a cochain complex of projective $R$-modules with
+$P^i=0$ for $i>N$.  Every chain map $f:P\to D$ into an acyclic complex is null-homotopic.
+\end{theorem}
+\begin{proof}
+Write the components as $h_k:P^{k+1}\to D^k$ and require
+$f^{k+1}=d h_k+h_{k+1}d$ (\texttt{Identity}).  For $k\ge N$ take $h_k=0$.  Suppose the
+identity holds in degree $k+2$.  Then $g=f^{k+1}-h_{k+1}d$ satisfies $dg=0$, so by acyclicity
+it takes values in $\operatorname{im}(d:D^k\to D^{k+1})$
+(\texttt{exists\_preimage\_of\_acyclic}), and projectivity of $P^{k+1}$ lifts it
+(\texttt{exists\_component}).  Correcting one degree at a time gives a sequence of families
+(\texttt{approx}) which is eventually constant in every degree (\texttt{approx\_stable},
+\texttt{approx\_identity}); the diagonal family is the homotopy.
+\end{proof}
+\end{document}
