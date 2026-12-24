@@ -1,0 +1,16 @@
+\section{一点扭转使亚纯微分空间至多增加一维}
+设 $M$ 是黎曼面，$E=D+[p]$。则 $H^0_k(D)=\texttt{diffSpace}\,M\,k\,D$ 与 $H^0_k(E)$ 同时有限维；有限维时，
+若存在 $q\in H^0_k(E)$ 在 $p$ 处的阶恰为 $-E(p)$，则维数加 $1$，否则维数不变。不需要紧性。
+
+\subsection*{证明}
+在 $p$ 的图卡中写 $q\,(dz)^k=(z-z_p)^{-E(p)}h(z)\,(dz)^k$。$h$ 在 $z_p$ 处解析且由去心邻域上的
+值唯一决定，故 $q\mapsto h(z_p)$ 是线性泛函 $\ell$。把 $p$ 处的值改为 $0$ 给出单射
+$H^0_k(D)\to H^0_k(E)$；它的像恰是 $\ker\ell$：$h(z_p)=0$ 时 $h(z)=(z-z_p)g(z)$（$\mathtt{dslope}$），
+把 $q(p)$ 换成 $0^{-D(p)}g(z_p)$ 得到原像。于是 $H^0_k(D)\cong\ker\ell$，其余由秩--零化度给出。
+
+对应 Lean 声明：\texttt{ImplicitAtlas.Full.DM.Impl.Deformation.RiemannRoch.diffSpace\_step}。
+
+\subsection*{文献}
+F.~Kn\"oppel, \emph{Riemann Surfaces}（TU Berlin 讲义，2020；
+\texttt{docs/shared/papers/Knoeppel2020-RiemannSurfaces-TUBerlin.pdf}），
+Cor.~9.2.12 与 Thm.~9.2.13（按任务卡给出的编号引用）。

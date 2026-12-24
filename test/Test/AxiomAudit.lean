@@ -365,6 +365,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRC02A1-DIFF-PERIOD"] },
     { module := voirileanMkName ["Targets", "PRC02A1-OSGOOD"] },
     { module := voirileanMkName ["Targets", "PRC02A1-RR-BASE"] },
+    { module := voirileanMkName ["Targets", "PRC02A1-RR-LOCAL"] },
     { module := voirileanMkName ["Targets", "PRC02B"] },
     { module := voirileanMkName ["Targets", "PRC05E-CONTRACT"] },
     { module := voirileanMkName ["Targets", "PRC05E-FLOW"] },
