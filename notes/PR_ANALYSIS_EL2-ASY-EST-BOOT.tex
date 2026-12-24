@@ -1,0 +1,34 @@
+% PR_ANALYSIS_EL2-ASY-EST-BOOT 数学笔记
+\section*{PR\_ANALYSIS\_EL2-ASY-EST-BOOT：$J$-全纯映射的椭圆自举}
+
+\subsection*{结论}
+设 $0<r\le 1/4$，$w$ 在闭圆盘 $\bar D_r$ 上光滑、取值于单位球，满足
+$w_x+j(w)\,w_y=0$ 与 $|Dw|\le B$，且 $j$ 直到 $k+2$ 阶导数以 $B$ 为界。则
+$D_{r/2}$ 上 $|D^m w|\le C(n,r,k,B)$（$m\le k$）。对应 Pardon
+arXiv:1309.2370v6 中 Lemma B.11.4（椭圆自举）。Lean 声明：
+\texttt{\ldots Asymptotic.Estimate.bootstrap}。
+
+原拆卡的类型检查桩无法读到，本文件只给出锁定目标要求的定理。
+
+\subsection*{证明（逐点 Bernstein 方法，不用 Sobolev 估计）}
+\paragraph{Laplace 方程。}令 $J=j\circ w$。由 $w_x=-J w_y$ 与 $J^2=-1$ 得
+$\Delta w=-(J_x-J J_y)\,w_y$。对方向导数 $D^\alpha$ 继续求导，$\Delta D^\alpha w$
+是有限个单项式之和；每个单项式是系数、$w$ 导数的坐标因子、$j$ 导数算子链与一个
+$w$ 导数向量的乘积（Lean 中的 \texttt{Mono}）。单项式列表与 $w$ 无关，
+其中各因子的阶数满足 $\sum(\text{阶}-1)\le|\alpha|$，因而在低阶界 $\Lambda$ 下
+只有最高两阶出现为可变量。
+
+\paragraph{记号。}$S_t=\sum_{|\alpha|=t}|D^\alpha w|^2$，$T_t=\sqrt{S_t}$，
+$\Delta S_t=2S_{t+1}+2\sum_\alpha\langle D^\alpha w,\Delta D^\alpha w\rangle$。
+
+\paragraph{二阶。}取 $\Phi=(A+S_1)S_2$，$A=4096\Lambda^2+1$。可得
+$\Delta\Phi\ge\kappa\Phi^2-c$，再用 Keller--Osserman 型比较（截断 $\eta^4$，
+$\eta=\rho_1^2-|x-x_c|^2$，对 $\eta^4\Phi$ 用最大值原理）得内部上界。
+
+\paragraph{高阶 $m=p+1\ge3$。}取 $\Psi=\eta^2 S_m+A S_p$，$A$ 充分大。
+在 $\Psi$ 的最大点若位于内部，由 $\Delta\Psi\le0$ 得 $S_m\le c$；若位于边界则
+$\eta=0$，$\Psi\le A S_p$。故 $\Psi$ 有只依赖常数的上界，在小圆盘上 $\eta$ 有下界。
+
+\paragraph{归纳与收尾。}取半径 $\rho_t=r/2+r/(t+2)$，对 $t$ 归纳得
+$T_s\le\Lambda_t$（$s\le t$）于 $\bar D_{\rho_t}$。最后由
+$\|D^m w\|\le\sum_{|\alpha|=m}|D^\alpha w|$ 得结论。
