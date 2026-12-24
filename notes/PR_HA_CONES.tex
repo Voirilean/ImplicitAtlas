@@ -1,0 +1,41 @@
+\section*{PR\_HA\_CONES: super signs and the actual mapping cone}
+Pardon v6, Appendix A.0.2--3, A.1 and A.2.1 (graded convention and
+quasi-isomorphisms on compact sets). All five statements of the locked
+target are proved over an arbitrary commutative ring. The pure tensor
+flip is the evaluation of the defining tensor map with the exchange
+sign. The short complex $B\longrightarrow \operatorname{cone}(u)
+\longrightarrow A[1]$ is exact degreewise: the projection of $(a,b)$
+is $a$, so its kernel consists exactly of $(0,b)$. We use mathlib
+v4.16.0 \texttt{HomologicalComplex.exact\_of\_degreewise\_exact}
+to conclude actual exactness in the abelian category of complexes.
+The actual cochain acyclicity condition is equivalent to exactness of
+the short complex in degrees $q-1,q,q+1$, hence to vanishing homology
+by \texttt{exactAt\_iff\_isZero\_homology}.
+
+For the quasi-isomorphism criterion we use the actual cycles and
+homology maps, the verified \texttt{DR.HomProduct.lift\_exists} and
+\texttt{kernel\_iff} of the original DR implementation, surjectivity
+of the actual homology quotient, and naturality of the cycles
+inclusion and homology quotient. Injectivity is precisely the
+criterion that a cycle $a$ whose image $u(a)$ is a boundary is itself
+a boundary. Surjectivity is precisely the criterion that every cycle
+$b$ differs from the image of a cycle $a$ by a boundary.
+
+In the actual signed cone, $D(a,b)=(-d_Aa,u(a)+d_Bb)$.
+For a closed pair, injectivity first supplies $c$ with $d_Ac=a$.
+The cycle $b+u(c)$ is represented, by surjectivity, as
+$u(e)+d_By$ with $d_Ae=0$. Therefore $D(-c+e,y)=(a,b)$.
+Conversely, if the cone is acyclic, a cycle $a$ with $u(a)=d_Bb$
+gives the cone cycle $(a,-b)$, and its boundary expression gives
+$a$ as a boundary. For a closed $b$, the boundary expression of
+$(0,b)$ supplies a closed $a$ and $y$ with $b=u(a)+d_By$.
+We reindex the cycle predicates using the actual integer indices,
+without any identification of unrelated dependent modules.
+This proves quasi-isomorphism iff acyclicity of the actual cone.
+Applying this same result to every object of the actual compact
+presheaf arrow gives the final objectwise statement.
+
+The aggregate \texttt{signs\_cones\_proved} is a genuine parameter-free
+proof of the entire child target (uniform in the ring, complex and
+presheaf data). No hypothesis supplying the proposition itself, no
+temporary proof stub and no alternate cone definition are used.

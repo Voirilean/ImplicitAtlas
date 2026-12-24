@@ -366,6 +366,8 @@ import ImplicitAtlas.Impl.Full.XP.GeneralComparison.Basic
 import ImplicitAtlas.Impl.Full.XP.PerturbationBridge.Basic
 import ImplicitAtlas.Impl.Full.XP.ProjectStatement.CrossReadout
 import ImplicitAtlas.Impl.Full.XP.ProjectStatement.Projections
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Proof
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Assembly.Main
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Homology
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Main
