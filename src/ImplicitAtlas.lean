@@ -152,6 +152,8 @@ import ImplicitAtlas.Impl.Full.FA.StrataFaceFace.FaceFace
 import ImplicitAtlas.Impl.Full.FA.StrataPosetMaps.Monotone
 import ImplicitAtlas.Impl.Full.FA.StrataProdFace.ProdFace
 import ImplicitAtlas.Impl.Full.FA.TrivialDecomposition
+import ImplicitAtlas.Impl.Full.FC.CalculationStatement.Matrix
+import ImplicitAtlas.Impl.Full.FC.CalculationStatement.Quotient
 import ImplicitAtlas.Impl.Full.FC.FloerVertex.Comparison
 import ImplicitAtlas.Impl.Full.FC.FloerVertex.ExtendSeries
 import ImplicitAtlas.Impl.Full.FC.FloerVertex.Matrix
@@ -544,6 +546,7 @@ import ImplicitAtlas.Specs.Full.FA.ResolutionChainData
 import ImplicitAtlas.Specs.Full.FA.ResolutionData
 import ImplicitAtlas.Specs.Full.FA.ResolutionFundamentalData
 import ImplicitAtlas.Specs.Full.FA.TensorFamily
+import ImplicitAtlas.Specs.Full.FC.CalculationStatement
 import ImplicitAtlas.Specs.Full.FC.FloerVertex
 import ImplicitAtlas.Specs.Full.FC.SphereCoefficients
 import ImplicitAtlas.Specs.Full.GA.Atlas

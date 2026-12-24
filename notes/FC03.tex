@@ -1,0 +1,46 @@
+\section*{FC03: Floer homology of a closed symplectic target}
+Pardon v6, pp.~111--112, Theorem~10.7.1 and (10.7.3)--(10.7.5).
+The conclusion uses the global spherical image and Novikov coefficient ring of
+FC01, the actual regular Hamiltonian vertex and the MF count matrix of FC02.
+The coefficient of an orbit in a different connected component is zero,
+and the recapping coefficients outside the component's spherical image are
+zero.  The total integral homology is precisely the direct sum of all
+degrees of the HA singular functor on the same underlying closed target,
+not homology of an independently chosen complex.
+
+The actual differential is the linear map of FC02.  Define its cycles as
+the kernel and the boundaries within the cycles as the pullback of its
+range by the inclusion.  This makes the quotient a well-defined module
+without assuming square-zero.  The algebra in the implementation proves
+that square-zero puts the range inside the kernel and identifies this
+quotient with the HF07 cycle-boundary presentation.  It proves the exact
+surjective cycle-map criterion for the tensor comparison.  Square-zero
+is equivalent to the convolution matrix cancellation over the genuine
+Novikov ring, and cross-component cancellations are automatic.  In
+particular the theorem requires only the remaining same-component
+cancellation; no unrelated matrix is allowed.  Finiteness of the original
+orbits follows from an actual lift of FC02.
+
+The closed proposition \texttt{calculationTheorem} is the locked SPEC.
+Existence of a regular vertex and actual MF lifts, square-zero, and the
+tensor isomorphism for every lift all occur in its conclusion.  The
+implementation reduces this proposition to actual coefficient cancellation
+and construction of the surjective cycle projection with precisely the
+actual boundary kernel.  No such projection, comparison isomorphism or
+square-zero premise is stored in \texttt{liftData}.
+
+The outstanding geometry is the regular Hamiltonian and MF construction
+(AT/HF/EQ), comparison of the FC02 vertex matrix with the same geometric MF
+descent and small Morse calculation of HF08/MC04, the resulting
+same-component Novikov convolution cancellation, and compatibility of the
+component coefficient extensions with the chain and homology comparison.
+The HA tensor uses ordinary integral chains; one must identify the
+AN/MC integral homology with HA in every degree, not merely the WT
+degree-two comparison used by FC01.  For disconnected targets the
+comparison must use the actual connected component inclusions and scalar
+extension; arbitrary flatness of a completed Novikov extension is not
+assumed.  The grading refinement is that of HF08 and the actual homogeneous
+matrix of FC02; no canonical isomorphism is claimed (Remark~10.7.2).
+The MF choice-independence obligation of FC02 is a comparison of actual
+chain maps/homotopies.  These are explicit remaining TERMINAL obligations,
+not theorems proved by the SPEC acceptance or assumed in the lift.
