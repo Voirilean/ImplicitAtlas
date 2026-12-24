@@ -404,6 +404,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.FiniteFiberCover
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.InverseK
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.Neighborhoods
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.OrdinaryCochainPullback
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.PartitionTuplePatches
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.SheafEquivalence
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.SupportedCochainPullback
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic

@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{lemma}{Lemma}
+\begin{document}
+\section*{PR\_HA\_IMAGES\_FF\_GLUE\_PATCHES: tuple intersections under a finite disjoint refinement}
+Source: Pardon, \emph{An algebraic approach to virtual fundamental cycles}, A.4.8 (finite-fibre
+pushforward preserves homotopy sheaves).
+
+Let $r\colon W\to V$ be a refinement of open covers such that every member of $V$ is a finite
+disjoint union of the members of $W$ lying over it, and let $t=(t_1,\dots,t_n)$ be a tuple of
+indices of $V$. Write $V_t=\bigcap_i V_{t_i}$ and $W_u=\bigcap_i W_{u_i}$.
+
+\begin{lemma}
+$V_t=\bigsqcup_{r\circ u=t}W_u$.
+\end{lemma}
+\begin{proof}
+If $r\circ u=t$ then $W_{u_i}\subseteq V_{t_i}$ for all $i$, so $W_u\subseteq V_t$. Conversely, for
+$x\in V_t$ choose for each $i$ an index $u_i$ over $t_i$ with $x\in W_{u_i}$; then $r\circ u=t$ and
+$x\in W_u$. If $u\ne v$ are two lifts, then $u_i\ne v_i$ for some $i$ while
+$r(u_i)=t_i=r(v_i)$, hence $W_{u_i}\cap W_{v_i}=\emptyset$ and therefore $W_u\cap W_v=\emptyset$.
+Empty intersections $W_u$ are allowed, and $n=0$ gives the single empty tuple with both sides
+equal to the whole space.
+\end{proof}
+Lean: \texttt{ImplicitAtlas.Full.XP.SheafImages.finiteFiber\_tuple\_patches}. No separation,
+properness or finiteness hypothesis is used beyond the three fields of
+\texttt{IsFiniteCechPartition} (only \texttt{covers} and \texttt{disjoint} are needed).
+\end{document}
