@@ -532,6 +532,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.SheafEquivalence
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.SupportedCochainPullback
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Proof
+import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Compat.ProjOpen.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.IntegralOrientation.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionAtlas.ChartGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredGluing.Result

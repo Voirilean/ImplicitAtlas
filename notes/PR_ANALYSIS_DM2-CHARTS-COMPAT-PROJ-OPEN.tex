@@ -1,0 +1,24 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-COMPAT-PROJ-OPEN: the projection of a family is open}
+
+Reference: P.~Deligne and D.~Mumford, \emph{The irreducibility of the space of curves of given
+genus}, 1969, \S1, Lemma~(1.4).
+
+\paragraph{Statement.} \texttt{Targets.PR\_ANALYSIS\_DM2-CHARTS-COMPAT-PROJ-OPEN}: for every
+\texttt{CurveFamilyData g n} the projection $T\to B$ is an open map.  It is proved as
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Compat.}
+\texttt{ProjOpen.Basic.proj\_isOpenMap}.
+
+\paragraph{Proof.} It suffices that neighbourhoods of $c$ map to neighbourhoods of $\pi(c)$.
+
+At a point of the smooth locus the real derivative of $\pi$ is surjective.  In extended charts the
+local expression is $C^\infty$, hence strictly differentiable, and a strictly differentiable map
+with surjective derivative between complete spaces maps the neighbourhood filter onto the
+neighbourhood filter (\texttt{map\_nhds\_eq\_of\_surjective\_mfderiv}).
+
+At any other point there is a node chart $(x,y,s)$ centred at $c$ with
+$\pi(x,y,s)=(xy,s)$ in a chart of $B$.  Let $U$ be a neighbourhood of $c$ whose chart image
+contains the ball of radius $\varepsilon$.  For $(w,s)$ with $|w|<(\varepsilon/2)^2$ and
+$\|s\|<\varepsilon/2$ choose a square root $x$ of $w$; then $(x,x,s)$ lies in that ball and maps
+to $(w,s)$.  So the image of $U$ is a neighbourhood of $\pi(c)$.
+
+Only the smooth structure and the node charts recorded in \texttt{NodalGeometry} are used.
