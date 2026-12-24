@@ -1,0 +1,104 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+
+\title{PR\_ANALYSIS\_EL2-STA $\cdot$ StabilizationAnalysis\\
+\large Pardon, arXiv:1309.2370v6, \S B.13, \S C.13.2, (C.13.21)}
+
+\begin{document}
+\maketitle
+
+\section*{0. 目标与文件}
+
+\begin{itemize}
+  \item 锁定目标 \texttt{src/Targets/PR\_ANALYSIS\_EL2-STA.lean}:
+  \begin{verbatim}
+theorem verify_PR_ANALYSIS_EL2_Stabilization :
+    ImplicitAtlas.Full.EL.StabilizationAnalysis := stabilizationAnalysis
+  \end{verbatim}
+  \item 规格: \texttt{src/ImplicitAtlas/Specs/Full/EL/StabilizationCharts.lean},
+  \texttt{def StabilizationAnalysis : Prop} (L356--380).
+  \item 实现: \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Stabilization/Basic.lean},
+  namespace \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Stabilization},
+  \texttt{theorem stabilizationAnalysis : ImplicitAtlas.Full.EL.StabilizationAnalysis}.
+\end{itemize}
+
+\section*{1. 约定}
+
+本项目采用论文 (C.13.21) 的\textbf{辅助空间在前} (auxiliary-first) 次序: 稳定化算子
+$D\oplus L : W\oplus F \to Y$ 的行列式坐标中, 辅助方向 $F$ 的商 $B=\operatorname{range}(\pi)\subseteq F$
+排在 $\ker D$ 之前; 适配标架为 $(B,\ker D)$ 与 $(B,\operatorname{coker}D)$ 两组有序块
+(\texttt{DetFrame.append}, 无未指定置换). \texttt{chartSum} 的符号由 \texttt{DetFrame.pair}
+的 Koszul 符号 $(-1)^{(\dim A+\dim C)\dim C'}$ 吸收两条四项正合列直和产生的块置换; 这里只验证
+Spec 的逐条断言, 不引入也不加强任何自然等变.
+
+\section*{2. 量词对应表}
+
+设 $D:W\to Y$ 满足 \texttt{fredholmCondition} $h$, $L:F\to Y$, $F$ 有限维,
+$hs:\ \operatorname{Surjective}(\texttt{stabilizedValue}\ D\ L)$.
+
+\begin{longtable}{p{0.40\textwidth}p{0.33\textwidth}p{0.20\textwidth}}
+\toprule
+\texttt{StabilizationAnalysis} 分量 & 依据引理 (文件) & 论文出处 \\
+\midrule
+$\forall V$ 有限维, $\dim_{\mathbb R}\texttt{topRealForms}\ V=1$
+  & \texttt{DetFrame.forms\_rank} (Spec L31): 顶层外幂 $\Lambda^{\dim V}V$ 在基 \texttt{Module.finBasis} 上的 \texttt{eval} 等距于 $\mathbb R$
+  & C.13.2: 有限维空间的行列式线是一维 \\
+\texttt{finrank} $\texttt{determinantModel}\ D=1$
+  & \texttt{determinantModel\_rank} (Spec L211): $\texttt{line\_rank}$ 于 $\ker D$、$\operatorname{coker}D$
+  & C.13.2 \\
+\texttt{finrank} $\texttt{stabilizedModel}\ D\ L=1$
+  & \texttt{stabilizedModel\_rank} (Spec L217), 需 \texttt{stabilized\_finite}
+  & C.13.2 \\
+$(\dim\texttt{stabilizedKernel}: \mathbb Z)=\texttt{operatorIndex}\ D+\dim F$
+  & \texttt{stabilized\_dimension} (Spec L120): $\texttt{kernelSplit}$ 给出 $\dim\ker(D\oplus L)=\dim B+\dim\ker D$,
+    $\texttt{auxiliarySplit}$ 给出 $\dim F=\dim B+\dim\operatorname{coker}D$, 相减即得
+  & B.13 / C.13.2: 稳定化使指标平移 $\dim F$ \\
+\texttt{chartChoices} $D\ L\ h\ hs$
+  & \texttt{Chart.chartChoices\_spec} (Chart/Basic.lean L84): \texttt{adaptedChart\_eq} 用 \texttt{coord\_frameChange}、
+    \texttt{det\_append\_block}、\texttt{det\_append\_block\_upper} 证明与适配标架/提升无关
+  & C.13.2: 坐标与适配标架选取无关 \\
+\texttt{chartPermutation} $D\ L\ h\ hs$
+  & \texttt{Chart.chartPermutation\_spec} (Chart L91): \texttt{det\_append\_swap} 给出
+    $(B,\ker D)\to(\ker D,B)$ 置换符号 $(-1)^{\dim\ker D\cdot\dim B}=\texttt{kernelFirstSign}$
+  & (C.13.21): 辅助在前的次序已吸收该置换 \\
+\texttt{chartOnto} $D\ L\ h\ hs$
+  & \texttt{Chart.chartOnto\_spec} (Chart L117): $D$ 满射 $\Rightarrow$ \texttt{stabilizationProjection\_onto},
+    $\operatorname{coker}D=0$, 适配图在未稳定化标架上直接等于 \texttt{coord} $a\ c$
+  & C.13.3: 满射情形稳定化图回复原图 \\
+\texttt{chartNaturality} $D\ L\ D'\ M\ h\ h'\ hs\ ht$
+  & \texttt{Naturality.chartNaturality\_spec} (Naturality/Basic.lean L23):
+    由 $w$ 诱导 $B\to B'$ 的等距 $v_B$, 构造 $s',t'$, 用 \texttt{push\_append\_compat}、\texttt{det\_push}、\texttt{transport}
+  & B.13: 四项正合列同构下的函子性 \\
+\texttt{chartSum} $D\ L\ D'\ M\ D''\ N\ h\ h'\ h''\ hs\ ht\ hu$
+  & \texttt{Sum.chartSum\_spec} (Sum/Basic.lean L125):
+    \texttt{det\_sum\_frame}、\texttt{det\_frame\_sum} 的块置换符号 $(-1)^{\dim B'\dim\ker D}$
+    与 \texttt{DetFrame.pair} 的 Koszul 符号之比经 \texttt{hsign} 化为 $1$
+  & (C.13.21): auxiliary-first 次序下直和相容 \\
+\bottomrule
+\end{longtable}
+
+\section*{3. 证明路线 (\texttt{stabilizationAnalysis})}
+
+本卡为装配卡: 前置子卡 PR\_ANALYSIS\_EL2-STA-NAT (Naturality)、PR\_ANALYSIS\_EL2-STA-SUM (Sum)
+以及 Chart、Core 模块均已在主线, 因此只需按 Spec 的合取结构逐项填入:
+\begin{enumerate}
+  \item 第一个合取项直接取 \texttt{DetFrame.forms\_rank} (类型完全一致).
+  \item 对 $\forall W\ Y\ F\ D\ L\ h\ hs$ 用 \texttt{intro}, 再用匿名构造器把右嵌套合取拆成
+    $7$ 项: 三个秩/指标公式 (Spec 的 \texttt{determinantModel\_rank}、\texttt{stabilizedModel\_rank}、
+    \texttt{stabilized\_dimension}), 三个 chart 断言 (Chart 的 \texttt{\texttt{...}\_spec}), 以及最内层
+    $\forall D'\ M\ h'\ ht$ 的 \texttt{chartNaturality $\wedge$ $\forall D''\ N\ h''\ hu$, chartSum}.
+  \item 最内层用 \texttt{intro} 后分别取 \texttt{chartNaturality\_spec} 与 \texttt{chartSum\_spec}.
+    注意 \texttt{chartSum\_spec} 的显式参数按声明顺序 $(D\ L\ h\ hs\ D'\ M\ h'\ ht\ D''\ N\ h''\ hu)$
+    给出, 而非结论中的顺序.
+\end{enumerate}
+所有数学内容 (坐标变换、块行列式、置换符号、Koszul 符号相消) 均在 Core/Chart/Naturality/Sum 中完成;
+本文件不含新的数学引理, 亦未加入任何 Spec 之外的假设.
+
+\section*{4. 红线自查}
+无 \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/\texttt{implemented\_by}/\texttt{unsafe}/\texttt{sorryAx};
+无 \texttt{import Targets}; 未改 \texttt{Specs}/\texttt{Targets}; 符号与次序沿用 Spec 的 auxiliary-first 约定.
+
+\end{document}
