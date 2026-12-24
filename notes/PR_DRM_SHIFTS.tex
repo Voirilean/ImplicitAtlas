@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_DRM\_SHIFTS: shifts in $K(R)$}
+Source: Pardon, arXiv:1309.2370, Appendix A.9, Lemma A.9.12 (pp.~133--135), where
+$R\mathrm{Hom}(\cdot,M)$ is computed as $\mathrm{Hom}_K(P,M[\bullet])$ for a K-projective
+resolution $P$ (Spaltenstein). The paper does not state the shift bookkeeping separately; the
+statements proved are exactly the four \texttt{Shift*}/\texttt{AllShifts} interface statements of
+\texttt{Specs/Full/DR/ProjectiveModels}.
+
+Conventions (HA01): $C[n]^i=C^{i+n}$, $d_{C[n]}=(-1)^n d_C$. Since $((-1)^n)^2=1$, the sign does
+not change cycles or boundaries, and can be absorbed into primitives.
+
+\paragraph{Homotopies shift.} If $f=dh+hd$ then $f[n]=d_{[n]}H+Hd_{[n]}$ with
+$H^i=(-1)^n h^{i+n}$, as each term acquires $((-1)^n)^2$.
+
+\paragraph{Double shift.} For $n+m=0$ the identifications $C^{i+m+n}=C^i$ give a natural
+isomorphism $C[n][m]\cong C$; the sign $(-1)^m(-1)^n$ is $1$.
+
+\paragraph{Consequences.} (i) $f[n]$ null-homotopic implies $f$ null-homotopic (shift back by $-n$
+and conjugate by the double-shift isomorphism), and every $f'\colon P[n]\to D[n]$ equals $f[n]$
+with $f$ the conjugate of $f'[-n]$. (ii) Shifts of acyclic complexes are acyclic, by the cycle
+and boundary criterion reindexed. (iii) If $P$ is K-projective and $f\colon P[n]\to D$ with $D$
+acyclic, apply K-projectivity to $f[-n]$ composed with $P\cong P[n][-n]$, shift the homotopy by
+$n$ and use the triangle identity of the two double-shift isomorphisms. (iv) Quasi-isomorphisms
+are preserved, using the cycle criteria for quasi-isomorphisms in degree $m+n$. (v) The
+all-shifts characterisation follows from (ii), and conversely from $D[0]\cong D$.
+
+Lean: \texttt{ImplicitAtlas.Full.DR.Shifts.shifts\_main}.
+\end{document}
