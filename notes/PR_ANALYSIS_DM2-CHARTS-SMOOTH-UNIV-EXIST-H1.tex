@@ -1,0 +1,27 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV-EXIST-H1：$h^1(T(-S))\le 3g-3+n$}
+
+\paragraph{命题.} $M$ 为紧连通 Riemann 面，亏格 $g=\dim\Omega(M)$，$S=\{s_1,\dots,s_n\}$ 为互异标记点，
+$2g+n>2$。对任意开覆盖，沿 $S$ 为零的全纯向量场 Čech $1$-上链模上边缘由 $3g-3+n$ 个固定上链张成。
+Lean 声明：\texttt{vector\_h1\_bound}。
+
+\paragraph{依据.} Forster, \emph{Lectures on Riemann Surfaces}, §12、§15--17。
+
+\paragraph{1. 除子与维数}（\texttt{Divisor.lean}）. 除子为 $Q$ 的非零亚纯 $m$-微分按乘法给出同构
+$\mathrm{diffSpace}(j,E)\cong\mathrm{diffSpace}(j+m,E-Q)$（可去奇点处取极限值）。
+取非零亚纯 $1$-形式 $\omega$（由 Riemann--Roch 存在；连通性与恒等定理给出有限除子 $K$）。
+由 Riemann--Roch 得 $\deg K=2g-2$，且非零亚纯函数的除子次数为零。
+令 $D=-K-S$，则 $L(D)=0$，从而 $\dim\Omega(-D)=3g-3+n$。
+
+\paragraph{2. 对偶}（\texttt{Duality.lean}）. 对取值于 $\mathcal O(D)$ 的 $(0,1)$-形式 $\eta$ 与
+$g\in\Omega(-D)$ 定义配对 $\sum_k\int g\,\rho_k\eta$。若 $\eta$ 与一切 $g$ 正交，则 $\eta=\bar\partial J$。
+证明用既有的有限阻碍可解性（\texttt{solve\_of\_orth}）与 Weyl 引理（\texttt{gg\_holomorphic}）：
+零化全部恰当形式的线性泛函由某个 $g\in\Omega(-D)$ 表示。
+
+\paragraph{3. 上链到形式}（\texttt{Basic.lean}）. 在适配 $\omega$、标记点与覆盖的坐标圆盘上，
+$f_{ij}=\theta_{ij}\,\omega$ 是 $\mathcal O(D)$ 值的全纯上链。用单位分解 $\{\rho_k\}$ 令
+$\eta=\sum_k\bar\partial\rho_k\,f_{\alpha_k\alpha}$，它与局部选取 $\alpha$ 无关并满足线丛变换律。
+若 $\eta=\bar\partial J$，则 $G_i=\sum_k\rho_k f_{\alpha_k i}-J$ 在 $U_i$ 上全纯且 $G_j-G_i=f_{ij}$；
+$w_i=G_i/\omega$ 是沿 $S$ 为零的全纯向量场，$\theta_{ij}=w_j-w_i$。
+
+\paragraph{4. 结论.} 线性映射 $\theta\mapsto(\,g\mapsto\langle g,\eta_\theta\rangle)$ 落在
+$\Omega(-D)^*$ 中，其核由上边缘组成；取像的一组基的原像即得张成族。
