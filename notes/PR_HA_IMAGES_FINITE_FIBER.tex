@@ -1,0 +1,32 @@
+% PR_HA_IMAGES_FINITE_FIBER
+\section*{Proper maps with finite fibres (Pardon, Lemma A.4.8)}
+
+Let $f\colon X\to Y$ be a continuous map of locally compact Hausdorff spaces such that
+$f^{-1}L$ is compact for every compact $L$, with finite fibres, and let $F$ be a sheaf of
+modules on $X$. Then
+\[
+  f^*\colon \check H^p(Y;f_*F)\to\check H^p(X;F),\qquad
+  f^*\colon \check H^p_c(Y;f_*F)\to\check H^p_c(X;F)
+\]
+are bijective for all $p$. This is \texttt{Full.XP.SheafImages.cech\_finite\_fiber}, whose
+statement is \texttt{Full.HA.FiniteFiberStatement}; no hypothesis beyond those in that
+statement is added.
+
+\paragraph{Proof.}
+By \texttt{finiteFiber\_partition\_refinement}, for covers $V_0$ of $Y$ and $U$ of $X$ there
+are a refinement $V$ of $V_0$ and a cover $W$ refining $U$ which splits every member of
+$f^{-1}V$ into finitely many disjoint opens. Along such a splitting, alternating cochains of
+a sheaf correspond bijectively (\texttt{finiteFiber\_partition\_alt}), compatibly with $d$.
+Hence cocycles and coboundaries descend from $W$ to $f^{-1}V$
+(\texttt{finiteFiber\_cocycle\_descent}, \texttt{finiteFiber\_coboundary\_descent}), and
+$C^p(f^{-1}V;F)=C^p(V;f_*F)$.
+
+Surjectivity: represent a class of $X$ on one cover $U$, pass to $W$, and descend.
+Injectivity: represent a class of $Y$ on $V_0$; if its pullback is a coboundary on $U$, pass
+to $V$ and $W$. The two refinements from $f^{-1}V_0$ to $W$ agree on cocycles up to a
+coboundary, so the pullback is a coboundary on $W$, hence on $f^{-1}V$.
+
+For compact supports the same argument applies to the sheaves $F_{f^{-1}L}$
+(\texttt{finiteFiber\_supported\_sheaf}). A support $K\subset X$ is enlarged to
+$f^{-1}f(K)$; in the injectivity step, a support $L\subset X$ on which the pullback from
+support $K_0\subset Y$ becomes a coboundary is enlarged to $f^{-1}(K_0\cup f(L))$.

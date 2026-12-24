@@ -457,6 +457,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_REFINEMENT_HOMOTOPY_C_PRISM_ALT"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_REFINEMENT_HOMOTOPY_D_REFINEMENT_INDEP"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FILTERED"] },
+    { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FINITE_FIBER"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_INVERSE_K"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_NEIGHBORHOODS"] },
     { module := voirileanMkName ["Targets", "PR_HA_LOWEST"] },
