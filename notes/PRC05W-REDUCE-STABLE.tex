@@ -1,0 +1,18 @@
+\section*{PRC05W-REDUCE-STABLE: a stable curve has no unstable rational component}
+
+\textbf{Statement} (Lean: \texttt{ImplicitAtlas.Full.DM.Impl.StableComponents.noUnstableRational\_of\_isStable}).
+If a marked nodal curve $A$ has finite marked automorphism group, then no component $K$ of its
+normalization is rational with at most two special points.
+References: Deligne--Mumford 1969, \S1; Arbarello--Cornalba--Griffiths II, Chapter X.
+
+\textbf{Proof.} Suppose $K$ is such a component and let $E\subset N$ be the corresponding clopen,
+compact, connected subset. Uniformization in genus zero gives an analytic diffeomorphism
+$\varphi:E\cong\mathbb P^1$. The images of the special points lie in a pair $\{p,q\}$ of distinct
+points. A translation followed by the inversion, then another translation, gives $\psi$ with
+$\psi(p)=\infty$ and $\psi(q)=0$. For $k\in\mathbb N$ let $\sigma_k$ be the scaling
+$z\mapsto (k+1)z$ conjugated by $\psi\circ\varphi$, extended by the identity to $N$. It is an
+analytic diffeomorphism of $N$ fixing every branch point and every point over a marking, so it
+descends to a marked automorphism of $C$. Choose $x\in E$ which is not a branch point and with
+$\psi\varphi(x)\notin\{0,\infty\}$. Then $\sigma_k(x)$ is not a branch point and the points
+$\sigma_k(x)$ are pairwise distinct, so $\nu(\sigma_k x)$ are pairwise distinct. Hence the marked
+automorphism group is infinite, a contradiction. \qed

@@ -67,6 +67,7 @@ import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Homology
 import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Lifts
 import ImplicitAtlas.Impl.Full.DM.RiemannWeyl.Basic
 import ImplicitAtlas.Impl.Full.DM.RigidifiedNeighborhood.Basic
+import ImplicitAtlas.Impl.Full.DM.StableComponents.Basic
 import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.CoarseMetrization
 import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.RigidificationExistence
 import ImplicitAtlas.Impl.Full.DM.Uniformization.Basic

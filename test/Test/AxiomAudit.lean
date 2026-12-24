@@ -395,6 +395,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRC05S-SMOOTH"] },
     { module := voirileanMkName ["Targets", "PRC05W-COMPARE"] },
     { module := voirileanMkName ["Targets", "PRC05W-REDUCE-CORE"] },
+    { module := voirileanMkName ["Targets", "PRC05W-REDUCE-STABLE"] },
     { module := voirileanMkName ["Targets", "PR_DRM_BOUNDED"] },
     { module := voirileanMkName ["Targets", "PR_DRM_DUAL"] },
     { module := voirileanMkName ["Targets", "PR_DRM_EXISTS"] },
