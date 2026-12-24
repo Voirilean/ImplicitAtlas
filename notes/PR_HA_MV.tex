@@ -1,0 +1,54 @@
+\section*{PR\_HA\_MV: Pardon A.2.10--A.2.11}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, Appendix~A, A.2.5 and
+A.2.10--A.2.11.  Target: \texttt{Targets.PR\_HA\_MV}
+(\texttt{ImplicitAtlas.Full.XP.mv\_proved}).  All statements are over an
+arbitrary commutative ring $R$, on a locally compact Hausdorff space $X$.
+
+\subsection*{Systems of complexes}
+A \emph{system} is a family of cochain complexes $C_L$ indexed by a preorder,
+with transition chain maps $C_L\to C_M$ for $M\le L$, composing strictly.  It
+is \emph{acyclic} if every cocycle of $C_L$ becomes a coboundary in some $C_M$,
+$M\le L$.  For levelwise degreewise short exact sequences
+$0\to A\to B\to C\to 0$, acyclicity of any two of $A,B,C$ implies acyclicity of
+the third (\texttt{CSystem.acyclic\_middle}, \texttt{acyclic\_sub},
+\texttt{acyclic\_quotient}).  It is invariant under an isomorphism with a shift
+which anticommutes with the differentials
+(\texttt{CSystem.Shift.acyclic\_iff}).  A one-point system is acyclic exactly
+when the complex is.
+
+\subsection*{The three clauses of A.2.5 as acyclicity}
+\begin{enumerate}
+\item Empty descent: $F(\emptyset)$ is acyclic.
+\item Mayer--Vietoris (hShK2): for each square with $U=A\cup B$, $I=A\cap B$,
+the total complex of $F(U)\to F(A)\oplus F(B)\to F(I)$, with internal
+differential signs $+,-,+$, is acyclic
+(\texttt{mvDescent\_iff}; \texttt{CSquare.tot}).
+\item Compact continuity: for each compactum $K$, the system
+$L\mapsto\mathrm{Cone}(F(L)\to F(K))$, over the compact neighbourhoods $L$ of
+$K$, is acyclic (\texttt{compactContinuity\_iff}).  Given a cocycle $(a,b)$,
+injectivity of $\varinjlim_L H^\ast F(L)\to H^\ast F(K)$ writes $a$ as a
+boundary on a smaller neighbourhood, and surjectivity applied to the resulting
+cocycle on $K$ finishes; two neighbourhoods are intersected.  Conversely the
+cocycles $(0,z)$ and $(w,-t)$ give surjectivity and injectivity.
+\end{enumerate}
+
+\subsection*{Closure properties}
+Each of the three constructions is functorial in $F$, preserves sectionwise
+short exact sequences, sends $F[1]$ to the shift (with a sign on the component
+over $K$, resp.\ on the two middle columns), and is acyclic when every $F(K)$
+is acyclic (\texttt{KTest}).  Hence, uniformly for all three:
+\begin{itemize}
+\item (A.2.11) a finite filtration with acyclic graded pieces has acyclic total
+object, by induction on the exact steps (\texttt{KTest.of\_filtration});
+\item (A.2.10--11) for $u\colon F\to G$ the sequence
+$0\to G\to\mathrm{Cone}(u)\to F[1]\to 0$ is sectionwise exact, so the cone
+inherits each property from $F$ and $G$ (\texttt{KTest.of\_cone});
+\item (A.2.10) if $u$ is an objectwise quasi-isomorphism then each
+$\mathrm{Cone}(u_K)$ is acyclic (from PR\_HA\_CONES), and the same sequence
+shows that $F$ has a property if and only if $G$ does
+(\texttt{KTest.iff\_of\_quasiIso}).
+\end{itemize}
+No acyclicity or exactness of the total complexes is assumed: it is derived
+from the corresponding properties of the presheaves.
