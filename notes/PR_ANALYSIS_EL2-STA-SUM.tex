@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-STA-SUM: stabilization charts and direct sums}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Appendix B.13 and (C.13.2), (C.13.21).
+
+\paragraph{Setting.}
+For three Fredholm operators $D$, $D'$, $D''$ with stabilizations $L$, $M$, $N$, write
+$K,F,A,C$ for the stabilized kernel, the auxiliary space, $\ker D$ and $\operatorname{coker} D$,
+and $B\subset F$ for the image of the projection $K\to F$. Primes denote the data of $D'$,
+double primes that of $D''$. The hypotheses give isomorphisms
+$u\colon A\times A'\to A''$, $v\colon K\times K'\to K''$, $w\colon F\times F'\to F''$,
+$z\colon C\times C'\to C''$ compatible with inclusion, projection and boundary maps.
+
+\begin{theorem}
+For all determinants $x$, $y$ of $D$, $D'$,
+\[\Phi''(\mathrm{pair}_{u,z}(x,y))=\mathrm{pair}_{v,w}(\Phi x,\Phi' y).\]
+\end{theorem}
+
+\paragraph{Proof.}
+Choose splittings $E_K\colon B\times A\cong K$, $(\beta,\alpha)\mapsto s\beta+\iota\alpha$ and
+$E_F\colon B\times C\cong F$, $(\beta,\gamma)\mapsto t\gamma+\beta$, and similarly for $D'$.
+Exactness shows that $w$ restricts to $w_B\colon B\times B'\cong B''$, and
+$s''=v(s\times s')w_B^{-1}$, $t''=w(t\times t')z^{-1}$ are splittings for $D''$. Then
+\[v(E_K(\beta,\alpha),E_{K'}(\beta',\alpha'))=E_{K''}(w_B(\beta,\beta'),u(\alpha,\alpha')),\]
+and likewise for $E_F$ with $z$. Take ordered bases $a''=u(a,a')$, $b''=w_B(b,b')$,
+$c''=z(c,c')$. Moving the block $(B\,A)(B'A')$ to $(B\,B')(A\,A')$ is a permutation of
+sign $(-1)^{n_{B'}n_A}$, so
+\[\det{}_{k''}(b''a'')=\det{}_k(ba)\,\det{}_{k'}(b'a')\,(-1)^{n_{B'}n_A},\]
+\[\det{}_{(b''c'')}(f'')=\det{}_{(bc)}(f)\,\det{}_{(b'c')}(f')\,(-1)^{n_{B'}n_C}.\]
+The charts do not depend on the choices (card STA-CHART), so both sides can be computed in
+these adapted bases. The Koszul sign of $\mathrm{pair}_{u,z}$ is $(-1)^{(n_A+n_C)n_{C'}}$
+and that of $\mathrm{pair}_{v,w}$ is $(-1)^{(n_K+n_F)n_{F'}}$. With $n_K=n_B+n_A$,
+$n_F=n_B+n_C$, $n_{F'}=n_{B'}+n_{C'}$ one has
+\[(n_K+n_F)n_{F'}=(n_A+n_C)n_{C'}+n_{B'}n_A+n_{B'}n_C+2n_B(n_{B'}+n_{C'}),\]
+so the two sides agree. \qed
+
+\paragraph{Lean.} \verb|chartSum_spec| in
+\verb|Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Stabilization/Sum/Basic.lean|;
+the two block-determinant identities are \verb|det_sum_frame| and \verb|det_frame_sum|.
+\end{document}
