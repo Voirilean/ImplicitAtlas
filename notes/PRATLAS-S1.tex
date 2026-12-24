@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{定理}
+\title{PRATLAS-S1：紧零集截面的有限正则覆盖}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源}
+J.~Pardon, \emph{Implicit atlases and intrinsic virtual fundamental classes},
+arXiv:1309.2370 v6（项目文件 \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}）。
+涉及 Definition~5.3.1（截面的加厚数据与方程 (5.3.1)、正则轨迹 (5.3.2)）、
+Definition~3.1.1 (x)（覆盖公理）以及 Definition~5.1.1 处关于紧性给出有限子图册的论证。
+
+\section*{结论}
+\begin{theorem}
+设 $B$ 为以 $\mathbb R^n$ 为模型的无边光滑流形（Hausdorff），$E\to B$ 为秩 $r$ 光滑向量丛，
+$s$ 为光滑截面且 $s^{-1}(0)$ 紧。则存在有限指标 $\alpha=1,\dots,m$、维数 $k_\alpha$ 与加厚数据
+$(V_\alpha,\mathbb R^{k_\alpha},\lambda_\alpha)$，使得每个 $x\in s^{-1}(0)$ 在参数零处是某个有限指标集
+加厚方程的正则点。
+\end{theorem}
+Lean 声明：
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionThickening.regularCover\_exists}
+（文件 \texttt{Impl/Full/XP/TerminalAtlas/SectionThickening/RegularCover.lean}），
+即 \texttt{Targets.PRATLAS-S1} 中的 \texttt{verify\_pratlas\_s1}。
+
+\section*{证明结构}
+直接复用主线已集成定理 \texttt{ImplicitAtlas.PhaseOne.finiteRegularCover}
+（\texttt{Impl/PhaseOne/Sections/FiniteCover/Result.lean}），其步骤如下。
+\begin{enumerate}
+\item \textbf{单点加厚数据。} 取 $E$ 在点 $y$ 处的平凡化 $e_y$，令 $V_y$ 为其底集，
+$k_y=r$，$\lambda_y(x,w)=e_y^{-1}(x,w)$。逆标架在底集上光滑
+（\texttt{contMDiffOn\_trivFrame}）。
+\item \textbf{紧性。} 这些 $V_y$ 覆盖 $s^{-1}(0)$，取有限子覆盖并用 $\mathrm{Fin}\,m$ 重标号。
+\item \textbf{参数方向满射。} 设零点 $x\in V_y$，单指标加厚方程在 $x$ 处的底图与平凡化下为
+$(u,w)\mapsto \tilde s(u)+g(u)w$，其中 $g(u)$ 是从 $e_y$ 到 $x$ 处平凡化的坐标变换，为线性同构并连续依赖 $u$。
+在 $(u_0,0)$ 处的导数为 $D\tilde s(u_0)\circ\mathrm{pr}_1+g(u_0)\circ\mathrm{pr}_2$，
+因 $g(u_0)$ 可逆而满射（\texttt{surjective\_thickVertical\_single}）。
+底方向上 $g$ 的变化被 $w=0$ 消去，所以只需 $g$ 连续。
+\end{enumerate}
+\section*{范围}
+这里只给出覆盖公理 (x) 所需的有限族。隐式图册其余公理（相容性、开性、横截性等）不在本卡范围内。
+定理本身用不到 Hausdorff 假设；保留它是因为锁定目标带有该假设。
+\end{document}
