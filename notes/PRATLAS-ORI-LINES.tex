@@ -1,0 +1,77 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRATLAS-ORI-LINES: actual local homology, orientation lines and relative sections}
+Source: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definitions 4.1.1--4.1.2 (p.~34), A.6.2--A.6.5 and
+A.6.7 (pp.~126--128), Convention A.0.3.  Lean module:
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Lines}, the declaration is
+\texttt{allOrientationLineFacts}.  This card is the sink of the six completed children
+\texttt{PRATLAS-ORI-LINES-\{EXC,SHUF,CROSS,RANK,ORIENT,RELIEF\}}; no abstract rank-one line and no
+postulated point cross product is used.
+
+\paragraph{Statement.} Let $X$ be compact Hausdorff, $A$ an atlas over $(\iota,d)$ and $R$ a
+commutative ring such that the labels of $A$ carry units at $R$ and $A$ is locally orientable.
+Then for every $I\subseteq\iota$:
+\begin{enumerate}
+\item the obstruction line $o_{E_I}=H_{\dim E_I}(E_I,E_I\setminus\{0\};R)$ is free of rank one
+over $R$;
+\item for every regular point $y$ of the chart $I$ (interior or boundary) the chart line
+$o_{\mathrm{reg},I,y}$ is free of rank one over $R$;
+\item $A$ is locally orientable over $R$;
+\item the normal product laws hold: singular point excision (A.6.2), the relative shuffle Leibniz
+rule (Remark 4.2.2), and the point cross product
+$H_p(U,U\setminus x)\otimes H_q(V,V\setminus y)\to H_{p+q}(U\times V,U\times V\setminus(x,y))$
+is a bijection at the origin pair $(0_{E_I},0_{E_{J\setminus I}})$ for $I\subseteq J$, at
+$(y,0_{E_{J\setminus I}})$ for an interior regular point $y$, and at
+$(y,0_{E_{J\setminus I}})$ for a boundary point $y$ (A.6.3);
+\item the stalks of the orientation sheaf of the regular locus are identified by relief cycles
+(A.6.5, A.6.7).
+\end{enumerate}
+
+\paragraph{Assembly.} Facts (1)--(2) are \texttt{GA.Impl.LineRank.lineRanks}
+\texttt{(PRATLAS-ORI-LINES-RANK)}, whose two first components are exactly the nonemptyness of
+$R\simeq o_{E_I}$ and $R\simeq o_{\mathrm{reg},I,y}$; they are proved there by the affine simplex
+generator theorem and point excision along the Euclidean charts of the chart models.  Fact (3) is
+\texttt{GA.Impl.ScalarOrient.scalarExtension} (\texttt{PRATLAS-ORI-LINES-ORIENT}), which transports
+integral local orientability to $R$ by the coefficient change on relative chains.  Fact (5) is
+\texttt{GA.Impl.ReliefStalk.stalkByRelief} (\texttt{PRATLAS-ORI-LINES-RELIEF}).
+
+\paragraph{The normal product laws (4).} The first two fields are the real point excision
+\texttt{HA.Impl.LocalExcision.pointExcision} (\texttt{PRATLAS-ORI-LINES-EXC}) and the real
+relative shuffle Leibniz rule \texttt{HA.Impl.ShuffleLeibniz.relativeShuffleLeibniz}
+(\texttt{PRATLAS-ORI-LINES-SHUF}).  For the three cross products we use
+\texttt{HA.Impl.LocalCross.pointCrossLocalIso} (\texttt{PRATLAS-ORI-LINES-CROSS}): if $x\in X$ and
+$y\in Y$ carry local charts to $\mathbb R^p$ and $\mathbb R^q$, the point cross product at $(x,y)$
+is bijective.  The only new ingredient of this card is \texttt{euclid\_chart}: a real normed space
+$V$ with $\dim V=n$ has at every prescribed point a chart to $\mathbb R^n$ whose source contains
+that point.  It is the chart defined by a basis $b$ of $V$ (for $V=\mathbb R^n$ itself one takes the
+canonical basis): the linear isomorphism $b.\mathrm{equivFun}$ followed by the inverse of the
+canonical one is continuous with continuous inverse because the source is finite dimensional
+(\texttt{LinearEquiv.toContinuousLinearEquiv}), hence a homeomorphism, hence a partial
+homeomorphism with source $V$.  Together with \texttt{finrank\_E}
+($\dim E_I=\sum_{a\in I}\dim E_a$, the same computation as in the rank-one card), this gives
+Euclidean charts at the origins of $E_I$ and $E_{J\setminus I}$, of dimensions $\dim E_I$ and
+$\dim E_{J\setminus I}$ (\texttt{euclid\_chart\_zero}), which proves the \texttt{obs} field
+(\texttt{cross\_obs}).  For the \texttt{interior} and \texttt{boundary} fields the first factor
+is the chart point $y$ (respectively the boundary point $(y,\partial)$), and the Euclidean chart
+is the third respectively fourth component of \texttt{lineRanks}, of dimension
+$\mathrm{regDim}(I)$ respectively $\mathrm{regDim}(I)-1$ (\texttt{cross\_interior},
+\texttt{cross\_boundary}); the second factor is again the origin of $E_{J\setminus I}$ with the
+chart of \texttt{euclid\_chart}.  The hypotheses of footprint and normal model in these two
+fields are not needed for the bijectivity, as in Pardon A.6.3, where they only serve to identify
+the product of the two charts with the chart of $J$.
+
+\paragraph{Conclusion.} The structure \texttt{NormalProductLaws} is built in term mode in
+\texttt{normalProductLaws} from the five pieces above, and the five components of
+\texttt{LocalOrientationLineFacts} are collected in \texttt{allOrientationLineFacts}.
+
+\paragraph{Lean remarks.} Inside the module namespace
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence} the short name
+\texttt{Atlas} resolves to the root declaration \texttt{ImplicitAtlas.Atlas} (the chart-data
+atlas of \texttt{Specs/ChartData.lean}) and not to the atlas of the specifications
+\texttt{ImplicitAtlas.Full.GA.Atlas}; the theorem headers therefore spell the latter out in
+full.  The other names of the specifications (\texttt{Labels}, \texttt{E}, \texttt{dimE},
+\texttt{regDim}, \texttt{BoundaryRegular}) have no root-level homonyms and are reached through
+\texttt{open ImplicitAtlas.Full}.
+\end{document}
