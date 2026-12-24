@@ -1,0 +1,122 @@
+% Notes for card PRC05E-ORBIT-OPEN-L1
+% Complex-analytic openness and local injectivity lemmas used in the
+% study of open orbits of holomorphic flows (Pardon, Implicit Atlas, \S C).
+%
+% Module: src/ImplicitAtlas/Impl/Full/DM/HolomorphicFlowOrbit/OrbitOpen/Complex.lean
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\C}{\mathbb{C}}
+\begin{document}
+\section*{Complex-analytic tools for open orbits (PRC05E-ORBIT-OPEN-L1)}
+
+The parent card PRC05E-ORBIT-OPEN studies openness of orbits of a holomorphic
+flow on a complex surface.  The argument needs three classical facts about
+holomorphic functions of one complex variable: the image of an open subset
+under a non-constant holomorphic function is open, a non-vanishing derivative
+gives local injectivity, and a function with identically vanishing derivative on
+a ball is constant.  These are standard (the open mapping theorem and the
+identity theorem for holomorphic functions, see e.g.~Remmert,
+\emph{Funktionentheorie I}, \S 4 and \S 6), and Mathlib already contains the
+hard analytic content; the purpose of this card is to package it in exactly the
+form needed by the orbit analysis.
+
+Throughout, $U\subseteq\C$ is open and $g:U\to\C$ is holomorphic, i.e.\
+\texttt{DifferentiableOn} $\C\;g\;U$.
+
+\subsection*{1. Multiplication by a non-zero constant as a continuous linear equivalence}
+
+For $c\in\C$, $c\neq 0$, multiplication $z\mapsto cz$ is a $\C$-linear equivalence
+$\C\simeq_{\C}\C$ (\texttt{mulLE}) and, since $\C$ is finite-dimensional, a
+continuous linear equivalence
+\[
+  \texttt{mulCLE}\;c\;h_c : \C \simeq_{L[\C]} \C .
+\]
+Its coercion is the rank-one continuous linear map
+$\texttt{ContinuousLinearMap.smulRight}\;1\;c$ (lemma \texttt{mulCLE\_coe}),
+which is precisely the derivative of $z\mapsto cz$ at any point.  This
+identification is what lets us convert a Fr\'echet derivative
+$\texttt{smulRight}\;1\;(g'(t_0))$ into a \emph{invertible} continuous linear
+equivalence, as required by the inverse-function theorem.
+
+\subsection*{2. Openness of the image}
+
+\begin{lemma}[isOpen\_image\_of\_deriv\_ne\_zero]
+Let $U\subseteq\C$ be open, $g$ holomorphic on $U$, and let $s\subseteq U$ be
+open and preconnected.  Assume there exists $z\in s$ with $g'(z)\neq 0$.  Then
+$g(s)\subseteq\C$ is open.
+\end{lemma}
+
+\begin{proof}
+Since $U$ is open and $g$ is holomorphic on $U$, $g$ is analytic on a
+neighbourhood of each point of $U$ (\texttt{DifferentiableOn.analyticOnNhd},
+restricted to $s$ by \texttt{AnalyticOnNhd.mono}).  Mathlib's dichotomy
+\texttt{AnalyticOnNhd.is\_constant\_or\_isOpen} says that on a preconnected set an
+analytic function is either constant or sends every open subset to an open set.
+If $g$ is constant on $s$ with value $w$, then $g =_{\mathrm{loc}} w$ near $z$,
+so $g'(z)=w'=0$ by \texttt{Filter.EventuallyEq.deriv\_eq} and
+\texttt{deriv\_const}, contradicting $g'(z)\neq 0$.  Hence the second
+alternative holds and $g(s)$ is open.
+\end{proof}
+
+The hypothesis that $s$ be preconnected is essential: a function holomorphic on
+two disjoint discs with different constant values has non-vanishing derivative
+nowhere, yet its image is the (non-open) two-point set $\{w_1,w_2\}$ if one
+takes $s$ to be the union of the two discs and $g'\equiv 0$; more generally
+the constant/constant dichotomy is false on disconnected sets.
+
+\subsection*{3. Local injectivity at a non-critical point}
+
+\begin{lemma}[exists\_ball\_inj\_of\_deriv\_ne\_zero]
+Let $U\subseteq\C$ be open, $g$ holomorphic on $U$, $t_0\in U$ with
+$g'(t_0)\neq 0$.  Then there exists $r>0$ with
+$B(t_0,r)\subseteq U$ and $g$ injective on $B(t_0,r)$:
+$g(z)=g(t_0)\Rightarrow z=t_0$ for all $z\in B(t_0,r)$.
+\end{lemma}
+
+\begin{proof}
+Analyticity at $t_0$ upgrades the first-order derivative to a \emph{strict}
+Fr\'echet derivative (\texttt{AnalyticAt.hasStrictFDerivAt}); its differential is
+$\texttt{smulRight}\;1\;g'(t_0)$, which by Section~1 is the invertible map
+$\texttt{mulCLE}\;(g'(t_0))$.  The inverse function theorem in Mathlib
+(\texttt{HasStrictFDerivAt.toPartialHomeomorph}) produces a partial
+homeomorphism $\varphi$ of $\C$ with $\varphi=g$, $t_0\in\operatorname{src}\varphi$.
+The source of $\varphi$ is open, so some ball $B(t_0,r)$ lies in
+$U\cap\operatorname{src}\varphi$, and a partial homeomorphism is injective on
+its source, which is the claim.
+\end{proof}
+
+\subsection*{4. Constancy from vanishing derivative on a ball}
+
+\begin{lemma}[eq\_const\_of\_deriv\_eq\_zero\_on\_ball]
+Let $r>0$ (or $r\in\R$) and suppose $g$ is holomorphic on the open ball
+$B(t_0,r)$ with $g'(z)=0$ for all $z\in B(t_0,r)$.  Then $g$ is constant on
+the ball: $g(z)=g(t_0)$ for all $z\in B(t_0,r)$.
+\end{lemma}
+
+\begin{proof}
+The ball is convex and open.  Since $g$ is differentiable on the ball,
+its derivative $g'$ agrees with the derivative along the set
+(\texttt{fderivWithin\_of\_isOpen}), which vanishes by hypothesis.  A
+differentiable function on a convex set with vanishing derivative is constant
+(\texttt{Convex.is\_const\_of\_fderivWithin\_eq\_zero}); the Fr\'echet
+derivative is the zero map because $g'(z)=0$ forces
+$\texttt{smulRight}\;1\;g'(z)=0$.  The case $r\le 0$ is vacuous since the ball is
+empty.
+\end{proof}
+
+\subsection*{Use in the parent card}
+In the orbit analysis, $g$ is a local coordinate expression of the flow map or
+of a holomorphic function distinguishing orbits.  Lemma~2 turns
+``non-critical somewhere'' into openness of the image, Lemma~3 gives the local
+injectivity needed to identify a piece of the orbit with a piece of a complex
+curve, and Lemma~4 rules out non-constant holomorphic functions with
+everywhere vanishing derivative on a neighbourhood, which is the complex
+analogue of the identity theorem used to propagate equalities along orbits.
+
+All three statements are closed, assume nothing beyond openness, holomorphy
+and (for Lemma~2) preconnectedness, and are therefore faithful to the standard
+textbook statements quoted above; no hypothesis of the parent statement has
+been weakened.
+\end{document}
