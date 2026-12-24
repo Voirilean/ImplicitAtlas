@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage[utf8]{inputenc}
+\begin{document}
+
+\section*{PRC02A1-RR-ML: the Mittag-Leffler half of the dimension jump}
+
+Kn\"oppel, \emph{Riemann surfaces}, Theorem 9.2.2, Lemma 9.2.14 ``$\Leftarrow$'', Theorem 9.2.15.
+Let $E=D+p$.  Then either there is $q\in L(E)$ with a pole of order exactly $D(p)+1$ at $p$, or
+there is a meromorphic differential $g$ with $\operatorname{div}g\ge D$ which does not vanish to
+order $E(p)$ at $p$ (\texttt{jump\_or\_jump}).
+
+\emph{Proof.}  Suppose every such $g$ vanishes to order $E(p)$ (\texttt{DualVanishing}).  Choose a
+coordinate disc at $p$ (\texttt{exists\_poleChart}).  The Dolbeault pairing of the cut-off
+principal part with every $g$ is then zero (\texttt{pairing\_zero}), so the $\bar\partial$
+correction exists (\texttt{solve\_correction}), and subtracting it from the principal part gives the
+required function (\texttt{correction\_gives\_jump}).  Otherwise the second alternative holds by
+negating \texttt{DualVanishing}.
+
+\end{document}
