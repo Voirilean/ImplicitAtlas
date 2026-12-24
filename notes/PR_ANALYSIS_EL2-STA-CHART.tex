@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-STA-CHART: stabilization charts}
+Reference: Pardon, arXiv:1309.2370v6, Appendix B.13 and (C.13.2)--(C.13.3), (C.13.21).
+
+Let $D$ be Fredholm, $L:F\to Y$ with $L\oplus D$ surjective, $K=\ker(L\oplus D)$,
+$A=\ker D$, $B=\mathrm{pr}_F(K)$, $C=\mathrm{coker}\,D$. Choices of splittings give
+$K\cong B\oplus A$ and $F\cong B\oplus C$. The adapted chart evaluates a determinant
+element of $D$ on frames $(a,c)$ to a determinant element of $L\oplus D$ on the adapted
+frames $(\text{lifts of }b,a)$ and $(b,\text{lifts of }c)$.
+
+\begin{theorem}[\texttt{chartChoices\_spec}]
+The adapted chart is independent of the frames and of both splittings.
+\end{theorem}
+\begin{proof}
+Change of frames multiplies coordinates by determinants. The frame change on $K$ is block
+triangular with respect to $\mathrm{pr}_F:K\to B$ and equals $\det(b'/b)\det(a'/a)$; on $F$ it
+is block triangular with respect to the boundary map $F\to C$ and equals
+$\det(b/b')\det(c/c')$. The factors in $b$ cancel, leaving exactly the change of $(a,c)$.
+\end{proof}
+
+\begin{theorem}[\texttt{chartPermutation\_spec}]
+On the kernel-first frame of $K$ the chart differs by
+$(-1)^{\dim A\cdot\dim B}$, the sign of the block permutation.
+\end{theorem}
+
+\begin{theorem}[\texttt{chartOnto\_spec}]
+If $D$ is surjective then $\mathrm{pr}_F:K\to F$ is surjective, $\dim C=0$, and the chart is
+computed on the frames $(\text{lifts of }f,a)$ and $f$.
+\end{theorem}
+\begin{proof}
+Here $B=F$. Take the splitting of $K\to B$ obtained from the given lift of $\mathrm{pr}_F$ and
+the frame $b$ equal to $f$; the frame of $K$ is the required one, and the frame
+$(b,\text{lifts of }c)$ of $F$ with $c$ empty equals $f$. Independence of choices concludes.
+\end{proof}
+\end{document}
