@@ -1,0 +1,35 @@
+% PR_ANALYSIS_EL2-ASY-EST-LIN 数学笔记
+\section*{PR\_ANALYSIS\_EL2-ASY-EST-LIN：变复结构一阶椭圆方程的内部 $L^2$ 估计}
+
+\subsection*{结论}
+设 $0<r\le 1/4$，$B$ 是闭圆盘 $\bar D_r$ 上光滑的复结构族（$B^2=-1$），
+$L\xi=\xi_x+B\xi_y$。若 $B$ 直到 $k+2$ 阶导数以 $K$ 为界，且
+$|D^m L\xi|\le K\sum_{i\le m}|D^i\xi|$（$m\le k+2$），则
+$|D^k\xi(x_c)|\le C(n,r,k,K)\,\|\xi\|_{L^2(D_r)}$。对应 Pardon arXiv:1309.2370v6
+Lemma C.11.2 证明中 (C.11.13)--(C.11.17) 之后的椭圆正则性部分。Lean 声明：
+\texttt{\ldots Asymptotic.Estimate.linearEstimate}。
+
+原拆卡的类型检查桩无法读到，本文件只给出锁定目标要求的定理。
+
+\subsection*{证明}
+\paragraph{能量恒等式。}对紧支光滑 $\zeta$，记 $f=L\zeta$、
+$F=(-\langle\zeta,B\zeta_y\rangle,\ \langle\zeta,B\zeta_x\rangle)$，逐点有
+\[
+|\zeta_x|^2+|\zeta_y|^2=\operatorname{div}F+\langle\zeta_x,f\rangle
+-\langle\zeta_y,Bf\rangle+\langle\zeta,B_x\zeta_y\rangle-\langle\zeta,B_y\zeta_x\rangle .
+\]
+只用 $B^2=-1$ 与 $\zeta_{xy}=\zeta_{yx}$，不需要 $B$ 与度量相容。积分后用 Young 不等式得
+$\int|\nabla\zeta|^2\le 2(1+K^2)\int|f|^2+4K^2\int|\zeta|^2$。
+
+\paragraph{交换子。}对 $|\alpha|=t\le k+1$，
+$L(\partial^\alpha\xi)=\partial^\alpha(L\xi)-\partial^\alpha\big((B-B(x))\xi_y\big)$（在点 $x$ 处），
+由 Leibniz 公式，后一项不含最高阶项，故
+$|L\partial^\alpha\xi|\le (K+4^tK)\sum_{i\le t}|D^i\xi|$。
+
+\paragraph{归纳。}取半径 $\rho_t=r/2+r/(t+3)$ 与截断函数 $\varphi$，对
+$\zeta=\varphi\,\partial^\alpha\xi$ 用能量估计，得
+$\int_{D_{\rho_{t+1}}}|D^{t+1}\xi|^2\le C\int_{D_{\rho_t}}\sum_{i\le t}|D^i\xi|^2$，
+从而 $\|\xi\|_{H^{k+2}(D_{\rho_{k+2}})}\le C\|\xi\|_{L^2(D_r)}$。
+
+\paragraph{Sobolev 嵌入。}对 $\xi$ 的各分量用主线已证的
+\texttt{smoothInteriorEstimate}（$p=2$，阶数 $k+2$ 控制 $C^k$）。
