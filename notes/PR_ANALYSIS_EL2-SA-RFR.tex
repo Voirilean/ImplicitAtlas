@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{EL2-SA-RFR: the re-expressed section is locally Sobolev}
+\date{}
+\begin{document}
+\maketitle
+Reference: Pardon, arXiv:1309.2370v6, \S B.4 and Remark C.4.2. Lean:
+\texttt{ReframeLocal.reframe\_ae}, \texttt{reframe\_sameSectionAE},
+\texttt{reframeLocalOnTargets}. No norm estimate is made here.
+
+\paragraph{One source chart.} Fix a target chart $b$ and a source chart $a$. In $b$-coordinates
+on the overlap, $x=b^{-1}z$, the re-expression is computed with the selected chart $a'=q(x)$. The
+selection need not be measurable: for each of the finitely many $a'$, the compatibility of $s$
+between $a$ and $a'$ holds almost everywhere in $a$-coordinates, and pulling the null set back by
+the smooth change of charts gives $s_{a'}(a'x)=T_{aa'}(x)s_a(ax)$ for a.e.\ $z$ with $x$ in the
+domain of $a'$. The mixed cocycle identity $M_{a'b}T_{aa'}=M_{ab}$ then shows
+$(\mathrm{reframe}\,s)_b(z)=M_{ab}(x)s_a(ax)$ a.e.
+
+\paragraph{Equality classes.} The overlaps with all source charts cover the target of $b$, so two
+families which agree a.e.\ on all source targets have re-expressions agreeing a.e.
+
+\paragraph{Local Sobolev regularity.} For a relatively compact open $V$ of the target of $b$,
+cover $\overline V$ by finitely many balls whose closures lie in the sets of points with core
+coordinates in some source chart. On each ball the re-expression is a smooth matrix times the
+pullback of a $W^{k,p}$ function by a smooth change of charts, and the pieces glue.
+\end{document}
