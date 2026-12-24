@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-KSFAM-GLUE-EXTRACT}
+
+Let $F$ be a curve family, $b$ a base point, $e$ an isomorphism of the fibre over $b$ with a
+stable marked curve $A$, and suppose $F$ carries a Schiffer atlas at $b$ with centres $p_i$:
+outer map $z_{\mathrm{out}}$, inner maps $z_i$, parameter $t(b)=0$, $dt_b=\mathrm{id}$,
+and on overlaps
+\[ z_{\mathrm{out}}-c_i = z_i + t_i/z_i ,\qquad c_i=\mathrm{chart}(p_i)(p_i). \]
+
+\begin{theorem}[\texttt{extractSchifferLift}]
+Let $\xi$ be a holomorphic lift of $v\in T_bB$ along the fibre, tangent to the marks. Then there is
+a vector field coefficient $\eta$ on the normalization of $A$ which is holomorphic away from the
+$p_i$, vanishes at the marks, and has at $p_i$ the principal part $v_i/(z-c_i)$.
+\end{theorem}
+
+\begin{proof}[Construction]
+Put $\tilde\xi(x)=\xi$ at the point of the central fibre corresponding to $x$; it is a holomorphic
+map into the tangent bundle of the total space. On the outer region let $\eta=dz_{\mathrm{out}}
+(\tilde\xi)$. On the $i$-th inner disc let $\eta$ have, in the chart at $p_i$, the coefficient
+$dz_i(\tilde\xi)+v_i/(z-c_i)$. On the overlap differentiate the transition identity at a central
+point: since $t(b)=0$ the derivative of $t_i/z_i$ is $dt_i(dF\,\tilde\xi)/z_i = v_i/z_i$, and
+$z_i=z-c_i$ there. Hence the two definitions agree. Analyticity follows from smoothness of the
+tangent map; change of preferred charts contributes the factor \texttt{chartFactor}, which is the
+derivative of an invertible analytic transition and therefore nonzero. At a mark the central point
+is the value of the section, $\tilde\xi$ equals the derivative of the section applied to $v$, and
+$z_{\mathrm{out}}$ composed with the section is locally constant, so $\eta$ vanishes.
+\end{proof}
+
+The hypothesis that $\xi$ agrees on the two preimages of a node is part of the locked statement but
+is not needed for this conclusion.
+\end{document}
