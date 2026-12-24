@@ -1,0 +1,18 @@
+\section*{PR\_ANALYSIS\_EL2-LC-R2-ASM: two-point estimate from the logarithmic potential}
+
+For $p\in(1,2)$, $0<\alpha\le 2-2/p$ and compactly supported $g\in C^2(\mathbb R^2)$,
+\[
+  |g(x)-g(y)|\le C\,|x-y|^{\alpha}\,\|D^2g\|_{L^p}\qquad(|x-y|\le 1),
+\]
+with $C$ depending only on $p$ (and independent of $g$, $x$, $y$).
+
+Proof. By the logarithmic Green representation (card LC-R2-GREEN),
+$g(x)-g(y)=\frac1{2\pi}\int(\log|x-z|-\log|y-z|)\,\Delta g(z)\,dz$.
+Let $q=p/(p-1)>2$. The scaling bound (card LC-R2-SCALE) gives
+$\|\log|x-\cdot|-\log|y-\cdot|\|_{L^q}\le C'|x-y|^{2/q}$ and $2/q=2-2/p$.
+Since $|\Delta g|\le 2\|D^2g\|$, H\"older's inequality yields the estimate with constant
+$C'/\pi$ and exponent $2-2/p$. For $|x-y|\le 1$ and $\alpha\le 2-2/p$ one has
+$|x-y|^{2-2/p}\le|x-y|^{\alpha}$; the case $x=y$ is trivial.
+
+Lean: \texttt{LogPotential.logPotentialTwoPoint}, \texttt{LogPotential.logPotentialAnalysis}.
+The positivity $\alpha>0$ is part of the stated signature but is not used by the proof.
