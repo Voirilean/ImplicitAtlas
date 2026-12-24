@@ -1,0 +1,17 @@
+\section*{PRA01-CC-WPULL: weak chain rule under a smooth coordinate change}
+
+\textbf{Statement} (Lean: \texttt{ImplicitAtlas.Full.EL.Impl.SobolevChartCalculus.weakPullback}).
+For a smooth chart change $\Phi$ with smooth inverse $\Psi$, $f,\ g_i=\partial_i f\in L^p(V')$ and
+$W\Subset U$ with $\Phi(\overline W)\subset V'$, the function $f\circ\Phi$ has weak derivative
+$\partial_v(f\circ\Phi)=\sum_i (D\Phi\,v)_i\, g_i\circ\Phi$ on $W$.
+Pardon, arXiv:1309.2370v6, Appendix B.4, Remark C.4.2 and B.1.6.
+
+\textbf{Proof.} Put $\Omega=\Phi(W)$, $J=|\det D\Psi|$ (smooth, since $\det D\Psi\neq0$) and
+$a_i(y)=J(y)\,(D\Phi(\Psi y)v)_i$. For a test function $\varphi$ on $W$ let $\psi=\varphi\circ\Psi$.
+The change of variables $x=\Psi y$ and the chain rule give
+$\int_W f(\Phi x)\,\partial_v\varphi = \sum_i\int_\Omega a_i f\,\partial_i\psi$.
+By the product rule (PRA01-CC-WMUL) this is
+$-\sum_i\int_\Omega (a_i g_i + f\,\partial_i a_i)\psi$.
+The Piola identity $\sum_i\partial_i a_i=0$ holds because for every test function $\chi$ on $\Phi(U)$
+one has $\sum_i\int a_i\,\partial_i\chi=\int_U \partial_v(\chi\circ\Phi)=0$. Changing variables back
+gives the claim. Local integrability follows from the $L^p$ bound for pullbacks (PRA01-CC-LP). \qed
