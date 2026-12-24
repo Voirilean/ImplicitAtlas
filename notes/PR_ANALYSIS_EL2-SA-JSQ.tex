@@ -1,0 +1,250 @@
+% notes/PR_ANALYSIS_EL2-SA-JSQ.tex — PR_ANALYSIS_EL2-SA-JSQ · Pardon C.4.2 · JointlySmoothFacts
+% 会话 0d1100b8-2abe-4fd2-98ad-528b6d6966be（2026-12-25）；数学底稿来自会话 19107b7e-3ebc-4120-8c58-5cf3bcc764f6。
+%
+% target 状态：src/Targets/PR_ANALYSIS_EL2-SA-JSQ.lean 原第 21–24 行的绑定名 a''/ha''/b''/hb'' 与命题体 a'/b'
+% 不一致（本项目 autoImplicit 开启，a'/b' 被绑成 verify_… 的隐式参数，使 (5)/(6) 病态且不可证）；该缺陷已由维护卡
+% FIX_EL_JSQ_BINDER_TYPO 修复（主线 rev 798：现绑定 a'/ha'、b'/hb'，与卡片描述 "(5) cocycle_left a a' b" 一致）。
+% 本卡 8 条定理所在的模块已随维护卡进入主线：
+%   src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionAtlas/JointlySmoothFacts/Basic.lean
+% 本笔记记录论文对齐、8 条定理与 JointlySmooth 三分量的逐项对应、Lean 实现要点与验收状态。
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!50!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{enumerate}
+\usepackage{booktabs}
+\usepackage{array}
+
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}[section]
+\newcommand{\JS}{\operatorname{JointlySmooth}}
+\newcommand{\UC}{\operatorname{unionChart}}
+\newcommand{\UM}{\operatorname{unionMatrix}}
+\newcommand{\CM}{\operatorname{ChangeMatrix}}
+\newcommand{\BC}{\operatorname{BundleCocycle}}
+\newcommand{\CS}{\operatorname{ChartSystem}}
+\newcommand{\ISC}{\operatorname{IsSmoothChange}}
+\newcommand{\ContDiffOn}{\operatorname{ContDiffOn}}
+\newcommand{\src}{\operatorname{source}}
+\newcommand{\loc}[1]{\texttt{#1}}
+
+\title{PR\_ANALYSIS\_EL2-SA-JSQ: direct consequences of joint smoothness\\
+\small Pardon, \emph{Implicit atlases and integrability}, arXiv:1309.2370v6, \S B.4 \& Remark C.4.2}
+\author{Voirilean worker, session 0d1100b8}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section{Setting and paper alignment}
+
+Throughout, $(S,T)$ and $(R,U)$ are two smooth normalized bundle atlases on the same surface
+$\mathrm{Surf}$, with finite index sets $A$, $B$ and rank $\iota$ (finite, decidable equality):
+$S:\CS[\mathrm{Surf}]{A}$, $R:\CS[\mathrm{Surf}]{B}$, $T:\BC[S]{\iota}$, $U:\BC[R]{\iota}$.
+A change of frames between them is a pair of mixed matrices
+\[
+  M : \CM[\mathrm{Surf}]{A}{B}{\iota}, \qquad N : \CM[\mathrm{Surf}]{B}{A}{\iota},
+  \qquad \CM[X]{I}{J}{\iota} := I\to J\to X\to\mathbb{R}^{\iota\times\iota},
+\]
+encoded by the single datum $\JS[T,U,M,N]$ of
+\texttt{ImplicitAtlas.Specs.Full.EL.SectionAtlasComparison} (\loc{SectionAtlasComparison.lean} l.~41--51).
+Writing
+\[
+  \UC[S,R] := \mathrm{Sum.elim}\;S.\mathrm{chart}\;R.\mathrm{chart} : A\oplus B\to\mathrm{PartEquiv}(\mathrm{Surf},\mathbb{R}^2),
+  \qquad c:=\UC[S,R],\quad g:=\UM[T,U,M,N],
+\]
+where $\UM$ is the four-branch matrix
+\[
+  g(\mathrm{inl}\,a)(\mathrm{inl}\,a') = T.\mathrm{trans}\,a\,a',\quad
+  g(\mathrm{inl}\,a)(\mathrm{inr}\,b) = M\,a\,b,\quad
+  g(\mathrm{inr}\,b)(\mathrm{inl}\,a) = N\,b\,a,\quad
+  g(\mathrm{inr}\,b)(\mathrm{inr}\,b') = U.\mathrm{trans}\,b\,b',
+\]
+the datum $\JS[T,U,M,N]$ is the conjunction of
+\begin{enumerate}[(i)]
+  \item \label{it:smooth} for all $a,b\in A\oplus B$ and $r\in\mathbb{N}$ the change of charts
+    $y\mapsto c_b(c_a^{-1}(y))$ is $\ContDiffOn^r$ on $(c_a^{-1}\circ c_b).\src$, and the matrix
+    $y\mapsto g_{ab}(c_a^{-1}(y))$ is $\ContDiffOn^r$ on the same domain;
+  \item \label{it:inv} for all $a,b$, $x\in c_a.\src\cap c_b.\src$: $\;g_{ba}(x)\,g_{ab}(x)=1$;
+  \item \label{it:coc} for all $a,b,d$, $x\in c_a.\src\cap c_b.\src\cap c_d.\src$: $\;g_{bd}(x)\,g_{ab}(x)=g_{ad}(x)$.
+\end{enumerate}
+
+\paragraph{Where this comes from in the paper.}
+In \S B.4 (``Weighted Sobolev norms'', p.~142) Pardon fixes the norms $\|\cdot\|_{k,2}$ and
+$\|\cdot\|_{k-1,2}$ using a metric on the bundle $\widetilde C_\alpha$ over each chart and the
+parallel-transport trivialization \textup{(B.4.1)} along the geodesics from the centre $u_0(n)$, and
+immediately remarks that ``the specific choice of metric on $\widetilde C_\alpha$ used to define the
+norms $\|\cdot\|_{k,2}$ and $\|\cdot\|_{k-1,2}$ will be of little importance (they will matter only up
+to commensurability)''.  Remark C.4.2 (p.~172) makes the same point for the global norms on the
+surface: ``the particular choice of trivializations and connections in the definition above is not
+crucial: any other (fixed) choice would lead to a uniformly commensurable norm''.  In order for two
+smooth normalized atlases to define \emph{commensurable} norms at all, the change of trivializations
+between them must be a smooth, invertible, cocyclic matrix family: this is exactly the content of
+$\JS$, and the present card records the elementary identities that every downstream commensurability
+estimate (subcards RFR/REP/EST) needs.  No norm estimate is performed here; every statement is a
+projection of one of \eqref{it:smooth}--\eqref{it:coc} onto specific $\mathrm{Sum}$ constructors.
+
+\section{The eight lemmas}
+
+All lemmas take the explicit parameters $(S,R,T,U,M,N,h:\JS[T,U,M,N])$; we suppress them in the
+headings.  Lean names refer to \loc{SectionAtlas/JointlySmoothFacts/Basic.lean}
+(namespace \loc{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionAtlas.JointlySmoothFacts}).
+
+\begin{lemma}[jointlySmoothChange]\label{lem:change}
+For every $r\in\mathbb{N}$ and $a,b\in A\oplus B$,
+$\ContDiffOn^r_{\mathbb{R}}\big(y\mapsto c_b(c_a^{-1}(y))\big)$ on $(c_a^{-1}\circ c_b).\src$.
+\end{lemma}
+\begin{proof}
+Component \eqref{it:smooth}, first conjunct.  (Paper: smoothness of the changes of the union atlas is the
+minimal requirement for the trivializations of two atlases to be compared, \S B.4 p.~142.)
+\end{proof}
+
+\begin{lemma}[jointlySmoothMatrix]\label{lem:matrix}
+For every $r\in\mathbb{N}$, $a\in A$, $b\in B$, the mixed matrix $y\mapsto M_{ab}(S.\mathrm{chart}_a^{-1}(y))$
+is $\ContDiffOn^r_{\mathbb{R}}$ on $(S.\mathrm{chart}_a^{-1}\circ R.\mathrm{chart}_b).\src$.
+\end{lemma}
+\begin{proof}
+Component \eqref{it:smooth}, second conjunct, specialized to $(a,b)=(\mathrm{inl}\,a,\mathrm{inr}\,b)$
+where $g_{ab}=M\,a\,b$ and $c_a=S.\mathrm{chart}_a$, $c_b=R.\mathrm{chart}_b$ by the defining equations of
+$\UM$ and $\UC$ (definitional unfolding, no rewriting).  (Paper: the change-of-trivialization matrix
+is smooth, as in \textup{(B.4.1)}; Remark C.4.2.)
+\end{proof}
+
+\begin{lemma}[isSmoothChangeOfJointlySmooth]\label{lem:isc}
+For $a\in A$, $b\in B$ the pair $(a,b)$ satisfies
+$\ISC[S,R,a,b]$ of \loc{SectionAtlas/ChartGeometry/Basic.lean} (l.~22--27): both
+$y\mapsto R.\mathrm{chart}_b(S.\mathrm{chart}_a^{-1}(y))$ and its inverse
+$z\mapsto S.\mathrm{chart}_a(R.\mathrm{chart}_b^{-1}(z))$ are $\ContDiffOn^r$ for all $r$.
+\end{lemma}
+\begin{proof}
+Component \eqref{it:smooth}, first conjunct, for the pairs $(\mathrm{inl}\,a,\mathrm{inr}\,b)$ and
+$(\mathrm{inr}\,b,\mathrm{inl}\,a)$.  This is the bridge from the union atlas to the chart-geometry
+notion used by the geometry subcard (GEO); it is what lets the later cards treat mixed pairs of charts
+exactly like pairs inside one atlas.
+\end{proof}
+
+\begin{lemma}[jointlySmoothSwap]\label{lem:swap}
+$\JS[T,U,M,N]\ \Longrightarrow\ \JS[U,T,N,M]$.
+\end{lemma}
+\begin{proof}
+Apply $\mathrm{Sum.swap}$ to the indices: $\UC[R,S]=\UC[S,R]\circ\mathrm{Sum.swap}$ and
+$\UM[U,T,N,M]\,a'\,b'\,x=\UM[T,U,M,N]\,(\mathrm{swap}\,a')\,(\mathrm{swap}\,b')\,x$ by the four
+defining equations (each checked by \texttt{rfl}).  Substituting these two identities, each of
+\eqref{it:smooth}--\eqref{it:coc} for $(U,T,N,M)$ is literally the corresponding component for
+$(T,U,M,N)$, hence follows from $h$.  Symmetry expresses that ``commensurable'' is a symmetric
+relation between the two choices of trivializations (Remark C.4.2).
+\end{proof}
+
+\begin{lemma}[cocycleLeft]\label{lem:cl}
+For $a,a'\in A$, $b\in B$ and $x\in S.\mathrm{chart}_a.\src\cap S.\mathrm{chart}_{a'}.\src\cap R.\mathrm{chart}_b.\src$,
+\[
+  M\,a'\,b\,x\;\cdot\;T.\mathrm{trans}\,a\,a'\,x \;=\; M\,a\,b\,x .
+\]
+\end{lemma}
+\begin{proof}
+Component \eqref{it:coc} for $(a,\,b,\,d):=(\mathrm{inl}\,a,\,\mathrm{inl}\,a',\,\mathrm{inr}\,b)$: the union cocycle reads
+$g_{a'b}\,g_{aa'}=g_{ab}$, i.e.\ $M\,a'\,b\,x\cdot T.\mathrm{trans}\,a\,a'\,x=M\,a\,b\,x$.  The three membership
+hypotheses are exactly the ones of \eqref{it:coc} unfolded through $\UC$.  (Paper: changing the chart within
+the first atlas and then the frame towards the second atlas is the same as the direct change---the cocycle
+property of a change of trivializations, \S B.4.)
+\end{proof}
+
+\begin{lemma}[cocycleRight]\label{lem:cr}
+For $a\in A$, $b,b'\in B$ and $x\in S.\mathrm{chart}_a.\src\cap R.\mathrm{chart}_b.\src\cap R.\mathrm{chart}_{b'}.\src$,
+\[
+  U.\mathrm{trans}\,b\,b'\,x\;\cdot\;M\,a\,b\,x \;=\; M\,a\,b'\,x .
+\]
+\end{lemma}
+\begin{proof}
+Component \eqref{it:coc} for $(\mathrm{inl}\,a,\,\mathrm{inr}\,b,\,\mathrm{inr}\,b')$: $g_{bb'}\,g_{ab}=g_{ab'}$.
+\end{proof}
+
+\begin{lemma}[inverseLeft]\label{lem:il}
+For $a\in A$, $b\in B$, $x\in S.\mathrm{chart}_a.\src\cap R.\mathrm{chart}_b.\src$: $\;N\,b\,a\,x\cdot M\,a\,b\,x=1$.
+\end{lemma}
+\begin{lemma}[inverseRight]\label{lem:ir}
+For $a\in A$, $b\in B$, $x\in S.\mathrm{chart}_a.\src\cap R.\mathrm{chart}_b.\src$: $\;M\,a\,b\,x\cdot N\,b\,a\,x=1$.
+\end{lemma}
+\begin{proof}[Proof of both]
+Component \eqref{it:inv} for the pairs $(\mathrm{inl}\,a,\mathrm{inr}\,b)$ and $(\mathrm{inr}\,b,\mathrm{inl}\,a)$
+respectively: $g_{ba}\,g_{ab}=1$ with $g_{ab}=M\,a\,b$ and $g_{ba}=N\,b\,a$.  Invertibility of the change of
+trivializations on double overlaps is what makes the two norms comparable in both directions
+(``commensurable'', \S B.4 p.~142 and Remark C.4.2 p.~172).
+\end{proof}
+
+\section{Correspondence with the three components of $\JS$}
+
+Each of the eight lemmas is a projection of one component of $h:\JS[T,U,M,N]$ onto specific
+$\mathrm{Sum}$ constructors.  Table~\ref{tab:corr} records the exact correspondence; the last column
+lists the indices at which the component is evaluated in the Lean proof.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}clll@{}}
+\toprule
+\# & Lean name & component of $\JS$ & specialised indices \\
+\midrule
+1 & \loc{jointlySmooth\_change} & \eqref{it:smooth}, 1st conjunct & all $a,b\in A\oplus B$ \\
+2 & \loc{jointlySmooth\_matrix} & \eqref{it:smooth}, 2nd conjunct & $(\mathrm{inl}\,a,\ \mathrm{inr}\,b)$ \\
+3 & \loc{isSmoothChange\_of\_jointlySmooth} & \eqref{it:smooth}, 1st conjunct & $(\mathrm{inl}\,a,\ \mathrm{inr}\,b)$ and $(\mathrm{inr}\,b,\ \mathrm{inl}\,a)$ \\
+4 & \loc{jointlySmooth\_swap} & \eqref{it:smooth}, \eqref{it:inv}, \eqref{it:coc} & all, composed with $\mathrm{Sum.swap}$ \\
+5 & \loc{cocycle\_left} & \eqref{it:coc} & $(\mathrm{inl}\,a,\ \mathrm{inl}\,a',\ \mathrm{inr}\,b)$ \\
+6 & \loc{cocycle\_right} & \eqref{it:coc} & $(\mathrm{inl}\,a,\ \mathrm{inr}\,b,\ \mathrm{inr}\,b')$ \\
+7 & \loc{inverse\_left} & \eqref{it:inv} & $(\mathrm{inl}\,a,\ \mathrm{inr}\,b)$ \\
+8 & \loc{inverse\_right} & \eqref{it:inv} & $(\mathrm{inr}\,b,\ \mathrm{inl}\,a)$ \\
+\bottomrule
+\end{tabular}
+\caption{The eight lemmas as projections of the components of $\JS[T,U,M,N]$.}
+\label{tab:corr}
+\end{table}
+
+The locked target \loc{src/Targets/PR\_ANALYSIS\_EL2-SA-JSQ.lean} is the conjunction of the eight
+statements, and its proof term is the anonymous constructor
+\texttt{⟨jointlySmooth\_change, jointlySmooth\_matrix, isSmoothChange\_of\_jointlySmooth,
+jointlySmooth\_swap, cocycle\_left, cocycle\_right, inverse\_left, inverse\_right⟩},
+which matches Lemmas~\ref{lem:change}--\ref{lem:ir} in this order verbatim.
+
+\section{Lean realization and verification}
+
+\begin{itemize}
+  \item Module \loc{SectionAtlas/JointlySmoothFacts/Basic.lean} (131 lines, namespace
+    \loc{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionAtlas.JointlySmoothFacts}).
+    It imports only \loc{ChartGeometry.Basic} and the spec \loc{SectionAtlasComparison}; it never
+    imports \loc{Targets}.
+  \item Every proof has the shape
+    \texttt{simp only [JointlySmooth] at h; obtain ⟨…⟩ := h} (the two \texttt{let}s of $\JS$ are zeta-reduced, as
+    in \texttt{joint\_of\_same\_charts} of the spec file), followed by an \texttt{exact} that applies the
+    relevant component to explicit \texttt{Sum} constructors.  Compatibility with the chart/matrix notation of
+    the statements is definitional (\texttt{Sum.elim} and the pattern-matching equations of $\UM$), so no
+    rewriting lemma is needed.
+  \item In \loc{jointlySmooth\_swap} the swapped identities are stated as two \texttt{have}s proved by
+    \texttt{rintro … <;> rfl} and then used as \texttt{simp only} rewrite rules; the explicit
+    \texttt{Sum.swap} arguments in the final term are mandatory (a \texttt{\_} would be unified with the
+    unswapped constructors).
+  \item Red lines respected: no \texttt{sorry}/\texttt{axiom}/\texttt{native\_decide}; no hypothesis is
+    weakened and the locked target is untouched.
+  \item Verification.  Remote \texttt{check --kind LEAN} on the module passed
+    (job \texttt{f6a9c6a6-494f-4341-b38c-c2eec85e51b2}, session 19107b7e); the module was then integrated
+    into the mainline (rev 798) by the maintenance card \loc{FIX\_EL\_JSQ\_BINDER\_TYPO}, which also repaired
+    the target.  In this session the repaired target was staged verbatim as \loc{scratch/JSQ\_verify.lean}
+    (sha256 identical to \loc{src/Targets/PR\_ANALYSIS\_EL2-SA-JSQ.lean}) and passed
+    \texttt{check --kind LEAN} against the mainline module (job \texttt{0cc7c40d-31c0-4fb3-9bcd-c1b837b9c628},
+    no errors); the formal \texttt{check --kind CHECK} and \texttt{finish} are recorded in the card's review.
+  \item The only diagnostics are harmless \texttt{linter.unusedSectionVars} warnings for instance
+    variables that the statements do not need ($[\mathrm{TopologicalSpace\ Surf}]$, $[\mathrm{Fintype}\ A]$,
+    $[\mathrm{Fintype}\ B]$ in the module; likewise the unused explicit variables of the target).
+\end{itemize}
+
+\begin{remark}[Target repair]
+The original target bound the second chart indices of components (5) and (6) as \texttt{a''}/\texttt{ha''}
+and \texttt{b''}/\texttt{hb''} while the statement bodies used \texttt{a'} and \texttt{b'}.  Since
+\texttt{autoImplicit} is active in this project, those free identifiers became extra implicit arguments
+$\{a':\alpha\}$, $\{b':\alpha\}$ of \texttt{verify\_PR\_ANALYSIS\_EL2\_SA\_JointlySmoothFacts}, so (5)/(6)
+were not the intended statements (and were unprovable as written).  The maintenance card
+\loc{FIX\_EL\_JSQ\_BINDER\_TYPO} renamed the four binders to \texttt{a'}/\texttt{ha'} and \texttt{b'}/\texttt{hb'},
+matching the card description ``(5) cocycle\_left a a' b''.  After this repair the anonymous constructor
+of the target matches Lemmas~\ref{lem:change}--\ref{lem:ir} verbatim, and the target compiles against the
+module without any further change.
+\end{remark}
+
+\end{document}
