@@ -1,0 +1,32 @@
+\section*{PR\_ANALYSIS\_EL2-SA-GEO: geometry of the changes between two chart systems}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S B.4 and Remark~C.4.2: the choice of
+trivializations only changes the norms up to commensurability.  This card supplies the point-set
+and measure-theoretic facts used to compare two smooth normalized chart systems $S$ and $R$ of
+the same surface.  It makes no norm estimate.
+
+\paragraph{Definitions.}
+\texttt{IsSmoothChange S R a b}: the change $\Phi=R_b\circ S_a^{-1}$ and its inverse
+$\Psi=S_a\circ R_b^{-1}$ are $C^r$ for every $r$ on their domains.
+\texttt{coreChangeSet S R a b}: the $R_b$-coordinates of the points lying in the core of $S_a$.
+
+\paragraph{Statements} (the twelve conjuncts of \texttt{Targets.PR\_ANALYSIS\_EL2-SA-GEO}, proved
+in the namespace \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.}
+\texttt{SectionAtlas.ChartGeometry}).
+\begin{enumerate}
+\item Symmetry, and the case of two charts of one smooth normalized atlas.
+\item $\Psi\circ\Phi=\mathrm{id}$ on the domain of $\Phi$, and $\Phi$ maps into the domain of
+$\Psi$; hence $\Phi(O)=\mathrm{dom}\,\Psi\cap\Psi^{-1}(O)$ for open $O$, which is open, so
+$\Phi|_O$ has a smooth inverse (\texttt{change\_hasSmoothChartInverse}).
+\item Domains of the changes and the sets \texttt{coreChangeSet} are open, and the latter cover
+each chart target because the cores cover the surface.
+\item Null sets are preserved (\texttt{change\_ae}): if $f=g$ off a null set $N\subset V$, then
+the bad set of $W$ lies in $\Psi(N\cap V\cap\mathrm{dom}\,\Psi)$, which is null because a
+differentiable map of the plane sends null sets to null sets.  Smoothness of $\Psi$ is
+essential: the statement is false for an arbitrary homeomorphism.
+\item Smoothness of matrix-valued functions is independent of the chart.
+\item A compact set in an open $V\subset\mathbb R^2$ covered by open sets $W_i$ has a finite
+refinement by balls with compact closures inside $V\cap W_i$; almost everywhere equality may be
+checked on the members of a finite cover.
+\end{enumerate}

@@ -533,6 +533,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.SupportedCochainPu
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.IntegralOrientation.Basic
+import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionAtlas.ChartGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredGluing.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.FootprintGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.LabelsGeometry.Basic
