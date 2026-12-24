@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-DET-CHART: determinant line charts over the Fredholm locus}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, C.13.3, (C.13.19)--(C.13.22).
+
+\begin{theorem}
+Assume the correction analysis (openness of the locus where $AQ$ is invertible, continuity of
+the corrected right inverse and projection, existence of split stabilizations). Then every
+Fredholm operator has a centre $c=(L,Q,\text{frames})$; its domain and patch are open; the real
+and integral charts are open embeddings for the final topologies; the parity is locally
+constant; kernel transport is continuous; on overlaps the real transition is continuous and
+the integral transition is its sign.
+\end{theorem}
+
+\paragraph{Reduction.} The charts are injective and continuous by the definition of the final
+topology, and openness of $c(U)$ reduces to continuity of the multiplier
+$m(D)$ of the change of coordinates between two centres $c=(L,\dots)$, $d=(M,\dots)$.
+
+\paragraph{Common stabilization.}
+Put $N=L\oplus M\colon F\times G\to Y$. With $\sigma(g)=Q_c(D)Mg$ there are isomorphisms
+$e(k,g)=(k-\sigma g,\,g)\colon \ker(L\oplus D)\times G\cong\ker(N\oplus D)$ and
+$w(f,g)=(f-\mathrm{pr}_F\sigma g,\,g)$ compatible with inclusion, projection and boundary.
+The direct sum formula (card STA-SUM) applied to $(D,L)$ and the zero operator on the zero
+space stabilized by $G$ gives
+\[
+\mathrm{coord}_{(k\,k'),(f\,f')}\bigl(\Phi_N x\bigr)
+ =(-1)^{(\dim\ker(L\oplus D)+\dim F)\dim G}\,\mathrm{coord}_{k,f}(\Phi_L x)
+\]
+with constant frames $k',f'$. The same holds for $(D,M)$ with $F$ added.
+
+\paragraph{Continuity.} Hence $m(D)$ equals a constant sign times
+$\det_{K_2(D)}K_1(D)\cdot\det_{F_1(D)}F_2(D)$. Both factors are constants times determinants
+of endomorphisms of fixed finite dimensional spaces, built from $Q_c(D)$, $Q_d(D)$ and the
+corrected projections, which depend continuously on $D$.
+
+\paragraph{Integral transition.} With $f_0$ the generator of the orientation lattice of
+$\mathbb R$ one finds that the integral multiplier is $f_0(m^{-1})=\mathrm{sign}\,m$.
+
+\paragraph{Lean.} \verb|chartAnalysis| in
+\verb|Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/DeterminantFamily/Chart/Basic.lean|;
+key lemmas \verb|chart_add|, \verb|scalarChange_continuous|, \verb|integralChange_eq|.
+\end{document}
