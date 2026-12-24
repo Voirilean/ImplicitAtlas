@@ -478,6 +478,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.FootprintGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.LabelsGeometry.Basic
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Model
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationUniqueness.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionRegularOpen.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionThickening.RegularCover
