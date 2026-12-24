@@ -1,0 +1,45 @@
+\section*{PR\_ANALYSIS\_DM2-ASM-ISOMPROP-EQUI}
+The properness argument in Pardon Appendix B.1 needs estimates for maps
+between varying source and target charts, rather than automorphisms of one
+fixed Riemann surface. We generalize the existing length--area argument
+in \texttt{RigidificationExistence} and the subsequent topological disc
+argument in \texttt{AutomorphismFlow.Equicontinuity}. All the given
+hypotheses of this card remain unchanged.
+
+For fixed source chart $j$ and centre $a$, use the holomorphic representative
+$\kappa'_i\circ\phi\circ\psi_j(a+\exp z)$ on its actual open domain,
+where $i$ is an index of the target atlas. The source and target
+holomorphy follow from their respective \texttt{HoloAtlas} fields and
+composition on this domain, not an assumed derivative formula. For each
+$i$ the representative is injective on the strip with imaginary part
+in $(-\pi,\pi)$: this follows from the source and target chart inverses,
+injectivity of the biholomorphism and of the exponential on that strip.
+The change-of-variables theorem bounds its integral squared derivative
+by the area of the target coordinate disc of radius four. Summing gives
+a bound $T=m\,\mathrm{vol}(B(0,4))$ using only the target chart count
+bound. Fubini yields a short image circle inside the annulus with
+logarithmic radial thickness $(T+1)/\epsilon^2$. A first-exit argument
+using the integral derivative bound ensures the entire circle lies
+in the small closed target disc of radius $4\epsilon$.
+
+If the interior of the source disc is not mapped into that target
+disc, the connected complement of the closed target disc lies wholly
+inside the image of the open source disc. With at least three labelled
+marks the separation on the target leaves at least two labels outside
+the small target disc. Bijection and preservation of labels place those
+two distinct labels inside a source disc of radius at most $d$,
+contradicting its separation. Otherwise the actual nonzero first
+homology of the target contradicts the cover by the image of the
+source disc and a slightly larger target disc: both contractible, with
+path-connected overlap, as established by the annulus and connected
+component argument from the accepted equicontinuity proof. The existing
+Mayer--Vietoris homology calculation applies directly to the target.
+
+Explicitly put $d_0=\min(d,1)$, $r_2=\min(d_0,1/16)$,
+$\eta_1=\min(\eta,r_2)$ and $\epsilon=\eta_1/4$. Choose
+$r_1=\exp(\log r_2-(T+1)/\epsilon^2)>0$ before introducing
+either surface or atlas. The resulting smaller source disc maps into a
+target disc of radius $\eta_1\leq\eta$. This is the precise uniformity
+required by the locked target. No additional bound on the source chart
+count, injected label hypotheses, external compactness result, or
+new model of the surfaces is needed.
