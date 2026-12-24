@@ -54,14 +54,15 @@ def LocallyEuclideanOfDimension {M : Type} [TopologicalSpace M] (S : Set M) (n :
   ∀ x ∈ S, LocallyEuclideanAt S x n
 
 /-- B.1.1 (iii): `π : M → Z` is a topological submersion along `S` at `x`: on an open
-neighbourhood `U ⊆ S` of `x` there is a chart in which `π` is the projection
-`ℝ^n × ℝ^m → ℝ^n` followed by a fixed linear isomorphism `ℝ^n ≅ Z`
+neighbourhood `U ⊆ S` of `x` there is a chart onto an open subset of `ℝ^n × ℝ^m`
+in which `π` is the first projection, followed by a fixed linear isomorphism `ℝ^n ≅ Z`
 (`Z = E/E′`, `n = dim E/E′`, `m = dim_{(ii)} − n`). -/
 def TopologicalSubmersionAt {M Z : Type} [TopologicalSpace M] [AddCommGroup Z] [Module ℝ Z]
     [TopologicalSpace Z] (π : M → Z) (S : Set M) (x : M) (n m : ℕ) : Prop :=
   ∃ U : Set M, IsOpen U ∧ x ∈ U ∧ U ⊆ S ∧
-    ∃ e : ↥U ≃ₜ (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)),
-      ∃ φ : EuclideanSpace ℝ (Fin n) ≃ₗ[ℝ] Z, ∀ t : ↥U, π t = φ (e t).1
+    ∃ e : ↥U → (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)),
+      ∃ φ : EuclideanSpace ℝ (Fin n) ≃ₗ[ℝ] Z,
+        Topology.IsOpenEmbedding e ∧ ∀ t : ↥U, π t = φ (e t).1
 
 /-! ### From the gluing charts (B.12.1 / C.12, AN07) to B.1.1 (i)–(iii) -/
 

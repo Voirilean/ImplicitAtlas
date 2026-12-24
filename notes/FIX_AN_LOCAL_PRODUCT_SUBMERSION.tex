@@ -1,0 +1,65 @@
+\section*{FIX\_AN\_LOCAL\_PRODUCT\_SUBMERSION}
+Pardon, arXiv:1309.2370v6, Theorem B.1.1(i)--(iii), p.138, and
+Lemma B.12.1 and its application on p.163. The assertion is local:
+a gluing chart is a homeomorphism from an open neighborhood onto
+an open image; the projection in its coordinates is the first projection.
+Requiring the whole product to be the image is false.
+
+\paragraph{Contract repair.}
+Only the conclusion \texttt{AN.TopologicalSubmersionAt} in
+\texttt{Specs/Full/AN/GluingOrientation.lean} is corrected.
+The source coordinates are an actual open embedding
+\(e:U\to\mathbb R^n\times\mathbb R^m\), not a surjective
+homeomorphism onto the entire product. Preserve the stipulated
+linear isomorphism \(\phi:\mathbb R^n\cong Z\) and the actual
+projection identity \(\pi(t)=\phi(e(t)_1)\).
+In particular no dimension constraint or projection compatibility
+is discarded. The source product-chart and projected gluing-chart
+hypotheses remain unchanged.
+
+\paragraph{Complete topology proof.}
+In \texttt{Impl/Full/AN/TerminalAnalysis/RegularSetManifold.lean},
+\texttt{productProjectedChart\_local} intersects the two actual
+open neighborhoods \(U,W\) around the common center.
+Their subtype inclusions into the original neighborhoods are open
+embeddings. Compose the gluing homeomorphism restricted to \(U\cap W\)
+with the range inclusion; this gives an open embedding into the moduli
+space. Its image \(V\) is open, contains the prescribed point, and is
+contained in the regular locus by the original gluing chart.
+The inverse of this map onto \(V\), the inclusion into \(W\), and the
+given product chart compose to an open embedding with the required
+projection identity. Choose an open ball inside its coordinate range
+about the center. The explicit translation and positive scaling of
+the unit-ball homeomorphism gives a smaller neighborhood homeomorphic
+to the entire product vector space. Finite-dimensional linear
+equivalence identifies this with \(\mathbb R^{n+m}\). Thus the original
+stronger local Euclidean conclusion is retained. The neighborhoods
+cover the regular set, proving its openness and both local assertions
+in \texttt{regularSetIsManifold}, with no additional hypotheses.
+
+\paragraph{Regressions.}
+The theorem \texttt{submersion\_open\_image\_regression} formalizes
+the reported example \(E=\mathbb R\), \(g=\mathrm{id}\), \(\pi=\mathrm{fst}\),
+\(R=\pi^{-1}(E\setminus\{1\})\). The projected chart can have domain \(R\)
+while the source product chart has domain \(\mathrm{univ}\).
+The new theorem supplies genuine local Euclidean and submersion
+structures at every point of \(R\); the old full-product assertion
+at \((0,0)\) implies a point of \(R\) with first coordinate \(1\), a
+contradiction. The separate wrong-base-dimension regression duplicates
+the existing HF05 check by using the retained \(\phi\) and its
+\(\mathrm{finrank}\) equality, so it continues to reject the false
+index choice. \texttt{GluingGermGivesChart} and the statement
+\texttt{GluingChartDimension} preserve their actual inputs.
+
+\paragraph{Rollback and scope.}
+The third invalid report for PRB01 has already caused its original
+split to roll back. Its historical card is now ERROR, and its virtual
+target file is no longer materialized, although the historical target
+code remains. The official service refuses maintenance edits of
+voided targets. Accordingly this maintenance does not recreate or
+modify \texttt{Targets/PRB01.lean}, any other target, the parent split,
+or any other session. The newly proved implementation is in this
+card's explicit owned path; it can directly support a future valid
+re-splitting of PR\_ANALYSIS. The unchanged actual theorem was also
+checked in the maintenance scratch environment. No temporary proof
+stubs are required or published.
