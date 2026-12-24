@@ -391,6 +391,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Dual.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Existence.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Filtration.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.FreeResolution.Result
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.KProjective.ConeLift
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Scalars.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Filtered
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.FilteredProof

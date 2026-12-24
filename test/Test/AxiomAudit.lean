@@ -370,6 +370,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_DRM_EXISTS"] },
     { module := voirileanMkName ["Targets", "PR_DRM_FILTRATION"] },
     { module := voirileanMkName ["Targets", "PR_DRM_FREE_RES"] },
+    { module := voirileanMkName ["Targets", "PR_DRM_KPROJ_LIFT"] },
     { module := voirileanMkName ["Targets", "PR_DRM_SCALARS"] },
     { module := voirileanMkName ["Targets", "PR_HA_CONES"] },
     { module := voirileanMkName ["Targets", "PR_HA_DESCENT"] },

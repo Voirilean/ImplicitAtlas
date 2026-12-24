@@ -1,0 +1,28 @@
+\section*{Lifting a chain map along a quasi-isomorphism}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+Lemma A.9.12, p.~135, uses a \(K\)-projective resolution to compute
+derived Hom for the complex in (A.9.17). The comparison step here
+uses the mapping-cone convention of Appendix A.0.2.
+
+Let \(P\) be \(K\)-projective, \(s:Q\to C\) a quasi-isomorphism,
+and \(f:P\to C\) a cochain map. Write \(D=\operatorname{cone}(s)\),
+so that \(D^n=Q^{n+1}\oplus C^n\) and
+\[
+  d_D(a,b)=(-d_Qa,\;s(a)+d_C b).
+\]
+The interfaces \texttt{HA.cone\_acyclic\_proof} and
+\texttt{HA.acyclicAt\_iff\_zero} make every homology module of \(D\)
+a subsingleton, allowing \texttt{isKProjective} to give a null
+homotopy of \(x\mapsto(0,f(x))\).
+Write its degree-\(n\) component as
+\((a^n,b^n):P^n\to Q^n\oplus C^{n-1}\).
+Projecting the null-homotopy identity using \texttt{HA.cone\_d\_pair} gives
+\[
+  d_Qa^n=a^{n+1}d_P,\qquad
+  f^n=s^n a^n+d_C b^n+b^{n+1}d_P.
+\]
+Thus \(g^n=a^n\) defines the lift. With \texttt{Homotopic}
+defined using \(s g-f\), the witnessing homotopy has components
+\(-b^n\). The exported theorem \texttt{lift\_chain\_map} supplies
+\texttt{verify\_pr\_drm\_kproj\_lift} in the locked target.
