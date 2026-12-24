@@ -17,6 +17,10 @@ import ImplicitAtlas.Impl.Full.AN.NeumannCorrection.Uniform
 import ImplicitAtlas.Impl.Full.AN.NewtonPicard.Uniform
 import ImplicitAtlas.Impl.Full.AN.NodeResolution.Basic
 import ImplicitAtlas.Impl.Full.AN.WeightedSobolev.Basic
+import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Assembly
+import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Coordinates
+import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Global
+import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.SmoothLift
 import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Basic
 import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Support
 import ImplicitAtlas.Impl.Full.AT.HamiltonEquation.Basic
@@ -442,6 +446,7 @@ import ImplicitAtlas.Specs.Full.AN.PointwiseEquations
 import ImplicitAtlas.Specs.Full.AN.RegularityStatements
 import ImplicitAtlas.Specs.Full.AN.TargetGeometry
 import ImplicitAtlas.Specs.Full.AN.WeightedSobolev
+import ImplicitAtlas.Specs.Full.AT.ArnoldStatement
 import ImplicitAtlas.Specs.Full.AT.ClosedSymplecticForm
 import ImplicitAtlas.Specs.Full.AT.HamiltonEquation
 import ImplicitAtlas.Specs.Full.DM.CurveIsomorphismClasses
