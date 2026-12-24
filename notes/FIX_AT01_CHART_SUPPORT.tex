@@ -1,0 +1,39 @@
+\section*{AT01: support of chartwise comparison}
+Pardon v6, Sections 9.1 and 10.1 (the closed symplectic manifold
+input); the original AT01 card expressly allows arbitrary
+extensions outside each open coordinate target. The locked
+formulae for \texttt{formClosedAt} and \texttt{symplecticInCharts}
+remain exactly unchanged.
+
+The old formulations of \texttt{LocalToGW} and
+\texttt{chartwiseToClosedSymplectic} required agreement with
+\texttt{AN.chartTwoForm} at every ambient coordinate, including
+values outside the open target. A chartwise form has no prescribed
+values there, whereas a pullback of a skew bilinear form always
+has zero diagonal (even the totalized Lean expression at an
+off-target coordinate is a pullback through a linear map).
+This is a genuine mismatch of the domain of comparison.
+
+All coordinate comparison directions now require membership in
+the actual corresponding chart target. The equality at the
+centre of each chart in \texttt{LocalToGW} and the compatibility
+with the actual tangent-bundle coefficients remain required.
+No changes to the symplectic, smoothness, closedness or overlap
+conditions, no changes to AT02 or the original locked target.
+
+The new \texttt{Support.lean} proves invariance of the full
+chartwise condition under any equality on the actual open
+targets, via germ equality for all coefficient derivatives.
+It proves that \texttt{LocalToGW}, \texttt{ChartwiseOfGW} and
+\texttt{chartwiseToClosedSymplectic} are unchanged by such
+off-target replacements. The general negative regression
+\texttt{offTargetPatch\_rejects\_old\_conversion} starts with
+an actual raw chartwise form, a chart with a point outside its
+target, and a nonalternating bilinear coefficient there.
+The resulting actual raw form still satisfies every
+\texttt{symplecticInCharts} condition but cannot satisfy the
+old all-coordinate comparison for any actual AN symplectic
+structure. The obstruction and all its implications are
+machine-checked; we do not claim to have instantiated an
+entire closed-manifold example in Lean or proved the general
+existence theorem for chart-to-tangent conversion.

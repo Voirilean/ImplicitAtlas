@@ -18,6 +18,7 @@ import ImplicitAtlas.Impl.Full.AN.NewtonPicard.Uniform
 import ImplicitAtlas.Impl.Full.AN.NodeResolution.Basic
 import ImplicitAtlas.Impl.Full.AN.WeightedSobolev.Basic
 import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Basic
+import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Support
 import ImplicitAtlas.Impl.Full.AT.HamiltonEquation.Basic
 import ImplicitAtlas.Impl.Full.DM.CurveIsomorphismClasses.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetStabilize.Basic

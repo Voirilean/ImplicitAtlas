@@ -20,6 +20,8 @@ target the form is alternating and nondegenerate (`GW.symplecticFiber`), smooth 
 coefficient, closed in the sense of the cyclic identity `dform = 0` on constant vector fields
 (`formClosedAt`), and that on overlaps it is the pullback along the differential of the
 transition map.
+All conversion comparisons below concern only points in the relevant open chart target;
+unconstrained extension values cannot be identified with the pulled-back form.
 
 `ClosedSmoothInput`, `GWtoLocal`, `LocalToGW`, `LocalGWCompat`, `closedSymplecticToChartwise`
 and `chartwiseToClosedSymplectic` state the conversion to, and compatibility with, GW01's
@@ -81,7 +83,7 @@ def ClosedSmoothInput : Prop :=
 /-- `form` is the chartwise form of the GW01 tangent-bundle structure `σ`: its coefficients are
 those of `σ.omega` read through `AN.chartTwoForm`, and it is symplectic in charts. -/
 def ChartwiseOfGW (σ : AN.SymplecticStructure 𝓘(ℝ, E) M) (form : LocalTwoForm E M) : Prop :=
-  (∀ x y u v, form x y u v = AN.chartTwoForm 𝓘(ℝ, E) M σ.omega x y u v) ∧
+  (∀ x y, y ∈ (chartAt E x).target → ∀ u v, form x y u v = AN.chartTwoForm 𝓘(ℝ, E) M σ.omega x y u v) ∧
     symplecticInCharts E form
 
 /-- Conversion GW01 → charts: every symplectic structure on the tangent bundle (smooth, closed,
@@ -97,7 +99,7 @@ def LocalToGW (form : LocalTwoForm E M) : Prop :=
   ClosedSmoothInput E M → symplecticInCharts E form →
     ∃ σ : AN.SymplecticStructure 𝓘(ℝ, E) M,
       (∀ (x : M) (v w : E), σ.omega x v w = form x (chartAt E x x) v w) ∧
-      (∀ (x : M) (y u v : E), AN.chartTwoForm 𝓘(ℝ, E) M σ.omega x y u v = form x y u v)
+      (∀ (x : M) (y : E), y ∈ (chartAt E x).target → ∀ u v : E, AN.chartTwoForm 𝓘(ℝ, E) M σ.omega x y u v = form x y u v)
 
 /-- Compatibility of the two presentations: converting a tangent-bundle form to charts and back
 by the rule of `LocalToGW` recovers the original form on every tangent space (the differential
@@ -117,14 +119,14 @@ def ChartwiseClosedSymplectic (form : LocalTwoForm E M) : Prop :=
 of its tangent-bundle form. -/
 def closedSymplecticToChartwise (M' : GW.ClosedSymplectic E M) : Prop :=
   ∃ form : LocalTwoForm E M, ChartwiseClosedSymplectic E M form ∧
-    ∀ x y u v, form x y u v = AN.chartTwoForm 𝓘(ℝ, E) M M'.symp.omega x y u v
+    ∀ x y, y ∈ (chartAt E x).target → ∀ u v, form x y u v = AN.chartTwoForm 𝓘(ℝ, E) M M'.symp.omega x y u v
 
 /-- Every chartwise closed symplectic manifold is a GW01 closed symplectic manifold with the
 same chart coefficients. -/
 def chartwiseToClosedSymplectic (form : LocalTwoForm E M) : Prop :=
   ChartwiseClosedSymplectic E M form →
     ∃ M' : GW.ClosedSymplectic E M,
-      ∀ x y u v, AN.chartTwoForm 𝓘(ℝ, E) M M'.symp.omega x y u v = form x y u v
+      ∀ x y, y ∈ (chartAt E x).target → ∀ u v, AN.chartTwoForm 𝓘(ℝ, E) M M'.symp.omega x y u v = form x y u v
 
 end Compat
 
