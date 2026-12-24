@@ -1,0 +1,24 @@
+\paragraph{Pardon, arXiv:1309.2370v6, equations (C.13.2)--(C.13.3)
+and Remark C.13.1.}
+Write \(g_n\) for the standard generator and \(c_n\) for the integral
+coordinate of the simplex orientation line. The prerequisite Lean
+theorems \verb|simplexCoord_generator| and \verb|tensorCoord_tmul|
+give \(c_n(g_n)=1\) and \(c_{a,b}(x\otimes y)=c_a(x)c_b(y)\), where
+\(c_{a,b}\) is the tensor coordinate. The first equality implements
+the standard generator convention of Remark C.13.1, including the
+right-dual generator at a vertex.
+
+\paragraph{Concatenation (C.13.2).}
+The Lean theorem \verb|simplexConcatenationLaw| uses the composite
+\(c_{k,n-k}^{-1}\circ m_{(-1)^{k+1}}\circ c_n\), where \(m_u\) is
+multiplication by the integral unit \(u\). Both the image of \(g_n\)
+and \((-1)^{k+1}(g_k\otimes g_{n-k})\) have coordinate
+\((-1)^{k+1}\). Injectivity gives the generator equality for every
+\(0\le k\le n\), including the endpoint splittings.
+
+\paragraph{Deletion (C.13.3).}
+The Lean theorem \verb|simplexDeletionLaw| uses
+\(c_{n-1}^{-1}\circ m_{(-1)^k}\circ c_n\) for \(0<k<n\).
+The image of \(g_n\) and \((-1)^k g_{n-1}\) both have coordinate
+\((-1)^k\). The theorem \verb|simplexBoundaryLaws| pairs these two
+existence results for the locked statement \verb|verify_PRB04|.
