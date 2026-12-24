@@ -1,0 +1,40 @@
+\section*{EQUIF: equicontinuity of fibre isomorphisms in a continuous disc atlas}
+
+Lean: \texttt{uniform\_equidisc} in
+\texttt{Impl/\dots/Assembly/IsomProper/Equidisc/Basic.lean}.
+
+\paragraph{Statement.} Let $F$ be a holomorphic family of stable curves of type $(g,n)$ with
+node-free fibres, $b\in F.B$, $V_0\ni b$ open, and $\Psi_1,\dots,\Psi_m$ parametrisations on
+$\{|w|<4\}\times V_0$ which are continuous and which over every $a\in V_0$ form a holomorphic disc
+atlas of the normalization. Then there are an open $V_1\ni b$ with compact closure inside $V_0$ and
+constants $r,\eta\in(0,1]$ such that every isomorphism $e$ between fibres over $a,c\in V_1$, every
+disc $j$ and every centre $|a_0|\le2$ admit a disc $i$ and $|z_0|<1$ with
+$e(\Psi_j(B_r(a_0),a))\subset\Psi_i(\overline B_\eta(z_0),c)$.
+
+\paragraph{Sources of the quantifiers.}
+\begin{itemize}
+\item $g,n$, \texttt{stableRange g n}: used only to get $g\ge1$ when $n<3$ (genus hypothesis of
+  the equicontinuity theorem).
+\item $F$, \texttt{hn} (node-free fibres): $\nu_x$ is injective, hence a homeomorphism
+  $N_x\simeq C_x$ (compact to Hausdorff), so $N_x$ is connected; also used by the separation
+  lemma and by \texttt{genus\_smooth}.
+\item $b$, $V_0$, $m$, $\Psi$, continuity and the atlas hypothesis: exactly the output of
+  \texttt{uniform\_disc\_atlas}; they are the input of \texttt{uniform\_mark\_separation}
+  (card SEP).
+\item $V_1$, closure condition: given by SEP together with a separation radius $d\in(0,1]$.
+\item $\eta$: chosen as $1/2$. $r$: given by \texttt{uniform\_equicontinuity} for $(m,d,1/2)$,
+  before the fibres $a,c$ and the isomorphism are chosen, so it is uniform in them.
+\item $a,c\in V_1$, $e$: the atlases $A_a,A_c$ come from the atlas hypothesis; $\mathrm{card}\,A_c.J=m$.
+  Lifts $p_s\in N$ of the marks exist by surjectivity of $\nu$, and
+  $\tilde e(p^a_s)=p^c_s$ by \texttt{hom\_nu}, \texttt{hom\_mark} and injectivity of $\nu_c$.
+\item $j$, $a_0$: $j$ is transported to $A_a$ by $\sigma_a^{-1}$; the resulting disc $i_0$ of
+  $A_c$ is returned as $i=\sigma_c(i_0)$ with the same $z_0$.
+\item $w$, $x$: $\|w\|<3$, so $\Psi_j(w,a)$ is $\nu_a(\psi_{j}(w))$ and, \texttt{realise} being a
+  homeomorphism, $x=\nu_a(\psi_j w)$. Then $e(x)=\nu_c(\tilde e(\psi_j w))=\nu_c(\psi_{i_0}z)$
+  with $|z|<4$, and the atlas identity gives $\Psi_i(z,c)$.
+\end{itemize}
+
+\paragraph{The separation hypothesis.} For a lifted mark $p_s=\psi_k(w)$ with
+$w\in\overline B_d(c')$, $|c'|\le2$, one has $|w|\le3$, so $\Psi_{\sigma k}(w,x)$ equals the mark
+section $F.F.\mathrm{mark}_s(x)$ (\texttt{CurveFamilyData.mark}); the conclusion of SEP is therefore
+the separation hypothesis in either atlas.
