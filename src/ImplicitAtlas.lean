@@ -31,6 +31,7 @@ import ImplicitAtlas.Impl.Full.DM.ElementaryContraction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetReduction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetStabilize.Basic
 import ImplicitAtlas.Impl.Full.DM.GromovBasis.Basic
+import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.ConnectedPuncture.PuncturedBall
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.DiscreteSubgroup.Basic
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.DiscreteSubgroup.ExponentialFibers
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.DiscreteSubgroup.NormMinimum
