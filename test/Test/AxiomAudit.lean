@@ -354,6 +354,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRA01-CC-PULL"] },
     { module := voirileanMkName ["Targets", "PRA01-CC-WMUL"] },
     { module := voirileanMkName ["Targets", "PRA01-CC-WPULL"] },
+    { module := voirileanMkName ["Targets", "PRA01-CC"] },
     { module := voirileanMkName ["Targets", "PRA01-IF-TAN"] },
     { module := voirileanMkName ["Targets", "PRA01-IF-ZERO-DERIV"] },
     { module := voirileanMkName ["Targets", "PRA01-IF-ZERO-OPEN"] },

@@ -126,6 +126,7 @@ import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.JetAlgebra
 import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.JetNorm
 import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.WeakClosedGraph
 import ImplicitAtlas.Impl.Full.EL.SobolevChartCalculus.AE
+import ImplicitAtlas.Impl.Full.EL.SobolevChartCalculus.Basic
 import ImplicitAtlas.Impl.Full.EL.SobolevChartCalculus.ChartChange
 import ImplicitAtlas.Impl.Full.EL.SobolevChartCalculus.Domain
 import ImplicitAtlas.Impl.Full.EL.SobolevChartCalculus.Locality.Basic
