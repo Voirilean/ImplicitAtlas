@@ -1,0 +1,205 @@
+\section*{XP03: closed project acceptance proposition}
+This is the exact locked conjunction \texttt{ImplicitAtlas.Full.XP.ProjectTheorem}
+for Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, and the project roadmap.  The target lists 24 conjuncts,
+in the order below.  All are parameter-free propositions: their
+quantified input conditions describe the original geometric or algebraic
+input, and the asserted existence, identifications and consequences
+are to be proved.  No arbitrary proposition is an input to the project
+acceptance theorem.  The exact public names and machine-readable
+definitions are imported from their owning cards.  The file
+\texttt{ProjectStatement/Projections.lean} has the typechecked projection of
+each conjunct (and the regroupings \texttt{PhaseOne.FirstStage} and
+\texttt{GeneralComparison}); these projections are deductions from the
+closed proposition and not proofs of its constituent open theorems.
+
+\subsection*{Three prototype regressions (roadmap first phase)}
+\begin{enumerate}
+\item \texttt{PhaseOne.SectionTheorem}, Defs.~3.1.1, 5.3.1:
+for the actual bundle section with compact zero set, finite
+thickening, regular cover and atlas on the same section footprints of
+virtual dimension $n-r$. Dependencies P01/P02 and the pinned upstream VFC.
+\item \texttt{PhaseOne.TwoChartTheorem}, \S2.3.4--5,
+(2.3.12), (2.3.17): the genuine two-chart cone and push, supported quotients,
+purity, local orientation line and Čech comparison. Dependencies the actual
+two-chart obstruction projections, mapping cone and support restriction.
+\item \texttt{PhaseOne.PureComparisonTheorem}, Prop.~A.5.4 and
+Props.~4.3.3--4.3.4, (4.3.17): for each pure prototype presheaf its
+actual comparison, and for every finite trivial-group atlas the
+actual virtual cochains, chart orientations and comparison. Dependencies
+prototype Čech augmentations, truncation, diagonal slices.
+\end{enumerate}
+
+\subsection*{Five general and upstream comparisons (XP01--XP02)}
+\begin{enumerate}
+\item \texttt{pureComparisonAll}, Prop.~A.5.4 (A.5.1):
+all commutative rings and compact Hausdorff spaces, all actual pure
+homotopy $K$-sheaves. The required map is \texttt{HA.pureComparisonClaim},
+with purity as the hypothesis; direct comparison is the conclusion.
+\item \texttt{atlasAndLine}, Defs.~4.1.2--3 and 5.1.1:
+the finite-cover subatlas and orientation existence for every original
+atlas and coefficient ring, with precisely the orientation conditions
+inside \texttt{GA.OrientationExists}.
+\item \texttt{absoluteAndRelative}, Thm.~4.3.4, (4.0.1)--(4.0.2):
+the actual finite atlas and units of the group orders, pure comparison of
+absolute and relative virtual cochains over that atlas.
+\item \texttt{universalFunctional}, Def.~5.1.1 (5.1.1)--(5.1.4):
+for actual locally orientable atlas and compatible orientation
+identification, the unique \texttt{VA.IsVFCWith} functional; finite
+subatlas independence is not replaced by an arbitrarily chosen functional.
+\item \texttt{comparePerturbations}, Prop.~5.3.4, Def.~5.4.2 and roadmap
+\S7 (project extension): for oriented compact base/bundle and actual
+section $s$, $d+r=n$, production of an actual section lift and the
+upstream agreement for every such produced class. Dependencies
+\texttt{SectionLiftAt}, canonical section frame and kernel sign
+identification, \texttt{SA.VirtualInput.e}, relative class and absolute
+Steenrod class. \texttt{ProjectTheorem.section\_shadow} reads out the
+same zero set and Steenrod class, actual window shadow and
+\texttt{VFC.realizes}, with uniqueness including the ambient class.
+\end{enumerate}
+
+\subsection*{Thirteen general theory and analytic interface groups}
+\begin{enumerate}
+\item \texttt{GA.AtlasGeometry}, \S3 and \S4.1:
+\texttt{LabelsGeometry}, \texttt{FootprintGeometry},
+\texttt{RestrictionGeometry}, \texttt{OrientationGeometry},
+\texttt{RelativeOrientationGeometry}. Actual labels, finite groups,
+quotient footprints, boundary restriction, finite subatlases and
+compatible orientation systems on the same atlas. Depends on GA/VO.
+\item \texttt{HA.HomologicalAlgebra}, Appendix A.0--A.8:
+graded signs, cones and acyclicity, compact Čech and pure columns,
+homotopy $K$-sheaf descent, sheaf images/pullback, compact supports,
+relative orientation duality and hocolim/tensor/pure gluing. Ring,
+space, diagram and chain maps are actual quantified data; comparison
+and exactness conclusions use those data. HA01--HA08.
+\item \texttt{VA.VirtualCycle}, \S4--6:
+virtual cochains and obstruction push, purity and relative comparison,
+VFC existence and independence of subatlas/shrink/identification,
+regular reduction, enlargement, boundary, closed embedding push,
+disjoint union, cobordism, cell-like strata, anticommuting
+coboundaries, stratum totalization and exterior products. The real
+orientation and boundary stratum data are those of the given GA atlas,
+not independent types. VA01--VA08 and GA/HA.
+\item \texttt{DR.DerivedPairings}, Appendix A.9, \S5.4:
+field duality, resolution and derived Hom, actual extension of scalars,
+compact pair, dual triangle and naturality of triangle/pair.
+This is the same cochain duality used in the virtual functional
+and Steenrod lift. DR01--DR03, HA.
+\item \texttt{SA.SteenrodAndComparison}, Def.~5.4.2 and Appendix A.9,
+Prop.~5.3.4/roadmap \S7:
+\texttt{SteenrodModelStatement}, \texttt{DerivedDualityStatement},
+\texttt{VirtualClassLiftStatement}, \texttt{LiftedInvarianceStatement},
+\texttt{SectionEulerSummary}, \texttt{NeighborhoodShadowSummary}.
+Actual nerve systems, duality, virtual resolution, class lift and
+localized push; sign/trivialization of the same given zero section.
+SA01--SA08, VA/DR, upstream VFC.
+\item \texttt{FA.FloerTheory}, \S7.1--7.8:
+actual semi-simplicial base, generators, equivariant flow diagram,
+corner atlas, coherent orientation, graded action and coefficient ring.
+Existence of actual resolution with boundary/horn lifting, twisted
+resolution maps, descent and comparisons on subatlas/shrink/base change,
+zero-virtual-dimension regular counting. Dependencies FA01--FA08, VA/HA;
+the repaired coherent orientation uses actual elementary face incidences,
+distinct codimension-two diamonds and actual fibre maps; positive
+dimensional regular moduli are not assumed finite.
+\item \texttt{EQ.CircleLocalization}, \S8.1--8.7:
+\texttt{CircleGysinStatement}, \texttt{CircleVanishingStatement},
+\texttt{CircleQuotientComparisonStatement}, \texttt{CircleMFStatement},
+\texttt{CircleLocalizationStatement}. Actual free contractible $ES^1$,
+invariant pairs, localization and MF construction; genuine augmented
+simplex-face grading and fundamental cycles. The old/new comparison
+expected in Remark~8.7.12 is not promoted to a theorem. EQ01--EQ08, FA.
+\item \texttt{EL.FredholmAnalysis}, Appendix B.1, B.4--5, B.13,
+C.1, C.4--5, C.11, C.13:
+Sobolev and asymptotic spaces, elliptic Fredholm and stabilization,
+integral determinant line and family, actual Floer residual/derivative,
+section/end/connection/coordinate/map/relative/thickening/topology/tube
+and Floer--Hofer analysis. Real operators and charts, not unrelated
+finite dimensions. EL01--EL10.
+\item \texttt{AN.GluingAnalysis}, Appendix B and C:
+regular set manifold, actual gluing germ and dimension,
+simplex orientation, concatenation/deletion laws, orientation line
+identification, Fredholm stabilization. The geometric
+\texttt{GluingOrientationIdentification}, \texttt{CodimensionTwo},
+\texttt{FloerOrientationIdentification}, \texttt{FloerHoferGluing}
+and moduli concatenation/deletion are the corresponding contracts
+instantiated by the GW/HF constructions; they are not asserted proved
+by this abstract summary. AN01--AN08, EL.
+\item \texttt{DM.CurveFamilies}, \S9.1 and Appendix B:
+rigidification of actual marked curves, common metrics and charts,
+universal projection and sections, forgetting and local remarking;
+topology and compactness are consequences of the stated tests.
+DM01--DM07.
+\item \texttt{GW.GromovWitten}, \S9.1--9.3:
+tame paths, first Chern readout, stable-map topology, curve topology,
+arithmetic genus, unique isomorphism lift, actual atlas theorem,
+virtual cycle, actual represented push and parameterized tame-path
+statement. Actual normalized curve and gluing data, atlas, orientation
+and push are linked; GW01--GW07, DM/EL/AN/VA/SA.
+\item \texttt{MC.MorseComparison}, \S10.5--10.7 and C.13.2:
+actual Morse--Smale gradient flow, integral singular chain comparison,
+broken pairs with corners, invariant cylinder and small-Hamiltonian
+identification, same-dimensional openness. The Salamon--Zehnder
+regularity is used in the actual HF construction; MC01--MC04, AN.
+\item \texttt{HF.HamiltonianFloer}, \S10/Appendix C:
+for every original closed symplectic target, actual capped and compact
+trajectory geometry, ordinary family and revised-neck analysis, flow
+extension and coordinate regularity, finite Betti numbers, existence of
+regular Hamiltonian and genuine connected-component output; for every
+regular flow the actual MF model, Morse-small calculation and Arnold
+bound. The same actual Floer differential module and integral-homology
+tensor give the grading and rank argument. HF01--HF08, MC/EL/AN/EQ/FA.
+\end{enumerate}
+
+\subsection*{Three application statements}
+\begin{enumerate}
+\item \texttt{WT.GWFull}, Def.~9.3.1, Lem.~9.3.2:
+for every actual GW input and tame structure, exactly one class
+represented by a boundaryless GW atlas, its compatible orientation,
+one VFC functional, its actual Steenrod lift and both pushforwards.
+For every pair there is a geometric parameterized cobordism and the
+represented classes coincide. \texttt{gw\_represented},
+\texttt{represented\_same\_push\_data} and \texttt{gw\_independence}
+typecheck the same source atlas, same $(O,e,v,z)$ and same stabilization
+and evaluation map, both Čech and Steenrod values. WT01--WT03, GW/VA/SA.
+\item \texttt{AT.arnoldTheorem}, Def.~10.1.2, Cor.~10.7.3:
+actual chartwise symplectic form and periodic Hamiltonian imply unique
+actual global solution; any actual regular time-one map satisfies
+contractible-orbit bound. AT01--AT03, HF08.
+The HF convention reverses the Hamiltonian sign relative to AT,
+while \texttt{ArnoldFlowBridge} uses equal actual flows; no estimate
+for an unrelated action or any undefined orbit is substituted.
+\item \texttt{FC.calculationTheorem}, Thm.~10.7.1, (10.7.3)--(10.7.5):
+every closed target admits a regular vertex, every vertex has finite
+actual orbit set and real MF lift, and every actual lift has square-zero
+and the actual kernel/image quotient is isomorphic to the Novikov
+tensor of the total HA integral homology. \texttt{floer\_lifts}
+and \texttt{floer\_cycle\_map} read out the exact matrix cancellation
+and projection with kernel precisely the actual image on cycles.
+FC01--FC03, HF/MC/EQ.  No canonical iso is asserted (Remark~10.7.2).
+\end{enumerate}
+
+\subsection*{Cross-group proof boundaries}
+The projections and readouts are checked, including the unchanged locked
+conjunction.  They do not discharge its branches.  The construction
+from B/C analysis to actual GW and HF atlases must establish the geometric
+chart and determinant comparisons in the same indexed moduli spaces,
+with regularity, orientation and actual obstruction readout.  The
+HF03 auxiliary-mark universal curve topology is tied to the simultaneous
+joint marked graph in HF04/HF06; analytic gluing, compatible metric and
+choice-independent neighbourhood-filter existence remain proof obligations.
+The MF construction of \S8.7.4 must identify the real FC02 matrix with
+the same HF08 computation and MC04 integral singular chain model; the
+coefficient extension for disconnected targets and all-degree HA--AN
+identification remain proof obligations (no arbitrary flatness of
+completed Novikov rings).  FC03's verified quotient and matrix criterion
+are algebraic reductions, not assumed inputs to the lift.
+For \S5.4 the actual orientation identification, VFC functional and
+Steenrod lift must realize the corresponding actual virtual resolution;
+the upstream bridge compares the same zero set and actual perturbations,
+not an abstract class with a matching dimension.
+All these statements and constructions are transparent interfaces for the
+eventual TERMINAL proof.  The check of this SPEC and the successful
+typechecking of its locked target must not be reported as a proof of
+the closed \texttt{ProjectTheorem}.  No extra premise is allowed for
+its eventual proof.

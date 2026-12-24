@@ -364,6 +364,8 @@ import ImplicitAtlas.Impl.Full.WT.StableInput.Homology
 import ImplicitAtlas.Impl.Full.WT.StableInput.Small
 import ImplicitAtlas.Impl.Full.XP.GeneralComparison.Basic
 import ImplicitAtlas.Impl.Full.XP.PerturbationBridge.Basic
+import ImplicitAtlas.Impl.Full.XP.ProjectStatement.CrossReadout
+import ImplicitAtlas.Impl.Full.XP.ProjectStatement.Projections
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Assembly.Main
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Homology
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Main
@@ -702,6 +704,7 @@ import ImplicitAtlas.Specs.Full.WT.RepresentedPush
 import ImplicitAtlas.Specs.Full.WT.StableInput
 import ImplicitAtlas.Specs.Full.XP.GeneralComparison
 import ImplicitAtlas.Specs.Full.XP.PerturbationBridge
+import ImplicitAtlas.Specs.Full.XP.ProjectStatement
 import ImplicitAtlas.Specs.HomotopyDiagram
 import ImplicitAtlas.Specs.KPresheaf
 import ImplicitAtlas.Specs.PartialPush
