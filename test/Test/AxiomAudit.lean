@@ -432,6 +432,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_DIRECT_COMPACT"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_DIRECT_OPEN"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_EQUIVALENCE"] },
+    { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_COMPACT_STAGES"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_GLUE_PATCHES"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_GLUE_SECTIONS"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_FF_ORDINARY_STAGES"] },
