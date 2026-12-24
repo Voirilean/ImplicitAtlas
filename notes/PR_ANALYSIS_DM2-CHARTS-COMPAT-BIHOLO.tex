@@ -1,0 +1,29 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-COMPAT-BIHOLO: the classifying map is a local biholomorphism}
+
+Reference: P.~Deligne and D.~Mumford, \emph{The irreducibility of the space of curves of given
+genus}, 1969, \S1, Proposition~(1.5); J.~Pardon, (B.1.3).
+
+\paragraph{Statement.} \texttt{Targets.PR\_ANALYSIS\_DM2-CHARTS-COMPAT-BIHOLO}: for a local
+classification $L$ of a holomorphic curve chart $Q$ into a family $P$ near $c$, the classifying map
+$f=L.f$ and its lift $u=L.u$ restrict to biholomorphisms from a neighbourhood of $c$, respectively
+from its preimage in the total space of $Q$, onto open sets; the second target is the full preimage
+of the first.  It is proved as
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Compat.}
+\texttt{Biholo.Basic.local\_inverse}.
+
+\paragraph{A general lemma.}
+Let $f\colon M\to N$ be holomorphic between complex manifolds of the same dimension $d$ and
+injective on an open $S\subset M$.  Then $f$ is a biholomorphism of $S$ onto the open set $f(S)$.
+In charts at $x\in S$ and $f(x)$ the map is an injective holomorphic map of an open subset of
+$\mathbb C^d$, so its derivative is bijective (Osgood's theorem), and the analytic inverse function
+theorem gives a holomorphic local inverse.  Hence $f|_S$ is open, and by injectivity its inverse
+agrees near every point with the local holomorphic inverse.
+
+\paragraph{Proof of the statement.}
+By the preceding card there is an open $V\ni c$, $V\subset L.U$, on which $f$ is injective; apply
+the lemma to $f$ on $V$.  On $S=\mathrm{proj}_Q^{-1}(V)$ the lift $u$ is injective: if
+$u(z_1)=u(z_2)$ then $f(\mathrm{proj}\,z_1)=f(\mathrm{proj}\,z_2)$, so $z_1,z_2$ lie in the same
+fibre, on which $u$ is the composition of the two realisations with an isomorphism of curves.
+Apply the lemma to $u$ on $S$; the total spaces are nonempty because curves are connected.  Finally
+$u(S)=\mathrm{proj}_P^{-1}(f(V))$: one inclusion is $\mathrm{proj}_P\circ u=f\circ\mathrm{proj}_Q$,
+the other follows because $u$ maps the fibre over $a\in V$ onto the fibre over $f(a)$.
