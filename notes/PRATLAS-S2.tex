@@ -1,0 +1,34 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{PRATLAS-S2: 截面图册的正则轨迹是开集\\ \small (\texttt{Impl/Full/XP/TerminalAtlas/SectionRegularOpen/Basic.lean})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源与范围}
+J.~Pardon, \emph{Implicit atlases and intrinsic virtual fundamental classes}, arXiv:1309.2370 v6：
+Definition~3.1.1 (viii)（开性公理：$X_I^{\mathrm{reg}}\subseteq X_I$ 是开集）、Definition~5.3.1、
+式 (5.3.1)--(5.3.2)。论文对横截性公理只写 ``an easy exercise''。
+这里是无边界、覆盖群平凡的模型；论文 Definition~5.3.1 允许 $B$ 带边，带边情形不在本卡范围内。
+
+\section*{命题}
+对任意流形 $B$、向量丛 $E$、截面 $s$、加厚族 $D$（任意指标类型 $\iota$）和有限集 $I\subseteq\iota$，
+$(\texttt{sectionCharts}\;s\;D).\mathrm{reg}\;I$ 是开集。没有附加假设。
+
+\section*{证明}
+按定义，$(\texttt{sectionCharts}\;s\;D).\mathrm{reg}\;I=\texttt{thickRegular}\;s\;D\;I$，即
+$X_I$ 中使加厚方程的联合导数 (5.3.2) 为满射的点；拓扑是 $X_I\subseteq B\times\mathrm{Obs}_I$ 的子空间拓扑。
+已集成的定理 \texttt{ImplicitAtlas.PhaseOne.isOpen\_thickRegular}（卡 P02C）给出它的开性。
+其证明步骤如下。
+\begin{enumerate}
+\item 固定正则点 $p_0=(x_0,e_0)$，在以 $x_0$ 为中心的坐标卡和平凡化里写出局部方程 $G$；
+  $G$ 在开集上光滑，故 $\mathrm dG$ 连续。
+\item 在零点处，换坐标卡和换平凡化不改变导数的满射性，所以附近零点的正则性等价于 $\mathrm dG$ 在该点满射。
+\item 有限维空间之间的满射连续线性映射构成开集。
+\end{enumerate}
+
+\section*{Lean 对应}
+\texttt{reg\_open}：把 \texttt{isOpen\_thickRegular} 改写成图册数据的语言；$\iota$ 与 $k$ 按目标签名取显式参数。
+目标 \texttt{verify\_pratlas\_s2} 直接等于 \texttt{reg\_open}。
+\end{document}
