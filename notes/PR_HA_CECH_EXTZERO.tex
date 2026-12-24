@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_HA\_CECH\_EXTZERO: Lemma A.4.7}
+
+\paragraph{Statement.}
+\texttt{ImplicitAtlas.Full.XP.cech\_extension\_by\_zero}: for an open embedding
+$j\colon X\to Y$ of Hausdorff spaces and a sheaf $F$ on $X$, the ambient map
+\texttt{extendAmbient} induces $\check H^\bullet_c(X;F)\cong\check H^\bullet_c(Y;j_!F)$
+(Pardon, arXiv:1309.2370, Lemma A.4.7). No local compactness is assumed.
+
+\paragraph{Shrinking lemma.}
+Let $L\subseteq Y$ be compact and $W$ a cover of $Y$. Finitely many $W_a$ cover $L$; write
+$L=\bigcup K_a$ with $K_a\subseteq W_a$ compact and choose open $V_a\supseteq K_a$ inside
+$W_a$ whose closures meet $L$ inside $W_a$. The cover $W'$ consisting of the $V_a$ and all
+$W_b\setminus L$ refines $W$. For every cochain $c$ of $(j_!F)_L$ on $W$ there is a compact
+$M\subseteq X$ with $jM\subseteq L$ supporting the refined cochain: on a tuple using a member
+$W_b\setminus L$ it vanishes, and on a tuple of the $V_a$ one removes from the compact set
+$L\cap\bigcap\overline{V_{a_i}}$ the open set on which $c$ vanishes; the rest lies in $jX$.
+
+\paragraph{Surjectivity.}
+Every class is one cocycle on one support and cover
+(\texttt{finiteFiber\_compact\_stage\_rep}). After shrinking, it is supported in $jM$; on the
+common refinement $\{W'_b\cap jX,\ W'_b\setminus jM\}$ it agrees with the extension by zero of
+its restriction to the preimage cover.
+
+\paragraph{Injectivity.}
+If the extension of $z$ vanishes, it becomes a coboundary $db$ at a later stage
+(\texttt{finiteFiber\_compact\_stage\_zero}). Shrinking the support of $b$ and pulling back to
+the cover $\{j^{-1}W'_b\cap V_a\}$ of $X$ shows that the refinement of $z$ is a coboundary.
+\end{document}
