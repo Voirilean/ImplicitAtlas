@@ -1,0 +1,22 @@
+% PR_ANALYSIS_DM2-CHARTS-SMOOTH-KSFAM-OPEN-LIMIT
+\section{有限留边盘上的 Montel 极限与非零 lift 拼接}
+
+实现文件：\texttt{Charts/Smooth/KSFamily/Openness/Limit.lean}，总定理 \texttt{limit\_lifts}。
+出处：Deligne--Mumford 1969 §1, Lemma 1.4；Pardon, arXiv:1309.2370, Appendix B.1.3。
+
+\paragraph{系数函数。}
+对 $a\in U$、第 $i$ 张积图和 $w\in B(0,3)$，取纤维点 $x=\Phi_i^{-1}(e a,w)$ 在归一化曲面上的
+原像 $z$，令 $f_i(w)=d\Phi_i(\xi z)$。归一化映射是浸入，故纤维坐标在曲面上导数非零，
+局部反函数给出 $f_i$ 对 $w$ 全纯；其底坐标分量恒为 $de_a(v)$，与 $i,w$ 无关。
+
+\paragraph{紧性。}
+半径 $2$ 上的一致界经 Cauchy 估计给出半径 $3/2$ 上的一致 Lipschitz 常数 $2M$；
+Arzelà--Ascoli 对全部有限多张图同时取子列，连同单位见证点及其图指标一起收敛。
+极限在开圆盘上全纯。
+
+\paragraph{拼接。}
+两张图上的系数由过渡映射 $\Phi_i\circ\Phi_j^{-1}$ 的导数联系；沿固定纤维坐标
+逼近中心点并取极限，得 $d\Phi_j^{-1}G_j=d\Phi_i^{-1}G_i$，从而定义中心纤维上的 $\eta$。
+全纯性由 $\eta$ 在局部等于切映射 $T\Phi_j^{-1}$ 复合全纯映射得到；投影条件由
+底分量的极限得到；标记条件由 $\Phi_j\circ\mathrm{mark}\circ e^{-1}$ 导数的连续性得到。
+单位见证的极限系数范数为 $1$，故 $\eta\neq 0$。全程不使用中心点的 KS 单射性。
