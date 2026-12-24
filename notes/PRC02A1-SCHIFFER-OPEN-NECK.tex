@@ -1,0 +1,24 @@
+\section*{PRC02A1-SCHIFFER-OPEN-NECK: compactness on the neck $xy=t$}
+
+Lean: \texttt{ImplicitAtlas.Full.DM.Impl.Deformation.neck\_compactness}.
+
+Let $A_t=\{|t|/r<|x|<r\}$, let $a_k,b_k$ be holomorphic on $A_{t_k}$ with $|a_k|,|b_k|\le M$,
+let $a_k(x)\,t_k/x + x\,b_k(t_k/x)=\tau_k$ when $t_k\ne0$, and let $t_k\to0$, $\tau_k\to\tau_0$.
+When $t_k=0$ assume $\tau_k=0$ and $a_k,b_k\to0$ at $0$.
+
+\paragraph{$\tau_0=0$.}  For fixed $x$ and large $k$ the relation gives
+$|\tau_k|\le M|t_k|/|x|+M|x|$, hence $|\tau_0|\le M|x|$ for all small $x\ne0$.
+
+\paragraph{Subsequence.}  Take a dense sequence $(u_n)$ in the punctured disc.  The values
+$a_k(u_n)$ (set to $0$ outside the annulus) lie in a compact product, so a subsequence converges
+at every $u_n$.  Around any point $x_0$ the annuli eventually contain a fixed closed disc, and the
+Cauchy estimate gives a uniform Lipschitz constant there; hence the subsequence is uniformly Cauchy
+near $x_0$.  The limit is holomorphic, bounded by $M$, and extends over $0$ by the removable
+singularity theorem.  Apply this to $a_k$ and then to the corresponding subsequence of $b_k$.
+
+\paragraph{Value at the node.}  Put $I_k=\oint_{|z|=r/2}a_k(z)\,dz/z$; by Cauchy's theorem the
+radius may be changed inside the annulus.  If $t_k\ne0$, use radius $s=2|t_k|/r$: there
+$a_k(z)/z=\tau_k/t_k - z\,b_k(t_k/z)/t_k$, the constant term integrates to zero, and the rest gives
+$|I_k|\le 8\pi M|t_k|/r^2$.  If $t_k=0$, shrink the radius to $0$ and use $a_k\to0$, so $I_k=0$.
+Hence $I_k\to0$, so $\oint A(z)\,dz/z=0$, i.e.\ $A(0)=0$.  The relation is symmetric in $(a,x)$ and
+$(b,t/x)$, which gives $B(0)=0$.
