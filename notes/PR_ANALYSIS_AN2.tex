@@ -1,0 +1,69 @@
+\paragraph{Pardon, Implicit atlases and intrinsic virtual fundamental classes,
+arXiv:1309.2370v6, B.1.1, B.12.1, B.13 and C.13.1--C.13.5.}
+The locked statement is the full seven-fold conjunction
+\texttt{ImplicitAtlas.Full.AN.GluingAnalysis}, delivered as
+\texttt{RecoveredGluing.proved} in
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredGluing/Result.lean}.
+No hypothesis is added to any conjunct, and the two obligations that were
+genuinely open (conjuncts 6 and 7) are proved from the integral orientation
+tools already in the main line; nothing is taken from the cancelled
+PRB01 full-product-chart route.
+
+\emph{Conjunct (1), B.1.1 (i).} Regular sets are manifolds: this is the
+theorem \texttt{regularSetIsManifold} (\#676), proved with the corrected
+\texttt{TopologicalSubmersionAt} (an open embedding onto an open subset of
+the product, not a homeomorphism onto the whole product). It is reused verbatim.
+
+\emph{Conjunct (2), B.1.1 (ii)--(iii) and B.12.1.} The germ statement
+\texttt{GluingGermStatement} is literally
+\texttt{projectedChart (gluingGerm f F₀ pre T r realize) (p₀, 0) x₀ reg a b}
+for the source projection $a$ = \texttt{sourceGluingProjection F₀ E' coef r.e₀}
+and the moduli projection $b$ = \texttt{moduliGluingProjection E' view}. The
+actual coefficients required by \texttt{ProductProjectedChart} are the second
+factors \texttt{sourceModuliCoefficient} and \texttt{moduliCoefficient}, so the
+commutation $b(g(t)) = a(t)$ is projected by \texttt{congrArg Prod.snd}, and the
+product structure of the source projection is exactly the second hypothesis
+\texttt{SourceProductStructure}. This is \texttt{gluingGermGivesChart}. Feeding the
+resulting product-projected chart into \texttt{productProjectedChart_local} gives
+\texttt{LocallyEuclideanAt} at $x₀$ in dimension $n + m$ and
+\texttt{TopologicalSubmersionAt} for the moduli coefficient, which is
+\texttt{gluingChartDimension}; the Riemann--Roch identity
+$n + m = \texttt{gwRegularDimension}$ is not needed for the local statement.
+
+\emph{Conjuncts (3)--(5), C.13.1--3.} \texttt{simplexOrientationLines} (PRB03)
+and the two boundary laws of \texttt{simplexBoundaryLaws} (PRB04) are reused.
+
+\emph{Conjunct (6), B.13.} For a finite-dimensional real vector space $V$ the
+orientation line $o_V = \det(V)^\vee \otimes \det(V)$ is trivialized over
+$\mathbb Z$: the top real forms have rank one (\texttt{DetFrame.forms\_rank}),
+\texttt{DetFrame.eval} on the canonical basis identifies them with $\mathbb R$,
+and \texttt{orientationEvalEquiv} trivializes the orientation lattice of a
+rank-one space at any nonzero vector; the vector
+$\texttt{eval}^{-1}(1)$ is nonzero because $\texttt{eval}(\texttt{eval}^{-1}(1)) = 1$.
+The dual of a rank-one $\mathbb Z$-line is rank one (\texttt{dualLineEquiv}, via
+\texttt{dualMap.symm}), and induction with \texttt{tensorCoord} trivializes every
+iterated dual tensor power (\texttt{dualTensorPowerEquiv}). Hence the gluing
+target \texttt{gwOrientationTarget E N ℓ} $= o_E \otimes (o_N^\vee)^{\otimes \ell}$ is a
+rank-one line, and any two rank-one lines $o_{\mathrm{Reg}}$, $o_K$ are identified
+with it, hence with each other, through their own trivializations
+(\texttt{gluingOrientationIdentification}).
+
+\emph{Conjunct (7), B.13 and C.13.2--5.} For a Fredholm operator $D$ (closed
+range, finite-dimensional kernel and cokernel) the determinant line
+\texttt{fredholmOrientation D} $= \det(\ker D)^\vee \otimes \det(\operatorname{coker} D)$
+is a rank-one $\mathbb Z$-line: the determinant model has rank one
+(\texttt{determinantModel\_rank}), and the frame vector
+\texttt{determinantFrameVector D k c} of B.13 is nonzero because it evaluates to
+$1$ on the adapted frames $(k, c)$ (\texttt{determinantFrameVector\_volume});
+\texttt{orientationEvalEquiv} then trivializes the orientation lattice
+(\texttt{fredholmOrientation\_isLine}). A finite-dimensional stabilization
+onto $Y$ exists by \texttt{exists\_stabilization}
+(\texttt{fredholmOrientation\_stabilization}).
+
+\emph{Technical remarks.} The instance-implicit fields of
+\texttt{FredholmStabilization} are supplied with a named-field structure instance
+(\texttt{haveI := h} produces a new opaque local hypothesis that is not
+definitionally equal to the instance inside the surjectivity statement).
+Finite-dimensionality of the top forms and of the determinant model is obtained
+by transporting along the inverse of the evaluation equivalences, since typeclass
+search for \texttt{AlternatingMap} modules exceeds the default heartbeat budget.
