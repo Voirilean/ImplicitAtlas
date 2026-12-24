@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Pardon (A.4.9): the actual mapping-cone \v{C}ech long exact sequence}
+\author{Formalization notes for card \texttt{PR\_HA\_CECH\_R2\_CONE}}
+\begin{document}
+\maketitle
+
+\section{Target and source}
+
+The locked target is
+\begin{quote}
+\texttt{ImplicitAtlas.Full.XP.verify\_pr\_ha\_cech\_r2\_cone}, i.e.
+$\forall R$ (commutative ring) $X$ (compact Hausdorff),
+$\texttt{CompactCech.ConeSequenceStatement } R X$.
+\end{quote}
+It is implemented in
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.NormalizedConeSequence.Proof}
+by \texttt{ImplicitAtlas.Full.XP.cech\_norm\_cone}.
+
+The statement is Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, equation (A.4.9): for any morphism
+$u : F \to G$ of complexes of $K$-presheaves of $R$-modules and any degree $q$, the sequence
+\[
+  \v{H}^q(X;F) \xrightarrow{\v{H}^q(u)} \v{H}^q(X;G)
+  \xrightarrow{\v{H}^q(kConeIncl\,u)} \v{H}^q(X;kCone(u))
+  \xrightarrow{\v{H}^q(kConeProj\,u)} \v{H}^q(X;F[1])
+  \xrightarrow{\v{H}^q(u[1])} \v{H}^q(X;G[1])
+\]
+is exact at the three middle terms, where all maps are the actual coefficient maps induced by
+the actual $kConeIncl$, $kConeProj$ and $shiftKArrow$ of
+\texttt{Specs/Full/HA/CompactCechComparison.lean}. No form of the final exactness statement
+is assumed.
+
+\section{Modules}
+
+\begin{itemize}
+\item \texttt{NormalizedConeSequence.Lists}: signs, $\mathrm{lsign}$, the alternating face sum
+  $\mathrm{bd}$ and the prism operator (adapted from \texttt{docs/shared/notes/PR\_HA\_CECH\_SPECTRAL-drafts/Lists.lean}).
+\item \texttt{NormalizedConeSequence.RefineHomotopy}: the prism homotopy between two
+  refinements of finite compact covers (\texttt{refineCol\_comp}, \texttt{refineCol\_id},
+  \texttt{htot\_identity}); adapted from \texttt{PR\_HA\_CECH\_SPECTRAL-drafts/Cech.lean}.
+\item \texttt{NormalizedConeSequence.RefineIndep}: two refinement maps between the same covers
+  are chain homotopic and hence induce the same map on compact \v{C}ech cohomology
+  (\texttt{cechRefine\_homotopy\_eq}).
+\item \texttt{NormalizedConeSequence.Colimit}: the abstract directed system \texttt{Sys} and
+  its directed colimit, with the lemmas \texttt{exists\_rep}, \texttt{zero\_exact},
+  \texttt{sub\_ker}, \texttt{sub\_range} (from \texttt{PR\_HA\_CECH\_SPECTRAL-drafts/Colimit.lean}).
+\item \texttt{NormalizedConeSequence.CoverSys}: the system of compact \v{C}ech cohomology
+  groups over finite compact covers, its identification with \texttt{compactCechH}
+  (\texttt{eqvH}) and naturality (\texttt{eqvH\_coefficient}).
+\item \texttt{NormalizedConeSequence.ConeHomology}: the exactness of the homology long exact
+  sequence of an abstract mapping cone (three lemmas \texttt{cone\_incl\_exact},
+  \texttt{cone\_proj\_exact}, \texttt{cone\_shift\_exact}).
+\item \texttt{NormalizedConeSequence.ConeTotalIso} and \texttt{ConeExtra}: the graded module
+  identification \texttt{coneGradedTo}/\texttt{coneGradedFrom} (with the Koszul-type sign
+  $(-1)^p$ on the first component), and the component formulas for the \v{C}ech differential
+  of \texttt{kCone u} and of \texttt{objectwiseShift F 1}.
+\item \texttt{NormalizedConeSequence.ConeTotal}: the chain isomorphisms
+  \texttt{coneTotalIso} and \texttt{shiftTotalIso}, together with their compatibility with
+  \texttt{kConeIncl}, \texttt{kConeProj} and \texttt{shiftKArrow}.
+\item \texttt{NormalizedConeSequence.Proof}: per-cover exactness (\texttt{cover\_exact}) and
+  passage to the directed colimit (\texttt{colimit\_exact\_1}, \texttt{colimit\_exact\_2},
+  \texttt{colimit\_exact\_3}), giving \texttt{cech\_norm\_cone}.
+\end{itemize}
+
+\section{Proof outline}
+
+\paragraph{Step 1: exactness on one cover.}
+For a fixed cover $C$ we identify the graded terms
+\[
+  \mathrm{CechGraded}\,C\,(kCone\,u)\,q \;\cong\;
+  \mathrm{CechGraded}\,C\,F\,(q+1)\times \mathrm{CechGraded}\,C\,G\,q,
+\]
+multiplying the first component in column $p$ by the sign $(-1)^p$.  With this sign the \v{C}ech
+differential of the total complex of $kCone\,u$ agrees with the mapping cone differential of
+$\mathrm{cechCoeffMap}\,C\,u$ (\texttt{coneTotalTo\_comm}); the inverse chain map is obtained
+from the inverse linear equivalence and \texttt{coneTotalFrom\_comm}.  Under this chain
+isomorphism, \texttt{kConeIncl} and \texttt{kConeProj} correspond to \texttt{coneIncl} and
+\texttt{coneProj} (\texttt{kConeIncl\_coneTotalTo}, \texttt{kConeProj\_shiftTotalTo}), and
+similarly for the shift (\texttt{shiftTotalIso}, \texttt{shiftKArrow\_shiftTotalTo}).
+
+The three exactness statements at the homology level for an abstract cone
+(\texttt{cone\_incl\_exact}, \texttt{cone\_proj\_exact}, \texttt{cone\_shift\_exact}) are proved
+by an explicit cycle/boundary computation (using \texttt{HomProduct.kernel\_iff} and
+\texttt{cycle\_closed\_int}).  Transporting along the degreewise bijective homology maps of the
+chain isomorphisms yields exactness on the cohomology of each cover (\texttt{cover\_exact}).
+
+\paragraph{Step 2: passing to the colimit.}
+The finite compact covers of $X$ with refinements form a directed system.  Independence of the
+choice of refinement on cohomology (Step 1 of \texttt{RefineIndep}) turns it into a
+\texttt{Sys} (\texttt{coverSys}), and \texttt{compactCechH}\,F\,q is naturally isomorphic to its
+colimit (\texttt{eqvH}, \texttt{eqvH\_coefficient}).  Pointwise exactness passes to the colimit
+by \texttt{exact\_map\_of\_pointwise} (proved from \texttt{sub\_ker} and \texttt{sub\_range} for
+directed colimits), and is transported back to the actual \texttt{coefficient} maps using
+\texttt{exact\_of\_equiv\_transfer}.
+
+\section{Untrusted-looking details checked by the kernel}
+
+The proof uses no axioms beyond Lean's standard ones, no \texttt{sorry}/\texttt{admit}, and no
+\texttt{native\_decide}.  The final theorem is \texttt{ImplicitAtlas.Full.XP.cech\_norm\_cone}
+whose type is definitionally the locked target type.
+\end{document}
