@@ -338,6 +338,7 @@ import ImplicitAtlas.Impl.Full.HA.PureDiagramGluing.Basic
 import ImplicitAtlas.Impl.Full.HA.PureGluingDescent.Basic
 import ImplicitAtlas.Impl.Full.HA.RelativeDuality.Main
 import ImplicitAtlas.Impl.Full.HA.SheafOperations.Basic
+import ImplicitAtlas.Impl.Full.HA.ShuffleLeibniz.Basic
 import ImplicitAtlas.Impl.Full.HA.SmallChains.Chains
 import ImplicitAtlas.Impl.Full.HA.SmallChains.Main
 import ImplicitAtlas.Impl.Full.HA.SmallChains.Mesh
