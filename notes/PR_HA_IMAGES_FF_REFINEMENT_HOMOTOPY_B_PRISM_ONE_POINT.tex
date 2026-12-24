@@ -1,0 +1,19 @@
+\section*{单点棱柱同伦（Pardon 注记 A.4.1）}
+
+设 $f,g\colon \mathfrak V\to\mathfrak W$ 是两个细化映射，且只在指标 $b$ 处不同。对
+$z\in C^{p+1}(\mathfrak V;F)$ 定义
+\[
+(Hz)(s)=\sum_{j:\,s_j=b}(-1)^j\,
+z\bigl(fs_0,\dots,fs_j,\;gs_j,\;fs_{j+1},\dots,fs_p\bigr)\big|_{W_s}.
+\]
+当 $z$ 交错时，元组中有重复指标的项为零，因此 $Hz$ 仍是交错余链，不需要在系数环 $R$ 上做交错化
+（即不用除以 $(p+1)!$）。当 $b$ 不出现在 $s$ 中时 $(Hz)(s)=0$。若 $z$ 还是闭链，则
+\[
+d(Hz)=g^*z-f^*z .
+\]
+证明按 $b$ 在 $t$ 中出现的次数分三种情形：不出现时 $g\circ t=f\circ t$，两边为零；出现至少两次时，
+右边由交错性为零，左边因交错余链的微分在非单射元组上为零；恰出现一次时，对元组
+$(ft_0,\dots,ft_k,gt_k,\dots,ft_{p+1})$ 使用闭链条件。
+
+Lean 声明：\texttt{prismOnePoint}、\texttt{onePoint\_prism}
+（命名空间 \texttt{ImplicitAtlas.Full.HA.FiniteFiberRefinement.PrismOnePoint}）。
