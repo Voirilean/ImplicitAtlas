@@ -1,0 +1,78 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{定理}
+\title{PRC05S-GENUS：Riemann 球面一阶有理同调秩为零}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源}
+\begin{itemize}
+  \item J.~Pardon, \emph{Implicit atlases and intrinsic virtual fundamental classes},
+  arXiv:1309.2370（\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}），
+  Definition~9.1.1：有理尾 / 有理桥。论文只引用"紧 Riemann 曲面分量有良定义的亏格"，
+  不给球面亏格的计算。
+  \item A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, 2002
+  （\texttt{docs/shared/papers/Hatcher-2002-AlgebraicTopology.pdf}，本卡上传）。
+  §2.2 "Mayer--Vietoris sequences"（书 pp.~149--153，该小节的序列无编号）、
+  Example~2.46（$S^n=A\cup B$ 用 MV 归纳计算 $\widetilde H_i(S^n)$）、
+  Prop.~2.7（道路连通非空空间的 $H_0$）、Prop.~2.8（点的同调）、
+  Thm~2.10 / Cor.~2.11（同伦不变性）、Prop.~2.21（$C_n^U(X)\hookrightarrow C_n(X)$ 链同伦等价，重心细分）。
+\end{itemize}
+
+\section*{结论}
+\begin{theorem}
+$\dim_{\mathbb Q} H_1(\mathbb P^1;\mathbb Q)=0$，即
+\texttt{Module.finrank ℚ (VFC.HQ 1 ImplicitAtlas.Full.AN.RiemannSphere) = 0}。
+\end{theorem}
+Lean 声明：
+\texttt{ImplicitAtlas.Full.DM.Impl.UniversalProjection.SphereGenus.riemannSphere\_genus\_zero}
+（\texttt{Impl/Full/DM/UniversalProjection/Surjectivity/SphereGenus/Basic.lean}）。
+附带推论
+\texttt{SphereGenus.finrank\_H1\_of\_homeoToRiemannSphere}：
+任意 $X\simeq\mathbb P^1$（\texttt{X ≃ₜ RiemannSphere}）同样有 \texttt{finrank ℚ (VFC.HQ 1 X) = 0}。
+
+这正是 \texttt{NodalCurve.componentGenus K := Module.finrank ℚ (VFC.HQ 1 ↥(component set)) / 2}
+（\texttt{MarkedNodes.lean:225}）在"球面分量"处的取值 $0$，是 PRC05S-ATTACH
+（Pardon Def.~9.1.1：粘有理尾 / 有理桥保持算术亏格）与 PRC05I（单值化）共同的拓扑前提。
+
+\section*{数学内容（Hatcher §2.2）}
+$\mathbb P^1=\mathbb C\cup\{\infty\}$ 由两个仿射图卡 $z$ 与 $1/z$ 覆盖，各同胚于 $\mathbb C$，
+交为 $\mathbb C^\times$（道路连通）；通过球极投影这恰是 Example~2.46 的覆盖
+$S^2=A\cup B$（两个开半球，交为赤道的开邻域）。低度 MV 序列
+\[
+ 0\to H_1(A\cup B)\to H_0(A\cap B)\to H_0(A)\oplus H_0(B)\to H_0(A\cup B)\to 0 .
+\]
+由 Prop.~2.8 与 Cor.~2.11，$H_1(A)=H_1(B)=0$；由 Prop.~2.7，四个 $H_0$ 均为 $\mathbb Q$，
+且 $H_0(A\cap B)\to H_0(A)\oplus H_0(B)$ 是对角单射。一度处的正合性给出 $H_1(\mathbb P^1)=0$。
+
+\section*{决策与实现}
+\begin{enumerate}
+  \item 探索发现项目主线已有完整实现：
+  \texttt{Impl/Full/DM/HolomorphicFlowOrbit/H1Sphere/Basic.lean}
+  （\texttt{H1Sphere.cycle\_bounds}：被两个开 $\mathbb C$-图卡覆盖且交道路连通的空间上每个奇异 1-圈都是边界；
+  \texttt{HolomorphicFlowOrbit.finrank\_H1\_onePoint (X) (e : X ≃ₜ OnePoint ℂ)}：
+  \texttt{finrank ℚ (VFC.HQ 1 X) = 0}）。其证明在链层面实现了一度 MV 论证：
+  把 1-单形细分成各落在一个图卡内的小片（Prop.~2.21 的内容），每片用基点道路闭合
+  （\texttt{good\_piece}），再在可缩图卡内填充（\texttt{loop\_bounds}）。
+  \item 因此本卡\textbf{不拆卡、不重复造轮子}：\texttt{RiemannSphere := OnePoint ℂ}
+  （\texttt{Specs/Full/AN/Floer/CylinderTree.lean:32}），取 \texttt{X := RiemannSphere}、
+  \texttt{e := Homeomorph.refl \_} 直接得到 \texttt{riemannSphere\_genus\_zero}。
+  沿同胚传输由 \texttt{finrank\_H1\_onePoint} 对任意 \texttt{X ≃ₜ OnePoint ℂ} 的一般陈述直接给出。
+  \item 文献核对：卡片描述中的"Thm 2.44 = $\Delta$-复形比较"是 Hatcher 2002 版的编号误记，
+  该版中 $\Delta$-复形的单纯--奇异比较是 Thm~2.27，Thm~2.44 是 Euler 示性数公式。
+  本卡未用到这些定理，仅作编号更正记录。
+\end{enumerate}
+
+\section*{检查记录}
+\texttt{check --kind SOURCE} PASSED（1326 个 Lean 文件）；
+\texttt{check --kind LEAN --path .../SphereGenus/Basic.lean} PASSED
+（job \texttt{9d3dd220-b938-40e1-b953-ca939e54f331}，无 \texttt{sorry}/\texttt{axiom}）。
+
+\section*{衔接}
+下游（PRC05S-ATTACH、PRC05I 等）可直接 \texttt{import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereGenus.Basic}
+并使用 \texttt{riemannSphere\_genus\_zero} / \texttt{finrank\_H1\_of\_homeoToRiemannSphere}；
+对与球面同胚的节点曲线分量 $K$，\texttt{componentGenus K = 0}。
+更一般的 $H_1$ 消没（环面）见 \texttt{HolomorphicFlowOrbit.finrank\_H1\_torus}。
+\end{document}

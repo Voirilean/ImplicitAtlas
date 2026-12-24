@@ -64,6 +64,7 @@ import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.RigidificationExistence
 import ImplicitAtlas.Impl.Full.DM.UniversalChart.Basic
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Comparison
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SmoothPoint
+import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereGenus.Basic
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Basic
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Classes
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Evaluation
