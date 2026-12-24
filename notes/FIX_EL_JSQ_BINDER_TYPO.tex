@@ -1,0 +1,271 @@
+% notes/FIX_EL_JSQ_BINDER_TYPO.tex — MAINTENANCE card FIX_EL_JSQ_BINDER_TYPO (project implicit-atlas)
+% session 3a2d8bc9-e7ae-4ef2-9ab5-68b709c30a10, 2026-12-25
+%
+% ┌───────────────────── 中文摘要（管理员 / SA-JSQ 后续 worker 速览）──────────────────────┐
+% │ 缺陷  src/Targets/PR_ANALYSIS_EL2-SA-JSQ.lean 第 21/23 行（第 5/6 合取的绑定行）绑定名 a''/ha''、
+% │       b''/hb'' 与第 22/24 行命题体里的 a'/b' 不一致。项目 autoImplicit 开启：命题体里未绑定的 a'/b'
+% │       被静默绑成整个 verify_PR_ANALYSIS_EL2_SA_JointlySmoothFacts 的隐式参数 {a' : A}/{b' : B}，
+% │       位于所有 ∀ 之外；a'/b' 没有成员性前提，a''/ha''/b''/hb'' 成了悬空绑定词 → 第 5/6 合取病态、
+% │       不可证（证据：验收 job 9d3c0c51 type mismatch @ cocycle_right；实验 job fcc3d0a9 复现 autoImplicit）。
+% │ 修复  仅改 4 个绑定名，其余逐字不动（两次 replace 各 count=1，各恰减 3 字节）：
+% │       L21  (a a'' : A) → (a a' : A)；  (ha'' : x ∈ (S.chart a'').source) → (ha' : x ∈ (S.chart a').source)
+% │       L23  (b b'' : B) → (b b' : B)；  (hb'' : x ∈ (R.chart b'').source) → (hb' : x ∈ (R.chart b').source)
+% │       target sha256  9ec83203…(3505 B) → c0513485…(3502 B) → 544b369b…(3499 B)。
+% │ 交付  src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionAtlas/JointlySmoothFacts/Basic.lean
+% │       （131 行、8 条定理，全部是 JointlySmooth 三分量的投影；无 sorry/axiom/native_decide；只 import
+% │       ChartGeometry.Basic 与 Specs/Full/EL/SectionAtlasComparison，不 import Targets）。
+% │       内容 = 草稿 sessions/19107b7e-3ebc-4120-8c58-5cf3bcc764f6/Basic.lean 原样（sha256 89b74136…）。
+% │ 验证  LEAN  job 7473998b-c17e-406b-8eb0-41953bf5f8d4 PASSED：scratch/JSQ_fixed.lean = 修复后 target 原文
+% │       + 其原 import 行（走真实 Impl 导入），8 个证明项全部解析；#check @cocycle_left/@cocycle_right 打印新绑定。
+% │       CHECK job 0f007a97-24b4-4f8e-a5e2-ba03c5fc1c2b PASSED：全项目编译（含新 Impl 模块）、直接编译真实
+% │       target、全项目公理审计 38057 条声明通过。
+% │ 后续  SA-JSQ 的 worker：target 已修、Basic.lean 已随本卡入主线。PR_ANALYSIS_EL2-SA-JSQ 卡若仍待完成，
+% │       只需写自己的 notes/PR_ANALYSIS_EL2-SA-JSQ.tex（可参考 sessions/19107b7e-…/notes.tex 的数学内容），
+% │       再 check --kind CHECK --wait、finish。若 Impl 模块被回滚：把 sessions/3a2d8bc9-…/Basic.lean 原样
+% │       write 到上述路径后 CHECK。不需要 --stubs-file。
+% └──────────────────────────────────────────────────────────────────────────────────────────────┘
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{color}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{enumerate}
+\usepackage{booktabs}
+\usepackage{array}
+
+% Unicode symbols occurring verbatim in the Lean snippets below.
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{03B9}{\ensuremath{\iota}}
+\DeclareUnicodeCharacter{2295}{\ensuremath{\oplus}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+
+\newtheorem{remark}{Remark}[section]
+\newcommand{\loc}[1]{\texttt{#1}}
+\newcommand{\JS}{\operatorname{JointlySmooth}}
+\newcommand{\UC}{\operatorname{unionChart}}
+\newcommand{\UM}{\operatorname{unionMatrix}}
+\newcommand{\CM}{\operatorname{ChangeMatrix}}
+\newcommand{\BC}{\operatorname{BundleCocycle}}
+\newcommand{\CS}{\operatorname{ChartSystem}}
+\newcommand{\ISC}{\operatorname{IsSmoothChange}}
+\newcommand{\src}{\operatorname{source}}
+
+% Verbatim Lean lines (monospace, ragged right; only braces/underscores are escaped, leading indentation dropped).
+\newenvironment{leanlines}{\begin{quote}\small\ttfamily\raggedright\setlength{\parskip}{2pt}}{\end{quote}}
+
+\title{FIX\_EL\_JSQ\_BINDER\_TYPO: four misnamed binders in the locked target of\\
+\small PR\_ANALYSIS\_EL2-SA-JSQ (JointlySmoothFacts)\\
+\footnotesize Pardon, \emph{Implicit atlases and integrability}, arXiv:1309.2370v6, \S B.4 \& Remark C.4.2}
+\author{Voirilean worker, session 3a2d8bc9 (maintenance card)}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section{The defect}
+
+The locked target \loc{src/Targets/PR\_ANALYSIS\_EL2-SA-JSQ.lean} (28 lines) states one theorem
+\loc{verify\_PR\_ANALYSIS\_EL2\_SA\_JointlySmoothFacts} whose statement is the conjunction of eight
+conjuncts (1)--(8) and whose proof is the anonymous constructor
+\begin{leanlines}
+⟨jointlySmooth\_change, jointlySmooth\_matrix, isSmoothChange\_of\_jointlySmooth, jointlySmooth\_swap,
+  cocycle\_left, cocycle\_right, inverse\_left, inverse\_right⟩
+\end{leanlines}
+over the eight lemmas of the module
+\loc{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionAtlas.JointlySmoothFacts.Basic}
+(imported by the target).  In conjuncts (5) and (6) the \emph{binders} (line 21 and line 23) used the
+names \loc{a''}, \loc{ha''} (resp.\ \loc{b''}, \loc{hb''}) while the \emph{propositional body} (line 22
+and line 24) used \loc{a'} (resp.\ \loc{b'}).  This is the report of the acceptance job \loc{9d3c0c51}
+(type mismatch at \loc{cocycle\_right}) and of the scratch experiment \loc{fcc3d0a9}.
+
+\section{Why the statement was ill-formed: \texttt{autoImplicit}}
+
+The project elaborates with \loc{autoImplicit} on.  Every lowercase identifier that occurs in a
+declaration but is not bound by a binder is turned into an \emph{implicit argument of the whole
+declaration}.  In conjunct (5) the binders are \loc{a}, \loc{a''}, \loc{b}, \loc{x}, \loc{ha},
+\loc{ha''}, \loc{hb}; the identifier \loc{a'} of the body \loc{M a' b x * T.trans a a' x = M a b x}
+is therefore bound by nobody and is inserted as \loc{\{a' : A\}} of
+\loc{verify\_PR\_ANALYSIS\_EL2\_SA\_JointlySmoothFacts} itself (its type is fixed by unification with
+\loc{M : ChangeMatrix Surf A B ι}, i.e.\ \loc{A → B → Surf → Matrix ι ι ℝ}).  Consequently
+\begin{enumerate}[(i)]
+  \item \loc{a'} is quantified \emph{outside} all the \loc{∀} of conjunct (5): it is one fixed index
+        for all chart systems \loc{S}, \loc{R}, all cocycles, matrices and all points \loc{x};
+  \item nothing asserts \loc{x ∈ (S.chart a').source}, so the identity is demanded also outside the
+        source of the \loc{a'}-chart;
+  \item the binder \loc{a''} and the hypothesis \loc{ha''} are dangling, and symmetrically \loc{b''},
+        \loc{hb''} in conjunct (6) with the free \loc{b'}.
+\end{enumerate}
+Hence (5)/(6) were not the cocycle identities of the paper and were not provable from
+\loc{JointlySmooth T U M N}: the lemma \loc{cocycle\_left}, whose type is
+\loc{∀ (a a' : A) (b : B) \{x : Surf\}, x ∈ (S.chart a).source → x ∈ (S.chart a').source →
+x ∈ (R.chart b).source → M a' b x * T.trans a a' x = M a b x}, cannot be coerced to that statement.
+After the renaming the \loc{a'} / \loc{b'} of the bodies are exactly the renamed binders, no automatic
+implicit is created, and conjuncts (5)/(6) are literally the types of \loc{cocycle\_left} /
+\loc{cocycle\_right}.  No hypothesis, quantifier, matrix order or triple-overlap domain was changed.
+
+\section{The fix, verbatim}
+
+Only the two binder lines 21 and 23 were edited (four names); lines 22 and 24 and all other lines are
+untouched.  Leading indentation is dropped here, nothing else.
+
+\paragraph{Conjunct (5).}
+\textbf{Before} (line 21--22):
+\begin{leanlines}
+(∀ (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (N : ChangeMatrix Surf B A ι) (h : JointlySmooth T U M N) (a a'' : A) (b : B) \{x : Surf\} (ha : x ∈ (S.chart a).source) (ha'' : x ∈ (S.chart a'').source) (hb : x ∈ (R.chart b).source),
+M a' b x * T.trans a a' x = M a b x) ∧
+\end{leanlines}
+\textbf{After} (line 21--22):
+\begin{leanlines}
+(∀ (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (N : ChangeMatrix Surf B A ι) (h : JointlySmooth T U M N) (a a' : A) (b : B) \{x : Surf\} (ha : x ∈ (S.chart a).source) (ha' : x ∈ (S.chart a').source) (hb : x ∈ (R.chart b).source),
+M a' b x * T.trans a a' x = M a b x) ∧
+\end{leanlines}
+
+\paragraph{Conjunct (6).}
+\textbf{Before} (line 23--24):
+\begin{leanlines}
+(∀ (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (N : ChangeMatrix Surf B A ι) (h : JointlySmooth T U M N) (a : A) (b b'' : B) \{x : Surf\} (ha : x ∈ (S.chart a).source) (hb : x ∈ (R.chart b).source) (hb'' : x ∈ (R.chart b'').source),
+U.trans b b' x * M a b x = M a b' x) ∧
+\end{leanlines}
+\textbf{After} (line 23--24):
+\begin{leanlines}
+(∀ (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (N : ChangeMatrix Surf B A ι) (h : JointlySmooth T U M N) (a : A) (b b' : B) \{x : Surf\} (ha : x ∈ (S.chart a).source) (hb : x ∈ (R.chart b).source) (hb' : x ∈ (R.chart b').source),
+U.trans b b' x * M a b x = M a b' x) ∧
+\end{leanlines}
+
+\paragraph{Integrity.}
+The two replacements were performed server-side with \loc{replace --old-file/--new-file}, each
+reporting \loc{replacements: 1} (\loc{--expected-occurrences 1}); the first one was guarded by the
+optimistic lock \loc{--expected-sha256} of the file as read.  Sizes and digests:
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+state & size & sha256 \\
+\midrule
+as read & 3505 B & \loc{9ec8320389a570b713c39a4f83e68b8a869c74499947a503c60154682ab5e718} \\
+after L21 ($a''\!\to\!a'$, $ha''\!\to\!ha'$: $-1-2$ B) & 3502 B & \loc{c0513485ee1e9bf86e2f4b3c2cb0365e0472e94831f3e16b49e9cd075bc5a8ff} \\
+after L23 ($b''\!\to\!b'$, $hb''\!\to\!hb'$: $-1-2$ B) & 3499 B & \loc{544b369bfc38bc221d8849f1d1a76c68b7bdac5ca11e32806b9955d771c72bb1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Each step removes exactly three bytes, i.e.\ exactly two prime characters: nothing else changed.
+The card description ``(5) cocycle\_left a a' b'' / ``(.inl a) (.inl a') (.inr b)'' and
+``(.inl a) (.inr b) (.inr b')'' is now matched literally.
+
+\section{Delivered module \texttt{JointlySmoothFacts/Basic.lean}}
+
+The target imports a module that did not exist on the mainline.  Since \loc{ownedPaths} of this card
+lists it, the module was written at
+\loc{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionAtlas/JointlySmoothFacts/Basic.lean}
+(131 lines, sha256 \loc{89b7413687980c5351c5465b47ab9cd36682ea26d21d97bb7725c81e0c4cc485}), verbatim
+the accepted draft of session \loc{19107b7e} (its scratch check job \loc{f6a9c6a6}).  It imports only
+\loc{...SectionAtlas.ChartGeometry.Basic} and the spec
+\loc{ImplicitAtlas.Specs.Full.EL.SectionAtlasComparison}; it never imports \loc{Targets} and contains
+no \loc{sorry}/\loc{axiom}/\loc{native\_decide}.
+
+\paragraph{Mathematical content.}
+$(S,T)$ and $(R,U)$ are smooth normalized bundle atlases on the same surface $\mathrm{Surf}$ with
+finite index sets $A$, $B$ and rank $\iota$; $M:\CM[\mathrm{Surf}]{A}{B}{\iota}$,
+$N:\CM[\mathrm{Surf}]{B}{A}{\iota}$ are the mixed change-of-frame matrices.  The datum
+$\JS[T,U,M,N]$ (\loc{SectionAtlasComparison.lean}) says, with $c:=\UC[S,R]=\mathrm{Sum.elim}\;S.\mathrm{chart}\;R.\mathrm{chart}$
+and the four-branch matrix $g:=\UM[T,U,M,N]$ ($g_{\mathrm{inl}\,a\,\mathrm{inl}\,a'}=T.\mathrm{trans}\,a\,a'$,
+$g_{\mathrm{inl}\,a\,\mathrm{inr}\,b}=M\,a\,b$, $g_{\mathrm{inr}\,b\,\mathrm{inl}\,a}=N\,b\,a$,
+$g_{\mathrm{inr}\,b\,\mathrm{inr}\,b'}=U.\mathrm{trans}\,b\,b'$):
+\begin{itemize}
+  \item[\textup{(i)}] for all $a,b\in A\oplus B$, $r\in\mathbb{N}$: $y\mapsto c_b(c_a^{-1}y)$ and $y\mapsto g_{ab}(c_a^{-1}y)$ are $\ContDiffOn^r$ on $(c_a^{-1}\circ c_b).\src$;
+  \item[\textup{(ii)}] for all $a,b$, $x\in c_a.\src\cap c_b.\src$: $g_{ba}(x)\,g_{ab}(x)=1$;
+  \item[\textup{(iii)}] for all $a,b,d$, $x\in c_a.\src\cap c_b.\src\cap c_d.\src$: $g_{bd}(x)\,g_{ab}(x)=g_{ad}(x)$.
+\end{itemize}
+Every lemma is a projection of one of (i)--(iii) onto specific \loc{Sum} constructors; no norm estimate
+is made.  Paper alignment: \S B.4 (p.~142) and Remark C.4.2 (p.~172) of arXiv:1309.2370v6 --- the
+choice of trivializations/connections only matters up to commensurability, and the change of
+trivializations between two smooth normalized atlases is exactly a smooth, invertible, cocyclic matrix
+family; these are the identities every downstream commensurability estimate needs.
+
+\begin{center}\small
+\begin{tabular}{@{}clp{6.6cm}p{4.4cm}@{}}
+\toprule
+\# & Lean name & statement (parameters $S,R,T,U,M,N,h$ suppressed) & component / constructors \\
+\midrule
+1 & \loc{jointlySmooth\_change} & $\forall r,\ \forall a\,b:A\oplus B$: $y\mapsto c_b(c_a^{-1}y)$ is $\ContDiffOn^r$ on $(c_a^{-1}\circ c_b).\src$ & (i), first conjunct \\
+2 & \loc{jointlySmooth\_matrix} & $\forall r,\ a\in A,\ b\in B$: $y\,i\,j\mapsto M\,a\,b\,(S.\mathrm{chart}_a^{-1}y)\,i\,j$ is $\ContDiffOn^r$ on $(S.\mathrm{chart}_a^{-1}\circ R.\mathrm{chart}_b).\src$ & (i), second conjunct, $(\mathrm{inl}\,a,\mathrm{inr}\,b)$ \\
+3 & \loc{isSmoothChange\_of\_jointlySmooth} & $\ISC[S,R,a,b]$ & (i), first conjunct, $(\mathrm{inl}\,a,\mathrm{inr}\,b)$ and $(\mathrm{inr}\,b,\mathrm{inl}\,a)$ \\
+4 & \loc{jointlySmooth\_swap} & $\JS[U,T,N,M]$ & all of (i)--(iii) via $\mathrm{Sum.swap}$ \\
+5 & \loc{cocycle\_left} & $M\,a'\,b\,x\cdot T.\mathrm{trans}\,a\,a'\,x=M\,a\,b\,x$ & (iii), $(\mathrm{inl}\,a,\mathrm{inl}\,a',\mathrm{inr}\,b)$ \\
+6 & \loc{cocycle\_right} & $U.\mathrm{trans}\,b\,b'\,x\cdot M\,a\,b\,x=M\,a\,b'\,x$ & (iii), $(\mathrm{inl}\,a,\mathrm{inr}\,b,\mathrm{inr}\,b')$ \\
+7 & \loc{inverse\_left} & $N\,b\,a\,x\cdot M\,a\,b\,x=1$ & (ii), $(\mathrm{inl}\,a,\mathrm{inr}\,b)$ \\
+8 & \loc{inverse\_right} & $M\,a\,b\,x\cdot N\,b\,a\,x=1$ & (ii), $(\mathrm{inr}\,b,\mathrm{inl}\,a)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Proof shape: \loc{simp only [JointlySmooth] at h; obtain ⟨…⟩ := h} (the two \loc{let}s are zeta-reduced),
+then \loc{exact} of the relevant component applied to explicit constructors; in \loc{jointlySmooth\_swap}
+the swapped identities $\UC[R,S]=\UC[S,R]\circ\mathrm{Sum.swap}$ and
+$\UM[U,T,N,M]\,a'\,b'\,x=\UM[T,U,M,N]\,(\mathrm{swap}\,a')\,(\mathrm{swap}\,b')\,x$ are proved by
+\loc{rintro … <;> rfl} and used as \loc{simp only} rules.
+
+\section{Verification}
+
+\begin{itemize}
+  \item \textbf{LEAN} job \loc{7473998b-c17e-406b-8eb0-41953bf5f8d4} (\loc{check --kind LEAN --path scratch/JSQ\_fixed.lean --wait}), \textbf{PASSED}.
+        The scratch file is the fixed target text verbatim \emph{with} its own import line, so the
+        module is reached through the real \loc{Impl} import path; the module was built
+        (\loc{[6032/6033] Built …JointlySmoothFacts.Basic}) and the eight components of the anonymous
+        constructor all resolved (\loc{Finished with result: success}).  The appended
+        \loc{\#check @cocycle\_left} / \loc{\#check @cocycle\_right} print the new correspondence:
+\begin{leanlines}
+@cocycle_left : ∀ \{Surf A B ι : Type\} … (S : ChartSystem Surf A) … (N : ChangeMatrix Surf B A ι), JointlySmooth T U M N →
+    ∀ (a a' : A) (b : B) \{x : Surf\},
+      x ∈ (S.chart a).source → x ∈ (S.chart a').source → x ∈ (R.chart b).source → M a' b x * T.trans a a' x = M a b x
+@cocycle_right : … JointlySmooth T U M N →
+    ∀ (a : A) (b b' : B) \{x : Surf\},
+      x ∈ (S.chart a).source → x ∈ (R.chart b).source → x ∈ (R.chart b').source → U.trans b b' x * M a b x = M a b' x
+\end{leanlines}
+  \item \textbf{CHECK} job \loc{0f007a97-24b4-4f8e-a5e2-ba03c5fc1c2b} (\loc{check --kind CHECK --wait}), \textbf{PASSED}:
+        whole project rebuilt including the new module (\loc{[7101/7102] Built ImplicitAtlas}), the real
+        \loc{src/Targets/PR\_ANALYSIS\_EL2-SA-JSQ.lean} compiled directly, and the axiom audit passed
+        (\loc{Axiom audit passed: 38057 declarations}).  No \loc{--stubs-file} was needed.
+  \item \textbf{Warnings, all non-blocking:} \loc{linter.unusedSectionVars} in \loc{Basic.lean}
+        ($[\mathrm{TopologicalSpace\ Surf}]$, $[\mathrm{Fintype}\ A]$, $[\mathrm{Fintype}\ B]$ are not
+        needed by the statements; the same linter fires in the already accepted
+        \loc{ChartGeometry/Basic.lean}) and \loc{unused variable} for the $\forall$-bound \loc{h},
+        \loc{ha}, \loc{ha'}, \loc{hb}, \loc{hb'} of the target (inherent to the locked statement, which
+        never mentions them in the bodies).  That \loc{ha'} and \loc{hb'} are now reported at
+        \loc{21:254} and \loc{23:284} as bound-but-unused is itself the machine evidence that they are
+        real binders, whereas before the fix the free \loc{a'}/\loc{b'} were auto-bound outside the
+        $\forall$ and \loc{ha''}/\loc{hb''} were the dangling ones.
+\end{itemize}
+
+\section{For the follow-up worker of PR\_ANALYSIS\_EL2-SA-JSQ}
+
+After this card is integrated: the target is fixed and
+\loc{JointlySmoothFacts/Basic.lean} is on the mainline, so the target compiles as is.  If the card
+\loc{PR\_ANALYSIS\_EL2-SA-JSQ} is still open, nothing has to be proven again:
+\begin{enumerate}
+  \item write your own \loc{notes/PR\_ANALYSIS\_EL2-SA-JSQ.tex} (the mathematical content of
+        \S4 above / of \loc{sessions/19107b7e-…/notes.tex} can be reused, with the status remark
+        removed);
+  \item \loc{check --kind CHECK --wait} and, on \loc{PASSED}, \loc{finish --review-file … --wait};
+  \item never touch \loc{Specs/}, never import \loc{Targets} from \loc{Impl}, and do not reintroduce
+        the \loc{a''}/\loc{b''} names.
+\end{enumerate}
+Should the \loc{Impl} module ever be rolled back, restore it verbatim from
+\loc{sessions/3a2d8bc9-e7ae-4ef2-9ab5-68b709c30a10/Basic.lean} (sha256 \loc{89b74136…}) to the path
+above and re-run \loc{CHECK}; no stub file is required.
+
+\begin{remark}[Lesson]
+A binder/body name mismatch in a \loc{∀}-statement is silent under \loc{autoImplicit}: Lean does not
+fail, it quantifies the stray name at the wrong place.  When writing targets with primed indices,
+either keep primes ASCII-consistent ($a'$, not $a''$ unless $a''$ is meant) or check the elaborated
+type with \loc{\#check @name} once; the \loc{unused variable} linter pointing at a \emph{hypothesis}
+binder is a reliable smell.
+\end{remark}
+
+\end{document}
