@@ -305,6 +305,7 @@ import ImplicitAtlas.Impl.Full.HA.GradedCoefficients.Basic
 import ImplicitAtlas.Impl.Full.HA.HomotopyDescent.Basic
 import ImplicitAtlas.Impl.Full.HA.HomotopyTensor.Basic
 import ImplicitAtlas.Impl.Full.HA.IntervalTotalization.Basic
+import ImplicitAtlas.Impl.Full.HA.LocalCross.Basic
 import ImplicitAtlas.Impl.Full.HA.LocalExcision.Basic
 import ImplicitAtlas.Impl.Full.HA.OpenCechSupports.Basic
 import ImplicitAtlas.Impl.Full.HA.OpenEmbeddingSections.Main

@@ -1,0 +1,45 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+\title{PRATLAS-ORI-LINES-CROSS：欧氏点处局部叉积为双射}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{命题}
+设相对 shuffle 乘积满足 Leibniz 律（命题内部前提）。$X,Y$ 为 Hausdorff 空间，
+$x\in X$、$y\in Y$ 处分别有到 $\mathbb R^p$、$\mathbb R^q$ 的局部坐标卡。则点叉积
+\[
+ H_p(X,X\setminus x)\otimes H_q(Y,Y\setminus y)\longrightarrow
+ H_{p+q}(X\times Y,\,X\times Y\setminus(x,y))
+\]
+是双射（Pardon, arXiv:1309.2370，Remark 4.2.2 与 Definition A.6.2）。
+
+\section*{模型情形：两个原点}
+取引理 \texttt{genericShuffleSimplex} 给出的仿射单形 $\sigma:\Delta^p\to\mathbb R^p$、
+$\tau:\Delta^q\to\mathbb R^q$：原点分别在其内部，且只有一条格路 $\pi$ 的乘积单形
+$\rho=(\sigma\times\tau)\circ s_\pi$ 经过原点，因而
+\[
+ \sigma\times\tau=\pm\rho\quad\text{（相对链中）}.
+\]
+$\rho$ 的顶点仿射无关，原点是其内点。对 $\sigma$、$\tau$、$\rho$ 三次应用
+\texttt{affineSimplex\_generates}，三个类 $z_1,z_2,z_0$ 分别自由生成对应的顶次局部
+同调。由 Leibniz 律，$z_1\times z_2$ 有代表元，其底层链等于 $\pm\rho$，故
+$z_1\times z_2=\pm z_0$。
+
+张量积的每个元素都形如 $r\,(z_1\otimes z_2)$；复合
+$r\mapsto r(z_1\otimes z_2)\mapsto \pm r z_0$ 是双射，所以叉积既满又单。$p$ 或
+$q$ 为零时论证不变。
+
+\section*{自然性}
+对刺孔对之间的映射 $f,g$，叉积与诱导映射交换。取闭链代表元后，这是相对 shuffle
+乘积在链层面的自然性（\texttt{adjoin\_pairMap\_shuffle}）加上 $\pm$ 号无关的子空间
+等同的传递。
+
+\section*{一般情形}
+开嵌入在点局部同调上诱导同构：它分解为到像的同胚和开子集的包含，后者由切除
+（\texttt{pointExcision}）。令 $U$、$V$ 为两个坐标卡的定义域。对开嵌入对
+$U\hookrightarrow X$、$V\hookrightarrow Y$，以及 $u\mapsto e(u)-e(x)$、
+$v\mapsto f(v)-f(y)$ 应用自然性。两个交换方块的纵向映射都是双射，于是模型情形的
+双射性先传到 $(U,V)$，再传到 $(X,Y)$。
+\end{document}
