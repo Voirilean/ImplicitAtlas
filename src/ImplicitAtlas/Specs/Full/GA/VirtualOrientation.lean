@@ -56,17 +56,37 @@ def FootprintGeometry : Prop :=
 
 /-! ### Pardon 3.2.3, 5.1.1 and 5.2.1–5.2.3: the boundary atlas, finite subatlases, restriction and shrinking -/
 
+/-- The actual additional conditions to check when restricting an atlas to open chart data.
+The reverse composition, identity, coordinate and boundary axioms, local projection and
+kernel freeness are inherited from the original atlas. The six conditions below describe
+the possibly missing compatibility, regularity and covering conditions on the restricted
+data; no assumption of validity of the whole atlas or of VFC invariance is made. -/
+structure ShrinkAdmissible {ι X : Type} [DecidableEq ι] [TopologicalSpace X] [CompactSpace X]
+    [T2Space X] {d : ℤ} {A : Atlas X ι d} (Sh : Shrinking A) : Prop where
+  intermediate : ∀ I J K : Finset ι, I ⊆ J → J ⊆ K → ∀ z x,
+    Foot Sh.transitions I K z x → ∃ y, Foot Sh.transitions J K z y ∧ Foot Sh.transitions I J y x
+  foot_union : ∀ I J K : Finset ι, I ⊆ J → I ⊆ K →
+    Sh.charts.foot I J ∩ Sh.charts.foot I K = Sh.charts.foot I (J ∪ K)
+  foot_inverse : ∀ I J K : Finset ι, J ⊆ K → ∀ y x, Foot Sh.transitions I J y x →
+    (x ∈ Sh.charts.foot I K ↔ y ∈ Sh.charts.foot J K)
+  regular_open : ∀ I, IsOpen (Sh.charts.reg I)
+  regular_lift : ∀ (I J : Finset ι), I ⊆ J → ∀ y x,
+    Foot Sh.transitions I J y x → x ∈ Sh.charts.reg I → y ∈ Sh.charts.reg J
+  covering : ∀ x : X, ∃ (I : Finset ι) (y : Sh.charts.space I),
+    y ∈ Sh.charts.reg I ∧ Foot Sh.transitions ∅ I y (Sh.base x)
+
 /-- For every atlas on an arbitrary index set: the boundary atlas of 3.2.3 is an implicit atlas of
 dimension `d - 1` (`BoundaryRestrictionValid`); the atlas is covered by a finite subatlas
 (`FiniteSubatlasExists`, 5.1.1) and finite subatlases are stable under union
 (`FiniteSubatlasUnion`); the restriction to a subset `S` of the index set is an atlas iff `S` is
-a subatlas (`RestrictionIffSubatlas`, 5.2.1–5.2.2); every shrinking of the atlas is an atlas
-(`ShrinkValid`, 5.2.3). -/
+a subatlas (`RestrictionIffSubatlas`, 5.2.1); a raw shrinking satisfies the full atlas axioms
+(`ShrinkValid`) precisely when the remaining checks `ShrinkAdmissible` hold. Lemma 5.2.2
+assumes a valid shrinking and concerns VFC invariance, stated separately. -/
 def RestrictionGeometry : Prop :=
   ∀ (ι : Type) [DecidableEq ι] (X : Type) [TopologicalSpace X] [CompactSpace X] [T2Space X]
     (d : ℤ) (A : Atlas X ι d),
     BoundaryRestrictionValid A ∧ FiniteSubatlasExists A ∧ FiniteSubatlasUnion A ∧
-      (∀ S : Set ι, RestrictionIffSubatlas A S) ∧ ∀ Sh : Shrinking A, ShrinkValid Sh
+      (∀ S : Set ι, RestrictionIffSubatlas A S) ∧ ∀ Sh : Shrinking A, ShrinkValid Sh ↔ ShrinkAdmissible Sh
 
 /-! ### Pardon 4.1.3 and A.6.2: existence and uniqueness of the virtual orientation sheaf -/
 
@@ -108,4 +128,5 @@ def AtlasGeometry : Prop :=
     RelativeOrientationGeometry
 
 end ImplicitAtlas.Full.GA
+
 

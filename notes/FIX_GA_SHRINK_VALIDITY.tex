@@ -1,0 +1,48 @@
+\paragraph{Pardon, Implicit atlases and intrinsic virtual fundamental classes,
+arXiv:1309.2370v6, Lemma 5.2.2 (p.42): valid open shrinkings.}
+The paper assumes that the restricted data are again an implicit atlas,
+and proves preservation of the virtual fundamental class. The earlier GA07
+aggregate and the PRATLAS-SHR locked target instead asserted that arbitrary
+raw open shrinking data are valid. This is false: if all regular loci are
+made empty, preserving spaces and footprints, the raw shrinking structure
+still holds, but covering fails on every nonempty base. The two previous
+machine-checked reports (470fce85-305c-4ac5-a25c-27c20d50b57e,
+405f9dc1-7854-4faf-ace5-af4fd5e707e9; jobs 76ed40c6-a38d-4f90-be52-85b36325963f
+and ce84a5eb-3cd5-4e24-a151-9998a941a9c4) exhibited this.
+The present maintenance repeats the general counterexample independently
+and checks it on a genuine point atlas.
+
+We retain the exact original ShrinkValid definition and prove a full
+criterion, ShrinkValid iff ShrinkAdmissible, rather than replace validity
+by an assumption or the existence of an identity shrinking. The six
+remaining checks are forward composition with an intermediate retained
+point, footprint union/intersection, inverse footprint membership,
+openness of the retained regular locus, preservation of regular points
+by lifts, and covering. Necessity follows from the actual atlas axioms.
+For sufficiency the graph of the restricted footprint is the original
+graph on retained points; this inherits identity, reverse composition,
+coordinate compatibility and boundary compatibility. The diagonal
+footprint equality follows from the maps-to property and original identity.
+The local projection model pulls back under the actual open subspace
+embedding by localProjection\_embed, and kernel freeness follows by
+injectivity of that embedding. Together the six checks recover every
+field of PreAtlas.Valid. Thus the implication does not take full validity
+or local projection or kernel freeness as hypotheses.
+
+The concrete pointAtlas uses one redundant zero-dimensional label, the
+trivial group and actual regular zero-dimensional local models. Its proper
+shrinking discards the empty-label regular point while retaining the
+nonempty label and covering. Theorems properShrink\_valid and
+properShrink\_strict prove genuine validity and strictness; bad\_invalid,
+bad\_not\_admissible and concrete\_bad\_not\_valid verify the negative control.
+
+The changed public aggregate RestrictionGeometry has this criterion
+as its last conjunct, and the sole erroneous leaf target PRATLAS-SHR
+is explicitly replaced by the same iff (with the existing theorem name).
+All other locked targets and the full 24-conjunct ProjectTheorem structure
+are unchanged. The pending leaf implementation is temporarily supplied
+during maintenance acceptance by the actual proof wrapper, not a sorry
+stub; the wrapper is not published by this maintenance. The existing
+VA.ShrinkInvarianceStatement is unchanged, requires a bona fide valid
+shrinking and states the paper's subsequent VFC comparison. The
+present result does not assert that the VFC comparison itself is proved.
