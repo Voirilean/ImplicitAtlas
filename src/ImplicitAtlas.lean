@@ -462,6 +462,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.KProjective.Cone
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.KProjective.ConeReflect
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.KProjective.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Pairing.Result
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Scalars.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Shifts.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Filtered

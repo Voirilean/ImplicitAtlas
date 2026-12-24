@@ -1,0 +1,35 @@
+% PR_DRM_ASSEMBLY: assembly of the derived-model statements
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_DRM\_ASSEMBLY: derived models}
+
+\paragraph{Statement.}
+The declaration \texttt{ImplicitAtlas.Full.XP.derived\_models\_proved} is the conjunction of
+\texttt{DR.fieldDuality} and, for every commutative ring $R$, of
+\texttt{DR.resolutionStatements R}, \texttt{DR.DerivedHomStatements R} and, for every
+commutative $R$-algebra $S$, of \texttt{DR.ExtensionOfScalarsStatement R S} and
+\texttt{DR.relativeScalars R S}. References: Pardon, \emph{An algebraic approach to virtual
+fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370,
+A.9.12, A.9.17, Remark 5.4.1, (5.4.1)--(5.4.2), Definitions 4.2.7 and 5.4.2.
+
+\paragraph{Proof.}
+No new mathematics is introduced; each conjunct is taken from an already verified module.
+\begin{itemize}
+\item Field duality (Remark 5.4.1): second component of \texttt{Dual.dual\_main}.
+\item Resolution statements, in the order of the definition: the four shift statements from
+\texttt{Shifts.shifts\_main}; existence of models from
+\texttt{Existence.modelExists\_main}; the four comparison and functoriality statements from
+\texttt{KProjective.kproj\_main} (A.9.12); bounded-above complexes of projectives from
+\texttt{Bounded.bounded\_main}; the free filtration criterion from
+\texttt{Filtration.freeFiltration\_main} at universe level $0$ (A.9.17).
+\item Derived $\mathrm{Hom}$ statements: independence of the model and naturality in the
+shift from \texttt{HomIndependence.homotopy\_main}; the representative theorem from
+\texttt{Dual.dual\_main}; naturality of the dual projection and the comparison for free
+complexes from \texttt{Pairing.pairing\_main} ((5.4.1)--(5.4.2)).
+\item Extension of scalars: the derived tensor comparison from
+\texttt{Scalars.scalars\_main} and the pushforward compatibility from
+\texttt{DR.pushforwardExtension} (Definitions 4.2.7 and 5.4.2).
+\item Relative scalars: \texttt{DR.relativeScalars\_proof}.
+\end{itemize}
+\end{document}
