@@ -227,6 +227,8 @@ import ImplicitAtlas.Impl.Full.HF.AugmentedMFResolution.Basic
 import ImplicitAtlas.Impl.Full.HF.CappedOrbits.Recapping
 import ImplicitAtlas.Impl.Full.HF.ContinuationSimplex.Basic
 import ImplicitAtlas.Impl.Full.HF.FloerAtlas.Residual
+import ImplicitAtlas.Impl.Full.HF.FloerCalculation.Assembly
+import ImplicitAtlas.Impl.Full.HF.FloerCalculation.TensorFormula
 import ImplicitAtlas.Impl.Full.HF.FloerThickening.Residual
 import ImplicitAtlas.Impl.Full.HF.FloerThickening.ZeroExtension
 import ImplicitAtlas.Impl.Full.HF.FreeRankBound.Proofs
@@ -588,6 +590,7 @@ import ImplicitAtlas.Specs.Full.HF.CappedOrbits
 import ImplicitAtlas.Specs.Full.HF.ContinuationFamilies
 import ImplicitAtlas.Specs.Full.HF.ContinuationSimplex
 import ImplicitAtlas.Specs.Full.HF.FloerAtlas
+import ImplicitAtlas.Specs.Full.HF.FloerCalculation
 import ImplicitAtlas.Specs.Full.HF.FloerThickening
 import ImplicitAtlas.Specs.Full.HF.FreeRankBound
 import ImplicitAtlas.Specs.Full.HF.MFNovikovCalculation
