@@ -362,6 +362,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRB04"] },
     { module := voirileanMkName ["Targets", "PRC01"] },
     { module := voirileanMkName ["Targets", "PRC02B"] },
+    { module := voirileanMkName ["Targets", "PRC05W-COMPARE"] },
     { module := voirileanMkName ["Targets", "PR_HA_CONES"] },
     { module := voirileanMkName ["Targets", "PR_HA_DESCENT"] },
     { module := voirileanMkName ["Targets", "PR_HA_FILTER"] },

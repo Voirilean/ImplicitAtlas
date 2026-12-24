@@ -1,0 +1,43 @@
+\section*{Comparison of pointed stabilizations (PRC05W-COMPARE)}
+Pardon, \emph{Implicit atlases and intrinsic virtual fundamental classes},
+arXiv:1309.2370v6, Definition 9.1.1, p.~95, identifies the universal
+family with forgetting the final marking and stabilizing. See also F. F.
+Knudsen, \emph{The projectivity of the moduli space of stable curves II:
+The stacks $M_{g,n}$}, Math. Scand. 52 (1983), Proposition 2.1, p.~174
+(https://www.mscand.dk/article/download/12001/10017).
+
+\paragraph{Scope.}
+The locked statement is an implication from the actual
+\texttt{SingleForgetReduction} classification. The separate REDUCE card
+must prove that classification from stability and the contraction sequence;
+this card does not claim to supply it. There are no extra assumptions
+on the target of the parent aggregation.
+
+\paragraph{Comparison.}
+\texttt{quotientComparison} constructs the downstairs bijection by
+choosing a preimage under either surjection and proving independence using
+equality of the two fibre equivalence relations. 
+\texttt{compareCommonCollapse} compares two elementary contractions of the
+same component by composing each surviving-normalization holomorphic
+map with the other's inverse. The two resulting maps are inverse on the
+entire surviving normalization; their smoothness follows from the given
+maps on the complement of the collapsed set. The resulting
+\texttt{Diffeomorph} commutes with both normalization maps, and the
+downstairs bijection preserves every retained marking. Thus it is an
+actual \texttt{MarkedCurve.Iso}, not an equality of graph images.
+
+\paragraph{Isomorphic representatives.}
+\texttt{dropMarkIso} retains the same curve isomorphism after dropping a
+mark. \texttt{lastLift\_transport} uses legality (the last marking
+has exactly one normalization preimage), and
+\texttt{lastBranch\_transport}, \texttt{lastBranch\_image} transport
+the actual normalization component and its downstairs image in both
+directions. In the stable case, compose the two terminal isomorphisms
+with the source marked isomorphism. In the unstable case, transport
+the second contraction to the first source, compare their common
+collapsed component, and apply \texttt{compareCommonCollapse}.
+\texttt{pointedCongr\_of\_reduction} finally applies the actual
+\texttt{UniversalCurve.setoid} relation, preserving the image of the
+forgotten last marking itself, not only the coarse stable class.
+No complete stabilization existence or uniqueness beyond this
+conditional comparison is asserted.
