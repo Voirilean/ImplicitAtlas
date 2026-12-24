@@ -1,0 +1,32 @@
+\section*{PRC05I-U-WEYL: Weyl's lemma for $\bar\partial$ in the plane}
+
+\textbf{Reference.} O.~Forster, \emph{Lectures on Riemann Surfaces} (GTM 81), \S19 (Weyl's lemma;
+Dirichlet principle route). H.~Weyl, Duke Math.\ J.\ 7 (1940).
+
+\textbf{Statement.} If $U\subseteq\mathbb C$ is open, $g\in L^1_{\mathrm{loc}}(U)$ and
+$\int g\,(\partial_x\varphi+i\,\partial_y\varphi)=0$ for all smooth $\varphi$ with compact support
+in $U$, then $g=G$ a.e.\ on $U$ for a holomorphic $G$.
+
+\textbf{Proof.} Localise: on a closed disc $\overline D(z_0,R)\subset U$ let $g_1=g\cdot 1_{\overline D}$.
+\begin{enumerate}
+\item For every smooth real kernel $\psi$ supported in $\overline D(0,\varepsilon)$, the convolution
+$\psi*g_1$ is complex differentiable at each $x$ with $\overline D(x,\varepsilon)\subset\overline D(z_0,R)$:
+apply the weak equation to $\varphi(w)=\psi(x-w)$.
+(\texttt{differentiableAt\_convolution\_of\_weak})
+\item Let $\rho$ be a radial smooth kernel of total mass one supported in $\overline D(0,r)$,
+$r=R/4$. For $f$ continuous and complex differentiable on $\overline D(z,r)$ one has
+$(\rho*f)(z)=f(z)$: rotate the variable, average over the angle and use Cauchy's formula on the
+unit disc. (\texttt{radial\_mean})
+\item Hence, for mollifiers $\psi_n$ with radius $\le r$ and $x\in D(z_0,r)$,
+$\psi_n*g_1(x)=\rho*(\psi_n*g_1)(x)=\psi_n*(\rho*g_1)(x)$
+(\texttt{convolution\_comm\_kernels}, Fubini).
+\item As $n\to\infty$ the right side tends to $(\rho*g_1)(x)$ by continuity, the left side tends to
+$g_1(x)$ for a.e.\ $x$ (Lebesgue differentiation). So $g=\rho*g_1$ a.e.\ on $D(z_0,r)$, and
+$\rho*g_1$ is holomorphic there by step 1. (\texttt{weyl\_local})
+\item The local holomorphic representatives agree on overlaps (continuous and a.e.\ equal), hence glue;
+countably many discs cover $U$. (\texttt{weylHolomorphic})
+\end{enumerate}
+No $L^1$ convergence of mollifications and no limit theorem for holomorphic functions is needed.
+
+\textbf{Lean.} \texttt{ImplicitAtlas.Full.DM.Impl.RiemannWeyl.weylHolomorphic} in
+\texttt{src/ImplicitAtlas/Impl/Full/DM/RiemannWeyl/Basic.lean}.

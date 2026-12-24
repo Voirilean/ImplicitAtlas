@@ -32,6 +32,7 @@ import ImplicitAtlas.Impl.Full.DM.ForgetReduction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetStabilize.Basic
 import ImplicitAtlas.Impl.Full.DM.GromovBasis.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannDegreeOne.Basic
+import ImplicitAtlas.Impl.Full.DM.RiemannWeyl.Basic
 import ImplicitAtlas.Impl.Full.DM.RigidifiedNeighborhood.Basic
 import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.CoarseMetrization
 import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.RigidificationExistence
