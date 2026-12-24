@@ -38,6 +38,7 @@ import ImplicitAtlas.Impl.Full.DM.Deformation.Differentials.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.NodeNormalForm.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.Osgood.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.Base.Basic
+import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.FiniteDivisorRegression
 import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.Local.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.MittagLeffler.Basic

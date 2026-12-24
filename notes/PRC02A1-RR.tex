@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\begin{document}
+\section*{PRC02A1-RR: Riemann--Roch on a compact Riemann surface}
+
+Let $M$ be a compact connected Riemann surface and $D$ a divisor.  Put
+$L(D)=\{f \text{ meromorphic},\ \operatorname{div}f\ge -D\}$ and
+$\Omega(-D)=\{\omega \text{ meromorphic $1$-form},\ \operatorname{div}\omega\ge D\}$.
+
+\begin{theorem}
+$L(D)$, $\Omega(-D)$ and $\Omega(0)$ are finite dimensional and
+$\dim L(D)-\dim\Omega(-D)=\deg D+1-\dim\Omega(0)$.
+\end{theorem}
+
+Lean: \verb|ImplicitAtlas.Full.DM.Impl.Deformation.riemannRoch|.
+
+\begin{proof}
+Set $\chi(D)=\dim L(D)-\dim\Omega(-D)$.
+\begin{enumerate}
+\item For $D=0$ the space $L(0)$ consists of the constants and $\Omega(0)$ is finite
+dimensional (\verb|riemannRoch_base|), so $\chi(0)=1-\dim\Omega(0)$.
+\item Let $E=D+p$.  By \verb|diffSpace_step|, $L(E)$ is finite dimensional iff $L(D)$ is,
+and $\dim L(E)-\dim L(D)\in\{0,1\}$, the value $1$ occurring iff some $f\in L(E)$ has a
+pole of order exactly $E(p)$ at $p$.  The same lemma applied to $1$-forms and the pair
+$-E\subset -D$ shows $\dim\Omega(-D)-\dim\Omega(-E)\in\{0,1\}$, the value $1$ occurring iff
+some $\omega\in\Omega(-D)$ has order exactly $D(p)$ at $p$.
+\item Both cannot occur, by the residue theorem applied to $f\omega$
+(\verb|not_both_jump|).  At least one occurs: if no such $\omega$ exists, the
+Mittag-Leffler problem at $p$ can be solved and yields $f$ (\verb|jump_or_jump|).
+\item Hence $\chi(D+p)=\chi(D)+1$, while $\deg(D+p)=\deg D+1$, and finite dimensionality is
+preserved in both directions.  Induction on the coefficients of $D$, adding and removing
+one point at a time, gives the statement for every divisor.
+\end{enumerate}
+\end{proof}
+
+Reference: O.~Forster, \emph{Lectures on Riemann Surfaces}, \S16--17.
+\end{document}
