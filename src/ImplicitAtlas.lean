@@ -673,6 +673,7 @@ import ImplicitAtlas.Specs.Full.GA.NormalModel
 import ImplicitAtlas.Specs.Full.GA.OrientationDescent
 import ImplicitAtlas.Specs.Full.GA.OrientationEquivariance
 import ImplicitAtlas.Specs.Full.GA.OrientationExistence
+import ImplicitAtlas.Specs.Full.GA.OrientationExistenceParts
 import ImplicitAtlas.Specs.Full.GA.OrientationProducts
 import ImplicitAtlas.Specs.Full.GA.OrientationSheafIdentification
 import ImplicitAtlas.Specs.Full.GA.OrientationSystem
