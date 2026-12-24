@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{COUSIN-REDUCE: reduction of the classification problem to the abstract Cousin problem}
+\date{}
+\begin{document}
+\maketitle
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Smooth.Universality.cousin\_reduce}
+(\texttt{Universality/Cousin/Nonlinear/Reduce/Basic.lean}). The hypotheses on the finrank theorem,
+absence of nodes and injectivity of the Kodaira--Spencer map are not used.
+
+\paragraph{The datum.} Use base coordinates centred at the two central points,
+$\sigma(s)=\chi_b^{-1}(s+\chi_b b)$ and $\tau(s)=\chi_c^{-1}(s+\chi_c c)$. Set
+$\Omega_{ij}=\{|z|<1:\psi_i(z,b)\in W_j\}$, $g_{ij}(z,s)=\varphi_j\psi_i(z,\sigma s)$,
+$g'_{ij}(z,s)=\varphi'_j\psi'_i(z,\tau s)$, and call index $i$ marked if $\psi_i(0,\cdot)$ is a marked
+section. The matching relation $\psi'=$ realisation of $\psi\circ e^{-1}$ on central fibres shows that
+$\psi_i(z,b)=\psi_j(w,b)$ iff $\psi'_i(z,c)=\psi'_j(w,c)$, which gives $g'=g$ at $s=0$. The product
+chart identities give the self, cocycle and central axioms; the cover hypothesis gives the radius
+$1/2$ cover; compactness of the overlaps follows because the total space is Hausdorff; separation of
+markings gives the marked-point axiom.
+
+\paragraph{Linearisation.} $\partial_s g_{ij}(z,0)v$ is the manifold derivative of
+$\varphi_j\psi_i(z,\cdot)$ at $b$ applied to $v$, so the hypothesis on the linearised equation is exactly
+\texttt{LinearSolvable} of the datum.
+
+\paragraph{Transport of the solution.} A solution $(f,u)$ gives $f_Q=\sigma\circ f\circ\tau^{-1}$ and
+$u_i(z,t)=u_i(z,\tau^{-1}t)$. The compatibility
+$\psi'_i(z,t)=\psi'_j(z',t)\Rightarrow\psi_i(u_i(z,t),f_Qt)=\psi_j(u_j(z',t),f_Qt)$ for
+$|z|,|z'|<3/4$ is obtained by the tube lemma on the compact square $|z|,|z'|\le 3/4$: off the central
+coincidence set the two points stay distinct (Hausdorff); at a coincidence one has
+$z'=g_{ij}(z,0)$ inside the overlap of radius $4/5$, and then the abstract compatibility together with
+the inverse property of the product chart applies.
+\end{document}
