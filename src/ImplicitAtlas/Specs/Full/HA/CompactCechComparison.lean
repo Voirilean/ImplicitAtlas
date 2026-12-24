@@ -1627,24 +1627,30 @@ def ModuleZeroStatement (R X : Type) [CommRing R] [TopologicalSpace X]
   ∀ F : CompactModule R X, shKOne F → shKTwo F →
     Function.Bijective (augment (moduleKComplex F) 0)
 
-/-- Lemma A.4.16: if `F` satisfies (ShK 3) and all stalks of `F` vanish, then `Ȟ^• (X; F) = 0`. -/
+/-- Lemma A.4.16: if `F` satisfies (ShK 1) and (ShK 3) and all stalks of `F` vanish, then
+`Ȟ^• (X; F) = 0`.  The hypothesis (ShK 1) `F(∅) = 0` (Def A.1.1) is necessary: without it the
+statement is false (see `Impl/Full/HA/CechEmptyNormalizationRegression.lean`). -/
 def StalksVanishStatement (R X : Type) [CommRing R] [TopologicalSpace X]
     [CompactSpace X] [T2Space X] : Prop :=
-  ∀ F : CompactModule R X, shKThree F → vanishingStalks F →
+  ∀ F : CompactModule R X, shKOne F → shKThree F → vanishingStalks F →
     ∀ q : ℤ, Subsingleton (compactCechH (moduleKComplex F) q)
 
-/-- Lemma A.4.17: if `F` satisfies (hShK 3), `H^i F = 0` for `i << 0`, and `F` has acyclic
-stalks, then `Ȟ^•(X; F) = 0`. -/
+/-- Lemma A.4.17: if `F` satisfies (hShK 1), (hShK 3), `H^i F = 0` for `i << 0`, and `F` has acyclic
+stalks, then `Ȟ^•(X; F) = 0`.  The hypothesis (hShK 1) `emptyDescent F` (Def A.2.5) is necessary:
+without it the statement is false (see `Impl/Full/HA/CechEmptyNormalizationRegression.lean`). -/
 def AcyclicStalksStatement (R X : Type) [CommRing R] [TopologicalSpace X]
     [CompactSpace X] [T2Space X] : Prop :=
-  ∀ F : KComplex R X, compactContinuity F → lowerVanishing F → acyclicStalks F →
+  ∀ F : KComplex R X, emptyDescent F → compactContinuity F → lowerVanishing F → acyclicStalks F →
     ∀ q : ℤ, Subsingleton (compactCechH F q)
 
-/-- Proposition A.4.18: for `F`, `G` satisfying (hShK 3) with `H^i = 0` for `i << 0`, a morphism
-inducing a quasi-isomorphism on all stalks induces an isomorphism on `Ȟ^•`. -/
+/-- Proposition A.4.18: for `F`, `G` satisfying (hShK 1) and (hShK 3) with `H^i = 0` for `i << 0`, a
+morphism inducing a quasi-isomorphism on all stalks induces an isomorphism on `Ȟ^•`.  The hypotheses
+(hShK 1) `emptyDescent F`, `emptyDescent G` (Def A.2.5) are necessary: without them the statement
+is false (see `Impl/Full/HA/CechEmptyNormalizationRegression.lean`). -/
 def StalkwiseInvarianceStatement (R X : Type) [CommRing R] [TopologicalSpace X]
     [CompactSpace X] [T2Space X] : Prop :=
-  ∀ (F G : KComplex R X), compactContinuity F → compactContinuity G →
+  ∀ (F G : KComplex R X), emptyDescent F → emptyDescent G → compactContinuity F →
+    compactContinuity G →
     lowerVanishing F → lowerVanishing G → ∀ u : KArrow F G, stalkQuasiIso u →
       ∀ q : ℤ, Function.Bijective (coefficient u q)
 
@@ -2347,13 +2353,16 @@ def ConeSequenceStatement (R X : Type) [CommRing R] [TopologicalSpace X] [Compac
     Function.Exact (coefficient (kConeIncl u) q) (coefficient (kConeProj u) q) ∧
     Function.Exact (coefficient (kConeProj u) q) (coefficient (shiftKArrow u 1) q)
 
-/-- Lemma A.4.20: for `F, G, H` satisfying (ShK 3) and `0 → F → G → H → 0` exact on stalks,
-`cone(u) → H` induces an isomorphism on `Ȟ^•` and the resulting long exact sequence
+/-- Lemma A.4.20: for `F, G, H` satisfying (ShK 1) and (ShK 3) and `0 → F → G → H → 0` exact on
+stalks, `cone(u) → H` induces an isomorphism on `Ȟ^•` and the resulting long exact sequence
 `Ȟ^q(F) → Ȟ^q(G) → Ȟ^q(H) → Ȟ^q(F[1])` is exact (the connecting map is that of
-`KShortComplex.connecting`). -/
+`KShortComplex.connecting`).  The hypotheses (ShK 1) `shKOne` (Def A.1.1) on `F`, `G`, `H` are
+necessary: without them the statement is false (see
+`Impl/Full/HA/CechEmptyNormalizationRegression.lean`). -/
 def LongExactSequenceStatement (R X : Type) [CommRing R] [TopologicalSpace X] [CompactSpace X]
     [T2Space X] : Prop :=
-  ∀ S : KShortComplex R X, shKThree S.F → shKThree S.G → shKThree S.H → S.stalkExact →
+  ∀ S : KShortComplex R X, shKOne S.F → shKOne S.G → shKOne S.H →
+    shKThree S.F → shKThree S.G → shKThree S.H → S.stalkExact →
     ∀ q : ℤ, ∃ hκ : Function.Bijective (coefficient S.coneMap q),
       Function.Exact (coefficient (moduleKArrow S.u) q) (coefficient (moduleKArrow S.v) q) ∧
       Function.Exact (coefficient (moduleKArrow S.v) q) (S.connecting q hκ) ∧

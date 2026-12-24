@@ -319,6 +319,7 @@ import ImplicitAtlas.Impl.Full.GW.VerticalRegularity.Comparison
 import ImplicitAtlas.Impl.Full.GW.VerticalRegularity.Incidence
 import ImplicitAtlas.Impl.Full.GW.VerticalRegularity.Vertical
 import ImplicitAtlas.Impl.Full.HA.AroundKernel.Main
+import ImplicitAtlas.Impl.Full.HA.CechEmptyNormalizationRegression
 import ImplicitAtlas.Impl.Full.HA.CompactCechComparison.Functoriality
 import ImplicitAtlas.Impl.Full.HA.ExtensionCounit.Main
 import ImplicitAtlas.Impl.Full.HA.ExtensionStalk.Main

@@ -1,0 +1,232 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{longtable}
+
+\newcommand{\HC}{\check{H}}
+\newcommand{\ShK}{\mathrm{ShK}}
+\newcommand{\hShK}{\mathrm{hShK}}
+\newcommand{\Kset}{\mathrm{KSet}}
+\newcommand{\Bool}{\mathbf{2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\title{FIX\_HA\_CECH\_EMPTY\_NORMALIZATION:\\
+restoring the empty-set normalisation hypotheses (ShK 1) / (hShK 1)\\
+in the compact \v{C}ech comparison statements}
+\author{maintenance card \code{FIX_HA_CECH_EMPTY_NORMALIZATION} (implicit-atlas)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Summary}
+
+Pardon's hypotheses for the compact \v{C}ech comparison theorem keep \emph{all} finite
+intersections of compact pieces, \emph{including the empty one} (Def A.4.10), and therefore
+require the normalisation at the empty set: (ShK 1) ``$F(\emptyset)=0$'' for module presheaves
+(Def A.1.1) and its homological counterpart (hShK 1) for complexes (Def A.2.5), next to the
+continuity conditions (ShK 3) / (hShK 3) (Def A.1.4 / A.2.5).  The Lean statements of Lemma A.4.16,
+Lemma A.4.17 and Proposition A.4.18 in
+\code{src/ImplicitAtlas/Specs/Full/HA/CompactCechComparison.lean} listed (ShK 3) / (hShK 3),
+lower vanishing and the stalk conditions, but \emph{not} (ShK 1) / (hShK 1).  Without them the
+statements are false: the machine-checked counterexample (two discrete points,
+$G(\emptyset)=\mathbb{Q}$, $G(K)=0$ elsewhere) satisfies all the remaining hypotheses and still
+has $\HC^1(\Bool;G)\neq 0$.
+
+This card adds the missing hypotheses to exactly the four affected statements
+(\code{StalksVanishStatement}, \code{AcyclicStalksStatement},
+\code{StalkwiseInvarianceStatement}, \code{LongExactSequenceStatement}), changes nothing else in
+them, and adds an independent regression file
+\code{src/ImplicitAtlas/Impl/Full/HA/CechEmptyNormalizationRegression.lean} that
+(i) keeps the old counterexample, (ii) refutes the \emph{old} statements, (iii) proves the
+degree-zero equivalence ``(hShK 1) for \code{moduleKComplex} $G$ $\iff$ (ShK 1) for $G$'' and
+(iv) shows that the new hypotheses are exactly what excludes the counterexample.
+
+\section{Pardon's hypotheses and their Lean counterparts}
+
+\begin{center}
+\begin{longtable}{lll}
+\hline
+Pardon & meaning & Lean predicate (Specs) \\
+\hline
+Def A.1.1 (ShK 1) & $G(\emptyset)=0$ & \code{shKOne G} \\
+Def A.1.4 (ShK 3) & continuity of the module presheaf $G$ & \code{shKThree G} \\
+Def A.2.5 (hShK 1) & the complex $F(\emptyset)$ is acyclic: every cycle is a boundary &
+\code{emptyDescent F} \\
+Def A.2.5 (hShK 3) & continuity of the complex $F$ & \code{compactContinuity F} \\
+-- & $H^iF=0$ for $i\ll 0$ & \code{lowerVanishing F} \\
+-- & stalks of $F$ are acyclic & \code{acyclicStalks F} \\
+-- & stalks of $G$ vanish & \code{vanishingStalks G} \\
+Def A.4.10 & $\Kset X$ = compact subsets of $X$, all intersections kept, incl.~$\emptyset$ &
+\code{KSet X}, \code{CompactCover}, \code{compactInsideDiagram} \\
+\hline
+\end{longtable}
+\end{center}
+
+Because $\Kset X$ contains $\emptyset$ (Def A.4.10), every \v{C}ech column of every compact cover
+contains the component along the empty piece, and the augmentation of a cover by $\emptyset$
+identifies it with the value on $\emptyset$.  This is why (ShK 1) / (hShK 1) are genuine
+hypotheses of A.4.16--A.4.18 and not decoration: see the counterexample below.
+
+\section{The counterexample (kept from the three earlier central refutations)}
+
+Let $\Bool=\{\mathsf{true},\mathsf{false}\}$ with the discrete topology and
+\[
+G(K)=\begin{cases}\mathbb{Q}, & K=\emptyset,\\ 0,& K\neq\emptyset,\end{cases}
+\qquad
+G(K\subseteq L)=
+\begin{cases}\mathrm{id}_{\mathbb{Q}},& L=\emptyset,\\ 0,&\text{otherwise}.\end{cases}
+\]
+In the regression file:
+\begin{itemize}
+\item \code{G : CompactModule Q Bool} (\code{def G}, line 216) with \code{G_zero_of_ne} and
+\code{G_subsingleton} (lines 239--246);
+\item \code{G_shKThree} (line 262) and \code{G_vanishingStalks} (line 248): the counterexample
+satisfies (ShK 3) and has vanishing stalks;
+\item $F:=\code{moduleKComplex}\ G$ (\code{abbrev F}, line 313) satisfies
+\code{F_continuity} (\code{compactContinuity F}), \code{F_lower} (\code{lowerVanishing F}) and
+\code{F_acyclicStalks} (\code{acyclicStalks F}) (lines 898--930);
+\item on the two-piece cover \code{C0} of $\Bool$ (line 776) the explicit $1$-cocycle \code{z0}
+(line 786; \code{z0_cocycle}, line 795) is evaluated to $1$ by the refinement-compatible
+functional \code{psiH} (lines 635--660; \code{psiH_refine}, line 750; \code{psiC_z0}, line 842),
+hence \code{not_subsingleton} (line 866):
+$\neg\,\mathrm{Subsingleton}(\code{compactCechH}\ F\ 1)$, i.e.~$\HC^1(\Bool;F)\neq 0$ although
+all stalks vanish.
+\end{itemize}
+
+\section{Refutation of the old statements (regression file, lines 963--1111)}
+
+The file defines the four \emph{old} statements verbatim (\code{StalksVanishStatementOld}, \dots,
+\code{LongExactSequenceStatementOld}, lines 968--995) and proves:
+\begin{itemize}
+\item \code{stalksVanish_old_false} (line 997): $\neg\ \code{StalksVanishStatementOld}\ \mathbb{Q}\ \Bool$;
+$G$ satisfies (ShK 3) and has vanishing stalks, but $\HC^1\neq 0$;
+\item \code{acyclicStalks_old_false} (line 1001): $\neg\ \code{AcyclicStalksStatementOld}\ \mathbb{Q}\ \Bool$;
+$F$ satisfies (hShK 3), lower vanishing and has acyclic stalks, but $\HC^1\neq 0$;
+\item \code{stalkwise_old_false} (line 1006): $\neg\ \code{StalkwiseInvarianceStatementOld}\ \mathbb{Q}\ \Bool$;
+the zero arrow \code{u0 : KArrow F F} (line 933) is a quasi-isomorphism on all stalks
+(\code{u0_stalkQuasiIso}, line 937) but induces the zero map on $\HC^1\cong\mathbb{Q}$
+(\code{coeffMap_u0}, \code{coefficient_u0}, lines 942--965), which is not an isomorphism;
+\item \code{longExact_old_false} (line 1077): $\neg\ \code{LongExactSequenceStatementOld}\ \mathbb{Q}\ \Bool$;
+the short complex \code{S0} with $F=G=H=G$ and zero arrows (line 1018) is exact on stalks
+(\code{S0_stalkExact}, line 1027: every stalk is the zero module) and satisfies (ShK 3) on all
+three terms, so the old statement produces an exact sequence
+$\HC^q(F)\xrightarrow{0}\HC^q(G)\xrightarrow{0}\HC^q(H)$ (\code{moduleKArrow_zero},
+\code{coeffMap_zero}, \code{coefficient_zero}, lines 1039--1075: all maps are zero).  Exactness
+at $\HC^q(G)$ would give $\ker(0)=\operatorname{im}(0)$, i.e.~$\HC^1\cong\mathbb{Q}=0$,
+a contradiction.
+\end{itemize}
+
+\section{The bridge between (hShK 1) and (ShK 1), and why the new hypotheses suffice}
+
+For $G:\code{CompactModule}\ R\ X$ the complex $\code{moduleKComplex}\ G$ is concentrated in
+degree $0$: \code{modIso} (line 132) gives $((\code{moduleKComplex}\ G)(K)).X_0\cong G(K)$ and
+\code{isZero_single_X_of_ne} (line 135) shows that all other degrees are zero objects.
+Consequently (\code{emptyDescent_moduleKComplex_iff}, line 146)
+\[
+\code{emptyDescent}\ (\code{moduleKComplex}\ G)\iff \code{shKOne}\ G :
+\]
+the complex $G(\emptyset)[0]$ is acyclic iff $G(\emptyset)=0$.  (Backward direction: every
+element of degree $0$ is a cycle; it is a boundary only if it is zero.  Forward direction: with
+$G(\emptyset)=0$ every cycle is zero, hence a boundary.)  Applied to the counterexample this gives
+\code{not_shKOne_G} (line 1096), \code{not_emptyDescent_F} (line 1105) and
+\code{counterexample_excluded} (line 1110).  So the four new hypotheses are not only necessary,
+they are precisely the normalisation that the counterexample violates, and for module presheaves
+the two forms (ShK 1) and (hShK 1) are equivalent.
+
+\section{Changes in \code{src/ImplicitAtlas/Specs/Full/HA/CompactCechComparison.lean}}
+
+Only hypotheses were added; all \v{C}ech data, arrows, conclusions and all other hypotheses are
+unchanged.  Line numbers refer to the file after the change (2609 lines; $+11$ lines of
+docstrings).
+
+\paragraph{1. Lemma A.4.16, \code{StalksVanishStatement} (lines 1630--1635).}
+Before (hypothesis part):
+\begin{quote}\small\ttfamily
+def StalksVanishStatement (R X : Type) [CommRing R] [TopologicalSpace X]\\
+\ \ \ \ [CompactSpace X] [T2Space X] : Prop :=\\
+\ \ $\forall$ F : CompactModule R X, shKThree F $\to$ vanishingStalks F $\to$ \dots{}
+\end{quote}
+After (new hypothesis \code{shKOne F}, Def A.1.1):
+\begin{quote}\small\ttfamily
+def StalksVanishStatement (R X : Type) [CommRing R] [TopologicalSpace X]\\
+\ \ \ \ [CompactSpace X] [T2Space X] : Prop :=\\
+\ \ $\forall$ F : CompactModule R X, shKOne F $\to$ shKThree F $\to$ vanishingStalks F $\to$ \dots{}
+\end{quote}
+
+\paragraph{2. Lemma A.4.17, \code{AcyclicStalksStatement} (lines 1639--1643).}
+Before:
+\begin{quote}\small\ttfamily
+\ \ $\forall$ F : KComplex R X, compactContinuity F $\to$ lowerVanishing F $\to$ acyclicStalks F $\to$ \dots{}
+\end{quote}
+After (new hypothesis \code{emptyDescent F}, Def A.2.5):
+\begin{quote}\small\ttfamily
+\ \ $\forall$ F : KComplex R X, emptyDescent F $\to$ compactContinuity F $\to$ lowerVanishing F $\to$\\
+\ \ \ \ acyclicStalks F $\to$ \dots{}
+\end{quote}
+
+\paragraph{3. Proposition A.4.18, \code{StalkwiseInvarianceStatement} (lines 1648--1654).}
+Before:
+\begin{quote}\small\ttfamily
+\ \ $\forall$ (F G : KComplex R X), compactContinuity F $\to$ compactContinuity G $\to$ \dots{}
+\end{quote}
+After (new hypotheses \code{emptyDescent F}, \code{emptyDescent G}, Def A.2.5):
+\begin{quote}\small\ttfamily
+\ \ $\forall$ (F G : KComplex R X), emptyDescent F $\to$ emptyDescent G $\to$ compactContinuity F $\to$\\
+\ \ \ \ compactContinuity G $\to$ \dots{}
+\end{quote}
+
+\paragraph{4. Lemma A.4.20 (long exact sequence), \code{LongExactSequenceStatement}
+(lines 2358--2367).}
+Before:
+\begin{quote}\small\ttfamily
+\ \ $\forall$ S : KShortComplex R X, shKThree S.F $\to$ shKThree S.G $\to$ shKThree S.H $\to$ S.stalkExact $\to$ \dots{}
+\end{quote}
+After (new hypotheses \code{shKOne S.F}, \code{shKOne S.G}, \code{shKOne S.H}, Def A.1.1; the
+refutation \code{longExact_old_false} uses three copies of $G$ and zero arrows):
+\begin{quote}\small\ttfamily
+\ \ $\forall$ S : KShortComplex R X, shKOne S.F $\to$ shKOne S.G $\to$ shKOne S.H $\to$\\
+\ \ \ \ shKThree S.F $\to$ shKThree S.G $\to$ shKThree S.H $\to$ S.stalkExact $\to$ \dots{}
+\end{quote}
+
+\section{Call sites, targets and scope}
+
+A project-wide search for the four statement names shows that no file under
+\code{src/ImplicitAtlas/Impl/**} (in particular \code{Impl/Full/HA/**} and
+\code{Impl/Full/HomotopyTensor/**}) refers to them, so no call site had to be adapted.  Nothing
+under \code{src/Targets/**} was modified, the rolled-back \code{PR_HA_CECH_CONE} and its old
+targets were not touched, and no conclusion or existing hypothesis was weakened.  The docstrings
+of the four statements now name the added hypotheses and point to the regression file.
+
+\section{Regression file \code{src/ImplicitAtlas/Impl/Full/HA/CechEmptyNormalizationRegression.lean}}
+
+Imports only \code{ImplicitAtlas.Specs.Full.HA.CompactCechComparison}; namespace
+\code{ImplicitAtlas.Full.HA.CompactCech.EmptyNormalizationRegression}; no
+\code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{implemented_by},
+\code{unsafe}.
+\begin{itemize}
+\item Lines 26--120: homological-algebra helpers for cochain complexes over \code{ModuleCat}
+(\code{iCycles_inj}, \code{homology-pi surjective}, \code{mkCyc},
+\code{homology-pi_eq_zero_iff}, \code{exists_mkCyc}, \code{map_cocycle},
+\code{homologyMap_mkCyc}, \code{eq_zero_of_isZero}).
+\item Lines 122--175: the degree-zero equivalence (\code{modIso}, \code{isZero_single_X_of_ne},
+\code{isZero_single_X_zero}, \code{emptyDescent_moduleKComplex_iff}) --- the positive statement
+``(hShK 1) for \code{moduleKComplex} $G$ $\iff$ (ShK 1) for $G$''.
+\item Lines 177--960: the counterexample (presheaf \code{G}, complex $F$, the explicit cocycle,
+the functional \code{psiH}, \code{not_subsingleton}, the (hShK 3)/lower-vanishing/acyclic-stalks
+facts, the zero arrow \code{u0} and its coefficient maps).
+\item Lines 963--1111: the old statements and their refutations
+(\code{stalksVanish_old_false}, \code{acyclicStalks_old_false}, \code{stalkwise_old_false},
+\code{longExact_old_false}), and \code{counterexample_excluded}.
+\end{itemize}
+
+\section{Verification}
+
+Single-file diagnostics \code{check --kind LEAN} on the regression file: \textbf{PASSED}
+(job \code{406a7cee-00e7-4b2b-bfb8-5e155ad8bdba}).  Central acceptance \code{check --kind CHECK}:
+see \code{review.md}.  The specification file only emits the pre-existing linter warnings of the
+mainline (unused section variables at lines 888, 1525, 2131, 2474 and in
+\code{CechAugmentation.lean:59}), none of them introduced by this card.
+
+\end{document}
