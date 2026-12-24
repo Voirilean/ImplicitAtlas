@@ -1,0 +1,32 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\title{PR\_ANALYSIS\_EL2-ASY-TRANS：框架传输的双射性}
+\maketitle
+对应 Pardon, arXiv:1309.2370v6, \S C.11（Proposition C.11.1 的前置）。
+验收声明 \texttt{Targets.PR\_ANALYSIS\_EL2-ASY-TRANS}，实现位于
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Transport}
+的 \texttt{transportBijective}。
+
+\section{命题}
+设 $G$ 是周期轨道 $\gamma$ 的框架与哈密顿流芽。则对每个 $t$，
+$\mathrm{transport}(t)=P_t^{-1}\circ d\varphi_t(\gamma(0))\circ P_0:V\to V$ 是双射。
+$P_t$ 为线性同构且 $V$ 有限维，故只需 $d\varphi_t(x_0)$ 单射（$x_0=\gamma(0)$）。
+
+\section{图卡中的哈密顿场}
+在以 $p$ 为心的图卡中，令 $\psi$ 为图卡逆，$A(z)(u,w)=\omega_{\psi z}(d\psi\,u,d\psi\,w)$。
+由 $\omega$ 的系数光滑与非退化，$A(z):E\to E^*$ 光滑且可逆，从而场的坐标表达
+\[F(s,z)=A(z)^{-1}\,d_z(H_s\circ\psi)\]
+光滑（\texttt{contDiffAt\_fieldCoord}），且等于 $d(\text{图卡})\,X_{H_s}$（\texttt{fieldCoord\_eq}）。
+
+\section{变分方程与单射性}
+固定 $s_0$，记 $g(s,y)=\mathrm{chart}_p(\varphi_s(\psi_0 y))$。$g$ 在 $(s_0,y_0)$ 附近光滑，
+$\partial_s g=F(s,g)$。由二阶导数对称性，$W(s)=D_yg(s,y_0)v$ 满足线性方程
+\[W'(s)=D_zF(s,g(s,y_0))\,W(s).\]
+系数连续，故由解的唯一性，$W$ 在 $s_0$ 附近某点为零当且仅当恒为零。
+$W(s)=0$ 与图卡选取无关，等价于 $d\varphi_s(x_0)v=0$。因此该性质对 $s$ 局部常值，从而在
+$\mathbb R$ 上常值。$s=0$ 时 $\varphi_0$ 在 $x_0$ 附近为恒等，故 $d\varphi_t(x_0)v=0$ 推出 $v=0$
+（\texttt{flow\_mfderiv\_injective}）。
+
+论证只用到锁定结构中给出的流芽：无需另行构造反向流，也不需要非退化或谱条件。
+\end{document}
