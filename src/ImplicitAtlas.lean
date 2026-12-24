@@ -27,6 +27,7 @@ import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Basic
 import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Support
 import ImplicitAtlas.Impl.Full.AT.HamiltonEquation.Basic
 import ImplicitAtlas.Impl.Full.DM.CurveIsomorphismClasses.Basic
+import ImplicitAtlas.Impl.Full.DM.ElementaryContraction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetStabilize.Basic
 import ImplicitAtlas.Impl.Full.DM.GromovBasis.Basic
 import ImplicitAtlas.Impl.Full.DM.RigidifiedNeighborhood.Basic

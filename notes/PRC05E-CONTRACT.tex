@@ -1,0 +1,43 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{定理}
+\title{PRC05E-CONTRACT：收缩一个不稳定有理分支}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源}
+J.~Pardon, \emph{Implicit atlases and intrinsic virtual fundamental classes},
+arXiv:1309.2370（\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}），
+Definition~9.1.1（$(g,n)$ 型节点曲线）。收缩不稳定分支是定义稳定化与遗忘映射时使用的标准构造。
+论文没有单独给出此引理的证明，下面的论证是本项目补写的标准论证。
+
+\section*{结论}
+\begin{theorem}
+设 $2g+n>2$，$A$ 为 $(g,n)$ 型带标记节点曲线，$K$ 为其正规化的一个不稳定有理分支
+（亏格零且特殊点至多两个）。则存在 $B$ 与收缩映射 $p\colon C_A\to C_B$，使 $\mathtt{ContractsOne}\ A\ B\ p$，
+且 $B$ 的正规化分支数严格少于 $A$。
+\end{theorem}
+Lean 声明：
+\texttt{ImplicitAtlas.Full.DM.Impl.ElementaryContraction.contractUnstableComponent}
+（\texttt{Impl/Full/DM/ElementaryContraction/Basic.lean}）。
+
+\section*{证明}
+记 $E\subseteq \tilde C$ 为 $K$ 的原像，它既开又闭。
+\begin{enumerate}
+\item $E\neq\tilde C$（\texttt{compl\_nonempty}）。否则只有一个分支且 $g$ 等于节点数 $\delta$；
+  $2\delta$ 个分支点与 $n$ 个标记点两两不同且都是特殊点，故 $2g+n\le 2$。
+\item 由 $C$ 连通，$E$ 中某分支点与 $E$ 外的点粘合（\texttt{exists\_exit}），
+  从而 $E$ 上没有自节点（\texttt{no\_self}），否则特殊点至少三个。
+\item 令 $S=\nu(E)$，$C_B$ 为把 $S$ 捏成一点的商，$\tilde C_B=\tilde C\setminus E$，$\nu_B=p\circ\nu$。
+  $p$ 与 $\nu_B$ 都是闭映射，故为商映射。与 $E$ 相连的点集
+  $T=\{t\notin E:\nu t\in S\}$ 有一或两个元素：一个时（有理尾）得光滑点，两个时（有理桥）得节点。
+\item 节点数减少一（\texttt{card\_nodes}）：$S$ 中原有节点与 $T$ 一一对应，新曲线上至多剩一个
+  节点 $p(S)$，且当且仅当 $|T|=2$。
+\item 分支数减少一（\texttt{card\_components}），其余分支与原分支同胚
+  （\texttt{fibreHomeo}），有理奇异同调函子给出亏格相等（\texttt{genus\_φ}）；
+  又 $g_K=0$，故算术亏格不变。
+\item 标记：$S$ 上至多一个标记点，且仅在 $|T|=1$ 时出现，此时它的像是光滑点。
+\end{enumerate}
+\end{document}
