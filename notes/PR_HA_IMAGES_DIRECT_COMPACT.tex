@@ -1,0 +1,23 @@
+\section*{PR\_HA\_IMAGES\_DIRECT\_COMPACT: 适当推前的紧集下降与自然比较}
+
+来源：J.~Pardon, arXiv:1309.2370v6, Lemma A.3.3--A.3.4。以下 $f\colon X\to Y$ 连续，紧集的逆像紧，
+$X,Y$ 局部紧 Hausdorff。声明位于 \texttt{ImplicitAtlas.Full.XP.SheafImages}。
+
+\subsection*{比较同构（\texttt{proper\_sheaf\_comparison}）}
+分量是 $\varinjlim_{V\supseteq K}F(f^{-1}V)\to\varinjlim_{U\supseteq f^{-1}K}F(U)$。由引理 A.3.2，
+对每个 $U\supseteq f^{-1}K$ 可取 $V\supseteq K$ 使 $f^{-1}V\subseteq U$；把 $s\in F(U)$ 送到
+$s|_{f^{-1}V}$ 的芽。两个选取经 $V\cap V'$ 一致，故得到逆映射（\texttt{isIso\_properGermAt}）。
+此处不需要层条件。
+
+\subsection*{紧层条件（\texttt{direct\_compact\_sections}）}
+(ShK1)、(ShK2) 由逆像保持空集、并与交直接得到。对 (ShK3)：紧集 $f^{-1}L$（$L\subseteq V$ 紧）
+在 $f^{-1}V$ 的紧子集中余尾，因为 $M\subseteq f^{-1}(fM)$；故
+$\varprojlim_{M\subseteq f^{-1}V}G(M)\cong\varprojlim_{L\subseteq V}G(f^{-1}L)$
+（\texttt{isIso\_directInsideAt}）。于是有自然同构
+$f_*\alpha_!G\cong\alpha_!f_*G$，并且交换图（\texttt{directInside\_square}）把 $f_*G$ 在 $K$
+处的余单位化为 $G$ 在 $f^{-1}K$ 处的余单位与上面的芽比较同构之复合。
+
+\subsection*{同伦 K-层条件（\texttt{direct\_hom\_compact}）}
+空下降与 Mayer--Vietoris 下降直接由逆像得到。连续性：由 A.3.2 与局部紧性，对
+$U\supseteq f^{-1}K$ 和开集 $W\supseteq K$，存在紧邻域 $L\subseteq W$ 使 $f^{-1}L\subseteq U$
+（\texttt{directCompactNbhd}）。把 $G$ 在 $f^{-1}K$ 处的上同类满射性与零核条件经此缩小邻域即得。
