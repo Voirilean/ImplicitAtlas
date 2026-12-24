@@ -380,6 +380,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Purity.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Restriction
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Proof
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.FootprintGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.LabelsGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationUniqueness.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionRegularOpen.Basic
