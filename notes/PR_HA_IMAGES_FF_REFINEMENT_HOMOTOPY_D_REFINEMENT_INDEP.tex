@@ -1,0 +1,26 @@
+\section*{PR\_HA\_IMAGES\_FF\_REFINEMENT\_HOMOTOPY\_D\_REFINEMENT\_INDEP}
+
+Pardon A.4.1: two refinement maps $f,g\colon B\to A$ from $W$ to $V$ induce the same map on
+\v{C}ech cohomology.
+
+\paragraph{Homotopy formula} (\texttt{prismGeneral\_d}). Give $B$ a linear order, let $z$ be an
+alternating $(p+1)$-cocycle of $V$, and let $H_bz$ be the one-point prism of the step at $b$. For
+a tuple $t$ let $T=\{t_0,\dots,t_{p+1}\}$. Since $H_bz$ is alternating and vanishes on tuples
+which do not contain $b$, on every face $s$ of $t$
+\[
+(Hz)(s)=\sum_{b\in T,\ f(b)\ne g(b)}(H_bz)(s).
+\]
+Hence $(dHz)(t)$ is the sum over these $b$ of $(dH_bz)(t)=(g_b^*z-f_b^*z)(t)$ (one-point case).
+Let $\Psi(S)$ be $(e_S^*z)(t)$ where $e_S$ equals $g$ on $S$ and $f$ elsewhere. On the entries of
+$t$ the map $f_b$ agrees with $e_{\{x\in T:x<b\}}$ and $g_b$ with $e_{\{x\in T:x\le b\}}$, and a
+pull-back on $t$ only depends on the values of the refinement map on $t$. When $f(b)=g(b)$ the
+corresponding difference vanishes. So
+\[
+(dHz)(t)=\sum_{b\in T}\bigl(\Psi(T_{\le b})-\Psi(T_{<b})\bigr)=\Psi(T)-\Psi(\emptyset)
+=(g^*z-f^*z)(t).
+\]
+
+\paragraph{Conclusion.} Any set carries a linear order (a well-order). In degree $p+1$,
+$f^*z-g^*z=d(-Hz)$ with $Hz$ alternating (\texttt{refinement\_independence\_aux}). In degree $0$
+the cocycle condition on the pair $(f(t_0),g(t_0))$ gives $f^*z=g^*z$. This proves
+\texttt{RefinementIndependenceStatement} (\texttt{refinement\_independence}).
