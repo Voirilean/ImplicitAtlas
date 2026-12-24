@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+
+\section*{PRC05I-U-SPHERE：单极点亚纯函数给出到 Riemann 球面的双全纯}
+
+来源：O.~Forster, \emph{Lectures on Riemann Surfaces}，§16（亏格零单值化的最后一步；通常用映射度
+论证，本文改用下述点集论证）。
+
+\begin{theorem}
+紧连通 Riemann 面 $M$ 上，若 $f$ 在 $M\setminus\{p\}$ 全纯且在 $p$ 处为单极点（留数为 $1$），
+则 $M$ 双全纯于 Riemann 球面。
+\end{theorem}
+
+\begin{proof}
+令 $F=f$，$F(p)=\infty$。在 $p$ 附近用球面的坐标 $1/w$，$F$ 表为
+$k(z)=(z-z_0)/(1+(z-z_0)h(z))$，故 $F$ 全纯且 $k'(z_0)=1$。
+
+$F$ 在任何点附近都不是常值（恒等定理加连通性），由开映射定理 $F$ 是开映射；像是开闭集，故满射。
+
+单射：记 $A$ 为至少有两个原像的值的集合，$C$ 为 $F$ 在其任何邻域上都不单的点集。
+$C$ 有限（每点的去心邻域内导数非零）。因 $F$ 开，$A$ 开；由紧性
+$\overline A\subseteq A\cup F(C)$。于是 $A\setminus F(C)$ 在连通集
+$\widehat{\mathbb C}\setminus F(C)$ 中既开又闭，而它不含 $\infty$（$\infty$ 只有原像 $p$，且
+$p\notin C$），故为空。于是 $A$ 是包含在有限集内的开集，即 $A=\varnothing$。
+
+逆映射全纯：逆连续；在每点的去心邻域内由反函数定理全纯，再由可去奇点定理在该点全纯。
+\end{proof}
+
+Lean 声明：\texttt{Impl/Full/DM/RiemannDegreeOne/Basic.lean} 中的
+\texttt{sphereOfSimplePole}。
+\end{document}
