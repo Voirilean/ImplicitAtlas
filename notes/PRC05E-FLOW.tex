@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRC05E-FLOW: infinitely many automorphisms give a holomorphic $\mathbb C$-flow}
+Implementation: \texttt{ImplicitAtlas.Full.DM.Impl.AutomorphismFlow.automorphismFlow}.
+
+\paragraph{Statement.}
+$K$ compact connected Riemann surface, $S\subset K$ finite with $|S|\ge3$ or $H_1(K;\mathbb Q)\ne0$,
+and the group $G$ of biholomorphisms fixing $S$ pointwise is infinite.  Then there is a continuous map
+$\Phi:\mathbb C\times K\to K$, holomorphic in each variable, with $\Phi_0=\mathrm{id}$,
+$\Phi_{a+b}=\Phi_a\circ\Phi_b$, $\Phi_t|_S=\mathrm{id}$, and $\Phi_t\ne\mathrm{id}$ for some $t$.
+No hypothesis beyond the locked statement is used; no uniformization or Riemann--Roch is used.
+
+\paragraph{1. Atlas and homology (\texttt{Atlas}, \texttt{Homology}).}
+Take the finite atlas of coordinate discs $\psi_j:B(0,4)\to K$ of \texttt{RigidificationExistence},
+together with holomorphy of $\psi_j$ and of the inverse coordinates $\kappa_j$.
+If $K=U\cup V$ with $U,V$ open and contractible and $U\cap V$ path connected, then
+$H_1(K;\mathbb Q)=0$: subdivide a $1$-cycle into chains $u+v$ modulo boundaries, correct by paths in
+$U\cap V$ joining the points of $\partial u$ to a base point, and use that cycles in a contractible
+space bound (\texttt{finrank\_HQ\_one\_of\_cover}).
+
+\paragraph{2. Equicontinuity (\texttt{Equicontinuity}).}
+For $\eta>0$ there is $r>0$ with $\varphi(\psi_j B(a,r))\subset\psi_i\bar B(z_0,\eta)=:D$ for all
+$\varphi\in G$, $|a|\le2$.  The length--area estimate gives a radius $\rho\ge r$, bounded below
+independently of $\varphi$, whose circle is mapped into $D$; put $O=\varphi(\psi_jB(a,\rho))$, so
+$\bar O\subset O\cup D$.  If $O\not\subset D$ then $K\setminus D\subset O$ by connectedness.
+When $|S|\ge3$, two marked points lie outside $D$, hence in $O$, hence in $\psi_jB(a,\rho)$, which
+contains at most one.  When $H_1\ne0$, the discs $O$ and $V=\psi_iB(z_0,2\eta)$ cover $K$ and
+$O\cap V$ is connected (a component inside $D$ would be open and closed in $O$), contradicting step 1.
+A net and pigeonhole argument then gives $g\in G\setminus\{\mathrm{id}\}$ arbitrarily close to the
+identity in coordinates (\texttt{exists\_near\_id}).
+
+\paragraph{3. The vector field (\texttt{VectorField}).}
+Choose $g_n\to\mathrm{id}$, set $d_{n,j}=\kappa_j g_n\psi_j-\mathrm{id}$ and
+$M_n=\max_j\sup_{|w|\le1}|d_{n,j}(w)|>0$.  The uniform transition estimate gives
+$|d_{n,j}|\le CM_n$ on $|w|\le2$.  The quotients $d_{n,j}/M_n$ are uniformly Lipschitz by Cauchy's
+estimate; their limit $V_j$ along an ultrafilter is holomorphic on $B(0,7/4)$, not identically zero,
+vanishes at the marked points, and transforms as a vector field: $V_j(Tz)=T'(z)V_i(z)$ with
+$T=\kappa_j\psi_i$.
+
+\paragraph{4. The flow (\texttt{LocalFlow}, \texttt{Flow}).}
+Picard iteration in complex time on each disc (the field is extended continuously to $\mathbb C$ by a
+radial retraction, so that every iterate is globally continuous) gives a local flow holomorphic in the
+time and in the initial value.  Integral curves are unique on connected open time sets.  Hence the
+local flows glue to $\varphi_t$, $|t|<\varepsilon$, with $\varphi_{a+b}=\varphi_a\varphi_b$ for small
+$a,b$, and $\Phi_t=(\varphi_{t/n})^{n}$ for any $n$ with $|t/n|<\varepsilon/2$.
+\end{document}

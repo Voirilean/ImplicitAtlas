@@ -26,6 +26,13 @@ import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.SmoothLift
 import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Basic
 import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Support
 import ImplicitAtlas.Impl.Full.AT.HamiltonEquation.Basic
+import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.Atlas
+import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.Basic
+import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.Equicontinuity
+import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.Flow
+import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.Homology
+import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.LocalFlow
+import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.VectorField
 import ImplicitAtlas.Impl.Full.DM.CurveIsomorphismClasses.Basic
 import ImplicitAtlas.Impl.Full.DM.ElementaryContraction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetReduction.Basic
