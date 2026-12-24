@@ -42,18 +42,26 @@ theorem edgeSections {ι : Type} [DecidableEq ι] [CompactSpace X] [T2Space X] {
   have hbd := edgeRegularSection A h R I S T (fun _ hz => hz) t hreg
   have hloc := (heb.1 I T hT).2 _ hbd
   let z₀ : T := ⟨⟨x.val, ⟨y, hy⟩, py⟩, x.property⟩
-  obtain ⟨V, hx, b, hb⟩ := hloc z₀
-  -- Restrict to the open footprint so that every point admits a lift to this chart.
-  let W : Opens ↥A.boundary :=
-    ⟨(boundaryAtlas A h).regularImage I, (boundaryAtlas A h).regularImage_open I⟩
-  refine ⟨V ⊓ W, ⟨hx, y, hy, py⟩, Obd.openModule.res V (V ⊓ W) inf_le_left b, ?_⟩
+  obtain ⟨W, hW, V, hV, b, hb⟩ := hloc z₀
+  -- The image of the genuine source-local graph neighborhood is open.
+  let f : T → ↥A.boundary := fun q => q.val.base
+  have hf : IsOpenMap f :=
+    (RegularZero.pr₁_isOpenMap (boundaryAtlas A h) I).comp hT.isOpenMap_subtype_val
+  let H : Opens ↥A.boundary := ⟨f '' W.1,hf _ W.isOpen⟩
+  have hle : H ≤ V := by
+    rintro y ⟨q,hq,rfl⟩
+    exact hV ⟨q,hq⟩
+  refine ⟨H,⟨z₀,hW,rfl⟩,Obd.openModule.res V H hle b,?_⟩
   intro x' hx'
-  obtain ⟨y', hy', py'⟩ := hx'.2
-  let z' : T := ⟨⟨x'.val, ⟨y', hy'⟩, py'⟩, x'.property⟩
+  obtain ⟨q,hq,hqt⟩ := hx'
+  have hqt' : x' = ⟨q.val.base,q.property⟩ := Subtype.ext hqt.symm
+  subst x'
   dsimp only
-  rw [ht x'.val I ⟨y', hy'⟩ py']
-  exact (hb z' hx'.1).trans
-    (HA.openGerm_res Obd.openModule (show V ⊓ W ≤ V from inf_le_left) x'.val hx' b).symm
+  rw [ht q.val.base I q.val.chart q.val.foot]
+  exact (hb ⟨q,hq⟩).trans
+    (HA.openGerm_res Obd.openModule hle q.val.base
+      (show q.val.base ∈ H from ⟨q,hq,rfl⟩) b).symm
 
 end ImplicitAtlas.Full.GA.Impl.BoundaryExact
 end
+

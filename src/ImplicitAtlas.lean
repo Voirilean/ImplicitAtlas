@@ -194,6 +194,7 @@ import ImplicitAtlas.Impl.Full.GA.BoundaryExact.EdgeSections
 import ImplicitAtlas.Impl.Full.GA.BoundaryExact.OpenSections
 import ImplicitAtlas.Impl.Full.GA.BoundaryRestriction
 import ImplicitAtlas.Impl.Full.GA.Labels.Basic
+import ImplicitAtlas.Impl.Full.GA.OrientationDescent.PullbackRegression
 import ImplicitAtlas.Impl.Full.GA.OrientationDescent.Sections
 import ImplicitAtlas.Impl.Full.GA.QuotientFootprints.Basic
 import ImplicitAtlas.Impl.Full.GA.RelativeVirtualOrientation.Transport

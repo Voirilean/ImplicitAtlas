@@ -128,20 +128,26 @@ private theorem ratio_sections (he : CompatibleIdentification A R O e)
     isPulledBackSection_germ O (RegularZero.pr₁ A I) U a
   have hright := (he.1 I S hs).1 s hleft
   have hleft' := (he'.1 I S hs).2 _ hright
-  obtain ⟨V,hV,b,hb⟩ := hleft' z
-  let W : Opens X := ⟨A.regularImage I,A.regularImage_open I⟩
-  refine ⟨V ⊓ W,⟨hV,⟨y,hy,p⟩⟩,O'.openModule.res V _ inf_le_left b,?_⟩
+  obtain ⟨W,hW,V,hV,b,hb⟩ := hleft' z
+  let f : S → X := fun q => q.val.base
+  have hf : IsOpenMap f := (RegularZero.pr₁_isOpenMap A I).comp hs.isOpenMap_subtype_val
+  let H : Opens X := ⟨f '' W.1,hf _ W.isOpen⟩
+  have hle : H ≤ V := by
+    rintro y ⟨q,hq,rfl⟩
+    exact hV ⟨q,hq⟩
+  refine ⟨H,⟨z,hW,rfl⟩,O'.openModule.res V H hle b,?_⟩
   intro t ht
-  obtain ⟨w,hw,pw⟩ := ht.2
-  let q : S := ⟨⟨t.val,⟨w,hw⟩,pw⟩,t.property⟩
-  have hq := hb q ht.1
+  obtain ⟨q,hq,hqt⟩ := ht
+  have hqt' : t = ⟨q.val.base,q.property⟩ := Subtype.ext hqt.symm
+  subst t
+  have hq' := hb ⟨q,hq⟩
   rw [HA.openGerm_res]
-  apply (e' I t.val ⟨w,hw⟩ pw).injective
+  apply (e' I q.val.base q.val.chart q.val.foot).injective
   rw [orientationRatio_respects he he']
-  change (e' I t.val ⟨w,hw⟩ pw).symm (e I t.val ⟨w,hw⟩ pw
-    (HA.openGerm O.openModule U t.val t.property a)) =
-    HA.openGerm O'.openModule V t.val ht.1 b at hq
-  simpa only [LinearEquiv.apply_symm_apply] using congrArg (e' I t.val ⟨w,hw⟩ pw) hq
+  change (e' I q.val.base q.val.chart q.val.foot).symm (e I q.val.base q.val.chart q.val.foot
+    (HA.openGerm O.openModule U q.val.base q.property a)) =
+    HA.openGerm O'.openModule V q.val.base (hV ⟨q,hq⟩) b at hq'
+  simpa only [LinearEquiv.apply_symm_apply] using congrArg (e' I q.val.base q.val.chart q.val.foot) hq'
 
 private def germEquiv (O : OrientationSystem X R) (U : Opens X) :
     O.openModule.obj U ≃ₗ[R] HA.germSections O.openModule U :=
@@ -279,3 +285,4 @@ theorem orientationUniqueIsomorphism :
   fun _ _ _ _ _ _ _ A R _ => orientation_unique_proof A R
 end ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationUniqueness
 end
+

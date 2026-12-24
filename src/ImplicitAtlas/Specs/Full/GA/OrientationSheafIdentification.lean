@@ -12,7 +12,9 @@ This file makes the sheaf condition precise: `e` and `e⁻¹` map *local section
 * The regular zero set is the graph `RegularZero A I = {(x, y) | Foot ∅ I y (base x)}`, with the two
   projections `pr₁ : → X` and `pr₂ : → X_I^reg`.
 * A local section of the left sheaf `pr₁^* o_X` over `S` is a family `s z ∈ (o_X)_{pr₁ z}` which is
-  locally, around each `z₀`, the family of germs (`HA.openGerm`) of one open section of `O.openModule`.
+  locally, on an open neighborhood in the regular zero graph around each `z₀`, the family of germs
+  (`HA.openGerm`) of one open section of `O.openModule`. Different sheets over the same base
+  point need not carry identical germ values.
 * A local section of the right sheaf `Hom(o_E, pr₂^* o_reg)` over `S` is a family of homomorphisms
   `o_E → (o_reg)_{pr₂ z}` (`chartLine`) which is locally given by an actual relative cycle
   (`ReliefCycle`) of the K-complex `[C_{n-1-•}(∂X^reg, ∂X^reg ∖ K) → C_{n-•}(X^reg, X^reg ∖ K)]`
@@ -79,6 +81,49 @@ def RegularZero.pr₁ : C(RegularZero A I, X) :=
 def RegularZero.pr₂ : C(RegularZero A I, A.Regular I) :=
   ⟨RegularZero.chart, continuous_snd.comp (RegularZero.continuous_toProd A I)⟩
 
+/-- The regular zero graph is the regular subset of the actual zero set of the
+obstruction coordinates. On this subset the first projection is the given footprint. -/
+def RegularZero.graphHomeomorph :
+    {y : ↥(extraZero A.charts ∅ I) // y.val ∈ A.charts.reg I} ≃ₜ RegularZero A I where
+  toFun z := ⟨A.base.symm (A.transitions.psi ∅ I (Finset.empty_subset I) z.val).val,
+    ⟨z.val.val,z.property⟩,
+    ⟨Finset.empty_subset I,z.val.property,(A.base.apply_symm_apply _).symm⟩⟩
+  invFun z := ⟨⟨z.chart.val,z.foot.mem_extraZero A.transitions⟩,z.chart.property⟩
+  left_inv := fun _ => rfl
+  right_inv := by
+    intro z
+    obtain ⟨x,y,p⟩ := z
+    obtain ⟨h,hz,hf⟩ := p
+    change (⟨A.base.symm (A.transitions.psi ∅ I (Finset.empty_subset I) ⟨y.val,hz⟩).val,y,_⟩ : RegularZero A I) =
+      ⟨x,y,_⟩
+    have he : A.base.symm (A.transitions.psi ∅ I (Finset.empty_subset I) ⟨y.val,hz⟩).val = x :=
+      (congrArg A.base.symm hf).trans (A.base.symm_apply_apply x)
+    cases he
+    rfl
+  continuous_toFun := by
+    apply continuous_induced_rng.mpr
+    apply Continuous.prod_mk
+    · exact A.base.symm.continuous.comp (continuous_subtype_val.comp
+        ((A.transitions.cont ∅ I (Finset.empty_subset I)).comp continuous_subtype_val))
+    · exact (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+  continuous_invFun :=
+    ((continuous_subtype_val.comp (RegularZero.pr₂ A I).continuous).subtype_mk _).subtype_mk _
+
+/-- The first projection is open: the regular subset is open in the zero
+set, the actual footprint map is open, and the footprint inclusion is open. -/
+theorem RegularZero.pr₁_isOpenMap : IsOpenMap (RegularZero.pr₁ A I) := by
+  let E := RegularZero.graphHomeomorph A I
+  have ho : IsOpen {y : ↥(extraZero A.charts ∅ I) | y.val ∈ A.charts.reg I} :=
+    (A.reg_open I).preimage continuous_subtype_val
+  let f := fun z : {y : ↥(extraZero A.charts ∅ I) // y.val ∈ A.charts.reg I} =>
+    A.base.symm (A.transitions.psi ∅ I (Finset.empty_subset I) z.val).val
+  have hf : IsOpenMap f :=
+    A.base.symm.isOpenMap.comp ((A.charts.foot_open ∅ I (Finset.empty_subset I)).isOpenMap_subtype_val.comp
+      ((A.transitions.opn ∅ I (Finset.empty_subset I)).comp ho.isOpenMap_subtype_val))
+  convert hf.comp E.symm.isOpenMap using 1
+  funext z
+  exact congrArg RegularZero.base (E.apply_symm_apply z).symm
+
 end RegularZeroSet
 
 /-! ### Local sections of the left sheaf `pr₁^* o_X` -/
@@ -86,31 +131,57 @@ end RegularZeroSet
 section LeftSections
 variable {X : Type} [TopologicalSpace X] {R : Type} [CommRing R] (O : OrientationSystem X R)
 
-/-- A family `s t ∈ (o_X)_{f t}` is a local section of the pull back `f^* o_X` iff around every `t`
-it is the family of germs of a single open section `a ∈ o_X(V)` with `f t ∈ V` (HA A.1.2–3: the
-sections of the inverse image are the locally represented families of germs). -/
-def IsPulledBackSection {T : Type} (f : T → X) (s : ∀ t : T, O.fiber (f t)) : Prop :=
-  ∀ t : T, ∃ (V : Opens X) (_ : f t ∈ V) (a : O.openModule.obj V),
-    ∀ (t' : T) (h' : f t' ∈ V), s t' = HA.openGerm O.openModule V (f t') h' a
+ /-- A family `s t ∈ (o_X)_{f t}` is a section of the inverse image iff
+around each source point it is represented on an open source neighborhood
+by a single open section of the base sheaf. The source neighborhood may
+be strictly smaller than the full inverse image of the base open. This is
+the locality of the sheafification in Pardon Def. A.3.5. -/
+def IsPulledBackSection {T : Type} [TopologicalSpace T] (f : T → X)
+    (s : ∀ t : T, O.fiber (f t)) : Prop :=
+  ∀ t, ∃ (W : Opens T) (_ : t ∈ W) (V : Opens X)
+      (h : ∀ t' : W, f t'.val ∈ V) (a : O.openModule.obj V),
+      ∀ t' : W, s t'.val = HA.openGerm O.openModule V (f t'.val) (h t') a
 
-/-- For the inclusion of a subset this is `IsSection`. -/
+/-- On a subspace inclusion the two local representation criteria agree. -/
 theorem isPulledBackSection_val_iff (K : Set X) (s : ∀ x : ↥K, O.fiber x.val) :
-    IsPulledBackSection O (Subtype.val : ↥K → X) s ↔ IsSection O K s := Iff.rfl
+    IsPulledBackSection O (Subtype.val : ↥K → X) s ↔ IsSection O K s := by
+  constructor
+  · intro h x
+    obtain ⟨W,hW,V,hV,a,ha⟩ := h x
+    obtain ⟨U,hU,hpre⟩ := isOpen_induced_iff.mp W.isOpen
+    let U' : Opens X := ⟨U,hU⟩
+    have hx : x.val ∈ U := by
+      exact Eq.mpr (congrArg (fun S : Set ↥K => x ∈ S) hpre) hW
+    let UV := V ⊓ U'
+    refine ⟨UV,⟨hV ⟨x,hW⟩,hx⟩,O.openModule.res V UV inf_le_left a,?_⟩
+    intro y hy
+    have hyW : y ∈ W := by
+      exact Eq.mp (congrArg (fun S : Set ↥K => y ∈ S) hpre) hy.2
+    rw [HA.openGerm_res]
+    exact ha ⟨y,hyW⟩
+  · intro h x
+    obtain ⟨V,hx,a,ha⟩ := h x
+    let W := Opens.comap (⟨Subtype.val,continuous_subtype_val⟩ : C(↥K,X)) V
+    exact ⟨W,hx,V,fun y => y.property,a,fun y => ha y.val y.property⟩
 
-/-- Pulling back along a map of the index space preserves local sections. -/
-theorem IsPulledBackSection.comap {T T' : Type} {f : T → X} {s : ∀ t : T, O.fiber (f t)}
-    (h : IsPulledBackSection O f s) (g : T' → T) :
+/-- Pulling back along a continuous map preserves local representation. -/
+theorem IsPulledBackSection.comap {T T' : Type} [TopologicalSpace T] [TopologicalSpace T']
+    {f : T → X} {s : ∀ t : T, O.fiber (f t)}
+    (h : IsPulledBackSection O f s) (g : T' → T) (hg : Continuous g) :
     IsPulledBackSection O (fun t => f (g t)) (fun t => s (g t)) := by
   intro t
-  obtain ⟨V, hV, a, ha⟩ := h (g t)
-  exact ⟨V, hV, a, fun t' h' => ha (g t') h'⟩
+  obtain ⟨W,ht,V,hV,a,ha⟩ := h (g t)
+  let W' := Opens.comap (⟨g,hg⟩ : C(T',T)) W
+  exact ⟨W',ht,V,fun u => hV ⟨g u.val,u.property⟩,a,
+    fun u => ha ⟨g u.val,u.property⟩⟩
 
-/-- The germs of one open section `a ∈ o_X(V)` form a local section of the pull back over
-`f⁻¹ V`. -/
-theorem isPulledBackSection_germ {T : Type} (f : T → X) (V : Opens X) (a : O.openModule.obj V) :
+/-- The germs of one open section give a pullback section over its inverse image. -/
+theorem isPulledBackSection_germ {T : Type} [TopologicalSpace T] (f : T → X)
+    (V : Opens X) (a : O.openModule.obj V) :
     IsPulledBackSection O (fun t : {t : T // f t ∈ V} => f t.1)
-      (fun t => HA.openGerm O.openModule V (f t.1) t.2 a) := fun t =>
-  ⟨V, t.2, a, fun _ _ => rfl⟩
+      (fun t => HA.openGerm O.openModule V (f t.1) t.2 a) := by
+  intro t
+  exact ⟨⊤,Set.mem_univ _,V,fun u => u.val.property,a,fun _ => rfl⟩
 
 end LeftSections
 
@@ -340,3 +411,4 @@ end SheafStatements
 
 end ImplicitAtlas.Full.GA
 end
+
