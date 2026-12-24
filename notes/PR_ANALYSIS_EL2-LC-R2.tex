@@ -1,0 +1,319 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Lp}[1]{L^{#1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\D}{\mathrm{D}}
+\newcommand{\tsup}{\operatorname{tsup}}
+\newcommand{\eLpnorm}[2]{\lVert #1\rVert_{\Lp{#2}}}
+
+\title{Notes for \texttt{PR\_ANALYSIS\_EL2-LC-R2}:\\
+Log-potential two-point estimate / second-order Morrey (plane, $1<p<2$)}
+\author{Voirilean project \texttt{implicit-atlas}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Card status: assembly card (zero Lean changes)}
+
+When this card was claimed, both of its dependencies (\texttt{PR\_ANALYSIS\_EL2-LC-R1} and
+\texttt{PR\_ANALYSIS\_EL2-LC-R2-ASM}) were already \texttt{COMPLETED} and their implementations
+had been merged into the mainline.  The session workspace therefore already contained a complete,
+\texttt{sorry}-free proof of the locked statement inside the owned directory
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/LocalChart/LogPotential/}:
+\begin{center}
+\begin{tabular}{ll}
+\texttt{UnitKernel.lean} & definition of \texttt{logDifference}, unit-kernel $\Lp{q}$ bound\\
+\texttt{Scale.lean}      & exact scaling of the $\Lp{q}$ norm of \texttt{logDifference}\\
+\texttt{Green.lean}      & logarithmic Green representation (regularisation $+$ IBP $+$ R1)\\
+\texttt{Basic.lean}      & \texttt{LogPotentialAnalysis}, \texttt{logPotentialTwoPoint} (158 lines), \texttt{logPotentialAnalysis}
+\end{tabular}
+\end{center}
+No Lean file was modified by this session; the only contribution is the present note and the
+formal \texttt{CHECK}/\texttt{finish} verification of the locked target
+\texttt{src/Targets/PR\_ANALYSIS\_EL2-LC-R2.lean}, which is
+\begin{verbatim}
+theorem verify_PR_ANALYSIS_EL2_LC_LogPotential : LogPotentialAnalysis :=
+  logPotentialAnalysis
+\end{verbatim}
+These notes document the mathematics that is actually in the mainline, so that the card record is
+self-contained.
+
+\section*{1. Statement}
+
+Let $\mathrm{PlaneCoord}$ be the plane $\R^2$ (as a \texttt{EuclideanSpace} over $\R$) with
+Lebesgue measure \texttt{volume}, and write $\D^2 g(z)=\texttt{fderiv ℝ (fderiv ℝ g) z}$ for the
+second Fr\'echet derivative of $g:\mathrm{PlaneCoord}\to\R$ (a bilinear form), with operator norm
+$\lVert\D^2g(z)\rVert$.  For $p\in[1,\infty]$ the \texttt{IsSobolevExponent p} hypothesis of the
+project is the conjunction $1<p\wedge p\neq\infty$, and
+$\eLpnorm{f}{p}=\texttt{(eLpNorm f p volume).toReal}$.
+
+\begin{definition}[\texttt{LogPotentialAnalysis}, \texttt{Basic.lean}]
+\label{def:LPA}
+$\mathrm{LogPotentialAnalysis}$ is the proposition
+\[
+\forall p\in\R_{\ge0\infty},\ \mathrm{IsSobolevExponent}(p)\to p<2\to
+\forall\alpha\in\R,\ 0<\alpha\to \alpha\le 2-\tfrac{2}{p}\to
+\exists C>0,\ \forall g:\mathrm{PlaneCoord}\to\R,\ \mathrm{ContDiff}\ \R\ 2\,g\to
+\mathrm{HasCompactSupport}\,g\to
+\forall x\,y,\ \lVert x-y\rVert\le 1\to
+\lVert g\,x-g\,y\rVert\le C\,\lVert x-y\rVert^{\alpha}\,\eLpnorm{z\mapsto\lVert\D^2g(z)\rVert}{p}.
+\]
+\end{definition}
+
+\begin{theorem}[\texttt{logPotentialTwoPoint}, \texttt{Basic.lean}; \texttt{logPotentialAnalysis} is its eta-expansion]
+\label{thm:main}
+Definition~\ref{def:LPA} holds.
+\end{theorem}
+
+\paragraph{Reading.}
+For $1<p<2$ and every H\"older exponent $\alpha\le 2-2/p\in(0,1)$ there is a constant $C=C(p)>0$
+such that every compactly supported $C^2$ function on the plane satisfies the H\"older estimate
+$\lVert g(x)-g(y)\rVert\le C\lVert x-y\rVert^{\alpha}\lVert\D^2g\rVert_{\Lp p}$ at distances
+$\lVert x-y\rVert\le1$.  This is the semi-norm (Morrey) form of the embedding
+$W^{2,p}(\R^2)\hookrightarrow C^{0,\,2-2/p}$; the full Sobolev norm is replaced by
+$\lVert\D^2g\rVert_{\Lp p}$ because $g$ is compactly supported and the proof goes through the
+Green representation, which only sees $\Delta g$.
+
+\paragraph{Why the restriction $\lVert x-y\rVert\le1$.}
+The proof produces the sharp exponent $2-2/p$: $\lVert g(x)-g(y)\rVert\le C'\lVert x-y\rVert^{2-2/p}\lVert\D^2g\rVert_{\Lp p}$
+for \emph{all} $x,y$.  The statement asks for an arbitrary $\alpha\le2-2/p$, and the comparison
+$\lVert x-y\rVert^{2-2/p}\le\lVert x-y\rVert^{\alpha}$ holds only when $\lVert x-y\rVert\le1$
+(it reverses for $\lVert x-y\rVert>1$ when $\alpha<2-2/p$).  Downstream (card
+\texttt{PR\_ANALYSIS\_EL2-LC-MRY}) distant points are handled by a supremum bound, so no loss
+is incurred.
+
+\section*{2. Paper alignment}
+
+\paragraph{Pardon, arXiv:1309.2370v6, Appendix B, around (B.1.7).}
+The paper needs the maps $\xi_i:B\to C_{s_0}$ of (B.1.7) to be ``highly differentiable'': $\xi_i$ is
+$C^{\ell}$ as a function of $u\in C^{\ell}$ (implicit function theorem), so (B.1.7) is $C^{\ell}$ as
+long as $W^{k,p}\hookrightarrow C^{\ell}$, \emph{which holds iff $(k-\ell)p>2$} (the Sobolev
+embedding on a Riemann surface, of real dimension $2$).  In the regime of this card,
+$(k,\ell)=(2,1)$ and $1<p<2$, one has $(k-\ell)p=p<2$, so $W^{2,p}\not\hookrightarrow C^1$;
+what survives is Morrey's refinement $W^{2,p}\hookrightarrow C^{0,\alpha}$ with
+$\alpha=(k-\ell)-2/p=2-2/p\in(0,1)$, obtained from
+$(k-\ell-1)p=p<2<(k-\ell)p=2p$.  The Lean statement is exactly this H\"older estimate, written
+with the second-order seminorm.
+
+\paragraph{Standard references.}
+The bound is the second-order Morrey inequality on $\R^2$: Gilbarg--Trudinger,
+\emph{Elliptic Partial Differential Equations of Second Order}, Lemma 7.16 (Campanato) and
+Lemma 7.17 (Morrey); Evans, \emph{Partial Differential Equations}, \S5.6.3, Theorem 6 (Morrey,
+higher order).  In contrast to the first-order Morrey inequality (which requires $p>2$ in the
+plane) the second-order version holds for every $p>1$; the threshold $p<2$ of this card is exactly
+where the \emph{conjugate} exponent $q=p'=p/(p-1)$ exceeds $2$, so that the logarithmic kernel
+difference belongs to $\Lp q$.
+
+\paragraph{Relation to \texttt{PR\_ANALYSIS\_EL2-LC-R1}.}
+R1 provides \texttt{rieszRepresentation} (first-order Riesz potential on the plane, with the
+normalisation $(2\pi)^{-1}$ and positive coefficients) and \texttt{morreyTwoPoint}, valid for
+$p>2$ only.  For $p\le2$ the Riesz kernel $w/\lVert w\rVert^2$ is not in $\Lp{p'}$, so first-order
+information is insufficient; the present card uses the second-order Green representation with the
+\emph{logarithmic} kernel, whose singularity is barely integrable and whose difference of two poles
+is in $\Lp q$ for every $q>2$.
+
+\section*{3. Proof chain (as implemented in \texttt{Basic.lean})}
+
+Fix $p$ with $1<p<2$ and set $q:=p/(p-1)=p'>2$ (real), $q_{\mathrm{ enn}}:=\texttt{ENNReal.ofReal}\ q$.
+The Lean proof performs the following steps; each quantifier is annotated with its origin in
+Section~\ref{sec:quant}.
+
+\begin{enumerate}
+\item \textbf{Exponent bookkeeping.}  From $1<p<2$ one gets $1<p_{\R}<2$, $q>2$, $q<\infty$,
+$q$ is a conjugate exponent of $p$ ($q^{-1}+p^{-1}=1$, \texttt{qr.IsConjExponent pr}), and
+$2/q=2-2/p$ (\texttt{hexp}).  Moreover $\texttt{ENNReal.ofReal}\ p_{\R}=p$.
+\item \textbf{Scaling constant.}  \texttt{logDifferenceBound q hq2 hqtop} (Scale.lean) gives
+$C'>0$ with, for all $x\,y$,
+$\texttt{logDifference}\ x\,y\in\Lp q$ and
+$\eLpnorm{\texttt{logDifference}\ x\,y}{q}\le C'\,\lVert x-y\rVert^{2/q}$.
+The final constant is $C:=C'/\pi$.
+\item \textbf{Green representation at $x$ and at $y$} (\texttt{logGreenRepresentation},
+Green.lean): for compactly supported $C^2$ $g$,
+\[
+g(x)=\frac1{2\pi}\int \log\lVert x-z\rVert\,\Delta g(z)\dd z,\qquad
+g(y)=\frac1{2\pi}\int \log\lVert y-z\rVert\,\Delta g(z)\dd z,
+\]
+with both integrands integrable.  Subtracting and using
+$\texttt{logDifference}\ x\,y\,z=\log\lVert x-z\rVert-\log\lVert y-z\rVert$,
+\[
+g(x)-g(y)=\frac1{2\pi}\int \texttt{logDifference}\ x\,y\,z\cdot\Delta g(z)\dd z .
+\tag{$\ast$}
+\]
+\item \textbf{H\"older.}  With $H(z):=\lVert\D^2g(z)\rVert$ (continuous, compactly supported,
+hence in $\Lp p$) and the conjugate pair $(q,p)$,
+\texttt{integral\_mul\_norm\_le\_Lp\_mul\_Lq} (available through the R1 import chain) yields
+\[
+\int\lVert\texttt{logDifference}\ x\,y\,z\rVert\,H(z)\dd z
+\le \eLpnorm{\texttt{logDifference}\ x\,y}{q}\,\eLpnorm{H}{p},
+\]
+after rewriting the two $\Lp{}$ norms via
+\texttt{Memℒp.eLpNorm\_eq\_integral\_rpow\_norm} as
+$(\int\lVert\cdot\rVert^{q})^{1/q}$ and $(\int\lVert\cdot\rVert^{p})^{1/p}$.
+\item \textbf{Laplacian vs.\ full Hessian.}  \texttt{norm\_planeLaplacian\_le}:
+$\lVert\Delta g(z)\rVert\le 2\lVert\D^2g(z)\rVert$, because
+$\Delta g=\sum_{i=1}^{2}\D^2g(e_i,e_i)$, $\lVert e_i\rVert=1$, and each term is bounded by the
+operator norm $\lVert\D^2g(z)\rVert$ (\texttt{ContinuousLinearMap.le\_opNorm₂}).
+\item \textbf{Combine.}  Taking norms in $(\ast)$,
+$\lVert g(x)-g(y)\rVert\le\frac1{2\pi}\cdot 2\,C'\lVert x-y\rVert^{2-2/p}\eLpnorm{H}{p}
+=\frac{C'}{\pi}\lVert x-y\rVert^{2-2/p}\eLpnorm{\D^2g}{p}$.
+\item \textbf{Exponent downgrade.}  If $x=y$ the left side vanishes.  Otherwise
+$0<\lVert x-y\rVert\le1$ and $\alpha\le2-2/p$ give
+$\lVert x-y\rVert^{2-2/p}\le\lVert x-y\rVert^{\alpha}$
+(\texttt{Real.rpow\_le\_rpow\_of\_exponent\_ge}); multiplying by the nonnegative
+$\eLpnorm{\D^2g}{p}$ finishes.
+\end{enumerate}
+
+\section*{4. Supporting lemmas (mainline, owned directory)}
+
+\begin{definition}[\texttt{UnitKernel.lean}]
+$\texttt{logDifference}\ x\,y\,z:=\texttt{Real.log}\ \lVert x-z\rVert-\texttt{Real.log}\ \lVert y-z\rVert$.
+\end{definition}
+
+\begin{lemma}[\texttt{logDifferenceUnitBound}, \texttt{UnitKernel.lean}]
+\label{lem:unit}
+For every $q\in\R_{\ge0\infty}$ with $2<q<\infty$ there is $C>0$ such that for all
+$u$ with $\lVert u\rVert=1$,
+$\texttt{logDifference}\ u\,0\in\Lp q$ and $\eLpnorm{\texttt{logDifference}\ u\,0}{q}\le C$.
+\end{lemma}
+
+\emph{Near region $\lVert z\rVert\le3$.}  The triangle inequality
+$|\log\lVert z\rVert-\log\lVert z-u\rVert|\le|\log\lVert z\rVert|+|\log\lVert z-u\rVert|$ and the
+elementary bound $|\log r|^{q}\le q^{q}\,r^{-1}+4^{q}$ for $0\le r\le4$ (\texttt{log\_pow\_near},
+from \texttt{Real.log\_le\_rpow\_div} for $r\le1$ and $\log r\le r$ for $r\ge1$) reduce the
+$q$-th power to $r^{-1}$, which is integrable on a disc because $\int_0^R r^{-1}\,r\dd r<\infty$
+(\texttt{singular\_lt\_top}, layer-cake).  The shifted term is estimated by translation invariance
+of the measure on a disc of radius $4$.
+
+\emph{Far region $\lVert z\rVert>3$.}  Here $\lVert u-z\rVert\ge\lVert z\rVert-1\ge\tfrac23\lVert z\rVert$, and
+$|\log a-\log b|\le|a-b|/\min(a,b)$ (\texttt{log\_diff\_le}, from
+$\log(a/b)\le a/b-1$) gives $\lVert\texttt{logDifference}\ u\,0\,z\rVert\le2\lVert z\rVert^{-1}$
+(\texttt{norm\_logDifference\_far}).  Then $(2\lVert z\rVert^{-1})^{q}=2^{q}\lVert z\rVert^{-q}$ with
+$\lVert z\rVert^{-q}$ integrable at infinity exactly because $q>2$ (\texttt{far\_lt\_top}, via
+\texttt{integrable\_one\_add\_norm}).  The membership in $\Lp q$ is genuine
+(\texttt{integrable\_norm\_rpow\_iff}), and $C=M^{1/q}+1$ with $M$ the $\R_{\ge0\infty}$ bound on
+$\int\lVert\cdot\rVert^{q}$.
+
+\begin{lemma}[\texttt{logDifferenceBound}, \texttt{Scale.lean}]
+\label{lem:scale}
+For every $q\in\R_{\ge0\infty}$ with $2<q<\infty$ there is $C>0$ such that for all $x\,y$,
+$\texttt{logDifference}\ x\,y\in\Lp q$ and
+$\eLpnorm{\texttt{logDifference}\ x\,y}{q}\le C\,\lVert x-y\rVert^{2/q}$.
+\end{lemma}
+
+\emph{Proof.}  The case $x=y$ is trivial ($\texttt{logDifference}\ x\,x=0$).  For $x\neq y$ put
+$d:=\lVert x-y\rVert>0$ and $u:=d^{-1}(y-x)$, $\lVert u\rVert=1$.  Translation
+(\texttt{logDifference\_translate}: $\texttt{logDifference}\ x\,y\,z=\texttt{logDifference}\ (y-x)\,0\,(y-z)$)
+and dilation invariance away from the two poles
+(\texttt{logDifference\_dilation}: $\texttt{logDifference}\ h\,0\,(d\bullet w)=\texttt{logDifference}\ (d^{-1}\bullet h)\,0\,w$,
+because $\log(d\,a)=\log d+\log a$ cancels between the two logs) together with the change of
+variables $w\mapsto d\bullet w$, $\int\Phi(d\bullet w)\dd w=d^{-2}\int\Phi$
+(\texttt{Measure.map\_addHaar\_smul}, \texttt{finrank\_euclideanSpace\_fin}) give the exact identity
+\[
+\int\lVert\texttt{logDifference}\ x\,y\,z\rVert^{q}\dd z
+= d^{\,2}\int\lVert\texttt{logDifference}\ u\,0\,w\rVert^{q}\dd w
+\tag{$\dagger$}
+\]
+(\texttt{logDifference\_power\_integral}); the two poles and the single point where the dilation
+formula fails have measure zero (\texttt{ae\_ne\_point}).  Taking $q$-th roots
+(\texttt{eLpNorm\_eq\_lintegral\_rpow\_enorm}, \texttt{Real.rpow\_mul}) converts $(\dagger)$ into
+$\eLpnorm{\texttt{logDifference}\ x\,y}{q}=d^{2/q}\,\eLpnorm{\texttt{logDifference}\ u\,0}{q}$, and
+Lemma~\ref{lem:unit} gives the claim. \hfill$\square$
+
+\begin{definition}[\texttt{Green.lean}]
+$\texttt{planeLaplacian}\ g\ z:=\sum_{i:\texttt{Fin}\,2}\D^2g(z)(e_i,e_i)$ with $e_i=\texttt{planeDir}\ i$ the
+standard basis of $\mathrm{PlaneCoord}$.
+\end{definition}
+
+\begin{lemma}[\texttt{logGreenRepresentation}, \texttt{Green.lean}]
+\label{lem:green}
+For $g\in C^2$ with compact support and every $x$,
+$z\mapsto\log\lVert x-z\rVert\,\Delta g(z)$ is integrable and
+$g(x)=\frac1{2\pi}\int\log\lVert x-z\rVert\,\Delta g(z)\dd z$.
+\end{lemma}
+
+\emph{Proof.}  Componentwise integration by parts.  For each $i$ and
+$h:=\D g(\cdot)(e_i)$ (which is $C^1$ with compact support, $\texttt{HasCompactSupport.fderiv\_apply}),
+\texttt{ibp\_component} shows that $\log\lVert x-\cdot\rVert\,\D^2g(\cdot)(e_i,e_i)$ and
+$((\lVert x-\cdot\rVert^{2})^{-1}(x-\cdot))_i\,h$ are integrable and
+\[
+\int\log\lVert x-z\rVert\,\D^2g(z)(e_i,e_i)\dd z
+=\int\Big(\frac{x-z}{\lVert x-z\rVert^{2}}\Big)_i\,\D g(z)(e_i)\dd z .
+\tag{$\ddagger$}
+\]
+To obtain $(\ddagger)$ the singular logarithm is replaced by the smooth regularisation
+$\texttt{logReg}\ x\,\varepsilon=\tfrac12\log(\lVert x-z\rVert^{2}+\varepsilon)$ with
+$\varepsilon_n=(n+1)^{-1}\to0$, whose derivative is
+$-(\lVert x-z\rVert^{2}+\varepsilon)^{-1}(x-z)$ (\texttt{logReg\_deriv});
+\texttt{integral\_mul\_fderiv\_eq\_neg\_fderiv\_mul\_of\_integrable} gives the integrated-by-parts identity
+for each $\varepsilon_n$ with no boundary term (compact support), and
+\texttt{tendsto\_integral\_of\_dominated\_convergence} passes to the limit.  The dominating function
+is $B(z)=\mathbf 1_{\overline B(0,R+\lVert x\rVert)}(x-z)\cdot\max(M,0)\cdot(\lVert x-z\rVert^{-1}+\lVert x-z\rVert^{2}+1)$,
+integrable by \texttt{majorant\_integrableOn} (the $r^{-1}$ singularity is integrable in the plane,
+$\texttt{integrableOn\_singular}); it dominates both $|\log\lVert x-z\rVert|$ and the regularised
+kernels uniformly in $n$ (\texttt{log\_norm\_le}, \texttt{logReg\_norm\_le},
+\texttt{kernel\_norm\_le}, \texttt{kernelReg\_norm\_le}).  Summing $(\ddagger)$ over $i$,
+$\sum_i \D^2g(z)(e_i,e_i)=\Delta g(z)$ on the left, and on the right
+$\sum_i ((x-z)/\lVert x-z\rVert^{2})_i\,\D g(z)(e_i)=\D g(z)\big((x-z)/\lVert x-z\rVert^{2}\big)$
+(\texttt{clm\_decomp}, from \texttt{plane\_decomp}); the resulting identity
+$\int\log\lVert x-\cdot\rVert\,\Delta g=\int\D g(\cdot)\big((x-\cdot)/\lVert x-\cdot\rVert^{2}\big)$
+combined with R1's \texttt{rieszRepresentation} $g(x)=(2\pi)^{-1}\int\D g(z)((x-z)/\lVert x-z\rVert^{2})\dd z$
+(applied to $g\in C^1$, $\texttt{ContDiff.of\_le}$) proves the lemma. \hfill$\square$
+
+\section*{5. Quantifier provenance}
+\label{sec:quant}
+
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantifier / hypothesis & Where it enters & Source\\
+\midrule
+$p:\R_{\ge0\infty}$, $\mathrm{IsSobolevExponent}(p)$, $p<2$ & $q=p/(p-1)>2$, $q<\infty$; needed by Lemmas~\ref{lem:unit}, \ref{lem:scale} & statement (locked)\\
+$\alpha\in\R$, $0<\alpha$, $\alpha\le2-2/p$ & only in step 7 (exponent downgrade) & statement (locked); Morrey exponent $2-2/p$ from Pardon (B.1.7)\\
+$\exists C>0$ & $C:=C'/\pi$, $C'$ from \texttt{logDifferenceBound} (depends on $p$ only) & constructed in step 2\\
+$\forall g$, $\mathrm{ContDiff}\ \R\ 2\,g$ & Green representation needs $g\in C^2$ ($\D g\in C^1$ for IBP, $\D^2g$ continuous for $H$) & Lemma~\ref{lem:green}\\
+$\mathrm{HasCompactSupport}\,g$ & no boundary term in IBP; integrability of $H$ and of the dominating function; $H\in\Lp p$ & Lemmas~\ref{lem:green}, step 4\\
+$\forall x\,y$, $\lVert x-y\rVert\le1$ & comparison $\lVert x-y\rVert^{2-2/p}\le\lVert x-y\rVert^{\alpha}$ & statement (locked); see \S1\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Constants.}
+The only constant is $C=C'/\pi$, where $C'$ is produced by \texttt{logDifferenceBound} for the
+conjugate exponent $q$; it depends on $p$ alone and is independent of $g$, $\alpha$, $x$ and $y$.
+The factor $2$ from $|\Delta g|\le2\lVert\D^2g\rVert$ cancels the $(2\pi)^{-1}$ of the Green
+representation, producing $C'/\pi$.  No numerical value of $C'$ is needed or claimed.
+
+\section*{6. Lean / Mathlib inventory}
+
+\paragraph{Project lemmas reused.}
+\texttt{rieszRepresentation} (R1, \texttt{...LocalChart.Riesz.Basic});
+\texttt{integral\_mul\_norm\_le\_Lp\_mul\_Lq} (H\"older for the integral of a product of a real-valued
+and an $\R_{\ge0\infty}$-valued function, available through the \texttt{Riesz.Basic} import chain);
+\texttt{planeDir}, \texttt{IsSobolevExponent}, \texttt{PlaneCoord}, \texttt{volume} (Specs).
+
+\paragraph{Mathlib lemmas used.}
+\texttt{integral\_mul\_fderiv\_eq\_neg\_fderiv\_mul\_of\_integrable},
+\texttt{tendsto\_integral\_of\_dominated\_convergence}, \texttt{Measure.map\_addHaar\_smul},
+\texttt{Measure.measurePreserving\_sub\_left}, \texttt{finrank\_euclideanSpace\_fin},
+\texttt{eLpNorm\_eq\_lintegral\_rpow\_enorm}, \texttt{Memℒp.eLpNorm\_eq\_integral\_rpow\_norm},
+\texttt{integrable\_norm\_rpow\_iff}, \texttt{integrable\_one\_add\_norm},
+\texttt{integrableOn\_Ioi\_rpow\_of\_lt}, \texttt{lintegral\_eq\_lintegral\_meas\_lt},
+\texttt{Real.log\_le\_rpow\_div}, \texttt{Real.log\_le\_sub\_one\_of\_pos},
+\texttt{Real.strictMonoOn\_log}, \texttt{Real.rpow\_le\_rpow\_of\_exponent\_ge},
+\texttt{ContinuousLinearMap.le\_opNorm₂}, \texttt{ContDiff.fderiv\_right},
+\texttt{Continuous.memℒp\_of\_hasCompactSupport}, \texttt{HasCompactSupport.fderiv\_apply}.
+
+\paragraph{Conventions.}
+Inside the implementation files the module path is
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.LocalChart.LogPotential}
+but the namespace opened for specifications is \texttt{ImplicitAtlas.Full.EL}; $\R_{\ge0\infty}$
+is handled with \texttt{open scoped ENNReal}.  No file in \texttt{Impl/**} imports
+\texttt{Targets}.
+
+\end{document}
