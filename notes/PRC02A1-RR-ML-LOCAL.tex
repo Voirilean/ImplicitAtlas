@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PRC02A1-RR-ML-LOCAL: analyticity of the corrected section and the first jump}
+
+Source: Kn\"oppel, \emph{Riemann surfaces}, the final step of Theorem~9.2.2.
+Lean module: \texttt{Impl/Full/DM/Deformation/RiemannRoch/MittagLeffler/Local.lean};
+main theorem \texttt{correction\_gives\_jump}.
+
+Let $E=D+[p]$ and let $u$ correct the cut-off principal part in the sense of
+\texttt{Correction}: at every point $x$ there are smooth coefficients $H_x$ (of the raw
+section in the $E$-frame) and $J_x$ (of $u$ in the $D$-frame) with
+$\bar\partial H_x=\bar\partial\,\tilde J_x$, where $\tilde J_x=J_x$ for $x\ne p$ and
+$\tilde J_p=(z-c_p)J_p$.
+
+\begin{enumerate}
+\item A real differentiable function with $\bar\partial=0$ is complex differentiable
+(\texttt{differentiableAt\_of\_dbar\_eq\_zero}); hence $G_x=H_x-\tilde J_x$ is analytic at
+$c_x$ (\texttt{analyticAt\_sub\_of\_dbar}).
+\item Define $q=\mathrm{raw}-u$ away from $p$ and $q(p)=0^{-E(p)}H_p(c_p)$. In the chart at
+any $x$ one has $q=(z-c_x)^{-E(x)}G_x$ on a full neighbourhood of $c_x$; hence
+$q$ lies in the $E$-bounded meromorphic functions. The value at $p$ is prescribed by this
+full-neighbourhood convention.
+\item Near $c_p$ the raw coefficient equals the radial cut-off (\texttt{raw\_center}), so
+$H_p(c_p)=1$ and $G_p(c_p)=1$.
+\item If $q=(z-c_p)^{-D(p)}h$ on a punctured neighbourhood with $h$ analytic, then
+$G_p=(z-c_p)h$ there, so $G_p(c_p)=0$: a contradiction. This is \texttt{FirstJump}.
+\end{enumerate}
+No existence statement for $u$ is used or assumed; it is the hypothesis of the theorem.
+Only $T_1$ and a complex chart structure are needed.
+\end{document}
