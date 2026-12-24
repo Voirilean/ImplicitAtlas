@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PRC02A1-SCHIFFER-RESTRICT: restricting a family of stable curves to an open set}
+
+Lean module: \texttt{Impl/Full/DM/Deformation/SchifferFamily/Restriction/Basic.lean};
+main theorem \texttt{exists\_restriction}.
+
+Let $P$ be a holomorphic nodal family over $B$, $U\subseteq B$ open with $b\in U$, and suppose
+$P$ is Kodaira--Spencer injective at every point of $U$.  Then the family over $U$ with total
+space $\pi^{-1}U$ is a family of stable curves (\texttt{restrictData}), its fibre at $b$ is that
+of $P$, and it is Kodaira--Spencer injective everywhere.
+
+This is the pull-back along an open embedding.
+\begin{enumerate}
+\item For an open submanifold, smoothness into it is smoothness into the ambient manifold,
+and the derivative of the inclusion is the identity
+(\texttt{contMDiffWithinAt\_opens\_iff}, \texttt{mfderiv\_opens\_val}).
+\item Hence the derivative of the restricted projection equals that of $\pi$; the smooth
+locus, the vertical spaces, the fibre normalizations and the vertical complex structure are
+those of $P$.  Node charts are composed with the inclusions.
+\item Smoothness of the vertical complex structure: with $r$ a local inverse of the
+inclusion, the required bundle map is $Tr\circ g\circ T\iota$, where $g$ is the one of $P$
+(\texttt{restrict\_smooth\_j}).
+\item A holomorphic lift of a tangent vector along the fibre of the restricted family is,
+after composition with $T\iota$, one for $P$; so injectivity is inherited
+(\texttt{restrict\_KSInjective}).
+\end{enumerate}
+\end{document}
