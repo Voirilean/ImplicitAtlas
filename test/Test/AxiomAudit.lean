@@ -451,6 +451,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-KSFAM-GLUE-LOCAL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-KSFAM-POINTS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-ANG"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-CMP-MODULUS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-BOOT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-GRAD"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-LIN"] },
