@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{PR\_HA\_CECH\_ALPHA: open \v{C}ech cohomology and compact \v{C}ech cohomology of $\alpha_*F$}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+The Lean module is
+\texttt{Impl/Full/XP/TerminalAlgebra/CechPurity/AlphaComparison/Proof.lean}.
+Here $X$ is compact Hausdorff, $F$ is a module diagram on open sets and
+$G=\alpha_*F$, so that $G(K)=\operatorname{colim}_{U\supseteq K}F(U)$.
+
+\begin{theorem}
+For every open sheaf $F$ and every $p$ there is a unique linear map
+$\Phi:\check H^p(X;F)\to\check H^p_{\mathrm{cpt}}(X;G)$ sending the class of an
+alternating cocycle $z$ on an open cover $\mathcal V$ to the class of its germ
+family on any finite compact cover refining $\mathcal V$, and $\Phi$ is bijective.
+\end{theorem}
+
+\section*{Germs}
+For a compact cover $K_1,\dots,K_n$ with $K_i\subseteq V_{g(i)}$ the germ of $z$
+on the simplex $i_0<\dots<i_p$ is the image of $z_{g(i_0)\dots g(i_p)}$ in
+$G(K_{i_0}\cap\dots\cap K_{i_p})$. It commutes with the \v{C}ech differential.
+Because $z$ is alternating, the germ along a refinement map $f$ equals the
+refinement of the germ: the sign of the permutation sorting $f(i_0),\dots,f(i_p)$
+is the sign used by the compact refinement map, and both sides vanish when $f$
+is not injective on the simplex. Since $G(K)$ is placed in degree $0$, the total
+complex in degree $p$ consists of the $p$-simplex families only.
+
+\section*{Construction of $\Phi$}
+The class of the germ does not depend on the compact cover (pass to the product
+cover) nor on the choice $g$: the two choices give two refinement maps to the
+open cover $W_i=V_{g_1(i)}\cap V_{g_2(i)}$, whose induced maps on cocycles differ
+by a coboundary (refinement independence for open covers). Germs of coboundaries
+are coboundaries, so $\Phi$ descends to the direct limit.
+
+\section*{Construction of the inverse}
+\begin{lemma}[shrinking]
+Given compact $K_1,\dots,K_n$ and open $U_T\supseteq\bigcap_{i\in T}K_i$ for all
+$T$, there are open $W_i\supseteq K_i$, inside any prescribed neighbourhoods,
+with $\bigcap_{i\in T}W_i\subseteq U_T$.
+\end{lemma}
+The proof is by induction on $T$, separating $K_a\setminus U_T$ from
+$\bigcap_{i\in T\setminus a}K_i$. Consequently every compact cochain is the germ
+of an alternating open cochain on a cover $\{W_i\supseteq K_i\}$, and an
+alternating open cochain with vanishing germ vanishes after shrinking. Hence a
+compact cocycle $x$ is the germ of an open cocycle $w$, and the class of $w$ in
+$\check H^p(X;F)$ depends only on the cohomology class of $x$: a difference of
+lifts is, after shrinking, the coboundary of a lift of the compact primitive
+(for $p=0$ there is no primitive and the germs agree). This map is linear and
+compatible with compact refinements, so it descends to
+$\check H^p_{\mathrm{cpt}}(X;G)$. It is inverse to $\Phi$ on the generators of
+both direct limits.
+
+\section*{Cocycle condition and uniqueness}
+The first statement of the card (the germ family is a total cocycle) is the
+commutation of germs with the differential. Uniqueness holds because open classes
+generate $\check H^p(X;F)$.
+\end{document}

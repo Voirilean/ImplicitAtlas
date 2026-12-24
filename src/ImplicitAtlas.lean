@@ -480,6 +480,7 @@ import ImplicitAtlas.Impl.Full.XP.GeneralComparison.Basic
 import ImplicitAtlas.Impl.Full.XP.PerturbationBridge.Basic
 import ImplicitAtlas.Impl.Full.XP.ProjectStatement.CrossReadout
 import ImplicitAtlas.Impl.Full.XP.ProjectStatement.Projections
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.AlphaComparison.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.ExtensionByZero.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.OpenBasics.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Bounded.Result
