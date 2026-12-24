@@ -1,0 +1,315 @@
+% notes/PR_ANALYSIS_EL2-LC-R1.tex
+% Card PR_ANALYSIS_EL2-LC-R1 : Riesz representation formula and Morrey's two point
+% inequality in the plane (p > 2).  Project implicit-atlas.
+% Session f5bcdaaf-d032-409e-8c6f-3b7086a3162d, 2026-12-25.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable,array}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Lp}{L^{p}}
+\newcommand{\Dg}{Dg}
+\newcommand{\K}{K}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\vol}{\,\partial\mathrm{volume}}
+
+\title{Notes for card \code{PR\_ANALYSIS\_EL2-LC-R1}\\[2pt]
+\large Riesz representation formula and Morrey's two point inequality\\ in the plane
+($p>2$)}
+\author{Voirilean session \code{f5bcdaaf-d032-409e-8c6f-3b7086a3162d}}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope of this session}
+
+When this session started, the complete proof had \emph{already} been integrated into the
+mainline (revision 716) by the maintenance card
+\code{FIX\_EL\_RIESZ\_REPRESENTATION\_SIGN}, which also repaired the sign of the locked
+target (\code{HUMAN\_NOTE: TARGET\_REPAIRED}, 2026-12-24 21:44Z).  The session workspace
+already contained the finished file
+\begin{center}\code{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/LocalChart/Riesz/Basic.lean}\end{center}
+(588 lines, no placeholders) together with the sign--regression file
+\code{Riesz/SignRegression.lean} (96 lines).  Consequently this session did
+\textbf{not} modify any Lean file: the locked target reduces to the one--line assembly
+\[
+\code{verify\_PR\_ANALYSIS\_EL2\_LC\_Riesz}\;:=\;\code{rieszMorreyAnalysis},
+\]
+and the only deliverable written here is the present note, whose purpose is to document
+the quantifier correspondence, the proof line, and the literature anchoring of the
+integrated code.
+
+\section*{1. Declarations}
+
+\paragraph{Locked target} (\code{src/Targets/PR\_ANALYSIS\_EL2-LC-R1.lean}, read--only).
+In the namespace \code{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.LocalChart.Riesz}
+with \code{open ImplicitAtlas.Full.EL MeasureTheory} and \code{open scoped ENNReal}:
+\begin{quote}\small
+\code{theorem verify\_PR\_ANALYSIS\_EL2\_LC\_Riesz :}\\
+\code{  (∀ g : PlaneCoord → ℝ, ContDiff ℝ 1 g → HasCompactSupport g → ∀ x : PlaneCoord,}\\
+\code{    g x = (1 / (2 * Real.pi)) *}\\
+\code{      ∫ z, fderiv ℝ g z ((‖x - z‖ ^ 2)⁻¹ • (x - z)) ∂volume) ∧}\\
+\code{  (∀ p : ℝ≥0∞, IsSobolevExponent p → 2 < p →}\\
+\code{    ∃ C : ℝ, 0 < C ∧ ∀ g : PlaneCoord → ℝ, ContDiff ℝ 1 g → HasCompactSupport g →}\\
+\code{      ∀ x y : PlaneCoord,}\\
+\code{        ‖g x - g y‖ ≤ C * ‖x - y‖ ^ (1 - 2 / p.toReal) *}\\
+\code{          (eLpNorm (fun z => ‖fderiv ℝ g z‖) p volume).toReal) :=}\\
+\code{  rieszMorreyAnalysis}
+\end{quote}
+
+\paragraph{Implementation} (\code{Riesz/Basic.lean}; imports only \code{Mathlib} and
+\code{ImplicitAtlas.Specs.Full.EL.WeakDerivatives}; no \code{Targets} import).
+\begin{itemize}
+\item \code{def rieszK (w : PlaneCoord) : PlaneCoord := (‖w‖ ^ 2)⁻¹ • w} -- the planar Riesz kernel
+  $\K(w)=w/\lvert w\rvert^{2}$.
+\item \code{theorem norm\_rieszK (w) : ‖rieszK w‖ = ‖w‖⁻¹}.
+\item \code{theorem rieszRepresentation (g : PlaneCoord → ℝ) (hg : ContDiff ℝ 1 g)}\\
+  \code{    (hgcs : HasCompactSupport g) (x : PlaneCoord) :}\\
+  \code{    g x = (1 / (2 * Real.pi)) * ∫ z, fderiv ℝ g z ((‖x - z‖ ^ 2)⁻¹ • (x - z)) ∂volume}.
+\item \code{theorem morreyTwoPoint (p : ℝ≥0∞) (hp : IsSobolevExponent p) (hp2 : 2 < p) :}\\
+  \code{    ∃ C : ℝ, 0 < C ∧ ∀ g : PlaneCoord → ℝ, ContDiff ℝ 1 g → HasCompactSupport g →}\\
+  \code{      ∀ x y : PlaneCoord,}\\
+  \code{        ‖g x - g y‖ ≤ C * ‖x - y‖ ^ (1 - 2 / p.toReal) * (eLpNorm (fun z => ‖fderiv ℝ g z‖) p volume).toReal}.
+\item \code{def RieszMorreyAnalysis : Prop := (first conjunct) ∧ (second conjunct)} -- verbatim copy of the
+  target statement.
+\item \code{theorem rieszMorreyAnalysis : RieszMorreyAnalysis := ⟨rieszRepresentation, morreyTwoPoint⟩}.
+\end{itemize}
+The private lemmas in \code{Riesz/Basic.lean} (in order of appearance):
+\code{measurable\_rieszK}, \code{rieszK\_smul}, \code{rieszK\_sub\_norm},
+\code{singular\_lt\_top}, \code{far\_lt\_top}, \code{integrableOn\_singular},
+\code{integrable\_norm\_mul}, \code{measurable\_rep}, \code{integrable\_rep},
+\code{integral\_radial}, \code{toSphere\_univ}, \code{unit\_kernel\_bound},
+\code{kernel\_scale}.
+The companion file \code{Riesz/SignRegression.lean} machine--checks the sign:
+\code{wrongSign\_rhs\_eq\_neg}, \code{not\_wrongSignRepresentation\_of\_ne\_zero},
+\code{not\_wrongSignRepresentation} (refutation of the old negative prefactor by a
+Mathlib \code{ContDiffBump} at its centre), \code{rieszRepresentation\_positive},
+\code{regressionBump\_rightSign}.
+
+\section*{2. Quantifier correspondence (target $\leftrightarrow$ implementation $\leftrightarrow$ literature)}
+
+\begin{longtable}{@{}p{0.30\textwidth}p{0.30\textwidth}p{0.34\textwidth}@{}}
+\toprule
+Target quantifier / term & Implementation counterpart & Provenance \\
+\midrule
+\endhead
+\multicolumn{3}{@{}l}{\emph{First conjunct: representation formula}}\\[2pt]
+$\forall g:\text{PlaneCoord}\to\R$ & \code{rieszRepresentation (g : PlaneCoord → ℝ)} &
+Evans \S2.2.1: $u\in C^1_c(\R^2)$ (Pardon (B.1.7) applied to compactly supported test functions)\\
+\code{ContDiff ℝ 1 g} & \code{hg : ContDiff ℝ 1 g} & Evans: $u\in C^1$; the weak--derivative
+  reading of $W^{1,p}$ is deliberately \emph{not} needed here (card scope: no weak derivatives)\\
+\code{HasCompactSupport g} & \code{hgcs : HasCompactSupport g} & Evans \S2.2.1: compact support, so that
+  the boundary term at infinity and the discarded ball both vanish\\
+$\forall x:\text{PlaneCoord}$ & \code{(x : PlaneCoord)} & evaluation point of the fundamental solution\\
+$g\,x=(2\pi)^{-1}\int \Dg(z)\cdot\frac{x-z}{|x-z|^{2}}\dd z$ & identical right--hand side in
+  \code{rieszRepresentation} & Evans \S2.2.1, representation via the fundamental solution
+  $\Phi(x)=-\frac1{2\pi}\log|x-y|$ and integration by parts; G--T Lem 7.16\\[4pt]
+\multicolumn{3}{@{}l}{\emph{Second conjunct: Morrey two point inequality}}\\[2pt]
+$\forall p:\R_{\ge0}\cup\{\infty\}$ & \code{(p : ℝ≥0∞)} & Pardon (B.1.7): the Sobolev exponent $p$\\
+\code{IsSobolevExponent p} & \code{hp : IsSobolevExponent p} & Specs predicate selecting a finite
+  non--zero exponent; the proof uses only \code{hp.2.ne : p ≠ ∞}\\
+\code{2 < p} & \code{hp2 : 2 < p} & Pardon (B.1.7): $(k-\ell)p>2$ with $k-\ell=1$;
+  Evans Thm 4 \S5.6.2: $n<p$ with $n=2$\\
+$\exists C:\R,\;0<C$ & \code{C := (1 / (2 * Real.pi)) * M.toReal ^ (1 / Q) + 1} & Evans Thm 4: a constant
+  depending only on $n=2$ and $p$ (through $M=M(Q)$, \code{unit\_kernel\_bound})\\
+$\forall g$, \code{ContDiff ℝ 1 g}, \code{HasCompactSupport g} & same hypotheses & Evans Thm 4 is stated for
+  $C^1$ functions and extended by density; this card stops at $C^1_c$\\
+$\forall x\,y:\text{PlaneCoord}$ & \code{(x y : PlaneCoord)} & the two points\\
+$|g\,x-g\,y|\le C\,|x-y|^{1-2/p}\,\|\Dg\|_{\Lp}$ & identical inequality & Evans \S5.6.2 Thm 4 (Morrey):
+  $|u(x)-u(y)|\le C|x-y|^{1-n/p}\|Du\|_{\Lp}$, $n=2$; G--T Lem 7.17\\
+\bottomrule
+\end{longtable}
+Neither conjunct is strengthened or weakened: the two statements are copied character for character
+into \code{RieszMorreyAnalysis}, and the target is discharged by the pairing
+\code{⟨rieszRepresentation, morreyTwoPoint⟩}.
+
+\section*{3. Proof line (four steps, as implemented in \code{Riesz/Basic.lean})}
+
+Throughout $g\in C^1_c(\R^2)$, $\Dg=$ \code{fderiv ℝ g}, and $\K(w)=w/|w|^{2}$.
+
+\subsection*{Step 1. Kernel identities and local integrability}
+
+\begin{lemma}[\code{norm\_rieszK}, \code{rieszK\_sub\_norm}]
+For $w\neq0$, $|\K(w)|=|w|^{-1}$. For $a,b\neq0$,
+\[
+|\K(a)-\K(b)|=\frac{|a-b|}{|a|\,|b|}.
+\]
+\end{lemma}
+The second identity is Mathlib's \code{dist\_div\_norm\_sq\_smul} specialised to the exponent $1$;
+it is the algebraic core of the far--zone estimate below.
+
+\begin{lemma}[\code{singular\_lt\_top}, \code{far\_lt\_top}, \code{integrableOn\_singular}]
+For $0<s<2$, $\int_{\bar B(0,R)}|w|^{-s}\dd w<\infty$ for every $R$; for $r>2$,
+$\int_{\bar B(0,2)^c}|w|^{-r}\dd w<\infty$. In particular $w\mapsto|w|^{-1}$ is locally integrable.
+\end{lemma}
+The first integral is evaluated by the layer--cake formula
+\code{lintegral\_eq\_lintegral\_meas\_lt} and the one--dimensional criterion
+\code{integrableOn\_Ioi\_rpow\_of\_lt} (polar coordinates in disguise, exactly the
+$\int_\varepsilon^R r^{-1}\dd r=2\pi(\log R-\log\varepsilon)$ computation of the card description);
+the second uses \code{integrable\_one\_norm} for $(1+|w|)^{-r}$.
+
+\begin{lemma}[\code{integrable\_norm\_mul}, \code{integrable\_rep}]
+$\Dg$ is continuous with compact support (\code{hg.continuous\_fderiv}, \code{hgcs.fderiv ℝ});
+hence $z\mapsto|\Dg(z)|\,|x-z|^{-1}$ and $z\mapsto\Dg(z)(\K(x-z))$ are integrable.
+\end{lemma}
+This is the Evans \S2.2.1 fact that $\K\in L^1_{\mathrm{loc}}$ and $\Dg$ is bounded with compact support.
+
+\subsection*{Step 2. The representation formula = Green's formula in polar coordinates}
+
+After the substitution $w=x-z$ (\code{integral\_sub\_left\_eq\_self}) the integral of
+$F(w)=\Dg(x-w)(\K(w))$ is decomposed over $\R^2\setminus\{0\}\simeq S^1\times(0,\infty)$ via
+\code{homeomorphUnitSphereProd}; the volume factorises as
+$\mathrm{toSphere}\otimes\mathrm{volumeIoiPow}\,(1)$
+(\code{measurePreserving\_homeomorphUnitSphereProd}) and
+$\mathrm{toSphere}(\R^2)=2\pi$ (\code{toSphere\_univ}).
+
+\begin{lemma}[\code{integral\_radial}]
+For $\theta\in S^1$,
+$\int_{0}^{\infty}\Dg(x-r\theta)\bigl(\K(r\theta)\bigr)\;r\,\dd r=g(x)$.
+\end{lemma}
+\begin{proof}
+Put $\varphi(s)=g(x-s\theta)$; it is $C^1$ with compact support and the chain rule
+(\code{HasFDerivAt.comp\_hasDerivAt}) gives $\varphi'(s)=-\Dg(x-s\theta)(\theta)$.
+Since $\K(r\theta)=r^{-1}\theta$ (\code{rieszK\_smul}), the integrand weighted by the Jacobian $r$ equals
+$r\,\Dg(x-r\theta)(\theta/r)=\Dg(x-r\theta)(\theta)=-\varphi'(r)$.
+Integrating over $r\in(0,\infty)$ with \code{HasCompactSupport.integral\_Ioi\_deriv\_eq} gives
+$\varphi(0)-\varphi(\infty)=g(x)$.
+\end{proof}
+
+Fubini for the product measure (\code{integral\_prod}, integrability from Step 1) then yields
+$\int \Dg(z)(\K(x-z))\dd z=2\pi\,g(x)$, i.e.
+\begin{theorem}[\code{rieszRepresentation}]
+$g(x)=\dfrac1{2\pi}\displaystyle\int \Dg(z)\cdot\frac{x-z}{|x-z|^{2}}\dd z$.
+\end{theorem}
+\begin{remark}
+This is precisely Green's formula for the fundamental solution $\Phi(x-y)=-\frac1{2\pi}\log|x-y|$
+of Evans \S2.2.1. The $\varepsilon$--cutoff of the classical proof (boundary term
+$O(\varepsilon\,\sup|\nabla g|)\to0$, discarded ball $O(\varepsilon)\to0$) is replaced by the
+one--dimensional fundamental theorem of calculus along each ray, which is why no boundary term
+survives. The kernel points from $z$ towards $x$: for a radial decreasing bump centred at $x$,
+$\Dg(x-r\theta)(\theta)=-\varphi'(r)\ge0$ and the integral equals $2\pi g(x)$, so the prefactor is the
+\emph{positive} $(2\pi)^{-1}$ (see \S5).
+\end{remark}
+
+\subsection*{Step 3. Two--point reduction and kernel difference bounds}
+
+By Step 2 at $x$ and at $y$, by linearity of the integral and by Step 1,
+\[
+g\,x-g\,y=\frac1{2\pi}\int \Dg(z)\bigl(\K(x-z)-\K(y-z)\bigr)\dd z
+\qquad(\code{hdiff}),
+\]
+hence with $D(z)=|\Dg(z)|$ and $k(z)=|\K(x-z)-\K(y-z)|$,
+$|g\,x-g\,y|\le\frac1{2\pi}\int D\,k$ (\code{h1}, \code{norm\_integral\_le\_of\_norm\_le}).
+
+Let $h=x-y$, $d=|h|>0$ (the case $x=y$ is trivial). The needed bound on $k$ in $L^q$,
+$1<q<2$, is obtained for the \emph{unit} difference first and then rescaled.
+
+\begin{lemma}[\code{unit\_kernel\_bound}]
+For $1<q<2$ there is $M<\infty$ such that for every $e$ with $|e|=1$,
+$\int|\K(u)-\K(u-e)|^{q}\dd u\le M$.
+\end{lemma}
+\begin{proof}
+Near zone $|u|\le2$: the triangle inequality and Step 1 give
+$|\K(u)-\K(u-e)|\le|u|^{-1}+|u-e|^{-1}$; then $(a+b)^{q}\le2^{q}(a^{q}+b^{q})$, the shifted ball
+$B(e,3)\supset\bar B(0,2)$, and Step 1 (with $q<2$) bound this part by $2^{q}(I_2+I_3)$.
+Far zone $|u|>2$: here $|u-e|\ge|u|/2$, so the exact identity of Step 1 gives
+$|\K(u)-\K(u-e)|=|e|/|u|\le2|u|^{-2}$, and $2q>2$ makes $\int|u|^{-2q}$ finite over the complement of a ball.
+\end{proof}
+
+\begin{lemma}[\code{kernel\_scale}]
+With $e=h/d$, $\displaystyle\int|\K(w)-\K(w-h)|^{q}\dd w=d^{\,2-q}\int|\K(u)-\K(u-e)|^{q}\dd u$.
+\end{lemma}
+\begin{proof}
+Substitute $w=d\,u$ (\code{Measure.map\_addHaar\_smul}, Jacobian $d^{2}$ in dimension $2$) and use
+homogeneity $\K(d\,u)=d^{-1}\K(u)$ (\code{rieszK\_smul}); the powers combine to
+$d^{2}\cdot d^{-q}=d^{2-q}$.
+\end{proof}
+Consequently $\int k^{q}\le d^{\,2-q}M$ (\code{hlin}); in particular $k\in L^q$.
+
+\begin{remark}
+The card description splits $\K(a)-\K(b)=(a-b)/|a|^{2}+b\,(|a|^{-2}-|b|^{-2})$ on the far zone
+$|x-z|\ge3d$ to obtain $C\,d/|x-z|^{2}$; the implementation reaches the same estimate through the
+exact identity of Step 1 after normalising the difference to length $1$, which is cleaner in Lean.
+\end{remark}
+
+\subsection*{Step 4. H\"older and exponent bookkeeping}
+
+Let $P=$ \code{p.toReal} $\in(2,\infty)$ and $Q=P/(P-1)=$ \code{P.conjExponent} $\in(1,2)$
+(\code{Real.IsConjExponent}). By Step 1, $D\in L^P$ (continuous, compact support); by Step 3,
+$k\in L^{Q}$. H\"older's inequality \code{integral\_mul\_norm\_le\_Lp\_mul\_Lq} gives
+\[
+\int D\,k\;\le\;\Bigl(\int D^{P}\Bigr)^{1/P}\Bigl(\int k^{Q}\Bigr)^{1/Q}
+\;\le\;N\cdot d^{(2-Q)/Q}M^{1/Q},
+\]
+where $N=(\text{\code{eLpNorm}}\;D\;p)^{\mathrm{toReal}}=(\int D^{P})^{1/P}$
+(\code{Memℒp.eLpNorm\_eq\_integral\_rpow\_norm}). The exponents combine as
+\[
+\frac{2-Q}{Q}=\frac{2}{Q}-1=2\Bigl(1-\frac1P\Bigr)-1=1-\frac{2}{P},
+\]
+which is exactly $\alpha=1-2/p$ from Pardon (B.1.7). Hence
+\begin{theorem}[\code{morreyTwoPoint}]
+$|g\,x-g\,y|\le C\,|x-y|^{1-2/p}\,\|\Dg\|_{\Lp}$ with
+$C=(2\pi)^{-1}M^{1/Q}+1>0$, a constant depending only on $p$.
+\end{theorem}
+(The term $+1$ in $C$ is harmless; it makes positivity immediate.)  This is Morrey's inequality,
+Evans \S5.6.2 Theorem 4 with $n=2<p$.
+
+\section*{4. Summary theorem}
+
+\code{RieszMorreyAnalysis} is the conjunction of the two statements above, verbatim, and
+\code{rieszMorreyAnalysis := ⟨rieszRepresentation, morreyTwoPoint⟩} proves it.  The locked target
+\code{verify\_PR\_ANALYSIS\_EL2\_LC\_Riesz} is definitionally this term.
+
+\section*{5. The sign of the prefactor and its regression test}
+
+The original statement of this card carried the prefactor $-(2\pi)^{-1}$. That is false: for a radial
+decreasing $C^\infty$ bump centred at $x$ with $g(x)=1$ the integrand
+$\Dg(z)\bigl(\K(x-z)\bigr)$ is nonnegative with integral $2\pi$, so the negative prefactor yields
+$-1\neq1$. The target was repaired by the maintenance card
+\code{FIX\_EL\_RIESZ\_REPRESENTATION\_SIGN}; \code{Riesz/SignRegression.lean} machine--checks both
+signs against a Mathlib \code{ContDiffBump} (radii $1<2$) at its centre:
+\code{not\_wrongSignRepresentation} refutes the negative sign, \code{rieszRepresentation\_positive}
+is the regression anchor for the positive one.  The card description still shows the negative sign;
+the target and \code{Riesz/Basic.lean} are authoritative.
+
+\section*{6. Literature correspondence}
+
+\begin{itemize}
+\item \textbf{Pardon, \emph{Implicit atlases and virtual fundamental classes}, arXiv:1309.2370v6,
+  Appendix B.1, (B.1.7)} and the discussion following it on $W^{k,p}\hookrightarrow C^{\ell}
+  \Leftrightarrow(k-\ell)p>2$: this card is the case $(k-\ell,p)=(1,p>2)$, H\"older part
+  $C^{0,\alpha}$ with $\alpha=1-2/p$.  (The card cites \code{docs/paper.txt} lines 6161--6168; the
+  text now lives at \code{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt}, whose
+  line numbers have shifted, so we cite by equation number.)
+\item \textbf{Evans, \emph{Partial Differential Equations}, 2nd ed., \S2.2.1}: representation of
+  $C^1_c$ functions through the fundamental solution of Laplace's equation -- \code{rieszRepresentation}.
+\item \textbf{Evans, \S5.6.2, Theorem 4 (Morrey)}: $|u(x)-u(y)|\le C|x-y|^{1-n/p}\|Du\|_{L^p}$ for
+  $n<p$ -- \code{morreyTwoPoint} with $n=2$.
+\item \textbf{Gilbarg--Trudinger, \emph{Elliptic Partial Differential Equations of Second Order},
+  Lemmas 7.16--7.17}: the Newtonian potential representation and the H\"older estimate in the plane.
+\end{itemize}
+
+\section*{7. Verification record}
+
+\begin{itemize}
+\item No Lean file was written or modified by this session.  The integrated files are
+  \code{Riesz/Basic.lean} (588 lines) and \code{Riesz/SignRegression.lean} (96 lines), both importing
+  only \code{Mathlib} / \code{ImplicitAtlas.Specs.Full.EL.WeakDerivatives} / \code{Riesz.Basic}.
+\item Red--line keyword audit of both files: none of the forbidden placeholder or axiom--declaring
+  keywords, none of the unsafe / \code{native} evaluation hooks of the project protocol occurs in
+  either file; neither file contains \code{import Targets}.
+\item Target \code{src/Targets/PR\_ANALYSIS\_EL2-LC-R1.lean} is untouched (sha256
+  \code{d6219a75\dots 27fd7e}); \code{verify\_PR\_ANALYSIS\_EL2\_LC\_Riesz := rieszMorreyAnalysis}
+  typechecks because \code{RieszMorreyAnalysis} is a verbatim copy of the target statement.
+\item Downstream consumers: \code{PR\_ANALYSIS\_EL2-LC-R2} (log--potential two point estimate,
+  uses \code{rieszRepresentation}) and \code{PR\_ANALYSIS\_EL2-LC-MRY} (Morrey assembly, uses
+  \code{morreyTwoPoint}).
+\end{itemize}
+
+\end{document}
