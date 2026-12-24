@@ -1,0 +1,245 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\DD}{\mathbb{D}}
+\newcommand{\src}{\mathrm{src}}
+\newcommand{\tgt}{\mathrm{tgt}}
+
+\title{Finitely many matched product charts over the compact central fibre\\
+\small Card \texttt{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV-EXIST-CHARTS}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Summary}
+
+This card is a pure \emph{assembly} card: both of its dependencies
+(\texttt{\ldots CHARTS-PAIR} $=$ LocalPair, \texttt{\ldots CHARTS-FINITE} $=$ FiniteCover) are
+\textsc{completed} and their implementations are already in the session workspace.  The locked
+target file
+\texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV-EXIST-CHARTS.lean}
+imports \texttt{Charts.Smooth.Universality.MatchedCharts.Basic} (which did not exist yet) and
+proves \texttt{verify\_univ\_exist\_charts} by the single term
+\texttt{Universality.exists\_matched\_charts}.  We therefore create the thin file
+\[
+\texttt{Charts/Smooth/Universality/MatchedCharts/Basic.lean}
+\]
+which imports the two sub-modules and defines \texttt{exists\_matched\_charts} with a statement
+copied verbatim from the target, as the composition
+\[
+\texttt{exists\_matched\_charts}\; g\, n\, h_{st}\, F\, b\, h_b\, Q\, c\, e
+\;:=\;
+\texttt{finiteMatchedCharts}\;g\,n\,h_{st}\,F\,b\,h_b\,Q\,c\,e\;
+  (\texttt{existsMatchedPair}\;g\,n\,h_{st}\,F\,b\,h_b\,Q\,c\,e).
+\]
+No new mathematics is proved here; the Lean term is a lambda abstraction, there is no
+\texttt{by}-block.  The whole mathematical content is in the two dependencies, which we recall in
+Sections 2--3 together with their paper alignment, and we annotate every quantifier of the
+assembled statement in Section 4.
+
+\paragraph{References.} Page/label numbers refer to the local text of Pardon,
+\emph{Implicit atlases and virtual fundamental chains}, arXiv:1309.2370v6
+(\texttt{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt}):
+\begin{itemize}[nosep]
+  \item Def.\ 2.1.1 (p.12): proto implicit atlas; (iii) Kuranishi thickenings $X_I$, (iv) footprints
+        $U_{IJ}\subseteq X_I$, (v) footprint maps $\psi_{IJ}$, axioms (v)--(vii).
+  \item Def.\ 9.2.1 (p.96): index set $\mathcal A^{GW}$, item (ii) $2g+n+r_\alpha>2$, item (iv) the
+        smooth $\Gamma_\alpha$-manifold $M_\alpha$ with the universal family $C_\alpha\to M_\alpha$.
+  \item Def.\ 9.2.3 (p.96): $I$-thickened $J$-holomorphic maps, item (iii) the marked-curve
+        isomorphism $\varphi_\alpha:C\to C_\alpha$.
+  \item Prop.\ 9.2.6 (Formal regularity implies topological regularity) and Appendix B:
+        (B.1.3) (p.136) the pulled-back family $\mathcal C\to M$, Theorem B.1.1(iii) (p.138) the
+        projection $\mathbb M(X)^{\mathrm{reg}}\to E/E'$ is a topological submersion, locally modelled
+        on a projection $\mathbb R^n\times\mathbb R^m\to\mathbb R^n$.
+  \item The DM2 card series additionally refers to McDuff--Salamon \emph{DM69} Lem.\ 1.4 / Prop.\ 1.5
+        for the matching of two Kuranishi charts; this is the convention used in the card
+        descriptions and in the doc-strings of the dependency files, we keep it for consistency.
+\end{itemize}
+
+\section{Setup}
+
+Fix $g,n\in\mathbb N$ in the stable range (\texttt{stableRange g n}; Pardon Def.\ 9.2.1(ii) with
+$r_\alpha=0$).  Let $F$ be a family of nodal marked curves of type $(g,n)$ over a base $F.\B$
+(\texttt{CurveFamilyData g n}; Pardon Def.\ 9.2.1(iv): a smooth base $M_\alpha$ carrying the
+universal family, and (B.1.3): the family obtained from it by pullback).  Write
+$F.\mathbb T\to F.\B$ for the total space (\texttt{F.F.proj}) and $(F.\mathrm{obj}\,b).\mathrm{val}$
+for the fibre over $b\in F.\B$, a nodal marked curve; \texttt{F.realise b} identifies the
+underlying curve $(F.\mathrm{obj}\,b).\mathrm{val}.\mathrm{curve}.\mathrm C$ with the fibre
+$F.F.\mathrm{proj}^{-1}(\{b\})\subseteq F.\mathbb T$, and \texttt{F.F.mark k} is the $k$-th marked
+section.
+
+\begin{itemize}[nosep]
+  \item[$(H_b)$] \texttt{(F.obj b).val.curve.nodes = $\emptyset$}: the central fibre over $b$ is
+        smooth (Pardon \S B.1: the open subset $\mathcal C^\circ\subseteq\mathcal C$ where the
+        fibre is smooth; here the whole fibre over $b$ lies in $\mathcal C^\circ$).
+\end{itemize}
+
+Let $Q$ be a second family over $Q.\B$ with a point $c\in Q.\B$, and let
+$e:\texttt{MarkedCurve.Iso}\,(F.\mathrm{obj}\,b).\mathrm{val}\,(Q.\mathrm{obj}\,c).\mathrm{val}$ be an
+isomorphism of the two central marked curves (Pardon Def.\ 9.2.3(iii), the isomorphism
+$\varphi_\alpha$ of a curve with a fibre of the universal family; here it relates the two
+families).  Then $(Q.\mathrm{obj}\,c).\mathrm{val}.\mathrm{curve}.\mathrm{nodes}=\emptyset$ as well
+because $e.\mathrm{hom}$ conjugates the node pairing $\nu$ (this is the first step of the LocalPair
+proof).
+
+\section{Stage 1: matched unit product charts at a point (\texttt{existsMatchedPair})}
+
+\texttt{MatchedCharts/LocalPair/Basic.lean}, Pardon Appendix B.1.3 / Thm B.1.1(iii).
+For every $x\in(F.\mathrm{obj}\,b).\mathrm{val}.\mathrm{curve}.\mathrm C$ there are
+\[
+V\ni b,\quad V'\ni c,\qquad W\subseteq F.\mathbb T,\quad W'\subseteq Q.\mathbb T,\qquad
+\varphi:W\to\C,\quad \varphi':W'\to\C,\qquad
+\psi:\C\times V\to F.\mathbb T,\quad \psi':\C\times V'\to Q.\mathbb T,
+\]
+such that:
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item both sides are \emph{adapted product charts of radius one}: $V,V',W,W'$ open,
+        $W\subseteq F.F.\mathrm{proj}^{-1}(V)$, $\varphi$ is $\omega$-smooth on $W$ and $\psi$ is
+        $\omega$-smooth on $\DD_1\times V$; for $z\in\DD_1$, $t\in V$:
+        $\psi(z,t)\in W$, $F.F.\mathrm{proj}(\psi(z,t))=t$, $\varphi(\psi(z,t))=z$; and for
+        $y\in W$: $\varphi(y)\in\DD_1$, $\psi(\varphi(y),F.F.\mathrm{proj}(y))=y$.  Same for the
+        primed data.  (\emph{Origin:} UNIV-PCH \texttt{exists\_product\_chart}; Pardon
+        Thm B.1.1(iii) --- the projection is locally modelled on
+        $\mathbb R^n\times\mathbb R^m\to\mathbb R^n$, i.e.\ a product chart over the base; the base
+        chart is the $M_\alpha$ of Def.\ 9.2.1(iv) via (B.1.3).)
+  \item \emph{centres:} $\psi(0,b)=(F.\mathrm{realise}\,b\,x).\mathrm{val}$ and
+        $\psi'(0,c)=(Q.\mathrm{realise}\,c\,(e.\mathrm{hom}\,x)).\mathrm{val}$.
+  \item \emph{matched central coordinates:} for all $z\in\DD_1$ and all
+        $y\in(F.\mathrm{obj}\,b).\mathrm{val}.\mathrm{curve}.\mathrm C$,
+        \[
+          (F.\mathrm{realise}\,b\,y).\mathrm{val}=\psi(z,b)
+          \;\Longrightarrow\;
+          (Q.\mathrm{realise}\,c\,(e.\mathrm{hom}\,y)).\mathrm{val}=\psi'(z,c).
+        \]
+        (\emph{Origin:} \texttt{centralCoordinateChange}, \texttt{MatchedCharts/CentralCoordinates/Basic.lean}.
+        One takes the product charts of (a) at $x$ and at $e.x$ and inserts the single--variable
+        biholomorphism $h=\varphi_Q\circ e\circ\varphi_F^{-1}$ of the central discs, obtained by
+        inverting the normalised map (holomorphic immersion) between the two central fibres; then
+        one rescales a disc $\DD_\delta\subseteq h.\src$ to $\DD_1$ on both sides at once, so
+        that \emph{the same} $h$ is used.  Paper: Pardon Def.\ 2.1.1(v) homeomorphism axiom for the
+        footprint maps $\psi_{IJ}$; DM69 Lem.\ 1.4 / Prop.\ 1.5 in the convention of the card
+        series.)
+  \item \emph{marks:} if $(F.\mathrm{obj}\,b).\mathrm{val}.\mathrm{mark}\,k=x$ then
+        $\psi(0,t)=F.F.\mathrm{mark}\,k\,t$ on $V$ and $\psi'(0,t)=Q.F.\mathrm{mark}\,k\,t$ on
+        $V'$ (using $e.\mathrm{hom\_mark}$); if $(F.\mathrm{obj}\,b).\mathrm{val}.\mathrm{mark}\,k\neq x$
+        then $F.F.\mathrm{mark}\,k\,t\notin W$ on $V$ and $Q.F.\mathrm{mark}\,k\,t\notin W'$ on
+        $V'$.  (\emph{Origin:} UNIV-PCH mark clauses \texttt{hm}, \texttt{hnm}; the marks are part
+        of the data, Pardon Def.\ 9.2.3(iii).)
+\end{enumerate}
+
+\section{Stage 2: finite cover of the compact central fibre (\texttt{finiteMatchedCharts})}
+
+\texttt{MatchedCharts/FiniteCover/Basic.lean}.  The hypothesis of Stage 2 is \emph{literally} the
+pointwise conclusion of Stage 1, so the two compose.  Its proof:
+\begin{enumerate}[nosep]
+  \item The central fibre $F.F.\mathrm{proj}^{-1}(\{b\})$ is compact because the projection is
+        proper (\texttt{F.proper}).
+  \item For $x$ in the central fibre put $U_x:=W_x\cap\varphi_x^{-1}(\DD_{1/2})$.  Each $U_x$ is
+        open ($\varphi_x$ continuous on the open $W_x$), and the family $\{U_x\}_x$ covers the
+        central fibre: for $y$ in the fibre take $x=(F.\mathrm{realise}\,b)^{-1}(y)$; then
+        $\psi_x(0,b)=(F.\mathrm{realise}\,b\,x).\mathrm{val}=y$ and $\varphi_x(y)=0\in\DD_{1/2}$.
+  \item Compactness gives a finite subcover indexed by a finite set $t$ of points; enlarge $t$ by
+        all marked points, $S:=t\cup\{(F.\mathrm{obj}\,b).\mathrm{val}.\mathrm{mark}\,k\}_{k<n}$,
+        and enumerate $S$ by \texttt{Fin S.card} through \texttt{Finset.equivFin} (injective).
+        \emph{Origin:} Pardon Def.\ 2.1.1(vii) covering axiom.
+  \item Take the common base neighbourhoods $V:=\bigcap_i V_{f(i)}$, $V':=\bigcap_i V'_{f(i)}$
+        (finite intersections of open sets containing $b$, $c$ resp.; \emph{Origin:}
+        Def.\ 2.1.1(iii) footprint intersections $U_{IJ_1}\cap U_{IJ_2}=U_{I,J_1\cup J_2}$), the
+        chart domains $W_i:=W_{f(i)}\cap F.F.\mathrm{proj}^{-1}(V)$ and
+        $W'_i:=W'_{f(i)}\cap Q.F.\mathrm{proj}^{-1}(V')$ (so that $W_i\subseteq\mathrm{proj}^{-1}(V)$
+        with the \emph{common} $V$), and restrict $\varphi,\varphi',\psi,\psi'$ accordingly.
+        All clauses of Stage 1 are preserved by restriction (monotonicity of
+        \texttt{ContMDiffOn}, of the inverse-property clauses, and of the mark clauses).
+  \item For a mark $k$ let $i$ be the index with $f(i)=(F.\mathrm{obj}\,b).\mathrm{val}.\mathrm{mark}\,k$
+        (which exists because the marks were added to $S$); then Stage 1(d) gives
+        $\psi_i(0,t)=F.F.\mathrm{mark}\,k\,t$ on $V$ and $\psi'_i(0,t)=Q.F.\mathrm{mark}\,k\,t$
+        on $V'$, and for $j\neq i$ injectivity of $f$ gives $f(j)\neq\mathrm{mark}\,k$, so the
+        ``$\neq$'' clause of Stage 1(d) gives $F.F.\mathrm{mark}\,k\,t\notin W_j$ and
+        $Q.F.\mathrm{mark}\,k\,t\notin W'_j$.
+\end{enumerate}
+
+\section{The assembled statement and quantifier-by-quantifier sources}
+
+\begin{theorem}[\texttt{exists\_matched\_charts}; target \texttt{verify\_univ\_exist\_charts}]
+For all $g,n$ with \texttt{stableRange g n}, for all $F,b$ with $(H_b)$, for all $Q,c,e$ there exist
+$m$, open $V\ni b$, $V'\ni c$, and $m$-tuples of charts
+$(W_i,\varphi_i,\psi_i)_{i<m}$ of $F$ and $(W'_i,\varphi'_i,\psi'_i)_{i<m}$ of $Q$ such that
+\begin{enumerate}[nosep,label=(\Roman*)]
+  \item every $(W_i,\varphi_i,\psi_i)$ and $(W'_i,\varphi'_i,\psi'_i)$ is a unit product chart
+        over the common base neighbourhoods $V$ resp.\ $V'$ (clause (a) of \S3);
+  \item the radius-$1/2$ discs cover the central fibre:
+        $\forall y$, $F.F.\mathrm{proj}\,y=b\Rightarrow\exists i\,\exists z\in\DD_{1/2}$,
+        $\psi_i(z,b)=y$;
+  \item the central coordinates are matched: $\forall i\,\forall z\in\DD_1\,\forall x$,
+        $(F.\mathrm{realise}\,b\,x).\mathrm{val}=\psi_i(z,b)\Rightarrow
+        (Q.\mathrm{realise}\,c\,(e.\mathrm{hom}\,x)).\mathrm{val}=\psi'_i(z,c)$;
+  \item for every mark $k$ there is an $i$ with $\psi_i(0,t)=F.F.\mathrm{mark}\,k\,t$ on $V$,
+        $\psi'_i(0,t)=Q.F.\mathrm{mark}\,k\,t$ on $V'$, and $F.F.\mathrm{mark}\,k\,t\notin W_j$,
+        $Q.F.\mathrm{mark}\,k\,t\notin W'_j$ for all $j\neq i$.
+\end{enumerate}
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{p{0.36\textwidth}p{0.6\textwidth}}
+  Lean quantifier / clause & Origin \\
+  \hline
+  $g\,n:\mathbb N$, \texttt{stableRange g n} & Pardon Def.\ 9.2.1(ii) ($2g+n+r_\alpha>2$, $r_\alpha=0$); project's \texttt{stableRange}. \\
+  $F:\texttt{CurveFamilyData g n}$, $b:F.\B$ & Pardon Def.\ 9.2.1(iv) base $M_\alpha$ with universal family; (B.1.3) pullback family $\mathcal C\to M$. \\
+  \texttt{(F.obj b).val.curve.nodes = $\emptyset$} & Pardon \S B.1: smooth locus $\mathcal C^\circ$ of the fibres. \\
+  $Q$, $c$, $e:\texttt{MarkedCurve.Iso}$ & Pardon Def.\ 9.2.3(iii): isomorphism $\varphi_\alpha$ of marked curves with a fibre of $C_\alpha\to M_\alpha$. \\
+  $m:\mathbb N$; finitely many charts & Pardon Def.\ 2.1.1(vii) covering axiom + compactness of the central fibre (\texttt{F.proper}). \\
+  $V,V'$ open, $b\in V$, $c\in V'$ (common) & Pardon Def.\ 2.1.1(iv) footprints open; (iii) $U_{IJ_1}\cap U_{IJ_2}=U_{I,J_1\cup J_2}$ (finite intersection $\bigcap_i V_{f(i)}$). \\
+  $W_i,W'_i$ open, $\subseteq\mathrm{proj}^{-1}(V)$, $\varphi,\psi$ $\omega$-smooth & Pardon Def.\ 2.1.1(iii) thickenings $X_I$ manifolds; (vi) submersion axiom ``locally modelled on a projection''; Thm B.1.1(iii). \\
+  $\psi_i(z,t)\in W_i$, $\mathrm{proj}\,\psi_i(z,t)=t$, $\varphi_i(\psi_i(z,t))=z$; inverse clause & product-chart inverse property over the base (UNIV-PCH); Def.\ 2.1.1(vi) local model $\mathbb R^n\times\mathbb R^m\to\mathbb R^n$ on the unit disc $\DD_1$. \\
+  same clauses for $Q$ & idem, applied to $Q$ at $c$. \\
+  (II) $\exists i\,\exists z\in\DD_{1/2}$, $\psi_i(z,b)=y$ & Def.\ 2.1.1(vii) covering axiom, realised by the finite subcover of $\{W_x\cap\varphi_x^{-1}(\DD_{1/2})\}_x$ (\S4). \\
+  (III) matched central coordinates & \texttt{centralCoordinateChange}: Def.\ 2.1.1(v) homeomorphism axiom for $\psi_{IJ}$; McDuff--Salamon DM69 Lem.\ 1.4 / Prop.\ 1.5; single-variable biholomorphism $h$ with $h(0)=0$. \\
+  (IV) mark $k$ has its own chart $i$, outside the others & Pardon Def.\ 9.2.3(iii) marks preserved by the isomorphism (\texttt{e.hom\_mark}); marks added to the finite set $S$; \texttt{Finset.equivFin} injectivity. \\
+  \hline
+\end{tabular}
+\end{center}
+
+\section{The Lean term}
+
+\begin{verbatim}
+theorem exists_matched_charts :
+  ∀ (g n : ℕ), stableRange g n → ∀ (F : CurveFamilyData g n) (b : F.B),
+    (F.obj b).val.curve.nodes = ∅ →
+    ∀ (Q : CurveFamilyData g n) (c : Q.B) (e : MarkedCurve.Iso (F.obj b).val (Q.obj c).val),
+    ∃ (m : ℕ) (V : Set F.B) (V' : Set Q.B) (W : Fin m → Set F.T) (W' : Fin m → Set Q.T)
+      (φ : Fin m → F.T → ℂ) (φ' : Fin m → Q.T → ℂ)
+      (ψ : Fin m → ℂ → F.B → F.T) (ψ' : Fin m → ℂ → Q.B → Q.T), ... :=
+  fun g n hst F b hb Q c e =>
+    finiteMatchedCharts g n hst F b hb Q c e (existsMatchedPair g n hst F b hb Q c e)
+\end{verbatim}
+The hypothesis of \texttt{finiteMatchedCharts} is
+$\forall x,\ \exists V\,V'\,W\,W'\,\varphi\,\varphi'\,\psi\,\psi'$, (product-chart clause)$_F\wedge$
+(product-chart clause)$_Q\wedge\psi(0,b)=\cdots\wedge\psi'(0,c)=\cdots\wedge$(matching)$\wedge$
+(marks $=x$)$\wedge$(marks $\neq x$), which is exactly the conclusion of
+\texttt{existsMatchedPair}; hence the application type-checks without any coercion or
+\texttt{by}-block.  The file \texttt{MatchedCharts/Basic.lean} imports
+\texttt{MatchedCharts.LocalPair.Basic} and \texttt{MatchedCharts.FiniteCover.Basic}; the
+target imports only \texttt{MatchedCharts.Basic} (plus the two Specs files
+\texttt{CurveFamilyData} and \texttt{ForgetStabilize}, already imported by the dependencies).
+Verification: remote \texttt{check --kind LEAN} on \texttt{scratch/} and on the formal path, both
+\texttt{PASSED}; then \texttt{check --kind CHECK} on the target \texttt{PASSED}.  No
+\texttt{sorry}/\texttt{axiom}; no file under \texttt{src/Targets/} was touched.
+
+\paragraph{Downstream use (UNIV-EXIST-SOLVE).}  Clauses (I)--(II) provide the finite atlas of the
+central fibre with a margin (radius $1/2$ inside radius $1$) that the Kodaira--Spencer solving
+step needs to glue local solutions; clause (III) transfers a solution on the $F$-side to the
+$Q$-side through the matched central coordinates; clause (IV) guarantees that each mark is
+``seen'' by exactly one chart, so that the mark conditions can be imposed chart by chart.
+
+\end{document}
