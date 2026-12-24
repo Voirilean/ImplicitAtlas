@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRC02A1-OSGOOD: injective holomorphic maps $\mathbb C^d\supseteq U\to\mathbb C^d$}
+Theorem (Osgood; Narasimhan, \emph{Several Complex Variables}, Ch.~5, Thm.~5; Rosay, Amer.\ Math.\
+Monthly 89, 1982): an injective holomorphic $f$ has bijective $Df$ at every point.
+
+\paragraph{Holomorphic derivatives.} For $\|v\|\le 1$ and $w$ near $z$, the Cauchy formula gives
+$Df(w)v=(2\pi i)^{-1}\oint f(w+\zeta v)\zeta^{-2}\,d\zeta$; Cauchy estimates bound $Df$ locally,
+so one may differentiate under the integral. Hence every directional derivative of a holomorphic
+function of several variables is holomorphic.
+
+\paragraph{Induction on $d$, case $Df(p)\ne0$.} If $\partial_j f_i(p)\ne0$, replace the $j$-th
+coordinate by $f_i$ (inverse function theorem). In the new coordinates $f_i=w_j$, so the slice
+$w_j=\mathrm{const}$ gives an injective holomorphic map in dimension $d-1$; its derivative is
+bijective, hence $Df(p)$ is injective.
+
+\paragraph{Case $d\ge2$, $Df(p)=0$.} By the previous case $Df=0$ on $Z=\{J=0\}$, $J=\det Df$.
+On a ball around $p$, $J\not\equiv0$; choose a direction $v$ with $t\mapsto J(p+tv)\not\equiv0$.
+Let $m$ be maximal such that $D_v^kJ$, $k\le m$, vanish on $Z$, and $q\in Z$ with
+$D_v^{m+1}J(q)\ne0$. Then $\{D_v^mJ=0\}$ is a smooth hypersurface near $q$ containing $Z$, and
+$t=0$ is an isolated zero of $J(q+tv)$. By the maximum principle applied to $1/J$ the zero
+persists for nearby lines parallel to $v$, so $Z$ is the whole hypersurface near $q$. Thus $f$ is
+constant along it, contradicting injectivity.
+
+\paragraph{Case $d=1$.} If $f'(p)=0$ then $f-f(p)=\varphi^k$ with $k\ge2$ and $\varphi'(p)\ne0$;
+two points $\varphi^{-1}(\varepsilon)$, $\varphi^{-1}(\zeta\varepsilon)$, $\zeta^k=1$,
+$\zeta\ne1$, have the same image.
+
+Lean: \texttt{ImplicitAtlas.Full.DM.Impl.Deformation.osgood}.
+\end{document}
