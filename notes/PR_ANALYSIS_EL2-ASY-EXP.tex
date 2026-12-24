@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ASY-EXP: periodic exponential coordinates (C.1.8)}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Appendix C.11 (the exponential map along the
+orbit used in C.11.1).
+
+\begin{theorem}
+Let $\gamma$ be a $1$-periodic orbit with a smooth periodic frame
+$f_t\colon V\cong T_{\gamma(t)}M$. There are $\rho>0$ and $e\colon\mathbb R\times V\to M$,
+$1$-periodic in $t$, smooth on $\{|v|<\rho\}$, with $e(t,0)=\gamma(t)$,
+$D_ve(t,0)=f_t$ and $e(t,\cdot)$ injective on $\{|v|<\rho\}$.
+\end{theorem}
+
+\paragraph{Construction.}
+No Riemannian metric is needed. By compactness there are finitely many times $s_1,\dots,s_m$
+and a smooth $1$-periodic partition of unity $\lambda_1,\dots,\lambda_m$ with
+$\gamma(t)$ in the domain of the chart $\varphi_i$ centred at $\gamma(s_i)$ for every
+$t\in\operatorname{supp}\lambda_i$ (the bumps are built from $\cos 2\pi(t-s)$).
+Define $y_0(t,v)=\gamma(t)$ and
+\[
+y_i(t,v)=\varphi_i^{-1}\bigl(\varphi_i(y_{i-1}(t,v))
+  +\lambda_i(t)\,d\varphi_i(\gamma(t))\,f_tv\bigr),
+\]
+with $y_i=y_{i-1}$ where $\lambda_i(t)=0$, and put $e=y_m$.
+
+\paragraph{Verification.}
+By induction $y_i(t,0)=\gamma(t)$, $y_i$ is periodic in $t$ and smooth near
+$\mathbb R\times\{0\}$: near a time in $\operatorname{supp}\lambda_i$ the displayed formula
+is valid also at points with $\lambda_i=0$, and away from the support $y_i=y_{i-1}$.
+The chain rule gives
+$D_vy_i(t,0)=(\lambda_1(t)+\dots+\lambda_i(t))f_t$, hence $D_ve(t,0)=f_t$.
+For injectivity fix $t_0$ and put $h=\varphi_{\gamma(t_0)}\circ e$. Its derivative in $v$ at
+$(t_0,0)$ is injective, so $\|w\|\le K\|D_vh\,w\|$; strict differentiability gives
+$\|h(t,v)-h(t,w)-D_vh(v-w)\|\le (2K)^{-1}\|v-w\|$ for $(t,v),(t,w)$ near $(t_0,0)$.
+Thus $e(t,v)=e(t,w)$ implies $v=w$. Compactness of $[0,1]$ and periodicity give a uniform
+radius $\rho$. \qed
+
+\paragraph{Lean.} \verb|expChart| in
+\verb|Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/ExpChart/Basic.lean|.
+The hypothesis of bijectivity of the transport in the target is not needed.
+\end{document}
