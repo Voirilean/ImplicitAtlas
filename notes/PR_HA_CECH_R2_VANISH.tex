@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\title{PR\_HA\_CECH\_R2\_VANISH：归一化后的茎消失引理（Pardon A.4.16）}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section{陈述}
+设 $X$ 为紧 Hausdorff 空间，$F$ 为满足 (ShK1)（$F(\varnothing)=0$）与 (ShK3)
+（比较映射 $\alpha$ 的余单位在每个紧集上同构）的 $K$-模预层，且所有茎
+$F(\{x\})$ 为零。则对一切 $q$，$\check H^q(X;F[0])=0$。
+Lean 声明为 \texttt{ImplicitAtlas.Full.XP.cech\_norm\_vanish}
+（模块 \texttt{CechPurity/NormalizedStalkVanishing/Proof.lean}）。
+
+\section{局部消失}
+\begin{lemma}[\texttt{local\_vanishing}]
+对紧集 $K$、截面 $s\in F(K)$ 与点 $x\in X$，存在开邻域 $V\ni x$，
+使得对一切紧集 $L\subseteq K\cap V$ 有 $s|_L=0$。
+\end{lemma}
+\begin{proof}
+若 $x\notin K$，取 $V=X\setminus K$，此时 $L=\varnothing$，由 (ShK1) 得结论。
+若 $x\in K$：由 (ShK3) 在 $K$ 处的满射性，$s$ 来自某开集 $U\supseteq K$ 上的
+相容族 $t=(t_L)_{L\subseteq U}$，且 $s=t_K$。该族在 $\{x\}$ 处的像为
+$t_{\{x\}}=s|_{\{x\}}\in F(\{x\})=0$。由 (ShK3) 在 $\{x\}$ 处的单射性，
+$t$ 在 $\{x\}$ 的邻域余极限中为零；该余极限是滤过的，故存在开集
+$x\in V\subseteq U$ 使 $t|_V=0$。于是 $s|_L=t_L=0$。
+\end{proof}
+
+\section{细化与消失}
+只集中在零次的复形 $F[0]$ 的各次分量满足同样的局部消失（非零次分量是零对象）。
+给定有限紧覆盖 $C=(C_i)_{i<n}$ 与任意 $q$ 次上链 $w$，只涉及有限多个截面
+$w_{p,S}$。对每个 $x$，取 $V_x$ 为全部这些截面在 $x$ 处消失邻域的有限交；
+再取紧邻域 $N_x\subseteq V_x$，由紧性取有限个 $x$ 使 $N_x$ 的内部覆盖 $X$。
+细化覆盖 $D$ 取全部 $N_x\cap C_i$，细化映射为 $(x,i)\mapsto i$。
+非空指标集 $T$ 上的交 $D_T$ 含于某个 $N_x\subseteq V_x$，又含于
+$C_{f(T)}$，故细化映射的每个分量都把 $w$ 映为零
+（\texttt{exists\_refinement}）。空交已在局部引理中由 (ShK1) 处理。
+
+\section{结论}
+$\check H^q$ 是各覆盖上同调的直和模去细化关系。任取某覆盖 $C$ 上的上闭链
+$z$，对 $z$ 所表示的上链应用上节，得细化 $D$ 使细化后的上链为零，从而
+细化后的上闭链与上同调类为零。细化关系给出该类在余极限中为零，故
+$\check H^q(X;F[0])=0$。
+
+\section{范围}
+结论只用 (ShK1)、(ShK3) 与茎消失；未用 (ShK2)。(ShK1) 不可去掉
+（见库内 \texttt{CechEmptyNormalizationRegression}）。
+\end{document}
