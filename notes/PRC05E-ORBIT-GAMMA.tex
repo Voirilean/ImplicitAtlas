@@ -1,0 +1,24 @@
+\section*{PRC05E-ORBIT-GAMMA：$\mathbb C$ 的离散加法子群与商}
+
+\textbf{分类。} 设 $\Gamma\le(\mathbb C,+)$ 离散。则 $\Gamma=0$，或 $\Gamma=\mathbb Zw$（$w\ne0$），或
+$\Gamma=\mathbb Zw_1+\mathbb Zw_2$ 且 $w_1,w_2$ 在 $\mathbb R$ 上线性无关。
+
+\textbf{证明。} 设 $\Gamma\ne0$，取 $\Gamma\setminus\{0\}$ 中模最小者 $w$（前置卡的最小模引理）。
+若 $\gamma=tw$，$t\in\mathbb R$，则 $\gamma-\lfloor t\rfloor w=\{t\}w$ 模小于 $|w|$，故为零，$\gamma\in\mathbb Zw$。
+若 $\Gamma\not\subset\mathbb Rw$，取 $\Gamma\setminus\mathbb Rw$ 中模最小者 $w_2$，记 $\tau=w_2/w$，
+则 $\operatorname{Im}\tau\ne0$ 且 $|\tau|\ge1$。任给 $\gamma\in\Gamma$，写 $\gamma/w=x+y\tau$，取 $a,b$ 为
+$x,y$ 的最近整数，$s=x-a$，$t=y-b$，$|s|,|t|\le\tfrac12$。若 $t\ne0$，则
+$\gamma-aw-bw_2=(s+t\tau)w\in\Gamma\setminus\mathbb Rw$，但
+\[|s+t\tau|^2\le \tfrac14+\tfrac{|\operatorname{Re}\tau|}{2}+\tfrac{|\tau|^2}{4}
+<\Bigl(\tfrac{1+|\tau|}{2}\Bigr)^2\le|\tau|^2,\]
+与 $w_2$ 的极小性矛盾。故 $t=0$，余项为 $sw$，由第一步属于 $\mathbb Zw$。
+
+\textbf{商。} $\Gamma=0$ 时商即 $\mathbb C$。$\Gamma=\mathbb Zw$ 时 $z\mapsto e^{2\pi i z/w}$ 是开连续满射
+$\mathbb C\to\mathbb C^\times$（前置卡的指数纤维引理），纤维恰为 $\Gamma$ 的陪集，故诱导同胚
+$\mathbb C/\Gamma\cong\mathbb C^\times$。格情形下闭基本平行四边形的像就是整个商，故商紧。
+
+\textbf{参考。} O. Forster, \emph{Lectures on Riemann Surfaces}, GTM 81, 第 I 章（覆盖与环面）；
+L. V. Ahlfors, \emph{Complex Analysis}, 第 7 章 §2（周期模的分类）。
+
+\textbf{Lean。} \texttt{discrete\_subgroup\_classification}、\texttt{quotient\_homeo\_plane}、
+\texttt{quotient\_homeo\_cylinder}、\texttt{quotient\_compact\_of\_lattice}。
