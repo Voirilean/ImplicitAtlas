@@ -280,6 +280,7 @@ import ImplicitAtlas.Impl.Full.GA.Restriction.Boundary
 import ImplicitAtlas.Impl.Full.GA.Restriction.Subatlas
 import ImplicitAtlas.Impl.Full.GA.Restriction.Subset
 import ImplicitAtlas.Impl.Full.GA.Restriction.Union
+import ImplicitAtlas.Impl.Full.GA.ScalarOrient.Basic
 import ImplicitAtlas.Impl.Full.GA.StabilizerOrientation.Free
 import ImplicitAtlas.Impl.Full.GA.Thickenings.Basic
 import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.Basic

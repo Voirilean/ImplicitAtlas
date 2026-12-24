@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PRATLAS-ORI-LINES-ORIENT: extension of scalars for local orientability}
+
+\paragraph{Statement.}
+\texttt{Impl.ScalarOrient.scalarExtension}: for an atlas $A$ and a commutative ring $R$,
+integral local orientability implies local orientability over $R$
+(Pardon, arXiv:1309.2370, Definitions 4.1.1--2 and Convention 4.0.1).
+The hypothesis \texttt{UnitsAt A.lab R} of the specification is not used.
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item The coefficient change \texttt{VA.relCoeff} on relative singular chains commutes with
+the boundary and with maps of pairs, both checked on single simplices. It therefore induces
+a well-defined correspondence between homology classes over $K$ and over $R$
+(\texttt{Chg}), natural in maps of pairs and compatible with scalars.
+\item For a finite dimensional real vector space, the same affine simplex around the origin
+generates the top local homology over every ring (\texttt{affineSimplex\_generates}), so the
+two generators correspond. Translations, chart homeomorphisms and excision are induced by
+maps of pairs (or inverses of such), so every point of a manifold chart has corresponding
+free generators over $K$ and $R$ (\texttt{good\_chart}).
+\item Hence a map of spaces fixing the point, which acts on the generator over $K$ by a
+scalar $m$, acts over $R$ by the image of $m$ (\texttt{scalar\_of\_good}). This applies to
+$\rho(g)$ on $o_E$ and to the chart action of $g$ on $o_{reg}$, in the interior and on the
+boundary.
+\item With $K=\mathbb Z$, applying integral orientability to the isomorphism sending the
+generator of $o_E$ to the generator of $o_{reg}$ shows that the two integers coincide. Then
+both sides of the identity over $R$ are the same scalar multiple of $f$.
+\end{enumerate}
+\end{document}
