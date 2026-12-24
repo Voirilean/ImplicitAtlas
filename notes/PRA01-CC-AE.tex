@@ -1,0 +1,14 @@
+\section*{PRA01-CC-AE: almost-everywhere invariance and finiteness of the chart Sobolev norm}
+
+Pardon, arXiv:1309.2370, Appendix B.4, Remark C.4.2 and (B.1.6).
+
+\paragraph{Statement} (\texttt{ImplicitAtlas.Full.EL.Impl.SobolevChartCalculus.aeInvariant}). Let
+$U$ be open in the plane, $1<p<\infty$, and $f=g$ almost everywhere on $U$ with
+$f\in W^{k,p}(U)$. Then $g\in W^{k,p}(U)$, the norm of $f$ is finite, and the two norms agree.
+
+\paragraph{Proof.} A jet $G$ of weak derivatives of $f$ is also one of $g$
+(\texttt{hasChartWeakJet\_congr}), and the norms agree since both functions have the same jets
+(\texttt{chartSobolevNorm\_congr\_ae}). By uniqueness of weak derivatives the infimum defining
+the norm is attained by $G$ (\texttt{weakJetNormAgreement\_ae}), so the $p$-th power of the norm
+is the finite sum $\sum_{a+b\le k}\|G_{ab}\|_{L^p(U)}^p$, each term being finite because
+$G_{ab}\in L^p(U)$.
