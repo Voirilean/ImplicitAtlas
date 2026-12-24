@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+
+\section*{PR\_DRM\_FREE\_RES：上有界复形的上有界自由分解}
+
+来源：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}（arXiv:1309.2370 v6），A.9.12 证明中引用的 Spaltenstein 分解
+[Spa88]；这里只做上有界部分。
+
+\begin{theorem}
+设上链复形 $C$ 满足 $C^i=0$（$i>N$）。则存在自由模复形 $Q$（$Q^i=0$，$i>N$）与逐次满的拟同构
+$\pi:Q\to C$。
+\end{theorem}
+
+\begin{proof}
+从次数 $N+1$（零模）向下递归。已有 $Q^{n+1}$、$\pi^{n+1}$ 时，令
+\[
+P^n=\{(c,q)\in C^n\times Q^{n+1}\mid dc=\pi q,\ dq=0\},
+\]
+$Q^n$ 取 $P^n$ 的自由覆盖，$\pi$、$d$ 为覆盖映射与两个投影的复合。条件 $dq=0$ 保证 $d^2=0$
+（只用 $dc=\pi q$ 不够，因为那时只能得到 $\pi(dq)=0$）。$\pi d=d\pi$ 由定义得出。
+\begin{itemize}
+\item 闭链可提升为闭链：对闭链 $c$，$(c,0)\in P^n$。
+\item $\pi^n$ 满：对 $c\in C^n$，$dc$ 是闭链，取闭链 $q$ 提升它，$(c,q)\in P^n$。
+\item 上同调单射：$dq=0$ 且 $\pi q=dc$ 时 $(c,q)\in P^n$，故 $q$ 是边界。
+\end{itemize}
+第一、三两条即拟同构的链层判据（\texttt{HA.quasi\_iff\_cycle\_criteria}）。
+\end{proof}
+
+Lean 声明：
+\texttt{Impl/Full/XP/TerminalAlgebra/DerivedModels/FreeResolution/Result.lean} 中的
+\texttt{freeResolution\_main}。
+\end{document}
