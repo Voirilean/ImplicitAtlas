@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\begin{document}
+\section*{PRC02A1-DIFF-PERIOD: every rational functional on $H_1$ is a \v{C}ech period}
+Reference: O.~Forster, \emph{Lectures on Riemann Surfaces}, \S10 and \S15 (periods of closed forms
+and of \v{C}ech cocycles); this is the universal coefficient surjectivity
+$\check H^1(M;\mathbb R)\to\operatorname{Hom}_{\mathbb Q}(H_1(M;\mathbb Q),\mathbb R)$.
+
+\begin{theorem}
+Let $M$ be a compact connected surface and $f\colon H_1(M;\mathbb Q)\to\mathbb R$ a $\mathbb Q$-linear
+map. There is a locally constant real \v{C}ech $1$-cocycle whose period functional on singular
+$1$-cycles is $f\circ\pi$.
+\end{theorem}
+\begin{proof}
+Extend $f\circ\pi$ from the cycles to a $\mathbb Q$-linear functional $F$ on all singular
+$1$-chains; it vanishes on boundaries. Cover $M$ by finitely many chart discs $W_i$ with centres
+$p_i$, choose for $x\in W_i$ a path $d_i(x)$ from $p_i$ to $x$ inside $W_i$, and put
+$e_i(x)=F(d_i(x))$, $b_{ij}=e_i-e_j$. The cocycle identity is automatic. For a path $\delta$ from
+$x$ to $y$ in $W_i$ the triangle $d_i(x),\delta,d_i(y)$ bounds, so $e_i(y)-e_i(x)=F(\delta)$; hence
+$b_{ij}$ is locally constant on $W_i\cap W_j$.
+
+With $c(x)=e_{\iota(x)}(x)$, the integral of $b$ along a path $\gamma$ inside one disc is
+$F(\gamma)+c(\gamma 0)-c(\gamma 1)$. Subdividing, both sides are additive modulo boundaries and the
+values of $c$ at the division points cancel, so the formula holds for every path. By linearity the
+period functional of $b$ on a $1$-chain $z$ is $F(z)-F(H\,\partial z)$, where $H$ sends a point $x$
+to the chain $d_{\iota(x)}(x)$. On cycles this is $F(z)=f(\pi z)$.
+\end{proof}
+Lean: \texttt{ImplicitAtlas.Full.DM.Impl.PeriodDual.exists\_cocycle\_period}. It reuses
+\texttt{disc\_triangle}, \texttt{sum\_seg}, \texttt{period\_d} and \texttt{Cocycle} from
+\texttt{RiemannPeriods} (card PRC05I-U-PERIOD). Connectedness and smoothness are not used.
+\end{document}
