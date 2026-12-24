@@ -450,6 +450,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_AN2"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-ASM-ISOMPROP-ATLAS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-ASM-ISOMPROP-EQUI"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-ASM-ISOMPROP"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-ASM-ISOMRIG-KILL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-ASM-ISOMRIG-LIMIT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-ASM-ISOMRIG"] },

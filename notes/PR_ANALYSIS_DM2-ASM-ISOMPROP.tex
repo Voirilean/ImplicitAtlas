@@ -1,0 +1,191 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\Isom}{\mathrm{Isom}}
+
+\title{Properness of fibre isomorphisms for a smooth family of stable curves\\[2mm]
+\large Assembly notes for the card \code{PR\_ANALYSIS\_DM2-ASM-ISOMPROP}}
+\author{Voirilean worker, session \code{9026ae71-57cd-41e0-85a4-626a7308d23f}}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{What this card delivers}
+
+This is an \emph{assembly} card.  Its three declared dependencies, namely
+\code{PR\_ANALYSIS\_DM2-ASM-ISOMPROP-EQUI}, \code{PR\_ANALYSIS\_DM2-ASM-ISOMPROP-ATLAS} and the sink
+card \code{TOP}, are all \code{COMPLETED} and merged into the mainline, and the sink card already
+proves the exact statement of the locked target
+\code{src/Targets/PR\_ANALYSIS\_DM2-ASM-ISOMPROP.lean}.  The only remaining task is to make that proof
+reachable under the module name which the target imports:
+\begin{center}
+\code{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Smooth/Assembly/IsomProper/Basic.lean}.
+\end{center}
+The file contains a module docstring, a documentation comment, and a single declaration,
+\begin{center}
+\code{theorem isom\_proper : <statement of the target> := Properness.isom\_proper},
+\end{center}
+whose statement is a verbatim copy of the statement of the sink theorem
+\begin{center}
+\code{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Smooth.Assembly.IsomProper.Properness.isom\_proper}
+\end{center}
+(in the module \code{IsomProper/Properness/Basic.lean}).  No new mathematics is introduced: the whole
+content is the chain of eight subcards summarised in Section~\ref{sec:deps}.  The only import of the
+new module is \code{IsomProper.Properness.Basic}; the specification module
+\code{ImplicitAtlas.Specs.Full.DM.CurveFamilyData} is reached transitively, exactly as in the target.
+
+\section{The statement}
+
+Throughout, $g,n\in\mathbb{N}$ are in the stable range, $F$ is a \code{CurveFamilyData g n}, i.e.\ an
+analytic family of marked stable curves with a smooth base $B = F.B$ and a total space $T = F.T$, and
+the fibres are required to be \emph{node-free},
+\begin{equation}\label{eq:nodes}
+  (F.\mathrm{obj}\,x).\mathrm{val.curve.nodes} = \varnothing
+  \qquad\text{for every } x\in B,
+\end{equation}
+so that every fibre $F_x$ is a smooth Riemann surface of genus $g$ with $n$ marked points.  For
+$x\in B$ the realisation map $F.\mathrm{realise}\,x : F_x \to T$ embeds the abstract fibre into the
+total space.  For a map $e$ between two fibres we write $\Gamma_e\subseteq T\times T$ for the graph
+of $e$ transported by the realisation maps,
+\begin{equation}\label{eq:graph}
+  \Gamma_e \;=\; \bigl\{\, (F.\mathrm{realise}\,a\,x,\; F.\mathrm{realise}\,c\,(e(x))) \;\big|\; x\in F_a \,\bigr\}.
+\end{equation}
+
+\begin{theorem}[Deligne--Mumford 1969, \S1, Theorem (1.11), properness part; Lean \code{isom\_proper}]
+\label{thm:main}
+Let $F$ be as above and $b\in B$.  Suppose that for every automorphism $\gamma\in\Aut(F_b)$ an open
+set $W_\gamma\subseteq T\times T$ with $\Gamma_\gamma\subseteq W_\gamma$ is given.  Then there exists
+an open neighbourhood $V\subseteq B$ of $b$ such that for all $a,c\in V$ and every isomorphism
+$e : F_a \xrightarrow{\;\sim\;} F_c$ of marked curves there is an automorphism
+$\gamma\in\Aut(F_b)$ with $\Gamma_e\subseteq W_\gamma$.
+\end{theorem}
+
+The hypotheses of the Lean statement are exactly: \eqref{eq:nodes} (the argument
+\code{hnodes}), openness of each $W_\gamma$ (\code{hW}), and the containment
+$\Gamma_\gamma\subseteq W_\gamma$ (\code{hWb}); the conclusion is the existential over $V$ followed by
+the universal over $a,c\in V$, $e$ and the existential over $\gamma$.
+
+\section{Correspondence with Deligne--Mumford, Theorem (1.11)}
+
+Reference: Deligne--Mumford, \emph{The irreducibility of the space of curves of given genus},
+Publ.\ Math.\ IH\'ES 36 (1969), \S1; the project copy is
+\code{docs/shared/papers/Deligne-Mumford-1969-IrreducibilityCurves.pdf}, and the parent card's plan is
+\code{docs/shared/notes/PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-ASM-plan.md}.
+
+In \S1 of loc.\ cit.\ the authors study stable curves over a base scheme $S$ and prove that the
+functor $\Isom_S(X,Y)$ of isomorphisms between two stable curves is representable and, by Theorem
+(1.11), \emph{proper} (indeed unramified) over $S$.  The card isolates the \emph{properness part} of
+this statement and translates it to the analytic category and to the groupoid of fibres of one
+smooth family:
+\begin{itemize}
+  \item ``Isom over the family is proper'' is the classical statement that the graph of the
+        groupoid of fibre isomorphisms is closed and has compact fibres near the diagonal of
+        $B\times B$.  Since all fibres are smooth and $(g,n)$ is stable, each $\Aut(F_b)$ is a
+        \emph{finite} group (for $2g-2+n>0$), so the fibre of the groupoid over $(b,b)$ is the finite
+        set $\Aut(F_b)$, and properness reduces to the neighbourhood criterion of Theorem
+        \ref{thm:main}: every system of neighbourhoods of the (finitely many) graphs
+        $\Gamma_\gamma$, $\gamma\in\Aut(F_b)$, absorbs all isomorphisms between fibres over points
+        sufficiently close to $b$.
+  \item The ``unramified''/``finite'' part of (1.11) (the isomorphism group schemes are unramified
+        over $S$, and infinitesimal automorphisms are absent in the stable range) is \emph{not}
+        claimed here and belongs to other cards.
+  \item By the description of the card, Theorem \ref{thm:main} is equivalent to the sequential form:
+        if $a_k,c_k\to b$ and $e_k : F_{a_k}\cong F_{c_k}$, then $(e_k)$ has a subsequence
+        converging locally uniformly to an automorphism $\gamma$ of $F_b$.  The direction used in the
+        proof is the contrapositive: failure of the neighbourhood criterion produces sequences
+        $a_k,c_k\to b$ and isomorphisms $e_k$ whose graphs leave every $W_\gamma$; the normal-family
+        and gluing results of the dependency chain produce a limit automorphism $\gamma$ of $F_b$,
+        and a compactness argument on the total space shows that the graphs $\Gamma_{e_k}$ accumulate
+        on $\Gamma_\gamma$, a contradiction.
+\end{itemize}
+The analytic difficulty lies in the fact that the complex structure of the fibres varies: the
+isomorphisms $e_k$ are holomorphic maps between \emph{different} Riemann surfaces, so ordinary Montel
+theory on a fixed surface does not apply directly.  The dependency chain solves this via a uniform
+disc atlas on the total space near $b$, equicontinuity and separation estimates on varying surfaces,
+and a Montel-type compactness theorem for balls of maps between hyperbolic surfaces.
+
+\section{The dependency chain}\label{sec:deps}
+
+All modules live under
+\code{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Smooth/Assembly/IsomProper/}
+and are merged into the mainline.  The splitter's chain reads
+$-\mathrm{SEP}\to-\mathrm{MONT}\to-\mathrm{EQUIF}\to-\mathrm{NORMLIM}\to-\mathrm{GLUE}\to\mathrm{TOP}$,
+with $-\mathrm{EQUI}$ and $-\mathrm{ATLAS}$ feeding into the sink card directly.
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Card & Module & Main declaration & Contribution \\
+\midrule
+\code{-ATLAS} & \code{Atlas/Basic} & \code{uniform\_disc\_atlas} &
+  A uniform holomorphic disc atlas of the total space near a node-free fibre: a neighbourhood $V_0$
+  of $b$, a model and a chart system on $F^{-1}(V_0)$ in which all fibres are simultaneously
+  graphs over a fixed model. Used first in the sink proof. \\
+\code{-EQUI} & \code{Equicontinuity/Basic} & (equicontinuity of isomorphisms) &
+  Uniform length--area equicontinuity of isomorphisms between two surfaces: a bound on the modulus of
+  continuity that depends only on the geometry, not on the particular isomorphism. \\
+\code{-SEP} & \code{Separation/Basic} & \code{uniform\_mark\_separation} &
+  Uniform separation of the marked points across the family, so that marked points cannot collide
+  along a sequence tending to $b$. \\
+\code{-MONT} & \code{MontelDisc/Basic} & \code{montel\_ball} &
+  Montel-type compactness for balls of maps between hyperbolic surfaces: bounded families of
+  holomorphic maps between discs are normal. \\
+\code{-EQUIF} & \code{Equidisc/Basic} & \code{uniform\_equidisc} &
+  Uniform equidisc estimates: around every point of every fibre near $b$ there is a holomorphic disc
+  of uniformly controlled size. \\
+\code{-NORMLIM} & \code{NormalLimit/Basic} & \code{normal\_family\_limit} &
+  Realised isomorphisms form a normal family, and a local uniform limit of isomorphisms between
+  smooth fibres is again an isomorphism (no collapse, surjectivity preserved). \\
+\code{-GLUE} & \code{Gluing/Basic} & \code{isom\_limit} &
+  The local limits glue across the base to a single automorphism $\gamma$ of the central fibre
+  $F_b$. \\
+\code{TOP} & \code{Properness/Basic} & \code{isom\_proper} &
+  The sink: by contradiction, failure of the criterion gives $a_k,c_k\to b$ and $e_k$ leaving every
+  $W_\gamma$; \code{isom\_limit} gives $\gamma$, and compactness of $F^{-1}(\overline V_0)$ forces
+  some $\Gamma_{e_k}$ to meet $W_\gamma$, a contradiction. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The sink module also proves an auxiliary lemma \code{firstCountable\_of\_charted} (a charted space
+over a first--countable model is first countable), used to turn sequential and filter statements on
+$B$ and $T$ into one another.
+
+\section{Verification}
+
+Both Lean checks were run in the session workspace of the card:
+\begin{itemize}
+  \item \code{LEAN} on a scratch copy of the target that imports the new module: job
+        \code{35eedff3-6a7f-4a18-bb18-fb3889a20245}, state \code{PASSED};
+  \item \code{LEAN} on the formal module path \code{IsomProper/Basic.lean}: job
+        \code{ceb3a201-73e2-4660-bb1d-cfa33d762f17}, state \code{PASSED}.
+\end{itemize}
+The full \code{CHECK} and \code{finish} of the card were run afterwards.  The new module triggers no
+warning of its own; the only warnings printed by the build are pre--existing linter warnings of other
+mainline modules.
+
+\section{Lessons}
+
+\begin{itemize}
+  \item For an assembly card whose sink theorem already has the target's shape, the cheapest correct
+        solution is a verbatim restatement with the fully qualified sink theorem as the proof term.
+        This pins the type in the new module and makes the target's elaboration a pure definitional
+        check, without relying on namespace resolution of \code{Properness} through enclosing
+        namespaces.
+  \item A scratch check ``target copy importing the new module'' requires the new module to be
+        present in the session workspace at its formal path; writing the module to its owned path
+        first and then checking the scratch copy is the natural order.
+\end{itemize}
+
+\end{document}
