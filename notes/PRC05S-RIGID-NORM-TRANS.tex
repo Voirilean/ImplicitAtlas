@@ -1,0 +1,18 @@
+\section*{PRC05S-RIGID-NORM-TRANS: translations of the Riemann sphere}
+
+\textbf{Statement.} For $t\in\mathbb C$ the map $z\mapsto z-t$, $\infty\mapsto\infty$, is an
+analytic diffeomorphism of $\widehat{\mathbb C}$.
+(Lean: \texttt{sphereTranslate}, \texttt{translateDiffeo} and
+\texttt{translateDiffeo\_self}, \texttt{translateDiffeo\_infty} in
+\texttt{ImplicitAtlas.Full.DM.Impl.UniversalProjection.SphereRigidity}.)
+
+\textbf{Proof.} Continuity at $\infty$ holds since translation by $-t$ is proper on $\mathbb C$.
+Smoothness is checked in the two charts $z$ and $v=1/z$ by the chartwise criterion of
+\texttt{PRC05S-RIGID-NORM-CHART}. In the chart at infinity the map reads
+$v\mapsto (v^{-1}-t)^{-1}=v\,(1-tv)^{-1}$; with the convention $0^{-1}=0$ this identity holds
+for every $v$, and the denominator is nonzero wherever the chart condition applies.
+The inverse is translation by $+t$. $\square$
+
+\textbf{Reference.} R.~Miranda, \emph{Algebraic Curves and Riemann Surfaces}: automorphisms of
+the projective line are M\"obius transformations. Used by the parent
+\texttt{PRC05S-RIGID-NORM} to move a point to $\infty$.

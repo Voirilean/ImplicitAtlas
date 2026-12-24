@@ -390,6 +390,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRC05S-GENUS"] },
     { module := voirileanMkName ["Targets", "PRC05S-RIGID-NORM-CHART"] },
     { module := voirileanMkName ["Targets", "PRC05S-RIGID-NORM-INV"] },
+    { module := voirileanMkName ["Targets", "PRC05S-RIGID-NORM-TRANS"] },
     { module := voirileanMkName ["Targets", "PRC05S-SMOOTH"] },
     { module := voirileanMkName ["Targets", "PRC05W-COMPARE"] },
     { module := voirileanMkName ["Targets", "PRC05W-REDUCE-CORE"] },
