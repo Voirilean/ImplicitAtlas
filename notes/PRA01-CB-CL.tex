@@ -1,0 +1,30 @@
+\section*{PRA01-CB-CL: Closedness of the local weak derivative graph}
+
+Pardon's \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves} (arXiv:1309.2370v6), Appendix~B.1,
+uses \(W^{k,p}\) in the Banach model (B.1.6). Appendix~B.4 uses the usual
+Sobolev norms away from the ends before specifying the weighted norms.
+The verification declaration \texttt{verify\_PRA01\_CB\_CL\_weakDerivLimit}
+checks \texttt{weakDerivLimit} in the implementation module
+\texttt{SobolevChartBanach.WeakClosedGraph}. This supplies the scalar
+one-direction closedness step in local coordinates.
+
+Write \(\mu=\mathrm{vol}|_U\). On a closed ball the restriction of \(\mu\)
+has finite mass, so \(L^p\) embeds in \(L^1\) there for \(p\ge1\).
+Consequently the two limit representatives \(F,G\) are locally integrable
+on \(U\).
+
+For a test function \(\phi\), the directional derivative
+\(D_v\phi(x)=d\phi_x(v)\) is continuous and has closed support contained in
+the closed support of \(\phi\). Both functions therefore belong to
+\(L^q(\mu)\), where \(1/p+1/q=1\). For either test factor \(\psi\), Hölder's
+inequality yields
+\[
+  \left|\int_U (a_n-A)\psi\,d\mathrm{vol}\right|
+  \le \|a_n-A\|_{L^p(\mu)}\,\|\psi\|_{L^q(\mu)}.
+\]
+Thus the pairings converge for \((a_n,A,\psi)=(f_n,F,D_v\phi)\) and
+\((g_n,G,\phi)\). Taking the limits of the integration-by-parts identities
+gives \(\int_U F D_v\phi=-\int_U G\phi\), as required. In the iterated
+weak jet, the same step applies to each successive suffix of the fixed
+direction word.
