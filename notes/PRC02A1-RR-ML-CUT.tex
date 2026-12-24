@@ -1,0 +1,19 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRC02A1-RR-ML-CUT: cut-off principal part for a finite divisor}
+Source: M.~Kn\"oppel, \emph{Riemann surfaces}, \S9.2.3 and the proof of Theorem~9.2.2.
+
+Let $c=z(p)$ in the preferred chart at $p$.  Since the support of $D$ is finite and $M$ is Hausdorff,
+$z^{-1}$ avoids $\mathrm{supp}\,D\setminus\{p\}$ on an open neighbourhood of $c$, so there is $r>0$ with
+$\overline D(c,2r)$ inside that neighbourhood.  Put $q(u)=\chi(u)\,(z(u)-c)^{-E(p)}$, where
+$\chi(u)=\beta_r(|z(u)-c|^2)$ on the chart domain and $0$ outside.
+
+At $p$ the coefficient of $q$ in the $E$-frame is $\beta_r(|w-c|^2)$, smooth with value $1$ at $c$.
+At $x\neq p$: if $x\notin z^{-1}(\overline D(c,r))$ (a compact set), then $q$ vanishes near $x$; otherwise
+$D(x)=0$, hence $E(x)=D(x)=0$ (here $E=D$ away from $p$), and in the chart at $x$ the section is
+$\beta_r(|\tau-c|^2)(\tau-c)^{-E(p)}$ with $\tau$ the holomorphic transition map, $\tau\neq c$.
+
+Lean: \texttt{exists\_poleChart}, \texttt{raw\_center}, \texttt{raw\_smooth} in
+\texttt{ImplicitAtlas.Full.DM.Impl.Deformation.RiemannRoch.MittagLeffler}.
+\end{document}
