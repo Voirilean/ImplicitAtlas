@@ -1,0 +1,98 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{longtable}
+\usepackage{hyperref}
+
+\title{PR\_ANALYSIS\_EL2-LC $\cdot$ Pardon B.1: \texttt{LocalChartAnalysis} (Sobolev classes admit $C^\ell$ representatives) --- assembly notes}
+\author{Voirilean card PR\_ANALYSIS\_EL2-LC (session 031f9cee)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Obligation}
+
+\textbf{Deliverable.}
+\begin{verbatim}
+theorem localChartAnalysis : ImplicitAtlas.Full.EL.LocalChartAnalysis
+\end{verbatim}
+in the namespace \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.LocalChart},
+file \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/LocalChart/Basic.lean}.
+The locked target \texttt{src/Targets/PR\_ANALYSIS\_EL2-LC.lean} is
+\texttt{verify\_PR\_ANALYSIS\_EL2\_LocalChart : ImplicitAtlas.Full.EL.LocalChartAnalysis := localChartAnalysis}.
+
+\textbf{The specification} (\texttt{Specs/Full/EL/NormalizedSobolev.lean}, \texttt{def LocalChartAnalysis}) is the conjunction
+\[
+\begin{aligned}
+\texttt{LocalChartAnalysis} :=\;&
+\texttt{WeakFirstUnique} \wedge \texttt{WeakWordUnique} \wedge \texttt{WeakJetNormAgreement} \wedge{}\\
+&\bigl(\forall U\subseteq\mathbb R^2\ \text{open},\ \forall k,\ \forall p,\ \texttt{IsSobolevExponent}\ p \to
+\texttt{ChartClassBanach}\ U\ k\ p\ \wedge{}\\
+&\qquad (\forall f\,g,\ f = g\ \text{a.e. on } U \to f\in W^{k,p}(U) \to g\in W^{k,p}(U)\wedge \lVert f\rVert_{k,p,U}<\infty \wedge \lVert f\rVert_{k,p,U}=\lVert g\rVert_{k,p,U})\\
+&\qquad \wedge\ (\forall \ell,\ \texttt{ChartSobolevPointwiseCondition}\ k\ \ell\ p \to \texttt{InteriorChartEstimate}\ U\ k\ \ell\ p)\bigr)\\
+&\wedge\ \texttt{ChartRepresentativeEmbedding}.
+\end{aligned}
+\]
+Here \texttt{ChartSobolevPointwiseCondition} $k\ \ell\ p$ is the numerical condition $2 < (k-\ell)\,p$ (\texttt{Specs/Full/EL/WeakDerivatives.lean}, l.173--174), and
+\texttt{ChartRepresentativeEmbedding} reads: for all open $U$, all $k,\ell,p$, all $f\in W^{k,p}(U)$ with $(k-\ell)p>2$ there exists $F$ of class $C^\ell$ on $U$ with $f=F$ a.e.\ on $U$ (\texttt{HasChartCkRepresentative}, \texttt{WeakDerivatives.lean}, l.181--182).
+
+\section{Status of this card: pure assembly}
+
+All six prerequisites listed in \texttt{dependsOn} are \textsc{completed} and their declarations are on the mainline:
+\texttt{PR\_ANALYSIS\_EL2-LC-R1} (Riesz representation and Morrey two--point inequality, $p>2$),
+\texttt{-R2} (log potential two--point estimate, $1<p<2$),
+\texttt{-MRY} (Morrey/H\"older interior estimate for smooth functions),
+\texttt{-MOL} (mollified approximants),
+\texttt{-CMP} (Arzel\`a--Ascoli compact limit),
+\texttt{-AE} (a.e.\ representative, i.e.\ \texttt{ChartRepresentativeEmbedding}).
+The only obligation specific to this card, the $C^\ell$--representative embedding, was therefore already discharged by \texttt{-AE}.
+Consequently \texttt{LocalChart/Basic.lean} contains \emph{no new mathematics}: one theorem in term mode (55 lines including the module docstring). Nothing was reproved, and no \texttt{ownedPaths} of another card were touched.
+
+\section{Constituents and their provenance in the paper}
+
+Paper: Pardon, \emph{Implicit atlases and virtual fundamental chains}, arXiv:1309.2370v6 (local copy \texttt{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt}; line numbers below refer to that text file).
+
+\begin{longtable}{@{}p{0.22\textwidth}p{0.36\textwidth}p{0.36\textwidth}@{}}
+\hline
+Conjunct of \texttt{LocalChartAnalysis} & Lean declaration (file) & Paper \\
+\hline
+\endhead
+1.\ \texttt{WeakFirstUnique} & \texttt{weakFirstUnique\_ae} (\texttt{Specs/Full/EL/SobolevLegality.lean}, l.22) & The elements of $W^{k,p}(C^0_s,X)$ in the Banach manifold $B$ of (B.1.6) (l.6295--6296) are a.e.\ classes, so the distributional derivative must be independent of the chosen representative. \\
+2.\ \texttt{WeakWordUnique} & \texttt{weakWordUnique\_ae} (\texttt{SobolevLegality.lean}, l.26; \texttt{weakWordUnique\_of\_first} by induction on the word) & Same, iterated along words of directions ($W^{k,p}$ with $k\ge 1$ in (B.1.6)). \\
+3.\ \texttt{WeakJetNormAgreement} & \texttt{weakJetNormAgreement\_ae} (\texttt{SobolevLegality.lean}, l.28; \texttt{weakJetNormAgreement\_of\_word}) & B.4 (p.142, l.6552--6554): the Sobolev norms are norms on the a.e.\ classes and ``will matter only up to commensurability''; the infimum norm equals the jet norm of every admissible jet. \\
+4a.\ \texttt{ChartClassBanach} $U\ k\ p$ & \texttt{chartClassBanach} (\texttt{Impl/Full/EL/SobolevChartBanach/Basic.lean}, l.186) & (B.1.6) (l.6292--6296): ``We consider the smooth Banach manifold $B:=\{(u,e)\in W^{k,p}(C^0_s,X)\times E\,|\,\dots\}$''; B.4 (l.6552--6553): ``both $W^{k,2}$ and $W^{k-1,2}$ refer to spaces of functions on the compact Riemann surface $\tilde C_\alpha$''. \\
+4b.\ a.e.\ invariance of membership and norm & \texttt{chartCalculus.1} $=$ \texttt{aeInvariant} (\texttt{Impl/Full/EL/SobolevChartCalculus/Basic.lean}, l.20; \texttt{AE.lean}, l.17) & B.4 (l.6553--6554): the specific choice of metric ``will be of little importance''; membership in $W^{k,p}$ and the norm only depend on the a.e.\ class. \\
+4c.\ \texttt{InteriorChartEstimate} $U\ k\ \ell\ p$ under $2<(k-\ell)p$ & \texttt{interiorChartEstimate} (\texttt{Impl/Full/EL/SobolevChartEmbedding/InteriorEstimate.lean}, l.52) & B.1, p.138, l.6305--6306: ``$x_i$ is $C^\ell$ as a function of $u\in C^\ell$ (by the implicit function theorem), so (B.1.7) is $C^\ell$ as long as $W^{k,p}\hookrightarrow C^\ell$ (which holds iff $(k-\ell)p>2$)''. The interior estimate on relatively compact open cores $V\Subset U$, with a constant depending only on $U,k,\ell,p,V$, is the local form of this embedding, uniform over the class. \\
+5.\ \texttt{ChartRepresentativeEmbedding} & \texttt{representativeEmbedding} (\texttt{\ldots/LocalChart/Representative/Basic.lean}) & (B.1.7) p.137--138: $W^{k,p}\hookrightarrow C^\ell$ iff $(k-\ell)p>2$ (dimension of $X$ is $2$); (C.1.10) (l.7843--7847): for $k\ge 6$ the evaluation maps $x_i:W^{k,2,\delta}(C_\alpha,M)\to C_\alpha$ are of class $C^{k-2}$ ``(see the discussion following (B.1.7))''; B.4 p.142 (l.6548--6549): ``since $W^{k,2}\hookrightarrow C^0$ as $k\ge6$''. \\
+\hline
+\end{longtable}
+
+\section{Quantifier--by--quantifier reading of the embedding (conjunct 5)}
+
+$\forall U$ open $\subseteq\mathbb R^2$; $\forall k,\ell\in\mathbb N$; $\forall p$ with $1<p<\infty$ (\texttt{IsSobolevExponent}); under $2<(k-\ell)p$; $\forall f\in W^{k,p}(U)$ (\texttt{IsChartSobolev}, i.e.\ $f$ admits a weak jet $G$ of order $k$ with $\sum_{a+b\le k}\lVert G_{a,b}\rVert_{L^p(U)}^p<\infty$); there exists $F:\mathbb R^2\to\mathbb R$ with \texttt{ContDiffOn} $\mathbb R\ \ell\ F\ U$ and $f = F$ $\mathrm{a.e.}$ on $U$ w.r.t.\ $\mathrm{volume}|_U$.
+This is exactly the existence statement of the embedding $W^{k,p}(U)\hookrightarrow C^\ell(U)$ used after (B.1.7).
+
+\textbf{Deliberately not asserted} (in line with the paper and with the card): no continuity of $f$ itself, no conclusion on $\partial U$ or on a neighbourhood of $\partial U$, no continuity of the evaluation $f\mapsto F(x)$ (that is the content of the interior estimate, conjunct 4c, and of the downstream cards \texttt{-SP}/\texttt{-ELL}). The numerical hypothesis \texttt{ChartSobolevPointwiseCondition} is kept and not weakened or hidden.
+
+\section{Proof (assembly)}
+
+The proof is the anonymous constructor
+\begin{verbatim}
+theorem localChartAnalysis : ImplicitAtlas.Full.EL.LocalChartAnalysis :=
+  ⟨weakFirstUnique_ae, weakWordUnique_ae, weakJetNormAgreement_ae,
+    fun U hU k p hp =>
+      ⟨chartClassBanach U hU k p hp, chartCalculus.1 U hU k p hp,
+        fun l hl => interiorChartEstimate U hU k l p hp hl⟩,
+    representativeEmbedding⟩
+\end{verbatim}
+The first component of \texttt{chartCalculus} is verbatim the a.e.\ invariance conjunct of the specification, and \texttt{interiorChartEstimate} has signature
+$(U\ hU\ k\ \ell\ p\ hp\ hk\ell) :\ \texttt{InteriorChartEstimate}\ U\ k\ \ell\ p$, so no glue is required.
+Compilation: remote \texttt{LEAN} job \texttt{ce369891-8d87-4b5e-9803-e7cece7600dd} \textsc{passed} (Lean v4.16.0 / Mathlib); no \texttt{sorry}/\texttt{axiom}.
+
+\section{Downstream use}
+
+With \texttt{LocalChartAnalysis} available, \texttt{interiorRepresentative\_of\_analysis} (\texttt{SobolevLegality.lean}, l.36--58) upgrades the embedding to the uniform version: a constant $C>0$ chosen before the class such that every class has \emph{the} $C^\ell$ representative $F$ (unique on $U$ by \texttt{Measure.eqOn\_open\_of\_ae\_eq}) with $\|D^jF(x)\|\le C\lVert f\rVert_{k,p,U}$ for all $j\le\ell$ and $x\in\overline V$. This is the analytic input for the continuity of the evaluation maps $x_i$ in (B.1.7) and (C.1.10), consumed by \texttt{PR\_ANALYSIS\_EL2-SP} (section value laws), \texttt{-SE}, \texttt{-SM} and \texttt{-ELL} (point evaluations exist).
+
+\end{document}
