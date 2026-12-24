@@ -1,0 +1,65 @@
+\section*{PR\_HA\_CECH\_R2\_QISO}
+\textbf{Pardon, arXiv:1309.2370v6, Lemma A.4.12 (p.122).}
+An objectwise quasi-isomorphism of complexes of K-presheaves induces
+an isomorphism on compact Čech cohomology. The proof retains the
+given actual coefficient chain map and the original public
+\texttt{CompactCech.QuasiIsoInvarianceStatement}. It is uniform over
+all commutative coefficient rings and compact Hausdorff spaces, and
+does not require boundedness or empty-set normalization beyond the
+locked theorem. (Those conditions occur in subsequent A.4.16--18,
+not this lemma.)
+
+\paragraph{Finite-stage filtration.}
+Let \(C\) be a finite compact cover of cardinality \(n\), and
+\(u:F\to G\) the actual K-presheaf chain map. By objectwise
+quasi-isomorphism and the established true cone equivalence
+(\texttt{HA.cone\_acyclic\_proof}, PR\_HA\_CONES),
+the actual \(\operatorname{Cone}(u_K)\) is acyclic at every compact
+intersection \(K\) of the cover. The cone of the actual coefficient
+map on the total complexes \(D=\operatorname{Cone}(\check C(C;u))\)
+has differential in degree \(q\)
+\[
+  (a,b)\longmapsto(-d_{\check C F}a,\ \check C(u)a+d_{\check C G}b).
+\]
+Assume a cocycle \((a,b)\) vanishes below Čech column \(p\).
+The horizontal part into column \(p\) vanishes, so that each simplex
+component is a cocycle for the vertical cone with sign
+\(s=(-1)^p\).
+Since \(s^2=1\), the pair \((a_p,sb_p)\) is a cocycle of the ordinary
+objectwise cone; if \((c,d)\) is its coboundary antecedent there, then
+\((sc,d)\) is the correct antecedent for the signed vertical cone.
+Choose such antecedents on each simplex and place them in column
+\(p\) only, using zero elsewhere. Subtract its actual total cone
+coboundary. The resulting cocycle vanishes below column \(p+1\)
+because the total differential only preserves or raises the Čech
+column. Repeat the finite induction for \(p=0,\ldots,n-1\).
+All later columns are zero by the finite simplex cardinality bound.
+Thus \(D\) is acyclic and the actual map
+\texttt{cechCoeffMap C u} is a quasi-isomorphism.
+
+\paragraph{Refinement quotient.}
+For each cover, the homology map is a bijective linear map; take its
+linear inverse. The actual equation
+\texttt{CechCoeffAux.homologyMap\_coeff\_refine} implies that these
+inverses commute with every refinement arrow, by injectivity of
+the finite-cover coefficient isomorphism. On the direct sum of
+the cover cohomologies they induce an actual linear map into the
+source refinement quotient. Every generator of the submodule of
+refinement relations is sent to zero, so this map factors through
+the target quotient. Both compositions with the given
+\texttt{coefficient u q} are the identity on every cover generator,
+hence on the whole direct sum and quotient. This construction
+avoids extra representative, cofinality, or uniqueness assumptions.
+
+\paragraph{Lean statements.}
+\texttt{Column.lean}: \texttt{signedColumnLift},
+\texttt{vertical\_at}, \texttt{d\_lowZero}.
+\texttt{Finite.lean}: \texttt{totalCone\_d},
+\texttt{eliminateColumn}, \texttt{totalCone\_acyclic},
+\texttt{finiteCoverQuasiIso}.
+\texttt{Limit.lean}: \texttt{stageEquiv},
+\texttt{inverse\_refine}, \texttt{inverseCoefficient},
+both actual inverse identities, \texttt{coefficient\_bijective}.
+\texttt{Proof.lean}: exact final
+\texttt{ImplicitAtlas.Full.XP.cech\_norm\_quasi\_iso}
+as consumed by the unchanged locked target.
