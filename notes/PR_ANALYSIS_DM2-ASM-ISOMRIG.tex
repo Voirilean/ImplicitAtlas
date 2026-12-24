@@ -1,0 +1,19 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-ASM-ISOMRIG：恒等附近的纤维同构是恒等}
+
+设 $F$ 为纤维无结点的稳定曲线族，且在 $b$ 处 Kodaira--Spencer 映射单射
+（\texttt{KSInjective}）。结论：存在 $b$ 的邻域 $V$ 与中心纤维恒等图像的邻域 $W$，使得
+$a,c\in V$、$e\colon F_a\cong F_c$ 且 $e$ 的图像落在 $W$ 中时 $a=c$、$e=\mathrm{id}$。
+
+\subsection*{证明}
+反证。若结论不成立，则在任意 $V,W$ 中都有非恒等的同构。
+子卡 LIMIT 的 \texttt{isom\_rigid\_limit} 由差商极限给出 $(v,\xi)$：$\xi$ 是沿中心纤维的
+全纯提升，$d\,\mathrm{proj}\,\xi=v$，在标记点处 $\xi=ds_i\,v$，并且 $v\neq0$ 或 $\xi\neq0$。
+由 \texttt{KSInjective} 得 $v=0$。于是 $\xi$ 是竖直的全纯向量场，并在标记点处为零。
+子卡 KILL 的 \texttt{vertical\_field\_zero} 用稳定性（自同构群有限）给出 $\xi=0$，矛盾。
+
+这是 Deligne--Mumford 1969，Lemma (1.4) 与 Theorem (1.11) 非分歧部分的论证。
+\end{document}
