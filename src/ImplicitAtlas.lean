@@ -63,6 +63,7 @@ import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.Basic
 import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.JetAlgebra
 import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.JetNorm
 import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.WeakClosedGraph
+import ImplicitAtlas.Impl.Full.EL.TangentGeometryExp.Basic
 import ImplicitAtlas.Impl.Full.EL.WeakDerivatives.Uniqueness
 import ImplicitAtlas.Impl.Full.EL.WeightedInclusion.Compatibility
 import ImplicitAtlas.Impl.Full.EQ.BorelDress.Basic

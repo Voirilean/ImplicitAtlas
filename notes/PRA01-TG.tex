@@ -1,0 +1,21 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRA01-TG: tangent spaces of constraint sets and the local geodesic converse}
+Source: Pardon, arXiv:1309.2370v6, B.1.5 and C.3 (p.\,171).
+Implementation: \texttt{ImplicitAtlas.Full.EL.Impl.TangentGeometryExp}.
+
+\paragraph{(A) \texttt{trueTangentSpaceIsKernel}.}
+Let $D=\{g=0\}$ near $a$ with $g$ a $C^r$ submersion, $r\ge1$, $L=dg_a$.
+A tangent-cone limit $v=\lim c_n d_n$ with $g(a+d_n)=0$ satisfies $Lv=0$.
+Conversely, a right inverse $R$ of $L$ gives coordinates $x\mapsto(x-RLx,\,g(x))$ with invertible
+derivative at $a$; the inverse function theorem yields a $C^1$ curve in $D$ with velocity $v\in\ker L$.
+
+\paragraph{(B) \texttt{localGeodesicConverse}.}
+Assume $\exp_x v\in D$ for all small $v\in T_xD=\ker L$.  The map $h=g\circ\exp_x$ is strictly
+differentiable at $0$ with derivative $L$.  For small $v$ put $t=v-RLv\in\ker L$, so $h(t)=0$.
+If $\exp_x v\in D$ then $h(v)=0$, and strict differentiability gives
+$\|Lv\|=\|h(v)-h(t)-L(v-t)\|\le c\,\|v-t\|=c\,\|RLv\|\le c\,\|R\|\,\|Lv\|$.
+Choosing $c=(\|R\|+1)^{-1}$ forces $Lv=0$.  No hypothesis beyond the locked statement is used
+(in particular $D$ need not be linear and $\exp_x$ need not map $T_xD$ linearly).
+\end{document}
