@@ -1,0 +1,81 @@
+\section*{PR\_HA\_IMAGES\_NEIGHBORHOODS: neighbourhoods of intersections and of inverse images}
+The declarations of \texttt{Targets.PR\_HA\_IMAGES\_NEIGHBORHOODS} are
+\texttt{intersection\_neighborhoods} and \texttt{proper\_neighborhoods} in the namespace
+\texttt{ImplicitAtlas.Full.XP.SheafImages}, implemented in
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.Neighborhoods}. They prove
+\texttt{IntersectionNeighborhoodStatement} of
+\texttt{ImplicitAtlas.Specs.Full.HA.SheafComparison} and
+\texttt{ProperNeighborhoodStatement} of \texttt{ImplicitAtlas.Specs.Full.HA.SheafOperations}.
+References are to Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, Appendix A.
+
+\paragraph{Lemma A.1.7 (p.~40).}
+Let $K_1,\dots,K_n\subseteq X$ be compact subsets of a locally compact Hausdorff space $X$.
+Then $\{U_1\cap\cdots\cap U_n \mid U_i\supseteq K_i \text{ open}\}$ is a cofinal system of
+neighbourhoods of $K_1\cap\cdots\cap K_n$. The paper's proof reads: ``By induction, it
+suffices to treat the case $n=2$. The rest is an exercise (use the fact that a compact
+Hausdorff space is normal).''
+
+In Lean, \texttt{IntersectionNeighborhoodStatement} says: for $n:\mathbb N$, a family
+$K:\mathrm{Fin}\,n\to\mathrm{KSet}\,X$ and an open $U$ with $\bigcap_i K_i\subseteq U$ there is
+$V:\mathrm{Fin}\,n\to\mathrm{Opens}\,X$ with $K_i\subseteq V_i$ for all $i$ and
+$\bigcap_i V_i\subseteq U$. The family is indexed by $\mathrm{Fin}\,n$ so that the statement
+includes $n=0$ (the case $K=\emptyset$ of (Sh$_K$3)); then $\bigcap_i K_i=X$ and the empty
+family $V=\texttt{Fin.elim0}$ satisfies $\bigcap_i V_i=X\subseteq U$.
+
+\emph{Binary step.} \texttt{exists\_open\_neighborhoods\_inter\_subset}: for compact $A,B$
+and open $U$ with $A\cap B\subseteq U$ there are open $V\supseteq A$ and $W\supseteq B$ with
+$V\cap W\subseteq U$. As in the paper this uses normality in the compact Hausdorff setting:
+$C:=A\setminus U$ is compact (a closed subset of the compact set $A$) and disjoint from $B$,
+and Mathlib's \texttt{SeparatedNhds.of\_isCompact\_isCompact} separates the compact sets $C$
+and $B$ by open sets $V'\supseteq C$ and $W\supseteq B$ with $V'\cap W=\emptyset$. Then
+$V:=U\cup V'$ and $W$ work: $A\subseteq U\cup V'$ because $A\subseteq U\cup C$, and
+$V\cap W=(U\cap W)\cup(V'\cap W)\subseteq U$.
+
+\emph{Induction.} \texttt{intersection\_neighborhoods\_aux} performs the induction on $n$ for
+nonempty families $K:\mathrm{Fin}\,(n+1)\to\mathrm{KSet}\,X$, and at the same time records
+that $\bigcap_i K_i$ is compact (an intersection of two compact sets is compact in a Hausdorff
+space, Mathlib's \texttt{IsCompact.inter}). Compactness of the partial intersection
+$\bigcap_{i\ge1}K_i$ is exactly what the binary step needs, and it is not available for the
+empty family; this is why the auxiliary statement is restricted to $n+1$. The first member is
+split off by \texttt{iInter\_fin\_succ\_eq}:
+$\bigcap_{i:\mathrm{Fin}\,(n+2)}K_i=\bigl(\bigcap_{i:\mathrm{Fin}\,(n+1)}K_{i+1}\bigr)\cap K_0$.
+\texttt{intersection\_neighborhoods} treats $n=0$ separately and applies the auxiliary
+statement to $K:\mathrm{Fin}\,(n+1)\to\mathrm{KSet}\,X$. The paper's reduction to compact $X$
+is not needed, since Mathlib's separation lemma is stated for compact subsets rather than for
+compact spaces.
+
+\paragraph{Lemma A.3.2 (p.~118).}
+Let $f:X\to Y$ be proper. Then $\{f^{-1}(U)\}_{K\subseteq U}$ is a cofinal system of
+neighbourhoods of $f^{-1}(K)$ for any compact $K\subseteq Y$ (the paper writes $K\subseteq X$;
+since $f^{-1}$ is applied to it, $K$ is a subset of $Y$). The paper leaves the proof as an
+exercise (``use the fact that a compact Hausdorff space is normal'').
+
+In Lean, \texttt{ProperNeighborhoodStatement} says: for $f\in C(X,Y)$ with compact inverse
+images of compact sets (\texttt{hf}), $Y$ locally compact Hausdorff, $K:\mathrm{KSet}\,Y$ and
+open $U\subseteq X$ with $f^{-1}(K)\subseteq U$ there is an open $V\supseteq K$ with
+$f^{-1}(V)\subseteq U$. The proof in \texttt{proper\_neighborhoods} is the standard one.
+Choose, by local compactness and regularity (Mathlib's
+\texttt{exists\_isOpen\_superset\_and\_isCompact\_closure}), an open $O\supseteq K$ with
+$\overline O$ compact; then $K\subseteq\operatorname{int}\overline O$
+(\texttt{interior\_maximal}). The set $D:=f^{-1}(\overline O)\setminus U$ is compact (closed
+in the compact $f^{-1}(\overline O)$ given by \texttt{hf}; \texttt{IsCompact.diff}), and its
+image $f(D)$ is closed in the Hausdorff space $Y$ (\texttt{IsCompact.isClosed}). Put
+\[
+ V \;:=\; \operatorname{int}\overline O \;\setminus\; f(D),
+\]
+which is open. If $y\in K$ then $y\in\operatorname{int}\overline O$ and $y\notin f(D)$:
+otherwise $y=f(x)$ with $x\in f^{-1}(\overline O)\setminus U$, whereas $f^{-1}(K)\subseteq U$
+gives $x\in U$, a contradiction. Hence $K\subseteq V$. If $x\in f^{-1}(V)$ then
+$x\in f^{-1}(\overline O)$ and $f(x)\notin f(D)$, so $x\notin D$ and therefore $x\in U$; hence
+$f^{-1}(V)\subseteq U$. The argument uses nothing about $f$ beyond \texttt{hf} and continuity,
+so the lemma is also the form of A.3.3 needed for the compact pushforward $f_*$ of
+Definition A.3.1~(ii). (The mainline module
+\texttt{ImplicitAtlas.Impl.Full.HA.SheafOperations.Basic} derives the same statement from
+\texttt{IsProperMap.isClosedMap}; here the compact-neighbourhood argument of the paper is
+carried out directly.)
+
+\paragraph{Axiom audit.} The module contains no \texttt{sorry}, \texttt{axiom},
+\texttt{native\_decide} or similar; it imports only Mathlib topology and
+\texttt{ImplicitAtlas.Specs.Full.HA.SheafOperations} (with transitive dependencies), never
+\texttt{Targets}.
