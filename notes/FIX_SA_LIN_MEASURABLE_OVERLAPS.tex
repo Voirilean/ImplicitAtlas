@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\geometry{margin=2.5cm}
+
+\newtheorem{defn}{Definition}
+\newtheorem{lem}{Lemma}
+\newtheorem{rem}{Remark}
+
+\title{FIX\_SA\_LIN\_MEASURABLE\_OVERLAPS\\[2pt]
+\large SA-LIN：为 \texttt{reframe} 的节代数补上换图域可测性前提}
+\author{Voirilean 维护卡笔记（implicit-atlas）}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section{缺陷描述}
+
+卡片 \texttt{PR\_ANALYSIS\_EL2-SA-LIN} 的锁定目标
+\texttt{verify\_PR\_ANALYSIS\_EL2\_SA\_SectionAlgebra}（\texttt{src/Targets/PR\_ANALYSIS\_EL2-SA-LIN.lean}）
+由三个合取项组成：
+\begin{enumerate}
+\item 若 $M$ 把 $S$ 的标架变为 $R$ 的标架且在三元重叠上
+  $U.\mathrm{trans}\,b\,b'\,x * M\,a\,b\,x = M\,a\,b'\,x$，则
+  \texttt{IsCompatibleFamily R U (reframe R M q s)}；
+\item 若 $s$ 与 $T$ 相容且在混合重叠上
+  $M\,a'\,b\,x * T.\mathrm{trans}\,a\,a'\,x = M\,a\,b\,x$，则
+  \texttt{Represents S R M s (reframe R M q s)}；
+\item \texttt{Represents} 对第一族按 \texttt{SameSectionAE} 合同。
+\end{enumerate}
+管理员两次反馈（\texttt{INVALID\_STATEMENT}，12/24 21:03 与 21:18）指出前两项缺少前提。
+根源在于 \texttt{Specs} 层的定义：
+\begin{itemize}
+\item \texttt{ChartSystem}（\texttt{Specs/Full/EL/SobolevBundle.lean:125}）只要求
+  \texttt{isOpen\_target}、\texttt{cover}、\texttt{core} 与在换图域
+  \texttt{((S.chart a).symm.trans (S.chart b)).source} 上的
+  \texttt{ContDiffOn}；\textbf{不}要求 \texttt{Surf} 上有拓扑，也\textbf{不}要求换图域开或可测。
+\item \texttt{IsCompatibleFamily}（\texttt{SobolevBundle.lean:174}）与
+  \texttt{Represents}（\texttt{Specs/Full/EL/SectionAtlasComparison.lean:61}）都是对
+  \texttt{volume.restrict} \emph{这些换图域} 的几乎处处（a.e.）命题。
+\end{itemize}
+当换图域 $D$ 不可测时，$\forall^{\mathrm{ae}}\,y\ \partial\,\mu.\mathrm{restrict}\,D,\ p\,y$
+并不是``在 $D$ 上 a.e. 成立 $p$''：它等价于 $\{y\in D : \neg p\,y\}$ 含于某个零测可测集，
+而这一条件会约束 $D$ 之外（或 $D$ 边界处）的点。反例（见
+\texttt{docs/shared/notes/PR\_ANALYSIS\_EL2-SA-LIN-counterexample.md}，已逐字落入
+\texttt{SectionAlgebra/MeasurableOverlapRegression.lean} 的嵌套命名空间
+\texttt{SALinCounterexample}）：取平面中一个非零测可测的 Vitali 型集 $Z\subseteq \overline{B}(c,1/8)$
+（\texttt{exists\_bad}），在 $\mathrm{Surf}\,Z := \mathrm{Option}\ \mathrm{PlaneCoord} \oplus Z$
+（取离散度最低拓扑 $\bot$）上放两张图 \texttt{chart0}/\texttt{chart1}（第二张用反演
+$y\mapsto \lVert y\rVert^{-2}y$ 把 $Z$ 的点``撕开''），得到一个 \texttt{ChartSystem}
+（\texttt{regularity := 0}，换图映射仅连续），配上平凡上链 \texttt{trivialCocycle}、常值族
+\texttt{one}、换基矩阵 \texttt{change}（由标记函数 \texttt{mark} 给出）与选择子
+\texttt{sel := chooseChart}。此时 \texttt{one} 与平凡上链相容（\texttt{compatible\_one}），
+但 \texttt{reframe} 后的族既不相容也不表示 \texttt{one}：
+\begin{verbatim}
+theorem not_reframe_compatible :
+    ¬ (∀ (Surf A B ι : Type) [TopologicalSpace Surf] [Fintype A] [Fintype B] [Fintype ι]
+      [DecidableEq ι] (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι)
+      (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S)
+      {s : SectionFamily A ι} (_ : IsCompatibleFamily S T s)
+      (_ : ∀ (a : A) (b b' : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (R.chart b).source →
+        x ∈ (R.chart b').source → U.trans b b' x * M a b x = M a b' x),
+      IsCompatibleFamily R U (reframe R M q s))
+theorem not_reframe_represents :
+    ¬ (∀ (Surf A B ι : Type) [TopologicalSpace Surf] [Fintype A] [Fintype B] [Fintype ι]
+      [DecidableEq ι] (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι)
+      (_ : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S)
+      {s : SectionFamily A ι} (_ : IsCompatibleFamily S T s)
+      (_ : ∀ (a a' : A) (b : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (S.chart a').source →
+        x ∈ (R.chart b).source → M a' b x * T.trans a a' x = M a b x),
+      Represents S R M s (reframe R M q s))
+\end{verbatim}
+两项反例的关键引理是 \texttt{not\_ae}：对不可测的 $D$，
+$a.e.$ 条件在 $y\in Z$ 处被强制成立，而 \texttt{lhs\_rhs} 给出两边在 $y\in Z$ 处的值相差
+$\mathrm{mark}\neq 0$。第三项不需要可测性：其混合换图域含于（开，因而可测的）图靶内。
+
+\section{论文位置}
+
+Pardon, arXiv:1309.2370v6：
+\begin{itemize}
+\item \textbf{§B.4（p.~142），Def.~B.4.1}：通过归一化/平行移动给出 $C̃_\alpha$ 的平凡化（trivialization），
+  并明确指出 ``the specific choice of metric on $\widetilde C_\alpha$ \ldots will be of little
+  importance (they will matter only up to commensurability)''；\textbf{Def.~B.4.3}：两张图上局部表达式在
+  重叠上由转移矩阵（transition matrices）相联系。这正是 \texttt{reframe}、\texttt{IsCompatibleFamily}、
+  \texttt{Represents} 的数学内容：相容性/表示是\emph{在图的重叠上}成立的等式。
+\item \textbf{Remark C.4.2}：``The particular choice of trivializations and connections \ldots is
+  not crucial: any other (fixed) choice would lead to a uniformly commensurable norm'' —— 即任意固定
+  选取的平凡化都与归一化平凡化可交换，节代数只依赖于重叠上的转移矩阵。
+\item \textbf{B.1.6--7}：图与图集的光滑性、换图映射的光滑性；\textbf{在论文中所有图集都是光滑的}，
+  重叠是图源的开子集，a.e. 陈述自然是对开（可测）集而言。
+\end{itemize}
+因此本修复\emph{没有}引入论文之外的数学内容：新增的假设
+``换图域 Lebesgue 可测''在论文语境下由光滑性自动成立。形式化中 \texttt{ChartSystem} 比论文的
+光滑图集弱（无拓扑、无开性），所以这一隐含前提必须显式写出；而在
+\texttt{SmoothNormalizedAtlas S T}（论文的``光滑归一化图集 + 平凡化''的形式对应）下，图源开、
+图连续，换图域为开集（GEO 卡 \texttt{ChartGeometry.isOpen\_changeDomain}，
+\texttt{SectionAtlas/ChartGeometry/Basic.lean:60}），新假设由 \texttt{MeasurableOverlapRegression.lean}
+的 \texttt{reframe\_compatible\_of\_smooth}/\texttt{reframe\_represents\_of\_smooth} 从光滑前提直接导出，
+故所有以 \texttt{SmoothNormalizedAtlas S T}、\texttt{SmoothNormalizedAtlas R U} 为前提的下游卡
+（RFR/REP、父卡 \texttt{SectionAtlasAnalysis}）的命题与 Specs \textbf{均不受影响}。
+
+\section{修改前后对照}
+
+\subsection{锁定目标（\texttt{src/Targets/PR\_ANALYSIS\_EL2-SA-LIN.lean}）}
+
+仅按卡片授权在第 1、2 合取项各加一个显式前提 \texttt{hm}；其余量词、类型、结论与证明项
+\texttt{⟨reframe\_compatible, reframe\_represents, represents\_congr\_left⟩} 完全不变。
+
+\noindent\textbf{第 1 项，修改前：}
+\begin{verbatim}
+(∀ (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S) {s : SectionFamily A ι} (hs : IsCompatibleFamily S T s) (hcoc : ∀ (a : A) (b b' : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (R.chart b).source → x ∈ (R.chart b').source → U.trans b b' x * M a b x = M a b' x),
+  IsCompatibleFamily R U (reframe R M q s))
+\end{verbatim}
+\noindent\textbf{第 1 项，修改后：}
+\begin{verbatim}
+(∀ (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S) {s : SectionFamily A ι} (hs : IsCompatibleFamily S T s) (hcoc : ∀ (a : A) (b b' : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (R.chart b).source → x ∈ (R.chart b').source → U.trans b b' x * M a b x = M a b' x) (hm : ∀ b b', MeasurableSet ((R.chart b).symm.trans (R.chart b')).source),
+  IsCompatibleFamily R U (reframe R M q s))
+\end{verbatim}
+\noindent\textbf{第 2 项，修改前：}
+\begin{verbatim}
+(∀ (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S) {s : SectionFamily A ι} (hs : IsCompatibleFamily S T s) (hcoc : ∀ (a a' : A) (b : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (S.chart a').source → x ∈ (R.chart b).source → M a' b x * T.trans a a' x = M a b x),
+  Represents S R M s (reframe R M q s))
+\end{verbatim}
+\noindent\textbf{第 2 项，修改后：}
+\begin{verbatim}
+(∀ (S : ChartSystem Surf A) (R : ChartSystem Surf B) (T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S) {s : SectionFamily A ι} (hs : IsCompatibleFamily S T s) (hcoc : ∀ (a a' : A) (b : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (S.chart a').source → x ∈ (R.chart b).source → M a' b x * T.trans a a' x = M a b x) (hm : ∀ a b, MeasurableSet ((S.chart a).symm.trans (R.chart b)).source),
+  Represents S R M s (reframe R M q s))
+\end{verbatim}
+第 3 项未改动。
+
+\subsection{新建实现文件 1：\texttt{SectionAlgebra/Basic.lean}}
+
+纯图代数（不用光滑性）。三个引理的绑定子顺序与目标合取项完全一致，以便证明项不变：
+\begin{verbatim}
+theorem reframe_compatible [TopologicalSpace Surf] (S : ChartSystem Surf A) (R : ChartSystem Surf B)
+    (T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S)
+    {s : SectionFamily A ι} (_hs : IsCompatibleFamily S T s)
+    (hcoc : ∀ (a : A) (b b' : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (R.chart b).source →
+      x ∈ (R.chart b').source → U.trans b b' x * M a b x = M a b' x)
+    (hm : ∀ b b', MeasurableSet ((R.chart b).symm.trans (R.chart b')).source) :
+    IsCompatibleFamily R U (reframe R M q s)
+
+theorem reframe_represents [TopologicalSpace Surf] (S : ChartSystem Surf A) (R : ChartSystem Surf B)
+    (T : BundleCocycle S ι) (_U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S)
+    {s : SectionFamily A ι} (hs : IsCompatibleFamily S T s)
+    (hcoc : ∀ (a a' : A) (b : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (S.chart a').source →
+      x ∈ (R.chart b).source → M a' b x * T.trans a a' x = M a b x)
+    (hm : ∀ a b, MeasurableSet ((S.chart a).symm.trans (R.chart b)).source) :
+    Represents S R M s (reframe R M q s)
+
+theorem represents_congr_left [TopologicalSpace Surf] (S : ChartSystem Surf A) (R : ChartSystem Surf B)
+    (M : ChangeMatrix Surf A B ι) {s s' : SectionFamily A ι} {t : SectionFamily B ι}
+    (h : Represents S R M s t) (hs : SameSectionAE S s s') : Represents S R M s' t
+\end{verbatim}
+证明要点：
+\begin{itemize}
+\item \texttt{reframe\_compatible}：对 $b\,b'$，用 \texttt{ae\_restrict\_mem (hm b b')} 把 a.e. 问题
+  化为 $y\in D_{bb'}$ 处的点等式；由 \texttt{PartialEquiv.trans\_source} 得
+  $x:=(R.\mathrm{chart}\,b).\mathrm{symm}\,y$ 同时落在两图源内，再用
+  \texttt{(R.chart b').left\_inv}、\texttt{Matrix.mulVec\_mulVec} 与 \texttt{hcoc} 在点 $x$ 处关闭目标。
+\item \texttt{reframe\_represents}：先把 \texttt{hs a a}（对 \texttt{S} 的换图域的 a.e.）通过
+  \texttt{ae\_imp\_of\_ae\_restrict}/\texttt{ae\_all\_iff} 提升为对整个 \texttt{volume} 的 a.e. ``$\forall a'$，若 $y\in D_{aa'}$ 则 \ldots''，
+  再在可测的混合换图域 $D_{ab}$ 上取交（\texttt{ae\_restrict\_of\_ae}），对 $a' := q\,x$ 处
+  （$x\in$ 第 $a'$ 图源）用相容性、\texttt{(R.chart b).left\_inv} 与 \texttt{hcoc} 关闭目标。
+\item \texttt{represents\_congr\_left}：$D_{ab}\subseteq (S.\mathrm{chart}\,a).\mathrm{target}$，而
+  \texttt{SameSectionAE} 正是对图靶的限制测度而言，故用
+  \texttt{ae\_restrict\_of\_ae\_restrict\_of\_subset} 即可（不需可测性）。
+\end{itemize}
+
+\subsection{新建实现文件 2：\texttt{SectionAlgebra/MeasurableOverlapRegression.lean}}
+
+\begin{enumerate}
+\item \textbf{光滑情形}（section \texttt{Smooth}）：从 GEO 的
+  \texttt{ChartGeometry.isOpen\_changeDomain} 得可测性，并由此把新前提从光滑前提中导出：
+\begin{verbatim}
+theorem measurableSet_changeDomain (S : ChartSystem Surf A) (T : BundleCocycle S ι)
+    (hS : SmoothNormalizedAtlas S T) (R : ChartSystem Surf B) (U : BundleCocycle R ι)
+    (hR : SmoothNormalizedAtlas R U) (a : A) (b : B) :
+    MeasurableSet ((S.chart a).symm.trans (R.chart b)).source
+
+theorem measurableSet_changeDomain_self (S : ChartSystem Surf A) (T : BundleCocycle S ι)
+    (hS : SmoothNormalizedAtlas S T) (a a' : A) :
+    MeasurableSet ((S.chart a).symm.trans (S.chart a')).source
+
+theorem reframe_compatible_of_smooth (S : ChartSystem Surf A) (R : ChartSystem Surf B)
+    (T : BundleCocycle S ι) (U : BundleCocycle R ι)
+    (hR : SmoothNormalizedAtlas R U) (M : ChangeMatrix Surf A B ι) (q : Selector S)
+    {s : SectionFamily A ι} (hs : IsCompatibleFamily S T s)
+    (hcoc : ∀ (a : A) (b b' : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (R.chart b).source →
+      x ∈ (R.chart b').source → U.trans b b' x * M a b x = M a b' x) :
+    IsCompatibleFamily R U (reframe R M q s)
+
+theorem reframe_represents_of_smooth [Fintype A] (S : ChartSystem Surf A) (R : ChartSystem Surf B)
+    (T : BundleCocycle S ι) (U : BundleCocycle R ι) (hS : SmoothNormalizedAtlas S T)
+    (hR : SmoothNormalizedAtlas R U) (M : ChangeMatrix Surf A B ι) (q : Selector S)
+    {s : SectionFamily A ι} (hs : IsCompatibleFamily S T s)
+    (hcoc : ∀ (a a' : A) (b : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (S.chart a').source →
+      x ∈ (R.chart b).source → M a' b x * T.trans a a' x = M a b x) :
+    Represents S R M s (reframe R M q s)
+\end{verbatim}
+  其中第 1 项只需\emph{目标}图集 $R$ 光滑（与 \texttt{reframe\_compatible} 的证明一致：只用到 $R$ 的换图域）。
+\item \textbf{回归反例}（嵌套命名空间 \texttt{SALinCounterexample}，逐字取自
+  \texttt{docs/shared/notes/PR\_ANALYSIS\_EL2-SA-LIN-counterexample.md}）：
+  \texttt{not\_reframe\_compatible}、\texttt{not\_reframe\_represents} 证明\emph{去掉} \texttt{hm} 的旧两项命题为假，
+  从而保证可测性前提不会再被静默删去。
+\end{enumerate}
+
+\section{回归验证}
+
+\begin{itemize}
+\item \texttt{check --kind LEAN}：
+  \texttt{SectionAlgebra/Basic.lean} PASSED（job \texttt{8166959c-5d33-4bc0-9955-ef8baf819eca}）；
+  \texttt{SectionAlgebra/MeasurableOverlapRegression.lean} PASSED（job \texttt{b68ade1d-c07c-4362-8811-3075c077187a}）；
+  \texttt{src/Targets/PR\_ANALYSIS\_EL2-SA-LIN.lean} PASSED（job \texttt{46febc45-5305-442c-84d8-7ab48531da57}）。
+  全部无 \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/\texttt{implemented\_by}/\texttt{unsafe}，
+  Impl 文件不 \texttt{import Targets}。
+\item 反例定理 \texttt{not\_reframe\_compatible}/\texttt{not\_reframe\_represents} 在同一文件内与修正后的引理
+  \emph{同时}通过编译：旧命题为假、新命题为真，两者互不矛盾，精确刻画了修复所加前提的必要性。
+\item 下游可用性：RFR/REP 与父卡 \texttt{SectionAtlasAnalysis} 的假设均含
+  \texttt{SmoothNormalizedAtlas S T}、\texttt{SmoothNormalizedAtlas R U}，通过
+  \texttt{reframe\_compatible\_of\_smooth}/\texttt{reframe\_represents\_of\_smooth}
+  （或直接用 \texttt{measurableSet\_changeDomain} 提供的 \texttt{hm}）即可，无需改动任何 Specs 或其他 target。
+\item 中央 \texttt{check --kind CHECK} 与 \texttt{finish}：见 \texttt{review.md}。
+\end{itemize}
+
+\end{document}
