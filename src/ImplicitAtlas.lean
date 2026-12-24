@@ -83,6 +83,7 @@ import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Comparison
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Injectivity
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Reduction
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SmoothPoint
+import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereAttachment.Basic
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereGenus.Basic
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereRigidity.AffineClassification
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereRigidity.Basic

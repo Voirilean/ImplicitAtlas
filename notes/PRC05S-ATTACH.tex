@@ -1,0 +1,31 @@
+\section*{PRC05S-ATTACH: rational tails and rational bridges}
+
+Pardon, arXiv:1309.2370, Definition 9.1.1 (the identification of the universal curve with
+$\overline M_{g,n+1}$, cases (b) and (c)); Knudsen 1983, II \S\S1--2.
+
+\paragraph{Statements} (namespace
+\texttt{ImplicitAtlas.Full.DM.Impl.UniversalProjection.SphereAttachment}). Let $\Gamma$ be a
+stable $n$-marked curve of genus $g$ with $2g+n>2$. For a mark $x=p_i$ (\texttt{tail\_lift}) and
+for a node $x$ (\texttt{bridge\_lift}) there are a stable $(n+1)$-marked curve $A$ and a
+stabilization $s$ after forgetting the last mark with $(\text{target},s(p_{n+1}))=(\Gamma,x)$.
+
+\paragraph{Construction.} Let $\nu\colon N\to C$ be the normalization of $\Gamma$. Choose
+$e\colon\nu^{-1}(x)\to\mathbb P^1$ injective with values in $\{\infty,0\}$: one point over a mark,
+two over a node. Let $C_A$ be $N\sqcup\mathbb P^1$ modulo the identifications of $\nu$ away from
+$x$ and $a\sim e(a)$ for $\nu(a)=x$. The new mark is $1\in\mathbb P^1$; for a tail the old mark
+$p_i$ moves to $0\in\mathbb P^1$. The map $q\colon C_A\to C$ equal to $\nu$ on $N$ and to $x$ on
+$\mathbb P^1$ is a quotient map with connected fibres, which gives connectedness of $C_A$.
+The number of nodes and the number of components of the normalization each grow by one and
+$H_1(\mathbb P^1;\mathbb Q)=0$, so the arithmetic genus is still $g$.
+
+\paragraph{Contraction.} The sphere is an unstable rational component (two special points) and
+$q$ is an elementary contraction; followed by the identity it is the required stabilization.
+
+\paragraph{Stability.} An automorphism $\sigma$ of $A$ fixes $p_{n+1}$, hence its lift preserves
+the sphere and $N$. It induces an automorphism of $\Gamma$. The resulting map
+$\mathrm{Aut}(A)\to\mathrm{Aut}(\Gamma)$ is injective: the lift on $N$ is determined off the finite
+set of branch points, which has dense complement; the lift on $\mathbb P^1$ is then determined at
+three distinct points ($\infty$, $0$, $1$), hence everywhere by three point rigidity
+(\texttt{riemannSphere\_aut\_fix\_three}).
+
+Both cases are instances of the single construction \texttt{Gluing.lift\_point}.
