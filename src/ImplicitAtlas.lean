@@ -388,6 +388,7 @@ import ImplicitAtlas.Impl.Full.XP.ProjectStatement.CrossReadout
 import ImplicitAtlas.Impl.Full.XP.ProjectStatement.Projections
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Bounded.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Dual.Result
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Existence.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Filtration.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.FreeResolution.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Scalars.Result

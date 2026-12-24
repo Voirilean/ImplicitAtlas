@@ -1,0 +1,15 @@
+\section*{PR\_DRM\_EXISTS: 任意复形的 K-投射模型}
+
+来源：J.~Pardon, arXiv:1309.2370v6, 引理 A.9.12（p.~134）``By Spaltenstein, every complex of
+$R$-modules admits a K-projective resolution''。声明 \texttt{ImplicitAtlas.Full.DR.Existence.modelExists\_main}。
+
+采用 Spaltenstein 定理的胞腔（半自由）构造。从 $P_0=0$ 开始；$P_{n+1}$ 对每个满足
+$z\in Z^{i+1}(P_n)$、$y\in C^i$、$dy=f z$ 的对 $(z,y)$ 粘一个 $i$ 次自由胞腔，边缘为 $z$、像为 $y$。
+$P$ 是全部胞腔的直和，$P_n$ 嵌入其中且穷尽 $P$。
+
+\textbf{拟同构}（闭链判据 \texttt{quasi\_iff\_cycle\_criteria}）。$C$ 的闭链 $b$ 是胞腔 $(0,b)$ 的像。
+若闭链 $a\in P_N$ 且 $fa=db$，则胞腔 $(a,b)\in P_{N+1}$ 以 $a$ 为边缘。
+
+\textbf{K-投射性}。对零调 $D$ 与 $g\colon P\to D$，沿 $n$ 归纳构造 $P_n$ 上的零伦 $h_n$，且相容。
+对新胞腔 $e$（边缘 $z$），$g e-h_n z$ 是闭链：$d(ge)=g z=d h_n z$。由零调性取原像作 $h_{n+1}e$
+（\texttt{stageHom\_identity}）。故 $g$ 零伦。
