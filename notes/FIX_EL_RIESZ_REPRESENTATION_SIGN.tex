@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\geometry{margin=2.4cm}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\grad}{\nabla}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\K}{K}
+
+\title{FIX\_EL\_RIESZ\_REPRESENTATION\_SIGN\\
+\large 修复平面 Riesz 表示公式的核方向符号并显式锁定正确陈述}
+\date{Voirilean 项目 \texttt{implicit-atlas}，维护卡 \texttt{FIX\_EL\_RIESZ\_REPRESENTATION\_SIGN}\\
+会话 \texttt{c6184e04-4e42-4847-8df1-df3784c6825a}}
+
+\begin{document}
+\maketitle
+
+\section{缺陷描述}
+
+卡片 \texttt{PR\_ANALYSIS\_EL2-LC-R1} 最初锁定的表示公式把系数写成了负号：
+\begin{equation}\label{eq:wrong}
+  g(x) \;=\; -\frac{1}{2\pi}\int_{\R^2} \grad g(z)\cdot \frac{x-z}{\|x-z\|^2}\,dz .
+\end{equation}
+这是错的。记 $\K(w) = w/\|w\|^2$，则 $\K(x-z)$ 由 $z$ 指向 $x$。
+对以 $x$ 为中心的径向递减 $C^1$ 紧支鼓包 $g(z)=\eta(\|z-x\|)$（$\eta(0)=1$，$\eta'\le 0$），
+沿每条射线 $r\mapsto x-r\theta$ 有 $\grad g(x-r\theta) = -\eta'(r)\,\theta$，故
+\[
+  \grad g(x-r\theta)\cdot\K(r\theta) \;=\; -\frac{\eta'(r)}{r}\;\ge\;0,
+  \qquad
+  \int_0^\infty \grad g(x-r\theta)\cdot\theta\,dr \;=\; -\int_0^\infty \eta'(r)\,dr \;=\; g(x),
+\]
+因此
+\begin{equation}\label{eq:correct-int}
+  \int_{\R^2} \grad g(z)\cdot \K(x-z)\,dz \;=\; 2\pi\, g(x).
+\end{equation}
+取卡片描述中的具体鼓包 $g(z)=(\max(1-\|z\|^2,0))^2$，$g(0)=1$，
+则 \eqref{eq:correct-int} 给出 $\int \grad g\cdot \K(-z)\,dz = 2\pi$，
+于是 \eqref{eq:wrong} 左边为 $1$、右边为 $-1$，矛盾。
+分布意义下同一事实：$\operatorname{div}_z \K(x-z) = -\Delta_z\log|x-z| = -2\pi\delta_x$，
+故 $\int \grad g\cdot\K(x-z)\,dz = -\int \grad g\cdot \grad_z\log|x-z|\,dz = \int g\,\Delta_z\log|x-z|\,dz = 2\pi g(x)$。
+Morrey 两点不等式只涉及 $|g(x)-g(y)|$，与该符号无关，陈述本身无需改动；
+但它由表示公式作差推得，所以证明必须用正确的 \eqref{eq:correct-int}。
+
+\section{论文位置}
+
+\begin{itemize}
+  \item A. Pardon, \emph{Implicit atlases and virtual fundamental chains}, arXiv:1309.2370v6,
+        附录 B.1，式 (B.1.7)（\texttt{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt} 第 6298 行）及其后讨论：
+        (B.1.7) 中的 $x_i : B \to \widetilde C_{s_0}$ 是 ``highly differentiable''，
+        只要 $W^{k,p}\hookrightarrow C^\ell$（当且仅当 $(k-\ell)p>2$）就是 $C^\ell$ 的。
+        本卡是 $(k-\ell,p)=(1,p>2)$ 的平面情形：$W^{1,p}(\R^2)\hookrightarrow C^{1-2/p}$ 的局部核心
+        即 Riesz 表示公式 \eqref{eq:correct-int} 与 Morrey 两点不等式 \eqref{eq:morrey}。
+  \item L.~C. Evans, \emph{Partial Differential Equations}, §2.2.1（Newton 位势与基本解
+        $\Phi(x)=-\frac1{2\pi}\log|x|$ 的梯度 $\grad\Phi(x)=-\frac1{2\pi}\K(x)$，积分号下求导给出
+        紧支 $C^1$ 函数的表示公式）与 §5.6.2（Morrey 不等式）。
+\end{itemize}
+
+\section{修改前后对照}
+
+\subsection{\texttt{src/Targets/PR\_ANALYSIS\_EL2-LC-R1.lean}}
+修改前（10 行）只引用旧的聚合定义，陈述本身不含公式：
+\begin{quote}\small
+\verb|theorem verify_PR_ANALYSIS_EL2_LC_Riesz : RieszMorreyAnalysis := rieszMorreyAnalysis|
+\end{quote}
+修改后（23 行）按卡片要求\emph{明写}正号的 Riesz 等式与原 Morrey 两点不等式，
+保留同一两合取、全部量词、假设、实际核与 $L^p$ 范数，并补 \verb|open MeasureTheory|：
+\begin{quote}\small
+\begin{verbatim}
+theorem verify_PR_ANALYSIS_EL2_LC_Riesz :
+    (∀ g : PlaneCoord → ℝ, ContDiff ℝ 1 g → HasCompactSupport g → ∀ x : PlaneCoord,
+      g x = (1 / (2 * Real.pi)) *
+        ∫ z, fderiv ℝ g z ((‖x - z‖ ^ 2)⁻¹ • (x - z)) ∂volume) ∧
+    (∀ p : ℝ≥0∞, IsSobolevExponent p → 2 < p →
+      ∃ C : ℝ, 0 < C ∧ ∀ g : PlaneCoord → ℝ, ContDiff ℝ 1 g → HasCompactSupport g →
+        ∀ x y : PlaneCoord,
+          ‖g x - g y‖ ≤ C * ‖x - y‖ ^ (1 - 2 / p.toReal) *
+            (eLpNorm (fun z => ‖fderiv ℝ g z‖) p volume).toReal) :=
+  rieszMorreyAnalysis
+\end{verbatim}
+\end{quote}
+数学内容：
+\begin{align}
+  g(x) &= \frac{1}{2\pi}\int_{\R^2} \grad g(z)\cdot\frac{x-z}{\|x-z\|^2}\,dz,
+  \qquad g\in C^1_c(\R^2),\ x\in\R^2, \label{eq:riesz}\\
+  |g(x)-g(y)| &\le C\,\|x-y\|^{1-\frac2p}\,\|\grad g\|_{L^p(\R^2)},
+  \qquad p>2,\ g\in C^1_c(\R^2),\ x,y\in\R^2. \label{eq:morrey}
+\end{align}
+
+\subsection{\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/LocalChart/Riesz/Basic.lean}}
+主线原先\emph{不存在}该文件（目标 import 悬空）。
+现按 \texttt{docs/shared/notes/PR\_ANALYSIS\_EL2-LC-R1-drafts/Basic.lean}
+（管理员已核对、早期 LEAN 通过的完整正确稿）原样写入，587 行，保留 API：
+\begin{itemize}
+  \item \verb|def rieszK (w : PlaneCoord) : PlaneCoord := (‖w‖ ^ 2)⁻¹ • w|
+        与 \verb|theorem norm_rieszK : ‖rieszK w‖ = ‖w‖⁻¹|；
+  \item \verb|theorem rieszRepresentation (g) (hg : ContDiff ℝ 1 g) (hgcs : HasCompactSupport g) (x)|：
+        \small\verb|g x = (1 / (2 * Real.pi)) * ∫ z, fderiv ℝ g z ((‖x - z‖ ^ 2)⁻¹ • (x - z)) ∂volume|\normalsize
+        ——系数为\emph{正}；
+  \item \verb|theorem morreyTwoPoint (p : ℝ≥0∞) (hp : IsSobolevExponent p) (hp2 : 2 < p)|：
+        \small$\exists C>0,\ \forall g\in C^1_c,\ \forall x\,y:\ \|g\,x-g\,y\|\le C\,\|x-y\|^{1-2/p}\|Dg\|_{L^p}$\normalsize；
+  \item \verb|def RieszMorreyAnalysis : Prop|（两合取）与 \verb|theorem rieszMorreyAnalysis : RieszMorreyAnalysis := ⟨rieszRepresentation, morreyTwoPoint⟩|。
+\end{itemize}
+
+\subsection{\texttt{.../LocalChart/Riesz/SignRegression.lean}}（新建，95 行）
+独立于 \texttt{Basic.lean} 中间引理、只依赖公开 API 的符号回归测试：
+\begin{itemize}
+  \item \verb|def WrongSignRepresentation : Prop|：旧负号陈述
+        \small$g\,x = -(2\pi)^{-1}\int Dg(z)(\K(x-z))\,dz$ 对所有 $g\in C^1_c$、$x$。\normalsize
+  \item \verb|theorem integral_kernel_eq_two_pi_mul|：$\int Dg(z)(\K(x-z))\,dz = 2\pi\,g\,x$。
+  \item \verb|theorem wrongSign_rhs_eq_neg|：旧负号右边 $=-g\,x$。
+  \item \verb|theorem not_wrongSignRepresentation_of_ne_zero|：若 $g\,x\neq 0$，则 \verb|WrongSignRepresentation| 不成立
+        （两式给出 $g\,x=-g\,x$，\texttt{linarith} 得 $g\,x=0$，矛盾）。
+  \item \verb|def regressionBump : ContDiffBump (0 : PlaneCoord) := ⟨1, 2, one_pos, one_lt_two⟩|：
+        非零 $C^\infty$ 紧支鼓包（Mathlib \texttt{ContDiffBump}，单位球上恒为 $1$，半径 $2$ 外为 $0$）；
+        \verb|regressionBump_nonzero : regressionBump 0 ≠ 0|（由 \verb|ContDiffBump.support_eq| 与 \verb|rIn < rOut|）。
+  \item \verb|theorem not_wrongSignRepresentation : ¬ WrongSignRepresentation|：
+        旧负号被该非零光滑紧支鼓包在中心 $x=0$ 处驳倒。
+  \item \verb|theorem rieszRepresentation_positive| 与 \verb|regressionBump_rightSign|：
+        新正号 $(2\pi)^{-1}$ 的回归锚点。
+\end{itemize}
+
+\section{回归验证}
+
+\begin{itemize}
+  \item \texttt{check --kind LEAN}：
+        \texttt{Riesz/Basic.lean} PASSED（job \texttt{efb0e5eb-6bae-4eb1-b42a-7ae39380ac56}，仅一条
+        \texttt{unused variable hq0} 的 linter 警告，来自原稿 \verb|kernel_scale| 的未用假设，不影响证明）；
+        \texttt{Riesz/SignRegression.lean} PASSED（job \texttt{faa4cf4b-d251-4154-83a8-7bb38cff74c7}）；
+        \texttt{src/Targets/PR\_ANALYSIS\_EL2-LC-R1.lean} PASSED（job \texttt{b2c40845-3073-4614-bc95-3c5a1e5123e1}；
+        首次检查因缺 \verb|open MeasureTheory| 报 \texttt{volume}/\texttt{eLpNorm} 未知，补上后通过）。
+  \item 全项目检索 \texttt{RieszMorreyAnalysis}、\texttt{rieszRepresentation}、\texttt{LocalChart.Riesz}：
+        主线中仅 \texttt{src/Targets/PR\_ANALYSIS\_EL2-LC-R1.lean} 引用该模块，无其他文件依赖旧负号形式；
+        \texttt{PR\_ANALYSIS\_EL2-LC-R2}/MRY 的绝对值结论不受影响，未改动。
+  \item 所有文件不含 \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/\texttt{implemented\_by}/\texttt{unsafe}，
+        \texttt{Impl} 与 \texttt{SignRegression} 不 import \texttt{Targets}；中央完整验收
+        \texttt{check --kind CHECK} 与全项目公理审计结果见 \texttt{review.md}。
+\end{itemize}
+
+\section{证明主线（\texttt{Basic.lean}）}
+
+\begin{enumerate}
+  \item 可积性：$\|w\|^{-1}$ 在球上可积（\verb|singular_lt_top|），$\|Dg(x-w)\|\,\|w\|^{-1}$ 可积（\verb|integrable_norm_mul|，用 \verb|support_fderiv_subset|）。
+  \item 径向微积分基本定理：对 $\|\theta\|=1$，
+        $\int_{r>0} Dg(x-r\theta)(\K(r\theta))\,r\,dr = \int_0^\infty Dg(x-r\theta)(\theta)\,dr = g\,x$
+        （\verb|integral_radial|，用 \verb|HasCompactSupport.integral_Ioi_deriv_eq|，注意 $\phi'(r)=-Dg(x-r\theta)(\theta)$ 与 $\K(r\theta)=\theta/r$ 的两个负号）。
+  \item Mathlib 球面极坐标分解 \verb|measurePreserving_homeomorphUnitSphereProd| 与 \verb|Measure.toSphere|：$\int_{S^1}1\,d\sigma = 2\pi$（\verb|toSphere_univ|），
+        得 $\int Dg(x-w)(\K w)\,dw = 2\pi\,g\,x$，平移 $w = x-z$ 即 \verb|rieszRepresentation|。
+  \item 两点估计：反演恒等式 $\|\K a-\K b\| = \|a-b\|/(\|a\|\|b\|)$（\verb|rieszK_sub_norm|），
+        伸缩 $w=\|x-y\|u$（\verb|kernel_scale|）与单位核 $L^q$ 界（\verb|unit_kernel_bound|，$1<q<2$），
+        对 $Dg$ 与 $k(z)=\|\K(x-z)-\K(y-z)\|$ 用 Hölder（$1/p+1/q=1$，\verb|integral_mul_norm_le_Lp_mul_Lq|），
+        由 \verb|rieszRepresentation| 在 $x,y$ 两点作差得 \verb|morreyTwoPoint|，指数 $(2-q)/q = 1-2/p$。
+\end{enumerate}
+
+\end{document}
