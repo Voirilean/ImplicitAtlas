@@ -756,6 +756,7 @@ import ImplicitAtlas.Specs.Full.AN.WeightedSobolev
 import ImplicitAtlas.Specs.Full.AT.ArnoldStatement
 import ImplicitAtlas.Specs.Full.AT.ClosedSymplecticForm
 import ImplicitAtlas.Specs.Full.AT.HamiltonEquation
+import ImplicitAtlas.Specs.Full.DM.CousinDatum
 import ImplicitAtlas.Specs.Full.DM.CurveFamilyData
 import ImplicitAtlas.Specs.Full.DM.CurveIsomorphismClasses
 import ImplicitAtlas.Specs.Full.DM.ForgetStabilize
