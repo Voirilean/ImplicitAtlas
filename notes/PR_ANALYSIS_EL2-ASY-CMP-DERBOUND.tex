@@ -1,0 +1,12 @@
+% PR_ANALYSIS_EL2-ASY-CMP-DERBOUND
+\section*{图范数控制周期弱导数（Pardon C.11.1、C.1.6）}
+
+设 $P$ 为框架下的线性化流，$C(t)$ 为框架下的近复结构，$A$ 是框架给出的渐近算子
+（不假设非退化或自伴）。则存在 $C_0>0$，使对一切 $u\in H^1$
+\[ \|u'\|_{L^2}\le C_0\bigl(\|u\|_{L^2}+\|Au\|_{L^2}\bigr). \]
+
+\textbf{证明。}图条件给出几乎处处 $Au=C(u'-Ku)$，其中 $K=P'P^{-1}$。由 $J^2=-1$ 得
+$C^2=-\mathrm{id}$，从而 $u'-Ku=-C(Au)$。$K$ 与 $C$ 连续，在 $[0,1]$ 上算子范数有界，
+故 $\|u'-Ku\|\le B_C\|Au\|$，$\|Ku\|\le B_K\|u\|$，由三角不等式即得。
+
+Lean：\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Spectral.graphDerivativeBound}。
