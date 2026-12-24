@@ -1,0 +1,181 @@
+% PR_ANALYSIS_EL2-ASY-SPEC-SELF — C.11.1 · 渐近算子与伴随的真实图等同
+% Pardon, "Implicit atlases and virtual fundamental cycles", arXiv:1309.2370v6,
+% Proposition C.11.1 (A priori estimate on decay of connecting cylinders), p. 188.
+% Local text: downloads/implicit-atlas/docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt
+% lines 8663--8667 (operator (C.11.1)--(C.11.2)) and 8671 ("This operator is self-adjoint").
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{prop}{Proposition}[section]
+\newtheorem{lemma}[prop]{Lemma}
+\newcommand{\ip}[2]{\langle\!\langle #1,#2\rangle\!\rangle}
+\newcommand{\Lp}{\ensuremath{L^2}}
+\newcommand{\Hone}{\ensuremath{H^1}}
+\title{Self-adjointness of the framed asymptotic operator as a genuine graph/domain identity}
+\author{Card PR\_ANALYSIS\_EL2-ASY-SPEC-SELF (assembly of C.11.1)}
+\date{}\begin{document}\maketitle
+
+\section{Paper statement and what is actually claimed}
+
+Pardon, Proposition C.11.1 (p.~188; local text lines 8663--8672) considers a symplectic manifold $(M,\omega)$,
+an $\omega$-compatible almost complex structure $J$, a Hamiltonian $H:S^1\times M\to\mathbb R$, a non-degenerate
+$1$-periodic orbit $\gamma$ of $X_H$, and the \emph{unbounded} asymptotic linearised operator
+\begin{equation}\label{eq:C.11.1}
+  \Lp(S^1,\gamma^*TM)\to\Lp(S^1,\gamma^*TM),\qquad \xi\mapsto J\,L_{X_H}\xi
+  \tag{C.11.1--C.11.2}
+\end{equation}
+where $L_{X_H}$ is the symplectic connection on $\gamma^*TM$ induced by $X_H$ and the inner product on
+$\Lp(S^1,\gamma^*TM)$ is $g(\cdot,\cdot):=\omega(\cdot,J\cdot)$. The paper asserts (line 8671):
+\emph{``This operator is self-adjoint''}.
+
+For an unbounded operator ``self-adjoint'' is a statement about the \emph{graph and the domain}, not merely
+formal symmetry of the differential expression. The Lean predicate \texttt{OrbitSelfAdjoint A} is precisely the
+bidirectional identification of the graph of $A$ with the graph of its adjoint (Section~\ref{sec:abstract}),
+and this card delivers the paper's claim in that strong form.
+
+\section{Target statement and the paper's quantifiers}
+
+The locked target \texttt{src/Targets/PR\_ANALYSIS\_EL2-ASY-SPEC-SELF.lean} is
+\begin{quote}\small
+\texttt{theorem verify\_PR\_ANALYSIS\_EL2\_ASY\_SPEC\_SELF ... (G : OrbitFrame σ J H γ V)
+(hb : ∀ t, Function.Bijective (G.transport t)) :\\
+\hspace*{1em}$\forall$ A : OrbitOperator V, G.isAsymptoticOperator A → OrbitSelfAdjoint A :=
+asymptoticSelfAdjoint I hI G hb}
+\end{quote}
+Each quantifier and hypothesis corresponds to the paper as follows.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\hline
+Lean binder / hypothesis & paper source (C.11.1) & where it is consumed \\\hline
+$I$, $hI:\operatorname{range} I=\mathrm{univ}$, $M$ charted over $F$, $T2$, second countable
+  & ``a symplectic manifold $(M,\omega)$'' (line 8663) & \texttt{geometryCoefficients}, \\
+  & & \texttt{transportSymplectic} \\
+$V$ finite-dimensional real inner-product space & the model fibre of $\gamma^*TM$ & \texttt{OrbitFrame} \\
+$\sigma:\,$SymplecticStructure, $J:\,$AlmostComplexStructure, $H:\mathbb R\to M\to\mathbb R$
+  & $\omega$, $J$, $H:S^1\times M\to\mathbb R$ (lines 8664--8665) & \texttt{adjointCoefficients} \\
+$\gamma:\mathbb R\to M$, $G:\,$OrbitFrame $\sigma\,J\,H\,\gamma\,V$
+  & periodic orbit $\gamma$ and a periodic trivialisation of $\gamma^*TM$ & all modules \\
+$hb:\forall t,\ \operatorname{Bijective}(G.\mathrm{transport}\,t)$
+  & the linearised flow is invertible, so $L_{X_H}=\partial_t-P_t'P_t^{-1}$ makes sense & \texttt{Basic}, \\
+  & & \texttt{Coefficients} \\
+$\forall A:\,$OrbitOperator $V$, $G.\mathrm{isAsymptoticOperator}\,A$
+  & ``the operator \eqref{eq:C.11.1}'' realised on the orbit; $A$ is only determined through its graph
+    on $\Hone$ & \texttt{selfAdjointOfCoefficients} \\
+$\Rightarrow$ OrbitSelfAdjoint $A$ & ``This operator is self-adjoint'' (line 8671) & conclusion \\
+\hline
+\end{tabular}
+\end{center}
+Non-degeneracy of $\gamma$ (line 8665) is \emph{not} needed for self-adjointness; it is used in the paper only to
+make $\delta>0$ (line 8672). Accordingly the target carries no non-degeneracy hypothesis, and nothing in the
+proof uses it. Rank $0$ is not excluded either: \texttt{Angular.orbitDomainDense V} is available for every
+finite-dimensional $V$.
+
+\section{Assembly: zero Lean changes}\label{sec:assembly}
+
+The target imports \texttt{...Asymptotic.Spectral.Adjoint.Basic} and its proof term is exactly
+\texttt{asymptoticSelfAdjoint I hI G hb}. That theorem is already on the main line at
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Spectral/Adjoint/Basic.lean:19}
+(written by the completed card \texttt{PR\_ANALYSIS\_EL2-ASY-SPEC-SELF-ASSEMBLE}), with binders identical to
+the target. All four dependencies (\texttt{-GEO}, \texttt{-SYMP}, \texttt{-GRAPH}, \texttt{-SELF-ASSEMBLE}) are
+\texttt{COMPLETED} and their implementations are on the main line. Hence this card adds \textbf{no Lean file};
+it verifies that the target compiles against the main line and documents the proof chain.
+
+\section{The proof chain, module by module}\label{sec:chain}
+
+Throughout, $C_t:=\mathrm{frame}_t^{-1}\,J_{\gamma(t)}\,\mathrm{frame}_t:V\to V$, $P_t:=G.\mathrm{transport}\,t$
+(the framed linearised flow) and $K_t:=P_t'P_t^{-1}$, so that the framed operator is
+$A u=C\,(u'-K\,\llbracket u\rrbracket)$ on $\Hone$.
+
+\subsection{Geometry (card -GEO): \texttt{geometryCoefficients}}
+Smoothness of the periodic frame gives $\texttt{ContDiff}\ \mathbb R\ \infty\ C$, $\texttt{Periodic}\ C\ 1$ and
+$\texttt{ContDiff}\ \mathbb R\ \infty\ P$. Periodicity of $C$ is what kills all boundary terms at $t=0\sim 1$ in
+the integration-by-parts steps below.
+
+\subsection{Symplectic transport (card -SYMP): \texttt{transportSymplectic}}
+Differentiating the Hamiltonian flow shows that $P_t$ preserves $\omega$ along the orbit:
+$\omega_{\gamma(t)}(\mathrm{frame}_tP_tv,\mathrm{frame}_tP_tw)=\omega_{\gamma(0)}(\mathrm{frame}_0v,\mathrm{frame}_0w)$.
+
+\subsection{Coefficients (\texttt{Adjoint/Coefficients.lean}): \texttt{adjointCoefficients}}
+Using $G.\mathrm{metric}$ and $J^2=-1$ one gets the \emph{sign-sensitive} identity
+\begin{equation}\label{eq:sign}
+  \omega_{\gamma(t)}(\mathrm{frame}_t a,\mathrm{frame}_t b)\;=\;-\,\ip{a}{C_t b},
+\end{equation}
+\emph{not} $+\ip{a}{C_tb}$; the minus sign comes from $J_{\gamma(t)}(\mathrm{frame}_t(C_tb))=-\mathrm{frame}_t b$.
+Together with skew-symmetry of $\omega$ this gives skew-adjointness $hsk:\ip{C_tx}{y}=-\ip{x}{C_ty}$, and $J^2=-1$
+gives $hsq:C_t(C_tx)=-x$. Feeding \eqref{eq:sign} into \texttt{transportSymplectic} shows that
+$t\mapsto\ip{P_tv}{C_t(P_tw)}$ is constant; differentiating in $t$ (product rule for
+$\texttt{HasDerivAt}$, evaluated on $P_t^{-1}x$, $P_t^{-1}y$) yields the mixed identity
+\begin{equation}\label{eq:mix}
+  hmix:\ \ip{K_tx}{C_ty}=-\ip{x}{C_t'y+C_t(K_ty)},
+\end{equation}
+which is exactly the infinitesimal form of symplecticity, i.e.\ the paper's requirement that $L_{X_H}$ be the
+\emph{symplectic} connection (line 8669).
+
+\subsection{Weak product rule (\texttt{Adjoint/Product.lean}): \texttt{weakSkewProduct}}
+For smooth $1$-periodic skew $C$ and weakly differentiable $u$ with derivative $w$ (characterised by
+\texttt{IsOrbitDerivative}, i.e.\ against smooth periodic tests), $Cu$ is weakly differentiable with
+$$(Cu)'=C\,w+C'\,u .$$
+The pointwise product rule $ (Cg)'=C'g+Pg'$ for smooth periodic tests plus the periodicity of $C$ ensure that
+no boundary term appears when the test characterisation is invoked.
+
+\subsection{Abstract theorem (\texttt{Adjoint/Abstract.lean}): \texttt{selfAdjointOfCoefficients}}\label{sec:abstract}
+Given $C,K$ as above, $hdense:\texttt{OrbitDomainDense}\ V$ and any operator $A$ on $\Hone$ with
+$A u=C(u'-K\llbracket u\rrbracket)$, one concludes $\texttt{OrbitSelfAdjoint}\ A$. Unfolding the definition,
+this is $\langle hdense,\ \forall y\ z,\ (\ldots)\leftrightarrow(\ldots)\rangle$ where the equivalence is
+\[
+  \bigl(\forall u\in\Hone,\ \ip{Au}{y}=\ip{\llbracket u\rrbracket}{z}\bigr)
+  \quad\Longleftrightarrow\quad
+  \bigl(y\in\Hone\ \wedge\ A\,y=z\bigr).
+\]
+Writing $B_t:=C_t'+C_tK_t$ the key pairing (obtained from $hsk$, $hmix$ and \texttt{L2.inner\_def}) is
+\begin{equation}\label{eq:pairing}
+  \ip{Au}{y}=-\ip{u'}{Cy}-\ip{\llbracket u\rrbracket}{By}\qquad(u\in\Hone,\ y\in\Lp).
+\end{equation}
+\emph{Adjoint graph $\subseteq$ graph (the non-formal direction).} Assume the left side. Testing against
+$u=(\varphi,\varphi')$ for every smooth periodic $\varphi$ (\texttt{Angular.isOrbitDerivative\_test},
+\texttt{Angular.isOrbitDerivative\_iff}) gives the weak derivative of $Cy$:
+$\texttt{IsOrbitDerivative}\ (Cy)\ (z+By)$. By \texttt{weakSkewProduct} also
+$\texttt{IsOrbitDerivative}\ (Cy)\ (Cy'+C'y)$ \emph{provided} $y\in\Hone$; uniqueness
+(\texttt{Angular.isOrbitDerivative\_unique}) applied to $-Cy$ (via $hsq$ and
+\texttt{isOrbitDerivative\_smul}) yields $y\in\Hone$, and then
+$z+By=Cy'+C'y$, i.e.\ $z=C(y'-Ky)=A\,y$ after \texttt{Bsplit}. Hence the adjoint domain is contained in the
+operator domain and the adjoint action agrees with $A$.
+\emph{Graph $\subseteq$ adjoint graph.} If $y\in\Hone$ and $Ay=z$, the product rule gives
+$\texttt{IsOrbitDerivative}\ (Cy)\ (z+By)$, and the genuine integration by parts
+\texttt{Angular.inner\_derivative\_left} (boundary terms vanish because $C$ and the test are $1$-periodic) turns
+\eqref{eq:pairing} into $\ip{Au}{y}=\ip{\llbracket u\rrbracket}{z}$ for every $u\in\Hone$.
+
+\subsection{Instantiation (\texttt{Adjoint/Basic.lean}): \texttt{asymptoticSelfAdjoint}}
+Here $C$, $P$, $K$ are instantiated as above and \texttt{adjointCoefficients}, \texttt{geometryCoefficients} supply
+$hC,hCper,hK,hsq,hsk,hmix$. The remaining obligation is the coefficient formula: for every $u\in\Hone$,
+$A\,u=C(u'-K\llbracket u\rrbracket)$ as elements of $\Lp$. Since $A$ realises the graph of $G$, for $u$ there
+is $v$ with $u=\llbracket v\rrbracket$ (orbit parametrisation) and $A\,u$ is the class of the framed
+$\partial_t-X_H$ derivative; uniqueness \texttt{Angular.isOrbitDerivative\_unique} identifies $u'$ with
+$\texttt{Angular.der}\ u$, and \texttt{Lp.ext} reduces to the pointwise identity
+$C_t\bigl(u'(t)-K_t(P_tv)\bigr)=C_t\bigl(u'(t)-K_t\,\llbracket u\rrbracket_t\bigr)$,
+where $hl:(P_t)^{-1}(P_tv)=v$ (from $hb$ via \texttt{ContinuousLinearMap.inverse\_equiv}) and
+$hd:\partial_t(G.\mathrm{transport}\,\cdot\,v)\,t=K_t(P_tv)$ (chain rule for $P_t(P_t^{-1}v)$) identify
+the framed connection term with $K\llbracket u\rrbracket$. Then \texttt{selfAdjointOfCoefficients} applies.
+
+\section{Remarks and pitfalls}
+\begin{itemize}
+\item \textbf{Sign.} $\omega(a,b)=-\ip{a}{J_tb}$ in the frame, not $+$; forgetting the minus sign flips $hmix$
+  and breaks the pairing \eqref{eq:pairing}.
+\item \textbf{Domain, not symmetry.} The forward direction uses the test-function characterisation to
+  \emph{deduce} regularity $y\in\Hone$; a formal symmetry check would leave the adjoint domain uncontrolled.
+\item \textbf{Invertibility.} $hb:\operatorname{Bijective}(P_t)$ is essential for $K_t=P_t'P_t^{-1}$ to exist and
+  for \texttt{ContinuousLinearMap.inverse} to coincide with the inverse equivalence.
+\item \textbf{Boundary terms.} All integration-by-parts steps use that $C$ and the tests are $1$-periodic
+  (\texttt{Function.Periodic C 1}); no decay at $\pm\infty$ is assumed.
+\item \textbf{Non-degeneracy.} Not required for self-adjointness; it only produces $\delta>0$ in the paper.
+\end{itemize}
+
+\section{Files}
+\begin{itemize}
+\item Target (read-only): \texttt{src/Targets/PR\_ANALYSIS\_EL2-ASY-SPEC-SELF.lean} (17 lines, unchanged, compiles).
+\item Main line implementation (no changes by this card):
+  \texttt{.../Asymptotic/Spectral/Adjoint/\{Basic,Abstract,Coefficients,Product\}.lean},
+  together with \texttt{.../Spectral/Geometry/Basic.lean}, \texttt{.../Spectral/Symplectic/Basic.lean},
+  \texttt{.../Spectral/Graph/Basic.lean} and \texttt{Angular/Basic} from the completed dependency cards.
+\end{itemize}
+\end{document}
