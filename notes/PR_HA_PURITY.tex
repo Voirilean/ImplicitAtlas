@@ -1,0 +1,24 @@
+% PR_HA_PURITY 笔记
+\section*{PR\_HA\_PURITY：纯同伦 $K$-层的强消没与开闭覆盖检验}
+
+\textbf{来源。} Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+Lemma A.5.3 与 Lemma A.5.5。系数为任意交换环，$X$ 局部紧 Hausdorff。
+
+\textbf{声明。} \texttt{ImplicitAtlas.Full.XP.purity\_proved} 给出
+\texttt{DescentStatement.strongVanishing} 与 \texttt{DescentStatement.openClosed}。
+中间结论为 \texttt{ImplicitAtlas.Full.HA.strongLower\_of\_pureK}。
+
+\textbf{共用引理。} 设 $L$ 紧，$z\in H^iF(L)$。若 $L$ 的每一点有紧邻域 $M$，
+使得 $L\cap M$ 内紧集上 $z$ 的限制为零、且这些紧集的 $H^{i-1}$ 为零，则 $z=0$。
+证明：取有限子覆盖，对并集归纳，用同伦 Mayer--Vietoris (hShK2) 的上同调单射部分。
+
+\textbf{A.5.3。} 固定紧集 $K$。由弱消没和紧性，以上引理给出 $K$ 内所有紧集的公共下界 $N$。
+再对 $N<i<0$ 向上归纳：归纳假设给出 $H^{i-1}=0$；茎消没 $H^iF_x=0$ 与
+A.2.13（过滤紧交）给出局部消没；由引理得 $H^iF(K)=0$。于是强消没成立，
+$H^0F$ 为层则由 A.2.12 得到。与原文的区别仅在于不先限制到紧子空间。
+
+\textbf{A.5.5。} 设 $X=U\cup Z$，$i<0$，$z\in H^iF(K)$。$j^*F$、$i^*F$ 纯，
+故 $U$、$Z$ 内紧集上负次上同调为零。$z$ 在 $K\cap Z$ 上为零，A.2.13 给出紧邻域 $M$
+使 $z|_{K\cap M}=0$。令 $D=K\setminus\operatorname{int}M$，它紧且含于 $U$，
+$K=(K\cap M)\cup D$。对此覆盖用 Mayer--Vietoris 得 $z=0$。
+故 $F$ 强消没，从而弱消没；茎条件由 $U$ 或 $Z$ 上的纯性给出。
