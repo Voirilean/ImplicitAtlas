@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{UNIV-EXIST-SOLVE-GLUE: gluing the Cousin solution to a local classification}
+\date{}
+\begin{document}
+\maketitle
+Reference: Manetti, Thm.~I.50 (Kodaira--Spencer completeness, gluing step);
+Deligne--Mumford 1969, \S1, Lemma~(1.4). Lean:
+\texttt{classification\_of\_cousin\_solution}.
+
+\paragraph{Definition of the map.} Set
+$\tilde u(y)=\psi_i(u_i(\varphi'_i y,\,t),f t)$, $t=\mathrm{proj}\,y$, whenever
+$y\in W'_i$ and $|\varphi'_i y|<3/4$. Compatibility gives independence of $i$.
+By the matching of central coordinates these sets cover the central fibre, hence (properness)
+all nearby fibres. It is holomorphic, lies over $f$, and equals $e^{-1}$ on the central fibre
+because $u_i(\cdot,c)=\mathrm{id}$ and $f c=b$.
+
+\paragraph{Injectivity on nearby fibres.} Near a point of the central fibre,
+$h(z,x)=u_i(z,\chi^{-1}x)-z$ vanishes for $x=\chi c$, so its derivative has no $z$-component.
+Strict differentiability gives $|h(z_1,x)-h(z_2,x)|\le\frac12|z_1-z_2|$, so
+$u_i(\cdot,t)$ is injective near the point. A compactness argument on the fibre product of the
+total space with itself over the base gives injectivity on whole fibres for $t$ near $c$.
+
+\paragraph{No nodes.} A fibre has no nodes iff it lies in the smooth locus (normalization
+data). The smooth locus is open and the families are proper, so nearby fibres have no nodes.
+
+\paragraph{Biholomorphism of normalizations.} With no nodes, $\nu$ is a homeomorphism. The lift
+$\nu^{-1}\circ\tilde u\circ\nu'$ is locally $\gamma\circ\varphi_i\circ\tilde u\circ\nu'$, where
+$\gamma$ is the holomorphic inverse of the fibre coordinate
+(\texttt{exists\_fibre\_coordinate}); hence it is holomorphic. It is injective, so open, and its
+image is clopen in the connected target. The inverse is holomorphic by the removable
+singularity theorem. Marked points are preserved because $u_i(0,t)=0$.
+\end{document}
