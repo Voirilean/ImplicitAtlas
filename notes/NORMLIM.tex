@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{lemma}{引理}
+\newtheorem{theorem}{定理}
+\begin{document}
+
+\section*{NORMLIM：纤维同构列的正规族极限}
+
+出处：Deligne--Mumford 1969 \S 1 Thm (1.11)（$\mathrm{Isom}$ 的 proper 性）。DM 用赋值判据；
+这里是解析路线的第 3 步，用 Montel 正规族代替。内部技术引理没有逐字的文献出处。
+
+记号：$F$ 为纤维无节点的曲线族，$b$ 为底空间中一点，$\Psi_j(w,a)$（$j<m$，$|w|<4$，$a\in V_0$）
+是纤维 $F_a$ 的连续圆盘图册，$\iota_a$ 是正规化到全空间的映射。
+
+\paragraph{定义（\texttt{realisedIso}）.} 纤维同构 $e\colon F_a\cong F_c$ 作用在全空间上：
+$y\in F_a$ 时为 $\iota_c(\tilde e(\iota_a^{-1}y))$，否则为 $y$。引理
+\texttt{realisedIso\_fibreMap}：$\mathrm{realisedIso}\,e\,(\iota_a z)=\iota_c(\tilde e z)$。
+
+\begin{lemma}[\texttt{exists\_common\_subseq}]
+设 $Q$ 可数，$f_{k,q}$ 在以 $c_q$ 为心、$r$ 为半径的圆盘上全纯且 $|f_{k,q}|\le 2$，
+$i_{k,q}\in\{0,\dots,m-1\}$。则有公共子列 $\psi$，使每个 $q$ 上 $i_{\psi k,q}$ 最终为常数，
+且有全纯的 $h_q$（$|h_q|\le 2$）使 $w_k\to w_1\in B(c_q,r)$ 时
+$f_{\psi k,q}(w_k)\to h_q(w_1)$。
+\end{lemma}
+\begin{proof}
+取 $\mathbb C$ 的可数稠密列 $u_p$。在紧空间
+$\prod_q\{0,\dots,m-1\}\times\prod_{q,p}\overline{B(0,2)}$ 中抽一次收敛子列，得到标号最终不变、
+所有 $u_p$ 处取值收敛。对每个 $q$ 用 \texttt{montel\_ball} 得到极限 $h_q$。任一子列再用 Montel
+得到的局部一致极限在稠密点上与 $h_q$ 相同，故处处相同；于是动点处的值收敛到 $h_q(w_1)$
+（任意子列都有收敛到同一极限的子子列）。
+\end{proof}
+
+\begin{theorem}[\texttt{normal\_family\_limit}]
+量词及出处：$g,n$ 稳定范围、$F$ 纤维无节点、图册 $\Psi$ 及其性质、点列 $a_k,c_k\to b$、
+同构列 $e_k$ 均为本卡 target 的假设（由 \texttt{uniform\_disc\_atlas} 提供图册）。
+结论给出 $\rho\in(0,1]$ 与子列 $\varphi$，使对 $e_{\varphi k}$ 及其逆，在每个圆盘
+$B(a_0,\rho)$（$|a_0|\le 2$）上，动点 $w_k\to w_1$ 处的像收敛到 $\Psi_i(h(w_1),b)$，
+$h$ 全纯且 $|h|\le 2$。
+\end{theorem}
+\begin{proof}
+\texttt{uniform\_equidisc} 给出 $b$ 的邻域 $V_1$ 与半径 $r$：当 $a,c\in V_1$ 时，每个圆盘
+$B(a_0,r)$ 的像落在某个 $\Psi_i(\cdot,c)$ 图卡的半径 $\le 2$ 范围内，坐标函数
+$f=\kappa_i\circ\tilde e\circ\psi_j$ 由 $\iota_c$ 的单射性确定且全纯。丢掉有限项使
+$a_k,c_k\in V_1$。取 $\overline{B(0,2)}$ 的可数稠密列 $d_p$，对指标集
+$\{\text{正向},\text{逆向}\}\times\{j\}\times\{p\}$ 用上面的引理。给定 $a_0$，选 $|a_0-d_p|<r/4$，
+则 $B(a_0,r/2)\subset B(d_p,r)$，取 $\rho=r/2$；最后用 $\Psi_i$ 在 $(h(w_1),b)$ 处的连续性。
+\end{proof}
+
+\end{document}
