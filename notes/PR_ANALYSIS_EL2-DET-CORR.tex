@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-DET-CORR: interval stabilization and correction of right inverses}
+
+Reference: Pardon, \S C.13.3, (C.13.19)--(C.13.22). Throughout $W,Y$ are real Banach spaces,
+$D_t\colon W\to Y$, $t\in[0,1]$, is a norm continuous family of Fredholm operators, and for a
+linear map $L\colon\mathbb R^n\to Y$ we write $A_t(a,w)=La+D_tw$.
+
+\subsection*{Correction locus}
+Let $U=\{(A,Q): AQ \text{ is invertible}\}$ and $\mathrm{correct}(A,Q)=Q(AQ)^{-1}$.
+\begin{itemize}
+\item $U$ is the preimage of the open set of invertible operators of $Y$ under the continuous
+map $(A,Q)\mapsto AQ$, hence open.
+\item Inversion is continuous at invertible operators, so $\mathrm{correct}$ and the projection
+$1-\mathrm{correct}(A,Q)A$ are continuous on $U$.
+\item If $\|1-AQ\|<1$, then $AQ=1-(1-AQ)$ is invertible by the Neumann series.
+\end{itemize}
+
+\subsection*{Right inverses}
+\textbf{Lemma.} If $D$ is Fredholm and $A(a,w)=La+Dw$ is surjective, then $A$ has a bounded
+right inverse.
+\begin{proof}
+The projection $(a,w)\mapsto a$ maps $\ker A$ into the finite dimensional space $\mathbb R^n$,
+and the kernel of this restriction lies in $0\times\ker D$. Hence $\ker A$ is finite
+dimensional, so there is a continuous projection $P$ of $\mathbb R^n\times W$ onto $\ker A$.
+By the open mapping theorem $(A,P)\colon \mathbb R^n\times W\to Y\times\ker A$ is a topological
+isomorphism; its inverse restricted to $Y\times 0$ is a right inverse of $A$.
+\end{proof}
+
+\subsection*{Uniform stabilization}
+Let $S\subseteq Y$ be a dense linear subspace.
+At a single $t$ the range $R=D_tW$ is closed of finite codimension, so the image of $S$ in
+$Y/R$ is a dense subspace of a finite dimensional space, hence everything. Lifting a basis of
+$Y/R$ to $S$ gives $L$ with $\operatorname{range}L\subseteq S$ and $A_t$ surjective. By the
+lemma $A_t$ has a right inverse $Q$; then $A_sQ$ is invertible for $s$ near $t$, so $A_s$ stays
+surjective there. Compactness of $[0,1]$ gives finitely many such charts, and the direct sum of
+the corresponding maps $L$ works for all $t$.
+
+\subsection*{Extension of an endpoint right inverse}
+Assume every $A_t$ is surjective and choose right inverses $Q_i$ at the points $i$. On
+$U_i=\{s: A_sQ_i \text{ invertible}\}$ the operator $C_i(s)=\mathrm{correct}(A_s,Q_i)$ is a
+continuous right inverse of $A_s$. With a partition of unity $(\rho_i)$ subordinate to the
+cover $(U_i)$ put $R'(s)=\sum_i\rho_i(s)C_i(s)$. The right inverses of $A_s$ form a convex set,
+so $A_sR'(s)=1$, and $R'$ is continuous.
+
+Given a right inverse $q$ of $A_1$, set
+\[
+R(s)=R'(s)+(1-R'(s)A_s)\,\bigl(q-R'(1)\bigr).
+\]
+Since $A_s(1-R'(s)A_s)=0$ we get $A_sR(s)=1$. Since $A_1(q-R'(1))=0$ we get
+$R(1)=R'(1)+q-R'(1)=q$.
+\end{document}
