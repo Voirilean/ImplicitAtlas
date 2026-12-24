@@ -16,6 +16,7 @@ import ImplicitAtlas.Impl.Full.AN.NeckDecay.Basic
 import ImplicitAtlas.Impl.Full.AN.NeumannCorrection.Uniform
 import ImplicitAtlas.Impl.Full.AN.NewtonPicard.Uniform
 import ImplicitAtlas.Impl.Full.AN.NodeResolution.Basic
+import ImplicitAtlas.Impl.Full.AN.TerminalAnalysis.SimplexOrientationLines
 import ImplicitAtlas.Impl.Full.AN.WeightedSobolev.Basic
 import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Assembly
 import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Coordinates
