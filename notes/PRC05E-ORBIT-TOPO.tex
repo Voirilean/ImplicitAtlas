@@ -1,0 +1,31 @@
+\section*{PRC05E-ORBIT-TOPO：去掉有限集后为平面或圆柱的紧曲面}
+
+设 $K$ 为紧连通黎曼面，$F\subset K$ 有限。
+\begin{itemize}
+\item 若 $K\setminus F\cong\mathbb{C}$，则 $F$ 恰为一点且 $H_1(K;\mathbb{Q})=0$
+  （Lean：\texttt{ImplicitAtlas.Full.DM.Impl.HolomorphicFlowOrbit.surface\_plane\_case}）。
+\item 若 $K\setminus F\cong\mathbb{C}^{\times}$，则 $F$ 恰为两点且 $H_1(K;\mathbb{Q})=0$
+  （\texttt{surface\_cylinder\_case}）。
+\end{itemize}
+
+\paragraph{点数上界（端的计数）.}
+记 $\iota:Y\to K$ 为像等于 $K\setminus F$ 的开嵌入。假设 $Y$ 的任意紧集都含于某个紧集 $L$，
+而 $Y\setminus L$ 由 $n$ 个落在其中的连通集 $E_i$ 覆盖。则 $|F|\le n$
+（\texttt{SurfaceTop.ncard\_le\_of\_ends}）：取 $F$ 各点两两不交的邻域 $U_r$，
+令 $L$ 包含 $\iota^{-1}(K\setminus\bigcup U_r)$；每个 $\iota(E_i)$ 落在唯一一个 $U_r$ 中，
+而曲面上每个 $r$ 的小去心邻域避开 $\iota(L)$，故必含某个 $\iota(E_i)$ 的点。
+平面取 $L$ 为闭圆盘（一个端），圆柱取 $L$ 为闭圆环（两个端）。
+注意不能断言“紧集在 $\mathbb{C}$ 中的补集连通”（圆环是反例），因此必须先扩大到圆盘。
+
+\paragraph{平面情形.}
+$\mathbb{C}$ 非紧，故 $F$ 非空；于是 $F=\{p\}$。由单点紧化的唯一性
+（Munkres《Topology》定理 29.1），$K\cong\mathbb{C}\cup\{\infty\}$，
+再用卡 PRC05E-ORBIT-H1-SPHERE。
+
+\paragraph{圆柱情形.}
+$\mathbb{C}^{\times}$ 的 $0$ 端与 $\infty$ 端在紧空间 $K$ 中各有聚点 $p,q\in F$。
+某点若是某一端的聚点，则它有一个去心邻域（连通）整个落在该端内
+（\texttt{SurfaceTop.exists\_nbhd\_subset}）；两端不交，故 $p\ne q$。
+结合上界得 $F=\{p,q\}$，且两端分别收敛到 $p,q$。于是
+$0\mapsto p$、$\infty\mapsto q$、$z\mapsto\iota(z)$ 给出紧空间到 Hausdorff 空间的
+连续双射 $\mathbb{C}\cup\{\infty\}\to K$，从而是同胚。\qed
