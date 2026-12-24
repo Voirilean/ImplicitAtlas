@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{定理}
+\title{PRC05W-REDUCE-CORE：忘记一个标记点后的收缩分类（组合部分）}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{来源}
+J.~Pardon, arXiv:1309.2370 v6，Definition~9.1.1（p.~95）；F.~Knudsen, \emph{The projectivity of the moduli
+space of stable curves II}, Math.\ Scand.\ 52 (1983)，Proposition~2.1（p.~174）。
+
+\section*{结论}
+\begin{theorem}
+假设稳定的带标记节点曲线没有失稳有理分支。则锁定命题 \texttt{SingleForgetReduction} 成立：
+忘记末标记后若仍稳定，稳定化映射是同构；否则它是恰好收缩含被忘标记的分支的基本收缩。
+\end{theorem}
+Lean 声明：
+\texttt{ImplicitAtlas.Full.DM.Impl.ForgetReduction.singleForgetReduction\_of\_noUnstable}
+（\texttt{Impl/Full/DM/ForgetReduction/Basic.lean}）。前提由兄弟卡 PRC05W-REDUCE-STABLE 交付。
+
+\section*{证明}
+\begin{enumerate}
+\item 无失稳分支的曲线出发的收缩链只能是一个同构（\texttt{contraction\_eq\_iso}）。
+\item 忘记末标记至多从特殊点中去掉它的提升（\texttt{special\_dropAux}），故失稳分支必含该提升。
+\item 收缩一次后得到的曲线没有失稳分支：逐个把原分支的特殊点对应到新分支的特殊点
+  （\texttt{noUnstable\_after}），因此后续只能是同构（\texttt{collapse\_of\_contraction}）。
+\end{enumerate}
+实现取自项目共享笔记 \texttt{docs/shared/notes/PRC05W-REDUCE-CORE.md}，依赖
+\texttt{Impl/Full/DM/ElementaryContraction}。
+\end{document}
