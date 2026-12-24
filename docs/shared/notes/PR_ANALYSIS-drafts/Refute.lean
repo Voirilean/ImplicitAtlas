@@ -1,3 +1,23 @@
+/-!
+# ⚠ OBSOLETE（已作废，仅作历史记录）
+
+本文件证伪的是 **2026-12-24 19:08 之前** 的 `ImplicitAtlas.Full.AN.TopologicalSubmersionAt`
+（旧定义要求 `e : ↥U ≃ₜ ℝⁿ × ℝᵐ` 满同胚到整个乘积，因而强制 `π (U) = Z`）。
+
+维护卡 `FIX_AN_LOCAL_PRODUCT_SUBMERSION` 已于 19:08 COMPLETED，把该定义改为
+「`e : ↥U → ℝⁿ × ℝᵐ` 是 `Topology.IsOpenEmbedding`」，并在
+`src/ImplicitAtlas/Impl/Full/AN/TerminalAnalysis/RegularSetManifold.lean` 证明了
+`regularSetIsManifold`。因此：
+
+* `AN.GluingAnalysis` 第 1 合取项**现在是真的且已在主线证明**；
+* 本文件的 `not_submersion` / `regularSetIsManifold_counterexample` / `not_gluingAnalysis` /
+  `not_analysis_conjunction` 在当前主线下**不再可编译**（这是预期的）；
+* `topologicalSubmersionAt_surjective` 同样只对旧定义成立。
+
+保留本文件仅为记录根因分析与反例构造。审计与交接说明见
+`docs/shared/notes/PR_ANALYSIS-target-audit-2026-12-24.md`。
+-/
+
 import ImplicitAtlas.Specs.Full.AN.GluingOrientation
 import ImplicitAtlas.Specs.Full.EL.FredholmDeterminant
 import ImplicitAtlas.Specs.Full.DM.GromovBasis
