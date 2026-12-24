@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Lp}{L^{2}}
+\newcommand{\orbit}{\mathrm{orbit}}
+\newcommand{\orbitH1}[1]{\mathrm{orbitH1}\;#1}
+\newcommand{\orbitLp}[1]{\mathrm{OrbitL2}\;#1}
+\newcommand{\IsOrbitDerivative}{\mathrm{IsOrbitDerivative}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\loc}[1]{\texttt{#1}}
+
+\title{PR\_ANALYSIS\_EL2-ASY-SPEC-COMPACT:\\
+Graph-norm precompactness of the periodic asymptotic operator\\
+(the Rellich step behind Pardon, Proposition C.11.1)}
+\author{Voirilean card notes (implicit-atlas)}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section*{0. Summary}
+
+The locked target \loc{Targets.verify\_PR\_ANALYSIS\_EL2\_ASY\_SPEC\_COMPACT} states that for the
+\emph{actual} asymptotic operator \loc{A} of a framed periodic orbit, every sequence in the periodic
+first-order domain \loc{orbitH1 V} whose \emph{graph norm} $\|u\|_{\Lp}+\|Au\|_{\Lp}$ is uniformly
+bounded admits a strictly increasing subsequence that converges strongly in \loc{OrbitL2 V}.  This is
+exactly the compactness of the embedding $(D(A),\|\cdot\|_{\mathrm{graph}})\hookrightarrow \Lp(S^{1})$,
+i.e.\ the fact that the asymptotic linearized operator of Pardon's Proposition C.11.1 has
+\emph{compact resolvent}; it is what makes the paper's ``$\delta>0$ the smallest magnitude of any of
+its eigenvalues'' meaningful.  No non-degeneracy, no self-adjointness and no a-priori spectral
+hypothesis is used.
+
+All Lean ingredients of the proof are already in the main line, delivered by the three completed
+sibling cards \loc{PR\_ANALYSIS\_EL2-ASY-CMP-DERBOUND}, \loc{PR\_ANALYSIS\_EL2-ASY-CMP-RELLICH} and
+\loc{PR\_ANALYSIS\_EL2-ASY-CMP-ASSEMBLE} inside this card's owned directory
+\loc{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Spectral/CompactGraph/}.
+The target file is proved by the single term \loc{compactGraphEstimate I hI G hb}; the statement of
+\loc{compactGraphEstimate} is literally identical to the target statement, and both the assembly file
+and the locked target were re-compiled (LEAN checks PASSED) in this session.  No Lean file was
+modified by this card; its own deliverable is the verification of the assembled statement together
+with these notes.
+
+\section{The locked statement}
+
+\begin{theorem}[Target \loc{verify\_PR\_ANALYSIS\_EL2\_ASY\_SPEC\_COMPACT}]
+Let $E$ be a real normed space, $F$ a topological space, $I$ a model with corners on $(E,F)$ with
+$\operatorname{range} I = F$, and $M$ a $T_{2}$, second-countable charted space over $F$.  Let $V$ be a
+finite-dimensional real inner product space, $\sigma$ a symplectic structure, $J$ an almost complex
+structure and $H:\mathbb{R}\to M\to\mathbb{R}$ a Hamiltonian, $\gamma:\mathbb{R}\to M$ a periodic
+orbit and $G:\mathrm{OrbitFrame}\;\sigma\,J\,H\,\gamma\,V$ a periodic frame such that
+$G.\mathrm{transport}\,t$ is bijective for every $t$.  Then for every $A:\mathrm{OrbitOperator}\;V$
+with $G.\mathrm{isAsymptoticOperator}\;A$ and every sequence $u:\mathbb{N}\to \orbitH1{V}$ with
+\[
+  \exists B\in\mathbb{R}\;\forall n:\quad \|(u\,n).\mathrm{val}\|_{\Lp}+\|A\,(u\,n)\|_{\Lp}\le B,
+\]
+there exist $y\in\orbitLp{V}$ and a strictly increasing $\varphi:\mathbb{N}\to\mathbb{N}$ such that
+$u(\varphi\,n)\to y$ in \loc{OrbitL2 V} (the $\Lp$ norm topology).
+\end{theorem}
+
+In Lean the proof term is \loc{compactGraphEstimate I hI G hb}, where
+\begin{center}
+\loc{theorem compactGraphEstimate} $\in$
+\loc{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Spectral}
+\end{center}
+lives in \loc{CompactGraph/Basic.lean} and is imported by the target verbatim.
+
+\section{Paper alignment (Pardon, arXiv:1309.2370v6)}
+
+References are to the local text
+\loc{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt}; line numbers refer to that
+file.  The paper's anchor is \textbf{Proposition C.11.1} (``A priori estimate on decay of connecting
+cylinders'', lines 8663--8692) together with the surrounding discussion in \S C.1 (lines 7834--7841).
+We annotate every quantifier of the target.
+
+\begin{center}
+\begin{tabular}{p{0.22\textwidth}p{0.70\textwidth}}
+\hline
+Quantifier & Origin in the paper \\
+\hline
+$E,F,I$, \loc{hI} & ``( $M,\omega$) a symplectic manifold'' (line 8663).  Purely technical: the
+charted-space formalization of the ambient manifold; \loc{hI} ($\operatorname{range} I=$
+univ) is only used to make the orbit frame coefficients smooth
+(\loc{geometryCoefficients}).  No mathematical content of the proposition. \\[2pt]
+$M,\sigma,J,H,\gamma$ & ``$J$ an $\omega$-compatible almost complex structure on $M$, $H:M\times S^{1}\to\mathbb{R}$
+a Hamiltonian, and $\gamma:S^{1}\to M$ a periodic orbit of $H$'' (lines 8664--8665).
+\emph{The paper takes $\gamma$ non-degenerate; this card deliberately does not.} \\[2pt]
+$V$ & $L^{2}(S^{1},\gamma^{*}TM)$ with ``the standard inner product $g(\cdot,\cdot):=\omega(\cdot,J\cdot)$''
+(line 8670): a finite-dimensional real inner product space, obtained from $\gamma^{*}TM$ by
+trivializing along the orbit. \\[2pt]
+$G:\mathrm{OrbitFrame}$, \loc{hb} & The trivialization of $\gamma^{*}TM$ by the linearized flow:
+``$\partial_{t}$ the connection $L_{X_{H}}$ on $\gamma^{*}TM$'' (lines 8694--8695).
+\loc{hb} says that the time-$t$ linearized flow $P(t)=G.\mathrm{transport}\,t$ is invertible for every
+$t$ (automatic for a flow; needed so that $P'P^{-1}$ is defined). \\[2pt]
+$A$, \loc{hA} & The asymptotic linearized operator (C.11.1)--(C.11.2):
+$A_{\infty}:L^{2}(S^{1},\gamma^{*}TM)\to L^{2}(S^{1},\gamma^{*}TM)$, $\xi\mapsto J\nabla_{t}\xi$
+(lines 8666--8668).  In the periodic frame it is $A u = J\,(u' - P'P^{-1}u)$
+(\loc{Graph/Basic.lean}, \loc{graphRealization}; \loc{isAsymptoticOperator} is the statement that
+the graph of $A$ equals the graph attached to the frame, with the \emph{actual} weak derivative
+\loc{Angular.der}). \\[2pt]
+$u:\mathbb{N}\to\orbitH1{V}$, $\exists B$ & A sequence in the domain $D(A_{\infty})=H^{1}(S^{1},\gamma^{*}TM)$
+bounded in the graph norm $\|u\|_{\Lp}+\|A_{\infty}u\|_{\Lp}$. \\[2pt]
+$\exists y,\varphi,\ \mathrm{StrictMono}\,\varphi,\ \mathrm{Tendsto}$ & Compactness of the embedding
+$(D(A_{\infty}),\|\cdot\|_{\mathrm{graph}})\hookrightarrow \Lp(S^{1})$, i.e.\ $A_{\infty}$ has
+\emph{compact resolvent}.  This is the unstated fact behind ``This operator is self-adjoint; we
+denote by $\delta>0$ the smallest magnitude of any of its eigenvalues'' (lines 8671--8672) and
+``$\delta_{H,J,\gamma}$ is the smallest magnitude of any eigenvalue of the asymptotic linearized
+operator'' (lines 7839--7840): with compact resolvent the spectrum is a discrete set of eigenvalues
+of finite multiplicity without finite accumulation point, so that the infimum of $|\lambda|$ over the
+spectrum is attained and is positive as soon as $0\notin\operatorname{spec}A_{\infty}$ (non-degeneracy).
+The convergence is \emph{strong} in $\Lp$ because \loc{OrbitL2 V} carries its norm topology. \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{remark}[What is not used]
+The paper states that $A_{\infty}$ is self-adjoint (line 8671) and that $\gamma$ is non-degenerate
+(line 8672); both are used in the paper only to obtain $\delta>0$ and a real spectrum.  The
+compactness proved here is logically prior and uses neither (card requirement: do not assume
+compactness/spectrum, do not require \loc{nonDegenerate} or $A$ self-adjoint).  The proof of
+Proposition C.11.1 itself is ``adapted from Salamon [Sal99, p.170, Lemma 2.11]'' (line 8692); the
+Rellich step is the one-dimensional case of the standard Sobolev embedding $H^{1}\hookrightarrow \Lp$
+on a compact one-dimensional manifold, proved through Arzel\`a--Ascoli.
+\end{remark}
+
+\section{Proof chain (all statements already in the main line)}
+
+Write $P(t)=G.\mathrm{transport}\,t:V\to V$ for the linearized flow read in the frame and
+$C(t)=\mathrm{frame}(t)^{-1}\circ J(\gamma t)\circ\mathrm{frame}(t)$ for the complex structure read in
+the frame, so that $C(t)^{2}=-\mathrm{id}$ because $J^{2}=-1$.
+
+\subsection*{Step 1 -- the graph norm controls the weak derivative
+(\loc{CompactGraph/DerivativeBound.lean}, \loc{graphDerivativeBound})}
+\[
+  \exists C>0\;\forall u\in\orbitH1{V}:\quad
+  \|\loc{Angular.der}\,u\|_{\Lp}\le C\,\bigl(\|u\|_{\Lp}+\|A\,u\|_{\Lp}\bigr).
+\]
+From \loc{geometryCoefficients} both $P$ and $C$ are $C^{\infty}$ on $\mathbb{R}$, hence
+$K(t)=P'(t)\,P(t)^{-1}$ is continuous and bounded on the compact period $[0,1]$.  The defining
+identity of \loc{isAsymptoticOperator} for the actual $A$ reads, for a.e.\ $t$,
+$A u = C(t)\,(\partial_{t}u - K(t)u)$; applying $C(t)$ and using $C(t)^{2}=-1$ gives the pointwise
+identity $\partial_{t}u-K(t)u=-C(t)\,Au$, i.e.\ $u'=P'P^{-1}u-J(Au)$ in the paper's notation.
+Then $\|\partial_{t}u\|\le\|\partial_{t}u-Ku\|+\|Ku\|\le|B_{C}|\,\|Au\|+|B_{K}|\,\|u\|$
+(\loc{Lp.norm\_le\_mul\_norm\_of\_ae\_le\_mul}, twice), and one takes
+$C=|B_{K}|+|B_{C}|+1$.  Paper: the coefficients of the linearized operator in (C.11.4) are smooth
+and periodic; only $J^{2}=-1$ enters.
+
+\subsection*{Step 2 -- continuous periodic representatives with a H\"older modulus
+(\loc{CompactGraph/Modulus.lean}, \loc{orbitRepresentativeEstimates})}
+For $u\in\orbitLp{V}$ and $w$ with $\IsOrbitDerivative\,u\,w$ there is a continuous $f:\mathbb{R}\to V$
+with $u=f$ a.e., $f(0)=f(1)$, $\sup_{[0,1]}\|f\|\le\|u\|_{\Lp}+2\|w\|_{\Lp}$ and
+$\|f(s)-f(t)\|\le\sqrt{|s-t|}\,\|w\|_{\Lp}$ on $[0,1]$.
+\loc{Angular.exists\_const\_add\_prim} gives $c$ with $u=c+\prim(w)$ a.e.; \loc{Angular.continuous\_prim}
+makes $\prim(w)$ continuous; \loc{Angular.integral\_eq\_zero\_of\_isOrbitDerivative} gives
+$\prim(w)(1)=0=\prim(w)(0)$, hence periodicity.  Cauchy--Schwarz on subintervals
+(\loc{subinterval\_l1}: $\int_{s}^{t}\|w\|\le\sqrt{t-s}\,\|w\|_{\Lp}$) yields
+$\|\prim(w)(t)-\prim(w)(s)\|\le\sqrt{t-s}\,\|w\|$ (\loc{prim\_diff\_le}) and
+$\|\prim(w)(t)\|\le\|w\|$ (\loc{norm\_prim\_le}); the mean value
+$c=\int_{0}^{1}(u-\prim(w))$ gives $\|c\|\le\|u\|_{\Lp}+\|w\|_{\Lp}$ (\loc{norm\_const\_le}).
+Paper: the one-dimensional Sobolev embedding $H^{1}(S^{1})\hookrightarrow C^{0,1/2}(S^{1})$.
+
+\subsection*{Step 3 -- Rellich compactness on the period
+(\loc{CompactGraph/Rellich.lean}, \loc{periodicRellich})}
+For sequences $u_{n},w_{n}$ with $\IsOrbitDerivative\,u_{n}\,w_{n}$, $\|u_{n}\|\le U$ and
+$\|w_{n}\|\le W$ there are $y\in\orbitLp{V}$ and a strictly increasing $\varphi$ with
+$u_{\varphi(n)}\to y$ in $\Lp$.  By Step 2 the $g_{n}=f_{n}|_{[0,1]}$ are equicontinuous and
+uniformly bounded by $U+2W$ in $C([0,1],V)$; $V$ is finite-dimensional (proper and complete) and
+$[0,1]$ is compact, so \loc{BoundedContinuousFunction.arzela\_ascoli} makes the closure of
+$\{g_{n}\}$ compact and \loc{IsCompact.tendsto\_subseq} extracts a strictly increasing $\varphi$
+with $g_{\varphi(n)}\to G$ uniformly.  Then $y=\loc{Angular.toL}(G\circ\mathrm{clamp})$ lies in
+$\orbitLp{V}$, and because $u_{\varphi(n)}=f_{\varphi(n)}$ a.e.\ on a finite-measure period,
+\loc{Lp.norm\_le\_of\_ae\_bound} gives $\|u_{\varphi(n)}-y\|_{\Lp}\le\mathrm{dist}(g_{\varphi(n)},G)\to0$.
+Paper: Rellich compactness $H^{1}(S^{1})\hookrightarrow\Lp(S^{1})$, via Arzel\`a--Ascoli.
+
+\subsection*{Step 4 -- assembly (\loc{CompactGraph/Basic.lean}, \loc{compactGraphEstimate})}
+Given $A$, \loc{hA} and $u$ with $\|u_{n}\|+\|Au_{n}\|\le B$: by Step 1 there is $C>0$; then
+$\|u_{n}\|\le B$ and $\|\loc{Angular.der}\,u_{n}\|\le C\,B$; the canonical specification
+\loc{Angular.der\_spec} gives $\IsOrbitDerivative\,u_{n}\,(\loc{Angular.der}\,u_{n})$ for the actual
+domain elements; Step 3 applied to the \emph{same} sequence $(u_{n},\partial_{t}u_{n})$ with bounds
+$\langle B,\cdot\rangle$ and $\langle C\,B,\cdot\rangle$ produces $y$, $\varphi$ and the strong
+$\Lp$ convergence.  The constant $C$ depends only on $G$ (through $\sup_{[0,1]}|K|,|C(t)|$), not on
+$A$ or on the sequence.
+
+\section{Red-line audit}
+\begin{itemize}
+\item No \loc{sorry}/\loc{admit}/\loc{axiom}/\loc{native\_decide}/\loc{implemented\_by}/\loc{unsafe}/
+\loc{sorryAx} in any delivered file; no \loc{import Targets} anywhere under \loc{Impl/}
+(the dependency chain is \loc{Angular.Basic} $\to$ \loc{Geometry.Basic} $\to$ \loc{Graph.Basic}
+$\to$ \loc{CompactGraph.DerivativeBound}, \loc{CompactGraph.Modulus} $\to$ \loc{CompactGraph.Rellich}
+$\to$ \loc{CompactGraph.Basic}).
+\item The locked target was not modified (SHA-256 \loc{9f89597c\dots}); its proof term is exactly
+\loc{compactGraphEstimate I hI G hb}.
+\item LEAN checks in this session: \loc{CompactGraph/Basic.lean} PASSED (job
+\loc{ff96fcd7-ae54-46e3-9ecc-88ed185bf695}), target file PASSED (job
+\loc{c53c800f-7a79-4225-826d-3e94637a6f2a}).
+\end{itemize}
+
+\section{Remarks and pitfalls}
+\begin{itemize}
+\item The docstring of \loc{DerivativeBound.lean} cites ``Lemma C.1.6'' of Pardon; in the paper
+\S C.1.6 is ``The regular locus'' (line 7806), not a lemma.  The correct anchor is Proposition
+C.11.1 with (C.11.1)--(C.11.4).  The Lean file was left untouched because it is already in the main
+line from the completed sibling card; the correction is recorded here.
+\item Only $C(t)^{2}=-1$ is used; the proof never divides by $C(t)$ and never needs $J$ to be
+$\omega$-compatible or $A$ to be symmetric.
+\item Strong convergence is obtained from uniform convergence of the representatives because the
+representatives are a.e.\ equal to the classes and the period has finite measure; this is the only
+place where ``a.e.\ representative'' meets ``finite measure''.
+\item This card is an assembly card: the directory \loc{CompactGraph/} was already fully populated by
+the completed sibling cards, so no new Lean file was written; re-proving would only duplicate
+accepted material.
+\end{itemize}
+
+\end{document}
