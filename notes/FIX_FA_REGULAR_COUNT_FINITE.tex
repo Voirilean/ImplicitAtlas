@@ -1,0 +1,57 @@
+\section*{FIX\_FA\_REGULAR\_COUNT\_FINITE：仅零虚维点计数}
+依据 Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+Proposition 7.8.4 及 (7.8.1)--(7.8.2)，PDF 第 73 页，
+Theorem 10.7.1 的固定分支计算，PDF 第 112 页。
+对允准的三元组 $t=(\sigma,p,q)$，
+\[
+ v(t)=\operatorname{gr}(q)-\operatorname{gr}(p)+\dim\sigma-1.
+\]
+(7.8.1) 的有向点数只在 $v(t)=0$ 时计算。旧
+\texttt{regularTripleCount}、\texttt{regularCountAt}、
+\texttt{countingEdgeMapFun}、\texttt{CountingDiagramStatement}、
+\texttt{MatrixCoefficientStatement}、\texttt{RegularCountingStatement}
+以及 FA08 的聚合命题与 wrapper 要求每个 $X(t)$ 的类型均有限。
+这比论文条件强，排除了正维的正则流空间。
+例如标准球面高度 Morse 函数的极小至极大上升轨线，
+除去时间平移后由经线方向的圆周参数化，虚维为 $2-1=1$；
+其流空间无限，零维计数仍完全良定。这是几何说明，
+本卡不声称已在 Lean 中构造整个球面 Morse flow category。
+
+\paragraph{修复。}
+保留两个锁定目标 FA08-B/FA08 中给定 \texttt{Fintype X}
+的 \texttt{regularFlowCount} 原公式，丝毫不改 Targets。
+新增 \texttt{ZeroVirtualDimensionFinite E}：
+\[
+ \forall t,\; v(t)=0\Longrightarrow \operatorname{Finite}(X(t)).
+\]
+\texttt{regularFlowCountOfZeroDim} 只在次数差 $1-\dim\sigma$
+成立的分支由上述证据生成 \texttt{Fintype} 并取实际有限有向和，
+否则直接返回 $0$。\texttt{regularTripleCount} 的支持判定保留，
+通过 \texttt{FlowTriple.vdim} 的原公式导出真实零虚维条件，
+其余五个直接公式及 FA08 聚合/wrapper 使用同一有限性接口。
+没有规定所有流空间离散，也没有取消刚性空间有限性。
+原论文 Def.7.2.1(iv)--(v) 的固定源动作次级有限及统一动作差下界
+在 \texttt{FlowCategory.lean} 原有 \texttt{flowFiniteness} 已正确，
+HF03 的 \texttt{FlowFinitenessStatement} 也对应，未改动。
+
+\paragraph{Lean 验证。}
+在 \texttt{Impl.Full.FA.RegularCounting.ZeroDimension}：
+\begin{itemize}
+\item 与原给定有限型的 helper 在所有维度精确一致；
+实际 supported 零虚维流空间上真的是对该空间每一点的
+\texttt{orientWeight} 有限求和，非零虚维和不支持的三元组均为零，
+矩阵条目的错误次数也归零。
+\item 刚性流空间紧致且离散即可得到实际有限性。
+\item $[0,1]\subset\mathbb R$ 的紧致性与其无限点集均机验证；
+作为虚维 $1$ 的真实无限紧空间，取处处权 $+1$ 仍能定义该计数并返回 $0$；
+若改要求虚维 $0$，则不能供应该类型的有限性证明。
+这是实际紧空间的代数/关系层负控制而非完整几何图册反例。
+含此正维区间及三点刚性空间的二成员测试族满足新条件，
+不满足旧的全维有限条件。
+\item 三点刚性空间的定向权 $+1,+1,-1$ 得到真实计数 $+1$，
+不能用处处零计数蒙混。
+\end{itemize}
+HF08-C 已用自身零虚维条件同一公式独立避免旧过强接口；
+本次修复 FA 上游本身，保留其代数、下降与定向命题的具体证明义务，
+不声称完成 Pardon 7.8.4 的所有几何和解析定理。

@@ -41,7 +41,25 @@ def regularFlowCount {R X : Type} [AddCommGroup R] [Fintype X]
     (n : ℕ) (gp gq : ℤ) (weight : X → R) : R :=
   if gq - gp = 1 - (n : ℤ) then ∑ x, weight x else 0
 
+/-- Proposition 7.8.4 uses an actual finite oriented sum **only** when
+the virtual dimension is zero. A positive- or negative-dimensional
+flow space contributes zero without requiring a finite underlying type.
+The original finite-type helper above stays unchanged. -/
+def regularFlowCountOfZeroDim {R X : Type} [AddCommGroup R]
+    (n : ℕ) (gp gq : ℤ) (hfin : gq - gp = 1 - (n : ℤ) → Finite X)
+    (weight : X → R) : R :=
+  if h : gq - gp = 1 - (n : ℤ) then
+    letI : Finite X := hfin h
+    letI : Fintype X := Fintype.ofFinite X
+    ∑ x, weight x
+  else 0
+
 variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
+
+/-- Finiteness of the genuine rigid spaces, not of all flow spaces
+(Def.7.2.1 iv/v is the separate support/action condition). -/
+def ZeroVirtualDimensionFinite (E : EquivariantFlowCategoryDiagram Z P H) : Prop :=
+  ∀ t : FlowTriple P, t.vdim = 0 → Finite ↥(E.X.obj t)
 
 /-- Every point of `X(sigma, p, q)` lies in the top closed stratum `X(sigma, p, q)_{<= s_top}`
 whenever `(sigma, p, q)` is in the support of `X`. -/
@@ -61,19 +79,20 @@ def orientWeight (E : EquivariantFlowCategoryDiagram Z P H) {A : EquivariantCorn
   orientEval t h (topCornerPoint E.toFlowCategoryDiagram t h ξ)
     (ω.ω t h (topCornerPoint E.toFlowCategoryDiagram t h ξ))
 
-/-- Oriented count `<omega(sigma, p, q), [X(sigma, p, q)]> in Z` of a finite regular flow space
-`X(sigma, p, q)` for an admissible triple `t = (sigma, p, q)`, returning `0` outside the support
-or outside virtual dimension zero. -/
+/-- Oriented count `<omega(sigma, p, q), [X(sigma, p, q)]> in Z` in virtual dimension zero,
+using the actual finite regular space for an admissible triple `t = (sigma, p, q)`.
+Outside the support or outside virtual dimension zero it returns `0`; no finiteness is
+required in nonzero virtual dimensions. -/
 def regularTripleCount (E : EquivariantFlowCategoryDiagram Z P H) {A : EquivariantCornerAtlas E}
     (ω : CornerAtlas.EquivariantCoherentOrientation E A)
     (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
       (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
       ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ)
-    (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t))
+    (hfin : ZeroVirtualDimensionFinite E)
     (t : FlowTriple P) : ℤ :=
   if h : E.X.Supp t then
-    letI : Fintype ↥(E.X.obj t) := Fintype.ofFinite _
-    regularFlowCount t.n (P.grade (Z.vertex t.σ) t.p) (P.grade (Z.lastVertex t.σ) t.q)
+    regularFlowCountOfZeroDim t.n (P.grade (Z.vertex t.σ) t.p) (P.grade (Z.lastVertex t.σ) t.q)
+      (fun hd => hfin t (by unfold FlowTriple.vdim; omega))
       (fun ξ => orientWeight E ω orientEval t h ξ)
   else 0
 
@@ -84,7 +103,7 @@ def regularCountAt (E : EquivariantFlowCategoryDiagram Z P H) {A : EquivariantCo
     (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
       (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
       ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ)
-    (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t))
+    (hfin : ZeroVirtualDimensionFinite E)
     {n : ℕ} (σ : Z.cell n) (p : P.gen (Z.vertex σ)) (q : P.gen (Z.lastVertex σ)) : ℤ :=
   if h : 0 < n ∨ P.action (Z.vertex σ) p < P.action (Z.lastVertex σ) q then
     regularTripleCount E ω orientEval hfin ⟨n, σ, p, q, h⟩
@@ -97,7 +116,7 @@ def countingEdgeMapFun (E : EquivariantFlowCategoryDiagram Z P H) {A : Equivaria
     (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
       (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
       ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ)
-    (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t))
+    (hfin : ZeroVirtualDimensionFinite E)
     {n : ℕ} (σ : Z.cell n) (R : Type*) [CommRing R]
     (x : P.gen (Z.vertex σ) → R) (q : P.gen (Z.lastVertex σ)) : R :=
   ∑ᶠ p : P.gen (Z.vertex σ), x p * (regularCountAt E ω orientEval hfin σ p q : R)
@@ -116,7 +135,7 @@ def IsEverywhereRegular {D : FlowCategoryDiagram Z P} (A : CornerAtlas D) : Prop
     (y : (A.atlas t s).atlas.charts.space I), y ∈ (A.atlas t s).atlas.charts.reg I
 
 /-- **Statement of (7.8.1) and well-definedness of `H'(X)`** (Proposition 7.8.4, p. 73):
-when `X = X^reg` with finite flow spaces, for every simplex `sigma : Z.cell n`, the counting map
+when `X = X^reg` with finite zero-virtual-dimensional flow spaces, for every simplex `sigma : Z.cell n`, the counting map
 `f_sigma = countingEdgeMapFun`:
 1. preserves the Novikov submodule `R[[P_v]]` (`novikovSubmodule`) and is `R`-linear on it;
 2. is homogeneous of degree `1 - n` on `novikovPiece`;
@@ -129,7 +148,7 @@ def CountingDiagramStatement (E : EquivariantFlowCategoryDiagram Z P H)
     (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
       (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
       ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ)
-    (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t))
+    (hfin : ZeroVirtualDimensionFinite E)
     (R : Type*) [CommRing R] (Γ : GradedActionGroup H)
     (S : Type*) [Ring S] (G : GradedRingStr S)
     (obj : Z.cell 0 → GradedModule S G)
@@ -292,17 +311,18 @@ universe uS' uM'
 variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
 
 /-- **Equation (7.8.2) of Proposition 7.8.4** (p. 73): if `X = X^reg` (everywhere regular,
-Remark 7.2.2) and every flow space `X(sigma, p, q)` is finite, then for every `n : ℕ`, every
+Remark 7.2.2) and every flow space `X(sigma, p, q)` of virtual dimension zero is finite, then
+for every `n : ℕ`, every
 resolution `n`-simplex `rho : ResolutionData E A omega n`, and every admissible pulled-back triple
 `t`, the twisted resolution matrix coefficient `twistedCoefficient rho t` from FA08-A equals the
-oriented count `regularTripleCount` (which is `regularFlowCount n (gr p) (gr q) (fun xi => ...)`
-on the support, and `0` outside virtual dimension zero). -/
+oriented count `regularTripleCount` (the actual finite sum of orientation weights on the
+support in virtual dimension zero, and `0` outside virtual dimension zero). -/
 def MatrixCoefficientStatement (E : EquivariantFlowCategoryDiagram Z P H)
     (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
     (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
       (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
       ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ)
-    (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t))
+    (hfin : ZeroVirtualDimensionFinite E)
     (R : Type) [CommRing R] : Prop :=
   IsEverywhereRegular A.toCornerAtlas →
   ∀ {n : ℕ} (ρ : ResolutionData E A ω R n)
@@ -312,7 +332,7 @@ def MatrixCoefficientStatement (E : EquivariantFlowCategoryDiagram Z P H)
 
 /-- **Statement of Proposition 7.8.4** (p. 73): under the hypotheses of Definition 7.7.6
 (`FlowDescentStatement` from FA08-A) together with `X = X^reg` (`IsEverywhereRegular`) and finite
-flow spaces, if `Hdiag` is a descended diagram `H(X)` (with `DescentComparison pi Htilde Hdiag`)
+zero-virtual-dimensional flow spaces, if `Hdiag` is a descended diagram `H(X)` (with `DescentComparison pi Htilde Hdiag`)
 and `Hprime` is the regular counting diagram `H'(X)` (projected via `DgNerveDiagram.toH0Diagram`),
 then there is a canonical isomorphism `H0DiagramIso Hdiag Hprime.toH0Diagram` in `H^0(Ch_S)`,
 unique up to `H0DiagramIso.Equiv` among isomorphisms compatible with the descent comparison. -/
@@ -324,7 +344,7 @@ def RegularCountingStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiB
     (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
       (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
       ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ)
-    (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t))
+    (hfin : ZeroVirtualDimensionFinite E)
     (R : Type) [CommRing R] (Γ : GradedActionGroup H)
     (F : ResolutionFaceData E A ω R)
     (π : SemiMap (resolutionSemiBase F) X.toSemiBase)

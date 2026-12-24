@@ -126,7 +126,7 @@ theorem FloerTheory.regularCounting (hT : FloerTheory)
             (degenerateFlowSpace E (degenerateSimplex X v)
               (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v))
             (reg v) (orient v)) →
-        ∀ (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t)),
+        ∀ (hfin : ZeroVirtualDimensionFinite E),
           IsEverywhereRegular A.toCornerAtlas →
           ∃ orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
               (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),

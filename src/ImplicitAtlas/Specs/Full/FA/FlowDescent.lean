@@ -86,7 +86,7 @@ agree with those of the generators of `E`:
          with compatible orientation, `Lemma782Statement` for every shrinking `A'` of `A` with
          compatible orientation, and `Lemma783Statement` for every base change `R → R'` and every ring
          map `S → S'`: canonical isomorphisms of the descended diagrams, unique up to homotopy.
-      7. (Prop. 7.8.4, (7.8.1)–(7.8.2); FA08-B) if all flow spaces are finite and `X = X^reg`
+      7. (Prop. 7.8.4, (7.8.1)–(7.8.2); FA08-B) if all zero-virtual-dimensional flow spaces are finite and `X = X^reg`
          (`IsEverywhereRegular`), there is an evaluation `orientEval` of the orientation local system on
          the top strata such that `MatrixCoefficientStatement` (7.8.2) holds, the counting diagram
          `H'(X)` exists (`CountingDiagramStatement`, for every presentation of `R[[P_z]]`), and some
@@ -170,7 +170,7 @@ def FloerTheory : Prop :=
                   (cBC : DescentComparison π HtildeR_bc HR_bc),
                   Lemma783Statement E A ω R R' φ Γ F FR' π πR' bMap SR GR SR' GR' Φ HtildeR
                     HtildeR_bc HtildeR' HR HR' HR_bc bcData cR' cBC reg orient)) ∧
-            (∀ (hfin : ∀ t : FlowTriple P, Finite ↥(E.X.obj t)),
+            (∀ (hfin : ZeroVirtualDimensionFinite E),
               IsEverywhereRegular A.toCornerAtlas →
               ∃ orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
                   (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
