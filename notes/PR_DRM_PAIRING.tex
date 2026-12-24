@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_DRM\_PAIRING: Pardon \S5.4, (5.4.1)--(5.4.2)}
+
+Source: J.~Pardon, arXiv:1309.2370v6, \S5.4 (p.~46) and Lemma A.9.12.
+Lean module: \texttt{Impl/Full/XP/TerminalAlgebra/DerivedModels/Pairing/Result.lean},
+namespace \texttt{ImplicitAtlas.Full.DR.Pairing}; main theorem \texttt{pairing\_main}.
+
+\subsection*{Naturality of the dual projection (5.4.1)}
+\texttt{dualProjection\_natural : DualProjectionNaturalStatement R}.
+Let $a\colon C'\to C$, let $u\colon Q\to P$ lift $a$ up to homotopy and let
+$v\colon M\to N$. Write $x=[w]$ with $w$ a cycle of the derived dual and
+$y=q_*[z]$ with $z$ a cycle of $Q$. Since homotopic chain maps agree on cohomology
+(\texttt{homologyMap\_eq\_of\_homotopic}),
+$a_*q_*[z]=p_*u_*[z]$. By \texttt{projection\_formula} both sides of the identity
+equal $v\bigl(w^d(u^d z)\bigr)$: on the left the class $[w]$ is moved by
+$\mathrm{Hom}(u,v[0])$, and reading the degree~$0$ component is natural in the
+coefficient module (\texttt{degreeRead\_arrow}).
+
+\subsection*{The comparison for bounded above free complexes (5.4.1)--(5.4.2)}
+\texttt{freeHom\_comparison : FreeHomComparisonStatement R}.
+A bounded above complex $V$ of free modules is K-projective
+(\texttt{PR\_DRM\_BOUNDED}). For a quasi-isomorphism $e\colon E\to M[0]$, the map
+$\mathrm{Hom}^\bullet(V,e)$ is identified on $H^q$ with post-composition by
+$e[q]$ on $\mathrm{Hom}_{K(R)}(V,-)$ (naturality of the comparison with homotopy
+classes, \texttt{PR\_DRM\_HOM}). This is bijective because $e[q]$ is a
+quasi-isomorphism (\texttt{PR\_DRM\_SHIFTS}) and $V$ is K-projective
+(\texttt{PR\_DRM\_KPROJ}).
+
+For a chain map $s\colon V\to E[-d]$ the same naturality gives that the class of
+$\mathrm{Hom}^\bullet(V,e)[s]$ is represented by $s\circ e[-d]\colon V\to M[d]$.
+The model is $V$ itself, so its projection evaluates this representative on cycles
+(the lemma \texttt{onCohomology} on cycles); taking $M=R$ gives (5.4.2).
+
+\paragraph{Scope.} No finiteness of rank and no lower bound on degrees are assumed.
+The card's suggested route through \texttt{PR\_DRM\_DUAL} was not needed.
+\end{document}
