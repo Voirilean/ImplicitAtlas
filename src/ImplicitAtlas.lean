@@ -69,6 +69,7 @@ import ImplicitAtlas.Impl.Full.DM.RiemannWeyl.Basic
 import ImplicitAtlas.Impl.Full.DM.RigidifiedNeighborhood.Basic
 import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.CoarseMetrization
 import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.RigidificationExistence
+import ImplicitAtlas.Impl.Full.DM.Uniformization.Basic
 import ImplicitAtlas.Impl.Full.DM.UniversalChart.Basic
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Comparison
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SmoothPoint

@@ -386,6 +386,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRC05I-U-PERIOD"] },
     { module := voirileanMkName ["Targets", "PRC05I-U-SPHERE"] },
     { module := voirileanMkName ["Targets", "PRC05I-U-WEYL"] },
+    { module := voirileanMkName ["Targets", "PRC05I-U"] },
     { module := voirileanMkName ["Targets", "PRC05S-GENUS"] },
     { module := voirileanMkName ["Targets", "PRC05S-RIGID-NORM-CHART"] },
     { module := voirileanMkName ["Targets", "PRC05S-SMOOTH"] },
