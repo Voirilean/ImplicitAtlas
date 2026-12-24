@@ -1,0 +1,117 @@
+% notes/PR_ANALYSIS_EL2-ASY-SPEC-GAP.tex
+% Card: C.11.1 · 自伴、无核、紧图范数嵌入的真实最小谱隙 (assembly card)
+% Paper: Pardon, arXiv:1309.2370v6 (Implicit atlases and virtual fundamental chains),
+%        Proposition C.11.1 (p.188), equation (C.11.7) (p.189), Section C.1.6 (pp.169–170).
+
+\section*{PR\_ANALYSIS\_EL2-ASY-SPEC-GAP: a genuine least absolute spectral gap}
+
+\subsection*{Locked target and declarations}
+
+\begin{itemize}
+  \item Target: \texttt{Targets.verify\_PR\_ANALYSIS\_EL2\_ASY\_SPEC\_GAP} in
+        \texttt{src/Targets/PR\_ANALYSIS\_EL2-ASY-SPEC-GAP.lean}; its proof term is the single
+        identifier \texttt{gapOfCompactGraph A hs hi hcompact}.
+  \item This card (owned directory
+        \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Spectral/Gap/})
+        adds one thin file \texttt{Gap/SpecGap.lean} with
+        \begin{itemize}
+          \item \texttt{gapOfCompactGraph\_spec} -- the target statement, verbatim alias of the
+                integrated \texttt{gapOfCompactGraph};
+          \item \texttt{isEndGap\_attained} --
+                $\texttt{isEndGap}\ dom\ A\ \delta \Rightarrow \exists v\ a,\ v\ne 0 \wedge A v = a v \wedge |a|=\delta$;
+          \item \texttt{isEndGap\_le\_abs} --
+                $\texttt{isEndGap}\ dom\ A\ \delta \Rightarrow \forall b\in \mathrm{endEigenvalues},\ \delta\le |b|$;
+          \item \texttt{gapOfCompactGraph\_attained} -- the gap realized by an actual eigenvector
+                of $A$, with coercivity and minimality restated in terms of that eigenvalue.
+        \end{itemize}
+        Nothing is re-proved: every analytic step is the one already on the main line from the
+        COMPLETED sibling cards (see the dependency chain below).
+\end{itemize}
+
+\subsection*{Paper alignment, quantifier by quantifier}
+
+Let $A$ be the asymptotic linearized operator of Pardon (C.11.1)--(C.11.2), a (densely defined,
+unbounded) operator on $L^2(S^1,\gamma^*TM)$.  In the Lean encoding
+$A : \mathrm{OrbitOperator}\ V = \mathrm{orbitH1}\ V \to_{\mathbb R} \mathrm{OrbitL2}\ V$ with the
+real first-order domain $\mathrm{orbitH1}\ V$ of the Spec
+(\texttt{Specs/Full/EL/EndSpectrum.lean}).
+
+\begin{center}
+\begin{tabular}{lll}
+  Lean quantifier / hypothesis & paper source & remark \\ \hline
+  $V$ finite dimensional, nontrivial & C.11.1: $\gamma$ a periodic orbit on a symplectic $M$ &
+      $\gamma^*TM$ has rank $2n>0$; a rank-zero bundle has no eigenvalues, so a least magnitude
+      is only meaningful for positive rank (Spec comment on \texttt{spectralClaim}). \\
+  $\mathrm{OrbitSelfAdjoint}\ A$ (\texttt{hs}) & C.11.1 p.188: ``This operator is self-adjoint'' &
+      supplied by the SELF sibling card; equality of the adjoint graph with the graph. \\
+  $\mathrm{Function.Injective}\ A$ (\texttt{hi}) & C.11.1 p.188: ``$\delta$ is positive since the
+      orbit is non-degenerate'' & supplied by the KER sibling card; non-degeneracy of $\gamma$
+      is exactly triviality of the kernel. \\
+  \texttt{hcompact} & implicit in C.11.1 (periodic coefficients on the compact circle give a
+      compact resolvent) & supplied by the COMPACT sibling card as an explicit premise: bounded
+      graph sequences $\|u_n\|+\|Au_n\|\le B$ have an $L^2$-convergent subsequence. \\
+  $\exists\ \mathrm{gap}\in\mathbb R$ & C.11.1: ``we denote by $\delta>0$ the smallest magnitude
+      of any of its eigenvalues'' & C.1.6 p.169: ``precisely, $\delta_{H,J,\gamma}$ is the
+      smallest magnitude of any eigenvalue of the asymptotic linearized operator''. \\
+  $\mathrm{isEndGap}\ (\mathrm{orbitH1}\ V)\ A\ \mathrm{gap}$ & as above &
+      $= 0<\mathrm{gap} \wedge \mathrm{IsLeast}\ (|{\cdot}| ``\, \mathrm{endEigenvalues})\ \mathrm{gap}$:
+      the minimum is over \emph{absolute values} (either sign of the eigenvalue) and is
+      \emph{attained}, exactly as the paper's ``smallest magnitude''. \\
+  $\forall u\in \mathrm{orbitH1}\ V,\ \mathrm{gap}\,\|u\|\le\|Au\|$ & (C.11.7) p.189: ``Recall that
+      $J\partial_t$ is self-adjoint and that $\|J\partial_t\xi\|_2\ge\delta\|\xi\|_2$'' &
+      the coercivity estimate consumed by the decay proof of C.11.1.
+\end{tabular}
+\end{center}
+
+The card description forbids three weakenings; none is present: the gap is not restricted to the
+smallest \emph{positive} eigenvalue ($\mathrm{IsLeast}$ is on $|a|$), ``attained'' is kept
+($\mathrm{IsLeast}$, not $\mathrm{Inf}$), and no one-sided (positive or negative) spectrum
+assumption is used.
+
+\subsection*{Proof chain (all steps already integrated; this card only assembles)}
+
+\begin{enumerate}
+  \item \texttt{graph\_closed} (\texttt{Gap/Closed.lean}): if $u_n\to y$ in $L^2$ and $Au_n\to z$,
+        then for every $v$ in the domain
+        $\langle Av, y\rangle=\lim\langle Av,u_n\rangle=\lim\langle v,Au_n\rangle=\langle v,z\rangle$
+        by the self-adjoint graph identity, so $y$ lies in the domain and $Ay=z$.
+  \item \texttt{closedAndCoercive} (\texttt{Gap/Closed.lean}): if no $c>0$ satisfies
+        $c\|u\|\le\|Au\|$, take $\|u_n\|=1$ with $\|Au_n\|\le (n+1)^{-1}$, extract via
+        \texttt{hcompact} an $L^2$ limit $y$ of $u_{\varphi(n)}$ with $\|y\|=1$, apply the closed
+        graph to $Au_{\varphi(n)}\to 0$ to get $v$ with $v=y$ and $Av=0$; injectivity forces
+        $v=0$, contradicting $\|y\|=1$.  Hence some $c>0$ is a coercivity constant.
+  \item \texttt{compactInverseOfGraph} (\texttt{Gap/Inverse.lean}): coercivity makes the range
+        closed; the self-adjoint graph identity gives $\mathrm{range}(A)^\perp=\ker A=0$, so
+        $A$ is onto and $T:=\mathrm{incl}\circ A^{-1}$ is a bounded symmetric operator on
+        $\mathrm{OrbitL2}\ V$, nonzero (nontrivial fibre) and compact by \texttt{hcompact}.
+  \item \texttt{compactSymmetricNormEigen} (\texttt{Gap/NormEigen.lean}): a nonzero compact
+        symmetric $T$ on a real Hilbert space has an eigenvalue $\mu$ with $|\mu|=\|T\|$
+        (maximizing sequence, then the equality case of Cauchy--Schwarz gives
+        $T^2z=\|T\|^2z$ and $Tz\pm\|T\|z$ is an eigenvector).  This is the step that makes the
+        minimum \emph{attained}.
+  \item \texttt{gapOfCompactGraph} (\texttt{Gap/Basic.lean}, card PR\_ANALYSIS\_EL2-ASY-GAP-ASSEMBLE):
+        put $\mathrm{gap}:=\|T\|^{-1}$.  Coercivity:
+        $\|u\|=\|T(Au)\|\le\|T\|\,\|Au\|$.  Attainment: with $Tv=\mu v$ and $Aw=v$, the vector
+        $\mu^{-1}w$ is an eigenvector of $A$ with eigenvalue $\mu^{-1}$ of absolute value
+        $|\mu|^{-1}=\|T\|^{-1}=\mathrm{gap}$.  Minimality: if $Aw=aw$ with $w\ne0$ then
+        $\mathrm{gap}\,\|w\|\le\|aw\|=|a|\,\|w\|$.
+  \item \texttt{Gap/SpecGap.lean} (this card): \texttt{gapOfCompactGraph\_spec} is step 5;
+        \texttt{isEndGap\_attained} and \texttt{isEndGap\_le\_abs} unfold the two components of
+        $\mathrm{IsLeast}$ (\texttt{h.2.1} membership, \texttt{h.2.2} the lower-bound property)
+        into an explicit eigenvector and an explicit bound on every eigenvalue;
+        \texttt{gapOfCompactGraph\_attained} packages them for the spectrum cards.
+\end{enumerate}
+
+\subsection*{Remarks}
+
+\begin{itemize}
+  \item Pardon states the spectral fact in C.11.1 as well known and refers to Salamon
+        [Sal99, p.170, Lemma 2.11] for the decay proof; the decomposition above is the standard
+        compact-resolvent self-adjoint argument, and each Lean step is annotated with the paper
+        phrase it realises.  No lemma stronger than the paper's statement is produced.
+  \item \texttt{CompleteSpace V} is derived from \texttt{FiniteDimensional} inside the proofs;
+        no completeness assumption is hidden in the target.
+  \item No \texttt{sorry}/\texttt{axiom}/\texttt{native\_decide}; \texttt{Impl} never imports
+        \texttt{Targets}.  Remote single-file LEAN check of the assembly file together with the
+        verbatim target: PASSED (job a4b1ea15-c854-4e56-963c-d4171304eba6).
+\end{itemize}
