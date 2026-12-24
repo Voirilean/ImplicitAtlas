@@ -1,0 +1,24 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-KSFAM-ASM: a Kodaira--Spencer injective family}
+
+Reference: Pardon, arXiv:1309.2370v6, Appendix B.1.3.
+
+\paragraph{Statement.} Let $A$ be a stable marked curve of genus $g$ with $n$ marks and without
+nodes. There are a curve family $F$ and a base point $b$ whose fibre is isomorphic to $A$, such that
+every fibre is node-free and the Kodaira--Spencer map of $F$ is injective at every base point.
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item Choose $3g+n-3$ distinct unmarked points $p_i$ such that a meromorphic vector field
+vanishing at the marks with at most simple poles of principal part $v_i/(z-z(p_i))$ forces $v=0$
+(\texttt{chooseMarkedSchifferPoints}).
+\item Build the Schiffer family at these points with principal-part extraction
+(\texttt{schifferFamilyWithLiftExtraction}).
+\item A lift of $v$ on the central fibre yields such a field, so $v=0$; hence the family is
+Kodaira--Spencer injective at $b$.
+\item Injectivity is open (\texttt{ksInjectiveOpen}). Restrict the family to an open neighbourhood
+of $b$ on which it holds (\texttt{restrictData}, \texttt{restrict\_KSInjective}); the fibres of the
+restriction are fibres of $F$, so they stay node-free and the central one is still isomorphic to
+$A$.
+\end{enumerate}
+
+Lean: \texttt{KSFamily.exists\_ksFamily}.
