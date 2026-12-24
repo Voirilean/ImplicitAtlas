@@ -1,0 +1,27 @@
+\section*{Pardon A.4.8: cofinality of finite partitions}
+Let \(f:X\to Y\) be as in Lemma A.4.8 of John Pardon,
+\emph{Implicit atlases and the foundations of virtual fundamental cycles}
+(arXiv:1309.2370v6). Let \(U\) cover \(X\) and \(V_0\) cover \(Y\).
+
+For each \(y\in Y\), assign each point \(i\in f^{-1}(y)\) a member \(U_{a(i)}\)
+containing it. For every pair of distinct points of this finite fibre,
+choose disjoint open neighbourhoods by Hausdorff separation. At each
+point intersect its assigned cover member with all the chosen
+neighbourhoods of that point. This gives pairwise disjoint opens \(B_{y,i}\)
+contained in \(U_{a(i)}\). Their union contains \(f^{-1}(y)\).
+Apply Lemma A.3.2 to the singleton \(\{y\}\) and this union to obtain a
+neighbourhood \(N_y\) with \(f^{-1}(N_y)\subseteq\bigcup_i B_{y,i}\).
+Intersect \(N_y\) with a member of \(V_0\) containing \(y\).
+If the fibre is empty, the union is empty and A.3.2 gives a
+neighbourhood with empty preimage.
+
+The \(N_y\) cover \(Y\) and refine \(V_0\). For every \(y\), the sets
+\(f^{-1}(N_y)\cap B_{y,i}\), indexed by \(i\in f^{-1}(y)\), are a finite
+disjoint family with union \(f^{-1}(N_y)\). They cover \(X\) as \(y\)
+varies, since \(f(x)\in N_{f(x)}\), and refine \(U\).
+The partition refinement projects \((y,i)\) to \(y\).
+
+The Lean theorem \texttt{finiteFiber\_partition\_refinement} uses
+\texttt{proper\_neighborhoods} for A.3.2. The locked target
+\texttt{verify\_finiteFiber\_partition\_refinement} checks this
+cofinality step.
