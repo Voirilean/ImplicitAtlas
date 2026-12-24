@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\inner}[2]{\langle #1,\,#2\rangle}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\gap}{\delta}
+
+\title{Notes for \code{PR\_ANALYSIS\_EL2-ASY-SPEC}\\
+Spectral characterization of the asymptotic operator (Pardon, Prop.~C.11.1 / \S C.1.6)}
+\author{Voirilean card \code{PR\_ANALYSIS\_EL2-ASY-SPEC} (assembly)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Nature of this card}
+All seven dependencies (\code{ASY-ANG}, \code{ASY-TRANS}, \code{SPEC-GRAPH}, \code{SPEC-SELF},
+\code{SPEC-KER}, \code{SPEC-COMPACT}, \code{SPEC-GAP}) are \textsc{completed} and their
+implementations are already in the session workspace under
+\code{.../Asymptotic/Spectral/\{Graph,Adjoint,Kernel,CompactGraph,Gap\}}.  This card is therefore
+a \emph{thin assembly}: the file
+\code{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Spectral/Basic.lean}
+(67 lines) imports the five sink files and proves the single theorem \code{spectralClaim} by
+chaining the five already-proven components.  No analytic content is re-proved and no new
+mathematical lemma is introduced; the Lean change outside the target is exactly this one file.
+
+\section*{1. Paper anchor (Pardon, arXiv:1309.2370v6; line numbers refer to the shared copy
+\code{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt})}
+\begin{itemize}
+\item \textbf{\S C.1.6, lines 7834--7840.} ``It is well-known (see Proposition C.11.1 below) that
+  for every non-degenerate periodic orbit $\gamma$ of a smooth Hamiltonian $H:M\times S^1\to\R$
+  and every smooth $\omega$-compatible almost complex structure $J$ on $M$, there exists
+  $\delta_{H,J,\gamma}>0$ such that \dots\ (precisely, $\delta_{H,J,\gamma}$ is the smallest
+  magnitude of any eigenvalue of the asymptotic linearized operator, which depends only on
+  $\omega$, $H$, $J$, and $\gamma$).''
+\item \textbf{Proposition C.11.1, lines 8663--8672.} The unbounded asymptotic linearized operator
+  \begin{equation}
+    L^2(S^1,\gamma^*TM)\to L^2(S^1,\gamma^*TM),\qquad \xi\mapsto JL_{X_H}\xi \tag{C.11.1--C.11.2}
+  \end{equation}
+  with $L_{X_H}$ the symplectic connection induced by $X_H$ and inner product
+  $g(\cdot,\cdot):=\omega(\cdot,J\cdot)$.  ``This operator is self-adjoint; we denote by $\gap>0$
+  the smallest magnitude of any of its eigenvalues ($\gap$ is positive since the orbit is
+  non-degenerate).''
+\item \textbf{Coercivity, lines 8719 and 8724 (C.11.7).} ``$\|J\partial_t\xi\|^2\ge\gap\|\xi\|^2$''
+  is the quantitative form of the gap used in the a priori estimate; this is the clause
+  $\forall u\in H^1$, $\gap\,\|u\|\le\|Au\|$ of the spec.
+\item \textbf{Line 8874.} ``(we assume that $\gap>0$ is less than the smallest positive
+  eigenvalues of the asymptotic \dots)'' --- the admissible weights are chosen \emph{strictly
+  below} the gap.  Accordingly the spec keeps $\gap$ as the least absolute eigenvalue
+  (\code{IsLeast}) with $0<\gap$, and never identifies $\gap$ with the smallest positive
+  eigenvalue nor drops $0<\gap$.
+\end{itemize}
+
+\section*{2. Formal statement (spec \code{ImplicitAtlas.Full.EL}, \code{EndSpectrum.lean} :226--272)}
+Let $(M,\omega,J,H)$ be as in the target, $\gamma:\R\to M$ a $1$-periodic orbit,
+$G:\code{OrbitFrame}\;\sigma\;J\;H\;\gamma\;V$ a periodic orthonormal frame of $\gamma^*TM$ together
+with the germ of the Hamiltonian flow, and
+$P(t):=G.\code{transport}\;t=\mathrm{frame}(t)^{-1}\circ d\phi_t\circ\mathrm{frame}(0)$ the
+linearized flow read in the frame ($\code{EndSpectrum.lean}$ :230--232).  The theorem proved is
+\[
+  \code{spectralClaim}\;I\;hI\;G\;hb\;:\;G.\code{spectralClaim},
+\]
+with the hypothesis $hb:\forall t,\ \code{Bijective}(P(t))$, and the conclusion unfolding
+(\code{EndSpectrum.lean} :268--272) to
+\begin{align*}
+  &\code{OrbitDomainDense}\;V
+  \;\wedge\; \exists A:\code{OrbitOperator}\;V,\;
+  G.\code{isAsymptoticOperator}\;A
+  \;\wedge\; \code{OrbitSelfAdjoint}\;A \\
+  &\qquad\wedge\;\bigl(\code{Nontrivial}\;V\to G.\code{nonDegenerate}\to
+  \exists\gap:\R,\ \code{isEndGap}\;(\code{orbitH1}\;V)\;A\;\gap
+  \;\wedge\;\forall u\in\code{orbitH1}\;V,\ \gap\,\|u\|\le\|A\,u\|\bigr).
+\end{align*}
+Here $\code{orbitH1}\;V=\{u\in L^2:\exists w,\ \code{IsOrbitDerivative}\;u\;w\}$ is the periodic
+first-order (weak) domain (\code{:155--157}), $\code{isEndGap}\;\mathrm{dom}\;A\;\gap$ is
+$0<\gap\wedge\code{IsLeast}\bigl(|\cdot|\,``\,\code{endEigenvalues}\;\mathrm{dom}\;A,\ \gap\bigr)$
+(\code{:113--118}), and $G.\code{nonDegenerate}$ says $\ker(P(1)-\mathrm{id})=0$ (\code{:235--236}).
+
+\section*{3. Quantifier-by-quantifier provenance}
+Each conjunct is supplied by an already-integrated theorem; we list the Lean name, the file and the
+paper clause it realises.
+
+\begin{enumerate}
+\item \textbf{$\code{OrbitDomainDense}\;V$ and $\exists A$, $G.\code{isAsymptoticOperator}\;A$.}
+  \code{graphRealization} (\code{Spectral/Graph/Basic.lean}, card \code{SPEC-GRAPH}) returns
+  \[
+    \code{OrbitDomainDense}\;V\wedge\exists A:\code{OrbitOperator}\;V,\;G.\code{isAsymptoticOperator}\;A .
+  \]
+  Density is \code{Angular.orbitDomainDense} (card \code{ASY-ANG}); the operator is
+  \[
+    A\;u \;=\; C\,\bigl(u' - P'P^{-1}u\bigr),\qquad
+    C(t)=\mathrm{frame}(t)^{-1}\,J_{\gamma(t)}\,\mathrm{frame}(t),\qquad
+    K(t)=P'(t)\,P(t)^{-1},
+  \]
+  which is (C.11.1)--(C.11.2) in the frame: $J L_{X_H}\xi = J\,\frac{D}{Dt}\xi$ with
+  $L_{X_H}\xi=P\,\frac{d}{dt}(P^{-1}\xi)=\xi'-P'P^{-1}\xi$ (\code{EndSpectrum.lean} :241--247).
+  \code{isAsymptoticOperator} asserts $\forall t$ bijectivity of $P(t)$ \emph{and} the exact graph
+  equality $G.\code{graph}\;u\;z\iff A\,u=z$ (\code{:250--252}).
+  \item \textbf{$\code{OrbitSelfAdjoint}\;A$.} \code{asymptoticSelfAdjoint} (\code{Spectral/Adjoint/Basic.lean},
+  card \code{SPEC-SELF}, with the coefficient identities from \code{Spectral/Symplectic/Basic.lean}):
+  $\forall A$, $G.\code{isAsymptoticOperator}\;A\to\code{OrbitSelfAdjoint}\;A$.  This is Prop.~C.11.1,
+  ``This operator is self-adjoint'' for $g(\cdot,\cdot)=\omega(\cdot,J\cdot)$, which in the frame
+  is $\inner{v}{w}=\omega_{\gamma(t)}(\mathrm{frame}\,v,J\,\mathrm{frame}\,w)$ (field \code{metric}).
+  The symplectic identity $\omega_t(Pa,Pb)=\omega_0(a,b)$ (Hamiltonian flow preserves $\omega$) is
+  what forces the formal adjoint of $C(\partial_t-K)$ to coincide with itself.
+  \item \textbf{$\code{Nontrivial}\;V\to G.\code{nonDegenerate}\to\code{Injective}\;A$.}
+  \code{nondegenerateInjective} (\code{Spectral/Kernel/Basic.lean}, card \code{SPEC-KER}): a solution
+  of $Au=0$ solves the linearized flow equation $u(t)=P(t)c$ with $u$ $1$-periodic, hence
+  $P(1)c=c$; nondegeneracy of the return map gives $c=0$.  This is ``$\gap$ is positive since the
+  orbit is non-degenerate'' (lines 8671--8672).
+  \item \textbf{Compactness of the graph embedding.} \code{compactGraphEstimate}
+  (\code{Spectral/CompactGraph/Basic.lean}, card \code{SPEC-COMPACT}, via \code{graphDerivativeBound}
+  and \code{periodicRellich}): a sequence with $\|u_n\|+\|A\,u_n\|\le B$ has $\|u_n'\|\le C B$ and
+  therefore an $L^2$-convergent subsequence.  This is the periodic Rellich compactness implicit in
+  the ``well-known'' discreteness of the spectrum quoted in \S C.1.6 (Lockhart--McOwen [LM85],
+  Salamon--Zehnder [SZ92]).
+  \item \textbf{$\exists\gap$, $\code{isEndGap}\wedge(\forall u,\ \gap\|u\|\le\|Au\|)$.}
+  \code{gapOfCompactGraph\_spec} (\code{Spectral/Gap/SpecGap.lean}, card \code{SPEC-GAP}, building on
+  \code{Gap/Closed}, \code{Gap/Inverse}, \code{Gap/NormEigen}): for $A$ self-adjoint, injective, with
+  compact graph embedding, the compact self-adjoint inverse $T=A^{-1}$ on $L^2$ has an eigenvalue
+  $\mu$ with $|\mu|=\|T\|$ (norm-attaining), $\gap:=\|T\|^{-1}$ is the \emph{least} absolute
+  eigenvalue of $A$ (attained by $\mu^{-1}$), and for all $u\in\mathrm{dom}$,
+  $\|u\|=\|T(Au)\|\le\|T\|\,\|Au\|$, i.e.\ $\gap\|u\|\le\|Au\|$ --- exactly (C.11.7).
+  The instance argument $\code{Nontrivial}\;V$ of \code{gapOfCompactGraph\_spec} is fed from the
+  hypothesis of the implication via \code{haveI}.
+\end{enumerate}
+
+\section*{4. Rank-zero case}
+When $V$ is trivial the last conjunct is vacuous ($\code{Nontrivial}\;V\to\cdots$), while density,
+the graph and self-adjointness still hold (\code{graphRealization} and \code{asymptoticSelfAdjoint}
+carry no \code{Nontrivial} hypothesis).  This matches the spec comment ``A rank-zero bundle has no
+eigenvalues, so a least magnitude is only requested for positive rank'' (\code{EndSpectrum.lean}
+:266--267).
+
+\section*{5. Proof of \code{spectralClaim} (verbatim structure)}
+\begin{verbatim}
+  obtain ⟨hdense, A, hA⟩ := graphRealization I hI G hb
+  have hsa : OrbitSelfAdjoint A := asymptoticSelfAdjoint I hI G hb A hA
+  show OrbitDomainDense V ∧ ∃ A : OrbitOperator V, G.isAsymptoticOperator A ∧
+    OrbitSelfAdjoint A ∧ (Nontrivial V → G.nonDegenerate → ∃ gap : ℝ,
+      isEndGap (orbitH1 V) A gap ∧ ∀ u : ↥(orbitH1 V), gap * ‖u.val‖ ≤ ‖A u‖)
+  refine ⟨hdense, A, hA, hsa, fun hV hn => ?_⟩
+  haveI : Nontrivial V := hV
+  exact gapOfCompactGraph_spec A hsa (nondegenerateInjective I hI G hb A hA hn)
+    (compactGraphEstimate I hI G hb A hA)
+\end{verbatim}
+The \code{show} unfolds the spec definition \code{OrbitFrame.spectralClaim} (a plain \code{def})
+with default transparency before the anonymous constructor is elaborated; the five components are
+then supplied unchanged.  The theorem statement is character-for-character the one required by the
+card (the target \code{verify\_PR\_ANALYSIS\_EL2\_ASY\_SPEC} is \code{G.spectralClaim := spectralClaim I hI G hb}).
+
+\section*{6. Verification}
+\begin{itemize}
+\item Scratch compile \code{scratch/SpectralBasic.lean}: job \code{4e3379d8-05c1-4aee-a4a5-73a2abfbc8c2}
+  \textsc{passed}.
+\item Target compile \code{src/Targets/PR\_ANALYSIS\_EL2-ASY-SPEC.lean} against the written module: job
+  \code{adf56e9a-ce3f-4f53-916c-6751b26b8039} \textsc{passed}.
+\item Only warnings emitted are pre-existing \code{linter.unusedSectionVars} warnings in sibling
+  files; the new file produces none.
+\end{itemize}
+\end{document}
