@@ -1,0 +1,38 @@
+% PRC02A1-RR-BASE: the case D = 0 of Riemann--Roch (constants and holomorphic differentials).
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\begin{document}
+
+\begin{theorem}
+Let $M$ be a compact connected Riemann surface.  Then $H^0(M,\mathcal O)$ is one dimensional and
+$H^0(M,K)$ is finite dimensional.  In the notation of the project these are
+\texttt{diffSpace M 0 0} and \texttt{diffSpace M 1 0}.
+\end{theorem}
+
+Lean: \texttt{ImplicitAtlas.Full.DM.Impl.Deformation.RiemannRoch.riemannRoch\_base} in
+\texttt{Impl/Full/DM/Deformation/RiemannRoch/Base/Basic.lean}.
+
+\paragraph{Constants.}
+O.~Forster, \emph{Lectures on Riemann Surfaces}, Corollary~2.8 (maximum principle).  A member of
+\texttt{diffSpace M 0 0} is, near every point, a holomorphic function of the preferred chart, hence
+holomorphic (\texttt{exists\_const\_of\_mem}).
+
+\paragraph{Holomorphic differentials.}
+The argument is the Schwarz lemma estimate used for the finiteness theorem in Forster, \S14.
+Choose chart discs $|z-z_p|\le 2r_p$, $p\in S$ finite, such that the discs of radius $r_p$ cover
+$M$.  Let $q$ be a holomorphic differential, $q_p$ its coefficient in the chart at $p$, and
+$A=\max_{p}\max_{|z-z_p|\le 2r_p}|q_p(z)|$.  If every $q_p$ vanishes to order $N$ at $z_p$, then
+$|q_p|\le 2^{-N}A$ on $|z-z_p|\le r_p$.  Every point of a large disc lies in some small disc, and
+there $q_p=(q_j\circ\tau_{pj})\,\tau_{pj}'$ with $|\tau_{pj}'|\le C$ by compactness.  Hence
+$A\le C\,2^{-N}A$, so $A=0$ once $2^{N}>C$.  Therefore the map sending $q$ to the first $N$ Taylor
+coefficients of the $q_p$ at $z_p$ is injective into a finite dimensional space.
+No Montel theorem and no Riesz lemma are needed.
+
+\paragraph{Lean declarations.}
+\texttt{norm\_le\_of\_jets\_eq\_zero} (Schwarz lemma for a zero of order $N$, with Taylor
+coefficients encoded by iterates of \texttt{dslope}), \texttt{formCoeff\_trans} (change of charts),
+\texttt{analyticAt\_formCoeff} (the coefficient is holomorphic on the whole chart),
+\texttt{finiteDimensional\_forms}.
+
+\end{document}
