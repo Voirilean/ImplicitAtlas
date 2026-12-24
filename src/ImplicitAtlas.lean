@@ -69,6 +69,7 @@ import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.H1Sphere.Basic
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.H1Torus.Basic
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.OrbitOpen.Chart
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.OrbitOpen.Complex
+import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.OrbitOpen.Deriv
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.SurfaceTopology.Basic
 import ImplicitAtlas.Impl.Full.DM.PeriodDual.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannDegreeOne.Basic

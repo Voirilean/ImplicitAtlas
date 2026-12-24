@@ -414,6 +414,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRC05E-ORBIT-H1-TORUS"] },
     { module := voirileanMkName ["Targets", "PRC05E-ORBIT-OPEN-L1"] },
     { module := voirileanMkName ["Targets", "PRC05E-ORBIT-OPEN-L2"] },
+    { module := voirileanMkName ["Targets", "PRC05E-ORBIT-OPEN-L3"] },
     { module := voirileanMkName ["Targets", "PRC05E-ORBIT-TOPO"] },
     { module := voirileanMkName ["Targets", "PRC05I-U-DIPOLE"] },
     { module := voirileanMkName ["Targets", "PRC05I-U-PERIOD"] },

@@ -1,0 +1,18 @@
+\section*{PRC05E-ORBIT-OPEN-L3: the orbit map has nowhere vanishing coordinate derivative}
+
+Lean: \texttt{ImplicitAtlas.Full.DM.Impl.HolomorphicFlowOrbit.OrbitOpen.Deriv.}
+\texttt{deriv\_chartCoord\_ne\_zero}.
+
+Let $\alpha(s)=\Phi_s x$ and let $g_y$ be the coordinate representation of $\alpha$ in the chart
+$c_y$ at $y$.
+
+\paragraph{Chain rule along the flow.}  Since $\Phi_t\circ\alpha=\alpha(t+\cdot)$,
+\[ g_{\Phi_t x}'(t) = F_t'(c_x x)\, g_x'(0), \qquad F_t = c_{\Phi_t x}\circ\Phi_t\circ c_x^{-1}. \]
+Near $c_x x$ the map $G_t=c_x\circ\Phi_{-t}\circ c_{\Phi_t x}^{-1}$ satisfies $G_t\circ F_t=\mathrm{id}$
+(because $\Phi_{-t}\Phi_t=\mathrm{id}$), hence $F_t'(c_x x)\neq0$.
+
+\paragraph{The derivative at $0$.}  If $g_x'(0)=0$ then $g_{\alpha(t)}'(t)=0$ for every $t$.  By the
+change of coordinates formula $g_{\alpha(t)}'$ vanishes on a whole ball around $t$, so $\alpha$ is
+constant there.  Thus $\alpha$ is locally constant, hence constant on the connected plane, i.e.\ $x$
+is a fixed point, contrary to the hypothesis.  With the chain rule this gives
+$g_{\Phi_t x}'(t)\neq0$ for all $t$.
