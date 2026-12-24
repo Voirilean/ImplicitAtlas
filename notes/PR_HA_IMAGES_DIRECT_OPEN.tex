@@ -1,0 +1,90 @@
+\section*{Direct images of open sheaves and of homotopy-open complexes}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+Definition~A.3.1, Lemma~A.3.3 and Definition~A.3.4 (with the sheaf
+condition (Sh) of A.1 and the homotopy sheaf condition (hSh) of
+Definition~A.2.2). The locked targets \texttt{verify\_direct\_open\_sections}
+and \texttt{verify\_direct\_hom\_open} are proved by
+\texttt{direct\_open\_sections} and \texttt{direct\_hom\_open} in
+\texttt{ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/SheafImages/DirectOpen.lean}
+(namespace \texttt{ImplicitAtlas.Full.XP.SheafImages}).
+
+\paragraph{Paper statement.}
+For a continuous map \(f\colon X\to Y\) the pushforward of presheaves is
+\((f_*F)(U):=F(f^{-1}(U))\) (Definition~A.3.1(i)). Lemma~A.3.3 says that
+\(f_*\) preserves (Sh), (hSh), (Sh\,K1)--(Sh\,K3) and (hSh\,K1)--(hSh\,K3);
+the proof is ``trivial except for (Sh\,K3) and (hSh\,K3), which use
+Lemma~A.3.2'', i.e.\ only the compactly supported conditions need \(f\)
+proper. Definition~A.3.4 therefore promotes \(f_*\) to functors
+\(\mathrm{Shv}_X\to\mathrm{Shv}_Y\) and \(\mathrm{hShv}_X\to\mathrm{hShv}_Y\).
+This card formalises the two properness-free parts: (Sh) and (hSh).
+
+\paragraph{Lean dictionary.}
+A sheaf of \(R\)-modules on opens is an \texttt{OpenModule~\(R\)~\(X\)}
+(a \texttt{ModuleDiagram} on \(\mathtt{Opens}\,X\)); (Sh) is
+\texttt{OpenSheafCondition~\(F\)}: for every family \(U\colon A\to\mathtt{Opens}\,X\)
+and every compatible family \(s_a\in F(U_a)\) there is a unique section
+\(t\in F(\bigcup_a U_a)\) restricting to \(s_a\). The pushforward is
+\(\mathtt{directOpen}\,f\,F\) (sections over \(U\) are sections of \(F\) over
+\(f^{-1}U\)), and \(\mathtt{DirectOpenStatement}\,f\,F\) is
+\(\mathtt{OpenSheafCondition}\,F\to\mathtt{OpenSheafCondition}\,(\mathtt{directOpen}\,f\,F)\).
+A complex of presheaves is an \(\mathtt{OpenComplex}\,R\,X\), a functor
+\((\mathtt{Opens}\,X)^{\mathrm{op}}\to\mathtt{ComplexOf}\,R\); its pushforward is
+\(\mathtt{directOpenComplex}\,f\,F:=\mathtt{Opens.comap}\,f\,{}^{\mathrm{op}}\circ F\).
+For a family \(U\colon A\to\mathtt{Opens}\,X\) and a tuple \(t\in A^n\) the
+intersection \(\bigcap_i U_{t_i}\) is \(\mathtt{OpenDescent.patch}\,U\,t\) (the empty
+tuple gives \(\bigcup_a U_a\)); the augmented totalization of (hSh) is
+\(\mathtt{OpenDescent.total}\,F\,U\), with differential
+\(\mathtt{OpenDescent.differential}\,F\,U\), and (hSh) is
+\(\mathtt{homOpen}\,F\): every cycle in degree \(q+1\) has a primitive in degree \(q\).
+\(\mathtt{DirectHomOpenStatement}\,f\,F\) is
+\(\mathtt{homOpen}\,F\to\mathtt{homOpen}\,(\mathtt{directOpenComplex}\,f\,F)\).
+
+\paragraph{Proof of (Sh) for \(f_*\).}
+The inverse image map \(U\mapsto f^{-1}U\) preserves arbitrary unions and
+finite intersections, and \((f_*F)(f^{-1}U\to U)=F(f^{-1}U\to f^{-1}V)\) for
+\(V\subseteq U\); hence the gluing diagram of \(f_*F\) for a family \(U\) in \(Y\)
+is the gluing diagram of \(F\) for the family \(f^{-1}U\) in \(X\), and existence
+and uniqueness of the glued section transfer. This is
+\(\mathtt{openSheafCondition\_directOpen}\)
+(\texttt{Specs/Full/HA/OpenExtensionByZero.lean}), reused through the mainline
+theorem \(\mathtt{HA.directOpenStatement}\,f\,F\).
+
+\paragraph{Proof of (hSh) for \(f_*\).}
+Three definitional identifications, all proved by \texttt{rfl}:
+\begin{enumerate}
+\item \texttt{comap\_patch}: \(f^{-1}(\bigcap_i U_{t_i})=\bigcap_i f^{-1}U_{t_i}\)
+for every \(n\) and every \(t\in A^n\) (including the empty tuple, where both
+sides are \(\bigcup_a f^{-1}U_a=f^{-1}\bigcup_a U_a\)).
+\item \texttt{directOpenComplex\_obj\_patch}:
+\((f_*F)(\bigcap_i U_{t_i})=F(\bigcap_i f^{-1}U_{t_i})\), so the degree components
+of the augmented totalization of \(f_*F\) for \(U\) are those of \(F\) for \(f^{-1}U\).
+\item \texttt{differential\_directOpenComplex}: the face maps of \(f_*F\) are
+\(F\) applied to \(f^{-1}\) of the inclusions \(\bigcap_i U_{t\circ\sigma_i}\subseteq\bigcap_iU_{t_i}\)
+(because \(f^{-1}\) is monotone), so for every tuple \(t\in A^n\) and every \(n\)
+the differential of the totalization of \(f_*F\) for \(U\) is the differential of
+the totalization of \(F\) for \(f^{-1}U\).
+\end{enumerate}
+Hence the augmented totalization of \(f_*F\) for a family \(U\) in \(Y\) \emph{is}
+the augmented totalization of \(F\) for the family \(f^{-1}U\) in \(X\). A cycle
+\(z\) of degree \(q+1\) for \(f_*F\) is therefore a cycle for \(F\), and the
+primitive \(b\) supplied by \(\mathtt{homOpen}\,F\) is a primitive of \(z\):
+\(\mathtt{directHomOpenStatement}\,f\,F\) is \(\lambda h\,A\,U\mapsto h\,A\,(f^{-1}\circ U)\).
+This is exactly the ``trivial'' part of Pardon's proof.
+
+\paragraph{Hypotheses.}
+No properness is needed, as in the paper. The Hausdorff and local compactness
+instances in the signatures are inherited from the ambient conventions of the
+HA chapter (\texttt{OpenModule}, \texttt{directOpen}, \texttt{OpenSheafCondition},
+\texttt{homOpen} and \texttt{directOpenComplex} are defined without them, and the
+mainline theorems hold without them); they are unused in both proofs.
+
+\paragraph{Verification.}
+\texttt{check --kind LEAN} on the file passes with no warnings from the file.
+The target file identifies the restatements definitionally
+(\texttt{@direct\_open\_sections}, \texttt{@direct\_hom\_open}), which requires
+the binder structure \(\{R\,X\,Y\}\,[\mathrm{CommRing}\,R]\),
+\([\mathrm{TopologicalSpace}\,X]\), \([\mathrm{TopologicalSpace}\,Y]\),
+\([\mathrm{T2Space}\,X]\), \([\mathrm{LocallyCompactSpace}\,X]\),
+\([\mathrm{T2Space}\,Y]\), \([\mathrm{LocallyCompactSpace}\,Y]\),
+\((f\colon C(X,Y))\), \((F)\) to be kept verbatim.
