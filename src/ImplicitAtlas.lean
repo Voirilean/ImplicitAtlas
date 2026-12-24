@@ -47,6 +47,7 @@ import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.MittagLeffler.Local
 import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.MittagLeffler.Pairing
 import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.MittagLeffler.Solve
 import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.Residue.Basic
+import ImplicitAtlas.Impl.Full.DM.Deformation.SchifferFamily.Points.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.SchifferFamily.Restriction.Basic
 import ImplicitAtlas.Impl.Full.DM.ElementaryContraction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetReduction.Basic

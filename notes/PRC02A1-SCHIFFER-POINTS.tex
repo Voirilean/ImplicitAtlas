@@ -1,0 +1,21 @@
+% PRC02A1-SCHIFFER-POINTS: Schiffer points (ACG II, Ch. XI, section 2)
+\section*{PRC02A1-SCHIFFER-POINTS}
+Implementation: \texttt{Impl/Full/DM/Deformation/SchifferFamily/Points/Basic.lean}, theorem
+\texttt{ImplicitAtlas.Full.DM.Impl.Deformation.exists\_schiffer\_points}.
+
+Everything is deduced from Riemann--Roch.
+\begin{itemize}
+\item A nonzero meromorphic $1$-form $\omega$ exists. Its order at every point is finite by
+  connectedness, and nonzero at only finitely many points by compactness (\texttt{exists\_div}).
+\item Multiplication by a nonzero meromorphic $j$-differential with divisor $N$ is a linear
+  isomorphism $\mathrm{diffSpace}\,k\,D \cong \mathrm{diffSpace}\,(k+j)\,(D-N)$
+  (\texttt{mul\_equiv}). Values at single points are recovered from punctured neighbourhoods
+  (\texttt{normalize}).
+\item Consequences: $\deg(\omega)=2g-2$; a divisor of negative degree has no nonzero functions; the
+  quadratic differentials with simple poles on $S$ have dimension $3g-3+|S|$.
+\item The points $p_i$, chosen outside $S$ and the support of $(\omega)$, are such that the
+  evaluations at $p_i$ form a basis of the dual of this space.
+\item For a vector field $\xi$ as in the statement, $\xi\omega$ lies in the space of functions of the
+  divisor $E=-(\omega)-S+\sum p_i$, which vanishes by Riemann--Roch. Hence $v=0$.
+\end{itemize}
+No residue theorem beyond Riemann--Roch is used and the target statement is unchanged.
