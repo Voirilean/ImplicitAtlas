@@ -1,0 +1,33 @@
+\section*{Scoped elaboration budget for the ordinary HF08-B readout}
+This is a performance compatibility maintenance, not a mathematical change.
+Pardon v6, Def.~10.2.3 and Def.~10.3.2, Prop.~10.3.3 and Appendix C, remain
+exactly the same specifications in \texttt{OrdinaryFloerGeometry.lean}.
+The genuine whole-curve auxiliary marked universal graph work in the separate,
+retained HF03 maintenance introduces richer compatible metric data. In the
+HF03 draft, the ordinary dependent \texttt{Realization} structure at line 258
+reaches Lean's default 200,000 heartbeat budget during elaboration. Subsequent
+unknown-field errors are cascading diagnostics. The following independent
+checks isolate a performance bottleneck: the first six fields (metric, basis,
+readout, recapping, translation and face) typecheck within the original budget,
+but adding the unchanged product-readout field reaches the limit (diagnostic
+1474a977). Explicit topology parameters (b47de3ff) and a named, definitionally
+unchanged product condition (6c06d3f9) did not resolve that limit. There was no
+new mathematical failure.
+
+The single-line edit is \texttt{set\_option maxHeartbeats 400000 in} immediately
+before \texttt{structure Realization}. This finite doubled budget is confined to
+that command; all subsequent declarations and all other project files retain their
+original settings. The structure's complete declaration, all fields, their types,
+all other definitions, and every locked target signature are byte-for-byte unchanged.
+The scratch copies of the patched full source (with a terminal newline) have SHA-256
+\texttt{5ad8bd750f2a70caea4ee99f65955fbabfd29c585667c99b2058771e33e84e87}.
+The official exact one-line replacement preserves the original file ending, with SHA-256
+\texttt{fab09088182c299b12d768103caabc4302a915e9ca540c6279eaab66bf14436d}.
+The scratch copy compiled completely in the HF03 draft, including all downstream declarations
+(c0f1231b). Independently the same exact SHA compiled in the separate maintenance
+session on central revision 486 before the HF03 draft was integrated (246fa7c4),
+where the original HF03 source SHA was verified as
+\texttt{eba471080ad8c6cac5407fe115296a703bd006be610f7ff02d898a7185983f8f}.
+Full project CHECK and formal acceptance remain the integration gate. This card
+only addresses the direct caller's compile budget; it does not claim the analytic
+compact-Hausdorff or implicit-atlas existence theorems have been proved.

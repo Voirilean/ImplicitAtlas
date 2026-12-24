@@ -255,6 +255,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {X : Type} [TopologicalSpace X] [ChartedSpace E X] {M : GW.ClosedSymplectic E X}
 open scoped TensorProduct
 
+set_option maxHeartbeats 400000 in
 structure Realization (B : Parameter M) (D : B.Diagram) where
   metric : ∀ n, GraphMetric (GraphSpace X n)
   basis : ∀ t : FA.FlowTriple B.P, BallsPresentGromov (σ := B.σ t.σ)
