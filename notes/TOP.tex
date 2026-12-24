@@ -1,0 +1,25 @@
+\section*{TOP: the isomorphism functor of a node-free family is proper}
+
+Lean: \texttt{isom\_proper} in \texttt{Impl/\dots/Assembly/IsomProper/Properness/Basic.lean}.
+Source: Deligne--Mumford 1969, \S1, Theorem (1.11), for node-free families.
+
+\paragraph{Sources of the quantifiers.}
+\begin{itemize}
+\item $g,n$, \texttt{stableRange}: used by \texttt{uniform\_disc\_atlas} and \texttt{isom\_limit}.
+\item $F,b$, node-freeness: hypotheses of the same two theorems.
+\item $W_\gamma$, openness: the complement of $W_\gamma$ is closed, so limits of points outside stay
+  outside. The graph hypothesis: the graph of every automorphism $\gamma$ of the central fibre lies
+  in $W_\gamma$.
+\item $V$: obtained by contradiction. $a,c,e$: arbitrary; the automorphism $\gamma$ may depend on
+  them, and the point $x$ violating the inclusion depends on $\gamma$.
+\end{itemize}
+
+\paragraph{Proof.} Negating the conclusion along a countable base of neighbourhoods of $b$ gives
+$a_k,c_k\to b$ and $e_k$ such that no $\gamma$ works for $e_k$. By \texttt{isom\_limit} a
+subsequence $e_{\varphi k}$ converges to an automorphism $\gamma$. Only now choose points $x_k$ with
+$(\iota x_k,\iota e_{\varphi k}x_k)\notin W_\gamma$. The total space is proper over the base, so a
+subsequence $\psi$ of these pairs converges to $p\notin W_\gamma$, and $p_1$ lies in the central
+fibre, $p_1=\iota x_0$. A second application of \texttt{isom\_limit} to the subsequence gives
+$\gamma_2$ with $p_2=\iota\gamma_2x_0$. Evaluating both limits on points $z_k$ of the fibres over
+$a_{\varphi k}$ which converge to $\iota x_0$ (read in the disc atlas) gives $\gamma x_0=\gamma_2x_0$.
+Hence $p=(\iota x_0,\iota\gamma x_0)\in W_\gamma$, a contradiction.
