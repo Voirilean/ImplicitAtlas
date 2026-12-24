@@ -1,0 +1,27 @@
+% PR_HA_CECH_OPEN: basic facts on open Cech cohomology (Pardon A.4.1--A.4.5)
+\section*{PR\_HA\_CECH\_OPEN}
+Implementation: \texttt{Impl/Full/XP/TerminalAlgebra/CechPurity/OpenBasics/Proof.lean},
+theorem \texttt{ImplicitAtlas.Full.XP.cech\_open\_basics}.
+
+\paragraph{A.4.1.} $d^2=0$: the terms of the double sum are paired by the involution coming from the
+simplicial identity for two consecutive faces; paired terms carry opposite signs
+(\texttt{alt\_sum\_zero}). Preservation of alternating cochains uses the face lemma
+$\sigma\circ\delta_i=\delta_{\sigma i}\circ\tau$ with
+$\operatorname{sgn}\tau=(-1)^{i+\sigma i}\operatorname{sgn}\sigma$ (\texttt{face\_perm}).
+
+\paragraph{A.4.2.} On the empty space every cover refines to the empty cover, whose cochains vanish.
+
+\paragraph{A.4.4.} Choose a finite refinement of every cover (the identity on finite covers). The
+resulting map of ambient modules fixes finite cocycles and preserves relations; the only nontrivial
+case is a refinement relation, handled on the product of the two chosen covers using independence of
+the refinement.
+
+\paragraph{A.4.5.} The sheaf condition for the empty family gives $F(\emptyset)=0$, so every section
+is supported on the compact set $X$. This gives a map $F\to F_X$ and hence an inverse of the
+comparison map up to compact-support relations.
+
+\paragraph{Compact refinements.} Take compact neighbourhoods inside members of the cover and a
+finite subcover of their interiors.
+
+No conditions of the target statement were changed; no sheaf condition is used in A.4.1, A.4.2,
+A.4.4.

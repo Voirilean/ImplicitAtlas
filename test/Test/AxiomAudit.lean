@@ -445,6 +445,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_DRM_SHIFTS"] },
     { module := voirileanMkName ["Targets", "PR_DR_MODELS"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_EXTZERO"] },
+    { module := voirileanMkName ["Targets", "PR_HA_CECH_OPEN"] },
     { module := voirileanMkName ["Targets", "PR_HA_CONES"] },
     { module := voirileanMkName ["Targets", "PR_HA_DESCENT"] },
     { module := voirileanMkName ["Targets", "PR_HA_FILTER"] },
