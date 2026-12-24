@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{amsmath,amssymb,amsthm}\usepackage{geometry}\geometry{margin=2.5cm}
+\newtheorem{defn}{Definition}\newtheorem{prop}{Proposition}\newtheorem{rem}{Remark}
+\title{HF08-C2 notes: Pardon \S8.7.4 --- augmented MF resolution, matrix readout, descent}
+\author{Voirilean card implicit-atlas:HF08-C2 (SPEC card, statement layer)}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{0. Scope and reference}
+Reference: Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6 (\texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}):
+\S8.7.4 ``Floer-type homology groups from F-module MF-sets and $S^1$-MF-sets'' (p.~90),
+Proposition 8.7.11 (p.~85), Remark 8.7.12 (p.~90), and \S7.7 (Definition 7.7.3, Definition 7.7.6, Lemma 7.7.5);
+matrix coefficients are (7.7.3) and the allowed triples are those of Definition 7.1.3.
+
+The Lean file \texttt{src/ImplicitAtlas/Specs/Full/HF/AugmentedMFResolution.lean} contains only \emph{statements}
+(\texttt{Prop}-valued definitions). It reuses, without redefining, the EQ08 structure
+\texttt{EQ.MFAugmentedResolutionCell}, the coefficient \texttt{EQ.mfCoefficient}/\texttt{EQ.mfCoefficientAt},
+the face data \texttt{EQ.MFResolutionFaceData}, the semi-simplicial set
+\texttt{EQ.mfResolutionSemiBase}, the carrier predicate \texttt{EQ.IsMFNovikovCarrier} and the
+nerve relation \texttt{EQ.IsMFResolutionDiagram}, all from
+\texttt{src/ImplicitAtlas/Specs/Full/EQ/LocalizationStatement.lean}.
+
+\section*{1. Fixed ambient data (paper \S7.1, \S8.7.4)}
+For the whole section: a normed space $E$ over $\mathbb R$, a manifold $X$ charted on $E$, a closed
+symplectic form $M$ on $X$ (these only locate the geometric context; the statements below are
+algebraic in the flow category diagram), and
+\[
+Z:\texttt{FA.SemiBase},\quad P:\texttt{FA.Generators}\ Z,\quad H\ \text{a group},\quad
+E:\texttt{FA.EquivariantFlowCategoryDiagram}\ Z\ P\ H,\quad A:\texttt{FA.EquivariantCornerAtlas}\ E,
+\]
+\[
+\omega:\texttt{FA.CornerAtlas.EquivariantCoherentOrientation}\ E\ A,\qquad
+\Gamma:\texttt{FA.GradedActionGroup}\ H,\qquad
+G:\texttt{FA.GradedRingStr}\ (\texttt{FA.NovikovRing}\ \mathbb Q\ \Gamma).
+\]
+$Z$ is the semi-simplicial set of objects, $P$ its grading generators and action, $E$ the (equivariant) flow
+category diagram (Definition 7.1.1), $A$ the corner atlas and $\omega$ the coherent orientation,
+$\Gamma$ the graded action group and $G$ the graded-ring structure on the Novikov ring over $\mathbb Q$.
+
+\section*{2. \texttt{HF08MFResolutionStatement} $E$ $A$ $\omega$ $\Gamma$ $G$ : Prop}
+Paper: \S8.7.4, p.~90: ``we define a new resolution $\widetilde Z_\bullet\to Z_\bullet$ by including the data of
+F-module ($S^1$-)MF-sets $Y^{S^1}\to Y$ over $\Delta^n$ for $fX$ satisfying the conclusion of Proposition 8.7.11.
+Now Proposition 8.7.11 implies that this new resolution is still a trivial Kan fibration, and thus the rest of
+the construction of Floer-type homology groups in \S7 applies as written.''
+
+The statement is the existential
+\[
+\exists\;F\;\pi\;H_t\;e,\quad (\forall n\,\rho,\ \pi_n\rho=\rho^{\mathrm{sm}}_n(\Delta^n))\ \wedge\
+\texttt{boundaryLifting}\ \pi\ \wedge\ \texttt{hornLifting}\ \pi\ \wedge\ (\forall v,\ \texttt{IsMFNovikovCarrier}\ E\ v\ (H_t(v))\ (e_v))\ \wedge\
+\texttt{IsMFResolutionDiagram}\ H_t\ e .
+\]
+\begin{itemize}
+\item $F:\texttt{EQ.MFResolutionFaceData}$: the face data organising the augmented MF resolution cells
+$\texttt{EQ.MFAugmentedResolutionCell}\ E\ A\ \omega\ \mathbb Q\ n$ of each degree $n$ (the saturated
+F-module/S$^1$-MF-set choices of Proposition 8.7.11) into a semi-simplicial set
+$\widetilde Z_\bullet=\texttt{EQ.mfResolutionSemiBase}\ F$. \emph{Source: \S8.7.4, p.~90; Prop.~8.7.11.}
+\item $\pi:\texttt{FA.SemiMap}(\texttt{mfResolutionSemiBase}\ F)\ Z$: the augmentation of the resolution.
+\emph{Source: \S8.7.4 ``a new resolution $\widetilde Z_\bullet\to Z_\bullet$''.}
+\item $H_t:\texttt{FA.DgNerveDiagram}\ \widetilde Z\ (\texttt{NovikovRing}\ \mathbb Q\ \Gamma)\ G$ over the graded
+Novikov ring (universes as fixed by the locked target). \emph{Source: Definition 7.7.3 applied to
+$\widetilde Z_\bullet$, ``the rest of the construction \dots\ applies as written''.}
+\item $e_v:(H_t(v)).\mathrm{carrier}\simeq\texttt{novikovSubmodule}\ \mathbb Q\ (P.\mathrm{grade}\ v)\ (P.\mathrm{action}\ v)$
+for every vertex $v$: the Novikov carriers. \emph{Source: Definition 7.7.3.}
+\item $\forall\{n\}\,(\rho:\widetilde Z_n),\ \pi_n\rho=\rho.\texttt{toSemiMap}_n(\texttt{topStdSimplex}\ n)$:
+the augmentation is the simplicial projection onto the top simplex (the underlying object of the cell).
+\item $\texttt{FA.boundaryLifting}\ \pi$ and $\texttt{FA.hornLifting}\ \pi$: $\widetilde Z_\bullet\to Z_\bullet$ is a
+trivial Kan fibration. \emph{Source: \S8.7.4 ``still a trivial Kan fibration'' via Prop.~8.7.11.}
+\item $\forall v,\ \texttt{EQ.IsMFNovikovCarrier}\ E\ v\ (H_t(v))\ (e_v)$: the carrier axiom of Definition 7.7.3.
+\item $\texttt{EQ.IsMFResolutionDiagram}\ H_t\ e$: the matrix of the differential of $H_t$ in the generator bases is
+given by $\texttt{EQ.mfCoefficientAt}$, i.e.\ the matrix readout (7.7.3) in the new model.
+\end{itemize}
+This conjunction is \emph{verbatim} the body of the locked target \texttt{src/Targets/HF08-C2.lean}, so that the
+target's \texttt{example := h} holds by definitional unfolding (regression lemma
+\texttt{HF08MFResolutionStatement.unpack} in \texttt{Impl/Full/HF/AugmentedMFResolution/Basic.lean}).
+The coefficient ring is $\mathbb Q$ and the Novikov ring is that of $\Gamma$, as in the target.
+
+\section*{3. \texttt{HF08MFMatrixEntry} and \texttt{HF08MFMatrixReadoutStatement}}
+For a resolution cell $\rho:\texttt{EQ.MFAugmentedResolutionCell}\ E\ A\ \omega\ \mathbb Q\ n$, a simplex
+$\sigma:(\texttt{stdSimplex}\ n).\mathrm{cell}\ m$ and generators $p$ (at the first vertex of $\sigma$) and $q$
+(at the last vertex) of the pulled-back generators along $\rho$,
+\[
+\texttt{HF08MFMatrixEntry}\ \rho\ \sigma\ p\ q :=
+\begin{cases}
+\texttt{EQ.mfCoefficient}\ \rho\,\langle m,\sigma,p,q,\_\rangle, & 0<m \quad\text{(non-degenerate simplex)},\\[2pt]
+\texttt{EQ.mfCoefficient}\ \rho\,\langle m,\sigma,p,q,\_\rangle, & \mathrm{action}\ p<\mathrm{action}\ q\quad\text{(action strictly increasing)},\\[2pt]
+0, & \text{otherwise (degenerate: } m=0\text{ and action not strictly increasing).}
+\end{cases}
+\]
+\emph{Source:} (7.7.3) with the allowed flow triples of Definition 7.1.3 ($0<n$ or $\mathrm{action}\,p<\mathrm{action}\,q$);
+Prop.~8.7.11 / \S8.7.4 supply the obstruction chains whose lifted matrix these coefficients read out.
+
+\texttt{HF08MFMatrixReadoutStatement} $E$ $A$ $\omega$ $\Gamma$ $G$ is the conjunction of:
+\begin{enumerate}
+\item[(a)] $\forall n\,\rho\,m\,\sigma\,p\,q:\ \texttt{HF08MFMatrixEntry}\ \rho\ \sigma\,p\,q=\texttt{EQ.mfCoefficientAt}\ \rho\ \sigma\,p\,q$
+(the explicit case split agrees with the EQ08 coefficient (7.7.3));
+\item[(b)] $\forall n\,\rho\,m\,\sigma\,p\,q:\ m=0\to\mathrm{action}\,p\nless\mathrm{action}\,q\to\texttt{HF08MFMatrixEntry}\ \rho\ \sigma\,p\,q=0$
+(degenerate entries vanish);
+\item[(c)] $\forall n\,\rho\,m\,\sigma\,p\,q\,(h:0<m\vee\mathrm{action}\,p<\mathrm{action}\,q):\ \texttt{HF08MFMatrixEntry}\ \rho\ \sigma\,p\,q=\texttt{EQ.mfCoefficient}\ \rho\,\langle m,\sigma,p,q,h\rangle$
+(allowed triples read out the lifted obstruction chain);
+\item[(d)] for all $F$, $H_t$, $e$ as in \S2:
+$\texttt{EQ.IsMFResolutionDiagram}\ H_t\ e\ \leftrightarrow\ \forall n\,\rho\,x\,q:\ (e\ ((H_t.\mathrm{map}\ \rho)\,x))_q=\sum\nolimits_p (e\ x)_p\cdot\texttt{EQ.mfCoefficientAt}\ \rho\ (\texttt{topStdSimplex}\ n)\ p'\ q'$
+(which, by (a), is the matrix of $\texttt{HF08MFMatrixEntry}\ \rho\ (\texttt{topStdSimplex}\ n)\ p'\ q'$),
+where $x$ ranges over the carrier at the first vertex of $\rho$, $q$ over the generators at the last vertex, the (finite) sum
+is over the generators $p$ at the first vertex, and $p'$, $q'$ are $p$, $q$ transported along the $0$-th and last face
+of $\rho$ by the base face maps of $F$.
+\emph{Source:} Prop.~8.7.11 and \S8.7.4: ``the matrix coefficients of \S8.7.4 are the readout of the resolution'', i.e.\ the nerve
+differential of the new model is assembled from the lifted obstruction chains of Proposition 8.7.11.
+\end{enumerate}
+
+\section*{4. \texttt{HF08MFDescentStatement} $E$ $A$ $\omega$ $\Gamma$ $G$ : Prop}
+Paper: \S8.7.4 (p.~90) ``the rest of the construction of Floer-type homology groups in \S7 applies as written''; \S7.7:
+Definition 7.7.3 (nerve diagram), Definition 7.7.6 (hypotheses for descent: regularity/orientation at degenerate simplices,
+compatibility of the Novikov ring with the grading and action of the diagram, Kan fibration), Lemma 7.7.5 (descent of the
+nerve diagram up to unique isomorphism); cf.\ Remark 8.7.12.
+The statement is made directly on the MF resolution, not through the old model of \S7.5.
+
+For every $F$, $\pi$, $H_t$, $e$ as in \S2:
+\begin{enumerate}
+\item[(H1)] \emph{Degenerate systems (Definition 7.7.6).} For every vertex $v$ of $Z$, every system
+$d:\forall i,\ Z_i$ with $Z.\mathrm{vertex}(d_i)=v$ and $Z.\mathrm{lastVertex}(d_i)=v$, regularity data
+$\mathrm{reg}_p\subseteq\texttt{FA.degenerateFlowSpace}\ E\ d\ 1\ p\ p$ and orientation functions
+$\mathrm{regOr}_p:\texttt{degenerateFlowSpace}\ E\ d\ 1\ p\ p\to\mathbb Q$ satisfy
+$\texttt{FA.DegenerateSystemConditions}\ E\ d\ \mathbb Q\ \mathrm{reg}\ \mathrm{regOr}$.
+\item[(H2)] \emph{Novikov ring compatibility.} $\Gamma.\mathrm{gr}=E.\mathrm{gen}.\mathrm{gr}$ and $\Gamma.\mathrm{a}=E.\mathrm{gen}.\mathrm{a}$:
+the graded action group agrees with the grading and the action of the diagram (Definition 7.7.6).
+\item[(H3)] \emph{Augmentation.} $\forall n\,\rho:\ \pi_n\rho=\rho.\texttt{toSemiMap}_n(\texttt{topStdSimplex}\ n)$.
+\item[(H4)] \emph{Nerve relation.} $\texttt{EQ.IsMFResolutionDiagram}\ H_t\ e$ (Definition 7.7.3 in the new model).
+\item[(H5)] \emph{Trivial Kan fibration.} $\texttt{FA.boundaryLifting}\ \pi$ and $\texttt{FA.hornLifting}\ \pi$
+(Prop.~8.7.11 / \S8.7.4).
+\end{enumerate}
+Conclude:
+\begin{enumerate}
+\item[(D1)] \emph{Descent exists (Lemma 7.7.5).} There is a homotopy-category diagram
+$H_{\mathrm{diag}}:\texttt{FA.H0Diagram}\ Z\ (\texttt{NovikovRing}\ \mathbb Q\ \Gamma)\ G$ over $Z$ with a descent comparison
+$\texttt{Nonempty}(\texttt{FA.DescentComparison}\ \pi\ H_t\ H_{\mathrm{diag}})$, i.e.\ the nerve diagram descends along $\pi$.
+\item[(D2)] \emph{Invariance (Lemma 7.7.5, uniqueness).} For any two descended diagrams $H_1,H_2$ with comparisons $c_1,c_2$
+there is an isomorphism $\varphi:\texttt{FA.H0DiagramIso}\ H_1\ H_2$ which is chain-homotopic to the composite
+$c_2(v)\circ c_1(v)^{-1}$ after evaluating at $\pi_0(v)$ at every vertex $v$ of $\widetilde Z$, and any other such
+isomorphism $\psi$ is equivalent to $\varphi$ (\texttt{FA.H0DiagramIso.Equiv}). This is the invariance of the construction
+under the choice of resolution data, expressed as uniqueness up to unique isomorphism in $H^0(\mathrm{Ch}_S)$.
+\end{enumerate}
+The geometric content of (H1), (H5) and of the existence of the cells in $F$ (Prop.~8.7.11) is kept as hypotheses: this card
+asserts nothing about the existence of resolutions, of degenerate-system regularity data, or of Kan fibrations.
+
+\section*{5. Implementation lemmas (\texttt{Impl/Full/HF/AugmentedMFResolution/Basic.lean})}
+\begin{itemize}
+\item $\texttt{HF08MFResolutionStatement.unpack}$: the statement unfolds to the target's existential form (definitional).
+\item $\texttt{HF08MFResolutionStatement.kanFibration}$: projects $\exists F\,\pi,\ \texttt{boundaryLifting}\ \pi\wedge\texttt{hornLifting}\ \pi$ (\S8.7.4).
+\item $\texttt{HF08MFResolutionStatement.novikovNerve}$: projects $\exists F\,H_t\,e,\ (\forall v,\texttt{IsMFNovikovCarrier}\dots)\wedge\texttt{IsMFResolutionDiagram}\ H_t\ e$.
+\end{itemize}
+
+\section*{6. Not constructed / not proven (explicit list)}
+\begin{itemize}
+\item \textbf{Not constructed:} the augmented MF resolution cells (Prop.~8.7.11: existence of saturated F-module / $S^1$-MF-set
+data over each simplex with the stated properties), the face data $F$ and the semi-simplicial set $\widetilde Z_\bullet$, the
+augmentation $\pi$, the nerve diagram $H_t$ and the carriers $e$.
+\item \textbf{Not proven:} that $\pi$ is a trivial Kan fibration (\texttt{boundaryLifting}, \texttt{hornLifting}) for the new resolution;
+the carrier axiom (\texttt{IsMFNovikovCarrier}); the nerve relation (\texttt{IsMFResolutionDiagram}); hence
+$\texttt{HF08MFResolutionStatement}$ is an open existential.
+\item \textbf{Not proven:} all four clauses of $\texttt{HF08MFMatrixReadoutStatement}$ (they are immediate from the definitions of
+$\texttt{EQ.mfCoefficientAt}$ and $\texttt{EQ.IsMFResolutionDiagram}$ but are left as statements for later cards).
+\item \textbf{Not proven:} $\texttt{HF08MFDescentStatement}$ (descent and uniqueness for the new model); the degenerate-system
+regularity/orientation data (Definition 7.7.6), the compatibility of $\Gamma$ with $E$ and the Kan property are hypotheses.
+\item \textbf{Out of scope:} comparison with the old model of \S7.5 / \S8.7.5 (Remark 8.7.12, Localization Theorem 8.7.13); the brother card HF08-C1.
+\end{itemize}
+\end{document}
