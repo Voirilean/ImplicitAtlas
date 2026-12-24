@@ -1,0 +1,313 @@
+% notes/PR_ANALYSIS_EL2-SA-LIN.tex
+% SectionAlgebra: compatibility and representation of `reframe`
+% Paper: R. Pardon, "Implicit atlases and virtual fundamental cycles", arXiv:1309.2370v6,
+%        §B.4 (Weighted Sobolev norms, p. 142), Def. B.4.1, Def. B.4.3, Remark C.4.2 (p. 172).
+% Local paper text: docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt
+%   §B.4 = lines 6544–6623; Def. B.4.1 = line 6564; Def. B.4.3 = line 6612; Remark C.4.2 = lines 8019–8022.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Surf}{\mathrm{Surf}}
+\newcommand{\vol}{\mathrm{volume}}
+\newcommand{\trans}{\mathrm{trans}}
+\newcommand{\mulvec}{\mathrm{mulVec}}
+\newcommand{\reframe}{\mathrm{reframe}}
+\newcommand{\Represents}{\mathrm{Represents}}
+\newcommand{\IsCompat}{\mathrm{IsCompatibleFamily}}
+\newcommand{\SameAE}{\mathrm{SameSectionAE}}
+\newcommand{\Chart}{\mathrm{ChartSystem}}
+\newcommand{\Cocycle}{\mathrm{BundleCocycle}}
+\newcommand{\ChangeM}{\mathrm{ChangeMatrix}}
+\newcommand{\Selector}{\mathrm{Selector}}
+\newcommand{\MeasSet}{\mathrm{MeasurableSet}}
+\newcommand{\Dab}{D_{ab}}
+\newcommand{\Dbb}{D_{bb'}}
+\newcommand{\Daa}{D_{aa'}}
+\newcommand{\src}{\mathrm{source}}
+\newcommand{\tgt}{\mathrm{target}}
+\newcommand{\sym}{\mathrm{symm}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Notes for \code{PR\_ANALYSIS\_EL2-SA-LIN}\\
+  Section algebra of \code{reframe}: compatibility and representation\\
+  \large (Pardon \S B.4, Def.~B.4.1/B.4.3, Remark~C.4.2)}
+\author{Voirilean card \code{PR\_ANALYSIS\_EL2-SA-LIN} (session c2e3e255)}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section*{0. Summary / 概要}
+
+This card is the \emph{pure chart algebra} of the linear map \code{reframe} that
+re-expresses a section of a bundle (given by a cocycle on a finite atlas $S$) in the frames of a
+second finite atlas $R$.  No smoothness is used anywhere in this file: the only analytic
+ingredient is basic measure theory (a.e.\ restriction of Lebesgue measure).
+
+Three statements are delivered, exactly matching the locked target
+\code{src/Targets/PR\_ANALYSIS\_EL2-SA-LIN.lean}:
+\begin{enumerate}
+  \item \code{reframe\_compatible}: if the change matrices $M$ intertwine the cocycles $T$ of $S$
+        and $U$ of $R$ on the right (\emph{cocycle\_right}),
+        then $\reframe_R M q\, s$ is a $U$--compatible family;
+  \item \code{reframe\_represents}: if they intertwine on the left (\emph{cocycle\_left}),
+        then $\reframe_R M q\, s$ \emph{represents} $s$;
+  \item \code{represents\_congr\_left}: \code{Represents} depends on the first family only
+        through its a.e.\ class on the chart targets.
+\end{enumerate}
+Items 1 and 2 need the overlap domains of the charts to be measurable (\code{hm}); item 3 does
+not.  In the paper all these conditions hold automatically because the atlases are smooth
+(Section~\ref{sec:hm} explains why the formal \code{ChartSystem} must carry \code{hm} explicitly).
+
+Paper alignment (Pardon, arXiv:1309.2370v6):
+\begin{itemize}
+  \item \S B.4, p.~142 (paper text lines 6544--6554): $W^{k,2}(C_\alpha,u_\alpha^*TX)$ is the space of
+        $W^{k,2}$ sections on the normalization $\widetilde C_\alpha$ that coincide at the identified
+        points, i.e.\ \emph{a section is a family of local expressions related on overlaps};
+        ``The specific choice of metric on $\widetilde C_\alpha$ used to define the norms
+        $\|\cdot\|_{k,2}$ and $\|\cdot\|_{k-1,2}$ will be of little importance (they will matter only up to
+        commensurability).''  This is exactly the algebraic content of items 1--2: the local
+        expressions of one and the same section in two systems of frames differ by the change
+        matrices on the overlaps.
+  \item (B.4.1) (line 6560) and Def.~B.4.1 (line 6564): a \emph{trivialization} of $TX$ over an end
+        is fixed (parallel transport), and a section ``simply becomes a function
+        $\xi:[0,\infty)\times S^1\to T_{u_0(n)}X$''; Def.~B.4.3 (line 6612) does the same for
+        $T\widetilde C_\alpha$ via $\partial_s$.  In the formalization a \code{BundleCocycle} plays the
+        role of the frame system and \code{ChangeMatrix} the role of passing from one frame system
+        to the other.
+  \item Remark~C.4.2, p.~172 (lines 8019--8022): ``The particular choice of trivializations and
+        connections in the definition above is not crucial: any other (fixed) choice would lead to a
+        uniformly commensurable norm.''  Items 1--2 are the coordinate form of ``changing the
+        trivialization''; the commensurability of norms is the content of the sibling cards
+        (EST) and is \emph{not} proved here.
+\end{itemize}
+
+\section*{1. Delivered declarations / 交付声明}
+
+\textbf{Target} (\code{src/Targets/PR\_ANALYSIS\_EL2-SA-LIN.lean}, read-only):
+\begin{quote}
+\code{theorem verify\_PR\_ANALYSIS\_EL2\_SA\_SectionAlgebra :\ (Item 1) $\wedge$ (Item 2) $\wedge$ (Item 3) :=
+  $\langle$reframe\_compatible, reframe\_represents, represents\_congr\_left$\rangle$}
+\end{quote}
+with \code{variable \{Surf A B ι : Type\} [TopologicalSpace Surf] [Fintype A] [Fintype B] [Fintype ι] [DecidableEq ι]}.
+
+\textbf{Implementation} (\code{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionAtlas/SectionAlgebra/Basic.lean},
+namespace \code{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionAtlas.SectionAlgebra};
+the file was written by maintenance card \code{FIX\_SA\_LIN\_MEASURABLE\_OVERLAPS} and is used unchanged):
+\begin{quote}\small
+\begin{tabbing}
+ aaa\=aaa\=aaa\=aaa\=\kill
+\code{theorem reframe\_compatible [TopologicalSpace Surf] (S : ChartSystem Surf A) (R : ChartSystem Surf B)}\\
+\>\code{(T : BundleCocycle S ι) (U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S)}\\
+\>\code{\{s : SectionFamily A ι\} (\_hs : IsCompatibleFamily S T s)}\\
+\>\code{(hcoc : ∀ (a : A) (b b' : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (R.chart b).source →
+   x ∈ (R.chart b').source → U.trans b b' x * M a b x = M a b' x)}\\
+\>\code{(hm : ∀ b b', MeasurableSet ((R.chart b).symm.trans (R.chart b')).source) :}\\
+\>\code{IsCompatibleFamily R U (reframe R M q s)}\\[2pt]
+\code{theorem reframe\_represents [TopologicalSpace Surf] (S : ChartSystem Surf A) (R : ChartSystem Surf B)}\\
+\>\code{(T : BundleCocycle S ι) (\_U : BundleCocycle R ι) (M : ChangeMatrix Surf A B ι) (q : Selector S)}\\
+\>\code{\{s : SectionFamily A ι\} (hs : IsCompatibleFamily S T s)}\\
+\>\code{(hcoc : ∀ (a a' : A) (b : B) (x : Surf), x ∈ (S.chart a).source → x ∈ (S.chart a').source →
+   x ∈ (R.chart b).source → M a' b x * T.trans a a' x = M a b x)}\\
+\>\code{(hm : ∀ a b, MeasurableSet ((S.chart a).symm.trans (R.chart b)).source) :}\\
+\>\code{Represents S R M s (reframe R M q s)}\\[2pt]
+\code{theorem represents\_congr\_left [TopologicalSpace Surf] (S : ChartSystem Surf A) (R : ChartSystem Surf B)}\\
+\>\code{(M : ChangeMatrix Surf A B ι) \{s s' : SectionFamily A ι\} \{t : SectionFamily B ι\}}\\
+\>\code{(h : Represents S R M s t) (hs : SameSectionAE S s s') : Represents S R M s' t}
+\end{tabbing}
+\end{quote}
+The three statements are the three conjuncts of the target verbatim (binder names, order and implicitness),
+so the anonymous constructor assembles the target.  Hypotheses \code{\_hs} / \code{\_U} in items 1--2 are kept in the
+signature for the target but are not used in the proof (item 1 does not need compatibility of $s$,
+item 2 does not need $U$).
+
+\textbf{Regression file} (same directory, \code{MeasurableOverlapRegression.lean}, maintenance card):
+\code{measurableSet\_changeDomain} (under \code{SmoothNormalizedAtlas} the change domains are open, hence
+measurable), the corollaries \code{reframe\_compatible\_of\_smooth} / \code{reframe\_represents\_of\_smooth}, and the
+administrator's counterexample showing that items 1--2 are \emph{false} without \code{hm}.
+
+\section*{2. Spec definitions used / 用到的 Spec 定义}
+
+\begin{center}\small
+\begin{longtable}{lll}
+\toprule
+Object & Location & Content \\
+\midrule
+\endhead
+\code{ChartSystem Surf A} & \code{Specs/Full/EL/SobolevBundle.lean:125} & finite family \code{chart : A → PartialEquiv Surf PlaneCoord}
+  of plane charts, open targets, covering, cores, \code{contDiffOn\_change} \\[2pt]
+\code{BundleCocycle S ι} & \code{SobolevBundle.lean:149} & \code{trans : A → A → Surf → Matrix ι ι ℝ} with
+  \code{trans\_self}, \code{trans\_comp}, \code{contDiffOn\_trans} \\[2pt]
+\code{SectionFamily A ι} & \code{SobolevBundle.lean:164} & \code{A → PlaneCoord → ι → ℝ} (local expressions) \\[2pt]
+\code{IsCompatibleFamily S T s} & \code{SobolevBundle.lean:174} &
+  $\forall a\,b,\ \forall^{\mathrm{ae}} y\ \partial (\vol.\mathrm{restrict}\ \Daa),\ s_b(S_a\sym\, y) = \trans_{ab}(S_a\sym\,y)\mulvec s_a(y)$ \\[2pt]
+\code{ChangeMatrix Surf A B ι} & \code{Specs/Full/EL/SectionAtlasComparison.lean:21} & \code{A → B → Surf → Matrix ι ι ℝ} \\[2pt]
+\code{Selector S} & \code{SectionAtlasComparison.lean:55} & $\forall x:\Surf,\ \{a \,//\, x\in(S_a).\src\}$ (no regularity required) \\[2pt]
+\code{Represents S R M s t} & \code{SectionAtlasComparison.lean:61} &
+  $\forall a\,b,\ \forall^{\mathrm{ae}} y\ \partial(\vol.\mathrm{restrict}\ \Dab),\ t_b(R_b(S_a\sym\,y)) = M_{ab}(S_a\sym\,y)\mulvec s_a(y)$ \\[2pt]
+\code{reframe R M q} & \code{SectionAtlasComparison.lean:69} &
+  \code{SectionFamily A ι →ₗ[ℝ] SectionFamily B ι}, \ $(\reframe s)\,b\,z := M_{q(x),b}(x)\mulvec s_{q(x)}(S_{q(x)}(x))$, $x = R_b\sym\,z$ \\[2pt]
+\code{SameSectionAE S s s'} & \code{Specs/Full/EL/NormalizedSobolev.lean:108} &
+  $\forall a,\ s_a =^{ae}[\vol.\mathrm{restrict}\ (S_a).\tgt]\ s'_a$ \\
+\bottomrule
+\end{longtable}
+\end{center}
+Notation: $S_a := $\code{(S.chart a)}, $R_b := $\code{(R.chart b)}, and for a partial equivalence $e$,
+$e.\src$/$e.\tgt$ are \code{e.source}/\code{e.target}.  The change domains are
+\[
+  \Dab := \big((S_a)\sym \circ R_b\big).\src = (S_a).\tgt \cap (S_a)^{-1}\big((R_b).\src\big),\qquad
+  \Dbb := (R_b).\tgt \cap (R_b)^{-1}\big((R_{b'}).\src\big).
+\]
+
+\section*{3. Quantifier correspondence table / 量词对应表}
+
+\begin{center}\small
+\begin{longtable}{p{0.25\textwidth}p{0.33\textwidth}p{0.34\textwidth}}
+\toprule
+Lean quantifier / hypothesis & Formal meaning & Paper (Pardon v6) \\
+\midrule
+\endhead
+\code{(S : ChartSystem Surf A)}, \code{(R : ChartSystem Surf B)} &
+  two finite atlases with cores on the same surface & ``finite atlas with cutoff (the metric used to define
+  the norms)'' of p.~142 (lines 6548--6554); the choice of atlas/metric ``will matter only up to
+  commensurability''. \\[3pt]
+\code{(T : BundleCocycle S ι)}, \code{(U : BundleCocycle R ι)} &
+  frames in every chart of $S$ (resp.\ $R$) + transition matrices & the \emph{trivializations} of $TX$ over
+  ends/necks: (B.4.1) parallel transport (line 6560), Def.~B.4.1 (6564), Def.~B.4.3 (6612); ``we fix the local
+  trivialization of $TX$''. \\[3pt]
+\code{(M : ChangeMatrix Surf A B ι)} &
+  matrices passing from the $S$--frames to the $R$--frames, $v_b = M_{ab}(x)\,v_a$ & ``any other (fixed) choice'' of
+  trivialization, Remark~C.4.2 (8019--8020). \\[3pt]
+\code{(q : Selector S)} &
+  a choice of a source chart for every point; used to evaluate $s$ at $x$ through some chart containing $x$ &
+  no counterpart: a formal device.  ``The values outside a target are immaterial'' (Spec comment, line 68);
+  the choice does not affect the a.e.\ statements (items 1--3) nor the induced map on classes
+  (\code{Transport.choice\_independent}, SectionAtlasComparison.lean:171). \\[3pt]
+\code{\{s : SectionFamily A ι\}}, \code{(hs : IsCompatibleFamily S T s)} &
+  local expressions of a section in the $S$--frames, agreeing on overlaps & $\xi\in W^{k,2}(C_\alpha,u_\alpha^*TX)$:
+  ``$W^{k,2}$ sections over $\widetilde C_\alpha$ which coincide on each pair of points identified in
+  $\widetilde C_\alpha\to C_\alpha$'' (6548--6551); a.e.\ form because Sobolev sections are equivalence classes. \\[3pt]
+Item 1 \code{(hcoc : ∀ a b b' x, … → U.trans b b' x * M a b x = M a b' x)} (\emph{cocycle\_right}) &
+  on triple overlaps $R_b\cap R_{b'}\cap S_a$, passing $S_a\to R_{b'}$ directly equals passing $S_a\to R_b\to R_{b'}$ &
+  the composition law of changes of trivialization; formally implied by \code{JointlySmooth} (3rd clause,
+  SectionAtlasComparison.lean:50--51 with $g=\:$\code{unionMatrix}). \\[3pt]
+Item 2 \code{(hcoc : ∀ a a' b x, … → M a' b x * T.trans a a' x = M a b x)} (\emph{cocycle\_left}) &
+  on $S_a\cap S_{a'}\cap R_b$: $S_a\to R_b$ equals $S_a\to S_{a'}\to R_b$ & same, with r\^oles of the two atlases
+  exchanged. \\[3pt]
+Items 1--2 \code{(hm : ∀ …, MeasurableSet (change domain).source)} &
+  the overlap domains are Lebesgue-measurable subsets of \code{PlaneCoord} & \emph{automatic} in the paper: chart
+  changes are smooth (in particular continuous) on \emph{open} domains; see Section~\ref{sec:hm}. \\[3pt]
+Item 1 conclusion \code{IsCompatibleFamily R U (reframe R M q s)} &
+  $(\reframe s)$ is a section in the $R$--frames & the same section, written in the other trivialization: a section
+  ``simply becomes a function $\xi$'' (6571), and the family is again $W^{k,2}$-compatible (6548--6551). \\[3pt]
+Item 2 conclusion \code{Represents S R M s (reframe R M q s)} &
+  the two local descriptions are linked by $M$ on every $S$--$R$ overlap & coordinate form of ``changing the
+  trivialization'' (Remark~C.4.2); norm commensurability is EST, not this card. \\[3pt]
+Item 3 \code{(h : Represents S R M s t)}, \code{(hs : SameSectionAE S s s')} $\Rightarrow$ \code{Represents S R M s' t} &
+  \code{Represents} is well defined on a.e.\ classes in the first variable & sections are a.e.\ classes; norms and
+  the comparison are defined on the quotient (\code{NormalizedClasses}, NormalizedSobolev.lean:116). \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section*{4. Proof outline / 证明主线}
+
+Write $x := (S_a)\sym\,y$ (resp.\ $x := (R_b)\sym\,y$) for the point of $\Surf$ under a coordinate $y$, and
+$a_x := (q\,x).\mathrm{val}$.  Unfolding \code{reframe} (plain \code{def}, \code{show}),
+\[
+  (\reframe s)\,b\,z \;=\; M_{a_x b}(x)\mulvec s_{a_x}\big(S_{a_x}(x)\big),\qquad x = R_b\sym\,z .
+\]
+
+\textbf{Item 1 (\code{reframe\_compatible}, \emph{cocycle\_right}).}
+Fix $b\,b'$ and let $y\in\Dbb$ be arbitrary (a.e.\ via \code{ae\_restrict\_mem (hm b b')}).  Then
+$x := (R_b)\sym\,y\in(R_b).\src\cap(R_{b'}).\src$ (\code{PartialEquiv.trans\_source}, \code{map\_target}), and
+$(R_{b'})\sym(R_{b'}\,x) = x$ (\code{left\_inv}).  Hence
+\[
+  (\reframe s)\,b'\,(R_{b'}\,x) = M_{a_x b'}(x)\mulvec s_{a_x}(S_{a_x}x)
+  \overset{\text{hcoc}}{=} \big(U.\trans_{bb'}(x)\cdot M_{a_x b}(x)\big)\mulvec s_{a_x}(S_{a_x}x)
+  = U.\trans_{bb'}(x)\mulvec\big(M_{a_x b}(x)\mulvec s_{a_x}(S_{a_x}x)\big),
+\]
+using \code{Matrix.mulVec\_mulVec} and \code{hcoc a\_x b b' x (q x).property hb hb'}.  The hypothesis \code{hs} is not
+needed.  Only the measurability of $\Dbb$ enters, to know that a.e.\ every $y\in\Dbb$ lies in $\Dbb$.
+
+\textbf{Item 2 (\code{reframe\_represents}, \emph{cocycle\_left}).}
+Fix $a\,b$ and let $y\in\Dab$ ($:= (S_a).\tgt\cap S_a^{-1}((R_b).\src)$).  Put $x := (S_a)\sym\,y$, so
+$x\in(S_a).\src\cap(R_b).\src$ and $a_x := (q\,x).\val$ satisfies $x\in(S_{a_x}).\src$, i.e.\ $y\in\Daa_x$.
+By \code{hs a a\_x}, which holds a.e.\ on $\Daa_x$, we may assume
+$s_{a_x}(S_{a_x}x) = T.\trans_{a\,a_x}(x)\mulvec s_a(y)$ at this single point.  The a.e.\ bookkeeping is done
+without ever splitting into the finitely many pieces $\{y\in\Dab : q((S_a)\sym y) = a'\}$:
+\[
+  \texttt{ae\_all\_iff.2 fun a' => ae\_imp\_of\_ae\_restrict (hs a a')}
+  \;:\; \forall^{\mathrm{ae}} y\ \partial\vol,\ \forall a',\ y\in\Daa\ \to\ s_{a'}(S_{a'}(S_a\sym y)) = T.\trans_{aa'}(S_a\sym y)\mulvec s_a(y),
+\]
+then \code{ae\_restrict\_of\_ae} transports this from $\vol$ to $\vol.\mathrm{restrict}\ \Dab$ (\emph{no measurability of the
+sets $\Daa$ is needed}, only that of $\Dab$, again through \code{ae\_restrict\_mem (hm a b)}).  Since
+$(R_b)\sym(R_b\,x) = x$ (\code{left\_inv hb}),
+\[
+  (\reframe s)\,b\,(R_b\,x) = M_{a_x b}(x)\mulvec s_{a_x}(S_{a_x}x)
+  = M_{a_x b}(x)\mulvec\big(T.\trans_{a\,a_x}(x)\mulvec s_a(y)\big)
+  \overset{\text{hcoc}}{=} M_{ab}(x)\mulvec s_a(y),
+\]
+with \code{hcoc a a\_x b x ha (q x).property hb} and \code{Matrix.mulVec\_mulVec}.  Neither $U$ nor \code{hm} for the
+pairs $(a,a')$ is used.
+
+\textbf{Item 3 (\code{represents\_congr\_left}).}
+For every $a\,b$, $\Dab\subseteq (S_a).\tgt$ (\code{PartialEquiv.trans\_source}, \code{inter\_subset\_left}).  By
+\code{SameSectionAE}, $s_a = s'_a$ a.e.\ on $(S_a).\tgt$; \code{ae\_restrict\_of\_ae\_restrict\_of\_subset} restricts this to
+$\Dab$ and \code{h a b} gives the claim after rewriting $s_a(y)\to s'_a(y)$.  The chart targets are open
+(\code{isOpen\_target}), so no extra hypothesis is needed.
+
+\section*{5. Why the hypotheses \code{hm} are needed formally}\label{sec:hm}
+
+\code{IsCompatibleFamily} and \code{Represents} are a.e.\ statements for \code{volume.restrict D} with $D$ a change
+domain.  In Mathlib \code{Measure.restrict} is the \emph{outer} restriction: for non-measurable $D$,
+$(\vol.\mathrm{restrict}\ D)(E)$ is an infimum over Borel supersets of $E$ of $\vol(u\cap D)$, so it can charge
+points of the complement of $D$.  Consequently $\forall^{\mathrm{ae}} y\ \partial(\vol.\mathrm{restrict}\ D),\ y\in D$ is
+\emph{false} for non-measurable $D$, and a.e.\ statements on $\vol.\mathrm{restrict}\ D$ constrain the values of the
+families at points \emph{outside} $D$, where \code{reframe} evaluates through charts that need not contain the
+point.  \code{ChartSystem} (SobolevBundle.lean:125) imposes no openness or measurability on
+$((S_a)\sym\circ R_b).\src$ (charts are arbitrary partial equivalences onto open targets), and a counterexample with a
+Vitali-type overlap was constructed (see \code{MeasurableOverlapRegression.lean} and
+\code{docs/shared/notes/PR\_ANALYSIS\_EL2-SA-LIN-counterexample.md}): without \code{hm}, items 1--2 fail.
+
+In Pardon's setting the atlases are smooth finite atlases of a compact Riemann surface: every chart change
+$R_{b'}\circ(R_b)\sym$ is holomorphic/smooth on an \emph{open} set, so the change domains are open, hence
+Lebesgue-measurable, and \code{hm} holds for free.  Formally this is the lemma \code{measurableSet\_changeDomain} in
+\code{MeasurableOverlapRegression.lean}, and the corollaries
+\code{reframe\_compatible\_of\_smooth} / \code{reframe\_represents\_of\_smooth} discharge \code{hm} from
+\code{SmoothNormalizedAtlas}.  The hypotheses \code{hcoc} (\emph{cocycle\_left/right}) are the two mixed identities of
+\code{JointlySmooth} (SectionAtlasComparison.lean:50--51) specialized to the block matrix \code{unionMatrix}; they are
+injected by the downstream cards (RFR / REP) and are \emph{not} assumed here, in accordance with the paper where
+they are part of what it means to change trivializations of one fixed bundle.
+
+\section*{6. Lean facts used (Mathlib v4.16.0)}
+
+\begin{itemize}\small
+  \item \code{MeasureTheory.ae\_restrict\_mem : MeasurableSet s → ∀ᵐ x ∂μ.restrict s, x ∈ s} (needs measurability; the only place
+        \code{hm} is used, items 1--2).
+  \item \code{MeasureTheory.ae\_imp\_of\_ae\_restrict : (∀ᵐ x ∂μ.restrict s, p x) → ∀ᵐ x ∂μ, x ∈ s → p x} and
+        \code{MeasureTheory.ae\_restrict\_of\_ae : (∀ᵐ x ∂μ, p x) → ∀ᵐ x ∂μ.restrict s, p x} (no measurability).
+  \item \code{MeasureTheory.ae\_all\_iff} (finite type $A$), \code{MeasureTheory.ae\_restrict\_of\_ae\_restrict\_of\_subset (hsub : s ⊆ t)}.
+  \item \code{PartialEquiv.trans\_source : (e.trans f).source = e.source ∩ e.symm ⁻¹' f.source},
+        \code{PartialEquiv.map\_target}, \code{PartialEquiv.left\_inv}.
+  \item \code{Matrix.mulVec\_mulVec : M.mulVec (N.mulVec v) = (M * N).mulVec v}.
+\end{itemize}
+
+\section*{7. Red lines / 红线自查}
+No \code{sorry}/\code{admit}/\code{axiom}/\code{native\_decide}/\code{implemented\_by}/\code{unsafe}/\code{sorryAx}; \code{Impl/**} does not import
+\code{Targets}; the locked target is untouched; no hypothesis is weakened or hidden: \code{hm} is part of the locked target
+(added by maintenance card \code{FIX\_SA\_LIN\_MEASURABLE\_OVERLAPS}, HUMAN\_NOTE TARGET\_REPAIRED 2026-12-24 21:54Z).
+
+\end{document}
