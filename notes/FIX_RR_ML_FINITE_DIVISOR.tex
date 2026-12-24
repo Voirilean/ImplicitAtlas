@@ -1,0 +1,39 @@
+\section*{Finite support in the Mittag--Leffler jump target}
+Knöppel, \emph{Riemann Surfaces} (TU Berlin 2020), section 9.2.3, p.~111,
+defines a divisor on a compact Riemann surface by a discrete finite support
+$\{p_1,\ldots,p_n\}$. Theorem 9.2.2 and Lemma 9.2.14, combined with
+Theorem 9.2.15, are statements about holomorphic line bundles, applied to
+$L=[D]$. The parent PRC02A1-RR uses the finite-support type
+$M\to_0\mathbb{Z}$; the original leaf PRC02A1-RR-ML lost this hypothesis.
+
+The only locked target adjustment is to restore finite support of $D$.
+Since $E$ differs only at $p$, its support is contained in
+$\operatorname{supp}(D)\cup\{p\}$. No changes are made to the jump
+disjunction, the one-point increment equations, the parent target, or
+the spaces of differentials.
+
+In a chart centred at $p$, define $D(x)$ to be $-1$ on the left real
+half-plane, $1$ on the right real half-plane, and $0$ otherwise;
+$E=D+[p]$. This function does not have finite support. By the actual
+order-bound equation at each chart centre, a value is zero wherever
+its coefficient bound is $-1$. Therefore each candidate differential
+has analytic leading factor vanishing at the centre: along its
+corresponding half-plane, points arbitrarily close to the centre have
+zero value, and continuity of the analytic factor rules out a nonzero
+leading coefficient. Dividing that factor by the coordinate difference
+makes each of the two asserted jumps impossible. This argument is local
+and requires no global connectedness/analytic uniqueness theorem, so
+it applies in particular to the actual compact connected Riemann sphere.
+
+Lean declarations in
+\texttt{FiniteDivisorRegression.lean}:
+\texttt{no\_unrestricted\_jump}, \texttt{badD\_not\_finite},
+\texttt{finite\_of\_step}, \texttt{finite\_parent}, and
+\texttt{finite\_positive}. The last is a non-vacuous true finite divisor
+example: $D=-[p]$, $E=0$, and the constant function $1$ witnesses the first
+jump because a function divisible by the coordinate difference would
+have zero limiting value. The parent $D:M\to_0\mathbb Z$ supplies
+\texttt{D.finite\_support} directly.
+The actual general Mittag--Leffler existence proof remains a separate
+obligation of the corrected PRC02A1-RR-ML leaf; the phase-two target
+preflight is not that proof and publishes no temporary implementation.
