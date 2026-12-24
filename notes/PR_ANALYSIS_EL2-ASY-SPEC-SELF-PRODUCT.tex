@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ASY-SPEC-SELF-PRODUCT: the weak product rule (Pardon, C.11.1)}
+
+Let $V$ be a finite dimensional real inner product space and
+$C\colon\mathbb R\to\operatorname{End}V$ a smooth, one-periodic field of skew
+endomorphisms. A class $u\in L^2(0,1;V)$ has weak derivative $w$ if
+$\langle w,g\rangle=-\langle u,g'\rangle$ for every smooth one-periodic $g$.
+Periodicity of the test functions encodes $u(0)=u(1)$.
+
+\begin{lemma}
+$\langle Kz,g\rangle=-\langle z,Kg\rangle$ for every continuous pointwise skew $K$,
+every $z\in L^2$ and continuous $g$.
+\end{lemma}
+\begin{proof}
+Integrate the pointwise identity $(K(t)z(t),g(t))=-(z(t),K(t)g(t))$.
+\end{proof}
+
+\begin{lemma}
+$C'(t)$ is skew.
+\end{lemma}
+\begin{proof}
+Differentiate $(C(t)x,y)=-(x,C(t)y)$ and use uniqueness of derivatives.
+\end{proof}
+
+\begin{theorem}
+If $u'=w$ weakly, then $(Cu)'=Cw+C'u$ weakly.
+\end{theorem}
+\begin{proof}
+Let $g$ be a test function. Then $Cg$ is a test function and $(Cg)'=C'g+Cg'$.
+Hence $\langle w,Cg\rangle=-\langle u,C'g\rangle-\langle u,Cg'\rangle$. By the two lemmas,
+\[
+\langle Cw+C'u,g\rangle=-\langle w,Cg\rangle-\langle u,C'g\rangle
+=\langle u,Cg'\rangle=-\langle Cu,g'\rangle .
+\]
+\end{proof}
+
+No invertibility of $C$ is used, and no differentiability of a representative of $u$.
+
+\paragraph{Lean.} In namespace
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Spectral}:
+\texttt{inner\_mulLp\_toL\_of\_skew}, \texttt{skew\_deriv}, \texttt{weakSkewProduct}
+(file \texttt{Spectral/Adjoint/Product.lean}).
+\end{document}
