@@ -367,6 +367,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_CECH_PULLBACK_ORD_COCHAIN"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_CECH_PULLBACK_SUP_COCHAIN"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_DIRECT_OPEN"] },
+    { module := voirileanMkName ["Targets", "PR_HA_IMAGES_INVERSE_K"] },
     { module := voirileanMkName ["Targets", "PR_HA_LOWEST"] },
     { module := voirileanMkName ["Targets", "PR_HA_MV"] },
     { module := voirileanMkName ["Targets", "PR_HA_PURITY"] },

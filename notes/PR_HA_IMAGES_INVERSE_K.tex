@@ -1,0 +1,156 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs}
+\usepackage{hyperref}
+\usepackage[UTF8]{ctex}
+
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\title{Notes for PR\_HA\_IMAGES\_INVERSE\_K:\\ Inverse images of homotopy $K$-sheaves along injective maps}
+\author{Voirilean prove agent}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Purpose}
+
+This card formalises Pardon's \emph{Definition A.3.6} (\emph{Implicit $\Pi_1$ of stratified spaces},
+arXiv:1309.2370): the pullback $f^*\mathcal F^\bullet$ of a homotopy $K$-sheaf $\mathcal F^\bullet$ on $Y$
+along an injective continuous map $f\colon X\to Y$, defined on compact sets by
+\[
+  (f^*\mathcal F^\bullet)(K) \;=\; \mathcal F^\bullet\bigl(f(K)\bigr),
+\]
+is again a homotopy $K$-sheaf. In the formalisation the pullback is the presheaf
+\texttt{inverseK~$f$~hi~$G$} of \texttt{Specs/Full/HA/ModulePresheaves.lean}, and the conclusion is the
+specification predicate
+\[
+  \texttt{InverseKStatement~$f$~hi~$G$} \;:\iff\; \texttt{homK~$G$} \longrightarrow \texttt{homK~(inverseK~$f$~hi~$G$)}.
+\]
+
+\section*{Recollection of the three conditions}
+
+Following Pardon, a homotopy $K$-sheaf is a presheaf $\mathcal F^\bullet$ of chain complexes of $R$-modules on
+compact sets satisfying
+\begin{itemize}
+  \item[(hShK1)] $\mathcal F^\bullet(\varnothing)$ is acyclic \quad(\texttt{emptyDescent});
+  \item[(hShK2)] the \v Cech--Mayer--Vietoris complexes are acyclic \quad(\texttt{mvDescent});
+  \item[(hShK3)] for every compact $K$ the canonical map
+  $\varinjlim_{K\subseteq U,\,U\text{ open}}\mathcal F^\bullet(U)\to\mathcal F^\bullet(K)$ is a
+  quasi-isomorphism \quad(\texttt{compactContinuity}, phrased through \texttt{classComparison}).
+\end{itemize}
+Pardon's verification reads: ``(hShK1) is clear, and (hShK2) follows since $f$ is injective. For (hShK3),
+use Remark A.1.5, the injectivity of $f$, and Lemma A.2.13.'' The first two points are already available
+in \texttt{Impl/Full/HA/SheafOperations/Basic.lean} as
+\texttt{emptyDescent\_inverseK} and \texttt{mvDescent\_inverseK}; this card contributes (hShK3).
+
+\section*{The image of a compact set}
+
+For a continuous map $f\colon X\to Y$ and a compact set $K\subseteq X$ we use
+\[
+  \texttt{imageK~$f$~$K$} \;=\; \bigl(f(K),\ \text{compact}\bigr),
+\]
+the image of a compact set already defined in \texttt{Specs/Full/HA/OpenCechSupports.lean}, so that
+$(\texttt{inverseK~$f$~hi~$G$})(K)=G(\texttt{imageK~$f$~$K$})$ holds by definition, and the
+structure maps are those of $G$ (\texttt{imageK\_obj}, \texttt{resH\_imageK}).
+
+\begin{lemma}[Injectivity transfers inclusions]\label{lem:subset}
+Let $f$ be injective and $K,L\subseteq X$ compact. Then $f(K)\subseteq f(L)$ if and only if $K\subseteq L$.
+\end{lemma}
+
+\begin{proof}
+Only the forward implication needs injectivity: if $x\in K$ then $f(x)\in f(L)$, so $f(x)=f(y)$ for some
+$y\in L$, and $x=y\in L$.
+\end{proof}
+
+This is \texttt{imageK\_subset\_iff}; it is the only place where injectivity enters the proof of (hShK3).
+
+\section*{The filtered family of images of compact neighbourhoods}
+
+Fix a compact $K\subseteq X$ in a Hausdorff locally compact space, and let $f$ be injective. Consider the
+family of compact subsets of $Y$
+\[
+  T \;=\; \{\, f(L) \;:\; L\subseteq X \text{ compact},\ K\subseteq \operatorname{int} L \,\}.
+\]
+
+\begin{lemma}\label{lem:family}
+The family $T$ is nonempty, for all $A,B\in T$ there is $C\in T$ with $C\subseteq A\cap B$, and
+$\bigcap_{N\in T} N = f(K)$.
+\end{lemma}
+
+\begin{proof}
+\emph{Nonemptiness.} In a locally compact Hausdorff space every compact set is contained in the interior
+of a compact set (apply \texttt{exists\_compact\_between} with $U=X$); any such $L$ gives $f(L)\in T$.
+
+\emph{Filteredness.} If $A=f(L_1)$ and $B=f(L_2)$ with $K\subseteq\operatorname{int}L_1\cap\operatorname{int}L_2$,
+then $L_1\cap L_2$ is compact, $\operatorname{int}(L_1\cap L_2)=\operatorname{int}L_1\cap\operatorname{int}L_2$
+contains $K$, and $f(L_1\cap L_2)\subseteq f(L_1)\cap f(L_2)$. So $C:=f(L_1\cap L_2)\in T$ works.
+
+\emph{The intersection.} Since $K\subseteq L$ for every $L$ with $f(L)\in T$, we get $f(K)\subseteq\bigcap T$.
+Conversely let $y\in\bigcap T$ and fix some $L_0$ with $f(L_0)\in T$. Then $y=f(x)$ for some $x\in L_0$.
+Suppose $x\notin K$. Since $X$ is Hausdorff, $\{x\}$ is closed and $K\subseteq X\setminus\{x\}$ with the complement
+open; by local compactness there is a compact $M$ with $K\subseteq\operatorname{int}M$ and $M\subseteq X\setminus\{x\}$.
+Then $f(M)\in T$, so $y=f(z)$ for some $z\in M$, and injectivity gives $z=x$, contradicting $x\notin M$.
+Hence $x\in K$, i.e. $y\in f(K)$.
+\end{proof}
+
+This is \texttt{image\_neighborhood\_family}. It is exactly the combination of Remark A.1.5
+(a compact set is the intersection of the closures of its open neighbourhoods, here realised through the
+compact neighbourhoods produced by local compactness) with the injectivity of $f$
+(Lemma~\ref{lem:subset}). The argument is parallel to \texttt{ambient\_neighborhood\_family} in
+\texttt{Descent/Restriction.lean}, with $f$ in place of the inclusion of a subspace.
+
+\section*{Condition (hShK3) via Lemma A.2.13}
+
+Pardon's Lemma A.2.13 states that for a homotopy $K$-sheaf $\mathcal F^\bullet$ and a nonempty family
+$\{K_\alpha\}$ of compact sets filtered under intersection with $K=\bigcap_\alpha K_\alpha$, the maps
+$\mathcal F^\bullet(K_\alpha)\to\mathcal F^\bullet(K)$ induce isomorphisms on homology and the
+compatibility expressed by \texttt{classComparison}. In the formalisation this is
+\texttt{DescentStatement.filteredIntersection}, proved in \texttt{Descent/Filtered.lean} as
+\texttt{filtered\_intersection\_proof}.
+
+\begin{theorem}[\texttt{inverse\_continuity\_proof}]\label{thm:main}
+Let $X,Y$ be Hausdorff locally compact spaces, $f\colon X\to Y$ continuous and injective, and
+$G$ a complex of $R$-modules on the compact sets of $Y$ satisfying \texttt{compactContinuity}. Then
+$\texttt{inverseK~$f$~hi~$G$}$ satisfies \texttt{compactContinuity}.
+\end{theorem}
+
+\begin{proof}
+Fix $K\subseteq X$ compact and $i\in\mathbb Z$; we verify \texttt{classComparison} for the presheaf
+$f^*G$ on $K$ with respect to the family $\mathcal N_K=\{L : K\subseteq\operatorname{int}L\}$.
+Apply Lemma A.2.13 to $G$, the family $T$ of Lemma~\ref{lem:family} and the compact set $f(K)$.
+
+\emph{Surjectivity.} Given a class $a\in H_i(G(f(K)))$, Lemma A.2.13 produces $f(L)\in T$ (so
+$K\subseteq\operatorname{int}L$), an inclusion $f(K)\subseteq f(L)$ and a class $b\in H_i(G(f(L)))$ mapping to $a$.
+By Lemma~\ref{lem:subset} the inclusion corresponds to $K\subseteq L$, and
+$H_i(G(f(L)))=H_i((f^*G)(L))$ with the same structure map.
+
+\emph{Detection of zero.} Given $L\in\mathcal N_K$, an inclusion $K\subseteq L$ and a class
+$b\in H_i((f^*G)(L))$ vanishing in $H_i((f^*G)(K))$, Lemma A.2.13 applied to the inclusion
+$f(K)\subseteq f(L)$ produces $f(M)\in T$ with $f(M)\subseteq f(L)$ such that $b$ already vanishes in
+$H_i(G(f(M)))$. By Lemma~\ref{lem:subset} $M\subseteq L$, and $M\in\mathcal N_K$.
+\end{proof}
+
+\begin{theorem}[Pardon, Definition A.3.6]\label{thm:inverse}
+With the hypotheses of Theorem~\ref{thm:main}, if $G$ is a homotopy $K$-sheaf then so is
+$\texttt{inverseK~$f$~hi~$G$}$, i.e.\ \texttt{InverseKStatement~$f$~hi~$G$} holds.
+\end{theorem}
+
+\begin{proof}
+Combine \texttt{emptyDescent\_inverseK} (hShK1), \texttt{mvDescent\_inverseK} (hShK2) and
+Theorem~\ref{thm:main} (hShK3).
+\end{proof}
+
+\section*{Files}
+
+\begin{itemize}
+  \item \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/SheafImages/InverseK.lean}:
+  \texttt{imageK\_obj}, \texttt{resH\_imageK}, \texttt{imageK\_subset\_iff},
+  \texttt{image\_neighborhood\_family}, \texttt{inverse\_continuity\_proof},
+  \texttt{inverse\_hom\_compact}.
+\end{itemize}
+
+\end{document}
