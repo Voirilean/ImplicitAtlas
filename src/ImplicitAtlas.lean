@@ -147,6 +147,7 @@ import ImplicitAtlas.Impl.Full.EL.SobolevChartCalculus.WeakMultiplier.Basic
 import ImplicitAtlas.Impl.Full.EL.SobolevChartCalculus.WeakPullback.Basic
 import ImplicitAtlas.Impl.Full.EL.SobolevChartEmbedding.Mollifier
 import ImplicitAtlas.Impl.Full.EL.SobolevChartEmbedding.RieszKernel
+import ImplicitAtlas.Impl.Full.EL.SobolevChartEmbedding.SmoothEstimate
 import ImplicitAtlas.Impl.Full.EL.SobolevSectionsBanach.Algebra
 import ImplicitAtlas.Impl.Full.EL.TangentGeometryExp.Basic
 import ImplicitAtlas.Impl.Full.EL.WeakDerivatives.Uniqueness

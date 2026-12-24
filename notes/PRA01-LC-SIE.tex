@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PRA01-LC-SIE: interior Sobolev estimate for smooth functions}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, (B.1.7), (C.1.10) and \S C.4: the local embedding
+$W^{k,p}\hookrightarrow C^\ell$ for $(k-\ell)p>2$ in dimension two.
+
+\begin{theorem}
+Let $W,V\subset\mathbb R^2$ be open with $\bar V$ compact and contained in $W$, let $1<p<\infty$ and
+$(k-\ell)p>2$. There is $C>0$ such that every $u$ smooth on $W$ with
+$\partial^{ab}u\in L^p(W)$ for $a+b\le k$ satisfies, for $x\in\bar V$ and $j\le\ell$,
+\[
+  \|D^ju(x)\|\le C\Big(\sum_{a+b\le k}\|\partial^{ab}u\|_{L^p(W)}^p\Big)^{1/p}.
+\]
+\end{theorem}
+Lean: \texttt{ImplicitAtlas.Full.EL.Impl.SobolevChartEmbedding.SmoothEstimate.smoothInteriorEstimate}.
+
+\subsection*{Proof}
+\begin{enumerate}
+\item \textbf{Cutoff.} Take $\chi\in C_c^\infty(W)$ with $\chi=1$ near $\bar V$. Then
+$\tilde u=\chi u$ is smooth on the plane, supported in a ball $B(0,r)$, and has the same derivatives
+as $u$ at points of $\bar V$.
+\item \textbf{One step representation.} For $g\in C^1_c(\mathbb R^2)$ and a unit vector $\theta$,
+$g(x)=-\int_0^\infty Dg(x+t\theta)\theta\,dt$. Integrating over $\theta$ and using polar
+coordinates gives
+\[
+  |g(x)|\le\int_{\mathbb R^2}\frac{\|Dg(y)\|}{\|x-y\|}\,dy .
+\]
+\item \textbf{Iteration.} Applying the inequality $m$ times to the coordinate derivatives bounds
+$|g(x)|$ by the $m$-fold iterated Riesz integral of $\sum_{|w|=m}|\partial^wg|$
+(the sum is over words $w$ in $\partial_0,\partial_1$).
+\item \textbf{Leibniz bound.} By induction on the order, for $x\in W$ and $|w|=n$,
+$|\partial^w(\chi u)(x)|\le C_\chi\sum_{a+b\le n}|\partial^{ab}u(x)|$; the order of the letters is
+irrelevant by the symmetry of second derivatives. The left side vanishes outside $W$.
+\item \textbf{Conclusion.} For $j\le\ell$ and $|w|=j$ put $g=\partial^w\tilde u$ and $m=k-j$. Then
+$mp\ge(k-\ell)p>2$, so the iterated kernel is bounded from $L^p(B(0,r))$ into $L^\infty$
+(card PRA01-LC-RK, \texttt{rieszKernelENN\_le}); the functions $\partial^{w'}g$, $|w'|=m$, have order
+exactly $k$ and are controlled by step 4. Finally $\|D^j\tilde u(x)\|$ is bounded by
+$2^j\sum_{|w|=j}|\partial^w\tilde u(x)|$ (\texttt{norm\_iteratedFDeriv\_le}).
+\end{enumerate}
+\end{document}
