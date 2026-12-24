@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\newtheorem*{theorem}{Theorem}
+\begin{document}
+
+\section*{PRC02A1-RR-ML-SOLVE: the $\bar\partial$ equation with a finite divisor}
+
+\begin{theorem}
+Let $M$ be a compact connected Riemann surface, $D$ a divisor, $E=D+p$ and $A$ a coordinate disc at
+$p$ avoiding the other points of $D$.  If the pairing of the cut-off principal part with every
+meromorphic differential $g$ with $\operatorname{div} g\ge D$ vanishes, then there is a smooth
+section $u$ of $[D]$ with $\bar\partial u=\bar\partial(\text{cut-off principal part})$ in $E$-frames
+(\texttt{solve\_correction}).
+\end{theorem}
+
+This is the Mittag-Leffler step of Kn\"oppel, \emph{Riemann surfaces}, Theorem 9.2.2.
+The solvability criterion is Serre duality $H^1(M,\mathcal O_D)\cong H^0(M,K-D)^*$ for one
+cocycle.  The proof follows the classical scheme of Forster, \emph{Lectures on Riemann Surfaces},
+\S14 (finiteness) and \S17 (duality), in Dolbeault form; no Hermitian metric and no Sobolev space
+on the surface are used.
+
+\subsection*{Reduction}
+Let $\eta=\bar\partial(\chi_p)\,(z-z_p)^{-E(p)}$, a smooth $(0,1)$-form supported in an annulus
+about $p$.  It suffices to solve $\bar\partial u=\eta$ for a smooth section $u$ of $[D]$.
+
+\subsection*{Parametrix}
+Choose finitely many coordinate discs $V_k$ such that $D$ vanishes on $V_k$ away from its centre,
+a partition of unity $\rho_k$ and cut-offs $\chi_k$ with $\chi_k=1$ near
+$\operatorname{supp}\rho_k$.  Let $T$ be the Cauchy transform, so that
+$\bar\partial T\varphi=\varphi$ (Cauchy--Pompeiu).  For a form $h$ set
+$u=\sum_k\chi_k e_k\,T(\rho_k h_k)$, where $e_k$ is the frame of $[D]$ on $V_k$.  Then
+\[
+\bar\partial u=h+Kh,\qquad Kh=\sum_k \bar\partial\chi_k\, e_k\,T(\rho_kh_k),
+\]
+and $K$ is an integral operator with continuous kernel, because $\bar\partial\chi_k$ is supported
+at positive distance from $\operatorname{supp}\rho_k$.
+
+\subsection*{Finitely many obstructions}
+On the $L^2$ space of the compact pieces, approximate the kernel uniformly by a finite rank kernel
+(partition by tent functions).  Then $K=R+F$ with $\|R\|<1$ and $F$ of finite rank, and
+$(1+K)f=\psi$ is solvable as soon as $\psi$ is orthogonal to finitely many vectors, namely
+$f=(1+R)^{-1}\psi$.  A solution $f$ is automatically a global smooth form, $f=\psi-Kf$.
+
+\subsection*{Duality}
+A linear form $\lambda$ from the span of these finitely many which vanishes on $\bar\partial$ of all
+smooth sections is, in every coordinate disc, integration against an $L^2_{\rm loc}$ density
+$g_x$, weakly holomorphic by testing on compactly supported sections.  Weyl's lemma gives
+holomorphic representatives, which glue to a meromorphic differential $g$ with
+$\operatorname{div}g\ge D$, and $\lambda(\eta)$ equals the Dolbeault pairing of the principal part
+with $g$, which vanishes by hypothesis.  Elementary linear algebra then produces a smooth section
+$u_0$ such that $\eta-\bar\partial u_0$ is annihilated by all obstructions, so the parametrix solves
+$\bar\partial u_1=\eta-\bar\partial u_0$, and $u=u_0+u_1$.
+
+\end{document}
