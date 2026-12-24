@@ -1,0 +1,40 @@
+\section*{GLUE: gluing the local limits of fibre isomorphisms}
+
+Lean: \texttt{isom\_limit} in \texttt{Impl/\dots/Assembly/IsomProper/Gluing/Basic.lean}.
+
+\paragraph{Statement.} Let $F$ be a holomorphic family of stable curves with node-free fibres,
+$a_k,c_k\to b$ and $e_k$ isomorphisms between the fibres over $a_k$ and $c_k$. Then a subsequence
+$\varphi$ and an automorphism $\gamma$ of the fibre over $b$ exist such that whenever realised
+points $x_k$ of the fibres over $a_{\varphi k}$ converge to $x_0$, the realised points
+$e_{\varphi k}(x_k)$ converge to $\gamma(x_0)$.
+
+\paragraph{Sources of the quantifiers.}
+\begin{itemize}
+\item $g,n$, \texttt{stableRange}: used by \texttt{normal\_family\_limit} (card NORMLIM) and by
+  \texttt{exists\_product\_chart}.
+\item $F$, \texttt{hn}: the fibre map $\iota_x:N_x\to F_x$ is injective; used for univalence of the
+  coordinate of a disc, for the lifts to the normalization and by the two cited theorems.
+\item $b,V_0,m,\Psi$, continuity and atlas hypotheses: the disc atlas depending continuously on the
+  base point, exactly as produced by \texttt{uniform\_disc\_atlas}.
+\item $a_k,c_k\in V_0$, $a_k,c_k\to b$, $e_k$: the data of NORMLIM, which returns $\rho>0$, the
+  subsequence $\varphi$ and the local holomorphic limits for $e_{\varphi k}$ and their inverses.
+\item $\gamma$: constructed below. $x_0$, $x_k$: arbitrary; the conclusion is the defining property
+  of the limit map.
+\end{itemize}
+
+\paragraph{Lifting to a disc (\texttt{lift\_disc}).} Let $y_k$ lie in the fibres over $a_k\to b$
+and $y_k\to\Psi_j(w_0,b)$ with $|w_0|<1$. Then $y_k=\Psi_j(w_k,a_k)$ for large $k$ with
+$w_k\to w_0$. In a product chart $(\phi,\mathrm{proj})$ at the limit point the functions
+$f_a(w)=\phi(\Psi_j(w,a))$ are holomorphic and univalent on a fixed disc and depend continuously on
+$a$. On a small circle $|f_b|\ge\mu>0$; for large $k$ one has $|f_{a_k}-\phi(y_k)|\ge\mu/2$ on the
+circle and $<\mu/2$ at the centre, so by the maximum principle $f_{a_k}$ takes the value
+$\phi(y_k)$ inside. Univalence makes the solution unique, hence $w_k\to w_0$.
+
+\paragraph{Limit maps.} By the lifting lemma and the local limits, for every $p$ in the central
+fibre all sequences $y_k\to p$ of fibre points have images $e_{\varphi k}(y_k)$ converging to one
+point $G(p)$ of the central fibre; likewise $H$ for the inverses. Uniqueness of limits in the
+Hausdorff total space gives $H(G(p))=p$, $G(H(p))=p$ and, on a disc,
+$G(\Psi_j(w,b))=\Psi_i(h(w),b)$. The latter shows that the lift of $G$ to the normalization is
+$\psi_i\circ h\circ\kappa_j$ near each point, hence holomorphic; so $G$ and $H$ give a
+biholomorphism of $N_b$ and a bijection of $C_b$ compatible with $\nu$. The marked points are fixed
+because the mark sections are continuous and $e_k$ preserves marks.
