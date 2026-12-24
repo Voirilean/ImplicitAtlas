@@ -1,0 +1,23 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-COMPAT-INJECTIVE: the classifying map is injective near the centre}
+
+Reference: P.~Deligne and D.~Mumford, \emph{The irreducibility of the space of curves of given
+genus}, 1969, \S1, Proposition~(1.5).
+
+\paragraph{Statement.} \texttt{Targets.PR\_ANALYSIS\_DM2-CHARTS-COMPAT-INJECTIVE}: for a local
+classification $L$ of a holomorphic curve chart $Q$ into a family $P$ near $c$, the classifying
+map $f=L.f$ is injective on an open neighbourhood of $c$ contained in $L.U$.  It is proved as
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Compat.}
+\texttt{Injective.Basic.f\_injective\_near\_c}.
+
+\paragraph{Proof.}
+Suppose not.  If $a_1\ne a_2$ are near $c$ with $f(a_1)=f(a_2)$, the two fibres are isomorphic to
+the same fibre of $P$, so fullness of the chart gives $\delta\in G$ with $\delta a_1=a_2$,
+respecting the isomorphism; hence $u\circ\delta=u$ on the fibre over $a_1$.  Since $G$ is finite,
+one $\delta$ occurs in every neighbourhood of $c$.
+
+The base is Hausdorff, so $\delta c=c$.  If $u(\delta z)\ne u(z)$ for some $z$ over $c$, the same
+holds on a neighbourhood $N$ of $z$, because the total space of $P$ is Hausdorff.  The projection
+is open (Lemma~(1.4)), so the image of $N$ is a neighbourhood of $c$ and contains a point over
+which $u\circ\delta=u$, a contradiction.  Hence $u\circ\delta=u$ on the central fibre, where $u$ is
+injective; so $\delta$ is the identity there.  The uniqueness in the fullness of the chart at the
+identity isomorphism gives $\delta=1$, contradicting $\delta a_1\ne a_1$.
