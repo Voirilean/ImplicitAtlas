@@ -1,0 +1,28 @@
+\section*{PRC05E-ORBIT-H1-SPHERE：黎曼球面的一阶有理同调为零}
+
+\paragraph{结论.}
+若 $X\cong\mathbb{C}\cup\{\infty\}$，则 $H_1(X;\mathbb{Q})=0$
+（Lean：\texttt{ImplicitAtlas.Full.DM.Impl.HolomorphicFlowOrbit.finrank\_H1\_onePoint}）。
+实际证明的一般形式是：若 $X$ 被两个开嵌入 $\varphi,\psi:\mathbb{C}\to X$ 的像 $U,V$ 覆盖，
+且 $U\cap V$ 道路连通，则每个奇异 $1$-闭链都是边缘
+（\texttt{H1Sphere.cycle\_bounds}）。球面情形取 $\varphi(z)=z$、$\psi(z)=1/z$，
+$U\cap V=\varphi(\mathbb{C}^{\times})$。
+
+\paragraph{证明.}
+这是 Hatcher《Algebraic Topology》命题 1.14 与引理 1.15（§1.1，$\pi_1(S^n)=0$，$n\ge2$）
+在链层上的版本。记 $B$ 为 $1$-边缘群。
+\begin{enumerate}
+\item 对道路 $\gamma$ 与参数 $a,m,b$，单形 $[a,m,b]$ 的边缘给出
+  $\gamma_{ab}\equiv\gamma_{am}+\gamma_{mb}\pmod B$；常值 $1$-单形属于 $B$。
+\item $\mathbb{C}$ 可缩，由链层同伦不变性（Hatcher 定理 2.10；
+  Lean：\texttt{VFC.homotopic\_cycle\_boundary}），$\mathbb{C}$ 中由三条道路首尾相接
+  组成的闭链是边缘，推前后在 $X$ 中仍是边缘（\texttt{H1Sphere.loop\_bounds}）。
+\item 取 $x_0\in U\cap V$。对每个 $x\in X$ 取从 $x_0$ 到 $x$ 的道路 $P_x$，
+  使得 $x\in U$ 时 $P_x\subset U$，$x\in V$ 时 $P_x\subset V$
+  （$x\in U\cap V$ 时用 $U\cap V$ 的道路连通性）。记 $Q_x$ 为相应的 $1$-单形。
+\item Lebesgue 数引理把 $[0,1]$ 分成有限段，每段在 $\gamma$ 下落在 $U$ 或 $V$ 中；
+  每段由第 2 步满足 $\gamma_{ab}\equiv Q_{\gamma(b)}-Q_{\gamma(a)}$。
+  累加得 $\gamma\equiv Q_{\gamma(1)}-Q_{\gamma(0)}$。
+\item 因此对任意 $1$-链 $w$ 有 $w\equiv L(\partial w)$，其中 $L$ 是 $x\mapsto Q_x$
+  的线性延拓。$\partial w=0$ 时 $w\in B$。\qed
+\end{enumerate}

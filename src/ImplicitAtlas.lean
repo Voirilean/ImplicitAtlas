@@ -35,6 +35,7 @@ import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.DiscreteSubgroup.Basic
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.DiscreteSubgroup.ExponentialFibers
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.DiscreteSubgroup.NormMinimum
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.FixedFinite.Basic
+import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.H1Sphere.Basic
 import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.H1Torus.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannDegreeOne.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Basic
