@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Existence of rigidification data for marked nodal curves (card \texttt{PRC01})}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent Source: Pardon, arXiv:1309.2370, \S 9.1 (Definition 9.1.1, Definition 9.1.3,
+footnotes 30 and 34) and \S 9.2.  The paper uses the existence of finitely many additional
+marked points which destroy all automorphisms, but does not write out a proof.  The argument
+below is our own; it uses no genus theory, no uniformisation, no normal families and no
+stability assumption.
+
+\section*{Statement}
+Lean: \texttt{ImplicitAtlas/Impl/Full/DM/TerminalAnalysis/RigidificationExistence.lean},
+namespace \texttt{ImplicitAtlas.Full.DM.Impl.TerminalAnalysis}.
+
+\begin{theorem}[\texttt{rigidificationExistence}]
+For all $g,n$ and every marked nodal curve $\Gamma$ there is a \texttt{Rigidification}
+$\Gamma$: finitely many further legal marks $y$ such that the automorphism group of the curve
+with the marks $y$ added is a subsingleton.
+\end{theorem}
+
+\paragraph{Reduction.}
+An automorphism of the marked curve lifts to a biholomorphism $\varphi$ of the normalisation
+$N$ (a compact, possibly disconnected, Riemann surface).  It is enough to find a finite
+$F\subset N$ avoiding the branch points and the preimages of the old marks such that
+$\varphi|_F=\mathrm{id}$ forces $\varphi=\mathrm{id}$ (\texttt{exists\_finite\_rigid}).
+The new marks are $y_k=\nu(f_k)$ for an enumeration $f_k$ of $F$: since $\nu(f_k)$ is not a
+node, $\nu(\varphi f_k)=\nu(f_k)$ gives $\varphi f_k=f_k$.
+
+\section*{The analytic argument}
+\begin{lemma}[\texttt{exists\_discAtlas}]
+There are finitely many coordinate discs $\psi_j:\{|w|<4\}\to N$ (inverses $\kappa_j$) whose
+unit discs cover $N$, and in which holomorphic self-maps are complex differentiable.
+\end{lemma}
+
+\begin{lemma}[\texttt{DiscAtlas.transition}]
+There are $\delta>0$ and $C\ge1$ such that for all $i,j$: if $|w_1|\le3$,
+$|w_2-w_1|\le\delta$ and $\psi_i(w_1)\in\psi_j(\{|w|\le3\})$, then
+$\psi_i(w_2)\in\psi_j(\{|w|<4\})$ and
+$|\kappa_j\psi_i(w_2)-\kappa_j\psi_i(w_1)|\le C|w_2-w_1|$.
+\end{lemma}
+
+\begin{lemma}[length--area: \texttt{DiscAtlas.lintegral\_density\_le},
+\texttt{DiscAtlas.exists\_short\_circle}]
+Let $\varphi$ be a biholomorphism and $w=a+e^{s+i\theta}$.  Injectivity of $\varphi$ and the
+change of variables formula bound the integral of $\sum_i|\partial_z(\kappa_i\varphi\psi_j)|^2$
+over a strip $s_1<s<s_2$, $|\theta|<\pi$ by $(\#J)\,\mathrm{area}\{|w|<4\}$, independently of
+$\varphi$.  Hence, if $\varepsilon^2(s_2-s_1)$ exceeds this bound, some circle
+$s\in(s_1,s_2)$ has energy at most $\varepsilon^2$.
+\end{lemma}
+
+\begin{lemma}[\texttt{DiscAtlas.loop\_mem}]
+On such a circle (with $4\varepsilon\le1$), if $\varphi\psi_j$ of the base point is
+$\psi_i(z_0)$ with $|z_0|<1$, then the whole image of the circle lies in
+$\psi_i(\{|z-z_0|\le4\varepsilon\})$.
+\end{lemma}
+
+\begin{lemma}[\texttt{DiscAtlas.isPreconnected\_diff\_disc}]
+If $|z_0|<1$ and $\eta<1/2$, the connected component of $\psi_i(z_0)$ minus
+$\psi_i(\{|z-z_0|\le\eta\})$ is preconnected.
+\end{lemma}
+
+\begin{lemma}[\texttt{DiscAtlas.near\_id}]
+For every $\tau>0$ there is $\varepsilon>0$ such that if $\varphi$ fixes a point of $\psi_j$
+of every $\varepsilon$-ball centred in $\{|a|\le2\}$ (all $j$), then
+$\varphi\psi_j(a)\in\psi_j(\{|w|<4\})$ and $|\kappa_j\varphi\psi_j(a)-a|\le\tau$ for
+$|a|\le2$.
+\end{lemma}
+\begin{proof}[Idea]
+Take a short circle around $a$; its image lies in a small closed disc $B$.  Let $O$ be the
+image of the open disc bounded by the circle.  Then $\partial O\subset B$.  If
+$O\not\subset B$, connectedness of the complement of $B$ in the component gives
+$K\setminus B\subset O$.  Three fixed points near $0,\pm\frac12$ of another chart are far
+apart, and each lies in $B$ or in the small source disc; both sets are too small to contain
+two of them.  Hence $O\subset B$, and a fixed point near $a$ together with the transition
+estimate finishes the proof.
+\end{proof}
+
+\begin{lemma}[\texttt{DiscAtlas.eq\_id\_of\_dense}]
+There is $\varepsilon>0$ such that a biholomorphism fixing a point of every such
+$\varepsilon$-ball is the identity.
+\end{lemma}
+\begin{proof}[Idea]
+Put $g_j=\kappa_j\varphi\psi_j-\mathrm{id}$, small by \texttt{near\_id}.  If $|g_i|\le M$ on
+all unit discs, the transition estimate gives $|g_j|\le CM$ on $\{|z|\le3/2\}$, the Cauchy
+estimate gives $|g_j'|\le 4CM$ on $\{|z|\le5/4\}$, and since $g_j$ vanishes at a fixed point
+within $1/(8C)$ of $w$, one gets $|g_j(w)|\le M/2$ on the unit disc.  Iterating, $g_j=0$.
+\end{proof}
+
+\paragraph{Scope.}
+The theorem is existence only; no bound on the number of added marks is claimed, and nothing
+is said about the families of \S 9.2 beyond the single-curve statement above.
+\end{document}

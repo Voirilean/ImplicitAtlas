@@ -30,6 +30,7 @@ import ImplicitAtlas.Impl.Full.DM.CurveIsomorphismClasses.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetStabilize.Basic
 import ImplicitAtlas.Impl.Full.DM.GromovBasis.Basic
 import ImplicitAtlas.Impl.Full.DM.RigidifiedNeighborhood.Basic
+import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.RigidificationExistence
 import ImplicitAtlas.Impl.Full.DM.UniversalChart.Basic
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Basic
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Classes
