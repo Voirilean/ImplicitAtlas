@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\begin{document}
+\section*{PRC02A1-NODE: holomorphic normal form $xy=t$ at a node}
+\begin{theorem}
+Let $\pi\colon T\to B$ be the holomorphic projection of a \texttt{CurveFamilyData} and $c\in T$ a
+point where $\pi$ is not a real submersion.  There are $m$, holomorphic local coordinates
+$a=(x,y,s)$ at $c$ (with $a(c)=0$) and holomorphic local coordinates $b=(t,s)$ on $B$ near
+$\pi(c)$ with $b\circ\pi\circ a^{-1}(x,y,s)=(xy,s)$.
+\end{theorem}
+Lean: \texttt{ImplicitAtlas.Full.DM.Impl.Deformation.nodeNormalForm}.  Reference: ACG, Geometry of
+Algebraic Curves II, Ch.~X--XI; Deligne--Mumford 1969, Prop.~1.5.
+
+\subsection*{Proof}
+\textbf{1. Rank.}  The family carries a \emph{smooth} node chart $(\alpha,\beta)$ with
+$\beta\circ\pi=\mu\circ\alpha$, $\mu(x,y,s)=(xy,s)$.  Differentiating at $c$, and using that
+$D\alpha$ is bijective and $D\beta$ injective, $\ker D\pi(c)=D\alpha^{-1}(\mathbb C^2\times 0)$ has
+real dimension $4$.  As $D\pi(c)$ is complex linear, $\dim_{\mathbb C}\ker D\pi(c)=2$, so
+$\dim B=m+1$ and the rank is $\dim B-1$.
+
+\textbf{2. First coordinates.}  Choose linear isomorphisms $M$ of $\mathbb C^{m+2}$ and $L$ of
+$\mathbb C^{m+1}$ with $L\,D\pi(c)v=(0,(Mv)_2)$.  By the analytic inverse function theorem
+$w\mapsto((Mw)_1,(L\pi w)_2)$ is a local biholomorphism, and in these coordinates
+$L\pi(z,s)=(h(z,s),s)$ with $z\in\mathbb C^2$, $Dh(0)=0$.
+
+\textbf{3. Nondegeneracy.}  Differentiating $\delta(h(z,0))=\gamma_1(z)\gamma_2(z)$ twice at $0$
+(with $\delta,\gamma_i$ smooth, $\gamma(0)=0$, $D\gamma(0)\colon\mathbb C^2\to\mathbb C^2$
+bijective) gives
+$D\delta(0)\,\mathrm{Hess}\,h(k_1,k_2)=\gamma_1'k_1\,\gamma_2'k_2+\gamma_2'k_1\,\gamma_1'k_2$.
+The right hand side is a nondegenerate form, hence $\mathrm{Hess}_zh(0)$ is nondegenerate.
+
+\textbf{4. Morse normal form with parameters.}  The implicit function theorem gives a holomorphic
+critical point $\zeta(s)$ of $z\mapsto h(z,s)$; put $\tilde h(z,s)=h(z+\zeta(s),s)$.  An analytic
+Hadamard division (proved from the power series: telescoping each multilinear term along the
+projection onto the parameters) applied twice gives
+\[
+\tilde h(z,s)=\tilde h(0,s)+A z_1^2+2Bz_1z_2+Cz_2^2
+\]
+with $A,B,C$ holomorphic and $B^2-AC\neq0$ at $0$.  Take a holomorphic square root $D$ of
+$B^2-AC$ with $S=B+D\neq0$ and set
+\[
+x=z_1+\tfrac{C}{S}z_2,\qquad y=Az_1+Sz_2 .
+\]
+Then $xy=Az_1^2+2Bz_1z_2+Cz_2^2$, and the Jacobian determinant at $0$ is $2D(0)\neq0$.
+With $t=(L\pi)_1-\tilde h(0,s)$ on the base one gets $t=xy$. \qed
+\end{document}
