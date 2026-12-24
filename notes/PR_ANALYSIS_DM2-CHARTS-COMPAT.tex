@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+\theoremstyle{remark}
+\newtheorem*{rmk}{Remark}
+
+\title{Notes for \texttt{PR\_ANALYSIS\_DM2-CHARTS-COMPAT}\\
+A chart that locally classifies every family is versal}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Statement}
+
+Let $g,n\in\mathbb N$ and let $P=(B,T,F,\dots)$ be a holomorphic chart
+(\texttt{CurvePatch g n} with \texttt{HolomorphicPatch P}) for stable $n$-marked curves of genus $g$.
+Suppose that for \emph{every} holomorphic family of stable curves $Q=(B_Q,T_Q,F_Q,\dots)$, every
+$b\in B$, $c\in B_Q$ and every isomorphism $e:(P.\mathrm{obj}\,b)^\circ\simeq(Q.\mathrm{obj}\,c)^\circ$
+of the marked curves over $b$ and $c$, there is a \emph{local classification}
+of $Q$ into $P$ centred at $(b,c,e)$ (\texttt{LocalClassification (P.toData hP) Q b c e}).
+Then $P$ is versal (\texttt{VersalPatch P}), i.e.\ it is compatible with every holomorphic chart $Q$:
+for all $b,c,e$ there are partial homeomorphisms $f:B\to B_Q$, $u:T\to T_Q$ with
+\[
+b\in\operatorname{src}f,\quad f(b)=c,\quad
+\operatorname{src}u=F^{-1}(\operatorname{src}f),\quad \operatorname{tgt}u=F_Q^{-1}(\operatorname{tgt}f),
+\]
+$f,f^{-1},u,u^{-1}$ holomorphic (of order $\omega$) on their sources/targets, and
+\[
+u\bigl(P.\mathrm{realise}\,b\,x\bigr)=Q.\mathrm{realise}\,c\,(e_\ast x)\quad(\forall x),
+\]
+and for every $a\in\operatorname{src}f$ there is an isomorphism $i:(P.\mathrm{obj}\,a)^\circ\simeq(Q.\mathrm{obj}\,f(a))^\circ$
+with $u(P.\mathrm{realise}\,a\,x)=Q.\mathrm{realise}\,(f(a))\,(i_\ast x)$ for all $x$
+(\texttt{CurvePatch.compatible}, \texttt{GromovBasis.lean:76}).
+
+Lean: \texttt{versalPatch\_of\_classification} in\\
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Compat/Basic.lean},
+target \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-COMPAT.lean}.
+
+\section*{1. Correspondence with the literature}
+
+\begin{itemize}
+\item \textbf{Pardon, \emph{Implicit Atlas}, Def.\ 9.2.1 (iv)} --- the definition of a \emph{versal} chart:
+every family of stable curves is, locally near each fibre, obtained from the universal family by a
+(classifying) map into the base of the chart, and the identification of the fibre is prescribed by the
+given isomorphism.  This is exactly the hypothesis \texttt{huniv} together with the definition
+\texttt{VersalPatch P := HolomorphicPatch P $\wedge$ $\forall$ Q, HolomorphicPatch Q $\to$ P.compatible Q}
+(\texttt{GeometricCurveAtlas.lean:33}); \texttt{CurvePatch.compatible} is the pull-back condition, with the
+prescribed central-fibre identification $e$ and the induced identisms $i$ of the neighbouring fibres.
+\item \textbf{Pardon, (B.1.3)} --- the Deligne--Mumford space is a complex orbifold whose orbifold charts
+are the charts $P$; the transition maps between two charts $P\to Q$ are biholomorphisms on the bases
+lifting to biholomorphisms of the total spaces over the same open set.  These transition maps are
+exactly the pair $(f,u)$ produced in \texttt{compatible}.
+\item \textbf{Deligne--Mumford 1969, \S1, Lem.\ (1.4)} --- the projection $F:T\to B$ of a family of
+stable curves is open; it is used in the sibling card \texttt{PR\_ANALYSIS\_DM2-CHARTS-COMPAT-PROJ-OPEN}
+(\texttt{proj\_isOpenMap}) and is available to us through \texttt{local\_inverse}.
+\item \textbf{Deligne--Mumford 1969, \S1, Prop.\ (1.5)} --- the classifying map of a family is
+unique up to the (finite) automorphism group of the central fibre; hence it is injective near the
+central point and, being holomorphic with invertible differential (Osgood), a local biholomorphism
+whose lift to the total spaces is a biholomorphism over the same open set.  This is the content of the
+sibling cards \texttt{-INJECTIVE} (\texttt{f\_injective\_near\_c}) and \texttt{-BIHOLO}
+(\texttt{local\_inverse}), which we reuse verbatim.
+\end{itemize}
+
+\section*{2. Proof}
+
+Fix $Q$, $b\in B$, $c\in B_Q$ and $e$; let $L=(U,f,u,\dots)$ be a local classification of $Q$ into $P$
+centred at $(b,c,e)$, so that
+\[
+f(c)=b,\qquad u\bigl(Q.\mathrm{realise}\,c\,(e_\ast x)\bigr)=P.\mathrm{realise}\,b\,x,
+\]
+$u$ is a morphism of families over $U$ (i.e.\ $F\circ u=f\circ F_Q$ on $F_Q^{-1}(U)$), and for each
+$a\in U$ there is an isomorphism $i_a:(Q.\mathrm{obj}\,a)^\circ\simeq(P.\mathrm{obj}\,f(a))^\circ$ with
+$u(Q.\mathrm{realise}\,a\,x)=P.\mathrm{realise}\,(f(a))\,((i_a)_\ast x)$.
+
+\begin{prop}[\texttt{local\_inverse}, card \texttt{-BIHOLO}]
+There are partial homeomorphisms $g:B_Q\to B$ and $\omega:T_Q\to T$ with
+$c\in\operatorname{src}g\subseteq U$, $g|_{\operatorname{src}g}=f|_{\operatorname{src}g}$,
+$\operatorname{src}\omega=F_Q^{-1}(\operatorname{src}g)$, $\operatorname{tgt}\omega=F^{-1}(\operatorname{tgt}g)$,
+$\omega=L.u$ on $\operatorname{src}\omega$, and $g,g^{-1},\omega,\omega^{-1}$ holomorphic of order $\omega$.
+\end{prop}
+
+\begin{lemma}[\texttt{compatible\_pt\_of\_classification}]
+With $g,\omega$ as above, the pair $(g^{-1},\omega^{-1})$ witnesses \texttt{P.compatible Q} at $(b,c,e)$.
+\end{lemma}
+
+\begin{proof}
+\textbf{Base point.} $g(c)=f(c)=b$, so $b=g(c)\in\operatorname{tgt}g=\operatorname{src}g^{-1}$ and
+$g^{-1}(b)=c$.
+
+\textbf{Sources and targets.} $\operatorname{src}\omega^{-1}=\operatorname{tgt}\omega=F^{-1}(\operatorname{tgt}g)
+=F^{-1}(\operatorname{src}g^{-1})$ and $\operatorname{tgt}\omega^{-1}=\operatorname{src}\omega
+=F_Q^{-1}(\operatorname{src}g)=F_Q^{-1}(\operatorname{tgt}g^{-1})$.
+
+\textbf{Holomorphy.} $g^{-1},\omega^{-1}$ are holomorphic on their sources by the proposition, and
+$(g^{-1})^{-1}=g$, $(\omega^{-1})^{-1}=\omega$ are holomorphic on theirs.
+
+\textbf{Central fibre.} Put $z=Q.\mathrm{realise}\,c\,(e_\ast x)$. Then $F_Q(z)=c\in\operatorname{src}g$,
+so $z\in\operatorname{src}\omega$ and $\omega(z)=u(z)=P.\mathrm{realise}\,b\,x$; hence
+$\omega^{-1}(P.\mathrm{realise}\,b\,x)=z$.
+
+\textbf{Neighbouring fibres.} Let $a\in\operatorname{src}g^{-1}=\operatorname{tgt}g$ and $a'=g^{-1}(a)\in U$, so
+$g(a')=a$. Take the isomorphism $i_{a'}$ supplied by the classification at $a'$ and put
+$i=i_{a'}^{-1}:(P.\mathrm{obj}\,a)^\circ\simeq(Q.\mathrm{obj}\,a')^\circ$. For $z=Q.\mathrm{realise}\,a'\,(i_\ast x)$
+we have $F_Q(z)=a'\in\operatorname{src}g$, so $z\in\operatorname{src}\omega$ and
+\[
+\omega(z)=u(z)=P.\mathrm{realise}\,(f(a'))\,((i_{a'})_\ast i_\ast x)=P.\mathrm{realise}\,a\,x,
+\]
+using $f(a')=g(a')=a$ and $i_\ast=(i_{a'}^{-1})_\ast$. Hence $\omega^{-1}(P.\mathrm{realise}\,a\,x)=z$.
+\end{proof}
+
+\begin{rmk}
+No hypothesis is weakened: the theorem takes the classification of \emph{every} family $Q$ into $P$
+at \emph{every} $(b,c,e)$ (which is the meaning of ``versal'' in Pardon's Def.\ 9.2.1 (iv)) and
+concludes the compatibility of $P$ with every holomorphic chart; the inversions
+$g\mapsto g^{-1}$, $\omega\mapsto\omega^{-1}$ are the only constructions, all analytic input being
+delegated to \texttt{local\_inverse}.
+\end{rmk}
+
+\section*{3. Lean structure}
+
+\begin{verbatim}
+theorem compatible_pt_of_classification (g n : ℕ) (P : CurvePatch g n)
+    (hP : HolomorphicPatch P) (Q : CurvePatch g n) (hQ : HolomorphicPatch Q)
+    (b : P.B) (c : Q.B) (e : MarkedCurve.Iso (P.obj b).val (Q.obj c).val)
+    (L : LocalClassification (P.toData hP) (Q.toData hQ) b c e) :
+    ∃ (f : PartialHomeomorph P.B Q.B) (u : PartialHomeomorph P.T Q.T), <body of compatible>
+
+theorem compatible_of_classification (g n : ℕ) (P : CurvePatch g n)
+    (hP : HolomorphicPatch P) (Q : CurvePatch g n) (hQ : HolomorphicPatch Q)
+    (hcls : ∀ (b : P.B) (c : Q.B) (e : MarkedCurve.Iso (P.obj b).val (Q.obj c).val),
+      Nonempty (LocalClassification (P.toData hP) (Q.toData hQ) b c e)) :
+    P.compatible Q
+
+theorem versalPatch_of_classification (g n : ℕ) (P : CurvePatch g n)
+    (hP : HolomorphicPatch P)
+    (huniv : ∀ (Q : CurveFamilyData g n) (b : P.B) (c : Q.B)
+      (e : MarkedCurve.Iso (P.obj b).val (Q.obj c).val),
+      Nonempty (LocalClassification (P.toData hP) Q b c e)) :
+    VersalPatch P
+\end{verbatim}
+\end{document}
