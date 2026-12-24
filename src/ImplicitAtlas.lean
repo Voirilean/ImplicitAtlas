@@ -279,6 +279,10 @@ import ImplicitAtlas.Impl.Full.GA.OrientationDescent.PullbackRegression
 import ImplicitAtlas.Impl.Full.GA.OrientationDescent.Sections
 import ImplicitAtlas.Impl.Full.GA.QuotientFootprints.Basic
 import ImplicitAtlas.Impl.Full.GA.RelativeVirtualOrientation.Transport
+import ImplicitAtlas.Impl.Full.GA.ReliefStalk.Basic
+import ImplicitAtlas.Impl.Full.GA.ReliefStalk.Chains
+import ImplicitAtlas.Impl.Full.GA.ReliefStalk.Model
+import ImplicitAtlas.Impl.Full.GA.ReliefStalk.Sheaf
 import ImplicitAtlas.Impl.Full.GA.Restriction.Boundary
 import ImplicitAtlas.Impl.Full.GA.Restriction.Subatlas
 import ImplicitAtlas.Impl.Full.GA.Restriction.Subset

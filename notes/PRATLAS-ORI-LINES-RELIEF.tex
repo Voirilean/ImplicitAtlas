@@ -1,0 +1,44 @@
+\section*{PRATLAS-ORI-LINES-RELIEF: the stalks of $o_{X^{\rm reg}}$ and relief cycles}
+
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, A.6.2--A.6.5 and A.6.7. Lean namespace
+\texttt{ImplicitAtlas.Full.GA.Impl.ReliefStalk}; the target is \texttt{stalkByRelief}.
+
+\paragraph{Setting.} $M$ is the regular locus of a chart, $B=\partial M$, $j\colon M\setminus B\to M$,
+$n=\dim M$ and $o_M=j_*o_{M\setminus B}$. A relative cycle of the cone over a set $N\subseteq M$ is a
+pair of chains $(a,b)$ with $a\in C_{n-1}(B)$, $\partial a$ carried by $B\setminus N$ and
+$\partial b+\iota_*a$ carried by $M\setminus N$.
+
+\paragraph{Chain level tools} (\texttt{Chains.lean}). Relative classes are represented by absolute
+chains; excision along an open embedding holds for compact sets; if $p_0,\dots,p_n$ is an affine
+basis of $E\cong\mathbb R^n$ with barycentric coordinates $\lambda_i$ and $c_i>0$, $\sum c_i\le1$,
+then the affine simplex $[p_0,\dots,p_n]$ freely generates
+$H_n(E,E\setminus\{\lambda_i\ge c_i\})$.
+
+\paragraph{Sections of $o_M$} (\texttt{Sheaf.lean}). A section over $U$ is a compatible family of
+classes in $H_n(M,M\setminus K)$, $K\subseteq U\setminus B$ compact (excision). Hence if an open
+$W\subseteq M$ meets $M\setminus B$ in an open affine simplex of a chart, a section over $W$ is freely
+determined by its value at any interior point of $W$ (\texttt{good\_of\_simplex}). A relative cycle
+$(a,b)$ over an open $N$ defines the section of $o_M$ over $N$ with value $[b]$ at every interior
+point. Given at a boundary point $z$ arbitrarily small such opens $W$ together with a cycle $(a,b)$
+generating all point values on $W$, the stalk $(o_M)_z$ is identified with $H_{n-1}(B,B\setminus z)$ by
+sending the section of $(a',b')$ to $[a']_z$ (\texttt{exists\_bdStalk}).
+
+\paragraph{The models} (\texttt{Model.lean}). At an interior point a Euclidean chart and a small
+simplex suffice. At a boundary point take a chart $M\supseteq\chi^{-1}\to H=[0,\infty)\times\mathbb R^m$,
+$n=m+1$, and the simplex $Q$ with one vertex $(h,y_0)$ and the face $\{0\}\times P$. Let
+$K=\{0\le w_1,\ \lambda_{i+1}(w)\ge\kappa\}\subset H$ be the truncated simplex ($\lambda_{i+1}$ the
+coordinates opposite the side faces). Then $b=Q$, $a=-P$ is a relative cycle, $[b]$ generates at the
+interior points and $[a]$ at the boundary points of the interior of $K$. Since $H\setminus K$ is star
+shaped about the apex together with the convexity of $H$, the cone operator gives
+$H_{m+1}(H,H\setminus K)=0$ (\texttt{half\_zero}). Consequently, for any relative cycle $(a',b')$ over
+$K$: write $[a']=r[a]$ in $H_m(B,B\setminus K\cap B)$, $a'-ra=\partial w+(\text{chain off }K)$; then
+$b'-rb+\iota w$ is a relative cycle of $(M,M\setminus K)$, hence a relative boundary. Therefore
+$[b']_y=r[b]_y$ and $[a']_w=r[a]_w$ with one and the same $r$. This is the compatibility of the
+interior and the boundary values of A.6.3, and no homotopy invariance of singular homology is needed.
+
+\paragraph{Conclusion} (\texttt{Basic.lean}). Interior stalks are $H_n(M,M\setminus x)$ by evaluation,
+boundary stalks $H_{n-1}(B,B\setminus x)$ as above (outward normal first: $[a]$ is the boundary part
+of the cone cycle). Every section is locally given by one relief cycle, and every relief cycle
+$(a,b)$ on a compact $K$ is a cycle of the cone over an open $N\supseteq K$ (chains have compact
+supports), so it defines a section near $K$.
