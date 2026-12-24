@@ -1,0 +1,41 @@
+\section*{PR\_ANALYSIS\_EL2-LC-R2-SCALE: scaling the logarithmic difference}
+\paragraph{Reference.}
+Pardon, arXiv:1309.2370v6, Appendix B.1, (B.1.7), the two-dimensional
+Sobolev embedding condition; Evans, \emph{Partial Differential Equations},
+Sections 2.2.1 and 5.6.3. This is the homogeneous second-order estimate
+for $1<p<2$, conjugate $q>2$.
+\paragraph{Locked result.}
+The target \texttt{verify\_PR\_ANALYSIS\_EL2\_LC\_R2\_SCALE}
+is proved by \texttt{LogPotential.logDifferenceBound}
+in the module \texttt{LocalChart/LogPotential/Scale.lean}. For every
+$2<q<\infty$, there is a positive $C$ depending only on $q$ such that
+\[
+k_{x,y}(z)=\log|x-z|-\log|y-z|\in L^q(\mathbb R^2),\qquad
+\|k_{x,y}\|_{L^q}\le C|x-y|^{2/q}.
+\]
+The actual kernel is the already published \texttt{UnitKernel.logDifference}
+(definition in the common LogPotential namespace).
+\paragraph{Proof.}
+For $x=y$ it is the zero function. For $x\ne y$, let $d=|x-y|>0$,
+$h=y-x$ and $u=d^{-1}h$, so $|u|=1$. First substitute $v=y-z$,
+a Lebesgue-measure-preserving translation composed with negation;
+the two norm reversals give $k_{x,y}(z)=k_{h,0}(v)$ exactly.
+Then substitute $v=dw$. Off the null set $\{0,u\}$,
+\[
+k_{h,0}(dw)=\log(d|u-w|)-\log(d|w|)=k_{u,0}(w).
+\]
+The measure map of scalar multiplication on the actual Euclidean plane
+is $d^{-2}\,dz$, as used in
+\texttt{logDifference\_power\_integral}. Therefore for the real
+exponent $Q=q.toReal$,
+\[
+\int |k_{x,y}|^{Q}=d^2\int |k_{u,0}|^Q.
+\]
+This identity is proved directly for the extended nonnegative Lebesgue integral,
+without any finiteness assumption or division by a potentially infinite value.
+Taking the positive $1/Q$ power in the actual \texttt{eLpNorm} formula proves
+the exact norm equality and, using UNIT's genuine \texttt{MemLp},
+finiteness of the original norm and thus genuine \texttt{MemLp}.
+The UNIT bound then gives the desired inequality after taking \texttt{toReal}.
+No pointwise equality at the singularities is claimed: the two excluded
+singletons have zero volume. No additional hypothesis is used.
