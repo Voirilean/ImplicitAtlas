@@ -1,0 +1,34 @@
+\section*{Ordinary \v{C}ech cochains under inverse image}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, Definition A.4.6(i)
+(arXiv:1309.2370v6, p.~120), identifies the complex of a cover of \(Y\)
+with coefficients in \(f_*F\) with that of its inverse-image cover with
+coefficients in \(F\). For a tuple \(t\) of indices of a cover \(V\), the
+identification uses
+\[
+ f^{-1}\Bigl(\bigcap_i V_{t(i)}\Bigr)
+   = \bigcap_i f^{-1}(V_{t(i)}).
+\]
+These two opens have the same carrier by definition in the Lean model.
+Thus the restriction defining \verb|pullbackCochain| at \(t\) is a
+restriction from an open to itself. The identity law for restrictions
+shows that the component is \(c(t)\).
+
+The inverse-image cover keeps the index type. Repeated indices therefore
+give zero by the same condition as before pullback. The permutation
+condition compares the same restrictions with the same signs on both
+sides. For the differential, deletion of an index gives the same face
+in either cover, and restriction for \(f_*F\) is restriction for \(F\)
+along the inverse-image inclusion. Consequently the summands of the
+two differentials agree, including their signs.
+
+A refinement \(g:W\to V\) gives a refinement of the inverse-image covers
+using the same index map, since \(W_b\subseteq V_{g(b)}\) implies
+\(f^{-1}W_b\subseteq f^{-1}V_{g(b)}\). Both composites in the refinement
+identity evaluate at \(t\) by restricting \(c(g\circ t)\) along the
+resulting inclusion of intersections.
+
+The locked target checks these three identities via
+\verb|pullbackCochain_alt|, \verb|pullbackCochain_d|, and
+\verb|pullbackCochain_refine| in \verb|OrdinaryCochainPullback.lean|.

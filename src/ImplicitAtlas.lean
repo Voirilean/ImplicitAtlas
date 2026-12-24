@@ -390,6 +390,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.MVTotal.Total
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Purity.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Restriction
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.OrdinaryCochainPullback
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.FootprintGeometry.Basic
