@@ -219,6 +219,10 @@ import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.FixedPoints
 import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Periodic
 import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Regression
 import ImplicitAtlas.Impl.Full.HF.ArnoldFlow.Uniqueness
+import ImplicitAtlas.Impl.Full.HF.ArnoldRankComparison.Actual
+import ImplicitAtlas.Impl.Full.HF.ArnoldRankComparison.Application
+import ImplicitAtlas.Impl.Full.HF.ArnoldRankComparison.Components
+import ImplicitAtlas.Impl.Full.HF.ArnoldRankComparison.Construction
 import ImplicitAtlas.Impl.Full.HF.AugmentedMFResolution.Basic
 import ImplicitAtlas.Impl.Full.HF.CappedOrbits.Recapping
 import ImplicitAtlas.Impl.Full.HF.ContinuationSimplex.Basic
@@ -577,6 +581,7 @@ import ImplicitAtlas.Specs.Full.HA.SheafInverseImage
 import ImplicitAtlas.Specs.Full.HA.SheafOperations
 import ImplicitAtlas.Specs.Full.HA.Sheafification
 import ImplicitAtlas.Specs.Full.HF.ArnoldFlow
+import ImplicitAtlas.Specs.Full.HF.ArnoldRankComparison
 import ImplicitAtlas.Specs.Full.HF.AugmentedMFResolution
 import ImplicitAtlas.Specs.Full.HF.BrokenTrajectories
 import ImplicitAtlas.Specs.Full.HF.CappedOrbits

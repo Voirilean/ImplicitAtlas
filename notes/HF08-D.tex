@@ -1,0 +1,52 @@
+\section*{HF08-D: Arnold rank comparison}
+Pardon, arXiv:1309.2370v6, Corollary 10.7.3 and Section 10.8
+(pp.~112--113), Lemmas 10.8.1--2. The algebraic argument is over
+the actual commutative nontrivial Novikov coefficient ring, not over
+a substituted field. A finite free homology quotient is projective;
+the quotient map from cycles admits a section, giving an injection
+into chains. In finite free coordinates the injection implies the
+rank inequality. The locked public rank and readout signatures are
+unchanged; the proof uses the previously verified HF07 quotient
+characterization, cycle section and injection rank bound.
+
+The implementation in \texttt{ArnoldRankComparison/Actual.lean}
+linearizes actual semilinear coordinates along the inverse ring
+equivalence and identifies the actual C3 and HF07 differential
+homology quotients. Periodic starting-point evaluation is identified
+with the contractible fixed points in the basepoint path component,
+and with all contractible fixed points on a connected manifold.
+Actual uniqueness of the flow gives the same fixed set for two
+flows of the same Hamiltonian. The cardinality and Betti sum
+equalities use the actual finite type and the MC04 degree range.
+
+\texttt{Application.lean} uses the cap ring with its original
+convolution operations, the sphere-to-cap ring equivalence and its
+nontriviality. The actual HF08-C chain and homology coordinates
+produce the locked readout for the same cap-ring differential
+module. The actual graded vertex and descended homology comparisons
+use the C3 quotient comparison. Ordinary-vertex transport gives the
+contractible fixed-point inequality at the specified Hamiltonian;
+regularity supplies finite fixed points. The global two-sided
+flow statement uses the actual periodic extension.
+
+\texttt{Construction.lean} explicitly records the connected
+geometric construction required by the paper: actual interpolation,
+ordinary and auxiliary families, Morse data and the small-Morse
+calculation statement of HF08-C. Given this construction, the
+connected Arnold conclusion and finite Betti data follow. It neither
+assumes a rank inequality nor postulates a replacement abstract
+Floer homology. The existence of the geometric MF construction is
+not established by this algebraic step.
+
+\texttt{Components.lean} records the finite decomposition into
+actual connected manifolds, the restricted symplectic form,
+Hamiltonian and flow, actual contractible fixed-point equivalence
+and singular homology comparison induced by component inclusions.
+The global result sums the connected inequalities and transports
+the finite-dimensional and high-degree vanishing homology data.
+The decomposition and induced geometric/homological comparison
+package is an explicit construction obligation, not a proof that
+these data have been built for every closed symplectic manifold.
+The resulting statement is conditional on the genuine construction;
+the formal algebra, transport and summation do not by themselves
+establish the unconditional geometric Arnold theorem.
