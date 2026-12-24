@@ -501,6 +501,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.Neighborhoods
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.OrdinaryCochainPullback
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.PartitionTuplePatches
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.PartitionTupleSections
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.SheafEquivalence
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.SupportedCochainPullback
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic
