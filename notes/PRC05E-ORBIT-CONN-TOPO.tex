@@ -1,0 +1,19 @@
+\section{连通开集挖去一点仍连通}
+设 $X$ 是 $T_1$ 空间，$Y\subseteq X$ 是连通开集，$p\in Y$，$D$ 是 $p$ 的开邻域，
+$D\setminus\{p\}\subseteq Y$ 且连通。则 $Y\setminus\{p\}$ 连通。
+
+\subsection*{证明}
+非空性由 $D\setminus\{p\}$ 非空得到。设开集 $U,V$ 覆盖 $Y\setminus\{p\}$，且
+$(Y\setminus\{p\})\cap U\cap V=\varnothing$。由 $D\setminus\{p\}$ 连通，不妨
+$(D\setminus\{p\})\cap U=\varnothing$。令
+$t=((Y\cap V)\setminus\{p\})\cup(D\cap Y)$，$w=(Y\cap U)\setminus\{p\}$。两者都是开集，
+覆盖 $Y$，且 $p\in Y\cap t$。若 $Y\cap w$ 非空，则 $Y$ 连通给出 $z\in Y\cap t\cap w$；
+$z$ 落在 $V$ 一支违反分离性，落在 $D$ 一支违反 $(D\setminus\{p\})\cap U=\varnothing$。
+故 $(Y\setminus\{p\})\cap U=\varnothing$。
+
+对应 Lean 声明：
+\texttt{ImplicitAtlas.Full.DM.Impl.HolomorphicFlowOrbit.ConnectedPuncture.PunctureTopology.isConnected\_diff\_singleton}。
+
+\subsection*{文献}
+标准点集拓扑的分离论证（J.~M.~Lee, \emph{Introduction to Topological Manifolds}, 第 2 版，
+第 4 章的连通性）。本卡未核对具体定理编号，证明为直接论证。

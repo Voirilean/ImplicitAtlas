@@ -364,6 +364,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRC02B"] },
     { module := voirileanMkName ["Targets", "PRC05E-CONTRACT"] },
     { module := voirileanMkName ["Targets", "PRC05E-ORBIT-CONN-PBALL"] },
+    { module := voirileanMkName ["Targets", "PRC05E-ORBIT-CONN-TOPO"] },
     { module := voirileanMkName ["Targets", "PRC05E-ORBIT-FIX"] },
     { module := voirileanMkName ["Targets", "PRC05E-ORBIT-GAMMA-EXP"] },
     { module := voirileanMkName ["Targets", "PRC05E-ORBIT-GAMMA-MINIMUM"] },
