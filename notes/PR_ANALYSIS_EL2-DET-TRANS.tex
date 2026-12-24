@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-DET-TRANS：整定向线的路径提升与搬运律}
+
+依据：Pardon, \emph{An algebraic approach to virtual fundamental cycles}, \S C.13.3, (C.13.19)--(C.13.22)。
+实现：\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/DeterminantFamily/Transport/Basic.lean}，
+定理 \texttt{transportAnalysis : ChartAnalysis $\to$ $\forall g$, $\exists h$, TransportLaws $h$ $g$}。
+
+\paragraph{实现说明。} 图卡以抽象数据 $(S,\kappa,\text{开嵌入})$ 参与全部论证，避免内核展开具体的行列式坐标。
+
+\paragraph{覆盖结构。}
+记 $\mathcal F$ 为 Fredholm 轨迹，$\mathcal O\to\mathcal F$ 为整定向线的全空间（拓扑由中心图卡生成）。
+\texttt{ChartAnalysis} 给出每个中心 $c$ 的开片 $U_c$ 与开嵌入 $U_c\times\mathbb Z\to\mathcal O$，
+其像为投影在 $U_c$ 上的原像，故得平凡化，投影是纤维 $\mathbb Z$ 的覆盖映射。
+
+\paragraph{提升引理。}
+所用 Mathlib 版本没有覆盖映射的路径提升，本卡自证三条：
+(a) 预连通集上、像落在一个平凡化底集内的连续提升，其纤维坐标为常数；
+(b) 路径提升：对 $[0,1]$ 取 Lebesgue 划分，逐段用平凡化延拓；
+(c) 参数族提升若在时刻 $0$ 连续则联合连续：管引理取参数邻域，再按划分归纳并用 (a)。
+
+\paragraph{搬运。}
+$T_p(v)$ 为从 $(a,v)$ 出发的唯一提升的终点。两提升逐点相加仍连续（图卡中纤维坐标线性），
+故 $T_p$ 可加；反向路径给逆，故 $T_p$ 是 $\mathbb Z$-线性同构。宇称在每个开片上常值，
+故沿路径不变。
+
+\paragraph{搬运律。}
+拼接：提升的拼接是拼接路径的提升。同伦不变：(c) 给出同伦的联合提升，终点映射提升常值路径，
+由提升唯一性为常数。单一图卡：常纤维坐标给出提升。紧扰动比较：
+$(s,t)\mapsto (1-s)p(t)+s\,\ell(t)$（$\ell$ 为直线）与 $p(t)$ 相差紧算子，由 \texttt{CompactAnalysis}
+仍为 Fredholm，是相对端点的同伦。
+\end{document}
