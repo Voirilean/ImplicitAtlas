@@ -1,0 +1,196 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amscd}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+
+\title{Pardon, Lemma A.1.10: filtered colimits and sections over a filtered intersection}
+\author{Voirilean card PR\_HA\_IMAGES\_FILTERED (implicit-atlas)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+
+This note accompanies the Lean module
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.FilteredIntersection},
+which proves Pardon's Lemma A.1.10 (comparison of the filtered colimit with the sections
+over a filtered intersection) for compact module diagrams.  Under the hypothesis
+(Sh$_{K3}$) --- for every compact $K\subset X$ the counit $\alpha_K:\pi_K\to G(K)$ is an
+isomorphism --- the canonical comparison from the filtered colimit over the compact
+members of a filtered family $\mathcal A$ to the sections of $G$ over the filtered
+intersection $K_\cap=\bigcap_{K\in\mathcal A}K$ is an isomorphism.  This is exactly the
+target statement \texttt{FilteredIntersectionStatement} of the card.
+
+\section{Setup}
+
+Let $R$ be a commutative ring, $X$ a locally compact Hausdorff space and $G$ a compact
+module diagram on $X$ (\texttt{ModuleDiagram}).  For a compact $K\subset X$ write
+$\alpha_K:\pi_K\to G(K)$ for the counit (\texttt{alphaCounitAt}) and
+$\alpha^{U}:\pi_K(U)\to G(U)$ (\texttt{alphaToOpen}, \texttt{aroundι}) for the induced map
+on open neighbourhoods $U\supset K$.  Fix a filtered family
+$\mathcal A$ of compact subsets of $X$ (\texttt{CompactInside.family} with
+\texttt{filtered}); its filtered intersection is
+\[
+  K_\cap \;=\; \texttt{meetCompact }\mathcal A \;=\; \bigcap_{K\in\mathcal A}K ,
+\]
+a compact set, and $\texttt{meetCompact\_le}:\ K_\cap\subseteq K$ for every $K\in\mathcal A$.
+
+For $K\subseteq K'$ compact let $G(K\subseteq K')$ (\texttt{ModuleDiagram.res}) be the
+restriction map; by \texttt{res\_id} and \texttt{res\_comp} these maps organise the values
+$G(K)$ into a diagram \texttt{filteredDiagram} indexed by the members of $\mathcal A$.
+Two cocones over it play a role:
+\[
+  \lambda_K \;:=\; G(K_\cap\subseteq K)\ :\ G(K)\longrightarrow G(K_\cap)
+  \qquad(\texttt{filteredCocone}),
+\]
+and the universal colimit cocone $\gamma_K:G(K)\to L:=\operatorname*{colim}_{K\in\mathcal A}G(K)$.
+The \emph{comparison} is
+$\texttt{filteredComparison}:=\operatorname{colimit.desc}(\lambda)\ :\ L\to G(K_\cap)$,
+the unique map with $\gamma_K\mathbin{\gg}\texttt{filteredComparison}=\lambda_K$ for all
+$K$ (\texttt{filteredComparison\_ι}).
+
+\section{The induced leg}
+
+Fix a cocone $c$ over \texttt{filteredDiagram} with vertex $c.pt$.  For an open
+neighbourhood $U$ of $K_\cap$ we want to define a map $\pi_K(U)\to c.pt$ that is
+independent of all choices.
+
+\begin{lemma}[existence of a member inside $U$]
+For every open $U\supset K_\cap$ there is a member $K_U\in\mathcal A$ with
+$K_U\subseteq U$.
+\end{lemma}
+
+\begin{proof}
+$X$ is locally compact Hausdorff, hence $K_\cap$ is compact.  Pick any member $K_0$.  The
+sets $U$ and $\{X\setminus K : K\in\mathcal A\}$ cover $X$, hence cover the compact $K_0$;
+by a finite subcover there are $K_1,\dots,K_n\in\mathcal A$ with
+$K_0\subseteq U\cup\bigcup_i(X\setminus K_i)$.  By filteredness there is a member
+$K_U\subseteq K_0\cap K_1\cap\dots\cap K_n$, and then $K_U\subseteq U$.
+(\texttt{exists\_mem\_subset\_of\_subset\_meetCompact}, \texttt{chooseMember},
+\texttt{chooseMember\_subset}.)
+\end{proof}
+
+The \emph{induced leg} of $c$ on $U$ is
+\[
+  \texttt{inducedLeg}\;c\;\langle U\rangle
+  \;:=\; \texttt{inside}\pi\;G\;U\;K_U \;\gg\; c.\iota\;K_U
+  \;:\ \pi_{K_\cap}(U)\longrightarrow c.pt ,
+\]
+where $\texttt{inside}\pi\;G\;U\;K := \alpha^{U}\gg\alpha_K^{-1} : \pi_K(U)\to G(K)$ is the
+map induced by (Sh$_{K3}$) on a neighbourhood $U\supset K$, and
+$c.\iota\;K_U=\lambda^{c}_{K_U}:G(K_U)\to c.pt$ is the leg of the cocone.  The map
+$\texttt{inside}\pi$ is the $\pi$-level restriction of the isomorphism $\alpha_K$: it
+satisfies $\texttt{inside}\pi\;G\;U\;K \gg G(K\subseteq K') = \texttt{inside}\pi\;G\;U\;K'$
+whenever $K'\subseteq K\subseteq U$ (\texttt{inside}\pi\_\texttt{res}).
+
+\begin{lemma}[independence of the member]\label{lem:indep}
+Let $K,K'\in\mathcal A$ and $U$ open with $K\subseteq U$ and $K'\subseteq U$.
+Then $\texttt{inside}\pi\;G\;U\;K\gg c.\iota\;K=\texttt{inside}\pi\;G\;U\;K'\gg c.\iota\;K'$.
+\end{lemma}
+
+\begin{proof}
+By filteredness choose $K''\in\mathcal A$ with $K''\subseteq K\cap K'$.  Since
+$c$ is a cocone, $G(K\subseteq K'')\gg c.\iota\;K''=c.\iota\;K$ and similarly for $K'$.
+Hence both sides equal $\texttt{inside}\pi\;G\;U\;K''\gg c.\iota\;K''$ after
+restricting to $K''$ via \texttt{inside}\pi\_\texttt{res} and
+\texttt{ModuleDiagram.res\_comp}.  (\texttt{filtered\_leg\_indep}.)
+\end{proof}
+
+\begin{lemma}\label{lem:cocone}
+The induced legs form a cocone over the diagram of open neighbourhoods of $K_\cap$
+(\texttt{openAroundDiagram}): for $V\subseteq U$ the square
+\[
+  \begin{CD}
+    \pi_{K_\cap}(U) @>\texttt{inducedLeg}\;c\;U>> c.pt\\
+    @V\texttt{res}VV @|=\\
+    \pi_{K_\cap}(V) @>\texttt{inducedLeg}\;c\;V>> c.pt
+  \end{CD}
+\]
+commutes (\texttt{inducedCocone}, using \texttt{inducedLeg\_res}).
+\end{lemma}
+
+\section{Descend to the colimit}
+
+By Lemma~\ref{lem:cocone} and \texttt{around\_ext} (two maps out of $c.pt$ coincide as
+soon as they coincide after composition with all $\texttt{around}\iota$), the induced leg
+descends to the colimit: for every cocone $c$ there is a map
+\[
+  \texttt{filteredDesc}\;c\ :\ G(K_\cap)\longrightarrow c.pt
+\]
+characterised by $\texttt{inside}\pi\;G\;U\;K_\cap\gg\texttt{filteredDesc}\;c
+=\texttt{inducedLeg}\;c\;\langle U\rangle$ for all $U\supset K_\cap$
+(\texttt{inducedLeg\_eq}, after cancelling the isomorphism $\alpha_{K_\cap}$ with
+\texttt{iso\_cancel\_left}).  In Lean, $\texttt{filteredDesc}\;c$ is defined as
+$\operatorname{colimit.desc}(c)$, and \texttt{filteredDesc\_eq} records that it is the
+composite of $\alpha_{K_\cap}$ with the counit of the colimit.
+
+\begin{theorem}[Pardon, Lemma A.1.10, first half]\label{thm:colim}
+Assume (Sh$_{K3}$) (\texttt{shKThree}).  Then $\lambda:\ G(K)\to G(K_\cap)$ is a colimiting
+cocone (\texttt{isColimit\_filteredCocone}).
+\end{theorem}
+
+\begin{proof}
+Factorisation: for a cocone $c$ take $m:=\texttt{filteredDesc}\;c$; we need
+$G(K\subseteq K_\cap)\gg m=c.\iota\;K$ for every member $K$.  Cancel the isomorphism
+$\alpha_K$ on the left (\texttt{iso\_cancel\_left}) and use \texttt{around\_ext}: it
+suffices to show equality after precomposition with
+$\texttt{around}\iota\;U\;K$ for every open $U\supset K$.  By
+$\texttt{around}\iota\gg\alpha_K=\texttt{inside}\pi$ (\texttt{around}\iota\_\texttt{alphaCounitAt})
+the left hand side becomes
+$\texttt{inside}\pi\;U\;K\gg G(K\subseteq K_\cap)\gg m
+=\texttt{inside}\pi\;U\;K_\cap\gg m$ by \texttt{inside}\pi\_\texttt{res}, which is the
+induced leg on $U$ by definition; and the right hand side
+$\texttt{around}\iota\;U\;K\gg c.\iota\;K$ is the induced leg computed with the member
+$K$ itself, so the two agree by Lemma~\ref{lem:indep}.
+
+Uniqueness: let $m:G(K_\cap)\to c.pt$ be any morphism of cocones
+$\lambda\to c$.  Cancel $\alpha_{K_\cap}$ and use \texttt{around\_ext}: for
+$U\supset K_\cap$ with member $K_U\subseteq U$ we have
+$\texttt{around}\iota\;U\;K_\cap\gg m
+=\texttt{around}\iota\;U\;K_U\gg G(K_U\subseteq K_\cap)\gg m
+=\texttt{around}\iota\;U\;K_U\gg c.\iota\;K_U$ by the hypothesis on $m$,
+which is $\texttt{inducedLeg}\;c\;\langle U\rangle$; conclude by
+$\texttt{inducedLeg\_eq}'$.
+\end{proof}
+
+\section{The comparison is an isomorphism}
+
+\begin{theorem}[Pardon, Lemma A.1.10, second half]\label{thm:iso}
+Assume (Sh$_{K3}$).  Then $\texttt{filteredComparison}:L\to G(K_\cap)$ is an isomorphism
+(\texttt{isIso\_filteredComparison}), hence \texttt{FilteredIntersectionStatement} holds
+(\texttt{filtered\_sections}).
+\end{theorem}
+
+\begin{proof}
+Let $h$ be the colimiting structure from Theorem~\ref{thm:colim} and let
+$g:=h.\texttt{desc}(\gamma)\ :\ G(K_\cap)\to L$ be the factorisation of the universal
+cocone through $\lambda$.  By \texttt{colimit.hom\_ext} (a map out of $L$ is determined by
+its precomposites with the legs $\gamma_K$) and $\gamma_K\gg\texttt{filteredComparison}
+=\lambda_K$, the composite $g\gg\texttt{filteredComparison}$ is the identity on $L$
+because $\gamma_K\gg g\gg\texttt{filteredComparison}=\lambda_K\gg\texttt{filteredComparison}
+=\gamma_K$.  The composite $\texttt{filteredComparison}\gg g$ is a morphism of cocones
+$\lambda\to\lambda$, hence the identity by the uniqueness part of
+Theorem~\ref{thm:colim} (\texttt{IsColimit.uniq}).  Thus $\texttt{filteredComparison}$ is
+an isomorphism (\texttt{Iso.mk}, \texttt{Iso.isIso\_hom}).
+\end{proof}
+
+\section*{Lean dependencies}
+
+From \texttt{ImplicitAtlas.Specs.Full.HA.OpenCechSupports}:
+\texttt{KSet}, \texttt{meetCompact}, \texttt{meetCompact\_le}, \texttt{shKThree},
+\texttt{alphaCounitAt}, \texttt{alphaToOpen}, \texttt{around}\iota,
+\texttt{around}\iota\_\texttt{alphaCounitAt}, \texttt{inside}\pi,
+\texttt{inside}\pi\_\texttt{res}, \texttt{around\_ext}, \texttt{openAroundDiagram},
+\texttt{filteredDiagram}, \texttt{filteredCocone}, \texttt{filteredComparison},
+\texttt{filteredComparison\_ι}, \texttt{FilteredIntersectionStatement}.  From Mathlib:
+\texttt{IsColimit}, \texttt{colimit.desc}, \texttt{colimit.hom\_ext},
+\texttt{IsColimit.fac}, \texttt{IsColimit.uniq}, \texttt{Iso.mk}, \texttt{Iso.isIso\_hom},
+\texttt{Category.assoc}, \texttt{inv\_comp\_cancel}, \texttt{IsCompact.elim\_finite\_subcover}.
+
+\end{document}
