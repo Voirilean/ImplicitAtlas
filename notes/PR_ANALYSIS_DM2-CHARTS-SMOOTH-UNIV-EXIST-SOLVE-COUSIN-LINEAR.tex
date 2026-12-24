@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+
+\section*{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV-EXIST-SOLVE-COUSIN-LINEAR}
+
+目标 \texttt{Targets.verify\_univ\_cousin\_linear}，实现
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Smooth.Universality.linear\_cousin}
+（目录 \texttt{.../Universality/Cousin/Linear/}，文件 \texttt{Setup}、\texttt{Unique}、\texttt{Basic}）。
+
+\subsection*{记号}
+中心纤维由乘积图 $\psi_i(\cdot,b)$（半径 $r\in[3/4,1)$ 的圆盘，半径 $1/2$ 的圆盘已覆盖）覆盖。
+$O_{ij}$ 是重叠，$G_{ij}=\varphi_j\circ\psi_i(\cdot,b)$，
+$\mathrm{KS}_{ij}(v)(z)=D_s\,\varphi_j\psi_i(z,s)|_{s=b}\,v/G_{ij}'(z)$，
+$(\delta w)_{ij}(z)=w_j(G_{ij}z)/G_{ij}'(z)-w_i(z)$。
+
+\subsection*{链式法则（\texttt{Setup}）}
+记 $T_i(z)=D\Psi_i(z,s_0)$，$\Psi_i(z,s)=\psi_i(z,\chi_b^{-1}s)$。在重叠上
+$\Psi_i=\Psi_j\circ(\Phi_{ij},\mathrm{pr}_2)$，故
+\[
+T_i(z)(u,v)=T_j(G_{ij}z)\bigl(G_{ij}'(z)\,(u+\mathrm{KS}_{ij}v(z)),\,v\bigr),
+\]
+并且 $\mathrm{KS}_{ik}=\mathrm{KS}_{ij}+\mathrm{KS}_{jk}\circ G_{ij}/G_{ij}'$。
+
+\subsection*{唯一性（\texttt{Unique}）}
+若 $\mathrm{KS}\,v+\delta w=0$，则 $\xi=T_i(z)(-w_i(z),v)$ 与图的选取无关，是沿中心纤维的
+全纯提升，且在标记点处等于标记截面的导数（因 $w_i(0)=0$）。由 \texttt{KSInjective} 得
+$v=0$。于是 $w$ 是在标记点处为零的全纯向量场，由无节点稳定曲线上的
+\texttt{Uniq.field\_eq\_zero} 得 $w=0$（Deligne--Mumford 1969，引理 1.4）。
+
+\subsection*{满射性（\texttt{Basic}）}
+坐标上闭链 $\theta_{ij}(z)\partial_z$ 是法化曲线上的向量场上闭链，并自动在标记点处为零
+（因为标记点只落在一个图里，而 $\theta_{ii}=0$）。给定的 $H^1$ 描述说明：模去上边缘后，
+坐标上闭链空间由 $3g-3+n$ 个类张成。由唯一性，$v\mapsto[\mathrm{KS}\,v]$ 是
+$\mathbb C^{3g-3+n}$ 到该商空间的单射，故为满射，从而 $\theta=\mathrm{KS}\,v+\delta w$。
+亏格条件 $\dim H^0(K_N)=g$ 由 $\mathrm{rank}\,H^1=2\dim H^0(K_N)$ 与 \texttt{genus\_eq} 得到。
+
+\subsection*{一致估计}
+解是有界的：任一 $z\in D_r$ 有某个 $j$ 使 $G_{ij}z\in\overline{D_{1/2}}$，而
+$w_i=\mathrm{KS}_{ij}v+w_j\circ G_{ij}/G_{ij}'-\theta_{ij}$ 右端在相应紧集上有界。
+考虑有界全纯数据的 Banach 空间 $X=\{(v,w)\}$ 与有界全纯上闭链空间 $Y=\{\theta\}$。
+解算子 $Y\to X$ 由唯一性是线性的，且逐点取极限说明其图像闭，故由闭图像定理连续，
+得到常数 $C$。
+
+\subsection*{文献}
+J. Pardon, arXiv:1309.2370，\S9.2 与附录 B.1.3；P. Deligne, D. Mumford,
+\emph{The irreducibility of the space of curves of given genus}, 1969, \S1；
+Arbarello--Cornalba--Griffiths, \emph{Geometry of Algebraic Curves II}, Ch.~XI。
+
+\end{document}
