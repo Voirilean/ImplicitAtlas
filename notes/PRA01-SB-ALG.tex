@@ -1,0 +1,28 @@
+\section*{PRA01-SB-ALG: algebraic facts about local Sobolev norms and Sobolev sections}
+
+Source: Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, Appendix B.1 (B.1.6) and B.4.  Lean namespace
+\texttt{ImplicitAtlas.Full.EL.Impl.SobolevSectionsBanach.Algebra}.
+
+\paragraph{Restriction.}  Let $V \subseteq U$.  A test function on $V$ is a test function on $U$,
+and it vanishes together with its derivative outside $V$, so $\int_V$ and $\int_U$ of the two
+integrands in the weak derivative identity agree.  Hence a weak jet on $U$ is a weak jet on $V$
+(\texttt{isChartSobolevVec\_restrict}).  Since $L^p$ integrals are monotone in the domain, the
+infimum defining the norm does not increase (\texttt{chartSobolevNorm\_restrict},
+\texttt{chartSobolevNormVec\_restrict}).  For $p = 0$ and $p = \infty$ one has
+$p.\mathrm{toReal} = 0$ and both norms equal $1$, so no assumption on $p$ is needed.
+
+\paragraph{The chart norm.}  For open $U$ and $1 < p < \infty$ the norm of $f$ is the $\ell^p$ norm
+of the $L^p$ norms of the components of any jet of $f$ (uniqueness of weak derivatives,
+\texttt{weakJetNormAgreement\_ae}).  Sums and real multiples of jets are jets, and Minkowski's
+inequality and homogeneity for jets give \texttt{chartNorm\_add\_le} and \texttt{chartNorm\_smul};
+the zero jet gives \texttt{chartNorm\_zero}.  If the norm of $f$ vanishes then the $(0,0)$
+component of a jet vanishes in $L^p(U)$, and that component equals $f$ almost everywhere;
+conversely the norm depends only on the almost everywhere class (\texttt{chartNorm\_eq\_zero\_iff}).
+
+\paragraph{Sections.}  Compatibility on chart overlaps is linear because the transition is given
+by a matrix, and membership in $W^{k,p}$ of each core is closed under the operations by the jet
+statements above (the cores are open).  The norm of a section is the finite sum of the chart norms
+on the cores, so the triangle inequality and homogeneity follow term by term
+(\texttt{sectionAlgebraFacts}).  Completeness and definiteness on the chart targets are not part
+of this card.
