@@ -1,0 +1,23 @@
+\section*{PRC05E-ORBIT-FIX：全纯 $\mathbb C$-流的固定点集有限}
+
+\textbf{引理（局部二分）。} 设 $K$ 为黎曼面，$f:K\to K$ 全纯，$f(p)=p$。则或者 $f$ 在 $p$ 的某邻域上等于恒等，
+或者 $p$ 的某个去心邻域中没有 $f$ 的固定点。
+
+\emph{证明。} 在 $p$ 处的坐标卡 $e$ 中令 $g=e\circ f\circ e^{-1}$，它在 $e(p)$ 的邻域上全纯，故 $g-\mathrm{id}$ 在
+$e(p)$ 处解析。解析函数的零点要么充满一个邻域，要么在去心邻域内不出现；经坐标卡拉回即得结论。
+
+\textbf{定理。} 紧连通黎曼面上非恒等的全纯自映射只有有限多个固定点。
+
+\emph{证明。} 令 $U=\{x: f=\mathrm{id}\text{ 于 }x\text{ 附近}\}$。$U$ 是开集。若 $x\in\overline U$，则 $f(x)=x$
+（固定点集闭），由引理，若 $x\notin U$ 则 $x$ 附近除 $x$ 外无固定点，与 $x\in\overline U$ 矛盾；故 $U$ 闭。
+连通性给出 $U=\emptyset$ 或 $K$，后者意味着 $f=\mathrm{id}$，故 $U=\emptyset$。于是每个固定点都是孤立的；
+固定点集是紧空间中的离散闭集，因而有限。
+
+\textbf{推论。} 全纯 $\mathbb C$-流 $\Phi$ 若非平凡，取 $t$ 使 $\Phi_t\neq\mathrm{id}$，则流的固定点集包含于
+$\mathrm{Fix}(\Phi_t)$，故有限。证明只用到每个时刻映射 $\Phi_t$ 的全纯性。
+
+\textbf{文献。} 黎曼面恒等定理：O. Forster, \emph{Lectures on Riemann Surfaces}, GTM 81, Springer, 1981,
+Theorem 1.11。
+
+\textbf{Lean。} \texttt{eventually\_eq\_or\_eventually\_ne\_of\_fixed}、\texttt{fixedPoints\_finite\_of\_ne\_id}、
+\texttt{fixedSet\_finite}。

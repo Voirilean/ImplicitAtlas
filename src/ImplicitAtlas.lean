@@ -31,6 +31,7 @@ import ImplicitAtlas.Impl.Full.DM.ElementaryContraction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetReduction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetStabilize.Basic
 import ImplicitAtlas.Impl.Full.DM.GromovBasis.Basic
+import ImplicitAtlas.Impl.Full.DM.HolomorphicFlowOrbit.FixedFinite.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannDegreeOne.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Homology
