@@ -1,0 +1,27 @@
+\section*{PR\_ANALYSIS\_EL2-ASY-SPEC-SYMP: the linearised Hamiltonian flow is symplectic}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles}, C.11.1 (p.~188):
+the connection $L_{X_H}$ induced by the Hamiltonian flow is symplectic.  Claim: for an orbit frame
+$G$ with germ of flow $\phi_t$ from $x_0=\gamma(0)$,
+\[
+ \omega_{\gamma(t)}(d\phi_t X, d\phi_t Y)=\omega_{x_0}(X,Y),
+\]
+and $d\phi_t(\mathrm{frame}_0 v)=\mathrm{frame}_t(P_t v)$ with $P_t$ the transport.
+
+\paragraph{Chart computation (\texttt{form\_lie}).}
+Let $\Omega$ be the chart form, $h_t = H_t\circ\psi$ and $Z_t$ the chart Hamiltonian field,
+$\Omega(Z_t,\cdot)=dh_t$.  Differentiating in the direction $a$ gives
+$\Omega(DZ\,a,b) + (D\Omega\,a)(Z,b) = D^2h(a,b)$.  Using this for $(a,b)$ and $(b,a)$, the symmetry of
+$D^2h$, the skewness of $\Omega$ and $d\Omega=0$ one gets
+$(D\Omega\,Z)(a,b)+\Omega(DZ\,a,b)+\Omega(a,DZ\,b)=0$.
+
+\paragraph{Along the flow (\texttt{transportSymplectic}).}
+In the chart at $\gamma(s)$ set $g(t,y)=e(\phi_t(e_0^{-1}y))$, smooth on an open set around
+$(s,y_0)$.  Then $\partial_t g = Z_t\circ g$ (the flow ODE), and by the symmetry of second
+derivatives $A(t)=D_yg(t,y_0)$ solves $A' = DZ_t(g(t,y_0))\,A$.  Hence
+$\frac{d}{dt}\Omega_{g}(Au,Av)$ is exactly the left side of \texttt{form\_lie} and vanishes.  The
+function $t\mapsto\omega_{\gamma(t)}(\mathrm{frame}_t P_tu,\mathrm{frame}_t P_tv)$ therefore has
+derivative $0$ everywhere, so it is constant, and $P_0=\mathrm{id}$.
+
+No hypothesis on the pullback is assumed.  The bijectivity hypothesis of the target is only used to
+obtain $P_0=\mathrm{id}$ through \texttt{geometryCoefficients}.
