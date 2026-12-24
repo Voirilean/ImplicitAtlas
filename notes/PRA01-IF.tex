@@ -1,0 +1,31 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\title{The moving transverse intersection point (card \texttt{PRA01-IF})}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent Source: Pardon, arXiv:1309.2370, \S B.1: the transversality condition of B.1.5 and the
+sentence after (B.1.7), ``$x_i$ is $C^\ell$ as a function of $u\in C^\ell$ (by the implicit
+function theorem)''.
+
+\begin{theorem}[\texttt{parametricImplicitIntersection}]
+Lean: \texttt{ImplicitAtlas/Impl/Full/EL/MovingIntersectionIFT/Basic.lean}.  Let $W$ be a Banach
+space, $u:W\times\mathbb R^2\to\mathbb R^\iota$ of class $C^{r}$ at $(w,z)$, $r=\max(1,\ell)$,
+and let $u(w,\cdot)$ meet the codimension-two submanifold $D$ transversally at $z$.  Then for
+every open $V\ni z$ there are an open $\Omega\ni w$ and $x:\Omega\to V$ of class $C^\ell$ with
+$x(w)=z$, $u(b,x(b))\in D$, transversality at $x(b)$, local uniqueness of $x(b)$ in an open
+$V'\ni z$, and uniqueness of the germ among functions continuous at $w$.
+\end{theorem}
+
+\begin{proof}
+Choose a local defining submersion $g:N\to\mathbb R^2$ of $D$ near $u(w,z)$ and put
+$F(b,y)=g(u(b,y))$.  By \texttt{definingSubmersionTangent} the true tangent space of $D$ at any
+$a\in D\cap N$ is $\ker dg(a)$, so transversality at a point of $D\cap N$ is equivalent to
+surjectivity of $d_yF=dg\circ d_yu$.  Apply \texttt{parametricLocalZero} to $F$ on a product
+neighbourhood on which $u$ is $C^r$ with values in $N$.  The zero $x(b)$ lies in $D$, the
+surjectivity of $d_yF$ gives transversality back, and uniqueness of zeros gives both uniqueness
+statements.
+\end{proof}
+\end{document}
