@@ -1,0 +1,20 @@
+\section*{PR\_ANALYSIS\_EL2-ASY-SPEC-SELF-COEFF: coefficients of the framed asymptotic operator}
+
+Reference: Pardon, C.11.1 (p.~188). Let $G$ be an orbit frame of a periodic orbit $\gamma$ with
+bijective framed linearized flow $P(t)$ (\texttt{G.transport}), let
+$C(t)=\Phi_t^{-1}J_{\gamma(t)}\Phi_t$ where $\Phi_t$ is the frame, and let $K=P'P^{-1}$.
+
+\textbf{Statement} (\texttt{adjointCoefficients}). $C$ is smooth and $1$-periodic, $K$ is
+continuous, $C^2=-1$, $\langle Cx,y\rangle=-\langle x,Cy\rangle$, and
+\[
+  \langle K x, C y\rangle = -\langle x, C' y + C K y\rangle .
+\]
+No hypothesis is added to the target.
+
+\textbf{Proof.} Smoothness of $C$ and $P$ and periodicity of $C$ are
+\texttt{geometryCoefficients}. Each $P(t)$ is invertible, so $t\mapsto P(t)^{-1}$ is continuous
+and hence so is $K$. $C^2=-1$ follows from $J^2=-1$. By the metric identity of the frame and
+$J^2=-1$, $\omega(\Phi_t a,\Phi_t b)=-\langle a,C(t)b\rangle$; skewness of $C$ follows from
+skewness of $\omega$ and symmetry of the inner product. By \texttt{transportSymplectic} the
+function $t\mapsto\langle P(t)v,C(t)P(t)w\rangle$ is constant. Differentiating it and putting
+$v=P(t)^{-1}x$, $w=P(t)^{-1}y$ gives the last identity.
