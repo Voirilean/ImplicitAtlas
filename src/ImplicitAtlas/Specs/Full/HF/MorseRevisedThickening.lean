@@ -366,24 +366,25 @@ def RevisedThickenedData.markedGraph {J : Finset (FloerThickeningIndex U σ γm 
 
 
 open Classical in
-/-- The same simultaneous graph as in A, now with the contracted
-fibre maps of B. On every actual labelled block use φ_α, including
-its constant value on a contracted branch; outside the block the
-label is absent. This preserves joint information on overlaps. -/
-def RevisedThickenedData.jointMarkedGraph
-    {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
-    (d : RevisedThickenedData J k) :
-    Set (JointMarkedSpace J) :=
-  closure {y | ∃ q : d.traj.tree.Preimage,
-    q.2 ∈ AN.cylinderDomain d.traj.tree.main d.traj.tree.negEnd d.traj.tree.posEnd
-      (d.traj.tree.pieceOf q.1) q.1 ∧
-    y = ((d.traj.building.value q,
+/-- Same pointwise joint readout as A, with stabilized fibre coordinates
+on the actual selected blocks including contracted branches. -/
+def RevisedThickenedData.jointReadout {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
+    (d : RevisedThickenedData J k) (q : d.traj.tree.Preimage) : JointMarkedSpace J :=
+  ((d.traj.building.value q,
       (d.traj.tree.cylinder (d.traj.tree.pieceOf q.1) q.1 q.2).1,
       d.traj.line.line (d.traj.tree.pieceOf q.1)
         (d.traj.tree.cylinder (d.traj.tree.pieceOf q.1) q.1 q.2).2),
       fun i => let α := jointLabel J i
         if h : q.1 ∈ d.branches α then
-        Sum.inr ((d.ident α).point ⟨q,h⟩) else Sum.inl ())}
+        Sum.inr ((d.ident α).point ⟨q,h⟩) else Sum.inl ())
+
+/-- Simultaneous observation graph. -/
+def RevisedThickenedData.jointMarkedGraph
+    {J : Finset (FloerThickeningIndex U σ γm γp)} {k : ℕ}
+    (d : RevisedThickenedData J k) : Set (JointMarkedSpace J) :=
+  closure {y | ∃ q : d.traj.tree.Preimage,
+    q.2 ∈ AN.cylinderDomain d.traj.tree.main d.traj.tree.negEnd d.traj.tree.posEnd
+      (d.traj.tree.pieceOf q.1) q.1 ∧ y = d.jointReadout q}
 
 /-- B uses literally the same ambient metrics as A, now applied to the
 revised marked graphs. The former independent metric could not express
@@ -414,12 +415,45 @@ def revisedThickenedBall (md : RevisedMetricData J) (a : StableRevisedThickened 
     md.old.baseDist α.1.datum.core.r ((a.1.2.ident α).base) ((b.1.2.ident α).base) < ε ∧
     md.old.coeffNorm α (a.1.2.coeff α - b.1.2.coeff α) < ε}
 
+/-- The shared auxiliary universal domain records the *uncontracted*
+whole curve, even when some partial labelled fibres contract components. -/
+def RevisedThickenedData.wholeJointGraph {k r : ℕ} (md : RevisedMetricData J)
+    (d : RevisedThickenedData J k) (L : FloerAuxMarks d.traj.tree r) :
+    Set (JointMarkedSpace J × DM.PointedClasses 0 (2+r)) :=
+  L.graph md.jointAll.metric md.old.graph.curves d.jointReadout
+    (fun q => q.2 ∈ AN.cylinderDomain d.traj.tree.main d.traj.tree.negEnd d.traj.tree.posEnd
+      (d.traj.tree.pieceOf q.1) q.1)
+
+def revisedThickenedAuxBall (md : RevisedMetricData J) (a : StableRevisedThickened J)
+    {r : ℕ} (L : FloerAuxMarks a.1.2.traj.tree r) (ε : ℝ) : Set (StableRevisedThickened J) :=
+  {b | ∃ K : FloerAuxMarks b.1.2.traj.tree r,
+    metricGraphClose (FloerAuxMarks.productMetric md.old.graph.metric md.old.graph.curves r)
+      (b.1.2.traj.wholeGraph md.old.graph K) (a.1.2.traj.wholeGraph md.old.graph L) ε ∧
+    (J.Nonempty → b ∈ revisedThickenedBall md a ε ∧
+      metricGraphClose (FloerAuxMarks.productMetric md.jointAll.metric md.old.graph.curves r)
+        (b.1.2.toRevisedThickenedData.wholeJointGraph md K)
+        (a.1.2.toRevisedThickenedData.wholeJointGraph md L) ε)}
+
+def RevisedGromovOpen (md : RevisedMetricData J) (V : Set (StableRevisedThickened J)) : Prop :=
+  ∀ a ∈ V, ∀ (r : ℕ) (L : FloerAuxMarks a.1.2.traj.tree r), L.Rigid →
+    ∃ ε : ℝ, 0 < ε ∧ revisedThickenedAuxBall md a L ε ⊆ V
+
 def revisedThickenedTopology (md : RevisedMetricData J) : TopologicalSpace (StableRevisedThickened J) :=
-  TopologicalSpace.generateFrom {S | ∃ (a : StableRevisedThickened J) (ε : ℝ), 0 < ε ∧
-    S = revisedThickenedBall md a ε}
+  TopologicalSpace.generateFrom {S | (∃ (a : StableRevisedThickened J) (ε : ℝ), 0 < ε ∧
+    S = revisedThickenedBall md a ε) ∨ RevisedGromovOpen md S}
 
 def revisedThickenedModuliTopology (md : RevisedMetricData J) : TopologicalSpace (RevisedThickenedModuli J) :=
   @TopologicalSpace.coinduced _ _ (Quot.mk _) (revisedThickenedTopology md)
+
+/-- Every actual rigidification presents the same quotient filter. This
+geometric requirement must be realized in the revised atlas construction. -/
+def RevisedBallsPresentGromov (md : RevisedMetricData J) : Prop :=
+  letI := revisedThickenedModuliTopology md
+  md.old.graph.HasUniversalTopology ∧
+  (∀ a : StableRevisedThickened J, ∃ (r : ℕ) (L : FloerAuxMarks a.1.2.traj.tree r), L.Rigid) ∧
+  ∀ (a : StableRevisedThickened J) (r : ℕ) (L : FloerAuxMarks a.1.2.traj.tree r), L.Rigid →
+    ∀ V : Set (RevisedThickenedModuli J), Quot.mk _ a ∈ interior V ↔
+      ∃ ε : ℝ, 0 < ε ∧ (Quot.mk _) '' revisedThickenedAuxBall md a L ε ⊆ V
 
 /-! ### The group action `Γ_I = ∏_{α ∈ I} S_{r_α}` -/
 
@@ -563,6 +597,7 @@ must carry each representative to the solved trajectory just constructed
 from its equation and its ordinary stability witness. -/
 def RevisedEmptyIdentificationStatement
     (md : RevisedMetricData (∅ : Finset (FloerThickeningIndex U σ γm γp))) : Prop :=
+  RevisedBallsPresentGromov md ∧ BallsPresentGromov (σ := σ) (γm := γm) (γp := γp) md.old.graph ∧
   ∃ e : @Homeomorph
       (RevisedThickenedModuli (∅ : Finset (FloerThickeningIndex U σ γm γp)))
       (FloerModuli σ γm γp)
@@ -575,6 +610,7 @@ def RevisedEmptyIdentificationStatement
 this is a property to be established in the small autonomous regime. -/
 def RevisedThickenedFootprintOpenStatement {J J' : Finset (FloerThickeningIndex U σ γm γp)}
     (h : J ⊆ J') (md : RevisedMetricData J) : Prop :=
+  RevisedBallsPresentGromov md ∧
   ∃ ψ : ↥(revisedThickenedFootprint h) → RevisedThickenedModuli J,
     IsRevisedThickenedForgetMap h ψ ∧
     @IsOpen _ (revisedThickenedModuliTopology md) (revisedThickenedFootprintImage h ψ)
@@ -744,4 +780,5 @@ end SmallMorse
 
 end ImplicitAtlas.Full.HF
 end
+
 

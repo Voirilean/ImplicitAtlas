@@ -106,7 +106,7 @@ theorem open_ballImage (md : ThickenedMetricData J) (a : StableThickened J)
     · intro hq
       exact ⟨q,hq,rfl⟩
   rw [hpre]
-  exact TopologicalSpace.GenerateOpen.basic _ ⟨a,ε,hε,rfl⟩
+  exact TopologicalSpace.GenerateOpen.basic _ (Or.inl ⟨a,ε,hε,rfl⟩)
 
 theorem graphClose_self_of_pos {Y : Type} [TopologicalSpace Y] (D : GraphMetric Y)
     (K : Set Y) {ε : ℝ} (hε : 0 < ε) : GraphClose D K K ε := by

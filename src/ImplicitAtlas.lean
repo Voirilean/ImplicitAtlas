@@ -240,6 +240,7 @@ import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Compatibility
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedThickening.Basic
 import ImplicitAtlas.Impl.Full.HF.OrdinaryFloerGeometry.Cover
 import ImplicitAtlas.Impl.Full.HF.SphereNovikovAlgebra.Convolution
+import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Gromov
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism
 import ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability
 import ImplicitAtlas.Impl.Full.MC.MorseSingularComparison.Model
