@@ -1,0 +1,22 @@
+\section*{Infinity coordinates of an analytic sphere automorphism}
+Forster, \emph{Lectures on Riemann Surfaces}, the proof of the classification
+of automorphisms of the Riemann sphere, uses the coordinates $z$ and $1/z$.
+In the present project the infinity chart is the concrete
+\texttt{RiemannSphere.chartInf}, whose inverse takes $0$ to $\infty$.
+For an analytic diffeomorphism $\phi$ fixing $\infty$, its finite chart map
+$z\mapsto \chi_0(\phi(\chi_0^{-1}(z)))$ is entire. The infinity chart
+conjugations $f=\chi_\infty\phi\chi_\infty^{-1}$ and
+$g=\chi_\infty\phi^{-1}\chi_\infty^{-1}$ are differentiable at zero.
+Continuity and openness of the chart source give a neighborhood of zero
+where $g\circ f$ is the identity, hence $g'(0)f'(0)=1$ by the complex chain
+rule. This gives the required nonzero derivative.
+
+The complete, independently checked proof was published as
+\texttt{corrected\_infinity\_coordinates} in
+\texttt{InfinityCoordinateRepair.lean} by the authorized maintenance card
+FIX\_PRC05S\_RIGID\_COORD at revision 598. That module also proves the
+coordinate value at zero, equality to the reciprocal expression off zero,
+an actual counterexample to the old discontinuous expression, and a positive
+regression on that same analytic translation. The declaration
+\texttt{sphere\_aut\_infinity\_coordinates} proved here is its exact forwarding
+theorem, and proves the revised locked target without extra hypotheses.
