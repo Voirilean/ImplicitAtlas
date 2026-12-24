@@ -1,0 +1,17 @@
+% PRATLAS-S3 笔记
+\section*{PRATLAS-S3：截面图册的正则点传递与局部投影模型}
+
+\textbf{来源。} Pardon, \emph{Implicit atlases and intrinsic virtual fundamental classes}
+(arXiv:1309.2370 v6)，Definition 3.1.1 (vi)、(ix) 与 Definition 5.3.1，式 (5.3.1)--(5.3.2)。
+
+\textbf{命题。} 设 $y\in X_J$ 经脚印映射对应 $x\in X_I$，且 $x$ 为正则点。则 $y$ 正则，
+且 $X_J$ 在 $y$ 附近同胚于 $\mathbb R^m\times E_{J\setminus I}$，
+$m=n-r+\sum_{a\in I}k_a$，第二分量为新增阻碍坐标。
+
+\textbf{Lean 结构。} 目标由
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionTransversality.foot\_regular\_transfer\_projection}
+给出，拼装两个已集成定理：
+\texttt{ImplicitAtlas.PhaseOne.thickRegular\_of\_foot}
+（$J$ 处的联合导数沿零扩张限制回 $I$ 处的导数，故仍满射）与
+\texttt{ImplicitAtlas.PhaseOne.projectionAt\_of\_foot}
+（在图卡中对局部方程用隐函数定理，并做维数计数）。没有新增假设。

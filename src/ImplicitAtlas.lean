@@ -375,6 +375,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SignsAndCones.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.LabelsGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionThickening.RegularCover
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionTransversality.Basic
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Assembly.Main
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Homology
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Main
