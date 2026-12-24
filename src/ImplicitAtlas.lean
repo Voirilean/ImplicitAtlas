@@ -540,6 +540,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.IntegralOri
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.LocalChart.Compact.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.LocalChart.Mollified.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionAtlas.ChartGeometry.Basic
+import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Stabilization.Core.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredGluing.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.FootprintGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.LabelsGeometry.Basic

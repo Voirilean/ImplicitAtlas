@@ -1,0 +1,30 @@
+\section*{PR\_ANALYSIS\_EL2-STA-CORE: determinant frames}
+
+Finite dimensional linear algebra behind Pardon, Appendix C.13.2--3 (determinant coordinates).
+All statements are proved in
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Stabilization/Core/Basic.lean}.
+
+\paragraph{Coordinates.} A frame is a basis indexed by $\{0,\dots,\dim V-1\}$, with determinant form
+$\det_a$. The coordinate of $y\colon \Lambda^{top}A\to\Lambda^{top}C$ is $y(\det_a)(c)$; since
+$\det_{a'}=\det_{a'}(a)\det_a$, changing frames multiplies it by $\det_{a'}(a)\det_c(c')$. Hence the
+transport and pairing constructions do not depend on the chosen frames
+(\texttt{transport\_frameIndependent}, \texttt{pair\_frameIndependent}).
+
+\paragraph{Blocks.} For two splittings $e,e'\colon X\times Y\cong K$, the determinant of
+$x'\#_{e'}y'$ on $x\#_{e}y$ equals $\det(e'^{-1}e)\,\det_{x'}(x)\det_{y'}(y)$
+(\texttt{det\_append\_eq}). If $e,e'$ share the projection to $X$ and agree on $0\times Y$, the matrix
+of $e'^{-1}e$ is block lower unitriangular; in the dual situation it is block upper unitriangular.
+
+\paragraph{Signs.} Exchanging the two blocks is the cyclic shift by $\dim Y$ (or $\dim X$) of the
+indices, so its sign is $(-1)^{\dim X\cdot\dim Y}$: the sign of the $(m+n)$-cycle to the power $n$ is
+$(-1)^{(m+n-1)n}=(-1)^{mn}$ because $n(n-1)$ is even. The middle exchange
+$(X_1X_3)(X_2X_4)\to(X_1X_2)(X_3X_4)$ is the identity on the outer blocks and the same cyclic shift on
+the middle block, giving $(-1)^{\dim X_2\cdot\dim X_3}$.
+
+\paragraph{Lean index.} \texttt{coord\_symm\_apply}, \texttt{coord\_frameChange},
+\texttt{det\_frame\_swap}, \texttt{append\_apply\_inl/inr}, \texttt{append\_congr},
+\texttt{append\_assoc}, \texttt{det\_append\_block}, \texttt{det\_append\_block\_upper},
+\texttt{det\_append\_self}, \texttt{det\_push}, \texttt{det\_append\_swap},
+\texttt{det\_append\_trans}, \texttt{det\_append\_middle\_swap}, \texttt{push\_append\_compat},
+\texttt{transport\_frameIndependent}, \texttt{pair\_frameIndependent}; definitions
+\texttt{appendIndex}, \texttt{middleSwap}.
