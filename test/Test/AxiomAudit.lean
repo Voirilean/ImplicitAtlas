@@ -457,6 +457,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-GAP-NORMEIG"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-SPEC-GEO"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-SPEC-GRAPH"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-SPEC-KER"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-TRANS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-INT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-LC-CMP"] },
