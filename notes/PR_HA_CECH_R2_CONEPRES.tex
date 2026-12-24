@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+
+\section*{PR\_HA\_CECH\_R2\_CONEPRES}
+
+目标 \texttt{Targets.verify\_pr\_ha\_cech\_r2\_conepres}，实现
+\texttt{ImplicitAtlas.Full.XP.cech\_norm\_cone\_preserved}
+（\texttt{CechPurity/NormalizedStalkComparison/ConePres/Proof.lean}）。
+
+锥的约定：$\mathrm{cone}(u)^m=A^{m+1}\oplus B^m$，$d(a,b)=(-da,\;ua+db)$。
+参见 J.~Pardon, arXiv:1309.2370，A.0.2（映射锥）与 A.2.5, A.2.10--11（下降条件对锥封闭）。
+
+\begin{enumerate}
+\item \emph{逐阶零调。} 若 $H^{m+2}A=0=H^{m+1}B$，则 $H^{m+1}\mathrm{cone}(u)=0$：
+对闭链 $(a,b)$ 取 $a=dp$，则 $b+up$ 是闭链，取 $b+up=dq$，有 $d(-p,q)=(a,b)$。
+由此得空集下降与下消失（界取 $\min(N_F-1,N_G)$）。
+\item \emph{拟同构的锥零调。} $ua=-db$ 与 $H(u)$ 单射给 $a=dp$；$H(u)$ 满射给闭链 $a'$ 与 $q$ 使
+$ua'+dq=b+up$，于是 $d(a'-p,q)=(a,b)$。由此得茎无环。
+\item \emph{紧连续性。} 用主线的 \texttt{compactContinuity\_iff}（限制锥系统的零调性）。
+对锥的相对闭链 $((a_1,a_2),(b_1,b_2))$，先用 $F$ 的系统在更小的紧邻域上解
+$a_1$, $b_1$，再用 $G$ 的系统解剩余的第二分量。
+\end{enumerate}
+
+\end{document}
