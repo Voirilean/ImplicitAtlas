@@ -1,0 +1,26 @@
+\section{The unit logarithmic difference kernel}
+This card proves the precise target \texttt{PR\_ANALYSIS\_EL2-LC-R2-UNIT}
+through \texttt{logDifferenceUnitBound} in the assigned \texttt{LogPotential.UnitKernel}
+module. It is the unit-scale analytic estimate for Pardon's (B.1.7) second-order
+Sobolev embedding in two real dimensions (cf. Evans, PDE, \S2.2.1 and \S5.6.3).
+For $q>2$ finite and $\|u\|=1$ put
+\[
+  L_u(z)=\log\|u-z\|-\log\|z\|.
+\]
+The functions are measurable, with Lean's conventions at each isolated zero of
+the norm. For $0<r\le1$, using
+$\log(r^{-1})\le q(r^{-1})^{1/q}$ gives
+$|\log r|^q\le q^q r^{-1}$; on $1\le r\le4$ it is bounded by $4^q$.
+The integrability of $r^{-1}$ on bounded planar balls follows from the
+layer-cake formula and the area scaling of Euclidean balls.
+On $\|z\|\le3$ use
+$|a-b|^q\le 2^q(|a|^q+|b|^q)$ and translate the second integral into
+the radius-four ball. This produces a uniform finite near-region integral.
+On $\|z\|>3$, $|\log a-\log b|\le |a-b|/\min(a,b)$ for positive $a,b$,
+by $\log t\le t-1$. The reverse triangle inequality gives the explicit bound
+$|L_u(z)|\le 2\|z\|^{-1}$. At infinity the power $\|z\|^{-q}$
+is integrable since $q>2$ (comparison with $(1+\|z\|)^{-q}$).
+Adding the two integrals gives a finite uniform bound $M$ for
+$\int |L_u|^q$. With $C=M^{1/q}+1$, the real-valued $L^q$ norm is bounded
+by $C$ via the actual Mathlib \texttt{MemL} formulation.
+No pointwise $1/r$ kernel is integrated to the $q$th power near the origin.
