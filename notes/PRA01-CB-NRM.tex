@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\title{The $\ell^p$ norm of a finite weak jet (card \texttt{PRA01-CB-NRM})}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent Source: Pardon, arXiv:1309.2370v6, \S B.1, (B.1.6): the local Sobolev model used
+before the weighted norms of \S B.4.  The statements below are the elementary facts about the
+chart norm which the paper uses without comment.
+
+Let $1<p<\infty$, let $I_k=\{(a,b):a+b\le k\}$ and let $G=(G_{ab})_{ab\in I_k}$ with
+$G_{ab}\in L^p(U)$.  Set $N(G)=\bigl(\sum_{I_k}\int_U|G_{ab}|^p\bigr)^{1/p}$.
+
+\section*{Statements}
+Lean: \texttt{ImplicitAtlas/Impl/Full/EL/SobolevChartBanach/JetNorm.lean}, namespace
+\texttt{ImplicitAtlas.Full.EL.Impl.SobolevChartBanach}.
+\begin{lemma}[\texttt{lintegral\_nnnorm\_rpow\_eq}, \texttt{jetNorm\_eq}]
+Each coordinate integral is $\|G_{ab}\|_p^p$, hence $N(G)$ is the finite $\ell^p$ norm of the
+family $(\|G_{ab}\|_p)_{ab\in I_k}$.
+\end{lemma}
+\begin{lemma}[\texttt{jetNormBounds}]
+$\|G_{ab}\|_p\le N(G)\le\sum_{I_k}\|G_{cd}\|_p$.
+\end{lemma}
+\noindent The upper bound follows from $x^p\le x\,T^{p-1}$ for $0\le x\le T$.  Together the
+two bounds say that convergence in the chart norm is the same as convergence of every
+component in $L^p(U)$.
+\begin{lemma}[\texttt{jetNormAdd}]
+$N(G+H)\le N(G)+N(H)$: triangle inequality in each $L^p(U)$, then Minkowski for finite sums.
+\end{lemma}
+\begin{lemma}[\texttt{jetNormSmul}]
+$N(cG)=|c|\,N(G)$.
+\end{lemma}
+
+\paragraph{Scope.}
+These are statements about jets of functions in $L^p$.  No weak differentiability, completeness
+or independence of the representative jet is asserted here; the transfer to the infimum norm
+\texttt{chartSobolevNorm} is made by the parent card through
+\texttt{weakJetNormAgreement\_ae}.
+\end{document}
