@@ -1,0 +1,22 @@
+\section{近恒等同构的差商极限}
+本卡对应 Deligne--Mumford 1969，定理 (1.11) 的无分歧部分。
+
+\paragraph{结论}
+设 $b$ 附近的纤维全部光滑，且在 $b$ 的任意邻域内都存在两条纤维之间的同构，它任意接近恒同而又不是恒同。
+则存在底向量 $v$ 和沿中心纤维的全纯提升 $\xi$，与标记相容，$d\pi\circ\xi=v$，且 $(v,\xi)\neq(0,0)$。
+Lean 声明：\texttt{Assembly.IsomRigid.Limit.Basic.isom\_rigid\_limit}。
+
+\paragraph{证明}
+\begin{enumerate}
+\item 取中心纤维周围的有限乘积坐标 $\Phi_i:U_i\to B_{\mathrm{model}}\times\mathbb C$（\texttt{exists\_product\_cover}）。
+用紧集 $K_i$ 和开集 $W_\varepsilon$ 控制「接近恒同」，取 $\varepsilon=\rho/(k+1)$ 得序列 $a_k,c_k,e_k$。
+在坐标中 $e_k$ 写成 $(s_k,w)\mapsto(s'_k,h_{k,i}(w))$，$h_{k,i}$ 在圆盘上全纯
+（\texttt{differentiableAt\_transfer}：浸入性给出坐标纤维的局部反函数）。
+\item 令 $t_k=\lVert s'_k-s_k\rVert+\sup_{i,\,|w|\le2}|h_{k,i}(w)-w|$。由纤维态射的单射性和「非恒同」得 $t_k>0$，并且 $t_k\to0$。
+\item $(s'_k-s_k)/t_k$ 有界，取收敛子列得 $v$；$(h_{k,i}-\mathrm{id})/t_k$ 在半径 $2$ 的圆盘上以 $1$ 为界，
+由 Montel 定理（\texttt{montel\_finite}）在 $|w|\le 7/4$ 上一致收敛到全纯函数 $A_i$。
+\item 坐标变换严格可微，差商按切映射变换（\texttt{tendsto\_quotient}），故局部向量场 $(v,A_i)$ 经 $d\Phi_i^{-1}$ 在重叠处一致，
+拼成 $\xi$。全纯性、投影等于 $v$、与标记相容都逐坐标验证。
+\item 非零性：若 $v=0$ 且 $\xi=0$，则所有 $A_i=0$，于是最终 $|h_{k,i}(w)-w|\le t_k/2$ 且 $\lVert s'_k-s_k\rVert<t_k/2$，
+与 $t_k$ 的定义矛盾。
+\end{enumerate}
