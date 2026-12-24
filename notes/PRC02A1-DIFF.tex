@@ -1,0 +1,21 @@
+\section*{紧黎曼面：$\dim_{\mathbb C}H^0(M,\Omega)$ 等于拓扑亏格}
+
+设 $M$ 是紧连通黎曼面。对每个 $\mathbb Q$-线性泛函 $f\colon H_1(M;\mathbb Q)\to\mathbb R$，先取实的
+局部常值 \v{C}ech $1$-上闭链 $K$ 使其周期为 $f$（子卡 PRC02A1-DIFF-PERIOD），再取全纯 $1$-形式 $q$，
+使 $\mathrm{Re}\,q$ 有局部原函数 $G_i$ 且 $G_i-G_j=K_{ij}$（子卡 PRC02A1-DIFF-HODGE）。
+
+\textbf{唯一性。}若周期全为零，则 $\Phi(x)=\int_{x_0}^x K+G_{i(x)}(x)$ 是整体函数，且在每个 $U_i$ 上
+与 $G_i$ 只差局部常数，因而局部是全纯函数的实部。$M$ 紧，$\Phi$ 取到最大值；由开映射定理最大值点集
+既开又闭，故 $\Phi$ 为常数，从而 $q=0$。对一般情形，把两个上闭链在公共加细上作实线性组合即可归结到
+上述情形，于是 $f\mapsto q$ 是良定的 $\mathbb R$-线性映射。
+
+\textbf{单射与满射。}若 $q=0$，各 $G_i$ 局部常值，周期为零，故 $f=0$。给定任意全纯 $1$-形式 $q$，在
+坐标圆盘上取原函数的实部即得上闭链及其周期泛函，故映射满。因此
+\[
+\mathrm{Hom}_{\mathbb Q}(H_1(M;\mathbb Q),\mathbb R)\;\cong\;H^0(M,\Omega)
+\quad(\text{实线性同构}).
+\]
+$H_1(M;\mathbb Q)$ 有限维，比较实维数得
+$\dim_{\mathbb Q}H_1(M;\mathbb Q)=2\dim_{\mathbb C}H^0(M,\Omega)$。
+
+Lean 声明：\texttt{ImplicitAtlas.Full.DM.Impl.Deformation.holDiff\_finrank}。

@@ -34,6 +34,7 @@ import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.Homology
 import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.LocalFlow
 import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.VectorField
 import ImplicitAtlas.Impl.Full.DM.CurveIsomorphismClasses.Basic
+import ImplicitAtlas.Impl.Full.DM.Deformation.Differentials.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.Osgood.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.Base.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.RiemannRoch.FiniteDivisorRegression
