@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\title{Notes for PRATLAS-ORI-CMP-HTPY: homotopy invariance of the point map and the cross-product unit}
+\author{Voirilean formalization notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Scope}
+Card \textbf{PRATLAS-ORI-CMP-HTPY} (child of PRATLAS-ORI-CMPARE; Pardon, \emph{Implicit atlases and virtual fundamental chains}, arXiv:1309.2370v6, Remark 4.2.2 on the Eilenberg--Zilber shuffle construction). The locked target \texttt{src/Targets/PRATLAS-ORI-CMP-HTPY.lean} imports \texttt{ImplicitAtlas.Impl.Full.HA.PointHomotopy.Basic} and is discharged by the pair
+\[
+\langle\, \texttt{pointMap\_eq\_of\_homotopy},\ \texttt{exists\_pointCross\_unit}\,\rangle .
+\]
+All Lean declarations live in the namespace \texttt{ImplicitAtlas.Full.HA.Impl.PointHomotopy} (file \texttt{src/ImplicitAtlas/Impl/Full/HA/PointHomotopy/Basic.lean}).
+
+\section*{Context and notation}
+Let $R$ be a commutative ring, $X,Y$ topological spaces, $x\in X$, $y\in Y$.
+\begin{itemize}
+\item \texttt{pointH R x n} is the $n$-th relative singular homology $H_n(X,X\setminus\{x\};R)$, represented as \texttt{(singularPair R (\{x\}\^{}ᶜ)).homology n}.
+\item \texttt{pointMap R x y n f hf : pointH R x n →ₗ[R] pointH R y n} is the map induced by a continuous $f:X\to Y$ with $f(\{x\}^c)\subseteq\{y\}^c$: it is \texttt{homologyMap (pairMap R \{x\}\^{}ᶜ \{y\}\^{}ᶜ f hf) n}.
+\item \texttt{pointCross R h x y p q : pointH R x p →ₗ[R] pointH R y q →ₗ[R] pointH R (x,y) (p+q)} is the cross product built in \texttt{Impl.LocalCross} from a relative shuffle Leibniz structure \texttt{h : RelativeShuffleLeibniz R}.
+\item \texttt{RelativeShuffleLeibniz R} is the package (realized on the main line by \texttt{ShuffleLeibniz.relativeShuffleLeibniz}) providing, for $A\subseteq X$, $B\subseteq Y$, the relative Alexander--Whitney/Shuffle chains
+\texttt{relativeShuffle R A B p q : (singularPair R A).X p →ₗ (singularPair R B).X q →ₗ (singularPair R (relativeShuffleSet A B)).X (p+q)}
+together with the Leibniz formula and the evaluation on degenerate $0$-chains (\texttt{relativeShuffle\_apply\_single}).
+\item \texttt{relativeShuffleSet A B = (A ×ˢ univ) ∪ (univ ×ˢ B)}; \texttt{pointShuffleSet x y = relativeShuffleSet \{x\}\^{}ᶜ \{y\}\^{}ᶜ = \{(x,y)\}\^{}ᶜ} (lemma \texttt{pointShuffleSet}).
+\end{itemize}
+
+\section*{Part I: the prism operator and \texttt{pointMap\_eq\_of\_homotopy}}
+
+\begin{theorem}[\texttt{pointMap\_eq\_of\_homotopy}]
+Let $H:X\times I\to Y$ be a homotopy with $f(z)=H(z,0)$, $g(z)=H(z,1)$, such that $H(z,t)\neq y$ for all $z\neq x$ and all $t$. If $f$ and $g$ map $\{x\}^c$ into $\{y\}^c$ then
+$\texttt{pointMap R x y n f hf = pointMap R x y n g hg}$ for every $n$.
+\end{theorem}
+
+This is the relative version of Hatcher, \emph{Algebraic Topology}, Theorem 2.10 (homotopy invariance) and Proposition 2.19 (the prism operator $P:c\mapsto c\times \iota$, where $\iota$ is the identity $1$-simplex of $I$). The route is exactly the classical one, carried out on generators of cycles.
+
+\subsection*{Ingredients (private lemmas)}
+\begin{itemize}
+\item \textbf{Degenerate chains on the right factor} (\texttt{section Zero}). For a $0$-chain $\tau$ on $Y$ the map \texttt{right τ : C(X, X × Y)}, $z\mapsto(z,\tau(\ast))$, satisfies
+\texttt{relativeShuffle R A B n 0 s (right τ)} applied to a singular simplex $\sigma$ equals $s\cdot(\sigma\times\tau)$ (\texttt{rightShuffle}, via \texttt{ShufflePairNaturality} and \texttt{ShuffleFaces.OnGenerators}); \texttt{rightShuffle\_const} and \texttt{right\_const} identify \texttt{right (const y)} with the insertion \texttt{ins y : z ↦ (z,y)}.
+\item \textbf{The interval chain} (\texttt{section Prism}). \texttt{intervalMap : C(Δ\^{}1, I)} is the unique affine map with \texttt{intervalMap (vtx 1 0) = 0}, \texttt{intervalMap (vtx 1 1) = 1} (continuity: \texttt{intervalMap\_cont}; faces: \texttt{face\_zero}, \texttt{face\_one}). The chain \texttt{intervalChain R = ptChain R 1 - ptChain R 0} in degree $1$ of \texttt{singularPair R (∅ : Set unitInterval)} satisfies \texttt{intervalChain\_boundary}: its differential equals \texttt{relativeShuffle R ∅ ∅ 0 1 (ptChain 1) (intervalChain)} written in degree $0+1$, i.e.\ it is a cycle in the quotient.
+\item \textbf{Leibniz on the prism} (\texttt{prism\_boundary\_chain}). For a relative cycle $c$ in $(X,A)$,
+\[
+\partial(c\times\iota)=(-1)^n\big(c\times\varepsilon^1-c\times\varepsilon^0\big),
+\]
+proved by applying the two Leibniz cases of \texttt{RelativeShuffleLeibniz} at $(p,q)=(0,1)$ (case $n=0$) and $(p,q)=(m+1,0)$ after \texttt{intervalChain\_boundary} (case $n=m+1$), using $\partial c=0$ to kill the first term.
+\item \textbf{Pushing along $H$} (\texttt{prism\_pushed}). Composing with the chain map \texttt{pairMap R (relativeShuffleSet A ∅) B H hH} (which exists because $H$ sends $(A\times I)\cup(X\times\varnothing)$ into $B$ when $A=\{x\}^c$, $B=\{y\}^c$) and using that it commutes with differentials, the boundary of the pushed prism chain is
+$(-1)^n\cdot\big((H_1)_*c-(H_0)_*c\big)$, where $H_t=H\circ\texttt{ins }t$. The identification $H_0=f$, $H_1=g$ as continuous maps (\texttt{ContinuousMap.ext} from \texttt{hf0}, \texttt{hg1}) together with \texttt{pairMap\_congr} (the pair map only depends on the underlying continuous map and the membership proof) turns this into the required boundary relation.
+\end{itemize}
+
+\subsection*{Proof of the theorem}
+Both sides are linear maps, so by \texttt{LocalProduct.class\_surjective} it suffices to test on classes of cycles $a_0$. The class of the pushed prism chain, $[(H\circ c)\times\iota]$, is a homology class of $(Y,\{y\}^c)$ in degree $n+1$ (the pushforward is a cycle because the pair map is a chain map). Its boundary, computed by \texttt{prism\_pushed}, is $(-1)^n(g_*a_0-f_*a_0)$, so by \texttt{LocalProduct.class\_zero} (a class whose cycle is a boundary vanishes) one gets $(-1)^n\cdot(g_*a_0-f_*a_0)=0$, hence $f_*a_0=g_*a_0$ after multiplying by $(-1)^n$ (\texttt{neg\_one\_pow} bookkeeping: $(-1)^{n+1}(-1)^n=-1$). This is exactly the equality of the two point maps on $a_0$, so the linear maps agree (\texttt{LinearMap.ext}).
+
+\section*{Part II: the cross-product unit and \texttt{exists\_pointCross\_unit}}
+
+\begin{theorem}[\texttt{exists\_pointCross\_unit}]
+Let $V$ be a subsingleton space and $v\in V$. There is a class $\varepsilon\in H_0(V,V\setminus\{v\};R)=\texttt{pointH R v 0}$ such that for every $X$, $x\in X$, $n$, $a\in\texttt{pointH R x n}$ and continuous $i:X\to X\times V$ with $i(z)=(z,v)$ and $i(\{x\}^c)\subseteq\{(x,v)\}^c$,
+\[
+\texttt{pointCross R h x v n 0 (a ⊗ₜ[R] ε) = pointMap R x (x,v) n i hi a}.
+\end{theorem}
+
+\subsection*{Proof of the theorem}
+The unit is the class $\varepsilon:=[\texttt{unitCycle R v}]$ of the $0$-cycle \texttt{unitChain R v}, the single singular $0$-simplex at $v$; it is a cycle because the pair complex is non-negative: the differential out of degree $0$ is the zero map by the shape of \texttt{ComplexShape.down ℕ} (\texttt{unitChain\_d}); the subsingleton hypothesis on $V$ is not needed for the construction, it only makes \texttt{pointH R v 0} independent of the chosen point. and \texttt{unitCycle\_rep} identifies its cycle representative with \texttt{unitChain R v}.
+
+By \texttt{LocalCross.pointCross\_rep} on representatives, the cross product of the classes of the cycles $a_0$ and $\varepsilon$ is the class of the shuffle cycle
+$\texttt{shuffleCycle \{x\}\^{}ᶜ \{v\}\^{}ᶜ n 0 h a}_0\,\texttt{(unitCycle R v)}$ in $(X\times V,\texttt{relativeShuffleSet \{x\}\^{}ᶜ \{v\}\^{}ᶜ})$, transported along \texttt{pointShuffleSet x v : relativeShuffleSet \{x\}\^{}ᶜ \{v\}\^{}ᶜ = \{(x,v)\}\^{}ᶜ}. In degree $q=0$ the shuffle cycle is a \emph{right} shuffle: every lattice path from $(0,0)$ to $(n,0)$ is the horizontal path (\texttt{rank}, \texttt{horizontal}, \texttt{path\_ext}, \texttt{second\_zero}), so by \texttt{rightShuffle\_const} and \texttt{LocalProduct.shuffleCycle\_rep} the chain equals $i_*(a_0)$, the pushforward of $a_0$ under $i$ (which does map $\{x\}^c$ into $\{x\}^c\times V\subseteq\texttt{relativeShuffleSet \{x\}\^{}ᶜ \{v\}\^{}ᶜ}$). Finally \texttt{LocalCross.homologyMap\_cast} converts the pushforward through the pair $(X\times V,\texttt{relativeShuffleSet \{x\}\^{}ᶜ \{v\}\^{}ᶜ})$ into the pushforward through $(X\times V,\{(x,v)\}^c)$, i.e.\ into \texttt{pointMap R x (x,v) n i hi}; the degree bookkeeping $n+0=n$ is kept transparent throughout by stating the auxiliary equalities in the $n+0$ form and using that the two are definitionally equal.
+
+\section*{Main-line lemmas reused}
+\texttt{LocalProduct.shuffleCycle\_rep}, \texttt{LocalCross.pointCross\_rep}, \texttt{LocalCross.homologyMap\_cast}, \texttt{LocalCross.pairMap\_congr}-style independence of the pair map, \texttt{LocalProduct.class\_zero}, \texttt{LocalProduct.class\_surjective}, \texttt{LocalProduct.cycle\_d}, \texttt{ShuffleLeibniz.relativeShuffleLeibniz}, \texttt{ShuffleLeibniz.relativeShuffle\_apply\_single}, \texttt{StandardShuffleRegression} (structure of the relative shuffle on generators) and the \texttt{LatticePath} API from \texttt{Specs/Full/HA/HomotopyTensor.lean}.
+
+\section*{Remarks for the parent card PRATLAS-ORI-CMPARE}
+\begin{itemize}
+\item The homotopy hypothesis is used only through the membership $H\big((A\times I)\cup(X\times\varnothing)\big)\subseteq B$; for the point-pair case this is exactly $H(z,t)\neq y$ for $z\neq x$.
+\item \texttt{exists\_pointCross\_unit} produces the unit as an existential over \texttt{pointH R v 0}; since $V$ is a subsingleton, \texttt{pointH R v 0} does not depend on the choice of the base point, and the same class works uniformly for all $(X,x,n,i)$.
+\item Both statements are the two ingredients of the Eilenberg--Zilber comparison in Pardon's Remark 4.2.2: the point map is homotopy invariant, and the cross product with the $0$-dimensional unit is the point map of the inclusion $X\hookrightarrow X\times V$.
+\end{itemize}
+
+\end{document}

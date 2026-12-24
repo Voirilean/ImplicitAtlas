@@ -335,6 +335,7 @@ import ImplicitAtlas.Impl.Full.HA.OpenCechSupports.Basic
 import ImplicitAtlas.Impl.Full.HA.OpenEmbeddingSections.Main
 import ImplicitAtlas.Impl.Full.HA.PointHomology.Cone
 import ImplicitAtlas.Impl.Full.HA.PointHomology.Main
+import ImplicitAtlas.Impl.Full.HA.PointHomotopy.Basic
 import ImplicitAtlas.Impl.Full.HA.PureDiagramGluing.Basic
 import ImplicitAtlas.Impl.Full.HA.PureGluingDescent.Basic
 import ImplicitAtlas.Impl.Full.HA.RelativeDuality.Main
