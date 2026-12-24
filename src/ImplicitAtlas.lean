@@ -596,6 +596,7 @@ import ImplicitAtlas.Specs.Full.DM.CurveIsomorphismClasses
 import ImplicitAtlas.Specs.Full.DM.ForgetStabilize
 import ImplicitAtlas.Specs.Full.DM.GeometricCurveAtlas
 import ImplicitAtlas.Specs.Full.DM.GromovBasis
+import ImplicitAtlas.Specs.Full.DM.MittagLefflerData
 import ImplicitAtlas.Specs.Full.DM.RigidifiedNeighborhood
 import ImplicitAtlas.Specs.Full.DM.SingleForgetReduction
 import ImplicitAtlas.Specs.Full.DM.UniversalChart
