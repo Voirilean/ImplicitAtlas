@@ -1,0 +1,54 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\newtheorem*{lemma}{Lemma}
+\begin{document}
+\section*{PRC05I-U-PERIOD: two real periods on a compact surface of genus zero are dependent}
+References: O.~Forster, \emph{Lectures on Riemann Surfaces}, \S10 and \S15 (integration of closed
+forms along curves, periods, the de Rham--\v{C}ech comparison) and \S19; A.~Hatcher,
+\emph{Algebraic Topology}, \S2.1 and \S2.A (singular chains, homotopy and subdivision).
+
+\begin{theorem}
+Let $M$ be a compact connected surface (charts in $\mathbb C$) with
+$\lfloor\dim_{\mathbb Q}H_1(M;\mathbb Q)/2\rfloor=0$, where an infinite dimension counts as $0$.
+For two locally constant real \v{C}ech $1$-cocycles $c_0,c_1$ on an open cover $(U_i)$ there are
+$a\in\mathbb R^2\setminus\{0\}$ and locally constant $d_i$ on $U_i$ with
+$a_0c_{0,ij}+a_1c_{1,ij}=d_j-d_i$.
+\end{theorem}
+
+\paragraph{Primitives along maps.}
+Choose an index $\iota(x)$ with $x\in U_{\iota(x)}$. For $f\colon Z\to M$, a primitive of a cocycle
+$b$ along $f$ is $F\colon Z\to\mathbb R$ such that $F+b_{\iota(f),i}(f)$ is locally constant near
+every point mapped into $U_i$. Primitives differ by constants on connected sets; they exist on
+$[0,1]$ (Lebesgue number and induction over a partition) and on every space contractible by an
+explicit homotopy (tube lemma and a telescoping argument). Hence the integral
+$\int_\gamma b=F(1)-F(0)$ is well defined, additive under concatenation, and vanishes on the
+boundary of every singular $2$-simplex.
+
+\paragraph{Finiteness.}
+\begin{lemma}
+$H_1(M;\mathbb Q)$ is finite dimensional.
+\end{lemma}
+\begin{proof}
+Take finitely many chart discs covering $M$, a Lebesgue number $\delta$ for them, a finite net $N$,
+and for every $x\in M$ a path $\kappa_x$ from a point $n(x)\in N$ to $x$ staying within $\delta/2$
+of $x$. In a disc, two paths with the same endpoints are homologous (straight-line homotopy), so
+three paths forming a triangle satisfy $a+b\sim c$. Subdividing a path $\gamma$ into short pieces
+and comparing each piece with the straight segment in a chart disc between the two net points gives
+$\gamma\sim e+\kappa_{\gamma(1)}-\kappa_{\gamma(0)}$ with $e$ in the span of the finitely many such
+segments. For a cycle the connecting paths cancel.
+\end{proof}
+
+\paragraph{Conclusion.}
+By the hypothesis and the lemma $\dim_{\mathbb Q}H_1\le 1$, so there is a cycle $z_0$ with every
+cycle homologous to a rational multiple of $z_0$. Choose $a\ne0$ with
+$a_0\int_{z_0}c_0+a_1\int_{z_0}c_1=0$. Then $b=a_0c_0+a_1c_1$ has all periods zero, so
+$D(x)=\int_{x_0}^{x}b$ is independent of the path and $d_i(x)=D(x)+b_{\iota(x),i}(x)$ works.
+
+\paragraph{Lean.} In \texttt{ImplicitAtlas.Full.DM.Impl.RiemannPeriods}:
+\texttt{Cocycle}, \texttt{Cocycle.exists\_lift\_path}, \texttt{Cocycle.exists\_lift\_of\_contraction},
+\texttt{Cocycle.integral}, \texttt{Cocycle.integral\_trans} (file \texttt{Lifts.lean});
+\texttt{homotopy\_mem}, \texttt{disc\_triangle}, \texttt{exists\_finite\_span}, \texttt{finite\_H1},
+\texttt{period}, \texttt{period\_d} (file \texttt{Homology.lean}); \texttt{periodDependence}
+(file \texttt{Basic.lean}). Smoothness of the atlas is not used.
+\end{document}

@@ -32,6 +32,9 @@ import ImplicitAtlas.Impl.Full.DM.ForgetReduction.Basic
 import ImplicitAtlas.Impl.Full.DM.ForgetStabilize.Basic
 import ImplicitAtlas.Impl.Full.DM.GromovBasis.Basic
 import ImplicitAtlas.Impl.Full.DM.RiemannDegreeOne.Basic
+import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Basic
+import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Homology
+import ImplicitAtlas.Impl.Full.DM.RiemannPeriods.Lifts
 import ImplicitAtlas.Impl.Full.DM.RiemannWeyl.Basic
 import ImplicitAtlas.Impl.Full.DM.RigidifiedNeighborhood.Basic
 import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.CoarseMetrization
