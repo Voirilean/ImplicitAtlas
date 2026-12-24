@@ -73,6 +73,7 @@ import ImplicitAtlas.Impl.Full.DM.RiemannWeyl.Basic
 import ImplicitAtlas.Impl.Full.DM.RigidifiedNeighborhood.Basic
 import ImplicitAtlas.Impl.Full.DM.StableComponents.Basic
 import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.CoarseMetrization
+import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.CoarseTopology.VersalBaseIsOpenMap
 import ImplicitAtlas.Impl.Full.DM.TerminalAnalysis.RigidificationExistence
 import ImplicitAtlas.Impl.Full.DM.Uniformization.Basic
 import ImplicitAtlas.Impl.Full.DM.UniversalChart.Basic
