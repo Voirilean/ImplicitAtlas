@@ -1,0 +1,16 @@
+\section*{坐标变换下拉回的 $L^p$ 有界性（Pardon v6 B.1.6、B.4，第 142 页）}
+
+设 $\Phi\colon U\to V$ 是平面开集之间的光滑坐标变换（在像上有光滑逆 $\Psi$），$W\Subset U$，
+$V'\Subset V$ 且 $\Phi(\overline W)\subset V'$。紧集 $\Phi(\overline W)$ 上 $|\det D\Psi|\le M$，对可测集
+$A$ 用换元公式得
+\[
+\mathrm{vol}\bigl(W\cap\Phi^{-1}A\bigr)=\int_{\Phi(W)\cap A}|\det D\Psi|\le M\,\mathrm{vol}(A\cap V'),
+\]
+即 $\Phi_*(\mathrm{vol}|_W)\le M\,\mathrm{vol}|_{V'}$。因此拉回与几乎处处相等相容，并且
+$\|f\circ\Phi\|_{L^p(W)}\le M^{1/p}\|f\|_{L^p(V')}$，常数与 $f$ 无关。
+
+Lean 声明（命名空间 \texttt{ImplicitAtlas.Full.EL.Impl.SobolevChartCalculus}）：
+\texttt{map\_restrict\_le}、\texttt{pullbackLpBound}。
+
+论文：Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}（arXiv:1309.2370 v6），附录 B.1.6、B.4，注记 C.4.2。
