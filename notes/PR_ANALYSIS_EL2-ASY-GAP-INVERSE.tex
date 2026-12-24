@@ -1,0 +1,17 @@
+% PR_ANALYSIS_EL2-ASY-GAP-INVERSE
+\section*{非退化自伴轨道算子的紧逆（Pardon C.11.1, p.~188）}
+
+设 $V\neq0$ 为有限维实内积空间，$A\colon H^1\to L^2$ 自伴（伴随图与算子图相等，含定义域）、
+单射，且图范数有界的序列在 $L^2$ 中有收敛子列。则存在 $T\in B(L^2)$：
+$AT=\mathrm{id}$、$TA=\mathrm{id}_{H^1}$、$T$ 对称、$T\neq0$、$T$ 紧。
+
+\textbf{证明。}由前置卡（\texttt{closedAndCoercive}）有图闭性与 $c>0$ 使 $c\|u\|\le\|Au\|$。
+值域闭：若 $Au_n\to z$，则 $\|u_n\|\le c^{-1}\|Au_n\|$ 有界，紧性给出子列 $u_{n_k}\to y$，
+图闭给出 $z=Av$。值域正交补为零：$w\perp\operatorname{ran}A$ 即对所有 $u$ 有
+$\langle Au,w\rangle=\langle u,0\rangle$，由自伴性 $w\in H^1$ 且 $Aw=0$，单射给出 $w=0$。
+故 $A$ 为双射，取 $T=A^{-1}$，强制性给出 $\|T\|\le c^{-1}$。
+对称性：在自伴图中取 $u=Ty$、测试元 $Tz$，得 $\langle z,Ty\rangle=\langle Tz,y\rangle$。
+$T\neq0$：取 $v\neq0$，常值函数 $v$ 是 $L^2$ 中的非零元（$[0,1]$ 上测度非零），
+而 $y=A(Ty)$。紧性：$\|f_n\|\le1$ 时 $\|Tf_n\|+\|ATf_n\|\le c^{-1}+1$，用图紧性。
+
+Lean：\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Spectral.compactInverseOfGraph}。
