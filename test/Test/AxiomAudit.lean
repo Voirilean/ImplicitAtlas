@@ -372,6 +372,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRC05I-U-PERIOD"] },
     { module := voirileanMkName ["Targets", "PRC05I-U-SPHERE"] },
     { module := voirileanMkName ["Targets", "PRC05I-U-WEYL"] },
+    { module := voirileanMkName ["Targets", "PRC05S-SMOOTH"] },
     { module := voirileanMkName ["Targets", "PRC05W-COMPARE"] },
     { module := voirileanMkName ["Targets", "PRC05W-REDUCE-CORE"] },
     { module := voirileanMkName ["Targets", "PR_DRM_BOUNDED"] },

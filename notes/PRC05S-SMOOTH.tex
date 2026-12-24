@@ -1,0 +1,23 @@
+\section*{PRC05S-SMOOTH: surjectivity at a smooth unmarked point}
+
+Pardon, Definition 9.1.1, case (a); Knudsen (1983), II \S1.
+
+\paragraph{Statement.} Let $(C,p_1,\dots,p_n)$ be a stable marked curve of type $(g,n)$ and
+$x\in C$ a point which is neither a node nor a mark.  Then there is a stable curve $A$ of type
+$(g,n+1)$ whose stabilization after forgetting the last mark is $C$, with the forgotten mark
+sent to $x$.
+
+\paragraph{Construction.} $A=(C,p_1,\dots,p_n,x)$.  The marks are injective because $x$ is not a
+mark, and none of them is a node.
+
+\paragraph{Stability.} An automorphism of $A$ is an automorphism of the underlying curve fixing
+all $n+1$ marks; in particular it fixes $p_1,\dots,p_n$.  Forgetting the condition at $x$ gives
+an injective map $\mathrm{Aut}(A)\to\mathrm{Aut}(C,p)$ on the underlying permutations, so
+$\mathrm{Aut}(A)$ is finite.  No uniqueness of lifts to the normalization is used.
+
+\paragraph{Stabilization.} Dropping the last mark of $A$ gives back $(C,p)$, so the contraction
+is the identity isomorphism and contracts no component.  Hence the image of the forgotten mark
+is $(C,x)$.
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Full.DM.Impl.UniversalProjection.SmoothPoint}:
+\texttt{addMark}, \texttt{stable\_addMark}, \texttt{smoothPoint\_lift}.
