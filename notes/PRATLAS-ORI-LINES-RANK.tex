@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRATLAS-ORI-LINES-RANK: orientation lines are free of rank one}
+Source: J.~Pardon, arXiv:1309.2370v6, Definitions 4.1.1--2 and A.6.2.
+
+\paragraph{Local top homology of a vector space.} Let $V$ be a real normed space of dimension $n$
+with basis $b_1,\dots,b_n$.  The points $v_0=-\sum b_i$, $v_i=b_i$ are affinely independent with
+barycentre $0$, so by the affine simplex generator theorem the corresponding singular simplex
+generates $H_n(V,V\setminus 0;R)\cong R$.  Translating gives $H_n(V,V\setminus p;R)\cong R$.  Applied
+to $E_I$ (with $\dim E_I=\sum_{a\in I}\dim E_a$) this shows that $o_{E_I}$ is free of rank one.
+
+\paragraph{Charts.} The axiom (ix) applied to the identity footprint of a regular point $y$ gives a
+local model $\mathbb R^m\times E_{I\setminus I}$ with $m=d+\dim E_I$ (interior) or
+$\mathbb R_{\ge0}\times\mathbb R^{m}\times E_{I\setminus I}$ with $m+1=d+\dim E_I$ (boundary, where
+$\partial X$ is the slice $t=0$), and $E_{I\setminus I}$ is a point.  Restricting the model to the
+open regular locus, respectively to its boundary and the slice $t=0$, gives Euclidean charts of the
+stated dimensions.
+
+\paragraph{Orientation line.} By excision (card PRATLAS-ORI-LINES-EXC) the local homology is
+transported along a chart to $H_n(\mathbb R^n,\mathbb R^n\setminus p)\cong R$, both for interior
+points and for boundary points (in the boundary manifold).
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Full.GA.Impl.LineRank.lineRanks}; helpers
+\texttt{top\_zero}, \texttt{line\_of\_chart}, \texttt{chart\_of\_slice}, \texttt{interior\_chart},
+\texttt{boundary\_chart}.
+\end{document}
