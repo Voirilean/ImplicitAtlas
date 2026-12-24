@@ -1,0 +1,24 @@
+\section*{PR\_HA\_IMAGES\_FF\_REFINEMENT\_HOMOTOPY\_C\_PRISM\_ALT}
+
+Pardon A.4.1. Let $f,g\colon B\to A$ be two refinement maps from $W=\{U_\beta\}_{\beta\in B}$ to
+$V=\{U_\alpha\}_{\alpha\in A}$, with $B$ linearly ordered.
+
+\paragraph{One-step maps.} For $b\in B$ let $f_b$ (\texttt{stepF}) send $\beta$ to $g(\beta)$ if
+$f(\beta)\ne g(\beta)$ and $\beta<b$, and to $f(\beta)$ otherwise; let $g_b$ (\texttt{stepG}) send
+$b$ to $g(b)$ and agree with $f_b$ elsewhere. Both are refinement maps, since at each index they
+take the value of $f$ or of $g$, and they differ at most at $b$.
+
+\paragraph{Operator.} Write $H_b$ for the one-point prism of $(f_b,g_b,b)$. Then
+\[
+(Hz)(s)=\sum_{k=0}^{p}[\,f(s_k)\ne g(s_k)\,]\,(H_{s_k}z)(s)
+\]
+(\texttt{prismGeneral}, \texttt{prismGeneral\_apply}).
+
+\paragraph{Alternating cochains} (\texttt{prismGeneral\_alt}). By the one-point case each $H_bz$ is
+alternating when $z$ is. Hence for non-injective $s$ every summand of $(Hz)(s)$ vanishes. For a
+permutation $\sigma$, the $k$-th summand of $(Hz)(s\circ\sigma)$ is, after restriction,
+$\operatorname{sgn}\sigma$ times the $\sigma(k)$-th summand of $(Hz)(s)$, because
+$(s\circ\sigma)_k=s_{\sigma k}$ selects the same step. Reindexing the sum by $\sigma$ gives
+$(Hz)(s\circ\sigma)|=\operatorname{sgn}\sigma\cdot(Hz)(s)$.
+
+The homotopy identity for $H$ is not part of this card.
