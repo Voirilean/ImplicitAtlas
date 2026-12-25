@@ -1,0 +1,57 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\section*{PR\_HA\_DUALITY\_CHAIN\_MV\_OPEN: the Mayer--Vietoris row of an open cover}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, proof of Lemma A.6.3(ii), diagram (A.6.4)
+(``The first row is acyclic by Mayer--Vietoris''); A.~Hatcher, \emph{Algebraic Topology},
+\S2.2 and Proposition~2.21.
+
+Let $R$ be a commutative ring, $m\in\mathbb Z$, $Y$ a space and $U,V\subseteq Y$.  Singular
+chains are regraded so that $n$-chains sit in cochain degree $m-n$.
+
+\paragraph{The row.} \texttt{openMVSquare R m Y U V} is the commutative square with corners
+$P=C_\bullet(U\cap V)$, $Q=C_\bullet(U)$, $Q'=C_\bullet(V)$, $S=C_\bullet(U\cup V)$ and the four
+maps $\alpha,\beta,\gamma,\delta$ induced by the inclusions.  Its total complex has in degree
+$q$ the module $P^{q+2}\times Q^{q+1}\times Q'^{q+1}\times S^{q}$.
+
+\begin{theorem}[\texttt{open\_mv\_acyclic}]
+If $U$ and $V$ are open, the total complex of this square is acyclic.
+\end{theorem}
+
+\paragraph{Step 1 (\texttt{OpenMV.tot\_acyclic\_of\_exact}).}
+For any commutative square of complexes, the total complex is acyclic if in every degree
+(a) $\alpha$ is injective; (b) every pair with $\gamma a=\delta b$ is $(\alpha y,\beta y)$;
+(c) whenever $dz=\gamma a-\delta b$, we can write $z=\gamma u-\delta v+dw$.
+Given a cycle $(p,a,b,t)$, the equation in $S$ gives $dt=\gamma(-a)-\delta(-b)$, so (c) yields
+$t=\gamma u-\delta v+dw$; substituting this back into the equation and using $d^2=0$ gives
+$\gamma(a+du)=\delta(b+dv)$, (b) yields $y$ with $\alpha y=a+du$ and $\beta y=b+dv$, and (a)
+together with $\alpha p=da$ gives $dy=p$.  Hence $(y,u,v,w)$ is a preimage.
+
+\paragraph{Step 2 (the three facts for singular chains).}
+\begin{itemize}
+\item \texttt{push\_openIncl\_injective}: an inclusion of subspaces is injective on singular
+simplices, hence on chains.
+\item \texttt{exact\_step}: if the images of $a\in C_n(U)$ and $b\in C_n(V)$ in $C_n(U\cup V)$
+agree, the common chain is supported in $U$ and in $V$, hence in $U\cap V$
+(\texttt{mem\_supp\_inter}), and therefore comes from $C_n(U\cap V)$
+(\texttt{exists\_push\_of\_mem\_supp}).
+\item \texttt{cover\_zero}: a $0$-simplex lies in $U$ or in $V$, so every $0$-chain of
+$U\cup V$ is $\gamma u-\delta v$.
+\item \texttt{cover\_step}: if $dz=\gamma a-\delta b$ then $dz$ is small for the cover
+$\{U,V\}$ of $U\cup V$, so by the small simplices theorem
+(\texttt{smallSimplices\_boundary}, any commutative ring) $z=s+dw$ with $s$ small, and
+$s=\gamma u-\delta v$.  Openness of $U,V$ is used only here.
+\end{itemize}
+
+\paragraph{Step 3 (regrading).} In cochain degrees $q\le m$ the module of the regraded complex
+is $C_{m-q}$ (\texttt{OpenMV.eqv}), compatibly with induced maps (\texttt{regMap\_eqv}) and
+differentials (\texttt{reg\_d\_eqv}); in degrees $q>m$ it is zero.  Fact (c) splits into the
+cases $q>m$, $q=m$ (\texttt{cover\_zero}) and $q<m$ (\texttt{cover\_step}). \qed
+
+All declarations are in
+\texttt{ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/RelativeDuality/ChainAxioms/MVOpen/Proof.lean},
+namespace \texttt{ImplicitAtlas.Full.HA}.
+\end{document}
