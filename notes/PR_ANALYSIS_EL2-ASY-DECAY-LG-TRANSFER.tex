@@ -1,0 +1,22 @@
+\section*{PR\_ANALYSIS\_EL2-ASY-DECAY-LG-TRANSFER: translation into the graph model}
+
+Let $G$ be a graph model with fibre embedding $\mathrm{emb}$ and projection $\mathrm{proj}$, and
+let $c=(1/2,1/2)$. There is $T>0$ such that for every $e>0$ there is $\varepsilon\in(0,\delta]$
+with the following property. Let $\xi$ be a smooth solution with $\|\xi\|<\varepsilon$ on the
+cylinder, let $x$ have distance at least $1$ from the boundary and put
+$f(q)=\mathrm{emb}\,\xi(x+q-c)$. Then $\|f\|<e$ on the unit square, $u+f$ is a local disc for
+$j_{x_0}$, $\|D^k\xi(x)\|\le T\|D^kf(c)\|$ for all $k$, and
+$\|f\|_{L^2}\le T\|\xi(x+\cdot-c)\|_{L^2}$.
+
+\paragraph{Proof.} Since $|q_1-1/2|\le 1/2$ and the distance is at least $1$, the whole translated
+square lies in the open cylinder, so $g(q)=\xi(x+q-c)$ is smooth near the square and satisfies the
+graph equation with time $x_0$, because $x_0+q_0-1/2$ is the time coordinate of $x+q-c$. Take
+$\varepsilon=\min(\delta,\eta,e/(\|\mathrm{emb}\|+1))$, where $\eta$ is the amplitude of the model,
+and $T=\|\mathrm{emb}\|+\|\mathrm{proj}\|+1$. The model gives the local disc. Derivatives commute
+with translations, and $g=\mathrm{proj}\circ f$ because $\mathrm{proj}\circ\mathrm{emb}=\mathrm{id}$,
+so $D^k\xi(x)=D^kg(c)=\mathrm{proj}\circ D^kf(c)$. The $L^2$ bound is the integral of the pointwise
+bound $\|f\|\le T\|g\|$ over the compact square. This is the translation step of Pardon,
+arXiv:1309.2370v6, C.11.1--C.11.2.
+
+\paragraph{Lean.} \texttt{graphDiscTransfer} in
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Decay/LocalGraph/Transfer.lean}.
