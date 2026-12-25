@@ -1,0 +1,23 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLB-CONN-VAR：$C^2$ 变分的一阶对应}
+
+声明在 \texttt{.../FloerConnectionSection/Connection/Variation/Basic.lean}。
+\begin{theorem}
+对任意圆柱输入 $F$ 有 \texttt{FloerVariationCorrespondence} $F$
+（\texttt{variationCorrespondence}，Pardon, arXiv:1309.2370, C.13.4）：
+沿 $C^2$ 族 $U_r$（$U_0$ 在 $z$ 附近是 $F$ 的图卡表示），残量在 $r=0$ 的导数等于
+投影张量减去联络项 $\Gamma(Y)R_0$。
+\end{theorem}
+
+证明。记 $G(r,w)=U_r(w)$，它在 $(0,z)$ 处 $C^2$。在附近
+$d_wU_r=dG(r,w)\circ\iota_2$，$Y(w)=dG(0,w)(1,0)$。二阶导数对称，故
+$\partial_r|_0\,d_wU_r(z)=d^2G(1,0)\circ\iota_2=dY(z)$。
+$y=F$ 的图卡像点落在扩展图卡的像内，由
+\texttt{PR\_ANALYSIS\_EL2-FLB-CONN-PT} 的 \texttt{pointwise\_identities} 得
+Hamiltonian 场与 $J$ 的可微性和 $\nabla J=0$，再用 Specs 中的
+\texttt{jet\_derivative}；最后以 $U_0=F$ 的局部表示代换基点与一阶导数。
+\end{document}
