@@ -1,0 +1,46 @@
+\section*{Root-namespace target-name collision repair}
+
+This maintenance card changes only the names of four verification target
+theorems whose declarations lived in the root Lean namespace and collided
+with declarations of already completed cards when the whole project was
+imported by \texttt{test/Test/AxiomAudit.lean}.
+
+\paragraph{Renamed declarations.}
+\begin{itemize}
+\item \texttt{src/Targets/PR\_ANALYSIS\_EL2-SE-MUL-EMBS-ASM.lean}:
+  \texttt{verify\_asm} is renamed to
+  \texttt{verify\_PR\_ANALYSIS\_EL2\_SE\_MUL\_EMBS\_ASM}.
+  Its former name collided with the completed root-level target
+  \texttt{verify\_asm} of
+  \texttt{src/Targets/PRATLAS-ORI-CMP-ASSOC-HOMOTOPY-ASM.lean};
+  the new name also separates it from the sibling target
+  \texttt{verify\_asm} of
+  \texttt{src/Targets/PR\_ANALYSIS\_EL2-FLB-MODEL-BOUND-FAR-ASM.lean}.
+\item \texttt{src/Targets/PR\_ANALYSIS\_EL2-FLB-MODEL-BOUND-FAR-ASM.lean}:
+  \texttt{verify\_asm} is renamed to
+  \texttt{verify\_PR\_ANALYSIS\_EL2\_FLB\_MODEL\_BOUND\_FAR\_ASM}, with the
+  same collision analysis as above.
+\item \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-POINTS.lean}:
+  \texttt{verify\_ksfam\_points} is renamed to
+  \texttt{verify\_PR\_ANALYSIS\_DM2\_CHARTS\_NODE\_KSFAM\_POINTS}.
+  Its former name collided with the completed root-level target
+  \texttt{verify\_ksfam\_points} of
+  \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-KSFAM-POINTS.lean}.
+\item \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-OPEN.lean}:
+  \texttt{verify\_ksfam\_open} is renamed to
+  \texttt{verify\_PR\_ANALYSIS\_DM2\_CHARTS\_NODE\_KSFAM\_OPEN}.
+  Its former name collided with the completed root-level target
+  \texttt{verify\_ksfam\_open} of
+  \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-KSFAM-OPEN.lean}.
+\end{itemize}
+
+\paragraph{Unchanged mathematics.}
+In all four files the mathematical propositions (including every binder,
+hypothesis, and conclusion), all imports, all \texttt{open} commands and
+scopes, the \texttt{noncomputable section} setting, and the proof terms
+are unchanged verbatim. Only the theorem identifier is replaced.
+Consequently the four target statements assert exactly the same
+mathematical claims as before, and each remains proved by its original
+module-level theorem applied via the original reference term. No
+\texttt{sorry}, \texttt{admit}, \texttt{axiom}, or other forbidden
+declaration occurs in these target files.
