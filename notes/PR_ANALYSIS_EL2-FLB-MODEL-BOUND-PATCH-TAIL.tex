@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\W}[3]{W^{#1,#2}\!\left(#3\right)}
+\newcommand{\Plane}{\mathbb{R}^{2}}
+
+\title{Card \texttt{PR\_ANALYSIS\_EL2-FLB-MODEL-BOUND-PATCH-TAIL}\\
+C.4.2: local weighted norm on a patch beyond the cut}
+\author{Implicit Atlas formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Reference and target}
+
+This card formalizes the local estimate of John Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves} (arXiv:1309.2370v6), \S C.4.1--C.4.2 (together with
+the local Sobolev setting of C.1.6 and the weighted norms of B.4).
+
+For an operator datum $x$, a norm choice $c$ (cut $N=c.\mathrm{cut}$, smooth
+tubes $c.\mathrm{tube}(b)$ for the two ends), an order $m$ with $4\le m\le
+x.\mathrm{raw}.k$, a patch $P$ and a point $y$ in the closure of the patch
+region strictly beyond the cut ($c.\mathrm{cut} < |y_{1}|$), the target
+\texttt{Tail.tailLocalBound} asserts the existence of $r>0$ and $C\ge 0$ such
+that for every section $f$ of $u^{*}TM$ which is $1$-periodic a.e., locally
+$\W{m}{2}$ in every patch and has finite weighted tails on both ends,
+\[
+  \big\| P.\mathrm{expr}(f)\big\|_{\W{m}{2}(P.\mathrm{region}\cap B(y,r))}
+  \le C \cdot c.\mathrm{alongNorm}(m,\delta,f).
+\]
+Here $c.\mathrm{alongNorm}$ is the sum of the chart norms over the patches of
+the norm choice and of the two weighted tail norms over one period.
+
+\section*{Proof outline}
+
+\paragraph{1. Tail vs.\ patch coordinates.}
+On the end strip $z_{1}>N$, the reference map is recovered from its tube
+coordinates via the exponential of the tube,
+$\mathrm{liftMap}(z)=A.\exp(z_{0},A.\log(z_{0},\mathrm{outward}_{b}(z)))$.
+For any section $f$ whose values are measured by the tube $A=c.\mathrm{tube}(b)$,
+\begin{equation}\label{eq:recover}
+  f(\mathrm{reflectAt}_{b}(z))
+  = D\exp_{t}\big(\log_{t}(\mathrm{outward}_{b}(z))\big)
+    \big(\mathrm{tubeExpr}_{b}(f)(z)\big),
+\end{equation}
+where $D\exp_{t}$ is the derivative of the exponential of the tube at fixed
+time (proved in \texttt{tube\_recover\_explicit} by the chain rule for
+$\exp\circ\log=\mathrm{id}$). Combining \eqref{eq:recover} with the derivative
+of the target chart and the frame of $P$ yields
+\begin{equation}\label{eq:coeff}
+  P.\mathrm{expr}(f)(\mathrm{reflectAt}_{b}(z))
+  = \Phi\big(z_{0}, A.\log(z_{0},\mathrm{outward}_{b}(z))\big)
+    \big(\mathrm{tubeExpr}_{b}(f)(z)\big),
+\end{equation}
+with the coefficient
+\[
+  \Phi(t,v)\colon v'\mapsto
+  \mathrm{fderiv}\Big(v'\mapsto P.\mathrm{frame}\big(
+    \mathrm{extChartAt}_{P.\mathrm{base}}(A.\exp(t,v'))\big)\Big)(v)\in
+  \mathcal{L}\big(\R^{n},\R^{P.\dim}\big)
+\]
+(\texttt{expr\_reflectAt\_eq\_coeff}). The coefficient is $C^{\infty}$ on the
+open set
+$D=\{(t,v): v\in A.\mathrm{dom}(t),\ A.\exp(t,v)\in
+(\mathrm{extChartAt}_{P.\mathrm{base}}).\mathrm{source}\}$
+(\texttt{coefficient\_smooth}); this uses that the smoothness of the
+exponential map and of the chart makes the derivative with respect to $v$
+smooth.
+
+\paragraph{2. Multiplier estimate.}
+Choose $R>0$ small enough that the closed ball $\overline B(y_{b},R)$ (with
+$y_{b}=y$ on the positive end and $y_{b}=\mathrm{reflectAt}_{\mathrm{false}}(y)$
+on the negative end) is contained in the open end strip $z_{1}>N$ and in the
+preimage of the chart source under $\mathrm{outward}_{b}$.  The tube
+coordinates $h(z)=\mathrm{logAt}_{b}(z)=A.\log(z_{0},\mathrm{outward}_{b}(z))$
+of the reference map are continuous on the end strip
+(\texttt{continuousOn\_logAt}).  The image
+$K=\{(z_{0},h(z)):z\in\overline B(y_{b},R)\}$ is compact and contained in $D$.
+The map $h$ is a weighted tail: this is the conclusion
+\texttt{IsFloerTail} of the geometric far-end theorem \texttt{farGeometry}
+(applied with $c'=c$).  The local tail bound below gives finiteness of the
+$L^{2}$ jet of $h$ on the ball, providing the coefficient-norm bound required
+by \texttt{Model.Multiplier.linearMultiplier}.  Applying the multiplier to
+$h$ and to the tube expression $g=\mathrm{tubeExpr}_{b}(f)$ on
+$U=B(y_{b},R)$ and on the smaller set
+$W=\mathrm{reflectAt}_{b}\,''\,(P.\mathrm{region}\cap B(y,r))$, $r=R/2$, yields
+\[
+  \sum_{j} \big\| \Phi(z_{0},h(z))(g(z))_{j}
+  \big\|_{\W{m}{2}(W)}^{2}
+  \le C_{M}\sum_{i}\|g_{i}\|_{\W{m}{2}(U)}^{2}.
+\]
+The multiplier estimate is uniform in the section $f$; the constants only
+depend on the data and on the chosen ball.
+
+\paragraph{3. From the tail norm to a local bound.}
+On the ball $U$, $u_{0}$ ranges over a bounded interval and $u_{1}$ is bounded
+above; by periodicity of the weighted jet and the positivity of the weight
+$e^{2\delta s}$ on the strip $z_{1}>N$, the local unweighted $L^{2}$ jet of a
+tail on $U$ is controlled by the weighted tail norm over one period:
+\[
+  \|g_{i}\|_{\W{m}{2}(U)} \le C_{0}\,\mathrm{floerTailNorm}(m,\delta,N,g)
+\]
+(\texttt{tail\_local\_bound\_const}, proved from the period-translation
+formula for the weight and the monotonicity of the weighted integral over a
+bounded rectangle).  The right-hand side is bounded by $c.\mathrm{alongNorm}$
+because the latter contains the tail norm on the corresponding end.
+
+\paragraph{4. The negative end.}
+For $y_{1}<-c.\mathrm{cut}$ we apply the preceding construction with
+$y_{b}=\mathrm{reflectAt}_{\mathrm{false}}(y)$ and use the reflection
+$s\mapsto -s$.  The reflection is an isometry of the coordinate plane
+preserving Lebesgue measure; by \texttt{sobolev\_refl} and
+\texttt{FloerEndMap.Topo.enorm\_refl\_le} the chart Sobolev semi-norm of
+$P.\mathrm{expr}(f)$ on $B(y,r)$ is bounded by that of its composition with
+the reflection on $W$.  The identity \eqref{eq:coeff} with $b=\mathrm{false}$
+identifies this composition with the product estimated in steps 2--3; the
+signs appearing in the weak derivatives of the reflected jet have square $1$
+and do not change the local norm.
+
+Restricting to $P.\mathrm{region}\cap B(y,r)$ and using the
+reflection/identity invariance gives the asserted inequality with
+$C=C_{M}^{\mathrm{toReal}}\cdot |A.n|\cdot C_{0}$.
+
+\section*{Formal declarations}
+
+\begin{itemize}
+\item \texttt{ImplicitAtlas.\ldots.Model.Bound.Compact.Tail.tailLocalBound}
+  (the card statement).
+\item \texttt{tail\_local\_bound\_const}: local unweighted Sobolev bound of a
+  tail on a bounded subset of the end strip.
+\item \texttt{expr\_reflectAt\_eq\_coeff}: the coefficient identity
+  \eqref{eq:coeff}.
+\item \texttt{coefficient\_smooth}: smoothness of the coefficient $\Phi$.
+\item \texttt{tube\_recover\_explicit}: \eqref{eq:recover} with the explicit
+  derivative of the tube exponential.
+\item \texttt{local\_bound\_at}: the one-end estimate for a fixed end $b$ and a
+  fixed signed cut point $y_{b}$.
+\end{itemize}
+
+No additional analytic hypotheses are introduced: the only assumptions are
+those of the target signature.  In particular the constants are independent of
+the section $f$.
+
+\end{document}
