@@ -823,6 +823,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_VANISH"] },
     { module := voirileanMkName ["Targets", "PR_HA_CONES"] },
     { module := voirileanMkName ["Targets", "PR_HA_DESCENT"] },
+    { module := voirileanMkName ["Targets", "PR_HA_DUALITY_CHAIN_AXIOMS"] },
     { module := voirileanMkName ["Targets", "PR_HA_DUALITY_CHAIN_EMPTY"] },
     { module := voirileanMkName ["Targets", "PR_HA_DUALITY_CHAIN_FILTERED"] },
     { module := voirileanMkName ["Targets", "PR_HA_DUALITY_CHAIN_MV_ASSEMBLY"] },
