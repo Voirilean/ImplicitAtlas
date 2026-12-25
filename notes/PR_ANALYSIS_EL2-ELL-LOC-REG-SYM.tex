@@ -1,0 +1,113 @@
+% Notes for card PR_ANALYSIS_EL2-ELL-LOC-REG-SYM
+% Uniform positive lower bound for the (principal) symbol of a first-order
+% differential operator on a chart, Pardon, "Implicit atlases and elliptic
+% boundary value problems", Lemma B.5.2, equation (B.5.8).
+\paragraph{Source in the paper.}
+Lemma B.5.2 reduces the Fredholm property of the operator $D_{\alpha,y}$ of (B.5.7)
+to the Fredholm property of the maps in (B.5.8),
+\[
+  \xi\in W^{k,2}(C,V)\longmapsto (\nabla\xi)^{0,1}\in W^{k-1,2}(\widetilde C,\Omega^{0,1}_{\widetilde C}\otimes V),
+\]
+which is proved ``by elliptic regularity on the compact Riemann surface $\widetilde C$''.
+The quantitative ingredient behind elliptic regularity is that the principal symbol
+$\sigma(x,\xi)$ of the operator is invertible for every $x$ and every non-zero covector
+$\xi$, and that on a \emph{compact} set the invertibility is uniform:
+there is $c>0$ with $\|\sigma(x,\xi)w\|\ge c\,\|\xi\|\,\|w\|$ for all $x$ in the compact
+set and all $\xi,w$. The card isolates exactly this standard consequence of uniform
+ellipticity on a compact set; the conclusion is used in (B.5.8) only through the
+invertibility of the symbol on the unit covector sphere.
+
+\paragraph{Lean statements.}
+In \texttt{ChartFirstOrder $\iota$} the symbol of an operator $D=(A,m)$ is the
+matrix-valued function
+\[
+  \sigma(x,\xi)=D.\mathrm{symbol}\;x\;\xi=\sum_{d\in\mathrm{Fin}\,2}\xi_d\bullet A_d(x)
+  \in \mathrm{Matrix}\;\iota\;\iota\;\mathbb{R},\qquad x,\xi\in\mathrm{PlaneCoord},
+\]
+and $D.\mathrm{SmoothEllipticOn}\;U$ means: the entries of $A_d$ are smooth on $U$ and
+$\sigma(x,\xi)$ acts bijectively on $\iota\to\mathbb{R}$ for every $x\in U$ and $\xi\ne0$.
+The theorem \texttt{symbolUniformLowerBound} states: for $U\subseteq\mathrm{PlaneCoord}$
+open, $D.\mathrm{SmoothEllipticOn}\;U$ and $K\subseteq U$ compact,
+\[
+  \exists c>0,\ \forall x\in K,\ \forall\xi\in\mathrm{PlaneCoord},\ \forall w\in\iota\to\mathbb{R}:\qquad
+  c\,\|\xi\|^2\sum_{i}w_i^2\ \le\ \sum_{i}\bigl(\sigma(x,\xi)w\bigr)_i^2 .
+\]
+The corollary \texttt{symbolLowerBoundConst} is the constant-coefficient case
+($A_d$ independent of $x$, $U=\mathrm{univ}$, $K=\{0\}$): if
+$\sum_d\xi_d\bullet A_d$ is bijective for every $\xi\ne0$, then the same bound holds.
+
+\paragraph{Attribution of the quantifiers.}
+\begin{itemize}
+  \item $\iota$ finite: the (finite) bundle rank / colour index over which the
+        $\ell^2$ sums $\sum_i w_i^2$ are taken; in the paper this is the rank of the
+        bundle $V$ (or of the model colour bundle) and plays no role in the constant.
+  \item $U$ open and $K\subseteq U$ compact: (B.5.8) is considered on the compact
+        Riemann surface $\widetilde C$; the compact set is what turns pointwise
+        invertibility of the symbol into a \emph{uniform} bound.
+  \item $D.\mathrm{SmoothEllipticOn}\;U$: smoothness of the coefficients is the
+        smoothness of the connection $\nabla$; bijectivity of $\sigma(x,\xi)$ for
+        $\xi\ne0$ is the ellipticity of $\nabla^{0,1}$ (uniformly elliptic first-order
+        operator) which is implicitly assumed throughout Appendix~B of the paper.
+  \item $c>0$: the constant depends only on $D$ and $K$; it is produced as
+        $c=\mu/|\iota|$ where $\mu$ is the (strictly positive) minimum of the
+        quadratic form on the compact set $K\times S^{1}\times S^{\iota-1}$.
+  \item $\forall x\in K$, $\forall\xi$, $\forall w$: the estimate of (B.5.8) is
+        required for all sections $\xi$ (here the covector direction) and all bundle
+        values $w$; the quadratic form $\sum_i(\sigma w)_i^2$ is the squared
+        $L^2$-norm of the principal symbol applied to $w$.
+\end{itemize}
+
+\paragraph{Proof.}
+Write $q(x,\xi,w)=\sum_i(\sigma(x,\xi)w)_i^2$.
+
+\emph{1. Homogeneity.} Since $\sigma(x,\xi)=\sum_d\xi_d\bullet A_d(x)$ is linear in $\xi$,
+we have $\sigma(x,a\xi)=a\,\sigma(x,\xi)$ (\texttt{symbol\_smul}, proved entrywise via
+\texttt{Matrix.ext}) and consequently
+$(a\,\sigma)(b\,w)=(ab)\,\sigma w$ (\texttt{smul\_mulVec\_smul}). Hence
+\[
+  q(x,a\xi,bw)=(ab)^2\,q(x,\xi,w).\tag{$*$}
+\]
+
+\emph{2. Continuity.} The entries $x\mapsto A_d(x)_{ij}$ are smooth on $U$, hence
+continuous there (\texttt{ContDiffOn.continuousOn}). The function
+$(x,\xi,w)\mapsto q(x,\xi,w)$ is a finite sum of squares of finite sums of products of
+continuous functions, so it is continuous on $U\times\mathrm{univ}\times\mathrm{univ}$
+(\texttt{continuousOn\_finset\_sum}, \texttt{ContinuousOn.mul}, \texttt{ContinuousOn.pow}).
+
+\emph{3. The minimum.} Assume $K\ne\emptyset$ and $|\iota|>0$ (otherwise the statement is
+trivial: for $K=\emptyset$ any $c$ works; for $|\iota|=0$ both sides vanish). The set
+$S=K\times S^{1}\times S^{\iota-1}$ (with $S^{1}$ the unit sphere in $\mathrm{PlaneCoord}$
+and $S^{\iota-1}$ the unit sphere in $\iota\to\mathbb{R}$) is compact (product of compact
+sets, unit spheres in finite dimension) and non-empty, so $q|_S$ attains its minimum
+$\mu=q(x_0,\xi_0,w_0)$ at some $(x_0,\xi_0,w_0)\in S$
+(\texttt{IsCompact.exists\_isMinOn}). Since $\xi_0\ne0$, ellipticity gives that
+$\sigma(x_0,\xi_0)$ is bijective, and $w_0\ne0$, hence $\sigma(x_0,\xi_0)w_0\ne0$ and
+therefore $\mu=q(x_0,\xi_0,w_0)>0$ (\texttt{sum\_sq\_pos}).
+
+\emph{4. Uniform bound.} Let $x\in K$, $\xi\ne0$, $w\ne0$. Then
+$(x,\xi/\|\xi\|,w/\|w\|)\in S$, so by definition of the minimum and by $(*)$,
+\[
+  \mu\ \le\ q\Bigl(x,\frac{\xi}{\|\xi\|},\frac{w}{\|w\|}\Bigr)
+  =\bigl(\|\xi\|^{-1}\|w\|^{-1}\bigr)^2\,q(x,\xi,w),
+\]
+i.e.\ $q(x,\xi,w)\ge\mu\,\|\xi\|^2\|w\|^2$. On $\iota\to\mathbb{R}$ the norm is the
+supremum norm, so $\sum_i w_i^2\le|\iota|\,\|w\|^2$ (\texttt{sum\_sq\_card}); putting
+$c=\mu/|\iota|>0$ gives
+$c\,\|\xi\|^2\sum_iw_i^2\le\mu\|\xi\|^2\|w\|^2\le q(x,\xi,w)$, using $(ab)^2=a^2b^2$,
+$\mu/|\iota|\cdot|\iota|=\mu$ and $\|\xi\|^2,\mu/|\iota|\ge0$. The cases $\xi=0$ or
+$w=0$ are trivial because the right-hand side is a sum of squares.
+
+\emph{5. Constant coefficients.} If $A_d$ does not depend on $x$, take
+$D=\langle\mathrm{fun}\;\_\;d\Rightarrow A\_d,\;0\rangle$; its coefficients are
+constant, hence smooth on $\mathrm{univ}$, and the symbol is bijective for $\xi\ne0$ by
+hypothesis. Applying the theorem with $U=\mathrm{univ}$, $K=\{0\}$ (compact) gives the
+claim.
+
+\paragraph{Remarks.}
+The Lean norm on $\iota\to\mathbb{R}$ is the $\ell^\infty$ norm; this is why the factor
+$|\iota|$ appears in the constant. In the paper the constant is never made explicit,
+only its existence is used, so the statement is the faithful formalisation of the
+uniform ellipticity estimate. No hypothesis is added or removed with respect to the
+paper: smoothness of the coefficients and invertibility of the symbol for non-zero
+covectors are precisely the data of a uniformly elliptic first-order operator with smooth
+coefficients on the compact set.
