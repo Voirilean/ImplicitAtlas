@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{longtable}
+\usepackage{hyperref}
+\geometry{margin=2.4cm}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\End}{\operatorname{End}}
+\newtheorem{theorem}{Theorem}
+\title{Notes for \texttt{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-COORD}\\[2mm]
+\large C.11.4: the Floer equation of a small cylinder in exponential coordinates (assembly)}
+\author{Voirilean card \texttt{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-COORD}, project \texttt{implicit-atlas}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Reference in the literature}
+Pardon, \emph{Implicit atlases and integral Floer homology}, arXiv:1309.2370v6, Proposition~C.11.1 and
+equation~(C.11.4), p.~188. For a non--degenerate periodic orbit $\gamma$ of the Hamiltonian $H$ and a section
+$\xi:S^1\times\R\to\gamma^*TM$ with $|\xi|<\epsilon$ such that $u=\exp_\gamma\xi$ satisfies the Floer equation
+$(du+2\,dt\otimes X_H(u))^{0,1}_J=0$, the equation for $u$ is equivalent to
+\begin{equation}
+\partial_s\xi+J\,\partial_t\xi+A(\xi)\,\partial_t\xi+Q(\xi)=0 \tag{C.11.4}
+\end{equation}
+for smooth (non--linear) bundle maps $A:\gamma^*TM\to\End(\gamma^*TM)$ and $Q:\gamma^*TM\to\gamma^*TM$ with
+\begin{equation}
+A(0)=0,\qquad Q(0)=0,\qquad Q'(0,\cdot)=0, \tag{$\ast$}
+\end{equation}
+where $\partial_t$ denotes the connection $\nabla_t=L_{X_H}$ on $\gamma^*TM$ (Lie derivative along $X_H$) and $A'$,
+$Q'$ are the vertical derivatives. The linearised operator $\xi\mapsto J\nabla_t\xi$ of (C.11.1)--(C.11.2) is the
+asymptotic operator at the orbit.
+
+\section*{1. Formal target}
+The file \texttt{src/Targets/PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-COORD.lean} asks for the theorem
+\texttt{verify\_PR\_ANALYSIS\_EL2\_ASY\_DECAY\_ENERGY\_COORD}. Up to the namespace
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Decay} its statement is exactly the
+statement of \texttt{cylinderCoordinateEquation} in
+\texttt{Energy/Coordinates.lean}; the target is \emph{proved by the single term}
+\texttt{cylinderCoordinateEquation I hI G hG A gap hA hg e $\rho$ he}. No hypothesis is weakened and no extra
+premise is added; the only work of this card is the assembly of the three sub--cards below into
+\texttt{cylinderCoordinateEquation}, and these notes.
+
+\paragraph{Hypotheses (shared by all sub--theorems).}
+$I:\R^E\supseteq$ model with corners on $F$, $\operatorname{range} I=\R^E$ ($hI$, boundaryless);
+$M$ a $C^\infty$ manifold modelled on $F$ (charted, $T_2$, second countable);
+$V$ a non--trivial finite--dimensional real inner product space;
+$\sigma$ a symplectic structure, $J$ an almost complex structure, $H:\R\to M\to\R$ a time dependent Hamiltonian;
+$G:\texttt{OrbitFrame}\;\sigma\;J\;H\;\gamma\;V$ a frame along the orbit $\gamma$ with $hG:G.\texttt{nonDegenerate}$;
+$A:\texttt{OrbitOperator}\;V$ the asymptotic operator with $hA:G.\texttt{isAsymptoticOperator}\;A$ and spectral gap
+$hg:\texttt{isEndGap}\;(\texttt{orbitH1}\;V)\;A\;\texttt{gap}$;
+$e:\R\to V\to M$ exponential coordinates of radius $\rho$ with $he:G.\texttt{IsExpChart}\;e\;\rho$.
+
+\paragraph{Conclusion.} There exist $r_0\in\R$, $L,K:\R\to\End(V)$, $B:\R\times V\to\End(V)$ and $Q:\R\times V\to V$ with
+\[
+0<r_0\le\rho,\qquad
+L(t)=F_t^{-1}\,J(\gamma t)\,F_t,\qquad
+K(t)=-L(t)\,P'(t)\,P(t)^{-1},
+\]
+($F_t=\texttt{G.frame}\;t$, $P=\texttt{G.transport}$), such that $B$ and $Q$ are $C^\infty$ on the ball
+$\{\|v\|<r_0\}$, are $1$--periodic in $t$ for every fixed $v$ in the ball, satisfy $B(t,0)=0$, $Q(t,0)=0$,
+$D_vQ(t,0)=0$, and \emph{for every} region $r$ and every genuine \texttt{SmallFloerCylinder} $\xi$ of radius $r_0$
+\begin{equation}
+D\xi(x)(\partial_1)+L(x_0)\,D\xi(x)(\partial_0)+K(x_0)\,\xi(x)+B(x_0,\xi x)\,D\xi(x)(\partial_0)+Q(x_0,\xi x)=0
+\tag{1}
+\end{equation}
+for all $x$ in the interior of the cylinder domain. Here $\partial_0=\texttt{planeDir}\;0$ is the time direction and
+$\partial_1=\texttt{planeDir}\;1$ the cylinder direction.
+
+\section*{2. The three sub--theorems (inputs) and the common dictionary}
+All three live in the same namespace as the target and use the same \texttt{let} dictionary
+\[
+\begin{aligned}
+\texttt{vertical}\;p&=D_v e(p_1)\in\End(V,E) &&\text{(\texttt{mfderiv} of $e$ in the $v$--variable)},\\
+\texttt{timeDeriv}\;p&=D_t e(p_2)\cdot 1\in E &&\text{(\texttt{mfderiv} of $t\mapsto e(t,p_2)$)},\\
+C(p)&=\texttt{vertical}(p)^{-1}\circ J(e\,p)\circ\texttt{vertical}(p),\\
+R_0(p)&=\texttt{vertical}(p)^{-1}\bigl(J(e\,p)\,(\texttt{timeDeriv}\,p-X_H(p_1,e\,p))\bigr),\\
+L(t)&=F_t^{-1}J(\gamma t)F_t,\qquad
+K(t)=-L(t)\,P'(t)\,P(t)^{-1}.
+\end{aligned}
+\]
+
+\begin{itemize}
+\item \textbf{SMOOTH} (\texttt{Energy/Coordinates/Smooth.lean}, \texttt{cylinderPulledSmooth};
+helpers \texttt{energyUniformVerticalRadius}, \texttt{SmoothFields}). There is $r_0$ with $0<r_0\le\rho$ such that
+$\texttt{vertical}(p)$ is bijective for $\|p_2\|<r_0$; $C$ and $R_0$ are $C^\infty$ on the ball; $t\mapsto C(t,v)$ and
+$t\mapsto R_0(t,v)$ are $1$--periodic for $\|v\|<r_0$; and at the centre $C(t,0)=L(t)$, $R_0(t,0)=0$ for all $t$.
+\item \textbf{LIN} (\texttt{Energy/Coordinates/Linearization.lean}, \texttt{cylinderPulledLinearization};
+helpers \texttt{mixed\_derivative}, \texttt{linearized\_equation}, \texttt{geometryCoefficients} from the
+\texttt{Transport} module). $K$ is $C^\infty$ and $D_vR_0(t,0)=K(t)$ for all $t$. The formula for $K$ is
+\emph{derived}: the derivative of the pulled--back zeroth order term at the zero section is computed from the symmetry
+of second derivatives of the exponential family and from the linearised flow equation $P'(t)=(\nabla X_H)(\gamma t)\,P(t)$
+obtained by differentiating the Hamiltonian flow ODE in the initial point; no formal linearisation is taken as a hypothesis.
+\item \textbf{PDE} (\texttt{Energy/Coordinates/Pullback.lean}, \texttt{cylinderPulledEquation}). For every region
+$r$, every $0<\epsilon\le\rho$, every \texttt{SmallFloerCylinder} $\xi$ of radius $\epsilon$ and every $x$ in the
+interior of the cylinder domain at which $\texttt{vertical}(x_0,\xi x)$ is bijective,
+\[
+D\xi(x)(\partial_1)+C(x_0,\xi x)\,D\xi(x)(\partial_0)+R_0(x_0,\xi x)=0.
+\]
+\end{itemize}
+
+\section*{3. Assembly (\texttt{Energy/Coordinates.lean}, lines 49--137)}
+Define
+\[
+B(p):=C(p)-L(p_1),\qquad Q(p):=R_0(p)-K(p_1)\,p_2 .
+\]
+Take $r_0$, $L$, $K$ from the sub--theorems. The definitional clauses $L=\dots$, $K=\dots$ hold by
+\texttt{rfl}. Provenance of each remaining conjunct:
+
+\begin{longtable}{p{0.47\textwidth}p{0.47\textwidth}}
+\hline
+\textbf{Conjunct of the target} & \textbf{Source} \\
+\hline
+$0<r_0\le\rho$ & \texttt{cylinderPulledSmooth} (\texttt{hr₀}, \texttt{hr₀ρ}).\\
+$C^\infty$ of $B$ on the ball & $C^\infty$ of $C$ (SMOOTH, \texttt{hC}) minus $L\circ p_1$; $L$ is $C^\infty$ because
+$L(t)=C(t,0)$ (\texttt{hcentre}) and $t\mapsto(t,0)$ is smooth and lands inside the open ball.\\
+$C^\infty$ of $Q$ on the ball & $C^\infty$ of $R_0$ (SMOOTH, \texttt{hR}) minus $(K\circ p_1)\,p_2$; $K$ is $C^\infty$
+(LIN, \texttt{hK}).\\
+$1$--periodicity of $t\mapsto B(t,v)$ & periodicity of $C(t,v)$ (SMOOTH, \texttt{hper}) and periodicity of $L$,
+which follows from $L(t)=C(t,0)$ and the periodicity of $C(\cdot,0)$.\\
+$1$--periodicity of $t\mapsto Q(t,v)$ & periodicity of $R_0(t,v)$ (SMOOTH, \texttt{hper}) and periodicity of $K$:
+$K(t)=D_vR_0(t,0)$ (LIN, \texttt{hDR}) and the derivative of $1$--periodic functions agreeing on a neighbourhood of $0$ agrees.\\
+$B(t,0)=0$ & $C(t,0)=L(t)$ (SMOOTH, \texttt{hcentre}).\\
+$Q(t,0)=0$ & $R_0(t,0)=0$ (SMOOTH, \texttt{hcentre}) and $K(t)\,0=0$.\\
+$D_vQ(t,0)=0$ & $D_vR_0(t,0)=K(t)$ (LIN, \texttt{hDR}); differentiability of $v\mapsto R_0(t,v)$ at $0$ follows from the
+$C^\infty$ property of $R_0$ on the open ball, and the derivative of a difference is the difference of derivatives.\\
+Equation (1) for every small cylinder & \texttt{cylinderPulledEquation} (PDE) with $\epsilon:=r_0$; the bijectivity
+hypothesis $\texttt{vertical}(x_0,\xi x)$ is provided by SMOOTH (\texttt{hbij}) because a \texttt{SmallFloerCylinder}
+of radius $r_0$ satisfies $\|\xi x\|<r_0$ on the domain; the PDE
+$D\xi(\partial_1)+C\,D\xi(\partial_0)+R_0=0$ is then rewritten with $C=L+B$ and $R_0=K\xi+Q$ and regrouped
+(\texttt{ContinuousLinearMap.sub\_apply}, \texttt{abel}).\\
+\hline
+\end{longtable}
+
+\section*{4. Correspondence with (C.11.4)}
+Identify $\xi(x)\in V$ with $\xi(t,s)\in\gamma^*TM$ through the frame $F_t$. Then
+\[
+\underbrace{D\xi(\partial_1)}_{\partial_s\xi}
++\underbrace{L(x_0)\,D\xi(\partial_0)+K(x_0)\,\xi}_{J\,\partial_t\xi}
++\underbrace{B(x_0,\xi x)\,D\xi(\partial_0)}_{A(\xi)\,\partial_t\xi}
++\underbrace{Q(x_0,\xi x)}_{Q(\xi)}=0 .
+\]
+The paper's time derivative is the connection $\nabla_t=L_{X_H}$; read in the periodic frame $F_t=\texttt{G.frame}\;t$
+it becomes the ordinary derivative $\partial_0$ corrected by the moving--coordinate term $K(t)=-L(t)P'(t)P(t)^{-1}$,
+where $P=\texttt{G.transport}$ is the differential of the Hamiltonian flow. Hence $L\,\partial_0+K$ is exactly the frame
+form of $J\nabla_t$, and after subtracting the linear part $K\,\xi$ the residual $Q=R_0-K\,v$ is the paper's $Q$:
+the conditions $(\ast)$ of the paper are precisely $B(t,0)=0$, $Q(t,0)=0$ and $D_vQ(t,0)=0$ of the target. The
+asymptotic operator $A$ of (C.11.1)--(C.11.2), its gap \texttt{gap} and the end gap hypothesis are used by the
+sub--cards (\texttt{Spectral.Geometry}, \texttt{Spectral.Symplectic}, \texttt{Transport}) and are kept unchanged;
+\texttt{Specs} are not modified.
+
+\section*{5. Remark on the earlier \texttt{INVALID\_STATEMENT} feedback}
+A previous attempt observed that \texttt{mfderiv} depends on the chart \texttt{chartAt} at the image point and that
+Mathlib's \texttt{ChartedSpace} does not guarantee that \texttt{chartAt} is locally constant, so that the naively defined
+coefficient would not be smooth. This is resolved in the implementation, not by altering the target: by
+\texttt{SmoothRadius}/\texttt{SmoothFields} (SMOOTH), near each point of the uniform ball all coefficients are read in
+one fixed chart of the target, tangent chart changes cancel, and the resulting smooth expressions agree with the
+original coefficients on a neighbourhood, which is all that \texttt{ContDiffOn} on the open ball needs. The present
+assembly therefore uses the target exactly as locked.
+
+\section*{6. Verification}
+\texttt{scratch/VerifyCoord.lean} (verbatim copy of the target) passed the Lean check; the full target
+\texttt{verify\_PR\_ANALYSIS\_EL2\_ASY\_DECAY\_ENERGY\_COORD} is a one--line application of
+\texttt{cylinderCoordinateEquation}. No \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide},
+\texttt{implemented\_by} or \texttt{unsafe} occurs in the delivered files.
+\end{document}
