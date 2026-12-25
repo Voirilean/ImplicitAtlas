@@ -81,6 +81,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "CD06_RESOLUTION"] },
     { module := voirileanMkName ["Targets", "CD07_CHAIN_DUALITY"] },
     { module := voirileanMkName ["Targets", "CD08_PAIR_SETUP"] },
+    { module := voirileanMkName ["Targets", "CD09_RELATIVE_DUALITY"] },
     { module := voirileanMkName ["Targets", "D01"] },
     { module := voirileanMkName ["Targets", "D02"] },
     { module := voirileanMkName ["Targets", "D03"] },
