@@ -1,0 +1,29 @@
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-COMM: mollifier commutator}
+
+Let $\rho_\varepsilon(z)=\varepsilon^{-2}\rho(z/\varepsilon)$ be the standard mollifier on the plane.
+
+\paragraph{Kernel moments.} For $0<\varepsilon\le 1$ and every vector $v$,
+$\int|z|\rho_\varepsilon\le C$, $\int(|z|\rho_\varepsilon)^2\le C$,
+$\int|z|\,|\partial_v\rho_\varepsilon|\le C|v|$ and
+$\int(|z|\,|\partial_v\rho_\varepsilon|)^2\le C|v|^2\varepsilon^{-2}$.
+All four follow from the substitution $z=\varepsilon w$ and
+$\partial_v\rho_\varepsilon(z)=\varepsilon^{-3}(\partial_v\rho)(z/\varepsilon)$; the profiles
+$|w|\rho$ and $|w|\,\|D\rho\|$ are continuous with compact support.
+
+\paragraph{Commutator (Schur test).} Let $\kappa$ be measurable with $\int|z|\,|\kappa|<\infty$ and
+let $M$ be a matrix valued function with $|M_{ij}(x)-M_{ij}(y)|\le L|x-y|$ whenever
+$\kappa(x-y)\ne0$. Put $K(z)=L|z|\,|\kappa(z)|$, $J=\int K$, $a(y)=|g(y)|$ and $n$ the size of
+the system. Each component of the commutator
+$\int\kappa(x-y)(M(x)-M(y))g(y)\,dy$ is bounded by $n\int K(x-y)a(y)\,dy$. By the weighted
+Cauchy--Schwarz inequality
+$\bigl(\int K(x-y)a(y)\,dy\bigr)^2\le J\int K(x-y)a(y)^2\,dy$, so the sum of the squares of the
+components is at most $n^3J\int K(x-y)a(y)^2\,dy$. Integrating in $x$ and using Tonelli and
+translation invariance gives $n^3J^2\int a^2\le (n^2J)^2\int|g|^2$. The integrability of
+$K(x-\cdot)a$ follows from $a\le 1+a^2$, so the square integrability of $|z|\kappa$ is not
+needed.
+
+This is the commutator lemma of Friedrichs used in the interior regularity of first order elliptic
+systems with variable coefficients (Pardon, arXiv:1309.2370v6, B.5.2 and (B.5.8)).
+
+\paragraph{Lean.} \texttt{kernelMoments} and \texttt{commutatorBound} in
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Elliptic/Local/Regularity/Commutator/Basic.lean}.
