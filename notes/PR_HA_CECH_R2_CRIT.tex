@@ -1,0 +1,30 @@
+\section*{PR\_HA\_CECH\_R2\_CRIT: the stalk criterion (Pardon, Corollary A.4.19)}
+
+Let $X$ be compact Hausdorff and $u\colon F\to G$ a morphism of complexes of $K$-presheaves of
+$R$-modules, where $F$ and $G$ are homotopy $K$-sheaves with $H^i=0$ for $i\ll 0$. Then $u$ is an
+objectwise quasi-isomorphism if and only if it is a quasi-isomorphism on every stalk
+(\texttt{cech\_norm\_stalk\_criterion}).
+
+\paragraph{Necessity.} A stalk is the value at a one-point compact set.
+
+\paragraph{Sufficiency.} Fix a compact $K\subseteq X$ and restrict $F$, $G$, $u$ to $K$. The
+restrictions are again homotopy $K$-sheaves (restriction part of the descent package), they still
+vanish in low degrees, and the restriction of $u$ is still a quasi-isomorphism on stalks
+(\texttt{restrict\_lower}, \texttt{restrict\_stalk}). On the compact space $K$ there is a
+commutative square
+\[
+\begin{array}{ccc}
+H^q F(K) & \xrightarrow{\;H^q u_K\;} & H^q G(K)\\
+\downarrow & & \downarrow\\
+\check H^q(K;F) & \xrightarrow{\;u_*\;} & \check H^q(K;G).
+\end{array}
+\]
+The vertical maps are bijective by the comparison of a homotopy $K$-sheaf with its \v{C}ech
+cohomology (Proposition A.4.14), and the bottom map is bijective by stalkwise invariance
+(A.4.17). Hence the top map is bijective.
+
+The square commutes already on chain level: the augmentation
+$F(K)\to\operatorname{Tot}\check C(\mathcal C,F)$ is natural in $F$
+(\texttt{augmentation\_coeff}); in column $0$ this is naturality of $u$ with respect to
+restriction, and the other columns vanish. Passing to cohomology and to the direct limit over
+finite compact covers gives \texttt{augment\_coeff}.
