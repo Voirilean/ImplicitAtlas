@@ -545,6 +545,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Nem.Bas
 import ImplicitAtlas.Impl.Full.XP.Completion.PCGluing.Algebra
 import ImplicitAtlas.Impl.Full.XP.Completion.PCGluing.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCPurityCharts.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.PCPurityHigh.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCPurityMV.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCSheaf.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Basic

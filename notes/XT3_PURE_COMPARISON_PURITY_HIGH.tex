@@ -1,0 +1,18 @@
+\section*{Pardon 引理 4.3.1 纯性部分：高次相对同调消失}
+
+陈述：$M$ 是 Hausdorff 空间，局部同胚于 $\mathbb R^n$ 中开集与若干坐标半空间之交的开子集，
+则对任意闭集 $Z\subseteq M$ 与 $q\ge 2n+2$，$H_q(M,M\setminus Z;\mathbb Q)=0$。
+Lean 声明：\texttt{ImplicitAtlas.Impl.Full.XP.Completion.PCPurityHigh.proved}。
+没有增加陈述之外的前提（局部紧性由图表推出）。
+
+\subsection*{证明}
+复用已集成的链层引理（\texttt{ReliefConvention.KSheaf}）。
+\begin{enumerate}
+\item 坐标半空间之交是凸闭集 $Q\subseteq\mathbb R^n$，所以图表是凸模型中的开子集；
+  $Q$ 闭推出 $M$ 局部紧。
+\item 模型中的紧集：$n\ge1$ 时用方盒覆盖与 Mayer--Vietoris；$n=0$ 时模型至多一点，
+  紧集为空集或全体，直接由凸集无环得到。统一取界 $2n+1$。
+\item 由切除与同胚不变性搬到图表，有限个图表覆盖紧集；再用一次 Mayer--Vietoris 从紧集到闭集。
+\end{enumerate}
+与卡面提示路线（Hatcher 3.27/3.29）不同：不经过绝对同调，直接对闭集做相对同调，
+得到的次数界 $q\ge 2n+2$ 正是所需。
