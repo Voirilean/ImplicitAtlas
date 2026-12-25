@@ -1,0 +1,24 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-RANK-EUC}
+
+\paragraph{命题.}（A.\ Hatcher, \emph{Algebraic Topology}, §2.1 偶对长正合列，§3.3 局部同调。）
+参考三角形给出的二链 $\Delta$（\verb|rankReferenceChain|）是
+$(\mathbb R^2,\mathbb R^2\setminus0)$ 上的相对闭链，并且对任意相对二闭链 $z$，存在唯一
+$a\in\mathbb Q$ 使 $a\Delta$ 与 $z$ 在相对同调中相同。即
+$H_2(\mathbb R^2,\mathbb R^2\setminus0;\mathbb Q)=\mathbb Q\,[\Delta]$。
+
+目标声明：\verb|verify_PR_ANALYSIS_DM2_H2_RANK_EUC|，实现
+\verb|ImplicitAtlas.Impl.Homology.SurfaceTop.euclidean_point_rank|
+（\verb|LocalRank/Euclidean/Basic.lean|）。
+
+\paragraph{使用的两个已验收结果.}
+\begin{itemize}
+\item \verb|plane_relative_boundary|（PAIR）：相对闭链 $z$ 的边界在
+$\mathbb R^2\setminus0$ 中有唯一的类 $\partial z$；$z,w$ 相对同调当且仅当
+$\partial z=\partial w$；且 $\partial(a z)=a\,\partial z$。
+\item \verb|puncture_triangle_basis|（PUNCTURE）：$c_0=\partial\Delta$，每个
+$c\in H_1(\mathbb R^2\setminus0;\mathbb Q)$ 唯一地写成 $a\,c_0$。
+\end{itemize}
+
+\paragraph{证明.} 取 $c=\partial z$，写 $c=a\,c_0$。对任意 $b\in\mathbb Q$，
+$b\Delta$ 与 $z$ 相对同调当且仅当 $\partial(b\Delta)=b\,c_0=c$。于是 $b=a$ 成立且只有它成立。
+两处用的是同一条链 $\Delta$ 与同一个类 $c_0$。
