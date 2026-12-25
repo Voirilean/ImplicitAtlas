@@ -588,6 +588,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-LBZ-NORM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-LBZ-SMOOTH"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-LBZ-TERMS"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-LBZ-WEAK"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-MUL-EMBC"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-MUL-EMBP"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-MUL-EMBS-LIMIT"] },
