@@ -1,0 +1,18 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-PROPER-NOCOLLAPSE}
+
+\textbf{Statement.} Let $a_k,c_k\to b$ and $e_k\colon C_{a_k}\cong C_{c_k}$. After a subsequence
+$\varphi$, at every smooth point $z_0$ of $C_b$ the maps $e_{\varphi(k)}$ converge to a smooth point
+$y_0$ of $C_b$. This is the analytic core of Deligne--Mumford (1969), \S1, Theorem (1.11).
+
+\textbf{Proof.} The diagonal normal-families argument (card \texttt{...-NOCOLLAPSE-LIMIT}) gives a
+subsequence with a pointwise limit $f$ on the smooth part of $C_b$. Applying it again to
+$e_{\varphi(k)}^{-1}$ gives a further subsequence $\psi$ with a limit $f'$. The convergence to $f$
+passes to $\varphi\circ\psi$: full-sequence convergence implies convergence along the joint filter of
+indices and points of the nearby fibres, which is stable under subsequences. The stability argument
+(card \texttt{...-NOCOLLAPSE-CORE}) then shows that $f(z_0)$ is not a node. \qed
+
+\textbf{Lean.} \texttt{NoCollapse/Basic.lean}, theorem \texttt{smooth\_points\_limit}.
+\end{document}
