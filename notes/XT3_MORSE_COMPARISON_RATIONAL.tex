@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_RATIONAL（Pardon (10.7.5) 的系数有理化）}
+
+对任意空间 $Y$ 与 $k\ge0$，链级映射 $\iota:C_\bullet(Y;\mathbb Z)\to C_\bullet(Y;\mathbb Q)$
+（单形基上系数嵌入）是链映射且自然于连续映射。它诱导
+$f:H_k(Y;\mathbb Z)\to H_k(Y;\mathbb Q)$。
+
+\textbf{引理.} $f$ 是关于非零整数的局部化：(1) 非零整数在右侧可逆；
+(2) 任意有理闭链乘以某个 $m\ne0$ 后是整链，且仍为闭链（$\iota$ 单射）；
+(3) 若 $\iota z=\partial b$，取 $m\ne0$ 使 $mb=\iota b'$，则 $\partial b'=mz$，故 $m[z]=0$。
+
+因此 $\mathbb Q\otimes_{\mathbb Z}H_k(Y;\mathbb Z)\cong H_k(Y;\mathbb Q)$，
+$q\otimes x\mapsto q f(x)$（Lean：\texttt{IsLocalizedModule.isBaseChange}）。
+$\mathbb Q$ 系数的奇异链同调即 \texttt{VFC.HQ}，连续映射的 pushforward 与 $\iota$ 交换，得自然性。
+
+结论：\texttt{ImplicitAtlas.Impl.Full.MC.RationalCoefficients.proved : Comparison.Rationalization}。
+\end{document}
