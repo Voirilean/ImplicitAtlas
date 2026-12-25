@@ -813,6 +813,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.Shrinking.Basic
 import ImplicitAtlas.Impl.Homology.AnnulusDisc.Basic
 import ImplicitAtlas.Impl.Homology.MayerVietoris.Basic
 import ImplicitAtlas.Impl.Homology.SurfaceTop.Components.Basic
+import ImplicitAtlas.Impl.Homology.SurfaceTop.LocalRank.Basic
 import ImplicitAtlas.Impl.Homology.SurfaceTop.LocalRank.Chart.Basic
 import ImplicitAtlas.Impl.Homology.SurfaceTop.LocalRank.Euclidean.Basic
 import ImplicitAtlas.Impl.Homology.SurfaceTop.LocalRank.Pair.Basic

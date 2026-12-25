@@ -1,0 +1,14 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-RANK-ASM}
+
+\paragraph{命题.}（A.\ Hatcher, \emph{Algebraic Topology}, §3.3 局部同调。）对任意（不要求紧的）
+曲面 $M$、点 $x$ 与以 $x$ 为中心的任意坐标图 $\varphi$：$x$ 处相对二闭链都有唯一系数
+$a$（\verb|atPoint z x φ a|）；同系数当且仅当相对同调；有系数的链是相对闭链；系数为 $1$
+的链是该相对同调的基。
+
+目标声明：\verb|verify_PR_ANALYSIS_DM2_H2_RANK_ASM|，实现
+\verb|ImplicitAtlas.Impl.Homology.SurfaceTop.surface_point_rank|
+（\verb|LocalRank/Basic.lean|）。
+
+\paragraph{证明.} 把 \verb|euclidean_point_rank|（平面中参考三角形链生成
+$H_2(\mathbb R^2,\mathbb R^2\setminus0)$）代入 \verb|surface_point_rank_from_plane|
+（任意中心图上的切除与缩放）的唯一假设。两处的平面命题逐字一致，结论不再含临时前提。
