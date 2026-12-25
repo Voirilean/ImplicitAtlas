@@ -1,0 +1,39 @@
+\section*{PRATLAS-ORI-GLUE-SHEAF-CROSS：relief cycle 与法向类的叉积}
+
+设 $I\subseteq J$，$c : X_J^{\mathrm{reg}} \dashrightarrow X_I^{\mathrm{reg}}\times E_{J\setminus I}$ 是
+$(y_0,z_0)$ 处的法向局部积坐标（\texttt{NormalModel}），$K$ 是 $y_0$ 的紧邻域。
+
+\subsection*{结论（\texttt{exists\_cross\_cycle}）}
+存在 $z_0$ 的紧邻域 $K'\subseteq c^{-1}(K\times E)$，使得对每个法向类
+$\omega\in\mathfrak o_{J\setminus I}$ 与 $X_I$ 在 $K$ 上的 relief cycle $(a,b)$，有 $K'$ 上的
+relief cycle，其在零截面点上的值为 $\mathrm{chartDecomposition}^{-1}(a_y\otimes\omega)$。
+
+\subsection*{构造}
+取法向相对闭链 $e$（仿射基单纯形），在小单纯形 $D$ 的边界之外是相对闭链，在 $0$ 处代表
+$E_{J\setminus I}$ 的点同调生成元；$\omega = r\cdot\omega_0$ 由 $r$ 吸收。取紧集
+$K_1\times D\subseteq$ 目标，令 $K' = c^{-1}(K_1\times D)$。叉积链为 $(a\times e,\ b\times e)$
+（\texttt{sh}，带 Koszul 符号的相对 shuffle 积）。
+
+\subsection*{切除与推前}
+\begin{itemize}
+\item $\dim X_I = 0$（无边界）：$b\times e$ 是相对闭链，经 \texttt{excision\_lift} 移入开集
+  $c.\mathrm{target}$，再由 $c^{-1}$ 推前。
+\item $\dim X_I>0$：对 cone 对 $(a\times e, b\times e)$ 使用 \texttt{cone\_excision}，边界部分
+  经 $c^{-1}$ 与边界坐标 \texttt{edgeAt} 推前。
+\end{itemize}
+点值的验证：内点用 \texttt{chartDecomposition\_symm\_interior}，边界点用
+\texttt{chartDecomposition\_symm\_boundary}，两者都归结为 \texttt{decomposition\_value}
+（点叉积的链表示 \texttt{pointCross\_cl} 与坐标搬运 \texttt{pointTransport\_cl}）。
+
+\subsection*{链层工具（\texttt{Chain.lean}）}
+\texttt{sh}、\texttt{rel\_sh}、\texttt{push\_sh}、\texttt{sh\_bd\_left}、\texttt{pointCross\_cl}、
+\texttt{excision\_lift}、\texttt{cone\_excision}、\texttt{pointTransport\_cl}。
+\texttt{ptCl} 是"绝对链代表的点类"的命名包装，使子空间点处的 elaboration 代价可控。
+
+\subsection*{供 $I\subseteq J$ 间过渡使用的公开引理}
+\begin{itemize}
+\item \texttt{exists\_zero\_above}：$X_I$ 的正则零点（基点落在 $X_J$ 的像中）可提升到 $X_J$。
+\item \texttt{zero\_of\_chart}、\texttt{zero\_lift}：法向坐标中 $J$ 的零点即零截面上 $I$ 的零点。
+\item \texttt{exists\_model\_at}：同一坐标在零截面的任意点仍是法向模型。
+\item \texttt{regular\_normalExtension\_at}：正则截面经法向因子扩张后，在扩张恒成立的点附近仍正则。
+\end{itemize}
