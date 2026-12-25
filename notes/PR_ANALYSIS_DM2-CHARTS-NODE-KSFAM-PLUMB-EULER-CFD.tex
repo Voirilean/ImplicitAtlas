@@ -1,0 +1,23 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage{CJKutf8}
+\begin{document}
+\begin{CJK}{UTF8}{gbsn}
+\section*{紧 Riemann 曲面的同调维数}
+
+设 $M$ 是紧的 Hausdorff 复一维流形, 不要求连通. 则 $M$ 第二可数, 连通分支只有有限个,
+$H_0(M;\mathbb Q)$, $H_1(M;\mathbb Q)$, $H_2(M;\mathbb Q)$ 有限维, 且
+\[\dim H_0(M;\mathbb Q)=\dim H_2(M;\mathbb Q)=\#\pi_0(M).\]
+
+\paragraph{证明.}
+紧流形由有限个图卡覆盖, 故第二可数. $M$ 局部连通, 所以每个连通分支是开集;
+于是 $\pi_0(M)$ 是紧的离散空间, 从而有限. 每个分支开且连通, 因而道路连通.
+$M$ 是有限个两两不交开分支的并, 所以 $H_0(M)$ 是各分支 $H_0$ 的直和, 每项为一维.
+$H_1$ 的有限维性对紧 Riemann 曲面 (不要求连通) 已有结论. $H_2$ 的维数等于紧分支的个数,
+而闭子集在紧空间中紧, 故每个分支都是紧的.
+
+Lean 声明: \texttt{compact\_surface\_ranks}, 模块
+\texttt{...KSFamily.Gluing.Euler.CFD}.
+\end{CJK}
+\end{document}
