@@ -1,0 +1,16 @@
+% PR_ANALYSIS_EL2-ELL-CYL-RELLICH-ORDER
+\section*{Sobolev 阶数单调性与范数单调}
+
+设 $m\le k$。则多重指标集满足 $\{a+b\le m\}\subseteq\{a+b\le k\}$
+（\texttt{chartMultiIndices\_subset\_of\_le}），故每个 $k$ 阶弱导数 jet 同时是 $m$ 阶 jet，
+于是 $W^{k,p}(U)\subseteq W^{m,p}(U)$（\texttt{isChartSobolev\_mono\_order}）。
+
+对每个 $k$ 阶 jet $G$，$m$ 阶 jet 范数是 $k$ 阶 jet 范数的部分和（各项非负），因此
+\[
+  \mathrm{NormPow}_{m,p}(f)\le\inf_{G\ k\text{-jet}}\mathrm{JetNormPow}_{m,p}(G)
+  \le\inf_{G\ k\text{-jet}}\mathrm{JetNormPow}_{k,p}(G)=\mathrm{NormPow}_{k,p}(f)
+\]
+（\texttt{chartSobolevNormPow\_mono\_order}）。这一步不需要弱导数唯一性，也不需要 $U$ 开。
+当 $1<p<\infty$ 且 $f\in W^{k,p}(U)$ 时右端有限
+（\texttt{chartSobolevNormPow\_ne\_top\_of\_isChartSobolev}），取 $1/p$ 次幂与实数值后得
+$\|f\|_{W^{m,p}(U)}\le\|f\|_{W^{k,p}(U)}$（\texttt{chartSobolevNorm\_mono\_order}）。
