@@ -1,0 +1,281 @@
+% Notes for card PR_ANALYSIS_DM2-NODE-COUSIN-SOLVER-SETUP-DEFS
+% Module: ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.
+%         Universality.Existence.CousinNonlinear.Solver.SetupDefs
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\olap}{\operatorname{overlap}}
+\newcommand{\Adm}{\operatorname{Adm}}
+\newcommand{\Solves}{\operatorname{Solves}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\DatOk}{\operatorname{DatOk}}
+\newcommand{\ZeroSol}{\operatorname{ZeroSol}}
+\newcommand{\LinSolv}{\operatorname{LinearSolvable}}
+\newcommand{\Solvable}{\operatorname{Solvable}}
+\newcommand{\VF}{\operatorname{VF}}
+\newcommand{\VFB}{\operatorname{VFB}}
+\newcommand{\dom}{\operatorname{dom}}
+\title{The abstract nodal Cousin datum: structure, linear data and solvability}
+\author{Card \texttt{PR\_ANALYSIS\_DM2-NODE-COUSIN-SOLVER-SETUP-DEFS}}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Scope and references}
+This card creates the definition file
+\begin{center}
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Node/}\\
+\texttt{Universality/Existence/CousinNonlinear/Solver/SetupDefs.lean}
+\end{center}
+which is the nodal analogue of the smooth spec \texttt{ImplicitAtlas.Full.DM.CousinDatum}
+(\texttt{src/ImplicitAtlas/Specs/Full/DM/CousinDatum.lean}) and of the concrete nodal
+objects \texttt{BufferedCousin.WorkingCover}
+(\texttt{.../Node/Universality/Existence/BufferedCousin/Coordinate.lean}) and
+\texttt{CousinLinear.NodalLinear}.
+It contains no theorem of geometric content: it fixes the vocabulary (structures, derived
+cochains, linear data, linear and nonlinear solvability) used by the sibling cards
+\texttt{...COUSIN-SOLVER-SETUP-MAIN}, \texttt{-LINEAR}, \texttt{-MAJORANT}, \texttt{-STEP},
+\texttt{-CONVERGE} and \texttt{-TRANSFER}.
+
+The mathematical source is the completeness theorem of Kodaira--Spencer (Acta Math.\ 100
+(1958)) in the form stated by Manetti, \emph{The tangent space to the moduli space of
+holomorphic curves}, arXiv:math/0507286, Thm.~I.50, together with the local node equation
+$xy=t$ of Deligne--Mumford, Publ.\ Math.\ IH\'ES 36 (1969), \S 1, Prop.~(1.5).  The
+level-by-level majorant solution in the nodal case is a direct transcription of the smooth
+one, the node data $(x,y,\tau)$ replacing the smoothing parameter $t$.
+
+\paragraph{Verified target.}
+The locked target \texttt{src/Targets/PR\_ANALYSIS\_DM2-NODE-COUSIN-SOLVER-SETUP-DEFS.lean}
+proves a conjunction of definitional unfolding equations and two trivial inclusions for an
+arbitrary \texttt{NodalDatum E m $\delta$}:
+\begin{itemize}
+\item $\olap(r,i,j) = \{z : z\in B(0,r),\ z\in \Omega_{ij},\ g_{ij}(z,0)\in B(0,r)\}$;
+\item $\mathrm{Ax}(r,i,j)$ and $\mathrm{Ay}(r,i,j)$ unfold to the displayed set;
+\item $\olap(r,i,j)\subseteq B(0,r)$, $\mathrm{Ax}(r,i,j)\subseteq \mathrm{Nm}_{ij}$,
+      $\mathrm{Ay}(r,i,j)\subseteq \mathrm{Nm}_{ij}$;
+\item $\mathrm{xb}_{ij}(z) = x_{ij}(z,0)$, $\mathrm{Gc}_{ij}(z) = g_{ij}(z,0)$;
+\item $\Adm(r,x) \leftrightarrow \VF(r,x.w)\wedge \VFB(x.u)\wedge \VFB(x.uy)$;
+\item $K_\Omega(r,i,j) = \{z : z\in \overline{B}(0,r),\ z\in\Omega_{ij},\ g_{ij}(z,0)\in\overline{B}(0,r)\}$;
+\item $\mathrm{coord}(Q,c,0) = c$ and $\Psi'(Q,c,\psi')(i,(z,s)) = \psi'_{i}(z,\mathrm{coord}(Q,c,s))$.
+\end{itemize}
+Every clause except the last two is closed by \texttt{rfl} (or projection of the defining
+conjunction); \texttt{coord\_zero} is proved by \texttt{zero\_add} and
+\texttt{extChartAt\_to\_inv}, and $\Psi'$ unfolds by \texttt{rfl}.
+
+\section{The structure \texttt{NodalDatum}}
+Let $E$ be a complex normed space and $m,\delta\in\N$.  A \texttt{NodalDatum E m $\delta$}
+carries the data
+\[
+\Omega_{ij}\subseteq\C,\quad
+g_{ij},g'_{ij}:\C\times E\to\C,\quad
+\mathrm{marked}:\mathrm{Fin}\,m\to\mathrm{Prop},\quad
+\delta_r\in\R,
+\]
+\[
+\mathrm{Nm}_{ij},\mathrm{Nc}_{ij}\subseteq\C,\quad
+x_{ij},y_{ij},x'_{ij},y'_{ij}:\C\times E\to\C,\quad
+\tau_j,\tau'_j:E\to\C .
+\]
+Here $(z,s)$ denotes the central disc coordinate $z$ and the base coordinate $s$ centred at the
+base point, so that the central fibre is $s=0$.
+
+\subsection{Chart data (same shape as the smooth \texttt{CousinDatum})}
+\begin{enumerate}
+\item $\Omega_{ij}$ is open, $\Omega_{ij}\subseteq B(0,1)$ and $\Omega_{ii}=B(0,1)$;
+\item $g_{ij}$ and $g'_{ij}$ are analytic in $(z,s)$ at $(z,0)$ for $z\in\Omega_{ij}$;
+\item \emph{self:} on $B(0,1)$, $g_{ii}(z,s)=z$ and $g'_{ii}(z,s)=z$ eventually near $s=0$;
+\item \emph{central:} for $z\in\Omega_{ij}$,
+  $g'_{ij}(z,0)=g_{ij}(z,0)$, $g_{ij}(z,0)\in\Omega_{ji}$ and
+  $g_{ji}(g_{ij}(z,0),0)=z$;
+\item \emph{cocycle:} for $z\in\Omega_{ij}$ with $g_{ij}(z,0)\in\Omega_{jk}$,
+  $z\in\Omega_{ik}$ and, near $(z,0)$,
+  $g_{ik}=g_{jk}(g_{ij},\mathrm{id})$ and $g'_{ik}=g'_{jk}(g'_{ij},\mathrm{id})$;
+\item \emph{cover:} every $z\in B(0,15/16)$ is either in a half-disc of another product chart
+  ($\exists j,\ z\in\Omega_{ij},\ g_{ij}(z,0)\in B(0,1/2)$) or in an inner nodal disc
+  ($\exists j,\ z\in\mathrm{Nm}_{ij},\ |x_{ij}(z,0)|<\delta_r/2,\ |y_{ij}(z,0)|<\delta_r/2$);
+  the radius $15/16$ is the largest disc on which the concrete covering of the central fibre
+  (\texttt{hcov} of \texttt{BufferedNodalCover}) is available uniformly for every chart;
+\item \emph{compact:} for $r<1$ the closed Kodaira--Spencer shell
+  $\{z\in\overline B(0,r): z\in\Omega_{ij},\ g_{ij}(z,0)\in\overline B(0,r)\}$ is compact
+  (proved in the smooth case by the diagonal trick
+  $\mathrm{fst}''((\overline B_r\times\overline B_r)\cap(\psi_i\times\psi_j)^{-1}\Delta)$);
+\item \emph{marked\_notMem:} if $i$ is marked and $j\ne i$, then $0\notin\Omega_{ij}$.
+\end{enumerate}
+
+\subsection{Node data}
+\begin{enumerate}
+\item \emph{threshold:} $\delta_r>0$; this is the working radius of the node charts
+  ($O_j=\{z\in O^{+}_j: |X_j(z)|<\delta_r,\ |Y_j(z)|<\delta_r\}$ in
+  \texttt{BufferedCousin.WorkingCover}).
+\item \emph{domain/core:} $\mathrm{Nm}_{ij}$ is open, $\mathrm{Nm}_{ij}\subseteq B(0,1)$,
+  $z\in\mathrm{Nm}_{ij}$ with $|z|<15/16$ implies $z\in\mathrm{Nc}_{ij}$, and $\mathrm{Nc}_{ij}$
+  is compact.
+  Concretely, with $\delta_r^{(2)}=(\delta_r+\delta_r^{+})/2$,
+  \[
+  \mathrm{Nm}_{ij} = \{z\in B(0,15/16): \psi_i(z,b)\in O^+_j,\ |X_j(\psi_i(z,b))|<\delta_r^{(2)},\
+  |Y_j(\psi_i(z,b))|<\delta_r^{(2)}\},
+  \]
+  \[
+  \mathrm{Nc}_{ij} = \{z\in \overline B(0,15/16): \psi_i(z,b)\in O^+_j,\
+  |X_j(\psi_i(z,b))|\le \delta_r^{(2)},\ |Y_j(\psi_i(z,b))|\le \delta_r^{(2)}\};
+  \]
+  then $\mathrm{Nc}_{ij}$ is compact (a limit point remains in $O^+_j$ by continuity of the
+  inverse $Z_j$, \texttt{hinverse}, and injectivity \texttt{hinj}).  The inclusion field is
+  stated with the extra hypothesis $|z|<15/16$, so it holds whether $\mathrm{Nm}_{ij}$ is cut
+  out at radius $15/16$ or at radius $1$.
+\item \emph{analyticity:} $x_{ij},y_{ij},x'_{ij},y'_{ij}$ are analytic in $(z,s)$ at
+  $(z,0)$ for $z\in\mathrm{Nc}_{ij}$; $\tau_j,\tau'_j$ are analytic at $0$.
+\item \emph{central matching:} $x'_{ij}(z,0)=x_{ij}(z,0)$ and $y'_{ij}(z,0)=y_{ij}(z,0)$ on
+  $\mathrm{Nm}_{ij}$; $\tau_j(0)=\tau'_j(0)=0$.
+\item \emph{cocycle\_x / cocycle\_y:} for $z\in\Omega_{ij}\cap\mathrm{Nc}_{ik}$, near $(z,0)$,
+  \[
+  x_{ik} = x_{jk}(g_{ij},\mathrm{id}),\quad x'_{ik}=x'_{jk}(g'_{ij},\mathrm{id}),
+  \]
+  and the same for $y$ (this is the two-variable form of
+  \texttt{BufferedCousin.Lift.$\Psi$\_overlap} and of the $Q$-side cocycle of $\Psi'$).
+\item \emph{prod:} on $\mathrm{Nm}_{ij}$, near $s=0$,
+  $x_{ij}(z,s)y_{ij}(z,s)=\tau_j(s)$ and $x'_{ij}(z,s)y'_{ij}(z,s)=\tau'_j(s)$.
+\item \emph{inj\_x / inj\_y:} $x_{ij}(\cdot,0)$ and $y_{ij}(\cdot,0)$ are injective on their
+  non-vanishing loci inside $\mathrm{Nm}_{ij}$.
+\item \emph{not\_both:} on $\mathrm{Nm}_{ij}$ the two node coordinates are not both
+  locally identically zero on the central fibre.
+\end{enumerate}
+All the chart and node fields are satisfied by the concrete data produced by the sibling card
+\texttt{SETUP-MAIN} (construction out of a \texttt{BufferedCousin.WorkingCover} of the first
+family, matching node data of the second family, and the linear data \texttt{hlin}).
+
+\section{Derived objects}
+For $D:\mathrm{NodalDatum}\,E\,m\,\delta$:
+\begin{align*}
+\olap_D(r,i,j) &= \{z: z\in B(0,r),\ z\in\Omega_{ij},\ g_{ij}(z,0)\in B(0,r)\},\\
+\mathrm{Gc}_{ij}(z) &= g_{ij}(z,0),\\
+\mathrm{KS}_{ij}(v,z) &= \partial_s g_{ij}(z,0)\,v \big/ \partial_z g_{ij}(\cdot,0)(z),\\
+\delta w\,_{ij}(z) &= w_j(\mathrm{Gc}_{ij}(z))/\partial_z\mathrm{Gc}_{ij}(z) - w_i(z),\\
+\VF(r,w) &= \big(\forall i,\ w_i\ \text{holomorphic on } B(0,r)\big)\ \wedge\
+  \big(\forall i,\ \mathrm{marked}_i \Rightarrow w_i(0)=0\big),\\
+d\tau\,(v)_j &= \partial_s \tau_j(0)\,v,\\
+\mathrm{xb}_{ij}(z) &= x_{ij}(z,0),\qquad \mathrm{yb}_{ij}(z)=y_{ij}(z,0),\\
+\mathrm{Ax}(r,i,j) &= \{z\in B(0,r): z\in\mathrm{Nm}_{ij},\ x_{ij}(z,0)\ne 0,\
+  |x_{ij}(z,0)|<\delta_r,\ |y_{ij}(z,0)|<\delta_r\},\\
+\mathrm{Ay}(r,i,j) &= \{z\in B(0,r): z\in\mathrm{Nm}_{ij},\ y_{ij}(z,0)\ne 0,\
+  |x_{ij}(z,0)|<\delta_r,\ |y_{ij}(z,0)|<\delta_r\},\\
+\mathrm{KSx}_{ij}(v,z) &= \partial_s x_{ij}(z,0)\,v\big/\partial_z\mathrm{xb}_{ij}(z),\\
+\mathrm{KSy}_{ij}(v,z) &= \partial_s y_{ij}(z,0)\,v\big/\partial_z\mathrm{yb}_{ij}(z),\\
+\delta x\,_{ij}(z) &= u_j(\mathrm{xb}_{ij}(z))/\partial_z\mathrm{xb}_{ij}(z)-w_i(z),\\
+\delta y\,_{ij}(z) &= uy_j(\mathrm{yb}_{ij}(z))/\partial_z\mathrm{yb}_{ij}(z)-w_i(z),\\
+\VFB(u) &= \forall j,\ u_j\ \text{holomorphic on } B(0,\delta_r)\ \wedge\ u_j(0)=0,\\
+K_\Omega(r,i,j) &= \{z\in\overline B(0,r): z\in\Omega_{ij},\ g_{ij}(z,0)\in\overline B(0,r)\}.
+\end{align*}
+The whitespace is irrelevant: these are the definitions used by the target's \texttt{rfl}
+steps.  \texttt{isCompact\_K$\Omega$} derives compactness of $K_\Omega(r,i,j)$ for $r<1$ from
+the \texttt{compact} field.  Several elementary consequences are recorded in the module:
+\texttt{mem\_overlap}, \texttt{mem\_Ax}, \texttt{mem\_Ay}, \texttt{mem\_K$\Omega$},
+\texttt{overlap\_subset\_ball}, \texttt{Ax\_subset\_Nm}, \texttt{Ay\_subset\_Nm},
+\texttt{xb\_apply}, \texttt{yb\_apply}, \texttt{Gc\_apply}, \texttt{d$\tau$\_apply},
+\texttt{analytic\_Gc}, \texttt{analytic\_x\_nm}, \texttt{analytic\_y\_nm},
+\texttt{analytic\_x'\_nm}, \texttt{analytic\_y'\_nm}, \texttt{analytic\_xb},
+\texttt{analytic\_yb}, and the identification of the Kodaira--Spencer cochains with the
+partial derivatives of the two-variable functions (\texttt{KS\_eq}, \texttt{KSx\_eq},
+\texttt{KSy\_eq}).
+
+\section{Linear data and linear solvability}
+The linearised nodal Cousin problem has data
+\[
+\Dat_D:\quad \theta:\mathrm{Fin}\,m\to\mathrm{Fin}\,m\to\C\to\C,\quad
+\theta_x:\mathrm{Fin}\,m\to\mathrm{Fin}\,\delta\to\C\to\C,\quad
+\theta_y:\mathrm{Fin}\,m\to\mathrm{Fin}\,\delta\to\C\to\C,\quad
+s:\mathrm{Fin}\,\delta\to\C,
+\]
+and unknowns
+\[
+\Sol_D:\quad v\in E,\quad w:\mathrm{Fin}\,m\to\C\to\C,\quad
+u,uy:\mathrm{Fin}\,\delta\to\C\to\C .
+\]
+For $r\in[3/4,1)$:
+\begin{itemize}
+\item \texttt{DatOk}$(r,z)$: holomorphy of $\theta$ on the overlaps, the Čech cocycle
+  relation, holomorphy of $\theta_x,\theta_y$ on the branches, and the two mixed
+  compatibility relations linking $\theta$ to $\theta_x,\theta_y$ through $\mathrm{Gc}$;
+\item \texttt{Solves}$(r,x,z)$: the four equations
+  $\theta = \mathrm{KS}\,v+\delta w\,w$ on $\olap(r)$,
+  $\theta_x = \mathrm{KSx}\,v+\delta x(w,u)$ on $\mathrm{Ax}(r)$,
+  $\theta_y = \mathrm{KSy}\,v+\delta y(w,uy)$ on $\mathrm{Ay}(r)$,
+  $d\tau(v)=s$;
+\item \texttt{Hom}$(r,x)$: the same four equations with zero right hand side;
+\item $\Adm(r,x) = \VF(r,x.w)\wedge\VFB(x.u)\wedge\VFB(x.uy)$ (this is the clause checked by
+  the target via \texttt{Iff.rfl});
+\item $\ZeroSol(r,x)$: $v=0$, $w=0$ on $B(0,r)$, $u=uy=0$ on $B(0,\delta_r)$;
+\item $\LinSolv(D)$: for every $r\in[3/4,1)$ there is $C>0$ such that
+  \begin{enumerate}
+  \item every compatible bounded datum $z$ with bounds $M$ on $\theta,\theta_x,\theta_y,s$
+    has an admissible solution $x$ with
+    $\|v\|\le CM$, $\|w\|\le CM$ on $B(0,r)$ and $\|u\|,\|uy\|\le CM$ on $B(0,\delta_r)$;
+  \item every admissible homogeneous solution is zero.
+  \end{enumerate}
+  This is exactly the conclusion of the completed card \texttt{...SOLVE-LINEAR}
+  (\texttt{nodal\_linear\_cousin} in \texttt{CousinLinear/Basic.lean}), with
+  $\mathrm{mfderiv}$ at $b$ replaced by the partial derivatives at $0$ in centred
+  coordinates.  The sibling card \texttt{SETUP-MAIN} translates \texttt{hlin} into
+  $\LinSolv(D)$ using \texttt{BufferedCousin.Lift.KS\_eq}, \texttt{KSx\_eq}, \texttt{KSy\_eq}
+  and the identification of the concrete sets \texttt{Ov}, \texttt{G}, \texttt{Ax},
+  \texttt{Ay} with the abstract ones.
+\end{itemize}
+
+\section{Nonlinear solvability}
+$\Solvable(D)$ states that there exist $\rho>0$, a holomorphic $f:E\to E$ with $f(0)=0$ and
+holomorphic $u_i(z,t)$ on $B(0,7/8)\times B(0,\rho)$ such that: $u_i(z,0)=z$, $u_i$ takes
+values in the unit disc, $u_i(0,t)=0$ on marked charts, and the following equations hold on
+$B(0,\rho)$:
+\[
+g_{ij}(u_i(z,t),f(t)) = u_j(g'_{ij}(z,t),t)\quad (z\in\olap(4/5,i,j)),
+\]
+\[
+\tau_j(f(t)) = \tau'_j(t),
+\]
+\[
+x_{ij}(u_i(z,t),f(t)) = x'_{ij}(z,t),\qquad
+y_{ij}(u_i(z,t),f(t)) = y'_{ij}(z,t)
+\]
+for $z\in\mathrm{Nm}_{ij}$ with $|z|\le 4/5$, $|x_{ij}(z,0)|\le\delta_r$,
+$|y_{ij}(z,0)|\le\delta_r$.  This is the nodal version of
+\texttt{CousinDatum.Solvable}; the node clauses are precisely what the card
+\texttt{CONVERGE} obtains by first solving on the branches
+$\mathrm{Ax}(7/8),\mathrm{Ay}(7/8)$ and then extending to the closed $4/5$-disc by the
+identity theorem, using \texttt{prod}, \texttt{inj\_x}, \texttt{inj\_y} and
+\texttt{not\_both}.  The card \texttt{TRANSFER} transports this solution back to the
+families through $\mathrm{coord}$ and $\Psi'$.
+
+\section{Second-family coordinates: \texttt{coord} and $\Psi'$}
+For a family $Q:\mathrm{CurveFamilyData}\,g\,n$ and a base point $c\in Q.B$ put
+\[
+\mathrm{coord}(Q,c)(s) = \big(\mathrm{extChartAt}\ \mathfrak I(\C,\mathrm{BaseModel}\,g\,n)\ c
+\big)^{-1}\big(s + \mathrm{extChartAt}\ \cdot\ c\ c\big),
+\]
+the base coordinate centred at $c$; \texttt{coord\_zero} is
+$\mathrm{coord}(Q,c)(0)=c$ (by \texttt{zero\_add} and \texttt{extChartAt\_to\_inv}) and
+\texttt{coord\_apply} is the defining equation.  For product charts
+$\psi':\mathrm{Fin}\,m\to\C\to Q.B\to Q.T$ of the second family, the lift to centred base
+coordinates is
+\[
+\Psi'(Q,c,\psi')(i,(z,s)) = \psi'_i(z,\mathrm{coord}(Q,c)(s)),
+\]
+and \texttt{$\Psi'$\_apply} is its unfolding (\texttt{rfl}).  These are the exact analogues
+of the private definitions \texttt{coord}, \texttt{coord\_zero} and \texttt{$\Psi$\_overlap}
+in \texttt{Smooth/Universality/Cousin/Nonlinear/Reduce/Basic.lean} and
+\texttt{BufferedCousin/Lift.lean}.
+
+\section{Verification summary}
+The target \texttt{verify\_pr\_analysis\_dm2\_node\_cousin\_solver\_setup\_defs} checks the
+twelve clauses listed in the introduction.  In the file, the corresponding definitions are
+transparent (\texttt{def}, not \texttt{abbrev} or irreducible), so the \texttt{rfl} steps of
+the locked proof succeed; the only non-definitional clause \texttt{coord\_zero} is proved by
+the standard chart lemma, and \texttt{$\Psi'$\_apply} holds definitionally.  The module has
+it contains no unfinished proof step, no extra assumption, and imports no locked verification file.  It imports only
+\texttt{CurveFamilyData}, \texttt{ForgetStabilize}, \texttt{CousinDatum} and
+\texttt{BufferedCousin.Coordinate} (the latter so that the namespace opened by the target
+exists; the definitions themselves do not depend on the concrete cover).
+\end{document}
