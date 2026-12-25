@@ -1,0 +1,242 @@
+% PR_ANALYSIS_EL2-SA — EL2 SectionAtlas series: assembly of SectionAtlasAnalysis
+% Paper: J. Pardon, "Implicit atlases and virtual fundamental cycles", arXiv:1309.2370v6.
+% Local text dump: docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt
+% "l.NNNN" below = line numbers of that dump; page numbers are the paper's.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{longtable}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\newcommand{\tgt}[1]{\texttt{#1}}
+\newcommand{\loc}[1]{\textsf{#1}}
+\title{PR\_ANALYSIS\_EL2-SA: assembly of \tgt{ImplicitAtlas.Full.EL.SectionAtlasAnalysis}}
+\author{Voirilean implicit-atlas worker (session b5415e95)}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{0. Summary}
+This card is the \emph{assembly point} of the EL2 SectionAtlas series. All seven
+dependency cards are COMPLETED on the mainline (SA-GEO, SA-JSQ, SA-LIN, SA-LOC,
+SA-RFR, SA-REP, SA-EST), so the target
+\begin{quote}
+\tgt{theorem verify\_PR\_ANALYSIS\_EL2\_SectionAtlas : ImplicitAtlas.Full.EL.SectionAtlasAnalysis := sectionAtlasAnalysis}
+\end{quote}
+is a thin wiring task: the contract
+\begin{quote}
+\tgt{SectionAtlasAnalysis := SectionAtlas.FullTargets $\wedge$ SectionAtlas.Comparison}
+\end{quote}
+(\tgt{src/ImplicitAtlas/Specs/Full/EL/SectionAtlasComparison.lean}, l.244) is
+inhabited by the single module
+\tgt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionAtlas/Basic.lean}
+(87 lines, three theorems + one definition-level assembly). No mathematics is
+re-proved: each proof obligation of the target is discharged by exactly one
+mainline theorem of a sibling card. The module contains no
+\tgt{sorry}/\tgt{admit}/\tgt{axiom}/\tgt{native\_decide}, weakens no hypothesis,
+does not import \tgt{Targets}, and passes the single-file Lean diagnostic
+(job \tgt{249e2f11-a4d8-41e8-aa74-619f770a7bd5}, 0 errors).
+
+\section*{1. What the contract says, in the paper's vocabulary}
+Throughout, $X$ is a compact Hausdorff (in Lean: \tgt{CompactSpace} + \tgt{T2Space})
+topological surface, $P:=$ \tgt{ChartSystem X I} is a finite smooth atlas, and
+$V:=$ \tgt{BundleCocycle P F} is a rank-$|F|$ vector bundle on $X$ (in the paper
+$u_\alpha^*TX$, cf.\ l.6548). The Lean notion \tgt{sobolevSections P V k p} is the
+$W^{k,2}$-space of sections of $V$ in the atlas $P$, and \tgt{sobolevNorm P k p} is
+its norm. The predicate \tgt{SmoothNormalizedAtlas P V} records that $P$ is
+\emph{normalized} and that the bundle is trivialized over each chart --- this is the
+Lean counterpart of Pardon's local trivializations (B.4.1) obtained by parallel
+transport, l.6558--6560, and of the ``fixed metric on $TX$ used to define Sobolev
+norms of sections'', l.6545--6547.
+
+\paragraph{Paper anchors used in this note.}
+\begin{itemize}
+\item[$\bullet$] \textbf{B.4, p.142, l.6544--6554.} $k\in\mathbb Z_{\ge6}$, $\delta\in(0,1)$,
+a metric on $TX$ is fixed ``for the purposes of defining Sobolev norms of sections''
+(l.6545--6547). $W^{k,2}(C_\alpha,u_\alpha^*TX)$ is the space of sections whose
+pullback to the normalization $\widetilde C_\alpha$ is $W^{k,2}$; ``both $W^{k,2}$
+and $W^{k-1,2}$ refer to spaces of functions on the compact Riemann surface
+$\widetilde C_\alpha$'' (l.6548--6552). ``The specific choice of metric on $C_\alpha$
+used to define the norms $\|\cdot\|_{k,2}$ and $\|\cdot\|_{k-1,2}$ will be of little
+importance (they will matter only up to commensurability)'' (l.6552--6554).
+\item[$\bullet$] \textbf{(B.4.1), p.142, l.6558--6560.} Local trivialization of $TX$
+over ends/necks by parallel transport $\mathrm{PT}_{u_0(n)\to p}:T_{u_0(n)}X\to T_pX$.
+\item[$\bullet$] \textbf{Definition B.4.1--B.4.3, p.142--143, l.6564--6616.} The weighted
+spaces are defined ``using the usual $(k,2)$ norm away from the ends/necks'' and the
+trivialization (B.4.1) over ends/necks.
+\item[$\bullet$] \textbf{Remark C.4.2, p.173, l.8019--8022.} ``The particular choice of
+trivializations and connections in the definition above is not crucial: any other
+(fixed) choice would lead to a \emph{uniformly commensurable norm} (this holds
+because $u_0$ satisfies the exponential decay estimates (C.6.1), (C.6.3), and
+because $\delta<1$ and $\delta<\delta_i$).''
+\end{itemize}
+
+\section*{2. Quantifier-by-quantifier annotation of the target}
+We list every quantifier of \tgt{SectionAtlasAnalysis} with its Lean binder, its
+paper reading, and its source.
+
+\subsection*{2.1 First conjunct: \tgt{SectionAtlas.FullTargets}}
+\begin{longtable}{@{}p{0.30\textwidth}p{0.33\textwidth}p{0.30\textwidth}@{}}
+\hline
+Lean binder & Meaning & Paper source \\
+\hline
+\endhead
+\tgt{X}, \tgt{[CompactSpace X]}, \tgt{[T2Space X]} & the compact Riemann surface $\widetilde C_\alpha$ (equivalently $C_\alpha$) on which the norms are taken & l.6548--6552 (``compact Riemann surface $\widetilde C_\alpha$'') \\
+\tgt{[Fintype I]}, \tgt{[Fintype F]}, \tgt{[DecidableEq F]} & a finite smooth atlas (nodes are finite in number, Appendix~B), and a finite-rank bundle $u_\alpha^*TX$ ($F=T_xX$) & l.6548; (B.4.1) l.6558--6560 \\
+\tgt{P : ChartSystem X I} & the (normalized) atlas $\{C_\alpha\}$ with its charts & B.4 preamble l.6544--6551 \\
+\tgt{V : BundleCocycle P F} & the bundle $u_\alpha^*TX$ via its transition cocycle in the atlas $P$ & l.6548, (B.4.1) \\
+\tgt{hS : SmoothNormalizedAtlas P V} & $P$ is normalized; $V$ is trivialized over each chart, derivatives measured in these trivializations & (B.4.1) l.6558--6560; metric fixed l.6545--6547 \\
+\tgt{n : $\mathbb N$} & the smoothness index $k$ (paper: $k\ge6$; Lean keeps $n$ arbitrary so that the statement also covers $k-1$) & l.6545 ``Fix $k\in\mathbb Z_{\ge6}$'' \\
+\tgt{r : $\mathbb R^{\ge0\infty}$}, \tgt{hr : IsSobolevExponent r} & the integrability exponent $2$ (a Sobolev exponent in $(1,\infty]$) & l.6548 ``$W^{k,2}$''; l.6584 ``$W^{2,2}\hookrightarrow C^0$'' \\
+\tgt{s $\in$ sobolevSections P V n r} & a section of $u_\alpha^*TX$ over $C_\alpha$ whose pullback to $\widetilde C_\alpha$ is $W^{k,2}$ & l.6548--6551 \\
+\tgt{a : I}, \tgt{i : F} & a chart index (``away from the ends/necks'') and a component in the trivialization (B.4.1) & Def.~B.4.1 l.6564--6572; Def.~B.4.3 l.6614--6616 \\
+\hline
+\end{longtable}
+\textbf{Assertion.} \tgt{IsChartSobolevLoc (P.chart a).target n r (fun y => s a y i)}: the
+$i$-th component of $s$ in the chart $a$ is locally $W^{n,r}$ on the \emph{whole}
+chart target. In the paper this is the content of ``the usual $(k,2)$ norm away from
+the ends/necks'' (l.6566, l.6588, l.6614): since $W^{k,2}$ on the compact
+$\widetilde C_\alpha$ is a \emph{local} condition, a section that is $W^{k,2}$ on
+$\widetilde C_\alpha$ is $W^{k,2}$ on every chart domain, with no decay weight.
+Discharged by \tgt{LocalTargets.sectionsLocalOnTargets} (card SA-LOC).
+
+\subsection*{2.2 Second conjunct: \tgt{SectionAtlas.Comparison}}
+\begin{longtable}{@{}p{0.30\textwidth}p{0.33\textwidth}p{0.30\textwidth}@{}}
+\hline
+Lean binder & Meaning & Paper source \\
+\hline
+\endhead
+\tgt{X}, \tgt{I}, \tgt{J}, \tgt{F}, typeclasses & same surface, \emph{two} finite atlases $P$ (index set $I$) and $Q$ (index set $J$), same rank-$|F|$ bundle & Remark C.4.2 l.8019--8020 ``any other (fixed) choice'' \\
+\tgt{P : ChartSystem X I}, \tgt{Q : ChartSystem X J} & the two choices of trivializations/atlases being compared & Remark C.4.2 \\
+\tgt{V : BundleCocycle P F}, \tgt{W : BundleCocycle Q F} & the bundle $u_\alpha^*TX$ in the two cocycles & l.6548; (B.4.1) \\
+\tgt{hP}, \tgt{hQ : SmoothNormalizedAtlas \ldots} & both atlases are normalized and both cocycles are trivialized as in (B.4.1) & (B.4.1) l.6558--6560 \\
+\tgt{D : ChangeMatrix X I J F}, \tgt{E : ChangeMatrix X J I F} & the change-of-trivialization matrices (smooth $|F|\times|F|$ matrix-valued functions on overlaps) & Remark C.4.2 ``choice of trivializations'' \\
+\tgt{h : JointlySmooth V W D E} & the two trivializations are jointly smooth across the two atlases (the ``fixed'' in ``any other (fixed) choice'') & Remark C.4.2 l.8019--8020 \\
+\tgt{n}, \tgt{r}, \tgt{hr} & as in \S2.1 & l.6545, l.6548 \\
+\hline
+\end{longtable}
+\textbf{Assertion.} \tgt{Transport V W D E n r $\wedge$ Transport W V E D n r}: in both
+directions, the re-framing operator
+\begin{quote}
+\tgt{reframe R M q : SectionFamily A $\to_\ell$ SectionFamily B},\quad
+\tgt{reframe R M q s b z = (M a b x).mulVec (s a (S.chart a x))}
+\end{quote}
+which re-expresses a section in the other atlas, is
+\begin{enumerate}
+\item linear and bounded on $W^{k,2}$ (\tgt{SobolevSectionsLinear}) --- the matrix $M$
+is smooth, hence a zeroth-order bounded operator on $W^{k,2}$ (l.6552--6554);
+\item compatible with the norm as a functional of the a.e.\ class (\tgt{NormDescends})
+--- the norm is defined through integrals, (B.4.3) l.6573--6582;
+\item well-defined on Sobolev sections and respecting a.e.\ equality (\tgt{Descends}),
+and \tgt{Represents} the same geometric section in either atlas, with
+\tgt{Represents} $\Leftrightarrow$ \tgt{SameSectionAE} characterizing exactly the
+sections that coincide with the re-framed one (the clause
+\tgt{$\forall t$, Represents S R M s t $\leftrightarrow$ SameSectionAE R (reframe R M q s) t});
+\item \emph{uniformly bounded}: $\exists C>0$, $\|\mathrm{reframe}\,s\|_{k,2}^{Q}
+\le C\,\|s\|_{k,2}^{P}$ for every section $s$ and every selector $q$
+(\tgt{reframe\_bound}). Together with the swapped statement this is precisely the
+``uniformly commensurable norm'' of Remark C.4.2, l.8019--8022.
+\end{enumerate}
+The \emph{selector} \tgt{q : Selector S} ($q x$ picks a chart of $S$ containing $x$) is
+the only bookkeeping device with no paper counterpart: the re-framing is defined
+chart-wise on overlaps, and $q$ fixes which chart is used at each point; the
+statements are asserted \emph{for all} $q$, which is the Lean way of saying that the
+value is independent of the choice (it is defined up to a.e.\ equality).
+
+\section*{3. Assembly map (target obligation $\to$ mainline theorem)}
+\begin{longtable}{@{}p{0.42\textwidth}p{0.36\textwidth}p{0.14\textwidth}@{}}
+\hline
+Proof obligation & Discharged by & Card \\
+\hline
+\endhead
+\tgt{FullTargets} & \tgt{LocalTargets.sectionsLocalOnTargets} & SA-LOC \\
+\tgt{Transport.1 : SobolevSectionsLinear} & \tgt{SobolevSectionsBanach.Algebra.sectionAlgebraFacts (hp := hr).1} & SA-LIN \\
+\tgt{Transport.2 : NormDescends} & \tgt{ImplicitAtlas.Full.EL.sobolevNorm\_congr\_ae} & SA-LIN (spec) \\
+\tgt{Transport.2.1 : Descends (reframe \ldots q)} & \tgt{ReframeTransport.reframe\_descends} & SA-REP \\
+\tgt{Transport.2.2 : Represents / iff} & \tgt{ReframeTransport.reframe\_transport} & SA-REP \\
+\tgt{Transport.2.2 : $\exists C>0$ bound} & \tgt{ReframeBound.reframe\_bound} & SA-EST \\
+\tgt{Transport W V E D} (swap) & \tgt{transport\_of\_jointlySmooth} + \tgt{JointlySmoothFacts.jointlySmooth\_swap} & SA-JSQ \\
+\tgt{FullTargets $\wedge$ Comparison} & \tgt{sectionAtlasAnalysis := $\langle$fullTargets, comparison$\rangle$} & this card \\
+\hline
+\end{longtable}
+
+\section*{4. The module \tgt{SectionAtlas/Basic.lean}}
+\begin{enumerate}
+\item \textbf{Imports.} \tgt{ImplicitAtlas.Impl.Full.EL.SobolevSectionsBanach.Algebra} (for
+\tgt{sectionAlgebraFacts} and \tgt{sobolevNorm\_congr\_ae}), the four sibling modules
+\tgt{SectionAtlas.\{JointlySmoothFacts,LocalTargets,ReframeBound,ReframeTransport\}.Basic},
+and the contract \tgt{Specs/Full/EL/SectionAtlasComparison}. The modules
+\tgt{ChartGeometry}, \tgt{ReframeLocal}, \tgt{SectionAlgebra} are reached transitively;
+none of them is needed by name here. \tgt{open scoped ENNReal} is required because the
+statement mentions $\mathbb R^{\ge0\infty}$, which is scoped notation.
+\item \textbf{\tgt{theorem fullTargets : SectionAtlas.FullTargets}.} After stripping the
+nine implicit/explicit binders, the goal is literally
+\tgt{IsChartSobolevLocVec (P.chart a).target n r (s a)}, which is
+\tgt{sectionsLocalOnTargets P V hS n r hr hs a}; \tgt{IsChartSobolevLocVec} unfolds to
+\tgt{$\forall i$, IsChartSobolevLoc \ldots (fun x => f x i)} (\tgt{WeakDerivatives.lean} l.164),
+so the component index \tgt{i} is handed over directly. Zero new proof.
+\item \textbf{\tgt{theorem transport\_of\_jointlySmooth}.} The \tgt{Transport} structure
+is a 4-fold conjunction in the order \tgt{SobolevSectionsLinear}, \tgt{NormDescends},
+\tgt{$\forall q$, Descends \ldots}, \tgt{$\forall q s$, Represents\ldots $\wedge$ $\exists C$ bound}.
+The anonymous constructor is refined with, in order:
+\tgt{(sectionAlgebraFacts (S := P) (T := V) (k := n) (p := r) hr).1};
+\tgt{fun s t hst => sobolevNorm\_congr\_ae P hst n r}; \tgt{fun q => reframe\_descends \ldots q};
+and for the last component \tgt{fun q s =>} the membership \tgt{s.property} is fed to
+\tgt{reframe\_transport}, whose conjunct \tgt{$\forall t \in sobolevSections$, \ldots} becomes
+\tgt{fun t => hmem.2.2 t t.property} because \tgt{Reps R k p} is coercively the subtype
+\tgt{\^\ (sobolevSections R U k p)}. The bound is \tgt{reframe\_bound} with the coercion
+\tgt{s.val} and \tgt{s.property}. (Named arguments \tgt{(S := P)} etc.\ are needed because
+\tgt{S T k p} are inherited from a \tgt{variable} line and are not found by unification
+alone; this is a presentational quirk of \tgt{sectionAlgebraFacts}, not a semantic
+obstruction.)
+\item \textbf{\tgt{theorem comparison : SectionAtlas.Comparison}.} Apply
+\tgt{transport\_of\_jointlySmooth} twice, the second time with the roles of $(P,V,D)$ and
+$(Q,W,E)$ exchanged; the hypothesis \tgt{JointlySmooth W V E D} is exactly
+\tgt{jointlySmooth\_swap \ldots h} (card SA-JSQ: joint smoothness of the transitions is
+symmetric). This symmetry is the paper's ``any other (fixed) choice'' being a
+\emph{symmetric} relation between the two trivializations, l.8019--8020.
+\item \textbf{\tgt{sectionAtlasAnalysis}} is $\langle$\tgt{fullTargets}, \tgt{comparison}$\rangle$.
+\end{enumerate}
+
+\section*{5. Remarks on the formalization and lessons learned}
+\begin{itemize}
+\item The whole card is an \emph{assembly} in the sense of the series design: the
+contract's components were deliberately cut so that each is a self-contained theorem
+of one sub-card; the assembly only has to match argument order and named arguments.
+No condition was weakened, and no \tgt{sorry}/\tgt{axiom} was introduced (the Lean
+diagnostic checks for forbidden tokens on every run).
+\item First diagnostic failed with a single parse error
+(\tgt{Basic.lean:58:48: error: expected token}) whose cascading effect was two
+``unknown identifier \tgt{transport\_of\_jointlySmooth}'' messages. Cause: the binder
+\tgt{(r : $\mathbb R^{\ge0\infty}$)} uses Mathlib's \emph{scoped} notation
+\tgt{$\mathbb R^{\ge0\infty}$} for \tgt{ENNReal}; the module lacked
+\tgt{open scoped ENNReal}, which every sibling module carries. Lesson: read the
+\emph{first} error line and map it to the local file (here \tgt{[System.IO.File]::ReadAllLines})
+before touching the proof.
+\item Lean reports positions in the file as uploaded; after a \tgt{write} the local draft
+and the remote file are byte-identical (same size), so local line numbers can be trusted.
+\item Remote calls used: \textbf{26} of the $\approx35$ budget (card, target, ls, spec
+$2\times$, seven child modules, four \tgt{search}, three \tgt{read}, $2\times$
+(\tgt{write}+\tgt{LEAN}), notes \tgt{write}, \tgt{CHECK}, \tgt{finish}).
+\end{itemize}
+
+\section*{6. Corresponding declarations}
+\begin{itemize}
+\item Target: \tgt{Targets.PR\_ANALYSIS\_EL2-SA.lean},
+\tgt{verify\_PR\_ANALYSIS\_EL2\_SectionAtlas}.
+\item Contract: \tgt{ImplicitAtlas.Full.EL.SectionAtlas.SectionAtlasAnalysis} with
+\tgt{.FullTargets}, \tgt{.Comparison}, \tgt{Transport}, \tgt{reframe}, \tgt{Represents},
+\tgt{Descends}, \tgt{NormDescends}, \tgt{Selector}, \tgt{JointlySmooth}, \tgt{ChangeMatrix}
+(\tgt{Specs/Full/EL/SectionAtlasComparison.lean}).
+\item Implementation: \tgt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionAtlas.}
+\tgt{fullTargets}, \tgt{.transport\_of\_jointlySmooth}, \tgt{.comparison},
+\tgt{.sectionAtlasAnalysis} (\tgt{Impl/.../SectionAtlas/Basic.lean}).
+\item Consumed: \tgt{LocalTargets.sectionsLocalOnTargets},
+\tgt{ReframeTransport.reframe\_descends}, \tgt{ReframeTransport.reframe\_transport},
+\tgt{ReframeBound.reframe\_bound}, \tgt{JointlySmoothFacts.jointlySmooth\_swap},
+\tgt{SobolevSectionsBanach.Algebra.sectionAlgebraFacts},
+\tgt{ImplicitAtlas.Full.EL.sobolevNorm\_congr\_ae}.
+\end{itemize}
+
+\end{document}
