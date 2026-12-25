@@ -1,0 +1,58 @@
+% XT3_MORSE_COMPARISON_GOODPAIR_J: compatible almost complex structures
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+
+\begin{theorem}
+Every closed symplectic manifold $(M,\omega)$ carries a smooth almost complex
+structure $J$ compatible with $\omega$: $J^2=-1$, $\omega(v,Jv)>0$ for $v\neq0$, and
+$\omega(Ju,Jv)=\omega(u,v)$.
+\end{theorem}
+
+The construction is the polar decomposition of Cannas da Silva
+(arXiv:math/0505366) and McDuff--Salamon, Prop.~2.5.6.
+
+\section*{The fibrewise construction}
+Let $g$ be an inner product and $\omega$ a nondegenerate alternating form on a
+finite-dimensional real vector space $V$. Define $A$ by $g(Au,v)=\omega(u,v)$.
+Then $A$ is injective and $g$-skew, so $P=-A^2$ is $g$-self-adjoint and positive:
+$g(Pu,v)=g(Au,Av)$. Put
+\[
+R=P^{-1/2}=\frac{2}{\pi}\int_0^{\pi/2}
+  \bigl(\cos^2\theta\,P+\sin^2\theta\bigr)^{-1}\,d\theta ,
+\qquad J=AR .
+\]
+On a $g$-orthonormal eigenbasis $Pb_i=\mu_ib_i$ one has $Rb_i=\mu_i^{-1/2}b_i$,
+because
+\[
+\int_0^{\pi/2}\frac{d\theta}{\mu\cos^2\theta+\sin^2\theta}
+=\frac{\pi}{2\sqrt\mu},
+\]
+using the antiderivative
+$\mu^{-1/2}\bigl(\theta+\arctan\frac{(1-\sqrt\mu)\sin\theta\cos\theta}
+{\sqrt\mu\cos^2\theta+\sin^2\theta}\bigr)$, which is smooth on the whole interval.
+Since $Ab_i$ is again an eigenvector with eigenvalue $\mu_i$, $R$ commutes with
+$A$. Hence $J^2=A^2R^2=-1$, $R$ is $g$-self-adjoint and positive, and
+\[
+\omega(v,Jv)=g(Av,RAv)>0,\qquad
+\omega(Ju,Jv)=-g(Au,J^2v)=\omega(u,v).
+\]
+The construction is natural: a linear change of coordinates $T$ replaces $J$ by
+$T^{-1}JT$.
+
+\section*{Smoothness and globalisation}
+The inverse under the integral is computed in the Banach algebra
+$C([0,\pi/2],\mathrm{End}\,V)$, where inversion is smooth on units; integration is a
+continuous linear map. Hence $J$ depends smoothly on $(g,\omega)$.
+
+A smooth partition of unity subordinate to the chart domains (finitely many terms
+since $M$ is compact) glues a fixed inner product of the model space into a
+Riemannian metric $g$. Apply the fibrewise construction to $(g_x,\omega_x)$. In a
+chart $\psi$ around $x_0$ the pulled-back data $(\psi^*g,\psi^*\omega)$ are smooth, so
+their polar decomposition is a smooth matrix-valued function; by naturality it is
+the coordinate expression of $J$. Therefore $(x,v)\mapsto(x,J_xv)$ is a smooth
+bundle map of $TM$, and in particular $J$ maps smooth vector fields to smooth
+vector fields.
+\end{document}

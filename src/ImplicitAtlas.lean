@@ -471,6 +471,8 @@ import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Slice.Local
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Slice.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Topo.Basic
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Topo.Proof
+import ImplicitAtlas.Impl.Full.MC.CompatibleAlmostComplex.Fiber
+import ImplicitAtlas.Impl.Full.MC.CompatibleAlmostComplex.Proof
 import ImplicitAtlas.Impl.Full.MC.Dichotomy.Basic
 import ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.LocalFlow
 import ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.Proof
