@@ -1,0 +1,19 @@
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-EXTR: weak derivative from bounded mollified gradients}
+
+Pardon (B.5.8), elliptic regularity step; Evans, \emph{PDE}, \S5.8.2; Gilbarg--Trudinger
+Lemma~7.6 and \S7.11.
+
+\paragraph{Statement.} Let $g\in L^2(\mathbb R^2)$ and suppose
+$\int(\partial_v g_\varepsilon)^2\le C$ for all small $\varepsilon>0$, where $g_\varepsilon$ is the
+(cut off) mollification. Then $g$ has a weak derivative $\partial_vg\in L^2$
+(\texttt{weakDerivOfBoundedMollified}).
+
+\paragraph{Proof.} Take $\varepsilon_n=\varepsilon_0/(n+2)$. Each $g_{\varepsilon_n}$ is smooth with
+compact support, so for a test function $\varphi$
+\[ \int g_{\varepsilon_n}\partial_v\varphi=-\int(\partial_vg_{\varepsilon_n})\varphi,\qquad
+ \Bigl|\int(\partial_vg_{\varepsilon_n})\varphi\Bigr|\le C^{1/2}\|\varphi\|_2 . \]
+Since $g_{\varepsilon_n}\to g$ in $L^2$, the functional $L\varphi=\int g\,\partial_v\varphi$ satisfies
+$|L\varphi|\le C^{1/2}\|\varphi\|_2$. Smooth compactly supported functions embed injectively into
+$L^2$, so $L$ is a bounded functional on their image; Hahn--Banach extends it to $L^2$ and the
+Riesz representation gives $H\in L^2$ with $L\varphi=\int H\varphi$. Hence $-H$ is the weak
+derivative.

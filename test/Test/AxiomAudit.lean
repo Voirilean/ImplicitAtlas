@@ -543,6 +543,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-DET"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-LOC-DEF"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-LOC-REG-COMM"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-LOC-REG-EXTR"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-NORM-BAN"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-NORM-COMPAT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-NORM-EXT"] },
