@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-CONST}
+
+Reference: Pardon, Appendix B.5.2, p.~146 ($p=2$: Fourier analysis after localizing and freezing
+the coefficients).
+
+Lean: \texttt{constantCoeffEstimate}, \texttt{ball\_estimate}, \texttt{frozenEstimate} in
+\texttt{Regularity/Coefficient/Basic.lean}.
+
+\subsection*{Constant coefficients}
+
+Let $A_0,A_1$ be real matrices with $M_\xi=\sum_d\xi_dA_d$ bijective for $\xi\neq0$. The symbol
+lower bound gives $c>0$ with $c|\xi|^2|w|^2\le|M_\xi w|^2$. For $v$ smooth with compact support,
+\[
+  \widehat{\partial_dv_j}=2\pi i\,\xi_d\,\hat v_j,\qquad
+  \widehat{(\textstyle\sum_dA_d\partial_dv)_i}=2\pi i\,(M_\xi\hat v)_i .
+\]
+Apply the lower bound to the real and imaginary parts of $\hat v(\xi)$, integrate and use
+Plancherel:
+\[
+  \int|\nabla v|^2\le c^{-1}\int\Big|\sum_dA_d\partial_dv\Big|^2 .
+\]
+
+\subsection*{Small balls}
+
+Let $Dv=\sum_dA_d(x)\partial_dv+B(x)v$ be smooth elliptic on the open set $U$ and $x_0\in U$. Let
+$C_0$ be the constant for the frozen system $A_d(x_0)$, $n$ the fibre dimension,
+$n_2=2n^2$, and $\delta^2=1/(6C_0n_2+1)$. Choose a closed ball $\bar B_r(x_0)\subset U$ on which
+$|A_d(x)_{ij}-A_d(x_0)_{ij}|<\delta$. For $v$ supported in the ball,
+\[
+  \sum_dA_d(x_0)\partial_dv=Dv-\sum_d(A_d-A_d(x_0))\partial_dv-Bv,
+\]
+so by the inequality $(a-b-e)^2\le3(a^2+b^2+e^2)$ and Cauchy--Schwarz,
+\[
+  \Big|\sum_dA_d(x_0)\partial_dv\Big|^2\le3|Dv|^2+3\delta^2n_2|\nabla v|^2+3M|v|^2,
+\]
+with $M$ a bound of $\sum_{ij}B_{ij}^2$ on the ball. Since $3C_0\delta^2n_2\le\tfrac12$, the
+gradient term is absorbed and
+\[
+  \int|\nabla v|^2\le 6C_0(1+M)\Big(\int|Dv|^2+\int|v|^2\Big).
+\]
+
+\subsection*{Compact sets}
+
+Cover the compact set $K\subset U$ by finitely many balls $B_{r_x/2}(x)$, $x\in t$, and take bump
+functions $\chi_x$ equal to $1$ on $\bar B_{r_x/2}(x)$ and supported in $\bar B_{r_x}(x)$. If
+$y\in\operatorname{supp}v$ then $y$ lies in some $B_{r_x/2}(x)$, where $\chi_xv=v$ nearby; if
+$y\notin\operatorname{supp}v$ then $\nabla v(y)=0$. Hence pointwise
+\[
+  |\nabla v|^2\le\sum_{x\in t}|\nabla(\chi_xv)|^2 ,
+\]
+and no partition of unity is needed. Moreover
+$D(\chi_xv)=\chi_x Dv+\sum_d(\partial_d\chi_x)A_dv$, so
+$|D(\chi_xv)|^2\le2|Dv|^2+4M_x|v|^2$ with $M_x$ a bound for
+$\sum_{d,i,j}(\partial_d\chi_x\,A_{d,ij})^2$ on the ball. Summing the ball estimates gives the
+claim with constant $1+\sum_{x\in t}C_x(4M_x+2)$.
+
+\end{document}
