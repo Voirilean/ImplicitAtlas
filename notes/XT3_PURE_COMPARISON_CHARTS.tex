@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{XT3\_PURE\_COMPARISON\_CHARTS: the slice quasi-isomorphism and the orientation line}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+For every implicit atlas $A$ on a compact Hausdorff space $X$ and every finite $I$ (Pardon,
+arXiv:1309.2370, Lemma 4.3.2 and Proposition 4.3.3):
+\begin{enumerate}
+\item the slice $S=\{t\equiv 1 \text{ on } I\}\subset X_{I,I}$ includes as a bijection on every
+homology group of the complexes of chains supported over every compact $K\subset X$;
+\item the degree zero cohomology of the diagonal term is a locally constant rational line over the
+regular footprint $V_I$.
+\end{enumerate}
+This is \texttt{PureComparisonParts.ChartStatement}, proved as
+\texttt{PCCharts.proved}.  No hypothesis is added.
+
+\section*{Proof}
+Put $m=d+\sum_{a}\dim E_a$.
+
+\subsection*{Homotopy sheaves and stalks (\texttt{Homotopy.lean})}
+A family of closed supports $K\mapsto Z_K$ which is monotone, turns unions into unions and
+intersections of pairs into intersections, and satisfies $Z_K=\bigcap_{L} Z_L$ over compact
+neighbourhoods $L$ of $K$, makes $K\mapsto C_{m-*}(Y,Y\setminus Z_K)$ a homotopy $\mathcal
+K$-sheaf (\texttt{Supports.sheaf}).  Both $Z_K$ on $X_{I,I}$ and its trace on $S$ are such
+families.  A map of such presheaves which is a quasi-isomorphism on all one point sets, between
+complexes vanishing in low cochain degrees, is a quasi-isomorphism on all compact sets
+(\texttt{quasiIso\_of\_stalks}): the mapping cone is a homotopy $\mathcal K$-sheaf with acyclic
+stalks which is bounded below.
+
+\subsection*{The slice (\texttt{Slice.lean})}
+$S$ is a manifold without boundary of dimension $m$: the deformation equations determine the
+obstruction coordinates, the coordinates outside $I$ are free and the point of $X_I$ is regular
+(\texttt{slice\_charts}).  Over a single point $x$, the inclusion of the pair
+$(S,S\setminus Z_{\{x\}})$ into $(X_{I,I},X_{I,I}\setminus Z_{\{x\}})$ is a bijection on homology
+by excision into a local product chart in which the slice is a factor (\texttt{stalk\_bij}).
+The homology of both pairs vanishes in high degrees (\texttt{slice\_vanish} and
+\texttt{PCPurityHigh.proved}), which gives the lower bound required above.
+
+\subsection*{Local duality (\texttt{Duality.lean})}
+In an $n$-manifold every point has a neighbourhood $W$ and an isomorphism
+$E_y:H_n(M,M\setminus\{y\})\cong\mathbb Q$ for $y\in W$, such that for every compact $L\subset W$
+there is $\Phi_L:H_n(M,M\setminus L)\cong C^{\mathrm{lc}}(L,\mathbb Q)$ with
+$\Phi_L(z)(y)=E_y(z|_y)$ (\texttt{dual}), including $n=0$.
+
+\subsection*{The orientation line (\texttt{Basic.lean})}
+Over $V_I$ there is a continuous section $s$ of the footprint into $S$, and for compact $K$ near
+$x\in V_I$ the support $Z_K\cap S$ equals $s(K)$, homeomorphic to $K$.  Composing the inverse of
+the slice isomorphism in degree $0$, the identification of the regraded degree $0$ homology with
+$H_m$, the duality isomorphism $\Phi_{s(K)}$ and the homeomorphism $K\cong s(K)$ gives
+$H^0\cong C^{\mathrm{lc}}(K,\mathbb Q)$, compatibly with restriction.  Here $m\ge 0$ on a
+nonempty $V_I$ by the dimension axiom of the atlas.
+\end{document}
