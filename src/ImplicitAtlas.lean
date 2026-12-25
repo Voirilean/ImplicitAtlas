@@ -462,6 +462,8 @@ import ImplicitAtlas.Impl.Full.HF.SphereNovikovAlgebra.Convolution
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Gromov
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism
 import ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Slice.Local
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Slice.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Topo.Basic
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Topo.Proof
 import ImplicitAtlas.Impl.Full.MC.Dichotomy.Basic
