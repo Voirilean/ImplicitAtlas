@@ -541,6 +541,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.NormalizedStalkComp
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.NormalizedStalkComparison.Truncation.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.NormalizedStalkVanishing.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.OpenBasics.Proof
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Bounded.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Dual.Result
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DerivedModels.Existence.Result
