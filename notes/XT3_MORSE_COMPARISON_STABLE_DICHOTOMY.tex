@@ -1,0 +1,22 @@
+% Card XT3_MORSE_COMPARISON_STABLE_DICHOTOMY
+\section*{Decaying solutions of an asymptotically hyperbolic system}
+\textbf{Statement.} Let $B:\mathbb R\to\mathrm{End}(\mathbb R^k\times\mathbb R^m)$ be
+continuous with $B(t)z\to Az=(-a x,\;b y)$, $a_i,b_j>0$. The values $v$ whose solution of
+$w'=B(t)w$, $w(0)=v$, tends to $0$ form a subspace of dimension $k$.
+Lean: \texttt{ImplicitAtlas.Impl.Full.MC.Dichotomy.proved}.
+Reference: Coppel, \emph{Dichotomies in Stability Theory}, Lecture 4.
+
+\paragraph{Flow.} Global solutions are the Picard series $\sum_n w_n$, with
+$\|w_n(t)\|\le\|v\|(M|t|)^n/n!$; uniqueness (Gronwall) gives linearity and injectivity of
+the time-$T$ maps, hence invertibility.
+
+\paragraph{Cone.} Let $\mu=\min(a_i,b_j)$ and take $T$ with
+$\|B(t)-A\|\le\varepsilon=\mu/(4(k+m+1))$ for $t\ge T$. Then $P=|y|^2-|x|^2$ is
+nondecreasing on $[T,\infty)$, and while $|y|\le|x|$ one has $(|x|^2)'\le-\mu|x|^2$.
+
+\paragraph{Upper bound.} A decaying solution with $x(T)=0$ has
+$|y(T)|^2=P(T)\le\lim P=0$; so $u\mapsto x(T)$ is injective on the decaying data.
+
+\paragraph{Lower bound.} For $x_0$ given, linear algebra yields $y_n$ with
+$y(T+n)=0$; then $P\le0$ on $[T,T+n]$ and $|y_n|\le|x_0|$. A subsequential limit $y_*$
+gives a solution with $P\le0$ for all $t\ge T$, which therefore decays.
