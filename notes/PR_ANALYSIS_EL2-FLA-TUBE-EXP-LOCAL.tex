@@ -1,0 +1,25 @@
+\section*{Local inverse of the actual framed orbit graph (Pardon C.1.6)}
+Let $A$ be the verified periodic local addition, $x=p(t)$, and let $\phi$
+be the extended chart centered at $x$. On the actual neighborhood where
+$u(r,v)=A.\mathrm{exp}([r],v)$ lies in the chart and is smooth, consider
+$F(r,v)=(r,f(r,v))$, where $f=\phi\circ u$. At $a=(t,0)$, write
+$L=df_a$. The vertical differential is
+$D=d\phi_x\circ \mathrm{frame}([t])$, by the exact \texttt{TubePath.vertical}
+and the chain rule. It is bijective using both actual inverse-chart derivative
+identities and the supplied frame. The graph derivative sends $(r,v)$ to
+$(r,L(r,0)+D(v))$; its injection and surjection are proved explicitly, giving
+a continuous linear equivalence in finite dimension.
+
+The actual strict inverse function theorem produces a partial homeomorphism
+whose forward function is $F$, containing $a$ in its open source. To ensure
+smoothness on the entire chosen target, not just at $F(a)$, restrict its source
+to an open neighborhood where $F$ is smooth, the derivative is injective, and
+$u$ lies in the chosen chart. Such a neighborhood exists by continuity of
+$fderiv(F)$ at $a$ and openness of injective linear maps in finite dimension.
+The equal ranks of domain and codomain then give bijectivity of the derivative
+at every point of this restriction. At every target point the actual partial
+homeomorphism inverse is smooth by \texttt{PartialHomeomorph.contDiffAt\_symm}.
+Finally compose with the genuine inverse product chart (boundaryless model
+homeomorphism and the ordinary manifold chart). This maintains source membership,
+forward graph equality, and inverse smoothness at every target point. The
+result is exactly \texttt{TubeLocal A t}, with no additional hypothesis.
