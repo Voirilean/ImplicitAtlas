@@ -1,0 +1,17 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-INEQ-IBP: periodic integration by parts}
+Pardon (C.11.9), p.~189. Put $F(t)=\langle f(t),B(t,f(t))g(t)\rangle$. The set
+$\{\|v\|<r_0\}$ is open and contains $(t,f(t))$, so $B$ is differentiable there and
+\[
+F'=\langle f,(DB)(1,f')g\rangle+\langle f,B g'\rangle+\langle f',Bg\rangle .
+\]
+Period one of $f$, $g$ and of $B(\cdot,f(0))$ gives $F(1)=F(0)$, so the integral of $F'$
+over $(0,1]$ vanishes; solving for the $g'$ term gives the identity.
+
+Lean: \texttt{periodic\_integrationByParts} in
+\texttt{Asymptotic/Decay/Energy/Inequality/PeriodicIBP.lean}. The hypothesis $0<r_0$ is
+part of the frozen statement and is not used (it follows from $\|f(0)\|<r_0$).
+No completeness or finite dimension of $V$ is needed.
+\end{document}

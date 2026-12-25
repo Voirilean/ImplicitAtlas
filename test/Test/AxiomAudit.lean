@@ -508,6 +508,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-CMP-RELLICH"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-COORD-INV"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-INEQ-DERIVEQ"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-INEQ-IBP"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-REG"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-SPEC"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-LGM-CONJ"] },
