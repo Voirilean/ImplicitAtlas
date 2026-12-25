@@ -1,0 +1,39 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-MVCHI}
+Let $X=U\cup V$ with $U,V$ open, and use the Mayer--Vietoris long exact sequence of rational
+singular homology (Hatcher, \S2.2), formalised in the project as
+\texttt{Impl.Homology.MayerVietoris.mayerVietoris}:
+\[
+H_{n}(U\cap V)\xrightarrow{\alpha_n}H_n(U)\oplus H_n(V)\xrightarrow{\beta_n}H_n(X),\qquad
+H_{n+1}(X)\xrightarrow{\delta_n}H_n(U\cap V),
+\]
+exact at every spot, with $\beta_0$ surjective.
+
+\begin{theorem}[\texttt{finiteDimensional\_of\_cover}]
+If $H_n(U\cap V)$ and $H_n(X)$ are finite dimensional, so is $H_n(U)$ (the hypothesis on $H_n(V)$
+is part of the target signature but is not needed).
+\end{theorem}
+\begin{proof}
+$\ker\beta_n=\operatorname{im}\alpha_n$ is finitely generated and $\operatorname{im}\beta_n\subset
+H_n(X)$ is finitely generated, hence so is $H_n(U)\oplus H_n(V)$, and $H_n(U)$ is its quotient.
+\end{proof}
+
+\begin{theorem}[\texttt{mv\_finrank}]
+If $H_2(V)=0$ and the homology of $U\cap V$, $U$, $V$, $X$ is finite dimensional in degrees
+$\le 2$, then
+\[
+h_1(X)+h_1(U\cap V)+h_0(U)+h_0(V)+\operatorname{rk}\iota_{2}
+=h_1(U)+h_1(V)+h_0(U\cap V)+h_0(X)+h_2(X),
+\]
+where $\iota_2:H_2(U)\to H_2(X)$ is induced by the inclusion.
+\end{theorem}
+\begin{proof}
+Since $H_2(V)=0$, $\operatorname{im}\beta_2=\operatorname{im}\iota_2$.  Apply rank--nullity to
+$\delta_1,\alpha_1,\beta_1,\delta_0,\alpha_0,\beta_0$, replace each rank by the dimension of the next
+kernel using exactness, and use $\operatorname{rk}\beta_0=h_0(X)$.  Adding the identities with
+alternating signs gives the formula.
+\end{proof}
+\end{document}
