@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\C}{\mathbb{C}}
+\title{PATCHCORE: \texttt{PatchCore} and the restriction lemma}
+\author{Voirilean agent}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement and role in the DAG}
+
+This card introduces the data of a versal holomorphic chart for a smooth stable marked curve of
+type $(g,n)$ with a finite group action, before the fullness condition, and the local fullness
+restriction.
+
+\begin{itemize}
+\item \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Smooth.Assembly.PatchCore.PatchCore}
+  bundles a holomorphic family $D=\texttt{CurveFamilyData}$ together with a centre
+  $c \in B$, a finite group $G$ acting holomorphically and equivariantly on base and total space,
+  a fixed centre ($\gamma \cdot c = c$), lifts of the action to fibre isomorphisms
+  $\gamma\colon \mathcal{M}_b \simeq \mathcal{M}_{\gamma b}$ compatible with the total-space
+  action, and faithfulness of the action on the central fibre $\mathcal{M}_c$.
+  Fields: \texttt{toCurveFamilyData}, \texttt{centre}, \texttt{G}, \texttt{[grp]},
+  \texttt{[fin]}, \texttt{[baseAction]}, \texttt{[totalAction]}, \texttt{actB}, \texttt{actT},
+  \texttt{equivariant}, \texttt{fix\_centre}, \texttt{lift}, \texttt{transport},
+  \texttt{faithful}; projections \texttt{B}, \texttt{T}, \texttt{F}, \texttt{geom},
+  \texttt{obj}, \texttt{realise}, \texttt{mark}, \texttt{norm}, \texttt{descent} are definitional
+  abbreviations for the corresponding fields of the underlying family.
+\item \texttt{FullPatchCore} adds the field \texttt{full}: for all
+  $b,c\in B$ and every isomorphism $e\colon \mathcal{M}_b \simeq \mathcal{M}_c$ there is a unique
+  $\gamma\in G$ with $\gamma\cdot b = c$ transporting the fibres through $e$.
+\item \texttt{fullPatchCore\_of\_full\_on\_open} (target \texttt{verify\_pr\_analysis\_dm2\_charts\_smooth\_asm\_patchcore}):
+  for an open $G$-invariant subset $V\subseteq B$ containing the centre and such that the action
+  is full on $V$, the restriction to $V$ is a \texttt{FullPatchCore} whose underlying family is
+  \texttt{restrictData} of the original family, whose group is the same $G$, and whose centre
+  fibre is isomorphic to the original centre fibre.
+\end{itemize}
+
+\section{Paper alignment}
+
+The construction follows Deligne--Mumford, \emph{The irreducibility of the space of curves of
+given genus}, Publ.\ Math.\ IH\'ES 36 (1969), \S1, Lemma (1.3) and Lemma (1.4): the automorphism
+group of a stable curve is finite and the Isom scheme is finite and unramified over the product of
+the base with itself.  Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition 9.2.1(iv) only records that the
+finite group $\Gamma_\alpha$ acts on $M_\alpha$ and that $M_\alpha/\Gamma_\alpha$ is an open
+subset of the moduli space; no proof is supplied there.  The present card follows the standard
+Deligne--Mumford/Kuranishi route: the group acts on an invariant neighbourhood of the centre, the
+central fibre is fixed pointwise in the base, and fullness is imposed over the open set $V$.
+Nothing here is new mathematics: it is a wrapper transporting data along
+\texttt{restrictData}.
+
+\section{Proof outline}
+
+Let $D := \texttt{Pc.toCurveFamilyData}$ and
+$R := \texttt{restrictData } D\, V\, h_V$, whose base is the open submanifold
+$\iota\colon \langle V,h_V\rangle \hookrightarrow B$ and whose total space is
+$\mathrm{proj}^{-1}(V)$.  By the definition of \texttt{restrictData}:
+$R.B = \langle V,h_V\rangle$, $R.T = \langle \mathrm{proj}^{-1}V,\_\rangle$,
+$R.F = \texttt{restrictFamily}$, $R.\mathrm{geom} = \texttt{restrictGeometry}$,
+$R.\mathrm{obj}\langle x,h_x\rangle = D.\mathrm{obj}\,x$, and
+$R.\mathrm{realise}\,s = (D.\mathrm{realise}\,s.1)\circ \texttt{restrictFibreHomeo}$,
+so $(R.\mathrm{realise}\langle x,h_x\rangle w).value = (D.\mathrm{realise}\,x\,w).value$.
+
+\begin{enumerate}
+\item \textbf{Actions.} Since $V$ is $G$-invariant, the ambient actions restrict to
+  $\gamma\cdot\langle x,h_x\rangle := \langle \gamma\cdot x, \gamma\cdot h_x\rangle$ on
+  $\langle V,h_V\rangle$ and, using $\mathrm{proj}(\gamma\cdot z) = \gamma\cdot\mathrm{proj}(z)$
+  (\texttt{equivariant}), to $\langle \mathrm{proj}^{-1}V,\_\rangle$.  The action laws follow from
+  those upstairs.
+\item \textbf{Holomorphy.} \texttt{actB} and \texttt{actT} are obtained by composing the
+  upstairs smooth action maps with $\iota$ and applying the open-submanifold criterion
+  \texttt{contMDiffWithinAt\_opens\_iff} for the two open embeddings.
+\item \textbf{Equivariance, centre, lifts and transport.} Equivariance and the lifts are the
+  upstairs maps read through the subtype; $\mathrm{centre} := \langle c, h_V(c)\rangle$ is fixed
+  since $c$ is; the transport identity is the upstairs transport identity, compared after applying
+  the injective subtype inclusion (\texttt{Subtype.ext}).
+\item \textbf{Faithfulness.} If $\gamma$ acts trivially on the restricted central fibre, then
+  after applying the subtype inclusion it acts trivially on the original fibre over $c$, so
+  $\gamma = 1$ by \texttt{Pc.faithful}.
+\item \textbf{Fullness.} For $b,c\in\langle V,h_V\rangle$ and
+  $e\colon (R.\mathrm{obj}\,b).value \simeq (R.\mathrm{obj}\,c).value$, the hypothesis
+  \texttt{hfull} applied to $b.1,c.1\in V$ gives a unique $\gamma$ with
+  $\gamma\cdot b.1 = c.1$ and the required fibre transport; both conditions are equivalent to
+  their counterparts in $R$ by injectivity of the subtype inclusion.
+\item \textbf{Sink.} Taking $Pc' := \langle \texttt{Pc.restrict } V\,h_V\,h_{Vc}\,\texttt{hinv},
+  \texttt{hfull}\rangle$ gives $Pc'.\mathrm{toPatchCore}.\mathrm{toCurveFamilyData} = R$ and
+  $Pc'.G = G$ definitionally, and the point $y := \langle c,h_V(c)\rangle\in Pc'.B$ satisfies
+  $(Pc'.\mathrm{obj}\,y).value = (D.\mathrm{obj}\,c).value$, so
+  \texttt{MarkedCurve.Iso.refl} closes the goal.
+\end{enumerate}
+
+\noindent No axioms, no \texttt{sorry}; the proof is a pure transport of data along
+\texttt{restrictData}.
+\end{document}
