@@ -1,0 +1,21 @@
+\section*{PR\_ANALYSIS\_EL2-SE-LBZ-SMOOTH: pointwise Leibniz formula}
+
+Pardon, arXiv:1309.2370v6, (B.1.6); Adams--Fournier, Theorem 4.39 (the product rule for smooth
+functions that is used before passing to weak derivatives).
+
+\textbf{Statement.} For globally smooth $g_1,\dots,g_m$ on the plane and $\alpha=(a,b)$,
+\[
+\partial_0^{a}\partial_1^{b}\Big(\prod_{i} g_i\Big)
+ =\sum_{\omega}\prod_i \partial_0^{\omega_i^0}\partial_1^{\omega_i^1} g_i ,
+\]
+where $\omega$ runs through the list \texttt{leibnizAllocations m a b}; repeated entries encode the
+multinomial multiplicity.  The derivatives are the word derivatives along the standard direction
+words.
+
+\textbf{Proof.} Differentiating $\sum_{\omega\in L}\prod_i G_i(\omega_i)$ along the $d$-th
+coordinate direction gives, by the product rule, the sum over \texttt{extendAllocations m d L}, as
+soon as $\partial_d G_i(\beta)=G_i(\beta+e_d)$ (\texttt{fderiv\_allocationSum}).  For
+$G_i(\beta)=\partial^\beta g_i$ this is \texttt{wordDerivativeStep}, which also supplies the needed
+differentiability.  One inducts first on $b$ (the letters $\partial_1$, applied innermost) and then
+on $a$.  The case $a=b=0$ is the single allocation $\omega=0$, and $m=0$ is covered by the finite
+sums.  The formal theorem is \texttt{smoothLeibniz}.
