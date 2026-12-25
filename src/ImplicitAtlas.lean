@@ -805,6 +805,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ComparisonM
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.FootLift
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Lines
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Model
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.TransportAction
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationUniqueness.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionRegularOpen.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionThickening.RegularCover

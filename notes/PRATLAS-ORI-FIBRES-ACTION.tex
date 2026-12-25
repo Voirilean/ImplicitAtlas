@@ -1,0 +1,73 @@
+\section{同态迁移可逆且在稳定子上平凡}
+
+来源：Pardon, arXiv:1309.2370v6, Definition 4.1.2 (p.~34)，A.6.2 (p.~126)。
+
+\paragraph{对象。}
+设 $X$ 为带隐式图册 $A$ 的紧致 Hausdorff 空间，$R$ 为交换环（Convention 4.0.1），
+$I\subseteq\mathcal A$，$y\in X_I^{\mathrm{reg}}$ 为正则点，$g\in\Gamma_I$。对同态
+$f\in\operatorname{Hom}(o_{E_I},o_{X_I^{\mathrm{reg}},y})$ 定义
+\[
+\mathrm{homTransport}(f)\;=\;g_*\circ f\circ \rho_I(g^{-1})_* ,
+\]
+即 \texttt{homTransport A R I y g f = chartTransport A R I y g ∘ₗ f ∘ₗ (obsLineAction A.lab I g⁻¹).hom}
+（定义于 \texttt{Specs/Full/GA/NormalComparison}）。图表线上的 $g_*$ 由同胚
+$\mathrm{act}\,g$ 在局部同调上诱导（A.6.2），阻碍线上的 $\rho_I(g^{-1})_*$ 由线性映射
+$\rho_I(g^{-1})$ 诱导（Definition 4.1.1）。
+
+\paragraph{陈述。}
+本卡新增命题 \texttt{TransportActionLaws}：对全部上述数据，
+\begin{enumerate}
+\item[(i)] 对每个 $g\in\Gamma_I$，$f\mapsto \mathrm{homTransport}(f)$ 是
+$\operatorname{Hom}(o_{E_I},o_{X_I^{\mathrm{reg}},y})\to
+\operatorname{Hom}(o_{E_I},o_{X_I^{\mathrm{reg}},g\cdot y})$ 的双射；
+\item[(ii)] 若 $y\in(s_I|_{X_I^{\mathrm{reg}}})^{-1}(0)$（即
+$y\in\mathrm{extraZero}\,\emptyset\,I$）、$g\cdot y=y$ 且图册在 $R$ 上局部可定向
+（\texttt{LocallyOrientableOver A R}，Definition 4.1.2），则
+\[
+\mathrm{eqToHom}\big(\mathrm{chartLine\_congr}\,(\mathrm{regularAct\_fixed}\,y\,g\,h)\big)
+\circ\mathrm{homTransport}(f)=f .
+\]
+\end{enumerate}
+并证明 \texttt{transportActionLaws}。二者均为「待证陈述」，不含任何新增公设。
+
+\paragraph{证明。}
+记 $z=g\cdot y$。
+
+\emph{(i) 双射性。}取逆映射
+\[
+\mathrm{homTransportSymm}(F)\;=\;\mathrm{chartMap}(g^{-1},z,y)\circ F\circ\rho_I(g)_* ,
+\]
+其中 $\mathrm{chartMap}(g^{-1},z,y)$ 是迁移 $\mathrm{chartMap}$ 在目标点取 $y$（利用
+$g^{-1}\cdot(g\cdot y)=y$，\texttt{regularAct\_inv\_cancel}）的情形。于是两个复合分别为
+\[
+\mathrm{chartMap}(g^{-1},z,y)\circ\mathrm{chartTransport}(g,y,z)\circ f\circ
+\rho_I(g^{-1})_*\circ\rho_I(g)_* ,
+\]
+\[
+\mathrm{chartTransport}(g,y,z)\circ\mathrm{chartMap}(g^{-1},z,y)\circ F\circ
+\rho_I(g)_*\circ\rho_I(g^{-1})_* .
+\]
+图表线因子由 \texttt{chartMap\_mul} 与 \texttt{chartMap\_one}（经 \texttt{chartMap\_inv}，
+两个次序分别对应 $g^{-1}g=1$ 与 $gg^{-1}=1$）化为恒同；阻碍线因子由群律
+$\rho_I(g^{-1})_*\rho_I(g)_*=\rho_I((gg^{-1}))_*=1$ 及另一次序（\texttt{obsLineAction\_mul}、
+\texttt{obsLineAction\_one}，\texttt{obsLineAction\_inv\_comp} 与
+\texttt{obsLineAction\_inv\_comp'}）化为恒同。故两复合皆为恒同，双射性由
+\texttt{Function.Bijective} 的左右逆给出。
+
+\emph{(ii) 稳定子上平凡。}由 \texttt{ChartTransportFixed}，
+$g_*=\mathrm{eqToHom}(\mathrm{chartLine\_congr})^{-1}\circ\mathrm{chartLineAction}(g)$，
+与外层的 $\mathrm{eqToHom}$ 相消。于是左边等于
+$\mathrm{chartLineAction}(g)\circ f\circ\rho_I(g^{-1})_*$。局部可定向性
+（Definition 4.1.2：稳定子 $(\Gamma_I)_y$ 在
+$o_{X_I^{\mathrm{reg}},y}\otimes o_{E_I}^{\vee}=\operatorname{Hom}(o_{E_I},o_{X_I^{\mathrm{reg}},y})$
+上平凡）给出交换方图 $\rho_I(g)_*\circ f=f\circ\mathrm{chartLineAction}(g)$，故左边化为
+$f\circ\rho_I(g)_*\circ\rho_I(g^{-1})_*=f$。
+
+\paragraph{Lean 声明。}
+\texttt{TransportActionLaws}、\texttt{transportActionLaws}；辅助：
+\texttt{regularAct\_inv\_cancel}、\texttt{chartMap\_one'}、\texttt{chartMap\_inv}、
+\texttt{chartMap\_inv\_comp\_transport}、\texttt{chartTransport\_comp\_chartMap\_inv}、
+\texttt{obsLineAction\_inv\_comp}、\texttt{obsLineAction\_inv\_comp'}、
+\texttt{homTransportSymm}、\texttt{homTransportSymm\_comp\_homTransport}、
+\texttt{homTransport\_comp\_homTransportSymm}、\texttt{homTransport\_bijective}、
+\texttt{homTransport\_fixed}。
