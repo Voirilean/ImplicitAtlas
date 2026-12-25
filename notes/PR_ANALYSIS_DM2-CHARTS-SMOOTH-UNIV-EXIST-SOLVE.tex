@@ -1,0 +1,36 @@
+\section*{Local classification from the \(H^1\) upper bound}
+This is the assembly of the matched-chart, Cousin-solution and gluing steps
+of the Kodaira--Spencer completeness theorem (Kodaira--Spencer,
+Acta Math. 100 (1958), 281--294; Manetti, Theorem I.50).
+See also Deligne--Mumford (1969), \S1, Lemmas (1.3)--(1.4).
+
+Let \(F,b,Q,c,e\) be as in the target, with the stable-range,
+smooth central fibre, injective Kodaira--Spencer and cohomology-bound
+hypotheses of the target. The proved theorem
+\texttt{exists\_matched\_charts} supplies a finite family of matched
+unit product charts, over open neighbourhoods \(V\ni b,V'\ni c\).
+Their half-radius disks cover the central fibre; the two coordinate
+systems agree along \(e\), and the marked sections are at the zero
+of their corresponding product chart.
+
+Apply \texttt{exists\_cousin\_solution} to these exact charts and
+the supplied \(H^1\) bound. This produces \(U\subseteq V'\) open
+containing \(c\), a holomorphic \(f:U\to V\) with \(f(c)=b\),
+and holomorphic corrections \(u_i\) on the three-quarter disks.
+They map into the unit disks, are the identity at \(c\), fix the
+marked points, and on every overlap satisfy
+\[
+  \psi'_i(z,t)=\psi'_j(z',t)
+  \quad\Longrightarrow\quad
+  \psi_i(u_i(z,t),f(t))=\psi_j(u_j(z',t),f(t)).
+\]
+In particular these equations concern the same product charts, not
+independently chosen covers.
+
+Finally apply \texttt{classification\_of\_cousin\_solution} to this
+very cover and these very witnesses. Its proved conclusion is
+\(\mathrm{Nonempty}(\mathrm{LocalClassification}(F,Q,b,c,e))\),
+including the holomorphic total map over the base map and the marked
+fibre isomorphisms, with the prescribed central isomorphism.
+All these conditions are carried by the existing gluing theorem.
+No extra assumption on either family or the cohomology bound is used.
