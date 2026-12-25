@@ -1,0 +1,52 @@
+\section*{The versal patch of a smooth stable marked curve}
+Deligne--Mumford (1969), \S1, Lemmas (1.3)--(1.4) and
+Proposition (1.5); Pardon, arXiv:1309.2370v6,
+Definition 9.2.1(iv) and (B.1.3).
+
+The given KS-family theorem produces a family \(F\), a central
+point \(b\), and a marked isomorphism from the fibre over \(b\)
+to the given smooth stable marked curve \(A\). All its fibres
+are node-free and have injective Kodaira--Spencer map.
+The entire classification-and-germ-uniqueness assertion is
+supplied by the other hypothesis.
+
+Use the accepted group-action construction on this very
+family: the group is \(G=\operatorname{Aut}(F_b)\). Each
+element determines a germ of a classifying map into \(F\);
+uniqueness gives the action identities on one common
+neighbourhood and an invariant open set. We retain explicitly
+the central-fibre witness of fullness, which is not exposed
+by the earlier \texttt{patchCore\_of\_univ} interface:
+for every marked automorphism \(\alpha\) of the central fibre,
+its descended equivalence defines the actual element of \(G\),
+and the already proved central-fibre equation shows that its
+action on the realization is exactly \(\alpha\).
+The resulting \(P_c\) is the restriction of \(F\) to the chosen
+open set; it comes with its marked central isomorphism to \(A\).
+No additional family is chosen.
+
+The theorem \texttt{restrict\_KSInjective} shows that the
+Kodaira--Spencer condition is preserved by this open restriction;
+abstract fibre objects themselves are unchanged. Apply
+\texttt{full\_near\_centre} to the actual finite group action,
+using the central fullness just established. Shrink to the
+invariant open neighbourhood furnished by that theorem.
+The established \texttt{fullPatchCore\_of\_full\_on\_open}
+therefore supplies a full patch core \(P_c'\), with the same
+group, a marked isomorphism from one of its fibres to the
+central fibre of \(P_c\), and the actual restricted family
+data. A second use of restriction preserves KS injectivity
+and the node-free condition on all fibres.
+
+Construct the curve patch \(P\) by taking precisely these
+family fields, group action, transports and fullness
+witness. Preservation of the holomorphic normalization maps
+is definitional. The local classification hypothesis
+applied to the same underlying family at each point, and to
+each specified marked fibre isomorphism, now gives
+\texttt{versalPatch\_of\_classification}. Finally compose the
+two actual marked isomorphisms to \(A\); the quotient
+criterion \texttt{DMcoarsePoint\_eq} identifies the coarse
+point of that fibre with the coarse point of \(A\).
+Thus the given point lies in the range of the versal
+holomorphic patch's base map.
