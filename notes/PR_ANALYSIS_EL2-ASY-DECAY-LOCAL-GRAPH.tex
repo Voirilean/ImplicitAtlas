@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{longtable}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\title{C.11.2: Local Derivative Estimates for Small Graph Solutions\\
+\large Card \texttt{PR\_ANALYSIS\_EL2-ASY-DECAY-LOCAL-GRAPH}}
+\author{Voirilean project \texttt{implicit-atlas}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6:
+\textbf{Lemma C.11.2} (pp.~189--191) and its use in the proof of \textbf{Proposition C.11.1}
+(pp.~188--190, especially the paragraph preceding the statement of C.11.2).
+
+The Lean module delivered by this card is
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Decay.LocalGraph}.
+It is the assembly point of four already accepted sibling modules:
+\texttt{LocalGraph.Model} (conjugated graph model), \texttt{LocalGraph.Jets} (uniform finite
+jets), \texttt{LocalGraph.Transfer} (translation of the cylinder into the unit square) and
+\texttt{Estimate.Basic} (the disc estimate of Lemma C.11.2 itself, card \texttt{ASY-EST}).
+The single theorem \texttt{graphLocalBound} is exactly what the target
+\texttt{verify\_decay\_local\_graph} discharges.
+
+\section*{Notation}
+
+Let $V$ be a finite--dimensional real inner product space, $\dim V \ge 1$.  Coordinates on
+the universal cover $\mathbb R^2$ of the cylinder are $(t,s) = (x_0,x_1)$, with
+$\texttt{planeDir}\,0 = \partial_t$ and $\texttt{planeDir}\,1 = \partial_s$.
+The closed unit square and its centre are
+\[
+  \texttt{localSquare} = [0,1]^2, \qquad c := \texttt{localCentre} = (\tfrac12,\tfrac12).
+\]
+A \texttt{CylinderRegion} $r$ is one of $\{s \ge a\}$, $\{s \le b\}$, $\{a \le s \le b\}$, and
+$r.\texttt{distance}\,x$ is the distance from $x_1$ to the boundary of the corresponding
+$s$--interval.
+
+\section*{Statement}
+
+\begin{theorem}[\texttt{graphLocalBound}; Pardon, Lemma C.11.2]
+\label{thm:main}
+Let $\delta > 0$ and
+\[
+  K : \mathbb R \times V \to V \toL[\mathbb R] V, \qquad R : \mathbb R \times V \to V
+\]
+be of class $C^\infty$ on the fibre ball $\{(t,z) : \|z\| < \delta\}$, $1$--periodic in $t$,
+with
+\[
+  K(t,z)^2 = -\mathrm{id}_V \quad (\|z\|<\delta), \qquad R(t,0) = 0 .
+\]
+Then there exist $\varepsilon$ and $C : \mathbb N \to \mathbb R$ with
+\[
+  0 < \varepsilon \le \delta, \qquad C_k > 0 \ \ (k \in \mathbb N),
+\]
+such that for \emph{every} cylinder region $r$ and every $\xi : \mathbb R^2 \to V$ of class
+$C^\infty$ on $\operatorname{int}(\texttt{cylinderDomain}\,r)$ satisfying
+\[
+  \|\xi x\| < \varepsilon \quad (x \in \texttt{cylinderDomain}\,r), \qquad
+  \partial_s \xi + K(x_0,\xi)\,\partial_t \xi + R(x_0,\xi) = 0 \quad (x \in \operatorname{int}),
+\]
+one has, for all $x \in \texttt{cylinderDomain}\,r$ with $1 \le r.\texttt{distance}\,x$ and all
+$k \in \mathbb N$,
+\[
+  \bigl\| D^k \xi (x) \bigr\| \;\le\; C_k \,
+  \Bigl( \int_{q \in [0,1]^2} \|\xi (x + q - c)\|^2 \, dq \Bigr)^{1/2}.
+\tag{C.11.10$'$}
+\end{theorem}
+
+The constants $\varepsilon$ and $C$ depend only on $K$, $R$ and $\delta$; they are
+\emph{uniform in the region $r$, the solution $\xi$, the point $x$ and the order $k$
+in the sense of the paper}: $\varepsilon$ depends on a fixed finite jet, $C_k$ on a jet of
+order depending on $k$ only.
+
+\section*{Quantifier--by--quantifier sourcing}
+
+The paper's Lemma C.11.2 reads (p.~189--190):
+\begin{quote}
+\emph{Let $u : [0,1]^2 \to B^{2n}(1)$ be $J$--holomorphic with respect to some smooth almost
+complex structure $J$ on the unit ball. There exists $\epsilon > 0$ (depending only on upper
+bounds on $\|J\|_{C^{\ell}}$ and $\|u\|_{C^{\ell}}$ for some absolute $\ell < \infty$) with the
+following property. Suppose $\xi : [0,1]^2 \to \mathbb R^{2n}$ with $|\xi| < \epsilon$ pointwise
+is such that $u + \xi$ has image contained in $B^{2n}(1)$ and is $J$--holomorphic. Then
+$\|D^k \xi(0,0)\| \le c_k \bigl( \int_{[0,1]^2} |\xi|^2 \bigr)^{1/2}$ \textup{(C.11.10)} for all
+$k < \infty$, for constants $c_k < \infty$ depending only on upper bounds on $\|J\|_{C^{\ell}}$
+and $\|u\|_{C^{\ell}}$ for some $\ell = \ell(k) < \infty$.}
+\end{quote}
+Its use on p.~190 is: \emph{``Applying this where $u_0$ is the trivial cylinder over
+$\gamma(t)$, we conclude that our bounds on $f(s)$ imply the desired result''}, after writing
+$u(t,s) = \exp_{\gamma(t)} \xi(t,s)$ and rewriting the Floer equation as
+$\partial_s \xi + J\partial_t \xi + A(\xi)\partial_t \xi + Q(\xi) = 0$ \textup{(C.11.4)}.
+
+\begin{longtable}{@{}p{0.33\textwidth}p{0.30\textwidth}p{0.33\textwidth}@{}}
+\textbf{Formal quantifier / hypothesis} & \textbf{Paper} & \textbf{Where it comes from in Lean} \\
+\midrule \endfirsthead
+\textbf{Formal quantifier / hypothesis} & \textbf{Paper} & \textbf{Where it comes from in Lean} \\
+\midrule \endhead
+$\delta > 0$; $K,R$ smooth on $\{\|z\|<\delta\}$, $1$--periodic &
+(C.11.4): $A$, $Q$ smooth bundle maps along $\gamma^*TM$, periodic in $t$ &
+Card hypothesis; consumed by \texttt{graphDiscModel} (\texttt{Model.lean}), which only needs
+smoothness on a fibre ball and periodicity so that $j$ is periodic and jointly smooth. \\
+$K^2 = -\mathrm{id}$, $R(t,0) = 0$ &
+$J\partial_t$ with $J^2 = -1$; $Q(0) = 0$ &
+Gives $\widetilde J^{\,2} = -\mathrm{id}$ and makes the reference graph $(t,s,0)$
+$\widetilde J$--holomorphic (\texttt{Model.ref\_disc}). The explicit $K,R$ are produced from
+(C.11.4) by the sibling \texttt{COORD} card; this card is purely analytic. \\
+$\exists \varepsilon$, $0 < \varepsilon \le \delta$ &
+``There exists $\epsilon > 0$ depending only on upper bounds on $\|J\|_{C^\ell}$, $\|u\|_{C^\ell}$
+for some \emph{absolute} $\ell$'' &
+$\varepsilon := $ the output of \texttt{graphDiscTransfer} $G\,\delta\,h\delta$ applied to the
+threshold $e$ of \texttt{InteriorEstimateClaim} at the fixed jet $l_0$
+(\texttt{uniformGraphJets} $G\,l_0$). The bound $\varepsilon \le \delta$ keeps $(x_0,\xi x)$
+inside the smoothness ball of $K,R$ and is part of the conclusion of
+\texttt{graphDiscTransfer}. \\
+$\exists C : \mathbb N \to \mathbb R$, $\forall k$, $0 < C_k$ &
+``constants $c_k$ depending only on $\|J\|_{C^\ell}$, $\|u\|_{C^\ell}$ for some
+$\ell = \ell(k)$'' &
+$C_k := T \cdot D_k \cdot T$: $D_k$ is the disc constant of
+\texttt{InteriorEstimateClaim} at order $k$ with jet $l\,k \ge l_0$, $T$ the transfer constant;
+positivity from \texttt{mul\_pos}. \\
+$\forall r : \texttt{CylinderRegion}$ &
+$[0,1]^2$ (C.11.2) or $S^1 \times [a,b]$ (C.11.1) &
+No hypothesis on $r$ is needed (in particular \emph{not} $a < b$): the estimate is only claimed
+at distance $\ge 1$ from the boundary, where a whole unit square fits. \\
+$\forall \xi$, $\texttt{ContDiffOn}\,\mathbb R\,\infty\,\xi\,(\operatorname{int})$ &
+$\xi$ smooth on $[0,1]^2$ &
+Smoothness is only used on the square $x + [0,1]^2 - c \subset \operatorname{int}$, which
+\texttt{translate\_mem\_interior} places in the interior. \\
+$\forall x \in \texttt{cylinderDomain}\,r$, $\|\xi x\| < \varepsilon$ &
+``$|\xi| < \epsilon$ pointwise'' &
+Hypothesis of C.11.2; passed to \texttt{graphDiscTransfer} which turns it into
+$\|f\| < e$ on the square via $\|\texttt{emb}\|$. \\
+PDE $\partial_s\xi + K(x_0,\xi)\partial_t\xi + R(x_0,\xi) = 0$ on $\operatorname{int}$ &
+(C.11.4): $\partial_s\xi + J\partial_t\xi + A(\xi)\partial_t\xi + Q(\xi) = 0$ &
+Hypothesis; \texttt{GraphPDE} in \texttt{Model.lean} after translating $t \mapsto x_0 + q_0 - \tfrac12$
+(modulo $1$ by periodicity). \\
+$\forall x$, $1 \le r.\texttt{distance}\,x$ &
+--- (the paper works directly on the closed square) &
+\texttt{translate\_mem\_interior} (\texttt{Transfer.lean}): the square $x + [0,1]^2 - c$ lies in
+the open cylinder. \\
+$\forall k : \mathbb N$ &
+``for all $k < \infty$'' & (C.11.10). \\
+Conclusion $\|D^k\xi(x)\| \le C_k \|\xi(x + \cdot - c)\|_{L^2([0,1]^2)}$ &
+(C.11.10) at $(0,0)$ &
+\texttt{DiscInteriorEstimate} evaluates at the \emph{centre} $c = (\tfrac12,\tfrac12)$, as the
+interior cutoffs on p.~191 require; the square is translated by $x - c$. \\
+\bottomrule
+\end{longtable}
+
+\section*{Proof (Lean structure of \texttt{graphLocalBound})}
+
+Write $G := \texttt{graphDiscModel}\,\delta\,h\delta\,K\,R\,hc : \texttt{GraphDiscModel}\,K\,R$.
+
+\paragraph{Step 1: the conjugated graph model (\texttt{Model.lean}).}
+Identify $W = \mathbb R^2 \times V$ with $\mathbb R^{2n}$, $n = \tfrac12 \dim V$
+($\dim V$ is even because $\det K^2 = \det(-\mathrm{id}) = (-1)^{\dim V} = 1$).  Define
+\[
+  \widetilde J(t,s,z)(a,b,v) = \bigl(-b,\; a,\; -K(t,z)v - a\,R(t,z) - b\,K(t,z)R(t,z)\bigr).
+\]
+Direct substitution gives $\widetilde J^{\,2} = -\mathrm{id}$, and a $V$--valued $f$ solves the
+graph PDE on the square iff $q \mapsto (q, f q)$ is $\widetilde J$--holomorphic; the reference
+graph $q \mapsto (q,0)$ is $\widetilde J$--holomorphic because $R(t,0) = 0$.  This is the
+paper's passage from (C.11.11)--(C.11.12) to $(\partial_x + B\partial_y)\xi = A(\xi)$
+(C.11.13)--(C.11.14) with $B^2 = -1$.  \texttt{Model.lean} packages this through a fixed
+anisotropic linear chart $L : \texttt{RawModel}\,V \simeqL \texttt{BallModel}\,n$ into the
+unit ball; the structure \texttt{GraphDiscModel} records $j$, $\texttt{emb}$, $\texttt{proj}$,
+the affine reference disc $u$, $\texttt{ref\_disc}$ and $\texttt{graph\_disc}$.
+
+\paragraph{Step 2: the disc estimate (\texttt{Estimate.Basic}, card \texttt{ASY-EST}).}
+\texttt{Estimate.interiorEstimateClaim : InteriorEstimateClaim} gives $l_0$, $l$ with
+$l_0 \le l\,k$, and for every $n$, $B_0 > 0$ a threshold $e > 0$ such that for each $k$ and
+$B \ge B_0$ there is $D > 0$ with
+$\texttt{DiscInteriorEstimate}\,j\,u\,e\,D\,k$ whenever $\texttt{IsUnitBallStructure}\,j$,
+$\texttt{IsLocalDisc}\,j\,u$, $\texttt{LocalDiscBounds}\,j\,u\,l_0\,B_0$ and
+$\texttt{LocalDiscBounds}\,j\,u\,(l\,k)\,B$.  This is Lemma C.11.2 verbatim: the threshold
+depends on the $l_0$--jet, the constant of order $k$ on the $l\,k$--jet.
+
+\paragraph{Step 3: uniform jets (\texttt{Jets.lean}).}
+$\texttt{uniformGraphJets}\,G\,m$ gives $B > 0$ with
+$\texttt{LocalDiscBounds}\,(G.j\,t)\,G.u\,m\,B$ for \emph{all} $t$.  In the paper these are the
+``upper bounds on $\|J\|_{C^\ell}$ and $\|u\|_{C^\ell}$'': uniform in $t$ because $j$ is
+$1$--periodic and jointly smooth on a neighbourhood of $\mathbb R \times \overline{B}(0,1)$,
+and $u$ is affine.
+
+\paragraph{Step 4: transfer (\texttt{Transfer.lean}, card \texttt{LG-TRANSFER}).}
+$\texttt{graphDiscTransfer}\,G\,\delta\,h\delta$ gives $T > 0$ (built from
+$\|\texttt{emb}\| + \|\texttt{proj}\| + 1$) and, for $e > 0$, an $\varepsilon \in (0,\delta]$ such
+that for every $(r,\xi)$ as in Theorem~\ref{thm:main} and $x$ at distance $\ge 1$, with
+$f q := \texttt{emb}(\xi(x + q - c))$:
+\[
+  \textstyle \|f q\| < e \ (q \in [0,1]^2), \quad
+  \texttt{IsLocalDisc}\,(G.j\,x_0)\,(G.u + f), \quad
+  \|D^k\xi\,x\| \le T\,\|D^k f\,c\| \ (\forall k), \quad
+  \|f\|_{L^2} \le T\,\|\xi(x+\cdot-c)\|_{L^2}.
+\]
+The smallness $\varepsilon$ is chosen as $\min(\delta, \eta, e/(\|\texttt{emb}\|+1))$ so that
+$\|f\| < e$ \emph{and} $u + f$ lands in the unit ball ($\texttt{graphBound}$).  This is the
+paper's sentence ``applying this where $u_0$ is the trivial cylinder over $\gamma(t)$'': the
+solution on the cylinder, translated to the square around $x$ and read in the chart, is the
+perturbation $\xi$ of C.11.2.
+
+\paragraph{Step 5: the constant of order $k$.}
+For each $k$, apply Step 2 with $B := \max(B_0, B_k)$ to $(G.j\,t, G.u)$: the structure
+$\texttt{IsUnitBallStructure}\,(G.j\,t)$ holds on the unit ball by \texttt{j\_smooth} and
+\texttt{j\_square} (stated on the ball of radius $3/2 > 1$), $\texttt{ref\_disc}$ gives
+$\texttt{IsLocalDisc}$, and the two jet bounds come from Step 3 at $l_0$ and $l\,k$.  Hence
+$D_k > 0$ with $\texttt{DiscInteriorEstimate}\,(G.j\,t)\,G.u\,e\,D_k\,k$ for all $t$.
+
+\paragraph{Step 6: conclusion.}
+Set $C_k := T \cdot D_k \cdot T > 0$.  Given $r$, $\xi$, $x$, $k$, Step 4 produces $f$ with
+the four properties above; Step 5 at $t := x_0$ applied to $f$ gives
+$\|D^k f\,c\| \le D_k \|f\|_{L^2}$.  Chaining,
+\[
+  \|D^k\xi\,x\| \;\le\; T\,\|D^k f\,c\| \;\le\; T\,D_k\,\|f\|_{L^2}
+  \;\le\; T\,D_k\,T\,\|\xi(x+\cdot-c)\|_{L^2} = C_k\,\|\xi(x+\cdot-c)\|_{L^2},
+\]
+which is (C.11.10$'$).  \hfill$\square$
+
+\section*{Remarks}
+
+\begin{enumerate}
+\item \textbf{No a priori derivative bounds are hypothesised.}  In the paper the estimates
+$|D\xi| \le c$ (Gromov--Schwarz) and $|D^k\xi| \le c_k$ (Lemma B.11.4) appear \emph{inside}
+the proof of C.11.2 (p.~190--191), i.e.\ in card \texttt{ASY-EST}; the present card only
+\emph{applies} C.11.2 and never assumes full--order norm bounds on $\xi$.
+\item \textbf{Centre versus corner.}  The paper states (C.11.10) at $(0,0)$; the formal
+\texttt{DiscInteriorEstimate} evaluates at $c = (\tfrac12,\tfrac12)$.  Since $r.\texttt{distance}\,x \ge 1$
+places the \emph{closed} square $x + [0,1]^2 - c$ inside the open cylinder, the centre
+evaluation is exactly what the interior cutoffs on p.~191 justify, and no boundary condition
+is needed.
+\item \textbf{Uniformity.}  $\varepsilon$ and $C$ depend on $(\delta, K, R)$ only.  In
+particular they are independent of the region $r$, of its length, of $\xi$ and of $x$, which is
+the form in which C.11.1 is applied to the necks of the building (\texttt{DecayOn}).
+\item \textbf{Dimension parity.}  $K^2 = -\mathrm{id}$ forces $\dim V$ even; the model uses
+$n := \dim V / 2$ and $\texttt{BallModel}\,n = \mathbb R^{2n}$.  The instance
+$\texttt{Nontrivial}\,V$ excludes $n = 0$ only to match the paper's $B^{2n}(1)$ with $n \ge 1$.
+\end{enumerate}
+
+\end{document}
