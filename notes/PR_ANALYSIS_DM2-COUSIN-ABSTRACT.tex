@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{非线性 Cousin 问题：线性化可解推出存在性}
+
+\textbf{定理}（Lean：\texttt{cousin\_solve}，文件 \texttt{Solve/Basic.lean}）。设 $E$ 为有限维复 Banach 空间，$D$ 为
+$E$ 上的 Cousin 数据（单位圆盘上有限个图卡的坐标变换 $g_{ij}(z,s)$ 及目标族 $g'_{ij}(z,t)$）。若 $D$ 的线性化问题
+$\theta=\mathrm{KS}(v)+\delta w$ 可解且唯一（\texttt{LinearSolvable}），则存在 $\rho>0$、全纯分类映射 $f\colon B_E(0,\rho)\to E$
+（$f(0)=0$）与全纯坐标修正 $u_i(z,t)$，使 $u_i(z,0)=z$，标记点保持不动，且在重叠域上
+$g_{ij}(u_i(z,t),f(t))=u_j(g'_{ij}(z,t),t)$。（\texttt{Solvable}。）
+
+思路来自 Kodaira--Spencer 1958 的完备性定理（参见 Manetti, \emph{Lectures on deformations of complex manifolds},
+Theorem I.50）：逐次解线性化方程构造形式解，再用优级数证明收敛。为避免多重指标，只引入一个形式参数
+$\lambda$，令 $t=\rho\lambda\tau$，$\tau\in B_E(0,1)$，全部估计关于 $\tau$ 一致。
+
+\subsection*{1. 优级数演算（\texttt{Series.lean}）}
+记 $\mathrm{cf}_n f=f^{(n)}(0)/n!$。\texttt{Maj S F β} 表示对 $S$ 中每个参数，$\|\mathrm{cf}_n F\|\le\beta_n$，且
+$\beta$ 的部分和有控制；它对和、差、数乘、多重线性复合与无穷和封闭。有限维情形下「开集上可微」推出解析。
+
+\subsection*{2. 线性问题（\texttt{Linear.lean}）}
+把线性解延拓到半径 $7/8$ 的圆盘；用 $\mathrm{KS}$ 与 $\delta$ 的余链恒等式和唯一性得到解的线性依赖与范数常数，
+并证明解对参数 $\tau$ 全纯。障碍余链满足扭曲余圈条件
+$\theta_{ik}(z)=\theta_{ij}(z)+a_{ij}(z)^{-1}\theta_{jk}(\sigma_{ij}z)$，其中 $\sigma_{ij}=g_{ij}(\cdot,0)$，
+$a_{ij}=\sigma_{ij}'$。
+
+\subsection*{3. 递推与收敛（\texttt{Basic.lean}）}
+设 $x_k=(h_k,f_k)$ 为第 $k$ 次项，残差
+\[
+R^{(n)}_{ij}(z,\lambda)=g_{ij}\Bigl(z+\sum_{k<n}\lambda^k h_{k,i}(z),\ \sum_{k<n}\lambda^k f_k\Bigr)
+-g'_\lambda-\sum_{k<n}\lambda^k h_{k,j}(g'_\lambda),\qquad g'_\lambda=g'_{ij}(z,\rho\lambda\tau).
+\]
+归纳保持 $R^{(n)}=O(\lambda^n)$。由坐标变换的余圈条件，$\mathrm{cf}_n R^{(n)}_{ik}
+=a_{jk}(\sigma_{ij}z)\,\mathrm{cf}_nR^{(n)}_{ij}(z)+\mathrm{cf}_nR^{(n)}_{jk}(\sigma_{ij}z)$
+（\texttt{obstruction\_cocycle}），因此 $\theta_n=\mathrm{cf}_nR^{(n)}/a$ 是余圈，线性可解性给出 $x_n$
+（\texttt{step}），使 $R^{(n+1)}=O(\lambda^{n+1})$。
+
+\texttt{main\_maj} 给出残差在减去线性部分后的优级数界
+$\sum\beta_k\le 2K(4\delta/r)^2+C_g\rho+256\,C_g\rho\delta$；先取 $\delta$ 小、再取 $\rho$ 小
+（\texttt{exists\_const}）即得对所有 $N$ 有 $\sum_{k<N}\max\{\|h_k\|,\|f_k\|\}\le\delta$，故级数一致收敛。
+取 $u_i(z,t)=z+\sum_k 2^{-k}h_{k,i}(z,2t/\rho)$，$f(t)=\sum_k 2^{-k}f_k(2t/\rho)$，定义域半径 $\rho/2$。
+完整级数的残差在 $|\lambda|<1$ 上全纯且各阶 Taylor 系数为零，于是恒为零；在 $\lambda=1/2$ 处即得所求等式
+（\texttt{solvable}）。
+
+\subsection*{范围}
+没有增加任何假设，目标签名未改动。结论是上述 Cousin 数据层面的存在定理，不涉及由一般复流形构造 Cousin 数据。
+\end{document}
