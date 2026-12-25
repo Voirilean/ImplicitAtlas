@@ -1,0 +1,177 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ContDiffOn}{\operatorname{ContDiffOn}}
+\newcommand{\mfderiv}{\operatorname{mfderiv}}
+
+\title{Notes for \texttt{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-COORD-SMOOTH}\\
+Smoothness, periodicity and centre values of the pulled back coefficients $C$ and $R_0$}
+\author{Lean card \texttt{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-COORD-SMOOTH} (assembly card)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Reference and role in the paper}
+
+Pardon, \emph{Implicit atlases and virtual fundamental chains}, arXiv:1309.2370v6,
+Appendix C.11 (proof of Proposition C.11.1).  Writing the Floer equation in
+exponential coordinates along the non-degenerate periodic orbit $\gamma$ gives
+equation (C.11.4):
+\[
+  \partial_s\xi + J\,\partial_t\xi + A(\xi)\,\partial_t\xi + Q(\xi) = 0,
+  \tag{C.11.4}
+\]
+for smooth bundle maps $A:\gamma^*TM\to\operatorname{End}(\gamma^*TM)$ and
+$Q:\gamma^*TM\to\gamma^*TM$ with $A(0)=0$, $Q(0)=0$, $Q'(0,\cdot)=0$.
+
+This card is the \emph{assembly} of the smoothness half of (C.11.4): the coefficient $C$
+(the conjugate of $J$ by the vertical derivative of the exponential chart) and the
+residual $R_0$ (the conjugate of the defect between the actual time derivative of the chart
+and the Hamiltonian field) are smooth and $1$-periodic in $t$ on one \emph{uniform} ball
+$\{\|v\|<r_0\}$, and at the centre $v=0$ the coefficient equals the frame linearisation $L$
+and the residual vanishes.  These are exactly the properties of $A$ and $Q$ used in
+Proposition C.11.1 (``for certain smooth (non-linear) bundle maps \ldots $A(0)=0$, $Q(0)=0$'').
+No assertion is made about continuity of the raw vertical map; everything is read in a fixed
+chart and chart changes cancel by the invariance theorems of the sibling card
+\texttt{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-COORD-INV}.
+
+\section*{Notation (as in the locked target)}
+
+With $e:\R\to V\to M$ the exponential chart of the orbit frame $G$ on the ball of radius $\rho$,
+\[
+\begin{aligned}
+  \operatorname{vertical}(p) &:= \mfderiv\,\mathbb{R}^V\,I\;(e(p_1))\;p_2 : V\to E,
+  &\operatorname{timeDeriv}(p) &:= \mfderiv\,\R\,I\;(t\mapsto e(t,p_2))\;p_1\;1 : E,\\
+  C(p) &:= \operatorname{vertical}(p)^{-1}\circ J_{e(p_1,p_2)}\circ\operatorname{vertical}(p),
+  &R_0(p) &:= \operatorname{vertical}(p)^{-1}\bigl(J_{e(p_1,p_2)}(\operatorname{timeDeriv}(p)-X_H(p_1,e(p_1,p_2)))\bigr),\\
+  L(t) &:= G.\operatorname{frame}(t)^{-1}\circ J_{\gamma(t)}\circ G.\operatorname{frame}(t),\qquad
+  K(t) := -L(t)\circ\bigl((G.\operatorname{transport})'(t)\circ G.\operatorname{transport}(t)^{-1}\bigr).
+\end{aligned}
+\]
+(The auxiliary $K$ is part of the signature only and is not constrained by the conclusion.)
+
+\section*{Theorem (target \texttt{verify\_PR\_ANALYSIS\_EL2\_ASY\_DECAY\_ENERGY\_COORD\_SMOOTH})}
+
+There exists $r_0\in\R$ with
+\[
+  0<r_0,\qquad r_0\le\rho,\qquad
+  \forall p,\ \|p_2\|<r_0\Rightarrow\operatorname{vertical}(p)\text{ bijective},\qquad
+  \ContDiffOn\R\;\infty\;C\;\{p:\|p_2\|<r_0\},\qquad
+  \ContDiffOn\R\;\infty\;R_0\;\{p:\|p_2\|<r_0\},
+\]
+\[
+  \forall v,\ \|v\|<r_0\Rightarrow
+  \operatorname{Periodic}\bigl(t\mapsto C(t,v)\bigr)\;1\ \wedge\
+  \operatorname{Periodic}\bigl(t\mapsto R_0(t,v)\bigr)\;1,
+  \qquad
+  \forall t,\ C(t,0)=L(t)\ \wedge\ R_0(t,0)=0.
+\]
+The proof term is the mainline theorem
+\texttt{cylinderPulledSmooth I hI G hG A gap hA hg e $\rho$ he}
+(\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Decay/Energy/Coordinates/Smooth.lean}),
+whose statement is identical to the target.
+
+\section*{Proof = assembly, with the source of every quantifier}
+
+The implementation file \texttt{Smooth.lean} proves \texttt{cylinderPulledSmooth} by combining the
+four sibling modules; the Lean names below are the exact declarations used.
+
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Conjunct of the conclusion} & \textbf{Lean source (declaration / file)} & \textbf{Paper source}\\
+\hline
+$\exists r_0$, $0<r_0$, $r_0\le\rho$ &
+  \texttt{energyUniformVerticalRadius} (\texttt{SmoothRadius.lean}, card RADIUS) &
+  Prop.~C.11.1: one $\epsilon>0$ on all of $S^1$; compactness of $S^1$ and
+  non-degeneracy of $\gamma$ (the vertical derivative at $(t,0)$ is the frame $G.\mathrm{frame}(t)$)\\
+\hline
+$\forall p$, $\|p_2\|<r_0\Rightarrow\operatorname{Bijective}(\operatorname{vertical}(p))$ &
+  \texttt{energyUniformVerticalRadius} (\texttt{SmoothRadius.lean}) &
+  bijectivity of $\partial_v\exp_\gamma$ is an open condition; finite subcover of $S^1$\\
+\hline
+$\ContDiffOn\R\;\infty\;C\;\{\|p_2\|<r_0\}$ &
+  \texttt{key p hp}.1 (\texttt{Smooth.lean}, l.62--117): \texttt{energyFixedDerivativeSmooth}
+  (\texttt{SmoothDerivatives.lean}, DERV) $+$ \texttt{energyFixedFieldsSmooth}
+  (\texttt{SmoothFields.lean}, FIELDS) $+$ \texttt{invariant\_conjugate}
+  (\texttt{Invariant.lean}, INV) $+$ \texttt{contDiffAt\_map\_inverse} &
+  $A(\xi)$ is a smooth bundle map: composition of smooth maps in one fixed chart\\
+\hline
+$\ContDiffOn\R\;\infty\;R_0\;\{\|p_2\|<r_0\}$ &
+  \texttt{key p hp}.2, same modules, with \texttt{invariant\_residual} (\texttt{Invariant.lean}) &
+  $Q(\xi)$ is a smooth bundle map\\
+\hline
+$\forall v$, $\|v\|<r_0\Rightarrow\operatorname{Periodic}(t\mapsto C(t,v))\;1$ &
+  \texttt{energyPulledPeriodAndCentre}.1 $v$ $hv$ \texttt{.2.2.1}
+  (\texttt{SmoothPeriodic.lean}, card PERIOD) &
+  $H:M\times S^1\to\R$ and $\gamma:S^1\to M$ are $1$-periodic, $e(t+1,v)=e(t,v)$\\
+\hline
+$\operatorname{Periodic}(t\mapsto R_0(t,v))\;1$ &
+  \texttt{energyPulledPeriodAndCentre}.1 $v$ $hv$ \texttt{.2.2.2} & same\\
+\hline
+$\forall t$, $C(t,0)=L(t)$ &
+  \texttt{energyPulledPeriodAndCentre}.2 $t$ \texttt{.1} (\texttt{SmoothPeriodic.lean}) &
+  the linear part $J\,\partial_t\xi$ of (C.11.4) read through the frame $G.\mathrm{frame}(t)$\\
+\hline
+$R_0(t,0)=0$ &
+  \texttt{energyPulledPeriodAndCentre}.2 $t$ \texttt{.2} & $Q(0)=0$\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{Structure of the smoothness argument (\texttt{Smooth.lean}, l.62--117)}
+
+Fix $p$ with $\|p_2\|<r_0$ and let $a:=e(p_1,p_2)$.  In the single chart
+$x:=\operatorname{extChartAt}_a$ at $a$ define, for $q$ near $p$,
+\[
+  \mathrm{fixedV}(q):=D_v\bigl(x(e(q_1,\cdot))\bigr)(q_2),\qquad
+  \mathrm{fixedT}(q):=D_t\bigl(x(e(\cdot,q_2))\bigr)(q_1)\,1,\qquad
+  D(q):=\mfderiv\,I\,\R^E\;x\;(e(q_1,q_2)),
+\]
+\[
+  \mathrm{fixedJ}(q):=D(q)\circ J_{e(q_1,q_2)}\circ D(q)^{-1},\qquad
+  \mathrm{fixedH}(q):=D(q)\,X_H(q_1,e(q_1,q_2)).
+\]
+\begin{enumerate}
+  \item \textbf{Smoothness in the fixed chart} (DERV, FIELDS): \texttt{energyFixedDerivativeSmooth}
+  gives $\ContDiffAt\R\;\infty\;\mathrm{fixedV}\;p$, $\ContDiffAt\R\;\infty\;\mathrm{fixedT}\;p$ and,
+  eventually in $q$, $e(q_1,q_2)\in x.\mathrm{source}$, $\mathrm{fixedV}(q)=D(q)\circ\operatorname{vertical}(q)$ and
+  $\mathrm{fixedT}(q)=D(q)(\operatorname{timeDeriv}(q))$; \texttt{energyFixedFieldsSmooth} gives
+  $\ContDiffAt\R\;\infty\;\mathrm{fixedJ}\;p$ and $\ContDiffAt\R\;\infty\;\mathrm{fixedH}\;p$.
+  \item \textbf{Invertibility at $p$}: $D(p)$ is bijective (\texttt{Spectral.chartEquiv}), so
+  $\mathrm{fixedV}(p)=D(p)\circ\operatorname{vertical}(p)$ is bijective, hence a continuous linear
+  equivalence $e_0:V\simeq_L E$, and $q\mapsto\mathrm{fixedV}(q)^{-1}$ is $\ContDiffAt$ at $p$
+  (\texttt{contDiffAt\_map\_inverse}).
+  \item \textbf{Chart change cancels} (INV): for $q$ near $p$ with $\operatorname{vertical}(q)$ bijective,
+  \texttt{invariant\_conjugate} yields
+  $\mathrm{fixedV}(q)^{-1}\circ\mathrm{fixedJ}(q)\circ\mathrm{fixedV}(q)=C(q)$ and
+  \texttt{invariant\_residual} yields
+  $\mathrm{fixedV}(q)^{-1}(\mathrm{fixedJ}(q)(\mathrm{fixedT}(q)-\mathrm{fixedH}(q)))=R_0(q)$.
+  \item \textbf{Conclusion} by \texttt{ContDiffAt.congr\_of\_eventuallyEq}: $C$ and $R_0$ are
+  $\ContDiffAt$ at $p$, hence $\ContDiffOn$ on the open ball $\{\|p_2\|<r_0\}$
+  (\texttt{isOpen\_lt}).
+\end{enumerate}
+
+\section*{Remarks}
+\begin{itemize}
+  \item The hypotheses \texttt{hG}, \texttt{hA}, \texttt{hg} (non-degeneracy, asymptotic operator,
+  end gap) are carried for signature compatibility; the conclusion depends only on
+  $I,hI,G,e,\rho,he$.
+  \item Nothing is claimed about the raw map $p\mapsto\operatorname{vertical}(p)$ beyond
+  bijectivity on the uniform ball: smoothness is proven only for the chart-invariant
+  combinations $C$ and $R_0$.
+\end{itemize}
+
+\section*{Dependencies}
+\begin{itemize}
+  \item \texttt{.../Energy/Coordinates/SmoothRadius.lean} (card RADIUS): \texttt{energyUniformVerticalRadius}.
+  \item \texttt{.../Energy/Coordinates/SmoothDerivatives.lean} (card DERV): \texttt{energyFixedDerivativeSmooth}.
+  \item \texttt{.../Energy/Coordinates/SmoothFields.lean} (card FIELDS): \texttt{energyFixedFieldsSmooth}.
+  \item \texttt{.../Energy/Coordinates/SmoothPeriodic.lean} (card PERIOD): \texttt{energyPulledPeriodAndCentre}.
+  \item \texttt{.../Energy/Coordinates/Invariant.lean} (card INV): \texttt{invariant\_conjugate}, \texttt{invariant\_residual}.
+\end{itemize}
+
+\end{document}
