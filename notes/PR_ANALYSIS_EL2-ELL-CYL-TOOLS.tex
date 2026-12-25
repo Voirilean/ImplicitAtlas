@@ -1,0 +1,244 @@
+% Card: PR_ANALYSIS_EL2-ELL-CYL-TOOLS
+% Atkinson / Fredholm tools for the cylindrical elliptic analysis.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\Lop}{\mathcal{L}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\rank}{\operatorname{rank}}
+
+\title{Atkinson's theorem and Fredholm stability tools\\
+\large Card \texttt{PR\_ANALYSIS\_EL2-ELL-CYL-TOOLS}}
+\author{Implicit Atlas formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Scope and references}
+
+This card supplies the elementary Fredholm-theoretic toolkit used downstream by the
+cylindrical elliptic analysis (\texttt{CYL-FRED}).  The formal definitions are those of
+\texttt{ImplicitAtlas.Full.EL.fredholmCondition} and
+\texttt{ImplicitAtlas.Full.EL.operatorIndex} in
+\texttt{src/ImplicitAtlas/Specs/Full/EL/FredholmSquare.lean}, which follow
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Lemma B.5.2 and Equations (B.5.7)--(B.5.9).
+
+Standard sources for the functional-analytic statements:
+\begin{itemize}
+\item R.~S.~Lockhart and R.~C.~McOwen, \emph{Elliptic differential operators on noncompact
+manifolds}, Ann.\ Scuola Norm.\ Sup.\ Pisa (1985), \S 2, pp.~420--421, where the
+identity-plus-compact and parametrix arguments appear in the form \(A T = I + K\);
+\item T.~Kato, \emph{Perturbation Theory for Linear Operators}, Springer 1966, Chapter IV
+\S 5 (Fredholm operators and compact perturbations);
+\item K.~Yosida, \emph{Functional Analysis}, Chapter X;
+\item P.~D.~Lax / S.~Banach open mapping and bounded inverse facts, used here as the
+bounded inverse theorem via Mathlib's \texttt{ContinuousLinearEquiv.ofBijective}.
+\end{itemize}
+Mathlib~4 (Lean~4 toolchain \texttt{v4.16.0}) contains no Fredholm theory, so all statements
+below are proved from first principles using \texttt{IsCompactOperator} from
+\texttt{Mathlib.Analysis.Normed.Operator.Compact.Basic}.  The converse parametrix construction
+reuses the finite-rank parametrix of
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.DeterminantFamily.Compact}.
+
+\section{Definitions}
+
+Let \(W,Y\) be real normed spaces and \(D\in\Lop(W,Y)\).  The locked specification stores
+\[
+  \texttt{fredholmCondition } D
+  \;:=\;
+  \operatorname{IsClosed}(\operatorname{range} D)
+  \;\wedge\;
+  \dim_{\R}\ker D < \infty
+  \;\wedge\;
+  \dim_{\R}(Y/\operatorname{range} D) < \infty ,
+\]
+with the integer index
+\[
+  \texttt{operatorIndex } D := \dim \ker D - \dim (Y/\operatorname{range} D).
+\]
+A \emph{two-sided parametrix up to compact operators} (Atkinson parametrix) for \(D\) is a
+pair \(Q_L,Q_R\in\Lop(Y,W)\) such that
+\[
+  Q_L D - I_W \quad\text{and}\quad D Q_R - I_Y
+\]
+are compact operators.
+
+\section{Formalized declarations}
+
+All declarations live in the namespace
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Elliptic.Cylindrical.FredholmTools}
+(in \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Elliptic/Cylindrical/FredholmTools/Basic.lean}).
+The locked target \texttt{src/Targets/PR\_ANALYSIS\_EL2-ELL-CYL-TOOLS.lean} verifies the
+following five theorems.
+
+\begin{enumerate}
+\item \textbf{Atkinson, forward direction.}
+\begin{theorem}[\texttt{fredholmCondition\_of\_parametrix}]
+For arbitrary real normed spaces \(W,Y\) (no completeness assumption),
+\[
+  \forall D\in\Lop(W,Y),\ \forall Q_L,Q_R\in\Lop(Y,W),\quad
+  \texttt{IsCompactOperator}(Q_L D - I_W) \Rightarrow
+  \texttt{IsCompactOperator}(D Q_R - I_Y) \Rightarrow
+  \texttt{fredholmCondition } D .
+\]
+\end{theorem}
+
+\item \textbf{Atkinson, converse direction.}
+\begin{theorem}[\texttt{exists\_parametrix}]
+For real Banach spaces \(W,Y\),
+\[
+  \forall D\in\Lop(W,Y),\quad
+  \texttt{fredholmCondition } D \Rightarrow
+  \exists Q_L,Q_R\in\Lop(Y,W),\
+  \texttt{IsCompactOperator}(Q_L D - I_W)\wedge
+  \texttt{IsCompactOperator}(D Q_R - I_Y).
+\]
+\end{theorem}
+
+\item \textbf{Compact perturbation stability.}
+\begin{theorem}[\texttt{fredholmCondition\_add\_compact}]
+On real Banach spaces, if \(D\) is Fredholm and \(K\) is compact, then
+\[
+  \texttt{fredholmCondition }(D+K).
+\]
+\end{theorem}
+
+\item \textbf{Openness / small perturbation stability.}
+\begin{theorem}[\texttt{fredholmCondition\_add\_small}]
+On real Banach spaces, if \(D\) is Fredholm then there is \(\varepsilon>0\) such that
+\[
+  \forall E\in\Lop(W,Y),\quad \|E\|<\varepsilon \Rightarrow
+  \texttt{fredholmCondition }(D+E).
+\]
+\end{theorem}
+
+\item \textbf{Invariance under continuous linear equivalences.}
+\begin{theorem}[\texttt{fredholmCondition\_comp\_continuousLinearEquiv}]
+For \(S:W'\simeq_L W\) and \(T:Y\simeq_L Y'\) continuous linear equivalences of real
+normed spaces,
+\[
+  \texttt{fredholmCondition } D \Rightarrow
+  \texttt{fredholmCondition }(T \circ D \circ S).
+\]
+\end{theorem}
+\end{enumerate}
+
+\section{Proof outline}
+
+\subsection{Auxiliary lemmas in \texttt{Basic.lean}}
+
+\begin{itemize}
+\item \texttt{finiteDimensional\_of\_isCompactOperator\_neg\_id}: if \(K:W\to W\) is
+compact and acts as \(-\id\) on a closed subspace \(S\subseteq W\), then \(S\) is finite
+dimensional.  Indeed \(K(S\cap \overline{B}(0,1))=S\cap\overline{B}(0,1)\), so the closed
+unit ball of \(S\) is a closed subset of the compact set
+\(\overline{K(\overline{B}(0,1))}\); Mathlib's
+\texttt{FiniteDimensional.of\_isCompact\_closedBall₀} (the Riesz lemma) then gives
+\(\dim S<\infty\).  This argument requires no completeness of \(W\).
+\item \texttt{isCompactOperator\_of\_finiteDimensional\_range}: a bounded linear map with
+finite-dimensional range is compact (image of the closed unit ball lies in a closed ball of
+a finite-dimensional space, which is compact by properness).
+\item \texttt{fredholmCondition\_of\_sub\_id\_compact}: if \(T:W\to W\) satisfies
+\(T-I\) compact, then \(T\) is Fredholm without any completeness assumption.
+  \begin{itemize}
+  \item \(\ker T\) is finite dimensional by the first lemma (\(T-I=-\id\) on \(\ker T\)).
+  \item Choose a continuous projection \(P\) onto \(\ker T\) with closed complementary
+  subspace \(M=\ker f\) using \texttt{Submodule.ClosedComplemented.of\_finiteDimensional},
+  and set \(m_n=x_n-P x_n\) for preimages \(T x_n\to y\).  On \(M\), \(T\) is bounded
+  below; otherwise a normalized sequence with \(T u_n\to 0\) contradicts closedness of
+  \(M\), \(\ker T\cap M=\{0\}\), and compactness of \(K=T-I\) (compactness provides a
+  convergent subsequence of \(K u_n\) without completeness of \(W\)).
+  Since \(m_n=T m_n-K m_n\) and \(K m_n\) has a convergent subsequence, \(y\) lies in
+  \(\operatorname{range}T\), so the range is closed.
+  \item Finite codimension is proved by contradiction with the Riesz sequence from
+  \texttt{exists\_seq\_norm\_le\_one\_le\_norm\_sub}: lifting a separated sequence in
+  \(W/\operatorname{range}T\) to a bounded sequence \(y_n\), compactness of \(K\) forces
+  \(K(y_n-y_m)\to 0\) along a subsequence, while
+  \(\| \overline{y_n}-\overline{y_m}\| \le \|K(y_n-y_m)\|\) and the separatedness
+  give \(1\le 0\).
+  \end{itemize}
+\end{itemize}
+
+\subsection{Atkinson's theorem}
+
+For the forward direction, write \(K_L=Q_LD-I_W\) and \(K_R=DQ_R-I_Y\).
+First, on \(\ker D\) one has \(K_L=-\id\), so
+\(\dim\ker D<\infty\) by the finite-dimensional criterion.  Second,
+\(D Q_R = I+K_R\) is Fredholm by
+\texttt{fredholmCondition\_of\_sub\_id\_compact}, hence
+\(\operatorname{range}(D Q_R)\) is closed and of finite codimension in \(Y\).  Since
+\(\operatorname{range}(D Q_R)\subseteq \operatorname{range}D\), the abstract lemma
+\texttt{closed\_and\_finiteDimensional\_quotient\_of\_le} (a subspace containing a closed
+finite-codimensional subspace is closed of finite codimension; the quotient
+\(Y/V\) is a quotient of \(Y/M\) and is identified via
+\texttt{Submodule.quotientQuotientEquivQuotient}) yields the Fredholm condition for \(D\).
+
+For the converse direction, \texttt{DeterminantFamily.Compact.parametrix} provides
+\(Q,p,\kappa\) with finite-dimensional ranges and
+\(D Q+\kappa=I_Y\), \(Q D+p=I_W\).  Finite rank implies compact, so
+\(Q_L=Q_R=Q\) is a two-sided parametrix up to the compact operators \(-p\) and
+\(-\kappa\).  Using finite rank here avoids any approximation property of Banach spaces.
+
+\subsection{Stability statements}
+
+\begin{itemize}
+\item \emph{Compact perturbations.}  If \(D\) is Fredholm, choose \(Q_L,Q_R\) by
+\texttt{exists\_parametrix}.  Then
+\[
+  Q_L(D+K)-I_W=(Q_LD-I_W)+Q_LK,\qquad
+  (D+K)Q_R-I_Y=(DQ_R-I_Y)+KQ_R,
+\]
+and both right-hand sides are compact by closure under sums and compositions with bounded
+operators (\texttt{IsCompactOperator.add}, \texttt{clm\_comp}, \texttt{comp\_clm}).
+Atkinson's forward implication gives \(\texttt{fredholmCondition}\,(D+K)\).
+\item \emph{Small perturbations.}  With \(Q_L\) from the parametrix, put
+\(A=E Q_L\); if \(\|E\|<1/(\|Q_L\|+1)\) then \(\|A\|<1\), and the Neumann series
+\((\id+A)^{-1}=\sum_{k\ge0}(-A)^k\) converges in the Banach algebra
+\(\Lop(Y,Y)\).  Mathlib's \texttt{isUnit\_one\_sub\_of\_norm\_lt\_one} yields that
+\(\id+A\) is a unit, hence a continuous linear equivalence
+\texttt{ContinuousLinearEquiv.ofUnit}.  Writing \(U=\id+E Q_L\), one has
+\[
+  D+E = U D - E\,K_L,\qquad K_L=Q_LD-I_W,
+\]
+where \(UD\) is Fredholm by invariance under continuous linear equivalences and
+\(E K_L\) is compact (composition of bounded \(E\) with compact \(K_L\)).  Compact
+perturbation stability then gives \(\texttt{fredholmCondition}\,(D+E)\).
+\item \emph{Equivalence invariance.}  For \(E=TDS\), one has
+\(\operatorname{range}E=T(\operatorname{range}D)\), hence closedness follows from
+closedness of \(\operatorname{range}D\) and continuity of \(T^{-1}\).  Moreover
+\(S\) induces a linear injection \(\ker E\to\ker D\), so \(\dim\ker E<\infty\) by
+\texttt{FiniteDimensional.of\_injective}.  Finally \(T\) induces the linear equivalence
+\[
+  Y/\operatorname{range}D \;\simeq\; Y'/\operatorname{range}E
+\]
+(\texttt{Submodule.Quotient.equiv}), giving finite codimension.
+\end{itemize}
+
+\section{Relation to the literature}
+
+The five statements are exactly the classical Atkinson criterion together with its standard
+corollaries, stated over real normed/Banach spaces without extra geometric hypotheses.
+They correspond to:
+\begin{itemize}
+\item the compact-perturbation criterion \(A T = I + K\), \(K\) compact used in
+Lockhart--McOwen [LM85, \S2, pp.~420--421];
+\item Atkinson's theorem as in Kato [Kato66, IV \S5] and Yosida [Yosida, X.2];
+\item the standard openness of the set of Fredholm operators in the operator norm
+topology, needed to treat \(A=\widetilde A+E\) in [LM85, Thm~6.1];
+\item the comparison/square transport of the Fredholm condition underlying
+Pardon's Lemma B.5.2 (B.5.7)--(B.5.9).
+\end{itemize}
+
+The development is fully formal and uses only the standard Mathlib foundation.
+
+\end{document}
