@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLB-CONN-LC: Levi-Civita coefficients}
+
+Source: Pardon, \emph{An algebraic approach to virtual fundamental cycles}, C.13.2 (p.~193).
+Module: \texttt{FloerConnectionSection/Connection/LeviCivita/Basic.lean}.
+
+Fix a chart based at $a$, with inverse $\psi_a$ on its open target $T_a$ (the target manifold
+has no boundary). Let $J_a(s,y)$ be the matrix of $J_s$ and $\omega_a(y)$ the form $\omega$ in
+these coordinates, and put $g_a(s,y)(v,w)=\omega_a(y)(v,J_a(s,y)w)$
+(\texttt{gAt}, \texttt{metricAt\_eq}).
+
+\begin{itemize}
+\item $g_a$ is symmetric and positive definite by compatibility of $J_s$ with $\omega$, hence
+invertible as a map $E\to E^*$ (\texttt{exists\_equiv}).
+\item $g_a$ is smooth on $\mathbb R\times T_a$: $\omega_a$ by the smoothness clause of the
+symplectic structure, and $J_a$ by writing it as the composite of the tangent map of $\psi_a$,
+the smooth map $(s,x,v)\mapsto (x,J_sv)$, and the tangent map of the chart
+(\texttt{contDiffOn\_complexAt\_apply}).
+\item Existence: with $D=\partial_y g_a$, define $\Gamma_a(u,v)$ by
+\[
+ g_a(\Gamma_a(u,v),w)=\tfrac12\bigl(D_u g(v,w)+D_v g(w,u)-D_w g(u,v)\bigr).
+\]
+It is smooth, symmetric and metric.
+\item Uniqueness (\texttt{connection\_unique}): if $\Delta$ is the difference of two symmetric
+metric connections, $g(\Delta(u,v),w)$ is symmetric in $u,v$ and antisymmetric in $v,w$, hence
+zero.
+\item Change of chart: with $f=\varphi_b\circ\psi_a$ and $A=Df(y)$ one has
+$g_a(p,q)=g_b(Ap,Aq)$ near $y$. Differentiating, and using the symmetry of $D^2f$, shows that
+$A^{-1}\bigl(D^2f(u,v)+\Gamma_b(Au,Av)\bigr)$ is a symmetric metric connection for $g_a$ at $y$.
+By uniqueness it equals $\Gamma_a(u,v)$ (\texttt{changes\_lcCoeff}).
+\end{itemize}
+
+The result is \texttt{leviCivita\_exists\_unique}; the verified statement is
+\texttt{verify\_PR\_ANALYSIS\_EL2\_FLB\_CONN\_LC}.
+\end{document}
