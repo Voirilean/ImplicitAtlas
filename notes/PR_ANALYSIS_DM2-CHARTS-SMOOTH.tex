@@ -1,0 +1,32 @@
+\section*{The versal chart at a smooth stable marked curve}
+Deligne--Mumford (1969), \S1, Lemmas (1.3)--(1.4), restricted to curves
+without nodes; see also Arbarello--Cornalba--Griffiths, \emph{Geometry of
+Algebraic Curves} II, Ch.~XI.
+
+\paragraph{Statement.}
+Let $(g,n)$ be in the stable range and let $A$ be a stable $n$-marked curve
+of genus $g$ without nodes. Then there is a holomorphic curve chart $P$
+which is versal and whose base map has the class of $A$ in its image.
+Lean: \texttt{Charts.Smooth.Basic.exists\_versal\_smooth}.
+The nodal case is not part of this statement.
+
+\paragraph{Proof.}
+The argument only combines three statements proved on the child cards.
+\begin{enumerate}
+\item \texttt{KSFamily.exists\_ksFamily}: a family $F$ through a point $b$
+with $F_b\cong A$, all of whose fibres are node-free and have injective
+Kodaira--Spencer map. It is built by Schiffer variation at suitably chosen
+points, followed by restriction to the open set where injectivity holds.
+\item \texttt{Universality.exists\_unique\_classification}: at a node-free
+fibre with injective Kodaira--Spencer map, every family $Q$ with a fibre
+isomorphic to it admits a local classifying map into $F$, and any two such
+maps agree on a neighbourhood of the central point, both on the base and on
+the total space.
+\item \texttt{Assembly.versalPatch\_of\_family}: given the previous two
+statements, germ uniqueness lifts $\mathrm{Aut}(F_b)$ to a finite group
+action on a shrunk family which is full, and local classification yields
+versality of the resulting patch. The marked isomorphism $F_b\cong A$ places
+the class of $A$ in the image of the base map.
+\end{enumerate}
+Applying the third statement to the first two gives the theorem, with no
+further hypothesis.
