@@ -1,0 +1,26 @@
+\section*{Periodic tube from the given frame (Pardon C.1.6, (C.1.8))}
+The original target is exactly the construction of a smooth local addition
+in the given smooth periodic tangent frame along the orbit $p$. The proof
+is the accepted \texttt{floerTubeOfFrame} in \texttt{Tube.Exp.Basic}. Here
+\texttt{SmoothFrame} is definitionally the original joint smooth-frame
+hypothesis, not an additional assumption. The original target and all
+implementation interfaces remain unchanged.
+
+The five completed proof steps give the construction. PATH constructs the
+actual periodic addition by finite chart translations subordinate to a
+smooth periodic partition of unity, proving its exact center and frame
+derivative, and descends along the time quotient. LOCAL proves that the
+actual lifted graph has a genuine smooth local inverse: the derivative
+is block triangular with invertible vertical block, so the real inverse
+function theorem gives an open partial homeomorphism; the source is
+restricted to the neighborhood of smoothness and derivative invertibility.
+GLOBAL uses compactness of one period to choose a single ball, proves
+slice injectivity, constructs the unique preimage logarithm on the actual
+image, proves openness and both inverse laws, and transfers the smoothness
+through fixed integer translations of the lift. DERIV differentiates the
+true neighborhood log-exp inverse law at the zero section, giving the
+exact normalized inverse frame derivative. ASM assembles the original frame,
+one actual addition, its same uniform-radius inverse, and all original
+\texttt{FloerTube} fields. These are actual centrally accepted Lean proofs,
+not existence assumptions. The final locked target invokes their exact
+assembled theorem. No edits to any already accepted child are necessary.
