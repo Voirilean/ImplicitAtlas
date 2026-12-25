@@ -1,0 +1,18 @@
+% PR_ANALYSIS_EL2-FLA-TUBE-FRAME-SEAM
+\section*{周期接缝与实际圆周下降（Pardon C.1.6 / C.4.1）}
+
+设 $F$ 是 $(-1,2)$ 上相对图册正向的光滑标架。
+
+\paragraph{过渡矩阵。}
+$C(t)=F(t)^{-1}F(t-1)$（$t\in(0,2)$）有意义，因为 $t-1$ 与 $t$ 给出同一圆周点；它光滑
+（\texttt{transition\_smooth}），且由两个标架相对同一图册块正向得 $\det C(1)>0$。
+
+\paragraph{修正。}
+用 \texttt{smoothPositivePath} 取光滑道路 $Q$：$Q=\mathrm{id}$（$\le0$），$Q=C(1)$（$\ge1$）。
+取 $\psi(t)=1+(t-1)\chi(4t-\tfrac52)$，$\chi$ 为光滑阶梯函数。令
+$K(t)=Q(4t-1)$（$t\le 9/16$），$K(t)=C(\psi t)$（$t>9/16$）。两式在 $(1/2,5/8)$ 上一致。
+
+\paragraph{下降。}
+$G(s)=F(\{s\})\circ K(\{s\})$ 是 $1$ 周期的（$\{s\}$ 为小数部分）。整数 $k$ 附近
+$G(s)=F(s-k)$：右侧 $K=\mathrm{id}$，左侧 $K=C$ 且 $F(s-k+1)C(s-k+1)=F(s-k)$。
+故 $G$ 光滑，经周期性下降到圆周（\texttt{closeOrientedIntervalFrame}）。
