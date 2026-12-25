@@ -1,0 +1,93 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Plumbing decomposition: $X = W \cup \bigcup_k D_k$, $Y = f(W) \cup \bigbigcup_e h_e(A_e)$, intersections are annuli}
+\date{} 
+\begin{document}
+\maketitle
+
+\section*{Contract}
+\begin{itemize}
+  \item Acceptance target: \verb|Targets.verify_PR_ANALYSIS_DM2_CHARTS_NODE_KSFAM_PLUMB_EULER_SETUP|,
+    discharged by the single declaration
+  \item \verb|ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.|
+    \verb|KSFamily.Gluing.Euler.Setup.plumbing_decomposition| (module \verb|Gluing/Euler/Setup.lean|).
+  \item Literature: Gupta, \S5.1 (plumbing: topological decomposition of the built surface into the
+    ``cut'' region and the plumbing disks/annuli); Pardon, \emph{Implicit atlases and virtual
+    fundamental chains}, plumbing appendix (Euler characteristic via plumbing). The statement proved here is
+    exactly the topological decomposition lemma of those sections -- no stronger claim is made.
+\end{itemize}
+
+\section*{Definitions (module \texttt{Gluing/Euler/Setup.lean})}
+Fix a finite index set $E$ and charts $u : E\times\{\mathrm{tt},\mathrm{ff}\}\to \mathrm{PartialHomeomorph}(X,\mathbb C)$,
+a radius $\rho>0$, gluing parameters $s:E\to\mathbb C$ and maps $f:X\to Y$, $h_e:\mathbb C\to Y$.
+\[
+\begin{aligned}
+  W=\mathrm{cutSet}(u,\rho) &:= \Bigl(\bigcup_k u_k^{-1}\bigl(\overline B(0,\rho/2)\bigr)\Bigr)^{\mathsf c},\\
+  D_k=\mathrm{diskSet}(u,\rho,k) &:= u_k^{-1}\bigl(B(0,\rho)\bigr),\\
+  \mathrm{outerBand}(\rho) &= \{x:\rho/2<|x|<\rho\},\\
+  \mathrm{innerBand}(s,\rho) &= \{x:|s|/\rho<|x|<2|s|/\rho\},\\
+  \mathrm{plumbAnn}(s,\rho) &= \{x:|s|/\rho<|x|<\rho\}.
+\end{aligned}
+\]
+
+\section*{Hypotheses}
+Compact T2 manifolds $X$, $Y$; charts $u_k$ smooth in both directions with
+$\overline B(0,\rho)\subseteq \mathrm{target}(u_k)$; the closed disks $u_k^{-1}(\overline B(0,\rho))$ are pairwise
+disjoint; $0<|s_e|<\rho^2/4$; $f$ is smooth, injective and open on subsets of $W$; each $h_e$ is smooth,
+injective and open on subsets of the plumbing annulus $\mathrm{plumbAnn}(s_e,\rho)$; the gluing identities
+\[
+  h_e(x)=f\bigl(u_{(e,\mathrm{tt})}^{-1}(x)\bigr),\qquad
+  h_e(s_e/x)=f\bigl(u_{(e,\mathrm{ff})}^{-1}(x)\bigr)\qquad(\rho/2<|x|<\rho);
+\]
+$f(W)\cup\bigcup_e h_e(\mathrm{plumbAnn}(s_e,\rho))=Y$; the middle band
+$|s_e|/\rho<|x|\le\rho/2$, $|s_e/x|\le\rho/2$ is missed by $f(W)$; and the annulus images are pairwise disjoint.
+
+\section*{Auxiliary lemmas (all private to the module)}
+\begin{itemize}
+  \item \verb|band_threshold|: $2|s|/\rho<\rho/2$ when $0<\rho$ and $|s|<\rho^2/4$; hence
+    \verb|outer_subset_ann|, \verb|inner_subset_ann| (both bands lie in the plumbing annulus) and
+    \verb|bands_disjoint| ($\mathrm{outerBand}(\rho)\cap\mathrm{innerBand}(s,\rho)=\emptyset$).
+  \item \verb|inner_exchange|: $x\in\mathrm{innerBand}(s,\rho)\Rightarrow s/x\in\mathrm{outerBand}(\rho)$, and
+    conversely \verb|inner_of_exchange|: $x\in\mathrm{plumbAnn}(s,\rho)$ with $\rho/2<|s/x|$ gives
+    $x\in\mathrm{innerBand}(s,\rho)$. These are the coordinate form of the plumbing involution $x\mapsto s/x$.
+  \item \verb|homeoImage|: a map that is continuous, injective and open on an open set $A$ gives a homeomorphism
+    $A\simeq_\tau f(A)$ (built from \verb|Equiv.ofBijective| and \verb|Equiv.toHomeomorph|).
+  \item \verb|chartHomeoImage|: for an open $A\subseteq\mathrm{target}(u)$ the chart inverse gives
+    $A\simeq_\tau u^{-1}(A)$ via \verb|PartialHomeomorph.isOpen_image_of_subset_source|.
+  \item \verb|outerBand_nonempty|, \verb|innerBand_nonempty|, \verb|no_self_disjoint_outer|,
+    \verb|no_self_disjoint_inner|: sanity lemmas explaining why the same-index disjointness conjuncts must be
+    stated with \verb|Pairwise| (the repaired target).
+\end{itemize}
+
+\section*{Proof of \texttt{plumbing\_decomposition}}
+\begin{enumerate}
+  \item \textbf{$W$ open.} $\bigcup_k u_k^{-1}(\overline B(0,\rho/2))$ is a finite union of compact images, hence compact
+    and closed (T2); $W$ is its complement.
+  \item \textbf{$D_k$ open, pairwise disjoint.} Openness is \verb|isOpen_image_of_subset_source| on the open ball;
+    disjointness is inherited from the pairwise disjoint closed disks via $\overline B\supseteq B$.
+  \item \textbf{Covering.} $x\notin W$ lies in some $u_k^{-1}(\overline B(0,\rho/2))\subseteq D_k$.
+  \item \textbf{$W\cap D_k=u_k^{-1}(\mathrm{outerBand}(\rho))$.} $\subseteq$: a point of $D_k$ coming from
+    $|z|\le\rho/2$ lies in the small closed disk image, so not in $W$. $\supseteq$: a point of $W$ in $D_k$ cannot
+    come from $|z|\le\rho/2$; if it came from another chart $k'$ it would lie in $D_k\cap D_{k'}=\emptyset$.
+  \item \textbf{Chart homeomorphisms.} \verb|chartHomeoImage| applied to $\mathrm{outerBand}(\rho)\subseteq B(0,\rho)\subseteq\mathrm{target}(u_k)$
+    and to $B(0,\rho)$ itself.
+  \item \textbf{$W\simeq_\tau f(W)$.} \verb|homeoImage| with the smoothness, injectivity and openness of $f$ on $W$.
+  \item \textbf{Annulus images.} $\mathrm{plumbAnn}(s_e,\rho)$ is open; \verb|homeoImage| gives
+    $\mathrm{plumbAnn}\simeq_\tau h_e(\mathrm{plumbAnn})$; the same for the outer and inner bands, which are open
+    subsets of the annulus.
+  \item \textbf{Key identity.} $f(W)\cap h_e(\mathrm{plumbAnn})=h_e(\mathrm{outerBand})\cup h_e(\mathrm{innerBand})$.
+    $\subseteq$: take $y=h_e(x)=f(w)$, $w\in W$. If $\rho/2<|x|$ then $x\in\mathrm{outerBand}$. Otherwise, if
+    $\rho/2<|s_e/x|$ then $x\in\mathrm{innerBand}$ by \verb|inner_of_exchange|. Otherwise $x$ is in the middle band
+    and the hypothesis \verb|hmiddle| puts $h_e(x)$ outside $f(W)$, a contradiction.
+    $\supseteq$: for $x\in\mathrm{outerBand}$, $h_e(x)=f(u^{-1}_{(e,\mathrm{tt})}(x))$ and
+    $u^{-1}_{(e,\mathrm{tt})}(x)\in W$ by step 4. For $x\in\mathrm{innerBand}$, $s_e/x\in\mathrm{outerBand}$ by
+    \verb|inner_exchange|, so $h_e(s_e/x)=f(u^{-1}_{(e,\mathrm{ff})}(s_e/x))$ with $u^{-1}_{(e,\mathrm{ff})}(s_e/x)\in W$,
+    and $s_e/(s_e/x)=x$ since $x\neq0$.
+  \item \textbf{Disjointness.} The three final conjuncts follow from the pairwise disjointness of the annulus
+    images together with the inclusions $\mathrm{outerBand},\mathrm{innerBand}\subseteq\mathrm{plumbAnn}$; for
+    $e=e'$ the cross case uses \verb|bands_disjoint| and injectivity of $h_e$ on the annulus.
+\end{enumerate}
+The statement is exactly the decomposition lemma of Gupta \S5.1 / Pardon's plumbing appendix; no stronger
+claim is made.
+
+\end{document}
