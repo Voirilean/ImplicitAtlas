@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{PRATLAS-ORI-GLUE-STALK: the stalks of the glued orientation presheaf}
+\date{}
+\begin{document}
+\maketitle
+
+Reference: Pardon, arXiv:1309.2370v6, Definition 4.1.3 and A.6.
+Let $\mathcal O$ be the presheaf \texttt{gluedOpen}: a section over $V\subseteq X$ is a family
+$\sigma_{x}\in F_x$ whose chart components $z\mapsto \mathrm{identify}_I(z)(\sigma_{\mathrm{base}(z)})$
+are regular sections of $\mathrm{Hom}(o_{E_I},o_{X_I^{\rm reg}})$ over $\{z:\mathrm{base}(z)\in V\}$
+for every chart $I$.
+
+\begin{theorem}
+For every $x\in X$ evaluation at $x$ induces an isomorphism $\mathcal O_x\cong F_x$
+(\texttt{gluedStalk}).  Composed with $\mathrm{identify}_I$ it gives
+$\mathcal O_x\cong \mathrm{Hom}(o_{E_I},o_{X_I^{\rm reg},y})$ for every point $y$ over $x$
+(\texttt{gluedE}), and on germs it reads the chart component of the section
+(\texttt{gluedE\_germ}).
+\end{theorem}
+
+Fix a chart $I$ with a point $y_0$ over $x$ and a local frame $\tau$ near $y_0$
+(\texttt{exists\_local\_frame}): $\tau_y$ is a free generator, $\tau$ is regular, and every
+regular section is near $y_0$ a constant multiple of $\tau$.
+
+\paragraph{Injectivity.} If $\sigma_x=0$, then near $y_0$ the chart component of $\sigma$ is
+$r\tau$, and $r\tau_{y_0}=0$ forces $r=0$.  Hence $\sigma$ vanishes over the open set of points of
+$X$ lying below a neighbourhood of $y_0$.
+
+\paragraph{Translation.} For $g\in\Gamma_I$ a relief cycle can be pushed forward along the
+homeomorphism $g$ of $X_I^{\rm reg}$, and the pushed cycle represents the transported values
+(\texttt{represents\_push}).  Therefore the translate
+$(g_*t)_w=g_*\circ t_{g^{-1}w}\circ\rho(g^{-1})_*$ of a regular section $t$ is regular
+(\texttt{isRegularSection\_translate}).
+
+\begin{lemma}
+There are a neighbourhood $N$ of $y_0$ and a frame $\tau$ on $N$ with
+$g_*\tau_y=\tau_{gy}$ whenever $y,gy\in N$ (\texttt{exists\_equivariant\_frame}).
+\end{lemma}
+\begin{proof}
+If $gy_0\ne y_0$, shrink so that $gN\cap N=\emptyset$ (Hausdorff).  If $gy_0=y_0$, the translate
+$g_*\tau$ is regular, hence equals $r\tau$ near $y_0$; at $y_0$ the stabilizer acts trivially on
+$\mathrm{Hom}(o_E,o_{y_0})$ (local orientability over $R$), so $r=1$.  Intersect over the finitely
+many $g$.
+\end{proof}
+
+\paragraph{Surjectivity.} Let $V$ be the open set of points $x'$ of $X$ with a point $y\in N$ over
+$x'$ and put $\sigma_{x'}=\mathrm{identify}_I(y)^{-1}\tau_y$.  This is independent of $y$: two
+points over $x'$ differ by some $g$, and \texttt{transport} together with the lemma applies.  In
+the chart $I$, the component of $\sigma$ near a point $gy$ is $g_*\tau$, hence regular.  For an
+arbitrary chart $J$ the components in the charts $I$, $I\cup J$, $J$ correspond under the normal
+comparisons (the \texttt{square} law of the fibre data), so regularity passes from $I$ to
+$I\cup J$ (\texttt{ascent}) and then from $I\cup J$ to $J$ (\texttt{descent}).  Thus $\sigma$ is a
+section, and $\sigma_x$ generates $F_x$ freely, so every element of $F_x$ is the value at $x$ of a
+multiple of $\sigma$.
+
+\paragraph{Scope.} The statement is exactly the locked target: the stalks of the presheaf
+\texttt{gluedOpen}.  No sheaf property and no comparison with sheafification is claimed here.
+\end{document}
