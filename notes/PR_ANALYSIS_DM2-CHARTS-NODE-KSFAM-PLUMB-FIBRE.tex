@@ -1,0 +1,39 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-FIBRE: the plumbed fibre is stable of genus $g$}
+
+Let $A$ be a stable $n$-marked nodal curve of arithmetic genus $g$ with $2g+n>2$, normalization
+$N$, and let $\Gamma$ (normalization $\tilde\Gamma$) be obtained by plumbing the nodes
+$\mathrm{node}(e)$, $e\in E$: remove the closed half-discs around the two branches
+$p(e,\pm)$ and glue in annuli $h_e$ with $h_e(x)=f(u_{e+}^{-1}x)$ and
+$h_e(s_e/x)=f(u_{e-}^{-1}x)$ on the outer bands (ACG II, Ch.~XI; Pardon, appendix on plumbing).
+
+\paragraph{Theorem} (\texttt{plumbedFibreStable}). The marks of $\Gamma$ are legal,
+$p_a(\Gamma)=g$, and $\Gamma$ is stable.
+
+\paragraph{Component map.} There is a locally constant $\lambda\colon N\cong X\to\pi_0(\tilde\Gamma)$:
+on the complement of the half-discs $\lambda(x)$ is the component of $f(x)$, and on a disc around
+$p(e,\pm)$ it is the component $c_e$ of the annulus $h_e$.  It induces a surjection
+$\varphi\colon\pi_0(N)\to\pi_0(\tilde\Gamma)$.
+
+\paragraph{Formula on one component.} For $L\in\pi_0(\tilde\Gamma)$ put $E_L=\{e: c_e=L\}$ and
+apply the plumbing formula $b_1(Y)+2\,c(X)=b_1(X)+2\,c(Y)+2|E|$ to $X=\lambda^{-1}L$,
+$Y=L$ and $E=E_L$.  Since $b_1=2g$ for a compact connected Riemann surface,
+\[ g_L+|\varphi^{-1}L| = \sum_{K\in\varphi^{-1}L} g_K + 1 + |E_L|. \]
+
+\paragraph{Marks and nodes.} The nodes of $\Gamma$ are the images of the nodes of $A$ not in
+$\mathrm{node}(E)$, so $\#\mathrm{nodes}(\Gamma)=\#\mathrm{nodes}(A)-|E|$; marks lie at
+non-branch points of the cut set, on which $f$ is injective.  Summing the formula over $L$ gives
+$p_a(\Gamma)=p_a(A)=g$.
+
+\paragraph{Stability.} First $2g_K+|S_K|>2$ for every component $K$ of $N$: genus $0$ with at
+most two special points contradicts the stability of $A$, and a genus-one component without
+special points is clopen in the connected curve, forcing $g=1$, $n=0$.  Let $S_L$ be the special
+points of $\Gamma$ on $L$.  They are the images of the special points of $A$ over
+$\varphi^{-1}L$ other than the branches $p(e,\pm)$, hence
+$|S_L| = \sum_{K\in\varphi^{-1}L}|S_K| - 2|E_L|$.  Together with the formula above,
+\[ 2g_L-2+|S_L| = \sum_{K\in\varphi^{-1}L}\bigl(2g_K-2+|S_K|\bigr) > 0 . \]
+
+\paragraph{Automorphisms.} A marked automorphism of $\Gamma$ is determined by its lift to
+$\tilde\Gamma$, which preserves the finite set $S$ of special points and permutes the
+components.  Two automorphisms with the same action on $\pi_0$ and on $S$ differ by a
+biholomorphism preserving every component and fixing $S$; on each component $L$, with
+$2g_L+|S_L|>2$, there are finitely many such.  Hence $\mathrm{Aut}(\Gamma)$ is finite.

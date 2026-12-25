@@ -519,6 +519,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-MVCHI"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-SETUP"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-FIBRE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-PROPER-ATLAS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-PROPER-COORD"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-PROPER-GLUE"] },
