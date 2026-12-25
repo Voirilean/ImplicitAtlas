@@ -1,0 +1,24 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2OPEN}
+
+\textbf{Statement.} Let $M$ be a second countable Riemann surface with finitely many connected
+components and $U\subseteq M$ open. Then $H_2(U;\mathbb Q)\to H_2(M;\mathbb Q)$ is injective and
+$H_2(U;\mathbb Q)$ is finite dimensional (Hatcher, Theorem 3.26 and Proposition 3.29).
+Lean: \texttt{h2\_open\_injective}.
+
+\textbf{Proof.} Let $W$ be the union of the compact components of $M$ contained in $U$. The
+components of $M$ are open, so $W$ is clopen in $M$. Put $N=U\setminus W$, an open set of $M$.
+
+\emph{No component of $N$ is compact.} A compact component $K$ of $N$ is open in $M$ and closed,
+hence a component of $M$; it is compact and contained in $U$, so it lies in $W$, a contradiction.
+
+\emph{$H_2(N)=0$.} A singular cycle $z$ of $N$ has finitely many simplices, and each simplex has
+connected image. So $z$ is supported in the union $V$ of finitely many components of $N$. The
+surface $V$ has finitely many components, none compact, so $H_2(V)=0$ by the computation of the
+top homology of a surface (\texttt{surface\_H2}). Therefore $z$ bounds in $V$, hence in $N$.
+No finiteness of the set of components of $N$ is needed
+(\texttt{h2\_eq\_zero\_of\_noncompact\_components}).
+
+\emph{Conclusion.} In $U$ the two sets $U\cap W=W$ and $N$ are disjoint open and cover $U$, so
+$H_2(U)\cong H_2(W)\oplus H_2(N)=H_2(W)$. Since $W$ is clopen in $M$, $H_2(W)\to H_2(M)$ is
+injective (\texttt{eq\_zero\_of\_push\_incl\_isClopen}). Finite dimensionality follows from that of
+$H_2(M)$.
