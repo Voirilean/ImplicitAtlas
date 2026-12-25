@@ -1382,6 +1382,7 @@ import ImplicitAtlas.Specs.Full.VA.WeightedIntervals
 import ImplicitAtlas.Specs.Full.WT.FamilyIndependence
 import ImplicitAtlas.Specs.Full.WT.RepresentedPush
 import ImplicitAtlas.Specs.Full.WT.StableInput
+import ImplicitAtlas.Specs.Full.XP.Completion.PureComparisonParts
 import ImplicitAtlas.Specs.Full.XP.GeneralComparison
 import ImplicitAtlas.Specs.Full.XP.PerturbationBridge
 import ImplicitAtlas.Specs.Full.XP.ProjectStatement
