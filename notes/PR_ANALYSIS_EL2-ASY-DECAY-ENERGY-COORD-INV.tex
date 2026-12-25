@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-COORD-INV: coordinate invariance}
+
+Source: Pardon, arXiv:1309.2370v6, Section C.11.4.
+
+\paragraph{Statement.} Let $D$ be a linear automorphism of the tangent model (a change of tangent
+chart) and $F$ a bijective vertical derivative. Then
+$(DF)^{-1}(Dw)=F^{-1}w$, hence
+$(DF)^{-1}(DJ_0D^{-1})(DF)v=F^{-1}J_0Fv$ for the pulled-back complex structure and
+$(DF)^{-1}(DJ_0D^{-1})(Dt-Dx)=F^{-1}J_0(t-x)$ for the residual with time derivative $t$ and
+Hamiltonian field $x$. For a map $f$ differentiable at $v$ with $f(v)$ in the source of the chart at
+$a$, $D(\varphi_a\circ f)(v)=d\varphi_a(f(v))\circ df(v)$.
+
+\paragraph{Proof.} $F$ and $DF$ are linear equivalences, so the inverses are the actual ones and the
+common factor $D$ cancels. The last identity is the chain rule for the manifold derivative. No local
+constancy of the preferred chart is needed, since the coordinate change cancels at each point.
+
+\paragraph{Lean.}
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Decay/Energy/Coordinates/Invariant.lean}:
+\texttt{inverse\_chart\_cancel}, \texttt{invariant\_conjugate}, \texttt{invariant\_residual},
+\texttt{fixedChart\_derivative}. The scratch file mentioned on the card was not readable; the
+proofs were written from the locked target.
+\end{document}
