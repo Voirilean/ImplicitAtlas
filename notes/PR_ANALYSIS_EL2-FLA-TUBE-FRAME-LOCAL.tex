@@ -1,0 +1,33 @@
+% PR_ANALYSIS_EL2-FLA-TUBE-FRAME-LOCAL
+\section*{闭曲线上切丛的有向局部标架（Pardon C.1.6 / C.4.1）}
+
+设 $\gamma:S^1\to M$ 是辛靶中的光滑闭曲线，$\dim M=2m$。
+
+\paragraph{共享数据。}
+\texttt{OrientedLoopAtlas}：圆周上的开覆盖 $U_i$ 与标架
+$f_i(t):\mathbb R^{2m}\cong T_{\gamma(t)}M$，在 $U_i$ 上光滑（块外任意），且重叠处
+$\det f_j(t)^{-1}f_i(t)>0$。
+\texttt{OrientedIntervalFrame}：提升区间 $(-1,2)$ 上的光滑标架，相对上述图册处处正向。
+后续卡（INTERVAL、SEAM）按此使用。
+
+\paragraph{定向。}
+不需要相容近复结构，也不需要光滑的辛 Gram--Schmidt。对双线性斜对称形式 $\omega$ 与
+$(v_{k,0},v_{k,1})_{k<m}$ 定义
+\[
+\tau_\omega(v)=\sum_{\sigma}\operatorname{sgn}\sigma\prod_{k<m}\omega(v_{\sigma(k,0)},v_{\sigma(k,1)}),
+\]
+它是交错 $2m$ 重线性式（$\omega^{\wedge m}$ 的倍数），因此
+$\tau_\omega(f\circ D)=\det D\cdot\tau_\omega(f)$（\texttt{pfaffian\_change}）。
+在辛基上每个非零项恰等于 $1$ 且恒等置换项非零，故 $\tau_\omega>0$
+（\texttt{pfaffian\_pos}）。辛基由对维数归纳得到（\texttt{exists\_pair\_family}）。
+
+\paragraph{局部标架。}
+固定 $t_0$，$x=\gamma(t_0)$。取 $T_xM$ 的辛基，用扩展图逆映射在 $\varphi(x)$ 处的导数拉回到模型空间，
+得常值向量组 $c$；令 $f(t)=d(\varphi^{-1})_{\varphi(\gamma t)}\circ C$。
+图册块取
+\[
+U=\{t:\gamma t\in\operatorname{dom}\varphi,\ \tau_{\omega_{\gamma t}}(f(t))>0\}.
+\]
+由 $\omega$ 在图中系数光滑，$U$ 是含 $t_0$ 的开集。光滑性来自 $\varphi^{-1}$ 的切映射
+（\texttt{smooth\_chart\_frame}）。两块重叠处两个 $\tau$ 都为正，变换律给出转移矩阵行列式为正。
+对应声明 \texttt{orientedLocalFrames}。
