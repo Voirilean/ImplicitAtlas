@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-SM-EVAL: point evaluations on core charts}
+
+Source: Pardon, arXiv:1309.2370v6, (B.1.6)--(B.1.7) (source lines 6293--6298 and 6300--6306),
+Section B.4, Definitions B.4.1--B.4.3 (lines 6564--6612), and Remark C.4.2.
+
+\paragraph{Statement.} Let $(k,q,l)$ satisfy \texttt{evaluationOrder k (max 1 l) q} and let the
+normed structure on the quotient of $W^{k,q}$ sections realize the Sobolev norm
+(\texttt{RealizesSectionNorm}). For every chart $a$ and every $y$ in its core:
+there is a unique bounded linear evaluation at the point of coordinate $y$; the value
+\texttt{sectionValueAt} is linear in the class; and there is a representative map
+$\xi\mapsto \mathrm{rep}\,\xi$ into $C^{\max(1,l)}$ functions on the core computing these values,
+with $\|D^j(\mathrm{rep}\,\xi)\|\le C\|\xi\|$ for $j\le\max(1,l)$ on a closed ball around every
+point of the core (\texttt{CkValueData}, \texttt{ckValueData}).
+No topology on the surface, no smooth atlas and no compactness are assumed.
+
+\paragraph{Proof.} Choose a section representing $\xi$. Componentwise the local Sobolev
+embedding (\texttt{localChartAnalysis}) gives a $C^{\max(1,l)}$ function equal to it almost
+everywhere on the open core; this is $\mathrm{rep}\,\xi$, and it computes the point value by
+uniqueness of continuous representatives. For the bound take a closed ball $\bar B$ inside the
+core. The interior estimate on $B$ bounds the derivatives of each component on $\bar B$ by the
+chart norm of that component; this norm does not change under a.e.\ modification, is bounded by
+the global Sobolev norm, which equals $\|\xi\|$. The sup norm on the fibre then gives the bound
+for the operator norm of $D^j(\mathrm{rep}\,\xi)$. Linearity follows from additivity and
+homogeneity of point values and the fact that the realized operations on classes are those of
+representatives (Sobolev sections are closed under them). The case $j=0$ gives the bounded
+evaluation; it is unique because it is prescribed on every class.
+
+\paragraph{Lean.} \texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionMoving/Evaluation.lean}:
+\texttt{coreEvaluationExists}, \texttt{sectionValueAt\_add}, \texttt{sectionValueAt\_smul},
+\texttt{CkValueData}, \texttt{ckValueData}. No interface stub was present in the repository;
+the declarations follow the card description and the locked target.
+\end{document}
