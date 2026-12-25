@@ -1,0 +1,38 @@
+\section*{XT3\_MORSE\_COMPARISON\_STABLE：Morse 临界点的整体稳定流形定理}
+
+依据 Pardon, arXiv:1309.2370, §10.5, pp.~106--108。结论（\texttt{TangentStatement}）：设
+$(M,\omega)$ 闭辛、$J$ 相容、$f$ 为 Morse 函数、$F$ 为 $\nabla f$ 的完备流。对每个临界点 $p$，
+$k=\mathrm{ind}(p)$，稳定集 $W^s(p)$ 是 $\mathbb R^k$ 的光滑单射浸入像，不稳定集是
+$\mathbb R^{\dim M-k}$ 的像；切空间恰为线性化流下衰减的切向量；在 $p$ 处即 Hessian 的负（正）特征方向。
+
+Lean 入口：\texttt{ImplicitAtlas.Impl.Full.MC.StableManifold.proved}。
+
+\subsection*{1. 线性化（\texttt{Proof.lean}, \texttt{metric\_fderiv\_gradient}）}
+在 $p$ 的图卡中记 $X$ 为 Hamilton 向量场。由 $\omega_y(X(y),w)=d(f\circ c^{-1})_y w$ 在 $y_0$ 求导
+（$X(y_0)=0$）得 $\omega_p(DX\,v,w)=\mathrm{Hess}(v,w)$。梯度场 $V=JX$，故 $A=DV(y_0)=J_p\,DX(y_0)$，
+由 $J$ 不变性得 $g_p(Av,w)=\mathrm{Hess}(v,w)$。所以 $A$ 对 $g_p$ 对称且可逆。
+
+\subsection*{2. 适配坐标（\texttt{Linear.lean}, \texttt{exists\_eigenframe}）}
+取 $g_p$--正交归一特征基，按特征值符号分组，得 $L:\mathbb R^k\times\mathbb R^m\cong T_pM$，
+$L^{-1}AL=\mathrm{diag}(-a,b)$，$a,b>0$，且 $\mathrm{Hess}(Lz,Lz)=-\sum a_iz_i^2+\sum b_j(z_j')^2$，
+由此 $\mathrm{ind}(p)=k$，$\mathrm{ind}_{-f}(p)=m=\dim M-k$。
+
+\subsection*{3. 整体叶（\texttt{Model.lean}, \texttt{leaf\_of\_model}）}
+局部稳定流形定理给出 $h$ 与局部叶 $\sigma(y)=(y,h(y))$，约化场 $w(y)=V_1(y,h(y))$，$Dw(0)=-\mathrm{diag}(a)$。
+取 $\delta>0$ 使在 $|y|^2<\delta^2$（欧氏平方范数）上 $\langle y,w(y)\rangle\le-\tfrac c2|y|^2$。
+定义
+\[
+ \mu(q)=\frac{\delta\,q}{\sqrt{1+|q|^2}},\qquad \iota(q)=F_{-|q|^2}\bigl(\varphi(\sigma(\mu q))\bigr).
+\]
+\begin{itemize}
+\item 单射：局部叶上 $|y|^2$ 沿正向流指数下降，而 $|\mu q|$ 随 $|q|$ 严格递增。
+\item 满射：$x\in W^s$ 时，令 $I=\{s: F_sx\in\Sigma_\delta\}$（开、向上封闭），在 $I$ 上解
+ $|\eta(s)|^2=\delta^2 s/(1+s)$（紧性加介值定理）。
+\item 浸入：$d\iota_q(u)=dF_{-s}\,dP\,(d\mu_q u-ds(u)\,w(\mu q))$；与 $\mu q$ 作内积可知括号内算子单射。
+\item 衰减刻画：$T\iota$ 中向量沿流的线性化满足 $z_1'=(-\mathrm{diag}(a)+o(1))z_1$，$z_2=Dh\,z_1$，故衰减。
+ 反向包含用指数二分（\texttt{XT3\_MORSE\_COMPARISON\_STABLE\_DICHOTOMY}）：衰减初值空间维数恰为 $k$。
+\end{itemize}
+
+\subsection*{4. 不稳定流形}
+对时间反向流 $F_{-t}$（$-f$ 的梯度流）和函数 $-f$ 应用同一结论。临界点有限性引用
+\texttt{GradientFlowExistence.finite\_criticalLocus}。
