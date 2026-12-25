@@ -1,0 +1,93 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Wkp}{W^{k,p}}
+\newcommand{\Rnn}{\mathbb{R}^2}
+\title{Rellich preparation: separating a coordinate derivative of a weak jet (general $p$)}
+\author{Card \texttt{PR\_ANALYSIS\_EL2-ELL-CYL-RELLICH-JETSHIFT}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Setting}
+
+Let $U\subseteq\Rnn$ be open and $1<p<\infty$. In the Lean model (\texttt{ImplicitAtlas.Full.EL}),
+a \emph{weak jet of order $k$} of $f:U\to\mathbb{R}$ is a family $G:\mathbb{N}^2\to(\Rnn\to\mathbb{R})$ with
+\[
+  \texttt{HasChartWeakJet } U\ k\ p\ f\ G
+  \;:\Longleftrightarrow\;
+  \forall (a,b),\ a+b\le k:\ \partial_0^a\partial_1^b f = G(a,b) \text{ weakly on } U,\quad G(a,b)\in L^p(U).
+\]
+The chart norm and its $p$-th power are
+\[
+  \|f\|_{\Wkp(U)} \;=\; \Big(\inf_{G\ \text{jet}} \sum_{a+b\le k} \int_U |G(a,b)|^p\Big)^{1/p},
+\qquad
+  \texttt{chartJetNormPow}\ U\ k\ p\ G = \sum_{a+b\le k}\int_U|G(a,b)|^p ,
+\]
+the infimum being over all jets $G$ of $f$.
+
+\section*{Results}
+
+Let $e_d\in\mathbb{N}^2$ denote the unit multi-index of the coordinate $d\in\{0,1\}$
+(\texttt{unitMultiIndex}).
+
+\begin{theorem}[jet\_shift]
+Let $G$ be a weak jet of order $n+1$ of $f$ on $U$. Then for every $d$,
+\[
+  \widetilde G : (a,b)\mapsto G\big((a,b)+e_d\big)
+\]
+is a weak jet of order $n$ of $G(e_d)$ on $U$, and
+$\|G(e_d)\|_{\Wkp[n](U)} \le \|f\|_{\Wkp[n+1](U)}$.
+\end{theorem}
+
+\begin{theorem}[jet\_shift\_iter]
+Let $G$ be a weak jet of order $N$ of $f$ and let $e=(e_1,e_2)$ with $e_1+e_2\le N$. Then
+$(a,b)\mapsto G((a,b)+e)$ is a weak jet of order $N-(e_1+e_2)$ of $G(e)$, and
+$\|G(e)\|_{\Wkp[N-(e_1+e_2)](U)} \le \|f\|_{\Wkp[N](U)}$.
+\end{theorem}
+
+\section*{Proof}
+
+\textbf{Jet part (one step).} Fix $d=0$ (the case $d=1$ is symmetric and simpler).
+For $a+b\le n$ we must show $\partial_0^a\partial_1^b\,G(1,0)=G(a+1,b)$ weakly, and $G(a+1,b)\in L^p(U)$;
+the $L^p$ claim is part of the hypothesis since $(a+1)+b\le n+1$.
+Write $w_{a,b}$ for the word $0^a1^b$. The hypothesis gives $\partial^{w_{a,b}}f=G(a,b)$ for $a+b\le n+1$.
+For $b\le n$, $\partial^{0\,w_{0,b}}f=G(1,b)$ and $\partial^{w_{0,b}}f=G(0,b)$; uniqueness of weak
+derivatives on the open set $U$ (integration by parts against test functions) turns the first into
+$\partial_0 G(0,b)=G(1,b)$, and the second (with $b+1$) into $\partial_1G(0,b)=G(0,b+1)$.
+Weak derivatives of a jet commute (they are limits of classical derivatives, or by symmetry of the
+integration--by--parts pairing), hence $\partial^{w_{0,b}}G(1,0)=G(1,b)$ by induction on $b$.
+Finally $\partial^{w_{a+1,b}}f$ splits as $\partial^{w_{1,b}}$ after $\partial^{w_{a,b}}$; the
+intermediate function is $G(1,b)$ by uniqueness, so $\partial^{w_{a,b}}G(1,b)=G(a+1,b)$, as required.
+This is literally the proof of \texttt{extShift\_jet} in
+\texttt{...Elliptic.Normalization.Extension.Basic} with $2$ replaced by $p$; the $L^p$-components are
+just passed through.
+
+\textbf{Norm part (one step).} For every jet $H$ of $f$ of order $n+1$,
+\[
+  \sum_{a+b\le n}\int_U|H(a+1,b)|^p \;\le\; \sum_{a+b\le n+1}\int_U|H(a,b)|^p ,
+\]
+because $(a,b)\mapsto(a+1,b)$ injects $\{a+b\le n\}$ into $\{a+b\le n+1\}$
+(\texttt{jetNormPow\_shift\_le}, via \texttt{Finset.sum\_image} and \texttt{Finset.sum\_le\_sum\_of\_subset}).
+By uniqueness of the first weak derivative (a.e.), the $e_d$-component of $H$ is a.e.\ equal to the one of $G$
+(\texttt{unit\_weakDeriv} + \texttt{extWd\_unique}), so by Step~1 applied to $H$,
+$\widetilde H$ is an admissible jet of $G(e_d)$ of order $n$, whence
+$\texttt{chartSobolevNormPow}\ U\ n\ p\ (G\ e_d)\le \texttt{chartJetNormPow}\ U\ (n+1)\ p\ H$.
+Taking the infimum over $H$ gives the inequality of the $p$-th powers; since $p$-th powers are
+monotone and finite (every $L^p$-component has finite $\int|\cdot|^p$), taking the $1/p$ root
+(\texttt{norm\_le\_of\_normPow\_le}) gives the inequality of the norms.
+
+\textbf{Iteration.} Induction on $m=e_1+e_2$. If $m=0$ then $e=0$, $G(0,0)=f$ a.e.\ and the shifted family is $G$ itself.
+If $m>0$, either $e_1>0$ or $e_2>0$; apply Theorem~1 in direction $0$ (resp.\ $1$) to the jet $G$, then the induction
+hypothesis to the resulting jet $\widetilde G$ of order $N-1$ with the multi-index $(e_1-1,e_2)$ (resp.\ $(e_1,e_2-1)$).
+Since $\widetilde G(e')=G(e'+e_d)=G(e)$ and $(ab+e')+e_d=ab+e$, the conclusion follows, with
+$(N-1)-(m-1)=N-m$. \qed
+
+\section*{Remarks}
+The statement for $p=2$ is \texttt{extShift\_jet}/\texttt{extNorm\_le} on the main line; the present card
+generalises it to arbitrary $1<p<\infty$ (needed for the Rellich compactness argument in the cylindrical setting).
+No Sobolev embedding or elliptic estimate is used: everything is integration by parts against compactly
+supported test functions in $U$ plus a rearrangement of a finite sum.
+\end{document}

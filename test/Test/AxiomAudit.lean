@@ -684,6 +684,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-DET"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-CYL-RELLICH-COMPACT-LP"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-CYL-RELLICH-CUTOFF"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-CYL-RELLICH-JETSHIFT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-CYL-RELLICH-MOLLIFY-ERR"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-CYL-RELLICH-ORDER"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-CYL-RELLICH-TRANSLATE"] },
