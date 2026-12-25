@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\title{PRATLAS-ORI-GLUE-TRANSFER: ascent and descent of regular sections}
+\date{}
+\begin{document}
+\maketitle
+
+Let $I\subseteq J$, $V\subseteq X$, and let $t$ (on the zeros of the chart $I$ over $V$) and $s$
+(on the zeros of the chart $J$ over $V$) correspond under the normal comparisons of Pardon,
+Def.~4.1.3 (\texttt{Comparable}).
+
+\begin{theorem}
+\emph{Ascent} (\texttt{ascent}): if $V$ lies in the regular image of the chart $I$ and $t$ is a
+regular section, then $s$ is a regular section.
+\emph{Descent} (\texttt{descent}): if every zero of the chart $I$ over $V$ lies in the regular
+image of the chart $J$ and $s$ is a regular section, then $t$ is a regular section.
+\end{theorem}
+
+\paragraph{Ascent.}
+Let $w_0$ be a zero of the chart $J$ over $V$.  The footprint of $w_0$ gives a zero $z_1$ of the
+chart $I$ below it; it is regular because the footprints of one base point form one orbit and
+$V$ lies in the regular image.  Take a normal model $c$ at $(z_1,w_0)$.  On the source of $c$
+every zero $w$ of the chart $J$ lies on the zero slice, so $s(w)$ is the extension of $t(z)$ by
+the normal factor, $z=\mathrm{pr}_1c(w)$.  Regularity of such extensions is
+\texttt{SheafCross.regular\_normalExtension\_at}.
+
+\paragraph{Descent.}
+Let $z_0$ be a zero of the chart $I$, $w_0$ a zero of the chart $J$ above it and $c$ a normal
+model.  Take local frames $\tau$ at $z_0$ and $\sigma$ at $w_0$
+(\texttt{SheafLocal.exists\_local\_frame}).  Let $u(w)$ be the extension of $\tau(\mathrm{pr}_1
+c(w))$.  By ascent $u$ is regular near $w_0$, hence $u=r'\sigma$ and $s=r\sigma$ near $w_0$ with
+constants $r,r'$.  Since the extension is a linear equivalence, $u(w_0)$ is a generator, so $r'$
+is a unit with inverse $a$.  Thus $s=(ra)\,u$ near $w_0$.  For $z$ near $z_0$ the point
+$w=c^{-1}(z,0)$ is a zero of the chart $J$ above $z$, and applying the comparison (independent of
+the model) gives $t(z)=(ra)\,\tau(z)$.  A constant multiple of a regular frame is regular.
+\end{document}
