@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLB-CONN-ASM: the connection analysis of a Floer cylinder}
+
+Reference: Pardon, arXiv:1309.2370, C.13.2 and C.13.4.
+
+\begin{theorem}
+For every Floer cylinder input $F$ the canonical connection data exist, their Levi-Civita
+coefficients are unique on the chart domains, the $J$-linear corrected connection has smooth
+symbols and obeys the change of coordinates law, pointwise $J^2=-1$ and $\nabla J=0$ hold with the
+required differentiability, and the covariant derivative of the residual along a $C^2$ variation
+is the projected linear tensor.
+\end{theorem}
+
+\begin{proof}
+This is the conjunction defining \texttt{FloerConnectionAnalysis}. Existence and uniqueness is
+\texttt{leviCivita\_exists\_unique}; smoothness of the symbols and the transformation law are
+\texttt{corrected\_smooth\_changes}; the pointwise identities are \texttt{pointwise\_identities};
+the variation formula is \texttt{variationCorrespondence}. The assembled statement is
+\texttt{floerConnectionAnalysis}. No additional hypotheses are introduced, and Banach
+realizations and the Fredholm assertion are not part of this statement.
+\end{proof}
+\end{document}
