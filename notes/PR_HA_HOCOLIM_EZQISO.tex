@@ -1,0 +1,41 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,ctex}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\begin{document}
+\section*{PR\_HA\_HOCOLIM\_EZQISO：图的 Eilenberg--Zilber 拟同构}
+
+出处：Pardon, arXiv:1309.2370v6，附录 A.7，脚注 46。
+
+\begin{theorem}
+设 $R$ 为任意交换环，$S,T$ 为有限偏序集，$F,G$ 为其上的同伦图。
+Eilenberg--Zilber 箭头
+$\operatorname{hocolim}F\otimes\operatorname{hocolim}G\to\operatorname{hocolim}(F\otimes G)$
+是拟同构。
+\end{theorem}
+Lean 声明：\texttt{ImplicitAtlas.Full.XP.diagram\_ez\_quasiiso\_proved}
+（模块 \texttt{...DiagramGluing.EZQuasiIso.Proof}）。链映射性质取自依赖卡
+EZCHAIN。系数环不要求是域，复形不要求平坦或有界。
+
+\subsection*{证明结构}
+以元素层面的映射锥正合表达拟同构（\texttt{CX}），沿逐次分裂短正合列使用追图引理
+（\texttt{cx\_middle}、\texttt{cx\_right}）。证明不构造 Alexander--Whitney 逆。
+
+\begin{enumerate}
+\item \textbf{限制到链族}（\texttt{Restrict.lean}）。对顶点集的凸族 $Y$，总复形限制到
+链属于 $Y$ 的部分得子商复形 \texttt{resCx}；$S\times T$ 上取两投影分别属于 $Y,Z$ 的链，
+EZ 映射保持这一限制。族的无交分解（一侧对面封闭）给出两侧同时分裂的短正合列。
+\item \textbf{开关收缩}（\texttt{Toggle.lean}）。常值图下，若凸族对加入、删去固定顶点 $w$
+封闭且不含 $\{w\}$，则它可逐对剥成 $\{s,s\cup\{w\}\}$，每一对有显式收缩同伦。
+对 $S\times T$ 中第一坐标不恒为 $m$ 的链，逐个删去极大元 $v$，用 $w=(m,v_2)$ 开关。
+\item \textbf{单点与锥}（\texttt{Point.lean}）。常值图时，$S$ 侧只有单点 $\{m\}$，则 EZ 映射
+是逐次双射（晶格路径唯一，写出逆）。$P$ 有最大元 $m$ 时，把链分为 $\{m\}$ 与其余；
+后一部分两侧都零调。
+\item \textbf{归纳}（\texttt{Proof.lean}）。对 $|P|$ 归纳删去一个极大元，得任意有限子集
+$P,Q$ 内全部链的情形；再对必含顶点集归纳，得含指定顶点的链。
+\item \textbf{固定端点}。端点固定为 $[a,b]$、$[c,d]$ 的链上，图经结构映射与常值图逐项
+同构，且与 EZ 映射相容，故结论由常值情形传递。
+\item \textbf{装配区间}。对闭于子区间的区间集合归纳，每次取元素最多的区间；
+取全部区间时限制复形即整个总复形。
+\end{enumerate}
+\end{document}

@@ -753,6 +753,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_DUALITY_LOCAL_MODELS"] },
     { module := voirileanMkName ["Targets", "PR_HA_FILTER"] },
     { module := voirileanMkName ["Targets", "PR_HA_HOCOLIM_EZCHAIN"] },
+    { module := voirileanMkName ["Targets", "PR_HA_HOCOLIM_EZQISO"] },
     { module := voirileanMkName ["Targets", "PR_HA_HOCOLIM_FILTER"] },
     { module := voirileanMkName ["Targets", "PR_HA_HOCOLIM_LCH_FLAG_FILTRATION"] },
     { module := voirileanMkName ["Targets", "PR_HA_HOCOLIM_LCH_SHIFT"] },
