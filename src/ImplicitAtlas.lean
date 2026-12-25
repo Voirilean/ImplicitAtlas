@@ -323,6 +323,7 @@ import ImplicitAtlas.Impl.Full.HA.CechEmptyNormalizationRegression
 import ImplicitAtlas.Impl.Full.HA.CompactCechComparison.Functoriality
 import ImplicitAtlas.Impl.Full.HA.CrossAssoc.EZ.Basic
 import ImplicitAtlas.Impl.Full.HA.CrossAssoc.Homotopy.Barycentric
+import ImplicitAtlas.Impl.Full.HA.CrossAssoc.Homotopy.Basic
 import ImplicitAtlas.Impl.Full.HA.CrossAssoc.Homotopy.Paths
 import ImplicitAtlas.Impl.Full.HA.CrossAssoc.Homotopy.Signs
 import ImplicitAtlas.Impl.Full.HA.CrossAssoc.Model.Basic
