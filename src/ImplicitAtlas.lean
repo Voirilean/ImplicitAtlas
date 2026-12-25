@@ -970,6 +970,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ComparisonM
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Fibres
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.FootLift
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.Frame.Basic
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.Sheaf.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.SheafCross.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.SheafCross.Chain
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.SheafLocal.Basic

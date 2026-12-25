@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRATLAS-ORI-GLUE-SHEAF: the descent presheaf is a rank one locally constant sheaf}
+
+\textbf{Statements.} \texttt{gluedSheafCondition}: the presheaf \texttt{gluedOpen} of compatible
+families satisfies the sheaf condition for every open cover. \texttt{gluedRankOne}: every
+$x\in X$ has an open neighbourhood $U$ on which the restriction is isomorphic to the constant sheaf
+$R$. Together they give \texttt{gluedSystem}.
+
+\textbf{Sheaf condition.} Sections agreeing on overlaps define one family pointwise. Regularity of
+the glued family is local on the regular zero set of a chart $I$: near a regular zero, pick the
+member $U_i$ containing its base point; there the family coincides with the regular section given by
+the $i$-th datum, hence is a constant multiple (constant $1$) of a regular section
+(\texttt{isRegularSection\_of\_eq\_smul}).
+
+\textbf{Rank one.} Take $U$ and the frame $\sigma_0$ of \texttt{exists\_glued\_frame}. For an open
+$V\subseteq U$ send a locally constant $r$ to $r\sigma_0$; this is a morphism $\varphi$ from the
+constant presheaf of $R$ to the raw restriction of the descent presheaf to $U$. On stalks it is
+injective because the value of a germ at the point can be evaluated and $\sigma_0$ is a basis of the
+fibre; it is locally surjective because a section near $x$ is $f\sigma_0$ with $f$ locally constant.
+A presheaf morphism with injective stalk maps and locally surjective sections induces bijections of
+the associated sheaves (\texttt{bijective\_germSectionsMap}), so the sheafification of $\varphi$ is an
+isomorphism.
+\end{document}
