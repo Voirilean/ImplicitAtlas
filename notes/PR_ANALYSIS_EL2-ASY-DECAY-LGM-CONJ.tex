@@ -1,0 +1,93 @@
+\section*{C.11.2: the conjugated graph model and the zero reference graph}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves} (arXiv:1309.2370v6), proof of Lemma C.11.2 (pp.~188--191),
+graph chart step.  This card constructs the conjugated local disc model in the ball
+coordinates and the zero reference graph; no elliptic estimate or decay assertion is
+used or proved here.
+
+\paragraph{The conjugated complex structure.}
+Let $C$ be the witness of \texttt{graphCoordinates} with chart
+$L : W \simeq_L \mathbb{R}^{2n}$, $W = \mathbb{R}^2 \times V \times V$
+(\texttt{RawModel} $V$), fibre radius $\delta$, graph amplitude $\eta$, and let
+$\mathtt{raw}$ be the witness of \texttt{rawGraphStructure}.  Define
+\[
+  j_t(z) := L \circ \mathtt{raw}.j_t(L^{-1}z) \circ L^{-1}
+  \qquad (t\in\mathbb{R},\ z\in \mathrm{BallModel}\ n).
+\]
+On the ball $\|z\|<3/2$, the fibre coordinate $\pi_V L^{-1}z$ has norm $<\delta$ by
+\texttt{fibreBound}, so $j_t$ is the conjugate of $\mathtt{rawJAt}\ K\ R\ (t + (L^{-1}z)_0)\ (L^{-1}z)_1$.
+The square identity $j_t(z)(j_t(z)v) = -v$ follows from the raw square identity and the
+inverse laws of $L$; global period one follows from \texttt{raw.periodic}.  Joint
+smoothness in $(t,z)$ on $\|z\|<3/2$ is obtained by pulling back the joint smoothness
+of $\mathtt{raw}.j$ along the linear map
+$\Theta(t,z) = (t, L^{-1}z)$, which maps the ball $\|z\|<3/2$ into the raw fibre ball
+$\|p_1\| < \delta$, and appealing to the basis decomposition lemma
+\texttt{contDiffOn\_clm\_of\_apply}.  Equivalently, for $\|p_1\|<\delta$ the structure
+records the raw formula
+\[
+  j_t(Lp) = L \circ \mathtt{rawJAt}\ K\ R\ (t + p_0)\ p_1 \circ L^{-1}.
+\]
+
+\paragraph{Linear fibre embedding and projection.}
+Set $\mathtt{emb}\ v := L(0,v,0)$ and $\mathtt{proj}\ z := (L^{-1}z)_1$.  Then
+$\mathtt{proj}(\mathtt{emb}\ v) = v$.  With the reference disc
+\[
+  u(q) := L(q - \mathrm{localCentre}, 0, 0),
+\]
+the graph of a perturbation $f : \mathbb{R}^2 \to V$ is
+\[
+  g_f(q) := u(q) + \mathtt{emb}(f(q)) = L(q - \mathrm{localCentre}, f(q), 0).
+\]
+By \texttt{graphBound}, $\|g_f(q)\| < 1$ for all $q\in \mathrm{localSquare}$ whenever
+$\|f(q)\| < \eta$; applying \texttt{fibreBound} to this unit-ball point also yields
+$\|f(q)\| < \delta$.
+
+\paragraph{The graph equation.}
+The affine map $q \mapsto (q - \mathrm{localCentre}, f(q), 0)$ has derivative
+$v \mapsto (v, Df(q)v, 0)$, hence
+\[
+  \partial_i g_f(q) = L\bigl(\partial_i,\ \partial_i f(q),\ 0\bigr),
+  \qquad i=0,1,
+\]
+and, writing $s = t + q_0 - \frac12$ and $z = f(q)$,
+\[
+  j_t(g_f(q))\,\partial_1 g_f(q)
+  = L\,\mathtt{rawJAt}(K,R,s,z)\bigl(\partial_1, \partial_1 f(q), 0\bigr)
+  = L\bigl(-\partial_0,\ -K(s,z)(\partial_1 f(q) + R(s,z)),\ 0\bigr).
+\]
+Here $\mathtt{rawRot}(\partial_1) = -\partial_0$ and the mixed terms vanish because the
+$0$-th component of $\partial_1 = (0,1)$ is $0$ while its first component is $1$.
+Adding the $\partial_0 g_f$ term gives
+\[
+  \partial_0 g_f(q) + j_t(g_f(q))\,\partial_1 g_f(q)
+  = L\bigl(0,\ \partial_0 f(q) - K(s,z)(\partial_1 f(q) + R(s,z)),\ 0\bigr).
+\]
+Using $K(s,z)^2 = -\mathrm{id}$ (from \texttt{hc}), the fibre component equals
+$-K(s,z)(\partial_1 f + K(s,z)\partial_0 f + R(s,z))$.  Therefore the graph equation
+\[
+  \partial_1 f + K\bigl(t+q_0-\tfrac12, f(q)\bigr)\partial_0 f
+    + R\bigl(t+q_0-\tfrac12, f(q)\bigr) = 0
+\]
+(\texttt{GraphPDE}) implies that $g_f = u + \mathtt{emb}\circ f$ is a local disc for
+$j_t$ (\texttt{IsLocalDisc}), and conversely the derivative computation identifies the
+vanishing of the fibre component with the graph equation.
+
+\paragraph{The zero reference graph.}
+For $f=0$, the equation reduces to $R(s,0)=0$, which is the hypothesis
+$\forall t,\ R(t,0)=0$ of \texttt{hc}.  Hence $u$ itself satisfies
+$\mathtt{IsLocalDisc}\ (j_t)\ u$ for every $t\in\mathbb{R}$; this is recorded as
+\texttt{ref\_disc}.
+
+\paragraph{Declarations.}
+The file \texttt{LocalGraph/Model.lean} defines \texttt{GraphPDE} and the structure
+\texttt{GraphDiscModel}, and proves the constructor theorem \texttt{graphDiscModel}
+producing a witness from the same chart $L$ and raw structure as the completed
+sibling cards.  Derived interface lemmas include
+\texttt{GraphDiscModel.isUnitBallStructure} (the unit-ball structure condition for
+each fixed time), \texttt{GraphDiscModel.graph\_eq},
+\texttt{GraphDiscModel.graph\_norm\_lt\_one},
+\texttt{GraphDiscModel.proj\_graph}, and
+\texttt{GraphDiscModel.fibre\_norm\_lt\_delta}.  No new geometric assumption is
+introduced: all facts come from \texttt{hc}, \texttt{graphCoordinates} and
+\texttt{rawGraphStructure}.
