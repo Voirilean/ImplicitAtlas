@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+
+\section*{Gluing limits at smooth points to automorphisms: properness of Isom}
+
+Reference: Deligne--Mumford, \emph{The irreducibility of the space of curves of given genus},
+1969, \S1, Theorem (1.11).
+
+\begin{theorem}
+Let $F$ be a curve family over $B$ with total space $T$, and $b\in B$.  Assume that for all
+$a_k,c_k\to b$ and isomorphisms $e_k\colon C_{a_k}\cong C_{c_k}$ there is a subsequence along
+which points of $C_{a_k}$ tending to a smooth point $z_0$ of $C_b$ have images tending to one
+smooth point $y_0$ of $C_b$.  Then for every family of open sets $W_\gamma$,
+$\gamma\in\mathrm{Aut}(C_b)$, containing the graphs of the $\gamma$, there is a neighbourhood
+$V$ of $b$ such that every isomorphism between fibres over $V$ has its graph in some $W_\gamma$.
+\end{theorem}
+
+\begin{proof}
+Argue by contradiction and pass to a subsequence such that the hypothesis applies both to $e_k$
+and to $e_k^{-1}$.  Convergence is always taken along the filter $L_a(p)$ of pairs $(k,y)$ with
+$y\in C_{a_k}$, $k\to\infty$, $y\to p$.  Every point of $C_b$ is a limit of points of the nearby
+fibres (product charts at smooth points, $xy=t$ at nodes), so $L_a(p)$ is nontrivial, and the
+sequential hypothesis gives limits $f,g$ on the smooth part with $g\circ f=f\circ g=\mathrm{id}$.
+
+\emph{Holomorphy.}  In product charts the maps $e_k$ become holomorphic functions on a disc which
+converge jointly in $(k,w)$; hence the convergence is locally uniform and the limit is
+holomorphic.  A holomorphic map into the smooth part of a fibre lifts holomorphically to the
+normalization.  Thus $f$ and $g$ define mutually inverse holomorphic maps on the complement of
+the finitely many node preimages $B_0$.
+
+\emph{Extension.}  A limit point of $\tilde f$ at $z_1\in B_0$ lies in $B_0$, since otherwise
+$\tilde g$ would send it back to a smooth point.  The image of a small punctured disc is
+connected and eventually contained in a disjoint union of neighbourhoods of $B_0$, so the limit
+exists; Riemann's theorem gives holomorphic extensions $\Phi,\Psi$, inverse to each other.
+
+\emph{Nodes.}  Let $p=\nu(z_1)$ be a node with coordinates $xy=t$.  Limit points of $e_k(y)$ for
+$y\to p$ are nodes: a smooth limit point $q$ would give $p=g(q)$.  The neck
+$\{xy=t_k,\ |x|,|y|<\varepsilon\}$ is connected for $k$ large, so $e_k$ maps it into one of
+finitely many disjoint neighbourhoods of the nodes, namely the one of $\nu(\Phi z_1)$, as points
+near $z_1$ show.  Hence $\nu(\Phi z_1)$ depends only on $p$ and $e_k(y)\to\nu(\Phi z_1)$.
+
+Consequently $\Phi$ descends to an automorphism $\gamma$ of $C_b$ preserving the markings (the
+sections converge), and $(y,e_k(y))\to(p,\gamma p)$ for all $p\in C_b$.  Properness of $T\to B$
+and openness of $W_\gamma$ give the contradiction.
+\end{proof}
+
+\end{document}
