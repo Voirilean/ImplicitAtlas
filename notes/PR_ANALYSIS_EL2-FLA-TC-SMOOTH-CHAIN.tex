@@ -1,0 +1,35 @@
+\section*{Pointwise higher composition estimate (Pardon B.1.6--7, C.4)}
+Let \(k\ge4\). For an ordered finite partition of \(r\le k\)
+the sum of its part sizes is exactly \(r\), from the actual equivalence
+of the disjoint union of its parts with \(\mathrm{Fin}(r)\).
+Two parts of size greater than \(k-2\) would have total size at least
+\(2(k-1)>k\), impossible. Thus all but at most one factor in the
+Faa di Bruno product are derivatives of order at most \(k-2\).
+
+All derivatives of the smooth compactly supported outer map \(\Phi\)
+are globally bounded: each has support contained in the topological
+support of \(\Phi\), and its norm is continuous, so it is bounded on
+that compact support and vanishes elsewhere. For orders up to \(k\),
+let \(M\) be one plus the sum of their nonnegative bounds. Let \(N\)
+be one plus the sum of the cardinalities of the ordered partitions
+of all orders up to \(k\).
+Put \(D=\max(1,L)\) for the supplied low-order bound, and
+\[
+  S=1+\sum_{s=0}^k \|D^s g(x)\|^2, \qquad H=\sqrt S .
+\]
+Every inner derivative up to order \(k\) is at most \(H\), and
+\(H\ge1\). The product of the inner derivative norms for any partition
+is at most \(D^kH\): when a high-order part exists, remove that unique
+part, bound the others by \(D\), and use the actual product-erase identity;
+when it does not, all factors are bounded by \(D\) and \(H\ge1\).
+The bound also holds for the empty partition (order zero).
+
+Apply mathlib's \texttt{iteratedFDeriv\_comp} and the ordered-partition norm
+estimate to the actual composite \(\Phi\circ g\), with no weak chain rule.
+The triangle inequality and finite partition cardinal bound give
+\(\|D^r(\Phi\circ g)(x)\|\le NMD^k H\).
+Squaring yields precisely \((NMD^k)^2 S\), and the proof converts
+this real inequality to the original extended nonnegative real
+form using the nonnegative norm, finite sums and powers. The constant
+\(A=\operatorname{ofReal}((NMD^k)^2)\) is finite and independent of
+\(g,x,r\).

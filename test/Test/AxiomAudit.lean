@@ -639,6 +639,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA-TC-CLOSED"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA-TC-HADAMARD"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA-TC-MOLL"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA-TC-SMOOTH-CHAIN"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA-TUBE-EXP-LOCAL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA-TUBE-EXP-PATH"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA-TUBE-FRAME-INTERVAL"] },
