@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{thm}{Theorem}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_BROKENPAIR\_GLUE\_INCL}
+
+\begin{thm}[linearised $\lambda$-lemma]
+Let $w'=(A_1w_1,A_2w_2)+B(t)w$ with $\langle A_1v,v\rangle\ge\mu|v|^2$,
+$\langle A_2v,v\rangle\le-\mu|v|^2$, $\mu>0$, $B$ continuous and $B(t)\to0$. Let $P$ be a
+subspace such that the only solution starting in $P$ and tending to $0$ is zero. For every
+$\eta>0$ there is $t_0$ with $|w_2(t)|\le\eta|w_1(t)|$ for $t\ge t_0$ and all solutions with
+$w(0)\in P$.
+\end{thm}
+
+\begin{proof}
+Put $\varepsilon=\min\bigl(\mu/C,\ \mu/(2(1+2/\eta))\bigr)$ with $C=1+(1+\eta^2)/(2\eta)$ and
+choose $T$ with $\|B(t)\|\le\varepsilon$ for $t\ge T$.
+
+\emph{Invariance.} For $g=|w_2|^2-\eta^2|w_1|^2$ and $r_i=|w_i|$,
+$g'/2\le-\mu(r_2^2+\eta^2r_1^2)+\varepsilon\,(r_2^2+(1+\eta^2)r_1r_2+\eta^2r_1^2)\le0$
+since $2\eta r_1r_2\le r_2^2+\eta^2r_1^2$. So $g$ is non-increasing on $[T,\infty)$.
+
+\emph{Entry.} If a solution satisfies $r_2>(\eta/2)r_1$ for all $t\ge T$, then
+$(r_2^2e^{\mu t})'\le0$, hence $r_2\to0$, $r_1\to0$ and $w\to0$. So a non-zero solution from
+$P$ satisfies $r_2\le(\eta/2)r_1$ at some $a\ge T$; it does not vanish there (forward
+uniqueness), hence $r_2<\eta r_1$ at $a$.
+
+\emph{Uniformity.} The initial values in $P$ admitting a solution form a subspace; take a basis
+and the corresponding solutions, so that solutions depend linearly on coefficients $c$. The
+strict cone condition at time $a(c)$ is open in $c$. Cover the unit sphere of coefficients by
+finitely many such neighbourhoods; invariance and linearity give the common $t_0$.
+\end{proof}
+
+Lean: \texttt{ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Incline.proved}.
+\end{document}
