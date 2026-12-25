@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{proposition}{命题}
+\begin{document}
+\section*{结点处的全纯局部坐标 $XY=\tau(s)$}
+\begin{proposition}
+设 $F$ 是 $(g,n)$ 型曲线的全纯族，$p$ 是全空间中的非光滑点。则存在开集 $O\ni p$、底上开集 $V$、
+全纯函数 $X,Y$（在 $O$ 上）与 $\tau$（在 $V$ 上）以及 $\delta>0$，使得：
+$X(p)=Y(p)=0$；在 $O$ 上 $XY=\tau\circ\pi$ 且 $|X|,|Y|<\delta$；$(X,Y)$ 在每条纤维上单射；
+$O$ 中的结点恰为 $X=Y=0$；对 $a\in V$ 与满足 $xy=\tau(a)$、$|x|,|y|<\delta$ 的 $(x,y)$，
+存在 $z\in O$ 使 $\pi z=a$、$X z=x$、$Y z=y$。
+\end{proposition}
+\begin{proof}
+\textbf{稳定范围。}若 $2g+n\le 2$，则 $\dim B=3g+n-3$ 按自然数截断为 $0$，故 $B$ 离散；
+而 $p$ 处的实 plumbing 图把 $\pi p$ 的邻域同胚到 $\mathbb C^{1+m}$ 的开集，孤立点 $\{\pi p\}$
+给出 $\mathbb C^{1+m}$ 中的开单点集，矛盾。故 $2g+n>2$。
+
+\textbf{坐标。}由全纯结点标准型（PRC02A1-NODE，\texttt{nodeNormalForm}；
+Deligne--Mumford 1969 \S1，Gupta arXiv:1311.4933 \S2），存在双全纯图
+$a=(x,y,s)$、$b=(t,s)$，$a(p)=0$，$b\circ\pi=(xy,s)\circ a$。取 $X=x$、$Y=y$、$\tau=t$，
+$\delta$ 使以 $0$ 为心、半径 $\delta$ 的（极大范数）球含于 $a$ 的像，
+$O=a^{-1}$（该球），$V=\{s\in\operatorname{dom}b:\ |b(s)_2|<\delta\}$。
+
+单射性：$\pi z=\pi z'$ 给出 $a z$、$a z'$ 的 $s$ 分量相等，再用 $a$ 单射。满射：令
+$v=(x,y,b(a)_2)$，$z=a^{-1}v$，则 $b(\pi z)=(xy,b(a)_2)=b(a)$，由 $b$ 单射得 $\pi z=a$。
+
+结点判据：$\pi$ 复可微，实导数是复导数的限制标量，故实满射等价于复满射。在 $z$ 附近
+$\pi=b^{-1}\circ M\circ a$，$M(x,y,s)=(xy,s)$，而 $a$、$b^{-1}$ 的导数双射，
+故 $d\pi_z$ 满射等价于 $dM_{a z}(h)=(y h_1+x h_2,h_3)$ 满射，即 $(x,y)\ne(0,0)$。
+\end{proof}
+
+Lean：\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.IsomProper.NodeChart.exists\_node\_coordinates}。
+\end{document}
