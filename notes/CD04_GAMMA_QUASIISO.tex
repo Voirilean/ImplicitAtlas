@@ -1,0 +1,28 @@
+\section*{CD04\_GAMMA\_QUASIISO: $\gamma$ 是拟同构 (Pardon, Lemma A.9.12, pp.~134--135)}
+
+声明: \texttt{ImplicitAtlas.Full.DR.CompactDual.Gamma.proved}, 文件
+\texttt{Impl/Full/DR/CompactDual/Gamma.lean}. 陈述与 \texttt{LemmaA912Statement} 的
+$\gamma$ 合取项一致, 对任意交换环 $R$, 紧 Hausdorff $X$ 和任意 \texttt{DualSetup} 成立.
+证明只用到框架 \texttt{S.frames}, 没有用到前提 \texttt{finiteLocalSheaf F}.
+
+\subsection*{1. 定向预序上的同伦余极限}
+设 $D:I\to\mathrm{Ch}(R)$, $I$ 非空定向, $c$ 是逐次数为余极限的余锥
+(每个元素来自某一阶段, 阶段元素在 $c$ 中为零则在更高阶段为零).
+则增广 $\mathrm{hocolim}\,D\to c$ 是拟同构 (\texttt{isQuasiIso\_aug}).
+
+对有限个链取公共上界 $j$, 令 $H=(-1)^{q+1}\cdot(\text{在链尾添加 }j)$. 在每个这样的上链上
+\[ dH+Hd=\mathrm{id}-\iota_j\circ A_j, \]
+其中 $A_j$ 把长度为 $0$ 的链推到阶段 $j$, $\iota_j$ 是阶段 $j$ 的常链包含
+(\texttt{htp\_generator}, \texttt{htp\_identity}). 由此直接得到同调上的单射与满射.
+
+\subsection*{2. 加细后截面在框架下为常值}
+对 $z\in F(K)$ 和框架分片 $v$, 坐标是紧集 $K\cap\bar v$ 上的局部常值函数, 只取有限多个值;
+各纤维是两两不交的闭集. 由正规性取开邻域分开它们, 得到有限分划 $Q$, 使每块的闭包至多遇到
+一个纤维. 于是 $z$ 限制到任何落在某块闭包内的紧集上都属于常值截面子层
+(\texttt{exists\_constant\_at}, \texttt{exists\_constant}).
+
+\subsection*{3. 对分划取余极限}
+逐列应用第 2 节并对有限个面取公共加细, 可知 $F$ 系数的分划上链在加细后都来自
+$F^{\mathrm{pre}}$ (\texttt{lifts\_all}); 层级上的包含映射是单射 (\texttt{partMap\_injective}).
+因此 $\mathrm{colim}_P\,\check C(P;F^{\mathrm{pre}})\cong\mathrm{colim}_P\,\check C(P;F)$
+(在加细 $B.\mathrm{Refines}$ 上计算), 再由第 1 节得到 $\gamma$ 是拟同构.
