@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\X}{X}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\LC}{\operatorname{LC}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Obj}{\operatorname{obj}}
+\title{Framed partitions: existence and common-refinement comparison}
+\author{Implicit Atlas formalization card XT3\_DERIVED\_PAIRINGS\_FRAMES}
+\begin{document}
+\maketitle
+
+\section{Reference and scope}
+This note covers the framed-partition statements used in Pardon, \emph{An algebraic
+approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+arXiv:1309.2370v6, Definition~A.9.11 and the construction in the proof of
+Lemma~A.9.12 (pp.~133--135), in particular the role of the sub-$K$-presheaf
+$\mathcal{F}^{\mathrm{pre}}\subseteq\mathcal{F}$ and of a partition
+$\{E_i\}_{i=1}^n$ with trivializations over each $E_i$.
+
+\section{Lean declarations}
+The target statement is
+\begin{verbatim}
+theorem verify_XT3_DERIVED_PAIRINGS_FRAMES :
+  forall (R : Type) [CommRing R] (X : Type) [TopologicalSpace X]
+    [CompactSpace X] [T2Space X] (F : ImplicitAtlas.Full.HA.OnCompacts R X),
+    ImplicitAtlas.Full.DR.frameExistence F /\
+      ImplicitAtlas.Full.DR.frameComparison F
+\end{verbatim}
+and it is supplied by
+\begin{verbatim}
+ImplicitAtlas.Full.DR.FramedPartitions.proved
+\end{verbatim}
+in module \texttt{ImplicitAtlas.Impl.Full.DR.FramedPartitions.Proof}.
+The supporting declarations live in the directory
+\texttt{src/ImplicitAtlas/Impl/Full/DR/FramedPartitions/}:
+\begin{itemize}
+\item \texttt{Basic.lean}: \texttt{Frame.restrict}, \texttt{Frame.change},
+  \texttt{Frame.fiber\_restrict}, \texttt{Frame.change\_restrict},
+  \texttt{Frame.fibers\_eq\_iff\_of\_change\_eq},
+  \texttt{Frame.change\_single}, \texttt{Frame.isLocallyConstant\_change},
+  \texttt{Frame.fibers\_eq\_iff\_of\_change\_eq\_point}.
+\item \texttt{Aux.lean}: Boolean atoms \texttt{FramedAux.atoms},
+  the induced partition \texttt{FramedAux.piecesOfAtoms}, refinement
+  \texttt{FramedAux.refineByAtoms}, normality shrinking of a finite open cover
+  \texttt{FramedAux.exists\_closed\_cover\_subset}, and the finite level-set
+  separation \texttt{FramedAux.exists\_levelSeparation}.
+\item \texttt{Charts.lean}: \texttt{LocalChart}, \texttt{ChartCover},
+  \texttt{exists\_localChart}, and \texttt{exists\_chartCover}.
+\item \texttt{FramesAux.lean}: uniqueness of the coarse piece
+  \texttt{SA.Pieces.coarseOf\_eq\_of\_subset}, restrictions and proof-irrelevance
+  helpers, and \texttt{Frames.sections\_eq\_of\_change\_const}.
+\item \texttt{LevelRefine.lean}: \texttt{FramedAux.refineByAtoms\_level\_const}.
+\item \texttt{Exist.lean}: \texttt{frameExistence\_build} and
+  \texttt{frameExistence\_proof}.
+\item \texttt{Compare.lean}: \texttt{frameComparison\_proof}.
+\end{itemize}
+
+\section{Mathematical proof outline}
+\paragraph{Existence.}
+Assume $\mathcal{F}$ satisfies \texttt{finiteLocal} on the compact Hausdorff space
+$X$.  For every $x\in X$ choose an open chart $U_x$, a rank $n_x$, and compatible
+trivializations over compact subsets of $U_x$.  Compactness of $X$ selects a
+finite subcover; compact Hausdorff (hence normal) spaces admit the shrinking
+lemma, producing closed sets $C_i\subseteq U_i$ covering $X$.  Taking the
+Boolean atoms of the finite family $\{C_i\}$ yields a finite partition $P_0$.
+On the closure of every nonempty atom, the closure is contained in some
+$C_i$, hence in $U_i$, and the chart trivialization defines a frame.  The
+degenerate empty atom is treated using any chart (or, when $X=\varnothing$,
+using the empty partition).
+
+For each ordered pair $(u,v)$ of pieces of $P_0$ consider the compact overlap
+$\cl u\cap\cl v$ and the change-of-frame map
+$x\mapsto M_{u,v}(x) = a_0(u).\mathrm{change}(a_0(v),x)$.  Because the
+trivializations are compatible with all compact restrictions, each
+$M_{u,v}$ is locally constant on the compact overlap; equivalently, its value
+on a standard basis vector is given by evaluating a locally constant function.
+Since the overlap is compact, only finitely many values occur.  For every value
+$t$ choose an open neighborhood $V_t$ of the level set
+$L_t=\{x\in \cl u\cap\cl v: M_{u,v}(x)=t\}$ whose closure meets
+$\cl u\cap\cl v$ exactly in $L_t$ (disjoint compact level sets in a normal
+space).  Refining $P_0$ by the Boolean atoms of the complements of all these
+open sets yields a finite partition $P$.  For a refined piece $E\subseteq u$
+and a point $x\in \cl E\cap\cl u\cap\cl v$, the atom meets $V_t$ where
+$t=M_{u,v}(x)$; hence the atom is contained in $V_t$, and
+$\cl E\cap \cl u\cap\cl v\subseteq L_t$.  It follows that the change maps are
+constant on every overlap of closures of pieces of $P$, which is precisely
+\texttt{Frames.descends}.
+
+\paragraph{Comparison.}
+Let $a$ and $b$ be framed partitions on $P$ and $Q$.  Take the minimal common
+refinement $R=P\wedge Q$ and the restricted frames $a_R=a.\mathrm{refine}$,
+$b_R=b.\mathrm{refine}$.  On the closure of each piece $u$ of $R$, the change
+map $x\mapsto a_R(u).\mathrm{change}(b_R(u),x)$ is locally constant; the same
+level-set refinement as above produces a further partition $D$ refining $R$
+(and hence both $P$ and $Q$) on whose piece closures these change maps are
+constant.  At any two points $x,y$ in the closure of a piece $E$ of $D$, the
+change of frame is the same, so the constancy condition for $a$ and $b$ is
+equivalent because the change map is an isomorphism.  Thus
+$(a.\mathrm{refine}) \mathrm{sections}(K)=(b.\mathrm{refine}) \mathrm{sections}(K)$
+for every compact $K$, which is \texttt{Frames.agree}.
+
+\paragraph{Degenerate cases.}
+If $X=\varnothing$, the empty partition has no pieces, so both frames and the
+section conditions are vacuous.  On empty atoms when $X\ne\varnothing$, the
+chart trivialization over the empty compact set identifies
+$\mathcal{F}(\varnothing)$ with the zero module, and a frame is still defined.
+
+\end{document}

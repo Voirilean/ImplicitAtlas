@@ -122,6 +122,14 @@ import ImplicitAtlas.Impl.Full.DR.DualSheaf.Fibre
 import ImplicitAtlas.Impl.Full.DR.DualSheaf.Proof
 import ImplicitAtlas.Impl.Full.DR.DualTriangle.Proof
 import ImplicitAtlas.Impl.Full.DR.ExtensionOfScalars.Main
+import ImplicitAtlas.Impl.Full.DR.FramedPartitions.Aux
+import ImplicitAtlas.Impl.Full.DR.FramedPartitions.Basic
+import ImplicitAtlas.Impl.Full.DR.FramedPartitions.Charts
+import ImplicitAtlas.Impl.Full.DR.FramedPartitions.Compare
+import ImplicitAtlas.Impl.Full.DR.FramedPartitions.Exist
+import ImplicitAtlas.Impl.Full.DR.FramedPartitions.FramesAux
+import ImplicitAtlas.Impl.Full.DR.FramedPartitions.LevelRefine
+import ImplicitAtlas.Impl.Full.DR.FramedPartitions.Proof
 import ImplicitAtlas.Impl.Full.DR.LocalDual.Laws
 import ImplicitAtlas.Impl.Full.DR.ProjectiveModels.Basic
 import ImplicitAtlas.Impl.Full.DR.RelativePairing.Fiber
