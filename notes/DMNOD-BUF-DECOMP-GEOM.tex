@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{DMNOD-BUF-DECOMP-GEOM: the cover of the normalization}
+
+References: Kodaira--Spencer, Acta Math.\ 100 (1958); Deligne--Mumford 1969, \S1.
+
+Lean: \texttt{NormalizationCharts}, \texttt{normalization\_charts} in
+\texttt{Impl/Full/DM/BufferedCousinDecomposition/Geometry.lean}.
+
+Let $D$ be a working cover of the central fibre $C_b$, $\nu\colon N\to C_b$ its normalization and
+$\pi\colon N\to T$ the holomorphic map $x\mapsto\nu(x)$.  The map $\pi$ is injective over smooth
+points.
+
+\subsection*{Product members}
+$U_i=\{x:\pi x\in W_i,\ |\varphi_i(\pi x)|<r\}$ with coordinate $\varphi_i\circ\pi$.  On $U_i$ we
+have $\pi x=\psi_i(\varphi_i\pi x,b)$, a smooth point, so the coordinate is injective; it is onto
+$B_r$.
+
+\subsection*{Branches of a node}
+Let $z$ be a preimage of the node $q_j$.  Near $z$ one has $X_j(\pi)\,Y_j(\pi)=0$, so by the
+identity theorem one of the two vanishes identically on a disc; both cannot, since $\pi$ is finite
+over the node.  Two different preimages cannot lie on the same branch: if $Y_j(\pi)=0$ near $z$
+and near $z'$, then $X_j(\pi)$ is non constant, hence open, near both, and some $\zeta\ne0$ is
+attained near $z$ and near $z'$; this contradicts the injectivity of $\pi$ over smooth points.
+Hence there is a centre $z_X$ of the branch $Y_j=0$ and a centre $z_Y$ of the branch $X_j=0$, and
+\[
+  U_{j,X}=\{x:\pi x\in O_j,\ Y_j(\pi x)=0,\ x\ne z_Y\},\qquad
+  U_{j,Y}=\{x:\pi x\in O_j,\ X_j(\pi x)=0,\ x\ne z_X\},
+\]
+are open, disjoint, with coordinates $X_j\circ\pi$, $Y_j\circ\pi$ bijective onto $B_{\delta_r}$.
+
+\subsection*{Holomorphic inverses}
+A holomorphic coordinate $c\colon U\to V$ with a set theoretic inverse $p$ is injective, so its
+derivative in a chart does not vanish, and the inverse function theorem shows that $p$ is
+holomorphic.
+
+\subsection*{Overlaps and special points}
+By construction $p_i=\psi_i(\cdot,b)$, $p_{j,X}=Z_j(b,\cdot,0)$, $p_{j,Y}=Z_j(b,0,\cdot)$ after
+composing with $\pi$, and the overlaps are exactly the sets $\mathrm{Ov}$, $A^x$, $A^y$ of the
+working cover with transitions $G_{ij}$, $X_b$, $Y_b$.  Product members contain no branch points,
+branch members contain no marks, every special point lies in exactly one member and is the centre
+of it.  The cover is complete by the covering axiom of $D$: half discs or inner nodal bidiscs.
+
+\end{document}
