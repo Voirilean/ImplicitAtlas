@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{纯比较定理（Pardon, arXiv:1309.2370, A.5.4 与 4.3.3--4.3.4）}
+
+\begin{theorem}
+设 $X$ 紧 Hausdorff。(i) 每个纯 K-预层满足比较定理；(ii) 每个有限 atlas 的虚拟上链复形纯，
+有定向线与图卡定向，并满足比较定理。
+\end{theorem}
+
+\begin{proof}
+(i) 即命题 A.5.4：把 \texttt{KPresheaf} 视作 $\mathbb Q$ 系数的 K-复形，零同调的消失与紧连续性
+逐项翻译，两种 \v{C}ech 余极限模型自然同构，于是由 K-复形的 \v{C}ech 比较定理得到。
+
+(ii) 对区间 $[I,J]$ 取偏虚拟上链，构成有限子集偏序上的同伦图表，其同伦余极限就是虚拟上链。
+引理 4.3.1 给出正则足迹构成黏合覆盖、偏链纯、支集外零阶茎为零、两端有支集处结构映射双射；
+引理 A.8.1--A.8.2 由此得总复形纯，且顶点嵌入在 $V_I$ 内紧集上诱导 $H^0$ 同构；
+引理 4.3.2 给出对角项 $H^0$ 局部为秩一常值层以及切片嵌入是拟同构，经顶点嵌入搬到总复形上得到
+定向线与图卡定向。比较定理由 (i) 应用于虚拟上链。
+\end{proof}
+
+\paragraph{Lean 对应。} 均在 \texttt{ImplicitAtlas.Impl.Full.XP.Completion.PureComparison}：
+\texttt{abstract}（(i)），\texttt{assemble}（由四个部件组装），\texttt{proved}（定理）。
+部件来自 \texttt{PCGluing.proved}、\texttt{PCPurity.proved}、\texttt{PCCharts.proved}。
+\end{document}
