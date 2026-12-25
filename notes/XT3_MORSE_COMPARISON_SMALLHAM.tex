@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_SMALLHAM（Pardon pp.105--106, Lemma 10.5.4）}
+
+$(X,\omega)$ 闭辛流形，$J$ 相容近复结构，$H_0$ Morse。约定 $\iota_{X_H}\omega=dH$，轨道 $x'=X_H$。
+$X_{\varepsilon H_0}=\varepsilon X_{H_0}$，故流为 $\varphi_{\varepsilon t}$（$\varphi$ 为 $X_{H_0}$ 的整体流）；
+任意 $[0,1]$ 上的 Floer 流与之相等（内部用积分曲线唯一性，端点用连续性）。
+
+\textbf{1. 无短周期轨.} 坐标卡中向量场 $V$ 在闭球上 $L$-Lipschitz。若 $y$ 为周期 $s$ 的轨道、
+$m=\max\|y(t)-y(0)\|$，则 $\|V(y_0)\|\le Lm$ 且 $m\le(\|V(y_0)\|+Lm)s$，当 $2Ls<1$ 时 $m=0$、$V(y_0)=0$。
+紧性给出一致的 $\delta$。故小 $\varepsilon$ 时时间一映射的不动点恰为 $\mathrm{crit}(H_0)$。
+
+\textbf{2. 线性化.} 临界点 $p$ 处 $d\varphi_s(p)$ 是单参数群，$s=0$ 处导数为 $A=DV(p)$
+（混合偏导对称），故 $d\varphi_s(p)=\exp(sA)$。对 $B(y)(V(y),w)=d(H_0\circ\psi)(y)w$ 在 $p$ 处求导得
+$\omega_p(Au,w)=\mathrm{Hess}_p(u,w)$。Morse 性给出 $A$ 可逆，故小 $s\ne0$ 时 $\exp(sA)v=v\Rightarrow v=0$
+（非退化性）。
+
+\textbf{3. Conley--Zehnder 指标.} 由 $J$ 归纳构造辛标架 $T:\mathbb C^n\to T_pX$（$\omega(Tv,Tw)$ 为标准形式）。
+取常值盖帽与常值标架，线性化路径 $B(t)=T^{-1}\exp(t\varepsilon A)T$，$t\in(0,1]$ 无交叉；
+$t=0$ 处交叉形式为 $v\mapsto-\varepsilon\,\mathrm{Hess}(Tv,Tv)$。
+取维数为 $\mathrm{ind}_p$ 的最大负定子空间 $N$ 及其 Hessian 正交补 $P$（正定），得号差
+$\dim N-\dim P=2\,\mathrm{ind}_p-2n$，故 $k=\mathrm{ind}_p$。
+
+Lean：\texttt{ImplicitAtlas.Impl.Full.MC.SmallHamiltonianMorse.proved}。
+\end{document}

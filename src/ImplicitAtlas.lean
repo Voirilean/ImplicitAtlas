@@ -441,6 +441,8 @@ import ImplicitAtlas.Impl.Full.MC.SignedMorseDifferential.Boundary
 import ImplicitAtlas.Impl.Full.MC.SignedMorseDifferential.Linear
 import ImplicitAtlas.Impl.Full.MC.SignedMorseDifferential.Rigid
 import ImplicitAtlas.Impl.Full.MC.SmallHamiltonian.Basic
+import ImplicitAtlas.Impl.Full.MC.SmallHamiltonianMorse.Linear
+import ImplicitAtlas.Impl.Full.MC.SmallHamiltonianMorse.Proof
 import ImplicitAtlas.Impl.Full.SA.ChainProductTotal.Columns
 import ImplicitAtlas.Impl.Full.SA.ChainProductTotal.Total
 import ImplicitAtlas.Impl.Full.SA.DerivedLimit.Maps
