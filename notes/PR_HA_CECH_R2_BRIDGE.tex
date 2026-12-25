@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{PR\_HA\_CECH\_R2\_BRIDGE $\cdot$ Pardon A.1.4/A.2.5: $(ShK3)$ 与紧邻域类比较的桥接}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{目标 (Targets/PR\_HA\_CECH\_R2\_BRIDGE.lean)}
+验证目标为：
+\[
+\forall\,(R:\mathrm{Type})\,[\mathrm{CommRing}\,R]\;(X:\mathrm{Type})\,[\mathrm{TopologicalSpace}\,X]
+[\mathrm{CompactSpace}\,X]\,[\mathrm{T2Space}\,X]\;(G:\mathrm{CompactModule}\,R\,X),
+\quad \mathrm{shKThree}(G)\iff \mathrm{compactContinuity}(\mathrm{moduleKComplex}\,G).
+\]
+其中（均来自 \texttt{Specs/Full/HA/SheafComparison.lean} 与
+\texttt{Specs/Full/HA/HomotopyDescent.lean}）：
+
+\begin{itemize}
+\item $\mathrm{shKThree}(G):=\forall K\in\mathrm{KSet}\,X,\ \mathrm{IsIso}(\alpha\mathrm{CounitAt}_G(K))$，
+  \[
+  \alpha\mathrm{CounitAt}_G(K):\varinjlim_{K\subseteq U\ \text{开}}
+  \varprojlim_{L\subseteq U\ \text{紧}}G(L)\longrightarrow G(K)
+  \]
+  是 Pardon A.1.4 中 $(ShK3)$ 的逐分量形式化（Pardon A.1.7 的比较映射）。
+\item $\mathrm{compactContinuity}(F):=\forall K\in\mathrm{KSet}\,X,\ \forall i\in\mathbb Z,\
+  \mathrm{classComparison}\,F\,K\,\{L\mid K\subseteq\operatorname{int}L\}\,i$，
+  其中 $\mathrm{classComparison}$ 表达限制映射
+  $H^i(F(K))\to H^i(F(L))$（$L\supseteq K$ 紧）在 $K$ 的紧邻域族上的满射性与核的最终消失性；
+  这是 Pardon A.2.5 中 $(hShK3)$ 的形式化。
+\end{itemize}
+
+本卡证明上述等价，取 $F=\mathrm{moduleKComplex}\,G$（把 $K$-预层 $G$ 看作集中在 $0$ 次的复形）。
+两侧定义分别锁存于 Specs，故本卡是 Pardon 定义之间的内部桥接引理；证明严格遵循 Pardon
+A.1.4/A.2.5 的定义（A.1.7 的 $\alpha\mathrm{CounitAt}$ 与 A.2.5 的紧邻域类比较），无额外文献依赖。
+
+\section*{实现 (Impl/Full/XP/TerminalAlgebra/CechPurity/NormalizedStalkComparison/Bridge/Proof.lean)}
+顶层定理：\texttt{ImplicitAtlas.Full.XP.cech\_norm\_bridge}（命名空间 \texttt{ImplicitAtlas.Full.XP}）。
+辅助结果（命名空间 \texttt{ImplicitAtlas.Full.XP.CechNormBridge}）：
+
+\begin{itemize}
+\item \texttt{exists\_open\_closure\_subset} / \texttt{locallyCompactSpace\_of\_compact\_t2}：
+  紧 Hausdorff 空间是局部紧的（由 \texttt{NormalSpace} 分离点与闭集得到闭包落在开集内的邻域，
+  进而 \texttt{LocallyCompactSpace}）。
+\item \texttt{singleZero}、\texttt{singleZero\_d}、\texttt{singleZeroH0}、\texttt{singleZeroH0\_natural}：
+  集中在 $0$ 次的复形 $K$ 满足 $H^0(K)\cong A$（由
+  \texttt{isoHomologyπ}、\texttt{iCyclesIso}、\texttt{singleObjXSelf} 复合），且该同构对
+  系数映射自然。
+\item \texttt{subsingleton\_homology\_of\_ne\_zero}：$i\ne 0$ 时
+  $H^i(\mathrm{singleZero}\,A)$ 为单点集。
+\item \texttt{modH0}、\texttt{modH0\_natural}：上述同构在 $F=\mathrm{moduleKComplex}\,G$ 上的形式。
+\item \texttt{insideCone}、\texttt{insideOfAbove}、\texttt{insideOfAbove\_π}、
+  \texttt{inside\_eq\_zero\_of\_π}：对 $U\subseteq L$（$U$ 开、$L$ 紧），由 $G(L)$ 构造
+  $\varprojlim_{L'\subseteq U}G(L')$ 的相容族；极限元素由所有 \texttt{insideπ} 分量决定。
+\item \texttt{classComparison\_zero\_iff}：度 $0$ 的 \texttt{classComparison} 与
+  $G$ 上的两个条件（满射性提升与核的最终消失）等价。
+\item \texttt{zero\_conditions\_of\_shKThree}：$(ShK3)\Rightarrow$ 度 $0$ 的两个条件。
+  满射性：$\alpha\mathrm{CounitAt}_G(K)$ 满射给出 $t\in\varinjlim_{K\subseteq U}\varprojlim_{L\subseteq U}G(L)$，
+  取代表 $(V,s)$，用 \texttt{exists\_compact\_between} 取 $K\subseteq\operatorname{int}L\subseteq L\subseteq V$，
+  令 $b=\mathrm{insideπ}_G(V,L,s)$，由 \texttt{aroundι\_alphaCounitAt} 与 \texttt{insideπ\_res} 得
+  $G.\mathrm{res}_{L\to K}(b)=a$。核：给定 $L\supseteq K$（$K\subseteq\operatorname{int}L$）与
+  $b\in G(L)$ 且 $G.\mathrm{res}_{L\to K}(b)=0$，令 $U=\operatorname{int}L$，
+  $t=\mathrm{aroundι}(\mathrm{insideOfAbove}\,b)$；则 $\alpha\mathrm{CounitAt}(t)=0$，
+  由 $\alpha\mathrm{CounitAt}(K)$ 的单射性及邻域余极限等式判据
+  （\texttt{around\_eq\_zero\_iff}）得 $K$ 的某开邻域 $W\subseteq U$ 上 $s$ 消失，
+  再用 \texttt{exists\_compact\_between} 取 $K\subseteq\operatorname{int}M\subseteq M\subseteq W$
+  即得 $M\subseteq L$ 且 $G.\mathrm{res}_{L\to M}(b)=0$。
+\item \texttt{shKThree\_of\_compactContinuity}：反向。满射性由 \texttt{classComparison} 在度 $0$
+  的提升直接给出（取 $U=\operatorname{int}L$ 并以 \texttt{insideOfAbove} 造出 $t$）。
+  单射性：若 $\alpha\mathrm{CounitAt}_G(K)(t)=0$，把 $t$ 表为 $(V,s)$，则
+  $\mathrm{insideπ}_G(V,K,s)=0$；取 $K\subseteq\operatorname{int}L_0\subseteq L_0\subseteq V$，
+  在 $L_0$ 上应用核条件得 $M$ 与 $K\subseteq\operatorname{int}M=M$ 使
+  $s_{L_0}$ 在 $M$ 上消失；于 $W=\operatorname{int}M$ 上 $s$ 的所有紧分量消失，
+  即 $\mathrm{insideRes}(s)=0$，再由 \texttt{res\_aroundι} 得 $t=0$。
+\item 最后在 \texttt{cech\_norm\_bridge} 中，度 $i\ne 0$ 的 \texttt{classComparison} 由
+  $H^i(\mathrm{singleZero}\,A)$ 的单点性自动成立（零元提升、核自动消失）。
+\end{itemize}
+
+\section*{验证}
+\texttt{vl.sh check --kind CHECK} 通过：\texttt{Targets.PR\_HA\_CECH\_R2\_BRIDGE} 构建成功，
+全项目公理审计通过；源码中无 \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/
+\texttt{implemented\_by}/\texttt{unsafe}，且未 \texttt{import Targets}。
+\end{document}
