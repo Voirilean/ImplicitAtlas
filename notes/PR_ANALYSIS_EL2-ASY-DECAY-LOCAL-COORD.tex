@@ -1,0 +1,31 @@
+\section*{PR\_ANALYSIS\_EL2-ASY-DECAY-LOCAL-COORD: the Floer equation in exponential coordinates}
+
+Setting of Pardon, Proposition C.11.1. Let $\gamma$ be a one-periodic orbit with an orbit frame and
+$e(t,z)$ a smooth, one-periodic family of exponential coordinates, defined for $\lVert z\rVert<\rho$,
+with $e(t,0)=\gamma(t)$ and $\partial_z e(t,0)$ equal to the frame. There are $\delta\in(0,\rho]$ and
+smooth one-periodic coefficients $K,R$ on $\{\lVert z\rVert<\delta\}$ with $K^2=-1$ and $R(t,0)=0$
+such that every cylinder $u(t,s)=e(t,\xi(t,s))$ with $\lVert\xi\rVert<\delta$ solving Floer's
+equation satisfies
+\[
+  \partial_s\xi+K(t,\xi)\,\partial_t\xi+R(t,\xi)=0
+\]
+(\texttt{cylinderCoordinates}).
+
+\paragraph{Coefficients.} With $L=\partial_z e(t,z)$,
+\[
+  K=L^{-1}J(e)\,L,\qquad R=L^{-1}J(e)\bigl(\partial_te-X_H(t,e)\bigr)
+\]
+(\texttt{coefK}, \texttt{coefR}). Both are defined without charts, so periodicity follows from that
+of $e$ and $H$. The identity $K^2=-1$ is $J^2=-1$, and $R(t,0)=0$ is the orbit equation
+$\dot\gamma=X_H(t,\gamma)$.
+
+\paragraph{Smoothness and the uniform radius.} In the chart at $e(t_0,0)$ the derivative
+$\partial_z(\varphi\circ e)$ is the frame composed with the chart derivative at $(t_0,0)$, hence
+invertible nearby, with smooth inverse. The almost complex structure and the Hamiltonian field are
+smooth in the chart, so $K$ and $R$ are smooth near $(t_0,0)$ (\texttt{local\_coefficients}).
+Compactness of $[0,1]$ and periodicity give one radius $\delta$ for all $t$.
+
+\paragraph{The equation.} The chain rule gives
+$du(\partial_s)=L\,\partial_s\xi$ and $du(\partial_t)=\partial_te+L\,\partial_t\xi$
+(\texttt{mfderiv\_cylinder}). Substituting into Floer's equation and applying $L^{-1}$ gives the
+claim.
