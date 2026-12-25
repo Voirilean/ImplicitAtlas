@@ -425,6 +425,8 @@ import ImplicitAtlas.Impl.Full.HF.SphereNovikovAlgebra.Convolution
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Gromov
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism
 import ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability
+import ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.LocalFlow
+import ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.Proof
 import ImplicitAtlas.Impl.Full.MC.MorseSingularComparison.Model
 import ImplicitAtlas.Impl.Full.MC.MorseSmale.Basic
 import ImplicitAtlas.Impl.Full.MC.RationalCoefficients.Proof

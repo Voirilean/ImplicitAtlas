@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_FLOW（闭流形上的梯度流、Morse 临界点有限、旋转不变柱面）}
+
+设 $E$ 为赋范空间，$(X,\omega)$ 为模型于 $E$ 的闭辛流形（$E$ 有限维，$X$ 紧 Hausdorff）。
+
+\textbf{1. 光滑依赖.} 把积分曲线重参数化为 $\sigma(s)=x(\tau s)$，$s\in[-1,1]$，方程变为
+$\sigma=\mathrm{const}(y)+\tau\int_0^{\cdot} v\circ\sigma$。
+复合算子 $\sigma\mapsto v\circ\sigma$ 在 $C([-1,1],E)$ 上是 $C^\infty$ 的（对可微阶归纳，
+导数是逐点乘以 $Dv\circ\sigma$），隐函数定理（在 $\tau=0$ 处线性化是恒等）给出
+$\sigma(\tau,y)$ 在一个开邻域上的 $C^\infty$ 依赖（\texttt{LocalFlow.lean}，\texttt{exists\_smooth\_solution}）。
+
+\textbf{2. 整体光滑流.} 在坐标卡中用截断函数把向量场延拓到整个 $E$，紧性给出一致的存在时间
+$\varepsilon>0$；由 mathlib 的拼接定理得整体积分曲线，唯一性给出群律
+$\varphi_{s+t}=\varphi_s\circ\varphi_t$。小时间的光滑性来自第 1 步，任意时间由
+$\varphi_t=(\varphi_{t/N})^{N}$ 得到（\texttt{exists\_flow}）。
+
+\textbf{3. 梯度场光滑.} 坐标卡中 $\operatorname{grad}f=J X_f$，而 $X_f$ 由
+$\omega(X_f,\cdot)=df$ 决定：$B(y)^{-1}\,d(f\circ\psi)(y)$，其中 $B(y)$ 是坐标中的 2-形式。
+$B$ 光滑且可逆（非退化性），可逆算子求逆光滑，故 $X_f$ 光滑。
+
+\textbf{4. Morse 临界点有限.} 临界点集闭（坐标中是 $d(f\circ\psi)$ 的零点集），
+Hessian 单射给出 $d(f\circ\psi)$ 在临界点处可逆导数，逆函数定理说明临界点孤立；
+紧性给出有限。
+
+\textbf{5. 流与旋转不变柱面.} \texttt{FlowStatement} 的四条由第 2、3 步给出的梯度流与
+唯一性得出（下降线是时间反向的梯度线）。旋转不变时柱面方程中 $\partial_t u=0$，
+方程退化为 $\partial_s u=\operatorname{grad}f(u)$。
+
+结论：\texttt{ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.proved}。
+\end{document}
