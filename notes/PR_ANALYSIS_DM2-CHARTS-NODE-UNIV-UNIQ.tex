@@ -1,0 +1,23 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-UNIQ: germ uniqueness of local classifying maps at a nodal fibre}
+
+\textbf{Statement.} Let $(F,b)$ have a nodal central fibre and injective Kodaira--Spencer map at
+$b$. Any two local classifications $L_1,L_2$ of $(Q,c,e)$ into $(F,b)$ agree (base map and lift)
+over a neighbourhood of $c$.  Lean:
+\texttt{classification\_germ\_unique\_nodal} in
+\texttt{\ldots Charts.Node.Universality.Uniqueness}.
+
+\textbf{Proof} (Deligne--Mumford 1969, Theorem (1.11)).  The rigidity theorem
+\texttt{isom\_rigid\_nodal} gives neighbourhoods $V\ni b$ and $W$ of the diagonal of the central
+fibre in $T\times T$ such that a fibre isomorphism $F_a\cong F_{a'}$ with $a,a'\in V$ whose graph
+lies in $W$ forces $a=a'$ and is the identity.  Put
+$U_b=(U_1\cap f_1^{-1}V)\cap(U_2\cap f_2^{-1}V)$, an open neighbourhood of $c$, and
+$G=\pi_Q^{-1}U_b\cap (u_1,u_2)^{-1}W$, open.  By the central condition $u_1=u_2$ on the central
+fibre of $Q$ and both take values in the central fibre of $F$, so that fibre lies in $G$.  Since
+$F$ is proper, there is a neighbourhood $V'\ni c$ with $\pi_Q^{-1}V'\subseteq G$ (tube lemma).
+For $a\in V'\cap U_b$ the fibre conditions give isomorphisms
+$\iota_j:Q_a\cong F_{f_j a}$ with $u_j=\iota_j$ on $Q_a$; rigidity applied to
+$\iota_2\circ\iota_1^{-1}$ yields $f_1a=f_2a$ and $u_1=u_2$ on $Q_a$.
+
+\textbf{Assumptions.} Exactly those of the locked target (\texttt{stableRange g n}, a nodal
+central fibre, \texttt{KSInjective}); the nodality hypothesis is not used by the argument.  No
+new axioms.
