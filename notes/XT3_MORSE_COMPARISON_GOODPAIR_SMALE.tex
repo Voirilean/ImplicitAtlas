@@ -1,0 +1,46 @@
+\section*{XT3\_MORSE\_COMPARISON\_GOODPAIR\_SMALE: a Morse--Smale pair by perturbing \(J\)}
+
+\textbf{Statement.} \texttt{verify\_XT3\_MORSE\_COMPARISON\_GOODPAIR\_SMALE}, proved by
+\texttt{ImplicitAtlas.Impl.Full.MC.SmaleTransversality.proved}. Let \((X,\omega)\) be a closed
+symplectic manifold, \(J_0\) a compatible almost complex structure and \(f\) a Morse function
+with distinct critical values. Then there are a compatible \(J\) and a gradient flow \(F\) of
+\((J,f)\) which is Morse--Smale. The function \(f\) is not changed. This is the existence input
+for Pardon, \S10.5 (before Lemma 10.5.4), where it is quoted as classical; the argument below is
+Smale's perturbation method, carried out inside the space of compatible structures.
+
+\textbf{1. Symplectic shear} (\texttt{Shear.lean}). Given a smooth field \(Y\) with
+\(df(Y)=0\) vanishing on a neighbourhood \(U\) of the critical set, put \(a=X_f\),
+\(N=\omega(a,Ja)\), \(Bv=\frac{\omega(a,v)}{N}Y+\bigl(\frac{\omega(Y,v)}{N}
+-\frac{\omega(Y,Ja)}{N^2}\omega(a,v)\bigr)a\). Then \(B^2=0\), \(1+B\) is symplectic and
+\(J'=(1+B)J(1-B)\) is compatible with \(\nabla_{J'}f=\nabla_Jf+Y\) and \(J'=J\) where \(Y=0\).
+
+\textbf{2. Flows and fields} (\texttt{Flow.lean}, \texttt{Fields.lean}). Smooth complete flows on
+the closed manifold, comparison of flows which have the same generator on an open set,
+reparametrisation of trajectories by the level of \(f\), invariance of the decaying directions,
+and finitely many smooth fields spanning every tangent space together with the composition of
+their flows with parameter \(t\in\mathbb R^m\).
+
+\textbf{3. The perturbed flow} (\texttt{Perturb.lean}, \texttt{Transport.lean}). Fix a level
+\(c\) such that \((c,c+4\varepsilon]\) contains no critical value. In the band the normalised
+gradient identifies the levels, and a level preserving isotopy \(\Theta_t\) built from the
+fields of step 2, switched on by a cut-off, gives a holonomy change \(\Psi_t\). The generator of
+the resulting family of trajectories is \(\nabla f/|\nabla f|^2\) plus a field tangent to the
+levels; multiplying by \(|\nabla f|^2\) and applying step 1 gives \((J_t,F_t)\) with
+\(J_t=J\) outside the band. At level \(c+3\varepsilon\) one has
+\(x\in W^u_{F}(p)\iff\Psi_t x\in W^u_{F_t}(p)\), and \(d\Psi_t\) maps decaying directions at
+\(-\infty\) to decaying directions of \(F_t\). For small \(t\) the maps \(t\mapsto\Psi_t x\) are
+submersions onto the levels.
+
+\textbf{4. Choosing \(t\)} (\texttt{Sard.lean}). In finitely many charts consider
+\((a,b,t)\mapsto\Psi_t\iota_p(a)-\iota_q(b)\), where \(\iota_p,\iota_q\) are the leaf charts
+given by the stable manifold theorem. It is a submersion at its zeros: variations of \(t\) fill
+\(\ker df\) and the gradient direction lies in the image of \(d\iota_q\). The parametric Sard
+theorem (\texttt{VFC.volume\_bad\_section\_parameters\_eq\_zero}) gives a small \(t\) for which
+\(d\Psi_t(T W^u(p))+TW^s(q)=TX\) at every intersection, simultaneously for all \(q\).
+
+\textbf{5. Induction} (\texttt{Proof.lean}). Critical points \(p\) are treated in order of
+decreasing \(f(p)\), with \(c=f(p)\) in step 3. Orbits from an already treated point stay above
+the band, so their transversality is unchanged. For the new point \(p\): if \(f(q)\le f(p)\)
+the orbit is constant and transversality is the splitting of the Hessian into negative and
+positive eigendirections; otherwise the orbit crosses level \(c+3\varepsilon\), where step 4
+applies, and transversality is transported along the flow.
