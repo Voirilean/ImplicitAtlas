@@ -526,6 +526,9 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Re
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Regularity.Proof
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.SemiFredholm.Proof
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Stability.Proof
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Embed
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Jet
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Mult.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCSheaf.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass

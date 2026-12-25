@@ -1,0 +1,25 @@
+\section*{XT3\_FA\_SECEXP\_COMP：$W^{k,p}$ 中的局部复合估计（$kp>2$，全部 $1<p<\infty$）}
+
+\textbf{结论.}
+设 $V\Subset U\subset\mathbb R^2$ 为开集，$\Phi$ 在开集 $\Omega\subset\mathbb R^2\times\mathbb R^\kappa$ 上对每个
+$r$ 都是 $C^r$，$Q\subset\Omega$ 紧，$1<p<\infty$ 且 $kp>2$。对任意 $M$ 存在常数 $C$，使得凡在 $U$
+上连续、图像落在 $Q$、各分量 $W^{k,p}(U)$ 范数不超过 $M$ 的 $z$，都有
+$\Phi(\cdot,z)\in W^{k,p}(V)$ 且范数不超过 $C$。Lean 声明为
+\texttt{comp\_bound}。
+
+\textbf{证明结构.}
+\begin{enumerate}
+\item \texttt{cutoff}：用光滑截断把 $\Phi$ 换成紧支光滑的 $\Phi'$，在 $Q$ 上与 $\Phi$ 相等；
+于是各阶导数全局有界（\texttt{derivative\_bound}）。
+\item \texttt{Embed.lean}：$W^{k,p}$ 弱导数 $\partial^\beta z$ 在相对紧开集上的 $L^q$ 界，$q$ 可取到
+Sobolev 嵌入允许的范围（含 $q=\infty$）。
+\item \texttt{Jet.lean}：链式法则的点态界。$\partial^\alpha(\Phi'\circ(\mathrm{id},z))$ 由有限个
+$\prod_i |\partial^{\beta_i} z_{j_i}|$ 控制，指标来自有序有限划分。
+\item \texttt{term\_bound}：Hölder 指数分配给出每一项关于磨光半径一致的 $L^p$ 界。
+\item \texttt{comp\_bound}：对 $z$ 做 Friedrichs 磨光，取公共的 a.e. 收敛子列；一致 $L^p$ 界加
+a.e. 收敛经 Vitali 定理（\texttt{tendsto\_integral\_mul}）保证可在弱导数定义式中取极限，
+Fatou 给出极限的范数界。由此不需要弱紧性，也不需要链式法则的弱形式。
+\end{enumerate}
+
+\textbf{假设说明.} $z$ 在 $U$ 上的连续性只来自锁定目标的前提，证明中仅用到
+$(x,z(x))\in Q$ 与弱导数 jet 的 $(0,0)$ 分量 a.e. 等于 $z$。没有附加任何额外假设。
