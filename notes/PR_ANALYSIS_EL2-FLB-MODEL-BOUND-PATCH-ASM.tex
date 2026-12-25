@@ -1,0 +1,15 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLB-MODEL-BOUND-PATCH-ASM: the patch bound}
+
+\textbf{Statement} (\texttt{patchBoundLocal}). For every patch $P$ there is $C\ge0$ with
+$\|f\|_{W^{m,2}(P)}\le C\,\|f\|_{\mathrm{along}}$ for all periodic local $W^{m,2}$ sections $f$
+with weighted tails.
+
+\textbf{Proof.} For $y\in\overline{P}$ take a ball and a constant from \texttt{coreLocalBound}
+when $|y_1|\le\mathrm{cut}$ and from \texttt{tailLocalBound} otherwise. By compactness of
+$\overline{P}$ finitely many balls $B(y_j,r_j)$ cover it; the open sets $P\cap B(y_j,r_j)$ cover
+$P$. Apply \texttt{finiteCoverNorm} to the coordinate expression of $f$ and add the constants,
+$C=\sum_j C_j$, which does not depend on $f$. An empty closure gives the empty sum.
+\end{document}
