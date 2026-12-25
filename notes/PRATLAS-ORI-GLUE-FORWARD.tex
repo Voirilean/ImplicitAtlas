@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRATLAS-ORI-GLUE-FORWARD: Forward direction of \texttt{SheafIdentification}}
+
+\textbf{Reference.} Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6: Definition~4.1.3 (virtual orientation sheaf $o_{X,A}$ and $\Gamma_I$-equivariant isomorphisms $\psi_{\emptyset I}^* o_{X,A} \cong o_{X_I^{\mathrm{reg}}} \otimes o_{E_I}^\vee$ over $(s_I|_{X_I^{\mathrm{reg}}})^{-1}(0)$), \S A.3.2--A.3.3 (inverse image sheaves and $K$-sheaves), and Lemmas~A.6.3--A.6.4 (relief cycles and orientation sheaves).
+
+\textbf{Formal Statement.} In \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.Forward.Basic} (locked target \texttt{Targets.PRATLAS-ORI-GLUE-FORWARD}, \texttt{verify\_pratlas\_ori\_glue\_forward}), theorem \texttt{gluedForward} proves that for any chart index $I$, any open subset $S \subseteq \mathrm{RegularZero}(A,I)$, and any pulled-back section $s : \forall z \in S,\ (\mathrm{gluedSystem}).\mathrm{fiber}(z.\mathrm{base})$ satisfying \texttt{IsPulledBackSection}, the stalkwise image
+\[
+  z \longmapsto \mathrm{gluedE}_I(z.\mathrm{base}, z.\mathrm{chart}, z.\mathrm{foot})(s(z))
+\]
+satisfies \texttt{IsRegularSection} on $S$: every $z_0 \in S$ admits a compact neighbourhood $K \subseteq X_I^{\mathrm{reg}}$ with $z_0.\mathrm{chart} \in \mathrm{int}(K)$ such that every $w \in o_{E_I}$ is represented on $S \cap \mathrm{pr}_2^{-1}(K)$ by a single \texttt{ReliefCycle} on $K$.
+
+\textbf{Key Lemmas and Proof Outline.}
+\begin{enumerate}
+  \item \texttt{exists\_compact\_nhd\_subset}: Using \texttt{LineRank.projection} (interior or half-space manifold charts on $X_I^{\mathrm{reg}}$) and \texttt{Glue.Frame.compact\_nhd\_of\_chart}, every point $y$ in an open subset $U \subseteq X_I^{\mathrm{reg}}$ has a compact neighbourhood $K \in \mathrm{KSet}(X_I^{\mathrm{reg}})$ with $y \in \mathrm{int}(K)$ and $K \subseteq U$.
+  \item \texttt{exists\_open\_preimage\_chart}: Using \texttt{RegularZero.graphHomeomorph}, which identifies $\mathrm{RegularZero}(A,I)$ homeomorphically with the subspace $\{y \in s_I^{-1}(0) \mid y \in X_I^{\mathrm{reg}}\} \subseteq X_I$, every open subset $W' \subseteq \mathrm{RegularZero}(A,I)$ is the preimage under $\mathrm{pr}_2 : z \mapsto z.\mathrm{chart}$ of an open subset $U \subseteq X_I^{\mathrm{reg}}$.
+  \item \texttt{gluedForward}: Given $z_0 \in S$, \texttt{IsPulledBackSection} provides an open neighbourhood $W \subseteq S$ of $z_0$, an open $V \subseteq X$ containing $\mathrm{pr}_1(W)$, and a compatible family $a \in (\mathrm{gluedOpen}).\mathrm{obj}(V)$ whose germs agree with $s$ on $W$. By definition of \texttt{compatibleFamilies}, the $I$-chart component \texttt{chartFamily} of $a$ is already a regular section over $\mathrm{overSet}(A,I,V)$, yielding a compact neighbourhood $K_0$ of $z_0.\mathrm{chart}$ and representing relief cycles $c_0(w)$ on $K_0$. Because $S$ is open in $\mathrm{RegularZero}(A,I)$, the image $W'$ of $W$ is open in $\mathrm{RegularZero}(A,I)$, hence equals $\mathrm{pr}_2^{-1}(U)$ for some open $U \subseteq X_I^{\mathrm{reg}}$ containing $z_0.\mathrm{chart}$. Applying \texttt{exists\_compact\_nhd\_subset} to the open neighbourhood $U \cap \mathrm{int}(K_0)$ produces $K \subseteq K_0 \cap U$ with $z_0.\mathrm{chart} \in \mathrm{int}(K)$. For every $w \in o_{E_I}$, restricting $c_0(w)$ via \texttt{reliefRestrict} represents \texttt{chartFamily} on $K$ (\texttt{represents\_restrict}); for any $z \in S$ with $z.\mathrm{chart} \in K$, membership in $U$ forces $z \in W$, where \texttt{gluedE\_germ} identifies $\mathrm{gluedE}(s(z))$ with the $I$-chart component of $a$.
+\end{enumerate}
+\end{document}
