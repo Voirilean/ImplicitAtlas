@@ -123,6 +123,7 @@ import ImplicitAtlas.Impl.Full.DR.CompactDual.RelativeDuality
 import ImplicitAtlas.Impl.Full.DR.CompactDual.Resolution
 import ImplicitAtlas.Impl.Full.DR.CompactDual.RoofAssembly
 import ImplicitAtlas.Impl.Full.DR.CompactDual.RoofSquare
+import ImplicitAtlas.Impl.Full.DR.CompactDuality.Proof
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Basic
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Classes
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Evaluation

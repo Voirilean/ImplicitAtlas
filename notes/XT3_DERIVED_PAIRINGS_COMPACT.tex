@@ -1,0 +1,24 @@
+\section*{XT3\_DERIVED\_PAIRINGS\_COMPACT：紧空间对上的比较屋顶（Pardon Lemma A.9.12，pp.133--135）}
+
+目标：对任意交换环 $R$、紧 Hausdorff 空间 $X$、$X$ 上的有限紧支撑层 $F$、模 $M$
+和闭对 $p=(Y,\dots)$，证明 \texttt{DR.compactDuality p M}。Lean 实现位于
+\texttt{ImplicitAtlas/Impl/Full/DR/CompactDuality/Proof.lean}，结论是
+\texttt{ImplicitAtlas.Full.DR.CompactDuality.proved}。
+
+\subsection*{组装方式}
+论文的各步已在前置卡中分别证明，本卡只做组装：
+\begin{enumerate}
+\item \texttt{CompactDual.RoofSquare.proved}：在 $\mathrm{Hom}(F,M)$ 上取适配分割
+$A$、$B$ 与局部提升 $L$（满足 \texttt{traceOnGerms}），用映射柱给出限制态射
+$\mathrm{res}$ 的严格 K-投射提升 $P$，并给出公共屋顶
+$(V,U,k,l,r,a,b)$；其中四条腿和两个诱导的锥态射都是拟同构。
+\item \texttt{DualTriangle.proved}：对 $P.\mathrm{lift}$ 给出锥同构
+$t\colon \mathrm{Cone}(\mathrm{dual}(P.\mathrm{lift}))\cong\mathrm{dualCone}$
+和 $e\colon\mathrm{dualCone}\cong\mathrm{Hom}(\mathrm{fib},M)$，并满足
+\texttt{identifiesCone} 与 \texttt{coneComparison}。
+\item \texttt{CompactDual.RoofAssembly.proved}：由屋顶和同构 $t\circ e$ 得到
+\texttt{triangleRoof}，即同调比较以及它与正合三角形的相容性。
+\end{enumerate}
+
+\subsection*{说明}
+除 $p.Y$ 闭（从而紧）之外没有新增任何假设；所有对象与论文引理中的一样是存在量词给出的。
