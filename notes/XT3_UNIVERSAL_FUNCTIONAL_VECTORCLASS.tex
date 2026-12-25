@@ -1,0 +1,25 @@
+\section*{XT3\_UNIVERSAL\_FUNCTIONAL\_VECTORCLASS}
+Pardon, arXiv:1309.2370v6, Definition 4.2.4. Proves \texttt{VA.VectorClassStatement} for all labels.
+
+Let $n=\dim E_I$, $T=H_n(E,E\setminus 0;R)$ and $\Gamma=\Gamma_I$; $|\Gamma|$ is invertible in $R$.
+
+\textbf{Local homology.} $T$ is free of rank one (\texttt{GA.Impl.LineRank.obs\_rank}).
+$H_m(E,E\setminus 0;R)=0$ for $m\neq n$: cover $E\setminus 0$ by the $n+1$ convex open sets
+``the $i$-th barycentric coordinate of $x+p_0$ is smaller than that of the barycentre $p_0$''.
+By induction on the number of sets, the union of $k+2$ convex open sets with empty total
+intersection (and with a point in all but the $j$-th, for each $j$) has vanishing reduced homology
+in every degree $\neq k$: split off the last set; the rest is star-shaped, and the intersection is
+again such a family with one set fewer, so Mayer--Vietoris through small simplices applies.
+The long exact sequence of the pair is done on chains.
+
+\textbf{Invariants.} Write $u$ for a basis of $T$ and $\varphi$ for the dual basis; every twisted
+chain is $y\otimes\varphi$ with $y$ its contraction against $u$. If $y=\partial b$, then the
+average of $b\otimes\varphi$ is an invariant chain with boundary $y\otimes\varphi$. Hence the
+invariant homology vanishes for $m\neq n$, and in degree $n$ evaluation at $u$ is injective.
+For a cycle $c_0$ representing $u$, the average $w$ of $c_0\otimes\varphi$ satisfies
+$\mathrm{ev}_v[w]=|\Gamma|^{-1}\sum_g \varphi(g^{-1}v)\,g u = v$, because
+$\varphi(g^{-1}v)\,gu=g\bigl(\varphi(g^{-1}v)u\bigr)=v$. So $[w]$ is the fundamental class,
+every invariant class is $\varphi(\mathrm{ev}_u x)\,[w]$, and $r\mapsto r[w]$ is bijective.
+
+Lean: \texttt{XP.Completion.UniversalFunctional.vectorClass};
+\texttt{VectorClassImpl.local\_vanish}, \texttt{cover\_acyclic}, \texttt{fixed\_vanish}.
