@@ -322,6 +322,7 @@ import ImplicitAtlas.Impl.Full.HA.AroundKernel.Main
 import ImplicitAtlas.Impl.Full.HA.CechEmptyNormalizationRegression
 import ImplicitAtlas.Impl.Full.HA.CompactCechComparison.Functoriality
 import ImplicitAtlas.Impl.Full.HA.CrossAssoc.EZ.Basic
+import ImplicitAtlas.Impl.Full.HA.CrossAssoc.Model.Basic
 import ImplicitAtlas.Impl.Full.HA.CrossAssoc.RawBoundary
 import ImplicitAtlas.Impl.Full.HA.CrossAssoc.RawBoundaryRegression
 import ImplicitAtlas.Impl.Full.HA.ExtensionCounit.Main
