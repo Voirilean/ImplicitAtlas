@@ -49,7 +49,9 @@ Session `41d7b5e3-3e05-49aa-86db-16cd4579cd9d`, card
 * `vl.sh check --kind SOURCE` PASSED (2372 Lean files).
 * `vl.sh check --kind LEAN --path src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DiagramGluing/KSheaf/LocalCompactRegression.lean`
   **PASSED** (job `2b5dc60f-9a54-4c3c-a30f-1731ea0197ca`, finished 12:37:46 UTC).
-  The other five changed files were already built successfully by the earlier LEAN jobs
+* `vl.sh check --kind LEAN --path src/Targets/PR_HA_HOCOLIM_KSHEAF.lean`
+  **PASSED** (job `1567095c-0bbf-430b-b0ac-ea2792e917ac`, finished 13:41:19 UTC).
+  The other changed files were already built successfully by the earlier LEAN jobs
   (`✔ Built ImplicitAtlas.Specs.Full.HA.IntervalTotalization`,
   `✔ Built ImplicitAtlas.Impl.Full.HA.IntervalTotalization.Basic`,
   `✔ Built ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DiagramGluing.KSheaf.Proof`).
