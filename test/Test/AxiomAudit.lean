@@ -1065,6 +1065,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_PURE_COMPARISON_PURITY_LOCAL"] },
     { module := voirileanMkName ["Targets", "XT3_PURE_COMPARISON_PURITY_MV"] },
     { module := voirileanMkName ["Targets", "XT3_PURE_COMPARISON_SHEAF"] },
+    { module := voirileanMkName ["Targets", "XT3_TWO_CHART"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_SHEAF"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_STALKS"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_VANISH"] },

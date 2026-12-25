@@ -586,6 +586,9 @@ import ImplicitAtlas.Impl.Full.XP.Completion.PairStalks.Topology
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Homotopy
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Supported
+import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Comparison
+import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Orientation
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass.Acyclic
 import ImplicitAtlas.Impl.Full.XP.GeneralComparison.Basic
