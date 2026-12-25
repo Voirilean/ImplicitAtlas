@@ -1,0 +1,58 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{Point values of Sobolev sections on the compact normalization}
+Reference: J.~Pardon, arXiv:1309.2370v6, (B.1.6), Appendix B.4 (pp.~142--143), C.1.6.
+
+Throughout, $\{\varphi_a\}$ is a finite atlas of the compact normalization with relatively
+compact open cores covering it, smooth coordinate changes and a smooth frame cocycle
+$g_{ab}$, and $kp>2$ with $1<p<\infty$. A \emph{point value} of a section $s$ at $z$ in the
+chart $a$ is the value at $\varphi_a(z)$ of a continuous function equal to $s_a$ almost
+everywhere near $\varphi_a(z)$; it is unique because Lebesgue measure has full support.
+
+\begin{lemma}[frame compatibility]
+If $v$ is a point value of $s$ at $z$ in the chart $a$ and $z$ lies in the chart $b$, then
+$g_{ab}(z)v$ is a point value of $s$ at $z$ in the chart $b$.
+\end{lemma}
+\begin{proof}
+Let $F$ be the continuous witness on $V$ and $\phi=\varphi_a\circ\varphi_b^{-1}$. On the open
+set $W=\{w\in\varphi_b(U_a\cap U_b):\phi(w)\in V\}$ put
+$G(w)=g_{ab}(\varphi_b^{-1}w)F(\phi w)$, a continuous function. Compatibility of the local
+expressions gives $s_b=g_{ab}\,(s_a\circ\phi)$ a.e.\ on $W$. The set where $s_a\neq F$ is null,
+and its preimage under $\phi$ is its image under the smooth map $\phi^{-1}$, hence null.
+So $s_b=G$ a.e.\ on $W$.
+\end{proof}
+
+\begin{lemma}[bounded evaluation]
+For every chart $a$ and every $z$ in it there is $K$ such that every
+$s\in W^{k,p}$ has a point value $v$ at $z$ with $|v|\le K\,\|s\|_{k,p}$.
+\end{lemma}
+\begin{proof}
+Choose a chart $c$ with $x=\varphi_c(z)$ in its core $\Omega_c$ and a disc $B$ about $x$
+with $\overline B\subset\Omega_c$. The embedding $W^{k,p}(\Omega_c)\hookrightarrow C^0$ gives
+a continuous representative $F$ of $s_c|_{\Omega_c}$, and the interior estimate gives
+$|F(x)|\le C\|s_c\|_{W^{k,p}(\Omega_c)}\le C\|s\|_{k,p}$ with $C$ independent of $s$.
+Now apply frame compatibility with the matrix $g_{ca}(z)$.
+\end{proof}
+
+\begin{theorem}
+The quotient of $W^{k,p}$ sections by almost-everywhere equality carries a Banach structure
+realizing $\|\cdot\|_{k,p}$; point values exist, are unique, depend only on the a.e.\ class,
+transform by the cocycle, and for every such Banach structure the evaluation at $z$ is the
+unique continuous linear map on the quotient computing them. Consequently node matching
+is a condition on the quotient.
+\end{theorem}
+\begin{proof}
+The Banach structure is the one of the preceding card (completeness of the sections). The
+two lemmas give existence, compatibility and the norm bound; uniqueness of point values
+shows that evaluation on chosen representatives is linear and independent of the choice.
+The remaining assertions are the reductions proved in the specification.
+\end{proof}
+
+\paragraph{Lean.} \texttt{sectionPointAnalysis} in
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionPoint},
+with \texttt{pointValue\_change} (first lemma), \texttt{exists\_bounded\_value} (second lemma)
+and \texttt{allSectionEvaluations}.
+\end{document}
