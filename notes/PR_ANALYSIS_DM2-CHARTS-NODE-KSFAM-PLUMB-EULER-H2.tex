@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\newtheorem{theorem}{定理}
+\title{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2：Riemann 曲面的 $H_2$ 维数}
+\date{}
+\begin{document}
+\maketitle
+
+参考：Hatcher, \emph{Algebraic Topology}，定理 3.26 与命题 3.29。
+
+\begin{theorem}
+设 $M$ 是 Hausdorff、第二可数的一维复流形，只有有限多个连通分支。则 $H_2(M;\mathbb Q)$
+有限维，维数等于紧连通分支的个数。
+\end{theorem}
+
+声明：\texttt{ImplicitAtlas.Impl.Homology.SurfaceTop.surface\_H2}
+（\texttt{SurfaceTop/Basic.lean}）。
+
+\section*{证明结构}
+\begin{enumerate}
+\item 连通分支有限，故每个分支既开又闭；不交并分解给出
+$\bigoplus_c H_2(C_c)\cong H_2(M)$（\texttt{MayerVietoris.disjoint\_bijective}，见
+\texttt{surface\_H2\_of\_connected}）。
+\item 连通紧曲面：取相容定向的基本类 $z$，它非零且生成 $H_2$，故 $H_2\cong\mathbb Q$
+（\texttt{connected\_compact\_surface\_H2}）。
+\item 连通非紧曲面：任一 $2$ 闭链支在紧集内，与定向刚性比较后为零，故 $H_2=0$
+（\texttt{connected\_noncompact\_surface\_H2}）。
+\end{enumerate}
+对各分支的维数求和即得结论。前提与锁定目标完全一致，没有增加紧性或连通性假设。
+\end{document}
