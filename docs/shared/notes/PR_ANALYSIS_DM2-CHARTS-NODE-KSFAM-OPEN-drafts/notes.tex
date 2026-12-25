@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\MI}{\mathbf{I}}
+\newcommand{\KS}{\mathrm{KS}}
+\newcommand{\Lift}{\mathrm{IsLift}}
+\newcommand{\LiftVec}{\mathrm{LiftVec}}
+
+\title{Notes for \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-OPEN}\\
+(openness of Kodaira--Spencer injectivity at a nodal fibre)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Corresponding declarations}
+
+\begin{itemize}
+\item Locked target: \texttt{verify\_ksfam\_open} in
+  \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-OPEN.lean} (read-only).
+\item Proof module (this card):
+  \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.\\
+  Charts.Node.KSFamily.Openness.Basic}, theorem
+  \texttt{ksInjectiveOpen\_nodal} in the namespace
+  \texttt{\ldots Charts.Node.KSFamily} (the module is
+  \texttt{Charts/Node/KSFamily/Openness/Basic.lean}).  Its statement is the target
+  statement verbatim, with the node-chart hypothesis and the injectivity at the centre
+  as explicit arguments.
+\item Reused sibling results:
+  \begin{itemize}
+  \item \texttt{\ldots Charts.Node.KSFamily.Openness.Limit.exists\_nonzero\_lift\_of\_tendsto}
+    (\texttt{Openness/Limit/Basic.lean}, the sink of the completed child card
+    \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-OPEN-LIMIT});
+  \item \texttt{\ldots Charts.Node.KSFamily.Openness.Rigid.zero\_vertical\_lift\_nodal}
+    (\texttt{Openness/Rigid/Basic.lean}, the sink of the completed child card
+    \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-OPEN-RIGID});
+  \item the construction of the finite node cover
+    \texttt{\ldots Openness.Limit.exists\_node\_cover} and the normalisation of lifts
+    \texttt{\ldots Openness.Limit.normalize\_lifts}, which are internal to the
+    \texttt{LIMIT} module.
+  \end{itemize}
+\item Specifications: \texttt{ImplicitAtlas.Full.DM.KSInjective}
+  (\texttt{Specs/Full/DM/CurveFamilyData.lean}) with the lift data
+  \texttt{LiftVec} and \texttt{IsLift}
+  (\texttt{\ldots Charts.Smooth.KSFamily.Openness.Regular}, reused for nodal fibres)
+  and the equivalence \texttt{ksInjective\_iff}.  Throughout, the family is a
+  \texttt{CurveFamilyData g n} over the complex models
+  $\MI(\C,\mathrm{BaseModel}\,g\,n)$ and $\MI(\C,\mathrm{TotalModel}\,g\,n)$;
+  $g,n$ range over $\N$ in the stable range $2g-2+n>0$.
+\end{itemize}
+
+\section{Literature}
+
+Deligne--Mumford \cite{DM69}, \S1, Lemma 1.4 and Proposition 1.5: the local deformation
+theory of stable nodal curves, the node smoothing $xy=t$ and the openness of the
+regular locus.  Pardon \cite{Pardon}, Appendix B.1, (B.1.3) and Theorem B.1.1(i): the
+universal family over $\mathcal M_{g,n+\ell}$, its normalisation $\tilde C\to C$
+identifying pairs over nodes, and openness of the regular locus
+$M(X)^{\mathrm{reg}}$.  Gupta \cite{Gupta}, \S2: the local plumbing model $xy=t$ and
+smoothing of nodes.  Arbarello--Cornalba--Griffiths, \emph{Geometry of Algebraic
+Curves II}, Ch.~XI, for the deformation theory of nodal curves.
+
+The present card is the nodal counterpart of the completed smooth-family card
+\texttt{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-KSFAM-OPEN}.  Its proof is the
+contrapositive openness argument: a failure of injectivity along a sequence tending
+to $b$ produces, by \texttt{LIMIT}, a nonzero lift over $b$; injectivity at $b$ kills
+the base vector and \texttt{RIGID} kills the vertical lift, a contradiction.
+
+\section{Proof and assembly}
+
+Write $\pi=F.F.\mathrm{proj}$, and let $H_{\mathrm{node}}(F,b)$ be the hypothesis
+that every point of the central fibre outside the smooth locus has a holomorphic
+node chart in which $\pi$ reads $(x,y,s)\mapsto(xy,s)$.
+
+\begin{theorem}[\texttt{ksInjectiveOpen\_nodal}]
+Let $2g-2+n>0$, let $F$ be a family of stable marked nodal curves of type $(g,n)$,
+let $b:F.B$, assume $H_{\mathrm{node}}(F,b)$ and assume that the Kodaira--Spencer map
+at $b$ is injective.  Then there is an open neighbourhood $U$ of $b$ in $F.B$ such
+that $\KS$ is injective at every $x\in U$.
+\end{theorem}
+
+\begin{proof}
+Assume for contradiction that every neighbourhood of $b$ contains points where
+injectivity fails.  We proceed in five steps.
+
+\begin{enumerate}
+\item \emph{Node cover.}  By \texttt{exists\_node\_cover} the hypothesis
+  $H_{\mathrm{node}}(F,b)$, together with compactness of the central fibre and the
+  inverse function theorem at the smooth points, gives a \texttt{NodeCover} $D$:
+  an open neighbourhood $D.U\ni b$ and a finite cover by product charts and node
+  charts, with a uniform margin adapted to $b$.
+
+\item \emph{A bad sequence.}  The set
+  $S=\{x\in D.U:\neg\,\KS(F,x)\}$ has $b$ in its closure.  Since $F.B$ is charted
+  over the finite-dimensional complex vector space
+  $\mathrm{BaseModel}\,g\,n$, the neighbourhood filter at $b$ is countably
+  generated; choosing a sequence from the punctured neighbourhood filter of
+  $\overline S$ gives $a:\N\to F.B$ with $a_k\in S$ for all $k$ and $a_k\to b$.
+
+\item \emph{Normalised lifts.}  For each $k$, the failure of injectivity at $a_k$
+  is equivalent by \texttt{ksInjective\_iff} to the existence of a base vector
+  $v_k\neq0$ and a lift $\xi_k\in\LiftVec\,F\,(a_k)$ with
+  $\Lift(F,a_k,v_k,\xi_k)$.  The normalisation theorem
+  \texttt{normalize\_lifts} rescales $(v_k,\xi_k)$ by scalars so that all chart
+  coefficients of $\xi_k$ are bounded by a constant $M$ on the compact parts of
+  the cover (\texttt{NodeCover.Bound}) and some coefficient has size exactly $1$
+  (\texttt{NodeCover.UnitWitness}).
+
+\item \emph{Montel limit.}  The limit theorem
+  \texttt{Limit.exists\_nonzero\_lift\_of\_tendsto} (equivalently, the bounded
+  coefficient compactness \texttt{limit\_lifts} across the finitely many product
+  and node charts, with the neck bound from the plumbing relation $y\,\alpha+
+  y\,\beta=v_0$ and the maximum principle) produces a lift datum
+  $(w,\eta)$ over $b$ with $\eta\not\equiv0$: there is $z$ in the normalised
+  central fibre with $\eta(z)\neq0$.
+
+\item \emph{Contradiction.}  Since $\KS$ is injective at $b$,
+  \texttt{ksInjective\_iff} applied to $\Lift(F,b,w,\eta)$ yields $w=0$.  Hence
+  $\eta$ is a genuine vertical lift of $0$: the projection of $\eta$ is zero, the
+  compatibility condition holds, and the mark values equal the derivative of the
+  mark sections at $0$, which is $0$ (using linearity of the derivative).  The
+  rigidity theorem \texttt{zero\_vertical\_lift\_nodal} for stable nodal fibres
+  (following \cite{DM69} \S1 and \cite{ACG} Ch.~XI) therefore gives $\eta\equiv0$,
+  contradicting $\eta(z)\neq0$.
+\end{enumerate}
+Thus injectivity holds on a neighbourhood of $b$.
+\end{proof}
+
+\paragraph{Assembly.}
+The module \texttt{Openness/Basic.lean} contains the proof directly: the node-chart
+hypothesis is consumed only by \texttt{exists\_node\_cover}, the limit step is the
+statement of the completed child card \texttt{OPEN-LIMIT}, and the rigidity step is
+the statement of the completed child card \texttt{OPEN-RIGID}.  No hypothesis is
+added to or dropped from the target; the target's nine chart-existence clauses are
+passed verbatim to the node-cover construction and to the nodal rigidity lemma.
+
+\begin{thebibliography}{9}
+\bibitem[DM69]{DM69} P.~Deligne, D.~Mumford, \emph{The irreducibility of the space of curves
+  of given genus}, Publ.\ Math.\ IH\'ES 36 (1969), 75--109, \S1, Lemma 1.4 and Prop.\ 1.5.
+\bibitem[Pardon]{Pardon} J.~Pardon, \emph{Implicit atlases and virtual fundamental cycles},
+  arXiv:1309.2370v6, Appendix B.1, (B.1.3) and Theorem B.1.1(i).
+\bibitem[Gupta]{Gupta} S.~Gupta, \emph{Teichm\"uller disks and plumbing}, arXiv:1311.4933,
+  \S2.
+\bibitem[ACG]{ACG} E.~Arbarello, M.~Cornalba, P.~A.~Griffiths, \emph{Geometry of Algebraic
+  Curves II}, Grundlehren der mathematischen Wissenschaften 268, Springer, Ch.~XI.
+\end{thebibliography}
+
+\end{document}
