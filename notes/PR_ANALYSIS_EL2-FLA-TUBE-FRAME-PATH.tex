@@ -1,0 +1,35 @@
+\section*{Smooth paths in the positive linear group (Pardon C.1.6, C.4.1)}
+The periodic frame construction needs a smooth path from the identity to every
+orientation-preserving real automorphism, constant outside the unit interval.
+The proof works in dimension zero as well.  We introduce the auxiliary
+predicate of a matrix-valued path with every entry smooth, the prescribed
+constant endpoints and determinant strictly positive at every real parameter.
+Pointwise multiplication preserves this predicate by the entrywise finite
+sum formula and multiplicativity of determinants.
+
+The smooth transition function \(\chi\) of mathlib lies in \([0,1]\) and is
+identically zero or one on the two complementary half-lines.  Every
+transvection \(I+cE_{ij}\), \(i\ne j\), has the path \(I+\chi(t)cE_{ij}\)
+of determinant one.  A diagonal matrix with positive entries \(d_i\)
+has the path with entries \(1-\chi(t)+\chi(t)d_i>0\).
+
+For any diagonal matrix of positive determinant, all entries are nonzero.
+If an entry is negative then another entry is negative: otherwise the
+product of all other entries would be positive and the determinant negative.
+Flip these two signs.  The pair flip \(\operatorname{diag}(-1,-1)\)
+on the two chosen coordinates (identity elsewhere) is the square of
+\((I+E_{ij})(I-E_{ji})(I+E_{ij})\); the equality is verified entrywise,
+and each transvection has determinant one.  Thus the flip preserves
+determinant and strictly reduces the finite count of negative entries.
+Strong induction gives the desired path for the whole diagonal matrix,
+using multiplication with the actual pair-flip path.
+
+Finally mathlib's diagonal-transvection induction decomposes any matrix
+as products of transvections and a diagonal matrix of the same determinant.
+Transport the given continuous linear equivalence to its actual standard
+matrix and each path matrix back to a linear equivalence using its nonzero
+determinant, then to a continuous linear equivalence by finite-dimensionality.
+Joint smoothness of evaluation on \(\mathbb R\times\mathbb R^n\) follows
+coordinatewise from finite sums of products of the smooth matrix entries and
+the coordinates of the input vector.  Both endpoints and the determinant
+condition are verified for these actual linear equivalences.
