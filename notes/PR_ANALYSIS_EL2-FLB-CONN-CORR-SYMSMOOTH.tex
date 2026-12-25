@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLB-CONN-CORR-SYMSMOOTH: smoothness of the corrected symbols}
+
+\begin{theorem}
+For a Floer cylinder input with Levi-Civita data, the corrected Christoffel symbols
+\[
+\widetilde A=\tfrac12\bigl(A-J\,(dJ+A\circ J)\bigr)
+\]
+are jointly smooth in the axial parameter and the point of every chart.
+\end{theorem}
+
+\paragraph{Source.} Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+C.13.2, p.~193.
+
+\begin{proof}
+$A$ is jointly smooth by the Levi-Civita data and $J$ by the previous card. The chart domain is
+open, so the joint derivative of $J$ is smooth there, and the spatial derivative $dJ$ is its
+composition with the inclusion of the second factor. Composition of continuous linear maps is
+continuous bilinear, hence $\widetilde A$ is smooth.
+\end{proof}
+
+\paragraph{Lean.} \texttt{corrected\_symbols\_smooth} in
+\texttt{Connection/Corrected/SymbolSmooth/Basic.lean}.
+\end{document}
