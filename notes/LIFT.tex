@@ -1,0 +1,77 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+
+\section*{LIFT: gluing a homogeneous nodal Cousin solution into a holomorphic lift}
+
+Lean file: \texttt{CousinLinear/Lift.lean}.  Targets: \texttt{verify\_lift},
+\texttt{verify\_lift\_base\_zero}.
+
+\subsection*{Statements and the origin of each hypothesis}
+\begin{theorem}
+Let $F$ be a \texttt{CurveFamilyData g n}, $b\in F.B$, $D$ a \texttt{NodalCover F b} (the datum of
+card DATUM: node coordinates $X_k,Y_k,\tau_k$, product charts $\psi_i$, marks, radius $r$), and
+$x=(v,w,u,u^y)$ a solution with \texttt{D.Adm x} (holomorphy and boundedness of the components and
+the normalisations $w_i(0)=0$ on marked charts, $u_k(0)=u^y_k(0)=0$) and \texttt{D.Hom x} (all
+right-hand sides vanish).  Then there is $\xi:C\to$ \texttt{TotalModel g n}, $C$ the normalisation
+of the central fibre with $\nu:C\to F.T$, such that: $z\mapsto(\nu z,\xi z)$ is holomorphic into the
+tangent bundle; $\xi z=\xi z'$ whenever $\nu z=\nu z'$; $d\pi(\xi)=v$; $\xi=d\,\mathrm{mark}_i(v)$ at
+the marked points; and $\xi=d\psi_i(z',b)(-w_i(z'),v)$ at $\nu z=\psi_i(z',b)$, $|z'|<r$.
+\end{theorem}
+The hypothesis \texttt{KSInjective F b} is listed in the target of \texttt{verify\_lift} but is not
+used for the construction; it is used only for the corollary $v=0$, which follows because $\xi$
+satisfies exactly the premises of \texttt{KSInjective} (Kodaira--Spencer completeness, linear part;
+Manetti, arXiv:0507286, Thm.~I.50).
+
+\subsection*{Proof}
+The value of $\xi$ is defined as a function of the point $y=\nu z\in F.T$, so the equality at the two
+preimages of a node holds by construction.
+
+\paragraph{Smooth points.}  Every smooth point of the central fibre is $\psi_i(z,b)$ with $|z|<r$
+(covering property of $D$).  Put $\xi=d\psi_i(z,b)(-w_i(z),v)$.  On an overlap, differentiating
+$\psi_i(z,s)=\psi_j(\varphi_j\psi_i(z,s),\pi\psi_i(z,s))$ gives
+$d\psi_i(z,b)(a,v)=d\psi_j(Gz,b)(G'(z)a+KS_{ij}(z)v,\,v)$ with $G=\varphi_j\psi_i(\cdot,b)$, and the
+homogeneous equation $KS_{ij}v+(\delta w)_{ij}=0$ says precisely that the two values agree
+(\texttt{tang\_overlap}, \texttt{liftAt\_glue}).  Since $\pi\psi_i(z,s)=s$, $d\pi(\xi)=v$
+(\texttt{proj\_tang}).
+
+\paragraph{Node coordinates of $\xi$.}  On a chart point lying in $O_k$ exactly one of $X_k,Y_k$ is
+non-zero (both vanish only at non-smooth points).  Say $X_k\ne0$, so $Y_k=0$.  The homogeneous
+equation $KS_x+\delta x=0$ reads $dX_k(\xi)=-u_k(X_k)$ (dividing by $X_b'\ne0$, card BRANCH).
+Differentiating $X_kY_k=\tau_k\circ\pi$ and using the homogeneous equation $d\tau_k(v)=0$ gives
+$X_k\,dY_k(\xi)=0$, so $dY_k(\xi)=0=-u^y_k(Y_k)$ since $u^y_k(0)=0$.  The case $Y_k\ne0$ is
+symmetric (\texttt{branch\_tang}).
+
+\paragraph{Immersion at a node.}  $(\pi,X_k,Y_k)$ is an immersion at the node $p_k$
+(\texttt{node\_immersion}).  The real plumbing chart at a node
+(\texttt{F.geom.nodes}; Deligne--Mumford 1969, \S1; Gupta, arXiv:1311.4933, \S2) gives
+$\dim_{\mathbb C}\ker d\pi(p_k)\le 2$.  The node has two preimages in $C$; near each of them one of
+$X_k\circ\nu$, $Y_k\circ\nu$ is a local coordinate and the other vanishes identically
+(\texttt{branch\_or}).  Both preimages cannot carry the same coordinate, by injectivity of
+$(\pi,X_k,Y_k)$.  Hence there are two vectors in $\ker d\pi$ on which $(dX_k,dY_k)$ takes values
+$(\ne0,0)$ and $(0,\ne0)$, so $(dX_k,dY_k):\ker d\pi\to\mathbb C^2$ is surjective and therefore
+injective.
+
+\paragraph{Holomorphic extension across a node.}  In a chart $\kappa$ of $F.T$ centred at $p_k$ let
+$\Phi=(\pi,X_k,Y_k)\circ\kappa^{-1}$, $w_0=\kappa(p_k)$, $L$ a left inverse of $d\Phi(w_0)$ and
+$M(w)=L\,d\Phi(w)$.  Then $M(w_0)=1$, so $M(w)$ is invertible nearby and
+\[
+  \tilde\xi(w)=M(w)^{-1}L\bigl(v,\,-u_k(X_k\kappa^{-1}w),\,-u^y_k(Y_k\kappa^{-1}w)\bigr)
+\]
+is holomorphic.  At smooth points of the central fibre near $p_k$ the previous paragraphs give
+$d\Phi(d\kappa\,\xi)=(v,-u_k,-u^y_k)$, hence $d\kappa\,\xi=\tilde\xi\circ\kappa$.  Set the value at
+$p_k$ to $d\kappa^{-1}\tilde\xi(w_0)$; its projection is $v$ (\texttt{node\_extension}).
+
+\paragraph{Holomorphy on $C$.}  Near a preimage of a smooth point, $\xi$ read in a chart is
+$z\mapsto d(\kappa\psi_i)(\varphi_i\nu z,b)\,(-w_i(\varphi_i\nu z),v)$, a composite of holomorphic
+maps.  Near a preimage of a node it is $\tilde\xi\circ\kappa\circ\nu$, using that the preimages of
+nodes are isolated (\texttt{good\_nhds}).  This is \texttt{liftVal\_contMDiff}.
+
+\paragraph{Marks.}  On the chart adapted to the $m$-th mark, $\psi_i(0,t)=\mathrm{mark}_m(t)$ and
+$w_i(0)=0$, so $\xi=d\psi_i(0,b)(0,v)=d\,\mathrm{mark}_m(b)\,v$ (\texttt{mark\_tang}).
+
+\subsection*{Corollary}
+\texttt{KSInjective F b} applied to $\xi$ gives $v=0$ (\texttt{base\_zero}).
+
+\end{document}
