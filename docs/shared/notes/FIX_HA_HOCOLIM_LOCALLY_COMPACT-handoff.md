@@ -55,6 +55,13 @@ Session `41d7b5e3-3e05-49aa-86db-16cd4579cd9d`, card
   `✔ Built ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DiagramGluing.KSheaf.Proof`).
 * Earlier probe `scratch/Probe.lean` confirmed the generic applications and the `PUnit` instances.
 
+## Full copies of all six changed files
+
+Saved in `docs/shared/notes/FIX_HA_HOCOLIM_LOCALLY_COMPACT-files/`:
+`IntervalTotalization.lean` (Specs), `IntervalTotalizationBasic.lean` (Impl Basic),
+`Target_PR_HA_HOCOLIM_KSHEAF.lean`, `Proof.lean`, `notes.tex`, and
+`docs/shared/notes/FIX_HA_HOCOLIM_LOCALLY_COMPACT-LocalCompactRegression.lean`.
+
 ## What is needed to finish
 
 Re-open / un-cancel `PR_HA_HOCOLIM_KSHEAF` (or retarget `FIX_HA_HOCOLIM_LOCALLY_COMPACT`),
