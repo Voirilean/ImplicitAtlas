@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{longtable}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newcommand{\HCech}{\check{H}}
+\newcommand{\pure}{\mathrm{pure}}
+\newcommand{\homK}{\mathrm{homK}}
+\newcommand{\trunc}{\tau_{\ge 0}}
+\newcommand{\Hzero}{H^0}
+\newcommand{\objiso}{\mathrm{objectwiseIso}}
+\newcommand{\stalkqiso}{\mathrm{stalkQuasiIso}}
+\newcommand{\lowervan}{\mathrm{lowerVanishing}}
+\newcommand{\emptydesc}{\mathrm{emptyDescent}}
+\newcommand{\mvdesc}{\mathrm{mvDescent}}
+\newcommand{\compactcont}{\mathrm{compactContinuity}}
+
+\title{Notes for \texttt{PR\_HA\_CECH\_R2\_PURE}\\[2mm]
+\large Pardon, Proposition A.5.4: \v{C}ech cohomology of a pure homotopy
+$K$-sheaf and of finitely many pure columns --- final assembly}
+\author{Voirilean card \texttt{PR\_HA\_CECH\_R2\_PURE}, session
+\texttt{79931d0c-c703-473d-89ba-2525c768dbda}}
+\date{2025-12-25}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope of this card and corresponding declarations}
+
+Reference: R.~Pardon, \emph{Implicit atlases and integral homotopy transfers}
+(\texttt{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt}),
+Appendix~A.5, in particular Definition~A.5.1, Lemma~A.5.3 and
+Proposition~A.5.4 with the diagram~(A.5.3) on pp.~124--125.
+
+\begin{itemize}
+\item \textbf{Target} (read-only): \texttt{src/Targets/PR\_HA\_CECH\_R2\_PURE.lean},
+  declaration \texttt{ImplicitAtlas.Full.XP.verify\_pr\_ha\_cech\_r2\_pure}.
+\item \textbf{Implementation}: \texttt{ImplicitAtlas.Full.XP.cech\_norm\_pure} in
+  \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/CechPurity/NormalizedPureComparison/Proof.lean}.
+  The target is discharged verbatim by \texttt{:= cech\_norm\_pure}.
+\item \textbf{Spec} (read-only): \texttt{CompactCech.PureComparisonStatement} and
+  \texttt{CompactCech.PureColumnsComparisonStatement} in
+  \texttt{src/ImplicitAtlas/Specs/Full/HA/CompactCechComparison.lean};
+  \texttt{pureK}, \texttt{homK}, \texttt{weakLower} in
+  \texttt{src/ImplicitAtlas/Specs/Full/HA/HomotopyDescent.lean}.
+\end{itemize}
+
+This card is the final assembly node of the A.5.4 dependency DAG
+(\texttt{PR\_HA\_CECH\_R2\_SELF}, \texttt{PR\_HA\_CECH\_R2\_QISO},
+\texttt{PR\_HA\_CECH\_R2\_STALK}, \texttt{PR\_HA\_CECH\_R2\_PURE-ASM}, all
+completed before this card). The assembly theorem \texttt{cech\_norm\_pure} was
+placed on the mainline inside this card's owned directory by the completed child
+card \texttt{PR\_HA\_CECH\_R2\_PURE-ASM}; consequently this card introduces
+\emph{no new Lean declaration} and changes no file under \texttt{Targets/}.
+Its deliverables are the present notes and the formal acceptance
+(\texttt{check --kind CHECK} and \texttt{finish}) of the target against the
+mainline. Nothing below weakens a hypothesis: every premise of
+Propositions~A.4.12, A.4.14 and A.4.18 is supplied explicitly.
+
+\section*{1. The statement, quantifier by quantifier}
+
+\begin{theorem}[Target \texttt{verify\_pr\_ha\_cech\_r2\_pure} $=$ Pardon, Proposition A.5.4]
+For every commutative ring $R$ and every compact Hausdorff space $X$,
+\[
+\texttt{PureComparisonStatement}\;R\;X
+\quad\wedge\quad
+\texttt{PureColumnsComparisonStatement}\;R\;X .
+\]
+Unfolded:
+\[
+\begin{aligned}
+\text{(A.5.1)}\quad &\forall F,\;\pure(F) \implies
+  \forall q\in\mathbb Z:\;
+  \HCech^{\,q}\text{-}\mathrm{aug},\ \mathrm{coef}(\trunc\!\to),\ \mathrm{coef}(\Hzero\to)
+  \text{ bijective in degree }q;\\[1mm]
+\text{(A.5.2)}\quad &\forall n,\;\forall A=[F_0\to F_1[-1]\to\cdots\to F_n[-n]],\;
+  \bigl(\forall p\le n,\;\pure(F_p)\bigr)\implies
+  \forall q:\;\text{the same three arrows for the total complex are bijective.}
+\end{aligned}
+\]
+
+\begin{longtable}{@{}p{0.30\textwidth}p{0.62\textwidth}@{}}
+\textbf{Quantifier / premise} & \textbf{Source in the paper and in the Spec}\\
+\hline
+$\forall R$ commutative ring & Standing convention of Pardon~A.4 (coefficients in an
+arbitrary commutative ring $R$); \texttt{[CommRing R]}.\\
+$X$ topological, \texttt{[CompactSpace X]} \texttt{[T2Space X]} & A.5.4 is stated for
+general $X$; following the proof of Lemma~A.5.3 (``by restricting to a compact
+subset it suffices to treat the case when the underlying space is compact''), the
+project fixes a compact Hausdorff $X$. Same hypotheses as
+\texttt{QuasiIsoInvarianceStatement}, \texttt{HomotopySheafSelfStatement},
+\texttt{StalkwiseInvarianceStatement} (A.4.12, A.4.14, A.4.18).\\
+$\forall F:\texttt{KComplex}\;R\;X$ & $F^\bullet$ a complex of $K$-presheaves
+(Definition~A.4.10).\\
+$\texttt{pureK}\;F$ & Definition~A.5.1:
+(i) $H^iF^\bullet_x=0$ for $i\ne0$ and all $x\in X$
+(\texttt{$\forall x\,i\ne0$, Subsingleton (homology of pointValue F x)}), and
+(ii) weak vanishing: for all $x$ there is an open $U\ni x$ and $N>-\infty$ with
+$H^iF^\bullet(K)=0$ for $K\subseteq U$, $i\le N$ (\texttt{weakLower});
+plus $F^\bullet$ a homotopy $K$-sheaf, Definition~A.2.5 (hShK~1--3):
+\texttt{homK F $=$ emptyDescent F $\wedge$ mvDescent F $\wedge$ compactContinuity F}.
+Remark~A.5.2 is respected: weak vanishing is kept as an independent hypothesis.\\
+$\forall q\in\mathbb Z$ & (A.5.3) is an isomorphism of graded groups; the Spec
+records bijectivity of each of the three arrows in every degree
+(\texttt{comparison F}).\\
+$\forall n$, $\forall A:\texttt{KColumns}\;R\;X$ & The finite complex of
+$K$-presheaves $[F^\bullet_0\to F^\bullet_{-1\,1}\to\cdots\to F^\bullet_{-n\,n}]$
+of (A.5.2); \texttt{A.total n} is its total complex.\\
+$\forall p\le n$, $\texttt{pureK}\;(\texttt{A.col}\;p)$ & ``each $F^\bullet_i$ is a
+pure homotopy $K$-sheaf''. No purity is assumed for $p>n$ (the columns do not
+exist there).\\
+three arrows of \texttt{comparisonCols} & (A.5.3): augmentation
+$H^\bullet[\mathrm{tot}](X)\to\HCech^\bullet(X;\mathrm{tot})$, truncation
+$\mathrm{tot}\to\trunc\mathrm{tot}$, degree-zero $\Hzero\mathrm{tot}\to\trunc\mathrm{tot}$;
+\texttt{colTruncArrow}, \texttt{colZeroArrow}.\\
+\hline
+\end{longtable}
+
+\section*{2. The three arrows of (A.5.3) and where each premise comes from}
+
+Fix $R$, $X$ as above and a pure homotopy $K$-sheaf $F$ with $\texttt{pureK}\;F$.
+The \textbf{truncation package} (Pardon, Lemma~A.5.3 on compact $X$; Lean:
+\texttt{pure\_truncation\_data}, \texttt{NormalizedPureComparison/Truncation/Proof.lean})
+provides, from $\texttt{pureK}\;F$ alone,
+\[
+\objiso(\trunc\!\to:\;F\to\trunc F),\qquad
+\stalkqiso(\Hzero\!\to:\;\Hzero F\to\trunc F),
+\]
+together with
+$\emptydesc\wedge\compactcont\wedge\lowervan$ for \emph{both} $\trunc F$ and
+$\Hzero F$. Here is where ``weak lower bound becomes strong through
+compactness'': $\texttt{weakLower}$ (a possibly different $N$ near each point) is
+turned into the uniform bound $\lowervan$ ($\exists N\;\forall K\;\forall i<N$)
+on the compact space $X$, exactly as in the proof of Lemma~A.5.3~(i); the
+statement $\Hzero F$ is a $K$-sheaf (Lemma~A.5.3~(ii)) is what makes
+$\emptydesc$, $\mvdesc$-type descent and $\compactcont$ available for $\Hzero F$.
+
+\begin{enumerate}
+\item \textbf{Map one (augmentation).} $F$ is a homotopy $K$-sheaf and a homotopy
+$K$-sheaf computes its own $\HCech^\bullet$ (Proposition~A.4.14). Lean:
+$\texttt{cech\_norm\_self}.\texttt{1}$ ($\texttt{HomotopySheafSelfStatement}$,
+\texttt{NormalizedSelfComparison/Proof.lean}) applied to
+$\emptydesc F=\texttt{hF.1.1}$ and $\mvdesc F=\texttt{hF.1.2.1}$ gives
+$\mathrm{Bijective}(\texttt{augment}\;F\;q)$.
+\item \textbf{Map two (truncation).} The map of coefficient $K$-presheaves
+$F\to\trunc F$ is an objectwise quasi-isomorphism (Lemma~A.5.3), and $\HCech^\bullet$
+preserves quasi-isomorphisms (Lemma~A.4.12). Lean:
+$\texttt{cech\_norm\_quasi\_iso}$ ($\texttt{QuasiIsoInvarianceStatement}$,
+\texttt{NormalizedQuasiIso/Proof.lean}) applied to
+$\texttt{truncArrow}\;F$ and $\texttt{ht}=\objiso(\trunc\!\to)$ gives
+$\mathrm{Bijective}(\texttt{coefficient}\;(\texttt{truncArrow}\;F)\;q)$.
+No descent hypothesis is needed here (A.4.12 has none).
+\item \textbf{Map three (degree zero).} $\Hzero F\to\trunc F$ is a quasi-isomorphism
+on stalks (purity, Definition~A.5.1~(i)), and a morphism of complexes satisfying
+(hShK~1), (hShK~3), lower vanishing which is a quasi-isomorphism on stalks induces
+an isomorphism on $\HCech^\bullet$ (Proposition~A.4.18). Lean:
+$\texttt{cech\_norm\_stalk}.\texttt{2}.\texttt{1}$
+($\texttt{StalkwiseInvarianceStatement}$, \texttt{NormalizedStalkComparison/Proof.lean})
+applied with the six premises
+$\emptydesc(\Hzero F),\emptydesc(\trunc F),\compactcont(\Hzero F),\compactcont(\trunc F),
+\lowervan(\Hzero F),\lowervan(\trunc F)$ from the truncation package and
+$\texttt{hz}=\stalkqiso(\texttt{zeroArrow}\;F)$ gives
+$\mathrm{Bijective}(\texttt{coefficient}\;(\texttt{zeroArrow}\;F)\;q)$.
+\end{enumerate}
+The three bijectivities are exactly \texttt{comparison F}; composing the first two
+arrows with the inverse of the third is the canonical isomorphism
+$\texttt{canonicalComparison}$ of (A.5.1) (Spec, \texttt{canonicalComparison\_spec}
+and \texttt{canonicalComparison\_unique}), so no ``some isomorphism'' replaces the
+canonical one.
+
+\section*{3. Finitely many columns: (A.5.2)}
+
+Let $A$ be a finite family of columns with $\pure(A.\mathrm{col}\;p)$ for $p\le n$,
+and $\mathrm{tot}=\texttt{A.total}\;n$. Two totalization lemmas transport the
+package from columns to the total complex:
+\begin{itemize}
+\item \texttt{pure\_total\_descent} (\texttt{NormalizedPureComparison/TotalDescent/Proof.lean};
+Lemma~A.2.11: a complex of homotopy $K$-sheaves is a homotopy $K$-sheaf):
+if every column is $\homK$ then $\homK(\mathrm{tot})$; and if every column
+satisfies $\emptydesc\wedge\compactcont\wedge\lowervan$ then so does the total.
+\item \texttt{pure\_total\_maps} (\texttt{NormalizedPureComparison/TotalMaps/Proof.lean}):
+an objectwise quasi-isomorphism (resp.\ a stalkwise quasi-isomorphism) of columns
+induces one of the total complexes.
+\end{itemize}
+Apply the truncation package columnwise
+(\texttt{hd p hp $:=$ pure\_truncation\_data (A.col p)}); then
+$\homK(\mathrm{tot})$ from $\texttt{htot}$, the
+$(\emptydesc,\compactcont,\lowervan)$-triples for $\texttt{A.trunc.total}\;n$
+(\texttt{htr}) and $\texttt{A.zero.total}\;n$ (\texttt{hzr}),
+$\objiso(\texttt{colTruncArrow}\;A\;n)$ (\texttt{h1}) and
+$\stalkqiso(\texttt{colZeroArrow}\;A\;n)$ (\texttt{h2}). Maps one, two, three are
+then concluded by exactly the same three results A.4.14, A.4.12, A.4.18 as in
+Section~2, with $(F,\trunc F,\Hzero F)$ replaced by
+$(\mathrm{tot},\texttt{A.trunc.total}\;n,\texttt{A.zero.total}\;n)$.
+This is the proof of (A.5.2) on p.~125 verbatim.
+
+\section*{4. Component results assembled by this card}
+
+\begin{longtable}{@{}p{0.34\textwidth}p{0.26\textwidth}p{0.32\textwidth}@{}}
+\textbf{Lean declaration} & \textbf{Paper} & \textbf{File (all under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/CechPurity/})}\\
+\hline
+\texttt{cech\_norm\_self} & A.4.14, A.4.15 & \texttt{NormalizedSelfComparison/Proof.lean}\\
+\texttt{cech\_norm\_quasi\_iso} & A.4.12 & \texttt{NormalizedQuasiIso/Proof.lean}\\
+\texttt{cech\_norm\_stalk} & A.4.17--A.4.20 & \texttt{NormalizedStalkComparison/Proof.lean}\\
+\texttt{pure\_truncation\_data} & A.5.3 (on compact $X$) & \texttt{NormalizedPureComparison/Truncation/Proof.lean}\\
+\texttt{pure\_total\_descent} & A.2.11 & \texttt{NormalizedPureComparison/TotalDescent/Proof.lean}\\
+\texttt{pure\_total\_maps} & totalization & \texttt{NormalizedPureComparison/TotalMaps/Proof.lean}\\
+\texttt{cech\_norm\_pure} & A.5.4 & \texttt{NormalizedPureComparison/Proof.lean}\\
+\texttt{verify\_pr\_ha\_cech\_r2\_pure} & A.5.4 & \texttt{src/Targets/PR\_HA\_CECH\_R2\_PURE.lean}\\
+\hline
+\end{longtable}
+
+\section*{5. Remarks}
+\begin{itemize}
+\item Compactness of $X$ is used only to pass from \texttt{weakLower} to
+\texttt{lowervan} (and to have $\HCech^\bullet$ defined through compact subsets);
+T2 is used for the stalk theory of A.4.17--A.4.19. Neither is dropped.
+\item The project's Spec of A.4.14/A.4.18 makes the hypotheses (hShK~1)
+\texttt{emptyDescent} explicit because without them the statements are false
+(regression \texttt{Impl/Full/HA/CechEmptyNormalizationRegression.lean}); the
+assembly passes these hypotheses through, it does not hide them.
+\item Nothing in this card's dependencies refers to \texttt{Targets}, and the
+resulting term is closed: the target is a name for \texttt{cech\_norm\_pure}.
+\end{itemize}
+
+\end{document}
