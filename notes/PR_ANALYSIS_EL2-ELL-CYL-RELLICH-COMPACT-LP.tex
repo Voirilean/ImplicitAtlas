@@ -1,0 +1,16 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{截断 $W^{1,p}$ 有界列在 $L^p$ 中的紧性}
+设 $U\subseteq\mathbb R^2$ 开，$\psi\in C_c^\infty(U)$，$K=\operatorname{supp}\psi$，$1<p<\infty$，
+$w_n\in W^{1,p}(U)$ 且 $h_n=\psi w_n$ 在 $W^{1,p}(U)$ 中有界。则存在子列使 $h_n$ 在 $L^p(U)$ 中 Cauchy。
+
+取磨光尺度 $\varepsilon_m\to0$。固定 $m$，$g_{m,n}=(h_n)_{\varepsilon_m}$ 在 $K$ 上一致有界且一致 Lipschitz，
+由 Arzelà--Ascoli 其闭包在 $C(K)$ 中紧。可数乘积 $\prod_m\overline{\{g_{m,n}\}}$ 仍紧且第一可数，
+故一次抽取子列 $v$ 使所有 $g_{m,v(i)}$ 同时一致收敛（代替手工对角线）。
+$h_n$ 支集在 $K$ 内，故 $\|h_i-h_j\|_{L^p(U)}=\|h_i-h_j\|_{L^p(K)}$，
+再用 $\|g_{m,n}-h_n\|_{L^p}\le C\varepsilon_m B$ 与三角不等式即得结论；无需控制 $g_{m,n}$ 的支集。
+
+Lean：\texttt{lp\_compact\_cutoff}（\texttt{Rellich/CompactLp.lean}）。
+\end{document}
