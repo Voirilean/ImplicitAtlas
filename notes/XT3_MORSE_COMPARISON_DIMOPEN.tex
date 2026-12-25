@@ -1,0 +1,48 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,xeCJK}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_DIMOPEN：Pardon 引理 10.5.5}
+
+代码在 \texttt{Impl/Full/MC/SameDimensionOpen/}，终点声明
+\texttt{ImplicitAtlas.Impl.Full.MC.SameDimensionOpen.proved}。
+公理只有 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}。
+
+\begin{theorem}
+$Y$ 是 $m$ 维带角拓扑流形，$K\subseteq Y$ 闭，$K$ 带有同维数的带角流形结构，
+且 $K$ 中每点在两套图卡里算出的角深相同。则 $K$ 开。
+\end{theorem}
+
+\subsection*{一、Brouwer 不动点定理（\texttt{Brouwer.lean}）}
+Mathlib 没有该定理，这里按 Milnor (1978) 的体积论证证明。
+\begin{lemma}[\texttt{no\_retraction}]
+闭球到球面没有 $C^1$ 收缩 $r$。
+\end{lemma}
+\begin{proof}
+令 $v=r-\mathrm{id}$，$f_t=\mathrm{id}+tv$。$t$ 小时 $f_t$ 在闭球上单射，导数可逆且行列式为正，
+开球的像既开又相对闭，故等于开球。换元公式给出
+$\int_{B^\circ}\det(1+tDv)=\mathrm{vol}(B^\circ)$。左边是 $t$ 的次数不超过 $n$ 的多项式
+（在 $n+1$ 个节点上做 Lagrange 插值即得），在一个区间上为常数，故恒为常数。
+取 $t=1$：$|r|=1$ 使 $Dr$ 的像落在 $r(x)$ 的正交补，$\det Dr=0$，与体积为正矛盾。
+\end{proof}
+连续自映射若没有不动点，用 Stone--Weierstrass 取光滑逼近并缩放，再沿射线
+$x+\tau(x)(x-q(x))$ 打到球面，得到上述收缩（\texttt{brouwer}）。
+
+\subsection*{二、区域不变性（\texttt{Invariance.lean}）}
+按 Tao 的论证。$f:\bar B\to\mathbb R^n$ 连续单射，把 $f^{-1}$ 用 Tietze 延拓为 $G$。
+由 Brouwer，$G$ 在 $f(\bar B)$ 上的任何误差不超过 $1$ 的连续扰动仍有零点。
+若 $f(0)$ 不在像的内部，取像外的近点 $c$，把像径向推出 $c$ 的小球，再用多项式逼近 $G$
+并平移避开零测集，得到无零点的小扰动，矛盾。由此得 \texttt{isOpen\_image\_of\_injOn}。
+
+\subsection*{三、主定理（\texttt{Proof.lean}）}
+在 $y\in K$ 处取 $Y$ 的图卡 $c$、$K$ 的图卡 $d$ 和 $c(y)$ 周围的方盒 $V$。
+记 $V'=V\cap(0,\infty)^m$，它连通且在 $V$ 中稠密。集合 $\{w\in V' : c^{-1}w\in K\}$：
+\begin{itemize}
+\item 在 $V'$ 中闭，因为 $K$ 闭；
+\item 开：角深为 $0$ 保证对应点在 $d$ 中也是内点，转移映射 $c\circ d^{-1}$ 是
+  $\mathbb R^m$ 开集之间的连续单射，用区域不变性；
+\item 非空：$y$ 附近有 $d$ 图卡的内点。
+\end{itemize}
+所以 $V'$ 整个落在 $c(K)$ 中，取闭包得 $c^{-1}(V)\subseteq K$。
+\end{document}

@@ -420,6 +420,9 @@ import ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability
 import ImplicitAtlas.Impl.Full.MC.MorseSingularComparison.Model
 import ImplicitAtlas.Impl.Full.MC.MorseSmale.Basic
 import ImplicitAtlas.Impl.Full.MC.RationalCoefficients.Proof
+import ImplicitAtlas.Impl.Full.MC.SameDimensionOpen.Brouwer
+import ImplicitAtlas.Impl.Full.MC.SameDimensionOpen.Invariance
+import ImplicitAtlas.Impl.Full.MC.SameDimensionOpen.Proof
 import ImplicitAtlas.Impl.Full.MC.SignedMorseCounts.Matrix
 import ImplicitAtlas.Impl.Full.MC.SignedMorseDifferential.Boundary
 import ImplicitAtlas.Impl.Full.MC.SignedMorseDifferential.Linear
