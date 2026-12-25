@@ -116,6 +116,10 @@ import ImplicitAtlas.Impl.Full.DR.DerivedHom.Basic
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Classes
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Evaluation
 import ImplicitAtlas.Impl.Full.DR.DualNaturality.Proof
+import ImplicitAtlas.Impl.Full.DR.DualSheaf.Basic
+import ImplicitAtlas.Impl.Full.DR.DualSheaf.Closed
+import ImplicitAtlas.Impl.Full.DR.DualSheaf.Fibre
+import ImplicitAtlas.Impl.Full.DR.DualSheaf.Proof
 import ImplicitAtlas.Impl.Full.DR.DualTriangle.Proof
 import ImplicitAtlas.Impl.Full.DR.ExtensionOfScalars.Main
 import ImplicitAtlas.Impl.Full.DR.LocalDual.Laws

@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{lemma}{引理}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{XT3\_DERIVED\_PAIRINGS\_DUALSHEAF（Pardon A.9.11--12）}
+
+设 $X$ 紧 Hausdorff，$F$ 是紧集上的 $R$-模图表，满足有限局部条件（每点有开邻域 $U$，
+使得对 $K\subseteq U$ 有与限制相容的同构 $F(K)\cong \mathrm{LC}(K,R^n)$），$M$ 任意 $R$-模。
+记 $G=\mathcal{H}om(\alpha F, M_X)$，$F_x=F(\{x\})$。
+
+\subsection*{纤维映射刻画}
+开集 $V\subseteq U$ 上 $\alpha F(V)\cong \mathrm{LC}(V,R^n)$；一般地，在一点取值为零的截面在该点邻域上为零。
+因此对 $\varphi\in G(V)$ 与 $y\in V$ 有唯一线性映射 $\varphi_y: F_y\to M$，使得
+\[
+  (\varphi_W s)(y)=\varphi_y(s(y)),\qquad W\subseteq V,\ s\in\alpha F(W),\ y\in W.
+\]
+$\varphi$ 由 $(\varphi_y)_{y\in V}$ 决定；一族纤维映射来自某个 $\varphi$ 当且仅当它在局部标架中局部常值
+（Lean：\texttt{hom\_ext\_fib}、\texttt{realise}、\texttt{fib\_lc}）。
+
+\subsection*{层性质与局部常值性}
+纤维映射族显然可以粘合且唯一，故 $G$ 是层（\texttt{dual\_sheaf}）。在标架开集 $U$ 上
+$G(V)\cong \mathrm{LC}(V,M^n)$（\texttt{trivEquiv}）。层的逆像到开子空间只是取像开集上的截面
+（\texttt{inverseOpenSection\_bijective}），从而 $G|_U\cong (M^n)_U$（\texttt{restrict\_iso}）。
+
+\subsection*{茎}
+$\varphi\mapsto\varphi_x$ 给出 $G_x\cong \mathrm{Hom}_R(F_x,M)$：单射是因为局部常值性使得
+$\varphi_x=0$ 蕴含邻域上为零；满射用常值族。由上面的取值公式得到所要求的赋值相容式，
+这里不需要 $M$ 有限生成（\texttt{stalk\_statement}）。
+
+\subsection*{闭子空间}
+设 $Y\subseteq X$ 闭。$F|_Y$ 仍是有限局部层（\texttt{sheaf\_on}、\texttt{finiteLocal\_on}）。
+纤维映射限制给出 $G(V)\to G_Y(V\cap Y)$，在紧集 $K\subseteq Y$ 的茎上诱导
+$\mathrm{colim}_{V\supseteq K} G(V)\to \mathrm{colim}_{W\supseteq K} G_Y(W)$。
+单射：零点集是开集且包含 $K$。满射：给定 $g\in G_Y(W)$，在 $K$ 的每点附近用 $X$ 的标架把 $g$
+常值延拓到 $X$ 的开集上；取有限个紧邻域 $C_j$，去掉紧集
+$C_j\cap C_k\setminus\{\text{两延拓一致}\}$ 后，各延拓在余下的开邻域上粘合
+（\texttt{compMap\_surjective}）。两边自然于 $K$，得到
+$(G)|_Y$ 的紧版本与 $F|_Y$ 的对偶同构（\texttt{comp\_iso}）。
+
+\begin{theorem}
+\texttt{ImplicitAtlas.Full.DR.DualSheaf.proved}：对所有 $R,X,F,M$，对偶层茎命题与闭子空间比较成立。
+\end{theorem}
+\end{document}
