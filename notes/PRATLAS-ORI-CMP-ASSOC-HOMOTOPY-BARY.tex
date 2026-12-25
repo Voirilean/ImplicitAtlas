@@ -1,0 +1,15 @@
+\section*{PRATLAS-ORI-CMP-ASSOC-HOMOTOPY-BARY: the two nested shuffle simplices agree}
+
+Let $l=(\lambda_1,\lambda_2)$ be a left pair and $s=(\sigma_1,\sigma_2)$ a right pair of lattice
+paths with the same vertex map $k\mapsto(x_k,y_k,z_k)$. For singular simplices $a,b,c$ the two
+nested shuffle simplices $(a\times b)\times c$ and $a\times(b\times c)$ coincide after
+reassociating the product and transporting the degree along $(p+q)+r=p+(q+r)$
+(\texttt{simplex\_assoc}; Pardon Rem.~4.2.2 / A.7.2, Mac~Lane \S VIII.8).
+
+\paragraph{Proof.} Evaluate at a point $u$ of the simplex. Each shuffle vertex map merges
+barycentric coordinates along a vertex projection; merging along $f$ and then along $g$ is
+merging along $g\circ f$ (\texttt{sum\_collapse}). Hence on both sides the three points of
+$\Delta^p,\Delta^q,\Delta^r$ have coordinates $\sum_{x_k=x}u_k$, $\sum_{y_k=y}u_k$,
+$\sum_{z_k=z}u_k$, computed with the left vertex map on one side and the right vertex map on the
+other. The two vertex maps agree, so the points agree. The degree transport only reindexes the
+coordinates of $u$ (\texttt{cast\_simplex\_apply}).
