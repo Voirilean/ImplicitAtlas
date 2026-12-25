@@ -720,6 +720,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_DESCENT"] },
     { module := voirileanMkName ["Targets", "PR_HA_DUALITY_CHAIN_EMPTY"] },
     { module := voirileanMkName ["Targets", "PR_HA_DUALITY_CHAIN_FILTERED"] },
+    { module := voirileanMkName ["Targets", "PR_HA_DUALITY_LOCAL_MODELS"] },
     { module := voirileanMkName ["Targets", "PR_HA_FILTER"] },
     { module := voirileanMkName ["Targets", "PR_HA_HOCOLIM_EZCHAIN"] },
     { module := voirileanMkName ["Targets", "PR_HA_HOCOLIM_FILTER"] },
