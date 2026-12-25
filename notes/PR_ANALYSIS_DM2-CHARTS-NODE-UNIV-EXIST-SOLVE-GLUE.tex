@@ -1,0 +1,33 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-SOLVE-GLUE}
+
+\textbf{Statement.} Given matched node coordinates $(X_j,Y_j,\tau_j,Z_j)$ on $F$ and
+$(X'_j,Y'_j,\tau'_j)$ on $Q$, matched product charts on the smooth part, and a solution
+$(U,f,u_i)$ of the nodal Cousin problem (smooth overlaps and node overlaps compatible),
+there is a local classification of $Q$ by $F$ at $c$. The solution is a hypothesis;
+no cohomology is used. Kodaira--Spencer completeness, gluing step; Deligne--Mumford 1969,
+\S1, Lemma (1.4).
+
+\textbf{Proof.}
+\begin{enumerate}
+\item Define $u=\psi_i(u_i(\varphi'_i z,t),f t)$ on the smooth charts and
+$u=Z_j(f t,X'_j z,Y'_j z)$ on the node domains, $t=\mathrm{proj}\,z$. The overlaps agree by the
+hypotheses; distinct node domains are disjoint. Hence $u$ is holomorphic over a
+neighbourhood of $c$, covers $f$, and inverts $e$ on the central fibre.
+\item On a node domain $u$ preserves $(X,Y)$. So it is injective on the fibres of $O'_j$,
+and by the surjectivity of $(X'_j,Y'_j)$ it maps the fibre of $O'_j$ \emph{onto} the fibre of
+$O_j$, nodal or not.
+\item Properness and local injectivity give a neighbourhood of $c$ over which $u$ is injective
+on fibres. The image of a fibre is compact, and open: on node domains by step 2, elsewhere
+because $z\mapsto u_i(z,a)$ is injective holomorphic, hence open. The target fibre is
+connected, so $u$ is a homeomorphism of fibres.
+\item Lift to normalizations. Off the finite set of points whose image is singular, the lift
+is the holomorphic local lift. Its cluster values at an exceptional point lie in a finite
+fibre of the normalization, and punctured discs are connected, so it extends; the extension
+is holomorphic by Riemann's theorem. It is injective (open mapping near each point) and
+surjective (closed with dense image), hence a biholomorphism. It carries marks to marks by
+$u_i(0,t)=0$. No separate matching of nodes with nodes is needed.
+\end{enumerate}
+
+\textbf{Lean.} \texttt{Charts/Node/Universality/Existence/Glue/Basic.lean}:
+\texttt{classification\_of\_nodal\_cousin\_solution}, with helpers
+\texttt{exists\_lift\_extension} and \texttt{nhds\_le\_map\_of\_injOn}.
