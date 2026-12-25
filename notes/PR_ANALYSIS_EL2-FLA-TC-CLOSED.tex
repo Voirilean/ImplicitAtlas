@@ -1,0 +1,51 @@
+\section*{PR\_ANALYSIS\_EL2-FLA-TC-CLOSED}
+Pardon, arXiv:1309.2370v6, B.1 (Sobolev spaces), in support of the
+composition and tubular chart argument in C.4. This is the actual strong
+$L^2$ closedness of the uniformly bounded $W^{k,2}$ balls on an arbitrary
+open chart $V$, not an assumption about weak sequential compactness.
+
+For every input function $f_n$, take its existing weak derivative jet
+$G_n$. Uniqueness of weak words makes the infimum defining
+\texttt{chartSobolevENorm} agree with the norm of that jet. Let
+\[
+ H=\bigoplus_{a+b\leq k}^{\ell^2}L^2(V),
+ \qquad q_n=([G_n(a,b)])_{a+b\leq k}.
+\]
+The formal finite product is \texttt{PiLp 2}; its norm equals the real
+value of the chart jet norm, by \texttt{jetNorm\_eq} and the finite
+sum over the exact multi-index subtype. Completeness is inherited by
+the actual continuous linear equivalence with the finite product of
+complete $L^2(V)$ spaces. Thus $\|q_n\|\leq C$ with no factor depending
+on the jet order.
+
+\texttt{boundedHilbertCluster}: take the Riesz duals of $q_n$ and regard
+them in the weak dual. Mathlib's Banach--Alaoglu
+\texttt{WeakDual.isCompact\_closedBall} yields a single cluster point
+in the radius $C$ ball. Apply inverse Riesz to get $Q\in H$ with
+$\|Q\|\leq C$. For each fixed vector $v$, if the scalar pairings
+$\langle q_n,v\rangle$ converge, the pairing of $Q$ against $v$ equals
+that limit: evaluation on the weak dual is continuous and the
+cluster point of a convergent scalar filter is unique in the Hausdorff
+real line. This argument does not assert that the entire weak sequence
+converges, and it needs no sequential compactness or separability.
+
+The $(0,0)$ components converge strongly to the supplied real $L^2$
+function $f$ by the exact distance formula for $L^2$ classes. Test the
+single-coordinate vector $Q_{0,0}-[f]$ to identify $Q_{0,0}=[f]$.
+For every adjacent pair of canonical derivative words, the accepted
+weak-word uniqueness theorem gives the weak derivative relation on the
+actual original $L^2$ coordinate classes. For a test $\varphi$, its
+directional derivative and itself are both in $L^2(V)$ because they are
+smooth and compactly supported. Encode the weak equation as the inner
+product with the sum of two single-coordinate vectors. It vanishes
+for each $q_n$, so it vanishes for the same $Q$. This is the actual
+distributional weak graph equation, with local integrability following
+on each open chart from the $L^2$ class. Induct on $a$, then on $b$ when
+$a=0$, to assemble the canonical words and use the $0$-jet identification
+to obtain a genuine weak jet of $f$.
+
+Finally the real value of the jet norm equals $\|Q\|\leq C$ by the
+same finite Hilbert product norm identity. The jet norm is finite
+since every component is in $L^2$, so the conversion from the real
+inequality back to $\mathbb R_{\geq0}\cup\{\infty\}$ is valid.
+No analytic conclusion is assumed, and this includes $k=0$.
