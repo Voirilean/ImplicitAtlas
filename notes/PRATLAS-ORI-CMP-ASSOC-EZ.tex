@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpartir}
+\usepackage{hyperref}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true}
+\newtheorem{lemma}{Lemma}
+\newcommand{\sh}{\mathrm{sh}}
+\newcommand{\relsh}{\mathrm{relsh}}
+\newcommand{\bd}{\partial}
+\newcommand{\supp}{\mathrm{suppOn}}
+\newcommand{\relcyc}{\mathrm{relCycles}}
+
+\title{PRATLAS-ORI-CMP-ASSOC-EZ: Eilenberg--Zilber 链层数据\\
+（支撑子模、相对闭链提升、自然性与 Leibniz 律）}
+\author{Voirilean 会话 5668714d-b74c-4dfb-a2f9-68bb09d054eb}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section{任务与模块}
+
+父卡 \texttt{PRATLAS-ORI-CMP-ASSOC}（``Pardon Remark 4.2.2 $\cdot$ Eilenberg--Zilber 映射的结合性''）
+的子卡 EZ：纯链层面的基础设施。交付模块
+\begin{center}\texttt{src/ImplicitAtlas/Impl/Full/HA/CrossAssoc/EZ/Basic.lean}\end{center}
+（命名空间 \texttt{ImplicitAtlas.Impl.Full.HA.CrossAssoc.EZ}，293 行），只
+\texttt{import} \texttt{ImplicitAtlas.Impl.Full.HA.CrossAssoc.RawBoundary} 与
+\texttt{ImplicitAtlas.Impl.Full.HA.PointHomology.Cone}（后者提供目标陈述中引用的
+\texttt{PointHomology.InSet}），不引用 \texttt{Targets} 或父卡 \texttt{PointCrossAssoc/Basic.lean}。
+锁定目标 \texttt{src/Targets/PRATLAS-ORI-CMP-ASSOC-EZ.lean} 的 15 条 \texttt{verify\_*} 引理
+全部对接（\S\ref{sec:dock}）。
+
+\section{论文依据}
+
+\begin{enumerate}
+\item \textbf{Pardon, Remark 4.2.2（p.~35）}：$C_\bullet(X)$ 为奇异单纯链，$Y\subseteq X$ 时相对链
+  $C_\bullet(X,Y)$ 定义为 $C_\bullet(Y)\hookrightarrow C_\bullet(X)$ 的余核；并回顾
+  Eilenberg--Zilber 映射 $C_\bullet(X)\otimes C_\bullet(Y)\to C_\bullet(X\times Y)$，它对应
+  $\Delta^n\times\Delta^m$ 分成 $\binom{n+m}{n}$ 个 $\Delta^{n+m}$ 的标准重分，且可结合、可交换。
+  本模块的 \texttt{supportedOn} / \texttt{relCycles} / \texttt{relativeChainMap} / \texttt{relativeShuffle}
+  正是该 Remark 中``相对链 = 余核''与``Eilenberg--Zilber 映射''在 Specs 已有定义
+  （\texttt{singularPairProj}、\texttt{shuffleChain}、\texttt{relativeShuffle}）上的逐条展开；
+  没有任何比论文更强的断言。
+\item \textbf{Pardon, Convention A.0.3（p.~114）}：一切 $\mathbb Z/2$-分次、采用超张量积，
+  $(f\otimes g)(a\otimes b)=(-1)^{|g||a|}f(a)\otimes g(b)$，微分均为奇。张量复形微分
+  $d(a\otimes b)=\bd a\otimes b+(-1)^{|a|}a\otimes\bd b$；归一化乘积
+  $\relsh=(-1)^{pq}\sh$ 对它是链映射（\texttt{relativeShuffleLeibniz}），而未归一化的格路乘积
+  $\sh$ 相差纯量 $(-1)^{pq}$（\texttt{relativeShuffle\_proj}），其 Leibniz 律即本卡的
+  \texttt{shuffleChain\_bd}：第一项带 $(-1)^{q+1}$，第二项不带符号。
+\item \textbf{Hatcher, Algebraic Topology, \S3.B}：Eilenberg--Zilber 定理的标准叙述——
+  格路（shuffle）乘积 $\sh:C_p(X)\otimes C_q(Y)\to C_{p+q}(X\times Y)$ 与 Alexander--Whitney
+  对角互为链同伦逆，$\sh$ 对微分是链映射。本卡的 \texttt{shuffleChain\_push}（自然性）与
+  \texttt{shuffleChain\_bd}（Leibniz 律）分别对应 Hatcher \S3.B 中叉积的函子性与链映射性质。
+\end{enumerate}
+
+\section{定义与引理（含证明要点）}
+
+\subsection{支撑子模 \texttt{supportedOn}}
+
+\begin{itemize}
+\item \texttt{def supportedOn (R) (W : Set X) (n) : Submodule R (singularChain R X n) :=
+  Finsupp.supported R R \{σ : C(Pt n, X) | ∀ u, σ u ∈ W\}}。
+  出处：Remark 4.2.2 中 $C_\bullet(Y)\hookrightarrow C_\bullet(X)$ 的像在次数 $n$ 上正是
+  ``每个出现的单形都取值于 $Y$''的链，这里把它作为自由模 \texttt{C(Pt n, X) →₀ R} 的支撑子模直接定义。
+\item \texttt{mem\_supportedOn}：成员关系 $\Leftrightarrow$ 支撑中每个 $\sigma$ 满足
+  $\forall u,\ \sigma u\in W$；由 \texttt{Finsupp.mem\_supported} 是 \texttt{Iff.rfl}。
+\item \texttt{single\_mem\_supportedOn}：\texttt{Finsupp.single\_mem\_supported}。
+\item \texttt{supportedOn\_induction}（辅助）：在 \texttt{supportedOn} 上按生成元归纳——
+  先用 \texttt{Finsupp.supported\_eq\_span\_single} 把成员改写为 ``属于 $\mathrm{span}$ 的单形单项式''，
+  再用依赖形式的 \texttt{Submodule.span\_induction}（Mathlib v4.16.0 中 \texttt{p} 取
+  $\forall x,\ x\in\mathrm{span}\ s\to\mathrm{Prop}$），生成元情形由 \texttt{hgen} 给出。
+  这是下面四条线性性证明的统一骨架。
+\item \texttt{supportedOn\_eq\_InSet}：对范数空间 $E$ 与 $Y\subseteq E$，
+  $\supp R\,Y\,n=\texttt{PointHomology.InSet}\ R\,Y\,n$。\texttt{InSet} 定义为
+  \texttt{Finsupp.supported R R \{σ | Set.range σ ⊆ Y\}}；\texttt{ext} 后用
+  \texttt{mem\_supportedOn} 与 \texttt{PointHomology.mem\_InSet}，两者``$\forall u,\ \sigma u\in Y$''
+  与 ``$\mathrm{range}\ \sigma\subseteq Y$''通过 \texttt{Set.mem\_range} / \texttt{Set.mem\_range\_self} 互推。
+\end{itemize}
+
+\subsection{线性性：边界、推前、洗牌保持支撑；支撑在 $A$ 内的链投影为零}
+
+\begin{itemize}
+\item \texttt{push\_supportedOn}：$f(W)\subseteq W'$ 时 $\mathrm{push}$ 把 $\supp(W)$ 送入 $\supp(W')$。
+  用 \texttt{supportedOn\_induction}；单形情形 \texttt{push\_single}：
+  $\mathrm{push}\ n\ f\ (\mathrm{single}\ \sigma\ 1)=\mathrm{single}\ (f\circ\sigma)\ 1$，而
+  $f(\sigma(u))\in W'$ 由 \texttt{Set.MapsTo} 给出；加法与数乘用 \texttt{map\_add}/\texttt{map\_smul}
+  与子模的 \texttt{add\_mem}/\texttt{smul\_mem}。
+\item \texttt{bd\_supportedOn}：$\bd(\supp(W,n+1))\subseteq\supp(W,n)$。单形情形用
+  \texttt{bd\_single'}（$\bd\ n\ (\mathrm{single}\ \sigma\ a)=\sum_i(-1)^i\bullet\mathrm{single}\ (\sigma\circ\mathrm{coface}\ n\ i)\ a$），
+  每个面 $\sigma\circ\mathrm{coface}\ n\ i$ 仍取值于 $W$；\texttt{Submodule.sum\_mem} + \texttt{smul\_mem}。
+\item \texttt{shuffleChain\_supportedOn}：$a\in\supp(S,p)$、$b\in\supp(T,q)$ 时
+  $\sh_{p,q}(a,b)\in\supp(S\times T,p+q)$。对两个因子各做一次 \texttt{supportedOn\_induction}，
+  单形情形用 \texttt{shuffleChain\_apply\_single}
+  （$\sh(\mathrm{single}\ \sigma\ r)(\mathrm{single}\ \tau\ s)=\sum_\pi\mathrm{single}\ (\mathrm{shuffleSimplex}\ \pi\ \sigma\ \tau)\ (rs(-1)^{\mathrm{invCount}\ \pi})$），
+  每个 $\mathrm{shuffleSimplex}\ \pi\ \sigma\ \tau$ 在 $u$ 处取值
+  $(\sigma(\mathrm{shuffleVertexMap}\ \pi\ u).1,\ \tau(\mathrm{shuffleVertexMap}\ \pi\ u).2)\in S\times T$
+  （\texttt{Set.mem\_prod}）。出处：Remark 4.2.2 的 Eilenberg--Zilber 映射把
+  $S\times T$ 上的格路重分单形送到 $X\times Y$ 中。
+\item \texttt{push\_mem\_InSet}：\texttt{InSet} 版本，通过 \texttt{supportedOn\_eq\_InSet} 换成上一条。
+\item \texttt{singularPairProj\_eq\_zero\_of\_supportedOn}：$c\in\supp(A,n)\Rightarrow\mathrm{proj}_n(c)=0$。
+  单形情形即 Specs 的 \texttt{singularPairProj\_single\_of\_mem}（像集 $\subseteq A$ 的单形在投影下为零），
+  其余由线性性。出处：Remark 4.2.2 中 $C_\bullet(A)\hookrightarrow C_\bullet(X)$ 的余核。
+\end{itemize}
+
+\subsection{相对闭链与提升}
+
+\begin{itemize}
+\item \texttt{def relCycles (R) (A : Set X) : (p : ℕ) → Submodule R (singularChain R X p)}：
+  $0\mapsto\top$；$p+1\mapsto\mathrm{comap}\ (\bd\ R\ p)\ (\ker\ \mathrm{proj}_p)$。
+  含义：$a$ 是相对闭链 $\Leftrightarrow$ $\mathrm{proj}(\bd a)=0$；由链映射性
+  $\mathrm{proj}(\bd a)=\bd(\mathrm{proj}\ a)$（\texttt{singularPairProj\_bd}），这恰是
+  Remark 4.2.2 中相对复形 $C_\bullet(X,A)=\mathrm{coker}(C_\bullet(A)\to C_\bullet(X))$ 的闭链条件，
+  而次数 $0$ 的微分恒为零故取 $\top$。
+\item \texttt{subspaceChain\_mem\_supportedOn}（辅助）：子空间链链映射的像支撑在 $A$ 内。用
+  \texttt{SmallChains.chain\_induction}，单形情形 \texttt{subspaceChain\_apply\_single}
+  （$\mathrm{subspaceChain}\ R\ A\ n\ (\mathrm{single}\ \rho\ s)=\mathrm{single}\ (\mathrm{Subtype.val}\circ\rho)\ s$）。
+\item \texttt{bd\_mem\_supportedOn\_of\_relCycle}：$a\in\relcyc(A,p+1)\Rightarrow\bd a\in\supp(A,p)$。
+  $\bd a\in\ker\mathrm{proj}_p$，用 Specs 的 \texttt{singularPairProj\_ker\_eq\_range}
+  （$\ker\mathrm{proj}_p=\mathrm{range}(\mathrm{subspaceChain}\ R\ A).f\ p$）得 $\bd a$ 是子空间链的像，
+  再用上一条。
+\item \texttt{relCycle\_lift}：对 $z\in(singularPair\ R\ A).\mathrm{cycles}\ p$ 存在 $a\in\relcyc(A,p)$ 使
+  $\mathrm{proj}_p(a)=\mathrm{iCycles}(z)$。先用 Specs 的 \texttt{singularPairProj\_surjective}
+  取原像 $a$；$p=0$ 时 $\relcyc=\top$；$p+1$ 时由 \texttt{HomologicalComplex.iCycles\_d}
+  得 $\bd(\mathrm{iCycles}(z))=0$，再用 \texttt{singularPairProj\_bd} 把
+  $\mathrm{proj}(\bd a)=\bd(\mathrm{proj}\ a)=\bd(\mathrm{iCycles}(z))=0$。
+  出处：Remark 4.2.2 的 $C_\bullet(X)\to C_\bullet(X,A)$ 逐次数是满射（余核投影）。
+\end{itemize}
+
+\subsection{链层公式}
+
+\begin{itemize}
+\item \texttt{relativeChainMap\_proj}：$\mathrm{relativeChainMap}\ n\ (\mathrm{proj}\ x)
+  =\mathrm{proj}'(\mathrm{push}\ n\ f\ x)$。\texttt{relativeChainMap} 定义为
+  $\mathrm{coker}$ 上的 \texttt{desc}（$\mathrm{subspaceChain}\ R\ A\gg(\mathrm{push}\ f\gg\mathrm{proj}')=0$，
+  由 \texttt{subspaceChain\_comp} 与 \texttt{cokernel.condition} 得），故由
+  \texttt{cokernel.π\_desc} 在次数 $n$ 取出等式（\texttt{HomologicalComplex.comp\_f}）。
+  出处：Remark 4.2.2 中相对链是 $A\subseteq X$ 的函子性 $C_\bullet(X,A)\to C_\bullet(X',A')$。
+\item \texttt{shuffleChain\_push}（自然性）：
+  $\mathrm{push}\ (f\times g)(\sh_{p,q}(a,b))=\sh_{p,q}(\mathrm{push}\ f\ a,\mathrm{push}\ g\ b)$。
+  两次 \texttt{chain\_induction} 归结到单项式，用 \texttt{push\_single}、
+  \texttt{shuffleChain\_apply\_single} 与格路恒等式
+  $\mathrm{shuffleSimplex}\ \pi\ (f\circ\sigma)\ (g\circ\tau)=(f\times g)\circ\mathrm{shuffleSimplex}\ \pi\ \sigma\ \tau$（\texttt{rfl}）。
+  出处：Hatcher \S3.B 叉积的函子性 / Remark 4.2.2 Eilenberg--Zilber 映射的自然性。
+\item \texttt{relativeShuffle\_proj}：$\relsh(\mathrm{proj}\ x,\mathrm{proj}\ y)
+  =(-1)^{pq}\bullet\mathrm{proj}(\sh_{p,q}(x,y))$；直接复用
+  \texttt{RawBoundary.relativeShuffle\_proj}。出处：Convention A.0.3 超张量积的符号约定。
+\item \texttt{shuffleChain\_bd}：$\bd\,\sh_{p+1,q+1}(a,b)=(-1)^{q+1}\bullet\mathrm{cast}(\sh_{p,q+1}(\bd a,b))
+  +\sh_{p+1,q}(a,\bd b)$；复用 \texttt{RawBoundary.shuffleChain\_bd}。
+  数学：对归一化乘积 $\relsh$ 有 $\bd\,\relsh(a,b)=\relsh(\bd a,b)+(-1)^{p+1}\relsh(a,\bd b)$
+  （\texttt{relativeShuffleLeibniz}，Convention A.0.3 的张量微分），把 $\relsh=(-1)^{pq}\sh$ 代入并比较指数
+  $(p+1)(q+1)+p(q+1)\equiv q+1$、$(p+1)(q+1)+(p+1)+(p+1)q\equiv 0\pmod 2$ 即得。
+  \texttt{cast} 来自次数 $(p+(q+1))$ 与 $((p+1)+q)$ 在 Lean 中不定义等价。
+\item \texttt{shuffleChain\_bd\_zero\_left/right}：次数 $0$ 因子的边界公式，复用 \texttt{RawBoundary} 同名定理
+  （$(-1)^{0}$ 与 $(-1)^{q+1}\bullet(-1)^{q+1}=1$ 化简）。
+\end{itemize}
+
+\section{15 条目标引理的对接}\label{sec:dock}
+
+\begin{center}
+\begin{tabular}{l|l|l}
+目标 \texttt{verify\_PRATLAS\_ORI\_CMP\_ASSOC\_EZ\_*} & 本模块同名引理 & 类型 \\\hline
+\texttt{supportedOn\_single} & \texttt{single\_mem\_supportedOn} & 新证 \\
+\texttt{supportedOn\_eq\_InSet} & \texttt{supportedOn\_eq\_InSet} & 新证 \\
+\texttt{proj\_zero} & \texttt{singularPairProj\_eq\_zero\_of\_supportedOn} & 新证（生成元用 Specs \texttt{proj\_single\_of\_mem}） \\
+\texttt{push\_supportedOn} & \texttt{push\_supportedOn} & 新证 \\
+\texttt{push\_mem\_InSet} & \texttt{push\_mem\_InSet} & 新证 \\
+\texttt{bd\_supportedOn} & \texttt{bd\_supportedOn} & 新证 \\
+\texttt{shuffle\_supportedOn} & \texttt{shuffleChain\_supportedOn} & 新证 \\
+\texttt{bd\_of\_relCycle} & \texttt{bd\_mem\_supportedOn\_of\_relCycle} & 新证（用 Specs \texttt{ker\_eq\_range}） \\
+\texttt{relCycle\_lift} & \texttt{relCycle\_lift} & 新证（用 Specs \texttt{surjective} + Mathlib \texttt{iCycles\_d}） \\
+\texttt{relativeChainMap\_proj} & \texttt{relativeChainMap\_proj} & 新证 \\
+\texttt{relativeShuffle\_proj} & \texttt{relativeShuffle\_proj} & 复用 \texttt{RawBoundary} \\
+\texttt{shuffle\_push} & \texttt{shuffleChain\_push} & 新证 \\
+\texttt{shuffle\_bd} & \texttt{shuffleChain\_bd} & 复用 \texttt{RawBoundary} \\
+\texttt{shuffle\_bd\_zero\_left} & \texttt{shuffleChain\_bd\_zero\_left} & 复用 \texttt{RawBoundary} \\
+\texttt{shuffle\_bd\_zero\_right} & \texttt{shuffleChain\_bd\_zero\_right} & 复用 \texttt{RawBoundary} \\
+\end{tabular}
+\end{center}
+目标陈述未作任何改动；本模块另含辅助引理 \texttt{mem\_supportedOn}、\texttt{supportedOn\_induction}、
+\texttt{subspaceChain\_mem\_supportedOn} 与定义 \texttt{supportedOn}、\texttt{relCycles}。
+
+\section{机器验证}
+
+\begin{itemize}
+\item \texttt{check --kind LEAN} \texttt{scratch/EZ\_wip.lean}（模块全文）：PASSED
+  （job f5cbd708-14c1-49bd-a43e-4996d64ab3f5）。
+\item \texttt{check --kind LEAN} \texttt{scratch/EZ\_verify.lean}（模块全文 + 目标原文去掉其 import）：PASSED
+  （job 4d069af1-c01d-4b97-8d1c-fa3fde689e67），即 15 条目标引理全部对接。
+\item \texttt{check --kind LEAN} \texttt{src/ImplicitAtlas/Impl/Full/HA/CrossAssoc/EZ/Basic.lean}：PASSED
+  （job 3837cbcb-1840-43a0-a90b-5218de363649）。
+\item 中央 \texttt{check --kind CHECK} 与 \texttt{finish} 结果见 \texttt{review.md}。
+\end{itemize}
+
+\section{Lean 实现备注}
+
+\begin{itemize}
+\item Mathlib v4.16.0 的 \texttt{Submodule.span\_induction} 是依赖形式
+  $(p:\forall x,\ x\in\mathrm{span}\to\mathrm{Prop})$，参数顺序 \texttt{(mem) (zero) (add) (smul) \{x\} (h)}；
+  非依赖写法会报 \texttt{hsmul} 类型不匹配。
+\item \texttt{HomologicalComplex.iCycles\_d K i j : K.iCycles i ≫ K.d i j = 0} 可直接取任意 $j$，
+  不必绕经 \texttt{sc}/\texttt{dFrom}（后者对变量次数 $p+1$ 的 \texttt{dite} 因 \texttt{Nat.decEq} 卡住而非定义等价）。
+\item \texttt{coface} 位于 \texttt{ImplicitAtlas.Full.HA.SmallChains} 命名空间，需写全名；
+  \texttt{Submodule.comap} 不是 \texttt{LinearMap.comap}。
+\item 选择性 \texttt{open Foo (bar)} 不能打开另一个命名空间中的声明，\texttt{RawBoundary} 的四条别名定理改用全名引用。
+\end{itemize}
+
+\end{document}
