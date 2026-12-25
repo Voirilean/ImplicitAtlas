@@ -1,0 +1,207 @@
+% notes/PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV.tex
+% KS 单射光滑纤维处局部分类映射的存在与芽唯一性（DM2 Smooth Universality 系列汇点卡）
+% Session eae87436-864d-4a03-9197-4c1a4c075ec3, project implicit-atlas, Mathlib v4.16.0
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Mbar}{\overline{\mathcal{M}}}
+\newcommand{\KS}{\mathrm{KS}}
+\newcommand{\LC}{\mathrm{LocalClassification}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Existence and germ uniqueness of local classifying maps at a smooth
+Kodaira--Spencer injective fibre\\
+\large Card \code{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV} (meeting point of the\\
+\code{...-EXIST} / \code{...-UNIQ} series)}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section{Declarations}
+
+\begin{itemize}
+  \item Target (read-only, verbatim): \code{Targets.verify\_pr\_analysis\_dm2\_charts\_smooth\_univ}
+        in \code{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV.lean}
+        (SHA-256 \code{199bd66e\ldots23e1}).
+  \item Implementation: \code{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.
+        Charts.Smooth.Universality.exists\_unique\_classification} in the new thin assembly module\\
+        \code{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Smooth/
+        Universality/Basic.lean} (52 lines, this card).
+  \item Assembled ingredients, both already on the mainline when this card was taken:
+        \begin{itemize}
+          \item \code{...Universality.Existence.Basic}:
+                \code{exists\_classification} (card \code{...-EXIST}, COMPLETED);
+          \item \code{...Universality.Uniqueness.Basic}:
+                \code{classification\_germ\_unique} (card \code{...-UNIQ}, COMPLETED).
+        \end{itemize}
+\end{itemize}
+
+\section{Statement}
+
+Fix $g,n\in\mathbb{N}$ in the stable range ($2g-2+n>0$, \code{stableRange g n}) and a family
+$F$ of stable marked curves of type $(g,n)$ (\code{CurveFamilyData g n}) with a base point
+$b\in F.B$.
+
+\begin{theorem}[Target statement]
+\label{thm:main}
+Suppose the fibre $(F.\mathrm{obj}\,b)$ is node-free and the Kodaira--Spencer map
+$\KS_F(b)$ is injective (\code{KSInjective F b}).  Then for every family $Q$ of stable marked
+curves of type $(g,n)$, every $c\in Q.B$ and every isomorphism
+$e : (F.\mathrm{obj}\,b) \xrightarrow{\;\sim\;} (Q.\mathrm{obj}\,c)$ of marked curves:
+\begin{enumerate}
+  \item[(E)] \emph{Existence.}  There is a local classification $\LC(F,Q,b,c,e)$
+        (\code{Nonempty (LocalClassification F Q b c e)}).
+  \item[(U)] \emph{Germ uniqueness.}  Any two local classifications $L_1,L_2$ of $Q$ by $F$ centred
+        at $(b,c,e)$ agree on an open neighbourhood $V\ni c$ of the base: $V\subseteq L_1.U\cap L_2.U$,
+        $L_1.f = L_2.f$ on $V$, and $L_1.u = L_2.u$ on the total space $Q.F.\mathrm{proj}^{-1}(V)$
+        over $V$.
+\end{enumerate}
+\end{theorem}
+
+Here a \emph{local classification} of $Q$ by $F$ is the structure
+\code{LocalClassification F Q b c e} of \code{Specs/Full/DM/CurveFamilyData.lean} (lines 105--118;
+``A holomorphic classifying map of $Q$ into $F$ near $c$, with its lift to the total spaces,
+restricting on the central fibre to the inverse of $e$''), whose fields are, verbatim:
+\begin{itemize}
+  \item $U : \mathrm{Set}\;Q.B$, \code{isOpen : IsOpen U}, \code{mem : c \in U};
+  \item $f : Q.B \to F.B$, $u : Q.T \to F.T$, \code{base\_eq : f c = b};
+  \item \code{holBase : ContMDiffOn \ldots f U} and
+        \code{holTotal : ContMDiffOn \ldots u (Q.F.proj \^{}-1' U)} ($f$ and $u$ are holomorphic on
+        $U$ and on the total space over $U$);
+  \item \code{over : P.F.proj (u z) = f (Q.F.proj z)} for $z$ over $U$ ($u$ is a map of families);
+  \item \code{fibre : forall a in U, exists i : MarkedCurve.Iso (Q.obj a).val (F.obj (f a)).val,
+        forall x, u (Q.realise a x).val = (F.realise (f a) (i.hom x)).val} ($u$ restricts to
+        isomorphisms of marked fibres);
+  \item \code{central : forall x, u (Q.realise c (e.hom x)).val = (F.realise b x).val} (on the
+        central fibre $u$ is $e^{-1}$).
+\end{itemize}
+None of these fields is altered by this card.
+
+\section{Quantifier-by-quantifier provenance}
+
+\begin{longtable}{@{}p{0.33\textwidth}p{0.30\textwidth}p{0.33\textwidth}@{}}
+\toprule
+Quantifier / hypothesis & Where it comes from & Source \\
+\midrule
+\endhead
+$g\,n:\mathbb{N}$, \code{stableRange g n} & type of the curves; needed so that
+$H^0(T_C(-D))=0$ (stability) and $3g-3+n\ge 0$ & ACG II Ch.~XI (ext.); DM 1969 \S1 (ext.) \\
+$F : \code{CurveFamilyData}\,g\,n$, $b\in F.B$ & the family that is to be versal at $b$ &
+Kodaira--Spencer 1958 (ext.) \\
+$(F.\mathrm{obj}\,b).\mathrm{nodes}=\varnothing$ & smooth central fibre: the deformation
+problem is unobstructed-free of smoothing directions; H\"older/analytic IFT applies on a fixed
+complex manifold & Kodaira--Spencer 1958 (ext.); ACG II Ch.~XI (ext.) \\
+\code{KSInjective F b} & completeness of the Kodaira--Spencer map at $b$; since
+$\dim F.B = 3g-3+n = h^1(T_C(-D))$, injectivity is an isomorphism, which gives surjectivity of
+the linearised Cousin operator & Kodaira--Spencer, \emph{A theorem of completeness for complex
+analytic fibre spaces}, Acta Math.~100 (1958) (ext.) \\
+$\forall Q$, $c\in Q.B$ & arbitrary family to be classified locally & DM 1969 \S1 Lem.~(1.3)
+(ext.) \\
+$\forall e : \code{MarkedCurve.Iso}$ & identification of the central fibres; fixes the
+centred point of the moduli functor & DM 1969 \S1 Lem.~(1.4) (ext.) \\
+(E) \code{Nonempty (LocalClassification \ldots)} & existence of the local classifying map
+(versality of $F$ at $b$) & Kodaira--Spencer 1958 (ext.); DM 1969 \S1 Lem.~(1.3) (ext.) \\
+(U) $\forall L_1\,L_2$, $\exists V$ open, $c\in V$, $V\subseteq L_1.U\cap L_2.U$ & the two
+classifying maps are defined and compared near $c$ & DM 1969 \S1 Lem.~(1.4) (ext.); ACG II
+Ch.~XI, uniqueness of Kuranishi families (ext.) \\
+\code{Set.EqOn L1.f L2.f V} & agreement of base maps on $V$ & as above \\
+\code{Set.EqOn L1.u L2.u (proj\^{}-1' V)} & agreement of the lifts on the whole total space
+over $V$ & as above \\
+\bottomrule
+\end{longtable}
+
+\noindent\emph{Literature status.}  The only paper in \code{docs/} for this part of the project is
+Pardon, \emph{Implicit atlases and virtual fundamental chains}, arXiv:1309.2370v6
+(\code{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt}).  It does not prove
+Theorem~\ref{thm:main}; it \emph{uses} it.  The classical references Kodaira--Spencer 1958,
+Deligne--Mumford 1969 \S1 Lem.~(1.3),(1.4) and ACG II Ch.~XI are therefore cited as
+\textbf{external literature} and are not available in \code{docs/}.
+Pardon's text, by line numbers of the local copy:
+\begin{itemize}
+  \item lines 4194--4197 (\S9.1): ``We denote by $\Mbar_{g,n}$ the Deligne--Mumford moduli space
+        of stable nodal curves of type $(g,n)$, and we denote by $\mathcal{C}_{g,n}\to\Mbar_{g,n}$ the
+        universal family \ldots\ The moduli space $\Mbar_{g,n}$ is a compact complex analytic
+        orbifold.''
+  \item lines 4241--4244 (Definition 9.2.1 (iv)): a thickening datum carries a smooth
+        $\Gamma_\alpha$-manifold $M_\alpha$ with $M_\alpha/\Gamma_\alpha$ an open subset of
+        $\Mbar_{g,n+r_\alpha}/S_{r_\alpha}$, and ``let $\mathcal{C}_\alpha\to M_\alpha$ be the
+        pullback of the universal family; the action of $\Gamma_\alpha$ on $M_\alpha$ lifts
+        canonically to $\mathcal{C}_\alpha$ by the universal property of the pullback''.
+  \item line 6219: the \'etale (orbifold) map $M \to \Mbar_{g,n+\ell}$ used to build the
+        Gromov--Witten implicit atlas.
+\end{itemize}
+Theorem~\ref{thm:main} is exactly the local, family-level content of ``universal family'': the
+chart families of the implicit atlas are versal (every nearby family is pulled back from them,
+(E)) and the pullback is unique as a germ ((U)), which is what makes the lifted group action in
+Definition 9.2.1 (iv) canonical.
+
+\section{Assembly map}
+
+The implementation \code{exists\_unique\_classification} is the term
+\[
+\fun\,g\,n\,h_g\,F\,b\,h_{\mathrm{nodes}}\,h_{\KS}\,Q\,c\,e\;\Rightarrow\;
+\langle\;\code{exists\_classification}\;g\,n\,h_g\,F\,b\,h_{\mathrm{nodes}}\,h_{\KS}\,Q\,c\,e,\;\;
+\code{classification\_germ\_unique}\;g\,n\,h_g\,F\,b\,h_{\mathrm{nodes}}\,h_{\KS}\,Q\,c\,e\;\rangle .
+\]
+Both components are applied to the hypotheses in the order in which the target introduces them
+($g$, $n$, stable range, $F$, $b$, node-free, KS injective, $Q$, $c$, $e$).  The two statements
+were written in their own cards with exactly the target's quantifier prefix, so the assembly is
+a pairing of two already type-checked terms; no new mathematics, no new hypotheses and no
+weakening is introduced.  The target file then discharges its proof by the single term
+\code{exists\_unique\_classification}, so the Lean type checker confirms that the assembled
+statement is the target statement verbatim (same binders, same implicit arguments).
+
+\section{Mathematical content of the assembled pieces (for orientation)}
+
+\paragraph{Existence (card \code{-EXIST}).}
+Fix holomorphic trivialisations of $F$ over a neighbourhood of $b$ and of $Q$ over a neighbourhood
+of $c$ on each of finitely many discs covering the central curve (and near the marks), matched
+along overlaps (\code{MatchedCharts}, \code{ProductCharts}).  The difference of the two
+trivialisations is a \v{C}ech $1$-cocycle for the sheaf of vector fields vanishing at the marks,
+twisted by the difference of the base maps; solving the resulting Cousin problem produces the base
+map and the lift (\code{Cousin}, \code{Glue}).  The nonlinear Cousin problem is reduced
+(\code{Cousin.Nonlinear.Reduce}) to a linear one, solved by a convergent series
+(\code{Cousin.Nonlinear.Solve.Series}) via the analytic implicit function theorem on Banach
+spaces, with the linear solvability provided by the bounded generation of $H^1(T_C(-D))$ by
+$3g-3+n$ classes (\code{VectorCohomology}, Riemann--Roch) together with KS surjectivity.  The final
+gluing is \code{classification\_of\_cousin\_solution} in \code{Solve/Basic.lean}, and
+\code{exists\_classification} in \code{Existence/Basic.lean} instantiates the $H^1$ bound with
+\code{vector\_h1\_bound}.
+
+\paragraph{Germ uniqueness (card \code{-UNIQ}).}
+Write both classifications in the chart of $Q.B$ at $c$ and of $F.B$ at $b$; by properness of
+$Q$ over a compact neighbourhood one reduces to finitely many local charts of the total space.
+The proof is an induction on the Taylor order in the base (\code{Uniqueness.Taylor},
+\code{eq\_zero\_of\_iteratedDeriv}): the leading coefficients of the difference of the two lifts
+glue to a holomorphic lift of the leading coefficient of the difference of the two base maps; the
+latter is a vertical vector field vanishing at the marks, hence zero by stability
+($H^0(T_C(-D))=0$), and the base difference is then killed by injectivity of the KS map
+(\code{Uniqueness.Field}).  Shrinking by one third and removing the image of the complement of the
+chosen cover yields the open neighbourhood $V$ on which both $f$ and $u$ agree.
+
+\section{Verification}
+
+\begin{itemize}
+  \item The target text was copied verbatim to \code{scratch/PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV.lean}
+        (same SHA-256 as the locked target) and checked with a single Lean job after the assembly
+        module was written to its formal path: job \code{4b2a13a9-8f0c-48fd-8e7b-92c76b49d43b},
+        \texttt{finished with state=PASSED}, 0 errors (the 167 warning lines in the log all come
+        from pre-existing dependency files such as \code{VectorCohomology/Basic.lean}; none from the new
+        module).
+  \item The new module imports only the two specifications and the two sibling modules
+        \code{Existence.Basic}, \code{Uniqueness.Basic}; it never imports \code{Targets}.
+  \item No placeholder proof, extra logical assumption, \code{native\_decide}, \code{implemented\_by}
+        or \code{unsafe} construct appears anywhere in the new module; the formal \code{CHECK} and
+        the project-wide audit are recorded in \code{review.md}.
+\end{itemize}
+
+\end{document}
