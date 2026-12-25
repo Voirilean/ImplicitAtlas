@@ -1,0 +1,44 @@
+\section*{PR\_ANALYSIS\_EL2-ASY-DECAY-LOCAL-NORM}
+Pardon C.11.1--C.11.2 uses a local square norm in the interior elliptic
+estimate, while the exponential decay bound is on the $L^2$ norms of
+the longitudinal slices. This card closes the exact link between both
+quantities, without any regularity assumption beyond the given
+continuous representative on the cylinder.
+
+At a point $x=(t_0,s_0)$ of longitudinal distance at least one, every
+point $(t,s_0+q-1/2)$, $0\le q\le 1$, lies in the original cylinder
+for every real $t$. This follows directly from each of the three
+region distance formulas. Thus the shifted square lies in the actual
+domain of continuity, and all its squared-norm integrals are finite.
+
+Use the measure-preserving equivalence from the actual Euclidean
+coordinate plane to $\mathbb R^2$ with product Lebesgue measure.
+Its inverse is precisely the two-component vector constructor.
+The preimage of \texttt{localSquare} is the product of the two
+closed unit intervals. Restrict the measure-preserving equivalence
+to this rectangle and apply Fubini in the order $t$ first, then $s$.
+For each fixed longitudinal slice, continuity and the given
+periodicity under addition of \texttt{planeDir 0} imply period one
+of the real squared-norm function. Translation of the interval
+integral and periodic invariance identify its integral over the
+translated unit interval with the integral over $(0,1]$.
+The endpoints have zero Lebesgue measure. This is exactly the
+integral defining \texttt{circleNorm}; its square root squared
+recovers the nonnegative integral.
+
+Write $L,R$ for the original nonnegative endpoint norms and
+$B=\exp(|\mu\,\mathrm{gap}|)\cdot
+\mathrm{decayBound}(s_0,L,R)$. If $|s-s_0|\le1$ then
+$a(s-s_0)\le |a|$ for any real $a$. Applying this inequality to
+each exponential term in the positive, negative or finite
+cylinder formula proves
+$\mathrm{decayBound}(s,L,R)\le B$. In particular the argument
+does not assume that $\mu$ or the product $\mu\,\mathrm{gap}$
+is nonnegative. By the supplied circle bound the inner square
+integral is at most $B^2$ on every longitudinal slice.
+The outer interval has length one, so Fubini and integral
+monotonicity yield the desired squared-norm bound and the
+nonnegative square-root inequality.
+
+The formal result \texttt{circleToSquare} is the locked target
+exactly. Only the owned implementation and notes are changed.
