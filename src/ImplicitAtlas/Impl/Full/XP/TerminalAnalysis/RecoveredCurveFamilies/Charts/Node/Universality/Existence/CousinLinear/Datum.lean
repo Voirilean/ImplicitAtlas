@@ -1,6 +1,8 @@
 import Mathlib
 import ImplicitAtlas.Specs.Full.DM.CurveFamilyData
 import ImplicitAtlas.Specs.Full.DM.ForgetStabilize
+import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.Universality.Existence.BufferedCousin.Coordinate
+import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.Universality.Existence.BufferedCousin.Branch
 
 /-!
 # The nodal Cousin datum and its coordinate facts
@@ -400,6 +402,68 @@ theorem cover_basic (D : NodalCover F b) :
     exact ⟨h1, h2, h3, h4, D.G_deriv_ne hz⟩
   · intro i j z hz hW hG
     exact D.mem_Ov_iff.2 ⟨hz, hW, hG⟩
+
+/-! ## Repaired buffered nodal cover interface
+
+The legacy `NodalCover` above is retained solely for backward compatibility with already completed
+modules (`Branch`, `Lift`, `Unique`, `Decompose`). Its `hcov` axiom—requiring finitely many product
+chart half-discs to cover the entire smooth locus of a nodal central fibre—is unsatisfiable whenever
+the central fibre has a node (see `CoverBufferRegression.old_nodalCover_empty_of_node`), and it
+lacks a holomorphic radius buffer `δr < δrPlus` for the node charts.
+
+`BufferedNodalCover` and `BufferedCover` (= `BufferedCousin.WorkingCover`) provide the repaired
+contract used by `SOLVE`, `PR_ANALYSIS_DM2-CHARTS-NODE-UNIV-EXIST-SOLVE-LINEAR`, and
+`PR_ANALYSIS_DM2-CHARTS-NODE-UNIV-EXIST-SOLVE-NONLINEAR`:
+* node charts defined with holomorphic local inverse `Z` on a strictly larger radius `δrPlus > δr`,
+  pairwise disjoint and avoiding all marked points;
+* working node domains `O j = {z ∈ Oplus j | ‖X j z‖ < δr ∧ ‖Y j z‖ < δr}`;
+* true normalization cover `hcov`: every central-fibre point lies either in a product chart
+  half-disc `ψ i (ball 0 (1/2)) b` or in an inner nodal disc `y ∈ O j ∧ ‖X j y‖ < δr/2 ∧ ‖Y j y‖ < δr/2`;
+* product charts on `ball 0 1` with working radius `3/4 ≤ r < 1`.
+-/
+
+/-- Repaired nodal cover with holomorphic radius buffer `δr < δrPlus` and true normalization cover. -/
+abbrev BufferedNodalCover (F : CurveFamilyData g n) (b : F.B) : Type :=
+  BufferedCousin.BufferedNodalCover F b
+
+/-- Repaired buffered nodal cover equipped with working disc radius `3/4 ≤ r < 1`. -/
+abbrev BufferedCover (F : CurveFamilyData g n) (b : F.B) : Type :=
+  BufferedCousin.WorkingCover F b
+
+/-- Linearised Cousin data on a repaired buffered cover. -/
+abbrev BufferedDat {F : CurveFamilyData g n} {b : F.B} (D : BufferedCover F b) : Type :=
+  BufferedCousin.Dat D
+
+/-- Linearised Cousin unknowns on a repaired buffered cover. -/
+abbrev BufferedSol {F : CurveFamilyData g n} {b : F.B} (D : BufferedCover F b) : Type :=
+  BufferedCousin.Sol D
+
+/-- Basic coordinate facts for a repaired buffered cover. -/
+theorem buffered_cover_basic (D : BufferedCover F b) :
+    (∀ i j, IsOpen (D.Ov i j)) ∧
+    (∀ i j, IsOpen (D.Ax i j) ∧ IsOpen (D.Ay i j) ∧ IsOpen (D.Dom i j)) ∧
+    (∀ i j, D.Ax i j ⊆ D.Dom i j ∧ D.Ay i j ⊆ D.Dom i j ∧ D.Ax i j ∩ D.Ay i j = ∅) ∧
+    (∀ i j, ∀ z' ∈ D.Dom i j, D.Xb i j z' * D.Yb i j z' = 0) ∧
+    (∀ i j, DifferentiableOn ℂ (D.Xb i j) (D.Dom i j) ∧
+      DifferentiableOn ℂ (D.Yb i j) (D.Dom i j)) ∧
+    (∀ i j, DifferentiableOn ℂ (D.G i j) (D.Ov i j)) ∧
+    (∀ i j, ∀ z' ∈ D.Ov i j, D.ψ i z' b ∈ D.W j ∧ D.G i j z' ∈ Metric.ball (0 : ℂ) D.r ∧
+      D.ψ j (D.G i j z') b = D.ψ i z' b ∧ D.G j i (D.G i j z') = z' ∧ deriv (D.G i j) z' ≠ 0) ∧
+    (∀ i j k, ∀ z' ∈ D.Ov i j, D.G i k z' = D.G j k (D.G i j z')) ∧
+    (∀ i j, ∀ z' ∈ Metric.ball (0 : ℂ) D.r, D.ψ i z' b ∈ D.W j →
+      D.G i j z' ∈ Metric.ball (0 : ℂ) D.r → z' ∈ D.Ov i j) :=
+  BufferedCousin.cover_basic D
+
+/-- Branch nondegeneracy and outer-annulus product chart covering on a repaired buffered cover. -/
+theorem buffered_branch_facts (D : BufferedCover F b) :
+    (∀ i j, Set.InjOn (D.Xb i j) (D.Ax i j) ∧ Set.InjOn (D.Yb i j) (D.Ay i j)) ∧
+    (∀ i j, ∀ z ∈ D.Ax i j, deriv (D.Xb i j) z ≠ 0 ∧ D.Yb i j z = 0) ∧
+    (∀ i j, ∀ z ∈ D.Ay i j, deriv (D.Yb i j) z ≠ 0 ∧ D.Xb i j z = 0) ∧
+    (∀ (j : Fin D.δ) (ζ : ℂ), D.δr / 2 ≤ ‖ζ‖ → ‖ζ‖ < D.δr →
+      (∃ i z, z ∈ D.Ax i j ∧ D.Xb i j z = ζ ∧ D.ψ i z b = D.Z j b ζ 0) ∧
+      (∃ i z, z ∈ D.Ay i j ∧ D.Yb i j z = ζ ∧ D.ψ i z b = D.Z j b 0 ζ)) ∧
+    (∀ j, (∃ i, (D.Ax i j).Nonempty) ∧ (∃ i, (D.Ay i j).Nonempty)) :=
+  BufferedCousin.branch_facts D
 
 end NodalLinear
 
