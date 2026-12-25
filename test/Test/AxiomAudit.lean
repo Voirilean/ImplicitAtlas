@@ -120,6 +120,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "DMNOD-BUF-BRANCH"] },
     { module := voirileanMkName ["Targets", "DMNOD-BUF-COORD"] },
     { module := voirileanMkName ["Targets", "DMNOD-BUF-DATUM"] },
+    { module := voirileanMkName ["Targets", "DMNOD-BUF-NODE-LIFT"] },
     { module := voirileanMkName ["Targets", "DR01"] },
     { module := voirileanMkName ["Targets", "DR02"] },
     { module := voirileanMkName ["Targets", "DR03"] },
