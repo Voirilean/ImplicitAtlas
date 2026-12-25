@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLB-MODEL-MULT：系数依赖 $W^{k,2}$ 函数的线性乘子}
+
+声明在 \texttt{.../FloerConnectionSection/Model/Multiplier/Basic.lean}。
+\begin{theorem}
+设 $k\ge4$，$V\Subset U\subset\mathbb R^2$，$K\subset W\subset\mathbb R^{1+n}$（$K$ 紧、$W$ 开），
+$\Phi\colon W\to\mathrm{Hom}(\mathbb R^m,\mathbb R^l)$ 光滑，$R<\infty$。则存在 $C<\infty$，
+对一切在 $U$ 上连续、$(y_0,f(y))\in K$、$\sum_i\|f_i\|_{W^{k,2}(U)}\le R$ 的 $f$
+和一切 $g\in W^{k,2}(U,\mathbb R^m)$，函数 $\Phi(y_0,f)g$ 属于 $W^{k,2}(V)$，且
+$\sum_j\|(\Phi(y_0,f)g)_j\|_{W^{k,2}(V)}\le C\sum_i\|g_i\|_{W^{k,2}(U)}$
+（\texttt{linearMultiplier}）。
+\end{theorem}
+
+证明（Pardon, arXiv:1309.2370, C.1.6、C.4、B.4）。
+取 $\delta>0$ 使 $\overline V$ 的闭 $\delta$ 邻域含于 $U$，令 $V'$ 为其开 $\delta$ 邻域，
+则 $V\Subset V'\Subset U$。内部 Sobolev 嵌入（\texttt{FloerEndMap.Topo.embed}）给出常数
+$C_e$：连续且 $\|h\|_{W^{k,2}(U)}\le1$ 的 $h$ 在 $V'$ 上满足 $|h|\le C_e$。
+记 $N=\sum_i\|g_i\|_{W^{k,2}(U)}$。
+
+若 $N=0$，则 $g=0$ 在 $U$ 上几乎处处成立，故左端为零。
+
+若 $N>0$，取 $g_i$ 的连续代表 $G_i$（\texttt{representativeEmbedding}），令 $h_i=G_i/N$，
+则 $\|h_i\|_{W^{k,2}(U)}\le1$，从而在 $V'$ 上 $|h_i|\le C_e$。把 $F=(f,h)$ 作为 $n+m$ 分量
+函数代入复合估计 \texttt{sobolevComposition}（区域对 $V\Subset V'$），复合函数取
+$\Phi'(t,v,w)=\Phi(t,v)w$，紧集取 $K\times\overline B_{C_e}$ 的像，半径取 $R+m$。
+所得常数 $C$ 与 $f,g$ 无关。最后由 $\Phi(y_0,f)g=N\,\Phi'(y_0,F)$（几乎处处，
+对第二个变量线性）和范数的齐次性、a.e.\ 不变性得结论。
+\end{document}
