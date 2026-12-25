@@ -1,0 +1,30 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-ASM-RIGID-KILL}
+
+\textbf{Statement.} Let $b$ be a point of a holomorphic nodal family of stable curves and
+$\xi$ a holomorphic vertical vector field along the normalisation of the fibre over $b$ which
+takes equal values on the two preimages of every node and vanishes at the marked points.
+Then $\xi=0$. (Deligne--Mumford 1969, Lemma (1.4): a stable curve has no infinitesimal
+automorphisms.)
+
+\textbf{Proof} (Lean: \texttt{vertical\_field\_zero\_nodal}).
+Write $\mu$ for the holomorphic normalisation map into the total space.
+\begin{enumerate}
+\item At preimages of smooth points the kernel of $d\pi$ is the tangent line of $\mu$, so
+$\xi=d\mu(\eta)$. Preimages of nodes are finitely many (they come from the branch points of the
+normalisation of the fibre), and the relation $\xi\in\operatorname{im}d\mu$ is closed: in local
+coordinates all $2\times 2$ minors of $(\xi,\mu')$ vanish on a punctured disc, hence at the centre,
+where $\mu'\ne 0$. Thus $\xi=d\mu(\eta)$ everywhere.
+\item Let $z\ne z'$ be the two preimages of a node $c$ and $\alpha$ the smooth node chart with
+$\pi=(\alpha_1\alpha_2,\alpha')$. Along the normalisation near $z$ one has $\alpha_1\alpha_2=0$
+and $\alpha'=0$; differentiating the product along real lines gives
+$d\alpha_1(w)\,d\alpha_2(w)=0$ for all $w$, so one of $d\alpha_1,d\alpha_2$ vanishes at $z$ and the
+other is injective. Both branches cannot be of the same type: otherwise the two coordinate maps
+would be local homeomorphisms onto a neighbourhood of $0$, giving two distinct preimages of the
+same smooth point near $c$, contradicting the uniqueness of lifts. Hence the two tangent lines are
+transverse and $\xi(z)=\xi(z')$ forces $\xi(z)=0$.
+\item Therefore $\eta$ is a holomorphic vector field on the normalisation vanishing at the marks
+and at the preimages of the nodes. If $\eta\neq 0$, its flow (built on a finite atlas) is a
+one-parameter group of biholomorphisms fixing these points, hence descends to automorphisms of the
+marked nodal curve. The automorphism group is finite by stability, so the connected orbit of every
+point is a single point, contradicting $\eta\ne0$.
+\end{enumerate}
