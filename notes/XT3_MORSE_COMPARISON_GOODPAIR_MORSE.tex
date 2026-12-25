@@ -1,0 +1,29 @@
+\section*{XT3\_MORSE\_COMPARISON\_GOODPAIR\_MORSE：临界值两两不同的 Morse 函数}
+
+目标：闭辛流形 $X$（模型空间 $E$）上存在光滑 Morse 函数，其临界值两两不同。
+实现：\texttt{ImplicitAtlas.Impl.Full.MC.MorseFunctionExistence.proved}。
+出处：Weber, arXiv:math/0411465, Theorem 2.4；Milnor, \emph{Morse theory}, §6。
+证明只用到流形的紧性、Hausdorff 性和光滑结构。
+
+\subsection*{参数族}
+取有限个坐标卡中心 $c_j$、截断函数 $\rho_j$ 和紧集 $K_j$，使 $K_j$ 覆盖 $X$ 且
+$\rho_j=1$ 在 $K_j$ 的邻域上。记 $\Phi(x)=(\rho_j(x)\,e(\phi_j x))_j\in V$，
+参数是 $\ell\in V^*$，函数是 $\ell\circ\Phi$。
+
+\subsection*{开与稠密}
+对每个 $j$，令 $G_j$ 为使 $\ell\circ\Phi$ 在 $K_j$ 上的临界点都非退化的 $\ell$。
+\begin{itemize}
+\item $G_j$ 开：坏条件在 $V^*\times K_j$ 中闭，沿紧因子投影仍闭（\texttt{isOpen\_good}）。
+\item $G_j$ 稠密：在 $\rho_j=1$ 处 $V$ 到第 $j$ 个分量的投影给出坐标本身，
+  所以可用 $\beta\circ\mathrm{pr}_j$ 把导数平移 $\beta$。
+  对导数映射用 Sard 定理（\texttt{VFC.volume\_critical\_values\_eq\_zero}），
+  取任意小的正则值即可（\texttt{dense\_good}）。
+\end{itemize}
+有限个开稠集之交非空，得到 Morse 函数 $f_0$。临界点处的非退化性与坐标卡无关
+（\texttt{chart\_transfer}）。
+
+\subsection*{分离临界值}
+$f_0$ 的临界点有限（\texttt{finite\_criticalLocus}）。在各临界点处取支集两两不交的
+截断函数 $\beta_c$，令 $g=f_0+\sum_c s\,k_c\,\beta_c$，其中 $k_c$ 两两不同。
+当 $s$ 很小时，远离临界点处不产生新临界点（同样的开性论证）；
+临界点附近 $g$ 与 $f_0$ 只差常数。除去有限个 $s$ 后，各临界值 $f_0(c)+s\,k_c$ 两两不同。

@@ -467,6 +467,7 @@ import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Topo.Proof
 import ImplicitAtlas.Impl.Full.MC.Dichotomy.Basic
 import ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.LocalFlow
 import ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.Proof
+import ImplicitAtlas.Impl.Full.MC.MorseFunctionExistence.Proof
 import ImplicitAtlas.Impl.Full.MC.MorseSingularComparison.Model
 import ImplicitAtlas.Impl.Full.MC.MorseSmale.Basic
 import ImplicitAtlas.Impl.Full.MC.RationalCoefficients.Proof
