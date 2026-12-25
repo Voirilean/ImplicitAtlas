@@ -69,3 +69,18 @@ Saved in `docs/shared/notes/FIX_HA_HOCOLIM_LOCALLY_COMPACT-files/`:
 Re-open / un-cancel `PR_HA_HOCOLIM_KSHEAF` (or retarget `FIX_HA_HOCOLIM_LOCALLY_COMPACT`),
 then run `vl.sh finish --session 41d7b5e3-... --review-file ... --wait` again with the workspace
 content described above.
+
+## Re-verification (session `83176383-d7da-4fba-950f-e05c14589d75`, 2026-12-25 14:13–14:45 UTC)
+
+Re-applied the six saved files verbatim from `FIX_HA_HOCOLIM_LOCALLY_COMPACT-files/` (and the saved
+`LocalCompactRegression.lean`) to the session workspace. Results:
+
+* SOURCE check PASSED (2386 Lean files).
+* LEAN check `src/Targets/PR_HA_HOCOLIM_KSHEAF.lean` **PASSED** (job `2932e044-e3c9-4052-bf94-4bacfe458d5f`, 14:30 UTC, 6623 modules).
+* LEAN check `KSheaf/LocalCompactRegression.lean` **PASSED** (job `3d7b29b0-6a71-4291-94e4-c091b75ed083`, 14:40 UTC).
+* `finish` and `check --kind CHECK` both still return
+  `400 不合法的请求: 待修复目标卡片 'PR_HA_HOCOLIM_KSHEAF' 已作废或无锁定 targetCode`
+  because `PR_HA_HOCOLIM_KSHEAF` remains CANCELED and its `src/Targets/PR_HA_HOCOLIM_KSHEAF.lean` is gone from main.
+
+Still needed from a project admin: re-open `PR_HA_HOCOLIM_KSHEAF` (or retarget this MAINTENANCE card to a live
+card / drop the voided-target check), then `finish` with exactly these six files.
