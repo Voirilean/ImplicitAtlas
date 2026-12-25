@@ -1,0 +1,23 @@
+\section*{CD02\_ALPHA\_QUASIISO：Pardon A.9.12 的比较映射 $\alpha$ 是拟同构}
+
+\textbf{结论.} 设 $X$ 紧 Hausdorff，$F$ 为有限局部层。(A.9.13) 的厚化分划 Čech 复形到刚性
+Čech 复形的映射 $\alpha$ 是拟同构。Lean 声明 \texttt{proved}；更一般地
+\texttt{alpha\_isQuasiIso} 对任意紧集预层复形 $G$ 成立，层条件和 Hausdorff 性都没有用到。
+
+\textbf{证明.}
+\begin{enumerate}
+\item \emph{每个刚性覆盖都来自厚化}（\texttt{ofCover}）：对刚性覆盖 $V$，取其纤维
+$\{x: V_x=W\}$ 构成的有限分划，加细任意给定分划 $P$，开邻域取 $U_v=V_x$（$x\in v$）。闭纤维条件给出
+$\overline v\subset U_v$，且 \texttt{thickCover}$\,=V$。若 $V$ 细于 \texttt{thickCover}$\,a$，则
+$a\le$ \texttt{ofCover}$\,V\,a$。
+\item \emph{单个阶段}：$\alpha_a$ 是沿标号映射 $g:x\mapsto$（含 $x$ 的块）的拉回。取截面
+$\sigma$（每块选一点），则 $g\sigma=\mathrm{id}$，所以 $\sigma^*\alpha_a=\mathrm{id}$；另一复合是
+$\tau^*$，$\tau=\sigma g$，且 $\tau$ 不改变面。
+\item \emph{Prism 同伦}（\texttt{prism}、\texttt{homotopy\_total}）：对升序单形
+$t_0<\dots<t_p$ 定义
+\[ (hc)(t)=\sum_k(-1)^k\,c(t_0,\dots,t_k,\tau t_k,\dots,\tau t_p), \]
+右端按交错上链读取任意元组。由带符号拉回与 Čech 微分可交换，可得元组上的微分公式，从而
+$\delta h+h\delta=\tau^*-\mathrm{id}$。$h$ 与内部微分可交换，列符号使总复形上的交叉项抵消。
+\item \emph{取余极限}：厚化分划与刚性覆盖都是有向的。两侧上同调类和余边界都来自某个有限阶段，
+结合第 1、2 步得到单射与满射。
+\end{enumerate}
