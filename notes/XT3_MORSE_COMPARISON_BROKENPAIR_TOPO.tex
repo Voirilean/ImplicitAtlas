@@ -1,0 +1,69 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\begin{document}
+\section*{XT3: topology of the space of stable Morse trajectories}
+
+Let $M$ be closed, $f$ Morse, and let $Y=M\times\Delta^n$. A stable trajectory
+$\sigma$ has pieces $g_i=(u_i,\lambda_i)$ with $u_i'=-\nabla f(u_i)$ and
+$\lambda_{i,j}'=\pi\sin(\pi\lambda_{i,j})$, running from $c_i$ to $c_{i+1}$,
+where $c_j=(\mathrm{crit}_j,\text{vertex}_j)$. Its image is
+$\bigcup_i g_i(\mathbb R)\cup\{c_0,\dots,c_k\}$, and the topology of
+$M^{\rm morse}$ is the Vietoris topology pulled back along the image
+(Wehrheim, (2.1.1)).
+
+\begin{lemma}
+$L(x,\lambda)=f(x)+\sum_j\cos(\pi\lambda_j)$ strictly decreases along every
+piece of a stable trajectory.
+\end{lemma}
+\begin{proof}
+$\tfrac{d}{ds}L(g_i)=-|\nabla f(u_i)|^2-\sum_j(\lambda_{i,j}')^2\le0$. If it
+vanishes at one time, then by uniqueness of solutions both components are
+constant, which contradicts stability (no piece is constant).
+\end{proof}
+
+\begin{lemma}
+The image determines the isomorphism class.
+\end{lemma}
+\begin{proof}
+The rest points contained in the image are exactly $c_0,\dots,c_k$, and
+$L(c_0)>\dots>L(c_k)$; hence $k$ and the $c_j$ are recovered. The set
+$g_i(\mathbb R)$ is the part of the image with
+$L(c_{i+1})<L<L(c_i)$. Two solutions of the same autonomous equation with a
+common point differ by a translation.
+\end{proof}
+
+\begin{theorem}
+$M^{\rm morse}$ is Hausdorff and second countable.
+\end{theorem}
+\begin{proof}
+Each image is compact (each piece has limits at both ends) and by the lemma the
+image map is injective, so $M^{\rm morse}$ is a subspace of the compact subsets
+of the compact metrizable space $Y$ with the Vietoris topology. Separation of
+two compact sets follows from normality of $Y$. For a countable base $B$ of $Y$
+closed under finite unions, the sets $\{K\subseteq V\}$, $V\in B$, and
+$\{K\cap b\neq\emptyset\}$, $b\in B$, generate the topology on compact sets.
+\end{proof}
+
+\begin{theorem}
+For $n=0$ the class of the one-piece trajectory through a noncritical point
+depends continuously on the point.
+\end{theorem}
+\begin{proof}
+Let $\phi_t$ be the flow of $-\nabla f$ and $S$ the set of points whose orbit
+runs from $p$ to $q$. The image of the class through $x\in S$ is
+$\overline{\phi_{\mathbb R}(x)}=\phi_{\mathbb R}(x)\cup\{p,q\}$. Openness of
+$\{x\in S:\overline{\phi_{\mathbb R}(x)}\cap U\ne\emptyset\}$ is finite-time
+continuity. For $\{x\in S:\overline{\phi_{\mathbb R}(x)}\subseteq U\}$ one needs
+the energy estimate at the ends (Weber, \S3.2): if $x_\alpha\to x$ in $S$ and
+$t_\alpha\to+\infty$, then $\phi_{t_\alpha}(x_\alpha)\to q$. Otherwise choose a
+neighbourhood $V$ of $q$ whose closure contains no other critical point, and
+times $s_\alpha\le t_\alpha$ with $\phi_{s_\alpha}(x_\alpha)\in\partial V$
+(connectedness). Along an ultrafilter $\phi_{s_\alpha}(x_\alpha)\to
+y\in\partial V$ and $s_\alpha\to\infty$. Monotonicity of $f$ along orbits and
+$\phi_t x\to q$, $\phi_t x_\alpha\to q$ give $f(\phi_r y)=f(q)$ for all $r$, so
+$y$ is critical, a contradiction. The end at $-\infty$ is the same statement for
+$-f$ and the reversed flow.
+\end{proof}
+\end{document}
