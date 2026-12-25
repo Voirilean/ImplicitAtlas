@@ -1,0 +1,54 @@
+\section*{FIX\_PLUMB\_EULER\_PAIRWISE\_BANDS}
+Gupta, \S 5.1, plumbing topology. The original SETUP target wrongly
+required same-type outer and inner annular images to be disjoint for
+\emph{all} indices $e,e'$, including $e=e'$. For $\rho>0$, the outer
+band contains the real point $3\rho/4$. For $s\ne 0$, the inner band
+contains the real point $3|s|/(2\rho)$. Their images under any function
+are therefore nonempty and cannot be disjoint from themselves.
+The previous feedback provided the topology of two spheres joined by
+plumbing $\rho=1,s=1/8$, with the actual geometric premises satisfied.
+The correction is exactly \texttt{Pairwise} for the two same-type
+disjointness claims. The last cross-type disjointness still holds for
+all pairs, including $e=e'$. No other hypotheses or conclusions are
+changed. The downstream Euler assembly requires the real geometry and
+the disjointness arguments use distinct indices.
+
+We also supply the actual corrected theorem \texttt{plumbing\_decomposition}
+in Setup.lean, so that the maintenance requires no placeholder for the
+unfinished original proof. Let $W$ be the complement of the finite
+union of closed half-radius cap images, and let $D_k$ be the images of
+the radius-$\rho$ open discs. The caps are compact, their images are
+compact by the actual partial homeomorphisms on their targets, and
+their union is closed in the Hausdorff total surface. Thus $W$ is open.
+The discs are open by the genuine chart image map, pairwise disjoint
+by the given disjoint cap images, and cover the omitted caps. The
+intersection $W\cap D_k$ is exactly the image of the open outer band:
+use the chart's injectivity for the cap of the same index, and the
+pairwise disjointness of the discs for all other indices.
+
+All indicated homeomorphisms are constructed from the actual maps,
+restricted to the relevant open subspaces: continuous, injective and
+open onto the respective image. No arbitrary homeomorphism witness
+is introduced. The annular map has domain
+$|s|/\rho<|x|<\rho$. Its outer band satisfies
+$\rho/2<|x|<\rho$, and its inner band satisfies
+$|s|/\rho<|x|<2|s|/\rho$. The strict smallness
+$|s|<\rho^2/4$ yields $2|s|/\rho<\rho/2$, so both are actual subsets
+of the annulus and are disjoint, even for the same node. For inner
+band points the exchange $x\mapsto s/x$ lies in the outer band and
+the double exchange is the identity. The given two chart attachment
+identities place precisely those bands in $f(W)$, and the given middle
+exclusion precludes any other annular point. Its image decomposition
+therefore follows with both actual open pieces and their restricted
+homeomorphisms. The given pairwise disjointness of distinct annular
+images implies the two repaired \texttt{Pairwise} claims and gives the
+cross-type claims for distinct indices. For equal indices the
+annular map's actual injectivity and the strict radial separation
+give the cross-type disjointness.
+
+The Lean regressions \texttt{outerBand\_nonempty} and
+\texttt{innerBand\_nonempty} supply explicit positive points.
+\texttt{no\_self\_disjoint\_outer} and
+\texttt{no\_self\_disjoint\_inner} formally refute the old self-pair
+conclusions for every actual map. The corrected same-node cross
+disjointness is proved in \texttt{plumbing\_decomposition}.
