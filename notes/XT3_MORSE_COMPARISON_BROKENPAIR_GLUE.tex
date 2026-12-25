@@ -1,0 +1,44 @@
+\section*{XT3\_MORSE\_COMPARISON\_BROKENPAIR\_GLUE: the gluing chart of a two-piece broken trajectory}
+
+\textbf{Statement.} Let $(f,J)$ be Morse--Smale, $\operatorname{ind}p=\operatorname{ind}q+2$, and let
+$x\in\overline{\mathcal M}(p,q)$ have two pieces, broken at $r$. Then $x$ has a chart
+$e:O\to[0,1)$, $e(x)=0$, on an open neighbourhood $O$, such that every $y\neq x$ in $O$ has one piece.
+In the notation of the Lean statement: \texttt{breaks}$+1=$\texttt{pieces} and
+\texttt{depth}$=$\texttt{breaks}$+$\texttt{faceDepth}.
+
+The argument is the gluing construction of Weber (Theorem 3.9), parametrised by the gluing time.
+
+\textbf{Coordinates at $r$.} In a chart $\varphi$ around $r$ the descending flow solves
+$z'=V(z)=(A_1z_1,A_2z_2)+g(z)$, with $A_1$ uniformly positive, $A_2$ uniformly negative and $g$
+globally $\varepsilon$-Lipschitz, $g(0)=0$, $Dg(0)=0$. Since $V$ is globally Lipschitz it has a
+global flow $\Phi$ (\texttt{Flow.exists\_flow}).
+
+\textbf{Graphs.} Choose points $a_0$, $b_0$ of the two pieces close to $r$. Morse--Smale
+transversality gives $C^1$ disks through them in $W^s(p)$ and $W^u(q)$. By the inclination lemma
+there are times $t_1,t_2$ such that $\Phi_{t_1}$ of the first disk is the graph $z_2=G_1(z_1)$ and
+$\Phi_{-t_2}$ of the second disk is the graph $z_1=G_2(z_2)$, with $G_i$ $1$-Lipschitz.
+
+\textbf{Boundary value problem.} For every large $T$ there is a unique orbit $z_T:[0,T]\to$ chart
+with $z_T(0)$ on the first graph and $z_T(T)$ on the second; $z_T$ depends continuously on $T$ and
+converges to the two half-orbits $\alpha,\beta$. Put $w(T)=\varphi(z_T(0))$; it lies on an unbroken
+trajectory from $p$ to $q$, whose class is $Y(T)$.
+
+\textbf{The arc.} Define $H(0)=x$ and $H(u)=Y(T_*-\log u)$ for $0<u\le1$.
+\begin{itemize}
+\item $H$ is continuous: for $u>0$ by continuity of $T\mapsto w(T)$ and of the class of a
+non-stationary point; at $u=0$ by the convergence criterion for broken limits.
+\item $H$ is injective: if $Y(T)=Y(T')$ then $w(T')=\psi_s w(T)$ with $s$ small. An orbit meets the
+graph $z_2=G_1(z_1)$ only once near $\alpha(0)$: the displacement along the flow is at least
+$s\,|V(\alpha(0))|/2$, while the weighted estimate for two solutions with the same boundary data
+bounds it by $O(s\,e^{-\mu(T-s)/2})$. Hence $s=0$, and the same argument at the other end gives
+$T=T'$.
+\item $H([0,1))$ contains a neighbourhood of $x$: a one-piece class close to $x$ has an orbit
+passing close to both pieces and staying near $r$ in between. It therefore meets both disks, up to
+a small time shift, and by uniqueness it is one of the $z_{T'}$ with $T'>T_*$.
+\end{itemize}
+A continuous injection of $[0,1]$ into a Hausdorff space is an embedding, so the covering property
+gives the half-line chart. No invariance of domain is needed.
+
+\textbf{Lean.} \texttt{Glue.Flow.exists\_flow}, \texttt{Glue.Flow.cross\_once},
+\texttt{Glue.Flow.orbit\_bound}, \texttt{Glue.chart\_of\_curve}, and the final theorem
+\texttt{Glue.proved}.
