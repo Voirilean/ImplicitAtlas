@@ -1,0 +1,49 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-NORM: the plumbed surface of a normalisation}
+
+\begin{theorem}
+Let $X$ be a compact Riemann surface, possibly disconnected, $E$ a finite set, and
+$u_{e,\pm}$ coordinate charts whose discs $u_{e,\pm}^{-1}(\bar B_\rho)$ are pairwise disjoint.
+Let $0<|s_e|<\rho^2/4$. Removing the closed discs of radius $\rho/2$ and gluing in the annuli
+$V_e=\{|s_e|/\rho<|x|<\rho\}$ by $x=u_{e,+}$ and $s_e/x=u_{e,-}$ gives a compact Riemann surface
+$Y$, with the inclusion $f$ of the punctured surface and the annular charts $h_e\colon V_e\to Y$.
+\end{theorem}
+
+\paragraph{Sources.} Deligne--Mumford, \emph{The irreducibility of the space of curves of given
+genus}, \S1; Gupta, arXiv:1311.4933, \S2 (plumbing $xy=t$); Arbarello--Cornalba--Griffiths,
+\emph{Geometry of Algebraic Curves} II, Ch.~XI.
+
+\begin{proof}
+If $X$ is empty then so is $E$ and there is nothing to glue. Otherwise let $W$ be the complement
+of the closed $\rho/2$-discs and $A_{e,\pm}=u_{e,\pm}^{-1}\{\rho/2<|x|<\rho\}$. Define a partial
+biholomorphism $\varphi_e\colon W\to V_e$ on $A_{e,+}\sqcup A_{e,-}$ by $u_{e,+}$ and
+$s_e/u_{e,-}$. The inverse is $u_{e,+}^{-1}(v)$ when $|v|>\rho/2$ and $u_{e,-}^{-1}(s_e/v)$ when
+$|s_e/v|>\rho/2$; the two cases exclude each other because $|s_e|<\rho^2/4$.
+
+\emph{Closed graph.} The graph of $\varphi_e$ is the union of
+$\{w=u_{e,+}^{-1}(v)\}$ and $\{w=u_{e,-}^{-1}(s_e/v)\}$ in $W\times V_e$, both closed since the
+right hand sides are continuous on $V_e$. A point of the first set lies in the graph: if $|v|\le
+\rho/2$ then $w$ would lie in a removed disc; similarly for the second set.
+
+The gluing lemma for complex manifolds along partial biholomorphisms with closed graphs (the
+sibling card PLUMB-GLUE) produces $Y$ with open embeddings $a\colon W\to Y$, $b_e\colon V_e\to Y$,
+identifying exactly $w$ with $\varphi_e(w)$, the $b_e$ having disjoint images and $a(W)\cup
+\bigcup_e b_e(V_e)=Y$.
+
+\emph{Compactness.} Let $K=X\setminus\bigcup u_{e,\pm}^{-1}B_{3\rho/4}$ and
+$L_e=\{4|s_e|/(3\rho)\le|x|\le 3\rho/4\}$. Both are compact, contained in $W$ and $V_e$, and
+$Y=a(K)\cup\bigcup_e b_e(L_e)$: a point of $a(W\setminus K)$ lies over $\{\rho/2<|x|<3\rho/4\}$
+and is identified with a point of $L_e$, and a point of $b_e(V_e\setminus L_e)$ is identified with
+a point of $a(K)$.
+
+Finally $f=a$ on $W$ and $h_e=b_e$. The stated identities are the gluing relation, and
+$h_e(x)\notin f(W)$ when $|x|\le\rho/2$ and $|s_e/x|\le\rho/2$ because $x$ is then in neither
+domain of $\varphi_e^{-1}$.
+\end{proof}
+
+\paragraph{Lean.} \texttt{plumbingNormalization} in
+\texttt{Charts/Node/KSFamily/Gluing/Norm/Basic.lean}.
+\end{document}
