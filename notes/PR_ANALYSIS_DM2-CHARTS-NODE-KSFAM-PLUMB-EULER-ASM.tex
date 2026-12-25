@@ -1,0 +1,81 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-ASM}
+
+\paragraph{Target and implementation.}
+The locked target \texttt{verify\_PR\_ANALYSIS\_DM2\_CHARTS\_NODE\_KSFAM\_PLUMB\_EULER\_ASM}
+(src/Targets/PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-ASM.lean) is proved by the theorem
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.KSFamily.plumbing\_finrank\_H1}
+in \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Node/KSFamily/Gluing/Euler/Basic.lean};
+the two statements are literally the same.  All five ingredient cards are in the mainline:
+\texttt{Setup} (\texttt{plumbing\_decomposition}), \texttt{Disj} (\texttt{annuli\_ranks},
+\texttt{disks\_ranks}), \texttt{MVRank} (\texttt{mv\_finrank}, \texttt{finiteDimensional\_of\_cover}),
+\texttt{CFD} (\texttt{compact\_surface\_ranks}), \texttt{H2Open} (\texttt{h2\_open\_injective}) and
+\texttt{Homeo} (\texttt{homeo\_HQ}).
+
+\paragraph{Mathematical content.}
+Let $X,Y$ be compact Riemann surfaces and let $f$ glue the pair of annuli around every node
+$e\in E$ ($|E|$ plumbings).  Write
+\[
+W=\Bigl(\bigcup_{k\in E\times\{0,1\}} u_k^{-1}\overline{D}(0,\rho/2)\Bigr)^{c},\quad
+D=\bigcup_{k} u_k^{-1}D(0,\rho),\quad
+W'=f(W),\quad
+A=\bigcup_{e}h_e(\{s_e/\rho<|z|<\rho\}),
+\]
+so that $X=W\cup D$, $Y=W'\cup A$ are open covers.  The assembly combines the Mayer--Vietoris
+rank identity of Hatcher, \emph{Algebraic Topology}, \S2.2 (and the plumbing computation of
+Euler's polyhedron formula $\chi=2-2g-n$ in Pardon's appendix) with the topological inputs:
+
+\begin{itemize}
+\item $D$ is a disjoint union of $|E\times\{0,1\}|=2|E|$ open discs, hence
+  $h_0(D)=2|E|$, $h_1(D)=h_2(D)=0$ (\texttt{disks\_ranks});
+\item $W\cap D=\bigcup_k u_k^{-1}\{\rho/2<|z|<\rho\}$ is a disjoint union of $2|E|$ open annuli,
+  hence $h_0(W\cap D)=h_1(W\cap D)=2|E|$ (\texttt{annuli\_ranks} with the pairwise disjointness
+  of the discs from \texttt{Setup.plumbing\_decomposition}, transported along
+  $W\cap D_k = u_k^{-1}(\mathrm{outerBand})$);
+\item $A$ is a disjoint union of $|E|$ open annuli, hence $h_0(A)=h_1(A)=|E|$, $h_2(A)=0$;
+\item $W'\cap A=\bigcup_e (h_e(\mathrm{outerBand})\cup h_e(\mathrm{innerBand}(s_e)))$ is a
+  disjoint union of $2|E|$ open annuli (the pieces are pairwise disjoint by the three disjointness
+  statements of \texttt{Setup} and the intersection formula
+  $W'\cap h_e(\mathrm{plumbAnn}(s_e))=h_e(\mathrm{outerBand})\cup h_e(\mathrm{innerBand}(s_e))$),
+  hence $h_0(W'\cap A)=h_1(W'\cap A)=2|E|$;
+\item $W\simeq W'$ (\texttt{Setup}), so $h_0(W)=h_0(W')$, $h_1(W)=h_1(W')$, $h_2(W)=h_2(W')$
+  (\texttt{Homeo.homeo\_HQ});
+\item $X,Y$ compact surfaces: second countable, finitely many components and
+  $h_0=h_2=\mathrm{Nat.card}(\mathrm{ConnectedComponents})$ (\texttt{CFD.compact\_surface\_ranks});
+\item $H_2(W)\to H_2(X)$ and $H_2(W')\to H_2(Y)$ are injective (\texttt{H2Open}), so the two
+  span terms in the Mayer--Vietoris identities equal $h_2(W)$ and $h_2(W')$, which agree.
+\end{itemize}
+
+Finite dimensionality of $H_0,H_1,H_2$ of $W$ (resp.\ $W'$) is propagated from $W\cap D$, $X$, $D$
+(resp.\ $W'\cap A$, $Y$, $A$) by \texttt{MVRank.finiteDimensional\_of\_cover}; subsingleton of
+$H_2(D)$ and $H_2(A)$ follows from $\dim H_2=0$.
+
+\begin{theorem}[\texttt{plumbing\_finrank\_H1}]
+Under the hypotheses of the target,
+\[
+b_1(Y)+2c(X)=b_1(X)+2c(Y)+2|E|,
+\]
+where $b_1=\dim_\mathbb{Q}H_1(-;\mathbb{Q})$ and $c=\#\text{connected components}$.
+\end{theorem}
+\begin{proof}
+Apply \texttt{mv\_finrank} to $X=W\cup D$ (using $H_2(D)=0$).  Substituting the rank values gives
+\[
+b_1(X)+2|E|+\bigl(b_0(W)+2|E|\bigr)+r_X = b_1(W)+0+2|E|+2c(X),
+\]
+i.e.\ $b_1(X)+b_0(W)+r_X+2|E|=b_1(W)+2c(X)$, where $r_X=\operatorname{rk}(H_2(W)\to H_2(X))=b_2(W)$.
+Apply \texttt{mv\_finrank} to $Y=W'\cup A$ (using $H_2(A)=0$):
+\[
+b_1(Y)+2|E|+\bigl(b_0(W')+|E|\bigr)+r_Y = b_1(W')+|E|+2|E|+2c(Y),
+\]
+i.e.\ $b_1(Y)+b_0(W')+r_Y=b_1(W')+2c(Y)$, with $r_Y=b_2(W')$.
+Since $W\simeq W'$ and $r_X=r_Y=b_2(W)=b_2(W')$, eliminating $b_1(W)$ between the two identities
+gives $b_1(Y)+2c(X)=b_1(X)+2c(Y)+2|E|$ (all ranks are natural numbers, and $|E\times\{0,1\}|=2|E|$).
+\end{proof}
+
+The arithmetic assembly is concluded by \texttt{omega} after rewriting the cardinalities
+$|E\times\{0,1\}|$ and $|E\sqcup E|$ to $2|E|$ via \texttt{Fintype.card\_prod},
+\texttt{Fintype.card\_bool} and \texttt{Fintype.card\_sum}.
+\end{document}
