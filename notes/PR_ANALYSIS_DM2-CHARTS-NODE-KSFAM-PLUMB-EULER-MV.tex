@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-MV}
+Rational singular homology: Mayer--Vietoris (Hatcher, \emph{Algebraic Topology}, \S2.2,
+pp.~149--150), finite disjoint open covers (Proposition 2.6) and $H_0$ (Proposition 2.7).
+
+Everything is proved on singular chains.  A class of $H_n$ is represented by a cycle, a cycle
+vanishes in homology iff it is a boundary, and push-forward of classes is induced by push-forward
+of chains.  For an open cover $X=U\cup V$ every chain $z$ whose boundary is small is, modulo a
+boundary, small: $z-\partial b=i_{U*}u+i_{V*}v$ (subdivision lemma for two open sets).  Chains on
+$U$ and on $V$ which agree in $X$ come from $U\cap V$, since a simplex with image in both factors
+through the intersection.
+
+The connecting map sends $[z]$, with $z-\partial b=i_{U*}u+i_{V*}v$, to $[w]$ where
+$j_{U*}w=\partial u$ and $j_{V*}w=-\partial v$.  The relation between $[z]$ and $[w]$ is total,
+single valued (apply the subdivision lemma to a chain bounding the difference of two
+representatives) and linear, so it defines a linear map.  Exactness at the three terms and
+surjectivity in degree $0$ are the usual diagram chases with these representatives.
+
+For a finite cover by pairwise disjoint open sets every simplex lands in exactly one member
+(standard simplices are connected and each member is clopen), so chains split uniquely, which
+gives bijectivity.  For a path connected space the augmentation identifies $H_0$ with
+$\mathbb Q$: every $0$-simplex differs from a fixed one by the boundary of a path.
+
+Lean: \texttt{ImplicitAtlas.Impl.Homology.MayerVietoris.mayerVietoris}.
+\end{document}

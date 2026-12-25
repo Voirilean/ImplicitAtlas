@@ -780,6 +780,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionRegularOpen.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionThickening.RegularCover
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.SectionTransversality.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.Shrinking.Basic
+import ImplicitAtlas.Impl.Homology.MayerVietoris.Basic
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Assembly.Main
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Homology
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Main
