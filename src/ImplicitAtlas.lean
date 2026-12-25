@@ -142,6 +142,12 @@ import ImplicitAtlas.Impl.Full.EL.CylindricalElliptic.OrdinaryComparisonRegressi
 import ImplicitAtlas.Impl.Full.EL.CylindricalElliptic.PuncturedCoreRegression
 import ImplicitAtlas.Impl.Full.EL.CylindricalElliptic.Spectrum
 import ImplicitAtlas.Impl.Full.EL.CylindricalElliptic.Witnesses
+import ImplicitAtlas.Impl.Full.EL.CylindricalFredholm.Realization.Op.Basic
+import ImplicitAtlas.Impl.Full.EL.CylindricalFredholm.Realization.Op.Core
+import ImplicitAtlas.Impl.Full.EL.CylindricalFredholm.Realization.Op.Ends
+import ImplicitAtlas.Impl.Full.EL.CylindricalFredholm.Realization.Op.Glue
+import ImplicitAtlas.Impl.Full.EL.CylindricalFredholm.Realization.Op.Jets
+import ImplicitAtlas.Impl.Full.EL.CylindricalFredholm.Realization.Op.Local
 import ImplicitAtlas.Impl.Full.EL.EllipticFredholm.RowComparison
 import ImplicitAtlas.Impl.Full.EL.EllipticLocal.Reduction
 import ImplicitAtlas.Impl.Full.EL.EndSpectrum.Consequences

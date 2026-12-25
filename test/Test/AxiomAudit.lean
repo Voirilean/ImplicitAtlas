@@ -1036,6 +1036,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_REG"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_SEMI"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_STAB"] },
+    { module := voirileanMkName ["Targets", "XT3_FA_ELL_CYL_REALIZE_OP"] },
     { module := voirileanMkName ["Targets", "XT3_FA_SECEXP_COMP"] },
     { module := voirileanMkName ["Targets", "XT3_FA_SECEXP_MULT"] },
     { module := voirileanMkName ["Targets", "XT3_FA_SECEXP_NEM"] },

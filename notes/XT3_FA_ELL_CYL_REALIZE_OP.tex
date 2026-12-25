@@ -1,0 +1,48 @@
+\documentclass{ctexart}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\begin{document}
+\section*{XT3\_FA\_ELL\_CYL\_REALIZE\_OP：加权空间上的有界弱像}
+
+\begin{theorem}
+设圆柱椭圆数据 $D$ 对 $(k,\delta_b,\delta_m)$ 可容许。则存在常数 $C\ge0$，使每个
+$s\in$ \texttt{srcSections} 都有 $\eta\in$ \texttt{tgtSections}，满足 $Ds=\eta$（弱意义）且
+$\|\eta\|\le C\|s\|$。
+\end{theorem}
+
+Lean 声明为 \texttt{ImplicitAtlas.Impl.Full.EL.CylindricalFredholm.weakImageBound}
+（\texttt{Realization/Op/Basic.lean}）。
+
+\subsection*{构造}
+在核心图卡上，$\eta_a=\sum_d A^d_a\partial_d s_a+B_a s_a$，其中 $\partial_d s_a$ 是在挖去圆盘后的
+图卡靶上的弱导数。它由局部弱导数经单位分解拼成（\texttt{Op/Local.lean}）。
+在端部上，$u=c+e^{-\delta d}\rho$，$\eta_e=Du$。
+
+\subsection*{核心估计（\texttt{Op/Core.lean}）}
+核心闭包在图卡靶内相对紧，系数光滑有界，故
+$\|\eta_a\|_{W^{k-1,2}(\mathrm{core}_a)}\le C_a\|s_a\|_{W^{k,2}(\mathrm{core}_a)}$。
+
+\subsection*{端部估计（\texttt{Op/Jets.lean}，\texttt{Op/Ends.lean}）}
+加权后
+\[e^{\delta d}Du=\sum_d A^d\partial_d\rho+B\rho-\delta(\partial_1 d)A^1\rho+e^{\delta d}Bc .\]
+系数及其各阶导数在整个端部上有界：周期性把问题化到一个紧周期上，远处由系数向周期极限的收敛控制。
+主端上 $c=0$。气泡端上极限零阶项为零且以速率 $\mu>\delta$ 指数衰减，故
+$e^{\delta d}B$ 的各阶导数以 $e^{-(\mu-\delta)d}$ 为界，它在一个周期上平方可积。
+对弱导数喷射用 Leibniz 展开即得
+$\|e^{\delta d}\eta_e\|_{W^{k-1,2}}\le C_e\bigl(|c|+\|\rho\|_{W^{k,2}}\bigr)$。
+
+\subsection*{相容性（\texttt{Op/Glue.lean}）}
+重叠处与颈部都归结为同一个引理：设 $u_b\circ\tau=Mu_a$，且一阶喷射满足算子的自然性，则
+$(D_bu_b)\circ\tau=N\,D_au_a$ 几乎处处成立。
+\begin{itemize}
+\item 弱链式法则与弱乘积法则给出两组 $u_b\circ\tau$ 的偏导数表达式，由弱导数唯一性相等，
+再用 $D\tau\circ D\sigma=\mathrm{id}$ 反解出 $(\partial u_b)\circ\tau$。
+\item 喷射的变换律来自假设中的自然性：在核心重叠处，把仿射函数乘截断后延拓为整个曲面上的光滑
+相容截面（曲面的 Hausdorff 性保证零延拓光滑）；在颈部上，取角向周期的测试函数
+$\psi(d)\bigl(v+\tfrac{\sin 2\pi(t-t_0)}{2\pi}\,dv_0+(s-s_0)\,dv_1\bigr)$，经颈部坐标变换推到核心图卡。
+\end{itemize}
+
+\subsection*{装配}
+常数取 $C=\sum_a C_a+\sum_e C_e$。
+\end{document}
