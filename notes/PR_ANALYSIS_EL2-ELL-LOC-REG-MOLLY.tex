@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-MOLLY: uniform gradient bound for mollified cut-offs}
+
+\begin{theorem}
+Let $Du=\sum_d A_d\partial_d u+Bu$ be a smooth elliptic first order system on an open
+$U\subset\mathbb R^2$, let $u,\eta\in L^2_{\rm loc}(U)$ with $Du=\eta$ weakly, and let
+$\chi\in C_c^\infty(U)$. Then there are $C$ and $\varepsilon_0>0$ with
+$\int|\nabla(\rho_\varepsilon*(\chi u))|^2\le C$ for all $0<\varepsilon<\varepsilon_0$.
+\end{theorem}
+
+\paragraph{Sources.} Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+(B.5.8); Friedrichs mollification as in Evans, \emph{PDE}, \S5.3 and Appendix C.
+
+\begin{proof}
+Put $S=\operatorname{supp}\chi$, take $\delta>0$ with the closed $\delta$-neighbourhood of $S$
+inside $U$, let $K$ be the closed $\delta/2$-neighbourhood, and take a smooth $\theta$ equal to
+$1$ on $K$ and supported in the $\delta$-neighbourhood. The coefficients $M_d=\theta A_d$,
+$M_0=\theta B$ are smooth, compactly supported, hence globally Lipschitz, and agree with $A_d,B$
+on $K$. Set $g=\chi u$, $v=\rho_\varepsilon*g$ and
+\[
+G=\chi\eta+\sum_d\bigl(\partial_dM_d\,\chi+M_d\,\partial_d\chi\bigr)u\in L^2 .
+\]
+Testing the weak equation with $\varphi(y)=\chi(y)\rho_\varepsilon(x-y)$ in each component gives
+\[
+\sum_d(\partial_d\rho_\varepsilon)*(M_dg)=\rho_\varepsilon*G-\rho_\varepsilon*(M_0g).
+\]
+For $\varepsilon$ small, $\operatorname{supp}v\subset K$, and on $K$
+\[
+Dv=\rho_\varepsilon*G+\sum_d[M_d,\partial_d\rho_\varepsilon*]g+[M_0,\rho_\varepsilon*]g ,
+\]
+while $Dv=0$ off $K$. Young's inequality bounds $\rho_\varepsilon*G$; the commutator estimate
+with the uniform moment bounds of $\rho_\varepsilon$ and $|z|\,\partial_d\rho_\varepsilon$ bounds
+the other terms by a constant times $\|g\|_{L^2}$. Thus $\|Dv\|_{L^2}$ and $\|v\|_{L^2}$ are
+bounded uniformly in $\varepsilon$, and the frozen coefficient estimate
+$\|\nabla v\|^2\le C_K(\|Dv\|^2+\|v\|^2)$ on $K$ concludes.
+\end{proof}
+
+\paragraph{Lean.} \texttt{mollifiedCutoffBound} in
+\texttt{Elliptic/Local/Regularity/Mollified/Basic.lean}; it uses
+\texttt{Coefficient.frozenEstimate}, \texttt{Commutator.commutatorBound},
+\texttt{Commutator.kernelMoments} and the chart mollifier.
+\end{document}
