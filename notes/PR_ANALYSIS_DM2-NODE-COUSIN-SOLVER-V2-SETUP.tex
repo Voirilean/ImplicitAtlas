@@ -1,0 +1,191 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.4cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\R}{\mathbb{R}}
+\title{Nodal abstract Cousin datum: construction and translation of the linear isomorphism}
+\author{Voirilean formalization --- card \texttt{PR\_ANALYSIS\_DM2-NODE-COUSIN-SOLVER-V2-SETUP}}
+\begin{document}
+\maketitle
+
+\section{Statement and context}
+This card is the \emph{Setup} step of the nodal nonlinear Cousin solver
+(\texttt{PR\_ANALYSIS\_DM2-NODE-COUSIN-SOLVER-V2}).  It formalizes the construction
+of the abstract datum \texttt{NodalDatum} (file
+\texttt{CousinNonlinear/Solver/SetupDefs.lean}) from the geometric data of the two
+matched curve families, and the translation of the bounded linear isomorphism
+hypothesis \texttt{hlin} of the working cover into \texttt{ND.LinearSolvable}.
+
+The target (\texttt{src/Targets/PR\_ANALYSIS\_DM2-NODE-COUSIN-SOLVER-V2-SETUP.lean},
+theorem \texttt{verify\_pr\_analysis\_dm2\_node\_cousin\_solver\_v2\_setup}) is
+proved in \texttt{CousinNonlinear/Solver/Setup/Basic.lean} by the theorem
+\texttt{nodal\_datum} of the same namespace
+\texttt{ImplicitAtlas.\dots.CousinNonlinear.Solver}.
+
+\paragraph{Paper alignment.}
+The mathematical content follows Kodaira--Spencer, \emph{Acta Math.} 100 (1958),
+the completeness theorem (statement: Manetti, arXiv:math/0507286, Thm.~I.50), and
+Deligne--Mumford, \emph{Publ. Math. IH\'ES} 36 (1969), \S1 (the local node equation
+$xy = t$).  The smooth reduction of the same form is
+\texttt{Smooth/Universality/Cousin/Nonlinear/Reduce/Basic.lean}
+(\texttt{cousin\_reduce}); the nodal case reproduces its chart comparison with the
+node coordinates added.  The construction is a \emph{setup} translation inside the
+project, not a new analytic theorem; all proof steps are direct checks of the
+structure fields against the given data and the two chart systems.
+
+\section{The constructed datum}
+Let $D:\texttt{WorkingCover}\ F\ b$ be the buffered nodal cover of the central fibre
+of the first family $F$ at $b$ (nodes enumerated by $q:\mathrm{Fin}\,\delta\to C$,
+node coordinates $X_j,Y_j$, smoothing parameters $\tau_j$, inverse $Z_j$ on the
+buffer, product charts $\psi_i$ with inverses $\varphi_i$), and let
+$Q,c,e$ with the matched node data $(O'_{\pm},O',X',Y',\tau')$ and product charts
+$(V',W',\varphi',\psi')$ of the second family be given as in the target.
+
+We set, for $i,j:\mathrm{Fin}\,m$ and $j:\mathrm{Fin}\,\delta$,
+\begin{align*}
+  \Omega_{ij} &= \operatorname{ball}(0,1)\cap \psi_i(\cdot,b)^{-1}(W_j),\\
+  g_{ij}(z,s) &= D.\Phi_{ij}(z,\,s_0+s), \qquad
+  g'_{ij}(z,s) = \varphi'_j\bigl(\psi'_i(z,\operatorname{coord}_Q(c,s))\bigr),\\
+  \mathrm{marked}(i) &\iff \exists k\in\mathrm{Fin}\,n,\ \forall t\in D.V,\ 
+     D.\psi_i(0,t) = F.\mathrm{mark}_k(t),\\
+  \delta_r &= D.\delta_r,\qquad c_0=\tfrac12(D.\delta_r+D.\delta_r^+),\\
+  Nm_{ij} &= \{z\in\operatorname{ball}(0,1): \psi_i(z,b)\in O^+_j,\ 
+      \|X_j(\psi_i(z,b))\|<c_0,\ \|Y_j(\psi_i(z,b))\|<c_0\},\\
+  Nc_{ij} &= \{z\in \overline{\operatorname{ball}}(0,\tfrac{15}{16}):
+      \psi_i(z,b)\in O^+_j,\ \|X_j(\psi_i(z,b))\|\le c_0,\ \|Y_j(\psi_i(z,b))\|\le c_0\},\\
+  x_{ij}(z,s) &= \Xi x_{ij}(z,s_0+s),\quad y_{ij}(z,s)=\Xi y_{ij}(z,s_0+s),\\
+  x'_{ij}(z,s) &= X'_j(\psi'_i(z,\operatorname{coord}_Q(c,s))),\quad
+  y'_{ij}(z,s)=Y'_j(\psi'_i(z,\operatorname{coord}_Q(c,s))),\\
+  \tau_j(s) &= D.\tau_j\bigl((\mathrm{chartAt}\ b)^{-1}(s_0+s)\bigr),\qquad
+  \tau'_j(s) = \tau'_j(\operatorname{coord}_Q(c,s)),
+\end{align*}
+where $\Phi_{ij}=\varphi_j\circ\Psi_i$ and $\Xi x_{ij}=X_j\circ\Psi_i$ are the
+two-variable transition functions of the \texttt{CousinLinear.Lift} module and
+$\operatorname{coord}_Q(c,\cdot)$ is the base coordinate of the second family
+centred at $c$.  The \texttt{NodalDatum} fields are then checked one by one; the
+target conclusion pins all these definitions and the field \texttt{ND.LinearSolvable}.
+
+\section{Key lemmas}
+\begin{lemma}[chart matching]\label{lem:matching}
+For $z\in\operatorname{ball}(0,1)$ with $\psi_i(z,b)\in W_j$ one has
+\[
+  \psi'_i(z,c)\in W'_j
+  \qquad\text{and}\qquad
+  \varphi'_j(\psi'_i(z,c)) = \varphi_j(\psi_i(z,b)).
+\]
+\end{lemma}
+\begin{proof}
+The isomorphism $e$ identifies the central fibres; from the hypothesis
+\texttt{hmatch$\psi$} one gets that $\psi_i(z,b)=\psi_j(w,b)$ implies
+$\psi'_i(z,c)=\psi'_j(w,c)$ (transport through $e$ and the realisation
+homeomorphisms).  Taking $w=\varphi_j(\psi_i(z,b))$ (which lies in
+$\operatorname{ball}(0,1)$ by the inverse section of the chart $W_j$) yields
+$\psi'_i(z,c)=\psi'_j(w,c)$; the section and inverse section of the chart $W'_j$
+then give both claims.
+\end{proof}
+
+With Lemma~\ref{lem:matching}, the \texttt{analytic}$'$, \texttt{self},
+\texttt{central} and \texttt{cocycle} fields follow by composing the smoothness of
+$\varphi',\psi'$ with the centred base coordinate, using
+$\operatorname{coord}_Q(c,0)=c$.
+
+\begin{lemma}[relaxed analyticity and derivatives]\label{lem:relaxed}
+(i) $\Phi_{ij}$ is analytic at $(z,s_0)$ when $z\in\operatorname{ball}(0,1)$ and
+$\psi_i(z,b)\in W_j$; $\Xi x_{ij},\Xi y_{ij}$ are analytic there when
+$\psi_i(z,b)\in O^+_j$ (no restriction to the working radius $r$).
+
+(ii) For the same $z$ and $v\in E$,
+\[
+  \partial_0\bigl(s\mapsto \Phi_{ij}(z,s_0+s)\bigr) v
+   = \operatorname{mfderiv}_b\bigl(s\mapsto \varphi_j(\psi_i(z,s))\bigr) v,
+\]
+and analogously for $\Xi x,\Xi y$ with $X_j,Y_j$.
+
+(iii) On the central fibre $\tau_j$ has centred derivative
+$\partial_0(s\mapsto D.\tau_j((\mathrm{chartAt}\ b)^{-1}(s_0+s)))v
+  = \operatorname{mfderiv}_b(D.\tau_j)\,v$.
+\end{lemma}
+\begin{proof}
+(i) is the generic composition lemma \texttt{analytic\_comp} with the open chart
+domains $W_j\subseteq O^+_j$.  (ii) combines the chain rule for the affine shift
+$s\mapsto s_0+s$ with \texttt{mf\_slice}.  (iii) uses the identification
+$\operatorname{chartAt}_b^{-1}$ whose manifold derivative at the centre is the
+identity (\texttt{hasMFDerivAt\_chart\_symm\_self}) and the chain rule; it is the
+\texttt{fderiv\_centred} lemma of the file.
+
+For the $Q$-side the file proves the analogous
+\texttt{analyticAt\_compQ}/\texttt{analyticAt\_$\tau$'} facts by comparing
+$\mathrm{extChartAt}$ and $\mathrm{chartAt}$ through
+$\mathrm{extChartAt\_coe\_symm}$ (both agree pointwise for the self model).
+\end{proof}
+
+\paragraph{Compactness of the nodal core.}
+$Nc_{ij}$ is described as the preimage under $\psi_i(\cdot,b)$ of the set
+$S=\{Z_j(b,x,y) : x,y\in\overline{\operatorname{ball}}(0,c_0),\ xy=\tau_j(b)\}$.
+By \texttt{hZ} the map $(x,y)\mapsto Z_j(b,x,y)$ is continuous on the compact
+constrained closed bidisc; the exact inverse and the injectivity \texttt{hinj}
+show that $S$ is exactly the intersection of the closed disc of radius $15/16$
+with the nodal disc over $O^+_j$.  Hence $Nc_{ij}$ is the image of a closed subset
+of the compact bidisc, so it is compact.  This proof is the only place where the
+buffer $\delta_r<\delta_r^+$ and the exact inverse $Z_j$ are both used.
+
+\paragraph{Node fields.}
+\texttt{inj\_x}, \texttt{inj\_y} follow from \texttt{hinj} applied to the two
+points $\psi_i(z,b),\psi_i(z',b)\in O^+_j$, using the vanishing of the other node
+coordinate on the non-zero branch (\texttt{hprod} on the central fibre).
+\texttt{not\_both} is proved by contradiction: if $X_j\circ\psi_i$ and
+$Y_j\circ\psi_i$ both vanished near $z$, the image of a small disc around $z$
+under $\psi_i(\cdot,b)$ (injective on the unit disc) would consist of singular
+points of the central fibre (\texttt{hns}), hence of nodes
+(\texttt{not\_mem\_smoothLocus\_iff\_mem\_nodes}); evaluating at
+$\delta+1$ distinct points of the disc and using the enumeration \texttt{hq\_all}
+of the $\delta$ nodes yields two points with the same image, contradicting
+injectivity.
+
+\paragraph{Linear solvability.}
+Finally \texttt{ND.LinearSolvable} is obtained from the hypothesis \texttt{hlin} by
+identifying the index sets and the operators:
+\[
+  \mathrm{overlap}(r)= \{z\in\operatorname{ball}(0,r):\exists z'\in\operatorname{ball}(0,r),\
+   \psi_j(z',b)=\psi_i(z,b)\},
+\]
+\[
+  Ax_{ij}(r)=\{z\in\operatorname{ball}(0,r):\psi_i(z,b)\in O_j,\ X_j(\psi_i(z,b))\neq0\},
+\]
+and $Ay_{ij}(r)$ analogously (the membership in $Nm_{ij}$ and the two strict
+bounds are equivalent to $\psi_i(z,b)\in O_j$ by \texttt{hO\_eq}); the transition
+functions $G$, the Kodaira--Spencer terms $KS,KSx,KSy$ and $d\tau$ coincide with
+those of the working cover by Lemma~\ref{lem:relaxed}, and
+$VF,VFB,ZeroSol$ are identical because the marked discs of
+\texttt{NodalDatum} are defined by the same condition.  The solution operator of
+\texttt{hlin} therefore gives an admissible bounded solution of the nodal linear
+Cousin problem on every radius $r\in[3/4,1)$, and uniqueness carries over.
+
+\section{Proof outline of the formalization}
+The Lean file \texttt{Setup/Basic.lean} is organized as follows.
+\begin{enumerate}
+\item General analytic helpers (\texttt{analyticAt\_shift},
+  \texttt{contDiffOn\_of\_prod}, \texttt{contMDiffOn\_prod\_of}).
+\item The second family's centred base coordinate: smoothness, the analyticity
+  lemma \texttt{analyticAt\_compQ} and \texttt{analyticAt\_$\tau$'\_component}.
+\item Chart comparison across $e$: \texttt{matched\_forward}
+  (Lemma~\ref{lem:matching}), \texttt{chartAt\_eq\_extChartAt}.
+\item Relaxed facts for the working cover: \texttt{analytic\_$\Phi$},
+  \texttt{$\Psi$\_overlap'}, \texttt{mfderiv\_eq\_fderiv\_shift\_$\Phi$/$\Xi x$/$\Xi y$},
+  \texttt{fderiv\_centred} (Lemma~\ref{lem:relaxed}).
+\item The record \texttt{ND} with all 26 proof fields, followed by the proof of
+  \texttt{ND.LinearSolvable} and the final equality checks (all by \texttt{rfl}).
+\end{enumerate}
+No \texttt{sorry}, \texttt{axiom}, \texttt{native\_decide} or \texttt{unsafe}
+appears; the file only imports \texttt{SetupDefs}, \texttt{CousinLinear.Solve}
+and the smooth Cousin modules already in the mainline, and never imports
+\texttt{Targets.*}.
+
+\end{document}
