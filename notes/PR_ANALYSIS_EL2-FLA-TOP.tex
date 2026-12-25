@@ -1,0 +1,25 @@
+\section*{Floer 算子数据拓扑的 Hausdorff 性与固定管判别（Pardon C.4、C.13.2）}
+目标是 \texttt{FloerTopologyAnalysis}，证明在 \texttt{Topology.Basic} 的 \texttt{floerTopologyAnalysis}，
+差分复合估计在 \texttt{Topology.Diff} 的 \texttt{compositionDiffBound}。
+
+\paragraph{差分复合估计。} 设 $\Phi$ 光滑、$f_0$ 在紧集 $K$ 内且范数有界。则存在 $\eta>0$ 与 $C$，使
+$\|f-f_0\|_{W^{k,2}(U)}\le\eta$ 时，在相对紧的 $V$ 上
+$\|\Phi(t,f)-\Phi(t,f_0)\|_{W^{k,2}(V)}\le C\|f-f_0\|_{W^{k,2}(U)}$（$k\ge4$）。
+证明用带动基点的 Hadamard 展开与已有的复合估计。
+
+\paragraph{固定管判别。} 一个方向是平凡的：固定管的子基包含于全体管的子基。另一方向只需证明任意管 $B$
+的尾部集在固定管 $A$ 生成的拓扑中是开的。给定尾部集中的 $c_0$：
+\begin{itemize}
+\item 取足够晚的 $N_1$，使 $c_0$ 在 $A$ 管内且对数很小。过渡映射 $\Phi=\log_B\circ\exp_A$ 在此处光滑。
+\item 紧致带 $N\le s\le N_1+1$ 用有限个靶图表中的 core 子基集合覆盖；core 测试控制 $\log_B$ 的差
+（\texttt{core\_log}）。
+\item 远端用 $A$ 的尾部集。在平移方块上用差分复合估计，乘权 $e^{2\delta s}$ 后求和，重叠数有限。
+\item 严格不等式 $Q(G_0+D)<\varepsilon^2$ 由 $Q(G_0+D)\le(1+\tau)Q(G_0)+(1+\tau^{-1})Q(D)$
+和小的 $Q(D)$ 得到。
+\end{itemize}
+
+\paragraph{Hausdorff 性。} 两个不同的算子数据在 $H$、$J$ 或 $u$ 上取值不同。前两者分别用 $h$、$j$
+子基（零阶导数）分离；$J$ 的情形用图表映射的微分及其逆把两个自同态区分开。$u$ 的情形用目标流形的
+Hausdorff 性和 core 子基加 Sobolev 嵌入。若三者都相同，则两个数据相同（端点结构 $J_\pm$ 由 $J$ 的极限决定）。
+
+没有新增假设；$k\ge6$、$\delta>0$ 来自阶段数据自带的可容许性。
