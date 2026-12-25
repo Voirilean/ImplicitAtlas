@@ -1,0 +1,58 @@
+\section*{SOLVE: the linearised nodal Cousin problem}
+
+Kodaira--Spencer, Acta Math. 100 (1958) (linear part of completeness);
+Deligne--Mumford 1969, \S 1.
+
+Module: \texttt{Impl/.../Node/Universality/Existence/CousinLinear/Solve.lean}.
+
+\subsection*{Setting}
+$D$ is a buffered working cover of the central fibre $F_b$: central discs of radius
+$3/4\le r<1$, node charts with coordinates $(X_j,Y_j)$ on $\{|X|,|Y|<\delta_r\}$ inside a
+larger bidisc of radius $\delta_r^+>\delta_r$. Unknowns are $(v,w,u,u_y)$; data are
+$(\theta,\theta_x,\theta_y,s)$. The operator is
+\[
+L(v,w,u,u_y)=(KS\,v+\delta w,\;KS_x v+\delta_x(w,u),\;KS_y v+\delta_y(w,u_y),\;d\tau\,v).
+\]
+
+\subsection*{Hypotheses (all visible in the statements)}
+\begin{itemize}
+\item \texttt{hinj}: an admissible solution of the homogeneous problem vanishes on the domains.
+\item \texttt{solve}: compatible data are, modulo $L(0,w,u,u_y)$, combinations of
+  $3g-3+n-\delta$ given compatible data $K_a$ (their $s$-component is not used).
+\item \texttt{solve\_bounded}: every compatible datum is solvable.
+\end{itemize}
+
+\subsection*{\texttt{solve}: dimension count}
+Let $Z$ be the compatible data and $B$ the data equal on the domains to
+$(\delta w,\delta_x(w,u),\delta_y(w,u_y),0)$ with $(w,u,u_y)$ admissible.
+$Z/B$ is spanned by the $K_a$ and the $\delta$ data $(0,0,0,e_j)$, so
+$\dim Z/B\le (3g-3+n-\delta)+\delta$ (using $\delta\le 3g-3+n$).
+The map $v\mapsto [(KS\,v,KS_xv,KS_yv,d\tau\,v)]$ lands in $Z/B$: holomorphy and the three
+cocycle identities follow from the chain rule applied to the change of disc
+$\psi_i(z,s)=\psi_j(\Phi_{ij}(z,s),s)$. It is injective by \texttt{hinj}
+(if the class vanishes, $(v,-w,-u,-u_y)$ is homogeneous). Since
+$\dim T_b=3g-3+n$, it is surjective, which solves the problem.
+
+\subsection*{\texttt{solve\_bounded}: closed graph}
+Let $X$ be the admissible bounded unknowns and $Y$ the compatible bounded data, with
+supremum norms; both are closed in products of spaces of bounded continuous functions
+(uniform limits of holomorphic functions are holomorphic, and all constraints are pointwise).
+
+\emph{Every solution of a bounded datum is bounded.} A point of a central disc either lies on
+another disc within radius $1/2$, where the overlap relation expresses $w_i$ through
+$w_k$ on a compact set, or it lies in an inner nodal disc $|X|,|Y|<\delta_r/2$. A node does
+not lie on the central discs (they are in the smooth locus), so it is on exactly one branch,
+and $w_i$ is expressed through $u_j$ on $|\zeta|\le\delta_r/2$. Hence $w$ is bounded.
+On $\delta_r/2\le|\zeta|<\delta_r$ every branch point lies on a central disc
+(\texttt{exists\_branch\_x/y}), so $u_j$ is expressed through $w_i$; on $|\zeta|\le\delta_r/2$
+it is bounded by compactness.
+
+\emph{Compactness.} The relevant sets are closed in $\overline{B_r}$ and compact. To have
+holomorphy and nonvanishing derivatives on their closures, the facts are applied to the same
+charts with radii $(r+1)/2<1$ and $(\delta_r+\delta_r^+)/2<\delta_r^+$
+(\texttt{enlarge}); the buffer $\delta_r<\delta_r^+$ is used exactly here.
+
+Uniqueness (\texttt{hinj}) makes the solution map $Y\to X$ linear, evaluation at points is
+continuous, so its graph is closed and it is bounded. Take $C=\|T\|+1$.
+For $M<0$ the hypotheses are contradictory: either some node exists and $\|s_j\|\le M$, or the
+central fibre is nonempty (the curve is connected) and covered by a product disc.
