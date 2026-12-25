@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{Pardon B.5.9：亏量的 $W^{1,1}$ 界与点支撑亏量消失}
+
+对应声明（文件 \texttt{Elliptic/Local/Defect/Basic.lean}）：\texttt{chartDefectEstimate}、
+\texttt{chartDefectVanishing}、\texttt{chartDefectAnalysis}；目标
+\texttt{verify\_PR\_ANALYSIS\_EL2\_ELL\_LOC\_DEF}。文献：Pardon, arXiv:1309.2370v6, Lemma B.5.2 证明中的 (B.5.9)。
+
+\subsection*{亏量的一阶表示}
+对测试函数 $\psi$ 与第 $b$ 个方程，展开形式伴随 $D^*(\psi e_b)$ 并对系数使用乘积法则，得
+\[
+\langle\epsilon_b,\psi\rangle=\int_U\Bigl(P_b\,\psi-\sum_{d}Q_{bd}\,\partial_d\psi\Bigr),\qquad
+P_b=\sum_a u_a\Bigl(B_{ba}-\sum_d\partial_dA^d_{ba}\Bigr)-\eta_b,\quad Q_{bd}=\sum_a u_aA^d_{ba}.
+\]
+$P_b,Q_{bd}$ 在 $U$ 上连续（\texttt{defect\_eq}）。对 $V\Subset U$，它们在 $\overline V$ 上有界，故
+$|\langle\epsilon_b,\psi\rangle|\le C\,\|\psi\|_{W^{1,1}}$。
+
+\subsection*{二维消失}
+设 $\epsilon$ 支于有限集 $N$。取固定鼓包函数 $\beta$，令 $\chi_{p,r}(x)=\beta((x-p)/r)$。当 $r$ 足够小时
+$\varphi\bigl(1-\sum_{p\in N}\chi_{p,r}\bigr)$ 是 $U\setminus N$ 上的测试函数，于是
+$\langle\epsilon_b,\varphi\rangle=\sum_p\langle\epsilon_b,\varphi\chi_{p,r}\rangle$。由于
+$|\partial_d\chi_{p,r}|\le M/r$ 而 $|B(p,r)|=r^2|B(0,1)|$，有 $\|\varphi\chi_{p,r}\|_{W^{1,1}}=O(r)$。
+用同一个邻域 $V=\bigcup_pB(p,r_0)$ 上的常数 $C$ 得 $|\langle\epsilon_b,\varphi\rangle|\le Ar$，令 $r\to0$。
+
+\subsection*{范围}
+未增加假设；证明未使用椭圆性和 \texttt{ChartLocallyBounded}（连续性已足够）。
+\end{document}
