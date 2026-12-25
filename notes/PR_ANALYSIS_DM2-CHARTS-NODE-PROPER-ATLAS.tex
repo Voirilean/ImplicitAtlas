@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{proposition}{命题}
+\begin{document}
+\section*{纤维紧光滑部分附近的连续全纯盘图册}
+\begin{proposition}
+设 $F$ 是 $(g,n)$ 型曲线的全纯族，$K$ 是纤维 $\pi^{-1}b$ 光滑部分中的紧集。则存在 $b$ 的邻域 $V$、
+开集 $O\supset K$ 和有限个映射 $\Psi_j:\{|w|<4\}\times V\to$ 全空间，满足：$\Psi_j$ 连续；
+固定 $a\in V$ 时对 $w$ 全纯且单射；$\Psi_j(w,a)$ 落在纤维 $\pi^{-1}a$ 的光滑部分；
+对 $z\in O$、$\pi z\in V$，存在 $j$ 与 $|w|<1$ 使 $\Psi_j(w,\pi z)=z$。
+\end{proposition}
+\begin{proof}
+$\pi$ 复可微，实导数是复导数的限制标量，故光滑点处复导数满射。由全纯隐函数定理
+（\texttt{exists\_point\_chart}），在 $z\in K$ 处有积图 $\Phi_z=(e\circ\pi,\,t)$，$t(z)=0$，
+其中 $e$ 是 $b$ 处的底图，像含 $\{|s-e(b)|<\delta_z\}\times\{|t|<3\}$。
+开集 $U_z=\{|t|<1/2\}$ 覆盖 $K$，取有限子覆盖 $z_1,\dots,z_m$，令 $O=\bigcup U_{z_j}$，
+$V=\{a:\ e(a)\text{ 落在各 }\delta_{z_j}\text{ 球内}\}$，$\Psi_j(w,a)=\Phi_{z_j}^{-1}(e(a),w/2)$。
+连续、全纯、单射由 $\Phi_{z_j}^{-1}$ 得到；$\pi\Psi_j(w,a)=a$ 由 $e$ 单射得到。
+光滑性：$s\mapsto\Phi_{z_j}^{-1}(e(s),w/2)$ 是 $\pi$ 在该点附近的全纯截面，故 $d\pi$ 满射。
+覆盖：$z\in U_{z_j}$ 时取 $w=2t(z)$。
+\end{proof}
+参考：Deligne--Mumford 1969 \S1。Lean：
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.IsomProper.ThickAtlas.exists\_thick\_atlas}。
+\end{document}
