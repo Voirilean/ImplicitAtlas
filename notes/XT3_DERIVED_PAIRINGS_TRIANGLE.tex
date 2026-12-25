@@ -1,0 +1,27 @@
+\section*{XT3\_DERIVED\_PAIRINGS\_TRIANGLE: resolved restriction arrow and the dual cone}
+Pardon, Lemma A.9.12. Statement proved: \texttt{dualTriangleStatement R} for every commutative ring $R$.
+Lean declaration: \texttt{ImplicitAtlas.Full.DR.DualTriangle.proved}
+(file \texttt{Impl/Full/DR/DualTriangle/Proof.lean}).
+
+\subsection*{Strict projective replacement}
+Take K-projective models $p\colon P\to C$, $q\colon Q\to D$ and a lift $g\colon P\to Q$ with
+$qg\simeq up$. Write $\varphi=up-qg=d s+s d$. The cylinder $Q'$ has
+$Q'^n=Q^n\oplus P^n\oplus P^{n+1}$ and $d(y,a,b)=(dy,\;da+b,\;-db)$. Then
+$l(x)=(gx,x,0)$ and $q'(y,a,b)=qy+\varphi a+sb$ are chain maps with $q'l=up$.
+The projection $Q'\to Q$ and the inclusion $Q\to Q'$ are inverse homotopy equivalences,
+with homotopy $(y,a,b)\mapsto(0,0,-a)$; hence $Q'$ is K-projective and $q'$ is a
+quasi-isomorphism.
+
+\subsection*{The fibre}
+For $v\colon A\to B$ with $A,B$ K-projective the fibre $F^d=A^d\oplus B^{d-1}$ is
+K-projective: for $f\colon F\to E$ with $E$ acyclic, first contract $f$ on $B[-1]$, then
+$x\mapsto f(x,0)-h(vx)$ is a chain map $A\to E$, which is null-homotopic.
+The map $F(l)\to F(u)$ induced by $(p,q')$ is a quasi-isomorphism by a diagram chase on
+cycles.
+
+\subsection*{The two identifications}
+Mathlib's mapping cone of $u^*$ agrees degreewise with the cone of HA01, summand by summand.
+The comparison with $\mathrm{Hom}(F(u),M)$ is $(b,a)\mapsto\big((x,y)\mapsto a(x)-(-1)^q b(y)\big)$,
+with inverse $\psi\mapsto\big(y\mapsto -(-1)^q\psi(0,y),\;x\mapsto\psi(x,0)\big)$.
+The three exactness claims are the long exact sequence of the mapping cone
+(\texttt{SA.steenrod\_exact\_absolute}, \texttt{\_relative}, \texttt{\_subspace}).

@@ -115,6 +115,7 @@ import ImplicitAtlas.Impl.Full.DM.UniversalProjection.WellDefined
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Basic
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Classes
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Evaluation
+import ImplicitAtlas.Impl.Full.DR.DualTriangle.Proof
 import ImplicitAtlas.Impl.Full.DR.ExtensionOfScalars.Main
 import ImplicitAtlas.Impl.Full.DR.LocalDual.Laws
 import ImplicitAtlas.Impl.Full.DR.ProjectiveModels.Basic

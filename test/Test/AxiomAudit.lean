@@ -1025,7 +1025,8 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "WT03"] },
     { module := voirileanMkName ["Targets", "XP01"] },
     { module := voirileanMkName ["Targets", "XP02"] },
-    { module := voirileanMkName ["Targets", "XP03"] }
+    { module := voirileanMkName ["Targets", "XP03"] },
+    { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_TRIANGLE"] }
   ]
   let env ← importModules imports {} (trustLevel := 0)
   let allowed : Array Name := #[
