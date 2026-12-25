@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+
+\section*{No injective entire curves on the normalization of a stable marked curve}
+
+Reference: Deligne--Mumford 1969, \S1, Theorem (1.11); Arbarello--Cornalba--Griffiths,
+\emph{Geometry of Algebraic Curves II}, Ch.~XI.
+
+\begin{theorem}
+Let $(C,x_1,\dots,x_n)$ be a stable marked nodal curve with normalization $\tilde C$.  There is no
+injective holomorphic $h\colon\mathbb C\to\tilde C$ which avoids the node preimages and meets the
+preimages of the marked points at most once.
+\end{theorem}
+
+\begin{proof}
+Let $X$ be the component containing $h(\mathbb C)$, $q=h(0)$ and $G=\dim H^0(X,\Omega)$.  By
+Riemann--Roch, $\ell((G+1)q)\ge 2$, so there is a function $\varphi$ holomorphic on
+$X\setminus\{q\}$ and not constant there.  Since $h$ is open and injective, $h(\{|z|\ge1\})$
+avoids the neighbourhood $h(\{|z|<1\})$ of $q$; hence $\varphi\circ h$ is bounded near infinity and
+has a limit $c$.  The cluster points of $h$ at infinity lie in the compact set
+$\{\varphi=c\}\setminus h(\{|z|<1\})$, which is finite by the identity theorem, $X\setminus\{q\}$
+being connected.  As $h(\{|z|>R\})$ is connected, $h$ has a limit $p\notin h(\mathbb C)$.  Then
+$h(\mathbb C)\cup\{p\}$ is closed, and open because a small punctured disc around $p$ is connected;
+thus it equals $X$.
+
+So $X$ contains at most two special points: $p$ and possibly one point $h(z_0)$.  For
+$t\in\mathbb C^\times$ define $\Phi_t(h(z))=h(z_0+t(z-z_0))$ and $\Phi_t=\mathrm{id}$ off
+$h(\mathbb C)$.  The inverse of $h$ is holomorphic, and $\Phi_t$ is continuous at $p$, hence
+holomorphic by the removable singularity theorem; $\Phi_{t}\Phi_s=\Phi_{ts}$.  Since $\Phi_t$
+fixes every node preimage and marked point, it descends to an automorphism of the marked curve.
+Different $t$ give different automorphisms, contradicting stability.
+\end{proof}
+
+\end{document}
