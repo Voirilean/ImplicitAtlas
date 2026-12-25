@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\KS}{\mathrm{KS}}
+\newcommand{\Hol}{\mathcal{O}}
+\newcommand{\src}[1]{\;\textnormal{\footnotesize[#1]}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title{Solving the nonlinear Cousin problem on matched charts:\\
+  existence of $(f,u_i)$ (card \lean{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV-EXIST-SOLVE-COUSIN})}
+\author{Voirilean \lean{implicit-atlas} --- proof notes}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+This card is a \emph{thin assembly}.  Its two sibling cards are both completed on the main line:
+\begin{itemize}
+  \item \lean{COUSIN-LINEAR} (\lean{Cousin/Linear/Basic.lean}, theorem \lean{linear\_cousin}): the
+  linearised operator ``Kodaira--Spencer map $+$ \v{C}ech coboundary'' is a bounded isomorphism on the
+  spaces of bounded holomorphic cochains on the shrunken discs $|z|<r$, $\tfrac34\le r<1$;
+  \item \lean{COUSIN-NONLINEAR} (\lean{Cousin/Nonlinear/Basic.lean}, theorem \lean{nonlinear\_cousin}):
+  from exactly that linear statement, taken as an hypothesis \lean{hlin}, the nonlinear Cousin problem on
+  the matched unit--product charts admits a holomorphic solution $(U,f,u)$ near $c$.
+\end{itemize}
+The statement of \lean{nonlinear\_cousin} is the goal of the present card \emph{plus} the hypothesis
+\lean{hlin}, whose type is \emph{verbatim} the conclusion of \lean{linear\_cousin}.  Hence the whole proof
+of the card is the one--line composition
+\[
+  \lean{exists\_cousin\_solution} \;:=\; \lean{nonlinear\_cousin} \bigl(\cdots,\;
+  \lean{linear\_cousin}(\cdots)\bigr),
+\]
+together with one trivial projection: the mark hypothesis of \lean{linear\_cousin} concerns only the
+family $F$, while the goal supplies a two--sided mark hypothesis concerning $F$ and $Q$; the $F$--side
+components are kept and the $Q$--side ones discarded.  No new mathematics is introduced, and the
+result is not stronger than the classical theorem it formalises.
+
+\section{Setting and notation}
+Fix $g,n\in\mathbb{N}$ in the \emph{stable range} $2g-2+n>0$ (\lean{stableRange g n}).  The
+dimension of the moduli space of smooth stable $n$--pointed curves of genus $g$ is
+\[
+  3g-3+n \;=\; h^1\bigl(C, T_C\bigr),\qquad h^0\bigl(C, T_C(-S)\bigr)=0,
+\]
+where $S$ is the set of marked points; these are the Riemann--Roch computations of
+Deligne--Mumford~\cite{DM69} \S1 and Kodaira--Spencer~\cite{KS58}.
+
+A \emph{curve family} $\lean{F : CurveFamilyData g n}$ consists of a base space $\lean{F.B}$, a total
+space $\lean{F.T}$ with a projection $\lean{F.F.proj} : \lean{F.T}\to\lean{F.B}$, marks
+$\lean{F.F.mark k}:\lean{F.B}\to\lean{F.T}$, and a realisation map $\lean{F.realise}$ identifying the
+fibre over $t\in\lean{F.B}$ with the underlying marked curve $\lean{(F.obj t).val}$; this is the
+project's \texttt{Specs} datum (\lean{Specs/Full/DM/CurveFamilyData}).  Fix base points
+$b\in\lean{F.B}$ and $c\in\lean{Q.B}$ of two such families $F,Q$ and an isomorphism of the special
+fibres
+\[
+  e:\lean{(F.obj b).val}\;\longrightarrow\;\lean{(Q.obj c).val},
+  \qquad e=\lean{MarkedCurve.Iso}\;\text{of marked curves}.
+\]
+
+\paragraph{Matched unit--product charts.}  For an integer $m$, open sets $V\ni b$, $V'\ni c$, chart
+domains $W_i\subseteq\lean{F.T}$, $W'_i\subseteq\lean{Q.T}$ ($i\in\lean{Fin m}$), fibre coordinates
+$\varphi_i:\lean{F.T}\to\C$, $\varphi'_i:\lean{Q.T}\to\C$ and chart parametrisations
+$\psi_i:\C\times\lean{F.B}\to\lean{F.T}$, $\psi'_i:\C\times\lean{Q.B}\to\lean{Q.T}$ we consider the
+following hypotheses (they are precisely those of \cite[Thm.~I.50]{Manetti} cast in coordinates; see
+the card description and the \lean{MatchedCharts} cards for their construction):
+\begin{enumerate}
+  \item[(H$F$)] $W_i$ is open and lies over $V$; $\varphi_i$ is $\omega$--smooth on $W_i$;
+  $\psi_i$ is $\omega$--smooth on $B_1\times V$ ($B_\rho:=\{z:|z|<\rho\}$); for $|z|<1$, $t\in V$ one has
+  $\psi_i(z,t)\in W_i$, $\lean{proj} \psi_i(z,t)=t$, $\varphi_i(\psi_i(z,t))=z$; and for $y\in W_i$
+  one has $\varphi_i(y)\in B_1$ and $\psi_i(\varphi_i(y),\lean{proj} y)=y$.  (The chart is a product
+  of the unit disc with the base, with $\varphi_i$ and $\psi_i$ inverse to each other.)
+  \item[(H$Q$)] the same for $W'_i,\varphi'_i,\psi'_i$ with $V'$ in place of $V$.
+  \item[(Hcov)] every point $y$ of the central fibre $\lean{proj}^{-1}(b)$ is $\psi_i(z,b)$ for some $i$
+  and some $z\in B_{1/2}$: the central fibre is covered by the \emph{shrunken} discs $|z|<\tfrac12$.
+  \item[(Hreal)] the isomorphism $e$ is realised by the charts: for all $i$, $z\in B_1$ and points $x$ of
+  the special fibre, $\lean{(F.realise b x).val}=\psi_i(z,b)$ implies
+  $\lean{(Q.realise c (e.hom x)).val}=\psi'_i(z,c)$.
+  \item[(Hmark)] for every mark $k$ there is a chart $i$ such that $\psi_i(0,t)=\lean{F.F.mark k t}$
+  for all $t\in V$ \emph{and} $\psi'_i(0,t)=\lean{Q.F.mark k t}$ for all $t\in V'$, and the $k$--th
+  mark lies in no other chart $W_j$, $W'_j$, $j\ne i$.  (Marks are chart centres, in both families.)
+\end{enumerate}
+
+\section{The statement}
+
+\begin{theorem}[Solution of the nonlinear Cousin problem; \lean{exists\_cousin\_solution}]
+\label{thm:main}
+Let $g,n$ be in the stable range, let $F$ be a curve family with base point $b$ such that the special
+fibre $\lean{(F.obj b).val}$ is smooth ($\lean{nodes}=\emptyset$) and the Kodaira--Spencer map
+$\KS_{F,b}$ is injective.  Assume the description of $H^1$ (\lean{h1}, see \S\ref{sec:quant}) and let
+$Q,c,e$ and matched charts satisfy \textup{(H$F$)}, \textup{(H$Q$)}, \textup{(Hcov)}, \textup{(Hreal)},
+\textup{(Hmark)}.  Then there exist an open set $U\subseteq\lean{Q.B}$, a map $f:\lean{Q.B}\to\lean{F.B}$
+and maps $u_i:\C\times\lean{Q.B}\to\C$ ($i\in\lean{Fin m}$) such that
+\begin{enumerate}
+  \item $U$ is open, $c\in U$, $U\subseteq V'$;
+  \item $f(c)=b$, $f(U)\subseteq V$, and $f$ is $\omega$--smooth on $U$;
+  \item each $u_i$ is $\omega$--smooth on $B_{3/4}\times U$ and $u_i(z,t)\in B_1$ for $z\in B_{3/4}$, $t\in U$;
+  \item $u_i(z,c)=z$ for all $z\in B_{3/4}$ \quad (the corrections are the identity over $c$);
+  \item for every mark $k$ and chart $i$ with $\psi_i(0,t)=\lean{F.F.mark k t}$ on $V$ and
+  $\psi'_i(0,t)=\lean{Q.F.mark k t}$ on $V'$, one has $u_i(0,t)=0$ for all $t\in U$ \quad (marks are preserved);
+  \item for all $i,j$, $z,z'\in B_{3/4}$ and $t\in U$:
+  \[
+     \psi'_i(z,t)=\psi'_j(z',t)\;\Longrightarrow\;
+     \psi_i\bigl(u_i(z,t),f(t)\bigr)=\psi_j\bigl(u_j(z',t),f(t)\bigr).
+  \tag{$\ast$}\label{eq:overlap}
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Meaning of \eqref{eq:overlap}]
+Condition \eqref{eq:overlap} says exactly that the chart--wise assignment
+\[
+  \psi'_i(z,t)\;\longmapsto\;\psi_i\bigl(u_i(z,t),f(t)\bigr)
+\]
+is well defined on overlaps, hence defines a morphism $Q|_U\to F\times_{f}U$ over $U$ which is an
+isomorphism on fibres (it is a bijection on each chart and the inverse is smooth by (H$F$), (H$Q$)).
+Thus the family $Q$ is, locally around $c$, the pullback of $F$ by the base change $f$: $F$ is
+\emph{universal} (complete) near $b$.  This is the coordinate form of the Kodaira--Spencer completeness
+theorem~\cite{KS58} (statement: \cite[Thm.~I.50]{Manetti}) on the matched charts; it is not stronger than
+the classical theorem.  The same conclusion, in the language of deformation functors and without charts, is
+\cite[\S1, Lem.~(1.3), (1.4)]{DM69}.
+\end{remark}
+
+\section{Quantifier--by--quantifier provenance}
+\label{sec:quant}
+
+Each binder of Theorem~\ref{thm:main} is annotated with its origin.  ``Target'' means: the binder is
+forced by the card's locked target \lean{src/Targets/...SOLVE-COUSIN.lean}, which is identical to the
+statement of \lean{nonlinear\_cousin} minus \lean{hlin}.
+
+\begin{itemize}
+  \item $\forall g n$, \lean{stableRange g n}: stable range $2g-2+n>0$; needed so that
+  $h^0(T_C(-S))=0$ and $h^1(T_C)=3g-3+n$ \src{DM69 \S1; KS58; target}.
+  \item $\forall F$, $b$: the (to be shown universal) family and its base point \src{target}.
+  \item \lean{(F.obj b).val.curve.nodes} $= \varnothing$: smoothness of the special fibre; the completeness theorem is stated for
+  smooth stable curves \src{KS58; Manetti Thm.~I.50; target}.
+  \item \lean{KSInjective F b}: injectivity of the Kodaira--Spencer map at $b$.  It is consumed by
+  \lean{linear\_cousin} only, through the uniqueness half (injectivity of $\KS+\delta$), where it is
+  combined with $H^0(T_C(-S))=0$ (\lean{Uniqueness/Field.lean}, \lean{field\_eq\_zero})
+  \src{KS58; card description; target}.
+  \item \lean{h1}: description of $H^1$ of the special fibre by $3g-3+n$ coordinate cocycle classes
+  modulo coboundaries.  It is consumed by \lean{linear\_cousin} only, through the surjectivity half
+  \src{Manetti Thm.~I.50 and \S1 of DM69 for the dimension; target}.
+  \item $\forall Q$, $c$, $e$: a second family with base point and an isomorphism of special fibres;
+  the family to be pulled back \src{KS58 (any deformation is induced); target}.
+  \item $\forall m$, $V$, $V'$, $W$, $W'$, $\varphi$, $\varphi'$, $\psi$, $\psi'$: the matched
+  unit--product charts, as produced by the \lean{exists\_matched\_charts} cards \src{target; Manetti
+  Thm.~I.50 in coordinates}.
+  \item \lean{IsOpen V}, $b\in V$, \lean{IsOpen V'}, $c\in V'$: base neighbourhoods \src{target}.
+  \item (H$F$), (H$Q$): product--chart axioms \src{target}.
+  \item (Hcov): the central fibre is covered by the shrunken discs $B_{1/2}$; this margin is what makes
+  the linear estimates on $B_r$, $\tfrac34\le r<1$, and the nonlinear solution on $B_{3/4}$ compatible
+  \src{card description (route); target}.
+  \item (Hreal): the charts are matched with respect to $e$ \src{target}.
+  \item (Hmark): two--sided mark hypothesis; its $F$--side projection
+  \[
+    \forall k\;\exists i:\;\bigl(\forall t\in V,\ \psi_i(0,t)=\lean{F.F.mark k t}\bigr)\ \wedge\
+    \bigl(\forall j\ne i,\ \forall t\in V,\ \lean{F.F.mark k t}\notin W_j\bigr)
+  \tag{Hmark$_F$}\label{eq:hmarkF}
+  \]
+  is the mark hypothesis of \lean{linear\_cousin} \src{target}.
+  \item Conclusion $\exists U,f,u$ with (1)--(6): \src{target; identical to the conclusion of
+  \lean{nonlinear\_cousin}}.
+\end{itemize}
+
+\section{The assembly}
+
+Write $\theta_{ij}$ for a cochain on the overlaps of the $F$--charts over $b$.  With
+\[
+  O_{ij}=\{z\in B_r:\ \exists z'\in B_r,\ \psi_j(z',b)=\psi_i(z,b)\},\qquad
+  G_{ij}(z)=\varphi_j(\psi_i(z,b)),
+\]
+the linearised operator is
+\[
+  (\KS v+\delta w)_{ij}(z)\;=\;\frac{d\varphi_j\circ\psi_i(z,\cdot)}{db}\Big|_b(v)\Big/G_{ij}'(z)
+  \;+\;\frac{w_j(G_{ij}(z))}{G_{ij}'(z)}-w_i(z),
+\]
+where $v\in\lean{BaseModel g n}$ is a tangent vector to the base and $w_i$ are holomorphic functions on
+$B_r$ vanishing at chart centres (the vertical fields, \lean{VF}).  The two sibling theorems are
+\[
+  \lean{linear\_cousin}\;:\;
+  \exists C>0\ \forall\theta\ \text{bounded cocycle}\ \exists v,w:\ \theta=\KS v+\delta w,\ \lVert v\rVert,\lVert w\rVert\le C\lVert\theta\rVert;
+  \qquad \KS v+\delta w=0\Rightarrow v=0,\ w=0,
+\]
+and \lean{nonlinear\_cousin}, which takes this as \lean{hlin}.  The proof term is (ASCII transliteration of the Lean source: \texttt{forall}, \texttt{exists}, \texttt{in}, \texttt{/=}, \texttt{->}, \texttt{notin}, \texttt{<} \texttt{>} stand for the usual Lean notation)
+\begin{verbatim}
+  intro g n hst F b hb hks h1 Q c e m V V' W W' phi phi' psi psi' hV hbV hV' hcV' hW hW' hcov hreal hmarks
+  have hmk : forall k : Fin n, exists i, (forall t in V, psi i 0 t = F.F.mark k t) /\
+      forall j, j /= i -> forall t in V, F.F.mark k t notin W j := by
+    intro k
+    obtain <i, hi, -, hj> := hmarks k
+    exact <i, hi, fun j hj' => (hj j hj').1>
+  exact nonlinear_cousin g n hst F b hb hks h1 Q c e m V V' W W' phi phi' psi psi' hV hbV hV' hcV' hW hW'
+    hcov hreal hmarks (linear_cousin g n hst F b hb hks h1 m V W phi psi hV hbV hW hcov hmk)
+\end{verbatim}
+The \lean{have hmk} is \eqref{eq:hmarkF}: from \lean{hmarks k} one obtains a chart $i$ with the
+$F$--centre property \lean{hi}, the $Q$--centre property (discarded, \lean{-}) and the disjointness
+\lean{hj} of the $k$--th mark from all other charts in both families; \lean{(hj j hj').1} selects the
+$F$--component.  Everything else is passed through unchanged.
+
+\section{Lean verification}
+\begin{itemize}
+  \item Module written: \lean{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/
+  Charts/Smooth/Universality/Cousin/Basic.lean} (106 lines; the file is imported by the locked target and
+  did not exist before this card).  It imports only \lean{Cousin.Linear.Basic} and
+  \lean{Cousin.Nonlinear.Basic} (plus the two \texttt{Specs} modules); \texttt{Impl} never imports
+  \texttt{Targets}.
+  \item New declarations: \lean{exists\_cousin\_solution} only.  No new lemmas, no \lean{sorry},
+  \lean{axiom}, \lean{native\_decide}, \lean{implemented\_by} or \lean{unsafe}.
+  \item Single--file \lean{LEAN} check: state \texttt{PASSED}.
+  \item The statement of \lean{exists\_cousin\_solution} was copied verbatim from the locked target, so
+  the target \lean{verify\_univ\_exist\_solve\_cousin} is discharged by definitional unfolding.
+\end{itemize}
+
+\section{Pitfalls and lessons}
+\begin{itemize}
+  \item The \lean{intro}/\lean{exact} argument lists must contain \emph{all} explicit binders, in
+  particular both chart families $W$ and $W'$.  Omitting one binder shifts every later name and produces
+  confusing errors (``unknown identifier'', ``failed to synthesize'') far from the actual mistake.
+  \item The forbidden--word scan is substring based: the English word ``admits'' in a docstring triggers
+  the \lean{admit} pattern.  Use ``has a solution''.
+  \item When two sibling statements are identical up to one hypothesis, the assembly is pure
+  composition; check the hypothesis \emph{order} in the actual \lean{theorem} (by reading the file),
+  not only the prose description.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem[KS58]{KS58} K.~Kodaira, D.~C.~Spencer, \emph{On deformations of complex analytic structures~II},
+  Acta Math. \textbf{100} (1958), 281--294 (completeness theorem).
+\bibitem[Manetti]{Manetti} M.~Manetti, \emph{Deformations of complex manifolds}, arXiv:math/0507286,
+  Thm.~I.50 (statement of the completeness theorem).
+\bibitem[DM69]{DM69} P.~Deligne, D.~Mumford, \emph{The irreducibility of the space of curves of given
+  genus}, Publ.~IH\'ES \textbf{36} (1969), \S1, Lem.~(1.3), (1.4).
+\bibitem[Pardon]{Pardon} J.~Pardon, \emph{Implicit atlases and virtual fundamental classes},
+  arXiv:1309.2370v6, \S9.2 and Appendix~B (gluing context in which the overlap
+  relation~\eqref{eq:overlap} is used).
+\end{thebibliography}
+
+\end{document}
+
