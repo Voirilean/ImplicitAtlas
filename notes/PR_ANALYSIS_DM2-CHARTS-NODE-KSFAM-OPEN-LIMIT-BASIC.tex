@@ -1,0 +1,27 @@
+\section*{Montel limit of normalised lifts at a nodal fibre}
+\textbf{Source.} Deligne--Mumford 1969, \S1, Lemma 1.4; Pardon, arXiv:1309.2370, Appendix B.1.3.
+
+\textbf{Statement.} Let $b$ carry only nodal singularities and let $x_k\to b$ be base points at
+which the Kodaira--Spencer map is not injective. Then $b$ carries a nonzero lift
+(\texttt{exists\_nonzero\_lift\_of\_tendsto}).
+
+\textbf{Proof.} A node cover of $b$ reduces the sequence to lifts normalised to have size at most $M$
+on the unit product discs and node regions, with a unit witness
+(\texttt{normalize\_lifts}). For the limit (\texttt{limit\_lifts}):
+\begin{enumerate}
+\item The coefficient of a lift in a chart is read as a function of the point,
+  $\Xi(p)=d\Phi_p\,\xi(\nu^{-1}p)$ (module \texttt{Limit/Glue}; subsequence extraction in \texttt{Limit/Montel}).
+\item The base vectors have bounded image under $d\beta$ on every node chart, by the relation
+  $d(xy)=y\,dx+x\,dy$ at the point $x=1$; hence a subsequence converges to some $w$.
+\item In a product chart, $w'\mapsto\Xi(\Phi^{-1}(c(a_k),w'))$ is holomorphic and bounded;
+  Arzel\`a--Ascoli gives a limit.
+\item In a node chart the two branch coefficients satisfy
+  $\alpha_k(x)\,t_k/x+x\,\gamma_k(t_k/x)=\tau_k$ on the neck; \texttt{neck\_limit} gives limits
+  $A,B$ on the disc of radius $2$ with $A(0)=B(0)=0$ and $\tau_0=0$.
+\item The limit field $V$ is defined pointwise from the chart limits. At regular points of the
+  central fibre it is the limit of $\Xi$ along approximating points, which makes it independent of
+  the chart; at nodes holomorphy on the normalisation follows from the node chart formula because
+  nodes are isolated on the normalisation.
+\item Projection to $w$ and tangency to the marked sections pass to the limit; the unit witnesses
+  lie in compact sets, so some limit point is regular and $V$ is nonzero there.
+\end{enumerate}
