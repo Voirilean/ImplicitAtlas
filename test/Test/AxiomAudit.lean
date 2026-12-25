@@ -610,6 +610,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-COUSIN-ABSTRACT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-COUSIN-REDUCE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-NODE-COUSIN-SOLVER-SETUP-DEFS"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-NODE-COUSIN-SOLVER-V2-CONVERGE-ESTIMATES"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-ANG"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-CMP-ASSEMBLE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-CMP-DERBOUND"] },
