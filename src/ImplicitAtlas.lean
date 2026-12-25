@@ -569,6 +569,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.Descent.Restriction
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DiagramGluing.EZChain.Paths
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DiagramGluing.EZChain.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DiagramGluing.Filtration.Proof
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.ChainAxioms.Empty.Proof
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.CechPullback
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.DirectCompact
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.DirectOpen
