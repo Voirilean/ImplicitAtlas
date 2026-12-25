@@ -1,0 +1,24 @@
+\section*{DMNOD-BUF-DECOMP-CECH: \v{C}ech encoding of the data of the buffered Cousin problem}
+
+Sources: Kodaira--Spencer, Acta Math.~100 (1958); Deligne--Mumford 1969, \S1.
+
+\paragraph{Cocycles.}
+Cover the normalization $N$ of the central fibre by the product discs $U_i$ and the branch discs
+$U_a$. A \emph{cocycle} $\theta$ assigns to each ordered pair a holomorphic vector field on
+$U_i\cap U_j$ (given by its coefficient in the preferred charts) vanishing at the special points,
+with $\theta_{ik}=\theta_{ij}+\theta_{jk}$ on triple overlaps (\texttt{CechOk}).
+
+\paragraph{Encoding.}
+Let $f_i$ be the chart factor of $U_i$ and $z_i$ its coordinate. For compatible data $z$ put
+$\theta_{ij}=z.\theta_{ij}(z_i)\,f_i$, $\theta_{ia}=z.\theta^{x,y}_{ik}(z_i)\,f_i$,
+$\theta_{ai}=-\theta_{ia}$ and $\theta_{ac}=0$.
+Two different branch discs are disjoint, so the only nontrivial triples are those with at least two
+product indices. With $f_i=G_{ij}'f_j$ and $z_j=G_{ij}(z_i)$ the identities for them are exactly
+the three compatibility conditions in \texttt{DatOk}. Holomorphy is the criterion
+\texttt{holField\_iff}; a special point lies in only one member of the cover and $\theta_{ii}=0$,
+so the vanishing condition holds.
+
+\paragraph{Readback.}
+\texttt{readDat} takes the local coefficient $\theta(p_i z)/f_i(p_i z)$. It recovers $z$ on all
+overlaps (\texttt{SameData}; the smoothing parameters are not used), and for any cocycle it
+satisfies \texttt{DatOk}. Both directions are \texttt{cech\_transport}.
