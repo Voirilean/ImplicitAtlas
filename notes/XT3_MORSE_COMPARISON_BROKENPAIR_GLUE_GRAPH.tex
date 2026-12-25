@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,xeCJK}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_BROKENPAIR\_GLUE\_GRAPH：$\lambda$-引理的图形式}
+
+参考 Weber, \emph{The Morse--Witten complex via dynamical systems}（arXiv:math/0411465）\S3.3 Step 2，
+以及 Palis--de Melo 的 $\lambda$-引理。声明见
+\texttt{ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Graph.proved}。
+
+$V=(A_1,A_2)+g$，$A_1$ 强制、$A_2$ 负强制（常数 $\mu$），$g\in C^1$、$g(0)=0$、$Dg(0)=0$、
+$\mathrm{Lip}\,g\le\mu/16$，$\Phi$ 为整体流，$\sigma$ 在 $0$ 处横截且 $\Phi_t\sigma(0)\to0$。
+
+\paragraph{1. 线性化与窄锥。}沿 $\Phi_t\sigma(0)$ 的变分方程 $w'=(A+Dg(\Phi_t\sigma 0))w$ 的整体解由
+加权范数下的压缩映像给出。前置的线性 $\lambda$-引理（\texttt{Glue.Incline}）给出 $t_0$，使
+$D=M_{t_0}\circ D\sigma(0)$（$M_{t_0}$ 为传播子）的像满足 $\|w_2\|\le\tfrac14\|w_1\|$。
+
+\paragraph{2. 图盘。}Gronwall 估计与 $Dg$ 在紧轨道段附近的一致连续性给出时间 $t_0$ 映射在
+$\sigma(0)$ 处严格可微，导数为 $M_{t_0}$（\texttt{flow\_strict}）。故 $F=\Phi_{t_0}\circ\sigma$ 的第一分量
+导数可逆，局部反函数给出 $F$ 附近为图 $x_2=h(x_1)$，$h$ 为 $\tfrac12$-Lipschitz。与半径 $r$ 的
+径向收缩（$2$-Lipschitz）复合得整体 $1$-Lipschitz 的 $G_1$。
+
+\paragraph{3. 边值问题。}对充分大的 $T$ 与任意 $y\in E_1$，\texttt{Glue.Local} 的边值解 $z_y$ 满足
+$z_y(0)\in\{x_2=G_1x_1\}$、$z_y(T)_1=y$。定义 $G(y)=z_y(T)_2$。
+
+\paragraph{4. 锥条件。}对两解之差 $\Delta$，
+$\frac{d}{dt}(\|\Delta_2\|^2-\|\Delta_1\|^2)\le 2\bigl(-\mu(a^2+b^2)+\tfrac{\mu}{16}(a+b)^2\bigr)\le0$，
+其中 $a=\|\Delta_1\|$，$b=\|\Delta_2\|$。起点在 $G_1$ 图上给出 $\|\Delta_2(0)\|\le\|\Delta_1(0)\|$，故
+$G$ 是 $1$-Lipschitz。
+
+\paragraph{5. 覆盖与小参数。}记 $p=F(0)$。由 \texttt{weighted} 估计
+$\|z_y(0)-p\|\le 2\|y-(\Phi_Tp)_1\|e^{-\mu T/2}\le r$（$\|y\|\le\rho$），故 $z_y(0)=F(a)$，$a$ 小，从而
+$\Phi_{T+t_0}\sigma(a)=(y,G(y))$。$\|G0\|\le 3\|\Phi_Tp\|\le\eta$。小参数 $a$ 的轨道起点在图上，
+由边值问题唯一性（\texttt{two\_point}）得第二分量等于 $G$ 在第一分量处的值。
+\end{document}
