@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\title{XT3\_FA\_ELL\_COMPACT\_COKER: finite dimensional cokernel of $\nabla^{0,1}$}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Statement.} For a compact normalized bundle $B$, a standing order $k\ge 6$, realizations
+$W$ of $W^{k,2}(V)$ and $Y$ of $W^{k-1,2}(\Omega^{0,1}\otimes V)$, and a bounded $D\colon W\to Y$
+acting as the local operators $\nabla^{0,1}$, the quotient $Y/\operatorname{range}D$ is finite
+dimensional.
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Cokernel.proved}.
+
+\paragraph{1. The planar right inverse (\texttt{Kernel}).} With $k_j(z)=z_j/|z|^2$ and
+$T_j g=k_j * g$, Schur's test gives $\|T_j g\|_{L^2(B')}\le C\|g\|_{L^2}$ for $g$ supported in a
+disc, and Pompeiu's identity gives, for a constant almost complex structure $J_0$,
+$v=\pi^{-1}(T_0g-J_0T_1g)$ as a weak solution of $\tfrac12(\partial_0v+J_0\partial_1v)=g$
+(\texttt{Local.solve\_weak}).
+
+\paragraph{2. Patches (\texttt{Patch}).} At a point $c$ of a core put
+$P(y)=\tfrac12\bigl(1-J(y)J(c)\bigr)$. Then $J(y)P(y)=P(y)J(c)$ and $P(c)=1$, so $P$ is invertible
+on a disc $B(c,4r)$. For a datum $s\in W^{k-1,2}$ solve the constant coefficient equation with
+$g=1_{B(c,3r)}P^{-1}s$. Interior elliptic estimates give
+$\|v\|_{W^{k,2}(B(c,5r/2))}\le C\|s\|_{k-1}$, and $v$ is $C^1$, so the equation holds pointwise
+a.e. For a cutoff $\chi$ supported in $\overline B(c,2r)$ the product $w=\chi Pv$ satisfies
+\[
+  \nabla^{0,1}w=\chi s+M v,\qquad
+  M=\chi\Bigl(\tfrac12(\partial_0P+J\partial_1P)+B P\Bigr)
+     +\tfrac12\bigl((\partial_0\chi)P+(\partial_1\chi)JP\bigr)
+\]
+(\texttt{Patch.patch\_apply}). The error $h=Mv$ is of order zero in $v$.
+
+\paragraph{3. Gluing (\texttt{Glue}, \texttt{Proof}).} A local expression with compact support in one
+chart defines a section over all charts; this preserves classical derivatives and Sobolev
+regularity with a uniform bound. Finitely many patches have small discs covering all cores; bump
+functions on the surface give a partition of unity $\chi_j=\beta_j/\sum_i\beta_i$. Let $\xi_j$,
+$\varphi_j$, $K_jf$ be the glued sections of $w_j$, $\chi_js_j$, $h_j$. The transformation law of
+$\nabla^{0,1}$ for $C^1$ compatible families gives $D\xi_j=\varphi_j+K_jf$, and compatibility of
+$f$ gives $\sum_j\varphi_j=f$.
+
+\paragraph{4. Compactness and conclusion.} Each $K_j$ is linear and bounded. For a bounded sequence
+$f_n$ the local solutions are bounded in $W^{k,2}(B(c,5r/2))$; by Rellich (applied to every weak
+derivative of order $\le k-1$) a subsequence is Cauchy in $W^{k-1,2}(B(c,9r/4))$, hence $K_jf_n$
+converges in $Y$. So $K_j$ is compact. With $T=1+\sum_jK_j$ we have
+$Tf=D\bigl(\sum_j\xi_j\bigr)$, so $\operatorname{range}T\subseteq\operatorname{range}D$, and $T$
+is a compact perturbation of the identity, so $Y/\operatorname{range}T$, hence
+$Y/\operatorname{range}D$, is finite dimensional.
+\end{document}
