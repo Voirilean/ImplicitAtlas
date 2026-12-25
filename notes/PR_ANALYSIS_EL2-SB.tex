@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[UTF8]{ctex}
+\title{PR\_ANALYSIS\_EL2-SB：$W^{k,p}$ 节的完备性与范数正定性}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{结论}
+Pardon (arXiv:1309.2370v6) (B.1.6)、§B.4：在带光滑坐标变换和光滑转移矩阵的有限图册上，对任意
+$k\in\mathbb N$、$1<p<\infty$，$W^{k,p}(\tilde C,E)$ 是线性空间，范数 $\sum_a\sum_i\|s_a^i\|_{W^{k,p}(\mathrm{core}_a)}$
+在几乎处处类上正定、次可加、齐次，且完备。对应 Lean 声明
+\texttt{sectionBanachAnalysis : SectionBanachAnalysis}。线性、三角与齐次性直接引用
+\texttt{sectionAlgebraFacts}。
+
+\section*{正定性}
+范数为零 $\Rightarrow$ 每个分量在每个 core 上 a.e.\ 为零。全图 target 中任一点 $z$ 都对应某个图 $b$
+使该点落在 $\mathrm{core}_b$ 中。换元保持零测集，相容关系 $s_a=g_{ba}\,s_b\circ\varphi_{ab}$
+（$g_{ba}$ 为转移矩阵）给出 $s_a=0$ a.e.；这些开集覆盖 $\mathrm{target}_a$。
+反向由范数只依赖 a.e.\ 类得到。
+
+\section*{完备性}
+\paragraph{逐图极限。}$\|s_m-s_n\|$ 控制每个 core 上每个分量的范数；由平面区域上 $W^{k,p}$ 类空间的
+完备性（\texttt{chartClassBanach}）得极限 $g_a\in W^{k,p}(\mathrm{core}_a)$。
+
+\paragraph{极限相容。}记 $D=\mathrm{core}_a\cap\varphi_{ab}^{-1}(\mathrm{core}_b)$。对任一圆盘
+$B\Subset D$，换元定理与光滑矩阵乘子给出与函数无关的常数 $C$，使
+\[
+\|g_a-g_{ba}\,g_b\circ\varphi_{ab}\|_{B}\le
+C\,\|s_{n,b}-g_b\|_{\mathrm{core}_b}+\|s_{n,a}-g_a\|_{\mathrm{core}_a}\to0 .
+\]
+故在 $B$ 上 a.e.\ 相等；$D$ 由这样的圆盘局部覆盖，于是在整个 $D$ 上成立。
+
+\paragraph{粘合。}对每个点 $x\in\tilde C$ 固定一个 core 含 $x$ 的图 $c(x)$，定义
+$s'_b(y)=g_{c(x)b}(x)\,g_{c(x)}(c(x)(x))$，$x=b^{-1}(y)$。定义只经由 $x$，所以相容条件由 cocycle
+律逐点成立，不需可测选择。由极限相容与有限多个图，$s'_b$ 在
+$\{y: a(b^{-1}y)\in\mathrm{core}_a\}$ 上 a.e.\ 等于 $g_{ab}\,g_a\circ\varphi_{ba}$。
+
+\paragraph{正则性与收敛。}$\overline{\mathrm{core}_b}$ 紧，取有限个圆盘 $B_j\Subset
+\{y: a_j(b^{-1}y)\in\mathrm{core}_{a_j}\}$ 覆盖它。在 $B_j$ 上
+$s_{n,b}-s'_b=g_{a_jb}\,(s_{n,a_j}-g_{a_j})\circ\varphi_{ba_j}$ a.e.，故范数趋于零。
+由弱导数唯一性有局部化不等式
+\[
+\|f\|^p_{W^{k,p}(U)}\le\sum_j\|f\|^p_{W^{k,p}(B_j)}\qquad(U\subset\textstyle\bigcup_jB_j),
+\]
+常数与 $f$ 无关，因此 $\|s_{n,b}-s'_b\|_{\mathrm{core}_b}\to0$。$s'_b\in W^{k,p}(\mathrm{core}_b)$
+由有限覆盖局部性得到。
+
+\section*{前提说明}
+完备性的每一步只对 Sobolev 节序列使用；垃圾节不进入任何陈述。指数 $p\in(1,\infty)$ 任意，$k$ 任意。
+\end{document}
