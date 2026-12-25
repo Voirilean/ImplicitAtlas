@@ -599,6 +599,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-MUL-EMBS-LOCAL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-MUL-EMBS-WORDS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-MUL-HLD"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SE-MUL-LBZ"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SM-ASM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SM-EVAL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SM-LIN"] },

@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\begin{document}
+\section*{Multi-factor weak Leibniz rule (B.1.6)}
+
+Let $U\subset\mathbb R^2$ be open, $V\Subset U$, $m\ge1$ and $g_i\in W^{s_i,p}(U)$ with weak jets
+$G_i$.  For a multi-index $\alpha$ with $|\alpha|\le s_i$ put
+\[
+L_\alpha=\sum_{\omega_1+\dots+\omega_m=\alpha}\binom{\alpha}{\omega_1,\dots,\omega_m}
+\prod_i G_i(\omega_i).
+\]
+Assume that for every allocation $\omega$ there are exponents $q_{\omega,i}\ge p$, possibly
+infinite, with $\sum_i 1/q_{\omega,i}=1/p$ and $G_i(\omega_i)\in L^{q_{\omega,i}}(V)$.  Then
+$\partial^\alpha\bigl(\prod_i g_i\bigr)=L_\alpha$ weakly on $V$, and
+\[
+\|L_\alpha\|_{L^p(V)}\le m^{|\alpha|}\prod_i M_i
+\]
+whenever $\|G_i(\omega_i)\|_{L^{q_{\omega,i}}(V)}\le M_i$ for all allocations.
+
+\paragraph{Proof.}  Mollify each factor on an intermediate open set, apply the classical Leibniz
+rule to the smooth approximants and pass to the limit with H\"older's inequality (Adams--Fournier,
+proof of Theorem 4.39).  The norm bound is the triangle inequality, H\"older's inequality and the
+multinomial theorem $\sum_\omega\binom{\alpha}{\omega}=m^{|\alpha|}$.
+
+The statement with one exponent vector $q_i<\infty$ shared by all lower allocations is the
+constant case.
+
+\paragraph{Lean.}  \verb|multiLeibnizJet|, \verb|chartWeakLeibnizMultiAllocated| and
+\verb|chartWeakLeibnizMulti| in the directory \verb|SectionExp/Product/Leibniz|.
+\end{document}
