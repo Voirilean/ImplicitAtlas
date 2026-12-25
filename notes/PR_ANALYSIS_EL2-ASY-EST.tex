@@ -1,0 +1,214 @@
+% Notes for card PR_ANALYSIS_EL2-ASY-EST (interior estimate for the linearized disc equation).
+%
+% Paper alignment (Pardon, "Implicit atlases and virtual fundamental chains", arXiv:1309.2370v6,
+% text docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt):
+%   * Appendix C.11, Proposition C.11.1 (p.188): the a priori decay estimate for the linearized
+%     equation on a cylinder is proved by controlling all derivatives of the section by the
+%     L^2 norm of the section, (C.11.3):  ‖D^k ξ‖ ≤ c_k · (∫ ‖ξ(t,0)‖^2 dt)^{1/2}.
+%   * Proof of Prop. C.11.1 (adapted from Salamon [Sal99, p170, Lemma 2.11]): the equation is
+%     rewritten in exponential coordinates, (C.11.4):  ∂_s ξ + J ∂_t ξ + A(ξ) ∂_t ξ + Q(ξ) = 0,
+%     i.e. a linear constant-coefficient part plus lower order (nonlinear) terms; the estimates
+%     are then obtained order by order.
+% The formalised statement is the square-domain, small-perturbation analogue of (C.11.3):
+% derivatives of the perturbation ξ of a solution of the disc equation are bounded by the
+% L^2 norm of ξ over the square, with constants that may depend on k, on the coefficient
+% bounds B (of the structure j and of the reference solution u) and on B_0.
+%
+% Contents.
+% 1. Statement (Spec ImplicitAtlas.Full.EL.InteriorEstimateClaim) and quantifier provenance.
+% 2. Ingredients (sibling cards) and the assembly performed in Estimate/Basic.lean.
+% 3. The Faà di Bruno expansion for j ∘ v (Estimate/Compose/Basic.lean).
+% 4. Proof of the claim, step by step, with the role of every constant.
+% 5. Deviations / remarks.
+
+\section{Statement}
+
+The (fixed, locked) statement is
+\begin{verbatim}
+InteriorEstimateClaim : Prop :=
+  ∃ l₀ : ℕ, ∃ l : ℕ → ℕ, (∀ k, l₀ ≤ l k) ∧
+    ∀ n : ℕ, ∀ B₀ : ℝ, 0 < B₀ → ∃ ε : ℝ, 0 < ε ∧ ∀ k : ℕ, ∀ B : ℝ, B₀ ≤ B → ∃ C : ℝ, 0 < C ∧
+      ∀ j u, IsUnitBallStructure j → IsLocalDisc j u →
+        LocalDiscBounds j u l₀ B₀ → LocalDiscBounds j u (l k) B →
+        DiscInteriorEstimate j u ε C k
+\end{verbatim}
+with (Spec, AsymptoticAnalysis.lean)
+\begin{verbatim}
+DiscInteriorEstimate j u ε C k : Prop :=
+  ∀ ξ : PlaneCoord → BallModel n, (∀ x ∈ localSquare, ‖ξ x‖ < ε) → IsLocalDisc j (u + ξ) →
+    ‖iteratedFDeriv ℝ k ξ localCentre‖ ≤ C * Real.sqrt (∫ x in localSquare, ‖ξ x‖ ^ 2).
+\end{verbatim}
+Provenance of the quantifiers.
+\begin{itemize}
+  \item The conclusion $\|D^k\xi\|\le C\,(\int\|\xi\|^2)^{1/2}$ is the square-domain form of
+    (C.11.3) of Proposition C.11.1, evaluated at the centre of the square instead of the
+    boundary circle $\{s=0\}$; the measure is Lebesgue measure on the unit square.
+  \item $\ell_0=2$: the reference solution $u$ must be controlled up to order $2$ only (in
+    (C.11.4) the operator has first-order coefficients depending on $u$); the proof uses the
+    bounds on $u$ of order $\le 2$ for the mean value estimate and for the gradient bound.
+  \item $\ell(k)=k+4$: the bounds on $j$ and $u$ up to order $k+4$ are needed because the
+    bootstrap on $w=u+\xi$ is run up to order $k+2$, and the composition estimate for
+    $j\circ w$ and the Leibniz rule for $(j\circ u - j\circ w)\cdot D_1u$ each lose up to
+    two further derivatives (compare the order-by-order structure of the proof of Prop.~C.11.1).
+  \item $\varepsilon = \delta/2$ where $\delta$ is the radius produced by gradientBound
+    (Gradient/Basic): the perturbation must be so small that $w=u+\xi$ stays $\delta$-close to
+    $u$ on a ball, which is the "defined on $S^1\times[0,\infty)$ with $|\xi|<\epsilon$"
+    hypothesis of Prop.~C.11.1 in the square setting.
+  \item $B_0\le B$: the constants may depend on the coefficient bounds, exactly as
+    $c_k$ in (C.11.3) depends on the data of the asymptotic orbit; here $C_0$-type
+    dependence is through $C_b$, $C_v$, $F$, $K$ below.
+\end{itemize}
+
+\section{Ingredients}
+
+\begin{itemize}
+  \item \textbf{gradientBound} (card -GRAD): for $r\le 1/4$ there is $K$ such that any $w$
+    satisfying the disc equation on the ball $B(c,r)$, with $j$-bounds of order $\le 2$ by
+    $B_0$, smooth and with values in the unit ball, and $\|w-u(c)\|\le\delta$, has
+    $\|\mathrm d w\|\le K$ on $B(c,r/2)$. This is the zeroth-order step (the first estimate in
+    the proof of Prop.~C.11.1 for $f(s)=\|\xi\|_{L^2}^2$, (C.11.5)).
+  \item \textbf{bootstrap} (card -BOOT): if moreover $\|\mathrm d w\|\le B_1$ on $B(c,r)$, then
+    $\|D^m w\|\le C_b$ on $B(c,r/2)$ for all $m\le k$. Order-by-order propagation, as in the
+    induction on $k$ in (C.11.3).
+  \item \textbf{linearEstimate} (card -LIN, main line): for $B:\mathbb R^2\to L(BallModel)$ with
+    $B(x)(B(x)v)=-v$, bounds $\|D^m B\|\le K$ ($m\le k+2$), and the linearized operator
+    $L\xi = D_0\xi + B(x)(D_1\xi)$ satisfying $\|D^mL\,\xi\|\le K\sum_{i\le m}\|D^i\xi\|$ for
+    $m\le k+2$, one gets $\|D^k\xi(c)\|\le C\,(\int_{B(c,r)}\|\xi\|^2)^{1/2}$. This is the
+    linear constant-coefficient estimate of Salamon's Lemma~2.11 with $J$ replaced by $B(x)$.
+  \item \textbf{Compose/Basic} (this card): Faà di Bruno expansion of $j\circ v$ and the
+    difference estimate; see Section~\ref{sec:compose}.
+\end{itemize}
+
+\section{Composition estimate}\label{sec:compose}
+
+Write $D_\alpha f = \partial_{v_{\alpha_1}}\cdots\partial_{v_{\alpha_m}} f$ for
+$\alpha=[\alpha_1,\dots,\alpha_m]\in\mathrm{List}(\mathrm{Fin}\,2)$ and
+$v_0=\mathrm{planeDir}\,0$, $v_1=\mathrm{planeDir}\,1$ the coordinate directions (the
+definition $D$ of BootstrapAux). The terms of the expansion are collected in a structure
+$Tm\,n$ with fields $\mathrm{sc}:\mathrm{List}(\mathrm{List}(\mathrm{Fin}\,2)\times\mathrm{Fin}(2n))$
+(scalar factors $\partial_{\sigma}v_p$) and $P:\mathrm{List}(\mathrm{Fin}(2n))$ (the multi-index
+of $j$):
+\[
+  \mathrm{evT}\;j\;v\;T\;x \;=\; \Big(\prod_{(\sigma,p)\in T.\mathrm{sc}} D_\sigma v(x)_p\Big)\;
+  j^{(|P|)}(v(x))\,e_{p_1}\cdots e_{p_{|P|}} .
+\]
+\textbf{Theorem (expand).} For open $\Omega$, $v\in C^\infty(\Omega)$ with values in the unit
+ball and $j\in C^\infty(B^1)$, $D_\alpha(j\circ v)(x)=\sum_{T\in Ts\,\alpha}\mathrm{evT}\;j\;v\;T\;x$
+on $\Omega$. Proof by induction on $\alpha$ using the line derivatives of BootstrapAux
+(\texttt{lineD}, \texttt{lineJp}, \texttt{lineScProd}) and \texttt{hasDerivAt\_listSum};
+the combinatorial identity $Ts(\alpha)=$ sum over the two ways of inserting $i$ into a term
+(scalar factor of $D_i v$, or new index of $j$) is the Faà di Bruno formula.
+
+\textbf{Weight count (Ts\_weight\_le).} If $E\ge1$ and $k+2nE\le F$ then
+$\sum_{T\in Ts\,\alpha}E^{|T.\mathrm{sc}|}\le F^{|\alpha|}$ for $|\alpha|\le k$; each insertion
+multiplies the weight by at most $E$ (new scalar) or $2nE$ (new index of $j$), and
+$|T.\mathrm{sc}|\le|\alpha|$ by Ts\_inv.
+
+\textbf{Theorem (compose\_bound\_k).} With $\|D^m v\|\le C_v$ ($m\le k$), $\|j^{(m)}\|\le B$
+($m\le k$) on the unit ball, $\|D_\alpha(j\circ v)(x)\|\le B\,F^{|\alpha|}$ for $|\alpha|\le k$.
+\textbf{Theorem (diff\_bound).} For two maps $a,b$ into the unit ball and a difference
+$\xi=a-b$ with $\|D^m\xi(x)\|\le S_x$ ($m\le|\alpha|$) and $\|D^m b\|\le C_v$,
+\[
+  \|D_\alpha(j\circ a)(x)-D_\alpha(j\circ b)(x)\|\le
+  \big((kB+2nB)\,S_x\big)\,F^{|\alpha|}\qquad(|\alpha|\le k).
+\]
+Proof: the two expansions have the same index sets; the difference of a term is
+$(\Delta\text{scalars})\cdot j^{(|P|)}(a)+ \text{scalars}(b)\cdot(j^{(|P|)}(a)-j^{(|P|)}(b))$;
+the scalar difference is bounded via the telescoping \texttt{dP} and the Lipschitz estimate
+\texttt{Jp\_lipschitz} ($\|j^{(m)}(y)-j^{(m)}(x)\|\le 2nB\|y-x\|$, mean value theorem on the
+unit ball).
+
+\textbf{Leibniz (D\_clm\_apply).} For $A:\mathbb R^2\to L(H,K)$ and $B:\mathbb R^2\to H$ smooth
+on open $U$,
+$D_\alpha(A(\cdot)(B(\cdot)))(x)=\sum_{s\in\mathrm{splits}\,\alpha}D_{s.1}A(x)(D_{s.2}B(x))$,
+where $\mathrm{splits}\,\alpha$ has $2^{|\alpha|}$ elements and
+$|s.1|+|s.2|=|\alpha|$ (\texttt{splits\_length}, \texttt{splits\_card}).
+
+\section{Proof of InteriorEstimateClaim}
+
+Fix $n$, $B_0>0$, $k$, $B\ge B_0$, and the data $j,u,\xi$. Set $w=u+\xi$; by IsLocalDisc for
+$u+\xi$, $w$ is smooth on the square, maps it into the unit ball and solves the disc equation
+$D_0w+j(w)D_1w=0$ on the interior; likewise $u$.
+
+\subsection{Constants}
+\begin{align*}
+  \delta &: \text{from gradientBound } (n,B_0);\qquad \varepsilon=\delta/2;\\
+  \rho&=\min\big(\tfrac14,\tfrac{\delta}{4(B_0+1)}\big),\qquad
+  \rho\le\tfrac14\ \text{so } B(c,\rho)\subset\text{square},\ \overline B(c,\rho)\subset\text{square};\\
+  K_1&: \|\mathrm dw\|\le K_1\text{ on }B(c,\rho/2)\quad(\text{gradientBound at radius }\rho);\\
+  C_b&: \|D^m w\|\le C_b\ (m\le k+2)\text{ on }B(c,\rho/4)\quad
+        (\text{bootstrap at radius }\rho/2,\ B_1=\max(B+1,K_1));\\
+  C_v&=\max(1,C_b+B)\ \bigl(\ge\|D^m w\|,\ \|D^m\xi\|\ (m\le k+2)\bigr),\qquad
+  F=(k+2)+2nC_v,\\
+  K_d&=(k+2)B+2nB,\qquad
+  K=2^{k+2}\,(K_d+1)\,B\,F^{k+2}\ \text{(bound for }j\circ w\text{ and for the linearised operator)},\\
+  C&: \text{from linearEstimate }(n,\rho/4,k,K).
+\end{align*}
+
+\subsection{Gradient bound at radius $\rho$}
+On $B(c,\rho)$: $\|u(y)-u(c)\|\le B_0\|y-c\|$ (mean value theorem on the square, using the
+order-$\le2$ bounds of $u$ and \texttt{norm\_iteratedFDeriv\_fderiv}), and $\|\xi(y)\|<\delta/2$
+by hypothesis. Hence $\|w(y)-u(c)\|\le(B_0+1)\rho+\delta/2\le\delta$ on $B(c,\rho)$: the
+$\delta$-closeness required by gradientBound. All other hypotheses (smoothness on
+$\overline B(c,\rho)$, values in the unit ball, the disc equation on $B(c,\rho)$, the
+order-$\le 2$ bounds of $j$ by $B_0$) come from IsLocalDisc and LocalDiscBounds.
+
+\subsection{Bootstrap}
+The bound $\|\mathrm dw\|\le K_1\le\max(B+1,K_1)=:B_1$ holds on $B(c,\rho/2)$; it is fed to
+bootstrap together with the order-$\le k+4$ bounds of $j$ and $u$ (hence $\ell(k)=k+4$),
+the equation on $B(c,\rho/2)$ and the smoothness/range hypotheses on $\overline B(c,\rho/2)$.
+Conclusion: $\|D^m w\|\le C_b$ on $B(c,\rho/4)$ for $m\le k+2$.
+Since $D^m\xi=D^m w-D^m u$ (\texttt{D\_sub} and $w-u=\xi$), also
+$\|D^m\xi\|\le C_b+B\le C_v$ there.
+
+\subsection{Bound for $B=j\circ w$}
+$\|D^m(j\circ w)(x)\|\le K$ for $m\le k+2$ on $B(c,\rho/4)$: by \texttt{norm\_iterated\_le}
+(= the general-F version of the linear card's lemma, $\|D^m f(x)\|\le\sum_{\alpha\in
+(\mathrm{Fin}\,2)^m}\|D_\alpha f(x)\|$), \texttt{compose\_bound\_k} for each $\alpha$, and the
+weight count: $B\,F^m$ summed over $2^m\le2^{k+2}$ indices, then $F^{m}\le F^{k+2}$,
+$2^{k+2}\le 2^{k+2}\cdot 2^{k+2}\cdot(K_d+1)$.
+
+\subsection{The linearised operator}
+With $L\xi=D_0\xi+j(w)D_1\xi$ we claim, on $B(c,\rho/4)$,
+\[
+  L\xi=(j\circ u-j\circ w)\,D_1u .
+\]
+Indeed $D_0\xi=D_0w-D_0u$ and $D_1\xi=D_1w-D_1u$ (\texttt{D\_sub}); substituting and using
+the two disc equations $D_0w=-j(w)D_1w$, $D_0u=-j(u)D_1u$ gives the identity
+(\texttt{hid}, proved by \texttt{abel}). This is the square-domain analogue of rewriting
+(C.11.4): the lower-order term $A(\xi)\partial_t\xi+Q(\xi)$ is here
+$(j\circ u-j\circ w)\,D_1u$, a product of a difference of compositions (controlled by
+\texttt{diff\_bound}, i.e.\ by $S_x=\sum_{i\le m}\|D^i\xi(x)\|$) and a derivative of $u$
+(controlled by $B$).
+
+By \texttt{D\_congr}, \texttt{D\_clm\_apply} and \texttt{norm\_iterated\_le},
+\[
+  \|D^m L\xi(x)\|\le\sum_{\alpha}\sum_{s\in\mathrm{splits}\,\alpha}
+  \|D_{s.1}(j\circ u-j\circ w)(x)\|\,\|D_{s.2}D_1u(x)\| .
+\]
+Each summand is at most $(K_dS_xF^{k+2})\cdot B$ (diff\_bound with $a=w$, $b=u$,
+$\xi$, bounds $C_v$ for $w$ and $B\le C_v$ for $u$; and
+$\|D_{s.2}D_1u\|=\|D^{|s.2|+1}u\|\le B$ since $|s.2|+1\le m+1\le k+3\le k+4$). There are
+$2^{k+2}\cdot2^{k+2}$ summands, so $\|D^mL\xi(x)\|\le K\,S_x$ for $m\le k+2$: hypothesis~5 of
+linearEstimate. Hypothesis~4 is Section~4.4; hypothesis~3 is $j(w)(j(w)v)=-v$ from
+IsUnitBallStructure. linearEstimate yields
+$\|D^k\xi(c)\|\le C\,(\int_{B(c,\rho/4)}\|\xi\|^2)^{1/2}$.
+
+\subsection{Conclusion}
+The square is compact and $\xi$ is continuous on it (IsLocalDisc), so $x\mapsto\|\xi(x)\|^2$ is
+integrable; the integrand is nonnegative and $B(c,\rho/4)\subset\text{square}$, hence by
+monotonicity of the integral and of the square root,
+$\|D^k\xi(c)\|\le C\,(\int_{\text{square}}\|\xi\|^2)^{1/2}$, i.e.\ DiscInteriorEstimate.
+
+\section{Remarks}
+\begin{itemize}
+  \item No hypotheses were weakened and the target was not modified; the file only imports
+    the Spec and the sibling implementation files (never Targets).
+  \item The estimate is the square/interior analogue of (C.11.3) at $s=0$; the cylinder-to-square
+    coordinate change and the exponential weights $e^{-\mu\delta s}$ are outside this card
+    (they belong to the global asymptotic analysis), which is why the constant is uniform in
+    $\xi$ but depends on $k,B,B_0,n$ only.
+  \item Sharpness of $\ell(k)=k+4$ was not optimised: two derivatives are lost in the
+    bootstrap (order $k+2$ needed by linearEstimate) and two more in the composition/Leibniz
+    estimates.
+\end{itemize}

@@ -497,6 +497,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-BOOT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-GRAD"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-LIN"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EXP"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-GAP-ASSEMBLE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-GAP-CLOSED"] },
