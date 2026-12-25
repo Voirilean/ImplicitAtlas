@@ -1,0 +1,27 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-GLUE: gluing complex manifolds along partial biholomorphisms}
+
+\noindent Lean target: \texttt{Targets.verify\_PR\_ANALYSIS\_DM2\_CHARTS\_NODE\_KSFAM\_PLUMB\_GLUE},
+proved by \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.KSFamily.plumbingGlue}
+(module \texttt{.../KSFamily/Gluing/Glue/Basic.lean}).
+
+\paragraph{Sources.} The construction is the gluing step of plumbing: Deligne--Mumford 1969 \S1;
+A.~Gupta, arXiv:1311.4933 \S2 (plumbing $xy=t$); Arbarello--Cornalba--Griffiths, Ch.~XI.
+
+\paragraph{Statement.} Let $W$ and $V_j$ ($j\in J$) be complex manifolds modelled on $F$,
+$\varphi_j\colon W\dashrightarrow V_j$ partial biholomorphisms with pairwise disjoint sources and
+with graphs closed in $W\times V_j$. Then the quotient $T$ of $W\sqcup\bigsqcup_j V_j$ by
+$w\sim\varphi_j w$ is a Hausdorff complex manifold, the maps $a\colon W\to T$, $b_j\colon V_j\to T$
+are biholomorphisms onto open subsets, $a w=b_j v$ iff $w$ is in the source of $\varphi_j$ and
+$\varphi_j w=v$, the images of the $V_j$ are disjoint, and the images cover $T$.
+
+\paragraph{Proof.} Since the sources are disjoint and each $\varphi_j$ is injective on its source,
+the relation is already an equivalence relation: every class has at most two elements
+(\texttt{plumbGlueSetoid}). Saturations of open sets are open
+($\varphi_j$ maps open subsets of its source to open sets, and pulls back open sets), so $a$ and
+$b_j$ are continuous, injective and open. Hausdorffness: two points of the same piece are
+separated inside that piece; points of $V_j$ and $V_k$ with $j\ne k$ lie in disjoint open images;
+for $a w$ and $b_j v$ not identified, $(w,v)$ lies outside the closed graph, and a product
+neighbourhood gives disjoint open neighbourhoods. Charts of $T$ are the charts of the pieces
+transported by $a$ and $b_j$; transition maps are $c'\circ\psi\circ c^{-1}$ with $\psi$ the
+identity, $\varphi_j$, $\varphi_j^{-1}$, or empty (\texttt{plumbGlue\_transition}); smoothness of
+$a$, $b_j$ and their inverses is read off in these charts (\texttt{plumbGlue\_embedding}).
