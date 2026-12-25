@@ -1,0 +1,107 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\title{FIX\_DM\_NODE\_COUSIN\_FULL\_NORMALIZATION --- maintenance notes}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section*{1. Defect (as stated by the administrator)}
+The target \texttt{src/Targets/PR\_ANALYSIS\_DM2\_CHARTS\_NODE\_UNIV\_EXIST\_SOLVE\_LINEAR.lean}
+(verbatim theorem \texttt{verify\_pr\_analysis\_dm2\_charts\_node\_univ\_exist\_solve\_linear})
+related the finitely many product charts of the nodal chart only through their mutual
+$r$-disk overlaps $Ov_{ij}$, the Kodaira--Spencer cocycle $KS$, the coboundary $\delta w$ and the
+mark condition of $VF$. It did \emph{not} relate the charts to the two branches of each node of the
+central fibre and did not ask for fields $u_x, u_y$ along the branches. Consequence: a chart
+$i_0$ whose $r$-disk at $b$ meets no other chart's $r$-disk (an \emph{isolated} chart) satisfies
+every overlap equation vacuously. Taking $v = 0$ and $w = \mathbf 1_{i_0}$ (the constant $1$ on
+$i_0$, $0$ elsewhere) gives an element of the kernel that violates the zero-kernel conclusion, so
+the old statement was false under its hypotheses (this is a defect, not a missing hypothesis that
+could be added locally: the statement has to be replaced by the paper's full normalisation).
+
+\section*{2. Paper location (as cited in the card)}
+Pardon, \emph{Implicit atlases and virtual fundamental classes}, arXiv:1309.2370v6
+(\texttt{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt}),
+\begin{itemize}
+  \item ``Prop.~on the linear Cousin problem, Section DM2'';
+  \item ``[Section 4.4, proof of Thm 4.1, Theorem 8.4 (nodal chart)]''.
+\end{itemize}
+In the paper the nodal chart is obtained by a two-step gluing (stack of nodes $\to$ irreducible
+nodal curve $\to$ smoothing), and the Kodaira--Spencer class is killed on \emph{every} branch of
+\emph{every} node. The Lean statement is the formal analogue of this linear problem: the product
+charts must cover the whole smooth locus of the central fibre (the normalisation cover), and the
+linear data now include the branch fields $u_x, u_y$ with their own vanishing condition at the
+node. The earlier version was weaker than the paper (it forgot the branches), the corrected
+version is the paper's statement. No DM69 text was needed beyond the card description (PDF only).
+
+\section*{3. Modification (before / after)}
+Only the covering hypothesis and the conclusion of the verbatim theorem were changed; the
+preamble (lines 1--12), the chart axioms, the mark condition and the local definitions
+$Ov, G, KS, \delta w, VF, d\tau$ are untouched.
+
+\paragraph{Covering hypothesis.}
+\begin{verbatim}
+before:
+      (∀ x : (F.obj b).val.curve.C,
+        (∃ j, (F.realise b x).val ∈ O j) ∨
+          ∃ i, ∃ z ∈ Metric.ball (0 : ℂ) (1/2), ψ i z b = (F.realise b x).val) →
+after:
+      (∀ y : F.T, F.F.proj y = b →
+        y ∈ F.F.smoothLocus 𝓘(ℝ, BaseModel g n) 𝓘(ℝ, TotalModel g n) →
+        ∃ i, ∃ z ∈ Metric.ball (0 : ℂ) (1/2), ψ i z b = y) →
+\end{verbatim}
+
+\paragraph{New local data (added after \texttt{dtau}).}
+\begin{align*}
+  X_b(i,j,z) &:= X_j(\psi_i(z)(b)), \qquad Y_b(i,j,z) := Y_j(\psi_i(z)(b)),\\
+  A_x(i,j) &:= \{\,z \in B_r : \psi_i(z)(b) \in O_j,\ X_j(\psi_i(z)(b)) \ne 0\,\},\\
+  A_y(i,j) &:= \{\,z \in B_r : \psi_i(z)(b) \in O_j,\ Y_j(\psi_i(z)(b)) \ne 0\,\},\\
+  KS_x(i,j,v,z) &:= \frac{D_v\big[X_j(\psi_i(z)(\cdot))\big](b)}{\partial_z X_b(i,j,z)},\qquad
+  KSy \text{ analogously},\\
+  \delta_x(w,u)(i,j,z) &:= \frac{u_j(X_b(i,j,z))}{\partial_z X_b(i,j,z)} - w_i(z),\qquad
+  \delta_y \text{ analogously},\\
+  VF_B(u) &:= \forall j,\ u_j \text{ holomorphic on } B_{\delta r} \text{ and } u_j(0) = 0 .
+\end{align*}
+
+\paragraph{Surjectivity.} For every $(M, \theta, \theta_x, \theta_y, s)$ with
+$|\theta|\le M$ on $Ov$, $|\theta_x|\le M$ on $A_x$, $|\theta_y|\le M$ on $A_y$, the cocycle
+condition for $\theta$ on $Ov$, \emph{and the two compatibility conditions on the normalisation}
+\[
+  \theta_{ij}(z) = \theta^{x}_{ik}(z) - \frac{\theta^x_{jk}(G_{ij}(z))}{\partial_z G_{ij}(z)}
+  \quad (z \in Ov_{ij}\cap A^x_{ik}),\qquad
+  \theta_{ij}(z) = \theta^{y}_{ik}(z) - \frac{\theta^y_{jk}(G_{ij}(z))}{\partial_z G_{ij}(z)}
+  \quad (z \in Ov_{ij}\cap A^y_{ik}),
+\]
+there are $v$, $w$, $u_x$, $u_y$ with $VF(w)$, $VF_B(u_x)$, $VF_B(u_y)$, $\|v\|\le CM$,
+$|w_i|\le CM$ on $B_r$, $|u_x|,|u_y|\le CM$ on $B_{\delta r}$, solving
+$\theta = KS\,v + \delta w$ on $Ov$, $\theta_x = KS_x\,v + \delta_x(w,u_x)$ on $A_x$,
+$\theta_y = KSy\,v + \delta_y(w,u_y)$ on $A_y$ and $d\tau(v) = s$.
+
+\paragraph{Kernel.} If $VF(w)$, $VF_B(u_x)$, $VF_B(u_y)$ and $KS\,v + \delta w = 0$ on $Ov$,
+$KS_x\,v + \delta_x(w,u_x) = 0$ on $A_x$, $KSy\,v + \delta_y(w,u_y) = 0$ on $A_y$, $d\tau(v) = 0$,
+then $v = 0$, $w = 0$ on $B_r$ and $u_x = u_y = 0$ on $B_{\delta r}$.
+
+\section*{4. Regression verification}
+\begin{itemize}
+  \item The corrected covering hypothesis alone rules the isolated-chart pattern out:
+        \texttt{Regression.lean} (\texttt{CousinLinear/Regression.lean}) proves
+        \texttt{covering\_excludes\_isolated\_chart}: if a chart's $r$-disk contains a smooth
+        point of the central fibre outside its own half-disk, the point lies in the half-disk of
+        a \emph{different} chart, which therefore meets the first chart's $r$-disk.
+        \texttt{covering\_forbids\_isolated\_chart} turns this into a direct contradiction.
+  \item The old kernel claim is refuted in \texttt{Regression.lean}:
+        \texttt{old\_kernel\_claim\_refuted} exhibits $(0, \mathbf 1_{i_0})$ as a non-trivial
+        solution of all old equations for an isolated unmarked chart $i_0$.
+  \item \texttt{nodal\_linear\_cousin} is referenced by the target as before; the Impl file
+        \texttt{CousinLinear/Basic.lean} is not part of this maintenance card. The temporary
+        stub used for the CHECK run only repeats the corrected statement and is not committed.
+\end{itemize}
+
+\section*{5. Conventions kept}
+\texttt{open GW} only inside \texttt{ImplicitAtlas.Full.*}; DgNerveDiagram universe \texttt\{.\{0,\_,0\}\};
+\texttt{AugmentedDescentStatement} explicit \texttt\{(Z:=Z)(P:=P)\}; namespace of the target
+reference unchanged (\texttt{...Node.Universality.Existence.nodal\_linear\_cousin}); only Mathlib
+umbrella and \texttt{Specs} imports; autoImplicit conventions; no import of \texttt{Targets}.
+\end{document}
