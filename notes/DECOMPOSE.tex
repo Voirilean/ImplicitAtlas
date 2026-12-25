@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{DECOMPOSE: the \v{C}ech decomposition of the linearised nodal Cousin data}
+Lean: \verb|NodalLinear.decompose| in \verb|CousinLinear/Decompose.lean|.
+
+\subsection*{Statement and origin of the hypotheses}
+$F$ is a holomorphic nodal family of stable curves of type $(g,n)$, $b$ a point of its base and
+$D$ a \verb|NodalCover| of the central fibre (card DATUM): product discs $\psi_i$, node charts
+$(X_j,Y_j)$ with $X_jY_j=\tau_j$. \verb|stableRange g n| and \verb|hdec| are the hypotheses of the
+parent target; \verb|hdec| is the statement of the $H^1$ description of a pointed nodal
+normalisation (\verb|nodal_h1_bound|): with marks and branch points removed to the divisor
+$s$, there are $3g'+n'-3-\#\mathrm{nodes}$ classes spanning all vector field cocycles modulo
+coboundaries vanishing on $s$. Conclusion: there are $3g-3+n-\delta$ compatible data $K_a$ such
+that every compatible datum $(\theta,\theta_x,\theta_y)$ is $\sum_a t_aK_a$ plus the coboundary of
+an admissible $(w,u,u_y)$ (with $v=0$). The component $s$ of a datum does not enter.
+
+\subsection*{Proof}
+Let $N$ be the normalisation and $p:N\to T$ the map to the total space.
+
+\textbf{Cover.} (i) The trace of each central disc, with coordinate $\varphi_i\circ p$; its points
+are smooth, so $p$ is injective there. (ii) For each node $j$, the two points of $N$ over it lie on
+different branches (\verb|branch_or|, \verb|not_same_branch|). The set
+$\{p\in O_j: X_j\ne0\}\cup\{p_x\}$ is open (the derivative of $X_j$ at $p_x$ is nonzero), and
+$X_j\circ p$ maps it bijectively onto the disc of radius $\delta_r$; similarly for $Y_j$.
+Non smooth points lie only in one branch open set.
+
+\textbf{Vector fields in coordinates.} For an injective holomorphic coordinate $f$ on an open
+$U\subset N$, $q(f)\,\partial_f$ with $q$ analytic is a holomorphic vector field, and the component
+of a holomorphic vector field in the coordinate $f$ is holomorphic.
+
+\textbf{Data $\Rightarrow$ cocycle.} Put $\tau_{\alpha i}$ = the field between disc $i$ and the
+member $\alpha$: $\theta_{il}\,\partial_{z_i}$ for a disc $l$, and
+$\theta_{x,ij}\,\partial_{z_i}-c_{j}$ for the branch $\alpha=(j,x)$. The compatibility relations of
+\verb|DatOk| give $\tau_{\alpha i}-\tau_{\alpha l}=\theta_{il}$, independent of $\alpha$, so
+$\Theta_{\alpha\beta}=\tau_{\beta i}-\tau_{\alpha i}$ is a well defined additive cocycle.
+It must vanish on $s$. At the branch points only $\Theta_{\alpha\alpha}=0$ occurs. A preimage $m$
+of a mark lies in exactly one disc $i_0$, but possibly in branch sets, where
+$\theta_{x,i_0j}$ need not vanish. The correction is $c_j=P(X_j)\,\partial_{X_j}$ with $P$ the
+Lagrange polynomial with $P(0)=0$ taking at the marks the values of $\theta_{x,i_0j}$; then
+$\tau_{\alpha i_0}(m)=0$ for every $\alpha\ni m$.
+
+\textbf{Conclusion.} The classes $K_a$ are the components of the basis cocycles $\kappa_a$ in the
+disc coordinates; they satisfy \verb|DatOk| by additivity of $\kappa_a$ and the chain rule.
+Apply \verb|hdec| to $\Theta$: $\Theta=\sum t_a\kappa_a+\delta W$ with $W$ vanishing on $s$.
+Set $w_i$ = component of $W_i$, $u_j=$ component of $W_{(j,x)}$ plus $P$; then $w_i(0)=0$ on the
+discs carrying marks, $u_j(0)=0$ since $p_x\in s$ and $P(0)=0$, and reading the equation in the
+disc coordinates gives the three identities.
+\end{document}
