@@ -1,0 +1,53 @@
+\section*{Uniform bounds on the actual smooth input (Pardon B.1.6--7, C.4)}
+For each scalar component \(f_i\), the sum bound for the actual chart
+norm implies its extended norm is finite and at most \(R\).
+If no admissible weak jet existed, the defining infimum would be
+infinite, contradicting finiteness. Choose an actual admissible jet.
+The previously proved classical integration-by-parts lemma
+\texttt{smoothWordWeak} and weak-word uniqueness identify every
+canonical derivative of the smooth \(f_i\) almost everywhere with the
+corresponding derivative in that jet. Norm agreement and squaring the
+finite norm bound give
+\[
+\int_U |\partial^{\alpha} f_i|^2 \le R^2
+\qquad (|\alpha|\le k).
+\]
+The same inequality holds on \(V\subset U\). In particular the
+argument does not assume the input representative is a weak jet.
+
+The accepted interior embedding estimate with \(p=2\) and
+\(\ell=k-2\) applies because \((k-\ell)p=4>2\). It bounds all
+classical derivatives of the scalar components through order \(k-2\)
+on the compact core by the same constant times \(R\).
+For the time coordinate \(y\mapsto y_0\), its finitely many derivatives
+through order \(k\) are bounded on the compact closure of \(V\), by
+a fixed nonnegative bound \(M_0\). Projection by actual continuous
+linear maps commutes with iterated Frechet differentiation; the
+product and finite-product norms therefore bound derivatives of the
+actual map \(g(y)=(y_0,f(y))\) by the sum of the time-coordinate bound
+and the common scalar bound. This yields the claimed low-order
+uniform constant.
+
+For higher orders, an induction on words of the two coordinate
+directions rewrites every classical ordered word to a canonical
+multi-index of the same order, using the actual commuting
+\texttt{wordDerivativeStep}. The accepted finite-basis estimate
+\texttt{norm\_iteratedFDeriv\_le} then controls each scalar Frechet
+derivative by a finite sum of canonical derivative values.
+Set \(S(y)=1+\sum_i\sum_{|\alpha|\le k}|\partial^\alpha f_i(y)|^2\).
+Each canonical value has absolute value at most \(\sqrt{S(y)}\).
+All word counts through order \(k\) are bounded by a single finite
+constant \(N\); thus the scalar Frechet derivatives are bounded by
+\(2^k N\sqrt{S(y)}\). The actual product map derivatives are bounded by
+\((M_0+2^kN)\sqrt{S(y)}\).
+Squaring and integrating this inequality over \(V\), whose
+measure is finite by compactness of its closure, gives the required
+finite constant
+\[
+B=\operatorname{ofReal}((M_0+2^kN)^2)
+\left(\operatorname{vol}(V)+\sum_i\sum_{|\alpha|\le k}R^2\right).
+\]
+The finite sums are measurable by smoothness, so the lower-integral
+identities are justified. The constants work simultaneously for all
+smooth inputs satisfying the original norm bound, all orders
+including zero, and also empty coordinate families.
