@@ -1,0 +1,22 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{$W^{k,p}$ 上的光滑紧支截断乘子}
+设 $U\subseteq\mathbb R^2$ 开，$\chi\in C_c^\infty(U)$，$K=\operatorname{supp}\chi$，$k'\le k$，$1<p<\infty$。
+则存在与 $f$ 无关的 $C$，使
+$\|\chi f\|_{W^{k',p}(U)}\le C\|f\|_{W^{k,p}(U)}$。
+
+取开集 $W$ 使 $K\subseteq W\subseteq\overline W\subseteq U$ 且 $\overline W$ 紧。
+Leibniz 公式（矩阵乘子，一维情形）给出
+$\|\chi f\|_{W^{k,p}(W)}\le C_0\|f\|_{W^{k,p}(W)}\le C_0\|f\|_{W^{k,p}(U)}$，
+再降阶到 $k'$。弱导数的局部性（以 $\{W,\,U\setminus K\}$ 覆盖 $U$）给出 $\chi f\in W^{k',p}(U)$。
+
+有限覆盖引理的常数依赖于函数本身，不能直接给出一致的 $C$。这里改用：在 $U\setminus K$ 上
+$\chi f=0$ 几乎处处，故任一 $U$ 上的弱 jet 在 $U\setminus K$ 上的范数为零；因此
+$\|\chi f\|^p_{W^{k',p}(U)}\le\|\chi f\|^p_{W^{k',p}(W)}+\|\chi f\|^p_{W^{k',p}(U\setminus K)}
+=\|\chi f\|^p_{W^{k',p}(W)}$。
+从而 $C=C_0$。
+
+Lean：\texttt{chartSobolevNorm\_cutoff\_le\_core}（\texttt{Rellich/Cutoff.lean}）。
+\end{document}
