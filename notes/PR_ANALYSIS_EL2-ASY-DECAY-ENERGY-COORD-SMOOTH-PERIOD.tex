@@ -1,0 +1,46 @@
+\section*{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-COORD-SMOOTH-PERIOD}
+
+Pardon, arXiv:1309.2370v6, C.11.4. Declaration \texttt{energyPulledPeriodAndCentre}.
+
+Let $G$ be an orbit frame for the periodic orbit $\gamma$, and let $e:\mathbb R\times V\to M$ be an
+exponential chart of radius $\rho$ along $\gamma$, that is $e(t+1)=e(t)$, $e(t,0)=\gamma(t)$ and
+$\partial_v e(t,0)=\mathrm{frame}(t)$. Write
+\[
+\mathrm{vertical}(t,v)=\partial_v e(t,v),\qquad
+\mathrm{timeDeriv}(t,v)=\partial_t e(t,v),
+\]
+\[
+C=(\partial_v e)^{-1}\,J\,(\partial_v e),\qquad
+R_0=(\partial_v e)^{-1}\,J\,(\partial_t e-X_H),\qquad
+L(t)=\mathrm{frame}(t)^{-1}\,J_{\gamma(t)}\,\mathrm{frame}(t).
+\]
+
+\begin{itemize}
+\item \emph{Periodicity of the vertical derivative.} Since $e(t+1)=e(t)$ as functions of $v$, the
+chart at time $t+1$ is the chart at time $t$, hence $\partial_v e(t+1,v)=\partial_v e(t,v)$ for
+every $v$, without any differentiability assumption. This is \texttt{expChart\_vertical\_periodic}.
+\item \emph{Periodicity of the genuine time derivative.} The map $t\mapsto e(t,v)$ is periodic, and
+the translation $\tau(t)=t+1$ has derivative the identity. By the chain rule, and the
+differentiability of $t\mapsto e(t,v)$ on $\{\|v\|<\rho\}$,
+\[
+\partial_t e(t,v)=d(e(\cdot,v)\circ\tau)(t)=d e(\cdot,v)(t+1)\circ \mathrm{id}
+=\partial_t e(t+1,v).
+\]
+Only the chain rule for the fixed translation enters; no chart is chosen. This is
+\texttt{expChart\_timeDeriv\_periodic}.
+\item \emph{Periodicity of the coefficients.} Freezing $v$, both $e(\cdot,v)$, $H$ and the time
+derivative are periodic, hence $C(t+1,v)=C(t,v)$ and $R_0(t+1,v)=R_0(t,v)$; the inverse of the
+vertical derivative transports accordingly (\texttt{expChart\_coef\_periodic},
+\texttt{expChart\_residual\_periodic}). The periodicity holds on the whole ball $\|v\|<\rho$.
+\item \emph{The centre.} At $v=0$ the tangent bundle identity
+$\langle e(t,0),\partial_v e(t,0)v\rangle=\langle\gamma(t),\mathrm{frame}(t)v\rangle$ projects onto
+the second component, so $\partial_v e(t,0)=\mathrm{frame}(t)$ as continuous linear maps. Hence
+$\partial_v e(t,0)$ is bijective, with inverse $\mathrm{frame}(t)^{-1}$, and
+$C(t,0)=L(t)$ after $e(t,0)=\gamma(t)$. Finally $e(\cdot,0)=\gamma=G(\cdot)(\gamma(0))$ is a
+Hamiltonian trajectory, so $\partial_t e(t,0)=X_H(\gamma(t))$ and therefore $R_0(t,0)=0$.
+\end{itemize}
+
+Chart dependence only enters through the fixed chart chain rule
+(\texttt{energyFixedDerivativeSmooth}); the present note uses no geometric axiom beyond the
+definition \texttt{OrbitFrame.IsExpChart} and the trajectory and the ODE recorded in
+\texttt{OrbitFrame}.
