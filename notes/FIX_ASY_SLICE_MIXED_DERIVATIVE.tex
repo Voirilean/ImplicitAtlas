@@ -1,0 +1,132 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage{xeCJK}
+\setCJKmainfont{SimSun}[BoldFont=SimHei]
+\hypersetup{colorlinks=true,linkcolor=blue}
+\newtheorem{remark}{Remark}
+\title{FIX\_ASY\_SLICE\_MIXED\_DERIVATIVE：柱面切片恒等式的混合偏导修正}
+\author{implicit-atlas 维护卡笔记}
+\date{}
+\begin{document}
+\maketitle
+
+\section{缺陷描述}
+目标文件 \verb|src/Targets/PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-INEQ-SLICE.lean| 中的定理
+\begin{quote}
+\verb|verify_PR_ANALYSIS_EL2_ASY_DECAY_ENERGY_INEQ_SLICE {V} [NormedAddCommGroup V]|\\
+\verb|  [InnerProductSpace ℝ V] (r : CylinderRegion) (ξ : PlaneCoord → V)|\\
+\verb|  (hξ : ContDiffOn ℝ ∞ ξ (interior (cylinderDomain r)))|\\
+\verb|  (hper : ∀ x ∈ cylinderDomain r, ξ (x + planeDir 0) = ξ x)|\\
+\verb|  {s : ℝ} (hs : s ∈ interior ({s : ℝ | !₂[0,s] ∈ cylinderDomain r}))|
+\end{quote}
+给出切片 $t\mapsto \xi(!_2[t,s])$ 的正则性、周期性以及三条导数恒等式。
+其中第三条恒等式原本写作
+\[
+\operatorname{deriv}\bigl(t\mapsto \operatorname{fderiv}\,\xi\,!_2[t,s]\,(\text{planeDir }0)\bigr)
+\;=\;
+t\mapsto \operatorname{fderiv}\,\bigl(x\mapsto \operatorname{fderiv}\,\xi\,x\,(\text{planeDir }1)\bigr)\,!_2[t,s]\,(\text{planeDir }0).
+\]
+记 $\partial_0=\partial_t$（角向，$\text{planeDir }0$ 方向）、$\partial_1=\partial_s$（纵向，$\text{planeDir }1$ 方向）。
+左端是 $t\mapsto (\partial_0\partial_0\xi)(t,s)$，即\emph{纯}二阶角向导数 $\partial_{tt}\xi$；
+右端是 $t\mapsto(\partial_0\partial_1\xi)(t,s)$，即\emph{混合}偏导 $\partial_t\partial_s\xi$。
+于是原命题断言 $\partial_{tt}\xi=\partial_t\partial_s\xi$，这在一般情形下并不成立：
+取 $\xi(t,s)=\cos(2\pi t)$（与 $s$ 无关，光滑且关于 $t$ 周期为 $1$），则
+\[
+(\partial_{tt}\xi)(0,1)=-4\pi^2\neq 0=(\partial_t\partial_s\xi)(0,1).
+\]
+该反例已在 \verb|SliceRegression.lean| 中机器验证（\verb|sliceRegression_cos_old_false|），
+故原陈述为假，并非证明缺口。
+
+\section{论文位置}
+Pardon, \emph{Implicit atlases and virtual fundamental chains}, arXiv:1309.2370v6，
+附录~C.11，命题~C.11.1（connecting cylinders 上衰减的先验估计），式 (C.11.6)--(C.11.9)。
+式 (C.11.8) 将 $\langle\xi,\partial_s\partial_s\xi\rangle$ 展开为
+\[
+-\langle J\partial_t\xi,\partial_s\xi\rangle-\langle\xi,A'(\xi,\partial_s\xi)\partial_t\xi\rangle
+-\langle\xi,A(\xi)\,\partial_t\partial_s\xi\rangle-\langle\xi,Q'(\xi,\partial_s\xi)\rangle,
+\]
+即对 $\partial_s\bigl(A(\xi)\partial_t\xi\bigr)$ 使用乘积法则后，$\partial_t\xi$ 的 $s$-导数被写成
+\emph{混合}导数 $\partial_t\partial_s\xi$（对光滑的 $\xi$，由 Schwarz/Clairaut 定理 $\partial_s\partial_t\xi=\partial_t\partial_s\xi$）。
+随后的式 (C.11.9) 中出现 $\langle\xi,A(\xi)\partial_t([J+A(\xi)]\partial_t\xi)\rangle$ 等项，并通过分部积分处理最外层的 $\partial_t$。
+整个能量不等式论证只用到混合导数 $\partial_t\partial_s\xi$，从未把纯二阶角向导数 $\partial_{tt}\xi$ 当作其替代。
+因此切片恒等式必须提供的恰是 Clairaut 等式 $\partial_s(\partial_t\xi)=\partial_t(\partial_s\xi)$ 在切片上的逐点形式。
+
+\section{修改前后对照}
+\textbf{修改前}（目标文件第三条恒等式，第 21--22 行）：
+\begin{quote}
+\verb|      deriv (fun t : ℝ => fderiv ℝ ξ !₂[t,s] (planeDir 0)) =|\\
+\verb|        (fun t => fderiv ℝ (fun x => fderiv ℝ ξ x (planeDir 1)) !₂[t,s] (planeDir 0)))|
+\end{quote}
+\textbf{修改后}：
+\begin{quote}
+\verb|      (fun t => fderiv ℝ (fun x => fderiv ℝ ξ x (planeDir 0)) !₂[t,s] (planeDir 1)) =|\\
+\verb|        (fun t => fderiv ℝ (fun x => fderiv ℝ ξ x (planeDir 1)) !₂[t,s] (planeDir 0)))|
+\end{quote}
+左端换为 $t\mapsto\operatorname{fderiv}\bigl(x\mapsto\operatorname{fderiv}\,\xi\,x\,(\text{planeDir }0)\bigr)(!_2[t,s])(\text{planeDir }1)$，
+即 $t\mapsto(\partial_1\partial_0\xi)(t,s)=\partial_s\partial_t\xi$，与右端 $\partial_t\partial_s\xi$ 通过 Clairaut 定理相等。
+定理的全部假设（$h\xi$、$hper$、$hs$）、前两条导数恒等式以及六个正则性/周期性结论均保持不变，未弱化任何条件。
+\begin{remark}
+这是对原句中\emph{左端}的修正：原句把 $\partial_s\partial_t\xi$ 误写成了 $\partial_t\partial_t\xi$。
+修正后的命题与论文 (C.11.8)--(C.11.9) 所实际使用的混合导数一致。
+\end{remark}
+
+\section{实现：Slice.lean}
+\verb|src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Decay/Energy/Inequality/Slice.lean| 只依赖
+\verb|ImplicitAtlas.Specs.Full.EL.AsymptoticAnalysis|（含 \verb|PlaneCoord|、\verb|planeDir|、\verb|!₂|、\verb|CylinderRegion|、
+\verb|cylinderDomain| 与二阶导数对称性引理 \verb|second_derivative_symmetric_of_eventually|）。
+\begin{itemize}
+\item \verb|slice_curve_contDiff|：$t\mapsto !_2[t,s]$ 与 $s\mapsto !_2[t,s]$ 光滑；
+  \verb|slice_shift|：$!_2[t,s]+\text{planeDir }0=!_2[t+1,s]$；
+  \verb|slice_hasDerivAt_zero/one|：两条坐标曲线在任意点的导数为 $\text{planeDir }0$ / $\text{planeDir }1$；
+  \verb|slice_interior|：当 $s$ 位于内部时，整条切片 $t\mapsto!_2[t,s]$ 落在 $\operatorname{interior}(\operatorname{cylinderDomain}\,r)$ 内
+  （对 $r=\text{positive}/\text{negative}$，属于关系只依赖第二个坐标，故集合 $\{x : x_1\in\operatorname{interior}\{s : !_2[0,s]\in\operatorname{cylinderDomain}\,r\}\}$ 是开集且含于 $\operatorname{cylinderDomain}\,r$，
+  由 \verb|interior_maximal| 它含于内部）。
+\item \verb|periodic_deriv_eq|：可微 $1$-周期函数的导数仍 $1$-周期（通过平移 $x\mapsto x+1$ 的 \verb|HasDerivAt| 复合与 \verb|HasDerivAt.deriv| 求得）。
+\item \verb|slice_comp_contDiff|、\verb|slice_periodic|：切片 $t\mapsto\xi(!_2[t,s])$ 光滑且 $1$-周期；
+  \verb|slice_deriv_zero|、\verb|slice_deriv_one|：两条方向导数切片 $t\mapsto\operatorname{fderiv}\xi(!_2[t,s])(\text{planeDir }k)$ 光滑且 $1$-周期
+  （$\partial_0\xi$ 切片的周期性由 \verb|periodic_deriv_eq| 与 $\xi$ 的周期性得到；$\partial_1\xi$ 切片的周期性由
+  \verb|Filter.EventuallyEq.deriv_eq| 与 $s$ 附近的周期性得到；这里用到 $hper$ 在整个 $\operatorname{cylinderDomain}\,r$ 上成立）。
+\item \verb|slice_dir_contDiffOn|：在开集 $\operatorname{interior}(\operatorname{cylinderDomain}\,r)$ 上，由
+  \verb|ContDiffOn.fderiv_of_isOpen| 知 $x\mapsto\operatorname{fderiv}\xi\,x\,(\text{planeDir }k)$ 仍 $C^\infty$；
+  \verb|slice_dir_deriv|：方向导数切片的导数等于 $x\mapsto\operatorname{fderiv}(x'\mapsto\operatorname{fderiv}\xi\,x'(\text{planeDir }k))(!_2[t,s])(\text{planeDir }0)$，
+  即链式法则 $\partial_t\bigl[(\partial_k\xi)(!_2[t,s])\bigr]$。
+\item \verb|slice_clairaut|：Schwarz 对称性。由 \verb|second_derivative_symmetric_of_eventually|（对 $x\mapsto\operatorname{fderiv}\xi\,x(\text{planeDir }0)$
+  在 $!_2[t,s]$ 的邻域内 $C^1$）得
+  $\operatorname{fderiv}(x\mapsto\operatorname{fderiv}\xi\,x(\text{planeDir }0))(!_2[t,s])(\text{planeDir }1)
+  =\operatorname{fderiv}(x\mapsto\operatorname{fderiv}\xi\,x(\text{planeDir }1))(!_2[t,s])(\text{planeDir }0)$。
+\item \verb|slice_smooth|：将以上结论组合，得到目标定理的两条合取：六个正则性/周期性结论，以及
+  \[
+  \operatorname{deriv}(t\mapsto\xi(!_2[t,s]))=t\mapsto(\partial_0\xi)(!_2[t,s]),\quad
+  \operatorname{deriv}(t\mapsto(\partial_1\xi)(!_2[t,s]))=t\mapsto(\partial_0\partial_1\xi)(!_2[t,s]),
+  \]
+  \[
+  t\mapsto(\partial_1\partial_0\xi)(!_2[t,s])=t\mapsto(\partial_0\partial_1\xi)(!_2[t,s])\quad(\text{Clairaut}).
+  \]
+  目标文件中原有的 \verb|deriv (t ↦ (∂₁ξ)(!₂[t,s]))| 形式由 \verb|slice_dir_deriv| 给出。
+\end{itemize}
+实现中只使用了 \verb|Mathlib| 的 \verb|HasDerivAt|/\verb|HasFDerivAt| 演算与规格文件中已有的 Schwarz 引理，未引入任何新的假设或外部声明。
+
+\section{回归验证：SliceRegression.lean}
+\verb|src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Decay/Energy/Inequality/SliceRegression.lean| 对两张显式场
+\[
+\xi_{\cos}(t,s)=\cos(2\pi t),\qquad \xi_{\mathrm{mix}}(t,s)=\sin(2\pi t)\,s
+\]
+在切片 $s=1$ 上直接计算，并取 $r=\text{CylinderRegion.positive }0$ 使 $!_2[0,1]$ 位于内部（\verb|pos_interior_one|）：
+\begin{itemize}
+\item \verb|sliceRegression_cos_hypotheses|、\verb|sliceRegression_mix_hypotheses|：两张场满足 \verb|slice_smooth| 的全部假设
+  （内部 $C^\infty$、整个柱体上的周期性、切片在内部）。
+\item \verb|sliceRegression_cos_old_rhs|、\verb|sliceRegression_cos_old_lhs|、\verb|sliceRegression_cos_old_false|：
+  对 $\xi_{\cos}$ 原右端恒为 $0$（$\partial_1\xi_{\cos}=0$），原左端在 $t=0$ 处等于 $-(2\pi)^2$，故\emph{原}第三恒等式为假；
+  \verb|sliceRegression_mix_old_lhs|、\verb|sliceRegression_mix_old_false|：对 $\xi_{\mathrm{mix}}$ 原左端在 $t=0$ 处为 $0$
+  （$\partial_{tt}(\sin(2\pi t)\,s)=-(2\pi)^2\sin(2\pi t)\,s$），而原右端为 $2\pi$，同样为假。
+\item \verb|sliceRegression_cos_fixed|、\verb|sliceRegression_mix_fixed|：修正后的 Clairaut 形式对两张场成立，
+  两侧混合导数均由定义直接算出（$\xi_{\cos}$：两侧恒为 $0$；$\xi_{\mathrm{mix}}$：两侧均为 $2\pi\cos(2\pi t)$，非零），
+  与一般证明 \verb|slice_smooth| 的结论相互独立。
+\end{itemize}
+于是：原陈述的反例被机器验证，修正后的陈述在反例场与一般情形下均成立。
+
+\section{验收}
+目标文件与 \verb|Slice.lean|、\verb|SliceRegression.lean| 均通过单文件 \verb|LEAN| 诊断（\verb|PASSED|）及中央完整 \verb|CHECK| 验收；
+实现文件不含占位证明、外部声明或对 \verb|Targets| 的引用。
+\end{document}
