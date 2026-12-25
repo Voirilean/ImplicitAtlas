@@ -1,0 +1,151 @@
+% PR_ANALYSIS_DM2-CHARTS-NODE-UNIV-EXIST-CHARTS
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Matched product charts over the smooth locus of a nodal central fibre}
+\author{Implicit Atlas --- card PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-CHARTS}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target and main result}
+
+The locked target is
+\texttt{Targets.PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-CHARTS}
+(\texttt{verify\_pr\_analysis\_dm2\_charts\_node\_univ\_exist\_charts}), whose statement is
+the declaration
+\[
+  \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.Universality.Existence.exists\_matched\_charts\_nodal}.
+\]
+Given a holomorphic nodal curve family $F \to B$ over $b$, another family $Q \to Q.B$ over $c$,
+an isomorphism $e \colon (F.\mathrm{obj}\,b)_{\mathrm{val}} \to (Q.\mathrm{obj}\,c)_{\mathrm{val}}$
+of the central marked curves, and a compact set $K$ of the central curve
+$C_b = (F.\mathrm{obj}\,b)_{\mathrm{val}}.\mathrm{curve}.C$ disjoint from the nodes, there exist
+finitely many matched unit product charts $(W_i,\varphi_i,\psi_i)$ for $F$ and
+$(W'_i,\varphi'_i,\psi'_i)$ for $Q$ over common open neighbourhoods $V \ni b$, $V' \ni c$ such
+that:
+\begin{itemize}
+  \item every chart is a holomorphic product chart of radius $1$: $\varphi_i \circ \psi_i = \mathrm{id}$,
+        $\psi_i(\varphi_i(\cdot), F.\mathrm{proj}(\cdot)) = \mathrm{id}$, and
+        $F.\mathrm{proj}(\psi_i(z,t)) = t$ (and similarly for $Q$);
+  \item the radius-$1/2$ discs cover $K$: for every $x \in K$ there are $i$ and
+        $z \in \mathbb{D}_{1/2}$ with $\psi_i(z,b) = (F.\mathrm{realise}\,b\,x)_{\mathrm{val}}$;
+  \item matched central coordinates: if $(F.\mathrm{realise}\,b\,x)_{\mathrm{val}} = \psi_i(z,b)$
+        then $(Q.\mathrm{realise}\,c(e.\mathrm{hom}\,x))_{\mathrm{val}} = \psi'_i(z,c)$;
+  \item mark adaptation: for each mark $k$ there is an index $i$ such that the $k$-th marked
+        section is the zero section of the $i$-th charts, and it avoids all chart domains with
+        index $j \neq i$.
+\end{itemize}
+
+\section{References}
+
+\begin{itemize}
+  \item K.~Kodaira and D.~C.~Spencer, \emph{A theorem of completeness for complex analytic fibre
+        spaces}, Acta Math.\ \textbf{100} (1958), 281--294.
+  \item P.~Deligne and D.~Mumford, \emph{The irreducibility of the space of curves of given genus},
+        Publ.\ Math.\ IH\'ES \textbf{36} (1969), \S 1, Lemmas (1.3), (1.4).
+  \item Smooth analogue: card \texttt{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV-EXIST-CHARTS}
+        (\texttt{Smooth.Universality.exists\_matched\_charts}) and its constituents
+        \texttt{MatchedCharts/LocalPair} and \texttt{MatchedCharts/FiniteCover}.
+  \item Nodal thick cover: card \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-RIGID-THICK}
+        (\texttt{exists\_thick\_product\_cover}).
+\end{itemize}
+
+\section{Proof outline}
+
+The proof follows the smooth matched-chart construction, localized at smooth points
+$x \notin \mathrm{nodes}$ of the central fibre of a nodal curve (no node-free hypothesis is
+needed).
+
+\paragraph{1. Product charts at smooth points.}
+In \texttt{MatchedCharts/LocalProduct.lean} we first prove
+\texttt{mem\_smoothLocus\_iff\_not\_mem\_nodes}: a point $(F.\mathrm{realise}\,b\,x)_{\mathrm{val}}$
+lies in the smooth locus of $F.F.\mathrm{proj}$ if and only if $x \notin \mathrm{nodes}$.
+The direction $\Rightarrow$ uses \texttt{FibreNormalization.unique\_lift}; the direction
+$\Leftarrow$ uses \texttt{FibreNormalization.two\_lifts} and \texttt{F.descent}.
+Next, \texttt{exists\_product\_chart\_at\_smooth} is the nodal analogue of
+\texttt{exists\_product\_chart}: at any smooth point $x$ of the fibre over $b$ (instead of a
+node-free fibre), the projection is a complex submersion, and the inverse function theorem
+applied to $w \mapsto (\ell w - c(g w), g w)$ produces a holomorphic product chart adapted to the
+marked sections.  The only change with respect to the smooth version is the passage from real
+surjectivity of $dF.\mathrm{proj}$ at $x$ to complex surjectivity
+(\texttt{mfderiv\_real\_apply'}), replacing the node-free hypothesis.
+
+\paragraph{2. Local normalization coordinate.}
+In \texttt{MatchedCharts/CentralCoordinates.lean},
+\texttt{exists\_local\_normalization\_param} shows that for a product chart
+$(W,\varphi,\psi)$ of radius $r$ at a smooth point $x \notin \mathrm{nodes}$, the holomorphic map
+$\Phi_F = \varphi \circ \alpha$, where $\alpha = \big((F.\mathrm{geom}.\mathrm{norm}\,b).\nu\big)_{\mathrm{val}}$
+is the normalization parametrization of the central fibre, has nonzero complex derivative at a
+chosen preimage $u_0$ of $x$.  Indeed $d\varphi$ is an isomorphism on the one-dimensional vertical
+tangent space (from $\varphi \circ \psi(-, b) = \mathrm{id}$) and $d\alpha \colon \mathbb{C} \to
+T_{x} F.T$ is an injective complex linear map into the vertical space (from
+\texttt{FibreNormalization.immersion} and the nonempty kernel dimension computation).  The
+one-variable inverse function theorem (\texttt{exists\_analytic\_chart}) then yields a local
+biholomorphism $\Phi$ of a disc, and
+$\gamma(z) = \chi^{-1}(\Phi^{-1}(z))$ (with $\chi$ the normalization chart at $u_0$) satisfies
+$\alpha(\gamma(z)) = \psi(z,b)$ for $z$ in an open neighbourhood of $0$.
+
+Comparing the two sides through the diffeomorphism
+$\varepsilon = Q.\mathrm{norm}\,c \circ e.\mathrm{lift} \circ (F.\mathrm{norm}\,b)^{-1}$
+of the normalization surfaces, \texttt{centralCoordinateChange\_smooth\_point} gives a
+biholomorphism $h$ of open discs such that
+\[
+  (F.\mathrm{realise}\,b\,y)_{\mathrm{val}} = \psi(z,b) \implies
+  (Q.\mathrm{realise}\,c(e.\mathrm{hom}\,y))_{\mathrm{val}} = \psi'(h(z), c),
+\]
+with $h(0) = 0$.  The proof uses the injectivity of $\alpha_Q$ on the smooth locus
+(\texttt{FibreNormalization.unique\_lift}) to show that the two candidate inverse maps
+\[
+  h(z) = \varphi' \circ \alpha_Q \circ \varepsilon \circ \gamma_F(z), \qquad
+  k(w) = \varphi \circ \alpha_F \circ \varepsilon^{-1} \circ \gamma_Q(w)
+\]
+are inverse to each other near $0$, and assembles the corresponding partial homeomorphism of
+$\mathbb{C}$.
+
+\paragraph{3. Matched pairs.}
+\texttt{existsMatchedPair\_nodal} (\texttt{LocalPair.lean}) combines
+\texttt{exists\_product\_chart\_at\_smooth} on both sides with
+\texttt{centralCoordinateChange\_smooth\_point}.  Since $e$ carries nodes to nodes, the smooth
+point $x \notin \mathrm{nodes}$ corresponds to $e.\mathrm{hom}\,x \notin \mathrm{nodes}$.
+Rescaling the coordinate change by $h$ to the unit disc produces matched unit product charts at
+$x$ and $e.\mathrm{hom}\,x$ with all the required properties, including the mark adaptation and
+mark avoidance inherited from the product charts.
+
+\paragraph{4. Finite cover.}
+Finally \texttt{exists\_matched\_charts\_nodal} (\texttt{FiniteCover.lean}) takes the compact set
+$S = K \cup \{\text{marks}\}$ of the central curve.  Its image under the realization map
+$x \mapsto (F.\mathrm{realise}\,b\,x)_{\mathrm{val}}$ is compact in the total space and lies in
+the smooth locus; applying \texttt{existsMatchedPair\_nodal} at every point of $S$ gives a cover
+by the opens $U_x = W_x \cap \varphi_x^{-1}(\mathbb{D}_{1/2})$.  Compactness selects finitely
+many centres, the set of centres is enlarged by all marked points, and the corresponding base
+domains are intersected to give $V \ni b$ and $V' \ni c$.  The radius-$1/2$ cover of $K$, the
+matched central coordinates, and the mark adaptation/avoidance descend immediately to the
+finitely indexed family of charts.
+
+\section{Formalization files}
+
+\begin{itemize}
+  \item \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Node/Universality/Existence/MatchedCharts/LocalProduct.lean}
+        --- \texttt{mem\_smoothLocus\_iff\_not\_mem\_nodes}, \texttt{exists\_product\_chart\_at\_smooth};
+  \item \texttt{.../MatchedCharts/CentralCoordinates.lean}
+        --- \texttt{exists\_local\_normalization\_param}, \texttt{centralCoordinateChange\_smooth\_point};
+  \item \texttt{.../MatchedCharts/LocalPair.lean}
+        --- \texttt{existsMatchedPair\_nodal};
+  \item \texttt{.../MatchedCharts/FiniteCover.lean}
+        --- \texttt{exists\_matched\_charts\_nodal};
+  \item \texttt{.../MatchedCharts/Basic.lean} --- import/assembly entry point imported by the target.
+\end{itemize}
+
+No \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide},
+\texttt{implemented\_by} or \texttt{unsafe} is used, and no implementation file imports
+\texttt{Targets}.  The target signature is unchanged.
+
+\end{document}
