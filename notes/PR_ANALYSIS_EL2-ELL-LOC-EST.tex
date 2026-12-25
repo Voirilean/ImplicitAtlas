@@ -1,0 +1,31 @@
+\section*{Interior estimate in one chart (ELL-LOC-EST)}
+
+\textbf{Statement} (\texttt{chartInteriorEstimate}, establishing
+\texttt{ImplicitAtlas.Full.EL.ChartInteriorEstimate}). Let
+$D=\Phi_x\partial_x+\Phi_y\partial_y+C$ be smooth elliptic on an open
+$U\subset\mathbb R^2$, $k\ge1$, and $V\Subset W\Subset U$ open. There is $C>0$,
+independent of $u,\eta$, such that every weak solution of $Du=\eta$ on $W$ with
+$u\in W^{0,2}(W)$ and $\eta\in W^{k-1,2}(W)$ lies in $W^{k,2}(V)$ and
+\[\|u\|_{W^{k,2}(V)}\le C\bigl(\|u\|_{W^{0,2}(W)}+\|\eta\|_{W^{k-1,2}(W)}\bigr).\]
+
+\textbf{Proof} (closed graph theorem; no a priori estimate is redone).
+\begin{enumerate}
+\item The a.e.\ classes of $W^{m,2}(W)$ with the chart norm are Banach spaces
+(\texttt{chartClassBanach}); the norm controls the $L^2$ norm of the class.
+\item On $X=W^{0,2}(W)^\iota\times W^{k-1,2}(W)^\iota$ the adjoint pairing
+defects against test functions $\varphi$ on $W$ are bounded linear functionals:
+the adjoint test function $D^*(\varphi e_b)$ is continuous on $W$ with support
+in $\operatorname{supp}\varphi$, hence in $L^2(W)$. Thus the space $E\subset X$
+of weak solutions is closed.
+\item For $(u,\eta)\in E$, interior regularity (\texttt{chartInteriorRegularity})
+on $W$ gives $u\in W^{k,2}_{\rm loc}(W)$, so $u|_V\in W^{k,2}(V)$. This defines
+a linear map $T:E\to W^{k,2}(V)^\iota$.
+\item $T$ has closed graph: if $x_n\to x$ in $E$ and $Tx_n\to y$, both sides
+converge in $L^2(V)$, and $Tx_n=u_n|_V$, so $y=u|_V$ a.e. Hence $T$ is bounded.
+\item Translating back to functions (class norm equals chart norm, a.e.\
+invariance) and using the sup norm on finite products gives the estimate with
+$C=|\iota|\,\|T\|+1$.
+\end{enumerate}
+
+\textbf{Scope.} $W\Subset U$ (compact closure) is used to make $L^2(W)$ functions
+integrable and $D$ smooth elliptic on $W$. The constant is not explicit.
