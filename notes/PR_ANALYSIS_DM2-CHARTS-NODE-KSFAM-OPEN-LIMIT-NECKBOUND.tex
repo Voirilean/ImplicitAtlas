@@ -1,0 +1,21 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-OPEN-LIMIT-NECKBOUND: neck bounds and neck limits}
+
+Deligne--Mumford 1969, \S1, Lemma 1.4; Pardon, arXiv:1309.2370, Appendix B.1.3.
+
+\textbf{Setting.} $\alpha_k,\beta_k$ holomorphic on the collar $\{|t_k|/r<|x|<r\}$, bounded by $M$
+on $\rho\le|x|$, with $\alpha_k(x)\,t_k/x+x\,\beta_k(t_k/x)=\tau_k$ when $t_k\ne0$, $|\tau_k|\le T$,
+and holomorphic on $B(0,r)$ when $t_k=0$.
+
+\textbf{Inner bound.} Let $|x|<\rho$. If $t_k=0$, the maximum principle on $B(0,\rho)$ gives
+$|\alpha_k(x)|\le M$. If $t_k\ne0$, put $s=\min(|x|,|t_k|/\rho,2|t_k|/r)>|t_k|/r$. On $|z|=s$ the
+point $y=t_k/z$ lies in the outer region $\rho\le|y|<r$, so the neck relation gives
+$|\alpha_k(z)|\le(|\tau_k|+s|\beta_k(y)|)/|y|\le 2(T+\rho M)/r$. The maximum principle on the
+annulus $s<|z|<\rho$ gives $|\alpha_k(x)|\le\max(M,2(T+\rho M)/r)$. The relation is symmetric in the
+two branches (replace $x$ by $t_k/x$), so the same bound holds for $\beta_k$. Lean:
+\texttt{neck\_inner\_bound}.
+
+\textbf{Limit.} Since $t_k\to0$, $|t_k|<r^2$ for $k\ge N$. With the uniform bound just proved,
+\texttt{neck\_compactness} applies to the shifted sequences; at the indices with $t_k=0$ the
+functions are continuous at $0$ and vanish there, which is its hypothesis at the node. It gives
+$\tau_0=0$ and a subsequence converging locally uniformly on $B(0,r)\setminus\{0\}$ to holomorphic
+$A,B$ on $B(0,r)$ vanishing at $0$. Lean: \texttt{neck\_limit}.
