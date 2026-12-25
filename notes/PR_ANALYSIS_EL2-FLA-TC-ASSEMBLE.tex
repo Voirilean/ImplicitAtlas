@@ -1,0 +1,134 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Rnn}{\mathbb{R}_{\ge 0}\cup\{\infty\}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{PR\_ANALYSIS\_EL2-FLA-TC-ASSEMBLE\\ \large One finite constant for the composition bounds on tubes (Pardon, \S C.4)}
+\author{Voirilean card notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Files and declarations}
+
+\begin{itemize}
+  \item Locked target: \verb|src/Targets/PR_ANALYSIS_EL2-FLA-TC-ASSEMBLE.lean|,
+    theorem \verb|ImplicitAtlas.Targets.verify_FLA_TC_ASSEMBLE|, which is a direct application
+    \verb|sobolevComposition n m k hk U V hU hV hVU W K hW hK hKW Φ hΦ R hR|.
+  \item Deliverable: \verb|src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/FloerEndMap/Tube/Comp/Basic.lean|,
+    theorem \verb|sobolevComposition| in the namespace
+    \verb|ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.FloerEndMap.Tube.Comp|.
+  \item Inputs (already accepted): \verb|compositionGeneralBound| in \verb|.../Tube/Comp/General.lean|
+    and \verb|compositionZeroBound| in \verb|.../Tube/Comp/Zero.lean|.
+  \item Paper: R.~Pardon, \emph{Implicit atlases and virtual fundamental chains}, arXiv:1309.2370, Appendix~C.4
+    (composition bounds for the Floer end map on tubes).
+\end{itemize}
+
+\section*{Statement}
+
+Fix integers $k\ge 4$, $n,m\ge 0$, open sets $U\subseteq\R^d$ and $V\subseteq U$ with $\overline V$ compact and contained in $U$
+(\verb|IsChartRelCompact V U|), a compact $K$ contained in an open $W\subseteq\R\times\R^n$,
+a smooth map $\Phi:W\to\R^m$ and a finite $R\in\Rnn$. In the Lean statement the Sobolev size of a scalar
+function $g$ on an open set is written $\|g\|_{k,2,O}:=\texttt{chartSobolevENorm } O\ k\ 2\ g\in\Rnn$, and
+membership in the chart Sobolev space is \texttt{IsChartSobolev}.
+
+\begin{theorem}[composition bound with one constant]
+\label{thm:main}
+There is a constant $C\in\Rnn$, $C\ne\infty$, such that for every continuous $f:U\to\R^n$ with
+$(y_0,f(y))\in K$ for all $y\in U$ and $\sum_i\|f_i\|_{k,2,U}\le R$ one has
+\begin{enumerate}
+  \item each component $y\mapsto\Phi(y_0,f(y))_j$ lies in the chart Sobolev space on $V$ ($k$ derivatives, exponent $2$);
+  \item $\displaystyle\sum_{j=1}^m\bigl\|\Phi(y_0,f(y))_j\bigr\|_{k,2,V}\le C$;
+  \item if moreover $\Phi(y_0,0)=0$ for all $y\in U$ and the segments $(y_0,s\,f(y))$, $s\in[0,1$, lie in $K$, then
+    \[
+      \sum_{j=1}^m\bigl\|\Phi(y_0,f(y))_j\bigr\|_{k,2,V}\;\le\; C\sum_{i=1}^n\|f_i\|_{k,2,U}.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\section*{The two inputs}
+
+Both accepted lemmas have exactly the same hypothesis list $(n,m,k,hk,U,V,hU,hV,hVU,W,K,hW,hK,hKW,\Phi,h\Phi,R,hR)$
+as Theorem~\ref{thm:main}.
+
+\begin{lemma}[\verb|compositionGeneralBound|]
+There is $C_{\mathrm g}\in\Rnn$, $C_{\mathrm g}\ne\infty$, such that every $f$ as above satisfies
+$\Phi(y_0,f(\cdot))_j\in H^{k,2}_{\mathrm{chart}}(V)$ for all $j$ and
+$\sum_j\|\Phi(y_0,f(y))_j\|_{k,2,V}\le C_{\mathrm g}$.
+\end{lemma}
+
+\begin{lemma}[\verb|compositionZeroBound|]
+There is $C_{\mathrm z}\in\Rnn$, $C_{\mathrm z}\ne\infty$, such that every $f$ as above which additionally satisfies
+$\Phi(y_0,0)=0$ on $U$ and $(y_0,s f(y))\in K$ for $y\in U$, $s\in[0,1$, obeys
+$\sum_j\|\Phi(y_0,f(y))_j\|_{k,2,V}\le C_{\mathrm z}\sum_i\|f_i\|_{k,2,U}$.
+\end{lemma}
+
+\section*{Assembly}
+
+The constant of Theorem~\ref{thm:main} is
+\[
+  C \;:=\; \max\{C_{\mathrm g},\,C_{\mathrm z}\}\in\Rnn .
+\]
+The Lean proof is a short term-level assembly; no new mathematical content is introduced and no hypothesis is
+added, dropped or weakened.
+
+\begin{itemize}
+  \item \textbf{Finiteness.} In $\Rnn$ the assertion $C_{\mathrm g}\ne\infty$ is turned into $C_{\mathrm g}<\infty$
+    through \verb|lt_iff_le_and_ne.2 ⟨le_top, hg_top⟩| (in a preorder, $a<b\iff a\le b\wedge a\ne b$).
+    Then \verb|max_lt_iff| gives $\max\{C_{\mathrm g},C_{\mathrm z}\}<\infty$, and \verb|LT.lt.ne| turns it back into
+    $C\ne\infty$. This is the only place where the order structure of $\Rnn$ is used beyond monotonicity.
+  \item \textbf{Membership.} The general bound is an conjunction \emph{membership~$\wedge$~bound};
+    its first component is forwarded unchanged: \verb|(hg f hf hKf hnorm).1|.
+  \item \textbf{General bound.} $\sum_j\|\Phi(y_0,f(y))_j\|\le C_{\mathrm g}\le C$ by \verb|le_trans| and
+    \verb|le_max_left|.
+  \item \textbf{Linear bound.} From the zero bound, $\sum_j\|\Phi(y_0,f(y))_j\|\le C_{\mathrm z}\,S$ with
+    $S=\sum_i\|f_i\|_{k,2,U}$. Multiplication in $\Rnn$ is monotone in both factors with no side condition
+    (canonical order), so \verb|mul_le_mul_right' (le_max_right _ _) _| upgrades this to
+    $\le C\,S$. The two extra hypotheses of the zero bound (vanishing on the zero section, segments inside $K$)
+    are consumed only here.
+\end{itemize}
+
+\subsection*{Why the maximum and not a sum}
+Both bounds are upper bounds of the very same quantity $\sum_j\|\Phi(y_0,f(y))_j\|_{k,2,V}$, so the maximum of the two
+constants is simultaneously an upper bound for both; a sum would work too but is needlessly larger. In $\Rnn$
+the maximum of two finite elements is finite, which keeps $C\ne\infty$.
+
+\section*{Alignment with the paper}
+
+Pardon's Appendix~C.4 estimates the composition of a smooth map with a Sobolev map on tubes for the Floer end
+map: a uniform bound on relatively compact cores depending only on the data (chart, metric, $K$, $\Phi$, $R$),
+and a linear bound when the map vanishes along the zero section and the graph segments stay in $K$.
+Both components have been formalised in the two input lemmas with exactly the data listed above; the present card
+merges them into the single constant that the application (the Floer end map on tubes) requires. No stronger
+lemma than in the paper is produced.
+
+\section*{Lean remarks}
+
+\begin{itemize}
+  \item The two inputs return existential statements of the shape
+    \verb|∃ C, C ≠ ⊤ ∧ ∀ f, … → … → … → (membership ∧ bound)| and
+    \verb|∃ C, C ≠ ⊤ ∧ ∀ f, … → … → … → zero → segment → bound|; they are destructured with
+    \verb|obtain ⟨Cg, hg_top, hg⟩ := compositionGeneralBound …| and likewise for the zero bound.
+  \item The target applies \verb|sobolevComposition| in term mode with every explicit argument, so the binder list and
+    its order must be exactly \verb|n m k hk U V hU hV hVU W K hW hK hKW Φ hΦ R hR|.
+  \item The \verb|open| lines are those of the target:
+    \verb|open ImplicitAtlas.Full.EL MeasureTheory Filter| and \verb|open scoped ContDiff ENNReal Topology|;
+    \verb|Set.Icc| is written with its prefix.
+  \item The module \verb|Comp/Basic.lean| imports \verb|Comp.General| and \verb|Comp.Zero| (the latter already
+    imports the former, both are listed for clarity). Nothing in \verb|Comp| imports \verb|Comp.Basic|, so no import
+    cycle arises.
+\end{itemize}
+
+\section*{Verification}
+
+The single-file Lean check of \verb|Comp/Basic.lean| passed with no error and no warning on the file, and the
+project-wide check built \verb|Targets.«PR_ANALYSIS_EL2-FLA-TC-ASSEMBLE»| successfully with the global
+declaration audit passing over all $42\,366$ declarations.
+
+\end{document}
