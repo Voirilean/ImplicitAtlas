@@ -1,0 +1,22 @@
+\section*{Interior elliptic regularity in one chart (ELL-LOC-REG)}
+
+\textbf{Statement.} For every smooth elliptic first-order system
+$D=\Phi_x\partial_x+\Phi_y\partial_y+C$ on an open set $U\subset\mathbb R^2$,
+every order $k\ge 1$ and every weak solution $u$ of $Du=\eta$ with
+$u\in W^{0,2}_{\mathrm{loc}}(U)$ or $u$ continuous on $U$ and
+$\eta\in W^{k-1,2}_{\mathrm{loc}}(U)$, one has $u\in W^{k,2}_{\mathrm{loc}}(U)$
+(\texttt{chartInteriorRegularity}, establishing
+\texttt{ImplicitAtlas.Full.EL.ChartInteriorRegularity}).
+
+\textbf{Proof.} Induction on $k\ge 1$ (\texttt{Nat.le\_induction}).
+The case $k=1$ is the first derivative gain
+\texttt{chartInteriorRegularityOne} of \texttt{REG-BASE}: there $W^{k-1,2}=
+W^{0,2}$ is exactly the assumption on $\eta$. For the step $n\to n+1$ with
+$n\ge1$, \texttt{bootstrapStep} of \texttt{REG-BOOT}, applied with $k=n+1\ge2$,
+needs the statement at order $k-1=n$ for all weak solutions of the same system
+$D$; this is the induction hypothesis.
+
+\textbf{Scope.} The assumption on $u$ is the one in the specification
+($W^{0,2}_{\mathrm{loc}}$ or continuity); no extra hypotheses are added. The
+analytic content (mollification, commutator estimates, extraction of the weak
+limit) lives in the two prerequisite cards.
