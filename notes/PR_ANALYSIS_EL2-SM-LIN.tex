@@ -1,0 +1,21 @@
+\section*{PR\_ANALYSIS\_EL2-SM-LIN: linear in the parameter, $C^l$ in the point}
+
+Pardon, arXiv:1309.2370v6, (B.1.7)--(B.1.8), l.~6297--6311; cf.\ (C.1.10), l.~7843--7848.
+
+\paragraph{Statement.} Let $U$ be open and $g(\xi,y)$ linear in $\xi$, $C^l$ in $y\in U$, with
+$\|D^j_y g(\xi,\cdot)(y)\|\le C\|\xi\|$ for $j\le l$ on closed balls in $U$, $C$ independent of
+$\xi$. Then $g$ is $C^l$ on $E_1\times U$ (\texttt{contDiffOn\_of\_linear\_first}).
+
+\paragraph{Proof.} Put $A(y)=g(\cdot,y)\in L(E_1,G)$ and $B=D_yg$. Then $B$ satisfies the same
+hypotheses one order lower (\texttt{hyp\_dSnd}).
+\begin{enumerate}
+\item With bounds up to order $l+1$, $A$ is $C^l$ (\texttt{contDiffOn\_op}). For $l=0$ the mean
+value theorem gives the Lipschitz bound. For the step, the mean value theorem applied twice
+gives $\|g(\xi,y')-g(\xi,y)-B(\xi,y)(y'-y)\|\le C\|\xi\|\,\|y'-y\|^2$, so $A$ is differentiable
+with $DA(y)h=(\xi\mapsto B(\xi,y)h)$, the transpose of the operator of $B$, which is $C^{l-1}$ by
+induction.
+\item For the joint statement (\texttt{contDiffOn\_joint}), induct on $l$. The case $l=0$ is
+continuity from linearity and the order zero bound. For the step, the order one bound shows
+$Dg(\xi,y)(\delta,h)=A(y)\delta+B(\xi,y)h$; here $A$ is $C^l$ by 1 and $B$ is $C^l$ by induction.
+\end{enumerate}
+No completeness of the spaces and no integral formula are needed.
