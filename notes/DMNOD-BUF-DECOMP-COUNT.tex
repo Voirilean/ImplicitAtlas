@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{DMNOD-BUF-DECOMP-COUNT: nodes and special points of the normalization}
+
+Let $C=F.\mathrm{obj}\,b$ be the central marked nodal curve, $\nu\colon N\to C$ its normalization
+and $D$ a working cover of the central fibre, with its enumeration
+$q_1,\dots,q_\delta$ of nodes.
+
+\begin{theorem}
+$\delta=\#\{\text{nodes of }C\}$, and the set of special points of $N$ (the preimages of the marks
+together with the branch points) is the image of an injective map
+$s\colon\{1,\dots,n+2\delta\}\to N$.
+\end{theorem}
+
+\begin{proof}
+The map $q$ is injective, every $q_j$ is a node and every node is some $q_j$
+(\texttt{hq\_inj}, \texttt{hq\_nodes}, \texttt{hq\_all}), so its range is exactly the set of nodes;
+hence the number of nodes is $\delta$
+(Lean: \texttt{buffered\_delta\_eq\_numNodes}).
+
+Each node has exactly two preimages under $\nu$, each mark exactly one, and no mark is a node.
+Hence the set of special points is finite of cardinality $2\delta+n$; this is the accepted lemma
+\texttt{finite\_ncard\_specialSet}. A finite set admits an injective enumeration by
+$\{1,\dots,m\}$ with $m$ its cardinality (Lean: \texttt{normalization\_special\_count}).
+\end{proof}
+
+No assumption beyond the working cover is used.
+\end{document}
