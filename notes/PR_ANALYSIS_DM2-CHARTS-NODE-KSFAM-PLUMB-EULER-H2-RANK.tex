@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\CQ}{\mathrm{CQ}}
+\newcommand{\Rn}{\mathrm{Rn}}
+\newcommand{\atPoint}{\mathrm{atPoint}}
+\newcommand{\cycleOver}{\mathrm{cycleOver}}
+\newcommand{\sameOver}{\mathrm{sameOver}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\M}{\mathbb{C}}
+\newcommand{\simp}{\mathrm{simplexChain}}
+\newcommand{\bary}{\mathrm{barySimplex}}
+\newtheorem{lemma}{Lemma}
+\title{Local rank one of the point-relative $H_2$ of a surface at the centre of any chart\\
+\small Card \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-RANK} (assembly)}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Deliverable and assembly}
+\textbf{Target.} \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-RANK.lean}:
+\begin{quote}
+\texttt{theorem verify\_PR\_ANALYSIS\_DM2\_PLUMB\_EULER\_H2\_RANK := surface\_point\_rank}
+\end{quote}
+inside \texttt{namespace ImplicitAtlas.Impl.Homology.SurfaceTop}, after
+\texttt{import ImplicitAtlas.Impl.Homology.SurfaceTop.LocalRank.Basic}.
+
+\textbf{Assembly.} This card is the single sink of the DAG that was split out of it. Every
+sub-card is \textsc{completed} and integrated; the present card only re-verifies the target
+against the mainline and supplies these notes. No Lean source was changed.
+\begin{center}
+\begin{tabular}{lll}
+sub-card & module & declaration delivered\\ \hline
+\textsc{geom} & \texttt{SurfaceTop/RelativeGeometry/Basic.lean} & \texttt{surface\_relative\_geometry}\\
+\textsc{puncture} & \texttt{SurfaceTop/LocalRank/Puncture/Basic.lean} & \texttt{puncture\_triangle\_basis}\\
+\textsc{pair} & \texttt{SurfaceTop/LocalRank/Pair/Basic.lean} & \texttt{plane\_relative\_boundary}\\
+\textsc{euc} & \texttt{SurfaceTop/LocalRank/Euclidean/Basic.lean} & \texttt{euclidean\_point\_rank}\\
+\textsc{chart} & \texttt{SurfaceTop/LocalRank/Chart/Basic.lean} & \texttt{surface\_point\_rank\_from\_plane}\\
+\textsc{asm} & \texttt{SurfaceTop/LocalRank/Basic.lean} & \texttt{surface\_point\_rank}
+\end{tabular}
+\end{center}
+The \textsc{asm} card proved
+\[
+\texttt{surface\_point\_rank} \;:=\; \texttt{surface\_point\_rank\_from\_plane euclidean\_point\_rank},
+\]
+i.e.\ it discharged the only temporary hypothesis of the \textsc{chart} card by the \textsc{euc}
+card. The target statement is character-for-character the statement of \texttt{surface\_point\_rank}
+in \texttt{LocalRank/Basic.lean} (same namespace, same \texttt{open}s), so the target compiles by
+unfolding the single name.
+
+\section{Statement and provenance of every quantifier}
+\[
+\begin{aligned}
+&\forall\, (M:\mathrm{Type})\ [\mathrm{TopologicalSpace}\ M]\ [\mathrm{T2Space}\ M]\ [\mathrm{SecondCountableTopology}\ M]\
+  [\mathrm{ChartedSpace}\ \M\ M]\ [\mathrm{IsManifold}\ \M(\M,\M)\ \omega\ M],\\
+&\forall\, (x:M)\ (\varphi:\mathrm{PartialHomeomorph}\ (\Rn\,2)\ M),\quad
+  0\in\varphi.\mathrm{source}\ \to\ \varphi\,0=x\ \to\\
+&\quad\bigl(\forall z:(\CQ M).X\,2,\ \cycleOver\,\{x\}\,z\to \exists!\,a:\Q,\ \atPoint\,z\,x\,\varphi\,a\bigr)\ \wedge\\
+&\quad\bigl(\forall\,z\,w:(\CQ M).X\,2\ (a:\Q),\ \atPoint\,z\,x\,\varphi\,a\to
+   (\atPoint\,w\,x\,\varphi\,a\leftrightarrow\sameOver\,\{x\}\,z\,w)\bigr)\ \wedge\\
+&\quad\bigl(\forall\,z:(\CQ M).X\,2\ (a:\Q),\ \atPoint\,z\,x\,\varphi\,a\to\cycleOver\,\{x\}\,z\bigr)\ \wedge\\
+&\quad\bigl(\forall z:(\CQ M).X\,2,\ \atPoint\,z\,x\,\varphi\,1\to
+   \forall w:(\CQ M).X\,2,\ \cycleOver\,\{x\}\,w\to\exists!\,a:\Q,\ \sameOver\,\{x\}\,(a\mathbin{\bullet}z)\,w\bigr).
+\end{aligned}
+\]
+
+\begin{itemize}
+\item \textbf{$M$, typeclass stack.} A surface: $M$ is a topological space, Hausdorff, second
+  countable, charted on $\M$ with analytic transition maps (\texttt{IsManifold} $\M(\M,\M)\ \omega$ \texttt{M}).
+  The smoothness class is irrelevant: the proof only uses that $\varphi.\mathrm{source}$ is open
+  and that $\varphi|_{\mathrm{source}}$ is a homeomorphism (no extra smoothness is needed).
+  Provenance: Pardon, Def.\ A.6.2 (orientation sheaf of a \emph{topological} manifold), and
+  Hatcher \S3.3, p.\~233 (local homology $H_n(M|x)$ of a manifold defined for topological manifolds).
+\item \textbf{$x:M$.} The centre at which the local homology is computed. Provenance: Pardon
+  \S2.3.5 (p.\ 27), proof of Lemma A.6.4: for a compact $K\subseteq M$ put $F_\bullet(K)=C_{n-\bullet}(M,M\setminus K)$;
+  for $K=\{p\}$ the complex $F_\bullet(\{p\})=C_{n-\bullet}(M,M\setminus p)$ ``is concentrated in
+  degree zero, where it can be canonically identified with the fibre of $o_M$ at $p$''. Here $n=2$,
+  $p=x$.
+\item \textbf{$\varphi:\mathrm{PartialHomeomorph}(\Rn 2)M$, $0\in\varphi.\mathrm{source}$, $\varphi\,0=x$.}
+  An arbitrary chart of the charted space centred at $x$ (no orientation is chosen on $M$; the
+  chart itself picks the generator). Provenance: MIT 18.905 (2016) Lecture 31, Def.\ 31.8 and
+  Thm.\ 31.9 -- the local orientation at $x$ is represented by the image under the chart of the
+  barycentric simplex; this is the ``chain convention for the local orientation'' quoted in the
+  header of \texttt{VFC/Specs/VirtualFundamentalClass.lean}. The two side conditions are exactly
+  the first two conjuncts of \texttt{VFC.zeroChart}.
+\item \textbf{$(\CQ M).X\,2$.} The singular chain group of $M$ in degree $2$ with coefficients in
+  $\Q$ (\texttt{chainsQ} = free $\Q$-module on the singular simplicial set, alternating face map
+  complex). Provenance: MIT 18.905 Lecture 32, pp.\ 88--90 (chain formulations of
+  $H_q(X|A)=H_q(X,X\setminus A;\Q)$), which is the header of \texttt{VFC/Specs/RelativeOrientation.lean}.
+\item \textbf{$\cycleOver\,\{x\}\,z$.} ``$z$ is a relative $2$-cycle over $\{x\}$'': the boundary of $z$
+  is the image of a chain living in $M\setminus\{x\}$, i.e.\ $z$ is a $2$-cycle of the pair
+  $(M,M\setminus\{x\})$. Provenance: Hatcher \S2.1 relative chains $C_*(M,M\setminus\{x\})$;
+  Pardon p.\ 27 $C_{n-\bullet}(M,M\setminus p)$.
+\item \textbf{$\atPoint\,z\,x\,\varphi\,a$.} There exist $\varepsilon>0$, a singular simplex
+  $\sigma:\Delta^2\to M$ with $\sigma(u)=\varphi(\bary\,\varepsilon\,u)$ for all $u$, a $3$-chain $b$
+  and a $2$-chain $u$ in $M\setminus\{x\}$ such that
+  $z=a\,\simp\,\sigma+\partial b+\iota(u)$: ``$z$ is $a$ times the chart simplex modulo
+  relative boundaries and chains off $x$''. Provenance: MIT 18.905 Def.\ 31.8 / Thm.\ 31.9 with
+  ``the integral sign mapped into $\Q$''; cf.\ the comment on \texttt{VFC.atPoint}.
+\item \textbf{$\sameOver\,\{x\}\,z\,w$.} $w=z+\partial b+\iota(u)$ for some $3$-chain $b$ and a
+  $2$-chain $u$ in $M\setminus\{x\}$: equality of relative classes in $H_2(M,M\setminus\{x\};\Q)$.
+  Provenance: MIT 18.905 Lecture 32, Thm.\ 32.1 -- uniqueness of the local orientation
+  \emph{modulo relative boundaries}, with no orientability or distinguished generator assumed
+  (comment on \texttt{VFC.orientationOver}).
+\item \textbf{$\exists!\,a:\Q$.} Uniqueness and existence of the coefficient: $H_2(M,M\setminus\{x\};\Q)$
+  is a one-dimensional $\Q$-vector space generated by the chart simplex. Provenance: Pardon
+  Def.\ 4.1.1 (p.\ 34) -- $o_E:=H_{\dim E}(E,E\setminus0)$ is a free module of rank $1$; combined
+  with Hatcher \S3.3 excision $H_n(M|x)\cong H_n(\R^n,\R^n\setminus0)$.
+\end{itemize}
+
+\section{Meaning of the four conjuncts}
+Let $Z_x=\{z\in(\CQ M).X\,2 : \cycleOver\{x\}z\}$ be the group of relative $2$-cycles and
+$\sim_x$ the relation $\sameOver\{x\}$ (an equivalence relation, \texttt{VFC.sameOver\_equiv\_rel};
+$Z_x/\sim_x=H_2(M,M\setminus\{x\};\Q)$).
+\begin{enumerate}
+\item \emph{Every class has a unique chart coefficient.} For all $z\in Z_x$ there is exactly one
+  $a\in\Q$ with $\atPoint\,z\,x\,\varphi\,a$. This is Pardon Def.\ 4.1.1 at $E=\R^2$ transported
+  by excision.
+\item \emph{$\atPoint$ is a statement about classes.} If $\atPoint\,z\,x\,\varphi\,a$ then for every $w$,
+  $\atPoint\,w\,x\,\varphi\,a\iff z\sim_x w$. In particular $\atPoint$ does not depend on the
+  representative $z$, nor on the size $\varepsilon$ of the chosen chart simplex
+  (\texttt{ChartRank.same\_simplex}, \texttt{ChartRank.atPoint\_iff}).
+\item \emph{Anything at a point is a cycle.} $\atPoint\,z\,x\,\varphi\,a\Rightarrow z\in Z_x$:
+  the chart simplex is a cycle over $\{x\}$ (its boundary avoids the centre), and both summands
+  $\partial b$ and $\iota(u)$ are boundaries of chains in $M\setminus\{x\}$ up to a boundary
+  (\texttt{ChartRank.cycleOver\_smul}, \texttt{ChartRank.cycleOver\_of\_sameOver}).
+\item \emph{Any unit-coefficient cycle is a basis.} If $\atPoint\,z\,x\,\varphi\,1$ then $z$ generates
+  $H_2(M,M\setminus\{x\};\Q)$: every $w\in Z_x$ is a \emph{unique} rational multiple of $z$ in the
+  relative group. This is the ``actual scalar basis'' required by the card description; it is
+  derived from (1) and (2) by \texttt{ChartRank.sameOver\_smul}.
+\end{enumerate}
+No orientability of $M$ is used anywhere: rank one holds at every centre of every chart, the
+chart providing the generator.
+
+\section{Proof mainline of the assembled theorem (for reference)}
+\begin{itemize}
+\item \textsc{puncture} (\texttt{puncture\_triangle\_basis}): $H_1(\R^2\setminus0;\Q)\cong\Q$, generated by the
+  boundary $c_0$ of the reference triangle $T=\operatorname{conv}\{0,e_1,e_2\}$; Mayer--Vietoris
+  with the two open arcs covering $S^1$ and the two intersection components, plus $H_0$.
+\item \textsc{pair} (\texttt{plane\_relative\_boundary}): the boundary map of the short exact sequence
+  $0\to C_\bullet(\R^2\setminus0)\to C_\bullet(\R^2)\to C_\bullet(\R^2,\R^2\setminus0)\to0$ (Hatcher
+  \S2.1, p.\ 117) identifies $\sameOver\{0\}$-classes of relative $2$-cycles at $0$ with
+  $1$-cycles of the punctured plane modulo boundaries, and $a\bullet c_0=c$ iff
+  $\sameOver\{0\}(a\bullet[\partial T])z$ for the corresponding $z$.
+\item \textsc{euc} (\texttt{euclidean\_point\_rank}): $\cycleOver\{0\}[\partial T]$ and every
+  $\cycleOver\{0\}$-cycle $z$ is a \emph{unique} $a\bullet[\partial T]$ up to $\sameOver\{0\}$.
+\item \textsc{chart} (\texttt{surface\_point\_rank\_from\_plane}): choose $\varepsilon$ with
+  $\bary\,\varepsilon(\Delta^2)\subseteq\varphi.\mathrm{source}$ (\texttt{exists\_small}), push
+  $z$ into $\R^2$ and back along the two open embeddings (\texttt{ChartExc.excise},
+  \texttt{ChartExc.inject}, \texttt{ChartExc.sameOver\_pt\_iff}), apply the planar statement,
+  and convert with \texttt{same\_simplex}/\texttt{atPoint\_iff}.
+\item \textsc{asm}: instantiate with \texttt{euclidean\_point\_rank}.
+\end{itemize}
+
+\section{References}
+\begin{itemize}
+\item J.\ Pardon, \emph{Implicit atlases and virtual fundamental classes}, arXiv:1309.2370v6:
+  Def.\ 4.1.1 (p.\ 34), \S2.3.5 and Lemma A.6.4 (p.\ 27), Def.\ A.6.2.
+\item A.\ Hatcher, \emph{Algebraic Topology}: \S2.1 (relative chains, p.\ 117), \S3.3 (local
+  homology $H_n(M|x)$, excision).
+\item MIT 18.905 (Fall 2016), Lecture 31 Def.\ 31.8 / Thm.\ 31.9; Lecture 32 pp.\ 88--90, Thm.\ 32.1.
+\item Upstream definitions: \texttt{VFC.atPoint}, \texttt{VFC.cycleOver}, \texttt{VFC.sameOver},
+  \texttt{VFC.ChartExc.excise/inject/sameOver\_pt\_iff} (\texttt{.deps/virtual-fundamental-class}).
+\end{itemize}
+\end{document}
