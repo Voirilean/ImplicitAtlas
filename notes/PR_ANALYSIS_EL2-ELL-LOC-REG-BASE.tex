@@ -1,0 +1,15 @@
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-BASE: interior regularity, $k=1$}
+Let $u$ be a weak solution of $Du=\eta$ on $U$, with $u\in L^2_{\mathrm{loc}}$ or continuous, and
+$\eta\in L^2_{\mathrm{loc}}$.
+
+\textbf{Reduction.} A continuous $u$ is bounded on every $V\Subset U$, hence in $L^2_{\mathrm{loc}}$.
+
+\textbf{Local step.} Around $x\in\overline V$ take $r>0$ with $\overline B(x,3r)\subset U$ and a
+cut-off $\chi$ equal to $1$ on $B(x,r)$, supported in $\overline B(x,2r)$. Then $\chi u_i\in L^2$,
+and the gradients of the mollifications of $\chi u_i$ are bounded in $L^2$ uniformly in $\varepsilon$
+(each term of the sum bounded by \texttt{mollifiedCutoffBound} is integrable, the mollifications
+being smooth with compact support). By \texttt{weakDerivOfBoundedMollified} the weak derivatives
+$\partial_d(\chi u_i)$ exist in $L^2$, so $\chi u_i\in W^{1,2}$, and therefore $u_i\in W^{1,2}(B(x,r))$.
+
+\textbf{Gluing.} A finite subcover of $\overline V$ and the locality part of the chart calculus
+give $u_i\in W^{1,2}(V)$.
