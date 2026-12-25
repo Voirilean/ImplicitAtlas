@@ -1,0 +1,21 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-SOLVE-LINEAR: the linearised nodal Cousin problem}
+
+\textbf{Statement} (\texttt{nodal\_linear\_cousin}). For a nodal fibre with injective
+Kodaira--Spencer map, node coordinates and a buffered cover by product charts, the map
+$(v,w,u)\mapsto(\mathrm{KS}(v)+\delta w,\ \mathrm{KS}_x(v)+\delta_x(w,u),\ \mathrm{KS}_y(v)+\delta_y(w,u),\ d\tau(v))$
+is a bijection onto the compatible bounded data, with $\|(v,w,u)\|\le C\,M$.
+
+\textbf{Proof.} The hypotheses are the fields of a working cover. Injectivity: the homogeneous
+solution lifts to a vertical holomorphic field on the normalisation, which vanishes by
+Kodaira--Spencer injectivity and rigidity (\texttt{homogeneous\_unique}). Surjectivity: every
+compatible datum is a combination of $3g-3+n-\delta$ fixed classes and a coboundary
+(\texttt{decompose\_buffered}); counting the $\delta$ smoothing functionals gives
+$3g-3+n=\dim T_bB$, so injectivity gives surjectivity (\texttt{solve}). The uniform bound is the
+open mapping theorem on spaces of bounded holomorphic functions (\texttt{solve\_bounded}).
+
+The $H^1$ hypothesis of the statement is not used: the decomposition derives the required bound
+internally.
+\end{document}
