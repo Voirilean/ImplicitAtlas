@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-BOOT: interior regularity, bootstrapping step}
+
+Source: Pardon, arXiv:1309.2370v6, \S C.11.2 p.~191 (``the usual bootstrapping of the elliptic
+regularity estimates''); cf.\ Evans, \S 6.3.
+
+\paragraph{Lean declarations.} Target \texttt{verify\_PR\_ANALYSIS\_EL2\_ELL\_LOC\_REG\_BOOT};
+implementation \texttt{bootstrapStep} in
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Elliptic/Local/Regularity/Bootstrap/Basic.lean}.
+
+\paragraph{Statement.} Let $D=\sum_d A^d\partial_d+B$ be smooth and elliptic on the open set $U$,
+$k\ge 2$, and assume interior regularity of order $k-1$ on $U$. If $Du=\eta$ weakly, $u\in
+L^2_{\rm loc}$ (or continuous) and $\eta\in W^{k-1,2}_{\rm loc}$, then $u\in W^{k,2}_{\rm loc}$.
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item The induction hypothesis gives $u\in W^{k-1,2}_{\rm loc}$.
+\item Fix $V\Subset U$ and a cutoff $\chi\in C^\infty_c(U)$ equal to $1$ near $\overline V$. The
+function $w=\chi u$ has weak derivatives of order $\le k-1$ on all of $U$ (extension by zero,
+\texttt{sob\_extend}), and $Dw=\theta$ with
+$\theta=\chi\eta+\sum_d(\partial_d\chi)A^du\in W^{k-1,2}(U)$ (\texttt{cutoff\_equation}).
+\item Differentiating against the test function $\partial_d\varphi$ gives, for $v=\partial_dw$,
+$Dv=\partial_d\theta-(\partial_dB)w-\sum_e(\partial_dA^e)\partial_ew\in W^{k-2,2}_{\rm loc}$
+(\texttt{diff\_equation}). The induction hypothesis gives $\partial_dw\in W^{k-1,2}_{\rm loc}$.
+\item On $V$ we have $w=u$. The weak jet of $u$ of order $k$ is assembled from the jets of
+$\partial_0u$ and $\partial_1u$ (\texttt{sob\_of\_deriv}).
+\end{enumerate}
+Commutation of weak derivatives, used to differentiate a jet, is \texttt{deriv\_comm}.
+\end{document}
