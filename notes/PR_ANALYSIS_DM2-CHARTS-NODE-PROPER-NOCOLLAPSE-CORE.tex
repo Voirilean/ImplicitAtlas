@@ -1,0 +1,41 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-PROPER-NOCOLLAPSE-CORE}
+
+\textbf{Statement.} Let $b\in B$, $a_k,c_k\to b$, and $e_k\colon C_{a_k}\cong C_{c_k}$ isomorphisms of
+stable curves which converge at every smooth point $p$ of $C_b$ to $f(p)$. Then $f(p)$ is a smooth
+point of $C_b$. This is Deligne--Mumford (1969), \S1, (1.11), properness of the isomorphism functor,
+for a holomorphic family. The sequences $a_k,c_k$ are arbitrary, so the valuative criterion does not
+apply directly; the proof below is analytic.
+
+\textbf{Proof.} Suppose $f(p)=q$ is a node and let $XY=\tau(s)$ be coordinates at $q$. Let $K$ be the
+component of the normalization through $p$, and $B$ the set of branch points. By the dichotomy lemma
+$f=q$ on $K\setminus B$, and after a subsequence one of $X\circ e_k$, say $X$, has no zero near $p$.
+
+\emph{Normalised limit.} $X$ then separates points of a fibre, so $X\circ e_k$ is univalent on fibre
+discs. With $\alpha_k$, $\lambda_k$ the value and derivative at $p$, the functions
+$g_k=(X\circ e_k-\alpha_k)/\lambda_k$ are locally bounded on $K\setminus B$ (Koebe--Bloch distortion
+and chaining of discs), and a subsequence converges to a univalent $G$ on $K\setminus B$. Its inverse
+extends to an injective entire map $h\colon\mathbb C\to K$ omitting one point $b_0$.
+
+\emph{Two special points.} $K$ carries no mark, since marks converge to marks and these are smooth.
+A component of a stable curve isomorphic to $\mathbb P^1$ without marks and with all special points
+in $\{b_0\}\cup\{h(w_1)\}$ has a continuous family of automorphisms, contradicting stability. Hence
+there are two branch points $h(w_x)$, $h(w_y)$.
+
+\emph{Descent.} Choose $w_1\in\{w_x,w_y\}$ with $|w_1+\alpha_k/\lambda_k|>r$ along a subsequence. The
+discs $E_k=\{|X-\alpha_k-\lambda_kw_1|<|\lambda_k|r\}$ in the fibres over $c_k$ avoid $X=0$, shrink to
+$q$, and lie in the discs of the previous step. The circle $h(|w-w_1|=r)$ is mapped onto their
+boundaries, so a connected set in a nearby fibre which avoids a neighbourhood of this circle and meets
+$e_k^{-1}(E_k)$ is mapped into $E_k$. The neck at the node $h(w_1)$ is such a set. Hence a whole
+component $K'$ on the other side of the node, different from $K$, is mapped into $E_k$. Then $K'$
+collapses into $q$ and the argument applies to $K'$. The point of $K$ with $g_k\to 0$ stays outside
+$E_k$ and outside all later discs, so the components obtained are pairwise distinct. There are only
+finitely many, a contradiction. \qed
+
+\textbf{Lean.} \texttt{Core/Univalent.lean} (distortion bound), \texttt{Core/Chart.lean} (node
+coordinates, fibre discs), \texttt{Core/Surface.lean} (inverse of $G$, stability),
+\texttt{Core/Limit.lean} (normalised limit), \texttt{Core/Basic.lean}
+(\texttt{limit\_smooth}).
+\end{document}
