@@ -1,0 +1,38 @@
+\section*{DMNOD-BUF-DATUM: buffered nodal cover}
+
+Let $b$ be a point of a family $F$ of stable curves whose fibre $C=F_b$ has a node.
+
+\paragraph{Declaration.}
+\texttt{BufferedCousin.BufferedNodalCover F b} (a new type; the earlier
+\texttt{CousinLinear.NodalCover} is unchanged) records:
+\begin{itemize}
+\item an exact enumeration $q_j$, $j<\delta\le 3g-3+n$, of the nodes;
+\item node charts $(X_j,Y_j,\tau_j)$ on $O_j^+$ with $|X_j|,|Y_j|<R=\delta r^+$,
+  $X_jY_j=\tau_j$, and a holomorphic inverse $Z_j(a,x,y)$ for $|x|,|y|<R$, $xy=\tau_j(a)$;
+  the $O_j^+$ are pairwise disjoint and contain no marked point of the central fibre;
+\item working neighbourhoods $O_j=\{z\in O_j^+ : |X_j|,|Y_j|<\delta r\}$ with $\delta r=R/2$,
+  carrying the same coordinates;
+\item product charts $\psi_i$ on the unit disc over $V\subseteq V_n$, with inverse $\varphi_i$,
+  such that each marked section is the zero section of one chart and misses all other charts;
+\item the covering property: every point of $F_b$ lies in some $\psi_i(\{|z|<1/2\},b)$, or in
+  some $O_j$ with $|X_j|,|Y_j|<\delta r/2$.
+\end{itemize}
+
+\paragraph{Theorem} (\texttt{exists\_buffered\_nodal\_cover}).
+Such a cover exists. In particular $Z_j$ inverts the coordinates on the closed working disc
+$|x|,|y|\le \delta r$.
+
+\paragraph{Proof.}
+Take the node charts of radius $R$ from \texttt{exists\_node\_charts}. Set
+\[
+  K = C\setminus\bigcup_j \{x\in C : x\in O_j^+,\ |X_j(x)|,|Y_j(x)|<R/4\}.
+\]
+The removed set is open, and $C$ is compact because it is a quotient of its compact
+normalization; hence $K$ is compact. It contains no node, since $q_j$ lies in the $j$-th inner
+disc. Apply \texttt{exists\_matched\_charts\_nodal} to $K$ and restrict the base of the product
+charts to $V\cap V_n$. A point of $C$ either lies in $K$, and is covered by a half disc, or lies
+in an inner disc, where $|X_j|,|Y_j|<R/4=\delta r/2$. Finally $|x|\le \delta r<R$, so the inverse
+property on radius $R$ covers the closed working disc.
+
+\paragraph{Scope.}
+No norm estimate and no local classification statement is claimed here.
