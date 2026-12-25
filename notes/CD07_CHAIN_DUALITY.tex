@@ -1,0 +1,35 @@
+\section*{CD07\_CHAIN\_DUALITY: 链级对偶 $\Theta$ (Pardon, Lemma A.9.12, p.~135)}
+
+声明: \texttt{ImplicitAtlas.Full.DR.CompactDual.ChainDuality.proved}, 文件
+\texttt{Impl/Full/DR/CompactDual/ChainDuality.lean}. 陈述与 \texttt{LemmaA912Statement} 的
+$\Theta$ 合取项一致: 对任意交换环 $R$, 紧 Hausdorff $X$ 与任意 \texttt{DualSetup},
+存在同构 $\Theta:C_\bullet(X;\mathrm{Hom}(F,M))\cong\mathrm{Hom}((A.9.17),M)$ 满足
+\texttt{IsChainDuality}, 且任何满足该性质的链映射都等于 $\Theta$.
+证明没有用到前提 \texttt{finiteLocalSheaf F}: 所需数据全部来自 \texttt{S.frames}.
+
+\subsection*{1. 单个面上的配对}
+非空面 $K$ 上, 框架常值截面与 $K$ 中任一点处的茎同构 (\texttt{sectionValue\_bijective},
+用 \texttt{descends}), 而 \texttt{germPair} 给出 $\mathrm{model}\cong\mathrm{Hom}(\text{茎},M)$,
+且与点的选取无关 (\texttt{adapted}). 于是
+$\mathrm{model}\cong\mathrm{Hom}(F^{\mathrm{pre}}(K),M)$ (\texttt{pairK\_bijective}).
+空面上 $F^{\mathrm{pre}}(K)=0$ (\texttt{sections\_eq\_zero}).
+
+\subsection*{2. 一个分划}
+神经的 $p$-单形与恰有 $p+1$ 个标号且有公共点的面对应, 由此得到
+$C_p(P)\cong\mathrm{Hom}(\check C^p(P;F^{\mathrm{pre}}),M)$ (\texttt{pairP\_bijective}).
+两侧的顶点序都来自 \texttt{nerveOrder}, 因此链边缘与 \v{C}ech 微分互为伴随
+(\texttt{pairP\_boundary}); 加细下链的推前与上链的拉回互为伴随 (\texttt{pairP\_push}),
+包括顶点重合而推前为零的情形.
+
+\subsection*{3. 导出逆极限与同伦余极限}
+逐链 $\sigma$ 配对给出 $C_n\cong\mathrm{Hom}(\mathrm{hocolim}^{-n},M)$
+(\texttt{evRaw\_bijective}), 并且 $\langle dx,w\rangle=\langle x,dw\rangle$
+(\texttt{evRaw\_totalD}): 内部项用第 2 节的边缘伴随, 神经项用推前--拉回伴随.
+
+\subsection*{4. 符号与唯一性}
+$\Theta_n=(-1)^{n(n+1)/2}\cdot\mathrm{ev}_n$. 由
+$\mathrm{chainSign}(n+1)=-\mathrm{shiftSign}(n)\,\mathrm{chainSign}(n)$
+抵消 Hom 复形的符号, 故 $\Theta$ 是复形同构 (\texttt{thetaIso}).
+唯一性: \texttt{gen917} 型生成元与列的直和分解张成同伦余极限的每个次数,
+\texttt{IsChainDuality} 在非空面生成元上指定取值; 次数不匹配的列与空面上的截面为零
+(\texttt{duality\_unique}).
