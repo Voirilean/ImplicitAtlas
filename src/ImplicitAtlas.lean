@@ -1247,6 +1247,7 @@ import ImplicitAtlas.Specs.Full.HA.CompactCechComparison
 import ImplicitAtlas.Specs.Full.HA.CompactLimitRestriction
 import ImplicitAtlas.Specs.Full.HA.FilteredCompactIntersection
 import ImplicitAtlas.Specs.Full.HA.GradedCoefficients
+import ImplicitAtlas.Specs.Full.HA.HomologicalAlgebraConvention
 import ImplicitAtlas.Specs.Full.HA.HomotopyDescent
 import ImplicitAtlas.Specs.Full.HA.HomotopyTensor
 import ImplicitAtlas.Specs.Full.HA.IntervalTotalization
@@ -1368,6 +1369,7 @@ import ImplicitAtlas.Specs.Full.WT.StableInput
 import ImplicitAtlas.Specs.Full.XP.GeneralComparison
 import ImplicitAtlas.Specs.Full.XP.PerturbationBridge
 import ImplicitAtlas.Specs.Full.XP.ProjectStatement
+import ImplicitAtlas.Specs.Full.XP.ProjectStatementConvention
 import ImplicitAtlas.Specs.HomotopyDiagram
 import ImplicitAtlas.Specs.KPresheaf
 import ImplicitAtlas.Specs.PartialPush
