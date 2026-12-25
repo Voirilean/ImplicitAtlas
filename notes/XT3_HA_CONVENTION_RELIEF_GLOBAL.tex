@@ -1,0 +1,26 @@
+\section*{XT3\_HA\_CONVENTION\_RELIEF\_GLOBAL: (A.6.5) global comparison}
+
+Pardon, \emph{Implicit atlases and virtual fundamental classes}, arXiv:1309.2370v6, A.6.5.
+
+\textbf{Statement.} Under Convention A.0.1, with $X\subseteq M$ closed, $N$ a tame boundary
+submanifold, and $X$ locally compact Hausdorff, for every $i$
+\[ H^i F^\bullet(X^+) \;\cong\; \check H^i_c\bigl(X;\ \text{relief sheaf}\bigr), \]
+where $F^\bullet$ is the relief cone complex on the one-point compactification $X^+$ and the right
+side is the compact \v Cech cohomology of $\alpha_*$ of the relief sheaf.
+
+\textbf{Proof} (declaration \texttt{ImplicitAtlas.Impl.Full.HA.ReliefConvention.reliefGlobalComparison}; helpers in \texttt{Global/Comparison.lean}).
+\begin{enumerate}
+\item $F^\bullet$ is a pure homotopy $\mathcal K$-sheaf on $X^+$ (\texttt{reliefKSheaf}).
+\item By Proposition A.5.4 the three arrows of (A.5.3),
+$H^iF^\bullet(X^+)\to\check H^i(X^+;F^\bullet)\to\check H^i(X^+;\tau_{\ge0}F^\bullet)
+\leftarrow\check H^i(X^+;H^0F^\bullet)$, are bijective.
+\item By Lemma A.6.4 (\texttt{reliefSheafComparison}) $H^0F^\bullet\cong\alpha_*$ of the relief
+sheaf; compact \v Cech cohomology preserves objectwise quasi-isomorphisms (Lemma A.4.12).
+\end{enumerate}
+Steps 2 and 3 are packaged for an arbitrary $F^\bullet$ in
+\texttt{globalHomology\_iso\_compactCechH}, so that the relief complex is never unfolded.
+
+\textbf{Technical remark.} In the import closure of this module the default instance search for
+$T_2(X^+)$ exceeds the heartbeat budget (with only the mathlib one-point file imported it succeeds
+at once).  The module registers the explicit mathlib instance chain as a high-priority instance
+\texttt{onePoint\_t2Space}; without it the locked target does not elaborate.

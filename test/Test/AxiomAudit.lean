@@ -1056,6 +1056,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA_SECEXP_NEM"] },
     { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION_ORIENT_BOUNDARY"] },
     { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION_ORIENT_INTERIOR"] },
+    { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION_RELIEF_GLOBAL"] },
     { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION_RELIEF_KSHEAF"] },
     { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION_RELIEF_SHEAF"] },
     { module := voirileanMkName ["Targets", "XT3_MORSE_COMPARISON_BROKENPAIR_GLUE_INCL"] },
