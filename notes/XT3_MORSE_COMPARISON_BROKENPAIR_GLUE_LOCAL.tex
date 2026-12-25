@@ -1,0 +1,59 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_BROKENPAIR\_GLUE\_LOCAL: the local gluing model}
+
+Reference: J.~Weber, \emph{The Morse--Witten complex via dynamical systems},
+arXiv:math/0411465, proof of Theorem~3.9, Steps 2--3. The setting is a Shilnikov
+boundary value problem for $x'=V(x)=(A_1x_1,A_2x_2)+g(x)$ with
+$\langle A_1v,v\rangle\ge\mu|v|^2$, $\langle A_2w,w\rangle\le-\mu|w|^2$,
+$g(0)=0$, $\mathrm{Lip}\,g\le\mu/16$, between the disks $\{x_2=G_1x_1\}$ and
+$\{x_1=G_2x_2\}$, where $G_i$ are $1$-Lipschitz. The norm on $E_1\times E_2$ is the
+maximum norm and $T_0=2/\mu$, so that $e^{-\mu T_0}\le 1/4$.
+
+\begin{lem}[comparison]
+If $\langle q,q'\rangle\le-\mu|q|^2+f|q|$ on $[a,b]$, $B\ge0$ is differentiable with
+$-\mu B+f\le B'$ and $|q(a)|\le B(a)$, then $|q|\le B$ on $[a,b]$.
+\end{lem}
+\begin{proof}
+For $\delta>0$ compare $|q|^2$ with $(B+\delta)^2$: at a contact point the derivative of
+the first is strictly smaller. Then let $\delta\to0$.
+\end{proof}
+
+Applied to $x_2(t)$ and to $x_1$ with time reversed, this gives all the estimates for the
+linear system with a forcing term; differences of solutions are forced by
+$g(x)-g(y)$.
+
+\paragraph{Stability.} For $T\ge T_0$ and two solutions on $[0,T]$,
+\[
+  \sup_{[0,T]}|x-y|\le 2\bigl(|e_0x-e_0y|+|e_1x-e_1y|\bigr),\qquad
+  e_0x=x_2(0)-G_1x_1(0),\ e_1x=x_1(T)-G_2x_2(T).
+\]
+It yields uniqueness for the boundary value problem, the a priori bound
+$|z_T|\le 2(|G_1 0|+|G_2 0|)$ (compare with the zero solution) and the Lipschitz
+dependence of $z_T(0)$ on $T$.
+
+\paragraph{Weighted estimate.} If both solutions satisfy $e_0=0$ then
+$|x(t)-y(t)|\le 2|x_1(T)-y_1(T)|\,e^{-\mu(T-t)/2}$: apply the comparison lemma to
+$W=\sup|x-y|e^{\mu(T-t)/2}$ and obtain $W\le |x_1(T)-y_1(T)|+W/6$.
+
+\paragraph{Existence.} On $C([0,T],E_1\times E_2)$ the Duhamel map $\Phi$ with boundary
+values $x_1(T)=G_2x_2(T)$, $x_2(0)=G_1x_1(0)$ (both evaluated at the previous iterate)
+has Lipschitz constant $17/16$, and $\Phi^2$ is a $1/2$--contraction. Its fixed point is
+fixed by $\Phi$.
+
+\paragraph{Half lines.} By the weighted estimate $z_{T_0+n}(t)$ is Cauchy; the limit
+$\alpha$ solves the integral equation, lies on the disk $\{x_2=G_1x_1\}$, is bounded and
+satisfies $|z_T(t)-\alpha(t)|\le 4M e^{-\mu(T-t)/2}$ for $T=T_0+n$. Halving the bound on
+successive intervals of length $2/\mu$ shows $\alpha\to0$. Uniqueness among bounded
+solutions follows from the weighted estimate as $T\to\infty$. The backward solution
+$\beta$ and the estimate near the end $t=T$ are obtained from the time-reversed system
+$(x_1,x_2)(t)\mapsto(x_2,x_1)(c-t)$, which satisfies the same hypotheses.
+
+\begin{thm}
+The statement of the card holds with $\varepsilon=\mu/16$ and $T_0=2/\mu$
+(\texttt{ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Local.proved}).
+\end{thm}
+\end{document}

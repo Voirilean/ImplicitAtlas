@@ -471,6 +471,7 @@ import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Gromov
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism
 import ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Incline.Proof
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Local.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.Basic
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Product.Basic
