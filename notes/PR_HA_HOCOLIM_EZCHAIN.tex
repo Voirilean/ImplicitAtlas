@@ -1,0 +1,58 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\title{PR\_HA\_HOCOLIM\_EZCHAIN：Eilenberg--Zilber 映射是链映射}
+\date{}
+\begin{document}
+\maketitle
+
+参考：Pardon, arXiv:1309.2370v6, Appendix A.7, (A.7.2)。对任意交换环 $R$、有限偏序
+$S,T$ 与同伦图 $F,G$，映射
+\[
+  \mathrm{ez}:\operatorname{hocolim}F\otimes\operatorname{hocolim}G\to
+  \operatorname{hocolim}(F\otimes G)
+\]
+与全微分交换（\texttt{diagram\_ez\_commutes\_proved}）。
+
+\section{记号}
+$x$ 位于链 $\sigma$（长 $p$）上、总次数 $i$；$y$ 位于 $\tau$（长 $q$）上、总次数 $j$。
+$\mathrm{ez}(x\otimes y)=\sum_{\pi}(-1)^{iq+\mathrm{inv}\,\pi}\,\iota_{\pi}(x\otimes y)$，
+$\pi$ 遍历从 $(0,0)$ 到 $(p,q)$ 的晶格路径。
+
+\section{内部微分}
+结构映射是链映射，张量微分带 Koszul 符号。逐项比较
+$(-1)^{p+q}\iota_\pi(dx\otimes y+(-1)^{i+p}x\otimes dy)$ 与右端
+$d x$、$d y$ 项，符号直接一致。
+
+\section{水平微分：路径组合}
+路径由第一坐标 $s(k)$ 决定，第二坐标为 $k-s(k)$。对 $p+q>0$，每个顶点 $k$ 恰属以下
+三类之一（\texttt{trichotomy}）。
+\begin{itemize}
+\item \textbf{角点}：相邻两步方向不同。交换这两步得到另一条路径 $\tilde\pi$，删去顶点
+$k$ 后的面相同，且 $\mathrm{inv}\,\tilde\pi=\mathrm{inv}\,\pi\pm1$，两项抵消
+（\texttt{sum\_Cn}）。
+\item \textbf{$S$ 坐标唯一}：删去顶点 $k$ 给出 $(p-1,q)$ 路径 $\pi'$ 与
+$a=s(k)$；这是与 $\{0,\dots,p\}\times\{(p-1,q)\text{ 路径}\}$ 的双射
+（\texttt{sDel}、\texttt{sIns}），并且
+$\mathrm{inv}\,\pi+k=\mathrm{inv}\,\pi'+q+a$（\texttt{inv\_sIns}）。
+\item \textbf{$T$ 坐标唯一}：由转置坐标化归上一类，得到
+$(p,q-1)$ 路径 $\pi''$ 与 $b$，且 $\mathrm{inv}\,\pi+k\equiv\mathrm{inv}\,\pi''+b$
+（\texttt{tDel}、\texttt{tIns}、\texttt{inv\_tIns}）。
+\end{itemize}
+这里反序数满足 $2\,\mathrm{inv}\,\pi+p(p+1)=2\sum_{k=0}^{p+q}s(k)$（\texttt{two\_inv}）。
+由此得到组合恒等式（\texttt{comb}）：
+\[
+\sum_\pi(-1)^{\mathrm{inv}\,\pi}\sum_k(-1)^k\iota_{\pi\setminus k}
+=\sum_{a,\pi'}(-1)^{a+q+\mathrm{inv}\,\pi'}\iota_{\pi'(\partial_a\sigma,\tau)}
++\sum_{b,\pi''}(-1)^{b+\mathrm{inv}\,\pi''}\iota_{\pi''(\sigma,\partial_b\tau)} .
+\]
+乘上 $(-1)^{iq}$ 即右端 $\mathrm{ez}(d_h x\otimes y)$ 与
+$(-1)^i\mathrm{ez}(x\otimes d_h y)$ 的符号。端点面的结构映射由图的复合律归并到区间
+$[(\sigma_0,\tau_0),(\sigma_p,\tau_q)]$ 上（\texttt{term\_restrict}）。
+
+\section{结论}
+在生成元上由 \texttt{ez\_chain\_gen} 得到等式，再由直和与张量积的线性扩张得到
+$\mathrm{EZCommutesStatement}\;R\,S\,T$。未使用任何平坦性或拟同构假设。
+\end{document}

@@ -711,6 +711,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_CONES"] },
     { module := voirileanMkName ["Targets", "PR_HA_DESCENT"] },
     { module := voirileanMkName ["Targets", "PR_HA_FILTER"] },
+    { module := voirileanMkName ["Targets", "PR_HA_HOCOLIM_EZCHAIN"] },
     { module := voirileanMkName ["Targets", "PR_HA_HOCOLIM_FILTER"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES"] },
     { module := voirileanMkName ["Targets", "PR_HA_IMAGES_CECH_PULLBACK"] },
