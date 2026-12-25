@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLB-CONN-PT：图卡内的逐点恒等式}
+
+声明在 \texttt{.../FloerConnectionSection/Connection/Pointwise/Basic.lean}。
+\begin{theorem}
+设 $y$ 属于以 $a$ 为心的扩展图卡的像，$x=\varphi^{-1}(y)$。则坐标 Hamiltonian 场
+$\texttt{fieldAt}$ 与坐标近复结构 $J(y)=d\varphi_x\circ J_x\circ d\varphi^{-1}_y$ 在 $y$
+处可微，$J(y)^2=-1$，且修正联络保持 $J$（\texttt{pointwise\_identities}，Pardon,
+arXiv:1309.2370, C.13.2）。
+\end{theorem}
+
+证明。（1）对 $\varphi\circ\varphi^{-1}=\mathrm{id}$ 求导得 $d\varphi\circ d\varphi^{-1}=1$；
+维数有限，故反向复合也是恒等。于是 $J(y)^2=d\varphi J_x^2 d\varphi^{-1}=-1$。
+（2）$y\mapsto J(y)w$ 是切丛映射
+$y\mapsto(y,w)\mapsto T\varphi^{-1}(y,w)\mapsto J_s\mapsto T\varphi$ 的纤维分量，
+由 \texttt{smoothJ} 知它光滑；定义域有限维，故 $y\mapsto J(y)$ 光滑。
+（3）记 $\Omega(y)$ 为坐标二形式，$h=H\circ\varphi^{-1}$。$\Omega(y)$ 光滑且由非退化性可逆，
+而 $\iota_X\omega=dH$ 在坐标下即 $\Omega(y)X(y)=dh(y)$，故 $X(y)=\Omega(y)^{-1}dh(y)$ 可微。
+（4）在图卡像（开集）上对 $J(z)J(z)w=-w$ 求导得
+$(D_vJ)(Jw)+J((D_vJ)w)=0$，再用 \texttt{preservesJ\_of\_identities}。
+\end{document}
