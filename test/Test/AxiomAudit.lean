@@ -753,6 +753,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-PATCH-CORE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-PATCH-COVER"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-PATCH-TAIL"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-PATCH"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-MULT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-SEMINORM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-NORM"] },
