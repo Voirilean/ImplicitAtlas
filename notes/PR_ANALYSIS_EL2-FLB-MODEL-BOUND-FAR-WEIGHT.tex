@@ -1,0 +1,29 @@
+\section*{PR\_ANALYSIS\_EL2-FLB-MODEL-BOUND-FAR-WEIGHT: far-end weighted multiplier}
+
+Source: J.~Pardon, arXiv:1309.2370v6, B.4 and C.4.1--C.4.2.
+
+\paragraph{Statement.}
+Let $m\ge4$, $\delta\ge0$, $0\le N\le R$, let $h$ be a Floer tail of class $(m,\delta)$ on
+$\{t>N\}$ whose values over $\{t>R,\ -1\le s\le 2\}$ lie in a fixed compact $K\subset W$, and let
+$\Phi$ be a smooth family of linear maps on $W$ with $\Phi(s,h(s,t))$ periodic in $s$.
+Then there is $C$ with $q=\Phi(s,h)\,g$ on $\{t>R\}$ a tail on $\{t>R+1\}$ and
+$\|q\|_{m,\delta,R+1}\le C\,\|g\|_{m,\delta,N}$ for every tail $g$.
+
+\paragraph{Proof.}
+Put $U_0=(-1,2)\times(0,3)$ and $V_0=(-\tfrac12,\tfrac32)\times(\tfrac12,\tfrac52)$ and move both by
+$R+j$ in the $t$ direction.
+(1) The weighted jets of $h$ give $\sum_i\|h_i(\cdot+(0,R+j))\|_{H^m(U_0)}$ bounded independently
+of $j$, so the local multiplier estimate (\texttt{linearMultiplier}) applies with one constant $C_0$.
+(2) Hence $\|q_r\|_{H^m(V_0+(0,R+j))}^2\le C_0^2\,a\,X_j$, where $X_j$ is the sum of the
+unweighted $L^2$ norms of the jets of $g$ on $U_0+(0,R+j)$.
+(3) The translates of $V_0$ by $(k,R+j)$ cover $\{t>R+\tfrac12\}$; periodicity of
+$\Phi(s,h)$ and of the zeroth jet of $g$ lets the local weak derivatives be glued to periodic weak
+derivatives $H$ on $\{t>R+\tfrac12\}$.
+(4) The unit band $\{R+1+j\le t<R+2+j\}$ lies in $V_0+(0,R+j)$. Comparing the weights on it with
+those on $U_0+(0,R+j)$ costs $e^{4\delta}$, and the bands $\{R+j\le t<R+j+3\}$ overlap at most
+three times. Summing in $j$ gives
+$\mathrm{pow}_{R+1}(H)\le D\,\mathrm{pow}_N(G)$ with $D$ independent of $g$ and of the chosen jet
+$G$; taking the infimum over $G$ gives the norm bound with $C=(D+1)^{1/2}$.
+
+\paragraph{Lean.}
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.FloerConnectionSection.Model.Bound.farWeightedMultiplier}.
