@@ -1,0 +1,21 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-ASM-PROPER}
+
+\textbf{Statement.} Let $F$ be a holomorphic family of stable curves of type $(g,n)$ and $b$ a point of
+the base. Given open neighbourhoods $W_\gamma$ of the graphs of the automorphisms $\gamma$ of $C_b$,
+there is a neighbourhood $V$ of $b$ such that the graph of every isomorphism $C_a\cong C_c$ with
+$a,c\in V$ lies in some $W_\gamma$. This is the properness part of Deligne--Mumford (1969), \S1,
+Theorem (1.11).
+
+\textbf{Proof.} Suppose not. There are $a_k,c_k\to b$ and isomorphisms $e_k$ whose graphs leave every
+$W_\gamma$. After a subsequence, $e_k$ and $e_k^{-1}$ converge at every smooth point of $C_b$ to
+smooth points (card \texttt{...-PROPER-NOCOLLAPSE}). The limits glue to an automorphism $\gamma$ of
+$C_b$ (card \texttt{...-PROPER-GLUE}). Points of the graphs outside $W_\gamma$ have a convergent
+subsequence by properness of the family, and the limit lies in the graph of $\gamma$, hence in
+$W_\gamma$. Contradiction. \qed
+
+\textbf{Lean.} \texttt{IsomProper/Basic.lean}, theorem \texttt{isom\_proper\_nodal}, obtained from
+\texttt{Assembly.isom\_proper\_of\_limit} and \texttt{NoCollapse.smooth\_points\_limit}.
+\end{document}
