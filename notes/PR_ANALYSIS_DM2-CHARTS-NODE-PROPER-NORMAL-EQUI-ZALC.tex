@@ -1,0 +1,48 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-PROPER-NORMAL-EQUI-ZALC}
+
+\paragraph{命题.}
+设 $M$ 是模型空间为有限维复线性空间 $E$ 的 Hausdorff 复流形，$K\subset M$ 紧，
+$f_k\colon B(0,4)\to K$ 全纯。若 $|x_k|\le 2$，$y_k-x_k\to 0$，
+$f_k(x_k)\to z$，$f_k(y_k)\to z'$ 且 $z\ne z'$，则有子列 $\varphi$、
+$w_k\to w_0$（$|w_0|\le 2$）、$\rho_k>0$（$\rho_k\to 0$）与非常值整映射
+$h\colon\mathbb C\to M$，使 $\zeta_k\to\zeta$ 蕴涵
+$f_{\varphi k}(w_k+\rho_k\zeta_k)\to h(\zeta)$。
+
+目标声明：\verb|verify_PR_ANALYSIS_DM2_CHARTS_NODE_PROPER_NORMAL_EQUI_ZALC|。
+实现：\verb|ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.|
+\verb|Charts.Node.IsomProper.Normal.Equicontinuity.Zalcman.zalcman_reparametrization|
+（文件 \verb|Zalcman/Basic.lean|）。
+
+这是 Zalcman--Brody 重参数化引理（R. Brody, \emph{Compact manifolds and
+hyperbolicity}, Trans.\ AMS 235 (1978), Lemma 2.1；L. Zalcman, Amer.\ Math.\
+Monthly 82 (1975)）。父卡用它处理 Deligne--Mumford 1969 §1 Thm.~(1.11) 所需的
+等度连续性。
+
+\paragraph{导数大小的度量.}（\verb|exists_cutoff|, \verb|exists_embedding|）
+不引入 $M$ 上的度量。对 $p\in K$ 取坐标卡 $e_p$ 与 $E$ 上的光滑截断函数，得到
+紧支撑在坐标域内的 $\beta_p$。取有限个 $p_i$ 使 $\{\beta_{p_i}>0\}$ 覆盖 $K$，令
+$F(q)=(\beta_i(q),\beta_i(q)e_i(q))_i$。则 $F$ 连续、在 $K$ 上单射，且对任意全纯
+$g\colon V\to M$，$F\circ g$ 是实 $C^1$ 的。不需要 $F$ 是浸入。
+
+\paragraph{Brody 取点.}
+记 $g_k=F\circ f_k$，$\sigma_k=\|D g_k\|$，$\delta_k=|y_k-x_k|>0$（丢掉有限项），
+$r_k=\sqrt{\delta_k}$。取 $w_k$ 使 $(r_k-|w-x_k|)\sigma_k(w)$ 在闭圆盘
+$\bar D(x_k,r_k)$ 上最大，最大值 $M_k$。$F(z)\ne F(z')$ 与线段上的中值不等式给出
+$M_k>c/(2r_k)\to\infty$。取 $\rho_k=1/\sigma_k(w_k)$，则 $\rho_k\le 2\delta_k/c\to0$；
+当 $2R\le M_k$ 时，$\zeta\mapsto g_k(w_k+\rho_k\zeta)$ 在 $|\zeta|\le R$ 上是
+$2$-Lipschitz 的，且在 $0$ 处导数范数为 $1$。半径取 $\sqrt{\delta_k}$ 保证
+$w_k-x_k\to0$，故极限点仍满足 $|w_0|\le2$。
+
+\paragraph{取极限.}
+在 $\mathbb C$ 的可数稠密集上的取值属于紧积 $F(K)^{\mathbb N}$，与 $x_k$ 一起取
+收敛子列；一致 Lipschitz 性给出处处收敛到 $2$-Lipschitz 映射 $H$，取值于 $F(K)$。
+由 $K$ 紧且 $F|_K$ 单射，$H=F\circ h$，并且
+$f_{\varphi k}(w_k+\rho_k\zeta')$ 关于 $(k,\zeta')$ 联合收敛到 $h(\zeta)$，$h$ 连续。
+
+\paragraph{全纯性与非常值.}
+在 $h(\zeta_0)$ 的坐标卡 $e$ 中，紧性给出一个圆盘，其上 $e\circ f_{\varphi k}(w_k+\rho_k\cdot)$
+对大 $k$ 有定义、全纯且局部一致收敛到 $e\circ h$，故 $h$ 全纯，导数也收敛。
+在 $\zeta_0=0$ 处把 $F\circ f_{\varphi k}(w_k+\rho_k\cdot)$ 写成
+$(F\circ e^{-1})\circ(e\circ f_{\varphi k}(w_k+\rho_k\cdot))$：左端导数范数恒为 $1$，
+右端不超过 $C\,|(e\circ f_{\varphi k}(w_k+\rho_k\cdot))'(0)|$。若 $h$ 常值，后者趋于
+$0$，矛盾。
