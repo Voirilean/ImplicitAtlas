@@ -1,0 +1,105 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Fix of the ordinary/weighted vertical comparison (B.5.7)--(B.5.8):\\
+shared punctured core and smooth disc operators}
+\author{Card \texttt{FIX\_ELL\_CYL\_WEIGHTED\_INCLUSION} (maintenance, project \texttt{implicit-atlas})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{References}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6: (B.5.7)--(B.5.8) pp.~145--146, B.4 pp.~142--143,
+C.4 p.~174; R.~B.~Lockhart--R.~C.~McOwen [LM85] for the weighted cylindrical rows. The companion
+card \texttt{FIX\_ELL\_CYL\_PUNCTURED\_CORE} repaired the punctured-core contract of
+\texttt{Specs/Full/EL/CylindricalElliptic.lean}; this card aligns the ordinary row with it.
+
+\section*{Files}
+\begin{itemize}
+\item \texttt{src/ImplicitAtlas/Specs/Full/EL/WeightedInclusion.lean}:
+  \texttt{ordinarySrcSections}, \texttt{ordinaryTgtSections}, \texttt{ordinarySrcNorm},
+  \texttt{ordinaryTgtNorm} now use the punctured core
+  (\texttt{D.IsPuncturedSobolevSection}, \texttt{D.puncturedSobolevNorm}); new
+  \texttt{cylinderJet}, \texttt{CylindricalEnd.HasBubbleDiscOperator}, \texttt{IsOrdinaryDiscImage};
+  \texttt{ComparisonRealization} carries \texttt{discOp}, \texttt{discOp\_extension},
+  \texttt{realizesOrdDisc}; \texttt{WeightedInclusionStatement} takes the existence of disc operators
+  as its only additional input. All former fields and conclusions are kept.
+\item \texttt{src/ImplicitAtlas/Impl/Full/EL/CylindricalElliptic/OrdinaryComparisonRegression.lean}
+  (new): machine regressions listed below.
+\end{itemize}
+
+\section*{Defect 1: the ordinary core kept the removed cap}
+Let $D$ be admissible and $e$ a bubble end. The ordinary tuple is $u=(u^1,(u^2_e))$ with $u^1$ a
+section on the closed compactification $D.S$ and $u^2_e$ a function on the disc $D^2$. The inclusion
+\texttt{incSrcRep} passes $u^1$ to the weighted tuple unchanged. After the punctured-core repair
+the weighted norm is $\|s^1\|_{W^{k,2}(\Sigma_{\rm core})}$, the norm on
+$\Sigma_{\rm core}=D.Surf\setminus\bigcup_e K_e$. A smooth section $u^1$ supported in the excised
+cap $K_e$ with $u^2_e=0$ satisfies all compatibility conditions on the collar and represents the
+zero weighted class, while its ordinary norm (formerly the closed-surface norm) is positive. Hence
+\texttt{incS\_injective} could not hold: the former statement was false. Both models now share the
+punctured core (Pardon B.5.2: the two rows are operators on one punctured surface with two
+different completions of the bubble ends), and the zero-cap class is the zero class in both
+norms (\texttt{ordinarySrcNorm\_eq\_zero\_of\_capOnly}).
+
+\section*{Defect 2: the ordinary bubble operator must extend across the centre}
+\textbf{Mathematical evidence (not machine-checked).} Let $e$ be a bubble end and $u\equiv u_0$
+a constant source near the puncture. With the old definition the ordinary equation on $e$ was
+the cylinder equation of the included representative,
+$e.op\,(u\circ\mathrm{bp})=\mathrm{bubbleTargetPull}\,a$ on the strip, where
+$\mathrm{bp}(s,t)=r e^{i\theta}$, $r=e^{-s}$. The form pullback divides by the differential of
+$\mathrm{bp}$, whose size is $r$, so the disc target coefficient satisfies
+$a=\tfrac1r R(\theta)^{-1} B_{\rm cyl}(s)\,u_0$. The admissibility of $e$ only requires
+$B_{\rm cyl}=O(e^{-\mu s})$ for some $\mu>\delta_b$, e.g. $B_{\rm cyl}=e^{-\mu s}I$ with
+$\delta_b<\mu<1$; then $|a|\asymp r^{\mu-1}$, which is not in $W^{k-1,2}(D^2)$ for $k\ge 6$
+($\int r^{2(\mu-1-j)+1}dr=\infty$ for $j\ge1$). Since $u\mapsto a$ is forced by the weak equation
+and the ordinary operator must be bounded into the ordinary target, no
+\texttt{ComparisonRealization} existed: the old statement was false. Pardon's ordinary model is
+the disc model of the compact normalization, whose operator is smooth across the centre
+(B.4, C.4); the cylinder operator is its pullback in the coordinate $z=e^{-(s+2\pi it)}$.
+
+\textbf{Repair.} \texttt{CylindricalEnd.HasBubbleDiscOperator e discOp} asks for a
+\texttt{ChartFirstOrder} $\iota$-operator on the full disc, smooth and elliptic on
+\texttt{bubbleDisc}, whose pullback along \texttt{bubbleParam} is the end operator:
+for all $y$ in the strip and all jets $(v,dv)$,
+\[
+  e.op.\mathrm{onJet}\,y\,v\,(\mathrm{cylinderJet}\,e\,y\,dv)
+  \;=\;\mathrm{bubbleTargetPull}\,e\,J\,\bigl(z\mapsto discOp.\mathrm{onJet}\,z\,v\,dv\bigr)(y),
+\]
+the chain rule jet $\mathrm{cylinderJet}\,e\,y\,dv=(\partial_j\mathrm{bp}\,y)\,dv$. This is a
+geometric identity on jets, not a regularity, boundedness or realization statement. The
+ordinary weak equation of the bottom row of (B.5.8) is the disc equation
+(\texttt{IsOrdinaryDiscImage}); the former \texttt{IsOrdinaryWeakImage} (the top row read through
+the vertical maps) is kept as the pulled-back form, which the disc equation implies by the
+identity above. The existence of such disc operators is an input of
+\texttt{WeightedInclusionStatement} only; nothing is added to the cylindrical Fredholm statement
+or to the main ends. For the pullback identity to be satisfiable the end operator must be the
+pullback of a smooth disc operator (its zero-order term then decays like $e^{-s}$, which is why
+$\delta_b<1$ is needed); data such as $B_{\rm cyl}=e^{-\mu s}I$, $\mu<1$, are excluded.
+
+\section*{Machine regressions (\texttt{OrdinaryComparisonRegression.lean})}
+\begin{enumerate}
+\item \emph{Shared punctured core}: \texttt{incSrcRep\_core}, \texttt{incTgtRep\_core} (identity on
+  the core), \texttt{mem\_ordinarySrcSections\_puncturedCore},
+  \texttt{mem\_ordinaryTgtSections\_puncturedCore}, \texttt{incSrc\_collar\_iff},
+  \texttt{incTgt\_collar\_iff} (the collar compatibility of the included representatives is the
+  ordinary one), \texttt{IsOrdinaryWeakImage.core}.
+\item \emph{Zero-cap exclusion}: \texttt{chartWeakDerivWord\_zero},
+  \texttt{chartSobolevNorm\_eq\_zero\_of\_ae\_zero}, \texttt{endSobolevNorm\_zero},
+  \texttt{puncturedSobolevNorm\_eq\_zero\_of\_ae\_zero} and the corollary
+  \texttt{ordinarySrcNorm\_eq\_zero\_of\_capOnly}.
+\item \emph{Smooth disc operator}: \texttt{hasFDerivAt\_bubbleParam} computes the differential of
+  $z=e^{-\varepsilon((s-N)+2\pi it)}$; \texttt{torusBubbleEnd\_hasBubbleDiscOperator} proves that
+  the constant Cauchy--Riemann operator $\tfrac12(\partial_x+J\partial_y)$
+  (\texttt{coreDbar}) is a smooth disc operator for the explicit torus bubble end with end
+  operator $\tfrac12(\partial_s+(2\pi)^{-1}J\partial_t)$ of \texttt{PuncturedCoreRegression.lean}.
+\end{enumerate}
+The analysis of Defect~2 (size $r^{\mu-1}$, non-membership in $W^{k-1,2}$) is recorded here as
+mathematical evidence and is not a machine-checked statement.
+
+\section*{Scope}
+The statements \texttt{WeightedInclusionStatement}, \texttt{LinearizedPerturbationAnalysis},
+\texttt{EllipticFredholmComparison} remain to be proved. No downstream file was changed; the field
+names of \texttt{ComparisonRealization} used by \texttt{LinearizedPerturbation},
+\texttt{WeightedInclusion/Compatibility} and \texttt{EllipticFredholm/RowComparison} are
+unchanged.
+\end{document}

@@ -2,7 +2,14 @@ import ImplicitAtlas.Specs.Full.EL.CylindricalElliptic
 import ImplicitAtlas.Specs.Full.EL.NormalizedElliptic
 
 /-! Vertical arrows in Pardon (B.5.7)–(B.5.8), with the main ends of C.4 retained.
-The existence and analytic estimates are statements. -/
+The existence and analytic estimates are statements.
+
+Both models share the **same punctured core** `D.coreSurf` (Pardon B.5.2, C.4): the ordinary
+core carriers and norms are the punctured ones of `CylindricalEllipticData`, the bubble ends of
+the ordinary model are filled back by the actual disc `bubbleDisc`, and the main ends stay
+weighted cylinders in both rows.  The ordinary bubble operator is a smooth elliptic operator on
+the full disc extending the end operator across the centre (`CylindricalEnd.HasBubbleDiscOperator`),
+an input of `WeightedInclusionStatement` only. -/
 noncomputable section
 namespace ImplicitAtlas.Full.EL
 open MeasureTheory
@@ -97,10 +104,35 @@ def incTgtRep (η : OrdinaryTuple D) : TgtTuple D :=
     | .bubble J _ => bubbleTargetPull (D.endData e).direction (D.endData e).start J (η.2 e)
     | .main _ => η.2 e)
 
+/-- The cylinder-coordinate jet of `u ∘ bubbleParam`: the derivative in the direction
+`planeDir j` is `∑ i (∂_j bubbleParam)_i • ∂_i u` (chain rule). -/
+def cylinderJet {Surf A : Type} {S : ChartSystem Surf A} (e : CylindricalEnd ι S)
+    (y : PlaneCoord) (dv : Fin 2 → ι → ℝ) : Fin 2 → ι → ℝ :=
+  fun j => ∑ i, (fderiv ℝ (bubbleParam e.direction e.start) y (planeDir j)) i • dv i
+
+/-- `discOp` is the **ordinary disc operator of the bubble end `e`** (Pardon (B.5.8), B.4, C.4):
+a smooth elliptic first order operator on the *full* disc `bubbleDisc` (across the centre) whose
+pullback along the holomorphic parameter `bubbleParam` is the end operator `e.op`, with the target
+read through `bubbleTargetPull`.  This is the geometric identity on jets, not a regularity or
+boundedness statement.  On a main end no disc operator is required. -/
+def CylindricalEnd.HasBubbleDiscOperator {Surf A : Type} {S : ChartSystem Surf A}
+    (e : CylindricalEnd ι S) (discOp : ChartFirstOrder ι) : Prop :=
+  match e.spectral with
+  | .bubble J _ =>
+      discOp.SmoothEllipticOn bubbleDisc ∧
+      ∀ y ∈ e.region.strip, ∀ (v : ι → ℝ) (dv : Fin 2 → ι → ℝ),
+        e.op.onJet y v (cylinderJet e y dv) =
+          bubbleTargetPull e.direction e.start J
+            (fun _ => discOp.onJet (bubbleParam e.direction e.start y) v dv) y
+  | .main _ => True
+
 variable (k : ℕ) (δb δm : ℝ)
 
+/-- The ordinary source: the **punctured** core `W^{k,2}` section (the same core as the weighted
+source), the disc `W^{k,2}` functions on bubble ends, the weighted remainders on main ends, and
+the collar compatibility with the ordinary expression. -/
 def ordinarySrcSections : Set (OrdinaryTuple D) :=
-  {u | IsSobolevSection D.S D.src k 2 u.1 ∧
+  {u | D.IsPuncturedSobolevSection D.src k 2 u.1 ∧
     (∀ e, match ordinaryEndModel D δb δm e with
       | none => IsChartSobolevVec bubbleDisc k 2 (u.2 e) ∧ ContinuousOn (u.2 e) bubbleDisc
       | some _ => IsEndSobolevVec (D.endData e).region k (u.2 e)) ∧
@@ -109,12 +141,12 @@ def ordinarySrcSections : Set (OrdinaryTuple D) :=
         ((D.endData e).srcFrame y).mulVec (ordinarySrcExpr D δb δm u e y)}
 
 def ordinarySrcNorm (u : OrdinaryTuple D) : ℝ :=
-  sobolevNorm D.S k 2 u.1 + ∑ e, match ordinaryEndModel D δb δm e with
+  D.puncturedSobolevNorm k 2 u.1 + ∑ e, match ordinaryEndModel D δb δm e with
     | none => chartSobolevNormVec bubbleDisc k 2 (u.2 e)
     | some _ => endSobolevNormVec (D.endData e).region k (u.2 e)
 
 def ordinaryTgtSections : Set (OrdinaryTuple D) :=
-  {η | IsSobolevSection D.S D.tgt (k - 1) 2 η.1 ∧
+  {η | D.IsPuncturedSobolevSection D.tgt (k - 1) 2 η.1 ∧
     (∀ e, match ordinaryEndModel D δb δm e with
       | none => IsChartSobolevVec bubbleDisc (k - 1) 2 (η.2 e)
       | some δ => IsEndSobolevVec (D.endData e).region (k - 1)
@@ -124,26 +156,33 @@ def ordinaryTgtSections : Set (OrdinaryTuple D) :=
         ((D.endData e).tgtFrame y).mulVec ((incTgtRep D η).2 e y)}
 
 def ordinaryTgtNorm (η : OrdinaryTuple D) : ℝ :=
-  sobolevNorm D.S (k - 1) 2 η.1 + ∑ e, match ordinaryEndModel D δb δm e with
+  D.puncturedSobolevNorm (k - 1) 2 η.1 + ∑ e, match ordinaryEndModel D δb δm e with
     | none => chartSobolevNormVec bubbleDisc (k - 1) 2 (η.2 e)
     | some δ => endSobolevNormVec (D.endData e).region (k - 1)
         (fun y => Real.exp (δ * (D.endData e).region.distance y) • η.2 e y)
 
-/-- The ordinary weak equation is the weak equation `D s = η` of the cylindrical
-model (Pardon (B.5.7), top row) read through the actual representative-level
-vertical maps `incSrcRep`, `incTgtRep`: by the commutativity of (B.5.7) the
-bottom-row equation on `u`, `η` is the top-row equation on the included
-representatives, so the two weak equations coincide by construction. Unfolding
-through `srcEndExpr_incSrcRep` recovers the former explicit formula on the core
-charts and the punctured discs in cylinder coordinates
-(`ordinaryWeakImage_iff_explicit` in `Impl/Full/EL/WeightedInclusion/Compatibility.lean`).
-Regularity across the puncture is imposed on both representatives by the
-ordinary carriers. -/
+/-- The **pulled-back** form of the ordinary weak equation: the weak equation `D s = η` of the
+cylindrical model (Pardon (B.5.7), top row) read through the actual representative-level vertical
+maps `incSrcRep`, `incTgtRep`.  Both models share the punctured core, so the core part is the
+ordinary core equation; on the bubble ends it is the cylinder equation of the included
+representatives on the strips, which the ordinary disc equation `IsOrdinaryDiscImage` implies by
+the pullback identity of `HasBubbleDiscOperator`. Unfolding through `srcEndExpr_incSrcRep`
+recovers the former explicit formula on the core charts and the punctured discs in cylinder
+coordinates (`ordinaryWeakImage_iff_explicit` in `Impl/Full/EL/WeightedInclusion/Compatibility.lean`). -/
 def IsOrdinaryWeakImage (u η : OrdinaryTuple D) : Prop :=
   IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η)
 
-/-- A realization of the two rows and their actual vertical inclusions.
-Neither Fredholmness nor lifting is a field of this structure. -/
+/-- The **ordinary disc equation** (Pardon (B.5.8), bottom row, B.4): on every bubble end the
+smooth disc operator `discOp e` extended across the centre acts on the disc functions of the
+ordinary tuple, weakly on the full disc `bubbleDisc`; main ends carry no disc equation (their
+equation is the weighted cylinder equation of `IsOrdinaryWeakImage`). -/
+def IsOrdinaryDiscImage (discOp : D.E → ChartFirstOrder ι) (u η : OrdinaryTuple D) : Prop :=
+  ∀ e, match (D.endData e).spectral with
+    | .bubble _ _ => (discOp e).WeakEquation bubbleDisc (u.2 e) (η.2 e)
+    | .main _ => True
+
+/-- A realization of the two rows and their actual vertical inclusions, with the ordinary disc
+operators of the bubble ends. Neither Fredholmness nor lifting is a field of this structure. -/
 structure ComparisonRealization : Type 1 where
   (XsOrd XtOrd XsW XtW : Type)
   [groupSOrd : NormedAddCommGroup XsOrd]
@@ -168,9 +207,18 @@ structure ComparisonRealization : Type 1 where
     (ordinaryTgtSections D k δb δm) (ordinaryTgtNorm D k δb δm)
   classSW : IsClassRealization XsW relSW (srcSections D k δb δm) (srcNorm D k)
   classTW : IsClassRealization XtW relTW (tgtSections D k δb δm) (tgtNorm D k δb δm)
+  /-- The ordinary disc operators of the bubble ends, smooth and elliptic on the full disc and
+  extending the end operators (B.5.8). -/
+  discOp : D.E → ChartFirstOrder ι
+  discOp_extension : ∀ e, (D.endData e).HasBubbleDiscOperator (discOp e)
   opOrd : XsOrd →L[ℝ] XtOrd
   opW : XsW →L[ℝ] XtW
+  /-- The ordinary operator realizes the pulled-back ordinary equation of the included
+  representatives (the top row read through the vertical maps). -/
   realizesOrd : ∀ x u η, relSOrd x u → relTOrd (opOrd x) η → IsOrdinaryWeakImage D δb δm u η
+  /-- The ordinary operator realizes the ordinary disc equation of the bottom row of (B.5.8). -/
+  realizesOrdDisc : ∀ x u η, relSOrd x u → relTOrd (opOrd x) η →
+    IsOrdinaryDiscImage D discOp u η
   realizesW : ∀ x u η, relSW x u → relTW (opW x) η → IsWeakImage D δb δm u η
   incS : XsOrd →L[ℝ] XsW
   incT : XtOrd →L[ℝ] XtW
@@ -186,11 +234,15 @@ attribute [instance] groupSOrd spaceSOrd completeSOrd groupTOrd spaceTOrd comple
   groupSW spaceSW completeSW groupTW spaceTW completeTW
 end ComparisonRealization
 
-/-- Existence problem for the vertical maps only, with the admissibility
-requirements of the cylindrical model. -/
+/-- Existence problem for the vertical maps only, with the admissibility requirements of the
+cylindrical model and, as the sole additional geometric input, a smooth disc operator on every
+bubble end extending the end operator across the centre (Pardon (B.5.8), B.4, C.4).  Nothing is
+added to the cylindrical Fredholm statement or to the main ends. -/
 def WeightedInclusionStatement : Prop :=
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (D : CylindricalEllipticData ι) (k : ℕ)
-    (δb δm : ℝ), D.Admissible k δb δm → Nonempty (ComparisonRealization D k δb δm)
+    (δb δm : ℝ), D.Admissible k δb δm →
+    (∀ e : D.E, ∃ discOp : ChartFirstOrder ι, (D.endData e).HasBubbleDiscOperator discOp) →
+    Nonempty (ComparisonRealization D k δb δm)
 
 end ImplicitAtlas.Full.EL
 end
