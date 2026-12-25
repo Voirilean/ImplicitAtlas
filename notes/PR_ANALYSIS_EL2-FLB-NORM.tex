@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{PR\_ANALYSIS\_EL2-FLB-NORM}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+Every Floer operator datum admits a \texttt{FloerNormChoice}, and \texttt{FloerTransitionLaw}
+holds. Declarations in \texttt{FloerConnectionSection.Norm}: \texttt{floerNormChoice\_nonempty},
+\texttt{floerTransitionLaw}, \texttt{floerNormTransition}
+(target \texttt{verify\_PR\_ANALYSIS\_EL2\_FLB\_NORM}). Reference: Pardon, arXiv:1309.2370, C.4.
+
+\section*{Proof}
+\paragraph{Choice.} Each orbit has a smooth tube (\texttt{floerTubeAnalysis}), and the end of the
+cylinder lies in it beyond every large cut (\texttt{eventually\_inTube}); take one cut $N\ge0$ for
+both ends. The set $\{0\le t\le1,\ |s|\le N\}$ is compact and the lifted map is continuous, so
+finitely many open balls, each with closure mapped into the chart at the image of its centre,
+cover it. The frames come from finite dimensionality of the model space. The construction uses
+only the raw cylinder input; the Sobolev condition is not needed.
+
+\paragraph{Transition law.} The model is boundaryless in charts, and at a point $z$ the
+derivative of the extended chart at $b$ is the tangent coordinate change from $z$ to $b$. The
+transition rule is the cocycle identity \texttt{tangentCoordChange\_comp} for $z,b,b'$.
+\end{document}
