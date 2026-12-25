@@ -595,6 +595,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_CRIT"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_INVAR"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_LES"] },
+    { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TOTAL-DESC-ASSEMBLE"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TOTAL-DESC-CLOSED"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TOTAL-DESC-FILT"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TOTAL-DESC-SHIFT"] },
