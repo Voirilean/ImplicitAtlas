@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PRATLAS-ORI-GLUE: the glued orientation sheaf}
+
+Source: Pardon, Def.\ 4.1.3 and Appendix A.1, A.6.
+
+Let $F$ be an orientation fibre datum on the actual base fibres. The sheaf
+$\mathfrak o$ is the one of compatible local families of chart sections
+(\texttt{Sheaf.gluedSystem}): it satisfies the open sheaf condition and is locally
+isomorphic to the constant sheaf $R$. Its stalk at $x$ is identified with the fibre
+$F_x$ by $j_x$ (\texttt{Stalk.gluedStalk}), and on the germ of a section the map
+$e_{I,x,y}=F.\mathrm{identify}\circ j_x$ reads the $I$-chart component.
+
+\paragraph{Both directions of the identification.} For an open $S$ of the regular zero set:
+\begin{itemize}
+\item a pulled-back local section of $\mathfrak o$ is carried by $e$ to a section which is
+locally represented by relief cycles (\texttt{Forward.gluedForward});
+\item a section locally represented by relief cycles is carried by $e^{-1}$ to a pulled-back
+local section of $\mathfrak o$ (\texttt{Backward.gluedBackward}), using a local free frame of
+$\mathfrak o$ and of the chart local system.
+\end{itemize}
+Together these give \texttt{SheafIdentification}, hence \texttt{F.Glued}
+(\texttt{allOrientationGlue}). The hypotheses are exactly those of the card statement; no
+sheaf identification is assumed.
+\end{document}
