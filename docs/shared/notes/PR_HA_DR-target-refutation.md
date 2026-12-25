@@ -48,3 +48,22 @@ compact Hausdorff space.”；A.6.1 只放宽第二可数与仿紧性。同文�
 * `src/Targets/PR_HA_DR.lean`（及仍锁定的相关 HA06/A.8.1 targets）同步补假设。
 
 （`PROOF` 卡无法修改 `Targets/` 与 `Specs/`，故本卡以 `INVALID_STATEMENT` 结束。）
+
+
+## 第三轮复核（session `aa3499d8-e681-4321-a026-2a35b784dc4d`, 2026-12-25 14:57 UTC）
+
+* 锁定目标 `src/Targets/PR_HA_DR.lean` sha256 `9857bf4e…` 未变；相关 Specs 未变：
+  `PureDiagramGluing.lean` sha256 `b110506a…`、
+  `IntervalTotalization.lean` sha256 `5513e213…`、
+  `RelativeDuality.lean` sha256 `1da6d953…`、
+  `HomotopyDescent.lean` sha256 `783f1b27…`。
+* 重新把 `docs/shared/notes/PR_HA_DR-refutation/RefutePRHADR.lean` 上传为本会话
+  `scratch/RefutePRHADR.lean`（末尾加 `#print axioms`），LEAN 作业
+  `8f041220-ab5a-442f-b145-320bea3b0ac4` **PASSED**：
+  `'PRHADRRefute.not_hocolim' depends on axioms: [propext, Classical.choice, Quot.sound]`，
+  `'PRHADRRefute.not_verify_pr_ha_dr' depends on axioms: [propext, Classical.choice, Quot.sound]`。
+* 结论不变：`HA.HomologicalAlgebra` 的 A.8.1 合取项（R = ℤ, X = ℚ, S = Fin 0）与 A.6
+  `ReliefDuality`（缺 `[T2Space M]`，双原点直线反例）为假，故锁定目标为假。本卡以
+  `INVALID_STATEMENT` 第三次上报；修复仍需管理员 MAINTENANCE 卡：READY 的
+  `FIX_HA_HOCOLIM_LOCALLY_COMPACT` 只覆盖 A.8.1，A.6 还需另一张维护卡，并同步更新
+  `PureDiagramGluing.lean` 与 `src/Targets/PR_HA_DR.lean` 的合取项。
