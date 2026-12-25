@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable,array}
+\usepackage[colorlinks=true,linkcolor=blue!60!black]{hyperref}
+
+\newtheorem{prop}{Proposition}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Tmodel}{\mathrm{TotalModel}}
+\newcommand{\Bmodel}{\mathrm{BaseModel}}
+
+\title{Matched node charts at all nodes of a central fibre\\[3pt]
+\large Card \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-NODE}}
+\author{Voirilean worker \texttt{card-dm2univexistnode}, session \texttt{03b45e5f}}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section*{0. Declarations and files}
+
+\begin{itemize}
+\item \textbf{Locked target.}
+\texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-NODE.lean}. The target file writes out the
+full statement of the theorem and then defines the verification name by
+\begin{quote}\small
+\verb|theorem verify_pr_analysis_dm2_charts_node_univ_exist_node : <statement> :=|
+\verb|  ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.Universality.Existence.exists_node_charts|
+\end{quote}
+so the card is the \emph{single sink} of the DAG split off from the parent card
+\texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST} (node part): it only re-exports the implementation
+theorem, whose statement must therefore be literally the statement of the target.
+\item \textbf{Implementation.}
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Node/Universality/Existence/NodeCharts/Basic.lean}
+(103 lines), namespace
+\verb|ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.Universality.Existence|,
+declaring \verb|exists_node_charts| at line 20. The statement was compared with the target statement by a
+whitespace-normalised string comparison (3420 characters, no difference). The file was produced by the
+completed assembly card \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-NODE-ASM}, whose locked target
+\verb|verify_pr_analysis_dm2_charts_node_univ_exist_node_asm := exists_node_charts| carries the identical
+statement; the present card re-verifies the same assembly and supplies the card notes.
+\item \textbf{Dependencies (both \textsc{completed}).}
+\texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-PROPER-COORD}: holomorphic normal form $X\cdot Y=\tau(s)$ at a single node
+(\verb|exists_node_coordinates|); \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-NODE-ASM}: the assembly of
+\texttt{\ldots-NODE-ENUM} (\verb|node_enumeration|), \texttt{\ldots-NODE-MATCHING}
+(\verb|exists_matched_local_node|) and \texttt{\ldots-NODE-FINITE} (\verb|finite_matched_node_charts|).
+\item \textbf{Imports of the implementation file.} Only the three sibling modules
+\verb|NodeCharts.Enumeration.Basic|, \verb|NodeCharts.Finite.Basic|, \verb|NodeCharts.Matching.Basic|;
+they in turn import \verb|NodeCharts.Raw.Basic|, \verb|Impl.Full.DM.StableComponents.Basic|, the Specs
+\verb|ImplicitAtlas.Specs.Full.DM.CurveFamilyData| / \verb|.ForgetStabilize| and \verb|Mathlib|.
+No \verb|import Targets|, no \verb|sorry|/\verb|admit|/\verb|axiom|/\verb|native_decide|/\verb|implemented_by|/\verb|unsafe|.
+\end{itemize}
+
+\section*{1. Statement}
+
+Let $g,n\in\N$ with $(g,n)$ in the stable range, $F=(F.B,F.T,\pi_F,\ldots)$ a family of stable $n$-marked
+genus-$g$ curves (a \verb|CurveFamilyData g n|) with base point $b\in F.B$, and suppose the central fibre
+$X_0=(F.\mathrm{obj}\,b).\mathrm{val}$ has at least one node. Let $Q$ be a second such family, $c\in Q.B$, and
+let $e:X_0\to (Q.\mathrm{obj}\,c).\mathrm{val}$ be an isomorphism of marked nodal curves
+(\verb|MarkedCurve.Iso|). Then there exist
+\begin{itemize}
+\item a number $\delta\in\N$ and a map $q:\mathrm{Fin}\,\delta\to X_0.C$;
+\item open sets $V_n\subseteq F.B$ and $V_n'\subseteq Q.B$, a real number $r>0$ (called \verb|δr|);
+\item for every $j<\delta$: open sets $O_j\subseteq F.T$, $O_j'\subseteq Q.T$, functions
+$X_j,Y_j:F.T\to\C$, $X_j',Y_j':Q.T\to\C$, $\tau_j:F.B\to\C$, $\tau_j':Q.B\to\C$ and a section
+$Z_j:F.B\times\C\times\C\to F.T$,
+\end{itemize}
+such that
+\begin{description}
+\item[(A) enumeration] $q$ is injective, $q(j)$ is a node for all $j$, every node of $X_0$ is some $q(j)$, and
+$\delta\le 3g+n-3$;
+\item[(B) $F$-side charts] $V_n$ is open with $b\in V_n$; each $O_j$ is open and contains the node point
+$(F.\mathrm{realise}\,b\,(q\,j)).\mathrm{val}$; $X_j,Y_j$ are holomorphic ($\C$-smooth of order $\omega$ with respect
+to $\mathcal I(\C,\Tmodel\,g\,n)$) on $O_j$, $\tau_j$ is holomorphic on $V_n$; the three functions vanish at the
+node point / at $b$; $\pi_F(O_j)\subseteq V_n$; $|X_j|,|Y_j|<r$ on $O_j$;
+$X_j\cdot Y_j=\tau_j\circ\pi_F$ on $O_j$; on each fibre $\pi_F^{-1}(a)\cap O_j$ the map $z\mapsto(X_j(z),Y_j(z))$ is
+injective; for $z\in O_j$ one has $z\notin\mathrm{smoothLocus}\iff X_j(z)=Y_j(z)=0$; every $(x,y)$ with
+$|x|,|y|<r$ and $xy=\tau_j(a)$, $a\in V_n$, is attained by some $z\in O_j$ with $\pi_F(z)=a$, and the section
+$Z_j$ picks such a $z$; $Z_j$ is holomorphic on $\{(a,x,y):a\in V_n,\ |x|,|y|<r,\ xy=\tau_j(a)\}$;
+for $j\ne j'$ the fibre parts of $O_j$ and $O_{j'}$ are disjoint;
+\item[(C) $Q$-side charts] the exact mirror image of (B) with $(Q,c,\pi_Q,X_j',Y_j',\tau_j',O_j',V_n')$;
+\item[(D) matching] for every $x\in X_0.C$: $(F.\mathrm{realise}\,b\,x).\mathrm{val}\in O_j\iff
+(Q.\mathrm{realise}\,c\,(e.\mathrm{hom}\,x)).\mathrm{val}\in O_j'$, and on $O_j$ the two systems of coordinates agree:
+$X_j=X_j'$, $Y_j=Y_j'$ along $e$;
+\item[(E) covering] every non-smooth point of the central fibre lies in some $O_j$;
+\item[(F) marks] all marked sections avoid all node domains: $F.F.\mathrm{mark}\,k\,b\notin O_j$ and
+$Q.F.\mathrm{mark}\,k\,c\notin O_j'$ for all $j,k$.
+\end{description}
+
+\section*{2. Literature}
+
+\begin{itemize}
+\item P.~Deligne, D.~Mumford, \emph{The irreducibility of the space of curves of given genus},
+Publ.\ IH\'ES \textbf{36} (1969), \S1, Prop.~(1.5): \'etale locally around a node, a family of stable curves is
+$xy=t$; analytically this is the plumbing normal form $X\cdot Y=\tau$ with holomorphic $X,Y,\tau$ used in (B),(C).
+Local copy: \texttt{docs/shared/papers/Deligne-Mumford-1969-IrreducibilityCurves.pdf}.
+\item A.~Gupta, arXiv:1311.4933, \S2: the plumbing construction $xy=t$ and the local analytic structure of a
+nodal family (standard plumbing set $\{xy=\tau_j(a),\ |x|,|y|<r\}$ in (B),(C)).
+\item E.~Arbarello, M.~Cornalba, P.~Griffiths, \emph{Geometry of Algebraic Curves II}, Chapter XI: nodal curves,
+their normalisation, arithmetic genus and the deformation theory of nodes (used for the bound $\delta\le 3g+n-3$).
+\end{itemize}
+
+\section*{3. Assembly chain and proof}
+
+The proof is a three-step composition of the completed lemmas; the Lean body is
+\begin{verbatim}
+  intro g n hg F b hne Q c e
+  obtain ⟨δ, q, hinj, hmem, hsurj, hδ, hiff⟩ := node_enumeration g n hg F b hne
+  obtain ⟨Vn, Vn', δr, O, O', X, Y, X', Y', τ, τ', Z, h⟩ :=
+    finite_matched_node_charts g n hg F b Q c e δ q hinj hmem hsurj hδ hiff
+      (fun j W W' hW hW' hq hq' =>
+        exists_matched_local_node g n hg F b Q c e (q j) (hmem j) W W' hW hW' hq hq')
+  exact ⟨δ, q, Vn, Vn', δr, O, O', X, Y, X', Y', τ, τ', Z, h⟩
+\end{verbatim}
+The DAG of the card is therefore
+\[
+\begin{array}{c}
+\texttt{exists\_node\_coordinates}\ (\texttt{PROPER-COORD})\\[-2pt]
+\downarrow\\
+\texttt{exists\_local\_node\_chart}\ (\texttt{NodeCharts/Raw})\\[-2pt]
+\downarrow\qquad\qquad
+\texttt{node\_enumeration}\ (\texttt{NodeCharts/Enumeration})\\[-2pt]
+\texttt{exists\_matched\_local\_node}\ (\texttt{NodeCharts/Matching})\\[-2pt]
+\downarrow\\
+\texttt{finite\_matched\_node\_charts}\ (\texttt{NodeCharts/Finite})\\[-2pt]
+\downarrow\\
+\boxed{\texttt{exists\_node\_charts}}\ (\texttt{NodeCharts/Basic},\ \text{this card})
+\end{array}
+\]
+and the three steps are as follows.
+
+\paragraph{Step 1: enumeration (\texttt{node\_enumeration}, \texttt{Enumeration/Basic.lean:212}).}
+The node set of $X_0$ is finite (\verb|NodalCurve.nodes_finite|), so it admits an embedding
+$q:\mathrm{Fin}\,\delta\to X_0.C$ with range the node set (\verb|Set.Finite.fin_embedding|). The fifth conjunct of
+(A) is \verb|ncard_nodes_le| (\texttt{Enumeration/Basic.lean:142}), which uses the stability
+$\mathrm{IsStable}(\mathrm{markedRelation}\,g\,n)\,X_0$ coming from \verb|(F.obj b).property|; see \S5.
+The lemma additionally returns the equivalence
+\[
+(\forall x:X_0.C)\quad (F.\mathrm{realise}\,b\,x).\mathrm{val}\notin\mathrm{smoothLocus}\iff x\in X_0.\mathrm{nodes},
+\]
+which is \verb|not_mem_smoothLocus_iff_mem_nodes| (\texttt{Enumeration/Basic.lean:189}); it is the bridge between
+the smooth locus of the total space and the nodes of the central fibre, used in (B),(E).
+
+\paragraph{Step 2: local matched charts (\texttt{exists\_matched\_local\_node}, \texttt{Matching/Basic.lean:1039}).}
+For a single node $x\in X_0.\mathrm{nodes}$ and prescribed open neighbourhoods $W\ni(F.\mathrm{realise}\,b\,x).\mathrm{val}$,
+$W'\ni(Q.\mathrm{realise}\,c\,(e.\mathrm{hom}\,x)).\mathrm{val}$, it produces a
+\verb|MatchedNodeChart F b Q c e x| (\texttt{Matching/Basic.lean:30}): a pair of \verb|LocalNodeChart|s
+(\verb|left| at $F$, \verb|right| at $Q$) with equal radii, with
+\verb|mem_iff| (the domains correspond under $e$ on the central fibre) and \verb|coord| (the plumbing coordinates
+agree along $e$) -- these are exactly the two conjuncts of (D). Inside, \verb|exists_local_node_chart| is applied
+on both sides (built on \verb|exists_node_coordinates|), and the planar-germ matching
+\verb|match_correction|, \verb|match_core|, \verb|match_normalization|, \verb|match_branch|
+(\texttt{Matching/Basic.lean:291--1035}) implements the route of the card description: the biholomorphic germs of
+$e$ on the two branches of the central cross, $x\mapsto\varphi(x)$, $y\mapsto\psi(y)$, are transported to
+$X''=\varphi(X')\,\alpha$, $Y''=\psi(Y')\,\beta$ with $\alpha,\beta$ the unit factors
+$\alpha=R/R|_{Y'=0}$, $\beta=R|_{Y'=0}$, $R=u(0,0)/u(X',Y')$, $u=\varphi(X')\psi(Y')/(X'Y')$, so that the product
+relation is preserved with $\tau''=u(0,0)\,\tau'$; the operations \verb|LocalNodeChart.swapXY|,
+\verb|.shrink|, \verb|.correct| (\texttt{Matching/Basic.lean:43,82,138}) then shrink the domain to the prescribed
+neighbourhood and keep the plumbing normal form. The node points are non-smooth by Step~1, which is the input
+\verb|hp|, \verb|hp'| of the two \verb|exists_local_node_chart| calls.
+
+\paragraph{Step 3: finite assembly (\texttt{finite\_matched\_node\_charts}, \texttt{Finite/Basic.lean:66}).}
+Given the enumeration data of Step~1 and the local provider of Step~2, it produces the common data of (B),(C),(D):
+\begin{itemize}
+\item \emph{Hausdorff separation} (\texttt{Finite/Basic.lean:150--185}). The total spaces are $T_2$
+(\verb|F.geom.total_hausdorff|); the node points $p_j=(F.\mathrm{realise}\,b\,(q\,j)).\mathrm{val}$ are pairwise
+distinct (q injective, \verb|F.realise| injective) and differ from all marked points
+(\verb|MarkedCurve.mark_not_mem_nodes|), and likewise on the $Q$-side. \verb|Set.Finite.t2_separation| gives
+pairwise disjoint open sets $W_j\ni p_j$ avoiding all marks, and $W_j'$ on the $Q$-side; the provider is applied
+with $(W_j,W_j')$, so $(D_j).\mathrm{left}.O\subseteq W_j$, $(D_j).\mathrm{right}.O\subseteq W_j'$. The
+disjointness of the $W_j$ gives the ``fibre parts of $O_j$, $O_{j'}$ are disjoint'' conjuncts of (B),(C), and the
+avoidance of the marks gives (F).
+\item \emph{Common base neighbourhoods and radius.} $V_n=\bigcap_j (D_j).\mathrm{left}.V$,
+$V_n'=\bigcap_j (D_j).\mathrm{right}.V$ (finite intersections of open sets containing $b$, resp.\ $c$) and
+$r=\min_j (D_j).\mathrm{left}.V$-radius (\verb|Finset.inf'| over the nonempty \verb|Fin δ|; positive since
+$\delta\ge1$ because $X_0$ has a node). Each chart is restricted by \verb|LocalNodeChart.restrict|
+(\texttt{Finite/Basic.lean:23}) to the smaller base neighbourhood and radius, which keeps every field of
+\verb|LocalNodeChart| (openness, membership, holomorphy, the bound $|X|,|Y|<r$, the plumbing equation,
+injectivity on fibres, the non-smooth equivalence, surjectivity onto the plumbing set and the holomorphic section
+$Z$).
+\item The first four conjuncts of the conclusion are the enumeration conjuncts re-exported from Step~1; (D) is
+\verb|MatchedNodeChart.mem_iff|/\verb|.coord| read through \verb|restrict|; (E) is Step~1's equivalence plus the
+surjectivity of $q$ and \verb|memO|.
+\end{itemize}
+The final \verb|exact| only reorders the witnesses; the conjunction produced by Step~3 is literally the
+conjunction of the target.
+
+\section*{4. Provenance of each quantifier and conjunct}
+
+\begin{longtable}{@{}p{0.46\textwidth}p{0.24\textwidth}p{0.24\textwidth}@{}}
+\toprule
+Conjunct / witness & Source (file:line) & Mechanism\\
+\midrule
+\endhead
+$\delta$, $q$; $\mathrm{Inj}\,q$; $q(j)$ node; $q$ onto nodes & \verb|node_enumeration| (Enumeration:212) & \verb|Set.Finite.fin_embedding| on \verb|nodes_finite|\\
+$\delta\le 3g+n-3$ & \verb|ncard_nodes_le| (Enumeration:142) & stability of $X_0$, \S5\\
+(non-smooth $\iff$ node) & \verb|not_mem_smoothLocus_iff_mem_nodes| (Enumeration:189) & used in (B),(C),(E)\\
+\midrule
+$V_n,V_n',r,O,O',X,Y,X',Y',\tau,\tau',Z$ & \verb|finite_matched_node_charts| (Finite:66) & Step 3\\
+$V_n,V_n'$ open, $b\in V_n$, $c\in V_n'$ & \verb|LocalNodeChart.openV|, \verb|.memV| & finite intersection\\
+$0<r$ & \verb|Finset.lt_inf'_iff| (Finite:193) & positive radii, $\delta\ge1$\\
+$O_j,O_j'$ open, node point inside & \verb|LocalNodeChart.openO|, \verb|.memO| & after \verb|.restrict|\\
+holomorphy of $X_j,Y_j$ on $O_j$, $\tau_j$ on $V_n$ & \verb|LocalNodeChart.holX/holY/holτ| & \verb|.restrict| (Finite:23)\\
+$X_j=Y_j=\tau_j=0$ at node / at $b$ & vanishing fields of \verb|LocalNodeChart| & central fibre\\
+$\pi_F(O_j)\subseteq V_n$, $|X_j|,|Y_j|<r$ & \verb|.memV|, radius field & $V_n\subseteq$ left.$V$, $r\le$ left.radius\\
+$X_jY_j=\tau_j\pi_F$ & plumbing field & normal form (DM69 Prop.~(1.5))\\
+injective on fibres & \verb|.hinj| field & after \verb|.restrict|\\
+$z\notin$ smooth $\iff X_j(z)=Y_j(z)=0$ & \verb|.hnode| field & plus non-smooth $\iff$ node\\
+surjectivity onto $\{xy=\tau_j(a)\}$; $Z_j$ & \verb|.surj|, \verb|.Z|, \verb|.holZ| & after \verb|.restrict|\\
+disjoint fibre parts ($j\ne j'$) & \verb|hsep| (Finite:173) & \verb|Set.Finite.t2_separation|\\
+\midrule
+all $Q$-side conjuncts & $(D_j).\mathrm{right}$ & mirror of the $F$-side\\
+\midrule
+$e$-correspondence of domains; equal coordinates & \verb|MatchedNodeChart.mem_iff|, \verb|.coord| (Matching:35--38) & produced by \verb|exists_matched_local_node| (Matching:1039)\\
+cover of non-smooth points & Step 1 equivalence $+$ onto $q$ $+$ \verb|memO| & (E)\\
+marks avoid $O_j$, $O_j'$ & \verb|mark_not_mem_nodes| $+$ \verb|hsep| & (F)\\
+\bottomrule
+\end{longtable}
+
+\section*{5. The bound $\delta\le 3g+n-3$ (\texttt{ncard\_nodes\_le})}
+
+Let $\Gamma=X_0$ be a stable marked curve of arithmetic genus $g$ with $n$ marks and $N=\delta$ nodes, and
+$\nu:\widetilde\Gamma\to\Gamma$ its normalisation with components $K\in\pi_0(\widetilde\Gamma)$ of genus $g_K$ and
+$n_K$ special points (preimages of nodes and marks). Stability means $2g_K-2+n_K>0$ for every $K$. The
+arithmetic-genus identity (definition of \verb|arithmeticGenus| through the normalisation) is
+\[
+2g-2=\sum_K(2g_K-2)+2N,
+\]
+and $\sum_K n_K=2N+n$. Summing the stability inequalities gives
+$\#\pi_0(\widetilde\Gamma)\le\sum_K(2g_K-2+n_K)=2g-2+n$. On the other hand the genus identity rewrites as
+$N=g-\sum_K g_K+\#\pi_0(\widetilde\Gamma)-1\le g+\#\pi_0(\widetilde\Gamma)-1$, whence
+\[
+N\;\le\; g+(2g-2+n)-1\;=\;3g+n-3 .
+\]
+In Lean the subtraction is the truncated one on $\N$, so the inequality is meaningful for all $g,n$; the
+hypothesis \verb|stableRange g n| is part of the locked signature and is forwarded to the lemmas (the
+enumeration lemma itself does not need it).
+
+\section*{6. Checks performed}
+
+\begin{itemize}
+\item Statement of \verb|exists_node_charts| identical to the target statement (whitespace-normalised comparison).
+\item Forbidden-word scan of the implementation file: clean.
+\item Single-file \verb|check --kind LEAN| of \texttt{NodeCharts/Basic.lean} passed in the assembly card
+(job \texttt{abb3552e-5f54-4e37-b41d-122ae6fae559}); the present card ran \verb|check --kind CHECK| (target module,
+which imports the file) and the project-wide axiom audit through \verb|finish|.
+\end{itemize}
+
+\end{document}
