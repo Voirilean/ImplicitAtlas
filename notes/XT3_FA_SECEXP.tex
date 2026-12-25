@@ -1,0 +1,50 @@
+\section*{XT3\_FA\_SECEXP: smooth exponential charts on the compact normalization}
+
+Source: Pardon, arXiv:1309.2370v6, B.1, B.5 and \S C.3. Lean module:
+\texttt{Impl/Full/XP/Completion/FredholmAnalysis/SectionExp/Basic.lean};
+the final statement is
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.proved}.
+
+\paragraph{Statement.} $\tilde C$ is compact, $T$ is a smooth bundle of rank $r$ over $\tilde C$
+with a frame identifying it with the target coordinates, $u$ is a smooth map into the coordinate
+patch satisfying the node and mark conditions, and $E=(\exp,\log,\mathrm{pt})$ is a smooth
+exponential transport datum. For $k$ with $kp>2$:
+\begin{itemize}
+\item $\xi\mapsto\exp_u\xi$ and $v\mapsto\log_u v$ are mutually inverse smooth maps between open
+subsets of $W^{k,p}(\tilde C,T)$ and $W^{k,p}(\tilde C,\mathbb R^r)$, with graphs inside any
+prescribed neighbourhoods;
+\item they carry the linear node matching and tangency conditions to the nonlinear ones, in both
+directions;
+\item for $k\ge 6$ and a bundle $R$ whose transition matrices commute with the transport matrices,
+fibrewise parallel transport is a smooth family of isomorphisms of $W^{k-1,p}(\tilde C,R)$.
+\end{itemize}
+The other two conjuncts (the true tangent space is the kernel, and the local geodesic converse)
+were already proved in \texttt{Impl/Full/EL/TangentGeometryExp}.
+
+\paragraph{Frames.} Multiplication by a smooth matrix compatible with the transition functions is a
+bounded operator on sections (chartwise matrix multiplier). This gives a topological isomorphism
+$\Theta$ from $W^{k,p}(T)$ to $W^{k,p}(\mathbb R^r)$.
+
+\paragraph{Pairing.} $u$ is Sobolev (composition estimate with no unknowns). The affine map
+$A\eta=(u,\eta)$ into $W^{k,p}(\mathbb R^r\times\mathbb R^r)$ is smooth, since it is a constant
+plus the Nemytskii operator of $w\mapsto(0,w)$. Then
+\[ f(\xi)=N_{\exp}(A\Theta\xi),\qquad g(v)=\Theta^{-1}N_{\log}(Av). \]
+Smoothness of $f,g$ is the Nemytskii theorem (card XT3\_FA\_SECEXP\_NEM). The compact graph of
+$(u,0)$ lies in the open set where $\exp$ is defined, maps into $W$, and where $|\xi|$ is smaller
+than the geodesic radii at the marks. A closed thickening of it gives the compact sets $K$ and
+$L=(\mathrm{pr}_1,\exp)(K)$; the domains are the maps whose values lie in the open thickening, respectively
+in its image. The inverse identities are pointwise identities for continuous representatives.
+
+\paragraph{Constraints.} A continuous representative has as its point value the value of the
+representative. At a node $u_+=u_-$ and the frames differ by the gluing matrix, so
+$\exp_{u}\xi_+=\exp_u\xi_-$ is equivalent to the linear matching (apply $\log_u$). At a mark
+$\xi$ is in the geodesic ball, where $\exp\xi\in D$ if and only if $\xi\in T D$.
+
+\paragraph{Transport.} Let $V$ be the linear span of all transport matrices and $\pi$ a linear
+projection onto $V$. Elements of $V$ commute with the transition functions of $R$, so
+$(m,\eta)\mapsto\pi(m)\eta$ is a bounded bilinear map
+$W^{k-1,p}(\mathbb R^{r\times r})\times W^{k-1,p}(R)\to W^{k-1,p}(R)$
+(product estimate, card XT3\_FA\_SECEXP\_MULT, using $(k-1)p>2$). The coefficients
+$m(\xi)=\mathrm{pt}(\exp_u\xi,u)$ are a Nemytskii operator of $(u,\Theta\xi)$, followed by the
+bounded inclusion $W^{k,p}\to W^{k-1,p}$. Multiplication by $\mathrm{pt}(u,\exp_u\xi)$ is the
+inverse.
