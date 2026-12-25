@@ -410,6 +410,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-FIBRES-LIFT"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-FIBRES-TRANSPORT"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-FIBRES"] },
+    { module := voirileanMkName ["Targets", "PRATLAS-ORI-GLUE-BACKWARD"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-GLUE-FRAME"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-GLUE-SHEAF-CROSS"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-GLUE-SHEAF-LOCAL"] },

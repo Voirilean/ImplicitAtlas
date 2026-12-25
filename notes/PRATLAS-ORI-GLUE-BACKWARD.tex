@@ -1,0 +1,74 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\title{PRATLAS-ORI-GLUE-BACKWARD: relief cycles give pulled-back sections of the glued orientation sheaf}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{References.}
+Pardon, arXiv:1309.2370v6, Definition 4.1.3 (virtual orientation sheaf $o_{X,A}$ and the sheaf
+isomorphisms $\psi_{\emptyset I}^* o_{X,A} \cong o_{X_I^{\rm reg}} \otimes o_{E_I}^\vee$),
+Appendix A.1.7, A.3.2--A.3.3, and A.6.2--A.6.5 (orientation sheaf via relative cycles).
+
+\paragraph{Lean declarations.}
+\begin{itemize}
+\item Implementation: \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.Backward.gluedBackward}
+  in \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAtlas/OrientationExistence/Glue/Backward/Basic.lean}.
+\item Locked target: \texttt{verify\_pratlas\_ori\_glue\_backward}
+  in \texttt{src/Targets/PRATLAS-ORI-GLUE-BACKWARD.lean}.
+\end{itemize}
+
+\begin{theorem}[\texttt{gluedBackward}]
+Let $I\subseteq \iota$ be a finite index set, $S\subseteq \mathrm{RegularZero}(A,I)$ an open
+subset of the regular zero graph, and
+$t : \forall z\in S,\; o_{E_I} \to_R o_{X_I^{\rm reg}, \mathrm{pr}_2(z)}$
+a regular section (\texttt{IsRegularSection}), i.e.\ locally represented by relief cycles in
+$Z^0[C_{n-1-\bullet}(\partial X_I^{\rm reg},\partial X_I^{\rm reg}\setminus K) \to
+C_{n-\bullet}(X_I^{\rm reg}, X_I^{\rm reg}\setminus K)]$.
+Then the family $z \mapsto (\mathrm{gluedE}_I(z))^{-1}(t(z))$ in the stalks of
+\texttt{gluedSystem} is a pulled-back section (\texttt{IsPulledBackSection}) along
+$\mathrm{pr}_1 : S \to X$.
+\end{theorem}
+
+\begin{proof}
+Fix $z_0 = (x_0, y_0, p_0) \in S$.
+\begin{enumerate}
+\item By \texttt{SheafSection.exists\_glued\_frame} at $x_0 \in X$, there exist an open
+  neighbourhood $V \subseteq X$ of $x_0$ and a section $\sigma_0 \in \texttt{gluedOpen}(V)$ whose
+  value at every $x \in V$ freely generates $F_x$ over $R$. Since $\sigma_0$ is a compatible
+  family, its chart-$I$ component $\mathrm{chartFamily}_I(\sigma_0)$ is a regular section on
+  $\mathrm{overSet}(I,V) = \{z \in \mathrm{RegularZero}(A,I) \mid \mathrm{pr}_1(z) \in V\}$.
+\item By \texttt{SheafLocal.exists\_local\_frame} at $y_0 \in X_I^{\rm reg}$, there exist an open
+  neighbourhood $U \subseteq X_I^{\rm reg}$ of $y_0$ and a local frame $\tau$ of
+  $\mathrm{Hom}_R(o_{E_I}, o_{X_I^{\rm reg}})$ on $U$ such that every regular section on any
+  subset of $\mathrm{RegularZero}(A,I)$ is locally a constant $R$-multiple of $\tau$ near $y_0$.
+\item Applying this uniqueness property to both $t$ (on $S$) and $\mathrm{chartFamily}_I(\sigma_0)$
+  (on $\mathrm{overSet}(I,V)$) yields open neighbourhoods $N_1, N_2 \subseteq X_I^{\rm reg}$ of
+  $y_0$ and scalars $r_1, r_2 \in R$ such that $t(z) = r_1 \tau(\mathrm{pr}_2(z))$ for
+  $z \in S$ with $\mathrm{pr}_2(z) \in N_1 \cap U$, and
+  $\mathrm{chartFamily}_I(\sigma_0)(z) = r_2 \tau(\mathrm{pr}_2(z))$ for
+  $z \in \mathrm{overSet}(I,V)$ with $\mathrm{pr}_2(z) \in N_2 \cap U$.
+\item At $z_0$, because $\sigma_0(x_0)$ freely generates $F_{x_0}$ and
+  $F.\mathrm{identify}_I(x_0, y_0, p_0)$ is a linear equivalence,
+  $\mathrm{chartFamily}_I(\sigma_0)(z_0)$ freely generates
+  $\mathrm{Hom}_R(o_{E_I}, o_{X_I^{\rm reg}, y_0})$. Hence there exists $a \in R$ with
+  $a \cdot \mathrm{chartFamily}_I(\sigma_0)(z_0) = \tau(y_0)$. Comparing coefficients of the free
+  generator $\tau(y_0)$ gives $a r_2 = 1$.
+\item Set $W := \{z \in S \mid \mathrm{pr}_1(z) \in V \text{ and } \mathrm{pr}_2(z) \in N_1 \cap N_2 \cap U\}$,
+  which is an open neighbourhood of $z_0$ in $S$, and take the section
+  $(r_1 a) \cdot \sigma_0 \in \texttt{gluedOpen}(V)$. For every $z \in W$, using
+  \texttt{Stalk.gluedE\_germ} and $R$-linearity of $F.\mathrm{identify}_I$ and evaluation,
+  \[
+    \mathrm{gluedE}_I(z)\bigl(\mathrm{openGerm}_V(\mathrm{pr}_1(z), (r_1 a)\sigma_0)\bigr)
+    = (r_1 a) \cdot \mathrm{chartFamily}_I(\sigma_0)(z)
+    = (r_1 a r_2)\tau(\mathrm{pr}_2(z))
+    = r_1 \tau(\mathrm{pr}_2(z))
+    = t(z).
+  \]
+  Applying $(\mathrm{gluedE}_I(z))^{-1}$ gives
+  $(\mathrm{gluedE}_I(z))^{-1}(t(z)) = \mathrm{openGerm}_V(\mathrm{pr}_1(z), (r_1 a)\sigma_0)$ for
+  all $z \in W$, establishing \texttt{IsPulledBackSection}.
+\end{enumerate}
+\end{proof}
+\end{document}
