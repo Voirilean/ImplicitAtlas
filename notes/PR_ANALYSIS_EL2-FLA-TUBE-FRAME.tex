@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLA-TUBE-FRAME：光滑闭曲线上的周期标架}
+
+\subsection*{结论}
+设 $T$ 为 Floer 目标（辛流形），$\gamma$ 为时间圆周到 $T$ 的曲线，且 $t\mapsto\gamma(t)$
+（$t\in\mathbb R$）光滑。则存在 $n$ 及线性同构族
+$\Phi_t:\mathbb R^n\to T_{\gamma(t)}M$（$t$ 在圆周上），使
+$(t,v)\mapsto(\gamma(t),\Phi_t v)$ 是 $\mathbb R\times\mathbb R^n\to TM$ 的光滑映射。
+对应 Lean 声明 \texttt{floerLoopFrame}
+（\texttt{Tube/Frame/Basic.lean}，命名空间 \texttt{\ldots FloerEndMap.Tube.Frame}）。
+
+\subsection*{证明结构}
+本卡是汇合卡，证明分三步，均已由子卡集成：
+\begin{enumerate}
+\item \texttt{orientedLocalFrames}：$\gamma$ 上有带一致定向的局部光滑标架图册
+  （辛形式给出定向，用 Pfaffian 的置换和公式判号）。
+\item \texttt{orientedIntervalFrame}：沿 $(-1,2)$ 逐段拼接，得区间上的保定向光滑标架
+  （过渡矩阵行列式为正，可在正行列式群内插值）。
+\item \texttt{closeOrientedIntervalFrame}：两端的单值矩阵行列式为正，经光滑路径连回恒同，
+  修正后得到周期标架。
+\end{enumerate}
+
+\subsection*{范围}
+只构造标架，不涉及管状邻域或辛平凡化（不要求 $\Phi_t$ 为辛映射）。
+出处：Pardon, arXiv:1309.2370, C.1.6 与 C.4.1。
+\end{document}
