@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\begin{document}
+\section*{BRANCH: coordinate division on the branches of a node}
+Notation as in \texttt{notes/DATUM.tex}.
+
+\begin{lemma}[\texttt{deriv\_ne\_zero\_of\_injOn}]
+An injective holomorphic function $f$ on an open set $U\subset\mathbb C$ has $f'\ne0$ on $U$.
+\end{lemma}
+\begin{proof}
+Suppose $f'(z_0)=0$.  Injectivity excludes $f\equiv f(z_0)$ near $z_0$, so $f-f(z_0)=(z-z_0)^k h$
+with $h(z_0)\ne0$ and $k\ge2$.  With $c^k=h(z_0)$ the function
+$\varphi=(z-z_0)\,c\,(h/h(z_0))^{1/k}$ satisfies $\varphi'(z_0)=c\ne0$ and $\varphi^k=f-f(z_0)$.
+By the inverse function theorem $\varphi$ maps neighbourhoods of $z_0$ onto neighbourhoods of $0$,
+so it takes the values $w$ and $\zeta w$ ($\zeta$ a primitive $k$-th root of unity, $w\ne0$ small)
+at two distinct points, at which $f$ agrees.
+\end{proof}
+
+\begin{theorem}[\texttt{branch\_facts}]
+On $A^x_{ij}$ one has $(X^b_{ij})'\ne0$ and $Y^b_{ij}=0$, symmetrically on $A^y_{ij}$, and for every
+node $j$ both branches are met by some central disc.
+\end{theorem}
+\begin{proof}
+$X^bY^b=0$ gives $Y^b=0$ on $A^x$.  Hence two points of $A^x$ with the same value of $X^b$ have the
+same $(\pi,X_j,Y_j)$, so their images in $T$ coincide by the injectivity axiom of the node chart, and
+$\varphi_i$ recovers the points: $X^b$ is injective on $A^x$, and the lemma applies.  For
+nonemptiness take $0\ne\zeta$ with $|\zeta|<\delta_r$; surjectivity of the node chart onto
+$\{xy=\tau_j(b)=0\}$ gives $y\in O_j$ over $b$ with $X_j(y)=\zeta$, $Y_j(y)=0$.  It is not the node,
+hence a smooth point, hence lies on a half disc of some $\psi_i$, inside $B_r$ since $r\ge3/4$.
+\end{proof}
+\end{document}
