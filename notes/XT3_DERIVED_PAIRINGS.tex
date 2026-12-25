@@ -1,0 +1,19 @@
+\section*{XT3\_DERIVED\_PAIRINGS：导出 Hom、对偶、闭对与三角形（Pardon A.9.11--12、§5.4）}
+
+目标 \texttt{ImplicitAtlas.Full.DR.DerivedPairings} 是一个合取命题。
+Lean 实现位于 \texttt{ImplicitAtlas/Impl/Full/XP/Completion/DerivedPairings/Basic.lean}，
+结论是 \texttt{ImplicitAtlas.Impl.Full.XP.Completion.DerivedPairings.proved}。
+本卡只做组装，各部分的来源如下。
+
+\begin{itemize}
+\item 域上对偶、分解存在性、导出 $\mathrm{Hom}$、标量扩张：
+  \texttt{XP.derived\_models\_proved}。
+\item 标架分割的存在与比较（A.9.11）：\texttt{DR.FramedPartitions.proved}。
+\item 标架变换下求值相容：\texttt{DR.Frame.eval\_change}。
+\item 对偶层的茎与闭子集限制：\texttt{DR.DualSheaf.proved}。
+\item 闭对的比较屋顶（引理 A.9.12）：\texttt{DR.CompactDuality.proved}。
+\item 对偶三角形：\texttt{DR.DualTriangle.proved}；自然性：
+  \texttt{DR.DualNaturality.proved}。
+\end{itemize}
+
+本卡没有新增假设；每个合取项都按 Specs 中的原陈述证明。

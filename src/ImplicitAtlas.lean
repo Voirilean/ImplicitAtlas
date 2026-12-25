@@ -578,6 +578,7 @@ import ImplicitAtlas.Impl.Full.WT.FamilyIndependence.Basic
 import ImplicitAtlas.Impl.Full.WT.RepresentedPush.Basic
 import ImplicitAtlas.Impl.Full.WT.StableInput.Homology
 import ImplicitAtlas.Impl.Full.WT.StableInput.Small
+import ImplicitAtlas.Impl.Full.XP.Completion.DerivedPairings.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Cokernel.Glue
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Cokernel.Kernel
