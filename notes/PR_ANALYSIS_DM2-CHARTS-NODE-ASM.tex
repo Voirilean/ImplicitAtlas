@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-ASM}
+
+\textbf{Statement.} Let $(g,n)$ be in the stable range and $A$ a stable marked curve with at
+least one node. Assume (i) through every nodal stable curve there is a holomorphic family all of
+whose fibres have injective Kodaira--Spencer map, and (ii) at every nodal fibre with injective
+Kodaira--Spencer map local classifying maps exist and have unique germs. Then there is a versal
+holomorphic chart with finite group action whose base contains the point of $A$.
+Both (i) and (ii) are hypotheses of the statement and are not proved here.
+
+\textbf{Proof.} Take $F$ through $A$ by (i), with central fibre $F_b \cong A$, which is nodal.
+\emph{Action} (\texttt{GroupAction.patchCore\_of\_univ\_nodal}): every $\gamma \in
+G=\mathrm{Aut}(F_b)$ is classified by (ii); germ uniqueness gives the group law on a
+neighbourhood of $b$, and an invariant open set carries a holomorphic equivariant action of $G$
+that is faithful and full on the central fibre.
+\emph{Fullness near the centre} (\texttt{Fullness.full\_near\_centre\_nodal}): properness
+(\texttt{isom\_proper\_nodal}) places the graph of any fibre isomorphism near the centre close to
+that of a central automorphism; rigidity (\texttt{isom\_rigid\_nodal}) then shows it is induced by
+an element of $G$, and faithfulness makes the element unique (Deligne--Mumford 1969,
+Theorem (1.11); Pardon, arXiv:1309.2370v6, Definition 9.2.1(iv)).
+\emph{Versality} (\texttt{versalPatch\_of\_family}): a fibre of the shrunken chart is either nodal,
+where (ii) applies, or smooth, where the smooth universality theorem
+(\texttt{Smooth.Universality.exists\_unique\_classification}) applies; then
+\texttt{versalPatch\_of\_classification} concludes. \qed
+\end{document}
