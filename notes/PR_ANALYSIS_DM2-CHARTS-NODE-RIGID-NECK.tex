@@ -1,0 +1,15 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-RIGID-NECK}
+
+\textbf{Statement.} On the neck annuli $|t_k|/r<|x|<r$ let $X_k,Y_k$ be holomorphic with
+$X_kY_k=s_k$, $X_k=x+O(\varepsilon_k)$ for $|x|\ge r/2$ and $Y_k=t_k/x+O(\varepsilon_k)$ for
+$|t_k/x|\ge r/2$, where $t_k\to0$, $\varepsilon_k\to0$. Then
+$s_k-t_k=O(|t_k|\varepsilon_k)$, $X_k-x=O(\varepsilon_k|x|)$ and
+$Y_k-t_k/x=O(\varepsilon_k|t_k/x|)$ on the whole annulus.
+
+\textbf{Proof} (Lean: \texttt{neck\_isom\_bounds}). Put $h=X/x$ and $q=Yx/t$; then $hq=s/t$.
+On $|x|=r/2$ one has $h=1+O(\delta)$, and on $|x|=2|t|/r$ one has $q=1+O(\delta)$,
+$\delta=2C\varepsilon/r$. Cauchy's theorem on the annulus says
+$\oint h\,dx/x$ is the same on both circles; the outer one is $2\pi i+O(\delta)$ and the inner one
+is $(s/t)\oint q^{-1}dx/x=(s/t)(2\pi i+O(\delta))$. Hence $s/t=1+O(\delta)$. Then $h-1=O(\delta)$
+on both ends, so on the whole annulus by the maximum principle, and $q=(s/t)/h=1+O(\delta)$.
+(Deligne--Mumford 1969, \S1; Gupta, arXiv:1311.4933, \S2.)
