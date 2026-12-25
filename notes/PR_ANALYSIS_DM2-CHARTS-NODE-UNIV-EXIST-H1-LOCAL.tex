@@ -1,0 +1,22 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-H1-LOCAL: \v{C}ech representatives on one component}
+
+\textbf{Statement.} Let $A$ be a stable marked nodal curve with normalization $N$, $K$ a
+connected component of $N$ of genus $g_K$ carrying $n_K$ special points (branches of nodes and
+marked points) with $2g_K+n_K>2$, and $\{U_i\}$ a finite open cover of $N$. There are
+$m=3g_K+n_K-3$ cocycles $\kappa_a$ of holomorphic vector fields vanishing at the special points,
+supported on $K$, such that every such cocycle $\theta$ satisfies on $K$
+\[
+\theta_{ij}=\sum_a t_a\kappa_{a,ij}+w_j-w_i
+\]
+with holomorphic $w_i$ vanishing at the special points and supported on $K$.
+
+\textbf{Proof.} The preimage $E$ of $K$ in $N$ is the connected component of one of its points,
+hence clopen, and is a compact connected Riemann surface. Its genus in the sense of
+\texttt{componentGenus} is $\frac12\operatorname{rk}H_1(E)=\dim H^0(E,\Omega)$ by
+\texttt{holDiff\_finrank}. The special points of $K$ are the points of $E$ which are special, so
+they are enumerated injectively by $\{1,\dots,n_K\}$. Apply \texttt{vector\_h1\_bound} on $E$ to
+the cover $\{U_i\cap E\}$ and the restriction of $\theta$, then extend $\kappa_a$ and $w_i$ by
+zero. On the open submanifold $E$ the preferred charts and the chart change factors agree near the
+centre with those of $N$, and away from the closed set $E$ the extensions vanish identically, so
+holomorphy and the vanishing at the special points are preserved.
+(Forster, \emph{Lectures on Riemann Surfaces}, \S\S 12, 15--17.)
