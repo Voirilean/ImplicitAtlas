@@ -404,6 +404,12 @@ import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary.Simplex
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior.Prism
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior.Vanishing
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.SheafComparison
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.SheafComparison.Cone
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.SheafComparison.Fold
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.SheafComparison.Germ
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.SheafComparison.Interior
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.SheafComparison.Local
 import ImplicitAtlas.Impl.Full.HA.SheafOperations.Basic
 import ImplicitAtlas.Impl.Full.HA.ShuffleLeibniz.Basic
 import ImplicitAtlas.Impl.Full.HA.SmallChains.Chains

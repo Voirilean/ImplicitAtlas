@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage{CJKutf8}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\begin{document}
+\begin{CJK*}{UTF8}{gbsn}
+
+\title{XT3\_HA\_CONVENTION\_RELIEF\_SHEAF：Pardon A.6.4 的层比较}
+\date{}
+\maketitle
+
+\section{命题与约定}
+$M$ 是 Hausdorff、局部紧的带边 $n$-流形，$X\subseteq M$ 闭，$N\subseteq\partial M$ 温和嵌入，
+$j:M^\circ\cup N^\circ\hookrightarrow M$，$i:X\hookrightarrow M$，$f:X\hookrightarrow X^+$。
+目标：作为 $X^+$ 上的 $K$-模，
+\[
+\alpha_{\mathrm{cpt}}\big(f_!\,i^*\,j_!j^*o_M\big)\;\cong\;H^0F^\bullet .
+\]
+Lean 声明：\texttt{ImplicitAtlas.Impl.Full.HA.ReliefConvention.reliefSheafComparison}。
+
+\section{证明结构}
+记 $n=p+1$。$F^\bullet(S)$ 是相对链映射 $C_{n-1-\bullet}(N,N\setminus S)\to C_{n-\bullet}(M,M\setminus S)$
+的锥（\texttt{Cone.lean}），$H^0$ 的类由满足闭链条件的链对 $(a,b)$ 给出。
+
+\subsection{内部的定向截面（\texttt{Interior.lean}）}
+对内部紧集 $C\subset M^\circ$ 有切除同构 $H_n(M^\circ,M^\circ\setminus C)\cong H^0F^\bullet(C)$。
+于是 $h\in H^0F^\bullet(L)$ 在任意开集 $W\subseteq L$ 上给出截面 $\sigma_W(h)\in o_M(W)$，
+且 $\sigma_W(h)$ 在内部点处是生成元当且仅当 $h$ 在该点处是生成元。
+$o_{M^\circ}$ 的截面若在连通开集上与生成元截面 $\tau_0$ 比较，则 $\tau=r\tau_0$。
+
+\subsection{局部生成元（\texttt{Fold.lean}, \texttt{Local.lean}）}
+在 $M^\circ$ 的点，取坐标球上的定向类即可。在 $N^\circ$ 的点 $q_0$，取半空间坐标并用折叠映射
+\[
+r(x)=\big(\max(x_0-\rho,0),\,x'\big)
+\]
+把一个球的链级 Mayer--Vietoris 分解推到半球上：折叠后低于 $\rho$ 的部分落在 $N$ 中，
+外圈落在紧集之外，从而得到 $H^0F^\bullet$ 中的类 $(a,b)$，它在附近每个内部点给出生成元；
+$q_0$ 处任意类是它的倍数，这一步用到 $H_n(M,M\setminus q_0)=0$（\texttt{boundary\_pointH\_vanish}）。
+整个论证是纯链级的，不使用映射度。
+
+\subsection{茎的比较（\texttt{Germ.lean}）}
+对每个 $q\in M$ 构造同构
+\[
+\rho_q : H^0F^\bullet(\{q\})\;\xrightarrow{\ \sim\ }\;(j_!j^*o_M)_q .
+\]
+当 $q\in M^\circ\cup N^\circ$：$\theta_q(c)$ 定义为把 $c$ 延拓到紧邻域 $L$ 上的类 $h$
+后取 $\sigma(h)$ 在 $q$ 的芽（用紧连续性，与选择无关）；单性与满性来自局部生成元；
+再复合余单位 $j_!j^*o_M\to o_M$ 在 $q$ 处茎同构的逆。
+当 $q\notin M^\circ\cup N^\circ$：两边都为零（\texttt{relief\_stalks\_proved} 与 $j_!$ 的零化条件）。
+
+\subsection{层的同构（\texttt{SheafComparison.lean}）}
+由 \texttt{reliefKSheaf} 与强消没定理，$H^0F^\bullet$ 是 $K$-层，故 $G=\alpha_{\mathrm{open}}H^0F^\bullet$
+是开层且 $\alpha_{\mathrm{cpt}}G\cong H^0F^\bullet$。用逐点的 $\rho$ 定义
+$\varphi:G\to f_!i^*j_!j^*o_M$，$\varphi(s)_x=\beta_x(\rho_{ix}(s_x))$，其中
+$\beta_x:(j_!j^*o_M)_{ix}\to (i^{-1}_{\mathrm{pre}}j_!j^*o_M)_x$。
+局部可表示性来自把 $s$ 在紧邻域上的值延拓到 $M$ 中的紧邻域；无穷远处的消失来自
+$H^0F^\bullet(\{\infty\})=0$ 与紧连续性。$\varphi$ 单：点值为零推出截面局部为零。
+$\varphi$ 满：在每点附近用 $\rho$ 的满性给出原像，再由单性粘合。
+于是 $\varphi$ 是同构，复合余单位即得结论。
+
+\end{CJK*}
+\end{document}
