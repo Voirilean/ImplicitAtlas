@@ -347,6 +347,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "P2"] },
     { module := voirileanMkName ["Targets", "P3"] },
     { module := voirileanMkName ["Targets", "PATCHCORE-IMPL"] },
+    { module := voirileanMkName ["Targets", "PATCHCORE"] },
     { module := voirileanMkName ["Targets", "PRA01-CB-ALG"] },
     { module := voirileanMkName ["Targets", "PRA01-CB-CL"] },
     { module := voirileanMkName ["Targets", "PRA01-CB-NRM"] },

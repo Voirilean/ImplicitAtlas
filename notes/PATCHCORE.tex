@@ -1,0 +1,24 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PATCHCORE: a curve chart before fullness}
+
+\textbf{Source.} Pardon, arXiv:1309.2370v6, Definition 9.2.1(iv) states only the action of
+$\Gamma_\alpha$ on $\mathcal M_\alpha$ and the quotient description; Deligne--Mumford 1969, \S1,
+Lemma (1.3), (1.4) supplies the finite automorphism group. No proof is given there.
+
+\textbf{Content} (module \texttt{...Charts.Smooth.Assembly.PatchCore}, already in the mainline
+through the card PATCHCORE-IMPL, which was registered because the path owned by this card did not
+contain that file). A \emph{patch core} is a holomorphic family of stable marked curves with a
+finite group $G$ acting holomorphically and equivariantly on base and total space, fixing a centre,
+lifting to isomorphisms of fibres and acting faithfully on the central fibre; a \emph{full} patch
+core is one where every isomorphism between two fibres is induced by a unique group element.
+
+\textbf{Restriction.} Let $V$ be an open $G$-invariant subset of the base containing the centre on
+which the action is full. Then the restricted family $\mathtt{restrictData}(\cdot,V)$ with the
+restricted actions is a full patch core with the same group, and the fibre over the centre is
+isomorphic to the old central fibre. All fields are obtained by composing with the inclusions of
+$V$ and of its preimage; holomorphy follows from holomorphy of the inclusions of open subsets, and
+fullness over $V$ is the hypothesis. This is the theorem
+\texttt{fullPatchCore\_of\_full\_on\_open}, used verbatim by the target of this card.
+\end{document}
