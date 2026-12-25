@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\begin{document}
+\section*{Smoothness of $J$ and of the Hamiltonian field in a fixed chart}
+
+Setting (Pardon, arXiv:1309.2370v6, \S C.11.4): $e\colon\mathbb{R}\times V\to M$ is an
+exponential chart along an orbit, smooth on $\{\|z\|<\rho\}$.  Fix $p$ with $\|p_2\|<\rho$,
+put $a=e(p)$ and read everything in the chart $\varphi_a$ of $M$ at $a$.
+
+\paragraph{Statement.} The maps
+\[
+q\mapsto d\varphi_a\circ J_{e(q)}\circ d\varphi_a^{-1}\in L(E,E),\qquad
+q\mapsto d\varphi_a\bigl(X_{H_{q_1}}(e(q))\bigr)\in E
+\]
+are smooth at $p$.
+
+\paragraph{Almost complex structure.} Since $E$ is finite dimensional it suffices to treat each
+vector $u\in E$.  Let $b$ be a smooth bump function at $a$ and
+$Y(x)=b(x)\,d\varphi_a^{-1}(u)$; this is a global smooth vector field, so $x\mapsto J_xY(x)$ is
+a smooth section of $TM$.  Composing with $e$ and reading the fibre in the trivialisation at
+$a$ gives a smooth function of $q$.  Near $p$ one has $b(e(q))=1$, so this function equals
+$d\varphi_a J_{e(q)} d\varphi_a^{-1}u$.  Smoothness of an operator-valued map out of a finite
+dimensional space follows from smoothness on a basis.
+
+\paragraph{Hamiltonian field.} The coordinate expression
+$(s,z)\mapsto d\varphi_a X_{H_s}(\varphi_a^{-1}z)$ is smooth on $\mathbb{R}\times
+\varphi_a(\mathrm{dom})$ by the smoothness of $H$ and nondegeneracy of $\omega$.  Compose with
+$q\mapsto(q_1,\varphi_a(e(q)))$, which is smooth at $p$, and use that the two expressions agree
+for $e(q)$ in the domain of $\varphi_a$.
+
+\paragraph{Lean.} \verb|energyFixedFieldsSmooth| in
+\verb|Asymptotic/Decay/Energy/Coordinates/SmoothFields.lean|.
+\end{document}
