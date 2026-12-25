@@ -1,0 +1,35 @@
+\section*{PRATLAS-ORI: existence of the virtual orientation sheaf}
+
+Source: J. Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370 (v6), Definitions 4.1.1--4.1.3,
+Convention 4.0.1, and Lemmas A.6.2--A.6.5, A.6.7.
+
+\textbf{Statement.} Let $X$ be compact Hausdorff with a finite implicit atlas $A$ with
+boundary, and let $R$ be a commutative ring in which the orders of all stabilizer groups are
+invertible. If $A$ is locally orientable, then there is a sheaf $o_{X,A}$, locally constant of
+rank one, with $\Gamma_I$-equivariant isomorphisms
+$\psi_{\emptyset I}^* o_{X,A} \cong o_{X_I^{\mathrm{reg}}}\otimes o_{E_I}^\vee$
+compatible with the maps $\psi_{IJ}$.
+
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.orientationExists}.
+No hypothesis beyond those in \texttt{OrientationExists} is used.
+
+\textbf{Structure of the proof.}
+\begin{enumerate}
+\item Normal models exist for every atlas (\texttt{allNormalModels}): around each footprint
+the chart $X_J^{\mathrm{reg}}$ is locally a product of $X_I^{\mathrm{reg}}$ with
+$E_{J\setminus I}$.
+\item The pointwise facts on orientation lines (\texttt{allOrientationLineFacts}): rank one,
+scalar extension, and the product laws (Def.\ 4.1.1--4.1.2, A.6.2--A.6.5, A.6.7).
+\item The normal comparison laws (\texttt{allOrientationNormalFacts}): independence of the
+model, equivariance, composition along $I\subseteq J\subseteq K$, identity along $I=I$.
+\item Algebraic fibres (\texttt{allOrientationFibres}): a module $F_x$ with identifications
+$F_x\cong \mathrm{Hom}(o_{E_I},o_{X_I^{\mathrm{reg}},y})$ for every footprint $y$ of $x$,
+equivariant, trivial on stabilizers, and satisfying the normal squares.
+\item Gluing (\texttt{allOrientationGlue}): the fibres are the stalks of a sheaf whose
+identifications carry local sections to local sections in both directions.
+\end{enumerate}
+The assembly composes the stalk identification $j_x : o_{X,x}\cong F_x$ with the fibre
+identifications, $e_{I,x,y}=\mathrm{identify}_{I,x,y}\circ j_x$. Sheaf compatibility is the
+gluing statement; transport equivariance, the stabilizer condition and the normal square are
+the corresponding properties of the fibre datum evaluated at $j_x v$.

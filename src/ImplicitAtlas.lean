@@ -970,6 +970,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.BoundaryOrientation.Descent
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.BoundaryOrientation.LocalGen
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.FootprintGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.LabelsGeometry.Basic
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ChartTransport
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Comparison
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ComparisonComp
