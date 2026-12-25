@@ -1,0 +1,25 @@
+\section*{XT3\_TWO\_CHART\_VANISH}
+Topological input of the two-chart example (Pardon, Appendix A.6), over any commutative ring $R$.
+
+\textbf{Constancy over a compact convex $C\ni y$.} Put $g(x)=y+\max(1,\rho/|x-y|)(x-y)$ with
+$\rho>\max_{c\in C}|c-y|$. Then $g$ maps $\mathbb R^m\setminus y$ into $\mathbb R^m\setminus C$,
+and the straight homotopies $x\mapsto y+s(x-y)$, $s\ge1$, stay in $\mathbb R^m\setminus C$
+(resp.\ $\mathbb R^m\setminus y$) by convexity. The prism operator and a chain-level chase of the
+two long exact sequences give bijectivity of
+$H_*(\mathbb R^m,\mathbb R^m\setminus C)\to H_*(\mathbb R^m,\mathbb R^m\setminus y)$.
+
+\textbf{Vanishing.} Let $m\ge1$. Unlike the route suggested on the card, neither boxes, closed
+Mayer--Vietoris nor continuity in the support is needed.
+(1) For compact convex $C_1,\dots,C_n$, $H_k(\mathbb R^m\setminus\bigcup C_i)=0$ for $k\ge\max(m,1)$:
+induction on $n$ with the Mayer--Vietoris sequence of the open complements (their union is the
+complement of $\bigcup_{i<n}(C_i\cap C_n)$, again compact convex sets); $n=1$ uses the local model.
+(2) $H_k(W)=0$ for $W$ open and $k\ge m$: a cycle has compact support $K\subset W$; with
+$K\subset B_\rho$, cover the compact set $\bar B_\rho\setminus(W\cap B_\rho)$ by finitely many
+closed balls missing $K$; a primitive in the complement of these balls splits along the disjoint
+open sets $W\cap B_\rho$ and $\mathbb R^m\setminus\bar B_\rho$.
+(3) Open subsets of a retract of an open set satisfy the same; a finite union of open subsets of
+such retracts satisfies $H_k=0$ for $k\ge m+1$ by open Mayer--Vietoris. For $m=0$ such sets are
+points. (4) The long exact sequence of $(P,Q)$ gives $H_k(P,Q)=0$ for $k\ge m+2$.
+
+Lean: \texttt{XP.Completion.PairVanish.proved}; \texttt{radial\_chains}, \texttt{union\_compl\_acy},
+\texttt{open\_acy}, \texttt{local\_acy}, \texttt{chain\_homotopy}.
