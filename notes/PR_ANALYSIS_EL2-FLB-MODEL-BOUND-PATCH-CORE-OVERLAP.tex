@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\W}[3]{W^{#1,#2}\!\left(#3\right)}
+
+\title{Card \texttt{PR\_ANALYSIS\_EL2-FLB-MODEL-BOUND-PATCH-CORE-OVERLAP}\\
+C.4.2: Local Sobolev norm transfer between overlapping Floer patches}
+\author{Implicit Atlas formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Reference and target}
+
+This card formalizes the local chart-change norm comparison underlying
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves} (arXiv:1309.2370v6),
+Definition~C.4.1 and Remark~C.4.2 (together with the local $W^{k,2}$ bundle
+framework of \S C.1.6 and \S B.4): changing the local trivialization / target
+chart on the compact core of a Floer cylinder produces a uniformly commensurable
+local Sobolev norm.
+
+The target \texttt{Targets.PR\_ANALYSIS\_EL2-FLB-MODEL-BOUND-PATCH-CORE-OVERLAP}
+verifies \texttt{Overlap.overlapBound} in module
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.%
+FloerConnectionSection.Model.Bound.Compact.Core.Overlap}.
+Given a \texttt{FloerOperatorDatum} $x$, an order $m$ with $4 \le m \le x.\mathrm{raw}.k$,
+two actual patches $P, Q : \mathrm{FloerPatch}\; x.\mathrm{raw}$, and a point
+$y \in \overline{P.\mathrm{region}} \cap Q.\mathrm{region}$, it produces $r > 0$
+and $C \ge 0$ (independent of the section $f$) such that for every
+$f : \mathrm{FloerAlong}\; x.\mathrm{raw}$ satisfying $x.\mathrm{raw}.\mathrm{IsLocalSobolev}\; m\; f$,
+\[
+  \|P.\mathrm{expr}(f)\|_{\W{m}{2}(P.\mathrm{region}\cap B(y,r))}
+  \le C \cdot \|Q.\mathrm{expr}(f)\|_{\W{m}{2}(Q.\mathrm{region})}.
+\]
+
+\section*{Proof structure}
+
+\paragraph{1. Smooth chart transition and pointwise differential identity.}
+Using the boundaryless smooth manifold structure on the target
+($x.\mathrm{raw}.\mathrm{target}.\sigma.\mathrm{manifold}$ and
+$x.\mathrm{raw}.\mathrm{target}.\mathrm{boundaryless}$), define the open overlap
+domain in $\R^{Q.\dim}$ (\texttt{overlapDom}, \texttt{isOpen\_overlapDom}):
+\[
+  D_{P,Q} = \bigl\{v \in \R^{Q.\dim} :
+    Q.\mathrm{frame}^{-1}(v) \in c_Q.\mathrm{target},\;
+    c_Q^{-1}(Q.\mathrm{frame}^{-1}(v)) \in c_P.\mathrm{source}\bigr\},
+\]
+where $c_P = \mathrm{extChartAt}_I(P.\mathrm{base})$ and
+$c_Q = \mathrm{extChartAt}_I(Q.\mathrm{base})$.
+The coordinate change
+$\psi_{P,Q}(v) = P.\mathrm{frame}(c_P(c_Q^{-1}(Q.\mathrm{frame}^{-1}(v))))$
+(\texttt{transitionMap}) is $C^\infty$ on $D_{P,Q}$ (\texttt{contDiffOn\_transitionMap}),
+and therefore its Fr\'echet derivative $v \mapsto D\psi_{P,Q}(v)$ is $C^\infty$
+on $D_{P,Q}$.
+Because $P.\mathrm{frame}\circ c_P = \psi_{P,Q}\circ Q.\mathrm{frame}\circ c_Q$
+on the open set $c_Q.\mathrm{source}$, the manifold chain rule \texttt{mfderiv\_comp}
+yields the exact pointwise geometric transition formula (\texttt{pointwise\_transition}):
+for any $w \in c_Q.\mathrm{source} \cap c_P.\mathrm{source}$ and $\xi \in E$,
+\[
+  P.\mathrm{frame}(dc_P|_w(\xi))
+  = D\psi_{P,Q}\bigl(Q.\mathrm{frame}(c_Q(w))\bigr)
+    \bigl(Q.\mathrm{frame}(dc_Q|_w(\xi))\bigr).
+\]
+
+\paragraph{2. Nested balls and regularity of the reference map.}
+Since $u = x.\mathrm{raw}.\mathrm{liftMap}$ is continuous, $Q.\mathrm{region}$ is
+open containing $y$, and $u(y) \in c_P.\mathrm{source}$ (from $y \in \overline{P.\mathrm{region}}$
+and $P.\mathrm{inPatch}$), there exist radii $0 < r < R$ such that
+$\overline{B(y,R)} \subseteq Q.\mathrm{region}$ and
+$u(\overline{B(y,R)}) \subseteq c_P.\mathrm{source} \cap c_Q.\mathrm{source}$.
+Set $U = B(y,R)$ and $V = P.\mathrm{region} \cap B(y,r)$; then $U \subseteq Q.\mathrm{region}$
+and $V \Subset U$ (\texttt{IsChartRelCompact}).
+The $Q$-chart coordinates $h = x.\mathrm{raw}.\mathrm{map}.\mathrm{coord}\;Q.\mathrm{base}\;Q.\mathrm{frame}$
+of $u$ are continuous on $\overline{B(y,R)}$ and belong to $\W{k}{2}(U)$ by
+$x.\mathrm{weighted}.1$ (\texttt{localW}), hence to $\W{m}{2}(U)$ for $m \le k$ by
+restricting weak jets (\texttt{isChartSobolev\_mono\_order}).
+Thus $R_{\mathrm{cap}} = \sum_i \|h_i\|_{W^{m,2}(U)} < \infty$ and
+$K = \{(z_0, h(z)) : z \in \overline{B(y,R)}\}$ is a compact subset of the open set
+$W = \R \times D_{P,Q}$.
+
+\paragraph{3. Linear multiplier bound and conversion to real norms.}
+Define the smooth multiplier $\Phi(t, v) = D\psi_{P,Q}(v)$ on $W$ (independent of the
+dummy coordinate $t$). Applying the accepted
+\texttt{Model.Multiplier.linearMultiplier} on $V \Subset U$ with $W, K, \Phi, R_{\mathrm{cap}}$
+yields a finite constant $C_M \in \R_{\ge 0}^\infty$ independent of $f$.
+For any $f$ with $x.\mathrm{raw}.\mathrm{IsLocalSobolev}\; m\; f$, the coordinates
+$Q.\mathrm{expr}(f)$ restrict from $Q.\mathrm{region}$ to $U$ in $\W{m}{2}$,
+$P.\mathrm{expr}(f)(z) = \Phi(z_0, h(z))(Q.\mathrm{expr}(f)(z))$ holds pointwise on $V$,
+and converting the resulting finite $\mathbb{R}_{\ge 0}^\infty$ inequality to $\R$ via
+\texttt{ENNReal.toReal\_mono} and \texttt{enorm\_restrict} gives
+\[
+  \mathrm{chartSobolevNormVec}\; V\; m\; 2\; (P.\mathrm{expr}\; f)
+  \le C_M.\mathrm{toReal} \cdot
+      \mathrm{chartSobolevNormVec}\; Q.\mathrm{region}\; m\; 2\; (Q.\mathrm{expr}\; f).
+\]
+
+\end{document}
