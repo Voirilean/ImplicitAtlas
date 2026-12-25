@@ -1,0 +1,19 @@
+\section*{XT3\_FA\_ELL\_COMPACT\_REG: elliptic regularity on the compact normalization}
+Pardon, Appendix B.4--B.5 (Lemma B.5.2). Statement: \texttt{CompactEllipticRegularity B k}
+for every compact normalized bundle $B$ and every order $k$ (with $k\ge 6$ from the
+statement). Lean: \texttt{...CompactFredholm.Regularity.proved}.
+
+Fix a chart $a$. Each point of the compact set $\overline{\mathrm{core}_a}$ has a neighbourhood
+which the chart change $\varphi_{ab}$ maps into a ball $B(x,r)$ with
+$\overline{B(x,2r)}\subset\mathrm{core}_b$. Finitely many smaller balls cover
+$\overline{\mathrm{core}_a}$. On $B(x,3r/2)$ the weak equation of chart $b$ restricts, and the
+local interior estimate bounds $\|s_b\|_{k,2,B(x,r)}$ by
+$C(\|s_b\|_{0,2}+\|\eta_b\|_{k-1,2})$. Almost everywhere
+$s_a=T_{ba}\,(s_b\circ\varphi_{ab})$ by compatibility and the cocycle identity, so smooth
+pull-back, the smooth matrix multiplier and gluing over the finite cover (all with constants
+chosen before the functions) give $s_a\in W^{k,2}(\mathrm{core}_a)$ with the estimate. Summing
+over $a$ gives the global statement. Separatedness of the atlas is not used.
+
+Files: \texttt{Regularity/Glue.lean} restates, with the same proofs, the two private
+constant-first gluing lemmas of \texttt{SectionAtlas/ReframeBound};
+\texttt{Regularity/Proof.lean} contains the argument.
