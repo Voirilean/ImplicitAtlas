@@ -1135,6 +1135,7 @@ import ImplicitAtlas.Specs.Full.DR.ProjectiveModels
 import ImplicitAtlas.Specs.Full.DR.RelativePairing
 import ImplicitAtlas.Specs.Full.EL.AsymptoticAnalysis
 import ImplicitAtlas.Specs.Full.EL.CylindricalElliptic
+import ImplicitAtlas.Specs.Full.EL.CylindricalRealization
 import ImplicitAtlas.Specs.Full.EL.DeterminantFamilies
 import ImplicitAtlas.Specs.Full.EL.EllipticFredholm
 import ImplicitAtlas.Specs.Full.EL.EllipticLocal
