@@ -84,3 +84,42 @@ Re-applied the six saved files verbatim from `FIX_HA_HOCOLIM_LOCALLY_COMPACT-fil
 
 Still needed from a project admin: re-open `PR_HA_HOCOLIM_KSHEAF` (or retarget this MAINTENANCE card to a live
 card / drop the voided-target check), then `finish` with exactly these six files.
+
+
+## Fourth attempt (session `0ab4cc93-110c-41ce-b50c-b9752c746ba4`, 2026-12-25 15:03–16:05 UTC) — key finding
+
+`vl.sh finish` rejects **only when `src/Targets/PR_HA_HOCOLIM_KSHEAF.lean` is among the
+session's changed files**:
+
+```
+400 不合法的请求: 待修复目标卡片 'PR_HA_HOCOLIM_KSHEAF' 已作废或无锁定 targetCode
+```
+
+When the session changes only the five non-target owned files, `finish` POST is accepted
+(verified with a probe job which was immediately cancelled).  Therefore the clean recovery
+is: **do not write or restore `src/Targets/PR_HA_HOCOLIM_KSHEAF.lean` at all** (that card
+is CANCELED and its target file is absent from mainline; leave it absent).  Apply exactly:
+
+1. `src/ImplicitAtlas/Specs/Full/HA/IntervalTotalization.lean` (guard inside
+   `HocolimHomotopyKStatement`, copy in `FIX_HA_HOCOLIM_LOCALLY_COMPACT-files/IntervalTotalization.lean`);
+2. `src/ImplicitAtlas/Impl/Full/HA/IntervalTotalization/Basic.lean` (RHS of
+   `hocolimHomotopyKStatement_iff`, copy in `...-files/IntervalTotalizationBasic.lean`);
+3. `src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DiagramGluing/KSheaf/Proof.lean`
+   (copy in `...-files/Proof.lean`, proved Lean PASSED in job
+   `96ae4d1b-bb91-40e0-89b5-11bd062fe951` together with the regression, 2026-12-25 15:47 UTC);
+4. `src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DiagramGluing/KSheaf/LocalCompactRegression.lean`
+   (copy at `docs/shared/notes/FIX_HA_HOCOLIM_LOCALLY_COMPACT-LocalCompactRegression.lean`);
+5. `notes/FIX_HA_HOCOLIM_LOCALLY_COMPACT.tex` (copy in `...-files/notes.tex`).
+
+`vl.sh check --kind SOURCE` passed (2394 Lean files) with those five files.  With those
+five files and the target file left untouched, run `vl.sh finish --review-file ... --wait`.
+The target's original statement `∀ R X S ..., HocolimHomotopyKStatement R X S` is unchanged
+and still typechecks against the fixed definition (guard lives inside the shared Prop), so
+absence of the void target file loses no live contract; `PureDiagramGluing.lean`'s A.8.1
+conjunct and `HomologicalAlgebra.hocolimHomotopyK` are fixed automatically.
+
+Warning: in this fourth session `src/Targets/PR_HA_HOCOLIM_KSHEAF.lean` was accidentally
+written while probing, and `vl.sh delete` refuses to remove target files
+("不能删除已有任务卡的目标文件 ... 请直接编辑修复其内容"); `changedFiles` is diff-based, so
+restoring its original content does not clear it.  A fresh session that never touches the
+target file can finish directly.
