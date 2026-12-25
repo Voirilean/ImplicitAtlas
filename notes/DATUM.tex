@@ -1,0 +1,57 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+
+\section*{DATUM: the nodal Cousin datum and its coordinate facts}
+
+\subsection*{Data}
+$F$ is a \texttt{CurveFamilyData g n} and $b\in F.B$.  The structure
+\texttt{NodalLinear.NodalCover F b} bundles, without change, every hypothesis of the parent target
+\texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-UNIV-EXIST-SOLVE-LINEAR} which follows the
+Kodaira--Spencer injectivity and the $H^1$ bound:
+\begin{itemize}
+\item the enumeration $q:\mathrm{Fin}\,\delta\to C_b$ of the nodes (injective, onto the nodes,
+  $\delta\le 3g-3+n$);
+\item node coordinates $X_j,Y_j$ on open sets $O_j\subset T$ and $\tau_j$ on an open $V_n\ni b$, all
+  holomorphic, vanishing at the node and at $b$, with $X_jY_j=\tau_j\circ\pi$, the bound
+  $|X_j|,|Y_j|<\delta_r$, injectivity of $(\pi,X_j,Y_j)$, the description of the non-smooth locus as
+  $\{X_j=Y_j=0\}$ and surjectivity onto $\{xy=\tau_j(a)\}$ (plumbing coordinates, Deligne--Mumford
+  1969, \S1);
+\item a finite family of product charts $\psi_i:\mathbb D\times V\to W_i$ with left inverse
+  $\varphi_i$, whose half discs cover the smooth points of the central fibre, adapted to the marks;
+\item a radius $r\in[3/4,1)$.
+\end{itemize}
+
+\subsection*{Derived objects}
+The overlaps $\mathrm{Ov}_{ij}$, transitions $G_{ij}=\varphi_j\circ\psi_i(\cdot,b)$, the cochains
+$KS$, $\delta w$, $KS_x$, $KS_y$, $\delta x$, $\delta y$, the functionals $d\tau_j$, the conditions
+$VF$, $VFB$ and the branch coordinates $X^b_{ij},Y^b_{ij}$ with their branch sets $A^x,A^y$ are the
+\texttt{let} definitions of the parent target with $\varphi,\psi,X,Y,\tau$ replaced by the fields.
+In addition $\mathrm{Dom}_{ij}=\{z\in B_r: \psi_i(z,b)\in O_j\}$.  The data types of the linear
+problem are
+\begin{itemize}
+\item \texttt{Dat}: $(\theta,\theta_x,\theta_y,s)$; \texttt{DatOk}: the holomorphy and compatibility
+  hypotheses of the surjectivity statement (bounds are not included);
+\item \texttt{Sol}: $(v,w,u,u_y)$; \texttt{Adm}: $VF(w)\wedge VFB(u)\wedge VFB(u_y)$;
+\item \texttt{Solves}, \texttt{Hom}: the inhomogeneous and homogeneous equations, including
+  $d\tau_j(v)=s_j$ resp.\ $0$; \texttt{ZeroSol}: $v=0$, $w=0$ on $B_r$, $u=u_y=0$ on $B_{\delta_r}$.
+\end{itemize}
+
+\begin{theorem}[\texttt{cover\_basic}]
+The sets $\mathrm{Ov},A^x,A^y,\mathrm{Dom}$ are open; $A^x,A^y\subset\mathrm{Dom}$ are disjoint;
+$X^bY^b=0$ on $\mathrm{Dom}$ and $X^b,Y^b$ are holomorphic there; $G_{ij}$ is holomorphic on
+$\mathrm{Ov}_{ij}$ with $\psi_i(z,b)\in W_j$, $G_{ij}z\in B_r$, $\psi_j(G_{ij}z,b)=\psi_i(z,b)$,
+$G_{ji}G_{ij}z=z$, $G_{ij}'(z)\ne0$; $G_{ik}=G_{jk}\circ G_{ij}$ on $\mathrm{Ov}_{ij}$; and
+$z\in B_r$, $\psi_i(z,b)\in W_j$, $G_{ij}z\in B_r$ imply $z\in\mathrm{Ov}_{ij}$.
+\end{theorem}
+\begin{proof}
+The slice $z\mapsto\psi_i(z,b)$ is holomorphic on the unit disc (composition of the chart with
+$z\mapsto(z,b)$, $b\in V$).  Composing with $\varphi_j$, $X_j$, $Y_j$ gives holomorphy of $G,X^b,Y^b$
+on the preimages of $W_j$, $O_j$; openness follows from continuity.  The chart axiom
+$\psi_j(\varphi_j y,\pi y)=y$ applied to $y=\psi_i(z,b)$, with $\pi y=b$, gives the description of
+$\mathrm{Ov}_{ij}$, the inverse relation and the cocycle identity.  Differentiating
+$G_{ji}\circ G_{ij}=\mathrm{id}$ on the open set $\mathrm{Ov}_{ij}$ gives $G_{ij}'\ne0$.  Finally
+$X_jY_j=\tau_j(\pi)$ at $\psi_i(z,b)$ equals $\tau_j(b)=0$.
+\end{proof}
+\end{document}
