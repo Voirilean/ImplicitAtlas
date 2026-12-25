@@ -519,6 +519,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-COORD-INV"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-COORD-LIN"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-COORD-PDE"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-COORD-SMOOTH-ASM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-COORD-SMOOTH-DERV"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-COORD-SMOOTH-FIELDS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-ENERGY-COORD-SMOOTH-PERIOD"] },
