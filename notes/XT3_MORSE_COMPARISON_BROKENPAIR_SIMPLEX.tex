@@ -1,0 +1,25 @@
+\section*{XT3\_MORSE\_COMPARISON\_BROKENPAIR\_SIMPLEX: the simplex direction}
+
+\textbf{Reduction.} Along a descending piece the Morse index does not increase and it drops
+strictly unless the piece is constant (\texttt{Slice.proved}). Since
+$\mathrm{ind}\,p + n - \mathrm{ind}\,q - 1 = 1$ with $n\ge 2$, the space is empty unless $n=2$,
+$\mathrm{ind}\,p=\mathrm{ind}\,q$, all $M$-components are constant and $p=q$. Stability then
+forces each simplex line to be nonconstant, so there are one or two pieces.
+
+\textbf{Model.} A flow coordinate solves $x'=\pi\sin\pi x$; from $0$ to $1$ it is
+$\psi(e^{\pi^2(t-t_0)})$ with $\psi(w)=\tfrac{2}{\pi}\arctan w$. The closures of the images are
+\[\Gamma_r=\{(a,b)\in[0,1]^2 : \sin\tfrac{\pi a}{2}\cos\tfrac{\pi b}{2}
+  = r\cos\tfrac{\pi a}{2}\sin\tfrac{\pi b}{2}\},\qquad r\in[0,1].\]
+$r=1$ is the face $x_1=x_2$, $r=0$ is the broken line through the vertex $(0,1)$, and
+$0<r<1$ are interior points; $r=e^{-\pi^2 d}$ for the difference $d$ of the two translations.
+
+\textbf{Topology.} $r\mapsto\Gamma_r$ is continuous for the Vietoris topology (closed relation
+with compact fibres; explicit continuous selections, using $\psi(w)+\psi(1/w)=1$ near the broken
+end). The inverse is continuous because $\{r<t\}$ and $\{r>t\}$ are detected by meeting an open
+set. Hence the space is homeomorphic to $[0,1]$.
+
+\textbf{Charts.} On $r>0$ the coordinate is $1/r-1$ (no breaking face, zero exactly on $x_1=x_2$);
+on $r<1$ the coordinate is $r$ (one breaking face, zero exactly at the broken line).
+
+Lean: \texttt{Impl.Full.MC.BrokenPairAtlas.Simplex.proved}
+(files \texttt{Curve.lean}, \texttt{Proof.lean}).
