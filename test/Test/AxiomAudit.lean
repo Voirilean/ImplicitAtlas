@@ -485,6 +485,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-PROPER-NORMAL-LIMIT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-RIGID-NECK"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-RIGID-THICK"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-UNIV-EXIST-H1-COUNT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-UNIV-EXIST-H1-LOCAL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-UNIV-EXIST-NODE-ENUM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-ASM"] },
