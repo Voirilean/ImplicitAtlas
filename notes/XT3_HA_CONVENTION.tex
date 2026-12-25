@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_HA\_CONVENTION: Appendix A under Convention A.0.1}
+
+The statement is the conjunction A.0--A.8 of Pardon, arXiv:1309.2370v6, Appendix A, with the
+locally compact Hausdorff convention A.0.1 restored on the quantifiers of A.6 and A.8.1. It is
+proved in Lean by \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.proved}.
+The blocks A.0--A.7 are the previously accepted proofs of the individual statements. A.8.1 is
+obtained from the column filtration of the totalisation together with closure of homotopy
+$\mathcal K$-sheaves under finite filtrations (A.2.11) and shifts. The only new mathematics is
+Lemma A.8.2.
+
+\subsection*{Lemma A.8.2}
+
+Let $(U_I)_{I\subseteq\{1,\dots,n\}}$ be a gluing cover of $X$, $G$ a sheaf, $F_{IJ}$ a
+homotopy diagram of pure homotopy $\mathcal K$-sheaves and
+$\alpha(G_{IJ})\cong H^0F_{IJ}$ compatible isomorphisms, where $G_{IJ}$ is the subsheaf of
+sections supported in $U_I\cap U_J$.
+
+\paragraph{Local compactness.} A homotopy $\mathcal K$-sheaf satisfies compact continuity: each
+compact set, even for the class $0$, has a compact neighbourhood. Hence the hypothesis on
+$F_{\emptyset\emptyset}$ forces $X$ to be locally compact, so the statement over a Hausdorff space
+reduces to the setting of the convention.
+
+\paragraph{Totalisation.} The totalisation is a homotopy $\mathcal K$-sheaf by the column
+filtration. At a point $x$ the support $P_x=\{I: x\in U_I\}$ is convex and, if nonempty, has a
+greatest element by the two axioms of a gluing cover; the intervals outside $P_x$ have vanishing
+$H^0$ and the structure maps inside $P_x$ are isomorphisms on $H^0$. Instead of the spectral
+sequence of the column filtration, cocycles are reduced column by column and the degree zero row
+is contracted by appending the greatest element to a chain. This gives acyclicity of the stalks in
+nonzero degrees and, for $x\in U_I$, bijectivity of the vertex inclusion
+$H^0F_{II}(x)\to H^0(\mathrm{Tot})(x)$. Together with a uniform lower bound this shows that the
+totalisation is pure.
+
+\paragraph{Vertex inclusions.} For compact $K\subseteq U_I$ the mapping cone of
+$F_{II}\to\mathrm{Tot}$ is pure and its stalks vanish in degrees $-1$ and $0$, so
+$H^0F_{II}(K)\cong H^0(\mathrm{Tot})(K)$. Composing with the inverse of the counit
+$\alpha(G_{II})(K)\cong\alpha(G)(K)$ gives $\psi_I\colon\alpha(G)(K)\cong H^0(\mathrm{Tot})(K)$.
+At a point, $\psi_I=\psi_M$ for $I\subseteq M$ because the two vertex inclusions of an edge of the
+interval $[I,M]$ are homotopic; hence $\psi_I=\psi_J$ through $I\cup J$.
+
+\paragraph{Gluing.} A class $h\in H^0(\mathrm{Tot})(K)$ has the germs of $s\in\alpha(G)(K)$ if
+$h_x=\psi_I(s_x)$ for all $x\in K\cap U_I$. Such $h$ is unique because a section of the sheaf with
+vanishing germs is zero, and it exists by covering $K$ with finitely many compact sets each inside
+some $U_I$ and gluing. The resulting map $\varphi_K\colon\alpha(G)(K)\to H^0(\mathrm{Tot})(K)$ is
+natural, injective since each $\psi_I$ is, and surjective by the sheaf property of $\alpha(G)$.
+It satisfies $\varphi\circ\mathrm{counit}_I=(\text{vertex}_I)_*\circ e_{II}$ on every compact set,
+including those not contained in $U_I$, where both sides are determined by their germs; and any
+isomorphism with this property has the germs of $\varphi$, which gives uniqueness.
+\end{document}

@@ -619,6 +619,10 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Em
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Jet
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Mult.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Nem.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Algebra
+import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Gluing
+import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Homology
 import ImplicitAtlas.Impl.Full.XP.Completion.PCCharts.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCCharts.Duality
 import ImplicitAtlas.Impl.Full.XP.Completion.PCCharts.Homotopy
