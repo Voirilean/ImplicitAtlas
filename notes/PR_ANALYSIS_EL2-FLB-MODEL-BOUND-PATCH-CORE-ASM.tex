@@ -1,0 +1,16 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLB-MODEL-BOUND-PATCH-CORE-ASM: local bound near the compact part}
+
+\textbf{Statement} (\texttt{coreLocalBoundAssemble}). For a patch $P$ and $y\in\overline{P}$ with
+$|y_1|\le \mathrm{cut}$ there are $r>0$, $C\ge0$, independent of $f$, with
+$\|f\|_{W^{m,2}(P\cap B(y,r))}\le C\,\|f\|_{\mathrm{along}}$ for periodic local $W^{m,2}$ sections.
+
+\textbf{Proof.} Put $n=-\lfloor y_0\rfloor$; then $y+ne_0$ lies in the fundamental domain, so it is
+contained in some patch $j$ of the norm choice. Shifting that patch by $n$ gives a patch $Q'$
+containing $y$ whose norm on almost periodic sections equals the norm of patch $j$
+(\texttt{shiftPatchNorm}). Apply \texttt{overlapBound} to $P$ and $Q'$. The norm of patch $j$ is at
+most $\|f\|_{\mathrm{along}}$ since all other summands are nonnegative. The tail hypothesis is not
+needed for this step.
+\end{document}
