@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PRATLAS-ORI-GLUE-SHEAF-SECTION: local frames of the descent presheaf}
+
+\textbf{Statement} (\texttt{exists\_glued\_frame}). Every $x\in X$ has an open neighbourhood $U$
+and a section $\sigma_0$ of the descent presheaf over $U$ which generates every fibre and such that
+for every open $V\subseteq U$ a family $y\mapsto f(y)\sigma_0(y)$ is compatible if and only if
+$f:V\to R$ is locally constant.
+
+\textbf{Proof.} Take a regular chart $I$ and a point $y_0$ over $x$, and a local frame $\tau$ of
+$\mathrm{Hom}(o_{E_I},o_{\mathrm{reg}})$ near $y_0$. Relief cycles can be pushed forward along the
+action of $g\in\Gamma_I$, so translates of regular sections are regular
+(\texttt{isRegularSection\_trans}). For $g$ in the stabilizer of $y_0$ the translate of $\tau$ is a
+constant multiple of $\tau$, and the constant is $1$ by local orientability. After shrinking to a
+stabilizer invariant neighbourhood $W$ on which only stabilizer elements identify points,
+$\sigma_0(x')=\mathrm{identify}^{-1}\tau(y)$, $y\in W$ over $x'$, is well defined
+(\texttt{exists\_equivariant\_frame}).
+
+Regularity of $\sigma_0$: in the chart $I$ it is locally a translate of $\tau$. In a chart
+$K\supseteq I$ it is a normal extension of its expression in chart $I$. In an arbitrary chart $J$
+put $K=I\cup J$: both $\sigma_0$ and the normal extension of a frame of chart $J$ are regular in
+chart $K$, so they are constant multiples of a frame of chart $K$; hence $\sigma_0$ is locally a
+constant multiple of the frame of chart $J$. The converse direction of the equivalence uses the
+uniqueness of the constant in the chart $I$.
+\end{document}

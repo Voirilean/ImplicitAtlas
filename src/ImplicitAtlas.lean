@@ -965,6 +965,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.Frame.
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.SheafCross.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.SheafCross.Chain
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.SheafLocal.Basic
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.SheafSection.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Glue.Transfer.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Lines
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Model
