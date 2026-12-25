@@ -810,6 +810,7 @@ import ImplicitAtlas.Impl.Homology.AnnulusDisc.Basic
 import ImplicitAtlas.Impl.Homology.MayerVietoris.Basic
 import ImplicitAtlas.Impl.Homology.SurfaceTop.Components.Basic
 import ImplicitAtlas.Impl.Homology.SurfaceTop.LocalRank.Pair.Basic
+import ImplicitAtlas.Impl.Homology.SurfaceTop.Noncompact.Basic
 import ImplicitAtlas.Impl.Homology.SurfaceTop.RelativeGeometry.Basic
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Assembly.Main
 import ImplicitAtlas.Impl.PhaseOne.Comparison.Augmentation.Bridge.Homology
