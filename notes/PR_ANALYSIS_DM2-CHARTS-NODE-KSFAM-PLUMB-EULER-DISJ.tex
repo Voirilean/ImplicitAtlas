@@ -1,0 +1,92 @@
+% notes/PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-DISJ.tex
+% Homology of pairwise disjoint unions of open discs / annuli.
+\paragraph{Card.} PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-DISJ
+(\emph{两两不交的开圆盘 / 环域并的同调有限维与秩}).
+
+\paragraph{Locked target.}
+\texttt{Targets.verify\_PR\_ANALYSIS\_DM2\_CHARTS\_NODE\_KSFAM\_PLUMB\_EULER\_DISJ} is the conjunction of the
+two statements below; it is discharged by the single term
+$\langle\texttt{Disj.annuli\_ranks},\,\texttt{Disj.disks\_ranks}\rangle$.
+
+\begin{itemize}
+\item \textbf{Disj.annuli\_ranks.} For a topological space $Z$, a finite index type $\iota$, radii
+$a\,b:\iota\to\mathbb{R}$ with $0<a\,i<b\,i$, pairwise disjoint open sets $V:\iota\to\mathrm{Set}\,Z$, and
+homeomorphisms $\{x\in\mathbb{C}\mid a\,i<\lVert x\rVert<b\,i\}\simeq V\,i$, the rational homology
+$H_k(\bigcup_i V\,i;\mathbb{Q})$ (=\texttt{VFC.HQ} $k$) is finite-dimensional for $k=0,1,2$ with ranks
+\[
+\operatorname{rk}H_0=\#\iota,\qquad \operatorname{rk}H_1=\#\iota,\qquad \operatorname{rk}H_2=0 .
+\]
+\item \textbf{Disj.disks\_ranks.} Same hypothesis with open discs
+$\mathrm{ball}(0,r\,i)\simeq V\,i$ ($0<r\,i$); the ranks are
+\[
+\operatorname{rk}H_0=\#\iota,\qquad \operatorname{rk}H_1=0,\qquad \operatorname{rk}H_2=0 .
+\]
+\end{itemize}
+
+\paragraph{Inputs (completed sibling cards on the mainline).}
+\begin{itemize}
+\item \texttt{Euler.Disj.Ann.annulus\_ranks} (card \dots-DISJ-ANN): the open annulus
+$\{a<\lVert x\rVert<b\}\subset\mathbb{C}$ has rational homology of rank $(1,1,0)$ in degrees $0,1,2$.
+\item \texttt{Euler.Disj.Disk.disc\_ranks} (card \dots-DISJ-DISK): the open disc
+$\mathrm{ball}(0,r)\subset\mathbb{C}$ has rational homology of rank $(1,0,0)$.
+\item \texttt{Euler.Disj.DisjointUnion.disjoint\_union\_finrank} (card \dots-DISJ-UNION): for a finite family
+of pairwise disjoint \emph{open} sets $V\,i$ in a space $X$, if each $H_k(V\,i;\mathbb{Q})$ is
+finite-dimensional then so is $H_k(\bigcup_i V\,i;\mathbb{Q})$, and
+\[
+\operatorname{rk}H_k\Big(\bigcup_i V\,i;\mathbb{Q}\Big)\;=\;\sum_{i:\iota}\operatorname{rk}H_k(V\,i;\mathbb{Q}).
+\]
+This is the Mayer--Vietoris / disjoint-union splitting
+$H_k\big(\bigsqcup_i V\,i\big)\cong\bigoplus_i H_k(V\,i)$, pulled back along the subtype
+$\bigsqcup_i V\,i\to\bigcup_i V\,i$.
+\item \texttt{Euler.Disj.DisjointUnion.homeo\_finiteDimensional} (card \dots-DISJ-UNION): finite
+dimensionality of $H_k(-;\mathbb{Q})$ is a homeomorphism invariant.
+\item \texttt{Euler.Homeo.homeo\_HQ} (card \dots-HOMEQ): a homeomorphism $A\simeq B$ induces a
+$\mathbb{Q}$-linear isomorphism $H_k(A;\mathbb{Q})\simeq H_k(B;\mathbb{Q})$ for every $k$; in particular
+it preserves the rank.
+\end{itemize}
+
+\paragraph{Assembly (identical for both statements).}
+Both proofs share one auxiliary step, written inline as \texttt{key n c}:
+for a degree $n$ and a constant $c\in\mathbb{N}$, \emph{if} every model piece (annulus or disc indexed by
+$i$) has finite-dimensional $H_n$ with rank $c$, \emph{then} $H_n(\bigcup_i V\,i;\mathbb{Q})$ is
+finite-dimensional with rank $c\cdot\#\iota$. The chain of rewrites is
+\[
+\operatorname{rk}H_n\Big(\bigcup_i V\,i\Big)
+\;\overset{\texttt{disjoint\_union\_finrank}}{=}\;\sum_{i}\operatorname{rk}H_n(V\,i)
+\;\overset{\texttt{homeo\_HQ}}{=}\;\sum_{i}\operatorname{rk}H_n(\text{model}_i)
+\;=\;\sum_{i}c\;=\;c\cdot\#\iota ,
+\]
+where the finite-dimensionality hypothesis of \texttt{disjoint\_union\_finrank} is supplied piecewise by
+\texttt{homeo\_finiteDimensional}. The step $\sum_i c=c\cdot\#\iota$ is \texttt{Finset.sum\_const}
+together with \texttt{Finset.card\_univ}; the outer uses then simplify $1\cdot\#\iota=\#\iota$ and
+$0\cdot\#\iota=0$.
+
+The six conjuncts are obtained by instantiating \texttt{key} per degree:
+\[
+\begin{array}{c|ccc}
+ & n=0 & n=1 & n=2\\ \hline
+\text{annuli (}\texttt{annuli\_ranks}\text{)} & c=1 & c=1 & c=0\\
+\text{discs (}\texttt{disks\_ranks}\text{)} & c=1 & c=0 & c=0
+\end{array}
+\]
+reading the constants $c$ off \texttt{Ann.annulus\_ranks} and \texttt{Disk.disc\_ranks} respectively.
+
+\paragraph{Paper alignment.}
+The two model computations are classical: Hatcher, \emph{Algebraic Topology}, \S2.2, Proposition~2.2
+(a contractible space, here the open disc, has $H_0=\mathbb{Z}$ and $H_n=0$ for $n>0$) and
+Proposition~2.4 together with the homotopy equivalence annulus $\simeq S^1$
+(ranks $(1,1,0)$, computed there via Mayer--Vietoris, Proposition~2.6 / the Mayer--Vietoris sequence).
+The additivity of ranks over a finite disjoint union is Proposition~2.6 of the same section
+($H_n\big(\bigsqcup_i X_i\big)\cong\bigoplus_i H_n(X_i)$), applied here to the open cover of
+$\bigcup_iV\,i$ by the pairwise disjoint open sets $V\,i$; all intersections are empty, so the
+Mayer--Vietoris sequence degenerates into the direct-sum splitting.
+In Pardon, \emph{Implicit atlases and virtual fundamental chains} (appendix on plumbing), these are the
+homological facts feeding the plumbing computation of the Euler characteristic
+$\chi=2-2g-n$ (Euler's polyhedron formula): the open discs and annuli attached at the nodes of the
+$K$-$S$ family are pairwise disjoint open subsets of the nodal curve, so the homology of their union is
+the direct sum of the pieces, each contributing $\chi(\text{disc})=1$ and $\chi(\text{annulus})=0$.
+
+\paragraph{Deliverable.}
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Node/KSFamily/Gluing/Euler/Disj.lean}
+(namespace \texttt{\dots Euler.Disj}, theorems \texttt{annuli\_ranks}, \texttt{disks\_ranks}), stated
+verbatim as in the locked target.
