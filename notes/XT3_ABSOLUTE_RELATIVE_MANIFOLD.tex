@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\section*{XT3\_ABSOLUTE\_RELATIVE\_MANIFOLD: Pardon, Lemma 4.3.1 (manifold part)}
+
+\begin{theorem}
+Let $I\subseteq J$ and $n\ge 1$ with $n=d+\dim E_{\mathcal A}+|I|$. Then $X_{I,J,\mathcal A}$ carries a
+half-space atlas whose boundary is
+$(\partial X)_{I,J,\mathcal A}\cup\bigcup_{\alpha\in I}\{t_\alpha=0\}$, and in which
+$(\partial X)_{I,J,\mathcal A}$ is a closed tame codimension-zero submanifold of the boundary.
+\end{theorem}
+Lean: \texttt{ImplicitAtlas.Impl.Full.VA.DeformationCharts.proved}.
+
+\section*{Proof}
+Fix $p=(e^0,t^0,x^0)$ and let $K=\{\alpha: t^0_\alpha>0\}\subseteq I$.
+
+\textbf{1. Regularity nearby} (\texttt{exists\_regular\_nbhd}). There is an open neighbourhood $U$
+of $x^0$ in $X_J^{\rm reg}$ such that $\psi_{MJ}(z)\in X_M^{\rm reg}$ for every $K\subseteq M\subseteq J$
+and every $z\in U$ with $s_{J\setminus M}(z)=0$. At $z=x^0$ this follows from the cocycle identity
+$\psi_{KJ}=\psi_{KM}\psi_{MJ}$ and axiom (ix) applied to $(K,M)$; openness follows from continuity
+of $\psi_{MJ}$, and there are finitely many $M$.
+
+\textbf{2. Local parameters} (\texttt{exists\_param}). Axiom (ix) for $(K,J)$ gives a chart
+$z\mapsto(u(z),s_{J\setminus K}(z))$ of $X_J$ near $x^0$. Near $p$ a point of $X_{I,J,\mathcal A}$ is
+determined by $u$, the components $e_\alpha$ ($\alpha\notin K$), $t_\alpha>0$ ($\alpha\in K$) and
+$t_\alpha\ge 0$ ($\alpha\in I\setminus K$): one puts $s_\alpha=t_\alpha e_\alpha$ for
+$\alpha\in J\setminus K$, recovers $x$ from the chart, and sets $e_\alpha=s_\alpha(x)/t_\alpha$ for
+$\alpha\in K$. Step 1 gives the footprint condition. The number of free parameters is
+$(d+\dim E_K)+\dim E_{\mathcal A\setminus K}+|K|+|I\setminus K|=n$ (one of them being the half-line
+coordinate of $u$ in the boundary case).
+
+\textbf{3. Corners} (\texttt{Corner.lean}). The map $q(a,b)=(2ab,a^2-b^2)$ is a homeomorphism of the
+quadrant onto the half plane $[0,\infty)\times\mathbb R$, sending the two edges to the boundary, with
+$b=0$ exactly on $\{0\}\times[0,\infty)$. By induction $[0,\infty)^k\cong[0,\infty)\times\mathbb R^{k-1}$
+for $k\ge1$, boundary to boundary. Hence:
+\begin{itemize}
+\item interior chart of $X_J$, $k=|I\setminus K|\ge1$: a half space whose boundary is
+$\{\text{some }t_\alpha=0\}$;
+\item interior chart, $k=0$: embed $\mathbb R^n$ into the open half space by exponentiating one
+coordinate (uses $n\ge1$);
+\item boundary chart, $k=0$: the half-line coordinate of $u$ is the normal coordinate;
+\item boundary chart, $k\ge1$: apply the corner homeomorphism to the $t$'s to get one half-line
+coordinate $a$, then $q(a,b)$ with $b$ the boundary coordinate of $u$; the atlas boundary $b=0$
+becomes $\{y_0=0,\ y_1\ge0\}$.
+\end{itemize}
+These are the three tame models. In every chart $y_0=0$ holds exactly on
+$(\partial X)_{I,J,\mathcal A}\cup\bigcup_{\alpha\in I}\{t_\alpha=0\}$, so for the atlas consisting of
+these charts that set is the boundary. \qed
+\end{document}

@@ -469,6 +469,8 @@ import ImplicitAtlas.Impl.Full.VA.AtlasProductCore.Basic
 import ImplicitAtlas.Impl.Full.VA.BoundaryPartial.Boundary
 import ImplicitAtlas.Impl.Full.VA.BoundaryPartial.Cone
 import ImplicitAtlas.Impl.Full.VA.CellStrata.Basic
+import ImplicitAtlas.Impl.Full.VA.DeformationCharts.Basic
+import ImplicitAtlas.Impl.Full.VA.DeformationCharts.Corner
 import ImplicitAtlas.Impl.Full.VA.EquivariantDeformation.Basic
 import ImplicitAtlas.Impl.Full.VA.ExteriorDeformationProduct.Basic
 import ImplicitAtlas.Impl.Full.VA.ExteriorDualLine.Basic
