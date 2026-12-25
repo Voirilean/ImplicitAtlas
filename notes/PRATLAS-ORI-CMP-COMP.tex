@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PRATLAS-ORI-CMP-COMP: the normal comparison composes}
+
+Source: Pardon, Definition 4.1.3 (compatibility along $I\subseteq J\subseteq K$) and Remark 4.2.2.
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.comparisonComp}
+proves \texttt{NormalComparisonComp A R}.
+
+Since each comparison is the inverse of the normal extension, it suffices to show
+$\mathrm{ext}_{IK}=\mathrm{ext}_{JK}\circ\mathrm{ext}_{IJ}$. With
+$\chi\colon E_{K\setminus I}\cong E_{J\setminus I}\times E_{K\setminus J}$ and
+$\omega=$ point product decomposition of $o_{E_{K\setminus I}}$ along $\chi$, this follows from
+\[
+ d_{JK}^{-1}\bigl(d_{IJ}^{-1}(a\otimes b)\otimes c\bigr)=d_{IK}^{-1}\bigl(a\otimes\omega^{-1}(b\otimes c)\bigr)
+\]
+for both the obstruction decompositions and the chart decompositions $d$.
+
+\paragraph{Composite chart.} $(c_{JI}\times\mathrm{id})\circ c_{KJ}$, regrouped by $\chi^{-1}$, is a
+partial homeomorphism onto $X_I\times E_{K\setminus I}$. Transport along it equals the successive
+transports (\texttt{cc\_transport\_comp}): naturality of the point cross product for the first factor
+and its associativity.
+
+\paragraph{Comparison with the given chart.} The composite normal coordinate is
+$\chi^{-1}(s_{J\setminus I}(\mathrm{pr}\,c_{KJ}w),s_{K\setminus J}w)$, which agrees with
+$s_{K\setminus I}w$ only where $s_{K\setminus J}w=0$; the card text says ``same normal coordinates'',
+which holds only there. The straight segment between the two still vanishes only when
+$s_{K\setminus I}w=0$ (apply the $E_{K\setminus J}$ component first), and on that zero slice both
+first coordinates are $\psi_{IK}w$. Hence the homotopy argument of CMP-MODEL applies with a segment
+in the normal factor as well (\texttt{cc\_transport\_compare}).
+
+All normal factors stay on the right, so no Koszul sign occurs. Boundary points use the restricted
+charts \texttt{edgeAt} in the same way.
+\end{document}
