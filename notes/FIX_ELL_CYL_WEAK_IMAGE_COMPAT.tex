@@ -1,0 +1,359 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,
+  columns=fullflexible,keepspaces=true,showstringspaces=false}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\leanname}[1]{\code{#1}}
+
+\title{FIX\_ELL\_CYL\_WEAK\_IMAGE\_COMPAT\\[2pt]
+\large Compatibility migration: the ordinary weak equation is the cylindrical
+weak equation on the actual representatives}
+\author{Voirilean maintenance card \code{FIX\_ELL\_CYL\_WEAK\_IMAGE\_COMPAT}
+(project \code{implicit-atlas}, session \code{f9c9034f-1dbd-466a-8a84-0e49e18d06c8})}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+
+\section{Scope and outcome}
+
+This is an atomic compatibility migration authorised as a prerequisite of the
+core-geometry repair that follows the two \code{INVALID\_STATEMENT} reports on
+\code{PR\_ANALYSIS\_EL2-ELL-CYL} (Section~\ref{sec:invalid}).  It changes
+\emph{only} the body of the definition \leanname{IsOrdinaryWeakImage} in
+\code{src/ImplicitAtlas/Specs/Full/EL/WeightedInclusion.lean} and the two
+statements in \code{src/ImplicitAtlas/Impl/Full/EL/WeightedInclusion/Compatibility.lean}
+that mention it.  The mathematical content is unchanged: the already accepted
+theorem \leanname{ordinaryWeakImage\_iff} (\code{Compatibility.lean:62}, before the
+edit) proved that the old explicit formula is logically equivalent to
+\[
+  \leanname{IsWeakImage}\ D\ \delta_b\ \delta_m\ (\leanname{incSrcRep}\ D\ \delta_b\ \delta_m\ u)\ (\leanname{incTgtRep}\ D\ \eta),
+\]
+and the migration promotes this equivalence to a definition, keeping the old
+formula as a regression theorem proved from the same lemma
+\leanname{srcEndExpr\_incSrcRep}.
+
+Nothing else was touched: the weak equation \leanname{IsWeakImage} itself, the
+ordinary carriers and norms (\leanname{ordinarySrcSections},
+\leanname{ordinaryTgtSections}, \leanname{ordinarySrcNorm},
+\leanname{ordinaryTgtNorm}), the structure \leanname{ComparisonRealization}
+(\code{WeightedInclusion.lean:142}, in particular the field
+\leanname{realizesOrd} at line 167 whose \emph{type} is unchanged), the statement
+\leanname{WeightedInclusionStatement}, every core maintenance file, every locked
+target and every other maintenance dependency are left verbatim.  No
+reverse import of the \code{Targets} namespace was introduced (the files import only
+\code{ImplicitAtlas.Specs.Full.EL.CylindricalElliptic},
+\code{ImplicitAtlas.Specs.Full.EL.NormalizedElliptic} and
+\code{ImplicitAtlas.Specs.Full.EL.WeightedInclusion}), and none of the forbidden
+proof constructs listed in the project rules appears in the owned paths.
+
+\section{The defect: a parallel copy of the weak equation}
+
+\subsection{Old state}
+
+Before the edit, \code{WeightedInclusion.lean:132-138} defined the ordinary
+weak equation by an \emph{explicit copy} of the formula of
+\leanname{IsWeakImage} (\code{CylindricalElliptic.lean:471-474}):
+\begin{lstlisting}
+def IsWeakImage (s : SrcTuple D) (η : TgtTuple D) : Prop :=
+  (∀ a, (D.op a).WeakEquation (D.S.chart a).target (s.1 a) (η.1 a)) ∧
+    ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
+      (srcEndExpr D δb δm s e) (η.2 e)
+\end{lstlisting}
+\begin{lstlisting}
+def IsOrdinaryWeakImage (u η : OrdinaryTuple D) : Prop :=
+  (∀ a, (D.op a).WeakEquation (D.S.chart a).target (u.1 a) (η.1 a)) ∧
+    ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
+      (ordinarySrcExpr D δb δm u e) ((incTgtRep D η).2 e)
+\end{lstlisting}
+with \leanname{srcEndExpr} at \code{CylindricalElliptic.lean:429-430},
+\[
+  \leanname{srcEndExpr}\ D\ \delta_b\ \delta_m\ s\ e\ y
+  \;=\; s.2.1\ e + e^{-(\leanname{D.endWeight}\ \delta_b\ \delta_m\ e)\cdot \leanname{dist}(y)} \bullet s.2.2\ e\ y .
+\]
+The two notions were tied together only by a \emph{theorem},
+\leanname{ordinaryWeakImage\_iff} (\code{Compatibility.lean:62-66}), whose proof
+unfolded both definitions and closed the remaining gap with the lemma
+\leanname{srcEndExpr\_incSrcRep} (\code{Compatibility.lean:49-60}):
+\[
+  \leanname{srcEndExpr}\ D\ \delta_b\ \delta_m\ (\leanname{incSrcRep}\ D\ \delta_b\ \delta_m\ u)\ e
+  \;=\; \leanname{ordinarySrcExpr}\ D\ \delta_b\ \delta_m\ u\ e ,
+\]
+proved there by distinguishing the spectral type (\code{.main} / \code{.bubble})
+and cancelling the two real exponents $e^{\delta\,\mathrm{dist}}\cdot e^{-\delta\,\mathrm{dist}}=1$
+on bubble ends.
+
+\subsection{Why this is a defect}
+
+The planned core repair (removal of the disc covered by the collar from the
+core equations and Sobolev norms, see Section~\ref{sec:invalid}) revises the
+\emph{core} notion \leanname{IsWeakImage}.  With the old layout the ordinary row
+of Pardon's square (B.5.7) would keep a stale copy of the pre-repair formula:
+\leanname{ordinaryWeakImage\_iff} would break at release time, the two rows of
+(B.5.7) would no longer be the same operator, and every downstream theorem
+stated through \leanname{ComparisonRealization} would silently change meaning.
+The fix is to let the ordinary row \emph{inherit} the core equation through the
+actual representative-level vertical maps, which is also what the paper says
+(Section~\ref{sec:paper}): the bottom row of (B.5.7) is the restriction of the top
+row along the vertical inclusions.
+
+\section{The two INVALID\_STATEMENT reports on PR\_ANALYSIS\_EL2-ELL-CYL}
+\label{sec:invalid}
+
+The card \code{PR\_ANALYSIS\_EL2-ELL-CYL} (Pardon B.5.2 / C.4 / C.11.1,
+\leanname{cylindricalEllipticAnalysis}) carries two \code{INVALID\_STATEMENT}
+feedbacks (\code{invalidStatementStreak = 2}); both give the \emph{same}
+counterexample and both are about the \emph{core} specification
+\code{Specs/Full/EL/CylindricalElliptic.lean}, not about
+\code{WeightedInclusion.lean}.
+
+\begin{enumerate}
+\item Feedback \code{443338b9-8b4c-4154-b0c0-3c0768f76e3d} by \code{starry-sky-155},
+  created \code{2026-12-25T00:51:08Z}: \emph{``CylindricalEnd (and
+  CylindricalEllipticData.Admissible) never requires collar to be nonempty or to
+  surround the start of the end, so an end can be completely detached from the
+  compact core. A half cylinder without boundary condition has an infinite
+  dimensional kernel, hence no realization can satisfy fredholmCondition op.''}
+\item Feedback \code{42e6d544-d79e-42ab-a179-57990d4b106b} by \code{Voirilyn},
+  created \code{2026-12-25T01:03:51Z}: same conclusion, with a fully written-out
+  verification of every field of \leanname{CylindricalEllipticData.Admissible},
+  \leanname{IsClassRealization}, \leanname{IsWeakImage} and
+  \leanname{fredholmCondition}, and a detailed repair suggestion.
+\end{enumerate}
+
+\paragraph{Counterexample (both reports).}
+$\iota = \mathrm{Fin}\ 2$, $J = \begin{pmatrix}0&-1\\1&0\end{pmatrix}$, $k = 6$,
+$\delta_b = \delta_m = \tfrac12$.  Core: the torus $\mathbb{T}^2$ with four
+translation charts (targets = open squares of half-width $2/5$ around the centres
+$\{0,\tfrac12\}^2$, cores of half-width $3/10$), trivial cocycles, constant
+coefficients $A(1) = I/2$, $A(0) = J/2$, $B = 0$ (symbol
+$\xi_0 J/2 + \xi_1 I/2$ has determinant $(\xi_0^2+\xi_1^2)/4 > 0$).  One bubble
+end: \code{collar = ∅}, so \code{collar\_sub}, \code{change\_mem},
+\code{contDiffOn\_change}, the frame conditions and \code{glue\_natural} are
+vacuous; end operator $A(1) = I/2$, $A(0) = J/(4\pi)$, $B = 0$, i.e.
+\code{cylindricalDbar (2*π)⁻¹ J}, equal to its own limit.  Every field of
+\leanname{Admissible} $6\ \tfrac12\ \tfrac12$ holds.  For $n \ge 1$ put
+$u_n(y) = e^{-n y_1}(\cos 2\pi n y_0,\,-\sin 2\pi n y_0)$; then
+$\partial_1 u_n = -n u_n$, $J\partial_0 u_n = 2\pi n\, u_n$, whence
+$\tfrac12\partial_1 u_n + \tfrac{J}{4\pi}\partial_0 u_n \equiv 0$, and
+$s_n := (0, 0, e^{y_1/2} u_n) \in \leanname{srcSections}$.  For any
+\leanname{CylindricalFredholmRealization}, \leanname{surj}/\leanname{exists\_rep}
+and \leanname{realizes} give \leanname{IsWeakImage} $s_n\ \eta_n$; the core
+equation and the classical end equation force $\eta_n = 0$ a.e.\ (du
+Bois--Reymond), so \leanname{norm\_rep} gives $\mathrm{op}\,x_n = 0$.  The $x_n$
+are linearly independent (a vanishing combination has \leanname{srcNorm} $0$,
+hence $\sum c_n e^{-(n-1/2)s}\cos 2\pi n t$ has zero $L^2$-norm over one period,
+so all $c_n = 0$).  Hence $\ker(\mathrm{op})$ is infinite dimensional and
+\leanname{fredholmCondition} fails: \leanname{Nonempty
+(CylindricalFredholmRealization $\dots$)} is impossible.
+
+\paragraph{Missing hypotheses (both reports, as repair suggestion).}
+The spec needs the core equations and Sobolev norms restricted to the surface
+with the disc covered by the collar removed, \code{collar} a nonempty annulus
+inside $\{\mathrm{start} < s < \mathrm{start}+1\}$, \code{change} a
+diffeomorphism onto its image (frames invertible there).  A nonempty collar
+alone is not sufficient: the core atlas would still contain the disc behind the
+end, the matching would impose one condition per growing Fourier mode and the
+cokernel would stay infinite dimensional.
+
+\paragraph{Relation to this card.}
+The FIX card description (which prevails in case of discrepancy) does
+\emph{not} ask to repair the core geometry here; it asks for the atomic
+compatibility migration that lets the ordinary row follow the core row
+automatically once the core maintenance publishes the new de-disc core target.
+The two reports therefore define the \emph{motivation}; the actual edit is the
+one described in Section~\ref{sec:edit}.  The card
+\code{FIX\_ELL\_CYL\_WEIGHTED\_INCLUSION} keeps its formal \code{blocked}
+dependency; it was not cancelled, claimed or modified.
+
+\section{Paper alignment}
+\label{sec:paper}
+
+Pardon, \emph{Implicit atlases and virtual fundamental chains}, arXiv:1309.2370v6,
+Lemma B.5.2, p.\ 145 (local text
+\code{downloads/implicit-atlas/docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt},
+lines 6695--6718).  The commutative square (B.5.7) is
+\[
+\begin{array}{ccc}
+W^{k,2,\delta}(C_\alpha, u_\alpha^* TX) & \xrightarrow{\;D_{\alpha,y}\;} &
+  W^{k-1,2,\delta}(\widetilde C_\alpha, \Omega^{0,1}_{\widetilde C_\alpha,j_y}\otimes_{\mathbb C} u_\alpha^* TX) \\
+\text{vertical } \big\downarrow & & \text{vertical } \big\downarrow \\
+W^{k,2}(C_\alpha, u_\alpha^* TX) & \xrightarrow{\;D_{\alpha,y}\;} &
+  W^{k-1,2}(\widetilde C_\alpha, \Omega^{0,1}_{\widetilde C_\alpha}\otimes_{\mathbb C} u_\alpha^* TX)
+\end{array}
+\tag{B.5.7}
+\]
+``Both horizontal operators are Fredholm, and the induced map from the kernel
+(resp.\ cokernel) of the bottom horizontal map to the kernel (resp.\ cokernel)
+of the top horizontal map is an isomorphism.''  The remark after (B.5.7)
+explains the vertical inclusions: for $f : D^2 \to \mathbb R$ the
+$W^{k,2,\delta}$-norm of the pullback to $[0,\infty)\times S^1$ is bounded by
+the $W^{k,2}$-norm on $D^2$ (and the same for $1$-forms), using $\delta < 1$
+(formalised as \leanname{PullbackNormBound}, \code{WeightedInclusion.lean:36}).
+
+In the formalisation the \emph{same} symbol $D_{\alpha,y}$ sits in both rows,
+and the square commutes.  \leanname{ComparisonRealization}
+(\code{WeightedInclusion.lean:142-176}) is the Banach-space version of the square:
+\leanname{opOrd}, \leanname{opW}, \leanname{incS}, \leanname{incT},
+\leanname{commute : opW (incS x) = incT (opOrd x)}, with the representative-level
+vertical maps \leanname{incSrcRep} (\code{WeightedInclusion.lean:85-92}: on
+bubble ends the free constant is $u.2\ e\ 0$ and the remainder is
+$e^{\delta_b\,\mathrm{dist}}(\cdot - u.2\ e\ 0)$; on main ends the raw function)
+and \leanname{incTgtRep} (\code{WeightedInclusion.lean:95-98}: on bubble ends
+\leanname{bubbleTargetPull} of the form; on main ends the raw form).
+Commutativity of (B.5.7) is exactly the statement that ``$D u = \eta$ in the
+bottom row'' \emph{is} ``$D(\mathrm{inc}\,u) = \mathrm{inc}\,\eta$ in the top
+row''.  The new definition of \leanname{IsOrdinaryWeakImage} says precisely
+this, so the ordinary and the weighted weak equation are the same equation by
+construction, and the former explicit formula (core charts and punctured discs in
+cylinder coordinates) is retained as the regression theorem
+\leanname{ordinaryWeakImage\_iff\_explicit}, which is the part that will have to
+be re-derived (not re-defined) after the core maintenance changes
+\leanname{IsWeakImage}.
+
+\section{The edit, verbatim}
+\label{sec:edit}
+
+\subsection{\code{src/ImplicitAtlas/Specs/Full/EL/WeightedInclusion.lean}}
+
+\noindent\textbf{Before} (lines 132--138; file 192 lines, sha256
+\code{6522f2a9921aa4f5e46802c4026e8d88fc48f4406e401dec169e788073aa185c}):
+\begin{lstlisting}
+/-- The same differential expression, written on core charts and the
+punctured discs in cylinder coordinates. Regularity across the puncture
+is imposed on both representatives by the ordinary carriers. -/
+def IsOrdinaryWeakImage (u η : OrdinaryTuple D) : Prop :=
+  (∀ a, (D.op a).WeakEquation (D.S.chart a).target (u.1 a) (η.1 a)) ∧
+    ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
+      (ordinarySrcExpr D δb δm u e) ((incTgtRep D η).2 e)
+\end{lstlisting}
+\noindent\textbf{After} (lines 132--142; file 196 lines, sha256
+\code{b76b92d57974f920b54b12bd47827cfc09fb1e82bdb7d766b695105dc83bfac2}):
+\begin{lstlisting}
+/-- The ordinary weak equation is the weak equation `D s = η` of the cylindrical
+model (Pardon (B.5.7), top row) read through the actual representative-level
+vertical maps `incSrcRep`, `incTgtRep`: by the commutativity of (B.5.7) the
+bottom-row equation on `u`, `η` is the top-row equation on the included
+representatives, so the two weak equations coincide by construction. Unfolding
+through `srcEndExpr_incSrcRep` recovers the former explicit formula on the core
+charts and the punctured discs in cylinder coordinates
+(`ordinaryWeakImage_iff_explicit` in `Impl/Full/EL/WeightedInclusion/Compatibility.lean`).
+Regularity across the puncture is imposed on both representatives by the
+ordinary carriers. -/
+def IsOrdinaryWeakImage (u η : OrdinaryTuple D) : Prop :=
+  IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η)
+\end{lstlisting}
+The type of \leanname{IsOrdinaryWeakImage} is unchanged
+(\code{OrdinaryTuple D → OrdinaryTuple D → Prop}); only its body changed.
+
+\subsection{\code{src/ImplicitAtlas/Impl/Full/EL/WeightedInclusion/Compatibility.lean}}
+
+\noindent\textbf{Before} (lines 62--66; file 78 lines, sha256
+\code{315d8a99abae67bfc2b10b33a7b4158e3657a473fc9ba6af798de882f06f72d1}):
+\begin{lstlisting}
+theorem ordinaryWeakImage_iff (u η : OrdinaryTuple D) :
+    IsOrdinaryWeakImage D δb δm u η ↔
+      IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η) := by
+  simp only [IsOrdinaryWeakImage, IsWeakImage, srcEndExpr_incSrcRep]
+  rfl
+\end{lstlisting}
+\noindent\textbf{After} (lines 62--78; file 90 lines, sha256
+\code{3ac5a9feb55b3b0e535e082c4ec4fa16ee0b7c5171fad27070ee0959b5860ca6}):
+\begin{lstlisting}
+/-- Since the compatibility migration the ordinary weak equation is, by
+definition, the weak equation of the cylindrical model on the actual
+representatives `incSrcRep D δb δm u`, `incTgtRep D η`. -/
+theorem ordinaryWeakImage_iff (u η : OrdinaryTuple D) :
+    IsOrdinaryWeakImage D δb δm u η ↔
+      IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η) :=
+  Iff.rfl
+
+/-- Regression for the former explicit definition of `IsOrdinaryWeakImage`:
+the same differential expression written on the core charts and, through
+`srcEndExpr_incSrcRep`, on the punctured discs in cylinder coordinates. -/
+theorem ordinaryWeakImage_iff_explicit (u η : OrdinaryTuple D) :
+    IsOrdinaryWeakImage D δb δm u η ↔
+      (∀ a, (D.op a).WeakEquation (D.S.chart a).target (u.1 a) (η.1 a)) ∧
+      ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
+        (ordinarySrcExpr D δb δm u e) ((incTgtRep D η).2 e) := by
+  simp only [IsOrdinaryWeakImage, IsWeakImage, srcEndExpr_incSrcRep]
+  rfl
+\end{lstlisting}
+\leanname{ordinaryWeakImage\_iff} keeps its exact former statement (so every
+client compiles unchanged) and is now \code{Iff.rfl} because the two sides are
+definitionally equal.  The former proof script, unchanged, proves the regression
+theorem: after unfolding \leanname{IsOrdinaryWeakImage} and \leanname{IsWeakImage}
+and rewriting with \leanname{srcEndExpr\_incSrcRep}, the two sides differ only by
+the definitional projections \code{(incSrcRep D δb δm u).1 = u.1} and
+\code{(incTgtRep D η).1 = η.1}, which \code{rfl} discharges.  All other
+declarations of the file (\leanname{norm\_bubbleParam}, \leanname{bubbleParam\_mem},
+\leanname{normalized\_disc\_conditions}, \leanname{srcEndExpr\_incSrcRep},
+\leanname{ComparisonRealization.ordinary\_image\_weighted}) are untouched.
+
+\section{Affected reference points}
+
+\begin{itemize}
+\item \code{Specs/Full/EL/WeightedInclusion.lean:135} \leanname{IsOrdinaryWeakImage}
+  -- definition changed (body only).  Declaration search over the whole project
+  (including upstream dependencies) finds the identifier only here and at
+  \code{Compatibility.lean:62}; the additional use inside the structure field
+  \leanname{realizesOrd} (\code{WeightedInclusion.lean:167}) is type-level only
+  and is unaffected.
+\item \code{Impl/Full/EL/WeightedInclusion/Compatibility.lean:62}
+  \leanname{ordinaryWeakImage\_iff} -- statement unchanged, proof replaced by
+  \code{Iff.rfl}; \code{:70-74}
+  \leanname{ComparisonRealization.ordinary\_image\_weighted} uses it through
+  \code{.mp} and is unchanged.
+\item \code{Impl/Full/EL/WeightedInclusion/Compatibility.lean:70} (new)
+  \leanname{ordinaryWeakImage\_iff\_explicit} -- regression theorem carrying the
+  former explicit formula.
+\item \code{Specs/Full/EL/CylindricalElliptic.lean:471} \leanname{IsWeakImage}
+  and \code{:429} \leanname{srcEndExpr} -- read, not modified (core maintenance).
+\item \code{Specs/Full/EL/FloerDerivative.lean:232}
+  \leanname{RealizesFloerDerivativeOn.weakImage\_iff} -- concerns
+  \leanname{IsWeakImage}, not \leanname{IsOrdinaryWeakImage}; unaffected.
+\item No file under \code{Impl/Full/EL/EllipticFredholm},
+  \code{Impl/Full/EL/LinearizedPerturbation} or \code{Impl/Full/EL/EllipticLocal}
+  imports \leanname{WeightedInclusion} or unfolds \leanname{IsOrdinaryWeakImage};
+  the full \code{CHECK} below confirms the whole project (module root and
+  \code{Targets/}) still builds.
+\end{itemize}
+
+\section{Verification}
+
+\begin{itemize}
+\item \code{check --kind LEAN --path src/ImplicitAtlas/Specs/Full/EL/WeightedInclusion.lean --wait}:
+  job \code{c77252bd-ca77-4c64-a157-1e9d2c5699bc}, \code{finished with state=PASSED}.
+\item \code{check --kind LEAN --path src/ImplicitAtlas/Impl/Full/EL/WeightedInclusion/Compatibility.lean --wait}:
+  job \code{07d78238-1898-499a-8a39-061307c14c55}, \code{finished with state=PASSED}.
+\item \code{check --kind CHECK --wait}: full project rebuild including
+  \code{src/ImplicitAtlas.lean} and all locked targets; job id recorded in the
+  final report and in \code{review.md}.
+\item Forbidden-word scan of the two owned Lean files: none of the constructs
+  listed in the project rules is present; no reverse import of the
+  \code{Targets} namespace.  No stubs were needed
+  (the card has no \code{targetCode} and both owned Lean files are already on the
+  mainline).
+\end{itemize}
+
+\section{Lessons}
+
+\begin{itemize}
+\item A spec notion that must track another spec notion should be
+  \emph{defined} through it, not through a parallel copy plus an equivalence
+  theorem; the equivalence theorem then becomes the regression test that pins
+  down the intended meaning.
+\item The declaration search of \code{vl.ps1 search} reports declaration lines,
+  not every occurrence (the use of \leanname{IsOrdinaryWeakImage} in the
+  structure field \leanname{realizesOrd} is not reported); a full \code{CHECK} is
+  the reliable completeness check for definitional refactors.
+\item \code{Path.read\_text} in the client normalises CRLF, so
+  \code{replace --old-file/--new-file} accepts Windows line endings in the local
+  snippet files.
+\end{itemize}
+
+\end{document}

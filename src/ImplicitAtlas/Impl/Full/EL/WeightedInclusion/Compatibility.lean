@@ -59,9 +59,22 @@ theorem srcEndExpr_incSrcRep (u : OrdinaryTuple D) (e : D.E) :
     rw [smul_smul, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero,
       one_smul, add_sub_cancel]
 
+/-- Since the compatibility migration the ordinary weak equation is, by
+definition, the weak equation of the cylindrical model on the actual
+representatives `incSrcRep D δb δm u`, `incTgtRep D η`. -/
 theorem ordinaryWeakImage_iff (u η : OrdinaryTuple D) :
     IsOrdinaryWeakImage D δb δm u η ↔
-      IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η) := by
+      IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η) :=
+  Iff.rfl
+
+/-- Regression for the former explicit definition of `IsOrdinaryWeakImage`:
+the same differential expression written on the core charts and, through
+`srcEndExpr_incSrcRep`, on the punctured discs in cylinder coordinates. -/
+theorem ordinaryWeakImage_iff_explicit (u η : OrdinaryTuple D) :
+    IsOrdinaryWeakImage D δb δm u η ↔
+      (∀ a, (D.op a).WeakEquation (D.S.chart a).target (u.1 a) (η.1 a)) ∧
+      ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
+        (ordinarySrcExpr D δb δm u e) ((incTgtRep D η).2 e) := by
   simp only [IsOrdinaryWeakImage, IsWeakImage, srcEndExpr_incSrcRep]
   rfl
 

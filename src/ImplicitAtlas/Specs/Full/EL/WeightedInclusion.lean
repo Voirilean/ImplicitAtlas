@@ -129,13 +129,18 @@ def ordinaryTgtNorm (η : OrdinaryTuple D) : ℝ :=
     | some δ => endSobolevNormVec (D.endData e).region (k - 1)
         (fun y => Real.exp (δ * (D.endData e).region.distance y) • η.2 e y)
 
-/-- The same differential expression, written on core charts and the
-punctured discs in cylinder coordinates. Regularity across the puncture
-is imposed on both representatives by the ordinary carriers. -/
+/-- The ordinary weak equation is the weak equation `D s = η` of the cylindrical
+model (Pardon (B.5.7), top row) read through the actual representative-level
+vertical maps `incSrcRep`, `incTgtRep`: by the commutativity of (B.5.7) the
+bottom-row equation on `u`, `η` is the top-row equation on the included
+representatives, so the two weak equations coincide by construction. Unfolding
+through `srcEndExpr_incSrcRep` recovers the former explicit formula on the core
+charts and the punctured discs in cylinder coordinates
+(`ordinaryWeakImage_iff_explicit` in `Impl/Full/EL/WeightedInclusion/Compatibility.lean`).
+Regularity across the puncture is imposed on both representatives by the
+ordinary carriers. -/
 def IsOrdinaryWeakImage (u η : OrdinaryTuple D) : Prop :=
-  (∀ a, (D.op a).WeakEquation (D.S.chart a).target (u.1 a) (η.1 a)) ∧
-    ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
-      (ordinarySrcExpr D δb δm u e) ((incTgtRep D η).2 e)
+  IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η)
 
 /-- A realization of the two rows and their actual vertical inclusions.
 Neither Fredholmness nor lifting is a field of this structure. -/
