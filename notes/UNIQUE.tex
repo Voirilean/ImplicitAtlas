@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+
+\section*{UNIQUE: the homogeneous nodal Cousin problem has only the zero solution}
+
+Lean file: \texttt{CousinLinear/Unique.lean}.  Target: \texttt{verify\_unique}.
+
+\begin{theorem}
+Let $F$ be a \texttt{CurveFamilyData g n}, $b\in F.B$, $D$ a \texttt{NodalCover F b} (card DATUM),
+assume $(g,n)$ is in the stable range and \texttt{KSInjective F b}.  Every solution
+$x=(v,w,u,u^y)$ with \texttt{D.Adm x} and \texttt{D.Hom x} satisfies \texttt{D.ZeroSol x}: $v=0$,
+$w_i=0$ on the disc of radius $r$, and $u_j=u^y_j=0$ on the disc of radius $\delta_r$.
+\end{theorem}
+The stable range is used only for the vanishing of vertical fields (no infinitesimal automorphisms
+of a stable nodal curve, Deligne--Mumford 1969, Lem.~(1.4)); \texttt{KSInjective} is used only for
+$v=0$ (Kodaira--Spencer, linear part).
+
+\subsection*{Proof}
+\paragraph{Base component.}  $v=0$ by \texttt{base\_zero} (card LIFT).
+
+\paragraph{The lift vanishes.}  Card LIFT gives a holomorphic field $\xi$ along the normalisation of
+the central fibre with $d\pi(\xi)=v=0$, equal values at the two preimages of each node, and
+$\xi=d\,\mathrm{mark}_i(v)=0$ at the marked points.  By \texttt{vertical\_field\_zero\_nodal}
+(card \texttt{ISOM\ldots KILL}), $\xi\equiv0$.
+
+\paragraph{$w=0$.}  Let $|z|<r$ and pick a preimage in the normalisation of $\psi_i(z,b)$ (the
+normalisation map is surjective).  The chart formula of LIFT reads
+$0=\xi=d\psi_i(z,b)(-w_i(z),0)$.  Since $\varphi_i\circ\psi_i(z',s)=z'$ near $(z,b)$, the
+differential of $\varphi_i$ recovers the first component, so $w_i(z)=0$
+(\texttt{chart\_fibre\_inj}).
+
+\paragraph{$u=u^y=0$.}  At $\zeta=0$ this is the normalisation $u_j(0)=u^y_j(0)=0$.  For
+$0<|\zeta|<\delta_r$ the surjectivity onto $\{xy=\tau_j(b)=0\}$ gives a point $y$ of the central
+fibre in $O_j$ with $X_j=\zeta$, $Y_j=0$.  It is a smooth point, hence $y=\psi_i(z,b)$ with $|z|<r$
+and $z$ on the $X$-branch.  The homogeneous equation on the $X$-branch, with $v=0$ and $w_i(z)=0$,
+reads $u_j(\zeta)/X_b'(z)=0$, and $X_b'(z)\neq0$ (card BRANCH).  The $Y$-branch is identical.
+
+\end{document}
