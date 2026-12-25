@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{ctex,amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLA-FR：轨道的周期标架与一致谱隙权}
+
+结论：\texttt{FloerEndAnalysis}（\texttt{Frame/Basic.lean} 中的 \texttt{floerEndAnalysis}）。
+对每个非退化端点与相容的 $J$，存在周期幺正标架，且存在与标架无关的 $0<\delta<1$。
+
+\subsection*{1. 整条轨道附近的流芽（\texttt{Glue, Variation, Flow}）}
+非退化假设只给出 $[0,1]\times U$ 上的局部流 $\varphi$。在 $x_0=\gamma(0)$ 的图中，
+把 $\varphi_s$ 与 $\varphi_{s-1}\circ\varphi_1$ 在 $s=1$ 处拼接（同一光滑 ODE、同一初值，带参数归纳得 $C^\infty$）。
+空间导数满足线性变分方程，故“导数在 $v$ 上为零”与时间无关；令时间趋于 $0$ 得
+$d\varphi_1(x_0)$ 单射。由反函数定理取局部逆 $\psi$，令
+\[ \Phi(t,x)=\varphi_{\{t\}}\bigl(\Psi_{\lfloor t\rfloor}x\bigr),\qquad
+   \Psi_k=\varphi_1^{\,k}\ (k\ge0),\ \psi^{-k}\ (k<0). \]
+$\Phi$ 在 $\mathbb R\times\{x_0\}$ 附近光滑，解 Hamilton 方程，且在 $x_0$ 附近
+$\Phi_{t+1}=\Phi_t\circ\Phi_1$。
+
+\subsection*{2. 周期幺正标架（\texttt{Path, Periodic}）}
+记 $P_t=d\Phi_t(x_0)$，$J_t=P_t^{-1}J(\gamma t)P_t$，$g_t(u,w)=\omega(P_tu,JP_tw)$。
+则 $P_{t+1}=P_tP_1$，$g_{t+1}(u,w)=g_t(P_1u,P_1w)$。
+需要一条可逆算子的光滑路径，从 $1$ 到 $P_1^{-1}$（在固定线性标架下记为 $R^{-1}$）。
+由 $RC_1=C_0R$（$C_t$ 为 $J_t$ 的矩阵）：沿 $t$ 构造光滑路径可达的 $Q$，使 $QC_0=C_1Q$，
+于是 $RQ$ 与 $C_0$ 交换，即为复线性；复线性可逆算子 $S$ 用
+$1+z(s)(S-1)$ 连到 $1$，其中复曲线 $z$ 避开多项式 $\det_{\mathbb C}(1+z(S-1))$ 的有限个零点。
+这样无需讨论行列式符号或正交群连通性。
+对路径 $A(t)$ 做关于 $g_t$ 的 Gram--Schmidt 得 $B(t)$。Gram--Schmidt 与等距交换，
+故在 $t=1$ 附近 $B(t)=P_1^{-1}B(t-1)$，于是 $t\mapsto P_{\{t\}}B(\{t\})$ 是光滑周期幺正标架。
+
+\subsection*{3. 与标架无关的谱隙（\texttt{Basic}）}
+构造出的标架满足 \texttt{nonDegenerate}（$d\Phi_1$ 无非零不动向量），
+由已有的 \texttt{spectralClaim} 得 $\mathrm{gap}\,\|u\|\le\|Au\|$。
+任意另一标架 $G'$：其流在 $x_0$ 附近与 $\Phi$ 一致（积分曲线唯一性）；
+过渡算子 $Q(t)$ 光滑、周期、正交，共轭两边的线性化流与复结构。
+由弱乘积法则 $(Qu)'=Qu'+Q'u$，$G'$ 的特征向量 $u$ 给出参考标架的特征向量 $Qu$，特征值相同。
+故取 $\delta=\min(\mathrm{gap},1)/2$；秩零时条件空真。
+\end{document}
