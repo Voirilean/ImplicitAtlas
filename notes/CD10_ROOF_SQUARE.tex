@@ -1,0 +1,30 @@
+\section*{CD10\_ROOF\_SQUARE：比较屋顶的准同构方块}
+
+设 $p=(X,Y,F)$ 为闭对，$M$ 为系数模。目标是给出 Steenrod 链的推进映射与上链限制的
+严格投射提升的对偶之间的屋顶（Pardon，引理 A.9.12）。
+
+\paragraph{严格提升。}
+由 CD06--CD09 得到适应分割 $S,T$、分解 $\lambda,\lambda_Y$ 与同伦可交换方块
+$\mathrm{res}\circ\alpha_Y\lambda_Y\simeq r\circ\alpha_X\lambda$，并且
+$\mathrm{push}\circ\Theta_X=\Theta_Y\circ\mathrm{res}^\vee$。记
+$P=$ \texttt{complex917}$(S)$，$Q=$ \texttt{complex917}$(T)$。取映射柱
+$\mathrm{Cyl}=Q\oplus P\oplus P[1]$，利用同伦把 $\alpha_Y\lambda_Y$ 延拓成
+$b'\colon\mathrm{Cyl}\to C^\bullet(Y)$，使 $b'\circ\mathrm{lift}=r\circ a$ 严格成立。
+$b'\circ\mathrm{inr}=b$ 且 $\mathrm{inr}$ 是准同构，故 $b'$ 是准同构。由此得到
+\texttt{ArrowResolution}（定义 \texttt{cylArrow}）。
+
+\paragraph{屋顶。}
+取 $V=$ \texttt{localSteenrod}$(T)$，$U=$ \texttt{localSteenrod}$(S)$，链侧两条腿取恒等，
+对偶侧两条腿取 $\Theta_X$ 与 $\mathrm{pr}^\vee\circ\Theta_Y$，其中
+$\mathrm{pr}\colon\mathrm{Cyl}\to Q$。由 $\mathrm{pr}\circ\mathrm{lift}=\mathrm{res}$
+得到第二个方块严格交换。
+
+\paragraph{两个引理。}
+(1) \texttt{quasi\_dualArrow}：若 $\mathrm{pr}\circ i=1$ 且 $i\circ\mathrm{pr}\simeq 1$，
+则对偶 $\mathrm{pr}^\vee$ 是准同构。用闭链判据直接验证：单射部分由
+$i^\vee\mathrm{pr}^\vee=1$ 得到；满射部分对闭链 $\beta$ 取 $i^\vee\beta$，差
+$\beta-\mathrm{pr}^\vee i^\vee\beta$ 是由同伦 $s$ 给出的 $\pm\beta\circ s$ 的边缘。
+(2) \texttt{coneMap\_quasi}：由两个准同构诱导的映射锥之间的映射是准同构。在导出范畴中
+比较两个特异三角形，由五引理得第三个分量是同构，再经同调函子取回同调上的双射。
+
+对应声明：\texttt{ImplicitAtlas.Full.DR.CompactDual.RoofSquare.proved}。
