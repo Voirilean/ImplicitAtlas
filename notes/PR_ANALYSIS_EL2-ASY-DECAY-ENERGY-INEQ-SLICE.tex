@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue}
+\newtheorem{remark}{Remark}
+\newcommand{\pd}{\partial}
+\newcommand{\R}{\mathbb{R}}
+
+\title{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-INEQ-SLICE:\\
+smooth period-one slices of a cylinder section}
+\author{implicit-atlas card notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{The target theorem}
+
+Let $V$ be a real inner product space, $r$ a \texttt{CylinderRegion} and
+$\xi:\texttt{PlaneCoord}\to V$ a section over the two-dimensional coordinate plane
+$\texttt{PlaneCoord}=\texttt{EuclideanSpace}\;\R\,(\texttt{Fin}\,2)$, written in the cylindrical
+coordinates of Pardon's gluing analysis: component $0$ is the angular variable $t$ (period one,
+direction $\texttt{planeDir}\,0$) and component $1$ is the longitudinal variable $s$ (direction
+$\texttt{planeDir}\,1$). We write $\pd_0=\pd_t$, $\pd_1=\pd_s$ for the two coordinate vector
+fields and $!_2[t,s]$ for the point of \texttt{PlaneCoord} with components $(t,s)$.
+
+\begin{description}
+\item[(H1)] $h\xi$ : \;$\xi$ is $C^\infty$ on the \emph{open} set
+  $\operatorname{interior}(\operatorname{cylinderDomain} r)$;
+\item[(H2)] $h_{\mathrm{per}}$ : \;$\xi(x+\texttt{planeDir}\,0)=\xi(x)$ for every
+  $x\in\operatorname{cylinderDomain}r$ (period one in $t$, on the whole strip);
+\item[(H3)] $hs$ : \;$s\in\operatorname{interior}\{s:\; !_2[0,s]\in\operatorname{cylinderDomain}r\}$
+  ($s$ is an \emph{interior} longitudinal parameter).
+\end{description}
+
+Under (H1)--(H3) the theorem \texttt{slice\_smooth} states, for the three slice functions
+\[
+\xi_s(t):=\xi(!_2[t,s]),\qquad
+(\pd_1\xi)_s(t):=(\pd_1\xi)(!_2[t,s]),\qquad
+(\pd_0\xi)_s(t):=(\pd_0\xi)(!_2[t,s]),
+\]
+that each of them is $C^\infty$ and $1$-periodic, and that
+\begin{align}
+\frac{d}{dt}\,\xi(!_2[t,s])&=(\pd_0\xi)(!_2[t,s]),\label{eq:first}\\
+\frac{d}{dt}\,(\pd_1\xi)(!_2[t,s])&=(\pd_0\pd_1\xi)(!_2[t,s]),\label{eq:mixed}\\
+\bigl[t\mapsto(\pd_1\pd_0\xi)(!_2[t,s])\bigr]&=\bigl[t\mapsto(\pd_0\pd_1\xi)(!_2[t,s])\bigr].
+\label{eq:clairaut}
+\end{align}
+Here $\pd_i\xi$ denotes the first directional derivative
+$x\mapsto\operatorname{fderiv}\xi\,x(\texttt{planeDir}\,i)$ and $\pd_i\pd_j\xi$ the second
+directional derivative
+$x\mapsto\operatorname{fderiv}\bigl(y\mapsto\operatorname{fderiv}\xi\,y(\texttt{planeDir}\,j)\bigr)x
+(\texttt{planeDir}\,i)$: the leftmost derivative acts last, so that
+\eqref{eq:first}--\eqref{eq:clairaut} read
+$\frac{d}{dt}\xi=\pd_0\xi$, $\frac{d}{dt}\pd_1\xi=\pd_0\pd_1\xi$ and
+$\pd_1\pd_0\xi=\pd_0\pd_1\xi$ (Schwarz).
+
+The Lean statement is the conjunction of the six regularity/periodicity assertions and the three
+identities \eqref{eq:first}--\eqref{eq:clairaut}; the card's verification target
+\texttt{verify\_PR\_ANALYSIS\_EL2\_ASY\_DECAY\_ENERGY\_INEQ\_SLICE} is exactly
+\texttt{slice\_smooth} applied to the hypotheses.
+
+\section{Where the statement is used: Pardon C.11.1}
+
+Reference: J.\ Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Appendix~C.11, Proposition~C.11.1
+(\emph{A priori estimate on decay of connecting cylinders}), equations
+(C.11.4)--(C.11.9) on pp.~188--189; the proof is adapted from Salamon \cite[Lemma~2.11]{Sal99}.
+
+In that proof one sets $f(s)=\int_{S^1}|\xi(t,s)|^2\,dt=\|\xi\|_2^2$ \textup{(C.11.5)} and proves the
+differential inequality $f''(s)\ge(1-o(1))4\delta^2f(s)$, from which the exponential decay
+(C.11.3) follows by the maximum principle for $g''\ge r^2g$. Both ingredients are statements about
+\emph{functions of the single variable $s$} whose coefficients are integrals over $S^1$:
+\begin{itemize}
+\item the coercivity estimate $\|\pd_s\xi\|_2\ge(1-o(1))\delta\|\xi\|_2$ of \textup{(C.11.7)} uses the
+  spectral gap hypothesis $\|J\pd_t\xi\|_2\ge\delta\|\xi\|_2$ for the asymptotic operator, which is
+  available for \emph{smooth period-one} sections $t\mapsto\xi(t,s)$ of $\gamma^*TM$;
+\item the expansion \textup{(C.11.8)}--\textup{(C.11.9)} of $\langle\xi,\pd_s\pd_s\xi\rangle$ is obtained by
+  differentiating \textup{(C.11.4)} in $s$ and then substituting
+  $\pd_s\xi=-J\pd_t\xi-A(\xi)\pd_t\xi-Q(\xi)$; the term
+  $\langle\xi,A(\xi)\pd_t\pd_s\xi\rangle$ of \textup{(C.11.8)} is a \emph{mixed} derivative, and the
+  fifth error term of \textup{(C.11.9)} is handled ``by integrating by parts to move the outermost
+  $\pd_t$ onto $\xi,A(\xi)$ and $\langle\cdot,\cdot\rangle$'' --- i.e.\ by period one of the slices
+  together with $\pd_s\pd_t\xi=\pd_t\pd_s\xi$ (Schwarz/Clairaut).
+\end{itemize}
+The present card is the \emph{cylinder-to-circle interface} for that step: it converts the
+hypotheses that are naturally available on the cylinder ($C^\infty$ on the open interior, period one
+on the strip) into the form in which the spectral and integration-by-parts hypotheses are stated
+(smooth period-one functions $f:\R\to V$), and it supplies the three identities
+\eqref{eq:first}--\eqref{eq:clairaut} by which the parent card rewrites $s$-derivatives of the
+coefficient functions as $t$-derivatives of the slices.
+
+\begin{remark}
+\label{rem:clairaut}
+Identity \eqref{eq:clairaut} compares the two \emph{mixed} derivatives. The derivative
+\emph{along} the slice of the angular derivative $\pd_0\xi$ is the \emph{pure} second derivative
+$\pd_0\pd_0\xi$, not the mixed one: the mixed derivative $\pd_1\pd_0\xi$ is obtained by
+differentiating $\pd_0\xi$ \emph{across} the slice. The left-hand side of \eqref{eq:clairaut} is
+therefore $t\mapsto(\pd_1\pd_0\xi)(!_2[t,s])=\pd_s\pd_t\xi$, exactly the term produced by the
+product rule in \textup{(C.11.8)}. That the pure second derivative cannot replace it is
+machine-checked in \texttt{Inequality/SliceRegression.lean} on the fields
+$\xi_{\cos}(t,s)=\cos(2\pi t)$ and $\xi_{\mathrm{mix}}(t,s)=\sin(2\pi t)\,s$ at $s=1$; the
+corrected (Clairaut) form is verified there by direct computation, independently of the general
+proof. See the maintenance note \texttt{notes/FIX\_ASY\_SLICE\_MIXED\_DERIVATIVE.tex}.
+\end{remark}
+
+\section{Proof}
+
+The whole proof lives in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Decay/Energy/Inequality/Slice.lean}
+and imports only \texttt{ImplicitAtlas.Specs.Full.EL.AsymptoticAnalysis} (hence
+\texttt{PlaneCoord}, \texttt{planeDir}, \texttt{!₂}, \texttt{CylinderRegion},
+\texttt{cylinderDomain}) together with the Mathlib calculus of
+\texttt{HasDerivAt}/\texttt{HasFDerivAt} and the Schwarz lemma
+\texttt{second\_derivative\_symmetric\_of\_eventually} of
+\texttt{Analysis/Calculus/FDeriv/Symmetric}.
+
+\subsection*{1. The coordinate curves}
+$\texttt{slice\_curve\_contDiff}$: $t\mapsto!_2[t,s]$ is $C^\infty$ (it is
+$t\mapsto t\cdot\texttt{planeDir}\,0+!_2[0,s]$).
+$\texttt{slice\_shift}$: $!_2[t,s]+\texttt{planeDir}\,0=!_2[t+1,s]$, i.e.\ translation by
+$\texttt{planeDir}\,0$ is the shift by one period.
+$\texttt{slice\_hasDerivAt\_zero}$, $\texttt{slice\_hasDerivAt\_one}$: the two coordinate curves
+$u\mapsto!_2[u,s]$ and $v\mapsto!_2[t,v]$ have velocities $\texttt{planeDir}\,0$ resp.\
+$\texttt{planeDir}\,1$ at every point (\texttt{hasDerivAt\_pi}).
+
+\subsection*{2. The slice lies in the open interior}
+$\texttt{slice\_interior}$: if $s$ is an interior longitudinal parameter, then $!_2[t,s]$ lies in
+$\operatorname{interior}(\operatorname{cylinderDomain}\,r)$ for \emph{every} $t$. Indeed
+$\operatorname{cylinderDomain}\,r$ is a full strip in the $t$-direction --- by definition
+(\texttt{CylinderRegion.positive/negative/finite}) membership depends only on the component
+$x\,1$ --- so
+$\{x:\;x\,1\in\operatorname{interior}\{s:\;!_2[0,s]\in\operatorname{cylinderDomain}\,r\}\}$ is an
+open set (preimage of an open set under the continuous map $x\mapsto x\,1$) contained in
+$\operatorname{cylinderDomain}\,r$, hence contained in its interior by \texttt{interior\_maximal}.
+This is the only place where (H3) is used, and it is what allows every subsequent derivative to be
+taken inside the open set on which (H1) holds.
+
+\subsection*{3. Smoothness and periodicity of the slices}
+$\texttt{slice\_comp\_contDiff}$: $\xi_s$ is $C^\infty$, being the composition of $\xi$ with the
+smooth curve $t\mapsto!_2[t,s]$ inside the open interior (\texttt{ContDiffOn.comp}).
+$\texttt{slice\_periodic}$: $\xi_s(t+1)=\xi(!_2[t+1,s])=\xi(!_2[t,s]+\texttt{planeDir}\,0)=\xi(!_2[t,s])$
+by (H2), applied at the interior point $!_2[t,s]$ (which lies in $\operatorname{cylinderDomain}\,r$
+because the interior is contained in the domain).
+
+$\texttt{slice\_dir\_contDiffOn}$: on the open interior, $x\mapsto\operatorname{fderiv}\xi\,x
+(\texttt{planeDir}\,k)$ is still $C^\infty$, by \texttt{ContDiffOn.fderiv\_of\_isOpen} followed by
+\texttt{clm\_apply}; composing with the curve $t\mapsto!_2[t,s]$ gives
+$\texttt{slice\_dir\_contDiff}$, i.e.\ $C^\infty$-ness of $(\pd_0\xi)_s$ and $(\pd_1\xi)_s$.
+
+\subsection*{4. Periodicity of the derived slices}
+$\texttt{periodic\_deriv\_eq}$: the derivative of a differentiable $1$-periodic function is
+$1$-periodic (compose with the translation $x\mapsto x+1$ and use \texttt{HasDerivAt.deriv}).
+$\texttt{slice\_deriv\_zero}$, $\texttt{slice\_deriv\_one}$: the chain rule
+\texttt{HasFDerivAt.comp\_hasDerivAt} along the two coordinate curves gives
+\[
+\operatorname{deriv}\bigl(u\mapsto\xi(!_2[u,s])\bigr)(t)=(\pd_0\xi)(!_2[t,s]),\qquad
+\operatorname{deriv}\bigl(v\mapsto\xi(!_2[t,v])\bigr)(s)=(\pd_1\xi)(!_2[t,s]).
+\]
+Consequently $(\pd_0\xi)_s$ is $1$-periodic, being (by \eqref{eq:first}) the derivative of the
+$1$-periodic $C^\infty$ function $\xi_s$. For $(\pd_1\xi)_s$ one instead uses that for fixed $t$ the
+two functions $v\mapsto\xi(!_2[t+1,v])$ and $v\mapsto\xi(!_2[t,v])$ agree in a neighbourhood of $s$
+(by (H2) and step~2, since $s$ is an interior parameter), so their derivatives at $s$ agree by
+\texttt{Filter.EventuallyEq.deriv\_eq}. Both arguments need (H2) on the whole strip, as stated.
+
+\subsection*{5. The derivative identities}
+Identity \eqref{eq:first} is step~4. Identity \eqref{eq:mixed} is
+$\texttt{slice\_dir\_deriv}$: the same chain rule applied to the $C^\infty$ function
+$x\mapsto\operatorname{fderiv}\xi\,x(\texttt{planeDir}\,1)$ gives
+\[
+\operatorname{deriv}\bigl(u\mapsto(\pd_1\xi)(!_2[u,s])\bigr)(t)=
+\operatorname{fderiv}\bigl(x\mapsto\operatorname{fderiv}\xi\,x(\texttt{planeDir}\,1)\bigr)(!_2[t,s])
+(\texttt{planeDir}\,0)=(\pd_0\pd_1\xi)(!_2[t,s]).
+\]
+Identity \eqref{eq:clairaut} is $\texttt{slice\_clairaut}$: on the open interior $x\mapsto
+\operatorname{fderiv}\xi\,x$ is $C^1$ (step~3), and $\xi$ is differentiable with derivative
+$\operatorname{fderiv}\xi\,y$ at every point of a neighbourhood of $!_2[t,s]$; the Schwarz lemma
+\texttt{second\_derivative\_symmetric\_of\_eventually} then gives
+$\operatorname{fderiv}(D\xi)(!_2[t,s])$ symmetric, and evaluating on the two coordinate directions
+(\texttt{HasFDerivAt.clm\_apply}) yields
+$(\pd_1\pd_0\xi)(!_2[t,s])=(\pd_0\pd_1\xi)(!_2[t,s])$.
+
+\subsection*{6. Assembly}
+$\texttt{slice\_smooth}$ collects steps~3--5 into the conjunction of the target: the six
+regularity/periodicity assertions and the three identities \eqref{eq:first}--\eqref{eq:clairaut}.
+
+\section{Remarks on the hypotheses}
+
+\begin{itemize}
+\item No finite dimension, completeness or separability of $V$ is used: the statement holds for an
+  arbitrary real inner product space (the \texttt{InnerProductSpace} structure is inherited from the
+  frozen target and is not needed beyond the \texttt{NormedSpace} structure).
+\item (H1) is only assumed on the open interior; the derivatives $(\pd_i\xi)(!_2[t,s])$ are
+  therefore well defined because of step~2, and no boundary behaviour of $\xi$ is invoked.
+\item (H2) is assumed on the whole of $\operatorname{cylinderDomain}\,r$; the proof uses it only on
+  an open neighbourhood of the slice, since all points $!_2[t,v]$ with $v$ near $s$ lie in the open
+  interior by step~2. What is essential is that (H2) holds at \emph{neighbouring longitudinal
+  levels} and not only at the single level $s$: the periodicity of $(\pd_1\xi)_s$ is obtained by
+  differentiating (H2) \emph{across} the slice. No hypothesis of the paper's argument is weakened:
+  the sections to which C.11.1 is applied are periodic in $t$ on the whole cylinder by
+  construction.
+\end{itemize}
+
+\section*{Declarations}
+All declarations live in the namespace
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Asymptotic.Decay.EnergyIneq}.
+\begin{center}
+\begin{tabular}{ll}
+\texttt{slice\_curve\_contDiff} & $t\mapsto!_2[t,s]$ is $C^\infty$\\
+\texttt{slice\_shift} & $!_2[t,s]+\texttt{planeDir}\,0=!_2[t+1,s]$\\
+\texttt{slice\_hasDerivAt\_zero/one} & velocities of the two coordinate curves\\
+\texttt{slice\_interior} & the whole slice lies in the open interior\\
+\texttt{periodic\_deriv\_eq} & derivative of a period-one function is period-one\\
+\texttt{slice\_comp\_contDiff}, \texttt{slice\_periodic} & $\xi_s$ is $C^\infty$ and $1$-periodic\\
+\texttt{slice\_deriv\_zero}, \texttt{slice\_deriv\_one} & chain rule along/across the slice\\
+\texttt{slice\_dir\_contDiffOn}, \texttt{slice\_dir\_contDiff} & $(\pd_k\xi)_s$ is $C^\infty$\\
+\texttt{slice\_dir\_deriv} & identity \eqref{eq:mixed}\\
+\texttt{slice\_clairaut} & identity \eqref{eq:clairaut}\\
+\texttt{slice\_smooth} & the target theorem
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Par} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Appendix C.11, Proposition C.11.1.
+\bibitem{Sal99} D.~Salamon, \emph{Lectures on Floer homology}, in \emph{Symplectic Geometry and
+Topology} (Park City, 1997), IAS/Park City Math.\ Ser.\ 7, AMS, 1999.
+\end{thebibliography}
+
+\end{document}
