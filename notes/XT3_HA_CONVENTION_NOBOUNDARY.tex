@@ -1,0 +1,33 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\title{XT3\_HA\_CONVENTION\_NOBOUNDARY：A.6.6，$N=\varnothing$ 的对偶}
+\maketitle
+
+记号：$M$ 为局部紧 Hausdorff 带边 $n$ 维流形，$X\subseteq M$ 闭，$X^+$ 为单点紧化，
+$F^\bullet(K)=[C_{n-1-\bullet}(N,N\setminus K)\to C_{n-\bullet}(M,M\setminus K)]$。
+Lean 文件：\texttt{Impl/Full/HA/ReliefConvention/NoBoundary.lean} 与目录 \texttt{NoBoundary/}，主定理
+\texttt{noBoundaryRelief}。
+
+\section{整体上同调}
+$N=\varnothing$ 时锥的源复形是空空间的相对链，为零复形，所以包含
+$C_{n-1-\bullet}(M,M\setminus X)\to\mathrm{cone}$ 是同构（\texttt{coneIncl\_isIso}）。于是
+\[
+H^i F^\bullet(X^+)\cong H^{i-1}\bigl(C_{n-1-\bullet}(M,M\setminus X)\bigr)
+\cong H^i\bigl(C_{n-\bullet}(M,M\setminus X)\bigr)=H_{n-i}(M,M\setminus X),
+\]
+第一步是移位（\texttt{shiftHomologyIso}），第二步是重编号（\texttt{regradeShift}，
+$i>n-1$ 时两边都是零）。
+
+\section{层}
+$N=\varnothing$ 时 $M^\circ\cup N^\circ=M^\circ$。设 $i:Z\to Y$ 为开嵌入，$G$ 为 $Z$ 上的层，
+$U=i(Z)$，$j:U\to Y$。在开集 $V\subseteq Y$ 上，限制给出双射
+$(i_*G)(V)\to (j^*i_*G)(U\cap V)$（\texttt{sec\_bij}），它与限制映射交换，并保持
+“在 $U$ 之外每点附近为零”这一条件（\texttt{zero\_iff}）。故
+$i_!G\cong j_!j^*i_*G$（\texttt{extIso}）。取 $i:M^\circ\to M$、$G=o_{M^\circ}$ 得
+$o_{M\,\mathrm{rel}\,\partial M}\cong j_!j^*o_M$。再施加 $f_!i_X^*$（\texttt{transportIso}），
+与 A.6.4 的 $N=\varnothing$ 情形（\texttt{reliefSheafComparison}）复合即得
+\[
+f_!i_X^*o_{M\,\mathrm{rel}\,\partial M}\cong H^0F^\bullet .
+\]
+\end{document}
