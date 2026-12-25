@@ -1,0 +1,127 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\title{Notes on \texttt{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-INEQ-VELOCITY}:\\
+the velocity estimate (C.11.7) on the orbit}
+\author{Voirilean card worker}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Reference}
+Pardon, \emph{Implicit atlases and virtual fundamental cycles}, arXiv:1309.2370v6, Appendix C.11,
+p.~189, estimate (C.11.7):
+\[
+\|\partial_s\xi\|_2=\|J\partial_t\xi+A(\xi)\partial_t\xi+Q(\xi)\|_2
+\ge \|J\partial_t\xi\|_2-\|A(\xi)\|_\infty\|\partial_t\xi\|_2-c\|\xi\|_\infty\|\xi\|_2
+\ge (1-o(1))\,\delta\|\xi\|_2 ,
+\]
+where $o(1)$ is a quantity that can be made arbitrarily small by choosing $\varepsilon>0$ sufficiently
+small, and $\|J\partial_t\xi\|_2\ge\delta\|\xi\|_2$ is the spectral gap of the self-adjoint operator
+$J\partial_t$.  The Lean statement \texttt{c117\_velocity} is the two-sided (upper and lower) form of
+this estimate with the $o(1)$ terms replaced by the explicit constant $\kappa\varepsilon$.
+
+\section*{Setting and quantifier provenance}
+All quantifiers below are taken verbatim from the locked target
+\texttt{src/Targets/PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-INEQ-VELOCITY.lean}.
+
+\begin{itemize}
+\item $V$ finite-dimensional real inner product space; $L,K:\mathbb R\to V\to L[\mathbb R] V$
+      ($L\,t$ plays $J\partial_t$ at time $t$, $K\,t$ plays $A(\xi)$);
+      $B:\mathbb R\times V\to V\to L[\mathbb R] V$ and $Q:\mathbb R\times V\to V$ play $A'(\xi,\cdot)$ and $Q$;
+      $\mathrm{gap},r_0,c\in\mathbb R$.
+\item $0<\mathrm{gap}$ \hfill [card: spectral gap parameter $\delta$ of (C.11.7)]
+\item $\mathrm{RemainderBounds}\;B\;Q\;r_0\;c$ \hfill [Taylor.lean: $\|B(t,v)\|\le c$, $\|Q(t,v)\|\le c\|v\|^2$ on $\|v\|\le r_0/2$]
+\item $\forall t\ \forall v,\ \|L\,t\,v\|=\|v\|$ \hfill [paper: $J\partial_t$ is an isometry on the orbit]
+\item $\mathrm{Continuous}\;K$ \hfill [card: $A(\xi)$ continuous in $t$, needed for $C_K=\sup_{[0,1]}\|K\|$]
+\item $\forall f,\ \mathrm{ContDiff}\ \mathbb R\ \infty\ f\to \mathrm{Periodic}\ f\ 1\to
+      \mathrm{gap}^2\,\mathrm{orbitEnergy}\ f\le \mathrm{orbitEnergy}(\mathrm{orbitT}\ L\ K\ f)$
+      \hfill [paper: $\|J\partial_t\xi\|_2\ge\delta\|\xi\|_2$]
+\item Conclusion: $\exists\kappa\in\mathbb R$, $0\le\kappa$, such that for all $\varepsilon$ with
+      $0<\varepsilon\le r_0/2$, all $f,g:\mathbb R\to V$ with $f,g$ smooth, $1$-periodic, satisfying
+      \[
+      g\,t+\mathrm{orbitT}\ L\ K\ f\,t+B(t,f\,t)(\mathrm{deriv}\ f\,t)+Q(t,f\,t)=0\quad(\forall t),
+      \qquad \|f\,t\|<\varepsilon\quad(\forall t),
+      \]
+      \hfill [card: $\partial_s\xi=-(J\partial_t\xi+A(\xi)\partial_t\xi+Q(\xi))$ and the smallness of $\xi$]
+      we have
+      \[
+      \mathrm{orbitEnergy}\ g\le(1+\kappa\varepsilon)^2\,\mathrm{orbitEnergy}(\mathrm{orbitT}\ L\ K\ f),
+      \qquad
+      (\max 0(1-\kappa\varepsilon))^2\,\mathrm{orbitEnergy}(\mathrm{orbitT}\ L\ K\ f)\le\mathrm{orbitEnergy}\ g .
+      \]
+      \hfill [card (TARGET\_REPAIRED): lower coefficient $(\max 0(1-\kappa\varepsilon))^2$]
+\end{itemize}
+
+\section*{Proof}
+Write $Tf:=\mathrm{orbitT}\ L\ K\ f=L\,\cdot\,f'+K\,\cdot\,f$, $R:=B(\cdot,f)\,f'+Q(\cdot,f)$, so that
+$g=-(Tf+R)$ and $\mathrm{orbitEnergy}\,u=\int_0^1\|u\|^2\,dt=\|u\|_{L^2}^2$.
+
+\paragraph{(1) Remainder bound.}
+For $t\in(0,1]$ we have $\|f(t)\|\le\varepsilon\le r_0/2$, so Taylor's
+$\mathrm{RemainderBounds}$ give $\|B(t,f(t))\|\le c$ and $\|Q(t,f(t))\|\le c\|f(t)\|^2\le c\varepsilon\|f(t)\|$,
+hence
+\[
+\|R(t)\|\le c\|f'(t)\|+c\varepsilon\|f(t)\|\le c\varepsilon\bigl(\|f'(t)\|+\|f(t)\|\bigr). \tag{1}
+\]
+(The factor $\varepsilon$ in front of $c\|f'\|$ is inserted by hand using $\varepsilon>0$; this is
+the only place where $\varepsilon$ enters and it is what produces the $\kappa\varepsilon$ in (C.11.7).)
+
+\paragraph{(2) Pointwise velocity bound.}
+Since $L\,t$ is an isometry, $\|f'(t)\|=\|L\,t\,f'(t)\|=\|Tf(t)-K\,t\,f(t)\|\le\|Tf(t)\|+C_K\|f(t)\|$ where
+$C_K:=\sup_{[0,1]}\|K\|$ is finite because $K$ is continuous ($\mathrm{IsCompact.exists\_bound\_of\_continuousOn}$).
+Integrating over the orbit measure and using the triangle inequality in $L^2$,
+\[
+\|f'\|_{2}\le \|Tf\|_{2}+C_K\|f\|_{2}. \tag{2}
+\]
+
+\paragraph{(3) Spectral gap.}
+From $h_{\mathrm{spec}}$, $\mathrm{gap}^2\|f\|_2^2\le\|Tf\|_2^2$, so $\|f\|_2\le\|Tf\|_2/\mathrm{gap}$ and therefore
+\[
+\|f'\|_{2}\le\Bigl(1+\frac{C_K}{\mathrm{gap}}\Bigr)\|Tf\|_{2}. \tag{3}
+\]
+
+\paragraph{(4) The $o(1)$ term.}
+By (1), $\|R\|_2\le c\varepsilon(\|f'\|_2+\|f\|_2)\le c\varepsilon\bigl(1+C_K/\mathrm{gap}+1/\mathrm{gap}\bigr)\|Tf\|_2=:A\,\varepsilon\,\|Tf\|_2$,
+where $A:=c\,(1+C_K/\mathrm{gap}+1/\mathrm{gap})$.  This is exactly the two $o(1)$ terms of (C.11.7):
+$o(1)\|J\partial_t\xi\|_2$ comes from $\|A(\xi)\|_\infty\|\partial_t\xi\|_2$ and $o(1)\|\xi\|_2$ from $c\|\xi\|_\infty\|\xi\|_2$.
+
+\paragraph{(5) Upper bound.}
+$\|g\|_2=\|Tf+R\|_2\le\|Tf\|_2+\|R\|_2\le(1+A\varepsilon)\|Tf\|_2$, and squaring (both sides nonnegative) gives
+$\mathrm{orbitEnergy}\,g\le(1+A\varepsilon)^2\mathrm{orbitEnergy}(Tf)$.
+
+\paragraph{(6) Lower bound.}
+$\|Tf\|_2=\|-g-R\|_2\le\|g\|_2+\|R\|_2\le\|g\|_2+A\varepsilon\|Tf\|_2$, hence
+$(1-A\varepsilon)\|Tf\|_2\le\|g\|_2$.  Since $\|Tf\|_2\ge0$, also $\max(0,1-A\varepsilon)\|Tf\|_2\le\|g\|_2$, and squaring
+gives $(\max 0(1-A\varepsilon))^2\mathrm{orbitEnergy}(Tf)\le\mathrm{orbitEnergy}\,g$.
+
+\paragraph{(7) Choice of $\kappa$.}
+Take $\kappa:=A=c\,(1+C_K/\mathrm{gap}+1/\mathrm{gap})\ge0$; it depends only on $c$, $\mathrm{gap}$ and $C_K$
+(as announced in the card), and both bounds above hold for every $0<\varepsilon\le r_0/2$.
+
+\section*{Lean implementation}
+The formal proof lives in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Decay/Energy/Inequality/VelocityStep.lean}
+and imports only \texttt{Mathlib} and the sibling module
+\texttt{...Decay.Energy.Inequality.Taylor} (for $\mathrm{orbitEnergy}$, $\mathrm{orbitT}$, $\mathrm{RemainderBounds}$,
+$\mathrm{remainderBounds\_exist}$).  It is self-contained up to those definitions and uses no additional axioms
+beyond those of Mathlib.  Auxiliary private lemmas:
+\begin{itemize}
+\item \texttt{orbitMeasure\_prob}, \texttt{orbitMeasure\_compl\_Ioo}, \texttt{orbitMeasure\_compl\_Ioc}:
+      the orbit measure is a probability measure supported on $(0,1]$ (equivalently $[0,1)$), and
+      \texttt{ae\_of\_Ioo}: a pointwise property on $[0,1)$ holds almost everywhere;
+\item \texttt{integrable\_period}, \texttt{integrable\_of\_sq}: continuous periodic functions and $L^2$ functions are
+      integrable on the orbit;
+\item \texttt{integrable\_mul\_of\_sq}, \texttt{integral\_sq\_add}, \texttt{integral\_mul\_le\_sqrt\_mul\_sqrt}:
+      Cauchy--Schwarz $\bigl|\int ab\bigr|\le\|a\|_2\|b\|_2$ on the orbit (via the nonnegativity of the quadratic
+      form $\lambda\mapsto\int(\lambda a+b)^2$) and the Pythagoras-type expansion of $\int(a+b)^2$;
+\item \texttt{integral\_sq\_add\_le}: the triangle inequality $\|a+b\|_2\le\|a\|_2+\|b\|_2$ (from
+      $\int(a+b)^2\le(\|a\|_2+\|b\|_2)^2$ using Cauchy--Schwarz and $2ab\le a^2+b^2$);
+\item \texttt{sqrt\_le\_of\_sq\_le}, \texttt{le\_of\_sqrt\_le\_sqrt\_div}: unambiguous squaring of inequalities between
+      nonnegative numbers, with the division by $\mathrm{gap}>0$ handled explicitly.
+\end{itemize}
+The main theorem then follows the seven steps above, with the degenerate case
+$\mathrm{orbitEnergy}(Tf)=0$ treated separately: then $f\equiv0$ on the orbit (by the spectral gap and
+continuity), hence $f'\equiv0$, $Q(\cdot,0)\equiv0$, $g\equiv0$ on the orbit and both sides vanish.
+\end{document}
