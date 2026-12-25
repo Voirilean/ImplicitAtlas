@@ -486,6 +486,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-GEOM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-NONCOMPACT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-RANK-PAIR"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-RANK-PUNCTURE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-MV"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-PROPER-ATLAS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-NODE-PROPER-COORD"] },

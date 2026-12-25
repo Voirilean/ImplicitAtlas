@@ -1,0 +1,29 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-RANK-PUNCTURE}
+
+\paragraph{命题.}（A.\ Hatcher, \emph{Algebraic Topology}, §2.2 Mayer--Vietoris 序列；
+§3.3 局部同调。）参考三角形顶点 $v_0=(-\tfrac13,-\tfrac13)$，
+$v_1=(\tfrac23,-\tfrac13)$，$v_2=(-\tfrac13,\tfrac23)$。其边界链在
+$\mathbb R^2\setminus 0$ 中的类 $c_0$ 非零，且
+$H_1(\mathbb R^2\setminus0;\mathbb Q)=\mathbb Q\,c_0$，每个类唯一地写成 $a\,c_0$。
+
+目标声明：\verb|verify_PR_ANALYSIS_DM2_H2_RANK_PUNCTURE|，实现
+\verb|ImplicitAtlas.Impl.Homology.SurfaceTop.puncture_triangle_basis|
+（\verb|LocalRank/Puncture/Basic.lean|）。
+
+\paragraph{覆盖.}
+$U=\{x_0>0\ \text{或}\ x_1\ne0\}$，$V=\{x_0<0\ \text{或}\ x_1\ne0\}$。$U,V$ 分别沿直线
+收缩到 $(\pm1,0)$（\verb|contract_US|, \verb|contract_VS|），$U\cap V$ 是两个开半平面
+$W_\pm$ 的无交并，各自可缩（\verb|contract_WS|）。
+
+\paragraph{论证.}
+\begin{itemize}
+\item $H_1U=H_1V=0$，故连接同态 $\delta$ 单。
+\item $\ker\bigl(H_0(U\cap V)\to H_0U\bigr)$ 由 $[v_2]-[v_0]$ 张成：
+$H_0(U\cap V)=H_0W_+\oplus H_0W_-$，两个点类在连通的 $U$ 中相同且非零。
+\item $[v_2]-[v_0]\ne0$（直和分解单性）。
+\item $\delta c_0=[v_2]-[v_0]$：记 $\sigma_{12},\sigma_{02},\sigma_{01}$ 为三条边，
+取 $z=\sigma_{12}-\sigma_{02}+\sigma_{01}$，$u=\sigma_{12}+\sigma_{01}\subset U$，
+$v=-\sigma_{02}\subset V$，$\partial u=v_2-v_0=-\partial v$。
+\end{itemize}
+于是任意 $c$ 有 $\delta c=a\,\delta c_0$，由单性得 $c=a\,c_0$。$c_0$ 正是实际参考
+二链边界的类（\verb|d_reference|，\verb|PlaneBoundaryClass|），没有另取生成元。
