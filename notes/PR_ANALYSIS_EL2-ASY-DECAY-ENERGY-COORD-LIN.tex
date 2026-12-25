@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-COORD-LIN: linearization of the pulled-back term}
+
+Source: Pardon, arXiv:1309.2370v6, Sections C.11.2 and C.11.4.
+
+\paragraph{Statement.} Let $e_t(v)$ be an exponential family along a framed nondegenerate
+periodic orbit $\gamma$, $X_t$ the Hamiltonian field and
+$R_0(t,v)=(\partial_ve)^{-1}J(\partial_te-X_t(e))$. With $L(t)$ the matrix of $J$ in the frame and
+$P(t)$ the linearized flow in the frame, $K=-L\,P'P^{-1}$ is smooth and $D_vR_0(t,0)=K(t)$.
+
+\paragraph{Proof.} Fix $t_0$ and the chart $\varphi$ at $p=\gamma(t_0)$; put
+$h(t,v)=\varphi(e_t v)$, $A(v)=D_vh(t_0,v)$, $J(v)=d\varphi\,J\,d\varphi^{-1}$ at $e_{t_0}v$ and
+$Z(v)=\partial_th(t_0,v)-X^\varphi_{t_0}(h(t_0,v))$. By the chain rule and cancellation of the chart
+derivative, $R_0(t_0,v)=A(v)^{-1}J(v)Z(v)$ near $0$, and $Z(0)=0$ by the orbit equation. Hence
+$D R_0(0)=A(0)^{-1}J(0)DZ(0)$. Put $\Phi(t)=D_vh(t,0)=d\varphi\circ\mathrm{frame}(t)$. Symmetry of
+second derivatives gives $DZ(0)=\Phi'(t_0)-DX^\varphi\,\Phi(t_0)$. Differentiating
+$\partial_t g=X^\varphi_t(g)$, $g(t,y)=\varphi(\mathrm{flow}_t\varphi_0^{-1}y)$, in $y$ gives
+$W'=DX^\varphi W$ for $W=D_yg(t,y_0)$, and $\Phi P=WQ$ with a constant isomorphism $Q$. Therefore
+$\Phi'-DX^\varphi\Phi=-\Phi P'P^{-1}$, and
+$D R_0(0)=-\Phi^{-1}J(0)\Phi\,P'P^{-1}=-LP'P^{-1}$.
+
+\paragraph{Lean.}
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Decay/Energy/Coordinates/Linearization.lean}:
+\texttt{cylinderPulledLinearization}, with \texttt{mixed\_derivative} and
+\texttt{linearized\_equation}. The nondegeneracy, asymptotic operator and gap hypotheses of the
+locked statement are not used.
+\end{document}
