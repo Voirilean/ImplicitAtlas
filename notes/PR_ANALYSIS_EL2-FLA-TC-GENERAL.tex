@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-FLA-TC-GENERAL：一般 Sobolev 复合估计}
+
+\subsection*{结论}
+设 $V\Subset U$ 为平面开集，$K\subset W\subset\mathbb R\times\mathbb R^n$（$K$ 紧，$W$ 开），
+$\Phi:W\to\mathbb R^m$ 光滑，$k\ge4$。对每个有限的 $R$，存在有限的 $C$，使得：若 $f$ 在 $U$
+上连续、图像 $(y_0,f(y))\in K$ 且 $\sum_i\|f_i\|_{H^k(U)}\le R$，则
+$\Phi_j(y_0,f(y))\in H^k(V)$ 且 $\sum_j\|\Phi_j(y_0,f)\|_{H^k(V)}\le C$。
+Lean 声明：\texttt{compositionGeneralBound}（\texttt{Tube/Comp/General.lean}）。
+
+\subsection*{证明}
+\begin{enumerate}
+\item \texttt{smoothCompactExtension}：取整体光滑、紧支、Lipschitz 的 $\Phi'$，在 $K$ 上等于 $\Phi$。
+\item 取开集 $V_0$，$V\Subset V_0\Subset U$。
+\item \texttt{compositionMollify}：在 $V_0$ 上取光滑逼近 $f_a$，范数和仍 $\le R$，且逐分量 $L^2$ 收敛。
+\item \texttt{smoothCompositionBound}：$\Phi'(y_0,f_a)$ 的 $H^k(V)$ 范数有与 $a$ 无关的界 $C_0$。
+\item 因 $\Phi'$ 整体 Lipschitz 且两者时间坐标相同，
+  $|\Phi'_j(y_0,f_a)-\Phi_j(y_0,f)|\le L\sum_i|f_{a,i}-f_i|$ 于 $V$ 上，故复合序列 $L^2$ 收敛。
+\item \texttt{compositionWeakClosed}：极限属于 $H^k(V)$ 且范数 $\le C_0$；取 $C=mC_0$。
+\end{enumerate}
+逼近函数的图像不必落在某个紧邻域内，因为延拓是整体的。出处：Pardon, arXiv:1309.2370, C.4。
+\end{document}
