@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{PR\_HA\_DUALITY\_CHAIN\_MV\_ASSEMBLY: Pardon, Lemma A.6.3(ii)}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Lemma A.6.3(ii) and diagram (A.6.4).
+
+Let $R$ be a commutative ring, $m\in\mathbb Z$ and $X$ a space.
+
+\begin{theorem}[\texttt{chain\_closed\_mv}]
+\texttt{SupportClosedMayerVietoris R m X}: for closed $A,B\subseteq X$ the total complex of
+\[C_\bullet(X,X\setminus(A\cup B))\to C_{\bullet+1}(X,X\setminus A)\oplus
+  C_{\bullet+1}(X,X\setminus B)\to C_{\bullet+2}(X,X\setminus(A\cap B))\]
+is acyclic.
+\end{theorem}
+
+\begin{proof}
+Put $U=X\setminus A$, $V=X\setminus B$, so that $U\cap V=X\setminus(A\cup B)$ and
+$U\cup V=X\setminus(A\cap B)$.  We use the three rows of (A.6.4), each a commutative square:
+\begin{enumerate}
+\item \texttt{ChainMV.topSquare}: the chains of $U\cap V$, $U$, $V$, $U\cup V$.  Since $U,V$
+are open, its total complex is acyclic by Mayer--Vietoris (\texttt{open\_mv\_acyclic},
+through \texttt{ChainMV.rowSquare\_acyclic}).
+\item \texttt{ChainMV.midSquare}: four copies of $C_\bullet(X)$ with identity maps; its total
+complex is acyclic (\texttt{ChainMV.midSquare\_acyclic}).
+\item \texttt{ChainMV.relSquare}: the relative chains, i.e.\ the values of
+\texttt{supportSet} and its restriction maps.
+\end{enumerate}
+The inclusions (\texttt{ChainMV.inclHom}) and projections (\texttt{ChainMV.projHom}) are
+morphisms of squares.  At each corner they form the column
+$0\to C_\bullet(W)\to C_\bullet(X)\to C_\bullet(X,W)\to0$, which is short exact in every degree
+(\texttt{ChainMV.column\_degExact}, using the degreewise retraction, surjectivity and kernel
+lemmas of \texttt{ChainAxioms/Column/Proof.lean}).  Hence the total complexes form a
+degreewise short exact sequence $0\to T_1\to T_2\to T_3\to0$
+(\texttt{CSquare.Hom.totMap\_degExact}).  As $T_1$ and $T_2$ are acyclic, so is $T_3$
+(\texttt{CSystem.acyclic\_quotient}); this is the nine lemma applied to (A.6.4).  Finally
+\texttt{CSquare.mvAt\_iff\_acyclic} turns the acyclicity of $T_3$ into the elementwise
+statement of \texttt{SetComplex.closedMayerVietoris}.
+\end{proof}
+
+All declarations are in
+\texttt{ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/RelativeDuality/ChainAxioms/MVAssembly/Proof.lean},
+namespace \texttt{ImplicitAtlas.Full.HA}.
+\end{document}
