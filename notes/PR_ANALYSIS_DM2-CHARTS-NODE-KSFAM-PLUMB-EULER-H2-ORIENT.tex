@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{The complex orientation as a germ section}
+Let $M$ be a surface with a holomorphic atlas, compact. For $x\in M$ let
+$\varphi_x(v)=c_x^{-1}(c_x(x)+v_1+iv_2)$, where $c_x$ is the complex chart at $x$.
+The value of the section at $x$ is the class of the barycentric simplex of $\varphi_x$:
+a chain represents it if \texttt{atPoint z x $\varphi_x$ 1}.
+
+By the local rank theorem these representatives form one class in
+$H_2(M,M\setminus x;\mathbb Q)$ and that class is a basis.
+
+Near $x$, \texttt{simplex\_orientation\_sheet} gives one relative cycle $z$ over an open
+$U\ni x$ representing, at every $y\in U$ and for every chart $\psi$ centred at $y$, the
+simplex of $\psi$ with the sign of $\det D(\varphi_x^{-1}\psi)(0)$. With $\psi=\varphi_y$,
+\[
+ \varphi_x^{-1}\varphi_y(v)=B\bigl(\tau(c_y(y)+B^{-1}v)-c_x(x)\bigr),\qquad \tau=c_x c_y^{-1},
+\]
+where $B:\mathbb C\to\mathbb R^2$ is the basis $(1,i)$. The transition $\tau$ is holomorphic
+with a holomorphic local inverse, so $\lambda=\tau'(c_y(y))\neq0$ and the derivative is
+$B\circ(\lambda\cdot)\circ B^{-1}$, of determinant $|\lambda|^2>0$. Hence $z$ represents
+the chosen value at every $y\in U$.
+
+Reference: Hatcher, \emph{Algebraic Topology}, Theorem 3.26.
+Lean: \texttt{ImplicitAtlas.Impl.Homology.SurfaceTop.surface\_oriented\_germs}.
+\end{document}
