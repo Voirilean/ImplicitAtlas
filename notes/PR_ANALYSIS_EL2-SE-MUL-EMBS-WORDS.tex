@@ -1,0 +1,23 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-SE-MUL-EMBS-WORDS: derivatives of standard direction words}
+
+Source: Adams--Fournier, \emph{Sobolev Spaces}, Theorem 4.12; Pardon, arXiv:1309.2370v6,
+(B.1.6) and Section B.4 (the subcritical embeddings used for chart multiplication).
+
+\paragraph{Statement.} For $u\in C^\infty(\mathbb R^2)$ and $a,b\ge0$ the function
+$\partial_0^a\partial_1^b u$ is $C^1$, and
+$\partial_0(\partial_0^a\partial_1^b u)=\partial_0^{a+1}\partial_1^b u$,
+$\partial_1(\partial_0^a\partial_1^b u)=\partial_0^a\partial_1^{b+1}u$, as equalities of functions.
+
+\paragraph{Proof.} By induction on the word every iterated directional derivative of $u$ is smooth.
+The first identity is the definition of the word. For the second, two adjacent letters commute by
+the symmetry of the second derivative, hence $\partial_1$ can be moved past the block
+$\partial_0^a$ by induction on $a$.
+
+\paragraph{Lean.}
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionExp/Product/Embedding/Subcritical/Words.lean}:
+\texttt{wordDerivativeStep}, with \texttt{chartWordDeriv\_contDiff}, \texttt{chartWordDeriv\_swap},
+\texttt{chartWordDeriv\_replicate\_cons}.
+\end{document}
