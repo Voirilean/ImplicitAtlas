@@ -1,0 +1,97 @@
+\paragraph{Maintenance \texttt{FIX\_EL2\_SE\_LBZ\_ALLOCATION}: H\"older exponents allocated per derivative in the multi-factor weak Leibniz rule (Adams--Fournier Thm 4.39; Pardon (B.1.6) l.6295, \S B.4 l.6544--6554, Def.~B.4.1--B.4.3, Remark~C.4.2 l.8019--8022).}
+
+\emph{Defect.} The locked target \texttt{src/Targets/PR\_ANALYSIS\_EL2-SE-MUL-LBZ.lean} exposed a single interface \texttt{chartWeakLeibnizMulti} in which one finite exponent vector $q:\mathrm{Fin}\,m\to\mathbb{R}_{\ge0}\cup\{\infty\}$ ($p\le q_i<\infty$, $\sum_i 1/q_i=1/p$, and $G_i\beta\in L^{q_i}(V)$ for every $\beta\le\alpha$) is shared by \emph{every} lower allocation. The conditional statement itself is true (no INVALID is reported), but the mother card \texttt{PR\_ANALYSIS\_EL2-SE-MUL} cannot derive its premise in general. Counterexample recorded in the maintenance description: $k=1$, $p=3$, $m=2$, $d=(0,0)$, $\alpha=(1,0)$, two identical near-origin radial functions whose radial weak derivative is $\sim r^{-2/3}(\log(1/r))^{-1}$, cut off inside a ball; they lie in $L^3$ but in no $L^q$ with $q>3$ (two-dimensional integral; the angular factor $\cos\theta$ keeps a non-zero sector). Hence a shared vector can only have $q_1=q_2=3$ and $\sum_i 1/q_i=2/3\neq 1/3$. The mother theorem is nevertheless correct: each real Leibniz term uses the H\"older exponents of the derivative allocation it actually carries; in the first-order example the two terms use $(3,\infty)$ and $(\infty,3)$.
+
+\emph{Revision (user-authorized upstream target maintenance).} Every original hypothesis is kept ($U,V$ open, $V\Subset U$, $m>0$, \texttt{IsSobolevExponent p}, actual \texttt{HasChartWeakJet}, $\alpha_1+\alpha_2\le s_i$), and the first conjunct, the original \texttt{chartWeakLeibnizMulti} statement, is kept verbatim. A second conjunct is added, the enhanced interface \texttt{chartWeakLeibnizMultiAllocated}: a map $q:(\mathrm{Fin}\,m\to\mathbb{N}\times\mathbb{N})\to\mathrm{Fin}\,m\to\mathbb{R}_{\ge0}\cup\{\infty\}$ such that for every allocation $\omega:\mathrm{Fin}\,m\to\mathbb{N}\times\mathbb{N}$ with $\sum_i(\omega_i)_1\le\alpha_1$ and $\sum_i(\omega_i)_2\le\alpha_2$ (lower allocations included) one has $p\le q_\omega i$ ($\infty$ allowed, $1/\infty=0$), $\sum_i 1/(q_\omega i)=1/p$, and $G_i(\omega_i)\in L^{q_\omega i}(V)$ for all $i$. The conclusion is unchanged: $\partial^\alpha\prod_i g_i=\texttt{multiLeibnizJet}\ m\ G\ \alpha$ weakly on $V$ (\texttt{chartWeakDerivMulti}) and $\|\texttt{multiLeibnizJet}\ m\ G\ \alpha\|_{L^p(V)}\le m^{|\alpha|}\prod_i M_i$ for every $M$ with $\|G_i(\omega_i)\|_{L^{q_\omega i}(V)}\le M_i$ over all such $\omega$. The original interface is the constant-$q$ special case ($q_\omega:=q$; each $(\omega_i)_1\le\alpha_1$, $(\omega_i)_2\le\alpha_2$), so no original conclusion is withdrawn. The proof term of \texttt{verify\_PR\_ANALYSIS\_EL2\_SE\_MUL\_LBZ} now applies both \texttt{chartWeakLeibnizMulti} and \texttt{chartWeakLeibnizMultiAllocated} explicitly to the fourteen shared hypotheses (an anonymous constructor $\langle\cdot,\cdot\rangle$ does not work because the shared binders range over the conjunction).
+
+\emph{Coordination.} The new interface accepts $q_\omega i=\infty$, which matches the corrected \texttt{hoelderExponents} interface of \texttt{PR\_ANALYSIS\_EL2-SE-MUL-HLD} (maintenance \texttt{FIX\_EL2\_SE\_HLD\_ENDPOINT}): $\infty$ is produced only for a strictly supercritical leftover $2<(k-d_i-|\omega_i|)\,p$. The mother card calls HLD (exponents) and the embedding cards (actual $L^q$ membership) for each allocation; the mother target \texttt{PR\_ANALYSIS\_EL2-SE-MUL} is untouched.
+
+\emph{Obligations left to the proof card \texttt{PR\_ANALYSIS\_EL2-SE-MUL-LBZ}.} The definition \texttt{multiLeibnizJet} (multinomial sum over $\omega$ with $\sum_i\omega_i=\alpha$) and both theorems live in \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionExp.Product.Leibniz} with exactly the signatures in the target. Route: first-order weak Leibniz via \texttt{mollifiedApproximants} and strong $L^q$ convergence for finite $q$; factors with $q_\omega i=\infty$ are handled by a uniform $L^\infty$ bound, an a.e.\ subsequence, fixing the finite-$q$ factors first and then dominated convergence ($p<\infty$ forces at least one finite exponent because $\sum_i 1/(q_\omega i)=1/p>0$); never assume strong $L^\infty$ approximation or the Leibniz conclusion being proved. The induction along \texttt{chartDirectionWord} needs the integral control for \emph{all} lower allocations, which is why the hypotheses range over $\sum_i(\omega_i)_1\le\alpha_1$, $\sum_i(\omega_i)_2\le\alpha_2$. Each highest-order allocation is estimated by H\"older (\texttt{eLpNorm\_prod\_le}) together with $\sum_\omega\mathrm{multinomial}(\alpha;\omega)=m^{|\alpha|}$. \texttt{chartWeakLeibnizMulti} follows from \texttt{chartWeakLeibnizMultiAllocated} by the constant-$q$ special case.
+
+\emph{Recorded differences and evidence.} The description of \texttt{PR\_ANALYSIS\_EL2-SE-MUL-LBZ} (status BLOCKED, dependency HLD) still describes only the shared finite-$q$ interface and carries no feedback; the target (authoritative, ``签名见 target'') now requires both interfaces. The counterexample evidence lives in the \texttt{FIX\_EL2\_SE\_LBZ\_ALLOCATION} description. Lean type preflight of the revised target against temporary stubs (placeholder proof terms, passed only through \texttt{--stubs-file}, never written to the workspace or mainline): job \texttt{b0def6c4-c900-4188-b26f-8c1982f6c94d} PASSED (a first attempt \texttt{6054525b-5315-4e3c-bdd3-b5bfac3ae900} failed only on the anonymous constructor at the proof term). Nothing under the HLD/EMB cards or other sessions was touched; no third INVALID is issued.
+
+\emph{Verbatim target before} (\texttt{src/Targets/PR\_ANALYSIS\_EL2-SE-MUL-LBZ.lean}, sha256 \texttt{273e913099a718fbafdf88dccd31a2755c42be7b80bff2e963ae67ea69ea1812}, 23 lines):
+
+\begin{verbatim}
+import ImplicitAtlas.Specs.Full.EL.NormalizedSobolev
+import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionExp.Product.Leibniz.Basic
+
+open MeasureTheory
+open scoped ENNReal
+open ImplicitAtlas.Full.EL
+open ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionExp.Product.Leibniz
+
+theorem verify_PR_ANALYSIS_EL2_SE_MUL_LBZ :
+    ∀ (U V : Set PlaneCoord), IsOpen U → IsOpen V → IsChartRelCompact V U →
+      ∀ (m : ℕ), 0 < m → ∀ (p : ℝ≥0∞), IsSobolevExponent p →
+      ∀ (s : Fin m → ℕ) (g : Fin m → PlaneCoord → ℝ) (G : Fin m → (ℕ × ℕ → PlaneCoord → ℝ)),
+        (∀ i : Fin m, HasChartWeakJet U (s i) p (g i) (G i)) → ∀ α : ℕ × ℕ, (∀ i : Fin m, α.1 + α.2 ≤ s i) →
+        ∀ q : Fin m → ℝ≥0∞, (∀ i : Fin m, p ≤ q i ∧ q i < ∞) → (∑ i, 1 / (q i).toReal = 1 / p.toReal) →
+        (∀ (i : Fin m) (β : ℕ × ℕ), β.1 ≤ α.1 → β.2 ≤ α.2 → Memℒp (G i β) (q i) (volume.restrict V)) →
+        chartWeakDerivMulti V α (fun y => ∏ i, g i y) (multiLeibnizJet m G α) ∧
+        ∀ M : Fin m → ℝ≥0∞,
+          (∀ (i : Fin m) (β : ℕ × ℕ), β.1 ≤ α.1 → β.2 ≤ α.2 →
+            eLpNorm (G i β) (q i) (volume.restrict V) ≤ M i) →
+          eLpNorm (multiLeibnizJet m G α) p (volume.restrict V) ≤
+            ENNReal.ofReal ((m : ℝ) ^ (α.1 + α.2)) * ∏ i, M i :=
+  chartWeakLeibnizMulti
+
+\end{verbatim}
+
+\emph{Verbatim target after} (\texttt{src/Targets/PR\_ANALYSIS\_EL2-SE-MUL-LBZ.lean}, sha256 \texttt{a0be7f469a120d9ec6ffc7c0db5e9b586bb1b6aab5882069b7ad6443f6df4854}, 50 lines). Diff against the original: lines 1--7 (imports and opens) are byte-identical; lines 9--23 are a new module doc comment (plus blank line 24); original lines 8--13 are byte-identical to new lines 24--29; original line 14 becomes new line 30 with one leading parenthesis; original lines 15--20 are byte-identical to new lines 31--36; original line 21 becomes new line 37 with the terminator \texttt{:=} replaced by \texttt{) $\wedge$}; new lines 38--47 are the second conjunct (\texttt{chartWeakLeibnizMultiAllocated}); original line 22 (\texttt{chartWeakLeibnizMulti}) is replaced by new lines 48--50, the explicit pair:
+
+\begin{verbatim}
+import ImplicitAtlas.Specs.Full.EL.NormalizedSobolev
+import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionExp.Product.Leibniz.Basic
+
+open MeasureTheory
+open scoped ENNReal
+open ImplicitAtlas.Full.EL
+open ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.SectionExp.Product.Leibniz
+
+/-!
+# Weak multi-factor Leibniz rule with Hölder exponents allocated per derivative (maintenance
+`FIX_EL2_SE_LBZ_ALLOCATION`)
+
+The first conjunct is the original interface `chartWeakLeibnizMulti`: one finite Hölder
+exponent vector `q : Fin m → ℝ≥0∞` (`p ≤ q i`, `q i < ∞`, `∑ i, 1 / (q i).toReal = 1 / p.toReal`)
+shared by every lower allocation `β ≤ α`.  It is kept verbatim and is not withdrawn.
+
+The second conjunct is the enhanced interface `chartWeakLeibnizMultiAllocated`: the Hölder
+exponents `q ω i` may depend on the actual derivative allocation
+`ω : Fin m → ℕ × ℕ` (`∑ i, (ω i).1 ≤ α.1`, `∑ i, (ω i).2 ≤ α.2`), and `q ω i = ∞` is allowed
+(`1 / (⊤ : ℝ≥0∞).toReal = 0`).  The first conjunct is the constant-`q` special case of the second.
+Weak Leibniz rule for Sobolev functions, Adams–Fournier Thm 4.39 (mollification + Hölder);
+used implicitly in Pardon (B.1.6), §B.4 and Remark C.4.2.
+-/
+
+theorem verify_PR_ANALYSIS_EL2_SE_MUL_LBZ :
+    ∀ (U V : Set PlaneCoord), IsOpen U → IsOpen V → IsChartRelCompact V U →
+      ∀ (m : ℕ), 0 < m → ∀ (p : ℝ≥0∞), IsSobolevExponent p →
+      ∀ (s : Fin m → ℕ) (g : Fin m → PlaneCoord → ℝ) (G : Fin m → (ℕ × ℕ → PlaneCoord → ℝ)),
+        (∀ i : Fin m, HasChartWeakJet U (s i) p (g i) (G i)) → ∀ α : ℕ × ℕ, (∀ i : Fin m, α.1 + α.2 ≤ s i) →
+        (∀ q : Fin m → ℝ≥0∞, (∀ i : Fin m, p ≤ q i ∧ q i < ∞) → (∑ i, 1 / (q i).toReal = 1 / p.toReal) →
+        (∀ (i : Fin m) (β : ℕ × ℕ), β.1 ≤ α.1 → β.2 ≤ α.2 → Memℒp (G i β) (q i) (volume.restrict V)) →
+        chartWeakDerivMulti V α (fun y => ∏ i, g i y) (multiLeibnizJet m G α) ∧
+        ∀ M : Fin m → ℝ≥0∞,
+          (∀ (i : Fin m) (β : ℕ × ℕ), β.1 ≤ α.1 → β.2 ≤ α.2 →
+            eLpNorm (G i β) (q i) (volume.restrict V) ≤ M i) →
+          eLpNorm (multiLeibnizJet m G α) p (volume.restrict V) ≤
+            ENNReal.ofReal ((m : ℝ) ^ (α.1 + α.2)) * ∏ i, M i) ∧
+        (∀ q : (Fin m → ℕ × ℕ) → Fin m → ℝ≥0∞,
+          (∀ ω : Fin m → ℕ × ℕ, (∑ i, (ω i).1) ≤ α.1 → (∑ i, (ω i).2) ≤ α.2 →
+            (∀ i : Fin m, p ≤ q ω i) ∧ (∑ i, 1 / (q ω i).toReal = 1 / p.toReal) ∧
+            (∀ i : Fin m, Memℒp (G i (ω i)) (q ω i) (volume.restrict V))) →
+          chartWeakDerivMulti V α (fun y => ∏ i, g i y) (multiLeibnizJet m G α) ∧
+          ∀ M : Fin m → ℝ≥0∞,
+            (∀ ω : Fin m → ℕ × ℕ, (∑ i, (ω i).1) ≤ α.1 → (∑ i, (ω i).2) ≤ α.2 →
+              ∀ i : Fin m, eLpNorm (G i (ω i)) (q ω i) (volume.restrict V) ≤ M i) →
+            eLpNorm (multiLeibnizJet m G α) p (volume.restrict V) ≤
+              ENNReal.ofReal ((m : ℝ) ^ (α.1 + α.2)) * ∏ i, M i) :=
+  fun U V hU hV hVU m hm p hp s g G hG α hα =>
+    ⟨chartWeakLeibnizMulti U V hU hV hVU m hm p hp s g G hG α hα,
+      chartWeakLeibnizMultiAllocated U V hU hV hVU m hm p hp s g G hG α hα⟩
+
+\end{verbatim}
+
+\emph{Affected reference points.} \texttt{verify\_PR\_ANALYSIS\_EL2\_SE\_MUL\_LBZ} is consumed only by card \texttt{PR\_ANALYSIS\_EL2-SE-MUL-LBZ} (owned path \texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionExp/Product/Leibniz}), which must now provide \texttt{multiLeibnizJet}, \texttt{chartWeakLeibnizMulti} and \texttt{chartWeakLeibnizMultiAllocated} in that namespace; a project search finds no other reference to \texttt{multiLeibnizJet} or \texttt{chartWeakLeibnizMulti} on the mainline. The mother card \texttt{PR\_ANALYSIS\_EL2-SE-MUL} (target \texttt{chartSobolevProduct}, unchanged) obtains, for each derivative $\beta$ with $|\beta|\le k-\sum_i d_i$, the exponents $q_\omega$ from \texttt{hoelderExponents} (HLD) applied to every allocation $\omega$ with $\sum_i|\omega_i|\le|\beta|$ and the $L^{q_\omega i}(B_r)$ memberships from the embedding cards, which is exactly the hypothesis shape of the second conjunct. \texttt{chartWeakDerivMulti}, \texttt{HasChartWeakJet}, \texttt{IsChartRelCompact} and \texttt{IsSobolevExponent} (\texttt{Specs/Full/EL/WeakDerivatives.lean} l.96--110, l.155) are used unchanged.
