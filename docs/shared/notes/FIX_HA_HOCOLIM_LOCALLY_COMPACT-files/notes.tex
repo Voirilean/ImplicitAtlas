@@ -21,8 +21,8 @@ Previously, \texttt{HocolimHomotopyKStatement} omitted \texttt{[T2Space X] [Loca
   \item \textbf{\texttt{src/ImplicitAtlas/Impl/Full/HA/IntervalTotalization/Basic.lean}}:
   Updated the right-hand side of \texttt{hocolimHomotopyKStatement\_iff} to include \texttt{[T2Space X] [LocallyCompactSpace X]} (still \texttt{Iff.rfl}).
 
-  \item \textbf{\texttt{src/Targets/PR\_HA\_HOCOLIM\_KSHEAF.lean}}:
-  Explicitly unfolded \texttt{verify\_PR\_HA\_HOCOLIM\_KSHEAF} with the same \texttt{[T2Space X] [LocallyCompactSpace X]} guard and \texttt{(F : KDiagram R X S), homKDiagram F → homK (totalKDiagram F)}, definitionally equal to \texttt{HocolimHomotopyKStatement R X S}.
+  \item \textbf{\texttt{src/Targets/PR\_HA\_HOCOLIM\_KSHEAF.lean}} (untouched):
+  The target card \texttt{PR\_HA\_HOCOLIM\_KSHEAF} was cancelled by the project admin on 2026-12-25 and its target file is absent from the mainline, so this maintenance does not modify it. Its original statement $\forall R\,X\,S,\ \texttt{HocolimHomotopyKStatement R X S}$ is definitionally the fixed statement (the guard lives inside the shared \texttt{Prop}), so the A.8.1 conjunct of \texttt{PureDiagramGluing.lean} and \texttt{HomologicalAlgebra.hocolimHomotopyK} pick up the Convention~A.0.1 hypothesis automatically.
 
   \item \textbf{\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DiagramGluing/KSheaf/Proof.lean}}:
   Proved \texttt{diagram\_homotopy\_ksheaf\_proved} directly along Pardon Lemma~A.8.1 by combining the finite bar-flag filtration \texttt{HocolimSupport.bar\_flag\_filtration}, shift invariance \texttt{HocolimSupport.homK\_shift\_general}, and Lemma~A.2.11 (\texttt{mv\_proved} / \texttt{DescentStatement.extension}).
