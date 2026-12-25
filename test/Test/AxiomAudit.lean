@@ -482,6 +482,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-EXIST-CHARTS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-EXIST-H1"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-EXIST-SOLVE-COUSIN-LINEAR"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-EXIST-SOLVE-COUSIN-NONLINEAR"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-EXIST-SOLVE-GLUE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-PCH"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_DM2-CHARTS-SMOOTH-UNIV-UNIQ"] },

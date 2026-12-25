@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\KS}{\mathrm{KS}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\dd}{\delta}
+\newcommand{\B}{\mathcal{B}}
+
+\title{Nonlinear Cousin solving: assembly of the reduction and the abstract solver\\
+\small Card \texttt{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV-EXIST-SOLVE-COUSIN-NONLINEAR}}
+
+\author{Voirilean worker session \texttt{23bc4f97-48e2-4701-b0c8-8afd9c0f417d}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Card and result}
+
+This card delivers the theorem
+\begin{center}\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Smooth.\\Universality.nonlinear\_cousin}\end{center}
+in the new module
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Smooth/Universality/Cousin/Nonlinear/Basic.lean}
+(the assembly entry point that the card's target file imports).  Its statement is, line for line,
+the conclusion of the parent Cousin card together with the extra hypothesis \texttt{hlin}; the target
+file \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-UNIV-EXIST-SOLVE-COUSIN-NONLINEAR.lean}
+verifies it by \texttt{verify\_univ\_cousin\_nonlinear := nonlinear\_cousin}.
+
+Both dependencies are already in the mainline:
+\begin{itemize}
+  \item \textbf{COUSIN-REDUCE} (COMPLETED): \texttt{cousin\_reduce} in module
+        \texttt{.../Cousin/Nonlinear/Reduce/Basic.lean}.  It takes exactly the hypotheses of this card
+        \emph{plus} one abstract hypothesis
+        \[
+          \forall\, k : \mathbb{N},\ \forall\, D : \mathrm{CousinDatum}\,(\mathrm{BaseModel}\,g\,n)\,k,\quad
+          D.\mathrm{LinearSolvable} \to D.\mathrm{Solvable},
+        \]
+        and produces the conclusion of this card.  A mechanical diff of the two target statements shows that
+        this single hypothesis is the \emph{only} difference (everything else, including \texttt{hlin} and the
+        whole chart/compatibility block, is identical).
+  \item \textbf{COUSIN-ABSTRACT} (COMPLETED): \texttt{cousin\_solve} in module
+        \texttt{.../Cousin/Nonlinear/Solve/Basic.lean},
+        \[
+          \texttt{cousin\_solve} :\ \forall\, E\ [\texttt{NormedAddCommGroup}\ E]\ [\texttt{NormedSpace}\ \C\ E]\
+          [\texttt{FiniteDimensional}\ \C\ E]\ (m : \mathbb{N})\ (D : \mathrm{CousinDatum}\ E\ m),\quad
+          D.\mathrm{LinearSolvable} \to D.\mathrm{Solvable}.
+        \]
+\end{itemize}
+Consequently this card is a \textbf{thin assembly}: no new mathematics is proved, no hypothesis is
+strengthened or weakened, and no lemma of the dependencies is re-proved.  The Lean file is 106 lines,
+of which 81 are the target statement copied verbatim from the (read-only) target file.
+
+\section{The proof}
+
+After \texttt{intro}-ducing the thirty explicit hypotheses of the statement in order
+\[
+  g,\ n,\ \mathit{hgn},\ F,\ b,\ \mathit{hnodes},\ \mathit{hKS},\ h_1,\ Q,\ c,\ e,\ m,\ V,\ V',\ W,\ W',\ \varphi,\ \varphi',\ \psi,\ \psi',\
+  h_V,\ \mathit{hbV},\ h_{V'},\ \mathit{hcV'},\ h_W,\ h_{W'},\ \mathit{hcover},\ \mathit{hreal},\ \mathit{hmarks},\ \mathit{hlin},
+\]
+the goal is closed by the single term
+\begin{quote}\small
+\begin{verbatim}
+cousin_reduce g n hgn F b hnodes hKS h1 Q c e m V V' W W' phi phi' psi psi'
+  hV hbV hV' hcV' hW hW' hcover hreal hmarks hlin
+  (fun k D hLin => cousin_solve (BaseModel g n) k D hLin)
+\end{verbatim}
+\end{quote}
+i.e.\ \texttt{cousin\_reduce} is applied to the hypotheses verbatim and the abstract solver it asks for is
+supplied by \texttt{cousin\_solve} instantiated at the finite-dimensional complex normed space
+$E = \mathrm{BaseModel}\,g\,n$ (the model for the base of the Kuranishi family; \texttt{BaseModel} is the
+\texttt{abbrev} declared in \texttt{Specs/Full/DM/GromovBasis.lean}).  The instance arguments of
+\texttt{cousin\_solve} are synthesised by the same instance resolution that already makes
+\texttt{CousinDatum (BaseModel g n) k} typecheck inside the REDUCE statement.
+
+The remote \texttt{LEAN} check of the module passed on the first submission
+(job \texttt{a71af4a2-3ee1-4402-86c6-aeb57acdf468}); the file contains no \texttt{sorry}/\texttt{admit}/\texttt{axiom}/%
+\texttt{native\_decide}/\texttt{implemented\_by}/\texttt{unsafe}, does not touch \texttt{Targets/}, and does not
+\texttt{import Targets}.
+
+\section{Quantifier-by-quantifier provenance}
+
+Every binder of the statement is consumed by \texttt{cousin\_reduce} exactly as in the REDUCE card;
+the right column records the mathematical meaning so that the assembly can be audited without opening
+the 80-line statement.
+
+\begin{longtable}{p{0.30\textwidth}p{0.36\textwidth}p{0.26\textwidth}}
+\toprule
+Binder(s) & Meaning & Destination \\
+\midrule
+\endhead
+$g,\ n$; \texttt{stableRange $g$ $n$} & genus and number of marks in the stable range $2g-2+n>0$ & \texttt{cousin\_reduce} \\
+$F$, $b$ & a curve family and a base point & \texttt{cousin\_reduce} \\
+\texttt{hnodes} & the fibre over $b$ is smooth (no nodes) & \texttt{cousin\_reduce} \\
+\texttt{hKS}: \texttt{KSInjective} & the Kodaira--Spencer map at $b$ is injective & \texttt{cousin\_reduce} \\
+$h_1$ & on every smooth marked curve of genus $g$: existence of a basis $\kappa_a$, $a\in\mathrm{Fin}(3g+n-3)$, of
+  holomorphic $1$-cocycles vanishing at the marks, and the decomposition $\theta=\sum_a t_a\kappa_a + (w_j-w_i)$ of every such cocycle
+  (finite-dimensionality of $H^1(C,T_C(-\underline{s}))$, $\dim=3g-3+n$) & \texttt{cousin\_reduce} \\
+$Q$, $c$, $e$ & a second family, base point $c$, and a marked iso $e : (F.\mathrm{obj}\,b).\mathrm{val}\to(Q.\mathrm{obj}\,c).\mathrm{val}$ of the fibres & \texttt{cousin\_reduce} \\
+$m$, $V$, $V'$, $W$, $W'$, $\varphi$, $\varphi'$, $\psi$, $\psi'$ & product charts: $W_i\subseteq F.T$ over $V$, with coordinate
+  $\varphi_i : W_i\to\B(0,1)$ and inverse $\psi_i : \B(0,1)\times V\to W_i$ (and primed versions for $Q$) & \texttt{cousin\_reduce} \\
+$h_V$, $\mathit{hbV}$, $h_{V'}$, $\mathit{hcV'}$ & $V\ni b$, $V'\ni c$ open & \texttt{cousin\_reduce} \\
+$h_W$, $h_{W'}$ & charts are open, lie over $V$ (resp.\ $V'$), and $\varphi_i,\psi_i$ are holomorphic and mutually inverse & \texttt{cousin\_reduce} \\
+\texttt{hcover} & the fibre of $F$ over $b$ is covered by the half-discs $\psi_i(\cdot,b)$ & \texttt{cousin\_reduce} \\
+\texttt{hreal} & the realisations of $F$ at $b$ and of $Q$ at $c$ agree under $e$ on the discs & \texttt{cousin\_reduce} \\
+\texttt{hmarks} & each mark is the centre $z=0$ of a unique chart and lies in no other chart & \texttt{cousin\_reduce} \\
+\texttt{hlin} & for every $r\in[3/4,1)$: the linearised operator $(v,w)\mapsto(\KS_{ij}v+\dd_{ij}w)$ on the overlaps
+  $\mathcal{O}_{ij}=\{z\in\B(0,r)\mid\exists z'\in\B(0,r),\ \psi_j(z',b)=\psi_i(z,b)\}$ is a bounded isomorphism onto the
+  bounded holomorphic cocycles $\theta_{ij}$, with bound $\|v\|,\|w_i\|\le C\,M$ and trivial kernel & \texttt{cousin\_reduce} (verbatim) \\
+--- & the abstract linear-to-nonlinear solver $\forall k\,D,\ D.\mathrm{LinearSolvable}\to D.\mathrm{Solvable}$ on $\mathrm{BaseModel}\,g\,n$ &
+  \textbf{supplied here} by \texttt{cousin\_solve (BaseModel g n) k D hLin} \\
+\midrule
+Conclusion & $\exists\,U\subseteq V'$ open, $c\in U$, a holomorphic $f:U\to V$ with $f(c)=b$, and holomorphic corrections
+  $u_i:\B(0,3/4)\times U\to\B(0,1)$ with $u_i(z,c)=z$, $u_i(0,t)=0$ at marked centres, such that
+  $\psi'_i(z,t)=\psi'_j(z',t)\Rightarrow\psi_i(u_i(z,t),f(t))=\psi_j(u_j(z',t),f(t))$ on $U$ & output of \texttt{cousin\_reduce} \\
+\bottomrule
+\end{longtable}
+
+Mathematically: the overlap data of the $Q$-charts pulled back to the $F$-charts is a holomorphic
+\emph{Cousin cocycle} on the family; the conclusion says that after a holomorphic change $u_i$ of the
+disc coordinates and a holomorphic base change $f$, the two chart systems coincide.  This is the local
+biholomorphism between the Kuranishi/universality charts of the moduli of curves near a smooth point.
+
+\section{Alignment with the literature}
+
+The card description names two routes: the Kodaira--Spencer~1958 completeness theorem (majorant series,
+solving only for bounded data on the closed chain) or the Banach analytic implicit function theorem
+(constructing a bounded splitting of $1$-cochains onto cocycles and then deducing all overlap equations
+from the nonlinear cocycle identity).  The project's reference
+\begin{quote}\small
+J.\ Pardon, \emph{Implicit atlases and virtual fundamental classes}, arXiv:1309.2370v6,
+\texttt{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt},
+\end{quote}
+takes the second route, and the dependency cards already follow it:
+\begin{enumerate}
+  \item \textbf{Linear isomorphism with bounds.} \texttt{hlin} (and its abstract form \texttt{D.LinearSolvable}) is the
+        paper's statement that ``the restriction of $D_{0,0}$ to $\ker L_0$ is an isomorphism of Banach spaces.
+        Hence there is a unique right inverse $Q_{0,0}$ \dots\ and it is bounded'' -- Appendix~B.7, eqs.~(B.7.4)--(B.7.5)
+        (text lines 6840--6844), repeated for the map case in Appendix~C.7, eqs.~(C.7.4)--(C.7.5) (text lines 8254--8258).
+        The cocycle condition $\theta_{ik}=\theta_{ij}+\theta_{jk}\circ G_{ij}$ in \texttt{hlin} is the additive
+        $1$-cocycle relation on the triple overlaps $U_i\cap U_j\cap U_k$.
+  \item \textbf{From linear to nonlinear.} \texttt{cousin\_solve} (COUSIN-ABSTRACT) implements the nonlinear correction
+        by a convergent iteration series; the paper's model is Lemma~B.7.5, eqs.~(B.7.21)--(B.7.22) (text lines 6975--6983):
+        from an approximate right inverse $T$ with $\|DT-1\|=\epsilon<1$, the series
+        $Q=T\sum_{n\ge0}(1-DT)^n$ converges and satisfies $DQ=1$ with $\|Q\|\le\frac{1}{1-\epsilon}\|T\|$.
+        The sub-modules \texttt{Solve/Linear.lean} and \texttt{Solve/Series.lean} carry the linear algebra and the series
+        convergence respectively.
+  \item \textbf{Where it is used.} The paper notes that over the smooth locus the submersion axiom ``follows
+        immediately from the implicit function theorem for Banach manifolds'' (\S2.2, text lines 753--755); the
+        gluing near nodal curves is the content of Appendices~B and~C.  The present card lives entirely on the smooth
+        locus (\texttt{hnodes}: no nodes), so the IFT route is exactly the one the paper prescribes here.
+  \item \textbf{Kodaira--Spencer 1958.} The alternative majorant-series route mentioned in the description
+        (K.\ Kodaira and D.\ C.\ Spencer, \emph{Existence of complete moduli spaces for Riemann surfaces}, Ann.\ of Math.\ 67 (1958);
+        completeness = solvability of the $\bar\partial$-equation with bounds on a closed chain) is not reproduced in
+        Pardon's text; it is cited here only because the card description lists it as the first option.  No step of this card
+        depends on which route is chosen, because both are encapsulated in \texttt{cousin\_solve}.
+\end{enumerate}
+
+The Cousin/analytic-solver lemmas of the paper sit in Appendices~B and~C as the description anticipates; the
+specific anchors used above are (B.7.4)--(B.7.5), (C.7.4)--(C.7.5) and Lemma~B.7.5.
+
+\section{Red lines checked}
+\begin{itemize}
+  \item No \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{unsafe};
+        the statement is copied verbatim from the target (no strengthened hypothesis, no weakened conclusion).
+  \item \texttt{src/Targets/**} untouched; the new module is inside the owned directory
+        \texttt{.../Universality/Cousin/Nonlinear} and imports only \texttt{Specs} and the two completed dependency modules,
+        never \texttt{Targets}.
+  \item The pre-existing \texttt{Reduce/} and \texttt{Solve/} sub-directories of the owned path were not modified.
+\end{itemize}
+
+\end{document}
