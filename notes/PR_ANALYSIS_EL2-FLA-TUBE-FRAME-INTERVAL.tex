@@ -1,0 +1,24 @@
+% PR_ANALYSIS_EL2-FLA-TUBE-FRAME-INTERVAL
+\section*{区间 $(-1,2)$ 上的有向光滑标架（Pardon C.1.6 / C.4.1）}
+
+设 $A$ 是闭曲线 $\gamma$ 上的有向局部标架图册（\texttt{OrientedLoopAtlas}）。
+
+\paragraph{过渡矩阵光滑。}
+同一曲线上的两个光滑标架 $E,F$，在切丛的局部平凡化中成为光滑依赖 $s$ 的线性同构
+$\Phi_E,\Phi_F$，故 $C=\Phi_E^{-1}\Phi_F=E^{-1}F$ 光滑（\texttt{transition\_smooth}）。
+
+\paragraph{跨块延拓。}
+设 $F$ 在 $(l,b)$ 上光滑正向，第 $i$ 块覆盖 $(c,d)$，$l<c<m-\eta$，$m+\eta<b\le d$。
+取光滑函数
+\[
+\rho(s)=m+(s-m)\Bigl(1-\chi\bigl(\tfrac{s-m+\eta}{2\eta}\bigr)\Bigr),
+\]
+$\chi$ 为光滑阶梯函数。$s\le m-\eta$ 时 $\rho(s)=s$，$s\ge m+\eta$ 时 $\rho(s)=m$，
+且 $\rho(c,d)\subset(c,b)$。令 $G=F$（$s\le m-\eta$），$G(s)=A_i(s)\circ C(\rho(s))$。
+两式在重叠处一致，$G$ 在 $(l,d)$ 上光滑；相对任意块 $j$，
+$\det A_j^{-1}G=\det(A_j^{-1}A_i)\cdot\det C(\rho s)>0$（\texttt{glue\_frame}）。
+过渡矩阵在远端冻结为常矩阵，无需道路插值。
+
+\paragraph{归纳。}
+对紧区间 $[-1,2]$ 用 Lebesgue 数引理取 $\delta$，步长 $h=3/N\le\delta/4$，
+逐步延拓得到 $(-1-\delta/2,\,2+\delta/2)$ 上的标架（\texttt{orientedIntervalFrame}）。
