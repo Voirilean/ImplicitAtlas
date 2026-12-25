@@ -1,0 +1,85 @@
+\section*{PR\_HA\_CECH\_R2\_STALK: the normalized stalk comparison (Pardon, Lemma A.4.17, Proposition A.4.18, Corollary A.4.19, Lemma A.4.20)}
+
+This card is the assembly point of the \texttt{NormalizedStalkComparison} series. Its locked target
+\texttt{verify\_pr\_ha\_cech\_r2\_stalk} asks, for every commutative ring $R$ (quantifier: Appendix A.4 of
+Pardon, arXiv:1309.2370, works over a fixed ring $R$, Def.~A.1.1) and every compact Hausdorff space $X$
+(quantifier: throughout A.1--A.2 ``compact'' means compact Hausdorff), for the conjunction of the four
+statement predicates of the specification \texttt{Specs/Full/HA/CompactCechComparison.lean}. Each
+conjunct is proved in its own sub-module and is only packaged here by
+\texttt{ImplicitAtlas.Full.XP.cech\_norm\_stalk}; no new mathematics is introduced at this level.
+
+\paragraph{Assembly map.}
+\[
+\begin{array}{lll}
+\text{conjunct} & \text{theorem} & \text{paper} \\ \hline
+\texttt{AcyclicStalksStatement} & \texttt{cech\_norm\_acyclic} & \text{Lemma A.4.17} \\
+\texttt{StalkwiseInvarianceStatement} & \texttt{cech\_norm\_stalkwise} & \text{Proposition A.4.18} \\
+\texttt{QuasiIsoOnStalksStatement} & \texttt{cech\_norm\_stalk\_criterion} & \text{Corollary A.4.19} \\
+\texttt{LongExactSequenceStatement} & \texttt{cech\_norm\_long\_exact} & \text{Lemma A.4.20}
+\end{array}
+\]
+The supporting modules \texttt{Bridge} ($(\mathrm{ShK3})\Leftrightarrow(\mathrm{hShK3})$ for a module placed in
+degree zero, Pardon A.1.4 / A.2.5) and \texttt{ConePres} (the objectwise cone preserves the empty-set
+condition, compact continuity, the lower bound, and has acyclic stalks for a stalkwise quasi-isomorphism,
+Pardon A.0.2, A.2.5, A.2.10--11) are shared by conjuncts 2 and 4.
+
+\paragraph{Conjunct 1 (Lemma A.4.17, module \texttt{Truncation}).} For every complex $F$ of
+$K$-presheaves of $R$-modules (quantifier ``let $F^\bullet$ satisfy (hShK3)'') with
+\texttt{emptyDescent} $F$ ((hShK1), Def.~A.2.5), \texttt{compactContinuity} $F$ ((hShK3), Def.~A.2.5),
+\texttt{lowerVanishing} $F$ ($H^iF=0$ for $i\ll0$) and \texttt{acyclicStalks} $F$, and for every
+$q\in\mathbb Z$ (quantifier ``$\check H^\bullet(X;F^\bullet)=0$''), $\check H^q(X;F)$ is a subsingleton.
+The paper's induction on $i$ through the truncations $\tau_{\ge i}F$ is replaced by a direct
+column-by-column killing of total cocycles on the \v{C}ech total complex of a finite cover
+(\texttt{Rep}, \texttt{rep\_succ}, \texttt{class\_eq\_zero}): in column $k$ the component is an internal
+cocycle, which has primitives after a refinement of the cover by acyclicity of stalks and compact
+continuity (\texttt{local\_primitive}); from the column where the internal degree drops below the uniform
+bound on, primitives exist without refining, and a cover has only finitely many columns. The input
+A.4.16 (a $K$-sheaf with vanishing stalks has vanishing $\check H^\bullet$) is the dependency
+\texttt{PR\_HA\_CECH\_R2\_VANISH}.
+
+\paragraph{Conjunct 2 (Proposition A.4.18, module \texttt{ConeInvariance}).} For all $F,G$ with
+(hShK1), (hShK3) and $H^i=0$ for $i\ll0$ (quantifiers of the proposition) and every morphism
+$u\colon F\to G$ with \texttt{stalkQuasiIso} $u$ (quantifier ``induces a quasi-isomorphism on stalks''),
+the coefficient map $\check H^q(X;F)\to\check H^q(X;G)$ is bijective for every $q$. Proof as in the paper:
+the objectwise mapping cone $\operatorname{cone}(u)$ satisfies (hShK1), (hShK3), the lower bound and has
+acyclic stalks (\texttt{cech\_norm\_cone\_preserved}, module \texttt{ConePres}), so
+$\check H^\bullet(X;\operatorname{cone}u)=0$ by Conjunct 1; the long exact sequence of the cone
+(dependency \texttt{PR\_HA\_CECH\_R2\_CONE}, \texttt{cech\_norm\_cone}) then gives injectivity
+(\texttt{colimit\_kernel\_zero}) and surjectivity (\texttt{colimit\_exact$_1$}). Two auxiliary results
+(\texttt{shiftTotal\_refine}, \texttt{coneShiftProj\_refine}) identify the cone of the normalized total
+complexes with the total complex of the objectwise cone, compatibly with refinement.
+
+\paragraph{Conjunct 3 (Corollary A.4.19, module \texttt{StalkCriterion}).} For all homotopy $K$-sheaves
+$F,G$ of complexes (quantifier ``map of homotopy $K$-sheaves'', \texttt{homK}) with $H^i=0$ for $i\ll0$
+(\texttt{lowerVanishing}), a morphism $u$ is an objectwise quasi-isomorphism (\texttt{objectwiseIso}) iff
+it is a quasi-isomorphism on every stalk (\texttt{stalkQuasiIso}). Necessity: a stalk is the value on a
+one-point compact set. Sufficiency: restrict to a compact $K\subseteq X$ (\texttt{restrictArrow},
+\texttt{restrict\_lower}, \texttt{restrict\_stalk}); the commutative square
+\[
+\begin{array}{ccc}
+H^qF(K) & \xrightarrow{\;H^qu_K\;} & H^qG(K)\\
+\downarrow & & \downarrow\\
+\check H^q(K;F) & \xrightarrow{\;u_*\;} & \check H^q(K;G)
+\end{array}
+\]
+has bijective vertical maps by the comparison of a homotopy $K$-sheaf with its \v{C}ech cohomology
+(Proposition A.4.14, dependency \texttt{PR\_HA\_CECH\_R2\_SELF}) and a bijective bottom map by
+Proposition A.4.18 (Conjunct 2), hence a bijective top map. The square commutes on chain level by
+naturality of the augmentation (\texttt{augmentation\_coeff}, \texttt{augment\_coeff}).
+
+\paragraph{Conjunct 4 (Lemma A.4.20, module \texttt{ConeLongExact}).} For every short complex
+$S\colon 0\to F\to G\to H\to0$ of $K$-presheaves of modules (quantifier ``let $F,G,H$ satisfy (ShK3)'')
+with \texttt{shKOne} ((ShK1), Def.~A.1.1) and \texttt{shKThree} ((ShK3), Def.~A.1.4) on all three terms and
+\texttt{stalkExact} $S$ (quantifier ``exact on stalks''), the induced long exact sequence on
+$\check H^\bullet$ is produced. The map $\operatorname{cone}(F\to G)\to H$ is a stalkwise quasi-isomorphism
+(\texttt{stalkQuasiIso\_coneMap}) and hence a bijection on $\check H^\bullet$ by Conjunct 2, applied to
+the three module terms through the bridge \texttt{cech\_norm\_bridge} and the auxiliaries
+\texttt{emptyDescent\_module}, \texttt{lowerVanishing\_module}. Combined with the cone long exact sequence
+(\texttt{cech\_norm\_cone}) and the factorisation $v=\operatorname{coneMap}\circ\operatorname{incl}$
+(\texttt{kConeIncl\_coneMap}) this gives, for every $q$, bijectivity of the cone map on $\check H^q$ and,
+transported along that bijection, the two inclusions
+$\ker v_*=\operatorname{im}(\operatorname{coneMap}_*\circ\operatorname{incl}_*)$ and the boundary clause
+of the long exact sequence.
+
+\paragraph{Formal endpoint.} \texttt{ImplicitAtlas.Full.XP.cech\_norm\_stalk}; the locked target is
+\texttt{verify\_pr\_ha\_cech\_r2\_stalk}.
