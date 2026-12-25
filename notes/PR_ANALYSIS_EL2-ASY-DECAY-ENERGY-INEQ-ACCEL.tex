@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{(C.11.8)--(C.11.9): the second $s$-derivative controls $\|Tf\|^2$}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, Appendix C, p.~189, (C.11.8)--(C.11.9).
+
+Norms and pairings are in $L^2$ of one period. Put $g=\partial_s f$, $w=\partial_s g$,
+$R=B(t,f)f'+Q(t,f)$, so that $Tf=-g-R$, and
+\[
+ w=-Tg-D_vB(t,f)[g]f'-B(t,f)g'-D_vQ(t,f)[g].
+\]
+By (C.11.7), $(\max\{0,1-\kappa_1\varepsilon\})^2\|Tf\|^2\le\|g\|^2\le(1+\kappa_1\varepsilon)^2\|Tf\|^2$.
+Since $\|f'\|\le\|Tf\|+C\|f\|$ pointwise ($C=\sup\|K\|$, $L$ isometric) and
+$\|f\|_2\le\mathrm{gap}^{-1}\|Tf\|_2$, Young's inequality gives
+\[
+ \int |g|(|f'|+|f|)\le M\|Tf\|^2,\qquad
+ M=\tfrac12(1+\kappa_1 r_0/2)^2+1+(C+1)^2/\mathrm{gap}^2 .
+\]
+
+\paragraph{Integrable case.} Symmetry gives $\langle f,Tg\rangle=\langle Tf,g\rangle=-\|g\|^2-\langle R,g\rangle$.
+Integration by parts moves the derivative off $g$:
+$\langle f,Bg'\rangle=-\langle f',Bg\rangle-\langle f,(\partial_tB+D_vB[f'])g\rangle$. Hence
+$\langle f,w\rangle=\|g\|^2+\int h$, where
+\[
+ h=R\cdot g-f\cdot D_vB[g]f'+f'\cdot Bg+f\cdot(\partial_tB+D_vB[f'])g-f\cdot D_vQ[g].
+\]
+The remainder bounds and $|f|<\varepsilon$ give $|h|\le 4c\varepsilon|g|(|f'|+|f|)$. No supremum of $f'$
+is used. Therefore $\langle f,w\rangle\ge(1-2\kappa_1\varepsilon-4cM\varepsilon)\|Tf\|^2$.
+
+\paragraph{Non-integrable case.} The family $L$ is only assumed isometric, so $t\mapsto\langle f,Tg\rangle$
+need not be integrable. Then $\langle f,w\rangle$ is not integrable either and both Bochner integrals
+are $0$. Symmetry gives $0=\langle Tf,g\rangle=-\|g\|^2-\langle R,g\rangle$, so
+$(1-2\kappa_1\varepsilon-cM\varepsilon)\|Tf\|^2\le0$, and the claimed inequality holds with
+$\kappa=2\kappa_1+4cM$.
+\end{document}
