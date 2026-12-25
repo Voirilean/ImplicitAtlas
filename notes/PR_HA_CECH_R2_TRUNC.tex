@@ -1,0 +1,39 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{PR\_HA\_CECH\_R2\_TRUNC: Pardon, Lemma A.4.17}
+
+\textbf{Statement} (\texttt{cech\_norm\_acyclic}, the proposition
+\texttt{CompactCech.AcyclicStalksStatement}). Let $X$ be compact Hausdorff and $F$ a K-presheaf of
+complexes of $R$-modules such that $F(\emptyset)$ is acyclic, $F$ is compact-continuous, there is
+$N$ with $H^iF(K)=0$ for all $K$ and $i<N$, and all stalks of $F$ are acyclic. Then
+$\check H^q(X;F)=0$ for all $q$.
+
+\textbf{Proof.} We work on the total complex of a finite compact cover. A cochain of total degree
+$q$ has components $u_k(T)\in F(\cap T)^{q-k}$, $|T|=k+1$, and there are no components in
+columns $k\ge$ the number of pieces.
+
+\emph{Local primitives.} Let $z\in F(K)^j$ be a cocycle and $x\in X$. There is an open
+neighbourhood $V$ of $x$ such that $z|_L$ is a boundary for every compact $L\subset K\cap V$.
+If $x\notin K$ take $V=X\setminus K$ and use acyclicity of $F(\emptyset)$. If $x\in K$, compact
+continuity at $K$ (surjectivity) extends the class of $z$ to a class $b$ on a compact
+neighbourhood $M$ of $K$; its restriction to $\{x\}$ vanishes as the stalk is acyclic, so compact
+continuity at $\{x\}$ (injectivity) gives a compact neighbourhood $M'\subset M$ of $x$ on which
+$b$ vanishes. Take $V$ the interior of $M'$.
+
+\emph{One column.} Let $u$ be a total cocycle whose columns $<k$ vanish. Then every $u_k(T)$ is a
+cocycle of $F(\cap T)$. If $u_k(T)=dy(T)$ for all $T$, then $u-D((-1)^ky)$ is cohomologous to
+$u$ and its columns $\le k$ vanish.
+
+\emph{Refining.} By local primitives and compactness there is a refinement of the cover on which
+all restricted components of column $k$ have primitives; restriction along the refinement keeps
+the columns $<k$ zero. So the class of $u$ in $\check H^q$ is represented by a cocycle whose
+columns $\le k$ vanish.
+
+\emph{Conclusion.} Apply the refining step until $k>q-N+1$. From then on $H^{q-k}F(\cap T)=0$, so
+primitives exist on the same cover. A cover has finitely many columns, hence after finitely many
+steps the cocycle is zero.
+
+\textbf{Remark.} The argument uses only the four hypotheses. It does not go through the lower
+truncations $\tau_{\ge i}F$ or through Lemmas A.4.9, A.4.12 and A.4.16.
+\end{document}
