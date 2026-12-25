@@ -1,0 +1,19 @@
+\section*{Floer 管坐标的存在性与无关性（Pardon C.1.6、C.13.2）}
+目标是 \texttt{FloerTubeAnalysis}，证明在 \texttt{Tube.Basic} 的 \texttt{floerTubeAnalysis}，
+通用的弱导数工具在 \texttt{Tube.Glue}。
+
+\paragraph{存在性。} 轨道 $p$ 是光滑 $1$-周期曲线，子卡 \texttt{floerLoopFrame} 给出光滑周期标架，
+子卡 \texttt{floerTubeOfFrame} 由标架给出管坐标。
+
+\paragraph{无关性。} 设 $u$ 局部属于 $W^{k,2}$，$A,B$ 是同一轨道处的两个管，$a=\log_A u$、$b=\log_B u$。
+在两管都有定义处 $b=\Phi(t,a)$，其中 $\Phi(t,v)=\log_B(t,\exp_A(t,v))$ 光滑且 $\Phi(t,0)=0$。
+\begin{itemize}
+\item 远端：$u$ 一致收敛到轨道，故 $a$ 一致小。在平移方块上用子卡 \texttt{sobolevComposition}
+的线性估计，常数与平移无关；乘权 $e^{2\delta s}$ 后对整数平移求和，重叠数有限。
+\item 近端紧致带：把截断略微内移，再用 \texttt{localW} 在靶图表中的表达式与光滑映射复合。
+负端要用反射 $(t,s)\mapsto(t,-s)$，弱导数在仿射等距下的不变性见 \texttt{weak\_affine}。
+\item 拼接：局部弱导数在任意开覆盖上拼成整体弱导数（\texttt{word\_of\_local}），
+再取周期代表元（\texttt{word\_periodic}）。
+\end{itemize}
+交换 $A,B$ 得另一方向。证明用到输入中的 $k\ge 6$（复合估计只需 $k\ge 4$）和 $\delta>0$
+（只需 $\delta\ge 0$）。没有新增假设。
