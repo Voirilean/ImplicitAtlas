@@ -1,0 +1,52 @@
+% Card XT3_HA_CONVENTION_ORIENT_BOUNDARY
+\section*{The orientation sheaf of a manifold with boundary and the boundary sequence}
+\textbf{Statement.} Let $M$ be a Hausdorff, locally compact manifold with boundary modelled
+on $\{x_0\ge 0\}\subset\mathbb R^n$ ($n\ge1$), $R$ a commutative ring, $j$ the inclusion of the
+interior and $i$ that of $\partial M$. Let $G$ be the $K$-presheaf of degree-zero cohomology of
+the shifted cone of $C_\bullet(\partial M,\partial M\setminus K)\to C_\bullet(M,M\setminus K)$.
+Then (i) $G$ is the $K$-presheaf attached to $o_M=j_*o_{\mathrm{int}M}$, (ii) the boundary target
+is $i_*$ of the $K$-presheaf of $o_{\partial M}$, and (iii) the boundary map gives
+$\psi:o_M\to i_*o_{\partial M}$ with
+$0\to j_!o_{\mathrm{int}M}\to o_M\to i_*o_{\partial M}\to0$ exact on every stalk.
+Lean: \texttt{ImplicitAtlas.Impl.Full.HA.ReliefConvention.orientationBoundary}.
+Below $n=m+1$.
+
+\paragraph{1. Sheaf properties.} At an interior point the subspace term vanishes and the
+ambient relative chains have cohomology only in one degree; at a boundary point the ambient
+term is acyclic and the subspace term is concentrated. Hence the cone is pure and $G$ satisfies
+the compact sheaf axioms (\texttt{Sheaf.lean}, \texttt{Cone.lean}).
+
+\paragraph{2. Frames at boundary points.} For $x\in\partial M$ choose a chart and a small corner
+simplex whose distinguished face lies on $\{x_0=0\}$ with $x$ in its relative interior. With
+$b$ the pushed simplex and $a$ the distinguished face one has $\partial b\equiv -i_*a$ modulo
+chains avoiding a small compact neighbourhood $D$ of $x$, so $(a,b)$ is a cone cocycle. Its class
+$\mathrm{cl}_K\in G(K)$, $K\subseteq D$, is compatible with restriction and freely generates $G$
+at every point of $D$: at boundary points because $a$ generates the local homology of
+$\partial M$, at interior points because $b$ generates that of $M$
+(\texttt{Simplex.lean}, \texttt{Frame.lean}).
+
+\paragraph{3. Comparison with $o_M$.} For compact $K$ in the interior, $b\mapsto(0,b)$ is an
+isomorphism $\lambda_K:H_n(M,M\setminus K)\cong G(K)$; composed with excision it identifies
+$G(jK')$ with the local orientation of the interior at $K'$. This gives
+$\theta:\alpha(G)\to j_*o_{\mathrm{int}M}$, where $\alpha$ passes from compacta to opens.
+$\theta$ is injective: a section vanishing on the interior has locally constant frame
+coefficient on a neighbourhood of a boundary point, and that neighbourhood meets the interior
+in a non-empty connected set, so the coefficient is zero. It is surjective: near a boundary point
+the given interior section is a constant multiple of the frame on the connected interior part,
+and the local lifts glue by injectivity (\texttt{Compare.lean}, \texttt{Glue.lean}).
+
+\paragraph{4. The boundary target and the boundary map.} After the two shifts the boundary
+target at $K$ is $H_m(\partial M,\partial M\setminus i^{-1}K)$, giving (ii); it is a compact sheaf.
+At a boundary point the ambient relative complex is acyclic, so the projection of the cone to its
+subspace component is bijective on degree-zero cohomology (\texttt{Boundary.lean}).
+
+\paragraph{5. The sequence.} Since $i$ is a closed embedding,
+$i_*\alpha(o_{\partial M})\cong\alpha(o_{\partial M}(i^{-1}-))$: a compact $L\subseteq i^{-1}U$
+is recovered as $i^{-1}(iL)$. Set $\psi=\theta^{-1}$ followed by $\alpha$ of the boundary map and
+by this isomorphism. With $\varphi=\varepsilon_G\circ\theta^{-1}$ and $\varphi'$ built from the
+counit $\varepsilon$ of the adjunction, the required square commutes by naturality of
+$\varepsilon$. Stalks: $j_!\to j_*$ is injective everywhere. At an interior point
+$i_*o_{\partial M}$ has zero stalk and $j_!\to j_*$ is surjective; at a boundary point
+$j_!o_{\mathrm{int}M}$ has zero stalk and $\psi$ is bijective on stalks because
+$\varepsilon$ is an isomorphism and the boundary map is bijective at the point
+(\texttt{OrientationBoundary.lean}).

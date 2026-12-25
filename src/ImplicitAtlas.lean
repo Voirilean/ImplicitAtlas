@@ -391,6 +391,15 @@ import ImplicitAtlas.Impl.Full.HA.ReliefConvention.KSheaf
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.KSheaf.Chains
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.KSheaf.Manifold
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.KSheaf.Model
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary.Boundary
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary.Cls
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary.Compare
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary.Cone
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary.Frame
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary.Glue
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary.Sheaf
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationBoundary.Simplex
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior.Prism
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior.Vanishing
