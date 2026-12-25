@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_TWO\_CHART\_SHEAF}
+\textbf{Statement.} For a two-chart atlas $A$ on a compact Hausdorff $X$ satisfying \texttt{Proto},
+the compact-support model $K\mapsto F^\bullet(K)$ (\texttt{pairModel}) is a homotopy $K$-sheaf, and
+there is a uniform $N$ with $H^i F^\bullet(K)=0$ for all compact $K$ and $i\le N$.
+
+\textbf{Reduction.} Each of the five terms of Pardon (2.3.12) is a relative chain complex
+$C_\bullet(Y,\,B\cup S_K^c)$, where $B$ is the open set of nonzero obstruction vectors and $S_K$
+the points lying over $K$. On $B^c$ all added coordinates vanish, so there is a continuous footprint
+$\varphi\colon B^c\to X$ and $B\cup S_K^c = Y\setminus\varphi^{-1}K$. The closed sets
+$Z(K)=\varphi^{-1}K$ preserve $\emptyset$, $\cup$, $\cap$ and intersections of compact
+neighbourhoods; hence the three axioms of a homotopy $K$-sheaf follow from Lemma A.6.3 for supported
+chains (\texttt{chain\_axioms\_proved}) together with its chain-level continuity
+(\texttt{support\_chainComparison}). Binary sums are handled by the two-step filtration
+(\texttt{DescentStatement.extension}), the cone by \texttt{DescentStatement.coneClosed}, and the
+model is identified with the cone by the objectwise isomorphism $\mathrm{HA.cone}\cong
+\mathrm{mappingCone}$.
+
+\textbf{Lower bound.} The four outer spaces are manifolds of dimension $M=d+\alpha+\beta$
+(charts of the atlas, \texttt{ProjectionAt}). The deformation to the normal cone is locally a
+retract of an open subset of $\mathbb R^{M+1}$: for $0<t<1$ it is $\{t\}$-interval times a chart of
+the common thickening; near $t=1$ (resp.\ $t=0$) use the chart adapted to the coordinate that
+vanishes there and reflect the interval parameter, $\tau(s)=\min(s,2-s)$ (resp.\ $|s|$). Vanishing
+of relative homology of such spaces in degrees $\ge n+2$ (\texttt{PairVanish.proved}) and the long
+exact sequence of the cone give the bound $N=M-n-3$ with $n=(M+1)_+$, valid for all $K$, so one may
+take $U=X$.
+\end{document}
