@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\Int}{\mathrm{Integrable}}
+\newcommand{\four}{\mathrm{fourier1D}}
+\newcommand{\pfour}{\mathrm{planeFourier}}
+\newcommand{\supp}{\mathrm{supp}}
+\title{FIX\_EL2\_FOURIER\_ADD\_INTEGRABLE: restoring the $L^1$ premise on additivity of the Fourier transform}
+\date{}
+\begin{document}
+\maketitle
+
+\section{The defect}
+The BASIC card for the one--dimensional and plane Fourier transform locked the additivity
+conjuncts \emph{without} any integrability hypothesis:
+\[
+  \forall f\,g:\RR\to\CC,\ \forall\xi\in\RR,\quad
+  \four(f+g)\,\xi=\four f\,\xi+\four g\,\xi .
+\]
+This is false. In Mathlib the Bochner integral of a non--integrable function is by definition
+$0$ ($\int f = 0$ when $f\notin L^1$), so additivity may fail when the individual terms are not
+integrable.
+
+\begin{example}[counterexample]
+Let $\xi=0$, $f\equiv 1$ and $g=-1+\mathbf 1_{[0,1]}$. Since $\four f\,0=\int 1\,dx=0$ and
+$\four g\,0=\int(-1+\mathbf 1_{[0,1]})\,dx=0$ (neither integrand is in $L^1(\RR)$, hence both
+integrals vanish), the right hand side equals $0$. But $f+g=\mathbf 1_{[0,1]}$ is integrable
+and
+\[
+  \four(f+g)\,0=\int_{\RR}\mathbf 1_{[0,1]}\,dx=1\neq 0 .
+\]
+The plane version $\pfour(v+w)\,\xi=\pfour v\,\xi+\pfour w\,\xi$ fails in exactly the same way
+with $v\equiv1$, $w=-1+\mathbf 1_{B}$ for a closed ball $B\subset\RR^2$ and $\xi=0$.
+\end{example}
+
+\section{The fix}
+The mathematical statement of Pardon, \emph{Elliptic theory on compact conic manifolds},
+Appendix B.5.2 (p.~146) is the standard one: the Fourier transform is additive \emph{on $L^1$}.
+We therefore only add the genuine $L^1$ premises and change nothing else in the card.
+
+\paragraph{Before (one--dimensional).}
+\begin{verbatim}
+    (∀ (f g : ℝ → ℂ) (ξ : ℝ), fourier1D (f + g) ξ = fourier1D f ξ + fourier1D g ξ) ∧
+\end{verbatim}
+\paragraph{After.}
+\begin{verbatim}
+    (∀ (f g : ℝ → ℂ) (ξ : ℝ), Integrable f volume → Integrable g volume →
+      fourier1D (f + g) ξ = fourier1D f ξ + fourier1D g ξ) ∧
+\end{verbatim}
+
+\paragraph{Before (plane).}
+\begin{verbatim}
+    (∀ (v w : PlaneCoord → ℝ) (ξ : PlaneCoord),
+      planeFourier (v + w) ξ = planeFourier v ξ + planeFourier w ξ) ∧
+\end{verbatim}
+\paragraph{After.}
+\begin{verbatim}
+    (∀ (v w : PlaneCoord → ℝ) (ξ : PlaneCoord),
+      Integrable v volume → Integrable w volume →
+      planeFourier (v + w) ξ = planeFourier v ξ + planeFourier w ξ) ∧
+\end{verbatim}
+The premises are stated for the real--valued functions $v,w:\text{PlaneCoord}\to\RR$; the
+complexified integrands $(v\,\cdot:\CC)$ are integrable by \verb|MeasureTheory.Integrable.ofReal|.
+All other conjuncts of the BASIC card (scalar multiplication, reflection, conjugation, continuity
+in $\xi$, the $L^1$ bound, compact support, the kernel $e^{-2\pi i x\xi}$, the convolution
+$\mathrm{conv1D}$, $\mathrm{planePt}$ and the naming space) are unchanged, and no other card is touched.
+
+\section{Implementation}
+Both implementation files import only \verb|Mathlib| (plus the project specification file
+\verb|ImplicitAtlas.Specs.Full.EL.WeakDerivatives| which defines \verb|PlaneCoord| and
+\verb|planeDir|; the latter is reused, not redefined). The definitions are the actual ones:
+\[
+  \four f\,\xi=\int_{x\in\RR} e^{(-2\pi i)(x\xi)}f(x)\,dx,\qquad
+  \pfour v\,\xi=\int_{x\in\RR^2} e^{-2\pi i\sum_d x_d\xi_d}\,(v(x):\CC)\,dx ,
+\]
+with kernel normalisation $\exp\big((-2\pi)\,i\,(x\xi)\big)$ exactly as in the card.
+
+\subsection*{One--dimensional file (\texttt{Fourier/OneD/Basic.lean})}
+Auxiliary lemmas \verb|fourier1DKernel_exp_I| (rewrites $\exp((-2\pi)\,i\,(x\xi))$ as
+$\exp(-2\pi i\,x\xi)$), \verb|continuous_fourier1DKernel_left/right| (continuity of the kernel
+in $x$ and in $\xi$), \verb|norm_fourier1DKernel| (unit modulus) and
+\verb|integrable_fourier1D_integrand| ($K_\xi f\in L^1$ for $f\in L^1$).
+Theorems proved (all in the namespace of the card):
+\begin{itemize}
+\item \verb|fourier1D_add|: for $f,g\in L^1$, $\four(f+g)\xi=\four f\,\xi+\four g\,\xi$, from
+  \verb|MeasureTheory.integral_add| applied to the integrands $K_\xi f$, $K_\xi g$ whose
+  integrability follows from \verb|Integrable.bdd_mul| and the unit--modulus kernel
+  \verb|norm_fourier1DKernel| (\verb|Complex.norm_exp_ofReal_mul_I|).
+\item \verb|fourier1D_const_mul|, \verb|fourier1D_comp_neg|, \verb|fourier1D_conj|: scalar
+  multiplication (\verb|MeasureTheory.integral_smul|), reflection $x\mapsto f(-x)$ through the
+  measure--preserving map $x\mapsto -x$ (\verb|Measure.measurePreserving_neg volume| and
+  \verb|MeasurePreserving.integral_comp|), and complex conjugation via the Mathlib identity
+  \verb|integral_conj| together with \verb|Complex.exp_conj| and \verb|Complex.conj_I|.
+\item \verb|continuous_fourier1D|: $\xi\mapsto\four f\,\xi$ is continuous for $f\in L^1$, by
+  dominated convergence (\verb|MeasureTheory.continuous_of_dominated|) with dominating function
+  $x\mapsto\lVert f(x)\rVert$.
+\item \verb|norm_fourier1D_le|: $\lVert\four f\,\xi\rVert\le\int\lVert f\rVert$, from
+  \verb|MeasureTheory.norm_integral_le_integral_norm| and \verb|MeasureTheory.integral_congr_ae|.
+\end{itemize}
+
+\subsection*{Plane file (\texttt{Fourier/Plane/Defs.lean})}
+\begin{itemize}
+\item \verb|planePt|, \verb|planeFourier|, \verb|planeFourier_add| (same strategy as above),
+  \verb|planeFourier_const_mul|.
+\item \verb|integrable_coe_of_compact_support|: a continuous compactly supported
+  $v:\text{PlaneCoord}\to\RR$ has integrable complexification. Proof: on the compact
+  topological support $S=\overline{\supp v}$ the continuous function $\lVert v\rVert$ is bounded
+  (\verb|IsCompact.bddAbove_image|), so $\lVert v\rVert\le C\,\mathbf 1_S$ pointwise (outside $S$,
+  $v=0$ by \verb|mem_closure_iff_nhds|); the constant $\max C 0$ is integrable on $S$ because
+  Lebesgue measure is finite on compact sets (\verb|MeasureTheory.integrableOn_const|,
+  \verb|IsCompact.measure_lt_top|) and \verb|MeasureTheory.integrable_indicator_iff| converts this
+  into integrability of $\mathbf 1_S\cdot\max C 0$; conclude with \verb|MeasureTheory.Integrable.mono'|.
+\end{itemize}
+
+\section{Verification}
+Both files were checked individually with \verb|check --kind LEAN| in the session scratch
+directory and then written to their owned paths; the full card check \verb|check --kind CHECK|
+recompiles the target \verb|PR_ANALYSIS_EL2-ELL-LOC-REG-FOUR-BASIC.lean| against the revised
+implementation. The implementation uses no placeholder, no choice--principle shortcut and no
+unsafe feature; the global axiom audit of the project is unchanged by this card.
+\end{document}
