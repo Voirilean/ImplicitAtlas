@@ -1,0 +1,20 @@
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-FOUR-DERIV: derivative rule for the plane Fourier transform}
+
+Let $v:\mathbb R^2\to\mathbb R$ be $C^m$ for every $m$ with compact support and
+$\hat v(\xi)=\int_{\mathbb R^2} e^{-2\pi i\langle x,\xi\rangle}v(x)\,dx$. For $d\in\{0,1\}$,
+\[
+  (\partial_d v)^{\wedge}(\xi)=2\pi i\,\xi_d\,\hat v(\xi).
+\]
+This is Folland, \emph{Real Analysis}, Theorem 8.22, in dimension two; it is used in the proof
+of Pardon, Appendix B.5.2, p.~146. The Lean statement is \texttt{planeFourier\_fderiv}.
+
+\paragraph{Proof.} The bridge lemma \texttt{planeFourier\_eq\_fourierIntegral} identifies
+$\hat v$ with the Mathlib Fourier integral of the complexification $f$ of $v$, using
+$\langle x,\xi\rangle=x_0\xi_0+x_1\xi_1$. The function $f$ is $C^1$ with compact support, so
+$f$ and $Df$ are integrable and $f$ is differentiable. Mathlib's derivative rule gives
+$\widehat{Df}(\xi)=(2\pi i)\,\langle\xi,\cdot\rangle\,\hat f(\xi)$ as a linear map in the
+direction. Evaluating at the unit vector $e_d$ commutes with the integral, and
+$Df(x)e_d=\partial_d v(x)$, while $\langle\xi,e_d\rangle=\xi_d$.
+
+\paragraph{Scope.} Only one derivative of $v$ is used. The statement is the one locked in the
+target; higher derivatives follow by iteration and are not claimed here.
