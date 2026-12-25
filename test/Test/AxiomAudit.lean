@@ -740,6 +740,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-FAR-GEO"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-FAR-WEIGHT"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-PATCH-CORE-SHIFT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-PATCH-COVER"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-PATCH-TAIL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-MULT"] },

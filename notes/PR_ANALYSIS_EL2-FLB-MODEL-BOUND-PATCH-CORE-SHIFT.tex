@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\title{PR\_ANALYSIS\_EL2-FLB-MODEL-BOUND-PATCH-CORE-SHIFT: integer translation of a patch}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{theorem}[\texttt{shiftPatchNorm}]
+For a patch $Q$ of the lifted cylinder and $n\in\mathbb Z$ there is a patch $Q'$ with the same
+base, dimension and frame and region $\{y\mid y+ne_0\in Q\}$ such that
+$\|Q'.\mathrm{expr}\,f\|_{W^{m,2}(Q')}=\|Q.\mathrm{expr}\,f\|_{W^{m,2}(Q)}$ for every $m$ and every
+section $f$ which is $1$-periodic almost everywhere.
+\end{theorem}
+
+\paragraph{The patch.}  Translation by $c=ne_0$ is a homeomorphism, so closure and compactness
+pass to the preimage, and the cylinder map is $1$-periodic in $t$
+(\texttt{FloerEndMap.Tube.outward\_periodic}), so the closure is still mapped into the chart.
+
+\paragraph{Periodicity of the section.}  The one-step identity $f(y+e_0)=f(y)$ a.e.\ and the
+translation invariance of Lebesgue measure give $f(y+ne_0)=f(y)$ a.e.\ by induction, and for
+negative $n$ by translating back (\texttt{periodicAE\_zsmul}).  Hence
+$Q'.\mathrm{expr}\,f(y)=Q.\mathrm{expr}\,f(y+c)$ for a.e.\ $y$; no pointwise periodicity of $f$ is
+used.
+
+\paragraph{Norms.}  A jet $G$ of weak derivatives of $g$ on $U$ translates to the jet
+$G(\cdot+c)$ of $g(\cdot+c)$ on $U-c$ (\texttt{FloerEndMap.Tube.word\_translate}) with the same
+$L^2$ integrals, so the infimum defining the norm cannot increase
+(\texttt{normPow\_translate\_le}).  Applying this with $-c$ gives the reverse inequality
+(\texttt{norm\_translate}).  Uniqueness of weak derivatives is not needed, and the equality holds
+also when the norm is not finite.
+\end{document}
