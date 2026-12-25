@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{mathrsfs}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ENN}{\overline{\mathbb{R}}_{\ge 0}}
+\newcommand{\W}{W^{k,2}}
+\newcommand{\Lean}[1]{\texttt{#1}}
+
+\title{FLA-TUBE-COMP $\cdot$ Composition of a two-dimensional $\W$ map with a smooth map:\\
+local estimates on a relatively compact core}
+\author{Voirilean card \Lean{PR_ANALYSIS_EL2-FLA-TUBE-COMP} (project \Lean{implicit-atlas}, Mathlib v4.16.0)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Declarations}
+\begin{itemize}
+  \item Target: \Lean{Targets.verify_PR_ANALYSIS_EL2_FLA_TUBE_COMP} (read-only, locked).
+  \item Deliverable: \Lean{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.FloerEndMap.Tube.Comp.sobolevComposition}
+        in \Lean{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/FloerEndMap/Tube/Comp/Basic.lean}.
+  \item Ingredients on the mainline (children of this card, all accepted):
+        \Lean{Tube.Comp.compositionGeneralBound} (\Lean{Comp/General.lean}),
+        \Lean{Tube.Comp.compositionZeroBound} (\Lean{Comp/Zero.lean}).
+\end{itemize}
+
+\section*{Paper alignment}
+Pardon, \emph{Implicit atlases and virtual fundamental chains} (arXiv:1309.2370):
+Appendix B.1 (Sobolev embedding on two-dimensional domains, in particular $W^{2,2}\hookrightarrow C^0$),
+Appendix C.1.6 and C.4.2 (independence of the weighted Sobolev spaces from the choices of metric and
+connection), and Appendix C.4 (estimates on the tube).  The composition estimate proved here is the
+standard local estimate used in C.4.2: a smooth map of the coordinates applied to a continuous Sobolev
+section of the tube yields again a Sobolev section, with a bound that is uniform on norm-bounded sets and
+\emph{linear} when the map vanishes along the zero section.
+
+\section{Statement}
+
+\begin{definition}[Chart data]
+  \Lean{PlaneCoord} is the two-dimensional model domain of a chart on the tube; for $y\in\Lean{PlaneCoord}$,
+  $y\,0$ denotes the first (longitudinal) coordinate.  For an open $U\subseteq\Lean{PlaneCoord}$, a natural
+  number $k$ and a scalar function $u$, the quantity \Lean{chartSobolevENorm U k 2 u} is the chart Sobolev
+  norm of $u$ of order $k$ and exponent $2$, with values in $\ENN=\Lean{\mathbb{R}\ge 0\infty}$: it sums the
+  $L^2$-norms of all weak derivative words of length at most $k$, and equals $\top$ as soon as one of these
+  weak derivatives fails to exist.  \Lean{IsChartSobolev V k 2 u} asserts that $u$ possesses on $V$ all weak
+  derivative words of length at most $k$.  \Lean{IsChartRelCompact V U} means that the closure of $V$ is compact
+  and contained in $U$ (a \emph{relatively compact core}).
+\end{definition}
+
+\begin{theorem}[Composition estimate, \Lean{sobolevComposition}]\label{thm:main}
+  Let $n,m,k\in\mathbb{N}$ with $4\le k$, $U,V\subseteq\Lean{PlaneCoord}$ open with $V$ relatively compact in $U$,
+  $W\subseteq\R\times(\mathrm{Fin}\,n\to\R)$ open and $K\subseteq W$ compact, $\Phi:W\to(\mathrm{Fin}\,m\to\R)$
+  smooth ($C^\infty$) on $W$, and $R\in\ENN$, $R\ne\top$.  Then there is a constant $C\in\ENN$, $C\ne\top$, such that
+  for every $f:U\to(\mathrm{Fin}\,n\to\R)$ with
+  \[
+     f \text{ continuous on } U,\qquad (y\,0,f\,y)\in K\ \ (\forall y\in U),\qquad
+     \sum_i \Lean{chartSobolevENorm}\,U\,k\,2\,(\lambda y.\,f\,y\,i)\ \le\ R,
+  \]
+  the composed map $y\mapsto \Phi(y\,0,f\,y)$ satisfies
+  \begin{enumerate}
+    \item $\lambda y.\,\Phi(y\,0,f\,y)\,j$ is chart-Sobolev of order $k$ on $V$ for every $j$;
+    \item $\displaystyle \sum_j \Lean{chartSobolevENorm}\,V\,k\,2\,(\lambda y.\,\Phi(y\,0,f\,y)\,j)\ \le\ C$;
+    \item if moreover $\Phi(y\,0,0)=0$ for all $y\in U$ and $(y\,0,s\,f\,y)\in K$ for all $y\in U$ and $s\in[0,1]$,
+          then
+          $\displaystyle \sum_j \Lean{chartSobolevENorm}\,V\,k\,2\,(\lambda y.\,\Phi(y\,0,f\,y)\,j)\ \le\
+          C\cdot\sum_i \Lean{chartSobolevENorm}\,U\,k\,2\,(\lambda y.\,f\,y\,i).$
+  \end{enumerate}
+\end{theorem}
+
+The constant $C$ depends on $\Phi$, $K$, $W$, $U$, $V$, $k$, $R$ only; it is the same in (2) and (3).
+Part (2) is a uniform bound on the set of maps $f$ of norm at most $R$ whose graph meets the compact set $K$;
+part (3) is the linear estimate, with no restriction on the size of $f$ beyond the hypothesis that the whole
+segment $\{s\,f\,y : s\in[0,1]\}$ stays inside the compact set.
+
+\section{The three sub-lemmas and how they compose}
+
+The card was split along the natural three-step proof; all three children are on the mainline and this card
+only assembles them.
+
+\subsection{GENERAL: the uniform bound (\lean{compositionGeneralBound}, \Lean{Comp/General.lean})}
+
+With exactly the hypotheses of Theorem~\ref{thm:main} (without the two extra hypotheses of part (3)) one obtains a
+finite constant $C_g$ with (1) and (2) for $C=C_g$.  The proof in \Lean{Comp/General.lean} runs through the
+auxiliary modules of the same directory:
+\begin{enumerate}
+  \item \textbf{Smooth compact extension} (\Lean{Comp/Extend.lean}).  Since $K\subseteq W$ is compact, $\Phi$ agrees on
+        $K$ with a globally defined smooth map $\Phi'$ on $\R\times(\mathrm{Fin}\,n\to\R)$ whose derivatives are
+        globally bounded (\Lean{smoothCompactExtension}).  This removes the boundary of $W$ from the picture.
+  \item \textbf{Intermediate compact set.}  Since $V$ is relatively compact in $U$, one chooses a compact $M$ with
+        $V\subseteq \mathrm{int}\,M\subseteq M\subseteq U$ (\Lean{exists_compact_between}); all estimates are then
+        performed on $M$, where the lower-order derivatives of $f$ are bounded.
+  \item \textbf{Sobolev embedding} (Pardon B.1; mainline \Lean{SobolevChartEmbedding} and
+        \Lean{SectionExp/Product/Embedding}).  In two dimensions $W^{k,2}\hookrightarrow C^{k-2,\alpha}$ for every
+        $\alpha<1$; as $4\le k$, the map $f$ is of class $C^2$ on $M$ and every derivative $D^\beta f$ with
+        $|\beta|\le k-1$ belongs to $L^q$ for every finite $q$ (because $D^{k-1}f\in W^{1,2}\hookrightarrow L^q$).
+  \item \textbf{Chain rule and Leibniz rule} (\Lean{Comp/Smooth.lean}, \Lean{Comp/Smooth/Chain.lean},
+        \Lean{Comp/Smooth/Input.lean}, \Lean{Comp/Smooth/Output.lean}).  For smooth $f$, a derivative word of
+        length $k$ applied to $y\mapsto\Phi(y\,0,f\,y)$ expands into a finite sum of products
+        \[
+            D^{\gamma}\Phi'\,(y\,0,f\,y)\cdot D^{\beta_1}f\,y\cdot\ldots\cdot D^{\beta_r}f\,y,
+            \qquad |\beta_1|+\cdots+|\beta_r|\le k .
+        \]
+        Since $4\le k$, each product carries at most one factor of order $\ge k-1$; that factor lies in $L^q$ for all
+        finite $q$, the factors of order $\le k-2$ are bounded on $M$, and $D^{\gamma}\Phi'$ is bounded on $K$.
+        H\"older's inequality therefore places every term in $L^2$, with a bound depending only on the Sobolev norm
+        of $f$ (through $R$), on $\Phi'$ and on $M$.
+  \item \textbf{Mollification and closedness} (\Lean{Comp/Mollify.lean}, \Lean{Comp/Closed.lean}).  A general continuous
+        $f\in W^{k,2}$ is approximated by mollified maps $f_\varepsilon$; the chain rule for smooth inputs and the
+        closedness of the chart-Sobolev condition under convergence of the norms (a Fatou-type argument on the
+        weak derivatives) identify the limit and give (1) and (2).
+\end{enumerate}
+
+\subsection{ZERO: the linear bound (\lean{compositionZeroBound}, \Lean{Comp/Zero.lean})}
+
+Assume in addition $\Phi(y\,0,0)=0$ on $U$ and that the segments $s\,f\,y$, $s\in[0,1]$, stay in $K$.  By Hadamard's
+lemma (\Lean{Comp/Hadamard.lean}) there are smooth maps $\Psi_i:W\to(\mathrm{Fin}\,m\to\R)$ with
+\[
+    \Phi(t,v)\ =\ \sum_{i} \Psi_i(t,v)\,v_i \qquad (t,v)\in W,
+\]
+the $\Psi_i$ being smooth because $\Phi$ is smooth and vanishes on the zero section.  The proof of
+\Lean{compositionZeroBound} normalizes $f$ by the scalar $a=\sum_i\Lean{chartSobolevENorm}\,U\,k\,2\,(\lambda y.\,f\,y\,i)$,
+divides $\Phi$ by $a$, and applies the \emph{general} estimate (GENERAL) to the augmented input $(f/a,\,a)$; the
+segment hypothesis guarantees that the graph of $(f/a,a)$ still meets a compact subset of the region where the
+divided map is defined, so that the resulting constant is finite and the factor $a$ comes out linearly.  One obtains
+a finite $C_z$ with
+$\sum_j\Lean{chartSobolevENorm}\,V\,k\,2\,(\lambda y.\,\Phi(y\,0,f\,y)\,j)\le C_z\cdot\sum_i\Lean{chartSobolevENorm}\,U\,k\,2\,(\lambda y.\,f\,y\,i)$
+under the hypotheses of Theorem~\ref{thm:main} together with the two extra ones.
+
+\subsection{ASSEMBLE: a single constant (\lean{sobolevComposition}, \Lean{Comp/Basic.lean}, this card)}
+
+The two sub-lemmas are proved for exactly the same data (smooth $\Phi$, compact $K\subseteq W$, open $U$,
+relatively compact core $V$, finite $R$), so their constants can be merged: take $C=\max(C_g,C_z)$.  In
+$\ENN=\Lean{\mathbb{R}\ge0\infty}$ an element is $<\top$ iff it is $\le\top$ and $\ne\top$ (\Lean{lt_iff_le_and_ne}), so
+\Lean{max Cg Cz < ⊤} follows from \Lean{max_lt_iff} together with the two finiteness facts \Lean{hg_top}, \Lean{hz_top}.
+The three conclusions of Theorem~\ref{thm:main} are then respectively
+\[
+   \text{(1)}\ \text{the membership statement of GENERAL},\qquad
+   \text{(2)}\ \le C_g\le \max(C_g,C_z)\ (\Lean{le_max_left}),\qquad
+   \text{(3)}\ \le C_z\cdot\|f\|\le \max(C_g,C_z)\cdot\|f\|\ (\Lean{le_max_right},\ \Lean{mul_le_mul_right'}).
+\]
+The Lean term is a direct term-mode assembly: it destructures the two sub-lemmas, proves finiteness of the maximum,
+and supplies the three goals with \Lean{le_trans}.
+
+\begin{remark}[Role of $4\le k$]
+  The hypothesis $4\le k$ is the standing regularity assumption of Pardon's Appendix C for the Sobolev spaces on the
+  tube (they have to be Banach algebras stable under composition with smooth maps and under the operations of the
+  implicit atlas).  In dimension two the embedding $W^{k,2}\hookrightarrow C^{k-2,\alpha}$ of Appendix B.1 then makes
+  $f$ of class $C^2$, which is what the chain-rule/Leibniz expansion and its closedness argument use.
+\end{remark}
+
+\begin{remark}[Use in C.1.6 / C.4.2]
+  The estimate (3) is the one responsible for the fact that the weighted Sobolev spaces on the tube do not depend
+  on the choices of metric and connection: changing the trivialization of the tube changes a section by a smooth map
+  of the coordinates that vanishes on the zero section, and (3) shows that the resulting norm is bounded by a
+  constant times the original one.
+\end{remark}
+
+\section*{Verification}
+The target file only imports \Lean{Tube.Comp.Basic} and defines the verification theorem by the mainline term
+\Lean{Tube.Comp.sobolevComposition}; the statement is identical to the one in \Lean{Comp/Basic.lean} (up to the
+curried/uncurried reading of the hypotheses).  The acceptance build compiled the target and the declaration audit
+of the whole project (42367 declarations) passed; no forbidden primitive is used.
+
+\end{document}
