@@ -1,0 +1,39 @@
+% PR_ANALYSIS_EL2-FLA-COORD
+\section*{末端坐标与周期联络下的有限射流刻画（Pardon C.4.1）}
+
+设 $X$ 是 Floer 柱面输入，$b$ 指定一端，$A$ 是该端渐近轨道的光滑管状坐标。记外向坐标
+$y=(t,r)$（负端取 $s=-r$），$f(y)=\log_{t}\bigl(u(t,\pm r)\bigr)$。
+
+\paragraph{结论。}
+(a) 当 $N$ 充分大时，$r\ge N$ 上 $u$ 落在管内。
+(b) 若 $u$ 在 $r\ge N$ 上落在管内，则对任意光滑周期联络 $\Gamma$，
+加权 Sobolev 尾估计等价于 $\Gamma$ 的有限协变射流条件。
+对应声明 \texttt{floerCoordinateAnalysis}。
+
+\paragraph{(a)。}
+集合 $W=\{(x,t): x\in\operatorname{image}_t\}$ 是开映射
+$(t,x)\mapsto(x,t \bmod 1)$ 下开集的像，故为开集，且包含整条轨道的图像。
+映射在两端关于 $t$ 一致趋于轨道，故充分远处 $(u(t,s),t)\in W$
+（\texttt{eventually\_inTube}，用到 \texttt{tendstoLoop\_of\_angle}）。
+
+\paragraph{(b)。}
+记 $\mathcal L$ 为：$t$ 方向周期、在条带 $\{r>N\}$ 上可测、在一个周期
+$\{0\le t<1,\ r\ge N\}$ 上关于权 $e^{2\delta r}$ 平方可积的函数类
+（\texttt{WeightedL2}）。边界线 $\{r=N\}$ 是零测集。归纳定义
+$\mathcal W_0=\mathcal L$，$\mathcal W_{n+1}$ 为 $\mathcal L$ 中两个方向弱导数都存在且属于
+$\mathcal W_n$ 的函数（\texttt{WeightedSob}）。$\mathcal W_n$ 对加法以及乘以光滑周期系数
+$c(t)$ 封闭（\texttt{sob\_add}、\texttt{sob\_mul}）：周期连续函数有界，导数仍光滑周期，
+乘积法则用库中的 \texttt{weakMultiplier}。
+
+\emph{尾估计 $\Rightarrow$ 射流。}
+多重指标导数族 $G_{a,b}$ 满足 $a+b+m\le k$ 时 $G_{a,b}\in\mathcal W_m$
+（\texttt{tail\_sob}）：$\partial_t$ 由词的首字母直接给出，$\partial_r$ 需要弱导数交换
+（\texttt{word\_comm}）。于是 $f\in\mathcal W_k$。按词递归定义
+$F_{\varnothing}=f$，$F_{d w}=\partial_d F_w+[d=t]\,\Gamma F_w$
+（\texttt{connJet}），对词长归纳得 $F_w\in\mathcal W_{k-|w|}$。
+
+\emph{射流 $\Rightarrow$ 尾估计。}
+对 $m$ 归纳：$|w|+m\le k$ 时 $F_w\in\mathcal W_m$，因为
+$\partial_d F_w=F_{dw}-[d=t]\,\Gamma F_w$。故 $f=F_{\varnothing}\in\mathcal W_k$，
+对词 $\partial_t^a\partial_r^b$ 逐次取弱导数即得所需的 $G_{a,b}$（\texttt{sob\_word}），
+有限个有限积分之和仍有限。
