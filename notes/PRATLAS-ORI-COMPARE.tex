@@ -1,0 +1,145 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+\title{PRATLAS-ORI-COMPARE: Comparison laws from rank-one normal lines}
+\author{Voirilean, implicit-atlas}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section*{0. References}
+Pardon, \emph{Implicit atlases and virtual fundamental classes}, arXiv:1309.2370v6:
+Definition 4.1.1 (orientation module $o_E=H_{\dim E}(E,E\setminus 0)$, free of rank $1$, p.~34),
+Definition 4.1.2 (locally orientable implicit atlas, p.~34), Definition 4.1.3 (virtual orientation
+sheaf $o_{X,A}$ with $\Gamma_I$-equivariant isomorphisms
+$\psi^{\ast\emptyset I}_{o_{X,A}}:o_{X,A}\xrightarrow{\;\sim\;}o_{X^{\mathrm{reg}}_I}\otimes o^\vee_{E_I}$
+over $(s_I|_{X^{\mathrm{reg}}_I})^{-1}(0)$ for every $I\subseteq A$, compatible with the footprint
+maps $\psi_{IJ}$; unique up to unique isomorphism, locally isomorphic to the constant sheaf $R$,
+p.~35), Remark 4.2.2 (p.~36), Convention A.0.3 (p.~114), Definition A.6.2 (orientation sheaf of a
+manifold, p.~126).
+
+\section*{1. Target}
+\begin{verbatim}
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Comparison
+open ImplicitAtlas.Full.GA
+theorem verify_PRATLAS_ORI_COMPARE : AllOrientationNormalFacts :=
+  ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.allOrientationNormalFacts
+\end{verbatim}
+The delivered theorem is
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.allOrientationNormalFacts}
+in \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAtlas/OrientationExistence/Comparison.lean}.
+The statement of \texttt{AllOrientationNormalFacts} (Specs, \texttt{OrientationExistenceParts.lean}) is
+\[
+\forall\,\iota\,[\mathrm{DecidableEq}\,\iota]\;X\,[\mathrm{Top}]\,[\mathrm{Cpt}]\,[T_2]\;d\;A\;R\,[\mathrm{CommRing}\,R],\;
+\mathrm{UnitsAt}\to\mathrm{LocallyOrientable}\to\mathrm{NormalModelExistence}\to
+\mathrm{LocalOrientationLineFacts}\to\exists\,\_\,:\mathrm{NormalComparisonLaws},\;\mathrm{OrientationNormalFacts}.
+\]
+
+\subsection*{1.1 Quantifier provenance}
+\begin{itemize}
+\item $\iota$ (index set, with decidable equality): the set $A$ of indices of the implicit atlas, Pardon \S2
+  (DecidableEq is needed only for the index difference $J\setminus I$ of the normal factor).
+\item $X$ topological, compact, $T_2$: the space with implicit atlas with boundary; compactness and Hausdorffness
+  are part of the project's \texttt{Atlas} record (Specs \texttt{ImplicitAtlas.Full.GA.Atlas}), as in Pardon \S2.
+\item $d\in\mathbb Z$: virtual dimension of the atlas, Pardon \S2.
+\item $A$ : the implicit atlas (footprint data, normal models, stratifications), Pardon \S2.
+\item $R$ commutative ring: the coefficient ring, Pardon \S4.1 (in Pardon $\#\Gamma_\alpha$ is invertible in $R$).
+\item $\mathrm{UnitsAt}\,A.\mathrm{lab}\,R$: $\#\Gamma_\alpha$ invertible in $R$ (Pardon Def.~4.1.2, footnote on the ring).
+\item $\mathrm{LocallyOrientable}\,A$: Pardon Def.~4.1.2 (stabilizers act trivially on
+  $(o_{X^{\mathrm{reg}}_I})_x\otimes o^\vee_{E_I}$).
+\item $\mathrm{NormalModelExistence}\,A$: existence of the normal models $c$ used in the extension maps, Pardon \S2.
+\item $\mathrm{LocalOrientationLineFacts}\,A\,R$: Pardon Def.~4.1.1 (every $o_E$ is free of rank one over $R$:
+  $o_E=H_{\dim E}(E,E\setminus 0)$), Def.~A.6.2 (the observation and chart lines are the actual local homology),
+  and the product laws (K\"unneth: $o_{E_J}\cong o_{E_I}\otimes o_{E_{J\setminus I}}$).
+\item Conclusion $\exists\,\mathrm{NormalComparisonLaws}$: Pardon Def.~4.1.3 --- the comparison isomorphisms
+  $\psi^{\ast\emptyset I}$, compatible with $\psi_{IJ}$ (product laws and bijective extension), and
+  $\mathrm{OrientationNormalFacts}$: independence of the local model, $\Gamma_I$-equivariance (Convention A.0.3,
+  A.6.2), the composition law along $I\subseteq J\subseteq K$ (Remark 4.2.2) and the identity along $I\subseteq I$.
+\end{itemize}
+
+\section*{2. Mathematics}
+\textbf{Setting.} Fix $I\subseteq J$, points $y\in A.\mathrm{Regular}\,I$, $z\in A.\mathrm{Regular}\,J$ over $y$ (a
+footprint $p:z\leadsto y$) and a normal model $c$. The product laws give linear equivalences
+\[
+\mathrm{obsD}:o_{E_J}\xrightarrow{\;\sim\;}o_{E_I}\otimes o_{E_{J\setminus I}},\qquad
+\mathrm{chD}:o_{X^{\mathrm{reg}}_J,z}\xrightarrow{\;\sim\;}o_{X^{\mathrm{reg}}_I,y}\otimes o_{E_{J\setminus I}}.
+\]
+The extension of a linear map $f:o_{E_I}\to o_{X^{\mathrm{reg}}_I,y}$ is
+\[
+f\longmapsto \mathrm{chD}^{-1}\circ(f\otimes\mathrm{id}_{o_{E_{J\setminus I}}})\circ\mathrm{obsD}
+\]
+(\texttt{normalExtension}, Specs \texttt{NormalComparison.lean}). This is the comparison
+$\psi^{\ast\emptyset J}\circ(\psi^{\ast\emptyset I})^{-1}$ of Pardon Def.~4.1.3 restricted to the footprint stratum.
+
+\textbf{Rank-one trivialization.} Let $Q$ be free of rank one over $R$, with a fixed isomorphism $e_Q:R\cong Q$.
+For every $R$-module $M$,
+\[
+\mathrm{rankOneTriv}_{e_Q}:M\otimes_R Q\xrightarrow{\;}M,\qquad m\otimes q\mapsto e_Q^{-1}(q)\,m,
+\]
+i.e. $(\mathrm{id}\otimes e_Q^{-1})$ followed by $M\otimes R\cong M$. It satisfies
+$\mathrm{rankOneTriv}(m\otimes e_Q(r))=r\,m$ and $\mathrm{rankOneTriv}^{-1}(m)=m\otimes e_Q(1)$.
+
+\textbf{Tensoring with the identity is an equivalence.} For $R$-modules $M,P$ and rank-one $Q$,
+\[
+\mathrm{tensorIdEquiv}_{e_Q}:\mathrm{Hom}_R(M,P)\xrightarrow{\;\sim\;}\mathrm{Hom}_R(M\otimes Q,\,P\otimes Q),
+\qquad f\mapsto f\otimes\mathrm{id}_Q .
+\]
+The inverse is $g\mapsto\mathrm{rankOneTriv}\circ g\circ\mathrm{rankOneTriv}^{-1}$; both composites are the identity
+because $\mathrm{rankOneTriv}\circ\mathrm{rankOneTriv}^{-1}=\mathrm{id}$. That the composite really is
+$f\mapsto f\otimes\mathrm{id}$ is checked on pure tensors $m\otimes e_Q(r)$: both sides send it to $r\,(f(m)\otimes e_Q(1))$.
+
+\textbf{Bijectivity of the extension.} With $M=o_{E_I}$, $P=o_{X^{\mathrm{reg}}_I,y}$, $Q=o_{E_{J\setminus I}}$,
+\[
+\mathrm{comparisonEquiv}:=(\mathrm{tensorIdEquiv}_{e_Q})\cdot(\mathrm{homCongr}\;\mathrm{obsD}^{-1}\;\mathrm{chD}^{-1}),
+\qquad f\mapsto \mathrm{chD}^{-1}\circ(f\otimes\mathrm{id})\circ\mathrm{obsD},
+\]
+is a linear equivalence $\mathrm{Hom}(o_{E_I},o_{X^{\mathrm{reg}}_I,y})\cong
+\mathrm{Hom}(o_{E_J},o_{X^{\mathrm{reg}}_J,z})$, and its underlying map \emph{is} $\mathrm{normalExtension}$.
+Hence $\mathrm{normalExtension}$ is bijective (\texttt{extension\_bijective\_of\_rankOne}). The only input is
+the rank-one freeness of the observation line $o_{E_{J\setminus I}}$, which is Pardon Def.~4.1.1.
+
+\textbf{Assembly.} $\mathrm{NormalComparisonLaws}$ is the product laws together with the bijectivity of the
+extension; both come from the hypotheses (product laws from $\mathrm{LocalOrientationLineFacts}$, bijectivity from
+Def.~4.1.1). Independence of the local model, equivariance and the identity law are
+\texttt{comparisonModelFacts} (sibling card PRATLAS-ORI-CMP-MODEL), the composition law is \texttt{comparisonComp}
+(sibling card PRATLAS-ORI-CMP-COMP, Remark 4.2.2). Both hold for every atlas and every commutative ring, so no
+hypothesis is discarded and none is added.
+
+\section*{3. Lean lemmas (namespace \texttt{ImplicitAtlas.Full.GA.Impl.Comparison})}
+\begin{itemize}
+\item \texttt{rankOneTriv (eQ : R \^{}\^{}\^{}\_l[R] Q) : M \^{}\^{}[R] Q \^{}\^{}\^{}\_l[R] M} ---
+  $(\mathrm{id}_M\otimes e_Q^{-1})\cdot(\texttt{TensorProduct.rid})$.
+\item \texttt{rankOneTriv\_tmul eQ m r : rankOneTriv eQ (m \^{}\^{}t eQ r) = r \textbullet{} m}.
+\item \texttt{rankOneTriv\_symm\_apply eQ m : (rankOneTriv eQ).symm m = m \^{}\^{}t eQ 1}.
+\item \texttt{tensorIdEquiv eQ : (M \^{}r\_l[R] P) \^{}\^{}\^{}\_l[R] (M \^{}[R] Q \^{}r\_l[R] P \^{}[R] Q)} ---
+  $f\mapsto\mathrm{rankOneTriv}^{-1}\circ f\circ\mathrm{rankOneTriv}$.
+\item \texttt{tensorIdEquiv\_apply eQ f : tensorIdEquiv eQ f = TensorProduct.map f LinearMap.id}.
+\item \texttt{homCongrEquiv e\_1 e\_2 : (M \^{}r\_l N) \^{}\^{}\^{}\_l (M' \^{}r\_l N')}, \texttt{homCongrEquiv\_apply}.
+\item \texttt{comparisonEquiv eQ obsD chD : (M \^{}r\_l P) \^{}\^{}\^{}\_l (M' \^{}r\_l P')}, \texttt{comparisonEquiv\_apply}.
+\item \texttt{normalExtension\_apply A R u I J h y z p c f x} --- \texttt{normalExtension} applied to $x$ is
+  $\mathrm{chD}^{-1}((f\otimes\mathrm{id})(\mathrm{obsD}\,x))$ (definitional, \texttt{rfl}).
+\item \texttt{extension\_bijective\_of\_rankOne A R u hN I J h y z p c : Function.Bijective (normalExtension A R u I J h y z p c)}
+  for \texttt{hN : \^{} I, Nonempty (R \^{}\^{}\^{}\_l[R] ObsLine A.lab I R)}.
+\item \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.allOrientationNormalFacts} --- the target.
+\end{itemize}
+
+\section*{4. Remarks and pitfalls}
+\begin{itemize}
+\item The target file imports \texttt{Comparison} and \texttt{open ImplicitAtlas.Full.GA}; the final theorem must live in
+  the exact namespace \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence}. Helpers that mention
+  \texttt{Atlas}, \texttt{ObsLine}, \texttt{NormalModel} must be placed under \texttt{ImplicitAtlas.Full.GA.Impl.*}:
+  inside the \texttt{ImplicitAtlas.Impl.\dots} chain the short name \texttt{Atlas} resolves to the unrelated
+  \texttt{ImplicitAtlas.Atlas} (the environment has no \texttt{ImplicitAtlas.Atlas.Regular}).
+\item Rewriting with $\leftarrow h$ where $h:\mathrm{rankOneTriv}(m\otimes e_Q(1))=m$ also rewrites the free $m$;
+  use \texttt{congrArg (\^{}(rankOneTriv eQ)).symm h} and \texttt{LinearEquiv.symm\_apply\_apply} instead.
+\item The \texttt{ext} tactic picks a wrong ext lemma for a goal $\texttt{tensorIdEquiv eQ f = TensorProduct.map f id}$
+  (it introduces a variable of type $M$); \texttt{refine LinearMap.ext (fun x : M \^{}[R] Q => \^{}\_)} works.
+\item In a \texttt{LinearEquiv} structure instance, the \texttt{(M := \dots)} labels of \texttt{rankOneTriv} must be
+  opposite in \texttt{toFun} and \texttt{invFun}; a swap produces cascading type errors in \texttt{left\_inv}/\texttt{right\_inv}
+  and \texttt{ext}.
+\item Pardon's $\psi_{IJ}$ (footprint maps) and $\psi^{\ast\emptyset I}_{o_{X,A}}$ (comparison isomorphisms) are different
+  objects; the project's \texttt{normalExtension} is the latter restricted to a footprint stratum, while \texttt{Foot A.transitions}
+  plays the role of the former.
+\end{itemize}
+\end{document}
