@@ -1,0 +1,24 @@
+\section*{XT3\_FA\_SECEXP\_MULT: the product estimate $W^{j,p}\times W^{j,p}\to W^{j,p}$ for sections, $jp>2$}
+
+\textbf{Statement.} \texttt{mult\_bound} in
+\texttt{Impl/Full/XP/Completion/FredholmAnalysis/SectionExp/Mult/Basic.lean}: for a smooth
+normalized atlas and $jp>2$ there is $C\ge 0$, depending only on the atlas, the bundle, $j$ and
+$p$, with $\|M_a^c t_a^d\|_{W^{j,p}(\mathrm{core}\,a)}\le C\|M\|\,\|t\|$ for all Sobolev
+sections $M$ (trivial coefficient bundle) and $t$.
+
+\textbf{Proof.}
+\begin{enumerate}
+\item For each chart take thickenings $V_a\Subset U_a\Subset\mathrm{target}\,a$ of the closure of
+  the core. No disc cover and no gluing is needed.
+\item \texttt{local\_bound}: apply \texttt{reframe\_bound} to the atlas with cores
+  $\mathrm{core}\,a\cup U_a$ and the transition matrices of the bundle itself; the re-expression
+  agrees almost everywhere with the section (\texttt{reframe\_ae}). This bounds
+  $\|s_a\|_{W^{j,p}(U_a)}$ by the global norm with a constant independent of $s$.
+\item \texttt{product\_local}: the weak Leibniz rule with the allocation-dependent exponents
+  $(\infty,p)$, $(p,\infty)$ when one factor is undifferentiated, and
+  $p(a+b)/a$, $p(a+b)/b$ when the factors carry $a,b\ge1$ derivatives. The embedding condition
+  reduces to $p(a+b)\ge 2$. The sup bound uses the continuous representative and the interior
+  estimate; the finite exponents use the subcritical, critical and supercritical chart embeddings.
+\end{enumerate}
+The cores need no cone condition, because all embeddings are applied on $V_a\Subset U_a$ and the
+result is restricted to the core.
