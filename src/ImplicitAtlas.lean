@@ -118,6 +118,7 @@ import ImplicitAtlas.Impl.Full.DR.CompactDual.DualSetup
 import ImplicitAtlas.Impl.Full.DR.CompactDual.Gamma
 import ImplicitAtlas.Impl.Full.DR.CompactDual.KProjective
 import ImplicitAtlas.Impl.Full.DR.CompactDual.PairSetup
+import ImplicitAtlas.Impl.Full.DR.CompactDual.Resolution
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Basic
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Classes
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Evaluation

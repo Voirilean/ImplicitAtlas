@@ -78,6 +78,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "CD03_BETA_QUASIISO"] },
     { module := voirileanMkName ["Targets", "CD04_GAMMA_QUASIISO"] },
     { module := voirileanMkName ["Targets", "CD05_KPROJECTIVE"] },
+    { module := voirileanMkName ["Targets", "CD06_RESOLUTION"] },
     { module := voirileanMkName ["Targets", "CD08_PAIR_SETUP"] },
     { module := voirileanMkName ["Targets", "D01"] },
     { module := voirileanMkName ["Targets", "D02"] },
