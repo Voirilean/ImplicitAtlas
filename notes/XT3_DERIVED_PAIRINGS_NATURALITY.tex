@@ -1,0 +1,22 @@
+\section*{对偶三角形与相对配对的自然性（Pardon 引理 A.9.12）}
+
+设 $h\colon v g = f u$ 是两个链映射对之间的方块，$m\colon M\to N$ 是系数同态。
+
+\paragraph{相对配对。}
+相对配对是模型 $A$ 的纤维模型上的对偶投影。把对偶投影的自然性
+（仓库已证 \texttt{Pairing.dualProjection\_natural}）用于链映射 \texttt{fiberMap}
+和它的任意提升 $l$（在同伦意义下交换），即得
+\[
+\langle (l^*, m_*)x, z\rangle_B = m\,\langle x, \mathrm{fib}_*z\rangle_A .
+\]
+
+\paragraph{三角形比较。}
+两条路径都是从 $\mathrm{Cone}(u^*)$ 出发的链映射，只需在两个直和项上比较。
+在 $\mathrm{inr}$ 上，两边分别化为 $(\mathrm{pr}\circ f)^*$ 与
+$(\mathrm{fib}\circ\mathrm{pr})^*$，而 $\mathrm{fib}$ 与第一投影交换。
+在 $\mathrm{inl}$ 上，元素 $b$ 映到 $(b,0)$，求值公式
+\texttt{coneEvaluation} 只剩 $-(-1)^q b(y)$ 一项；系数映射与次数转移
+\texttt{move} 交换且线性，两边相等。
+
+Lean 声明：\texttt{ImplicitAtlas.Full.DR.DualNaturality.proved}。
+没有附加假设。
