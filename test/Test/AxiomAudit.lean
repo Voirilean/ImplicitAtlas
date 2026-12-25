@@ -702,6 +702,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-CORR-JTRANS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-LC"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-PT"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-FAR-GEO"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-BOUND-PATCH-COVER"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-MULT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-NORM"] },
