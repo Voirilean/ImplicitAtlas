@@ -1,0 +1,24 @@
+\section*{PR\_ANALYSIS\_EL2-SE-MUL-EMBP: the supercritical chart embedding}
+
+\paragraph{Statement.} Let $V\Subset U$ be open subsets of the plane, $1<p\le q<\infty$ and
+$(s-j)p>2$. There is $C>0$ such that for every $f$ with a weak jet $G$ of order $s$ in $L^p(U)$
+and every multi-index $\alpha$ with $|\alpha|\le j$,
+\[
+  \|G_\alpha\|_{L^q(V)}\le C\,\|f\|_{W^{s,p}(U)} .
+\]
+This is the consequence on $V$ of the embedding $W^{s,p}\hookrightarrow C^j$ of Pardon,
+arXiv:1309.2370v6, (B.1.6)--(B.1.7).
+
+\paragraph{Proof.} Choose an intermediate open set $V\Subset W\Subset U$. For small
+$\varepsilon>0$ the mollification $f_\varepsilon$ is smooth, its derivatives on $W$ are the
+mollifications $G_{\alpha,\varepsilon}$ of $G_\alpha$, and its jet norm on $W$ is at most that of
+$G$ on $U$. The interior estimate for smooth functions, applied to $f_\varepsilon$ on $W$,
+bounds $|G_{\alpha,\varepsilon}|$ on $V$ by $C_0\|f\|_{W^{s,p}(U)}$, uniformly in $\varepsilon$
+(here $j\le s$ follows from $(s-j)p>2$). Since $G_{\alpha,\varepsilon}\to G_\alpha$ in $L^p(U)$,
+a subsequence converges almost everywhere on $V$, hence $|G_\alpha|\le C_0\|f\|_{W^{s,p}(U)}$
+almost everywhere on $V$. As $V$ has finite measure,
+$\|G_\alpha\|_{L^q(V)}\le |V|^{1/q}C_0\|f\|_{W^{s,p}(U)}$. \qed
+
+\paragraph{Lean.} \texttt{chartSobolevEmbedLqSupercritical} in
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionExp/Product/Embedding/Supercritical/Basic.lean}.
+The hypotheses $p\le q$ and $q<\infty$ are part of the target but are not used by this argument.
