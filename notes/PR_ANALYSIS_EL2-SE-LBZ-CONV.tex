@@ -1,0 +1,28 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-SE-LBZ-CONV: strong $L^p$ convergence of products of mollifications}
+
+Source: Pardon, arXiv:1309.2370v6, B.1.6; Adams--Fournier, Theorem 4.39.
+
+\paragraph{Lean declarations.} Target \texttt{verify\_LBZ\_CONV}; theorem
+\texttt{mollifiedProductTendsto} in
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionExp/Product/Leibniz/Convergence.lean}.
+
+\paragraph{Statement.} Let $V\subset\mathbb R^2$ be open, $1<p<\infty$, $p\le q_i\le\infty$ with
+$\sum_i 1/q_i=1/p$, and $h_i\in L^p(V)\cap L^{q_i}(V)$. Then
+$\prod_i M_\varepsilon h_i\to\prod_i h_i$ in $L^p(V)$ as $\varepsilon\to0^+$.
+
+\paragraph{Proof.} Split the factors into those with finite and those with infinite exponent.
+\begin{enumerate}
+\item Telescoping and H\"older (\texttt{tel\_sum}, \texttt{term\_tendsto}) show that the product of
+the finite factors converges in $L^p$ to their product $F\in L^p$.
+\item The product $G_\varepsilon$ of the infinite factors is uniformly bounded in $L^\infty$ and
+converges to $G$ in $L^p$ (telescoping with one difference in $L^p$, the other factors in
+$L^\infty$).
+\item Truncating $F$ on $\{|F|<M\}$ gives $F(G_\varepsilon-G)\to0$ in $L^p$
+(\texttt{mul\_tendsto\_zero}).
+\item $\prod M_\varepsilon h_i-\prod h_i=(F_\varepsilon-F)G_\varepsilon+F(G_\varepsilon-G)$.
+\end{enumerate}
+No $L^\infty$ convergence is claimed or used.
+\end{document}
