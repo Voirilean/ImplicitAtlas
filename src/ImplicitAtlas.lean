@@ -373,6 +373,10 @@ import ImplicitAtlas.Impl.Full.HA.PointHomotopy.Basic
 import ImplicitAtlas.Impl.Full.HA.PureDiagramGluing.Basic
 import ImplicitAtlas.Impl.Full.HA.PureGluingDescent.Basic
 import ImplicitAtlas.Impl.Full.HA.RelativeDuality.Main
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.KSheaf
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.KSheaf.Chains
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.KSheaf.Manifold
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.KSheaf.Model
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior.Prism
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior.Vanishing

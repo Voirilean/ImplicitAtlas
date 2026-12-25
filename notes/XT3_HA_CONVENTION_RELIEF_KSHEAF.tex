@@ -1,0 +1,38 @@
+\section*{A.6.4：$F^\bullet$ 是纯同伦 $K$-层}
+
+记号：$M$ 是满足约定 A.0.1（Hausdorff、局部紧）的带边 $n$ 维流形，$X\subseteq M$ 闭，
+$N\subseteq\partial M$ 是温和嵌入的余维零子流形；$F^\bullet$ 是 $X^+$ 上的 $K$-复形
+$[C_{n-1-\bullet}(N,N\setminus K)\to C_{n-\bullet}(M,M\setminus K)]$。
+
+结论（Lean：\texttt{ImplicitAtlas.Impl.Full.HA.ReliefConvention.reliefKSheaf}）：
+$F^\bullet$ 是同伦 $K$-层，且是纯的。没有增加卡面之外的前提。
+
+\subsection*{同伦 $K$-层}
+两个支撑复形 $K\mapsto C_{m-\bullet}(Y,Y\setminus Z(K))$ 的三条公理由 A.6.3
+（空集无环、闭集 Mayer--Vietoris、链级滤过余极限）得到，只需核对
+$Z(K)=K\cap X$ 与空集、有限并、有限交以及紧邻域之交可交换。
+之后用锥的封闭性和平移。
+
+\subsection*{弱下界}
+这是主要内容。只需证明：对闭集 $Z$，$H_j(Y,Y\setminus Z)=0$（$j>2n$），$Y=M$ 或 $N$。
+全部在奇异链层面完成。
+\begin{enumerate}
+\item 模型 $P\subseteq\mathbb R^n$ 凸。$P$ 中 $m$ 个凸开集之并在 $\ge m$ 次无同调：
+  对 $m$ 归纳用开覆盖 Mayer--Vietoris，交集是 $m-1$ 个凸开集之并。
+\item 方盒的补集是 $2n$ 个开半空间之并，而 $P$ 本身可缩，故方盒在 $j>2n$ 无相对同调。
+\item 有限个方盒之并：相对 Mayer--Vietoris 中交集的次数升高一，界 $2n$ 保持不变；
+  两个方盒之交仍是方盒。
+\item 任意紧集 $K$：相对循环 $c$ 的边界 $\partial c$ 有紧支撑且与 $K$ 不交，
+  取覆盖 $K$ 而避开该支撑的有限方盒之并即可。
+\item 由切除和同胚不变性搬到图表上；紧集被有限个图表覆盖，再用一次归纳 Mayer--Vietoris。
+\item 从紧集到闭集：取包含 $c$ 支撑的相对紧开集 $W$，对闭集
+  $A=Z\cap\overline W$、$B=Z\setminus W$ 用 Mayer--Vietoris。$A$ 与 $A\cap B$ 紧，
+  而 $c$ 本身支撑在 $Y\setminus B$ 中。
+\end{enumerate}
+图表：$M$ 用半空间图表；$N$ 由温和模型给出
+$\emptyset$、$\{x_0=0\}$、$\{x_0=0,\ x_1\ge 0\}$ 三种凸模型。
+
+于是 $H^iF^\bullet(K)=0$ 对所有紧集 $K$ 与充分小的 $i$ 一致成立，比要求的局部弱下界更强。
+
+\subsection*{纯性}
+茎部集中在零次由已集成的 \texttt{relief\_stalks\_proved} 给出。
