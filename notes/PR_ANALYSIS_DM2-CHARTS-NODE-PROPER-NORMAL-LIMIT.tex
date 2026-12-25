@@ -1,0 +1,26 @@
+\section{由等度连续性抽取纤维同构的全纯极限}
+
+来源：Deligne--Mumford 1969, \S1, Theorem (1.11)（同构概形的固有性）的解析替代；
+ACG, Geometry of Algebraic Curves II, Ch.~XI。
+
+\paragraph{陈述。}
+设 $\Psi_j(\cdot,a)$（$\lVert w\rVert<4$）是 $a$ 上纤维光滑部分中的全纯圆盘，$e_k$ 是
+$a_k$、$c_k$ 处纤维之间的同构，$a_k,c_k\to b$。若把 $e_k$ 读在这些圆盘上得到的映射
+一致等度连续（用全空间上任意开邻域族表述），则有子列和全纯映射
+$h_j:\{\lVert w\rVert<2\}\to\pi^{-1}b$，使 $w_k\to w_0$ 时 $e_k(\Psi_j(w_k,a_k))\to h_j(w_0)$。
+声明：\texttt{normal\_limit\_of\_equicontinuity}。
+
+\paragraph{提升。}
+\texttt{lift\_holomorphic}：光滑部分中的全纯圆盘可全纯地提升到纤维的归一化曲面。
+连续性来自归一化曲面紧、光滑点上提升唯一。在一点处取曲面与全空间的坐标卡，
+归一化映射的实导数单射，故复导数非零；取一个导数非零的坐标分量求局部逆，
+提升即为该局部逆与圆盘对应分量的复合。因此
+$G_{k,j}(w)=e_k(\Psi_j(w,a_k))$ 是到全空间的全纯映射。
+
+\paragraph{抽子列。}
+$\pi^{-1}b$ 紧，用有限个坐标卡的小球覆盖；把等度连续性用于这组开集得到半径 $r\le1$。
+取闭圆盘 $\lVert w\rVert\le2$ 的有限 $r/2$ 网。对每个 $k$，每个（圆盘，网点）对应一张卡，
+只有有限种指派，故某一指派出现无穷多次。沿该子列，各坐标分量一致有界，
+逐个使用 Montel 定理（\texttt{montel\_finset}）得到公共子列。极限落在坐标卡内的闭球中，
+经坐标卡逆映射得到局部的 $h_j$；它们都是 $G_{k,j}$ 的极限，故在交叠处一致。
+$\pi\circ G_{k,j}=c_k\to b$ 给出 $\pi\circ h_j=b$。
