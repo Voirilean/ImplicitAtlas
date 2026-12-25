@@ -146,3 +146,13 @@ The copy in `FIX_HA_HOCOLIM_LOCALLY_COMPACT-files/notes.tex` is the older wordin
 
 **What is needed:** a worker with more memory (or a lower-memory ACCEPTANCE build) for project
 `implicit-atlas`; then re-run `vl.sh finish` with exactly these five files. No further Lean work is required.
+
+## Sixth attempt (session `2098224c-1353-4210-900e-9aaec1a8ffb5`, 2026-12-25 16:34 UTC) — same OOM
+
+Fresh workspace, same five non-target files, target file never touched. SOURCE PASSED (2396 files).
+`vl.sh finish` POST accepted twice; ACCEPTANCE jobs `7df7524a-af29-4fc0-b087-d349130fb324` and
+`f2101265-cf34-4c90-970a-fcb542ff4f0c` both `oom-kill` (6.1G peak, no swap) at module ~7266/7510
+(TerminalAnalysis / DM.Deformation.RiemannRoch modules), no Lean error.
+
+**What is needed:** more worker memory (or a smaller `maxHeartbeats`/parallelism for ACCEPTANCE) on
+`starry-sky-155-ubuntu`; then re-run `vl.sh finish` with exactly these five files.
