@@ -1,0 +1,54 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\section*{PRATLAS-ORI-GLUE-SHEAF-LOCAL: local frames of $\mathrm{Hom}(\mathfrak o_E,\mathfrak o_{\mathrm{reg}})$}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Definition 4.1.3 and A.6.2--A.6.7.
+
+Fix a chart $X_I$, its regular locus $X_I^{\mathrm{reg}}$ (a manifold with boundary) and
+$\mathfrak o_{\mathrm{reg}}=j_*\mathfrak o_{\mathrm{int}}$.
+
+\begin{lemma}[\texttt{exists\_generating\_section}]
+Every $y_0\in X_I^{\mathrm{reg}}$ has an open neighbourhood $W$ and a section
+$\sigma\in\mathfrak o_{\mathrm{reg}}(W)$ whose germ at every $y\in W$ is a free generator of the
+stalk.
+\end{lemma}
+\begin{proof}
+If $y_0$ is a boundary point, take the local datum of the half space chart
+(\texttt{exists\_datum}): a neighbourhood $W$ and a relative cycle $(a,b)$ whose classes
+generate $H_n(\cdot,\cdot\setminus y)$ at interior points $y\in W$ and
+$H_{n-1}(\partial,\partial\setminus w)$ at boundary points $w\in W$.  Let $\sigma$ be the section
+of that cycle.  At interior points the stalk is computed by \texttt{evStalk}, at boundary points
+by \texttt{exists\_bdStalk}; in both cases the germ of $\sigma$ goes to the generator.
+If $y_0$ is interior, take $W$ a small open simplex (\texttt{interior\_nbhd}), on which
+evaluation $\mathfrak o(W)\to H_n(\cdot,\cdot\setminus y)$ is bijective for every $y\in W$, and let
+$\sigma$ correspond to a generator of the stalk at $y_0$.
+\end{proof}
+
+\begin{theorem}[\texttt{exists\_local\_frame}]
+Assume \texttt{LocalOrientationLineFacts}.  Near every $y_0$ there are frames
+$\tau_y:\mathfrak o_E\to\mathfrak o_{\mathrm{reg},y}$, $y\in W$, such that
+(1) $r\mapsto r\tau_y$ is a bijection $R\to\mathrm{Hom}(\mathfrak o_E,\mathfrak o_{\mathrm{reg},y})$;
+(2) $\tau$ is a regular section over $\{z: z.\mathrm{chart}\in W\}$;
+(3) every regular section $t$ over an arbitrary subset $S$ of the regular zero set is, near any
+$z_0\in S$ lying over $W$, equal to $r\tau$ for a constant $r\in R$.
+\end{theorem}
+\begin{proof}
+Let $\Phi_y$ be the stalk isomorphisms given by \texttt{StalkIdentificationByRelief}, let
+$\psi:R\cong\mathfrak o_E$ and set $\tau_y(w)=\psi^{-1}(w)\,\Phi_y(\sigma_y)$.
+(1) is the lemma.
+(2) The section $\sigma$ is represented near $y_0$ by one relief cycle $c$; then
+$\psi^{-1}(w)\,c$ represents $\tau(w)$.
+(3) By regularity one relief cycle $c$ on a compact neighbourhood $K$ represents
+$t(\psi 1)$.  It is the germ family of a section $a$ near $K$.  By the lemma
+$a_{y_1}=r\sigma_{y_1}$ at $y_1=z_0.\mathrm{chart}$, hence $a=r\sigma$ on a neighbourhood $V$ of
+$y_1$ (\texttt{exists\_res\_eq\_of\_germ\_eq}).  On $V\cap\mathrm{int}\,K$ the cycle $c$
+represents both $t(\psi 1)$ and $r\,\Phi(\sigma)$, and a relief cycle represents at most one
+value (\texttt{represents\_unique}).  So $t=r\tau$ there.
+\end{proof}
+
+All declarations are in
+\texttt{ImplicitAtlas/Impl/Full/XP/TerminalAtlas/OrientationExistence/Glue/SheafLocal/Basic.lean}.
+\end{document}
