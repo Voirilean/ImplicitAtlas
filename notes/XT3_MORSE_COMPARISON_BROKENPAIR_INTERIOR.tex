@@ -1,0 +1,43 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{thm}{Theorem}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_BROKENPAIR\_INTERIOR}
+
+\begin{thm}
+Let $(f,g)$ be Morse--Smale on the closed manifold $M$ and
+$\operatorname{ind}p-\operatorname{ind}q=2$. Every unbroken point $x$ of the space
+$\overline{\mathcal M}(p,q)$ of broken descending lines has a chart onto an open subset of
+$(0,\infty)\subset[0,\infty)$ all of whose points are unbroken.
+\end{thm}
+
+\begin{proof}
+Take a representative $u$ of $x$ and put $x_0=u(0)$; it is not critical. Let
+$\Sigma=W^u(p)\cap W^s(q)\cap\{f=f(x_0)\}$. The slice lemma gives a chart
+$e$ of $\Sigma$ at $x_0$ with values in $\mathbb R^{\operatorname{ind}p-\operatorname{ind}q-1}
+=\mathbb R$. For $z\in\Sigma$ the descending orbit $t\mapsto\varphi_t z$ is a trajectory with one
+piece from $p$ to $q$; write $\Phi(z)$ for its class.
+
+\emph{Continuity and injectivity.} $\Phi$ is continuous by the image-topology lemma, and the
+space is Hausdorff. If $\Phi(z)=\Phi(z')$ then $z=\varphi_t z'$ for some $t$, and
+$f(z)=f(z')$ forces $t=0$ because $f$ decreases strictly along a non-stationary orbit.
+
+\emph{Surjectivity near $x$.} Choose $\delta>0$ and a neighbourhood $W$ of $x_0$ such that
+$f(\varphi_{\delta}w)<f(x_0)<f(\varphi_{-\delta}w)$ and $\varphi_s w$ stays in a prescribed
+neighbourhood of $x_0$ for $w\in W$, $|s|\le\delta$. Let $V$ consist of the $y$ whose image
+meets $W$ and contains no critical point other than $p,q$ in the manifold direction. It is open in
+the Vietoris topology and contains $x$. A broken $y\in V$ would pass through an intermediate
+critical point $r$ with $f(q)<f(r)<f(p)$, which is excluded; so $y$ has one piece. It passes
+through some $w\in W$, and by the intermediate value theorem its orbit meets the level
+$f(x_0)$ at a point $z=\varphi_s w$, $|s|\le\delta$, close to $x_0$. Hence $y=\Phi(z)$.
+
+\emph{Chart.} Let $B$ be a ball about $e(x_0)$ with compact closure in the target of $e$. The map
+$\Phi\circ e^{-1}$ is a continuous injection of the compact $\bar B$ into a Hausdorff space, hence
+an embedding, and its image of $B$ contains $V$. Its inverse on $V$, followed by a translation
+into $(0,\infty)$, is the required chart. No coordinate of a point of $V$ vanishes, so its depth
+is $0$; it has one piece and, there being no simplex parameter, face depth $0$.
+\end{proof}
+
+Lean: \texttt{ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.proved}, with the topological
+chart construction in \texttt{Interior.exists\_chart}.
+\end{document}
