@@ -1,0 +1,207 @@
+% notes/FULLNESS.tex — Fullness of a faithful finite group action near the centre
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\G}{\Gamma}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\sm}{\bullet}
+\newcommand{\lr}{\mathrm{realise}}
+\newcommand{\lift}{\mathrm{lift}}
+\begin{document}
+\begin{center}
+{\Large\bf Fullness of a faithful finite group action near the centre}\\[2pt]
+\small card \texttt{FULLNESS} (project \texttt{implicit-atlas}), module\\
+\texttt{Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Smooth.Assembly.Fullness.Basic}
+\end{center}
+
+\section*{0. Setting}
+Let $g,n$ be in the stable range and let $F$ be a holomorphic family of smooth stable curves over a
+complex-analytic base $B$ (all fibres node-free, Kodaira--Spencer injective), equipped with a
+holomorphic action of a finite group $G$ that fixes the base point $b\in B$.  Write $F_x$ for the
+fibre over $x$; in Lean the fibre is a subset of the total space $F.T$, the fibre over $x$ is
+$\texttt{F.F.fibre}\ x$, and
+$\lr_x : (F.obj\ x).val.curve.C \simeq \texttt{F.F.fibre}\ x$ is a fixed bijection (the
+trivialisation of the marked curve onto its fibre).  The group acts on the total space by
+$\gamma\sm\_$, and the action is equivariant in the sense that $\gamma$ maps $F_x$ onto $F_{\gamma\sm x}$.
+
+The goal of the card is the ``full chart'' property of \texttt{CurvePatch.full} \emph{near the
+centre}: after shrinking $B$ near $b$, every isomorphism of fibres over $V$ is induced by exactly
+one element of $G$.  This is the stacky statement that the chart $V$ carries the correct
+stabilisers: the coarse picture $V \to [V/G]$ has exactly $\Aut F_{b'}$ as stabiliser of each
+point, and these stabilisers are realised by the group.
+
+\begin{theorem}[Fullness near the centre; \texttt{full\_near\_centre}]\label{thm:main}
+Assume in addition to the standing hypotheses ($F$ smooth and node-free over $B$):
+\begin{enumerate}
+\item\label{it:faithful} \emph{faithful on the central fibre}:
+for every $\gamma\in G$, if $\gamma\sm\lr_b(x)=\lr_b(x)$ for all $x\in F_b$, then $\gamma=1$;
+\item\label{it:full} \emph{full on the central fibre}: for every automorphism $\alpha$ of the
+marked curve $F_b$ there is $\gamma\in G$ such that
+$\gamma\sm\lr_b(x)=\lr_b(\alpha(x))$ for all $x\in F_b$.
+\end{enumerate}
+Then there is an invariant open neighbourhood $V\ni b$ (invariant: $\gamma\sm V=V$ for all
+$\gamma\in G$) such that for all $b',c\in V$ and every isomorphism $e$ of the marked curves
+$F_{b'}\to F_c$ there is a \emph{unique} $\gamma\in G$ with
+$\gamma\sm\lr_{b'}(x)=\lr_c(e(x))$ for all $x\in F_{b'}$.
+\end{theorem}
+
+\paragraph{Hypothesis \eqref{it:full} and the maintenance fix.}
+The original target of this card only assumed faithfulness \eqref{it:faithful}.  That statement is
+false: when $b'=c$ the conclusion forces $G\to\Aut F_b$ to be \emph{surjective}, which
+faithfulness does not provide (a finite group may act faithfully on a curve of genus $\ge 3$ with
+$\Aut F_b$ strictly larger; e.g.\ a cyclic group acting on a generic curve with a larger
+automorphism group).  The maintenance card
+\texttt{FIX\_DM\_FULLNESS\_CENTRE\_SURJECTIVITY} added hypothesis \eqref{it:full}
+(\texttt{hfull} in the Lean statement).  With it, $G\cong\Aut F_b$ by \eqref{it:faithful} and
+\eqref{it:full}.  The present note proves the corrected statement.
+
+\section*{1. Ingredients}
+\begin{itemize}
+\item \texttt{isom\_rigid} (card \texttt{ISOM\_RIGID}, module
+\texttt{...Assembly.IsomRigid.Basic}).  For a smooth node-free family with injective
+Kodaira--Spencer at $b$ there are an open neighbourhood $V_1\ni b$ and an open neighbourhood
+$W_{\mathrm{rig}}$ of the diagonal in $B\times B$ such that: whenever $b',c\in V_1$ and
+$e:F_{b'}\to F_c$ is an isomorphism of marked curves whose graph lies in $W_{\mathrm{rig}}$, then
+$b'=c$ and $e=\mathrm{id}$ (uniqueness of isomorphisms in the rigid locus).
+\item \texttt{isom\_proper} (card, module \texttt{...Assembly.IsomProper.Basic}).  Let
+$\alpha\mapsto W(\alpha)$ assign to every $\alpha\in\Aut F_b$ an open subset of $B\times B$
+containing the graph of $\alpha$ at the centre.  Then there is an open neighbourhood $V_2\ni b$
+such that for all $b',c\in V_2$ and every isomorphism $e:F_{b'}\to F_c$ the pair $(b',c)$ lies in
+some $W(\alpha)$.  (Properness of the isomorphism functor over the rigid locus.)
+\item \texttt{proj\_isOpenMap} (module \texttt{...Charts.Compat.ProjOpen.Basic}): the projection
+of the family is an open map.
+\item From Mathlib: \texttt{t2\_separation}, \texttt{Set.disjoint\_left}, \texttt{isOpen\_iInter\_of\_finite},
+\texttt{inv\_mul\_eq\_one}, \texttt{ContMDiff.continuous}.
+\end{itemize}
+
+\section*{2. Two auxiliary lemmas}
+The closedness of the fixed-point locus is the only place where separation of the total space is
+used.  Note that $F.T$ is Hausdorff because the underlying manifold of a marked curve is
+Hausdorff.
+
+\begin{lemma}[\texttt{realise\_injective}]\label{lem:inj}
+The trivialisation $\lr_x$ is injective: if $\lr_x(y)=\lr_x(y')$ then $y=y'$.
+\end{lemma}
+\begin{proof}
+$\lr_x$ is an equivalence, hence injective; equality of the \texttt{val}-projections is equality of
+the subtype elements.
+\end{proof}
+
+\begin{lemma}[\texttt{isClosed\_fixedFibre}]\label{lem:closed}
+Let $T$ be a Hausdorff topological space, $\gamma:T\to T$ continuous, and $F$ a family with
+total space $T$.  Then the set
+$D_\gamma=\{x\in B \mid \forall y,\ \gamma(\lr_x(y))=\lr_x(y)\}$ of base points whose whole fibre
+is fixed by $\gamma$ is closed in $B$.
+\end{lemma}
+\begin{proof}
+We show that the complement is open.  Let $x\notin D_\gamma$, so there is $y_0$ with
+$\gamma(\lr_x(y_0))\ne\lr_x(y_0)$.  Since $T$ is Hausdorff, choose disjoint open neighbourhoods
+$U\ni\lr_x(y_0)$ and $U'\ni\gamma(\lr_x(y_0))$.  The set
+$O:=\mathrm{proj}''\bigl((\gamma^{-1}(U'))\cap U\bigr)$ is open (the projection is open) and
+contains $x$.  We claim $O\cap D_\gamma=\emptyset$.  If $x'\in O$, there is $z'\in(\gamma^{-1}(U'))\cap U$
+with $\mathrm{proj}(z')=x'$; choose $y$ with $\lr_{x'}(y)=z'$.  If $\gamma(z')=z'$ then
+$z'\in U\cap U'$, contradicting disjointness; hence $\gamma(z')\ne z'$, i.e.\ $x'\notin D_\gamma$.
+\end{proof}
+
+\section*{3. Proof of Theorem \ref{thm:main}}
+\paragraph*{Step 1: rigid neighbourhood.}
+Apply \texttt{isom\_rigid} at $b$; this gives an open $V_1\ni b$ and an open $W_{\mathrm{rig}}$ in
+$B\times B$ containing the diagonal, with the rigidity property recalled in \S1.  By
+\eqref{it:full} choose, for every automorphism $\alpha$ of $F_b$, an element $g_\alpha\in G$
+realising it.  Consider, for each $\alpha$, the open set
+\[
+W(\alpha):=(\mathrm{id}\times g_\alpha^{-1})^{-1}(W_{\mathrm{rig}})
+   =\{(x,y)\in B\times B \mid (x,\,g_\alpha^{-1}\sm y)\in W_{\mathrm{rig}}\}.
+\]
+It contains the graph of $\alpha$ at the centre: for $x\in F_b$ we have
+$g_\alpha^{-1}\sm\lr_b(\alpha(x))=\lr_b(x)$ by \eqref{it:full}, hence
+$(b,g_\alpha^{-1}\sm b)=(b,b)\in W_{\mathrm{rig}}$ (note $g_\alpha\sm b=b$ because the action fixes
+$b$; in Lean this is the hypothesis that $G$ fixes the base point).  Applying \texttt{isom\_proper}
+to the family $\{W(\alpha)\}_{\alpha}$ we obtain an open neighbourhood $V_2\ni b$ such that the
+graph-pair $(b',c)$ of every isomorphism $e:F_{b'}\to F_c$ with $b',c\in V_2$ lies in some $W(\alpha)$.
+
+\paragraph*{Step 2: the effective locus.}
+For $\eta\in G$ let $D_\eta$ be as in Lemma \ref{lem:closed}.  By \eqref{it:faithful}, if
+$\eta\ne1$ then $b\notin D_\eta$.  Since $G$ is finite,
+\[
+R:=\bigcap_{\eta\in G}\bigl(D_\eta^{\,c}\cup\{\eta=1\}\bigr)
+\]
+is open, contains $b$, and has the property: for $x\in R$ and $\eta\in G$, if $\eta$ fixes the
+whole fibre $F_x$ then $\eta=1$.  (In Lean: $R=\bigcap_\eta \{x\mid \neg\forall y,\ \eta\sm\lr_x(y)=\lr_x(y)\}\cup\{x\mid\eta=1\}$; the
+second set is $\emptyset$ when $\eta\ne1$ and $B$ when $\eta=1$.)
+
+\paragraph*{Step 3: the invariant neighbourhood.}
+Set
+\[
+V:=\bigcap_{\gamma\in G}\gamma^{-1}\bigl(V_1\cap V_2\cap R\bigr).
+\]
+This is open ($G$ finite), contains $b$ (each $\gamma$ fixes $b$), and is invariant by
+construction ($\delta\sm V=V$ for every $\delta\in G$, because $\delta$ permutes the finitely many
+sets $\gamma^{-1}(\cdots)$).  Moreover $V\subseteq V_1\cap V_2\cap R$ (take $\gamma=1$).
+
+\paragraph*{Step 4: existence.}
+Let $b',c\in V$ and $e:F_{b'}\to F_c$ an isomorphism.  By Step~1 there is $\alpha$ with
+$(b',c)\in W(\alpha)$, i.e.\ $(b',g_\alpha^{-1}\sm c)\in W_{\mathrm{rig}}$.  Consider the
+transported isomorphism
+\[
+e':=\mathrm{tr}_{g_\alpha^{-1}}\circ e:F_{b'}\xrightarrow{\ \ e\ \ }F_c
+   \xrightarrow{\ g_\alpha^{-1}\sm\_\ }F_{g_\alpha^{-1}\sm c},
+\]
+whose underlying map is $x\mapsto g_\alpha^{-1}\sm e(x)$.  Its graph lies in $W_{\mathrm{rig}}$
+because its pair is $(b',g_\alpha^{-1}\sm c)$.  By the rigidity property of $W_{\mathrm{rig}}$
+(Step~1) we get $b'=g_\alpha^{-1}\sm c$ and $e'=\mathrm{id}$.  Hence $c=g_\alpha\sm b'$ and
+$e=g_\alpha\sm\_$ on the nose, i.e.\ $\gamma:=g_\alpha$ satisfies $\gamma\sm\lr_{b'}(x)=\lr_c(e(x))$
+for all $x$.
+
+\paragraph*{Step 5: uniqueness.}
+Let $\delta\in G$ also satisfy $\delta\sm\lr_{b'}(x)=\lr_c(e(x))$ for all $x$.  Then
+$\eta:=\delta^{-1}g_\alpha$ fixes every point of the fibre $F_{b'}$:
+\[
+\eta\sm\lr_{b'}(x)=\delta^{-1}\sm(g_\alpha\sm\lr_{b'}(x))
+   =\delta^{-1}\sm\lr_c(e(x))=\lr_{b'}(x).
+\]
+Since $b'\in V\subseteq R$, Step~2 forces $\eta=1$, i.e.\ $\delta=g_\alpha$.
+\hfill$\square$
+
+\paragraph*{The \texttt{UNIV} hypothesis.}
+The Lean statement carries an additional hypothesis \texttt{\_huniv} (a universality/existence
+statement for families); it is not needed for the argument and is therefore not used.  It is part
+of the locked target signature and must not be removed.
+
+\section*{4. Relation with the literature}
+Pardon's implicit atlases paper (\texttt{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt}),
+Definition 9.2.1(iv), \emph{asserts} that the group $\G_\alpha$ acts on the local chart and that the
+quotient $M_\alpha/\G_\alpha$ is an open subset of the moduli space, i.e.\ exactly the statement that
+near the centre the chart carries the right stabilisers ($\G_\alpha=\Aut C_\alpha$ and every
+isomorphism is induced by a unique element of $\G_\alpha$).  The paper does \emph{not} give a
+proof of this point; it is the standard Deligne--Mumford/Kuranishi picture: the finite group
+$\Aut C_\alpha$ acts on the Kuranishi family, the Kuranishi theorem provides a neighbourhood on
+which isomorphisms of fibres are exactly the orbit of the $\Aut C_\alpha$-action, and properness of
+the isomorphism functor (\texttt{isom\_proper}) makes the statement uniform over the neighbourhood.
+The proof above is the formalisation of this standard route; the only input beyond the general
+theory is the rigidity of isomorphisms (\texttt{isom\_rigid}), which is where the Kodaira--Spencer
+hypothesis enters.  We flag explicitly that this is \emph{not} an extraction of a proof from the
+paper's text: no such proof exists there.
+
+\section*{5. Lean remarks}
+\begin{itemize}
+\item Module: \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Smooth.Assembly.Fullness.Basic},
+namespace \texttt{...Assembly.Fullness}, \texttt{noncomputable section}.
+\item The Lean statement of Theorem \ref{thm:main} is \emph{verbatim} the content of
+\texttt{src/Targets/FULLNESS.lean} (after the maintenance fix), with the name
+\texttt{full\_near\_centre}.
+\item Helper lemmas: \texttt{realise\_injective}, \texttt{isClosed\_fixedFibre}
+(Lemmas \ref{lem:inj}, \ref{lem:closed}).
+\item \texttt{isClosed\_fixedFibre} needs a Hausdorff topological space; in the application we supply
+the instance \texttt{T2Space F.T} from \texttt{F.geom.total\_hausdorff}.
+\item No \texttt{sorry}, \texttt{axiom}, \texttt{native\_decide} etc.; the file passes the
+\texttt{LEAN} check (job \texttt{84e70651-d565-4d28-bc9d-26c1ce1863ce} on the scratch copy
+with an appended verbatim copy of the locked target).
+\end{itemize}
+\end{document}
