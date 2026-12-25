@@ -1,0 +1,21 @@
+\section*{CD11\_ROOF\_ASSEMBLY: assembling the triangle roof (Pardon A.9.12, end of proof)}
+
+\textbf{Statement.} Let $i\colon Y\to X$, $j\colon B\to A$ be maps of cochain complexes of
+$R$-modules and $\mathrm{cmp}\colon \mathrm{Cone}(j)\cong Z$. Assume a common roof square
+$(V,U,k,l,r,a,b)$ with $ka=li$, $kb=rj$, the legs $l,r,a,b$ quasi-isomorphisms, and the two
+induced maps $\mathrm{Cone}(k)\to \mathrm{Cone}(i)$, $\mathrm{Cone}(k)\to \mathrm{Cone}(j)$
+quasi-isomorphisms. Then \texttt{DR.triangleRoof i j cmp} holds.
+(Lean: \texttt{DR.CompactDual.RoofAssembly.proved}.)
+
+\textbf{Proof.} For every $d$, the comparison isomorphism is
+$e = H_{-d}(\mathrm{Cone}(k)\to\mathrm{Cone}(i))^{-1}\,;\,
+H_{-d}(\mathrm{Cone}(k)\to\mathrm{Cone}(j))\,;\,H_{-d}(\mathrm{cmp})$,
+so the first equation is $\mathrm{id}$-cancellation. The compatibilities with
+absolute-to-relative maps and connecting maps are
+\texttt{SA.steenrodToRelative\_naturality} and \texttt{SA.relativeSteenrodMap\_connecting}
+applied to the two commutative squares.
+
+\textbf{Sanity checks.} With $V=Y$, $U=X$, $k=i$, $l=\mathrm{id}$, $a=\mathrm{id}$, $j=i$,
+$r=\mathrm{id}$, $b=\mathrm{id}$ the statement reduces to the identity comparison.
+The hypotheses on the two cone maps follow from those on the legs (five lemma); they are kept
+because the roof data of the previous card provides them.
