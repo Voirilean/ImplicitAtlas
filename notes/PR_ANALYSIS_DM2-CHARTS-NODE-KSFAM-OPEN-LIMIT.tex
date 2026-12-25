@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\MI}{\mathbf{I}}
+\newcommand{\KS}{\mathrm{KS}}
+\newcommand{\Lift}{\mathrm{IsLift}}
+\newcommand{\LiftVec}{\mathrm{LiftVec}}
+
+\title{Notes for \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-OPEN-LIMIT}\\
+(limit of normalised lifts near a nodal fibre)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Corresponding declarations}
+
+\begin{itemize}
+\item Locked target: \texttt{verify\_ksfam\_open\_limit} in
+  \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-OPEN-LIMIT.lean} (read-only).
+\item Assembly module (this card):
+  \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.\\
+  Charts.Node.KSFamily.Openness.Limit.verify\_ksfam\_open\_limit}
+  in \texttt{\ldots Charts/Node/KSFamily/Openness/Limit/Verify.lean}.  Its statement is copied
+  verbatim from the target and its proof term is the sink lemma below; nothing else is proved
+  in this module.
+\item Sink lemma (delivered by the child card \texttt{\ldots-LIMIT-BASIC}):
+  \texttt{\ldots Openness.Limit.exists\_nonzero\_lift\_of\_tendsto},
+  \texttt{Openness/Limit/Basic.lean}, line 1285, proved from
+  \texttt{Openness/Limit/limit\_lifts} (same file, line 47),
+  \texttt{Openness/Limit.exists\_node\_cover} (\texttt{Limit/Cover.lean}, line 197, with the
+  structure \texttt{NodeCover} at line 42) and
+  \texttt{Openness.Limit.normalize\_lifts} (\texttt{Limit/Normalize.lean}, line 524), which in
+  turn rest on \texttt{Limit/NeckBound.lean}, \texttt{Limit/Glue/} and \texttt{Limit/Montel/}.
+\item Specifications: \texttt{ImplicitAtlas.Full.DM.KSInjective}
+  (\texttt{Specs/Full/DM/CurveFamilyData.lean}, line 91) with the lift data
+  \texttt{LiftVec}/\texttt{IsLift}, \texttt{CurveFamilyData}, \texttt{stableRange},
+  \texttt{BaseModel}, \texttt{TotalModel}; the equivalence
+  \texttt{ksInjective\_iff} (\texttt{Charts/Smooth/KSFamily/Openness/Regular.lean}, line 45)
+  turns the failure of injectivity into a nonzero lift.
+\end{itemize}
+
+\section{Literature}
+
+Deligne--Mumford \cite{DM69}, \S1, Lemma 1.4: compactness for infinitesimal deformations of
+stable curves, which is the limit step used here.  The local model of a node $xy=t$ and the
+normalisation $\tilde C\to C$ of a nodal curve are introduced in \S1 of the same paper.
+Pardon \cite{Pardon}, Appendix B.1: the family of domains $C\to M$ is fixed in (B.1.3) (an
+\'etale pullback of the universal family over $\mathcal M_{g,n+\ell}$), the normalisation
+$\tilde C\to C$ identifies points in pairs forming the nodes, $\lambda$ is supported away from
+the nodes $C\setminus C^\circ$, and Theorem B.1.1(i) states that the regular locus
+$M(X)^{\mathrm{reg}}$ is open.  The present card is the limit step of the openness argument for
+the Kodaira--Spencer locus in the nodal case; the openness of the regular locus is the
+contrapositive combination \textsc{limit} $+$ \textsc{rigid} of the parent card
+\texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-OPEN}.
+
+\section{Statement and provenance of every quantifier}
+
+With $\pi=F.F.\mathrm{proj}$, $H_{\mathrm{node}}(F,b)$ the node-chart hypothesis and
+$L(F,b,v,\xi)$ the lift predicate, the target reads
+\[
+\forall (g\,n:\N),\ \mathrm{stableRange}\,g\,n\to
+\forall (F:\mathrm{CurveFamilyData}\,g\,n)\,(b:F.B),\ H_{\mathrm{node}}(F,b)\to
+\forall x:\N\to F.B,\ x_k\to b\to
+(\forall k,\ \neg\,\mathrm{KSInjective}\,F\,x_k)\to
+\exists v\,\xi,\ L(F,b,v,\xi).
+\]
+The origin of each binder and clause is as follows.
+
+\begin{enumerate}
+\item \emph{$g,n:\N$ and $\mathrm{stableRange}\,g\,n$.}  Genus and number of marked points in
+  the stable range ($2g-2+n>0$, \cite{DM69} \S1); in \cite{Pardon} the family lives over
+  $\mathcal M_{g,n+\ell}$, (B.1.1)--(B.1.3).  In the project, $F.B$ is modelled on
+  $\MI(\C,\mathrm{BaseModel}\,g\,n)$ and $F.T$ on $\MI(\C,\mathrm{TotalModel}\,g\,n)$.
+\item \emph{$F:\mathrm{CurveFamilyData}\,g\,n$.}  A holomorphic family of stable pointed nodal
+  curves: total space $F.T$, base $F.B$, projection $\pi$, mark sections
+  $F.F.\mathrm{mark}\,i:F.B\to F.T$ and smooth locus $F.F.\mathrm{smoothLocus}$.  This is the
+  family $C\to M$ of (B.1.3) with its sections $p_i$; $C^\circ$ is the smooth locus.
+\item \emph{$b:F.B$.}  The base point under consideration; the central fibre is
+  $C_b=\pi^{-1}(b)$, compare the point $s_0$ in \cite{Pardon} B.1.
+\item \emph{$H_{\mathrm{node}}$: node charts.}  For every $c\in C_b$ outside the smooth locus
+  (a node of the central fibre) there are a chart $a$ of $F.T$ and a chart $\beta$ of $F.B$,
+  both centred suitably ($a(c)=0$, $c\in a.\mathrm{source}$,
+  $\pi(a.\mathrm{source})\subseteq\beta.\mathrm{source}$), with values
+  $a=(x,y,s)\in\C\times\C\times\C^k$ and $\beta=(t,s)\in\C\times\C^k$, linked by
+  $\beta(\pi(y))=(x(y)\,y(y),\,s(y))$, i.e.\ $t=xy$: the node smoothing of \cite{DM69} \S1 and
+  of the card description ``(x,y,s) $\mapsto$ (xy,s)''.  The four \texttt{ContMDiffOn} clauses
+  state that $a$, $a^{-1}$, $\beta$, $\beta^{-1}$ are of class $\omega$ in the complex models
+  $\MI(\C,\cdot)$, i.e.\ holomorphic: a \emph{holomorphic} node chart.  The transverse
+  dimension $k$ is existentially quantified because it may depend on the node.
+\item \emph{$x:\N\to F.B$, $x_k\to b$.}  A sequence of base points converging to $b$
+  (\texttt{Filter.Tendsto} \texttt{atTop} to \texttt{nhds} $b$; ``$x_k\to b$'' in the card
+  description).  It is the contradiction sequence of the openness argument, in the spirit of
+  Theorem B.1.1(i) of \cite{Pardon}: a boundary point of the regular locus is approached by
+  regular points.
+\item \emph{$\forall k$, $\neg\,\mathrm{KSInjective}\,F\,x_k$.}  The Kodaira--Spencer map fails
+  to be injective at every $x_k$.  By \texttt{ksInjective\_iff} this gives, for each $k$, a
+  base vector $v_k\neq0$ and coefficients $\xi_k:\LiftVec\,F\,x_k$ with
+  $\Lift\,F\,x_k\,v_k\,\xi_k$ (\texttt{Basic.lean}, lines 1314--1321).
+\item \emph{$v:\mathrm{BaseModel}\,g\,n$ and $\xi:\tilde C_b\to\mathrm{TotalModel}\,g\,n$.}
+  Here $\tilde C_b=(F.\mathrm{geom}.\mathrm{norm}\,b).\mathrm{surface}.\mathrm{carrier}$ is the
+  normalised central fibre and $\nu=(F.\mathrm{geom}.\mathrm{norm}\,b).\nu:\tilde C_b\to F.T$
+  is the normalisation map, the map $\tilde C\to C$ of \cite{Pardon} B.1 that identifies the
+  two points over each node.  The pair $(v,\xi)$ is exactly a lift datum in the sense of
+  \texttt{Specs/Full/DM/CurveFamilyData.lean}.
+\end{enumerate}
+
+The predicate $L(F,b,v,\xi)$ consists of the five clauses of a lift of $v$ to the normalised
+central fibre:
+\begin{enumerate}
+  \item[(a)] \emph{holomorphy:} $z\mapsto\langle\nu z,\xi z\rangle$ is of class $\omega$ from
+    the Riemann surface $\tilde C_b$ (model $\MI(\C,\C)$) into the tangent bundle of $F.T$;
+    $\xi$ is a holomorphic coefficient function on $\tilde C_b$, i.e.\ a holomorphic vector
+    field along the normalisation (\cite{DM69} \S1).
+  \item[(b)] \emph{compatibility:} $\nu z=\nu z'\Rightarrow\xi z=\xi z'$; the coefficients
+    depend only on the underlying point of the central fibre, so both branches over a node
+    carry the same coefficient (in the limit both vanish, card description).
+  \item[(c)] \emph{projection:} $\mathrm{mfderiv}\,\pi\,(\nu z)\,(\xi z)=v$ for every $z$: the
+    field is a lift of the base direction $v$; this is the differential condition in the
+    definition of the lift data.
+  \item[(d)] \emph{marked points:} if $\nu z=F.F.\mathrm{mark}\,i\,b$ then
+    $\xi z=\mathrm{mfderiv}\,(F.F.\mathrm{mark}\,i)\,b\,v$: the lift is the derivative of the
+    mark section, the pointed-deformation condition of \cite{DM69} \S1.
+  \item[(e)] \emph{nonvanishing:} $v\neq0$ or $\xi z\neq0$ for some $z$: the lift is nonzero,
+    which is precisely the negation of $\mathrm{KSInjective}\,F\,b$ via
+    \texttt{ksInjective\_iff}; this is the card title ``a nonzero lift at $b$''.
+\end{enumerate}
+
+\section{Assembly chain and proof of the sink lemma}
+
+The assembly module proves
+$\texttt{verify\_ksfam\_open\_limit}:=\texttt{exists\_nonzero\_lift\_of\_tendsto}$; the sink
+lemma (\texttt{Basic.lean}, lines 1309--1324) is proved as follows, exactly along the route of
+the card description and \cite{DM69} \S1, Lemma 1.4.
+\begin{enumerate}
+\item \texttt{exists\_node\_cover} turns $H_{\mathrm{node}}$ into a node cover
+  $D:\mathrm{NodeCover}\,F\,b$: a finite cover of a neighbourhood of the central fibre by
+  product charts on the thick part and by the node charts, together with an open neighbourhood
+  $D.U\ni b$ of the base point.
+\item Since $x_k\to b$ and $D.U$ is a neighbourhood of $b$, there is $K$ with
+  $x_{k+K}\in D.U$ for all $k$, and $x_{k+K}\to b$.
+\item By \texttt{ksInjective\_iff} each $x_{k+K}$ carries a lift $(v_k,\xi_k)$ with
+  $v_k\neq0$.
+\item \texttt{normalize\_lifts} rescales $(v_k,\xi_k)$ by a common scalar so that the
+  coefficients are bounded by a constant $M$ on the compact parts of the cover
+  ($\mathrm{NodeCover.Bound}$) and some coefficient has unit size
+  ($\mathrm{NodeCover.UnitWitness}$): the normalisation by the maximum of $|v_k|$ and of
+  $|\xi_k|$ on the compact part in the card description.
+\item \texttt{limit\_lifts} (\texttt{Basic.lean}, line 47): bounded lifts with unit witnesses
+  over points tending to $b$ have a nonzero limit lift.  The coefficient functions converge
+  along a subsequence on the compact parts (\texttt{Montel/}: Arzel\`a--Ascoli, Montel), are
+  glued across charts (\texttt{Glue/}), and are controlled across the neck $xy=t_k$
+  (\texttt{NeckBound.lean}): writing the $x$- and $y$-components of $\xi$ as $\alpha,\beta$ the
+  lift condition (c) reads $y\alpha+x\beta=v_0$, which gives a uniform bound by the maximum
+  principle.  The limit is a lift $(w,\eta)$ at $b$ with $\eta z\neq0$ for some $z$.
+\item The conclusion is $\langle w,\eta,\text{(a)},\text{(b)},\text{(c)},\text{(d)},
+  \mathrm{Or.inr}\rangle$, i.e.\ the nonzero lift is witnessed by $\eta$.
+\end{enumerate}
+
+\section{Faithfulness}
+
+No hypothesis is added to or removed from the target: the assembly module restates the target
+verbatim and only composes the sink lemma, which is the statement of the child card
+\texttt{\ldots-LIMIT-BASIC}.  All modules import only Mathlib and project modules; the target
+file is never imported.
+
+\begin{thebibliography}{9}
+\bibitem[DM69]{DM69} P.~Deligne, D.~Mumford, \emph{The irreducibility of the space of curves of
+  given genus}, Publ.\ Math.\ IH\'ES 36 (1969), 75--109, \S1.
+\bibitem[Pardon]{Pardon} J.~Pardon, \emph{Implicit atlases and virtual fundamental cycles},
+  arXiv:1309.2370v6, Appendix B.1, (B.1.3) and Theorem B.1.1.
+\end{thebibliography}
+
+\end{document}
