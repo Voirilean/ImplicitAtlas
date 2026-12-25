@@ -1,0 +1,43 @@
+\section*{XT3\_PURE\_COMPARISON\_GLUING: Pardon, Lemmas A.8.1 and A.8.2}
+
+\textbf{Statement.} \texttt{PureComparisonParts.GluingStatement}, proved as
+\texttt{PCGluing.proved}.  Source: J.~Pardon, arXiv:1309.2370v6, \S A.7--A.8, pp.~128--130.
+Let $F^\bullet_{IJ}$ be a homotopy diagram over the finite subsets of $\iota$ of pure homotopy
+$\mathcal K$-sheaves on a compact Hausdorff space, such that $H^0(F_{IJ})_x=0$ for
+$x\notin U_I\cap U_J$, the structure maps are bijective on $H^0$ of the stalks where both ends
+are supported, and $U_I\cap U_K\subseteq U_J$ ($I\subseteq J\subseteq K$),
+$U_I\cap U_J\subseteq U_{I\cup J}$.  Then $F=\mathrm{hocolim}\,F_{IJ}$ is a pure homotopy
+$\mathcal K$-sheaf and the vertex inclusion $F_{II}\to F$ is bijective on $H^0(K)$ for compact
+$K\subseteq U_I$.  The openness of the $U_I$ is part of the statement but is not used.
+
+\textbf{A.8.1} (\texttt{total\_homK}).  The total complex \texttt{barTotal} is definitionally the
+total complex used in \texttt{HA.totalKDiagram} (\texttt{haTotal\_eq}).  Its flag filtration
+(\texttt{bar\_flag\_filtration}) has shifted copies of the $F_{st}$ as graded pieces
+(\texttt{homK\_shift\_general}), and homotopy $\mathcal K$-sheaves are closed under finite
+filtrations (A.2.11, part of \texttt{mv\_proved}).
+
+\textbf{Stalks} (file \texttt{Algebra.lean}).  At a point $x$ put $P=\{I: x\in U_I\}$; it is
+convex and, if non-empty, has a largest element $M$.  The paper uses the spectral sequence of the
+column filtration.  Here the same computation is done on cochains:
+\begin{itemize}
+\item a top column whose internal degree has vanishing cohomology is removed by subtracting a
+boundary (\texttt{reduce});
+\item in internal degree $0$, modulo horizontal boundaries of cocycles and internal boundaries
+every column cocycle is supported on chains ending at $M$, by appending $M$ to the chain
+(\texttt{push}); on such chains, deleting $M$ is injective on classes (\texttt{good\_exact}).
+This gives exactness of the $E_1$ row in positive columns (\texttt{contraction}).
+\end{itemize}
+Hence $H^i(F_x)=0$ for $i\neq0$ (\texttt{stalk\_acyclic}), and for $x\in U_I$ the vertex inclusion
+is surjective (\texttt{stalk\_surj}) and injective (\texttt{stalk\_inj}) on $H^0(F_x)$.
+
+\textbf{Purity} (\texttt{total\_pure}).  A.8.1, the vanishing of stalk cohomology, and a uniform
+lower bound obtained from the finitely many $F_{st}$ by the same column removal
+(\texttt{total\_ex}).
+
+\textbf{Vertex inclusion} (\texttt{vertex\_bijective}).  The paper patches isomorphisms of sheaves.
+Here let $C$ be the mapping cone of the vertex inclusion $j$.  It is a homotopy
+$\mathcal K$-sheaf, its stalk cohomology is concentrated in degree $0$ (at points outside $U_I$
+the source stalk is acyclic), and it is bounded below; so $C$ is pure.  By A.5.3
+(\texttt{purity\_proved}), $H^{-1}(C(K))=0$ for all $K$, which gives injectivity of $H^0(j_K)$,
+and $H^0(C(-))$ satisfies the sheaf axioms.  Its stalks vanish on $U_I$, so $H^0(C(K))=0$ for
+$K\subseteq U_I$ (\texttt{homology\_zero\_of\_stalks}), which gives surjectivity.

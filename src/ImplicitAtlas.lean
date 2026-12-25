@@ -535,6 +535,8 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Ba
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Embed
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Jet
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Mult.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.PCGluing.Algebra
+import ImplicitAtlas.Impl.Full.XP.Completion.PCGluing.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCSheaf.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass.Acyclic
