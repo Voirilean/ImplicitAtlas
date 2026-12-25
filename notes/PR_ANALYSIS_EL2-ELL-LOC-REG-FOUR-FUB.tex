@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-FOUR-FUB：平面上的 Tonelli--Fubini}
+
+声明在 \texttt{.../Elliptic/Local/Regularity/Fourier/Plane/Fubini.lean}。
+
+\subsection*{坐标等价}
+\texttt{planeCoordEquiv} 是可测等价 $x\mapsto(x_0,x_1)$，由
+\texttt{EuclideanSpace.measurableEquiv} 与 \texttt{MeasurableEquiv.finTwoArrow} 复合而成；
+两段都保测，故整体保测（\texttt{measurePreserving\_planeCoordEquiv}）。其逆是
+$(a,b)\mapsto\mathtt{planePt}\,a\,b$（\texttt{planeCoordEquiv\_symm\_apply}）。
+
+\subsection*{结论}
+\begin{theorem}
+(i) $F$ 可测时
+$\int^-_{\mathbb R^2}F^+=\int^-\!\!\int^-F(\mathtt{planePt}\,a\,b)^+\,db\,da$
+（\texttt{plane\_lintegral\_iterated}）。\\
+(ii) $F$ 可积时 $\int_{\mathbb R^2}F=\int\!\!\int F(\mathtt{planePt}\,a\,b)\,db\,da$
+（\texttt{plane\_integral\_iterated}）。\\
+(iii) $v\in L^1$ 时
+$\hat v(\xi)=\mathcal F_b\big[\mathcal F_a[v(\mathtt{planePt}\,a\,b)](\xi_0)\big](\xi_1)$
+（\texttt{planeFourier\_iterated}）。
+\end{theorem}
+证明：(i)(ii) 把积分沿保测等价搬到 $\mathbb R\times\mathbb R$，再用 Tonelli 与 Fubini
+（Folland, Real Analysis, Thm.\ 2.37）。(iii) 被积函数的模等于 $|v|$，故可积；按另一次序
+用 Fubini，相位拆成 $e^{-2\pi ib\xi_1}e^{-2\pi ia\xi_0}$，与 $a$ 无关的因子提到内层积分外
+（Folland, Thm.\ 8.22 用两次）。
+\end{document}
