@@ -1,0 +1,24 @@
+% Card XT3_PURE_COMPARISON_PURITY_MV
+\section*{Mayer--Vietoris locality for relative singular homology}
+\textbf{Statement} (purity half of Pardon, arXiv:1309.2370, Lemma 4.3.1). Let
+$f:(X,A)\to(Y,B)$ be a map of pairs and $Y=U_1\cup\dots\cup U_k$ a finite open cover.
+If $f$ induces isomorphisms $H_*(f^{-1}U_Q,A\cap f^{-1}U_Q)\to H_*(U_Q,B\cap U_Q)$ for every
+non-empty intersection $U_Q$, then $f_*:H_*(X,A)\to H_*(Y,B)$ is an isomorphism.
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.PCPurityMV.proved}.
+
+\paragraph{Chain form.} For $V\subset Y$ surjectivity and injectivity of $f_*$ over $V$ are
+phrased on absolute singular chains supported in $V$ (\texttt{SurjAt}, \texttt{InjAt}).
+
+\paragraph{Small chains.} For open $P,Q$ a relative cycle of $(P\cup Q, S\cap(P\cup Q))$ is
+a sum of chains in $P$ and in $Q$ modulo boundaries and chains in $S$ (\texttt{decomp}),
+by the small simplices theorem applied first in $S$ and then in $P\cup Q$.
+
+\paragraph{Two sets.} A direct diagram chase (\texttt{surj\_union}, \texttt{inj\_union}):
+the connecting cycle $\partial z_1-s_1$ lies in $U_1\cap U_2$, and the hypotheses on
+$U_1$, $U_2$, $U_1\cap U_2$ give the statement for $U_1\cup U_2$. No long exact sequence of
+complexes is built.
+
+\paragraph{Induction.} On the number of sets (\texttt{good\_biUnion}): for
+$V_1=\bigcup_{i\in s}U_i$, $V_2=U_a$, the intersection $V_1\cap V_2$ is the union of the
+$U_i\cap U_a$, whose intersections are again intersections of the cover. The empty cover
+gives $Y=X=\emptyset$.
