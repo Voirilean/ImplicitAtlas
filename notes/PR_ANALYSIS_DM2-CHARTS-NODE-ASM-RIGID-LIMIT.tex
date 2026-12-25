@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{Near-identity isomorphisms of nodal fibres give a holomorphic lift}
+
+\paragraph{Statement.} Let $F$ be a holomorphic family of stable curves over $B$ and $b\in B$.
+Suppose that arbitrarily close to $b$ there are fibres $C_a\cong C_c$ with an isomorphism $f$
+close to the identity but not the identity. Then there are $v\in T_bB$ and a holomorphic lift
+$\xi$ of $v$ along the normalization of $C_b$, compatible at the two branches of every node,
+tangent to the marks, with $(v,\xi)\neq 0$. (Deligne--Mumford 1969, Theorem (1.11); Gupta,
+arXiv:1311.4933, \S 2.) Lean: \texttt{Limit.Basic.isom\_rigid\_limit\_nodal}.
+
+\paragraph{Charts.} Near each node $p$ of $C_b$ take the normal form $xy=\tau$, $w$ (with $\tau,w$
+coordinates of the base). Away from the cores $\{\|(x,y,w)\|<r/4\}$ cover $C_b$ by finitely many
+product charts $(s,z)$. The isomorphism is, in a product chart, $(s,z)\mapsto(s',h_i(z))$ with
+$h_i$ holomorphic; nodes are mapped to nodes.
+
+\paragraph{Size.} $t=\|s'-s\|+\max_i\sup_{|z|\le 2}|h_i(z)-z|$. A compactness argument gives
+$\|(x,y,w)(f(q))-(x,y,w)(q)\|\le Ct$ on the collar $r/2\le\max(|x|,|y|)\le r$.
+
+\paragraph{Neck estimate.} On the whole neck
+$|x(fq)-x(q)|\le \tfrac{64C}{r}\,t\,|x(q)|$ and $|y(fq)-y(q)|\le\tfrac{64C}{r}\,t\,|y(q)|$.
+For $\tau\neq0$ this is the maximum principle on the annulus applied to $x(fq)/x$ and $y(fq)/y$
+(with $x(fq)\,y(fq)=\tau'$). For $\tau=0$ the node is preserved, so $\tau'=0$, one of the two
+coordinates of $f$ vanishes on each branch and Schwarz's lemma applies to the other.
+Consequently $t>0$, since $t=0$ forces $f=\mathrm{id}$.
+
+\paragraph{Limit.} Extract a subsequence with $(s'-s)/t\to v$, $(h_i-\mathrm{id})/t\to A_i$,
+$(x(fq)-x)/t\to\alpha(x)$ and $(y(fq)-y)/t\to\beta(y)$ (Montel on annuli, removable
+singularity). The neck estimate gives $\alpha(0)=\beta(0)=0$. The limit of the difference
+quotients at a point of $C_b$ near $p$ is $(\alpha(x),\beta(y),W)$, where $W=dw(v)$; evaluating
+the node equation at a point with $x\neq0$ shows $d\tau(v)=x\,\beta(0)+0\cdot\alpha(x)=0$: the
+direction $v$ does not smooth the node. Hence $\xi=(\alpha(x),\beta(y),W)$ is holomorphic
+across the node, agrees on overlaps with $(v,A_i)$, lifts $v$ (because
+$y\,\alpha(x)+x\,\beta(y)=0$ when $xy=0$) and is tangent to the marks.
+
+\paragraph{Non-vanishing.} If $v=0$ and $\xi=0$, then $(s'-s)/t\to0$, so the maps $h_i$ carry
+half of the size along a subsequence; at a limit point $z_*$ the difference quotient tends to
+$\xi=0$, a contradiction.
+\end{document}
