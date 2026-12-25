@@ -373,6 +373,9 @@ import ImplicitAtlas.Impl.Full.HA.PointHomotopy.Basic
 import ImplicitAtlas.Impl.Full.HA.PureDiagramGluing.Basic
 import ImplicitAtlas.Impl.Full.HA.PureGluingDescent.Basic
 import ImplicitAtlas.Impl.Full.HA.RelativeDuality.Main
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior.Prism
+import ImplicitAtlas.Impl.Full.HA.ReliefConvention.OrientationInterior.Vanishing
 import ImplicitAtlas.Impl.Full.HA.SheafOperations.Basic
 import ImplicitAtlas.Impl.Full.HA.ShuffleLeibniz.Basic
 import ImplicitAtlas.Impl.Full.HA.SmallChains.Chains

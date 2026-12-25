@@ -1,0 +1,33 @@
+% Card XT3_HA_CONVENTION_ORIENT_INTERIOR
+\section*{Local freeness of the interior orientation sheaf}
+\textbf{Statement.} Let $M$ be a Hausdorff, locally compact manifold with boundary
+modelled on $\{x_n\ge 0\}\subset\mathbb R^n$ ($n\ge 1$), $R$ a commutative ring and
+$X=\mathrm{int}\,M$. The presheaf $U\mapsto\mathcal O(U)$ obtained from
+$K\mapsto H_n(X,X\setminus K;R)$ is a sheaf, locally free in the sense of
+\texttt{LocallyFiniteFree} (locally constant of rank one).
+Lean: \texttt{ImplicitAtlas.Impl.Full.HA.ReliefConvention.orientationInteriorLocallyFree}.
+
+\paragraph{1. Charts.} Every point of $X$ is the centre of an open embedding
+$\mathbb R^n\to X$.
+
+\paragraph{2. Vanishing.} $H_{m+1}(X,X\setminus K)=0$ for compact $K$ and $m\ge n$
+(\texttt{van\_manifold}). The prism operator gives invariance of singular chains under
+homotopy; a radial (gauge) homotopy reduces a convex compact set with interior to a point,
+thickening handles general convex compacts, Mayer--Vietoris handles finite unions, small
+closed balls cover a compact set inside one chart, and a finite chart decomposition gives
+the general case.
+
+\paragraph{3. Sheaf property.} $H_n(X,X)=0$ and the Mayer--Vietoris gluing for two compact
+sets (using the vanishing in degree $n+1$) give the compact-support sheaf axioms;
+\texttt{open\_of\_compact\_sheaf} then gives the sheaf condition on opens.
+
+\paragraph{4. Local triviality.} The relief-stalk construction supplies arbitrarily small
+neighbourhoods $W$ on which evaluation at every point of $W$ is bijective
+(\texttt{exists\_good}). A frame section $\sigma$ with value generating the point stalk
+has locally constant coefficients, and gluing realises every locally constant coefficient.
+Hence $\mathcal O|_W$ is isomorphic to the constant sheaf with fibre $R$
+(\texttt{locally\_free}).
+
+\paragraph{Files.} \texttt{OrientationInterior/Prism.lean} (prism operator),
+\texttt{OrientationInterior/Vanishing.lean} (vanishing), \texttt{OrientationInterior.lean}
+(sheaf property, local triviality).
