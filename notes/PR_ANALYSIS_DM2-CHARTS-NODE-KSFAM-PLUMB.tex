@@ -1,0 +1,36 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB：plumbing--Schiffer 全纯族}
+
+\paragraph{数据。}
+设 $A$ 是 $(g,n)$ 型稳定标记曲线，$\tilde N$ 为其正规化，$\delta\ge1$ 为结点数，
+$m=3g-3+n-\delta\ge0$。取 $\tilde N$ 上 $m$ 个 Schiffer 点 $p_i$（两两不同，避开标记与结点原像）。
+每个结点的两个原像记为 $b_{e,\pm}$。取小圆盘坐标 $u_{e,\pm}$，并使结点圆盘两两不交、
+落在 Schiffer 半圆盘之外、避开标记。
+
+\paragraph{族。}
+基为 $\{(t,s)\in\mathbb C^m\times\mathbb C^\delta : |t_i| < a^2/4,\ |s_e|<\rho^2/4\}$。
+总空间由两类坐标胶合（\texttt{Assembly/Data.lean}，\texttt{exists\_plumb}）：
+外区为 Schiffer 总空间（去掉结点半圆盘）乘 $s$；颈部为
+$\{(x,y,t,s') : |x|,|y|<\rho,\ |xy|<\rho^2/4\}$，其中 $s_e=xy$。
+
+\paragraph{纤维。}
+$(t,s)$ 处纤维的正规化由对 $s_e\ne0$ 的结点做环域 plumbing 得到（\texttt{Assembly/Fibres.lean}）：
+映射到总空间是全纯浸入，只在 $s_e=0$ 的两支处粘合，纤维连通。
+稳定性与亏格由子卡 \texttt{plumbedFibreStable} 给出。实结构与换模型见 \texttt{Assembly/Real.lean}，
+几何字段与 \texttt{CurveFamilyData} 见 \texttt{Assembly/Family.lean}。
+
+\paragraph{提升的提取（\texttt{Assembly/Extract.lean}）。}
+中心纤维 $(0,0)$ 的正规化就是 $\tilde N$。设 $\xi$ 是切向量 $v$ 沿中心纤维的全纯提升，
+$v$ 的坐标为 $(w,\sigma)$。在颈部 $xy=s_e$，沿 $b_{e,+}$ 支有 $y=0$、$x=u_{e,+}$，
+故对 $\xi$ 求导得
+\[ u_{e,+}\cdot dy(\xi) = \sigma_e . \]
+在结点处取值即得 $\sigma_e=0$；于是 $dy(\xi)\equiv0$（该支上），另一支同理。
+两支的 $\xi$ 在结点处相同，所以 $dx(\xi)$、$dy(\xi)$ 在结点处都为零。
+因此 $v=0$ 当且仅当 $w=0$，且所得向量场在结点原像处消失。
+
+向量场 $\eta$ 由局部全纯投影沿 $\xi$ 求导定义：结点圆盘上用 $u^{-1}(x\text{ 或 }y)$，
+外区用纤维点本身，Schiffer 圆盘上用变形坐标 $I$ 并加主部 $w_i/u_i$。
+重叠处的一致性来自胶合关系以及 $u=I+t_i/I$ 在 $t=0$ 处的求导。
+标记处 $\eta=0$，因为截面在外区坐标下是常值。
+
+\paragraph{Lean 声明。}
+目标由 \texttt{Charts.Node.KSFamily.plumbingFamilyWithLiftExtraction}（\texttt{Gluing/Basic.lean}）给出。
