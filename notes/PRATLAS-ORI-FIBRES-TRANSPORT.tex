@@ -1,0 +1,20 @@
+\section{图迁移的三条定律}
+
+来源：Pardon, arXiv:1309.2370v6, A.6.2 (p.~126)，Definition 4.1.2--3 (pp.~34--35)。
+
+\paragraph{陈述。}
+对任意图册、任意交换环 $R$、任意指标集 $I$ 和正则点 $y$：$1_*$ 是典范认同
+（\texttt{ChartTransportId}）；$(gh)_*=g_*\circ h_*$（\texttt{ChartTransportComp}）；
+当 $g\cdot y=y$ 时 $g_*$ 等于稳定子作用 \texttt{chartLineAction}
+（\texttt{ChartTransportFixed}）。三条陈述定义于 \texttt{Specs/Full/GA/OrientationEquivariance}。
+本卡新增命题 \texttt{ChartTransportLaws}，即它们对全部上述数据的合取，并证明
+\texttt{chartTransportLaws}。
+
+\paragraph{证明。}
+$g_*$ 与稳定子作用都由同胚 $\mathrm{act}\,g$ 在局部同调上诱导。引入
+\texttt{chartMap}$\,g\,y\,z$，其中目标点 $z=g\cdot y$ 是自由变量，内部与边界两种情形分别用
+\texttt{interiorMap}、\texttt{boundaryMap}。于是 $g_*$ 是 $z=g\cdot y$ 的特例，稳定子作用是
+$z=y$ 的特例；改换目标点名称等于复合典范认同（\texttt{chartMap\_cast}）。单位律化为
+\texttt{chartLineAction\_one}，复合律（\texttt{chartMap\_mul}）由
+\texttt{pairMap\_comp} 与同调函子性给出；边界性在作用下不变
+（\texttt{regularAct\_mem\_bd\_iff}），故两个复合因子处于同一情形。
