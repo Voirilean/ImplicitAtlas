@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-ANN}
+Rational singular homology of the open annulus $A=\{a<|x|<b\}$ and of the open disc
+(Hatcher, \emph{Algebraic Topology}, \S2.2): $H_1(A)\cong\mathbb Q$, $H_2(A)=0$, and
+$H_1=H_2=0$ for a disc.
+
+Homotopic maps induce equal maps on homology, and a point has $H_1=H_2=0$, so a contractible
+space has $H_1=H_2=0$; it is path connected, so $H_0\cong\mathbb Q$.  The disc contracts along
+straight lines.
+
+Let $U=A\setminus(-\infty,0]$ and $V=A\setminus[0,\infty)$.  Then $U\cup V=A$ and
+$U\cap V$ is the disjoint union of the upper and lower half annuli.  Each of the four sets is a
+set $\{x\in A:\arg(x/c)\in J\}$ with $|c|=1$ and $J\subset(-\pi,\pi)$ convex, and contracts by
+\[ H(t,x)=c\exp\big((1-t)\log(x/c)+t\log(x_0/c)\big), \]
+whose modulus is $|x|^{1-t}|x_0|^{t}\in(a,b)$ and whose argument stays in $J$.
+
+Mayer--Vietoris: $H_2U\oplus H_2V=0$ and $H_1(U\cap V)=0$ give $H_2A=0$.  In degree one the
+connecting map $H_1A\to H_0(U\cap V)$ is injective with image the kernel of
+$\alpha:H_0(U\cap V)\to H_0U\oplus H_0V$.  Here $\dim H_0(U\cap V)=2$, and $\alpha$ has image the
+kernel of the surjection $H_0U\oplus H_0V\to H_0A\cong\mathbb Q$, of dimension one.  Hence
+$\dim H_1A=1$.
+
+Lean: \texttt{ImplicitAtlas.Impl.Homology.AnnulusDisc.annulus\_disc}.
+\end{document}
