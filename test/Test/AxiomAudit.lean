@@ -651,6 +651,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-LOC-REG-FOUR-DERIV"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-LOC-REG-FOUR-GAUSS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-LOC-REG-FOUR-PL1D"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-LOC-REG-FOUR-SLICE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-LOC-REG-SYM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-NORM-BAN"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ELL-NORM-COMPAT"] },

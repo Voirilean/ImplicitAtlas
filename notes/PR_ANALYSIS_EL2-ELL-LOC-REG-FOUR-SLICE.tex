@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-FOUR-SLICE}
+
+Source: Pardon, \emph{An algebraic approach to virtual fundamental cycles}, Appendix B.5.2;
+Folland, \emph{Real Analysis}, Proposition 8.29. Both concern compactly supported input.
+
+For $v$ on the plane put $W_v(c,b)=\int_{\mathbb R} e^{-2\pi i ac}\,v(a,b)\,da$
+(\texttt{fourier1D} applied to the first coordinate of \texttt{planePt}).
+
+\begin{itemize}
+\item (\texttt{slice\_contDiff}) If $v$ is smooth of every finite order and has compact support,
+then $b\mapsto W_v(c,b)$ is $C^m$ for every $m$. Differentiation under the integral sign gives
+$\partial_b W_v = W_{\partial_2 v}$, with a domination by a constant on a compact interval in $a$;
+one then inducts on $m$, since $\partial_2 v$ is again smooth with compact support.
+Compact support is needed: for $v(a,b)=e^{-(ab)^2}$ and $c=0$ the integral is $\sqrt\pi/|b|$
+for $b\neq0$ and is not convergent at $b=0$.
+\item (\texttt{slice\_compact\_support}) If $\operatorname{supp}v$ lies in $\{|b|\le R\}$, then
+$W_v(c,b)=0$ for $|b|>R$. Continuity of $v$ is not used.
+\item (\texttt{slice\_measurable}) For continuous $v$ the integrand is jointly continuous in
+$(c,b,a)$, hence strongly measurable, so its integral in $a$ is measurable in $(c,b)$.
+\end{itemize}
+
+The verified statement is
+\texttt{verify\_PR\_ANALYSIS\_EL2\_ELL\_LOC\_REG\_FOUR\_SLICE}.
+\end{document}
