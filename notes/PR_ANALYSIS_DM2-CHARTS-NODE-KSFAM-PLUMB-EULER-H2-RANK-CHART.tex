@@ -1,0 +1,36 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-EULER-H2-RANK-CHART}
+
+\paragraph{命题.}（A.\ Hatcher, \emph{Algebraic Topology}, §3.3：切除给出局部同调
+$H_2(M,M\setminus x)\cong H_2(\mathbb R^2,\mathbb R^2\setminus0)$。）
+设平面上的点相对 $H_2$ 由参考三角形链 $\Delta$ 生成（作为假设给出），
+$\varphi$ 为以 $x$ 为中心的坐标图（$0$ 在定义域内且 $\varphi(0)=x$）。则：
+(1) 每个 $x$ 处相对二闭链 $z$ 有唯一 $a\in\mathbb Q$ 使 \verb|atPoint z x φ a|；
+(2) 若 $z$ 的系数为 $a$，则 $w$ 系数为 $a$ 当且仅当 $z,w$ 相对同调；
+(3) 有系数的链都是相对闭链；
+(4) 系数为 $1$ 的链是该相对同调的基。$M$ 不要求紧。
+
+目标声明：\verb|verify_PR_ANALYSIS_DM2_H2_RANK_CHART|，实现
+\verb|ImplicitAtlas.Impl.Homology.SurfaceTop.surface_point_rank_from_plane|
+（\verb|LocalRank/Chart/Basic.lean|）。
+
+\paragraph{小单纯形与缩放.}
+取 $\varepsilon>0$ 使缩放三角形 $\Delta_\varepsilon$ 落在 $\varphi$ 的定义域内
+（\verb|exists_small|）。任意两个可取的 $\varepsilon,\varepsilon'$ 给出的链
+$\varphi_*\Delta_\varepsilon,\varphi_*\Delta_{\varepsilon'}$ 相对同调
+（\verb|same_simplex|，用不需要紧性的 \verb|VFC.sigma_congr|）。因此记
+$R=\varphi_*\Delta_\varepsilon$，有
+\verb|atPoint z x φ a| $\iff$ $aR\sim z$（\verb|atPoint_iff|）。
+
+\paragraph{切除.}
+令 $U=\varphi$ 的定义域，$p=0\in U$，$f=\varphi|_U:U\to M$ 与包含 $j:U\to\mathbb R^2$ 都是开嵌入，
+$f(p)=x$，$j(p)=0$。$S=\Delta_\varepsilon$ 看作 $U$ 中的链。给定 $x$ 处相对闭链 $z$，切除的满性
+（\verb|ChartExc.excise|）给出 $U$ 中相对闭链 $z'$ 使 $f_*z'\sim z$。
+切除的单性（\verb|ChartExc.sameOver_pt_iff|）对 $f$ 与 $j$ 各用一次：
+\[
+aR\sim z \iff aS\sim_p z' \iff a\,j_*S\sim_0 j_*z' \iff a\Delta\sim_0 j_*z'.
+\]
+最后一步用平面中的缩放 $\Delta\sim_0 j_*S$（仍是 \verb|same_simplex|，图取恒等）。
+于是存在唯一性来自平面假设。$R$ 是相对闭链同样由 $\Delta$ 沿这两个开嵌入传递得到。
+
+\paragraph{结论.} (1) 由上式与 \verb|atPoint_iff|；(2) 是相对同调为等价关系；
+(3) 相对同调保持相对闭链；(4) 由 (1) 与 $z\sim R$。
