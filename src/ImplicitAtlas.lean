@@ -471,6 +471,8 @@ import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Gromov
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism
 import ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Coord.Proof
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Cross.Graph
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Cross.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Graph.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Incline.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Local.Proof

@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lem}{Lemma}
+\newtheorem*{thm}{Theorem}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_BROKENPAIR\_GLUE\_CROSS: cross-sectional disks}
+
+Reference: J.~Weber, \emph{The Morse--Witten complex via dynamical systems},
+arXiv:math/0411465, \S3.3 (the disks $D^k$, $D^{n-k}$). Here $F$ is the ascending gradient
+flow, $r$ a critical point of index $k$, $p$ one of index $k+1$,
+$z_0=\varphi(a_0)\in W^s_F(p)\cap W^u_F(r)$.
+
+\begin{lem}[isolation]
+Let $N$ be a neighbourhood of $p$ with compact closure whose only critical point is $p$.
+There is a neighbourhood $N'$ of $p$ such that the forward orbit of every
+$y\in N'\cap W^s_F(p)$ stays in $N$.
+\end{lem}
+\begin{proof}
+On $\overline N\setminus N$ every point either has $f<f(p)$ or satisfies $f(F_1z)>f(p)$,
+because $f$ increases strictly along non-constant orbits. By compactness there is $\eta>0$
+such that $f<f(p)-\eta$ or $f\circ F_1>f(p)$ there. Take $N'=N\cap\{f>f(p)-\eta\}$: an orbit
+of $W^s_F(p)$ starting in $N'$ has values in $(f(p)-\eta,f(p)]$, so it cannot reach
+$\overline N\setminus N$.
+\end{proof}
+
+Together with the uniqueness part of the local stable manifold theorem in coordinates adapted
+to the Hessian at $p$, this shows that all points of $W^s_F(p)$ near $p$ lie on a graph
+$\{y=h(x)\}$, $x\in\mathbb R^{k+1}$.
+
+\paragraph{The disk.} Let $\iota:\mathbb R^{k+1}\to X$ be the injective immersion onto
+$W^s_F(p)$, $\iota q_0=z_0$, and $v_0$ with $d\iota(v_0)=\nabla f(z_0)\neq0$. Choose
+$L:\mathbb R^k\to\mathbb R^{k+1}$ with image complementary to $v_0$ and set
+$\sigma(a)=\varphi^{-1}(\iota(q_0+La))$.
+
+\paragraph{Local completeness.} Choose $T$ with $F_Tz_0$ near $p$. The map
+$\Theta(q)=x(F_T\iota q)$ has injective derivative at $q_0$, and
+$(s,a)\mapsto x(F_TF_s\iota(q_0+La))$ has derivative $d\Theta(s v_0+La)$, which is
+bijective. By the inverse function theorem and injectivity of the chart on the graph, every
+$z\in W^s_F(p)$ near $z_0$ equals $F_s\varphi(\sigma a)$ with $s,a$ small.
+
+\paragraph{Transversality.} A solution $w$ of the linearised equation with $w(0)=d\sigma(v)$
+is the derivative of the flow applied to $d\sigma(v)$ (uniqueness for linear ODE). If
+$w\to0$, then $\xi=d\varphi\,d\sigma(v)$ decays in backward time, so $\xi$ lies in both
+tangent spaces. By Morse--Smale transversality and dimensions
+$(n-k)+(k+1)-n=1$, the intersection is spanned by $\nabla f(z_0)$. Hence
+$Lv\in\mathbb Rv_0$ and $v=0$.
+
+\paragraph{The side of $q$.} Apply the same statement to $-f$, the reversed flow and the
+chart $(y,x)\mapsto\varphi(x,y)$.
+
+\begin{thm}
+The statement of the card holds
+(\texttt{ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Cross.proved}).
+\end{thm}
+\end{document}
