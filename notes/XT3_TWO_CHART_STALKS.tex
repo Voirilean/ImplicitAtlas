@@ -1,0 +1,32 @@
+\section*{XT3\_TWO\_CHART\_STALKS：两图模型的逐点茎计算}
+
+\textbf{结论.}
+设 $(X,A)$ 是两图拓扑隐图册，满足 \texttt{Proto}，$x\in X$，$m=d+\dim E_\alpha+\dim E_\beta$。则
+\texttt{pairModel} 在单点 $\{x\}$ 上的上同调在次数 $i\neq0$ 为零；若 $x$ 落在左（右）图的 footprint
+中，则左（右）外项到锥的包含在 $H^0$ 上是双射。Lean 声明为 \texttt{PairStalks.proved}。
+
+\textbf{记号.}
+$K=\{x\}$。\texttt{setOne}$^c$ 等五个支撑的补集：存在重叠图上的点 $p$（当且仅当
+$x\in$ footprint $\emptyset\,\{\alpha,\beta\}$）时分别是一个点或弧
+$J=\{u=v=0,\ z=p\}$，否则为空，对应的相对链复形为零。
+
+\textbf{证明结构.}
+\begin{enumerate}
+\item \texttt{Homology.lean}：逐元素的同调判据；沿 \texttt{chainRegrade} 的传递；有符号矩阵
+$(U,\alpha,\beta,V)$ 的两个三角比较 $\psi_L=(\iota_L,\mathrm{arr})$、
+$\psi_R=(\iota_R,\mathrm{arr})$ 是拟同构（分别需要 $\alpha,V$ 与 $U,\beta$ 是拟同构）。
+\item \texttt{Prism.lean}：偶对的同伦不变性（棱柱算子）。
+\item \texttt{Topology.lean}：闭子集上的切除、偶对的三元组引理、流形上去点偶对的同调集中在
+流形维数。
+\item \texttt{Deformation.lean}：$\mathrm{atOne}$ 与 $\mathrm{atZero}$ 是拟同构。令
+$J_0=J\cap\{t\le 3/4\}$。在 $t=0$ 端的图中把 $(M,M\setminus J_0)$ 在一个开邻域内形变到切片
+$t=13/16$，得到它零调；在 $t=1$ 端的乘积图中，$(\{g=0\}\times E_\beta,\text{去点})$ 的开邻域是
+$t>3/4$ 部分 $(W,W\setminus J)$ 的形变收缩核。再用切除和三元组引理拼起来。$t=0$ 端由交换两端的
+同胚得到。
+\item \texttt{Basic.lean}：图册给出的点和图；$U,V$ 由开嵌入加切除得到；五项在链次数
+$n\neq m$ 处零调；锥的消失引理与 \texttt{cone\_stalk}。
+\end{enumerate}
+
+\textbf{与卡面证明路线的差别.}
+只需要点偶对的局部同调在次数 $m$ 之外为零，不需要 $H_m\cong\mathbb Q$。
+$\mathrm{atOne},\mathrm{atZero}$ 在所有情形下都是拟同构。没有在锁定目标之外附加任何假设。

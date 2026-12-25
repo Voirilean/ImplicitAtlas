@@ -565,6 +565,11 @@ import ImplicitAtlas.Impl.Full.XP.Completion.PCPurityEuclid.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCPurityHigh.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCPurityMV.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCSheaf.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.PairStalks.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.PairStalks.Deformation
+import ImplicitAtlas.Impl.Full.XP.Completion.PairStalks.Homology
+import ImplicitAtlas.Impl.Full.XP.Completion.PairStalks.Prism
+import ImplicitAtlas.Impl.Full.XP.Completion.PairStalks.Topology
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Homotopy
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Supported
