@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{PR\_ANALYSIS\_DM2-CHARTS-NODE-PROPER-NOCOLLAPSE-LIMIT}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+Target \texttt{Targets.verify\_pr\_analysis\_dm2\_charts\_node\_proper\_nocollapse\_limit},
+proved by \texttt{IsomProper.NoCollapse.Limit.exists\_limit}.
+Reference: Deligne--Mumford 1969, \S1, Theorem (1.11).
+
+Let $\pi:T\to B$ be a curve family in the stable range, $a_k,c_k\to b$, and
+$e_k:C_{a_k}\cong C_{c_k}$ marked isomorphisms. There is one subsequence $\varphi$ such that for
+every point $z_0$ of the smooth locus over $b$ there is $y_0$ over $b$ with
+\[
+  x_k\in C_{a_{\varphi k}},\ \rho_{a_{\varphi k}}(x_k)\to z_0
+  \quad\Longrightarrow\quad \rho_{c_{\varphi k}}(e_{\varphi k}x_k)\to y_0 ,
+\]
+where $\rho$ is the realisation of a fibre in $T$. Nothing is claimed about $y_0$ being smooth,
+nor about nodes.
+
+\section*{Proof}
+\paragraph{Discs (\texttt{exists\_discs}).} At a smooth point $p$ over $b$ take the product chart
+$\Phi$ of \texttt{Assembly.exists\_disc}, with $\Phi p=(\varepsilon_b,0)$ where $\varepsilon_b$ is
+the base chart value of $b$, and a box of radius $\epsilon$ inside its target. Put
+$\Psi(w,a)=\Phi^{-1}(\mathrm{chart}\,a,\ (\epsilon/4)w)$ for $|w|<4$ and
+$\kappa(z)=(4/\epsilon)\,(\Phi z)_2$. Then $\Psi$ is continuous, holomorphic and injective in
+$w$, lies over $a$, and lies in the smooth locus: $s\mapsto\Psi(w,s)$ is a local section of
+$\pi$, so $d\pi$ is surjective. On a neighbourhood $U$ of $p$ one has $|\kappa|<1$ and
+$\Psi(\kappa z,\pi z)=z$. Hence one disc serves all points of nearby fibres near $p$; no
+Hurwitz-type uniformity is needed.
+
+\paragraph{Countably many discs.} The normalisation $N$ of $C_b$ is second countable. The sets
+$\mu_b^{-1}(U_p)$ are open in $N$, so countably many of the $U_p$ cover the smooth part of the
+central fibre.
+
+\paragraph{Normal families.} For the $i$-th disc and any increasing $\psi$, apply
+\texttt{Normal.normal\_on\_discs} to a tail of $(a_{\psi k},c_{\psi k})$. This gives a further
+subsequence $\chi$ and a map $h:\{|w|<2\}\to T_b$ such that the transported points
+$R_{\psi\chi k}(\Psi_i(w_k,a_{\psi\chi k}))$, with
+$R_k=\rho_{c_k}\circ e_k\circ\rho_{a_k}^{-1}$, converge to $h(w_0)$ whenever $w_k\to w_0$.
+By \texttt{tendsto\_prod\_of\_seq} this is convergence along the product filter, hence it
+passes to further subsequences.
+
+\paragraph{Diagonal.} Choose nested subsequences $S_i$ and put $\varphi k=S_k(k)$. For $i\le k$
+one has $\varphi k=S_i(\theta k)$ with $\theta k\ge k$. Given $z_0$, pick $i$ with $z_0\in U_i$
+and let $y_0=h_i(\kappa_i z_0)$. If $\rho(x_k)\to z_0$, then eventually
+$\rho(x_k)=\Psi_i(\kappa_i\rho(x_k),a_{\varphi k})$ and $\kappa_i\rho(x_k)\to\kappa_i z_0$,
+so the convergence on the $i$-th disc gives the limit $y_0$. \qed
+
+\end{document}

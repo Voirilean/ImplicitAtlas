@@ -1,0 +1,19 @@
+import ImplicitAtlas.Specs.Full.DM.CurveFamilyData
+import ImplicitAtlas.Specs.Full.DM.ForgetStabilize
+import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.IsomProper.NoCollapse.Limit.Basic
+
+noncomputable section
+open scoped Manifold ContDiff Topology
+open ImplicitAtlas.Full ImplicitAtlas.Full.DM ImplicitAtlas.Full.GW
+open Set Filter Metric
+
+theorem verify_pr_analysis_dm2_charts_node_proper_nocollapse_limit : ∀ (g n : ℕ), stableRange g n → ∀ (F : CurveFamilyData g n) (b : F.B)
+    (a c : ℕ → F.B), Tendsto a atTop (𝓝 b) → Tendsto c atTop (𝓝 b) →
+    ∀ e : ∀ k, MarkedCurve.Iso (F.obj (a k)).val (F.obj (c k)).val,
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧
+      ∀ z₀ : F.T, F.F.proj z₀ = b → z₀ ∈ F.F.smoothLocus 𝓘(ℝ, BaseModel g n) 𝓘(ℝ, TotalModel g n) →
+        ∃ y₀ : F.T, F.F.proj y₀ = b ∧
+          ∀ x : ∀ k, (F.obj (a (φ k))).val.curve.C,
+            Tendsto (fun k => (F.realise (a (φ k)) (x k)).val) atTop (𝓝 z₀) →
+            Tendsto (fun k => (F.realise (c (φ k)) ((e (φ k)).hom (x k))).val) atTop (𝓝 y₀) :=
+  ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.IsomProper.NoCollapse.Limit.exists_limit
