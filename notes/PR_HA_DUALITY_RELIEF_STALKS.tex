@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Pardon A.6.8: the stalks of $F^\bullet$ (card PR\_HA\_DUALITY\_RELIEF\_STALKS)}
+
+Reference: J. Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Appendix A.6 (A.6.7), (A.6.8).
+
+\paragraph{Target.}
+For a commutative ring $R$, $n\ge 1$, a charted space $M$ over the half-space
+$\mathbb H^n$ (no Hausdorffness assumed), closed $X\subseteq M$ and a closed tamely embedded
+codimension-$0$ submanifold $N\subseteq\partial M$, the complex of (A.6.7)
+\[
+  F^\bullet(K) = \mathrm{cone}\big[C_{n-1-\bullet}(N,N\setminus K)\to C_{n-\bullet}(M,M\setminus K)\big][-1]
+\]
+has stalks concentrated in degree $0$; the degree-$0$ stalk is $R$ at every point of
+$M^\circ\cup N^\circ$ and vanishes at all other points of $M$ and at the added point $\infty$
+of $X^+$.
+
+\paragraph{Proof outline.}
+\begin{enumerate}
+\item \textbf{Cone and shift algebra} (\texttt{ReliefStalks/Support.lean}). We prove that
+  the shift by $-1$ preserves homology degreewise
+  ($H^q(C[-1])\cong H^{q-1}(C)$) via a comparison of the three-term short complexes, and
+  that the regrading functor satisfies $H^{m-k}(K^{\mathrm{reg}})\cong H_k(K)$ using
+  Mathlib's \texttt{extendHomologyIso}. We also record that $0\to B\to\mathrm{cone}(u)\to A[1]\to 0$
+  is exact: when $A$ is acyclic the inclusion $B\to\mathrm{cone}(u)$ is a quasi-isomorphism,
+  when $B$ is acyclic the projection $\mathrm{cone}(u)\to A[1]$ is a quasi-isomorphism, and
+  the cone of a map between acyclic complexes is acyclic.
+\item \textbf{Chart transport without Hausdorffness} (\texttt{T1Excision.lean}). The excision
+  theorem of \texttt{LocalExcision/Basic} only needs $T_1$ (closed singletons); we reproduce it
+  in that form, prove that a charted space over the $T_1$ half-space is $T_1$, and obtain the
+  transport of local homology along any chart.
+\item \textbf{Local models} (\texttt{HalfBoundary.lean}, \texttt{Models.lean}). At a boundary
+  point of the half-space, both the half-space and its punctured version are star-shaped about
+  an interior point; the chain-level cone contraction of \texttt{LocalModels/Relative} gives
+  vanishing of $H_k(\mathbb H^n,\mathbb H^n\setminus\{x\})$ in every degree. Combined with the
+  Euclidean and boundary models of \texttt{LocalModels} this yields the local models of $M$
+  at interior and boundary points, and, via the three models of \texttt{tameModels}, the local
+  models of $N$: $H_{n-1}(N,N\setminus\{x\})\cong R$ and all other local groups vanish for
+  $x\in N^\circ$; everything vanishes for an edge point of the half-boundary model.
+  Chart independence of the interior (used to rule out an edge point being a relative interior
+  point) is proved by comparing local homology with $\mathbb Z$-coefficients along two charts.
+\item \textbf{Assembly} (\texttt{Proof.lean}). At $\infty$ both sides of the cone are zero;
+  at $x\in X$ the stalk is the shifted cone with source $C_{n-1-\bullet}(N,N\setminus\{x\})$
+  and target $C_{n-\bullet}(M,M\setminus\{x\})$, and the cone exact sequences together with
+  the local models give the required vanishing and the isomorphism with $R$ on
+  $M^\circ\cup N^\circ$.
+\end{enumerate}
+\end{document}

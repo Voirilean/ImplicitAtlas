@@ -587,6 +587,11 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.LocalModels.Pr
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.LocalModels.Relative
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.LocalModels.Transport
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.LocalModels.ZeroDim
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.ReliefStalks.HalfBoundary
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.ReliefStalks.Models
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.ReliefStalks.Proof
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.ReliefStalks.Support
+import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.RelativeDuality.ReliefStalks.T1Excision
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.CechPullback
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.DirectCompact
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.SheafImages.DirectOpen
