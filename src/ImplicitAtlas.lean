@@ -113,6 +113,7 @@ import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereRigidit
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.Surjectivity.SphereRigidity.NormalizeInfinity.TranslateDiffeo
 import ImplicitAtlas.Impl.Full.DM.UniversalProjection.WellDefined
 import ImplicitAtlas.Impl.Full.DR.CompactDual.Alpha
+import ImplicitAtlas.Impl.Full.DR.CompactDual.Beta
 import ImplicitAtlas.Impl.Full.DR.CompactDual.DualSetup
 import ImplicitAtlas.Impl.Full.DR.CompactDual.KProjective
 import ImplicitAtlas.Impl.Full.DR.DerivedHom.Basic
