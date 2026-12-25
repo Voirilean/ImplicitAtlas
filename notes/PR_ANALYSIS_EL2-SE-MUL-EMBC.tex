@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-SE-MUL-EMBC: the critical embedding $W^{1,2}(U)\hookrightarrow L^q(V)$}
+
+Source: Adams--Fournier, Theorem 5.4 (critical case); Pardon, arXiv:1309.2370v6, Section B.4
+(source lines 6544--6554) and Remark C.4.2 (lines 8019--8022).
+
+\paragraph{Statement.} $U,V\subset\mathbb R^2$ open with $\bar V\subset U$ compact,
+$p\in(1,\infty)$, $p\le q<\infty$, $(s-j)p=2$. Then there is $C>0$ with
+$\|G_{ab}\|_{L^q(V)}\le C\,\|f\|_{W^{s,p}(U)}$ for all weak jets $G$ of $f$ and $a+b\le j$.
+
+\paragraph{Proof.} Since $s-j$ is an integer and $p>1$, necessarily $s=j+1$ and $p=2$.
+Let $m_\varepsilon$ be the mollification of $G_{ab}$. Near $\bar V$ one has
+$\partial_i m_\varepsilon=(G_{ab+e_i})_\varepsilon$: both are derivatives of the mollification of
+$f$, and mixed partial derivatives of a smooth function commute. Take $\chi\in C_c^\infty$ equal to
+$1$ on $\bar V$ and supported near it, and $r=2q/(q+2)\in[1,2)$. The
+Gagliardo--Nirenberg--Sobolev inequality (mathlib) applied to $\chi m_\varepsilon$ and H\"older's
+inequality on the support give
+\[
+\|\chi m_\varepsilon\|_{L^q}\le C_1\|\nabla(\chi m_\varepsilon)\|_{L^2}
+\le C_1\bigl(\|(G_{ab+e_0})_\varepsilon\|_2+\|(G_{ab+e_1})_\varepsilon\|_2
++\sup|\nabla\chi|\,\|m_\varepsilon\|_2\bigr),
+\]
+and mollification does not increase the $L^2$ norms, so the right side is bounded by a constant
+times $\|f\|_{W^{s,2}(U)}$, uniformly in $\varepsilon$. Since $m_\varepsilon\to G_{ab}$ in
+$L^2(V)$, a subsequence converges a.e.\ on $V$, and Fatou's lemma gives the estimate.
+
+\paragraph{Lean.}
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionExp/Product/Embedding/Critical/Basic.lean}:
+\texttt{chartSobolevEmbedLqCritical}.
+\end{document}
