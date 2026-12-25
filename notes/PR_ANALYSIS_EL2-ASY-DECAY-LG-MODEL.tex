@@ -1,0 +1,23 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ASY-DECAY-LG-MODEL: the graph complex structure in fixed linear coordinates}
+
+Source: Pardon, arXiv:1309.2370v6, \S C.11.1--C.11.2, pp.~188--191.
+
+\paragraph{Lean declarations.} Target \texttt{verify\_LG\_MODEL}; structure \texttt{GraphDiscModel} and
+theorem \texttt{graphDiscModel} in
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Asymptotic/Decay/LocalGraph/Model.lean},
+which uses \texttt{Model/Raw.lean} (\texttt{rawGraphStructure}) and \texttt{Model/Coordinates.lean}
+(\texttt{graphCoordinates}).  These modules were completed by the sub-cards LGM-RAW, LGM-COORDS and
+LGM-CONJ; this card is the sink of that decomposition and adds no new Lean code.
+
+\paragraph{Construction.} On $W=\mathbb R^2\times V\times V$ take the complex structure
+$J(a,b,v,w)=(-b,a,-Kv-aR-bKR,-Kw)$, with $K,R$ evaluated at the first fibre coordinate, so that
+$J^2=-1$ follows from $K^2=-1$.  Conjugate by a fixed anisotropically scaled linear isomorphism
+$L$ onto the ball model, chosen so that the reference square and small fibres lie in the unit ball
+and the ball of radius $3/2$ has first fibre coordinate of norm $<\delta$.  The graph
+$q\mapsto L(q-q_c,f(q),0)$ is a local disc whenever $f$ solves
+$\partial_1f+K\partial_0f+R=0$, and $R(t,0)=0$ gives the zero reference disc.  No elliptic estimate
+is assumed or used.
+\end{document}
