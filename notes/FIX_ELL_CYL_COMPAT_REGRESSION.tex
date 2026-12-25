@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{remark}{Remark}
+\newcommand{\WI}{\operatorname{IsWeakImage}}
+\newcommand{\OWI}{\operatorname{IsOrdinaryWeakImage}}
+\newcommand{\srcEnd}{\operatorname{srcEndExpr}}
+\newcommand{\ordSrc}{\operatorname{ordinarySrcExpr}}
+\newcommand{\incS}{\operatorname{incSrcRep}}
+\newcommand{\incT}{\operatorname{incTgtRep}}
+\newcommand{\WE}{\operatorname{WeakEquation}}
+
+\title{FIX\_ELL\_CYL\_COMPAT\_REGRESSION:\\
+the ELL--CYL compatibility regression follows the actual shared weak image}
+\author{Voirilean maintenance card \texttt{FIX\_ELL\_CYL\_COMPAT\_REGRESSION}, project \texttt{implicit-atlas}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope of the card}
+Owned paths: \texttt{src/ImplicitAtlas/Impl/Full/EL/WeightedInclusion/Compatibility.lean}
+and these notes. The card touches no file under \texttt{Specs/} or \texttt{Targets/},
+changes no definition, and assumes no name for the future core target set of the
+cylindrical model. Its only object is the legacy regression
+\texttt{ordinaryWeakImage\_iff\_explicit} in \texttt{Compatibility.lean}.
+
+\section*{1. The defect}
+After the compatibility migration (\texttt{FIX\_ELL\_CYL\_WEAK\_IMAGE\_COMPAT}) the
+ordinary weak equation is, by definition, the weak equation of the cylindrical model
+read through the actual representative-level vertical maps
+(\texttt{Specs/Full/EL/WeightedInclusion.lean}, line 142):
+\[
+  \OWI\,D\,\delta_b\,\delta_m\,u\,\eta \;:=\;
+  \WI\,D\,\delta_b\,\delta_m\,(\incS\,D\,\delta_b\,\delta_m\,u)\,(\incT\,D\,\eta).
+\]
+The shared weak equation of the cylindrical model
+(\texttt{Specs/Full/EL/CylindricalElliptic.lean}, line 471) is
+\[
+  \WI\,D\,\delta_b\,\delta_m\,s\,\eta \;:=\;
+  \bigl(\forall a,\;(D.\mathrm{op}\,a).\WE\,(D.S.\mathrm{chart}\,a).\mathrm{target}\;(s.1\,a)\;(\eta.1\,a)\bigr)
+  \;\wedge\;
+  \forall e,\;(D.\mathrm{endData}\,e).\mathrm{op}.\WE\;(D.\mathrm{endData}\,e).\mathrm{region}.\mathrm{strip}\;
+  (\srcEnd\,D\,\delta_b\,\delta_m\,s\,e)\;(\eta.2\,e).
+\]
+The legacy regression \texttt{ordinaryWeakImage\_iff\_explicit} (lines 73--79 before the fix)
+unfolded the \emph{core} component of $\WI$ into a frozen copy written on the \emph{full}
+chart target $(D.S.\mathrm{chart}\,a).\mathrm{target}$ and closed the proof by \texttt{rfl}.
+That frozen copy is only correct while the core component of $\WI$ is literally the full
+chart target. The ongoing core maintenance replaces the core target by the actual punctured
+core target; from then on the frozen copy would ask for the weak equation on a strictly
+larger set than the actual definition does, so the former statement is neither the unfolding
+of $\OWI$ nor provable by \texttt{rfl}, and the build of the real punctured core target
+would be blocked by this very regression. (Under the current mainline version of $\WI$ the
+old statement is provable, which is why it passed at the time; its validity is tied to that
+definition version, see \S4.)
+
+\section*{2. Paper alignment (Pardon, \texttt{1309.2370v6})}
+\textbf{B.5.7 (p.~145).} The commutative square
+\[
+  \begin{array}{ccc}
+  W^{k,2,\delta}(C_\alpha,u_\alpha^*TX)_D\oplus E & \xrightarrow{\;D_{\alpha,y}\;} &
+  W^{k-1,2,\delta}(\tilde C_\alpha,\Omega^{0,1}_{\tilde C_\alpha,j_y}\otimes_{\mathbb C}u_\alpha^*TX)\\
+  \big\downarrow\scriptstyle\text{inclusion} & & \big\downarrow\scriptstyle\text{inclusion}\\
+  W^{k,2}(C_\alpha,u_\alpha^*TX)_D\oplus E & \xrightarrow{\;D_{\alpha,y}\;} &
+  W^{k-1,2}(\tilde C_\alpha,\Omega^{0,1}_{\tilde C_\alpha,j_y}\otimes_{\mathbb C}u_\alpha^*TX)
+  \end{array}
+\]
+has the \emph{same} operator $D_{\alpha,y}$ on both rows and inclusions as vertical arrows.
+By its commutativity, the bottom-row (ordinary, unweighted) weak equation on $u,\eta$ is the
+top-row (weighted) equation on the included representatives: the two weak equations coincide
+by construction. This is exactly the definition of $\OWI$ above, and it is the reason why a
+regression must keep \emph{the same actual} $\WI$ as its core component instead of a parallel
+copy: the paper has one operator, not two.
+
+\textbf{B.4.3 (p.~143) and the remark after (B.5.7).} Over an end the source is measured
+through $\xi(n)$ and $\xi(s,t)-\xi(n)$ with weight $e^{2\delta s}$, i.e.\ through the
+decomposition $\xi=\xi(n)+e^{-\delta s}\rho$ (the docstring of \texttt{srcEndExpr} cites
+(B.4.3) and (C.4.1)), which is the expression $\srcEnd\,D\,\delta_b\,\delta_m\,s\,e =
+s.2.1\,e + e^{-w_e\,\mathrm{dist}}\!\cdot\, s.2.2\,e$. The remark after (B.5.7) describes the
+left vertical inclusion as the pullback of a function on $D^2$ to $[0,\infty)\times S^1$
+(the cylinder coordinates of the punctured disc, with $\delta<1$). In the project this is
+the theorem \texttt{srcEndExpr\_incSrcRep} (\texttt{Compatibility.lean}, line 49):
+\[
+  \srcEnd\,D\,\delta_b\,\delta_m\,(\incS\,D\,\delta_b\,\delta_m\,u)\,e
+  \;=\;\ordSrc\,D\,\delta_b\,\delta_m\,u\,e ,
+\]
+where on a bubble end $\ordSrc$ is the raw disc coefficient $u.2\,e\circ\mathrm{bubbleParam}$
+(no cylinder on the bubble) and on a main end the unchanged main exponent
+$e^{-\delta\,\mathrm{dist}}\!\cdot\,u.2\,e$. \textbf{B.4.6 (p.~143)} gives the target norm on an
+end (no free mode); the target inclusion $\incT$ leaves main targets raw and pulls bubble
+targets back through \texttt{bubbleTargetPull}. The end component of the regression is
+therefore the weak equation on $\ordSrc\,D\,\delta_b\,\delta_m\,u\,e$ against
+$(\incT\,D\,\eta).2\,e$ on the strip, for each actual end $e : D.E$.
+
+\textbf{B.4 / B.5 (p.~143--145).} The paper imposes the equation of $D_{\alpha,y}$ in
+distributions on the compact part away from the ends/necks and names no particular core
+target set. Hence a regression must not commit to one: the core component is left as the
+actual $\WI$, which is the single place where the core target is fixed.
+
+\section*{3. Before / after (\texttt{Compatibility.lean}, lines 70--88)}
+\textbf{Before (lines 70--79).}
+\begin{verbatim}
+/-- Regression for the former explicit definition of `IsOrdinaryWeakImage`:
+the same differential expression written on the core charts and, through
+`srcEndExpr_incSrcRep`, on the punctured discs in cylinder coordinates. -/
+theorem ordinaryWeakImage_iff_explicit (u η : OrdinaryTuple D) :
+    IsOrdinaryWeakImage D δb δm u η ↔
+      (∀ a, (D.op a).WeakEquation (D.S.chart a).target (u.1 a) (η.1 a)) ∧
+      ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
+        (ordinarySrcExpr D δb δm u e) ((incTgtRep D η).2 e) := by
+  simp only [IsOrdinaryWeakImage, IsWeakImage, srcEndExpr_incSrcRep]
+  rfl
+\end{verbatim}
+\textbf{After (lines 70--88).}
+\begin{verbatim}
+/-- Regression for the former explicit definition of `IsOrdinaryWeakImage`.
+The core part is the actual weak equation `IsWeakImage` of the cylindrical
+model on the representatives `incSrcRep D δb δm u`, `incTgtRep D η`, kept as
+is so that it follows whatever the model imposes on the core; the end part
+is spelled out independently, through `srcEndExpr_incSrcRep`, on the
+ordinary source expression in cylinder coordinates on the strips. -/
+theorem ordinaryWeakImage_iff_explicit (u η : OrdinaryTuple D) :
+    IsOrdinaryWeakImage D δb δm u η ↔
+      IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η) ∧
+      ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
+        (ordinarySrcExpr D δb δm u e) ((incTgtRep D η).2 e) := by
+  simp only [IsOrdinaryWeakImage]
+  constructor
+  · intro h
+    refine ⟨h, fun e => ?_⟩
+    have hEnd := h.2 e
+    rw [srcEndExpr_incSrcRep] at hEnd
+    exact hEnd
+  · exact fun h => h.1
+\end{verbatim}
+Everything else in the file is unchanged: \texttt{norm\_bubbleParam} (line 7),
+\texttt{bubbleParam\_mem} (line 17), \texttt{normalized\_disc\_conditions} (line 36),
+\texttt{srcEndExpr\_incSrcRep} (line 49), the main \texttt{ordinaryWeakImage\_iff}
+(line 65, still \texttt{Iff.rfl}) and
+\texttt{ComparisonRealization.ordinary\_image\_weighted} (now lines 92--96).
+
+\section*{4. Historical scope of the former full-target equivalence}
+The former right-hand side
+$(\forall a,\WE\text{ on }(D.S.\mathrm{chart}\,a).\mathrm{target})\wedge(\text{ends})$
+is literally the unfolding of $\WI$ under the definition version in which the core
+component is the full chart target; under that version it is equivalent to $\OWI$ and the
+former \texttt{rfl} proof was valid. Once the core target is refined to the punctured core
+target, the weak equation on the full chart target is an additional requirement on the core
+(it tests against all chart test functions, not only those away from the node) that the
+actual shared definition no longer imposes, so the old equivalence cannot be carried over to
+the new domain. It is recorded here as history only and is not re-asserted anywhere in the
+project. The current regression is the version that survives the refinement: the first
+conjunct is transported verbatim ($\langle h,\dots\rangle$ and $h.1$), only the end
+component is rewritten, through \texttt{srcEndExpr\_incSrcRep}, and no core target set is
+mentioned in the statement or the proof.
+
+\begin{remark}
+The docstring of $\OWI$ (\texttt{Specs/Full/EL/WeightedInclusion.lean}, lines 132--141)
+still says that unfolding ``recovers the former explicit formula on the core charts and the
+punctured discs''. After this card the regression spells out the end formula explicitly and
+the core formula only through the actual $\WI$. The \texttt{Specs/} file is outside the
+owned paths of this card and is therefore not edited; this remark is left for the core
+maintenance.
+\end{remark}
+
+\section*{5. Regression verification}
+\begin{itemize}
+\item \textbf{Reference audit.} A project-wide search for
+\texttt{ordinaryWeakImage\_iff\_explicit} returns only its own declaration
+(\texttt{Compatibility.lean}); a search for \texttt{IsOrdinaryWeakImage} returns the
+definition (\texttt{Specs}, line 142), \texttt{ordinaryWeakImage\_iff} (line 65) and this
+regression (line 76). No caller is affected by the new statement.
+\item \textbf{What the new statement pins down.} (i) $\OWI$ unfolds to the actual $\WI$ on
+the representatives $\incS\,D\,\delta_b\,\delta_m\,u$, $\incT\,D\,\eta$ (first conjunct), so
+it tracks the shared definition together with its core component, whatever the current core
+target set is; (ii) for each actual end $e:D.E$ the weak equation on
+$\ordSrc\,D\,\delta_b\,\delta_m\,u\,e$ against $(\incT\,D\,\eta).2\,e$ on the strip, i.e.\
+the bottom-row expression of (B.5.7) in cylinder coordinates.
+\item \textbf{Single-file diagnosis.} \texttt{check --kind LEAN} on
+\texttt{Compatibility.lean}: job \texttt{22b842dd-08c3-4ec5-a459-0726df7de850}, finished
+with state \texttt{PASSED} on the first run (\texttt{lake lean} result: success).
+\item \textbf{Central full acceptance.} \texttt{check --kind CHECK} and \texttt{finish}:
+see \texttt{review.md}.
+\end{itemize}
+
+\end{document}

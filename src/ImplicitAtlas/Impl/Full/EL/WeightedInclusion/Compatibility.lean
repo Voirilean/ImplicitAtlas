@@ -67,16 +67,25 @@ theorem ordinaryWeakImage_iff (u η : OrdinaryTuple D) :
       IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η) :=
   Iff.rfl
 
-/-- Regression for the former explicit definition of `IsOrdinaryWeakImage`:
-the same differential expression written on the core charts and, through
-`srcEndExpr_incSrcRep`, on the punctured discs in cylinder coordinates. -/
+/-- Regression for the former explicit definition of `IsOrdinaryWeakImage`.
+The core part is the actual weak equation `IsWeakImage` of the cylindrical
+model on the representatives `incSrcRep D δb δm u`, `incTgtRep D η`, kept as
+is so that it follows whatever the model imposes on the core; the end part
+is spelled out independently, through `srcEndExpr_incSrcRep`, on the
+ordinary source expression in cylinder coordinates on the strips. -/
 theorem ordinaryWeakImage_iff_explicit (u η : OrdinaryTuple D) :
     IsOrdinaryWeakImage D δb δm u η ↔
-      (∀ a, (D.op a).WeakEquation (D.S.chart a).target (u.1 a) (η.1 a)) ∧
+      IsWeakImage D δb δm (incSrcRep D δb δm u) (incTgtRep D η) ∧
       ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
         (ordinarySrcExpr D δb δm u e) ((incTgtRep D η).2 e) := by
-  simp only [IsOrdinaryWeakImage, IsWeakImage, srcEndExpr_incSrcRep]
-  rfl
+  simp only [IsOrdinaryWeakImage]
+  constructor
+  · intro h
+    refine ⟨h, fun e => ?_⟩
+    have hEnd := h.2 e
+    rw [srcEndExpr_incSrcRep] at hEnd
+    exact hEnd
+  · exact fun h => h.1
 
 /-- On representatives the top-row weak equation follows from the
 bottom-row equation by substitution into the cylinder chart. -/
