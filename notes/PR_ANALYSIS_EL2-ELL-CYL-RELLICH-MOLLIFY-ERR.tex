@@ -1,0 +1,49 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{Quantitative mollification error and equicontinuity}
+
+Let $U\subseteq\mathbb R^2$ be open, $K\subset U$ compact, $1<p<\infty$, and let
+$h\in W^{1,p}(U)$ vanish outside $K$. Write $h_\varepsilon$ for the mollification
+(integration over the good set of $U$ against $\rho_\varepsilon$), and
+$\|h\|_{1,p}$ for the chart Sobolev norm (an infimum over weak jets
+$G=(G_{00},G_{10},G_{01})$). References: Evans, \S5.7; Gilbarg--Trudinger, \S7.10.
+
+\paragraph{Setup.} Choose $d>0$ with $K_d=\{x:\operatorname{dist}(x,K)\le d\}\subset U$.
+For all small $\varepsilon$, $K$ lies in the good set and
+$\varepsilon R<d/4$ ($R$ the support radius of the profile), hence
+$h_\varepsilon(x)=\int_{\mathbb R^2}h(t)\rho_\varepsilon(x-t)\,dt$.
+
+\paragraph{Translation estimate.} For every $a\in\mathbb R^2$,
+\[
+\|h(\cdot-a)-h\|_{L^p(\mathbb R^2)}\le |a|\,\big(\|G_{10}\|_{L^p(U)}+\|G_{01}\|_{L^p(U)}\big).
+\]
+Put $V=\{\operatorname{dist}(x,K)<d/2\}$ and $\varphi=h_\delta$. For small $\delta$,
+$\varphi$ is $C^1$, vanishes at points of distance $\ge d/4$ from $K$, and on $V$ one has
+$\partial_i\varphi=(G_i)_\delta$; off $V$, $\partial_i\varphi=0$. Hence
+$\|\partial_i\varphi\|_p\le\|G_i\|_{L^p(U)}$. The smooth translation inequality and the
+triangle inequality give
+$\|h(\cdot-a)-h\|_p\le 2\|\varphi-h\|_{L^p(U)}+|a|\sum_i\|G_i\|_{L^p(U)}$.
+Let $\delta\to0$.
+
+\paragraph{Mollification error.} Choose a measurable representative $g$ of $h$. Then
+$h_\varepsilon(x)-g(x)=\int (g(t)-g(x))\rho_\varepsilon(x-t)\,dt$. Jensen for the probability
+density $\rho_\varepsilon$, the substitution $t=x-z$ and Tonelli give
+\[
+\|h_\varepsilon-h\|_p^p\le\int\rho_\varepsilon(z)\,\|g(\cdot-z)-g\|_p^p\,dz .
+\]
+Only $|z|\le\varepsilon R$ contributes, so
+$\|h_\varepsilon-h\|_p\le\varepsilon R(\|G_{10}\|_p+\|G_{01}\|_p)
+\le 2R\varepsilon\,\big(J^1_p(G)\big)^{1/p}$, where $J^1_p(G)=\sum_{\alpha}\|G_\alpha\|_p^p$.
+Taking the infimum over all weak jets $G$ yields
+$\|h_\varepsilon-h\|_{L^p(U)}\le 2R\,\varepsilon\,\|h\|_{1,p}$.
+
+\paragraph{Equicontinuity.} For fixed small $\varepsilon$ let $B=\sup\rho_\varepsilon$ and
+$\Lambda=\sup|D\rho_\varepsilon|$. H\"older on $K$ gives
+$\|h\|_{L^1}\le|K|^{1-1/p}\|h\|_{1,p}$. Consequently
+$|h_\varepsilon(x)|\le B\|h\|_{L^1}$ and
+$|h_\varepsilon(x)-h_\varepsilon(y)|\le\Lambda|x-y|\,\|h\|_{L^1}$. One may take
+$L=(B+\Lambda+1)(|K|^{1-1/p}+1)$.
+
+The Lean statements are \texttt{mollify\_error\_le} and \texttt{mollify\_lipschitz}.
+\end{document}
