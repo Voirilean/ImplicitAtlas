@@ -594,6 +594,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-LOCAL-NORM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-LOCAL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY-MAX"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-DECAY"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-BOOT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-GRAD"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-ASY-EST-LIN"] },
