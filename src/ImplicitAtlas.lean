@@ -467,6 +467,8 @@ import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism
 import ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.Basic
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.Proof
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Product.Basic
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Product.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Slice.Local
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Slice.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Topo.Basic

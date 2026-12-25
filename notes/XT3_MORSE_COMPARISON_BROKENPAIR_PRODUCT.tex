@@ -1,0 +1,30 @@
+\section*{XT3\_MORSE\_COMPARISON\_BROKENPAIR\_PRODUCT：$n=1$、指标差 $1$ 时的图卡}
+
+参考 Wehrheim（arXiv:1205.0713）定理 2.3 与 Pardon（arXiv:1309.2370）§10.5、§C.13.1。
+
+\paragraph{轨线的形状。}
+非常值的梯度段严格降低 Morse 指标（兄弟卡 SLICE），常值段保持指标。由
+$\operatorname{ind}p=\operatorname{ind}q+1$ 知恰有一段梯度线 $\gamma$ 非常值；单纯形分量的顶点
+单调地从 $v_0$ 走到 $v_1$，故恰有一段单纯形线 $\lambda$ 非常值。稳定性要求每一段至少有一个分量
+非常值，因此段数 $k\in\{1,2\}$。
+
+\paragraph{参数区间。}
+把 $\gamma$ 与一条固定的单纯形线 $\lambda_0$ 经 $\operatorname{logit}$ 紧化为
+$\Gamma,\Lambda\colon[0,1]\to$。对 $b\in[0,1]$ 令
+\[ I_b=\{(\Gamma s,\Lambda w): sb(1-w)=(1-s)w(1-b)\}. \]
+$0<b<1$ 时它是相对平移 $a=-\operatorname{logit}b$ 的未破碎轨线的像；$b=0,1$ 是两条断轨
+（先走 $\gamma$ 或先走 $\lambda_0$）。关系的解可随 $b$ 连续延拓（分两个正则情形与两个角点），
+故 $b\mapsto I_b$ 对 Vietoris 拓扑连续。
+
+\paragraph{开嵌入。}
+由像决定等价类（兄弟卡 TOPO），得到连续单射 $\psi\colon[0,1]\to\mathcal M$；
+$\mathcal M$ 是 Hausdorff 的，故 $\psi$ 是闭嵌入。记 $x_0=\gamma(0)$。$\operatorname{ind}$ 差为 $1$
+时 SLICE 给出的水平切片在 $x_0$ 处离散，故存在开集 $W$ 使切片与 $W$ 只交于 $x_0$。令
+$V=\{f\ne f(x_0)\}\cup W$，则 $\psi([0,1])=\{y:\operatorname{image}(y)\subset V\times\Delta^1\}$
+是开集，从而 $\psi$ 是开嵌入。
+
+\paragraph{图卡。}
+取 $r\mapsto\psi(r/(1+r))$ 与 $r\mapsto\psi(1-r/(1+r))$ 的逆，$r\in\mathbb R_{\ge0}$，
+并把唯一的坐标面记为破碎面：$r=0$ 当且仅当段数为 $2$。$n\le1$ 时面深度恒为零。
+
+对应声明：\texttt{ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Product.proved}。
