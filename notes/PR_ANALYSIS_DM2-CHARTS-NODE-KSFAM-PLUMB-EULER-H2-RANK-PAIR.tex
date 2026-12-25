@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{The boundary map of the pair $(\mathbb R^2,\mathbb R^2\setminus 0)$ on relative two-chains}
+
+Reference: A.~Hatcher, \emph{Algebraic Topology}, \S 2.1, p.~117 (the connecting homomorphism of a
+pair), and \S 2.2.
+
+Write $P=\mathbb R^2\setminus\{0\}$ and $i\colon P\to\mathbb R^2$. All chains are singular chains with
+rational coefficients; $i_\#$ is injective on chains because it is injective on simplices.
+
+A two-chain $z$ is a relative cycle if $\partial z=i_\#u$ for a one-chain $u$ of $P$
+(\texttt{VFC.cycleOver}). Then $i_\#\partial u=\partial\partial z=0$, so $\partial u=0$, and $u$ is
+unique. We say that $c\in H_1(P;\mathbb Q)$ is the boundary class of $z$ if $c=[u]$
+(\texttt{PlaneBoundaryClass}).
+
+\paragraph{Existence and uniqueness.} Immediate from the previous paragraph.
+
+\paragraph{The class detects the relative class.} Let $\partial z=i_\#u$ and $\partial w=i_\#v$.
+If $w=z+\partial b+i_\#e$, then $i_\#v=\partial w=i_\#(u+\partial e)$, so $v=u+\partial e$ and
+$[v]=[u]$. Conversely, if $[u]=[v]$, choose $e$ with $\partial e=v-u$. The chain
+$y=w-z-i_\#e$ satisfies $\partial y=i_\#(v-u-\partial e)=0$. The plane is contractible, so
+$H_2(\mathbb R^2;\mathbb Q)=0$ and $y=\partial b$. Hence $w=z+\partial b+i_\#e$.
+
+\paragraph{Linearity.} $\partial(az)=i_\#(au)$ and $[au]=a[u]$ for $a\in\mathbb Q$.
+
+\paragraph{Reference triangle.} \texttt{rankReferenceTriangle} is the standard two-simplex translated
+to its barycentre, $u\mapsto \mathtt{barySimplex}\;1\;u$, and \texttt{rankReferenceChain} is this simplex
+with coefficient $1$. Nothing about its class being non-zero is claimed here.
+\end{document}
