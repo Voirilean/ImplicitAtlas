@@ -659,6 +659,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TOTAL-DESC-CLOSED"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TOTAL-DESC-FILT"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TOTAL-DESC-SHIFT"] },
+    { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TOTAL-DESC"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TOTAL-MAPS"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_PURE-TRUNC"] },
     { module := voirileanMkName ["Targets", "PR_HA_CECH_R2_QISO"] },

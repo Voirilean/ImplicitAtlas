@@ -1,0 +1,25 @@
+\section*{PR\_HA\_CECH\_R2\_PURE-TOTAL-DESC}
+
+\paragraph{命题.}（J.\ Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, Lemma A.2.11；用于 A.5.4 的首箭头与
+第三箭头。）设 $X$ 是紧 Hausdorff 空间，$A$ 是有限列的 $K$-预层复形，$A.\mathrm{total}\,n$
+是第 $0,\dots,n$ 列的实际总化。
+\begin{enumerate}
+\item 若每一列满足 \verb|homK|，则总化满足 \verb|homK|。
+\item 若每一列满足 \verb|emptyDescent|、\verb|compactContinuity| 与
+\verb|lowerVanishing|，则总化满足这三条。这一支不用 \verb|mvDescent|。
+\end{enumerate}
+
+目标声明：\verb|verify_pr_ha_cech_r2_pure_total_desc|，由
+\verb|ImplicitAtlas.Full.XP.pure_total_descent|（\verb|TotalDescent/Proof.lean|）给出。
+
+\paragraph{证明结构.}
+\begin{itemize}
+\item \verb|pureTotalFiltration|（\verb|Filtration/Basic.lean|）：对同一个实际总化，从最后
+一列向前取有限尾过滤，第 $j$ 级商是真实列 $A.\mathrm{col}(n-j)$ 按 $-(n-j)$ 平移。
+\item \verb|pureTotalShift|（\verb|Shift/Basic.lean|）：任意整数平移（带实际符号）保持上述
+下降条件与一致下界。
+\item \verb|pureTotalClosed|（\verb|Closed/Basic.lean|）：有限过滤的分级片满足条件时整体
+满足条件；两支分别证明。
+\end{itemize}
+汇装时对同一个过滤分别套用两支，不替换总化，也不另设 exactness 假设。
