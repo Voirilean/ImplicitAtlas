@@ -334,6 +334,7 @@ import ImplicitAtlas.Impl.Full.HA.ExtensionStalk.Main
 import ImplicitAtlas.Impl.Full.HA.GenericShuffle.Main
 import ImplicitAtlas.Impl.Full.HA.GermFamily.Main
 import ImplicitAtlas.Impl.Full.HA.GradedCoefficients.Basic
+import ImplicitAtlas.Impl.Full.HA.HocolimSupport.Shift
 import ImplicitAtlas.Impl.Full.HA.HomotopyDescent.Basic
 import ImplicitAtlas.Impl.Full.HA.HomotopyTensor.Basic
 import ImplicitAtlas.Impl.Full.HA.IntervalTotalization.Basic
