@@ -713,6 +713,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-CORR-JSMOOTH"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-CORR-JTRANS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-CORR-SYMSMOOTH"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-CORR"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-LC"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-PT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-VAR"] },
