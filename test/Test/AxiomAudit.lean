@@ -127,6 +127,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "DMNOD-BUF-DECOMP-GEOM"] },
     { module := voirileanMkName ["Targets", "DMNOD-BUF-DECOMP-LOCAL"] },
     { module := voirileanMkName ["Targets", "DMNOD-BUF-DECOMP-TRANSPORT"] },
+    { module := voirileanMkName ["Targets", "DMNOD-BUF-DECOMPOSE"] },
     { module := voirileanMkName ["Targets", "DMNOD-BUF-LIFT"] },
     { module := voirileanMkName ["Targets", "DMNOD-BUF-NODE-LIFT"] },
     { module := voirileanMkName ["Targets", "DMNOD-BUF-UNIQUE"] },
