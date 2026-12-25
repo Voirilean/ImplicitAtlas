@@ -1,0 +1,21 @@
+\section*{Translation estimate for $C^1$ functions on the plane}
+
+Let $1<p<\infty$, $h\in C^1(\mathbb R^2)$ with compact support and $a\in\mathbb R^2$. Then
+\[
+  \|h(\cdot-a)-h\|_{L^p}\le |a|\bigl(\|\partial_0 h\|_{L^p}+\|\partial_1 h\|_{L^p}\bigr).
+\]
+This is the standard translation estimate (Gilbarg--Trudinger, \S 7.2; Evans, Appendix C).
+Lean: \texttt{eLpNorm\_translate\_smooth\_le}.
+
+\paragraph{Proof.}
+By the fundamental theorem of calculus,
+$h(x-a)-h(x)=-\int_0^1 Dh(x-ta)\,a\,dt$. Since $dt$ is a probability measure on $(0,1]$, the
+$L^1$ norm is bounded by the $L^p$ norm, so
+\[
+  |h(x-a)-h(x)|^p\le\int_0^1 |Dh(x-ta)\,a|^p\,dt .
+\]
+Integrating in $x$, exchanging the integrals (Tonelli) and using translation invariance of
+Lebesgue measure gives $\|h(\cdot-a)-h\|_{L^p}\le\|Dh(\cdot)\,a\|_{L^p}$. Finally
+$Dh\,a=a_0\,\partial_0h+a_1\,\partial_1h$ with $|a_i|\le|a|$, and Minkowski's inequality
+concludes. Compact support is not needed for the inequality itself (both sides may be
+infinite).
