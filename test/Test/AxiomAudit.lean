@@ -1035,6 +1035,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_FRAMES"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_NATURALITY"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_TRIANGLE"] },
+    { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_COKER"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_REG"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_SEMI"] },

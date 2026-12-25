@@ -1,0 +1,33 @@
+\documentclass[11pt]{ctexart}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{定理}
+\title{XT3\_FA\_ELL\_COMPACT：紧归一化曲面上的椭圆理论与 Fredholm 稳定性}
+\date{}
+\begin{document}
+\maketitle
+
+依据 Pardon, \emph{arXiv:1309.2370v6}, 附录 B.5、引理 B.5.2（(B.5.7)/(B.5.8) 的下行）。
+
+\begin{theorem}
+对任意紧归一化曲面数据与阶 $k\ge 6$（$p=2$），下列成立：
+局部算子相容；Banach 模型与有界点值存在；$\nabla^{0,1}$ 有唯一有界扩张 $D$；
+紧曲面上的整体椭圆估计成立；$D$ 是 Fredholm 的，且它在节点子空间上的限制也是 Fredholm 的。
+另外，Fredholm 性与指标在紧扰动、有限维扩张、闭的有限余维限制下按标准公式稳定。
+\end{theorem}
+
+\begin{proof}
+本卡只做组装，各部分均为已集成的声明。
+\begin{enumerate}
+  \item 前四项：\texttt{normalizationInfrastructure}。
+  \item 整体椭圆估计：\texttt{Regularity.proved}。
+  \item $D$ 的值域闭且核有限维：\texttt{SemiFredholm.proved}；余核有限维：\texttt{Cokernel.proved}。
+    合起来即 \texttt{fredholmCondition}$(D)$。
+  \item 节点部分。给定有限多个节点与标记点，以及有界点值 $\mathrm{ev}^\pm_i,\mathrm{ev}_{q_j}$。
+    匹配截面与几何定义一致由连续代表元的唯一性给出（\texttt{geometric\_node\_matching}）；
+    子空间 $L$ 闭且有限余维由 \texttt{nodalSubspaceClosedFiniteCodim} 给出；
+    于是 $D|_L$ 由闭有限余维限制的稳定性是 Fredholm 的。
+  \item 三条稳定性命题：\texttt{Stability.proved}。
+\end{enumerate}
+主声明是 \texttt{CompactFredholm.proved}。
+\end{proof}
+\end{document}
