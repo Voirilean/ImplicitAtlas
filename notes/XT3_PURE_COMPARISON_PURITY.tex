@@ -1,0 +1,34 @@
+\section*{XT3\_PURE\_COMPARISON\_PURITY：偏虚拟链的纯性（Pardon, Lemma 4.3.1 后半）}
+
+交付声明：\texttt{ImplicitAtlas.Impl.Full.XP.Completion.PCPurity.proved :
+PureComparisonParts.PartialPurityStatement}。目标本身无附加假设。
+文件：\texttt{Impl/Full/XP/Completion/PCPurity/Basic.lean}。
+
+\subsection*{足迹性质}
+开性来自足迹映射 $\psi_{\emptyset I}$ 是到开子集的同胚且 $X_I^{\mathrm{reg}}$ 开；
+覆盖来自公理 (x)；夹逼与取并来自足迹复合、正则提升公理与足迹相容性
+$U_{\emptyset I}\cap U_{\emptyset J}=U_{\emptyset,I\cup J}$。
+
+\subsection*{局部化}
+记 $S\subset X_{I,J}$ 为 $x$ 上的支撑，$x\in V_I\cap V_J$，$W$ 为
+\texttt{DeformationLocalStatement} 给出的开邻域，$W_Q=W\cap\{t_Q>0\}$。
+\begin{enumerate}
+\item 对 $Q\subset Q'\subset I$，层 $Q$ 的乘积图限制到 $W_{Q'}$ 仍是乘积图。
+  故法向坐标 $(W_{Q'},W_{Q'}\setminus S)\to(\mathbb R^n,\mathbb R^n\setminus0)$
+  在相对同调上是双射：同胚、切除、再沿凸参数集收缩（\texttt{normalMap\_bij}）。
+  不需要不同层的图彼此相容。
+\item 由此 $W_I\to W_Q$ 诱导同构；对覆盖 $\{W_Q\}$ 用 Mayer--Vietoris 得
+  $W_I\to\bigcup_Q W_Q$ 同构；$S$ 含于该并集，切除得
+  $W_Q\to X_{I,J}$ 同构（\texttt{level\_incl\_bij}）。
+\end{enumerate}
+于是 $H_q(X_{I,J},X_{I,J}\setminus S)\cong H_q(\mathbb R^n,\mathbb R^n\setminus 0)$，
+$n=d+\dim E_A$。$x\notin V_I\cap V_J$ 时 $S=\emptyset$。一致消失界取
+\texttt{HighDegreeVanishingStatement}，同伦 $K$-层性取 \texttt{PCSheaf}。
+
+\subsection*{结构映射在茎上双射}
+$X_{a,b}\to X_{c,d'}$ 分解为 $X_{a,b}\to X_{c,b}\to X_{c,d'}$。
+第二步是开嵌入，像为图点落在 $U_{d'b}$ 的部分并含支撑，直接切除
+（\texttt{proj\_bij}）。第一步是面 $\{t_\alpha=0,\ \alpha\notin a\}$ 的包含；
+把 $X_{c,b}$ 的图限制到面上，两边的法向坐标一致，故诱导同构
+（\texttt{face\_bij}）。所有链次数上均为同构，经
+\texttt{quasiIso\_extendMap\_iff} 过渡到上链次数 $0$。
