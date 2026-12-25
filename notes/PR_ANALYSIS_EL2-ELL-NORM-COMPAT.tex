@@ -1,0 +1,25 @@
+\section*{PR\_ANALYSIS\_EL2-ELL-NORM-COMPAT: chart independence of $\nabla^{0,1}$ (Pardon B.4)}
+
+\paragraph{Statement.} For a compact normalized bundle, the local operators
+$D_a\xi=\tfrac12(\nabla_{\partial_0}\xi+J_a\nabla_{\partial_1}\xi)$ send a compatible family of
+smooth local expressions of a section of $V$ to a compatible family for the cocycle $F$ of
+$\Omega^{0,1}\otimes V$ (\texttt{localOperators\_compatible}).
+
+\paragraph{Proof.} Let $\varphi$ be the chart change $a\to b$ and $g$ the transition matrix.
+\begin{enumerate}
+\item The compatibility $\xi_b\circ\varphi=g\,\xi_a$ holds almost everywhere on the open overlap;
+both sides are continuous, so it holds everywhere (\texttt{eqOn\_of\_compatible}).
+\item Differentiating and using the transformation law of the connection gives
+$\nabla_b\xi_b(d\varphi\,v)=g\,\nabla_a\xi_a(v)$ (\texttt{covariantDeriv\_transform}).
+\item Write $N_i=\nabla_b\xi_b(\partial_i)$, $M_i=\nabla_a\xi_a(\partial_i)$ and
+$d\varphi\,\partial_0=c_0\partial_0+c_1\partial_1$. The Cauchy--Riemann equations give
+$d\varphi\,\partial_1=-c_1\partial_0+c_0\partial_1$, hence $gM_0=c_0N_0+c_1N_1$ and
+$gM_1=-c_1N_0+c_0N_1$. With $gJ_a=J_bg$ and $J_b^2=-1$ one gets
+$g\,D_a\xi_a=(c_0-c_1J_b)\,D_b\xi_b$.
+\item \texttt{IsZeroOneCocycle} reads $(c_0-c_1J_b)F=g$. Since $g$ is invertible, so is
+$c_0-c_1J_b$, and therefore $D_b\xi_b\circ\varphi=F\,D_a\xi_a$
+(\texttt{localOperator\_transform}).
+\end{enumerate}
+The pointwise law only needs differentiability at the point and the relation near it;
+\texttt{localOperator\_transform\_of\_compatible} states it for compatible families of class
+$C^1$, as needed for Sobolev representatives.
