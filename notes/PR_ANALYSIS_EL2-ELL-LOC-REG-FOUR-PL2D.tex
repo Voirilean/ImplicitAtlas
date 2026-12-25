@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-ELL-LOC-REG-FOUR-PL2D：平面 Plancherel 定理}
+
+声明在 \texttt{.../Elliptic/Local/Regularity/Fourier/Plane/Plancherel.lean}。
+
+\begin{theorem}
+设 $v\colon\mathbb R^2\to\mathbb R$ 光滑且紧支撑。则 $|\hat v|^2$ 可积，且
+$\int|\hat v(\xi)|^2\,d\xi=\int v(x)^2\,dx$（\texttt{planeFourier\_plancherel}）。
+\end{theorem}
+
+证明（Folland, Real Analysis, Thm.\ 8.29 的二维情形；Pardon B.5.2, p.\ 146）。
+记 $W(c,b)=\mathcal F_a[v(a,b)](c)$。由 \texttt{planeFourier\_iterated}，
+$\hat v(c,\eta)=\mathcal F_b[W(c,\cdot)](\eta)$。固定 $c$ 时 $W(c,\cdot)$ 光滑紧支
+（\texttt{slice\_contDiff}、\texttt{slice\_compact\_support}），固定 $b$ 时
+$a\mapsto v(a,b)$ 光滑紧支，故两个方向都可用一维 Plancherel
+（\texttt{fourier1D\_plancherel}）。$W$ 联合可测（\texttt{slice\_measurable}），
+于是由 Tonelli
+\[
+ \int|\hat v|^2=\int\!\!\int|W(c,b)|^2\,db\,dc=\int\!\!\int|W(c,b)|^2\,dc\,db
+ =\int\!\!\int v(a,b)^2\,da\,db=\int v^2 .
+\]
+右端有限，故左端非负函数可积。
+\end{document}
