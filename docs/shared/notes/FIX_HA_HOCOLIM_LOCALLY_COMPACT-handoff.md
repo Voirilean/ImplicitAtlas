@@ -1,0 +1,62 @@
+# FIX_HA_HOCOLIM_LOCALLY_COMPACT handoff (blocked `finish`: target card voided)
+
+## Situation (2026-12-25 12:10 UTC)
+
+Session `41d7b5e3-3e05-49aa-86db-16cd4579cd9d`, card
+`FIX_HA_HOCOLIM_LOCALLY_COMPACT` (MAINTENANCE, Pardon A.8.1 Convention A.0.1 guard).
+
+* First `finish` (11:42 UTC) was **accepted**, queued an ACCEPTANCE job
+  `5d9264af-da9a-4cde-b126-edc203e46d2e`, which was **OOM-killed** on the worker
+  (`Finished with result: oom-kill`, memory peak 6.1G) at module 7261/7495, with no Lean errors.
+* Meanwhile, at **11:46:01 UTC** the project admin batch-canceled
+  `PR_HA_HOCOLIM`, `PR_HA_HOCOLIM_KSHEAF`, `PR_DR_RELATIVE` and created/updated
+  `PR_HA_DR` (READY).
+* Since then every `finish` returns
+
+```
+400 不合法的请求: 待修复目标卡片 'PR_HA_HOCOLIM_KSHEAF' 已作废或无锁定 targetCode
+```
+
+  because the target card `PR_HA_HOCOLIM_KSHEAF` is `CANCELED`.
+  Retried repeatedly (12:00-12:10 UTC); state unchanged.
+
+## Content of the fix (all six ownedPaths, prepared in the session workspace)
+
+1. `src/ImplicitAtlas/Specs/Full/HA/IntervalTotalization.lean`:
+   `HocolimHomotopyKStatement R X S := ∀ [T2Space X] [LocallyCompactSpace X] (F : KDiagram R X S),
+   homKDiagram F → homK (totalKDiagram F)` (outer signature unchanged).
+2. `src/ImplicitAtlas/Impl/Full/HA/IntervalTotalization/Basic.lean`:
+   `hocolimHomotopyKStatement_iff` RHS carries the same guard (still `Iff.rfl`).
+3. `src/Targets/PR_HA_HOCOLIM_KSHEAF.lean`:
+   `verify_PR_HA_HOCOLIM_KSHEAF` unfolds the same guard; proof still `diagram_homotopy_ksheaf_proved`.
+4. `src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DiagramGluing/KSheaf/Proof.lean`:
+   `diagram_homotopy_ksheaf_proved` proved via `bar_flag_filtration`, `homK_shift_general`,
+   `mv_proved` (A.2.11).
+5. `src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DiagramGluing/KSheaf/LocalCompactRegression.lean`:
+   rewritten (full text saved next to this note as
+   `docs/shared/notes/FIX_HA_HOCOLIM_LOCALLY_COMPACT-LocalCompactRegression.lean`).
+   * negative regression: `not_oldUnguardedHocolimHomotopyKStatement` (R = ℤ, X = ℚ, S = Fin 0)
+     via Mathlib `Rat.interior_compact_eq_empty`;
+   * positive regressions: `lch_emptyDiagram_homK`, `punit_emptyDiagram_homK`,
+     `homK_zeroKComplex`/`lch_zeroDiagram_homK`, `punit_fin2_zeroDiagram_homK`,
+     `fixed_statement_iff_regression`.
+   Note: `T2Space`/`LocallyCompactSpace` instance synthesis for `ℝ`/`ℚ` **times out**
+   (20000 heartbeats) in this environment; only generic hypotheses or `PUnit` are used.
+6. `notes/FIX_HA_HOCOLIM_LOCALLY_COMPACT.tex`: updated to match.
+
+## Validation done
+
+* `vl.sh check --kind SOURCE` PASSED (2372 Lean files).
+* `vl.sh check --kind LEAN --path src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DiagramGluing/KSheaf/LocalCompactRegression.lean`
+  **PASSED** (job `2b5dc60f-9a54-4c3c-a30f-1731ea0197ca`, finished 12:37:46 UTC).
+  The other five changed files were already built successfully by the earlier LEAN jobs
+  (`✔ Built ImplicitAtlas.Specs.Full.HA.IntervalTotalization`,
+  `✔ Built ImplicitAtlas.Impl.Full.HA.IntervalTotalization.Basic`,
+  `✔ Built ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.DiagramGluing.KSheaf.Proof`).
+* Earlier probe `scratch/Probe.lean` confirmed the generic applications and the `PUnit` instances.
+
+## What is needed to finish
+
+Re-open / un-cancel `PR_HA_HOCOLIM_KSHEAF` (or retarget `FIX_HA_HOCOLIM_LOCALLY_COMPACT`),
+then run `vl.sh finish --session 41d7b5e3-... --review-file ... --wait` again with the workspace
+content described above.
