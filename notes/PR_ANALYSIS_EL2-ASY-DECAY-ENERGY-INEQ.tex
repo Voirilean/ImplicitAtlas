@@ -1,0 +1,157 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,geometry,hyperref}
+\geometry{margin=2.5cm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\gap}{\mathrm{gap}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pd}[1]{\partial_{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Lean}[1]{\texttt{#1}}
+
+\title{Notes for \texttt{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-INEQ}\\
+Energy inequality on a small cylinder (Pardon, (C.11.6)--(C.11.9), p.\ 189)}
+\author{Voirilean card \texttt{PR\_ANALYSIS\_EL2-ASY-DECAY-ENERGY-INEQ}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Paper anchor}
+
+Pardon, \emph{Implicit atlases and virtual fundamental cycles}, Appendix C.11, p.\ 188--189.
+The perturbation $\xi$ of a $J$-holomorphic cylinder satisfies, in exponential coordinates,
+\begin{equation}\label{eq:C114}
+  \pd{s}\xi + J\pd{t}\xi + A(\xi)\pd{t}\xi + Q(\xi) = 0 \tag{C.11.4}
+\end{equation}
+with smooth bundle maps $A(0)=0$, $Q(0)=0$, $Q'(0,\cdot)=0$.  With
+$f(s)=\int_{S^1}|\xi(t,s)|^2\,dt=\norm{\xi}_2^2$ (C.11.5), the proof of Lemma C.11.1 bounds
+\begin{equation}\label{eq:C116}
+  f''(s) = 2\norm{\pd{s}\xi}_2^2 + 2\ip{\xi}{\pd{s}\pd{s}\xi} \tag{C.11.6}
+\end{equation}
+from below by estimating \emph{both} nontrivial terms: $\norm{\pd{s}\xi}_2^2\ge(1-o(1))\delta^2 f(s)$
+via (C.11.7), and $\ip{\xi}{\pd{s}\pd{s}\xi}\ge(1-o(1))\delta^2 f(s)$ via (C.11.8)--(C.11.9), using that
+$J\pd{t}$ is self-adjoint with $\norm{J\pd{t}\xi}\ge\delta\norm{\xi}$ (spectral gap), and that the
+nonlinear remainders are $o(1)$ when $\norm{\xi}_\infty<\eps$ is small.  This yields
+$f''(s)\ge(1-o(1))\,4\delta^2 f(s)$, which is the input to the maximum principle (p.\ 189--190).
+
+This card is the \emph{assembly} of that estimate in the formal setting: the $o(1)$ is replaced by
+the parameter $\mu<1$, the $\delta$ by the spectral gap \Lean{gap}, and the conclusion is the
+inequality of (C.11.6) with both terms kept, uniform over \emph{all} cylinder lengths.
+
+\section*{1. Statement}
+
+Let $(V,\ip{\cdot}{\cdot})$ be a finite-dimensional real inner product space,
+$L,K:\R\to\mathcal L(V)$, $B:\R\times V\to\mathcal L(V)$, $Q:\R\times V\to V$, $r_0,\gap,\mu\in\R$
+with $0<r_0$, $0<\gap$, $\mu<1$.  Assume
+\begin{itemize}
+\item ($h_{\mathrm{spec}}$) $L$, $K$ are continuous; $L(t)$ is an isometry for every $t$; for every smooth
+  $1$-periodic $f,g:V$-valued curves,
+  \[
+    \gap^2\int\!\norm{f}^2 \le \int\!\norm{L\dot f+Kf}^2,
+    \qquad
+    \int\!\ip{f}{L\dot g+Kg} = \int\!\ip{L\dot f+Kf}{g}
+  \]
+  (integrals over $S^1=\R/\Z$ against \Lean{orbitMeasure});
+\item ($h_{\mathrm{rem}}$) $B$ and $Q$ are smooth on $\R\times\{\norm{v}<r_0\}$, $1$-periodic in $t$ for fixed $v$, and
+  $B(t,0)=0$, $Q(t,0)=0$, $D_vQ(t,0)=0$.
+\end{itemize}
+Then there is $\eps$ with $0<\eps\le r_0$ such that for every cylinder region $r$, every smooth
+$\xi:\mathrm{PlaneCoord}\to V$ which is $1$-periodic in $t$ (shift by \Lean{planeDir 0}), satisfies
+$\norm{\xi(x)}<\eps$ on $r$, and solves on the interior of $r$
+\[
+  D\xi(x)\,e_s + L(x_t)\,D\xi(x)\,e_t + K(x_t)\,\xi(x) + B(x_t,\xi(x))\,D\xi(x)\,e_t + Q(x_t,\xi(x)) = 0,
+\]
+one has, for every interior slice parameter $s$,
+\begin{equation}\label{eq:main}
+  \bigl(2\max(\mu,\tfrac12)\,\gap\bigr)^2\,\norm{\xi(\cdot,s)}_2^2
+  \;\le\;
+  2\int\!\norm{D\xi\,e_s}^2 \;+\; 2\int\!\ip{\xi}{D(D\xi\,e_s)\,e_s},
+\end{equation}
+i.e.\ exactly the right-hand side of (C.11.6), controlling $(2\max(\mu,\tfrac12)\gap)^2 f(s)$.
+Here $\norm{\xi(\cdot,s)}_2^2$ is \Lean{circleNorm} squared, i.e.\ $f(s)$ of (C.11.5).
+
+\section*{2. Quantifier provenance}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantifier / hypothesis & Origin & Paper counterpart\\
+\midrule
+$V$, $\norm{\cdot}$, $\ip{\cdot}{\cdot}$, finite dim. & target & $\gamma^*TM$ fibre; finite dimension used for uniform Taylor constants\\
+$L$, $K:\R\to\mathcal L(V)$ & target & $J\pd{t}$ ($=$ self-adjoint, $\ge\delta$) and lower-order coefficients in (C.11.4)\\
+$B:\R\times V\to\mathcal L(V)$ & target & $A(\xi)\pd{t}\xi$; $A(0)=0\Rightarrow B(t,0)=0$\\
+$Q:\R\times V\to V$ & target & $Q(\xi)$; $Q(0)=0$, $Q'(0,\cdot)=0$\\
+$r_0>0$ & target & smallness radius of the chart\\
+$\gap>0$, $\mu<1$ & target & $\delta$; $o(1)\mapsto\mu$ \\
+$h_{\mathrm{spec}}$ & target (Specs EL spectrum) & ``$J\pd{t}$ self-adjoint, $\norm{J\pd{t}\xi}\ge\delta\norm{\xi}$'' (p.\ 189)\\
+$h_{\mathrm{rem}}$ smooth, periodic, $B(t,0)=Q(t,0)=D_vQ(t,0)=0$ & target & line ``$A(0)=0$, $Q(0)=0$, $Q'(0,\cdot)=0$'' (p.\ 188)\\
+$\exists\,\eps$, $0<\eps\le r_0$ & \Lean{EnergyIneq.sliceEnergyLowerBound} & ``choosing $\eps>0$ sufficiently small''\\
+$\forall r:\mathrm{CylinderRegion}$ & target & $S^1\times[0,N]$, any $N$; $\eps$ does not depend on $r$\\
+$\forall a\,b,\ r=\texttt{.finite}\ a\,b\to a<b$ & target & nondegenerate length (not needed by the proof)\\
+$\forall\xi$ smooth, shift-invariant, $\norm{\xi}<\eps$ & target & $\xi(t,s)$ on $S^1\times$, $|\xi|<\eps$ pointwise\\
+PDE on interior of $r$ & target & (C.11.4)\\
+$\forall s\in\mathrm{interior}$ & target & $s\in(0,N)$, away from the boundary\\
+conclusion & (C.11.6) $+$ (C.11.7)--(C.11.9) & $f''(s)\ge(1-o(1))4\delta^2f(s)$ with both terms explicit\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{3. Assembly chain}
+
+The proof of \Lean{cylinderEnergyLowerBound} composes three lemmas from the dependency cards; nothing
+beyond bookkeeping is proved here.
+
+\subsection*{Step 1 (card \texttt{-COMBINE}): uniform remainder bounds}
+\Lean{EnergyIneq.remainderBounds\_exist} turns $h_{\mathrm{rem}}$ into a constant $c$ with
+\Lean{RemainderBounds B Q r₀ c}: Taylor / mean-value bounds for $Q$, $B$, $D_tB$, $D_vB$, $D_vQ$ on
+$[0,1]\times\{\norm{v}\le r_0/2\}$.  These are the quantitative form of the $o(1)$ in (C.11.7)--(C.11.9).
+
+\subsection*{Step 2 (card \texttt{-SLICE}): the slice estimate}
+\Lean{EnergyIneq.sliceEnergyLowerBound} takes $L,K,B,Q$, the Taylor constant $c$, the isometry of $L$,
+continuity of $K$, the spectral gap inequality and the symmetry identity ($h_{\mathrm{spec}}$), and the
+smoothness/periodicity of $B$, $Q$.  It produces $\eps\in(0,r_0]$ and the inequality
+\[
+  (2\max(\mu,\tfrac12)\gap)^2\,\Lean{orbitEnergy}\,f \le 2\,\Lean{orbitEnergy}\,g + 2\!\int\!\ip{f}{w}
+\]
+for all smooth periodic $f,g,w$ satisfying the two equations
+\[
+  g + \Lean{orbitT}\,f + B(\cdot,f)\dot f + Q(\cdot,f)=0,\qquad
+  w + \Lean{orbitT}\,g + (DB(\cdot,f)(0,g))\dot f + B(\cdot,f)\dot g + DQ(\cdot,f)(0,g)=0
+\]
+and $\norm{f}<\eps$.  The $\eps$ depends only on $r_0,\gap,\mu,c$ -- hence is \emph{uniform over all
+cylinder lengths}, as required by the card.
+
+\subsection*{Step 3 (this card): each interior slice}
+Fix $s$ in the interior of the slice set.  Then
+\begin{itemize}
+\item \Lean{slice\_interior}: $![t,s]$ is interior for every $t$, so the PDE may be evaluated there
+  and $\norm{\xi\,![t,s]}<\eps$ (from $\norm{\xi}<\eps$ on $r$ via \Lean{interior\_subset});
+\item \Lean{slice\_smooth} (card \texttt{-SLICE}): $f(t)=\xi\,![t,s]$, $g(t)=D\xi\,![t,s]e_s$ are smooth and
+  $1$-periodic, with $\dot f = D\xi\,e_t$ and $\dot g = D(D\xi\,e_s)e_t$, and the Clairaut symmetry
+  $D(D\xi\,e_t)e_s = D(D\xi\,e_s)e_t$ on the slice;
+\item the undifferentiated equation is the PDE at $![t,s]$ with $(![t,s])_0=t$ and the derivative
+  identities substituted; the $s$-differentiated equation is
+  \Lean{EnergyIneq.derivedEquation} (card \texttt{-DERIVEQ}), with the Clairaut step and the same
+  substitutions.  The only remaining difference to the shape required in Step 2 is the associativity
+  of the five- and six-term sums and the unfolding of \Lean{orbitT}; this is handled by two
+  \Lean{abel}-proved associativity lemmas.
+\end{itemize}
+Applying Step 2 to $f$, $g$, $w(t)=D(D\xi\,e_s)\,![t,s]e_s$ gives \eqref{eq:main}, after rewriting
+$(\Lean{circleNorm}\,\xi\,s)^2 = \int\norm{\xi\,![t,s]}^2$ (\Lean{Real.sq\_sqrt}).
+
+\section*{4. Remarks}
+
+\begin{itemize}
+\item Both terms of (C.11.6) are kept on the right-hand side, exactly as in the paper: the
+  formal inequality does not absorb $2\ip{\xi}{\pd{s}\pd{s}\xi}$ into $2\norm{\pd{s}\xi}^2$.
+\item The hypothesis $\forall a\,b,\ r=\texttt{.finite}\ a\,b\to a<b$ is accepted from the target and not used.
+\item Dependencies' \Lean{private} lemmas (\Lean{slice\_clairaut} etc.) are not referenced; all inputs are the
+  public interfaces of the three dependency cards.
+\item Forbidden constructs are absent; the file imports only the Mathlib umbrella and the project modules
+  listed in the dependency cards, and references nothing from \texttt{Targets}.
+\end{itemize}
+
+\end{document}
