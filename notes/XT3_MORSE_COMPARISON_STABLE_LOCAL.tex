@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_MORSE\_COMPARISON\_STABLE\_LOCAL: local stable manifold theorem}
+Lean: \texttt{ImplicitAtlas.Impl.Full.MC.StableLocal.proved}
+(\texttt{Impl/Full/MC/StableLocal/Basic.lean}). Reference: Teschl, ODE and Dynamical Systems,
+\S 9 (Lyapunov--Perron).
+
+Let $E=\mathbb R^k\times\mathbb R^m$ with the sup norm, $\dot z=(-Az_s,Bz_u)+R(z)$,
+$a_i,b_j\ge c>0$, $R\in C^\infty$, $R(0)=0$, $DR(0)=0$. Choose $\rho>0$ with
+$\|DR\|\le c/2$ on $\|z\|\le\rho$.
+
+On $C_b(\mathbb R,E)$ (curves constant for $t\le0$) let $T_x\gamma=Ex+G(R\circ\gamma)$, where
+$(Ex)(t)=(e^{-At}x,0)$ and $G$ is the Lyapunov--Perron operator, $\|G\|\le 1/c$.
+For $\|x\|\le\rho$ the stable component of $T_x\gamma$ is bounded by the convex combination
+$e^{-a_it}\|x\|+(1-e^{-a_it})\|x\|$, so $T_x$ preserves
+$\{\|\gamma\|\le\|x\|,\ \gamma\to0\}$ and is a $1/2$-contraction. Hence there is a unique fixed
+point $\varphi(x)$ with $\|\varphi(x)\|\le\|x\|$ and $\varphi(x)(t)\to0$.
+
+Since $E$ is finite dimensional, $\gamma\mapsto R\circ\gamma$ is $C^\infty$ on $C_b(\mathbb R,E)$
+(uniform continuity on compact balls, induction on the order). As $\|G\,D(R\circ)(\gamma)\|\le1/2$,
+the inverse function theorem applied to $(x,\gamma)\mapsto(x,\gamma-Ex-G(R\circ\gamma))$ shows that
+$\varphi$ is $C^\infty$ on $\|x\|<\rho$.
+
+Set $h(x)=\chi(x)\,\varphi(x)(0)_u$ with a bump $\chi=1$ on $\|x\|\le\rho/4$, supported in
+$\|x\|\le\rho/2$; $r=\varepsilon=\rho/4$. Then $h(0)=0$ and $\|h(x)\|\le\|R\circ\varphi(x)\|/c=o(\|x\|)$,
+so $Dh(0)=0$. Every solution on $[0,\infty)$ with $\|\gamma\|\le\rho$ and $\|\gamma(0)_s\|\le\rho$
+satisfies the integral equation, hence equals $\varphi(\gamma(0)_s)$ on $[0,\infty)$. Applied to time
+shifts this gives invariance of the graph; applied to an arbitrary small solution it gives the
+converse.
+\end{document}
