@@ -573,6 +573,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SM-ASM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SM-EVAL"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SM-LIN"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-SP"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-STA-CHART"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-STA-CORE"] },

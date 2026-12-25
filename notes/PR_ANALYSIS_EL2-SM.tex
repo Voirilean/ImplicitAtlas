@@ -1,0 +1,14 @@
+\section{PR\_ANALYSIS\_EL2-SM：Sobolev 移动交点芽}
+
+本卡目标 \texttt{SectionMovingAnalysis} 是参数化隐函数交点定理与其在 Sobolev 赋值族上的应用的合取
+（Pardon, arXiv:1309.2370v6，(B.1.5)--(B.1.8)、(C.1.10)）。
+
+实现已由拆分的汇点卡 PR\_ANALYSIS\_EL2-SM-ASM 完成并集成：
+\texttt{SectionMoving/Basic.lean} 中的 \texttt{sectionMovingAnalysis}。本卡没有新增 Lean 代码，
+只对锁定目标做验收。
+
+\subsection*{结构}
+第一合取是 \texttt{parametricImplicitIntersection}。第二合取中，核心点上的赋值泛函与关于类的线性性来自
+\texttt{Evaluation}；关于 $(\xi,y)$ 的联合 $C^{\max(1,l)}$ 由 \texttt{LinearParameter.contDiffOn\_of\_linear\_first}
+给出；零类处局部映射等于底映射 $u_0$，横截性随之传递，再套用参数化隐函数定理得到移动交点芽。
+结论的阶数为 $l$，前提保留 \texttt{ContDiffAt} 与 \texttt{TransverseInterior}，与规格一致。
