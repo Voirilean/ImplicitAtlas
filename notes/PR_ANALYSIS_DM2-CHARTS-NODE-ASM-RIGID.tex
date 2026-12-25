@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\title{Notes for \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-ASM-RIGID}\\
+Rigidity of near-identity fibre isomorphisms for nodal stable families\\
+(assembly of the LIMIT and KILL halves)}
+\author{Voirilean card \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-ASM-RIGID}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Summary}
+
+This card is the \emph{assembly} card for the nodal (non node-free) case of the
+unramifiedness part of Deligne--Mumford 1969, Theorem (1.11). The two halves were proved in
+the completed child cards
+\begin{itemize}
+  \item \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-ASM-RIGID-LIMIT}:
+        \texttt{Charts.Node.IsomRigid.Limit.Basic.isom\_rigid\_limit\_nodal};
+  \item \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-ASM-RIGID-KILL}:
+        \texttt{Charts.Node.IsomRigid.Kill.Basic.vertical\_field\_zero\_nodal}.
+\end{itemize}
+The delivered file
+\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Node/IsomRigid/Basic.lean}
+defines, in the namespace
+\texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.IsomRigid},
+the single theorem \texttt{isom\_rigid\_nodal}, whose statement is verbatim the target
+\texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-NODE-ASM-RIGID.lean}. No new mathematical lemma
+is introduced here; the proof is a four-line composition of the two child theorems with the
+hypothesis \texttt{KSInjective}.
+
+The structure is identical to the already-integrated smooth case
+\texttt{Charts.Smooth.Assembly.IsomRigid.Basic.isom\_rigid}, with the only difference that
+the hypothesis ``every fibre is node-free''
+(\texttt{$\forall x : F.B$, $(F.obj\,x).val.curve.nodes = \emptyset$}) is dropped.
+
+\section*{1. Statement and provenance of each quantifier}
+
+Lean statement (file \texttt{Charts/Node/IsomRigid/Basic.lean}):
+\begin{quote}\small\begin{verbatim}
+theorem isom_rigid_nodal :
+  ∀ (g n : ℕ), stableRange g n → ∀ (F : CurveFamilyData g n) (b : F.B), KSInjective F b →
+    ∃ V : Set F.B, IsOpen V ∧ b ∈ V ∧ ∃ W : Set (F.T × F.T), IsOpen W ∧
+      (∀ x : (F.obj b).val.curve.C, ((F.realise b x).val, (F.realise b x).val) ∈ W) ∧
+      ∀ a ∈ V, ∀ c ∈ V, ∀ e : MarkedCurve.Iso (F.obj a).val (F.obj c).val,
+        (∀ x, ((F.realise a x).val, (F.realise c (e.hom x)).val) ∈ W) →
+          a = c ∧ ∀ x, (F.realise c (e.hom x)).val = (F.realise a x).val
+\end{verbatim}\end{quote}
+
+\begin{description}
+  \item[$\forall (g\,n : \mathbb{N})$, \texttt{stableRange} $g\,n$.]
+        Genus and number of markings in the stable range $2g-2+n>0$. Source: Deligne--Mumford
+        1969 \S1 (definition of stable curves; the stack is defined only in this range).
+        Spec: \texttt{ImplicitAtlas.Specs.Full.DM.CurveFamilyData}.
+  \item[$F : \texttt{CurveFamilyData}\ g\,n$.]
+        A family of stable $n$-marked genus-$g$ curves $\pi : T \to B$ with a total space $T$,
+        a base $B$, a holomorphic projection, markings $\mathrm{mark}_i : B \to T$, and a
+        normalisation $\nu : S_b \to T$ of each central fibre. Source: DM 1969 \S1 (stable
+        families), with the nodal plumbing description of Gupta arXiv:1311.4933 \S2
+        ($xy = t$) used in the child cards. Spec: \texttt{CurveFamilyData}.
+  \item[$b : F.B$.] The central base point. Source: DM 1969 Thm (1.11), which is a statement
+        about an arbitrary point of the moduli of stable curves.
+  \item[\texttt{KSInjective} $F\ b$.]
+        The Kodaira--Spencer map $T_bB \to H^1(C_b,\Theta_{C_b})$ is injective at $b$.
+        Source: DM 1969 Thm (1.11) (deformation theory of stable curves: KS is an isomorphism
+        for the universal family; injectivity is the half needed for unramifiedness). This is
+        the standing \emph{hypothesis} of the card (not re-proved here). Spec:
+        \texttt{KSInjective} in \texttt{ImplicitAtlas.Specs.Full.DM}.
+  \item[$\exists V \subseteq F.B$ open, $b \in V$.]
+        A neighbourhood of the central point in the base, to be chosen small enough. Source:
+        the conclusion ``unramified near $b$'' of DM 1969 Thm (1.11).
+  \item[$\exists W \subseteq F.T\times F.T$ open containing the diagonal on the central fibre.]
+        ``Near the identity'': the open set $W$ is the tolerance on graphs of isomorphisms;
+        the clause $\forall x,\ (\mathrm{realise}_b\,x,\mathrm{realise}_b\,x)\in W$ says $W$
+        contains the graph of the identity of the central fibre. Source: the geometric content
+        of unramifiedness --- isomorphisms between fibres over $V$ that are $W$-close to the
+        identity must be the identity (DM 1969 Thm (1.11); cf.\ ACG, \emph{Geometry of Algebraic
+        Curves II}, Ch.\ XI, infinitesimal automorphisms of stable curves).
+  \item[$\forall a, c \in V$, $e : \texttt{MarkedCurve.Iso}\,(F.obj\,a).val\,(F.obj\,c).val$.]
+        Any isomorphism of stable marked curves between two fibres over $V$. Source: DM 1969
+        \S1 (morphisms of stable marked curves preserve the markings).
+  \item[hypothesis $\forall x,\ (\mathrm{realise}_a\,x,\ \mathrm{realise}_c\,(e.hom\,x))\in W$.]
+        The graph of $e$, read in $T\times T$, lies in $W$: $e$ is ``near the identity''.
+  \item[conclusion $a = c$ $\wedge$ $\forall x$, $(F.realise\,c\,(e.hom\,x)).val = (F.realise\,a\,x).val$.]
+        The two base points coincide and $e$ is the identity on the central model. Source: the
+        conclusion of DM 1969 Thm (1.11) in the form ``the moduli morphism is unramified at
+        $b$'' (no non-trivial isomorphism of nearby fibres degenerates to the identity).
+\end{description}
+
+The four quantifiers $\exists V$, $\exists W$, $\forall a\,c$, $\forall e$ are the
+exact negation-flavour decomposition used in the smooth card; the clause
+$\forall x,\ (\cdot,\cdot)\in W$ and the final conjunction are unchanged.
+
+\section*{2. Proof: assembly of the two halves}
+
+Write the negation of the conclusion as: for all open $V \ni b$ and all open
+$W \supset \Delta_{F_b}$ there exist $a, c \in V$ and an isomorphism
+$e : F_a \xrightarrow{\sim} F_c$ whose graph lies in $W$ and which is \emph{not} of the form
+``$a = c$ and $e = \mathrm{id}$''. In Lean this is the hypothesis \texttt{hbad}, obtained by
+\texttt{by\_contra} exactly as in \texttt{Charts.Smooth.Assembly.IsomRigid.Basic}.
+
+\begin{theorem}[LIMIT, \texttt{Limit.Basic.isom\_rigid\_limit\_nodal}]
+Under \texttt{hbad} there exist a base tangent vector $v \in \mathrm{BaseModel}\ g\,n$ and a
+map $\xi : S_b \to \mathrm{TotalModel}\ g\,n$ on the normalisation $S_b$ of the central fibre
+such that:
+\begin{enumerate}
+  \item \texttt{hholo}: $z \mapsto (\nu(z), \xi(z))$ is a holomorphic section of the tangent
+        bundle of $T$ along $S_b$ ($\omega$-smooth into the tangent bundle);
+  \item \texttt{hcompat}: $\xi$ agrees on the two branches over each node:
+        $\nu(z) = \nu(z') \Rightarrow \xi(z) = \xi(z')$;
+  \item \texttt{hproj}: $d\pi(\xi(z)) = v$ for all $z$ (constant base vector);
+  \item \texttt{hmarks}: at the markings, $\xi$ is the image of $v$ under $d(\mathrm{mark}_i)$;
+  \item \texttt{hne}: $v \neq 0$ or $\xi \not\equiv 0$.
+\end{enumerate}
+This is the "difference quotient converging to a non-zero infinitesimal deformation'' step
+of DM 1969 Thm (1.11), with the plumbing annulus maximum-modulus argument at the nodes
+(Gupta \S2; ACG II Ch.\ XI).
+\end{theorem}
+
+\begin{theorem}[KILL, \texttt{Kill.Basic.vertical\_field\_zero\_nodal}]
+For a stable nodal family, any $\xi$ satisfying (1)--(2) above with
+$d\pi \circ \xi \equiv 0$ (vertical) and $\xi = 0$ at the markings is identically zero.
+This is the stability half (``a stable curve has no infinitesimal automorphisms'',
+DM 1969 Lemma (1.4)), proved for nodal fibres in the KILL child card.
+\end{theorem}
+
+\begin{proof}[Assembly proof of \texttt{isom\_rigid\_nodal}]
+Apply LIMIT to \texttt{hbad} and obtain $v, \xi$ with (1)--(5).
+\begin{enumerate}
+  \item \textbf{Kill the base vector.} \texttt{KSInjective} $F\ b$ applied to $v, \xi$ together
+        with (1)--(4) gives $v = 0$ (\texttt{hv}). Indeed, $\xi$ is a KS-preimage of $v$: it is a
+        holomorphic lift along the central fibre, compatible at the nodes, projecting to the
+        constant $v$, and tangent to the markings --- exactly the data on which
+        \texttt{KSInjective} is quantified.
+  \item \textbf{Kill the vertical field.} After \texttt{subst}, (3) reads
+        $d\pi(\xi(z)) = 0$ for all $z$, so $\xi$ is vertical; and (4) reads
+        $\xi(z) = d(\mathrm{mark}_i)_b(0) = 0$ at the $i$-th marking (\texttt{map\_zero}).
+        KILL then yields $\xi(z) = 0$ for all $z$ (\texttt{hz}).
+  \item \textbf{Contradiction.} By (5), either $v \neq 0$, contradicting $v = 0$, or there is
+        $z$ with $\xi(z) \neq 0$, contradicting \texttt{hz}. Hence \texttt{hbad} is false,
+        i.e.\ the desired $V, W$ exist. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section*{3. Relation to the smooth case and remarks}
+
+\begin{itemize}
+  \item The Lean proof script is a verbatim transcription of
+        \texttt{Charts.Smooth.Assembly.IsomRigid.Basic} with the argument \texttt{hnodes}
+        removed and the two child theorem names suffixed \texttt{\_nodal}. The assembly itself
+        is $\sim$20 lines; the mathematical content lives in the two child cards (LIMIT: $1958$
+        lines incl.\ neck quotients, thick covers, node charts; KILL: $802$ lines).
+  \item Nodes are treated on the same footing as smooth points: no \texttt{nodes = $\emptyset$}
+        assumption appears anywhere in the statement, in the child theorems, or in the proof.
+  \item No \texttt{sorry}/\texttt{admit}/\texttt{axiom}; no new option
+        (\texttt{maxHeartbeats}) is needed for the assembly theorem.
+\end{itemize}
+
+\section*{References}
+\begin{itemize}
+  \item P.\ Deligne, D.\ Mumford, \emph{The irreducibility of the space of curves of given
+        genus}, Publ.\ IHES \textbf{36} (1969), \S1, Lemma (1.4), Theorem (1.11).
+        Local: \texttt{docs/shared/papers/Deligne-Mumford-1969-IrreducibilityCurves.pdf}.
+  \item A.\ Gupta, arXiv:1311.4933, \S2 (plumbing $xy = t$).
+  \item E.\ Arbarello, M.\ Cornalba, P.\ Griffiths, \emph{Geometry of Algebraic Curves II},
+        Ch.\ XI (infinitesimal automorphisms of stable curves).
+  \item J.\ Pardon, arXiv:1309.2370v6, \emph{Implicit atlases and virtual fundamental classes}
+        (overarching programme; local text
+        \texttt{docs/shared/papers/pardon-1309.2370v6-implicit-atlases-and-vfc.txt}).
+\end{itemize}
+
+\end{document}
