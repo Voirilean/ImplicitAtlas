@@ -2,6 +2,7 @@ import Mathlib
 import ImplicitAtlas.Specs.Full.EL.EllipticLocal
 import ImplicitAtlas.Specs.Full.EL.EndSpectrum
 import ImplicitAtlas.Specs.Full.EL.FredholmSquare
+import ImplicitAtlas.Specs.Full.EL.NormalizedElliptic
 
 /-!
 # Weighted Fredholm analysis on a surface with cylindrical ends
@@ -23,21 +24,32 @@ concrete geometry of necks and the uniformity as the neck length tends to infini
 
 1. `comparisonWeights`: the pair (bubble weight, main weight) of the weighted model, and the pair
    with the *ordinary disc model* in the bubble ends.
-2. Ends: direction, region, open strip and one period; the Sobolev norm `W^{k,2}` of a periodic
-   function on an end (weak derivatives on the strip, `L²` over one period), `endSobolevNorm`.
-3. Geometric input `CylindricalEllipticData`: a finite chart system for the compact part, the smooth
-   source and target bundles (cocycles), the (0,1)-operator in the core charts, finitely many
-   half-infinite ends (possibly none; possibly only bubble or only main ends), each end glued to a
-   core chart on a collar, with its own operator in cylinder coordinates, its translation-invariant
-   limit (`EndLimit`) and its spectral data (`EndSpectralData`).
-4. The conditions: smooth and elliptic operators, global naturality, convergence of the
-   coefficients to the limit in `C^k` (exponentially fast for the zero order term on bubble ends),
-   the identification of the asymptotic operator of the limit (`IsLimitAsymptoticOperator`), the
-   integer spectrum on bubble ends, a fixed non-degenerate orbit with a compatible `J` and the
-   gap on main ends, and the weights `0 < δ_b < 1`, `0 < δ_m < 1`, `δ_m <` gap of every orbit.
-5. The weighted source and target (`srcSections`, `tgtSections` and their norms): on a bubble end
-   the source contains the free constant `c ∈ ℝ^ι` and the remainder `u - c`, weighted by `e^{δ s}`;
-   on a main end there is no free mode; the target is weighted without subtraction.
+2. Ends: direction, region, open strip, full period-one collar strips (`collarStrip`,
+   `extCollarStrip`, `levelSet`) and one period; the Sobolev norm `W^{k,2}` of a periodic function
+   on an end (weak derivatives on the strip, `L²` over one period), `endSobolevNorm`.
+3. Geometric input `CylindricalEllipticData`: a finite chart system `S` for the compact disc
+   compactification `Surf`, the smooth source and target bundles (cocycles), the (0,1)-operator in
+   the core charts, and finitely many half-infinite ends (possibly none; possibly only bubble or
+   only main ends).  Each end carries an excised inner closed disc `excised ⊆ (S.chart chartIdx).target`
+   whose removal from `Surf` yields the true punctured surface core `coreSurf = Surf \ ⋃ e, K_e`,
+   glued along the full period-one cylindrical collar annulus `collar` to the half-infinite end so
+   that core, annulus, and ends form one smooth manifold without boundary.
+4. The conditions (`ValidCollarGluing`, `CylindricalEnd.Admissible`,
+   `CylindricalEllipticData.Admissible`): smooth separated core atlas and smooth bundle cocycles,
+   full period-one collar quotient diffeomorphic onto the punctured-disc annulus with smooth
+   periodic invertible frames, exact separation of the excised inner disc with the core edge
+   `frontier excised` covered by the interior of the end strip, pairwise disjoint filled discs for
+   distinct ends, smooth elliptic operators, global naturality on the punctured core, collar
+   operator gluing, convergence of the end coefficients to the limit in `C^k` (exponentially fast
+   for the zero order term on bubble ends), the identification of the asymptotic operator of the
+   limit (`IsLimitAsymptoticOperator`), integer spectrum on bubble ends, a fixed non-degenerate
+   orbit with a compatible `J` and the gap on main ends, and weights `0 < δ_b < 1`, `0 < δ_m < 1`,
+   `δ_m <` gap of every orbit.
+5. The weighted source and target (`srcSections`, `tgtSections`, `srcNorm`, `tgtNorm`,
+   `IsWeakImage`) on the single glued surface: Sobolev regularity, compatibility, norms, and weak
+   equations on the punctured core `puncturedCore` / `puncturedTarget` / `puncturedOverlap` glued
+   along the collars to the weighted ends (free constant `c ∈ ℝ^ι` + weighted remainder on bubble
+   ends; no free mode on main ends; weighted target without subtraction).
 6. `IsClassRealization`, `CylindricalFredholmRealization`: a Banach realization of both spaces,
    a bounded operator realizing `D` by the weak equations of EL04L, and `fredholmCondition`.
 7. `CylindricalEllipticAnalysis`: the statement, quantified over all data and parameters, that
@@ -49,9 +61,9 @@ Nothing here is a theorem of Lockhart–McOwen or of elliptic regularity: `Cylin
 is a `Prop` which is to be proved.  A gap of the asymptotic operator alone (`isEndGap`) does not
 imply that an arbitrary operator is Fredholm; the statement above says it only for operators whose
 coefficients converge to the limit as required.  The order is `k ≥ 6` (`IsStandingOrder`) and `p = 2`.
-The norms are the sums of the `W^{k,2}` norms of the cores and of the *conjugated* functions
-`e^{δ s} (u - c)` over the ends, which for fixed `δ`, `k` is commensurable with the norms (B.4.3),
-(B.4.6) of Pardon (the derivatives of the weight are bounded multiples of the weight).
+The norms are the sums of the `W^{k,2}` norms of the punctured cores and of the *conjugated*
+functions `e^{δ s} (u - c)` over the ends, which for fixed `δ`, `k` is commensurable with the norms
+(B.4.3), (B.4.6) of Pardon (the derivatives of the weight are bounded multiples of the weight).
 -/
 
 noncomputable section
@@ -109,6 +121,56 @@ theorem CylinderRegion.isOpen_strip (r : CylinderRegion) : IsOpen r.strip := by
   | positive a => exact isOpen_lt continuous_const h1
   | negative b => exact isOpen_lt h1 continuous_const
   | finite a b => exact (isOpen_lt continuous_const h1).inter (isOpen_lt h1 continuous_const)
+
+/-- Continuity of the longitudinal distance function of a cylinder region. -/
+theorem CylinderRegion.continuous_distance (r : CylinderRegion) : Continuous r.distance := by
+  have h1 : Continuous fun x : PlaneCoord => x 1 := (EuclideanSpace.proj (1 : Fin 2)).continuous
+  cases r with
+  | positive a => exact h1.sub continuous_const
+  | negative b => exact continuous_const.sub h1
+  | finite a b => exact (h1.sub continuous_const).min (continuous_const.sub h1)
+
+/-- The longitudinal distance is invariant under angular shifts along `planeDir 0`. -/
+theorem CylinderRegion.distance_add_period (r : CylinderRegion) (y : PlaneCoord) (c : ℝ) :
+    r.distance (y + c • planeDir 0) = r.distance y := by
+  have h1 : (y + c • planeDir 0) 1 = y 1 := by
+    simp [planeDir, EuclideanSpace.single_apply]
+  cases r <;> simp [CylinderRegion.distance, h1]
+
+/-- The open full-period collar strip `{y | 0 < r.distance y < w}` of positive width `w` at the
+start of the end `r`.  Its quotient by `y ↦ y + planeDir 0` is the open cylinder `S¹ × (0, w)`. -/
+def CylinderRegion.collarStrip (r : CylinderRegion) (w : ℝ) : Set PlaneCoord :=
+  {y | 0 < r.distance y ∧ r.distance y < w}
+
+/-- The enlarged open collar strip `{y | -ε < r.distance y < w + ε}` extending `ε` units across
+both the start edge `{distance = 0}` and the inner core edge `{distance = w}`. -/
+def CylinderRegion.extCollarStrip (r : CylinderRegion) (w ε : ℝ) : Set PlaneCoord :=
+  {y | -ε < r.distance y ∧ r.distance y < w + ε}
+
+/-- The longitudinal level circle `{y | r.distance y = c}` (universal cover of `S¹ × {c}`). -/
+def CylinderRegion.levelSet (r : CylinderRegion) (c : ℝ) : Set PlaneCoord :=
+  {y | r.distance y = c}
+
+theorem CylinderRegion.isOpen_collarStrip (r : CylinderRegion) (w : ℝ) :
+    IsOpen (r.collarStrip w) :=
+  (isOpen_lt continuous_const r.continuous_distance).inter
+    (isOpen_lt r.continuous_distance continuous_const)
+
+theorem CylinderRegion.isOpen_extCollarStrip (r : CylinderRegion) (w ε : ℝ) :
+    IsOpen (r.extCollarStrip w ε) :=
+  (isOpen_lt continuous_const r.continuous_distance).inter
+    (isOpen_lt r.continuous_distance continuous_const)
+
+theorem CylinderRegion.collarStrip_subset_strip (dir : EndDirection) (N w : ℝ) :
+    (dir.region N).collarStrip w ⊆ (dir.region N).strip := by
+  intro y hy
+  cases dir <;> simpa [EndDirection.region, CylinderRegion.strip, CylinderRegion.distance,
+    sub_pos] using hy.1
+
+theorem CylinderRegion.collarStrip_subset_extCollarStrip (r : CylinderRegion) {w ε : ℝ}
+    (hε : 0 < ε) : r.collarStrip w ⊆ r.extCollarStrip w ε := by
+  intro y hy
+  exact ⟨by linarith [hy.1], by linarith [hy.2]⟩
 
 section EndSobolev
 
@@ -301,9 +363,10 @@ section Geometry
 variable (ι : Type) [Fintype ι] [DecidableEq ι]
 
 /-- One half-infinite end of the surface: glued to the core chart `chartIdx` along the collar
-`collar` of the strip by the smooth embedding `change`, with the frame changes `srcFrame` of the
-source bundle and `tgtFrame` of the target bundle; with the operator `op` in the cylinder
-coordinates, its limit `limit` and its spectral data. -/
+`collar` of the strip by the smooth coordinate map `change`, with excised inner closed disc
+`excised ⊆ (S.chart chartIdx).target` removed from the compactification `Surf`, frame changes
+`srcFrame` of the source bundle and `tgtFrame` of the target bundle, the operator `op` in the
+cylinder coordinates, its limit `limit` and its spectral data. -/
 structure CylindricalEnd {Surf A : Type} (S : ChartSystem Surf A) : Type 1 where
   direction : EndDirection
   start : ℝ
@@ -311,6 +374,9 @@ structure CylindricalEnd {Surf A : Type} (S : ChartSystem Surf A) : Type 1 where
   collar : Set PlaneCoord
   isOpen_collar : IsOpen collar
   collar_sub : collar ⊆ (direction.region start).strip
+  excised : Set PlaneCoord
+  isCompact_excised : IsCompact excised
+  excised_sub : excised ⊆ (S.chart chartIdx).target
   change : PlaneCoord → PlaneCoord
   change_mem : ∀ y ∈ collar, change y ∈ (S.chart chartIdx).target
   contDiffOn_change : ContDiffOn ℝ S.regularity change collar
@@ -324,11 +390,13 @@ structure CylindricalEnd {Surf A : Type} (S : ChartSystem Surf A) : Type 1 where
   limit : EndLimit ι
   spectral : EndSpectralData ι
 
-/-- The **geometric input** of the analysis: a compact part given by the finite chart system `S`
-(relatively compact cores), the smooth bundle of sources (`src`, frames in the charts) and the
-bundle of targets (`tgt`, `Ω^{0,1} ⊗ V`, same real rank), the operator `op a` in the core chart
-`a`, and finitely many ends (the type `E` may be empty: compact case; all ends of one kind:
-only bubble or only main ends). -/
+/-- The **geometric input** of the analysis: a compact disc compactification given by the finite
+chart system `S` (relatively compact cores), the smooth bundle of sources (`src`, frames in the
+charts) and the bundle of targets (`tgt`, `Ω^{0,1} ⊗ V`, same real rank), the operator `op a` in
+the core chart `a`, and finitely many ends (the type `E` may be empty: compact case; all ends of
+one kind: only bubble or only main ends).  Excising the inner closed disc `(endData e).excised`
+of every end from `Surf` and gluing along the collars yields the punctured surface on which the
+weighted analysis takes place. -/
 structure CylindricalEllipticData : Type 1 where
   Surf : Type
   (A : Type)
@@ -357,23 +425,87 @@ def CylindricalEnd.extStrip {Surf A : Type} {S : ChartSystem Surf A} (e : Cylind
     Set PlaneCoord :=
   (e.direction.region (e.direction.extend e.start)).strip
 
+/-- The filled disc `e.excised ∪ e.change '' e.collar` in the chart `e.chartIdx`: the excised
+inner closed disc together with its surrounding collar annulus. -/
+def CylindricalEnd.filledDisc {Surf A : Type} {S : ChartSystem Surf A} (e : CylindricalEnd ι S) :
+    Set PlaneCoord :=
+  e.excised ∪ e.change '' e.collar
+
+/-- The excised inner closed disc of end `e`, viewed as a subset of `Surf`. -/
+def CylindricalEnd.excisedSurf {Surf A : Type} {S : ChartSystem Surf A} (e : CylindricalEnd ι S) :
+    Set Surf :=
+  (S.chart e.chartIdx).symm '' e.excised
+
+/-- The filled disc of end `e`, viewed as a subset of `Surf`. -/
+def CylindricalEnd.filledDiscSurf {Surf A : Type} {S : ChartSystem Surf A}
+    (e : CylindricalEnd ι S) : Set Surf :=
+  (S.chart e.chartIdx).symm '' e.filledDisc
+
+/-- The union of all excised inner closed discs on `D.Surf`. -/
+def CylindricalEllipticData.excisedSurf (D : CylindricalEllipticData ι) : Set D.Surf :=
+  ⋃ e : D.E, (D.endData e).excisedSurf
+
+/-- The true punctured surface core `Σ_core = D.Surf \ ⋃ e, K_e`, obtained by removing the
+excised inner closed disc of every cylindrical end from the compactification `D.Surf`. -/
+def CylindricalEllipticData.coreSurf (D : CylindricalEllipticData ι) : Set D.Surf :=
+  (D.excisedSurf)ᶜ
+
+/-- The punctured chart target in chart `a`: coordinates in `(D.S.chart a).target` of points in
+`D.coreSurf`. -/
+def CylindricalEllipticData.puncturedTarget (D : CylindricalEllipticData ι) (a : D.A) :
+    Set PlaneCoord :=
+  {y ∈ (D.S.chart a).target | (D.S.chart a).symm y ∉ D.excisedSurf}
+
+/-- The punctured chart core in chart `a`: coordinates in `D.S.core a` of points in
+`D.coreSurf`. -/
+def CylindricalEllipticData.puncturedCore (D : CylindricalEllipticData ι) (a : D.A) :
+    Set PlaneCoord :=
+  {y ∈ D.S.core a | (D.S.chart a).symm y ∉ D.excisedSurf}
+
+/-- The punctured chart overlap from chart `a` to chart `b`: coordinates in `D.S.overlap a b` of
+points in `D.coreSurf`. -/
+def CylindricalEllipticData.puncturedOverlap (D : CylindricalEllipticData ι) (a b : D.A) :
+    Set PlaneCoord :=
+  {y ∈ D.S.overlap a b | (D.S.chart a).symm y ∉ D.excisedSurf}
+
+/-- Compatibility of local expressions of a section of `T` on the punctured overlaps
+`D.puncturedOverlap a b` (the true punctured surface core `D.coreSurf`). -/
+def CylindricalEllipticData.IsPuncturedCompatible (D : CylindricalEllipticData ι)
+    (T : BundleCocycle D.S ι) (s : SectionFamily D.A ι) : Prop :=
+  ∀ a b, ∀ᵐ y ∂(volume.restrict (D.puncturedOverlap a b)),
+    s b (D.S.chart b ((D.S.chart a).symm y)) =
+      Matrix.mulVec (T.trans a b ((D.S.chart a).symm y)) (s a y)
+
+/-- A `W^{k,p}` section of the bundle `T` on the punctured surface core `D.coreSurf`: compatible on
+punctured chart overlaps and `W^{k,p}` on every punctured chart core `D.puncturedCore a`. -/
+def CylindricalEllipticData.IsPuncturedSobolevSection (D : CylindricalEllipticData ι)
+    (T : BundleCocycle D.S ι) (k : ℕ) (p : ℝ≥0∞) (s : SectionFamily D.A ι) : Prop :=
+  D.IsPuncturedCompatible T s ∧ ∀ a, IsChartSobolevVec (D.puncturedCore a) k p (s a)
+
+/-- The `W^{k,p}` norm on the punctured surface core `D.coreSurf`: the sum of the chart norms over
+the punctured cores `D.puncturedCore a`.  When `D.E` is empty, this coincides with
+`sobolevNorm D.S k p s`. -/
+def CylindricalEllipticData.puncturedSobolevNorm (D : CylindricalEllipticData ι)
+    (k : ℕ) (p : ℝ≥0∞) (s : SectionFamily D.A ι) : ℝ :=
+  ∑ a : D.A, chartSobolevNormVec (D.puncturedCore a) k p (s a)
+
 /-- The exponent of the weight on the end. -/
 def CylindricalEllipticData.endWeight (D : CylindricalEllipticData ι) (δb δm : ℝ) (e : D.E) : ℝ :=
   (D.endData e).spectral.weight δb δm
 
-/-- The operator is a *global* operator: it takes smooth compatible sections of `src` to
-compatible sections of `tgt`. -/
+/-- The operator is a *global* operator on the punctured core: it takes smooth compatible sections
+of `src` on `D.puncturedTarget` to compatible sections of `tgt` on `D.puncturedOverlap`. -/
 def CylindricalEllipticData.OperatorIsNatural (D : CylindricalEllipticData ι) : Prop :=
-  ∀ s : SectionFamily D.A ι, IsCompatibleFamily D.S D.src s →
-    (∀ a (m : ℕ), ContDiffOn ℝ m (s a) (D.S.chart a).target) →
-    IsCompatibleFamily D.S D.tgt (fun a => (D.op a).applySmooth (s a))
+  ∀ s : SectionFamily D.A ι, D.IsPuncturedCompatible D.src s →
+    (∀ a (m : ℕ), ContDiffOn ℝ m (s a) (D.puncturedTarget a)) →
+    D.IsPuncturedCompatible D.tgt (fun a => (D.op a).applySmooth (s a))
 
 /-- The operators of the ends agree with the operator of the core chart on the collars: if a smooth
-`sc` in the core chart and a smooth `se` on the strip correspond on the collar, then the images
-correspond with the frame change of the target. -/
+`sc` on the punctured core chart target and a smooth `se` on the strip correspond on the collar,
+then the images correspond with the frame change of the target. -/
 def CylindricalEllipticData.EndOperatorsGlue (D : CylindricalEllipticData ι) : Prop :=
   ∀ (e : D.E) (sc se : PlaneCoord → ι → ℝ),
-    (∀ m : ℕ, ContDiffOn ℝ m sc (D.S.chart (D.endData e).chartIdx).target) →
+    (∀ m : ℕ, ContDiffOn ℝ m sc (D.puncturedTarget (D.endData e).chartIdx)) →
     (∀ m : ℕ, ContDiffOn ℝ m se (D.endData e).region.strip) →
     (∀ y ∈ (D.endData e).collar,
       sc ((D.endData e).change y) = ((D.endData e).srcFrame y).mulVec (se y)) →
@@ -381,9 +513,47 @@ def CylindricalEllipticData.EndOperatorsGlue (D : CylindricalEllipticData ι) : 
       (D.op (D.endData e).chartIdx).applySmooth sc ((D.endData e).change y) =
         ((D.endData e).tgtFrame y).mulVec ((D.endData e).op.applySmooth se y)
 
+/-- **Punctured-core collar gluing contract** for one cylindrical end (Pardon B.5.2 pp. 145–146,
+C.4, Lockhart–McOwen [LM85]):
+
+There exist collar width `w > 0` and extension margin `0 < ε ≤ 1` such that:
+* `e.collar` is the full open period-one strip `0 < distance < w` (never empty, never a partial
+  angular slice, invariant under `y ↦ y + planeDir 0`);
+* on the enlarged open strip `extCollar = {-ε < distance < w + ε}` (contained in `e.extStrip`),
+  `e.change` maps into `(S.chart e.chartIdx).target`, is `C^∞`, has bijective differential
+  everywhere, and identifies two points if and only if they differ by an integer period
+  `m • planeDir 0` (so it descends to a smooth diffeomorphism from the period-one quotient
+  `S¹ × (-ε, w + ε)` onto an open annulus in `(S.chart e.chartIdx).target`, with smooth inverse and
+  uniformly bounded derivatives on the closed collar);
+* `e.srcFrame` and `e.tgtFrame` are `C^∞`, `1`-periodic in `y 0`, and invertible on `extCollar`;
+* `e.change` separates the excised inner disc from the punctured core with the right orientation:
+  `e.change y ∈ e.excised ↔ w ≤ e.region.distance y` on `extCollar`, and
+  `frontier e.excised ⊆ e.change '' e.region.levelSet w` (so the core edge `frontier e.excised` is
+  completely covered by the interior of the end strip, leaving no uncovered boundary and no extra
+  branch). -/
+def CylindricalEnd.ValidCollarGluing {Surf A : Type} {S : ChartSystem Surf A}
+    (e : CylindricalEnd ι S) : Prop :=
+  ∃ w ε : ℝ, 0 < w ∧ 0 < ε ∧ ε ≤ 1 ∧
+    let extCollar := e.region.extCollarStrip w ε
+    e.collar = e.region.collarStrip w ∧
+    (∀ y ∈ extCollar, e.change y ∈ (S.chart e.chartIdx).target) ∧
+    (∀ m : ℕ, ContDiffOn ℝ m e.change extCollar) ∧
+    (∀ y ∈ extCollar, Function.Bijective (fderiv ℝ e.change y)) ∧
+    (∀ y₁ ∈ extCollar, ∀ y₂ ∈ extCollar,
+      e.change y₁ = e.change y₂ ↔ ∃ m : ℤ, y₁ = y₂ + (m : ℝ) • planeDir 0) ∧
+    (∀ m : ℕ, ContDiffOn ℝ m (fun y => fun i j => e.srcFrame y i j) extCollar) ∧
+    (∀ m : ℕ, ContDiffOn ℝ m (fun y => fun i j => e.tgtFrame y i j) extCollar) ∧
+    (∀ y ∈ extCollar, IsUnit (e.srcFrame y)) ∧
+    (∀ y ∈ extCollar, IsUnit (e.tgtFrame y)) ∧
+    (∀ y ∈ extCollar, e.srcFrame (y + planeDir 0) = e.srcFrame y) ∧
+    (∀ y ∈ extCollar, e.tgtFrame (y + planeDir 0) = e.tgtFrame y) ∧
+    (∀ y ∈ extCollar, e.change y ∈ e.excised ↔ w ≤ e.region.distance y) ∧
+    frontier e.excised ⊆ e.change '' e.region.levelSet w
+
 /-- The conditions on one end. -/
 structure CylindricalEnd.Admissible {Surf A : Type} {S : ChartSystem Surf A}
     (e : CylindricalEnd ι S) (k : ℕ) (δb : ℝ) : Prop where
+  collar_gluing : e.ValidCollarGluing
   elliptic : e.op.SmoothEllipticOn e.extStrip
   periodic_A : ∀ y ∈ e.region.strip, ∀ d, e.op.A (y + planeDir 0) d = e.op.A y d
   periodic_B : ∀ y ∈ e.region.strip, e.op.B (y + planeDir 0) = e.op.B y
@@ -398,10 +568,17 @@ structure CylindricalEnd.Admissible {Surf A : Type} {S : ChartSystem Surf A}
 structure CylindricalEllipticData.Admissible (D : CylindricalEllipticData ι) (k : ℕ)
     (δb δm : ℝ) : Prop where
   order : IsStandingOrder k
+  openOverlaps : D.S.HasOpenOverlaps
+  smoothAtlas : D.S.IsSmoothAtlas
+  separatedAtlas : D.S.IsSeparatedAtlas
+  smoothSrc : D.src.IsSmooth
+  smoothTgt : D.tgt.IsSmooth
   core_elliptic : ∀ a, (D.op a).SmoothEllipticOn (D.S.chart a).target
   natural : D.OperatorIsNatural
   glue_natural : D.EndOperatorsGlue
   ends : ∀ e, (D.endData e).Admissible k δb
+  ends_disjoint : Pairwise fun e₁ e₂ =>
+    Disjoint (D.endData e₁).filledDiscSurf (D.endData e₂).filledDiscSurf
   weights : AdmissibleEndWeights
     (I := {e : D.E // (D.endData e).spectral.isMain})
     (fun e => (D.endData e.1).spectral.gap) δb δm
@@ -429,11 +606,12 @@ variable (k : ℕ) (δb δm : ℝ)
 def srcEndExpr (s : SrcTuple D) (e : D.E) (y : PlaneCoord) : ι → ℝ :=
   s.2.1 e + Real.exp (-(D.endWeight δb δm e) * (D.endData e).region.distance y) • s.2.2 e y
 
-/-- The weighted source `W^{k,2,δ}`: the core expressions are a `W^{k,2}` section; the constants
-vanish on main ends (**no free mode**); the remainders lie in `W^{k,2}` of the ends; and the
-expression on every end agrees with the core chart on the collar. -/
+/-- The weighted source `W^{k,2,δ}` on the glued punctured surface: the core expressions are a
+`W^{k,2}` section on the punctured core `D.coreSurf`; the constants vanish on main ends (**no free
+mode**); the remainders lie in `W^{k,2}` of the ends; and the expression on every end agrees with
+the punctured core chart on the collar annulus. -/
 def srcSections : Set (SrcTuple D) :=
-  {s | IsSobolevSection D.S D.src k 2 s.1 ∧
+  {s | D.IsPuncturedSobolevSection D.src k 2 s.1 ∧
     (∀ e, (D.endData e).spectral.isMain → s.2.1 e = 0) ∧
     (∀ e, IsEndSobolevVec (D.endData e).region k (s.2.2 e)) ∧
     ∀ e, ∀ᵐ y ∂(volume.restrict (D.endData e).collar),
@@ -445,31 +623,34 @@ target has no free mode, also on bubble ends). -/
 def tgtWeighted (η : TgtTuple D) (e : D.E) (y : PlaneCoord) : ι → ℝ :=
   Real.exp (D.endWeight δb δm e * (D.endData e).region.distance y) • η.2 e y
 
-/-- The weighted target `W^{k-1,2,δ}` of `(0,1)`-forms with values in the bundle. -/
+/-- The weighted target `W^{k-1,2,δ}` of `(0,1)`-forms with values in the bundle on the glued
+punctured surface. -/
 def tgtSections : Set (TgtTuple D) :=
-  {η | IsSobolevSection D.S D.tgt (k - 1) 2 η.1 ∧
+  {η | D.IsPuncturedSobolevSection D.tgt (k - 1) 2 η.1 ∧
     (∀ e, IsEndSobolevVec (D.endData e).region (k - 1) (tgtWeighted D δb δm η e)) ∧
     ∀ e, ∀ᵐ y ∂(volume.restrict (D.endData e).collar),
       η.1 (D.endData e).chartIdx ((D.endData e).change y) =
         ((D.endData e).tgtFrame y).mulVec (η.2 e y)}
 
-/-- The norm of the source: the norm of the core `W^{k,2}`, plus for every end the absolute values
-of the constants (a norm of the finite dimensional space, commensurable with the Euclidean one)
-and the `W^{k,2}` norm of the remainder (Pardon (B.4.3): `|ξ(n)|²` and the integral of
-`|ξ - ξ(n)|² + ∑|D^jξ|²` times `e^{2δs}`). -/
+/-- The norm of the source: the norm of the punctured core `W^{k,2}`, plus for every end the
+absolute values of the constants (a norm of the finite dimensional space, commensurable with the
+Euclidean one) and the `W^{k,2}` norm of the remainder (Pardon (B.4.3): `|ξ(n)|²` and the integral
+of `|ξ - ξ(n)|² + ∑|D^jξ|²` times `e^{2δs}`). -/
 def srcNorm (s : SrcTuple D) : ℝ :=
-  sobolevNorm D.S k 2 s.1 +
+  D.puncturedSobolevNorm k 2 s.1 +
     ∑ e, ((∑ i, |s.2.1 e i|) + endSobolevNormVec (D.endData e).region k (s.2.2 e))
 
-/-- The norm of the target ((B.4.6): the integral of `∑_{j ≤ k-1} |D^j η|² e^{2δs}`). -/
+/-- The norm of the target ((B.4.6): the punctured core norm plus the integral of
+`∑_{j ≤ k-1} |D^j η|² e^{2δs}` over each end). -/
 def tgtNorm (η : TgtTuple D) : ℝ :=
-  sobolevNorm D.S (k - 1) 2 η.1 +
+  D.puncturedSobolevNorm (k - 1) 2 η.1 +
     ∑ e, endSobolevNormVec (D.endData e).region (k - 1) (tgtWeighted D δb δm η e)
 
-/-- `η` is the image of `s` under the operator, in the sense of distributions in every chart and
-on every end (the weak equations of `ChartFirstOrder.WeakEquation`): `D s = η`. -/
+/-- `η` is the image of `s` under the operator, in the sense of distributions on every punctured
+core chart target and on every end strip (the weak equations of `ChartFirstOrder.WeakEquation`):
+`D s = η` on the glued punctured surface. -/
 def IsWeakImage (s : SrcTuple D) (η : TgtTuple D) : Prop :=
-  (∀ a, (D.op a).WeakEquation (D.S.chart a).target (s.1 a) (η.1 a)) ∧
+  (∀ a, (D.op a).WeakEquation (D.puncturedTarget a) (s.1 a) (η.1 a)) ∧
     ∀ e, (D.endData e).op.WeakEquation (D.endData e).region.strip
       (srcEndExpr D δb δm s e) (η.2 e)
 
@@ -519,11 +700,12 @@ structure CylindricalFredholmRealization {ι : Type} [Fintype ι] [DecidableEq �
 for every geometric input with finitely many half-infinite cylindrical ends (compact case,
 only bubble ends, only main ends and mixed cases included), every order `k ≥ 6` and weights
 `0 < δ_b < 1`, `0 < δ_m < 1`, `δ_m <` the gap of every orbit, satisfying the conditions of
-`CylindricalEllipticData.Admissible` (smooth elliptic operators, convergence of the coefficients to
-the translation invariant limit, integer spectrum on bubble ends, non-degenerate orbits with
-compatible `J` and gap on main ends), the weighted spaces are Banach spaces and the operator is a
-bounded Fredholm operator between them.  This does **not** follow from the gap of the asymptotic
-operator alone. -/
+`CylindricalEllipticData.Admissible` (smooth separated compactification, smooth bundles, full
+period-one collar gluing around pairwise disjoint excised discs, smooth elliptic operators,
+convergence of the coefficients to the translation invariant limit, integer spectrum on bubble
+ends, non-degenerate orbits with compatible `J` and gap on main ends), the weighted spaces are
+Banach spaces and the operator is a bounded Fredholm operator between them.  This does **not**
+follow from the gap of the asymptotic operator alone. -/
 def CylindricalEllipticAnalysis : Prop :=
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (D : CylindricalEllipticData ι) (k : ℕ) (δb δm : ℝ),
     D.Admissible k δb δm → Nonempty (CylindricalFredholmRealization D k δb δm)

@@ -122,6 +122,7 @@ import ImplicitAtlas.Impl.Full.DR.RelativePairing.Fiber
 import ImplicitAtlas.Impl.Full.DR.RelativePairing.Restriction
 import ImplicitAtlas.Impl.Full.DR.RelativePairing.Triangle
 import ImplicitAtlas.Impl.Full.EL.CylindricalElliptic.Conjugation
+import ImplicitAtlas.Impl.Full.EL.CylindricalElliptic.PuncturedCoreRegression
 import ImplicitAtlas.Impl.Full.EL.CylindricalElliptic.Spectrum
 import ImplicitAtlas.Impl.Full.EL.CylindricalElliptic.Witnesses
 import ImplicitAtlas.Impl.Full.EL.EllipticFredholm.RowComparison

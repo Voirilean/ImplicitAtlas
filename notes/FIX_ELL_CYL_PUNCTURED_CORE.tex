@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Maintenance Card \texttt{FIX\_ELL\_CYL\_PUNCTURED\_CORE}:\\
+Punctured-Core and Full Period-One Collar Gluing Geometry for \texttt{CylindricalElliptic}}
+\author{Voirilean Maintenance Record}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Literature Alignment}
+This maintenance card repairs the geometric specification of weighted elliptic analysis on a
+two-dimensional surface with finitely many cylindrical ends in
+\texttt{src/ImplicitAtlas/Specs/Full/EL/CylindricalElliptic.lean} and explicitly updates the
+locked target \texttt{src/Targets/PR\_ANALYSIS\_EL2-ELL-CYL.lean}, aligned with:
+\begin{itemize}
+  \item J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+    pseudo-holomorphic curves}, arXiv:1309.2370v6: Appendix B.4 (pp.~142--143, (B.4.2)--(B.4.7)),
+    Lemma B.5.2 (pp.~145--146, top row of (B.5.7)--(B.5.8)), Section C.1.6 (pp.~169--170),
+    Section C.4 (pp.~172--174, (C.4.1)--(C.4.6)), and Section C.11.1 (pp.~188--189).
+  \item R.~B.~Lockhart and R.~C.~McOwen, \emph{Elliptic differential operators on noncompact
+    manifolds}, Ann.\ Scuola Norm.\ Sup.\ Pisa Cl.\ Sci.~(4) \textbf{12} (1985), 409--447
+    ([LM85]).
+\end{itemize}
+
+\section{Root Cause of the Previous Refutations}
+Two independent \texttt{INVALID\_STATEMENT} reports (\texttt{42e6d544\dots},
+\texttt{443338b9\dots}) refuted the previous statement of \texttt{CylindricalEllipticAnalysis}:
+\begin{enumerate}
+  \item \textbf{Detached half-cylinder (empty collar)}: \texttt{CylindricalEnd} only required
+    \texttt{isOpen\_collar} and \texttt{collar\_sub}, permitting \texttt{collar = \ensuremath{\emptyset}}.
+    On a detached rank-$2$ bubble end ($k=6$, $\delta_b = \delta_m = 1/2$, constant Cauchy--Riemann
+    operator $\tfrac{1}{2}(\partial_s + (2\pi)^{-1} J \partial_t)$), the decaying modes
+    $u_n(s,t) = e^{-ns}(\cos 2\pi nt, -\sin 2\pi nt)$ ($n \ge 1$) lie in the kernel of every
+    realization, giving $\dim \ker \mathrm{op} = \infty$ and contradicting
+    \texttt{fredholmCondition}.
+  \item \textbf{Extra branch from an unexcised closed core}: merely requiring a nonempty collar
+    annulus is still insufficient if the core Sobolev spaces, norms, compatibility relations, and
+    weak equations remain over the unpunctured closed surface $\bar{\Sigma}$ (including the disc
+    behind the collar). Gluing a half-cylinder onto a closed surface without removing an inner
+    disc creates an extra branch and imposes infinitely many boundary-matching constraints.
+\end{enumerate}
+
+\section{Repaired Geometric Contract (\texttt{CylindricalElliptic.lean})}
+Following Pardon B.5.2, C.4, and [LM85], the compact finite chart system \texttt{D.S} models the
+compact disc compactification $\bar{\Sigma}$ of finitely many punctures, and the physical surface
+is the single smooth manifold without boundary
+\[
+  \Sigma \;=\; \Bigl(\bar{\Sigma} \setminus \bigcup_{e \in E} K_e\Bigr)
+  \;\cup_{\mathrm{collars}}\; \bigcup_{e \in E} \bigl((0,\infty) \times S^1\bigr).
+\]
+Specifically:
+\begin{itemize}
+  \item \textbf{Collar strips}: added \texttt{CylinderRegion.collarStrip},
+    \texttt{CylinderRegion.extCollarStrip}, and \texttt{CylinderRegion.levelSet} (plus continuity
+    and angular periodicity lemmas for \texttt{CylinderRegion.distance}).
+  \item \textbf{Excised inner closed discs and punctured core regions}: extended
+    \texttt{CylindricalEnd} with \texttt{excised : Set PlaneCoord},
+    \texttt{isCompact\_excised}, and \texttt{excised\_sub}; defined
+    \texttt{filledDisc}, \texttt{excisedSurf}, \texttt{filledDiscSurf},
+    \texttt{CylindricalEllipticData.excisedSurf}, \texttt{coreSurf},
+    \texttt{puncturedTarget}, \texttt{puncturedCore}, and \texttt{puncturedOverlap}.
+  \item \textbf{Punctured Sobolev spaces, norms, and weak equations}: defined
+    \texttt{IsPuncturedCompatible}, \texttt{IsPuncturedSobolevSection}, and
+    \texttt{puncturedSobolevNorm}; updated \texttt{OperatorIsNatural},
+    \texttt{EndOperatorsGlue}, \texttt{srcSections}, \texttt{tgtSections}, \texttt{srcNorm},
+    \texttt{tgtNorm}, and \texttt{IsWeakImage} to operate on the punctured core glued along the
+    collars to the ends. When $E$ is empty, all punctured definitions reduce identically to the
+    unpunctured compact surface definitions.
+  \item \textbf{Full period-one collar gluing contract (\texttt{ValidCollarGluing})}:
+    for each end $e$, there exist $w > 0$ and $0 < \varepsilon \le 1$ such that:
+    (i) \texttt{e.collar = e.region.collarStrip w} is the full period-one open strip
+    $\{0 < \mathrm{dist} < w\}$;
+    (ii) on the enlarged strip $\mathrm{extCollar} = \{-\varepsilon < \mathrm{dist} < w + \varepsilon\}$,
+    \texttt{e.change} is $C^\infty$, maps into \texttt{(S.chart e.chartIdx).target}, has bijective
+    differential everywhere, and satisfies
+    $e.\mathrm{change}\,y_1 = e.\mathrm{change}\,y_2 \iff \exists m \in \mathbb{Z},\; y_1 = y_2 + m e_0$
+    (true period-one quotient diffeomorphism onto an open annulus);
+    (iii) \texttt{e.srcFrame} and \texttt{e.tgtFrame} are $C^\infty$, $1$-periodic, and invertible
+    on $\mathrm{extCollar}$;
+    (iv) $e.\mathrm{change}\,y \in e.\mathrm{excised} \iff w \le e.\mathrm{region.distance}\,y$ on
+    $\mathrm{extCollar}$, and $\partial(e.\mathrm{excised}) \subseteq e.\mathrm{change}''\{\mathrm{dist}=w\}$
+    (core edge completely covered by the interior of the end strip; by Jordan--Schoenflies
+    \texttt{e.excised} is a closed topological disc surrounded by the collar annulus).
+  \item \textbf{Global atlas and disjointness hypotheses (\texttt{CylindricalEllipticData.Admissible})}:
+    added \texttt{openOverlaps}, \texttt{smoothAtlas}, \texttt{separatedAtlas},
+    \texttt{smoothSrc}, \texttt{smoothTgt}, per-end \texttt{collar\_gluing}, and pairwise
+    disjointness \texttt{ends\_disjoint} of \texttt{filledDiscSurf}.
+  \item \textbf{Preserved conclusion (\texttt{PR\_ANALYSIS\_EL2-ELL-CYL.lean})}:
+    \texttt{CylindricalFredholmRealization} is completely unweakened, retaining complete Banach
+    spaces \texttt{Xs}, \texttt{Xt}, strict \texttt{norm\_rep} in \texttt{IsClassRealization},
+    bounded \texttt{op : Xs \ensuremath{\to}L[\ensuremath{\mathbb{R}}] Xt}, weak realization
+    \texttt{realizes}, and \texttt{fredholmCondition op}. All existing mainline consumers
+    (\texttt{Witnesses}, \texttt{Spectrum}, \texttt{Conjugation}, \texttt{WeightedInclusion},
+    \texttt{LinearizedPerturbation}, \texttt{EllipticFredholm}, \texttt{FloerSectionModels},
+    \texttt{FloerDerivative}) remain intact.
+\end{itemize}
+
+\section{Regression Suite (\texttt{PuncturedCoreRegression.lean})}
+\texttt{src/ImplicitAtlas/Impl/Full/EL/CylindricalElliptic/PuncturedCoreRegression.lean} provides:
+\begin{itemize}
+  \item \textbf{Structural lemmas}: \texttt{ValidCollarGluing.nonempty\_collar},
+    \texttt{nonempty\_excised}, \texttt{disjoint\_excised\_collar},
+    \texttt{change\_collar\_mem\_puncturedTarget}, openness of \texttt{puncturedTarget},
+    \texttt{puncturedCore}, and \texttt{puncturedOverlap} via \texttt{separatedAtlas} and
+    compactness of \texttt{excised}, \texttt{puncturedCore\_cover}, and exact endless reduction.
+  \item \textbf{Negative regressions}: \texttt{not\_admissible\_of\_empty\_collar} (excluding
+    \texttt{42e6d544\dots}/\texttt{443338b9\dots}), \texttt{not\_admissible\_of\_empty\_excised},
+    \texttt{not\_admissible\_of\_collar\_meets\_excised},
+    \texttt{not\_admissible\_of\_overlapping\_ends}, and
+    \texttt{not\_validCollarGluing\_of\_const\_change}.
+  \item \textbf{Positive regressions}: concrete $2$-torus $T^2 = (\mathbb{R}/\mathbb{Z})^2$ models
+    with $k=6$, $\delta_b = \delta_m = 1/2$, proving full \texttt{Admissible} for:
+    (1) endless compact \texttt{torusEndlessData} ($E = \mathrm{Empty}$),
+    (2) $1$-punctured \texttt{puncturedTorusData} ($E = \mathrm{Unit}$, one full period-one
+    holomorphic bubble end), and
+    (3) $2$-punctured \texttt{twoEndPuncturedTorusData} ($E = \mathrm{Bool}$, two pairwise
+    disjoint bubble ends at $(0,0)$ and $(1/2,1/2)$), using the mainline
+    \texttt{angularModes} theorem for the bubble spectrum.
+\end{itemize}
+
+\end{document}
