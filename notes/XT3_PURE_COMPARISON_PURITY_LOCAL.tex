@@ -1,0 +1,32 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_PURE\_COMPARISON\_PURITY\_LOCAL：形变空间的局部图与支集上的乘积图}
+
+记 $\mathcal A$ 为 atlas，$I\subseteq J$，形变空间的点为 $p=(x,t,y)$，其中
+$y\in U_J$ 正则，$t\ge 0$ 仅在 $I$ 上非零，并且 $y$ 在 $P=\{a:t_a>0\}$ 层级有脚点。
+
+\subsection*{层级 $Q$ 图}
+取 $Q\subseteq I$ 与脚点 $y_0$。图的坐标是
+$(z-z_0,\,u_{\notin Q},\,t)$：$z\in\mathbb R^m$（$m=d+\sum_{a\in Q}\dim a$）是
+$Q$ 层级的切向坐标，$u_a$（$a\notin Q$）是法向的标量化坐标，$y$ 的模型值为
+$(z_0+z,\,(t_a u_a)_{a\in J\setminus Q})$，再用 atlas 的部分同胚 $e^{-1}$ 得到 $y$。
+开集条件是 $t_a>0$（$a\in Q$）、模型值落在 $e$ 的像内且 $e^{-1}$ 落在开邻域
+$N$ 内；$N$ 选得使其中落在 $Q'$ 零层（$Q\subseteq Q'\subseteq I$）的点都在 $Q'$ 层级提升。
+参数约束为 $t\ge0$、$t|_{I^c}=0$、$t_a>0$（$a\in Q$）。这给出
+$\{y\in N,\ t_a>0\ (a\in Q)\}$ 与图坐标子集之间的同胚。
+
+\subsection*{半空间局部模型}
+在任意点 $p$ 处取 $Q=P$。法向空间的维数是 $d+\sum_{a}\dim a$（与 $Q$ 无关，由
+$\dim$ 之和的分解得到），于是整体模型空间是 $\mathbb R^{n}$，$n=(d+\sum_a\dim a)+|I|$；
+边界指标 $\beta$ 是 $I\setminus P$ 对应的坐标（这些 $t_a$ 可取 $0$）。
+
+\subsection*{支集上的乘积图}
+对 $x$ 在 $I$、$J$ 层级都有正则脚点的情形，支集由 $x$ 唯一决定 $y_x$。
+在 $(y_x,t)$ 附近取同一个开集 $W$，对每个满足 $x$ 有 $Q$ 层级脚点的 $Q\subseteq I$
+给出图 $\mathbb R^{n}\times\mathbb R^{\iota}\supseteq O\cap\{\text{参数约束}\}$，其中第二分量就是 $t$，
+并且 $w$ 落在支集上当且仅当第一分量（切向与法向坐标）为零。
+
+Lean 声明：\verb|halfspace_chart|、\verb|support_chart|、\verb|proved|，位于
+\verb|ImplicitAtlas/Impl/Full/XP/Completion/PCPurityCharts/Basic.lean|。
+\end{document}
