@@ -1,0 +1,28 @@
+\section*{热核是近似恒等（Folland, Real Analysis, 定理 8.15(b)）}
+
+记 $G_t(y)=(4\pi t)^{-1/2}e^{-y^2/4t}$（\texttt{gaussK}）。设 $f\in L^1(\mathbb R)$ 在 $x$ 处连续，则
+$(f*G_t)(x)\to f(x)$（$t\downarrow 0$），即 \texttt{gaussK\_approx\_identity}。
+
+\textbf{证明.} 由 $\int G_t=1$，
+\[
+(f*G_t)(x)-f(x)=\int G_t(y)\,\bigl(f(x-y)-f(x)\bigr)\,dy .
+\]
+取 $\eta>0$ 使 $|y|<\eta$ 时 $|f(x-y)-f(x)|<\varepsilon/2$。当 $|y|\ge\eta$ 时有两个估计：
+\[
+G_t(y)\le M_t=(4\pi t)^{-1/2}e^{-\eta^2/4t},\qquad
+G_t(y)\le \sqrt2\,e^{-\eta^2/8t}\,G_{2t}(y)=T_t\,G_{2t}(y)
+\]
+（\texttt{gaussK\_le\_far}、\texttt{gaussK\_le\_double}）。因此对所有 $y$，
+\[
+G_t(y)|f(x-y)-f(x)|\le \tfrac{\varepsilon}{2}G_t(y)+M_t|f(x-y)|+|f(x)|\,T_t\,G_{2t}(y).
+\]
+积分得
+\[
+|(f*G_t)(x)-f(x)|\le \tfrac{\varepsilon}{2}+M_t\|f\|_1+|f(x)|\,T_t .
+\]
+用 $e^{-u}\le 1/u$（$u>0$）得 $M_t\le 4\sqrt t/(\sqrt{4\pi}\,\eta^2)$，$T_t\le 8\sqrt2\,t/\eta^2$。
+于是当 $t<1$ 时右端后两项不超过 $C\sqrt t$，其中
+$C=\dfrac{4\|f\|_1}{\sqrt{4\pi}\,\eta^2}+\dfrac{8\sqrt2\,|f(x)|}{\eta^2}+1$。
+取 $\delta=\min\bigl(1,(\varepsilon/4C)^2\bigr)$ 即可。$\qquad\square$
+
+与 Folland 8.15(b) 的差别只在尾部估计：这里直接用高斯核的两个显式界，不假设一般核的衰减条件。
