@@ -1,0 +1,128 @@
+% notes/PR_ANALYSIS_DM2-CHARTS-NODE-PROPER-NORMAL-EQUI.tex
+% 结点族纤维同构在光滑盘上的一致等度连续性（排除 bubbling）
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+
+\title{Uniform equicontinuity of fibre isomorphisms on the smooth disks\\
+  \large Voirilean card \texttt{PR\_ANALYSIS\_DM2-CHARTS-NODE-PROPER-NORMAL-EQUI}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Declarations}
+\begin{itemize}
+  \item Target (read-only): \texttt{src/Targets/PR\_ANALYSIS\_DM2-CHARTS-NODE-PROPER-NORMAL-EQUI.lean},
+    theorem \texttt{verify\_proper\_normal\_equi}.
+  \item Implementation (this card):\\
+    \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.IsomProper.Normal.Equicontinuity.uniform\_equicontinuity\_nodal}\\
+    in \texttt{.../Charts/Node/IsomProper/Normal/Equicontinuity/Basic.lean} (namespace \\
+    \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.IsomProper.Normal.Equicontinuity}).
+  \item Dependencies (all completed before assembly):
+    \begin{itemize}
+      \item EQUI-EXCL: \texttt{Equicontinuity.Exclusion.no\_injective\_entire\_curve} --- a stable marked curve
+        $(C;p_1,\dots,p_n)$ carries no holomorphic injective $h:\mathbb C\to\tilde C$ (normalisation) that avoids
+        branch points and meets the marked set in a subsingleton.
+      \item EQUI-ZALC: \texttt{Equicontinuity.Zalcman.zalcman\_reparametrization} --- Zalcman--Brody reparametrisation
+        for holomorphic disks $f_k:B_4\to M$ with values in a compact set.
+      \item EQUI-FIBLIM: \texttt{Equicontinuity.FibreLimit.fibre\_disk\_limit} --- limit of injective holomorphic disks
+        lying in fibres over $c_k\to b$: the limit $h$ is injective, lies over $b$ in the smooth locus, and every
+        marked point hit by $h$ is approximable by marked points in the fibres.
+      \item PROPER-COORD (via \texttt{IsomProper.Assembly.Basic}): \texttt{lift\_holomorphic} (lift a holomorphic map
+        into the smooth locus of a nodal curve to its normalisation) and \texttt{mem\_branch\_iff}.
+      \item \texttt{IsomProper.ThickAtlas.exists\_thick\_atlas}: the disk atlas $\Psi$ used in the statement.
+    \end{itemize}
+\end{itemize}
+
+\section{Literature alignment}
+\begin{itemize}
+  \item P.~Deligne, D.~Mumford, \emph{The irreducibility of the space of curves of given genus}, Publ.\ IHES 36 (1969),
+    \S1, Theorem (1.11): $\overline{\mathcal M}_{g,n}$ is a proper smooth Deligne--Mumford stack. The statement proved
+    here is the analytic content of properness for the local model of the atlas near a nodal curve: a family of
+    isomorphisms $e_k:C_{a_k}\to C_{c_k}$ between fibres converging to the same limit curve cannot bubble off, hence is
+    uniformly equicontinuous on the smooth disks after shrinking the radius.
+  \item E.~Arbarello, M.~Cornalba, P.~Griffiths, \emph{Geometry of Algebraic Curves II}, Ch.~XI (moduli of stable
+    curves as an orbifold; Kuranishi families and the local chart $\Psi$ used in the hypothesis).
+  \item W.~Brody, \emph{Hyperbolic and nonhyperbolic flows}, and J.~Zalcman's reparametrisation lemma: the classical
+    proof that a non-equicontinuous family of holomorphic maps into a compact complex manifold produces a
+    non-constant $\mathbb C\to M$; combined with A.~Hurwitz's theorem that a non-constant limit of injective
+    holomorphic maps is injective.
+  \item The card description fixes the route: reparametrisation $\to$ injective entire curve $h$ $\to$ $h$ avoids
+    nodes $\to$ lift to the normalisation $\to$ marked points separate $\to$ contradiction with stability
+    (EQUI-EXCL). The Lean proof below follows exactly this route and uses no stronger statement than the paper's.
+\end{itemize}
+
+\section{Statement and provenance of each quantifier}
+Write $\pi:\mathcal C\to B$ for the family $F$, $C_a=\pi^{-1}(a)$, $N_a$ its normalisation, $\nu_a:N_a\to C_a$.
+\[
+\begin{aligned}
+  &\forall g\,n:\texttt{stableRange}\;g\,n &&\text{type }(g,n),\ 2g-2+n>0\ (\text{DM69 \S1, Def.~1.1})\\
+  &\forall F:\texttt{CurveFamilyData}\;g\,n,\ \forall b\in F.B &&\text{family of stable }n\text{-marked curves}\\
+  &\forall V\subseteq F.B\text{ open},\ b\in V &&\text{base chart near }b\ (\text{ACG II Ch.~XI, Kuranishi chart})\\
+  &\forall m,\ \Psi:\texttt{Fin}\,m\to\mathbb C\to F.B\to F.T &&\text{disk atlas (ThickAtlas); }j\text{ indexes disks}\\
+  &\quad\text{continuous on }B_4\times V,\ \text{holomorphic in }w,\ \text{injective}, &&\\
+  &\quad \pi(\Psi_j(w,a))=a,\ \Psi_j(w,a)\in\text{smooth locus} &&\text{local isomorphisms }B_4\hookrightarrow C_a\\
+  &\forall a,c:\mathbb N\to F.B,\ a_k\in V,\ a_k\to b,\ c_k\to b &&\text{sequences of base points (sequential properness)}\\
+  &\forall e:\forall k,\ \texttt{Iso}(C_{a_k},C_{c_k}) &&\text{fibre isomorphisms (overlap of two charts)}\\
+  &\forall U:F.T\to\texttt{Set}\,F.T,\ U_z\text{ open},\ z\in U_z &&\text{arbitrary open neighbourhoods of each point over }b\\
+  &\exists r>0,\ \forall^\infty k,\ \forall j,\ \forall a_0\in\mathbb C,\ \|a_0\|\le2 &&\text{uniform radius on the }\texttt{ball}\,0\,4\\
+  &\exists z\in F.T,\ \pi(z)=b,\ \forall w\in B(a_0,r),\ \forall x\in C_{a_k}^{\rm sm}\ (\texttt{curve.C}),\\
+  &\quad \texttt{realise}\,a_k\,x=\Psi_j(w)(a_k)\Rightarrow \texttt{realise}\,c_k\,(e_k(x))\in U_z .
+\end{aligned}
+\]
+\begin{itemize}
+  \item The radii $4$ (disk domain) and $2$ (centre) are normalisation constants of the ThickAtlas card: for $r\le2$
+    every $B(a_0,r)$ is contained in $B_4$, so that $\Psi_j$ is defined and injective there.
+  \item ``$\forall^\infty k$'' (eventually in \texttt{atTop}) is the sequential form of ``for all $k$ sufficiently close to the
+    limit''; ``$\forall U$'' encodes that the images of the small disks are \emph{uniformly} close to a single point $z$
+    of the central fibre, which is the conclusion needed by the parent card PROPER-NORMAL (together with LIMIT) to
+    build the limit isomorphism.
+\end{itemize}
+
+\section{Lemma chain used in the assembly}
+\begin{description}
+  \item[Step 1 (compactness of the image)] By hypothesis $\pi(\Psi_j(w,a))=a$ and the base chart $e_0$ near $b$, the
+    images $c_k$ eventually lie in a compact neighbourhood $K=e_0^{-1}(\overline B(e_0(b),\delta/2))$ of $b$ inside
+    $V$; this uses \texttt{isCompact\_closedBall} and continuity of $e_0^{-1}$ (\texttt{exists\_node\_coordinates}).
+  \item[Step 2 (negation)] Assume the conclusion fails. Negating ``$\exists r\ \forall^\infty k$'' gives a fixed index
+    $j_0$ such that for every $r>0$ and $K_0$ there are $k\ge K_0$, a centre $a_0$ ($\|a_0\|\le2$) and $w\in B(a_0,r)$
+    with $\texttt{realise}\,c_k(e_k(x))\notin U_z$ for every $z$ over $b$ ($x$ determined by injectivity of
+    $\texttt{realise}\,a_k$). Taking $r=1/(n+1)$ and $K_0=\max(n,N)$ produces sequences $K_f$, $A_0$, $w$ with
+    $\|w_n-A_0(n)\|<(n+1)^{-1}$, $\|A_0(n)\|\le2$, hence $\|w_n\|<4$.
+  \item[Step 3 (two limit points)] Compactness of $K$ and \texttt{IsCompact.tendsto\_subseq} give $\varphi$ with
+    $f_{K_f(\varphi(n))}(A_0(\varphi(n)))\to z$, $\pi(z)=b$ (because $\pi\circ f_k=c_k\to b$), and then $\psi$ with
+    $f_{K_f(\varphi(\psi(n)))}(w(\varphi(\psi(n))))\to z'$. Since $U_z$ is open and all these points avoid $U_z$,
+    $z'\notin U_z\ni z'$ would contradict openness; thus $z\ne z'$.
+  \item[Step 4 (Zalcman--Brody)] With $x_k=A_0(\varphi(\psi(k)))$, $y_k=w(\varphi(\psi(k)))$, $y_k-x_k\to0$,
+    the Zalcman lemma yields $\varphi'$, $w'\to w_0$, $\rho_k\to0^+$ and a non-constant holomorphic $h:\mathbb C\to F.T$
+    with $f_{\kappa(k)}(w'_k+\rho_k\zeta_k)\to h(\zeta)$ whenever $\zeta_k\to\zeta$, where
+    $\kappa=\varphi\circ\psi\circ\varphi'$.
+  \item[Step 5 (fibre disk limit)] \texttt{fibre\_disk\_limit} applied to $c\circ K_f\circ\kappa\to b$ and the
+    injective disks $f_{\kappa(k)}$ shows: $\pi(h(\zeta))=b$, $h(\zeta)$ is in the smooth locus, $h$ is injective,
+    and if $h(\zeta)=p_i(b)$ then there are $\zeta_k\to\zeta$ with
+    $f_{\kappa(k)}(w'_k+\rho_k\zeta_k)=p_i(c_{K_f(\kappa(k))})$ eventually.
+  \item[Step 6 (lift and exclusion)] $h$ avoids the branch points (\texttt{mem\_branch\_iff}), so by
+    \texttt{lift\_holomorphic} it lifts to $\sigma:\zeta\mapsto\nu_b^{-1}(h(\zeta))$ on the normalisation $N_b$;
+    $\sigma$ is holomorphic and injective. If $\nu_b(\sigma(\zeta_1))=p_{i_1}(b)$ and
+    $\nu_b(\sigma(\zeta_2))=p_{i_2}(b)$, then either $i_1=i_2$, in which case $h(\zeta_1)=h(\zeta_2)$ and
+    injectivity gives $\zeta_1=\zeta_2$, or $i_1\ne i_2$; then Step 5 and continuity of $\Psi_{j_0}$ and of the
+    sections $p_i$ give $\Psi_{j_0}(w_0,b)=p_{i_1}(b)=p_{i_2}(b)$, contradicting \texttt{distinct}. Hence the set of
+    marked parameters is a subsingleton and \texttt{no\_injective\_entire\_curve} yields \texttt{False}.
+\end{description}
+
+\section{Notes on the Lean implementation}
+\begin{itemize}
+  \item The statement is copied verbatim from the target; the hypotheses $U$, $hUo$, $hUm$ are introduced in the header.
+  \item Mathlib facts used: \texttt{IsCompact.tendsto\_subseq}, \texttt{tendsto\_atTop\_mono},
+    \texttt{Metric.tendsto\_atTop} (with an elementary proof that $((k+1:\mathbb N):\mathbb R)^{-1}\to0$ via
+    \texttt{inv\_le\_one} and \texttt{div\_lt\_iff₀}), \texttt{IsOpen.isClosed\_compl.mem\_of\_tendsto},
+    \texttt{tendsto\_nhds\_unique}, \texttt{Finset.induction} for the finite index set of disks,
+    \texttt{nhds\_prod\_eq} and \texttt{Filter.prod\_mem\_prod} for continuity of $\Psi$ on $B_4\times V$.
+  \item No additional assumptions, no local axioms; the file passes the project's axiom audit.
+\end{itemize}
+
+\end{document}
