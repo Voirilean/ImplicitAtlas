@@ -1,0 +1,145 @@
+% Notes for card PRATLAS-ORI-CMP-ASSOC (implicit-atlas).
+% Target: verify_PRATLAS_ORI_CMP_ASSOC, realised by
+%   ImplicitAtlas.Full.HA.Impl.PointCrossAssoc.pointCross_assoc
+%   in src/ImplicitAtlas/Impl/Full/HA/PointCrossAssoc/Basic.lean.
+%
+% Literature: Pardon, "Implicit atlases and virtual fundamental classes",
+% arXiv:1309.2370v6, Remark 4.2.2 (Eilenberg--Zilber is associative and commutative);
+% Convention A.0.3 (sign conventions are $\mathbb{Z}/2$-graded in the paper, so the
+% Koszul signs below are an artefact of the $\mathbb{Z}$-graded chain model and cancel).
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ptH}{\mathrm{ptH}}
+\newcommand{\ptx}{\times_{\mathrm{pt}}}
+\newcommand{\relCast}{\mathrm{relCast}}
+\newcommand{\ptMap}{\mathrm{ptMap}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\begin{document}
+\section{Statement}
+
+Fix a commutative ring $R$ and a relative shuffle Leibniz structure
+$h:\mathrm{RelativeShuffleLeibniz}\,R$ (the chain--level Leibniz datum for the
+Eilenberg--Zilber shuffle, see the Specs module \texttt{RelativeShuffle}).
+\begin{theorem}[Associativity of the point cross product; Pardon, Remark 4.2.2]
+\label{thm:assoc}
+Let $X,Y,Z$ be topological spaces (quantifiers of the target card), let $x\in X$,
+$y\in Y$, $z\in Z$ be base points and $p,q,r\in\mathbb{N}$ be degrees.  For classes
+$a\in \ptH_R(x,p)$, $b\in\ptH_R(y,q)$, $c\in\ptH_R(z,r)$ (point homology
+$H_\bullet(X,X\setminus\{x\};R)$, relabelled as in \texttt{PointTransport}) and any
+continuous map $\alpha:(X\times Y)\times Z\to X\times(Y\times Z)$ which is given on
+points by $\alpha((x',y'),z')=(x',(y',z'))$ (hypothesis $h\alpha_{eq}$: this replaces the
+uniqueness of the associator so that the statement is about the map, not a term) and which
+carries $\{((x,y),z)\}^{\complement}$ into $\{(x,(y,z))\}^{\complement}$
+(hypothesis $h\alpha$: required for $\ptMap$ to be defined; it follows from $h\alpha_{eq}$),
+we have
+\[
+\ptMap_{(x,y),z}^{\,x,(y,z)}\alpha\bigl((a\times_{\mathrm{pt}} b)\times_{\mathrm{pt}} c\bigr)
+=\relCast\bigl(p+(q+r)=p+q+r\bigr)\bigl(a\times_{\mathrm{pt}}(b\times_{\mathrm{pt}} c)\bigr).
+\]
+Both sides live in $\ptH_R((x,(y,z)),p+q+r)$.
+\end{theorem}
+
+The two bracketings live in $\ptH_R(((x,y),z),p+q+r)$ and $\ptH_R((x,(y,z)),p+(q+r))$
+respectively; the left hand side is transported by $\alpha$ and the right hand side by the
+relabeling of total degree $\mathrm{Nat.add\_assoc}^{-1}$.  This is exactly the
+associativity statement of Remark 4.2.2 specialised to the local (point) homology
+groups, and the graded signs $(-1)^{pq},(-1)^{qr}$ are consistent with Convention A.0.3.
+
+\section{Proof architecture (assembly, no new mathematics)}
+
+All theorems of the target's dependencies are used as black boxes from the mainline:
+\begin{itemize}
+\item \texttt{pointCross\_rep}, \texttt{relativeCross\_rep}, \texttt{shuffleCycle\_rep}
+  (\texttt{LocalHomologyProduct}): the point cross product of cycle classes is the class of
+  the relative shuffle cycle.
+\item \texttt{relativeShuffle\_proj} (\texttt{CrossAssoc.RawBoundary}): on representatives
+  $\bar a,\bar b$ of relative cycles, the relative shuffle is the sign $(-1)^{pq}$ times the
+  projection of the absolute shuffle chain (\texttt{shuffleChain}).
+\item \texttt{push\_assoc\_shuffle} (\texttt{CrossAssoc.Homotopy.Basic}): the chain--level
+  identity $\alpha_\ast\bigl(\mathrm{sh}_{p+q,r}(\mathrm{sh}_{p,q}(\bar a,\bar b),\bar c)\bigr)
+  =\mathrm{castChain}\bigl(\mathrm{sh}_{p,q+r}(\bar a,\mathrm{sh}_{q,r}(\bar b,\bar c))\bigr)$,
+  which is the proved instance of Remark 4.2.2.
+\item \texttt{pairMap\_proj} (\texttt{RelativeDuality}) and \texttt{homologyMap\_cast}
+  (\texttt{LocalCross.Basic}): the relative pair map is compatible with projections and with
+  relabelings of the defining sets.
+\item \texttt{pointShuffleSet} (\texttt{LocalHomologyProduct}):
+  $\mathrm{relativeShuffleSet}\,\{x\}^{\complement}\,\{y\}^{\complement}=\{(x,y)\}^{\complement}$,
+  which identifies the relative shuffle sets with the complements of single points.
+\end{itemize}
+
+\subsection{New helper lemmas (all in the module, all with the hypotheses of the target)}
+\begin{enumerate}
+\item Cast bookkeeping. \texttt{relCast\_trans} ($\relCast(h_1\cdot h_2)=\relCast(h_2)\relCast(h_1)$),
+  \texttt{relCast\_homology\_cast} (a degree relabeling commutes with $\mathrm{homology}\pi$),
+  \texttt{relCast\_iCycles\_cast} (idem for $\mathrm{iCycles}$), \texttt{homologyMap\_homologypi}
+  and \texttt{cyclesMap\_i\_apply} (naturality of $\mathrm{homology}\pi$ and $\mathrm{iCycles}$,
+  applied form).  Quantifiers: arbitrary chain complexes of $R$-modules, arbitrary degrees.
+  Proofs: \texttt{subst; rfl} or \texttt{congrArg} of the Mathlib naturality lemma.
+\item \texttt{pairMap\_proj\_push}: componentwise form of \texttt{pairMap\_proj}.
+\item \texttt{assocMap\_mapsTo}: $\alpha$ sends
+  $\mathrm{relativeShuffleSet}(\mathrm{relativeShuffleSet}\,A\,B)\,C$ into
+  $\mathrm{relativeShuffleSet}\,A\,(\mathrm{relativeShuffleSet}\,B\,C)$ for all $A\subseteq X$,
+  $B\subseteq Y$, $C\subseteq Z$ (propositional tautology after unfolding the sets).
+\item \texttt{assoc\_cycles} (the chain--level core): for \emph{arbitrary} sets $A,B,C$ and
+  relative cycles $a_0,b_0,c_0$,
+  \[
+  \mathrm{cyclesMap}(\mathrm{pairMap}\,\alpha)\Bigl(\mathrm{sh}_{p+q,r}\bigl(\mathrm{sh}_{p,q}(a_0,b_0),c_0\bigr)\Bigr)
+  =\relCast\bigl(\mathrm{cycles},p+(q+r)=p+q+r\bigr)\Bigl(\mathrm{sh}_{p,q+r}\bigl(a_0,\mathrm{sh}_{q,r}(b_0,c_0)\bigr)\Bigr).
+  \]
+  Proof: injectivity of $\mathrm{iCycles}$ (it is a mono), unfold the three shuffle cycles on
+  representatives, pull the scalars $(-1)^{pq},(-1)^{(p+q)r}$ and $(-1)^{qr},(-1)^{p(q+r)}$
+  out (linearity), apply \texttt{pairMap\_proj\_push}, \texttt{push\_assoc\_shuffle} and
+  \texttt{singularPairProj\_cast}, then observe
+  $pq+(p+q)r=qr+p(q+r)$ (\texttt{ring}) so that the two scalar multiples agree.
+\item \texttt{relativeCross\_cast\_left/right}: $\mathrm{relativeCross}$ commutes with a
+  relabeling of one of its two input sets ($\subst;\rfl$).
+\item \texttt{pointCross\_unfold}: $\ptx$ on a pure tensor is $\mathrm{relativeCross}$ followed by
+  $\relCast(\mathrm{pointShuffleSet})$.
+\end{enumerate}
+
+\subsection{Assembly of Theorem~\ref{thm:assoc}}
+\begin{enumerate}
+\item \emph{Reduce to cycles.} By \texttt{class\_surjective} write $a,b,c$ as classes of relative
+  cycles $a_0,b_0,c_0$ of $\{x\}^{\complement},\{y\}^{\complement},\{z\}^{\complement}$.
+  By $h\alpha_{eq}$ and \texttt{ContinuousMap.ext}, $\alpha=\mathrm{assocMap}$.
+\item \emph{Left bracketing.} Unfold the inner $\ptx$ by \texttt{pointCross\_rep} (class of
+  $\mathrm{sh}_{p,q}(a_0,b_0)$ in the relative shuffle set $P=\mathrm{relativeShuffleSet}\{x\}^{\complement}\{y\}^{\complement}$,
+  relabelled to $\{(x,y)\}^{\complement}$ by $h_1=\texttt{pointShuffleSet}\,x\,y$); unfold the
+  outer $\ptx$ by \texttt{pointCross\_unfold}; commute the relabeling $h_1$ through
+  $\mathrm{relativeCross}$ (\texttt{relativeCross\_cast\_left}); apply \texttt{relativeCross\_rep}
+  to get the class of $\mathrm{sh}_{p+q,r}(\mathrm{sh}_{p,q}(a_0,b_0),c_0)$ in
+  $\mathrm{relativeShuffleSet}\,P\,\{z\}^{\complement}$, relabelled twice (by
+  $\mathrm{relativeShuffleSet}\,(\cdot)\,\{z\}^{\complement}$ applied to $h_1$, then by
+  $h_2'=\texttt{pointShuffleSet}\,(x,y)\,z$).  Compose the two relabelings with
+  \texttt{relCast\_trans}; the composite proof is \texttt{rfl}-equal to
+  $\mathrm{congrArg}$ of $h_2=(\mathrm{relativeShuffleSet}\,(\cdot)\,\{z\}^{\complement}\,h_1)\cdot h_2'$
+  (proof irrelevance), which is the shape required by \texttt{homologyMap\_cast}.
+\item \emph{Apply $\alpha$.} \texttt{homologyMap\_cast} (with $h_2$, $h_3'$, the mapsTo of item~3
+  and $h\alpha$) turns $\ptMap\,\alpha$ into $\homologyMap(\mathrm{pairMap}\,\alpha)$ on the
+  relabeling--free class; \texttt{homologyMap\_homologypi} and \texttt{assoc\_cycles} give the
+  right--bracketed cycle, relabelled by $p+(q+r)=p+q+r$; \texttt{relCast\_homology\_cast}
+  returns to a homology relabeling.
+\item \emph{Right bracketing.} Symmetrically, with $h_4=\texttt{pointShuffleSet}\,y\,z$,
+  $h_3=\texttt{pointShuffleSet}\,x\,(y,z)$ and \texttt{relativeCross\_cast\_right}.
+\item \emph{Conclude.} Both sides are iterated relabelings of the \emph{same} class of
+  $\mathrm{sh}_{p,q+r}(a_0,\mathrm{sh}_{q,r}(b_0,c_0))$.  Composing the relabelings by
+  \texttt{relCast\_trans} on both sides, the two composite equalities have the same type
+  $\mathrm{homology}_{A(BC)}(p+(q+r))=\mathrm{homology}_{\{(x,(y,z))\}^{\complement}}(p+q+r)$, so
+  they are equal by proof irrelevance (\texttt{rfl}).
+\end{enumerate}
+
+\section{Remarks}
+\begin{itemize}
+\item No hypothesis is weakened: the target statement is used verbatim; $\alpha$ is an
+  arbitrary continuous map with the stated pointwise formula, and $h\alpha$ is kept as a
+  hypothesis (used only through \texttt{homologyMap\_cast}).
+\item The signs are essential on the chain level but cancel: $(-1)^{pq}(-1)^{(p+q)r}=(-1)^{qr}(-1)^{p(q+r)}$
+  since $pq+pr+qr$ is symmetric.  With the $\mathbb{Z}/2$--grading of Convention A.0.3 the
+  signs disappear entirely.
+\item The module imports only \texttt{Impl} modules (\texttt{CrossAssoc.Homotopy.Basic},
+  \texttt{CrossAssoc.RawBoundary}, \texttt{LocalCross.Basic}); it does not import \texttt{Targets}.
+\end{itemize}
+\end{document}

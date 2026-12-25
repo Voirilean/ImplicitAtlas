@@ -383,6 +383,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-CMP-ASSOC-HOMOTOPY-SIGN"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-CMP-ASSOC-HOMOTOPY"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-CMP-ASSOC-MODEL"] },
+    { module := voirileanMkName ["Targets", "PRATLAS-ORI-CMP-ASSOC"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-CMP-HTPY"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-CMP-MODEL"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-LINES-CROSS"] },

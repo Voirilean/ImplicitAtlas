@@ -341,6 +341,7 @@ import ImplicitAtlas.Impl.Full.HA.LocalCross.Basic
 import ImplicitAtlas.Impl.Full.HA.LocalExcision.Basic
 import ImplicitAtlas.Impl.Full.HA.OpenCechSupports.Basic
 import ImplicitAtlas.Impl.Full.HA.OpenEmbeddingSections.Main
+import ImplicitAtlas.Impl.Full.HA.PointCrossAssoc.Basic
 import ImplicitAtlas.Impl.Full.HA.PointHomology.Cone
 import ImplicitAtlas.Impl.Full.HA.PointHomology.Main
 import ImplicitAtlas.Impl.Full.HA.PointHomotopy.Basic
