@@ -37,6 +37,7 @@ import ImplicitAtlas.Impl.Full.DM.AutomorphismFlow.VectorField
 import ImplicitAtlas.Impl.Full.DM.BufferedCousinDecomposition.Cech
 import ImplicitAtlas.Impl.Full.DM.BufferedCousinDecomposition.Count
 import ImplicitAtlas.Impl.Full.DM.BufferedCousinDecomposition.Geometry
+import ImplicitAtlas.Impl.Full.DM.BufferedCousinDecomposition.Local
 import ImplicitAtlas.Impl.Full.DM.BufferedCousinDecomposition.Transport
 import ImplicitAtlas.Impl.Full.DM.CurveIsomorphismClasses.Basic
 import ImplicitAtlas.Impl.Full.DM.Deformation.Differentials.Basic

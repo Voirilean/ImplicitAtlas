@@ -1,0 +1,16 @@
+\section*{DMNOD-BUF-DECOMP-LOCAL: reading back local fields and the \v{C}ech decomposition}
+
+Sources: Kodaira--Spencer, Acta Math.~100 (1958); Deligne--Mumford 1969, \S1.
+
+\paragraph{Unknowns.} For fields $w_i$ on the members of the normalization cover put
+$v=0$, and let $w_i,u_j,u^y_j$ be the local coefficients on the product discs and the two branch
+discs (\texttt{readSol}). They are holomorphic by \texttt{holField\_iff}. A product disc centre
+lying on a mark maps to a mark of the normalization (compatibility of \texttt{realise} with the
+marked sections), and branch disc centres are branch points; both are special points, so the
+coefficients vanish there. Hence the unknowns are admissible.
+
+\paragraph{Decomposition.} If $\theta_{ij}=\sum_a t_a\kappa^a_{ij}+(w_j-w_i)$ on $U_i\cap U_j$,
+divide by the chart factor $f_i$. Since $f_i=G'f_j$ on an overlap (with $G$ the transition
+$G_{ij}$, $X_{ij}$ or $Y_{ij}$), the term $w_j/f_i$ is the coefficient of the $j$th chart at the
+transported point divided by $G'$. This gives the three identities of \texttt{DecompEq}
+(\texttt{local\_transport}).
