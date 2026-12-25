@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\begin{document}
+\section*{临界点处的局部坐标（Weber, Theorem 3.9, Step 1）}
+
+设 $(M,\omega)$ 为闭辛流形，$J$ 相容，$f$ 为 Morse 函数，$F$ 为上升梯度流
+$\partial_t F_t=\nabla f\circ F_t$，$r\in\mathrm{Crit}f$，$k=\mathrm{ind}\,r$，$k+m=\dim M$。
+
+\begin{theorem}
+存在对角线性映射 $A_1$（扩张，$\langle A_1v,v\rangle\ge\mu|v|^2$）与 $A_2$（收缩，
+$\langle A_2w,w\rangle\le-\mu|w|^2$），使得对任意 $\varepsilon>0$ 有 $C^1$ 映射 $g$（$g(0)=0$，
+$Dg(0)=0$，全局 $\varepsilon$-Lipschitz）与坐标 $\varphi:B_\delta\to M$，$\varphi(0)=r$，
+在球内下降流 $F_{-t}$ 恰为 $z'=(A_1z_1,A_2z_2)+g(z)$ 的解，反之亦然。
+\end{theorem}
+
+\paragraph{与原文的区别。} Weber 先把局部稳定、不稳定流形拉直。本卡的目标只要求线性部分分裂，
+因此直接取梯度线性化 $A$（$g_r(Av,w)=\mathrm{Hess}_r(v,w)$，$A$ 对 $g_r$ 对称且可逆）的
+$g_r$-正交特征标架 $L:\mathbb R^k\times\mathbb R^m\to T_rM$，
+$A(Lz)=L(-a z_1,\,b z_2)$，$a_i,b_j>0$。于是 $A_1=\mathrm{diag}(a)$，$A_2=-\mathrm{diag}(b)$，
+$\mu=(1+\sum a_i^{-1}+\sum b_j^{-1})^{-1}$。
+
+\paragraph{切断高阶项。} 在图卡中取 $\nabla f$ 的整体光滑延拓 $v$，令
+$R(u)=-L^{-1}v(y_0+Lu)-(A_1u_1,A_2u_2)$，则 $R(0)=0$，$DR(0)=0$。
+
+\begin{lemma}
+设 $R$ 光滑，$R(0)=0$，$DR(0)=0$。对任意 $\varepsilon>0$ 有 $C^1$ 映射 $g$ 与 $\delta>0$，
+$g$ 全局 $\varepsilon$-Lipschitz，且在 $B_\delta$ 上 $g=R$。
+\end{lemma}
+\begin{proof}
+取鼓包函数 $\beta$（$B_1$ 上为 $1$，支集在 $\overline{B_2}$），$C=\sup|D\beta|$，
+$\eta=\varepsilon/(1+3C)$。取 $r$ 使 $|DR|<\eta$ 于 $B_r$，故 $|R(u)|\le\eta|u|$。令 $\delta=r/3$，
+$g(u)=\beta(u/\delta)R(u)$。在 $B_r$ 内
+$|Dg|\le\eta+C\delta^{-1}\cdot 3\delta\eta=\varepsilon$；在 $B_r$ 外 $g$ 在一邻域内恒为零。
+\end{proof}
+
+\paragraph{流的对应。} 若 $F_{-t}x$ 落在 $\varphi(B_\delta)$ 内，对 $\varphi^{-1}(F_{-t}x)$ 用链式法则得
+方程 $w'=(A_1w_1,A_2w_2)+g(w)$。反向：设 $z$ 在 $[0,T]$ 上解此方程且停留在 $B_\delta$。集合
+$\{t:\varphi(z(t))=F_{-t}\varphi(z(0))\}$ 在 $[0,T]$ 中闭、含 $0$；在其中一点右侧，
+$\varphi^{-1}(F_{-\tau}\varphi(z(0)))$ 有定义且解同一全局 Lipschitz 方程，由 ODE 唯一性与 $z$ 重合，
+故该集合为整个 $[0,T]$。
+
+\paragraph{Lean 对应。} \texttt{ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Coord.exists\_small}
+（引理），\texttt{...Coord.proved}（定理）。
+\end{document}

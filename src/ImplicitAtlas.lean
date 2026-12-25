@@ -470,6 +470,7 @@ import ImplicitAtlas.Impl.Full.HF.SphereNovikovAlgebra.Convolution
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Gromov
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism
 import ImplicitAtlas.Impl.Full.MC.BrokenMorseLines.Stability
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Coord.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Incline.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Local.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.Basic
