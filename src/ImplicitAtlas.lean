@@ -474,6 +474,7 @@ import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Coord.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Graph.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Incline.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Local.Proof
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Neigh.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.Basic
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Product.Basic

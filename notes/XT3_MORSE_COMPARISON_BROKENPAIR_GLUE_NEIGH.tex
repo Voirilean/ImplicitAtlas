@@ -1,0 +1,28 @@
+\section*{XT3\_MORSE\_COMPARISON\_BROKENPAIR\_GLUE\_NEIGH: neighbourhoods of a broken pair}
+
+Weber, \emph{The Morse--Witten complex via dynamical systems}, \S3.2 and the end of Theorem 3.9.
+Lean: \texttt{ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Glue.Neigh.proved}.
+
+\textbf{Setting.} $n=0$, $\mathrm{ind}\,p=\mathrm{ind}\,q+2$, and $x$ has two pieces
+$u_0:p\to r$, $u_1:r\to q$. Every nonconstant piece lowers the index (zero-dimensional or larger
+slices), so $\mathrm{ind}\,r=\mathrm{ind}\,p-1=\mathrm{ind}\,q+1$.
+
+For $n=0$ a class is determined by the set of points of $M$ it meets, and convergence is Vietoris
+convergence of these sets: for open $U$, ``contained in $U$'' and ``meets $U$''.
+
+\textbf{(a) Convergence criterion.} Meeting is clear from continuity of the flow and the transit
+hypothesis at $r$. For containment argue along an ultrafilter with bad times $t_i$. The cases are
+$t_i\to-\infty$ (tail estimate at $p$), $t_i$ bounded, $t_i\to\infty$ with $t_i-T_i\to+\infty$ (tail
+estimate at $q$), with $t_i-T_i$ bounded, and with $t_i-T_i\to-\infty$ (the transit hypothesis).
+
+\textbf{(b) Neighbourhoods.} \emph{Other broken trajectories.} If $y$ is broken and close to $x$, its
+breaking point is a critical point lying on $x$, hence equals $r$ by the index. Trajectories of
+index difference one are isolated: the level slice is zero-dimensional, so a tube around $u_j(0)$
+meets only the orbit of $u_j$. Since $y$ meets such a tube above, respectively below, the level
+$f(r)$, both pieces of $y$ are those of $x$, so $y=x$.
+
+\emph{Transit.} Choose $\delta>0$ so that every point of $x$ with $|f-f(r)|\le\delta$ lies in $B$, and
+$S$ with $f(u_0(s_1+S))<f(r)+\delta$, $f(u_1(s_2-S))>f(r)-\delta$. A nearby unbroken $y$ passes
+through $z$ near $u_0(s_1)$ and $\phi_T z$ near $u_1(s_2)$; monotonicity of $f$ gives $T\ge T_0$
+and keeps $f(\phi_t z)$ in the window for $t\in[S,T-S]$, where containment in the open set
+$B^\circ\cup\{|f-f(r)|>\delta\}$ forces $\phi_t z\in B$. The time $S$ depends only on $s_1,s_2,B$.
