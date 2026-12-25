@@ -1,0 +1,52 @@
+\section*{Correcting the squared velocity lower bound}
+Pardon, arXiv:1309.2370v6, p.189, (C.11.7). The triangle
+inequality gives the signed estimate
+\[
+ (1-\kappa\varepsilon)\|Tf\|_2\le\|g\|_2.
+\]
+The right side is nonnegative. Therefore the correct universally
+squared estimate is
+\[
+ \bigl(\max\{0,1-\kappa\varepsilon\}\bigr)^2
+ \|Tf\|_2^2\le\|g\|_2^2.
+\]
+The previous locked goal squared the potentially negative
+coefficient, incorrectly requiring a positive lower bound
+even when the triangle inequality gives only a negative one.
+
+For the old goal take \(V=\mathbb R\), \(L=K=\mathrm{id}\),
+\(B=0\), \(Q(t,v)=-v^2\), \(r_0=6\), and gap \(1\).
+The maps have the actual required remainder bounds (the
+earlier Taylor theorem applies), \(L\) is an isometry and
+\(K\) is continuous. For any smooth period-one \(f\),
+periodic integration by parts gives
+\[
+ \int_0^1 f'f=0,\qquad
+ \|Tf\|_2^2=\int_0^1(f'+f)^2=\int_0^1(f')^2+\int_0^1f^2
+ \ge\|f\|_2^2.
+\]
+Choose \(f\equiv1\), \(g\equiv0\), which satisfy the displayed
+velocity equation pointwise. The actual orbit energies are
+\(\|Tf\|_2^2=1\) and \(\|g\|_2^2=0\). Both
+\(\varepsilon=2\) and \(\varepsilon=3\) meet all the old
+quantifiers. Its squared lower bound would force simultaneously
+\((1-2\kappa)^2=0\) and \((1-3\kappa)^2=0\), impossible.
+The separate central worker report also independently supplied
+a checked counterexample, job 90807dba-c28e-456f-a7a6-909730d4faf3.
+
+The sole target modification is clipping the lower coefficient
+at zero before squaring. The upper bound
+\((1+\kappa\varepsilon)^2\|Tf\|_2^2\) and every original
+hypothesis and quantifier remain unchanged. For the small
+\(\varepsilon\) chosen in the final energy theorem this is
+exactly the original intended bound. For the acceleration
+estimate one can use
+\[
+  (\max\{0,1-\kappa\varepsilon\})^2
+  \ge 1-2\kappa\varepsilon
+\]
+for all nonnegative \(\kappa\varepsilon\). Thus the repair
+keeps the quantitative downstream proof valid, and does not
+remove any of the small-error spectral control.
+
+Independent formal verification in this maintenance: job b28a73e5-f8d3-4e29-a017-3ffa0253780f PASSED (old full universal goal negated; both clipped-square scalar consequences verified).
