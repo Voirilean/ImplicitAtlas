@@ -1,0 +1,24 @@
+\section*{Local bound near the compact part (C.4.2)}
+
+Let $x$ be a Floer operator datum, $c$ a choice of norm data (patches $Q_1,\dots,Q_M$ covering
+$\{0\le y_0\le 1,\ |y_1|\le N\}$ with $N$ the cut, and the two tubes), $4\le m\le k$, $P$ a patch
+and $y\in\overline{P}$ with $|y_1|\le N$. Then there are $r>0$, $C\ge 0$ with
+\[
+\|P(f)\|_{W^{m,2}(P\cap B(y,r))}\le C\,\|f\|_{c,m,\delta}
+\]
+for every almost everywhere $1$-periodic $f$ of class $W^{m,2}_{\rm loc}$ whose two tails have
+finite weighted norm.
+
+\paragraph{Proof.} Choose $n=-\lfloor y_0\rfloor$, so that $y+n e_0$ lies in the fundamental
+domain with the same $|y_1|\le N$; hence $y+ne_0\in Q_j$ for some $j$ (the points on the cut are
+included because the regions $Q_j$ are open and cover the closed strip). The cylinder map is
+$1$-periodic, so $Q'=Q_j-ne_0$ is a patch containing $y$, and for an almost periodic section
+$\|Q'(f)\|=\|Q_j(f)\|$ (translation invariance of the Sobolev norm,
+\texttt{Core.Shift.shiftPatchNorm}). On a small ball around $y$ inside $Q'$ the coordinates in
+$P$ are obtained from those in $Q'$ by the derivative of the change of charts evaluated at $u$,
+a Sobolev multiplier (\texttt{Core.Overlap.overlapBound}). Finally
+$\|Q_j(f)\|\le\|f\|_{c,m,\delta}$, the norm along the cylinder being the sum of the patch norms
+and the (nonnegative) tail norms (\texttt{Core.Assemble.coreLocalBoundAssemble}).
+
+\paragraph{Lean.} \texttt{Core.coreLocalBound} in
+\texttt{.../Model/Bound/Compact/Core.lean}.
