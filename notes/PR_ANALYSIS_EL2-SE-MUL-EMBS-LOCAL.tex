@@ -1,0 +1,19 @@
+\section{PR\_ANALYSIS\_EL2-SE-MUL-EMBS-LOCAL：局部一阶次临界 Sobolev 界}
+
+设 $V\Subset W\subset\mathbb R^2$ 为开集，$1<p<2$，$p\le q<\infty$，$1/q\ge 1/p-1/2$（含临界指数
+$q^*=2p/(2-p)$）。则存在只依赖 $W,V,p,q$ 与所选截断函数的 $C>0$，使每个 $u\in C^1(\mathbb R^2)$ 满足
+\[
+\|u\|_{L^q(V)}\le C\big(\|u\|_{L^p(W)}+\|\partial_0u\|_{L^p(W)}+\|\partial_1u\|_{L^p(W)}\big).
+\]
+依据：Adams--Fournier, \emph{Sobolev Spaces}, Theorem 4.12。Lean：\texttt{smoothLocalSubcritical}。
+
+\subsection*{证明}
+取光滑紧支 $\chi$，在 $\overline V$ 附近恒为 $1$ 且 $\operatorname{supp}\chi\subset W$
+（\texttt{exists\_smooth\_zero\_one\_of\_isClosed}）。令 $v=\chi u$。$v$ 支在固定有界集
+$\operatorname{supp}\chi$ 上，对它用 Mathlib 的 Gagliardo--Nirenberg--Sobolev 不等式
+\texttt{eLpNorm\_le\_eLpNorm\_fderiv\_of\_le}（维数 $2$）得 $\|v\|_{L^q}\le C_0\|Dv\|_{L^p}$。
+在 $V$ 上 $v=u$。$Dv=\chi Du+u\,D\chi$ 支在 $W$ 内；平面上线性泛函 $L$ 满足
+$\|L\|\le|L e_0|+|L e_1|$，故处处有 $\|Dv\|\le B(|u|+|\partial_0u|+|\partial_1u|)$，
+$B$ 为 $\chi$ 与 $D\chi$ 的上界。再用 $L^p$ 三角不等式，取 $C=C_0B+1$。
+
+假设 $p\le q$ 在证明中没有用到。
