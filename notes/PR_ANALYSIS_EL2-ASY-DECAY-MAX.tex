@@ -1,0 +1,12 @@
+\section*{C.11.1: scalar comparison on the cylinder}
+Let $f=g^2$, where $g\geq0$ and $f$ is continuous up to the finite endpoints, $C^2$ in the interior. Put $\lambda=\max(\mu,1/2)$ and $k=2\lambda\delta>0$. Assume $f''\geq k^2f$ on the interior, as provided by the energy estimate. On a finite interval $[a,b]$ compare with
+\[
+ F(s)=e^{-k(s-a)}f(a)+e^{-k(b-s)}f(b).
+\]
+Then $F''=k^2F$ and $f-F\leq0$ at both endpoints. If $w=f-F$ had a strictly positive value, compactness would give an interior positive maximum $m$. On a small right interval contained in $\{w>0\}$ we have $w''\geq k^2w>0$. The derivative $w'$ is strictly increasing there by the mean value theorem, and $w'(m)=0$ by the local maximum property. Thus $w'>0$ in the right interior and $w$ itself is strictly increasing, contradicting maximality. This gives the comparison.
+For a positive half-line, apply the finite comparison with right endpoint $s+L$ and use the uniform bound $g\leq B$ to bound the unwanted term by $e^{-kL} B^2$. For any proposed positive violation $d$, choose
+\[
+ L=(|\log(d/(B^2+1))|+1)/k
+\]
+so that this term is strictly less than $d$. The negative half-line argument takes left endpoint $s-L$ instead; no asymptotic limit or regularity at infinity is assumed.
+Finally each term $e^{-k\ell}g(a)^2$ is bounded by $(e^{-\mu\delta\ell}g(a))^2$ for any distance $\ell\geq0$, since $\lambda\geq\mu$. On the two-ended cylinder add the nonnegative cross term to bound the sum of squares by the square of the sum; nonnegativity of $g$ then yields the asserted unsquared inequality. This is precisely Pardon, Proposition C.11.1, pages 189--190. The proof handles all three actual \texttt{CylinderRegion} constructors, even negative $\mu$, without additional assumptions.
