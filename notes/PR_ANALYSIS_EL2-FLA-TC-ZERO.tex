@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage{CJKutf8}
+\begin{document}
+\begin{CJK}{UTF8}{gbsn}
+\section*{零截面上消失的复合: 线性界 (Pardon C.4)}
+
+\paragraph{命题.}
+设 $k\ge4$, $V\Subset U\subset\mathbb R^2$ 为开集, $K\subset W\subset\mathbb R\times\mathbb R^n$
+($K$ 紧, $W$ 开), $\Phi\colon W\to\mathbb R^m$ 光滑, $R<\infty$. 则存在有限常数 $C$, 使得对每个
+在 $U$ 上连续的 $f$, 只要 $(y_0,sf(y))\in K$ ($y\in U$, $s\in[0,1]$),
+$\Phi(y_0,0)=0$, 且 $S:=\sum_i\|f_i\|_{W^{k,2}(U)}\le R$, 就有
+\[\sum_j\|\Phi_j(y_0,f)\|_{W^{k,2}(V)}\le C\,S .\]
+
+\paragraph{证明.}
+先把 $\Phi$ 换成在 $K$ 上与之一致的紧支光滑延拓 $\Phi'$, 并用 Hadamard 引理写成
+$\Phi'(t,av)-\Phi'(t,0)=a\,\Psi(t,v,a)$, $\Psi$ 光滑.
+若 $S=0$, 则由零阶项知每个 $f_i$ 几乎处处为零, 由连续性处处为零, 左边为零.
+若 $S>0$, 令 $g=f/S$, 则 $\sum_i\|g_i\|_{W^{k,2}(U)}\le1$. 取 $V\Subset U_0\Subset U$,
+内部 Sobolev 估计给出 $g$ 在 $U_0$ 上的一致点态界. 增广输入 $w=(g,S)$ 的图像落在固定紧盒中,
+且常值分量的范数不超过 $R\,|U_0|^{1/2}$. 对 $\Psi'(t,w)=\Psi(t,w_{<n},w_n)$ 使用一般复合估计,
+得到与 $f$ 无关的常数 $C$. 在 $U$ 上 $\Phi(y_0,f)=S\,\Psi'(y_0,w)$, 再用范数的齐次性即得结论.
+情形 $n=0$, $V=\varnothing$, $R=0$ 都包含在内.
+
+所用的范数性质 (几乎处处相等不改变范数, 数乘, 限制到子域, 常值函数) 均直接由弱导数射流的定义推出.
+
+Lean 声明: \texttt{compositionZeroBound}.
+\end{CJK}
+\end{document}
