@@ -1028,7 +1028,8 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XP03"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_DUALSHEAF"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_NATURALITY"] },
-    { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_TRIANGLE"] }
+    { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_TRIANGLE"] },
+    { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_STAB"] }
   ]
   let env ← importModules imports {} (trustLevel := 0)
   let allowed : Array Name := #[

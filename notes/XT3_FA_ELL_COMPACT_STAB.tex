@@ -1,0 +1,19 @@
+\section*{Fredholm 指标的三种稳定性（Pardon 附录 B.4--B.5）}
+
+\paragraph{紧扰动。}
+设 $D$ 是 Fredholm 算子，$K$ 是紧算子。对任意 $t\in\mathbb R$，$D+tK$ 仍是
+Fredholm 算子（\texttt{fredholmCondition\_add\_compact}）。在 $D+t_0K$ 处取
+有限维稳定化中心 $c$，它的定义域是开集，且其上指标恒等于中心处的指标
+（\texttt{Centre.index\_eq}）。因此 $t\mapsto \mathrm{ind}(D+tK)$ 局部常值，
+由 $\mathbb R$ 连通得 $\mathrm{ind}(D+K)=\mathrm{ind}(D)$。
+
+\paragraph{有限维扩张定义域。}
+$D\oplus 0\colon W\times F\to Y$ 的像等于 $D$ 的像，核是 $\ker D\times F$，
+故指标为 $\mathrm{ind}D+\dim F$。$D\oplus A$ 与它只差有限秩算子 $(0,A)$。
+
+\paragraph{限制到有限余维闭子空间。}
+取有限维代数补 $G$，由 $W_0$ 闭得拓扑直和 $W_0\times G\cong W$。
+于是 $D|_{W_0}\oplus 0 = D\circ e-(0\oplus D|_G)$，是 $D\circ e$ 的紧扰动，
+故 $\mathrm{ind}(D|_{W_0})+\dim G=\mathrm{ind}D$，且 $\dim G=\dim W/W_0$。
+
+Lean 声明：\texttt{...CompactFredholm.Stability.proved}。三个命题按原文证明，没有附加假设。
