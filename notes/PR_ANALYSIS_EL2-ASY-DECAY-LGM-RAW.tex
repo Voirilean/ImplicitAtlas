@@ -1,0 +1,75 @@
+\section*{C.11.2: the raw continuous-linear graph complex structure}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves} (arXiv:1309.2370v6), proof of Lemma C.11.2, pp.~188--191.
+This card supplies only the algebra of the almost complex structure in the raw
+(trivialised) coordinates; no elliptic estimate or decay is asserted here.
+
+\paragraph{The model and the unscaled linear map.}
+Let $V$ be a finite-dimensional real inner product space and
+$W = \mathbb{R}^2 \times V \times V = \mathsf{PlaneCoord} \times V \times V$
+(\texttt{RawModel}).
+For a real number $\delta>0$, a family $K : \mathbb{R}\times V \to \mathcal{L}(V,V)$ and
+$R : \mathbb{R}\times V \to V$, the linear endomorphism $J(k,r)$ of $W$ attached to
+$k\in\mathcal{L}(V,V)$, $r\in V$ is
+\[
+J(k,r)(a,b,v,w) = \bigl(-b,\ a,\ -k v - a\cdot r - b\cdot (k r),\ -k w\bigr),
+\]
+built as a continuous linear map from the bounded projections
+\texttt{rawBaseCoord}, \texttt{rawFibreFst}, \texttt{rawFibreSnd}, \texttt{rawBaseFst},
+the rotation \texttt{rawRot} $(a,b)\mapsto(-b,a)$ and \texttt{smulRightL}
+(\texttt{rawLinear}, with the computation rule \texttt{rawLinear\_apply}).
+
+\paragraph{Square identity.}
+\texttt{rawLinear\_sq} proves $J(k,r)^2 = -\mathrm{id}$ whenever $k^2 = -\mathrm{id}$:
+applying the formula twice gives base $(-a,-b)$ by \texttt{rawRot\_sq}, fibre
+\[
+-k\bigl(-k v - a\cdot r - b\cdot k r\bigr) + b\cdot r - a\cdot k r
+ = k^2 v + a\cdot k r + b\cdot k^2 r + b\cdot r - a\cdot k r = -v,
+\]
+where $k^2 v = -v$, $k^2 r = -r$ were used and the mixed terms cancel, and
+second fibre $-k(-k w) = k^2 w = -w$.
+
+\paragraph{The raw structure.}
+At parameter $s$ and fibre $z$ put
+$\texttt{rawJAt}\ K\ R\ s\ z := J\bigl(K(s,z), R(s,z)\bigr)$, and
+\[
+\texttt{rawJ}\ \delta\ K\ R\ t\ p :=
+  \begin{cases}
+    \texttt{rawJAt}\ K\ R\ (t + p_{\mathrm{base}}\,0)\ p_{\mathrm{fibre1}},
+      & \|p_{\mathrm{fibre1}}\| < \delta,\\
+    0, & \text{otherwise},
+  \end{cases}
+\]
+where $p = (p_{\mathrm{base}}, p_{\mathrm{fibre1}}, p_{\mathrm{fibre2}})\in W$.
+The structure \texttt{RawGraphStructure} $\delta\ K\ R$ collects
+the family $j : \mathbb{R} \to W \to (W\to_L W)$, its formula (\texttt{j\_apply}),
+global period one (\texttt{periodic}), joint smoothness of $(t,p)\mapsto j\,t\,p$ on
+$\{\|p_{\mathrm{fibre1}}\|<\delta\}$ (\texttt{smooth}) and the square identity
+$j\,t\,p\,(j\,t\,p\,v) = -v$ on that fibre ball (\texttt{square}).
+
+\paragraph{Periodicity.}
+On the fibre ball, for $s = t + p_{\mathrm{base}}\,0$,
+$K(s+1,z)=K(s,z)$ and $R(s+1,z)=R(s,z)$ follow from at the hypotheses on $K$ and $R$
+(written as hypotheses on the ball $\|z\|<\delta$), so $j(t+1,p)=j(t,p)$;
+outside the fibre ball both values are $0$ (\texttt{rawJ\_periodic}).
+
+\paragraph{Joint smoothness.}
+Let $\Theta(t,p) = (t + p_{\mathrm{base}}\,0, p_{\mathrm{fibre1}})$ be the affine
+(continuous linear) map \texttt{rawArgCLM}. It maps the fibre ball into the open fibre
+ball on which $K$ and $R$ are jointly $C^\infty$. The composition
+$(t,p)\mapsto \bigl(K(\Theta(t,p)), R(\Theta(t,p))\bigr)$ is therefore jointly
+$C^\infty$ on the fibre ball. Since the above formula for $J(k,r)$ is built from
+continuous linear maps and the continuous bilinear evaluation $(k,r)\mapsto k r$,
+the resulting $\mathcal{L}(W,W)$-valued map is $C^\infty$ on the fibre ball
+(\texttt{rawJAt\_smooth}). The only non-trivial step is that a map into a continuous
+linear map space out of a finite-dimensional space is $C^\infty$ as soon as it is
+$C^\infty$ on every vector (\texttt{contDiffOn\_clm\_of\_apply}), proved using a
+basis of $V$ and the decomposition
+$A(x) = \sum_i \mathrm{smulRightL}(\varphi_i)(A(x)b_i)$.
+
+\paragraph{Conclusion.}
+\texttt{rawGraphStructure} combines the three verifications and produces
+$\mathrm{Nonempty}\,(\texttt{RawGraphStructure}\ \delta\ K\ R)$, which is exactly the
+locked target \texttt{verify\_LGM\_RAW}. The hypothesis $R(t,0)=0$ is recorded for
+the downstream zero-reference graph but is not needed to build the raw structure.
