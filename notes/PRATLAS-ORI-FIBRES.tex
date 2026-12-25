@@ -1,0 +1,24 @@
+\section*{PRATLAS-ORI-FIBRES: fibres of the virtual orientation}
+
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.allOrientationFibres},
+proving \texttt{AllOrientationFibres} (Pardon, Definitions 4.1.2 and 4.1.3, algebraic part).
+
+Fix $x\in X$ and write $H_{I,y}=\mathrm{Hom}(o_{E_I},o_{X_I^{\mathrm{reg}},y})$ for a regular point
+$y$ of the chart $I$ over $x$.
+\begin{enumerate}
+\item Since $\Gamma_\emptyset$ is trivial, the orbit axiom shows that two points of $X_I$ over $x$
+differ by an element of $\Gamma_I$. Transport $f\mapsto g_*\circ f\circ\rho(g)^{-1}_*$ does not
+depend on the chosen $g$, because a stabilizer of a point of the extra zero locus acts trivially on
+$H_{I,y}$ (local orientability). This gives canonical isomorphisms $\tau_{y y'}$ with
+$\tau_{yy}=\mathrm{id}$ and $\tau_{y'y''}\tau_{yy'}=\tau_{yy''}$.
+\item The indices of charts with a regular point over $x$ are closed under unions (footprint
+compatibility and lifting of regular points).
+\item For $I\subseteq J$ the normal comparison, conjugated by $\tau$ to chosen points, gives
+$\varphi_{IJ}\colon H_J\simeq H_I$. It does not depend on the compatible pair of points
+(equivariance) nor on the normal model (independence), and $\varphi_{IK}=\varphi_{IJ}\varphi_{JK}$.
+\item With a base chart $I_0$ from the covering axiom, set
+$\theta_I=\varphi_{I,I\cup I_0}\,\varphi_{I_0,I\cup I_0}^{-1}$. Then $\theta_I=\varphi_{IJ}\theta_J$
+for $I\subseteq J$. The fibre is $H_{I_0}$ and the identification at $y$ is $\tau\circ\theta_I$; the
+transport, stabilizer and square fields follow from the properties of $\tau$ and $\theta$.
+\end{enumerate}
+No hypothesis beyond those of \texttt{AllOrientationFibres} is used.

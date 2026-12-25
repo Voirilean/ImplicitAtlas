@@ -871,6 +871,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ChartTransp
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Comparison
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ComparisonComp
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ComparisonModel
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Fibres
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.FootLift
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Lines
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Model
