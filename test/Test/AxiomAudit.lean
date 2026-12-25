@@ -699,6 +699,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA-TUBE-FRAME"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA-TUBE"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLA"] },
+    { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-CORR-JTRANS"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-LC"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-CONN-PT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-FLB-MODEL-MULT"] },
