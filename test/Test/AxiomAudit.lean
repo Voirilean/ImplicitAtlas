@@ -804,6 +804,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-STA-NAT"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-STA-SUM"] },
     { module := voirileanMkName ["Targets", "PR_ANALYSIS_EL2-STA"] },
+    { module := voirileanMkName ["Targets", "PR_ATLAS"] },
     { module := voirileanMkName ["Targets", "PR_DRM_ASSEMBLY"] },
     { module := voirileanMkName ["Targets", "PR_DRM_BOUNDED"] },
     { module := voirileanMkName ["Targets", "PR_DRM_DUAL"] },
