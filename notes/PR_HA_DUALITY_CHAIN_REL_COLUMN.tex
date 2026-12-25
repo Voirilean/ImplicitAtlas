@@ -1,0 +1,92 @@
+\section*{Pardon A.6.4: the relative-chain column is acyclic (column input for the nine lemma)}
+\noindent Card \texttt{PR\_HA\_DUALITY\_CHAIN\_REL\_COLUMN}.
+
+\subsection*{Statement}
+For every commutative ring $R$, every integer $m$, every topological space $X$ and every subset
+$W\subseteq X$, the total complex $(\mathrm{relColumnSquare}\;R\;m\;X\;W).\mathrm{tot}$ is acyclic.
+
+\subsection*{The column square}
+Write $C_\bullet(X)$ for the non-augmented singular chains with coefficients in $R$
+(\texttt{HA.singularFunctor}), $C_\bullet(X,W):=\operatorname{cokernel}\bigl(C_\bullet(W)\to C_\bullet(X)\bigr)$
+for the relative chains (\texttt{HA.singularPair}), and let $\partial$ denote the boundary.
+The short exact sequence of chain complexes
+\[
+ 0\longrightarrow C_\bullet(W)\xrightarrow{\;\iota\;}C_\bullet(X)\xrightarrow{\;\pi\;}C_\bullet(X,W)\longrightarrow 0
+\]
+is the three-column complex of the title: in total chain degree $j$ the three positions carry
+$C_j(W)$, $C_{j+1}(X)$, $C_{j+2}(X,W)$. After regrading with \texttt{HA.regradeFunctor R m}
+(chain degree $k$ sits in cochain degree $m-k$; all other cochain degrees are zero) the three columns
+become cochain complexes and
+\[
+ \mathrm{tot}^{\,q}=C_{m-q-2}(W)\times C_{m-q-1}(X)\times C_{m-q}(X,W),
+\]
+i.e.\ in cochain degree $q$ the components have chain degrees $j,j+1,j+2$ with $j=m-q-2$, exactly as
+in Pardon's display. Concretely $\mathrm{tot}$ is \texttt{threeColumnTotal} applied to
+$\iota$ and $\pi$; the differential is
+\[
+ d(a,b,c)=\bigl(\partial a,\;\iota(a)-\partial b,\;\partial c+\pi(b)\bigr),
+\]
+so the internal differential of the $p$-th column carries the sign $(-1)^{p}$ while the structure
+maps $\iota,\pi$ are unsigned (this is the sign convention that makes $d^2=0$; the
+\texttt{Specs} predicate \texttt{TotalComplexOf} writes the signs in the opposite way and is not
+used here).
+
+\subsection*{Why the columns are acyclic}
+The assertion is Pardon's remark ``the columns are acyclic (by definition of relative chains)''. The
+definition of relative chains gives a \emph{degreewise split} short exact sequence: $C_n(X)$ is the
+free $R$-module on the set of singular $n$-simplices, and the simplices whose image is contained in
+$W$ form a subset of a basis. Hence
+\[
+ C_n(X)=C_n(W)\oplus C'_n(X)
+\]
+and, writing $r:C_\bullet(X)\to C_\bullet(W)$ for the projection onto the first summand (a linear
+retraction of $\iota$, not a chain map) and $s:C_\bullet(X,W)\to C_\bullet(X)$ for a section of
+$\pi$, the differential of the middle column takes the block form
+\[
+ \partial^{X}=\begin{pmatrix}\partial^{W}&\beta\\ 0&\partial^{X,W}\end{pmatrix},
+ \qquad \beta:=r\,\partial^{X}s ,
+\]
+with the key identity $\partial^{W}\beta=-\beta\,\partial^{X,W}$ (which follows from
+$\partial^{X}\partial^{X}=0$).
+
+With these data the total complex is acyclic by an explicit computation. Let $(a,b,c)$ be a cycle of
+total cochain degree $q$, i.e.\ $a\in C^{q}(W)$, $b\in C^{q-1}(X)$, $c\in C^{q-2}(X,W)$ with
+\[
+ \partial a=0,\qquad \iota(a)=\partial b,\qquad \partial c=-\pi(b).
+\]
+Put $u:=r(b)$, $z:=b-\iota(u)$, choose $b_c\in C^{q-2}(X)$ with $\pi(b_c)=c$ (possible since $\pi$
+is degreewise surjective) and use $\ker\pi=\operatorname{im}\iota$ to pick $v\in C^{q-1}(W)$ with
+\[
+ \iota(v)=z+\partial b_c .
+\]
+Then
+\[
+ (a,b,c)=d\bigl(u+v,\;b_c,\;0\bigr).
+\]
+Indeed, using $\iota\partial^{W}=\partial^{X}\iota$, $\pi\partial^{X}=\partial^{X,W}\pi$,
+$\partial^{X}\partial^{X}=0$ and $\pi\iota=0$ one checks the three components separately; for the
+first one needs $a=\partial^{W}(u+v)$, which follows from
+$a=r(\partial^{X}b)=\partial^{W}u+\beta(\pi b)=\partial^{W}u-\beta(\partial^{X,W}c)
+=\partial^{W}u+\partial^{W}(\beta c)=\partial^{W}(u+\beta c)$ and
+$\partial^{X}z=\iota(\partial^{W}v)$.
+
+\subsection*{Lean structure}
+\begin{itemize}
+\item \texttt{Column/Basic.lean}: the three-column total complex
+      (\texttt{threeColumnObj}, \texttt{threeColumnD}, \texttt{threeColumnTotal}), the column square
+      \texttt{RelColumnSquare} with its concrete instance \texttt{relColumnSquare R m X W}, and the
+      degree-transport lemmas (namespace \texttt{RelColumnAux}) used to move along
+      $\mathrm{tot}^{\,q-1}\to\mathrm{tot}^{\,q}$.
+\item \texttt{Column/Proof.lean}: the degreewise retraction \texttt{relRetract} of
+      $\iota=\ $pushforward along $W\hookrightarrow X$ (defined by restricting the simplices that land
+      in $W$ and killing the others), its transport under the regrading isomorphisms
+      (\texttt{retractExtendIso}, \texttt{surjExtendIso}, \texttt{kerExtendIso}), the core computation
+      \texttt{threeColumnTotal\_preimage} producing the explicit preimage $(u+v,b_c,0)$, and the main
+      theorem \texttt{rel\_column\_acyclic}.
+\end{itemize}
+The surjectivity of $\pi$ and the inclusion $\ker\pi\subseteq\operatorname{im}\iota$ are taken from
+\texttt{HA.Impl.LocalExcision} (\texttt{proj\_surjective}, \texttt{proj\_eq\_zero},
+\texttt{supp\_le\_range}), where they are proved from the description of relative chains as chains
+modulo the chains supported in $W$.
+
+Lean: \texttt{ImplicitAtlas.Full.HA.rel\_column\_acyclic}.
