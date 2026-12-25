@@ -490,6 +490,7 @@ import ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.Proof
 import ImplicitAtlas.Impl.Full.MC.MorseFunctionExistence.Proof
 import ImplicitAtlas.Impl.Full.MC.MorseSingularComparison.Model
 import ImplicitAtlas.Impl.Full.MC.MorseSmale.Basic
+import ImplicitAtlas.Impl.Full.MC.MorseSmaleGenericity.Proof
 import ImplicitAtlas.Impl.Full.MC.RationalCoefficients.Proof
 import ImplicitAtlas.Impl.Full.MC.SameDimensionOpen.Brouwer
 import ImplicitAtlas.Impl.Full.MC.SameDimensionOpen.Invariance
