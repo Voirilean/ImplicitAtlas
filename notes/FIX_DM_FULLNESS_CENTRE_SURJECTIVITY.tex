@@ -1,0 +1,196 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{FIX\_DM\_FULLNESS\_CENTRE\_SURJECTIVITY:\\ adding the centre-surjectivity hypothesis to the \texttt{FULLNESS} target}
+\date{2026-12-25 (session 22afadae-d238-435b-8521-8ae92ff26d25)}
+\begin{document}
+\maketitle
+
+\section*{Summary}
+The locked target \texttt{src/Targets/FULLNESS.lean} (theorem
+\texttt{verify\_pr\_analysis\_dm2\_charts\_smooth\_asm\_fullness}, proof term
+\texttt{Fullness.full\_near\_centre}) was \emph{false} as stated: specialising its conclusion at
+$b' = c = b$ forces $G \twoheadrightarrow \operatorname{Aut}(F_b)$, while its hypotheses only give
+injectivity (faithfulness).  Following the card description, exactly one hypothesis was added
+immediately after the faithfulness hypothesis: \emph{fullness of the action on the central fibre}.
+Every other hypothesis, the conclusion and all quantifiers are unchanged.  The corrected target
+typechecks against a temporary, unpublished stub carrying the new signature of
+\texttt{full\_near\_centre} (CHECK job \texttt{dfb2a30f-d65a-4a24-9bb9-c311c962c594}: \texttt{PASSED},
+axiom audit over $38\,756$ declarations).  A compatibility problem with the sibling card
+\texttt{GROUP-ACTION} is reported in \S6 (no foreign path was touched).
+
+\section{The defect}
+The old statement fixed a smooth family $F$ (\texttt{KSInjective}, node-free fibres, universal in the
+sense of \texttt{UNIV}) with a holomorphic equivariant action of a finite group $G$ fixing $b$, a
+choice of lifts \texttt{lift} with the transport property, and faithfulness at $b$, and claimed an
+invariant open $V \ni b$ such that every isomorphism $e : F_{b'} \cong F_c$ ($b',c \in V$) is
+induced by a \emph{unique} $\gamma \in G$.  Taking $b' = c = b$ and $e = \alpha$ an arbitrary
+automorphism of the central fibre, the conclusion gives $\gamma \in G$ with
+$\gamma \cdot \operatorname{realise}_b x = \operatorname{realise}_b(\alpha x)$ for all $x$, i.e.\ the
+canonical map $G \to \operatorname{Aut}(F_b)$ is surjective.  Nothing in the hypotheses forces this.
+Counterexample: $G$ trivial acting on the Kuranishi (universal) family of a smooth genus~$2$ curve
+over a small ball $B \subset H^1(C,T_C)$; all hypotheses hold, but the hyperelliptic involution
+$\iota \neq \mathrm{id}$ of the central fibre is induced by no element of $G$.
+This was verified in Lean by the previous \texttt{FULLNESS} session
+(\texttt{scratch/Evidence.lean}, job \texttt{aeddda45-b4c0-450a-b656-da8438e079ba},
+\texttt{fullness\_conclusion\_implies\_surjectivity}: the conclusion at $b'=c=b$ implies
+$\forall \alpha,\ \exists \gamma$; \texttt{PASSED}).  The planned route had silently identified $G$
+with $\operatorname{Aut}(F_b)$: in \texttt{IsomProper.Basic.isom\_proper} the family $W$ is indexed by
+\emph{all} $\gamma : \texttt{MarkedCurve.Iso}(F_b, F_b) = \operatorname{Aut}(F_b)$, not by $G$.
+
+\section{Paper alignment}
+Pardon, \emph{Implicit atlases and virtual fundamental classes} (1309.2370v6), Definition 9.2.1(iv)
+(text copy lines 4241--4244): ``$M_\alpha$ is a smooth $\Gamma_\alpha$-manifold equipped with an
+isomorphism of orbifolds between $M_\alpha/\Gamma_\alpha$ and an open subset of
+$\bar M_{g,n+r_\alpha}/S_{r_\alpha}$ (let $C_\alpha \to M_\alpha$ be the pullback of the universal
+family; the action of $\Gamma_\alpha$ on $M_\alpha$ lifts canonically to $C_\alpha$ by the universal
+property of the pullback)''.  Footnote~32 (lines 4270--4271): ``the fibers of $C_\alpha \to M_\alpha$
+are nodal curves \ldots (not quotiented by their automorphism group)''.  Footnote~31 (lines
+4267--4269): $\Gamma_\alpha$ is \emph{not} assumed to act effectively on $M_\alpha$.
+In the Deligne--Mumford picture (DM 1969 \S1, Lem.~(1.3)--(1.4), Thm.~(1.11)) the chart at a smooth
+point $[C]$ is the Kuranishi family with $\Gamma_\alpha = \operatorname{Aut}(C)$: the fibres are not
+rigidified, so the isotropy of the pulled-back universal family at the central point is the
+\emph{full} automorphism group of the fibre.  This is exactly the hypothesis added here; it is a
+condition at the single point $b$ (the centre), not on a neighbourhood.  Footnote~31 is consistent
+with keeping \texttt{faithful} (faithfulness on the central \emph{fibre}, weaker than effectiveness
+on the base) and adding the centre condition rather than replacing faithfulness by something
+stronger.
+
+\section{Before / after (\texttt{src/Targets/FULLNESS.lean})}
+Old file (30 lines, sha256 \texttt{9a2b4cbefceeab8e38cf3f584eb143c3d1d4fd490437987d14e4232993e79d6f}),
+lines 25--26:
+\begin{verbatim}
+      (∀ γ : G, (∀ x : (F.obj b).val.curve.C, γ • (F.realise b x).val = (F.realise b x).val) → γ = 1) →
+    ∃ (V : Set F.B) (hV : IsOpen V) (hVb : b ∈ V) (hinv : ∀ γ : G, ∀ x ∈ V, γ • x ∈ V),
+\end{verbatim}
+New file (36 lines, sha256 \texttt{9ab6647f2b0107b03be2a4e6238556eb3bfaf4c796cccc9c87bb257851752e31}),
+lines 29--32:
+\begin{verbatim}
+      (∀ γ : G, (∀ x : (F.obj b).val.curve.C, γ • (F.realise b x).val = (F.realise b x).val) → γ = 1) →
+      (∀ α : MarkedCurve.Iso (F.obj b).val (F.obj b).val, ∃ γ : G,
+        ∀ x : (F.obj b).val.curve.C, γ • (F.realise b x).val = (F.realise b (α.hom x)).val) →
+    ∃ (V : Set F.B) (hV : IsOpen V) (hVb : b ∈ V) (hinv : ∀ γ : G, ∀ x ∈ V, γ • x ∈ V),
+\end{verbatim}
+The added hypothesis is character-for-character the one prescribed by the card description
+(lines 30--31).  Lines 1--28 (imports, \texttt{open}, \texttt{KSFAM} and \texttt{UNIV} hypotheses,
+smoothness/equivariance of the action, \texttt{fix}, \texttt{lift}, \texttt{transport}) and lines
+32--36 (conclusion with $\exists!$ and the proof term \texttt{Fullness.full\_near\_centre}) are
+untouched.  The only other edit is the docstring (lines 6--11), which now documents the new
+hypothesis and the counterexample; it is a comment and changes no Lean-level content.  The local
+diff was checked mechanically (unified diff of old vs.\ new: exactly the docstring hunk and the
+two inserted lines; no CRLF, trailing-newline state preserved).  Forbidden-word scan of the target:
+none (\texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/\texttt{implemented\_by}/
+\texttt{unsafe}/\texttt{import Targets}).
+
+\section{Why this is the minimal correct fix}
+\begin{itemize}
+\item \emph{Not a weakening of anything else}: the change only adds a hypothesis, as mandated by
+the card; nothing is removed and no quantifier is moved.  The statement becomes weaker (easier to
+prove) precisely because the old one was false.
+\item \emph{Together with faithfulness the new hypothesis says $G \cong \operatorname{Aut}(F_b)$}:
+the map $\gamma \mapsto \operatorname{lift}\gamma\,b$ is injective by \texttt{faithful} (via
+\texttt{transport} at $b$ and injectivity of $\operatorname{realise}_b$) and surjective by the new
+hypothesis.  This is the DM identity $\Gamma_\alpha = \operatorname{Aut}(C_\alpha)$.
+\item \emph{It is a centre condition, not a neighbourhood condition}: the hypothesis quantifies over
+the single fibre $F_b$ only.  Surjectivity on a whole neighbourhood is part of the \emph{conclusion}
+($V$), to be proved; nothing about a neighbourhood is presupposed.
+\item \emph{Not vacuous}: the construction planned in the sibling card \texttt{GROUP-ACTION}
+($G := \texttt{automorphismGroup}\ (\texttt{markedRelation}\ g\ n)\ (F.obj\ b).val$, lifts read off
+from \texttt{iso\_mem\_iff}) satisfies it by design (see \S6 for the interface caveat).
+\end{itemize}
+
+\section{Compatibility with the parent / sibling interfaces}
+\subsection{\texttt{IsomProper.Basic.isom\_proper} (completed): compatible, unchanged}
+\begin{verbatim}
+∀ W : MarkedCurve.Iso (F.obj b).val (F.obj b).val → Set (F.T × F.T), (∀ γ, IsOpen (W γ)) →
+(∀ γ x, ((F.realise b x).val, (F.realise b (γ.hom x)).val) ∈ W γ) →
+∃ V, IsOpen V ∧ b ∈ V ∧ ∀ a ∈ V, ∀ c ∈ V, ∀ e : Iso (F.obj a).val (F.obj c).val,
+  ∃ γ : Iso (F.obj b).val (F.obj b).val, ∀ x, (graph of e) ∈ W γ
+\end{verbatim}
+The index set is $\operatorname{Aut}(F_b)$, which is exactly what the new hypothesis connects to
+$G$: for $\alpha \in \operatorname{Aut}(F_b)$ choose $\gamma$ with
+$\gamma \cdot \operatorname{realise}_b x = \operatorname{realise}_b(\alpha x)$ and put
+$W_\alpha := (p, q) \mapsto (p, \gamma^{-1}\cdot q)$ preimage of the rigid neighbourhood $W_{\mathrm{rig}}$
+of \texttt{isom\_rigid}.  $W_\alpha$ is open ($\gamma^{-1}$ acts holomorphically on $F.T$) and contains
+the graph of $\alpha$ because $\gamma^{-1}\cdot \operatorname{realise}_b(\alpha x) =
+\operatorname{realise}_b x$.  If the graph of $e : F_{b'} \cong F_c$ lies in $W_\alpha$, then by
+\texttt{transport} the graph of $\operatorname{lift}(\gamma^{-1})\,c \circ e$ lies in
+$W_{\mathrm{rig}}$, and \texttt{isom\_rigid} gives $\gamma^{-1}\cdot c = b'$ and $e = \gamma$ on
+realised points.  No change of \texttt{isom\_proper} is needed.
+\subsection{\texttt{IsomRigid.Basic.isom\_rigid} (completed): compatible, unchanged}
+Supplies $W_{\mathrm{rig}}$ and the rigidity conclusion; it does not mention $G$ at all.
+\subsection{\texttt{PATCHCORE} / \texttt{PATCHCORE-IMPL} (completed): compatible, unchanged}
+The conclusion of \texttt{full\_near\_centre} is verbatim the hypothesis \texttt{hfull} of
+\texttt{verify\_patchcore\_impl} ($\forall b' \in V, \forall c \in V, \forall e, \exists!\ \gamma$,
+on an invariant open $V \ni \texttt{centre}$), so the \texttt{PATCHCORE} interface is unaffected.
+Note that the \texttt{PatchCore} structure (\texttt{Assembly/PatchCore.lean}, fields
+\texttt{centre}, \texttt{G}, \texttt{actB}, \texttt{actT}, \texttt{equivariant},
+\texttt{fix\_centre}, \texttt{lift}, \texttt{transport}, \texttt{faithful}) has no field relating
+$G$ to the automorphism group of the central fibre; its docstring says explicitly ``the group is not
+assumed to be the full automorphism group of the central fibre''.  Hence the parent assembly must
+obtain the new hypothesis from the \texttt{GROUP-ACTION} side.
+\subsection{\texttt{GROUP-ACTION} (ACTIVE in another session): \textbf{interface gap --- reported, not modified}}
+The locked statement \texttt{verify\_pr\_analysis\_dm2\_charts\_smooth\_asm\_group\_action}
+(card \texttt{targetCode}; not yet in the mainline \texttt{src/Targets/}) concludes
+\begin{verbatim}
+∃ (V : Set F.B) (hV : IsOpen V) (hVb : b ∈ V) (Pc : PatchCore g n),
+  Pc.toCurveFamilyData = restrictData F V hV ∧ Nonempty (MarkedCurve.Iso (Pc.obj Pc.centre).val A.val)
+\end{verbatim}
+For an abstract \texttt{PatchCore} the canonical map $G \to \operatorname{Aut}(F_b)$ is only
+injective (\texttt{faithful}); the trivial-group example shows that the new hypothesis
+\texttt{hfull} of \texttt{FULLNESS} is \emph{not} derivable from this conclusion.  The construction
+described in the \texttt{GROUP-ACTION} card does provide it internally ($G$ is the full
+automorphism group and $\operatorname{lift}\gamma$ at the centre is $\gamma$'s own isomorphism), but
+this is invisible at the level of the locked statement.  Consequently the parent
+\texttt{PR\_ANALYSIS\_DM2-CHARTS-SMOOTH-ASM} (status \texttt{BLOCKED}; description: construct a chart
+with $G = \operatorname{Aut}(A)$) can no longer chain \texttt{GROUP-ACTION} $\to$ \texttt{FULLNESS}
+without an additional datum.  \textbf{Suggested fix} (requires a separate \texttt{MAINTENANCE} card;
+neither path is owned here, and \texttt{GROUP-ACTION} is being worked on): extend the
+\texttt{GROUP-ACTION} conclusion with the centre condition, e.g.
+\begin{verbatim}
+∀ α : MarkedCurve.Iso (Pc.obj Pc.centre).val (Pc.obj Pc.centre).val, ∃ γ : Pc.G,
+  ∀ x : (Pc.obj Pc.centre).val.curve.C,
+    γ • (Pc.realise Pc.centre x).val = (Pc.realise Pc.centre (α.hom x)).val
+\end{verbatim}
+(or the stronger form $\forall \gamma : Pc.G,\ \operatorname{lift}\gamma\ \texttt{centre} =
+\texttt{iso\_mem\_iff}.mp\ \gamma.\texttt{property}.1.\texttt{some}$), which the planned
+construction already yields; alternatively add such a field to \texttt{PatchCore} (\texttt{PATCHCORE}
+paths).  Until then the parent card's dependency chain has a gap; this does not affect the
+correctness of the present target.
+
+\section{Verification record}
+\begin{itemize}
+\item \texttt{write src/Targets/FULLNESS.lean} (owned): sha256
+\texttt{9ab6647f2b0107b03be2a4e6238556eb3bfaf4c796cccc9c87bb257851752e31}, 36 lines.
+\item \texttt{check --kind CHECK --stubs-file stubs.json --wait}: job
+\texttt{dfb2a30f-d65a-4a24-9bb9-c311c962c594}, \texttt{finished with state=PASSED}.  Log: axiom audit
+passed ($38\,756$ declarations); ``Phase 2: Typechecking 1 staged target(s) (1 temporary stub(s))'';
+the stub module \texttt{Assembly.Fullness.Basic} built (only warning: ``declaration uses 'sorry'',
+expected for a signature stub); \texttt{src/Targets/FULLNESS.lean} built with only the three
+pre-existing ``unused variable'' linter warnings (\texttt{hV}, \texttt{hVb}, \texttt{hinv}, line 32).
+\item The stub \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredCurveFamilies/Charts/Smooth/Assembly/Fullness/Basic.lean}
+carries only the new signature of \texttt{full\_near\_centre} (statement identical to the target's,
+checked mechanically) with \texttt{:= by sorry}; it was passed through \texttt{--stubs-file} only and
+was never written into the session workspace or the mainline.  The proof of \texttt{full\_near\_centre}
+remains the task of the \texttt{FULLNESS} proof card.
+\end{itemize}
+
+\section{Remarks for the \texttt{FULLNESS} proof card (route check, not done here)}
+Existence: apply \texttt{isom\_proper} with $W_\alpha := (\mathrm{id}\times\gamma^{-1})^{-1}(W_{\mathrm{rig}})$
+as in \S6.1; if $V_{\mathrm{prop}}$ is the neighbourhood it returns and $V_{\mathrm{rig}}$ the one of
+\texttt{isom\_rigid}, then $V := \bigcap_{\delta \in G} \delta\cdot V_{\mathrm{prop}} \cap
+\bigcap_{\delta \in G} \delta\cdot V_{\mathrm{rig}}$ is open (each $\delta$ acts by a holomorphic
+homeomorphism), contains $b$ ($\delta \cdot b = b$) and is invariant (the finite intersection is
+reindexed by $\gamma\delta$); for $b', c \in V$ the isomorphism $\operatorname{lift}(\gamma^{-1})\,c
+\circ e$ has graph in $W_{\mathrm{rig}}$, so \texttt{isom\_rigid} gives $\gamma\cdot b' = c$ and
+$e = \gamma$ on realised points.  Uniqueness: if $\gamma_1, \gamma_2$ both work, $\delta :=
+\gamma_2^{-1}\gamma_1$ fixes $b'$ and acts trivially on the fibre $F_{b'}$; faithfulness is only
+available at $b$, so this step must transport triviality from $b'$ back to $b$.  Note that
+\texttt{lift} carries no holomorphy, so the argument has to run through the holomorphic action on
+$F.T$ (the card's hint: faithfulness plus local openness of the projection of the smooth family
+excludes a non-identity element acting completely trivially on a small enough neighbourhood).  This is
+the only step not covered by \texttt{isom\_proper}/\texttt{isom\_rigid}; no unproved analytic
+continuation on a whole neighbourhood should be used.
+
+\end{document}
