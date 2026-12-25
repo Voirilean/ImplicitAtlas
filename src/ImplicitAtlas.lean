@@ -958,6 +958,9 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Stabilizati
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Stabilization.Naturality.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Stabilization.Sum.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredGluing.Result
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.BoundaryOrientation.Basic
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.BoundaryOrientation.Descent
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.BoundaryOrientation.LocalGen
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.FootprintGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.LabelsGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ChartTransport

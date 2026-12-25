@@ -1,0 +1,45 @@
+\section*{Card \texttt{PRATLAS-BDO}: Virtual Orientation Sheaf on the Boundary Atlas}
+
+\subsection*{Target and Literature Alignment}
+\begin{itemize}
+  \item \textbf{Reference:} J.~Pardon, \emph{Implicit atlases and intrinsic virtual fundamental classes} (arXiv:1309.2370 v6, \texttt{docs/shared/papers/Pardon-1309.2370-ImplicitAtlas.pdf}):
+  Definitions~3.2.1 and~3.2.3 (p.~33, implicit atlases with boundary and restriction to $\partial X$), Convention~4.0.1 (p.~34), Definitions~4.1.1--4.1.3 (pp.~34--35, orientation modules, local orientability, and existence of the virtual orientation sheaf $o_{X,A}$), and Appendix~A.1.2--A.1.3, A.3.5, A.6.2--A.6.7 (open sheaves, stalks, inverse images, and relief cycles).
+  \item \textbf{Locked Lean target:} \texttt{Targets.PRATLAS-BDO.verify\_pratlas\_bdo}, realized by
+  \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAtlas.BoundaryOrientation.boundaryOrientationExists}:
+  \[
+    \forall (\iota, X, d, A, R, h : \mathrm{BoundaryRestrictionValid}\ A),\quad
+    \mathrm{OrientationExists}\ A\ R \longrightarrow \mathrm{BoundaryOrientationExists}\ A\ R\ h.
+  \]
+\end{itemize}
+
+\subsection*{Key Mathematical Observation}
+Unfolding \texttt{BoundaryOrientationExists A R h}, the goal is to construct an \texttt{OrientationSystem} $O_{\partial}$ on $\partial X$ satisfying \texttt{IsOrientation (boundaryAtlas A h) R} $O_{\partial}$ from \texttt{OrientationExists A R} and \texttt{LocallyOrientable (boundaryAtlas A h)}.
+Although Pardon's Section~4 states Convention~4.0.1 ($\#\Gamma_\alpha \in R^\times$) globally for the VFC package, the \emph{existence} of the virtual orientation sheaf in Definition~4.1.3 does not require inverting group orders once local orientability is formulated over $\mathbb{Z}$ (\texttt{LocallyOrientable} in \texttt{Specs/Full/GA/StabilizerOrientation.lean}):
+\begin{enumerate}
+  \item By \texttt{GA.Impl.ScalarOrient.compare}, integral local orientability implies \texttt{LocallyOrientableOver B R} for \emph{every} commutative ring $R$, with no invertibility assumption on $\#\Gamma_\alpha$.
+  \item All prerequisites on the boundary atlas $B := \mathrm{boundaryAtlas}\ A\ h$---normal models (\texttt{Model.normalModelExistence}), rank-one local orientation lines and relief stalk identifications (\texttt{LineRank.lineRanks}, \texttt{ReliefStalk.stalkByRelief}, \texttt{Lines.normalProductLaws}), normal comparison laws (\texttt{Comparison}), and equivariant algebraic fibre descent (\texttt{Fibres.fibreData})---hold without \texttt{UnitsAt}.
+  \item Gluing the algebraic fibres $F$ into a rank-one local system uses only finite stabilizer slices (by Hausdorffness of $X_I^{\mathrm{reg}}$), equivariant transport of relief cycles, and ascent/descent along normal models (\texttt{Glue.Transfer.ascent}, \texttt{Glue.Transfer.descent}); no group averaging by $|\Gamma_I|^{-1}$ is needed.
+\end{enumerate}
+
+\subsection*{Lean Proof Architecture}
+The proof is split across three modules under \texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAtlas/BoundaryOrientation/}:
+\begin{enumerate}
+  \item \texttt{LocalGen.lean}:
+  \begin{itemize}
+    \item \texttt{reliefTransport} and \texttt{represents\_transport}: functorial pushforward of a \texttt{ReliefCycle} along the homeomorphism $\mathrm{act}(g)$ ($g \in \Gamma_I$), matching \texttt{chartTransport} via \texttt{ReliefStalk.chainClass\_map}.
+    \item \texttt{isRegularSection\_transport}: transporting a regular section of $\mathrm{Hom}(o_{E_I}, o_{X_I^{\mathrm{reg}}})$ by $g \in \Gamma_I$ preserves \texttt{IsRegularSection}.
+    \item \texttt{exists\_local\_generator}: starting from a local chart frame $(W, \tau)$ (\texttt{SheafLocal.exists\_local\_frame}) and a stabilizer slice around $y_0$ over $x_0$, uses \texttt{tauAux\_stab} (from \texttt{LocallyOrientableOver B R}) to shrink to a neighbourhood $W_0$ where stabilizer elements fix $\tau$ on the regular zero set. This descends $\tau$ to a section $\sigma_0$ of \texttt{compatibleFamilies} over the open neighbourhood $U = \mathrm{pr}_1(\{z \mid z.\mathrm{chart} \in W_0\}) \ni x_0$; regularity on every chart $J$ follows from chart $I$ via \texttt{Transfer.ascent} ($I \subseteq I \cup J$) and \texttt{Transfer.descent} ($J \subseteq I \cup J$). The generator $\sigma_0$ freely generates each fibre on $U$ and writes every compatible section over $V \le U$ locally as a constant scalar multiple of $\sigma_0$.
+  \end{itemize}
+  \item \texttt{Descent.lean}:
+  \begin{itemize}
+    \item \texttt{descentOpen} and \texttt{descentOpen\_sheaf}: the open presheaf of compatible families (\texttt{Glue.Frame.compatibleFamilies}) satisfies \texttt{HA.OpenSheafCondition} (Pardon A.1.3), shrinking relief cycles along open preimages via \texttt{exists\_open\_regular\_of\_open\_regularZero}.
+    \item \texttt{descentOpen\_rankOne}: using \texttt{exists\_local\_generator} and \texttt{HA.Impl.OpenEmbeddingSections.inverseOpenSection\_bijective}, constructs an explicit natural isomorphism $(\mathrm{restrictOpen}\ \mathrm{descentOpen}\ U) \cong \mathrm{constantOpen}\ R$ (Pardon Def.~4.1.3).
+    \item \texttt{descentStalk}: canonical stalk isomorphism $\mathrm{openStalk}\ (\mathrm{descentOpen}\ B\ R\ F)\ x \simeq_R F.\mathrm{fibre}\ x$, proved injective via \texttt{HA.Impl.StalkKernel.openGerm\_eq\_zero\_iff} and surjective from the free local generator $\sigma_0$.
+    \item \texttt{descent\_sheafIdentification}: proves both directions of \texttt{SheafIdentification} (\texttt{IsPulledBackSection} $\leftrightarrow$ \texttt{IsRegularSection}).
+  \end{itemize}
+  \item \texttt{Basic.lean}:
+  \begin{itemize}
+    \item \texttt{existsOrientation\_of\_locallyOrientable}: combines \texttt{Model}, \texttt{LineRank}, \texttt{ScalarOrient.compare}, \texttt{Lines}, \texttt{ReliefStalk}, \texttt{Comparison}, \texttt{Fibres}, and \texttt{Descent} to establish $\mathrm{LocallyOrientable}\ B \to \exists O,\ \mathrm{IsOrientation}\ B\ R\ O$ for every atlas $B$ and commutative ring $R$.
+    \item \texttt{boundaryOrientationExists}: specializes to $B := \mathrm{boundaryAtlas}\ A\ h$ to discharge \texttt{verify\_pratlas\_bdo}.
+  \end{itemize}
+\end{enumerate}
