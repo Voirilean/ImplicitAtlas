@@ -123,3 +123,26 @@ written while probing, and `vl.sh delete` refuses to remove target files
 ("不能删除已有任务卡的目标文件 ... 请直接编辑修复其内容"); `changedFiles` is diff-based, so
 restoring its original content does not clear it.  A fresh session that never touches the
 target file can finish directly.
+
+
+## Fifth attempt (session `0b31f45e-1d64-49d3-9c36-bc40b2a051cb`, 2026-12-25 16:02–16:40 UTC) — finish accepted, ACCEPTANCE OOM
+
+Fresh workspace, exactly the five non-target files (target file never touched; `changedFiles` = the five
+files listed under "Fourth attempt"). Results:
+
+* SOURCE check PASSED (2396 Lean files).
+* LEAN check `KSheaf/LocalCompactRegression.lean` (imports Specs IntervalTotalization, Basic, KSheaf.Proof)
+  **PASSED**, job `43232451-7095-41de-a4ba-79817973622e` (16:19 UTC).
+* `vl.sh finish` POST **accepted** (no 400 any more) three times; every ACCEPTANCE job is **OOM-killed**
+  on the only worker `starry-sky-155-ubuntu` (`Finished with result: oom-kill`, memory peak 6.1G, swap 0),
+  at ~7260/7510 modules, with **zero Lean errors** in the log:
+  `0e8cd38e-6d2c-4045-aabb-bf0d158b2cc1`, `2db7426a-7649-4560-aa34-58b5d42e1d16`,
+  `05425e2a-5aaf-4653-9575-87e0b31285a6`.
+  The failure point (TerminalAnalysis / TerminalAtlas / VA modules) is unrelated to the changed files,
+  which were themselves built successfully in the LEAN job.
+
+Note: `notes/FIX_HA_HOCOLIM_LOCALLY_COMPACT.tex` item 3 was reworded to say the target file is untouched.
+The copy in `FIX_HA_HOCOLIM_LOCALLY_COMPACT-files/notes.tex` is the older wording.
+
+**What is needed:** a worker with more memory (or a lower-memory ACCEPTANCE build) for project
+`implicit-atlas`; then re-run `vl.sh finish` with exactly these five files. No further Lean work is required.
