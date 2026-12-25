@@ -1,0 +1,23 @@
+\section*{PR\_ANALYSIS\_DM2-CHARTS-NODE-KSFAM-PLUMB-TOTAL: the plumbing total space}
+
+\noindent Lean target: \texttt{Targets.verify\_PR\_ANALYSIS\_DM2\_CHARTS\_NODE\_KSFAM\_PLUMB\_TOTAL},
+proved by \texttt{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.KSFamily.plumbingTotalSpace}
+(module \texttt{.../KSFamily/Gluing/Total/Basic.lean}); it uses
+\texttt{plumbingGlue} (card \texttt{...-PLUMB-GLUE}).
+
+\paragraph{Sources.} Deligne--Mumford 1969 \S1; A.~Gupta, arXiv:1311.4933 \S2 (plumbing $xy=t$);
+Arbarello--Cornalba--Griffiths, Ch.~XI.
+
+\paragraph{Construction.} $W$ is the open set of $(c,s)\in M\times\mathbb C^E$ with
+$|s_e|<\rho^2/4$ and $c$ outside all images of $P\times\{|z|\le\rho/2\}$; it is open because these
+images are closed ($q\circ j_k=\mathrm{pr}_1$ and $q$ is proper over $P$). The neck $V_e$ is
+$\{(x,y,t,s'):|x|,|y|<\rho,\ |xy|<\rho^2/4,\ t\in P,\ |s'_{e'}|<\rho^2/4\}$, placed in the model
+$\mathbb C^{m+1}\times\mathbb C^E$ by a linear isomorphism. The gluing sends $(j_{e,+}(t,z),s)$ to
+$(z,s_e/z,t,s')$ and $(j_{e,-}(t,z),s)$ to $(s_e/z,z,t,s')$ for $\rho/2<|z|<\rho$. The two branches
+do not overlap in $V_e$ since $|s_e/z|<\rho/2$; disjointness of the coordinates gives disjoint
+sources, and the graph is closed because $w\in W$ forces $|z|>\rho/2$.
+
+\paragraph{Projection and properness.} $\mathrm{proj}=(q(c),s)$ on $W$ and $(t,s)$ with $s_e=xy$ on
+the neck. For compact $K$ inside the base, $\mathrm{proj}^{-1}K$ is the union of the image of the
+compact set of $W$ away from the open discs of radius $3\rho/4$ and the images of the compact neck
+pieces $|x|,|y|\le3\rho/4$.
