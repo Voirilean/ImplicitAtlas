@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{hyperref}
+\geometry{margin=2.6cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Lp}{L^{1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title{PR\_ANALYSIS\_EL2-ELL-LOC-REG-FOUR-BASIC\\[2mm]
+Elementary API of the one-dimensional and plane Fourier transforms}
+\author{Voirilean card notes (project \texttt{implicit-atlas})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope}
+This card delivers the Fourier base layer used later by the local elliptic regularity
+argument: the definitions of the one-dimensional transform \lean{fourier1D}, the convolution
+\lean{conv1D}, the plane transform \lean{planeFourier}, and their elementary API --- linearity,
+reflection, conjugation, and the $\Lp$ bounds of Folland, \emph{Real Analysis}, Theorem 8.22
+($\widehat f$ is bounded and continuous for $f\in\Lp$).  In Pardon's terminology this is the
+Fourier analysis invoked in Appendix B.5.2 (p.~146); see Section 4.
+
+The delivered files are
+\begin{itemize}
+  \item \lean{src/ImplicitAtlas/Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/Elliptic/Local/Regularity/Fourier/OneD/Basic.lean}
+    (definitions and the one-dimensional API),
+  \item \lean{.../Fourier/Plane/Defs.lean} (the plane transform, its API, and the single
+    assembly theorem \lean{verify\_PR\_ANALYSIS\_EL2\_ELL\_LOC\_REG\_FOUR\_BASIC}),
+  \item these notes.
+\end{itemize}
+All declarations live in the namespace
+\lean{ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.Elliptic.Local.Regularity.Fourier},
+which the target opens, so every conjunct below is discharged by referring to a theorem by name.
+
+\section*{1. Setting}
+On $(\R,\mathrm{vol})$, with the \emph{unitary} normalisation of the kernel,
+\[
+  \widehat f(\xi)\;=\;\lean{fourier1D}\ f\ \xi
+  \;=\;\int_{\R} \exp\bigl(-2\pi\mathrm{i}\,x\xi\bigr)\,f(x)\,\mathrm{d}x,
+  \qquad
+  (f*g)(x)\;=\;\lean{conv1D}\ f\ g\ x\;=\;\int_{\R} f(x-y)\,g(y)\,\mathrm{d}y,
+\]
+for $f,g:\R\to\C$.  On the tangent plane
+$\lean{PlaneCoord}=\lean{EuclideanSpace}\ \R\ (\lean{Fin}\ 2)$ (defined in
+\lean{ImplicitAtlas.Specs.Full.EL.WeakDerivatives}, together with \lean{planeDir}),
+\[
+  \widehat v(\xi)\;=\;\lean{planeFourier}\ v\ \xi
+  \;=\;\int \exp\Bigl(-2\pi\mathrm{i}\sum_{d} x_d\,\xi_d\Bigr)\,v(x)\,\mathrm{d}x,
+  \qquad v:\lean{PlaneCoord}\to\R .
+\]
+Both integrals are Bochner integrals (\lean{MeasureTheory.integral}) with respect to Lebesgue
+measure.  A definitional fact matters throughout: the Bochner integral of a
+\emph{non-integrable} function is zero by definition.
+
+\section*{2. The nine conjuncts and their provenance}
+The target statement is a nine-fold conjunction.  We list each conjunct, the theorem that
+proves it, and the mathematical source.
+
+\begin{enumerate}
+  \item \textbf{Additivity on $\Lp$} (\lean{fourier1D\_add}, \lean{OneD/Basic.lean}, line 80):
+  for $\int\!\|f\|,\int\!\|g\|<\infty$,
+  $\widehat{f+g}(\xi)=\widehat f(\xi)+\widehat g(\xi)$.
+  \emph{Source}: linearity of the Bochner integral (\lean{MeasureTheory.integral\_add}); the
+  integrands are integrable because the kernel has modulus one
+  (\lean{integrable\_fourier1D\_integrand}).  The $\Lp$ hypotheses are indispensable, see
+  Section 5.
+
+  \item \textbf{Scalar homogeneity} (\lean{fourier1D\_const\_mul}, line 87):
+  $\widehat{cf}=c\,\widehat f$ for $c\in\C$ and arbitrary $f$.
+  \emph{Source}: the integral is linear, \lean{MeasureTheory.integral\_smul}.
+
+  \item \textbf{Reflection} (\lean{fourier1D\_comp\_neg}, line 96):
+  $\widehat{f(-\cdot)}(\xi)=\widehat f(-\xi)$ for arbitrary $f$.
+  \emph{Source}: invariance of Lebesgue measure under $x\mapsto-x$
+  (\lean{Measure.measurePreserving\_neg}) together with
+  \lean{MeasurePreserving.integral\_comp}; the kernel identity
+  $\exp(-2\pi\mathrm{i}\,(-y)\xi)=\exp(-2\pi\mathrm{i}\,y(-\xi))$ is a rewriting.
+
+  \item \textbf{Conjugation} (\lean{fourier1D\_conj}, line 121):
+  $\widehat{\overline f}(\xi)=\overline{\widehat f(-\xi)}$ for arbitrary $f$.
+  \emph{Source}: the Bochner integral commutes with the continuous (antilinear) map of complex
+  conjugation (\lean{integral\_conj}; Mathlib v4.16 has no \lean{integral\_star} or
+  \lean{Complex.conjL}), combined with \lean{Complex.exp\_conj}.  Conjugating the kernel
+  $\exp(-2\pi\mathrm{i}\,x(-\xi))$ produces exactly the kernel at $\xi$.
+
+  \item \textbf{Continuity of $\widehat f$} (\lean{continuous\_fourier1D}, line 149):
+  $f\in\Lp\Rightarrow\widehat f$ is continuous.
+  \emph{Source}: Folland, \emph{Real Analysis}, Theorem 8.22\,(b).  In Lean this is dominated
+  convergence for continuous parameters, \lean{MeasureTheory.continuous\_of\_dominated}, with
+  dominating function $x\mapsto\|f(x)\|$ and pointwise continuity of the kernel
+  (\lean{continuous\_fourier1DKernel\_right}).
+
+  \item \textbf{The $\Lp$ bound} (\lean{norm\_fourier1D\_le}, line 164):
+  $f\in\Lp\Rightarrow\|\widehat f(\xi)\|\le\int_{\R}\|f(x)\|\,\mathrm{d}x=\|f\|_{\Lp}$ for every $\xi$.
+  \emph{Source}: Folland, Theorem 8.22\,(a).  In Lean:
+  \lean{MeasureTheory.norm\_integral\_le\_integral\_norm} and
+  $\|\exp(-2\pi\mathrm{i}\,x\xi)\|=1$ (\lean{norm\_fourier1DKernel}).
+
+  \item \textbf{Plane additivity on $\Lp$} (\lean{planeFourier\_add}, \lean{Plane/Defs.lean}, line 124):
+  for $\int\!\|v\|,\int\!\|w\|<\infty$,
+  $\widehat{v+w}(\xi)=\widehat v(\xi)+\widehat w(\xi)$.
+  \emph{Source}: as in (1), with \lean{integrable\_planeFourier\_integrand} and
+  \lean{Integrable.ofReal} for the real-to-complex coercion.
+
+  \item \textbf{Plane scalar homogeneity} (\lean{planeFourier\_const\_mul}, line 138):
+  $\widehat{cv}=c\,\widehat v$ for $c\in\R$ (coerced to $\C$) and arbitrary $v$.
+  \emph{Source}: as in (2).
+
+  \item \textbf{Integrability of compactly supported continuous functions}
+  (\lean{integrable\_coe\_of\_compact\_support}, line 117, via
+  \lean{integrable\_of\_compact\_support}, line 85): if $v:\lean{PlaneCoord}\to\R$ is
+  continuous with compact support, then $x\mapsto(v(x):\C)$ is integrable.
+  \emph{Source}: a standard fact of Lebesgue integration --- a bounded measurable function
+  supported on a set of finite measure is integrable.  In Lean: $v$ is bounded on the compact
+  set $\overline{\operatorname{supp}v}$ (\lean{IsCompact.bddAbove\_image}), the constant bound
+  is integrable there because compact sets have finite Lebesgue measure
+  (\lean{integrableOn\_const}, \lean{IsCompact.measure\_lt\_top}), integrability passes to the
+  indicator (\lean{integrable\_indicator\_iff}), and \lean{Integrable.mono'} transfers it to
+  $v$ using $v=0$ off the closure of its support.  This is the hypothesis-feeding lemma for
+  (7), (8) when applied to localised (cut-off) functions in later cards.
+\end{enumerate}
+
+\section*{3. The assembly}
+The target \lean{src/Targets/PR\_ANALYSIS\_EL2-ELL-LOC-REG-FOUR-BASIC.lean} imports exactly
+the two Impl files and proves the conjunction by the anonymous constructor
+\[
+  \langle\lean{fourier1D\_add},\ \lean{fourier1D\_const\_mul},\ \lean{fourier1D\_comp\_neg},\
+  \lean{fourier1D\_conj},\ \lambda f\,h_f.\,\lean{continuous\_fourier1D}\ h_f,\
+  \lambda f\,h_f\,\xi.\,\lean{norm\_fourier1D\_le}\ h_f\ \xi,\
+  \lean{planeFourier\_add},\ \lean{planeFourier\_const\_mul},\
+  \lambda v\,h_v\,h_s.\,\lean{integrable\_coe\_of\_compact\_support}\ h_v\,h_s\rangle ,
+\]
+whose components match the nine conjuncts of Section 2 in order.  The same statement is
+reproduced verbatim, with the same proof term, as the theorem
+\lean{verify\_PR\_ANALYSIS\_EL2\_ELL\_LOC\_REG\_FOUR\_BASIC}, placed at the end
+of \lean{Plane/Defs.lean} (after \lean{planeFourier\_const\_mul}) so that both the
+one-dimensional and the plane API are visible in one file.  For this purpose
+\lean{Plane/Defs.lean} imports \lean{OneD/Basic.lean}; the latter imports only
+\lean{Mathlib}, so the module graph stays acyclic.  Nothing in the target or in the main
+definitions was modified; the two additivity conjuncts carry the $\Lp$ premises that the
+maintenance card \lean{FIX\_EL2\_FOURIER\_ADD\_INTEGRABLE} added after the original statement
+was found to be false (Section 5).
+
+\section*{4. Relation to Pardon, Appendix B.5.2 (p.~146)}
+In the proof of Lemma B.5.2 (Fredholmness of the model operators on nodal curves in weighted
+Sobolev spaces) Pardon remarks that the Fredholm property is easier at $p=2$ than for general
+$p\in(1,\infty)$, ``since for $p=2$ one can use Fourier analysis (after localizing the problem
+with a partition of unity)''.  The present card is the base layer of exactly that Fourier
+analysis: a unitary Fourier transform on the line and on the tangent plane, with the
+$\Lp$-to-$L^\infty$ bound and the continuity of Folland's Theorem 8.22 as the first
+analytic facts.  Reflection and conjugation are the algebraic symmetries needed to pass
+between a kernel and its adjoint, and the compact-support lemma (9) is what lets the
+cut-off functions of the localisation step enter the transform legitimately.  No statement
+here goes beyond Folland 8.22 or the elementary algebra of the integral.
+
+\section*{5. Pitfalls and lessons}
+\begin{itemize}
+  \item \textbf{Why additivity needs $\Lp$ hypotheses.}  With Bochner integrals the transform
+  of a non-integrable function is $0$ by definition, so the naive identity
+  $\widehat{f+g}=\widehat f+\widehat g$ fails: for $f=1$, $g=-1+\mathbf 1_{[0,1]}$ and $\xi=0$
+  the left side is $1$ while both summands on the right are $0$.  The original target omitted
+  these premises; the maintenance card \lean{FIX\_EL2\_FOURIER\_ADD\_INTEGRABLE} added them to
+  conjuncts (1) and (7) and nothing else.  The remaining identities do hold for arbitrary
+  functions because scalar multiplication, reflection and conjugation commute with the integral
+  without integrability assumptions.
+  \item \textbf{Mathlib v4.16 names.}  There is no \lean{integral\_congr} (use
+  \lean{integral\_congr\_ae}), no \lean{integral\_star}/\lean{Complex.conjL} (use
+  \lean{integral\_conj}), no \lean{integral\_comp\_neg} (use
+  \lean{MeasurePreserving.integral\_comp} with \lean{Measure.measurePreserving\_neg} and
+  \lean{MeasurableEquiv.neg}); \lean{Tendsto} lives under \lean{Filter}.
+  \item \textbf{Coercions.}  Mixing $\R$ and $\C$ needs explicit coercions, e.g.\ the
+  conclusion of (8) is $(c:\C)\cdot\widehat v$, and \lean{push\_cast} followed by \lean{ring}
+  is the reliable way to relate $\exp$-kernels written in the two possible orders of the
+  products.
+  \item \textbf{Thin assembly.}  When a target already imports its Impl files, the only
+  necessary work is to confirm that every referenced name exists with the exact signature,
+  to produce the notes, and to pass the checks; the assembly theorem in Impl is a convenience
+  that mirrors the target verbatim.
+\end{itemize}
+
+\end{document}
