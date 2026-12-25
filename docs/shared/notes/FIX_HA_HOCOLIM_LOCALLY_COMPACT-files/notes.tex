@@ -1,0 +1,42 @@
+\section{Maintenance Note: \texttt{FIX\_HA\_HOCOLIM\_LOCALLY\_COMPACT}}
+
+\subsection{Literature Alignment (Pardon, arXiv:1309.2370v6)}
+In Appendix~A of Pardon~\cite{Pardon1309}, \emph{Convention~A.0.1} (p.~113) fixes the standing assumption throughout the entire appendix that every topological space $X$ is \emph{locally compact Hausdorff} (\texttt{[T2Space X] [LocallyCompactSpace X]}). Under this convention, \emph{Lemma~A.8.1} (p.~129) states that for any finite poset $S$ and any homotopy diagram $\{F^\bullet_{s,t}\}_{s \preceq t \in S}$ of homotopy $K$-sheaves on $X$, the homotopy colimit
+\[
+\operatorname{hocolim}_{s \preceq t \in S} F^\bullet_{s,t}
+\]
+is again a homotopy $K$-sheaf, proved by applying \emph{Lemma~A.2.11} (\texttt{DescentStatement.extension}) to the finite $p$-filtration whose associated graded pieces are shifts of the interval entries $F^\bullet_{\sigma_0, \sigma_p}[p]$.
+
+Previously, \texttt{HocolimHomotopyKStatement} omitted \texttt{[T2Space X] [LocallyCompactSpace X]}. As recorded in the \texttt{INVALID\_STATEMENT} feedback on \texttt{PR\_HA\_HOCOLIM\_KSHEAF} (check job \texttt{815332ed}), the unguarded statement is false for $R = \mathbb{Z}$, $X = \mathbb{Q}$, and $S = \mathrm{Fin}\,0$: \texttt{homKDiagram} holds vacuously, whereas no compact subset of $\mathbb{Q}$ contains $0$ in its interior (\texttt{Rat.interior\_compact\_eq\_empty}), so \texttt{compactContinuity} fails on $K = \{0\}$ even on the zero homology class.
+
+\subsection{Summary of Formal Changes}
+\begin{enumerate}
+  \item \textbf{\texttt{src/ImplicitAtlas/Specs/Full/HA/IntervalTotalization.lean}}:
+  Added \texttt{\textbackslash forall [T2Space X] [LocallyCompactSpace X]} inside the body of \texttt{HocolimHomotopyKStatement}:
+  \[
+  \texttt{HocolimHomotopyKStatement R X S := ∀ [T2Space X] [LocallyCompactSpace X] (F : KDiagram R X S), homKDiagram F → homK (totalKDiagram F).}
+  \]
+  The outer parameter signature of \texttt{HocolimHomotopyKStatement} is unchanged, preserving the outer signatures of \texttt{HomologicalAlgebra}, \texttt{HomologicalAlgebra.hocolimHomotopyK}, and \texttt{PR\_HA\_HOCOLIM}.
+
+  \item \textbf{\texttt{src/ImplicitAtlas/Impl/Full/HA/IntervalTotalization/Basic.lean}}:
+  Updated the right-hand side of \texttt{hocolimHomotopyKStatement\_iff} to include \texttt{[T2Space X] [LocallyCompactSpace X]} (still \texttt{Iff.rfl}).
+
+  \item \textbf{\texttt{src/Targets/PR\_HA\_HOCOLIM\_KSHEAF.lean}}:
+  Explicitly unfolded \texttt{verify\_PR\_HA\_HOCOLIM\_KSHEAF} with the same \texttt{[T2Space X] [LocallyCompactSpace X]} guard and \texttt{(F : KDiagram R X S), homKDiagram F → homK (totalKDiagram F)}, definitionally equal to \texttt{HocolimHomotopyKStatement R X S}.
+
+  \item \textbf{\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DiagramGluing/KSheaf/Proof.lean}}:
+  Proved \texttt{diagram\_homotopy\_ksheaf\_proved} directly along Pardon Lemma~A.8.1 by combining the finite bar-flag filtration \texttt{HocolimSupport.bar\_flag\_filtration}, shift invariance \texttt{HocolimSupport.homK\_shift\_general}, and Lemma~A.2.11 (\texttt{mv\_proved} / \texttt{DescentStatement.extension}).
+
+  \item \textbf{\texttt{src/ImplicitAtlas/Impl/Full/XP/TerminalAlgebra/DiagramGluing/KSheaf/LocalCompactRegression.lean}}:
+  Added both negative and positive regression theorems:
+  \begin{itemize}
+    \item \texttt{not\_oldUnguardedHocolimHomotopyKStatement}: proves the negation of the old unguarded statement via $R = \mathbb{Z}$, $X = \mathbb{Q}$, $S = \mathrm{Fin}\,0$. The key inputs are \texttt{rat\_zero\_not\_mem\_interior\_of\_isCompact} (a direct consequence of Mathlib's \texttt{Rat.interior\_compact\_eq\_empty}), \texttt{not\_compactContinuity\_rat} (the class comparison at $K = \{0\}$ has no compact neighbourhood $L$), and \texttt{not\_homK\_totalKDiagram\_empty\_rat}.
+    \item \texttt{lch\_emptyDiagram\_homK} and \texttt{punit\_emptyDiagram\_homK}: verify that empty posets ($S = \mathrm{Fin}\,0$) remain valid on locally compact Hausdorff spaces (concretely on the one-point space $\mathrm{PUnit}$).
+    \item \texttt{homK\_zeroKComplex}, \texttt{homKDiagram\_zeroDiagram}, \texttt{lch\_zeroDiagram\_homK}, \texttt{punit\_fin2\_zeroDiagram\_homK}: the zero $K$-complex \texttt{zeroKComplex} (all terms the zero complex \texttt{zeroComplex} with carrier \texttt{PUnit}) is a homotopy $K$-sheaf on any locally compact Hausdorff space --- \texttt{zeroComplex\_ext} records that all its terms are subsingletons --- so \texttt{zeroDiagram} over any finite poset $S$ satisfies the hypotheses of the fixed theorem, including the nonempty case $S = \mathrm{Fin}\,2$ over $\mathrm{PUnit}$.
+    \item \texttt{fixed\_statement\_iff\_regression}: the published \texttt{hocolimHomotopyKStatement\_iff} identifies the guarded statement with the proved one definitionally.
+  \end{itemize}
+  No step assumes the conclusion: the positive cases are deduced from \texttt{diagram\_homotopy\_ksheaf\_proved} only after verifying \texttt{homKDiagram} directly.
+\end{enumerate}
+
+\subsection{Note on Lemma A.8.2}
+Other targets (including \texttt{PR\_HA\_HOCOLIM\_GLUE} / \texttt{PureGluingStatement}) are untouched; its index poset \texttt{Finset $\iota$} is nonempty ($\emptyset \in \mathrm{Finset}\,\iota$), so local compactness can be derived from \texttt{compactContinuity} on singletons together with \texttt{[T2Space X]} whenever needed.
