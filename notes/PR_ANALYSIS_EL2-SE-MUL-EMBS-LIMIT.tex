@@ -1,0 +1,28 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{PR\_ANALYSIS\_EL2-SE-MUL-EMBS-LIMIT: the subcritical embedding for weak jets}
+
+Source: Adams--Fournier, \emph{Sobolev Spaces}, Theorem 4.12; Pardon, arXiv:1309.2370v6,
+(B.1.6) and Section B.4.
+
+\paragraph{Statement.} $V\Subset U$ open in $\mathbb R^2$, $1<p<2$, $p\le q<\infty$,
+$1/q\ge 1/p-1/2$. There is $C>0$, independent of $s$, $f$ and the weak jet $G$ of
+$f\in W^{s,p}(U)$, such that for $a+b+1\le s$
+\[
+\|G_{ab}\|_{L^q(V)}\le C\bigl(\|G_{ab}\|_{L^p(U)}+\|G_{a+1,b}\|_{L^p(U)}
++\|G_{a,b+1}\|_{L^p(U)}\bigr).
+\]
+
+\paragraph{Proof.} Choose $W$ with $V\Subset W\Subset U$ and apply the local bound for $C^1$
+functions on $(W,V)$, which fixes $C$. For small $\varepsilon$ the mollification $f_\varepsilon$ is
+smooth, the word derivative $h_\varepsilon=\partial_0^a\partial_1^bf_\varepsilon$ equals the
+mollification of $G_{ab}$ on $W$, its two derivatives are the words $(a+1,b)$ and $(a,b+1)$, and the
+$L^p(W)$ norms of these words are at most the $L^p(U)$ norms of the corresponding jet components.
+Mollification converges to $G_{ab}$ in $L^p(U)$, so along a subsequence
+$h_\varepsilon\to G_{ab}$ a.e.\ on $V$, and Fatou's lemma gives the estimate.
+
+\paragraph{Lean.}
+\texttt{Impl/Full/XP/TerminalAnalysis/RecoveredFredholm/SectionExp/Product/Embedding/Subcritical/Limit.lean}:
+\texttt{weakJetStepSubcritical}.
+\end{document}
