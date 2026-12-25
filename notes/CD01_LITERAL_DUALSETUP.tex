@@ -1,0 +1,38 @@
+\section*{CD01\_LITERAL\_DUALSETUP: the descent datum on $\mathrm{Hom}(F,M)$}
+
+Source: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, Lemma A.9.12 (pp.~133--135) and the coefficient part of Definition
+A.9.11.
+
+\subsection*{Statement}
+Let $X$ be compact Hausdorff, $F$ a finite locally compact-module sheaf on $X$ and $M$ an
+$R$-module.  There is a \texttt{SA.DualSetup F M} $D$ whose coefficient presheaf is equal to
+$\mathrm{Hom}(F,M)$ (\texttt{DR.dualOpenM F M}) and whose comparison $\theta$ is the identity
+(\texttt{DualSetup.Statement}, proved by \texttt{DualSetup.proved}).  This includes
+\texttt{SA.DualSetupExistsStatement} (\texttt{DualSetup.exists\_dualSetup}).
+
+\subsection*{Construction}
+\begin{enumerate}
+\item \emph{Partition and frames.}  Choose the framed partition $\{E_v\}$ with descending frames
+$\varphi_v\colon F|_{\bar E_v}\cong R^{n_v}$ (\texttt{frameExistence\_proof}).
+\item \emph{Stalks.}  For $x\in X$ the evaluation map identifies the stalk of $\mathrm{Hom}(F,M)$
+at $x$ with $\mathrm{Hom}_R(F_x,M)$ (\texttt{stalkEv}, \texttt{stalkEv\_evaluates}).
+\item \emph{Coordinates.}  For a frame on $S$ and $x\in S$ the coordinate of a germ $\psi$ is
+$(\psi(\varphi_x^{-1}e_i))_i\in M^{n}$ (\texttt{dcoord}).
+\item \emph{Changes of frames.}  The change between two frames is constant near every point of
+the overlap, for $S$ closed or open (\texttt{change\_eventually\_const}, from
+\texttt{Frame.isLocallyConstant\_change}).  Since a section of $\mathrm{Hom}(F,M)$ is locally
+$\lambda\circ\varphi'$ for a second frame $\varphi'$, its coordinates are locally constant; and
+every $m\in M^{n}$ is realized near $x$ by the section with fibres
+$z\mapsto\langle m,\varphi_x\varphi'^{-1}_x\varphi'_z(\cdot)\rangle$.  This gives the stalk charts
+(\texttt{chart}), on open sets for local triviality and on the closures $\bar E_v$.
+\item \emph{Descent and adaptedness.}  The transition from $E_v$ to $E_w$ is precomposition with
+the change of frames of $F$, which is independent of the point because the frames of $F$ descend.
+The germ with coordinate $m$ pairs with $\varphi_{v,x}^{-1}w$ to $\sum_i w_i m_i$, which does not
+depend on $x$.
+\end{enumerate}
+
+\subsection*{Difference from the paper}
+The paper passes to the sub-presheaf $F^{\mathrm{pre}}\subseteq F$ of sections constant in the
+frames; that object is already \texttt{Frames.Fpre} and is not needed for the data constructed
+here.  No finiteness of $M$ is used.
