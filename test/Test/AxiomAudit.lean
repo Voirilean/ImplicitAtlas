@@ -388,6 +388,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-CMP-HTPY"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-CMP-MODEL"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-COMPARE"] },
+    { module := voirileanMkName ["Targets", "PRATLAS-ORI-FIBRES-LIFT"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-LINES-CROSS"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-LINES-EXC"] },
     { module := voirileanMkName ["Targets", "PRATLAS-ORI-LINES-ORIENT"] },

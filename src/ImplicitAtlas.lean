@@ -782,6 +782,7 @@ import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.LabelsGeometry.Basic
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Comparison
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ComparisonComp
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.ComparisonModel
+import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.FootLift
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Lines
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationExistence.Model
 import ImplicitAtlas.Impl.Full.XP.TerminalAtlas.OrientationUniqueness.Basic
