@@ -200,11 +200,13 @@ def FloerLocalCoefficients (C : FloerConnectionData F) (U : Set PlaneCoord)
 
 /-- Smooth presentations only. The axes of the two ends use the same
 signed s-coordinate as the dictionary, so the lift on each end is id.
+The core coefficients are tested on the punctured chart targets, where the
+expressions of `D` live (the excised discs are not part of the surface).
 No smooth coefficient hypothesis occurs in the general derivative. -/
 def FloerEL04Dictionary.MatchesDerivative {D : CylindricalEllipticData ι}
     (d : FloerEL04Dictionary F D) (C : FloerConnectionData F) : Prop :=
   (∀ P : FloerPatch F, ContDiffOn ℝ ∞ P.uCoord P.region) ∧
-  (∀ a, FloerLocalCoefficients C (D.S.chart a).target (d.lift a)
+  (∀ a, FloerLocalCoefficients C (D.puncturedTarget a) (d.lift a)
     (d.srcFrame a) (d.tgtFrame a) (D.op a)) ∧
   ∀ b, FloerLocalCoefficients C (D.endData (d.endIdx b)).region.strip id
     (d.endSrcFrame b) (d.endTgtFrame b) (D.endData (d.endIdx b)).op

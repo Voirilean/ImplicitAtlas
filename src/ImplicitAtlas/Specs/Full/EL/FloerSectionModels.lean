@@ -47,10 +47,16 @@ cylinder map is the `FloerCylinderMap` of the input.
    the first by the derivative of the chart change at `u y`), and the geometric comparison
    `Compares` ("the same section is a representative of `w` and of `e w`") with its uniqueness.
 6. **The link with EL04.**  `FloerEL04Dictionary`: a presentation of the cylinder by an actual
-   `CylindricalEllipticData` of EL04 — lifts of the core charts, smooth frames of `u^*TM` (and of
-   the (0,1)-forms), the two main ends — and `FloerEL04Bridge`: the realizations `Xs`, `Xt` of
-   EL04 are canonically isomorphic to the Floer models.  *Only in the presence of such a
-   presentation* (smooth frames, smooth lifts): a rough `u` has no smooth atlas in general.
+   `CylindricalEllipticData` of EL04 — lifts of the *punctured* core charts (the excised discs
+   are cut out of the surface: the lifts, their compatibility and injectivity, the cover and the
+   collar identifications are stated on `D.puncturedTarget`, `D.puncturedOverlap`,
+   `D.puncturedCore`, and the two disjoint end strips meet the lifted core exactly on the collar
+   annuli), smooth frames of `u^*TM` (and of the (0,1)-forms) in the cores, and on the ends the
+   frames **relative to tubes of the orbits** (`FloerRelativeFrame`, Pardon C.4) with uniformly
+   bounded finite-order jets of the change of coordinates and of its inverse
+   (`HasUniformJetBound`) — and `FloerEL04Bridge`: the realizations `Xs`, `Xt` of EL04 are
+   canonically isomorphic to the Floer models.  *Only in the presence of such a presentation*
+   (smooth frames, smooth lifts): a rough `u` has no smooth atlas in general.
 7. **The statement.**  `FloerSectionAnalysis`.
 
 ## Scope
@@ -358,77 +364,142 @@ def IsSmoothFrameAlong (X : FloerCylinderInput) (dom : Set PlaneCoord)
       (extChartAt X.target.I P.base) (X.liftMap (pt y)) (F y v)))
       {y | y ∈ dom ∧ X.liftMap (pt y) ∈ (extChartAt X.target.I P.base).source}
 
+/-- All derivatives of order `≤ k` of `f` are uniformly bounded on `U` (`U` is open in the
+applications, so the derivatives are taken inside `U`).  Multiplication by a coefficient with this
+property is bounded on the `W^{k,2}` of one period; this is the bounded-jet condition of Pardon
+B.4.3–(B.4.7) for the frames relative to the orbit of C.4. -/
+def HasUniformJetBound (k : ℕ) (U : Set PlaneCoord) {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℝ V] (f : PlaneCoord → V) : Prop :=
+  ∃ C : ℝ, ∀ y ∈ U, ∀ n ≤ k, ‖iteratedFDeriv ℝ n f y‖ ≤ C
+
+/-- The collar annulus `e.change '' e.collar` of the end `e`, viewed as a subset of `Surf`: the
+part of the punctured core which the strip of the end also describes. -/
+def CylindricalEnd.collarSurf {Surf A : Type} {S : ChartSystem Surf A} (e : CylindricalEnd ι S) :
+    Set Surf :=
+  (S.chart e.chartIdx).symm '' (e.change '' e.collar)
+
+/-- A **frame relative to a tube** of the orbit (Pardon C.4, pp. 172–174: the frame *of the
+orbit*, not an arbitrary smooth frame of `u^*TM`): a periodic frame `frame` of `u^*TM` on the
+strip, the tube `A` of the orbit, and the change of coordinates `toTube y` from the frame
+`frame y` to the frame `A.frame (y 0)` of the orbit, `frame y v = A.frame (y 0) (toTube y v)`,
+with its inverse `ofTube y`; both are smooth, periodic, and have all derivatives of order `≤ k`
+uniformly bounded on the strip.  A free smooth frame may be multiplied by `exp(s²)` on the far
+end: the `D`-coordinates of a section of Floer norm `≈ 1` supported near `s = n` would then have
+norm `≤ poly(n) e^{-n² + O(n)}`, and no linear homeomorphism could identify the two spaces.
+The uniform bounds are exactly what excludes this. -/
+structure FloerRelativeFrame (X : FloerCylinderInput) {p : FloerEnd X.target}
+    (A : FloerTube p) (ι : Type) [Fintype ι] [DecidableEq ι] (k : ℕ) (strip : Set PlaneCoord) :
+    Type 1 where
+  frame : PlaneCoord → ((ι → ℝ) ≃L[ℝ] X.target.E)
+  toTube : PlaneCoord → ((ι → ℝ) →L[ℝ] (Fin A.n → ℝ))
+  ofTube : PlaneCoord → ((Fin A.n → ℝ) →L[ℝ] (ι → ℝ))
+  frame_rel : ∀ y v, frame y v = A.frame (y 0 : FloerTime) (toTube y v)
+  left_inv : ∀ y ∈ strip, ∀ v, ofTube y (toTube y v) = v
+  right_inv : ∀ y ∈ strip, ∀ v, toTube y (ofTube y v) = v
+  periodic_frame : ∀ y, frame (y + planeDir 0) = frame y
+  periodic_toTube : ∀ y, toTube (y + planeDir 0) = toTube y
+  periodic_ofTube : ∀ y, ofTube (y + planeDir 0) = ofTube y
+  smooth_toTube : ∀ m : ℕ, ContDiffOn ℝ m toTube strip
+  smooth_ofTube : ∀ m : ℕ, ContDiffOn ℝ m ofTube strip
+  bound_toTube : HasUniformJetBound k strip toTube
+  bound_ofTube : HasUniformJetBound k strip ofTube
+
 /-- A **presentation of the Floer cylinder by the model `D` of EL04**: the finite chart system of
-`D` parametrizes (modulo the period) the compact part of the lifted cylinder by smooth maps with
-invertible derivative (`lift`), `D` has exactly the two *main* ends (`endIdx`, positive and
-negative), glued to the cores; the bundles of `D` are given by smooth frames of `u^*TM` in the
-cores and on the ends (`srcFrame`, `endSrcFrame`) and the corresponding frames for the value of
-a (0,1)-form on `∂₀` (`tgtFrame`, `endTgtFrame`); on the collars the frame changes of `D` are those
-of the frames; and the cocycles of `D` express the compatibility of the expressions of **every**
-periodic section and of **every** periodic anti-linear form.  This structure only exists when the
-pull-back of the bundle admits smooth frames: it is not a property of every `u` of class `W^{k,2}`. -/
+`D` parametrizes (modulo the period) the *punctured* core `D.coreSurf` (the compactification
+with the excised discs of the two ends removed) by smooth maps with invertible derivative
+(`lift`, on the punctured chart targets `D.puncturedTarget a`, compatible and injective modulo
+the period on the punctured overlaps `D.puncturedOverlap a b`); `D` has exactly the two *main*
+ends (`endIdx`, positive and negative), whose strips are disjoint and never meet the lifted
+punctured core except on the actual collar annuli (`collar_lift`, `collar_exact`); every point of
+the lifted cylinder lies in a lifted punctured core `D.puncturedCore a` or in a strip (`cover`),
+so that core, collars and strips present the same periodic quotient surface; the bundles of `D`
+are given by smooth frames of `u^*TM` in the cores (`srcFrame`, `tgtFrame`) and on the ends by
+frames **relative to tubes of the orbits** (`endSrc`, `endTgt`, of order `k` and `k - 1`), the
+tubes containing the ends of `u` (`inTube`); on the collars the frame changes of `D` are those of
+the frames; and the cocycles of `D` express the compatibility of the expressions of **every**
+periodic section and of **every** periodic anti-linear form on the punctured core.  This
+structure only exists when the pull-back of the bundle admits smooth frames: it is not a property
+of every `u` of class `W^{k,2}`. -/
 structure FloerEL04Dictionary (X : FloerCylinderInput) (D : CylindricalEllipticData ι) :
-    Type where
+    Type 1 where
   endIdx : Bool ≃ D.E
   positive_end : (D.endData (endIdx true)).direction = EndDirection.positive
   negative_end : (D.endData (endIdx false)).direction = EndDirection.negative
   main_ends : ∀ b, (D.endData (endIdx b)).spectral.isMain
+  tube : ∀ b : Bool, FloerTube (floerOrbitAt X.p X.q b)
+  inTube : ∀ b, ∀ y ∈ (D.endData (endIdx b)).region.strip,
+    X.liftMap y ∈ (tube b).image (y 0 : FloerTime)
+  endSrc : ∀ b, FloerRelativeFrame X (tube b) ι X.k (D.endData (endIdx b)).region.strip
+  endTgt : ∀ b, FloerRelativeFrame X (tube b) ι (X.k - 1) (D.endData (endIdx b)).region.strip
   lift : D.A → PlaneCoord → PlaneCoord
   srcFrame : D.A → PlaneCoord → ((ι → ℝ) ≃L[ℝ] X.target.E)
   tgtFrame : D.A → PlaneCoord → ((ι → ℝ) ≃L[ℝ] X.target.E)
-  endSrcFrame : Bool → PlaneCoord → ((ι → ℝ) ≃L[ℝ] X.target.E)
-  endTgtFrame : Bool → PlaneCoord → ((ι → ℝ) ≃L[ℝ] X.target.E)
-  smooth_lift : ∀ a, ContDiffOn ℝ ∞ (lift a) (D.S.chart a).target
-  lift_diffeo : ∀ a, ∀ y ∈ (D.S.chart a).target, Function.Bijective (fderiv ℝ (lift a) y)
-  smooth_srcFrame : ∀ a, IsSmoothFrameAlong X (D.S.chart a).target (lift a) (srcFrame a)
-  smooth_tgtFrame : ∀ a, IsSmoothFrameAlong X (D.S.chart a).target (lift a) (tgtFrame a)
+  smooth_lift : ∀ a, ContDiffOn ℝ ∞ (lift a) (D.puncturedTarget a)
+  lift_diffeo : ∀ a, ∀ y ∈ D.puncturedTarget a, Function.Bijective (fderiv ℝ (lift a) y)
+  smooth_srcFrame : ∀ a, IsSmoothFrameAlong X (D.puncturedTarget a) (lift a) (srcFrame a)
+  smooth_tgtFrame : ∀ a, IsSmoothFrameAlong X (D.puncturedTarget a) (lift a) (tgtFrame a)
   smooth_endSrcFrame : ∀ b, IsSmoothFrameAlong X (D.endData (endIdx b)).region.strip id
-    (endSrcFrame b)
+    (endSrc b).frame
   smooth_endTgtFrame : ∀ b, IsSmoothFrameAlong X (D.endData (endIdx b)).region.strip id
-    (endTgtFrame b)
-  lift_compat : ∀ a b, ∀ y ∈ ((D.S.chart a).symm.trans (D.S.chart b)).source,
-    ∃ m : ℤ, lift b (D.S.chart b ((D.S.chart a).symm y)) = lift a y + (m : ℝ) • planeDir 0
-  lift_inj : ∀ a b, ∀ y ∈ (D.S.chart a).target, ∀ y' ∈ (D.S.chart b).target,
+    (endTgt b).frame
+  lift_compat : ∀ a b, ∀ y ∈ D.puncturedOverlap a b, ∃ m : ℤ,
+    lift b (D.S.change a b y) = lift a y + (m : ℝ) • planeDir 0
+  lift_inj : ∀ a b, ∀ y ∈ D.puncturedTarget a, ∀ y' ∈ D.puncturedTarget b,
     (∃ m : ℤ, lift a y = lift b y' + (m : ℝ) • planeDir 0) →
       (D.S.chart a).symm y = (D.S.chart b).symm y'
+  disjoint_strips : Disjoint (D.endData (endIdx true)).region.strip
+    (D.endData (endIdx false)).region.strip
   cover : ∀ y : PlaneCoord, ∃ m : ℤ,
-    (∃ a, ∃ z ∈ D.S.core a, lift a z = y + (m : ℝ) • planeDir 0) ∨
+    (∃ a, ∃ z ∈ D.puncturedCore a, lift a z = y + (m : ℝ) • planeDir 0) ∨
       ∃ b, y + (m : ℝ) • planeDir 0 ∈ (D.endData (endIdx b)).region.strip
   collar_lift : ∀ b, ∀ y ∈ (D.endData (endIdx b)).collar, ∃ m : ℤ,
     lift (D.endData (endIdx b)).chartIdx ((D.endData (endIdx b)).change y) =
       y + (m : ℝ) • planeDir 0
+  collar_exact : ∀ a b, ∀ z ∈ D.puncturedTarget a,
+    lift a z ∈ (D.endData (endIdx b)).region.strip →
+      (D.S.chart a).symm z ∈ (D.endData (endIdx b)).collarSurf
   collar_src : ∀ b, ∀ y ∈ (D.endData (endIdx b)).collar, ∀ v : ι → ℝ,
     (srcFrame (D.endData (endIdx b)).chartIdx ((D.endData (endIdx b)).change y)).symm
-        (endSrcFrame b y v) = ((D.endData (endIdx b)).srcFrame y).mulVec v
+        ((endSrc b).frame y v) = ((D.endData (endIdx b)).srcFrame y).mulVec v
   collar_tgt : ∀ b, ∀ y ∈ (D.endData (endIdx b)).collar, ∀ v : ι → ℝ,
     (tgtFrame (D.endData (endIdx b)).chartIdx ((D.endData (endIdx b)).change y)).symm
-        (endTgtFrame b y v) = ((D.endData (endIdx b)).tgtFrame y).mulVec v
+        ((endTgt b).frame y v) = ((D.endData (endIdx b)).tgtFrame y).mulVec v
   src_compat : ∀ ξ : FloerAlong X, IsPeriodicAE ξ →
-    IsCompatibleFamily D.S D.src (fun a y => (srcFrame a y).symm (ξ (lift a y)))
+    D.IsPuncturedCompatible D.src (fun a y => (srcFrame a y).symm (ξ (lift a y)))
   tgt_compat : ∀ η : FloerForms X, IsPeriodicAE η → AntiLinearForm X η →
-    IsCompatibleFamily D.S D.tgt
+    D.IsPuncturedCompatible D.tgt
       (fun a y => (tgtFrame a y).symm (η (lift a y) (fderiv ℝ (lift a) y (planeDir 0))))
 
 variable {X : FloerCylinderInput} {D : CylindricalEllipticData ι}
 
-/-- The tuple `s` of EL04 (expressions in the core charts, constants and remainders on the ends)
-and the section `ξ` along `u` describe the same section: in every core chart the expression is
-the coordinate of `ξ` in the frame, and on every end the expression `srcEndExpr` (constant plus
-`e^{-δ·distance} ·` remainder) is the coordinate of `ξ` in the end frame. -/
+/-- The frame of the source on the end `b`: the frame of the relative frame datum. -/
+def FloerEL04Dictionary.endSrcFrame (dict : FloerEL04Dictionary X D) (b : Bool) :=
+  (dict.endSrc b).frame
+
+/-- The frame of the target on the end `b`: the frame of the relative frame datum. -/
+def FloerEL04Dictionary.endTgtFrame (dict : FloerEL04Dictionary X D) (b : Bool) :=
+  (dict.endTgt b).frame
+
+/-- The tuple `s` of EL04 (expressions in the punctured core charts, constants and remainders on
+the ends) and the section `ξ` along `u` describe the same section: in every punctured core chart
+the expression is the coordinate of `ξ` in the frame — only the punctured target is tested, since
+the expressions of `D` are those of sections of the punctured core `D.coreSurf` and the excised
+discs are not part of the surface — and on every end the expression `srcEndExpr` (constant plus
+`e^{-δ·distance} ·` remainder) is the coordinate of `ξ` in the end frame relative to the orbit. -/
 def FloerEL04Dictionary.SrcCorr (dict : FloerEL04Dictionary X D) (δb δm : ℝ)
     (ξ : FloerAlong X) (s : SrcTuple D) : Prop :=
-  (∀ a, ∀ᵐ y ∂(volume.restrict (D.S.chart a).target),
+  (∀ a, ∀ᵐ y ∂(volume.restrict (D.puncturedTarget a)),
     s.1 a y = (dict.srcFrame a y).symm (ξ (dict.lift a y))) ∧
   ∀ b, ∀ᵐ y ∂(volume.restrict (D.endData (dict.endIdx b)).region.strip),
     srcEndExpr D δb δm s (dict.endIdx b) y = (dict.endSrcFrame b y).symm (ξ y)
 
-/-- The tuple `η` of EL04 and the form `ζ` describe the same (0,1)-form: the expression in a core
-chart is the coordinate of the value of `ζ` on the image of `∂₀` under the chart, and the
-expression on an end is the coordinate of the value of `ζ` on `∂₀` of the cylinder (the
+/-- The tuple `η` of EL04 and the form `ζ` describe the same (0,1)-form: the expression in a
+punctured core chart is the coordinate of the value of `ζ` on the image of `∂₀` under the chart,
+and the expression on an end is the coordinate of the value of `ζ` on `∂₀` of the cylinder (the
 unweighted expression: the weight is `tgtWeighted`). -/
 def FloerEL04Dictionary.TgtCorr (dict : FloerEL04Dictionary X D)
     (ζ : FloerForms X) (η : TgtTuple D) : Prop :=
-  (∀ a, ∀ᵐ y ∂(volume.restrict (D.S.chart a).target),
+  (∀ a, ∀ᵐ y ∂(volume.restrict (D.puncturedTarget a)),
     η.1 a y = (dict.tgtFrame a y).symm
       (ζ (dict.lift a y) (fderiv ℝ (dict.lift a) y (planeDir 0)))) ∧
   ∀ b, ∀ᵐ y ∂(volume.restrict (D.endData (dict.endIdx b)).region.strip),
@@ -498,3 +569,4 @@ end Analysis
 
 end ImplicitAtlas.Full.EL
 end
+
