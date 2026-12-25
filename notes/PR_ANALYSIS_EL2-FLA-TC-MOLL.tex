@@ -1,0 +1,15 @@
+\section*{PR\_ANALYSIS\_EL2-FLA-TC-MOLL：$W^{k,2}$ 数据的光滑逼近与原范数界}
+
+\textbf{命题}（Pardon, arXiv:1309.2370v6, (B.1.7) 的磨光步骤）。设 $V$ 在开集 $U\subset\mathbb R^2$ 中相对紧，
+$f:U\to\mathbb R^n$ 连续且 $\sum_i\|f_i\|_{W^{k,2}(U)}\le R<\infty$。则存在光滑的 $f^{(a)}$，使
+$\sum_i\|f^{(a)}_i\|_{W^{k,2}(V)}\le R$，且每个分量 $f^{(a)}_i\to f_i$ 于 $L^2(V)$。
+
+\textbf{证明}。范数有限蕴含弱射流存在（空下确界为 $\infty$）。取只依赖 $U,V$ 的半径 $\varepsilon_0$
+（\texttt{exists\_radius}），令 $\varepsilon_a=\varepsilon_0/(a+2)$，$f^{(a)}_i$ 为 $f_i$ 的磨光。
+对 $f_i$ 在 $U$ 上的\emph{任意}射流 $H$，$V$ 上 $f^{(a)}_i$ 的经典导数等于 $H_{ab}$ 的磨光
+（\texttt{mollify\_word}），由 $L^2$ 压缩性 $\|\partial^{ab}f^{(a)}_i\|_{L^2(V)}\le\|H_{ab}\|_{L^2(U)}$；
+经典导数同时是弱导数，故 $V$ 上范数不超过 $H$ 的射流范数。对 $H$ 取下确界即得原范数界，
+不需要弱导数唯一性。$L^2$ 收敛由 \texttt{mollify\_tendsto\_eLpNorm} 应用于零阶射流代表得到。
+
+\textbf{Lean 声明}。\texttt{compositionMollify}，辅助引理 \texttt{smoothWordWeak}
+（光滑函数的经典字导数是弱字导数）。
