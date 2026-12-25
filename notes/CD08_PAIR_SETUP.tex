@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,xeCJK}
+\begin{document}
+\section*{CD08\_PAIR\_SETUP：闭子空间版本的 A.9.11--12}
+
+参考：J. Pardon, arXiv:1309.2370v6, Definition A.9.11 与 Lemma A.9.12（pp.~133--135）。
+p.~134 末指出 (A.9.11) 适用于闭子空间相对（上）链。
+
+\subsection*{陈述}
+设 $X$ 是紧 Hausdorff 空间，$F$ 是有限局部的紧模层，$Y\subseteq X$ 闭，$S$ 是 $\mathrm{Hom}(F,M)$
+的任意下降数据。则存在 PairSetup $T$：$F|_Y$ 上系数预层字面等于 $\mathrm{Hom}(F|_Y,M)$（且 $\theta=\mathrm{id}$）
+的下降数据 $T_{\mathrm{sub}}$、细化映射、沿包含 $Y\to X$ 的局部提升，并满足 germs、restricts、dual 三个条件。
+Lean：\texttt{ImplicitAtlas.Full.DR.CompactDual.PairSetup.proved}。
+
+\subsection*{构造}
+\begin{itemize}
+\item 分划：取 $S$ 的基分划在包含下的原像 $\{E\cap Y\}$。非空的迹 $E\cap Y$ 唯一决定 $E$（基分划两两不交）。
+\item frame：$E\cap Y$ 的闭包落在 $\overline E\cap Y$ 内，取 $S$ 在 $\overline E$ 上的 frame 限制到 $Y$。
+转移函数与 $S$ 的相同，故下降。系数用 CD01 的构造。
+\item 细化：$Q\mapsto Q|_Y$；神经映射是原像分划的顶点映射。
+\item 纤维映射：设 $E$ 是 $Y$ 侧局部模型所在的基块，$E'$ 是 $X$ 侧目标块，$x\in\overline{E'}\cap Y$。
+取唯一的 $\mu\in S$ 的 $E'$ 模型，使 $S$ 在 $x$ 处的 germ 配对
+$\langle\mu,\zeta\rangle=m(\phi_{E,x}\zeta)$，其中 $\phi_{E,x}$ 是 frame 的纤维坐标。
+\end{itemize}
+
+\subsection*{关键点}
+$S.\mathrm{adapted}$ 表明：$S$ 的 germ 配对在整个闭块 $\overline{E'}$ 上按 frame 坐标是常值。
+所以上面的 $\mu$ 与取点 $x$ 无关，即使 $\overline{E'}\cap Y$ 不连通也如此。由此一次得到
+顶点间的自然性、germs 中的坐标相容以及 dual 条件；不需要换 frame，因为非空迹满足 $E=E'$。
+
+\begin{itemize}
+\item \textbf{茎同构}（germs）：$\mathrm{ev}_Y$、纤维同一 $(F|_Y)_y\cong F_y$、$S.\mathrm{ev}^{-1}$、$\theta^{-1}$ 的复合。
+任意满足 IsStalkEvaluation 的求值同构唯一（\texttt{ev\_unique}），因此 $S.\mathrm{ev}$ 与标准求值一致。
+$X$ 上截面 $s$ 的提升取 $\theta s$ 沿闭子空间的限制（已有的 \texttt{DualSheaf.rMap}）。
+\item \textbf{coherent}：两侧都是单个 TransportMap 诱导的链映射；在非空块上顶点映射与分量一致。
+\item \textbf{restricts}：$Y$ 上纤维坐标就是 $X$ 上的纤维坐标，常值性直接继承。
+\end{itemize}
+\end{document}
