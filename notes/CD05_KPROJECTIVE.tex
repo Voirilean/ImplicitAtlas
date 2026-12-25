@@ -1,0 +1,35 @@
+\section*{CD05\_KPROJECTIVE: the complex (A.9.17) is K-projective}
+
+Source: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, proof of Lemma A.9.12, p.~135; N.~Spaltenstein, \emph{Resolutions of
+unbounded complexes}, 2.8 Corollary.
+
+\subsection*{Statement}
+Let $X$ be compact, $F$ a compact-module presheaf, $B$ an adapted partition and $a$ frames of $F$
+on the closed base pieces which descend.  Then \texttt{complex917 B a} is K-projective
+(\texttt{KProjective.Statement}, proved by \texttt{KProjective.proved}).  In particular this holds
+for every descent datum on $\mathrm{Hom}(F,M)$ (\texttt{dualSetup\_isKProjective}).
+
+\subsection*{Proof}
+The complex is the homotopy colimit $\bigoplus_{q}\bigoplus_{\sigma=(\sigma_0\to\dots\to\sigma_q)}
+\check C^{m+q}(\sigma_0;F^{\mathrm{pre}})$ over chains of refinements.  It is not bounded above,
+because refinements may have arbitrarily many pieces.
+
+\begin{enumerate}
+\item Choose a well order $<$ on the set of refinements and add a top element.  Let
+$(A.9.17)_i$ be spanned by the chains all of whose vertices are $<i$.  It is a subcomplex because
+faces of a chain only delete vertices; it vanishes at the bottom, is continuous at limits (a chain
+has finitely many vertices) and exhausts the complex.
+\item For $j\lessdot i$, the chains of stage $i$ not of stage $j$ are those through the element
+$e=j$.  They span a complement of $(A.9.17)_j$ in $(A.9.17)_i$, so the inclusion is componentwise
+split, and the quotient is $\bigoplus_{\sigma\ni e}\check C^{m+q}(\sigma_0;F^{\mathrm{pre}})$.
+\item It is degreewise free: every face of a refinement lies in a closed base piece, and on a
+compact subset $K$ of such a piece the sections constant in descending frames are $0$ if
+$K=\emptyset$ and $R^{n}$ otherwise (\texttt{sections\_free}).
+\item It is bounded above: $\sigma_0$ is coarser than $e$, so it has at most as many nonempty pieces
+as $e$, while $q\ge 0$; hence the degree $m$ term vanishes when $m$ exceeds that number.
+\item Spaltenstein's criterion, \texttt{DR.Filtration.freeFiltration\_main}, gives
+K-projectivity.
+\end{enumerate}
+The general part (\texttt{hocolim\_isKProjective}) applies to any homotopy colimit of degreewise
+free complexes that are uniformly bounded above below each index.
