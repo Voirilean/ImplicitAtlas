@@ -1,0 +1,43 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fontspec,xeCJK}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{XT3\_FLOER\_COEFF\_REDUCE：(7.8.2) 第一步}
+
+Pardon, arXiv:1309.2370v6, Proposition 7.8.4。处处正则、虚维数 $0$ 时，
+扭曲系数 $c=([[E]]\otimes\mathrm{id})(\tilde\lambda)$ 就是 $s_*\lambda$ 在
+$H^0(C_\bullet(E;A)^+)$ 中相对基本闭链 $[E]$ 的系数。
+
+\begin{theorem}
+设 $t=(\sigma,p,q)$，$\mathrm{vdim}\,t=0$，atlas 处处正则。则存在 $y$ 与 $c\in R$，使
+$s_*\lambda_t-c\,[E]=dy$，且扭曲系数 $=c$。
+\end{theorem}
+
+声明：\texttt{ImplicitAtlas.Full.FA.RegularMatrixCoefficient.starDegree\_reduction}
+（模块 \texttt{Impl/Full/FA/RegularMatrixCoefficient/Reduce/Main.lean}）。
+
+\subsection*{证明}
+\begin{enumerate}
+\item \textbf{负虚维数的流空间为空。}
+若 $x\in X(t)$，则 $x$ 落在 $s_{\mathrm{top}}$ 层。处处正则使 $x$ 在 $I=\emptyset$ 的图上正则，
+图册公理 \texttt{regular\_dimension} 给出 $0\le \mathrm{vdim}\,t$。
+于是 $\mathrm{vdim}\,t<0$ 时 $Q(t)=0$，从而 $\tilde\lambda_t=0$。
+\item \textbf{$\tilde\lambda_t$ 是闭链。}
+$d\tilde\lambda_t$ 由乘积项与面项组成 ((7.5.1))。面项的虚维数为 $-1$；
+乘积项的两个因子虚维数之和为 $-1$，故总有一个因子为负。所以 $d\tilde\lambda_t=0$，
+进而 $d(s_*\lambda_t)=0$。
+\item \textbf{$H^0(C_\bullet(E;A)^+)$ 由 $[E]$ 生成。}
+过渡映射是“运输、乘上新坐标的基本闭链、EZ 乘积”。
+运输保持基本类；旧、新两组坐标的基本类之积是全空间的基本类
+(\texttt{EnlargementFundamental.core}，即 (4.2.13)--(4.2.14))。
+又 $H^q$ 在 $q\ne0$ 时为零、$q=0$ 时由基本类自由生成 (Definition 4.2.4)。
+故每个过渡映射是拟同构。由 Lemma A.7.3，顶层嵌入是拟同构。
+\item \textbf{结论。}
+写 $s_*\lambda_t=r[E]+dy$。取闭链 $w\in Q^0$ 使 $\pi w=[E]$
+（$\pi$ 是逐项满射的拟同构）。则 $\tilde\lambda_t=rw+du$ 型分解成立，
+$[[E]]$ 杀掉边缘（常值模只在 $0$ 次非零）且 $[[E]]w=1$，故系数 $=r$。
+$t$ 不在支集时复形为零，结论平凡。
+\end{enumerate}
+没有新增任何假设。
+\end{document}

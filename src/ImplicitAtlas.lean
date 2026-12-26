@@ -312,6 +312,7 @@ import ImplicitAtlas.Impl.Full.FA.ProductSlot
 import ImplicitAtlas.Impl.Full.FA.ProductStepFactors
 import ImplicitAtlas.Impl.Full.FA.RegularCounting.Basic
 import ImplicitAtlas.Impl.Full.FA.RegularCounting.ZeroDimension
+import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Reduce.Main
 import ImplicitAtlas.Impl.Full.FA.Resolution.Basic
 import ImplicitAtlas.Impl.Full.FA.ResolutionDegreeRegression.Basic
 import ImplicitAtlas.Impl.Full.FA.StrataAssoc.Assoc
