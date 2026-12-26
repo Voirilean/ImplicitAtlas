@@ -1,0 +1,39 @@
+\section*{XT3\_ABSOLUTE\_RELATIVE\_ZEROTH\_ABS\_BDSTALK}
+
+Pardon, Lemma 4.3.2 (and 4.3.1) at a point $x\in\partial X$: the stalk at $x$ of
+$H^0$ of the absolute complex $C=\mathrm{partialAbs}_{IJ}$, the cone of
+$u\colon B=\mathrm{boundaryK}_{IJ}\to P=\mathrm{partialRel}_{IJ}$,
+$C^q=B^{q+1}\oplus P^q$, $d(b,p)=(-db,\,ub+dp)$.
+
+\paragraph{Results} (Lean:
+\texttt{ImplicitAtlas.Impl.Full.VA.PartialOrientation.Abs.BdStalk.proved}).
+For $x\in\partial X$ and $I\subseteq J$:
+(1) if $x\in V_I\cap V_J$, then on some compact neighbourhood $K$ of $x$ there is
+$g\in H^0C(K)$ whose restriction to $x$ is a basis of $H^0C_x$;
+(2) if $x\notin V_I\cap V_J$, then $H^0C_x=0$;
+(3) for $x\in V_I\cap V_J$ the transfer $C_{IJ}\to C_{II}$ is bijective on $H^0C_x$.
+
+\paragraph{The boundary atlas.} $(\partial X)_{IJ}=\{x_J\in\partial X^{\mathrm{reg}}_J\}$ is
+homeomorphic to the deformation space $X_{IJ}(\partial\mathcal A)$ of the restricted atlas,
+compatibly with the finite group, the transition maps and the supports
+(\texttt{bdMap}, \texttt{bdMap\_mem\_supp\_iff}). Hence the boundary chains are the twisted
+chains of $\partial\mathcal A$ and, comparing degrees $d+\dim E$ and $(d-1)+\dim E$,
+$B^{n+1}\cong P^n(\partial\mathcal A)$ (\texttt{shF}). Therefore
+$\Psi(b,p)=(-1)^n b$ is a chain map $C\to P(\partial\mathcal A)$, natural for the transfers
+(\texttt{psi}, \texttt{psi\_transfer}). The restricted atlas is locally orientable, by the
+edge identification of chart orientation lines (\texttt{dA\_locallyOrientable}).
+
+\paragraph{$H^0\Psi_x$ is bijective.} At $x\in\partial X$, $H^0P_x=0$ (by the relative
+theorem, $H^0P\cong$ sections of $o_X$ vanishing on the boundary) and $H^1P_x=0$
+(purity, Lemma 4.3.3). Surjectivity: for a cocycle $z$ take $b$ with $\Psi b=z$; $ub$ is a
+$1$-cocycle of $P_x$, $ub=dp'$, and $(b,-p')$ is a cocycle. Injectivity: if
+$\Psi(b,p)=dw$, then $b=dv$, $uv+p$ is a $0$-cocycle of $P_x$, $uv+p=dt$, and
+$(b,p)=d(-v,t)$.
+
+\paragraph{Conclusion.} By the relative theorem on $\partial X$ (where
+$\partial\partial X=\emptyset$), $H^0P(\partial\mathcal A)_x$ is the stalk of the sheaf
+$j_!j^*o_{\partial X}$ for the open set $V_I\cap V_J\cap\partial X$: it is the fibre of
+$o_{\partial X}$, free of rank one, if $x\in V_I\cap V_J$, and zero otherwise. This gives
+(1) (the neighbourhood $K$ by compact continuity of the pure complex $C$) and (2). For (3),
+the compatibility of the relative comparison identifies the weighted transfer with the
+inclusion of coefficient sheaves, which is bijective on stalks at $x$; the weight is a unit.
