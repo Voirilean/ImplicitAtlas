@@ -957,5 +957,43 @@ theorem refutes : ¬ (∀ (X : SimpBase.{0}) (P : Generators.{0, 0} X.toSemiBase
 theorem refutes_floer : ¬ FloerTheory :=
   fun h => refutes (fun X P H _ E A ω R _ Γ hΓ hne => (h X P H E A ω R Γ hΓ hne).1)
 
+/-! ### With the premise of Convention 7.0.1 -/
+
+/-- The counterexample data violates the added premise, so it refutes nothing any more. -/
+theorem premise_fails :
+    ¬ ∀ t s, ImplicitAtlas.Full.GA.UnitsAt (EA.atlas t s).atlas.lab ℤ := by
+  intro h
+  let t : FlowTriple P :=
+    ⟨0, PUnit.unit, (false : Bool), (true : Bool), Or.inr (by exact zero_lt_one)⟩
+  have ht : Special t := ⟨rfl, rfl, rfl⟩
+  have hsupp : D.X.Supp t := (supp_iff t).mpr ht
+  let s := FModule.Strata.top D.X t hsupp
+  let x : CornerSpace D t s := ⟨spPoint t ht, FModule.Strata.le_top _ _ _ _⟩
+  obtain ⟨I, y, hy, -⟩ := (EA.atlas t s).atlas.covering x
+  obtain ⟨a, -⟩ : I.Nonempty := hy
+  have hu := h t s a
+  have h2 : @Fintype.card ((EA.atlas t s).atlas.lab.Γ a)
+      ((EA.atlas t s).atlas.lab.finiteGroup a) = 2 :=
+    show @Fintype.card (Equiv.Perm Bool) _ = 2 by decide
+  rw [h2] at hu
+  rcases Int.isUnit_iff.mp hu with h3 | h3 <;> simp at h3
+
+/-- Over a `ℚ`-algebra the premise always holds, so the patched statement is not vacuous. -/
+theorem premise_rat {ι : Type} [DecidableEq ι] (L : ImplicitAtlas.Full.GA.Labels.{0, 0} ι) :
+    ImplicitAtlas.Full.GA.UnitsAt L ℚ := fun a => by
+  letI := L.group a
+  letI := L.finiteGroup a
+  exact isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+
+/-- The data of the older (empty flow space) counterexample satisfies the premise, and has
+resolution data (`FundamentalToOneRegression.nonempty_resolutionData`). -/
+theorem older_premise_holds :
+    ∀ t s, ImplicitAtlas.Full.GA.UnitsAt
+      (ImplicitAtlas.Impl.Full.FA.FundamentalToOneRegression.A₀.atlas t s).atlas.lab ℤ :=
+  fun _ s => (ImplicitAtlas.Impl.Full.FA.FundamentalToOneRegression.noStratum
+    ImplicitAtlas.Impl.Full.FA.FundamentalToOneRegression.isEmpty_W s).elim
+
+#check @ImplicitAtlas.Impl.Full.FA.FundamentalToOneRegression.nonempty_resolutionData
+
 end CxRes
 end
