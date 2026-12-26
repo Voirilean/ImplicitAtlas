@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\usepackage{ctex}
+\begin{document}
+\section*{EQ\_MF\_WELLPOSED\_PRODUCT：积定向的存在唯一}
+
+\textbf{命题}（\texttt{ProductOrientationWellPosed}）。$M,M'$ 为 PL 胞腔数据，
+$\varepsilon_1,\varepsilon_2$ 为各自定向，则 $M\times M'$ 上存在唯一定向 $\varepsilon$，
+在每个积图卡上等于 $\varepsilon_1\varepsilon_2$（按 \texttt{IsProductOrientation} 的线性芽形式）。
+
+\textbf{芽。} 固定积空间的球图卡 $c$（维数 $k$）。一个芽由非空开集 $W\subset(0,1)^k$、
+因子球图卡 $c_1,c_2$（$k=\dim c_1+\dim c_2$）与仿射 $L$ 组成，使得对 $y\in W$，
+$c^{-1}(y)=(x,x')$ 落在 $c_1,c_2$ 定义域内部且 $(c_1x,c_2x')=Ly$。
+其值为 $\varepsilon_1(c_1)\,\varepsilon_2(c_2)\,\mathrm{sgn}\det L$。
+$L$ 单射（复合单射映射在开集上相等），故 $\det L\neq0$；PL 分片引理保证任意非空开集内有芽。
+
+\textbf{重叠的芽值相同。} 两芽在公共点附近，过渡 $\Phi=L'\circ L^{-1}$ 把
+$(u,v)$ 送到 $(u',v')$，其中 $u'$ 只依赖 $u$、$v'$ 只依赖 $v$，故线性部分分块对角
+$g_1\oplus g_2$。对 $\varepsilon_1,\varepsilon_2$ 用相干性得
+$\varepsilon_i(c_i')=\varepsilon_i(c_i)\,\mathrm{sgn}\det g_i$，再用
+$\det L'=\det g_1\det g_2\det L$。
+
+\textbf{局部常值。} 在 $y$ 的小球 $B$ 上取固定的因子图卡，
+$F=(c_1,c_2)\circ c^{-1}$ 是 PL 单射。对 $f=(1,F)$、$p=0$ 应用
+\texttt{EQ\_MF\_WELLPOSED\_SIGN}：锥行列式化为 $\det L$，其符号在 $B$ 的所有仿射片上恒定。
+
+\textbf{整体常值与结论。} 开立方体凸，局部常值函数在其上为常数，记为 $\sigma(c)$。
+\begin{itemize}
+\item 相干性：图卡过渡 $g$ 的开集上，把一个芽沿 $g$ 搬到另一图卡，值乘以 $\mathrm{sgn}\det g$；
+\item 积性质：\texttt{IsProductOrientation} 的假设给出线性芽 $g$，开映像论证知 $g$ 可逆，
+  取 $L=g^{-1}+\text{const}$ 即得芽；
+\item 唯一性：任意满足积性质的定向在一个芽处可直接套用积性质，故等于芽值 $=\sigma(c)$。
+\end{itemize}
+不需要拓扑区域不变性。
+\end{document}

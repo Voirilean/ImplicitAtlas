@@ -214,6 +214,9 @@ import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.MemberMaps
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Basic
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.DiagonalRegular
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Normalization
+import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Basic
+import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Chart
+import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.PL
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Sign.Basic
 import ImplicitAtlas.Impl.Full.EQ.ManifoldFaces.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic
