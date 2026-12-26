@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{lemma}{Lemma}
+\begin{document}
+\section*{XT3\_STEENROD\_LIFTED\_CHOICES\_INDEP\_PUREAUG}
+
+Let $F=C^\bullet_{\mathrm{vir}}(-\,\mathrm{rel}\,\partial;A)$ be the relative virtual cochain
+presheaf of an implicit atlas $A$ carrying a virtual input over a ring $R$ satisfying
+Convention 4.0.1 (Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370).
+
+\begin{lemma}
+The composite of the augmentation $F(X)\to\check C^\bullet(X;F)$ into the rigid \v{C}ech complex
+(A.9.2) with the map induced by the truncation $F\to\tau_{\ge0}F$ is a quasi-isomorphism.
+\end{lemma}
+
+\begin{proof}
+If $R=0$ every module vanishes. Let $R\ne0$.
+
+\textbf{Orientability over $\mathbb Z$} (\texttt{Basic.lean}, \texttt{orientable\_of\_over}).
+A compatible identification intertwines, over $R$, the action of a stabilizer element $g$ on the
+obstruction line and on the chart line. Both actions are integers $m,k$ (change of coefficients),
+with $m^{N}=k^{N}=1$ for $N$ the order of $g$, so $m,k\in\{\pm1\}$, and $m=k$ in $R$. If
+$m\ne k$ then $2=0$ in $R$ and $N$ is even; hence $2$ divides $\#\Gamma_I$, which is a unit in $R$
+by Convention 4.0.1, contradicting $R\ne0$. So $m=k$, which is local orientability over
+$\mathbb Z$. By Theorem 4.3.4 the presheaf $F$ is then pure, and $\tau_{\ge0}F$ is a homotopy
+$\mathcal K$-sheaf objectwise quasi-isomorphic to $F$ (A.5.3, A.2.10).
+
+\textbf{One rigid cover} (\texttt{Rigid.lean}, \texttt{kAugV\_bijective}). Let $G$ be a homotopy
+$\mathcal K$-sheaf and $V$ a rigid cover. It takes finitely many open values; choose one label for
+each value. Restriction to the simplices of chosen labels is a surjection of total complexes onto
+the \v{C}ech complex of the finite cover by the closures of the values, compatible with the
+augmentations. Its kernel is acyclic: filter by the number $k$ of non-chosen labels of a simplex
+and cone with the chosen label of the same open set as the first non-chosen label; this label does
+not shrink the face, and the usual identity $dh+hd=1$ holds modulo cochains vanishing on
+simplices with at most $k$ non-chosen labels. The direct sum total complex has only finitely many
+nonzero columns in a given cochain, so the induction terminates. Descent for finite compact
+covers therefore gives that $G(X)\to \mathrm{Tot}\,G(V)$ is a quasi-isomorphism.
+
+\textbf{Limit over covers.} Rigid covers are directed and filtered colimits of modules are exact,
+so $G(X)\to\check C^\bullet(X;G)$ is a quasi-isomorphism (\texttt{kAug\_bijective}). Apply this
+to $G=\tau_{\ge0}F$ and use naturality of the augmentation (\texttt{kAug\_kMap}):
+the composite equals $F(X)\xrightarrow{\ \sim\ }\tau_{\ge0}F(X)\xrightarrow{\ \sim\ }
+\check C^\bullet(X;\tau_{\ge0}F)$.
+\end{proof}
+\end{document}
