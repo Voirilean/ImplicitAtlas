@@ -731,6 +731,11 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrame
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames.Normal
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames.Sheaf
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.CellLike
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Manifold
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Orientation
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Restriction
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Hocolim.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Partial.Algebra
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Partial.Basic

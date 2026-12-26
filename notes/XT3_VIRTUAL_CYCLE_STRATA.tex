@@ -1,0 +1,81 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Cell-like strata and restrictions of stratified implicit atlases}
+\date{}
+\begin{document}
+\maketitle
+
+Source: J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, Definitions 6.1.1, 6.1.2, 6.1.6 and Lemma 6.1.5.  Exported theorem:
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.proved}.
+
+A stratification is a lower semicontinuous level map $M\to S$ with a downward closed
+$\partial S\subseteq S$ and $\dim\colon S\to\mathbb Z$.  It is cell-like of dimension $n$ if
+$(M,M_{\partial S})$ and every $(M_{\le s},M_{<s})$ are topological manifolds with boundary of
+dimensions $n$ and $\dim s$.
+
+\section{Restrictions of cell-like stratifications}
+Manifolds with boundary pull back along open embeddings, and a half-space chart induces a chart
+of the boundary.  The closed strata of $M_{\le s}$ and of $\partial M$ are closed strata of $M$.
+Hence $(M_{\le s},M_{<s})$ is cell-like of dimension $\dim s$, and $\partial M\to\partial S$ with
+empty boundary is cell-like of dimension $n-1$.
+
+\section{Lemma 6.1.5}
+Invariance of domain is the only topological input.
+\begin{itemize}
+\item[(i)] is the definition of the lower strata.
+\item[(ii)] A chart of $M_{\le s}$ at a point of $M_s$ embeds into Euclidean space of dimension
+$n$, so $\dim s\le n$.  Moreover $\dim s<\dim t$ if $s<t$ and $M_s\ne\emptyset$, because $M_s$
+lies in the boundary of $M_{\le t}$.
+\item[(iii)] If $\dim s=n$ the chart of $M_{\le s}$ has open image in a chart of $M$; a point of
+$\partial M$ cannot occur.
+\item[(iv)] At $p\in M_s\subseteq\partial M$ with $\dim s=n-1$, the stratum $M_{\le s}$ is a
+neighbourhood of $p$ in $\partial M$.  A connected half-ball around $p$ with the boundary face
+removed lies above $s$; the strata there are top dimensional, hence open and disjoint, so one
+stratum fills it.  Every $u>s$ meets every neighbourhood of $p$, so $u$ is that stratum.
+\item[(v)] Every $t>s$ has $\dim t=n$.  At least two such $t$ exist: if none, $M_{\le s}$ would
+be a neighbourhood of $p$, of too small a dimension; if only one $t_1$, then $p$ would be an
+interior point of $M_{\le t_1}$ although it lies in $M_{<t_1}$.  For two of them $t_1,t_2$,
+half-space charts of $M_{\le t_1}$ and $M_{\le t_2}$ along a common chart of $M_{\le s}$ glue
+along $\{0\}\times\mathbb R^{n-1}$ to a continuous injective map
+$\mathbb R\times\mathbb R^{n-1}\to M$, which is open by invariance of domain.  Its inverse is the
+two-sided collar.  Therefore no third stratum lies above $s$.
+\end{itemize}
+
+\section{Restrictions of a stratified atlas (Definition 6.1.6)}
+\paragraph{Orientation sheaves.}  The orientation sheaves of the restricted atlases are the
+pull-backs $f^*o$ along the inclusions of the new regular loci, built from families of stalks
+which are locally represented by sections of $o$.  A family over a subset is locally a section
+of $f^*o$ if and only if the corresponding family of stalks of $o$ is locally a section along
+$f$.  The normal isomorphism $o_{\le s}\otimes o_s\cong o$ and its inverse, paired with any
+functional on $o_s$, preserve such families.
+
+\paragraph{Boundary.}  The thickenings are $\partial X_I$, of dimension $d-1$.  At a boundary
+point the half-space model restricts to an interior model, stratified by the boundary of the
+cell-like stratification of the first factor.  The lines are $o_s\otimes o_{\mathbb R}$,
+$o_{\mathbb R}\cong\mathbb Z$ odd, with coboundaries $\delta\otimes\mathrm{id}$; the normal
+isomorphism is $\nu_s\otimes\mathrm{id}_{\mathbb Z}$ followed by
+$o\otimes\mathbb Z\cong o$.
+
+\paragraph{Closed strata.}  The thickenings are $(X_I)_{\le s}$ with boundary $(X_I)_{<s}$, of
+dimension $\dim s$.  Given a local model $e$ of $X_J$ whose first factor $N$ carries the
+cell-like stratification $\tau$, a chart $\varphi$ of $(N_{\le s},N_{<s})$ at the first
+coordinate of the point gives the model
+$z\mapsto(\varphi^{-1}(e(z)_1),e(z)_2)$, stratified by $\varphi^*(\tau|_{\le s})$.  It is an
+interior or a half-space model according to the type of $\varphi$.  The new ambient
+orientation sheaf is $o_{(X_I)_{\le s}}$, the lines are $o_t\otimes o_s^\vee$, and the normal
+isomorphism is
+\[
+ o_{\le t}\otimes o_t\otimes o_s^\vee\xrightarrow{\ \nu_t\ } o\otimes o_s^\vee
+ \xrightarrow{\ \nu_s^{-1}\ } o_{\le s}\otimes o_s\otimes o_s^\vee\cong o_{\le s}.
+\]
+Diagram (6.1.1) and compatibility with $\psi_{IJ}$ follow from the corresponding properties of
+$\nu_t$ and $\nu_s$.
+
+\paragraph{Corner compatibility.}  In both restrictions the boundary isomorphisms are the
+transported boundary isomorphisms of the original atlas, and the coboundaries are tensored with
+an identity.  So the anticommutation of the two composites across a codimension two interval is
+inherited unchanged; the twist introduces no sign.
+\end{document}
