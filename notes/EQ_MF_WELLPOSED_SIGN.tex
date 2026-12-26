@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{EQ\_MF\_WELLPOSED\_SIGN: the orientation sign of a PL cone section is constant}
+
+\paragraph{Statement.} $U\subseteq\mathbb R^n$ open and preconnected, $f:U\to\mathbb R^{n+1}$ PL,
+$f(y)\neq p$, and the cone map $(t,y)\mapsto t(f(y)-p)$, $t>0$, is injective in $y$.
+For every open $W\subseteq U$ on which $f$ equals an affine map $L$, and every $x\in W$,
+$D_L(x)=\det\,(h\mapsto h_0(L x-p)+L'h_{+})$ is nonzero, and its sign does not depend on
+$(W,L,x)$.
+
+\paragraph{Proof.} No degree theory is needed. $D_L(x)$ does not depend on $x$ (shear).
+\emph{Nonvanishing:} a nonzero kernel vector gives, inside $W$, either $f(x+\varepsilon w)=f(x)$,
+or $f(x+\varepsilon a)-p=(1+\varepsilon)(f(x)-p)$; both contradict cone injectivity
+(the case $a=0$ contradicts $f(x)\neq p$).
+
+\emph{Constancy.} Finitely many affine maps $L$ occur on the simplices meeting $U$ in a set
+with interior, and these simplices cover $U$. Remove from $U$ the sets $\{L_1=L_2\}$ of
+codimension at least two and the pairwise intersections of codimension at least two.
+The complement $U_0$ is open, dense and still preconnected (a ball minus an affine subspace of
+codimension $\ge2$ is connected by two-segment paths).
+At $x\in U_0$ all sets $\{L_1=L_2\}$ through $x$ are one hyperplane $\{\varphi=0\}$.
+If there is none, a small ball lies in a single piece. Otherwise each half ball lies in a
+single piece, with maps $L_+$, $L_-$ agreeing on the wall, so
+$L_-'=L_+'-\varphi(\cdot)w$. Writing $M_+u=w$ one gets
+$D_-=D_+\,(1-\varphi(u_+))$. If $1-\varphi(u_+)<0$, take $b$ with $\varphi(b)=-1$,
+$c=1+\varepsilon u_0$ and $a=(b+u_+)/c$; then $\varphi(a)>0$ and
+$c\,(f(x+\varepsilon a)-p)=f(x+\varepsilon b)-p$, contradicting cone injectivity.
+Hence the two signs agree, the sign is locally constant on $U_0$, and therefore constant.
+Every piece meets $U_0$, which gives the statement.
+\end{document}
