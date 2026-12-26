@@ -1,0 +1,41 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\title{XT3\_STEENROD\_VIRTUAL\_INPUT：虚拟类的链级输入}
+\maketitle
+
+实现在 \texttt{Impl/Full/XP/Completion/SteenrodAndComparison/VirtualInput/Basic.lean}，
+对应 Pardon v6 定义 5.4.2 与 (A.9.17)。
+
+\section{结论}
+对局部可定向图册 $A$ 与相容定向识别 $e$，存在 \texttt{VirtualInput} $I$ 且 $I.e=e$。
+它由以下各项组成。
+\begin{itemize}
+\item 法向积律：取终端图册给出的 \texttt{normalProductLaws}。
+\item 识别 $j\colon H^0_{\rm vir}(-\ \mathrm{rel}\,\partial)\cong o_{X\,\mathrm{rel}\,\partial}$：
+由 \texttt{atlas\_identification} 的存在部分。
+\item 迹 $\tau$：$E$ 的向量链顶维同调由基本类 $x_0$ 自由生成
+(\texttt{vectorClass})，经 \texttt{extendHomologyIso} 得 $R\cong H^0$，取其逆。
+任意基本类都等于 $x_0$，故 $\tau[E]=1$。
+\item $\partial$ 闭：图册公理 \texttt{boundary\_closed}。
+\item $o_X$ 是有限秩局部层。
+\end{itemize}
+
+\section{$o_X$ 的有限局部结构}
+$o_X$ 作为紧集上的层是开层 $o_{X,\mathrm{rel}\,\emptyset}$ 经 $\alpha$ 到紧层的像，故紧层条件由
+A.1.8 得到。
+
+局部标架：取 $x$ 的开邻域 $U$ 与平凡化 $\varphi\colon o_X|_U\cong\underline R$。对开集 $W$ 定义坐标
+$c_W(s)\in LC(U\cap W,R)$（限制到 $U$ 上再经 $\varphi$）。它与限制相容；当 $W\subset U$ 时是双射。
+对紧集 $K\subset U$，对开邻域 $W\supset K$ 上的 $c_W$ 取余极限得
+\[
+c_K\colon o_X(K)=\operatorname{colim}_{W\supset K}o_X(W)\to LC(K,R).
+\]
+单射：若芽 $s$ 在 $K$ 上坐标为零，则零点集 $\{c_W s=0\}$ 是含 $K$ 的开集 $W_2\subset W\cap U$，
+$s|_{W_2}=0$。满射：$K$ 上局部常值函数只取有限个值，编码为 $\mathbb Q$ 值后用已有的
+\texttt{extend\_locallyConstant} 延拓到邻域 $V\subset U$，解码后由 $c_V$ 的双射性取原像。
+$c_K$ 与紧集限制相容，故得标架 $o_X(K)\cong LC(K,R^1)$。
+
+\section{范围}
+只用到各输入的存在性；不涉及虚拟类本身的计算或唯一性。
+\end{document}
