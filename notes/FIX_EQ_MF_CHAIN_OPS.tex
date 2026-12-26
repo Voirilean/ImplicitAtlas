@@ -1,0 +1,144 @@
+\documentclass{ctexart}
+\usepackage{amsmath,amssymb}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{FIX\_EQ\_MF\_CHAIN\_OPS：增广链模型上的典范运算}
+\date{}
+\begin{document}
+\maketitle
+
+\section{范围}
+本卡在 \code{Impl/Full/EQ/MFChainOps} 中给出 \code{augmentedChain}
+（Pardon \S8.7.3，(8.7.23)--(8.7.24)）上的四种运算及一个回归：空间映射与 MF 态射的推前、指标改写、
+指标处的 Eilenberg--Zilber 乘积、不交指标外积。本卡不修改任何 \code{Specs} 文件，不证 $\mathbb F$-模律，
+不证 MF-set 之积仍是 MF-set，不证面定向、积定向、积的面的良定性。
+
+论文：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6。
+
+\section{链模型与号约定}
+生成元是 $(i,k,f)$：MF-set $Y$ 的成员 $M_i$，多重次数 $k\colon A\to\mathbb N$（有限支撑），连续映射
+$f\colon M_i\times\prod_{a}\Delta^{k_a}\to X$；次数为 $\dim M_i+|k|$，$|k|=\sum_a k_a$；
+系数在 $M_i$ 的定向模中。
+\begin{itemize}
+\item 竖直微分 \code{augmentedDiff}：对余一维面求和，定向取“外法向在前”诱导定向（\code{IsFaceOrientation}，
+  在面 $x_j=1$ 上号 $(-1)^j$，在 $x_j=0$ 上号 $(-1)^{j+1}$）。
+\item 水平微分 \code{augmentedHorizDiff}（需 $A$ 上线性序）：指标 $a$ 处单纯形的第 $j$ 个面带号
+  $(-1)^{\dim M_i+\sum_{b<a}k_b+j}$。
+\item 积定向 \code{IsProductOrientation}：对积坐标卡 $c_1\times c_2$（按此顺序）比较。
+\end{itemize}
+总微分 $\partial$ 为两者之和。
+
+\section{运算与论文对应}
+\subsection{推前（\code{Push.lean}）}
+典范映射就是既有的 \code{augmentedPush}。对有效态射（Def.~8.7.3 的态射）与连续映射：
+单位与复合（\code{augmentedPush_id}、\code{augmentedPush_comp}）；与水平微分相容
+（\code{augmentedPush_horizDiff}，无前提）；与竖直微分相容（\code{augmentedPush_diff}，
+\textbf{前提} \code{FaceOrientationWellPosed}）；保持子空间支撑链与子 MF-set 支撑链。
+论文中增大形变参数的层间映射（(6.2.5)、(7.3.3)，章节号取自卡面与 Specs 注释）就是沿形变空间包含映射的
+这一推前。号：无额外号，定向按态射搬运（\code{pushOr}）。
+
+\subsection{指标改写（\code{Relabel.lean}）}
+单射 $e\colon A\hookrightarrow C$ 把指标 $a$ 处的单纯形因子搬到 $e(a)$ 处，带 Koszul 号
+\[(-1)^{\sum_{a<b,\;e(b)<e(a)}k_ak_b}.\]
+论文没有单列这一映射；它是 (8.7.24) 中因子重排的记号变化。与两个微分、推前相容，保持子空间支撑链，
+全部无前提。
+
+\subsection{指标处的乘积（\code{Plug.lean}、\code{Cross.lean}、\code{Natural.lean}、\code{Exchange.lean}）}
+对应 \S8.7.3 中“对每个指标 $\alpha$ 分别用 Eilenberg--Zilber”（Remark~4.2.2 的标准细分）。
+\code{augmentedCross a n N τ c} 记作 $c\times_a\tau$，$\tau$ 为 $E$ 的 $m$ 次奇异链。号为
+\[(-1)^{m\sum_{b\ge a}k_b}\cdot\operatorname{sgn}(\text{洗牌}),\]
+洗牌号与 \code{HA.shuffleChain} 相同。分解为 $(-1)^{m\sum_{b>a}k_b}$（把 $E$ 的单纯形移过后面的因子，
+即卡面所写的号）乘以 $(-1)^{mk_a}$（把 \code{HA.shuffleChain} 变为满足通常 Leibniz 律的
+Eilenberg--Zilber 映射）。
+\begin{itemize}
+\item \code{augmentedDiff_cross}、\code{augmentedDiff_cross_zero}：竖直微分只作用在 $c$ 上。
+\item \code{augmentedHorizDiff_cross} 及次数为零的变体：
+  $\partial_h(c\times_a\tau)=\partial_hc\times_a\tau+(-1)^{|c|}c\times_a\partial\tau$。
+  合起来 $\partial(c\times_a\tau)=\partial c\times_a\tau+(-1)^{|c|}c\times_a\partial\tau$。
+\item \code{augmentedCross_mem_subspace}：$T$ 中的链乘 $U$ 中的链落在 $T\times U$（给出 $(E,E\setminus0)$
+  的相对版本）。\code{augmentedPush_cross}：对 $Y$、$X$、$E$ 自然。
+\item \code{augmentedCross_exchange}：$a\ne b$ 时两次乘积交换 $E,F$ 后差 $(-1)^{mr}$。
+\item \code{augmentedPush_cross_point}：与一点的乘积是恒等。
+\end{itemize}
+本节全部无前提。
+
+\subsection{不交指标外积（\code{ProductOr.lean}、\code{External.lean}、\code{ExternalNatural.lean}）}
+对应 (8.7.1) 与 (8.7.15)。$A$ 与 $B$ 的指标取字典序拼接（$A$ 在前），定向取积定向，号
+\[(-1)^{|k|\cdot\dim M'_{i'}},\]
+即把 $M$ 侧的单纯形因子移过 $M'_{i'}$ 的 Koszul 号。
+
+\paragraph{卡面写法的类型问题。} 卡面写外积落在 \code{augmentedChain (Y.prod Y') ...}，但
+\code{augmentedChain} 只对 \code{MFSet} 定义，而 \code{Y.prod Y'} 目前只是 \code{FaceIndex}
+（\code{ProductIsMFSet} 未证，本卡不把它当前提引入）。因此 \code{extCross} 取一个有效态射
+$\mu\colon$ \code{(Y.prod Y').Hom Z}（$Z$ 为 MF-set），值在 $Z$ 上。这与下游用法一致：
+\code{Specs/Full/EQ/FlowFaceChains.lean} 第 835--838 行与第 889--894 行的 \code{prodMem} 正是给出
+“因子之积 $\to$ 复合三元组的成员”的有效态射。若将来证出 $Y\times Y'$ 是 MF-set，取 $Z=Y\times Y'$、
+$\mu=\mathrm{id}$ 即还原卡面写法。
+
+\paragraph{\code{prodOr} 的守卫。} \code{prodOr} 是无前提定义的线性映射
+$\mathrm{Or}(M)\otimes\mathrm{Or}(M')\to\mathrm{Or}(M\times M')$：当任意两定向的积定向存在唯一时它等于
+\code{specTensorMap (IsProductOrientation)}，否则为 $0$。在 \code{ProductOrientationWellPosed} 下第一种
+情形对所有带胞腔的 PL 流形成立（\code{prodOr_eq_specTensorMap}）。守卫的作用是让对因子 PL 同构的自然性
+无条件成立（\code{prodOr_transport}）；不设守卫时退化情形取值是任意选择。
+
+\paragraph{无前提部分。} 定义 \code{extCross}；水平 Leibniz 律
+$\partial_h(c\times c')=\partial_hc\times c'+(-1)^{|c|}c\times\partial_hc'$
+（\code{augmentedHorizDiff_extCross} 及零次变体）；\code{extCross_mem_subspace}；对 $Z$ 的自然性
+\code{augmentedPush_extCross}；对两个因子与两个空间的自然性 \code{extCross_augmentedPush}。
+
+\paragraph{有前提部分。} 竖直 Leibniz 律
+$\partial_v(c\times c')=\partial_vc\times c'+(-1)^{|c|}c\times\partial_vc'$。带
+\code{FaceOrientationWellPosed}、\code{ProductOrientationWellPosed}、\code{ProductFaceWellPosed}
+三个前提的声明只有：\code{augmentedDiff_extGen}、\code{augmentedDiff_extCross} 及
+\code{_zero_left}、\code{_zero_right}、\code{_zero_zero}（以及两个私有辅助引理
+\code{diff_term_left}、\code{diff_term_right}）。
+
+\section{前提清单与归属}
+\begin{itemize}
+\item \code{TransportWellPosed}：本卡已无条件证明（\code{Transport.lean} 的 \code{transportWellPosed}）。
+\item \code{FaceOrientationWellPosed}：未证；由 \code{EQ_MF_WELLPOSED} 的 FACE 子卡负责。
+\item \code{ProductOrientationWellPosed}：未证；由其 PRODUCT 子卡负责。
+\item \code{ProductFaceWellPosed}（本卡新命名的 \code{Prop}，\code{ProductFace.lean}）：未证；由协调方
+  另建证明卡。它含三条：余一维面是一因子的余一维面乘另一因子的全体（\code{ProductFaceDim}）；
+  $\partial M\times M'$ 上无号（\code{ProductFaceOrientationLeft}）；$M\times\partial M'$ 上号
+  $(-1)^{\dim M}$（\code{ProductFaceOrientationRight}）。
+\end{itemize}
+任何定义都不依赖这些前提。下游钉住结构映射时应写“第 $i$ 次分量等于典范线性映射”，而不是
+“若良定则等于典范公式”。
+
+\section{积的面的号：核对}
+\paragraph{(a) $M=M'=[0,1]$。} 两个标准定向，$[0,1]^2$ 取标准定向。四条边（左列按正方形的
+\code{facetSign}，右列按积公式）：
+\begin{center}
+\begin{tabular}{ccc}
+边 & 正方形诱导号 & 积公式\\ \hline
+$x=1$ & $+1$ & $(+1)\cdot(+1)$\\
+$x=0$ & $-1$ & $(-1)\cdot(+1)$\\
+$y=1$ & $-1$ & $(-1)^{1}\cdot(+1)\cdot(+1)$\\
+$y=0$ & $+1$ & $(-1)^{1}\cdot(+1)\cdot(-1)$
+\end{tabular}
+\end{center}
+与库中“外法向在前”和积定向按 $c_1\times c_2$ 的约定一致，第二因子带 $(-1)^{\dim M}$。
+\paragraph{退化情形。}
+$\dim M=0$：$\partial M$ 为空，只剩 $M\times\partial M'$，号 $(-1)^0=+1$。
+$\dim M'=0$：只剩 $\partial M\times M'$，无号。
+因子为空：不会出现，\code{IsPLCells} 要求每个闭面（含最高面）连通且非空。
+角点：$(1,1)$ 经 $x=1$ 到达的迭代号为 $+1$，经 $y=1$ 到达为 $-1$，相反，与 $\partial^2=0$ 一致。
+\paragraph{(b) 面识别映射。} \code{ProductFaceOrientationLeft} 中的面识别是
+\code{(x₁, x₂) ↦ (Y.incl i s x₁, x₂)}，\code{Right} 中是 \code{(x₁, x₂) ↦ (x₁, Y'.incl i' s' x₂)}。
+其中 \code{Y.incl} 是 MF-set 的数据，\code{MFSet.valid.2} 保证每个 MF-set 的每个面都满足
+\code{IsFaceIdentification}，所以这两条不是空真前提。
+\paragraph{关于 cast。} 在 \code{augmentedDiff_extGen} 中，面 $(\top,s')$ 的成员是
+$(\mathrm{child}_i\top,\mathrm{child}_{i'}s')$，由 \code{strictFaces} 得 $\mathrm{child}_i\top=i$，Lean
+中需沿这一等式 cast。号 $(-1)^{\dim M_i}$ 取自原成员 \code{Y.obj i}，cast 只移动子指标，不影响号。
+
+\section{回归（\code{Regression.lean}）}
+本卡内证明单点 MF-set \code{pointMF} 的有效性与严格传递性。在其上，常值生成元带定向给出的链 $c_0$
+非零（\code{pointC_ne_zero}）；它经推前、指标改写、与 $E$ 的一点的指标乘积、两份的外积（沿
+\code{FaceIndex.leftUnit}）后仍非零（\code{augmentedPush_pointC_ne_zero}、\code{relabel_pointC_ne_zero}、
+\code{augmentedCross_pointC_ne_zero}、\code{extCross_pointC_ne_zero}）。因此这些典范映射都不是零映射。
+
+\section{辅助：PL 演算与定向搬运}
+\code{PL.lean}（PL 映射复合、连续性、紧多面体的像、\code{PLEquiv} 的逆与复合）与
+\code{Transport.lean}（球坐标卡沿 PL 同构拉回）供本卡与定向良定性证明卡共用。
+\end{document}
