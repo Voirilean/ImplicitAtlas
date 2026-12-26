@@ -1162,6 +1162,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_COMPARE"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_COMPARE_ABS"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_COMPARE_SLICE"] },
+    { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_CONE"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_CONE_LES"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_CONE_PAIR"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_CONE_PAIR_BDID"] },
