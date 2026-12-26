@@ -1,0 +1,138 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\title{Fixing the Floer/EL04 dictionary: modulo-period lifts and tube-chart frames}
+\author{Voirilean maintenance card \texttt{FIX\_EL\_FLOER\_DICTIONARY\_LIFT\_FRAME}}
+\begin{document}
+\maketitle
+
+\section*{Scope and references}
+This card repairs two defects in the specification of the presentation of a Floer cylinder
+by an EL04 datum (\texttt{Specs/Full/EL/FloerSectionModels.lean} and
+\texttt{Specs/Full/EL/FloerDerivative.lean}), following Pardon, \emph{An algebraic approach to
+virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+C.1.6, C.4 (pp.~172--174), C.13.2 (p.~193), and appends regressions in
+\texttt{Impl/Full/EL/CylindricalElliptic/FloerDictionaryRegression.lean}.
+
+\section*{Defect 1: the global lift is contradictory on a full-period collar}
+In the old specification \texttt{FloerEL04Dictionary} contained
+\[
+  \texttt{smooth\_lift} : \forall a,\quad \mathrm{ContDiffOn}\ \mathbb{R}\ \infty\ (\texttt{lift}\ a)\ (D.\texttt{puncturedTarget}\ a),
+\]
+with a single-valued map $\mathtt{lift}\ a:\mathbb R^2\to\mathbb R^2$.  For an admissible end
+$e$, the collar is the full annulus $0<\mathrm{dist}(y)<w$ of period one in $y_0$; the map
+$\mathtt{change}$ is periodic in $y_0$ and its image is a punctured disc in the chart target,
+contained in $D.\texttt{puncturedTarget}\ e.\texttt{chartIdx}$.  The field
+\texttt{collar\_lift} states
+\[
+  \mathtt{lift}\ (\mathtt{chartIdx})\,(\mathtt{change}\ y)=y+m(y)\cdot\mathtt{planeDir}\ 0,
+  \qquad m(y)\in\mathbb Z .
+\]
+The left-hand side is invariant under $y\mapsto y+\mathtt{planeDir}\ 0$, because
+$\mathtt{change}$ and the lift are single-valued.  Hence
+$y+m(y)=y+\mathtt{planeDir}\ 0+m(y+\mathtt{planeDir}\ 0)$, so
+$m(y+\mathtt{planeDir}\ 0)=m(y)-1$.  On the other hand, $\mathtt{lift}$ was required continuous
+on the entire collar annulus, so $m$ would be a continuous integer-valued function, hence
+constant; evaluation at $y$ and $y+\mathtt{planeDir}\ 0$ gives a contradiction.  This is the
+argument of \texttt{docs/shared/notes/TERMINAL-3-refutation/FloerDictionaryVacuous.lean} which
+showed that every admissible $D$ carries no dictionary.
+
+\paragraph{Fix.}
+We keep the representative $\mathtt{lift}\ a:\mathbb R^2\to\mathbb R^2$ (only defined up to
+integer period, and allowed to jump by a period on a cut), but replace the impossible global
+smoothness condition by smoothness \emph{modulo the period} with a well-defined local branch
+derivative.  Concretely we add in \texttt{FloerSectionModels.lean}
+\begin{itemize}
+\item \texttt{IsLiftBranchModPeriod lift y V f}: $V$ is open, $y\in V$, $f$ is $C^\infty$ on
+  $V$, and for every $z\in V$ there is $m\in\mathbb Z$ with
+  $\mathtt{lift}\ z=f(z)+m\cdot\mathtt{planeDir}\ 0$;
+\item \texttt{IsSmoothLiftModPeriod U lift dlift}: at every $y\in U$ there are $V,f$ forming a
+  branch modulo the period, with $V\subseteq U$ and $f'(y)=\mathtt{dlift}\ y$.
+\end{itemize}
+The dictionary now has a field
+\[
+  \texttt{liftDeriv}:D.A\to\mathbb R^2\to(\mathbb R^2\to_L\mathbb R^2)
+\]
+and replaces \texttt{smooth\_lift} by
+$\texttt{IsSmoothLiftModPeriod}\ (D.\texttt{puncturedTarget}\ a)\ (\mathtt{lift}\ a)\
+(\mathtt{liftDeriv}\ a)$, while
+\[
+  \texttt{lift\_diffeo} : \forall a\,y\in D.\texttt{puncturedTarget}\ a,\quad
+  \mathrm{Bijective}\,(\mathtt{liftDeriv}\ a\ y).
+\]
+The derivative of a branch is independent of the choice of lift (two branches differ by a
+locally constant integer period on a connected neighbourhood), so \texttt{liftDeriv} is
+well-defined.  The fields \texttt{collar\_lift}, \texttt{collar\_exact}, \texttt{lift\_compat},
+\texttt{lift\_inj} and \texttt{cover} are kept unchanged, as are the topological interpretation
+of the punctured core charts.  In \texttt{FloerDerivative.lean} the local coefficient test
+\texttt{FloerLocalCoefficients} receives the branch derivative \texttt{dlift} as an argument;
+\texttt{FloerEL04Dictionary.MatchesDerivative} passes \texttt{d.liftDeriv} on the core and the
+identity derivative on the two ends (where the lift is the identity).  The definitions of
+\texttt{SrcCorr}, \texttt{TgtCorr} and \texttt{tgt\_compat} use
+$\mathtt{liftDeriv}\ a\ y\,(\mathtt{planeDir}\ 0)$ in place of
+$f'(\mathtt{lift}\ a\ y)(\mathtt{planeDir}\ 0)$, so that the target comparison no longer asks
+for a derivative of a discontinuous representative.
+
+\section*{Defect 2: the relative frame was compared in the model space}
+The old field \texttt{FloerRelativeFrame.frame\_rel} was
+\[
+  \mathtt{frame}\ y\ v = A.\mathtt{frame}\ (y_0)\ (\mathtt{toTube}\ y\ v),
+\]
+an equality in `X.target.E`, i.e.\ at the orbit point, whereas the actual section lives at
+$\mathtt{X.liftMap}\ y$.  If the preferred chart is rescaled towards the orbit
+($\lambda(q)\to0$), this compares vectors in different fibres (or with the wrong scaling) and
+would make \texttt{FloerEL04Bridge} false after Defect 1 is repaired.
+
+\paragraph{Fix.}
+The comparison is now made through the differential of the tube logarithm at the actual point:
+\[
+  \texttt{frame\_rel}:\quad
+  \forall y\in\mathtt{strip},\ \forall v,\quad
+  \mathrm{mfderiv}\ T.I\ \mathcal I(\mathbb R,\mathrm{Fin}\ A.n\to\mathbb R)\
+    (A.\mathtt{log}\ (y_0))\ (\mathtt{X.liftMap}\ y)\ (\mathtt{frame}\ y\ v)
+    = \mathtt{toTube}\ y\ v .
+\]
+The quantifier is restricted to $y$ in the strip, which is where the tube logarithm is known to
+be defined (the field \texttt{inTube} of the dictionary places $\mathtt{X.liftMap}\ y$ in the
+tube image).  The periodic, bounded-jet and inverse conditions on \texttt{toTube}/\texttt{ofTube}
+are unchanged; the outer signatures of \texttt{FloerEL04Bridge},
+\texttt{FloerDerivativeWeakBridge} and \texttt{FloerThickeningDerivative} are untouched.
+
+\section*{Positive regressions}
+\begin{enumerate}
+\item \textbf{Tube-chart reference frames.}  In \texttt{FloerDictionaryRegression.lean} we prove
+  \texttt{log\_mfderiv\_bijective}: for a tube $A$ of an orbit, at $x\in A.\mathtt{image}\ t$
+  the derivative of $A.\mathtt{log}\ t$ is a continuous linear equivalence with inverse the
+  derivative of $A.\mathtt{exp}\ t$ at $\mathtt{log}\ t\ x$.  This follows from
+  \texttt{exp\_log}, \texttt{log\_exp}, smoothness of the tube chart and the chain rule; the
+  proof is independent of an atlas on the cylinder.
+  Then \texttt{referenceFrame\_nonempty} states: for every Floer cylinder input $X$, every tube
+  $A$, every order $k$ and every strip $S$ invariant under the period shift and such that
+  $\mathtt{X.liftMap}\ y\in A.\mathtt{image}\ (y_0)$ for $y\in S$, the maps
+  \[
+    \mathtt{frame}\ y=\bigl(\mathrm{mfderiv}(A.\mathtt{log}\ (y_0))(\mathtt{X.liftMap}\ y)\bigr)^{-1},
+    \qquad \mathtt{toTube}=\mathtt{ofTube}=\mathrm{id}
+  \]
+  define a genuine \texttt{FloerRelativeFrame}.  This is the corrected frame comparison at the
+  actual point.
+\item \textbf{Modulo-period lift contract.}  \texttt{smoothLiftModPeriod\_id} checks that
+  \texttt{IsSmoothLiftModPeriod} is inhabited (identity lift on the unit ball with identity
+  branch derivative).  The empty-smoothness contradiction of Defect 1 can no longer be derived:
+  the local branch formulation is precisely what allows a periodic representative with a
+  branch cut together with a genuine local diffeomorphism on the collar.
+\item The existing structural, negative and counterexample regressions
+  (\texttt{HasUniformJetBound}, \texttt{lift\_mem\_strip\_iff\_collarSurf},
+  \texttt{twoEnd\_strips\_not\_disjoint}, \texttt{oldCounterexample\_...}) are retained and
+  compile unchanged.
+\end{enumerate}
+
+\begin{remark}
+  The construction of an explicit compact \texttt{CylindricalEllipticData} with two main ends
+  carrying a full \texttt{FloerEL04Dictionary} requires in addition a concrete compact
+  symplectic Floer target and a non-degenerate orbit; those dynamical data are not part of the
+  geometry repair in this card.  The positive regressions above test the two repaired
+  specification interfaces directly: the tube-logarithm frame comparison and the
+  modulo-period lift contract.
+\end{remark}
+\end{document}

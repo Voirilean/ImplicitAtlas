@@ -3,19 +3,36 @@ import ImplicitAtlas.Specs.Full.EL.FloerDerivative
 import ImplicitAtlas.Impl.Full.EL.CylindricalElliptic.PuncturedCoreRegression
 
 /-!
-# Regressions for the Floer / EL04 dictionary (card `FIX_ELL_CYL_FLOER_DICTIONARY`)
+# Regressions for the Floer / EL04 dictionary (cards `FIX_ELL_CYL_FLOER_DICTIONARY`
+and `FIX_EL_FLOER_DICTIONARY_LIFT_FRAME`)
 
 Pardon, arXiv:1309.2370v6, C.1.6, C.4 (pp. 172–174), B.4.3–(B.4.7).  The dictionary
-`FloerEL04Dictionary` presents a Floer cylinder by a `CylindricalEllipticData` `D`.  Two defects of
-the old version are repaired in the specification; this file records them honestly.
+`FloerEL04Dictionary` presents a Floer cylinder by a `CylindricalEllipticData` `D`.  The
+obstructions of the old version are repaired in the specification; this file records them
+honestly.
+
+* `FloerEL04Dictionary` now records lifts of the punctured core charts only **modulo the period**
+  `ℤ • planeDir 0`, with a well-defined local branch derivative `liftDeriv` (replacing the
+  contradictory global single-valued `ContDiffOn ℝ ∞ (lift a)` on a full-period collar).
+  `smoothLiftModPeriod_id` records that the new contract is non-empty.  The old contradiction
+  `dictionary_false` of `TERMINAL-3-refutation` is no longer reproducible, since it used the
+  old global smoothness field.
+* `FloerRelativeFrame.frame_rel` now compares through the derivative of the tube logarithm at the
+  actual point `(X.liftMap y)` (not in the model space at the orbit point).
+  `referenceFrame_nonempty` constructs a genuine relative frame for every tube and every
+  period-invariant strip contained in the tube image: `frame y = (mfderiv (A.log (y 0))
+  (X.liftMap y))⁻¹` and `toTube = ofTube = id`.  The key analytic input is
+  `log_mfderiv_bijective`, which identifies the log derivative with the inverse of the exp
+  derivative (`exp_log`, `log_exp`, smoothness of the tube chart).
+* The remaining structural regressions below are unchanged.
 
 ## 1. Lean regressions (shape of the definitions)
 
 * `HasUniformJetBound`: constants satisfy it and it is monotone in the set and in the order
   (`hasUniformJetBound_const`, `hasUniformJetBound_mono_set`, `hasUniformJetBound_mono_order`).
-* The reference frame `referenceFrame_nonempty`: for *every* tube `A` of an orbit, the frame
-  `A.frame (y 0)` itself is a legitimate `FloerRelativeFrame` (identity change of coordinates),
-  for every order and every strip — the positive "reference frame" regression.
+* The reference frame `referenceFrame_nonempty`: for every tube `A` of an orbit, every order, and
+  every period-invariant strip whose points map into the tube image, the tube-logarithm frames
+  give a `FloerRelativeFrame` for the corrected `frame_rel`.
 * `FloerEL04Dictionary.lift_mem_strip_iff_collarSurf`: for an admissible `D`, the lifted
   punctured core meets an end strip exactly over the collar annulus (the converse direction of
   `collar_exact` follows from `collar_lift`, `lift_compat` and the collar gluing of `D`).
@@ -45,7 +62,7 @@ noncomputable section
 namespace ImplicitAtlas.Full.EL
 
 open MeasureTheory Filter
-open scoped ENNReal NNReal Topology ContDiff
+open scoped ENNReal NNReal Topology ContDiff Manifold
 
 /-! ### 1. Bounded jets -/
 
@@ -127,32 +144,188 @@ section Reference
 open ImplicitAtlas.Full.AN
 
 set_option maxHeartbeats 800000 in
-/-- **Positive regression (reference frame)**: for every tube `A` of an orbit, every order and
-every strip, the frame of the orbit `A.frame (y 0)` itself, with the identity change of
-coordinates, is a legitimate frame relative to the tube. -/
+/-- The derivative of the tube logarithm at a point of the tube image is bijective, with inverse
+the derivative of the tube exponential. This is the chain rule for the two inverse diffeomorphisms
+of the tube chart (`exp_log`, `log_exp`, `smoothExp`, `smoothLog`). -/
+theorem log_mfderiv_bijective {T : FloerTarget} {p : FloerEnd T} (A : FloerTube p)
+    (t : ℝ) {x : T.M} (hx : x ∈ A.image (t : FloerTime)) :
+    Function.Bijective (mfderiv T.I 𝓘(ℝ, Fin A.n → ℝ) (A.log (t : FloerTime)) x) := by
+  haveI : CompleteSpace T.E := (T.σ.finite).complete
+  let expJ : ℝ × (Fin A.n → ℝ) → T.M := fun z => A.exp (z.1 : FloerTime) z.2
+  have hlogC : ContMDiffAt (𝓘(ℝ, ℝ).prod T.I) 𝓘(ℝ, Fin A.n → ℝ) ∞
+      (fun z : ℝ × T.M => A.log (z.1 : FloerTime) z.2) (t, x) := by
+    apply A.smoothLog.contMDiffAt
+    exact A.openImage.mem_nhds hx
+  have hlogT_md : MDifferentiableAt T.I 𝓘(ℝ, Fin A.n → ℝ)
+      (fun y => A.log (t : FloerTime) y) x := by
+    have hpair : ContMDiffAt T.I (𝓘(ℝ, ℝ).prod T.I) ∞
+        (fun y : T.M => (t, y)) x :=
+      ContMDiffAt.prod_mk (contMDiffAt_const (c := t)) contMDiffAt_id
+    have hcomp := ContMDiffAt.comp x hlogC hpair
+    exact hcomp.mdifferentiableAt (by simp)
+  have hlogx_dom : A.log (t : FloerTime) x ∈ A.dom (t : FloerTime) :=
+    (A.exp_log (t : FloerTime) x hx).1
+  have hexpC : ContMDiffAt (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Fin A.n → ℝ)) T.I ∞ expJ
+      (t, A.log (t : FloerTime) x) := by
+    apply A.smoothExp.contMDiffAt
+    exact A.openDom.mem_nhds hlogx_dom
+  have hexpT_md : MDifferentiableAt 𝓘(ℝ, Fin A.n → ℝ) T.I
+      (fun v => A.exp (t : FloerTime) v) (A.log (t : FloerTime) x) := by
+    have hpair : ContMDiffAt 𝓘(ℝ, Fin A.n → ℝ) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Fin A.n → ℝ)) ∞
+        (fun v : Fin A.n → ℝ => (t, v)) (A.log (t : FloerTime) x) :=
+      ContMDiffAt.prod_mk (contMDiffAt_const (c := t)) contMDiffAt_id
+    have hcomp := ContMDiffAt.comp (A.log (t : FloerTime) x) hexpC hpair
+    exact hcomp.mdifferentiableAt (by simp)
+  set dlog := mfderiv T.I 𝓘(ℝ, Fin A.n → ℝ) (fun y => A.log (t : FloerTime) y) x
+  set dexp := mfderiv 𝓘(ℝ, Fin A.n → ℝ) T.I (fun v => A.exp (t : FloerTime) v)
+    (A.log (t : FloerTime) x)
+  have himgOpen : IsOpen {y : T.M | y ∈ A.image (t : FloerTime)} :=
+    A.openImage.preimage (Continuous.prod_mk continuous_const continuous_id)
+  have hdomOpen : IsOpen {v : Fin A.n → ℝ | v ∈ A.dom (t : FloerTime)} :=
+    A.openDom.preimage (Continuous.prod_mk continuous_const continuous_id)
+  have hcomp1 : (fun y => A.exp (t : FloerTime) (A.log (t : FloerTime) y)) =ᶠ[𝓝 x] id := by
+    filter_upwards [himgOpen.mem_nhds hx] with y hy
+    exact (A.exp_log (t : FloerTime) y hy).2
+  have hmf1 : mfderiv T.I T.I (fun y => A.exp (t : FloerTime) (A.log (t : FloerTime) y)) x =
+      dexp.comp dlog := by
+    exact mfderiv_comp x hexpT_md hlogT_md
+  have hmf1' : mfderiv T.I T.I (fun y => A.exp (t : FloerTime) (A.log (t : FloerTime) y)) x =
+      mfderiv T.I T.I (id : T.M → T.M) x := hcomp1.mfderiv_eq
+  have hleft : dexp.comp dlog = ContinuousLinearMap.id ℝ T.E := by
+    rw [← hmf1, hmf1', mfderiv_id]
+    rfl
+  have hcomp2 : (fun v => A.log (t : FloerTime) (A.exp (t : FloerTime) v)) =ᶠ[𝓝 (A.log (t : FloerTime) x)] id := by
+    filter_upwards [hdomOpen.mem_nhds hlogx_dom] with v hv
+    exact (A.log_exp (t : FloerTime) v hv).2
+  have hlogT_md' : MDifferentiableAt T.I 𝓘(ℝ, Fin A.n → ℝ)
+      (fun y => A.log (t : FloerTime) y) (A.exp (t : FloerTime) (A.log (t : FloerTime) x)) := by
+    rw [(A.exp_log (t : FloerTime) x hx).2]
+    exact hlogT_md
+  have hmf2 : mfderiv 𝓘(ℝ, Fin A.n → ℝ) 𝓘(ℝ, Fin A.n → ℝ)
+        (fun v => A.log (t : FloerTime) (A.exp (t : FloerTime) v))
+        (A.log (t : FloerTime) x) = dlog.comp dexp := by
+    rw [show mfderiv 𝓘(ℝ, Fin A.n → ℝ) 𝓘(ℝ, Fin A.n → ℝ)
+        (fun v => A.log (t : FloerTime) (A.exp (t : FloerTime) v))
+        (A.log (t : FloerTime) x) =
+      (mfderiv T.I 𝓘(ℝ, Fin A.n → ℝ) (fun y => A.log (t : FloerTime) y)
+        (A.exp (t : FloerTime) (A.log (t : FloerTime) x))).comp
+        (mfderiv 𝓘(ℝ, Fin A.n → ℝ) T.I (fun v => A.exp (t : FloerTime) v)
+          (A.log (t : FloerTime) x)) from
+        mfderiv_comp (A.log (t : FloerTime) x) hlogT_md' hexpT_md]
+    rw [(A.exp_log (t : FloerTime) x hx).2]
+  have hmf2' : mfderiv 𝓘(ℝ, Fin A.n → ℝ) 𝓘(ℝ, Fin A.n → ℝ)
+        (fun v => A.log (t : FloerTime) (A.exp (t : FloerTime) v))
+        (A.log (t : FloerTime) x) =
+      mfderiv 𝓘(ℝ, Fin A.n → ℝ) 𝓘(ℝ, Fin A.n → ℝ) id (A.log (t : FloerTime) x) := hcomp2.mfderiv_eq
+  have hright : dlog.comp dexp = ContinuousLinearMap.id ℝ (Fin A.n → ℝ) := by
+    rw [← hmf2, hmf2', mfderiv_id]
+    rfl
+  refine Function.bijective_iff_has_inverse.mpr ⟨dexp, ?_, ?_⟩
+  · intro v
+    have := congrArg (fun f => f v) hleft
+    simpa using this
+  · intro v
+    have := congrArg (fun f => f v) hright
+    simpa using this
+
+set_option maxHeartbeats 800000 in
+/-- `X.liftMap` is invariant under the period shift `y ↦ y + planeDir 0` (time is the
+period-one circle `FloerTime`). -/
+theorem liftMap_add_period (X : FloerCylinderInput) (y : PlaneCoord) :
+    X.liftMap (y + planeDir 0) = X.liftMap y := by
+  simp only [FloerCylinderInput.liftMap, FloerCylinderMap.outward, if_true]
+  have h0 : (y + planeDir 0) 0 = y 0 + 1 := by simp [planeDir]
+  have h1 : (y + planeDir 0) 1 = y 1 := by simp [planeDir]
+  rw [h0, h1]
+  congr 1
+  have hper : ((y 0 + (1 : ℝ) : ℝ) : FloerTime) = (y 0 : FloerTime) := by
+    rw [AddCircle.coe_add, AddCircle.coe_period, add_zero]
+  rw [hper]
+
+private theorem ofBijective_symm_apply_apply {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    (f : E →L[ℝ] F) (h1 : LinearMap.ker (f : E →ₗ[ℝ] F) = ⊥)
+    (h2 : LinearMap.range (f : E →ₗ[ℝ] F) = ⊤) (v : F) :
+    f ((ContinuousLinearEquiv.ofBijective f h1 h2).symm v) = v :=
+  ContinuousLinearEquiv.ofBijective_apply_symm_apply f h1 h2 v
+
+set_option maxHeartbeats 800000 in
+/-- **Positive regression (reference frame relative to a tube, via the tube logarithm)**:
+given a tube `A` of an orbit, a strip whose points are mapped by the Floer map into the tube
+image, and a period-invariant strip, the frames
+`frame y v = (mfderiv (A.log (y 0)) (X.liftMap y))⁻¹ v` (with the constant identity
+`toTube = ofTube = id`) are a legitimate frame relative to the tube.  This is the corrected
+comparison through the tube chart derivative (`FloerRelativeFrame.frame_rel`). -/
 theorem referenceFrame_nonempty (X : FloerCylinderInput) {p : FloerEnd X.target}
-    (A : FloerTube p) (k : ℕ) (strip : Set PlaneCoord) :
+    (A : FloerTube p) (k : ℕ) (strip : Set PlaneCoord)
+    (hstrip : ∀ y ∈ strip, X.liftMap y ∈ A.image (y 0 : FloerTime))
+    (hper : ∀ y, y + planeDir 0 ∈ strip ↔ y ∈ strip) :
     Nonempty (FloerRelativeFrame X A (Fin A.n) k strip) := by
-  refine ⟨{ frame := fun y => (A.frame (y 0 : FloerTime) : (Fin A.n → ℝ) ≃L[ℝ] X.target.E)
+  classical
+  haveI : CompleteSpace X.target.E := X.target.σ.finite.complete
+  let L : ∀ y, y ∈ strip → (X.target.E ≃L[ℝ] (Fin A.n → ℝ)) := fun y hy =>
+    let hb := log_mfderiv_bijective A (y 0) (hstrip y hy)
+    let d : X.target.E →L[ℝ] (Fin A.n → ℝ) :=
+      mfderiv X.target.I 𝓘(ℝ, Fin A.n → ℝ) (A.log (y 0 : FloerTime)) (X.liftMap y)
+    ContinuousLinearEquiv.ofBijective d
+      (show LinearMap.ker (d : X.target.E →ₗ[ℝ] (Fin A.n → ℝ)) = ⊥ from
+        LinearMap.ker_eq_bot.mpr hb.1)
+      (show LinearMap.range (d : X.target.E →ₗ[ℝ] (Fin A.n → ℝ)) = ⊤ from
+        LinearMap.range_eq_top.mpr hb.2)
+  let frame : PlaneCoord → ((Fin A.n → ℝ) ≃L[ℝ] X.target.E) := fun y =>
+    if hy : y ∈ strip then (L y hy).symm else A.frame (0 : FloerTime)
+  refine ⟨{ frame := frame
             toTube := fun _ => ContinuousLinearMap.id ℝ (Fin A.n → ℝ)
             ofTube := fun _ => ContinuousLinearMap.id ℝ (Fin A.n → ℝ)
-            frame_rel := fun y v => rfl
+            frame_rel := ?_
             left_inv := fun y _ v => rfl
             right_inv := fun y _ v => rfl
-            periodic_frame := fun y => ?_
+            periodic_frame := ?_
             periodic_toTube := fun y => rfl
             periodic_ofTube := fun y => rfl
             smooth_toTube := fun m => contDiffOn_const
             smooth_ofTube := fun m => contDiffOn_const
             bound_toTube := hasUniformJetBound_const k strip _
             bound_ofTube := hasUniformJetBound_const k strip _ }⟩
-  have h0 : (y + planeDir 0) 0 = y 0 + 1 := by simp [planeDir]
-  have h1 : ((y 0 + (1 : ℝ) : ℝ) : FloerTime) = (y 0 : FloerTime) := by
-    rw [AddCircle.coe_add, AddCircle.coe_period, add_zero]
-  show A.frame ((y + planeDir 0) 0 : FloerTime) = A.frame (y 0 : FloerTime)
-  rw [h0, h1]
+  · intro y hy v
+    simp only [frame, dif_pos hy, L]
+    exact ofBijective_symm_apply_apply (E := X.target.E) (F := Fin A.n → ℝ) _ _ _ v
+  · intro y
+    by_cases hy : y ∈ strip
+    · have hy' : y + planeDir 0 ∈ strip := (hper y).mpr hy
+      have h0 : ((y + planeDir 0) 0 : FloerTime) = (y 0 : FloerTime) := by
+        have hz : (y + planeDir 0) 0 = y 0 + 1 := by simp [planeDir]
+        rw [hz]
+        rw [AddCircle.coe_add, AddCircle.coe_period, add_zero]
+      have h1 := liftMap_add_period X y
+      have hL : L (y + planeDir 0) hy' = L y hy := by
+        ext v
+        simp only [L, ContinuousLinearEquiv.coeFn_ofBijective]
+        rw [h0, h1]
+      simp only [frame, dif_pos hy, dif_pos hy']
+      rw [hL]
+    · have hy' : y + planeDir 0 ∉ strip := fun h => hy ((hper y).mp h)
+      simp only [frame, dif_neg hy, dif_neg hy']
 
 end Reference
+
+/-! ### 2b. The modulo-period lift contract is non-empty -/
+
+section ModuloPeriodLift
+
+/-- **Positive regression (modulo-period lift contract)**: on the unit ball the identity lift is
+smooth modulo the period with local branch derivative the identity; in particular the new
+`IsSmoothLiftModPeriod` is not an empty contract. -/
+theorem smoothLiftModPeriod_id :
+    IsSmoothLiftModPeriod (Metric.ball (0 : PlaneCoord) 1) (fun z => z)
+      (fun _ => ContinuousLinearMap.id ℝ PlaneCoord) := by
+  intro y hy
+  refine ⟨Metric.ball (0 : PlaneCoord) 1, fun z => z, ?_,
+    Set.Subset.rfl, fderiv_id⟩
+  refine ⟨Metric.isOpen_ball, hy, contDiffOn_id, fun z _ => ⟨0, ?_⟩⟩
+  simp [planeDir]
+
+end ModuloPeriodLift
 
 /-! ### 3. The lifted core meets the strips exactly on the collars -/
 

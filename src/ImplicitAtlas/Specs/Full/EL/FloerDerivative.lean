@@ -188,6 +188,7 @@ Evaluate the result on the image of the first coordinate vector, as in
 `FloerEL04Dictionary.TgtCorr`. -/
 def FloerLocalCoefficients (C : FloerConnectionData F) (U : Set PlaneCoord)
     (lift : PlaneCoord → PlaneCoord)
+    (dlift : PlaneCoord → (PlaneCoord →L[ℝ] PlaneCoord))
     (S T : PlaneCoord → ((ι → ℝ) ≃L[ℝ] F.target.E)) (L : ChartFirstOrder ι) : Prop :=
   ∀ z ∈ U, ∀ P : FloerPatch F, lift z ∈ P.region →
     ∀ (v : F.target.E) (A : (ℝ × ℝ) →L[ℝ] F.target.E),
@@ -196,7 +197,7 @@ def FloerLocalCoefficients (C : FloerConnectionData F) (U : Set PlaneCoord)
         (v + A (floerTS (lift b) - y)))
       F.toCoords P.base (F.liftMap (lift z)) (T z (L.applySmooth test z)) =
         floerPrincipalValue C .trajectory P.base y v (fderiv ℝ (F.localMap P.base) y) A
-          (floerTS (fderiv ℝ lift z (planeDir 0)))
+          (floerTS (dlift z (planeDir 0)))
 
 /-- Smooth presentations only. The axes of the two ends use the same
 signed s-coordinate as the dictionary, so the lift on each end is id.
@@ -206,9 +207,10 @@ No smooth coefficient hypothesis occurs in the general derivative. -/
 def FloerEL04Dictionary.MatchesDerivative {D : CylindricalEllipticData ι}
     (d : FloerEL04Dictionary F D) (C : FloerConnectionData F) : Prop :=
   (∀ P : FloerPatch F, ContDiffOn ℝ ∞ P.uCoord P.region) ∧
-  (∀ a, FloerLocalCoefficients C (D.puncturedTarget a) (d.lift a)
+  (∀ a, FloerLocalCoefficients C (D.puncturedTarget a) (d.lift a) (d.liftDeriv a)
     (d.srcFrame a) (d.tgtFrame a) (D.op a)) ∧
   ∀ b, FloerLocalCoefficients C (D.endData (d.endIdx b)).region.strip id
+    (fun _ => ContinuousLinearMap.id ℝ PlaneCoord)
     (d.endSrcFrame b) (d.endTgtFrame b) (D.endData (d.endIdx b)).op
 
 /-- Under the EL04 smoothness, ellipticity, convergence, spectral, and

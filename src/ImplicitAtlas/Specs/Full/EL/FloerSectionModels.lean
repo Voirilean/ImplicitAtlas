@@ -378,12 +378,32 @@ def CylindricalEnd.collarSurf {Surf A : Type} {S : ChartSystem Surf A} (e : Cyli
     Set Surf :=
   (S.chart e.chartIdx).symm '' (e.change '' e.collar)
 
+/-- A **local branch of a lift modulo the period `ℤ • planeDir 0`**: on the open set `V`,
+the values `lift z` agree with a smooth map `f z` up to an integer multiple of the period.
+A global single-valued representative of a map to the cylinder `ℝ² / ℤ·planeDir 0` need not
+be continuous; the local branches are its smooth local sections. -/
+def IsLiftBranchModPeriod (lift : PlaneCoord → PlaneCoord) (y : PlaneCoord)
+    (V : Set PlaneCoord) (f : PlaneCoord → PlaneCoord) : Prop :=
+  IsOpen V ∧ y ∈ V ∧ ContDiffOn ℝ ∞ f V ∧
+    ∀ z ∈ V, ∃ m : ℤ, lift z = f z + (m : ℝ) • planeDir 0
+
+/-- **Smoothness of a lift modulo the period**: every point of `U` has an open neighbourhood
+on which `lift` agrees modulo the period with a smooth branch, and the derivative of every
+such branch at the point is `dlift y`.  This replaces the impossible single-valued smoothness
+on a full-period collar annulus (Pardon C.4, C.13.2). -/
+def IsSmoothLiftModPeriod (U : Set PlaneCoord) (lift : PlaneCoord → PlaneCoord)
+    (dlift : PlaneCoord → (PlaneCoord →L[ℝ] PlaneCoord)) : Prop :=
+  ∀ y ∈ U, ∃ (V : Set PlaneCoord) (f : PlaneCoord → PlaneCoord),
+    IsLiftBranchModPeriod lift y V f ∧ V ⊆ U ∧ fderiv ℝ f y = dlift y
+
 /-- A **frame relative to a tube** of the orbit (Pardon C.4, pp. 172–174: the frame *of the
 orbit*, not an arbitrary smooth frame of `u^*TM`): a periodic frame `frame` of `u^*TM` on the
 strip, the tube `A` of the orbit, and the change of coordinates `toTube y` from the frame
-`frame y` to the frame `A.frame (y 0)` of the orbit, `frame y v = A.frame (y 0) (toTube y v)`,
+`frame y` to the tube frame, read through the derivative of the tube logarithm at the actual
+point `X.liftMap y`: `mfderiv (A.log (y 0)) (X.liftMap y) (frame y v) = toTube y v`,
 with its inverse `ofTube y`; both are smooth, periodic, and have all derivatives of order `≤ k`
-uniformly bounded on the strip.  A free smooth frame may be multiplied by `exp(s²)` on the far
+uniformly bounded on the strip.  (The comparison is made in the tube coordinates at the actual
+point, not in the model space at the orbit point.)  A free smooth frame may be multiplied by `exp(s²)` on the far
 end: the `D`-coordinates of a section of Floer norm `≈ 1` supported near `s = n` would then have
 norm `≤ poly(n) e^{-n² + O(n)}`, and no linear homeomorphism could identify the two spaces.
 The uniform bounds are exactly what excludes this. -/
@@ -393,7 +413,9 @@ structure FloerRelativeFrame (X : FloerCylinderInput) {p : FloerEnd X.target}
   frame : PlaneCoord → ((ι → ℝ) ≃L[ℝ] X.target.E)
   toTube : PlaneCoord → ((ι → ℝ) →L[ℝ] (Fin A.n → ℝ))
   ofTube : PlaneCoord → ((Fin A.n → ℝ) →L[ℝ] (ι → ℝ))
-  frame_rel : ∀ y v, frame y v = A.frame (y 0 : FloerTime) (toTube y v)
+  frame_rel : ∀ y ∈ strip, ∀ v,
+    mfderiv X.target.I 𝓘(ℝ, Fin A.n → ℝ) (A.log (y 0 : FloerTime)) (X.liftMap y)
+      (frame y v) = toTube y v
   left_inv : ∀ y ∈ strip, ∀ v, ofTube y (toTube y v) = v
   right_inv : ∀ y ∈ strip, ∀ v, toTube y (ofTube y v) = v
   periodic_frame : ∀ y, frame (y + planeDir 0) = frame y
@@ -415,7 +437,8 @@ the lifted cylinder lies in a lifted punctured core `D.puncturedCore a` or in a 
 so that core, collars and strips present the same periodic quotient surface; the bundles of `D`
 are given by smooth frames of `u^*TM` in the cores (`srcFrame`, `tgtFrame`) and on the ends by
 frames **relative to tubes of the orbits** (`endSrc`, `endTgt`, of order `k` and `k - 1`), the
-tubes containing the ends of `u` (`inTube`); on the collars the frame changes of `D` are those of
+tubes containing the ends of `u` (`inTube`); the lifts of the punctured core charts are smooth
+modulo the period `ℤ • planeDir 0` with a well-defined local branch derivative `liftDeriv`; on the collars the frame changes of `D` are those of
 the frames; and the cocycles of `D` express the compatibility of the expressions of **every**
 periodic section and of **every** periodic anti-linear form on the punctured core.  This
 structure only exists when the pull-back of the bundle admits smooth frames: it is not a property
@@ -432,10 +455,12 @@ structure FloerEL04Dictionary (X : FloerCylinderInput) (D : CylindricalEllipticD
   endSrc : ∀ b, FloerRelativeFrame X (tube b) ι X.k (D.endData (endIdx b)).region.strip
   endTgt : ∀ b, FloerRelativeFrame X (tube b) ι (X.k - 1) (D.endData (endIdx b)).region.strip
   lift : D.A → PlaneCoord → PlaneCoord
+  /-- The derivative of every local branch of `lift a` (well-defined modulo the period). -/
+  liftDeriv : D.A → PlaneCoord → (PlaneCoord →L[ℝ] PlaneCoord)
   srcFrame : D.A → PlaneCoord → ((ι → ℝ) ≃L[ℝ] X.target.E)
   tgtFrame : D.A → PlaneCoord → ((ι → ℝ) ≃L[ℝ] X.target.E)
-  smooth_lift : ∀ a, ContDiffOn ℝ ∞ (lift a) (D.puncturedTarget a)
-  lift_diffeo : ∀ a, ∀ y ∈ D.puncturedTarget a, Function.Bijective (fderiv ℝ (lift a) y)
+  smooth_lift : ∀ a, IsSmoothLiftModPeriod (D.puncturedTarget a) (lift a) (liftDeriv a)
+  lift_diffeo : ∀ a, ∀ y ∈ D.puncturedTarget a, Function.Bijective (liftDeriv a y)
   smooth_srcFrame : ∀ a, IsSmoothFrameAlong X (D.puncturedTarget a) (lift a) (srcFrame a)
   smooth_tgtFrame : ∀ a, IsSmoothFrameAlong X (D.puncturedTarget a) (lift a) (tgtFrame a)
   smooth_endSrcFrame : ∀ b, IsSmoothFrameAlong X (D.endData (endIdx b)).region.strip id
@@ -468,7 +493,7 @@ structure FloerEL04Dictionary (X : FloerCylinderInput) (D : CylindricalEllipticD
     D.IsPuncturedCompatible D.src (fun a y => (srcFrame a y).symm (ξ (lift a y)))
   tgt_compat : ∀ η : FloerForms X, IsPeriodicAE η → AntiLinearForm X η →
     D.IsPuncturedCompatible D.tgt
-      (fun a y => (tgtFrame a y).symm (η (lift a y) (fderiv ℝ (lift a) y (planeDir 0))))
+      (fun a y => (tgtFrame a y).symm (η (lift a y) (liftDeriv a y (planeDir 0))))
 
 variable {X : FloerCylinderInput} {D : CylindricalEllipticData ι}
 
@@ -496,12 +521,13 @@ def FloerEL04Dictionary.SrcCorr (dict : FloerEL04Dictionary X D) (δb δm : ℝ)
 /-- The tuple `η` of EL04 and the form `ζ` describe the same (0,1)-form: the expression in a
 punctured core chart is the coordinate of the value of `ζ` on the image of `∂₀` under the chart,
 and the expression on an end is the coordinate of the value of `ζ` on `∂₀` of the cylinder (the
-unweighted expression: the weight is `tgtWeighted`). -/
+unweighted expression: the weight is `tgtWeighted`); the derivative of the lift on `∂₀` is its
+well-defined local branch derivative `liftDeriv`. -/
 def FloerEL04Dictionary.TgtCorr (dict : FloerEL04Dictionary X D)
     (ζ : FloerForms X) (η : TgtTuple D) : Prop :=
   (∀ a, ∀ᵐ y ∂(volume.restrict (D.puncturedTarget a)),
     η.1 a y = (dict.tgtFrame a y).symm
-      (ζ (dict.lift a y) (fderiv ℝ (dict.lift a) y (planeDir 0)))) ∧
+      (ζ (dict.lift a y) (dict.liftDeriv a y (planeDir 0)))) ∧
   ∀ b, ∀ᵐ y ∂(volume.restrict (D.endData (dict.endIdx b)).region.strip),
     η.2 (dict.endIdx b) y = (dict.endTgtFrame b y).symm (ζ y (planeDir 0))
 
