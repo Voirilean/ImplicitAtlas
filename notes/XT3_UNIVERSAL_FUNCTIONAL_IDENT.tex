@@ -1,0 +1,40 @@
+\section*{XT3\_UNIVERSAL\_FUNCTIONAL\_IDENT: Pardon, Prop.~4.3.3 and Thm.~4.3.4 on finite subatlases}
+
+Source: J.~Pardon, arXiv:1309.2370v6, Lemmas 4.3.1--4.3.2, Proposition 4.3.3, Theorem 4.3.4
+and Lemma A.8.2.
+
+\subsection*{Statement}
+Let $A$ be a locally orientable atlas with units in $R$, $O$ an orientation system and $e$ a
+compatible chart identification.  For every finite set $S$ of charts satisfying the restriction
+condition and every system $u$ of normal product laws on $A|_S$ there is exactly one morphism
+$j\colon H^0\,\mathrm{vir}(\cdot\,\mathrm{rel}\,\partial)\to o_{X\,\mathrm{rel}\,\partial}$
+satisfying the local description with the restricted frames, and every such $j$ determines exactly
+one linear equivalence $c\colon H^d_{\mathrm{vir}}(X\,\mathrm{rel}\,\partial)\cong
+\check H^d(X;o_{X\,\mathrm{rel}\,\partial})$ fitting into the comparison square.
+
+\subsection*{Restriction to a subatlas}
+Local orientability and compatibility of $e$ are preserved by restriction
+(\texttt{locallyOrientable\_restrict}, \texttt{compatible\_restrict} in
+\texttt{Identification/Restrict.lean}): the charts of $A|_S$ are the charts of $A$ indexed by the
+upward closure in $S$, and the normal comparisons, boundary and interior product laws are matched
+through the reindexing of the obstruction lines.
+
+\subsection*{Existence}
+For a finite atlas (\texttt{atlas\_identification}) one takes the diagonal stalk isomorphisms
+$H^0(\mathrm{vir}_{II}\{x\})\cong (o\text{ vanishing off }U_I\cup\partial)_x$ of Lemma 4.3.2 for the
+given $e$, transports them to all pairs $I\subseteq J$ by the weighted transfers
+(\texttt{stalk\_data}), glues them on each compactum using purity (\texttt{loc\_data}), and glues
+over the homotopy colimit by Lemma A.8.2.  On a vertex class of the slice the resulting $j$ takes the
+value prescribed by the diagonal isomorphism, which is the required local formula.
+
+\subsection*{Uniqueness}
+Values of $j$ are detected on points (separation in the compact sheaf $H^0\mathrm{vir}$).  At a
+boundary point the target stalk vanishes.  At an interior point $y\in U_I$ the vertex inclusion
+$H^0\mathrm{vir}_{II}\{y\}\to H^0\mathrm{vir}\{y\}$ is bijective, and two identifications satisfying
+the local formula give stalk isomorphisms which agree by the independence of the chart
+(\texttt{PartialOrientationStalk.Coh}).
+
+\subsection*{The comparison}
+The colimit is pure, so the three arrows of (A.5.3) are bijective (A.5.4); $j$ is an isomorphism
+in every degree, hence induces a bijection on compact \v{C}ech cohomology.  This gives $c$; the
+square determines it because the third arrow is injective.
