@@ -1083,6 +1083,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA_SECEXP_MULT"] },
     { module := voirileanMkName ["Targets", "XT3_FA_SECEXP_NEM"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_DESCENT"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_TWISTED"] },
     { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION"] },
     { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION_NOBOUNDARY"] },
     { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION_ORIENT_BOUNDARY"] },

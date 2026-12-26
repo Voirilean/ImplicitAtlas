@@ -1,0 +1,30 @@
+\section*{XT3\_FLOER\_TWISTED：扭曲解消映射（Pardon 定义 7.7.3 与 (7.6.1)）}
+
+对应 Lean 声明 \texttt{ImplicitAtlas.Full.FA.TwistedRelations.twistedResolutionMaps}。
+前提与锁定目标完全一致，没有新增假设。
+
+\paragraph{系数矩阵。}
+单形 $\sigma\subseteq\Delta^n$ 上的系数 $K_\sigma(p,q)$ 满足三条：
+非零时次数 $\mathrm{gr}(q)=\mathrm{gr}(p)+1-\dim\sigma$；
+作用量差 $a(q)-a(p)$ 有一致下界；
+固定 $p$ 和上界 $M$ 时，只有有限个 $q$ 使 $K_\sigma(p,q)\neq0$ 且 $a(q)<M$。
+后两条来自 pullback diagram 的流有限性。
+由此 $x\mapsto\big(q\mapsto\sum_p x(p)K_\sigma(p,q)\big)$ 把 Novikov 级数送到 Novikov 级数，
+它可加、$R$-线性、次数为 $1-\dim\sigma$，且降低滤过不超过一个常数。
+系数在群 $H$ 的对角作用下不变（$\tilde\lambda$ 与基本类的不变性），所以与 $R[[H]]$ 的作用交换。
+
+\paragraph{(7.6.1) 的系数形式。}
+基本链映射 $[[E]]$ 作用于 $\tilde\lambda$ 的边界公式 (7.5.1)，得到
+\[
+\sum_{k=0}^{n}(-1)^k\sum_{q}c\big(\sigma_{[0\ldots k]};p,q\big)\,
+c\big(\sigma_{[k\ldots n]};q,r\big)
+=\sum_{0<k<n}(-1)^k c\big(\sigma_{[0\ldots\hat k\ldots n]};p,r\big),
+\]
+其中只对可容许的三元组求和。不可容许的项本来就是零。
+
+\paragraph{dg-nerve 图。}
+假设各顶点有 Novikov 表示，且标量 $s\in S$ 在所有顶点由同一个级数 $\mathrm{act}(s)$ 给出。
+单形 $\tau$ 的映射定义为矩阵 $K_\tau$ 作用于坐标。
+面映射的系数由 \texttt{twistedCoefficientAt\_face} 化为上层单形自身的系数。
+两段复合等于矩阵乘积作用一次，有限支撑允许交换求和次序。
+于是高阶关系逐系数归结为上面的恒等式。$n=0$ 时两端都为零。
