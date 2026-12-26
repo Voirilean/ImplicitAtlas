@@ -1,0 +1,26 @@
+\section*{XT3\_MORSE\_COMPARISON\_HOMOLOGY：Morse 同调定理（Pardon 定理 10.7.1 末步）}
+
+\subsection*{陈述}
+对每个闭辛流形 $M$：整同调到有理同调的系数变换自然；对每个相容 $J$、函数 $f$ 与
+Morse--Smale 梯度流，临界点集有限，且对每组固定提升的临界点标号，存在指标下降轨线上的定向传输
+$T$，使由 $T$ 给出的带号 Morse 复形满足 $\partial^2=0$、与整奇异链拟同构、对偶性、Betti 条件、
+换基与秩公式。
+
+\subsection*{证明（组装）}
+\begin{enumerate}
+\item 临界点有限：Morse--Smale 蕴含非退化，紧流形上非退化临界点有限。
+\item 指标差 1 的轨线空间紧且离散（子卡 \texttt{FIN}）。
+\item 不稳定胞腔给出奇异链的胞腔滤链，边界系数为带号轨线计数
+$\sum_{u}\varepsilon(u)$，$\varepsilon(u)=\pm1$（子卡 \texttt{CELLS}）。
+\item 负 Hessian 方向的定向模是秩一自由 $\mathbb Z$-模：顶次形式空间一维，其对偶也一维。
+取基 $b_p$，令沿 $u:q\to p$ 的传输为 $b_q$、乘 $\varepsilon(u)$、$b_p^{-1}$ 的复合；
+于是 $T$ 的符号恰为 $\varepsilon(u)$。
+\item 胞腔同调定理（子卡 \texttt{CELL}）给出 $\partial^2=0$ 与整同调同构。
+\item 由整同调同构推出其余结论（子卡 \texttt{COMP}）；系数变换由子卡 \texttt{RATIONAL} 给出。
+\end{enumerate}
+
+\subsection*{范围说明}
+目标命题中的传输 $T$ 只要求是定向模之间的线性同构，由证明选取；本卡不断言它与
+coherent orientation 系统给出的传输一致（该一致性在规格中单独以 \texttt{Agrees} 表述）。
+
+Lean：\texttt{ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.proved}。

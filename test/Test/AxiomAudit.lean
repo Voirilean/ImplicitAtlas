@@ -1088,6 +1088,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_MORSE_COMPARISON_GOODPAIR_J"] },
     { module := voirileanMkName ["Targets", "XT3_MORSE_COMPARISON_GOODPAIR_MORSE"] },
     { module := voirileanMkName ["Targets", "XT3_MORSE_COMPARISON_GOODPAIR_SMALE"] },
+    { module := voirileanMkName ["Targets", "XT3_MORSE_COMPARISON_HOMOLOGY"] },
     { module := voirileanMkName ["Targets", "XT3_MORSE_COMPARISON_HOMOLOGY_CELL"] },
     { module := voirileanMkName ["Targets", "XT3_MORSE_COMPARISON_HOMOLOGY_CELLS"] },
     { module := voirileanMkName ["Targets", "XT3_MORSE_COMPARISON_HOMOLOGY_COMP"] },

@@ -512,6 +512,7 @@ import ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.Cells.Split
 import ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.Cells.Structure
 import ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.Cells.Transverse
 import ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.Computation
+import ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.Proof
 import ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.RigidFinite.Proof
 import ImplicitAtlas.Impl.Full.MC.MorseSingularComparison.Model
 import ImplicitAtlas.Impl.Full.MC.MorseSmale.Basic
