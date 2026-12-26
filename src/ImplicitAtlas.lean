@@ -742,6 +742,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.PureComparison.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Data.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Data.Cup
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Data.Local
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.KernelSign.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.ConstantModel
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.DerivedQuasiIso
