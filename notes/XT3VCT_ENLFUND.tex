@@ -1,0 +1,42 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hyphens]{url}
+\begin{document}
+\section*{XT3VCT\_ENLFUND：障碍坐标的基本类在扩张下相乘}
+
+\noindent 声明：\path{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.EnlargementFundamental.proved}
+（陈述即 \path{EnlargementFundamentalStatement}，目标
+\path{Targets.XT3VCT_ENLFUND}）。\\
+文献：Pardon, arXiv:1309.2370v6，定义 4.2.4 与 (4.2.13)--(4.2.14)。
+
+\subsection*{陈述}
+设旧坐标 $E_1$、新坐标 $E_2$、全空间 $E\cong E_1\times E_2$，维数 $p,q,n=p+q$。
+取扭链闭链 $a,b$，其类是 $E_1,E_2$ 的基本类。则乘积链
+$c=a\times b$ 是闭链，且 $[c]$ 是 $E$ 的基本类。
+
+\subsection*{证明}
+\begin{enumerate}
+\item 定向线 $o_{E_1},o_{E_2},o_E$ 都是秩 $1$ 自由 $R$ 模
+  （\path{PartialPurity.obsLine_free}）。取基 $e,f$ 及对偶基 $e^*,f^*$。
+\item 系数在秩 $1$ 自由模对偶中的张量是一个纯张量
+  （引理 \texttt{split\_line}）：$a=a_e\otimes e^*$，$b=b_f\otimes f^*$。
+  由基本类定义，$a_e,b_f$ 是相对闭链，类分别为 $e,f$。
+\item 扭乘积在顶次数的符号是 $(-1)^{p(q-q)}=1$
+  （\path{DeformationProduct.productMap_component}），故
+  \[
+    c = z\otimes\varphi,\qquad z=a_e\times b_f,\quad \varphi=e^*\cdot f^*,
+  \]
+  其中 $z$ 是 \path{ExteriorDual.prodCycle}，$\varphi$ 是 \path{adjoinDual}。
+  过程中不出现 $(-1)^{pq}$。
+\item 由上式，$z$ 闭即知 $c$ 闭，不需要单独用 Leibniz 律。
+\item 由 \path{ExteriorDual.prodDual_apply}，
+  $\varphi([z])=e^*(e)\,f^*(f)=1$。
+  对任意 $v\in o_E$，在 $v$ 处取值得 $\varphi(v)[z]$。
+  因 $o_E$ 秩 $1$ 自由且 $\varphi([z])=1$，有 $\varphi(v)[z]=v$
+  （引理 \texttt{line\_reconstruct}）。
+\end{enumerate}
+
+\subsection*{范围}
+\texttt{UnitsAt} 假设在本证明中未用到。没有新增公理或附加前提。
+\end{document}
