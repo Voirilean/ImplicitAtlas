@@ -1,0 +1,37 @@
+\section*{XT3\_STEENROD\_LIFTED\_CHOICES\_INDEP\_RELCECH: relative rigid \v{C}ech cochains}
+
+\textbf{Statement.} $X$ compact Hausdorff, $Y\subset X$ closed, $F$ the sheaf of orientation
+sections and $G\subset F$ the sections vanishing on $Y$. The comparison of rigid \v{C}ech cochains
+$C^\bullet(X;G)$ with the homotopy fibre of the closed restriction
+$\rho\colon C^\bullet(X;F)\to C^\bullet(Y;F|_Y)$ is a quasi-isomorphism. Lean: \texttt{proved} in
+\texttt{Impl/Full/XP/Completion/SteenrodAndComparison/LiftedChoices/Independence/RelativeCech/Basic.lean}.
+No sheaf condition on coefficients of the pair is used.
+
+\textbf{What is needed.} $\rho$ need not be surjective on cochains, so the short exact sequence
+argument does not apply directly. It suffices that $\iota\colon C(X;G)\to C(X;F)$ is injective and:
+\begin{enumerate}
+\item[(L)] if $dy=\rho c$ then $y=\rho c_0+dw$;
+\item[(E)] if $\rho x=0$ and $dx=\iota a$ then $x=\iota f+dg$ with $\rho g=0$.
+\end{enumerate}
+
+\textbf{Label retraction.} Represent the given classes on one rigid cover $V'$. There are a finer
+cover $V$ and a map of labels $g$ with $g(Y)\subset Y$, $V_l\subset V'_l\cap V'_{g l}$, such that a
+face of $V$ meeting $Y$ only uses labels with $g l\in Y$, and for such labels the face lies in any
+prescribed neighbourhood of the corresponding face of $V'$ along $Y$. The cover is glued from
+finitely many closed pieces inside open sets; the neighbourhoods are obtained by compactness.
+
+\textbf{Prism homotopy.} On alternating cochains, $\delta h+h\delta=g^*-\mathrm{res}$, and $h$
+commutes with the trace on $Y$ when the two enumerations are compatible.
+
+\textbf{(L).} Extend each value of $y$ to germs on a neighbourhood $U_J$ of its face. Choosing the
+retraction inside the $U_J$ gives a cochain $c_X$ on $X$ with $g_Y^*y=\rho c_X$. Hence
+$\mathrm{res}\,y=\rho(c_X-hc)-\delta(hy)$.
+
+\textbf{(E).} The values of $x$ vanish on the faces along $Y$, hence on neighbourhoods $U_J$ of
+them. Thus $g^*x$ vanishes on faces meeting $Y$, while on faces disjoint from $Y$ the inclusion
+$G\to F$ is surjective: $g^*x=\iota f$. Hence $\mathrm{res}\,x=\iota(f-ha)-\delta(hx)$ and
+$\rho(hx)=h(\rho x)=0$.
+
+\textbf{Degrees.} The coefficients sit in degree zero, so the total complex of one cover is in
+degree $p\ge0$ the module of $p$-cochains and vanishes in negative degrees; every class of the
+colimit over covers comes from one cover.
