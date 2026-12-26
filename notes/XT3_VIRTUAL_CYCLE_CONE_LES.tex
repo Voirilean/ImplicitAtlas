@@ -1,0 +1,32 @@
+% XT3_VIRTUAL_CYCLE_CONE_LES
+% Pardon, arXiv:1309.2370v6, Theorem 4.3.4 (cone identification and the sequence (4.4.1)).
+\section*{The virtual cone and the boundary long exact sequence}
+
+For $I\subseteq J$ the absolute chains are by definition the mapping cone
+$\mathrm{partialAbs}_{IJ}=\mathrm{cone}(u_{IJ})$ of the boundary arrow
+$u_{IJ}\colon \mathrm{boundaryK}_{IJ}\to\mathrm{partialRel}_{IJ}$, and the structure maps of
+the weighted absolute diagram act componentwise. Here
+$\mathrm{cone}(u)^m=A^{m+1}\times B^m$ with $d(a,b)=(-da,\;ua+db)$.
+
+\paragraph{Total complex of a diagram of cones.} Let $u\colon F\to G$ be a morphism of
+diagrams on a finite poset, and $H$ a diagram with a degreewise splitting
+$H^m\cong F^{m+1}\times G^m$ whose differential and structure maps are those of the cones.
+In column $p$ (strict flags of length $p$) the total differential is
+$d_{\mathrm{hor}}+(-1)^p d_{\mathrm{int}}$. The map
+\[
+  \mathrm{Tot}(H)^m\to \mathrm{cone}(\mathrm{Tot}\,u)^m,\qquad
+  (x,y)_{p,\sigma}\mapsto\big((-1)^p x,\;y\big)_{p,\sigma}
+\]
+is an isomorphism of complexes: the horizontal part changes $p$ by one, which accounts for
+the sign $-1$ of the cone on the first factor, and the two factors $(-1)^p$ cancel in the
+term $ux$. It is natural in $(F,G,H)$, carries the inclusion $G\to H$ to
+$\mathrm{Tot}\,G\to\mathrm{cone}(\mathrm{Tot}\,u)$, and is the identity on the column $p=0$,
+which is the vertex condition of \texttt{VirtualCone}. This is
+\texttt{Split.iso}, \texttt{Split.natural}, \texttt{Split.incl}, \texttt{Split.vertex};
+it gives \texttt{cone\_data}.
+
+\paragraph{Long exact sequence.} For an arbitrary \texttt{VirtualCone} datum only the
+isomorphism and its compatibility with the inclusion are used: the second arrow is the
+isomorphism followed by the projection of the cone. The three exactness assertions are the
+long exact sequence of a mapping cone, checked on cycles
+(\texttt{cone\_exact\_mid}, \texttt{cone\_exact\_incl}, \texttt{cone\_exact\_boundary}).
