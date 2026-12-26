@@ -1448,6 +1448,7 @@ import ImplicitAtlas.Specs.Full.HF.StableTrajectories
 import ImplicitAtlas.Specs.Full.MC.BrokenGradientLines
 import ImplicitAtlas.Specs.Full.MC.BrokenLineTopology
 import ImplicitAtlas.Specs.Full.MC.BrokenMorseLines
+import ImplicitAtlas.Specs.Full.MC.MorseCellFiltration
 import ImplicitAtlas.Specs.Full.MC.MorseOrientationSign
 import ImplicitAtlas.Specs.Full.MC.MorseSingularComparison
 import ImplicitAtlas.Specs.Full.MC.MorseSmale
