@@ -1,0 +1,40 @@
+\section*{XT3\_FLOER\_DESCENT: descent and invariance of the Floer diagrams (Pardon v6, \S 7.7--7.8)}
+
+\textbf{Statement.} The conjunction of: Lemma 7.7.5 (\texttt{Lemma775Statement}) for every simplicial
+set $X$ and semisimplicial set $\tilde Z$ over it; Definition 7.7.6 (\texttt{FlowDescentStatement});
+and Lemmas 7.8.1--7.8.3 (\texttt{Lemma781Statement}--\texttt{Lemma783Statement}). Lean:
+\texttt{ImplicitAtlas.Full.FA.DescentAlgebra.descent\_and\_invariance} and the five theorems
+\texttt{lemma775}, \texttt{flowDescent}, \texttt{lemma781}, \texttt{lemma782}, \texttt{lemma783}
+(\texttt{Impl/Full/FA/DescentAlgebra/}).
+
+\textbf{Comparisons.} For $\pi:T\to X$ and an $H^0$-diagram $K$ on $T$, a comparison with $H$ on $X$
+is a family of $H^0$-isomorphisms $c_w:K_w\to H_{\pi w}$ natural in the edges of $T$. A dg-nerve
+diagram has an underlying $H^0$-diagram, and \texttt{DescentComparison} is exactly a comparison of it.
+
+\textbf{Uniqueness.} Let $\pi$ have the boundary lifting property and let $H_A,H_B$ send degenerate
+loops to the identity. Two comparisons $A:K\to H_A$, $B:K\to H_B$ differ by a unique isomorphism
+$\varphi$ with $\varphi_{\pi w}A_w\simeq B_w$: put $\varphi_v=B_{\ell v}A_{\ell v}^{-1}$ for a lift
+$\ell v$ of $v$. For $w$ over $v$ lift the degenerate edge at $v$ to $g:\ell v\to w$; then
+$A_wK_g\simeq A_{\ell v}$, $B_wK_g\simeq B_{\ell v}$, hence $\varphi_vA_w\simeq B_w$. Compatibility
+with an edge $e$ of $X$ is read off a lift of $e$. No hypothesis on the loops of $K$ is needed.
+
+\textbf{Existence.} If every loop of $K$ over a degenerate edge is $\simeq\mathrm{id}$, set
+$H_v=K_{\ell v}$ and $H_e=K_{Le}$ for chosen lifts. The relation of $H$ at a $2$-simplex, the
+invertibility of $c_w=K_{g}$ ($g:w\to\ell\pi w$ over the degenerate edge) and the naturality of $c$
+follow from the $H^0$ relation of $K$ on lifts of $2$-simplices: of the simplex itself, of the
+constant simplex, and of $s_1e$, $s_0e$. Only boundary lifting in dimensions $\le 2$ is used.
+
+\textbf{Loops of the resolution (Prop.\ 7.7.4).} Let $k$ be a loop over the degenerate edge at $v$
+and $c_{pq}$ its coefficient matrix on the generators at $v$. Then $c_{pp}=1$
+(\texttt{DegenerateDiagonalUnit}); $c_{pq}\neq0$, $p\neq q$, forces a flow from $p$ to $q$ over $v$
+(Def.\ 7.7.6 (ii) and vanishing of the coefficient of an empty flow space), so $a(p)<a(q)$; and
+$c_{pq}\ne0$ preserves degree (virtual dimension $0$). Flows compose by the product maps (7.1.1) and
+satisfy the Novikov finiteness (Def.\ 7.2.1 (iv)). Hence $x\mapsto\sum_p x_pc_{pq}$ is bijective on
+$R[[P_v]]$: injectivity by looking at an element of minimal action of the kernel, surjectivity by
+well-founded recursion on the finitely many predecessors of a generator. A bijective chain map of
+degree $0$ is an isomorphism of dg-modules; the $2$-simplex with all faces $k$ gives $k^2\simeq k$,
+so $k\simeq\mathrm{id}$.
+
+\textbf{Invariance.} A comparison can be moved along $\iota:T'\to T$ over $X$ using the isomorphism
+\texttt{compat} between the $H^0$-diagrams on $T'$. Lemmas 7.8.1, 7.8.2, 7.8.3 are then the
+uniqueness statement applied to the moved comparison and the comparison on $T'$.
