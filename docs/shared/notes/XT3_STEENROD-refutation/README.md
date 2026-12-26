@@ -28,6 +28,15 @@
 * `DerivedDualityFix.lean`（job `2780a09e-ddd5-42b0-ab9b-daf6493cb62d`）：第 3 项改为
   `(∀ [CompactSpace X] [T2Space X], PairSetupExistsStatement p S) ∧ …` 及证明 `third`。
 
+## 改后的最终文件（`final/`）
+
+按维护卡的落盘形式写好：`LocalNerveSystem.lean`、`SteenrodAndComparisonStatement.lean`、
+`Basic.lean`（投影）、`ChangeTrivializationFix.lean`（新陈述的证明与比较映射）。名字与上面草稿不同的
+地方：`restrictChart` → `StalkChart.restrict`，`refineBase` → `AdaptedPartition.refineBase`，
+`fixed` → `changeTrivializationExistence`。拼接编译：job `6bb85f25-95b3-421c-a763-8799ed3d0731`
+（局部脉系统、`SteenrodChains`、证明模块）与 `41f3a66f-074d-46c9-b0c9-cc486072880d`（对偶陈述、投影、
+第 3 项回归），均 PASSED。
+
 ## `Specs/Full/WT/RepresentedPush.lean` 不需要改
 
 `ChangeTrivialization` 结构本身不变。724、1003、1136 行处 `chg` 与 `DualSetup`（`S` 或 `W.S`）同在存在
@@ -52,7 +61,7 @@
 | | Remark541 | 真(Lean) |
 | 4 `LiftedInvarianceStatement` | Independence、ClassNaturality、ClassAdditivity | 真 |
 | | LiftedSubatlas、LiftedShrink、DisjointUnion、CoefficientChange | 倾向真（障碍迹由单位条件唯一确定） |
-| | LiftedBoundary | **没把握**：方向与 `PairSequenceStatement` 的连接映射一致，边界图册与虚拟边界两套链的比较符号没有独立核实 |
+| | LiftedBoundary | 号一致（`[0,1]` 手算，见 `LiftedBoundary-sign.md`），陈述不改 |
 | 5 `SectionEulerSummary` | CanonicalOrientation、VirtualEulerData、VirtualHomotopy、VirtualEulerSign | 倾向真 |
 | | SmoothEulerClass | 真 |
 | 6 `NeighborhoodShadowSummary` | PolyhedralComparison、NeighborhoodShadow、KernelSignIdentification | 真 |
