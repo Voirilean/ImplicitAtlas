@@ -1,0 +1,28 @@
+\section*{The canonical global frame of the orientation sheaf $o_S$}
+
+Let $(o_B,o_E)$ be a coherent pair of orientations and $\theta\colon (o_S)_x\cong
+\mathrm{Hom}(o_{E_x},o_{B,x})$ a fibre comparison which is a stalk comparison. There is a global
+section $a$ of $o_S$ such that for every $x\in S$ the germ $a_x$ generates $(o_S)_x$ and
+$\theta_x(a_x)$ sends the class of $o_E(x)$ to the class of $o_B(x)$.
+
+\paragraph{Linear automorphisms.} For $L\in GL_m(\mathbb R)$ the map $L_*$ on
+$H_m(\mathbb R^m,\mathbb R^m\setminus 0;\mathbb Q)$ is multiplication by
+$\operatorname{sign}\det L$. The line is one-dimensional, so it suffices to test one nonzero class:
+the affine simplex around the origin with barycentric coordinates shifted by $1/(m+1)$ is a
+generator, and the chain-level congruence $L_*\sigma\equiv \operatorname{sign}(\det L)\,\sigma$
+modulo boundaries and chains in the punctured space (\texttt{VFC.congLin\_sign}) gives the claim.
+Consequently $L_*[o]=[L o]$ for every orientation $o$ of $\mathbb R^m$.
+
+\paragraph{Local constancy.} If $o$ is a coherent orientation of a vector bundle and $e$ is a
+trivialization of the atlas, then $x\mapsto e_x(o_x)$ is locally constant: it differs from the
+distinguished trivialization by the coordinate change, whose determinant is continuous and
+nonzero. Hence $x\mapsto(\varepsilon_E(x)\mapsto\varepsilon_B(x))$, where $\varepsilon(x)$ is the
+fibre class of the orientation, is a locally constant family of maps, i.e.\ a global section of
+$\mathrm{Hom}(o_E,o_B)$.
+
+\paragraph{Gluing.} The stalk comparison realises this section near every point of $S$ by a section
+of $o_S$. On overlaps the germs agree since $\theta_x$ is injective, so the restrictions agree and
+the sheaf condition glues them. The base orientation is read at the base point, where the tangent
+trivialization is the identity.
+
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Frame.proved}.
