@@ -156,9 +156,11 @@ theorem skip_strictMono {N : ℕ} (i : Fin (N + 1)) : StrictMono (skip (N := N) 
 /-- Spheres: the boundary ∂Δ^{n+2} as a compatible family of (n+1)-faces. -/
 structure Sphere (Z : FA.SemiBase) (n : ℕ) where
   face : Fin (n + 3) → Z.cell (n + 1)
-  compat : ∀ i j : Fin (n + 3), i ≠ j →
-    Z.face (face i) (skip (N := n + 1) j) (skip_strictMono (N := n + 1) j) =
-      Z.face (face j) (skip (N := n + 1) i) (skip_strictMono (N := n + 1) i)
+  compat : ∀ (i j : Fin (n + 3)) (h : i < j),
+    Z.face (face i) (skip (N := n + 1) (j.pred (Fin.ne_zero_of_lt h)))
+        (skip_strictMono (N := n + 1) (j.pred (Fin.ne_zero_of_lt h))) =
+      Z.face (face j) (skip (N := n + 1) (i.castPred (Fin.ne_last_of_lt h)))
+        (skip_strictMono (N := n + 1) (i.castPred (Fin.ne_last_of_lt h)))
 
 /-- A semisimplicial set is a contractible Kan complex when there is a point, an edge
 joins any two points, and every sphere ∂Δⁿ → Z• (n ≥ 0) has a filler. -/

@@ -1,0 +1,90 @@
+\section*{FIX\_GW\_HF\_STATEMENTS：GW/WT/AN/HF 九处陈述修正}
+
+受影响的目标 \texttt{XT3\_GROMOV\_WITTEN}、\texttt{XT3\_GW\_FULL}、\texttt{XT3\_HAMILTONIAN\_FLOER}
+都是陈述写错，不是论文有错。\texttt{src/Targets} 未改。下面逐条给出原文位置、原陈述为何为假、
+改后为何为真、论文内容为何没有减少。“机器验证”指 Lean 单文件检查通过（仅标准公理），
+“纸面”指只有书面论证。回归引理在两个 \texttt{SpecRegression} 目录。
+
+\subsection*{① \texttt{Chern.Frames.rank}（\S9.1，第一陈类配对）}
+\textbf{为假}（机器验证）：$X=\emptyset$、模型空间 $E=\mathbb R$ 时，\texttt{rank} 要求
+$1=2n$，不存在 \texttt{Frames}，\texttt{FirstChernStatement} 为假。
+\textbf{改后}：只在 \texttt{Nonempty X} 时要求 $\dim E=2n$；空流形上构造出 \texttt{Frames} 且配对为 $0$
+（\texttt{empty\_pairing}）。$X$ 非空时含义不变，故论文内容没有减少。非空情形陈述的真值本卡不证。
+
+\subsection*{② GW 类陈述中的 \texttt{pt}（Def.~9.3.1）}
+\textbf{为假}（纸面）：\texttt{pt : StableMarked g n → Dm} 完全任意，结论要求它导出的映射连续；
+取 $X$ 为单点、$\beta=0$、$(g,n)=(0,4)$，令 \texttt{pt} 为不连续函数。
+\textbf{改后}：加前提 \texttt{IsDMCoarseTarget pt}：同构曲线取值相同，且沿每张全纯曲线图连续。
+第二条与 \texttt{WT.HolomorphicPatch} 是同一条件（\texttt{isDMCoarseTarget\_iff}，\texttt{Iff.rfl}）。
+等价地 $pt=q\circ\mathrm{DMcoarsePoint}$，$q$ 对粗模空间拓扑连续。论文 Def.~9.3.1 是 $q=\mathrm{id}$，
+已验证满足前提（\texttt{isDMCoarseTarget\_dmPoint}，机器验证），\texttt{Dm} 仍任意，故内容没有减少。
+
+\subsection*{③ \texttt{AtlasTheorem} 对任意图册的断言（\S9.2，Def.~9.1.1，(B.1.3)）}
+\textbf{为假}（纸面，未机器验证）：\texttt{CurvePatch} 只要求法化曲面到全空间光滑。把万有曲线族的
+纤维复结构用一个保分层、但在某一层上退化的光滑同胚扭曲，仍是合法的 \texttt{ThickeningAtlas}；
+取 $X=S^2$、$\beta=4[S^2]$、常值分支带四个一次泡，任何增厚数据都要求对四个额外点的不同编号
+同时光滑可逆地拉回，扭曲后做不到，覆盖公理为假。
+\textbf{改后}：新增 \texttt{ThickeningAtlas.Holomorphic}（逐图即 \texttt{WT.HolomorphicPatch}），
+与 \texttt{atlas} 有关的三项放在 \texttt{atlas.Holomorphic →} 之后。全纯图加 \texttt{full} 推出分类
+映射局部单射、等维，故为万有形变，上述扭曲被排除（纸面）。论文的图册就是全纯的万有形变，
+内容没有减少。
+\textbf{可满足性}：\texttt{AtlasTheorem} 原来就不断言图册存在，这里也不加。要求拿出全纯图册的地方是
+\texttt{WT.GWFull} 的存在性部分。由每个粗模点处的 \texttt{VersalPatch} 即可得到全纯图册
+（\texttt{exists\_holomorphic\_atlas}，机器验证）；节点处的 versal 图仍是未完成的输入。
+Actual 两条陈述没有找到反例，不加此前提。
+
+\subsection*{④ \texttt{IsCanonicalComplexOrientation} 的唯一性（\S9.2，Prop.~9.2.6、Def.~9.3.1）}
+\textbf{为假}（纸面；其中 $e\mapsto -e$ 保持相容性一步机器验证）：定向取自图册底空间的复结构，
+而 \texttt{atlas} 是存在量词。把图册的坐标整体复共轭仍是合法图册，定向反号，于是 $c$ 与 $-c$
+同时被代表，\texttt{∃!} 迫使 $c=0$；但 $X$ 单点、$g=0$、$n=4$ 时推前是基本类的非零倍数。
+\textbf{改后}：图册那组合取前加 \texttt{atlas.Holomorphic}。任意两张全纯 versal 图相容且过渡双全纯，
+所以所有全纯图册给出同一定向（纸面），共轭图册不全纯。论文用的就是复结构给出的定向，
+内容没有减少。共轭图册本身没有在 Lean 里构造。
+
+\subsection*{⑤ \texttt{AN.NeckDecayBridgesConvergence}（B.11.5、B.11.21--22、C.11.3）}
+\textbf{为假}（机器验证）：$\xi_i$ 以 $(t+3S_i,s)$ 的顺序读 $u_i$，加权范数按另一顺序取点，且没有减去
+参照值，范数含零阶项；常值颈 $u_i\equiv c\neq0$ 满足全部前提而范数有正下界。
+\textbf{改后}：从 \texttt{RevisedNeckAnalysis} 去掉该合取项。定义本身保留（\texttt{Targets/AN07B} 引用
+其名字），注释注明按现写法为假、无人使用。论文要的内容（中心化修正趋零）由
+\texttt{RevisedANGluingStatement} 中逐点的 \texttt{AN.GraphToWeightedCorrection} 要求，义务没有丢。
+
+\subsection*{⑥ \texttt{AN.ConnectingCylinderData}（(C.11.4)）}
+\textbf{为假}（机器验证）：$A$、$Q$ 可任意依赖 $s$。在 $\mathbb R^4$ 上取
+$Q(t,s,v)=-e^{6s}v_0^2e_2$，有解按 $e^{-2s}$ 衰减，慢于所断言的速率。
+\textbf{改后}：补 $A\,t\,s=A\,t\,0$、$Q\,t\,s=Q\,t\,0$。反例被排除
+（\texttt{counterexample\_excluded}），零数据仍满足（\texttt{data\_zero}）。论文的 $A$、$Q$ 是
+$\gamma^*TM$ 上的丛映射，本来与 $s$ 无关，内容没有减少。改后衰减估计的证明不在本卡。
+另：该陈述没有要求 $J^2=-1$，论文是近复结构；没有找到由此产生的反例，未改。
+
+\subsection*{⑦ 行波（\S C.13.1）}
+\textbf{为假}（机器验证）：流速是 $\pi\sin(\pi x)$，而 $\mathrm{wave}(t)=\frac2\pi\arctan e^{\pi t}$
+满足 $f'=\sin(\pi f)$，\texttt{WaveLaws}、\texttt{ShiftLineLaws}、\texttt{LineClassificationStatement}
+均为假。
+\textbf{改后}：\texttt{wave} 的公式被 \texttt{Targets/HF02B} 用 \texttt{rfl} 锁定，所以不改；新增
+$\mathrm{flowWave}(t)=\mathrm{wave}(\pi t)=\frac2\pi\arctan e^{\pi^2 t}$，即
+$f'=\pi\sin(\pi f)$、$f(0)=\frac12$ 的解，\texttt{WaveLaws}、\texttt{ShiftLine.line}、\texttt{faceWave}
+改用它。\texttt{WaveLaws} 为真（\texttt{waveLaws\_holds}，机器验证）；另两条为真是纸面判断。
+这正是论文的方程，内容没有减少。
+
+\subsection*{⑧ \texttt{nonconstantPieces}（p.~102，\S C.13.1）}
+\textbf{为假}（机器验证）：$k+1$ 段写成 \texttt{Set (Fin k)}，Lean 静默插入取模的强制转换，丢掉最后
+一段；单段轨线两两 \texttt{BrokenEquiv}，\texttt{BrokenEquivLaws} 与
+\texttt{CubeParametrizationStatement} 为假。
+\textbf{改后}：改为 \texttt{Fin (p.1 + 1)}，\texttt{BrokenEquiv} 同步。这是论文“去掉常值段后逐段
+平移相同”的原意。改后两条为真是纸面判断，未证。
+
+\subsection*{⑨ \texttt{Sphere.compat}（Def.~10.1.3）}
+\textbf{为假}（机器验证）：下标同样被静默取模，写出的等式使 \texttt{ContractibleKan} 推出
+$0$-胞腔唯一，\texttt{FamiliesAreContractibleKan} 为假，非空流形上 \texttt{Ordinary.Parameter} 无居留元。
+\textbf{改后}：$i<j$ 时 $d_{j-1}(\mathrm{face}\,i)=d_i(\mathrm{face}\,j)$。任意单形的边界是球面
+（\texttt{boundarySphere}），任意非空顶点集的余离散对象可缩（\texttt{contractibleKan\_codiscrete}），
+均机器验证。这是标准单纯恒等式，内容没有减少。
+
+\subsection*{静默取模的全库扫描}
+对 \texttt{ImplicitAtlas.Specs} 下全部常量检查 \texttt{Nat.cast}/\texttt{Int.cast} 进 \texttt{Fin}、
+\texttt{Fin} 上的加减乘与 \texttt{Fin.ofNat}，命中只有 ⑧⑨ 两处。
+
+\subsection*{编译情况}
+8 个 \texttt{Specs} 文件改动后做了一次 \texttt{ImplicitAtlas} 全量构建：全部下游模块编译通过，四个
+\texttt{Impl} 适配文件无需改动；唯一失败是 \texttt{GW/SpecRegression} 缺空流形的实例，补齐后单文件
+检查通过。\texttt{src/Targets} 未改。

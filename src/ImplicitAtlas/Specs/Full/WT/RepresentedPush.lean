@@ -632,6 +632,7 @@ def IsCanonicalComplexOrientation (P : Input) (J : Tame P.X)
       haveI := h.t2 ∅
       let GWA := GW.gwAtlas data P.homologyClass hs h hst hb hf (degree P) hA hcov hcompact
       let emb : ↥S ↪ indexSet P J := ⟨Subtype.val, Subtype.val_injective⟩
+      atlas.Holomorphic ∧
       GA.CoversBy A S ∧
       (∀ α : ↥S, MatchesThickeningDatum P J α.val.val (data α)) ∧
       (∀ I, GW.Vertical.TopologyFor D (τ I)) ∧

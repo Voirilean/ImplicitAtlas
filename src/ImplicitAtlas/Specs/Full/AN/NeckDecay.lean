@@ -117,12 +117,14 @@ def ConnectingCylinderEquation (J Γ : ℝ → (V →L[ℝ] V)) (A : ℝ → ℝ
     fderiv ℝ ξ (t, s) (0, 1) + J t (covariantDerivative Γ ξ t s) +
       A t s (ξ (t, s)) (covariantDerivative Γ ξ t s) + Q t s (ξ (t, s)) = 0
 
-/-- The nonlinear bundle maps of (C.11.4): smooth, `1`-periodic in `t`, with `A (0) = 0`, `Q (0) = 0` and
-`Q'(0, ·) = 0`. -/
+/-- The nonlinear bundle maps of (C.11.4): smooth, `1`-periodic in `t`, independent of `s` (in the paper
+they are bundle maps of `γ* TM`, fixed by the data along the asymptotic orbit), with `A (0) = 0`,
+`Q (0) = 0` and `Q'(0, ·) = 0`. -/
 def ConnectingCylinderData (A : ℝ → ℝ → V → (V →L[ℝ] V)) (Q : ℝ → ℝ → V → V) : Prop :=
   ContDiff ℝ ⊤ (Function.uncurry (Function.uncurry A)) ∧ ContDiff ℝ ⊤ (Function.uncurry (Function.uncurry Q)) ∧
     (∀ t s, A (t + 1) s = A t s) ∧ (∀ t s, Q (t + 1) s = Q t s) ∧
-    (∀ t s, A t s 0 = 0) ∧ (∀ t s, Q t s 0 = 0) ∧ (∀ t s, fderiv ℝ (Q t s) 0 = 0)
+    (∀ t s, A t s 0 = 0) ∧ (∀ t s, Q t s 0 = 0) ∧ (∀ t s, fderiv ℝ (Q t s) 0 = 0) ∧
+    (∀ t s, A t s = A t 0) ∧ (∀ t s, Q t s = Q t 0)
 
 /-- The estimate (a) of C.11.1 on `S¹ × [0, ∞)`:
 `|D^k ξ (t, s)| ≤ c_k e^{−μ δ s} ‖ξ (·, 0)‖_{L²}` for `s ≥ 1`. -/
@@ -210,7 +212,13 @@ end ConnectingCylinder
 here using the fact that `δ < 1`"; to be proved): given Proposition B.11.1, a sequence of `J`-holomorphic
 necks `u_i` on `[−3 S_i, 3 S_i] × S¹` with `S_i → ∞` whose boundary energies tend to zero (which in
 B.11.5 follows from the graph convergence and the decay of the limit on the ends) has corrections with
-weighted norms tending to zero, for every weight `δ ≤ μ < 1`. -/
+weighted norms tending to zero, for every weight `δ ≤ μ < 1`.
+
+**This statement is false as written and nothing uses it**: `ξ_i` reads `u_i` at `(t + 3 S_i, s)` while
+the weighted norm takes points as `(t, s)` in the other order, and no reference value is subtracted, so
+the norm has a zeroth order term (a constant neck `u_i ≡ c ≠ 0` satisfies all hypotheses). The name is
+kept because `Targets/AN07B` refers to it. What the paper needs, the centered correction tending to zero,
+is demanded pointwise by `GraphToWeightedCorrection` (GluingGerm.lean). -/
 def NeckDecayBridgesConvergence : Prop :=
   ∀ n : ℕ, NeckDecayStatement n →
     ∀ (ε : ℝ), 0 < ε → ∀ J : NeckTarget n → (NeckTarget n →L[ℝ] NeckTarget n), ACStructureNear n J ε →

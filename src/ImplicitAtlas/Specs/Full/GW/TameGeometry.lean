@@ -171,7 +171,7 @@ used on every occurrence of that edge. The trivializations on triangles
 are independent. Each determinant has a continuous logarithm on the edge. -/
 structure Frames where
   n : ℕ
-  rank : Module.finrank ℝ E = 2 * n
+  rank : Nonempty X → Module.finrank ℝ E = 2 * n
   point : ∀ x : X, J.Frame n x
   edge : ∀ (e : Simplex 1 X) t, J.Frame n (e t)
   edge_cont : ∀ e, ContinuousFrame J e (edge e)

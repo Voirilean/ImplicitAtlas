@@ -377,6 +377,7 @@ import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback
 import ImplicitAtlas.Impl.Full.GW.MarkedNodes.Topology
+import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic
 import ImplicitAtlas.Impl.Full.GW.TameGeometry.Basic
 import ImplicitAtlas.Impl.Full.GW.ThickenedEquation.Pullback
@@ -494,6 +495,7 @@ import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Compatibility
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedThickening.Basic
 import ImplicitAtlas.Impl.Full.HF.OrdinaryFloerGeometry.Cover
+import ImplicitAtlas.Impl.Full.HF.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.HF.SphereNovikovAlgebra.Convolution
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Gromov
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism

@@ -18,15 +18,20 @@ namespace ImplicitAtlas.Full.HF
 
 /-! ### The travelling wave (§C.13.1) -/
 
-/-- f(t) = (2/π)·arctan(e^{πt}): the solution of f'(x) = π sin(πf(x)), f(0) = 1/2. -/
+/-- (2/π)·arctan(e^{πt}): the solution of f'(x) = sin(πf(x)), f(0) = 1/2. Its formula is locked
+by `Targets/HF02B`; the flow lines use `flowWave`. -/
 def wave (t : ℝ) : ℝ := (2 / Real.pi) * Real.arctan (Real.exp (Real.pi * t))
+
+/-- The travelling wave of §C.13.1 for the velocity `AN.FloerSimplex.velocity`:
+`flowWave t = (2/π)·arctan(e^{π²t})`, the solution of f'(x) = π sin(πf(x)), f(0) = 1/2. -/
+def flowWave (t : ℝ) : ℝ := wave (Real.pi * t)
 
 /-- The laws of the travelling wave of §C.13.1. -/
 def WaveLaws : Prop :=
-  wave 0 = 1 / 2 ∧
-    (∀ t, HasDerivAt wave (Real.pi * Real.sin (Real.pi * wave t)) t) ∧
-    (Tendsto wave atBot (𝓝 0) ∧ Tendsto wave atTop (𝓝 1)) ∧
-    (∀ t, 0 < wave t ∧ wave t < 1) ∧ StrictMono wave
+  flowWave 0 = 1 / 2 ∧
+    (∀ t, HasDerivAt flowWave (Real.pi * Real.sin (Real.pi * flowWave t)) t) ∧
+    (Tendsto flowWave atBot (𝓝 0) ∧ Tendsto flowWave atTop (𝓝 1)) ∧
+    (∀ t, 0 < flowWave t ∧ flowWave t < 1) ∧ StrictMono flowWave
 
 /-! ### Shift lines and unbroken flow lines -/
 
@@ -35,17 +40,17 @@ structure ShiftLine (n : ℕ) where
   shift : Fin n → ℝ
   mono : Monotone shift
 
-/-- The flow line 𝓁(t) = (wave(t + a₁), …, wave(t + aₙ)) from vertex 0 to vertex n. -/
-def ShiftLine.line (a : ShiftLine n) (t : ℝ) : Fin n → ℝ := fun i => wave (t + a.shift i)
+/-- The flow line 𝓁(t) = (f(t + a₁), …, f(t + aₙ)), `f = flowWave`, from vertex 0 to vertex n. -/
+def ShiftLine.line (a : ShiftLine n) (t : ℝ) : Fin n → ℝ := fun i => flowWave (t + a.shift i)
 
 /-- The flow line in the ordered face [v, w] (v ≤ w) with shift vector a: the coordinates
 below the face are 0, those above it are 1, and the w − v coordinates of the face itself are
-wave(t + aᵢ). (Lean index j is the coordinate j+1 of the paper, and `vertexPt v j = 1` iff
+flowWave(t + aᵢ). (Lean index j is the coordinate j+1 of the paper, and `vertexPt v j = 1` iff
 `n - v ≤ j`.) -/
 def faceWave (v w : Fin (n + 1)) (a : ShiftLine (w.val - v.val)) (t : ℝ) (j : Fin n) : ℝ :=
   if hv : j.val < n - w.val then 0
   else if hw : n - v.val ≤ j.val then 1
-  else wave (t + a.shift ⟨j.val - (n - w.val), by
+  else flowWave (t + a.shift ⟨j.val - (n - w.val), by
     have := j.isLt; have := v.isLt; have := w.isLt; omega⟩)
 
 /-- Shift lines and face waves are the unbroken flow lines of (10.1.2): they lie in the ordered
@@ -98,16 +103,17 @@ def TranslationEquiv (p q : BrokenTrajectory n) : Prop :=
 /-- Translation equivalence is an equivalence relation. -/
 def TranslationEquivIsEquivalence (n : ℕ) : Prop := Equivalence (TranslationEquiv (n := n))
 
-/-- The non-constant pieces of a broken trajectory: their two end vertices differ. -/
-def nonconstantPieces (p : BrokenTrajectory n) : Set (Fin p.1) :=
+/-- The non-constant pieces of a broken trajectory (which has `p.1 + 1` pieces): their two end
+vertices differ. -/
+def nonconstantPieces (p : BrokenTrajectory n) : Set (Fin (p.1 + 1)) :=
   {i | p.2.vertex i.castSucc ≠ p.2.vertex i.succ}
 
 /-- Equivalence of broken lines modulo translation and constant pieces: the non-constant pieces
 correspond in order and differ by translation. The space F(Δⁿ) of p. 102 and §C.13.1 is the
 space of broken lines modulo this equivalence. -/
 def BrokenEquiv (p q : BrokenTrajectory n) : Prop :=
-  ∃ (e : ↥(nonconstantPieces p) ≃o ↥(nonconstantPieces q)) (c : Fin p.1 → ℝ),
-    ∀ (i : Fin p.1) (h : i ∈ nonconstantPieces p) (t : ℝ),
+  ∃ (e : ↥(nonconstantPieces p) ≃o ↥(nonconstantPieces q)) (c : Fin (p.1 + 1) → ℝ),
+    ∀ (i : Fin (p.1 + 1)) (h : i ∈ nonconstantPieces p) (t : ℝ),
       q.2.line (e ⟨i, h⟩).val t = p.2.line i (t + c i)
 
 /-- Equivalence of broken lines is an equivalence relation. -/

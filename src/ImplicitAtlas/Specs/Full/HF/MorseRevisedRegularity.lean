@@ -444,7 +444,7 @@ obligations, retaining the genuine hypotheses (in particular the
 positive spectral gap for the centered connecting-cylinder equation).
 No decay theorem for arbitrary B maps is asserted. -/
 def RevisedNeckAnalysis : Prop :=
-  AN.AsymptoticGapPositive ∧ AN.NeckDecayBridgesConvergence ∧
+  AN.AsymptoticGapPositive ∧
   (∀ n : ℕ, AN.NeckDecayStatement n ∧ AN.BubbleNeckEstimate n) ∧
   ∀ (V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V] [InnerProductSpace ℝ V],
     AN.ConnectingCylinderDecay V

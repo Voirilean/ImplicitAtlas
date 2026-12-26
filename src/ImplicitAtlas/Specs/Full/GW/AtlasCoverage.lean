@@ -32,6 +32,16 @@ open DM
 variable {g n : ℕ} {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
   {X : Type} [TopologicalSpace X] [ChartedSpace V X] {W : ClosedSymplectic V X}
 
+/-- The charts of a thickening atlas are holomorphic curve families: every normalizing surface
+maps holomorphically into the total space, so the fibre complex structures are the ones of the
+total space and the charts are universal deformations (Def. 9.1.1, (B.1.3)).
+This is `WT.HolomorphicPatch` on every chart (`WT.StableInput` is downstream of this file).
+The existence of such an atlas is not asserted by `AtlasTheorem` (which asserts no atlas at all);
+it is required where an atlas has to be exhibited, namely by `WT.GWFull`. -/
+def ThickeningAtlas.Holomorphic (atlas : ThickeningAtlas) : Prop :=
+  ∀ g k (h : stableRange g k) x b, ContMDiff 𝓘(ℂ, ℂ) 𝓘(ℂ, TotalModel g k) ω
+    (fun z => (((atlas.charts g k h x).geom.norm b).ν z).val)
+
 /-- The covering axiom (9.2.6): some small family of thickening data covers by regular zeros. -/
 def CoveringAxiom (atlas : ThickeningAtlas) (J : TameJ W) (β : H₂ X) (g n : ℕ) : Prop :=
   ∃ (Idx : Type) (_ : DecidableEq Idx) (data : Idx → ThickeningDatum g n atlas J)
@@ -50,12 +60,13 @@ topologies of the thickened spaces exist, so the atlas axioms are not vacuous. -
 def AtlasTheorem (atlas : ThickeningAtlas) (J : TameJ W) (β : H₂ X) (D : GraphMetrics X)
     (g n : ℕ) : Prop :=
   TransverseSliceStatement ∧
-  StabilizationSteps atlas J β g n ∧
-  CoveringAxiom atlas J β g n ∧
   (∃ c, FirstChernNumber J β c) ∧
-  ∀ (Idx : Type) [DecidableEq Idx] (data : Idx → ThickeningDatum g n atlas J),
-    (∀ I : Finset Idx, ∃ t : TopologicalSpace (GWSpace data β I), Vertical.TopologyFor D t) ∧
-      AtlasAxioms data β D
+  (atlas.Holomorphic →
+    StabilizationSteps atlas J β g n ∧
+    CoveringAxiom atlas J β g n ∧
+    ∀ (Idx : Type) [DecidableEq Idx] (data : Idx → ThickeningDatum g n atlas J),
+      (∀ I : Finset Idx, ∃ t : TopologicalSpace (GWSpace data β I), Vertical.TopologyFor D t) ∧
+        AtlasAxioms data β D)
 
 end ImplicitAtlas.Full.GW
 end

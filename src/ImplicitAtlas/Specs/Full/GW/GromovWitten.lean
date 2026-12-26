@@ -40,9 +40,23 @@ as input).  `GromovWitten` is a parameter-free, transparent proposition gatherin
 -/
 
 open CategoryTheory
+open scoped Manifold ContDiff
 noncomputable section
 
 namespace ImplicitAtlas.Full.GW
+
+/-- `pt` comes from the Deligne–Mumford coarse space (Definition 9.1.1): it identifies
+isomorphic stable curves and is continuous along every holomorphic curve chart. Equivalently
+`pt = q ∘ DMcoarsePoint` with `q` continuous for the coarse moduli topology.
+The hypothesis on `P` in the second clause is `WT.HolomorphicPatch P`, which cannot be
+imported here because `WT.StableInput` imports this file. -/
+def IsDMCoarseTarget {g n : ℕ} {Dm : Type} [TopologicalSpace Dm]
+    (pt : DM.StableMarked g n → Dm) : Prop :=
+  (∀ A B : DM.StableMarked g n, Nonempty (MarkedCurve.Iso A.val B.val) → pt A = pt B) ∧
+  ∀ P : DM.CurvePatch g n,
+    (∀ b, ContMDiff 𝓘(ℂ, ℂ) 𝓘(ℂ, DM.TotalModel g n) ω
+      (fun z => ((P.geom.norm b).ν z).val)) →
+    Continuous (fun b => pt (P.obj b))
 
 section Statements
 variable {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace X]
@@ -65,6 +79,7 @@ def ActualGWClassStatement (atlas : ThickeningAtlas) (J : TameJ M) (β : H₂ X)
   letI := M.compact
   letI := M.hausdorff
   let d : ℤ := gwDegree g n (Module.finrank ℝ E) c
+  IsDMCoarseTarget pt →
   ∀ (Idx : Type) [DecidableEq Idx] (data : Idx → ThickeningDatum g n atlas J)
     (τ : ∀ I : Finset Idx, TopologicalSpace (GWSpace data β I)),
     (∀ I, Vertical.TopologyFor D (τ I)) →
@@ -151,6 +166,7 @@ def ActualJPathStatement (J₀ J₁ : TameJ M) (p : TamePath M)
   letI := M.compact
   letI := M.hausdorff
   let d : ℤ := gwDegree g n (Module.finrank ℝ E) c
+  IsDMCoarseTarget pt →
   ∀ (Idx₀ : Type) [DecidableEq Idx₀] (data₀ : Idx₀ → ThickeningDatum g n atlas₀ J₀)
     (τ₀ : ∀ I : Finset Idx₀, TopologicalSpace (GWSpace data₀ β I)),
     (∀ I, Vertical.TopologyFor D (τ₀ I)) →
