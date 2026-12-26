@@ -1,0 +1,34 @@
+import ImplicitAtlas.Specs.Full.XP.ProjectStatementConvention
+import ImplicitAtlas.Specs.Full.XP.PerturbationSteps
+
+open Bundle
+open scoped Manifold ContDiff
+
+namespace ImplicitAtlas.Impl.Full.XP.Completion.Perturbations
+
+open ImplicitAtlas.Full ImplicitAtlas.Full.XP
+
+private theorem cast_back {S : Type} [TopologicalSpace S] {k l : ℤ} (h : k = l) (h' : l = k)
+    (w : SA.SteenrodH ℚ S k) : w = SA.castSteenrodH h' (SA.castSteenrodH h w) := by
+  subst h
+  rfl
+
+theorem of_steps (hD : PerturbationDataExists) (hC : NormalisedComparisonExists)
+    (hA : NormalisedAgreement) : comparePerturbations := by
+  intro B _ _ _ _ n r _ _ E _ _ _ _ _ _ _ oB oE hor s d hd
+  haveI : CompactSpace ↥(VFC.zeros s) := compactSpace_zeros s
+  constructor
+  · obtain ⟨m, A, hreg, hdata⟩ := hD oB oE hor s d hd
+    haveI : CompactSpace ↥A.toGA.boundary := compactSpace_sectionBoundary m s A
+    obtain ⟨l, O, θ, e, hst, hcf, hci, hks, h, I, hI, W, z_rel, z_loc, hv, hz⟩ := @hdata _
+    obtain ⟨C, hC'⟩ := hC oB oE hor s d hd m A hreg l O θ e hst hcf hci hks h I hI W
+    have h0 : (n : ℤ) - r = d := by omega
+    refine ⟨SA.castSteenrodH h0 (C.κ ((n : ℤ) - r) z_loc), m, A, hreg, ?_⟩
+    exact ⟨l, O, θ, e, hst, hcf, hci, hks, h, I, hI, W, C, z_rel, z_loc, hv, hz, hC',
+      cast_back h0 _ _⟩
+  · rintro z ⟨m, A, hreg, hlift⟩
+    haveI : CompactSpace ↥A.toGA.boundary := compactSpace_sectionBoundary m s A
+    obtain ⟨l, O, θ, e, hst, hcf, hci, hks, h, I, hI, W, C, z_rel, z_loc, hv, hz, hn, hk⟩ := hlift
+    exact hA oB oE hor s d hd m A hreg l O θ e hst hcf hci hks h I hI W C hn z_rel z_loc hv hz z hk
+
+end ImplicitAtlas.Impl.Full.XP.Completion.Perturbations
