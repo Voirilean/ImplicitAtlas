@@ -1,0 +1,31 @@
+\section*{XT3\_VIRTUAL\_CYCLE\_CONE\_PAIR: Pardon, Proposition 4.4.2}
+
+Target: conjunct 6 of the virtual cycle statement, \texttt{PairSequenceStatement}.
+Export: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Cone.Pair.proved}
+(file \texttt{Cone/Pair/Basic.lean}).
+
+\subsection*{What is assembled}
+Given a locally orientable atlas, normal product laws and the relative and absolute orientation
+identifications $j_r$, $j_a$:
+\begin{itemize}
+\item the virtual cone $\varphi$ and the long exact sequence (Theorem 4.3.4), from \texttt{Cone.LongExact};
+\item the boundary identification $j_b\colon H^0_{vir}(\partial X)\cong i_*o_{\partial X}$, from
+  \texttt{Pair.BoundaryId};
+\item the two $H^0$ squares (4.4.4), from \texttt{Pair.Squares};
+\item the comparison squares and compatibility with the \v{C}ech connecting maps (4.4.3), from
+  \texttt{Pair.Connect}.
+\end{itemize}
+
+\subsection*{What is proved here: exactness on stalks}
+The short sequence is $0\to o_{X\,\mathrm{rel}\,\partial}\to o_X\to i_*o_{\partial X}\to 0$, where the
+first term is the subsheaf of sections of $o_X$ whose germs vanish on $\partial X$. Let $x\in X$.
+\begin{itemize}
+\item The inclusion of a subsheaf of vanishing sections is injective on stalks; it is surjective at
+  $x$ if a neighbourhood of $x$ misses the vanishing set.
+\item If $x\in\partial X$, the stalk of the first term is zero (the germ at $x$ vanishes by
+  definition), and \texttt{GA.boundaryRestriction\_exact} gives that $o_{X,x}\to (i_*o_{\partial X})_x$
+  is surjective with trivial kernel (the kernel comes from the extension by zero, whose stalk at a
+  boundary point is zero).
+\item If $x\notin\partial X$, the first map is bijective on stalks ($\partial X$ is closed) and the
+  stalk of $i_*o_{\partial X}$ is zero.
+\end{itemize}
