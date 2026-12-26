@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{lemma}{Lemma}
+\begin{document}
+\section*{XT3\_ABSOLUTE\_RELATIVE\_ZEROTH\_REL\_STALK}
+Pardon, Lemmas 4.3.1--4.3.2 and the pointwise part of Proposition 4.3.3.
+
+\begin{lemma}
+For $I\subseteq J$ and $x\in X$ there is an $R$-linear isomorphism
+$\theta_{I,J,x}\colon H^0(C_{I,J})(\{x\}) \cong (j_!j^*\mathfrak o)_x$, where the right side is the
+stalk of the sheaf of sections of $\mathfrak o$ vanishing on
+$B_{I,J}=X\setminus(V_I\cap V_J)\cup\partial X$.  These isomorphisms are continuous along compacta
+and intertwine the weighted transfers $w_{J,J'}\,t_{IJ\to I'J'}$ with the inclusions of the sheaves.
+\end{lemma}
+\begin{proof}
+$B_{I,J}$ is closed, since $V_I,V_J$ are open and $\partial X$ is closed.
+If $x\in B_{I,J}$ both sides vanish.  Otherwise $\varphi_x = w_{J,I}\,t_{IJ\to II}$ is bijective on
+$H^0(\{x\})$, the diagonal isomorphism $\theta_{I,x}$ is known, and the stalks of the two vanishing
+sheaves for $(I,I)$ and $(I,J)$ agree because $x$ lies outside the closed set $B_{I,J}$.  Define
+$\theta_{I,J,x}$ as the composite; it is characterised in $\mathfrak o_x$ by
+$\iota\,\theta_{I,J,x}(z)=\iota\,\theta_{I,x}(\varphi_x z)$.
+
+\emph{Continuity.}  Apply the diagonal continuity to $\varphi s$.  If $x_0\notin B_{I,J}$, shrink the
+neighbourhood off $B_{I,J}$.  If $x_0\in B_{I,J}$, then $s_{x_0}=0$, so the germ of the diagonal
+section at $x_0$ vanishes; on a smaller neighbourhood $\varphi_y s_y=0$, hence $s_y=0$ (either by
+injectivity of $\varphi_y$ or because the group at $y$ is zero).
+
+\emph{Compatibility.}  If $x\in B_{I,J}$ the source vanishes.  Otherwise, with
+$z' = w_{J,I'}\,t_{IJ\to II'} z$, the composition law of the transfers and
+$w_{J,J'}w_{J',I'}=w_{J,I'}$, $w_{J,I'}w_{I',I}=w_{J,I}$ give
+$\varphi_{I'J'}(w_{J,J'}tz)=w_{I',I'}t z'$ and $\varphi_{IJ}z = w_{I',I} t z'$, and the diagonal
+coherence (Proposition 4.3.3) applied to $z'$ gives the claim.
+\end{proof}
+\end{document}
