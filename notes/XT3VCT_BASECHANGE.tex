@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{XT3VCT\_BASECHANGE: base change of the virtual cochain complexes}
+
+\begin{theorem}[Pardon, end of Definition 4.2.7]
+For a finite implicit atlas, a coefficient ring $R$ in which the orders of the groups
+$\Gamma_\alpha$ are invertible, and any ring map $R\to T$, all the complexes of
+Definition 4.2.7 over $T$ are the scalar extensions of those over $R$, compatibly with every
+structure map and with the enlargement maps of sub-atlases.
+\end{theorem}
+
+\begin{proof}
+Three steps, each in its own module.
+\begin{enumerate}
+\item The partial complexes: relative chains of the deformation spaces and obstruction
+  orientation lines base change, the group invariants commute with base change because the
+  group orders are units, and the cone and regrading constructions are preserved
+  (\texttt{Partial}).
+\item The homotopy colimits: each degree of the total complex is a direct sum over flags, so
+  the partial comparisons assemble to isomorphisms of the total complexes compatible with
+  restriction, inclusion and pushforward (\texttt{Hocolim}).
+\item Sub-atlases: for the comparison of a sub-atlas obtained from steps 1 and 2, the squares
+  with the enlargement maps commute, since both are determined by the coefficient change on
+  representatives and on the dual orientation line (\texttt{Enlarge}).
+\end{enumerate}
+Given $T$, step 1 and step 2 give the comparison of the atlas, and step 3 gives, for every
+sub-atlas, a compatible comparison.
+\end{proof}
+
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.proved}.
+\end{document}
