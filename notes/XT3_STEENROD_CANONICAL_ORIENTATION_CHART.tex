@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{theorem}{Theorem}
+\title{XT3\_STEENROD\_CANONICAL\_ORIENTATION\_CHART: the canonical frame at a regular point}
+\date{}
+\begin{document}
+\maketitle
+
+Reference: Pardon, arXiv:1309.2370, \S5.3.1 (canonical orientation of the section atlas).
+
+\section*{Statement}
+Let $B$ be a Hausdorff smooth $n$-manifold, $E\to B$ a smooth vector bundle of rank $r$, $s$ a
+section with compact zero set, $A$ a section data atlas with obstruction spaces $E_i$, and $R$ a
+commutative ring with a fixed point cross product $\times$ (the relative shuffle law $l$, a
+parameter of the statement).  Let $y=(x,0)$ be a point of the regular locus $X_I^{\rm reg}$ which
+lies over $x\in s^{-1}(0)$ and is not a boundary point.  Put $q=\dim X_I^{\rm reg}$ and
+$d=\sum_{i\in I}\dim E_i$, so that $q+r=n+d$.  Write $o_V$ for the local homology of a space at a
+point in its own dimension.
+
+\begin{theorem}
+There is a unique isomorphism
+$KK:\operatorname{Hom}(o_{E_I},o_{X,y})\cong\operatorname{Hom}(o_{E_x},o_{T_xB})$ such that for
+every trivialization $e_0$ of $E$ near $x$ and every local product structure
+$\psi:M\to B\times E_I$, where $M\subset\mathbb R^r\times X_I^{\rm reg}$ is an open neighbourhood
+of $(0,y)$, $\psi$ is an open embedding, $\psi(0,z)=z$ and $\psi(v,z)$ solves the thickened
+equation with value $v$ in $e_0$, the following holds: if a local class $a$ at $(0,y)$ satisfies
+$\iota_*a=\varepsilon\times f(w)$, then $\chi_*a=KK(f)(\varepsilon)\times w$.  Here $\iota$ is the
+inclusion of $M$ and $\chi=(\mathrm{chart}_x\circ\mathrm{pr}_B\circ\psi
+-\mathrm{chart}_x(x),\ \mathrm{pr}_{E_I}\circ\psi)$.
+\end{theorem}
+
+\section*{Proof}
+
+\paragraph{1. A product structure exists} (\texttt{Product.lean}).  In the chart at $x$ and the
+trivialization at $x$ the equation is a smooth map $F:\mathbb R^n\times E_I\to\mathbb R^r$, and
+regularity of $y$ says that its derivative at $y$ is surjective.  The implicit function theorem
+gives local coordinates $(F,\pi):\ (\mathbb R^n\times E_I,y)\to\mathbb R^r\times\ker dF_y$.  The
+slice $F=0$ is a chart of the regular locus, which gives $q+r=n+d$, and the inverse of $(F,\pi)$
+read through that chart is $\psi$.
+
+\paragraph{2. Two product structures} (\texttt{Transport.lean}).  Let $(e_0,\psi_0)$,
+$(e_1,\psi_1)$ be two of them and $G_b=e_{0,b}\circ e_{1,b}^{-1}$.  Near $(0,y)$ there is $\theta$
+with $\psi_0\circ\theta=\psi_1$.  Comparing the two equations,
+$\theta(v,z)=(G_{b(v,z)}v,\ \varphi(v,z))$ with $b(v,z)=\mathrm{pr}_B\psi_1(v,z)$ and
+$\varphi(0,z)=z$.  The map $\theta$ is homotopic, through maps of the punctured pairs, to
+$(v,z)\mapsto(G_xv,z)$: first interpolate linearly between $G_x$ and $G_{b(0,z)}$, keeping $z$;
+then join $(G_{b(0,z)}v,z)$ to $\theta(v,z)$ by
+$t\mapsto (G_{b(tv,z)}v,\ \mathrm{pr}_X\theta(tv,z))$.  A point leaves no puncture along either
+path: the second component equals $z$ when $v=0$, and the first is an invertible linear image of
+$v$.  Hence the two maps agree on point homology.
+
+\paragraph{3. The frame} (\texttt{Frame.lean}).  The maps $\iota_*$ and $\chi_*$ are induced by
+open embeddings of $M$, so they are isomorphisms (excision).  The cross products
+$o_{\mathbb R^r}\otimes o_{X,y}\to o_{(0,y)}$ and
+$o_{\mathbb R^n}\otimes o_{E_I}\to o_{(0,0)}$ are isomorphisms, and $o_{E_x}$, $o_{E_I}$ are free
+of rank one.  For one canonical choice $(e_0,\psi_0)$ the composite
+\[
+  o_{E_x}\otimes o_{X,y}\ \cong\ o_{T_xB}\otimes o_{E_I}
+\]
+of these isomorphisms is therefore a linear isomorphism between tensor products with a rank one
+factor, and such an isomorphism is the same thing as an isomorphism $KK$ of Hom modules with
+$\varepsilon\otimes f(w)\mapsto KK(f)(\varepsilon)\otimes w$.  For another choice $(e_1,\psi_1)$,
+step 2 and the naturality of the cross product under $G_x\times\mathrm{id}$ produce a class on the
+canonical side with the same image under $\chi_*$, while the change of trivialization cancels
+$G_x$ on $o_{\mathbb R^r}$.  So $KK$ works for every choice.  Uniqueness follows by evaluating the
+defining property on the canonical choice with $w$ a generator of $o_{E_I}$.
+
+\paragraph{4. The statement} (\texttt{Basic.lean}) is the instance of step 3 with the
+orientation lines of the atlas.  The point forms of \texttt{orientationMap} used there are in
+\texttt{Homology.lean}.
+
+\end{document}
