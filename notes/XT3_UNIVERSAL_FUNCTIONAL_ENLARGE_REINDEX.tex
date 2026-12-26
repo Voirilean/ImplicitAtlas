@@ -1,0 +1,41 @@
+\section*{XT3\_UNIVERSAL\_FUNCTIONAL\_ENLARGE\_REINDEX}
+
+\paragraph{Statement.} Let $S\subseteq T$ be finite index sets with $S$ a covering subatlas of $A$,
+and let $v$ be given by the finite formula (5.1.1) of Pardon (arXiv:1309.2370v6, Definition 5.1.1)
+computed in $A$ through $S$.  Then $S'=\{a\in T: a\in S\}$ covers $A|_T$ and $v$ is given by
+(5.1.1) computed in $A|_T$ through $S'$, with the restricted frames.
+
+\paragraph{Identification of the two subatlases.}  Put $B=A|_S$ and $B'=(A|_T)|_{S'}$.
+The indices correspond bijectively, and for corresponding finite sets $I$ (for $B'$) and $K$
+(for $B$) their images in the index set of $A$ coincide.  Hence the charts, groups, obstruction
+spaces, the base and the footprint relations of $B'$ and $B$ are those of $A$ at the same finite
+set; this gives mutually inverse maps of atlases $\varphi:B'\to B$ and $B\to B'$, preserving the
+supports of the deformation spaces (Definition 4.2.6 ff.).
+
+\paragraph{Induced data.}  $\varphi$ induces an isomorphism of K-complexes
+$\Phi: C^\bullet_{\rm vir}(B'\,\mathrm{rel}\,\partial)\to C^\bullet_{\rm vir}(B\,\mathrm{rel}\,\partial)$:
+on each term of the interval diagram it is the transport of invariant twisted chains, the weights
+$(\#\Gamma_{J\setminus J'})^{-1}$ agree, and the homotopy colimit is reindexed along the order
+embedding $I\mapsto \varphi(I)$.  Given the data $(j,c,\tau)$ for $B$ set
+\[ j'=j\circ H^0\Phi,\qquad c'=c\circ H^d\Phi,\qquad \tau'=\tau\circ H^0(\varphi_E), \]
+where $\varphi_E$ is the transport of the chains of the obstruction space.
+
+\paragraph{Checks.}
+\begin{itemize}
+\item (4.3.2): $H^0\Phi$ is bijective; the diagonal slices, the orientation lines, the
+  decomposition $\mathfrak o_E\cong\mathfrak o_{E_I}\otimes\mathfrak o_{E_{\mathcal A\setminus I}}$,
+  the vertex classes and the restricted chart frames commute with $\varphi$; the local formula then
+  follows from naturality of the exterior product of local homology and injectivity of the map
+  induced by an open embedding.
+\item (A.5.3): the three arrows of the comparison square are natural in the K-complex.
+\item Definition 4.2.4: $\varphi_E$ preserves the fundamental class, so $\tau'[E']=1$.
+\item (4.2.12): the pushforward commutes with $\Phi$ (on vertex columns by (4.2.7) with equal
+  weights, and both sides vanish on columns of positive length).
+\end{itemize}
+Therefore $\tau'\circ p'_*\circ c'^{-1}=\tau\circ p_*\circ c^{-1}=v$.
+
+\paragraph{Scope.}  The hypotheses of local orientability and compatibility of the frames in the
+locked statement are not needed for this step.
+
+\paragraph{Lean.}  \texttt{Enlargement/Reindex.lean} (\texttt{enlargementReindex}) with submodules
+\texttt{Reindex/\{Transport,Atlas,Identification,Push,Formula\}.lean}.

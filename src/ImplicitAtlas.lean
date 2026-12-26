@@ -798,6 +798,12 @@ import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Com
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Comparison.VertexClass
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Fundamental
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Fundamental.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Reindex
+import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Reindex.Atlas
+import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Reindex.Formula
+import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Reindex.Identification
+import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Reindex.Push
+import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Reindex.Transport
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification.Restrict
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass
