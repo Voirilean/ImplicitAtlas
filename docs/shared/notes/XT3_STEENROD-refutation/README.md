@@ -61,7 +61,7 @@
 | | Remark541 | 真(Lean) |
 | 4 `LiftedInvarianceStatement` | Independence、ClassNaturality、ClassAdditivity | 真 |
 | | LiftedSubatlas、LiftedShrink、DisjointUnion、CoefficientChange | 倾向真（障碍迹由单位条件唯一确定） |
-| | LiftedBoundary | 号一致（`[0,1]` 手算，见 `LiftedBoundary-sign.md`），陈述不改 |
+| | **LiftedBoundary** | **`d` 为偶数时差 `-1`**（手推，见 `LiftedBoundary-sign.md`）；另开卡修，不在 FIX_SA 内 |
 | 5 `SectionEulerSummary` | CanonicalOrientation、VirtualEulerData、VirtualHomotopy、VirtualEulerSign | 倾向真 |
 | | SmoothEulerClass | 真 |
 | 6 `NeighborhoodShadowSummary` | PolyhedralComparison、NeighborhoodShadow、KernelSignIdentification | 真 |
