@@ -1041,6 +1041,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3VCT_BASECHANGE_PARTIAL"] },
     { module := voirileanMkName ["Targets", "XT3VCT_ENLFUND"] },
     { module := voirileanMkName ["Targets", "XT3VCT_ENLPUSH"] },
+    { module := voirileanMkName ["Targets", "XT3VCT_FREE"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_MANIFOLD"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_PURITY"] },

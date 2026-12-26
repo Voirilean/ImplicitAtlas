@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{Degreewise freeness of the virtual cochains (XT3VCT\_FREE)}
+
+\begin{theorem}
+Let $A$ be a finite atlas on a compact Hausdorff space and $R$ a commutative
+ring in which every $\#\Gamma_a$ is invertible.  Then the total virtual cochain
+complexes, the partial virtual cochains for $I\subseteq J$, the boundary
+complexes and the twisted chains of the obstruction spaces are free in every
+degree.
+\end{theorem}
+This is the freeness claim at the end of Definition 4.2.7 of Pardon,
+\emph{An algebraic approach to virtual fundamental cycles}.
+
+\subsection*{Signed permutation modules}
+\begin{lemma}
+Let a finite group $\Gamma$ with $|\Gamma|\in R^\times$ act on a set $T$ and let
+$\chi\colon\Gamma\to R$ be a character with values in $\{\pm1\}$.  The module
+$\{x\in R^{(T)} : \chi(g)\,x(g^{-1}t)=x(t)\}$ is free.
+\end{lemma}
+\begin{proof}
+Choose a representative $t_\omega$ of each orbit $\omega$ and call $\omega$
+good if $\chi$ is trivial on the stabilizer of $t_\omega$.  An invariant $x$
+is determined by the values $x(t_\omega)$.  If $\omega$ is not good, there is
+$h$ fixing $t_\omega$ with $\chi(h)=-1\neq1$.  Then $(-1)^{\operatorname{ord}h}=1$
+forces $\operatorname{ord}h$ to be even, so $2$ divides $|\Gamma|$ and is a
+unit; from $x(t_\omega)=-x(t_\omega)$ we get $x(t_\omega)=0$.  For a good orbit,
+$gt_\omega\mapsto\chi(g)$ is a well defined invariant supported on $\omega$.
+Hence $x\mapsto(x(t_\omega))_{\omega\ \mathrm{good}}$ is an isomorphism onto
+the free module on the good orbits.
+\end{proof}
+
+\subsection*{The character}
+The obstruction line $o_{E_I}=H_{\dim E_I}(E_I,E_I\setminus0)$ is free of rank
+one over every ring.  The action of $g$ over $\mathbb Z$ is multiplication by
+an integer $m(g)$ and over $R$ by its image (compatibility of generators under
+change of coefficients).  Since $m(g)m(g^{-1})=1$, $m(g)=\pm1$.  So $g$ acts on
+$o_{E_I}$, and contragrediently on its dual, by a sign character $\chi$.
+
+\subsection*{Chains}
+Relative singular $n$-chains of $(Y,B)$ are the free module on the simplices not
+contained in $B$, and an action of $\Gamma$ on $Y$ preserving $B$ permutes these
+simplices.  After choosing a generator of $o_{E_I}$, the twisted fixed chains
+$(C_n\otimes o_{E_I}^\vee)^{\Gamma}$ are the invariants of the lemma.
+
+\subsection*{Assembly}
+Regrading pads a chain complex by zero modules, so it preserves degreewise
+freeness.  A degree of the absolute partial cochains is the product of a degree
+of the boundary complex and a degree of the relative complex (mapping cone).
+A degree of a total complex over strict flags is the direct sum of degrees of
+the partial cochains.
+\end{document}
