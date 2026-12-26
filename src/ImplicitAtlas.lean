@@ -1580,6 +1580,7 @@ import ImplicitAtlas.Specs.Full.XP.Completion.PureComparisonParts
 import ImplicitAtlas.Specs.Full.XP.Completion.PurityParts
 import ImplicitAtlas.Specs.Full.XP.GeneralComparison
 import ImplicitAtlas.Specs.Full.XP.PerturbationBridge
+import ImplicitAtlas.Specs.Full.XP.PerturbationSteps
 import ImplicitAtlas.Specs.Full.XP.ProjectStatement
 import ImplicitAtlas.Specs.Full.XP.ProjectStatementConvention
 import ImplicitAtlas.Specs.HomotopyDiagram
