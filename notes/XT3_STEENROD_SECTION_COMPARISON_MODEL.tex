@@ -1,0 +1,30 @@
+\section*{XT3\_STEENROD\_SECTION\_COMPARISON\_MODEL:截面图册的局部 Steenrod 模型与常系数模型}
+文献:Pardon, arXiv:1309.2370v6, \S5.4.2 与 Prop.~5.3.4 的系数部分;导出极限的共尾性见 A.9.6。
+
+\paragraph{结论.}
+设 $S$ 为截面零点集。对任意允许的图册数据与分辨 $W$,存在
+\texttt{SectionModelComparison}:每个次数 $k$ 上的同构
+$\kappa_k\colon H_{-k}(\mathrm{localSteenrod}\,W.S.B)\cong H_k^{\mathrm{St}}(S;\mathbb Q)$,
+以及相对群之间的映射 $\kappa^{\mathrm{rel}}_k$,使与绝对到相对映射的方块交换。
+(声明:\texttt{Model.sectionModel}, \texttt{Model.proved}。)
+
+\paragraph{构造.}
+\begin{enumerate}
+\item 典范标架(\texttt{Frame.proved})给出定向系数层的整体截面 $a$,它在每点的值生成该处纤维
+(\texttt{isGenerator\_of\_valueAt})。
+\item 由 $a$ 得到每个局部模型上的系数泛函 \texttt{coeffAt},它是双射,且沿标架局部常值
+(\texttt{coeffAt\_bijective}, \texttt{coeffAt\_isLocallyConstant})。水平集有限,故任一加细可以
+再加细到每块上系数常值的“平坦”加细(\texttt{splitRef\_flat}),平坦加细共尾且定向。
+\item 在平坦加细上,局部逆系统与常系数神经逆系统逐层同构(\texttt{levelIso},
+\texttt{levelMap\_isIso})。用导出极限共尾性得到
+\texttt{kappaIso}。
+\item 沿边界的自然性(\texttt{kappa\_push}):提升所选的指标映射与拉回划分给出的指标映射,
+在指标集与 $\{0<1\}$ 的乘积上比较,用共尾性推出同调上相等。
+\item $\kappa^{\mathrm{rel}}$(\texttt{kappaRel}):由两条长正合列在绝对项处的正合性,
+$\ker(\mathrm{toRelative})$ 被 $\mathrm{toRelative}\circ\kappa$ 消去,故在域 $\mathbb Q$ 上可分解。
+\end{enumerate}
+
+\paragraph{范围与限制.}
+$\kappa^{\mathrm{rel}}$ 是用选择公理取的一个分解,只由 \texttt{kappaRel\_toRelative} 刻画:
+它在绝对到相对映射的像之外没有约束,本卡不声明它典范、是同构或与连接同态交换。
+\texttt{SectionModelComparison} 不要求这些性质。若后续卡需要,应另行加强构造。

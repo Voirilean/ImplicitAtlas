@@ -776,6 +776,9 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Ba
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Class
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Union
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Frame.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Model.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Model.Flat
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Model.Kappa
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.Euler.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.Homotopy.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.ThomClass.Local.Class.Basic
