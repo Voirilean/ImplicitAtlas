@@ -567,6 +567,8 @@ import ImplicitAtlas.Impl.Full.SA.ChainProductTotal.Total
 import ImplicitAtlas.Impl.Full.SA.ChangeTrivializationFix.Basic
 import ImplicitAtlas.Impl.Full.SA.ChangeTrivializationFix.Duality
 import ImplicitAtlas.Impl.Full.SA.DerivedLimit.Maps
+import ImplicitAtlas.Impl.Full.SA.DerivedLimitCofinality.Basic
+import ImplicitAtlas.Impl.Full.SA.DerivedLimitCofinality.Chains
 import ImplicitAtlas.Impl.Full.SA.DerivedVirtualClass.Comparison
 import ImplicitAtlas.Impl.Full.SA.DerivedVirtualClass.Hocolim
 import ImplicitAtlas.Impl.Full.SA.DerivedVirtualClass.Partition
