@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3VCT\_BASECHANGE\_HOCOLIM}
+Reference: Pardon, arXiv:1309.2370v6, end of Definition 4.2.7.
+
+\subsection*{Statement}
+Every \texttt{PartialVirtualComparison} $p$ of an atlas along $R\to T$ extends to a
+\texttt{VirtualComparison} $b$ with $b.\mathrm{toPartial}=p$.
+
+\subsection*{Proof}
+Let $F$ be a diagram over $R$ on a finite poset, $G$ one over $T$, and
+$e_{a,b}\colon T\otimes_R F_{a,b}\cong G_{a,b}$ isomorphisms of complexes compatible with the
+structure maps. Put $\kappa(x)=e(1\otimes x)$. It is additive, semilinear for $R\to T$, and
+commutes with $d$. Applying $\kappa$ summand by summand gives $\kappa_{\mathrm{tot}}$ on the
+flag sums, which commutes with the internal differential and, by naturality of $e$, with the
+alternating face sum; the signs are preserved because $R\to T$ is a ring map. Hence
+$t\otimes x\mapsto t\,\kappa_{\mathrm{tot}}(x)$ is a chain map
+$T\otimes_R\mathrm{Tot}(F)\to\mathrm{Tot}(G)$. Its inverse sends $y$ in the summand of a flag
+$\sigma$ to the image of $e^{-1}(y)$ under the inclusion of that summand
+(\texttt{totIso}). The construction is natural in the pair of diagrams
+(\texttt{totIso\_natural}).
+
+For the weighted interval diagrams \texttt{relDiagram}, \texttt{absDiagram} naturality of $p$
+follows from the transfer squares and the identity
+$w_T(J,J')=\varphi(w_R(J,J'))$ (\texttt{transitionWeight\_map}). The restriction squares use
+\texttt{rel\_res}, \texttt{abs\_res}; \texttt{virtual\_incl} uses \texttt{partial\_incl}.
+For \texttt{virtual\_push}: on a flag of positive length both projections vanish; on the
+vertex $I$ both are $w(I,\emptyset)$ times the partial pushforward, and one applies
+\texttt{partial\_push}.
+\end{document}

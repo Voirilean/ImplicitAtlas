@@ -1037,6 +1037,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XP01"] },
     { module := voirileanMkName ["Targets", "XP02"] },
     { module := voirileanMkName ["Targets", "XP03"] },
+    { module := voirileanMkName ["Targets", "XT3VCT_BASECHANGE_HOCOLIM"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_MANIFOLD"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_PURITY"] },
