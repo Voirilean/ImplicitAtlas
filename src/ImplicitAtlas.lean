@@ -587,6 +587,9 @@ import ImplicitAtlas.Impl.Full.SA.ThomEuler.Standard
 import ImplicitAtlas.Impl.Full.SA.TransportChainPush.Boundary
 import ImplicitAtlas.Impl.Full.SA.TransportChainPush.BoundaryKept
 import ImplicitAtlas.Impl.Full.SA.TransportChainPush.ChainMap
+import ImplicitAtlas.Impl.Full.VA.AbsoluteIdentification.Basic
+import ImplicitAtlas.Impl.Full.VA.AbsoluteIdentification.Chains
+import ImplicitAtlas.Impl.Full.VA.AbsoluteIdentification.Stalks
 import ImplicitAtlas.Impl.Full.VA.AdjoinObstructions.Coordinates
 import ImplicitAtlas.Impl.Full.VA.AtlasProduct.Basic
 import ImplicitAtlas.Impl.Full.VA.AtlasProductCore.Basic

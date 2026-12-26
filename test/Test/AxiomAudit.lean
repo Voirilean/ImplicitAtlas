@@ -1128,6 +1128,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_VANISH"] },
     { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_IDENT"] },
     { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_VECTORCLASS"] },
+    { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_COMPARE_ABS"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_COMPARE_SLICE"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_CONE_LES"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_FUNCTIONAL_IDENT"] },

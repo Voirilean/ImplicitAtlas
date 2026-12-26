@@ -1,0 +1,60 @@
+% Notes for XT3_VIRTUAL_CYCLE_COMPARE_ABS
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+
+\section*{The absolute orientation identification on a finite atlas}
+
+Target: the absolute half of Proposition 4.3.3 and Theorem 4.3.4: the gluing statement
+\texttt{AbsoluteGluingStatement} and the existence and uniqueness of
+$j\colon H^0 C^\bullet_{\mathrm{vir}}(X)\cong \mathfrak o_X$ satisfying
+\texttt{IsAbsoluteOrientationIdentification}, for the given orientation system, normal product
+laws and compatible chart identification.  Proved by
+\texttt{ImplicitAtlas.Impl.Full.VA.AbsoluteIdentification.proved}; no hypothesis is added.
+
+\subsection*{Local identifications}
+The diagonal stalk isomorphisms of the relative complexes are taken for the given $(u,e)$, both
+for the atlas $A$ and for the boundary atlas $\partial A$ with the boundary frames and the
+boundary identification $e_\partial$; the orientation change $\tau_x$ at boundary points is the
+one of the order swap.  Glued along the pieces $I\subseteq J$ they give
+$\mathrm{loc}_{IJ}\colon H^0 C^\bullet_{IJ}\cong j_!\mathfrak o$, compatible with the weighted
+transfers, together with stalk maps $\rho_{I,x}$ which at interior points are read through the
+inclusion of the relative complex and at boundary points through
+$\Psi\colon C_{\mathrm{abs}}(A)\to C_{\mathrm{rel}}(\partial A)$ and $\tau_x$.
+
+\subsection*{Gluing}
+Lemma A.8.2 applied to the diagram $(C_{\mathrm{abs},IJ})$ and the sheaf of all sections of
+$\mathfrak o_X$ gives a pure homotopy colimit and an isomorphism $\varphi$ on $H^0$; $j$ is its
+inverse.  On every vertex, $j$ equals $\mathrm{loc}_{II}$.
+
+\subsection*{Stalk clauses}
+Interior points: a degree zero cycle $(a',b)$ restricted to $\{x\}$ has vanishing boundary
+component.  The sliced chain $b$ is closed because the slice map is injective on chains.  Its
+class is the image of the sliced class under the inclusion of the relative complex, so the
+relative stalk formula applies.
+
+Boundary points: the swap identifies the boundary slices of $A$ with the slices of $\partial A$
+equivariantly and commutes with the maps to the deformation spaces.  The class of $(a,b)$ goes
+under $\Psi$ to the class of the sliced chain $\mathrm{sw}\,a$ of $\partial A$, so the relative
+formula of $\partial A$ applies.  It is transported back by the edge formula for $\tau_x$ and by
+naturality of the point cross product under the swap; localisation homology is unchanged by the
+swap.
+
+\subsection*{Uniqueness}
+Let $j'$ satisfy the clauses; it is enough to compare germs at every point $y$.  Choose $I$ with
+$y\in V_I$; then the vertex $I$ is bijective on $H^0$ over $\{y\}$.
+
+Interior $y$: the inclusion of the relative complex is an isomorphism over $\{y\}$.  Composing
+gives a second stalk isomorphism satisfying the chart description of the diagonal stalk
+isomorphism, hence equal to it by the coherence lemma.
+
+Boundary $y$: $\Psi$ is an isomorphism on $H^0$ over $\{y\}$ by purity and the vanishing of the
+relative stalk.  To test the chart description on a sliced class $[c]$ of $\partial A$, put
+$a=\mathrm{sw}^{-1}c$.  Since the relative complex has no cohomology over $\{y\}$ in degree one
+and the slice map is a quasi-isomorphism (sibling card
+XT3\_VIRTUAL\_CYCLE\_COMPARE\_SLICE), the image of $a$ in the interior slices bounds,
+$a=\partial b_0$.  Then $(a,-b_0)$ is a degree zero cycle of the absolute complex whose image
+under $\Psi$ represents $[c]$, and the boundary clause of $j'$ gives the description.  The
+coherence lemma on $\partial A$ concludes.
+
+\end{document}
