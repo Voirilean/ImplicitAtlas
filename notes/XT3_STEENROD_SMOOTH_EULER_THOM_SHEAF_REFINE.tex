@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+\newtheorem*{theorem}{Theorem}
+\title{XT3\_STEENROD\_SMOOTH\_EULER\_THOM\_SHEAF\_REFINE: Godement's lemma for pair covers}
+\date{}
+\begin{document}
+\maketitle
+
+Reference: R.~Godement, \emph{Topologie alg\'ebrique et th\'eorie des faisceaux}, II.5.10; used in
+Pardon, arXiv:1309.2370v6, \S5.3.
+
+\begin{theorem}
+Let $X$ be metrizable, $P$ a presheaf of modules with $P(\emptyset)=0$ in which every section
+vanishes near every point.  For every pair cover $\mathcal V=\{U_a\}$ of $(X,A)$ and every cochain
+$c$ there is a refinement $\mathcal W\to\mathcal V$ pulling $c$ back to $0$.
+\end{theorem}
+
+\section*{Proof}
+$X$ and $A$ are paracompact and normal.  Take a locally finite open refinement $\{U'_a\}$ with the
+same index set and a shrinking $\overline{T_a}\subset U'_a$.  Local finiteness gives each $z$ a
+neighbourhood $G_z$ such that $G_z\cap T_a\ne\emptyset$ implies $G_z\subset U'_a$.  Do the same on
+$A$ for the members in the subfamily, obtaining $S_l\subset S'_l$ and $H_z$.
+
+At $x$ only the finitely many indices $a$ with $x\in U'_a$ or $x\in S'_a$ are visible; choose a
+neighbourhood $K_x$ on which the values of $c$ on all tuples of visible indices vanish.  The new
+cover is indexed by $X\sqcup A$: for $z\in X$ take $G_z\cap T_{k(z)}\cap K_z$ with image index
+$k(z)$, where $z\in T_{k(z)}$; for $z\in A$ take $H_z\cap S_{l(z)}\cap G_z\cap K_z$ with image
+index $l(z)$.  The subfamily is $A$.
+
+Given a tuple of new indices with non-empty intersection, choose as base point one of its members
+from $A$ if there is one, and any member otherwise.  The neighbourhood properties show that all
+image indices are visible at the base point, so the value of $c$ vanishes on the intersection.
+If the intersection is empty, use $P(\emptyset)=0$.
+\end{document}
