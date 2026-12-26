@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+\newtheorem*{theorem}{Theorem}
+\title{XT3\_STEENROD\_SMOOTH\_EULER\_THOM\_SHEAF\_LIMIT: the relative \v{C}ech direct limit}
+\date{}
+\begin{document}
+\maketitle
+
+Reference: Pardon, arXiv:1309.2370v6, \S5.3 and Appendix A.4.1.  Here $\check H^p(X,A;F)$ is the
+direct limit over pair covers $\mathcal V$ (a cover with a subfamily covering the open set $A$) of
+relative alternating \v{C}ech cocycles modulo relative coboundaries and refinements.
+
+\begin{theorem}
+For any space $X$, open $A$, presheaf $F$ and degree $p$:
+\textup{(i)} every class is represented by a relative cocycle of one pair cover;
+\textup{(ii)} two refinement maps $\mathcal V\to\mathcal W$ pull a relative cocycle back to
+cochains which differ by a relative coboundary;
+\textup{(iii)} the class of $c$ vanishes iff some refinement of $c$ is a relative coboundary.
+\end{theorem}
+
+\section*{Proof}
+\textup{(ii)} For $p=0$ the cocycle identity on the pair of indices $(m(b),m'(b))$, restricted to
+$W_b$, gives equality.  For $p\ge1$ order the index set of $\mathcal W$ and use the prism operator
+$h$ of A.4.1, which satisfies $dh(z)=m^*z-m'^*z$ on cocycles and preserves alternating cochains.
+Every index tuple occurring in $h(z)(s)$ is formed from $m(s_i)$ and $m'(s_j)$, so $h(z)$ vanishes
+on tuples in the subfamily when $z$ does.
+
+\textup{(i)} The intersection cover $\{V_a\cap V'_b\}$, with subfamily the pairs of members of
+both subfamilies, refines two pair covers.  The sum of the pullbacks of two representatives
+differs from the sum of the representatives by refinement relations.
+
+\textup{(iii)} One direction is immediate from the relations.  For the other, say that a finite sum
+$y$ of cochains is \emph{bounding} if there is a pair cover $\mathcal W_0$ refining all the covers
+involved such that, for every finer $\mathcal W$ and every choice of refinement maps, the sum of
+the pullbacks of the components of $y$ to $\mathcal W$ is a relative coboundary.  Bounding
+elements form a submodule (for sums use the intersection of the two $\mathcal W_0$).  It contains
+the relative coboundaries, and it contains the refinement relations by \textup{(ii)}.  Hence it
+contains all relations, and applying this to $c$ gives the claim.
+
+\end{document}
