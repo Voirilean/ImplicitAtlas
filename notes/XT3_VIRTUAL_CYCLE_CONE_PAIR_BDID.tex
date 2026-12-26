@@ -1,0 +1,33 @@
+\section*{Boundary orientation identification $H^0_{\mathrm{vir}}(\partial X)\cong i_*\mathfrak o_{\partial X}$}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Theorem 4.3.4 applied to $\partial X$, in the form used
+in (4.4.3).
+
+The statement is proved from Theorem 4.3.4 for the boundary atlas $\partial A$ (of dimension
+$d-1$, with empty boundary), read on $X$.
+
+\begin{enumerate}
+\item For a compactum $K\subseteq X$ put $K'=K\cap\partial X$. The identification
+$(\partial X)_{I,J,\mathcal A}\simeq X_{I,J,\mathcal A}(\partial A)$ gives an isomorphism of the
+interval diagrams, compatible with the transition weights. On total complexes
+$C^{\bullet-1}_{\mathrm{vir}}(K')\to C^\bullet_{\mathrm{vir}}(K'\ \mathrm{rel}\ \emptyset;\partial A)$
+it is taken with the sign $(-1)^q$, which accounts for the shift by one
+(\texttt{bdIso}). It commutes with restriction of compacta and with the vertex inclusions.
+\item For the closed embedding $i:\partial X\to X$ one has
+$\Gamma(K;i_*F)\cong\Gamma(K';F)$ (\texttt{pre}), compatibly with restriction and with the
+stalk identification of $i_*\mathfrak o_{\partial X}$.
+\item The map $j_\partial$ is the composite of the isomorphism of step 1 on $H^0$, the
+identification of Theorem 4.3.4 for $\partial A$, the equality of sections vanishing on
+$\emptyset$ with all sections, and the inverse of step 2. All four are bijective.
+\item Local description. A chain $a$ of $\partial X_I^{\mathrm{reg}}\times E_{A\setminus I}$ is
+carried by the swap of the two boundary hypersurfaces to a chain of the slice of $\partial A$.
+The hypothesis that $a$ represents $z$ forces that chain to be a cycle (the maps of pairs
+involved are injective on chains, and so are the maps of fixed chains because the obstruction
+line is free), and its vertex class is the class of $z$. The formula for $\partial A$ then
+applies; the two frames are related by $\beta_{\mathrm{fib}}=\,$\texttt{viaEdge} (A.6.3), and the
+point cross product is natural in the first factor.
+\end{enumerate}
+
+Lean: \texttt{Impl/Full/XP/Completion/VirtualCycle/Cone/Pair/BoundaryId/}
+(\texttt{Total.lean}, \texttt{Sections.lean}, \texttt{Basic.lean}); main theorem
+\texttt{BoundaryId.proved}.
