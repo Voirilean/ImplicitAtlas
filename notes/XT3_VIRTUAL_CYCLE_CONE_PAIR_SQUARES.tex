@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_VIRTUAL\_CYCLE\_CONE\_PAIR\_SQUARES}
+
+Pardon, Proposition 4.4.2, the two squares of (4.4.4) on $H^0$: for the relative and absolute
+identifications, any cone identification $\varphi$ and any boundary identification $j_\partial$,
+\[
+  j_X\circ H^0(\mathrm{incl})=u\circ j_{\mathrm{rel}},\qquad
+  j_\partial\circ H^0(\mathrm{proj}_\varphi)=v\circ j_X .
+\]
+
+\subsection*{Reduction to points}
+Both sides are natural in the compactum and take values in compact sections of a sheaf
+($o_X$, respectively $i_*o_{\partial X}$), so it suffices to treat $K=\{y\}$
+(\texttt{sections\_ext}).
+
+\subsection*{First square}
+If $y\in\partial X$ the relative stalk vanishes, so both sides are zero.  If $y\notin\partial X$,
+the boundary complexes over $\{y\}$ vanish, hence $\mathrm{incl}$ is an isomorphism and the
+vertex $I$ with $y\in V_I$ carries all of $H^0$.  The class is represented by one diagonal slice
+cycle; the relative and absolute local descriptions then compute the same local homology class,
+so the two frames, and therefore the two values, agree (\texttt{square\_incl}).
+
+\subsection*{Second square}
+If $y\notin\partial X$ then $i_*o_{\partial X}$ has zero sections over $\{y\}$.  If
+$y\in\partial X$, every class of the vertex $(I,I)$ has a representative whose two components
+come from the diagonal slices: the boundary component by the quasi-isomorphism of the boundary
+slice, the second component by the quasi-isomorphism of the slice together with the vanishing of
+the relative stalk (\texttt{representative}).  On this representative the absolute and boundary
+local descriptions compute the same class in the boundary slice.  The top local homology there is
+the product by the boundary atlas, so the frames agree and the fibre comparison of (A.6.3) gives
+the square (\texttt{square\_proj}).
+
+No purity statement and no property of $\varphi$ beyond its defining fields is used.
+\end{document}
