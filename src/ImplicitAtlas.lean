@@ -599,6 +599,13 @@ import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagCont.Basic
 import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagCont.SliceIso
 import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagPoint.Basic
 import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagVanish.Basic
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Off.Basic
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Off.Cover
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Off.Geom
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Off.Glue
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Off.Pieces
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Off.Sheet
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Off.Tools
 import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Slice.Basic
 import ImplicitAtlas.Impl.Full.VA.PartialPurity.Basic
 import ImplicitAtlas.Impl.Full.VA.PartialPurity.Cone

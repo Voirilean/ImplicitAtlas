@@ -1044,6 +1044,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_STALK_DIAG_CONT"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_STALK_DIAG_POINT"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_STALK_DIAG_VANISH"] },
+    { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_STALK_OFF"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_STALK_SLICE"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_COMPACT"] },
