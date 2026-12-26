@@ -725,6 +725,10 @@ import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Homotopy
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Supported
 import ImplicitAtlas.Impl.Full.XP.Completion.PureComparison.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.ConstantModel
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.DerivedQuasiIso
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.RestrictedModel
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalPush.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualInput.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Basic

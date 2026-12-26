@@ -1,0 +1,30 @@
+\section*{XT3\_STEENROD\_LOCAL\_MODELS：局部系统的换底、常系数模型与限制模型}
+
+依据 Pardon, arXiv:1309.2370v6, Appendix A.9（(A.9.6)--(A.9.9)、Def.\ A.9.11）。
+实现目录 \texttt{Impl/Full/XP/Completion/SteenrodAndComparison/LocalModels/}，目标定理
+\texttt{LocalModels.proved}（系数 $\mathbb{Q}$；下列各步对任意交换环成立）。
+
+\subsection*{1. 导出极限保持层级拟同构（(A.9.7)）}
+设 $a\colon F\to G$ 是逆系统间的链映射且每个 $a_i$ 是拟同构，则 $\mathrm{Rlim}\,a$ 是拟同构
+（\texttt{derivedLimitMap\_quasiIso}）。证明直接对乘积全复形取元素。先有层级提升
+（\texttt{lift\_of\_quasiIso}）：拟同构 $f$，闭元 $x$ 与 $f x=dw$，则存在 $v,u$ 使
+$dv=x$、$fv+du=w$。全复形中若 $Dx=0$、$ax=Dw$，按神经次数 $q$ 归纳逐列提升
+（\texttt{total\_lift}）：第 $q+1$ 列只涉及第 $q$ 列与 $q+1$ 列，故不需要有界性、收敛性或指标集
+有向。归纳不变量是 $h(d_{\mathrm{vert}}v_q)=h x_q$ 与 $h(a v_q+d_{\mathrm{vert}}u_q)=h w_q$
+（$h$ 为神经方向的水平微分，$h^2=0$）。由此得到同调的单性与满性。
+
+\subsection*{2. 换底（\texttt{BaseChangeStatement}）}
+公共细化上的屋顶等于限制映射 $\mathrm{Rlim}_A\to\mathrm{Rlim}_A|_{\mathrm{common}}$ 与层级比较
+映射的导出极限之复合。$B$ 侧共尾性使 $B$ 的限制在同调上可逆，唯一比较为
+$\varphi=H(\mathrm{roof})\circ H(\mathrm{res}_B)^{-1}$；$A$ 侧共尾且层级比较为拟同构时，用第 1 节
+得屋顶为拟同构，故 $\varphi$ 为同构。
+
+\subsection*{3. 常系数模型（\texttt{ConstantModelStatement}）}
+常层的典范下降数据中各模型为 $R$、边与细化映射为恒等，故 $\bigoplus_S R\to R[\text{单形}]$，
+$(S,r)\mapsto rS$，与边界算子和细化推前可交换（\texttt{constantModel}）。
+
+\subsection*{4. 限制模型（\texttt{RestrictedModelStatement}）}
+$Z$ 上的系数层取逆像层：开集 $U\subseteq Z$ 上的截面是局部由 $X$ 上截面给出的茎族
+（\texttt{traceSystem}）。其茎与原层的茎同构（\texttt{traceStalk}），因此平凡化图与下降数据直接
+继承。底分割取 \texttt{Pieces.restrict}，每个迹块选一个具有该迹的原块；包含映射的提升在非空块上
+是模型的恒同识别（\texttt{inclusionLift}）。构造不用到 $Z$ 闭。
