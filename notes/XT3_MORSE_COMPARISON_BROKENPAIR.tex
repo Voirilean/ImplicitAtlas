@@ -1,0 +1,25 @@
+% XT3_MORSE_COMPARISON_BROKENPAIR
+\section*{Corner atlas of one-dimensional spaces of broken gradient lines}
+
+Let $T=\mathcal M_n(p,q)$ with $\dim T = \operatorname{ind}p+n-\operatorname{ind}q-1 = 1$
+(Pardon, Prop.~10.5.2; Wehrheim, Thm.~2.3). Lean: \texttt{BrokenPairAtlas.proved}.
+
+\subsection*{Atlas}
+Take as charts all orthant charts $c$ on $T$ with
+$\mathrm{breaks}_c(y)+1=\mathrm{pieces}(y)$ and
+$\mathrm{depth}_c(y)=\mathrm{breaks}_c(y)+\mathrm{faceDepth}(y)$ on the source.
+Compatibility is then automatic, and $T$ is Hausdorff and second countable
+(\texttt{Topo.proved}). It remains to cover every point.
+\begin{itemize}
+\item $n=0$: Morse--Smale gives $\operatorname{ind}p=\operatorname{ind}q+2$ and the index drops
+  along every piece, so a point has one or two pieces (\texttt{Glue.Neigh.pieces\_le}).
+  Interior points are covered by \texttt{Interior.proved}, broken points by the gluing
+  chart \texttt{Glue.proved} (Weber, Thm.~3.9).
+\item $n=1$: \texttt{Product.proved}.
+\item $n\ge 2$: \texttt{Simplex.proved}.
+\end{itemize}
+
+\subsection*{Strata}
+For any atlas with the two identities above the breaking stratum of depth one is the set of
+two-piece concatenations, and the corner stratum of depth one consists of those together with
+the one-piece trajectories lying on a face of the simplex.

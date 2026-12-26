@@ -483,6 +483,7 @@ import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.Basic
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Interior.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Product.Basic
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Product.Proof
+import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Simplex.Curve
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Simplex.Proof
 import ImplicitAtlas.Impl.Full.MC.BrokenPairAtlas.Slice.Local
