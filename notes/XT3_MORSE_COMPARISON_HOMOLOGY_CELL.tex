@@ -1,0 +1,33 @@
+\section*{XT3\_MORSE\_COMPARISON\_HOMOLOGY\_CELL：胞腔同调定理}
+
+设 $K_\bullet$ 是 $\mathbb Z$-模链复形，带有限胞腔滤链
+$0=F_0\subseteq F_1\subseteq\cdots\subseteq F_{\mathrm{top}+1}=K$，
+$H_n(F_{k+1},F_k)$ 在 $n\neq k$ 时为零，$n=k$ 时以 $\mathrm{cell}_k(p)$（$\mathrm{ind}\,p=k$）的类为自由基
+（\texttt{CellFiltration} 的 \texttt{generate} 与 \texttt{independent}）。
+设 $C_n$ 是指标 $n$ 临界点上的自由阿贝尔群，$\partial$ 由带符号刚性轨线数给出，且
+\[ d\,\mathrm{cell}_{n+1}(q)\equiv\sum_{p} n_{q,p}\,\mathrm{cell}_n(p)\pmod{B_n},\qquad
+   B_n=d(F_{n+1})_{n+1}+(F_n)_n . \]
+则 $\partial^2=0$（因此 \texttt{CancellationStatement} 成立），且 $H_n(C,\partial)\cong H_n(K)$。
+论证沿用 Salamon（1990）指标滤链与 Hatcher 定理 2.35 的逐层追图。
+
+\paragraph{引理。}
+\begin{enumerate}
+\item（层内无圈）若 $z\in(F_k)_n$，$dz=0$ 且 $k\le n$，则 $z=db$，$b\in(F_k)_{n+1}$。对 $k$ 归纳。
+\item（圈下推）每个 $n$ 次圈同调于 $(F_{n+1})_n$ 中的圈。
+\item（链下推）若 $dx\in F_{n+1}$，则 $dx=dy$，$y\in(F_{n+2})_{n+1}$。
+\end{enumerate}
+
+\paragraph{$\partial^2=0$。}
+对 $c\in C_{n+2}$，由边界公式 $d\,\mathrm{cell}(c)\equiv\mathrm{cell}(\partial c)\pmod{B_{n+1}}$，两边作用 $d$
+并用 $d^2=0$，得 $d\,\mathrm{cell}(\partial c)\in B_n$；再次使用边界公式得
+$\mathrm{cell}(\partial^2c)\in B_n$。由 \texttt{independent}，$\partial^2c=0$。
+写成矩阵系数即为 \texttt{CancellationStatement}。
+
+\paragraph{同调同构。}
+对 $a\in\ker\partial_n$，$d\,\mathrm{cell}(a)\in B_{n-1}$，写成 $db+w$ 后由引理 1 得 $w=db''$，
+故 $z=\mathrm{cell}(a)-b-b''$ 是 $(F_{n+1})_n$ 中的圈且 $z\equiv\mathrm{cell}(a)\pmod{B_n}$。
+这样的 $z$ 作为 $H_n(K)$ 中的类由 $a$ 唯一确定：$z$ 为边界当且仅当 $a\in\operatorname{im}\partial_{n+1}$。
+充分性用引理 1；必要性用引理 3 取 $y\in(F_{n+2})_{n+1}$，再用 \texttt{generate} 与 \texttt{independent}。
+于是 $a\mapsto[z]$ 给出单射群同态 $H_n(C)\to H_n(K)$；满射由引理 2 与 \texttt{generate} 得到。
+
+Lean 声明：\texttt{ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.CellAlgebra.proved}。
