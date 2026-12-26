@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem*}{定理}
+\begin{document}
+\section*{缩小图册上的相容定向框架（Pardon, arXiv:1309.2370, Lemma 5.2.2 的框架部分）}
+
+\begin{theorem*}
+设 $A$ 是局部可定向的隐式图册，$e$ 是定向系统 $\mathfrak o$ 上的相容框架
+（层同一、等变同一、法向相容三条），$A'$ 是 $A$ 的一个缩小。则 $A'$ 局部可定向，
+且存在 $A'$ 上的相容框架 $e'$，它沿正则部分的开嵌入与 $e$ 一致。
+\end{theorem*}
+Lean：\texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.shrinkFrames}。
+
+\paragraph{构造。}
+缩小不改变标号空间，只缩小足迹与正则部分。对每个 $I$，包含
+$g_I\colon X'^{\mathrm{reg}}_I\to X^{\mathrm{reg}}_I$ 是开嵌入并保持边界
+（\texttt{Shr.g\_openEmbedding}、\texttt{Shr.g\_bd}）。点切除给出局部定向线的同构
+$\kappa_I(y)\colon \mathfrak o'_{I,y}\xrightarrow{\ \sim\ }\mathfrak o_{I,g_I y}$
+（\texttt{Shr.kappa}；边界点处它是边界正则部分上的点切除，
+\texttt{Shr.kappa\_of\_bd}）。定义 $e' = \kappa^{-1}\circ e$（\texttt{Shr.frames}），
+于是 $\kappa_I(y)\,e'_{I,x,y}=e_{I,x,g_I y}$（\texttt{Shr.frames\_apply}），
+这正是结论中的“一致”。
+
+\paragraph{局部可定向与等变性。}
+$g_I$ 与群作用交换，$\kappa$ 随群作用自然（\texttt{Shr.kappa\_action}），
+由此得到 \texttt{Shr.locallyOrientable\_shrink} 与 \texttt{Shr.equivariant\_shrink}。
+
+\paragraph{层条件。}
+给定 $A'$ 正则部分上的紧支相对闭链，取一个使其限制仍被表示的紧邻域，
+用切除把链推到 $A$ 的正则部分（\texttt{Shr.excise\_cycle}、
+\texttt{Shr.pointChain\_pushCycle}、\texttt{Shr.pointBdChain\_pushCycle}），
+再用 $e$ 的层条件，并沿开映射把所得截面拉回（\texttt{Shr.sheaf\_shrink}）。
+
+\paragraph{法向相容。}
+$A'$ 的一个局部乘积图经 $g_J$、$g_I$ 推前得到 $A$ 的局部乘积图
+（\texttt{Shr.pushModel}）。叉积分解对开嵌入自然
+（\texttt{Shr.decomposition\_natural}，内点与边界两种情形），
+而障碍线部分在两个图册上相同，所以 $e$ 的法向相容性经 $\kappa$ 的单射性
+传给 $e'$（\texttt{Shr.normalCompatible\_shrink}）。
+
+\paragraph{范围。}
+只证明框架的存在与缩小不改变局部可定向性；虚基本类在缩小下不变不在本卡内。
+\end{document}

@@ -727,6 +727,10 @@ import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification.
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass.Acyclic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Cone.LongExact.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames.Normal
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames.Sheaf
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Hocolim.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.EnlargementFundamental.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Trivial.Basic
