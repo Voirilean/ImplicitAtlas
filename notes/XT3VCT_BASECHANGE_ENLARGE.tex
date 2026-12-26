@@ -1,0 +1,40 @@
+\section*{XT3VCT\_BASECHANGE\_ENLARGE: base change and sub-atlas enlargement}
+
+Source: J.~Pardon, arXiv:1309.2370v6, end of Definition~4.2.7, together with (4.2.3),
+(4.2.13) and (4.2.14).  Let $R\to T$ be a ring homomorphism, $S$ a sub-index set and
+$b$, $b'$ comparisons (\texttt{VirtualComparison}) for the atlas and for its restriction.
+
+\paragraph{Statement.}
+For every such $b$ there is $b'$ with \texttt{VirtualEnlargementCompatible}.  In fact
+\emph{every} $b'$ is compatible with every $b$ (\texttt{compatible}); existence of $b'$
+is supplied by \texttt{XT3VCT\_BASECHANGE\_PARTIAL} and
+\texttt{XT3VCT\_BASECHANGE\_HOCOLIM}.
+
+\paragraph{Coefficient change and the twisted product.}
+(\texttt{Coeff.lean}.)
+\begin{itemize}
+\item The shuffle product of relative chains commutes with $R\to T$
+(\texttt{relCoeff\_shuffle}): on a pair of singular simplices both sides are the same
+signed sum over lattice paths.
+\item The product of dual orientation lines commutes with $R\to T$
+(\texttt{dual\_adjoin}) for arbitrary coefficient data $o_1,o_2,o_3$.  Choose cycles
+$z_1,z_2$ over $R$ whose classes generate the two orientation lines and whose
+coefficient changes $w_1,w_2$ generate them over $T$.  Then $w_1\times w_2$ is the
+coefficient change of $z_1\times z_2$, so both functionals take the value
+$u[z_1]\,v[z_2]$ on it; bilinearity and the uniqueness of the dual product finish.
+\end{itemize}
+Hence $\mathrm{tc}(\epsilon\, a\times b)=\epsilon\,\mathrm{tc}(a)\times\mathrm{tc}(b)$
+for the pushed forward twisted product with its sign $\epsilon=\pm1$
+(\texttt{tensorCoeff\_rawPair}).
+
+\paragraph{The squares.}
+(\texttt{Basic.lean}.)  A reverse-regraded complex consists of zero and of the chosen
+representatives (\texttt{regrade\_induction}).  On representatives the comparisons are
+given by their formula fields and the exterior product by
+\texttt{productMap\_component}; this proves \texttt{product\_square}.  The relative and
+boundary squares are its two instances (\texttt{rel\_square}, \texttt{edge\_square}).
+The absolute square follows from the cone formulas \texttt{adjoinAbs\_component} and
+\texttt{abs\_formula}.  The two virtual squares follow by induction over the flag
+summands of the homotopy colimit, using \texttt{extendVirtualRel\_flag},
+\texttt{extendVirtualAbs\_flag}, \texttt{virtRel\_formula} and
+\texttt{virtAbs\_formula}.

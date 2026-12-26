@@ -738,6 +738,8 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.CellLike
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Manifold
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Orientation
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Restriction
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Enlarge.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Enlarge.Coeff
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Hocolim.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Partial.Algebra
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Partial.Basic
