@@ -1,0 +1,35 @@
+\section*{XT3\_FA2\_HOFER\_ALG: orientation linear algebra (Pardon C.13.22--24)}
+
+Target: \texttt{FloerConjugationFrameIndependent} and \texttt{FloerComparisonCriteria}
+(items 3 and 6 of \texttt{FloerHoferAnalysis}).  Implementation:
+\texttt{Impl/Full/XP/Completion/FredholmAnalysis/HoferAlgebra/Basic.lean}.
+
+\subsection*{Repair of the statement}
+As first locked, the first item of \texttt{FloerComparisonCriteria} compared
+$\mathtt{orientationTransport}$ on $\mathtt{integralOrientation}\,A$ itself and was false for
+$\dim A\ge2$ (shear of the plane).  It was corrected by the maintenance card
+\texttt{FIX\_EL\_HOFER\_COMPARISON}: the comparison is made on determinant lines.
+
+\subsection*{Frame independence}
+\texttt{Conjugation.orientation} is defined with the chosen frames \texttt{Module.finBasis}.
+The determinant coordinate transport does not depend on the frames
+(\texttt{Stabilization.Core.transport\_frameIndependent}), which gives the claim.
+
+\subsection*{Homotopy invariance}
+Let $f,g\colon A\to B$ be joined by a continuous path $\gamma_t$ of bijections.  The function
+$t\mapsto\det(f^{-1}\gamma_t)$ is continuous and nowhere zero on $[0,1]$ and equals $1$ at
+$t=0$; by the intermediate value theorem $\det(f^{-1}g)>0$
+(\texttt{det\_pos\_of\_path}).  For the pushed frames $g_*a$, $f_*a$ one has
+$\det_{g_*a}(f_*a)=\det(g^{-1}f)$ (\texttt{det\_push\_push}).  Given a second pair
+$f',g'\colon C\to E$ and frames $a$ of $A$, $c$ of $C$, the change of frame formula gives
+\[
+  \mathrm{transport}(g,g')=\frac{\det(f^{-1}g)}{\det(f'^{-1}g')}\,\mathrm{transport}(f,f')
+\]
+on determinant lines.  The factor is positive, and a positive rescaling of a linear
+isomorphism does not change the map it induces on odd, positively homogeneous functions
+(\texttt{orientationTransport\_eq\_of\_pos\_smul}).
+
+\subsection*{Small perturbations}
+Let $h=g^{-1}(f-g)$ with $\lVert h\rVert<1$.  Put $\gamma_t=g\,(1+(1-t)h)$, so $\gamma_0=f$
+and $\gamma_1=g$.  If $x+(1-t)hx=0$ then $\lVert x\rVert\le\lVert h\rVert\,\lVert x\rVert$,
+so $x=0$; in finite dimension injectivity gives bijectivity (\texttt{comparison\_small}).
