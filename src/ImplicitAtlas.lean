@@ -205,7 +205,9 @@ import ImplicitAtlas.Impl.Full.EQ.BorelDress.Basic
 import ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation
 import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic
 import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.Imp
+import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.MemberMaps
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Basic
+import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.DiagonalRegular
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Normalization
 import ImplicitAtlas.Impl.Full.EQ.ManifoldFaces.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic

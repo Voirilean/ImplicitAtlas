@@ -405,11 +405,19 @@ variable (E : FA.EquivariantFlowCategoryDiagram Z P H)
 
 /-- §8.7.4: the additional choices of saturated MF and circle-MF F-modules on
 the pullback to a simplex, with the support and monomorphic boundary data of
-Proposition 8.7.11. This is the geometric choice, not the existence proposition. -/
+Proposition 8.7.11. This is the geometric choice, not the existence proposition.
+
+Not yet pinned: the face and product maps of the F-modules `relative`, `boundary`,
+`obstruction`, the transition maps of `relDiag`, `bdDiag`, `obsDiag`, and `bdNatural` are free
+data.  Do not attempt `FA.boundaryLifting`/`FA.hornLifting` for these cells before they are
+pinned to the maps of §7.3. -/
 structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A ω n where
   Y : MFFModule pullbackDiagram.toFlowCategoryDiagram
   Ycirc : CircleMFFModule pullbackDiagram.toFlowCategoryDiagram
   toOrd : FA.FModule.Hom Ycirc.toFModule Y.toFModule
+  /-- over every `(σ,p,q)` the map `Y^{S¹} → Y` is a morphism of MF-sets (forgetting `S¹`) -/
+  toOrdMem : ∀ t, ∃ ψ : (Ycirc.mf t).M.toFaceIndex.Hom (Y.mf t).toFaceIndex, ψ.Valid ∧
+    ∀ j x, Y.point t (toOrd.app t ((Ycirc.point t).symm ⟨j, x⟩)) = ⟨ψ.toFun j, ψ.cellMap j x⟩
   support : ∀ t, Nonempty (Y.Idx t) ↔ pullbackDiagram.X.Supp t
   supportCircle : ∀ t, Nonempty (Ycirc.Idx t) ↔ pullbackDiagram.X.Supp t
   saturated : ∀ t, (Y.mf t).toFaceIndex.IsSaturated
@@ -667,7 +675,11 @@ def mfCoefficientAt {n : ℕ} (ρ : MFAugmentedResolutionCell E A ω R n)
       (FA.Generators.pullback ρ.toSemiMap.toHom P).action _ q then
     mfCoefficient ρ ⟨m, σ, p, q, h⟩ else 0
 
-/-- §8.7.4: face restrictions of actual new resolution cells. -/
+/-- §8.7.4: face restrictions of actual new resolution cells.
+
+The face, product and transition maps of the F-modules in a cell are not yet pinned (see
+`MFAugmentedResolutionCell`): do not attempt `FA.boundaryLifting`/`FA.hornLifting` for the
+resulting resolution before they are. -/
 structure MFResolutionFaceData where
   face : ∀ {m k} (_ : MFAugmentedResolutionCell E A ω R m)
     (f : Fin (k+1) → Fin (m+1)), StrictMono f → MFAugmentedResolutionCell E A ω R k
@@ -1119,6 +1131,12 @@ structure MFMixedNerveData {Z : FA.SimpBase.{0}} {P : FA.Generators.{0,0} Z.toSe
             (cast (congrArg P.gen (left_base v)) p) (cast (congrArg P.gen (right_base v)) q)
 
 /-- Theorem 8.7.13, pp. 90--94. Both resolutions are the new model of §8.7.4.
+The diagonal spaces over degenerate simplices are assumed regular
+(`FA.DegenerateDiagonalRegular`, the form of Definition 7.7.6 (i)–(ii) used for Floer descent):
+`DegenerateSystemConditions` alone constrains a function `orient` unrelated to `ω`, and allows
+`ω = 0`, for which the degenerate edges cannot act by the identity.  The localized orientation
+`ω0` is only asserted to exist; it is not identified with the restriction of `ω`, since the
+library has no restriction operator for coherent orientations.
 The geometric premises of Definition 7.7.6 are used; the existence and lifting
 properties of the augmented resolutions, their mixed comparison, and the
 descent are conclusions. In particular no identification with §7's *old*
@@ -1142,6 +1160,7 @@ def CircleLocalizationStatement : Prop :=
   (∀ v : Z.cell 0, FA.DegenerateSystemConditions E (FA.degenerateSimplex Z v)
     (FA.degenerateSimplex_vertex Z v) (FA.degenerateSimplex_lastVertex Z v) R (reg v) (orient v)) →
   (∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R) →
+  FA.DegenerateDiagonalRegular E A ω →
   ∀ (C : CircleFlowStructure E A) (B : ClosedFlowPartition C),
     (∀ t, orbitUnits R (C.rotation t) (B.pieces t).pieceOne) →
     ∃ (E0 : FA.EquivariantFlowCategoryDiagram Z.toSemiBase P H)

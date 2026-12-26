@@ -812,11 +812,12 @@ section FModuleOfMFSets
 
 variable {Z : FA.SemiBase} {P : FA.Generators Z}
 
-/-- §8.7.2 (p. 87): an F-module of MF-sets over the flow category diagram `D`.  It is an F-module
-of spaces (so that the laws (i)–(iii) of Definition 7.1.4 hold for the structure maps), whose
-object over `(σ,p,q)` is the disjoint union of the members of an MF-set `Y(σ,p,q)`, in such a way
-that the structure maps (8.7.14)–(8.7.15) send members into members: the image of a member is
-contained in a single member, through a continuous map. -/
+/-- §8.7.2 (p. 87): an F-module of MF-sets over the flow category diagram `D`: Definition 7.1.4
+with values in the category of MF-sets.  It is an F-module of spaces (so that the laws (i)–(iii)
+of Definition 7.1.4 hold for the structure maps), whose object over `(σ,p,q)` is the disjoint
+union of the members of an MF-set `Y(σ,p,q)`, and whose structure maps (8.7.14)–(8.7.15) are
+morphisms of MF-sets (Definition 8.7.3): each member is carried onto a member of `Y(σ,p,q)` by an
+isomorphism of stratified PL spaces, compatibly with the face identifications. -/
 structure MFFModule (D : FA.FlowCategoryDiagram Z P) extends FA.FModule TopCat P where
   /-- the index set of the MF-set `Y(σ,p,q)` -/
   Idx : FA.FlowTriple P → Type
@@ -824,29 +825,44 @@ structure MFFModule (D : FA.FlowCategoryDiagram Z P) extends FA.FModule TopCat P
   mf : (t : FA.FlowTriple P) → MFSet (Idx t)
   /-- the space of the F-module over `t` is the disjoint union of the members of `Y(t)` -/
   point : ∀ t, (obj t : Type) ≃ₜ ((j : Idx t) × (mf t).toFaceIndex.cell j)
-  /-- (8.7.14): the face maps send the member `j` of `Y(σ|[k̂],p,q)` into a single member of
-  `Y(σ,p,q)`, continuously -/
-  faceMem : ∀ (t : FA.FlowTriple P) (k : Fin (t.n + 1)) (h0 : 0 < k.val) (hn : k.val < t.n)
-    (j : Idx (t.omit k h0 hn)), ∃ (j' : Idx t)
-      (g : ContinuousMap ((mf (t.omit k h0 hn)).toFaceIndex.cell j) ((mf t).toFaceIndex.cell j')),
-      ∀ x, point t (toFModuleData.face t k h0 hn ((point (t.omit k h0 hn)).symm ⟨j, x⟩)) =
-        ⟨j', g x⟩
-  /-- (8.7.15): the product maps send the members `(j, j')` into a single member, continuously -/
+  /-- (8.7.14): the face map is induced by a morphism of MF-sets `Y(σ|[k̂],p,q) → Y(σ,p,q)` -/
+  faceMem : ∀ (t : FA.FlowTriple P) (k : Fin (t.n + 1)) (h0 : 0 < k.val) (hn : k.val < t.n),
+    ∃ φ : (mf (t.omit k h0 hn)).toFaceIndex.Hom (mf t).toFaceIndex, φ.Valid ∧
+      ∀ j x, point t (toFModuleData.face t k h0 hn ((point (t.omit k h0 hn)).symm ⟨j, x⟩)) =
+        ⟨φ.toFun j, φ.cellMap j x⟩
+  /-- (8.7.15): the product map is induced by a morphism of MF-sets
+  `Y(σ|[0…k],p,q) × Y(σ|[k…n],q,r) → Y(σ,p,r)` -/
   prodMem : ∀ (t : FA.FlowTriple P) (k : Fin (t.n + 1)) (q : P.gen (Z.vertexAt t.σ k))
-    (hl : 0 < k.val ∨ P.action _ t.p < P.action _ q) (hr : k.val < t.n ∨ P.action _ q < P.action _ t.q)
-    (p : Idx (t.left k q hl) × Idx (t.right k q hr)), ∃ (j'' : Idx t)
-      (g : ContinuousMap (((mf (t.left k q hl)).toFaceIndex.cell p.1) ×
-        (mf (t.right k q hr)).toFaceIndex.cell p.2) ((mf t).toFaceIndex.cell j'')),
-      ∀ x y, point t (prod t k q hl hr ((ImplicitAtlas.Full.FA.TopCat.tensorHomeo
+    (hl : 0 < k.val ∨ P.action _ t.p < P.action _ q) (hr : k.val < t.n ∨ P.action _ q < P.action _ t.q),
+    ∃ φ : ((mf (t.left k q hl)).toFaceIndex.prod (mf (t.right k q hr)).toFaceIndex).Hom
+        (mf t).toFaceIndex, φ.Valid ∧
+      ∀ i j x y, point t (prod t k q hl hr ((ImplicitAtlas.Full.FA.TopCat.tensorHomeo
           (obj (t.left k q hl)) (obj (t.right k q hr))).symm
-          ⟨(point (t.left k q hl)).symm ⟨p.1, x⟩, (point (t.right k q hr)).symm ⟨p.2, y⟩⟩)) =
-        ⟨j'', g (x, y)⟩
+          ⟨(point (t.left k q hl)).symm ⟨i, x⟩, (point (t.right k q hr)).symm ⟨j, y⟩⟩)) =
+        ⟨φ.toFun (i, j), φ.cellMap (i, j) (x, y)⟩
+
+/-- A morphism of `S¹`-MF-sets `Y → Y'` (Definition 8.7.8) covered by a map `b` of the total
+spaces of their principal bundles: a morphism `φ` of the underlying MF-sets, `b` equivariant (so
+that it covers a map `bB` of the classifying spaces), the diagrams (8.7.6) commute, `φ` is
+equivariant on the members, and the members `N_i` are carried isomorphically. -/
+def IsCircleMFMorphism {I I' : Type} (Y : CircleMFSet I) (Y' : CircleMFSet I')
+    (φ : Y.M.toFaceIndex.Hom Y'.M.toFaceIndex) (b : C(Y.P.E, Y'.P.E)) : Prop :=
+  φ.Valid ∧
+  (∀ r e, b (Y.P.rot.act r e) = Y'.P.rot.act r (b e)) ∧
+  (∃ bB : C(Y.P.B, Y'.P.B), ∀ e, Y'.P.proj (b e) = bB (Y.P.proj e)) ∧
+  (∀ i x, Y'.S.c (φ.toFun i) (φ.cellMap i x) = b (Y.S.c i x)) ∧
+  (∀ i r x, φ.cellMap i ((Y.S.rotM i).act r x) =
+    (Y'.S.rotM (φ.toFun i)).act r (φ.cellMap i x)) ∧
+  ∀ i, ∃ ν : (Y.S.Nobj i).space ≃ (Y'.S.Nobj (φ.toFun i)).space,
+    IsCellsIso (Y.S.Nobj i) (Y'.S.Nobj (φ.toFun i)) ν
+      ((Y.S.σ i).symm.trans ((φ.stratMap i).trans (Y'.S.σ (φ.toFun i)))) ∧
+    ∀ x, Y'.S.q (φ.toFun i) (φ.cellMap i x) = ν (Y.S.q i x)
 
 /-- §8.7.2 (p. 87): the `S¹`-version.  An F-module of `S¹`-MF-sets: an F-module of spaces that are
-disjoint unions of the members of `S¹`-MF-sets `Y^{S¹}(σ,p,q)`, the structure maps sending
-members into members, together with the F-module of the total spaces `(ES¹)_{Y^{S¹}(σ,p,q)}`
-of the bundles (a principal `S¹`-bundle over each member), whose object over `t` is identified
-with the total space over `Y^{S¹}(t)`. -/
+disjoint unions of the members of `S¹`-MF-sets `Y^{S¹}(σ,p,q)`, together with the F-module of the
+total spaces `(ES¹)_{Y^{S¹}(σ,p,q)}` of the bundles (a principal `S¹`-bundle over each member),
+whose object over `t` is identified with the total space over `Y^{S¹}(t)`; the structure maps
+(8.7.14)–(8.7.15) are morphisms of `S¹`-MF-sets (Definition 8.7.8). -/
 structure CircleMFFModule (D : FA.FlowCategoryDiagram Z P) extends FA.FModule TopCat P where
   /-- the index set of the `S¹`-MF-set `Y^{S¹}(σ,p,q)` -/
   Idx : FA.FlowTriple P → Type
@@ -854,30 +870,48 @@ structure CircleMFFModule (D : FA.FlowCategoryDiagram Z P) extends FA.FModule To
   mf : (t : FA.FlowTriple P) → CircleMFSet (Idx t)
   /-- the space over `t` is the disjoint union of the members of `Y^{S¹}(t)` -/
   point : ∀ t, (obj t : Type) ≃ₜ ((j : Idx t) × (mf t).M.toFaceIndex.cell j)
-  /-- (8.7.14): the face maps send members into members, continuously -/
-  faceMem : ∀ (t : FA.FlowTriple P) (k : Fin (t.n + 1)) (h0 : 0 < k.val) (hn : k.val < t.n)
-    (j : Idx (t.omit k h0 hn)), ∃ (j' : Idx t)
-      (g : ContinuousMap ((mf (t.omit k h0 hn)).M.toFaceIndex.cell j)
-        ((mf t).M.toFaceIndex.cell j')),
-      ∀ x, point t (toFModuleData.face t k h0 hn ((point (t.omit k h0 hn)).symm ⟨j, x⟩)) =
-        ⟨j', g x⟩
-  /-- (8.7.15): the product maps send members into members, continuously -/
-  prodMem : ∀ (t : FA.FlowTriple P) (k : Fin (t.n + 1)) (q : P.gen (Z.vertexAt t.σ k))
-    (hl : 0 < k.val ∨ P.action _ t.p < P.action _ q) (hr : k.val < t.n ∨ P.action _ q < P.action _ t.q)
-    (p : Idx (t.left k q hl) × Idx (t.right k q hr)), ∃ (j'' : Idx t)
-      (g : ContinuousMap (((mf (t.left k q hl)).M.toFaceIndex.cell p.1) ×
-        (mf (t.right k q hr)).M.toFaceIndex.cell p.2) ((mf t).M.toFaceIndex.cell j'')),
-      ∀ x y, point t (prod t k q hl hr ((ImplicitAtlas.Full.FA.TopCat.tensorHomeo
-          (obj (t.left k q hl)) (obj (t.right k q hr))).symm
-          ⟨(point (t.left k q hl)).symm ⟨p.1, x⟩, (point (t.right k q hr)).symm ⟨p.2, y⟩⟩)) =
-        ⟨j'', g (x, y)⟩
   /-- the F-module of the total spaces `(ES¹)_{Y^{S¹}(σ,p,q)}` of the bundles -/
   bundle : FA.FModule TopCat P
   /-- over `t`, the total space is the one over `Y^{S¹}(t)` -/
   bundlePoint : ∀ t, (bundle.obj t : Type) ≃ₜ (mf t).P.E
+  /-- (8.7.14): the face maps (on members and on total spaces) form a morphism of `S¹`-MF-sets -/
+  faceMem : ∀ (t : FA.FlowTriple P) (k : Fin (t.n + 1)) (h0 : 0 < k.val) (hn : k.val < t.n),
+    ∃ (φ : (mf (t.omit k h0 hn)).M.toFaceIndex.Hom (mf t).M.toFaceIndex)
+      (b : C((mf (t.omit k h0 hn)).P.E, (mf t).P.E)),
+      IsCircleMFMorphism (mf (t.omit k h0 hn)) (mf t) φ b ∧
+      (∀ j x, point t (toFModuleData.face t k h0 hn ((point (t.omit k h0 hn)).symm ⟨j, x⟩)) =
+        ⟨φ.toFun j, φ.cellMap j x⟩) ∧
+      ∀ e, bundlePoint t (bundle.toFModuleData.face t k h0 hn
+        ((bundlePoint (t.omit k h0 hn)).symm e)) = b e
+  /-- (8.7.15): the product maps form a morphism of `S¹`-MF-sets from the product, whose members
+  `M_i × M'_j` and total space `E × E'` carry the diagonal action.  The members `N_{ij}` of the
+  product are the quotients, so their isomorphisms are determined by the data on `M`. -/
+  prodMem : ∀ (t : FA.FlowTriple P) (k : Fin (t.n + 1)) (q : P.gen (Z.vertexAt t.σ k))
+    (hl : 0 < k.val ∨ P.action _ t.p < P.action _ q) (hr : k.val < t.n ∨ P.action _ q < P.action _ t.q),
+    ∃ (φ : ((mf (t.left k q hl)).M.toFaceIndex.prod (mf (t.right k q hr)).M.toFaceIndex).Hom
+        (mf t).M.toFaceIndex)
+      (b : C((mf (t.left k q hl)).P.E × (mf (t.right k q hr)).P.E, (mf t).P.E)),
+      φ.Valid ∧
+      (∀ r e e', b ((mf (t.left k q hl)).P.rot.act r e, (mf (t.right k q hr)).P.rot.act r e') =
+        (mf t).P.rot.act r (b (e, e'))) ∧
+      (∀ i j x y, (mf t).S.c (φ.toFun (i, j)) (φ.cellMap (i, j) (x, y)) =
+        b ((mf (t.left k q hl)).S.c i x, (mf (t.right k q hr)).S.c j y)) ∧
+      (∀ i j r x y, φ.cellMap (i, j) (((mf (t.left k q hl)).S.rotM i).act r x,
+          ((mf (t.right k q hr)).S.rotM j).act r y) =
+        ((mf t).S.rotM (φ.toFun (i, j))).act r (φ.cellMap (i, j) (x, y))) ∧
+      (∀ i j x y, point t (prod t k q hl hr ((ImplicitAtlas.Full.FA.TopCat.tensorHomeo
+          (obj (t.left k q hl)) (obj (t.right k q hr))).symm
+          ⟨(point (t.left k q hl)).symm ⟨i, x⟩, (point (t.right k q hr)).symm ⟨j, y⟩⟩)) =
+        ⟨φ.toFun (i, j), φ.cellMap (i, j) (x, y)⟩) ∧
+      ∀ e e', bundlePoint t (bundle.toFModuleData.prod t k q hl hr
+        ((ImplicitAtlas.Full.FA.TopCat.tensorHomeo
+          (bundle.obj (t.left k q hl)) (bundle.obj (t.right k q hr))).symm
+          ⟨(bundlePoint (t.left k q hl)).symm e, (bundlePoint (t.right k q hr)).symm e'⟩)) =
+        b (e, e')
 
 /-- Proposition 8.7.11 (p. 87).  The saturated system of generators exists: there is an F-module
-of MF-sets `Y` and an `S¹`-version `Y^{S¹}` with a map `Y^{S¹} → Y` of F-modules, such that
+of MF-sets `Y` and an `S¹`-version `Y^{S¹}` with a map `Y^{S¹} → Y` of F-modules which over every
+`(σ,p,q)` is a morphism of MF-sets (forgetting `S¹`), such that
 (7.1.5)–(7.1.7) the supports of `Y`, of `Y^{S¹}` and of `X` agree, the MF-sets are saturated,
 and the boundary maps (8.7.16)–(8.7.17) are injective, jointly on `Y^{S¹}` and on the bundle
 total spaces (`principalMono`).  This is the existence statement for a *saturated system*; it is
@@ -887,6 +921,9 @@ def Proposition8711 (D : FA.FlowCategoryDiagram Z P) : Prop :=
     -- (7.1.5)–(7.1.7): supp Y = supp Y^{S¹} = supp X
     (∀ t, Nonempty (Y.Idx t) ↔ D.X.Supp t) ∧
     (∀ t, Nonempty (Ycirc.Idx t) ↔ D.X.Supp t) ∧
+    -- `Y^{S¹} → Y` consists of morphisms of MF-sets
+    (∀ t, ∃ ψ : (Ycirc.mf t).M.toFaceIndex.Hom (Y.mf t).toFaceIndex, ψ.Valid ∧
+      ∀ j x, Y.point t (φ.app t ((Ycirc.point t).symm ⟨j, x⟩)) = ⟨ψ.toFun j, ψ.cellMap j x⟩) ∧
     -- saturation of the MF-sets
     (∀ t, (Y.mf t).toFaceIndex.IsSaturated) ∧ (∀ t, (Ycirc.mf t).IsSaturated) ∧
     -- (8.7.16)

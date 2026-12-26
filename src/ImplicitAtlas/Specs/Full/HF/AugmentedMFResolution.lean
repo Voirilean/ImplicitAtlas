@@ -46,10 +46,15 @@ coefficients read out of the resolution (`EQ.IsMFResolutionDiagram`).
 
 This is the *existence proposition* of the new model, over `ℚ` and the graded Novikov ring of
 `Γ`; the geometric existence of the cells (Proposition 8.7.11) is part of the existential
-claim and is not discharged here. -/
+claim and is not discharged here.
+
+`Γ` must carry the grading and action of the generators and `G` must be the Novikov grading
+(Definition 7.7.3): for an unrelated `Γ` or `G` there need not be any Novikov carrier. -/
 def HF08MFResolutionStatement (E : FA.EquivariantFlowCategoryDiagram Z P H)
     (A : FA.EquivariantCornerAtlas E) (orient : FA.CornerAtlas.EquivariantCoherentOrientation E A)
     (Γ : FA.GradedActionGroup H) (G : FA.GradedRingStr (FA.NovikovRing ℚ Γ)) : Prop :=
+  (Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) →
+  (∀ k (x : FA.NovikovRing ℚ Γ), x ∈ G.piece k ↔ x.val ∈ FA.novikovPiece ℚ Γ.gr Γ.a k) →
   ∃ (F : EQ.MFResolutionFaceData (E := E) (A := A) («ω» := orient) (R := ℚ))
     (π : FA.SemiMap (EQ.mfResolutionSemiBase F) Z)
     (Ht : FA.DgNerveDiagram.{0,1,0} (EQ.mfResolutionSemiBase F) (FA.NovikovRing ℚ Γ) G)
@@ -137,6 +142,13 @@ def HF08MFMatrixReadoutStatement (E : FA.EquivariantFlowCategoryDiagram Z P H)
                 (cast (congrArg P.gen (F.base_face ρ (fun _ => Fin.last n) (FA.strictMono_fin_one _)
                   (FA.topStdSimplex 0))) q)
 
+end MF
+
+section MFDescent
+
+variable {Z : FA.SimpBase.{0}} {P : FA.Generators.{0,0} Z.toSemiBase}
+  {H : Type} [Group H]
+
 /-- **Descent and invariance for the new model** (§8.7.4 with §7.7: Definition 7.7.3,
 Definition 7.7.6, Lemma 7.7.5; cf. Remark 8.7.12): for *every* new-model resolution
 `(F, π, Ht, e)` as in `HF08MFResolutionStatement`, the construction of §7 applies as written
@@ -144,36 +156,41 @@ and the descended homotopy-category diagram `H(Z)_{A,ω} : H0Diagram Z S G` over
 Novikov ring exists and is unique up to unique isomorphism in `H⁰(Ch_S)` — this uniqueness is
 the invariance of the construction under the choice of resolution data.  The statement is made
 directly on the MF resolution (not through the old model of §7.5).
-Hypotheses kept as assumptions (never asserted here): the geometric degenerate-system
-regularity/orientation data of Definition 7.7.6 at every vertex of `Z` (given through
-`FA.degenerateFlowSpace` and `FA.DegenerateSystemConditions`), the compatibility of the graded
+Hypotheses kept as assumptions (never asserted here): `Z` is a simplicial set; at every vertex
+there are regularity and orientation data satisfying `FA.DegenerateSystemConditions` on the
+completely degenerate system; the diagonal spaces over degenerate simplices are regular
+(`FA.DegenerateDiagonalRegular`: this ties the data to the atlas `A` and to `orient`), the
+compatibility of the graded
 action group with the grading and action of the diagram, the simplicial projection, the nerve
 diagram relation, and the trivial Kan fibration (`FA.boundaryLifting`, `FA.hornLifting`) which
 Proposition 8.7.11 provides for the resolution of §8.7.4. -/
-def HF08MFDescentStatement (E : FA.EquivariantFlowCategoryDiagram Z P H)
+def HF08MFDescentStatement (E : FA.EquivariantFlowCategoryDiagram Z.toSemiBase P H)
     (A : FA.EquivariantCornerAtlas E) (orient : FA.CornerAtlas.EquivariantCoherentOrientation E A)
     (Γ : FA.GradedActionGroup H) (G : FA.GradedRingStr (FA.NovikovRing ℚ Γ)) : Prop :=
   ∀ (F : EQ.MFResolutionFaceData (E := E) (A := A) («ω» := orient) (R := ℚ))
-    (π : FA.SemiMap (EQ.mfResolutionSemiBase F) Z)
+    (π : FA.SemiMap (EQ.mfResolutionSemiBase F) Z.toSemiBase)
     (Ht : FA.DgNerveDiagram.{0,1,0} (EQ.mfResolutionSemiBase F) (FA.NovikovRing ℚ Γ) G)
     (e : ∀ v : (EQ.mfResolutionSemiBase F).cell 0,
       (Ht.obj v).carrier ≃ FA.novikovSubmodule ℚ
         (P.grade (v.toSemiMap.app 0 (FA.topStdSimplex 0)))
         (P.action (v.toSemiMap.app 0 (FA.topStdSimplex 0)))),
-    (∀ (v : Z.cell 0) (d : ∀ i : ℕ, Z.cell i) (hv : ∀ i, Z.vertex (d i) = v)
-        (hv' : ∀ i, Z.lastVertex (d i) = v)
-        (reg : ∀ p : P.gen v, Set (FA.degenerateFlowSpace E d hv hv' 1 p p))
-        (regOr : ∀ p : P.gen v, FA.degenerateFlowSpace E d hv hv' 1 p p → ℚ),
-        FA.DegenerateSystemConditions E d hv hv' ℚ reg regOr) →
+    (∀ v : Z.cell 0,
+      ∃ (reg : ∀ p : P.gen v, Set (FA.degenerateFlowSpace E (FA.degenerateSimplex Z v)
+            (FA.degenerateSimplex_vertex Z v) (FA.degenerateSimplex_lastVertex Z v) 1 p p))
+        (regOr : ∀ p : P.gen v, FA.degenerateFlowSpace E (FA.degenerateSimplex Z v)
+            (FA.degenerateSimplex_vertex Z v) (FA.degenerateSimplex_lastVertex Z v) 1 p p → ℚ),
+        FA.DegenerateSystemConditions E (FA.degenerateSimplex Z v)
+          (FA.degenerateSimplex_vertex Z v) (FA.degenerateSimplex_lastVertex Z v) ℚ reg regOr) →
+    FA.DegenerateDiagonalRegular E A orient →
     (Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) →
     (∀ {n : ℕ} (ρ : (EQ.mfResolutionSemiBase F).cell n),
       π.app n ρ = ρ.toSemiMap.app n (FA.topStdSimplex n)) →
     EQ.IsMFResolutionDiagram Ht e →
     FA.boundaryLifting π →
     FA.hornLifting π →
-    (∃ (Hdiag : FA.H0Diagram.{0, 0, 0} Z (FA.NovikovRing ℚ Γ) G),
+    (∃ (Hdiag : FA.H0Diagram.{0, 0, 0} Z.toSemiBase (FA.NovikovRing ℚ Γ) G),
         Nonempty (FA.DescentComparison π Ht Hdiag)) ∧
-    (∀ (H₁ H₂ : FA.H0Diagram.{0, 0, 0} Z (FA.NovikovRing ℚ Γ) G)
+    (∀ (H₁ H₂ : FA.H0Diagram.{0, 0, 0} Z.toSemiBase (FA.NovikovRing ℚ Γ) G)
         (c₁ : FA.DescentComparison π Ht H₁) (c₂ : FA.DescentComparison π Ht H₂),
       ∃ φ : FA.H0DiagramIso H₁ H₂,
         (∀ v : (EQ.mfResolutionSemiBase F).cell 0,
@@ -187,7 +204,7 @@ def HF08MFDescentStatement (E : FA.EquivariantFlowCategoryDiagram Z P H)
               (c₂.vertexIso v).toFun) →
           FA.H0DiagramIso.Equiv φ ψ))
 
-end MF
+end MFDescent
 
 end ImplicitAtlas.Full.HF
 end

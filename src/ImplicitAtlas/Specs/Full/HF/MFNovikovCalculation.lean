@@ -74,7 +74,7 @@ namespace HF08MFModel
 variable {Γ G} (V : HF08MFModel Γ G D A o)
 
 include V in
-theorem resolution : HF08MFResolutionStatement D A o Γ G :=
+theorem resolution : HF08MFResolutionStatement D A o Γ G := fun _ _ =>
   ⟨V.F, V.π, V.Ht, V.carrier, V.projection, V.boundary, V.horn,
     V.carrier_actual, V.matrix⟩
 

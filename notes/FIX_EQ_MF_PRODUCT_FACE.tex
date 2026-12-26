@@ -1,0 +1,85 @@
+\documentclass{article}
+\usepackage{ctex,amsmath,amssymb}
+\title{FIX\_EQ\_MF\_PRODUCT\_FACE：MF 结构映射与三处陈述前提}
+\date{}
+\begin{document}
+\maketitle
+文献：J.~Pardon, arXiv:1309.2370v6（下称 [P]），\S7.7、\S8.7。
+
+\section{范围}
+本卡做了卡面的【1】【5】【6】【7】。\textbf{【2】【3】【4】未做}，按协调会话决定另开维护卡，义务不取消。
+
+原因：单元里的 \texttt{relative}、\texttt{boundary}、\texttt{obstruction} 不是流空间上的增广 MF 链，
+而是「原子图上的虚拟上链沿分层集合的同伦余极限」。现有的 \texttt{relTermIso}、\texttt{bdTermIso}、
+\texttt{obsTermIso} 只钉住了各项\emph{对象}。因此除积、面映射外，外层图 \texttt{relDiag}、
+\texttt{bdDiag}、\texttt{obsDiag} 的\textbf{过渡映射}和 \texttt{bdNatural} 也是自由数据（卡面漏列）。
+钉住积、面需要先有一整套 MF 版的 [P, \S7.3]（图册搬运、乘障碍圈的扩张、外积、过渡映射），
+\texttt{augmentedPush} 与 \texttt{mfProd} 单独表达不了。在此之前不要证明这些单元的
+\texttt{boundaryLifting}、\texttt{hornLifting}（两处 docstring 已写明）。
+卡面验收 (b)(d) 是针对钉住后的映射的，随【3】一起延后。
+
+\section{卡面【1】原文有误}
+卡面要求「面映射把成员同构到某成员的\emph{余维一面}上」。这与原文不符。
+[P, Def.~8.7.3] 的 MF 集态射由保持分层与维数的同构 $(M_i,S_i)\to(M_{f(i)},S_{f(i)})$ 覆盖；
+[P, \S8.7.2] 把 MF 集范畴代入 Def.~7.1.4，(8.7.14)(8.7.15) 就是这种态射，即\emph{成员到成员}。
+余维一面的出现是在链的微分里，不在结构映射里。协调会话已确认按此修改。
+
+\section{【1】的改动}
+\begin{itemize}
+\item \texttt{MFFModule.faceMem/prodMem}：改为存在合法态射（\texttt{FaceIndex.Hom.Valid}）
+$Y(\sigma|\hat k)\to Y(\sigma)$、$Y(\cdot)\times Y(\cdot)\to Y(\sigma)$（源为 \texttt{FaceIndex.prod}），
+且经 \texttt{point} 后的空间映射等于 $(\mathrm{toFun},\mathrm{cellMap})$。成员非空，故态射由空间映射唯一决定。
+\item \texttt{CircleMFFModule}：两个 $S^1$--MF 集的丛可以不同，库里的 \texttt{CircleHom} 只处理同一个丛。
+新增 \texttt{IsCircleMFMorphism}：合法的 MF 态射，加上总空间的等变映射 $b$（覆盖底空间映射），
+与图 (8.7.6) 交换，成员上等变，$N_i$ 之间为分层 PL 同构。积情形在对角作用下写同样的条件；
+积的 $N_{ij}$ 是商空间，其同构由 $M$ 上的数据决定，不另列。$b$ 由 \texttt{bundle} 的结构映射给出。
+[P, Def.~8.7.8] 未要求 $b$ 是 PL 的，这里也不要求。
+\item \texttt{Proposition8711} 与单元字段 \texttt{toOrdMem}：$Y^{S^1}\to Y$ 在每个 $(\sigma,p,q)$ 上是
+（遗忘 $S^1$ 后的）MF 集态射。
+\item (8.7.16)(8.7.17) 的单射性陈述不改：结构映射是成员同构后，总空间上的单射等价于指标与成员上的单射。
+\item 回归引理 \texttt{MFFModule.face\_injective\_on\_member}、\texttt{face\_image\_is\_member}：
+面映射把每个成员双射到一整个成员上，成员上的常值映射不再被接受。
+\end{itemize}
+
+\subsection*{加强后的 Prop.~8.7.11 仍是原命题（手证）}
+按 $\preceq_X$ 归纳 $(\sigma,p,q)$。设真下层已构造，结构映射都是态射且 (8.7.16)(8.7.17) 单射。
+对 $\partial S_X(\sigma,p,q)$ 的下闭子集归纳：余极限是沿单射态射的推出，指标集取推出、成员沿同构粘合，
+所以在 MF 集范畴内存在，且总空间即空间范畴的余极限（[P, Lemma 7.4.3--4] 的论证）。
+$S^1$ 情形：先取饱和 $S^1$--MF 集 $Y^{S^1}(\sigma,p,q)$ 含 $\operatorname{colim}_sY^{S^1}(s)$；
+再取饱和 MF 集 $Y(\sigma,p,q)$ 含推出
+$\operatorname{colim}_sY(s)\sqcup_{\operatorname{colim}_sY^{S^1}(s)}Y^{S^1}(\sigma,p,q)$（[P, \S8.7.1]）。
+含入都是态射，复合即得面、积映射与 $Y^{S^1}\to Y$；F-模律由余极限的相容性得出；单射性显然。
+不在 $\operatorname{supp}X$ 时取空集。
+
+\section{【5】\texttt{CircleLocalizationStatement}}
+原前提 \texttt{DegenerateSystemConditions} 只约束一个与 $\omega$ 无关的函数 \texttt{orient}。
+取 $Z$ 为单点、一个生成元、$X(\sigma_n,p,p)=[0,1]^{n-1}$、$\omega=0$，则退化边的对角系数为 $0$，
+与结论中退化边恒等、平凡 Kan 纤维化和下降比较合起来推出顶点复形可缩，矛盾。
+改法：加前提 \texttt{FA.DegenerateDiagonalRegular E A $\omega$}。
+\begin{itemize}
+\item 反例被排除：\texttt{omega\_ne\_zero\_of\_diagonalRegular}（Lean）说明在此前提下 $\omega$
+在退化边的对角空间上处处非零。
+\item 前提可满足：同样的立方体数据，取空障碍的图册（图即立方体本身，处处正则），
+$\omega$ 取区间定向的乘积（相干生成元）。此时非对角条件空真；退化边上的对角空间是单点、正则，
+$\omega$ 生成纤维。它与原反例只差 $\omega$。
+\item 系数为 $1$：正则点的计数给出 $c=\pm1$，退化 2--单形上的 $A_\infty$ 关系给出 $c^2=c$，故 $c=1$。
+\end{itemize}
+\textbf{缺口}：结论里的 $\omega_0$ 仍是任意存在量，未等同于 $\omega$ 在 $X_0$ 上的限制（弱于论文）。
+库里没有相干定向沿开限制的运算（需要原子图定向层的典范等同），定义量大，本卡不做。
+
+\section{【6】\texttt{HF08MFDescentStatement}}
+原前提对一切 \texttt{reg}、\texttt{regOr} 全称量化，只要有退化系和生成元就为假（取 \texttt{regOr}$=0$，
+会话 37b2885a 已用 Lean 验证），整个陈述空真。改法：$Z$ 取单纯集（退化系由
+\texttt{degenerateSimplex} 给出），前提改为「每个顶点\emph{存在} \texttt{reg}、\texttt{regOr} 满足
+\texttt{DegenerateSystemConditions}」并加 \texttt{DegenerateDiagonalRegular}。
+前提不空：\texttt{degenerateSystemConditions\_of\_diagonalRegular}（Lean）由对角正则直接给出这组数据
+（所以存在性一条是冗余的，按卡面保留）。结论未改。
+
+\section{【7】\texttt{HF08MFResolutionStatement}}
+原陈述中 $\Gamma$ 与 $G$ 任意。取一个生成元、$E.\mathrm{gen}.a=0$、$\Gamma.a(t)=-1$，
+则 $c=\sum t^{-n}$ 是 $1-t^{-1}$ 的逆，而 \texttt{novikovAct} $c\,\delta$ 的 finsum 为 $0$，
+不存在 Novikov 载体。改法：加前提 $\Gamma.gr=E.\mathrm{gen}.gr$、$\Gamma.a=E.\mathrm{gen}.a$
+（即上例被排除），以及 $G$ 为 Novikov 分次（[P, Def.~7.7.3]），与
+\texttt{CircleLocalizationStatement} 的写法一致。同步了 \texttt{HF08MFModel.resolution}、
+Impl 中三个投影引理和 \texttt{Targets/HF08-C}、\texttt{HF08-C2} 的解包签名。
+\end{document}

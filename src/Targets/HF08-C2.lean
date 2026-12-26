@@ -11,7 +11,9 @@ variable {Z : FA.SemiBase.{0}} {P : FA.Generators.{0,0} Z}
   (A : FA.EquivariantCornerAtlas E)
   (orient : FA.CornerAtlas.EquivariantCoherentOrientation E A)
   (Γ : FA.GradedActionGroup H) (G : FA.GradedRingStr (FA.NovikovRing ℚ Γ))
-example (h : HF08MFResolutionStatement E A orient Γ G) : ∃ (F : EQ.MFResolutionFaceData (E := E) (A := A) («ω» := orient) (R := ℚ))
+example (h : HF08MFResolutionStatement E A orient Γ G)
+    (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a)
+    (hG : ∀ k (x : FA.NovikovRing ℚ Γ), x ∈ G.piece k ↔ x.val ∈ FA.novikovPiece ℚ Γ.gr Γ.a k) : ∃ (F : EQ.MFResolutionFaceData (E := E) (A := A) («ω» := orient) (R := ℚ))
     (π : FA.SemiMap (EQ.mfResolutionSemiBase F) Z)
     (Ht : FA.DgNerveDiagram.{0,1,0} (EQ.mfResolutionSemiBase F) (FA.NovikovRing ℚ Γ) G)
     (e : ∀ v : (EQ.mfResolutionSemiBase F).cell 0,
@@ -22,7 +24,7 @@ example (h : HF08MFResolutionStatement E A orient Γ G) : ∃ (F : EQ.MFResoluti
       π.app n ρ = ρ.toSemiMap.app n (FA.topStdSimplex n)) ∧
     FA.boundaryLifting π ∧ FA.hornLifting π ∧
     (∀ v, EQ.IsMFNovikovCarrier E (v.toSemiMap.app 0 (FA.topStdSimplex 0)) (Ht.obj v) (e v)) ∧
-    EQ.IsMFResolutionDiagram Ht e := h
+    EQ.IsMFResolutionDiagram Ht e := h hΓ hG
 end MF
 
 end ImplicitAtlas.Full.HF
