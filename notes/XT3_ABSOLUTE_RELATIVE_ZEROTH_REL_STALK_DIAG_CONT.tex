@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\title{XT3\_ABSOLUTE\_RELATIVE\_ZEROTH\_REL\_STALK\_DIAG\_CONT}
+\begin{document}
+\maketitle
+
+\section*{陈述}
+设 $\theta_x\colon H^0 C^\bullet_{\mathrm{vir}}(X\,\mathrm{rel}\,\partial)_{I,I}(\{x\})\cong
+o_{X\,\mathrm{rel}\,\partial,x}$ 是在每一点满足切片公式（Pardon, arXiv:1309.2370v6,
+Lemma 4.3.2, (4.3.14)）的一族同构。则对任意紧集 $K$ 与类 $s$，每个 $x_0\in K$ 有开邻域 $V$
+及 $V$ 上在边界和支集外消失的定向层截面 $a$，使 $\theta_y(s|_y)=a_y$ 对所有 $y\in K\cap V$
+成立。
+
+\section*{证明}
+\paragraph{支集外与边界点。} 此时点上的 $H^0$ 为零（兄弟卡 DIAG\_VANISH）。由纯性
+(Lemma 4.3.1) 中的紧连续性，$s$ 延拓到 $K$ 的紧邻域上的类 $b$，且 $b$ 在 $x_0$ 的某紧邻域
+上为零，故可取 $a=0$。
+
+\paragraph{内部正则点。}
+\begin{enumerate}
+\item 切片映射 $X_I^{\mathrm{reg}}\times E_{A\setminus I}\to X_{I,I,A}$ 在任意紧集上诱导
+$\Gamma_A$ 不变扭链的拟同构（与单点情形同一论证：支集闭且在径向同伦下稳定）。取
+$N=K\cap B_0$（$B_0$ 为 $x_0$ 的紧邻域），得 $s|_N$ 的切片代表 $c_N$。
+\item 记 $\kappa(w,v)=\mathrm{ev}_{w\times v}(c_N)$。链级限制与求值自然，故对 $y\in N$
+及其足点 $y'$，$\kappa(w,v)$ 在 $(y',0)$ 的局部类等于
+$\eta_y(w)\times v$，其中 $\eta_y=e_I(y,y')(\theta_y(s|_y))$。
+\item 设 $a_1$ 是定向层截面，在 $x_0$ 的芽等于 $\theta_{x_0}(s|_{x_0})$。层条件
+(Def.\ 4.1.3) 给出 $y'_0$ 的紧邻域上的一个浮雕闭链 $b_0$（邻域避开 $\partial$），它在每个
+$y'$ 的局部类为 $e_I(y,y')(a_{1,y})(w_1)$。
+\item 取法向相对闭链 $\beta$，则 $b_0\times\beta$ 是 $(E\text{ 零截面})$ 的相对闭链。
+$\kappa$ 与 $[b_0\times\beta]$ 之差限制到零截面与支集之交 $F$ 上，在 $(y'_0,0)$ 处为零；
+链只有紧支集，故差在 $F$ 中 $(y'_0,0)$ 的整个邻域内为零。
+\item 交叉积 $H_m\otimes H_q\to H_{m+q}$ 在内部点双射，且法向线自由秩一，故对邻近的
+$y$ 有 $e_I(y,y')(\theta_y(s|_y))=e_I(y,y')(a_{1,y})$，从而 $\theta_y(s|_y)=a_{1,y}$。
+\end{enumerate}
+
+\section*{Lean 声明}
+\begin{itemize}
+\item \texttt{DiagCont.slice\_quasiIso\_K}：任意紧集上的切片拟同构。
+\item \texttt{DiagCont.rep\_restrict}、\texttt{DiagCont.point\_restrict}：切片代表与点值的限制自然性。
+\item \texttt{DiagCont.local\_vanishing}：链级的局部消失。
+\item \texttt{DiagCont.proved}：主定理。
+\end{itemize}
+\end{document}

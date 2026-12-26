@@ -580,6 +580,9 @@ import ImplicitAtlas.Impl.Full.VA.GlobalObstructionPush.RawPush
 import ImplicitAtlas.Impl.Full.VA.InvariantComplex.Basic
 import ImplicitAtlas.Impl.Full.VA.OrientedComparison.Coefficients
 import ImplicitAtlas.Impl.Full.VA.PartialExtension.Weight
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagCont.Aux
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagCont.Basic
+import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagCont.SliceIso
 import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagPoint.Basic
 import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagVanish.Basic
 import ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Slice.Basic
