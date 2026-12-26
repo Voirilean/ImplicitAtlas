@@ -30,7 +30,10 @@ The conjuncts, in order (source card in brackets):
 1. §4.1–4.2, Def. 4.2.6–7 [VA03]: `VirtualTotalStatement` — `VirtualFreeStatement`,
    `VirtualBaseChangeStatement`, `EnlargementPushStatement`, `EnlargementFundamentalStatement`.
 2. §4.2, Def. 4.2.1 [VA01]: `DeformationManifoldStatement`, `BoundaryTameEmbeddingStatement`
-   and the extension map (4.2.1) for every atlas extension (`ExtensionMapStatement`).
+   and the extension map (4.2.1) for every atlas extension (`ExtensionMapStatement`).  The
+   manifold and boundary-tame-embedding clauses are guarded by the nonnegativity hypothesis
+   `0 ≤ d + dim E_𝒜 + #I`; without it the empty atlas of virtual dimension `-1` refutes the
+   conclusion (see `docs/shared/notes/XT3_VIRTUAL_CYCLE-refutation/Refute.lean`).
 3. §4.2, Def. 4.2.1, compatibility with the PhaseOne deformation spaces [VA01]:
    `TrivialCompatStatement`.
 4. §4.3, Lemmas 4.3.1–4.3.2 and Prop. 4.3.3 [VA04]: `pureComparison`, `SliceQuasiIsoStatement`,
@@ -91,12 +94,17 @@ def VirtualCycle : Prop :=
      [Fintype ι] {d : ℤ} (A : GA.Atlas X ι d) (R : Type) [CommRing R] (h : GA.UnitsAt A.lab R),
      VirtualTotalStatement (A := A) (R := R) (h := h))
   ∧ (-- §4.2, Def. 4.2.1 (VA01): the equivariant deformation spaces are manifolds with
-     -- boundary, with boundary-tame embeddings, and the extension maps (4.2.1) exist for every
+     -- boundary, with boundary-tame embeddings (guarded by nonnegative dimension
+     -- `d + dim E_𝒜 + #I ≥ 0`), and the extension maps (4.2.1) exist for every
      -- extension `𝒜 ⊆ 𝒜′` of the atlas on the same space
      ∀ {X : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X] {ι : Type} [DecidableEq ι]
        [Fintype ι] {d : ℤ} (A : GA.Atlas X ι d),
-       (∀ I J : Finset ι, DeformationManifoldStatement (A := A) I J) ∧
-       (∀ I J : Finset ι, BoundaryTameEmbeddingStatement (A := A) I J) ∧
+       (∀ I J : Finset ι,
+         0 ≤ d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ) →
+           DeformationManifoldStatement (A := A) I J) ∧
+       (∀ I J : Finset ι,
+         0 ≤ d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ) →
+           BoundaryTameEmbeddingStatement (A := A) I J) ∧
        (∀ {ι' : Type} [DecidableEq ι'] [Fintype ι'] {d' : ℤ} (A' : GA.Atlas X ι' d')
            (f : ι ↪ ι') (I I' J' J : Finset ι), ∀ hI : I ⊆ I', ∀ hI' : I' ⊆ J', ∀ hJ : J' ⊆ J,
            ∀ K : KSet X,

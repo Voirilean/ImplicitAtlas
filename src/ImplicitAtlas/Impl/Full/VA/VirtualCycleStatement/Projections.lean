@@ -59,17 +59,23 @@ theorem VirtualCycle.enlargementFundamental(H : VirtualCycle) {X : Type} [Topolo
 
 /-! ### Conjuncts 2–3 — §4.2, Def. 4.2.1 (VA01) -/
 
-/-- The equivariant deformation spaces are manifolds with boundary. -/
+/-- The equivariant deformation spaces are manifolds with boundary (guarded by the
+nonnegativity hypothesis `0 ≤ d + dim E_𝒜 + #I`). -/
 theorem VirtualCycle.deformationManifold(H : VirtualCycle) {X : Type} [TopologicalSpace X] [CompactSpace X]
     [T2Space X] {ι : Type} [DecidableEq ι] [Fintype ι] {d : ℤ} (A : GA.Atlas X ι d)
-    (I J : Finset ι) : DeformationManifoldStatement (A := A) I J :=
-  (H.2.1 A).1 I J
+    (I J : Finset ι)
+    (hdim : 0 ≤ d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ)) :
+    DeformationManifoldStatement (A := A) I J :=
+  (H.2.1 A).1 I J hdim
 
-/-- The embeddings of the boundary parts of the deformation spaces are boundary-tame. -/
+/-- The embeddings of the boundary parts of the deformation spaces are boundary-tame
+(guarded by the nonnegativity hypothesis `0 ≤ d + dim E_𝒜 + #I`). -/
 theorem VirtualCycle.boundaryTameEmbedding(H : VirtualCycle) {X : Type} [TopologicalSpace X] [CompactSpace X]
     [T2Space X] {ι : Type} [DecidableEq ι] [Fintype ι] {d : ℤ} (A : GA.Atlas X ι d)
-    (I J : Finset ι) : BoundaryTameEmbeddingStatement (A := A) I J :=
-  (H.2.1 A).2.1 I J
+    (I J : Finset ι)
+    (hdim : 0 ≤ d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ)) :
+    BoundaryTameEmbeddingStatement (A := A) I J :=
+  (H.2.1 A).2.1 I J hdim
 
 /-- The extension maps (4.2.1) for every extension `𝒜 ⊆ 𝒜′` of the atlas on the same space. -/
 theorem VirtualCycle.extensionMap(H : VirtualCycle) {X : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]

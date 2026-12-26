@@ -640,6 +640,7 @@ import ImplicitAtlas.Impl.Full.VA.TensorBoundaryCone
 import ImplicitAtlas.Impl.Full.VA.TwistedPartial.Offset
 import ImplicitAtlas.Impl.Full.VA.TwistedPartial.Projection
 import ImplicitAtlas.Impl.Full.VA.VectorFundamental.Evaluation
+import ImplicitAtlas.Impl.Full.VA.VirtualCycleStatement.DimGuardRegression
 import ImplicitAtlas.Impl.Full.VA.VirtualCycleStatement.Projections
 import ImplicitAtlas.Impl.Full.VA.VirtualExtension.Total
 import ImplicitAtlas.Impl.Full.VA.VirtualFunctional.Basic

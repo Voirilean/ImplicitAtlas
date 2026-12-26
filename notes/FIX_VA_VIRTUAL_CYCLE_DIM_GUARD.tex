@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{Dimension guard for \texttt{VA.VirtualCycle}:\\
+repair of the manifold and boundary-tame-embedding conjuncts}
+\author{Card \texttt{FIX\_VA\_VIRTUAL\_CYCLE\_DIM\_GUARD} (MAINTENANCE)}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Card and scope}
+
+This note documents the maintenance card \texttt{FIX\_VA\_VIRTUAL\_CYCLE\_DIM\_GUARD}
+of the project \texttt{implicit-atlas} (module root \texttt{ImplicitAtlas}).
+The repair concerns the second conjunct of
+\[
+  \texttt{ImplicitAtlas.Full.VA.VirtualCycle}
+  \quad(\texttt{src/ImplicitAtlas/Specs/Full/VA/VirtualCycleStatement.lean}),
+\]
+namely the clauses of Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S4.2, Definition 4.2.1 (p.~35) and Lemma 4.3.1 (p.~37):
+\begin{itemize}
+  \item \texttt{DeformationManifoldStatement} (the deformation spaces $X_{I,J,\mathcal A}$ are
+        manifolds with boundary of dimension $n = d + \dim E_{\mathcal A} + \# I$);
+  \item \texttt{BoundaryTameEmbeddingStatement} (the atlas-boundary piece
+        $(\partial X)_{I,J,\mathcal A}$ is a tamely embedded manifold with boundary of the
+        same dimension $n$);
+  \item \texttt{ExtensionMapStatement} (continuity and support compatibility of the extension
+        maps (4.2.1)); this clause is unchanged.
+\end{itemize}
+The underlying definitions
+\texttt{ImplicitAtlas.Full.VA.DeformationManifoldStatement} and
+\texttt{ImplicitAtlas.Full.VA.BoundaryTameEmbeddingStatement} in
+\texttt{src/ImplicitAtlas/Specs/Full/VA/EquivariantDeformation.lean} are \emph{not} modified;
+only the quantification in \texttt{VirtualCycle} and its projections are guarded.
+
+\section{The defect}
+
+In the original statement the second conjunct asserted, for every finite implicit atlas
+$(A) = \texttt{GA.Atlas } X\ \iota\ d$ with $d\in\mathbb Z$ arbitrary,
+\[
+  \forall I,J:\mathrm{Finset}\,\iota,\quad
+    \texttt{DeformationManifoldStatement}(A,I,J)
+    \ \wedge\
+    \texttt{BoundaryTameEmbeddingStatement}(A,I,J).
+\]
+Both statements begin with an existential natural number $n:\mathbb N$ and a conjunction
+containing the dimension equation
+\[
+  (n:\mathbb Z) \;=\; d + (\dim E_{\mathcal A} : \mathbb Z) + (\# I : \mathbb Z),
+  \qquad \mathcal A=\mathrm{univ}.
+\]
+This is contradictory when the right-hand side is negative.  The explicit counterexample,
+recorded in \texttt{docs/shared/notes/XT3\_VIRTUAL\_CYCLE-refutation/Refute.lean}, is the empty
+atlas: $X=\varnothing$, $\iota=\varnothing$, $d=-1$ (all groups trivial, all obstruction spaces
+zero, all thickenings empty).  Then $\dim E_{\mathcal A}=0$ and $\# I=0$, so the equation asks
+for $n:\mathbb N$ with $(n:\mathbb Z)=-1$, impossible.  Hence the unguarded
+\texttt{DeformationManifoldStatement} is false for $I=J=\varnothing$ on this atlas, and so was
+the unguarded \texttt{VirtualCycle} (and consequently the \texttt{GromovWitten} statement that
+embeds it).
+
+\section{Mathematical basis for the guard}
+
+Pardon's Lemma 4.3.1 concerns an actual manifold-with-boundary chart at a regular point and
+therefore has a nonnegative model dimension.  In the formalization the relevant elementary
+fact is already available as
+\[
+  \texttt{GA.Atlas.regular\_dimension}
+  \quad(\texttt{src/ImplicitAtlas/Specs/Full/GA/Atlas.lean}):
+\]
+for every finite $I\subseteq\iota$ and every regular point $y\in X_I^{reg}$,
+\[
+  0 \le d + (\dim E_{\mathcal A} I : \mathbb Z).
+\]
+For $I\subseteq J$ one has $\dim E_{\mathcal A} I\le \dim E_{\mathcal A} J$
+(the diagonal summands are additive over $J\setminus I$), and
+$\dim E_{\mathcal A} \mathrm{univ} = \dim E_{\mathcal A} J + \dim E_{\mathcal A}(\mathrm{univ}\setminus J)$.
+Consequently any point of the deformation space
+$\texttt{deform } A\ I\ J$ (which carries a regular point of $X_J$) satisfies
+\[
+  0 \le d + (\dim E_{\mathcal A}\mathrm{univ}:\mathbb Z) + (\# I:\mathbb Z).
+\]
+Thus the guard is automatically satisfied on every \emph{nonempty} deformation space, while it
+cuts out exactly the spurious negative-dimension clause on empty spaces (where the underlying
+chart data carry no geometric manifold).
+
+\section{The repair}
+
+\paragraph{Statement (\texttt{Specs/Full/VA/VirtualCycleStatement.lean}).}
+The second conjunct of \texttt{VirtualCycle} now reads
+\[
+\begin{aligned}
+  \forall I,J:\mathrm{Finset}\,\iota,\quad
+  &0\le d + (\dim E_{\mathcal A}\mathrm{univ}:\mathbb Z) + (\# I:\mathbb Z)
+     \;\longrightarrow\; \texttt{DeformationManifoldStatement}(A,I,J),\\
+  \wedge\quad
+  \forall I,J:\mathrm{Finset}\,\iota,\quad
+  &0\le d + (\dim E_{\mathcal A}\mathrm{univ}:\mathbb Z) + (\# I:\mathbb Z)
+     \;\longrightarrow\; \texttt{BoundaryTameEmbeddingStatement}(A,I,J),\\
+  \wedge\quad&\texttt{ExtensionMapStatement}\ \text{(unchanged).}
+\end{aligned}
+\]
+
+\paragraph{Projections (\texttt{Impl/Full/VA/VirtualCycleStatement/Projections.lean}).}
+The two projections now take the explicit hypothesis
+\[
+  \texttt{hdim}:\quad 0\le d + (\texttt{GA.dimE } A.\mathrm{lab}\ \mathrm{Finset.univ}:\mathbb Z)
+    + (\# I:\mathbb Z),
+\]
+and are proved by applying the corresponding guarded conjunct to \texttt{hdim}:
+\[
+\begin{aligned}
+  &\texttt{VirtualCycle.deformationManifold}(H,I,J,\texttt{hdim})
+     : \texttt{DeformationManifoldStatement } (A:=A)\ I\ J,\\
+  &\texttt{VirtualCycle.boundaryTameEmbedding}(H,I,J,\texttt{hdim})
+     : \texttt{BoundaryTameEmbeddingStatement } (A:=A)\ I\ J.
+\end{aligned}
+\]
+
+\paragraph{Regression checks
+(\texttt{Impl/Full/VA/VirtualCycleStatement/DimGuardRegression.lean}).}
+New declarations, proved without assuming \texttt{VirtualCycle}:
+\begin{itemize}
+  \item \texttt{emptyLab}, \texttt{emptyCharts}, \texttt{emptyFootprints} and
+        \texttt{emptyAtlas (d : Z) : GA.Atlas Empty Empty d}, the empty atlas of arbitrary
+        virtual dimension;
+  \item \texttt{dimE\_emptyAtlas\_univ}, \texttt{card\_finset\_empty}:
+        $\dim E_{\mathcal A}\mathrm{univ}=0$ and $\#I=0$;
+  \item \texttt{guard (d) (I)}, \texttt{guard\_false\_neg}, \texttt{guard\_true\_zero}:
+        the guard is false at $d=-1$ and true at $d=0$;
+  \item \texttt{neg\_not\_deformationManifold} and
+        \texttt{neg\_not\_boundaryTameEmbedding}: the unguarded statements remain false on
+        \texttt{emptyAtlas (-1)} (reproducing the refutation);
+  \item \texttt{neg\_guarded\_deformationManifold} and
+        \texttt{neg\_guarded\_boundaryTameEmbedding}: for every $I,J$ the guarded implications
+        are vacuously true at $d=-1$, so the repaired conjunct is consistent with the
+        counterexample;
+  \item \texttt{zero\_deformationManifold} and \texttt{zero\_boundaryTameEmbedding}: on
+        \texttt{emptyAtlas 0} both statements are genuinely proved.  The witnesses are
+        $n=0$, $H=\mathbb R$ with its standard normed space structure,
+        $I_0=\texttt{modelWithCornersSelf }\mathbb R\ \mathbb R$, and empty chart families
+        $\mathcal C=\mathcal B=\varnothing$; the empty space of points makes every remaining
+        clause vacuous, while the union condition is the equality of two empty sets;
+  \item \texttt{zero\_guarded\_deformationManifold} and
+        \texttt{zero\_guarded\_boundaryTameEmbedding}: the guard at $d=0$ recovers the actual
+        statements.
+\end{itemize}
+
+\section{Verification and downstream impact}
+
+The three modified/added Lean files pass \texttt{vl.sh check --kind LEAN} individually, the
+source scan passes, and the full-project check verifies that
+\texttt{src/Targets/VA08B.lean}, \texttt{src/ImplicitAtlas/Specs/Full/GW/GromovWitten.lean}
+(whose sixth conjunct embeds \texttt{VA.VirtualCycle}), and all downstream modules still
+compile.  No axiom, \texttt{sorry}, or weakening of hypotheses outside the two guarded clauses
+is introduced.  The change is confined to the authorized \texttt{ownedPaths}; in particular
+\texttt{EquivariantDeformation.lean} is untouched to control recompilation fan-out.
+
+\end{document}
