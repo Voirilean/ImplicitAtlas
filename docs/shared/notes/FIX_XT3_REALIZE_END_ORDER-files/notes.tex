@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\title{Maintenance note: \texttt{XT3\_FA\_ELL\_CYL\_REALIZE\_END} requires $1 \le k$}
+\author{Voirilean agent}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Card and scope}
+
+This is the maintenance card \texttt{FIX\_XT3\_REALIZE\_END\_ORDER}.  Its only Lean
+deliverable is the corrected target file
+\texttt{src/Targets/XT3\_FA\_ELL\_CYL\_REALIZE\_END.lean}, containing the declaration
+\texttt{ImplicitAtlas.Impl.Full.EL.CylindricalFredholm.verify\_XT3\_FA\_ELL\_CYL\_REALIZE\_END}.
+No file under \texttt{src/ImplicitAtlas/Specs/} is modified.
+
+\paragraph{Original target.}
+The original statement of the card \texttt{XT3\_FA\_ELL\_CYL\_REALIZE\_END} quantified over
+every $k : \mathbb{N}$:
+\[
+\forall\, (\iota : \mathrm{Type})\ [\mathrm{Fintype}\ \iota]\ (r : \mathrm{CylinderRegion})\ (k : \mathbb{N}),\quad
+\exists\, (X : \mathrm{Type})\ (\dots)\ (\mathrm{rel} : X \to (\mathrm{PlaneCoord} \to \iota \to \mathbb{R}) \to \mathrm{Prop}),
+\quad \mathrm{IsClassRealization}\ X\ \mathrm{rel}\ \{f \mid \mathrm{IsEndSobolevVec}\ r\ k\ f\}\ (\mathrm{endSobolevNormVec}\ r\ k).
+\]
+Here (Pardon, arXiv:1309.2370v6, B.4.3, and \texttt{Specs/Full/EL/CylindricalElliptic.lean})
+\[
+\mathrm{HasEndWeakJet}\ r\ k\ f\ G :=
+\forall ab \in \mathrm{chartMultiIndices}\ k,\ 
+\mathrm{chartWeakDerivMulti}\ r.\mathrm{strip}\ ab\ f\ (G\,ab)
+\ \wedge\ 
+\int^- y\ \mathrm{in}\ r.\mathrm{period},\ (\|G\,ab\,y\|_\natural)^2 < \top .
+\]
+
+\section{The missing hypothesis and the counterexample}
+
+At order $k = 0$, \texttt{chartMultiIndices 0 = \{(0,0)\}} and
+\texttt{chartWeakDerivWord} for the empty word is almost-everywhere equality on the strip.
+Thus \texttt{HasEndWeakJet} at $k=0$ only asks for a representative $G(0,0)$ whose
+\emph{lower} integral over one period is finite; unlike the $p$-Sobolev conditions for
+$k \ge 1$ (and unlike \texttt{Memℒp}), it imposes no measurability requirement at all on
+$G(0,0)$.
+
+The machine-checked counterexample recorded in the card feedback (LEAN job
+\texttt{ee6096f9-c1c8-4cd4-8cd5-7ca0ba5ae4a7}) takes $\iota = \mathrm{Unit}$,
+$r = \mathrm{CylinderRegion.positive}\ 0$ and $k = 0$.  Using a $\mathbb{Q}$-linear functional
+$\varphi : \mathbb{R} \to_{\mathbb{Q}} \mathbb{Q}$ with $\varphi(1)=0$ and
+$\varphi(\sqrt 2)=1$, the two sets
+\[
+B = \{y \mid y_1 \in (1,2) \wedge \mathrm{Even}\lfloor \varphi(y_1)\rfloor\},\qquad
+C = \{y \mid y_1 \in (1,2) \wedge \neg\,\mathrm{Even}\lfloor \varphi(y_1)\rfloor\}
+\]
+have the property that every measurable subset of $B$ (resp.\ $C$) is null
+(\texttt{volume\_eq\_zero\_of\_parity}), while $B \cup C$ contains an open box of positive
+volume.  Their indicator functions $u_B,u_C$ therefore satisfy \texttt{IsEndSobolevVec} and
+have zero \texttt{endSobolevNormVec}, but
+\texttt{endSobolevNormVec} of $u_B + u_C$ is positive.  An \texttt{IsClassRealization}
+satisfying \texttt{norm\_rep} and \texttt{rel\_add} would force the norm of the sum of two
+zero-norm representatives to be zero, a contradiction.  Hence the original universally
+quantified statement is false and no realization exists at $k=0$.
+
+\section{The correction}
+
+The corrected target adds the single premise $1 \le k$:
+\[
+\begin{aligned}
+\forall\, (\iota : \mathrm{Type})\ [\mathrm{Fintype}\ \iota]\ (r : \mathrm{CylinderRegion})\ (k : \mathbb{N})\ (hk : 1 \le k),\\
+\exists\, (X : \mathrm{Type})\ (\dots)\ (\mathrm{rel}),\quad
+\mathrm{IsClassRealization}\ X\ \mathrm{rel}\ \{f \mid \mathrm{IsEndSobolevVec}\ r\ k\ f\}\ (\mathrm{endSobolevNormVec}\ r\ k).
+\end{aligned}
+\]
+The conclusion and all other quantifiers are unchanged, and the required term is still
+\texttt{endRealization}; only its binder and the binder in its signature are synchronized with
+the new premise.  This matches the upstream use in
+\texttt{XT3\_FA\_ELL\_CYL\_REALIZE\_BAN}: \texttt{D.Admissible k δb δm} contains
+\texttt{IsStandingOrder k}, i.e.\ $6 \le k$, so both the source order $k$ and the target order
+$k-1$ satisfy $1 \le k$ (indeed $k \ge 6$ and $k - 1 \ge 5$).
+
+\section{Verification and temporary stubs}
+
+The implementation module
+\texttt{src/ImplicitAtlas/Impl/Full/EL/CylindricalFredholm/Realization/End/Basic.lean} is not
+in the mainline (the original proof card was cancelled), so the target is type-checked with a
+temporary \texttt{--stubs-file} containing the declaration
+\texttt{endRealization} with the synchronized hypothesis $hk : 1 \le k$.  The stub is never
+committed; the committed target contains no \texttt{sorry} or \texttt{axiom} and imports only
+the two original modules.
+\end{document}
