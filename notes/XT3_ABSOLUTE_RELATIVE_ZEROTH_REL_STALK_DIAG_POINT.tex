@@ -1,0 +1,37 @@
+\section*{(4.3.1) 内点处的 $H^0$ 茎同构与局部公式}
+
+\paragraph{陈述.}
+设 $A$ 为有限图册，$R$ 在 $\Gamma$ 处可逆，$O$ 为定向系统，$u$ 为法向乘积法则，$e$ 为与之相容的定向识别。
+取 $I$ 与点 $x$，设 $x$ 不在 $\mathrm{outsideFoot}(I,I)\cup\partial X$。则存在线性同构
+\[
+  \theta_x:\ H^0\bigl(\mathrm{partialRel}(I,I)(\{x\})\bigr)\;\xrightarrow{\ \sim\ }\;\mathrm{stalk}_x(O^{\mathrm{van}}),
+\]
+使得对正则纤维上任一点 $y$（及足点证据 $p$）、切片链类 $c$、障碍线元素 $w,v$，有
+\[
+  (\mathrm{toPoint}_{(y,0)}\circ\mathrm{eval}_{w\times v})_*(c)
+  \;=\;\bigl(\mathrm{eq}\,(e_{x,y}(o)(w))\bigr)\times v,
+\]
+其中 $o$ 是 $\theta_x(\text{$c$ 的类})$ 在 $x$ 处茎的像，$\times$ 是局部同调的点交叉积。
+局部可定向性只用于引用切片链映射的拟同构（依赖卡 \texttt{XT3\_..\_SLICE}）。
+
+\paragraph{证明.}
+\begin{enumerate}
+\item 正则 $I$ 图卡在 $x$ 上的纤维 $F$ 是有限集，且是 $\Gamma_I$ 的单个轨道；切片支撑就是 $F\times\{0\}$。
+\item 有限点集的局部同调分解：对有限集 $S$，
+  $H_N(M,M\setminus S)\cong\prod_{p\in S}H_N(M,M\setminus p)$，
+  由取不相交邻域、小单形与点处切除得到。
+\item 每个点处用局部乘积坐标和点交叉积同构
+  $H_m(y)\otimes H_n(0)\cong H_N(y,0)$，$m=\dim_{\mathrm{reg}}$，$n=\dim E_{\iota\setminus I}$。
+\item 令 $\kappa(o)_y=E_y(w_0)(o)\times v_0$，其中 $E_y$ 由 $e_{x,y}$ 给出，$w_0,v_0$ 为障碍线的生成元；
+  令 $H(o)=D^{-1}\kappa(o)$，$D$ 为第 2 步的分解同构。
+\item 等变性：由 $e$ 的相容性（沿 $\Gamma_I$ 的运输）、交叉积的自然性以及
+  $w_0\times v_0$ 的等变性，$H(o)$ 按障碍线特征 $\chi$ 变换。
+\item 固定链复形上取平均投影 $\mathrm{av}$（左逆为包含 $\mathrm{ic}$）。令 $\Phi=\mathrm{av}_*\circ H$。
+  对等变类有 $\mathrm{ic}_*\mathrm{av}_*=\mathrm{id}$，故 $\Phi$ 单射（由某一点处 $E_{y_0}$ 与 $e_{x,y_0}$ 单射）；
+  满射：给定固定类 $z$，在基点 $y_0$ 处解出 $o$ 使 $H(o)$ 与 $\mathrm{ic}_*z$ 在 $y_0$ 处相等，
+  再由纤维的传递性和两边的等变性得到处处相等。
+\item $x$ 不在闭集内，故茎映射到 $O_x$ 为双射。$\theta_x$ 取为
+  扩展同调同构、切片拟同构的逆、$\Phi^{-1}$ 与茎同构的复合。
+\item 局部公式：$\mathrm{eval}_{w\times v}$ 在固定链上等于 $\lambda\mu\cdot\mathrm{ic}$（$w=\lambda w_0$，$v=\mu v_0$），
+  故在点 $y$ 处的值为 $\lambda\mu\,E_y(w_0)(o)\times v_0=E_y(w)(o)\times v$。
+\end{enumerate}
