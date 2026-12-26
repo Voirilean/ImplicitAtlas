@@ -1136,6 +1136,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_NATURALITY"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_SECTION_COMPARISON_MODEL_COFINAL"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_SMOOTH_EULER_HOMOTOPY"] },
+    { module := voirileanMkName ["Targets", "XT3_STEENROD_VIRTUAL_CLASS"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_VIRTUAL_INPUT"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_SHEAF"] },

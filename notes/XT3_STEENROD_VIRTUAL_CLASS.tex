@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb}
+\title{XT3\_STEENROD\_VIRTUAL\_CLASS：导出相对虚拟类（Pardon, Def.~5.4.2）}
+\begin{document}
+\maketitle
+
+目标 \texttt{verify\_XT3\_STEENROD\_VIRTUAL\_CLASS}：对任意系数环 $R$ 与隐式图册，
+(i) 比较数据 \texttt{VirtualResolution} 存在且虚拟类 $[X]^{\rm vir}\in H_d(X,\partial X;o^\vee)$
+对每组数据唯一（\texttt{VirtualClassStatement}）；
+(ii) 其到泛函的投影是 (5.1.1)（\texttt{ProjectionStatement}）。
+全部代码在 \texttt{Impl/Full/XP/Completion/SteenrodAndComparison/VirtualClass}。
+
+\section*{对偶数据}
+\texttt{DualSetup}、\texttt{PairSetup}、链对偶 $\Theta$、分解 $\lambda$、相对对偶
+(\texttt{res}, $\varphi$) 与对偶三角形 $(t,e)$ 直接引用已证定理（A.9.11--A.9.12）。
+
+\section*{相对系数（\texttt{Coefficients}, \texttt{Thick}, \texttt{Refine}, \texttt{Relative}）}
+定理 \texttt{rel\_quasi}：系数在 $Y$ 上消没的 \v{C}ech 上链到限制映射
+$\check C^\bullet(X;F)\to\check C^\bullet(Y;F|_Y)$ 同伦纤维的自然映射是拟同构。
+证明：加厚层面的限制经系数限制 $r$ 与迹映射 \texttt{tr} 分解；$r$ 逐面满且核为相对系数；
+\texttt{tr} 由细化的共尾性与两指标映射的棱柱同伦得到闭链可提升、同调单射；
+再经 $\alpha$ 拟同构传回刚性层。扩张性质用到取向层在闭集附近的延拓。
+
+\section*{增广与提升（\texttt{Lifting}）}
+\texttt{virtualRel\_pure}：相对虚拟上链是纯的（部分纯性与纯层粘合）。
+对纯 $F$，$F(X)\to\check C^\bullet(X;\tau_{\ge0}F)$ 是拟同构（\texttt{trunc\_aug\_quasi}，
+A.5.3）。
+
+\section*{组装（\texttt{Support}, \texttt{Basic}）}
+\begin{enumerate}
+\item 因 $\mathrm{fib}(\mathrm{res})$ 是 K-投射的，$\varphi$ 沿纤维映射提升；
+定向识别 $j$ 在 \v{C}ech 层面是同构，得 $\mu_0$（取值于 $H^0$ 系数）；再沿增广提升得 $\mu$。
+\item 阻碍链在正上同调次数为零（原点处局部同调集中在顶次，再对有限群取平均）。
+于是子复形 $\tau_{\le0}\hookrightarrow C^{\rm vir}_-$ 是拟同构；平移后的模型仍 K-投射，
+将 $s_*\circ\mu$ 提升进该子复形，其 $0$ 次分量取值于闭链，复合 $\tau$ 得泛函 $y$。
+不选取任何分裂。
+\item 唯一性：$\Theta,\Theta_Y$ 诱导锥映射同构，$t,e$ 同构，故定义 $[X]^{\rm vir}$ 的方程有唯一解。
+\item 投影：投影公式给出 $y$ 在闭链上的值，再用同伦与闭链类的自然性化为
+$\tau(\texttt{virtualPushClass}(\mu_*a))$。
+\end{enumerate}
+
+\section*{范围}
+前提即目标中的前提：$\Gamma$ 阶在 $R$ 中可逆、图册局部可定向（仅 (i)）、$\partial X$ 紧。
+一般环上只断言到对偶的线性投射，不断言其为双射。
+\end{document}

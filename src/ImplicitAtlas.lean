@@ -763,6 +763,13 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Ba
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Class
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Union
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.Homotopy.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualClass.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualClass.Coefficients
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualClass.Lifting
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualClass.Refine
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualClass.Relative
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualClass.Support
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualClass.Thick
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualInput.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Comparison
