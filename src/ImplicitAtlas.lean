@@ -1583,6 +1583,7 @@ import ImplicitAtlas.Specs.Full.VA.ShuffleComparison
 import ImplicitAtlas.Specs.Full.VA.StratumTotal
 import ImplicitAtlas.Specs.Full.VA.TwistedPartial
 import ImplicitAtlas.Specs.Full.VA.VectorFundamental
+import ImplicitAtlas.Specs.Full.VA.VirtualBaseChangeParts
 import ImplicitAtlas.Specs.Full.VA.VirtualCycleStatement
 import ImplicitAtlas.Specs.Full.VA.VirtualExtension
 import ImplicitAtlas.Specs.Full.VA.VirtualFunctional
