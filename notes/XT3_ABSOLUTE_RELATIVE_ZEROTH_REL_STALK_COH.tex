@@ -1,0 +1,35 @@
+\section*{XT3\_ABSOLUTE\_RELATIVE\_ZEROTH\_REL\_STALK\_COH：零次相对茎比较与换图相容}
+
+\subsection*{命题}
+设 $I\subseteq I'$，$x$ 落在 $I$、$I'$ 两张图的正则像中。给定两个由切片上的局部公式刻画的
+零次茎比较 $\theta$、$\theta'$，则对任意 $z\in H_0(C_{I,I'}(\{x\}))$ 有
+\[
+\theta'\bigl(w_{I'I'}\,t'_*z\bigr)=\theta\bigl(w_{I'I}\,t_*z\bigr)\quad\text{（在 $x$ 处的茎中）},
+\]
+其中 $t$、$t'$ 是两个相对转移映射，$w_{I'I}$ 是换图权重（$w_{I'I'}=1$）。
+
+\subsection*{证明步骤}
+\begin{enumerate}
+\item \textbf{边界点。} 若 $x$ 在边界上，相应的消没层在 $x$ 处的绕茎映射为零，两侧同为零
+  （Lean: \texttt{proved} 中 \texttt{h0}）。
+\item \textbf{把类提升到公共切片。} 取 $(I,I')$ 形变空间中时间坐标固定为 $1_I$ 的切片
+  $\mathrm{Sl}(I,I')$。链映射 $\mathrm{slMap}$ 是拟同构
+  （\texttt{slMap\_quasiIso}），故 $z$ 由切片类 $ct$ 表示；
+  沿 $\pi:\mathrm{Sl}(I,I')\to\mathrm{Sl}(I,I)$ 推出并乘 $w_{I'I}$ 得到 $(I,I)$ 侧的切片类。
+\item \textbf{群不变性。} 对在 $I$ 上平凡的 $g$，取值类 $dd$ 满足 $g_*dd=\delta_g\,dd$，
+  且 $\delta_g$ 与法向线上的作用一致（\texttt{obs\_act}、\texttt{slice\_act}，
+  及 $\delta_{g^{-1}}\delta_g=1$）。
+\item \textbf{几何。} 由对称性，在法向坐标图中得到相对类 $\beta$，其在切片点处的限制等于
+  $w_{I'I}\,\pi_*dd$，经图映射 $\Phi$ 后等于 $(I',I')$ 侧的类（\texttt{geometry}）。
+  这里用到 $w_{I'I}\cdot|\Gamma_{I'\setminus I}|=1$。
+\item \textbf{定向线。} 障碍线分解的结合律（\texttt{obsCross\_assoc}）与法向图比较
+  （\texttt{normal\_cross}）把两侧的局部取值写成同一个叉积的点传送。
+\item \textbf{结论。} 用相容性公理 \texttt{CompatibleIdentification}、法向延拓
+  $\psi_{II'}$（在非边界点处按 \texttt{chartDecomposition\_symm\_interior} 展开），
+  对 $o_{E_{I'}}\cong o_{E_I}\otimes o_{E_{I'\setminus I}}$ 的纯张量逐一比较即得。
+\end{enumerate}
+
+\subsection*{文件}
+\texttt{Coh/Slice.lean}（切片与拟同构）、\texttt{Coh/Decomp.lean}（点同调的分解）、
+\texttt{Coh/Geometry.lean}（法向图几何）、\texttt{Coh/Alg.lean}（系数线与群作用代数）、
+\texttt{Coh/Basic.lean}（主定理 \texttt{ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Coh.proved}）。
