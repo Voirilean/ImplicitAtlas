@@ -1,0 +1,76 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{prop}{Proposition}
+\newtheorem{lem}{Lemma}
+\title{Stratified virtual fundamental cochains (XT3\_VIRTUAL\_CYCLE\_STRATUM\_TOTAL)}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement}
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370, \S6.2, Proposition 6.2.3.
+
+Let $X$ carry a stratified implicit atlas $A$ of dimension $d$ over a finite poset $S$. For a
+compactum $K\subseteq X$ put
+\[
+  C^\bullet_{\mathrm{vir}}(K,S;A)=\bigoplus_{s\in S}
+  C^\bullet_{\mathrm{vir}}(K\cap X_{\le s}\ \mathrm{rel}\ \partial;A)\otimes\mathfrak o_s,
+\]
+with differential the internal one plus $(-1)^\bullet$ times the codimension-one pushforwards
+tensored with the coboundary maps of the orientation lines. The Lean theorem
+\texttt{StratumTotal.proved} establishes: the coboundaries anticommute across intervals of
+codimension two; the differential squares to zero; over a compactum inside an open stratum
+$X^s$ the lower strata contribute nothing; the comparison map (6.2.6)
+$C^\bullet_{\mathrm{vir}}(K,S;A)\to C^\bullet_{\mathrm{vir}}(K;A)$ is a quasi-isomorphism when
+$X$ is locally orientable; and, for every closed stratum $X_{\le s}$ and trivialization of
+$\mathfrak o_s$, there are stalk isomorphisms $\mathfrak o_X\cong\mathfrak o_{X_{\le s}}$ over
+$X_{\le s}$ making the degree-zero square of Proposition 6.2.3 commute on every compactum.
+
+\section{Square zero and support}
+Through a regular chart point the stratification has a cell-like local model, in which an
+interval $s<u$ with $\dim u=\dim s+2$ has exactly two intermediate strata, inducing opposite
+orientations (\texttt{coboundaryAnticommute}); $d^2=0$ follows (\texttt{stratumD\_sq}). If
+$K\subseteq X^s$ then $K\cap X_{\le t}=\emptyset$ for $t<s$ (\texttt{stratumSupport}).
+
+\section{The quasi-isomorphism}
+Filter $C^\bullet_{\mathrm{vir}}(-,S;A)$ along a linear extension of $S$. The graded pieces are
+pushforwards of the relative virtual cochains of the closed strata, so
+$C^\bullet_{\mathrm{vir}}(-,S;A)$ is a pure homotopy $\mathcal K$-sheaf
+(\texttt{stratumFiltration}, \texttt{pureK\_stratumK}). The target is pure by the absolute and
+relative comparison. It therefore suffices to show that (6.2.6) is bijective on $H^0$ at every
+point $x$. There the source is cyclic (\texttt{stratumK\_cyc}) and the target is free of rank
+one, so it is enough to hit a generator.
+
+\subsection*{The cycle}
+Start on the closed stratum of level $r$ of $x$ with a slice cycle representing the local
+generator. Because the graded pieces are acyclic in the relevant degrees, it extends to a
+family of slice cochains on all closed strata whose total is closed (\texttt{slice\_family}).
+The corresponding chains satisfy, near $x$, the boundary relation that the boundary of the
+chain of $t$ is the sum of the chains of the codimension-one faces, with unit coefficients.
+Walking from level $r$ upwards one dimension at a time, this relation propagates the property
+of generating the local homology (\texttt{walk}). Summing the top-dimensional chains with
+their (locally constant, invertible) weights gives a chain generating the local homology of the
+slice of $X$, resp.\ of its boundary (\texttt{gen\_of\_family}). The local description of the
+identification of Lemma 4.3.2 then shows that the image of the cycle is a generator
+(\texttt{interior\_gen}, \texttt{boundary\_gen}).
+
+\section{The orientation square}
+The map $g$ is the projection to the strata below $s$, contracted with the trivialization of
+$\mathfrak o_s$; it is a cochain map into $C^\bullet_{\mathrm{vir}}(K\cap X_{\le s};A)$. At a
+point $x\in X_{\le s}$ both (6.2.6) followed by the identification with $\mathfrak o_X$, and
+$g$ followed by the identification for $X_{\le s}$, are bijective; $\nu_x$ is the composite of
+the inverse of the first with the second. Naturality in $K$ then gives the square on every
+compactum (\texttt{orientationSquare}).
+
+Bijectivity of $H^0g$ at $x$ again reduces to hitting a generator.
+\begin{itemize}
+\item If $x$ has level $s$, it is an interior point of $X_{\le s}$, so the absolute generator
+comes from a relative class. That class is a cocycle of the graded piece of $s$, which lifts
+through the filtration to a cocycle with no components below $s$ (\texttt{level\_gen}).
+\item If $x$ has level $r<s$, it is a boundary point of $X_{\le s}$. Run the walk inside the
+strata below $s$ up to the codimension-one faces of $s$, and apply the local criterion on the
+boundary of the slice of $X_{\le s}$, with weights the incidence numbers of the faces
+(\texttt{corner\_gen}).
+\end{itemize}
+\end{document}
