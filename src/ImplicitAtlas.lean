@@ -725,6 +725,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification.Restrict
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass.Acyclic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Trivial.Basic
 import ImplicitAtlas.Impl.Full.XP.GeneralComparison.Basic
 import ImplicitAtlas.Impl.Full.XP.PerturbationBridge.Basic
 import ImplicitAtlas.Impl.Full.XP.PerturbationBridge.LiftNormRegression

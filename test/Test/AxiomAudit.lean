@@ -1121,7 +1121,8 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_STALKS"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_VANISH"] },
     { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_IDENT"] },
-    { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_VECTORCLASS"] }
+    { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_VECTORCLASS"] },
+    { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_TRIVIAL"] }
   ]
   let env ← importModules imports {} (trustLevel := 0)
   let allowed : Array Name := #[
