@@ -1039,6 +1039,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XP02"] },
     { module := voirileanMkName ["Targets", "XP03"] },
     { module := voirileanMkName ["Targets", "XT3UFEC_PRODUCT"] },
+    { module := voirileanMkName ["Targets", "XT3UFEC_VERTEX"] },
     { module := voirileanMkName ["Targets", "XT3VCT_BASECHANGE_ENLARGE"] },
     { module := voirileanMkName ["Targets", "XT3VCT_BASECHANGE_HOCOLIM"] },
     { module := voirileanMkName ["Targets", "XT3VCT_BASECHANGE_PARTIAL"] },

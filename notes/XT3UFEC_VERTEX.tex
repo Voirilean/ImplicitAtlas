@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{XT3UFEC\_VERTEX: vertex slice classes surject onto $H^0_{\mathrm{vir}}$ over a point}
+
+\begin{theorem}
+Let $A$ be a finite implicit atlas on a compact Hausdorff space $X$, $R$ a commutative ring in
+which the groups $\Gamma_\alpha$ have invertible order, $\mathfrak o$ an orientation system with
+compatible chart identifications, and $A$ locally orientable.  If $x\in X_I^{\mathrm{reg}}$ then
+the map
+\[
+  H_{N}(\text{slice chains of } I \text{ over } \{x\}) \longrightarrow H^0_{\mathrm{vir}}(\{x\}),
+  \qquad c\mapsto [\,\text{slice}_*c\,]_I ,
+\]
+with $N=\dim X_I^{\mathrm{reg}}+\dim E_{A\setminus I}$, is surjective.
+\end{theorem}
+
+\begin{proof}
+The map is the composite of three maps.
+\begin{enumerate}
+\item $H_N$ of the slice chain map is an isomorphism, since the slice chain map is a
+  quasi-isomorphism over every compactum (Pardon, Lemma 4.3.2).
+\item The identification of $H_N$ of the twisted chains of $(I,I)$ with degree $0$ of the
+  reindexed complex is an isomorphism.
+\item The vertex inclusion of $I$ into the homotopy colimit is surjective on $H^0$ over $\{x\}$.
+  Gluing the diagonal stalk identifications (Proposition 4.3.3) gives an isomorphism
+  $\varphi$ from the compactly supported sections of the orientation sheaf, vanishing on the
+  boundary, to $H^0_{\mathrm{vir}}$ (pure gluing, Lemma A.8.2), with
+  \[
+    \mathrm{vertex}_I = \varphi\circ(\text{inclusion of vanishing opens})\circ
+    \mathrm{loc}_{I,I}.
+  \]
+  If $x\in\partial X$, the stalk of the sheaf vanishing on the boundary is zero, so
+  $H^0_{\mathrm{vir}}(\{x\})=0$.  If $x\notin\partial X$, then $x$ lies outside the closed set
+  $(X\setminus X_I^{\mathrm{reg}})\cup\partial X$, so the inclusion of coefficient sheaves is an
+  isomorphism on stalks at $x$; $\mathrm{loc}_{I,I}$ is an isomorphism in degree $0$.  Hence
+  $\mathrm{vertex}_I$ is bijective over $\{x\}$.
+\end{enumerate}
+\end{proof}
+
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Comparison.VertexClass.proved}
+(with \texttt{vertex\_surjective} for step 3).
+\end{document}
