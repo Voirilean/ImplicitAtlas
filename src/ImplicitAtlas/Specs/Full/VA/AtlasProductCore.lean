@@ -227,7 +227,7 @@ variable {dim₁ : S₁ → ℤ} {dim₂ : S₂ → ℤ}
 /-- Koszul orientation data of the product stratification (Pardon Def. 6.3.1): for a *given*
 coboundary family on the lines `o_{(s,t)} := o_s ⊗ o_t`, the parity rule
 `|o_{(s,t)}| = |o_s| + |o_t|` and the two axial formulas (`∂₁ ⊗ 1` along the first factor,
-`1 ⊗ ∂₂` along the second). -/
+`(-1)^{|o_s|} ⊗ ∂₂` along the second, so that the two directions anticommute). -/
 def ProductOrientationData (O₁ : StratumOrientationData S₁ dim₁)
     (O₂ : StratumOrientationData S₂ dim₂)
     (cob : ∀ ⦃p q : S₁ × S₂⦄, p ≤ q → dim₁ q.1 + dim₂ q.2 = dim₁ p.1 + dim₂ p.2 + 1 →
@@ -246,22 +246,27 @@ def ProductOrientationData (O₁ : StratumOrientationData S₁ dim₁)
       cob (p := (s, t)) (q := (s, t')) (Prod.le_def.2 ⟨le_rfl, h⟩)
         (by have h' : dim₁ s + dim₂ t' = dim₁ s + dim₂ t + 1 := by { rw [hd]; ring }; exact h')
         (TensorProduct.tmul ℤ x y)
-        = TensorProduct.tmul ℤ x (O₂.coboundary h hd y)
+        = (if (O₁.line s).parity = 0 then (1 : ℤ) else -1) •
+            TensorProduct.tmul ℤ x (O₂.coboundary h hd y)
 
 /-- Pardon Def. 6.3.1: the orientation lines of the product stratification, with the Koszul
-grading and coboundary maps `∂₁ ⊗ 1` and `1 ⊗ ∂₂`. -/
+grading and coboundary maps `∂₁ ⊗ 1` and `(-1)^{|o_s|} ⊗ ∂₂`.  The dimension functions are
+strictly monotone (as they are on the nonempty strata of a cell-like stratification, Lemma 6.1.5),
+so that a codimension-one incidence of the product moves in exactly one factor. -/
 def ProductOrientationStatement (O₁ : StratumOrientationData S₁ dim₁)
     (O₂ : StratumOrientationData S₂ dim₂) : Prop :=
-  ∃ cob, ProductOrientationData O₁ O₂ cob
+  StrictMono dim₁ → StrictMono dim₂ → ∃ cob, ProductOrientationData O₁ O₂ cob
 
 variable [CompactSpace X] [T2Space X] [CompactSpace Y] [T2Space Y]
   {ι κ : Type} [DecidableEq ι] [DecidableEq κ] {d e : ℤ} [Fintype S₁] [Fintype S₂]
 
 /-- Pardon Def. 6.3.1: the product of two stratified implicit atlases is the stratified implicit
 atlas on `X₁ × X₂` (by `S₁ × S₂`, with index set `ι ⊕ κ`) whose underlying atlas, stratification
-and orientation lines are the product ones. -/
+and orientation lines are the product ones.  As in `ProductOrientationStatement`, the dimension
+functions are strictly monotone. -/
 def ProductStratifiedAtlasStatement (SA : StratifiedAtlas X S₁ ι d) (SB : StratifiedAtlas Y S₂ κ e) :
     Prop :=
+  StrictMono SA.baseStrata.dim → StrictMono SB.baseStrata.dim →
   ∃ SP : StratifiedAtlas (X × Y) (S₁ × S₂) (ι ⊕ κ) (d + e),
     ProductAtlasData SA.atlas SB.atlas SP.atlas ∧
     ProductStratificationData SA.baseStrata SB.baseStrata SP.baseStrata ∧

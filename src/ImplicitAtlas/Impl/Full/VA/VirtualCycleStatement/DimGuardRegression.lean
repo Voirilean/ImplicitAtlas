@@ -1,20 +1,16 @@
 import ImplicitAtlas.Specs.Full.VA.VirtualCycleStatement
 
 /-!
-# Regression checks for the dimension guard on `VA.VirtualCycle` (FIX_VA_VIRTUAL_CYCLE_DIM_GUARD)
+# Regression checks for the dimension of the deformation spaces on `VA.VirtualCycle`
 
-The unguarded second conjunct of `VA.VirtualCycle` was refuted by the empty atlas of virtual
-dimension `-1` (`docs/shared/notes/XT3_VIRTUAL_CYCLE-refutation/Refute.lean`): both
-`DeformationManifoldStatement` and `BoundaryTameEmbeddingStatement` ask for `n : ℕ` with
+The first version of the second conjunct of `VA.VirtualCycle` was refuted by the empty atlas of
+virtual dimension `-1` (`docs/shared/notes/XT3_VIRTUAL_CYCLE-refutation/Refute.lean`): both
+`DeformationManifoldStatement` and `BoundaryTameEmbeddingStatement` asked for `n : ℕ` with
 `(n : ℤ) = d + dim E_𝒜 + #I`, which is impossible for `d = -1`, `ι = ∅`, `I = ∅`.
 
-The repaired statement guards both clauses by `0 ≤ d + dim E_𝒜 + #I`.  These checks, which do
-not assume `VirtualCycle`, verify:
-
-* for the empty atlas with `d = -1`, the unguarded statements are still false, while the guard
-  is false and the guarded implications are therefore vacuously true (no contradiction remains);
-* for the empty atlas with `d = 0`, the guard holds and both manifold statements are actually
-  true (charts on the empty space).
+Both statements now quantify over that `n`.  These checks, which do not assume `VirtualCycle`,
+verify that they hold on the empty atlas of virtual dimension `-1` (no such `n`) and of virtual
+dimension `0` (the deformation space is empty).
 -/
 
 noncomputable section
@@ -101,90 +97,39 @@ theorem card_finset_empty (I : Finset Empty) : I.card = 0 := by
     exact Empty.elim a
   simp [hI]
 
-/-! ### The dimension guard -/
-
-/-- The nonnegativity guard of the repaired conjunct at `I : Finset Empty`. -/
-def guard (d : ℤ) (I : Finset Empty) : Prop :=
-  0 ≤ d + (GA.dimE (emptyAtlas d).lab Finset.univ : ℤ) + (I.card : ℤ)
-
-theorem guard_false_neg (I : Finset Empty) : ¬ guard (-1) I := by
-  unfold guard
-  rw [dimE_emptyAtlas_univ, card_finset_empty]
-  norm_num
-
-theorem guard_true_zero (I : Finset Empty) : guard 0 I := by
-  unfold guard
-  rw [dimE_emptyAtlas_univ, card_finset_empty]
-  norm_num
-
 /-! ### The empty atlas with negative virtual dimension `-1` -/
 
-/-- The unguarded statements are false on the `d = -1` empty atlas. -/
-theorem neg_not_deformationManifold :
-    ¬ DeformationManifoldStatement (A := emptyAtlas (-1)) ∅ ∅ := by
-  rintro ⟨n, H, hs, hr, I₀, C, hn, _⟩
-  rw [dimE_emptyAtlas_univ] at hn
-  simp at hn
+theorem neg_deformationManifold (I J : Finset Empty) :
+    DeformationManifoldStatement (A := emptyAtlas (-1)) I J := by
+  intro _ n hn
+  rw [dimE_emptyAtlas_univ, card_finset_empty] at hn
+  omega
 
-theorem neg_not_boundaryTameEmbedding :
-    ¬ BoundaryTameEmbeddingStatement (A := emptyAtlas (-1)) ∅ ∅ := by
-  rintro ⟨n, H, hs, hr, I₀, C, B, hn, _⟩
-  rw [dimE_emptyAtlas_univ] at hn
-  simp at hn
+theorem neg_boundaryTameEmbedding (I J : Finset Empty) :
+    BoundaryTameEmbeddingStatement (A := emptyAtlas (-1)) I J := by
+  intro _ n _ hn
+  rw [dimE_emptyAtlas_univ, card_finset_empty] at hn
+  omega
 
-/-- With the guard, both conclusions are vacuously true for every `I J` in the `d = -1`
-empty atlas: there is no contradiction anymore. -/
-theorem neg_guarded_deformationManifold (I J : Finset Empty) :
-    guard (-1) I → DeformationManifoldStatement (A := emptyAtlas (-1)) I J :=
-  fun h => absurd h (guard_false_neg I)
+/-! ### The empty atlas with virtual dimension `0` -/
 
-theorem neg_guarded_boundaryTameEmbedding (I J : Finset Empty) :
-    guard (-1) I → BoundaryTameEmbeddingStatement (A := emptyAtlas (-1)) I J :=
-  fun h => absurd h (guard_false_neg I)
+instance (I J : Finset Empty) : IsEmpty ↥(deform (emptyAtlas 0) I J) :=
+  ⟨fun p => Empty.elim p.val.2.2⟩
 
-/-! ### The empty atlas with nonnegative virtual dimension `0` -/
-
-theorem zero_deformationManifold :
-    DeformationManifoldStatement (A := emptyAtlas 0) ∅ ∅ := by
-  refine ⟨0, ℝ, inferInstance, inferInstance, modelWithCornersSelf ℝ ℝ, ∅, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [dimE_emptyAtlas_univ, card_finset_empty]
-    norm_num
+theorem zero_deformationManifold (I J : Finset Empty) :
+    DeformationManifoldStatement (A := emptyAtlas 0) I J := by
+  intro _ n hn
+  rw [dimE_emptyAtlas_univ, card_finset_empty] at hn
+  refine ⟨fun [NeZero n] => absurd (show n = 0 by omega) (NeZero.ne n), fun _ => ⟨?_, ?_⟩⟩
+  · exact singletons_open_iff_discrete.1 fun p => (IsEmpty.false p).elim
   · ext p
-    exact Empty.elim p.val.2.2
-  · intro e he
-    exact (Set.not_mem_empty e he).elim
-  · intro e he
-    exact (Set.not_mem_empty e he).elim
-  · intro p
-    exact Empty.elim p.val.2.2
+    exact (IsEmpty.false p).elim
 
-theorem zero_boundaryTameEmbedding :
-    BoundaryTameEmbeddingStatement (A := emptyAtlas 0) ∅ ∅ := by
-  refine ⟨0, ℝ, inferInstance, inferInstance, modelWithCornersSelf ℝ ℝ, ∅, ∅,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [dimE_emptyAtlas_univ, card_finset_empty]
-    norm_num
-  · ext p
-    exact Empty.elim p.val.2.2
-  · intro e he
-    exact (Set.not_mem_empty e he).elim
-  · intro e he
-    exact (Set.not_mem_empty e he).elim
-  · ext p
-    exact Empty.elim p.val.val.2.2
-  · intro e he
-    exact (Set.not_mem_empty e he).elim
-  · intro e he
-    exact (Set.not_mem_empty e he).elim
-
-/-- The guard is satisfied at `d = 0`, so the guarded forms recover the actual statements. -/
-theorem zero_guarded_deformationManifold :
-    guard 0 ∅ → DeformationManifoldStatement (A := emptyAtlas 0) ∅ ∅ :=
-  fun _ => zero_deformationManifold
-
-theorem zero_guarded_boundaryTameEmbedding :
-    guard 0 ∅ → BoundaryTameEmbeddingStatement (A := emptyAtlas 0) ∅ ∅ :=
-  fun _ => zero_boundaryTameEmbedding
+theorem zero_boundaryTameEmbedding (I J : Finset Empty) :
+    BoundaryTameEmbeddingStatement (A := emptyAtlas 0) I J := by
+  intro _ n _ hn
+  rw [dimE_emptyAtlas_univ, card_finset_empty] at hn
+  exact absurd (show n = 0 by omega) (NeZero.ne n)
 
 end ImplicitAtlas.Impl.Full.VA.VirtualCycleStatement.DimGuardRegression
 end

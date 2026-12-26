@@ -59,32 +59,25 @@ theorem VirtualCycle.enlargementFundamental(H : VirtualCycle) {X : Type} [Topolo
 
 /-! ### Conjuncts 2–3 — §4.2, Def. 4.2.1 (VA01) -/
 
-/-- The equivariant deformation spaces are manifolds with boundary (guarded by the
-nonnegativity hypothesis `0 ≤ d + dim E_𝒜 + #I`). -/
+/-- The equivariant deformation spaces are manifolds with boundary. -/
 theorem VirtualCycle.deformationManifold(H : VirtualCycle) {X : Type} [TopologicalSpace X] [CompactSpace X]
     [T2Space X] {ι : Type} [DecidableEq ι] [Fintype ι] {d : ℤ} (A : GA.Atlas X ι d)
-    (I J : Finset ι)
-    (hdim : 0 ≤ d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ)) :
-    DeformationManifoldStatement (A := A) I J :=
-  (H.2.1 A).1 I J hdim
+    (I J : Finset ι) : DeformationManifoldStatement (A := A) I J :=
+  (H.2.1 A).1 I J
 
-/-- The embeddings of the boundary parts of the deformation spaces are boundary-tame
-(guarded by the nonnegativity hypothesis `0 ≤ d + dim E_𝒜 + #I`). -/
+/-- The embeddings of the boundary parts of the deformation spaces are boundary-tame. -/
 theorem VirtualCycle.boundaryTameEmbedding(H : VirtualCycle) {X : Type} [TopologicalSpace X] [CompactSpace X]
     [T2Space X] {ι : Type} [DecidableEq ι] [Fintype ι] {d : ℤ} (A : GA.Atlas X ι d)
-    (I J : Finset ι)
-    (hdim : 0 ≤ d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ)) :
-    BoundaryTameEmbeddingStatement (A := A) I J :=
-  (H.2.1 A).2.1 I J hdim
+    (I J : Finset ι) : BoundaryTameEmbeddingStatement (A := A) I J :=
+  (H.2.1 A).2.1 I J
 
-/-- The extension maps (4.2.1) for every extension `𝒜 ⊆ 𝒜′` of the atlas on the same space. -/
+/-- The extension maps (4.2.1) for every subatlas `A|_S ⊆ A`. -/
 theorem VirtualCycle.extensionMap(H : VirtualCycle) {X : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
-    {ι : Type} [DecidableEq ι] [Fintype ι] {d : ℤ} (A : GA.Atlas X ι d)
-    {ι' : Type} [DecidableEq ι'] [Fintype ι'] {d' : ℤ} (A' : GA.Atlas X ι' d') (f : ι ↪ ι')
-    (I I' J' J : Finset ι) (hI : I ⊆ I') (hI' : I' ⊆ J') (hJ : J' ⊆ J) (K : KSet X) :
-    ExtensionMapStatement (A := A) (I := I) (J := J) (A' := A') (f := f) (I' := I') (J' := J')
-      (hI := hI) (hI' := hI') (hJ := hJ) (K := K) :=
-  (H.2.1 A).2.2 A' f I I' J' J hI hI' hJ K
+    {ι : Type} [DecidableEq ι] [Fintype ι] {d : ℤ} (A : GA.Atlas X ι d) (S : Set ι)
+    [DecidablePred (· ∈ S)] (hS : GA.RestrictionValid A S) (I J I' J' : Finset ↥S)
+    (hI : I ⊆ I') (hI' : I' ⊆ J') (hJ : J' ⊆ J) (K : KSet X) :
+    ExtensionMapStatement A S hS I J I' J' hI hI' hJ K :=
+  (H.2.1 A).2.2 S hS I J I' J' hI hI' hJ K
 
 /-- Compatibility of the equivariant deformation spaces with the PhaseOne deformation spaces
 over the trivial-group atlas. -/

@@ -7,12 +7,14 @@ Lemma 4.3.1 (p. 37) — manifold structure and tame embedding, recorded for VA04
 
 Card VA01 (SPEC).  Everything proved here follows from the GA axioms (`Compatible`, `lifts`,
 `Footprints.equivariant`).  The general extension case `𝒜 ⊆ 𝒜′` is recorded as a statement
-(`ExtensionMapStatement`), since the GA Specs carry no atlas-extension structure; the case
+(`ExtensionMapStatement`), with `𝒜` the restriction of `𝒜′` to a subset of its index set; the case
 `𝒜 = 𝒜′` of (4.2.1) (which contains (4.2.8)) is constructed as `deformMap`.
 -/
 import Mathlib
 import ImplicitAtlas.Specs.PhaseOne
 import ImplicitAtlas.Specs.Full.GA.Atlas
+import ImplicitAtlas.Specs.Full.GA.Restriction
+import ImplicitAtlas.Specs.Full.HA.RelativeDuality
 
 open scoped ContDiff Manifold
 
@@ -364,34 +366,28 @@ theorem deformMap_equivariant {I' J' : Finset ι} (hI : I ⊆ I') (hI' : I' ⊆ 
 
 section Extension
 
-variable {ι' : Type} [DecidableEq ι'] [Fintype ι'] {d' : ℤ}
+variable {ι' : Type} [DecidableEq ι'] [Fintype ι']
 
-/-- **(4.2.1)**, general case (statement with explicit premises).  The GA Specs carry no
-atlas-extension structure, so the extension `𝒜 ⊆ 𝒜′` enters through the *padding map*
-`pad : X_{I,J,𝒜} → X_{fI,fJ,𝒜′}` (the inclusion of deformation spaces: `t` and `e` extended by
-zero on `𝒜′ ∖ 𝒜`, chart point unchanged), whose required properties are the explicit premises:
-`pad` is continuous, identifies the time coordinates along `f : 𝒜 ↪ 𝒜′`, and transports the
-support and atlas-boundary conditions.  Conclusion: a continuous map
-`Φ : X_{I,J,𝒜} × E_{𝒜′∖𝒜} → X_{I′,J′,𝒜′}`, `(e,t,x; e″) ↦ (e ⊕ e″, t ⊕ 0, ψ_{fJ′,fJ}(x))`, i.e.
-`t_{𝒜′∖𝒜} = 0`, the `𝒜′∖𝒜`-component of the obstruction vector is `e″`, the `𝒜`-component is that
-of `pad`, the chart component is `ψ_{fJ′,fJ} ∘ pad`, and support / atlas boundary are preimages. -/
-def ExtensionMapStatement (A' : GA.Atlas X ι' d') (f : ι ↪ ι') (hI : I ⊆ I') (hI' : I' ⊆ J')
+/-- **(4.2.1)**, general case (statement).  The atlas `𝒜` is the subatlas `A'|_S` of `𝒜′ = A'`
+indexed by `S ⊆ ι'` (Pardon Def. 5.1.1, `GA.Atlas.restrict`).  There is a continuous map
+`Φ : X_{I,J,𝒜} × E_{𝒜′∖𝒜} → X_{I′,J′,𝒜′}`, `(e,t,x; v) ↦ (e ⊕ v, t ⊕ 0, ψ_{J′J}(x))`: the new
+time coordinates vanish, the `𝒜`-components of the obstruction vector are those of `e`, the
+`𝒜′∖𝒜`-component is `v`, a point lands in the support `X^K` (where the whole obstruction vector
+vanishes) iff it does so before and `v = 0`, and the atlas-boundary part is the preimage. -/
+def ExtensionMapStatement (A' : GA.Atlas X ι' d) (S : Set ι') [DecidablePred (· ∈ S)]
+    (hS : GA.RestrictionValid A' S) (I J I' J' : Finset ↥S) (hI : I ⊆ I') (hI' : I' ⊆ J')
     (hJ : J' ⊆ J) (K : KSet X) : Prop :=
-  ∀ pad : ContinuousMap ↥(deform A I J) ↥(deform A' (Finset.image f I) (Finset.image f J)),
-    (∀ p b, (pad p).val.2.1 (f b) = p.val.2.1 b) →
-    (∀ p, pad p ∈ supp A' _ _ K ↔ p ∈ supp A I J K) →
-    (∀ p, pad p ∈ boundaryPart A' _ _ ↔ p ∈ boundaryPart A I J) →
-    ∃ Φ : ContinuousMap
-        (↥(deform A I J) × GA.E A'.lab (Finset.univ \ Finset.image f Finset.univ))
-        ↥(deform A' (Finset.image f I') (Finset.image f J')),
-      (∀ p v, (Φ (p, v)).val.2.1 = Function.extend f p.val.2.1 0) ∧
-      (∀ p v b, (Φ (p, v)).val.1 ⟨f b, Finset.mem_univ _⟩ =
-        (pad p).val.1 ⟨f b, Finset.mem_univ _⟩) ∧
-      (∀ p v, GA.eCompl A'.lab (Finset.subset_univ _) (Φ (p, v)).val.1 = v) ∧
-      (∀ p v, GA.Foot A'.transitions (Finset.image f J') (Finset.image f J) (pad p).val.2.2
-        (Φ (p, v)).val.2.2) ∧
-      (∀ p v, Φ (p, v) ∈ supp A' _ _ K ↔ p ∈ supp A I J K) ∧
-      (∀ p v, Φ (p, v) ∈ boundaryPart A' _ _ ↔ p ∈ boundaryPart A I J)
+  ∃ Φ : ContinuousMap
+      (↥(deform (A'.restrict S hS) I J) ×
+        GA.E A'.lab (Finset.univ \ GA.upSet S (Finset.univ : Finset ↥S)))
+      ↥(deform A' (GA.upSet S I') (GA.upSet S J')),
+    (∀ p v, (Φ (p, v)).val.2.1 = Function.extend (Subtype.val : ↥S → ι') p.val.2.1 0) ∧
+    (∀ p v (b : ↥S), (Φ (p, v)).val.1 ⟨b.val, Finset.mem_univ _⟩ =
+      p.val.1 ⟨b, Finset.mem_univ _⟩) ∧
+    (∀ p v, GA.eCompl A'.lab (Finset.subset_univ _) (Φ (p, v)).val.1 = v) ∧
+    (∀ p v, GA.Foot A'.transitions (GA.upSet S J') (GA.upSet S J) p.val.2.2 (Φ (p, v)).val.2.2) ∧
+    (∀ p v, Φ (p, v) ∈ supp A' _ _ K ↔ p ∈ supp (A'.restrict S hS) I J K ∧ v = 0) ∧
+    (∀ p v, Φ (p, v) ∈ boundaryPart A' _ _ ↔ p ∈ boundaryPart (A'.restrict S hS) I J)
 
 end Extension
 
@@ -408,38 +404,30 @@ def TrivialCompatStatement (B : ImplicitAtlas.Atlas X ι d) : Prop :=
       (e'.toContinuousMap).comp (deformMap (GA.ofTrivial B) I J h g k) =
         (ImplicitAtlas.deformationMap B h g k).comp (e.toContinuousMap)
 
-/-- **Lemma 4.3.1** (Pardon p. 37), recorded for VA04 (statement): by the submersion axiom,
-`X_{I,J,𝒜}` is a topological manifold with boundary (naturally, with corners) of dimension
-`n = vdim_𝒜 X + dim E_𝒜 + #I`, modelled on a model with corners `I₀`, and the boundary of the
-manifold is the union of the closed atlas-boundary piece `(∂X)_{I,J,𝒜}` and the orthant faces
-`t_α = 0`, `α ∈ I`. -/
+/-- **Lemma 4.3.1** (Pardon p. 37), recorded for VA04 (statement): for `I ⊆ J`, by the
+submersion axiom `X_{I,J,𝒜}` is a topological manifold with boundary (naturally, with corners) of
+dimension `n = vdim_𝒜 X + dim E_𝒜 + #I`, and the boundary of the manifold is the union of the
+closed atlas-boundary piece `(∂X)_{I,J,𝒜}` and the orthant faces `t_α = 0`, `α ∈ I`.  In
+dimension `n = 0` the space is discrete and this union is empty. -/
 def DeformationManifoldStatement (I J : Finset ι) : Prop :=
-  ∃ (n : ℕ) (H : Type) (hs : NormedAddCommGroup H) (hr : NormedSpace ℝ H)
-    (I₀ : ModelWithCorners ℝ H H) (𝒞 : Set (PartialHomeomorph ↥(deform A I J) H)),
-    (n : ℤ) = d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ) ∧
-    (⋃ e ∈ 𝒞, e.source) = Set.univ ∧
-    (∀ e ∈ 𝒞, IsOpen e.source ∧ IsOpen e.target ∧ e.target ⊆ Set.range I₀) ∧
-    (∀ e ∈ 𝒞, ∀ e' ∈ 𝒞, IsOpen (e.symm.trans e').source) ∧
-    (∀ p : ↥(deform A I J),
-      (∀ e ∈ 𝒞, p ∈ e.source → e p ∈ frontier (Set.range I₀)) ↔
-        p ∈ boundaryPart A I J ∪ ⋃ α ∈ I, face A I J α)
+  I ⊆ J → ∀ n : ℕ, (n : ℤ) = d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ) →
+    (∀ [NeZero n], ∃ c : ChartedSpace (EuclideanHalfSpace n) ↥(deform A I J),
+      letI := c
+      HA.boundaryPoints n ↥(deform A I J) = boundaryPart A I J ∪ ⋃ α ∈ I, face A I J α) ∧
+    (n = 0 → DiscreteTopology ↥(deform A I J) ∧
+      boundaryPart A I J ∪ ⋃ α ∈ I, face A I J α = ∅)
 
 /-- **Lemma 4.3.1** (recorded for VA04, statement): the atlas-boundary piece
 `(∂X)_{I,J,𝒜} ⊆ ∂(X_{I,J,𝒜})` is a closed, tamely embedded codimension-zero submanifold with
-boundary: it carries a manifold-with-boundary atlas of the same dimension `n`, every chart of
-which is the restriction of a chart of `X_{I,J,𝒜}` (tameness), cf. `isClosed_boundaryPart`. -/
+boundary of the manifold structure of dimension `n` above, cf. `isClosed_boundaryPart`.  (In
+dimension `0` it is empty, see `DeformationManifoldStatement`.) -/
 def BoundaryTameEmbeddingStatement (I J : Finset ι) : Prop :=
-  ∃ (n : ℕ) (H : Type) (hs : NormedAddCommGroup H) (hr : NormedSpace ℝ H)
-    (I₀ : ModelWithCorners ℝ H H) (𝒞 : Set (PartialHomeomorph ↥(deform A I J) H))
-    (ℬ : Set (PartialHomeomorph ↥(boundaryPart A I J) H)),
-    (n : ℤ) = d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ) ∧
-    (⋃ e ∈ 𝒞, e.source) = Set.univ ∧
-    (∀ e ∈ 𝒞, IsOpen e.source ∧ IsOpen e.target ∧ e.target ⊆ Set.range I₀) ∧
-    (∀ e ∈ 𝒞, ∀ e' ∈ 𝒞, IsOpen (e.symm.trans e').source) ∧
-    (⋃ e ∈ ℬ, e.source) = Set.univ ∧
-    (∀ e ∈ ℬ, IsOpen e.source ∧ IsOpen e.target ∧ e.target ⊆ Set.range I₀) ∧
-    (∀ e ∈ ℬ, ∃ e' ∈ 𝒞, e.source = (Subtype.val ⁻¹' e'.source) ∧
-      ∀ x ∈ e.source, e x = e' x.val)
+  I ⊆ J → ∀ (n : ℕ) [NeZero n],
+    (n : ℤ) = d + (GA.dimE A.lab Finset.univ : ℤ) + (I.card : ℤ) →
+    ∃ c : ChartedSpace (EuclideanHalfSpace n) ↥(deform A I J),
+      letI := c
+      HA.boundaryPoints n ↥(deform A I J) = boundaryPart A I J ∪ ⋃ α ∈ I, face A I J α ∧
+      HA.IsTameBoundarySubmanifold n ↥(deform A I J) (boundaryPart A I J)
 
 end ImplicitAtlas.Full.VA
 

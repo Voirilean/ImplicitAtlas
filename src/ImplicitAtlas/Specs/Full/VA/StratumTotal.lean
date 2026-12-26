@@ -45,11 +45,13 @@ variable {X S : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X] [Partial
 /-! ## The geometric hypotheses on the orientation data -/
 
 /-- The coboundary maps anticommute across every interval of codimension two (for every stratum
-which occurs in some chart).  In Pardon this follows from the compatibility of the coboundary maps
-with the geometric boundary maps and Lemma 6.1.5. -/
+which occurs at a regular point of some chart).  In Pardon this follows from the compatibility of
+the coboundary maps with the geometric boundary maps (diagram (6.1.1) and
+`NormalOrientationCompatibility.boundaryIso_anticomm`) and Lemma 6.1.5. -/
 def CoboundaryAnticommute : Prop :=
   ∀ s u : S, SA.baseStrata.dim u = SA.baseStrata.dim s + 2 →
-    (∃ (J : Finset ι) (x : SA.atlas.charts.space J), SA.chartLevel J x ≤ s) →
+    (∃ (J : Finset ι) (x : SA.atlas.charts.space J),
+      x ∈ SA.atlas.charts.reg J ∧ SA.chartLevel J x ≤ s) →
     ∀ v : (SA.orientData.line s).carrier,
       (∑ t : S, if h : (s ≤ t ∧ SA.baseStrata.dim t = SA.baseStrata.dim s + 1) ∧
           (t ≤ u ∧ SA.baseStrata.dim u = SA.baseStrata.dim t + 1) then
@@ -364,12 +366,13 @@ theorem stratumD_sq (hA : CoboundaryAnticommute SA) (q : ℤ) (x : StratumTerm S
     refine line_ext fun γ v => ?_
     change stratumD SA hv R h K (q+1) (stratumD SA hv R h K q
       (stratumIn SA hv R h K s q (γ ⊗ₜ[R] ((1 : R) ⊗ₜ[ℤ] v)))) = 0
-    by_cases hne : ∃ (J : Finset ι) (x : SA.atlas.charts.space J), SA.chartLevel J x ≤ s
+    by_cases hne : ∃ (J : Finset ι) (x : SA.atlas.charts.space J),
+        x ∈ SA.atlas.charts.reg J ∧ SA.chartLevel J x ≤ s
     swap
     · have hγ : γ = 0 := by
         refine flagSum_eq_zero (fun a b _ m y => ?_) q γ
         haveI : IsEmpty ↥(deform (closedAtlas SA hv s) a b) :=
-          ⟨fun p => hne ⟨b, p.val.2.2.val, p.val.2.2.property⟩⟩
+          ⟨fun p => hne ⟨b, p.val.2.2.val, p.property.2.1, p.val.2.2.property⟩⟩
         exact partialRel_eq_zero_of_isEmpty (closedAtlas SA hv s) R a b _ m y
       rw [hγ, TensorProduct.zero_tmul, map_zero, map_zero, map_zero]
     · rw [stratumD_tmul, map_add, map_smul, map_sum, stratumD_tmul, HA.flagD_sq,
@@ -1267,7 +1270,7 @@ theorem stratumProjection_d (hA : CoboundaryAnticommute SA) (hI : InteriorFacesC
                   rfl
                 · exact (map_zero ev).symm
               rw [Finset.sum_congr rfl fun t _ => e t, ← map_sum ev,
-                hA s u (by omega) ⟨J, x.1, x.2.2⟩ v, map_zero]
+                hA s u (by omega) ⟨J, x.1, x.2.1, x.2.2⟩ v, map_zero]
             have hint : ∀ t : S, t ∉ SA.baseStrata.boundary → (∑ u : S, G t u) = 0 := by
               intro t htb
               by_cases h1 : s ≤ t ∧ SA.baseStrata.dim t = SA.baseStrata.dim s + 1

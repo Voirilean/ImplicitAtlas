@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+\title{FIX\_VA\_VIRTUAL\_CYCLE\_FULL: repairing five conjuncts of \texttt{VA.VirtualCycle}}
+\date{}
+\begin{document}
+\maketitle
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6. The counterexamples to the old
+statements are listed in \texttt{docs/shared/notes/XT3\_VIRTUAL\_CYCLE-refutation/README.md}
+(compiled in the jobs named there; only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound} are used).
+
+No hypothesis of the target is removed to make a proof possible; each change restores what the
+paper says, or records a property that the paper has and the abstract data did not.
+
+\section*{Changes}
+
+\paragraph{Conjunct 2a: manifold structure and tame boundary (Lemma 4.3.1, p.~37).}
+The old statements asked for an atlas of $X_{I,J,\mathcal A}$ whose charts have open image
+inside the range of the model embedding, so all points were interior and a nonempty boundary
+part was impossible. The dimension $n$ was also unrelated to the model. Now, for $I\subseteq J$
+and $n=d+\dim E_{\mathcal A}+|I|$: if $n\neq0$ there is a charted space over the half space
+$\mathbb R^n_{\ge0}$ whose boundary points are exactly
+$(\partial X)_{I,J}\cup\bigcup_{\alpha\in I}\{t_\alpha=0\}$ (and, in the tame version, this
+set is a tame boundary submanifold); if $n=0$ the space is discrete and this set is empty.
+The case $n=0$ is needed because there is no half space of dimension zero.
+
+\emph{The case $n=0$.} Since $\dim E_{\mathcal A}\ge\dim E_J$ and every point of
+$X_{I,J,\mathcal A}$ has a regular chart point, $d+\dim E_J\ge 0$ forces $I=\emptyset$,
+$\dim E_{\mathcal A}=0$ and $d=0$. The chart coordinates are then trivial, and the lifting
+property of the atlas makes each point of the chart at level $J$ isolated; all obstruction
+spaces vanish and all deformation parameters are zero, so $X_{I,J,\mathcal A}$ is discrete.
+A boundary chart point would force dimension at least one.
+
+\paragraph{Conjunct 2b: extension maps ((4.2.1), Def.~4.2.1).}
+The old statement used two unrelated atlases and an arbitrary padding map, and its support
+equivalence contradicted the formula for the new obstruction coordinates. The statement now
+takes $\mathcal A=\mathcal A'|_S$ and the canonical zero extension: for
+$p\in X_{I,J,\mathcal A}$ and $v\in E_{\mathcal A'\setminus\mathcal A}$ the image has
+deformation parameters extended by zero, obstruction coordinate $(p_e,v)$ and chart point
+$\psi_{J'J}p$. It lies in the support exactly when $p$ does and $v=0$, and boundary points
+correspond.
+
+\paragraph{Conjunct 4: absolute orientation identification ((4.3.17)--(4.3.18)).}
+The degree of the first cone component occurred as a hypothesis of both clauses; for
+$d+\dim E_{\mathcal A}=0$ no natural number satisfied it, both clauses were empty, and the
+identification was not unique. The interior clause now accepts an arbitrary first component
+and asks for no degree of it; the boundary clause is unchanged. Only the underlying
+\texttt{ZerothIso} is used downstream.
+
+\paragraph{Conjunct 11: anticommutation of the coboundary maps (Def.~6.1.6).}
+The boundary isomorphisms of \texttt{NormalOrientationCompatibility} were arbitrary, so
+anticommutation could not follow. In the paper they are the outward normal isomorphisms, and
+on a corner of codimension two the two composites through the two intermediate strata differ
+by a sign. This is now the field \texttt{boundaryIso\_anticomm}. The condition under which
+anticommutation is claimed now asks for a \emph{regular} chart point of level $\le s$; the two
+uses in \texttt{StratumTotal.lean} are at points of deformation spaces, which carry regular
+chart points. Restriction of a stratified atlas to the boundary or to a closed union of strata
+keeps the boundary isomorphisms (the twist there is $c\otimes\mathrm{id}$, with no sign), so
+the new field is inherited. The proof of anticommutation itself (two applications of the
+diagram (6.1.1), Lemma 6.1.5 and the stratified lifting property) belongs to
+\texttt{XT3\_VIRTUAL\_CYCLE}.
+
+\paragraph{Conjuncts 14 and 15: products (Def.~6.3.1).}
+With arbitrary dimension functions a codimension-one relation in the product can move both
+factors. Both statements now assume that the dimension functions are strictly monotone. The
+second direction of the product orientation data carries the Koszul sign $(-1)^{|o_s|}$, so
+that the two directions anticommute, as required by conjunct 11.
+
+\paragraph{Known gaps left unchanged.}
+\texttt{tautologicalOnPoints} is not added: the maps $j_1,j_2,j_{12},\tau,\kappa$ are free
+parameters, so a universally quantified statement is false and an existential one is
+satisfied by zero; a meaningful statement needs canonical $\tau,\kappa$, which the repository
+does not define. Conjuncts 12 and 13 are therefore true but carry no content.
+\texttt{ProductStratifiedAtlasStatement} still does not require the coboundaries of the
+product to be given by the product formula.
+
+\section*{Regression checks}
+The file \texttt{FullFixRegression.lean} does not assume \texttt{VirtualCycle} and proves:
+\begin{itemize}
+\item \texttt{deformationManifold}, \texttt{boundaryTameEmbedding}: the repaired conjunct 2a
+  for every atlas and all $I,J$, including $n=0$ (hence in particular on the half-space atlas
+  of the counterexample);
+\item \texttt{extensionMap}: the repaired conjunct 2b for every subatlas;
+\item \texttt{productOrientation}: the repaired conjunct 14 for all orientation data with
+  strictly monotone dimensions;
+\item \texttt{anticommute\_of\_empty\_regular}: the orientation data on $\{0,1\}^2$ with
+  identity coboundaries, which refuted conjunct 11, form a stratified atlas with the new field
+  and satisfy the repaired condition.
+\end{itemize}
+Two regressions asked for by the card are not provided.
+\begin{itemize}
+\item Conjunct 4, ``$j$ and $-j$ cannot both be identifications on the one point atlas''.
+  This needs a cycle of the slice pair with nonzero homology class, transported through
+  \texttt{obsCross}, \texttt{toPoint} and \texttt{pointCross}, that is, the point case of the
+  local description (4.3.1)--(4.3.2). That computation is part of the proof of the theorem
+  itself (\texttt{XT3\_VIRTUAL\_CYCLE}) and is not repeated here. What is checked by the types
+  is that the interior clause no longer mentions a degree of the first component, which was
+  the only source of vacuity used by the counterexample.
+\item Conjunct 15 is not proved here; its statement is changed only by the two monotonicity
+  hypotheses.
+\end{itemize}
+\end{document}

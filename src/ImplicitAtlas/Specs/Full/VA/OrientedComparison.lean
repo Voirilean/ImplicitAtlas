@@ -336,27 +336,26 @@ def IsRelativeOrientationIdentification
               (HomologicalComplex.homologyMap (sliceChainMap A R I K) _ c)))) w) ⊗ₜ[R] v)
 
 /-- **The local description of (4.3.1)** for the cones (4.3.13): a cycle of the absolute
-vertex is a pair (boundary chain `a`, chain `b`); if both come from the slices then the value
-at an interior point is read from `b` and at a boundary point from `a`, the outward normal
-being first in the cone as in (A.6.3). -/
+vertex is a pair (boundary chain `a'`, chain `b`).  At an interior point the value is read from
+`b`, coming from a slice chain, whatever `a'` is (`a'` is supported over the atlas boundary); at a
+boundary point it is read from `a`, when both components come from the slices, the outward normal
+being first in the cone as in (A.6.3).  The interior clause does not ask for a chain degree of the
+first component, so it is not vacuous when `d + dim E_𝒜 = 0`. -/
 def IsAbsoluteOrientationIdentification
     (j : HA.KArrow (HA.degreeZero (virtualAbs A R h)) (orientationComplex O ∅)) : Prop :=
   ZerothIso j ∧
-  ∀ (I : Finset ι) (K : KSet X) (N M : ℕ) (hN : (chainIndex (chainShift A)).f N = 0)
-    (hM : (chainIndex (chainShift A)).f M = 1)
+  (∀ (I : Finset ι) (K : KSet X) (N : ℕ) (hN : (chainIndex (chainShift A)).f N = 0)
     (z : ((partialAbs A R I I).obj K).cycles 0)
-    (a : (boundarySliceChains A R I K).X M) (b : (sliceChains A R I K).X N),
+    (a' : ↥(((boundaryK A R I I).obj K).X (0 + 1))) (b : (sliceChains A R I K).X N),
     (((partialAbs A R I I).obj K).iCycles 0).hom z =
-      ((((boundaryChains A R I I K).extendXIso (chainIndex (chainShift A)) hM).inv.hom
-          (((boundarySliceChainMap A R I K).f M).hom a),
-        ((twistedChains A R I I K).extendXIso (chainIndex (chainShift A)) hN).inv.hom
+      ((a', ((twistedChains A R I I K).extendXIso (chainIndex (chainShift A)) hN).inv.hom
           (((sliceChainMap A R I K).f N).hom b)) :
         ↥(((boundaryK A R I I).obj K).X (0 + 1)) × ↥(((partialRel A R I I).obj K).X 0)) →
     ∀ (x : X) (hx : x ∈ K.1),
       let s := zerothMap j K
         (HomologicalComplex.homologyMap (HA.vertexIncl (absDiagram A R h K) I) 0
           ((((partialAbs A R I I).obj K).homologyπ 0).hom z))
-      (∀ (y : A.Regular I) (p : GA.Foot A.transitions ∅ I y.val (A.base x))
+      ∀ (y : A.Regular I) (p : GA.Foot A.transitions ∅ I y.val (A.base x))
         (hy : y.val ∉ A.charts.bd I)
         (_ : N = GA.regDim A I + GA.dimE A.lab (Finset.univ \ I))
         (w : GA.ObsLine A.lab I R) (v : GA.ObsLine A.lab (Finset.univ \ I) R)
@@ -375,7 +374,21 @@ def IsAbsoluteOrientationIdentification
             (GA.regDim A I) (GA.dimE A.lab (Finset.univ \ I))
             ((eqToHom (GA.chartLine_of_not_bd A I y hy R)).hom
               (e I x y p (valueAt O ∅ K x hx s) w) ⊗ₜ[R] v)) ∧
-      (∀ (y : GA.BoundaryRegular A I) (p : GA.Foot A.transitions ∅ I y.val.val (A.base x))
+  (∀ (I : Finset ι) (K : KSet X) (N M : ℕ) (hN : (chainIndex (chainShift A)).f N = 0)
+    (hM : (chainIndex (chainShift A)).f M = 1)
+    (z : ((partialAbs A R I I).obj K).cycles 0)
+    (a : (boundarySliceChains A R I K).X M) (b : (sliceChains A R I K).X N),
+    (((partialAbs A R I I).obj K).iCycles 0).hom z =
+      ((((boundaryChains A R I I K).extendXIso (chainIndex (chainShift A)) hM).inv.hom
+          (((boundarySliceChainMap A R I K).f M).hom a),
+        ((twistedChains A R I I K).extendXIso (chainIndex (chainShift A)) hN).inv.hom
+          (((sliceChainMap A R I K).f N).hom b)) :
+        ↥(((boundaryK A R I I).obj K).X (0 + 1)) × ↥(((partialRel A R I I).obj K).X 0)) →
+    ∀ (x : X) (hx : x ∈ K.1),
+      let s := zerothMap j K
+        (HomologicalComplex.homologyMap (HA.vertexIncl (absDiagram A R h K) I) 0
+          ((((partialAbs A R I I).obj K).homologyπ 0).hom z))
+      ∀ (y : GA.BoundaryRegular A I) (p : GA.Foot A.transitions ∅ I y.val.val (A.base x))
         (_ : M = GA.regDim A I - 1 + GA.dimE A.lab (Finset.univ \ I))
         (w : GA.ObsLine A.lab I R) (v : GA.ObsLine A.lab (Finset.univ \ I) R)
         (ζ : (boundarySlicePair A R I y).cycles

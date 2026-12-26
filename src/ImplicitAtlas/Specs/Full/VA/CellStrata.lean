@@ -444,7 +444,9 @@ for every chart `I` and stratum `s`, an isomorphism of integer orientation sheav
                v                           v
    o_{(X_I^reg)_{≤ t}} ⊗ o_t  ——≃——>  o_{X_I^reg}
    ```
-   commutes on every stalk over `(X_I^reg)_{≤ s}`. -/
+   commutes on every stalk over `(X_I^reg)_{≤ s}`.
+3. **corner compatibility**: across a codimension-two interval the boundary isomorphisms through
+   two different intermediate strata are opposite (`boundaryIso_anticomm`). -/
 structure NormalOrientationCompatibility (σ : Stratification X S) (A : GA.Atlas X ι d)
     (u : ∀ I, A.charts.space I → S) (O : StratumOrientationData S σ.dim) where
   /-- Orientation sheaf `o_{X_I^reg}` over `ℤ` on each regular locus `X_I^reg`. -/
@@ -499,6 +501,17 @@ structure NormalOrientationCompatibility (σ : Stratification X S) (A : GA.Atlas
     normalIso I t ⟨y.val, le_trans y.property hst⟩
       (TensorProduct.tmul ℤ ((boundaryIso I hst hdim y).symm ω) (O.coboundary hst hdim v)) =
     normalIso I s y (TensorProduct.tmul ℤ ω v)
+  /-- **Corner compatibility of the geometric boundary maps** (Def. 6.1.6 with Lemma 6.1.5 (v)):
+  across a codimension-two interval `s ≤ w`, the composites of the boundary isomorphisms through
+  two different intermediate strata are opposite, as for the two faces meeting in a corner, each
+  identified through its outward normal. -/
+  boundaryIso_anticomm : ∀ (I : Finset ι) ⦃s t₁ t₂ w : S⦄ (h₁ : s ≤ t₁) (h₁' : t₁ ≤ w)
+    (h₂ : s ≤ t₂) (h₂' : t₂ ≤ w) (d₁ : σ.dim t₁ = σ.dim s + 1) (d₁' : σ.dim w = σ.dim t₁ + 1)
+    (d₂ : σ.dim t₂ = σ.dim s + 1) (d₂' : σ.dim w = σ.dim t₂ + 1), t₁ ≠ t₂ →
+    ∀ (y : ↥(regClosedStratum A u I s))
+      (θ : (stratumOrient I w).fiber ⟨y.val, le_trans y.property (le_trans h₁ h₁')⟩),
+      boundaryIso I h₁ d₁ y (boundaryIso I h₁' d₁' ⟨y.val, le_trans y.property h₁⟩ θ) =
+        -boundaryIso I h₂ d₂ y (boundaryIso I h₂' d₂' ⟨y.val, le_trans y.property h₂⟩ θ)
 
 /-- **Definition 6.1.6** (Pardon p. 48): an implicit atlas of dimension `d` with boundary and
 cell-like stratification on `(X, ∂X) → (S, ∂S)` (with finite poset `S`). -/
