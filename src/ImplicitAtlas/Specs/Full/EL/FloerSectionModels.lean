@@ -555,8 +555,9 @@ def FloerEL04Bridge : Prop :=
     [NormedAddCommGroup Wt] [NormedSpace ℝ Wt]
     (ms : FloerSourceModel x Ws) (mt : FloerTargetModel x Wt),
     (∃! e : r.Xs ≃L[ℝ] Ws, ∀ w s ξ, r.relS w s → dict.SrcCorr δb x.raw.δ ξ s →
-        ms.rel (e w) ξ) ∧
-    (∃! e : r.Xt ≃L[ℝ] Wt, ∀ w η ζ, r.relT w η → dict.TgtCorr ζ η → mt.rel (e w) ζ)
+        ξ ∈ ms.choice.sourceCarrier → ms.rel (e w) ξ) ∧
+    (∃! e : r.Xt ≃L[ℝ] Wt, ∀ w η ζ, r.relT w η → dict.TgtCorr ζ η →
+        ζ ∈ mt.choice.targetCarrier → mt.rel (e w) ζ)
 
 /-- **Statement** (to be proved; Pardon C.1.6, C.4, B.4, B.5): the weighted section spaces along
 the cylinder of every operator datum are Banach spaces realized by the models above, independently

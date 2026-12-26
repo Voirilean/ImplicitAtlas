@@ -174,6 +174,10 @@ import ImplicitAtlas.Impl.Full.EL.MovingIntersectionIFT.LocalZero
 import ImplicitAtlas.Impl.Full.EL.MovingIntersectionIFT.PartialSurjectivity
 import ImplicitAtlas.Impl.Full.EL.MovingIntersectionIFT.TangentKernel
 import ImplicitAtlas.Impl.Full.EL.NormalizedElliptic.NodalSubspace
+import ImplicitAtlas.Impl.Full.EL.PuncturedTargetRegression.Rows
+import ImplicitAtlas.Impl.Full.EL.PuncturedTargetRegression.Sign
+import ImplicitAtlas.Impl.Full.EL.PuncturedTargetRegression.Torus
+import ImplicitAtlas.Impl.Full.EL.PuncturedTargetRegression.Vanishing
 import ImplicitAtlas.Impl.Full.EL.SobolevBundle.Witnesses
 import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.Basic
 import ImplicitAtlas.Impl.Full.EL.SobolevChartBanach.JetAlgebra

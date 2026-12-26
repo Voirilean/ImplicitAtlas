@@ -194,7 +194,7 @@ def FloerLocalCoefficients (C : FloerConnectionData F) (U : Set PlaneCoord)
     ∀ (v : F.target.E) (A : (ℝ × ℝ) →L[ℝ] F.target.E),
       let y := floerTS (lift z)
       let test := fun b => (S b).symm (F.fromCoords P.base (P.uCoord (lift b))
-        (v + A (floerTS (lift b) - y)))
+        (v + A (floerTS (dlift z (b - z)))))
       F.toCoords P.base (F.liftMap (lift z)) (T z (L.applySmooth test z)) =
         floerPrincipalValue C .trajectory P.base y v (fderiv ℝ (F.localMap P.base) y) A
           (floerTS (dlift z (planeDir 0)))

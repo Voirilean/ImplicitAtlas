@@ -51,6 +51,11 @@ structure ChartData where
   tensor : L.data.A → (Fin L.r → PlaneCoord) → PlaneCoord → V → L.E →L[ℝ] (Fin 2 → V)
   normal : Fin L.r → (V × ℝ × (Fin n → ℝ)) → PlaneCoord
   Z : L.data.A → PlaneCoord → Matrix ι ι ℝ
+  /-- The value of `u` at the node which a bubble end stands for (the centre of its disc). -/
+  endValue : L.data.E → T.M
+  /-- The coordinates of the tangent space at `endValue e` given by the limit (disc) frame of the
+  bubble end `e`. -/
+  endCoords : ∀ e : L.data.E, TangentSpace T.I (endValue e) ≃L[ℝ] V
 
 namespace ChartData
 variable {L} (g : ChartData L)
@@ -195,32 +200,50 @@ theorem split_total (h : g.Legal) (a : L.data.A) {y : PlaneCoord}
     Pi.add_apply, Finset.sum_apply]
   abel
 
+/-- The value of `u` at a branch of a node: at a core point, resp. the node value of a bubble
+end. -/
+def branchValue : RowNodeBranch L.data → g.T.M
+  | .core pt _ _ _ => g.u pt
+  | .bubbleEnd e _ => g.endValue e
+
+/-- The frame of the common tangent fibre used at a branch: the chart coordinates at a core point,
+resp. the limit frame of a bubble end. -/
+def branchCoords : RowNodeBranch L.data → (g.T.E →L[ℝ] V)
+  | .core pt chart _ _ => g.coords chart (g.u pt)
+  | .bubbleEnd e _ => (g.endCoords e).toContinuousLinearMap
+
+/-- The neck condition at a branch.  A bubble end lies beyond its collar, which is in the neck
+(`Legal.collar`). -/
+def branchInNeck : RowNodeBranch L.data → Prop
+  | .core pt _ _ _ => pt ∈ g.neck
+  | .bubbleEnd _ _ => True
+
 /-- At nodes identify the actual tangent fibres before imposing matching.
 Selected transverse marks belong to the smooth locus. -/
-def Nodal {b : ℕ} (n : Fin b → NodePair L.data.S ι) : Prop :=
+def Nodal {b : ℕ} (n : Fin b → RowNode L.data) : Prop :=
   ∀ j, let N := n j
-       g.u N.plus = g.u N.minus ∧ N.plus ∈ g.neck ∧ N.minus ∈ g.neck ∧
-       (∀ v, N.glue.mulVec (g.coords N.plusChart (g.u N.plus) v) =
-         g.coords N.minusChart (g.u N.plus) v) ∧
-       ∀ i, (L.crossing i).pt ≠ N.plus ∧ (L.crossing i).pt ≠ N.minus
+       g.branchValue N.plus = g.branchValue N.minus ∧ g.branchInNeck N.plus ∧
+       g.branchInNeck N.minus ∧
+       (∀ v, N.glue.mulVec (g.branchCoords N.plus v) = g.branchCoords N.minus v) ∧
+       ∀ i, N.plus.site ≠ Sum.inl (L.crossing i).pt ∧ N.minus.site ≠ Sum.inl (L.crossing i).pt
 
 end ChartData
 end Thickening
 
 variable {L : LinearizedDatum ι} {k b : ℕ} {δb δm : ℝ}
-  {g : Thickening.ChartData L} {n : Fin b → NodePair L.data.S ι}
+  {g : Thickening.ChartData L} {n : Fin b → RowNode L.data}
 
 /-- A simultaneous realization, specified by the EL04 representative
 relations. The spatial multiplier acts by the prescribed matrix only on
 the core. Neither compactness nor Fredholmness enters the structure. -/
 structure ThickeningModel (g : Thickening.ChartData L) (k : ℕ) (δb δm : ℝ)
-    (n : Fin b → NodePair L.data.S ι) where
+    (n : Fin b → RowNode L.data) where
   R : ComparisonRealization L.data k δb δm
-  ev : RowEvaluations L R.XsW (wRep L k δb δm R) n
+  ev : RowEvaluations L R.XsW (wRep L k δb δm R) (weightedTrace L.data) n
   fin : FiniteTermMap L R.relTW (fun η => η) ev.marks.evCross
   spatial : R.XsW →L[ℝ] R.XtW
   spec : ∀ w s η, R.relSW w s → R.relTW (spatial w) η →
-    (∀ a, ∀ᵐ y ∂(volume.restrict (L.data.S.chart a).target),
+    (∀ a, ∀ᵐ y ∂(volume.restrict (L.data.puncturedTarget a)),
       η.1 a y = (g.Z a y).mulVec (s.1 a y)) ∧
       ∀ e, ∀ᵐ y ∂(volume.restrict (L.data.endData e).region.strip), η.2 e y = 0
 
@@ -310,7 +333,7 @@ def FloerThickeningAnalysis : Prop :=
   FloerDerivativeWeakBridge ∧
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (L : LinearizedDatum ι)
     (g : Thickening.ChartData L) (k : ℕ) (δb δm : ℝ) (b : ℕ)
-    (n : Fin b → NodePair L.data.S ι),
+    (n : Fin b → RowNode L.data),
     L.data.Admissible k δb δm → g.Legal → g.Nodal n →
       (∃ (M : ThickeningModel g k δb δm n) (D Dhol : L.E × M.W →L[ℝ] M.R.XtW),
         IsThickenedFloerPair M D Dhol) ∧

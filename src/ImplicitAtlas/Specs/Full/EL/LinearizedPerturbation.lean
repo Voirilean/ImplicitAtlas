@@ -83,6 +83,10 @@ structure LinearizedDatum (ι : Type) [Fintype ι] [DecidableEq ι] : Type 1 whe
   nH : ℕ
   mark : Fin nD ⊕ Fin nH → MarkedPoint data.S
   tangent : Fin nD ⊕ Fin nH → Submodule ℝ (ι → ℝ)
+  /-- The marked points and the moving intersection points lie on the surface core: inside an
+  excised disc the value of a section is not determined by its class. -/
+  mark_mem_core : ∀ j, (mark j).pt ∈ data.coreSurf
+  crossing_mem_core : ∀ i, (crossing i).pt ∈ data.coreSurf
 
 attribute [instance] LinearizedDatum.groupE LinearizedDatum.spaceE LinearizedDatum.finiteE
 
@@ -129,7 +133,7 @@ def connectionPart (P : ChartFirstOrder ι) (Z : PlaneCoord → Matrix ι ι ℝ
 target one must pull back as a form, not by precomposition alone. -/
 def IsZeroOrderImage (u : SectionFamily L.data.A ι)
     (v : L.data.E → PlaneCoord → ι → ℝ) (η : TgtTuple L.data) : Prop :=
-  (∀ a, ∀ᵐ y ∂(volume.restrict (L.data.S.chart a).target),
+  (∀ a, ∀ᵐ y ∂(volume.restrict (L.data.puncturedTarget a)),
     η.1 a y = (L.coreZ a y).mulVec (u a y)) ∧
   ∀ e, ∀ᵐ y ∂(volume.restrict (L.data.endData e).region.strip),
     η.2 e y = ((L.ends e).Z y).mulVec (v e y)
@@ -137,7 +141,7 @@ def IsZeroOrderImage (u : SectionFamily L.data.A ι)
 def IsConnectionImage (u : SectionFamily L.data.A ι)
     (v : L.data.E → PlaneCoord → ι → ℝ) (η : TgtTuple L.data) : Prop :=
   (∀ a, (connectionPart (L.data.op a) (L.coreZ a)).WeakEquation
-    (L.data.S.chart a).target (u a) (η.1 a)) ∧
+    (L.data.puncturedTarget a) (u a) (η.1 a)) ∧
   ∀ e, (connectionPart (L.data.endData e).op (L.ends e).Z).WeakEquation
     (L.data.endData e).region.strip (v e) (η.2 e)
 

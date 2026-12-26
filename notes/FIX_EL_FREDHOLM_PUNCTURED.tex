@@ -1,0 +1,70 @@
+\section*{FIX\_EL\_FREDHOLM\_PUNCTURED: punctured domains, nodes, weak bridge, gluing orientation}
+
+References: Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Lemma B.5.2, (B.5.7)--(B.5.9), \S C.4, \S C.13;
+Floer--Hofer, \emph{Coherent orientations}.
+
+\subsection*{1. Finite dimensional terms on the punctured chart targets}
+\texttt{IsFiniteTermImage}, \texttt{IsZeroOrderImage}, \texttt{IsConnectionImage} and
+\texttt{ThickeningModel.spec} now prescribe the core expression on
+\texttt{puncturedTarget a}.  On the excised closed disc the target classes see nothing, so the
+former prescription on the whole chart target admitted no \texttt{FiniteTermMap}
+($\neg$\texttt{FredholmAnalysis} was provable).  The forms of Pardon live on the punctured curve,
+so nothing is weakened.  Regression: an element of the weighted or ordinary target of norm zero
+vanishes a.e.\ on every punctured chart target and on the end domains
+(\texttt{PuncturedTargetRegression/Vanishing}), and on the once punctured torus the zero operator
+is a \texttt{FiniteTermMap} in both rows (\texttt{PuncturedTargetRegression/Torus}).
+
+\subsection*{2. Marked points, crossings and nodes}
+Marked points and crossing points are required to lie in the core surface
+(\texttt{mark\_mem\_core}, \texttt{crossing\_mem\_core}); a point value on an excised disc is not
+determined by the class of a section.  A node of $C_\alpha$ (\texttt{RowNode}) has two branches,
+each either a point of the core, or a bubble end $e$, standing for the centre of the disc filling
+$e$ (Lemma B.5.2, \S C.4): the weighted row reads the free constant $c_e$, the ordinary row the
+centre value $u_e(0)$ of the disc representative, and \texttt{incSrcRep} carries the second to the
+first.  So node matching at the ghost/bubble points is imposed in both rows; main ends are never
+branches.  In \texttt{Thickening.ChartData} the node value $u(n)$ and the limit frame of a bubble
+end are recorded as data (\texttt{endValue}, \texttt{endCoords}): the presentation only sees the
+map on the chart targets of the compactification, not on the end, so they enter the node matching
+of \texttt{Nodal} together with the gluing matrix.  \texttt{NodePair} on closed surfaces is unchanged.
+
+\subsection*{3. Weak bridge}
+The test section of \texttt{FloerLocalCoefficients} is
+$v + A\,(\mathrm{floerTS}(d\mathrm{lift}_z(b-z)))$, which does not see the integer part of the
+lift, so no continuity of the lift is required.
+
+\subsection*{4. EL04 bridge}
+The source (resp.\ target) implication of \texttt{FloerEL04Bridge} is restricted to
+$\xi\in$ \texttt{sourceCarrier} (resp.\ $\zeta\in$ \texttt{targetCarrier}), the classes actually
+realized.
+
+\subsection*{5. Floer--Hofer orientations and gluing}
+\begin{itemize}
+\item \texttt{FloerModelledDatum} stores the source and target models and the property
+\texttt{IsFloerLinearizationOn}; the linearization is a consequence.
+\item \texttt{FloerTransport} requires a geometric family of data: admissible weights with fixed
+endpoints, stages with endpoint data those of $m,m'$, continuity in the basic Floer topology,
+a continuous family of source/target models with fibre transports $\sigma_t$ (identity at
+$t=0$, continuous in charts), and the path of operators conjugated to the linearizations.  A
+transport with arbitrary entry/exit identifications would reverse orientations.
+\item \texttt{FloerGluingFormula} carries the sign
+$(-1)^{(\dim K_1+n_1)\,n_2}$, which does not change when zero columns are added to the
+stabilizations; the former sign did (\texttt{PuncturedTargetRegression/Sign}).
+\item The $L^2$ pairing is the integral over one period of the Floer metric, assumed integrable
+there; a global pairing over the plane is not available for periodic data.
+\item \texttt{IsPregluing}: the glued datum agrees with the translates of $m_1,m_2$ outside the
+neck, $u$ is interpolated in the tube around the intermediate orbit with fixed cut-offs, and the
+neck length exceeds the radii of both stages.
+\item Existence requires, for every threshold function of the stabilization data, a longer neck,
+stabilization data and an invertible projected pregluing with a unique $\Phi$.
+\item The system statement: a family $\Phi(m_1,m_2,m_3)$ natural under geometric transports,
+associative, and such that for all $m_1,m_2$ there is a threshold $R_0$, depending on the
+stabilization data $(n_1,n_2,L_1,L_2,\langle\cdot,\cdot\rangle_F)$, beyond which the formula holds.
+\emph{Deviation from the card text} (agreed by the maintainer), which asked for $R_0$ depending
+only on $(m_1,m_2)$: then a stabilization column may be chosen after $L$ inside the transition
+region of the cut-off, where the pairing with a cokernel element and its cut-off version have
+opposite signs, so ``for all stabilizations'' would fail.  This follows Floer--Hofer: fix the
+stabilization, then take the neck long.  The quantifier order is: first the system $\Phi$, then
+all $m_1,m_2$, then the threshold function $R_0$; hence $\Phi$ cannot depend on the stabilization,
+which expresses independence of all choices.
+\end{itemize}

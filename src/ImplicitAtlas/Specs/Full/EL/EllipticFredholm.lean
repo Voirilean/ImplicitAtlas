@@ -23,8 +23,11 @@ tangency conditions at the marked points (the subscript `D,H`), plus the finite 
 * `IsFiniteTermImage`, `FiniteTermMap`: the finite dimensional terms (C.5.6), (C.5.8) of the
   linearized operator: `(ξ, b) ↦ λ(b) - Σᵢ dλᵢ(projᵢ ξ(xᵢ))`, a core form (`LinearizedDatum.finiteTerms`).
   It is *specified* by its action on representatives, never postulated to be anything else.
+* `RowNode`: a node of `C_α` as the two rows see it; each of its two branches is a point of the
+  surface core or the node which a bubble end stands for.
 * `RowEvaluations`: the bounded point evaluations of a row at the nodes, at the marked points and
-  at the moving intersection points, specified by `IsPointValue` (continuous representatives).
+  at the moving intersection points, specified by `IsPointValue` (continuous representatives) on the
+  core and by the end value on a bubble end.
 * `fullRow`: the operator `(ξ, b) ↦ D ξ + Φ (ξ, b)` on `(nodal and tangent subspace) × E`,
   `fullInclusion`: the vertical map `(ξ, b) ↦ (incS ξ, b)` of (B.5.7).
 * `RowComparisonConclusion`: both rows Fredholm; the two vertical maps are compatible; the induced
@@ -68,7 +71,7 @@ variable (L : LinearizedDatum ι)
 section at the moving intersection points and at the element `b` of `E`: on every chart it is the
 core form `L.finiteTerms v b`, and it vanishes on every end (the forms are cut off in the core). -/
 def IsFiniteTermImage (v : Fin L.r → ι → ℝ) (b : L.E) (η : TgtTuple L.data) : Prop :=
-  (∀ a, ∀ᵐ y ∂(volume.restrict (L.data.S.chart a).target),
+  (∀ a, ∀ᵐ y ∂(volume.restrict (L.data.puncturedTarget a)),
       η.1 a y = L.finiteTerms v b a y) ∧
     ∀ e, ∀ᵐ y ∂(volume.restrict (L.data.endData e).region.strip), η.2 e y = 0
 
@@ -85,31 +88,86 @@ structure FiniteTermMap {X Y T : Type} [NormedAddCommGroup X] [NormedSpace ℝ X
 
 end FiniteTerms
 
-/-! ### 2. Evaluations of a row and the constrained source -/
+/-! ### 2. Nodes of `C_α`, evaluations of a row and the constrained source -/
+
+section Nodes
+
+variable (D : CylindricalEllipticData ι)
+
+/-- One branch of a node of `C_α` as the two rows of (B.5.7) see it: either a point of the surface
+core `D.coreSurf`, read in a chart, or the node which a bubble end `e` stands for, i.e. the centre
+of the disc filling that end (Pardon Lemma B.5.2, Section C.4).  A main end is never a branch:
+the weighted row has no free value there. -/
+inductive RowNodeBranch : Type
+  | core (pt : D.Surf) (chart : D.A) (mem : pt ∈ (D.S.chart chart).source)
+      (inCore : pt ∈ D.coreSurf)
+  | bubbleEnd (e : D.E) (notMain : ¬ (D.endData e).spectral.isMain)
+
+variable {D}
+
+/-- The point of the normalization which a branch stands for. -/
+def RowNodeBranch.site : RowNodeBranch D → D.Surf ⊕ D.E
+  | .core pt _ _ _ => .inl pt
+  | .bubbleEnd e _ => .inr e
+
+/-- `v` is the value at the branch of a section with core expressions `s` and end values `c`: the
+value of the continuous representative (`IsPointValue`) at a core point, the end value `c e` on a
+bubble end. -/
+def RowNodeBranch.IsValue (b : RowNodeBranch D) (s : SectionFamily D.A ι) (c : D.E → ι → ℝ)
+    (v : ι → ℝ) : Prop :=
+  match b with
+  | .core pt chart _ _ => IsPointValue D.S s chart pt v
+  | .bubbleEnd e _ => v = c e
+
+variable (D)
+
+/-- A node of `C_α`: two different branches and the identification `glue` of the frame of `plus`
+with the frame of `minus` through the common fibre `T_{u(n)}M` (compare `NodePair`). -/
+structure RowNode : Type where
+  plus : RowNodeBranch D
+  minus : RowNodeBranch D
+  ne : plus.site ≠ minus.site
+  glue : Matrix ι ι ℝ
+  isUnit_glue : IsUnit glue
+
+/-- Core expressions and end values of a weighted representative: on a bubble end the end value
+is the free constant `s.2.1 e`, the value at the node. -/
+def weightedTrace (s : SrcTuple D) : SectionFamily D.A ι × (D.E → ι → ℝ) := (s.1, s.2.1)
+
+/-- Core expressions and end values of an ordinary representative: on a bubble end the end value
+is the value `u.2 e 0` of the disc representative at the centre, the constant which `incSrcRep`
+splits off. -/
+def ordinaryTrace (u : OrdinaryTuple D) : SectionFamily D.A ι × (D.E → ι → ℝ) :=
+  (u.1, fun e => u.2 e 0)
+
+end Nodes
 
 section Evaluations
 
 variable (L : LinearizedDatum ι)
 
-/-- The bounded point evaluations of a row `X` realized through `rep`: at the points `p_j`, `p'_j`
-carrying the tangency conditions and at the moving intersection points (`MarkedEvaluations`, EL04P),
-and at the two points of the normalization over every node `n i` of `C_α`.  Each is the value of
-the continuous representative (`IsPointValue`). -/
-structure RowEvaluations (X : Type) [NormedAddCommGroup X] [NormedSpace ℝ X]
-    (rep : X → SectionFamily L.data.A ι → Prop) {I : Type} (n : I → NodePair L.data.S ι) where
-  marks : MarkedEvaluations L X rep
+/-- The bounded point evaluations of a row `X` realized through `rep` by tuples of type `T`, whose
+core expressions and end values are read by `trace`: at the points `p_j`, `p'_j` carrying the
+tangency conditions and at the moving intersection points (`MarkedEvaluations`, EL04P), and at the
+two branches of every node `n i` of `C_α` (`RowNodeBranch.IsValue`). -/
+structure RowEvaluations {T : Type} (X : Type) [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (rep : X → T → Prop) (trace : T → SectionFamily L.data.A ι × (L.data.E → ι → ℝ))
+    {I : Type} (n : I → RowNode L.data) where
+  marks : MarkedEvaluations L X (fun x s => ∃ u, rep x u ∧ (trace u).1 = s)
   plus : I → X →L[ℝ] (ι → ℝ)
   minus : I → X →L[ℝ] (ι → ℝ)
-  plus_spec : ∀ i x s, rep x s → IsPointValue L.data.S s (n i).plusChart (n i).plus (plus i x)
-  minus_spec : ∀ i x s, rep x s → IsPointValue L.data.S s (n i).minusChart (n i).minus (minus i x)
+  plus_spec : ∀ i x u, rep x u → (n i).plus.IsValue (trace u).1 (trace u).2 (plus i x)
+  minus_spec : ∀ i x u, rep x u → (n i).minus.IsValue (trace u).1 (trace u).2 (minus i x)
 
-variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
-  {rep : X → SectionFamily L.data.A ι → Prop} {I : Type} {n : I → NodePair L.data.S ι}
+variable {T : Type} {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
+  {rep : X → T → Prop} {trace : T → SectionFamily L.data.A ι × (L.data.E → ι → ℝ)}
+  {I : Type} {n : I → RowNode L.data}
 
 /-- The subspace `W^{k,2}(C_α, u^*TM)_{D,H}` of the normalization: matching in the common fibre at
 every node and tangent conditions `L.tangent j` at the marked points. -/
-def RowEvaluations.subspace (E : RowEvaluations L X rep n) : Submodule ℝ X :=
-  continuousNodalSubspace n E.plus E.minus E.marks.ev L.tangent
+def RowEvaluations.subspace (E : RowEvaluations L X rep trace n) : Submodule ℝ X :=
+  matchedSections (fun i => (Matrix.mulVecLin (n i).glue).comp (E.plus i).toLinearMap)
+    (fun i => (E.minus i).toLinearMap) (fun j => (E.marks.ev j).toLinearMap) L.tangent
 
 end Evaluations
 
@@ -143,15 +201,15 @@ section Comparison
 
 variable (L : LinearizedDatum ι) (k : ℕ) (δb δm : ℝ)
 
-/-- Representatives of an element of the ordinary source on the cores. -/
+/-- Representatives of an element of the ordinary source. -/
 def ordRep (R : ComparisonRealization L.data k δb δm) :
-    R.XsOrd → SectionFamily L.data.A ι → Prop :=
-  fun x s => ∃ u, R.relSOrd x u ∧ u.1 = s
+    R.XsOrd → OrdinaryTuple L.data → Prop :=
+  R.relSOrd
 
-/-- Representatives of an element of the weighted source on the cores. -/
+/-- Representatives of an element of the weighted source. -/
 def wRep (R : ComparisonRealization L.data k δb δm) :
-    R.XsW → SectionFamily L.data.A ι → Prop :=
-  fun x s => ∃ u, R.relSW x u ∧ u.1 = s
+    R.XsW → SrcTuple L.data → Prop :=
+  R.relSW
 
 variable {L k δb δm}
 
@@ -160,9 +218,9 @@ in the ordinary and in the weighted model.  Both are Fredholm; the vertical maps
 subspaces into each other and commute with the rows; the maps induced on the kernels and on the
 cokernels are bijective; the integer indices agree.  (Pardon Lemma B.5.2, Section C.4 p. 174.) -/
 def RowComparisonConclusion (R : ComparisonRealization L.data k δb δm) {I : Type}
-    {n : I → NodePair L.data.S ι}
-    (EO : RowEvaluations L R.XsOrd (ordRep L k δb δm R) n)
-    (EW : RowEvaluations L R.XsW (wRep L k δb δm R) n)
+    {n : I → RowNode L.data}
+    (EO : RowEvaluations L R.XsOrd (ordRep L k δb δm R) (ordinaryTrace L.data) n)
+    (EW : RowEvaluations L R.XsW (wRep L k δb δm R) (weightedTrace L.data) n)
     (FO : FiniteTermMap L R.relTOrd (incTgtRep L.data) EO.marks.evCross)
     (FW : FiniteTermMap L R.relTW (fun η => η) EW.marks.evCross) : Prop :=
   fredholmCondition (fullRow L R.opOrd EO.subspace FO.toFun) ∧
@@ -188,9 +246,9 @@ specified above, the two full rows are Fredholm, the induced maps on kernels and
 bijective, and the indices agree.  The constraints at the marked points and the summand `E` are those
 of `L`; the operator of the rows is the operator `R.opOrd`, `R.opW` of the realization. -/
 def ConstrainedComparison (R : ComparisonRealization L.data k δb δm) : Prop :=
-  ∀ (I : Type) [Finite I] (n : I → NodePair L.data.S ι)
-    (EO : RowEvaluations L R.XsOrd (ordRep L k δb δm R) n)
-    (EW : RowEvaluations L R.XsW (wRep L k δb δm R) n)
+  ∀ (I : Type) [Finite I] (n : I → RowNode L.data)
+    (EO : RowEvaluations L R.XsOrd (ordRep L k δb δm R) (ordinaryTrace L.data) n)
+    (EW : RowEvaluations L R.XsW (wRep L k δb δm R) (weightedTrace L.data) n)
     (FO : FiniteTermMap L R.relTOrd (incTgtRep L.data) EO.marks.evCross)
     (FW : FiniteTermMap L R.relTW (fun η => η) EW.marks.evCross),
       RowComparisonConclusion R EO EW FO FW
@@ -201,9 +259,9 @@ intersection points (Sobolev embedding `W^{k,2} ↪ C⁰`, `k ≥ 6`), and for e
 evaluations at the moving intersection points the core forms of the finite dimensional terms define
 bounded operators into the target of either row. -/
 def ConstrainedRowsExist (R : ComparisonRealization L.data k δb δm) : Prop :=
-  ∀ (I : Type) [Finite I] (n : I → NodePair L.data.S ι),
-    Nonempty (RowEvaluations L R.XsOrd (ordRep L k δb δm R) n) ∧
-    Nonempty (RowEvaluations L R.XsW (wRep L k δb δm R) n) ∧
+  ∀ (I : Type) [Finite I] (n : I → RowNode L.data),
+    Nonempty (RowEvaluations L R.XsOrd (ordRep L k δb δm R) (ordinaryTrace L.data) n) ∧
+    Nonempty (RowEvaluations L R.XsW (wRep L k δb δm R) (weightedTrace L.data) n) ∧
     (∀ cross : Fin L.r → R.XsOrd →L[ℝ] (ι → ℝ),
       Nonempty (FiniteTermMap L R.relTOrd (incTgtRep L.data) cross)) ∧
     ∀ cross : Fin L.r → R.XsW →L[ℝ] (ι → ℝ),

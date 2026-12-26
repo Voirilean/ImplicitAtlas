@@ -68,11 +68,12 @@ end Rows
 section Evaluations
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
-  {rep : X → SectionFamily L.data.A ι → Prop} {I : Type} {n : I → NodePair L.data.S ι}
+  {T : Type} {rep : X → T → Prop} {trace : T → SectionFamily L.data.A ι × (L.data.E → ι → ℝ)}
+  {I : Type} {n : I → RowNode L.data}
 
 /-- Membership in the constrained subspace: matching in the common fibre at the nodes and the
 tangent conditions at the marked points. -/
-theorem RowEvaluations.mem_subspace_iff (E : RowEvaluations L X rep n) (x : X) :
+theorem RowEvaluations.mem_subspace_iff (E : RowEvaluations L X rep trace n) (x : X) :
     x ∈ E.subspace ↔
       (∀ i, Matrix.mulVec (n i).glue (E.plus i x) = E.minus i x) ∧
         ∀ j, E.marks.ev j x ∈ L.tangent j := Iff.rfl
@@ -91,9 +92,9 @@ Fredholm, then the full rows are compared as in `RowComparisonConclusion`: the c
 correspond, the square commutes, the induced maps on kernels and cokernels are bijective and the
 indices agree. -/
 theorem comparison_of_geometric_inputs (R : ComparisonRealization L.data k δb δm) {I : Type}
-    {n : I → NodePair L.data.S ι}
-    (EO : RowEvaluations L R.XsOrd (ordRep L k δb δm R) n)
-    (EW : RowEvaluations L R.XsW (wRep L k δb δm R) n)
+    {n : I → RowNode L.data}
+    (EO : RowEvaluations L R.XsOrd (ordRep L k δb δm R) (ordinaryTrace L.data) n)
+    (EW : RowEvaluations L R.XsW (wRep L k δb δm R) (weightedTrace L.data) n)
     (FO : FiniteTermMap L R.relTOrd (incTgtRep L.data) EO.marks.evCross)
     (FW : FiniteTermMap L R.relTW (fun η => η) EW.marks.evCross)
     (hP : ∀ i x, EW.plus i (R.incS x) = EO.plus i x)
