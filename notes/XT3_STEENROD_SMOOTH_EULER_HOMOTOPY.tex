@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_STEENROD\_SMOOTH\_EULER\_HOMOTOPY}
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.Homotopy.proved}.
+
+\textbf{Statement.} $X$ metrizable, $g\colon X\to B$, $A\subseteq X$ open, $A'\subseteq X\times\mathbb R$
+open containing $A\times[0,1]$, coefficients $G=\mathrm{pr}^*F$ with $F=g^*o_E$. Then
+$i_0^*=i_1^*\colon \check H^p(X\times\mathbb R,A';G)\to\check H^p(X,A;F)$.
+
+\textbf{Proof.} It suffices to treat a relative alternating cocycle $c$ of one pair cover $V$.
+By compactness of $[0,1]$ and a Lebesgue number (for a metric on $X$), every point $a$ has a
+neighbourhood $U_a$ and an integer $n_a$ such that each $U_a\times[k/n_a,(k+1)/n_a]$ lies in a member
+$V_{\beta_a(k)}$; for $a\in A$ one takes $U_a\subseteq A$ and $V_{\beta_a(k)}$ in the subfamily
+covering $A'$. The $U_a$ form a pair cover $W$ of $(X,A)$ refining both $i_0^{-1}V$ and $i_1^{-1}V$.
+
+The events $(k/n_a,a)$ are ordered lexicographically. At one event only the index $a$ changes, from
+$\beta_a(k-1)$ to $\beta_a(k)$, and all members in use contain a segment through the moment
+$\tau=k/n_a$. So the two index maps are refinements of one cover of $X$ on which $c$ restricts to the
+cocycle $i_\tau^*c$, and the one-point prism operator $H_e$ gives
+$dH_e=g_e^*i_\tau^*c-f_e^*i_\tau^*c$. Define $H(t)=\sum_e H_e(t)$ over the events of the entries of
+$t$; other events vanish on $t$, so $dH(t)=\sum_e dH_e(t)$.
+
+A section of $\mathrm{pr}^*F$ is constant along segments $\{y\}\times[s,s']$: in a trivialization at
+$g(y)$ its transport is locally constant in $s$, and transport is injective. Hence the values of
+consecutive events agree and the sum telescopes to $i_1^*c-i_0^*c$. The prism terms only involve
+members of the subfamily on tuples from the subfamily of $W$, so $H$ is relative. In degree $0$ each
+event term vanishes by the cocycle condition. \qed
+\end{document}

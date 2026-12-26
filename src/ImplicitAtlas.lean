@@ -739,6 +739,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.C
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.DerivedQuasiIso
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.RestrictedModel
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalPush.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.Homotopy.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualInput.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Comparison
