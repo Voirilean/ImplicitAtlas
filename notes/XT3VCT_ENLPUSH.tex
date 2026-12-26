@@ -1,0 +1,30 @@
+\section*{XT3VCT\_ENLPUSH: enlargement commutes with the pushforward}
+
+Source: Pardon, arXiv:1309.2370v6, (4.2.12)--(4.2.14).
+
+\paragraph{Statement.} Let $A'$ be the sub-atlas of $A$ on the labels in $S$, let $E_{\mathrm{new}}$ be
+the obstruction space of the remaining labels, and let $d$ be the virtual dimension.
+For $x \in C^{d+i}_{\mathrm{vir},A'}(X \text{ rel } \partial)$ and $z \in C^{j}(E_{\mathrm{new}})$ one has
+\[
+  \pi_A\bigl(\epsilon(x \otimes z)\bigr) = (-1)^{d j}\, \mu\bigl(\pi_{A'}(x) \otimes z\bigr),
+\]
+where $\epsilon$ is the enlargement (4.2.14), $\pi$ the pushforward (4.2.12), and $\mu$ the
+Eilenberg--Zilber product of the obstruction chains.
+
+\paragraph{Proof.} Both sides are linear in $x$, so it suffices to take $x$ supported on one flag
+of intervals.
+\begin{itemize}
+  \item Positive length. Enlargement preserves the length of a flag, and both pushforwards
+    vanish on flags of positive length. So both sides are zero.
+  \item A vertex $I$. The left side is $w_A(\mathrm{up}\,I)\,\pi_{I}(\epsilon_I(x\otimes z))$ and the right
+    side is $(-1)^{dj} w_{A'}(I)\,\mu(\pi'_I x\otimes z)$, where $w(I)=1/\#\Gamma_I$. The groups
+    $\Gamma_{\mathrm{up}\,I}$ of $A$ and $\Gamma_I$ of $A'$ have the same order, so the weights agree.
+    It remains to use the interval identity
+    $\pi_I\circ\epsilon_I = \mu_d\circ(\pi'_I\otimes 1)$
+    (\texttt{adjoinRel\_partialPush}), where $\mu_d$ is the product with the first factor graded by
+    $\dim E' + d$. Changing the grading of the first factor by $d$ multiplies the product by
+    $(-1)^{dj}$ (\texttt{adjoinVectorAt\_shift}).
+\end{itemize}
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.EnlargementPush.proved},
+with the vertex identity in \texttt{interval\_push} and the equality of weights in \texttt{weight\_eq}.

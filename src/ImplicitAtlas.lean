@@ -744,6 +744,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Parti
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Partial.Orient
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.BaseChange.Partial.Transport
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.EnlargementFundamental.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Total.EnlargementPush.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Trivial.Basic
 import ImplicitAtlas.Impl.Full.XP.GeneralComparison.Basic
 import ImplicitAtlas.Impl.Full.XP.PerturbationBridge.Basic
