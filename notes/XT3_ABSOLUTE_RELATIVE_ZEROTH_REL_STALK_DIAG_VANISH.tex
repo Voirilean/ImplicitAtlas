@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\begin{document}
+\section*{Diagonal stalks off the footprint and on the atlas boundary}
+Let $I$ be a finite set of charts and $x\in X$ with $x\notin V_I$, the regular footprint of $I$,
+or $x\in\partial X$. Pardon, Lemmas 4.3.1--4.3.2 with $I=J$.
+
+\begin{proposition}
+The group $H^0$ of $\mathrm{partialRel}_{II}$ on $\{x\}$ vanishes, and so does the stalk at $x$
+of the sheaf of sections of the orientation sheaf vanishing on $B=(X\setminus V_I)\cup\partial X$.
+\end{proposition}
+
+\begin{proof}
+\emph{Stalk.} Here $x\in B$. A section $a$ of the vanishing subsheaf on an open $U\ni x$ has zero
+germ at $x$ as a section of the orientation sheaf, hence restricts to zero on a smaller
+neighbourhood of $x$. So every germ of the subsheaf is zero.
+
+\emph{Cohomology.} The diagonal slice $S=X_I^{\mathrm{reg}}\times E_{A\setminus I}\to X_{I,I,A}$
+induces a quasi-isomorphism of invariant twisted chains with support over $x$. Let $K\subset S$
+be the support. A point of $K$ is $(y,0)$ with $\psi_{\emptyset I}(y)=x$; in particular
+$x\in V_I$. Hence $K=\emptyset$ if $x\notin V_I$, and then the relative chains
+$C_*(S,S\setminus K)$ are zero. If $K\neq\emptyset$ then $x\in\partial X$, and compatibility of
+footprints with the boundary gives $y\in\partial X_I$. Then
+$d+\dim E_I\ge 1$, so $S$ is a manifold with boundary of dimension $d+\dim E_A\ge1$ and
+$K\subset\partial S$. For a closed set $K$ contained in the boundary,
+$C_*(S,S\setminus K)$ is acyclic (the relative acyclicity used for purity, with empty
+boundary submanifold). In both cases $H_*(S,S\setminus K)=0$. Invariants under the finite group
+$\Gamma_A$ form a retract, because $|\Gamma_A|$ is invertible, so the invariant slice chains are
+acyclic, hence so are the invariant twisted chains of $X_{I,I,A}$. Degree $0$ of
+$\mathrm{partialRel}_{II}$ is chain degree $d+\dim E_A$ of these, so $H^0=0$.
+\end{proof}
+
+The Lean declaration is
+\texttt{ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.DiagVanish.proved}.
+\end{document}
