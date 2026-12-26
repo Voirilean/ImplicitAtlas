@@ -78,7 +78,8 @@ face 的图册数据等于限制；(b) 把 `PullbackIdentification` 改为数据
 RESOLUTION 卡不受影响（单个胞腔可全部取典范数据）。
 
 ## 改动范围核对
-- 四个文件无误；Basic.lean 六条投影都要加参数。
+- 四个文件就是需要改的陈述；Basic.lean 六条投影都要加参数。投影的调用点我没法查全（库检索只列定义），
+  要靠做卡时的全量 CHECK 发现；若有调用点，需把该文件补进 ownedPaths。
 - UNIT、COEFF、TWISTED、COEFF_REDUCE、DESCENT 的目标里没有 ResolutionData/FaceData 的存在性断言；
   Lemma781/782/783 的 FB、F'、FR' 是全称量化的给定数据。不用改。
 - EQ.CircleLocalizationStatement 已带同一前提。
