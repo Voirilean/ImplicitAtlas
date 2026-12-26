@@ -727,6 +727,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.PureComparison.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Comparison
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Orientation
+import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Comparison.SliceProduct
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification.Restrict
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass
