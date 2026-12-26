@@ -667,6 +667,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Algebr
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Gluing
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Homology
+import ImplicitAtlas.Impl.Full.XP.Completion.MorseComparison.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCCharts.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PCCharts.Duality
 import ImplicitAtlas.Impl.Full.XP.Completion.PCCharts.Homotopy
