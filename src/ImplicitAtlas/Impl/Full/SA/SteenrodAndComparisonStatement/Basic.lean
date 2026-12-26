@@ -54,13 +54,14 @@ theorem dualSetupExists (hs : SteenrodAndComparison) (R : Type) [CommRing R] {X 
 
 /-- Lemma A.9.12, part 2: the K-projective resolution (A.9.17) and the chain duality. -/
 theorem lemmaA912 (hs : SteenrodAndComparison) (R : Type) [CommRing R] {X : Type}
-    [TopologicalSpace X] [CompactSpace X] (F : HA.CompactModule R X) (M : ModuleCat.{0} R)
+    [TopologicalSpace X] [CompactSpace X] [T2Space X] (F : HA.CompactModule R X)
+    (M : ModuleCat.{0} R)
     (S : DualSetup F M) : LemmaA912Statement S := hs.2.1.2.1 R F M S
 
 /-- Lemma A.9.12, closed-pair version: the pair setup exists and gives the relative duality. -/
 theorem pairSetupDuality (hs : SteenrodAndComparison) (R : Type) [CommRing R] {X : Type}
     [TopologicalSpace X] (F : HA.CompactModule R X) (M : ModuleCat.{0} R) (p : DR.ClosedPair F)
-    (S : DualSetup F M) : PairSetupExistsStatement p S ∧
+    (S : DualSetup F M) : (∀ [CompactSpace X] [T2Space X], PairSetupExistsStatement p S) ∧
       ∀ [CompactSpace X] [T2Space X] [CompactSpace ↥p.Y] (T : PairSetup p S),
         RelativeDualityStatement p S T := hs.2.1.2.2.1 R F M p S
 

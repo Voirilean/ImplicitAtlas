@@ -548,6 +548,8 @@ import ImplicitAtlas.Impl.Full.MC.StableManifold.Model
 import ImplicitAtlas.Impl.Full.MC.StableManifold.Proof
 import ImplicitAtlas.Impl.Full.SA.ChainProductTotal.Columns
 import ImplicitAtlas.Impl.Full.SA.ChainProductTotal.Total
+import ImplicitAtlas.Impl.Full.SA.ChangeTrivializationFix.Basic
+import ImplicitAtlas.Impl.Full.SA.ChangeTrivializationFix.Duality
 import ImplicitAtlas.Impl.Full.SA.DerivedLimit.Maps
 import ImplicitAtlas.Impl.Full.SA.DerivedVirtualClass.Comparison
 import ImplicitAtlas.Impl.Full.SA.DerivedVirtualClass.Hocolim

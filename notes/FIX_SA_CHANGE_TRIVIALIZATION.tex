@@ -1,0 +1,25 @@
+\section*{FIX\_SA\_CHANGE\_TRIVIALIZATION：\texttt{SA.SteenrodAndComparison} 的陈述修复}
+
+依据 Pardon, arXiv:1309.2370v6, Appendix A.9 与 \S 5.2。
+
+\subsection*{1. 改变平凡化的存在性（Def.\ A.9.11）}
+原 \texttt{ChangeTrivializationExistenceStatement} 从 \texttt{A.Comparable B e} 推出原底分割
+\texttt{A.base}、\texttt{B.base} 上的整组传输映射。\texttt{Comparable} 只在某个公共细化 $P$ 上给出
+同构，故原陈述为假（5 点空间反例）。论文的做法是先把两组下降数据拉回到公共细化上。现在：
+前提不变；结论为存在公共细化 $P$，使两边经 \texttt{AdaptedPartition.refineBase} 拉回到 $P$ 后存在
+\texttt{ChangeTrivialization}，且在每个公共细化的每个非空顶点上是同构。新增
+\texttt{StalkChart.restrict} 与 \texttt{AdaptedPartition.refineBase}（系数层不变，底分割换成 $P$）。
+证明见 \texttt{changeTrivializationExistence}。
+
+拉回底分割不改变局部 Steenrod 复形（至多拟同构）：比较映射 \texttt{comparison} 是沿
+$\{Q : P \le Q\} \to \{Q : A.\mathrm{base} \le Q\}$ 的限制与层级同构的复合；在 A.9.6 的
+\texttt{DerivedLimitCofinality} 下为拟同构（\texttt{comparison\_quasiIso}）。
+
+\subsection*{2. 配对装置的存在性（Lemma A.9.12，闭对版本）}
+原第 3 项对任意拓扑空间断言 \texttt{PairSetupExistsStatement}，为假（扇形空间反例）。附录 A.9 的
+空间是紧 Hausdorff 的，现在该存在性在 \texttt{[CompactSpace X] [T2Space X]} 下陈述；证明见
+\texttt{pairSetupDuality\_compact}。
+
+\subsection*{3. Lemma A.9.12 的第 2 部分}
+\texttt{LemmaA912Statement} 的全称闭包补上 \texttt{[T2Space X]}，与第 1、4 项和论文一致；原定义所在
+section 的变量本来就带 \texttt{[T2Space X]}。

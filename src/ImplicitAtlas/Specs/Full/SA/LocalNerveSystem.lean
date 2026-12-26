@@ -26,7 +26,8 @@ Pardon v6, pp. 132–133, Defs. A.9.9–11 and (A.9.9).
   `ChangeTrivialization` compares the two systems; the arrow between the derived limits is the
   roof `limitRestriction ≫ alongMap`, and `BaseChangeStatement` asserts the cofinal zigzag (A.9.6):
   the roof induces a unique comparison on cohomology, an isomorphism under cofinality on both
-  sides. `ChangeTrivializationExistenceStatement` lists the existence of the data.
+  sides. `ChangeTrivializationExistenceStatement` lists the existence of the data, after both
+  systems are pulled back to a common refinement of their bases (`AdaptedPartition.refineBase`).
 * Constant model: `ConstantModelStatement` compares the local system of the constant adapted
   partition with `nerveSystem` through the generators `(S, r) ↦ r · S`.
 * Closed subspaces: `Pieces.restrict` and `RestrictedModelStatement` provide a compatible model
@@ -310,14 +311,42 @@ def BaseChangeStatement (R : Type) [CommRing R] (X : Type) [TopologicalSpace X] 
           IsIso (HomologicalComplex.homologyMap (transportChainMap R (c.map T)) n)) →
         IsIso φ)
 
-/-- 待证 (存在性另列): the comparison data of `AdaptedPartition.Comparable` produces a change of
-trivialization whose maps at the actual vertices of the common refinement are isomorphisms (the
-isomorphisms `i` of `CompareOn`). -/
+/-- A chart on `S` is a chart on every subset of `S`. -/
+def StalkChart.restrict {R : Type} [CommRing R] {X : Type} [TopologicalSpace X]
+    {F : HA.OpenModule R X} {S T : Set X} {M : ModuleCat.{0} R}
+    (C : StalkChart F S M) (h : T ⊆ S) : StalkChart F T M where
+  coord x hx := C.coord x (h hx)
+  locally U s x hx hxU := by
+    obtain ⟨V, hv, e⟩ := C.locally U s x (h hx) hxU
+    exact ⟨V, hv, fun y k hy hyV => e y (h k) hy hyV⟩
+  realized m x hx := by
+    obtain ⟨U, hxU, s, e⟩ := C.realized m x (h hx)
+    exact ⟨U, hxU, s, fun y k hy => e y (h k) hy⟩
+
+/-- Def. A.9.11 (pull back to a finer base): the same coefficients and descent datum read over a
+finer base partition `P`; the chart of a piece of `P` is the chart of the base piece containing it. -/
+def AdaptedPartition.refineBase {R : Type} [CommRing R] {X : Type} [TopologicalSpace X]
+    (A : AdaptedPartition R X) (P : Pieces X) (h : A.base ≤ P) : AdaptedPartition R X where
+  coeff := A.coeff
+  base := P
+  model v := A.model (A.key ⟨P, h⟩ v)
+  chart v := (A.chart (A.key ⟨P, h⟩ v)).restrict (A.incl ⟨P, h⟩ v)
+  descent a b x y ha hb ka kb :=
+    A.descent _ _ x y (A.incl ⟨P, h⟩ a ha) (A.incl ⟨P, h⟩ b hb)
+      (A.incl ⟨P, h⟩ a ka) (A.incl ⟨P, h⟩ b kb)
+
+/-- 待证 (存在性另列): the comparison data of `AdaptedPartition.Comparable` produces, after both
+descent data are pulled back to a common refinement `P` of their base partitions (Def. A.9.11),
+a change of trivialization whose maps at the actual vertices of every common refinement are
+isomorphisms (the isomorphisms `i` of `CompareOn`).  The pull back is needed: `Comparable` gives
+the isomorphisms over `P` only, and over the original bases they need not exist. -/
 def ChangeTrivializationExistenceStatement (R : Type) [CommRing R] (X : Type) [TopologicalSpace X] :
     Prop :=
   ∀ (A B : AdaptedPartition R X) (e : A.coeff = B.coeff), A.Comparable B e →
-    ∃ (c : ChangeTrivialization R A B) (T : AdaptedPartition.CommonRefinements R A B),
-      ∀ v : ↥T.val.parts, v.val.Nonempty → IsIso ((c.map T).app v)
+    ∃ (P : Pieces X) (h : A.base ≤ P) (k : B.base ≤ P),
+      ∃ c : ChangeTrivialization R (A.refineBase P h) (B.refineBase P k),
+        ∀ (T : AdaptedPartition.CommonRefinements R (A.refineBase P h) (B.refineBase P k))
+          (v : ↥T.val.parts), v.val.Nonempty → IsIso ((c.map T).app v)
 
 /-! ### 与常系数 C 模型相容 -/
 

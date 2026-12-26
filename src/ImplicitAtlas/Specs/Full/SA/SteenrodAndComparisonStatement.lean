@@ -48,17 +48,17 @@ def SteenrodModelStatement : Prop := SteenrodChainsStatement ℚ
 
 /-- Def. A.9.11 and Lemma A.9.12 (pp.129–135): the descent datum for the dual sheaf, the
 K-projective resolution (A.9.17), the chain duality, the closed-pair version, and the virtual
-input of Def. 5.4.2.  Each conjunct is the universal closure of the SA05 statement over exactly
-its own parameters (in particular `PairSetupExistsStatement` carries no compactness hypothesis,
-while `RelativeDualityStatement` is quantified over the compact Hausdorff closed pairs it needs). -/
+input of Def. 5.4.2.  Each conjunct is the universal closure of the SA05 statement over compact
+Hausdorff spaces (the standing assumption of Pardon Appendix A.9); `PairSetupExistsStatement` is
+false without compactness.  `RelativeDualityStatement` also needs the closed subspace compact. -/
 def DerivedDualityStatement : Prop :=
   (∀ (R : Type) [CommRing R] {X : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
       (F : HA.CompactModule R X) (M : ModuleCat.{0} R), DualSetupExistsStatement F M) ∧
-  (∀ (R : Type) [CommRing R] {X : Type} [TopologicalSpace X] [CompactSpace X]
+  (∀ (R : Type) [CommRing R] {X : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
       (F : HA.CompactModule R X) (M : ModuleCat.{0} R) (S : DualSetup F M), LemmaA912Statement S) ∧
   (∀ (R : Type) [CommRing R] {X : Type} [TopologicalSpace X]
       (F : HA.CompactModule R X) (M : ModuleCat.{0} R) (p : DR.ClosedPair F) (S : DualSetup F M),
-      PairSetupExistsStatement p S ∧
+      (∀ [CompactSpace X] [T2Space X], PairSetupExistsStatement p S) ∧
         ∀ [CompactSpace X] [T2Space X] [CompactSpace ↥p.Y] (T : PairSetup p S),
           RelativeDualityStatement p S T) ∧
   (∀ (R : Type) [CommRing R] {X : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
