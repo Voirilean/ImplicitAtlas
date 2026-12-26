@@ -4,6 +4,9 @@
 每条结论都标了验证程度：**Lean** = 已编译；**数学论证** / **纸面推导** = 未机器验证；**读代码** = 只看了定义。
 **本文没有 `¬ FloerTheory` 的 Lean 证明。**
 
+MF 版（`EQ/LocalizationStatement.lean`）的对应分析见
+[FIX_EQ_MF_CELL_CONE_NORM 的反驳说明](../FIX_EQ_MF_CELL_CONE_NORM-refutation/README.md)。
+
 ## ① 平移错误：`-2 * t.vdim` 应为 `-t.vdim`
 
 位置（`Specs/Full/FA/ResolutionChainData.lean`）：`relIso`、`bdIso`、`bdArrow_eq`。
