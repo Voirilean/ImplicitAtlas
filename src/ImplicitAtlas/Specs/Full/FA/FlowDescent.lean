@@ -61,7 +61,9 @@ which are stated over `SimpBase.{0}`, `Generators.{0, 0}`, `H : Type`).
 For every simplicial base `X`, generator system `P`, group `H`, `H`-equivariant flow category diagram
 `E` over `X` (Def. 7.2.1 hypotheses are fields of `E`), equivariant implicit atlas `A`, equivariant
 coherent orientation `ω`, commutative ring `R` and graded action `Γ` of `H` whose grading and action
-agree with those of the generators of `E`:
+agree with those of the generators of `E`, and provided the simplicial base `X` has at least one
+vertex (for the empty base there is no resolution data at all, since `ResolutionData` contains a map
+`Δⁿ → X`, so conjunct 1 would be false; the paper works with nonempty simplicial sets):
 
 1. (Def. 7.5.3 + Prop. 7.5.5; FA04–FA06) for every `n` there is resolution data `ρ` of dimension `n`
    whose boundary lifting holds (`resolutionBoundaryLifting ρ`).
@@ -101,6 +103,7 @@ def FloerTheory : Prop :=
     (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
     (R : Type) [CommRing R] (Γ : GradedActionGroup H),
     (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) →
+    Nonempty (X.cell 0) →
     (∀ n : ℕ, ∃ ρ : ResolutionData E A ω R n, resolutionBoundaryLifting ρ) ∧
     (∃ F : ResolutionFaceData E A ω R, ∃ π : SemiMap (resolutionSemiBase F) X.toSemiBase,
       boundaryLifting π ∧ hornLifting π ∧

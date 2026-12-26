@@ -115,7 +115,12 @@ def twistedCoefficient {E : EquivariantFlowCategoryDiagram Z P H} {A : Equivaria
     {ω : CornerAtlas.EquivariantCoherentOrientation E A} {R : Type} [CommRing R] {n : ℕ}
     (ρ : ResolutionData E A ω R n)
     (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P)) : R :=
-  (ρ.constIso t).symm (((ρ.fundamentalMap.app t).f 0).hom (ρ.lamTilde t))
+  if h : t.vdim = 0 then
+    (ρ.constIso t).symm (((ρ.fundamentalMap.app t).f 0).hom
+      (((ρ.replacement.Q.obj t).XIsoOfEq
+        (show FreeResolution.cochainDegree t = 0 by
+          unfold FreeResolution.cochainDegree; omega)).hom.hom (ρ.lamTilde t)))
+  else 0
 
 /-- **Definition 7.7.6 (i)–(ii)** (p. 72): the flow spaces `X(σᵢ, p, q)` of a degenerate system
 `d` over a vertex `v : Z.cell 0` (`FModule.space`, empty for inadmissible triples). -/

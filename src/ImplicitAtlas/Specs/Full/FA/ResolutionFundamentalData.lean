@@ -17,8 +17,9 @@ constructions of `AugmentedFlow`:
 * (v) the `F`-module complex `C_•(E;B)⁺` of chains on the obstruction spaces (`obstruction`),
   pinned via `obsIso` to `AugmentedFlow.augObs`, its cofibrant replacement `Q := QC_•(E;B)⁺`
   (`replacement.Q`, with the surjective quasi-isomorphism `π : Q → C_•(E;B)⁺`), the map `s_*`
-  of (7.3.10) (`sStarData`), pinned via `sStarData_eq` to `AugmentedFlow.sStar`, and the
-  `H`-invariant chain `λ̃` on `Q` lifting `s_*λ`;
+  of (7.3.10) as a map of `F`-modules (`sStarData`), pinned via `sStarData_eq` to
+  `AugmentedFlow.sStar`, and the `H`-invariant system of chains `λ̃` on `Q` lifting `s_*λ`
+  (`lamSystem`, with accessor `lamTilde`);
 * (vi) the constant `F`-module `R` (concentrated in degree zero, products are multiplication and
   faces are identities), the fundamental cycle `[E]` pinned via `fundamentalCycle_eq` to the
   `s_top` vertex inclusion of `topVectorCycle : AugmentedFlow.VectorCycle R ...`, and the
@@ -47,6 +48,11 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   obsIso :
     ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
       obstruction.obj t ≅ Resolution.augObsB (augObsCoh t)
+  /-- The product and face maps of `C_•(E;B)⁺` are those of Definition 7.3.3. -/
+  obstructionPinned :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ResolutionPinning.ObstructionPinned augData augCoh augObsCoh augPushCoh obstruction obsIso
+      faceData prodData
   /-- The support of `C_•(E;B)⁺` is contained in the support of `X` (text after (7.3.9)), so
   `λ̃` is supported inside `supp X`. -/
   obstruction_supp : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
@@ -58,30 +64,21 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   `π : Q → C_•(E;B)⁺` (Def 7.4.5); `replacement.supp` identifies the support of `Q` with that
   of `C_•(E;B)⁺`. -/
   replacement : obstruction.CofibrantReplacement
-  /-- (7.3.10): `s_* : C^{vdim + •}_vir(f*X rel ∂;B)⁺ → C_{-•}(E;B)⁺`, as a map of complexes of
-  degree `cochainDegree t = -vdim t`, i.e. a chain map from the shifted relative complex. -/
-  sStarData : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P)) (i : ℤ),
-    (relFModule.obj t).X (i + FreeResolution.cochainDegree t) ⟶ (obstruction.obj t).X i
-  sStarData_chain : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P)) (i : ℤ),
-    (relFModule.obj t).d (i + FreeResolution.cochainDegree t) (i + 1 + FreeResolution.cochainDegree t)
-      ≫ sStarData t (i + 1) = sStarData t i ≫ (obstruction.obj t).d i (i + 1)
+  /-- (7.3.10): `s_* : C^{vdim + •}_vir(f*X rel ∂;B)⁺ → C_{-•}(E;B)⁺`, the map of `F`-modules
+  from the (shifted) relative virtual complex to the obstruction complex. -/
+  sStarData : FModule.Hom relFModule obstruction
   /-- Pinning `sStarData` to §7.3 `AugmentedFlow.sStar` via `relIso` and `obsIso`. -/
   sStarData_eq :
-    ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P)) (i : ℤ),
-      sStarData t i ≫ (obsIso t).hom.f i =
-        (relIso t).hom.f (i + FreeResolution.cochainDegree t) ≫
-          ((Resolution.augRelB (augCoh t)).XIsoOfEq
-            (show (i + FreeResolution.cochainDegree t) - (-2 * t.vdim) = i - (-t.vdim) by
-              unfold FreeResolution.cochainDegree; omega)).hom ≫
-          (Resolution.sStarB (augPushCoh t) (augCoh t) (augObsCoh t)).f i
-  /-- (v) The `H`-invariant chain `λ̃` on `Q`, in cochain degree `0`. -/
-  lamTilde : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
-    (replacement.Q.obj t).X 0
+    ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
+      sStarData.app t ≫ (obsIso t).hom =
+        (relIso t).hom ≫ Resolution.sStarB (augPushCoh t) (augCoh t) (augObsCoh t)
+  /-- (v) The system of chains `λ̃` on `Q` (Definition 7.5.1), of cochain degree
+  `cochainDegree t = -vdim t`: `dλ̃` is given by the products and faces of `λ̃`. -/
+  lamSystem : Resolution.ChainSystemData replacement.Q FreeResolution.cochainDegree
   /-- (v) The image of `λ̃` in `C_•(E;B)⁺` is `s_*λ`. -/
   pi_lamTilde : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
-    ((replacement.π.app t).f 0).hom (lamTilde t) = (sStarData t 0).hom
-      (cast (congrArg (fun i => ↥((relFModule.obj t).X i)) (Int.zero_add (FreeResolution.cochainDegree t))).symm
-        (chainSystem.chain t))
+    ((replacement.π.app t).f (FreeResolution.cochainDegree t)).hom (lamSystem.chain t) =
+      ((sStarData.app t).f (FreeResolution.cochainDegree t)).hom (chainSystem.chain t)
   /-- The action of `H` on `Q := QC_•(E;B)⁺`. -/
   replacementAct : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     replacement.Q.obj t ⟶ replacement.Q.obj (pullbackDiagram.gen.triple g t)
@@ -92,8 +89,8 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
       (replacementAct h t ≫ replacementAct g (pullbackDiagram.gen.triple h t))
   /-- (v) `λ̃` is `H`-invariant. -/
   lamTilde_invariant : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
-    HEq (((replacementAct g t).f 0).hom (lamTilde t))
-      (lamTilde (pullbackDiagram.gen.triple g t))
+    HEq (((replacementAct g t).f (FreeResolution.cochainDegree t)).hom (lamSystem.chain t))
+      (lamSystem.chain (pullbackDiagram.gen.triple g t))
   /-- (vi) The `F`-module which for every `(σ,p,q)` is `R` concentrated in degree zero. -/
   const : FModule (SuperComplex R) (Generators.pullback toSemiMap.toHom P)
   /-- (vi) Identification of the degree-zero part of `const` with `R`. -/
@@ -156,6 +153,15 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
         (((fundamentalMap.app (pullbackDiagram.gen.triple g t)).f 0).hom
           (((replacementAct g t).f 0).hom w)) =
       ((constIso t).symm) (((fundamentalMap.app t).f 0).hom w)
+
+/-- (v) The chain `λ̃_{σ,p,q} ∈ QC_•(E;B)⁺(σ,p,q)`, of cochain degree `cochainDegree = -vdim`. -/
+def ResolutionFundamentalData.lamTilde {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type}
+    [Group H] {E : EquivariantFlowCategoryDiagram Z P H} {A : EquivariantCornerAtlas E}
+    {ω : CornerAtlas.EquivariantCoherentOrientation E A} {n : ℕ} {R : Type} [CommRing R]
+    (ρ : ResolutionFundamentalData E A ω n R)
+    (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P)) :
+    (ρ.replacement.Q.obj t).X (FreeResolution.cochainDegree t) :=
+  ρ.lamSystem.chain t
 
 /-- Proposition 7.5.5 (statement): the resolution data of Definition 7.5.3 gives the boundary
 lifting property for the semi-map underlying the resolution. -/

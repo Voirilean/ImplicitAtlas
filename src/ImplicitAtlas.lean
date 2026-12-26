@@ -202,6 +202,7 @@ import ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation
 import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic
 import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.Imp
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Basic
+import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Normalization
 import ImplicitAtlas.Impl.Full.EQ.ManifoldFaces.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Naturality
@@ -292,6 +293,7 @@ import ImplicitAtlas.Impl.Full.FA.ProductStepFactors
 import ImplicitAtlas.Impl.Full.FA.RegularCounting.Basic
 import ImplicitAtlas.Impl.Full.FA.RegularCounting.ZeroDimension
 import ImplicitAtlas.Impl.Full.FA.Resolution.Basic
+import ImplicitAtlas.Impl.Full.FA.ResolutionDegreeRegression.Basic
 import ImplicitAtlas.Impl.Full.FA.StrataAssoc.Assoc
 import ImplicitAtlas.Impl.Full.FA.StrataFaceFace.FaceFace
 import ImplicitAtlas.Impl.Full.FA.StrataPosetMaps.Monotone
@@ -1397,6 +1399,7 @@ import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
 import ImplicitAtlas.Specs.Full.EQ.MixedComplex
 import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
+import ImplicitAtlas.Specs.Full.EQ.SimplexComparison
 import ImplicitAtlas.Specs.Full.FA.AugmentedFlow
 import ImplicitAtlas.Specs.Full.FA.BoundaryLifting
 import ImplicitAtlas.Specs.Full.FA.ChainSystem
@@ -1431,6 +1434,7 @@ import ImplicitAtlas.Specs.Full.FA.ResolutionAtlasData
 import ImplicitAtlas.Specs.Full.FA.ResolutionChainData
 import ImplicitAtlas.Specs.Full.FA.ResolutionData
 import ImplicitAtlas.Specs.Full.FA.ResolutionFundamentalData
+import ImplicitAtlas.Specs.Full.FA.ResolutionPinning
 import ImplicitAtlas.Specs.Full.FA.TensorFamily
 import ImplicitAtlas.Specs.Full.FC.CalculationStatement
 import ImplicitAtlas.Specs.Full.FC.FloerVertex
@@ -1440,6 +1444,7 @@ import ImplicitAtlas.Specs.Full.GA.BoundaryRestriction
 import ImplicitAtlas.Specs.Full.GA.Labels
 import ImplicitAtlas.Specs.Full.GA.NormalComparison
 import ImplicitAtlas.Specs.Full.GA.NormalModel
+import ImplicitAtlas.Specs.Full.GA.OrientationBaseChange
 import ImplicitAtlas.Specs.Full.GA.OrientationDescent
 import ImplicitAtlas.Specs.Full.GA.OrientationEquivariance
 import ImplicitAtlas.Specs.Full.GA.OrientationExistence

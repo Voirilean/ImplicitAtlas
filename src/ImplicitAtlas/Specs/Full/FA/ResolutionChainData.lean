@@ -1,6 +1,7 @@
 import ImplicitAtlas.Specs.Full.FA.ResolutionAtlasData
 import ImplicitAtlas.Specs.Full.FA.FreeResolutionModule
 import ImplicitAtlas.Specs.Full.FA.AugmentedFlow
+import ImplicitAtlas.Specs.Full.FA.ResolutionPinning
 
 /-!
 Pardon, *Implicit atlases and integral virtual fundamental classes* (arXiv:1309.2370v6), §7.5,
@@ -15,8 +16,14 @@ Compared to the earlier `ℤ`-only, unpinned version:
    sets (`subAtlasB_index`, `subAtlasB_isRestriction`), carrying `AugmentedFlow.AugmentationData`
    over `R` together with coherence proofs (`augCoh`, `augObsCoh`, `augPushCoh`).
 3. `relFModule`, `bdFModule`, and `bdArrow` are pinned via canonical isomorphisms (`relIso`,
+   their product and face maps being those of (7.3.6)–(7.3.7) (`faceData`, `prodData`,
+   `virtualPinned`),
    `bdIso`, `bdArrow_eq`) to the §7.3 constructions `AugmentedFlow.augRel`, `AugmentedFlow.augBd`,
-   and `AugmentedFlow.augArrow` (shifted by `-2 * t.vdim` to match `FreeResolution.cochainDegree`).
+   and `AugmentedFlow.augArrow`, shifted by `-t.vdim`: the chain `λ_{σ,p,q}`, of cochain degree
+   `FreeResolution.cochainDegree t = -t.vdim`, is then a chain of degree `0` of `augRel`, as in
+   Definition 7.5.3 (iv).
+4. `coneIso` is pinned (`coneIso_pinned`) to the local description (4.3.1) of the orientation
+   identification of the top closed stratum atlas.
 -/
 
 noncomputable section
@@ -224,7 +231,7 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
   /-- Pinning `relFModule.obj t` to §7.3 `AugmentedFlow.augRel` (shifted to match `cochainDegree`). -/
   relIso :
     ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
-      relFModule.obj t ≅ AugmentedFlow.shiftCx (-2 * t.vdim) (Resolution.augRelB (augCoh t))
+      relFModule.obj t ≅ AugmentedFlow.shiftCx (-t.vdim) (Resolution.augRelB (augCoh t))
   /-- (iv) the chains are supported inside `supp f*X`. -/
   relSupp : ∀ t, relFModule.Supp t → pullbackDiagram.toFlowCategoryDiagram.X.Supp t
   /-- (iv) the system of chains `λ` on `C_•vir(f*X rel ∂;B)⁺` (Definition 7.5.1). -/
@@ -246,14 +253,29 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
   /-- Pinning `bdFModule.obj t` to §7.3 `AugmentedFlow.augBd` (shifted to match `cochainDegree`). -/
   bdIso :
     ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
-      bdFModule.obj t ≅ AugmentedFlow.shiftCx (-2 * t.vdim) (Resolution.augBdB (augCoh t))
+      bdFModule.obj t ≅ AugmentedFlow.shiftCx (-t.vdim) (Resolution.augBdB (augCoh t))
   /-- The natural map `C_•vir(∂f*X;B)⁺ → C_•vir(f*X rel ∂;B)⁺`. -/
   bdArrow : bdFModule ⟶ relFModule
   /-- Pinning `bdArrow.app t` to §7.3 `AugmentedFlow.augArrow`. -/
   bdArrow_eq :
     ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
       (bdIso t).inv ≫ bdArrow.app t ≫ (relIso t).hom =
-        AugmentedFlow.shiftMap (Resolution.augArrowB (augCoh t)) (-2 * t.vdim)
+        AugmentedFlow.shiftMap (Resolution.augArrowB (augCoh t)) (-t.vdim)
+  /-- The coherence of the face maps (7.3.7) of the augmented complexes, and of `s_*`. -/
+  faceData :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ∀ {T X : FlowTriple (Generators.pullback toSemiMap.toHom P)} (d : FaceDatum T X),
+      ResolutionPinning.FaceData augData augCoh augObsCoh augPushCoh d
+  /-- The product input (7.3.6) of the augmented complexes, its coherence, and that of `s_*`. -/
+  prodData :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ∀ {T A B : FlowTriple (Generators.pullback toSemiMap.toHom P)} (d : ProdDatum T A B),
+      ResolutionPinning.ProdData augData augCoh augObsCoh augPushCoh d
+  /-- The product and face maps of `relFModule` and `bdFModule` are those of §7.3. -/
+  virtualPinned :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ResolutionPinning.VirtualPinned augData augCoh augObsCoh augPushCoh relFModule relIso
+      bdFModule bdIso faceData prodData
   /-- The boundary chains `μ`. -/
   mu : ∀ t, (bdFModule.obj t).X (FreeResolution.cochainDegree t + 1)
   /-- `μ` is a cycle. -/
@@ -289,5 +311,32 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
               (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)) ⊤
             (fun x => pullbackOrientation.ω t h x.val) (pullbackOrientation.ω_section t h))
 
+  /-- `coneIso` is the orientation identification (4.3.1) of the top closed stratum atlas of
+  `B`, with the orientation data of `f*A` (`ResolutionPinning.ConePinned`). -/
+  coneIso_pinned : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (h : pullbackDiagram.toFlowCategoryDiagram.X.Supp t),
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ResolutionPinning.ConePinned augData
+      (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)
+      (pullbackAtlas.atlas t (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)).atlas
+      (pullbackOrientation.O t (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h))
+      (pullbackOrientation.isOrientation t
+        (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h))
+      (fun a => ⟨a.1, (subAtlasB_index a.1.1.triple a.2).val⟩)
+      (fun I => ⟨fun y => subAtlasB_chartHomeo t
+          (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h) I y.val,
+        (subAtlasB_chartHomeo t
+          (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h) I).continuous.comp
+          continuous_subtype_val⟩)
+      (bdArrow.app t) (FreeResolution.cochainDegree t)
+      (ResolutionPinning.augBdEmbed (augCoh t)
+        (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)
+        ((FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl) (bdIso t)
+        (FreeResolution.cochainDegree t) rfl)
+      (ResolutionPinning.augRelEmbed (augCoh t)
+        (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)
+        ((FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl) (relIso t)
+        (FreeResolution.cochainDegree t) rfl)
+      (coneIso t h).hom.hom
 end ImplicitAtlas.Full.FA
 end

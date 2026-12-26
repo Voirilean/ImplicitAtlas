@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\title{FIX\_FA\_EQ\_RESOLUTION\_DEGREE：解消数据的次数与归一化修复}
+\date{}
+\begin{document}
+\maketitle
+
+依据：J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S4.3、\S7.3、\S7.5、\S7.7、\S8.7。下文路径省略
+\lean{src/ImplicitAtlas/Specs/Full/}。记 $\mathrm{vdim}=t.\mathrm{vdim}$。
+
+\textbf{范围说明。}本卡修改的是定义与陈述。\S\ref{sec:sat} 中的可满足性论证是手工论证，
+除标明 Lean 声明名者外均未形式化。
+
+\section{【1】次数平移}
+$\lambda_{\sigma,p,q}$ 的上链次数是 \lean{cochainDegree t} $=-\mathrm{vdim}$，而 Def.~7.5.3(iv)
+要求它是 $C^{\bullet}_{\mathrm{vir}}(f^*X\ \mathrm{rel}\ \partial;B)^+$ 中的 $0$ 次链。因此
+\lean{relIso}、\lean{bdIso}、\lean{bdArrow_eq}（\lean{FA/ResolutionChainData} 与
+\lean{EQ/LocalizationStatement}）以及混合单元的 \lean{pieceRel0/1}、\lean{pieceBd0/1}
+中的 \lean{shiftCx (-2*t.vdim)} 全部改为 \lean{shiftCx (-t.vdim)}。原写法把 $\lambda$
+放在 \lean{augRel} 的 $\mathrm{vdim}$ 次，使 \lean{coneIso} 要求
+$H^{\mathrm{vdim}}(\text{锥})\cong R\otimes\check H^0$。
+回归：\lean{ResolutionChainData.relTermZero}（$\lambda$ 所在项经 \lean{relIso}
+同构于 \lean{augRel} 的 $0$ 次项，对所有 $t$ 成立）。
+
+\section{【2】$s_*$、$\tilde\lambda$ 与系数}
+\begin{itemize}
+\item \lean{sStarData}（MF 版 \lean{sStar}）现在是 $F$-模映射，
+  \lean{sStarData.app t ≫ obsIso = relIso ≫ sStar}，即 (7.3.10) 本身；与积、面的相容性由
+  \lean{FaceData.sStar}、\lean{ProdData.sStar}（\lean{SStarFace}、\lean{SStarProd}）给出。
+\item \lean{lamSystem : ChainSystemData Q cochainDegree}（Def.~7.5.3(v)）：
+  $\tilde\lambda$ 是链系统（$d\tilde\lambda=\tilde\mu$），且 $\pi\tilde\lambda=s_*\lambda$。
+  \lean{lamTilde} 改为其访问器。混合单元的 \lean{liftSystem}、\lean{lifted} 同样处理，
+  不再需要的 \lean{W_norm}、\lean{normIso} 删除。
+\item $R$ 集中在 $0$ 次（Def.~7.5.3(vi)），所以 \lean{twistedCoefficient}、
+  \lean{mfCoefficient}、\lean{mfMixedCoefficient} 在 $\mathrm{vdim}=0$ 时取
+  $[[E]](\tilde\lambda)$，否则取 $0$。\lean{src/Targets/FA08-A.lean} 的第一个
+  \lean{example} 随定义改写。
+\item MF 单元新增 \lean{const_prod}、\lean{const_face}：常值模 $R$ 的积是乘法、面是恒等。
+\end{itemize}
+
+\section{【3】积与面映射钉到 \S7.3}
+新文件 \lean{FA/ResolutionPinning}：\lean{IsPinnedFace}、\lean{IsPinnedProd} 要求
+\lean{relFModule}、\lean{bdFModule}、\lean{obstruction} 的面与积在
+\lean{relIso}、\lean{bdIso}、\lean{obsIso} 下等于 FA04 的 \lean{facePush}、\lean{prodPush}
+（边界侧经 \lean{augArrow}，对应 (7.3.6)、(7.3.7)）和 \lean{obsFace}、\lean{obsProd}
+（Def.~7.3.3）。所需相干数据作为字段：\lean{faceData}、\lean{prodData}、
+\lean{virtualPinned}、\lean{obstructionPinned}。\lean{augRel} 上的积、面是 $1$ 次映射，
+在平移后的次数里是 $0$ 次映射（\lean{shiftedProd}、\lean{shiftedFace}），Koszul 号来自
+\lean{AugmentedFlow.shiftTensor}。
+
+\section{【4】拉回数据（Rem.~7.5.4）}
+\lean{FA/ResolutionAtlasData} 新增结构 \lean{PullbackIdentification} 与字段
+\lean{pullback_pinned}：层偏序同构 \lean{κ}（与 \lean{IsPullbackStratum}、
+\lean{level} 相容）、闭层同胚、指标双射、图卡同胚与 \lean{IsRestriction}、
+\lean{chartLevel}、生成元与 $H$-作用的相容，以及定向纤维同构 \lean{θ}。\lean{θ}
+须把 $\omega$ 的拉回送到 $\omega$（\lean{θ_ω}），$H$-等变（\lean{θ_act}），并在内部与
+边界正则点和两侧 \lean{isOrientation} 交换（\lean{θ_interior}、\lean{θ_boundary}）。
+MF 单元沿用同一结构。
+回归：\lean{PullbackIdentification.ne_neg}（在纤维无 $2$-挠的假设下，把 $\omega$ 翻号
+与 \lean{θ_ω} 矛盾，除非该处 $\theta\omega=0$）。
+
+\section{【5】\lean{coneIso} 由 (4.3.1) 钉住}\label{sec:cone}
+新文件 \lean{GA/OrientationBaseChange}：\lean{IsCoeffClass}（整系数局部同调类在换环下的像）、
+\lean{sectionValue}、\lean{IsConeValueAt}。\lean{ResolutionPinning.ConePinned} 要求：
+对顶层闭层图册的每个全局 $0$ 次锥闭链 $W$，(7.3.5) 给出的像是锥闭链 $z$，且
+$\mathrm{coneIso}[z]$ 在每一点满足局部描述：内部正则点读相对分量，边界正则点读边界分量
+（外法向在前，(A.6.3)）。两个子句各自量化链度。\lean{coneIso_pinned} 是
+\lean{ResolutionChainData} 的新字段。
+
+\textbf{与卡面写法的关系。}卡面写作“存在定向同构 $j$，它由局部描述刻画，且
+\lean{coneIso} 经 (7.3.5) 等于 $j$”。本实现不另造 $R\otimes\mathfrak o$ 定向系统和
+全局的 $j$，而是直接要求 $\mathrm{coneIso}\circ(7.3.5)_*$ 的逐点取值满足局部描述。
+两者等价：取 $j:=\mathrm{coneIso}\circ(7.3.5)_*$ 即可互推（$(7.3.5)_*$ 有定义由
+“$z$ 存在”保证）。总维数为 $0$ 时没有边界正则点，边界子句为空。
+
+没有直接引用 \lean{IsAbsoluteOrientationIdentification}：它的度数假设 $M$ 在外层，
+图册的次数平移很小时内部子句会变空。
+
+回归：\lean{ResolutionPinning.ConePinned.sub_one_smul_eq_zero}：若 \lean{val} 与
+$r\cdot$\lean{val} 都满足局部描述，则 $r-1$ 零化每个内部见证读出的局部类。
+
+\section{【6】MF 模型的归一化（障碍侧与虚链侧）}
+新文件 \lean{EQ/SimplexComparison}：\lean{SimplexFrame Y} 是带标准定向的单纯形模型
+$\Delta$ 加一个有效态射 $\Delta\to Y$。标准定向由“点取 $+1$”与
+$\partial[\Delta^{n+1}]=\sum_j(-1)^j[\partial_j\Delta^{n+1}]$ 决定。
+\lean{IsImage}、\lean{IsComparison} 把奇异单纯形送到多重次数 $0$ 的增广生成元；比较映射
+$\iota$ 由这一性质刻画，不是自由字段。
+
+\lean{MFAugmentedResolutionCell.normalized}：存在同一个框架 $F$，使得
+\begin{enumerate}
+\item $\mathrm{fundamentalCycle}=\iota(c)$，$c$ 是代表基本类的向量闭链
+  （经顶点包含与 \lean{obsTermIso}）；
+\item 虚链图到局部模型图有映射 $J_{\mathrm{rel}},J_{\mathrm{bd}}$，每一项经
+  \lean{relIso}/\lean{bdIso} 是由 $F$ 决定的 $\iota$ 的不动点映射；
+\item \lean{coneIso} 对 $J$ 复合出的 (7.3.5) 嵌入满足 \lean{ConePinned}。
+\end{enumerate}
+删除了 \lean{topCompare}、\lean{topCompare_qi}、\lean{fundamental_eq}：只要求拟同构时，
+$(\mathrm{topCompare}\cdot u,\ \mathrm{fundamentalCycle}\cdot u^{-1},\
+\mathrm{constIso}\cdot u^{-1})$ 保持全部字段而系数乘 $u$。
+回归：\lean{VA.IsVectorFundamental.sub_one_smul_eq_zero}
+（\lean{Impl/Full/EQ/FlowLocalization/Normalization}）：基本类不能乘非平凡单位。
+“$\iota$ 由 $F$ 唯一决定”（单纯形类生成奇异链）本卡没有单独形式化。
+
+\section{【7】非空前提}
+\lean{FA/FlowDescent} 的 \lean{FloerTheory} 在 \lean{hΓ} 后加
+\lean{Nonempty (X.cell 0)}：空单纯集上没有解消数据（数据含映射 $\Delta^n\to X$），
+原第一合取项为假；论文处理的是非空单纯集。
+回归：\lean{not_nonempty_cell_of_isEmpty}。
+
+\section{【8】MF 单元的积、面映射：判定}
+\lean{MFAugmentedResolutionCell} 中相对、边界、障碍三个 $F$-模的 \lean{prod}、\lean{face}
+仍是自由数据，并出现在提升性质的全称前提里。判定结果：\textbf{在自由数据下手证不出
+提升性质}——延拓时要求新的 $\mu$ 代表 $\check H^0(\partial X)$ 的单位元，面上的映射任意
+给定时未必做得到。因此现有提升陈述（\lean{MFResolutionFaceData} 的
+\lean{boundaryLifting}、\lean{hornLifting}，以及 HF08 里用到的地方）
+\textbf{在自由数据下没有证明、可能为假}，由后续维护卡修（需定义 MF 版积、面映射或与
+第【6】项的 $\iota$ 相容的条件并钉住）。本卡没有给出反例。清单中的
+\lean{EQ/MFProductFace.lean} 本卡未用，没有新建。
+
+\section{仍未钉住的数据}
+\begin{itemize}
+\item \lean{MFMixedCell} 的 \lean{coneIso}、\lean{relInc}、\lean{relTransfer}：只出现在
+  \lean{CircleLocalizationStatement} 结论的存在量词内，缺少约束使结论偏弱。
+\item \lean{augData} 中的 \lean{ident}、面定向号 \lean{faceSign}、\lean{obsFaceSign}，
+  \lean{prodData} 中的积定向号，以及拉回图册的 \lean{identification}、
+  \lean{orientData} 与原图册的比较：本卡没有要求。它们受 $F$-模公理、相干条件、
+  $s_*$ 相容与 $[[E]]$ 归一化的约束，但本卡\textbf{没有证明}这些约束把它们定死，
+  也没有找到反例。
+\end{itemize}
+
+\section{新加条件可被真实数据满足}\label{sec:sat}
+真实数据指 Prop.~7.5.5 构造的解消，它带 \S7.3 的结构映射与 \S4.3 的定向同构。
+以下为手工论证。
+\begin{description}
+\item[次数平移] Def.~7.5.3(iv) 原文即 $0$ 次。
+\item[$s_*$、链系统] (7.3.10) 是 $F$-模映射；$\tilde\lambda$ 是链系统即
+  Def.~7.5.3(v) 原文。
+\item[常值模] Def.~7.5.3(vi) 原文。
+\item[积、面钉住] 取三个 $F$-模为平移后的增广复形本身。钉住后的积是
+  $P(x,y)=(-1)^{\mathrm{vdim}A\cdot|y|}\mu(x,y)$（平移的 Koszul 号）。积定向号取
+  $(-1)^{\mathrm{vdim}A\cdot\mathrm{codim}\,s'}$，障碍侧积号与面号取 $1$，外积取自然的
+  叉积（shuffle 积，严格结合），$[E_\alpha]$ 的乘积取固定的代表圈。按此记号核对
+  $F$-模公理、\lean{SStarFace}、\lean{SStarProd}，未发现冲突；这一步没有形式化，
+  是本卡可满足性论证中最薄弱的一环。
+\item[拉回] 取 $f^*A$、$f^*\omega$ 本身，\lean{κ}、\lean{r}、\lean{h}、\lean{θ} 为恒等
+  识别，各相容式按拉回的定义成立。库中没有构造拉回图册，故此处只有纸面论证。
+\item[\lean{ConePinned}] 取 \lean{coneIso} 为 (4.3.1) 与 (7.3.5) 给出的同构；自然的边界
+  映射与顶层分量相容，故 $z$ 存在（自由给定的 \lean{bdNatural} 不相容时条件不成立，
+  而不是空真）。\lean{IntValue}、\lean{BdValue} 只对有整系数提升的 $w$ 给值，靠 $R$
+  线性延拓；\lean{ObsLine} 在 $R$ 上秩 $1$ 自由且由整类生成，所以足够。
+\item[\lean{normalized}] 饱和 MF-集上框架 $F$ 由 Lemma~8.7.7 给出；多重次数 $0$ 处
+  增广水平微分为零，故 $\iota$ 是链映射。\textbf{注意}：库中
+  \lean{SaturatedComparison}（\lean{EQ/ManifoldFaces}）只是陈述、尚无证明，因此 MF 版的
+  存在性陈述现在带有构造 $F$ 的证明义务。
+\item[非空] 只排除空单纯集。
+\end{description}
+
+\section{回归与未完成项}
+回归声明：\lean{Impl/Full/FA/ResolutionDegreeRegression} 与
+\lean{Impl/Full/EQ/FlowLocalization/Normalization}，见各节。它们是局部形式的排除
+结论（缩放、翻号与局部条件矛盾），不是“缩放后的整套解消数据不存在”的定理。
+
+\textbf{没有做到的一项：单点、$\mathrm{vdim}=0$ 的完整 \lean{ResolutionData} 实例及其系数
+等于 $\omega$ 的计数。}本卡没有开始写该实例的 Lean 代码，停在各条件的手工可满足性
+论证上。还缺：(i) 单点图册上的 \lean{AugmentationData} 及其相干证明；(ii) 余纤维解消
+$Q$ 与 $[[E]]$ 的具体构造；(iii) \lean{coneIso} 的具体同构及 \lean{ConePinned} 的验证。
+
+\end{document}

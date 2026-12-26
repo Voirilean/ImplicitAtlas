@@ -2,6 +2,8 @@ import ImplicitAtlas.Specs.Full.EQ.MixedComplex
 import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.BorelDress
 import ImplicitAtlas.Impl.Full.FA.NovikovNerve.Convolution
+import ImplicitAtlas.Specs.Full.EQ.SimplexComparison
+import ImplicitAtlas.Specs.Full.FA.ResolutionPinning
 
 /-! Pardon, arXiv:1309.2370v6, §8: closure of the circle-equivariant statements.
 The five group statements are propositions, not assumptions of the construction. -/
@@ -252,6 +254,16 @@ def MFPairModel.Induced {Y : MFSet I} {A : Type}
       (r ⊗ₜ[ℤ] (Submodule.mkQ (mfPairSupported Y A T n)) x))) =
       r ⊗ₜ[ℤ] (Submodule.mkQ (mfPairSupported Y A U n)) (mfPostcompose Y A f n x)
 
+/-- `g` is the comparison of the singular chains of the pair with the MF model: on every singular
+simplex it is the image under `F` (Lemma 8.7.7).  Since the classes of simplices generate, `g` is
+determined by `F` and the model. -/
+def SimplexFrame.IsComparison {Y : MFSet I} (F : SimplexFrame Y) {A S : Type}
+    [TopologicalSpace S] {T : Set S} {R : Type} [CommRing R] (M : MFPairModel Y A T R)
+    (g : HA.singularPair R T ⟶ M.C) : Prop :=
+  ∀ (n : ℕ) (σ : VA.SingularIndex S n), ∃ c : augmentedChain Y A S n, F.IsImage n σ c ∧
+    M.rep n ((g.f n).hom (((HA.singularPairProj R T).f n).hom (Finsupp.single σ 1))) =
+      (1 : R) ⊗ₜ[ℤ] (Submodule.mkQ (mfPairSupported Y A T n)) c
+
 end MFModel
 
 /-! The partial virtual terms use the actual normal deformation spaces, the
@@ -374,6 +386,17 @@ structure MFLocalPush {I X : Type} [TopologicalSpace X] [CompactSpace X] [T2Spac
             O.raw.C O.act (raw U) (equiv U)))
   positive_zero : ∀ p q (y : HA.flagColumn M.relDiag (p+1) (d+q+((p+1 : ℕ) : ℤ))),
     (push.f q).hom (HA.flagSumIn M.relDiag (p+1) (d+q) y) = 0
+/-- A term `(s,s)` of a homotopy colimit, placed in the shifted total complex: the embeddings
+(7.3.5) for the MF diagrams. -/
+def mfEmbed {R : Type} [CommRing R] {S : Type} [PartialOrder S] [Fintype S] [DecidableEq S]
+    (diag : HA.Diagram R S) (s : S) {W V F : HA.ComplexOf R} (J : W ⟶ V)
+    (e : diag.obj s s le_rfl ≅ V) {k : ℤ}
+    (iso : F ≅ FA.AugmentedFlow.shiftCx k (HA.totalDiagram diag)) (n m : ℤ) (hm : n = m - k) :
+    W.X n →ₗ[R] F.X m :=
+  (iso.inv.f m).hom.comp
+    ((((HA.totalDiagram diag).XIsoOfEq hm).hom.hom).comp
+      (((J ≫ e.inv ≫ HA.vertexIncl diag s).f n).hom))
+
 section NewResolution
 variable {Z : FA.SemiBase.{0}} {P : FA.Generators.{0,0} Z} {H : Type} [Group H]
 variable (E : FA.EquivariantFlowCategoryDiagram Z P H)
@@ -440,14 +463,15 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   relative : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
   boundary : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
   obstruction : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
+  -- Shift by `-vdim`: `λ`, of cochain degree `-vdim`, is a degree-`0` chain (Def. 7.5.3 (iv)).
   relIso : ∀ t, relative.obj t ≅
-    FA.AugmentedFlow.shiftCx (-2 * t.vdim) (HA.totalDiagram (relDiag t))
+    FA.AugmentedFlow.shiftCx (-t.vdim) (HA.totalDiagram (relDiag t))
   bdIso : ∀ t, boundary.obj t ≅
-    FA.AugmentedFlow.shiftCx (-2 * t.vdim) (HA.totalDiagram (bdDiag t))
+    FA.AugmentedFlow.shiftCx (-t.vdim) (HA.totalDiagram (bdDiag t))
   obsIso : ∀ t, obstruction.obj t ≅ HA.totalDiagram (obsDiag t)
   bdArrow : boundary ⟶ relative
   bdArrow_eq : ∀ t, (bdIso t).inv ≫ bdArrow.app t ≫ (relIso t).hom =
-    FA.AugmentedFlow.shiftMap (HA.totalMap (bdNatural t)) (-2 * t.vdim)
+    FA.AugmentedFlow.shiftMap (HA.totalMap (bdNatural t)) (-t.vdim)
   relSupp : ∀ t, relative.Supp t → pullbackDiagram.X.Supp t
   obsSupp : ∀ t, obstruction.Supp t → pullbackDiagram.X.Supp t
   chainSystem : FA.Resolution.ChainSystemData relative FA.FreeResolution.cochainDegree
@@ -484,45 +508,128 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
           (FA.FModule.Strata.top pullbackDiagram.X t h)) ⊤
             (fun x => pullbackOrientation.ω t h x.val) (pullbackOrientation.ω_section t h))
   replacement : obstruction.CofibrantReplacement
-  sStar : ∀ t (i : ℤ), (relative.obj t).X (i + FA.FreeResolution.cochainDegree t) ⟶
-    (obstruction.obj t).X i
-  sStar_chain : ∀ t i, (relative.obj t).d (i + FA.FreeResolution.cochainDegree t)
-    (i + 1 + FA.FreeResolution.cochainDegree t) ≫ sStar t (i + 1) =
-      sStar t i ≫ (obstruction.obj t).d i (i + 1)
-  sStar_eq : ∀ t i, sStar t i ≫ (obsIso t).hom.f i =
-    (relIso t).hom.f (i + FA.FreeResolution.cochainDegree t) ≫
-      ((HA.totalDiagram (relDiag t)).XIsoOfEq
-        (show (i + FA.FreeResolution.cochainDegree t) - (-2*t.vdim) = i - (-t.vdim) by
-          unfold FA.FreeResolution.cochainDegree; omega)).hom ≫
-      (FA.AugmentedFlow.totalUnshift (-t.vdim) (relDiag t) ≫ HA.totalMap (pushNat t)).f i
-  lamTilde : ∀ t, (replacement.Q.obj t).X 0
-  pi_lamTilde : ∀ t, ((replacement.π.app t).f 0).hom (lamTilde t) = (sStar t 0).hom
-    (cast (congrArg (fun i => ↥((relative.obj t).X i))
-      (Int.zero_add (FA.FreeResolution.cochainDegree t))).symm (chainSystem.chain t))
+  /-- (7.3.10): `s_*` as a map of `F`-modules. -/
+  sStar : FA.FModule.Hom relative obstruction
+  sStar_eq : ∀ t, sStar.app t ≫ (obsIso t).hom =
+    (relIso t).hom ≫ FA.AugmentedFlow.totalUnshift (-t.vdim) (relDiag t) ≫ HA.totalMap (pushNat t)
+  /-- (7.5.3 (v)): the system of chains `λ̃` on `Q` lifting `s_*λ`. -/
+  lamSystem : FA.Resolution.ChainSystemData replacement.Q FA.FreeResolution.cochainDegree
+  pi_lamTilde : ∀ t, ((replacement.π.app t).f (FA.FreeResolution.cochainDegree t)).hom
+      (lamSystem.chain t) =
+    ((sStar.app t).f (FA.FreeResolution.cochainDegree t)).hom (chainSystem.chain t)
   replacementAct : ∀ (g : H) t, replacement.Q.obj t ⟶ replacement.Q.obj (pullbackDiagram.gen.triple g t)
   replacementAct_one : ∀ t, HEq (replacementAct 1 t) (𝟙 (replacement.Q.obj t))
   replacementAct_mul : ∀ g h t, HEq (replacementAct (g*h) t)
     (replacementAct h t ≫ replacementAct g (pullbackDiagram.gen.triple h t))
-  lamTilde_invariant : ∀ g t, HEq (((replacementAct g t).f 0).hom (lamTilde t))
-    (lamTilde (pullbackDiagram.gen.triple g t))
+  lamTilde_invariant : ∀ g t, HEq
+    (((replacementAct g t).f (FA.FreeResolution.cochainDegree t)).hom (lamSystem.chain t))
+    (lamSystem.chain (pullbackDiagram.gen.triple g t))
   const : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
   constIso : ∀ t, R ≃ₗ[R] (const.obj t).X 0
   const_vanish : ∀ t i, i ≠ 0 → Subsingleton ↥((const.obj t).X i)
+  /-- The product maps of `R` are multiplication. -/
+  const_prod : ∀ (t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)) (k : Fin (t.n + 1))
+    (q : (FA.Generators.pullback toSemiMap.toHom P).gen (FA.SemiBase.vertexAt _ t.σ k))
+    (hl : 0 < k.val ∨ (FA.Generators.pullback toSemiMap.toHom P).action _ t.p <
+      (FA.Generators.pullback toSemiMap.toHom P).action _ q)
+    (hr : k.val < t.n ∨ (FA.Generators.pullback toSemiMap.toHom P).action _ q <
+      (FA.Generators.pullback toSemiMap.toHom P).action _ t.q) (a b : R),
+    ((const.prod t k q hl hr).f 0).hom
+        (FA.FreeResolution.tensorElem _ _ 0 0 0 rfl ((constIso (t.left k q hl)) a)
+          ((constIso (t.right k q hr)) b)) =
+      (constIso t) (a * b)
+  /-- The face maps of `R` are identities. -/
+  const_face : ∀ (t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)) (k : Fin (t.n + 1))
+    (h0 : 0 < k.val) (hn : k.val < t.n) (a : R),
+    ((const.face t k h0 hn).f 0).hom ((constIso (t.omit k h0 hn)) a) = (constIso t) a
   fundamentalCycle : ∀ t, (obstruction.obj t).X 0
   fundamental_closed : ∀ t, ((obstruction.obj t).d 0 1).hom (fundamentalCycle t) = 0
-  -- The local MF-to-singular comparison is on an obstruction vector space, not on Floer homology.
-  topCompare : ∀ t (h : pullbackDiagram.X.Supp t),
-    (obsModel t (FA.FModule.Strata.top pullbackDiagram.X t h)).cx ⟶
-      VA.vectorMinus R (subAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab Finset.univ
-  topCompare_qi : ∀ t h q, IsIso (HomologicalComplex.homologyMap (topCompare t h) q)
-  fundamental_eq : ∀ t (h : pullbackDiagram.X.Supp t),
-    ∃ (z : ((obsModel t (FA.FModule.Strata.top pullbackDiagram.X t h)).cx).X 0)
-      (c : FA.AugmentedFlow.VectorCycle R
-        (subAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab Finset.univ),
-      ((topCompare t h).f 0).hom z = c.val ∧
-      ((obsIso t).hom.f 0).hom (fundamentalCycle t) =
-        ((HA.vertexIncl (obsDiag t) (FA.FModule.Strata.top pullbackDiagram.X t h)).f 0).hom
-          (((obsTermIso t _ _ le_rfl).inv.f 0).hom z)
+  /-- The normalization of the MF model by the comparison with singular chains (Lemma 8.7.7):
+  for one comparison frame `F`, the fundamental cycle is the image of a vector cycle representing
+  the fundamental class, and `coneIso` is the orientation identification (4.3.1) read on the
+  images of the singular virtual cochains of the top closed stratum atlas. -/
+  normalized : ∀ t (h : pullbackDiagram.X.Supp t),
+    ∃ F : SimplexFrame (Y.mf t),
+    (∃ (c : FA.AugmentedFlow.VectorCycle R
+          (subAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab Finset.univ)
+        (ι : VA.vectorPair R
+            (subAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab
+            Finset.univ ⟶
+          (obsModel t (FA.FModule.Strata.top pullbackDiagram.X t h)).raw.C)
+        (hι : ∀ g, VA.vectorAction R
+              (subAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab
+              Finset.univ g ≫ ι =
+            ι ≫ (obsModel t (FA.FModule.Strata.top pullbackDiagram.X t h)).act g),
+      F.IsComparison (obsModel t (FA.FModule.Strata.top pullbackDiagram.X t h)).raw ι ∧
+      fundamentalCycle t =
+        ((obsIso t).inv.f 0).hom
+          (((HA.vertexIncl (obsDiag t) (FA.FModule.Strata.top pullbackDiagram.X t h)).f 0).hom
+            (((obsTermIso t _ _ le_rfl).inv.f 0).hom
+              ((((HA.regradeFunctor R
+                  (GA.dimE (subAtlas.atlas t
+                    (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab Finset.univ : ℤ)).map
+                (VA.fixedMap R _ Finset.univ _ _ _ _ ι hι)).f 0).hom c.val)))) ∧
+    (∃ (Jrel : HA.DiagramHom
+          (VA.relDiagram (FA.AugmentedFlow.closedA geom t
+              (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))) R
+            (geom.units t (FA.FModule.Strata.top pullbackDiagram.X t h))
+            ⟨Set.univ, isCompact_univ⟩)
+          (localModel t _ _ (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).relDiag)
+        (Jbd : HA.DiagramHom
+          (VA.bdDiagram (FA.AugmentedFlow.closedA geom t
+              (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))) R
+            (geom.units t (FA.FModule.Strata.top pullbackDiagram.X t h))
+            ⟨Set.univ, isCompact_univ⟩)
+          (localModel t _ _ (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).bdDiag),
+      (∀ U V (hUV : U ≤ V), ∃ (ι : _ ⟶
+            ((localModel t _ _ (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term
+              U V).rel.C)
+          (hι : ∀ g, VA.deformChainAct (FA.AugmentedFlow.closedA geom t
+                (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))) R U V
+                ⟨Set.univ, isCompact_univ⟩ g ≫ ι =
+              ι ≫ ((localModel t _ _
+                (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term U V).act g),
+        F.IsComparison ((localModel t _ _
+            (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term U V).rel ι ∧
+        Jrel.app U V hUV ≫ ((localModel t _ _
+            (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).relIso U V hUV).hom =
+          (HA.regradeFunctor R _).map (VA.fixedMap R _ Finset.univ _ _ _ _ ι hι)) ∧
+      (∀ U V (hUV : U ≤ V), ∃ (ι : _ ⟶
+            ((localModel t _ _ (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term
+              U V).bd.C)
+          (hι : ∀ g, VA.boundaryChainAct (FA.AugmentedFlow.closedA geom t
+                (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))) R U V
+                ⟨Set.univ, isCompact_univ⟩ g ≫ ι =
+              ι ≫ ((localModel t _ _
+                (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term U V).bdAct g),
+        F.IsComparison ((localModel t _ _
+            (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term U V).bd ι ∧
+        Jbd.app U V hUV ≫ ((localModel t _ _
+            (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).bdIso U V hUV).hom =
+          (HA.regradeFunctor R _).map (VA.fixedMap R _ Finset.univ _ _ _ _ ι hι)) ∧
+      FA.ResolutionPinning.ConePinned geom
+        (FA.FModule.Strata.top pullbackDiagram.X t h)
+        (pullbackAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas
+        (pullbackOrientation.O t (FA.FModule.Strata.top pullbackDiagram.X t h))
+        (pullbackOrientation.isOrientation t (FA.FModule.Strata.top pullbackDiagram.X t h))
+        (fun a => ⟨a.1, (subIndex a.1.1.triple a.2).val⟩)
+        (fun I => ⟨fun y => subChart t (FA.FModule.Strata.top pullbackDiagram.X t h) I y.val,
+          (subChart t (FA.FModule.Strata.top pullbackDiagram.X t h) I).continuous.comp
+            continuous_subtype_val⟩)
+        (bdArrow.app t) (FA.FreeResolution.cochainDegree t)
+        (mfEmbed (bdDiag t) (FA.FModule.Strata.top pullbackDiagram.X t h)
+          (HA.totalMap Jbd ≫ eqToHom (if_pos
+            ⟨(FA.FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl,
+              (FA.FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl⟩).symm)
+          (bdTermIso t _ _ le_rfl) (bdIso t) (0 + 1) (FA.FreeResolution.cochainDegree t + 1)
+          (by unfold FA.FreeResolution.cochainDegree; omega))
+        (mfEmbed (relDiag t) (FA.FModule.Strata.top pullbackDiagram.X t h)
+          (HA.totalMap Jrel ≫ FA.AugmentedFlow.toShift
+            ((FA.FModule.Strata.top pullbackDiagram.X t h).codim : ℤ)
+            (by rw [(FA.FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl]; rfl) _)
+          (relTermIso t _ _ le_rfl) (relIso t) 0 (FA.FreeResolution.cochainDegree t)
+          (by unfold FA.FreeResolution.cochainDegree; omega))
+        (coneIso t h).hom.hom)
   fundamentalMap : FA.FModule.Hom replacement.Q const
   fundamental_to_one : ∀ t w, ((replacement.π.app t).f 0).hom w = fundamentalCycle t →
     ((fundamentalMap.app t).f 0).hom w = (constIso t) 1
@@ -535,10 +642,22 @@ attribute [instance] MFAugmentedResolutionCell.subFinite
 
 variable {E A ω R}
 
-/-- (7.7.3) in the new MF model: evaluation of the actual lifted obstruction chain. -/
+/-- The chain `λ̃_{σ,p,q}` of the MF resolution cell, of cochain degree `-vdim`. -/
+def MFAugmentedResolutionCell.lamTilde {n : ℕ} (ρ : MFAugmentedResolutionCell E A ω R n)
+    (t : FA.FlowTriple (FA.Generators.pullback ρ.toSemiMap.toHom P)) :
+    (ρ.replacement.Q.obj t).X (FA.FreeResolution.cochainDegree t) :=
+  ρ.lamSystem.chain t
+
+/-- (7.7.3) in the new MF model: evaluation of the actual lifted obstruction chain, in virtual
+dimension `0` (`R` is concentrated in degree `0`). -/
 def mfCoefficient {n : ℕ} (ρ : MFAugmentedResolutionCell E A ω R n)
     (t : FA.FlowTriple (FA.Generators.pullback ρ.toSemiMap.toHom P)) : R :=
-  (ρ.constIso t).symm (((ρ.fundamentalMap.app t).f 0).hom (ρ.lamTilde t))
+  if h : t.vdim = 0 then
+    (ρ.constIso t).symm (((ρ.fundamentalMap.app t).f 0).hom
+      (((ρ.replacement.Q.obj t).XIsoOfEq
+        (show FA.FreeResolution.cochainDegree t = 0 by
+          unfold FA.FreeResolution.cochainDegree; omega)).hom.hom (ρ.lamTilde t)))
+  else 0
 
 def mfCoefficientAt {n : ℕ} (ρ : MFAugmentedResolutionCell E A ω R n)
     {m : ℕ} (σ : (FA.SemiBase.stdSimplex n).cell m)
@@ -843,11 +962,11 @@ structure MFMixedCell {n : ℕ} (ρ : MFAugmentedResolutionCell E A ω R n) wher
   Mbd : MixedFModuleDecomposition R W_bd
   Mobs : MixedFModuleDecomposition R W_obs
   pieceRel0 : ∀ t, Mvir.piece0 t ≅
-    FA.AugmentedFlow.shiftCx (-2*t.vdim) (HA.totalDiagram (relDiag0 t))
+    FA.AugmentedFlow.shiftCx (-t.vdim) (HA.totalDiagram (relDiag0 t))
   pieceRel1 : ∀ t, Mvir.piece1 t ≅
-    FA.AugmentedFlow.shiftCx (-2*t.vdim) (HA.totalDiagram (relDiag1 t))
-  pieceBd0 : ∀ t, Mbd.piece0 t ≅ FA.AugmentedFlow.shiftCx (-2*t.vdim) (HA.totalDiagram (bdDiag0 t))
-  pieceBd1 : ∀ t, Mbd.piece1 t ≅ FA.AugmentedFlow.shiftCx (-2*t.vdim) (HA.totalDiagram (bdDiag1 t))
+    FA.AugmentedFlow.shiftCx (-t.vdim) (HA.totalDiagram (relDiag1 t))
+  pieceBd0 : ∀ t, Mbd.piece0 t ≅ FA.AugmentedFlow.shiftCx (-t.vdim) (HA.totalDiagram (bdDiag0 t))
+  pieceBd1 : ∀ t, Mbd.piece1 t ≅ FA.AugmentedFlow.shiftCx (-t.vdim) (HA.totalDiagram (bdDiag1 t))
   faceVir : MixedFModuleFaceCompat Mvir
   prodVir : MixedFModuleProductCompat Mvir
   faceBd : MixedFModuleFaceCompat Mbd
@@ -873,13 +992,7 @@ structure MFMixedCell {n : ℕ} (ρ : MFAugmentedResolutionCell E A ω R n) wher
   bdTransfer : ∀ t, Mbd.piece1 t ⟶ ρ.boundary.obj t
   compareRel : MixedVirtualComparisonStatement Mvir relInc relTransfer
   compareBd : MixedVirtualComparisonStatement Mbd bdInc bdTransfer
-  W_norm : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback ρ.toSemiMap.toHom P)
-  normIso : ∀ t i, (W_norm.obj t).X i ≅
-    (W_vir.obj t).X (i + FA.FreeResolution.cochainDegree t)
-  norm_chain : ∀ t i, (W_norm.obj t).d i (i+1) ≫ (normIso t (i+1)).hom =
-    (normIso t i).hom ≫ (W_vir.obj t).d
-      (i + FA.FreeResolution.cochainDegree t) (i+1 + FA.FreeResolution.cochainDegree t)
-  maps : MixedObstructionFModuleMaps R W_norm W_obs ρ.obstruction Mobs
+  maps : MixedObstructionFModuleMaps R W_vir W_obs ρ.obstruction Mobs
   ordinaryMap_eq : ∀ t q x, maps.ordIso t q x = ((obsEq0 t).hom.f q).hom x
   -- The lifted chain and fundamental evaluation of (8.7.54).
   chainSystem : FA.Resolution.ChainSystemData W_vir FA.FreeResolution.cochainDegree
@@ -891,17 +1004,18 @@ structure MFMixedCell {n : ℕ} (ρ : MFAugmentedResolutionCell E A ω R n) wher
     (((relAct g t).f (FA.FreeResolution.cochainDegree t)).hom (chainSystem.chain t))
     (chainSystem.chain (ρ.pullbackDiagram.gen.triple g t))
   replacement : W_obs.CofibrantReplacement
-  lifted : ∀ t, (replacement.Q.obj t).X 0
+  /-- The system of chains `λ̃` on `Q` lifting `s_*λ`. -/
+  liftSystem : FA.Resolution.ChainSystemData replacement.Q FA.FreeResolution.cochainDegree
   liftAct : ∀ (g : H) t, replacement.Q.obj t ⟶ replacement.Q.obj (ρ.pullbackDiagram.gen.triple g t)
   liftAct_one : ∀ t, HEq (liftAct 1 t) (𝟙 (replacement.Q.obj t))
   liftAct_mul : ∀ g h t, HEq (liftAct (g*h) t)
     (liftAct h t ≫ liftAct g (ρ.pullbackDiagram.gen.triple h t))
-  lift_invariant : ∀ g t, HEq (((liftAct g t).f 0).hom (lifted t))
-    (lifted (ρ.pullbackDiagram.gen.triple g t))
-  lifted_eq : ∀ t, ((replacement.π.app t).f 0).hom (lifted t) =
-    ((maps.pushHom.app t).f 0).hom ((normIso t 0).inv.hom
-      (cast (congrArg (fun i => ↥((W_vir.obj t).X i))
-        (Int.zero_add (FA.FreeResolution.cochainDegree t))).symm (chainSystem.chain t)))
+  lift_invariant : ∀ g t, HEq
+    (((liftAct g t).f (FA.FreeResolution.cochainDegree t)).hom (liftSystem.chain t))
+    (liftSystem.chain (ρ.pullbackDiagram.gen.triple g t))
+  lifted_eq : ∀ t, ((replacement.π.app t).f (FA.FreeResolution.cochainDegree t)).hom
+      (liftSystem.chain t) =
+    ((maps.pushHom.app t).f (FA.FreeResolution.cochainDegree t)).hom (chainSystem.chain t)
   bdArrow : W_bd ⟶ W_vir
   mu : ∀ t, (W_bd.obj t).X (FA.FreeResolution.cochainDegree t + 1)
   mu_closed : ∀ t, ((W_bd.obj t).d (FA.FreeResolution.cochainDegree t+1)
@@ -934,11 +1048,23 @@ structure MFMixedCell {n : ℕ} (ρ : MFAugmentedResolutionCell E A ω R n) wher
   fundamental_gysin : liftToOrdGysin ≫ ρ.fundamentalMap = fundamental
   fundamental_zero : liftToOrdZero ≫ ρ.fundamentalMap = fundamental
 
+/-- The lifted chain `λ̃_{σ,p,q}` of the mixed cell, of cochain degree `-vdim`. -/
+def MFMixedCell.lifted {B : ClosedFlowPartition C} {n : ℕ}
+    {ρ : MFAugmentedResolutionCell E A ω R n}
+    (M : MFMixedCell B ρ) (t : FA.FlowTriple (FA.Generators.pullback ρ.toSemiMap.toHom P)) :
+    (M.replacement.Q.obj t).X (FA.FreeResolution.cochainDegree t) :=
+  M.liftSystem.chain t
+
 /-- The mixed-resolution coefficient, computed by the actual fundamental
-class map of (8.7.54), not an unrelated scalar. -/
+class map of (8.7.54), not an unrelated scalar, in virtual dimension `0`. -/
 def mfMixedCoefficient {n : ℕ} {ρ : MFAugmentedResolutionCell E A ω R n}
     (M : MFMixedCell B ρ) (t : FA.FlowTriple (FA.Generators.pullback ρ.toSemiMap.toHom P)) : R :=
-  (ρ.constIso t).symm (((M.fundamental.app t).f 0).hom (M.lifted t))
+  if h : t.vdim = 0 then
+    (ρ.constIso t).symm (((M.fundamental.app t).f 0).hom
+      (((M.replacement.Q.obj t).XIsoOfEq
+        (show FA.FreeResolution.cochainDegree t = 0 by
+          unfold FA.FreeResolution.cochainDegree; omega)).hom.hom (M.lifted t)))
+  else 0
 end MixedResolution/-- The coefficient at any face of a mixed resolution simplex, with the
 same zero convention for inadmissible triples as the ordinary resolution. -/
 def mfMixedCoefficientAt {Z : FA.SimpBase.{0}} {P : FA.Generators.{0,0} Z.toSemiBase}
