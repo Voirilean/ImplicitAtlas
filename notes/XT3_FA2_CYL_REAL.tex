@@ -1,0 +1,32 @@
+\section*{XT3\_FA2\_CYL\_REAL: bounded Banach realizations of the weighted cylindrical operator}
+
+\textbf{Statement.}  For every admissible datum $(D,k,\delta_b,\delta_m)$ there are Banach spaces
+$X_s$, $X_t$ realizing the weighted source $W^{k,2,\delta}$ and target $W^{k-1,2,\delta}$, and a bounded
+linear operator $X_s\to X_t$ realizing $D$ by the weak equations.  This is the conclusion of the
+cylindrical elliptic analysis without the Fredholm clause (Pardon, arXiv:1309.2370v6, B.5.2 and C.4;
+Lockhart--McOwen 1985).
+
+\textbf{Realization.}  Each space of representatives carries a seminorm (\texttt{SemiData}); its
+separation quotient is a normed space realizing the classes (\texttt{SemiData.isRealization}), and
+sequential completeness of the seminorm gives completeness (\texttt{Bounded/Quotient.lean}).
+
+\textbf{Charts.}  Completeness of $W^{k,2}$ on the punctured chart cores, with an almost everywhere
+convergent subsequence (\texttt{Bounded/Chart.lean}).
+
+\textbf{Ends.}  Let $f_n$ be periodic with $(f_n)$ Cauchy in the $W^{k,2}$ norm of one period.  The
+weak derivatives $D^\alpha f_n$ converge in $L^2$ of one period to $B_\alpha$.  The periodic
+extensions $F_\alpha(y)=B_\alpha(y-\lfloor y_0\rfloor e_0)$ are approximated by $D^\alpha f_n$ in
+$L^2(K)$ for every compact $K$ of the strip, since $K$ meets finitely many translates of the
+fundamental domain.  Weak derivative identities pass to such limits, so $F_0\in W^{k,2}$ with weak
+derivatives $F_\alpha$ and $f_n\to F_0$ (\texttt{end\_complete}).
+
+\textbf{Sections.}  A Cauchy sequence converges on every punctured chart core; along a subsequence
+it converges almost everywhere on the cores, hence, by compatibility on overlaps and because chart
+changes map null sets to null sets, on every punctured chart target.  The end components converge
+almost everywhere on the strips.  Therefore the overlap and collar relations pass to the limit
+(\texttt{Bounded/Sections.lean}).
+
+\textbf{Operator.}  Weak images are unique almost everywhere (fundamental lemma of the calculus of
+variations) and additive and homogeneous in the section; hence a choice of weak image is linear up
+to elements of norm zero, and by the estimate of \texttt{weakImageBound} it descends to a bounded
+linear operator (\texttt{boundedRealization}, \texttt{Bounded/Basic.lean}).
