@@ -1602,6 +1602,7 @@ import ImplicitAtlas.Specs.Full.SA.SteenrodAndComparisonStatement
 import ImplicitAtlas.Specs.Full.SA.SteenrodChains
 import ImplicitAtlas.Specs.Full.SA.SupportedSections
 import ImplicitAtlas.Specs.Full.SA.ThomEuler
+import ImplicitAtlas.Specs.Full.SA.ThomLocal
 import ImplicitAtlas.Specs.Full.SA.TransportChainDef
 import ImplicitAtlas.Specs.Full.SA.TransportChainPush
 import ImplicitAtlas.Specs.Full.SA.TransportChainPushDef
