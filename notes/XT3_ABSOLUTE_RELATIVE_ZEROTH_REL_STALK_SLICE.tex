@@ -1,0 +1,39 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_ABSOLUTE\_RELATIVE\_ZEROTH\_REL\_STALK\_SLICE: the slice chain map at a point}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles}, arXiv:1309.2370v6,
+(4.3.2) and (4.3.13)--(4.3.14). Let $X_{I,I,A}$ be the deformation space, $Z$ the support of the
+point $x$ and $s\colon X_I^{reg}\times E_{A\setminus I}\to X_{I,I,A}$ the diagonal slice.
+The claim is that $s$ induces a quasi-isomorphism of the $\Gamma_A$-invariant twisted chains
+$C_*(\,\cdot\,,\cdot\setminus Z)$.
+
+\paragraph{Invariants.} The order of $\Gamma_A$ is invertible in $R$ (hypothesis
+\texttt{UnitsAt}) and the obstruction line is free of rank one, so the invariant complex is a
+retract of the untwisted chains (inclusion followed by averaging), naturally in equivariant chain
+maps. Hence an equivariant quasi-isomorphism of chains induces a quasi-isomorphism of invariants.
+
+\paragraph{Raw chains.} Let $F$ be the union of the faces $t_\alpha=0$, $\alpha\in I$,
+$B=Z\cap F$ and $P=X_{I,I,A}\setminus B$. The map of pairs factors as
+\[
+(S,S\setminus s^{-1}Z)\to (X\setminus F,(X\setminus F)\setminus Z)
+\to (P,P\setminus Z)\to (X,X\setminus Z),
+\]
+where $S=X_I^{reg}\times E_{A\setminus I}$ and $X=X_{I,I,A}$.
+\begin{itemize}
+\item $S$ is homeomorphic to the locus $t_\alpha=1$ ($\alpha\in I$), which is a deformation
+retract of $X\setminus F$ preserving the complement of $Z$: the first map is a homology
+isomorphism by homotopy invariance.
+\item $Z\cap P = Z\setminus F$ is closed in $P$ and contained in the open set $X\setminus F$:
+the second map is an isomorphism by excision.
+\item For the third map use the short exact sequence of the triple
+$0\to C_*(P,P\setminus Z)\to C_*(X,X\setminus Z)\to C_*(X,P)\to 0$. The complex $C_*(X,P)$ is
+acyclic because $B$ lies on the faces, which are boundary points of the manifold with boundary
+$X_{I,I,A}$ (when $d+\dim E_A<0$ the space is empty).
+\end{itemize}
+Local orientability is not used.
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Impl.Full.VA.PartialOrientationStalk.Slice.proved} in
+\texttt{Impl/Full/VA/PartialOrientationStalk/Slice/Basic.lean}.
+\end{document}
