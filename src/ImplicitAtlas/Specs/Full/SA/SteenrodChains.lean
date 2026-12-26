@@ -155,13 +155,14 @@ def singularChainComplex (X : Type) [TopologicalSpace X] : ChainComplex (ModuleC
 def singularH (X : Type) [TopologicalSpace X] (k : ℕ) : ModuleCat.{0} R :=
   (singularChainComplex R X).homology k
 
-/-- A topological space is a *finite CW complex* if it is homeomorphic to a skeleton of a
-Mathlib `CWComplex` (presented by its sequence of skeletons) above which the skeleton sequence
-consists of homeomorphisms, i.e. no cells are attached in higher dimensions. -/
+/-- A topological space is a *finite CW complex* if it is homeomorphic to a skeleton `K.sk n₀`
+of a Mathlib `CWComplex` (presented by its sequence of skeletons) with only finitely many cells:
+finitely many cells are attached in each dimension below `n₀`, and none from dimension `n₀` on.
+Such a space is compact; an infinite discrete space is not a finite CW complex. -/
 def IsFiniteCWComplex (X : Type) [TopologicalSpace X] : Prop :=
   ∃ (K : CWComplex) (n₀ : ℕ),
     Nonempty (X ≃ₜ (K.sk n₀ : Type)) ∧
-      ∀ n ≥ n₀, Nonempty ((K.sk n : Type) ≃ₜ (K.sk (n + 1) : Type))
+      (∀ n < n₀, Finite (K.attachCells n).cells) ∧ ∀ n ≥ n₀, IsEmpty (K.attachCells n).cells
 
 /-- A.9 (p.129): Steenrod homology coincides with singular homology on finite CW complexes
 (`IsFiniteCWComplex`).  The identification is asserted only under this

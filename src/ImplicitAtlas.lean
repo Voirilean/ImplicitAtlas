@@ -573,6 +573,7 @@ import ImplicitAtlas.Impl.Full.SA.SectionComparisonCore.SectionComparisonCore
 import ImplicitAtlas.Impl.Full.SA.SectionEuler.Coefficients
 import ImplicitAtlas.Impl.Full.SA.SteenrodAndComparisonStatement.Basic
 import ImplicitAtlas.Impl.Full.SA.SteenrodChains.Basic
+import ImplicitAtlas.Impl.Full.SA.SteenrodChains.FiniteCWRegression
 import ImplicitAtlas.Impl.Full.SA.SupportedSections.Inclusion
 import ImplicitAtlas.Impl.Full.SA.ThomEuler.Standard
 import ImplicitAtlas.Impl.Full.SA.TransportChainPush.Boundary

@@ -1,0 +1,28 @@
+\section*{FIX\_SA\_STEENROD\_FINITE\_CW：有限 CW 复形须有有限个胞腔}
+
+\subsection*{缺陷}
+原定义 \texttt{SA.IsFiniteCWComplex}$\,X$ 只要求 $X\cong \mathrm{sk}_{n_0}K$ 且 $n\ge n_0$ 时骨架稳定，
+没有限制每一维的胞腔个数。离散空间 $\mathbb N$（在第 $0$ 步粘可数个 $0$ 胞腔）因此满足它，而
+$H^{\mathrm{Steenrod}}_0(\mathbb N;\mathbb Q)$ 不可数、$H^{\mathrm{sing}}_0(\mathbb N;\mathbb Q)$ 可数，
+所以 \texttt{SteenrodFiniteCWStatement} 在有理系数下为假
+（\texttt{docs/shared/notes/TERMINAL-3-refutation/RefuteSteenrod.lean}）。
+
+\subsection*{修订}
+按 Pardon 附录 A.9 (p.129) 的“有限 CW 复形”：存在 $K$ 与 $n_0$，使 $X\cong\mathrm{sk}_{n_0}K$，
+每个维数 $n<n_0$ 只粘有限个胞腔，维数 $n\ge n_0$ 不粘胞腔。
+\texttt{IsFiniteCWComplex}、\texttt{SteenrodFiniteCWStatement}、\texttt{SteenrodChainsStatement}
+的签名不变。原来的骨架稳定条件由“不粘胞腔”推出：空指标的余积映射是同构，推出的
+$\mathrm{sk}_n\to\mathrm{sk}_{n+1}$ 因而是同胚（\texttt{exists\_stationary\_of\_isFiniteCWComplex}）。
+
+\subsection*{回归}
+\begin{enumerate}
+\item 有限个胞腔的骨架是紧的：$\mathrm{sk}_0=\varnothing$；推出空间是 $\mathrm{sk}_n$ 与有限个闭圆盘之像的并
+  （\texttt{compactSpace\_sk}、\texttt{compactSpace\_of\_isFiniteCWComplex}）。
+\item 无限离散空间不紧，故不是有限 CW 复形；特别地 $\mathbb N$ 被排除
+  （\texttt{not\_isFiniteCWComplex\_nat}）。
+\item 有限离散空间（含单点与 $\mathrm{Fin}\,m$）是有限 CW 复形：每个点对应一个 $0$ 胞腔
+  （\texttt{isFiniteCWComplex\_of\_finite\_discrete}）。
+\end{enumerate}
+
+\subsection*{范围}
+本卡只修订定义并给出回归测试，不证明有限 CW 复形上 Steenrod 同调与奇异同调的比较。
