@@ -54,18 +54,28 @@ hR := ∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R
 ## XT3_FLOER_KAN
 | 项 | 结论 |
 |---|---|
-| F.face, face_id, face_comp, toSemiMap_face, twistedCoefficientAt_face | 沿面映射重指标；构造 |
-| 边界/horn 的链、Q、[[E]] 延拓 | 相对版本的同一归纳；构造（符号同上未核） |
-| **边界/horn 的图册拼接** | **说不清**，见下 |
+| F.toSemiMap_face, twistedCoefficientAt_face, face_id, face_comp | 取 face = 沿面重指标即可；构造 |
+| 边界/horn 的系数延拓（链、Q、[[E]]） | 相对版本的同一归纳；构造（符号同上未核） |
+| **边界/horn 的图册数据拼接** | **说不清**，见下。没有反例，不算确认的第三处错误 |
 | DegenerateDiagonalRegular → DegenerateDiagonalUnit F | 系数由 ω 决定；退化 2-单形给 c²=c，c=±1 故 c=1。纸面推理，未形式化 |
 
-**说不清的那一处。** `PullbackIdentification` 对每个 (t,s) 单独要求 f*A ≅ A，不要求这些同构与
-restr/face/prod 识别可交换；而 `CornerIdentification` 有 restr_trans、prod_restr、prod_assoc 等相容公理。
-填充 ρ 在内部三元组上的图册要同时与边界给定图册相容、又逐层同构于 A。若边界数据的同构不自然，
-我不知道填充是否存在（没有构造出反例，也没有证明）。论文里 f*A 就是拉回本身，没有这个问题。
-建议：给 PullbackIdentification 补 h、θ 与 restr/face/prod 的自然性字段（只加强数据；
-`FundamentalToOneRegression` 里无任何层，新字段平凡）。若要并入本卡，ownedPaths 加
-Specs/Full/FA/ResolutionAtlasData.lean 和 Impl/Full/FA/FundamentalToOneRegression/Main.lean。
+**说不清的那一处。** 两个事实（已对照 Spec）：
+1. `ResolutionFaceData.face` 只要求保 `toSemiMap`、保扭曲系数、函子性。它**没有**要求 face 保图册、B、
+   循环或链数据。
+2. `ResolutionAtlasData.pullback_pinned` 只是 `Nonempty (PullbackIdentification …)`，同构不是数据，
+   也不要求与 restr/face/prod 识别可交换。
+
+提升性质要求填充胞腔的各面与给定边界**字面相等**。
+- 按论文取 face = 限制：填充胞腔要把边界各面的图册与识别原样粘起来。由事实 2，边界数据可以带
+  互不相容的非典范识别，沿边界绕一圈可能有非平凡单值，粘不上。这是猜测：造反例需要带多层生成元
+  和非连通增厚的完整解消数据，我没有造。
+- Lean 陈述不强迫 face = 限制（事实 1），也许能靠把边界数据编码进填充胞腔绕过去。这样的证明与
+  论文不符，属于利用 Spec 的松弛；可行性我也没有验证。
+
+**建议**（本卡不改，由你定）：若要忠实于论文，另开卡做两件事：(a) 在 `ResolutionFaceData` 里要求
+face 的图册数据等于限制；(b) 把 `PullbackIdentification` 改为数据字段，并要求与 restr/face/prod 自然。
+只做 (b) 的自然性而仍留 `Nonempty` 不够：两个面在交上的同构仍可能差一个自然自同构。
+RESOLUTION 卡不受影响（单个胞腔可全部取典范数据）。
 
 ## 改动范围核对
 - 四个文件无误；Basic.lean 六条投影都要加参数。
