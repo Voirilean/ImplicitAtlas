@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3VCT\_BASECHANGE\_PARTIAL: chain-level base change for Definition 4.2.7}
+
+Source: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, end of Definition 4.2.7: all complexes of the definition are
+compatible with any change of coefficients $R\to T$.
+
+\subsection*{Statement}
+For a finite global atlas $A$, a ring $R$ in which the orders of the covering groups are
+units, and any $R$-algebra $T$, the structure \texttt{PartialVirtualComparison A R T} is
+inhabited: comparisons of the obstruction complexes (4.2.3), of the relative (4.2.4),
+boundary and absolute (4.2.5) partial cochains with their formulas on representatives, and
+the squares with restriction, transfer, boundary arrow, inclusion and obstruction
+pushforward. The two homotopy colimit comparisons are not part of this card.
+
+\subsection*{Proof}
+\paragraph{Relative chains.} $C_n(Y,B;R)$ is the cokernel of the inclusion of the chains
+of $B$, and $t\otimes c\mapsto t\cdot c$ is an isomorphism
+$T\otimes_R C_n(Y,B;R)\cong C_n(Y,B;T)$. The inverse is defined on absolute chains by
+$t\sigma\mapsto t\otimes[\sigma]$ and vanishes on chains of $B$
+(\texttt{relEquiv}). It commutes with the differential and with maps of pairs.
+
+\paragraph{Orientation lines.} The top local homology $o_E=H_{\dim E}(E,E\setminus 0)$ is
+free of rank one over any ring, with generators compatible under change of coefficients
+(the affine simplex generator). Hence the coefficient change $o_E(R)\to o_E(T)$ is
+semilinear and maps a generator to a generator, so
+$T\otimes_R o_E(R)^\vee\cong o_E(T)^\vee$ (\texttt{dualEquiv}). Naturality of the
+coefficient change under maps of pairs shows that this is equivariant for the group
+actions.
+
+\paragraph{Invariants.} Let $G$ be finite with $|G|$ a unit in $R$. The invariants $M^G$
+are the image of the averaging projector $e$, and $1_T\otimes e$ is the averaging
+projector of $T\otimes_R M$. Therefore $T\otimes_R M^G\cong (T\otimes_R M)^G$
+(\texttt{fixedEquiv}). Applied to $M=C_n\otimes_R o_E^\vee$ this gives the degreewise
+comparison of the twisted invariant chains, compatible with differentials and with
+equivariant maps.
+
+\paragraph{Regrading and cones.} Scalar extension commutes with the reverse regrading
+(extension by zero) and with mapping cones (it commutes with binary products). This gives
+the isomorphisms for $\mathrm{rel}$, $\mathrm{bd}$, $\mathrm{obs}$ and, as the cone of the
+boundary arrow, for $\mathrm{abs}$. All the required squares follow from naturality of the
+relative chain isomorphism under the maps of pairs which define restriction, transfer,
+boundary inclusion and the obstruction projection.
+\end{document}
