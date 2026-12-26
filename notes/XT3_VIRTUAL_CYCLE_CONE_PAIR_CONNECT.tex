@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\begin{document}
+\section*{XT3\_VIRTUAL\_CYCLE\_CONE\_PAIR\_CONNECT: comparison squares of the pair $(X,\partial X)$}
+
+Source: J.~Pardon, arXiv:1309.2370v6, Proposition 4.4.2, (4.4.1)--(4.4.3), Appendix A.4--A.5.
+
+\subsection*{Statement}
+Premises: an implicit atlas with invertible group orders, locally orientable; orientation data on
+$X$ and $\partial X$ with compatible identifications; a cone identification
+$\varphi\colon C^\bullet_{\rm vir}(X)\cong
+\mathrm{cone}\bigl(C^\bullet_{\rm vir}(\partial X)[-1]\to C^\bullet_{\rm vir}(X\,{\rm rel}\,\partial)\bigr)$;
+identifications $j_r,j_a,j_b$ of the three $H^0$ presheaves with the orientation coefficients which
+are bijective on every compactum, compatible with the two maps; and exactness on stalks of
+$0\to\mathfrak o_{X\,{\rm rel}\,\partial}\to\mathfrak o_X\to i_*\mathfrak o_{\partial X}\to 0$.
+Conclusion: the comparison squares (A.5.3) exist for the three complexes, and any choice of
+squares intertwines $H^q$ of the inclusion and of the projection with the coefficient maps of
+$\check H^q$, and the virtual connecting map with \texttt{CechConnects}.
+
+\subsection*{Proof}
+\paragraph{Purity of the boundary complex} (\texttt{Purity.lean}).
+$C^\bullet_{\rm vir}(\partial X)$ is the homotopy colimit of the boundary partial complexes. Each
+is a natural retract (averaging over the finite group) of the chains of a support family, hence
+satisfies homotopy descent; the flag filtration of the homotopy colimit and the extension property
+give descent for the colimit (\texttt{homK\_virtualBoundary}). The long exact sequence of the cone,
+with purity of $X$ and $X$ rel $\partial$, gives uniform lower vanishing. At a point $x$ the same
+sequence gives $H^q=0$ for $q\neq0$; for $q=-1$ one uses that
+$H^0_{\rm vir}(X\,{\rm rel}\,\partial)_x\to H^0_{\rm vir}(X)_x$ is injective, which follows from the
+degree zero square and injectivity of $u$ on stalks (\texttt{pure\_virtualBoundary}).
+
+\paragraph{Squares} (\texttt{Cech.lean}: \texttt{exists\_square}, \texttt{square\_natural}).
+For a pure complex all three arrows of (A.5.3) are bijective, and a bijective $j$ induces a
+bijection on $\check H^\bullet$; this gives the squares. The arrows are natural in morphisms of
+complexes of $K$-presheaves, and the third arrow is injective, which gives the compatibility with
+coefficient maps.
+
+\paragraph{Connecting maps} (\texttt{exists\_connecting\_lift}).
+Write $F\xrightarrow{u}G\xrightarrow{v}H$ for the three complexes, $T$ for the truncation
+$\tau_{\ge0}$, $Z$ for $H^0\to\tau_{\ge0}$ and $A$ for the Čech augmentation. Let $x$ be a cocycle
+of $H$ and $w$ a cochain of $G$ with $vw=x$ and $dw=ur$; from the cone, $w$ is the preimage of
+$(x,0)$, and the convention $d(a,b)=(-da,ua+db)$ gives no extra sign. On a fine enough finite
+compact cover choose a cocycle $R_0$ of $H^0F$ and a cochain $s$ with $ds=ZR_0-TAr$. Then
+$Z(uR_0)=d(TAw+uTs)$ (suppressing indices), so by injectivity of $Z$ on $\check H^{q+1}$ there is,
+after refinement, $\gamma_1$ with $d\gamma_1=uR_0$. The cochain $Z\gamma_1-(TAw+uTs)$ is closed; by
+surjectivity of $Z$ on $\check H^q$ there are, after further refinement, a cocycle $Z_0$ and $\mu$
+with $\gamma=\gamma_1-Z_0$ satisfying $d\gamma=uR_0$ and $Z\gamma=TAw+uTs+d\mu$. Then $\eta=v\gamma$
+is a cocycle with $[Z\eta]=[TAx]$, so it represents the class attached to $x$, and
+$(\eta,\gamma,R_0)$ transported by $j_b,j_a,j_r$ is the required Čech lift. No long exact sequence
+of Čech cohomology is used here.
+
+\subsection*{Lean names}
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Cone.Pair.Connect.proved} in
+\texttt{Cone/Pair/Connect/Basic.lean}.
+\end{document}
