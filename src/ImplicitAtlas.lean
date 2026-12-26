@@ -13,6 +13,7 @@ import ImplicitAtlas.Impl.Full.AN.GluingGerm.Projection
 import ImplicitAtlas.Impl.Full.AN.GluingOrientation.Basic
 import ImplicitAtlas.Impl.Full.AN.LocalEquations.Basic
 import ImplicitAtlas.Impl.Full.AN.NeckDecay.Basic
+import ImplicitAtlas.Impl.Full.AN.NeckDecay.GuardsRegression
 import ImplicitAtlas.Impl.Full.AN.NeumannCorrection.Uniform
 import ImplicitAtlas.Impl.Full.AN.NewtonPicard.Uniform
 import ImplicitAtlas.Impl.Full.AN.NodeResolution.Basic

@@ -10,14 +10,14 @@ import ImplicitAtlas.Specs.Full.AN.GluingChart
 * `NeckTarget n`, `Jstd n`, `neckBoundaryEnergy`, `IsHolomorphicNeck`, `ACStructureNear`,
   `NeckDecayStatement`: **Proposition B.11.1** (a priori estimate on long pseudo-holomorphic necks): for all
   `μ < 1` there is `ε > 0` such that every `J`-holomorphic `u : [−R, R] × S¹ → B_{2n}(1)` with
-  `∫_{∂} |du/dt|² < ε` satisfies `|D^k u (s, t)| ≤ c_k e^{μ (|s| − R)} (∫_{∂} |du/dt|²)^{1/2}` for
+  `∫_{∂} |du/dt|² < ε` satisfies `|D^{k+1} u (s, t)| ≤ c_k e^{μ (|s| − R)} (∫_{∂} |du/dt|²)^{1/2}` for
   `|s| ≤ R − 1`, for every `J` with `‖J − J_std‖_{C²} ≤ ε`.
 * `asymptoticOperator`, `cylinderL2Norm`, `PeriodicSmooth`, `asymptoticGap`, `NonDegenerate`,
   `covariantDerivative`, `ConnectingCylinderEquation`, `ConnectingCylinderData`, `HasHalfLineDecay`,
   `HasNegativeHalfLineDecay`, `HasIntervalDecay`, `ConnectingCylinderDecay`: **Proposition C.11.1** (a
   priori estimate on decay of connecting cylinders) in the equivalent form (C.11.4); `asymptoticGap` is the
   smallest magnitude `δ` of the eigenvalues of the self-adjoint asymptotic operator (C.11.1)–(C.11.2),
-  positive for a non-degenerate orbit (`AsymptoticGapPositive`, to be proved).
+  positive for a non-degenerate orbit on a nontrivial space (`AsymptoticGapPositive`, to be proved).
 * `neckWeightedNormSq`, `WeightedNormConvergence`, `GraphConvergence`, `NeckDecayBridgesConvergence`: the
   distinction of B.11.5 / C.11.3 between the convergence of the graphs (`C^∞` on compact sets away from the
   nodes) and the convergence `‖ξ_i‖_{k,2,δ} → 0` in the weighted norm; only Proposition B.11.1 turns the
@@ -66,14 +66,15 @@ def ACStructureNear (n : ℕ) (J : NeckTarget n → (NeckTarget n →L[ℝ] Neck
 for all `μ < 1` there exists `ε > 0` such that for every almost complex structure `J` on `B_{2n}(1)` with
 `‖J − J_std‖_{C²} ≤ ε` there are constants `c_k` so that for every `R` and every `J`-holomorphic
 `u : [−R, R] × S¹ → B_{2n}(1)` with `∫_{∂} |du/dt|² < ε`,
-`|D^k u (s, t)| ≤ c_k e^{μ (|s| − R)} (∫_{∂} |du/dt|²)^{1/2}` for `|s| ≤ R − 1` and all `k`. -/
+`|D^{k+1} u (s, t)| ≤ c_k e^{μ (|s| − R)} (∫_{∂} |du/dt|²)^{1/2}` for `|s| ≤ R − 1` and all `k`
+(i.e. all positive derivative orders `k + 1 ≥ 1`, matching `BubbleNeckEstimate` and Pardon B.11.1). -/
 def NeckDecayStatement (n : ℕ) : Prop :=
   ∀ μ < 1, ∃ ε : ℝ, 0 < ε ∧
     ∀ J : NeckTarget n → (NeckTarget n →L[ℝ] NeckTarget n), ACStructureNear n J ε →
       ∃ c : ℕ → ℝ, ∀ R : ℝ, ∀ u : ℝ × ℝ → NeckTarget n, IsHolomorphicNeck n J u →
         neckBoundaryEnergy n u R < ε →
         ∀ k : ℕ, ∀ s t : ℝ, |s| ≤ R - 1 →
-          ‖iteratedFDeriv ℝ k u (s, t)‖ ≤
+          ‖iteratedFDeriv ℝ (k + 1) u (s, t)‖ ≤
             c k * Real.exp (μ * (|s| - R)) * Real.sqrt (neckBoundaryEnergy n u R)
 
 /-! ### Proposition C.11.1: decay of connecting cylinders -/
@@ -169,9 +170,11 @@ def ConnectingCylinderDecay (V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V
 
 /-- **Statement** (C.11.1: "`δ` is positive since the orbit is non-degenerate"; to be proved): if `J`,
 `Γ` are smooth and periodic, `J (t)² = −1`, and the asymptotic operator is self-adjoint on `L²(S¹, V)`,
-then a non-degenerate orbit has positive spectral gap. -/
+then a non-degenerate orbit on a nontrivial finite-dimensional inner product space `V` has positive
+spectral gap. -/
 def AsymptoticGapPositive : Prop :=
   ∀ (V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    [Nontrivial V]
     (J Γ : ℝ → (V →L[ℝ] V)), (∀ t v, J t (J t v) = -v) → ContDiff ℝ ⊤ J → ContDiff ℝ ⊤ Γ →
     (∀ t, J (t + 1) = J t) → (∀ t, Γ (t + 1) = Γ t) →
     (∀ ξ η : ℝ → V, PeriodicSmooth ξ → PeriodicSmooth η →

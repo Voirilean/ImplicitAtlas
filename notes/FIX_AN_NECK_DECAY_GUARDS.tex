@@ -1,0 +1,80 @@
+\section{Maintenance Note: \texttt{FIX\_AN\_NECK\_DECAY\_GUARDS}}
+
+\subsection{Literature Alignment (Pardon, arXiv:1309.2370v6)}
+This maintenance card fixes two false-statement defects in
+\texttt{src/ImplicitAtlas/Specs/Full/AN/NeckDecay.lean}
+that obstructed \texttt{HF.HamiltonianFloer} via \texttt{HF.RevisedNeckAnalysis}
+(recorded in \texttt{docs/shared/notes/TERMINAL-3-refutation/README.md}, \S 3.2):
+\begin{enumerate}
+  \item \textbf{Proposition B.11.1 (p.~159, \texttt{AN.NeckDecayStatement})}:
+  For a $J$-holomorphic cylinder $u : [-R, R] \times S^1 \to B_{2n}(1)$ with
+  $\|J - J_{\mathrm{std}}\|_{C^2} \le \varepsilon$ and small boundary energy
+  $E_{\partial}(u, R) := \int_{\partial([-R, R] \times S^1)} \left|\frac{\partial u}{\partial t}\right|^2 dt < \varepsilon$,
+  Pardon establishes exponential decay via Lemma~B.11.2 ($W^{1,2}$ decay of $du$),
+  Lemma~B.11.3 ($W^{1,\infty}$ control of $du$), and Lemma~B.11.4 (elliptic bootstrapping
+  for higher derivatives). Consequently, the a priori bound controls derivatives of
+  \emph{positive order} $k + 1 \ge 1$, matching \texttt{AN.BubbleNeckEstimate} in
+  \texttt{Specs/Full/AN/GluingGerm.lean}.
+  Previously, \texttt{NeckDecayStatement} quantified over all $k : \mathbb{N}$ including $k = 0$.
+  For any $n > 0$, taking $J \equiv J_{\mathrm{std}}$ and the constant $J$-holomorphic cylinder
+  $u \equiv x$ with $\|x\| = \tfrac{1}{2} < 1$ gives $E_{\partial}(u, 1) = 0 < \varepsilon$,
+  so at $k = 0$, $R = 1$, $(s, t) = (0, 0)$ the left-hand side is $\|D^0 u(0, 0)\| = \|x\| = \tfrac{1}{2} > 0$
+  whereas the right-hand side is $0$, yielding a contradiction.
+
+  \item \textbf{Proposition C.11.1 (p.~188, \texttt{AN.AsymptoticGapPositive})}:
+  Along a non-degenerate periodic orbit $\gamma : S^1 \to M$, the asymptotic operator
+  $A_\gamma \xi = J (\partial_t \xi + \Gamma \xi)$ acts on sections of $\gamma^* TM$,
+  whose fiber $V$ is a nontrivial finite-dimensional real inner product space (of positive even dimension).
+  Its spectral gap is defined variationally as
+  \[
+    \texttt{asymptoticGap}\, J\, \Gamma
+    := \inf\bigl\{ \|A_\gamma \xi\|_{L^2(S^1)} \;\big|\;
+      \xi \in C^\infty(S^1, V),\ \|\xi\|_{L^2(S^1)} = 1 \bigr\}.
+  \]
+  Previously, \texttt{AsymptoticGapPositive} omitted \texttt{[Nontrivial V]}.
+  Instantiating $V = \mathrm{EuclideanSpace}\ \mathbb{R}\ (\mathrm{Fin}\,0)$ with $J = \Gamma = 0$
+  satisfies every hypothesis vacuously, yet every section $\xi : \mathbb{R} \to V$ vanishes identically,
+  so $\|\xi\|_{L^2(S^1)} = 0 \ne 1$; the infimum is taken over the empty set, whence
+  $\texttt{asymptoticGap}\, J\, \Gamma = \mathrm{sInf}\,\emptyset = 0$ in $\mathbb{R}$,
+  contradicting $0 < \texttt{asymptoticGap}\, J\, \Gamma$.
+\end{enumerate}
+
+\subsection{Summary of Formal Changes}
+\begin{enumerate}
+  \item \textbf{\texttt{src/ImplicitAtlas/Specs/Full/AN/NeckDecay.lean}}:
+  \begin{itemize}
+    \item In \texttt{ImplicitAtlas.Full.AN.NeckDecayStatement}, replaced
+    \texttt{iteratedFDeriv ℝ k u (s, t)} by \texttt{iteratedFDeriv ℝ (k + 1) u (s, t)}
+    so the estimate ranges over all derivative orders $k + 1 \ge 1$, aligning with
+    Pardon Proposition~B.11.1 and \texttt{AN.BubbleNeckEstimate}.
+    \item In \texttt{ImplicitAtlas.Full.AN.AsymptoticGapPositive}, added the typeclass
+    guard \texttt{[Nontrivial V]} to the universal quantification over \texttt{V}.
+    \item Preserved the outer signatures \texttt{NeckDecayStatement (n : ℕ) : Prop} and
+    \texttt{AsymptoticGapPositive : Prop}, keeping \texttt{src/Targets/AN07B.lean} and
+    \texttt{src/ImplicitAtlas/Specs/Full/HF/MorseRevisedRegularity.lean} (\texttt{HF.RevisedNeckAnalysis})
+    compiling verbatim.
+  \end{itemize}
+
+  \item \textbf{\texttt{src/ImplicitAtlas/Impl/Full/AN/NeckDecay/GuardsRegression.lean}}:
+  Added negative and positive regression theorems in namespace
+  \texttt{ImplicitAtlas.Full.AN.GuardsRegression}:
+  \begin{itemize}
+    \item \texttt{not\_oldUnguardedNeckDecayStatement} and
+    \texttt{not\_oldUnguardedNeckDecayStatement\_one}: machine-verified refutation of the pre-fix
+    \texttt{OldUnguardedNeckDecayStatement n} for all $n > 0$ via the constant neck
+    \texttt{constNeckPoint n hn} of norm $\tfrac{1}{2}$ under $J \equiv J_{\mathrm{std}}$.
+    \item \texttt{constNeck\_satisfies\_fixed\_estimate} and \texttt{neckDecayStatement\_zero}:
+    positive regressions verifying that constant necks satisfy the fixed $k + 1$ estimate with
+    vanishing left-hand side, and that the fixed \texttt{NeckDecayStatement 0} holds unconditionally.
+    \item \texttt{asymptoticGap\_fin\_zero} and \texttt{not\_oldUnguardedAsymptoticGapPositive}:
+    machine-verified refutation of the pre-fix \texttt{OldUnguardedAsymptoticGapPositive}
+    on $V = \mathrm{EuclideanSpace}\ \mathbb{R}\ (\mathrm{Fin}\,0)$ with $J = \Gamma = 0$.
+    \item \texttt{not\_nontrivial\_fin\_zero}, \texttt{exists\_periodicSmooth\_unitL2},
+    \texttt{asymptoticGap\_set\_nonempty}, \texttt{asymptoticGap\_nonneg}, and
+    \texttt{nontrivial\_neckTarget\_one}: positive regressions verifying that
+    $\mathrm{EuclideanSpace}\ \mathbb{R}\ (\mathrm{Fin}\,0)$ is excluded by \texttt{[Nontrivial V]},
+    that every nontrivial normed space admits a unit-$L^2$ smooth $1$-periodic section (so the
+    infimum set in \texttt{asymptoticGap} is always nonempty and bounded below by $0$), and that
+    \texttt{NeckTarget 1} satisfies the guard.
+  \end{itemize}
+\end{enumerate}
