@@ -134,6 +134,20 @@ def IsEverywhereRegular {D : FlowCategoryDiagram Z P} (A : CornerAtlas D) : Prop
   ∀ (t : FlowTriple P) (s : D.X.Strata t) (I : Finset (cornerIndex D A.index t s))
     (y : (A.atlas t s).atlas.charts.space I), y ∈ (A.atlas t s).atlas.charts.reg I
 
+/-- The maps of `Hprime` are the counting maps (7.8.1) in the presentations `e`. -/
+def IsCountingDiagram (E : EquivariantFlowCategoryDiagram Z P H) {A : EquivariantCornerAtlas E}
+    (ω : CornerAtlas.EquivariantCoherentOrientation E A)
+    (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
+      (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
+      ↥((ω.O t (FModule.Strata.top E.X t h)).fiber x) →ₗ[ℤ] ℤ)
+    (hfin : ZeroVirtualDimensionFinite E) (R : Type*) [CommRing R]
+    {S : Type*} [Ring S] {G : GradedRingStr S} (Hprime : DgNerveDiagram Z S G)
+    (e : ∀ z : Z.cell 0, (Hprime.obj z).carrier ≃ novikovSubmodule R (P.grade z) (P.action z)) :
+    Prop :=
+  ∀ {n : ℕ} (σ : Z.cell n) (x : (Hprime.obj (Z.vertex σ)).carrier),
+    (e (Z.lastVertex σ) ((Hprime.map σ).toLinearMap x)).1 =
+      countingEdgeMapFun E ω orientEval hfin σ R (e (Z.vertex σ) x).1
+
 /-- **Statement of (7.8.1) and well-definedness of `H'(X)`** (Proposition 7.8.4, p. 73):
 when `X = X^reg` with finite zero-virtual-dimensional flow spaces, for every simplex `sigma : Z.cell n`, the counting map
 `f_sigma = countingEdgeMapFun`:
@@ -142,7 +156,8 @@ when `X = X^reg` with finite zero-virtual-dimensional flow spaces, for every sim
 3. is action-bounded on `novikovFiltration`;
 4. is `R[[H]]`-linear with respect to `novikovAct` and `diagramGenAction E`;
 5. induces a `DgNerveDiagram Z S G` (in particular for `S = R` with trivial grading or
-   `S = R[[H]]`) satisfying `(7.6.1)` `DgRelation` on all faces `SemiBase.face`. -/
+   `S = R[[H]]`) satisfying `(7.6.1)` `DgRelation` on all faces `SemiBase.face`, provided the
+   `carrierEquiv` are Novikov presentations (`IsNovikovPresentation`). -/
 def CountingDiagramStatement (E : EquivariantFlowCategoryDiagram Z P H)
     (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
     (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
@@ -177,7 +192,8 @@ def CountingDiagramStatement (E : EquivariantFlowCategoryDiagram Z P H)
      ∀ c ∈ novikovSeries (R := R) Γ.gr Γ.a,
        ∀ x ∈ novikovSeries (R := R) gr0 a0,
          f (novikovAct c x) = novikovAct c (f x))) ∧
-  (∃ Hprime : DgNerveDiagram Z S G,
+  ((∀ z : Z.cell 0, IsNovikovPresentation E Γ z (obj z) (carrierEquiv z)) →
+   ∃ Hprime : DgNerveDiagram Z S G,
     ∃ hobj : Hprime.obj = obj,
     (∀ {n : ℕ} (σ : Z.cell n) (x : (obj (Z.vertex σ)).carrier),
       ((carrierEquiv (Z.lastVertex σ)
@@ -364,7 +380,6 @@ def RegularCountingStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiB
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
   boundaryLifting π →
   hornLifting π →
   IsEverywhereRegular A.toCornerAtlas →
@@ -408,7 +423,6 @@ def RegularCountingChStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSem
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
   boundaryLifting π →
   hornLifting π →
   IsEverywhereRegular A.toCornerAtlas →
@@ -517,8 +531,8 @@ def Lemma781Statement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E B ωB R n), resolutionBoundaryLifting ρ) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ωA R n), resolutionBoundaryLifting ρ) →
+  DegenerateEdgesTrivial HB →
+  DegenerateEdgesTrivial HA →
   boundaryLifting πB → hornLifting πB →
   boundaryLifting πA → hornLifting πA →
   ∀ (hπ : ∀ {n : ℕ} (ρ : (resolutionSemiBase FB).cell n), πA.app n (ι.app n ρ) = πB.app n ρ),
@@ -672,8 +686,8 @@ def Lemma782Statement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A' ω' R n), resolutionBoundaryLifting ρ) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
+  DegenerateEdgesTrivial H' →
+  DegenerateEdgesTrivial HA →
   boundaryLifting π' → hornLifting π' →
   boundaryLifting πA → hornLifting πA →
   ∀ (hπ : ∀ {n : ℕ} (ρ : (resolutionSemiBase F').cell n), πA.app n (sMap.app n ρ) = π'.app n ρ),
@@ -785,8 +799,8 @@ def Lemma783Statement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R' (reg v) (fun p x => φ (orientR v p x))) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω R' n), resolutionBoundaryLifting ρ) →
+  DegenerateEdgesTrivial HR' →
+  DegenerateEdgesTrivial HR_bc →
   boundaryLifting πR → hornLifting πR →
   boundaryLifting πR' → hornLifting πR' →
   ∀ (hπ : ∀ {n : ℕ} (ρ : (resolutionSemiBase FR).cell n), πR'.app n (bMap.app n ρ) = πR.app n ρ),

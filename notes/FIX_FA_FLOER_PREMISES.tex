@@ -1,0 +1,117 @@
+\documentclass{article}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb,hyperref}
+\title{FIX\_FA\_FLOER\_PREMISES：\texttt{FA.FloerTheory} 的假前提与未钉住的载体}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+本卡只改陈述与访问器，不证明 \texttt{FA.FloerTheory}。论文为 Pardon
+arXiv:1309.2370v6 \S7.5--7.8。下文的``顶点 $v$''指单纯集 $X$ 的 0 维单形，
+$d_i=s_0^i v$ 是它的完全退化 $i$ 维单形。
+
+\section{缺陷}
+\begin{enumerate}
+\item \texttt{resolutionBoundaryLifting}$\,\rho$ 是单个解消数据
+  $\rho.\mathtt{toSemiMap}\colon\Delta^n\to X$ 的边界提升。对 0 维数据它恒不成立：
+  顶点 $v$ 的退化边需要 $\Delta^0$ 里的 1 维单形（会话 37b2885a，
+  \texttt{scratch/XT3Refute.lean}，job \texttt{b9fb7821}）。故原第 1 项为假，
+  以它为前提的下降、7.8.1--7.8.4 各陈述前提不可满足。
+  命题 7.5.5 说的是 $\pi\colon\tilde Z\to Z$。
+\item \texttt{TwistedResolutionMapStatement}、\texttt{CountingDiagramStatement}
+  的``存在 dg-nerve 图''对任意双射 \texttt{carrierEquiv} 量化；取不可加的双射即假。
+\item 只删假前提后 \texttt{FlowDescentStatement} 仍假：
+  \texttt{DegenerateSystemConditions} 的 \texttt{orient} 与 $\omega$ 无关。
+\item 只删假前提后 7.8.1--7.8.3 仍假（\texttt{compat} 在纤维的一个顶点取 $-\mathrm{id}$，
+  边映射全零）。
+\item 只删假前提后 \texttt{RegularCountingStatement} 中的 $H'$ 与计数映射 (7.8.1) 无关。
+\end{enumerate}
+
+\section{改动与论文对应}
+\begin{itemize}
+\item 第 1 项改为：每个 $n$ 维单形 $\sigma$ 上方有解消数据（定义 7.5.3）。第 2 项加
+  $\pi$ 为典范投影（命题 7.5.5）。\texttt{resolutionBoundaryLifting} 的定义保留。
+\item 新增 \texttt{IsNovikovPresentation}：\texttt{carrierEquiv} 可加、保分次，
+  每个纯量由 $R[[H]]$ 中某元作用（定义 7.6.1、7.7.3）。它只作``存在 dg-nerve 图''
+  分句的前提。
+\item \texttt{FlowDescentStatement}：删 $\forall\rho$ 前提；加
+  \texttt{DegenerateDiagonalUnit}\,$F$：首尾同一解消顶点、位于退化边上的解消边，
+  对角扭曲系数为 1（命题 7.7.4 中的 $\rho_1$）；结论加``任一下降图在退化边上同伦于
+  恒等''。
+\item \texttt{Lemma781/782/783Statement}：删 $\forall\rho$ 前提，加两端下降图在退化边上
+  同伦于恒等。两个 \texttt{RegularCounting} 陈述删 $\forall\rho$ 前提。
+\item \texttt{FloerTheory} 计数子项加：$\tilde H$ 是解消图时，存在映射等于
+  \texttt{countingEdgeMapFun} 的 $H'$（新谓词 \texttt{IsCountingDiagram}）。
+\item \texttt{FloerTheory} 在 $\exists F\,\exists\pi$ 内加一项：
+  \texttt{DegenerateDiagonalRegular} $\Rightarrow$ \texttt{DegenerateDiagonalUnit}\,$F$。
+  其中 \texttt{DegenerateDiagonalRegular} 是定义 7.7.6 (i)--(ii)：对 $p\ne q$，
+  $X(v,p,q)=\emptyset$ 推出所有 $X(d_i,p,q)=\emptyset$；对角空间 $X(d_1,p,p)$ 是单点，
+  图册点处处正则，$\omega$ 生成定向纤维。
+\item 访问器 \texttt{Impl/Full/FA/FlowDescent/Basic.lean} 按新形状同步
+  （\texttt{FloerTheory.resolutionData} 取代原 \texttt{resolutionBoundaryLifting} 访问器）。
+\end{itemize}
+
+\section{第 7 条蕴涵：证明结构与缺口}
+设 $\rho\colon w\to w$ 是 $d_1$ 上的解消边，$c,h,d$ 分别为 $\rho$、$d_2$ 上三个面都等于
+$\rho$ 的解消 2 单形（由 \texttt{boundaryLifting}\,$\pi$ 得到）、顶点 $w$ 的系数矩阵。
+(7.6.1) 的对角项为
+\[ c_{pp}=\sum_q c_{pq}c_{qp}\ \pm\sum_q d_{pq}h_{qp}\ \pm\sum_q h_{pq}d_{qp}. \]
+\begin{itemize}
+\item 顶点处 $X(v,p,q)\ne\emptyset\Rightarrow a(p)<a(q)$：由
+  \texttt{FModule.space} 的定义（定义 7.1.3，0 维三元组仅在 $a(p)<a(q)$ 时可容许）。
+\item 交叉项 $q\ne p$：$c_{pq}c_{qp}\ne0$ 要求两个 $d_1$ 流空间非空，由 (ii) 得
+  $a(p)<a(q)<a(p)$，矛盾。
+\item 微分项：$d_{pp}=0$（$X(v,p,p)$ 不可容许）；$q\ne p$ 时 $d_{pq}h_{qp}\ne0$ 要求
+  $a(p)<a(q)$，且由 (ii) 得 $a(q)<a(p)$。另一项同理。$q=h\cdot p$ 属于 $q\ne p$。
+\item 故 $c_{pp}=c_{pp}^2$；$c_{pp}$ 可逆时 $c_{pp}=1$。
+\end{itemize}
+Lean 已证（\texttt{Impl/Full/FA/DegenerateDescent/Diagonal.lean}）：
+\texttt{diagonal\_coefficient\_eq\_one}（上述消项与代数步骤，以支集条件为假设）、
+\texttt{twistedCoefficient\_eq\_zero\_of\_isEmpty}（空流空间系数为 0）。
+把这两条接到解消数据上（顶点转换与矩阵复合）仍是手证。
+
+\textbf{未证。}$c_{pp}=\pm1$（单个正则点的局部虚拟计数）库中没有现成引理，需展开
+\texttt{ConePinned}/\texttt{IntValue}，估计上千行。它同样依赖 (ii)：否则该单点可能落在
+边界层 $X(v,p,r)\times X(d_1,r,p)$ 或 $X(d_1,p,r)\times X(v,r,p)$ 上。
+故本项是 \texttt{FloerTheory} 的一项证明义务。
+
+\textbf{为何要 (ii)。}缺 (ii) 时对角项只给出 $c_{pp}=c_{pp}^2+\cdots$。3 个生成元的
+计数矩阵可取秩 1 幂等元（三行都是 $(1,1,-1)$），其对角含 $-1$。这个反例只核了矩阵恒等式
+与 1 维对角空间边界点的奇偶，没有构造完整的流范畴。
+
+\section{下降结论在收窄前提后仍成立}
+下降的存在唯一性由引理 7.7.5 给出，它只要求两端同一解消顶点的退化边提升 $\rho$ 诱导恒等。
+此时 $f=H(\rho)$ 满足 $f^2\simeq f$（上述 2 单形）；按坐标 $f=1-\varepsilon$，
+$\varepsilon$ 只沿作用量严格上升的流（\texttt{DegenerateSystemConditions} (ii)），
+有限性条件 (iv) 使 $\sum\varepsilon^k$ 逐点有限，故 $f$ 是双射；分次是内直和，逆仍为
+0 次映射，从而 $f\simeq\mathrm{id}$。``退化边上同伦于恒等''是关于 $X$ 上的边的结论：
+对退化边取一条首尾同一解消顶点的提升，用 \texttt{edge\_comm} 即得，与首尾顶点不同的
+提升无关。以上为手证。
+
+\section{新前提的可满足性与否定例}
+\begin{itemize}
+\item \texttt{IsNovikovPresentation}：取模为 $R[[P_z]]$ 本身、\texttt{carrierEquiv}
+  为恒等、$S=R[[H]]$。
+\item \texttt{DegenerateDiagonalRegular}：定义 7.7.6 对 Floer 流范畴的要求。
+  \texttt{DegenerateDiagonalUnit} 由第 7 条提供；下降图的退化边条件由下降结论提供。
+\item 不可加的 \texttt{carrierEquiv} 违反 \texttt{IsNovikovPresentation} 第一合取项。
+\item 纤维两顶点、\texttt{compat}$=-\mathrm{id}$、边全零的下降图不满足退化边条件
+  （生成元非空时零映射不同伦于恒等）。
+\item $\omega=0$ 时 $c_{pp}=0$（手证）：由 (ii) 对角三元组只有顶层，边界复形为零；
+  配对类是 $1\otimes\omega=0$，故 $\lambda$ 是边缘；$\pi$ 是满拟同构，$\tilde\lambda$
+  于是在 $Q$ 中是边缘；$[[E]]$ 是到集中于 0 次的复形的链映射，故取值 0。
+  所以 $\omega=0$ 不满足 \texttt{DegenerateDiagonalUnit}。
+\end{itemize}
+
+\section{记录的缺口}
+\begin{itemize}
+\item \texttt{ResolutionFaceData} 只保证 \texttt{toSemiMap} 与系数相容，弱于论文中
+  ``面即限制''。补齐需要流范畴图、角图册、定向与解消数据的拉回构造。
+\item 下降以``对角系数为 1''代替定义 7.7.6 (i) 作为前提。
+\item 引理 7.8.3 中 \texttt{HR\_bc} 的退化边条件不能从 \texttt{HR} 与
+  \texttt{BaseChangeDiagramData} 推出，作为前提。
+\item \texttt{Targets/XT3\_FLOER\_THEORY.lean}、\texttt{XP/ProjectStatement}、
+  \texttt{DegenerateSystemConditions} 未改。
+\end{itemize}
+\end{document}

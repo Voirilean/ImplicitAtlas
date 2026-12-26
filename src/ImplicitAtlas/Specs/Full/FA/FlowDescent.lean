@@ -62,17 +62,21 @@ For every simplicial base `X`, generator system `P`, group `H`, `H`-equivariant 
 `E` over `X` (Def. 7.2.1 hypotheses are fields of `E`), equivariant implicit atlas `A`, equivariant
 coherent orientation `ω`, commutative ring `R` and graded action `Γ` of `H` whose grading and action
 agree with those of the generators of `E`, and provided the simplicial base `X` has at least one
-vertex (for the empty base there is no resolution data at all, since `ResolutionData` contains a map
-`Δⁿ → X`, so conjunct 1 would be false; the paper works with nonempty simplicial sets):
+vertex (the paper works with nonempty simplicial sets; over the empty base there is no resolution data
+at all, since `ResolutionData` contains a map `Δⁿ → X`):
 
-1. (Def. 7.5.3 + Prop. 7.5.5; FA04–FA06) for every `n` there is resolution data `ρ` of dimension `n`
-   whose boundary lifting holds (`resolutionBoundaryLifting ρ`).
+1. (Def. 7.5.3; FA04–FA06) for every `n` and every `n`-simplex `σ` of `X` there is resolution data
+   `ρ` over `σ`.
 2. (Def. 7.5.3, Prop. 7.5.5; FA06) there is face data `F` (the semisimplicial resolution
-   `Z̃• = resolutionSemiBase F`) and a map `π : Z̃• → X` which has the right lifting property with
-   respect to the boundary (`boundaryLifting π`) and the horns (`hornLifting π`), i.e. a trivial Kan
-   fibration, and for every graded ring `(S, G)`:
+   `Z̃• = resolutionSemiBase F`) and a map `π : Z̃• → X`, sending `ρ` to the simplex of `X` under it,
+   which has the right lifting property with respect to the boundary (`boundaryLifting π`) and the
+   horns (`hornLifting π`), i.e. a trivial Kan fibration.  Moreover (Def. 7.7.6 (i), Prop. 7.7.4) if
+   the diagonal flow spaces over degenerate edges are regular points without new off-diagonal flows
+   (`DegenerateDiagonalRegular`), then the diagonal twisted coefficients of loops over them are `1`
+   (`DegenerateDiagonalUnit F`).  And for every graded ring `(S, G)`:
    3. (Def. 7.7.3, (7.7.3), (7.6.1); FA08-A) `TwistedResolutionMapStatement`: for every graded
-      `S`-module presentation `obj` of the Novikov modules `R[[P_v]]` (`carrierEquiv`), the twisted
+      `S`-module presentation `obj` of the Novikov modules `R[[P_v]]` (`carrierEquiv`; the dg-nerve
+      diagram is asserted for `IsNovikovPresentation`), the twisted
       resolution maps `f_σ(p) = Σ_q ([[E]]_{σ,p,q} ⊗ id)(λ̃_{σ,p,q}) · q` preserve the Novikov
       modules, are additive, `R`- and `R[[H]]`-linear, of degree `1 - dim σ`, action-bounded and
       satisfy the dg-nerve relations (7.6.1) — all higher identities.
@@ -82,7 +86,8 @@ vertex (for the empty base there is no resolution data at all, since `Resolution
    5. (Def. 7.7.6; Prop. 7.7.4, Lemma 7.7.5, Prop. 7.5.5; FA08-A) `FlowDescentStatement`: for every
       dg-nerve diagram `H̃` on `Z̃•` and all `reg`/`orient` data on the degenerate systems over the
       vertices of `X`, if `degenerateFlowConditions` holds at every vertex (Def. 7.7.6 (i)–(ii)), then
-      `H̃` descends to a diagram `H(X)_{A,ω} : X → H⁰(Ch_{R[[H]]})`, uniquely up to unique isomorphism;
+      `H̃` descends to a diagram `H(X)_{A,ω} : X → H⁰(Ch_{R[[H]]})`, uniquely up to unique isomorphism
+      and sending degenerate edges to identities (given `DegenerateDiagonalUnit F`);
       and for every descent `Hdiag` with comparison `cDesc`:
       6. (Lemma 7.8.1, 7.8.2, 7.8.3; FA08-B) `Lemma781Statement` for every equivariant subatlas `B ⊆ A`
          with compatible orientation, `Lemma782Statement` for every shrinking `A'` of `A` with
@@ -93,7 +98,8 @@ vertex (for the empty base there is no resolution data at all, since `Resolution
          the top strata such that `MatrixCoefficientStatement` (7.8.2) holds, the counting diagram
          `H'(X)` exists (`CountingDiagramStatement`, for every presentation of `R[[P_z]]`), and some
          dg-nerve diagram `H'` is canonically isomorphic to the descent `Hdiag`
-         (`RegularCountingStatement`).
+         (`RegularCountingStatement`); and if `H̃` is the resolution diagram, such an `H'` can be
+         taken to be the counting diagram (`IsCountingDiagram`).
 
 Constructions that the paper carries out (resolution, face data, `π`, the counting diagram, the
 evaluation of `ω`) are on the conclusion side; nothing proved in the paper is assumed. -/
@@ -104,8 +110,11 @@ def FloerTheory : Prop :=
     (R : Type) [CommRing R] (Γ : GradedActionGroup H),
     (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) →
     Nonempty (X.cell 0) →
-    (∀ n : ℕ, ∃ ρ : ResolutionData E A ω R n, resolutionBoundaryLifting ρ) ∧
+    (∀ (n : ℕ) (σ : X.cell n), ∃ ρ : ResolutionData E A ω R n,
+      ρ.toSemiMap.app n (topStdSimplex n) = σ) ∧
     (∃ F : ResolutionFaceData E A ω R, ∃ π : SemiMap (resolutionSemiBase F) X.toSemiBase,
+      (∀ {n : ℕ} (ρ : (resolutionSemiBase F).cell n),
+        π.app n ρ = ρ.toSemiMap.app n (topStdSimplex n)) ∧
       boundaryLifting π ∧ hornLifting π ∧
       (∀ (S : Type) [Ring S] (G : GradedRingStr S),
         (∀ (obj : (resolutionSemiBase F).cell 0 → GradedModule.{0, 0} S G)
@@ -187,7 +196,17 @@ def FloerTheory : Prop :=
                   ∀ (Hdiag : H0Diagram.{0, 0, 0} X.toSemiBase S G)
                     (cDesc : DescentComparison π Htilde Hdiag),
                     RegularCountingStatement E A ω orientEval hfin R Γ F π S G Htilde Hdiag cDesc
-                      Hprime reg orient)))))
+                      Hprime reg orient) ∧
+                (IsResolutionDiagram Htilde carrierEquiv →
+                  ∃ Hprime : DgNerveDiagram.{0, 0, 0} X.toSemiBase S G,
+                  ∃ e : ∀ z : X.cell 0,
+                      (Hprime.obj z).carrier ≃ novikovSubmodule R (P.grade z) (P.action z),
+                    IsCountingDiagram E ω orientEval hfin R Hprime e ∧
+                    ∀ (Hdiag : H0Diagram.{0, 0, 0} X.toSemiBase S G)
+                      (cDesc : DescentComparison π Htilde Hdiag),
+                      RegularCountingStatement E A ω orientEval hfin R Γ F π S G Htilde Hdiag cDesc
+                        Hprime reg orient)))) ∧
+      (DegenerateDiagonalRegular E A ω → DegenerateDiagonalUnit F))
 
 end ImplicitAtlas.Full.FA
 end

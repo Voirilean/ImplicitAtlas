@@ -231,6 +231,19 @@ def IsResolutionDiagram {E : EquivariantFlowCategoryDiagram Z P H}
             (cast (congrArg P.gen (F.toSemiMap_face ρ (fun _ => 0) (strictMono_fin_one _) (topStdSimplex 0))) p)
             (cast (congrArg P.gen (F.toSemiMap_face ρ (fun _ => Fin.last n) (strictMono_fin_one _) (topStdSimplex 0))) q)
 
+/-- `e` presents `M` as the graded Novikov module `R[[P_z]]` (Def. 7.6.1, 7.7.3): it is additive,
+matches the gradings, and every scalar of `S` acts through an element of `R[[H]]`. -/
+def IsNovikovPresentation (E : EquivariantFlowCategoryDiagram Z P H) {R : Type*} [CommRing R]
+    (Γ : GradedActionGroup H) {S : Type*} [Ring S] {G : GradedRingStr S} (z : Z.cell 0)
+    (M : GradedModule S G) (e : M.carrier ≃ novikovSubmodule R (P.grade z) (P.action z)) : Prop :=
+  letI : MulAction H (P.gen z) :=
+    { smul := fun g p => E.gen.act z g p
+      one_smul := E.gen.act_one z
+      mul_smul := E.gen.act_mul z }
+  (∀ x y, (e (x + y)).1 = (e x).1 + (e y).1) ∧
+  (∀ (k : ℤ) x, x ∈ M.piece k ↔ (e x).1 ∈ novikovPiece R (P.grade z) (P.action z) k) ∧
+  (∀ s : S, ∃ c ∈ novikovSeries (R := R) Γ.gr Γ.a, ∀ x, (e (s • x)).1 = novikovAct c (e x).1)
+
 /-- **Statement of Definition 7.7.3** (p. 69): for every `n`-simplex `ρ` of the resolution and
 `σ = id ∈ (Δⁿ)_n`, the map `f_σ = resolutionEdgeMapFun ρ σ`:
 1. preserves the Novikov submodule `R[[P̃]]` (`novikovSubmodule`) and is `R`-linear on it;
@@ -238,7 +251,8 @@ def IsResolutionDiagram {E : EquivariantFlowCategoryDiagram Z P H}
 3. is action-bounded (`∃ C, ∀ M, F_M ↦ F_{M - C}`, cf. `IsActionBounded` / Def. 7.2.1 (v));
 4. is `R[[H]]`-linear with respect to `novikovAct` and `pullbackGenAction`;
 5. induces a `DgNerveDiagram` over `resolutionSemiBase F` (i.e. satisfies `(7.6.1)` `DgRelation`
-   for every simplex `ρ` of the resolution) whose simplex maps agree with `(7.7.3)`. -/
+   for every simplex `ρ` of the resolution) whose simplex maps agree with `(7.7.3)`, provided the
+   `carrierEquiv` are Novikov presentations (`IsNovikovPresentation`). -/
 def TwistedResolutionMapStatement (E : EquivariantFlowCategoryDiagram Z P H)
     (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
     (R : Type) [CommRing R] (Γ : GradedActionGroup H)
@@ -275,7 +289,9 @@ def TwistedResolutionMapStatement (E : EquivariantFlowCategoryDiagram Z P H)
      ∀ c ∈ novikovSeries (R := R) Γ.gr Γ.a,
        ∀ x ∈ novikovSeries (R := R) gr0 a0,
          f (novikovAct c x) = novikovAct c (f x))) ∧
-  (∃ Htilde : DgNerveDiagram (resolutionSemiBase F) S G,
+  ((∀ v : (resolutionSemiBase F).cell 0,
+      IsNovikovPresentation E Γ (v.toSemiMap.app 0 (topStdSimplex 0)) (obj v) (carrierEquiv v)) →
+    ∃ Htilde : DgNerveDiagram (resolutionSemiBase F) S G,
     ∃ hobj : Htilde.obj = obj,
       IsResolutionDiagram Htilde
         (fun v =>
@@ -785,6 +801,61 @@ lemma degenerateSimplex_lastVertex (X : SimpBase) (v : X.cell 0) (i : ℕ) :
   rw [h']
   exact X.map_id v
 
+/-- A diagram in `H⁰` sends every degenerate edge to the identity. -/
+def DegenerateEdgesTrivial {X : SimpBase.{0}} {S : Type*} [Ring S] {G : GradedRingStr S}
+    (H' : H0Diagram X.toSemiBase S G) : Prop :=
+  ∀ (e : X.cell 1) (h : X.toSemiBase.vertex e = X.toSemiBase.lastVertex e), IsDegenerate X e →
+    DgModule.ChainHomotopic
+      ((DgModule.ChainMap.cast (congrArg H'.obj h.symm)).comp (H'.edge e))
+      (DgModule.ChainMap.id (H'.obj (X.toSemiBase.vertex e)))
+
+/-- The diagonal twisted coefficients of a resolution loop over a degenerate 1-simplex are `1`
+(the input of Lemma 7.7.5; Def. 7.7.6, Prop. 7.7.4). -/
+def DegenerateDiagonalUnit {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase} {H : Type}
+    [Group H] {E : EquivariantFlowCategoryDiagram X.toSemiBase P H}
+    {A : EquivariantCornerAtlas E} {ω : CornerAtlas.EquivariantCoherentOrientation E A}
+    {R : Type} [CommRing R] (F : ResolutionFaceData E A ω R) : Prop :=
+  ∀ (v : X.cell 0) (ρ : ResolutionData E A ω R 1),
+    (resolutionSemiBase F).vertex (n := 1) ρ = (resolutionSemiBase F).lastVertex (n := 1) ρ →
+    ρ.toSemiMap.app 1 (topStdSimplex 1) = degenerateSimplex X v 1 →
+    ∀ (p : (Generators.pullback ρ.toSemiMap.toHom P).gen
+          ((SemiBase.stdSimplex 1).vertex (topStdSimplex 1)))
+      (q : (Generators.pullback ρ.toSemiMap.toHom P).gen
+          ((SemiBase.stdSimplex 1).lastVertex (topStdSimplex 1))),
+      HEq p q → twistedCoefficientAt ρ (topStdSimplex 1) p q = 1
+
+/-- The diagonal flow triple over the degenerate 1-simplex at `v`. -/
+def diagTriple {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase} (v : X.cell 0)
+    (p : P.gen v) : FlowTriple P :=
+  ⟨1, degenerateSimplex X v 1,
+    cast (congrArg P.gen (degenerateSimplex_vertex X v 1).symm) p,
+    cast (congrArg P.gen (degenerateSimplex_lastVertex X v 1).symm) p,
+    Or.inl Nat.one_pos⟩
+
+/-- Def. 7.7.6 (i)–(ii) stated on the data: degeneracies create no new off-diagonal flows, the
+diagonal space over a degenerate edge is one point, every chart point there is regular, and the
+orientation section generates the fiber. -/
+def DegenerateDiagonalRegular {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase} {H : Type}
+    [Group H] (E : EquivariantFlowCategoryDiagram X.toSemiBase P H)
+    (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A) : Prop :=
+  (∀ (v : X.cell 0) (p q : P.gen v), p ≠ q →
+    IsEmpty (degenerateFlowSpace E (degenerateSimplex X v)
+      (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v) 0 p q) →
+    ∀ i : ℕ, IsEmpty (degenerateFlowSpace E (degenerateSimplex X v)
+      (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v) i p q)) ∧
+  ∀ (v : X.cell 0) (p : P.gen v),
+    Nonempty (E.X.obj (diagTriple v p)) ∧ Subsingleton (E.X.obj (diagTriple v p)) ∧
+    (∀ (s : E.X.Strata (diagTriple v p))
+        (I : Finset (cornerIndex E.toFlowCategoryDiagram A.index (diagTriple v p) s))
+        (y : (A.atlas (diagTriple v p) s).atlas.charts.space I),
+      y ∈ (A.atlas (diagTriple v p) s).atlas.charts.reg I) ∧
+    (∀ (h : E.X.Supp (diagTriple v p))
+        (x : CornerSpace E.toFlowCategoryDiagram (diagTriple v p)
+          (FModule.Strata.top E.X (diagTriple v p) h)),
+      ∃ φ : ↥((ω.O (diagTriple v p)
+          (FModule.Strata.top E.X (diagTriple v p) h)).fiber x) ≃ₗ[ℤ] ℤ,
+        φ (ω.ω (diagTriple v p) h x) = 1)
+
 /-- **Statement of Definition 7.7.6** (p. 72): let `X : SimpBase` be a simplicial set,
 `(E, A, ω)` an `H`-equivariant flow category diagram with implicit atlas and coherent orientations
 over `X.toSemiBase`, `R` a commutative ground ring, and `Γ : GradedActionGroup H`.
@@ -792,12 +863,15 @@ Assuming:
 1. for every vertex `v : X.cell 0`, the completely degenerate system `degenerateSimplex X v`
    satisfies `DegenerateSystemConditions` (diagonal 1-simplex flow space is a single regular point
    with `ω = 1`, and off-diagonal emptiness persists under all degeneracies);
-2. the resolution projection `π : SemiMap (resolutionSemiBase F) X.toSemiBase` satisfies
-   `boundaryLifting π` (Prop. 7.5.5, together with `resolutionBoundaryLifting` on each simplex)
-   and `hornLifting π`, and carries the `DgNerveDiagram` `H̃` of Def. 7.7.3;
+2. the diagonal twisted coefficients of resolution loops over degenerate 1-simplices are `1`
+   (`DegenerateDiagonalUnit F`, the input of Prop. 7.7.4 used by Lemma 7.7.5);
+3. the resolution projection `π : SemiMap (resolutionSemiBase F) X.toSemiBase` satisfies
+   `boundaryLifting π` (Prop. 7.5.5) and `hornLifting π`, and carries the `DgNerveDiagram` `H̃`
+   of Def. 7.7.3;
 
 then the descended homotopy-category diagram `H(X)_{A,ω} : H0Diagram X.toSemiBase S G` over the
-graded Novikov ring `(S, G)` exists and is unique up to unique isomorphism in `H⁰(Ch_S)`. -/
+graded Novikov ring `(S, G)` exists, is unique up to unique isomorphism in `H⁰(Ch_S)`, and sends
+degenerate edges to the identity. -/
 def FlowDescentStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase} {H : Type} [Group H]
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H)
     (A : EquivariantCornerAtlas E)
@@ -825,7 +899,7 @@ def FlowDescentStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
     DegenerateSystemConditions E (degenerateSimplex X v)
       (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v)
       R (reg v) (orient v)) →
-  (∀ {n : ℕ} (ρ : ResolutionData E A ω R n), resolutionBoundaryLifting ρ) →
+  DegenerateDiagonalUnit F →
   boundaryLifting π →
   hornLifting π →
   (∃ (Hdiag : H0Diagram.{uS', 0, uM'} X.toSemiBase S G), Nonempty (DescentComparison π Htilde Hdiag)) ∧
@@ -841,7 +915,9 @@ def FlowDescentStatement {X : SimpBase.{0}} {P : Generators.{0, 0} X.toSemiBase}
           DgModule.ChainHomotopic
             ((ψ.vertexIso (π.app 0 v)).toFun.comp (c₁.vertexIso v).toFun)
             (c₂.vertexIso v).toFun) →
-        H0DiagramIso.Equiv φ ψ))
+        H0DiagramIso.Equiv φ ψ)) ∧
+  (∀ (Hdiag : H0Diagram.{uS', 0, uM'} X.toSemiBase S G),
+    DescentComparison π Htilde Hdiag → DegenerateEdgesTrivial Hdiag)
 
 end Def776
 

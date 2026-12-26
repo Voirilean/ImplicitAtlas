@@ -229,6 +229,7 @@ import ImplicitAtlas.Impl.Full.FA.CornerAtlas.Slots
 import ImplicitAtlas.Impl.Full.FA.DecompositionOrder.Steps
 import ImplicitAtlas.Impl.Full.FA.DecompositionPrecedence
 import ImplicitAtlas.Impl.Full.FA.DegenerateDescent.Basic
+import ImplicitAtlas.Impl.Full.FA.DegenerateDescent.Diagonal
 import ImplicitAtlas.Impl.Full.FA.ElementaryWitness
 import ImplicitAtlas.Impl.Full.FA.FModuleCompose.Chains
 import ImplicitAtlas.Impl.Full.FA.FModuleCompose.Confluence
