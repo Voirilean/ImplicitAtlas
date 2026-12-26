@@ -1,0 +1,40 @@
+% XT3_MORSE_COMPARISON_HOMOLOGY_FIN
+\section*{Finiteness of the rigid moduli space}
+
+Let $(f,g)$ be Morse--Smale on a closed manifold and $a,b$ critical points with
+$\operatorname{ind}a=\operatorname{ind}b+1$. Then the space $\mathcal M_0(a,b)$ of unparametrised
+trajectories is compact and discrete. Lean: \texttt{MorseHomologyTheorem.RigidFinite.proved}
+(Weber, proof of Theorem 3.9; Schwarz, Morse Homology, Ch.~2).
+
+\subsection*{One piece}
+Along every piece of a broken trajectory the Morse index drops strictly
+(\texttt{Slice.proved}), so a broken trajectory from $a$ to $b$ has exactly one piece
+(\texttt{Glue.Neigh.index\_chain}). In particular, if the space is nonempty then $f(b)<f(a)$.
+
+\subsection*{The middle level}
+Put $v=(f(a)+f(b))/2$ and
+$L=\{z : \varphi_t z\to a\ (t\to-\infty),\ \varphi_t z\to b\ (t\to\infty),\ f(z)=v\}$,
+where $\varphi$ is the flow of $-\nabla f$. Each class meets $L$ (intermediate value theorem), and a
+class is determined by any non-critical point it meets (\texttt{one\_data},
+\texttt{eq\_of\_pts}). Hence it suffices that $L$ is finite.
+
+\subsection*{$L$ is closed: breaking}
+For a flow on a compact Hausdorff space with a continuous Lyapunov function, strictly decreasing
+off a finite set $C$ of rest points, every orbit converges to a point of $C$ in both time
+directions. Suppose $x_i\to x$, the forward limit of each $x_i$ is $b\in C$, and an integer
+function $\mu$ on $C$ drops along every non-constant orbit. Then the forward limit $q$ of $x$ is
+$b$ or satisfies $\mu(b)<\mu(q)$. Induction on $\#\{c\in C: g(c)\le g(x)\}$: if $q\ne b$, choose an
+open $V\ni q$ whose closure meets $C$ only in $q$. Let $s_i$ be the first exit time of $x_i$ from
+$V$ after a large time $T$; then $s_i\to\infty$, and a limit $y$ of $\varphi_{s_i}x_i$ lies on
+$\partial V$. Its backward orbit stays in $\overline V$, so it comes from $q$, and its forward
+limit $q'$ has $\mu(q')<\mu(q)$. Since $g(y)<g(q)\le g(x)$ the induction applies to $y$ and gives
+$q'=b$ or $\mu(b)<\mu(q')$. The same statement for the reversed flow controls the backward limit.
+
+For $z\in\overline L$ this gives a backward limit $p\in\{a\}\cup\{\mu<\mu(a)\}$ and a forward limit
+$q\in\{b\}\cup\{\mu>\mu(b)\}$. A non-critical $z$ has $\mu(q)<\mu(p)$, which forces $p=a$, $q=b$
+because $\mu(a)=\mu(b)+1$; a critical $z$ would have to be $a$ or $b$, impossible as $f(z)=v$.
+
+\subsection*{$L$ is discrete}
+Orbits of index difference one are isolated (\texttt{Glue.Neigh.isolated}), and $f$ is strictly
+decreasing along an orbit, so two points of one orbit on the level $v$ coincide. A closed discrete
+subset of a compact space is finite.
