@@ -1039,6 +1039,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XP03"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_MANIFOLD"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_PURITY"] },
+    { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_GLUE"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_COMPACT"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS_DUALSHEAF"] },

@@ -390,6 +390,7 @@ import ImplicitAtlas.Impl.Full.HA.PointHomology.Main
 import ImplicitAtlas.Impl.Full.HA.PointHomotopy.Basic
 import ImplicitAtlas.Impl.Full.HA.PureDiagramGluing.Basic
 import ImplicitAtlas.Impl.Full.HA.PureGluingDescent.Basic
+import ImplicitAtlas.Impl.Full.HA.PureStalkGluing.Basic
 import ImplicitAtlas.Impl.Full.HA.RelativeDuality.Main
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.Global
 import ImplicitAtlas.Impl.Full.HA.ReliefConvention.Global.Comparison

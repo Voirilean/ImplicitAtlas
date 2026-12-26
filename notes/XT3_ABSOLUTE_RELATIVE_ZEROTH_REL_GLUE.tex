@@ -1,0 +1,45 @@
+% XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_GLUE
+\section*{纯 $K$-复形的逐点同构黏成 $H^0F\cong\alpha G$}
+
+\textbf{命题.} 设 $X$ 为紧 Hausdorff 空间，$F$ 为纯 $K$-复形，$G$ 为开层，
+$\theta_x\colon H^0F(\{x\})\xrightarrow{\ \sim\ }G_x$。假设对任意紧集 $K$、
+$s\in H^0F(K)$ 与 $x_0\in K$，存在 $x_0$ 的开邻域 $V$ 与 $a\in G(V)$，使得
+$\theta_y(s|_{\{y\}})=a_y$（$y\in K\cap V$）。则存在态射
+$j\colon H^0F\to\alpha G$，在每个紧集上是双射，在茎上等于 $\theta$，且
+$\alpha G(K)$ 中的截面由其各点的值决定。
+
+Lean 声明：\texttt{ImplicitAtlas.Impl.Full.HA.PureStalkGluing.proved}。
+
+\subsection*{证明}
+
+记 $H=H^0F$。由 \texttt{compactSheaf\_H0}（纯性），$H$ 满足紧层公理；
+于是 $H'=\alpha^{-1}H$ 是开层，且余单位 $\alpha H'\to H$ 是同构。
+
+\begin{enumerate}
+\item \textbf{开层截面由芽决定}（\texttt{eq\_of\_germs}）：若两截面在每点的芽相同，
+  则差在每点附近为零，再用层的唯一性。
+\item \textbf{紧层元素由点值决定}（\texttt{eq\_zero\_of\_points}）：设
+  $x\in H(K)$ 在所有点 $y\in K$ 为零。用余单位把 $x$ 提升为某开集 $W\supseteq K$
+  上 $H'$ 的截面 $t$。在每个 $y$ 处 $t$ 在 $\{y\}$ 附近为零，故 $t$ 在 $K$
+  的某邻域上为零，从而 $x=0$。
+\item \textbf{构造 $\varphi_U\colon H'(U)\to G(U)$}：要求
+  $\varphi_U(s)_y=\theta_y(s|_{\{y\}})$。局部存在性：取 $y$ 的紧邻域
+  $L\subseteq U$，对 $s|_L$ 用假设得到 $V,a$，则 $a$ 在
+  $V\cap\mathrm{int}\,L$ 上满足要求。这些局部截面的芽一致，故可黏合。
+  由芽的唯一性得线性与限制自然性。
+\item \textbf{单射}：$\varphi_U(s)=0$ 时各点值 $s|_{\{y\}}=0$（$\theta_y$ 单），
+  由第 2 条得每个紧集上 $s|_K=0$。
+\item \textbf{满射}：给定 $g\in G(U)$ 与 $y\in U$，$\theta_y^{-1}(g_y)\in H(\{y\})$
+  由余单位提升为 $y$ 附近的 $\tau\in H'(N)$。$\varphi(\tau)$ 与 $g$ 在 $y$
+  的芽相同，故在更小邻域上相等。局部原像由单射性相容，在开层 $H'$ 中黏合。
+\end{enumerate}
+
+于是 $\varphi\colon H'\cong G$。定义 $j$ 为
+$H\xrightarrow{\ \mathrm{counit}^{-1}\ }\alpha H'\xrightarrow{\ \alpha\varphi\ }\alpha G$，
+再经 $\mathrm{singleFunctor}\,0$ 提升为 $K$-复形态射。各紧集上的双射性显然；
+茎公式由 $\varphi$ 的定义性质直接得到；最后一条由“邻域上的芽表示”加第 1 条的
+论证给出。
+
+\subsection*{范围}
+
+只用到纯性、$G$ 的开层性质与局部可表示性假设，不涉及流形或定向层的具体结构。
