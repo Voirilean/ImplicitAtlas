@@ -1136,6 +1136,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_COEFFICIENT"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_DATA"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_KERNEL_SIGN"] },
+    { module := voirileanMkName ["Targets", "XT3_STEENROD_LIFTED_CHOICES_INDEP"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LIFTED_CHOICES_INDEP_PUREAUG"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LIFTED_CHOICES_INDEP_RELCECH"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LOCAL_MODELS"] },
