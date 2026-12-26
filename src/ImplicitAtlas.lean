@@ -651,6 +651,7 @@ import ImplicitAtlas.Impl.Full.VA.ShuffleFaces.PathSign
 import ImplicitAtlas.Impl.Full.VA.ShuffleFaces.VerticalFaces
 import ImplicitAtlas.Impl.Full.VA.ShuffleFaces.ZeroDegree
 import ImplicitAtlas.Impl.Full.VA.ShufflePairNaturality
+import ImplicitAtlas.Impl.Full.VA.SliceQuasiIso.Basic
 import ImplicitAtlas.Impl.Full.VA.StratumTotal.Basic
 import ImplicitAtlas.Impl.Full.VA.StratumTotal.Geometry
 import ImplicitAtlas.Impl.Full.VA.TensorBoundaryCone
