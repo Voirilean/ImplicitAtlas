@@ -232,17 +232,22 @@ def IsResolutionDiagram {E : EquivariantFlowCategoryDiagram Z P H}
             (cast (congrArg P.gen (F.toSemiMap_face ρ (fun _ => Fin.last n) (strictMono_fin_one _) (topStdSimplex 0))) q)
 
 /-- `e` presents `M` as the graded Novikov module `R[[P_z]]` (Def. 7.6.1, 7.7.3): it is additive,
-matches the gradings, and every scalar of `S` acts through an element of `R[[H]]`. -/
+matches the gradings, and every scalar `s : S` acts through the series `act s ∈ R[[H]]`.  The
+statements below ask for one `act` for all vertices: the paper's modules `R[[P_z]]` all carry the
+same action of `R[[H]]`, and a coefficient chosen vertex by vertex would admit presentations
+between which the twisted resolution maps are not `S`-linear. -/
 def IsNovikovPresentation (E : EquivariantFlowCategoryDiagram Z P H) {R : Type*} [CommRing R]
-    (Γ : GradedActionGroup H) {S : Type*} [Ring S] {G : GradedRingStr S} (z : Z.cell 0)
-    (M : GradedModule S G) (e : M.carrier ≃ novikovSubmodule R (P.grade z) (P.action z)) : Prop :=
+    (Γ : GradedActionGroup H) {S : Type*} [Ring S] {G : GradedRingStr S} (act : S → (H → R))
+    (z : Z.cell 0) (M : GradedModule S G)
+    (e : M.carrier ≃ novikovSubmodule R (P.grade z) (P.action z)) : Prop :=
   letI : MulAction H (P.gen z) :=
     { smul := fun g p => E.gen.act z g p
       one_smul := E.gen.act_one z
       mul_smul := E.gen.act_mul z }
   (∀ x y, (e (x + y)).1 = (e x).1 + (e y).1) ∧
   (∀ (k : ℤ) x, x ∈ M.piece k ↔ (e x).1 ∈ novikovPiece R (P.grade z) (P.action z) k) ∧
-  (∀ s : S, ∃ c ∈ novikovSeries (R := R) Γ.gr Γ.a, ∀ x, (e (s • x)).1 = novikovAct c (e x).1)
+  (∀ s : S, act s ∈ novikovSeries (R := R) Γ.gr Γ.a ∧
+    ∀ x, (e (s • x)).1 = novikovAct (act s) (e x).1)
 
 /-- **Statement of Definition 7.7.3** (p. 69): for every `n`-simplex `ρ` of the resolution and
 `σ = id ∈ (Δⁿ)_n`, the map `f_σ = resolutionEdgeMapFun ρ σ`:
@@ -252,7 +257,8 @@ def IsNovikovPresentation (E : EquivariantFlowCategoryDiagram Z P H) {R : Type*}
 4. is `R[[H]]`-linear with respect to `novikovAct` and `pullbackGenAction`;
 5. induces a `DgNerveDiagram` over `resolutionSemiBase F` (i.e. satisfies `(7.6.1)` `DgRelation`
    for every simplex `ρ` of the resolution) whose simplex maps agree with `(7.7.3)`, provided the
-   `carrierEquiv` are Novikov presentations (`IsNovikovPresentation`). -/
+   `carrierEquiv` are Novikov presentations (`IsNovikovPresentation`) for a common action `act` of
+   the scalars of `S` through `R[[H]]`. -/
 def TwistedResolutionMapStatement (E : EquivariantFlowCategoryDiagram Z P H)
     (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
     (R : Type) [CommRing R] (Γ : GradedActionGroup H)
@@ -289,8 +295,9 @@ def TwistedResolutionMapStatement (E : EquivariantFlowCategoryDiagram Z P H)
      ∀ c ∈ novikovSeries (R := R) Γ.gr Γ.a,
        ∀ x ∈ novikovSeries (R := R) gr0 a0,
          f (novikovAct c x) = novikovAct c (f x))) ∧
-  ((∀ v : (resolutionSemiBase F).cell 0,
-      IsNovikovPresentation E Γ (v.toSemiMap.app 0 (topStdSimplex 0)) (obj v) (carrierEquiv v)) →
+  ((∃ act : S → (H → R), ∀ v : (resolutionSemiBase F).cell 0,
+      IsNovikovPresentation E Γ act (v.toSemiMap.app 0 (topStdSimplex 0)) (obj v)
+        (carrierEquiv v)) →
     ∃ Htilde : DgNerveDiagram (resolutionSemiBase F) S G,
     ∃ hobj : Htilde.obj = obj,
       IsResolutionDiagram Htilde

@@ -76,7 +76,8 @@ at all, since `ResolutionData` contains a map `Δⁿ → X`):
    (`DegenerateDiagonalUnit F`).  And for every graded ring `(S, G)`:
    3. (Def. 7.7.3, (7.7.3), (7.6.1); FA08-A) `TwistedResolutionMapStatement`: for every graded
       `S`-module presentation `obj` of the Novikov modules `R[[P_v]]` (`carrierEquiv`; the dg-nerve
-      diagram is asserted for `IsNovikovPresentation`), the twisted
+      diagram is asserted for `IsNovikovPresentation` with one action `act` of `S` through `R[[H]]`
+      for all vertices), the twisted
       resolution maps `f_σ(p) = Σ_q ([[E]]_{σ,p,q} ⊗ id)(λ̃_{σ,p,q}) · q` preserve the Novikov
       modules, are additive, `R`- and `R[[H]]`-linear, of degree `1 - dim σ`, action-bounded and
       satisfy the dg-nerve relations (7.6.1) — all higher identities.

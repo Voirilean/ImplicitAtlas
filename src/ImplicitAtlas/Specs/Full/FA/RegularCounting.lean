@@ -157,7 +157,8 @@ when `X = X^reg` with finite zero-virtual-dimensional flow spaces, for every sim
 4. is `R[[H]]`-linear with respect to `novikovAct` and `diagramGenAction E`;
 5. induces a `DgNerveDiagram Z S G` (in particular for `S = R` with trivial grading or
    `S = R[[H]]`) satisfying `(7.6.1)` `DgRelation` on all faces `SemiBase.face`, provided the
-   `carrierEquiv` are Novikov presentations (`IsNovikovPresentation`). -/
+   `carrierEquiv` are Novikov presentations (`IsNovikovPresentation`) for a common action `act` of
+   the scalars of `S` through `R[[H]]`. -/
 def CountingDiagramStatement (E : EquivariantFlowCategoryDiagram Z P H)
     (A : EquivariantCornerAtlas E) (ω : CornerAtlas.EquivariantCoherentOrientation E A)
     (orientEval : ∀ (t : FlowTriple P) (h : E.X.Supp t)
@@ -192,7 +193,8 @@ def CountingDiagramStatement (E : EquivariantFlowCategoryDiagram Z P H)
      ∀ c ∈ novikovSeries (R := R) Γ.gr Γ.a,
        ∀ x ∈ novikovSeries (R := R) gr0 a0,
          f (novikovAct c x) = novikovAct c (f x))) ∧
-  ((∀ z : Z.cell 0, IsNovikovPresentation E Γ z (obj z) (carrierEquiv z)) →
+  ((∃ act : S → (H → R), ∀ z : Z.cell 0,
+      IsNovikovPresentation E Γ act z (obj z) (carrierEquiv z)) →
    ∃ Hprime : DgNerveDiagram Z S G,
     ∃ hobj : Hprime.obj = obj,
     (∀ {n : ℕ} (σ : Z.cell n) (x : (obj (Z.vertex σ)).carrier),

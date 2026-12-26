@@ -292,6 +292,7 @@ import ImplicitAtlas.Impl.Full.FA.FlowIndex.Basic
 import ImplicitAtlas.Impl.Full.FA.InnerFaceSlot
 import ImplicitAtlas.Impl.Full.FA.NovikovNerve.Convolution
 import ImplicitAtlas.Impl.Full.FA.NovikovNerve.Graded
+import ImplicitAtlas.Impl.Full.FA.NovikovUniformRegression.Main
 import ImplicitAtlas.Impl.Full.FA.PartOrdCartesian.Basic
 import ImplicitAtlas.Impl.Full.FA.PosetOfStrata.Codimension
 import ImplicitAtlas.Impl.Full.FA.ProductCoarsening

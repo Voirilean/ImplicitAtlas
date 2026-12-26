@@ -1,0 +1,32 @@
+\section*{FIX\_FA\_NOVIKOV\_UNIFORM: one action of $R[[H]]$ for all vertices}
+
+\subsection*{Defect}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes} (arXiv:1309.2370v6),
+Definition 7.7.3, attaches to a vertex of $\tilde Z_\bullet$ the graded $R[[H]]$-module $R[[P_z]]$:
+all vertices carry the same ring $R[[H]]$, acting by the same formula.  The former predicate
+\texttt{IsNovikovPresentation} asked, for every scalar $s\in S$ and every vertex $z$ separately, for
+\emph{some} $c\in R[[H]]$ with $e_z(sx)=c\cdot e_z(x)$.  With $H$ trivial, $S=\mathbb Z[t]$ and $t$
+acting by $0$ at a vertex $w$ and by $1$ at a vertex $w'$, every vertex satisfies this, while an
+$S$-linear map $f_\sigma$ from $w$ to $w'$ is then forced to be $0$.  So the premise did not imply
+the existence of the $S$-linear dg-nerve diagram asserted by
+\texttt{TwistedResolutionMapStatement} (part 5) and \texttt{CountingDiagramStatement}.
+
+\subsection*{Change}
+\begin{itemize}
+\item \texttt{IsNovikovPresentation} takes $\mathrm{act}:S\to(H\to R)$ and asks, for every $s$,
+  $\mathrm{act}(s)\in R[[H]]$ and $e_z(sx)=\mathrm{act}(s)\cdot e_z(x)$.  Additivity and the
+  comparison of graded pieces are unchanged.
+\item The two statements assume the existence of one $\mathrm{act}$ valid at all vertices.
+\end{itemize}
+
+\subsection*{Statements left unchanged}
+\texttt{FlowDescentStatement} uses the vertex identifications only as bijections: at a degenerate
+loop both ends are the same vertex, the coordinate map is $1-\epsilon$ with $\epsilon$ raising the
+action, and the edge map of the dg-nerve diagram is already $S$-linear, so its inverse is too.
+Lemmas 7.8.1--7.8.3 do not mention the identifications.
+
+\subsection*{Regressions (Lean)}
+\texttt{Impl/Full/FA/NovikovUniformRegression/Main.lean}:
+\texttt{natural\_uniform} (the modules $R[[P_z]]$ over $R[[H]]$ with identity identifications satisfy
+the new premise; this is the use made in Floer homology) and \texttt{not\_uniform\_zero\_one} (the
+example above admits no common $\mathrm{act}$ when $P_w,P_{w'}$ are non-empty and $R\neq0$).
