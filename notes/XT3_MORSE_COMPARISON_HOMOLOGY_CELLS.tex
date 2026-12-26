@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{ctex}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\title{XT3\_MORSE\_COMPARISON\_HOMOLOGY\_CELLS：下降胞腔给出奇异链的胞腔滤链}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{陈述}
+$X$ 闭辛流形，$(f,J)$ Morse--Smale，$\phi_t$ 为下降梯度流。记 $U_k$ 为指标 $<k$ 的临界点的上升集
+$W^u(p)=\{x:\phi_t x\to p\ (t\to+\infty)\}$ 之并。则
+$F_kC_*=C_*(U_k)$（奇异整链）构成胞腔滤链：$H_n(U_{k+1},U_k)=0$（$n\neq k$），$n=k$ 时以指标 $k$ 临界点的下降胞腔为自由基；并且对指标 $k+1$ 的 $q$，
+\[
+\partial\,\mathrm{cell}(q)=\sum_{\mathrm{ind}\,p=k}\Big(\sum_{u\in\mathcal M(q,p)}\varepsilon(u)\Big)\mathrm{cell}(p)
+ +\partial b+w,\qquad b\in C_{k+1}(U_{k+1}),\ w\in C_k(U_k),
+\]
+其中 $\varepsilon(u)=\pm1$。对应声明为 \texttt{Cells.proved}。
+
+\section*{证明结构}
+\begin{enumerate}
+\item \textbf{拓扑与动力学}（\texttt{Flow}）：$U_k$ 开、流不变；$W^u(p)$ 在 $U_{\mathrm{ind}\,p+1}$ 中闭。
+\item \textbf{标准坐标与胞腔}（\texttt{Coord}, \texttt{Radial}, \texttt{Cell}）：临界点附近取图卡
+$y\mapsto(a,v)$，使 $y\in W^u(p)\iff a=0$，$y\in W^s(p)\iff v=0$。沿射线 $f(a,0)$ 严格递减，故水平集
+$\{f=c\}\cap W^s(p)$ 是球面，径向同胚把单纯形 $\Delta^k$ 映到下降盘 $\{f\ge c\}$。
+\item \textbf{相对同调}（\texttt{Homology}）：取两两不交的标准邻域 $B_p$，$M=U_k\cup\bigcup_p B_p$。
+用流压缩把 $(U_{k+1},U_k)$ 的链压进 $M$；切除给出局部分量
+$H_n(M,M\setminus W^u(p))\cong H_n(B_p,B_p\setminus W^u(p))\cong H_n(\mathbb R^k,\mathbb R^k\setminus0)$，
+且 $H_n(M,U_k)$ 到局部分量之积单射。胞腔 $p$ 的分量是生成元，对 $p'\ne p$ 为零。
+\item \textbf{滤链}（\texttt{Structure}）：由上得 \texttt{generate} 与 \texttt{independent}。
+\item \textbf{横截性与轨线}（\texttt{Transverse}）：$\theta_q:\partial\Delta^{k+1}\to\{f=c\}\cap W^s(q)$。
+$\mathcal M(q,p)$ 与 $\theta_q^{-1}(W^u(p))$ 一一对应（指标差一时轨线只有一段）。在交点处，映射
+$a\mapsto(\pi_p\phi_T s(a),\,f s(a))$（$s$ 为 $W^s(q)$ 的参数化，$\pi_p$ 为 $B_p$ 的横向坐标）的导数单射：
+若两分量导数为零，则 $w=ds(v)$ 同时切于 $W^s(q)$ 与 $W^u(p)$；Morse--Smale 给出两切空间之和为全空间，
+维数计算知交为一维、由梯度张成，而 $df(w)=0$ 迫使 $w=0$。反函数定理给出 $\mathbb R^k$ 的开集到
+$\partial\Delta^{k+1}$ 的开嵌入 $j$，使 $\pi_p\phi_T\theta_q j=\mathrm{id}$。
+\item \textbf{边界公式}（\texttt{Formula}）：$\partial\,\mathrm{cell}(q)=\theta_{q*}[\partial\Delta^{k+1}]$。把基本圈分解到交点附近，
+每个交点处局部类是生成元，经 $j$ 后在 $H_k(\mathbb R^k,\mathbb R^k\setminus0)$ 中仍为生成元，故贡献 $\pm\mathrm{cell}(p)$。
+\end{enumerate}
+
+\section*{说明}
+符号 $\varepsilon$ 只证明取值 $\pm1$ 且使边界公式成立，没有与某个定向束约定对齐；本卡合同不要求该对齐。
+\end{document}
