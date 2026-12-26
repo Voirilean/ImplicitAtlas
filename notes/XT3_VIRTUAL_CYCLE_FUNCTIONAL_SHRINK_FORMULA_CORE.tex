@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{lemma}{Lemma}
+\begin{document}
+\section*{XT3\_VIRTUAL\_CYCLE\_FUNCTIONAL\_SHRINK\_FORMULA\_CORE}
+
+This is the main step of Pardon, \emph{An algebraic approach to virtual fundamental cycles}
+(arXiv:1309.2370), Lemma 5.2.2: shrinking the atlas does not change the virtual class formula.
+Let $A$ be a locally orientable implicit atlas with compatible chart identification $e$, let $A'$
+be a shrinking with compatible identification $e'$ whose frames agree with those of $e$.
+
+\begin{lemma}
+If $j$ identifies $H^0_{\mathrm{vir}}(-\,\mathrm{rel}\,\partial)$ of $A$ with
+$\mathfrak o_{X\,\mathrm{rel}\,\partial}$ and $c$ is the resulting comparison in degree $d$, then
+there are $j', c'$ with the same properties for $A'$ and
+$\mathrm{push}_{A'}(c'^{-1}v)=\mathrm{push}_{A}(c^{-1}v)$ for all $v$.
+\end{lemma}
+
+\begin{proof}
+\textbf{The morphism $\varphi$} (\texttt{ShrinkCore/Basic.lean}). The deformation spaces of $A'$
+include into those of $A$. The inclusions reflect the support conditions, commute with the finite
+group actions, with the structure maps $X_{I,J,A}\to X_{I',J',A}$ and with the obstruction
+coordinate. Hence they induce $\varphi:C^\bullet_{\mathrm{vir}}(-\,\mathrm{rel}\,\partial;A')\to
+C^\bullet_{\mathrm{vir}}(-\,\mathrm{rel}\,\partial;A)$ with $s_*^{A}\circ\varphi=s_*^{A'}$
+(\texttt{Shc.phi}, \texttt{Shc.push\_phi}).
+
+\textbf{The local formula} (\texttt{ShrinkCore/Point.lean}). Put $j'=j\circ H^0\varphi$. The
+diagonal slices are compatible with the inclusions, the local homology classes of the slice are
+pushed forward along the open embedding $g\times\mathrm{id}$, the exterior product is natural, and
+the frames of $e'$ are those of $e$ pushed along $g$. Since $(g\times\mathrm{id})_*$ is an
+isomorphism on local homology (excision), the local description of $j$ implies that of $j'$
+(\texttt{Shc.formula\_shrink}).
+
+\textbf{Bijectivity} (\texttt{Shc.formula\_unique}). Theorem 4.3.4 for $A'$ gives some $j_0$ with
+the local description which is an isomorphism. At an interior point of $X_I^{\mathrm{reg}}$ the
+slice is a quasi-isomorphism, so the vertex classes of slice classes exhaust $H^0_{\mathrm{vir}}$,
+and both $j'$ and $j_0$ are determined on them by the local description. At boundary points the
+target vanishes. Sections of the sheaf are detected on points, so $j'=j_0$.
+
+\textbf{Conclusion} (\texttt{ShrinkCore.lean}). The canonical comparison maps are natural in the
+complex, and $H^0$-comparison is injective by purity; hence $c'=c\circ H^d\varphi$. Together with
+$s_*^{A}\circ\varphi=s_*^{A'}$ this gives the equality of push classes.
+\end{proof}
+\end{document}
