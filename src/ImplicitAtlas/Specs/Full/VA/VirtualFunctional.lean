@@ -362,7 +362,13 @@ def fromVanishing (B : Set ↥A.boundary) (q : ℤ) :
   HA.coefficient (HA.CompactCech.moduleKArrow
     (HA.alphaToCompactMap (vanishingIncl Obd B))) q
 
-/-- **Lemma 5.2.4.** `δ^∨ [X]^vir = [∂X]^vir`. To be proved. -/
+/-- **Lemma 5.2.4.** `δ^∨ [X]^vir = [∂X]^vir`. To be proved.
+
+Sign convention of this library: the virtual chain differential is `∂` (`virtualBd` is
+regraded without a sign), the Čech total differential is `D = δ + (-1)^p d`, and the pair
+sequence satisfies `∂b = -ι a`.  With these, `v b' = (-1)^(d-1) w a`: the boundary complex
+`virtualBoundary` carries `-∂` while the relative virtual chains of the boundary atlas carry
+`+∂`, and the comparison between them is `(-1)^q`. -/
 def BoundaryClassStatement : Prop :=
   GA.LocallyOrientable A →
     ∀ (v : HA.compactCechH (orientationComplex O A.boundary) d →ₗ[R] R)
@@ -378,7 +384,7 @@ def BoundaryClassStatement : Prop :=
         PushCorresponds (GA.boundaryInclusion A) Obd.openModule (d - 1) a'
           (fromVanishing A R Obd _ (d - 1) a) →
         CechConnects R (orientationShortComplex A R O hb Obd e he eb heb) (d - 1) a' b →
-        HEq b b' → v b' = w a
+        HEq b b' → v b' = HA.shiftSign R (d - 1) * w a
 
 /-- **Lemma 5.2.5.** `(∂X → X)_* [∂X]^vir = 0`. To be proved. -/
 def BoundaryPushZeroStatement : Prop :=

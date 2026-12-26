@@ -577,9 +577,13 @@ def IsBoundaryArrow
 variable [CompactSpace ↥A.boundary] [CompactSpace ↥(GA.boundaryAtlas A hb).boundary]
 
 /-- **Lemma 5.2.4, lifted**: `δ [X]^vir = [∂X]^vir`.  On representatives, `s_*` of `∂X`,
-pulled back along any lift of the restriction of cochains, is minus `s_*` of `X` on the
-connecting cochains `v ↦ (0, v)` (the Čech connecting map is `-fiberConnecting`).
-To be proved. -/
+pulled back along any lift of the restriction of cochains, is `(-1)^d` times `s_*` of `X` on
+the connecting cochains `v ↦ (0, v)`.
+
+The sign comes from the conventions of this library (virtual chain differential `∂`, Čech
+total differential `D = δ + (-1)^p d`, pair sequence `∂b = -ι a`): for them
+`∫_X δf = (-1)^(d-1) ∫_{∂X} θ f`, the same factor as in `VA.BoundaryClassStatement`, and the
+Čech connecting map is `-fiberConnecting`.  To be proved. -/
 def LiftedBoundaryStatement : Prop :=
   (GA.boundaryAtlas A hb).boundary = ∅ ∧
   ∃ θ, IsBoundaryArrow A R O hb Obd e he eb heb θ ∧
@@ -592,7 +596,8 @@ def LiftedBoundaryStatement : Prop :=
         ∃ w : complex917 W.T.sub.B W.T.sub.frames ⟶ DR.placed (ModuleCat.of R R) (d - 1),
           (∀ v : (complex917 W.T.sub.B W.T.sub.frames).X (d - 1),
             DR.readForm w v =
-              -DR.readForm W.y ((0 : (complex917 W.S.B W.S.frames).X d), v)) ∧
+              HA.shiftSign R d •
+                DR.readForm W.y ((0 : (complex917 W.S.B W.S.frames).X d), v)) ∧
           DR.Homotopic (b ≫ Z.y) w
 
 end Boundary

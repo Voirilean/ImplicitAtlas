@@ -1,0 +1,39 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{The sign in Lemma 5.2.4 (FIX\_VA\_BOUNDARY\_SIGN)}
+
+\subsection*{Conventions of the library}
+The virtual chain differential is $\partial$ (the boundary complex
+\texttt{virtualBd} is regraded without a sign), the \v{C}ech total differential
+is $D=\delta+(-1)^p d$, and the pair sequence is given by cochains with
+$\partial b=-\iota a$.  The complex \texttt{virtualBoundary} is an objectwise
+shift of \texttt{virtualBd}, so it carries $-\partial$, while the relative
+virtual chains of the boundary atlas of $\partial X$ carry $+\partial$.  The
+comparison between the two is multiplication by $(-1)^q$ in degree $q$.
+
+\subsection*{Corrected statements}
+\begin{itemize}
+\item \texttt{VA.BoundaryClassStatement}: $v\,b' = (-1)^{d-1}\, w\,a$ (was
+  $v\,b'=w\,a$).
+\item \texttt{SA.LiftedBoundaryStatement}:
+  $\int w\,v = (-1)^{d}\int W.y\,(0,v)$ (was $-\int W.y\,(0,v)$), that is,
+  $\int_X\delta f=(-1)^{d-1}\int_{\partial X}\theta f$.
+\end{itemize}
+Only the sign of each conclusion changes; no hypothesis is added and no
+definition is modified.  Both statements are still to be proved.
+
+\subsection*{What supports the sign}
+For the \v{C}ech side, a centrally checked scratch file
+(\texttt{docs/shared/notes/XT3\_VIRTUAL\_CYCLE-refutation/BoundarySign.lean})
+shows: assuming the pair sequence statement, the connecting map read through the
+$+\partial$ identification of $\partial X$ is $(-1)^q$ times the chain
+inclusion.  With a bridge hypothesis identifying the boundary atlas with the
+$+\partial$ boundary complex, this yields $v\,b=(-1)^{d-1}w\,a$ for a
+connecting class $b$.  The bridge and the uniqueness of the connecting class are
+not proved there; they belong to the card for Lemma 5.2.4.  The same factor was
+obtained independently by hand for the lifted statement.
+
+The falsity of the old conclusions for even $d$ (with $2\neq0$ and $w\,a\neq0$)
+is a hand argument; no formal counterexample was built.
+\end{document}
