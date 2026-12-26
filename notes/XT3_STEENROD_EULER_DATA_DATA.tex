@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+
+\title{XT3\_STEENROD\_EULER\_DATA\_DATA：§5.3 Euler 类公式中各项数据的存在性}
+\date{}
+
+\begin{document}
+\maketitle
+
+对照 J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, §5.3（Definition 5.3.2、Proposition 5.3.4）。
+代码在 \texttt{Impl/Full/XP/Completion/SteenrodAndComparison/EulerData/Data/}。
+
+\section{陈述}
+
+\texttt{Data.proved : VirtualEulerDataStatement R s A}（底空间 $B$ 可度量化），与卡面目标一致。
+记 $X=s^{-1}(0)$，$p+r=n$。对每个稳定同构于 $o_E^\vee\otimes o_B$ 的 $X$ 上定向系统 $(\mathcal O,\theta)$：
+\begin{enumerate}
+\item 对每个含 $X$ 的开集 $U$，系数比较映射 $\psi:\operatorname{Hom}(o_E,o_B)|_U\to\iota_*\mathcal O$ 存在；
+  对任意 $\tau,\alpha$，上积 $\alpha\smile e(\tau)$ 存在。
+\item 开 \v{C}ech 上同调到紧 \v{C}ech 上同调的比较同构 $\Phi$ 存在。
+\item 邻域连续性：每个紧 \v{C}ech 类都是某个邻域 $U$ 上相对类的限制。
+\end{enumerate}
+
+\section{证明}
+
+\subsection{上积（\texttt{Cup.lean}）}
+良序化覆盖的指标集。对两个覆盖的公共加细，用前 $p$ 面与后 $q$ 面在递增指标组上定义上链，
+再按排序置换的符号做交错化。闭链条件是通常的 Alexander--Whitney 恒等式：
+$\delta(a\smile b)$ 中前 $p+1$ 项用 $\delta a=0$，后 $q+1$ 项用 $\delta b=0$，两个边界项相消。
+相对部分由开子模与公共加细处理，任意相对类是单覆盖类的有限和。
+
+\subsection{系数层局部常值（\texttt{Local.lean}）}
+两个线性同胚充分接近时，直线同伦 $M+t(L-M)$ 不把非零向量送到 $0$，故由相对同调的同伦不变性，
+二者在局部定向 $H_*(V,V\setminus 0)$ 上诱导同一映射。因此局部平凡化的转移映射在定向模上局部常值。
+推论：$\operatorname{Hom}(o_E,o_B)$ 的局部截面的零点集是开集；任一点处的任一纤维元素都能延拓为邻近的局部截面。
+
+\subsection{比较映射与邻域连续性（\texttt{Basic.lean}）}
+$\psi$ 在芽上由 $\theta^{-1}$ 给出；局部可表示性来自上一小节的局部常值性。
+
+连续性：设 $z$ 是有限覆盖 $V$ 上的 $p$ 闭链。
+\begin{enumerate}
+\item 把覆盖收缩为闭包仍在原覆盖内的 $v_i$；对 $X$ 的每点取紧邻域，选有限个覆盖 $X$。
+\item 把 $z$ 在每个非空交上的值沿 $\psi$ 延拓为 $B$ 中邻域上的局部截面。
+\item 需要的相容条件（截面相等、上边缘为零）都是「某个局部常值族为零」，因而是开条件。
+\item \textbf{增厚引理} \texttt{exists\_shrink}：可度量空间中，有限个紧集 $C_j$，若对每个约束
+  $\tau$ 有 $\bigcap_{j\in S_\tau}C_j\subseteq N_\tau$（$N_\tau$ 开），则可取开集 $G_j\supseteq C_j$ 使
+  $\bigcap_{j\in S_\tau}G_j\subseteq N_\tau$ 仍成立。用反证法与紧性证明。
+\item 在 $U=\bigcup_j G_j$ 上得到相对闭链 $\alpha$；它到 $X$ 的限制与 $z$ 在加细覆盖上的上链逐点相同
+  （由茎的单射性），故两个开 \v{C}ech 类相等。
+\end{enumerate}
+开 \v{C}ech 上同调的每个类都有有限覆盖上的代表，再经 $\Phi$ 传到紧 \v{C}ech 上同调。
+
+\end{document}
