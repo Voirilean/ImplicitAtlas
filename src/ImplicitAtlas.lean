@@ -497,6 +497,7 @@ import ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.LocalFlow
 import ImplicitAtlas.Impl.Full.MC.GradientFlowExistence.Proof
 import ImplicitAtlas.Impl.Full.MC.MorseFunctionExistence.Proof
 import ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.CellAlgebra
+import ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.Computation
 import ImplicitAtlas.Impl.Full.MC.MorseHomologyTheorem.RigidFinite.Proof
 import ImplicitAtlas.Impl.Full.MC.MorseSingularComparison.Model
 import ImplicitAtlas.Impl.Full.MC.MorseSmale.Basic

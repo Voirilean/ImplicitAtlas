@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\title{Morse--singular comparison: the algebraic part}
+\date{}
+\begin{document}
+\maketitle
+
+Let $(C_\bullet,\partial)$ be the integral descending Morse complex of rigid trajectory data
+$D$ whose indices lie in $[0,N]$, $N=\dim X$, satisfying the cancellation statement, and assume
+$H_n(C)\cong H_n(X;\mathbb Z)$ for all $n$. The declaration
+\texttt{Computation.proved} deduces the whole conclusion of
+Pardon, Theorem 10.7.1 (last step) and (10.7.5).
+
+\begin{lemma}[lifting]
+If every $C_n$ is finitely generated free and $D_\bullet$ is any chain complex, every family
+$\alpha_n:H_n(C)\to H_n(D)$ is induced by a chain map (\texttt{chainMap},
+\texttt{chainMap\_homology}).
+\end{lemma}
+\begin{proof}
+Cycles $Z_n$ and boundaries $B_n$ of $C$ are free. Lift $\alpha_n$ to $\psi_n:Z_n\to Z_n(D)$
+and choose $s_n:B_n\to C_{n+1}$ with $\partial s_n=\mathrm{id}$, and $\tau_n:B_n\to D_{n+1}$
+with $\partial\tau_n=\psi_n|_{B_n}$, which exists because $\alpha_n[b]=0$. Then
+$\varphi_{n+1}(x)=\psi_{n+1}(x-s_n\partial x)+\tau_n(\partial x)$ is a chain map inducing
+$\alpha$.
+\end{proof}
+
+\paragraph{Duality.} $H^k(\mathrm{Hom}(C,\mathbb Q))\cong
+\mathrm{Hom}_{\mathbb Q}(\mathbb Q\otimes H_k(C),\mathbb Q)$ by evaluation; surjectivity uses
+the retraction $C_k\to Z_k$, and the kernel is computed with the injectivity of $\mathbb Q$
+over $\mathbb Z$ (\texttt{duality}).
+
+\paragraph{Betti conditions.} $H_k(X;\mathbb Q)\cong\mathbb Q\otimes H_k(X;\mathbb Z)$
+(the already proved rationalisation), which is finite dimensional and vanishes for $k>N$.
+
+\paragraph{Novikov coefficients.} The Novikov ring $\Lambda$ is a $\mathbb Q$-algebra and the
+differential of $\Lambda^P$ is given by a rational matrix $d$. Choose $S_0$ with $dS_0d=d$,
+keep the entries of $S_0$ lowering the index by one, and let $E=1-dS-Sd$. Representatives of a
+basis of $QH^k$ give a matrix $I$, the classes of $E$ a matrix $R$, with
+$dI=0$, $Rd=0$, $RI=1$ and, for suitable rational matrices $T,U$,
+$1=IR+dT+Ud$. These identities persist over $\Lambda$, so
+$H(\Lambda^P,d)\cong\Lambda^{\sum_k b_k}$ by $R$ and $I$, and both maps respect the grading:
+a class has degree $m$ if and only if its $k$-th components lie in $\Lambda_{m-k}$
+(\texttt{novikov}). Combined with
+$\Lambda\otimes_{\mathbb Z}A\cong\Lambda^{b}$ for an abelian group $A$ with
+$\dim_{\mathbb Q}\mathbb Q\otimes A=b$ (\texttt{scal}, \texttt{mem\_tensorDegree\_iff}),
+applied to $A=QH^k$ and $A=H_k(X;\mathbb Z)$, this gives the base change statements and the
+rank formula.
+
+\end{document}
