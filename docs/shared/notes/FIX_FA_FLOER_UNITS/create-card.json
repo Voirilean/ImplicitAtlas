@@ -1,0 +1,15 @@
+{
+  "code": "FIX_FA_FLOER_UNITS",
+  "title": "修复 FloerTheory 与解消两卡缺覆盖群阶可逆前提（Pardon Convention 7.0.1）",
+  "kind": "MAINTENANCE",
+  "priority": 2100,
+  "description": "FloerTheory、XT3_FLOER_RESOLUTION、XT3_FLOER_KAN 对任意交换环 R 量化，但缺论文 Convention 7.0.1 的前提（覆盖群阶在 R 中可逆），三者为假（反例见 docs/shared/notes/XT3_FLOER_RESOLUTION-refutation/UnitsCounterexample.lean）。在三处陈述中加 (∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R)，写法与 EQ.CircleLocalizationStatement 相同；FlowDescent/Basic.lean 的 6 条投影相应加参数。补丁已过类型检查。",
+  "dependsOn": [],
+  "ownedPaths": [
+    "src/ImplicitAtlas/Specs/Full/FA/FlowDescent.lean",
+    "src/ImplicitAtlas/Impl/Full/FA/FlowDescent/Basic.lean",
+    "src/Targets/XT3_FLOER_RESOLUTION.lean",
+    "src/Targets/XT3_FLOER_KAN.lean"
+  ],
+  "targetCode": null
+}
