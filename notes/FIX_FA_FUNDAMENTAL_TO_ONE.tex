@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+
+\section*{FIX\_FA\_FUNDAMENTAL\_TO\_ONE}
+
+Reference: J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, \S7.3 (Definition 7.3.3 and the remark after it) and \S7.5
+(Definition 7.5.3 (v)--(vi), Proposition 7.5.5).
+
+\subsection*{The defect}
+
+The field \texttt{ResolutionFundamentalData.fundamental\_to\_one} asked, for \emph{every}
+triple $(\sigma,p,q)$, that every $w\in Q_0$ with $\pi w=[E]$ satisfies $[[E]](w)=1$.
+Two hypotheses were missing.
+\begin{itemize}
+\item \emph{Support.} $C_\bullet(E;B)^+$ is supported inside $\operatorname{supp}X$.  Outside the
+support it vanishes, so $[E]=0$, $w=0$ is a lift and $[[E]](0)=0\neq1$.  With all flow spaces
+empty no resolution data over an edge of the point exists, which refutes the statement of
+card XT3\_FLOER\_RESOLUTION.
+\item \emph{Closedness.} $[E]$ is a homology class and $[[E]]$ is a chain map
+$Q=QC_\bullet(E;B)^+\to R$.  The projection $\pi\colon Q\to C_\bullet(E;B)^+$ is a surjective
+quasi-isomorphism with non-zero kernel in degree $0$ in general, and $[[E]]$ is only determined
+on cycles.
+\end{itemize}
+The corrected field requires $(\sigma,p,q)\in\operatorname{supp}f^*X$ and $dw=0$.  No other field
+changes.
+
+\subsection*{Regression lemmas}
+
+All are proved in
+\texttt{ImplicitAtlas/Impl/Full/FA/FundamentalToOneRegression/Main.lean}.
+
+\begin{lemma}[\texttt{exists\_closed\_lift}]
+There is $w\in Q_0$ with $dw=0$ and $\pi w=[E]$.
+\end{lemma}
+\begin{proof}
+$[E]$ is closed and $H_0(\pi)$ is surjective, so $[E]=\pi y+dx'$ with $dy=0$.  Choose $b$ with
+$\pi b=x'$ (surjectivity of $\pi$) and put $w=y+db$.
+\end{proof}
+Hence on the support the condition does constrain $[[E]]$.
+
+\begin{lemma}[\texttt{fundamentalMap\_eq\_of\_closed\_lifts}]
+Two closed $w,w'\in Q_0$ with $\pi w=\pi w'$ have $[[E]](w)=[[E]](w')$.
+\end{lemma}
+\begin{proof}
+$H_0(\pi)$ is injective, so $w-w'=dy$.  Then $[[E]](w-w')=d\,[[E]](y)=0$ since $R$ is
+concentrated in degree $0$.
+\end{proof}
+
+\begin{lemma}[\texttt{nonempty\_resolutionData}]
+For the point, one generator and empty flow spaces there is a complete
+\texttt{ResolutionFundamentalData} of dimension $n=1$.
+\end{lemma}
+\begin{proof}
+Every strata poset is empty and no triple is in the support, so all data indexed by strata or by
+the support is vacuous, and all augmented complexes vanish.  The F-modules
+$C^\bullet_{\mathrm{vir}}$, $C_\bullet(E;B)^+$ and its replacement are zero.  The constant
+F-module takes the value the tensor unit ($R$ in degree $0$), with products the unitor and faces
+the identity; $[[E]]=0$.  All other fields of the structure are therefore satisfiable in the
+degenerate case.
+\end{proof}
+
+\end{document}

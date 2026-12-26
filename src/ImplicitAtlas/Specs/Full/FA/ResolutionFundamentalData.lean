@@ -140,10 +140,16 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
           (topVectorCycle t h).val
   /-- (vi) The map of `F`-modules `[[E]] : QC_•(E;B)⁺_R → R`. -/
   fundamentalMap : FModule.Hom replacement.Q const
-  /-- (vi) `[[E]]` sends the fundamental class to `1`: every lift `w ∈ Q_0` of the fundamental
-  cycle is sent to `1`. -/
+  /-- (vi) `[[E]]` sends the fundamental class to `1`: on the support of `f*X`, every closed lift
+  `w ∈ Q_0` of the fundamental cycle is sent to `1`.
+  The support hypothesis is needed because `C_•(E;B)⁺` is supported inside `supp X`
+  (Def 7.3.3 and the remark after it), so `[[E]]` cannot send anything to `1` outside it.
+  The hypothesis `dw = 0` is needed because `[E]` is a homology class: `π` is surjective but has a
+  nonzero kernel in degree `0`, on which `[[E]]` is not determined. -/
   fundamental_to_one : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (_ : pullbackDiagram.toFlowCategoryDiagram.X.Supp t)
     (w : ↥((replacement.Q.obj t).X 0)),
+    ((replacement.Q.obj t).d 0 1).hom w = 0 →
     ((replacement.π.app t).f 0).hom w = fundamentalCycle t →
       ((fundamentalMap.app t).f 0).hom w = (constIso t) 1
   /-- (vi) `[[E]]` is `H`-invariant (`R` carries the trivial action). -/

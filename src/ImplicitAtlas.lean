@@ -294,6 +294,7 @@ import ImplicitAtlas.Impl.Full.FA.FlowFactors.Basic
 import ImplicitAtlas.Impl.Full.FA.FlowFactorsConcat.Witness
 import ImplicitAtlas.Impl.Full.FA.FlowFactorsFaceLift.Order
 import ImplicitAtlas.Impl.Full.FA.FlowIndex.Basic
+import ImplicitAtlas.Impl.Full.FA.FundamentalToOneRegression.Main
 import ImplicitAtlas.Impl.Full.FA.InnerFaceSlot
 import ImplicitAtlas.Impl.Full.FA.NovikovNerve.Convolution
 import ImplicitAtlas.Impl.Full.FA.NovikovNerve.Graded
