@@ -1,6 +1,6 @@
 # FIX_FA_FLOER_UNITS 审计（dq-worker-9）
 
-记号：【现成】有库引理；【构造】本卡要写，未发现缺前提；【未核】我没有核实。
+记号：【现成】有库引理；【构造】纸面判断不缺前提，Lean 没写，写的时候仍可能出问题；【未核】我没有核实。
 hR := ∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R
 
 ## ResolutionAtlasData (i)-(ii)
@@ -22,7 +22,7 @@ hR := ∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R
 | augData.restrValid / faceValid | `restrictionValid_of_isSubatlas`；覆盖来自低层槽与 face 识别 | 现成+构造 |
 | augData.restrCycle / faceCycle | 固定 [E_α] 的积，需 hR（Γ 平均）；无现成存在性引理 | 构造 |
 | augData.faceSign / obsFaceSign | 符号选取 | 未核 |
-| augCoh, augObsCoh, augPushCoh, faceData, prodData, virtualPinned | §7.3 的相容律；Spec 自注"未证"，库里无存在性引理 | 未核（符号） |
+| augCoh, augObsCoh, augPushCoh, faceData, prodData, virtualPinned | §7.3 的相容律。AugmentedFlow.lean 明写 "They are not proved here"；存在性打包在 `SStarFModuleStatement`（同文件 184 行，经 data₀.units 带 hR），库里没有证它的定理 | 未核（符号与 EZ 相容） |
 | obsLabel, _spec, _act | restr/face/prod/chartAct 保 labelAt，对分解归纳 | 构造 |
 | cycle, cycle_invariant | hR；按 label 固定一个 | 构造 |
 | relFModule, relIso, relSupp | augRel 平移；t 不在支集时层集为空 | 构造 |
