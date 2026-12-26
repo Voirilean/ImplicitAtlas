@@ -821,6 +821,8 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkAssem
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkCore
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkCore.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkCore.Point
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFormula
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFormula.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames.Normal

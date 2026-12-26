@@ -1161,6 +1161,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_CONE_PAIR_CONNECT"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_CONE_PAIR_SQUARES"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_FUNCTIONAL_IDENT"] },
+    { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_FUNCTIONAL_SHRINK_FORMULA"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_FUNCTIONAL_SHRINK_FORMULA_ASSEMBLY"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_FUNCTIONAL_SHRINK_FORMULA_CORE"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_FUNCTIONAL_SHRINK_FRAMES"] },
