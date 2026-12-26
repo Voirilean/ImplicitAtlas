@@ -1141,6 +1141,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_SECTION_COMPARISON_MODEL_COFINAL"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_SECTION_COMPARISON_MODEL_FRAME"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_SMOOTH_EULER_HOMOTOPY"] },
+    { module := voirileanMkName ["Targets", "XT3_STEENROD_SMOOTH_EULER_INDEP"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_SMOOTH_EULER_THOM_LOCAL_CLASS"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_SMOOTH_EULER_THOM_SHEAF_LIMIT"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_SMOOTH_EULER_THOM_SHEAF_REFINE"] },
