@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem*}{定理}
+\begin{document}
+\section*{定向识别的更换（Pardon, arXiv:1309.2370, \S 5.1）}
+
+\begin{theorem*}
+设 $A$ 是局部可定向的隐式图册，$(\mathfrak o,e)$ 与 $(\mathfrak o',e')$ 是两组相容的定向数据。
+则存在层态射 $\varphi\colon\mathfrak o\to\mathfrak o'$，它在每个开集上都是双射并把 $e$ 送到 $e'$；
+若 $v,v'$ 分别是由这两组数据给出的虚基本类泛函，则 $v'\circ\varphi_* = v$。
+\end{theorem*}
+Lean：\texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.identificationChange}。
+
+\paragraph{层同构。}
+取定义 4.1.3 的唯一性给出的同构
+（\texttt{GA.orientation\_unique\_proof}）。开集上的双射性来自自然同构，
+框架相容性是其定义性质。
+
+\paragraph{对应关系。}
+取一个覆盖子图册 $B=A|_S$。$v$ 与 $v'$ 都可用 $B$ 上的公式写成
+$a\mapsto\tau(\mathrm{push}(c^{-1}a))$，其中 $j$ 是相对定向识别，$c$ 是比较方块给出的线性同构，
+$\tau$ 是障碍迹。$\varphi$ 在边界消失截面上诱导 $\Phi$
+（\texttt{mapVanishing}），复合 $\Phi\circ j$ 仍是 $(\mathfrak o',e'|_S)$ 的相对定向识别；
+由该识别及其比较同构的唯一性（\texttt{UniversalFunctional.atlas\_identification}）得
+$j'=\Phi\circ j$、$c'=\Phi_*\circ c$。迹由性质 $[E]\mapsto 1$ 唯一确定
+（\texttt{trace\_unique}），故 $\tau'=\tau$。代入即得 $v'(\Phi_* a)=v(a)$。
+
+\paragraph{范围。}
+只证明两组定向数据之间的对应；虚基本类的存在性以及在子图册、缩小下的不变性不在本卡内。
+\end{document}
