@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{theorem}{Theorem}
+\title{XT3\_ABSOLUTE\_RELATIVE\_PURITY: purity of the partial virtual cochains}
+\date{}
+\begin{document}
+\maketitle
+
+Reference: Pardon, arXiv:1309.2370v6, Lemma 4.3.1 (the sheaf assertions for
+$C^\bullet_{\rm vir}(X\ {\rm rel}\ \partial)_{I,J}$ and $C^\bullet_{\rm vir}(X)_{I,J}$).
+
+\begin{theorem}
+If the orders of the groups $\Gamma_\alpha$ are units in $R$ and $I\subseteq J$, both complexes
+of $K$-presheaves on $X$ are pure homotopy $K$-sheaves.
+\end{theorem}
+The target also assumes local orientability; the argument below does not use it.
+
+\paragraph{Notation.} $W=X_{I,J,\mathcal A}$, $m=d+\dim E_{\mathcal A}$,
+$Z_K=\{e=0,\ x\in\psi_{\emptyset J}^{-1}(K)\}\subseteq W$, $N=(\partial X)_{I,J,\mathcal A}$
+(atlas boundary part) or $N=\emptyset$, and $w_N$ the map of $K$-presheaves
+\[
+C_{m-\bullet}(N,N\setminus Z_K)\to C_{m-\bullet}(W,W\setminus Z_K).
+\]
+
+\section*{Step 0: removing the twist}
+The obstruction line $\mathfrak o_{E_{\mathcal A}}$ is free of rank one over $R$
+(\texttt{obsLine\_free}). Choosing a generator, the inclusion of the invariant chains and the
+average over $\Gamma_{\mathcal A}$ make the twisted fixed complex a natural retract of the
+untwisted chains (\texttt{fixedIncl}, \texttt{fixedAvg}, \texttt{fixedIncl\_avg}).
+Retracts of $K$-complexes preserve purity, and retractions are compatible with cones
+(\texttt{KRetract.pureK}, \texttt{KRetract.cone}). Hence it suffices that
+$C_{m-\bullet}(W,W\setminus Z_K)$ and ${\rm cone}(w_N)$ are pure.
+
+\section*{Step 1: descent and lower vanishing}
+$K\mapsto Z_K$ sends $\emptyset$ to $\emptyset$, preserves finite unions, finite intersections
+(the footprint maps are functions and $X\cong X_\emptyset$) and filtered intersections of
+compact neighbourhoods, and each $Z_K$ is closed. So both terms are homotopy $K$-sheaves
+(\texttt{supportPair\_homK}), and so is the cone (\texttt{descent\_proved}).
+$W$ and $N$ are locally charted by convex subsets of $\mathbb R^n$ (Lemma 4.3.1, manifold part,
+with $n=m+|I|$; if $n=0$ then $W$ is discrete and $N=\emptyset$), which gives lower vanishing.
+
+\section*{Step 2: stalks}
+Fix $x\in X$, put $Z=Z_{\{x\}}$, $B=\bigcup_{\alpha\in I}\{t_\alpha=0\}$. We show that
+${\rm cone}\big(C_{m-\bullet}(N,N\setminus Z)\to C_{m-\bullet}(W,W\setminus Z)\big)$ has no
+cohomology in degrees $\ne 0$ (\texttt{stalk\_ex}).
+
+\begin{lemma}[triple sequence]
+There is a short exact sequence of arrows with outer terms the arrows for the pairs
+$(W\setminus(Z\cap B),\,W\setminus Z)$ and $(W,\,W\setminus (Z\cap B))$, and similarly on $N$.
+So it suffices to treat both outer arrows.
+\end{lemma}
+
+\paragraph{The faces.} $Z\cap B$ is closed and lies in $\partial W=N_{\rm atlas}\cup B$.
+It does not meet the interior of $N$: through any point of $N\cap\{t_\alpha=0\}$ one can move
+inside the face $\{t_\alpha=0\}$ off the atlas boundary (\texttt{exists\_off\_bd}; this uses the
+boundary normal form of the local projections). So $Z\cap B$ misses
+$\mathrm{int}\,W\cup \mathrm{int}\,N$ and the relative duality convention (A.6) shows that the
+cone is acyclic in \emph{all} degrees (\texttt{faces\_ex}).
+
+\paragraph{Away from the faces.} Excision replaces
+$(W\setminus(Z\cap B),W\setminus Z)$ by $(W\setminus B,(W\setminus B)\setminus Z)$.
+On $W\setminus B$ all $t_\alpha>0$ ($\alpha\in I$), and
+\[
+t_\alpha(u)=(1-u)t_\alpha+u,\qquad e_\alpha(u)=\frac{t_\alpha}{t_\alpha(u)}e_\alpha
+\]
+deforms $W\setminus B$ onto the slice $W_1=\{t_\alpha=1,\ \alpha\in I\}$ preserving $x$, $N$
+and $Z$. So the arrow is quasi-isomorphic to the one on $W_1$ (\texttt{open\_ex}).
+
+\paragraph{The slice.} A local projection $X_J\cong \mathbb R^{k}\times E_{J\setminus I}$ (or with
+a half line) gives charts $W_1\cong (\text{half space of dimension } m)$, whose boundary is
+$N$ in the atlas case, so $N$ is tame (\texttt{exists\_slice\_manifold}). $Z\cap W_1$ is finite,
+because the fibre of $\psi_{\emptyset J}$ is an orbit of $\Gamma_J$. For $m\ge1$ the relief
+complex of the Appendix, evaluated on a finite set, has cohomology only in degree $0$
+(\texttt{ex\_cone\_of\_finite}). For $m=0$ the slice is discrete and $N=\emptyset$, and the
+claim is the vanishing of relative singular homology of discrete spaces in positive degrees
+(\texttt{discrete\_exact}). For $m<0$ the space $W$ is empty.
+
+\section*{Conclusion}
+The cone of $w_N$ is pure by Steps 1 and 2; taking $N=\emptyset$ gives the stalks of
+$C_{m-\bullet}(W,W\setminus Z_K)$. Step 0 then yields the theorem
+(\texttt{ImplicitAtlas.Impl.Full.VA.PartialPurity.proved}).
+\end{document}
