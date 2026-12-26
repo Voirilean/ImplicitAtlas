@@ -709,6 +709,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass.Acyclic
 import ImplicitAtlas.Impl.Full.XP.GeneralComparison.Basic
 import ImplicitAtlas.Impl.Full.XP.PerturbationBridge.Basic
+import ImplicitAtlas.Impl.Full.XP.PerturbationBridge.LiftNormRegression
 import ImplicitAtlas.Impl.Full.XP.ProjectStatement.CrossReadout
 import ImplicitAtlas.Impl.Full.XP.ProjectStatement.Projections
 import ImplicitAtlas.Impl.Full.XP.TerminalAlgebra.CechPurity.AlphaComparison.Proof

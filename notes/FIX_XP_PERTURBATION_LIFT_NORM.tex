@@ -1,0 +1,95 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\title{FIX\_XP\_PERTURBATION\_LIFT\_NORM --- normalising the model comparison in
+\texttt{SectionLiftAt}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{The defect}
+
+\texttt{XP.SectionLiftAt} asks for some \texttt{SA.SectionModelComparison}
+$C$, whose fields only require $\kappa_k : H_{-k}(\text{local model}) \to H^{St}_k(s^{-1}(0))$
+to be an isomorphism commuting with the relative maps through \emph{some}
+$\kappa^{rel}$.  Multiplying $\kappa$ and $\kappa^{rel}$ by $2$ preserves every field,
+so $z$ is a section lift if and only if $2z$ is one.  On the point model this contradicts
+the normalised polyhedral comparison (5.0.2) together with the uniqueness in
+\texttt{SA.SectionAgreement}
+(\texttt{docs/shared/notes/XT3\_PERTURBATIONS-refutation/}).
+
+\section{The normalisation}
+
+\texttt{XP.IsNormalisedComparison oB oE s A $\theta$ C} is added as one more conjunct of
+\texttt{SectionLiftAt}.  It asks for the following data.
+\begin{enumerate}
+\item \textbf{Oriented generator} (Prop.~5.3.4).  A germ $t(x)$ of the compact sections of the
+orientation sheaf whose value $u$ at $x$ satisfies
+$\theta_x(u)(\varepsilon_x) = \eta_x$, where $\varepsilon_x$ and $\eta_x$ are the local
+orientation classes of $E_x$ (given by \texttt{oE}) and of $T_xB$ (given by \texttt{oB}),
+read in the same trivialisations as in \texttt{SA.KernelSignIdentification}.
+\item \textbf{Constant model map} (A.9.11).  Let $\mathcal B = W.S.B$ be the adapted
+partition of the resolution.  A refinement of its base is \emph{fine for $t$} if on the closure
+of every piece the coordinates
+$m \mapsto \langle m, t(x)\rangle = \texttt{germPair}(m)(t(x))$ do not depend on $x$.  On the fine
+refinements one asks for a map $e$ of inverse systems from the local nerve system to the
+constant nerve system with
+\[ e(\sigma, m) = \langle m, t\rangle\,\sigma . \]
+This is the constant coefficient comparison $(S,r)\mapsto r\cdot S$ of
+\texttt{SA.ConstantModelStatement}, after trivialising the coefficients by $t$.
+\item \textbf{Cofinality} (A.9.7).  The restriction
+$H_{-k}(\varprojlim N(\mathrm{Pieces})) \to H_{-k}(\varprojlim N(\text{fine}))$ is injective.
+\item \textbf{Compatibility} (A.9.6).
+$\mathrm{res}\circ\kappa_k = H_{-k}(\varprojlim e \circ \mathrm{res}_{\mathcal B})$.
+\end{enumerate}
+By (3), condition (4) determines $\kappa$.
+
+\paragraph{Why not \texttt{ChangeTrivialization} to \texttt{constantAdaptation}.}
+The zigzag $\mathcal B \leftarrow \text{common refinements} \to$ constant adaptation needs a
+levelwise map on \emph{every} common refinement.  The constant base partition is indiscrete, so
+these are all refinements of $\mathcal B.\mathrm{base}$, including coarse ones on which the
+coordinates of $t$ take different values on one piece (pieces need not be connected), and there
+is no such map.  Restricting to the refinements fine for $t$, which are upward closed, is the
+same cofinal zigzag with the index category where the levelwise map exists.
+
+\paragraph{Non-circularity.}  The condition mentions only $\theta$, \texttt{oB}, \texttt{oE},
+the data of $W.S$ and the nerve systems.  It does not use \texttt{SectionAgreement},
+\texttt{VFC.realizes}, neighbourhood classes or the class $z$.
+
+\paragraph{Satisfiability.}  On every compactum the data exist whenever the orientation
+germ is locally constant (coherent orientations) and A.9.7 holds: the level sets of the
+coordinates give fine refinements, $e$ is the displayed formula, and
+$\kappa = \mathrm{res}^{-1}\circ H(\varprojlim e\circ\mathrm{res}_{\mathcal B})$.  This general
+argument is mathematics for the proof card of \texttt{comparePerturbations}; only the point model
+below is formalised.
+
+\section{Regression tests}
+
+All in \texttt{Impl/Full/XP/PerturbationBridge/LiftNormRegression.lean}.
+\begin{itemize}
+\item \texttt{normalised\_kappa\_unique}: two normalised comparisons for the same data have the
+same $\kappa$.
+\item \texttt{two\_smul\_not\_normalised}: if $C$ is normalised and some $\kappa_k\neq0$, then
+\texttt{scaleComparison 2 C} is not normalised.  This is the step used by the refutation
+(\texttt{isSectionLift\_two\_smul}).
+\item \texttt{point\_two\_smul\_not\_normalised} and \texttt{refutation\_model\_two\_smul}: when
+$s^{-1}(0)$ is a point, in particular for $B=\mathbb R^0$, $r=0$, $s=0$, scaling a normalised
+comparison by $2$ is excluded without further hypotheses, since $H_0$ of the point is non-zero.
+\item \texttt{point\_exists\_normalised} and \texttt{refutation\_model\_exists}: on the point
+model every \texttt{SectionModelComparison} becomes normalised after multiplication by a suitable
+non-zero rational number.  Hence the new condition is not empty: it selects a scale.
+\end{itemize}
+For the point the partitions are pairwise comparable and both nerve systems are concentrated in
+degree $0$, so the derived limit is the cochain complex of the index set with a cone homotopy:
+cohomology vanishes outside degree $0$ and is at most one-dimensional there.
+
+The existence of a \texttt{VirtualResolution} and of a \texttt{SectionModelComparison} are
+claims of other cards and are hypotheses of the tests.
+
+\section{Unchanged files}
+
+\texttt{Targets/XP02.lean} and \texttt{Impl/Full/XP/PerturbationBridge/Basic.lean} compile
+unchanged; neither unfolds \texttt{SectionLiftAt}.
+\end{document}
