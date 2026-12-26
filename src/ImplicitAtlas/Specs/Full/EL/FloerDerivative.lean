@@ -184,8 +184,8 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 /-- In target coordinates an affine vector field has arbitrary value and
 first derivative at the chosen point. Pull it back into the source frame
 of the EL04 chart *before* differentiating, to include the frame derivative.
-Evaluate the result on the image of the first coordinate vector, as in
-`FloerEL04Dictionary.TgtCorr`. -/
+Evaluate the result on `∂₀` of the cylinder, as in `FloerEL04Dictionary.TgtCorr`; the factor
+between `∂₀` of the cylinder and `∂₀` of the chart is absorbed by the target frame `T`. -/
 def FloerLocalCoefficients (C : FloerConnectionData F) (U : Set PlaneCoord)
     (lift : PlaneCoord → PlaneCoord)
     (dlift : PlaneCoord → (PlaneCoord →L[ℝ] PlaneCoord))
@@ -197,7 +197,7 @@ def FloerLocalCoefficients (C : FloerConnectionData F) (U : Set PlaneCoord)
         (v + A (floerTS (dlift z (b - z)))))
       F.toCoords P.base (F.liftMap (lift z)) (T z (L.applySmooth test z)) =
         floerPrincipalValue C .trajectory P.base y v (fderiv ℝ (F.localMap P.base) y) A
-          (floerTS (dlift z (planeDir 0)))
+          (floerTS (planeDir 0))
 
 /-- Smooth presentations only. The axes of the two ends use the same
 signed s-coordinate as the dictionary, so the lift on each end is id.

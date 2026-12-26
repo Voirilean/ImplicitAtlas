@@ -1,0 +1,110 @@
+\section*{FIX\_EL\_FLOER\_TGT\_COLLAR: the core $(0,1)$ expressions are read on $\partial_0$ of the cylinder}
+
+References: Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition B.4.3 (p.~143), \S B.5, Definition C.4.1
+and the paragraph on the weighted target spaces (p.~174), (C.5.2)--(C.5.5).
+
+\subsection*{1. Defect}
+The core data of \texttt{FloerEL04Dictionary} (\texttt{TgtCorr}, \texttt{tgt\_compat}) and the test
+of \texttt{FloerLocalCoefficients} read a $(0,1)$-form on \texttt{liftDeriv a y (planeDir 0)}, the
+image of $\partial_0$ of the chart; the ends and \texttt{collar\_tgt} read it on $\partial_0$ of the
+cylinder.  On a collar \texttt{liftDeriv} is the inverse of the derivative of the period one change
+of coordinates, so the two vectors differ on an open set.  Hence, for a target of positive
+dimension, the hypotheses of \texttt{FloerDerivativeWeakBridge} were contradictory, and
+\texttt{FloerEL04Bridge} failed on every smooth presentation with a realization and models.
+Refutation: \texttt{docs/shared/notes/XT3\_FREDHOLM\_ANALYSIS-liftderiv-refutation/}.
+
+\subsection*{2. Change}
+In the three places the vector is now \texttt{planeDir 0}, $\partial_0=\partial_t$ of the cylinder:
+\[
+  \eta^{\mathrm{core}}_a(y)=\mathrm{tgtFrame}_a(y)^{-1}\,\zeta(\mathrm{lift}_a\,y)(\partial_t),\qquad
+  \eta^{\mathrm{end}}_b(y)=\mathrm{endTgtFrame}_b(y)^{-1}\,\zeta(y)(\partial_t).
+\]
+The test section and its use of \texttt{dlift} are unchanged, as are \texttt{collar\_tgt} and the
+ends.  Since $\zeta$ is anti-linear it is determined by its value on the global vector field
+$\partial_t$ of the cylinder, so this trivializes $\Lambda^{0,1}$ by one coframe on the whole
+cylinder (a constant multiple of $ds-i\,dt$).  Pardon trivializes $T\tilde C$ by $\partial_s$ over
+the ends and necks (B.4.3) and by $(\partial_t,\partial_s)$ on p.~174; by anti-linearity the value
+on $\partial_t$ and on $\partial_s$ differ by $J$, which the frames carry.  Away from the ends
+Pardon fixes no frame: the choice made here is absorbed by \texttt{tgtFrame}.  No statement is
+weakened.
+
+\subsection*{3. Regression (Lean)}
+\texttt{FloerEL04Dictionary.collar\_tgtCorr}: for a periodic form and $y$ in the collar of an end,
+\[
+  \mathrm{tgtFrame}_a(\chi y)^{-1}\zeta(\mathrm{lift}_a(\chi y))(\partial_t)
+  =\mathrm{endData.tgtFrame}(y)\,\bigl(\mathrm{endTgtFrame}_b(y)^{-1}\zeta(y)(\partial_t)\bigr),
+\]
+where $\chi$ is the change of coordinates of the end and $a$ its chart.  This is the collar
+condition of \texttt{tgtSections}.  It uses only \texttt{collar\_lift} and \texttt{collar\_tgt}.
+
+\subsection*{4. The hypotheses can be satisfied together (checked by hand, no Lean construction)}
+Write $(y_0,y_1)=(t,s)$, identify $\mathbb C\cong\mathbb R^2$, and for $c\in\mathbb C$ put
+$c_J=\mathrm{Re}\,c+\mathrm{Im}\,c\,J$.
+
+\emph{Floer data.} Target $T^2$ with the flat structure, $\mathrm{pt}=0$,
+$H=\frac{\lambda}{4\pi^2}(2-\cos 2\pi x-\cos 2\pi y)$ with $0<\lambda<1$, so
+$S=DX_H(\mathrm{pt})=\pm\lambda J$; $p=q$ the constant orbit (non-degenerate), constant path,
+$k=6$, $0<\delta<\lambda$, $u\equiv\mathrm{pt}$.  The flat connection vanishes, so the corrected
+symbols and the torsion vanish.
+
+\emph{The model $D$.} $S^2$ with the charts $z$ and $w=1/z$, targets $\{|\cdot|<2\}$, cores
+$\{|\cdot|<3/2\}$, overlap $\{1/2<|z|<2\}$.  Ends with $N\ge1$, collar width $h>0$: the negative end
+in the chart $z$, strip $\{y_1<-N\}$, $\chi y=\exp 2\pi(y_1+iy_0)$, excised disc
+$\{|z|\le e^{-2\pi(N+h)}\}$; the positive end in the chart $w$, strip $\{y_1>N\}$,
+$\chi y=\exp(-2\pi(y_1+iy_0))$, excised disc $\{|w|\le e^{-2\pi(N+h)}\}$.  The collar gluing
+conditions are immediate and the filled discs are disjoint.  Let $e:\mathbb R^2\cong T_{\mathrm{pt}}$
+with $J_0=e^{-1}Je$ standard and $S_0=e^{-1}Se$.
+\begin{itemize}
+\item Source cocycle $1$; target cocycle from $z$ to $w$: $-e^{-1}\bar z_J^{2}e$ on the overlap,
+  which does not meet the excised discs.
+\item End operator $A_0=\frac12$, $A_1=-\frac12J_0$, $B=-\frac12S_0$; end source frame $1$; end
+  target frame: multiplication by $1/\overline{\chi y}$ (negative end), $-1/\overline{\chi y}$
+  (positive end).
+\item Chart operators: $A_x=-\pi J_0$, $A_y=\pi$ in both charts, hence elliptic on the whole chart
+  target, including the excised disc; $B=\rho\cdot(-\frac12 e^{-1}\bar z_J^{-1}Se)$, and the same
+  with $-\bar w$ in place of $\bar z$, where $\rho$ is a smooth cut off inside the excised disc equal to
+  $1$ on the punctured target.  The operator is natural on the punctured overlap, and on a collar
+  $\mathrm{op}_a sc(\chi y)=\mathrm{endData.tgtFrame}(y)\,(\mathrm{op}_{end}se)(y)$.
+\item Spectral data: a main end with the same orbit.  The asymptotic operator of the limit is
+  $J_0(\partial_t-S_0)=J\mathcal L_{X_H}$, self adjoint and invertible with gap $\lambda$; weights
+  $\delta_b\in(0,1)$, $\delta_m=\delta<\lambda$.
+\end{itemize}
+
+\emph{Dictionary.} $\mathrm{lift}$ is the point $(t,s)$ of the cylinder with $z=\exp 2\pi(s+it)$,
+resp.\ $w=\exp(-2\pi(s+it))$; source frames $e$; \textbf{target frames}
+$\mathrm{tgtFrame}_z=\bar z_J\circ e$, $\mathrm{tgtFrame}_w=(-\bar w)_J\circ e$, required (and
+invertible) only on the punctured targets; end frames $e$ relative to the flat tube.  Cover,
+injectivity, \texttt{collar\_lift}, \texttt{collar\_exact}, \texttt{collar\_src},
+\texttt{collar\_tgt}, \texttt{src\_compat}, \texttt{tgt\_compat} are direct.  For
+\texttt{MatchesDerivative}: $u$ is constant, and on a test jet with value $v$ and derivative $\hat A$
+the principal value on $\partial_t$ is $\frac12(\hat A\partial_t-Sv-J\hat A\partial_s)$, which equals
+$\mathrm{tgtFrame}_a(\mathrm{op}_a(\mathrm{test}))$ by the formulas above.
+
+So the factor between $\partial_t$ of the cylinder and the frame of the chart, whose winding number
+on the boundary of the excised disc is not zero, is carried by \texttt{tgtFrame}, which lives on the
+punctured target only; \texttt{D.op} stays the usual $\bar\partial$ on the whole chart.
+
+\subsection*{5. The two statements after the change (checked by hand only)}
+\emph{\texttt{FloerDerivativeWeakBridge}.} Forms in \texttt{targetCarrier} are periodic and
+anti-linear and both sides of \texttt{DerivativeFormula} are anti-linear in $v$, so it suffices to
+compare them on $v=\partial_0$.  From the weak equation on patches to \texttt{IsWeakImage}: on a
+chart $s_a=\mathrm{srcFrame}^{-1}\xi\circ\mathrm{lift}$ on the punctured target, $u$ is smooth by the
+first clause of \texttt{MatchesDerivative}, the chain rule gives the weak jet of $s_a$ as a test jet,
+and \texttt{MatchesDerivative} turns $\mathrm{op}_a$ of it into
+$\mathrm{tgtFrame}^{-1}\eta(\mathrm{lift})(\partial_0)=t.1_a$; the ends are the same with
+$\mathrm{lift}=\mathrm{id}$.  Conversely \texttt{cover} puts every point, modulo the period, in the
+image of a punctured core or in an end strip; the lifts are local diffeomorphisms, so null sets go to
+null sets, and periodicity returns the identity to the patch.
+
+\emph{\texttt{FloerEL04Bridge}.} The former obstruction disappears.  From a tuple in
+\texttt{tgtSections} one defines $\zeta(\partial_0)$ by $\mathrm{tgtFrame}\,\eta_a$ on the cores and by
+the end frame on the strips; the two agree on core--core overlaps by \texttt{tgt\_compat} and
+\texttt{lift\_inj}, on core--strip overlaps by \texttt{collar\_exact} and \texttt{collar\_tgt}, and the
+strips are disjoint; extend anti-linearly.  In the other direction the collar condition is
+\texttt{collar\_tgtCorr}, and the bounds near the boundary of an excised disc come from the collar,
+where the end data are smooth beyond the edge.  \textbf{The comparability of the norms (the estimates
+of B.4 and C.4: bounded jets of the frames, change of tube) has not been checked line by line.}
+
+\emph{\texttt{FloerThickeningAnalysis}, \texttt{FloerLinearizationAnalysis}.}  They contain the two
+statements above; their other conjuncts are textually unchanged.

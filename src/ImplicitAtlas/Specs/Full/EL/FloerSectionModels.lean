@@ -440,8 +440,9 @@ frames **relative to tubes of the orbits** (`endSrc`, `endTgt`, of order `k` and
 tubes containing the ends of `u` (`inTube`); the lifts of the punctured core charts are smooth
 modulo the period `ℤ • planeDir 0` with a well-defined local branch derivative `liftDeriv`; on the collars the frame changes of `D` are those of
 the frames; and the cocycles of `D` express the compatibility of the expressions of **every**
-periodic section and of **every** periodic anti-linear form on the punctured core.  This
-structure only exists when the pull-back of the bundle admits smooth frames: it is not a property
+periodic section and of **every** periodic anti-linear form on the punctured core.  In the core as
+on the ends a form is recorded by its value on `∂₀` of the cylinder (the global frame of
+`Λ^{0,1}`); the dependence on the chart is carried by `tgtFrame`.  This structure only exists when the pull-back of the bundle admits smooth frames: it is not a property
 of every `u` of class `W^{k,2}`. -/
 structure FloerEL04Dictionary (X : FloerCylinderInput) (D : CylindricalEllipticData ι) :
     Type 1 where
@@ -493,7 +494,7 @@ structure FloerEL04Dictionary (X : FloerCylinderInput) (D : CylindricalEllipticD
     D.IsPuncturedCompatible D.src (fun a y => (srcFrame a y).symm (ξ (lift a y)))
   tgt_compat : ∀ η : FloerForms X, IsPeriodicAE η → AntiLinearForm X η →
     D.IsPuncturedCompatible D.tgt
-      (fun a y => (tgtFrame a y).symm (η (lift a y) (liftDeriv a y (planeDir 0))))
+      (fun a y => (tgtFrame a y).symm (η (lift a y) (planeDir 0)))
 
 variable {X : FloerCylinderInput} {D : CylindricalEllipticData ι}
 
@@ -519,15 +520,16 @@ def FloerEL04Dictionary.SrcCorr (dict : FloerEL04Dictionary X D) (δb δm : ℝ)
     srcEndExpr D δb δm s (dict.endIdx b) y = (dict.endSrcFrame b y).symm (ξ y)
 
 /-- The tuple `η` of EL04 and the form `ζ` describe the same (0,1)-form: the expression in a
-punctured core chart is the coordinate of the value of `ζ` on the image of `∂₀` under the chart,
-and the expression on an end is the coordinate of the value of `ζ` on `∂₀` of the cylinder (the
-unweighted expression: the weight is `tgtWeighted`); the derivative of the lift on `∂₀` is its
-well-defined local branch derivative `liftDeriv`. -/
+punctured core chart is the coordinate, in the frame `tgtFrame`, of the value of `ζ` on `∂₀` of
+the cylinder at the lifted point, and the expression on an end is the coordinate of the value of
+`ζ` on `∂₀` of the cylinder (the unweighted expression: the weight is `tgtWeighted`).  In both
+places the vector is `∂₀` of the cylinder, not the image of `∂₀` of the chart: this is the
+convention of `collar_tgt`, and the factor between the two is absorbed by `tgtFrame`. -/
 def FloerEL04Dictionary.TgtCorr (dict : FloerEL04Dictionary X D)
     (ζ : FloerForms X) (η : TgtTuple D) : Prop :=
   (∀ a, ∀ᵐ y ∂(volume.restrict (D.puncturedTarget a)),
     η.1 a y = (dict.tgtFrame a y).symm
-      (ζ (dict.lift a y) (dict.liftDeriv a y (planeDir 0)))) ∧
+      (ζ (dict.lift a y) (planeDir 0))) ∧
   ∀ b, ∀ᵐ y ∂(volume.restrict (D.endData (dict.endIdx b)).region.strip),
     η.2 (dict.endIdx b) y = (dict.endTgtFrame b y).symm (ζ y (planeDir 0))
 

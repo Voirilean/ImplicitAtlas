@@ -36,6 +36,10 @@ honestly.
 * `FloerEL04Dictionary.lift_mem_strip_iff_collarSurf`: for an admissible `D`, the lifted
   punctured core meets an end strip exactly over the collar annulus (the converse direction of
   `collar_exact` follows from `collar_lift`, `lift_compat` and the collar gluing of `D`).
+* `FloerEL04Dictionary.collar_tgtCorr`: on a collar the core expression of a periodic form is
+  `endData.tgtFrame` applied to its end expression, so `TgtCorr` is compatible with the collar
+  condition of `tgtSections` (card `FIX_EL_FLOER_TGT_COLLAR`: the core expressions are read on
+  `∂₀` of the cylinder, not on the image of `∂₀` of the chart).
 * `excised_ball_positive_measure`, `zero_not_mem_puncturedTarget_puncturedTorusData`: in the
   1-punctured torus the excised disc is a positive-measure subset of the chart target which is
   *not* in the punctured target: the old `SrcCorr`/`TgtCorr` (tested on the whole chart target)
@@ -389,6 +393,32 @@ theorem FloerEL04Dictionary.lift_mem_strip_iff_collarSurf {X : FloerCylinderInpu
       simp [sub_eq_add_neg, neg_smul]
     rw [hlift, h2]
     exact mem_strip_of_mem_strip_add hstrip
+
+/-- On the collar of an end the core expression of a periodic form (its value on `∂₀` of the
+cylinder, read in `tgtFrame`, as in `FloerEL04Dictionary.TgtCorr`) is the target frame change of
+the end applied to the end expression.  This is the collar condition of `tgtSections`, and it
+follows from `collar_lift` and `collar_tgt`: the core and the ends read the form on the same
+vector. -/
+theorem FloerEL04Dictionary.collar_tgtCorr {X : FloerCylinderInput}
+    {D : CylindricalEllipticData ι} (dict : FloerEL04Dictionary X D) (ζ : FloerForms X)
+    (hζ : Function.Periodic ζ (planeDir 0)) (b : Bool) (y : PlaneCoord)
+    (hy : y ∈ (D.endData (dict.endIdx b)).collar) :
+    (dict.tgtFrame (D.endData (dict.endIdx b)).chartIdx
+        ((D.endData (dict.endIdx b)).change y)).symm
+        (ζ (dict.lift (D.endData (dict.endIdx b)).chartIdx
+          ((D.endData (dict.endIdx b)).change y)) (planeDir 0)) =
+      ((D.endData (dict.endIdx b)).tgtFrame y).mulVec
+        ((dict.endTgtFrame b y).symm (ζ y (planeDir 0))) := by
+  obtain ⟨m, hm⟩ := dict.collar_lift b y hy
+  have hper : ζ (y + (m : ℝ) • planeDir 0) = ζ y := by
+    rw [Int.cast_smul_eq_zsmul ℝ]
+    exact hζ.zsmul m y
+  rw [hm, hper]
+  have h := dict.collar_tgt b y hy ((dict.endTgtFrame b y).symm (ζ y (planeDir 0)))
+  have h2 : (dict.endTgt b).frame y ((dict.endTgtFrame b y).symm (ζ y (planeDir 0))) =
+      ζ y (planeDir 0) := (dict.endTgtFrame b y).apply_symm_apply _
+  rw [h2] at h
+  exact h
 
 end Collar
 
