@@ -1,0 +1,46 @@
+\section*{Local computation of the Thom class: restriction along a chart and the tautological class}
+
+Let $e$ be a linear trivialization of the rank $r$ bundle $E$ over an open set $U$ of its base,
+and write $H^r(U\times\mathbb R^r, U\times(\mathbb R^r\setminus 0))$ for relative \v Cech cohomology
+of pair covers.  The statement has two parts.
+
+\paragraph{Injectivity.}
+Restriction along the chart $U\times\mathbb R^r\to E|_U$ is injective.  The inverse chart
+$x\mapsto(\pi x,e(x)_2)$ is continuous, preserves the complement of the zero section, and the
+coefficient maps along the two charts are mutually inverse: a locally constant section of the
+orientation of the model is turned into a section of the orientation sheaf of $E$ by the inverse of
+the fibre transport.  Local constancy in another trivialization $e'$ uses that the fibre transport
+of $e'$ composed with the inverse transport of $e$ acts on $H_r(\mathbb R^r,\mathbb R^r\setminus0)$
+by the sign of $\det(e'\circ e^{-1})$, which is locally constant.  Hence pulling a cover back twice
+gives a refinement of it, and a refinement does not change the class.
+
+\paragraph{The sign of a linear isomorphism (\texttt{Det}).}
+A linear automorphism $L$ of $\mathbb R^r$ acts on the model orientation by the sign of $\det L$.
+Diagonal matrices and transvections generate; transvections and positive diagonal factors are
+homotopic to the identity through isomorphisms, and one reflection acts by $-1$ (exchange two
+vertices of the fundamental simplex, up to the boundary of a degenerate simplex).
+
+\paragraph{The combinatorial count (\texttt{Chi}).}
+For points $q_0,\dots,q_r\in\mathbb R^r$ let $\chi(q)\in\{-1,0,1\}$ be the signed count of whether a
+generic point near $0$ (on the moment curve) lies in the simplex.  It is alternating, vanishes on
+repetitions, satisfies the Gale (cocycle) identity
+$\sum_m(-1)^m\chi(\dots\widehat{q_m}\dots)=0$, vanishes when all points lie in an open half space,
+changes by $\operatorname{sign}\det M$ under a linear map $M$, and near the vertex labels of the
+standard half-space cover it equals the determinant that defines the tautological cocycle.
+
+\paragraph{Comparison of two trivializations.}
+Let $C(b)=e\circ e'^{-1}$ on $U'$ and $T(b)$ its transpose, so that
+$\langle v,T(b)q\rangle=\langle C(b)v,q\rangle$.  The class pulled back through $e$ and read in $e'$
+is represented on the cover $\{C(b)v\in H_a\}$ with values
+$\operatorname{sign}\det(e'\circ e^{-1})\cdot\det(\text{labels})$.  Refine it by the open sets
+\[
+  \{(b,v)\in U'\times\mathbb R^r : b\in N_\alpha,\ C(b)v\in H_a,\ \langle v,T(\alpha)\ell_a\rangle>0\},
+\]
+where $\ell_a$ is the vertex label of the half space $H_a$ and $N_\alpha$ is a neighbourhood of
+$\alpha$ on which $T(b)^{-1}T(\alpha)\ell_a$ stays close to $\ell_a$.  On the disjoint union with the
+half-space cover of $U'\times(\mathbb R^r\setminus0)$, attach to each member the point $\ell_a$ or
+$T(\alpha)\ell_a$.  The \v Cech cochain $t\mapsto\chi(\text{points of }t)$ is a relative cocycle:
+alternation and closedness are properties of $\chi$, and on the subcover all points of a nonempty
+intersection lie in the half space determined by $v$.  Its two restrictions are the two
+representatives.  Therefore the class obtained from $e$ restricts, read in any other trivialization,
+to the tautological class.
