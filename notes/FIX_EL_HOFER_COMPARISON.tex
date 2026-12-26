@@ -1,0 +1,47 @@
+\section*{FIX\_EL\_HOFER\_COMPARISON: the comparison criterion on determinant lines}
+
+\subsection*{Defect}
+The first item of \texttt{FloerComparisonCriteria}
+(\texttt{Specs/Full/EL/FloerHoferOrientation.lean}) asserted: if two isomorphisms
+$f,g\colon A\to B$ of finite dimensional spaces are joined by a continuous path of
+bijective maps, then
+$\mathtt{orientationTransport}\,f=\mathtt{orientationTransport}\,g$.
+Here the transport acts on $\mathtt{integralOrientation}\,A$, the lattice of \emph{all}
+odd, positively homogeneous integer functions on $A$.  For $\dim A\ge 2$ these functions
+separate rays, so the equality forces $g=\lambda f$ with $\lambda>0$.
+
+\subsection*{Counterexample}
+$A=B=\mathbb R^2$, $f=\mathrm{id}$, $g(x,y)=(x+y,y)$, path $(x,y)\mapsto(x+ty,y)$.
+Let $\varphi(x,y)$ be the sign of $x$, and the sign of $y$ when $x=0$.  Then
+$\varphi(0,1)=1$ while $\varphi(g^{-1}(0,1))=\varphi(-1,1)=-1$.  A kernel-checked proof of
+$\neg$\texttt{FloerComparisonCriteria} is in
+\texttt{docs/shared/notes/XT3\_FA2\_HOFER\_ALG-refutation/Refute.lean}.
+
+\subsection*{Change}
+Pardon (C.13.22)--(C.13.24), pp.~198--199, compares the maps induced by kernel
+isomorphisms on orientation lines, that is, on the orientations of determinant lines.
+The first item now says: let $(f,g\colon A\to B)$ and $(f',g'\colon C\to E)$ be two pairs
+of isomorphisms, each pair joined by a continuous path of bijective maps; then for all
+frames $a$ of $A$ and $c$ of $C$,
+\[
+  \mathtt{orientationTransport}\,(\mathtt{DetFrame.transport}\;a\;c\;f\;f')
+  =\mathtt{orientationTransport}\,(\mathtt{DetFrame.transport}\;a\;c\;g\;g').
+\]
+$A,B$ are kernels and $C,E$ cokernels; $C=E=0$ is the case of a surjective operator.
+This has the same shape as \texttt{FloerConjugationFrameIndependent}.  The second item
+(a perturbation of relative norm $<1$ gives a path of bijections) is unchanged, as are the
+name of the definition and \texttt{FloerHoferAnalysis}.
+
+\subsection*{Why the new statement holds}
+Along the path $\det(f^{-1}\gamma_t)$ is continuous, nonzero and equal to $1$ at $t=0$, so
+it is positive at $t=1$ by the intermediate value theorem; similarly for the second pair.
+By the change of frame formula the two transports of a determinant element differ by the
+factor $\det(f^{-1}g)/\det(f'^{-1}g')>0$, and a positive factor does not change the
+induced map on orientation lines.  A complete proof (of the corrected target of
+XT3\_FA2\_HOFER\_ALG) is in
+\texttt{docs/shared/notes/XT3\_FA2\_HOFER\_ALG-refutation/Fixed.lean}; it is delivered by
+that card, not by this one.
+
+\subsection*{Scope}
+No proof on the main line used the first item.  The projections of
+\texttt{FloerHoferAnalysis} refer to the definition by name only.

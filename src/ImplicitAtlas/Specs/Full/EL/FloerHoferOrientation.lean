@@ -483,17 +483,30 @@ end Gluing
 
 /-! ### Comparison criteria (C.13.22)–(C.13.24) -/
 
-/-- The criteria used on Pardon p.198–199: two kernel isomorphisms joined by a continuous
-family of bijective maps induce the same map on orientation lines, and a difference of norm
-`< 1` relative to the inverse of one of them gives such a family.  The boundary maps and
+/-- The criteria used on Pardon p.198–199.  First item: two pairs of kernel and cokernel
+isomorphisms, each pair joined by continuous families of bijective maps, induce the same map
+on the orientation lines of the determinant lines `det A ⊗ (det C)^*` (the case of a kernel
+alone is `C = E = 0`).  The comparison is made on determinant lines, as in
+`FloerConjugationFrameIndependent`, and not on `integralOrientation A`: for `dim A ≥ 2` the
+latter is the lattice of all odd, positively homogeneous functions on `A`, on which only
+positive multiples of an isomorphism act alike.  Second item: a difference of norm `< 1`
+relative to the inverse of one of the two maps gives such a family.  The boundary maps and
 the norm estimates of (C.13.22)–(C.13.24) are left to the analytic cards. -/
 def FloerComparisonCriteria : Prop :=
-  (∀ {A B : Type} [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup B] [NormedSpace ℝ B]
-      [FiniteDimensional ℝ A] [FiniteDimensional ℝ B] (f g : A ≃L[ℝ] B)
-      (γ : Interval → (A →L[ℝ] B)), Continuous γ → (∀ t, Function.Bijective (γ t)) →
+  (∀ {A B C E : Type} [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup B]
+      [NormedSpace ℝ B] [NormedAddCommGroup C] [NormedSpace ℝ C] [NormedAddCommGroup E]
+      [NormedSpace ℝ E] [FiniteDimensional ℝ A] [FiniteDimensional ℝ B] [FiniteDimensional ℝ C]
+      [FiniteDimensional ℝ E] (f g : A ≃L[ℝ] B) (f' g' : C ≃L[ℝ] E)
+      (γ : Interval → (A →L[ℝ] B)) (γ' : Interval → (C →L[ℝ] E)),
+      Continuous γ → (∀ t, Function.Bijective (γ t)) →
       γ ⟨0, by norm_num⟩ = f.toContinuousLinearMap →
       γ ⟨1, Set.right_mem_Icc.mpr (by norm_num : (0 : ℝ) ≤ 1)⟩ = g.toContinuousLinearMap →
-      orientationTransport f.toLinearEquiv = orientationTransport g.toLinearEquiv)
+      Continuous γ' → (∀ t, Function.Bijective (γ' t)) →
+      γ' ⟨0, by norm_num⟩ = f'.toContinuousLinearMap →
+      γ' ⟨1, Set.right_mem_Icc.mpr (by norm_num : (0 : ℝ) ≤ 1)⟩ = g'.toContinuousLinearMap →
+      ∀ (a : DetFrame.Frame A) (c : DetFrame.Frame C),
+        orientationTransport (DetFrame.transport a c f.toLinearEquiv f'.toLinearEquiv)
+          = orientationTransport (DetFrame.transport a c g.toLinearEquiv g'.toLinearEquiv))
   ∧ (∀ {A B : Type} [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup B] [NormedSpace ℝ B]
       [FiniteDimensional ℝ A] [FiniteDimensional ℝ B] (f g : A ≃L[ℝ] B),
       ‖(g.symm.toContinuousLinearMap).comp (f.toContinuousLinearMap - g.toContinuousLinearMap)‖ < 1 →
