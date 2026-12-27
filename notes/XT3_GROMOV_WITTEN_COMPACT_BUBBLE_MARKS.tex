@@ -1,0 +1,74 @@
+% XT3_GROMOV_WITTEN_COMPACT_BUBBLE_MARKS
+\section*{Gromov 紧性：补标记使域稳定并取 Deligne--Mumford 子列极限}
+
+\paragraph{出处.}
+McDuff--Salamon, \emph{$J$-holomorphic curves and symplectic topology}, 2nd ed.,
+Chapter 5, Theorem 5.3.1（紧性第一步：加标记并取 Deligne--Mumford 极限）。
+Pardon, arXiv:1309.2370, Definition 9.1.1 / 9.1.3 与 \S 9.2（$\overline{\mathcal M}_{g,n}$
+的紧性）。DM 图册与紧性来自假设中的 \texttt{D.DMCompatible}；分析输入只使用
+\texttt{EnergyFacts}（能量上界与能隙），本步骤不使用 \texttt{LocalFacts}，也不要求极限刚性。
+
+\paragraph{目标结论.}
+Lean 目标声明 \texttt{verify\_XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_MARKS}
+（\texttt{src/Targets/XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_MARKS.lean}）由
+\texttt{ImplicitAtlas.Impl.Full.GW.GromovBubbling.Marks.Basic.proved} 证明：
+对任意稳定映射序列 $a:\mathbb N\to \mathrm{StableMap}\,J\,\beta\,g\,n$，存在子列
+$\mathrm{idx}$、统一自然数 $\ell$、每个 $a(\mathrm{idx}\,k)$ 的 $\ell$ 个合法附加标记
+$L_k:\mathrm{ExtraMarks}\,(a(\mathrm{idx}\,k))\,\ell$ 以及稳定曲线
+$C\in\mathrm{DM.StableMarked}\,g\,(n+\ell)$，使带标记域在 DM 粗空间
+$\overline{\mathcal M}_{g,n+\ell}$ 中收敛到 $C$。即
+\texttt{Nonempty (Bubbling.Marked D a)}。
+
+\subsection*{1. 失稳分支数的一致上界（\texttt{Energy.lean}）}
+\begin{itemize}
+\item 对稳定映射 $b$ 与不稳定有理分支 $K$，\texttt{noConst\_map} 说明 $u\circ\nu$
+  在该分支上非常值；\texttt{holomorphic\_comp} 把 \texttt{b.hol} 改写为规范化曲面上的
+  全纯性。于是由 \texttt{EnergyFacts.gap} 得
+  $\delta\le\mathrm{surfaceEnergy}(E_K)$（\texttt{energy\_component\_ge}）。
+\item \texttt{localEnergy\_biUnion\_finset}：局部能量在有限个两两不交可测并上可加。
+\item \texttt{combined\_energy\_le\_surfaceEnergy}：把各分支 $E_K$ 上的图表片族合并成
+  整个规范化曲面上容许的片族，从而
+  $\sum_K\mathrm{surfaceEnergy}(E_K)\le\mathrm{surfaceEnergy}(\text{全曲面})$。
+\item \texttt{exists\_witness\_family}：由 $\mathrm{iSup}$ 定义取出每个不稳定分支上
+  能量大于 $\delta/2$ 的有限片族。
+\item 因此不稳定分支数不超过 $2C/\delta$，即
+  \texttt{card\_unstable\_le}：
+  \texttt{(unstableFinset A).card} $\le\lceil 2C/\delta\rceil$。
+\end{itemize}
+
+\subsection*{2. 稳定判据与加标记使域稳定（\texttt{Stability.lean}, \texttt{Marking.lean}）}
+\begin{itemize}
+\item \texttt{contMDiff\_into\_opens} 与 \texttt{diffeoRestrict}：保持开集的光滑自同构
+  光滑地限制到该开集（使用 \texttt{Opens.chartAt\_subtype\_val\_symm\_eventuallyEq}）。
+\item \texttt{finite\_component\_stabilizer}：在 $2<\;2g_K+|S_K|$ 时，由已有的
+  \texttt{finite\_fixing}（紧黎曼面上固定足够多点集的双全纯自同构有限）得到每个规范化
+  分支上固定其特殊点集的自同构有限。
+\item \texttt{fixBad\_finite}：把固定 \texttt{bad} 集（节点原像与标记原像）的规范化曲面
+  自同构按分支限制，得到整体有限。
+\item \texttt{finite\_iso\_of\_noUnstable} 与 \texttt{stable\_of\_noUnstable}：若
+  $0<m$ 且没有不稳定有理分支，则稳定映射的域曲线是 DM 稳定的
+  （利用 \texttt{finite\_of\_finite\_fibers} 与 \texttt{autToMarkedAut\_surjective}）。
+\item \texttt{exists\_stable\_marks\_of\_card\_le}：若不稳定分支数不超过 $M$ 且
+  $\ell\ge 3M$、$\ell>0$，则恰可添加 $\ell$ 个合法标记：
+  在每个不稳定分支 $K$ 上补 $3-|S_K|\le 3$ 个点使特殊点数达到 3，再任意补足到 $\ell$ 个
+  合法点（曲线无限、禁区有限）。加标记后无新的不稳定分支
+  （\texttt{not\_unstable\_addMarks\_of\_not\_unstable}），故由
+  \texttt{stable\_of\_noUnstable} 得到稳定标记曲线。
+\end{itemize}
+
+\subsection*{3. 取 Deligne--Mumford 子列极限（\texttt{Basic.lean}）}
+取 $C_0$ 与 $\delta$ 来自 \texttt{EnergyFacts}，令
+$B=\lceil 2C_0/\delta\rceil$，$\ell=\max(3B,3)$。对每个 $k$ 由第 2 节得到
+$L_k:\mathrm{ExtraMarks}\,(a_k)\,\ell$，于是 $g$ 与 $n+\ell$ 落在稳定范围
+（$2g+n+\ell>2$）。由 \texttt{D.DMCompatible} 中 \texttt{atlasComparison} 的
+\texttt{CompactSpace (StableClasses g (n+\ell))} 与
+\texttt{CompactSpace.tendsto\_subseq} 取严格递增子列 $\chi$ 使
+$[L_{\chi(k)}.{\rm curve}]$ 收敛到某 $x$；再用 \texttt{DMcoarsePoint\_surjective}
+把 $x$ 提升为 $C\in\mathrm{DM.StableMarked}\,g\,(n+\ell)$。组装即得
+\texttt{Bubbling.Marked D a}。
+
+\paragraph{备注.}
+目标中的换序连续性假设 \texttt{hReord} 与 \texttt{LocalFacts} 在本步骤未用到；
+它们服务于同一 bubbling 拆卡中的后续步骤（极限映射与冒泡树）。
+证明无 \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}，
+公理审计通过。

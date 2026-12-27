@@ -597,6 +597,10 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseRetract.NodeRetrac
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseRetract.SmoothChart
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassHomotopy.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassStableRange.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Marks.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Marks.Energy
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Marks.Marking
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Marks.Stability
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Coordinates
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Energy
