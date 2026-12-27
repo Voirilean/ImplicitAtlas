@@ -1,0 +1,27 @@
+\section*{EQ\_CANONICAL\_STEP\_EXIST\_FIXED：固定链步公式的存在性（\S 7.3）}
+
+出处：Pardon, \emph{Implicit atlases and integral virtual fundamental classes}
+(arXiv:1309.2370v6)，\S 7.3，公式 (7.3.3)--(7.3.9)。
+代码：\texttt{Impl/Full/EQ/CanonicalLaws/StepExistence/Fixed/Basic.lean}，
+\texttt{StepExistence.Fixed.proved : StepExistenceSpec.Stmt\_FIXED}。
+
+\paragraph{结论.}
+步 \texttt{step} 与两端群作用相容（\texttt{StepSymm}）、两端模型上的作用由空间映射诱导、
+$\mathrm{col}'=\mathrm{col}+\delta+\deg$ 时，\texttt{FixedStepFormula} 非空。系数环任意。
+
+\paragraph{证明.}
+取典范公式 $\Phi_n$（枚举任选一个；与枚举无关由 \texttt{Enumeration.proved}）。
+\begin{enumerate}
+\item \textbf{翻译.} 经 $\mathrm{rep}$，模型上诱导的作用就是链对上沿 $\sigma_g$ 的推前
+  （沿 MF 集恒等态射的推前等于生成元的后复合），定向线上的对偶作用就是沿 $\rho_g$ 的
+  \texttt{lineCast}；模型的微分就是链对上的全微分（用 \texttt{AugmentedHorizontal.d\_eq}）。
+\item \textbf{不变性.} 任给靶端 $g'$，由 \texttt{StepSymm} 取源端 $g$ 与新障碍空间上的 $\rho$。
+  典范公式的自然性（\texttt{ChainMap.proved} 第一部分，两端取同一步）给出
+  $T'_{g'}\Phi_n=\Phi_nT_g$。源链不变，故像不变，于是 $\Phi_n$ 限制为不变子模之间的映射。
+\item \textbf{链映射.} 种子是闭链，定向良定性由 \texttt{MFWellPosed.Face.proved} 给出，故
+  $\partial\Phi_{n+1}=\Phi_n\partial$，且链次数 $0$ 处 $\partial\Phi_0=0$
+  （\texttt{ChainMap.proved} 第二部分）。
+\item \textbf{重分级.} 链次数 $n$ 放在上链次数 $\mathrm{col}-n$。把上面的族装成
+  $\mathrm{regrade}_{\mathrm{col}}\to\mathrm{regrade}_{\mathrm{col}'}[\delta]$；
+  次数大于 $\mathrm{col}$ 处源为零对象。移位复形的微分不带符号。
+\end{enumerate}
