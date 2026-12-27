@@ -558,6 +558,9 @@ import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Mobius
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Remark
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Near
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Rigid
+import ImplicitAtlas.Impl.Full.GW.GromovSeparated.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovSeparated.Forget
+import ImplicitAtlas.Impl.Full.GW.GromovSeparated.Stabilization
 import ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback
 import ImplicitAtlas.Impl.Full.GW.IsoLift.Basic
 import ImplicitAtlas.Impl.Full.GW.MarkedNodes.Topology

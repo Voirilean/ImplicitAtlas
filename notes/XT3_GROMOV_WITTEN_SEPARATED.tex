@@ -1,0 +1,44 @@
+% XT3_GROMOV_WITTEN_SEPARATED
+\section*{Gromov 邻域基分离不同的稳定映射类}
+
+\paragraph{出处.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves} (arXiv:1309.2370), Def.~9.1.3 只陈述由这些邻域给出的拓扑是
+Hausdorff 的；标准出处是 McDuff--Salamon, Thm.~5.5.3 一带的极限唯一性。
+这里的论证完全在 Deligne--Mumford 紧万有曲线内完成，不用能量估计。
+
+\paragraph{结论.}
+Lean 声明 \texttt{ImplicitAtlas.Impl.Full.GW.GromovSeparated.Basic.proved}：
+若 $D$ 与 DM 拓扑相容且标记重排连续，则 \texttt{gromovBasis D} 满足
+\texttt{DM.basisSeparated}。假设与目标卡一致，没有附加前提。
+
+\subsection*{1. 稳定化的唯一性（\texttt{Stabilization.lean}）}
+设 $p_1: A\to B_1$、$p_2: A\to B_2$ 是同一带标记节点曲线的两个收缩，$w_i: B_i\to Y$
+在 $B_i$ 的任何不稳定有理分支上都不是常值，且 $w_1p_1=w_2p_2$。则存在同构
+$e: B_1\cong B_2$ 使 $e p_1=p_2$（\texttt{iso\_of\_contractions}）。
+要点：收缩的纤维连通；$p_1$ 压扁的分支必被 $p_2$ 压扁（对收缩步数归纳），故两者的
+保留分支相同，从而两者的纤维相同。
+
+\subsection*{2. 忘记标记（\texttt{Forget.lean}）}
+对任意单射 $\iota:\{1,\dots,m\}\hookrightarrow\{1,\dots,m'\}$（$2g+m>2$），存在连续映射
+$F_\iota:\bar{C}_{g,m'}\to\bar{C}_{g,m}$，在每条纤维上是“限制标记后的曲线到稳定曲线”
+的收缩（\texttt{exists\_forgetful}）。它由已有的换序映射与忘掉末点映射归纳复合而成。
+
+\subsection*{3. 极限论证（\texttt{Basic.lean}）}
+设 $a\neq b$。给 $b$ 取刚化 $\sigma$（至少 3 个点，记 $K$ 个），给 $a$ 取刚化 $\rho$，
+其点集由 $K+1$ 组两两不交的刚化点组组成。若任意半径的两个 Gromov 球都相交，取公共点的
+代表 $c_k$ 及附加点 $L_k$（靠近 $\rho$）、$M_k$（靠近 $\sigma$）。由鸽巢原理，可取子列使
+某一组 $L$ 点与全部 $M$ 点不同；把它们一起标在 $c_k$ 上得到稳定曲线 $C_k^*$。
+在紧万有曲线中取子列 $[C_k^*]\to[C^*]$。
+
+忘记映射的连续性与第 1 节给出收缩 $p_a: C^*\to(\text{加上该组点的 }a)$ 和
+$p_b: C^*\to(b,\sigma)$。当 $z$ 是 $p_a$（或 $p_b$）的单点纤维时，由图像的 Hausdorff
+逼近和刚化曲线上 $z\mapsto[C,z]$ 的单射性得 $u_a(p_a z)=u_b(p_b z)$。单点纤维在每个
+未被压扁的分支上稠密，两边都压扁的分支上两边均为常值，再由 $C^*$ 连通得到处处相等
+（\texttt{eq\_of\_generic}）。最后把两个收缩限制到原来的 $n$ 个标记，稳定映射在不稳定
+有理分支上非常值（\texttt{noConst\_map}），由第 1 节得 $a\cong b$，矛盾。
+
+\subsection*{使用的既有结论}
+DM 图册给出的紧性与 Hausdorff 性、\texttt{ChoiceForget.proved}（换序与忘掉末点的连续性）、
+\texttt{ChoiceConstant.proved}（不稳定分支不能整个落入小邻域）、
+\texttt{exists\_finite\_rigid}、\texttt{coarseFibre\_orbits}。
