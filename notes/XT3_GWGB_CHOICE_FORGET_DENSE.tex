@@ -1,0 +1,33 @@
+% XT3_GWGB_CHOICE_FORGET_DENSE
+\section{Density of the smooth unmarked points}
+
+Source: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~9.1.1 and Appendix~B.1.
+
+Let $(C,\{p_i\})$ be a marked nodal curve, presented by its normalization
+$\nu\colon\tilde C\to C$, where $\tilde C$ is a compact Hausdorff complex one-manifold, $\nu$ is a
+quotient map with fibres of cardinality at most two, and there are finitely many nodes.
+Put $U=\{c\in C \mid c \text{ is neither a node nor a marked point}\}$.
+
+\paragraph{Statement.} $U$ is dense in $C$; consequently two continuous maps from $C$ to a
+Hausdorff space which agree on $U$ are equal.
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item No point of $\tilde C$ is isolated: a chart at $x$ identifies a neighbourhood of $x$ with an
+open subset of $\mathbb C$, and if $\{x\}$ were open its image would be an open one-point subset of
+$\mathbb C$. Hence the punctured neighbourhood filters of $\tilde C$ are non-trivial
+(\texttt{neBot\_punctured}).
+\item The points of $\tilde C$ lying over nodes are finite in number: there are finitely many nodes
+and each fibre over a node has exactly two points (\texttt{branchPoints\_finite}). The points lying
+over marked points are finite in number as well, since each fibre over a mark is a single point
+(\texttt{markPreimage\_finite}).
+\item In a $T_1$ space without isolated points the complement of a finite set in a dense set is
+dense. So the complement $V$ of these finitely many points is dense in $\tilde C$.
+\item $\nu$ is continuous and surjective, hence $\nu(V)$ is dense in $C$. A point $\nu(a)$ with
+$a\in V$ is not a mark, and not a node: otherwise two distinct points of $\tilde C$ map to
+$\nu(a)$, so $a$ would lie over a node. Thus $\nu(V)\subseteq U$, and $U$ is dense
+(\texttt{dense\_smoothUnmarked}).
+\item Two continuous maps into a Hausdorff space agreeing on a dense set are equal
+(\texttt{proved}).
+\end{enumerate}
