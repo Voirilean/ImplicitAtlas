@@ -1,0 +1,28 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+
+\section*{XT3\_FLOER\_COEFF: the regular matrix coefficient, equation (7.8.2)}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Definition 7.7.3 and (7.8.2).
+
+\begin{theorem}[\texttt{exists\_matrixCoefficient}]
+Let the equivariant flow category diagram be everywhere regular with finite flow spaces of virtual
+dimension zero. There is an orientation evaluation on the top strata such that for every
+resolution simplex $\rho$ and flow triple $t$ the twisted coefficient $c_\rho(t)$ equals the signed
+count of the flow space of the image triple.
+\end{theorem}
+
+\begin{proof}
+If $\operatorname{vdim}t\neq0$, then $c_\rho(t)=0$ by definition, and the count vanishes because the
+image triple has the same virtual dimension. If $\operatorname{vdim}t=0$ and the pulled back flow
+space is empty, $\tilde\lambda$ lives in the zero complex, so $c_\rho(t)=0$; the strata of the
+pulled back flow space are identified with those of the image, so the image flow space is empty
+and the count is zero. Otherwise the coefficient of $s_*\tilde\lambda$ against the fundamental
+cycle is computed in two ways: it equals $c_\rho(t)$ (\texttt{starDegree\_reduction}), and on the
+augmented complex, where $[X]^{\mathrm{vir}}=[X]$, it equals the signed number of points
+(\texttt{starDegree\_eq\_count}).
+\end{proof}
+
+\end{document}

@@ -372,6 +372,7 @@ import ImplicitAtlas.Impl.Full.FA.RegularCounting.ZeroDimension
 import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Augmented.Basic
 import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Count.Main
 import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Count.Points
+import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Main
 import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Reduce.Main
 import ImplicitAtlas.Impl.Full.FA.Resolution.Basic
 import ImplicitAtlas.Impl.Full.FA.ResolutionDegreeRegression.Basic
