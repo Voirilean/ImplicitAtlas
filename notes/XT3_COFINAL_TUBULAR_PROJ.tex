@@ -1,0 +1,26 @@
+\section{Tubular Neighborhood and Smooth Nearest-Point Projection (\texttt{XT3\_COFINAL\_TUBULAR\_PROJ})}
+
+Let $B$ be a nonempty compact smooth $n$-manifold and $f : B \to \mathbb{R}^N$ a smooth injective immersion (hence a smooth embedding onto the compact subset $f(B) \subset \mathbb{R}^N$). We prove the existence of $\varepsilon > 0$ and a map $\operatorname{proj} : \mathbb{R}^N \to B$ such that:
+\begin{enumerate}
+  \item $\operatorname{proj}(f(x)) = x$ for all $x \in B$;
+  \item $\operatorname{proj}$ is $C^\infty$ on the $\varepsilon$-thickening $U_\varepsilon = \{y \in \mathbb{R}^N : \operatorname{dist}(y, f(B)) < \varepsilon\}$;
+  \item for all $y \in U_\varepsilon$ and $x \in B$, $\operatorname{dist}(y, f(\operatorname{proj}(y))) \le \operatorname{dist}(y, f(x))$;
+  \item for all $y \in U_\varepsilon$ and $v \in T_{\operatorname{proj}(y)} B$, $\langle y - f(\operatorname{proj}(y)),\, d f_{\operatorname{proj}(y)}(v) \rangle = 0$.
+\end{enumerate}
+
+\subsection{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Global nearest-point selector:} Since $B$ is compact and nonempty and $x \mapsto \operatorname{dist}(y, f(x))$ is continuous, every $y \in \mathbb{R}^N$ admits a global minimizer $\operatorname{proj}(y) \in B$. Injectivity of $f$ immediately yields $\operatorname{proj}(f(x)) = x$.
+  \item \textbf{First-order optimality:} At any global minimizer $x_0 = \operatorname{proj}(y)$ and any tangent vector $v \in T_{x_0} B$, differentiating $t \mapsto \|y - (f \circ e^{-1})(e(x_0) + t v)\|^2$ at $t = 0$ in the chart $e = \mathrm{chartAt}(x_0)$ gives $\langle y - f(x_0),\, d f_{x_0}(v) \rangle = 0$.
+  \item \textbf{Local smooth inversion:} Fix $x_0 \in B$ with chart $e : U_{x_0} \to \mathbb{R}^n$, $u_0 = e(x_0)$, and $g = f \circ e^{-1}$. Consider the smooth map
+  \[
+    \Phi(y, u) = \bigl(y,\; (\langle y - g(u),\, Dg(u)(e_j) \rangle)_{j=1}^n\bigr) : \mathbb{R}^N \times e.\mathrm{target} \longrightarrow \mathbb{R}^N \times \mathbb{R}^n.
+  \]
+  At $p_0 = (g(u_0), u_0)$, the first factor $y - g(u)$ vanishes, so
+  \[
+    D\Phi(p_0)(dy, du) = \bigl(dy,\; (\langle dy - Dg(u_0)(du),\, Dg(u_0)(e_j) \rangle)_{j=1}^n\bigr).
+  \]
+  Because $Dg(u_0) = d f_{x_0}$ is injective, $D\Phi(p_0)$ is injective between finite-dimensional spaces of equal dimension $N + n$, hence a continuous linear equivalence. By the smooth Inverse Function Theorem, $\Phi$ restricts to a $C^\infty$ diffeomorphism $H$ on an open neighborhood $V_1 \times W \ni p_0$.
+  \item \textbf{Local uniqueness and smoothness:} Since $B$ is compact and $f$ is a continuous injection into a Hausdorff space, $f(B \setminus e^{-1}(W))$ is closed and misses $f(x_0)$. Choosing $r > 0$ so that $B(f(x_0), r) \subset V_1$, $B(f(x_0), r) \times \{0\} \subset H.\mathrm{target}$, and $B(f(x_0), 2r) \cap f(B \setminus e^{-1}(W)) = \emptyset$, the triangle inequality forces every global minimizer $\operatorname{proj}(y)$ for $y \in B(f(x_0), r)$ into $e^{-1}(W)$. First-order optimality then gives $H(y, e(\operatorname{proj}(y))) = (y, 0)$, so $\operatorname{proj}(y) = e^{-1}(H^{-1}(y, 0)_2)$ is $C^\infty$ on $B(f(x_0), r)$.
+  \item \textbf{Uniform tubular radius:} Covering the compact set $f(B)$ by finitely many balls $B(f(x_i), r_i/2)$ and setting $\varepsilon = \min_i (r_i/2) > 0$, every $y \in U_\varepsilon$ lies in some $B(f(x_i), r_i)$, establishing $C^\infty$ regularity of $\operatorname{proj}$ on $U_\varepsilon$.
+\end{enumerate}
