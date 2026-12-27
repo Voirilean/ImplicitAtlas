@@ -1,0 +1,47 @@
+\section*{XT3\_GWGB\_CHOICE\_FORGET: Forgetting the Last Mark and Reordering Marks on the Universal Curve}
+
+\paragraph{Statement.}
+Let $D$ be a family of Deligne--Mumford curve metrics equipped with comparison data
+(\texttt{atlasComparison}, \texttt{lastSectionComparison}, and \texttt{ContinuousFibres})
+such that every auxiliary mark permutation \texttt{reorderClass} is continuous on
+$\overline{\mathcal{M}}_{g,n+r}$. Then:
+\begin{enumerate}
+  \item For every stable range $(g,k)$ ($2g+k > 2$), there is a continuous map
+        $G : \overline{\mathcal{C}}_{g,k+1} \to \overline{\mathcal{C}}_{g,k}$ such that for every
+        stable $(g,k+1)$-marked curve $B$, stabilization $s$ after forgetting the last mark,
+        and $w \in B$, we have $G([B, w]) = [s.\mathrm{target},\, s.\mathrm{contract}(w)]$.
+  \item For every stable range $(g,n+r)$ and $\sigma \in S_r$, there is a continuous map
+        $P : \overline{\mathcal{C}}_{g,n+r} \to \overline{\mathcal{C}}_{g,n+r}$ such that
+        $P([q, w]) = [\sigma \cdot q,\, w]$ for every stable $(g,n+r)$-marked curve $q$ and $w \in q$.
+\end{enumerate}
+
+\paragraph{Proof overview.}
+Using the homeomorphisms $e_m : \overline{\mathcal{M}}_{g,m+1} \xrightarrow{\sim} \overline{\mathcal{C}}_{g,m}$
+from \texttt{lastSectionComparison} and the continuous coarse projection
+$\pi_{k+1} : \overline{\mathcal{C}}_{g,k+1} \to \overline{\mathcal{M}}_{g,k+1}$, we define
+\[
+  G := e_k \circ \pi_{k+1} \circ e_{k+1} \circ \mathrm{reorderClass}(\tau) \circ e_{k+1}^{-1},
+  \qquad
+  P := e_{n+r} \circ \mathrm{reorderClass}(\mathrm{permSnoc}_r(\sigma)) \circ e_{n+r}^{-1},
+\]
+where $\tau = (0\;1) \in S_2$ swaps the last two marks. Both maps are compositions of continuous
+maps. For a fixed curve, the source fibre maps continuously into the Hausdorff universal curve
+(\texttt{ContinuousFibres}), and contractions are continuous (\texttt{ChoiceForget.Collapse}), so
+by density of smooth unmarked points (\texttt{ChoiceForget.Dense}) it suffices to verify the
+formulas at smooth unmarked points $w$.
+
+At such $w$, $e_m^{-1}([B,w])$ is represented by adding $w$ as an extra mark (\texttt{addMark}).
+For $P$, the index bookkeeping in \texttt{ChoiceForget.Remark} identifies forgetting the last mark
+after applying $\mathrm{permSnoc}_r(\sigma)$ with $\sigma \cdot q$ and last mark $w$.
+For $G$, swapping the last two marks and forgetting the last yields the re-marked curve $R$
+replacing the last mark of $B$ by $w$:
+\begin{itemize}
+  \item If $\mathrm{dropAux}(B)$ is already stable, then $R = \mathrm{addMark}(\mathrm{dropAux}(B), w)$
+        is stable and shares the same stabilization $s$ after forgetting its last mark $w$.
+  \item Otherwise, by \texttt{singleForgetReduction}, $s$ is an elementary collapse of the unstable
+        rational branch carrying the last mark of $B$. If $w$ lies on that branch, the M\"obius
+        automorphism from \texttt{ChoiceForget.Mobius} gives $R \simeq B$ and the collapse sends
+        both $w$ and the last mark of $B$ to the same point. If $w$ lies off that branch,
+        \texttt{ChoiceForget.Collapse} transports the elementary collapse to a contraction from $R$
+        to $\mathrm{addMark}(s.\mathrm{target}, s.\mathrm{contract}(w))$.
+\end{itemize}
