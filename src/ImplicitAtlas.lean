@@ -298,6 +298,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Enlarge
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Enlarge.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.LeftGrow
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.LeftGrow.Chart
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Subposet
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Subposet.Basic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Common.Ext
