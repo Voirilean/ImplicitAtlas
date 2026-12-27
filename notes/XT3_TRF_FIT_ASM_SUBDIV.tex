@@ -1,0 +1,26 @@
+\section*{XT3\_TRF\_FIT\_ASM\_SUBDIV: uniformly thick subdivisions}
+
+Lean target: \texttt{verify\_XT3\_TRF\_FIT\_ASM\_SUBDIV : ThickSubdivision}, proved by
+\texttt{\dots Fit.Assembly.Subdivision.proved}.
+
+\paragraph{Statement.} For a finite simplicial complex $F$ on a vertex set $V$ there are constants
+$\kappa$, $\delta$ such that for every mesh bound there is a subdivision of $|F|$ finer than the bound
+whose simplices satisfy a uniform secant estimate: a function on the new vertices which is
+$\eta$-Lipschitz on each simplex has a piecewise affine extension whose oscillation is controlled by
+$\kappa\eta$ times the distance.
+
+\paragraph{Construction.} If $V$ is empty the empty complex works. Otherwise identify $V$ with
+$\{0,\dots,k\}$ and take an affine basis $v$ of $\mathbb R^k$. The simplex on $v$ is carried by the
+order coordinates (partial sums of barycentric coordinates) onto the order simplex
+$\{0\le s_1\le\dots\le s_k\le 1\}$, which is triangulated by the Kuhn (Freudenthal) subdivision of mesh
+$1/m$: vertices are the monotone lattice points, simplices are chains in the unit cube order. This is
+the existing module \texttt{Kuhn.lean}. The new complex $G$ consists of those Kuhn simplices all of
+whose vertices are supported on a face $A\in F$; hence $G$ subdivides $|F|$.
+
+\paragraph{Uniform constants.} Let $\alpha$ be the operator norm of the order-coordinate isomorphism and
+$\beta$ that of its inverse. Both depend only on $k$ and $v$, not on the mesh. The secant estimate for
+Kuhn simplices (\texttt{kuhn\_simplex\_secant\_lip}) applied with linear part $L=0$ to
+$\Phi(x)=u(x)\,e_0$ bounds the difference of the piecewise affine extension at two points of a Kuhn
+simplex by $\eta\,2\beta\cdot 2k\alpha\beta$ times their distance in $\mathbb R^k$, and the latter is at
+most $\alpha(k+1)$ times the sup distance in barycentric coordinates. Therefore
+$\kappa=2\beta\cdot(2k\alpha\beta)\cdot(\alpha(k+1))$ works for every mesh.
