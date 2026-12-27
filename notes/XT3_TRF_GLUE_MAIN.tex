@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_TRF\_GLUE\_MAIN: Munkres fitting assembly}
+
+\subsection*{Target}
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Cofinal.TriangFromTube.Glue.Main.proved}:
+for every compact Hausdorff second-countable smooth $n$-manifold $B$ (with $B$ nonempty),
+every finite chart simplex cover $C : \mathrm{LocalSimplexCover}\,B\,n$ produces a finite
+triangulation $\mathrm{Tri}\,B$.
+
+\subsection*{Literature alignment}
+Munkres, \emph{Elementary Differential Topology}, \S9--\S10 and Theorems 10.4/10.6;
+Whitehead (1940).  The statement is the fitting theorem for a finite chart simplex cover,
+formalized along the Munkres $\S$10 proof route.
+
+\subsection*{Proof outline}
+The proof is the one-step assembly \texttt{Glue.Main.Fit.Assembly.of\_steps}, exported as
+\texttt{Glue.Main.Fit.Assembly.proved} and re-exported here as
+\texttt{Glue.Main.proved}.
+\begin{enumerate}
+\item \textbf{Normal refinement.} \texttt{Glue.Normal.proved} replaces the given finite chart
+  simplex cover $C_0$ by a finite cover $C$ such that each closed simplex of $C$ is contained
+  in the open simplex image of a simplex of $C_0$.
+\item \textbf{Finite induction.} For $k \le C.\mathrm{card}$ one constructs a finite abstract
+  complex $F_k$ and a map $g_k : |F_k| \to B$ that is smooth ($C^1$) on every closed face,
+  injective, locally bounded below in charts, and whose image contains
+  $\bigcup_{i<k} (C.\mathrm{simplices}\,i).\mathrm{closedImage}$ in its interior.
+  The base $k=0$ is the empty complex mapping to a base point of $B$.
+\item \textbf{Inductive step.} To insert the $i$-th chart simplex, combine the four steps:
+  thick barycentric subdivision (\texttt{Subdivision.proved}), the PL pushout gluing
+  (\texttt{Pushout.proved}), linearization of the map near the new simplex by secant
+  approximation on a thick subdivision (\texttt{Linearization.proved}), and the gluing step
+  producing the enlarged complex (\texttt{Gluing.proved}).
+\item \textbf{Compact Hausdorff conclusion.} At $k = C.\mathrm{card}$ the map
+  $g : |F| \to B$ is a continuous surjection from a compact space to a Hausdorff space and is
+  injective, hence a homeomorphism $|F| \cong B$ (\texttt{tri\_of\_good}).  This yields
+  $\mathrm{Tri}\,B$.
+\end{enumerate}
+
+\subsection*{Notes}
+The final statement coincides with the completed sibling card \texttt{XT3\_TRF\_FIT\_ASSEMBLY};
+the present card only adds the canonical entry point \texttt{Glue.Main.Basic} demanded by the
+locked target \texttt{src/Targets/XT3\_TRF\_GLUE\_MAIN.lean}.  No extra hypotheses are added and
+the target statement is unchanged.
+\end{document}
