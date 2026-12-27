@@ -534,6 +534,7 @@ import ImplicitAtlas.Impl.Full.GW.ArithmeticGenus.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.FirstChernPairing.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Choice
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceAddMark
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceConstant
