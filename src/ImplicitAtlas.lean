@@ -2062,6 +2062,7 @@ import ImplicitAtlas.Specs.Full.GW.AtlasCoverage
 import ImplicitAtlas.Specs.Full.GW.GWClass
 import ImplicitAtlas.Specs.Full.GW.GromovAnalysis
 import ImplicitAtlas.Specs.Full.GW.GromovBubblingData
+import ImplicitAtlas.Specs.Full.GW.GromovConcentration
 import ImplicitAtlas.Specs.Full.GW.GromovLocalFacts
 import ImplicitAtlas.Specs.Full.GW.GromovRegularitySteps
 import ImplicitAtlas.Specs.Full.GW.GromovWitten
