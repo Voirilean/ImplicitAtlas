@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\title{XT3\_FA2\_ELL\_ROWS\_PULLBACK：圆盘到柱端的加权拉回估计}
+\date{}
+\begin{document}
+\maketitle
+记 $D=\{|z|<1\}$。Pardon (B.5.7) 之后的注记分两部分：
+(1) $\|z\|^{-2\delta}\in L^1(D)\iff\delta<1$；
+(2) 对 $k\ge6$、$0<\delta<1$，存在与端的符号和起点 $N$ 无关的常数 $C$，使
+$W^{k,2}(D)$ 中连续函数 $f$ 与 $1$-形式 $\omega$ 经
+$z(y)=e^{-d(y)}(\cos\theta,\sin\theta)$、$d=\sigma(y_1-N)$、$\theta=-2\pi\sigma y_0$
+拉回后满足加权 $W^{k,2}$（形式为 $W^{k-1,2}$）估计，且 $|f(z)-f(0)|\le C\|f\|\,|z|$。
+
+\paragraph{(1)} 二进环带 $A_n=\{2^{-n-1}<|z|\le2^{-n}\}$ 上的积分由缩放等于
+$2^{n(2\delta-2)}\int_{A_0}$，故几何级数收敛当且仅当 $\delta<1$。
+
+\paragraph{盘上一致估计（\texttt{Disc}）} 对 $x\in D$、$y\in B(0,1/2)$ 写二阶 Taylor 公式并对 $y$
+取平均；余项用换元 $w=(1-t)y+tx$（像为 $D$ 内半径 $(1-t)/2$ 的圆盘）与 Cauchy--Schwarz。
+得到到边界一致的 $\sup_D|u|^2\le C\sum_{|\alpha|\le2}\|\partial^\alpha u\|_{L^2(D)}^2$。
+
+\paragraph{整体光滑逼近（\texttt{Approx}）} 先伸缩到半径 $t^{-1}>1$ 的圆盘（弱导数按链式法则伸缩，
+$L^2$ 中 $t\to1$ 收敛），再在其中磨光，得到全平面光滑的 $F_n\to f$ 于 $W^{k,2}(D)$。
+
+\paragraph{柱坐标（\texttt{Cyl}）} $\partial_{y_j}z=A_jz$ 为线性场，故
+$\partial^w(e^{\delta d}c(z)\partial^{\beta}u(z))$ 归纳地是同类项之和，系数 $c$ 齐次，
+次数为 $|\beta|+m$（函数 $m=0$，形式 $m=1$）。一个周期上的换元雅可比为 $2\pi|z|^2$。
+
+\paragraph{取极限（\texttt{Limit}、\texttt{Basic}）} 每一项的周期积分由数据界 $M^2+S$ 控制：
+总次数 $\le1$ 的项用点态界与 $\int_D|z|^{-2\delta}<\infty$，次数 $\ge2$ 的项用 $L^2$ 范数。
+对 $F_n$ 的经典恒等式在紧集上按 $L^1$ 取极限，得到拉回函数的弱导数射流及其范数估计；
+$f-f(0)$ 的 Lipschitz 界由梯度一致界与中值定理给出。
+\end{document}
