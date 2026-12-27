@@ -1,0 +1,46 @@
+\section*{XT3\_FA2\_FLOER\_LIN\_CONT\_NORMS\_TGT\_TAIL}
+
+\subsection*{Statement}
+Fix a geometric trivialization $g$ over $U$ with reference $x_0$, a stage $R$, a point $a$ of the
+stage with $a\in U$, and $\varepsilon>0$. There is a neighbourhood $O$ of $a$ in the standard
+topology of the stage such that for $b\in O\cap U$, every $w$ with representative $\eta_0$ of the
+reference target space and each component $d$,
+\[
+  \Bigl|\sum_{\pm}\bigl(N_\pm(\tau_b\eta_0) - N_\pm(\tau_a\eta_0)\bigr)\Bigr| \le \varepsilon\,\|w\|,
+\]
+where $N_\pm$ are the weighted tail norms of order $k-1$ in the tube coordinates of the two ends.
+Formal statement: \texttt{Norms.TgtTail.proved}. The hypothesis
+\texttt{FloerTailMultiplierContinuity} is not used; the local multiplier estimate on translated
+windows together with the uniform composition bound is enough.
+
+\subsection*{Proof}
+Let $c$ be the cut and $\xi=\eta_0(\cdot)e_d$. On the end, with $g_0=d\log(u_0)\,\xi$ the reference
+tail,
+\[
+  h_b-h_a = \bigl(\Phi(b,y)-\Phi(a,y)\bigr)g_0(y),
+\]
+where $h_b$ is the transported tail along $b$ and $\Phi$ is the complex linear part of the real
+transport written in tube coordinates. $\Phi$ is a smooth function of $t$, of the two logarithms
+and of the entries of the almost complex structures in tube coordinates
+(\texttt{Geom}, \texttt{Data}, \texttt{tail\_identity}). Derivatives of $J_b-J_a$ on compact sets
+are small for $b$ near $a$ (\texttt{Nbhd}); together with the composition bound and the local
+multiplier estimate this gives the difference estimate on one piece of the plane
+(\texttt{Piece.piece}).
+
+The triangle inequality for the jet seminorm reduces the claim to the weighted $L^2$ norm of the
+jets of $h_b-h_a$ on one period $[0,1)\times[c,\infty)$.
+
+\emph{Far part.} Choose $S$ beyond the stage radii where both logarithms of $x_0$ and $a$ are small.
+For $s\ge S$ the almost complex structures are constant in $s$, so one application of
+\texttt{piece} to the data translated by $S+n$ gives the same constants for every window
+$(-\tfrac14,\tfrac54)\times(S+n+1,S+n+3)$ (\texttt{diff\_far}). The weights on a window and on its
+enlargement differ by at most $e^{5\delta}$, and the enlarged windows overlap at most three times.
+
+\emph{Near part.} The rectangle $[0,1]\times[c,S+2]$ is covered by finitely many small balls. On a
+ball $g_0$ is bounded by the tail norm when the ball lies beyond the cut (\texttt{tail\_ball}), and
+by a patch norm through the multiplier estimate when it meets the cut (\texttt{patch\_ball}); the
+difference estimate is \texttt{diff\_ball}.
+
+Adding the squares of the estimates gives a constant $M$ independent of $w$ and of the smallness
+parameter $\varepsilon_1$ of the pieces, and $\varepsilon_1=(\varepsilon/2)/(M+1)$ closes the bound
+by $(\varepsilon/2)\,\|\xi\|$ on each end.
