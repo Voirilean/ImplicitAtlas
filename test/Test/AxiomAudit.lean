@@ -1281,6 +1281,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_TRF_COMB"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_GLUE_COVER"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_GLUE_INJ"] },
+    { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_GLUE_LOWER"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_GLUE_PUSH"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_LINEARIZE"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_PUSHOUT"] },

@@ -1,0 +1,90 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Notes for \texttt{XT3\_TRF\_FIT\_ASM\_GLUE\_LOWER}}
+\author{Implicit Atlas formalization}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Target.}
+\texttt{src/Targets/XT3\_TRF\_FIT\_ASM\_GLUE\_LOWER.lean} asks for a proof of
+\[
+  \texttt{ImplicitAtlas.Specs.Full.XP.TrfFittingGluing.LowerStep}.
+\]
+The implementation is
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/SteenrodAndComparison/
+NeighborhoodShadow/Cofinal/TriangFromTube/Glue/Main/Fit/Assembly/Gluing/Lower/Basic.lean},
+whose main declaration is \texttt{lower\_step}.
+
+\paragraph{Statement.}
+Given a chart-simplex gluing input \texttt{hi : GlueInput B n V F g} and a
+combinatorial pushout datum \texttt{P : PushoutData W F hi.F₁ hi.p hi.r}, the
+piecewise glued map
+\[
+  \texttt{gluedMap P g hi.e z}
+  =
+  \begin{cases}
+    g(\mathrm{lin}\,a\,z), & z\in |P.\mathrm{Ga}|,\\
+    e^{-1}(\mathrm{lin}\,r(\mathrm{lin}\,b\,z)), & z\notin |P.\mathrm{Ga}|,
+  \end{cases}
+\]
+satisfies the local chart lower Lipschitz estimate \texttt{Good.lower} on the
+union realization $|P.\mathrm{Ga}\cup P.\mathrm{Gb}|$: for every point $x$ of
+this realization and every atlas chart $e'$ whose source contains the image of
+$x$, there exist constants $c>0$ and $s>0$ such that for all $y,z$ in the
+realization with $\mathrm{dist}(y,x)<s$ and $\mathrm{dist}(z,x)<s$,
+\[
+  \mathrm{gluedMap}\, y,\ \mathrm{gluedMap}\, z\in e'.\mathrm{source},
+  \qquad
+  c\,\mathrm{dist}(y,z)\le
+  \mathrm{dist}(e'(\mathrm{gluedMap}\,y),\,e'(\mathrm{gluedMap}\,z)).
+\]
+
+\paragraph{Proof outline.}
+\begin{enumerate}
+\item \emph{Compactness and linear lower bounds.}
+Every face \texttt{face A} is a closed subset of the compact standard simplex,
+hence compact; finite unions \texttt{real F} are compact/closed. For a linear
+map $T$ injective on a finite union of faces, the pointwise minimum
+$m=\min(x,y)$ of two barycentric points yields a decomposition
+$x-y=\alpha(x'-y')$ with $\alpha>0$ and $x',y'$ barycentric points with disjoint
+supports.  Compactness of disjoint-support pairs gives a uniform ratio, hence a
+positive constant $c$ with $c\|x-y\|\le \|Tx-Ty\|$ (formalized as
+\texttt{linear\_lower\_of\_injOn\_real}).  A two-map version
+(\texttt{linear\_cross\_lower}) gives a cross lower bound for two linear maps
+that agree on a common family and satisfy an injectivity condition on disjoint
+support pairs.
+\item \emph{Affine/pushout maps.}
+Using \texttt{r\_ind} and affine independence, \texttt{lin r} is injective on
+the standard simplex; \texttt{bij\_b} makes \texttt{lin b} injective on
+\texttt{real P.Gb}, hence $B=\mathrm{lin}\,r\circ\mathrm{lin}\,b$ is lower
+Lipschitz there.  On the chart side, on the star of the support of the
+intersection point, the capture hypothesis \texttt{F₁\_capture} puts the image
+faces into $F_1$, where $e\circ g=\mathrm{lin}\,p$; thus
+$A=\mathrm{lin}\,p\circ\mathrm{lin}\,a$ is injective and lower Lipschitz on the
+star.  The gluing relation identifies the common part and yields the mixed
+lower bound.
+\item \emph{Chart transition.}
+For atlas charts $e,e'$, the transition $e^{-1}\!\circ e'$ is smooth on its open
+source and its inverse is also smooth (from the smooth-manifold compatibility
+axioms).  On a small neighbourhood of a point, smoothness supplies a local
+Lipschitz constant for the inverse, hence a local lower Lipschitz bound for the
+transition (\texttt{chart\_transition\_local\_lower}).  This converts the
+estimate in chart $e$ into the required estimate in an arbitrary chart $e'$.
+\item \emph{Case split at the base point $x$.}
+If $x$ lies only in $|P.\mathrm{Ga}|$ (resp. only $|P.\mathrm{Gb}|$), compactness
+separates it from the other closed realization and one uses the original
+\texttt{Good.lower} of $g$ (resp. the simplex-side lower bound).  If $x$ lies
+in the intersection, the capture argument gives a whole neighbourhood of the
+chart-side point inside $F_1$; the lower bounds for $A$, $B$, and the mixed
+pair, followed by the chart-transition estimate, give the result.
+\end{enumerate}
+
+\paragraph{Literature alignment.}
+This is the local embedding/PL-gluing step in the triangulation/fitting
+argument of Whitehead, \emph{On $C^1$-complexes} (1940), and Munkres,
+\emph{Elementary Differential Topology}, \S 10 (chart-simplex gluing).  The
+combinatorial pushout and the treatment of faces follow the finite simplicial
+complex conventions of Munkres \S 7--\S 8 and Rourke--Sanderson, Ch.~2.
+
+\end{document}
