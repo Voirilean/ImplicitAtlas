@@ -1,0 +1,23 @@
+\section*{XT3\_TRF\_FIT\_ASM\_PUSHOUT}
+
+\paragraph{Statement.} Let $F\supseteq F_1$ and $H$ be finite simplicial complexes, and let $p$ and
+$r$ be vertex values in $\mathbb R^n$ whose linear extensions are injective on $|F_1|$ and on $|H|$.
+Then there are complexes $G_a$, $G_b$ on a common vertex set and linear maps $a$, $b$ such that
+$a:|G_a|\to|F|$ and $b:|G_b|\to|H|$ are bijective subdivisions and $z\in|G_a|$ equals
+$z'\in|G_b|$ exactly when $a(z)\in|F_1|$ and $p(a z)=r(b z')$. (Rourke--Sanderson,
+\emph{Introduction to PL topology}, Ch.~2.)
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item On a face $A$ of $F_1$ or of $H$ the map is injective, so it has an affine left inverse
+$g_A$. Take on $\mathbb R^n$ the finitely many affine functionals given by the coordinates of $g_A$,
+the residual $z-p(g_Az)$ and the total mass of $g_Az$.
+\item On $|F|$ consider these functionals composed with $p$, together with the barycentric
+coordinates; similarly on $|H|$ (\texttt{Arr.lean}). The sign vectors cut both into convex cells.
+\item Choose one point $c(\tau)\in\mathbb R^n$ for every sign vector $\tau$ on $\mathbb R^n$. Over a
+face $A$ of $F_1$ or of $H$ the representative point of a cell is $g_A(c(\tau))$
+(\texttt{Side.lean}); elsewhere it is arbitrary.
+\item The chains of cells give a barycentric subdivision of each complex (\texttt{Cells.lean}).
+\item A cell of $F$ over $F_1$ and a cell of $H$ with the same $\tau$ are identified
+(\texttt{Basic.lean}). Uniqueness of barycentric representations gives the gluing condition.
+\end{enumerate}
