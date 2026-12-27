@@ -812,6 +812,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Transf
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerThickening.Bridge.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerThickening.Bridge.Chart
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerThickening.Bridge.Weak
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerThickening.Pair.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerThickening.Spatial.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferAlgebra.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.Rows.Basic
