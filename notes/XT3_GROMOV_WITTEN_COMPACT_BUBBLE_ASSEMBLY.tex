@@ -1,0 +1,11 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_ASSEMBLY: Contraction and Cluster-Point Assembly}
+
+Following McDuff--Salamon (Theorem~5.3.1), the cluster-point assembly in Gromov compactness is reduced cleanly into three independent parallel lemmas:
+
+\begin{enumerate}
+  \item \textbf{Contraction and descent} (\texttt{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_ASSEMBLY\_CONTRACT}): forget the $S.\ell$ auxiliary marks of $S.C$, contract all unstable rational components on which $T.u$ is constant, and descend $T.u$ to a stable $J$-holomorphic map $b : \mathrm{StableMap}\;J\;\beta\;g\;n$ with a contraction $p : \mathrm{restrictMarks}\;S.C\;\to\;b.\mathrm{domain}$ satisfying $T.u = b.u \circ p$.
+  \item \textbf{Rigidification lifting and graph convergence} (\texttt{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_ASSEMBLY\_LIFT}): choose a rigidification $\rho$ on $b.\mathrm{domain}$ avoiding nodes, marks, and images of contracted components, lift its points to $w$ on $S.C$, and along a subsequence $\varphi$ approximate $w$ by legal DM-stable extra marks $M_k$ on $a(S.\mathrm{idx}(T.\psi(\varphi(k))))$ via \texttt{ChoiceAddMark} and $T.\mathrm{visible}$, obtaining graph convergence on the combined $(n + S.\ell + \rho.\ell)$-marked universal curve.
+  \item \textbf{Forgetful continuity} (\texttt{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_ASSEMBLY\_FORGET}): apply the continuous forgetful map forgetting the $S.\ell$ auxiliary marks together with uniqueness of stabilization and compactness of the limit graph to conclude that $(a_m).\mathrm{classOf} \in \mathrm{forgottenBall}\;D\;b\;\rho\;\varepsilon$ for arbitrarily large $m$.
+\end{enumerate}
+
+The module \texttt{ImplicitAtlas.Impl.Full.GW.GromovBubbling.Assembly.Basic} composes these three results directly without \texttt{sorry}.
