@@ -2029,6 +2029,7 @@ import ImplicitAtlas.Specs.Full.GA.Thickenings
 import ImplicitAtlas.Specs.Full.GA.VirtualOrientation
 import ImplicitAtlas.Specs.Full.GW.AtlasCoverage
 import ImplicitAtlas.Specs.Full.GW.GWClass
+import ImplicitAtlas.Specs.Full.GW.GromovAnalysis
 import ImplicitAtlas.Specs.Full.GW.GromovWitten
 import ImplicitAtlas.Specs.Full.GW.JPath
 import ImplicitAtlas.Specs.Full.GW.MarkedNodes
