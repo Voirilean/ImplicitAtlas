@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{ctex,amsmath,amssymb}
+\begin{document}
+\section*{XT3\_STEENROD\_SMOOTH\_EULER\_THOM：Thom 类的存在唯一性}
+
+陈述（Pardon §5.3，Def.~5.3.2）：可度量底空间 $B$ 上秩 $r$ 实向量丛 $E$ 的
+$\check H^r(E,E\setminus 0;\mathfrak o_E)$ 中恰有一个类，它在每个局部平凡化图卡上
+拉回为 $\mathbb R^r$ 的同义类。Lean 声明
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.ThomClass.proved}。
+
+证明步骤。
+\begin{enumerate}
+\item \texttt{metrizableSpace\_totalSpace}（Metrizable.lean）：总空间可度量。用从属于平凡化
+  基本开集的单位分解，把 $E$ 嵌入 $B\times\ell^\infty(B;\mathbb R\times\mathbb R^r)$。
+  这是使用层性质引理（要求 $Y$ 可度量）所需的。
+\item 指标取全部 $(e,U)$：局部平凡化 $e$ 与 $U\subseteq e.\mathrm{baseSet}$；开集
+  $E|_U$ 覆盖总空间。
+\item 子卡 Local 给出每个图卡上的低次消失、沿图卡拉回的单射性和局部类 $\sigma_{(e,U)}$。
+\item 相容性：在 $U_1\cap U_2$ 上沿图卡 $(e_1,U_1\cap U_2)$ 拉回，两侧都等于同义类，
+  单射性给出相等。
+\item 子卡 Sheaf 把 $\sigma$ 粘成唯一的整体类 $\tau$。$\tau$ 满足 Thom 类条件由
+  \texttt{chartPull\_restrict}（拉回的复合）得出；唯一性由单射性与层唯一性得出。
+\end{enumerate}
+范围：只用子卡 Sheaf、Local 的已集成结论，没有新增假设。
+\end{document}
