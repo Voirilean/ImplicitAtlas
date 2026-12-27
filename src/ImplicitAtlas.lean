@@ -1841,6 +1841,7 @@ import ImplicitAtlas.Specs.Full.EL.EllipticLocal
 import ImplicitAtlas.Specs.Full.EL.EndSpectrum
 import ImplicitAtlas.Specs.Full.EL.FloerCovariantDerivative
 import ImplicitAtlas.Specs.Full.EL.FloerDerivative
+import ImplicitAtlas.Specs.Full.EL.FloerDerivativeTransport
 import ImplicitAtlas.Specs.Full.EL.FloerEnds
 import ImplicitAtlas.Specs.Full.EL.FloerHoferOrientation
 import ImplicitAtlas.Specs.Full.EL.FloerHomotopy
