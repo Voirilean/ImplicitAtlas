@@ -1,0 +1,32 @@
+\section*{XT3\_FA2\_ELL\_ROWS\_EVAL: point evaluations and finite dimensional terms of the two rows}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Lemma B.5.2 (pp.~145--146), Section C.4, (C.5.6), (C.5.8).
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.Rows.Evaluations.proved}
+(file \texttt{Rows/Evaluations/Basic.lean}). The statement is \texttt{ConstrainedRowsExist} for every
+admissible datum, weights and comparison realization.
+
+\paragraph{From representatives to a bounded map.} Let $X$ realize a space of tuples $T$ with norm
+$\mathrm{nrm}$ (\texttt{IsClassRealization}), and let $P\subset T\times V$ be a linear, single valued
+relation such that every admissible $t$ has a value $v$ with $\|v\|\le K\,\mathrm{nrm}(t)$. Choose a
+representative of each $x\in X$ and take its value $f(x)$. Two representatives differ by a tuple of
+norm zero, whose value vanishes by the bound, so $f(x)$ is a value of every representative. Hence $f$
+is linear and $\|f(x)\|\le K\|x\|$ (\texttt{exists\_clm\_of\_values}).
+
+\paragraph{Core points.} Marked points, moving intersection points and core branches of nodes lie on
+$\Sigma_{\mathrm{core}}$. Take a punctured core chart $c$ containing the point; $k\ge 6$ gives
+$W^{k,2}\hookrightarrow C^0$ with an interior estimate on a ball inside the punctured core. The value
+is transported to the required chart $a$ by the frame cocycle. Only compatibility on the punctured
+overlaps is available, so the neighbourhood is first shrunk to the punctured chart target
+(\texttt{punctured\_change}, \texttt{exists\_core\_value}).
+
+\paragraph{Bubble end nodes.} In the weighted row the value is the constant $s_{2.1}(e)$, bounded by
+the source norm. In the ordinary row it is the centre value $u_2(e)(0)$ of the continuous disc
+representative, bounded by the interior estimate on the ball of radius $1/2$.
+
+\paragraph{Finite dimensional terms.} $(v,b)\mapsto\lambda(b)-\sum_i d\lambda_i(\mathrm{proj}_i v_i)$
+is a core form: compatible, smooth on the chart targets and zero on the collars. It is therefore an
+element of both targets with vanishing end part. The domain $(\mathbb R^\iota)^r\times E$ is finite
+dimensional, so the induced map into the Banach target is bounded; composing with
+$(x,b)\mapsto((\mathrm{cross}_i x)_i,b)$ gives the \texttt{FiniteTermMap}. The specification holds for
+every representative because a tuple of norm zero vanishes almost everywhere on the punctured chart
+targets and on the end strips.
