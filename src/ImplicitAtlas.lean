@@ -287,6 +287,7 @@ import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Naturality
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.Generators
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.ProdAction
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Defs
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Psi.Basic
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Witness.Basic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActChart.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main

@@ -1,0 +1,49 @@
+% XT3_FLOER_AUG_BDRY_PSI
+\section*{胞腔复形到同伦余极限的比较映射 $\Psi$}
+
+设 $S$ 为有限偏序集，$B$ 为其上的 Boolean 分层数据（秩 $r=\mathrm{rank}$、关联号
+$\varepsilon,\varepsilon_{\top}$，满足两条菱形恒等式），$G:S\to\mathrm{Ch}(R)$ 为任意函子。
+胞腔复形 $\mathrm{Cell}^n=\bigoplus_a G(a)^{n+r(a)}$，
+\[
+d(x_a)=(-1)^{r(a)}d_Gx_a+\sum_{a<c,\;r(a)=r(c)+1}\varepsilon(a,c)\,\iota_{ac}x_a .
+\]
+目标是 $\Psi:\mathrm{Cell}\to\mathrm{hocolim}\,G$，
+$\Psi(x_a)=\sum_{\sigma}\chi(\sigma)\,x_a[\sigma]$，和取遍从 $a$ 出发的长度 $r(a)$ 的旗
+$\sigma=(a=\sigma_0<\dots<\sigma_{r(a)})$，$\chi(\sigma)=\prod\varepsilon(\sigma_i,\sigma_{i+1})\cdot
+\varepsilon_{\top}(\sigma_{r(a)})$。全部结论对任意 $G$ 成立，不需要有界性或自由性假设。
+
+Lean 声明（模块 \texttt{ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Psi.Basic}）：
+\texttt{cellD\_sq}、\texttt{psi\_chain}、\texttt{psiHom\_quasiIso}，合并为 \texttt{proved}。
+
+\subsection*{局部组合引理：带号立方体上的链}
+固定 $a$，$\mathrm{Set.Ici}\,a$ 同构于 $r(a)+1$ 元集的全部真子集。从 $a$ 出发的旗对应该集合上的
+严格递增子集链（\texttt{code}）。对“立方体上支撑在固定长度链上的函数”定义边界算子 \texttt{bd}
+（删去一个中间项，符号为其位置），以及满足菱形条件的关联号所给出的带号基本链 \texttt{zc}。
+归纳于集合大小（锥构造）得 \texttt{exactness}：长度低于最大的闭链都是边界；最大长度的闭链都是
+\texttt{zc} 的常数倍。搬回旗上即 \texttt{local\_exact}，并且 $\mathrm{zc}(\sigma)=\chi(\sigma)$
+（\texttt{chainSign\_eq}）。系数在任意交换群中，因此无需对 $G(a)$ 作任何假设。
+
+\subsection*{全微分的分量公式}
+对首项为 $a$ 的旗 $\rho$（长度 $p$），\texttt{ca\_flagD} 把同伦余极限的微分写成三项：
+内部微分 $(-1)^p d_G$；保持首项的面（\texttt{bdS}）；删去首项的面（推前
+$G(\sigma_0)\to G(a)$）。
+
+\subsection*{$d^2=0$ 与链映射}
+\texttt{cellD\_sq}：内部微分平方为零；两个交叉项因 $(-1)^{r}$ 相差一号抵消；两次推前的和按菱形
+恒等式消去。\texttt{psi\_chain} 按旗的首项 $b$ 分情形：$b=a$ 时内部微分匹配，中间面与末面由
+$\chi$ 是闭链消去（\texttt{bdS\_chainSign}，用到两条菱形恒等式）；$b\neq a$ 时只有删首项的面
+非零，仅当 $a<b$、$r(a)=r(b)+1$ 时出现，且
+$\chi(a{:}{:}\rho)=\varepsilon(a,b)\,\chi(\rho)$。
+
+\subsection*{拟同构：锥零调性}
+\texttt{cone\_acyclic}：对向上封闭的 $U\subseteq S$，若胞腔闭链 $w$ 与余极限链 $z$ 均支撑在
+$U$ 且 $dz=\Psi w$，则存在 $w',y$ 使 $dw'=w$、$\Psi w'+dy=z$。对 $|U|$ 归纳：取 $U$ 中极小元
+$a$；$a$ 分量上 $z$ 的方程正是立方体上的阶梯，逐长度用 \texttt{local\_exact} 解出原像 $Y$，最高
+长度处的闭链给出 $c\in G(a)$，取 $w'_a=c$。减去 $\Psi c+dY$ 后支撑落入 $U\setminus\{a\}$（仍向上
+封闭）。由此得单射与满射（\texttt{psiHom\_quasiIso}）。
+
+\subsection*{手核}
+$S$ 为单点时 $r=0$，$\Psi=\varepsilon_{\top}\cdot\mathrm{id}=\pm\mathrm{id}$。
+$S=\{c<s_1,s_2\}$ 时由 $\varepsilon(c,s_1)\varepsilon_{\top}(s_1)+\varepsilon(c,s_2)\varepsilon_{\top}(s_2)=0$
+得 $\Psi(x_c)=e\,(x_c[c<s_1]-x_c[c<s_2])$，$e=\varepsilon(c,s_1)\varepsilon_{\top}(s_1)$。
+这两项是手算核对，没有另立 Lean 声明。
