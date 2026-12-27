@@ -393,6 +393,7 @@ import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Compose
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Factors
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Main
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Transport
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Main
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Composition
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Continuous
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Datum

@@ -1124,6 +1124,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_DESCENT"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_PULLBACK_TATLAS"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_PULLBACK_TORIENT"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_RESOLUTION_PULLBACK"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_RESOLUTION_PULLBACK_ATLAS"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_RESOLUTION_PULLBACK_CORE"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_RESOLUTION_PULLBACK_DIAGRAM"] },
