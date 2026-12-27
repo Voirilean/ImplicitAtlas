@@ -1,0 +1,33 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_SMOOTH: (5.3.3) 同伦的相对端点光滑化}
+
+对应 Pardon, arXiv:1309.2370, \S5.3, (5.3.3) 证明的分析步骤. 实现在
+\texttt{Impl/Full/XP/Completion/SteenrodAndComparison/EulerData/Homotopy/Smooth/Basic.lean}
+的 \texttt{proved}.
+
+\paragraph{命题.} $E\to B$ 为秩 $r$ 光滑向量丛, $B$ 为可度量化流形 (不假设 $\sigma$-紧),
+$H$ 是 $s$ 到 $s'$ 的连续截面同伦, $[0,1]$ 上零点轨迹紧且落在开集 $U$ 中. 则
+$B\times[0,1]$ 上存在光滑截面 $S$, 使 $t\le 1/3$ 时 $S=s$, $t\ge 2/3$ 时 $S=s'$,
+零点集紧且落在 $U\times[0,1]$ 中.
+
+\paragraph{证明.}
+记 $K$ 为零点轨迹在 $B$ 中的投影, 取紧集 $L$ 使 $K\subset W=\mathrm{int}\,L\subset L\subset U$.
+取光滑截断 $\psi$ ($t\le 4/9$ 为 $0$, $t\ge 5/9$ 为 $1$) 与 $\chi$ (在 $[4/9,5/9]$ 上为 $1$,
+在 $t\le 1/3$, $t\ge 2/3$ 上为 $0$). 令 $G(x,t)=H(x,\psi(t))$; 当 $x\notin W$ 时 $G\neq 0$.
+用平凡化与单位分解造纤维内积 $\langle\,,\rangle$ (只需连续). 条件
+$\langle M(q),G(q)\rangle>0$ ($x\notin W$) 在纤维中是凸的 (开半空间), 局部有光滑解
+($x\notin W$ 处取平凡化中的常值截面, $W$ 上取零截面), 故可用光滑单位分解黏合出 $M$. 令
+\[
+S=(1-\chi)\bigl((1-\psi)s+\psi s'\bigr)+\chi M .
+\]
+端点性质直接可见. 对 $x\notin W$: 若 $t\in(4/9,5/9)$ 则 $S=M\neq0$; 否则
+$(1-\psi)s+\psi s'=G$, 从而 $\langle S,G\rangle=(1-\chi)\langle G,G\rangle+\chi\langle M,G\rangle>0$.
+故零点落在 $W\times[0,1]$, 又零点集闭, 从而紧.
+
+\paragraph{无 $\sigma$-紧假设时的单位分解.}
+\texttt{sigmaCompact\_of\_preconnected}: 连通的仿紧局部紧 Hausdorff 空间是 $\sigma$-紧的
+(取闭包紧的局部有限开覆盖, 沿相交关系可达的部分既开又闭). 因此 $B\times[0,1]$ 按 $B$ 的连通分支
+分成开闭的 $\sigma$-紧块, 在每块上用 Mathlib 的光滑 Urysohn 引理再黏合
+(\texttt{urysohn\_cyl}), 然后由 \texttt{BumpCovering} 得到从属于任意开覆盖的光滑单位分解
+(\texttt{exists\_partition\_cyl}).
+
+\paragraph{其他.} \texttt{contMDiff\_val\_Icc}: 包含映射 $[0,1]\to\mathbb R$ 是光滑的.
