@@ -478,6 +478,7 @@ import ImplicitAtlas.Impl.Full.GW.ArithmeticGenus.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback
+import ImplicitAtlas.Impl.Full.GW.IsoLift.Basic
 import ImplicitAtlas.Impl.Full.GW.MarkedNodes.Topology
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
