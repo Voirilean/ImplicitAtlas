@@ -1,0 +1,19 @@
+\section*{Smoothness of the tame path in a model space (GW\_TAME\_PATH\_CHART)}
+
+Pardon, arXiv:1309.2370v6, \S9.1 and the proof of Lemma 9.3.2.  Let $E$ be a finite-dimensional
+real vector space, $D$ a normed space and $A,B\colon U\to\mathrm{End}(E)$ smooth maps on
+$U\subseteq D$.  Put $S=(A+B)^{-1}(A-B)$ and
+\[ J_t=(1+tS)\,A\,(1+tS)^{-1}. \]
+Assume $A(y)+B(y)$ is invertible for $y\in U$ and $1+tS(y)$ is invertible for $(t,y)\in[0,1]\times U$.
+Then
+\begin{enumerate}
+\item for any set $s$ and any smooth $G\colon s\to\mathrm{End}(E)$ with invertible values,
+  $q\mapsto G(q)^{-1}$ is smooth on $s$: $\mathrm{End}(E)$ is complete, so inversion is analytic
+  at every unit, and one composes;
+\item $(t,y)\mapsto J_t(y)$ is $C^\infty$ on $[0,1]\times U$ (apply (i) to $A+B$ and then to
+  $1+tS$; no openness of the sets is needed);
+\item $(t,y,c)\mapsto J_t(y)c$ is $C^\infty$ on $[0,1]\times U\times E$, and for fixed $t\in[0,1]$
+  the map $y\mapsto J_t(y)$ is $C^\infty$ on $U$.
+\end{enumerate}
+The Lean statements are in \texttt{Impl/Full/GW/TamePath/Chart.lean}; $S$ and $J_t$ are those of
+\texttt{Impl/Full/GW/TamePath/Fiber.lean}.
