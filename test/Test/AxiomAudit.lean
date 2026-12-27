@@ -1109,6 +1109,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_ZERO_CW"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_ZERO_GLUE"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_BRIDGE"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_FRED_APPROX_PERTURB"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_FRED_APPROX_PERTURB_COMPACT"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_FRED_APPROX_PERTURB_MODELS"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_FRED_APPROX_PERTURB_TRANSPORT"] },
