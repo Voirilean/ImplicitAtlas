@@ -1,0 +1,26 @@
+\section*{XT3\_VC\_PRODUCT\_ASSOC\_MAP: 沿 $\mathrm{prodAssoc}$ 的区间图态射}
+
+对应 Pardon, \emph{The implicit atlas theorem}, Def.~6.3.2 的结合律. 实现在
+\texttt{Impl/Full/XP/Completion/VirtualCycle/Product/Comparison/Basic.lean}.
+
+记 $P=\mathcal A\sqcup\mathcal B$, $S=\mathcal B\sqcup\mathcal C$, $Q=P\sqcup\mathcal C$,
+$Q'=\mathcal A\sqcup S$, 图卡数据均为乘积.
+
+\paragraph{形变空间.} $\psi_{a,b}$ (\texttt{assocD}) 是四个 \texttt{prodDeform} 同胚的复合
+\[
+X^{Q'}_{a,b}\cong X^{\mathcal A}\times X^{S}\cong X^{\mathcal A}\times(X^{\mathcal B}\times X^{\mathcal C})
+\cong (X^{\mathcal A}\times X^{\mathcal B})\times X^{\mathcal C}\cong X^{Q}_{a,b}.
+\]
+$\Psi$ (\texttt{assocE}) 是相应的障碍空间等价, $\psi(z)$ 的 $E$ 分量为 $\Psi(z_E)$ (\texttt{assocD\_fst}).
+支集: 对 $\mathrm{prodAssoc}(K_L)=K_R$ 有
+$\psi(z)\in\mathrm{supp}\,K_L\iff z\in\mathrm{supp}\,K_R$ (\texttt{assocD\_supp});
+$K_L$ 不必是乘积紧集, 因此直接用两次 \texttt{chart\_foot\_base}.
+
+\paragraph{等变与链映射.} 对 $\gamma\in\Gamma_Q$ 取分量相同的 $\gamma'\in\Gamma_{Q'}$ (\texttt{assocGamma}),
+则 $\gamma\circ\psi=\psi\circ\gamma'$, 对偶定向线上的作用同样交换 (\texttt{lineMap\_action}).
+于是 $\psi_*\otimes\Psi_*$ 保持不变子模块, 给出不变扭链的链映射 (\texttt{chainMap}),
+再经次数平移得到各区间分量 (\texttt{component}), 满足 \texttt{IsAssocPartial}.
+
+\paragraph{自然性.} $\psi$ 与结构映射交换 (\texttt{prodDeform\_map}); 归一化权重相等
+$w_{Q'}=w_Q$, 因为两侧相应群的阶都等于三个因子群阶之积 (\texttt{card\_assoc}).
+故得区间图态射 \texttt{comparison}, 主定理为 \texttt{proved}.
