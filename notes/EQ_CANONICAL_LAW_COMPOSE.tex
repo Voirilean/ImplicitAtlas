@@ -1,0 +1,33 @@
+\section*{EQ\_CANONICAL\_LAW\_COMPOSE}
+Laws of the canonical chain-level formula (Pardon, arXiv:1309.2370v6, (7.3.6), (7.3.8)).
+All declarations are in \texttt{Impl/Full/EQ/CanonicalLaws/Composite/Basic.lean}; the target is
+\texttt{Composite.proved}.
+
+\subsection*{L4: relabelling and the product with a simplex}
+\texttt{relabel\_cross}: $\mathrm{relabel}_e\circ(\;\times_a\tau)
+=(\;\times_{e a}\tau)\circ\mathrm{relabel}_e$. On a generator of multi-degree $k$ this is the sign
+identity \texttt{sign\_relabel}
+\[
+  \mathrm{crossSign}(k,a,m)\,\mathrm{koszul}_e(k+m\,\delta_a)
+  =\mathrm{koszul}_e(k)\,\mathrm{crossSign}(e_*k,e a,m),
+\]
+whose exponent difference is even because every index is counted an even number of times
+(\texttt{atLeast\_embDomain\_parity}).
+
+\subsection*{L2: two canonical steps compose}
+\texttt{canonical\_comp}. The composite enumeration lists first the new indices of the first step.
+For the induction the seeds are reindexed by $\mathrm{Fin}(k'+k)$ and built as \texttt{app}, one
+seed of the first step at a time, so that removing the first crossing on both sides is true by
+definition. The induction is \texttt{compose}; its ingredients are
+\begin{itemize}
+\item naturality of the iterated crossing under pushforward (\texttt{crossAll\_naturality}), from
+  \texttt{augmentedPush\_cross} and \texttt{lineMul\_lineCast} (a case of \texttt{prodDual\_tr});
+\item L4 for one crossing (\texttt{step\_rl});
+\item $\mathrm{relabel}_{e'}\circ\mathrm{relabel}_e=\mathrm{relabel}_{e'e}$
+  (\texttt{relabel\_relabel}, with the Koszul parity \texttt{koszul\_trans\_parity}).
+\end{itemize}
+The coordinates of the composite are identified with those of the two steps by
+\texttt{compG\_apply}, \texttt{compPsi\_apply}, and the independence of the formula from the type
+indexing the enumeration is \texttt{canonical\_reindex}.
+
+No statement was weakened and no hypothesis added.
