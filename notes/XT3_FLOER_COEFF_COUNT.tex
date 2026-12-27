@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+
+\section*{XT3\_FLOER\_COEFF\_COUNT: $(7.8.2)$, second step}
+
+Reference: J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes}
+(arXiv:1309.2370v6), \S 4.3, Lemma~5.2.6, \S 7.3 and (7.8.1)--(7.8.2).
+
+\begin{theorem}[\texttt{starDegree\_eq\_count}]
+Let $(X,A,\omega)$ be everywhere regular. There is a family of functionals
+$\mathrm{orientEval}$ on the orientation fibres of $\omega$ over the top strata, built from $A$
+and $\omega$ only, such that for all resolution data $\rho$ and every $t$ of virtual dimension
+zero: if $s_*\lambda - c\,[E]$ is a boundary, then $c$ is the signed count of the points of
+$X(f\sigma,p,q)$.
+\end{theorem}
+
+\subsection*{Point classes}
+For a space $M$ and $y\in M$ write $\mathrm{pt}_y\in H_0(M,M\setminus y;R)$ for the class of
+the constant simplex at $y$. Since the standard $0$-simplex is a point, every relative
+$0$-chain is a multiple of $\mathrm{pt}_y$, so $\mathrm{pt}_y$ generates $H_0$. If $M$ is
+discrete, the sum of the coefficients of the simplices at $y$ vanishes on boundaries, because
+every $1$-simplex is constant; hence $m\,\mathrm{pt}_y=m'\,\mathrm{pt}_y$ forces $m=m'$.
+Point classes are preserved by maps of pairs, and $m\,\mathrm{pt}_y$ changes coefficients to
+$m\,\mathrm{pt}_y$ over $R$.
+
+\subsection*{The functional}
+Let $t,s$ be a stratum with stratum atlas of dimension zero, everywhere regular. The thickening
+of the empty chart is then discrete (the local models have dimension zero). For a point $x$,
+put $y=\mathrm{base}(x)$ and define $\mathrm{coeff}(g)\in\mathbb Z$ by
+\[
+\omega_{\emptyset,x,y}(g)(\mathrm{pt}_0)=\mathrm{coeff}(g)\cdot\mathrm{pt}_y .
+\]
+(If $y$ lies in the boundary no interior point lies over $x$, and the functional is zero.)
+$\mathrm{orientEval}$ is $\mathrm{coeff}$ at the top stratum.
+
+\subsection*{Comparison with the pulled back atlas}
+Let $\rho$ be resolution data and $x$ a point of the top closed stratum atlas $B$ of the finite
+subatlas. The sub-atlas restriction identifies the empty thickening of $B$ with that of
+$f^*A$, and \texttt{PullbackIdentification} identifies the latter with that of $A$ over the
+stratum $\kappa(\mathrm{top})=\mathrm{top}$. Applying \texttt{$\theta$\_interior} at
+$I=\emptyset$ to $\mathrm{pt}_0$, and writing the value on the pulled back side as
+$r\,\mathrm{pt}$, injectivity of $m\mapsto m\,\mathrm{pt}$ on the side of $A$ gives
+$r=\mathrm{coeff}(\theta g)$. By \texttt{$\theta$\_$\omega$}, $\theta$ carries $f^*\omega$ to
+$\omega$, so $r$ is the orientation weight of the corresponding point of $X(f\sigma,p,q)$.
+This is the value required by \texttt{IntValue}.
+
+\subsection*{Assembly}
+The augmented side (\texttt{RegularAugmentedStatement}) writes $s_*\lambda$, up to a boundary,
+as the vertex inclusion of the pushforward of a cone cycle whose local values are those of the
+orientation section. The point count (\texttt{RegularPointCountStatement}) evaluates the
+obstruction trace of that pushforward as $N=\sum_x \mathrm{weight}(x)$. By the fundamental
+class lemma the class equals $N$ times that of the fundamental cycle, and the fundamental class
+map shows that a multiple of $[E]$ which is a boundary vanishes. Hence $c=N$, and the points of
+the closed stratum are in bijection with those of $X(f\sigma,p,q)$.
+
+\end{document}
