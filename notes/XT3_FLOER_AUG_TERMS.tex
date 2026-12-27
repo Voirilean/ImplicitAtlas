@@ -1,0 +1,24 @@
+\section{Term-Level Coherence for Augmented Flow Diagrams}
+
+This note documents the assembly of the three term-level coherence laws for an
+augmentation datum $\mathrm{data}$ at a flow triple $t$ (Pardon \S7.3,
+(7.3.3), Definition~7.3.3, and (7.3.10)) in
+\texttt{src/ImplicitAtlas/Impl/Full/FA/AugmentedCoherence/Terms/Main.lean}.
+
+\begin{enumerate}
+  \item \textbf{Enlargement and pushforward coherence (\texttt{Coherent})}:
+    The unit and transitivity laws for \texttt{extendMap} come directly from
+    \texttt{extendSelfTrans} (\texttt{XT3\_FLOER\_AUG\_TERMS\_EXT}), and the
+    commutativity of \texttt{extendMap} with \texttt{pushMap} comes from
+    \texttt{extendPush} (\texttt{XT3\_FLOER\_AUG\_TERMS\_PUSH}).
+  \item \textbf{Obstruction diagram coherence (\texttt{ObsCoherent})}:
+    Provided directly by \texttt{obsCoherent} from
+    \texttt{AugmentedCoherence/Obs/Main.lean}.
+  \item \textbf{Term-level naturality of $s_*$ (\texttt{PushCoherent})}:
+    Since \texttt{relMap} factors as
+    $\mathrm{shiftMap}(\mathrm{extendMap}) \circ \mathrm{pushMap}$,
+    applying \texttt{shiftMap\_comp} and the two identities in
+    \texttt{sStarTerms} (\texttt{XT3\_FLOER\_AUG\_TERMS\_SSTAR}) yields
+    $\mathrm{shiftMap}(\mathrm{relMap}) \circ \mathrm{pushApp}
+      = \mathrm{pushApp} \circ \mathrm{obsMap}$.
+\end{enumerate}

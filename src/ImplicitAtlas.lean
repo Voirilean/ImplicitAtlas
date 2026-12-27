@@ -313,6 +313,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Input.Order
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.SStar.Extend
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.SStar.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.SStar.Push
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Terms.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.AtlasTransport
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Diagrams
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Faces
