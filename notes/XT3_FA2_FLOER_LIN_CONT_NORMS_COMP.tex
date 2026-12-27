@@ -1,0 +1,15 @@
+\section{XT3\_FA2\_FLOER\_LIN\_CONT\_NORMS\_COMP: Uniform Sobolev Composition Bound}
+
+This card proves \texttt{FloerUniformCompositionBound} (Pardon arXiv:1309.2370v6 \S C.4, \S C.13): for $k \ge 4$, relatively compact open domains $V \Subset U \subset \mathbb{R}^2$, compact $K \subset \mathbb{R} \times \mathbb{R}^n$, and finite bound $R$, there exists $C \ge 0$ depending only on $(n, k, U, V, K, R)$ such that for any open $W \supseteq K$, any smooth $\Phi : W \to \mathbb{R}$ with $\|D^r \Phi(z)\| \le M$ on $K$ for all $r \le k$, and any continuous $f : U \to \mathbb{R}^n$ with graph in $K$ and $\sum_i \|f_i\|_{W^{k,2}(U)} \le R$, we have $\Phi(y_0, f(y)) \in W^{k,2}(V)$ with
+\[
+  \|\Phi(y_0, f)\|_{W^{k,2}(V)} \le C M.
+\]
+
+\paragraph{Proof outline.}
+\begin{enumerate}
+  \item Choose an intermediate open set $V \Subset V_0 \Subset U$ and apply \texttt{smoothInputBounds} on $(V_0, V)$ to obtain uniform $C^{k-2}$ bounds $L$ and $L^2$ jet bounds $B$ for smooth inputs of $W^{k,2}(V_0)$-norm $\le R$.
+  \item Extract the explicit constant $C$ from the pointwise Fa\`a di Bruno chain rule (\texttt{chainPointwise\_linear}) and $L^2$ integration over $V$, pulling the derivative bound $M'$ out linearly.
+  \item For any $\varepsilon > 0$, pass to an open neighborhood $W_1 \subseteq W$ of $K$ where $\|D^r \Phi\| \le M + \varepsilon$ for $r \le k$, take a compact thickening $K_1 = \overline{B}_{\rho/2}(K) \subset W_1$, and apply \texttt{smoothCompactExtension} to obtain a globally smooth Lipschitz extension $\Phi'$ agreeing with $\Phi$ on $K_1$ (hence sharing all derivatives with $\Phi$ on $B_{\rho/2}(K)$).
+  \item Mollify $f$ via \texttt{compositionMollifyUniform} (which gives $W^{k,2}(V_0)$-norm $\le R$, $L^2$ convergence, and uniform convergence on $\overline{V_0}$ via \texttt{mollify\_chartWordDeriv}); for sufficiently large indices, the graph of $f_a$ on $V$ lies in $B_{\rho/2}(K)$, so $\|\Phi'(y_0, f_a)\|_{W^{k,2}(V)} \le C(M + \varepsilon)$.
+  \item Pass to the limit via \texttt{compositionWeakClosed} to conclude $\|\Phi(y_0, f)\|_{W^{k,2}(V)} \le C(M + \varepsilon)$ for all $\varepsilon > 0$, and let $\varepsilon \to 0^+$.
+\end{enumerate}
