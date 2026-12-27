@@ -1,0 +1,41 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\title{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_ATLAS:\\ the section atlas of the cylinder $B\times[0,1]$}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Reference.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370: Definition 3.2.3 (boundary
+restriction), Definition 5.3.1 with boundary (section atlas), and the embedding into
+$B\times[0,1]$ used in the proof of Proposition 5.3.4.
+
+\paragraph{Target.} \texttt{Targets.verify\_XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_ATLAS}, proved
+by \texttt{...EulerData.Homotopy.Atlas.proved} in \texttt{Atlas/Basic.lean}.
+
+\section{Statement}
+Let $E\to B$ be a smooth rank $r$ bundle over a smooth $n$-manifold, $S$ a smooth section of the
+pulled back bundle over $B\times[0,1]$, and $\varphi$ any family of thickening data. A regular
+cover makes the thickenings an implicit atlas with boundary of dimension $n+1-r$; its boundary
+restriction is an atlas of dimension $n-r$; all data cover regularly; regularity is preserved by
+reindexing and matches the section atlases of $S(\cdot,0)$ and $S(\cdot,1)$ at the two ends; and
+$\partial(B\times[0,1])=B\times\{0,1\}$.
+
+\section{Proof}
+The statement is assembled from the sibling cards.
+\begin{itemize}
+\item \texttt{Atlas.Ends.proved}: the cover by all data, reindexing, the two ends and the
+boundary of the cylinder.
+\item \texttt{Atlas.Open.proved}: the regular loci $X_I^{\mathrm{reg}}$ are open.
+\item \texttt{Atlas.LProj.proved}: along the footprint maps regular points lift to regular points
+and satisfy the local projection model (half space form of the implicit function theorem).
+\end{itemize}
+What remains for the atlas axioms (\texttt{Atlas.compatible}, \texttt{Atlas.valid\_of}) is formal.
+The footprint map $\psi_{IJ}$ restricts obstruction coordinates and keeps the base point. Hence
+$\psi_{II}=\mathrm{id}$, $\psi_{IJ}\psi_{JK}=\psi_{IK}$, coordinates and the boundary condition are
+preserved, and the footprint identities follow from the fact that $U_{IJ}$ is defined by
+conditions on the base point only. The groups are trivial, so the freeness clause is automatic.
+The covering axiom is the regular cover hypothesis applied to $(x,0)$. The boundary restriction
+is \texttt{GA.boundaryRestrictionValid}.
+\end{document}
