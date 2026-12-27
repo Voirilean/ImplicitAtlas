@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{The relative exterior product of Pardon Def.~6.3.1--6.3.2
+(FIX\_VA\_EXTERIOR\_PRODUCT\_PINNING)}
+
+\subsection*{What was wrong}
+The maps of \texttt{VA.RelativeExteriorProduct} and the comparison $w$ of
+\texttt{RelativeExteriorProductAssocStatement} were not tied to any geometric
+product, so the product and associativity statements could be satisfied by zero
+maps.
+
+\subsection*{What is pinned now}
+\begin{itemize}
+\item \texttt{ProductAtlasData}: the chart identifications transport all of the
+  chart data (base point, regular and boundary loci, coordinates, group actions,
+  footprints).  This is the clause ``the rest of the data extended in the obvious
+  manner'' of Def.~6.3.1.
+\item \texttt{PartialProductFormula}: (6.3.2) on generators is the twisted
+  shuffle product, with the sign below.
+\item \texttt{RelInducedByPartial}: (6.3.1) is the composite of the
+  Eilenberg--Zilber arrow of Def.~A.7.5, the totalisation of the diagram
+  morphism with components (6.3.2), and the reindexing along
+  $(I_1,I_2)\mapsto I_1\sqcup I_2$.
+\item Associativity: $w$ is the map induced by the isomorphism of atlases built
+  from \texttt{prodAssoc} and the reassociation of the index sets.
+\end{itemize}
+The boundary map \texttt{bd} is determined by \texttt{rel}, because the boundary
+arrow of virtual cochains is injective.  The absolute map \texttt{abs} has no
+separate definition in the paper; it is constrained by the two compatibilities
+with \texttt{rel}.
+
+\subsection*{The sign}
+Let $\mathcal A$ have virtual dimension $d$ and obstruction dimension $n_A$, and
+let $\mathcal B$ have virtual dimension $e$ and obstruction dimension $n_B$.
+Put $m_A=d+n_A$ and $m_B=e+n_B$.  A $p$-chain $x$ of $\mathcal A$ has cochain
+degree $m_A-p$, and a $q$-chain $y$ of $\mathcal B$ has cochain degree
+$v=m_B-q$.  With dual orientation lines $x^*,y^*$, and
+$\mathrm{prodDual}(x^*,y^*)(a\times b)=x^*(a)\,y^*(b)$, the product is
+\[
+  x\cdot y=(-1)^{m_A v+n_A e}\,(x\times y)\,x^*y^* .
+\]
+The part $(-1)^{m_Av}$ is the Koszul sign of the reverse grading.  The factor
+$(-1)^{n_Ae}$ is constant in the chain degrees; it is fixed by the following
+three computations.
+
+\paragraph{1. Enlargement (4.2.14).}
+Let $\varepsilon$ be an $r$-chain on the obstruction space of new indices, of
+dimension $c$, with cochain degree $u=c-r$.  The enlargement (4.2.13) is
+$x\cdot\varepsilon=(-1)^{m_Au}(x\times\varepsilon)\,x^*c^*$.  Hence
+\begin{align*}
+(x\cdot\varepsilon)\cdot y&=(-1)^{m_Au+(m_A+c)v+(n_A+c)e}
+   (x\times\varepsilon\times y)\,x^*c^*y^*,\\
+(x\cdot y)\cdot\varepsilon&=(-1)^{m_Av+n_Ae+(m_A+m_B)u}
+   (x\times y\times\varepsilon)\,x^*y^*c^* .
+\end{align*}
+Exchanging $\varepsilon$ and $y$ gives
+$x\times\varepsilon\times y=(-1)^{rq}x\times y\times\varepsilon$ and
+$x^*c^*y^*=(-1)^{cn_B}x^*y^*c^*$.  With $r=c-u$ and $q=m_B-v$ the total
+exponent difference is $uv$ modulo $2$, so
+$(x\cdot\varepsilon)\cdot y=(-1)^{uv}(x\cdot y)\cdot\varepsilon$, the Koszul
+rule.  Without the factor $(-1)^{n_Ae}$ the two sides differ by the extra sign
+$(-1)^{ce}$.
+
+\paragraph{2. The pushforward $s_*$ of (4.2.12).}
+On the obstruction spaces the product is the case of virtual dimension $0$, so
+$s_*x\cdot s_*y=(-1)^{n_A(n_B-q)}(s_*x\times s_*y)\,x^*y^*$.  Comparing with
+$s_*(x\cdot y)$, the exponent difference is
+$m_Av+n_Ae-n_A(n_B-q)\equiv dv$.  Hence
+$s_*(x\cdot y)=(-1)^{dv}s_*x\cdot s_*y$, which depends on the virtual degrees
+only.  Without the factor the sign would also depend on $\dim E_{\mathcal A}$.
+
+\paragraph{3. Degree $0$ and orientations.}
+A generator of cochain degree $0$ is read as the function $a\mapsto x$ under
+$x\otimes a^*$.  For $|x|=v=0$ the formula gives
+$(f\boxtimes g)(a\times b)=(-1)^{n_Ae}f(a)\times g(b)$, the product of
+orientations.
+
+\paragraph{Associativity.}
+For a third factor with obstruction dimension $n_C$, virtual dimension $f$ and
+$w$ the cochain degree of $z$, the exponents of $(x\cdot y)\cdot z$ and of
+$x\cdot(y\cdot z)$ are
+\[
+ m_Av+n_Ae+(m_A+m_B)w+(n_A+n_B)f,\qquad
+ m_Bw+n_Bf+m_A(v+w)+n_A(e+f),
+\]
+and they are equal.
+
+\subsection*{Checks and open points}
+A scratch file in the authoring session (not part of the mainline) proves, for
+these definitions: every pair of boundaryless atlases has such a product; in
+particular point $\times$ point, including a case with $n_Ae=-1$; the zero map
+does not satisfy (6.3.2); and \texttt{rel} determines \texttt{bd}.  The signs of
+the three computations above are hand computations.  No Lean instance of the
+associativity statement was built, and the construction of the maps for atlases
+with boundary belongs to the card XT3\_VIRTUAL\_CYCLE\_PRODUCT.
+\end{document}

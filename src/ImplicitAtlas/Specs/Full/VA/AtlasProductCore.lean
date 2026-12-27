@@ -9,6 +9,9 @@ import ImplicitAtlas.Specs.Full.VA.VirtualPresheaves
 import ImplicitAtlas.Specs.Full.VA.OrientedComparison
 import ImplicitAtlas.Specs.Full.HA.GradedCoefficients
 import ImplicitAtlas.Specs.Full.HA.HomotopyTensor
+import ImplicitAtlas.Specs.Full.VA.ExteriorDualLine
+import ImplicitAtlas.Specs.Full.VA.ExteriorTwistedShuffle
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Reindex
 
 /-!
 # Product implicit atlases and the relative exterior product (Pardon §6.3)
@@ -21,6 +24,12 @@ cell-like refinement of Def. 6.3.1 (product stratifications `S₁ × S₂` with
 Everything below is a definition or a statement (`Prop`).  The elementary lemmas are proved in
 `Impl/Full/VA/AtlasProductCore/`.
 
+* The data of the product atlas and the maps of Def. 6.3.2 are pinned to the geometric ones
+  (FIX_VA_EXTERIOR_PRODUCT_PINNING): the chart identifications transport all of the chart data
+  (`IsProductCharts`), (6.3.2) is the twisted shuffle product on generators
+  (`PartialProductFormula`), (6.3.1) is induced by it through Def. A.7.5 (`RelInducedByPartial`),
+  and the comparison of the associativity statement is induced by `prodAssoc`
+  (`IsAssocComparison`).
 * The items left open by the draft are formalised as follows (card VA08A):
   - the group-action compatibility of the product deformation spaces (VA01 `deformAct`) is a
     conjunct of `ProductDeformStatement` (Pardon Def. 6.3.1, "the rest of the data extended in the
@@ -38,6 +47,9 @@ open CategoryTheory
 
 noncomputable section
 namespace ImplicitAtlas.Full.VA
+
+open scoped TensorProduct
+open ImplicitAtlas.Full.FA.AugmentedFlow (comapDiagram reindexTotal)
 
 /-! ### Boundary of a product -/
 
@@ -142,24 +154,68 @@ def productGammaRight {L₁ : GA.Labels ι} {L₂ : GA.Labels κ} {L : GA.Labels
   fun j => cast (congrArg (fun L : GA.Labels (ι ⊕ κ) => L.Γ (Sum.inr j)) hlab)
     (g ⟨Sum.inr j, Finset.mem_univ _⟩)
 
+/-- Pardon Def. 6.3.1, "with the rest of the data extended in the obvious manner": the chart
+homeomorphisms `(X₁ × X₂)_{I ⊔ J} ≃ (X₁)_I × (X₂)_J` identify every piece of the chart data of the
+product atlas (regular loci, boundary, Kuranishi coordinates, group actions, footprint maps and
+base points) with the product of the data of the factors. -/
+structure IsProductCharts (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e)
+    (P : GA.Atlas (X × Y) (ι ⊕ κ) (d + e))
+    (chart : ∀ (I : Finset ι) (J : Finset κ),
+      P.charts.space (productIndex I J) ≃ₜ A.charts.space I × B.charts.space J) : Prop where
+  lab : P.lab = productLabels A.lab B.lab
+  base : ∀ p : X × Y,
+    chart ∅ ∅ (cast (congrArg P.charts.space (productIndex_empty (ι := ι) (κ := κ)).symm)
+      (P.base p)) = (A.base p.1, B.base p.2)
+  reg : ∀ I J z, z ∈ P.charts.reg (productIndex I J) ↔
+    (chart I J z).1 ∈ A.charts.reg I ∧ (chart I J z).2 ∈ B.charts.reg J
+  bd : ∀ I J z, z ∈ P.charts.bd (productIndex I J) ↔
+    (chart I J z).1 ∈ A.charts.bd I ∨ (chart I J z).2 ∈ B.charts.bd J
+  coord_left : ∀ I J z (a : ι) (ha : a ∈ I) (ha' : Sum.inl a ∈ productIndex I J),
+    HEq (P.charts.coord (productIndex I J) ⟨Sum.inl a, ha'⟩ z)
+      (A.charts.coord I ⟨a, ha⟩ (chart I J z).1)
+  coord_right : ∀ I J z (b : κ) (hb : b ∈ J) (hb' : Sum.inr b ∈ productIndex I J),
+    HEq (P.charts.coord (productIndex I J) ⟨Sum.inr b, hb'⟩ z)
+      (B.charts.coord J ⟨b, hb⟩ (chart I J z).2)
+  act : ∀ I J (g : GA.Gamma P.lab (productIndex I J)) (g₁ : GA.Gamma A.lab I)
+      (g₂ : GA.Gamma B.lab J),
+    (∀ (a : ι) (ha : a ∈ I) (ha' : Sum.inl a ∈ productIndex I J),
+      HEq (g ⟨Sum.inl a, ha'⟩) (g₁ ⟨a, ha⟩)) →
+    (∀ (b : κ) (hb : b ∈ J) (hb' : Sum.inr b ∈ productIndex I J),
+      HEq (g ⟨Sum.inr b, hb'⟩) (g₂ ⟨b, hb⟩)) →
+    ∀ z, chart I J (P.charts.act (productIndex I J) g z) =
+      (A.charts.act I g₁ (chart I J z).1, B.charts.act J g₂ (chart I J z).2)
+  foot : ∀ I J I' J' (y : P.charts.space (productIndex I' J'))
+      (x : P.charts.space (productIndex I J)),
+    GA.Foot P.transitions (productIndex I J) (productIndex I' J') y x ↔
+      GA.Foot A.transitions I I' (chart I' J' y).1 (chart I J x).1 ∧
+        GA.Foot B.transitions J J' (chart I' J' y).2 (chart I J x).2
+
 /-- Pardon Def. 6.3.1 for a *given* atlas `P` on `X₁ × X₂` with index set `ι ⊕ κ` and dimension
 `d + e`: `P` is the product implicit atlas `A ⊔ B` when its labels are `L₁ ⊔ L₂`, its boundary is
-`∂(X₁ × X₂) = (∂X₁ × X₂) ∪ (X₁ × ∂X₂)`, its chart spaces are the products
-`(X₁ × X₂)_{I₁ ⊔ I₂} = (X₁)_{I₁} × (X₂)_{I₂}` (through the homeomorphism `e I J`), the regular
-loci are the products of the regular loci, and the base point is the pair of base points; the
-remaining data (transition footprints, lifts, covering) are those of the implicit atlas `P`. -/
+`∂(X₁ × X₂) = (∂X₁ × X₂) ∪ (X₁ × ∂X₂)`, and its chart data are identified with the products of the
+chart data of `A` and `B` (`IsProductCharts`). -/
 def ProductAtlasData (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e)
     (P : GA.Atlas (X × Y) (ι ⊕ κ) (d + e)) : Prop :=
   P.lab = productLabels A.lab B.lab ∧
   P.boundary = productBoundary A.boundary B.boundary ∧
-  ∃ e : ∀ (I : Finset ι) (J : Finset κ),
+  ∃ chart : ∀ (I : Finset ι) (J : Finset κ),
       P.charts.space (productIndex I J) ≃ₜ A.charts.space I × B.charts.space J,
-    ∀ I J,
-      (∀ z, z ∈ P.charts.reg (productIndex I J) ↔
-        (e I J z).1 ∈ A.charts.reg I ∧ (e I J z).2 ∈ B.charts.reg J) ∧
-      ∀ p : X × Y, e ∅ ∅
-          (cast (congrArg P.charts.space (productIndex_empty (ι := ι) (κ := κ)).symm) (P.base p))
-        = (A.base p.1, B.base p.2)
+    IsProductCharts A B P chart
+
+theorem productIndex_injective :
+    Function.Injective (fun s : Finset ι × Finset κ => productIndex s.1 s.2) := by
+  intro s t h
+  have hl (a : ι) : a ∈ s.1 ↔ a ∈ t.1 := by
+    have := congrArg (fun u => Sum.inl a ∈ u) h
+    simpa [productIndex] using this
+  have hr (b : κ) : b ∈ s.2 ↔ b ∈ t.2 := by
+    have := congrArg (fun u => Sum.inr b ∈ u) h
+    simpa [productIndex] using this
+  exact Prod.ext (Finset.ext hl) (Finset.ext hr)
+
+theorem productIndex_strictMono :
+    StrictMono (fun s : Finset ι × Finset κ => productIndex s.1 s.2) :=
+  Monotone.strictMono_of_injective (fun _ _ h => productIndex_mono h.1 h.2) productIndex_injective
 
 /-- Pardon Def. 6.3.1: the product implicit atlas `A ⊔ B` on `X × Y` (index set `ι ⊕ κ`,
 dimension `d + e`). -/
@@ -275,6 +331,123 @@ def ProductStratifiedAtlasStatement (SA : StratifiedAtlas X S₁ ι d) (SB : Str
 
 end ProductStratification
 
+/-! ### The geometric exterior product on the partial complexes -/
+
+section Geometric
+
+variable {X Y : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
+  [TopologicalSpace Y] [CompactSpace Y] [T2Space Y]
+  {ι κ : Type} [DecidableEq ι] [DecidableEq κ] [Fintype ι] [Fintype κ] {d e : ℤ}
+  {R : Type} [CommRing R]
+
+/-- `Φ` is the identification `E_𝒜 × E_ℬ ≃ E_{𝒜 ⊔ ℬ}` of the total obstruction spaces. -/
+def IsProductObsEquiv {L₁ : GA.Labels ι} {L₂ : GA.Labels κ} {L : GA.Labels (ι ⊕ κ)}
+    (Φ : (GA.E L₁ Finset.univ × GA.E L₂ Finset.univ) ≃L[ℝ] GA.E L Finset.univ) : Prop :=
+  (∀ v (a : ι), HEq (Φ v ⟨Sum.inl a, Finset.mem_univ _⟩) (v.1 ⟨a, Finset.mem_univ _⟩)) ∧
+    ∀ v (b : κ), HEq (Φ v ⟨Sum.inr b, Finset.mem_univ _⟩) (v.2 ⟨b, Finset.mem_univ _⟩)
+
+/-- `ψ (z₁, z₂) = (Φ (e₁, e₂), t₁ ⊔ t₂, chart⁻¹ (x₁, x₂))` on the deformation spaces. -/
+def IsProductDeformMap (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e)
+    (P : GA.Atlas (X × Y) (ι ⊕ κ) (d + e))
+    (chart : ∀ (I : Finset ι) (J : Finset κ),
+      P.charts.space (productIndex I J) ≃ₜ A.charts.space I × B.charts.space J)
+    (Φ : (GA.E A.lab Finset.univ × GA.E B.lab Finset.univ) ≃L[ℝ] GA.E P.lab Finset.univ)
+    (I₁ J₁ : Finset ι) (I₂ J₂ : Finset κ)
+    (ψ : C(↥(deform A I₁ J₁) × ↥(deform B I₂ J₂),
+      ↥(deform P (productIndex I₁ I₂) (productIndex J₁ J₂)))) : Prop :=
+  ∀ z, (ψ z).val.1 = Φ (z.1.val.1, z.2.val.1) ∧
+    (∀ a : ι, (ψ z).val.2.1 (Sum.inl a) = z.1.val.2.1 a) ∧
+    (∀ b : κ, (ψ z).val.2.1 (Sum.inr b) = z.2.val.2.1 b) ∧
+    chart J₁ J₂ (ψ z).val.2.2 = (z.1.val.2.2, z.2.val.2.2)
+
+/-- (6.3.2) on invariant twisted chains is the twisted shuffle product: the lattice-path product of
+the singular chains (pushed forward along the product of the deformation spaces) tensored with the
+canonical product of the dual orientation lines, with the sign `(-1)^{m |y| + dim E_𝒜 · e}`, where
+`m = d + dim E_𝒜`, `|y| = e + dim E_ℬ - q` is the cochain degree of the second factor and `e` is
+its virtual dimension.
+
+`(-1)^{m |y|}` is the Koszul sign of the reverse grading.  The factor `(-1)^{dim E_𝒜 · e}`, constant
+in the chain degrees, moves the virtual degrees of `ℬ` past the obstruction line of `𝒜`.  It is
+forced by the compatibility of the product with the rest of §4.2:
+
+* enlargement (4.2.14): enlarging the first factor by a cochain `ε` on the obstruction space of new
+  indices satisfies `(x · ε) · y = (-1)^{|ε| |y|} (x · y) · ε`;
+* the pushforward `s_*` of (4.2.12): `s_* (x · y) = (-1)^{d |y|} s_* x · s_* y`, a sign which
+  depends on the virtual degrees only and not on the atlases;
+* degree `0`: under `x ⊗ a* ↦ (a ↦ x)` the product of virtual classes is the product of
+  orientations `(f ⊠ g) (a × b) = (-1)^{dim E_𝒜 · e} f a × g b`. -/
+def PartialProductFormula (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e)
+    (P : GA.Atlas (X × Y) (ι ⊕ κ) (d + e))
+    (chart : ∀ (I : Finset ι) (J : Finset κ),
+      P.charts.space (productIndex I J) ≃ₜ A.charts.space I × B.charts.space J)
+    (partialProduct : ∀ (I₁ J₁ : Finset ι) (I₂ J₂ : Finset κ) (K₁ : KSet X) (K₂ : KSet Y),
+      HA.tensorCx ((partialRel A R I₁ J₁).obj K₁) ((partialRel B R I₂ J₂).obj K₂) ⟶
+        (partialRel P R (productIndex I₁ I₂) (productIndex J₁ J₂)).obj (productSupport K₁ K₂)) :
+    Prop :=
+  ∀ (I₁ J₁ : Finset ι) (I₂ J₂ : Finset κ) (K₁ : KSet X) (K₂ : KSet Y),
+  ∃ (Φ : (GA.E A.lab Finset.univ × GA.E B.lab Finset.univ) ≃L[ℝ] GA.E P.lab Finset.univ)
+    (ψ : C(↥(deform A I₁ J₁) × ↥(deform B I₂ J₂),
+      ↥(deform P (productIndex I₁ I₂) (productIndex J₁ J₂))))
+    (hψ : Set.MapsTo ψ
+      (HA.relativeShuffleSet (supp A I₁ J₁ K₁)ᶜ (supp B I₂ J₂ K₂)ᶜ)
+      (supp P (productIndex I₁ I₂) (productIndex J₁ J₂) (productSupport K₁ K₂))ᶜ)
+    (hdim : GA.dimE A.lab Finset.univ + GA.dimE B.lab Finset.univ = GA.dimE P.lab Finset.univ),
+    IsProductObsEquiv Φ ∧ IsProductDeformMap A B P chart Φ I₁ J₁ I₂ J₂ ψ ∧
+    ∀ (p q : ℕ) (x : (twistedChains A R I₁ J₁ K₁).X p) (y : (twistedChains B R I₂ J₂ K₂).X q),
+      fixedVal R P.lab Finset.univ _ _ (p + q)
+        ((HA.regradeIso R (d + e + (GA.dimE P.lab Finset.univ : ℤ))
+            (twistedChains P R (productIndex I₁ I₂) (productIndex J₁ J₂) (productSupport K₁ K₂))
+            (p + q)).hom
+          ((partialProduct I₁ J₁ I₂ J₂ K₁ K₂).f
+            (d + e + (GA.dimE P.lab Finset.univ : ℤ) - ((p + q : ℕ) : ℤ))
+            (HA.tensorIn ((partialRel A R I₁ J₁).obj K₁) ((partialRel B R I₂ J₂).obj K₂)
+              (d + e + (GA.dimE P.lab Finset.univ : ℤ) - ((p + q : ℕ) : ℤ))
+              (d + (GA.dimE A.lab Finset.univ : ℤ) - (p : ℤ))
+              (e + (GA.dimE B.lab Finset.univ : ℤ) - (q : ℤ))
+              (by have := hdim; push_cast; omega)
+              ((HA.regradeIso R (d + (GA.dimE A.lab Finset.univ : ℤ))
+                  (twistedChains A R I₁ J₁ K₁) p).inv x ⊗ₜ[R]
+                (HA.regradeIso R (e + (GA.dimE B.lab Finset.univ : ℤ))
+                  (twistedChains B R I₂ J₂ K₂) q).inv y)))) =
+      HA.shiftSign R ((d + (GA.dimE A.lab Finset.univ : ℤ)) *
+            (e + (GA.dimE B.lab Finset.univ : ℤ) - (q : ℤ)) +
+          (GA.dimE A.lab Finset.univ : ℤ) * e) •
+        TensorProduct.map ((HA.pairMap R _ _ ψ hψ).f (p + q)).hom' LinearMap.id
+          (TwistedShuffle.tensorPair
+            (HA.relativeShuffle R (supp A I₁ J₁ K₁)ᶜ (supp B I₂ J₂ K₂)ᶜ p q)
+            (ExteriorDual.prodDual R Φ (GA.dimE A.lab Finset.univ) (GA.dimE B.lab Finset.univ)
+              (GA.dimE P.lab Finset.univ) hdim (finrank_obstruction _ _) (finrank_obstruction _ _))
+            (fixedVal R A.lab Finset.univ _ _ p x) (fixedVal R B.lab Finset.univ _ _ q y))
+
+/-- Pardon Def. 6.3.2: (6.3.1) is induced by (6.3.2) through the Eilenberg–Zilber arrow of
+Def. A.7.5, the totalisation of the diagram morphism with components (6.3.2), and the reindexing
+along `(I₁, I₂) ↦ I₁ ⊔ I₂`. -/
+def RelInducedByPartial (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e)
+    (P : GA.Atlas (X × Y) (ι ⊕ κ) (d + e))
+    (hA : GA.UnitsAt A.lab R) (hB : GA.UnitsAt B.lab R) (hP : GA.UnitsAt P.lab R)
+    (rel : ∀ (K₁ : KSet X) (K₂ : KSet Y),
+      HA.tensorCx ((virtualRel A R hA).obj K₁) ((virtualRel B R hB).obj K₂) ⟶
+        (virtualRel P R hP).obj (productSupport K₁ K₂))
+    (partialProduct : ∀ (I₁ J₁ : Finset ι) (I₂ J₂ : Finset κ) (K₁ : KSet X) (K₂ : KSet Y),
+      HA.tensorCx ((partialRel A R I₁ J₁).obj K₁) ((partialRel B R I₂ J₂).obj K₂) ⟶
+        (partialRel P R (productIndex I₁ I₂) (productIndex J₁ J₂)).obj (productSupport K₁ K₂)) :
+    Prop :=
+  ∀ (K₁ : KSet X) (K₂ : KSet Y),
+    ∃ (h : HA.EZCommutes (relDiagram A R hA K₁) (relDiagram B R hB K₂))
+      (u : HA.DiagramHom ((relDiagram A R hA K₁).tensor (relDiagram B R hB K₂))
+        (comapDiagram (fun s : Finset ι × Finset κ => productIndex s.1 s.2)
+          productIndex_strictMono (relDiagram P R hP (productSupport K₁ K₂)))),
+      (∀ (a b : Finset ι × Finset κ) (hab : a ≤ b),
+        u.app a b hab = partialProduct a.1 b.1 a.2 b.2 K₁ K₂) ∧
+      HA.tensorMap (eqToHom (virtualRel_obj A R hA K₁)) (eqToHom (virtualRel_obj B R hB K₂)) ≫
+          rel K₁ K₂ =
+        HA.ezArrow h ≫ HA.totalMap u ≫
+          reindexTotal (fun s : Finset ι × Finset κ => productIndex s.1 s.2)
+            productIndex_strictMono (relDiagram P R hP (productSupport K₁ K₂)) ≫
+          eqToHom (virtualRel_obj P R hP (productSupport K₁ K₂)).symm
+
+end Geometric
+
 /-! ### The relative exterior product (Pardon Def. 6.3.2) -/
 
 section ExteriorProduct
@@ -291,6 +464,11 @@ their compatibilities.  The coefficient ring `R` and the unit hypotheses are tho
 structure RelativeExteriorProduct
     (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e) (P : GA.Atlas (X × Y) (ι ⊕ κ) (d + e))
     (hA : GA.UnitsAt A.lab R) (hB : GA.UnitsAt B.lab R) (hP : GA.UnitsAt P.lab R) where
+  /-- The identifications `(X₁ × X₂)_{I ⊔ J} ≃ (X₁)_I × (X₂)_J` of the chart spaces. -/
+  chart : ∀ (I : Finset ι) (J : Finset κ),
+    P.charts.space (productIndex I J) ≃ₜ A.charts.space I × B.charts.space J
+  /-- They identify all of the chart data of `P` with the product data. -/
+  isProduct : IsProductCharts A B P chart
   /-- (6.3.3): `C•vir(K₁ rel ∂; A) ⊗ C•vir(K₂ rel ∂; B) → C•vir(K₁ × K₂ rel ∂; A ⊔ B)`
   for compact `K₁ ⊆ X₁`, `K₂ ⊆ X₂` (arbitrary compact sets). -/
   rel : ∀ (K₁ : KSet X) (K₂ : KSet Y),
@@ -347,6 +525,10 @@ structure RelativeExteriorProduct
       partialProduct I₁ J₁ I₂ J₂ K₁ K₂ ≫
         (relTransfer P R (productIndex I₁ I₂) (productIndex J₁ J₂) (productIndex_mono h₁ h₂)
           (productIndex_mono h₁' h₂') (productIndex_mono hj₁ hj₂)).app (productSupport K₁ K₂)
+  /-- (6.3.2) is the geometric exterior product. -/
+  partialProduct_formula : PartialProductFormula A B P chart partialProduct
+  /-- (6.3.1) is induced by (6.3.2). -/
+  rel_induced : RelInducedByPartial A B P hA hB hP rel partialProduct
 
 /-- Pardon Def. 6.3.2: the maps (6.3.1)–(6.3.3) exist with all their compatibilities. -/
 def RelativeExteriorProductStatement (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e)
@@ -356,22 +538,13 @@ def RelativeExteriorProductStatement (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e)
 
 /-- Pardon Def. 6.3.2: "It follows using Definition A.7.5 that they [the maps (6.3.2)] induce the
 desired map (6.3.1)".  The map (6.3.1) on the virtual complexes is the composite of the
-Eilenberg–Zilber arrow of Def. A.7.5 (`HA.ezArrow`, from the tensor product of the totalisations
-of the homotopy diagrams `relDiagram` of partial complexes to the totalisation of their tensor
-diagram) with the totalisation of the diagram morphism induced by (6.3.2) and an identification.
-`HA.DiagramHom` component conditions are not imposed here. -/
+Eilenberg–Zilber arrow of Def. A.7.5 (`HA.ezArrow`) with the totalisation of the diagram morphism
+whose components are (6.3.2) and the reindexing along `(I₁, I₂) ↦ I₁ ⊔ I₂`. -/
 def RelativeExteriorProductInducedStatement
     (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e) (P : GA.Atlas (X × Y) (ι ⊕ κ) (d + e))
     (hA : GA.UnitsAt A.lab R) (hB : GA.UnitsAt B.lab R) (hP : GA.UnitsAt P.lab R)
     (T : RelativeExteriorProduct A B P hA hB hP) : Prop :=
-  ∀ (K₁ : KSet X) (K₂ : KSet Y),
-    ∃ (h : HA.EZCommutes (relDiagram A R hA K₁) (relDiagram B R hB K₂))
-      (D : HA.Diagram R (Finset ι × Finset κ))
-      (u : HA.DiagramHom ((relDiagram A R hA K₁).tensor (relDiagram B R hB K₂)) D)
-      (w : HA.totalDiagram D ≅ (virtualRel P R hP).obj (productSupport K₁ K₂)),
-      HA.tensorMap (eqToHom (virtualRel_obj A R hA K₁)) (eqToHom (virtualRel_obj B R hB K₂)) ≫
-          T.rel K₁ K₂ =
-        HA.ezArrow h ≫ HA.totalMap u ≫ w.hom
+  RelInducedByPartial A B P hA hB hP T.rel T.partialProduct
 
 end ExteriorProduct
 
@@ -395,10 +568,135 @@ def tensorCxAssociator (A B C : CochainComplex (ModuleCat R) ℤ)
       HA.tensorIn A (HA.tensorCx B C) n i (j + k) (by omega)
         (x ⊗ₜ[R] HA.tensorIn B C (j + k) j k (by omega) (TensorProduct.tmul R y z))
 
+section AssocComparison
+
+/-- `I₁, I₂, I₃ ↦ (I₁ ⊔ I₂) ⊔ I₃`. -/
+def tripleLeft (s : Finset ι × Finset κ × Finset μ) : Finset ((ι ⊕ κ) ⊕ μ) :=
+  productIndex (productIndex s.1 s.2.1) s.2.2
+
+/-- `I₁, I₂, I₃ ↦ I₁ ⊔ (I₂ ⊔ I₃)`. -/
+def tripleRight (s : Finset ι × Finset κ × Finset μ) : Finset (ι ⊕ (κ ⊕ μ)) :=
+  productIndex s.1 (productIndex s.2.1 s.2.2)
+
+theorem tripleLeft_strictMono : StrictMono (tripleLeft (ι := ι) (κ := κ) (μ := μ)) := by
+  refine Monotone.strictMono_of_injective
+    (fun a b hab => productIndex_mono (productIndex_mono hab.1 hab.2.1) hab.2.2) ?_
+  intro a b hab
+  have e1 := productIndex_injective (a₁ := (productIndex a.1 a.2.1, a.2.2))
+    (a₂ := (productIndex b.1 b.2.1, b.2.2)) hab
+  have e2 := productIndex_injective (a₁ := (a.1, a.2.1)) (a₂ := (b.1, b.2.1))
+    (Prod.mk.inj e1).1
+  exact Prod.ext (Prod.mk.inj e2).1 (Prod.ext (Prod.mk.inj e2).2 (Prod.mk.inj e1).2)
+
+theorem tripleRight_strictMono : StrictMono (tripleRight (ι := ι) (κ := κ) (μ := μ)) := by
+  refine Monotone.strictMono_of_injective
+    (fun a b hab => productIndex_mono hab.1 (productIndex_mono hab.2.1 hab.2.2)) ?_
+  intro a b hab
+  have e1 := productIndex_injective (a₁ := (a.1, productIndex a.2.1 a.2.2))
+    (a₂ := (b.1, productIndex b.2.1 b.2.2)) hab
+  have e2 := productIndex_injective (a₁ := a.2) (a₂ := b.2) (Prod.mk.inj e1).2
+  exact Prod.ext (Prod.mk.inj e1).1 e2
+
+/-- Transport of dual orientation lines along a linear homeomorphism of obstruction spaces. -/
+def dualLineMap {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (Ψ : E ≃L[ℝ] F) (n m : ℕ) (h : n = m) :
+    Module.Dual R ((HA.singularPair R ({0}ᶜ : Set E)).homology n) →ₗ[R]
+      Module.Dual R ((HA.singularPair R ({0}ᶜ : Set F)).homology m) := by
+  subst h
+  exact (HomologicalComplex.homologyMap (HA.pairMap R ({0}ᶜ : Set F) ({0}ᶜ : Set E)
+    ⟨Ψ.symm, Ψ.symm.continuous⟩
+    (fun w hw h0 => hw (Ψ.symm.map_eq_zero_iff.mp h0))) n).hom'.dualMap
+
+/-- `Ψ` is the identification `E_{𝒜 ⊔ (ℬ ⊔ 𝒞)} ≃ E_{(𝒜 ⊔ ℬ) ⊔ 𝒞}` of the total obstruction
+spaces. -/
+def IsAssocObsEquiv {L : GA.Labels (ι ⊕ (κ ⊕ μ))} {L' : GA.Labels ((ι ⊕ κ) ⊕ μ)}
+    (Ψ : GA.E L Finset.univ ≃L[ℝ] GA.E L' Finset.univ) : Prop :=
+  (∀ v (a : ι), HEq (Ψ v ⟨Sum.inl (Sum.inl a), Finset.mem_univ _⟩)
+    (v ⟨Sum.inl a, Finset.mem_univ _⟩)) ∧
+  (∀ v (b : κ), HEq (Ψ v ⟨Sum.inl (Sum.inr b), Finset.mem_univ _⟩)
+    (v ⟨Sum.inr (Sum.inl b), Finset.mem_univ _⟩)) ∧
+  ∀ v (c : μ), HEq (Ψ v ⟨Sum.inr c, Finset.mem_univ _⟩)
+    (v ⟨Sum.inr (Sum.inr c), Finset.mem_univ _⟩)
+
+variable (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e) (C : GA.Atlas Z μ f)
+  (P : GA.Atlas (X × Y) (ι ⊕ κ) (d + e)) (S : GA.Atlas (Y × Z) (κ ⊕ μ) (e + f))
+  (Q : GA.Atlas ((X × Y) × Z) ((ι ⊕ κ) ⊕ μ) ((d + e) + f))
+  (Q' : GA.Atlas (X × (Y × Z)) (ι ⊕ (κ ⊕ μ)) (d + (e + f)))
+  (c₁ : ∀ (I : Finset ι) (J : Finset κ),
+    P.charts.space (productIndex I J) ≃ₜ A.charts.space I × B.charts.space J)
+  (c₂ : ∀ (I : Finset (ι ⊕ κ)) (J : Finset μ),
+    Q.charts.space (productIndex I J) ≃ₜ P.charts.space I × C.charts.space J)
+  (c₃ : ∀ (I : Finset κ) (J : Finset μ),
+    S.charts.space (productIndex I J) ≃ₜ B.charts.space I × C.charts.space J)
+  (c₄ : ∀ (I : Finset ι) (J : Finset (κ ⊕ μ)),
+    Q'.charts.space (productIndex I J) ≃ₜ A.charts.space I × S.charts.space J)
+
+/-- The partial component of `w`: push forward along the identification of the deformation spaces
+built from the four chart identifications, and transport the dual orientation line. -/
+def IsAssocPartial (KL : KSet ((X × Y) × Z)) (KR : KSet (X × (Y × Z)))
+    (a b : Finset ι × Finset κ × Finset μ)
+    (g : (partialRel Q' R (tripleRight a) (tripleRight b)).obj KR ⟶
+      (partialRel Q R (tripleLeft a) (tripleLeft b)).obj KL) : Prop :=
+  ∃ (Ψ : GA.E Q'.lab Finset.univ ≃L[ℝ] GA.E Q.lab Finset.univ)
+    (ψ : C(↥(deform Q' (tripleRight a) (tripleRight b)),
+      ↥(deform Q (tripleLeft a) (tripleLeft b))))
+    (hψ : Set.MapsTo ψ (supp Q' (tripleRight a) (tripleRight b) KR)ᶜ
+      (supp Q (tripleLeft a) (tripleLeft b) KL)ᶜ)
+    (hdim : GA.dimE Q'.lab Finset.univ = GA.dimE Q.lab Finset.univ),
+    IsAssocObsEquiv Ψ ∧
+    (∀ z, (ψ z).val.1 = Ψ z.val.1 ∧
+      (∀ i : ι, (ψ z).val.2.1 (Sum.inl (Sum.inl i)) = z.val.2.1 (Sum.inl i)) ∧
+      (∀ j : κ, (ψ z).val.2.1 (Sum.inl (Sum.inr j)) = z.val.2.1 (Sum.inr (Sum.inl j))) ∧
+      (∀ k : μ, (ψ z).val.2.1 (Sum.inr k) = z.val.2.1 (Sum.inr (Sum.inr k))) ∧
+      (c₁ b.1 b.2.1 (c₂ (productIndex b.1 b.2.1) b.2.2 (ψ z).val.2.2).1).1 =
+        (c₄ b.1 (productIndex b.2.1 b.2.2) z.val.2.2).1 ∧
+      (c₁ b.1 b.2.1 (c₂ (productIndex b.1 b.2.1) b.2.2 (ψ z).val.2.2).1).2 =
+        (c₃ b.2.1 b.2.2 (c₄ b.1 (productIndex b.2.1 b.2.2) z.val.2.2).2).1 ∧
+      (c₂ (productIndex b.1 b.2.1) b.2.2 (ψ z).val.2.2).2 =
+        (c₃ b.2.1 b.2.2 (c₄ b.1 (productIndex b.2.1 b.2.2) z.val.2.2).2).2) ∧
+    ∀ (n : ℕ) (x : (twistedChains Q' R (tripleRight a) (tripleRight b) KR).X n),
+      fixedVal R Q.lab Finset.univ _ _ n
+        ((HA.regradeIso R (d + e + f + (GA.dimE Q.lab Finset.univ : ℤ))
+            (twistedChains Q R (tripleLeft a) (tripleLeft b) KL) n).hom
+          (((((partialRel Q R (tripleLeft a) (tripleLeft b)).obj KL).XIsoOfEq
+              (show d + (e + f) + (GA.dimE Q'.lab Finset.univ : ℤ) - (n : ℤ) =
+                  d + e + f + (GA.dimE Q.lab Finset.univ : ℤ) - (n : ℤ) by
+                have := hdim; omega)).hom
+            (g.f (d + (e + f) + (GA.dimE Q'.lab Finset.univ : ℤ) - (n : ℤ))
+              ((HA.regradeIso R (d + (e + f) + (GA.dimE Q'.lab Finset.univ : ℤ))
+                (twistedChains Q' R (tripleRight a) (tripleRight b) KR) n).inv x))))) =
+      TensorProduct.map ((HA.pairMap R _ _ ψ hψ).f n).hom'
+        (dualLineMap (R := R) Ψ _ _ hdim)
+        (fixedVal R Q'.lab Finset.univ _ _ n x)
+
+/-- `w` is the map of virtual cochain complexes induced by the isomorphism of atlases built from
+`prodAssoc` and the reassociation of the index sets. -/
+def IsAssocComparison (hQ : GA.UnitsAt Q.lab R) (hQ' : GA.UnitsAt Q'.lab R)
+    (w : ∀ (KL : KSet ((X × Y) × Z)) (KR : KSet (X × (Y × Z))),
+      Homeomorph.prodAssoc X Y Z '' KL.val = KR.val → (
+        (virtualRel Q' R hQ').obj KR ⟶ (virtualRel Q R hQ).obj KL)) : Prop :=
+  ∀ (KL : KSet ((X × Y) × Z)) (KR : KSet (X × (Y × Z)))
+    (h : Homeomorph.prodAssoc X Y Z '' KL.val = KR.val),
+    ∃ v : HA.DiagramHom
+        (comapDiagram (tripleRight (ι := ι) (κ := κ) (μ := μ)) tripleRight_strictMono
+          (relDiagram Q' R hQ' KR))
+        (comapDiagram (tripleLeft (ι := ι) (κ := κ) (μ := μ)) tripleLeft_strictMono
+          (relDiagram Q R hQ KL)),
+      (∀ (a b : Finset ι × Finset κ × Finset μ) (hab : a ≤ b),
+        IsAssocPartial A B C P S Q Q' c₁ c₂ c₃ c₄ KL KR a b (v.app a b hab)) ∧
+      reindexTotal (tripleRight (ι := ι) (κ := κ) (μ := μ)) tripleRight_strictMono
+          (relDiagram Q' R hQ' KR) ≫ eqToHom (virtualRel_obj Q' R hQ' KR).symm ≫ w KL KR h =
+        HA.totalMap v ≫
+          reindexTotal (tripleLeft (ι := ι) (κ := κ) (μ := μ)) tripleLeft_strictMono
+            (relDiagram Q R hQ KL) ≫ eqToHom (virtualRel_obj Q R hQ KL).symm
+
+end AssocComparison
+
 /-- Pardon Def. 6.3.2: the map (6.3.1) "is associative".  For `P = A ⊔ B`, `S = B ⊔ C`,
 `Q = P ⊔ C` on `(X₁ × X₂) × Z` and `Q' = A ⊔ S` on `X₁ × (Y × Z)`, with `w` the identification of
 the virtual complexes under `(x₁, x₂, z) ↦ (x₁, (x₂, z))` on compact sets: the two composites
-`(A ⊗ B) ⊗ C → A ⊗ (B ⊗ C)` agree through a canonical associator. -/
+`(A ⊗ B) ⊗ C → A ⊗ (B ⊗ C)` agree through a canonical associator.  The comparison `w` is the map
+induced by the isomorphism of atlases over `prodAssoc` (`IsAssocComparison`). -/
 def RelativeExteriorProductAssocStatement
     (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e) (C : GA.Atlas Z μ f)
     (P : GA.Atlas (X × Y) (ι ⊕ κ) (d + e)) (S : GA.Atlas (Y × Z) (κ ⊕ μ) (e + f))
@@ -412,6 +710,7 @@ def RelativeExteriorProductAssocStatement
     (w : ∀ (KL : KSet ((X × Y) × Z)) (KR : KSet (X × (Y × Z))),
       Homeomorph.prodAssoc X Y Z '' KL.val = KR.val → (
         (virtualRel Q' R hQ').obj KR ⟶ (virtualRel Q R hQ).obj KL)) : Prop :=
+  IsAssocComparison A B C P S Q Q' T₁.chart T₂.chart T₃.chart T₄.chart hQ hQ' w ∧
   ∀ (K₁ : KSet X) (K₂ : KSet Y) (K₃ : KSet Z)
     (h : Homeomorph.prodAssoc X Y Z '' ((K₁.val ×ˢ K₂.val) ×ˢ K₃.val) =
       K₁.val ×ˢ (K₂.val ×ˢ K₃.val)),
