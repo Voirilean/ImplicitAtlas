@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{XT3\_FLOER\_RESOLUTION\_PULLBACK\_ATLAS:\\ the canonical pullback of equivariant corner atlases}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Reference.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370, \S7, in particular Remark 7.5.4
+(atlases pull back along maps of the base).
+
+\paragraph{Target.} \texttt{Targets.verify\_XT3\_FLOER\_RESOLUTION\_PULLBACK\_ATLAS}, proved by
+\texttt{ImplicitAtlas.Full.FA.ResolutionPullback.atlas\_proved}.
+
+\section{Construction}
+Let $E$ be an equivariant flow category diagram over $P/Z_\bullet$ with group $H$, let $A$ be an
+equivariant corner atlas on $E$, and let $f\colon Y_\bullet\to Z_\bullet$. Write $f^*E$ for the
+pulled back diagram and $t\mapsto f_*t$ for the map $(\sigma,p,q)\mapsto(f\sigma,p,q)$ of triples.
+Strata of $f^*E$ at $t$ are identified with strata of $E$ at $f_*t$ by an order isomorphism
+$\kappa_t$, and the corner spaces by homeomorphisms $c_{t,s}$ which are the identity on points.
+
+The pullback $f^*A$ (\texttt{ResolutionPullback.atlas A f}) is literal:
+\begin{itemize}
+\item the index set at $(\sigma,p,q)$ is that of $A$ at $(f\sigma,p,q)$;
+\item the chart atlas at $(t,s)$ is the transport of the atlas of $A$ at $(f_*t,\kappa_t s)$ along
+$c_{t,s}$, the order isomorphism of corner strata, and the bijection of factor slots
+(\texttt{Atlas.chartAtlas});
+\item the identification maps of the restriction, face and product compatibilities are those of
+$A$, conjugated by the chart space homeomorphisms (\texttt{Atlas.identification});
+\item the group action data (\texttt{barAct}, \texttt{lift}, \texttt{chartAct}) are likewise those
+of $A$, conjugated by the same maps.
+\end{itemize}
+All of these are explicit definitions, so that downstream statements can be checked by unfolding.
+
+\section{Compatibility}
+\begin{theorem}
+Let $\kappa$ be any family of order isomorphisms from the strata of $f^*E$ to those of $E$ which
+send a stratum to its pullback stratum. There are homeomorphisms of corner spaces which are the
+identity on points, bijections of index slots over the pullback of slots, and homeomorphisms of
+chart spaces which are restrictions, respect chart levels, and intertwine the group actions.
+\end{theorem}
+\begin{proof}
+The pullback condition determines $\kappa$, so $\kappa_t$ is the canonical order isomorphism. The
+required data are $c_{t,s}$, the slot bijection and the chart space homeomorphisms of the
+transported atlas; each property is the corresponding property of the transport.
+\end{proof}
+
+\section{Composition with face inclusions}
+\begin{theorem}
+For $f\colon\Delta^m_\bullet\to Z_\bullet$ and a face inclusion
+$\delta\colon\Delta^k_\bullet\to\Delta^m_\bullet$ one has $\delta^*(f^*A)=(f\circ\delta)^*A$.
+\end{theorem}
+The diagrams $\delta^*f^*E$ and $(f\circ\delta)^*E$ are equal but not definitionally equal, so the
+equality of atlases is a heterogeneous equality. It follows from a uniqueness lemma
+(\texttt{Atlas.atlas\_unique}): an equivariant corner atlas on a diagram equal to $h^*E$, whose
+index sets, chart atlases, identification maps and group action data are literally those of $A$,
+equals $h^*A$. For $\delta^*(f^*A)$ and $h=f\circ\delta$ the hypotheses follow from the
+composition law for transport of stratified atlases and from applying the literal description of
+each compatibility map twice (\texttt{Atlas.atlas\_comp}).
+
+\paragraph{Scope.} The composition law is stated for face inclusions, as in the target; no
+composition law for arbitrary maps of semisimplicial sets is claimed here.
+\end{document}
