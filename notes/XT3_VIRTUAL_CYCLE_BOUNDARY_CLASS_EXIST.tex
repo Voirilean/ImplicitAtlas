@@ -1,0 +1,22 @@
+\section*{XT3\_VIRTUAL\_CYCLE\_BOUNDARY\_CLASS\_EXIST}
+
+\paragraph{结论.} 设 $v$ 是 $X$ 上图册 $A$ 的虚拟基本链泛函，$w$ 是边界图册 $\partial A$ 的相应泛函，
+$a\in\check H^{d-1}(\partial X;o_{\partial X})$，而 $a'\in\check H^{d-1}(X;i_*o_{\partial X})$ 推前对应于 $a$。
+则存在 $b\in\check H^{d}(X;o_{X,\partial})$，使 $b$ 是 $a'$ 在定向短正合列下的连接像，且
+$v(b)=(-1)^{d-1}\,w(a)$。Lean 声明：
+\verb|ImplicitAtlas.Full.VA.BdClassAux.main|。
+
+\paragraph{证明结构.}
+\begin{enumerate}
+\item 比较同构. 由图册定向识别与 Connect 得到虚拟上链复形短正合列与定向短正合列之间的比较
+$c_{\mathrm r},c_{\mathrm a},c_{\mathrm b}$ 及连接同态的交换方块；对 $\partial A$ 另取比较 $c'$。
+$v,w$ 由有限放大（UniversalFunctional.enlarge\_finite）写成对虚拟链的求值。
+\item 边界提升. 取闭链 $\zeta$ 使 $[\zeta]=c'^{-1}a$，经 $\partial X$ 上的复形同构
+$\mathrm{bdIso}$ 传回 $X$ 得 $x$；提升 $x$ 并取边缘得相对闭链 $r$，令 $b=c_{\mathrm r}[r]$。
+\item $c_{\mathrm b}[x]=a'$. 沿 $i\colon\partial X\to X$ 的 Čech 拉回
+（\verb|BdPull.pull|，自然性见 \verb|BdPull.pull_square|）把等式移到 $\partial X$ 上；
+拉回的单射性来自 $\mathrm{fromVanishing}$、$c'$、$\mathrm{bdIso}$ 与 $c_{\mathrm b}$ 的单射性。
+\item 推前符号. 链级恒等式（\verb|BdPushAux.push_total|）
+\[ \mathrm{push}_A(\iota x') = (-1)^{d-1}\,\mathrm{push}_{\partial A}(\mathrm{fwd}\,x') \]
+在同调上给出两个虚拟推前类相差 $(-1)^{d-1}$，从而得到求值公式。
+\end{enumerate}

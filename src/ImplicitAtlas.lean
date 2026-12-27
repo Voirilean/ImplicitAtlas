@@ -909,6 +909,10 @@ import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification.Restrict
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass.Acyclic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.ClassExist.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.ClassExist.Ident
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.ClassExist.Pull
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.ClassExist.Push
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.ClassUnique.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Push.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Push.Resolution
