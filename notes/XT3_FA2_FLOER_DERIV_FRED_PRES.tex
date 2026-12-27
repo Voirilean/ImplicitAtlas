@@ -1,0 +1,30 @@
+\section*{XT3\_FA2\_FLOER\_DERIV\_FRED\_PRES}
+
+\paragraph{Statement.} Let $x$ be a Floer operator datum whose target bundle has nontrivial fibre,
+whose map $u$ is smooth and which equals the two asymptotic orbits for $|s|\ge R$. Then there are a
+cylindrical elliptic datum $D$, a dictionary $d$ between $x$ and $D$, and a number $\delta_b$ with
+$D$ admissible at $(x.k,\delta_b,x.\delta)$, together with connection data $C$ such that the operator
+of $D$ is the Floer linearization of $x$ in $C$ (Pardon, B.5, C.4 and C.11.1). We take
+$\delta_b=1/2$. Nothing is claimed for maps which are only asymptotic to the orbits, and the
+hypothesis of a nontrivial fibre is used because the spectral gap must be attained.
+
+\paragraph{Construction.}
+\begin{enumerate}
+\item \texttt{Frame.lean}: a unitary frame of $u^*TM$ which is $1$-periodic in $t$ and independent of
+$s$ for $|s|\ge T$.
+\item \texttt{Sphere.lean}: the surface is the plane with one point added, covered by two
+stereographic charts; two discs around the punctures are removed and the two half-cylinders are the
+ends. The logarithm and exponential identify the punctured charts with the cylinder.
+\item \texttt{Variational.lean}, \texttt{Cylinder.lean}: in target coordinates the linearization
+in the connection $C$ is $\partial_s+J\partial_t+B$ with a smooth zeroth-order term $B$.
+\item \texttt{Operator.lean}: the chart operators of $D$. On the core the conformal factor of the
+chart change is absorbed into the target frame, and $B$ is cut off near the punctures; on the ends
+the operator is $\partial_s+J\partial_t+S(t)$.
+\item \texttt{Ends.lean}: $S$ is the operator of the asymptotic orbit in the tail frame. The
+assumptions that $p$ and $q$ avoid the spectrum give a gap larger than $\delta$.
+\item \texttt{Data.lean}, \texttt{Model.lean}: the cocycles, end data and weights, and the proof that
+$D$ is admissible. Convergence conditions on the ends are trivial because the coefficients are
+translation invariant there.
+\item \texttt{Dictionary.lean}, \texttt{Basic.lean}: the frames relative to the tubes, and the
+comparison of coefficients on the core and on the ends.
+\end{enumerate}

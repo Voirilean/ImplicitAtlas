@@ -1113,6 +1113,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_FRED_APPROX_PERTURB_TRANSPORT"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_FRED_APPROX_SMOOTH"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_FRED_ASM"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_FRED_PRES"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_OPER"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_OPER_CLOSED"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_OPER_REG"] },
