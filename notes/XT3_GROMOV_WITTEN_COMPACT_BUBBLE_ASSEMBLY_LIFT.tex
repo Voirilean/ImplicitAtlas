@@ -1,0 +1,17 @@
+\section{Gromov Compactness Assembly: Rigidification Lift and Graph Convergence}
+
+\subsection{Goal}
+Given a closed symplectic manifold $(X,\omega)$ with a tame almost complex structure $J$, a compatible family of graph metrics $D$, a rigid marked bubbling limit $S$ with limit map $T$ on $S.C$, and a contraction $p : S.C \to b.\mathrm{domain}$ onto a stable map $b$ satisfying $T.u = b.u \circ p$, we construct:
+\begin{enumerate}
+  \item A rigidification $\rho$ of $b.\mathrm{domain}$ in the stable range $2g + n + \rho.\ell > 2$, lifted along the uncollapsed section of $p$ to smooth unmarked points $w$ on $S.C$.
+  \item Compatibility of $p$ as a Deligne--Mumford contraction after adjoining $w$ to $S.C$ and $\rho.y$ to $b.\mathrm{domain}$.
+  \item A strictly increasing subsequence $\varphi$ and approximating extra markings $M_{\mathrm{marks}}(k)$ on $a(S.\mathrm{idx}(T.\psi(\varphi(k))))$ whose combined marked curves are stable on both $(n + S.\ell) + \rho.\ell$ and $n + \rho.\ell$ markings, and whose graphs converge to $\mathrm{graph}(T.u, \iota_{S.C + w})$ in $D.\mathrm{product}(g, (n + S.\ell) + \rho.\ell)$.
+\end{enumerate}
+
+\subsection{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Rigidification and section lift.} From \texttt{contr\_of\_contraction} we extract the holomorphic section $j : b.\mathrm{domain}.\mathrm{curve}.N \to S.C.\mathrm{curve}.N$ into the uncollapsed locus. Since $j$ is injective, $j^{-1}(\mathrm{bad}(S.C))$ is finite. Applying \texttt{exists\_family} on $b.\mathrm{domain}$ avoiding this finite set yields a rigidifying family $F_b$ with $|F_b| \ge 3$ (ensuring $\mathrm{stableRange}(g, n + \rho.\ell)$) whose image $w = \nu \circ j \circ f_b$ is legal on $S.C$, satisfies $p \circ w = \rho.y$, and avoids all collapsed components of $p$.
+  \item \textbf{Lifting contractions under uncollapsed marks.} By induction on the elementary steps of \texttt{DM.Contraction}, adjoining marks that avoid every collapsed component preserves \texttt{ContractsOne} (the special-point set on the collapsed component is unchanged and the image marks remain smooth and distinct) and therefore preserves \texttt{DM.Contraction}.
+  \item \textbf{Iterated graph convergence.} Extracting a subsequence at rate $1/(k+1)$ from $T.\mathrm{graph\_tendsto}$, we induct on the number of added marks $r$. At each step, rigidity of the limit curve and \texttt{ChoiceAddMark.proved} yield eventually smooth unmarked approximations $z_k \to y_0$; a compactness contradiction argument on the two sides of \texttt{graphClose} shows graph convergence persists in $D.\mathrm{product}(g, m+1)$.
+  \item \textbf{Stability of the forgotten extra marks.} Let $F : \mathrm{PointedClasses}(g, (n + S.\ell) + \rho.\ell) \to \mathrm{PointedClasses}(g, n + \rho.\ell)$ be the continuous forgetful map realizing the inclusion $\iota_{\mathrm{keep}}$ of the $n$ original and $\rho.\ell$ new marks. On the limit curve, $F$ intertwines with $p$, pushing $\mathrm{graph}(T.u, \iota_{S.C+w})$ onto $(\mathrm{rigidCentre}\, b\, \rho).\mathrm{image}$. Uniform continuity of $\mathrm{id} \times F$ on the compact product pushes the approximating graphs within the threshold $\eta > 0$ from \texttt{exists\_eta\_forbidding\_unstable}, ruling out any collapsed unstable rational component and proving stability of $M_{\mathrm{marks}}(k)$ for all $k \ge K_1$.
+\end{enumerate}

@@ -564,6 +564,7 @@ import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Remark
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Near
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Rigid
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyForget.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyLift.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Prism
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCloseMaps.Basic
