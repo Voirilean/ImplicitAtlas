@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+
+\section*{XT3\_FA2\_FLOER\_THICK\_BRIDGE: the Floer weak equation and the cylindrical weak image}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Appendix C.11 (proof of C.11.1) and (C.13.4).
+
+\begin{theorem}[\texttt{FloerDerivativeWeakBridge}]
+Let $\xi$, $\eta$ lie in the source and target carriers of Floer norms, and let $(s,t)$ be their
+coordinate representatives in an elliptic presentation whose coefficients match the connection.
+Then $\xi,\eta$ satisfy the weak Floer equation $D\xi=\eta$ in every target patch if and only if
+$t$ is the weak image of $s$ under all core and end operators of the presentation.
+\end{theorem}
+
+\begin{proof}
+\textbf{The value on $\partial_0$.} Both sides of the derivative formula are antilinear in the
+tangent vector of the cylinder, so it is enough to compare them on $\partial_0$: for a chart base
+$b$ define the pointwise equation
+\[
+  \mathrm{Cond}_b(y):\quad
+  d\phi_b\,\eta(y)\partial_0=P_b\bigl(y,\xi_b(y),du_b(y),G(y)\bigr)(1,0),
+\]
+where $G$ are weak columns of $\xi_b=d\phi_b\,\xi$.
+
+\textbf{Weak equals strong.} Since $k\ge 6$, the sections are locally $W^{k,2}$, hence have weak
+first derivatives in $L^2$; a first order weak equation $Lu=\eta$ with smooth coefficients is then
+equivalent to the pointwise identity $Au_x+Bu=\eta$ almost everywhere, and it is local (partition
+of unity).
+
+\textbf{Local equivalence.} Let $f$ be a smooth local branch of the lift of a coordinate chart into
+the cylinder, defined near $z_0$, with $f(z_0)$ in a target patch. Coordinate representatives are
+$u=S^{-1}\xi\circ f$ (up to periods). The product and chain rules for weak derivatives express the
+weak derivatives of $u$ through $G\circ f$, and the matching of local coefficients identifies
+$Lu$ with $T^{-1}$ times the principal value composed with $df$. Hence on a neighbourhood $W$ of
+$z_0$: $Lu=T^{-1}\eta\circ f\,\partial_0$ weakly if and only if $\mathrm{Cond}_b(f(z))$ holds for
+a.e.\ $z\in W$.
+
+\textbf{Floer equation $\Rightarrow$ weak image.} For a core chart or an end strip $U$, each point
+of $U$ has a branch $f$ and a patch containing $f(z_0)$; the Floer equation in the patch gives
+$\mathrm{Cond}$, hence the weak equation near $z_0$, and weak equations glue.
+
+\textbf{Weak image $\Rightarrow$ Floer equation.} A first jet exists in every patch: the cylinder
+map is smooth, and $\xi_b$ has weak derivatives by the Sobolev property. By the covering property
+of the presentation every point $y_0$ of the patch is, modulo an integer translation of the axial
+variable, the image of a point of a punctured core chart or a point of an end strip. Translate the
+patch by the periods (periodicity of $\xi$, $\eta$ and invariance of the principal value), apply
+the local equivalence and push the a.e.\ identity forward by the local diffeomorphism $f$. Thus
+$\mathrm{Cond}$ holds a.e.\ near every point, hence a.e.\ on the patch; antilinearity gives the
+derivative formula for all tangent vectors, and uniqueness of weak derivatives removes the choice
+of the jet.
+\end{proof}
+
+\paragraph{Lean layout.} \texttt{Bridge/Weak.lean}: weak derivatives, weak = strong, restriction
+and gluing. \texttt{Bridge/Chart.lean}: the pointwise equation and the local equivalence
+\texttt{local\_iff}. \texttt{Bridge/Basic.lean}: patch translation, the two directions on a chart
+and the theorem \texttt{proved}.
+
+\end{document}
