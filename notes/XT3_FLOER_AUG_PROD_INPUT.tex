@@ -1,0 +1,37 @@
+\section*{XT3\_FLOER\_AUG\_PROD\_INPUT: the product input of (7.3.6)}
+
+Reference: Pardon, \emph{Implicit atlases and integral virtual fundamental classes}
+(arXiv:1309.2370v6), Definitions 6.3.1--6.3.2 (product implicit atlas and exterior product),
+Definition 7.2.4 (iii) and (7.3.6).
+
+Code: \texttt{Impl/Full/FA/AugmentedCoherence/Prod/Input/Main.lean}
+(\texttt{productInput\_nonempty}) and \texttt{Order.lean} (\texttt{le\_of\_concat\_le},
+\texttt{le\_of\_prodStratum\_le}).
+
+\subsection*{Construction}
+For $s \le u$ in $S_X(\sigma|[0\dots k],p,q)$ and $s' \le u'$ in $S_X(\sigma|[k\dots n],q,r)$ the
+product atlas on $X_{\le s} \times X'_{\le s'}$ and its exterior product are those of
+Definitions 6.3.1--6.3.2 (the proved clauses of the virtual cycle card), with the units of the
+factors.  It remains to identify it with a subatlas of $A(\sigma,p,r)_{\ge u \times u'}$ on the
+closed stratum $\le s \times s'$.
+
+\subsection*{The subatlas condition (Definition 5.1.1)}
+The images $f(\iota \sqcup \kappa)$ of the two index sets form a subatlas of the closed stratum
+$\le s \times s'$.  A point $x$ there is $x_1 \times x_2$ by the surjectivity clause of
+Definition 7.2.4 (iii), and the level of $x$ is the product of the levels of $x_1$, $x_2$
+(Definition 7.1.2 (iii)).  Since the product of decompositions reflects the order, $x_1 \in
+X_{\le s}$ and $x_2 \in X'_{\le s'}$.  The coverings of the two factor atlases then give a regular
+chart of the form $(I \sqcup J)$ over $x$.
+
+\subsection*{The order is reflected}
+If $a \times b \le a' \times b'$ for concatenations at the same generator $(k,q)$, then $a \le a'$
+and $b \le b'$.  A breakpoint of a decomposition is determined by its chain position together with
+its generator: two breakpoints over the same position have strictly increasing action
+(admissibility).  Hence the junction breakpoint of $a' \times b'$ comes from the junction breakpoint
+of $a \times b$, and the coarsening splits into coarsenings of the two halves.
+
+\subsection*{The identification}
+On a thickening $I \sqcup J$ the chart map is the chart identification of the exterior product
+followed by the identification of Definition 7.2.4 (iii); on the covering groups and obstruction
+spaces it is the identity.  Compatibility with the actions, coordinates, regular loci and
+footprints follows from the corresponding clauses of Definitions 6.3.1 and 7.2.4 (iii).

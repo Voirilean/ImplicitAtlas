@@ -279,6 +279,8 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Common.Ext
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Common.Product
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ExtendPush.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Obs.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Input.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Input.Order
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.AtlasTransport
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Diagrams
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Faces
