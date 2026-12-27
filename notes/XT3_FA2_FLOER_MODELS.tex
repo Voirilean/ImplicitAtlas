@@ -1,0 +1,44 @@
+\section*{XT3\_FA2\_FLOER\_MODELS: Banach models of the weighted sections along a Floer cylinder}
+
+\textbf{Statement.}  Let $x$ be a Floer operator datum (cylinder $u$, order $k\ge 6$, weight
+$\delta>0$) and let $c$ be a norm choice (finitely many target chart patches, a tube around each
+limit orbit, a cut $N$).  Then
+\begin{enumerate}
+\item the periodic sections $\xi$ of $u^*TM$ which are $W^{k,2}$ in every patch and whose tube
+  coordinates have a $W^{k,2,\delta}$ tail beyond $N$ form a space realized by a Banach space, and
+  likewise the anti-linear $(0,1)$-forms of order $k-1$;
+\item any two realizations (for possibly different norm choices) are identified by a unique
+  topological linear isomorphism preserving representatives.
+\end{enumerate}
+This is the functional analytic setup of Pardon, arXiv:1309.2370v6, C.4 (weighted Sobolev spaces
+with no free asymptotic constants).  No hypothesis is added to the locked statement.
+
+\textbf{Proof.}
+\begin{enumerate}
+\item \emph{Series} (\texttt{FloerModels/Series.lean}).  If $\sum_n\|f_n\|_{L^2}<\infty$ on compact
+  sets, the series converges a.e.\ and in $L^1_{\mathrm{loc}}$, and weak derivatives commute with
+  the sum; hence a series of weak jets with summable norms is a weak jet of the sum.
+\item \emph{Completeness} (\texttt{FloerModels/Complete.lean}).  The norm along $u$ controls the
+  $W^{m,2}$ norm in \emph{every} patch and the weighted tail on each end.  For
+  $\|f_n\|\le 4^{-n}$ the series $\sum f_n$ converges a.e.\ (apply the a.e.\ convergence of
+  sequences with norm $\le 2^{-n}$ to $2^nf_n$), the sum lies in the space and
+  $\|\sum_{n\ge N}f_n\|\le K\sum_{n\ge N}4^{-n}\to0$.
+\item \emph{Independence of the norm choice} (\texttt{FloerModels/Transfer.lean}).  Take an exactly
+  periodic representative.  Far along an end the two tube coordinates differ by a coefficient
+  $\Phi(t,h)$ smooth in the logarithm $h$ of the cylinder, which multiplies weighted tails
+  boundedly.  Near every point of the compact part, the new tube coordinate is
+  $\Phi(t,w)g$ where $w$ is the cylinder in a target chart and $g$ the coordinates of the section in
+  that chart, so it is locally $W^{m,2}$.  A periodic function which is locally $W^{m,2}$ beyond a
+  cut $M'<N'$ and has a weighted tail beyond a larger cut has a weighted tail beyond $N'$.
+\item \emph{Models} (\texttt{FloerModels/Abstract.lean}).  The separation quotient of a seminormed
+  space of representatives realizes it; if geometrically convergent series converge, every
+  realization is complete.  For two such norms on the same space whose comparison graph is closed
+  (both convergences imply a.e.\ convergence, so limits agree), the closed graph theorem gives the
+  representative preserving isomorphism, and representatives determine it.
+\item \emph{Assembly} (\texttt{FloerModels/Basic.lean}).  Source: order $k$.  Target: the two
+  components $\eta(\partial_s),\eta(\partial_t)$ of order $k-1$; anti-linearity and periodicity are
+  preserved under the limit.
+\end{enumerate}
+
+\textbf{Scope.}  Only the existence, completeness and comparison of the spaces are proved here; the
+Cauchy--Riemann operator and its Fredholm property belong to other cards.
