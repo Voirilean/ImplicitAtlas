@@ -1,0 +1,37 @@
+\section*{XT3\_FLOER\_AUG\_TERMS\_EXT: unit and composition of the maps decreasing $u$}
+
+Reference: Pardon, arXiv:1309.2370v6, (4.2.1), (4.2.13), Definition 7.2.4, (7.3.3).
+
+\paragraph{Statement.} For an augmentation datum and a flow triple $t$ the maps
+\texttt{extendMap} on $C^\bullet_{\mathrm{vir}}(X_{\le s}\,\mathrm{rel}\,\partial;A_{\ge u})$
+satisfy the unit law ($u'=u$ gives the identity) and the composition law for
+$u''\preceq u'\preceq u$.
+
+\paragraph{Formula on strict flags.} On a strict flag the map is induced by the transport of the
+atlas, the product with the fixed cycle $[E_J]$ of the added indices $J$, and the adjunction of
+the new coordinates. In twisted chain coordinates $a\otimes\alpha$ it is
+\[
+  (a\otimes\alpha,\;[E_J]=\textstyle\sum b\otimes\beta)\longmapsto
+  \sum g_*(a\times b)\otimes\Phi_*(\alpha\cdot\beta),
+\]
+where $g\colon \mathrm{deform}\times E_J\to\mathrm{deform}$ is the map of deformation spaces
+(identify, then extend by the new coordinates) and $\Phi\colon E\times E_J\cong E'$ adjoins the
+obstruction coordinates. Here $\times$ is the shuffle product of relative singular chains,
+available in all degrees.
+
+\paragraph{Unit.} For $u'=u$ one has $J=\emptyset$, $[E_\emptyset]$ is the point class, $\Phi$ is
+the identity and $g(y,0)$ is $y$ (the restriction of the atlas identification of a stratum with
+itself does not move chart points, by \texttt{restr\_trans} and injectivity). Right unitality
+of the shuffle product gives the identity.
+
+\paragraph{Composition.} Let $J_1,J_2,J_3$ be the indices added by the two steps and by the
+composite, so $E_{J_1}\times E_{J_2}\cong E_{J_3}$ via $\Psi$. Then $g_2(g_1(y,a),b)=g_3(y,\Psi(a,b))$,
+$\Phi_2(\Phi_1(v,a),b)=\Phi_3(v,\Psi(a,b))$, and $\Psi_*([E_{J_1}]\cdot[E_{J_2}])=[E_{J_3}]$.
+Associativity of the shuffle product and of the product of the dual orientation lines at chain
+level gives $\mathrm{ext}_{2}\circ\mathrm{ext}_{1}=\mathrm{ext}_{3}$.
+
+\paragraph{Lean.} \texttt{AugmentedCoherence/Extend/Fibre.lean} (the exterior product in all
+degrees, \texttt{gten}, associativity and unit), \texttt{Coords.lean} (formula of
+\texttt{adjoinRel} and \texttt{partialTransport} in twisted coordinates), \texttt{Enlarge.lean}
+(\texttt{enl\_flag}, \texttt{pcv\_enlMap}), \texttt{Compose.lean} (\texttt{enlMap\_self},
+\texttt{enlMap\_comp} for general maps of atlases), \texttt{Main.lean} (\texttt{extendSelfTrans}).

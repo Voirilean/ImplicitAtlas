@@ -286,6 +286,11 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Subposet
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Subposet.Basic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Common.Ext
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Common.Product
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Extend.Compose
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Extend.Coords
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Extend.Enlarge
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Extend.Fibre
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Extend.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ExtendPush.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Obs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Push.Main

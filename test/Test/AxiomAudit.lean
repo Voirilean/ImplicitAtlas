@@ -1145,6 +1145,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_FACE_PUSH"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_FACE_SSTAR"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_PROD_INPUT"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_TERMS_EXT"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_TERMS_PUSH"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_TERMS_SSTAR"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_TERMS_VEC"] },
