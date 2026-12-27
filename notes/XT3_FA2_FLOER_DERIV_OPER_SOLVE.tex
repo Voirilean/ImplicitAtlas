@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_FA2\_FLOER\_DERIV\_OPER\_SOLVE: solving the weak derivative equation}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, C.5 (the principal symbol of the linearised operator),
+C.13.4, B.1.7 (Sobolev embedding in the plane).
+
+\paragraph{Statement.} For every operator datum, connection, norm choice and $\xi$ in the source
+carrier there is a periodic, complex anti-linear form $\eta$ with the weak derivative equation in
+every patch (\texttt{FloerWeakEquation C .trajectory}).
+
+\paragraph{Construction.} On a patch $P$ with chart $a$, the coordinates of $u$ and of
+$d(\mathrm{chart}_a)\xi$ lie in $W^{k,2}$ with $k\ge 6$, hence have $C^1$ representatives $u_a$,
+$\xi_a$ (for $u$ the representative is $u_a$ itself by continuity). Put
+$\eta_P = d(\mathrm{chart}_a)^{-1} \circ P_a(u_a,\xi_a, du_a, d\xi_a)$, where $P_a$ is the
+principal value (the $(0,1)$-projection of $d\xi+\Gamma(\xi,du+c\,dt\,X)+c\,dt\,DX\,\xi$,
+$c=-1$).
+
+\paragraph{Change of chart.} Let $f$ be the transition map, $A=Df$, $H=D^2f$. On the overlap
+$u_b=f(u_a)$, $\xi_b=A\xi_a$, $du_b=A\,du_a$, $d\xi_b = A\,d\xi_a+H(du_a,\xi_a)$, and
+$X_b\circ f=A\,X_a$, $DX_b(A\xi)=H(\xi,X_a)+A\,DX_a\xi$. The connection law
+$A\,\Gamma_a(\xi,w)=H(\xi,w)+\Gamma_b(A\xi,Aw)$ and the symmetry of $H$ give
+$T_b=A\,T_a$ for the tensor before projection; since $AJ_a=J_bA$ the projections agree:
+$P_b=A\,P_a$. Hence $\eta_P=\eta_Q$ at every point of $P\cap Q$, so the local forms glue.
+
+\paragraph{Properties.} Anti-linearity is that of the projection, transported by
+$d(\mathrm{chart})^{-1}$. Periodicity: the shifted patch with representative $\xi_a(\cdot+1)$
+computes $\eta$ at $y$, using the periodicity of $u$, of $\xi$ almost everywhere and of $H_t$, $J$
+in time. The weak equation: first jets exist (classical derivatives of $C^1$ functions are weak
+derivatives) and any weak jet agrees almost everywhere with them by uniqueness of weak
+derivatives.
+
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerOperatorBound.Solve}
+(\texttt{pv\_change}, \texttt{etaP\_eq}, \texttt{exists\_solution}).
+\end{document}
