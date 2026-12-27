@@ -1,0 +1,13 @@
+\section*{XT3\_FLOER\_AUG\_FACE\_PUSH: Compatibility of Face Maps and Closed-Stratum Pushforwards}
+
+We prove \texttt{facePushComm} in
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.Face.Push.Main}:
+for a face datum $d : T \to X$ and strata $s \le s' \le u$ in $X$,
+\[
+  \mathrm{pushMap}_X(h, h') \circ \mathrm{faceComp}_d(h')
+  = \mathrm{faceComp}_d(h \cdot h') \circ \mathrm{shiftMap}\bigl(\mathrm{pushMap}_T(\mathrm{faceStratum\_mono}(h), \mathrm{faceStratum\_mono}(h')), -1\bigr).
+\]
+When $s = s'$, both \texttt{pushMap} terms reduce to identities via \texttt{pushMap\_self}.
+When $s \neq s'$, strict monotonicity of \texttt{faceStratum} yields $\mathrm{faceStratum}(s) \neq \mathrm{faceStratum}(s')$, so both sides use \texttt{pushHom}.
+After identifying the degree casts induced by $\mathrm{codim}(\mathrm{faceStratum}(s)) = \mathrm{codim}(s) + 1$ and factoring out the common orientation sign \texttt{faceSignValue}, the equality reduces on each bar flag to the vertexwise commutation of \texttt{pushComp} with \texttt{vertexFace}.
+The latter follows from the chain-level pairing naturality (\texttt{ExtendPush.pairing\_natural}) and the commutation of \texttt{twistedTransport} with the closed-stratum inclusions (\texttt{fixStratum} and \texttt{ExtendPush.fixRestr}).
