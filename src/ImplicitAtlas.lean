@@ -474,6 +474,7 @@ import ImplicitAtlas.Impl.Full.GA.Thickenings.Basic
 import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.Basic
 import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.FootprintCorrection
 import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.ShrinkingCorrection
+import ImplicitAtlas.Impl.Full.GW.ArithmeticGenus.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback

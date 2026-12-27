@@ -1,0 +1,13 @@
+\section{Nonnegativity of the Arithmetic Genus of a Connected Nodal Curve}
+
+We prove \texttt{ImplicitAtlas.Full.GW.ArithmeticGenusNonnegStatement} (Pardon, arXiv:1309.2370v6, Definition~9.1.1): for every connected compact nodal Riemann surface $\Gamma = (\nu : N \to C)$,
+\[
+  p_a(\Gamma) = \sum_{K \in \pi_0(N)} g_K + \#\mathrm{nodes}(\Gamma) - \#\pi_0(N) + 1 \ge 0.
+\]
+Since each component genus $g_K \in \mathbb{N}$ is nonnegative, it suffices to show $\#\pi_0(N) \le \#\mathrm{nodes}(\Gamma) + 1$.
+
+\begin{enumerate}
+  \item \textbf{Finiteness and openness of components.} Because $N$ is a complex $1$-manifold, every point $y \in N$ has an open chart neighborhood homeomorphic to an open ball in $\mathbb{C}$, which is connected; hence every connected component of $N$ is open (as well as closed). By compactness of $N$, $\pi_0(N)$ is finite. Since $C$ is connected (hence nonempty) and $\nu : N \to C$ is surjective, $\pi_0(N)$ is nonempty.
+  \item \textbf{Cut-connectivity of the dual graph.} By \texttt{isClosedMap\_\textnu} from \texttt{Impl/Full/GW/MarkedNodes/Topology.lean}, the normalization map $\nu$ is closed. For any nonempty proper subset $S \subsetneq \pi_0(N)$, the unions $A_0 = \bigcup_{K \in S} K$ and $B_0 = \bigcup_{K \notin S} K$ are finite unions of closed sets, so $A = \nu(A_0)$ and $B = \nu(B_0)$ are nonempty closed subsets of $C$ with $A \cup B = C$. Since $C$ is connected, $A \cap B \neq \emptyset$. Any $c \in A \cap B$ has distinct preimages in $A_0$ and $B_0$, so $c$ is a node whose two branches lie in $S$ and $S^c$, respectively.
+  \item \textbf{Vertex--edge inequality.} By induction on $k \in \{1, \dots, |\pi_0(N)|\}$, we construct subsets $S \subseteq \pi_0(N)$ of size $k$ and $F \subseteq \mathrm{nodes}(\Gamma)$ of size $k - 1$ whose endpoints all lie in $S$: at each step, cut-connectivity supplies a node $c \in \mathrm{nodes}(\Gamma) \setminus F$ connecting $S$ to $S^c$, allowing us to enlarge $S$ and $F$ by one element each. Taking $k = |\pi_0(N)|$ yields $|\pi_0(N)| - 1 = |F| \le |\mathrm{nodes}(\Gamma)|$, completing the proof.
+\end{enumerate}
