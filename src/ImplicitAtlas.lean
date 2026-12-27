@@ -261,6 +261,10 @@ import ImplicitAtlas.Impl.Full.FA.DescentAlgebra.Compare
 import ImplicitAtlas.Impl.Full.FA.DescentAlgebra.Invariance
 import ImplicitAtlas.Impl.Full.FA.DescentAlgebra.Loop
 import ImplicitAtlas.Impl.Full.FA.DescentAlgebra.Main
+import ImplicitAtlas.Impl.Full.FA.DiagonalUnit.Main
+import ImplicitAtlas.Impl.Full.FA.DiagonalUnit.Section
+import ImplicitAtlas.Impl.Full.FA.DiagonalUnit.Strata
+import ImplicitAtlas.Impl.Full.FA.DiagonalUnit.Unit
 import ImplicitAtlas.Impl.Full.FA.ElementaryWitness
 import ImplicitAtlas.Impl.Full.FA.FModuleCompose.Chains
 import ImplicitAtlas.Impl.Full.FA.FModuleCompose.Confluence

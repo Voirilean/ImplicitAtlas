@@ -1,0 +1,58 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+
+\section*{XT3\_FLOER\_UNIT: the diagonal coefficient over a degenerate edge}
+
+Reference: J.~Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, Definition~7.7.6 and Proposition~7.7.4 (input of Lemma~7.7.5).
+
+\begin{theorem}
+Let $F$ be face data for the semisimplicial resolution $\tilde Z_\bullet$ and
+$\pi\colon\tilde Z_\bullet\to X_\bullet$ the forgetful map, assumed to satisfy boundary lifting.
+Assume \texttt{DegenerateDiagonalRegular}. Let $\rho$ be a resolution $1$-simplex over the
+degenerate edge at a vertex $v$ whose two endpoints coincide, and $p=q\in P_v$. Then
+$[\![E]\!](\tilde\lambda_{\rho,p,p})=1$.
+\end{theorem}
+
+\paragraph{One stratum.} Over the degenerate edge the diagonal flow space is a single regular
+point. A broken configuration from $p$ to $p$ would need flows $p\to r\to p$ over $v$; the action
+strictly increases along off-diagonal flows over a vertex, so there is none. Hence the triple has
+one stratum, its virtual dimension is $0$, and the relative-boundary complex vanishes.
+
+\paragraph{The coefficient is a unit.}
+\begin{itemize}
+\item The chain $\tilde\lambda_{\rho,p,p}$ is closed: in $d\tilde\lambda$ there is no face term, and
+in each product term one factor has negative action difference, hence lives on an empty flow space.
+\item Since the boundary complex vanishes, the pinned cone isomorphism (\texttt{coneIso},
+\texttt{pair\_class}) says that the class of the chain $\lambda$ generates $H^0$ over the orientation
+module $R\otimes\Gamma(\mathfrak o)$; over a point with $\omega$ a generator, this is $R$ generated
+by $1\otimes\omega$. So every closed chain is $r\lambda+db$.
+\item At the vertex $I=J=\varnothing$ of the atlas the base point is regular, and the fundamental
+vector cycle lifts to a closed relative virtual cochain $z_0$ with $s_*z_0$ equal to the
+fundamental cycle $[E]$ on the nose.
+\item Writing $z_0=r\lambda+db$ and applying $s_*$ gives $[E]=r\,s_*\lambda+d(s_*b)$. Lifting
+along the cofibrant replacement $Q\to C_\bullet(E;B)^+$ (surjective quasi-isomorphism) and applying
+$[\![E]\!]$, which kills boundaries and sends a closed lift of $[E]$ to $1$, gives
+$r\cdot[\![E]\!](\tilde\lambda)=1$.
+\end{itemize}
+
+\paragraph{The coefficient is idempotent.} Boundary lifting fills the completely degenerate
+$2$-simplex over $v$ by $\tau\in\tilde Z_2$ whose edges are all $\rho$ and whose vertices are all
+the common endpoint $w$. The relation (7.6.1) for $\tau$, read at $(p,p)$, is
+\[
+c_{pp}=\sum_q c_{pq}c_{qp}-\sum_q d_{pq}h_{qp}-\sum_q h_{pq}d_{qp},
+\]
+with $c$, $d$, $h$ the coefficient matrices of $\rho$, $w$, $\tau$. A nonzero entry forces a
+nonempty flow space over $v$; by condition (ii) of Definition~7.7.6 and the action filtration the
+off-diagonal and mixed terms vanish, so $c_{pp}=c_{pp}^2$. With the previous paragraph,
+$c_{pp}=1$.
+
+\paragraph{Lean.} Everything is in \texttt{ImplicitAtlas/Impl/Full/FA/DiagonalUnit/}:
+\texttt{Strata.lean} (one stratum, pointwise facts from regularity), \texttt{Section.lean}
+(vertex lift and vanishing of the boundary complex), \texttt{Unit.lean}
+(\texttt{isUnit\_diag}), \texttt{Main.lean} (\texttt{degenerateDiagonalUnit}).
+
+\end{document}
