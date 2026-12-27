@@ -1068,6 +1068,9 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Induced.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Partial.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.PartialAssoc.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Sheaf.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.ProductStrat.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.ProductStrat.BoxSystem
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.ProductStrat.Topology
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.CellLike
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Manifold

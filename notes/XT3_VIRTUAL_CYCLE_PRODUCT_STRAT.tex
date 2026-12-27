@@ -1,0 +1,39 @@
+\section*{XT3\_VIRTUAL\_CYCLE\_PRODUCT\_STRAT}
+
+Target: conjuncts 14--15 of the virtual cycle statement (Pardon, Definition 6.3.1):
+products of stratifications, of their orientation lines, and of stratified implicit
+atlases.  All Lean names are in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.ProductStrat}.
+
+\paragraph{Stratifications.}
+\texttt{prodStrat} is the product stratification: levels are pairs, the boundary is
+the product boundary and dimensions add.  A product of two topological manifolds with
+boundary is again one (\texttt{manifold\_prod}, via the homeomorphism of the quadrant
+with a half plane), and hence cell-likeness is preserved (\texttt{cellLike\_prod}).
+
+\paragraph{Orientation systems.}
+\texttt{boxSystem} is the external tensor product $O_1\boxtimes O_2$ of two rank one
+systems pulled back along $f,g$: a section is a family which is locally the germ of an
+element of $O_1(V_1)\otimes O_2(V_2)$.  Local frames show that it is a sheaf of rank one
+with stalks $O_{1,f(z)}\otimes O_{2,g(z)}$ (\texttt{boxFib}).  The regular and stratum
+orientation systems of the product are the external products of those of the factors.
+
+\paragraph{Lines and signs.}
+The line of the stratum $(s,t)$ is $o_s\otimes o_t$.  A codimension one incidence
+moves in exactly one factor, by strict monotonicity of the two dimension functions
+(\texttt{step\_split}).  The coboundary is $\partial\otimes 1$ along the first factor and
+$(-1)^{|o_s|}\,1\otimes\partial$ along the second, and the boundary identification of
+orientation sheaves carries the same sign.  Anticommutation around a square splits into
+three cases: both steps in the first factor, both in the second (the two signs cancel),
+and mixed, where the two paths differ by $(-1)^{|o_{s'}|-|o_s|}=-1$.
+
+\paragraph{Atlas.}
+The atlas is the product atlas of \texttt{XT3\_VIRTUAL\_CYCLE\_PRODUCT}; chart
+stratifications are products of the chart stratifications, and the stratified local
+projections are products of the local models (four cases according to whether each
+factor is interior or boundary).  The assembly is \texttt{prodStratified} and the
+exported theorem is \texttt{proved}.
+
+\paragraph{Scope.}
+The statement assumes, as the specification does, that the dimension functions of both
+base stratifications are strictly monotone.
