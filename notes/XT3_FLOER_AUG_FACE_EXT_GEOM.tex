@@ -1,0 +1,27 @@
+\section*{XT3\_FLOER\_AUG\_FACE\_EXT\_GEOM: faces and enlargements}
+
+Reference: Pardon, arXiv:1309.2370v6, Definition 7.2.4, (7.3.3), (7.3.7).
+
+Fix a face $d\colon T\to X$ and strata $s\preceq u'\preceq u$ of $X$. There are two
+composites of an identification of atlases decreasing $u$ to $u'$ with a face
+identification:
+\begin{enumerate}
+\item restrict along $u'\preceq u$ on $X$, then take the face at $u'$;
+\item take the face at $u$, then restrict along $d(u')\preceq d(u)$ on $T$.
+\end{enumerate}
+Both send an index $c$ of $A_{\ge u}$ to the same index of $A_{\ge d(u')}$, and by the
+compatibility \texttt{face\_restr} of Definition 7.2.4 they agree on all charts. Hence
+there is one map of atlases $\varphi_c$ from $A_{\ge u}$ on $X_{\le s}$ onto the
+subatlas of $A_{\ge d(u')}$ on $T_{\le d(s)}$ indexed by the composite image
+(\texttt{FaceExtendGeom.compMap}). The image is a subatlas: the face is a subatlas for
+$A_{\ge d(u)}$ and the identification of strata preserves regular loci, footprints and
+base points (\texttt{FaceExtendGeom.face\_valid}).
+
+The enlargement maps multiply by the exterior product of the fixed fundamental cycles of
+the added obstruction spaces. The indices added by the composite are the disjoint union
+of the image of those added in the first step and those added in the second step, so the
+product of the two cycles is the cycle of the composite (\texttt{top\_join}, using the
+transport and union formulas for cycle products). The coordinate and deformation
+identities follow (\texttt{enlMap\_pair}), and the composition law of enlargement maps
+gives that each composite is the enlargement along $\varphi_c$
+(\texttt{faceExtendCompositeBundle}).
