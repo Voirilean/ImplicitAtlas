@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{柱面 $B\times[0,1]$：覆盖、重排与两端}
+记 $G_{I,x}(u,e)$ 为 $x$ 处图与平凡化下的方程 $(5.3.1)$。
+Lean 声明位于 \texttt{\dots EulerData.Homotopy.Atlas.Ends}。
+
+\paragraph{可微性（\texttt{diff\_loc}）}
+若 $x\in V_a$（$a\in I$），则 $G_{I,x}$ 在 $(\varphi_x(x),e_0)$ 处沿
+$\mathrm{range}\,I_B\times E_I$ 可微：在 $x$ 附近，平凡化在纤维上线性，
+$G$ 是截面项与各系数项之和，每一项光滑。
+
+\paragraph{全部数据正则覆盖（\texttt{allData}）}
+取 $x$ 处平凡化给出的局部标架 datum：$V$ 为基集，$E_\alpha=\mathbb R^r$，
+$\lambda_\alpha$ 为平凡化的逆。在零点 $x$ 处沿 $e$ 方向
+$G(\varphi_x(x),te)=tw$，故线性化已在 $e$ 方向满射。
+
+\paragraph{指标重排（\texttt{reindex}）}
+$G_{\varphi\circ f,I}=G_{\varphi,f(I)}\circ(\mathrm{id}\times R)$，
+$R$ 为连续线性的重排，于是两个线性化的像相同。
+
+\paragraph{两端（\texttt{cyl\_end}）}
+设 $t_0\in\{0,1\}$，$S(\cdot,t_0)=s$。拉回丛在 $(x,t_0)$ 处的平凡化是
+$E$ 在 $x$ 处平凡化的拉回，因此 $G_{s}(u,e)=G_{S}((u,0),e)$。
+边界点的切向方向恰为 $(v,0)$（\texttt{tan\_cyl}），
+故 $z$ 正则当且仅当 $((x,t_0),e)$ 正则。
+
+\paragraph{边界（\texttt{boundary\_cyl}）}
+$B$ 无边界时，$0<t<1$ 的点在乘积图下是内点；$t=0,1$ 分别用
+$[0,1]$ 的左、右图，像落在半空间的边界上。
+\end{document}
