@@ -1,0 +1,80 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\section*{XT3\_STEENROD\_FINITE\_CW: Steenrod homology of finite CW complexes}
+
+\begin{theorem}
+Let $X$ be a finite CW complex and $k\ge 0$. Then
+$H^{\mathrm{St}}_k(X;\mathbb Q)\cong H^{\mathrm{sing}}_k(X;\mathbb Q)$.
+\end{theorem}
+Lean: \texttt{proved : SteenrodFiniteCWStatement $\mathbb Q$}. Only the existence of a linear
+isomorphism is claimed (no naturality), and only rational coefficients.
+
+Here $H^{\mathrm{St}}_k$ is the homology in degree $-k$ of the derived limit
+$\mathrm{Tot}\prod_{P_0\le\dots\le P_q}C_\bullet(N(P_0))$ of the chain complexes of the nerves of
+the finite partitions of $X$ into pieces.
+
+\paragraph{Source.} Pardon, \emph{An algebraic approach to virtual fundamental cycles}, A.9,
+p.~129, quotes the statement as a classical result of Milnor without proof. Milnor's argument goes
+through a uniqueness theorem for homology theories on compact metric spaces. We do not prove
+that theorem here; instead we compare nerves and singular chains directly, which is the classical
+\v{C}ech--singular comparison for locally contractible compacta (compare Spanier, \emph{Algebraic
+Topology}, \S 6.9), with acyclic carriers. Over $\mathbb Q$ the nerve chain groups are finite
+dimensional, so the higher limits of the inverse system vanish.
+
+\section*{1. Topology (\texttt{FiniteCW/Topology.lean})}
+A finite CW complex is compact, metrizable and weakly locally contractible: every neighbourhood
+$U$ of $x$ contains a neighbourhood $V$ whose inclusion into $U$ is null-homotopic. Induction on
+the cell attachments: the pushout is a quotient of a compact metrizable space by a closed map with
+compact fibres, and near a point of the old skeleton the radial retraction of the punctured cells
+deforms a neighbourhood into the skeleton. (\texttt{topology\_of\_isFiniteCWComplex})
+
+Compactness gives a uniform version: for every $\varepsilon>0$ there is $\delta>0$ such that every
+ball $B(x,\delta)$ is null-homotopic in $B(x,\varepsilon)$.
+
+\section*{2. Small chains (\texttt{Singular.lean}, \texttt{Carrier.lean})}
+Barycentric subdivision shows that every class in $H_k(X)$ is represented by a $\delta$-small
+cycle, and that a $\delta$-small cycle which bounds, bounds a $\delta$-small chain. A reduced
+cycle supported in $V$ bounds a chain in $U$ when $V\to U$ is null-homotopic (cone
+construction). The acyclic carrier lemma builds chain maps and chain homotopies by induction on
+the dimension from such fillings.
+
+\section*{3. The two maps (\texttt{Nerve.lean}, \texttt{Maps.lean})}
+For every partition $P$ there are $\eta_P>0$ (closures of the pieces that do not meet stay
+$\eta_P$ apart) and a chain map $a_P$ from $\eta_P/4$-small singular chains to $C_\bullet(N(P))$,
+in degrees $\le k+1$, sending a simplex into the full simplex on the pieces near it. For a
+sufficiently fine partition $Q$ there is a chain map $b_Q\colon C_\bullet(N(Q))\to
+C^{\mathrm{sing}}_\bullet(X)$ choosing points in the pieces and filling inductively. Then:
+\begin{itemize}
+\item (ab) if $Q$ refines $P$ and $b_Q$ is fine enough, then $a_P b_Q\simeq\pi_{PQ}$ on cycles;
+\item (ba) if $b_Q$ is fine enough, then $b_Q a_Q\simeq\mathrm{id}$ on small cycles.
+\end{itemize}
+
+\section*{4. Derived limit (\texttt{Lim.lean})}
+For a directed inverse system of complexes of finite dimensional vector spaces:
+\begin{itemize}
+\item every cycle $z$ of column $0$ whose horizontal differential is the vertical differential of
+a column-$1$ element extends to a total cycle (\texttt{total\_surj});
+\item a total cycle whose column-$0$ component is a boundary is a total boundary
+(\texttt{total\_inj}).
+\end{itemize}
+Both use exactness of the horizontal complex: it is the dual of a directed colimit, and duality is
+exact on finite dimensional spaces.
+
+\section*{5. Assembly (\texttt{Basic.lean})}
+Fix a fine partition $Q_0$ and define $\Phi(x)=[b_{Q_0}(x_{0,Q_0})]$ on total cycles.
+
+\emph{Surjective.} Given $[z]$, choose $\eta_P/4$-small representatives $z_P\sim z$ and put
+$h_P=a_P(z_P)$. For $P\le P'$ take a fine common refinement $Q$; by (ba) $b_Qa_Q z_Q\sim z_Q\sim
+z_P$, and then (ab) gives $h_P\sim\pi_{PQ}a_Qz_Q$, likewise for $P'$, hence $\pi_{PP'}h_{P'}\sim
+h_P$. By \texttt{total\_surj} the family lifts to a total cycle $x$, and $\Phi(x)=[z]$ by (ba) at
+$Q_0$.
+
+\emph{Kernel.} If $b_{Q_0}y_{Q_0}$ bounds, then for any $P$ choose a fine refinement $Q$ of $P$
+and $Q_0$. By (ab) $y_{Q_0}\sim a_{Q_0}b_Qy_Q$, and by (ba) $b_{Q_0}a_{Q_0}b_Qy_Q\sim b_Qy_Q$,
+so $b_Qy_Q$ bounds, hence bounds a small chain, hence $a_Pb_Qy_Q$ bounds and so does $y_P$ by
+(ab). By \texttt{total\_inj} $x$ is a total boundary. The converse inclusion is immediate.
+Therefore $\Phi$ induces $H^{\mathrm{St}}_k(X)\cong H_k(X)$. \qed
+\end{document}

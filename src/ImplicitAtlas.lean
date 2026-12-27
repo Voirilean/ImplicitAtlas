@@ -799,6 +799,13 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Coefficient.B
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Data.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Data.Cup
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Data.Local
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Carrier
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Lim
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Maps
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Nerve
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Singular
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Topology
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.KernelSign.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Independence.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Independence.PureAugment.Basic
