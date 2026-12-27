@@ -1,0 +1,21 @@
+\section*{Homotopy invariance of the second integral singular homology}
+Hatcher, \emph{Algebraic Topology}, Theorem 2.10, in degree two.
+
+\textbf{Statement.} If $f\simeq g\colon Y\to Z$ then $f_*=g_*$ on $H_2(Y;\mathbb Z)$.
+
+\textbf{Proof.} Let $H\colon I\times Y\to Z$ be a homotopy. A sequence $v$ of $m+1$ vertices of the
+prism $\Delta^n\times I$ defines an affine map $A_v\colon\Delta^m\to\Delta^n\times I$, and for
+$\sigma\colon\Delta^n\to Y$ a singular simplex $H\circ(\sigma\times 1)\circ A_v$. Faces satisfy
+$A_v\circ\delta_i=A_{v\circ\delta_i}$, and replacing $\sigma$ by $\sigma\circ\delta_j$ replaces $v$
+by $(\delta_j\times 1)\circ v$. With $v_i=(i,0)$ and $w_i=(i,1)$ set
+\begin{align*}
+P_1\sigma&=[v_0,w_0,w_1]-[v_0,v_1,w_1],\\
+P_2\sigma&=[v_0,w_0,w_1,w_2]-[v_0,v_1,w_1,w_2]+[v_0,v_1,v_2,w_2].
+\end{align*}
+Expanding the twelve faces of $P_2\sigma$ and the six terms of $P_1\partial\sigma$ gives
+$\partial P_2\sigma+P_1\partial\sigma=[w_0,w_1,w_2]-[v_0,v_1,v_2]=g_\#\sigma-f_\#\sigma$.
+For a cycle $z$ this shows that $g_\#z-f_\#z=\partial P_2z$ is a boundary.
+
+\textbf{Lean.} \texttt{ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassHomotopy.Basic.proved}; the face
+identity is \texttt{prism\_identity}, the chain identity \texttt{prism\_formula}. The result is for
+integral coefficients and degree two only.
