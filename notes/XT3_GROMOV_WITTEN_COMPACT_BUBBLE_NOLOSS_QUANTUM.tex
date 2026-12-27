@@ -1,0 +1,26 @@
+\section{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_NOLOSS\_QUANTUM: Concentrating energy is quantized}
+
+\subsection{Statement}
+For a \texttt{DMCompatible} choice of metrics $D$ and a tame $J$ there is $h>0$, depending only on $J$,
+such that for every sequence of stable maps, every marking $S$ and every point $q$ of the universal curve,
+$S.\mathrm{concentration}(q)$ is $0$ or at least $h$.
+Declaration: \texttt{ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Quantum.Basic.proved}.
+The hypotheses \texttt{EnergyFacts}, \texttt{LocalFacts} and the continuity of \texttt{reorderClass} are not used.
+
+\subsection{Proof}
+Let $h=\delta$ be the threshold of the long-cylinder estimate (LOCAL\_DECAY applied to LOCAL\_INTERIOR),
+with constants $C,\mu$.
+Suppose the concentration at $q$ is below $h$ and pass to a subsequence on which the energy over a fixed
+ball $B(q,\delta_0)$ is below $h$.
+Take the curve patch at the coarse point of $q$ itself (so neither rigidity nor the limit curve is needed)
+and a point $y_0$ of its total space over $q$.
+Near $y_0$ every fibre is covered, up to finitely many points, by two annuli
+$\{c/r<|z|<r\}$, $c\ge0$: punctured discs in a smooth coordinate or on the two branches of a node
+($c=0$), and the long annulus $xy=t$ where the node is smoothed ($c=|t|$).
+The points of the domain of the $k$-th map lying over a small ball about $q$ are then covered, up to
+finitely many points, by the lifts to the normalization of these charts and of their translates under the
+finite group of the patch.
+On each chart the energy is below $h$, so on $\{c/\rho<|z|<\rho\}$ it is at most $C(\rho/r)^{\mu}h$;
+for $c=0$ this follows by exhausting the punctured disc with annuli.
+Conformal invariance bounds the surface energy of the covered set by the sum over the charts
+(\texttt{surfaceEnergy\_le\_sum}), at most $2|G|\,C(\rho/r)^{\mu}h$, which tends to $0$ with $\rho$.
