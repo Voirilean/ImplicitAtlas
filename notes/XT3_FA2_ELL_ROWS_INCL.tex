@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{XT3\_FA2\_ELL\_ROWS\_INCL: ordinary rows and the weighted inclusion (Pardon (B.5.7)--(B.5.8))}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Statement.} Assuming the pull back estimates \texttt{PullbackNormBound}, for every
+admissible cylindrical datum $(D,k,\delta_b,\delta_m)$ with a smooth disc operator on each bubble
+end there is a \texttt{ComparisonRealization}. The Lean declaration is
+\texttt{Rows.Inclusion.proved}. No Fredholm statement is claimed.
+
+\paragraph{Spaces (\texttt{Spaces.lean}).} The ordinary rows are sequentially complete seminormed
+spaces of representatives: punctured core $W^{k,2}$, on a bubble end a continuous $W^{k,2}$
+function on the disc (target: $W^{k-1,2}$), on a main end the weighted cylinder. Completeness of
+the disc source uses the uniform bound $|f|\le C\|f\|_{k}$ from \texttt{PullbackNormBound}, so
+that the collar condition passes to the limit. The Banach spaces are the separation quotients.
+The weighted rows are \texttt{boundedRealization}.
+
+\paragraph{Geometry (\texttt{Geometry.lean}, \texttt{Coeff.lean}).} For
+$\beta(y)=e^{-d(y)}(\cos\theta,\sin\theta)$, $d=\sigma(y_1-N)$, $\theta=-2\pi\sigma y_0$, one has
+the explicit inverse of $D\beta$, a measurable section of $\beta$ over the punctured disc,
+transport of null sets in both directions and $\int_{D^2}f\le 2\pi\int_{\text{box}}f\circ\beta$.
+The pull back of a $(0,1)$-form is $M_J(y)\,f(\beta y)$ with $M_J=v_0-v_1J$ invertible since
+$J^2=-1$. The coefficients of the disc operator are bounded with all derivatives near the edge of
+the disc because they are determined by the end operator on the extended strip.
+
+\paragraph{Operator (\texttt{DiscOp.lean}, \texttt{Operator.lean}).} On bubble ends the disc
+operator maps $W^{k,2}$ to $W^{k-1,2}$ boundedly, and its weak equation pulls back to the weak
+equation of the end operator. Combined with the weighted image bound and uniqueness of weak
+derivatives this gives a bounded ordinary operator realizing both rows.
+
+\paragraph{Vertical maps (\texttt{Maps.lean}).} The representative level maps are bounded and
+reflect norm zero, hence descend to injective bounded maps commuting with the operators.
+
+\begin{theorem}[\texttt{incTgt\_approx}]
+The image of the target inclusion is dense.
+\end{theorem}
+\begin{proof}
+Let $t$ be a weighted target element. Keep the core and the main ends. On a bubble end put
+$w=e^{\delta_b d}t_e\in W^{k-1,2}$ and $F_R=\chi_R\,e^{-\delta_b d}M_J^{-1}w$, where $\chi_R=1$
+for $d\le R$ and $0$ for $d\ge R+1$, and set $g_R=F_R\circ s$ with $s$ the section of $\beta$.
+Since $F_R$ is periodic and vanishes for large $d$, induction on the order shows
+$g_R\in W^{k-1,2}(D^2)$: away from the centre $g_R$ agrees a.e. with $F_R\circ\sigma$ for a local
+inverse $\sigma$, near the centre it vanishes, and $\partial_i g_R=(\sum_d (D\beta^{-1}e_i)_d\,
+\partial_dF_R)\circ s$. The pull back of $g_R$ is $\chi_R t_e$, so for $R$ beyond the collar the
+collar condition holds, and the error is $\|(1-\chi_R)w\|_{W^{k-1,2}}$, which tends to $0$ by
+dominated convergence because all derivatives of $\chi_R$ are bounded uniformly in $R$.
+\end{proof}
+\end{document}
