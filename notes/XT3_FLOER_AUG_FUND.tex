@@ -1,0 +1,64 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+
+\section*{XT3\_FLOER\_AUG\_FUND: the constant module and the invariant map $[[E]]\colon Q\to R$}
+
+This note records the proof of Definition 7.5.3\,(vi) of Pardon in the form locked by the target:
+given a cofibrant replacement $\pi\colon Q\to \mathcal O$ of the obstruction module with a strict
+$H$-action compatible with faces and products, there are the constant module $\underline R$ and a
+morphism of $F$-modules $\Phi\colon Q\to\underline R$ which is $H$-invariant and sends every cycle
+lifting the fundamental class to $1$.
+
+\subsection*{Constant module and fundamental classes}
+
+$\underline R$ is $R$ in degree zero on every flow triple, with multiplication as product maps and
+identities as face maps. The fundamental class $f_t\in\mathcal O(t)^0$ is the image of the top
+stratum fundamental cycle. The lemmas in \texttt{AugFund/Obs.lean} show: $df_t=0$; for supported
+$t$ the complex $\mathcal O(t)$ retracts (up to homotopy) onto $R f_t$; and products, faces and the
+group action send fundamental classes to fundamental classes up to boundaries.
+
+\subsection*{Contractions}
+
+A \emph{contraction} of a complex $C$ consists of a degree zero cycle $e$, a functional $f$ on
+$C^0$ vanishing on boundaries with $f(e)=1$, and a homotopy $h$ with
+$\mathrm{id}-e f = dh+hd$ (\texttt{Retr.lean}). Contractions are preserved by homotopy retracts,
+hence by mapping cylinders, and by tensor products (\texttt{Closure.lean}, \texttt{Cyl.lean}).
+Since each $Q(t)$ is a mapping cylinder over $\mathcal O(t)$, every supported $Q(t)$, and every
+tensor word of supported values, is contractible onto $R$; in particular it has no homology in
+positive degrees and a degree zero cycle is determined up to boundary by one coefficient.
+
+\subsection*{The induction}
+
+Put $\mu(t)=\min_{g\in H}(\text{maximal codimension of }S_Q(gt))$. It is $H$-invariant and
+strictly decreases under passing to factors of a product or face decomposition. Assume $\Phi$ is
+defined with all properties on triples with $\mu<n$ and let $\mu(t)=n$, $t\in\mathrm{supp}\,Q$.
+On the boundary poset $T=S_Q(t)\setminus\{s_{\mathrm{top}}\}$ define
+\[
+  \beta_s = \Big(\textstyle\bigotimes_i \Phi_{t_i}\Big)\circ\mathrm{compose}_s ,\qquad
+  \gamma_s=\beta_s-q_t\circ\mathrm{compose}_s ,
+\]
+where $q_t=f_t^{*}\circ\pi_t$ is the coefficient functional pulled back from $\mathcal O(t)$.
+Every $s\in T$ lies below a codimension one decomposition $c$ (\texttt{Stratum.lean}), the factors
+of $c$ have smaller $\mu$, and naturality for composites (\texttt{Natural.lean}) gives
+$\beta_c\circ\mathrm{compose}_{s\to c}=\beta_s$. Hence $(\gamma_s)$ is a compatible family.
+It vanishes on degree zero cycles: by the contraction of the tensor word it is enough to evaluate
+on the unit cycle $e_c$, where $\beta_c(e_c)=1$ by the value of $\Phi$ on the factors and
+$q_t(\mathrm{compose}_c e_c)=1$ by compatibility of fundamental classes. Extension of compatible
+null-homotopies over a finite poset with split latching maps (\texttt{Extend.lean}) and the
+latching property at the top stratum of the cofibrant module $Q$ (\texttt{Cyl.lean}) yield
+$g\colon Q(t)^1\to R$ with $\Psi^0=q_t+g\circ d$, such that $\Psi_t=\Psi^0$ satisfies
+$\Psi_t\circ\mathrm{compose}_s=\beta_s$ for $s\in T$ and equals $q_t$ on cycles. For unsupported
+$t$ take $\Psi_t=0$.
+
+\subsection*{Equivariance}
+
+Choose orbit representatives; set $\Phi_t=\Psi_{g^{-1}t}\circ \mathrm{act}(g^{-1})$ where
+$t=g\cdot t_{\mathrm{rep}}$. Freeness of the action on generators and the cocycle identity of the
+action give $\Phi_{gt}\circ\mathrm{act}(g)=\Phi_t$. The product and face identities at $t$ follow
+from those of $\Psi_{g^{-1}t}$, the compatibility of the action with faces and products, and
+invariance on the factors. The normalisation on cycles uses that the action preserves fundamental
+classes up to boundaries and that $\pi$ is surjective. The sequence of partial solutions is
+stationary below each level, and its limit is $\Phi$.
+
+\end{document}
