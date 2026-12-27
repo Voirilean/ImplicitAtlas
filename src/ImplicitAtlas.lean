@@ -1695,6 +1695,7 @@ import ImplicitAtlas.Specs.Full.FA.FreeResolutionModule
 import ImplicitAtlas.Specs.Full.FA.MappingCylinderTerm
 import ImplicitAtlas.Specs.Full.FA.NovikovNerve
 import ImplicitAtlas.Specs.Full.FA.PosetOfStrata
+import ImplicitAtlas.Specs.Full.FA.RegularAugmented
 import ImplicitAtlas.Specs.Full.FA.RegularCounting
 import ImplicitAtlas.Specs.Full.FA.Resolution
 import ImplicitAtlas.Specs.Full.FA.ResolutionAtlasData
@@ -1846,6 +1847,7 @@ import ImplicitAtlas.Specs.Full.VA.GlobalObstructionPush
 import ImplicitAtlas.Specs.Full.VA.InvariantComplex
 import ImplicitAtlas.Specs.Full.VA.OrientedComparison
 import ImplicitAtlas.Specs.Full.VA.PartialExtension
+import ImplicitAtlas.Specs.Full.VA.RegularPointCount
 import ImplicitAtlas.Specs.Full.VA.RelativePartial
 import ImplicitAtlas.Specs.Full.VA.ShuffleComparison
 import ImplicitAtlas.Specs.Full.VA.StratumTotal
