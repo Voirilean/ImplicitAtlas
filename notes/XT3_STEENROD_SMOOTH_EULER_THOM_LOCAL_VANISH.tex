@@ -1,0 +1,42 @@
+\section*{XT3\_STEENROD\_SMOOTH\_EULER\_THOM\_LOCAL\_VANISH}
+
+Pardon, Definition 5.3.2, local computation: for a trivialization $e$ of $E$ over a base set
+containing $U$, every open $W\subseteq E|_U$ and every $q<r$,
+\[ \check H^q(W, W\setminus 0_E;\ \pi^*\mathfrak o_E)=0 . \]
+Lean: \texttt{SmoothEuler.ThomClass.Local.Vanish.proved} in
+\texttt{ThomClass/Local/Vanish/Basic.lean}.  No hypotheses beyond those of the card
+($B$ metrizable).
+
+\subsection*{Dimension shifting}
+Along the Godement sequence $0\to F\to C^0F\to Q\to 0$ and its connecting relation one gets, for
+every sheaf $F$ on a metrizable $Z$:
+\begin{itemize}
+\item $\check H^p(Z,Z;F)=0$ (\texttt{top\_zero});
+\item excision: if $V\cup W=Z$ then $\check H^p(Z,V;F)\to\check H^p(W,W\cap V;F)$ is injective
+  (\texttt{excision});
+\item the triple $V\subseteq U\subseteq Z$: if $\check H^{p}(U,V;F)=0$ then
+  $\check H^{p+1}(Z,U;F)\to\check H^{p+1}(Z,V;F)$ is injective (\texttt{triple\_zero},
+  \texttt{triple\_one}, \texttt{triple}).
+\end{itemize}
+
+\subsection*{The model}
+\texttt{model}: for metrizable $X$, $g\colon X\to B$ and $q<n$,
+$\check H^q(X\times\mathbb R^n, X\times(\mathbb R^n\setminus0); g^*\mathfrak o)=0$.
+Induction on $n$.  Put $Y_0=X\times\mathbb R^{n}$, $Y=Y_0\times\mathbb R$,
+$V=X\times(\mathbb R^{n}\setminus0)\times\mathbb R$ and $U=X\times(\mathbb R^{n+1}\setminus 0)$.
+\begin{enumerate}
+\item $U\setminus V$ lies in $\{t\ne0\}$, so by excision and the induction hypothesis over
+  $X\times(\mathbb R\setminus 0)$ one has $\check H^p(U,V)=0$ for $p<n$.
+\item The map $\check H^q(Y,U)\to\check H^q(Y,V)$ is zero: its restriction to $\{t>0\}$ factors
+  through $\check H^q(\{t>0\},\{t>0\})=0$, and restriction to $\{t>0\}$ is injective on
+  $\check H^*(Y,V)$ by homotopy invariance (\texttt{homotopy\_inj}).
+\item It is also injective by the triple lemma and step 1.  Hence $\check H^q(Y,U)=0$ for $q\le n$.
+\end{enumerate}
+
+\subsection*{Arbitrary open sets}
+\texttt{open\_vanish}: the same vanishing for every $T$ openly embedded in $X\times\mathbb R^n$,
+by strong induction on $q$.  Lower vanishing on all opens lets
+\texttt{ThomClass.Sheaf.proved} separate classes of degree $q$, so it suffices to kill a class
+near each point: away from the zero section use $\check H^q(N,N)=0$, and near a zero-section
+point use a box $u\times B_\varepsilon\cong u\times\mathbb R^n$ and the model.  The card
+statement follows by the chart $U\times\mathbb R^r\cong E|_U$ (\texttt{proved}).
