@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\usepackage{ctex}
+\begin{document}
+\section*{XT3\_STEENROD\_LIFTED\_CHOICES\_SHRINK：提升虚拟类的收缩不变性}
+
+\textbf{命题}（\texttt{LiftedShrinkStatement}，Pardon arXiv:1309.2370v6 Lemma 5.2.2 对
+(5.4.1)--(5.4.2) 分解的版本）。$A'$ 是 $A$ 的收缩图册，$I,I'$ 是两者的虚拟输入，且 $I'$ 的
+定向标架是 $I$ 的限制（\texttt{FramesShrink}）。则 $(\partial X, o_X)$ 对相同，且两者任意的
+虚拟分解给出同一类（\texttt{SameClass}）。
+
+\textbf{证明。} 按定义 $\partial A'=\partial X$，故两个闭对相等。套用任选图册比较定理
+（\texttt{LiftedChoices.Independence.proved}），需要：
+\begin{enumerate}
+\item 链映射 $r=\phi:C_{\rm vir}(A'\,\mathrm{rel}\,\partial)\to C_{\rm vir}(A\,\mathrm{rel}\,\partial)$
+  与障碍坐标推出严格交换（\texttt{push\_phi}），取 $m=\mathrm{id}$；
+\item 障碍迹唯一：标签相同且群阶可逆，故 $\tau_I=\tau_{I'}$（\texttt{trace\_unique}）；
+\item $H^0$ 同构相容：$j_I\circ\phi = j_{I'}$。
+\end{enumerate}
+第 3 条：$R=0$ 时所有模平凡。$R\ne0$ 时，虚拟输入中的定向标架与稳定化子交换，故
+$A$ 在 $R$ 上局部可定向；群阶在 $R$ 中可逆，两个作用都是 $\pm1$，若不同则某元素阶为偶数，
+于是 $2$ 可逆且 $2=0$，矛盾，从而 $A$ 在 $\mathbb Z$ 上局部可定向（目标陈述本身不含该假设，
+由此推出）。收缩图册也局部可定向。$j_I\circ\phi$ 对限制标架满足局部公式
+（\texttt{formula\_shrink}），$j_{I'}$ 满足同一公式且逐截面双射，由唯一性
+（\texttt{formula\_unique}）两者相等。\qed
+\end{document}

@@ -788,6 +788,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Independence.RelativeCech.Cover
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Independence.RelativeCech.Germs
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Independence.RelativeCech.Trace
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Shrink.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.ConstantModel
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalModels.DerivedQuasiIso
