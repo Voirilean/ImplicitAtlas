@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\title{XT3\_GWGB\_CHOICE\_ADDMARK: Adding One Smooth Unmarked Point on a Rigid Curve}
+\begin{document}
+\maketitle
+
+\section{Overview}
+Given Deligne--Mumford comparison data (\texttt{atlasComparison}, \texttt{lastSectionComparison},
+and \texttt{ContinuousFibres}) together with continuity of \texttt{reorderClass}, let
+$p \in \mathcal{M}_{g,m}$ be a rigid stable curve
+($\mathrm{Aut}(p)$ is a subsingleton), $y, v \in C_p$ with $y$ smooth and unmarked, and
+$(c_j, z_j) \to (p, y)$, $(c_j, w_j) \to (p, v)$ in the universal curve $\mathcal{C}_{g,m}$.
+
+\section{Proof Outline}
+\begin{enumerate}
+\item \textbf{Eventual smoothness and unmarkedness:} Choose a local \texttt{CurvePatch} $P$
+covering $p$. Inside the Hausdorff total space $P.T$, the locus
+$S = \mathrm{smoothLocus} \cap \bigcap_{i \in \mathrm{Fin}\,m} \{t \mid t \neq \mathrm{mark}_i(\mathrm{proj}(t))\}$
+is open and contains the lift of $(p, y)$ (verified via \texttt{two\_lifts} and \texttt{P.mark}).
+Since $P.\mathrm{total}$ is an open map, $P.\mathrm{total}(S)$ is an open neighborhood of $(p, y)$
+consisting exclusively of smooth unmarked points (verified via \texttt{unique\_lift} and \texttt{P.mark}),
+so $(c_j, z_j)$ lies in it eventually.
+
+\item \textbf{Convergence after adding the mark:} Let $c'_j = \mathrm{addMark}(c_j, z_j)$ and
+$p' = \mathrm{addMark}(p, y)$ in $\mathcal{M}_{g,m+1}$. By the \texttt{lastSectionComparison}
+homeomorphism $e : \mathcal{M}_{g,m+1} \simeq_t \mathcal{C}_{g,m}$, we have
+$e([c'_j]) = (c_j, z_j) \to (p, y) = e([p'])$, so $[c'_j] \to [p']$ in $\mathcal{M}_{g,m+1}$.
+In the compact space $\mathcal{C}_{g,m+1}$, any cluster point $q$ of $(c'_j, w_j)$ projects to $[p']$
+in Hausdorff $\mathcal{M}_{g,m+1}$, so $q = (p', v')$ for some $v' \in C_p$. Applying the continuous
+forgetful map $G : \mathcal{C}_{g,m+1} \to \mathcal{C}_{g,m}$ from \texttt{ChoiceForget} gives
+$(p, v') = G(q) = (p, v)$ in Hausdorff $\mathcal{C}_{g,m}$. Rigidity of $p$ forces $v' = v$, so
+$(p', v)$ is the unique cluster point and $(c'_j, w_j) \to (p', v)$.
+\end{enumerate}
+\end{document}
