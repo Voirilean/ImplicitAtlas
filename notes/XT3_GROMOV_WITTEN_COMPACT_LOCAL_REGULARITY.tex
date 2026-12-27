@@ -1,0 +1,21 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_LOCAL\_REGULARITY}
+McDuff--Salamon, \emph{$J$-holomorphic curves and symplectic topology} (2nd ed.),
+second step of Theorem 4.1.2 (regularity at the puncture, Theorem B.4.1).
+
+\paragraph{Reduction.} Let $p=u(0)$, work in the chart at $p$ and put
+$v=\varphi\circ u$, $A(y)=d\varphi\circ J_{\varphi^{-1}(y)}\circ d\varphi^{-1}$.
+Then $A$ is smooth with $A^2=-1$ and $\partial_t v=A(v)\partial_s v$ off the origin.
+Since $J$ is tamed, $(y,w)\mapsto\omega(d\varphi^{-1}w,J\,d\varphi^{-1}w)$ is positive on a
+compact coordinate neighbourhood times the unit sphere, hence bounded below by
+$c|w|^2$. The energy bound therefore gives $|dv(z)|\le C|z|^{\alpha/2-1}$.
+After rescaling to the unit disc, two Euclidean statements finish the proof:
+\begin{enumerate}
+\item (\texttt{PunctureRegularityC1}) such a $v$, continuous on the disc, is $C^1$ near $0$;
+\item (\texttt{C1SolutionSmooth}) a $C^1$ solution is smooth near $0$.
+\end{enumerate}
+The equation holds at the origin by continuity, and $u=\varphi^{-1}\circ v$ is smooth there.
+
+\paragraph{Lean.} The reduction is \texttt{GromovLocal.Regularity.Basic.reduce};
+the two statements are the child cards \texttt{\_C1} and \texttt{\_SMOOTH}.
+The hypotheses \texttt{GromovInteriorFacts} and \texttt{GromovAnnulusDecay} of the
+parent target are not needed for this step.
