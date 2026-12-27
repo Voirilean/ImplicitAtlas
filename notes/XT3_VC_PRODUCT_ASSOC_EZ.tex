@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{XT3\_VC\_PRODUCT\_ASSOC\_EZ: associativity of the tensor product and of the Eilenberg--Zilber arrow}
+\begin{document}
+\maketitle
+All statements are proved in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Associator.Basic};
+the card's statement is \texttt{Associator.proved}.
+
+\paragraph{Associator.} $\alpha((x\otimes y)\otimes z)=x\otimes(y\otimes z)$ carries no sign:
+with $d(a\otimes b)=da\otimes b+(-1)^{|a|}a\otimes db$ both sides produce the signs
+$1,(-1)^{i},(-1)^{i+j}$ on $dx,dy,dz$ (\texttt{assocIso}, \texttt{assocIso\_spec}); it is the only
+isomorphism with this property on generators (\texttt{eq\_assocIso}).
+
+\paragraph{Reindexing.} Identity, composition and naturality of the Eilenberg--Zilber arrow
+under restriction of the index posets are checked on generators of the total complexes
+(\texttt{reindexTotal\_id}, \texttt{reindexTotal\_comp}, \texttt{ezArrow\_reindex}); invertibility
+along an order isomorphism is the existing \texttt{reindexTotal\_isIso}.
+
+\paragraph{Eilenberg--Zilber associativity} (Pardon, Appendix A.7). On a generator
+$(x\otimes y)\otimes z$ supported on flags $\sigma,\tau,\upsilon$ of lengths $p,q,r$ and of total
+degrees $i,j,k$, the left composite is a sum over pairs $(\pi,\pi')$ of lattice paths of shapes
+$(p,q)$ and $(p+q,r)$ with sign
+$(-1)^{iq}(-1)^{(i+j)r}(-1)^{\mathrm{inv}\,\pi+\mathrm{inv}\,\pi'}$, the right one a sum over pairs
+$(\rho,\rho')$ of shapes $(q,r)$ and $(p,q+r)$ with sign
+$(-1)^{jr}(-1)^{i(q+r)}(-1)^{\mathrm{inv}\,\rho+\mathrm{inv}\,\rho'}$. The bijection between the two
+families preserving the visited vertices preserves the number of inversions
+(\texttt{CrossAssoc.Homotopy.pathEquiv\_exists}, \texttt{invCount\_assoc}), and the Koszul signs
+both equal $(-1)^{i(q+r)+jr}$. The vertex diagram map is the inverse associator
+(\texttt{tripleHom}); the structure maps of the diagrams compose to the same restriction on both
+sides (\texttt{ez\_assoc\_gen}, \texttt{ez\_assoc}). No hypothesis beyond those of the card is used;
+the chain map properties \texttt{EZCommutes} are only needed to form the four arrows.
+\end{document}
