@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Reduction of face--enlargement commutation to the composite bundle}
+\begin{document}
+\maketitle
+
+\subsection*{Reference and statement}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition 7.2.4 (i)--(ii), equations (7.3.3)
+and (7.3.7). We prove the term-level commutation
+\[
+  \mathrm{extendMap}(X,hs,h)\circ \mathrm{faceVirtual}(d,hs)
+  =
+  \mathrm{faceVirtual}(d,hs\circ h)\circ
+  \mathrm{extendMap}(T,\mathrm{faceStratum}(hs),\mathrm{faceStratum}(h))
+\]
+on relative virtual cochains, assuming the geometric compatibility bundle
+\texttt{FaceExtendCompositeBundle data d hs h} of
+\texttt{Specs/Full/FA/FaceExtendCompositeBundle.lean}: a common atlas map $\varphi_c$ from
+$A(X)_{\ge u}$ into the subatlas of $A(T)_{\ge \mathrm{faceStratum}(s)}$ with indices
+$\mathrm{faceIdx}(u')\circ\mathrm{restrIdx}(h)$, together with the two pointwise identities
+of chained enlargements into the one enlargement along $\varphi_c$ and the common added
+obstruction cycle $\mathrm{cycleOn}\,T(\mathrm{faceStratum}(u'))$.
+
+\subsection*{Proof outline}
+\begin{enumerate}
+\item \texttt{mem\_enlI}, \texttt{enlI\_mono}, \texttt{enlI\_comp\_of\_idx},
+  \texttt{enlFlag\_apply}: the enlargement of interval flags $\mathrm{enlI}(\varphi)(I)$ is
+  described by the index bijection $\varphi.\mathrm{idx}$, is monotone in $I$, and the
+  two-step enlargement of a flag coincides with the enlargement along $\varphi_c$:
+  $\mathrm{enlFlag}(\varphi_2)(\mathrm{enlFlag}(\varphi_1)\sigma)=
+   \mathrm{enlFlag}(\varphi_3)\sigma$ whenever
+  $(\varphi_3.\mathrm{idx}\,a).\mathrm{val}=
+   (\varphi_2.\mathrm{idx}\,(\varphi_1.\mathrm{idx}\,a).\mathrm{val}).\mathrm{val}$.
+  The composite index equality is exactly
+  $\mathrm{faceIdx}(u')\circ\mathrm{restrIdx}(h)=
+   \mathrm{restrIdx}(\mathrm{faceStratum}(h))\circ\mathrm{faceIdx}(u)$, which holds by
+  definition of the tautological index inclusions.
+\item \texttt{core\_flag\_comm}: applying \texttt{enl\_flag} (the strict-flag formula for
+  virtual transport followed by enlargement (4.2.13)) to each of the four steps
+  ($\mathrm{restrMap}$, $\mathrm{faceRestrMap}$ on the left; $\mathrm{faceRestrMap}$,
+  $\mathrm{restrMap}$ on the right) expresses both composites on the summand of one
+  strict flag $\sigma$ in terms of $\mathrm{enlMap}$. The bundle hypotheses convert the
+  two chained vertex enlargements by heterogeneous equality to the same vertex
+  $\mathrm{enlMap}$ along $\varphi_c$; \texttt{flag\_congr} transfers this to equality of
+  flag sums in the common target diagram.
+\item \texttt{faceExtendComm\_of\_bundle}: since
+  $\mathrm{faceVirtual} = (\mathrm{faceSignValue}:\mathbb Z)\cdot\mathrm{faceCore}$
+  has the same fixed sign on both paths, \texttt{flagSum\_ext} and \texttt{map\_zsmul}
+  reduce the full statement to \texttt{core\_flag\_comm}.
+\end{enumerate}
+No new geometric input is introduced: all compatibility is supplied by
+\texttt{FaceExtendCompositeBundle}.
+
+\end{document}

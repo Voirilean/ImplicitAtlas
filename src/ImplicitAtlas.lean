@@ -313,6 +313,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Obs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Push.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.SStar.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FaceExtendGeom.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FaceExtendReduce.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Obs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.OddOmega.Action
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.OddOmega.LineGerm
