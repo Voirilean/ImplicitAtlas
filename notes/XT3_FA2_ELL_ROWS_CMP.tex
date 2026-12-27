@@ -1,0 +1,28 @@
+\section*{XT3\_FA2\_ELL\_ROWS\_CMP: Fredholm property and comparison of the two full rows}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Lemma B.5.2 (pp.~145--146), Section C.4.
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.Rows.Comparison.proved}.
+
+The formal part of Lemma B.5.2 (\texttt{comparison\_of\_geometric\_inputs}) reduces the statement to
+the following inputs.
+
+\paragraph{Compatibility with the vertical maps.} Point values of $\mathrm{inc}\,x$ agree with those
+of $x$ by uniqueness of continuous representatives; on a bubble end the weighted constant of the
+included representative is the centre value. The finite dimensional terms of both rows realize the
+same core form, so $F_W(\mathrm{inc}\,x,b)=\mathrm{inc}\,F_O(x,b)$, and every value $F_W(y,b)$ is the
+image of the ordinary element with core part the core form and zero end part.
+
+\paragraph{Lifting.} \texttt{NodalLifting} is taken from the hypothesis
+\texttt{LinearizedPerturbationAnalysis}.
+
+\paragraph{Weighted row.} Any comparison realization and the bounded cylindrical realization realize
+the same normed spaces of representatives, hence are isomorphic, and the isomorphisms intertwine the
+two operators (weak images are unique). So $D_W$ is Fredholm (Lockhart--McOwen, as proved earlier).
+The constrained subspace is closed of finite codimension; $x\mapsto F_W(x,0)$ factors through the
+finitely many values at the moving intersection points, hence is compact; adding the finite
+dimensional summand $E$ keeps the Fredholm property.
+
+\paragraph{Ordinary row.} With $i$ the vertical map on the sources, lifting gives
+$\mathrm{im}\,\bar D_O=\mathrm{inc}^{-1}(\mathrm{im}\,\bar D_W)$, so the range is closed. The kernel
+injects into the weighted kernel by $i$, and the cokernel injects into the weighted cokernel by
+$\mathrm{inc}$. No separate compact normalization is needed.
