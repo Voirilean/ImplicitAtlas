@@ -381,6 +381,11 @@ import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Main
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Transport
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportAtlas.Basic
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportAtlas.Main
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportSheaf.Basic
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportSheaf.Lines
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportSheaf.Main
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportSheaf.Normal
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportSheaf.Sheaf
 import ImplicitAtlas.Impl.Full.FA.StrataAssoc.Assoc
 import ImplicitAtlas.Impl.Full.FA.StrataFaceFace.FaceFace
 import ImplicitAtlas.Impl.Full.FA.StrataPosetMaps.Monotone

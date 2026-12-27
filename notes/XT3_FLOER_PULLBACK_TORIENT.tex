@@ -1,0 +1,55 @@
+% XT3_FLOER_PULLBACK_TORIENT
+\section*{XT3\_FLOER\_PULLBACK\_TORIENT: transport of orientation data along homeomorphisms}
+
+\subsection*{Statement}
+Let $g\colon X\cong X'$ be a homeomorphism of compact Hausdorff spaces.
+\begin{enumerate}
+\item An orientation system $O$ on $X'$ pulls back to $g^*O$ with open module
+  $U\mapsto O(g(U))$ (the direct image along $g^{-1}$) and stalk isomorphisms
+  $(g^*O)_x\cong O_{gx}$; sections over $K$ correspond to sections over $gK$.
+  Pullback is strictly functorial: $\mathrm{id}^*O=O$ and $g^*g'^*O=(g'g)^*O$.
+\item Given atlases $A$ on $X$, $A'$ on $X'$ and an identification $(g,r,h)$ of atlas data
+  (index bijection $r$, thickening homeomorphisms $h_I$ satisfying \texttt{IsRestriction}),
+  an orientation identification $e$ of $A'$ with $O$ pulls back to $g^*e$ of $A$ with $g^*O$.
+  It preserves compatibility (sheaf, equivariance, normal compatibility) and local
+  orientability, is characterised at interior and boundary points by the chart maps, and
+  satisfies the identity and composition laws.
+\end{enumerate}
+
+\subsection*{Construction}
+The restriction data give label isometries, hence linear homeomorphisms
+$\phi_I\colon E_I\cong E'_{rI}$, and homeomorphisms $\chi_I$ (regular parts) and $\beta_I$
+(boundary regular parts). They induce isomorphisms of obstruction lines (push forward of the
+local homology of $(E_I,E_I\setminus 0)$) and of chart lines (push forward of local homology of
+the regular part, or of its boundary at boundary points; the degree is preserved because
+$d=d'$). Define $g^*e$ as the unique map making
+\[
+  \mathrm{chart}_I(y)\bigl((g^*e)(v)(\ell)\bigr)
+  = e_{rI}\bigl(\text{stalk}(v)\bigr)\bigl(\mathrm{obs}_I\,\ell\bigr)
+\]
+hold. All laws are checked after applying the chart line isomorphisms:
+equivariance follows from the equivariance of $h_I$ under the transported group
+isomorphisms; local orientability by conjugating the morphism $f$; composition and identity
+from functoriality of push forward in local homology.
+
+\emph{Sheaf compatibility.} The zero loci correspond by homeomorphisms, relief cycles can be
+pushed forward, and their germs at boundary and interior points are compatible with the chart
+line maps.
+
+\emph{Normal compatibility.} The coordinates of the normal model are natural in $(r,h)$, so a
+normal model for $(rI,rJ)$ pulls back to one for $(I,J)$; the transport square of the model
+commutes with pushed forward cross products.
+
+\subsection*{Code layout (\texttt{Impl/Full/FA/ResolutionPullback/TransportSheaf})}
+\texttt{Basic} (orientation systems, no dependence on resolution atlas data), \texttt{Lines}
+(chart and obstruction line transport, definition of the pulled back identification),
+\texttt{Sheaf}, \texttt{Normal}, \texttt{Main} (local orientability, equivariance, chart map
+characterisation, composition, identity, assembled theorem
+\texttt{ResolutionPullback.torient\_proved}).
+
+\subsection*{Invariance of relief cycles (for later orientation cards)}
+\texttt{Sheaf.lean} (namespace \texttt{ResolutionPullback.TransportOrient}) proves invariance
+under a homeomorphism of regular parts preserving boundary points and regular dimension,
+for index sets $I$ of $A$ and $I'$ of $A'$: \texttt{push\_cycle} (relief cycles push forward),
+\texttt{push\_pointBd} (their boundary germs), \texttt{push\_point} (their interior germs),
+and the combined statement \texttt{relief\_push}.
