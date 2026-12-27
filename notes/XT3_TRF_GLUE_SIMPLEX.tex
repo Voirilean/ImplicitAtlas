@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+
+\section*{XT3\_TRF\_GLUE\_SIMPLEX: triangulating the closed image of a chart affine simplex}
+
+Let $B$ be a topological space modelled on $\mathbb{R}^n$ and let $s=(e,v)$ be a
+chart affine $n$-simplex, with $e$ a chart in the atlas and
+$v:\operatorname{Fin}(n+1)\to\mathbb{R}^n$ affinely independent vertices whose closed
+affine simplex lies in the chart target.  The statement
+\texttt{Glue.Simplex.proved} constructs a finite triangulation $T$ of the closed image
+$s.\mathrm{closedImage}\subseteq B$ with exactly $n+1$ vertices and identifies the
+relative interior image with the locus of full barycentric support:
+\[
+ x\in s.\mathrm{openImage}\quad\Longleftrightarrow\quad
+ \operatorname{supp}(\lambda_T x)=\operatorname{univ}.
+\]
+
+\paragraph{Literature alignment.}
+This is the local Euclidean simplex-gluing step in the chart-covering argument of
+Munkres, \emph{Elementary Differential Topology}, \S7--\S8 and \S10 (Theorem~10.6),
+and Whitney, \emph{Geometric Integration Theory}, Ch.~IV \S12.  The triangulation is
+the standard combinatorial $n$-simplex on the vertex type $\operatorname{Fin}(n+1)$,
+with all subsets as faces, and its realization is
+$\operatorname{realSet}(\mathcal{P}(\operatorname{univ}))$.
+
+\paragraph{Proof outline.}
+\begin{enumerate}
+\item \emph{Barycentric injectivity.}  For affinely independent vertices $v$, the
+  barycentric map $w\mapsto \sum_i w_i v_i$ is injective on the closed standard
+  simplex $\operatorname{stdSimplex}\mathbb{R}^{\operatorname{Fin}(n+1)}$, by
+  applying the characterization of affine independence to differences
+  $w_1-w_2$ (whose sum vanishes).
+\item \emph{Simplex homeomorphism.}  The induced map from the compact standard
+  simplex onto its image is a continuous bijection into the Hausdorff affine
+  simplex; compactness gives a homeomorphism onto $\operatorname{closedAffineSimplex} v$.
+\item \emph{Chart transport.}  On the closed image, the chart $e$ (restricted to its
+  source) and its inverse on the closed affine simplex (contained in $e.\mathrm{target}$)
+  give a homeomorphism with $\operatorname{closedAffineSimplex} v$.  Composing with
+  the barycentric homeomorphism and the set identification
+  $\operatorname{realSet}(\operatorname{univ}.\mathrm{powerset})
+   = \operatorname{stdSimplex}\mathbb{R}^{\operatorname{Fin}(n+1)}$
+  yields the triangulation homeomorphism $e_T$.
+\item \emph{Interior characterization.}  For $x$ in the closed image, membership in
+  $s.\mathrm{openImage}$ is equivalent to the chart coordinate lying in
+  $\operatorname{openAffineSimplex} v$, which by barycentric injectivity and
+  uniqueness is equivalent to $\lambda_T(x)\in\operatorname{openStdSimplex} n$,
+  i.e.\ all barycentric coordinates being strictly positive; for nonnegative weights
+  summing to one this is equivalent to $\operatorname{supp}(\lambda_T x)=\operatorname{univ}$.
+\end{enumerate}
+
+No new axioms or sorrys are used; the proof only uses the affine-independence API,
+compactness of the standard simplex and the chart homeomorphism facts from Mathlib.
+
+\end{document}

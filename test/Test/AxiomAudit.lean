@@ -1233,6 +1233,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_TRF_COMB"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_GLUE_MESH"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_GLUE_NORMAL"] },
+    { module := voirileanMkName ["Targets", "XT3_TRF_GLUE_SIMPLEX"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_LOCAL"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_SHEAF"] },
