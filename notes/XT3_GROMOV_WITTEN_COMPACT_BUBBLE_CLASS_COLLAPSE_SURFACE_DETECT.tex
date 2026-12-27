@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{Detection of $H_2$ of a compact Riemann surface at points}
+
+\textbf{Statement.} Let $S$ be a compact Riemann surface, possibly disconnected, and let
+$P\subseteq S$ meet every connected component. If $c\in H_2(S;\mathbb Z)$ has zero image in
+$H_2(S,S\setminus\{p\};\mathbb Z)$ for every $p\in P$, then $c=0$
+(Hatcher, Lemmas 3.26 and 3.27).
+
+\textbf{Proof.}
+\begin{enumerate}
+\item The presheaf $K\mapsto H_2(S,S\setminus K)$ on compact sets is the orientation
+$K$-sheaf of the HA development; its open extension is a sheaf, and every point has
+neighbourhoods on which a section is determined by its value at any point
+(\texttt{orientation\_sheaf}, \texttt{exists\_good}, \texttt{section\_zero}).
+The charts needed are centred embeddings of $\mathbb R^2$, obtained from the complex charts
+(\texttt{eucCharts\_surface}).
+\item \texttt{eq\_zero\_of\_points\_compact}: a class $z\in H_2(S,\emptyset)$ defines a global
+section. The set of points where its value vanishes is open and closed and contains $P$,
+hence is all of $S$; therefore the section, and with it $z$, vanishes.
+\item The explicit singular chains of the statement and the chains of the HA functor are
+identified by the homeomorphism of the two models of the standard simplex
+(\texttt{chainInv}); it commutes with the boundary and sends chains carried by a subspace $A$
+to chains vanishing in the pair $(S,A)$. Hence $c$ lifts to an HA class $\beta$, the hypothesis
+gives $\beta|_p=0$, and step 2 gives $\beta=0$, so $c=0$.
+\end{enumerate}
+
+\textbf{Lean.} \texttt{ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseSurfaceDetect.Basic.proved}.
+No extra hypotheses; orientability of $S$ is not used because only the vanishing direction is
+needed.
+\end{document}
