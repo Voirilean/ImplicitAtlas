@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage[UTF8]{ctex}
+\title{XT3\_VC\_PRODUCT\_ASSOC\_PP：部分外积 (6.3.2) 的结合律}
+\begin{document}
+\maketitle
+
+\paragraph{命题} 设四族部分积 $pp_1,\dots,pp_4$ 满足 \texttt{PartialProductFormula}，$g$ 满足
+\texttt{IsAssocPartial}，$\alpha$ 是典范结合子。则
+\[ pp_2\circ(pp_1\otimes 1)=g\circ pp_4\circ(1\otimes pp_3)\circ\alpha. \]
+Lean：\texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.PartialAssoc.proved}。
+对应 Pardon, \emph{The implicit atlas theorem}, Def.~6.3.2 中 (6.3.1) 的结合性在部分复形上的部分。
+
+\paragraph{化归到生成元} 两边是张量积复形出发的链映射，只需在 $(x\otimes y)\otimes z$ 上比较。
+部分复形在顶次数以上为零（\texttt{partialRel\_zero}），故可写成链次数 $p,q,r$ 的链
+$x',y',z'$；目标处用 \texttt{fixedVal} 的单射性。余链次数自由的读写由 \texttt{rv}/\texttt{rin}
+完成，四个乘积公式因此可以直接复合（\texttt{formula\_free}）。
+
+\paragraph{符号} 记 $m_A=d+a$, $m_B=e+b$，$a,b,c$ 为障碍维数。左边指数为
+\[ (m_A+m_B)(f+c-r)+(a+b)f+m_A(e+b-q)+ae, \]
+右边为
+\[ m_A\big((e+b-q)+(f+c-r)\big)+a(e+f)+m_B(f+c-r)+bf, \]
+两者相等。
+
+\paragraph{链部分} 原始 shuffle 积严格结合（\texttt{push\_assoc\_shuffle}），经
+\texttt{relativeShuffle\_proj} 下降到相对链；两边的归一化符号指数都是 $pq+pr+qr$
+（\texttt{sh\_assoc}）。再用 shuffle 对第一、第二因子的自然性把 $\psi_1,\psi_3$ 移到外面，
+归结为形变空间映射的等式
+\[ \psi_2(\psi_1(x,y),z)=\psi\big(\psi_4(x,\psi_3(y,z))\big). \]
+该等式逐分量验证：障碍向量、$t$ 坐标由 \texttt{IsProductDeformMap} 与
+\texttt{IsAssocPartial} 给出；图卡点用 $c_2,c_1$ 的单射性。
+
+\paragraph{定向线} 总障碍空间上 $\Phi_2\circ(\Phi_1\times 1)=\Psi\circ\Phi_4\circ(1\times\Phi_3)$
+（逐指标比较）。$g$ 上的对偶线搬运把 $\Phi_4$ 换成 $\Psi\circ\Phi_4$
+（\texttt{dualLineMap\_prodDual}，其中 \texttt{prodClass\_trans} 是乘积类对线性同胚的自然性），
+然后用 \texttt{prodDual\_assoc}。
+\end{document}

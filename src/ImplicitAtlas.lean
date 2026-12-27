@@ -1050,6 +1050,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Deform.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Deform.Charts
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Induced.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Partial.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.PartialAssoc.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Sheaf.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.CellLike
