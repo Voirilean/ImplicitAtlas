@@ -189,38 +189,38 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
     (n : ℕ) (R : Type := ℤ) [CommRing R]
     extends ResolutionAtlasData E A ω n where
   /-- The finite subatlas `B ⊆ f*A` realized as a `CornerAtlas` on `f*X`. -/
-  subAtlasB : CornerAtlas pullbackDiagram.toFlowCategoryDiagram
+  subAtlasB : CornerAtlas (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram
   /-- Identification of the seed index sets of `subAtlasB` with `B(t)`. -/
   subAtlasB_index : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
     subAtlasB.index t ≃ ↥(B t)
-  /-- Chart homeomorphisms identifying `subAtlasB` with the subatlas `B` of `pullbackAtlas`. -/
+  /-- Chart homeomorphisms identifying `subAtlasB` with the subatlas `B` of `(ResolutionPullback.atlas A toSemiMap.toHom)`. -/
   subAtlasB_chartHomeo : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata t)
-    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index t s)),
+    (s : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Strata t)
+    (I : Finset (cornerIndex (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlasB.index t s)),
     (subAtlasB.atlas t s).atlas.charts.space I ≃ₜ
-      (pullbackAtlas.atlas t s).atlas.charts.space
+      ((ResolutionPullback.atlas A toSemiMap.toHom).atlas t s).atlas.charts.space
         (I.image (fun a =>
           (⟨a.1, (subAtlasB_index a.1.1.triple a.2).val⟩ :
-            cornerIndex pullbackDiagram.toFlowCategoryDiagram pullbackAtlas.index t s)))
-  /-- Each stratum atlas of `subAtlasB` is a restriction of `pullbackAtlas` along `subAtlasB_index`. -/
+            cornerIndex (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram (ResolutionPullback.atlas A toSemiMap.toHom).index t s)))
+  /-- Each stratum atlas of `subAtlasB` is a restriction of `(ResolutionPullback.atlas A toSemiMap.toHom)` along `subAtlasB_index`. -/
   subAtlasB_isRestriction : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata t),
-    IsRestriction (subAtlasB.atlas t s).atlas.toPre (pullbackAtlas.atlas t s).atlas.toPre
+    (s : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Strata t),
+    IsRestriction (subAtlasB.atlas t s).atlas.toPre ((ResolutionPullback.atlas A toSemiMap.toHom).atlas t s).atlas.toPre
       (fun a =>
         (⟨a.1, (subAtlasB_index a.1.1.triple a.2).val⟩ :
-          cornerIndex pullbackDiagram.toFlowCategoryDiagram pullbackAtlas.index t s))
+          cornerIndex (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram (ResolutionPullback.atlas A toSemiMap.toHom).index t s))
       (fun x y => x = y) (subAtlasB_chartHomeo t s)
   /-- The identification of charts preserves the stratum levels. -/
   subAtlasB_chartLevel : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata t)
-    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index t s))
+    (s : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Strata t)
+    (I : Finset (cornerIndex (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlasB.index t s))
     (y : (subAtlasB.atlas t s).atlas.charts.space I),
     ((subAtlasB.atlas t s).chartLevel I y).1 =
-      ((pullbackAtlas.atlas t s).chartLevel _ (subAtlasB_chartHomeo t s I y)).1
-  /-- `subAtlasB` carries the orientation data of `pullbackAtlas`. -/
+      (((ResolutionPullback.atlas A toSemiMap.toHom).atlas t s).chartLevel _ (subAtlasB_chartHomeo t s I y)).1
+  /-- `subAtlasB` carries the orientation data of `(ResolutionPullback.atlas A toSemiMap.toHom)`. -/
   subAtlasB_orientData : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata t),
-    HEq (subAtlasB.atlas t s).orientData (pullbackAtlas.atlas t s).orientData
+    (s : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Strata t),
+    HEq (subAtlasB.atlas t s).orientData ((ResolutionPullback.atlas A toSemiMap.toHom).atlas t s).orientData
   /-- §7.3 augmentation data for the finite subatlas `subAtlasB` over `R`. -/
   augData :
     Resolution.AugData (subB := subAtlasB) (R := R) (Resolution.subAtlasBFinite B_finite subAtlasB_index)
@@ -237,57 +237,57 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
   augData_ident_restr :
     letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
     ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (s s' : pullbackDiagram.toFlowCategoryDiagram.X.Strata t) (h : s ≤ s')
-    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index t s'))
+    (s s' : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Strata t) (h : s ≤ s')
+    (I : Finset (cornerIndex (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlasB.index t s'))
     (y : (subAtlasB.atlas t s').atlas.charts.space I)
     (hy : (subAtlasB.atlas t s').chartLevel I y ≤ ⟨s, h⟩)
-    (hy' : (pullbackAtlas.atlas t s').chartLevel _ (subAtlasB_chartHomeo t s' I y) ≤ ⟨s, h⟩),
+    (hy' : ((ResolutionPullback.atlas A toSemiMap.toHom).atlas t s').chartLevel _ (subAtlasB_chartHomeo t s' I y) ≤ ⟨s, h⟩),
     HEq (subAtlasB_chartHomeo t s _ (augData.ident.restr t s s' h I ⟨y, hy⟩))
-      (pullbackAtlas.identification.restr t s s' h _ ⟨subAtlasB_chartHomeo t s' I y, hy'⟩)
+      ((ResolutionPullback.atlas A toSemiMap.toHom).identification.restr t s s' h _ ⟨subAtlasB_chartHomeo t s' I y, hy'⟩)
   /-- The identifications (ii) of `augData` are those of `f*A`. -/
   augData_ident_face :
     letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
     ∀ {T U : FlowTriple (Generators.pullback toSemiMap.toHom P)}
-    (d : FaceDatum T U) (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata U)
-    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index U s))
+    (d : FaceDatum T U) (s : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Strata U)
+    (I : Finset (cornerIndex (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlasB.index U s))
     (y : (subAtlasB.atlas U s).atlas.charts.space I),
-    HEq (subAtlasB_chartHomeo T (faceStratum pullbackDiagram.toFlowCategoryDiagram.X d s) _
+    HEq (subAtlasB_chartHomeo T (faceStratum (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X d s) _
         (augData.ident.face d s I y))
-      (pullbackAtlas.identification.face d s _ (subAtlasB_chartHomeo U s I y))
+      ((ResolutionPullback.atlas A toSemiMap.toHom).identification.face d s _ (subAtlasB_chartHomeo U s I y))
   /-- The identifications (iii) of `augData` are those of `f*A`. -/
   augData_ident_prod :
     letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
     ∀ {T U V : FlowTriple (Generators.pullback toSemiMap.toHom P)}
-    (d : ProdDatum T U V) (sU : pullbackDiagram.toFlowCategoryDiagram.X.Strata U)
-    (sV : pullbackDiagram.toFlowCategoryDiagram.X.Strata V)
-    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index U sU))
-    (J : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index V sV))
+    (d : ProdDatum T U V) (sU : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Strata U)
+    (sV : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Strata V)
+    (I : Finset (cornerIndex (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlasB.index U sU))
+    (J : Finset (cornerIndex (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlasB.index V sV))
     (y : (subAtlasB.atlas U sU).atlas.charts.space I ×
       (subAtlasB.atlas V sV).atlas.charts.space J),
     HEq (subAtlasB_chartHomeo T
-        (prodStratum pullbackDiagram.toFlowCategoryDiagram.X d sU sV) _
+        (prodStratum (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X d sU sV) _
         (augData.ident.prod d sU sV I J y))
-      (pullbackAtlas.identification.prod d sU sV _ _
+      ((ResolutionPullback.atlas A toSemiMap.toHom).identification.prod d sU sV _ _
         (subAtlasB_chartHomeo U sU I y.1, subAtlasB_chartHomeo V sV J y.2))
   /-- The covering group, obstruction space and representation `(Γ_α, E_α, ρ_α)` of `α ∈ B̄`. -/
   obsLabel : (Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t)) → IndexLabel
   /-- At every corner at which `α` occurs, the atlas `f*A` carries the label of `α`. -/
   obsLabel_spec : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata t)
-    (c : cornerIndex pullbackDiagram.toFlowCategoryDiagram pullbackAtlas.index t s)
+    (s : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Strata t)
+    (c : cornerIndex (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram (ResolutionPullback.atlas A toSemiMap.toHom).index t s)
     (hc : c.2 ∈ B c.1.1.triple),
-    labelAt (pullbackAtlas.atlas t s).atlas.lab c = obsLabel ⟨c.1.1.triple, c.2, hc⟩
+    labelAt ((ResolutionPullback.atlas A toSemiMap.toHom).atlas t s).atlas.lab c = obsLabel ⟨c.1.1.triple, c.2, hc⟩
   /-- The obstruction data is `H`-invariant. -/
   obsLabel_act : ∀ (g : H)
     (α : Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t)),
-    obsLabel (Resolution.actB pullbackAtlas B B_invariant g α) = obsLabel α
+    obsLabel (Resolution.actB (ResolutionPullback.atlas A toSemiMap.toHom) B B_invariant g α) = obsLabel α
   /-- (iii) one fundamental cycle `[E_α] ∈ C_•(E;α)` over `R` for every `α ∈ B̄`. -/
   cycle : ∀ α : Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t),
     AugmentedFlow.VectorCycle R (Resolution.unitLabels (obsLabel α)) Finset.univ
   /-- (iii) the collection of cycles is `H`-invariant. -/
   cycle_invariant : ∀ (g : H)
     (α : Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t)),
-    HEq (cycle (Resolution.actB pullbackAtlas B B_invariant g α)).val (cycle α).val
+    HEq (cycle (Resolution.actB (ResolutionPullback.atlas A toSemiMap.toHom) B B_invariant g α)).val (cycle α).val
   /-- The labels of the base indices of `augData` are those of `B`. -/
   augData_baseLabel :
     letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
@@ -308,30 +308,30 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
     ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
       relFModule.obj t ≅ AugmentedFlow.shiftCx (-t.vdim) (Resolution.augRelB (augCoh t))
   /-- (iv) the chains are supported inside `supp f*X`. -/
-  relSupp : ∀ t, relFModule.Supp t → pullbackDiagram.toFlowCategoryDiagram.X.Supp t
+  relSupp : ∀ t, relFModule.Supp t → (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t
   /-- (iv) the system of chains `λ` on `C_•vir(f*X rel ∂;B)⁺` (Definition 7.5.1). -/
   chainSystem : Resolution.ChainSystemData relFModule FreeResolution.cochainDegree
   /-- The action of `H` on `C_•vir(f*X rel ∂;B)⁺`. -/
   relAct : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
-    relFModule.obj t ⟶ relFModule.obj (pullbackDiagram.gen.triple g t)
+    relFModule.obj t ⟶ relFModule.obj ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)
   /-- The identity of `H` acts trivially. -/
   relAct_one : ∀ t, HEq (relAct 1 t) (𝟙 (relFModule.obj t))
   /-- The action is compatible with multiplication in `H`. -/
   relAct_mul : ∀ (g h : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
-    HEq (relAct (g * h) t) (relAct h t ≫ relAct g (pullbackDiagram.gen.triple h t))
+    HEq (relAct (g * h) t) (relAct h t ≫ relAct g ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple h t))
   /-- The action is the one induced by the action of `H` on the atlases of `B`: `lift` on the
   index sets, the identity on covering groups and obstruction spaces, `chartAct` on the charts.
   (The naturality required by `IsPinnedAct` uses the `H`-invariance of the fixed cycles, which
   follows from `cycle_invariant` by `augData_seed_act`.) -/
   relAct_pinned : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
-    ResolutionPinning.IsPinnedAct pullbackAtlas (Resolution.incIdx subAtlasB_index)
+    ResolutionPinning.IsPinnedAct (ResolutionPullback.atlas A toSemiMap.toHom) (Resolution.incIdx subAtlasB_index)
       subAtlasB_chartHomeo augData augCoh g t (relIso t)
-      (relIso (pullbackDiagram.gen.triple g t)) (relAct g t)
+      (relIso ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)) (relAct g t)
   /-- (iv) the system of chains `λ` is `H`-invariant. -/
   chain_invariant : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     HEq (((relAct g t).f (FreeResolution.cochainDegree t)).hom (chainSystem.chain t))
-      (chainSystem.chain (pullbackDiagram.gen.triple g t))
+      (chainSystem.chain ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t))
   /-- `C_•vir(∂f*X;B)⁺`. -/
   bdFModule : FModule (SuperComplex R) (Generators.pullback toSemiMap.toHom P)
   /-- Pinning `bdFModule.obj t` to §7.3 `AugmentedFlow.augBd` (shifted to match `cochainDegree`). -/
@@ -372,15 +372,15 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
   /-- The identification of the homology of the mapping cone of `bdArrow`, in the degree of `λ`,
   with `R ⊗_ℤ Ȟ⁰(f*X; o)` (global sections of the orientation sheaf with coefficients in `R`). -/
   coneIso : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (h : pullbackDiagram.toFlowCategoryDiagram.X.Supp t),
+    (h : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t),
     (CochainComplex.mappingCone (bdArrow.app t)).homology (FreeResolution.cochainDegree t) ≅
       ModuleCat.of R (TensorProduct ℤ R
-        ↥((HA.sheafifyOpen (pullbackOrientation.O t
-          (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)).openModule).obj ⊤))
+        ↥((HA.sheafifyOpen ((ResolutionPullback.orientation ω toSemiMap.toHom).O t
+          (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)).openModule).obj ⊤))
   /-- (iv) `(μ,λ)` is a cycle of the mapping cone whose class is `1 ⊗ f*ω`.  With the sign
   convention of `CochainComplex.mappingCone` the cycle is `(-μ, λ)`. -/
   pair_class : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (h : pullbackDiagram.toFlowCategoryDiagram.X.Supp t),
+    (h : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t),
     ∃ z : (CochainComplex.mappingCone (bdArrow.app t)).cycles (FreeResolution.cochainDegree t),
       ((CochainComplex.mappingCone (bdArrow.app t)).iCycles
           (FreeResolution.cochainDegree t)).hom z =
@@ -391,34 +391,34 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
       (coneIso t h).hom.hom (((CochainComplex.mappingCone (bdArrow.app t)).homologyπ
           (FreeResolution.cochainDegree t)).hom z) =
         (1 : R) ⊗ₜ[ℤ]
-          (GA.sectionToSheafification (pullbackOrientation.O t
-              (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)) ⊤
-            (fun x => pullbackOrientation.ω t h x.val) (pullbackOrientation.ω_section t h))
+          (GA.sectionToSheafification ((ResolutionPullback.orientation ω toSemiMap.toHom).O t
+              (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)) ⊤
+            (fun x => (ResolutionPullback.orientation ω toSemiMap.toHom).ω t h x.val) ((ResolutionPullback.orientation ω toSemiMap.toHom).ω_section t h))
 
   /-- `coneIso` is the orientation identification (4.3.1) of the top closed stratum atlas of
   `B`, with the orientation data of `f*A` (`ResolutionPinning.ConePinned`). -/
   coneIso_pinned : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (h : pullbackDiagram.toFlowCategoryDiagram.X.Supp t),
+    (h : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t),
     letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
     ResolutionPinning.ConePinned augData
-      (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)
-      (pullbackAtlas.atlas t (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)).atlas
-      (pullbackOrientation.O t (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h))
-      (pullbackOrientation.isOrientation t
-        (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h))
+      (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)
+      ((ResolutionPullback.atlas A toSemiMap.toHom).atlas t (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)).atlas
+      ((ResolutionPullback.orientation ω toSemiMap.toHom).O t (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h))
+      ((ResolutionPullback.orientation ω toSemiMap.toHom).isOrientation t
+        (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h))
       (fun a => ⟨a.1, (subAtlasB_index a.1.1.triple a.2).val⟩)
       (fun I => ⟨fun y => subAtlasB_chartHomeo t
-          (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h) I y.val,
+          (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h) I y.val,
         (subAtlasB_chartHomeo t
-          (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h) I).continuous.comp
+          (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h) I).continuous.comp
           continuous_subtype_val⟩)
       (bdArrow.app t) (FreeResolution.cochainDegree t)
       (ResolutionPinning.augBdEmbed (augCoh t)
-        (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)
+        (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)
         ((FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl) (bdIso t)
         (FreeResolution.cochainDegree t) rfl)
       (ResolutionPinning.augRelEmbed (augCoh t)
-        (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)
+        (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)
         ((FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl) (relIso t)
         (FreeResolution.cochainDegree t) rfl)
       (coneIso t h).hom.hom

@@ -1,5 +1,5 @@
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportSheaf.Normal
-import ImplicitAtlas.Specs.Full.FA.ResolutionAtlasData
+import ImplicitAtlas.Specs.Full.FA.PullbackIdentification
 
 /-!
 # Transport of orientation systems and identifications along homeomorphisms

@@ -1,0 +1,55 @@
+\section*{FIX\_FA\_RESOLUTION\_PULLBACK\_CANONICAL: the pulled-back triple is not data}
+
+Reference: Pardon, arXiv:1309.2370v6, Definition 7.5.3 (with Definitions 7.2.4, 7.2.6 and
+Remark 7.5.4).
+
+\paragraph{Problem.} \texttt{ResolutionAtlasData} carried $f^*X$, $f^*A$, $f^*\omega$ as fields that
+were only required to be identified with the pullback.  In the paper they \emph{are} the pullback.
+With free data, faces and degeneracies of the resolution $\tilde Z_\bullet$ are not strictly
+compatible, so neither the semisimplicial set of \texttt{XT3\_FLOER\_RESOLUTION} nor the Kan filling
+can be written as in the paper.
+
+\paragraph{Change.}
+\begin{itemize}
+\item \texttt{Specs/Full/FA/PullbackIdentification.lean} (new): \texttt{obsLineMap},
+  \texttt{interiorLineMap}, \texttt{boundaryLineMap}, \texttt{PullbackIdentification}, moved without
+  change.  This removes the import cycle through
+  \texttt{ResolutionPullback/TransportSheaf/Main}.
+\item \texttt{ResolutionAtlasData}: the fields \texttt{pullbackDiagram}, \texttt{pullbackAtlas},
+  \texttt{pullbackOrientation}, \texttt{pullback\_fmodule}, \texttt{pullback\_pinned} are removed;
+  the first three are now \texttt{abbrev}s for \texttt{ResolutionPullback.diagram / atlas /
+  orientation}, the last two are theorems with the former types.  The structure is at universe $0$,
+  the level at which the canonical pullback is defined and the only level used downstream.
+\item \texttt{ResolutionChainData}, \texttt{ResolutionFundamentalData},
+  \texttt{EQ.MFAugmentedResolutionCell}: inside the structures the bare field names are replaced by
+  the canonical terms; no other change.
+\item \texttt{FundamentalToOneRegression}: the data are rebuilt on the canonical pullback (the empty
+  F-module still gives empty fibres), and the statement \texttt{nonempty\_resolutionData} is
+  unchanged.  It therefore now shows that the data exist on the canonical pullback.
+\end{itemize}
+
+\paragraph{Effect on statements.} Statements of the form $\exists\rho$ become stronger.
+Statements of the form $\forall\rho$ (and the semisimplicial sets built from $\rho$) now range over
+the canonical cells only, which is the paper's $\tilde Z_\bullet$.  This affects:
+\begin{itemize}
+\item \texttt{Specs/FA}: \texttt{DegenerateDescent} (\texttt{ResolutionFaceData},
+  \texttt{resolutionSemiBase}, \texttt{IsResolutionDiagram}, \texttt{TwistedResolutionMapStatement},
+  \texttt{Prop774Statement}, \texttt{DegenerateDiagonalUnit}, \texttt{FlowDescentStatement}),
+  \texttt{FlowDescent.FloerTheory}, \texttt{RegularAugmentedStatement}, \texttt{RegularCounting}
+  (\texttt{MatrixCoefficient}, \texttt{RegularCounting}, \texttt{RegularCountingCh},
+  \texttt{Lemma781/782/783Statement}), \texttt{ResolutionFundamentalData.fundamentalCycle\_eq}.
+\item \texttt{Specs/EQ}: \texttt{MFResolutionFaceData}, \texttt{mfResolutionSemiBase},
+  \texttt{IsMFResolutionDiagram}, \texttt{MFMixedCell}, \texttt{MFMixedNerveData},
+  \texttt{CircleLocalizationStatement}, \texttt{MixedOuterResolutionCondition}.
+\item \texttt{Specs/HF}, \texttt{Specs/FC}: the \texttt{HF08MFResolution / MatrixReadout / Descent /
+  BaseChange} statements, \texttt{HF08ActualFloerResult}, \texttt{HF08MFModel},
+  \texttt{ChartComparison}, \texttt{LocalizationReadout}, \texttt{VertexComponent}.
+\item Proved theorems whose conclusions now concern canonical cells: \texttt{FlowDescent},
+  \texttt{DescentAlgebra}, \texttt{DiagonalUnit}, \texttt{RegularMatrixCoefficient},
+  \texttt{TwistedRelations}, \texttt{HF/AugmentedMFResolution}, \texttt{HF/ArnoldRankComparison},
+  \texttt{HF/MFNovikovCalculation}.
+\end{itemize}
+The semisimplicial sets \texttt{resolutionSemiBase} and \texttt{mfResolutionSemiBase} themselves
+change (boundary data and fillings are restricted to canonical cells), so the statements about
+boundary lifting, horn lifting and dg-nerve diagrams over them are formally neither stronger nor
+weaker than before; the new ones are those of the paper.  No file under \texttt{Targets} is changed.

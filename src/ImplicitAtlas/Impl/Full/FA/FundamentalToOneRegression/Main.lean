@@ -212,24 +212,25 @@ def emptyE : EquivariantFlowCategoryDiagram Z Q PUnit where
   strataAct_level _ _ x := ((hV _).false x).elim
   strataAct_mono _ {t} s _ _ := (noStratum hV s).elim
 
-theorem emptyIdentification (C : CornerAtlas (emptyE hV).toFlowCategoryDiagram) :
-    Nonempty (CornerIdentification C) :=
-  ⟨{ restr := by vac hV
-     face := by vac hV
-     prod := by vac hV
-     restr_isRestriction := by vac hV
-     restr_level := by vac hV
-     face_isRestriction := by vac hV
-     face_level := by vac hV
-     prod_isRestrictionOfProd := by vac hV
-     prod_level := by vac hV
-     restr_trans := by vac hV
-     face_restr := by vac hV
-     prod_restr := by vac hV
-     face_face := by vac hV
-     prod_face_left := by vac hV
-     prod_face_right := by vac hV
-     prod_assoc := by vac hV }⟩
+omit hV in
+theorem emptyIdentification {D : FlowCategoryDiagram Z Q} (hD : ∀ t, IsEmpty (D.X.obj t))
+    (C : CornerAtlas D) : Nonempty (CornerIdentification C) :=
+  ⟨{ restr := by vac hD
+     face := by vac hD
+     prod := by vac hD
+     restr_isRestriction := by vac hD
+     restr_level := by vac hD
+     face_isRestriction := by vac hD
+     face_level := by vac hD
+     prod_isRestrictionOfProd := by vac hD
+     prod_level := by vac hD
+     restr_trans := by vac hD
+     face_restr := by vac hD
+     prod_restr := by vac hD
+     face_face := by vac hD
+     prod_face_left := by vac hD
+     prod_face_right := by vac hD
+     prod_assoc := by vac hD }⟩
 
 def emptyC : CornerAtlas (emptyE hV).toFlowCategoryDiagram where
   index _ := Empty
@@ -545,14 +546,9 @@ theorem pullbackIdentification :
 
 def atlasData : ResolutionAtlasData E₀ A₀ Om₀ 1 where
   toSemiMap := f₁
-  pullbackDiagram := emptyE isEmpty_fW
-  pullbackAtlas := emptyA isEmpty_fW
-  pullbackOrientation := emptyOm isEmpty_fW
-  pullback_fmodule := rfl
   B _ := ∅
   B_finite _ := Set.finite_empty
   B_invariant _ _ := Set.image_empty _
-  pullback_pinned := pullbackIdentification
 
 section Data
 
@@ -561,7 +557,7 @@ set_option synthInstance.maxHeartbeats 1000000
 
 variable (R : Type) [CommRing R]
 
-def subB : CornerAtlas (emptyE isEmpty_fW).toFlowCategoryDiagram where
+def subB : CornerAtlas (ResolutionPullback.diagram E₀ f₁.toHom).toFlowCategoryDiagram where
   index _ := ↥(∅ : Set Empty)
   atlas t s := (noStratum isEmpty_fW s).elim
   baseStrata_eq t s := (noStratum isEmpty_fW s).elim
@@ -702,7 +698,7 @@ def chainData : ResolutionChainData E₀ A₀ Om₀ 1 R where
       unfold ResolutionPinning.RelActNatural; vac, (hzrel R _).eq_of_tgt _ _⟩
   chain_invariant g t := heq_of_isZero (hzrel R _)
     (show FreeResolution.cochainDegree t =
-      FreeResolution.cochainDegree ((emptyE isEmpty_fW).gen.triple g t) from rfl) _ _
+      FreeResolution.cochainDegree ((ResolutionPullback.diagram E₀ f₁.toHom).gen.triple g t) from rfl) _ _
   bdFModule := bdF R
   bdIso t := (show IsZero ((bdF R).obj t) from hzbd R t).iso (hzbd R t)
   bdArrow := bdArr R
@@ -778,7 +774,7 @@ def fundamentalData : ResolutionFundamentalData E₀ A₀ Om₀ 1 R where
       unfold ResolutionPinning.ObsActNatural; vac, (hzobs R _).eq_of_tgt _ _⟩
   lamTilde_invariant g t := heq_of_isZero (hzobs R _)
     (show FreeResolution.cochainDegree t =
-      FreeResolution.cochainDegree ((emptyE isEmpty_fW).gen.triple g t) from rfl) _ _
+      FreeResolution.cochainDegree ((ResolutionPullback.diagram E₀ f₁.toHom).gen.triple g t) from rfl) _ _
   const := constModule R _
   constIso _ := constEquiv R
   const_vanish _ i hi := constModule_vanish i hi

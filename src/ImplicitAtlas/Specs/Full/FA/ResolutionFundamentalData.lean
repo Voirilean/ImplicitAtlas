@@ -60,7 +60,7 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   /-- The support of `C_•(E;B)⁺` is contained in the support of `X` (text after (7.3.9)), so
   `λ̃` is supported inside `supp X`. -/
   obstruction_supp : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
-    obstruction.Supp t → pullbackDiagram.toFlowCategoryDiagram.X.Supp t
+    obstruction.Supp t → (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t
   /-- Def 7.4.5: the strata of `C_•(E;B)⁺` are finite, so its cofibrant replacement exists. -/
   obstruction_strata : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
     Finite (FModule.Strata obstruction t)
@@ -85,25 +85,25 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
       ((sStarData.app t).f (FreeResolution.cochainDegree t)).hom (chainSystem.chain t)
   /-- The action of `H` on `Q := QC_•(E;B)⁺`. -/
   replacementAct : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
-    replacement.Q.obj t ⟶ replacement.Q.obj (pullbackDiagram.gen.triple g t)
+    replacement.Q.obj t ⟶ replacement.Q.obj ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)
   replacementAct_one : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
     HEq (replacementAct 1 t) (𝟙 (replacement.Q.obj t))
   replacementAct_mul : ∀ (g h : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     HEq (replacementAct (g * h) t)
-      (replacementAct h t ≫ replacementAct g (pullbackDiagram.gen.triple h t))
+      (replacementAct h t ≫ replacementAct g ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple h t))
   /-- The action on `Q` commutes with the face maps: `d'` is the translate of `d`. -/
   replacementAct_face : ∀ (g : H) (T U : FlowTriple (Generators.pullback toSemiMap.toHom P))
     (d : FaceDatum T U)
-    (d' : FaceDatum (pullbackDiagram.gen.triple g T) (pullbackDiagram.gen.triple g U)),
+    (d' : FaceDatum ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g T) ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g U)),
     d'.k.val = d.k.val →
     replacement.Q.toFModuleData.faceMap d ≫ replacementAct g T =
       replacementAct g U ≫ replacement.Q.toFModuleData.faceMap d'
   /-- The action on `Q` commutes with the product maps: `d'` is the translate of `d`. -/
   replacementAct_prod : ∀ (g : H) (T U V : FlowTriple (Generators.pullback toSemiMap.toHom P))
     (d : ProdDatum T U V)
-    (d' : ProdDatum (pullbackDiagram.gen.triple g T) (pullbackDiagram.gen.triple g U)
-      (pullbackDiagram.gen.triple g V)),
-    d'.k.val = d.k.val → HEq d'.q (pullbackDiagram.gen.act _ g d.q) →
+    (d' : ProdDatum ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g T) ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g U)
+      ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g V)),
+    d'.k.val = d.k.val → HEq d'.q ((ResolutionPullback.diagram E toSemiMap.toHom).gen.act _ g d.q) →
     replacement.Q.toFModuleData.prodMap d ≫ replacementAct g T =
       (replacementAct g U ⊗ replacementAct g V) ≫ replacement.Q.toFModuleData.prodMap d'
   /-- `π` intertwines the action on `Q` with the action on `C_•(E;B)⁺` induced by the action of
@@ -111,17 +111,17 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   replacementAct_π : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
     ∃ φ : ResolutionPinning.ChartActFamily augData g t,
-      ResolutionPinning.IsChartAct pullbackAtlas (Resolution.incIdx subAtlasB_index)
+      ResolutionPinning.IsChartAct (ResolutionPullback.atlas A toSemiMap.toHom) (Resolution.incIdx subAtlasB_index)
         subAtlasB_chartHomeo augData g t φ ∧
       ∃ nat : ResolutionPinning.ObsActNatural augData φ,
         replacement.π.app t ≫ (obsIso t).hom ≫
-            ResolutionPinning.obsActOf pullbackAtlas augData augObsCoh φ nat =
-          replacementAct g t ≫ replacement.π.app (pullbackDiagram.gen.triple g t) ≫
-            (obsIso (pullbackDiagram.gen.triple g t)).hom
+            ResolutionPinning.obsActOf (ResolutionPullback.atlas A toSemiMap.toHom) augData augObsCoh φ nat =
+          replacementAct g t ≫ replacement.π.app ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t) ≫
+            (obsIso ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)).hom
   /-- (v) `λ̃` is `H`-invariant. -/
   lamTilde_invariant : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     HEq (((replacementAct g t).f (FreeResolution.cochainDegree t)).hom (lamSystem.chain t))
-      (lamSystem.chain (pullbackDiagram.gen.triple g t))
+      (lamSystem.chain ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t))
   /-- (vi) The `F`-module which for every `(σ,p,q)` is `R` concentrated in degree zero. -/
   const : FModule (SuperComplex R) (Generators.pullback toSemiMap.toHom P)
   /-- (vi) Identification of the degree-zero part of `const` with `R`. -/
@@ -157,12 +157,12 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   fundamentalCycle_eq_cycleOn :
     letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
     ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-      (h : pullbackDiagram.toFlowCategoryDiagram.X.Supp t),
+      (h : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t),
       ((obsIso t).hom.f 0).hom (fundamentalCycle t) =
         ((HA.vertexIncl (Resolution.obsDiagB (augObsCoh t))
-          (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)).f 0).hom
+          (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)).f 0).hom
           (augData.cycleOn t
-            (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h) Finset.univ).val
+            (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h) Finset.univ).val
   /-- (vi) The map of `F`-modules `[[E]] : QC_•(E;B)⁺_R → R`. -/
   fundamentalMap : FModule.Hom replacement.Q const
   /-- (vi) `[[E]]` sends the fundamental class to `1`: on the support of `f*X`, every closed lift
@@ -172,7 +172,7 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   The hypothesis `dw = 0` is needed because `[E]` is a homology class: `π` is surjective but has a
   nonzero kernel in degree `0`, on which `[[E]]` is not determined. -/
   fundamental_to_one : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-    (_ : pullbackDiagram.toFlowCategoryDiagram.X.Supp t)
+    (_ : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t)
     (w : ↥((replacement.Q.obj t).X 0)),
     ((replacement.Q.obj t).d 0 1).hom w = 0 →
     ((replacement.π.app t).f 0).hom w = fundamentalCycle t →
@@ -180,8 +180,8 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   /-- (vi) `[[E]]` is `H`-invariant (`R` carries the trivial action). -/
   fundamental_invariant : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
     (w : ↥((replacement.Q.obj t).X 0)),
-    ((constIso (pullbackDiagram.gen.triple g t)).symm)
-        (((fundamentalMap.app (pullbackDiagram.gen.triple g t)).f 0).hom
+    ((constIso ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)).symm)
+        (((fundamentalMap.app ((ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)).f 0).hom
           (((replacementAct g t).f 0).hom w)) =
       ((constIso t).symm) (((fundamentalMap.app t).f 0).hom w)
 

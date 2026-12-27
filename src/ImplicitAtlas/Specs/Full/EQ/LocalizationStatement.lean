@@ -818,14 +818,14 @@ Not yet pinned: the face and product maps of the F-modules `relative`, `boundary
 data.  Do not attempt `FA.boundaryLifting`/`FA.hornLifting` for these cells before they are
 pinned to the maps of §7.3. -/
 structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A ω n where
-  Y : MFFModule pullbackDiagram.toFlowCategoryDiagram
-  Ycirc : CircleMFFModule pullbackDiagram.toFlowCategoryDiagram
+  Y : MFFModule (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram
+  Ycirc : CircleMFFModule (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram
   toOrd : FA.FModule.Hom Ycirc.toFModule Y.toFModule
   /-- over every `(σ,p,q)` the map `Y^{S¹} → Y` is a morphism of MF-sets (forgetting `S¹`) -/
   toOrdMem : ∀ t, ∃ ψ : (Ycirc.mf t).M.toFaceIndex.Hom (Y.mf t).toFaceIndex, ψ.Valid ∧
     ∀ j x, Y.point t (toOrd.app t ((Ycirc.point t).symm ⟨j, x⟩)) = ⟨ψ.toFun j, ψ.cellMap j x⟩
-  support : ∀ t, Nonempty (Y.Idx t) ↔ pullbackDiagram.X.Supp t
-  supportCircle : ∀ t, Nonempty (Ycirc.Idx t) ↔ pullbackDiagram.X.Supp t
+  support : ∀ t, Nonempty (Y.Idx t) ↔ (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Supp t
+  supportCircle : ∀ t, Nonempty (Ycirc.Idx t) ↔ (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Supp t
   saturated : ∀ t, (Y.mf t).toFaceIndex.IsSaturated
   saturatedCircle : ∀ t, (Ycirc.mf t).IsSaturated
   monoOrd : ∀ (t : FA.FlowTriple _) (h : Y.toFModule.Supp t)
@@ -835,15 +835,15 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
     [Limits.HasColimit (Ycirc.toFModule.boundaryDiagram t h)]
     [Limits.HasColimit (Ycirc.bundle.boundaryDiagram t hb)],
     principalMono ⇑(Ycirc.toFModule.boundaryMap t h) ⇑(Ycirc.bundle.boundaryMap t hb)
-  subAtlas : FA.CornerAtlas pullbackDiagram.toFlowCategoryDiagram
+  subAtlas : FA.CornerAtlas (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram
   subIndex : ∀ t, subAtlas.index t ≃ ↥(B t)
   [subFinite : ∀ t, Finite (subAtlas.index t)]
-  subChart : ∀ t s (J : Finset (FA.cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlas.index t s)),
+  subChart : ∀ t s (J : Finset (FA.cornerIndex (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlas.index t s)),
     (subAtlas.atlas t s).atlas.charts.space J ≃ₜ
-      (pullbackAtlas.atlas t s).atlas.charts.space
+      ((FA.ResolutionPullback.atlas A toSemiMap.toHom).atlas t s).atlas.charts.space
         (J.image (fun a => ⟨a.1, (subIndex a.1.1.triple a.2).val⟩))
   subRestr : ∀ t s,
-    FA.IsRestriction (subAtlas.atlas t s).atlas.toPre (pullbackAtlas.atlas t s).atlas.toPre
+    FA.IsRestriction (subAtlas.atlas t s).atlas.toPre ((FA.ResolutionPullback.atlas A toSemiMap.toHom).atlas t s).atlas.toPre
       (fun a => ⟨a.1, (subIndex a.1.1.triple a.2).val⟩)
       (fun x y => x = y) (subChart t s)
   -- (7.3.3)--(7.3.9): the fixed closed-chain data, one label and one fundamental cycle `[E_α]`
@@ -852,8 +852,8 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   obsLabel : (Σ t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P), subAtlas.index t) →
     FA.IndexLabel
   /-- The label of an index of `subAtlas` is its label in the corner atlas. -/
-  obsLabel_spec : ∀ (t : FA.FlowTriple _) (s : pullbackDiagram.X.Strata t)
-      (c : FA.cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlas.index t s),
+  obsLabel_spec : ∀ (t : FA.FlowTriple _) (s : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t)
+      (c : FA.cornerIndex (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlas.index t s),
       FA.labelAt (subAtlas.atlas t s).atlas.lab c = obsLabel ⟨c.1.1.triple, c.2⟩
   /-- The fixed fundamental cycle `[E_α] ∈ C_•(E_α; A)^+`, a `VectorCycle` of degree zero. -/
   cycle : ∀ α : (Σ t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P), subAtlas.index t),
@@ -869,16 +869,16 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   `×[E_α]`. Independence of the order follows from `augmentedCross_exchange` and the sign of
   the orientation line `o_{E_α}` (see the notes). -/
   chainOrder : ∀ t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P),
-    LinearOrder (implicitAtlasIndex pullbackDiagram.toFlowCategoryDiagram subAtlas.index t)
+    LinearOrder (implicitAtlasIndex (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlas.index t)
 
   -- Geometric corner identifications and fixed singular simplicial obstruction cycles.
   geom : FA.AugmentedFlow.AugmentationData subAtlas R
-  localModel : ∀ (t : FA.FlowTriple _) (s u : pullbackDiagram.X.Strata t) (h : s ≤ u),
+  localModel : ∀ (t : FA.FlowTriple _) (s u : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t) (h : s ≤ u),
     MFAtlasAssembly (FA.AugmentedFlow.closedA geom t h) (Y.mf t)
-      (implicitAtlasIndex pullbackDiagram.toFlowCategoryDiagram subAtlas.index t) R (geom.units t u)
-  obsModel : ∀ (t : FA.FlowTriple _) (u : pullbackDiagram.X.Strata t),
+      (implicitAtlasIndex (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlas.index t) R (geom.units t u)
+  obsModel : ∀ (t : FA.FlowTriple _) (u : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t),
     MFObstructionModel (Y.mf t)
-      (implicitAtlasIndex pullbackDiagram.toFlowCategoryDiagram subAtlas.index t) R
+      (implicitAtlasIndex (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram subAtlas.index t) R
       (subAtlas.atlas t u).atlas.lab Finset.univ
   localPush : ∀ t s u (h : s ≤ u), MFLocalPush (localModel t s u h) (obsModel t u)
   /-- (7.3.3) The transition datum for `relDiag` (and for `bdDiag` away from the top pair):
@@ -886,22 +886,22 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   enlarging the atlas is transport followed by `×[E_{A_{≥u'}\setminus A_{≥u}}]`
   ((4.2.14) and the per-index Eilenberg--Zilber product of §8.7.3); the shift is
   `codim s - codim s'`. -/
-  relStep : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+  relStep : ∀ {t : FA.FlowTriple _} {s u s' u' : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t}
     (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
     letI := chainOrder t
     MFAtlasStep (A := FA.AugmentedFlow.closedA geom t h)
       (A' := FA.AugmentedFlow.closedA geom t i)
       (units := geom.units t u) (units' := geom.units t u')
       (src := localModel t s u h) (tgt := localModel t s' u' i)
-      (j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+      (j := fun a => FA.restrIdx (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
         (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a)
-      (hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+      (hj := restrIdx_injective (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
         (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r)
       ((s.codim : ℤ) - (s'.codim : ℤ))
   /-- (7.3.9) The transition datum for `obsDiag`: the obstruction transition map is
   multiplication by the fixed cycle `×[E_{A(t')\setminus A(t)}]` on the new obstruction
   space; the term is not shifted. -/
-  obsStep : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+  obsStep : ∀ {t : FA.FlowTriple _} {s u s' u' : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t}
     (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
     letI := chainOrder t
     FixedStepFormula (δ := 0)
@@ -913,7 +913,7 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   /-- (7.3.4) The transition datum into the top boundary term `(s',u')` with
   `codim s' = codim u' = 0`: the map from the relative terms is the pushforward into the
   boundary, with shift `codim s`. -/
-  bdTopStep : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+  bdTopStep : ∀ {t : FA.FlowTriple _} {s u s' u' : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t}
     (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
     s'.codim = 0 → u'.codim = 0 →
     letI := chainOrder t
@@ -921,15 +921,15 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
       (A' := FA.AugmentedFlow.closedA geom t i)
       (units := geom.units t u) (units' := geom.units t u')
       (src := localModel t s u h) (tgt := localModel t s' u' i)
-      (j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+      (j := fun a => FA.restrIdx (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
         (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a)
-      (hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+      (hj := restrIdx_injective (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
         (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r)
       (s.codim : ℤ)
   -- Second homotopy colimit over the actual stratum poset (7.3.3--5).
-  relDiag : ∀ t, HA.Diagram R (pullbackDiagram.X.Strata t)
-  bdDiag : ∀ t, HA.Diagram R (pullbackDiagram.X.Strata t)
-  obsDiag : ∀ t, HA.Diagram R (pullbackDiagram.X.Strata t)
+  relDiag : ∀ t, HA.Diagram R ((FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t)
+  bdDiag : ∀ t, HA.Diagram R ((FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t)
+  obsDiag : ∀ t, HA.Diagram R ((FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t)
   relTermIso : ∀ t s u (h : s ≤ u), (relDiag t).obj s u h ≅
     FA.AugmentedFlow.shiftCx (s.codim : ℤ) (localModel t s u h).virtualRel
   bdTermIso : ∀ t s u (h : s ≤ u), (bdDiag t).obj s u h ≅
@@ -941,7 +941,7 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
     FA.AugmentedFlow.shiftMap (relTermIso t s u h).hom (-t.vdim) ≫
       FA.AugmentedFlow.translateShift (localModel t s u h).virtualRel t.vdim (s.codim : ℤ)
         ((subAtlas.atlas t u).baseStrata.dim ⟨s,h⟩)
-          (by rw [subAtlas.baseStrata_eq]; exact pullbackDiagram.toFlowCategoryDiagram.stratification_dim t s) ≫
+          (by rw [subAtlas.baseStrata_eq]; exact (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.stratification_dim t s) ≫
       (localPush t s u h).push ≫ (obsTermIso t s u h).inv
   bdNatural : ∀ t, HA.DiagramHom (bdDiag t) (relDiag t)
   -- (7.3.3)--(7.3.9): pinning of the transition maps through `relTermIso`, `bdTermIso`,
@@ -951,12 +951,12 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   transport followed by `×[E_{A_{≥u'}\setminus A_{≥u}}]` ((4.2.14) and the per-index
   Eilenberg--Zilber product of §8.7.3), in the chain model (8.7.24); the term is shifted by
   `codim s`. -/
-  relPinned : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+  relPinned : ∀ {t : FA.FlowTriple _} {s u s' u' : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t}
     (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
     letI := chainOrder t
-    let j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+    let j := fun a => FA.restrIdx (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
       (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a
-    let hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+    let hj := restrIdx_injective (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
       (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r
     (relTermIso t s u h).inv ≫ (relDiag t).map h i l r ≫ (relTermIso t s' u' i).hom =
       totalAt (A := FA.AugmentedFlow.closedA geom t h)
@@ -967,13 +967,13 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
         (relStep h i l r) (s.codim : ℤ) (s'.codim : ℤ) (by ring)
   /-- (7.3.4) Away from the top pair, the `bdDiag` transition is the same canonical step as
   `relDiag`. -/
-  bdPinned_nonTop : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+  bdPinned_nonTop : ∀ {t : FA.FlowTriple _} {s u s' u' : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t}
     (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u)
     (hnt : ¬ (s'.codim = 0 ∧ u'.codim = 0)),
     letI := chainOrder t
-    let j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+    let j := fun a => FA.restrIdx (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
       (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a
-    let hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+    let hj := restrIdx_injective (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
       (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r
     let hnts := not_topPair_of_not_topPair h i l r hnt
     let e_s : (bdDiag t).obj s u h ≅
@@ -991,13 +991,13 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
         (relStep h i l r) (s.codim : ℤ) (s'.codim : ℤ) (by ring)
   /-- (7.3.4) Entering the top boundary pair is the canonical pushforward into the boundary;
   the source pair is non-top and the shift is `codim s`. -/
-  bdPinned_top : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+  bdPinned_top : ∀ {t : FA.FlowTriple _} {s u s' u' : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t}
     (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u)
     (hnts : ¬ (s.codim = 0 ∧ u.codim = 0)) (htop : s'.codim = 0 ∧ u'.codim = 0),
     letI := chainOrder t
-    let j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+    let j := fun a => FA.restrIdx (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
       (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a
-    let hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+    let hj := restrIdx_injective (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram)
       (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r
     let e_s : (bdDiag t).obj s u h ≅
         FA.AugmentedFlow.shiftCx (s.codim : ℤ) (localModel t s u h).virtualRel :=
@@ -1014,21 +1014,21 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
         (shiftCxZeroIso (localModel t s' u' i).virtualBd).hom
   /-- (7.3.9) The transition map of `obsDiag` is multiplication by the fixed cycle
   `×[E_{A(t')\setminus A(t)}]` on the new obstruction space. -/
-  obsPinned : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+  obsPinned : ∀ {t : FA.FlowTriple _} {s u s' u' : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t}
     (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
     letI := chainOrder t
     (obsTermIso t s u h).inv ≫ (obsDiag t).map h i l r ≫ (obsTermIso t s' u' i).hom =
       (obsStep h i l r).comp ≫ (shiftCxZeroIso (obsModel t u').cx).hom
   /-- (7.3.5) Away from the top pair, `bdNatural` is the identity between the common
   relative term. -/
-  bdNatural_pinned_nonTop : ∀ {t : FA.FlowTriple _} {s u : pullbackDiagram.X.Strata t}
+  bdNatural_pinned_nonTop : ∀ {t : FA.FlowTriple _} {s u : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t}
     (h : s ≤ u) (hnt : ¬ (s.codim = 0 ∧ u.codim = 0)),
     let e_b : (bdDiag t).obj s u h ≅
         FA.AugmentedFlow.shiftCx (s.codim : ℤ) (localModel t s u h).virtualRel :=
       (bdTermIso t s u h).trans (eqToIso (if_neg hnt))
     e_b.inv ≫ (bdNatural t).app s u h ≫ (relTermIso t s u h).hom = 𝟙 _
   /-- (7.3.5) On the top pair, `bdNatural` is the inclusion of the boundary complex. -/
-  bdNatural_pinned_top : ∀ {t : FA.FlowTriple _} {s u : pullbackDiagram.X.Strata t}
+  bdNatural_pinned_top : ∀ {t : FA.FlowTriple _} {s u : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata t}
     (h : s ≤ u) (htop : s.codim = 0 ∧ u.codim = 0),
     let e_b : (bdDiag t).obj s u h ≅ (localModel t s u h).virtualBd :=
       (bdTermIso t s u h).trans (eqToIso (if_pos htop))
@@ -1054,9 +1054,9 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
     (d : FA.FaceDatum T X),
     HA.DiagramHom (relDiag X)
       (FA.AugmentedFlow.comapDiagram
-        (FA.faceStratum (W := pullbackDiagram.X) d)
+        (FA.faceStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d)
         (FA.AugmentedFlow.faceStratum_strictMono
-          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+          (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
         (FA.AugmentedFlow.shiftDiagram (-1) (bdDiag T)))
   /-- (7.3.6), (8.7.15) The product map of the relative diagrams into the shifted boundary
   diagram, with component formula: exterior product on disjoint indices, product atlas
@@ -1066,29 +1066,29 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
     (d : FA.ProdDatum T X Y),
     HA.DiagramHom ((relDiag X).tensor (relDiag Y))
       (FA.AugmentedFlow.comapDiagram
-        (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
-          FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+        (fun p : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata X × (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata Y =>
+          FA.prodStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d p.1 p.2)
         (FA.AugmentedFlow.prodStratum_strictMono
-          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+          (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
         (FA.AugmentedFlow.shiftDiagram (-1) (bdDiag T)))
   /-- (7.3.7) The face map of the obstruction diagrams; sign `geom.obsFaceSign`. -/
   obsFaceHom : ∀ {T X : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
     (d : FA.FaceDatum T X),
     HA.DiagramHom (obsDiag X)
       (FA.AugmentedFlow.comapDiagram
-        (FA.faceStratum (W := pullbackDiagram.X) d)
+        (FA.faceStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d)
         (FA.AugmentedFlow.faceStratum_strictMono
-          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+          (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
         (obsDiag T))
   /-- (7.3.8) The product map of the obstruction diagrams; sign `ProductInput.obsSign`. -/
   obsProdHom : ∀ {T X Y : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
     (d : FA.ProdDatum T X Y),
     HA.DiagramHom ((obsDiag X).tensor (obsDiag Y))
       (FA.AugmentedFlow.comapDiagram
-        (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
-          FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+        (fun p : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata X × (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata Y =>
+          FA.prodStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d p.1 p.2)
         (FA.AugmentedFlow.prodStratum_strictMono
-          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+          (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
         (obsDiag T))
   relative : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
   boundary : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
@@ -1111,9 +1111,9 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
       (FA.ResolutionPinning.shiftedFace (-X.vdim) (-T.vdim)
         (by rw [FA.AugmentedFlow.vdim_face d]; ring)
         (diagramFacePush (relDiag X) (bdDiag T) (relDiag T)
-          (fun s => FA.faceStratum (W := pullbackDiagram.X) d s)
+          (fun s => FA.faceStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d s)
           (FA.AugmentedFlow.faceStratum_strictMono
-            (D := pullbackDiagram.toFlowCategoryDiagram) d)
+            (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
           (faceHom d) (bdNatural T)))
   /-- (7.3.7) The face map of `boundary` is pinned to the boundary-to-relative arrow
   followed by the relative face map through `bdDiag T`. -/
@@ -1124,9 +1124,9 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
         FA.ResolutionPinning.shiftedFace (-X.vdim) (-T.vdim)
           (by rw [FA.AugmentedFlow.vdim_face d]; ring)
           (diagramFaceMap (relDiag X) (bdDiag T)
-            (fun s => FA.faceStratum (W := pullbackDiagram.X) d s)
+            (fun s => FA.faceStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d s)
             (FA.AugmentedFlow.faceStratum_strictMono
-              (D := pullbackDiagram.toFlowCategoryDiagram) d)
+              (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
             (faceHom d)))
   /-- (7.3.6)/(7.3.8) The product map of `relative` is pinned by `IsPinnedProd` to
   `diagramProdPush` built from `prodHom d` and the product atlas, with the Koszul sign of
@@ -1137,10 +1137,10 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
       (FA.ResolutionPinning.shiftedProd (-X.vdim) (-Y.vdim) (-T.vdim)
         (by rw [FA.AugmentedFlow.vdim_prod d]; ring)
         (diagramProdPush (relDiag X) (relDiag Y) (bdDiag T) (relDiag T)
-          (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
-            FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+          (fun p : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata X × (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata Y =>
+            FA.prodStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d p.1 p.2)
           (FA.AugmentedFlow.prodStratum_strictMono
-            (D := pullbackDiagram.toFlowCategoryDiagram) d)
+            (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
           (prodHom d) (relEZ d) (bdNatural T)))
   /-- (7.3.6) The product map of `boundary` is pinned to the tensor of the two boundary
   arrows followed by the relative product map through `bdDiag T`. -/
@@ -1153,19 +1153,19 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
         FA.ResolutionPinning.shiftedProd (-X.vdim) (-Y.vdim) (-T.vdim)
           (by rw [FA.AugmentedFlow.vdim_prod d]; ring)
           (diagramProdMap (relDiag X) (relDiag Y) (bdDiag T)
-            (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
-              FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+            (fun p : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata X × (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata Y =>
+              FA.prodStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d p.1 p.2)
             (FA.AugmentedFlow.prodStratum_strictMono
-              (D := pullbackDiagram.toFlowCategoryDiagram) d)
+              (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
             (prodHom d) (relEZ d)))
   /-- (7.3.7) The face map of `obstruction` is pinned to the obstruction face map. -/
   obsFacePinned : ∀ {T X : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
     (d : FA.FaceDatum T X),
     FA.ResolutionPinning.IsPinnedFace obstruction obsIso d
       (diagramObsFace (obsDiag X) (obsDiag T)
-        (fun s => FA.faceStratum (W := pullbackDiagram.X) d s)
+        (fun s => FA.faceStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d s)
         (FA.AugmentedFlow.faceStratum_strictMono
-          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+          (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
         (obsFaceHom d))
   /-- (7.3.8) The product map of `obstruction` is pinned to the obstruction product map
   with the Eilenberg--Zilber compatibility `obsEZ d`. -/
@@ -1173,33 +1173,33 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
     (d : FA.ProdDatum T X Y),
     FA.ResolutionPinning.IsPinnedProd obstruction obsIso d
       (diagramObsProd (obsDiag X) (obsDiag Y) (obsDiag T)
-        (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
-          FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+        (fun p : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata X × (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Strata Y =>
+          FA.prodStratum (W := (FA.ResolutionPullback.diagram E toSemiMap.toHom).X) d p.1 p.2)
         (FA.AugmentedFlow.prodStratum_strictMono
-          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+          (D := (FA.ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram) d)
         (obsProdHom d) (obsEZ d))
-  relSupp : ∀ t, relative.Supp t → pullbackDiagram.X.Supp t
-  obsSupp : ∀ t, obstruction.Supp t → pullbackDiagram.X.Supp t
+  relSupp : ∀ t, relative.Supp t → (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Supp t
+  obsSupp : ∀ t, obstruction.Supp t → (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Supp t
   chainSystem : FA.Resolution.ChainSystemData relative FA.FreeResolution.cochainDegree
-  relAct : ∀ (g : H) t, relative.obj t ⟶ relative.obj (pullbackDiagram.gen.triple g t)
+  relAct : ∀ (g : H) t, relative.obj t ⟶ relative.obj ((FA.ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)
   relAct_one : ∀ t, HEq (relAct 1 t) (𝟙 (relative.obj t))
   relAct_mul : ∀ g h t, HEq (relAct (g * h) t)
-    (relAct h t ≫ relAct g (pullbackDiagram.gen.triple h t))
+    (relAct h t ≫ relAct g ((FA.ResolutionPullback.diagram E toSemiMap.toHom).gen.triple h t))
   chain_invariant : ∀ g t, HEq
     (((relAct g t).f (FA.FreeResolution.cochainDegree t)).hom (chainSystem.chain t))
-    (chainSystem.chain (pullbackDiagram.gen.triple g t))
+    (chainSystem.chain ((FA.ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t))
   mu : ∀ t, (boundary.obj t).X (FA.FreeResolution.cochainDegree t + 1)
   mu_closed : ∀ t, ((boundary.obj t).d (FA.FreeResolution.cochainDegree t + 1)
     (FA.FreeResolution.cochainDegree t + 2)).hom (mu t) = 0
   d_chain : ∀ t, ((relative.obj t).d (FA.FreeResolution.cochainDegree t)
     (FA.FreeResolution.cochainDegree t + 1)).hom (chainSystem.chain t) =
     ((bdArrow.app t).f (FA.FreeResolution.cochainDegree t + 1)).hom (mu t)
-  coneIso : ∀ t (h : pullbackDiagram.X.Supp t),
+  coneIso : ∀ t (h : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Supp t),
     (CochainComplex.mappingCone (bdArrow.app t)).homology (FA.FreeResolution.cochainDegree t) ≅
       ModuleCat.of R (TensorProduct ℤ R
-        ↥((HA.sheafifyOpen (pullbackOrientation.O t
-          (FA.FModule.Strata.top pullbackDiagram.X t h)).openModule).obj ⊤))
-  pair_class : ∀ t (h : pullbackDiagram.X.Supp t),
+        ↥((HA.sheafifyOpen ((FA.ResolutionPullback.orientation ω toSemiMap.toHom).O t
+          (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).openModule).obj ⊤))
+  pair_class : ∀ t (h : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Supp t),
     ∃ z : (CochainComplex.mappingCone (bdArrow.app t)).cycles (FA.FreeResolution.cochainDegree t),
       ((CochainComplex.mappingCone (bdArrow.app t)).iCycles
           (FA.FreeResolution.cochainDegree t)).hom z =
@@ -1210,9 +1210,9 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
             (FA.FreeResolution.cochainDegree t)).hom (chainSystem.chain t) ∧
       (coneIso t h).hom.hom (((CochainComplex.mappingCone (bdArrow.app t)).homologyπ
           (FA.FreeResolution.cochainDegree t)).hom z) = (1 : R) ⊗ₜ[ℤ]
-        (GA.sectionToSheafification (pullbackOrientation.O t
-          (FA.FModule.Strata.top pullbackDiagram.X t h)) ⊤
-            (fun x => pullbackOrientation.ω t h x.val) (pullbackOrientation.ω_section t h))
+        (GA.sectionToSheafification ((FA.ResolutionPullback.orientation ω toSemiMap.toHom).O t
+          (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)) ⊤
+            (fun x => (FA.ResolutionPullback.orientation ω toSemiMap.toHom).ω t h x.val) ((FA.ResolutionPullback.orientation ω toSemiMap.toHom).ω_section t h))
   replacement : obstruction.CofibrantReplacement
   /-- (7.3.10): `s_*` as a map of `F`-modules. -/
   sStar : FA.FModule.Hom relative obstruction
@@ -1223,13 +1223,13 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   pi_lamTilde : ∀ t, ((replacement.π.app t).f (FA.FreeResolution.cochainDegree t)).hom
       (lamSystem.chain t) =
     ((sStar.app t).f (FA.FreeResolution.cochainDegree t)).hom (chainSystem.chain t)
-  replacementAct : ∀ (g : H) t, replacement.Q.obj t ⟶ replacement.Q.obj (pullbackDiagram.gen.triple g t)
+  replacementAct : ∀ (g : H) t, replacement.Q.obj t ⟶ replacement.Q.obj ((FA.ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)
   replacementAct_one : ∀ t, HEq (replacementAct 1 t) (𝟙 (replacement.Q.obj t))
   replacementAct_mul : ∀ g h t, HEq (replacementAct (g*h) t)
-    (replacementAct h t ≫ replacementAct g (pullbackDiagram.gen.triple h t))
+    (replacementAct h t ≫ replacementAct g ((FA.ResolutionPullback.diagram E toSemiMap.toHom).gen.triple h t))
   lamTilde_invariant : ∀ g t, HEq
     (((replacementAct g t).f (FA.FreeResolution.cochainDegree t)).hom (lamSystem.chain t))
-    (lamSystem.chain (pullbackDiagram.gen.triple g t))
+    (lamSystem.chain ((FA.ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t))
   const : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
   constIso : ∀ t, R ≃ₗ[R] (const.obj t).X 0
   const_vanish : ∀ t i, i ≠ 0 → Subsingleton ↥((const.obj t).X i)
@@ -1254,84 +1254,84 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   for one comparison frame `F`, the fundamental cycle is the image of a vector cycle representing
   the fundamental class, and `coneIso` is the orientation identification (4.3.1) read on the
   images of the singular virtual cochains of the top closed stratum atlas. -/
-  normalized : ∀ t (h : pullbackDiagram.X.Supp t),
+  normalized : ∀ t (h : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Supp t),
     ∃ F : SimplexFrame (Y.mf t),
     (∃ (c : FA.AugmentedFlow.VectorCycle R
-          (subAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab Finset.univ)
+          (subAtlas.atlas t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).atlas.lab Finset.univ)
         (ι : VA.vectorPair R
-            (subAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab
+            (subAtlas.atlas t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).atlas.lab
             Finset.univ ⟶
-          (obsModel t (FA.FModule.Strata.top pullbackDiagram.X t h)).raw.C)
+          (obsModel t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).raw.C)
         (hι : ∀ g, VA.vectorAction R
-              (subAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab
+              (subAtlas.atlas t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).atlas.lab
               Finset.univ g ≫ ι =
-            ι ≫ (obsModel t (FA.FModule.Strata.top pullbackDiagram.X t h)).act g),
-      F.IsComparison (obsModel t (FA.FModule.Strata.top pullbackDiagram.X t h)).raw ι ∧
+            ι ≫ (obsModel t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).act g),
+      F.IsComparison (obsModel t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).raw ι ∧
       fundamentalCycle t =
         ((obsIso t).inv.f 0).hom
-          (((HA.vertexIncl (obsDiag t) (FA.FModule.Strata.top pullbackDiagram.X t h)).f 0).hom
+          (((HA.vertexIncl (obsDiag t) (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).f 0).hom
             (((obsTermIso t _ _ le_rfl).inv.f 0).hom
               ((((HA.regradeFunctor R
                   (GA.dimE (subAtlas.atlas t
-                    (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas.lab Finset.univ : ℤ)).map
+                    (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).atlas.lab Finset.univ : ℤ)).map
                 (VA.fixedMap R _ Finset.univ _ _ _ _ ι hι)).f 0).hom c.val)))) ∧
     (∃ (Jrel : HA.DiagramHom
           (VA.relDiagram (FA.AugmentedFlow.closedA geom t
-              (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))) R
-            (geom.units t (FA.FModule.Strata.top pullbackDiagram.X t h))
+              (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))) R
+            (geom.units t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))
             ⟨Set.univ, isCompact_univ⟩)
-          (localModel t _ _ (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).relDiag)
+          (localModel t _ _ (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).relDiag)
         (Jbd : HA.DiagramHom
           (VA.bdDiagram (FA.AugmentedFlow.closedA geom t
-              (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))) R
-            (geom.units t (FA.FModule.Strata.top pullbackDiagram.X t h))
+              (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))) R
+            (geom.units t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))
             ⟨Set.univ, isCompact_univ⟩)
-          (localModel t _ _ (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).bdDiag),
+          (localModel t _ _ (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).bdDiag),
       (∀ U V (hUV : U ≤ V), ∃ (ι : _ ⟶
-            ((localModel t _ _ (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term
+            ((localModel t _ _ (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).term
               U V).rel.C)
           (hι : ∀ g, VA.deformChainAct (FA.AugmentedFlow.closedA geom t
-                (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))) R U V
+                (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))) R U V
                 ⟨Set.univ, isCompact_univ⟩ g ≫ ι =
               ι ≫ ((localModel t _ _
-                (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term U V).act g),
+                (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).term U V).act g),
         F.IsComparison ((localModel t _ _
-            (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term U V).rel ι ∧
+            (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).term U V).rel ι ∧
         Jrel.app U V hUV ≫ ((localModel t _ _
-            (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).relIso U V hUV).hom =
+            (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).relIso U V hUV).hom =
           (HA.regradeFunctor R _).map (VA.fixedMap R _ Finset.univ _ _ _ _ ι hι)) ∧
       (∀ U V (hUV : U ≤ V), ∃ (ι : _ ⟶
-            ((localModel t _ _ (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term
+            ((localModel t _ _ (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).term
               U V).bd.C)
           (hι : ∀ g, VA.boundaryChainAct (FA.AugmentedFlow.closedA geom t
-                (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))) R U V
+                (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))) R U V
                 ⟨Set.univ, isCompact_univ⟩ g ≫ ι =
               ι ≫ ((localModel t _ _
-                (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term U V).bdAct g),
+                (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).term U V).bdAct g),
         F.IsComparison ((localModel t _ _
-            (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).term U V).bd ι ∧
+            (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).term U V).bd ι ∧
         Jbd.app U V hUV ≫ ((localModel t _ _
-            (le_refl (FA.FModule.Strata.top pullbackDiagram.X t h))).bdIso U V hUV).hom =
+            (le_refl (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))).bdIso U V hUV).hom =
           (HA.regradeFunctor R _).map (VA.fixedMap R _ Finset.univ _ _ _ _ ι hι)) ∧
       FA.ResolutionPinning.ConePinned geom
-        (FA.FModule.Strata.top pullbackDiagram.X t h)
-        (pullbackAtlas.atlas t (FA.FModule.Strata.top pullbackDiagram.X t h)).atlas
-        (pullbackOrientation.O t (FA.FModule.Strata.top pullbackDiagram.X t h))
-        (pullbackOrientation.isOrientation t (FA.FModule.Strata.top pullbackDiagram.X t h))
+        (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)
+        ((FA.ResolutionPullback.atlas A toSemiMap.toHom).atlas t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)).atlas
+        ((FA.ResolutionPullback.orientation ω toSemiMap.toHom).O t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))
+        ((FA.ResolutionPullback.orientation ω toSemiMap.toHom).isOrientation t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h))
         (fun a => ⟨a.1, (subIndex a.1.1.triple a.2).val⟩)
-        (fun I => ⟨fun y => subChart t (FA.FModule.Strata.top pullbackDiagram.X t h) I y.val,
-          (subChart t (FA.FModule.Strata.top pullbackDiagram.X t h) I).continuous.comp
+        (fun I => ⟨fun y => subChart t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h) I y.val,
+          (subChart t (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h) I).continuous.comp
             continuous_subtype_val⟩)
         (bdArrow.app t) (FA.FreeResolution.cochainDegree t)
-        (mfEmbed (bdDiag t) (FA.FModule.Strata.top pullbackDiagram.X t h)
+        (mfEmbed (bdDiag t) (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)
           (HA.totalMap Jbd ≫ eqToHom (if_pos
             ⟨(FA.FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl,
               (FA.FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl⟩).symm)
           (bdTermIso t _ _ le_rfl) (bdIso t) (0 + 1) (FA.FreeResolution.cochainDegree t + 1)
           (by unfold FA.FreeResolution.cochainDegree; omega))
-        (mfEmbed (relDiag t) (FA.FModule.Strata.top pullbackDiagram.X t h)
+        (mfEmbed (relDiag t) (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)
           (HA.totalMap Jrel ≫ FA.AugmentedFlow.toShift
-            ((FA.FModule.Strata.top pullbackDiagram.X t h).codim : ℤ)
+            ((FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h).codim : ℤ)
             (by rw [(FA.FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl]; rfl) _)
           (relTermIso t _ _ le_rfl) (relIso t) 0 (FA.FreeResolution.cochainDegree t)
           (by unfold FA.FreeResolution.cochainDegree; omega))
@@ -1342,14 +1342,14 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   `C_•(E;B)⁺` is supported in `supp X` (Def 7.3.3 and the remark after it); the hypothesis
   `dw = 0` is needed because `[E]` is a homology class. -/
   fundamental_to_one : ∀ (t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P))
-    (_ : pullbackDiagram.X.Supp t)
+    (_ : (FA.ResolutionPullback.diagram E toSemiMap.toHom).X.Supp t)
     (w : ↥((replacement.Q.obj t).X 0)),
     ((replacement.Q.obj t).d 0 1).hom w = 0 →
     ((replacement.π.app t).f 0).hom w = fundamentalCycle t →
       ((fundamentalMap.app t).f 0).hom w = (constIso t) 1
   fundamental_invariant : ∀ g t w,
-    (constIso (pullbackDiagram.gen.triple g t)).symm
-      (((fundamentalMap.app (pullbackDiagram.gen.triple g t)).f 0).hom (((replacementAct g t).f 0).hom w)) =
+    (constIso ((FA.ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)).symm
+      (((fundamentalMap.app ((FA.ResolutionPullback.diagram E toSemiMap.toHom).gen.triple g t)).f 0).hom (((replacementAct g t).f 0).hom w)) =
     (constIso t).symm (((fundamentalMap.app t).f 0).hom w)
 
 attribute [instance] MFAugmentedResolutionCell.subFinite

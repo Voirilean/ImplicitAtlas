@@ -1875,6 +1875,7 @@ import ImplicitAtlas.Specs.Full.FA.FreeResolutionModule
 import ImplicitAtlas.Specs.Full.FA.MappingCylinderTerm
 import ImplicitAtlas.Specs.Full.FA.NovikovNerve
 import ImplicitAtlas.Specs.Full.FA.PosetOfStrata
+import ImplicitAtlas.Specs.Full.FA.PullbackIdentification
 import ImplicitAtlas.Specs.Full.FA.RegularAugmented
 import ImplicitAtlas.Specs.Full.FA.RegularCounting
 import ImplicitAtlas.Specs.Full.FA.Resolution
