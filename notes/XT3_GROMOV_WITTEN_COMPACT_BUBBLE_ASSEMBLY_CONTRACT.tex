@@ -1,0 +1,27 @@
+\section{Gromov Compactness Assembly: Contraction of Constant Unstable Components}
+
+We formalize the contraction step in Gromov compactness (\texttt{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_ASSEMBLY\_CONTRACT}), descending a limit $J$-holomorphic map $T.u \colon S.C \to X$ on an auxiliary-marked rigid limit curve $S.C \in \overline{\mathcal{M}}_{g,n+\ell}$ to a stable map $b \in \overline{\mathcal{M}}_{g,n}(X, J, \beta)$ together with a Deligne--Mumford contraction $p \colon S.C|_{[n]} \to b.\mathrm{domain}$ satisfying $T.u = b.u \circ p$.
+
+\subsection{Single-Step Descent and Homology Preservation (\texttt{Homology.lean})}
+
+Given an elementary contraction $\mathrm{ContractsOne}\; A\; B\; p$ collapsing an unstable rational component $K \subset A.\mathrm{curve}.N$ on which $u \circ A.\mathrm{curve}.\nu$ is constant, we construct the descended map $v \colon B.\mathrm{curve}.C \to X$ satisfying $u = v \circ p$ using the quotient property of $p$ and constancy on the collapsed fibre. We prove:
+\begin{itemize}
+  \item $v$ is continuous and $J$-holomorphic on the normalization $B.\mathrm{curve}.N$ via the analytic section $j \colon B.\mathrm{curve}.N \to A.\mathrm{curve}.N$ outside $K$.
+  \item $v$ preserves the homology class $\beta \in H_2(X; \mathbb{Z})$ (\texttt{PushesCurveClass}). We split singular chains along the clopen decomposition $A.\mathrm{curve}.N = E_K \sqcup E_K^c$, show that every $2$-cycle supported on the constant component $E_K$ pushes forward to $0 \in H_2(X)$, and identify the remaining pushforward on $E_K^c$ with that on $B.\mathrm{curve}.N$ via the biholomorphism $j \colon B.\mathrm{curve}.N \xrightarrow{\sim} E_K^c$ and \texttt{ClassBiholo.Basic.proved}.
+\end{itemize}
+
+\subsection{Map Stability and Finite Automorphisms (\texttt{Stability.lean})}
+
+We establish two stability theorems:
+\begin{enumerate}
+  \item \texttt{stableRange\_of\_const\_stableMap}: if a stable map $c \in \overline{\mathcal{M}}_{g,n}(X, J, \beta)$ is constant on every irreducible component of its normalization, then by connectedness of $c.\mathrm{domain}.\mathrm{curve}.C$ it is globally constant, so its map automorphism group coincides with the domain automorphism group; finiteness therefore implies $\mathrm{stableRange}\; g\; n$ ($2g + n > 2$).
+  \item \texttt{mapStable\_of\_noConst\_hol}: if $u \colon B.\mathrm{curve}.C \to X$ is $J$-holomorphic on the normalization and nonconstant on every component $K$ with $2g_K + |\mathrm{specialOn}(B, K)| \le 2$, then $u$ is map-stable. On components with $2g_K + |\mathrm{specialOn}(B, K)| > 2$, finiteness of special-point-fixing biholomorphisms follows from \texttt{Model.finite\_fixing}. On nonconstant components, we prove \texttt{nonconstant\_component\_aut\_finite}: non-constancy yields a point $z_0$ with $df(z_0) \neq 0$, tameness of $J$ makes $df(z_0)$ injective and gives a small disc $W$ on which $f$ is injective with positive local energy $\eta > 0$; by the identity theorem on connected complex $1$-manifolds, distinct $f$-preserving biholomorphisms map $W$ to pairwise disjoint open sets, each carrying energy $\ge \eta$, so finiteness of the total surface energy (\texttt{surfaceEnergy\_lt\_top}) bounds the automorphism group.
+\end{enumerate}
+
+\subsection{Iterative Contraction Assembly (\texttt{Basic.lean})}
+
+We split into two cases according to whether $T.u \circ S.C.\mathrm{curve}.\nu$ is constant on all irreducible components of $S.C.\mathrm{curve}.N$:
+\begin{itemize}
+  \item \textbf{All components constant}: by \texttt{T.visible}, the approximating maps $a(S.\mathrm{idx}(T.\psi(k)))$ are also component-wise constant, so \texttt{stableRange\_of\_const\_stableMap} gives $2g + n > 2$. Restricting marks to $[n]$ and repeatedly applying \texttt{contractUnstableComponent} together with \texttt{contractsOne\_descent} terminates at a stable curve $B$ with no unstable rational components, yielding $b$ by \texttt{mapStable\_of\_noConst\_hol}.
+  \item \textbf{At least one nonconstant component}: we add three distinct smooth unmarked points to each nonconstant component (so $r \ge 3$ and $2g + (n+r) > 2$) and repeatedly contract unstable rational components via \texttt{contractUnstableComponent} and \texttt{contractsOne\_descent}. Because every nonconstant component carries at least $3$ auxiliary marks, only constant components are ever contracted. After termination, forgetting the auxiliary marks via \texttt{restrictMarks} and \texttt{contraction\_restrict} leaves a curve $B$ with no constant component satisfying $2g_K + |\mathrm{specialOn}(B, K)| \le 2$, so \texttt{mapStable\_of\_noConst\_hol} yields the desired stable map $b \in \overline{\mathcal{M}}_{g,n}(X, J, \beta)$.
+\end{itemize}

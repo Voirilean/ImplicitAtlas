@@ -585,6 +585,9 @@ import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Mobius
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Remark
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Near
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Rigid
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyContract.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyContract.Homology
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyContract.Stability
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyForget.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyLift.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Basic
