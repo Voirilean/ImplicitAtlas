@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+
+\title{XT3\_FLOER\_ODD\_OMEGA: boundary terms vanish when $H$ has an element of odd degree}
+\author{starry-sky-155}
+\date{}
+\maketitle
+
+\begin{theorem}
+Let $E$ be an $H$-equivariant flow category diagram with an equivariant corner atlas and
+$\omega$ an equivariant coherent orientation.  If $H$ has an element $g$ of odd degree, then
+every face term $\omega(t\setminus k)$ vanishes, and for every product term at least one of the
+two factors $\omega(t_{\le q})$, $\omega(t_{\ge q})$ vanishes.
+\end{theorem}
+
+\section*{Idea}
+The two boundary laws read
+\[
+  -\mathrm{faceIso}\,\omega(t\setminus k)=(-1)^{k+\mathrm{gr}\,p}\,d\omega(t)|_{\text{face}},
+  \qquad
+  \mathrm{prodIso}(\omega\otimes\omega)=(-1)^{k+\mathrm{gr}\,p}\,d\omega(t)|_{\text{product face}}.
+\]
+Replacing $t$ by $gt$ keeps $k$ and replaces $\mathrm{gr}\,p$ by
+$\mathrm{gr}\,g+\mathrm{gr}\,p$, so the sign flips.  All other ingredients commute with the
+action.  Hence each boundary term equals its negative.  The orientation sheaves have rank one
+over $\mathbb Z$, so the term is zero; for a product, $a\otimes b=0$ in a tensor product of two
+rank one free groups forces $a=0$ or $b=0$.
+
+\section*{Why the isomorphisms commute with the action}
+The action on orientation fibres is not extra data: it is forced by the charts.  For a stratum
+$s$ of $t$ and the translated stratum $gs$ of $gt$, pulling back the orientation data of $gs$
+along the action homeomorphism gives orientation data for $s$; by uniqueness of orientation
+data there is a canonical isomorphism, characterised on every chart through the chart action
+and the induced maps of the normal (obstruction) lines.  Equivariance of $\omega$ says this
+isomorphism sends $\omega(t)$ to $\omega(gt)$.
+
+The restriction of $d$ to a boundary stratum, and the face and product isomorphisms, are
+pinned by germ identities in charts (\texttt{Pinned}: \texttt{boundary\_value},
+\texttt{face\_value}, \texttt{prod\_value}).  For each of them we
+\begin{enumerate}
+  \item choose a chart and a regular point over the given base point;
+  \item transport the chart, the obstruction coordinates and the generator of the obstruction
+        line by $g$, and check that the two squares (regular loci, obstruction spaces) commute;
+  \item transport the germ identity of $t$ to the translated charts;
+  \item compare with the germ identity of $gt$ and use uniqueness of germ values
+        (\texttt{germBoundary\_unique}, \texttt{germPush\_unique}, \texttt{germProd\_unique}).
+\end{enumerate}
+The germ values are unique because interior points are dense in the regular locus of a chart.
+For products the obstruction generators are combined by the homology cross product, whose
+naturality gives the second square, and the cross product of two generators is non-zero.
+
+\section*{Lean files}
+\begin{itemize}
+  \item \texttt{OddOmega/Unique.lean}: density of interior points and uniqueness of germ values.
+  \item \texttt{OddOmega/Action.lean}: the action on strata, charts and orientation data.
+  \item \texttt{OddOmega/LineGerm.lean}: uniqueness of germ representations for line isomorphisms.
+  \item \texttt{OddOmega/Tools.lean}: transport of obstruction coordinates, restrictions, faces,
+        products and the description of the action on fibres (\texttt{IsActed}).
+  \item \texttt{OddOmega/Main.lean}: compatibility with boundary, face and product maps and the
+        theorem \texttt{odd\_omega}.
+\end{itemize}
+\end{document}

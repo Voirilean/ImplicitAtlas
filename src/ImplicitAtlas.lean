@@ -287,6 +287,11 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Obs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Push.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.SStar.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Obs.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.OddOmega.Action
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.OddOmega.LineGerm
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.OddOmega.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.OddOmega.Tools
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.OddOmega.Unique
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Input.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Input.Order
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.SStar.Extend
