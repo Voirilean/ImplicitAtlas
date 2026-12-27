@@ -16,6 +16,7 @@ import ImplicitAtlas.Specs.Full.VA.OrientedComparison
 import ImplicitAtlas.Specs.Full.VA.StratumTotal
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Restrict
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Shift
+import ImplicitAtlas.Impl.Full.FA.CycleProduct.Main
 
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
@@ -72,11 +73,33 @@ structure VectorCycle (R : Type) [CommRing R] {ι : Type} [DecidableEq ι] (L : 
             (show (0 : ℤ) = (GA.dimE L I : ℤ) - (GA.dimE L I : ℤ) by omega) val) ∧
       IsVectorFundamental R L I (((vectorChains R L I).homologyπ (GA.dimE L I)).hom c)
 
+/-- A chain over one index, moved along an equality of labels. -/
+def castSeed {R : Type} [CommRing R] {l l' : IndexLabel} (h : l = l')
+    (x : (vectorMinus R (CycleProduct.unitLabels l) Finset.univ).X 0) :
+    (vectorMinus R (CycleProduct.unitLabels l') Finset.univ).X 0 := by
+  subst h
+  exact x
+
+theorem castSeed_heq {R : Type} [CommRing R] {l l' : IndexLabel} (h : l = l')
+    (x : (vectorMinus R (CycleProduct.unitLabels l) Finset.univ).X 0) :
+    HEq (castSeed h x) x := by
+  subst h
+  rfl
+
+theorem isFund_castSeed {R : Type} [CommRing R] {l l' : IndexLabel} (h : l = l')
+    (x : (vectorMinus R (CycleProduct.unitLabels l) Finset.univ).X 0)
+    (hx : CycleProduct.IsFund R (CycleProduct.unitLabels l) Finset.univ x) :
+    CycleProduct.IsFund R (CycleProduct.unitLabels l') Finset.univ (castSeed h x) := by
+  subst h
+  exact hx
+
 /-! ### The input data -/
 
 /-- The data of Definition 7.3.1: an atlas on a flow category diagram with finite base index sets,
-its identifications, unit group orders, and fixed fundamental cycles of the obstruction spaces
-which are added along the identifications.  The validity fields are the atlas axioms of the
+its identifications, unit group orders, and one fixed fundamental cycle `[E_a]` for every base
+index `a` (Definition 7.5.3 (iii)).  The cycles of the obstruction spaces which are added along the
+identifications are exterior products of these (`restrCycle`, `faceCycle`), and the orientation
+signs are fixed values (`Signs`); neither is data.  The validity fields are the atlas axioms of the
 closed strata (Definition 6.1.6) and of the subatlases (Definition 5.1.1). -/
 structure AugmentationData (A : CornerAtlas D) [∀ t, Finite (A.index t)] (R : Type)
     [CommRing R] where
@@ -91,16 +114,66 @@ structure AugmentationData (A : CornerAtlas D) [∀ t, Finite (A.index t)] (R : 
       (closedAtlas (A.atlas T (faceStratum D.X d u)) (valid T _)
         ⟨faceStratum D.X d s, faceStratum_mono D.X d h⟩)
       (Set.range (faceIdx A.index d u))
-  restrCycle : ∀ (t : FlowTriple P) (u' u : D.X.Strata t) (h : u' ≤ u),
+  /-- The label `(Γ_a, E_a, ρ_a)` of a base index `a ∈ Ā(σ,p,q)`. -/
+  baseLabel : ∀ t : FlowTriple P, A.index t → IndexLabel
+  /-- Every position of a base index in a corner index set carries its base label. -/
+  baseLabel_spec : ∀ (t : FlowTriple P) (u : D.X.Strata t) (c : cornerIndex D A.index t u),
+    labelAt (A.atlas t u).atlas.lab c = baseLabel c.1.1.triple c.2
+  /-- The chosen fundamental cycle `[E_a]` of one base index. -/
+  seed : ∀ (t : FlowTriple P) (a : A.index t),
+    VectorCycle R (CycleProduct.unitLabels (baseLabel t a)) Finset.univ
+
+/-! ### The fundamental cycles of the added obstruction spaces -/
+
+section Cycles
+
+variable {A : CornerAtlas D} [∀ t, Finite (A.index t)] {R : Type} [CommRing R]
+  (data : AugmentationData A R)
+
+/-- The fixed cycle of the corner index `c`, over the label which `c` has in the atlas. -/
+def AugmentationData.seedAt (t : FlowTriple P) (u : D.X.Strata t)
+    (c : cornerIndex D A.index t u) :
+    (vectorMinus R (CycleProduct.unitLabels (labelAt (A.atlas t u).atlas.lab c))
+      Finset.univ).X 0 :=
+  castSeed (data.baseLabel_spec t u c).symm (data.seed _ c.2).val
+
+theorem AugmentationData.seedAt_heq (t : FlowTriple P) (u : D.X.Strata t)
+    (c : cornerIndex D A.index t u) : HEq (data.seedAt t u c) (data.seed _ c.2).val :=
+  castSeed_heq _ _
+
+theorem AugmentationData.seedAt_isFund (t : FlowTriple P) (u : D.X.Strata t)
+    (c : cornerIndex D A.index t u) :
+    CycleProduct.IsFund R
+      (CycleProduct.unitLabels (labelAt (A.atlas t u).atlas.lab c)) Finset.univ
+      (data.seedAt t u c) :=
+  isFund_castSeed _ _ (((CycleProduct.proved.2 R).1 _ _ _ _).2
+    ⟨(data.seed _ c.2).closed, (data.seed _ c.2).fundamental⟩)
+
+/-- The fundamental cycle `[E_I]` of a finite set of corner indices: the exterior product of the
+fixed cycles `[E_a]` (Definition 7.5.3 (iii)). -/
+def AugmentationData.cycleOn (t : FlowTriple P) (u : D.X.Strata t)
+    (I : Finset (cornerIndex D A.index t u)) : VectorCycle R (A.atlas t u).atlas.lab I :=
+  have h : CycleProduct.IsFund R (A.atlas t u).atlas.lab I
+      (CycleProduct.cycleProd R (A.atlas t u).atlas.lab (data.seedAt t u) I) :=
+    ((CycleProduct.proved.2 R).2 _ _ _).1 (data.units t u) I
+      (fun c _ => data.seedAt_isFund t u c)
+  { val := CycleProduct.cycleProd R (A.atlas t u).atlas.lab (data.seedAt t u) I
+    closed := (((CycleProduct.proved.2 R).1 _ _ _ _).1 h).1
+    fundamental := (((CycleProduct.proved.2 R).1 _ _ _ _).1 h).2 }
+
+/-- The fundamental cycle of the obstruction spaces added when `u` decreases to `u'`. -/
+def AugmentationData.restrCycle (t : FlowTriple P) (u' u : D.X.Strata t) (h : u' ≤ u) :
     VectorCycle R (A.atlas t u').atlas.lab
-      (Finset.univ \ GA.upSet (Set.range (restrIdx A.index h)) Finset.univ)
-  faceCycle : ∀ {T X : FlowTriple P} (d : FaceDatum T X) (u : D.X.Strata X),
+      (Finset.univ \ GA.upSet (Set.range (restrIdx A.index h)) Finset.univ) :=
+  data.cycleOn t u' _
+
+/-- The fundamental cycle of the obstruction spaces added along a face map. -/
+def AugmentationData.faceCycle {T X : FlowTriple P} (d : FaceDatum T X) (u : D.X.Strata X) :
     VectorCycle R (A.atlas T (faceStratum D.X d u)).atlas.lab
-      (Finset.univ \ GA.upSet (Set.range (faceIdx A.index d u)) Finset.univ)
-  /-- The orientation signs of the face maps on the terms `(s,u)` of the cochain diagrams. -/
-  faceSign : ∀ {T X : FlowTriple P} (_ : FaceDatum T X), D.X.Strata X → D.X.Strata X → ℤˣ
-  /-- The orientation signs of the face maps on the terms of the obstruction diagrams. -/
-  obsFaceSign : ∀ {T X : FlowTriple P} (_ : FaceDatum T X), D.X.Strata X → ℤˣ
+      (Finset.univ \ GA.upSet (Set.range (faceIdx A.index d u)) Finset.univ) :=
+  data.cycleOn T (faceStratum D.X d u) _
+
+end Cycles
 
 variable {A : CornerAtlas D} [∀ t, Finite (A.index t)] {R : Type} [CommRing R]
   (data : AugmentationData A R) (t : FlowTriple P)

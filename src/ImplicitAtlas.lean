@@ -275,6 +275,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Obstruction
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Reindex
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Restrict
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Shift
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Signs
 import ImplicitAtlas.Impl.Full.FA.CoarseningOrder
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Integral
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Replacement

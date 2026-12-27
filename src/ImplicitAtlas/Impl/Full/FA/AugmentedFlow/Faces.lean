@@ -6,9 +6,12 @@ boundary complex: `C^•(X rel ∂)^+ → C^{•+1}(T rel ∂)^+` for a face, an
 `C^•(A rel ∂)^+ ⊗ C^•(B rel ∂)^+ → C^{•+1}(T rel ∂)^+` for a product.  On terms they are the
 identification of Definition 7.2.4 (ii), (iii) followed by (4.2.14); for products one first uses
 the exterior product of Definition 6.3.2.  The naturality of these maps with respect to the
-structure maps of the diagrams is the second input which is not constructed.
+structure maps of the diagrams is the second input which is not constructed.  The orientation
+signs are the fixed values of `Signs`, and the cycles of the added obstruction spaces are the
+exterior products of the fixed cycles of the base indices.
 -/
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Diagrams
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Signs
 import ImplicitAtlas.Specs.Full.VA.AtlasProduct
 import ImplicitAtlas.Impl.Full.FA.PosetOfStrata.Codimension
 
@@ -95,6 +98,16 @@ theorem prodStratum_strictMono {T X Y : FlowTriple P} (d : ProdDatum T X Y) :
 
 /-! ### Faces -/
 
+/-- The orientation sign of the face maps on the terms `(s,u)` of the cochain diagrams: a fixed
+value, not data. -/
+def AugmentationData.faceSign (_data : AugmentationData A R) {T X : FlowTriple P}
+    (_ : FaceDatum T X) (_ _ : D.X.Strata X) : ℤˣ := faceSignValue
+
+/-- The orientation sign of the face maps on the terms of the obstruction diagrams: a fixed value,
+not data. -/
+def AugmentationData.obsFaceSign (_data : AugmentationData A R) {T X : FlowTriple P}
+    (_ : FaceDatum T X) (_ : D.X.Strata X) : ℤˣ := obsFaceSignValue
+
 section Face
 
 variable {T X : FlowTriple P} (d : FaceDatum T X)
@@ -130,13 +143,11 @@ def faceRestrMap {s u : D.X.Strata X} (h : s ≤ u) :
 /-- Identification and enlargement along a face. -/
 def faceVirtual {s u : D.X.Strata X} (h : s ≤ u) :
     relV data X h ⟶ relV data T (faceStratum_mono D.X d h) :=
-  (data.faceSign d s u : ℤ) • (virtualTransport (faceRestrMap data d h) R (data.units X u)
-      (fun a => data.units T (faceStratum D.X d u) a.val) ≫
-    tensorCycle _ _ (data.faceCycle d u).val (data.faceCycle d u).closed ≫
-    extendVirtualRel (closedA data T (faceStratum_mono D.X d h)) R
-      (data.units T (faceStratum D.X d u)) (Set.range (faceIdx A.index d u))
-      (data.faceValid d s u h) (fun a => data.units T (faceStratum D.X d u) a.val)
-      (fullSupport _))
+  (data.faceSign d s u : ℤ) • faceComponent (closedA data X h)
+    (closedA data T (faceStratum_mono D.X d h)) (data.units X u)
+    (data.units T (faceStratum D.X d u)) (Set.range (faceIdx A.index d u))
+    (data.faceValid d s u h) (fun a => data.units T (faceStratum D.X d u) a.val)
+    (faceRestrMap data d h) (data.faceCycle d u).val (data.faceCycle d u).closed
 
 /-- The face map on the term `(s,u)`. -/
 def faceComp {s u : D.X.Strata X} (h : s ≤ u) :
@@ -192,13 +203,11 @@ section Product
 
 variable {T X Y : FlowTriple P} (d : ProdDatum T X Y)
 
-theorem productSupport_fullSupport {Y₁ Y₂ : Type} [TopologicalSpace Y₁] [CompactSpace Y₁]
-    [TopologicalSpace Y₂] [CompactSpace Y₂] :
-    productSupport (fullSupport Y₁) (fullSupport Y₂) = fullSupport (Y₁ × Y₂) :=
-  Subtype.ext Set.univ_prod_univ
-
 /-- The product atlases `A_{≥ u₁} ⊔ A_{≥ u₂} ⊆ A_{≥ u₁ × u₂}` on the closed strata, with their
-exterior products (Definition 6.3.2) and the fixed cycles of the new obstruction spaces. -/
+exterior products (Definition 6.3.2).  The identification is the one of Definition 7.2.4 (iii) on
+the charts and is the identity on the covering groups and on the obstruction spaces.  The cycles of
+the new obstruction spaces and the orientation signs are not data: see `ProductInput.cycle`,
+`ProductInput.sign` and `ProductInput.obsSign`. -/
 structure ProductInput where
   atlas : ∀ {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u'),
     GA.Atlas (↥(closedStratum (A.atlas X u).baseStrata ⟨s, h⟩) ×
@@ -222,38 +231,52 @@ structure ProductInput where
   ident_idx : ∀ {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') a,
     ((ident h h').idx a).val = prodIdx A.index d u u' a
   /-- The identification is the one of Definition 7.2.4 (iii) on the charts. -/
-  ident_chart : ∀ {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u'),
-    ∃ e : ∀ (I : Finset (cornerIndex D A.index X u)) (J : Finset (cornerIndex D A.index Y u')),
-        (atlas h h').charts.space (productIndex I J) ≃ₜ
-          (closedA data X h).charts.space I × (closedA data Y h').charts.space J,
-      ∀ (I : Finset (cornerIndex D A.index X u)) (J : Finset (cornerIndex D A.index Y u'))
-        (K : Finset ↥(Set.range (prodIdx A.index d u u')))
-        (hK : ∀ a, a ∈ productIndex I J ↔ (ident h h').idx a ∈ K)
-        (z : (atlas h h').charts.space (productIndex I J)),
-        HEq ((ident h h').chart (productIndex I J) K hK z).val
-          (data.ident.prod d u u' I J ((e I J z).1.val, (e I J z).2.val))
-  cycle : ∀ (u : D.X.Strata X) (u' : D.X.Strata Y),
+  ident_chart : ∀ {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u')
+      (I : Finset (cornerIndex D A.index X u)) (J : Finset (cornerIndex D A.index Y u'))
+      (K : Finset ↥(Set.range (prodIdx A.index d u u')))
+      (hK : ∀ a, a ∈ productIndex I J ↔ (ident h h').idx a ∈ K)
+      (z : (atlas h h').charts.space (productIndex I J)),
+    HEq ((ident h h').chart (productIndex I J) K hK z).val
+      (data.ident.prod d u u' I J
+        (((exterior h h').chart I J z).1.val, ((exterior h h').chart I J z).2.val))
+  /-- The identification is the identity on the covering groups. -/
+  ident_gam : ∀ {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') a
+      (g : (atlas h h').lab.Γ a), HEq ((ident h h').gam a g) g
+  /-- The identification is the identity on the obstruction spaces. -/
+  ident_obs : ∀ {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') a
+      (v : (atlas h h').lab.E a), HEq ((ident h h').obs a v) v
+
+variable {data d} in
+/-- The orientation sign `(-1)^{vdim X · codim s'}` of the product on the terms `(s,u)`,
+`(s',u')` of the cochain diagrams: a fixed value, not data. -/
+def ProductInput.sign (_pin : ProductInput data d) {s u : D.X.Strata X} {s' u' : D.X.Strata Y}
+    (_ : s ≤ u) (_ : s' ≤ u') : ℤˣ := prodSignValue X.vdim s'.codim
+
+variable {data d} in
+/-- The orientation sign of the product on the terms of the obstruction diagrams: a fixed value,
+not data. -/
+def ProductInput.obsSign (_pin : ProductInput data d) (_ : D.X.Strata X) (_ : D.X.Strata Y) : ℤˣ :=
+  obsProdSignValue
+
+variable {data d} in
+/-- The fundamental cycle of the obstruction spaces added along a product map: the exterior
+product of the fixed cycles. -/
+def ProductInput.cycle (_pin : ProductInput data d) (u : D.X.Strata X) (u' : D.X.Strata Y) :
     VectorCycle R (A.atlas T (prodStratum D.X d u u')).atlas.lab
-      (Finset.univ \ GA.upSet (Set.range (prodIdx A.index d u u')) Finset.univ)
-  /-- The orientation signs of the product on the terms of the cochain diagrams. -/
-  sign : ∀ {s u : D.X.Strata X} {s' u' : D.X.Strata Y}, s ≤ u → s' ≤ u' → ℤˣ
-  /-- The orientation signs of the product on the terms of the obstruction diagrams. -/
-  obsSign : D.X.Strata X → D.X.Strata Y → ℤˣ
+      (Finset.univ \ GA.upSet (Set.range (prodIdx A.index d u u')) Finset.univ) :=
+  data.cycleOn T (prodStratum D.X d u u') _
 
 variable {data d} (pin : ProductInput data d)
 
 /-- The exterior product, the identification and the enlargement. -/
 def prodVirtual {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :
     HA.tensorCx (relV data X h) (relV data Y h') ⟶ relV data T (prodStratum_mono D.X d h h') :=
-  (pin.sign h h' : ℤ) • ((pin.exterior h h').rel (fullSupport _) (fullSupport _) ≫
-    eqToHom (congrArg (virtualRel (pin.atlas h h') R (pin.units h h')).obj
-      productSupport_fullSupport) ≫
-    virtualTransport (pin.ident h h') R (pin.units h h')
-      (fun a => data.units T (prodStratum D.X d u u') a.val) ≫
-    tensorCycle _ _ (pin.cycle u u').val (pin.cycle u u').closed ≫
-    extendVirtualRel (closedA data T (prodStratum_mono D.X d h h')) R
-      (data.units T (prodStratum D.X d u u')) (Set.range (prodIdx A.index d u u'))
-      (pin.valid h h') (fun a => data.units T (prodStratum D.X d u u') a.val) (fullSupport _))
+  (pin.sign h h' : ℤ) • prodComponent (closedA data X h) (closedA data Y h') (pin.atlas h h')
+    (data.units X u) (data.units Y u') (pin.units h h') (pin.exterior h h')
+    (closedA data T (prodStratum_mono D.X d h h')) (data.units T (prodStratum D.X d u u'))
+    (Set.range (prodIdx A.index d u u')) (pin.valid h h')
+    (fun a => data.units T (prodStratum D.X d u u') a.val) (pin.ident h h')
+    (pin.cycle u u').val (pin.cycle u u').closed
 
 /-- The product map on the terms `(s,u)`, `(s',u')`, with the Koszul sign of the shifts. -/
 def prodComp {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :

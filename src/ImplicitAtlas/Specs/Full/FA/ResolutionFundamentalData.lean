@@ -22,8 +22,12 @@ constructions of `AugmentedFlow`:
   (`lamSystem`, with accessor `lamTilde`);
 * (vi) the constant `F`-module `R` (concentrated in degree zero, products are multiplication and
   faces are identities), the fundamental cycle `[E]` pinned via `fundamentalCycle_eq` to the
-  `s_top` vertex inclusion of `topVectorCycle : AugmentedFlow.VectorCycle R ...`, and the
-  `H`-invariant map of `F`-modules `[[E]] : Q → R` sending the fundamental class to `1`.
+  `s_top` vertex inclusion of `topVectorCycle`, the exterior product of the fixed cycles `[E_α]`,
+  and the `H`-invariant map of `F`-modules `[[E]] : Q → R` sending the fundamental class to `1`.
+
+The action of `H` on `Q` commutes with the product and face maps (`replacementAct_prod`,
+`replacementAct_face`) and lies over the action on `C_•(E;B)⁺` induced by the action on the
+atlases (`replacementAct_π`).
 -/
 
 noncomputable section
@@ -87,6 +91,33 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   replacementAct_mul : ∀ (g h : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     HEq (replacementAct (g * h) t)
       (replacementAct h t ≫ replacementAct g (pullbackDiagram.gen.triple h t))
+  /-- The action on `Q` commutes with the face maps: `d'` is the translate of `d`. -/
+  replacementAct_face : ∀ (g : H) (T U : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (d : FaceDatum T U)
+    (d' : FaceDatum (pullbackDiagram.gen.triple g T) (pullbackDiagram.gen.triple g U)),
+    d'.k.val = d.k.val →
+    replacement.Q.toFModuleData.faceMap d ≫ replacementAct g T =
+      replacementAct g U ≫ replacement.Q.toFModuleData.faceMap d'
+  /-- The action on `Q` commutes with the product maps: `d'` is the translate of `d`. -/
+  replacementAct_prod : ∀ (g : H) (T U V : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (d : ProdDatum T U V)
+    (d' : ProdDatum (pullbackDiagram.gen.triple g T) (pullbackDiagram.gen.triple g U)
+      (pullbackDiagram.gen.triple g V)),
+    d'.k.val = d.k.val → HEq d'.q (pullbackDiagram.gen.act _ g d.q) →
+    replacement.Q.toFModuleData.prodMap d ≫ replacementAct g T =
+      (replacementAct g U ⊗ replacementAct g V) ≫ replacement.Q.toFModuleData.prodMap d'
+  /-- `π` intertwines the action on `Q` with the action on `C_•(E;B)⁺` induced by the action of
+  `H` on the atlases of `B`. -/
+  replacementAct_π : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ∃ φ : ResolutionPinning.ChartActFamily augData g t,
+      ResolutionPinning.IsChartAct pullbackAtlas (Resolution.incIdx subAtlasB_index)
+        subAtlasB_chartHomeo augData g t φ ∧
+      ∃ nat : ResolutionPinning.ObsActNatural augData φ,
+        replacement.π.app t ≫ (obsIso t).hom ≫
+            ResolutionPinning.obsActOf pullbackAtlas augData augObsCoh φ nat =
+          replacementAct g t ≫ replacement.π.app (pullbackDiagram.gen.triple g t) ≫
+            (obsIso (pullbackDiagram.gen.triple g t)).hom
   /-- (v) `λ̃` is `H`-invariant. -/
   lamTilde_invariant : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     HEq (((replacementAct g t).f (FreeResolution.cochainDegree t)).hom (lamSystem.chain t))
@@ -114,30 +145,24 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
   const_face : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P)) (k : Fin (t.n + 1))
     (h0 : 0 < k.val) (hn : k.val < t.n) (a : R),
     ((const.face t k h0 hn).f 0).hom ((constIso (t.omit k h0 hn)) a) = (constIso t) a
-  /-- The top-stratum fundamental cycle `[E_{B(σ,p,q)}] ∈ C_0(E; B_{≥ s_top})` (a `VectorCycle`
-  representing the fundamental class `IsVectorFundamental` of the obstruction space). -/
-  topVectorCycle :
-    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
-    ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
-      (h : pullbackDiagram.toFlowCategoryDiagram.X.Supp t),
-      AugmentedFlow.VectorCycle R
-        (subAtlasB.atlas t (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)).atlas.lab
-        Finset.univ
   /-- The fundamental cycle `[E] ∈ C_0(E;B)⁺` ((4.2.3): the canonical generator of the homology
   of `C_•(E;I)`), as a cycle of degree `0`. -/
   fundamentalCycle : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
     (obstruction.obj t).X 0
   fundamentalCycle_closed : ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P),
     ((obstruction.obj t).d 0 1).hom (fundamentalCycle t) = 0
-  /-- Pinning `fundamentalCycle` on the support to the `s_top` vertex inclusion of `topVectorCycle`
-  in `AugmentedFlow.augObs`. -/
-  fundamentalCycle_eq :
+  /-- Pinning `fundamentalCycle` on the support to the `s_top` vertex inclusion, in
+  `AugmentedFlow.augObs`, of the fundamental cycle of the top closed stratum.  It is used through
+  `fundamentalCycle_eq`, stated with `topVectorCycle`. -/
+  fundamentalCycle_eq_cycleOn :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
     ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
       (h : pullbackDiagram.toFlowCategoryDiagram.X.Supp t),
       ((obsIso t).hom.f 0).hom (fundamentalCycle t) =
         ((HA.vertexIncl (Resolution.obsDiagB (augObsCoh t))
           (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h)).f 0).hom
-          (topVectorCycle t h).val
+          (augData.cycleOn t
+            (FModule.Strata.top pullbackDiagram.toFlowCategoryDiagram.X t h) Finset.univ).val
   /-- (vi) The map of `F`-modules `[[E]] : QC_•(E;B)⁺_R → R`. -/
   fundamentalMap : FModule.Hom replacement.Q const
   /-- (vi) `[[E]]` sends the fundamental class to `1`: on the support of `f*X`, every closed lift
@@ -159,6 +184,39 @@ structure ResolutionFundamentalData (E : EquivariantFlowCategoryDiagram Z P H)
         (((fundamentalMap.app (pullbackDiagram.gen.triple g t)).f 0).hom
           (((replacementAct g t).f 0).hom w)) =
       ((constIso t).symm) (((fundamentalMap.app t).f 0).hom w)
+
+/-- The top-stratum fundamental cycle `[E_{B(σ,p,q)}] ∈ C_0(E; B_{≥ s_top})`: the exterior product
+of the fixed cycles `[E_α]` over the corner indices of the top closed stratum. -/
+def ResolutionFundamentalData.topVectorCycle {Z : SemiBase.{0}} {P : Generators.{0, 0} Z}
+    {H : Type} [Group H] {E : EquivariantFlowCategoryDiagram Z P H}
+    {A : EquivariantCornerAtlas E} {ω : CornerAtlas.EquivariantCoherentOrientation E A} {n : ℕ}
+    {R : Type} [CommRing R] (ρ : ResolutionFundamentalData E A ω n R)
+    (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P))
+    (h : ρ.pullbackDiagram.toFlowCategoryDiagram.X.Supp t) :
+    letI : ∀ t, Finite (ρ.subAtlasB.index t) :=
+      Resolution.subAtlasBFinite ρ.B_finite ρ.subAtlasB_index
+    AugmentedFlow.VectorCycle R
+      (ρ.subAtlasB.atlas t
+        (FModule.Strata.top ρ.pullbackDiagram.toFlowCategoryDiagram.X t h)).atlas.lab
+      Finset.univ :=
+  letI : ∀ t, Finite (ρ.subAtlasB.index t) :=
+    Resolution.subAtlasBFinite ρ.B_finite ρ.subAtlasB_index
+  ρ.augData.cycleOn t (FModule.Strata.top ρ.pullbackDiagram.toFlowCategoryDiagram.X t h)
+    Finset.univ
+
+/-- On the support, `fundamentalCycle` is the `s_top` vertex inclusion, in `AugmentedFlow.augObs`,
+of `topVectorCycle`. -/
+theorem ResolutionFundamentalData.fundamentalCycle_eq {Z : SemiBase.{0}}
+    {P : Generators.{0, 0} Z} {H : Type} [Group H] {E : EquivariantFlowCategoryDiagram Z P H}
+    {A : EquivariantCornerAtlas E} {ω : CornerAtlas.EquivariantCoherentOrientation E A} {n : ℕ}
+    {R : Type} [CommRing R] (ρ : ResolutionFundamentalData E A ω n R)
+    (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P))
+    (h : ρ.pullbackDiagram.toFlowCategoryDiagram.X.Supp t) :
+    ((ρ.obsIso t).hom.f 0).hom (ρ.fundamentalCycle t) =
+      ((HA.vertexIncl (Resolution.obsDiagB (ρ.augObsCoh t))
+        (FModule.Strata.top ρ.pullbackDiagram.toFlowCategoryDiagram.X t h)).f 0).hom
+        (ρ.topVectorCycle t h).val :=
+  ρ.fundamentalCycle_eq_cycleOn t h
 
 /-- (v) The chain `λ̃_{σ,p,q} ∈ QC_•(E;B)⁺(σ,p,q)`, of cochain degree `cochainDegree = -vdim`. -/
 def ResolutionFundamentalData.lamTilde {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type}

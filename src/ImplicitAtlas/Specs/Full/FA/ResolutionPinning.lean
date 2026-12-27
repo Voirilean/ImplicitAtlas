@@ -14,8 +14,13 @@ identifications.
 The product and face maps of §7.3 have degree one on `augRel`; in the degrees of
 `FreeResolution.cochainDegree t = -t.vdim` they are maps of degree zero (`shiftedProd`,
 `shiftedFace`), with the Koszul sign of `AugmentedFlow.shiftTensor`.  The orientation signs
-(`ProductInput.sign`, `ProductInput.obsSign`, `AugmentationData.faceSign`) are part of the data.
-They can be chosen so that the `F`-module laws hold; see `notes/FIX_FA_EQ_RESOLUTION_DEGREE.tex`.
+(`ProductInput.sign`, `ProductInput.obsSign`, `AugmentationData.faceSign`,
+`AugmentationData.obsFaceSign`) are fixed values (`AugmentedFlow.Signs`), and the cycles of the
+added obstruction spaces are the exterior products of the fixed cycles of the base indices
+(`AugmentationData.cycleOn`); see `notes/FIX_FA_RESOLUTION_PINNING.tex`.
+
+The action of `H` on the augmented complexes is pinned (`IsPinnedAct`, `IsChartAct`) to the one
+induced by the action `EquivariantCornerAtlas.lift` / `chartAct` of `H` on the atlases.
 -/
 
 noncomputable section
@@ -279,6 +284,199 @@ def augRelEmbed {relF : HA.ComplexOf R} (relI : relF ≅ shiftCx (-t.vdim) (augR
       (((relTop coh s hs).f 0).hom))
 
 end Embedding
+
+/-! ### The action of `H` (Definition 7.5.3 (iv), Remark 7.5.4) -/
+
+section Action
+
+open ImplicitAtlas.Full.VA ImplicitAtlas.Full.FA.AugmentedFlow
+open scoped Classical
+
+variable {Y : SemiBase.{0}} {Q : Generators.{0, 0} Y} {H : Type} [Group H]
+  {F : EquivariantFlowCategoryDiagram Y Q H}
+
+/-- The action preserves the codimension of the strata. -/
+theorem codim_strataAct (Atl : EquivariantCornerAtlas F) (g : H) (t : FlowTriple Q)
+    (s : F.X.Strata t) : (F.strataAct g s).codim = s.codim := by
+  obtain ⟨hm, hl, -⟩ := Atl.strataAct_translate g t s
+  change (F.strataAct g s).1.codim = s.1.codim
+  unfold FlowFactors.codim
+  rw [hm, hl]
+  rfl
+
+theorem strataAct_strictMono (Atl : EquivariantCornerAtlas F) (g : H) (t : FlowTriple Q) :
+    StrictMono (F.strataAct g : F.X.Strata t → F.X.Strata (F.gen.triple g t)) := by
+  intro s s' h
+  refine lt_of_le_of_ne (F.strataAct_mono g h.le) fun e => ?_
+  have e' := congrArg (fun u : F.X.Strata (F.gen.triple g t) => u.codim) e
+  simp only [codim_strataAct Atl] at e'
+  have := FModule.Strata.codim_strictAnti h
+  omega
+
+/-- The action preserves the virtual dimension. -/
+theorem vdim_act (g : H) (t : FlowTriple Q) : (F.gen.triple g t).vdim = t.vdim := by
+  have h1 := F.gen.grade_act _ g t.p
+  have h2 := F.gen.grade_act _ g t.q
+  change Q.grade _ (F.gen.act _ g t.q) - Q.grade _ (F.gen.act _ g t.p) + (t.n : ℤ) - 1 =
+    Q.grade _ t.q - Q.grade _ t.p + (t.n : ℤ) - 1
+  rw [h1, h2]
+  ring
+
+variable (Atl : EquivariantCornerAtlas F)
+  {subB : CornerAtlas F.toFlowCategoryDiagram} [∀ t, Finite (subB.index t)]
+  (inc : ∀ (t : FlowTriple Q) (u : F.X.Strata t),
+    cornerIndex F.toFlowCategoryDiagram subB.index t u →
+      cornerIndex F.toFlowCategoryDiagram Atl.index t u)
+  (hc : ∀ (t : FlowTriple Q) (u : F.X.Strata t)
+    (I : Finset (cornerIndex F.toFlowCategoryDiagram subB.index t u)),
+    (subB.atlas t u).atlas.charts.space I ≃ₜ
+      (Atl.atlas t u).atlas.charts.space (I.image (inc t u)))
+  (data : AugmentationData subB R)
+
+/-- Maps of the closed stratum atlases of the subatlas from `t` to `g t`, one for each term
+`(s,u)`. -/
+abbrev ChartActFamily (g : H) (t : FlowTriple Q) : Type :=
+  ∀ (s u : F.X.Strata t) (h : s ≤ u),
+    AtlasMap (closedA data t h) (closedA data (F.gen.triple g t) (F.strataAct_mono g h))
+
+/-- `φ` is the action of `g`: it is `lift` on the index sets, the identity on the covering groups
+and on the obstruction spaces, and `chartAct` on the charts. -/
+structure IsChartAct (g : H) (t : FlowTriple Q) (φ : ChartActFamily data g t) : Prop where
+  idx : ∀ (s u : F.X.Strata t) (h : s ≤ u)
+      (a : cornerIndex F.toFlowCategoryDiagram subB.index t u),
+    inc (F.gen.triple g t) (F.strataAct g u) ((φ s u h).idx a) = Atl.lift g t u (inc t u a)
+  gam : ∀ (s u : F.X.Strata t) (h : s ≤ u) a (x : (closedA data t h).lab.Γ a),
+    HEq ((φ s u h).gam a x) x
+  obs : ∀ (s u : F.X.Strata t) (h : s ≤ u) a (v : (closedA data t h).lab.E a),
+    HEq ((φ s u h).obs a v) v
+  chart : ∀ (s u : F.X.Strata t) (h : s ≤ u)
+      (I : Finset (cornerIndex F.toFlowCategoryDiagram subB.index t u))
+      (K : Finset (cornerIndex F.toFlowCategoryDiagram subB.index (F.gen.triple g t)
+        (F.strataAct g u)))
+      (hK : ∀ a, a ∈ I ↔ (φ s u h).idx a ∈ K) (y : (closedA data t h).charts.space I),
+    HEq (hc (F.gen.triple g t) (F.strataAct g u) K ((φ s u h).chart I K hK y).val)
+      (Atl.chartAct g t u (I.image (inc t u)) (hc t u I y.val))
+
+variable {Atl inc hc data}
+
+/-- The pinned conditions determine the maps of atlases. -/
+theorem IsChartAct.unique (hinj : ∀ t u, Function.Injective (inc t u)) {g : H}
+    {t : FlowTriple Q} {φ φ' : ChartActFamily data g t} (hφ : IsChartAct Atl inc hc data g t φ)
+    (hφ' : IsChartAct Atl inc hc data g t φ') : φ = φ' := by
+  funext s u h
+  have h1 := hφ.idx s u h
+  have h2 := hφ'.idx s u h
+  have h3 := hφ.gam s u h
+  have h4 := hφ'.gam s u h
+  have h5 := hφ.obs s u h
+  have h6 := hφ'.obs s u h
+  have h7 := hφ.chart s u h
+  have h8 := hφ'.chart s u h
+  revert h1 h2 h3 h4 h5 h6 h7 h8
+  generalize φ s u h = a
+  generalize φ' s u h = b
+  intro h1 h2 h3 h4 h5 h6 h7 h8
+  obtain ⟨⟨idx, gam, obs, oa⟩, de, chart, c1, c2, c3, c4⟩ := a
+  obtain ⟨⟨idx', gam', obs', oa'⟩, de', chart', c1', c2', c3', c4'⟩ := b
+  have ei : idx = idx' := Equiv.ext fun a => hinj _ _ ((h1 a).trans (h2 a).symm)
+  subst ei
+  have eg : gam = gam' := funext fun a => MulEquiv.ext fun x =>
+    eq_of_heq ((h3 a x).trans (h4 a x).symm)
+  subst eg
+  have eo : obs = obs' := funext fun a => ContinuousLinearEquiv.ext <| funext fun v =>
+    eq_of_heq ((h5 a v).trans (h6 a v).symm)
+  subst eo
+  have ec : chart = chart' := by
+    funext I K hK
+    refine ContinuousMap.ext fun y => Subtype.ext ?_
+    exact (hc _ _ K).injective (eq_of_heq ((h7 I K hK y).trans (h8 I K hK y).symm))
+  subst ec
+  rfl
+
+variable (Atl data)
+
+/-- The map induced on the term `(s,u)` of (7.3.3). -/
+def relActApp {g : H} {t : FlowTriple Q} (φ : ChartActFamily data g t) (s u : F.X.Strata t)
+    (h : s ≤ u) :
+    relTerm data t h ⟶ relTerm data (F.gen.triple g t) (F.strataAct_mono g h) :=
+  shiftMap (virtualTransport (φ s u h) R (data.units t u)
+      (data.units (F.gen.triple g t) (F.strataAct g u))) (s.codim : ℤ) ≫
+    eqToHom (congrArg (fun k : ℕ => shiftCx (k : ℤ)
+        (relV data (F.gen.triple g t) (F.strataAct_mono g h)))
+      (codim_strataAct Atl g t s).symm)
+
+/-- The maps on terms commute with the structure maps of (7.3.3). -/
+def RelActNatural {g : H} {t : FlowTriple Q} (φ : ChartActFamily data g t) : Prop :=
+  ∀ (a b c e : F.X.Strata t) (h : a ≤ b) (i : c ≤ e) (l : a ≤ c) (r : e ≤ b),
+    relMap data t h i l r ≫ relActApp Atl data φ c e i =
+      relActApp Atl data φ a b h ≫ relMap data (F.gen.triple g t) (F.strataAct_mono g h)
+        (F.strataAct_mono g i) (F.strataAct_mono g l) (F.strataAct_mono g r)
+
+/-- The map `augRel t → augRel (g t)` induced by `φ`. -/
+def relActOf (coh : ∀ t, Coherent data t) {g : H} {t : FlowTriple Q}
+    (φ : ChartActFamily data g t) (nat : RelActNatural Atl data φ) :
+    augRel (coh t) ⟶ augRel (coh (F.gen.triple g t)) :=
+  HA.totalMap (F := relDiag (coh t))
+      (G := comapDiagram (F.strataAct g) (strataAct_strictMono Atl g t)
+        (relDiag (coh (F.gen.triple g t))))
+      { app := fun a b h => relActApp Atl data φ a b h
+        naturality := fun h i l r => nat _ _ _ _ h i l r } ≫
+    reindexTotal (F.strataAct g) (strataAct_strictMono Atl g t)
+      (relDiag (coh (F.gen.triple g t)))
+
+/-- The map induced on the term `u` of the obstruction diagrams of Definition 7.3.3. -/
+def obsActApp {g : H} {t : FlowTriple Q} (φ : ChartActFamily data g t) (u : F.X.Strata t) :
+    vectorMinus R (subB.atlas t u).atlas.lab Finset.univ ⟶
+      vectorMinus R (subB.atlas (F.gen.triple g t) (F.strataAct g u)).atlas.lab Finset.univ :=
+  vectorTransport ((φ u u le_rfl).toLabelIso.fin Finset.univ Finset.univ (fun _ => by simp)) R
+
+/-- The maps on terms commute with the structure maps of the obstruction diagrams. -/
+def ObsActNatural {g : H} {t : FlowTriple Q} (φ : ChartActFamily data g t) : Prop :=
+  ∀ (u' u : F.X.Strata t) (h : u' ≤ u),
+    obsMap data t h ≫ obsActApp data φ u' =
+      obsActApp data φ u ≫ obsMap data (F.gen.triple g t) (F.strataAct_mono g h)
+
+/-- The map `augObs t → augObs (g t)` induced by `φ`. -/
+def obsActOf (oc : ∀ t, ObsCoherent data t) {g : H}
+    {t : FlowTriple Q} (φ : ChartActFamily data g t) (nat : ObsActNatural data φ) :
+    augObs (oc t) ⟶ augObs (oc (F.gen.triple g t)) :=
+  HA.totalMap (F := obsDiag (oc t))
+      (G := comapDiagram (F.strataAct g) (strataAct_strictMono Atl g t)
+        (obsDiag (oc (F.gen.triple g t))))
+      { app := fun _ b _ => obsActApp data φ b
+        naturality := fun _ _ _ r => nat _ _ r } ≫
+    reindexTotal (F.strataAct g) (strataAct_strictMono Atl g t)
+      (obsDiag (oc (F.gen.triple g t)))
+
+variable (inc hc)
+
+/-- `f` is the action of `g` on `C_•vir(X rel ∂)⁺`, read through the identifications with the
+augmented complexes of §7.3. -/
+def IsPinnedAct (coh : ∀ t, Coherent data t) (g : H) (t : FlowTriple Q) {W W' : HA.ComplexOf R}
+    (e : W ≅ shiftCx (-t.vdim) (augRel (coh t)))
+    (e' : W' ≅ shiftCx (-(F.gen.triple g t).vdim) (augRel (coh (F.gen.triple g t))))
+    (f : W ⟶ W') : Prop :=
+  ∃ φ : ChartActFamily data g t, IsChartAct Atl inc hc data g t φ ∧
+    ∃ nat : RelActNatural Atl data φ,
+      f ≫ e'.hom = e.hom ≫ shiftMap (relActOf Atl data coh φ nat) (-t.vdim) ≫
+        eqToHom (congrArg (fun k : ℤ => shiftCx (-k) (augRel (coh (F.gen.triple g t))))
+          (vdim_act g t).symm)
+
+variable {Atl inc hc data}
+
+/-- The pinned action is unique. -/
+theorem IsPinnedAct.unique (hinj : ∀ t u, Function.Injective (inc t u))
+    {coh : ∀ t, Coherent data t} {g : H} {t : FlowTriple Q} {W W' : HA.ComplexOf R}
+    {e : W ≅ shiftCx (-t.vdim) (augRel (coh t))}
+    {e' : W' ≅ shiftCx (-(F.gen.triple g t).vdim) (augRel (coh (F.gen.triple g t)))}
+    {f f' : W ⟶ W'} (hf : IsPinnedAct Atl inc hc data coh g t e e' f)
+    (hf' : IsPinnedAct Atl inc hc data coh g t e e' f') : f = f' := by
+  obtain ⟨φ, hφ, nat, h⟩ := hf
+  obtain ⟨φ', hφ', nat', h'⟩ := hf'
+  obtain rfl := hφ.unique hinj hφ'
+  exact (cancel_mono e'.hom).1 (h.trans h'.symm)
+
+end Action
 
 end ImplicitAtlas.Full.FA.ResolutionPinning
 

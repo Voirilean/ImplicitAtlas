@@ -575,10 +575,9 @@ def aug : AugmentedFlow.AugmentationData subB R where
   units := by vac
   restrValid := by vac
   faceValid := by vac
-  restrCycle := by vac
-  faceCycle := by vac
-  faceSign := by vac
-  obsFaceSign := by vac
+  baseLabel _ a := (a.1 : Empty).elim
+  baseLabel_spec := by vac
+  seed _ a := (a.1 : Empty).elim
 
 variable (t : FlowTriple (Generators.pullback f₁.toHom P))
 
@@ -651,9 +650,8 @@ def prodInput {T A B : FlowTriple (Generators.pullback f₁.toHom P)} (d : ProdD
   ident := by vac
   ident_idx := by vac
   ident_chart := by vac
-  cycle := by vac
-  sign := by vac
-  obsSign := by vac
+  ident_gam := by vac
+  ident_obs := by vac
 
 def prodD {T A B : FlowTriple (Generators.pullback f₁.toHom P)} (d : ProdDatum T A B) :
     ResolutionPinning.ProdData (aug R) (augCoherent R) (augObsCoherent R) (augPushCoherent R) d where
@@ -676,7 +674,12 @@ def chainData : ResolutionChainData E₀ A₀ Om₀ 1 R where
   subAtlasB_index _ := Equiv.refl _
   subAtlasB_chartHomeo t s := (noStratum isEmpty_fW s).elim
   subAtlasB_isRestriction t s := (noStratum isEmpty_fW s).elim
+  subAtlasB_chartLevel t s := (noStratum isEmpty_fW s).elim
+  subAtlasB_orientData t s := (noStratum isEmpty_fW s).elim
   augData := aug R
+  augData_ident_restr t s := (noStratum isEmpty_fW s).elim
+  augData_ident_face _ s := (noStratum isEmpty_fW s).elim
+  augData_ident_prod _ s := (noStratum isEmpty_fW s).elim
   augCoh := augCoherent R
   augObsCoh := augObsCoherent R
   augPushCoh := augPushCoherent R
@@ -685,6 +688,8 @@ def chainData : ResolutionChainData E₀ A₀ Om₀ 1 R where
   obsLabel_act _ α := Empty.elim α.2.1
   cycle α := Empty.elim α.2.1
   cycle_invariant _ α := Empty.elim α.2.1
+  augData_baseLabel _ a := (a.1 : Empty).elim
+  augData_seed _ a := (a.1 : Empty).elim
   relFModule := relF R
   relIso t := (show IsZero ((relF R).obj t) from hzrel R t).iso (hzrel R t)
   relSupp t ht := (zero_not_supp (relF R) (hzrel R) t ht).elim
@@ -692,6 +697,9 @@ def chainData : ResolutionChainData E₀ A₀ Om₀ 1 R where
   relAct _ _ := 0
   relAct_one t := heq_of_eq ((hzrel R t).eq_of_src _ _)
   relAct_mul g h t := heq_of_eq ((hzrel R t).eq_of_src _ _)
+  relAct_pinned g t :=
+    ⟨fun s => (noStratum isEmpty_fW s).elim, ⟨by vac, by vac, by vac, by vac⟩, by
+      unfold ResolutionPinning.RelActNatural; vac, (hzrel R _).eq_of_tgt _ _⟩
   chain_invariant g t := heq_of_isZero (hzrel R _)
     (show FreeResolution.cochainDegree t =
       FreeResolution.cochainDegree ((emptyE isEmpty_fW).gen.triple g t) from rfl) _ _
@@ -761,6 +769,13 @@ def fundamentalData : ResolutionFundamentalData E₀ A₀ Om₀ 1 R where
   replacementAct _ _ := 0
   replacementAct_one t := heq_of_eq ((hzobs R t).eq_of_src _ _)
   replacementAct_mul g h t := heq_of_eq ((hzobs R t).eq_of_src _ _)
+  replacementAct_face _ T _ _ _ _ :=
+    (show IsZero ((obsF R).obj _) from hzobs R _).eq_of_tgt _ _
+  replacementAct_prod _ T _ _ _ _ _ _ :=
+    (show IsZero ((obsF R).obj _) from hzobs R _).eq_of_tgt _ _
+  replacementAct_π g t :=
+    ⟨fun s => (noStratum isEmpty_fW s).elim, ⟨by vac, by vac, by vac, by vac⟩, by
+      unfold ResolutionPinning.ObsActNatural; vac, (hzobs R _).eq_of_tgt _ _⟩
   lamTilde_invariant g t := heq_of_isZero (hzobs R _)
     (show FreeResolution.cochainDegree t =
       FreeResolution.cochainDegree ((emptyE isEmpty_fW).gen.triple g t) from rfl) _ _
@@ -769,10 +784,9 @@ def fundamentalData : ResolutionFundamentalData E₀ A₀ Om₀ 1 R where
   const_vanish _ i hi := constModule_vanish i hi
   const_prod _ _ _ _ _ a b := constModule_prod a b
   const_face _ _ _ _ _ := rfl
-  topVectorCycle t h := (not_supp isEmpty_fW t h).elim
   fundamentalCycle _ := 0
   fundamentalCycle_closed _ := map_zero _
-  fundamentalCycle_eq t h := (not_supp isEmpty_fW t h).elim
+  fundamentalCycle_eq_cycleOn t h := (not_supp isEmpty_fW t h).elim
   fundamentalMap :=
     { app := fun _ => 0
       comm_prod := fun t k q hl hr =>

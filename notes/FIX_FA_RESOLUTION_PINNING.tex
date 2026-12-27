@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\newcommand{\vdim}{\operatorname{vdim}}
+\newcommand{\codim}{\operatorname{codim}}
+\begin{document}
+\section*{Pinning the resolution data of Pardon Def.~7.5.3
+(FIX\_FA\_RESOLUTION\_PINNING)}
+
+\subsection*{What was wrong}
+In \texttt{ResolutionChainData} and \texttt{ResolutionFundamentalData} the
+following were free data: the cycles of the obstruction spaces added along
+restrictions, faces and products; the orientation signs of the face and product
+maps; the obstruction and group parts of the product identification; the stratum
+levels, orientation data and identifications of the subatlas $B$; and the action
+of $H$ (\texttt{relAct}, \texttt{replacementAct}), which only had to be a
+functorial family of maps fixing $\lambda$. So the data did not determine the
+objects of Def.~7.5.3, and statements about an arbitrary datum (associativity,
+descent along $H$) could fail.
+
+\subsection*{Fixed cycles}
+\texttt{AugmentationData} now carries one fundamental cycle $[E_a]$ for every
+base index $a$ (\texttt{seed}, over the label \texttt{baseLabel}).  Every other
+cycle is the exterior product of these (\texttt{cycleOn}, built from
+\texttt{CycleProduct.cycleProd}); \texttt{restrCycle}, \texttt{faceCycle},
+\texttt{ProductInput.cycle} and \texttt{topVectorCycle} are now definitions.
+
+\subsection*{Signs}
+They are the fixed values of \texttt{AugmentedFlow.Signs}:
+\[
+  \texttt{faceSign}=\texttt{obsFaceSign}=\texttt{obsSign}=1,\qquad
+  \texttt{sign}\bigl((s,u),(s',u')\bigr)=(-1)^{\vdim X\cdot\codim s'},
+\]
+where $X$ is the first factor.  For one shuffle write $V$ for the virtual
+dimension, $i$ for the degree in the augmented complex, $r$ for the length of the
+flag and $c$ for the codimension of its first stratum, with primes on the second
+factor.  Apart from $(-1)^{\operatorname{inv}\pi}$ the pinned product has the
+sign $(-1)^{S}$ with
+\[
+  S = V i' + i r' + c(i'+r'-c') + V c' .
+\]
+Lean proves (\texttt{prodTermSign\_*}):
+\begin{itemize}
+\item associativity: both bracketings have exponents of the same parity;
+\item both face--product laws (a face raises $V,i,c$ by one);
+\item compatibility with $s_*$: since
+  $s_*(x\cdot y)=(-1)^{d|y|}s_*x\cdot s_*y$ with $d=V-c$, the product of the
+  obstruction diagrams has sign $1$ exactly for the sign $S$;
+\item compatibility with the pushforwards between closed strata.
+\end{itemize}
+On the top vertex ($c=0$, $i=0$, $r=0$) all signs are $1$, in agreement with the
+orientation laws (7.2.4)--(7.2.5) used by the chain system.
+
+\subsection*{The subatlas $B$ and the products}
+\texttt{subAtlasB\_chartLevel}, \texttt{subAtlasB\_orientData} and
+\texttt{augData\_ident\_restr/face/prod} say that the data of $B$ are those of
+$f^*A$.  \texttt{augData\_baseLabel} and \texttt{augData\_seed} identify the
+seeds with the cycles $[E_\alpha]$.  In \texttt{ProductInput} the chart maps of
+the identification use the chart homeomorphisms of the exterior product, and
+\texttt{ident\_gam}, \texttt{ident\_obs} say that it is the identity on covering
+groups and obstruction spaces.
+
+The stratum compatibility of the orientation data (\texttt{normalCompat}) is not
+compared.  It enters none of \texttt{augRel}, \texttt{ConePinned}, $s_*$, and the
+laws of \texttt{CornerIdentification} do not involve it, so the data for
+different triples are not related by it and it may be taken to be the restriction
+of that of $f^*A$.
+
+\subsection*{The action of $H$}
+\texttt{IsChartAct} requires maps of the closed stratum atlases which are
+\texttt{lift} on index sets, the identity on covering groups and obstruction
+spaces, and \texttt{chartAct} on charts.  \texttt{relAct\_pinned} requires
+\texttt{relAct} to be the map of augmented complexes induced by them, and
+\texttt{replacementAct\_}$\pi$ requires $\pi$ to intertwine
+\texttt{replacementAct} with the induced map of $C_\bullet(E;B)^+$.
+\texttt{replacementAct\_face/prod} require the action on the cofibrant
+replacement to commute with faces and products.
+
+\begin{itemize}
+\item Uniqueness (\texttt{relAct\_pinned\_unique}): $B\to f^*A$ is injective on
+  index sets, so the index maps are determined; group and obstruction maps are
+  identities; the chart maps are determined because the chart maps of $B\to f^*A$
+  are homeomorphisms.  Hence \texttt{relAct} is unique.
+\item The naturality of these maps needs the fixed cycles to be $H$-invariant.
+  This follows from the existing fields \texttt{cycle\_invariant},
+  \texttt{obsLabel\_act}, \texttt{B\_invariant} (\texttt{augData\_seed\_act}).
+\end{itemize}
+
+\subsection*{What the regression does and does not show}
+\texttt{FundamentalToOneRegression} still constructs \texttt{ResolutionData}
+over the edge of the point, but with all flow spaces empty.  Every new field
+holds vacuously there.  So it only shows that the structures are not broken; it
+does not show that the pinned signs can be satisfied when the flow spaces are
+nonempty.  For that there are only the parity identities
+\texttt{prodTermSign\_*} and a hand check of the exponents on one triple
+product; satisfiability has to be proved in the body of the resolution
+statement (Prop.~7.5.5: the seeds, chosen orbitwise; the subatlas data by
+restriction; the compatibility of the cofibrant replacement with the action).
+It is not claimed here.
+\end{document}

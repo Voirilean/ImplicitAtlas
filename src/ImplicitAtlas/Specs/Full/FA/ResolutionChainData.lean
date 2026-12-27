@@ -24,6 +24,14 @@ Compared to the earlier `ℤ`-only, unpinned version:
    Definition 7.5.3 (iv).
 4. `coneIso` is pinned (`coneIso_pinned`) to the local description (4.3.1) of the orientation
    identification of the top closed stratum atlas.
+5. The data of `B` are those of `f*A`: stratum levels, orientation data and identifications
+   (`subAtlasB_chartLevel`, `subAtlasB_orientData`, `augData_ident_*`), and the fixed cycles of
+   `augData` are the `[E_α]` of `cycle` (`augData_baseLabel`, `augData_seed`).  The stratum
+   compatibility of the orientation data (`normalCompat`) is not compared: it enters none of the
+   structures built from `B` and the compatibility laws of `CornerIdentification` do not involve
+   it, so that it can be taken to be the restriction of the one of `f*A`.
+6. The action of `H` is pinned (`relAct_pinned`) to the one induced by the action on the atlases;
+   it determines `relAct` (`relAct_pinned_unique`).
 -/
 
 noncomputable section
@@ -64,6 +72,13 @@ def subAtlasBFinite {Y : SemiBase.{0}} {Q : Generators.{0, 0} Y}
   fun t =>
     letI : Finite ↥(B t) := (hfin t).to_subtype
     Finite.of_equiv _ (e t).symm
+
+/-- The inclusion of the corner index sets of a subatlas `B ⊆ A`. -/
+abbrev incIdx {Y : SemiBase.{0}} {Q : Generators.{0, 0} Y} {D : FlowCategoryDiagram Y Q}
+    {sub full : CornerAtlas D} {B : ∀ t : FlowTriple Q, Set (full.index t)}
+    (e : ∀ t, sub.index t ≃ ↥(B t)) (t : FlowTriple Q) (u : D.X.Strata t)
+    (a : cornerIndex D sub.index t u) : cornerIndex D full.index t u :=
+  ⟨a.1, (e a.1.1.triple a.2).val⟩
 
 section AugHelpers
 
@@ -195,6 +210,17 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
         (⟨a.1, (subAtlasB_index a.1.1.triple a.2).val⟩ :
           cornerIndex pullbackDiagram.toFlowCategoryDiagram pullbackAtlas.index t s))
       (fun x y => x = y) (subAtlasB_chartHomeo t s)
+  /-- The identification of charts preserves the stratum levels. -/
+  subAtlasB_chartLevel : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata t)
+    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index t s))
+    (y : (subAtlasB.atlas t s).atlas.charts.space I),
+    ((subAtlasB.atlas t s).chartLevel I y).1 =
+      ((pullbackAtlas.atlas t s).chartLevel _ (subAtlasB_chartHomeo t s I y)).1
+  /-- `subAtlasB` carries the orientation data of `pullbackAtlas`. -/
+  subAtlasB_orientData : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata t),
+    HEq (subAtlasB.atlas t s).orientData (pullbackAtlas.atlas t s).orientData
   /-- §7.3 augmentation data for the finite subatlas `subAtlasB` over `R`. -/
   augData :
     Resolution.AugData (subB := subAtlasB) (R := R) (Resolution.subAtlasBFinite B_finite subAtlasB_index)
@@ -207,6 +233,42 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
   /-- §7.3 naturality of `s_*` for `augData`. -/
   augPushCoh :
     ∀ t : FlowTriple (Generators.pullback toSemiMap.toHom P), Resolution.AugPushCoh augData t
+  /-- The identifications (i) of `augData` are those of `f*A`. -/
+  augData_ident_restr :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (s s' : pullbackDiagram.toFlowCategoryDiagram.X.Strata t) (h : s ≤ s')
+    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index t s'))
+    (y : (subAtlasB.atlas t s').atlas.charts.space I)
+    (hy : (subAtlasB.atlas t s').chartLevel I y ≤ ⟨s, h⟩)
+    (hy' : (pullbackAtlas.atlas t s').chartLevel _ (subAtlasB_chartHomeo t s' I y) ≤ ⟨s, h⟩),
+    HEq (subAtlasB_chartHomeo t s _ (augData.ident.restr t s s' h I ⟨y, hy⟩))
+      (pullbackAtlas.identification.restr t s s' h _ ⟨subAtlasB_chartHomeo t s' I y, hy'⟩)
+  /-- The identifications (ii) of `augData` are those of `f*A`. -/
+  augData_ident_face :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ∀ {T U : FlowTriple (Generators.pullback toSemiMap.toHom P)}
+    (d : FaceDatum T U) (s : pullbackDiagram.toFlowCategoryDiagram.X.Strata U)
+    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index U s))
+    (y : (subAtlasB.atlas U s).atlas.charts.space I),
+    HEq (subAtlasB_chartHomeo T (faceStratum pullbackDiagram.toFlowCategoryDiagram.X d s) _
+        (augData.ident.face d s I y))
+      (pullbackAtlas.identification.face d s _ (subAtlasB_chartHomeo U s I y))
+  /-- The identifications (iii) of `augData` are those of `f*A`. -/
+  augData_ident_prod :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ∀ {T U V : FlowTriple (Generators.pullback toSemiMap.toHom P)}
+    (d : ProdDatum T U V) (sU : pullbackDiagram.toFlowCategoryDiagram.X.Strata U)
+    (sV : pullbackDiagram.toFlowCategoryDiagram.X.Strata V)
+    (I : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index U sU))
+    (J : Finset (cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlasB.index V sV))
+    (y : (subAtlasB.atlas U sU).atlas.charts.space I ×
+      (subAtlasB.atlas V sV).atlas.charts.space J),
+    HEq (subAtlasB_chartHomeo T
+        (prodStratum pullbackDiagram.toFlowCategoryDiagram.X d sU sV) _
+        (augData.ident.prod d sU sV I J y))
+      (pullbackAtlas.identification.prod d sU sV _ _
+        (subAtlasB_chartHomeo U sU I y.1, subAtlasB_chartHomeo V sV J y.2))
   /-- The covering group, obstruction space and representation `(Γ_α, E_α, ρ_α)` of `α ∈ B̄`. -/
   obsLabel : (Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t)) → IndexLabel
   /-- At every corner at which `α` occurs, the atlas `f*A` carries the label of `α`. -/
@@ -226,6 +288,19 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
   cycle_invariant : ∀ (g : H)
     (α : Σ t : FlowTriple (Generators.pullback toSemiMap.toHom P), ↥(B t)),
     HEq (cycle (Resolution.actB pullbackAtlas B B_invariant g α)).val (cycle α).val
+  /-- The labels of the base indices of `augData` are those of `B`. -/
+  augData_baseLabel :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (a : subAtlasB.index t),
+    augData.baseLabel t a = obsLabel ⟨t, subAtlasB_index t a⟩
+  /-- The fixed cycles of `augData` are the `[E_α]`; all other cycles used in §7.3 are exterior
+  products of these. -/
+  augData_seed :
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
+    (a : subAtlasB.index t),
+    HEq (augData.seed t a).val (cycle ⟨t, subAtlasB_index t a⟩).val
   /-- (iv) `C_•vir(f*X rel ∂;B)⁺`, as an F-module of complexes of `R`-modules. -/
   relFModule : FModule (SuperComplex R) (Generators.pullback toSemiMap.toHom P)
   /-- Pinning `relFModule.obj t` to §7.3 `AugmentedFlow.augRel` (shifted to match `cochainDegree`). -/
@@ -244,6 +319,15 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
   /-- The action is compatible with multiplication in `H`. -/
   relAct_mul : ∀ (g h : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     HEq (relAct (g * h) t) (relAct h t ≫ relAct g (pullbackDiagram.gen.triple h t))
+  /-- The action is the one induced by the action of `H` on the atlases of `B`: `lift` on the
+  index sets, the identity on covering groups and obstruction spaces, `chartAct` on the charts.
+  (The naturality required by `IsPinnedAct` uses the `H`-invariance of the fixed cycles, which
+  follows from `cycle_invariant` by `augData_seed_act`.) -/
+  relAct_pinned : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
+    letI : ∀ t, Finite (subAtlasB.index t) := Resolution.subAtlasBFinite B_finite subAtlasB_index
+    ResolutionPinning.IsPinnedAct pullbackAtlas (Resolution.incIdx subAtlasB_index)
+      subAtlasB_chartHomeo augData augCoh g t (relIso t)
+      (relIso (pullbackDiagram.gen.triple g t)) (relAct g t)
   /-- (iv) the system of chains `λ` is `H`-invariant. -/
   chain_invariant : ∀ (g : H) (t : FlowTriple (Generators.pullback toSemiMap.toHom P)),
     HEq (((relAct g t).f (FreeResolution.cochainDegree t)).hom (chainSystem.chain t))
@@ -338,5 +422,55 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
         ((FModule.Strata.codim_eq_zero_iff _ t h _).mpr rfl) (relIso t)
         (FreeResolution.cochainDegree t) rfl)
       (coneIso t h).hom.hom
+
+namespace ResolutionChainData
+
+variable {E : EquivariantFlowCategoryDiagram Z P H} {A : EquivariantCornerAtlas E}
+  {ω : CornerAtlas.EquivariantCoherentOrientation E A} {n : ℕ} {R : Type} [CommRing R]
+  (ρ : ResolutionChainData E A ω n R)
+
+/-- The fixed cycles of the augmentation data are `H`-invariant. -/
+theorem augData_seed_act (g : H) (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P))
+    (a : ρ.subAtlasB.index t) :
+    letI : ∀ t, Finite (ρ.subAtlasB.index t) :=
+      Resolution.subAtlasBFinite ρ.B_finite ρ.subAtlasB_index
+    ∃ a' : ρ.subAtlasB.index (ρ.pullbackDiagram.gen.triple g t),
+      (ρ.subAtlasB_index _ a').val = ρ.pullbackAtlas.barAct g t (ρ.subAtlasB_index t a).val ∧
+      ρ.augData.baseLabel _ a' = ρ.augData.baseLabel t a ∧
+      HEq (ρ.augData.seed _ a').val (ρ.augData.seed t a).val := by
+  letI : ∀ t, Finite (ρ.subAtlasB.index t) :=
+    Resolution.subAtlasBFinite ρ.B_finite ρ.subAtlasB_index
+  have hmem : ρ.pullbackAtlas.barAct g t (ρ.subAtlasB_index t a).val ∈
+      ρ.B (ρ.pullbackDiagram.gen.triple g t) := by
+    rw [← ρ.B_invariant g t]
+    exact Set.mem_image_of_mem _ (ρ.subAtlasB_index t a).2
+  have key : (⟨ρ.pullbackDiagram.gen.triple g t,
+        ρ.subAtlasB_index _ ((ρ.subAtlasB_index _).symm ⟨_, hmem⟩)⟩ :
+        Σ t, ↥(ρ.B t)) =
+      Resolution.actB ρ.pullbackAtlas ρ.B ρ.B_invariant g ⟨t, ρ.subAtlasB_index t a⟩ := by
+    rw [Equiv.apply_symm_apply]
+    rfl
+  refine ⟨(ρ.subAtlasB_index _).symm ⟨_, hmem⟩, by rw [Equiv.apply_symm_apply], ?_, ?_⟩
+  · rw [ρ.augData_baseLabel, ρ.augData_baseLabel, key, ρ.obsLabel_act]
+  · refine (ρ.augData_seed _ _).trans (HEq.trans ?_ (ρ.augData_seed t a).symm)
+    rw [key]
+    exact ρ.cycle_invariant g ⟨t, ρ.subAtlasB_index t a⟩
+
+/-- `relAct_pinned` determines `relAct`. -/
+theorem relAct_pinned_unique (g : H) (t : FlowTriple (Generators.pullback ρ.toSemiMap.toHom P))
+    (f : ρ.relFModule.obj t ⟶ ρ.relFModule.obj (ρ.pullbackDiagram.gen.triple g t))
+    (hf : letI : ∀ t, Finite (ρ.subAtlasB.index t) :=
+        Resolution.subAtlasBFinite ρ.B_finite ρ.subAtlasB_index
+      ResolutionPinning.IsPinnedAct ρ.pullbackAtlas (Resolution.incIdx ρ.subAtlasB_index)
+        ρ.subAtlasB_chartHomeo ρ.augData ρ.augCoh g t (ρ.relIso t)
+        (ρ.relIso (ρ.pullbackDiagram.gen.triple g t)) f) :
+    f = ρ.relAct g t := by
+  letI : ∀ t, Finite (ρ.subAtlasB.index t) :=
+    Resolution.subAtlasBFinite ρ.B_finite ρ.subAtlasB_index
+  exact ResolutionPinning.IsPinnedAct.unique
+    (fun t u => (ρ.subAtlasB_isRestriction t u).1) hf (ρ.relAct_pinned g t)
+
+end ResolutionChainData
+
 end ImplicitAtlas.Full.FA
 end
