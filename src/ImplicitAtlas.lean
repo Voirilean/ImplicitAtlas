@@ -594,6 +594,12 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Coordinates
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Energy
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Limits
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Rigid.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Chains
+import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Forms
+import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Mesh
+import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Source
+import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Target
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Local
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Surface

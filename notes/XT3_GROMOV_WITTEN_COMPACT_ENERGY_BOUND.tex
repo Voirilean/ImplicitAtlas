@@ -1,0 +1,51 @@
+\section{Uniform energy bound for stable maps in a fixed homology class}
+Let \((X,\omega)\) be a closed symplectic manifold, \(J\) a tame almost complex structure and
+\(\beta\in H_2(X;\mathbb Q)\). The theorem (\texttt{Basic.proved}) says that there is \(C\)
+with \(E(u)\le C\) for every stable map \(u\) representing \(\beta\), for all genera and numbers
+of marked points. The proof is the identity ``energy \(=\) pairing of \([\omega]\) with
+\(\beta\)'', proved by hand: no de Rham theorem and no integration of forms on manifolds is used.
+
+\subsection{Forms on open sets of a vector space}
+\texttt{Forms.lean}: the radial homotopy gives a primitive of a closed \(2\)-form on a convex
+open set (\texttt{prim}, \texttt{prim\_d}); a closed \(1\)-form there has a potential. For a
+\(C^1\) one-form \(\beta\) on the plane with \(d\beta=g\,dx\wedge dy\), the integral of \(\beta\)
+over the boundary of a triangle equals the integral of \(g\) over it (\texttt{loop\_eq\_integral}).
+
+\subsection{Chains}
+\texttt{Chains.lean} converts integral singular chains to rational ones and uses the
+barycentric subdivision of the \texttt{virtual-fundamental-class} project. After enough
+subdivisions every simplex of a given chain lies in a member of a given open cover
+(\texttt{eventually\_small}). Hence a real function on singular \(2\)-simplices which vanishes
+on the boundary of every small \(3\)-simplex has a stable value on the subdivisions of a cycle,
+depending only on its homology class (\texttt{eventually\_const}, \texttt{eventually\_boundary}).
+
+\subsection{The target side}
+Choose finitely many charts of \(X\) with uniform constants (\texttt{Mesh.exists\_good}), a
+primitive of \(\omega\) in each, and join nearby points by chart segments. The potential comparing
+two primitives (\texttt{Target.transfer}) shows that the value \texttt{valX} of a small singular
+triangle, the sum of three edge integrals, is a cocycle (\texttt{valX\_cocycle}). Therefore
+\(\beta=[w]\) determines a real number \(C\) (\texttt{exists\_class\_value}). It depends only on
+\(\omega\), the auxiliary choices and \(\beta\).
+
+\subsection{The surface side}
+Let \(f\) be the holomorphic map on the normalisation \(S\). The fundamental class of \(S\) is
+represented by a cycle \(z\) with \(f_*z=w+\partial\tau\), and near every point \(x\) one has
+\(z=\sigma_x+\partial\tau_x+\alpha_x\), where \(\sigma_x\) is a positively oriented chart triangle
+and \(\alpha_x\) avoids \(x\). Take a finite partition of unity \(\rho_j\) subordinate to chart
+domains and, in chart \(j\), a one-form \(\beta_j\) with \(d\beta_j=g_j\,dx\wedge dy\), where
+\(g_j\) is \(\rho_j\) times the energy density. Comparing \(f^*\) of the target primitives with
+the \(\beta_j\) gives, for every small triangle \(\sigma\),
+\[
+  \mathrm{valX}(f\circ\sigma)=\sum_j\Phi_j(\sigma)+\partial\Lambda(\sigma).
+\]
+On a fine subdivision of \(z\) the value of \(\Phi_j\) is \(\int g_j\): only the chart triangle
+around a point of \(\operatorname{supp}\rho_j\) contributes, and Green's formula evaluates it,
+using that for a holomorphic map \(f^*\omega\) is the energy density times the area form
+(\texttt{Source.energy\_form}, from tameness and the Cauchy--Riemann equation). Hence
+\(C=\sum_j\int g_j\) (\texttt{Basic.value\_eq}).
+
+\subsection{Conclusion}
+\texttt{surfaceEnergy} is a supremum over finite disjoint families of measurable pieces of
+charts. Inserting \(\sum_j\rho_j=1\) and changing variables bounds each such sum by
+\(\sum_j\int g_j=C\) (\texttt{Basic.energy\_le}). The bound is therefore \(C\) for every stable
+map representing \(\beta\).
