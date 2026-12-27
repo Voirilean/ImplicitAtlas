@@ -1,0 +1,24 @@
+\section*{XT3\_FA2\_FLOER\_DERIV\_OPER\_CLOSED: closedness of the Floer weak equation}
+
+Pardon, arXiv:1309.2370v6, (C.13.4): the linearized operator
+$D\colon W^{k,2,\delta}\to W^{k-1,2,\delta}$. This card proves that the graph of the weak
+equation is closed: if $\xi_n\to\xi$ in the source norm, $\eta_n\to\eta$ in the target norm and
+$D\xi_n=\eta_n$ weakly, then $D\xi=\eta$ weakly.
+
+\paragraph{Lean.} \texttt{Closed.weakEquation\_of\_tendsto}.
+
+\paragraph{Proof.} Pass to a subsequence with errors at most $2^{-j}$ in both norms.
+\begin{itemize}
+\item The seminorm property of the norm along the cylinder (\texttt{alongSeminorm}) gives
+$\xi_{n_j}\to\xi$ and both components of $\eta_{n_j}\to\eta$ almost everywhere.
+\item Fix a patch. By \texttt{patchBound} the chart $W^{k,2}$ norm of $\xi_{n_j}-\xi$ on the patch
+is bounded by a constant times its norm along the cylinder. Since the chart norm agrees with the
+$L^2$ norms of any weak jet (\texttt{weakJetNormAgreement\_ae}), the first weak derivatives of the
+differences tend to $0$ almost everywhere.
+\item For any first jet $(U,V')$ of $\xi$, the pairs $(U,V'+\nabla(\xi_{n_j}-\xi))$ are first jets
+of $\xi_{n_j}$, so the pointwise formula holds for them. The principal part
+(\texttt{floerPrincipalValue}) is continuous in the value and in the derivative, hence the formula
+passes to the limit almost everywhere.
+\end{itemize}
+Existence of a first jet of $\xi$ follows from $\xi\in W^{k,2}_{\rm loc}$ and $k\ge 6$; the
+$U$ columns do not depend on $\xi$ and are taken from the jet of $\xi_0$.
