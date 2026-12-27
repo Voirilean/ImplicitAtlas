@@ -790,6 +790,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Homotopy
 import ImplicitAtlas.Impl.Full.XP.Completion.PairVanish.Supported
 import ImplicitAtlas.Impl.Full.XP.Completion.PureComparison.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.CanonicalOrientation.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.CanonicalOrientation.Chart.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.CanonicalOrientation.Chart.Frame
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.CanonicalOrientation.Chart.Homology

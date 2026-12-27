@@ -1138,6 +1138,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_PURE_COMPARISON_PURITY_LOCAL"] },
     { module := voirileanMkName ["Targets", "XT3_PURE_COMPARISON_PURITY_MV"] },
     { module := voirileanMkName ["Targets", "XT3_PURE_COMPARISON_SHEAF"] },
+    { module := voirileanMkName ["Targets", "XT3_STEENROD_CANONICAL_ORIENTATION"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_CANONICAL_ORIENTATION_CHART"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_CANONICAL_ORIENTATION_GLUE"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_COEFFICIENT"] },
