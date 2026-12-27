@@ -1133,6 +1133,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_COEFF_COUNT_AUG"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_COEFF_COUNT_POINTS"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_COEFF_REDUCE"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_COFIB_EQ_ORDER"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_CYCLE_PRODUCT"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_DESCENT"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_PULLBACK_TATLAS"] },

@@ -1,0 +1,27 @@
+\section*{XT3\_FLOER\_COFIB\_EQ\_ORDER: the factor order $\prec_W$ is well founded}
+
+Reference: Pardon, \emph{Implicit atlases and integral virtual fundamental classes}
+(arXiv:1309.2370v6), \S7.1 (Definitions 7.1.3, 7.1.6, 7.1.7) and Definition 7.4.5.
+Code: \texttt{Impl/Full/FA/CofibrantExists/Order.lean}
+(\texttt{replacementOrder}, \texttt{wellFounded\_factorPrec}).
+
+\paragraph{Statement.} For an $F$-module $W$ with every $S_W(\sigma,p,q)$ finite, $\prec_W$ is well
+founded, and every factor of a non-top element of $S_W(\sigma,p,q)$ is a $\prec_W$-predecessor of
+$(\sigma,p,q)$.
+
+\paragraph{Predecessors precede.} A factor different from $(\sigma,p,q)$ strictly precedes it in the
+order of Definition 7.1.3: for at least two factors this is the statement of p.~53; a single factor
+is either a proper face, or the choice has codimension $0$, hence is $s_{\mathrm{top}}$
+(\texttt{precedes\_of\_factorPrec}). The same computation shows that the factors of a non-top
+element differ from $(\sigma,p,q)$ (\texttt{factor\_ne\_of\_boundary}).
+
+\paragraph{Well-foundedness.} The order of Definition 7.1.3 alone is not well founded, since actions
+are real numbers. Induct on $\dim\sigma$; predecessors of smaller dimension are handled by the
+induction hypothesis. Let $E(t)$ be the set of predecessors of $t$ of the same dimension; it is
+finite because $S_W(t)$ is finite. If $s\in E(t)$ and $x\in E(s)$ then $x\in E(t)$: a factor $s$ of
+the same dimension occupies the whole simplex, so the factors before and after it are stationary at
+the first and last vertex. Their composites $(\sigma(0),p,p')$ and $(\sigma(n),q',q)$ lie in the
+support by closure under (7.1.1) (\texttt{supp\_prefix}, \texttt{supp\_suffix}), and the products of
+their top elements with the given element of $S_W(s)$ give an element of $S_W(t)$ with $x$ as a
+factor (\texttt{factor\_prepend}, \texttt{factor\_append}, \texttt{factor\_trans}). Since
+$s\in E(t)\setminus E(s)$, the cardinality of $E$ strictly decreases along $\prec_W$.
