@@ -1,0 +1,16 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_LOCAL\_REMOVABLE}
+可去奇点（McDuff--Salamon 定理 4.1.2），前提为内部估计与环面能量衰减。证明分两步。
+
+\textbf{第一步（本卡，\texttt{Removable/Extension.lean}）。}由能量有限，取 $\rho$ 使穿孔盘
+$B_\rho\setminus 0$ 的能量小于均值不等式与衰减引理的两个阈值。对 $0<|z|=s<\rho/4$，球
+$B(z,s/2)$ 落在环域 $\{s/2<|w|<2s\}$ 中；把衰减引理用在环域 $\{s^2/\rho<|w|<\rho\}$、
+$T=\log(\rho/2s)$ 上得 $E(B(z,s/2))\le C_2(2s/\rho)^{\mu}\delta$，再用均值不等式得
+$e(u)(z)\le K|z|^{\alpha-2}$，$\alpha=\min(\mu,1)$。由嵌入引理的振幅估计，沿实轴取
+几何点列 $r_n=(\rho/4)(3/4)^n$ 并在圆周上分 16 段连接，得 $e\circ u$ 在原点有极限；
+嵌入像紧，故 $u$ 连续延拓为 $v$。
+
+\textbf{第二步（子卡 \texttt{XT3\_GROMOV\_WITTEN\_COMPACT\_LOCAL\_REGULARITY}）。}
+在原点连续、穿孔盘上全纯且满足上述密度衰减的映射在整个盘上全纯。衰减给出
+$v\in W^{1,p}_{\rm loc}$（某个 $p>2$），点容量为零故方程在原点弱成立，再用椭圆正则性
+（McDuff--Salamon 定理 B.4.1）提升为光滑。系数 $J\circ v$ 在原点仅 Hölder 连续，不能直接套用
+光滑系数的节点可去性。

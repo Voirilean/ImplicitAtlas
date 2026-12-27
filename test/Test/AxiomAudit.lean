@@ -1238,6 +1238,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_LOCAL_REGULARITY"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_LOCAL_REGULARITY_C1"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_LOCAL_REGULARITY_SMOOTH"] },
+    { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_LOCAL_REMOVABLE"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_GROMOV_BASIS"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_SEPARATED"] },
     { module := voirileanMkName ["Targets", "XT3_GWGB_CHOICE"] },

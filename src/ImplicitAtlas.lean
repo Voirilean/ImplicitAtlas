@@ -663,6 +663,8 @@ import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.Smooth.Iterate
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.Smooth.Kernels
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.Smooth.Main
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.Smooth.Transform
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Removable.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Removable.Extension
 import ImplicitAtlas.Impl.Full.GW.GromovSeparated.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovSeparated.Forget
 import ImplicitAtlas.Impl.Full.GW.GromovSeparated.Stabilization
