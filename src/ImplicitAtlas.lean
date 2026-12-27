@@ -602,6 +602,9 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyLift.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Prism
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCloseMaps.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapse.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapse.Core
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapse.Local
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseGluing.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseGluing.Comparison
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseGluing.Neighborhood

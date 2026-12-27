@@ -1218,6 +1218,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_ASSEMBLY_LIFT"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_CLASS_BIHOLO"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_CLASS_CLOSEMAPS"] },
+    { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_CLASS_COLLAPSE"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_CLASS_COLLAPSE_GLUING"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_CLASS_COLLAPSE_RETRACT"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_CLASS_COLLAPSE_SURFACE"] },
