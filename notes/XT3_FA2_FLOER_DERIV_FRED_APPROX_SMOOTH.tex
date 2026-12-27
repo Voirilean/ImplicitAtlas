@@ -1,0 +1,36 @@
+\section*{XT3\_FA2\_FLOER\_DERIV\_FRED\_APPROX\_SMOOTH}
+
+Let $x$ be a Floer operator datum and $O$ an open neighbourhood of the diagonal of $M\times M$.
+There is a smooth weighted cylinder map $U$ of class $(k,\delta)$ from $q$ to $p$ which equals the
+asymptotic orbits outside a compact part of the cylinder and satisfies
+$(x(y),U(y))\in O$ for all $y$.  The statement is \texttt{Approximation.SmoothMap.proved}.
+
+\paragraph{Retraction.}
+The target model is boundaryless, so composing the charts with a linear isomorphism
+$E\cong\mathbb R^n$ gives a smooth structure on $M$ modelled on $\mathbb R^n$ for which the
+identity is smooth in both directions.  Whitney's theorem gives an embedding
+$e\colon M\to\mathbb R^N$, and the project theorem on tubular retractions gives a smooth
+$r\colon N_\varepsilon(e(M))\to M$ with $r e=\mathrm{id}$.  Compactness gives $d>0$ such that
+$\lvert w-e(a)\rvert<d$ implies $w\in N_\varepsilon(e(M))$ and $(a,r(w))\in O$.
+
+\paragraph{Ends and mollification.}
+The uniform convergence of $u$ to the orbits gives $R\ge1$ with
+$\lvert eu(t,s)-ep(t)\rvert<d/4$ for $s\ge R$ and
+$\lvert eu(t,s)-eq(t)\rvert<d/4$ for $s\le -R$.
+Convolving the $1$-periodic function $e\circ u\circ\mathrm{cover}$ on the plane with a bump of
+small radius gives a smooth $1$-periodic $G$ with $\lvert G-eu\rvert\le d/4$ on
+$\lvert s\rvert\le R+1$ (uniform continuity on a compact cylinder).
+
+\paragraph{Gluing.}
+With $\chi(s)=\mathrm{smoothTransition}(s-R)$ put
+\[
+  h=\chi(s)\,ep(t)+\chi(-s)\,eq(t)+(1-\chi(s)-\chi(-s))\,G(t,s).
+\]
+At each point at most one of $\chi(\pm s)$ is nonzero, so $h$ is a convex combination of $G$ and
+at most one orbit, and $\lvert h-eu\rvert\le d/4<d$ everywhere.  Hence $U=r\circ h$ is defined,
+smooth, $O$-close to $u$, and equals $p$ for $s\ge R+1$ and $q$ for $s\le -(R+1)$.
+
+\paragraph{Weighted class.}
+Local $W^{k,2}$ regularity follows from smoothness.  On the ends take the flat tubes of the
+weighted structure of $x$: beyond $\max(N_0,R+1)$ the logarithm of $U$ is zero, so all weak
+derivatives vanish and the weighted tail bound is trivial.
