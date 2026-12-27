@@ -567,6 +567,10 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Prism
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassHomotopy.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassStableRange.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Coordinates
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Energy
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Limits
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Local
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Surface

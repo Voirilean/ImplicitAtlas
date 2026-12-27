@@ -1,0 +1,39 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_NECK}
+
+\textbf{Statement.} Let $D$ be Deligne--Mumford compatible graph metrics, $J$ a tame almost
+complex structure with the mean value, removable singularity and long neck facts
+(\texttt{LocalFacts}), and $a_i$ stable maps with stabilizing extra marks $S$.  If $S$ is
+rigid and no energy concentrates, then the maps $u_i$ are equicontinuous for the metric of the
+universal curve: for every entourage $N$ of $X$ there is $\delta>0$ such that for all large $i$
+and all $z,w$ in the domain, $d(\iota z,\iota w)<\delta$ implies $(u_iz,u_iw)\in N$.
+
+\textbf{Proof.}
+\begin{enumerate}
+\item \emph{Reduction.} If the claim fails, there are points $z_m,w_m$ on $a_{i_m}$ with
+$d(\iota z_m,\iota w_m)\to0$ and $(u z_m,u w_m)\notin N$. Pass to subsequences with
+$\iota z_m,\iota w_m\to p$, $u z_m\to P_z$, $u w_m\to P_w$; it suffices to show $P_z=P_w$.
+\item \emph{Lifting.} Let $P$ be a curve patch around the image of $p$ in the coarse space, with
+total space $T\to B$. Rigidity of the stabilized curves makes all automorphism groups trivial,
+so (after a further subsequence) $z_m,w_m$ are the images of points $zt_m,wt_m\in T$ with
+$zt_m,wt_m\to y_0$, both in the same fibre, under one isomorphism $e_m$ from the fibre onto the
+domain curve.
+\item \emph{Smooth limit point.} Near $y_0$ there are coordinates $(b,t)\mapsto\Phi_b(t)$ with
+$t$ a holomorphic fibre coordinate. By no concentration the energy of $u\circ e_m\circ\Phi_{b_m}$
+on a fixed disc is at most the threshold, so the mean value inequality gives a uniform derivative
+bound on a smaller disc; since $t(zt_m),t(wt_m)\to0$ the two limits agree
+(\texttt{disc\_limit}).
+\item \emph{Nodal limit point.} The holomorphic node normal form gives coordinates in which the
+family is $\{xy=s\}$. In a smoothed fibre ($s_m\ne0$) both points lie deep inside the neck
+annulus $\{|s_m|/r<|x|<r\}$, whose energy is small; the long neck estimate gives
+$d(uz_m,uw_m)\to0$ (\texttt{neck\_limit}). In a nodal fibre ($s_m=0$) the fibre is the union of
+two discs $\{y=0\}$ and $\{x=0\}$. On each punctured disc the map has small energy and is
+holomorphic on the normalization, the singularity is removable, and the mean value bound gives
+convergence to the value at the node; both branches take the same value at the node, so
+$P_z=P_w$ also when $zt_m$ and $wt_m$ lie on different branches.
+\end{enumerate}
+
+\textbf{Lean.} \texttt{Neck/Energy.lean}: energy density and its invariance under holomorphic
+reparametrization, comparison of disc energy with surface energy. \texttt{Neck/Coordinates.lean}:
+smooth and nodal coordinates and lifting of holomorphic discs of a fibre to its normalization.
+\texttt{Neck/Limits.lean}: subsequence lemmas and the two analytic limit statements.
+\texttt{Neck/Basic.lean}: the reduction and the theorem \texttt{proved}.

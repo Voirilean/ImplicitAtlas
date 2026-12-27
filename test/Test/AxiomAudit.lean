@@ -1200,6 +1200,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_CLASS_BIHOLO"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_CLASS_HOMOTOPY"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_CLASS_STABLERANGE"] },
+    { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_NECK"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_ENERGY_GAP"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_LOCAL_COMPACT"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_LOCAL_DECAY"] },
