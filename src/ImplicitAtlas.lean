@@ -566,6 +566,12 @@ import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Local
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Surface
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Compact.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Interior.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Interior.Charts
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Interior.Estimate
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Interior.Local
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Interior.Smooth
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Interior.Square
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Neck.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Neck.Decay
 import ImplicitAtlas.Impl.Full.GW.GromovSeparated.Basic

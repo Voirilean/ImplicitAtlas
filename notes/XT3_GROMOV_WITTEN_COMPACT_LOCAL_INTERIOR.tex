@@ -1,0 +1,53 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_LOCAL\_INTERIOR}
+
+McDuff--Salamon, Lemma 4.3.1 and the elliptic part of Theorem 4.1.1.
+Lean: \texttt{ImplicitAtlas.Impl.Full.GW.GromovLocal.Interior.Basic.proved},
+which proves \texttt{GromovInteriorFacts J} for every closed symplectic manifold
+and every tame $J$, without further assumptions. If $X$ is empty the three
+statements are vacuous; otherwise $\dim E=2n$ because $J^2=-1$.
+
+\subsection*{Charts (\texttt{Charts.lean})}
+Finitely many parametrizations $\psi_i\colon B_2\subset\mathbb R^{2n}\to X$ with
+inverses $\chi_i$, such that the images of $\overline{B_{1/4}}$ cover $X$, the
+matrices $j_i$ of $J$ have bounded derivatives of every order on
+$\overline{B_1}$, the quadratic form $g_J$ is comparable with the euclidean one,
+and a smooth injection $e\colon X\to\mathbb R^N$ has bounded derivative in the
+charts (\texttt{exists\_atlas}).
+
+\subsection*{Holomorphic maps in the charts (\texttt{Local.lean})}
+In a chart $f=\chi\circ u$ solves $\partial_yf=j(f)\partial_xf$ and the energy
+density is $g_J(\partial_x f,\partial_x f)$. Hence a bound $B$ for the density
+gives $|e(uw)-e(uz)|\le L\sqrt B\,|w-z|$ (\texttt{Atlas.lipschitz}). Compactness
+gives: if $e(q)$ is close to $e(\psi_i y)$ with $|y|\le 1/2$, then $q$ lies in the
+domain of $\chi_i$ and $\chi_i q$ is close to $y$ (\texttt{Atlas.stable}).
+
+\subsection*{Interior estimate (\texttt{Square.lean}, \texttt{Estimate.lean})}
+The existing interior estimate on the unit square, applied with a constant
+reference map $c$, bounds all derivatives of $f$ at the centre of a disc by
+$\|f-c\|_{L^2}$ when $f$ stays close to $c$ (\texttt{Atlas.square\_estimate}).
+With $c$ the mean of $f$, the Poincar\'e inequality on the square gives: there are
+$\eta,C>0$ such that $e(u)\le\eta^2/r^2$ on $B_r(z)$ implies
+$e(u)(z)\le C\,E(u;B_r(z))/r^2$ (\texttt{Atlas.gradient\_small}).
+
+\subsection*{Mean value inequality}
+Put $\delta=\eta^2/(8C)$ and let $E(u;B_r(z))\le\delta$. Suppose
+$e(u)(z)>4\eta^2/r^2$. Hofer's lemma applied to $\sqrt{e(u)}$ on
+$\overline{B_{3r/4}(z)}$ gives $x'$ and $\varepsilon'\le r/4$ with
+$\mu=\sqrt{e(u)(x')}$, $\varepsilon'\mu>\eta/2$ and $\sqrt{e(u)}\le 2\mu$ on
+$B_{\varepsilon'}(x')$. The map $v(\zeta)=u(x'+\zeta/\mu)$ satisfies $e(v)\le 4$
+on $B_{\eta/2}$, $e(v)(0)=1$ and $E(v;B_{\eta/2})\le\delta$. Then
+\texttt{gradient\_small} gives $1\le 4C\delta/\eta^2=1/2$, a contradiction
+(\texttt{density\_le\_of\_energy}). Hence $e(u)\le 16\eta^2/r^2$ on $B_{r/4}(z)$,
+and \texttt{gradient\_small} on $B_{r/4}(z)$ gives
+$e(u)(z)\le 16C\,E(u;B_r(z))/r^2$ (\texttt{meanValue}).
+
+\subsection*{Limits (\texttt{Smooth.lean}, \texttt{Basic.limit})}
+Convergence in the neighbourhoods of the diagonal gives locally uniform
+convergence of $e\circ u_k$, so $v$ is continuous. Near a point of $U$ all $u_k$
+with $k$ large and $v$ lie in one chart, and $f_k=\chi\circ u_k$ converges
+uniformly to $g=\chi\circ v$ with $f_k$ close to a constant. The interior estimate
+bounds all derivatives of $f_k$. By the interpolation inequality
+$\|DG\|\le 2\sup\|G\|/\delta+L\delta$ the derivatives of every order are uniformly
+Cauchy, so $g$ is smooth and $Df_k\to Dg$. The equation passes to the limit, so
+$v$ is $J$-holomorphic. The densities converge pointwise and are uniformly bounded
+on compact sets, and dominated convergence gives the convergence of the energies.
