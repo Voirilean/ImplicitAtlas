@@ -1,0 +1,28 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_LOCAL\_NECK}
+
+\textbf{Statement.} Assume the interior estimates for $J$-holomorphic maps from plane domains
+(mean value inequality, oscillation bound for a fixed continuous injection $e:X\to\mathbb R^m$,
+convergence of limits) and the exponential decay of the energy of small-energy annuli. Then long
+cylinders of small energy have small image away from their ends: for every open neighbourhood $N$
+of the diagonal there is $T>0$ with $(u(z),u(w))\in N$ for all $z,w$ with
+$e^Tr<|z|,|w|<e^{-T}R$ (McDuff--Salamon, Lemma 4.7.3, diameter part).
+
+\textbf{Proof.}
+\begin{enumerate}
+\item \emph{Derivative decay} (\texttt{Neck/Decay.lean}). Let $E$ be the energy of the annulus
+$A(r,R)$, $E\le\delta$, and $e^sr\le|z|\le e^{-s}R$ with $s\ge\log 2$. The disc
+$B(z,|z|/2)$ lies in $A(e^{s-\log2}r,e^{-(s-\log 2)}R)$, so its energy is at most
+$C_2e^{\mu\log2}e^{-\mu s}E$; the mean value inequality gives
+$|du(z)|^2\le K E e^{-\mu s}/|z|^2$. On a punctured disc $B(0,\rho)\setminus\{0\}$ this yields
+$|du(z)|^2\le KE(|z|/\rho)^\mu/|z|^2$ for $|z|\le\rho/2$.
+\item \emph{One step} (\texttt{Neck/Basic.lean}). For $e^2r\le|z|\le e^{-2}R$ and
+$|w-z|<|z|/4$, the previous bound holds on $B(z,|z|/4)$, so the oscillation estimate gives
+$\|e(u w)-e(u z)\|\le C\,(e^{-\frac\mu2\log(|z|/r)}+e^{-\frac\mu2\log(R/|z|)})$.
+\item \emph{Chains.} Radially, use the points $\exp(\min(\log\rho_1+k/6,\log\rho_2))\,\zeta$; the
+two error terms form geometric series of ratio $e^{-\mu/12}$. Along a circle, use $64$ equal
+steps in the angle. Together $\|e(u z)-e(u w)\|\le C' e^{-\mu T/2}$.
+\item \emph{Compactness.} $N^c$ is compact and $(a,b)\mapsto\|e(a)-e(b)\|$ is positive on it by
+injectivity, so there is $\varepsilon>0$ with $\|e(a)-e(b)\|<\varepsilon\Rightarrow(a,b)\in N$.
+Choose $T$ with $C'e^{-\mu T/2}<\varepsilon$.
+\end{enumerate}
+No hypotheses beyond the two interface facts of the card statement are used.
