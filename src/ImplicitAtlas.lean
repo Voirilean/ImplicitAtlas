@@ -1003,6 +1003,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Identification.Restrict
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.VectorClass.Acyclic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Class.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.ClassExist.Basic

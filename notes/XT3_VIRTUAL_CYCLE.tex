@@ -1,0 +1,62 @@
+\section*{XT3\_VIRTUAL\_CYCLE：Pardon \S\S4--6 的汇点命题 \texttt{VA.VirtualCycle}}
+
+目标是 \texttt{ImplicitAtlas.Full.VA.VirtualCycle}（\texttt{Specs/Full/VA/VirtualCycleStatement.lean}），
+即 Pardon, \emph{Implicit atlases and integral virtual fundamental classes}
+(arXiv:1309.2370v6) 第 4--6 节的十五条结论。验收声明为
+\texttt{Impl.Full.XP.Completion.VirtualCycle.proved}，位于
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/VirtualCycle/Basic.lean}。
+
+本卡只做组装：每条合取项都已由已完成的子卡在 \texttt{Impl/Full/XP/Completion/VirtualCycle/*}
+或 \texttt{Impl/Full/VA/VirtualCycleStatement/*} 中证毕，本文件把它们按 \texttt{VirtualCycle}
+中的顺序拼成单个合取。没有新增假设，也没有削弱任何结论：\texttt{VirtualCycle} 的每个合取项都对
+Pardon 原文中的原始输入全称量化（紧 Hausdorff 空间、有限隐式图册、满足约定 4.0.1
+“群阶可逆”的系数环、定向系统、分层、分层图册、图册对），而论文中构造出的对象
+（乘积图册、锥识别、外积、结合性比较）都放在结论侧存在量化。
+
+\subsection*{各合取项与所用组件}
+
+\begin{center}
+\begin{tabular}{c|l|l}
+项 & Pardon 出处 & 组件 \\
+\hline
+1 & \S4.1--4.2, Def. 4.2.6--4.2.7 & \texttt{Total.proved} \\
+2 & \S4.2, Def. 4.2.1, Lemma 4.3.1 & \texttt{FullFixRegression.deformationManifold}, \texttt{.boundaryTameEmbedding}, \texttt{.extensionMap} \\
+3 & \S4.2, Def. 4.2.1（与 PhaseOne 相容） & \texttt{Trivial.proved} \\
+4 & \S4.3, Lemmas 4.3.1--4.3.2, Prop. 4.3.3 & \texttt{Compare.proved} \\
+5 & \S4.3, Thm 4.3.4 & \texttt{Cone.proved}.1 \\
+6 & \S4.4, Prop. 4.4.2 & \texttt{Cone.proved}.2 \\
+7 & \S5.1--5.2, Def. 5.1.1, Lemmas 5.2.1--5.2.2, 5.2.6, (5.1.2) & \texttt{Functional.proved} \\
+8 & \S5.2, Lemmas 5.2.4--5.2.5, Rem. 5.2.7 & \texttt{Boundary.proved}.1 \\
+9 & \S5.2, Lemma 5.2.3 与 Lemma A.4.8 & \texttt{Boundary.proved}.2 \\
+10 & \S6.1, Def. 6.1.1--6.1.2, 6.1.6, Lemma 6.1.5 & \texttt{Strata.proved} \\
+11 & \S6.2, Def. 6.2.2, Prop. 6.2.3 & \texttt{StratumTotal.proved} \\
+12 & \S6.3, Def. 6.3.1--6.3.2 & \texttt{Product.proved}.1 \\
+13 & \S6.3, Def. 6.3.2（结合性） & \texttt{Product.proved}.2 \\
+14 & \S6.3, Def. 6.3.1（分层与 Koszul 定向数据的乘积） & \texttt{ProductStrat.proved}.1 \\
+15 & \S6.3, Def. 6.3.1（分层隐式图册的乘积） & \texttt{ProductStrat.proved}.2 \\
+\end{tabular}
+\end{center}
+
+\subsection*{组装要点}
+
+\texttt{VirtualCycle} 是右嵌套的十五重合取，故证明项是一个十五元的匿名构造子：第 1、3--15 项
+直接取对应组件（其中 \texttt{Cone.proved}、\texttt{Product.proved} 各拆成两项，
+\texttt{Boundary.proved} 拆成第 8、9 两项，\texttt{ProductStrat.proved} 拆成第 14、15 两项）。
+第 2 项是三条全称语句的合取，需对图册 $A$ 与指标集 $I\subseteq J$ 逐条给出：
+\[
+\forall I\,J,\ \texttt{DeformationManifoldStatement}\ A\ I\ J,\qquad
+\forall I\,J,\ \texttt{BoundaryTameEmbeddingStatement}\ A\ I\ J,
+\]
+以及对每个子图册 $A|_S\subseteq A$ 与 $I\subseteq I'\subseteq J'\subseteq J$、紧集 $K$ 的
+延拓映射 (4.2.1) \texttt{ExtensionMapStatement}；三者分别由
+\texttt{FullFixRegression} 中的 \texttt{deformationManifold}（Lemma 4.3.1，含 $n=0$ 的离散情形）、
+\texttt{boundaryTameEmbedding} 与 \texttt{extensionMap} 提供。
+
+\subsection*{历史修复说明}
+
+本卡曾因第 2 项为假被两次判为 \texttt{INVALID\_STATEMENT}：旧陈述无条件要求
+存在 $n:\mathbb{N}$ 使 $(n:\mathbb{Z})=d+\dim E_{\mathcal{A}}+\#I$，取空图册与 $d=-1$ 即得反例。
+主线已由维护卡修复为对 $n$ 全称量化（$n$ 不存在时该条空虚成立），并同步修正了
+\texttt{ExtensionMapStatement} 的支撑条件（$v=0$）与第 11、14、15 项的前提；本卡在新主线上组装，
+上述反例不再适用。证明只依赖标准公理：
+\texttt{\#print axioms} 给出 $[\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}]$。
