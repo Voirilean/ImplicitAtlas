@@ -1,0 +1,36 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_ATLAS\_LPROJ}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles}, Def.~3.1.1~(ix),
+Def.~3.2.1~(ii) and Def.~5.3.1, for the thickenings of a section $S$ of the pulled back bundle
+over $B\times[0,1]$, where $B$ is an $n$-manifold without boundary.
+
+\paragraph{Statement.} Let $y\in X_J$ be related to a regular point $x\in X_I$ by the footprint
+map of $I\subseteq J$. Then $y$ is regular, and near $y$ the space $X_J$ is either an interior
+model $\mathbb R^m\times E_{J\setminus I}$ with $m=n+1-r+\dim E_I$, or a boundary model
+$[0,\infty)\times\mathbb R^m\times E_{J\setminus I}$ with $m+1=n+1-r+\dim E_I$. In both, the last
+component is the vector of added obstruction coordinates, and in the second the boundary of $X_J$
+is the zero set of the first component.
+
+\paragraph{Boundary of the cylinder.} $\partial(B\times[0,1])=B\times\{0,1\}$
+(\texttt{mem\_boundary}).
+
+\paragraph{Coordinates.} Put $y=((b_0,t_0),e_0)$. Let $\sigma(t)=t$ if $t_0<1$ and
+$\sigma(t)=1-t$ if $t_0=1$. Then $(b,t,e)\mapsto(\chi(b),e,\sigma(t))$, with $\chi$ the chart of
+$B$ at $b_0$, identifies the part of $X_J$ near $y$ with the zero set, in $\{\sigma\ge0\}$, of the
+local equation $G(u,e,\sigma)$ (\texttt{cylChart}). $G$ is smooth on an open set intersected with
+$\{\sigma\ge0\}$.
+
+\paragraph{Regularity.} $G_J$ restricted to $E_I\subseteq E_J$ (extension by zero) is $G_I$, so
+the joint linearization of $J$ at $y$ on $(v,\mathrm{ext}\,w)$ equals that of $I$ at $x$ on
+$(v,w)$ (\texttt{jointLinearization\_obsExtend}). Hence regularity of $x$ on tangent directions
+gives regularity of $y$.
+
+\paragraph{Local models.} Let $q$ be the projection to the obstruction coordinates of $J\setminus I$.
+If $0<\sigma(t_0)$, the derivative of $G$ restricted to $\ker q$ is onto, and the Euclidean
+implicit function theorem (\texttt{zero\_set\_homeo}) gives the interior model; its source lies in
+$0<t<1$. If $\sigma(t_0)=0$, the tangent directions have no normal component, so the derivative
+restricted to $\ker q\cap\{d\sigma=0\}$ is onto, and the half space theorem (\texttt{IFT.proved})
+gives the boundary model with first coordinate $\sigma$; on its source $\sigma<1$, so the boundary
+is $\{\sigma=0\}$.
+
+\paragraph{Lean.} \texttt{...EulerData.Homotopy.Atlas.LProj.proved}.
