@@ -1,0 +1,35 @@
+\section{XT3\_FLOER\_PULLBACK\_TATLAS: transport of a stratified implicit atlas}
+
+This note records the generic transport used for the pullback atlas of Pardon,
+arXiv:1309.2370v6, Remark 7.5.4. It is independent of flow categories.
+
+\textbf{Data.} A stratified implicit atlas $SA$ (Definition 6.1.6) on $X'$ over the poset $S'$
+with index set $\iota$; a homeomorphism $g\colon X\to X'$; an order isomorphism
+$\varphi\colon S\to S'$; a bijection $r\colon\kappa\to\iota$; $J(I)=r(I)$; $d=d'$.
+
+\textbf{Construction.} The index $k\in\kappa$ carries the label $(\Gamma_{rk},E_{rk},\rho_{rk})$.
+The thickening indexed by $I$ is $X'_{r(I)}$, with the action transported along
+$\Gamma_I\cong\Gamma_{r(I)}$, the coordinates $s_{rk}$, and the same footprints, regular loci,
+boundaries and footprint maps. The base identification is $X\cong X'\cong X'_\emptyset$.
+Strata are renamed: the level of a point is $\varphi^{-1}$ of its old level, the boundary is
+$\varphi^{-1}\partial S'$ and $\dim s=\dim(\varphi s)$. A local product chart is composed with the
+reindexing $E_{r(I')\setminus r(I)}\cong E_{I'\setminus I}$; its cell-like stratification is renamed
+by $\varphi$, using that the closed stratum $\{\varphi^{-1}u\le s\}$ equals $\{u\le\varphi s\}$.
+The normal orientation data of the stratum $s$ are those of $\varphi s$, transported along this
+equality of sets.
+
+\textbf{Properties.} The result is a restriction of $SA$ along $r$ (identity maps on thickenings),
+levels correspond under $\varphi$, the identity data give back $SA$ as a structural equality, and
+two successive transports equal the transport along the composite data.
+
+\textbf{Method for the structural equalities.} A record of transport data contains
+$g,\varphi,r,J$ together with the group isomorphisms, the base identification and the orientation
+systems, each of which is determined by a heterogeneous equality with the original object. Hence
+two records agree once $g,\varphi,r,J$ agree, and the identity and composition laws reduce to
+comparing the stalk isomorphisms of the normal orientations.
+
+\textbf{Lean.} \texttt{ImplicitAtlas.Full.FA.ResolutionPullback}: \texttt{transportAtlas},
+\texttt{transportSpace}, \texttt{TransportData}, \texttt{TransportData.stratified},
+\texttt{TransportData.stratified\_id}, \texttt{TransportData.stratified\_comp},
+\texttt{tatlas\_proved}; files under
+\texttt{Impl/Full/FA/ResolutionPullback/TransportAtlas/}.
