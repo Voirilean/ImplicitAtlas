@@ -1095,6 +1095,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_COEFF_REDUCE"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_DESCENT"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_PULLBACK_TATLAS"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_RESOLUTION_PULLBACK_DIAGRAM"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_TWISTED"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_UNIT"] },
     { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION"] },
