@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{Uniqueness of the local orientation class}
+
+\textbf{Statement.} For a compact Riemann surface $S$ and $z\in S$, the set of local orientation
+classes in $H_2(S,S\setminus\{z\};\mathbb Z)$ has at most one element (Hatcher, \S 3.3).
+Lean: \texttt{...ClassCollapseSurfaceLocal.Basic.proved}.
+
+\textbf{Reduction to vertex triples.} Put $e=\mathrm{chart}_z$, $w=e(z)$ and measure the
+vertices from $w$. With $\det(u,v)=u_xv_y-u_yv_x$, a positively oriented triangle containing $w$
+in its interior has $\det(v_0,v_1),\det(v_1,v_2),\det(v_2,v_0)>0$ (\texttt{good\_of}: the edge
+functional is nonnegative on the hull, not constant, hence positive at an interior point).
+Call such a triple good. The three edges of a good triangle miss $0$ (\texttt{tri\_ne\_zero}), so
+a continuous family of good triples inside the chart gives a homotopy of singular triangles of
+pairs, hence equal relative classes (\texttt{class\_eq\_of\_homotopy}).
+
+\textbf{Connectedness} (\texttt{join\_base}). Every good triple joins
+$(1,-\tfrac12+i,-\tfrac12-i)$ inside the good triples: multiply all vertices by
+$\exp(t\log v_0^{-1})$ (the determinants are multiplied by $|\cdot|^2$); rescale $v_1,v_2$ by
+positive factors to imaginary parts $\pm1$; then $v_1=x+i$, $v_2=y-i$ and the only condition is
+$x+y<0$, a convex set.
+
+\textbf{Staying in the chart.} For two triangles take the path between their triples; it is
+bounded by some $M$. Choose $r\in(0,1]$ with $r(M+1)\le\rho$, where the ball of radius $\rho$
+about $w$ lies in the chart target. Shrinking each triangle by the factor $r$ toward $w$ stays in
+the triangle itself (the image of the barycentric map is convex and contains $w$), and the
+rescaled path stays in the ball.
+\end{document}
