@@ -1,0 +1,29 @@
+\section*{Continuity of the patch part of the target norms in a fixed stage (C.13)}
+
+The statement is \texttt{TgtPatch.proved} in \texttt{Norms/TgtPatch/Main.lean}; it uses the
+two hypotheses \texttt{FloerLocalMultiplierContinuity} and
+\texttt{FloerUniformCompositionBound}.
+
+\paragraph{Abstract estimate (\texttt{core}, \texttt{Core.lean}).}
+Let $f_a$ be a coefficient function of class $W^{m,2}$ with $m \ge 4$, and $A$, $P$ smooth
+matrix valued functions. For $f$ close to $f_a$ in $W^{m,2}$ and $D$ small in $C^m$ on a
+compact set, the operator $g \mapsto A(f)g + D(\Lambda f)P(f)g - A(f_a)g$ is small from
+$W^{m,2}(B_{r/2})$ to $W^{m,2}(B_{r/4})$. The first difference is controlled by the
+multiplier continuity, the second by the composition bound, whose constant does not depend
+on the function $D$; this is what handles the dependence on the almost complex structure.
+
+\paragraph{Floer data (\texttt{Ball.lean}).}
+In a chart and a frame the transported form is
+$\tfrac12\,(\hat P - J_1 \hat P J_0)$ applied to the coordinates of the reference form,
+where $\hat P$ is the real transport read in the chart. With
+$f = (\text{coordinates of } u, \text{coordinates of } u_0, s)$ one gets the shape of the
+abstract estimate, $D = -\tfrac12 (J_b - J_a)$. The smallness of $f_b - f_a$ comes from a
+core test of the stage topology and the smallness of $D$ from finitely many derivative
+tests of $J$.
+
+\paragraph{Assembly (\texttt{Main.lean}).}
+The models over $U$ use the patches of the reference choice, so both sums are sums over the
+same patches. Each closure of a patch region is covered by finitely many small balls; on each
+ball the reference norm is bounded by the norm of the source vector, using the control of a
+compact patch by the norm along the cylinder. The finite cover estimate and the triangle
+inequality give the bound, and the finitely many tests define the open set of the stage.
