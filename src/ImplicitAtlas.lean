@@ -278,6 +278,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActChart.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Common.Ext
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Common.Product
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ExtendPush.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Obs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Obs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Input.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Input.Order
