@@ -1,0 +1,24 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_ATLAS\_OPEN: 柱面带边正则轨迹是开集}
+
+对应 Pardon, \emph{The implicit atlas theorem}, Def.~3.1.1 (vi) / 5.3.1 的开性公理, 带边情形.
+实现在 \texttt{Impl/Full/XP/Completion/SteenrodAndComparison/EulerData/Homotopy/Atlas/Open.lean}.
+
+\paragraph{命题.} 设 $S$ 是 $B\times[0,1]$ 上拉回丛的光滑截面, $(\varphi_\alpha)$ 为任意一族
+thickening 数据, $I$ 有限. 则 $X_I^{\mathrm{reg}}$ (内点处 (5.3.2) 满射, 边界点处切向满射) 在 $X_I$ 中开.
+
+\paragraph{固定图.} 固定 $p_0$, 记 $x_0$ 为其底点, $H$ 为方程 (5.3.1) 在 $x_0$ 处的图与平凡化中的表示.
+$H$ 在模型半空间上 $C^\infty$, 故导数 $D(p)=dH$ (within) 在 $p_0$ 附近连续.
+
+\paragraph{换图 (\texttt{linearization\_change}).} 在邻近点 $p$, 图与平凡化变为
+$H_p(u,\varepsilon)=g(u)\,H(\tau u,\varepsilon)$, 其中 $g$ 是丛的坐标变换,
+$\tau=\beta\times\sigma$, $\beta$ 是 $B$ 的图变换, $\sigma=\mathrm{id}$ 或 $u\mapsto 1-u$
+($t=1$ 附近左右两图的切换, 只在内点发生). 因 $H(\tau u_p,\varepsilon)=0$,
+\[
+dH_p=g\circ D(p)\circ(d\beta\times d\sigma\times\mathrm{id}).
+\]
+$g$ 可逆, $d\beta$ 满, $d\sigma=\pm1$.
+
+\paragraph{结论.} 若 $t_0\in(0,1)$: $D(p)$ 满射是开条件, 且邻近点仍为内点.
+若 $t_0\in\{0,1\}$: $p_0$ 的切向满射即 $D(p_0)\circ j$ 满射, $j$ 为切向子空间的嵌入;
+这也是开条件, 而且它对邻近的内点与边界点都推出所需的满射性.
+(有限维目标上满射连续线性映射构成开集: \texttt{isOpen\_setOf\_surjective}.)
