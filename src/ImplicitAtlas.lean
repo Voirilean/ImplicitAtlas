@@ -587,6 +587,9 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyLift.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Prism
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCloseMaps.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseGluing.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseGluing.Comparison
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseGluing.Neighborhood
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassHomotopy.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassStableRange.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Basic
