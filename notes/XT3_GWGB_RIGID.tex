@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\title{Existence of rigidifications of stable-map domains (card \texttt{XT3\_GWGB\_RIGID})}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent Source: John Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S 9.1
+(Definition 9.1.1 and Definition 9.1.3, p.~95).  Definition 9.1.3 chooses finitely many
+additional marked points on a marked nodal curve so that no nontrivial automorphism fixes
+them.  The existence statement is proved in this project for every marked nodal curve in
+\texttt{ImplicitAtlas/Impl/Full/DM/TerminalAnalysis/RigidificationExistence.lean}
+(\texttt{rigidificationExistence}); the present card specializes it to the marked domain of
+a stable map and removes any dependence on the compatibility of the metric data.
+
+\section*{Statement}
+Lean declaration:
+\texttt{ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Rigid.proved}.
+
+\begin{theorem}
+Let $E$ be a real normed space, $X$ a charted space over $E$, $M$ a closed symplectic
+manifold over $(E,X)$, and $D$ graph metrics on $X$ satisfying
+\texttt{D.DMCompatible}.  For every tame almost complex structure $J$ on $M$, every
+homology class $\beta$, all $g,n\in\mathbb{N}$, and every stable map
+$a:\texttt{StableMap}\ J\ \beta\ g\ n$, the marked domain $a.\texttt{domain}$ of type
+$(g,n)$ admits a rigidification:
+\[
+  \mathrm{Nonempty}\bigl(\texttt{DM.Rigidification}(a.\texttt{domain})\bigr).
+\]
+\end{theorem}
+
+\section*{Proof}
+\begin{enumerate}
+\item The field $a.\texttt{domain}$ is a marked nodal curve of genus $g$ with $n$ marks,
+      hence an element of $\texttt{MarkedCurve}\ g\ n$.
+\item The general theorem \texttt{rigidificationExistence} states, for all $g,n$ and every
+      $C:\texttt{MarkedCurve}\ g\ n$, that \texttt{Nonempty (Rigidification C)}.  Its proof
+      uses only the compact Riemann surface underlying $C$: it builds a finite coordinate
+      disc atlas, derives a length--area estimate for lifts of automorphisms, and obtains a
+      finite set of points outside the branch locus and the marked preimages which pins
+      down every automorphism.  No genus hypothesis, stability hypothesis, or metric
+      compatibility hypothesis is used.
+\item Applying this theorem to $C=a.\texttt{domain}$ gives
+      \texttt{Nonempty (DM.Rigidification a.domain)}.  The parameters $M$, $D$, the proof
+      of \texttt{D.DMCompatible}, $J$ and $\beta$ are unused, so the result holds for all
+      instances of the target statement.
+\end{enumerate}
+
+\noindent The proof is a direct specialization of
+\texttt{ImplicitAtlas.Full.DM.Impl.TerminalAnalysis.rigidificationExistence} and uses no
+additional assumptions, placeholders, or extra axioms.
+
+\end{document}
