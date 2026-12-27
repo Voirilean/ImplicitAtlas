@@ -835,6 +835,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Ba
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Class
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Union
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.SmallChains.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Unit.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Frame.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Model.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Model.Flat
