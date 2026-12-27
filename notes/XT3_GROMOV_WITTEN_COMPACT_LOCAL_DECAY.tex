@@ -1,0 +1,29 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_LOCAL\_DECAY}
+
+\paragraph{Statement.} For a tame $J$ on a closed symplectic manifold, \texttt{GromovInteriorFacts}
+implies \texttt{GromovAnnulusDecay}: there are $\delta,C,\mu>0$ such that a $J$-holomorphic annulus
+$r<|z|<R$ of energy at most $\delta$ has energy at most $Ce^{-\mu T}E(r,R)$ on
+$e^Tr<|z|<e^{-T}R$. This is the energy part of McDuff--Salamon, Lemma 4.7.3.
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item \texttt{Chart.lean}: a finite cover by compact pieces of charts with uniform constants
+$c\|v\|^2\le\omega_y(v,J_yv)$, $\|J_y\|\le L$, $\|\omega_y\|\le B$, and uniform size of the
+transition maps.
+\item \texttt{Cylinder.lean}: in the coordinates $z=e^{s+it}$ the equation reads
+$\partial_tu=J\partial_su$, and the pull-back of $\omega$ is the energy density
+$F(s,t)=e^{2s}|du(e^{s+it})\cdot1|^2_J$.
+\item \texttt{Basic.lean}, smallness: for $\log r+\log2<s<\log R-\log2$ the mean value inequality
+gives $F\le 4C_{mv}\delta$. For small $\delta$ the loop $t\mapsto u(e^{s+it})$ is therefore short and
+stays in one chart (\texttt{Loops.lean}).
+\item Local action: $A(s)$ is the integral of $\omega$, read in a chart, over the cone from
+$u(e^{s-i\pi})$ to the loop. Closedness gives $A'(s)=\int F(s,t)\,dt=:G(s)$
+(\texttt{Cube.lean}), and the Cauchy--Schwarz inequality gives the isoperimetric estimate
+$|A(s)|\le\kappa G(s)$ with $\kappa=2\pi BL^2/c$.
+\item Independence of the chart: the loop is joined to a point by the straight homotopy in one
+chart; the areas of this filling computed in two charts have the same derivative in the homotopy
+parameter and both vanish at the start.
+\item Decay: $h(\rho)=A(\log R-\rho)-A(\log r+\rho)=\int_{\log r+\rho}^{\log R-\rho}G$ satisfies
+$h\le-\kappa h'$, so $h(\rho)e^{\rho/\kappa}$ decreases on $[1,T]$. Hence $\mu=1/\kappa$ and
+$C=e^{\mu}$; the range $T\le1$ is trivial.
+\end{enumerate}
