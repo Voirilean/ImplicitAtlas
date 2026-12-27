@@ -1,0 +1,26 @@
+\section{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_ASSEMBLY\_FORGET: Forgetting Auxiliary Marks Implies Gromov Ball Convergence}
+
+\subsection{Target Statement}
+In \texttt{src/Targets/XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_ASSEMBLY\_FORGET.lean}, the locked target asserts that given:
+\begin{itemize}
+  \item graph convergence along the subsequence $S.\mathrm{idx} \circ T.\psi \circ \varphi$ for the combined $(n + S.\ell + \rho.\ell)$-marked domains $A_j$ toward the combined limit curve $C_w$,
+  \item a contraction $p : C_w \to \mathrm{rigidCentre}(b, \rho)$ on the restricted $(n + \rho.\ell)$ markings with $T.u = b.u \circ p$,
+  \item $DM.\mathrm{stableRange}\; g\; (n + \rho.\ell)$ and strict monotonicity of $\varphi$,
+\end{itemize}
+every Gromov neighbourhood $\mathrm{forgottenBall}\; D\; b\; \rho\; \varepsilon$ ($\varepsilon > 0$) contains $(a_m).\mathrm{classOf}$ for arbitrarily large $m$.
+
+\subsection{Implementation and Proof Outline}
+Implemented in
+\texttt{src/ImplicitAtlas/Impl/Full/GW/GromovBubbling/AssemblyForget/Basic.lean}
+as \texttt{ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyForget.Basic.proved}.
+
+\begin{enumerate}
+  \item \textbf{Continuous forgetful map}: Using $D.\mathrm{DMCompatible}$, \texttt{ChoiceForget.proved}, and \texttt{GromovSeparated.exists\_forgetful}, construct a continuous forgetful map
+  \[
+    F : \mathrm{PointedClasses}\; g\; ((n + S.\ell) + \rho.\ell) \to \mathrm{PointedClasses}\; g\; (n + \rho.\ell)
+  \]
+  realizing the label injection $\iota : \mathrm{Fin}(n + \rho.\ell) \hookrightarrow \mathrm{Fin}((n + S.\ell) + \rho.\ell)$ that keeps the original $n$ marks and the final $\rho.\ell$ marks while forgetting the middle $S.\ell$ auxiliary marks.
+  \item \textbf{Image of the limit graph}: By uniqueness of stabilizations (\texttt{iso\_of\_contractions}) applied to the contraction realizing $F$ on $C_w$ and the given contraction $p$, $F(\mathrm{intoUniversal}\; C_w\; z) = \mathrm{intoUniversal}\; (\mathrm{rigidCentre}\; b\; \rho).\mathrm{curve}\; (p(z))$. Surjectivity of $p$ (\texttt{contraction\_isQuotientMap}) together with $T.u = b.u \circ p$ yields $(\mathrm{id} \times F)(\mathrm{graph}(T.u, \mathrm{intoUniversal}\; C_w)) = (\mathrm{rigidCentre}\; b\; \rho).\mathrm{image}$.
+  \item \textbf{Image of the approximating graphs}: On each $A_j$, restricting to $\iota$ recovers the exact markings of $(M_{\mathrm{marks}}\; j).\mathrm{curve}$; \texttt{realizes\_of\_iso} with \texttt{identIso} gives $(\mathrm{id} \times F)(\mathrm{graph}(a_{m_j}.u, \mathrm{intoUniversal}\; A_j)) = (M_{\mathrm{marks}}\; j).\mathrm{image}$.
+  \item \textbf{Uniform continuity on the compact product}: Compactness of $X$ ($M.\mathrm{compact}$) and of $\mathrm{PointedClasses}\; g\; ((n + S.\ell) + \rho.\ell)$ (from $D.\mathrm{DMCompatible}$), together with $D.\mathrm{compatible}$, makes $\mathrm{id} \times F$ uniformly continuous. Pushing $\delta$-graph-closeness forward gives $\varepsilon$-graph-closeness of $(M_{\mathrm{marks}}\; j).\mathrm{image}$ to $(\mathrm{rigidCentre}\; b\; \rho).\mathrm{image}$ for all large $j$, hence $(a_{m_j}).\mathrm{classOf} \in \mathrm{forgottenBall}\; D\; b\; \rho\; \varepsilon$ with $m_j \ge j \ge k$.
+\end{enumerate}
