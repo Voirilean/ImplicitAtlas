@@ -1,0 +1,15 @@
+\section{XT3\_TRF\_GLUE\_NORMAL: Normal Refinement of a Finite Chart Simplex Cover}
+
+\subsection{Target Declaration}
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Cofinal.TriangFromTube.Glue.Normal.proved}
+
+\subsection{Literature Alignment}
+Munkres, \emph{Elementary Differential Topology}, \S 10 (normal cover refinement step in Theorem~10.6); Whitney, \emph{Geometric Integration Theory}, Ch.~IV \S 12.
+
+\subsection{Proof Outline}
+Let $C : \mathrm{LocalSimplexCover}\,B\,n$ be a finite cover of a compact Hausdorff space $B$ modeled on $\mathbb{R}^n$ by the relative interiors of chart affine $n$-simplices.
+\begin{enumerate}
+  \item \textbf{Openness of the relative interior (\texttt{isOpen\_openAffineSimplex}):} For any affinely independent family $v : \mathrm{Fin}(n+1) \to \mathbb{R}^n$, the linear map $L(c) = \sum_{k=0}^{n-1} c_k (v_k - v_n)$ from $\mathbb{R}^n$ to $\mathbb{R}^n$ is injective, hence a linear isomorphism by equality of finite dimensions. In the resulting affine coordinates $c(x) = L^{-1}(x - v_n)$, the relative interior $\mathrm{openAffineSimplex}\,v$ is characterized by $c_k(x) > 0$ for all $k$ and $\sum_k c_k(x) < 1$, which is a finite intersection of open sets and hence open in $\mathbb{R}^n$.
+  \item \textbf{Pointwise shrunk chart simplex (\texttt{exists\_refined\_simplex\_at}):} For each $p \in B$, pick $j$ with $p \in (C.\mathrm{simplices}\,j).\mathrm{openImage}$. In the same chart $s = C.\mathrm{simplices}\,j$, $s.\mathrm{chart}(p)$ lies in the open set $\mathrm{openAffineSimplex}\,s.\mathrm{vertices}$, so there is $r > 0$ with $B_r(s.\mathrm{chart}(p)) \subseteq \mathrm{openAffineSimplex}\,s.\mathrm{vertices}$. Placing a centered affine $n$-simplex of scale $\delta = r/4$ around $s.\mathrm{chart}(p)$ gives a chart simplex $s'$ in the same chart with $p \in s'.\mathrm{openImage}$, $s'.\mathrm{openImage}$ open in $B$, and $s'.\mathrm{closedImage} \subseteq s.\mathrm{openImage}$.
+  \item \textbf{Compactness extraction:} Extract a finite subcover of $B$ from $\{s'(p).\mathrm{openImage}\}_{p \in B}$ via \texttt{isCompact\_univ.elim\_finite\_subcover} and reindex by $\mathrm{Fin}\,t.\mathrm{card}$ to obtain the refined cover $C'$.
+\end{enumerate}
