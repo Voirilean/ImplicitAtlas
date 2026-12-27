@@ -1,0 +1,20 @@
+\section*{Continuity of multiplication by a smooth coefficient (C.13)}
+
+Both pieces are proved in \texttt{Norms/Mult}; \texttt{proved} in \texttt{Mult/Main.lean}
+combines them.
+
+\paragraph{Local piece (\texttt{local\_continuity}).}
+Shrink the pair $\overline V \subset U$ twice by thickenings of $\overline V$. Read
+$\Phi$ through its matrix entries and apply the composition-difference estimate of the
+tube model, so that $\Phi(y_0,f)-\Phi(y_0,f_1)$ is small in the chart Sobolev norm once
+$f-f_1$ is small and $f_1$ is bounded. The difference, rescaled by a constant, is the
+coefficient of a linear multiplier; this gives the bound
+$\|(\Phi(\cdot,f)-\Phi(\cdot,f_1))g\| \le \varepsilon \|g\|$ on $V$.
+
+\paragraph{Tail piece (\texttt{tail\_continuity}).}
+Cover the end by unit boxes shifted by $(0,R+j)$. A jet of a tail of weighted norm at
+most $c$ bounds every shifted component by $\sqrt{3}\,c$, uniformly in $j$, so the
+radius and the smallness threshold depend only on $M$. Apply the local piece on each
+box, multiply by the exponential weight and sum over $j$; periodicity gives the weak
+derivatives on the whole end. The constant of the local piece is chosen so that the
+resulting total constant is at most $\varepsilon^2$.

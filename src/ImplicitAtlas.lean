@@ -955,6 +955,9 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Sobole
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Target
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerDerivative.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerLinearization.Continuity.Norms.Comp.Main
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerLinearization.Continuity.Norms.Mult.Local
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerLinearization.Continuity.Norms.Mult.Main
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerLinearization.Continuity.Norms.Mult.Tail
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Abstract
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Complete
