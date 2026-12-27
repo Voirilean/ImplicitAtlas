@@ -1,0 +1,28 @@
+% Notes for card XT3_FA2_FLOER_LIN_CONT_TRIV_COEF.
+\section*{Coefficient multiplication preserves the weighted section spaces}
+
+\textbf{Statement proved}
+(\texttt{Continuity.Trivialization.Coefficient.proved : FloerCoefficientMembership}).
+Let $u_0,u_1$ be weighted cylinder maps, $O$ an open set of $(s,m_1,m_2)$ containing the diagonal
+with $(s,u_0(t,s),u_1(t,s))\in O$, and $A(s,m_1,m_2)\colon T_{m_1}M\to T_{m_2}M$ smooth in target
+charts on $O$ and independent of $s$ far out. Then $\xi\mapsto A(s,u_0,u_1)\,\xi$ maps the space of
+periodic sections of local class $W^{m,2}$ with weighted tails along $u_0$ into the one along
+$u_1$, for every $4\le m\le k$.
+
+\textbf{Local part} (\texttt{Base}, \texttt{Local}). Fix a patch of $u_1$ with chart $b$. Around
+each point $z$ of the closure of its region take a ball on which $u_0$ stays in a chart $a=u_0(z)$
+and $u_1$ in $b$. The coordinates of $\xi$ in the chart $a$ are $W^{m,2}$ (they form a patch of
+$u_0$), and so is the tuple $(s,e_a u_0,e_b u_1)$. The linear multiplier estimate applied to the
+chart expression $d e_b\circ A\circ d e_a^{-1}$ gives the claim on a smaller ball, and finitely
+many balls cover the closure; uniqueness of weak derivatives glues them (\texttt{sob\_of\_cover}).
+
+\textbf{Tails} (\texttt{Tube}, \texttt{Tail}). Replace $\xi$ by an exactly periodic representative.
+Far out, $A$ is $A(\pm R_A,\cdot,\cdot)$. With the logarithms $h_i=\log_i u_i$ in the tubes of the
+two norm choices,
+\[
+  d\log_1(A\xi)=\Phi(t,h_0,h_1)\,d\log_0(\xi),\qquad
+  \Phi=d\log_1\circ A(\pm R_A,\exp_0 v_0,\exp_1 v_1)\circ d\exp_0(v_0).
+\]
+$\Phi$ is smooth near $v_0=v_1=0$ because the orbit point is on the diagonal. The far weighted
+multiplier gives the weighted tail beyond some $R$; the local part and periodicity give it down to
+the cut of the norm choice.

@@ -1137,6 +1137,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_NORMS_TGT_PATCH"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_NORMS_TGT_TAIL"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_OPER_CORE_JET"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_TRIV_COEF"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_MODELS"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_THICK"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_THICK_BRIDGE"] },
