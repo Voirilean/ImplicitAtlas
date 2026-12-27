@@ -1981,6 +1981,7 @@ import ImplicitAtlas.Specs.Full.FA.FModuleDiagram
 import ImplicitAtlas.Specs.Full.FA.FModuleModels
 import ImplicitAtlas.Specs.Full.FA.FModuleStep
 import ImplicitAtlas.Specs.Full.FA.FModuleStrata
+import ImplicitAtlas.Specs.Full.FA.FaceExtendCompositeBundle
 import ImplicitAtlas.Specs.Full.FA.FlowAtlas
 import ImplicitAtlas.Specs.Full.FA.FlowCategory
 import ImplicitAtlas.Specs.Full.FA.FlowCofibration
