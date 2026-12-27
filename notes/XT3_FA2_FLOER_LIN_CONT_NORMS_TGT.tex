@@ -1,0 +1,16 @@
+\section{C.13.2: Target norm continuity under geometric trivializations}
+
+Given a geometric local trivialization $g$ of the weighted Floer section bundles over an open set $U \ni x_0$ in the final topology \texttt{FloerOperatorTopology}, we prove \texttt{FloerGeometricTgtNormsContinuous} by reducing from the inductive-limit topology to each support-cutoff stage $R \in \mathbb{N}$:
+\begin{enumerate}
+  \item For fixed $x_1 \in U$ and $\varepsilon > 0$, define
+  \[
+    V := \bigl\{x \in U \;\big|\; \exists \eta > 0,\ \forall w \in g.Y,\ \bigl|\|\mathrm{tgtIso}_x w\| - \|\mathrm{tgtIso}_{x_1} w\|\bigr| \le (\varepsilon - \eta)\|w\|\bigr\}.
+  \]
+  Clearly $x_1 \in V$ (taking $\eta = \varepsilon/2$) and every $x \in V$ satisfies the desired $\varepsilon$-bound.
+  \item By \texttt{FloerStage.open\_iff\_late}, $V$ is open iff $\mathrm{includeData}^{-1}(V)$ is open in \texttt{FloerStage.standard} for every $R \in \mathbb{N}$. For any $a \in \mathrm{includeData}^{-1}(V)$ with margin $\eta > 0$, we apply the two sub-theorems \texttt{TgtPatch.proved} and \texttt{TgtTail.proved} at tolerance $\eta/8$ to obtain stage-open neighborhoods $O_1, O_2 \ni a$.
+  \item On $O_1 \cap O_2 \cap \mathrm{includeData}^{-1}(U)$, representing any $w \in g.Y$ by $\eta_0$ in \texttt{tgtRef} and unfolding \texttt{FloerNormChoice.targetNorm} into the two components $d \in \mathrm{Fin}\,2$ (each a sum of its patch norms and tail norms), the triangle inequality yields
+  \[
+    \bigl|\|\mathrm{tgtIso}_b w\| - \|\mathrm{tgtIso}_a w\|\bigr| \le 2\Bigl(\frac{\eta}{8} + \frac{\eta}{8}\Bigr)\|w\| = \frac{\eta}{2}\|w\|,
+  \]
+  hence $b \in \mathrm{includeData}^{-1}(V)$ with margin $\eta/2 > 0$.
+\end{enumerate}
