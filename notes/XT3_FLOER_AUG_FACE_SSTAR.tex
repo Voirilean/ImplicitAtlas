@@ -1,0 +1,33 @@
+\section*{XT3\_FLOER\_AUG\_FACE\_SSTAR: compatibility of $s_*$ with the face maps}
+
+Reference: Pardon, arXiv:1309.2370v6, \S7.3, (7.3.7), (7.3.10).
+
+\subsection*{Statement}
+For any face datum $d : T \to X$ with coherent augmentation data, obstruction coherence,
+pushforward coherence, and face coherence on both the virtual cochain and obstruction diagrams,
+\[
+  \mathrm{obsFace}_d \circ s_*^X
+  = s_*^T \circ \mathrm{unshiftCast} \circ \mathrm{facePush}_d[-v(X)]
+\]
+(\texttt{sStarFaceComm}), where $v(T) = v(X) + 1$.
+
+\subsection*{Proof}
+\begin{enumerate}
+\item \textbf{Term level (\texttt{face\_pushApp}).}
+For every stratum pair $s \preceq u$ in $X$, the pinned orientation signs are
+$\mathrm{faceSign} = \mathrm{obsFaceSign} = 1$. After collapsing the degree-shift
+identifications using $v(T) = v(X) + 1$ and $\mathrm{codim}(\varphi(s)) = \mathrm{codim}(s) + 1$,
+the termwise face map \texttt{faceVirtual} is the enlargement \texttt{faceComponent} along
+the restriction atlas map \texttt{faceRestrMap}. Compatibility with \texttt{virtualPush} and
+\texttt{obsFaceApp} therefore follows directly from \texttt{virtualPush\_enlarge}.
+\item \textbf{Total complex (\texttt{sStarFaceComm}).}
+Testing both sides in degree $q$ on a flag summand $(\sigma, y)$ of length $p$, the left-hand
+side sends $(\sigma, y)$ to the flag $\tau = \varphi \circ \sigma$ with coefficient
+$\mathrm{obsFaceApp} \circ \mathrm{pushApp}$. On the right-hand side, since
+$\mathrm{codim}(\tau_0) = \mathrm{codim}(\sigma_0) + 1 \neq 0$, the pair $(\tau_0, \tau_p)$
+is never a top pair (\texttt{not\_isTopPair\_face}), so \texttt{bdArrowApp} is simply the
+identification \texttt{eqToHom (bdTerm\_of\_not ...)}, which cancels the inverse identification
+inserted by \texttt{faceHom}. Collapsing the remaining degree casts reduces the right-hand side
+to the same flag $\tau$ with coefficient \texttt{pushApp} $\circ$ \texttt{unshiftCast} $\circ$
+\texttt{faceComp}, matching the left-hand side by \texttt{face\_pushApp}.
+\end{enumerate}
