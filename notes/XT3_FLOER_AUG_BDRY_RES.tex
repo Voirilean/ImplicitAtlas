@@ -1,0 +1,9 @@
+\section{Residue Chain Map, Residue Class Formula, and Top Vertex Cone}
+
+We establish the three algebraic identities from Pardon (\texttt{arXiv:1309.2370v6}, \S 6.2, \S 7.3, Def.~7.5.1, Appendix~A.7) for finite posets $V$ and diagrams of cochain complexes $F : \mathrm{Diagram}\; R\; V$:
+
+\begin{enumerate}
+  \item \textbf{Residue chain map} (\texttt{ResidueStatement}): For any down-closed predicate $P$ on $V$, evaluating on generators $\sigma \in \mathrm{BarFlag}\; V\; p$ shows that $(\mathrm{resInl}, \mathrm{resInr})$ is a cochain map into the mapping cone of $\mathrm{Frontier}(P) \hookrightarrow P$. Splitting by the number of trailing vertices of $\sigma$ outside $P$ ($0$, $1$, $2$, or $\ge 3$) yields exact cancellation in all cases.
+  \item \textbf{Residue class formula} (\texttt{ResidueClassStatement}): Given a cocycle $z = \mathrm{inclSum}_{P}(m) + m'$ with $\mathrm{resInr}(m') = \mathrm{inclSum}_{\mathrm{Fr}}(c)$, setting $e = -\mathrm{resInl}(z) - d_{\mathrm{Fr}}(c)$ and applying $\mathrm{resInr} \circ \mathrm{inclSum}_P = \mathrm{id}$ together with the chain-map identity for $\mathrm{resInr}$ immediately gives $d_P(m) = \mathrm{inclSum}_{\mathrm{Fr}}(e)$, $\mathrm{resInl}(z) = -e - d_{\mathrm{Fr}}(c)$, and $\mathrm{resInr}(z) = m + \mathrm{inclSum}_{\mathrm{Fr}}(c)$.
+  \item \textbf{Top vertex cone} (\texttt{TopConeStatement}): For a poset $S$ with top element $t$, defining the cone-lifting homotopy $h(\sigma \otimes x) = (-1)^p (\sigma, t) \otimes x$ gives the chain homotopy identity $d \circ h + h \circ d = \mathrm{vertexIncl}_t \circ \mathrm{augTop} - \mathrm{inclSum}_{S \setminus \{t\}} \circ \mathrm{extHom}$. For any cocycle $y$, taking $c = h(y)$ yields the desired coboundary relation.
+\end{enumerate}
