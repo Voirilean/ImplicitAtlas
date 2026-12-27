@@ -1,0 +1,30 @@
+\section{Subposet Vertex Inclusion Lemma (\texttt{XT3\_FLOER\_AUGQ\_SUBPOSET})}
+
+Let $R$ be a commutative ring, $(S, \le)$ a finite poset, $F$ a homotopy diagram on $S$, and $m \in S$.
+Assume that:
+\begin{enumerate}
+  \item For every $a \le b$ in $S$ with $b \not\le m$, the complex $F(a,b)$ is acyclic ($H^q(F(a,b)) = 0$ for all $q \in \mathbb{Z}$).
+  \item For every $a \le b' \le b$ in $S$ with $b \le m$, the right-shrinking structure map $F(a,b) \to F(a,b')$ is a quasi-isomorphism.
+\end{enumerate}
+Then the vertex inclusion $\iota_m : F(m,m) \to \operatorname{hocolim}_S F$ is a quasi-isomorphism.
+
+\subsection*{Proof}
+Consider the downward-closed subposet $T = \{s \in S \mid s \le m\}$, which has top element $m$, and let $F_T$ be the restriction of $F$ to $T$.
+By hypothesis~(2), every right-shrinking map of $F_T$ is a quasi-isomorphism, so the terminal-object lemma (\texttt{vertexIncl\_quasiIso}) implies that $\iota_m^T : F(m,m) \to \operatorname{hocolim}_T F_T$ is a quasi-isomorphism.
+
+Pushing strict chains $\tau$ in $T$ forward along the order embedding $T \hookrightarrow S$ commutes with taking faces and induces a degreewise injective chain map
+\[
+  j : \operatorname{hocolim}_T F_T \longrightarrow \operatorname{hocolim}_S F
+\]
+satisfying $j \circ \iota_m^T = \iota_m$.
+Its image consists precisely of those total cochains whose components vanish on all outside chains $\sigma$ (i.e., strict chains in $S$ with last vertex $\sigma_p \not\le m$).
+
+We verify that the mapping cone of $j$ is exact (\texttt{ConeExact}).
+Suppose $a \in (\operatorname{hocolim}_T F_T)^{q+1}$ and $b \in (\operatorname{hocolim}_S F)^q$ satisfy $d a = 0$ and $j(a) = d b$.
+Then $d b$ has no outside components.
+Because $T$ is downward-closed, whenever a face $\partial_i \rho$ of a strict $(n+1)$-chain $\rho$ is an outside $n$-chain, $\rho$ itself must be an outside $(n+1)$-chain.
+Consequently, if a cochain $x$ has no outside components in columns $> n$, then the horizontal differential into any outside $n$-chain vanishes, so $(dx)_{n,\sigma} = (-1)^n d_{\mathrm{int}}(x_{n,\sigma})$.
+When $dx$ has no outside components, each outside component $x_{n,\sigma}$ is an internal cocycle in the acyclic complex $F(\sigma_0, \sigma_n)$, hence an internal coboundary $d_{\mathrm{int}}(\beta_\sigma)$.
+Subtracting the total coboundary of the column-$n$ cochain with components $(-1)^n \beta_\sigma$ eliminates all outside components in column $n$ without disturbing higher columns.
+Descending induction from $n = |S|$ to $0$ yields $y$ such that $z = b - dy$ has no outside components, hence $z = j(a')$ for a unique $a'$ with $da' = a$ (by injectivity of $j$).
+Thus $j$ is a quasi-isomorphism, and therefore $\iota_m = j \circ \iota_m^T$ is a quasi-isomorphism.
