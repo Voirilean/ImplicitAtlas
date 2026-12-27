@@ -1,0 +1,39 @@
+\section{Compactness of the Difference of Two Linearised Floer Operators}
+
+This note documents the proof of card
+\texttt{XT3\_FA2\_FLOER\_DERIV\_FRED\_APPROX\_PERTURB\_COMPACT},
+following Pardon (arXiv:1309.2370v6, proof of C.11.1, with B.5 and C.4--C.5).
+
+\subsection{Statement}
+Let $x=(u,k,\delta,\dots)$ be a \texttt{FloerOperatorDatum} with nontrivial target fibre, let
+$\tau$ be a \texttt{FloerPullbackTransport} of $x$, and let $U$ be a weighted cylinder which is
+smooth, equals the asymptotic orbit for $|s|$ large, and satisfies $(u,U)\in\tau.\mathrm{dom}$.
+Let $A$ and $A_0$ realise the linearised operators at $u$ and at $U$ between arbitrary complete
+models, and let $e$, $f$ be continuous linear isomorphisms of the models which carry
+representatives to their transports. Then $fAe^{-1}-A_0$ is a compact operator.
+
+\subsection{Proof}
+\begin{enumerate}
+  \item \textbf{Chosen norms.} One norm datum for the source and one for the target are built
+  (finitely many discs covering $|s|\le M+1$, and the two ends beyond $M$). Their models are
+  isomorphic to the given ones, so it suffices to show that every sequence in the unit ball has
+  a subsequence whose images are Cauchy (\texttt{compact\_of\_subseq}).
+  \item \textbf{Zero-order formula (\texttt{Coeff.lean}, \texttt{Identity.lean}).} If $\xi$ solves
+  the weak equation of $u$ with right side $\eta$, and $\tau\circ\xi$ solves that of $U$ with right
+  side $\eta_0$, then in coordinates $\tau\eta-\eta_0$ is almost everywhere a term
+  $\Xi(\text{first jet of }U,\ \text{point})\cdot\xi$ with a smooth coefficient $\Xi$: the
+  derivatives of $\xi$ cancel because $\tau$ is complex linear.
+  \item \textbf{Compact part (\texttt{Estimate.lean}).} On each disc the multiplier $\Xi$ is
+  bounded in $W^{k-1,2}$, so Rellich compactness for the bounded sequence $\xi_l\in W^{k,2}$
+  gives a subsequence along which the right-hand sides converge (\texttt{Rellich.lean}).
+  \item \textbf{Ends (\texttt{Tail.lean}, \texttt{Setup.lean}).} For $|s|$ large, $U$ is the orbit
+  and $\tau$ is stationary, so the coefficient is $\Psi(t,\text{first jet of the tube coordinates
+  of }u)$ and vanishes when that jet vanishes. The jet of $u$ is exponentially small, hence on
+  the window $s\in[M+j,M+j+1]$ the $W^{k-1,2}$ norm of the difference is at most a constant
+  times $e^{-\delta M}$ times the $W^{k-1,2}$ norm of $\xi$ on the neighbouring window.
+  \item \textbf{Summation (\texttt{Series.lean}, \texttt{Bounds.lean}).} A diagonal Rellich
+  subsequence converges on every window. Splitting the weighted series of windows into a finite
+  part, which tends to zero, and a remainder, which is uniformly small, shows that the weighted
+  tail norms of the differences tend to zero.
+\end{enumerate}
+\texttt{Basic.lean} assembles these steps into the theorem \texttt{proved}.
