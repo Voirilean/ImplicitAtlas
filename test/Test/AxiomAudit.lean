@@ -1088,6 +1088,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_STALK_DIAG_VANISH"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_STALK_OFF"] },
     { module := voirileanMkName ["Targets", "XT3_ABSOLUTE_RELATIVE_ZEROTH_REL_STALK_SLICE"] },
+    { module := voirileanMkName ["Targets", "XT3_COFINAL_TRIANG_FROM_TUBE"] },
     { module := voirileanMkName ["Targets", "XT3_COFINAL_TUBULAR_PROJ"] },
     { module := voirileanMkName ["Targets", "XT3_COFINAL_WHITNEY_EMBED"] },
     { module := voirileanMkName ["Targets", "XT3_DERIVED_PAIRINGS"] },
