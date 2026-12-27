@@ -1,0 +1,36 @@
+\section{XT3\_TRF\_FIT\_SECANT: Secant Embedding Preservation}
+
+\subsection{Goal}
+Given an affine-independent $(n+1)$-tuple $v : \mathrm{Fin}(n+1) \to \mathbb{R}^n$ defining the closed affine $n$-simplex $\Delta = \mathrm{closedAffineSimplex}(v)$, and a $C^\infty$ injective immersion $F : \mathbb{R}^n \to \mathbb{R}^N$ on $\Delta$, prove that for every $\varepsilon > 0$ there exist a finite triangulation $T : \mathrm{Tri}(\Delta)$ and vertex values $c : T.V \to \mathbb{R}^N$ such that the piecewise-linear (secant) map
+\[
+  L(x) = \sum_{i \in T.V} \lambda_T(x, i)\, c(i)
+\]
+satisfies:
+\begin{enumerate}
+  \item $\mathrm{dist}(L(x), F(x)) \le \varepsilon$ for all $x \in \Delta$, and
+  \item $L$ is injective on $\Delta$.
+\end{enumerate}
+
+\subsection{Proof Architecture}
+Following Munkres, \emph{Elementary Differential Topology}, \S 9 (Lemma 9.4 and Theorem 9.6), we construct a uniform $m$-fold Freudenthal/Kuhn triangulation of the standard $n$-simplex and transport it to $\Delta$ via the unique affine isomorphism from the standard simplex onto $\Delta$.
+
+\paragraph{1. Kuhn Triangulation (\texttt{Kuhn.lean}).}
+For any $m \ge 1$, the standard $n$-simplex $\Delta^n_{\mathrm{std}} = \{u \in [0,1]^n : u_0 \ge u_1 \ge \dots \ge u_{n-1} \ge 0\}$ is partitioned into Kuhn cells indexed by integer grid points $a \in \{0,\dots,m-1\}^n$ and permutations $\sigma \in S_n$.
+\begin{itemize}
+  \item \texttt{orderSimplex} defines the ordered standard simplex and its affine isomorphism to $\Delta$.
+  \item \texttt{kuhnTri} packages the finite triangulation $T_m : \mathrm{Tri}(\Delta)$ with vertex values $c(i) = F(\mathrm{vert}(i))$, proving partition of unity, convexity/support on each closed Kuhn simplex, and continuity of the barycentric coordinates $\lambda_{T_m}$.
+  \item \texttt{kuhn\_simplex\_secant\_lip} establishes the key secant-vs-differential Lipschitz bound on each Kuhn simplex $K$: if $\sup_{x,y \in K} \|DF(x) - DF(y)\| \le \eta$, then for all $x, y \in K$ and any basepoint $x_0 \in K$,
+  \[
+    \|(L(x) - L(y)) - DF(x_0)(x - y)\| \le C_n \, \eta \, \|x - y\|,
+  \]
+  where the geometric fullness/thickness constant $C_n$ depends only on the dimension $n$ and the affine map $v$ (independent of the refinement level $m$).
+\end{itemize}
+
+\paragraph{2. Compactness, Injectivity, and Approximation (\texttt{Basic.lean}).}
+\begin{itemize}
+  \item \texttt{norm\_sub\_le\_of\_finite\_closed\_cover}: A piecewise Lipschitz lemma on a convex domain covered by finitely many closed sets: if a continuous map $G$ is $M$-Lipschitz on each piece of the cover, then $G$ is $M$-Lipschitz on the entire convex domain.
+  \item \textbf{Uniform immersion lower bound}: By compactness of $\Delta \times S^{n-1}$ and continuity of $(x,u) \mapsto \|DF(x)u\|$, there exists $\kappa > 0$ such that $\|DF(x)u\| \ge \kappa \|u\|$ for all $x \in \Delta$ and $u \in \mathbb{R}^n$.
+  \item \textbf{Uniform continuity of $F$ and $DF$}: Since $\Delta$ is compact, both $F$ and $DF$ are uniformly continuous on $\Delta$. We pick a small local radius $\rho > 0$ such that on every $\rho$-ball, $DF$ oscillates by at most $\eta$ (making the local secant error strictly smaller than $\frac{\kappa}{2}\|x-y\|$).
+  \item \textbf{Global separation}: On the compact off-diagonal set $\{(x,y) \in \Delta \times \Delta : \mathrm{dist}(x,y) \ge \rho\}$, injectivity and continuity of $F$ give a positive separation $\delta_0 = \inf_{\mathrm{dist}(x,y) \ge \rho} \|F(x) - F(y)\| > 0$.
+  \item \textbf{Conclusion (\texttt{proved})}: Choosing the Kuhn refinement $m$ large enough that every Kuhn simplex has diameter $< \min(\rho, \delta_F)$ gives $\|L(x) - F(x)\| \le \min(\varepsilon, \delta_0 / 3)$ everywhere on $\Delta$. For any $x \neq y \in \Delta$: if $\mathrm{dist}(x,y) \ge \rho$, the triangle inequality yields $\|L(x) - L(y)\| \ge \delta_0 / 3 > 0$; if $\mathrm{dist}(x,y) < \rho$, applying \texttt{norm\_sub\_le\_of\_finite\_closed\_cover} to $G(z) = L(z) - DF(x)(z)$ on the segment $[x,y]$ yields $\|L(x) - L(y)\| \ge \frac{\kappa}{2}\|x-y\| > 0$. Hence $L$ is both an $\varepsilon$-approximation and globally injective.
+\end{itemize}
