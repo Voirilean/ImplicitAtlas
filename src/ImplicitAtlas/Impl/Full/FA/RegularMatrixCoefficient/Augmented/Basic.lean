@@ -613,7 +613,9 @@ theorem proved : RegularAugmentedStatement := by
     rw [h]
     rfl
   refine Exists.elim (ρ.pair_class t hs) fun z0 hz0 => ?_
-  have hsv' := hsv z0 hz0.2
+  have hsign : ((t.vdim.negOnePow : ℤˣ) : ℤ) = 1 := by
+    rw [ht, Int.negOnePow_zero, Units.val_one]
+  have hsv' := hsv z0 (hz0.2.trans (by rw [hsign]; exact one_smul ℤ _))
   have hcore := core (ρ.augCoh t) (ρ.augPushCoh t) (ρ.augObsCoh t) top htopc hmax ht hd
     (fun a b h hne m x => relV_zero ρ hreg t ht h
       (fun ha => hne ((FModule.Strata.codim_eq_zero_iff

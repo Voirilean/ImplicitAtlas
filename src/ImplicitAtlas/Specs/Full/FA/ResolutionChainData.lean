@@ -376,8 +376,14 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
     (CochainComplex.mappingCone (bdArrow.app t)).homology (FreeResolution.cochainDegree t) ≅
       ModuleCat.of R ↥(GA.coeffSections ((ResolutionPullback.orientation ω toSemiMap.toHom).O t
           (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)) R)
-  /-- (iv) `(μ,λ)` is a cycle of the mapping cone whose class is the section `1 ⊗ f*ω`.  With the sign
-  convention of `CochainComplex.mappingCone` the cycle is `(-μ, λ)`. -/
+  /-- (iv) `(μ,λ)` is a cycle of the mapping cone whose class is the fundamental section.  With the
+  sign convention of `CochainComplex.mappingCone` the cycle is `(-μ, λ)`, and its class is
+  `(-1)^{vdim t} · (1 ⊗ f*ω_t)`.  The sign is forced: by (7.2.4), (7.2.5) and `systemBoundaryR`,
+  lower chains with classes `c_s ω_s` give `μ_t = c_L c_R dω_t` on product faces and
+  `μ_t = c_omit dω_t` on omitted faces, while the cone reads the boundary value from `-μ_t`, so
+  `c_t = -c_L c_R = -c_omit`.  Since `vdim t = vdim L + vdim R + 1 = vdim omit + 1`, the choice
+  `c_t = (-1)^{vdim t}` satisfies this and `c_t = 1` does not.  The sections `(-1)^{vdim t} ω_t`
+  are the fundamental classes of the paper for the outward-normal-first boundary orientation. -/
   pair_class : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
     (h : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t),
     ∃ z : (CochainComplex.mappingCone (bdArrow.app t)).cycles (FreeResolution.cochainDegree t),
@@ -389,6 +395,7 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
             (FreeResolution.cochainDegree t)).hom (chainSystem.chain t) ∧
       (coneIso t h).hom.hom (((CochainComplex.mappingCone (bdArrow.app t)).homologyπ
           (FreeResolution.cochainDegree t)).hom z) =
+        ((t.vdim.negOnePow : ℤˣ) : ℤ) •
         GA.oneSection ((ResolutionPullback.orientation ω toSemiMap.toHom).O t
             (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)) R
           ((ResolutionPullback.orientation ω toSemiMap.toHom).ω t h)

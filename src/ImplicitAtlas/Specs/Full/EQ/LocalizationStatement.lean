@@ -1616,7 +1616,10 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
           ((CochainComplex.mappingCone.inr (bdArrow.app t)).f
             (FA.FreeResolution.cochainDegree t)).hom (chainSystem.chain t) ∧
       (coneIso t h).hom.hom (((CochainComplex.mappingCone (bdArrow.app t)).homologyπ
-          (FA.FreeResolution.cochainDegree t)).hom z) = GA.oneSection ((FA.ResolutionPullback.orientation ω toSemiMap.toHom).O t
+          (FA.FreeResolution.cochainDegree t)).hom z) =
+        -- the fundamental class is `(-1)^{vdim t} · f*ω_t`; see `ResolutionChainData.pair_class`
+        ((t.vdim.negOnePow : ℤˣ) : ℤ) •
+        GA.oneSection ((FA.ResolutionPullback.orientation ω toSemiMap.toHom).O t
           (FA.FModule.Strata.top (FA.ResolutionPullback.diagram E toSemiMap.toHom).X t h)) R
         ((FA.ResolutionPullback.orientation ω toSemiMap.toHom).ω t h)
         ((FA.ResolutionPullback.orientation ω toSemiMap.toHom).ω_section t h)
@@ -2161,6 +2164,8 @@ structure MFMixedCell {n : ℕ} (ρ : MFAugmentedResolutionCell E A ω R n) wher
           (chainSystem.chain t) ∧
       (coneIso t h).hom.hom (((CochainComplex.mappingCone (bdArrow.app t)).homologyπ
         (FA.FreeResolution.cochainDegree t)).hom z) =
+          -- the sign convention of `ResolutionChainData.pair_class`
+          ((t.vdim.negOnePow : ℤˣ) : ℤ) •
           GA.oneSection (ρ.pullbackOrientation.O t
             (FA.FModule.Strata.top ρ.pullbackDiagram.X t h)) R
             (ρ.pullbackOrientation.ω t h) (ρ.pullbackOrientation.ω_section t h)

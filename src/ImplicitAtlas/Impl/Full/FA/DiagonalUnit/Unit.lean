@@ -493,7 +493,9 @@ theorem isUnit_diag : IsUnit (twistedCoefficient ρ (diagT ρ.toSemiMap.toHom p 
     rw [hmu, neg_zero, map_zero, zero_add] at hzl1
     refine cone_generates (ρ.bdArrow.app dt) hbd _ lam (ρ.coneIso dt hs) zl hzl1
       (fun m => ?_) z₀ hz₀
-    rw [hzl2]
+    have hsign : ((dt.vdim.negOnePow : ℤˣ) : ℤ) = 1 := by
+      rw [hv0, Int.negOnePow_zero, Units.val_one]
+    rw [hzl2, hsign, one_smul]
     haveI : Subsingleton (CornerSpace ρ.pullbackDiagram.toFlowCategoryDiagram dt top) :=
       ⟨fun a b => Subtype.ext (hsub.elim _ _)⟩
     haveI : Nonempty (CornerSpace ρ.pullbackDiagram.toFlowCategoryDiagram dt top) := by

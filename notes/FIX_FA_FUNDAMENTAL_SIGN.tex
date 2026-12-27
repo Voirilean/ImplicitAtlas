@@ -1,0 +1,43 @@
+\section*{FIX\_FA\_FUNDAMENTAL\_SIGN: the sign of the fundamental class (Def.\ 7.5.3 (iv))}
+
+\paragraph{Problem.} The fields \texttt{ResolutionChainData.pair\_class},
+\texttt{MFAugmentedResolutionCell.pair\_class} and \texttt{MFMixedCell.pair\_class}
+required $\mathrm{coneIso}_t[(-\mu_t,\lambda_t)]=\omega_t$ for every flow triple $t$.
+This contradicts the other locked conventions.
+
+\paragraph{Sign derivation.} Suppose the lower chains $\lambda_s$ have classes $c_s\omega_s$
+with $c_s=\pm1$. In $\mathrm{bdry}\,\lambda\,t$ (systemBoundaryR, (7.5.1)) a product face
+enters with the sign of (7.2.4) and an omitted face with the opposite of the sign of (7.2.5),
+so the boundary value of $\mu_t$ is $c_Lc_R\,d\omega_t$ on a product face and
+$c_{\mathrm{omit}}\,d\omega_t$ on an omitted face. Here $d\omega_t$ is the boundary part $a$
+of a relief cycle $(a,b)$ with $\partial b=-\iota a$, and the pinning of the cone sends
+$(a,b)$ to $\omega_t$. If $\mu_t=\kappa a$ then $\lambda_t=-\kappa b+z_0$ with $z_0$ closed
+relative to the boundary, hence $(-\mu_t,\lambda_t)=-\kappa(a,b)+(0,z_0)$ and the class is
+$-\kappa\,\omega_t+[z_0]$. Therefore the class $c_t$ must satisfy
+$c_t=-c_Lc_R=-c_{\mathrm{omit}}$. Since
+$\mathrm{vdim}\,t=\mathrm{vdim}\,L+\mathrm{vdim}\,R+1=\mathrm{vdim}(\mathrm{omit})+1$,
+the choice $c_t=(-1)^{\mathrm{vdim}\,t}$ satisfies both rules, while $c_t=1$ satisfies
+neither.
+
+\paragraph{Smallest counterexample to the old condition.} Let $Z$ be a point, $H$ trivial,
+$R=\mathbb Z$, let $X(p,q)$ and $X(q,r)$ be points and let $X(p,r)$ be an interval whose two
+ends are the broken trajectory through $q$. Then $\mathrm{vdim}\,X(p,r)=1$, the forced
+boundary value of $\mu_{pr}$ is $d\omega_{pr}$ at both ends, and $H^0$ of the interval
+relative to its boundary vanishes. So the class of $(-\mu_{pr},\lambda_{pr})$ is
+$-\omega_{pr}$ for every admissible $\lambda_{pr}$: the old condition has no solution,
+the corrected one holds.
+
+\paragraph{Relation to the paper.} $(-1)^{\mathrm{vdim}\,t}\omega_t$ are the fundamental
+classes of the paper for the boundary orientation with the outward normal first; the
+corrected condition states that $(\mu,\lambda)$ represents this class. Conditions at
+$\mathrm{vdim}\,t=0$ are unchanged.
+
+\paragraph{Changes.} The three \texttt{pair\_class} fields now have right-hand side
+$(-1)^{\mathrm{vdim}\,t}\cdot$\texttt{GA.oneSection}. The two proofs using the field,
+\texttt{RegularMatrixCoefficient/Augmented} and \texttt{DiagonalUnit/Unit}, only use it at
+$\mathrm{vdim}=0$, where the sign is $1$. No other field and no target changed.
+
+\paragraph{Check of the signs.} The values of the product and face terms, the identity on
+the cone side and the relief-cycle convention were also checked in Lean in the diagnostic
+file of session \texttt{5bd3dcdc} (job \texttt{830476f0}); the vanishing of the relative
+$H^0$ in the example is by hand.
