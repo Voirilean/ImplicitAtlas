@@ -1,0 +1,38 @@
+\section*{XT3\_FA2\_CYL\_COKER: finite dimensionality of the cokernel}
+
+\textbf{Statement.} For an admissible cylindrical elliptic datum $D$ (order $k\ge 6$, weights
+$\delta_b,\delta_m$) and every bounded realization $X$ of the weighted operator, the quotient
+$X_t/\operatorname{im}X_{\mathrm{op}}$ is finite dimensional.
+
+\textbf{References.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Lemma B.5.2 and Appendix C.4;
+R.~Lockhart and R.~McOwen, \emph{Elliptic differential operators on noncompact manifolds} (1985).
+
+\textbf{Method: a parametrix up to compact and small errors.}
+\begin{enumerate}
+\item \emph{Collars.} For each end there are $w_e,\varepsilon_e>0$ such that the change of chart is
+injective modulo the period on the extended collar, with smooth invertible frames.
+\item \emph{Small discs.} The formal adjoint satisfies $\|v\|\le\|P^*v\|$ for test functions on a
+small disc, so $Pv=f$ is weakly solvable in $L^2$. Cutting off and using interior regularity gives,
+for data bounded in $H^{k-1}$ and supported in the half disc, $v\in H^k$ compactly supported with
+$Pv=f+R$, where a subsequence of $R$ is Cauchy in $H^{k-1}$.
+\item \emph{Far ends.} The limit operator $P_\kappa$ on the whole cylinder is solvable with
+$\|u\|_{H^k}\le C\|g\|_{H^{k-1}}$ (the weight is not critical). Cutting off far out leaves an error
+$P+Q$, where $\|P\|$ is as small as wanted (the coefficients converge to their limits) and $Q$ is
+compact (supported where the derivative of the cut off does not vanish).
+\item \emph{Partition of unity.} Finitely many discs cover the compact part, finitely many discs
+(made periodic) cover a bounded piece of every end, and the far part is treated by (3). The weights
+together with the cut off functions of the ends add up to one, on all charts and on all ends.
+\item \emph{Approximation.} Hence for every bounded sequence $\eta_n$ of the target there are
+$i\ne j$, a source $s$ and $\theta=Ds$ with $\|\eta_i-\eta_j-\theta\|<1$: the error
+$\eta_n-\theta_n$ is minus the sum of the compact errors and of the small errors.
+\item \emph{Riesz.} The image $V$ of $X_{\mathrm{op}}$ is closed (card XT3\_FA2\_CYL\_KERRANGE).
+If $X_t/V$ were infinite dimensional, the Riesz lemma would give a bounded sequence in $X_t/V$ with
+pairwise distances at least $1$; lifting it and applying (5) is a contradiction.
+\end{enumerate}
+
+\textbf{Lean.} The modules are in
+\texttt{Impl/Full/EL/CylindricalFredholm/Cokernel/}: \texttt{Local} (step 2), \texttt{End},
+\texttt{Periodic}, \texttt{Cylinder}, \texttt{Far}, \texttt{FarEnd} (step 3), \texttt{Transport},
+\texttt{Pieces}, \texttt{Glue}, \texttt{Partition}, \texttt{Sources}, \texttt{Assembly} (steps 1 and
+4), \texttt{Basic} (\texttt{approx}, step 5, and \texttt{finiteDimensional\_coker}, step 6).
