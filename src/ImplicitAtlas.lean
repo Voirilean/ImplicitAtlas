@@ -907,6 +907,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Cone.Pair.Squares.Poin
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Cone.Pair.Squares.Projection
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Cone.Pair.Squares.Representative
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Cone.Pair.Squares.Right
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.IdentificationChange
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.IdentificationChange.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkAssembly
