@@ -562,6 +562,9 @@ import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Mobius
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Remark
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Near
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Rigid
+import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Local
+import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Surface
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Compact.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Neck.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Neck.Decay

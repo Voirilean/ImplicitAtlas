@@ -1,0 +1,46 @@
+\section{Energy gap for holomorphic maps from compact Riemann surfaces}
+Let \((X,\omega)\) be a closed symplectic manifold with a tame almost complex structure \(J\).
+There is \(\delta>0\), depending only on \((X,\omega,J)\), such that every holomorphic map
+\(f\) from a compact Riemann surface \(S\) which is nonconstant on a connected clopen set
+\(A\subset S\) has energy at least \(\delta\) on \(A\). The proof is elementary: no mean value
+inequality, elliptic estimate or homology is used.
+
+\subsection{Local estimate}
+Fix a chart of \(X\), a compact convex set \(K\) in its image and \(v_0\in K\). Take a linear map
+\(\Lambda_{v_0}v=(Lv,LJ(v_0)v)\), so that \(J(v_0)\) becomes an isometry. For a holomorphic
+map \(U\) into \(K\) put \(W=\Lambda_{v_0}(U-v_0)\), \(F=|W|^2\) and
+\(e=\tfrac12(|W_x|^2+|W_y|^2)\). Since \(W_y=RW_x+O(|W|\,|W_x|)\) with \(R\) the rotation of the
+two factors, and \(W_{xx}+W_{yy}\) is a first order expression with coefficient \(\partial J\),
+one obtains, with a constant \(C\) depending only on the chart,
+\[
+  \Delta F\ge(4-8C|W|)\,e,\qquad |\nabla F|^2\le 4F(1+8C|W|)\,e,
+\]
+whenever \(C|W|\le\tfrac12\). This is \texttt{Local.chart\_ineq}.
+
+\subsection{Integration on the surface}
+A finite atlas with disjoint measurable pieces defines the integral of a conformal density
+(a family \(d_i\) with \(d_i=|\tau_{ij}'|^2d_j\circ\tau_{ij}\)). A partition of unity and the
+change of variables formula give Green's identity
+\(\int h\,\Delta F+\int\nabla h\cdot\nabla F=0\) for \(h\) supported where \(F\) is smooth
+(\texttt{Surface.green}).
+
+\subsection{Monotonicity}
+Let \(df(z_0)\ne0\) and \(v_0\) the chart image of \(f(z_0)\). Let \(\chi(s)=\psi(1-s)\), where
+\(\psi\) is the standard smooth function vanishing on \((-\infty,0]\), and set
+\[
+  G(t)=\int_A\chi(F/t^2)\,e .
+\]
+For small \(t\) the integrand is supported where \(|W|<t\), and \(F\) is smooth there.
+Differentiation under the integral gives \(tG'(t)=-2\int\chi'(F/t^2)\,(F/t^2)\,e\). Green's
+identity applied to \(h=\chi(F/t^2)\), together with the two local inequalities, gives
+\(tG'\ge(2-20Ct)\,G\). Hence \(G(t)e^{20Ct}/t^2\) is nondecreasing.
+
+\subsection{Density at the chosen point and conclusion}
+At \(z_0\) the differential of \(W\) is conformal and injective, \(|dW\,h|=|a|\,|h|\) with
+\(a\ne0\). Integrating over the disc of radius \(t/(3|a|)\) gives
+\(G(t)\ge\chi(1/4)\,\pi t^2/18\) for small \(t\). Monotonicity yields the same bound, up to the
+factor \(e^{-20Ct_1}\), at a radius \(t_1\) that depends only on the chart. Finally
+\(e\le K_E\cdot\) (energy density of \(f\)) by taming and compactness, so
+\(G(t_1)\le K_E\,E(f;A)\). This gives a uniform \(\delta_{x_0}\) for all maps with
+\(f(z_0)\) in a neighbourhood of \(x_0\in X\). Compactness of \(X\) finishes the proof, since a
+map nonconstant on the connected set \(A\) has \(df\ne0\) somewhere on \(A\).

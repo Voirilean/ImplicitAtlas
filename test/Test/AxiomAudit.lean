@@ -1196,6 +1196,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_SYSTEM_LIFT"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_TWISTED"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_UNIT"] },
+    { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_ENERGY_GAP"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_LOCAL_COMPACT"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_LOCAL_NECK"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_GROMOV_BASIS"] },
