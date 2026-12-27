@@ -1,0 +1,59 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\section*{XT3\_VIRTUAL\_CYCLE\_BOUNDARY: the boundary of the virtual fundamental class}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Lemmas 5.2.3--5.2.5, Remark 5.2.7 and
+Lemma A.4.8.  Code:
+\texttt{Impl/Full/XP/Completion/VirtualCycle/Boundary/Basic.lean}.
+
+This card is the parent of four cards.  Lemma 5.2.4 is \texttt{Boundary.Class.proved},
+Lemma 5.2.3 is \texttt{Boundary.Union.proved}, and the correspondence along a closed
+embedding (Lemma A.4.8) is \texttt{Boundary.Push.proved}.  What is proved here are the two
+consequences of Lemma 5.2.4 and the assembly.
+
+Throughout, $A$ is a finite implicit atlas with boundary on $X$, locally orientable, of virtual
+dimension $d$; $i\colon\partial X\to X$ is the inclusion; and
+\[
+0\to\mathfrak o_{X\,\mathrm{rel}\,\partial}\to\mathfrak o_X\xrightarrow{\ v\ }
+  i_*\mathfrak o_{\partial X}\to 0
+\]
+is the sequence (4.4.2) on compact sections, with connecting relation $\delta$ on \v{C}ech
+cohomology.  The sign in Lemma 5.2.4 of this library is
+$[X]^{\mathrm{vir}}(\delta a)=(-1)^{d-1}[\partial X]^{\mathrm{vir}}(a)$.
+
+\begin{lemma}[5.2.5]
+For $c\in\check H^{d-1}(X;\mathfrak o_X)$ one has
+$[\partial X]^{\mathrm{vir}}(i^*c)=0$.
+\end{lemma}
+\begin{proof}
+The paper argues that $[\partial X]^{\mathrm{vir}}$ lies in the image of $\delta^\vee$ by
+Lemma 5.2.4, so it is annihilated by the next map of the dual long exact sequence.  Here only
+the inclusion ``image $\subseteq$ kernel'' is needed, and it is read off the cochains:
+represent $c$ by a cocycle $z$ over a finite compact cover.  Then $z$ is itself a lift of
+$v(z)$ to the middle term and $dz=0$, so $\delta(i^*c)=0$
+(\texttt{connects\_zero}).  The functional $[X]^{\mathrm{vir}}$ exists by (5.1.4), and Lemma
+5.2.4 applied to the pair $(i^*c,0)$ gives
+$0=[X]^{\mathrm{vir}}(0)=(-1)^{d-1}[\partial X]^{\mathrm{vir}}(i^*c)$.  The sign is a unit.
+\end{proof}
+
+\begin{lemma}[Remark 5.2.7]
+Let $\partial X=P\sqcup Q$ with $P$ clopen, and let $a_P$, $a_Q$ be classes of
+$\mathfrak o_{\partial X}$ supported in $P$ and in $Q$ respectively (in the code,
+$a_P$ has coefficients vanishing on $Q$ and conversely).  If $a_P+a_Q=i^*c$ for a class $c$ on
+$X$, then
+$[\partial X]^{\mathrm{vir}}(a_P)=-[\partial X]^{\mathrm{vir}}(a_Q)$.
+\end{lemma}
+\begin{proof}
+Let $a$ be the sum of the two extensions by zero to coefficients vanishing on the (empty)
+boundary of $\partial X$.  Extending by zero in two steps is the same as in one step
+(\texttt{fromVanishing\_coeffInclusion}, by functoriality of \v{C}ech cohomology in the
+coefficients), so $a$ has the image $a_P+a_Q=i^*c$ in $\mathfrak o_{\partial X}$.  Lemma 5.2.5
+gives $[\partial X]^{\mathrm{vir}}(a)=0$, and linearity gives the claim.
+\end{proof}
+
+Which atlas computes each of the two parts is Lemma 5.2.3.  Following Remark 5.2.7, no
+perturbation is assumed to exist: the statement is about a given atlas with boundary.
+\end{document}

@@ -1204,6 +1204,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_VC_PRODUCT_INDUCED"] },
     { module := voirileanMkName ["Targets", "XT3_VC_PRODUCT_PARTIAL"] },
     { module := voirileanMkName ["Targets", "XT3_VC_PRODUCT_SHEAF"] },
+    { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_BOUNDARY"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_BOUNDARY_CLASS"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_BOUNDARY_CLASS_EXIST"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_BOUNDARY_CLASS_UNIQUE"] },
