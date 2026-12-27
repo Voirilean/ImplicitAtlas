@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_FLOER\_COEFF\_COUNT\_AUG: the augmented side of (7.8.2)}
+
+Target: \texttt{RegularAugmentedStatement} (Pardon \S7.3 (7.3.5), \S7.5), for virtual dimension
+$0$ when every point of every chart thickening is regular.  The general statement
+\texttt{AugmentedQuasiIsoStatement} is not proved and not used.
+
+Let $t$ have $\mathrm{vdim}=0$, let $s_{\mathrm{top}}$ be the top stratum, and let
+$\mathcal B$ be the finite subatlas.
+
+\paragraph{Regularity.} $\mathcal B$ is a restriction of the pulled back atlas $f^*\mathcal A$,
+and $f^*\mathcal A$ is identified with $\mathcal A$, chart by chart, preserving regular loci.
+Hence every point of every chart of $\mathcal B$, and of its restrictions to closed strata, is
+regular.
+
+\paragraph{Lower strata are empty.} The closed stratum $X_{\le s}$ has virtual dimension
+$-\mathrm{codim}\,s$.  A point of $X_{\le s}$ is a regular point of the chart with empty index
+set, so $0\le -\mathrm{codim}\,s$.  Hence $X_{\le s}=\varnothing$ for $s\ne s_{\mathrm{top}}$.
+
+\paragraph{The top stratum.} Its dimension is $0$.  A regular boundary point needs dimension
+at least $1$, so $\partial X=\varnothing$.  The covering groups act freely at regular zeros: by
+axiom (ix) the kernel of $\Gamma_I\to\Gamma_\varnothing$ acts freely over regular points of
+$X_\varnothing$.  Hence $\mathcal B$ is locally orientable.
+
+\paragraph{Vanishing of the other terms.} For $s\ne s_{\mathrm{top}}$ the support set of every
+deformation space over $X_{\le s}$ is empty, so all relative chains vanish.  For $s_{\mathrm{top}}$
+the boundary part of the support set is empty, so all boundary chains vanish.  Therefore every
+term of (7.3.4) is zero, every term of (7.3.3) except $(s_{\mathrm{top}},s_{\mathrm{top}})$ is
+zero, and the flags of (7.3.3) are strict chains, so the vertex inclusion
+\[
+C^\bullet_{\mathrm{vir}}(X\ \mathrm{rel}\ \partial)\longrightarrow
+C^\bullet_{\mathrm{vir}}(X\ \mathrm{rel}\ \partial)^+
+\]
+is bijective in each degree.  No quasi-isomorphism theorem (Lemma A.7.3) is needed.
+
+\paragraph{The cycle.} Since the boundary complex vanishes, $\mu=0$, and the cycle $z_0$ given
+by \texttt{pair\_class} is $(0,\lambda)$.  So $d\lambda=0$.  Let $b$ be the unique chain of the
+top term mapping to $\lambda$; it is closed.  Put $W=(0,b)$.  The cone pinning
+\texttt{coneIso\_pinned} gives a cycle $z$ with $z=(0,\lambda)=z_0$, hence its class is
+$1\otimes\omega$, and the local values of $W$ are those of $\omega$.
+
+\paragraph{$s_*$.} With $b$ viewed in degree $d=0$,
+\[
+s_*\lambda=\iota_{\mathrm{top}}\big(\mathrm{push}(b)\big)
+\]
+on the nose, by the compatibility of the vertex inclusion with the unshifting map and with maps
+of diagrams.  So the class of $c_v=\mathrm{push}(b)$ is the virtual pushforward of $[b]$, and the
+element $y$ in the statement can be taken to be $0$.
+\end{document}
