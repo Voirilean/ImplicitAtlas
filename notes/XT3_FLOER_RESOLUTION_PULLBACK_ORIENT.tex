@@ -1,0 +1,64 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{XT3\_FLOER\_RESOLUTION\_PULLBACK\_ORIENT: pulled back coherent orientations}
+\date{}
+\begin{document}
+\maketitle
+
+Reference: J. Pardon, \emph{Implicit atlases and integral virtual fundamental classes},
+arXiv:1309.2370v6, Definition 7.2.6 (pullback) and Remark 7.5.4.
+
+\section*{Statement}
+Let $f\colon Y\to Z$ be a map of semisimplicial sets, $X/Z$ an $H$-equivariant flow category
+diagram with implicit atlas $A$ and equivariant coherent orientations $\omega$.
+There are equivariant coherent orientations $f^*\omega$ on $(f^*X,f^*A)$ whose underlying data is
+the pullback of the orientation data of $\omega$; the triple $(f^*X,f^*A,f^*\omega)$ is identified
+with the pullback of $(X,A,\omega)$; and for a face map $\delta$ between simplices
+$\delta^*(f^*\omega)=(f\circ\delta)^*\omega$.
+
+\section*{Construction}
+The orientation sheaf of $(\sigma,p,q)$ at a stratum $s$ of $f^*X$ is the pullback of
+$\omega_{O}(f\sigma,p,q,\kappa s)$ along the identification of the closed strata
+$g\colon (f^*X)(\sigma,p,q)_{\le s}\cong X(f\sigma,p,q)_{\le\kappa s}$.  Orientation lines of the
+charts are transported along the identification of the thickenings.
+
+\subsection*{Pinning}
+The boundary, product and face isomorphisms of $f^*\omega$ are pinned by the chart maps of
+$f^*A$: each pinning identity of $\omega$ is transported along the homeomorphisms of the regular
+loci and of the obstruction spaces induced by the identification of the atlases.  The pushforward
+of germs commutes with these homeomorphisms (naturality of the point local homology).
+
+\subsection*{Continuity}
+A family of fibre elements over $K$ is a local section for the pulled back sheaf exactly when the
+transported family over $g(K)$ is a local section for the original sheaf, so the three section
+axioms reduce to those of $\omega$.
+
+\subsection*{The action of $H$}
+The lift $\theta$ of $f^*\omega$ at $h\in H$ is $\theta_\omega$ conjugated by the fibre
+identifications at $x$ and at $hx$.  Invariance of $f^*\omega$ and the pinning of $\theta$ by
+the action on the thickenings follow from the same properties of $\omega$, using that the
+identification of the atlases intertwines the actions.
+
+\subsection*{Identification with the pullback}
+The strata isomorphisms $\kappa$, the homeomorphisms of closed strata and thickenings and the
+bijection of index sets are those of the pulled back atlas.  The orientation isomorphisms are the
+fibre identifications; on interior and boundary chart lines the required compatibility is the
+definition of the orientation identification of $f^*A$.
+
+\subsection*{Composition}
+The orientation data of $\delta^*f^*\omega$ and of $(f\delta)^*\omega$ agree.  For the lifts
+$\theta$, both sides are identified with $\theta_\omega$ applied to the same element of the fibre of
+$\omega$: the two-step fibre identification along $\delta$ and then $f$ is the identification
+along $f\delta$ (functoriality of the stalk of a pulled back sheaf).  Since the identifications are
+isomorphisms, the lifts coincide.
+
+\section*{Lean}
+All statements are in
+\texttt{ImplicitAtlas/Impl/Full/FA/ResolutionPullback/Orientation/}: \texttt{Germ}, \texttt{Datum},
+\texttt{Pinned}, \texttt{PinnedFace}, \texttt{PinnedProd}, \texttt{Continuous}, \texttt{Theta},
+\texttt{Defn} (the definition \texttt{orientation}), \texttt{Identification}
+(\texttt{pullbackIdentificationData}), \texttt{Composition} (\texttt{orientation\_comp}) and
+\texttt{Main} (\texttt{orientation\_proved}).
+\end{document}

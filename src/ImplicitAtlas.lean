@@ -393,6 +393,17 @@ import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Compose
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Factors
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Main
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Transport
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Composition
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Continuous
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Datum
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Defn
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Germ
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Identification
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Main
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Pinned
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.PinnedFace
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.PinnedProd
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Orientation.Theta
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportAtlas.Basic
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportAtlas.Main
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.TransportSheaf.Basic
