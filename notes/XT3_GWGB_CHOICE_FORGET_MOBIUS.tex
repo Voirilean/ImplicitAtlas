@@ -1,0 +1,32 @@
+\section*{XT3\_GWGB\_CHOICE\_FORGET\_MOBIUS: M\"obius Automorphism Moving the Last Mark}
+
+Let $B$ be a stable $(g, k+1)$-marked nodal curve (Pardon, Definition~9.1.1) such that the
+connected component $K = \mathrm{cc}(\tilde{z}_k)$ of the normalization carrying the unique
+preimage $\tilde{z}_k = \mathrm{lastLift}(B)$ of the last mark $z_k$ becomes an unstable
+rational component after forgetting $z_k$ (i.e.\ in $\mathrm{dropAux}(B)$).
+
+\paragraph{Exact special-point count.}
+Since $B$ is stable, $K$ is not unstable rational in $B$, so $|\mathrm{specialOn}(B, K)| \ge 3$.
+On the other hand, forgetting the last mark removes at most one special point from $K$
+(namely $\tilde{z}_k$), so $|\mathrm{specialOn}(\mathrm{dropAux}(B), K)| \le 2$ forces
+$|\mathrm{specialOn}(\mathrm{dropAux}(B), K)| = 2$.
+
+\paragraph{Construction of the M\"obius automorphism and descent.}
+Let $w \in B.C$ be a smooth point distinct from the retained marks $z_0, \dots, z_{k-1}$ whose
+normalization preimage $x_w$ lies in $\mathrm{lastBranch}(B) = E(K)$.
+\begin{enumerate}
+  \item If $w = z_k$, the identity automorphism of the normalization descends to the trivial
+        marked isomorphism $\mathrm{remarkCurve}(B, ![w]) \cong B$.
+  \item Otherwise, neither $x_w$ nor $\tilde{z}_k$ belongs to $\mathrm{specialOn}(\mathrm{dropAux}(B), K) = \{s_1, s_2\}$.
+        Applying genus-zero uniformization $\varphi : U \xrightarrow{\sim} \mathbb{CP}^1$ to
+        the clopen component $U = E(K)$ and normalizing $\psi(\varphi(s_1)) = \infty$,
+        $\psi(\varphi(s_2)) = 0$, the images $\psi(\varphi(x_w)) = z_w$ and
+        $\psi(\varphi(\tilde{z}_k)) = z_\ell$ lie in $\mathbb{C}^\times$.
+        Conjugating the scaling $z \mapsto (z_\ell z_w^{-1}) z$ back to $U$ fixes $s_1, s_2$
+        and sends $x_w$ to $\tilde{z}_k$.
+  \item Extending by the identity outside the clopen set $U$ yields a biholomorphic
+        automorphism $F$ of the normalization fixing every branch point and every preimage
+        of the retained marks while mapping $x_w \mapsto \tilde{z}_k$.
+        Descending $F$ across $\nu$ (\texttt{isoOfMoveLast}) gives the desired marked
+        isomorphism $\mathrm{remarkCurve}(B, ![w]) \xrightarrow{\sim} B$.
+\end{enumerate}

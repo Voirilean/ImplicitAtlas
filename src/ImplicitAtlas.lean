@@ -500,6 +500,7 @@ import ImplicitAtlas.Impl.Full.GW.FirstChernPairing.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceConstant
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Collapse
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Dense
+import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Mobius
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.ChoiceForget.Remark
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Rigid
 import ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback

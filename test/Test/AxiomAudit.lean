@@ -1157,6 +1157,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_GWGB_CHOICE_CONST"] },
     { module := voirileanMkName ["Targets", "XT3_GWGB_CHOICE_FORGET_COLLAPSE"] },
     { module := voirileanMkName ["Targets", "XT3_GWGB_CHOICE_FORGET_DENSE"] },
+    { module := voirileanMkName ["Targets", "XT3_GWGB_CHOICE_FORGET_MOBIUS"] },
     { module := voirileanMkName ["Targets", "XT3_GWGB_CHOICE_FORGET_REMARK"] },
     { module := voirileanMkName ["Targets", "XT3_GWGB_RIGID"] },
     { module := voirileanMkName ["Targets", "XT3_HA_CONVENTION"] },
