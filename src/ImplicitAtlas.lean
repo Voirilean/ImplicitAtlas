@@ -293,6 +293,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Transport
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActSStar.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugCone.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConePin.ConeQiso
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConePin.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConePin.Value

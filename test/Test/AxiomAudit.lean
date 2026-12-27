@@ -1182,6 +1182,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_FACE_PUSH"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_FACE_SSTAR"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_FUND"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_LAMBDA_CONE"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_LAMBDA_CONE_PIN"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_LAMBDA_CONE_SCALAR"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_PROD_INPUT"] },
