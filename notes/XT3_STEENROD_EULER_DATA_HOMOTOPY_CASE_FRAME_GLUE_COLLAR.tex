@@ -1,0 +1,23 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_FRAME\_GLUE\_COLLAR: (5.3.3) 项圈两端的纤维比较}
+
+\textbf{对象。} $X=S^{-1}(0)\subset B\times[0,1]$，秩一局部系统 $\mathcal O$，内点上给定同构
+$\theta_z:\mathcal O_z\cong\operatorname{Hom}(\mathfrak o(E_{z_B}),\mathfrak o(T_{z_B}B))$，且对每个局部族 $\sigma$，
+$\theta^{-1}\sigma$ 在内点附近由 $\mathcal O$ 的截面给出。项圈条件给出：距某一端不超过 $1/3$ 处 $S(y,t)=u(y)$
+（$u=s$ 或 $s'$），故 $u(y)=0$ 时整段 $\{y\}\times[\tau-\tfrac13,\tau+\tfrac13]\cap[0,1]$ 落在 $X$ 中。
+
+\textbf{标架。} 由局部秩一同构取开集 $U$ 与截面 $c$，使任意截面局部等于 $c$ 的常数倍，且各点芽 $c_z$ 无挠
+（\texttt{exists\_frame}）。因此 $c_z$ 是茎的基（\texttt{Frame.basis}）。
+
+\textbf{段上常值。} 固定 $(U,c)$ 与底点 $y$。$a\mapsto\theta_{(y,a)}(c)$（$a$ 为到端点的距离，$0<a<\delta$）局部常值：
+取经过给定值的局部族 $\beta$（已证的 \texttt{exists\_homFamily}），连续性假设给出截面 $b$ 使
+$\theta_w(b_w)=\beta_{w_B}$；在基点 $\theta$ 单射给出 $b=c$，故附近仍有 $\theta_w(c_w)=\beta_y$。区间连通故常值
+（\texttt{segValue\_const}）。此处不使用零点集的任何性质，只用 $t$ 方向。
+
+\textbf{定义与连续性。} 端点 $x$ 处令 $\theta'_x(c_x)=\theta_{(y,\delta/2)}(c_{(y,\delta/2)})$ 并线性延拓；
+内点处 $\theta'=\theta$。对局部族 $\sigma$，验证族 $z\mapsto{\theta'_z}^{-1}\sigma_{z_B}$ 局部由截面表示，再用
+\texttt{DR.DualSheaf.germFamily\_surjective} 拼成 $\operatorname{pr}^{-1}V$ 上的单一截面，因此
+\texttt{IsCylStalkComparison} 中可直接取 $W=V$。端点附近的验证：取 $a_x={\theta'_x}^{-1}\sigma_y$ 的代表
+$g$（$c$ 的常数倍，定义在 $U$ 上），先在段上一点 $(y,t_1)$ 处用连续性假设得到与 $g$ 一致的截面，再对邻近的
+$y'$ 用段上常值把结论从 $t_1$ 传到整段及端点。
+
+\textbf{范围。} 不需要 $B$ 的紧性、$s,s'$ 的横截性或零点集的局部连通性。
