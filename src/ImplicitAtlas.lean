@@ -750,6 +750,14 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Re
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Regularity.Proof
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.SemiFredholm.Proof
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Stability.Proof
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Component
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Ends
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Frames
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Geometry
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Glue
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Sobolev
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerBridge.Target
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Abstract
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Complete

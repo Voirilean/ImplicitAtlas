@@ -1,0 +1,39 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_FA2\_FLOER\_BRIDGE: the EL04 weighted spaces are the Floer models}
+
+\paragraph{Statement.} For an operator datum $x$, chart data $D$ with a smooth presentation
+\texttt{dict} of the Floer cylinder, admissible weights and any EL04 realization
+$r=(X_s,X_t,\dots)$ of $D$, and any Floer source and target models $W_s,W_t$, there are unique
+topological isomorphisms $X_s\cong W_s$, $X_t\cong W_t$ carrying a representative to the
+corresponding representative (\texttt{FloerEL04Bridge}; Pardon, arXiv:1309.2370v6, B.4, C.4).
+
+\paragraph{Charts, lifts and ends.} The core charts of $D$ are related to the cylinder by local
+diffeomorphic lifts modulo the period; on the two ends the frames relative to the orbit tubes
+give periodic coefficient functions. Weighted $W^{k,2}$ on an end is compared with the Floer tail
+norm through the reflection $s\mapsto -s$, the distance function and multiplication by
+$e^{\pm\delta d}$ (files \texttt{Geometry}, \texttt{Sobolev}, \texttt{Frames}, \texttt{Ends}).
+
+\paragraph{Total correspondence of representatives.} A locally Sobolev periodic section with
+weighted tails gives a punctured tuple (core coefficients, weighted end remainders, matching on
+the collars), and conversely a tuple is glued to a periodic section (\texttt{Glue},
+\texttt{Component}). On the target side an anti-linear form $\zeta$ is determined by
+$\xi=\zeta(\partial_0)$, because $\zeta(\partial_1)=J\,\zeta(\partial_0)$; multiplication by
+$J(s,u)$ preserves local Sobolev classes and, far along the ends where $J$ is constant, the
+weighted tails (\texttt{Target}).
+
+\paragraph{Closed graph.} Let $V$ be a Banach space and $W$ a realization of a complete
+seminormed space $S$ of representatives. Suppose a correspondence $\mathrm{Rel}\subset V\times S$
+is total on both sides and linear, a correspondence with an a.e.\ zero representative forces
+zero, and geometric decay of norms on either side forces a.e.\ convergence of the
+representatives to $0$. Then the induced linear map $V\to W$ is bijective with closed graph,
+hence a topological isomorphism by the open mapping theorem (\texttt{compare\_iso}).
+
+\paragraph{Decay implies a.e.\ convergence.} If the chart or end norms of $f_n$ are at most
+$2^{-n}$ then $\int|f_n|^2\le 4^{-n}$ on the chart (resp.\ one period), so
+$\sum_n|f_n|^2<\infty$ a.e. The cores, the strips and the period translations cover the
+cylinder, and lifts and translations preserve null sets, so the sections converge to $0$ a.e.
+(\texttt{graph\_lim}). Together with the corresponding statement for the Floer norms this gives
+both isomorphisms (\texttt{source\_bridge}, \texttt{target\_bridge}, \texttt{proved}).
+\end{document}
