@@ -281,6 +281,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Generic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Raw
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.GoodConvex
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.GoodRestrict
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.HomK
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.StalkCrit
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.TensorQiso
