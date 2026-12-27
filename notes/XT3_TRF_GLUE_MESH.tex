@@ -1,0 +1,16 @@
+\section{XT3\_TRF\_GLUE\_MESH: Subordinate Barycentric Subdivision}
+
+\subsection{Target Declaration}
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Cofinal.TriangFromTube.Glue.Mesh.proved}
+
+\subsection{Literature Alignment}
+Munkres, \emph{Elementary Differential Topology}, \S 9--\S 10 (barycentric subdivision mesh decay and Lebesgue number subordination to finite open covers); Whitney, \emph{Geometric Integration Theory}, Ch.~IV \S 12.
+
+\subsection{Proof Outline}
+Let $T : \mathrm{Tri}\,X$ be a finite triangulation of a nonempty topological space $X$, and let $\{U_i\}_{i \in \mathrm{Fin}\,m}$ be a finite open cover of $X$.
+\begin{enumerate}
+  \item Pull the open cover back along the homeomorphism $T.e^{-1} : \mathrm{realSet}(T.F) \to X$ to an open cover $V_i = (T.e^{-1})^{-1}(U_i)$ of the compact metric space $\mathrm{realSet}(T.F) \subseteq (T.V \to \mathbb{R})$ (compactness is given by \texttt{isCompact\_realSet}).
+  \item Apply the Lebesgue number lemma (\texttt{lebesgue\_number\_lemma\_of\_metric}) to obtain $\delta > 0$ such that every open $\delta$-ball in $\mathrm{realSet}(T.F)$ lies inside some $V_i$.
+  \item Set $\delta' = \min(\varepsilon, \delta / 2) > 0$. By \texttt{exists\_fine}, there exist a barycentric subdivision $T' : \mathrm{Tri}\,X$, $\varepsilon' \le \delta'$, and $N \in \mathbb{N}$ satisfying $\mathrm{Fine}\,T\,T'\,\varepsilon'\,N$. Monotonicity in the mesh parameter yields $\mathrm{Fine}\,T\,T'\,\varepsilon\,N$.
+  \item For each face $A \in T'.F$, if the closed simplex $S_A = \{x \in X \mid \mathrm{supp}(\mathrm{lam}\,T'\,x) \subseteq A\}$ is nonempty with $x_0 \in S_A$, choose $i$ such that $B_\delta(T.e(x_0)) \subseteq V_i$. For any $x \in S_A$, \texttt{Fine.dist\_le} gives $\mathrm{dist}(T.e(x), T.e(x_0)) \le \varepsilon' < \delta$, hence $T.e(x) \in V_i$ and $x \in U_i$. If $S_A = \emptyset$, any index $i$ witnessing the cover at a point of the nonempty space $X$ suffices.
+\end{enumerate}
