@@ -622,6 +622,17 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseSurfaceExist.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassCollapseSurfaceLocal.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassHomotopy.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassStableRange.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.Chart
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.Disc
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.Energy
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.GraphLimit
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.Holo
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.Visible
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.VisibleCover
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.VisibleEnergy
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.VisibleLocal
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Limit.VisibleSpread
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Marks.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Marks.Energy
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Marks.Marking

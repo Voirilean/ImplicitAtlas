@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_LIMIT: the limit map without energy concentration}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+\texttt{Limit.Basic.proved} (McDuff--Salamon, proof of Theorem 5.3.1): for a sequence of stable
+$J$-holomorphic maps whose marked domains converge to a rigid curve, with no energy
+concentration and equicontinuous maps, a subsequence of the graphs converges to the graph of a
+map on the limit curve which is holomorphic on the normalization, and every component of the
+domains carrying a nonconstant map is seen on a nonconstant component of the limit.
+
+\section*{Proof}
+\begin{enumerate}
+\item \textbf{Graph limit} (\texttt{GraphLimit.lean}, \texttt{Chart.lean}). Convergence in the
+universal curve gives fibres of a versal family converging to the central fibre
+$C_{b_0}$; equicontinuity and compactness of $X$ give a subsequence whose maps converge to a
+continuous $u$ on the total space over the sequence.
+\item \textbf{Discs} (\texttt{Disc.lean}). Through every point of the central fibre which is not
+a branch of a node there are holomorphic discs in all nearby fibres, depending continuously on
+the base point.
+\item \textbf{Holomorphicity} (\texttt{Holo.lean}, \texttt{Energy.lean}). Non-concentration
+gives small energy on small discs, so local compactness gives convergence of the maps on discs
+together with their energies, and the limit is holomorphic off the branches. The branches are
+finitely many, the energy of the limit is finite, and removal of singularities applies.
+\item \textbf{Visibility} (\texttt{Visible*.lean}). Suppose components $A_k$ with nonconstant
+maps are not seen. Each carries energy at least the gap $\delta$. The part near the nodes is at
+most $\delta/2$ by non-concentration; the rest of the fibre is covered by finitely many discs
+(\texttt{VisibleCover}), so after passing to a subsequence a fixed set of discs carries at least
+$\delta/2$ (\texttt{VisibleEnergy}). Hence the limit is nonconstant on one of these discs, and on
+the component $B_0$ containing it. A clopen family in the nearby fibres containing the disc at
+one point of $B_0$ contains the discs at all its points (\texttt{VisibleLocal},
+\texttt{VisibleSpread}); a finite net of $B_0$ then shows that $B_0$ lies within $\varepsilon$
+of $A_k$, a contradiction.
+\end{enumerate}
+\end{document}
