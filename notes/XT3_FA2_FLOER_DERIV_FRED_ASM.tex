@@ -1,0 +1,13 @@
+\section*{XT3\_FA2\_FLOER\_DERIV\_FRED\_ASM: Fredholmness of the Linearized Floer Operator from an EL04 Presentation}
+
+\paragraph{Statement.}
+Let $x$ be a Floer operator datum, $D$ an admissible EL04 cylindrical elliptic presentation of $x$ with dictionary $d$ matching the linearized Floer derivative with respect to a connection $C$, and let $A : W \to Y$ be any bounded linear operator between complete Floer source/target models $(m_s, m_t)$ realizing the weak Floer derivative equations (\texttt{RealizesFloerDerivativeOn}). Then $A$ is Fredholm (\texttt{fredholmCondition A}).
+
+\paragraph{Proof Outline.}
+\begin{enumerate}
+  \item By Lockhart--McOwen cylindrical elliptic Fredholm theory (\texttt{Rows.cylindrical}), $D$ admits a Banach realization $r$ with complete weighted spaces $X_s, X_t$ and a bounded Fredholm operator $r.\mathrm{op} : X_s \to X_t$ satisfying the weak equations \texttt{IsWeakImage}.
+  \item By \texttt{FloerBridge.proved}, there exist topological linear isomorphisms $e_s : X_s \xrightarrow{\sim} W$ and $e_t : X_t \xrightarrow{\sim} Y$ preserving the dictionary correspondences \texttt{SrcCorr} and \texttt{TgtCorr}.
+  \item Using \texttt{FloerBridge.section\_of\_tuple} and \texttt{antiForm}, every $s \in \mathrm{srcSections}$ (resp.\ $t \in \mathrm{tgtSections}$) corresponds to a representative $\xi$ in $m_s$'s source carrier (resp.\ $\zeta$ in $m_t$'s target carrier).
+  \item For any $w \in W$, setting $u = e_s^{-1}(w)$ and picking representatives $s$ of $u$ and $t$ of $r.\mathrm{op}(u)$ gives \texttt{IsWeakImage} for $(s, t)$, hence $m_t.\mathrm{rel}(A w, \zeta)$ by \texttt{RealizesFloerDerivativeOn.weakImage\_iff} and \texttt{FloerThickening.Bridge.proved}. Since $m_t.\mathrm{rel}(e_t(r.\mathrm{op}(u)), \zeta)$ also holds, injectivity of $m_t.\mathrm{rel}$ yields $A = e_t \circ r.\mathrm{op} \circ e_s^{-1}$.
+  \item Conjugation by continuous linear equivalences preserves \texttt{fredholmCondition} (\texttt{FredholmTools.fredholmCondition\_comp\_continuousLinearEquiv}), so $A$ is Fredholm.
+\end{enumerate}
