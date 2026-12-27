@@ -1,0 +1,31 @@
+\section{GW\_TAME\_PATH\_CHARTREP: Chart Representation of Smooth Tangent Bundle Endomorphisms}
+
+Let $X$ be a $C^\infty$ manifold modelled on a real normed space $E$ (without requiring finite-dimensionality), and let $P : TX \to TX$ be a smooth vector bundle endomorphism, i.e., a family of continuous linear maps $P_x \in \mathcal{L}(T_x X, T_x X)$ such that $v \mapsto (v.1, P_{v.1}(v.2))$ is $C^\infty$ on $TX$.
+
+For a basepoint $x_0 \in X$, let $\varphi = \mathrm{extChartAt}_{x_0}$ with target $U = \varphi.\mathrm{target} \subset E$. We define:
+\begin{align*}
+  \mathrm{chartD}(x_0, x) &:= D\varphi(x) \in \mathcal{L}(E, E), \\
+  \mathrm{chartRep}(P, x_0)(y) &:= \mathrm{chartD}(x_0, \varphi^{-1}(y)) \circ P_{\varphi^{-1}(y)} \circ D\varphi^{-1}(y) \in \mathcal{L}(E, E).
+\end{align*}
+
+\paragraph{Computation in chart coordinates (\texttt{chartRep\_apply}).}
+For $x \in \varphi.\mathrm{source}$, we have $\varphi^{-1} \circ \varphi = \mathrm{id}$ on the open neighbourhood $\varphi.\mathrm{source}$ of $x$. By the manifold chain rule,
+\[
+  D\varphi^{-1}(\varphi(x)) \circ D\varphi(x) = \mathrm{id}_E.
+\]
+Hence for any $v \in T_x X$,
+\[
+  \mathrm{chartRep}(P, x_0)(\varphi(x))(\mathrm{chartD}(x_0, x)(v))
+  = \mathrm{chartD}(x_0, \varphi^{-1}(\varphi(x)))\bigl(P_{\varphi^{-1}(\varphi(x))}(v)\bigr)
+  = \mathrm{chartD}(x_0, x)(P_x(v)).
+\]
+
+\paragraph{Smoothness of the chart representation (\texttt{contDiffOn\_chartRep}).}
+Consider the evaluation map $F : E \times E \to E$, $F(y, c) = \mathrm{chartRep}(P, x_0)(y)(c)$.
+For any $(y_0, c_0) \in U \times E$, let $x_1 = \varphi^{-1}(y_0)$. Using \texttt{Bundle.contMDiffAt\_totalSpace} at $x_1$ and the identity $(\mathrm{trivializationAt}_{x_1}\langle x, c\rangle)_2 = \mathrm{chartD}(x_1, x)(c)$, the lift $g(y, c) = \langle \varphi^{-1}(y), D\varphi^{-1}(y)(c)\rangle \in TX$ has fiber coordinate equal locally to $D(\mathrm{extChartAt}_{x_1} \circ \varphi^{-1})(y)(c)$, which is $C^\infty$ since chart transitions are $C^\infty$. Composing $g$ with the smooth bundle endomorphism $\Phi(v) = \langle v.1, P_{v.1}(v.2)\rangle$ and the fiber projection of $\mathrm{trivializationAt}_{x_0}$ (which is $C^\infty$ on its open source containing $\Phi(g(y_0, c_0))$) yields $F \in C^\infty(U \times E, E)$.
+
+Since $U \times E$ is open in $E \times E$, the Fr\'echet derivative $DF : U \times E \to \mathcal{L}(E \times E, E)$ is $C^\infty$. For each $y \in U$, differentiating the continuous linear map $c \mapsto F(y, c) = \mathrm{chartRep}(P, x_0)(y)(c)$ at $c = 0$ gives
+\[
+  \mathrm{chartRep}(P, x_0)(y) = DF(y, 0) \circ \mathrm{inr}.
+\]
+Because $y \mapsto (y, 0)$ and post-composition with $\mathrm{inr} : E \to E \times E$ are $C^\infty$, it follows that $\mathrm{chartRep}(P, x_0)$ is $C^\infty$ on $U$.
