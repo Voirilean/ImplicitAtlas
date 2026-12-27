@@ -1,0 +1,28 @@
+\section*{XT3\_FA2\_FLOER\_LIN\_CONT\_OPER\_CORE\_JET: Local Coefficient Formula for Pulled-Back Floer Linearizations}
+
+We prove \texttt{FloerTransportedJetFormula} (Pardon arXiv:1309.2370v6, \S C.13.2) in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerLinearization.Continuity.Operator.CoreJet.Basic}.
+
+\subsection*{Proof Summary}
+Given a chart patch $V$ where $u_0$ and $u$ map $\overline{V}$ into the chart domain at $a$, with
+Sobolev regularity $W^{k,2}(V)$ ($k \ge 6$ from \texttt{F.small.1}):
+\begin{enumerate}
+  \item By Sobolev embedding (\texttt{representativeEmbedding}) and continuity of $u_0, u$, the chart
+        coordinates $c_0, c$ are $C^2$ on $V$, and $v_0 = e^{-1} \circ \chi$ admits a $C^2$
+        representative $R_\chi$ agreeing with $v_0$ almost everywhere on $V$.
+  \item By uniqueness of weak derivatives (\texttt{weak\_unique}) and classical-to-weak compatibility
+        (\texttt{extClassical\_weak}), the weak derivatives $U_0, U, d\chi$ coincide almost everywhere
+        on $V$ with the coordinate frames of $Dc_0, Dc, DR_\chi$.
+  \item Since the chart real transport $A = \texttt{floerChartTransport}\; R\; a$ is $C^\infty$ on the
+        open domain $\texttt{domD}\; R\; a$ (\texttt{phat\_smooth}), the transported coordinate section
+        $W(y) = A(c_0(y), c(y))(R_\chi(y))$ is $C^2$ on $V$, agrees almost everywhere with
+        $P.\texttt{vCoord}(\tau \xi_0)$, and has weak columns given by its classical Fr\'echet derivative
+        $A(c_0,c)\circ DR_\chi + (DA(c_0,c)\circ (Dc_0, Dc))(\cdot)(R_\chi)$.
+  \item Applying \texttt{FloerWeakEquation} on the patch $P = \langle a, n, e, V\rangle$ expresses
+        $\texttt{toCoords}_a(u(y))(\tau'_y(\eta_0(y)(\partial_d)))$ almost everywhere as
+        $\texttt{floerPrincipalValue}$ evaluated on these jets.
+  \item Finally, $\tau'_y$ is a continuous linear equivalence and its chart representation
+        $B = \texttt{floerChartComplexTransport}$ conjugates $\texttt{toCoords}_a(u_0(y))$ to
+        $\texttt{toCoords}_a(u(y)) \circ \tau'_y$, so applying $B^{-1} = \texttt{ContinuousLinearMap.inverse}\; B$
+        recovers \texttt{floerPulledValue} almost everywhere on $V$.
+\end{enumerate}
