@@ -1,0 +1,35 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\title{XT3\_FLOER\_AUGQ\_TRANSPORT: Quasi-isomorphism of \texttt{virtualTransport} for \texttt{restrMap}}
+\author{ImplicitAtlas Formalization}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement}
+For any flow category diagram $D$, corner atlas $A$ with finite base index sets, commutative ring $R$, augmentation data \texttt{data}, flow triple $t$, and strata $s \le u' \le u$ in $D.X.\mathrm{Strata}(t)$, the chain map
+\[
+  \mathrm{virtualTransport}(\mathrm{restrMap}\; \mathrm{data}\; t\; hs\; h, R, \mathrm{units}(t, u), \mathrm{units}(t, u')|_{\mathrm{im}})
+\]
+is a quasi-isomorphism, without any \texttt{LocallyOrientable} hypothesis.
+
+\section{Proof}
+By definition, for any atlas map $\varphi : P \to Q$,
+\[
+  \mathrm{virtualTransport}(\varphi) = \mathrm{totalMap}(\mathrm{relDiagramTransport}(\varphi)) \circ \mathrm{reindexTotal}(\varphi.\mathrm{intervalEmb}).
+\]
+The proof proceeds in three steps in \texttt{src/ImplicitAtlas/Impl/Full/FA/AugmentedCoherence/AugQiso/AugEnlarge/Transport.lean}:
+
+\begin{enumerate}
+  \item \textbf{Reindexing along an order isomorphism} (\texttt{reindexTotal\_quasiIso}):
+  Since $\varphi.\mathrm{intervalEmb} = \mathrm{Finset.mapEmbedding}(\varphi.\mathrm{idx}.\mathrm{toEmbedding})$ admits the strictly monotone inverse $\mathrm{Finset.mapEmbedding}(\varphi.\mathrm{idx}^{-1}.\mathrm{toEmbedding})$, the induced map on strict flags $\mathrm{pushFlag}$ is bijective in every column $p$. Hence $\mathrm{reindexColumn}$ and $\mathrm{reindexSum}$ are bijective in every degree $q$, so $\mathrm{reindexTotal}(\varphi.\mathrm{intervalEmb})$ is an isomorphism of cochain complexes, hence a quasi-isomorphism.
+
+  \item \textbf{Two-sided inverse of \texttt{restrMap}} (\texttt{restrMapInv}, \texttt{restrMap\_inv}):
+  The label isomorphism $\varphi.\mathrm{toLabelIso}$ is inverted by \texttt{labelIsoSymm}. On each thickening, $\varphi.\mathrm{chart}\; I\; K$ is the composition of the closed-stratum inclusion $\{y \mid \mathrm{level}(y) \le s\} \hookrightarrow \{y \mid \mathrm{level}(y) \le u'\}$, the homeomorphism $\mathrm{CornerIdentification.restr}\; t\; u'\; u\; h\; I$, and the index-set cast \texttt{spaceCast}. Because $\mathrm{CornerIdentification.restr\_level}$ preserves stratum levels, the inverse homeomorphism $(\mathrm{restr}\; t\; u'\; u\; h\; I)^{-1}$ maps $\{z \mid \mathrm{level}(z) \le s\}$ back into $\{y \mid \mathrm{level}(y) \le s\}$. Using the equivalences in \texttt{IsRestriction}, \texttt{foot\_closed}, and \texttt{foot\_of\_restrict}, this yields a two-sided inverse \texttt{AtlasMap} $\psi$.
+
+  \item \textbf{Partial transports and Lemma A.7.4} (\texttt{partialTransport\_quasiIso\_of\_inv}, \texttt{virtualTransport\_quasiIso}):
+  The two-sided inverse $\psi$ induces a two-sided inverse to $\mathrm{deformTo}$, $\mathrm{rawTransport}$, $\mathrm{obsLineIso}$, $\mathrm{dualObsMap}$, $\mathrm{twistedTransport}$, and finally $\mathrm{partialTransport}$ on every interval $(I, J)$. Thus every component of $\mathrm{relDiagramTransport}(\varphi)$ is an isomorphism (hence a quasi-isomorphism). Applying Lemma A.7.4 (\texttt{totalMap\_quasiIso}) and composing with $\mathrm{reindexTotal\_quasiIso}$ completes the proof.
+\end{enumerate}
+
+\end{document}

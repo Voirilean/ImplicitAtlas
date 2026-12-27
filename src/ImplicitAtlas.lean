@@ -287,6 +287,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.GoodTwoO
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.HomK
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.StalkCrit
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.TensorQiso
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.Transport
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.LeftGrow
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.LeftGrow.Chart
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Subposet
