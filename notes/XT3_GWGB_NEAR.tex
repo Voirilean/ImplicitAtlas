@@ -1,0 +1,21 @@
+\section*{XT3\_GWGB\_NEAR: nearby points have nearby Gromov bases}
+
+\paragraph{Statement.} The Gromov neighbourhood base of Pardon, arXiv:1309.2370v6,
+Definition 9.1.3 (p.~95) satisfies the nearby-centre condition of footnote~30:
+for $U\in N(x)$ there is $V\in N(x)$ such that every $y\in V$ has some $W\in N(y)$ with $W\subseteq U$.
+Lean: \texttt{ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Near.proved}.
+
+\paragraph{Proof.} Write $U=B_{a,\rho}(\varepsilon)$ with $\rho$ a rigidification with $\ell$ labels.
+Take $\eta\le\varepsilon$ from the separation lemma of the previous card (closeness to the graph of
+$(a,\rho)$ within $\eta$ excludes a collapsed unstable rational component) and put
+$V=B_{a,\rho}(\eta/2)$. For $y\in V$ choose $b$ and labels $L$ with $L$ within $\eta/2$ of $(a,\rho)$.
+Rigidify the stable curve $(b,L)$; this gives a rigidification $\sigma=(L,z)$ of the domain of $b$
+with $r$ further labels (\texttt{exists\_rig\_extending}). Let $H$ be the composite of the $r$
+one-label forgetful maps of the universal curves; it is uniformly continuous and sends the graph of
+$(b,\sigma)$ to the graph of $(b,L)$. Choose $\delta$ for $\eta/2$ and set $W=B_{b,\sigma}(\delta)$.
+If $(c,L')$ is $\delta$-close to $(b,\sigma)$, then $H(\Gamma_{c,L'})$ is within $\eta$ of
+$\Gamma_{a,\rho}$. Forgetting the labels of $L'$ one at a time, each step stays stable: otherwise a
+whole unstable rational component of $c$ is mapped by $H$ to a single point of the universal curve
+while staying $\eta$-close to the graph of $(a,\rho)$, which is excluded. Hence $H(\Gamma_{c,L'})$ is
+the graph of $c$ with $\ell$ labels, within $\eta\le\varepsilon$ of $(a,\rho)$, so $[c]\in U$
+(\texttt{forget\_tower}).
