@@ -1,0 +1,42 @@
+\section*{XT3\_FA2\_ELL\_ROWS\_ZERO\_CW：加权行零阶算子的紧性}
+
+\paragraph{结论.}
+设数据可容许且端部零阶系数指数衰减（\texttt{endDecay}）。对任意加权行的 Banach 实现 $R$ 和任意
+\texttt{ZeroOrderPart} $Z$，算子 $Z_{\mathrm{weighted}}\colon X_s\to X_t$ 是紧算子
+（Pardon, arXiv:1309.2370v6, \S B.5, \S C.5）。Lean 声明：
+\texttt{\ldots ZeroOrder.Weighted.proved}。
+
+\paragraph{步骤 1：算子由代表唯一确定.}
+兄弟卡 BOUND 给出的提升算子 $Z_w$ 满足：若 $s$ 代表 $x$，则 $wImg(s)$ 代表 $Z_wx$。
+由 \texttt{actsOnRepresentatives}，$Z_{\mathrm{weighted}}x$ 的任一代表与 $wImg(s)$ 几乎处处相等，
+故二者之差的目标范数为零，$Z_{\mathrm{weighted}}=Z_w$。
+
+\paragraph{步骤 2：有界序列的端部改造.}
+取 $\|x_n\|\le 1$ 的代表 $s_n=(\sigma_n,c_n,\rho_n)$。端部源表达式为 $c_n+e^{-Wd}\rho_n$，
+当 $c_n\neq0$（泡端）时它不在整条端的 $W^{k,2}$ 中。取截断 $\chi$（$d\le w$ 处为 $1$，
+$d\ge w+1$ 处为 $0$，$w$ 为领口宽度），令
+\[ f_n=\chi c_n+e^{-Wd}\rho_n . \]
+$f_n$ 在领口上与原表达式一致，且在整条端上一致有界于 $W^{k,2}$。于是兄弟卡 GLUE 的定理适用于
+$(\sigma_n,f_n)$：有子列使得 $\sigma_n$ 在每个穿孔核心上、$f_n$ 在端的每个有限柱段上
+于 $W^{k-1,2}$ 中 Cauchy。常数 $c_n$ 取值于有限维空间，再抽子列使其收敛。
+
+\paragraph{步骤 3：端部估计.}
+记 $E=e^{Wd}Z$（因 $Z$ 的衰减率 $\nu>W$，$E$ 各阶导数有界）。对任意 $T$，
+\[
+ e^{Wd}Z\bigl(c+e^{-Wd}\rho\bigr)
+ = \bigl(E-\chi_TE\chi\bigr)c \;+\; (\mathrm{cut}_TZ)\,\rho \;+\; (\chi_TE)\,f ,
+\]
+其中 $\chi_T=1-\mathrm{cut}_T$，$\mathrm{cut}_T$ 在 $d\le T$ 处为 $0$、$d\ge T+1$ 处为 $1$。
+\begin{itemize}
+\item 第一项是固定函数乘以常数，随 $c$ 的差趋于零；
+\item 第二项系数各阶导数不超过 $\mathrm{const}\cdot e^{-\nu T}$，故对 $\|\rho\|\le 2$ 一致小；
+\item 第三项系数有界且在 $d>T+1$ 处连同导数为零，故只用到 $f$ 在长度 $T+2$ 的有限柱段上的范数。
+\end{itemize}
+先取 $T$ 使第二项小于 $\varepsilon/4$，再取序号充分大使核心项、常数项、有限柱段项各不超过
+$\varepsilon/4$。核心部分用乘法估计 $\|\mathrm{coreZ}\cdot g\|_{k-1}\le K\|g\|_{k-1}$。
+因此像序列是 Cauchy 列，由目标空间完备性得紧性。
+
+\paragraph{所用的定量乘法估计.}
+若 $\alpha$ 的 $\le n$ 阶导数有界于 $C$，则 $\|\alpha h\|_{W^{n,2}}\le N_n^2 2^n C\,\|h\|_{W^{n,2}}$
+（$N_n$ 为多重指标个数）；若 $\alpha$ 及其导数在集合 $P$ 之外为零，右端只需 $h$ 的弱导数在 $P$ 上的
+$L^2$ 范数（模块 \texttt{Weighted/Estimates.lean}）。
