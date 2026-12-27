@@ -1,0 +1,38 @@
+\section*{XT3\_FLOER\_AUG\_TERMS\_SSTAR: naturality of (4.2.12) on augmented terms}
+
+Reference: Pardon, arXiv:1309.2370v6, (4.2.7), (4.2.12)--(4.2.14), Definition 7.3.3,
+(7.3.10).
+
+\subsection*{Statement}
+Write $\pi_{s,u}$ for the map (4.2.12) on the term $(s,u)$ (\texttt{pushApp}). Then
+\begin{enumerate}
+\item for $s\preceq s'\preceq u$: $\pi_{s',u}\circ (s_{s\to s'})_* = \pi_{s,u}$, where
+  $(s_{s\to s'})_*$ is the pushforward between closed strata (\texttt{push\_pushApp});
+\item for $s\preceq u'\preceq u$: $\pi_{s,u'}\circ\mathrm{ext}_{u\to u'} =
+  \mathrm{obs}_{u\to u'}\circ\pi_{s,u}$ (\texttt{extend\_pushApp}).
+\end{enumerate}
+Together they give \texttt{sStarTerms}. No coherence assumption on the data is used.
+
+\subsection*{Proof of (1)}
+Both sides are linear on the total complex of the interval diagram, so it suffices to test
+them on a summand $(\sigma, y)$ with $\sigma$ a strict flag of length $p$. The pushforward
+keeps $\sigma$ and acts on $y$. The map (4.2.12) vanishes for $p>0$
+(\texttt{virtualPush\_positive}); for $p=0$ it is $w(I,\emptyset)$ times the partial
+projection (4.2.7), and the inclusion of strata commutes with the obstruction projection
+$E\times\cdots\to E$, which gives the identity on invariant chains
+(\texttt{fixStratum\_obstruction}).
+
+\subsection*{Proof of (2)}
+The enlargement $\mathrm{ext}_{u\to u'}$ is: transport of the atlas, then $\otimes[E_{\rm new}]$,
+then (4.2.14). On a summand it sends $(\sigma,y)$ to $(\sigma^{\uparrow},
+\mathrm{adjoin}(\mathrm{tr}(y)\otimes[E_{\rm new}]))$. Hence $p>0$ contributes zero on both
+sides. For $p=0$:
+\begin{itemize}
+\item the weights agree, $w_{u'}(I^{\uparrow},\emptyset)=w_u(I,\emptyset)$, since the groups
+  indexed by $I$ are identified;
+\item (4.2.13) commutes with (4.2.7) (\texttt{adjoinRel\_partialPush}); rewriting it in the
+  cochain gradings of (4.2.7) gives \texttt{partialPush\_adjoinRel}. The Koszul sign is
+  $(-1)^{d\cdot 0}=1$ because $[E_{\rm new}]$ has cochain degree $0$;
+\item transport of the atlas commutes with the obstruction projection
+  (\texttt{partialPush\_transport}).
+\end{itemize}
