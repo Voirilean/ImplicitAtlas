@@ -1,0 +1,20 @@
+\section*{XT3\_FA2\_FLOER\_DERIV\_OPER\_REG}
+
+\textbf{Statement.}  Let $\xi$ lie in the source carrier $W^{k,2,\delta}(u^*TM)$ for one choice of
+norm data, and let $\eta$ be a periodic anti-linear one-form which solves the weak linearised
+Floer equation for $\xi$.  Then $\eta$ lies in the target carrier
+$W^{k-1,2,\delta}(\Omega^{0,1}\otimes u^*TM)$ for every choice of norm data.
+(Pardon, arXiv:1309.2370v6, (C.13.4).)
+
+\textbf{Proof.}  Membership in the target carrier consists of periodicity and anti-linearity, which
+are hypotheses, and of two estimates for each component $\eta(\partial_d)$:
+\begin{enumerate}
+\item local regularity $W^{k-1,2}_{\mathrm{loc}}$ in every patch, proved in the child card
+  \texttt{REG\_LOC} (\texttt{RegularityLocal.mem\_local}): in a patch the coordinates of
+  $\eta(\partial_d)$ are a linear expression in the first weak derivatives of the coordinates of
+  $u$ and $\xi$ with smooth coefficients, and one applies the multiplication estimate;
+\item a tail of finite weighted norm on both ends, proved in the child card \texttt{REG\_TAIL}
+  (\texttt{RegularityTail.isFloerTail}).
+\end{enumerate}
+The parent theorem \texttt{Regularity.mem\_targetCarrier} assembles these two statements; no
+further hypothesis is introduced.
