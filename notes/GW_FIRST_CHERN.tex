@@ -1,0 +1,39 @@
+\section*{GW\_FIRST\_CHERN: the pairing with the first Chern class}
+
+\textbf{Statement.} For a closed symplectic manifold $(X,\omega)$ modelled on $E$ and every
+$\omega$-tame $J$ there is exactly one $\varphi\colon H_2(X;\mathbb Z)\to\mathbb Z$ whose value on
+a cycle $c$ is the signed winding of the determinant of an edge frame in a filling frame, for every
+admissible choice of frames; the functional does not depend on $J$. Lean:
+\texttt{ImplicitAtlas.Impl.Full.GW.FirstChernPairing.Basic.proved}.
+
+\paragraph{1. Frames along a simplex.} Cover $X$ by finitely many tangent trivializations
+$\tau_c$ and take a subordinate partition of unity $(\rho_c)$. For $q,r\in X$ put
+$\Phi_{qr}=\sum_c\rho_c(q)\,\tau_c(r)^{-1}\tau_c(q)$ and
+$\Psi_{qr}=\tfrac12(\Phi_{qr}-J_r\Phi_{qr}J_q)$. Then $J_r\Psi_{qr}=\Psi_{qr}J_q$ and
+$\Psi_{qq}=1$. For $\sigma\colon\Delta^k\to X$ compactness gives $\delta>0$ such that
+$\Psi_{\sigma p,\sigma p'}$ is bijective and depends continuously on $(p,p')$ whenever
+$|p-p'|<\delta$. Transporting a frame at $\sigma(v_0)$ along the radial path
+$v_0+\tfrac iN(p-v_0)$, $i=0,\dots,N$, gives a continuous complex frame on all of $\Delta^k$.
+No triviality theorem for bundles is needed.
+
+\paragraph{2. Edge frames with prescribed ends.} Correct the frame of step 1 by a path in
+$GL_n(\mathbb C)$: on the complex line through $A_0,A_1$ the determinant is a nonzero polynomial,
+and the complement of its finitely many roots in $\mathbb C$ is path connected.
+
+\paragraph{3. Logarithms.} For a nonvanishing continuous $h$ on $\Delta^k$, choose $N$ so that
+consecutive ratios along the radial path lie in the slit plane; then
+$\log h(v_0)+\sum_{i<N}\log\bigl(h(p_{i+1})/h(p_i)\bigr)$ is a continuous logarithm of $h$. Two
+logarithms of the same function on an edge have the same total change.
+
+\paragraph{4. The cocycle.} (a) At the vertices the edge frames agree with the point frames, so the
+alternating sum of the three changes has exponential $1$: the obstruction of a triangle is an
+integer. (b) If $W$ is any continuous frame on the triangle, the obstruction may be computed with
+$W$, because $\det(W\to T)$ has a logarithm on $\Delta^2$ whose boundary changes telescope.
+(c) For two choices of data the obstructions differ by a function of the edges, which vanishes on
+cycles. (d) For a $3$-simplex take one frame $W$ on the whole simplex; by (b) every face is
+computed with $W$, and the six edge contributions cancel in pairs. Hence the cochain descends to
+$H_2$, giving existence; every class has a cycle representative, giving uniqueness.
+
+\paragraph{5. Independence of $J$.} $\Theta=1-J_BJ_A$ satisfies $\Theta J_A=J_B\Theta$, and
+$\Theta v=0$ forces $J_Bv=-J_Av$, contradicting tameness of both. Transporting all frames by
+$\Theta$ leaves every determinant ratio unchanged.
