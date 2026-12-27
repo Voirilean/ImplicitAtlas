@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{XT3\_FLOER\_AUGQ\_GOOD\_MAX: the largest good index set at a point}
+
+Fix an implicit atlas $A$ on $X$ with finite index set, a coefficient ring $R$ in which the
+group orders are units, and a point $x$. An index set $I$ is \emph{good} if the chart $X_I$ has
+a regular point over $x$.
+
+\begin{theorem}
+There is a good set $M$ containing every good set, and the vertex inclusion at $M$ into the
+homotopy colimit of the diagram of relative partial virtual cochains at $x$ is a
+quasi-isomorphism.
+\end{theorem}
+
+\begin{proof}
+Good sets are closed under union and there is at least one, so the union $M$ of all of them is
+good. It remains to verify the two hypotheses of the subposet lemma for the term
+$F(a,b)$, $a\subseteq b$.
+
+\emph{Outside $M$.} If $b\not\subseteq M$ then $b$ is not good. The sheaf $F(a,b)$ is pure, so
+its stalk has no cohomology in nonzero degrees, and the degree zero stalk vanishes because $x$
+does not lie in the regular image of $b$.
+
+\emph{Inside $M$.} Let $a\subseteq b'\subseteq b\subseteq M$; the map $F(a,b)\to F(a,b')$ is a
+unit multiple of the transfer. In nonzero degrees both sides vanish. In degree zero, if $x$ is
+a boundary point or $a$ is not good, both sides vanish. Otherwise $x$ lies in the footprint of
+$M$, hence of $b$ and of $b'$, and a regular point of $a$ over $x$ lifts to $b$ and to $b'$, so
+both are good. The transfers $(a,b)\to(a,a)$ and $(a,b')\to(a,a)$ are bijective, hence so is
+$(a,b)\to(a,b')$.
+\end{proof}
+
+The Lean statement is
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.AugQiso.GoodMax.good\_max}.
+\end{document}
