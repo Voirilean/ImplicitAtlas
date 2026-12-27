@@ -273,6 +273,19 @@ def emptyOm : CornerAtlas.EquivariantCoherentOrientation (emptyE hV) (emptyA hV)
   doubleFace t s := (noStratum hV s).elim
   θ _ t h := (not_supp hV t h).elim
   invariant _ t h := (not_supp hV t h).elim
+  identification := (emptyA hV).identification
+  pinned :=
+    { boundary_value := fun _ s => (noStratum hV s).elim
+      face_value := fun _ _ _ _ h' => (not_supp hV _ h').elim
+      prod_value := fun _ _ _ _ _ _ h₁ => (not_supp hV _ h₁).elim }
+  continuous :=
+    { boundary_section := fun _ s => (noStratum hV s).elim
+      face_section := fun _ _ _ _ h' => (not_supp hV _ h').elim
+      prod_section := fun _ _ _ _ _ h₁ => (not_supp hV _ h₁).elim }
+  identification_eq := rfl
+  theta_pinned :=
+    { theta_value := fun _ t h => (not_supp hV t h).elim
+      theta_section := fun _ t h => (not_supp hV t h).elim }
 
 end Empty
 

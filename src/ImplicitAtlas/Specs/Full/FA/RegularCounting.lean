@@ -487,7 +487,7 @@ structure EquivariantSubatlas {E : EquivariantFlowCategoryDiagram Z P H}
 
 /-- Compatibility of coherent orientations `omegaB` on a subatlas `B ⊆ A` with `omegaA` on `A`. -/
 structure SubatlasOrientationCompat {E : EquivariantFlowCategoryDiagram Z P H}
-    {B A : EquivariantCornerAtlas E} (_sub : EquivariantSubatlas B A)
+    {B A : EquivariantCornerAtlas E} (sub : EquivariantSubatlas B A)
     (ωB : CornerAtlas.EquivariantCoherentOrientation E B)
     (ωA : CornerAtlas.EquivariantCoherentOrientation E A) where
   fiberIso : ∀ (t : FlowTriple P) (h : E.X.Supp t)
@@ -497,6 +497,46 @@ structure SubatlasOrientationCompat {E : EquivariantFlowCategoryDiagram Z P H}
   omega_compat : ∀ (t : FlowTriple P) (h : E.X.Supp t)
     (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
     fiberIso t h x (ωB.ω t h x) = ωA.ω t h x
+  /-- `fiberIso` is induced by the chart homeomorphisms of the subatlas, at every zero
+  (boundary and corner points included): germs of representing relief cycles are compared at
+  interior points of the charts. -/
+  fiberIso_chart : ∀ (t : FlowTriple P) (h : E.X.Supp t)
+    (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h))
+    (I : Finset (cornerIndex E.toFlowCategoryDiagram B.index t (FModule.Strata.top E.X t h)))
+    (y : (B.atlas t (FModule.Strata.top E.X t h)).atlas.Regular I)
+    (foot : GA.Foot (B.atlas t (FModule.Strata.top E.X t h)).atlas.transitions ∅ I y.val
+      ((B.atlas t (FModule.Strata.top E.X t h)).atlas.base x))
+    (f : C((B.atlas t (FModule.Strata.top E.X t h)).atlas.Regular I,
+      (A.atlas t (FModule.Strata.top E.X t h)).atlas.Regular (I.image (fun a : cornerIndex E.toFlowCategoryDiagram B.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, sub.incl a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h))))))
+    (_ : Function.Injective f)
+    (_ : ∀ y', (f y').val = sub.chartHomeo t (FModule.Strata.top E.X t h) I y'.val)
+    (foot₂ : GA.Foot (A.atlas t (FModule.Strata.top E.X t h)).atlas.transitions ∅
+      (I.image (fun a : cornerIndex E.toFlowCategoryDiagram B.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, sub.incl a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h)))) (f y).val ((A.atlas t (FModule.Strata.top E.X t h)).atlas.base x))
+    (φ : C(GA.E (B.atlas t (FModule.Strata.top E.X t h)).atlas.lab I,
+      GA.E (A.atlas t (FModule.Strata.top E.X t h)).atlas.lab (I.image (fun a : cornerIndex E.toFlowCategoryDiagram B.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, sub.incl a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h))))))
+    (_ : ObsMatches (B.atlas t (FModule.Strata.top E.X t h)).atlas.lab (A.atlas t (FModule.Strata.top E.X t h)).atlas.lab
+      (fun a : cornerIndex E.toFlowCategoryDiagram B.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, sub.incl a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h))) I φ)
+    (v : ↥((ωB.O t (FModule.Strata.top E.X t h)).fiber x))
+    (w : ↥(GA.ObsLine (B.atlas t (FModule.Strata.top E.X t h)).atlas.lab I ℤ))
+    (w' : ↥(GA.ObsLine (A.atlas t (FModule.Strata.top E.X t h)).atlas.lab (I.image (fun a : cornerIndex E.toFlowCategoryDiagram B.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, sub.incl a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h)))) ℤ)),
+    PushesTo φ 0 0 (n := GA.dimE (B.atlas t (FModule.Strata.top E.X t h)).atlas.lab I)
+        (m := GA.dimE (A.atlas t (FModule.Strata.top E.X t h)).atlas.lab (I.image (fun a : cornerIndex E.toFlowCategoryDiagram B.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, sub.incl a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h))))) w w' →
+    GermPush f y
+      (ωB.isOrientation t (FModule.Strata.top E.X t h) I x y foot v w)
+      (ωA.isOrientation t (FModule.Strata.top E.X t h) _ x (f y) foot₂
+        (fiberIso t h x v) w')
 
 /-- **Statement of Lemma 7.8.1** (p. 72): passing to an equivariant subatlas `B ⊆ A` preserves
 the descended diagram `H(X)` up to canonical isomorphism `H0DiagramIso H_A H_B` (unique up to
@@ -642,7 +682,7 @@ structure EquivariantAtlasShrinking {E : EquivariantFlowCategoryDiagram Z P H}
 
 /-- Compatibility of coherent orientations `omega'` on a shrunk atlas `A'` with `omega` on `A`. -/
 structure ShrinkingOrientationCompat {E : EquivariantFlowCategoryDiagram Z P H}
-    {A' A : EquivariantCornerAtlas E} (_shr : EquivariantAtlasShrinking A' A)
+    {A' A : EquivariantCornerAtlas E} (shr : EquivariantAtlasShrinking A' A)
     (ω' : CornerAtlas.EquivariantCoherentOrientation E A')
     (ω : CornerAtlas.EquivariantCoherentOrientation E A) where
   fiberIso : ∀ (t : FlowTriple P) (h : E.X.Supp t)
@@ -652,6 +692,45 @@ structure ShrinkingOrientationCompat {E : EquivariantFlowCategoryDiagram Z P H}
   omega_compat : ∀ (t : FlowTriple P) (h : E.X.Supp t)
     (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h)),
     fiberIso t h x (ω'.ω t h x) = ω.ω t h x
+  /-- `fiberIso` is induced by the open embeddings of the shrunk thickenings, at every zero
+  (boundary and corner points included). -/
+  fiberIso_chart : ∀ (t : FlowTriple P) (h : E.X.Supp t)
+    (x : CornerSpace E.toFlowCategoryDiagram t (FModule.Strata.top E.X t h))
+    (I : Finset (cornerIndex E.toFlowCategoryDiagram A'.index t (FModule.Strata.top E.X t h)))
+    (y : (A'.atlas t (FModule.Strata.top E.X t h)).atlas.Regular I)
+    (foot : GA.Foot (A'.atlas t (FModule.Strata.top E.X t h)).atlas.transitions ∅ I y.val
+      ((A'.atlas t (FModule.Strata.top E.X t h)).atlas.base x))
+    (f : C((A'.atlas t (FModule.Strata.top E.X t h)).atlas.Regular I,
+      (A.atlas t (FModule.Strata.top E.X t h)).atlas.Regular (I.image (fun a : cornerIndex E.toFlowCategoryDiagram A'.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, shr.indexEquiv a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h))))))
+    (_ : Function.Injective f)
+    (_ : ∀ y', (f y').val = shr.shrinkEmb t (FModule.Strata.top E.X t h) I y'.val)
+    (foot₂ : GA.Foot (A.atlas t (FModule.Strata.top E.X t h)).atlas.transitions ∅
+      (I.image (fun a : cornerIndex E.toFlowCategoryDiagram A'.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, shr.indexEquiv a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h)))) (f y).val ((A.atlas t (FModule.Strata.top E.X t h)).atlas.base x))
+    (φ : C(GA.E (A'.atlas t (FModule.Strata.top E.X t h)).atlas.lab I,
+      GA.E (A.atlas t (FModule.Strata.top E.X t h)).atlas.lab (I.image (fun a : cornerIndex E.toFlowCategoryDiagram A'.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, shr.indexEquiv a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h))))))
+    (_ : ObsMatches (A'.atlas t (FModule.Strata.top E.X t h)).atlas.lab (A.atlas t (FModule.Strata.top E.X t h)).atlas.lab
+      (fun a : cornerIndex E.toFlowCategoryDiagram A'.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, shr.indexEquiv a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h))) I φ)
+    (v : ↥((ω'.O t (FModule.Strata.top E.X t h)).fiber x))
+    (w : ↥(GA.ObsLine (A'.atlas t (FModule.Strata.top E.X t h)).atlas.lab I ℤ))
+    (w' : ↥(GA.ObsLine (A.atlas t (FModule.Strata.top E.X t h)).atlas.lab (I.image (fun a : cornerIndex E.toFlowCategoryDiagram A'.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, shr.indexEquiv a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h)))) ℤ)),
+    PushesTo φ 0 0 (n := GA.dimE (A'.atlas t (FModule.Strata.top E.X t h)).atlas.lab I)
+        (m := GA.dimE (A.atlas t (FModule.Strata.top E.X t h)).atlas.lab (I.image (fun a : cornerIndex E.toFlowCategoryDiagram A'.index t (FModule.Strata.top E.X t h) =>
+        (⟨a.1, shr.indexEquiv a.1.1.triple a.2⟩ :
+          cornerIndex E.toFlowCategoryDiagram A.index t (FModule.Strata.top E.X t h))))) w w' →
+    GermPush f y
+      (ω'.isOrientation t (FModule.Strata.top E.X t h) I x y foot v w)
+      (ω.isOrientation t (FModule.Strata.top E.X t h) _ x (f y) foot₂
+        (fiberIso t h x v) w')
 
 /-- **Statement of Lemma 7.8.2** (pp. 72-73): shrinking the charts of an equivariant implicit
 atlas `A` to `A'` preserves the descended diagram `H(X)` up to canonical isomorphism

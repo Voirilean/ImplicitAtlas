@@ -1,0 +1,110 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,hyperref}
+\title{FIX\_FA\_COHERENT\_ORIENTATION：协调定向的几何钉定}
+\date{}
+\begin{document}
+\maketitle
+
+\section{问题}
+Pardon, \emph{Implicit atlases and integral virtual fundamental classes}, Def.~7.2.6 要求 $\omega$
+沿积映射、面映射诱导的定向层典范同构满足 (7.2.4)(7.2.5)。原定义里 \texttt{boundaryIso}、
+\texttt{prodIso}、\texttt{faceIso} 是任意数据：任给 $\varepsilon:\mathrm{FlowTriple}\to\mathbb Z^\times$，
+把 $\omega(t)$ 乘 $\varepsilon(t)$，\texttt{prodIso} 乘
+$\varepsilon_{\text{左}}\varepsilon_{\text{右}}\varepsilon(t)$，\texttt{faceIso} 乘
+$\varepsilon(\mathrm{omit})\varepsilon(t)$，结果仍满足全部字段，所以 (7.2.4)(7.2.5) 管不住 $\omega$ 的符号。
+
+\section{改法}
+\begin{itemize}
+\item 原结构改名为 \texttt{CoherentOrientationCore}；\texttt{CoherentOrientation} 在其上加
+  \texttt{identification : CornerIdentification A}、\texttt{pinned}、\texttt{continuous}。
+\item \texttt{EquivariantCoherentOrientation} 另加 \texttt{identification = E'.identification} 与
+  \texttt{theta\_pinned}。
+\item \texttt{SubatlasOrientationCompat}、\texttt{ShrinkingOrientationCompat} 各加
+  \texttt{fiberIso\_chart}：\texttt{fiberIso} 与 \texttt{isOrientation} 经 \texttt{chartHomeo}、
+  \texttt{shrinkEmb} 交换（Lemma~7.8.1、7.8.2）。
+\item 回归实例 \texttt{emptyOm} 补新字段。定理结论与 Targets 未改。
+\end{itemize}
+
+\subsection{在所有零点处比较}
+零点集 $X$ 里可以有孤立角点，附近没有任何内点零点（例如图卡 $[0,1)^2$、$s(x,y)=(x,y)$，
+$X$ 只有角点一点）。只在内点零点处钉定、再要求连续性，对这样的点什么也不约束。
+因此比较在\textbf{每个}零点 $y$ 处进行：取代表 $y$ 处取值的 relief cycle $c$（紧邻域 $K$），在 $y$ 的
+某邻域内的\textbf{图卡内点}（不要求是零点）上比较两边 cycle 在该点的局部同调类
+（谓词 \texttt{GermPush}、\texttt{GermBoundary}、\texttt{GermProd}）。
+\texttt{CompatibleIdentification} 含 \texttt{SheafIdentification}，故任何零点处的取值都有 relief cycle
+代表，条件不是空洞的。$y$ 本身是内点零点时，取 $y_1=y$ 即得原来的逐点条件。
+
+\subsection{约定}
+\begin{itemize}
+\item 边界取向外法向在前（与 \texttt{chartLine} 在边界点的约定一致）。
+\item 虚定向外积：$(f\boxtimes g)(\mathrm{cross}(a\otimes b))
+  =(-1)^{\dim E_{\text{左}}\cdot\mathrm{vdim}_{\text{右}}}\,\mathrm{cross}(fa\otimes gb)$。
+\item 积的条件对所有 \texttt{HA.RelativeShuffleLeibniz}~$\mathbb Z$ 陈述；主线已证
+  \texttt{relativeShuffleLeibniz}，条件非空。
+\end{itemize}
+\texttt{Continuous}（三个同构保持局部截面）予以保留。零点处的值已由钉定确定，连续性很可能可由此推出，
+但没有证明。
+
+\section{验证}
+\subsection{扭转引理失效（Lean 已检查，只在会话 scratch，未入主线）}
+\texttt{scratch/Rigid.lean} 中 \texttt{face\_pin\_rigid}、\texttt{prod\_pin\_rigid}：若 $c$ 与其扭转都满足
+钉定，则在任意零点 $y$（含边界点与角点）处，只要 $y$ 任意近处有图卡内点使代表 cycle 的类 $a$ 满足
+$2a\ne0$，就有 $\varepsilon(\mathrm{omit})\varepsilon(t)=1$，相应地
+$\varepsilon_{\text{左}}\varepsilon_{\text{右}}\varepsilon(t)=1$。假设里 relief cycle 的存在性作为前提给出。
+
+\subsection{孤立角点的例子（手算）}
+取 $p<o<q<r$，$X(p,r)$ 为单点，是余维 $2$ 的角：顶图卡 $[0,1)^2$，$s=\mathrm{id}$，两个积面
+$X(p,o)\times X(o,r)$、$X(p,q)\times X(q,r)$ 是两条边，角点是三重积。$X(p,o)$、$X(o,q)$、$X(q,r)$
+为点，$X(o,r)$ 的图卡是 $[0,1)$，零点在端点。
+\begin{itemize}
+\item \emph{典范定向满足新字段}：边上内点处 \texttt{prodIso} 就是叉积（带上述号），顶图卡边上点处
+  \texttt{boundaryIso} 就是外法向在前的边界类；角点处的条件只在邻近内点上比较，因此自动成立。
+  两条边界路径反号，与 \texttt{doubleFace} 一致。
+\item \emph{单独翻转 $\omega(p,r)$ 不满足}：为保住 \texttt{prod\_law} 须把进入 $(p,r)$ 两个面的
+  \texttt{prodIso} 乘 $-1$。对分解点 $o$，零点是边图卡的端点（边界点）。取因子内点
+  $y_1'\in(0,1)$ 靠近端点，像点处的类 $a_3$ 是 $H_1\cong\mathbb Z$ 的生成元；钉定同时要求
+  $\mathrm{cross}=\pm a_3$ 与 $\mathrm{cross}=\mp a_3$，故 $2a_3=0$，矛盾。
+\end{itemize}
+可满足性只有上述手算与空图实例，没有非空图卡的 Lean 构造。
+
+\section{本卡未动的自由字段及其对 Prop.~7.5.5 的影响}
+\texttt{FloerTheory} 中限制数据是 $\exists F$，提升性质 \texttt{boundaryLifting}~$\pi$ 要对任意相容的边界
+\texttt{ResolutionData} 给出填充。判断准则：某个自由字段能使性质为假，仅当填充时存在一条定律把
+顶层选择与边界上的给定值绑在一起，且该方程组可能无解。
+\textbf{以下全部是论证，没有反例，也没有形式化。}
+
+\subsection{可能使提升性质为假（建议优先钉定）}
+\begin{enumerate}
+\item \texttt{restrCycle}、\texttt{faceCycle}、乘积 cycle、\texttt{topVectorCycle}：任意链级代表。
+  \texttt{pair\_class} 只钉同调类，不钉代表；而 \texttt{FModule} 的 \texttt{assoc}、\texttt{face\_face}、
+  \texttt{prod\_face\_*} 是链级等式，把顶层代表与边界代表绑在一起。两个面时可由 shuffle 积的交换性解出，
+  三个及以上时边界代表未必能同时分解。建议钉成 \texttt{cycle}~$\alpha$（7.5.3(iii)）的外积。
+\item \texttt{ProductInput.exterior}：零映射被 \texttt{pair\_class} 在积项非零处排除，但链同伦的其它代表
+  仍自由，结合律把顶层与边界的选择耦合（由 \texttt{FIX\_VA\_EXTERIOR\_PRODUCT\_PINNING} 处理）。
+\item \texttt{augData.ident}：任意 \texttt{CornerIdentification}。顶层识别须与边界识别一起满足
+  \texttt{face\_face}、\texttt{prod\_assoc}，是系数在图卡自同构里的上闭链扩张问题，未见一般可解的理由。
+  建议要求它是 \texttt{pullbackAtlas.identification} 的限制。
+\item \texttt{subAtlasB} 的 \texttt{orientData}、\texttt{normalData}、\texttt{chartLevel}：没有要求是
+  \texttt{pullbackAtlas} 的限制；边界上取怪异值时顶层未必能扩张。修法同样是钉成限制。
+\end{enumerate}
+
+\subsection{看来只是多余的自由度}
+\begin{itemize}
+\item \texttt{faceSign}、\texttt{obsFaceSign}、\texttt{sign}、\texttt{obsSign}：在对应面项、积项非零处，
+  号被 \texttt{pair\_class}（以及 $s_*$ 相容性）逼成典范值；其余位置只满足“方块”型的 $\mathbb Z/2$
+  上闭链条件，预期顶层可解。后一句依赖分解偏序集的连通性，没有验证。
+  \texttt{sign}、\texttt{obsSign} 的典范值须按 (6.3.2) 链级外积的修订号
+  $(-1)^{(d+\dim E_A)|y|+\dim E_A\cdot e}$（$e$ 为右因子虚维数，\texttt{FIX\_VA\_EXTERIOR\_PRODUCT\_PINNING}）
+  重新计算，本卡没有算。该号在 $H^0$（$|y|=0$）上给出 $(-1)^{\dim E_{\text{左}}\cdot\mathrm{vdim}_{\text{右}}}$，
+  与 \texttt{prod\_value} 一致。
+\item \texttt{relAct}、\texttt{replacementAct}：没有跨单形层级的定律，顶层可自行选取。唯一顾虑是边界上
+  取非几何作用时 $\mu$ 的不变性，未深究。
+\item \texttt{PullbackIdentification} 缺拉回自然性：不进入提升性质（影响拉回类语句）。
+\item \texttt{cycle}~$\alpha$ 除不变性外没有使用。
+\end{itemize}
+
+\subsection{其它}
+\texttt{resolutionBoundaryLifting} 写的是单个 $f:\Delta^n\to Z$ 的提升性质，对一般 $Z$ 为假；没有被使用，
+本卡未改。
+\end{document}
