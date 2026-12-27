@@ -1,0 +1,24 @@
+\section*{XT3\_FLOER\_COFIB\_EQ：任意交换环上的 $H$-等变余纤维替换（定义 7.4.5）}
+
+出处：Pardon, \emph{Implicit atlases and integral virtual fundamental classes}
+(arXiv:1309.2370v6)，定义 7.4.5，引理 7.4.3--7.4.4。
+代码：\texttt{Impl/Full/FA/CofibrantExists/Main.lean}，
+\texttt{CofibrantExists.exists\_equivariant}（锁定目标 \texttt{verify\_XT3\_FLOER\_COFIB\_EQ}）。
+
+\paragraph{结论.}
+设 $W$ 是超复形值的 $\mathbb F$-模，各值余纤维、每个 $S_W(\sigma,p,q)$ 有限，$H$ 作用在生成元上
+（定义 7.2.1 (vi)--(viii)），并在 $W$ 上给出与面、积映射相容的余圈。则存在余纤维替换
+$\pi\colon Q\to W$（\texttt{FModule.CofibrantReplacement}）以及 $Q$ 上同类的作用，使 $\pi$ 等变。
+系数环任意。
+
+\paragraph{装配.}
+本卡只把子卡的结论装进 \texttt{CofibrantReplacement} 结构。
+\begin{enumerate}
+\item SOLVE（\texttt{exists\_equivariant\_solution}）给出 $Q,\pi$ 和等变作用，使定义 7.4.5 的递归
+  方程 \texttt{ReplacementEquations} 成立。它用到 ORDER 的良基性。
+\item PROPS（\texttt{replacement\_properties}）给出：$Q$ 逐项投射、边界映射是余纤维、
+  $\pi$ 满且为拟同构、支集相同，并且边界余极限余纤维。
+\item 结构中还要求每个 $Q(t)$ 是某个余纤维复形到 $W(t)$ 的映射柱，且 $\pi$ 是柱投影。
+  $t\in\operatorname{supp}W$ 时由递归方程直接得到，复形取边界余极限。$t$ 不在支集时
+  $Q(t)$ 与 $W(t)$ 都是零对象，取 $K=Q(t)$、$g=0$：零对象之间的映射柱仍是零对象。
+\end{enumerate}
