@@ -1,0 +1,28 @@
+\section{Unstable Rational Components Cannot Map into a Small Coordinate Ball}
+
+Let $(X, \omega)$ be a closed symplectic manifold modelled on a finite-dimensional real normed space $E$, let $J$ be a smooth $\omega$-tame almost complex structure on $X$, and let $x \in X$.
+
+\subsection{Choice of Neighborhood}
+Fix an extended chart $\varphi = \mathrm{extChartAt}_x : X \to E$ around $x$ with $y_0 = \varphi(x)$, and fix a linear isomorphism $e : E \xrightarrow{\sim} \mathbb{R}^d$ (equipped with the standard Euclidean inner product), setting $z_0 = e(y_0)$. In this chart, $J$ is represented by a smooth map $J_e : V \to \mathcal{L}(\mathbb{R}^d, \mathbb{R}^d)$ on the open set $V = e(\varphi.\mathrm{target}) \ni z_0$ satisfying $J_e(w)^2 = -\mathrm{Id}$. Let $C = \|D J_e(z_0)\| + 1 > 0$. By smoothness of $J_e$, choose $\delta \in (0, 1/(2C)]$ such that $B(z_0, \delta) \subset V$ and $\|D J_e(w)\| \le C$ on $B(z_0, \delta)$, and define the open neighborhood
+\[
+  U = \varphi.\mathrm{source} \cap \varphi^{-1}(e^{-1}(B(z_0, \delta))) \ni x.
+\]
+
+\subsection{Subharmonicity and Strong Maximum Principle}
+Suppose a stable $J$-holomorphic map $c = (\Sigma, u)$ has an unstable rational component $K \subset \widetilde{\Sigma}$ whose image $u(\nu(K))$ lies inside $U$. Set $F(z) = e(\varphi(u(\nu(z)))) - z_0 \in B(0, \delta)$ and $h(z) = \|F(z)\|^2$ on $K$. In any holomorphic chart $\psi$ on $K$, $v = F \circ \psi^{-1}$ is smooth and satisfies the Cauchy--Riemann equation
+\[
+  v_s + J_e(v + z_0)\, v_t = 0, \qquad v_t = J_e(v + z_0)\, v_s.
+\]
+Differentiating and using Clairaut's theorem ($v_{st} = v_{ts}$), we obtain
+\[
+  \Delta v = v_{ss} + v_{tt} = (D J_e(v+z_0)\, v_t)\, v_s - (D J_e(v+z_0)\, v_s)\, v_t.
+\]
+Hence
+\[
+  \Delta(\|v\|^2) = 2(\|v_s\|^2 + \|v_t\|^2) + 2\langle v, \Delta v \rangle
+  \ge 2(1 - \delta C)(\|v_s\|^2 + \|v_t\|^2) \ge \|v_s\|^2 + \|v_t\|^2 \ge 0.
+\]
+By a Hopf-barrier strong maximum principle on compact connected $K$, the set where $h$ achieves its maximum is nonempty, closed, and open in $K$, so $h$ is constant on $K$. Thus $0 = \Delta(\|v\|^2) \ge \|v_s\|^2 + \|v_t\|^2$, forcing $dv = 0$ everywhere on $K$; by connectedness, $v$ and hence $u \circ \nu$ are constant on $K$.
+
+\subsection{Contradiction with Map Stability}
+Since $K$ is an unstable rational component (genus $0$ with at most $2$ special points) and $u \circ \nu$ is constant on $K$, the same family of scalings on $K \cong \mathbb{C}P^1$ used in \texttt{noUnstableRational\_of\_isStable} extends by the identity outside $K$ to infinitely many distinct analytic automorphisms of the nodal curve fixing all markings and preserving $u$, contradicting \texttt{c.stable}.
