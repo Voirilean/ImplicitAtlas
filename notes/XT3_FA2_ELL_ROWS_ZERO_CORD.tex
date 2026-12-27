@@ -1,0 +1,62 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\begin{document}
+\title{Card XT3\_FA2\_ELL\_ROWS\_ZERO\_CORD: the order zero part of the ordinary row is compact}
+\date{}
+\maketitle
+
+\section*{Statement}
+Let $L$ be a linearized datum with $k,\delta_b,\delta_m$ admissible and end decay of $Z$, let $R$
+be a comparison realization and $Z_R$ any order zero part for $R$. Then
+$Z_R^{\mathrm{ord}}:X_s^{\mathrm{ord}}\to X_t^{\mathrm{ord}}$ is a compact operator
+(Pardon, arXiv:1309.2370v6, \S B.5, \S C.5).
+
+\section*{Reduction}
+The defining property of an order zero part fixes, for every representative $u$ of $x$, every
+representative $\eta$ of $Z_R^{\mathrm{ord}}x$ almost everywhere on the punctured chart targets and
+on the end strips. Hence $\iota_t Z_R^{\mathrm{ord}}x=\iota_t Z_0x$, where $Z_0$ is the
+multiplication operator built in the card \texttt{ZERO\_BOUND}; $\iota_t$ is injective, so
+$Z_R^{\mathrm{ord}}=Z_0$. It suffices that for representatives $u_n$ of norm at most one some
+subsequence has $Z_0u_n$ Cauchy.
+
+\section*{Gluing}
+On an end let $f_n=\chi\cdot(\text{source expression of }u_n)$, where $\chi=1$ on main ends and,
+on bubble ends, $\chi$ is a smooth radial cutoff equal to $1$ on the collar and on $\{s\le1\}$.
+Writing the expression as $c_n+e^{-\delta s}\rho_n$ with $(c_n,\rho_n)$ the weighted
+representative of $\iota_s x_n$, the norms $\|f_n\|_{W^{k,2}(\mathrm{end})}$ are uniformly bounded.
+The core sections $u_n$ and the $f_n$ agree on the collars, so the compactness lemma for glued
+families gives a subsequence which is Cauchy in $W^{k-1,2}$ of all punctured cores and of every
+finite piece of every end.
+
+\section*{Bubble discs}
+At an interior point of the disc the disc components $w_n$ are their own local source. At a point
+$z$ of the boundary circle take a logarithmic branch $\beta$ of the bubble parameter near $z$. On
+the disc side $\beta$ lands at distance $<1$ from the start of the end, where $\chi=1$, so
+$w_n=f_n\circ\beta$, and $f_n$ is read off from the core near the start of the end. This is a local
+source for $w_n$ at $z$; compactness on the closed disc follows.
+
+\section*{Main ends}
+The image on a main end is $Z(v_i-v_j)=Z'(f_i-f_j)$ with $Z'=e^{\delta_m s}Z$ and
+$f=e^{-\delta_m s}v$. Since $Z$ decays at a rate $\nu>\delta_m$, the derivatives of $Z'$ up to
+order $k-1$ are bounded by $Ke^{-\mu s}$ for some $\mu>0$.
+\begin{lemma}
+If the derivatives of $M$ up to order $m$ are bounded by $Ke^{-\mu s}$, then for every $b$
+\[
+\|Mg\|_{W^{m,2}(\mathrm{end})}\le C\bigl(\|g\|_{W^{m,2}(s<b)}+e^{-\mu b}\|g\|_{W^{m,2}(\mathrm{end})}\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Leibniz rule on weak jets: every jet entry of $Mg$ is bounded pointwise by
+$2^mKe^{-\mu s}\sum|\text{jet entries of }g|$; split at $s=b$.
+\end{proof}
+Choose $b$ large, then the index large: the first term is small by the gluing step and the second
+by the uniform bound.
+
+\section*{Lean declarations}
+\texttt{Rows.ZeroOrder.Ordinary.proved} (target); \texttt{zeroOrder\_unique} (reduction),
+\texttt{endFam\_bound} (glued family), \texttt{disc\_source} and \texttt{exists\_branch} (bubble
+discs), \texttt{tail\_le} and \texttt{chart\_matrix\_le} (multiplication estimates),
+\texttt{cauchy\_subseq}, \texttt{compact\_of\_seq}.
+\end{document}
