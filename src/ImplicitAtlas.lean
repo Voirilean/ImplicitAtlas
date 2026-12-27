@@ -284,6 +284,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActChart.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Transport
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActSStar.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Generic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Raw

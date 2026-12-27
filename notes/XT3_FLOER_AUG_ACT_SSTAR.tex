@@ -1,0 +1,13 @@
+\section{Compatibility of $s_*$ with the $H$-action (\texttt{XT3\_FLOER\_AUG\_ACT\_SSTAR})}
+
+We prove that the map $s_* : C^{\mathrm{vdim}+\bullet}_{\mathrm{vir}}(X \text{ rel }\partial)^+ \to C_{-\bullet}(E; A)^+$ of Pardon~\S7.3~(7.3.10) commutes with the pinned $H$-actions \texttt{relActOf} and \texttt{obsActOf} (Def.~7.5.3), up to the degree identification induced by $\mathrm{vdim}(g\cdot t) = \mathrm{vdim}(t)$.
+
+\subsection*{Proof outline}
+\begin{enumerate}
+  \item \textbf{Naturality of \texttt{virtualPush} along an \texttt{AtlasMap} (\texttt{virtualPush\_transport}):}
+  On a bar-flag generator $(p, \sigma, y)$ of the relative virtual cochain complex, \texttt{virtualTransport} pushes the flag forward along $\varphi.\mathrm{intervalEmb}$ and applies \texttt{partialTransport} on the endpoints. For $p \ge 1$, both sides vanish by \texttt{virtualPush\_positive}. For $p = 0$, \texttt{virtualPush\_flag\_zero} reduces the identity to the invariance of \texttt{transitionWeight} under \texttt{AtlasMap} (\texttt{transitionWeight\_transport}) together with \texttt{partialPush\_transport}.
+  \item \textbf{Stratum independence of the label isomorphism (\texttt{actSStar\_labelIso\_eq}):}
+  Because $\varphi$ satisfies \texttt{IsChartAct}, the index bijection, covering-group isomorphisms, and obstruction-space isomorphisms of $\varphi(s, u, h)$ depend only on $u$ (using injectivity of \texttt{Resolution.incIdx}), so $(\varphi(s,u,h)).\mathrm{toLabelIso} = (\varphi(u,u,\mathrm{refl})).\mathrm{toLabelIso}$ and its induced \texttt{vectorTransport} coincides with \texttt{obsActApp}.
+  \item \textbf{Term-level and total-complex compatibility (\texttt{act\_pushApp}, \texttt{total\_sStar\_act\_comm}):}
+  Cancelling the degree casts from $\mathrm{codim}(g\cdot s) = \mathrm{codim}(s)$ and $\mathrm{vdim}(g\cdot t) = \mathrm{vdim}(t)$ reduces term-level commutation of \texttt{pushApp} with \texttt{relActApp} and \texttt{obsActApp} directly to \texttt{virtualPush\_transport}. Applying \texttt{total\_sStar\_act\_comm} to the diagram homomorphisms \texttt{pushHomDiag}, \texttt{relActOf}, and \texttt{obsActOf} yields \texttt{actSStar}.
+\end{enumerate}
