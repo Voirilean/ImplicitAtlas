@@ -198,6 +198,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "EQ_CANONICAL_LAW_COMPOSE"] },
     { module := voirileanMkName ["Targets", "EQ_CANONICAL_LAW_ENUM"] },
     { module := voirileanMkName ["Targets", "EQ_CANONICAL_LAW_EXTERNAL"] },
+    { module := voirileanMkName ["Targets", "EQ_CANONICAL_STEP_SYMM"] },
     { module := voirileanMkName ["Targets", "EQ_MF_PRODUCT_ORIENT"] },
     { module := voirileanMkName ["Targets", "EQ_MF_WELLPOSED"] },
     { module := voirileanMkName ["Targets", "EQ_MF_WELLPOSED_FACE"] },

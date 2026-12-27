@@ -236,6 +236,10 @@ import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.Composite.Basic
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.Enumeration.Basic
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.Enumeration.SameIndex
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.ExternalProduct.Basic
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Basic
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Deformation
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Main
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Obstruction
 import ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation
 import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic
 import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.Imp

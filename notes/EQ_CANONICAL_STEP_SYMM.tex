@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{EQ\_CANONICAL\_STEP\_SYMM：典范胞腔步映射的等变性}
+
+\subsection*{陈述}
+(7.3.3)--(7.3.9) 的七个胞腔步映射（过渡、顶层过渡、障碍过渡、面、障碍面、乘积、障碍乘积）都是同一个
+典范步：映射 $g\colon X\times\prod_c E_c\to X'$、障碍空间同构 $F\times\prod_cE_c\cong F'$，以及每个新指标
+$c$ 上固定的种子链 $[E_c]$。对每个步证明：
+\begin{enumerate}
+\item 源和靶的群作用保持各自的子空间（对）；
+\item 每个种子是闭链；
+\item 对靶群中任意 $\gamma$，存在源群元素 $\gamma_{\mathrm{old}}$（乘积情形为一对）和新坐标上的线性作用
+$\rho_c$，使 $\rho_c$ 固定种子，且 $g(\gamma_{\mathrm{old}}x,\rho v)=\gamma\,g(x,v)$，障碍同构同样满足此式。
+\end{enumerate}
+
+\subsection*{证明}
+设 $\varphi$ 是把源图册 $P$ 认作靶图册 $Q$ 的子图册 $Q|_S$ 的映射。取
+\[
+\gamma_{\mathrm{old}}=\varphi_{\Gamma}^{-1}(\gamma|_S),\qquad \rho_c=\rho(\gamma_c).
+\]
+\textbf{种子。}$[E_c]$ 是单指标标签上的不变扭链且代表基本类，因此它在 $\rho(\gamma_c)$ 的传递下不变，
+并且形如 $z\otimes\lambda$，其中 $z$ 是闭链，故 $\partial\otimes 1$ 作用为零。
+
+\textbf{坐标。}$E_{\mathrm{old}}\times E_{\mathrm{new}}\cong E_Q$（(4.2.1)）对 $\Gamma_Q$ 等变：$\Gamma_Q$
+按两组指标分别作用。结合 $\varphi$ 在障碍空间上的等变性，得到三个障碍步的结论。乘积情形再用
+$E_{A}\times E_B\cong E_{A\sqcup B}$ 对 $\Gamma_{A\sqcup B}=\Gamma_A\times\Gamma_B$ 等变。
+
+\textbf{形变空间。}过渡、面和乘积步的映射是三段的复合：认作 $P$ 的形变空间（恒等或乘积分解
+$X_{I_1,J_1}\times Y_{I_2,J_2}\cong (X\times Y)_{I,J}$）、经 $\varphi$ 并添加时间为零的新坐标（(4.2.1)）、
+沿层的嵌入推前（恒等、闭层嵌入或嵌入到边界）。三段都与群作用交换。子空间是支撑的补集，支撑与
+边界支撑在群作用下不变。
+
+\subsection*{Lean 声明}
+模块 \texttt{ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry}：\texttt{trans}、\texttt{top}、
+\texttt{transObs}、\texttt{face}、\texttt{faceObs}、\texttt{prodStep}、\texttt{prodObs}。公共引理
+\texttt{seed\_closed}、\texttt{seed\_invariant}、\texttt{obsStep\_equivariant}、
+\texttt{atlasStep\_g\_equivariant}。
+\end{document}
