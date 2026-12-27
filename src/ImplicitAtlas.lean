@@ -514,6 +514,7 @@ import ImplicitAtlas.Impl.Full.GW.TameGeometry.Basic
 import ImplicitAtlas.Impl.Full.GW.TamePath.Chart
 import ImplicitAtlas.Impl.Full.GW.TamePath.ChartRep
 import ImplicitAtlas.Impl.Full.GW.TamePath.Fiber
+import ImplicitAtlas.Impl.Full.GW.TamePath.Smooth
 import ImplicitAtlas.Impl.Full.GW.ThickenedEquation.Pullback
 import ImplicitAtlas.Impl.Full.GW.ThickenedEquation.Residual
 import ImplicitAtlas.Impl.Full.GW.ThickeningDatum.Geometry
