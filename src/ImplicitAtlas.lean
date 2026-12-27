@@ -611,6 +611,7 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Energy
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Limits
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Quantum.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Rigid.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovEnergy.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Chains
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Forms

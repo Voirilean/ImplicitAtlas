@@ -1,0 +1,28 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_ENERGY：能量上界与能隙（归约说明）}
+
+本卡证明 \texttt{Specs/Full/GW/GromovAnalysis.lean} 中的
+\texttt{EnergyFacts J}。该结构恰有两个字段，本卡把它们拆成两张彼此独立的
+证明子卡，并在 \texttt{Impl/Full/GW/GromovEnergy/Basic.lean} 中直接装配：
+
+\begin{itemize}
+\item \texttt{XT3\_GROMOV\_WITTEN\_COMPACT\_ENERGY\_BOUND}：McDuff--Salamon
+  Lemma~2.2.1 的能量恒等式
+  $E(u)=\int_S u^*\omega=\langle[\omega],u_*[S]\rangle$，由此得到固定同调类
+  $\beta$ 的稳定 $J$-全纯映射能量一致上界（\texttt{EnergyFacts.bound}）。
+  证明需把闭二形式 $\omega$ 与积分奇异同调 $H_2(X;\mathbb{Z})$ 配对（Stokes
+  定理），并与 \texttt{PushesCurveClass}/\texttt{IsFundamentalClass} 的局部定向
+  刻画相容。
+\item \texttt{XT3\_GROMOV\_WITTEN\_COMPACT\_ENERGY\_GAP}：McDuff--Salamon
+  Proposition~4.1.4 的能量能隙：存在 $\delta>0$，使得任意紧复一维归一化曲面
+  $S$、任意 $J$-全纯映射 $f:S\to X$ 以及任意 $f$ 在其上非常值的 clopen 连通集
+  $A\subseteq S$ 都满足
+  $\mathrm{ofReal}\,\delta\le \mathrm{surfaceEnergy}\,J\,S\,f\,A$
+  （\texttt{EnergyFacts.gap}）。标准证明由均值不等式/单调性推出小能量像落在小球
+  内，再用最大模原理/均值不等式得常值。
+\end{itemize}
+
+目标上的度量始终为 $g_J(v,v)=\omega(v,Jv)$（$\omega$ 被 $J$ 驯服保证其正定）。
+两张子卡的目标逐字等于父卡对应字段，没有加强任何假设；装配层不引入额外公理，
+只构造 \texttt{EnergyFacts} 的两个字段。并行子卡
+\texttt{XT3\_GROMOV\_WITTEN\_COMPACT\_LOCAL} 与
+\texttt{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE} 没有被本拆卡用作前提。
