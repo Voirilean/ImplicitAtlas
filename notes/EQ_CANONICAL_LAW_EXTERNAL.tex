@@ -1,0 +1,30 @@
+\section*{EQ\_CANONICAL\_LAW\_EXTERNAL: the external product before the crossings}
+
+Declaration: \texttt{ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.ExternalProduct.proved}
+(file \texttt{Impl/Full/EQ/CanonicalLaws/ExternalProduct/Basic.lean}).
+Reference: Pardon, arXiv:1309.2370v6, \S7.3, chain-level formulas (7.3.6) and (7.3.8).
+
+The map \texttt{prodPre} sends $(c_1\otimes l_1)\otimes(c_2\otimes l_2)$ to
+$\mathrm{ext}(c_1,c_2)\otimes l_1 l_2$, where $\mathrm{ext}$ is the external product of pair chains
+(it carries its Koszul sign) and $l_1 l_2$ is the product of orientation lines.
+
+\paragraph{Naturality.} For maps of pairs $f_i:(X_i,T_i)\to(X_i',T_i')$ and linear identifications
+$\rho_i$ of obstruction spaces one has
+$\mathrm{prodPre}\circ\big((f_{1*}\otimes\rho_{1*})\otimes(f_{2*}\otimes\rho_{2*})\big)
+ =\big((f_1\times f_2)_*\otimes(\rho_1\times\rho_2)_*\big)\circ\mathrm{prodPre}$.
+The chain factor is \texttt{extCross\_augmentedPush} applied with identity MF-morphisms; the line
+factor is naturality of the product of dual lines (\texttt{prodDual\_tr}), after identifying the
+dimensions of $\rho_i$-related obstruction spaces.  No well-posedness hypothesis is used.
+
+\paragraph{Leibniz rule.} With $\partial$ the sum of the face differential and the simplex
+differential and $\deg c_1=p+1$, $\deg c_2=q+1$,
+\[
+ \partial\,\mathrm{ext}(c_1,c_2)=\mathrm{ext}(\partial c_1,c_2)
+   +(-1)^{p+1}\,\mathrm{ext}(c_1,\partial c_2).
+\]
+If one factor has degree $0$, only the term differentiating the other factor remains.  This is the
+sum of the two Leibniz rules already proved for augmented chains
+(\texttt{augmentedDiff\_extCross*} and \texttt{augmentedHorizDiff\_extCross*}), passed to pair chains
+and extended linearly; the orientation lines are untouched by $\partial$.  The face part is
+conditional on \texttt{FaceOrientationWellPosed}, \texttt{ProductOrientationWellPosed} and
+\texttt{ProductFaceWellPosed}, exactly as in the statement of the card.
