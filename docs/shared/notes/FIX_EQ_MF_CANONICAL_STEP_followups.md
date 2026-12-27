@@ -469,3 +469,18 @@ theorem cross_exchange_same (a : A) (n N m₁ m₂ : ℕ) (τ₁ : singularChain
 end
 end ImplicitAtlas.Scratch.L1ab
 ```
+
+## Reusable lemmas from EQ_CANONICAL_LAW_ENUM (L1, completed)
+
+`import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.Enumeration.Basic`, namespace
+`ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.Enumeration`:
+
+* `crossAll_natural`: naturality of the iterated crossing under a map of pairs and a linear
+  identification of obstruction spaces (the crossing part of L6), with the coordinates of the new
+  factors tracked.
+* `step_natural`, `crossRel_natural`, `lineMul_natural`: the one-step versions.
+* `xfer`, `xfer_comp`, `pairChain_ext`, `pushSpace_comp`, `pairCast_push`, `lineCast_trans`:
+  transport of pair chains with lines; `pairChain_ext` reduces to augmented chains.
+* `crossAll_succ`, `crossAll_cons`: unfold `crossAll` by `rw`.  Using `change` on `crossAll`
+  runs into a `whnf` timeout.
+* `augmented_exchange`, `step_exchange`, `lineMul_exchange`: exchange of two crossings.
