@@ -232,6 +232,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Face.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Chart
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.PL
+import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Proof
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Sign.Basic
 import ImplicitAtlas.Impl.Full.EQ.ManifoldFaces.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic
