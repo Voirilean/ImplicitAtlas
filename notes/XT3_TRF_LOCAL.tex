@@ -1,0 +1,36 @@
+\section{Finite Smooth Chart Affine Simplex Cover (\texttt{XT3\_TRF\_LOCAL})}
+
+\subsection{Target Statement and Literature Alignment}
+This note documents the formalization of \texttt{XT3\_TRF\_LOCAL} in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/SteenrodAndComparison/NeighborhoodShadow/Cofinal/TriangFromTube/Local/Basic.lean},
+providing the locked theorem \texttt{verify\_XT3\_TRF\_LOCAL}:
+for every nonempty compact smooth $n$-manifold $B$ (Hausdorff, second countable),
+there exists a finite family of smooth chart affine $n$-simplices whose relative interior images cover $B$
+(\texttt{Nonempty (LocalSimplexCover B n)}).
+
+This corresponds to the local chart-covering step in the triangulation of smooth manifolds:
+\begin{itemize}
+  \item J.~R.~Munkres, \emph{Elementary Differential Topology}, \S 10, proof of Theorem 10.6;
+  \item H.~Whitney, \emph{Geometric Integration Theory}, Ch.~IV \S 12.
+\end{itemize}
+
+\subsection{Key Definitions}
+\begin{itemize}
+  \item \texttt{openStdSimplex n}: the relative interior $\{w \in \mathbb{R}^{n+1} \mid \forall i,\, w_i > 0 \text{ and } \sum_i w_i = 1\}$ of the standard $n$-simplex.
+  \item \texttt{baryMap v}, \texttt{closedAffineSimplex v}, \texttt{openAffineSimplex v}: the barycentric affine combination $w \mapsto \sum_i w_i v_i$ and its images on the closed and open standard $n$-simplices.
+  \item \texttt{ChartSimplex B n}: a smooth chart $e \in \operatorname{atlas}(\mathbb{R}^n, B)$ together with $n+1$ affinely independent vertices $v : \mathrm{Fin}(n+1) \to \mathbb{R}^n$ whose closed affine simplex lies inside $e.\mathrm{target}$. Its relative interior image in $B$ is $e^{-1}(\mathrm{openAffineSimplex}\, v)$.
+  \item \texttt{LocalSimplexCover B n}: a finite indexed family \texttt{simplices : Fin card -> ChartSimplex B n} whose relative interior images cover $B$.
+\end{itemize}
+
+\subsection{Proof Outline}
+For each point $p \in B$, let $e = \mathrm{chartAt}_{\mathbb{R}^n}(p)$. Since $e(p) \in e.\mathrm{target}$ and $e.\mathrm{target}$ is open, choose $r > 0$ such that $B(e(p), r) \subseteq e.\mathrm{target}$, and set $\delta = r / 4$ and $b = \frac{1}{n+1}\sum_{k=0}^{n-1} e_k \in \mathbb{R}^n$. Define the $n+1$ vertices
+\[
+  v_k = e(p) + \delta (e_k - b) \quad (0 \le k < n), \qquad v_n = e(p) - \delta b.
+\]
+\begin{enumerate}
+  \item \textbf{Affine independence} (\texttt{affineIndependent\_centeredVertices}): $v_k - v_n = \delta e_k$ for $0 \le k < n$, which are linearly independent since $\delta > 0$.
+  \item \textbf{Barycenter} (\texttt{center\_mem\_openAffineSimplex}): $\frac{1}{n+1}\sum_{i=0}^n v_i = e(p)$, so $e(p) \in \mathrm{openAffineSimplex}\, v$, hence $p \in s.\mathrm{openImage}$.
+  \item \textbf{Containment} (\texttt{closedAffineSimplex\_centeredVertices\_subset\_ball}): $\|b\| \le \frac{n}{n+1} \le 1$, so $\|v_i - e(p)\| \le 2\delta = r/2 < r$ for every vertex $v_i$; by convexity, $\mathrm{closedAffineSimplex}\, v \subseteq B(e(p), r) \subseteq e.\mathrm{target}$.
+  \item \textbf{Openness} (\texttt{isOpen\_openAffineSimplex\_centeredVertices}): a point $x \in \mathbb{R}^n$ lies in $\mathrm{openAffineSimplex}\, v$ if and only if $(x - v_n)_k / \delta > 0$ for all $k < n$ and $\sum_{k=0}^{n-1} (x - v_n)_k / \delta < 1$, a finite intersection of open half-spaces. Thus $s.\mathrm{openImage} = e.\mathrm{source} \cap e^{-1}(\mathrm{openAffineSimplex}\, v)$ is open in $B$.
+  \item \textbf{Compactness} (\texttt{proved}): the open sets $\{s_p.\mathrm{openImage}\}_{p \in B}$ cover the compact manifold $B$; extracting a finite subcover and indexing it by $\mathrm{Fin}\,|t|$ produces a \texttt{LocalSimplexCover B n}.
+\end{enumerate}
