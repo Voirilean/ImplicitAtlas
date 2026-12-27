@@ -1,0 +1,44 @@
+\section*{XT3\_STEENROD\_NEIGHBORHOOD\_SHADOW\_COMPARE: Steenrod homology of a finite polyhedron}
+
+Source: Pardon, arXiv:1309.2370v6, (5.0.1)--(5.0.2) and A.9.9--A.9.11.  Coefficients are $\mathbb Q$.
+
+\paragraph{Statement.} For a finite polyhedron $X$ (arbitrary finite face complex, including
+$X=\emptyset$) and every $d$: each Steenrod class $z$ has a unique singular class $y$ whose images in
+the homology of every closed-cover nerve agree with those of $z$; this graph is the function
+\texttt{polyhedralImage}, and it is a linear isomorphism $\check H_d(X)\cong H_d(X)$.
+
+\paragraph{Reformulation.} For a finite partition $P$ let $Q_P=N_d(P)/\partial N_{d+1}(P)$.  Small
+representatives give a linear map $\nu_P:H_d(X)\to Q_P$, and the zeroth component of a cocycle of the
+derived limit gives $\pi_P:\check H_d(X)\to Q_P$.  The predicate \texttt{Shadow.Matches} is
+equivalent to $\pi_Pz=\nu_Py$ for all $P$.  Both families commute with refinement.
+
+\paragraph{Derived limit (\texttt{Limit}, \texttt{Linear}).} Every nerve chain group is finite
+dimensional.  A linear system in an arbitrary product of finite dimensional spaces is solvable if all
+its finite subsystems are (\texttt{Linear}).  Finite subsystems are solved below a common upper bound
+of the finitely many partitions involved, by an explicit cone on the chains of the poset.  Hence a
+cocycle whose zeroth components all bound is a coboundary, and every family of closed zeroth
+components compatible up to boundaries comes from a cocycle.  No Mittag--Leffler or Milnor sequence
+is assumed.
+
+\paragraph{Ordered chains (\texttt{Ordered}, \texttt{Nerve}).} Chain maps with acyclic carriers are
+chain homotopic by coning.  Consequently contiguous maps of nerves agree on homology, and a cycle of
+ordered simplices is homologous to its sorted oriented form.
+
+\paragraph{Triangulations (\texttt{Triangulation}).} In barycentric coordinates the level function
+$\lambda_A(w)=\max(0,\min_Aw-\max_{A^c}w)$ realizes barycentric subdivision as a homeomorphism; the
+mesh contracts by $(N-1)/N$.
+
+\paragraph{Dual cells (\texttt{Dual}).} Partition $X$ by the vertex with the largest barycentric
+coordinate.  The nerve of this partition is computed by affine simplices: every nerve cycle is the
+image of an affine singular cycle, and a small cycle with bounding image is a boundary.  For the
+second statement one subdivides until every simplex has coordinate oscillation below $1/|V|$; such a
+simplex is joined to the affine simplex on its top vertices by a straight-line prism inside $X$.  The
+prism operator is defined recursively on ordered chains by coning.
+
+\paragraph{Comparison (\texttt{Basic}).} Fix a triangulation $T_0$ and set
+$y=\nu_{D(T_0)}^{-1}\pi_{D(T_0)}z$.  For an arbitrary finite partition $P$ (no regularity assumed),
+compactness gives a Lebesgue number $\delta$: finitely many parts of $P$ which come within $\delta$ of
+a common point have intersecting closures.  A fine subdivision $T$ then has a map of nerves
+$D(T)\to P$ which is contiguous, over the common refinement $D(T)\wedge P$, to the refinement map to
+$P$.  Therefore $\pi_Pz=\nu_Py'$ with $y'$ read off on $D(T)$, and injectivity of $\nu_{D(T_0)}$ on a
+common refinement shows $y'=y$.
