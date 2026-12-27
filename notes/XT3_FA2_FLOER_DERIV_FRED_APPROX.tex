@@ -1,0 +1,9 @@
+\section{Reduction of \texttt{XT3\_FA2\_FLOER\_DERIV\_FRED\_APPROX}}
+
+We split the smooth-approximation reduction for the linearized Floer operator into two independent subcards:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_FLOER\_DERIV\_FRED\_APPROX\_SMOOTH}: given an open neighborhood $O \subseteq M \times M$ of the diagonal, produce a smooth, weighted Floer cylinder $U$ that agrees with the asymptotic orbits $p, q$ for $|s| \ge R$ and satisfies $(u(y), U(y)) \in O$ everywhere.
+  \item \texttt{XT3\_FA2\_FLOER\_DERIV\_FRED\_APPROX\_PERTURB}: construct an open neighborhood $O \subseteq M \times M$ of the diagonal such that for any smooth constant-end weighted $U$ staying in $O$, the linearized Floer operator $A$ at $u$ is conjugate via continuous linear equivalences $(e, f)$ to $A_0 + E + K$ with $K$ compact and $\|E\|$ arbitrarily small.
+\end{enumerate}
+
+The parent reduction constructs a Banach realization $(W_0, Y_0, A_0)$ at $U$ via \texttt{FloerModels} and \texttt{FloerOperatorBound}, applies the smooth-case Fredholm hypothesis to $A_0$, chooses $\varepsilon > 0$ from \texttt{fredholmCondition\_add\_small}, adds the compact perturbation $K$ via \texttt{fredholmCondition\_add\_compact}, and conjugates back to $A$ via \texttt{fredholmCondition\_comp\_continuousLinearEquiv}.
