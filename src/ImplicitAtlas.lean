@@ -814,6 +814,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Nerv
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Singular
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Topology
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.KernelSign.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Independence.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Independence.PureAugment.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LiftedChoices.Independence.PureAugment.Rigid
