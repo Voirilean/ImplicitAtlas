@@ -1082,6 +1082,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_INCL"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_LIFT"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_PULLBACK"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_ZERO"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_ZERO_BOUND"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_ZERO_CORD"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_ZERO_CW"] },
