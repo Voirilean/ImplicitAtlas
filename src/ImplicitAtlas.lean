@@ -954,6 +954,9 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrame
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.ShrinkFrames.Sheaf
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.Subatlas
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.Subatlas.Restrict
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Deform.Atlas
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Deform.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Deform.Charts
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.CellLike
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Strata.Manifold

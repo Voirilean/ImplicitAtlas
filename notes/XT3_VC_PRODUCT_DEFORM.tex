@@ -1,0 +1,22 @@
+\section*{XT3\_VC\_PRODUCT\_DEFORM}
+Pardon, \emph{The implicit atlas theorem}, Definition 6.3.1.
+
+\paragraph{Product atlas.} \texttt{Product/Deform/Atlas.lean} builds $A\sqcup B$ on $X\times Y$
+with index set $\iota\sqcup\kappa$ and dimension $d+e$: thickenings, regular loci, boundary
+$(\partial X\times Y)\cup(X\times\partial Y)$, coordinates, group actions and footprint maps are
+the products of those of the factors. At a point over the boundary of both factors the local
+projection uses the homeomorphism $[0,\infty)^2\cong[0,\infty)\times\mathbb R$,
+$(a,b)\mapsto(\min(a,b),a-b)$. The group orders are those of the factors, so the units condition
+is inherited. \texttt{Charts.lean} checks \texttt{IsProductCharts} for this atlas.
+
+\paragraph{Deformation spaces.} Let $P$ be any atlas on $X\times Y$ satisfying
+\texttt{IsProductCharts}. Its labels equal the product labels, which gives
+$\Phi: E_A\times E_B\cong E_P$. The map
+\[
+  ((e_1,t_1,x_1),(e_2,t_2,x_2))\mapsto(\Phi(e_1,e_2),\,t_1\sqcup t_2,\,\mathrm{chart}^{-1}(x_1,x_2))
+\]
+is a homeomorphism $X_{I_1,J_1,A}\times Y_{I_2,J_2,B}\cong (X\times Y)_{I_1\sqcup I_2,J_1\sqcup J_2,P}$.
+The inverse restricts $t$ to the two summands; membership uses the coordinate, regular-locus and
+footprint fields of \texttt{IsProductCharts}. Compatibility with supports, boundary parts, the maps
+(4.2.1) (by uniqueness of feet) and the group actions follows from the corresponding fields.
+The theorem is \texttt{Product.Deform.proved}.
