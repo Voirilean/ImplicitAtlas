@@ -1,0 +1,36 @@
+\section*{XT3\_FLOER\_AUG\_TERMS\_VEC: coherence of the maps of obstruction chains}
+
+Reference: Pardon, arXiv:1309.2370v6, 4.2.4, (4.2.7), Definition 7.3.3.
+
+\paragraph{Statement.} For an augmentation datum and a flow triple $t$ the maps
+$C_{-\bullet}(E;A_{\ge u})\to C_{-\bullet}(E;A_{\ge u'})$, $u'\preceq u$, satisfy the unit law
+and the composition law (\texttt{ObsCoherent}).
+
+\paragraph{Exterior product in all degrees.} For $\Phi\colon E\times F\simeq G$ let
+$\Phi_*(a\otimes\alpha,\,b\otimes\beta)=\Phi_*(a\times b)\otimes\Phi_*(\alpha\cdot\beta)$, where
+$a,b$ are relative singular chains of arbitrary degrees and $\alpha,\beta$ are duals of
+orientation lines of the dimensions of $E,F$. The shuffle product is associative at chain level
+and the product of the dual lines is associative, so the product is associative in all degrees;
+it is natural for linear identifications, and the point class of the zero space is a right unit
+(deduced from the left unit by graded commutativity).
+
+\paragraph{The maps.} A map of obstruction chains is called the exterior product with a top
+class $w\in C_{\dim F}(F)\otimes o_F^\vee$ along $\Phi$ if it is $x\mapsto\Phi_*(x,w)$.
+Such a map is determined by $(\Phi,w)$; composites are products with the product of the classes,
+and a change of the coordinates of $F$ transports $w$. The map decreasing $u$ to $u'$ is the
+product with the fixed cycle $[E_{J}]$ of the added indices $J$, with the old coordinates
+identified along the restriction. The Koszul sign is $+1$ since $[E_J]$ has degree $0$ in the
+reverse grading.
+
+\paragraph{Unit.} For $u'=u$ no index is added, $[E_\emptyset]$ is the point class and the old
+coordinates are identified by the identity.
+
+\paragraph{Composition.} For $u''\preceq u'\preceq u$ the indices added in one step are the
+disjoint union of the image of those added in the first step and those added in the second.
+By naturality of the products of fundamental cycles under identifications of labels and their
+compatibility with disjoint unions, the product of $[E_{J_1}]$ and $[E_{J_2}]$ is transported to
+$[E_{J_3}]$, and the coordinate identifications agree.
+
+\paragraph{Lean.} \texttt{AugmentedCoherence/Common/Ext.lean} (\texttt{tprod}, \texttt{IsExt}),
+\texttt{Common/Product.lean} (\texttt{isExt\_product}), \texttt{Obs/Main.lean}
+(\texttt{isExt\_obs}, \texttt{obsCoherent}).

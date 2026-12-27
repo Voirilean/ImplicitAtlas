@@ -274,6 +274,9 @@ import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Naturality
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.Generators
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.ProdAction
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Common.Ext
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Common.Product
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Obs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.AtlasTransport
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Diagrams
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Faces
