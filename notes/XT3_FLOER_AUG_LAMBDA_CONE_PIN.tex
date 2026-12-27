@@ -1,0 +1,41 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{XT3\_FLOER\_AUG\_LAMBDA\_CONE\_PIN: local pinning of the top cone homology}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+\texttt{augConePin}: for a regular top stratum $s$ (codimension $0$) with coherent data and
+identifications $\mathrm{bdF}\cong \mathrm{augBd}[-\mathrm{vdim}]$,
+$\mathrm{relF}\cong\mathrm{augRel}[-\mathrm{vdim}]$ intertwining $a$ with the augmented arrow,
+there is $\mathrm{val}_0\colon H^{-\mathrm{vdim}}(\mathrm{cone}\,a)\cong\Gamma(X;o_X)$ such that
+every degree-zero cycle $W$ of the virtual cone has a representative cycle $z$ of the cone of
+$a$ with components $\theta W_1$, $\sigma W_2$, the local description (4.3.1) of $W$ is the local
+description of $\mathrm{val}_0[z]$, and every class arises in this way.
+
+\section*{Proof}
+\begin{enumerate}
+\item \textbf{Homological comparison} (\texttt{ConeQiso.lean}, \texttt{AugConePin.cone\_equiv}).
+A commutative square $\theta\circ a=u[k]\circ\sigma$ with $\theta,\sigma$ quasi-isomorphisms
+induces $H^k(\mathrm{cone}\,a)\cong H^0(\mathrm{cone}\,u)$ sending $(\theta x,\sigma y)$ to
+$(x,y)$; the proof is the five lemma written out on representatives. Here
+$u$ is the virtual boundary arrow, $\theta$ and $\sigma$ are the top-stratum quasi-isomorphisms
+of the resolution chain data composed with the given identifications.
+\item \textbf{Class of a cone cycle} (\texttt{ValueGen.lean}, \texttt{ValueClass.lean},
+\texttt{ValueSection.lean}). Through the identification of the virtual cochains with the cone of
+the boundary arrow (\texttt{LongExact.cone\_data}), a class of the cone gives a class of
+$H^0_{\mathrm{vir}}(K)$, compatibly with restriction; composed with the absolute orientation
+identification (4.3.2) it gives a section of $o_X$.
+\item \textbf{Local description} (\texttt{ValueInterior.lean}, \texttt{ValueBoundary.lean},
+\texttt{Value.lean}). At interior regular points the slice representatives of $W$ read the value
+of that section; at boundary regular points they read it after the boundary restriction of
+orientations (the square of the projection with the boundary identification). Slice
+representatives exist at every regular point, so \texttt{IsConeValueAt} is equivalent to the
+statement that all local readings equal the value of the section.
+\item \textbf{Assembly} (\texttt{Main.lean}). $\mathrm{val}_0$ is the composite of the comparison
+of step 1, the class map of step 2 and the orientation identification.
+\end{enumerate}
+The general statements about objectwise identifications of compact presheaves are stated for
+arbitrary presheaves, so that the concrete virtual cochains are never unfolded when they are
+applied.
+\end{document}
