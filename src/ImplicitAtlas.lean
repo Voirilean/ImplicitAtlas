@@ -280,6 +280,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Generic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Raw
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.AugEnlarge.HomK
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.LeftGrow
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.LeftGrow.Chart
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Subposet

@@ -1,0 +1,16 @@
+\section*{XT3\_FLOER\_AUGQ\_HOMK: Homotopy Descent and Uniform Lower Vanishing of Virtual Cochains}
+
+\subsection*{Statement}
+Let $X$ be a compact Hausdorff space, $A$ a $d$-dimensional implicit atlas on $X$ indexed by a finite type $\iota$, and $R$ a commutative ring in which the order of every isotropy group $\Gamma_\alpha$ is invertible (\texttt{GA.UnitsAt A.lab R}). Then the relative virtual cochain $K$-presheaf $\mathrm{virtualRel}(A, R, h_U)$ satisfies both:
+\begin{enumerate}
+  \item homotopy $K$-sheaf descent (\texttt{HA.homK}), and
+  \item uniform lower vanishing (\texttt{HA.CompactCech.lowerVanishing}), i.e., there exists $N \in \mathbb{Z}$ such that $H^i(\mathrm{virtualRel}(A, R, h_U)(K)) = 0$ for all compact $K \subseteq X$ and all $i < N$.
+\end{enumerate}
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Diagram packaging.} Assemble the intervalwise relative partial complexes $\mathrm{partialRel}(A, R, I, J)$ ($I \subseteq J \subseteq \iota$) into a diagram of $K$-complexes $\mathrm{relK} : \mathrm{KDiagram}(R, X, \mathrm{Finset}\ \iota)$ using the diagram maps \texttt{VA.relDiagram} and restriction maps \texttt{VA.relDiagramRes}. Its homotopy colimit \texttt{totalKDiagram relK} is definitionally equal to \texttt{VA.virtualRel A R hU}.
+  \item \textbf{Bar-flag filtration.} Apply \texttt{bar\_flag\_filtration} to obtain a finite filtration $P$ of $\mathrm{totalKDiagram}(\mathrm{relK})$ of length $n$ whose graded pieces $P.\mathrm{graded}(j)$ are objectwise shifts of $\mathrm{partialRel}(A, R, \sigma(0), \sigma(\mathrm{last}))$ for strict flags $\sigma$.
+  \item \textbf{Purity of intervalwise terms.} By \texttt{VA.PartialPurity.purity}, each $\mathrm{partialRel}(A, R, I, J)$ with $I \subseteq J$ satisfies \texttt{pureK}. In particular, it satisfies \texttt{homK} (hence \texttt{emptyDescent} and \texttt{compactContinuity}), and by Lemma~A.5.3(i) (\texttt{strongLower\_of\_pureK}), it satisfies \texttt{strongLower}, which immediately yields \texttt{CompactCech.lowerVanishing} with uniform bound $N = 0$.
+  \item \textbf{Shift and filtration closure.} Apply \texttt{XP.pureTotalShift} to transport \texttt{homK}, \texttt{emptyDescent}, \texttt{compactContinuity}, and \texttt{lowerVanishing} to each shifted graded piece $P.\mathrm{graded}(j)$, then apply \texttt{XP.pureTotalClosed} to conclude both \texttt{homK} and \texttt{lowerVanishing} for $\mathrm{virtualRel}(A, R, h_U)$.
+\end{enumerate}
