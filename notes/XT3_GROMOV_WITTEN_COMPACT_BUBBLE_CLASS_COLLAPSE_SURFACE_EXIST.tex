@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{Existence of the fundamental class of a compact Riemann surface}
+
+\textbf{Statement.} A compact Riemann surface $S$ (possibly disconnected) has
+$c\in H_2(S;\mathbb Z)$ whose image in $H_2(S,S\setminus\{z\};\mathbb Z)$ is the local orientation
+class for every $z$ (Hatcher, Theorem 3.26).
+
+\textbf{Method.} The orientation presheaf $K\mapsto H_2(S,S\setminus K;\mathbb Z)$ is a sheaf
+(HA layer: \texttt{orientation\_sheaf}, Mayer--Vietoris and top degree vanishing). It therefore
+suffices to give compatible local sections.
+
+\textbf{Local sections.} In the chart at $x$ take a positive triangle $T$ around $w=\mathrm{ch}(x)$
+of size $\rho/2$ and $K=\mathrm{ch}^{-1}\overline B(w,\rho/16)$. The boundary of $T$ misses $K$, so
+$T$ is a relative cycle of $(S,S\setminus K)$; restricting it to compacta of the open set
+$W=\mathrm{ch}^{-1}B(w,\rho/16)$ gives a section.
+
+\textbf{Change of chart} (\texttt{chart\_change}). For $y\in W$ let $\varphi$ be the holomorphic
+transition to the chart at $y$ and $d=\varphi'(u)\neq0$. Shrink the triangle towards $u$, then use
+the straight homotopy from $\varphi(u+h)$ to $\varphi(u)+dh$; on the boundary
+$|\varphi(u+h)-\varphi(u)-dh|\le|d||h|/2$, so it avoids $\varphi(u)$. Multiplication by $d$
+preserves positivity, and positive triangles around a point are connected (card
+\dots\texttt{SURFACE\_LOCAL}). Hence the value of the section at $y$ is the local orientation class.
+
+\textbf{Gluing.} Two local sections have the same values at all points of the overlap (uniqueness of
+the local orientation class), hence agree there (\texttt{section\_zero}). The sheaf property gives a
+global section; its value on the compact set $S$ is the class $c$.
+
+\textbf{Two chain models.} HA uses singular chains on the topological simplex with $\mathbb N$-real
+coordinates, the target statement uses finitely supported functions on real barycentric simplices.
+\texttt{toAN}/\texttt{toHA} are mutually inverse, commute with the boundary and preserve supports.
+\end{document}
