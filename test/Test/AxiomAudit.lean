@@ -1277,6 +1277,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LOCAL_MODELS"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LOCAL_PUSH"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_NATURALITY"] },
+    { module := voirileanMkName ["Targets", "XT3_STEENROD_NEIGHBORHOOD_SHADOW_COFINAL"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_NEIGHBORHOOD_SHADOW_COMPARE"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_NEIGHBORHOOD_SHADOW_NATURAL"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_NEIGHBORHOOD_SHADOW_SMALL"] },

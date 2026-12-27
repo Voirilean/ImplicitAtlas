@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_STEENROD\_NEIGHBORHOOD\_SHADOW\_COFINAL: Polyhedral Neighborhood Cofinality}
+
+Let $B$ be a compact smooth $n$-manifold (second-countable, Hausdorff). We prove
+\texttt{PolyhedraCofinal B}: for every compact $S \subseteq B$ and every open window
+$W \supseteq S$, there exists a compact subset $K \subseteq W$ with $S \subseteq \operatorname{int}(K)$
+such that $K$ is a finite polyhedron.
+
+\subsection*{Decomposition}
+\begin{enumerate}
+  \item \textbf{Empty case.} If $B = \emptyset$, then $B$ is trivially a finite polyhedron ($m = 0, F = \emptyset$).
+  \item \textbf{Smooth Euclidean embedding (\texttt{XT3\_COFINAL\_WHITNEY\_EMBED}).}
+        For nonempty $B$, there exists $N \in \mathbb{N}$ and a smooth injective immersion $f : B \to \mathbb{R}^N$.
+  \item \textbf{Tubular neighborhood retraction (\texttt{XT3\_COFINAL\_TUBULAR\_PROJ}).}
+        There exists $\varepsilon > 0$ and $\operatorname{proj} : \mathbb{R}^N \to B$ smooth on the $\varepsilon$-thickening
+        of $f(B)$, retracting $f(B)$ onto $B$, selecting a closest point $f(\operatorname{proj}(y)) \in f(B)$, with
+        $y - f(\operatorname{proj}(y)) \perp df_{\operatorname{proj}(y)}(T_{\operatorname{proj}(y)}B)$.
+  \item \textbf{Cairns--Whitehead triangulation (\texttt{XT3\_COFINAL\_TRIANG\_FROM\_TUBE}).}
+        From $(f, \varepsilon, \operatorname{proj})$, $B$ admits a finite triangulation (\texttt{FinitePolyhedron B}).
+  \item \textbf{Reduction to \texttt{PolyhedraCofinal B}.}
+        Using \texttt{Comparison.exists\_fine}, choose a barycentric subdivision $T$ of mesh $\le \delta/2$ where
+        $\delta = \operatorname{dist}(\lambda_{T_0}(S), \lambda_{T_0}(W^c)) > 0$, and let $K$ be the union of all closed
+        simplices of $T$ meeting $S$. Then $K$ is a compact finite polyhedron with $S \subseteq \operatorname{int}(K)$ and $K \subseteq W$.
+\end{enumerate}
+\end{document}
