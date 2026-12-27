@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+
+\title{FIX\_EQ\_MF\_CANONICAL\_STEP: the canonical chain-level formula\\
+\small Pardon, arXiv:1309.2370v6, \S 7.3 and \S 8.7}
+\author{Voirilean card implicit-atlas:FIX\_EQ\_MF\_CANONICAL\_STEP}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Scope}
+
+First step of the repair of the equivariant localization statement: there the maps of
+\S 7.3 between the MF pair models are free data (no equation ties \texttt{comp} to the raw
+maps, and the face and product maps may be zero).  This card only adds definitions, in two new
+files under \texttt{Impl/Full/EQ/MFChainOps}; no statement file is changed.
+
+\section*{1. Data of one step (\texttt{CanonicalStep.lean})}
+
+A step $\kappa=(\varphi,e,N,(\alpha_c,E_c,s_c)_{c\in N},g,\Lambda)$ consists of a valid
+morphism $\varphi$ of MF-sets, an embedding $e$ of chain index sets, a finite set $N$ of new
+atomic indices, for each $c\in N$ a chain index $\alpha_c$, an obstruction space $E_c$ of
+dimension $m_c$ and a seed
+\[
+  s_c\in C_{m_c}(E_c,E_c\setminus 0;R)\otimes_R \mathfrak o_{E_c}^\vee ,
+\]
+a map of pairs $g\colon (X,T)\times\prod_c(E_c,E_c\setminus 0)\to(X',T')$ and an
+identification $F\times\prod_cE_c\cong F'$ of obstruction spaces, from which the map $\Lambda$
+of orientation lines is determined.
+
+For an enumeration $l=(c_1,\dots,c_k)$ of $N$ the formula is
+\[
+  \Phi_{\kappa,l}(z\otimes\lambda)=
+  (\varphi,g)_*\bigl(e_*z\times_{\alpha_{c_1}}\tau_1\times_{\alpha_{c_2}}\cdots
+  \times_{\alpha_{c_k}}\tau_k\bigr)\otimes\Lambda(\lambda,\mu_1,\dots,\mu_k),
+  \qquad s_{c_i}=\sum\tau_i\otimes\mu_i .
+\]
+It is linear in each seed as a whole (no representative is chosen) and descends along the two
+quotients: if $z$ lies in $T$ then so does the image, and a simplex $\tau$ inside
+$E_c\setminus0$ gives a chain inside the subspace of the product.  The chain degree is raised by
+$\sum_c m_c$.  The enumeration $l$ is an argument of the formula, not part of the data.
+
+Also defined: the composite of two steps, the map of pair chains induced by a map of pairs,
+the transport of a top twisted chain along a linear identification of obstruction spaces, the
+total differential on pair chains, and the chain-level index embeddings for faces and products.
+
+Two lemmas are proved: for $N=\emptyset$ the formula is $g_*\circ e_*$, and for the identity
+data it is the identity.
+
+\section*{2. Products (\texttt{CanonicalProduct.lean})}
+
+The two factors are first multiplied by the external product of augmented chains, which carries
+its Koszul sign $(-1)^{|k|\dim M'}$, and the two orientation lines by the product of dual
+lines; then $\Phi_{\kappa,l}$ is applied.  The sign in front is not part of the formula.  It is
+the sign of the singular-chain product of FA:
+\[
+  (-1)^{(d+m_X)(e+m_Y-q)+m_X e}\qquad\text{(times $(-1)^{\mathrm{vdim}\,X\cdot\mathrm{codim}\,s'}$
+  on the relative models),}
+\]
+where $d,e$ are the dimensions of the atlases, $m_X,m_Y$ those of the obstruction spaces and
+$q$ the chain degree of the second factor.  The exponent has no name in FA (it is written
+inside \texttt{VA.PartialProductFormula}); the theorem
+\texttt{partialProductFormula\_prodInternalSign} derives from that formula the same statement
+with the new definition, so the two cannot drift apart.
+
+\section*{3. Embedding of the chain indices of a product}
+
+Chain indices are triples.  Over a general semisimplicial base the two sides of a product
+decomposition may contain the same triple, so the chain-level embedding
+$J_A\sqcup J_B\hookrightarrow J_T$ is stated over the standard simplex, which is where the
+resolution cell uses it.  There the sides are separated by the action of the generator at the
+breaking vertex.
+
+\section*{4. Not in this card}
+
+Independence of the enumeration; two steps versus one composite step; commutation of the
+renaming with the crossing; naturality (hence invariance); the chain-map property; the same
+for products.  Composition laws of the concrete deformation-space maps can only be stated once
+the concrete steps are built from the geometric data.
+
+\end{document}
