@@ -188,6 +188,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "EQ08-C"] },
     { module := voirileanMkName ["Targets", "EQ08"] },
     { module := voirileanMkName ["Targets", "EQUIF"] },
+    { module := voirileanMkName ["Targets", "EQ_MF_PRODUCT_ORIENT"] },
     { module := voirileanMkName ["Targets", "EQ_MF_WELLPOSED"] },
     { module := voirileanMkName ["Targets", "EQ_MF_WELLPOSED_FACE"] },
     { module := voirileanMkName ["Targets", "EQ_MF_WELLPOSED_PRODUCT"] },

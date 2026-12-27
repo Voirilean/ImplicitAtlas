@@ -228,6 +228,8 @@ import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Push
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Relabel
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Transport
+import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Core
+import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Proof
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Face.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Chart

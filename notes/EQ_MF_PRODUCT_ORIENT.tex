@@ -1,0 +1,66 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{EQ\_MF\_PRODUCT\_ORIENT: codimension-one faces of products and their orientations}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement}
+Let $M,M'$ be members of MF-sets (PL manifolds with cells), $n=\dim M$, $n'=\dim M'$.
+\begin{theorem}[\texttt{ImplicitAtlas.Full.EQ.MFProductOrient.proved}]
+\begin{enumerate}
+\item If faces $s$ of $M$ and $s'$ of $M'$ satisfy $\dim s+\dim s'+1=n+n'$, then one of them is the
+top face and the other one has codimension one.
+\item The orientation induced on $\partial M\times M'$ by the product orientation is the product of
+the induced orientation of $\partial M$ with that of $M'$.
+\item On $M\times\partial M'$ the induced orientation is $(-1)^{n}$ times the product orientation.
+\end{enumerate}
+\end{theorem}
+
+\section{Dimensions}
+A face satisfies $\dim s\le n$: a PL ball chart of $M^{\le s}$ at a point, read in a ball chart of
+$M$ around the same point, is an injective PL map from an open subset of $\mathbf R^{\dim s}$ into
+$\mathbf R^{n}$.  If $\dim s=n$, the same map is affine and injective on a smaller open set, so its
+image is open in the cube.  The corresponding points are interior points of $M$ lying in
+$M^{\le s}$; by condition (ii) their stratum is the top one, hence $s$ is the top face.
+
+\section{Orientations}
+The product $M\times M'$ is not assumed to be a PL manifold with cells.  Only its ball charts, and
+germs comparing them with products of charts of the factors, are used.
+
+\subsection{Comparison at a facet}
+Let $c$ be a ball chart of $M_1\times M_2$ with $\dim=N$, let $c_1,c_2$ be charts of the factors, and
+let $w\mapsto p(w)$, $w\in W\subset\mathbf R^{N-1}$ open, be a family of points of the face which
+lies in the facet $x_j=b$ of the cube of $c$, with $c$-coordinates $\iota(gw+k_0)$, and in the facet
+$y_{j_2}=b_2$ of the product chart, with product coordinates $\Psi(w)$, $\Psi$ affine.  Then
+\[
+ \varepsilon_p(c)\,[j,b]\,\operatorname{sgn}\det g
+ =\varepsilon_1(c_1)\varepsilon_2(c_2)\,[j_2,b_2]\,\operatorname{sgn}\det(\mathrm{drop}_{j_2}D\Psi),
+\]
+where $[j,b]$ is the facet sign (\texttt{facet\_comparison}).
+
+\emph{Proof.}  The passage $T$ from $c$-coordinates to product coordinates is PL on a box around a
+point of the facet.  Covering the box by the finitely many pieces of linearity shows that $T$ is
+affine on a half ball at some nearby point of the facet (\texttt{exists\_halfball\_affine}).  The
+product formula at an interior germ inside this half ball gives
+$\varepsilon_p(c)=\varepsilon_1(c_1)\varepsilon_2(c_2)\operatorname{sgn}\det DT$.  On the facet
+$T\circ\iota\circ(g+k_0)=\Psi$.  Since $T$ maps the cube into the cube, it carries the inward
+normal of $x_j=b$ to the inward side of $y_{j_2}=b_2$, and the cone determinant formula
+(\texttt{cone\_transfer}) gives the identity.
+
+\subsection{The two factors}
+Take a point of the face, a germ of the face inclusion in charts $c_3$ of the face and $G$ of the
+factor (\texttt{exists\_face\_open}), a chart of the other factor, and a germ of a chart $c''$ of the
+face of the product with respect to these two charts.  The face formula of the factor and the
+product formula of the face express both sides of the required identity.  Here
+$\Psi=(\Phi\times\mathrm{id})\circ H$ or $(\mathrm{id}\times\Phi)\circ H$, where $\Phi$ is the face
+germ and $H$ the germ of $c''$.  Removing the coordinate $j_2$ from a product only affects the
+factor which contains it, so the determinant splits as $\det(\mathrm{drop}\,\Phi)\det H$.  In the
+second case $j_2=n+j_0$, so the facet sign gains $(-1)^{n}$.
+
+\section{Check}
+For $M=M'=[0,1]$ with the standard orientations the four edges of the square get the signs
+$+1,-1$ on $x=1,0$ and $-1,+1$ on $y=1,0$, in agreement with the formulas.
+\end{document}
