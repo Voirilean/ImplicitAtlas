@@ -1,0 +1,72 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\begin{document}
+\title{Card XT3\_FA2\_ELL\_ROWS\_ZERO\_BOUND: the order zero part on the two rows}
+\date{}
+\maketitle
+
+\section*{Statement}
+Let $L$ be a linearized datum, $k,\delta_b,\delta_m$ admissible, assume the end decay of $Z$,
+and let $R$ be any comparison realization of the two rows (Pardon, arXiv:1309.2370v6,
+\S B.5, \S C.5). There is a \texttt{ZeroOrderPart} for $R$: bounded operators
+$Z^{\mathrm{ord}}:X_s^{\mathrm{ord}}\to X_t^{\mathrm{ord}}$ and $Z^{W}:X_s^{W}\to X_t^{W}$ acting
+on representatives by the order zero coefficient, such that $D-Z$ acts by the connection part.
+
+\section*{Maps of representatives}
+On the core charts both rows multiply by the coefficient \texttt{coreZ}. On the ends:
+\begin{itemize}
+\item ordinary row, bubble end: multiply the disc expression by the smooth matrix $B$ with
+$Z\cdot v = \mathrm{pull}_J(Bv)$ on the strip, supplied by \texttt{filled};
+\item ordinary row, main end: $u\mapsto Z\,(e^{-\delta_m s}u)$, where $\delta_m$ is the model weight;
+\item weighted row: $s\mapsto Z\cdot(\text{raw source expression } c+e^{-\delta s}\rho)$.
+\end{itemize}
+
+\section*{The maps preserve the carriers}
+\begin{lemma}
+Multiplication by a smooth function with bounded derivatives up to order $k$ preserves
+$W^{k,2}$ of an open set, and, if the function is periodic, $W^{k,2}$ of an end. A smooth periodic
+function whose derivatives up to order $k$ decay like $e^{-\nu s}$, $\nu>0$, lies in
+$W^{k,2}$ of the end.
+\end{lemma}
+The coefficient \texttt{coreZ} is smooth on the chart targets (difference of the smooth zeroth
+order coefficient of the operator and the connection term) and bounded with derivatives on the
+relatively compact cores. On the ends, $Z$ decays at a rate $\mu>\delta$, or vanishes; hence
+$e^{\delta s}Z$ still decays at rate $\mu-\delta>0$ (Leibniz rule with derivative bounds), so
+$e^{\delta s}Zc\in W^{k,2}$ for constants $c$: the constant part of the weighted source is mapped
+into the weighted target. Compatibility on overlaps and collars is the naturality of
+\texttt{coreZ} and the collar identity of $Z$.
+
+\section*{Boundedness}
+\begin{lemma}
+Let $X,Y$ be Banach spaces realizing classes of representatives, and $F$ a linear map of
+representatives preserving the carriers. Suppose that whenever $u_n$ has norm tending to $0$ and
+$F u_n-\eta$ has norm tending to $0$, the class of $\eta$ is $0$. Then $F$ induces a bounded
+operator $X\to Y$.
+\end{lemma}
+This is the closed graph theorem. The hypothesis is checked pointwise: convergence in the
+realized norms gives $L^2$ convergence of every component (of finitely many), hence almost
+everywhere convergence along one common subsequence; on each chart or end period the images are
+$M(y)v_n(y)$ with a fixed matrix $M(y)$ and $v_n(y)\to0$, so $\eta=0$ almost everywhere. On the
+ends, periodicity transfers the conclusion from a period to the strip. In the weighted row the
+constants $c_n$ tend to $0$ in $\mathbb R^\iota$ because their $\ell^1$ norms are part of the source
+norm.
+
+\section*{Representatives}
+Every representative of $Z x$ agrees almost everywhere with the explicit formula on the
+punctured cores and on the strips (\texttt{ordinary\_formula}, \texttt{weighted\_formula}); this
+is what later compactness arguments use.
+
+\section*{The connection part}
+If $P u=\eta$ weakly on $U$ and $Z$ is smooth, then $(A,B-Z)u=\eta-Zu$ weakly. Applying this to
+\texttt{realizesOrd} and \texttt{realizesW} and using that representatives of $Dx-Zx$ agree almost
+everywhere with $\eta_D-F u$ gives the weak equations of the connection part.
+
+\section*{Lean declarations}
+All in \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.Rows.ZeroOrder.Bound}:
+\texttt{chartVec\_mul}, \texttt{endVec\_mul}, \texttt{end\_decay} (Multiplier.lean);
+\texttt{common\_ae}, \texttt{exists\_lift} (Lift.lean); \texttt{exists\_ordinary},
+\texttt{exists\_weighted}, \texttt{ordinary\_formula}, \texttt{weighted\_formula},
+\texttt{nonempty\_zeroOrderPart}, \texttt{proved} (Basic.lean).
+\end{document}
