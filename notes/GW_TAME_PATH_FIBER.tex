@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{GW\_TAME\_PATH\_FIBER: the path of tame complex structures (Pardon \S9.1, proof of Lemma 9.3.2)}
+\begin{document}
+\maketitle
+
+\section*{Setting}
+Let $E$ be a finite-dimensional real normed space and let $\omega$ be a bilinear form on $E$.
+A complex structure $J$ is \emph{$\omega$-tame} if $\omega(v, Jv)>0$ for all $v\neq 0$.
+Products in $E\to L[\mathbb R]E$ are compositions; $\operatorname{Ring.inverse}$ is the
+junk-valued inverse. In \texttt{ImplicitAtlas.Impl.Full.GW.TamePath.Fiber} we define
+\[
+ S := (J_0+J_1)^{-1}(J_0-J_1),\qquad
+ J_t := (1+tS)\,J_0\,(1+tS)^{-1},
+\]
+and prove that $t\mapsto J_t$ is a path of $\omega$-tame complex structures from $J_0$ to $J_1$.
+This is the fibre algebra used in Pardon \S9.1 to show that the space of tame complex
+structures is contractible along a symplectic path.
+
+\section*{Lemmas}
+\begin{enumerate}
+\item \texttt{conj\_inv}: conjugation by a two-sided invertible element commutes with
+$\operatorname{Ring.inverse}$. Helper \texttt{inv\_unique} (uniqueness of two-sided inverses,
+no commutativity needed) and \texttt{conj\_isUnit} avoid \texttt{Ring.inverse\_unit} and any
+commutativity hypothesis.
+\item \texttt{isUnit\_of\_injective}: an injective endomorphism of a finite-dimensional space is a unit
+(linear equivalence via \texttt{LinearMap.injective\_iff\_surjective}).
+\item \texttt{isUnit\_add}: if $A,B$ are $\omega$-tame then $A+B$ is injective, hence a unit, since
+$\omega(v,(A+B)v)=\omega(v,Av)+\omega(v,Bv)>0$ for $v\neq0$.
+\item \texttt{T\_mul\_S}: $(A+B)S=A-B$.
+\item \texttt{S\_anti} (\texttt{S\_anti'}): $SA=-AS$ when $A^2=B^2=-1$; follows from
+$(A+B)A=B(A+B)$, so that $(A+B)(SA+AS)=(A-B)A+B(A-B)=A^2-B^2=0$.
+\item \texttt{key\_pos}: the positivity estimate. With $P_t=1+tS$ and $u=Sw$,
+\[
+ \omega(P_tw,P_tAw)=(1-t)\,\omega(w,Aw)+t\,\omega(P_1w,BP_1w)+t(1-t)\,\omega(u,Au),
+\]
+where $P_1=2(A+B)^{-1}A$ satisfies $BP_1=P_1A$, is injective, and $\omega(u,Au)\ge0$.
+Each term is nonnegative and one is strictly positive.
+\item \texttt{isUnit\_one\_add}: $1+tS$ is injective for $t\in[0,1]$ by \texttt{key\_pos}, hence a unit.
+\item \texttt{Jt\_sq}: $J_t^2=P_tAP_t^{-1}P_tAP_t^{-1}=P_tA^2P_t^{-1}=-1$.
+\item \texttt{Jt\_tame}: writing $v=P_tw$, $\omega(v,J_tv)=\omega(P_tw,P_tAw)>0$ for $w\neq0$.
+\item \texttt{Jt\_zero}: $J_0=A$. \texttt{Jt\_one}: $J_1=B$; the inverse of $P_1$ is exhibited
+explicitly as $Q=-\tfrac12 A(A+B)$, and $P_1AQ=(A+B)^{-1}(A+B)=B$ using $A(A+B)=(A+B)B$.
+\item \texttt{S\_conj}, \texttt{Jt\_conj}: naturality under linear isomorphism $C$,
+$S(C^{-1}AC,C^{-1}BC)=C^{-1}S(A,B)C$ and likewise for $J_t$ (via \texttt{conj\_inv}).
+\end{enumerate}
+
+\section*{Verification}
+\texttt{verify\_GW\_TAME\_PATH\_FIBER} is the conjunction of the above lemmas in the order
+\texttt{isUnit\_add}, \texttt{S\_anti}, \texttt{isUnit\_one\_add}, \texttt{Jt\_sq},
+\texttt{Jt\_tame}, \texttt{Jt\_zero}, \texttt{Jt\_one}, \texttt{S\_conj}, \texttt{Jt\_conj}.
+No axioms, \texttt{sorry} or other forbidden constructs are used.
+\end{document}

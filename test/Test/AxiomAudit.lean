@@ -315,6 +315,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "GW_FIRST_CHERN"] },
     { module := voirileanMkName ["Targets", "GW_ISO_LIFT"] },
     { module := voirileanMkName ["Targets", "GW_TAME_PATH_CHARTREP"] },
+    { module := voirileanMkName ["Targets", "GW_TAME_PATH_FIBER"] },
     { module := voirileanMkName ["Targets", "HA01"] },
     { module := voirileanMkName ["Targets", "HA02"] },
     { module := voirileanMkName ["Targets", "HA02A"] },
