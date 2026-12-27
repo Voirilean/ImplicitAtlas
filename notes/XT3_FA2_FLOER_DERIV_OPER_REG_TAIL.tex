@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_FA2\_FLOER\_DERIV\_OPER\_REG\_TAIL}
+Source: J.~Pardon, arXiv:1309.2370v6, (C.13.4),
+$D\colon W^{k,2,\delta}\to W^{k-1,2,\delta}$. The paper states the mapping property only;
+the reduction below is our own glue and uses no assumption beyond the target.
+
+\paragraph{Statement.} For an operator datum $x$, a connection, two norm choices, $\xi$ in the
+source carrier and a periodic anti-linear $\eta$ solving the weak equation, the components of
+$\eta(\partial_t)$ and $\eta(\partial_s)$ in the tube coordinates have a finite
+$W^{k-1,2,\delta}$ tail beyond the cut of the second norm choice, on both ends.
+
+\paragraph{Tube coordinates.} Let $w=\log u$ in the tube of an end, $\chi$ the tube coordinates
+of $\xi$, $E(t,v)$ the chart expression of $\exp_t v$, $M=D_vE$ and $G$ the derivative of the
+logarithm in the chart. With $c=E(t,w)$, the chart coordinates of $\xi$ are $M(t,w)\chi$, and
+$\partial_t c,\partial_s c$ and the derivatives of $M\chi$ follow from the chain rule. Inserting
+this in the formula of the weak equation gives, far out,
+\[
+  \eta_d = \Lambda_d\bigl(t,w,\partial_tw,\partial_sw\bigr)
+     \bigl(\chi,\partial_t\chi,\partial_s\chi\bigr)\quad\text{a.e.},
+\]
+with $\Lambda_d$ smooth. The torsion identity $A(U)v+T(v)U=A(v)U$ is used to match the two
+forms of the zeroth-order term. Far along an end $J$ and $H$ do not depend on $s$, so
+$\Lambda_d$ does not depend on $s$.
+
+\paragraph{Charts.} Finitely many target charts at points of the orbit cover the circle. A
+periodic partition of unity $(\varphi_i)$ built from $\cos 2\pi(t-t_i)$ gives one smooth
+coefficient $\Phi=\sum_i\varphi_i\Lambda_d^{(i)}$, periodic in $t$, on an open set which contains
+the compact set of values of $(t,w,\partial w)$ far out.
+
+\paragraph{Tails.} $w$ has a weighted tail of order $k$, hence $(w,\partial_tw,\partial_sw)$
+and $(\chi,\partial_t\chi,\partial_s\chi)$ have weighted tails of order $k-1$. The derivative
+$\partial w$ is bounded far out by the interior Sobolev estimate on translated balls. The
+weighted multiplication estimate for coefficients depending smoothly on a tail of order
+$k-1\ge5$ gives the tail of $\eta_d$ beyond some $R$. Finally $\eta_d$ is locally $W^{k-1,2}$
+(card \texttt{REG\_LOC}), so the tail may be moved back to the cut.
+\end{document}

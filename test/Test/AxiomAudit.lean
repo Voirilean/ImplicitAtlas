@@ -14,12 +14,18 @@ private def voirileanIsInternalModuloPrivate : Name → Bool
 private def voirileanIsProjectModule (modName : Name) : Bool :=
   match modName.getRoot with
   | .str .anonymous root =>
-    if root == "ImplicitAtlas" || root == "Targets" then
-      let s := modName.toString
-      s == "ImplicitAtlas" || s.startsWith "ImplicitAtlas." || s.startsWith "Targets."
-    else
-      false
+    (root == "ImplicitAtlas" || root == "Targets") &&
+      let s := modName.toString; s == "ImplicitAtlas" || s.startsWith "ImplicitAtlas." || s.startsWith "Targets."
   | _ => false
+
+private def voirileanCheckAxioms (env : Environment) (allowed : Array Name) (cleanVisited : NameSet) (name : Name) : IO NameSet := do
+  if cleanVisited.contains name then return cleanVisited
+  let (_, st) := (CollectAxioms.collect name).run env { visited := cleanVisited, axioms := #[] }
+  unless (st.axioms.filter fun ax => !allowed.contains ax).isEmpty do
+    let (_, fullSt) := (CollectAxioms.collect name).run env {}
+    throw <| IO.userError s!"Unapproved axioms in {name}: {(fullSt.axioms.filter fun ax => !allowed.contains ax).toList}"
+  return st.visited
+
 
 private def voirileanAuditMain : IO Unit := do
   initSearchPath (← findSysroot)
@@ -1091,6 +1097,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_BRIDGE"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_OPER_CLOSED"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_OPER_REG_LOC"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_OPER_REG_TAIL"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_DERIV_OPER_SOLVE"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_MODELS"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_THICK"] },
@@ -1267,39 +1274,24 @@ private def voirileanAuditMain : IO Unit := do
     voirileanMkName ["Classical", "choice"],
     voirileanMkName ["Quot", "sound"]
   ]
-  let moduleNames := env.header.moduleNames
-  let moduleData := env.header.moduleData
   let mut seen : NameHashSet := {}
   let mut cleanVisited : NameSet := {}
   let mut count : Nat := 0
   let mut modIdx : Nat := 0
-  for modName in moduleNames do
-    let curIdx := modIdx
-    modIdx := modIdx + 1
+  for modName in env.header.moduleNames do
+    let curIdx := modIdx; modIdx := modIdx + 1
     if voirileanIsProjectModule modName then
-      let some md := moduleData[curIdx]? | continue
+      let some md := env.header.moduleData[curIdx]? | continue
       for cinfo in md.constants do
         let name := cinfo.name
-        if seen.contains name then
-          continue
+        if seen.contains name then continue
         seen := seen.insert name
         if cinfo.isUnsafe then
-          if voirileanIsInternalModuloPrivate name then
-            continue
-          else
-            throw <| IO.userError s!"Unapproved unsafe declaration: {name}"
+          if voirileanIsInternalModuloPrivate name then continue
+          else throw <| IO.userError s!"Unapproved unsafe declaration: {name}"
         count := count + 1
-        if cleanVisited.contains name then
-          continue
-        let (_, st) := (CollectAxioms.collect name).run env { visited := cleanVisited, axioms := #[] }
-        let bad := st.axioms.filter fun ax => !allowed.contains ax
-        unless bad.isEmpty do
-          let (_, fullSt) := (CollectAxioms.collect name).run env {}
-          let fullBad := fullSt.axioms.filter fun ax => !allowed.contains ax
-          throw <| IO.userError s!"Unapproved axioms in {name}: {fullBad.toList}"
-        cleanVisited := st.visited
-  if count == 0 then
-    throw <| IO.userError "No project declarations were audited"
+        cleanVisited ← voirileanCheckAxioms env allowed cleanVisited name
+  if count == 0 then throw <| IO.userError "No project declarations were audited"
   IO.println s!"Axiom audit passed: {count} declarations."
 
 #eval voirileanAuditMain
