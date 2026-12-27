@@ -21,9 +21,10 @@ theorem FloerTheory.resolutionData (hT : FloerTheory)
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
     (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
     (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a)
-    (hX : Nonempty (X.cell 0)) (n : ℕ) (σ : X.cell n) :
+    (hX : Nonempty (X.cell 0))
+    (hR : ∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R) (n : ℕ) (σ : X.cell n) :
     ∃ ρ : ResolutionData E A ω R n, ρ.toSemiMap.app n (topStdSimplex n) = σ :=
-  (hT X P H E A ω R Γ hΓ hX).1 n σ
+  (hT X P H E A ω R Γ hΓ hX hR).1 n σ
 
 /-- Def. 7.5.3 + Prop. 7.5.5 (FA06): the resolution `π : Z̃• → Z•` exists, with face data `F`; it is
 the canonical projection, has the right lifting property with respect to the boundary inclusions and
@@ -33,13 +34,14 @@ theorem FloerTheory.trivialKanResolution (hT : FloerTheory)
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
     (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
     (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a)
-    (hX : Nonempty (X.cell 0)) :
+    (hX : Nonempty (X.cell 0))
+    (hR : ∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R) :
     ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
       (∀ {n : ℕ} (ρ : (resolutionSemiBase F).cell n),
         π.app n ρ = ρ.toSemiMap.app n (topStdSimplex n)) ∧
       boundaryLifting π ∧ hornLifting π ∧
       (DegenerateDiagonalRegular E A ω → DegenerateDiagonalUnit F) := by
-  obtain ⟨F, π, hπ, hb, hh, -, hu⟩ := (hT X P H E A ω R Γ hΓ hX).2
+  obtain ⟨F, π, hπ, hb, hh, -, hu⟩ := (hT X P H E A ω R Γ hΓ hX hR).2
   exact ⟨F, π, hπ, hb, hh, hu⟩
 
 /-- Def. 7.7.3, (7.7.3), (7.6.1) (FA08-A `TwistedResolutionMapStatement`): on the resolution, for every
@@ -50,7 +52,8 @@ theorem FloerTheory.twistedResolutionMaps (hT : FloerTheory)
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
     (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
     (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a)
-    (hX : Nonempty (X.cell 0)) (S : Type) [Ring S]
+    (hX : Nonempty (X.cell 0))
+    (hR : ∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R) (S : Type) [Ring S]
     (G : GradedRingStr S) :
     ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
       boundaryLifting π ∧ hornLifting π ∧
@@ -59,7 +62,7 @@ theorem FloerTheory.twistedResolutionMaps (hT : FloerTheory)
           (obj v).carrier ≃ novikovSubmodule R (P.grade (v.toSemiMap.app 0 (topStdSimplex 0)))
             (P.action (v.toSemiMap.app 0 (topStdSimplex 0)))),
         TwistedResolutionMapStatement E A ω R Γ hΓ F S G obj carrierEquiv := by
-  obtain ⟨F, π, -, hb, hh, hAll, -⟩ := (hT X P H E A ω R Γ hΓ hX).2
+  obtain ⟨F, π, -, hb, hh, hAll, -⟩ := (hT X P H E A ω R Γ hΓ hX hR).2
   exact ⟨F, π, hb, hh, fun obj carrierEquiv => (hAll S G).1 obj carrierEquiv⟩
 
 /-- Lemma 7.7.5 (FA08-A `Lemma775Statement`): the abstract descent criterion holds for every
@@ -68,14 +71,15 @@ theorem FloerTheory.lemma775 (hT : FloerTheory)
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
     (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
     (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a)
-    (hX : Nonempty (X.cell 0)) (S : Type) [Ring S]
+    (hX : Nonempty (X.cell 0))
+    (hR : ∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R) (S : Type) [Ring S]
     (G : GradedRingStr S) :
     ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
       boundaryLifting π ∧ hornLifting π ∧
       ∀ (Ztilde : SemiBase) (πt : SemiMap Ztilde X.toSemiBase)
         (Ht : DgNerveDiagram.{0, 0, 0} Ztilde S G),
         Lemma775Statement X Ztilde πt Ht := by
-  obtain ⟨F, π, -, hb, hh, hAll, -⟩ := (hT X P H E A ω R Γ hΓ hX).2
+  obtain ⟨F, π, -, hb, hh, hAll, -⟩ := (hT X P H E A ω R Γ hΓ hX hR).2
   exact ⟨F, π, hb, hh, fun Ztilde πt Ht => (hAll S G).2.1 Ztilde πt Ht⟩
 
 /-- Def. 7.7.6 (FA08-A `FlowDescentStatement`): under the degeneracy conditions `degenerateFlowConditions`
@@ -87,7 +91,8 @@ theorem FloerTheory.flowDescent (hT : FloerTheory)
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
     (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
     (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a)
-    (hX : Nonempty (X.cell 0)) (S : Type) [Ring S]
+    (hX : Nonempty (X.cell 0))
+    (hR : ∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R) (S : Type) [Ring S]
     (G : GradedRingStr S) :
     ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
       (∀ {n : ℕ} (ρ : (resolutionSemiBase F).cell n),
@@ -110,7 +115,7 @@ theorem FloerTheory.flowDescent (hT : FloerTheory)
               (degenerateSimplex_vertex X v) (degenerateSimplex_lastVertex X v))
             (reg v) (orient v)) →
         FlowDescentStatement E A ω R Γ F π S G Htilde carrierEquiv reg orient := by
-  obtain ⟨F, π, hπ, hb, hh, hAll, hu⟩ := (hT X P H E A ω R Γ hΓ hX).2
+  obtain ⟨F, π, hπ, hb, hh, hAll, hu⟩ := (hT X P H E A ω R Γ hΓ hX hR).2
   exact ⟨F, π, hπ, hb, hh, hu, fun Htilde carrierEquiv reg orient hdeg => ((hAll S G).2.2 Htilde carrierEquiv reg orient hdeg).1⟩
 
 /-- Prop. 7.8.4, (7.8.1)–(7.8.2) (FA08-B): when all flow spaces are finite and `X = X^reg`, there is an
@@ -122,7 +127,8 @@ theorem FloerTheory.regularCounting (hT : FloerTheory)
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H) (A : EquivariantCornerAtlas E)
     (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R]
     (Γ : GradedActionGroup H) (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a)
-    (hX : Nonempty (X.cell 0)) (S : Type) [Ring S]
+    (hX : Nonempty (X.cell 0))
+    (hR : ∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R) (S : Type) [Ring S]
     (G : GradedRingStr S) :
     ∃ (F : ResolutionFaceData E A ω R) (π : SemiMap (resolutionSemiBase F) X.toSemiBase),
       boundaryLifting π ∧ hornLifting π ∧
@@ -165,7 +171,7 @@ theorem FloerTheory.regularCounting (hT : FloerTheory)
                   (cDesc : DescentComparison π Htilde Hdiag),
                   RegularCountingStatement E A ω orientEval hfin R Γ F π S G Htilde Hdiag cDesc
                     Hprime reg orient) := by
-  obtain ⟨F, π, -, hb, hh, hAll, -⟩ := (hT X P H E A ω R Γ hΓ hX).2
+  obtain ⟨F, π, -, hb, hh, hAll, -⟩ := (hT X P H E A ω R Γ hΓ hX hR).2
   refine ⟨F, π, hb, hh, fun Htilde carrierEquiv reg orient hdeg hfin hreg => ?_⟩
   obtain ⟨orientEval, hm, hc, ⟨Hprime, hR⟩, hcount⟩ :=
     ((hAll S G).2.2 Htilde carrierEquiv reg orient hdeg).2.2 hfin hreg

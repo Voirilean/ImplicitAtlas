@@ -103,7 +103,11 @@ at all, since `ResolutionData` contains a map `Δⁿ → X`):
          taken to be the counting diagram (`IsCountingDiagram`).
 
 Constructions that the paper carries out (resolution, face data, `π`, the counting diagram, the
-evaluation of `ω`) are on the conclusion side; nothing proved in the paper is assumed. -/
+evaluation of `ω`) are on the conclusion side; nothing proved in the paper is assumed.
+
+Coefficient ring (Convention 7.0.1): the orders of all covering groups of `A` are invertible in `R`,
+`∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R`.  Without this premise there is no resolution data
+(`augData.units`). -/
 def FloerTheory : Prop :=
   ∀ (X : SimpBase.{0}) (P : Generators.{0, 0} X.toSemiBase) (H : Type) [Group H]
     (E : EquivariantFlowCategoryDiagram X.toSemiBase P H)
@@ -111,6 +115,7 @@ def FloerTheory : Prop :=
     (R : Type) [CommRing R] (Γ : GradedActionGroup H),
     (hΓ : Γ.gr = E.gen.gr ∧ Γ.a = E.gen.a) →
     Nonempty (X.cell 0) →
+    (∀ t s, GA.UnitsAt (A.atlas t s).atlas.lab R) →
     (∀ (n : ℕ) (σ : X.cell n), ∃ ρ : ResolutionData E A ω R n,
       ρ.toSemiMap.app n (topStdSimplex n) = σ) ∧
     (∃ F : ResolutionFaceData E A ω R, ∃ π : SemiMap (resolutionSemiBase F) X.toSemiBase,

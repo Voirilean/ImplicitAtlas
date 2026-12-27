@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{FIX\_FA\_FLOER\_UNITS}
+Pardon, Convention 7.0.1: one restricts to implicit atlases $A$ for which $\#\Gamma_\alpha$ is
+invertible in $R$ for all $\alpha\in A$.  The statements \texttt{FloerTheory},
+\texttt{XT3\_FLOER\_RESOLUTION} and \texttt{XT3\_FLOER\_KAN} quantify over every commutative ring $R$
+and omitted this hypothesis.
+
+\paragraph{Why the old statements fail.}  A resolution cell carries augmentation data whose field
+\texttt{units} asserts that every covering group order of the subatlas is a unit in $R$.  Restriction
+to a subatlas preserves labels.  Over a one-point flow space with a nonzero flow space in the support,
+an atlas with covering group $\mathbb Z/2$ and $R=\mathbb Z$ therefore admits no resolution cell.
+The formal counterexample is kept in
+\texttt{docs/shared/notes/XT3\_FLOER\_RESOLUTION-refutation/UnitsCounterexample.lean}.
+
+\paragraph{The fix.}  Each of the three statements now assumes
+\[
+  \forall t\,s,\quad \mathrm{UnitsAt}\bigl((A.\mathrm{atlas}\,t\,s).\mathrm{lab}\bigr)\,R,
+\]
+the same form as in \texttt{EQ.CircleLocalizationStatement}.  The six projections of
+\texttt{FloerTheory} in \texttt{Impl/Full/FA/FlowDescent/Basic.lean} take the same argument.
+The counterexample data do not satisfy the new premise, while every atlas satisfies it over
+$\mathbb Q$.
+
+\paragraph{Not settled here.}  The sign compatibilities of \S 7.3 have not been verified.  For the
+lifting properties, \texttt{PullbackIdentification} is only asserted to exist and carries no
+compatibility with the restriction, face and product identifications, and face maps are not required
+to be restriction of atlases; this is left to a separate maintenance card.
+\end{document}
