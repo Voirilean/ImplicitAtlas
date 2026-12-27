@@ -952,6 +952,16 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.ClassExist.Pu
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.ClassUnique.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Push.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Push.Resolution
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.Additivity
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.Atlases
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.Chains
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.Frames
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.Identify
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.Local
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.Orientation
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.SideL
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Boundary.Union.SideR
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Compare.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Cone.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Cone.LongExact.Basic

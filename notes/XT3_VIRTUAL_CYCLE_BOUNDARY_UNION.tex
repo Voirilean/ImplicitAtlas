@@ -1,0 +1,46 @@
+\section*{XT3\_VIRTUAL\_CYCLE\_BOUNDARY\_UNION: the virtual fundamental functional of a disjoint union}
+
+\subsection*{Statement}
+Pardon, arXiv:1309.2370v6, Lemma 5.2.3. Let $X$, $Y$ carry implicit atlases over the same labels
+and of the same virtual dimension $d$, and suppose that the union of the data is again an atlas.
+For orientation systems and compatible chart identifications on the two parts we construct
+$o_{X\sqcup Y}=(i_X)_*o_X\oplus(i_Y)_*o_Y$ with compatible identifications restricting to the given
+ones, and show
+\[
+  u(a'')=v(a)+w(b)
+\]
+whenever $v$, $w$, $u$ are virtual fundamental functionals of $X$, $Y$, $X\sqcup Y$ for these
+identifications and $a$, $b$ correspond to the restrictions of $a''$. The target statement is the
+locked \texttt{DisjointUnionStatement}; the proof is \texttt{Boundary.Union.proved}.
+
+\subsection*{Route}
+We follow the proof in the paper.
+
+\paragraph{Reduction to a finite atlas.} The functional of Definition 5.1.1 is required to be
+given by the finite formula on every finite covering subatlas. We take one finite set $T$ of
+indices covering $X$, $Y$ and $X\sqcup Y$ and read off the three formulas on it. Restricted to $T$,
+the atlases of $X$ and $Y$ are two open and closed pieces of the restricted atlas of the union
+(\texttt{Piece}, \texttt{Splits}).
+
+\paragraph{Orientation and frames} (\texttt{Orientation}, \texttt{Frames}). The frame at a point of
+one part is the frame of that part followed by the identification of the orientation line of its
+chart with that of the chart of the union. The sheaf, equivariance and normal compatibility
+conditions are checked part by part. This reuses the implementation of the frames for shrinkings
+(Lemma 5.2.2).
+
+\paragraph{Virtual cochains (5.2.2)} (\texttt{Chains}). For every compactum the relative virtual
+cochains of the union split into those of the two parts. The splitting is natural in the
+compactum, and the map to the chains of the obstruction space is the sum of the two maps. This
+extends the splitting used for the orbit comparison to arbitrary compacta.
+
+\paragraph{The square (5.2.3)} (\texttt{Identify}, \texttt{Local}). The identification $j_C$ of the
+union, evaluated on compacta of $X$, satisfies the local formula characterising the
+identification $j_A$ of $X$: the diagonal slices, the point cross product and the maps of chart
+lines are natural for the open embedding of regular loci. A map satisfying the local formula is
+unique, so it equals $j_A$. This is the local check of the paper.
+
+\paragraph{Additivity} (\texttt{Additivity}, \texttt{Basic}). Purity and the comparison (A.5.1)
+turn the square of sheaves into the square of the comparison isomorphisms $c_A$, $c_C$, using the
+pushforward along a closed embedding (Lemma A.4.8). Hence $c_A(\rho_A z)=a$ for $z=c_C^{-1}a''$,
+and similarly for $Y$. The pushforward class of $z$ is the sum of those of $\rho_Az$ and
+$\rho_Bz$, and the trace of the obstruction space is unique, which gives the formula.
