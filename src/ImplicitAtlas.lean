@@ -639,6 +639,7 @@ import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Target
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Local
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Surface
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Compact.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Decay.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Decay.Chart
