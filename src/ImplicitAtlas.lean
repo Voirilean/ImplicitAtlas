@@ -237,6 +237,7 @@ import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.Enumeration.Basic
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.Enumeration.SameIndex
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.ExternalProduct.Basic
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Fixed.Basic
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Main
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Prod.Basic
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Prod.Core
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Prod.Diff

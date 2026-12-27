@@ -1,0 +1,19 @@
+\section*{Reduction of EQ\_CANONICAL\_STEP\_EXISTS}
+
+This card only assembles the two pinned-step existence statements from two flat child cards:
+
+\begin{itemize}
+\item \texttt{EQ\_CANONICAL\_STEP\_EXIST\_FIXED} proves
+  \texttt{ImplicitAtlas.Full.EQ.StepExistenceSpec.Stmt\_FIXED}, the existence of the
+  fixed-chain step formula \texttt{FixedStepFormula} for the canonical formula
+  $\Phi_{\kappa,en}$ of Pardon, arXiv:1309.2370v6, \S 7.3.
+\item \texttt{EQ\_CANONICAL\_STEP\_EXIST\_PROD} proves
+  \texttt{ImplicitAtlas.Full.EQ.StepExistenceSpec.Stmt\_PROD}, the existence of the
+  product step formula \texttt{ProdStepFormula} with its sign sequence $\varepsilon$.
+\end{itemize}
+
+The shared definitions \texttt{StepSymm}, \texttt{StepSymmProd}, \texttt{Stmt\_FIXED}
+and \texttt{Stmt\_PROD} are copied verbatim from the target statements into the immutable
+specification file \texttt{Specs/Full/EQ/StepExistenceSpec.lean}.  The reduction file
+\texttt{Impl/Full/EQ/CanonicalLaws/StepExistence/Main.lean} applies the two child theorems
+to the two conjuncts required by the locked target.  No additional hypotheses are added.
