@@ -1,0 +1,42 @@
+\section*{XT3\_VIRTUAL\_CYCLE\_BOUNDARY\_PUSH: Pardon Lemma A.4.8 for closed embeddings}
+
+Let $f:Y\to X$ be a closed embedding of compact Hausdorff spaces and $F$ a sheaf of $R$-modules
+on $Y$.  The statement: a class $a'\in\check H^q(X;\alpha f_*F)$ and a class
+$a\in\check H^q(Y;\alpha F)$ correspond (same cocycle on a compact cover of $X$ and on its
+preimage) for exactly one $a$, resp.\ exactly one $a'$.
+
+\paragraph{Reduction.}
+Since $f$ is a closed map, neighbourhoods $f^{-1}U$ are cofinal among neighbourhoods of
+$f^{-1}S$, so $\alpha(f_*F)\cong f_*(\alpha F)$.  The correspondence relation is then the graph
+of $\psi = f^*\circ\theta_*$ (every class is represented on a single compact cover), so it is
+enough that $f^*:\check H^q(X;f_*G)\to\check H^q(Y;G)$ is bijective for $G=\alpha F$.
+
+\paragraph{Why cofinality of covers is not enough.}
+Preimages of finite compact covers of $X$ need not refine a given compact cover of $Y$ when $X$
+is not completely normal (two closed sets covering $Y$ whose differences have no disjoint
+neighbourhoods in $X$).  Pardon's refinement argument is for open covers; comparison of the two
+\v Cech theories is not available here.
+
+\paragraph{Germ resolution.}
+For modules $M_y$ let $\mathcal G_M(K)=\prod_y M_y$ modulo families vanishing near $K$.  It is
+zero on $\emptyset$, restrictions are surjective, germs on $A$ and $B$ agreeing on $A\cap B$ glue
+(separate $A\setminus W$ and $B\setminus W$), and it is continuous in $K$.  Starting with the
+stalks $F_y$ and the families which are locally germs of sections, and passing repeatedly to
+``all families modulo continuous ones'', gives a complex $I^\bullet$ of such presheaves with
+$\alpha F\to I^\bullet$ a quasi-isomorphism on every stalk (exactness is immediate from the
+definition of the next level).
+
+\paragraph{Conclusion.}
+Both $\alpha F,I^\bullet$ and their pushforwards satisfy the hypotheses of Lemma A.4.18
+(stalkwise invariance), so $\check H^q(\cdot;\alpha F)\cong\check H^q(\cdot;I^\bullet)$ on $Y$
+and on $X$.  $I^\bullet$ and $f_*I^\bullet$ are homotopy K-sheaves (the Mayer--Vietoris condition
+follows from degreewise gluing), so by Proposition A.4.14 both compute $H^q I^\bullet(Y)$, and
+$f^*$ commutes with the augmentations.  Hence $f^*$ is bijective for $I^\bullet$, and by
+naturality for $\alpha F$.
+
+\paragraph{Lean.}
+\texttt{Boundary/Push/Resolution.lean}: \texttt{germ\_glue}, \texttt{Level.next},
+\texttt{germComplex\_nice}, \texttt{germComplex\_mv}, \texttt{module\_nice}.
+\texttt{Boundary/Push/Basic.lean}: \texttt{aug\_stalk}, \texttt{Nice.direct},
+\texttt{pullback\_bijective}, \texttt{preimage\_bijective}, \texttt{psi\_bijective},
+\texttt{proved}.

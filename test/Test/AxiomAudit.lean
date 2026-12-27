@@ -1184,6 +1184,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_IDENT"] },
     { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_VECTORCLASS"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_BOUNDARY_CLASS_UNIQUE"] },
+    { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_BOUNDARY_PUSH"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_COMPARE"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_COMPARE_ABS"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_COMPARE_SLICE"] },
