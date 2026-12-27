@@ -833,6 +833,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Complete
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Series
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels.Transfer
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerOperatorBound.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerOperatorBound.Closed.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerOperatorBound.Regularity.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerOperatorBound.RegularityLocal.Basic
