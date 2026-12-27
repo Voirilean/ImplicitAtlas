@@ -1,0 +1,43 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{XT3\_TRF\_GLUE\_LIPSCH: Piecewise-linear approximation of Lipschitz maps on a simplex}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+Let $v=(v_0,\dots,v_n)\in(\mathbb R^n)^{n+1}$ be affinely independent, $\Delta=\mathrm{conv}(v)$ the closed
+affine simplex, and $F:\mathbb R^n\to\mathbb R^m$ Lipschitz on $\Delta$ with constant $L$.
+For every $\varepsilon>0$ there is a triangulation $T$ of $\Delta$ and vertex values $c:T.V\to\mathbb R^m$
+such that the piecewise-linear extension $x\mapsto\sum_i \lambda_T(x)_i\, c_i$ satisfies
+$\|\sum_i\lambda_T(x)_i c_i-F(x)\|\le\varepsilon$ for all $x\in\Delta$.
+This is the pure metric core of Munkres, \emph{Elementary Differential Topology}, \S9 (secant maps
+approximated on fine triangulations); for $C^1$ maps on a compact convex simplex the Lipschitz constant
+follows from the mean value inequality.
+
+\section*{Proof (module \texttt{Glue/Lipschitz/Basic.lean})}
+\begin{enumerate}
+\item \textbf{Barycentric parametrization} (\texttt{baryHomeo}, \texttt{tri0}). The linear map
+$w\mapsto\sum_i w_i v_i$ is continuous, and injective on $\{\sum w_i=1\}$ by affine independence
+(\texttt{affineIndependent\_iff}); it identifies the standard simplex with $\Delta$ (compact-to-$T_2$).
+Composing with \texttt{realSet} of the full powerset complex gives the trivial triangulation
+$T_0=\texttt{tri0}$ of $\Delta$ with $n+1$ vertices and $\lambda_{T_0}(x)$ the barycentric coordinates.
+\item \textbf{Geometric data} (\texttt{Geo}). A triangulation $T$ with vertex points $g:T.V\to\Delta$,
+representing every $x\in\Delta$ as $x=\sum_i\lambda_T(x)_i g_i$, with mesh $|\mathrm{dist}(g_i,g_j)\le\varepsilon|$
+on common faces and faces of size $\le N$. The base case is $T_0$, $g=v$, mesh $\le 2\sum_i\|v_i\|$, $N=n+2$.
+\item \textbf{Barycentric subdivision} (\texttt{geo\_sub}). For $T' = T.\mathrm{sub}$, put
+$g'_A=|A|^{-1}\sum_{i\in A}g_i$ (barycenters). These lie in $\Delta$ by convexity of $\Delta$
+(\texttt{convex\_closedAffineSimplex}, \texttt{Convex.sum\_mem}); the representation is preserved via
+\texttt{lam\_sub}; the same computation as \texttt{Comparison.fine\_sub} (purely in the normed space
+$\mathbb R^n$) gives mesh $\le\frac{N-1}{N}\,\varepsilon$, and face size stays $\le N$ (\texttt{chain\_card\_le}).
+\item \textbf{Iteration} (\texttt{exists\_geo}). Since $\theta=(N-1)/N<1$, choosing $r$ with
+$\theta^r\varepsilon_0\le\delta$ gives mesh $\le\delta$.
+\item \textbf{Estimate} (\texttt{proved}). Take $\delta=\varepsilon/(L+1)$ and $c_i=F(g_i)$. For $x\in\Delta$,
+the vertices with $\lambda_i\ne0$ form a face $A$, and $x=\sum_{i\in A}\lambda_i g_i$ gives
+$\mathrm{dist}(g_i,x)\le\sum_j\lambda_j\,\mathrm{dist}(g_i,g_j)\le\delta$. By Lipschitz-ness
+(\texttt{LipschitzOnWith.dist\_le\_mul}) and $\sum\lambda_i=1$,
+\[
+\Big\|\sum_i\lambda_i F(g_i)-F(x)\Big\|\le\sum_i\lambda_i\,\mathrm{dist}(F(g_i),F(x))
+\le L\,\delta\le\varepsilon. \qquad\blacksquare
+\]
+\end{enumerate}
+\end{document}
