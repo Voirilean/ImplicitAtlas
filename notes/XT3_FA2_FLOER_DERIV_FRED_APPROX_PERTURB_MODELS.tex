@@ -1,0 +1,48 @@
+\section{Complex-Linear Transport Isomorphisms Between Sobolev Model Spaces}
+
+This note documents the proof of card \texttt{XT3\_FA2\_FLOER\_DERIV\_FRED\_APPROX\_PERTURB\_MODELS},
+following Pardon (arXiv:1309.2370v6, C.1.6, C.4, and B.5).
+
+\subsection{Statement}
+Let $x = (u, k, \delta, \dots)$ be a \texttt{FloerOperatorDatum} and let
+$\tau : \texttt{FloerPullbackTransport}\; x.\mathrm{raw}$ be a smooth complex-linear
+transport near the diagonal of $M \times M$, stationary for $|s| \ge R_\tau$.
+Let $U$ be a weighted Floer cylinder with the same asymptotic orbits $p, q$ such that
+$U$ coincides with the asymptotic orbits for $|s| \ge R_U$, and $(u(t,s), U(t,s)) \in \tau.\mathrm{dom}$
+everywhere.
+Given any Banach source and target models $(W, \mathrm{ms}), (Y, \mathrm{mt})$ for $u$ and
+$(W_0, \mathrm{ms}_0), (Y_0, \mathrm{mt}_0)$ for $U$, there exist continuous linear isomorphisms
+\[
+  e : W \xrightarrow{\;\sim\;} W_0, \qquad f : Y \xrightarrow{\;\sim\;} Y_0
+\]
+preserving representatives under $\tau.\mathrm{along}\;U$ and $\tau.\mathrm{forms}\;U$ respectively.
+
+\subsection{Proof Outline}
+The Lean implementation is split into three modules under
+\texttt{Approximation/Perturbation/Models/}:
+\begin{enumerate}
+  \item \textbf{Local Sobolev preservation (\texttt{Local.lean})}:
+  Using the smooth chart expression of $\tau.\mathrm{map}$ and $\tau.\mathrm{inv}$ on
+  coordinate balls where both $u$ and $U$ stay inside chart domains, the pointwise matrix
+  multipliers lie in $W^{m,2}_{\mathrm{loc}}$ by \texttt{Multiplier.linearMultiplier}
+  for any $4 \le m \le k$. A compact covering argument then shows that $\tau.\mathrm{along}\;U$
+  and its inverse \texttt{invAlong} preserve \texttt{IsLocalSobolev}.
+  \item \textbf{Weighted exponential tail preservation (\texttt{Tail.lean})}:
+  On each asymptotic end $b \in \{\mathrm{true}, \mathrm{false}\}$, for $s$ past
+  $R = \max(c.\mathrm{cut}, c_0.\mathrm{cut}, R_0, R_\tau, R_U, 0)$, the transport parameter
+  is stationary ($s_b = \pm R_\tau$) and $U$ coincides with the asymptotic orbit $\gamma_b(t)$.
+  In the tubular coordinates of $c.\mathrm{tube}\;b$ and $c_0.\mathrm{tube}\;b$, the transport
+  and its inverse become smooth $1$-periodic linear multipliers $\Phi(t, v)$ and $\Phi^{-1}(t, v)$
+  evaluated at $(t, \log_A u(t,s))$. Applying \texttt{Bound.farWeightedMultiplier} and
+  \texttt{FloerModels.tail\_glue} yields \texttt{alongSet\_along} and \texttt{alongSet\_invAlong}.
+  \item \textbf{Model-space isomorphisms (\texttt{Basic.lean})}:
+  For $0,1$-forms, $\tau.\mathrm{forms}\;U$ and \texttt{invForms} preserve periodicity,
+  $J$-antilinearity (via $\tau.\mathrm{complex}$ and $\tau.\mathrm{inv\_map}/\tau.\mathrm{map\_inv}$),
+  and componentwise membership in \texttt{alongSet} of order $k-1$.
+  On both source and target models, the forward and inverse transport maps are well-defined
+  linear maps by a.e.-uniqueness of representatives (\texttt{source\_rep\_ae}, \texttt{target\_rep\_ae}),
+  and are continuous by the sequential closed graph theorem (\texttt{LinearMap.continuous\_of\_seq\_closed\_graph})
+  combined with \texttt{Seminorm.alongSeminorm} (passing to geometrically convergent subsequences
+  that converge pointwise a.e., then using pointwise continuity of $\tau.\mathrm{map}$ and $\tau.\mathrm{inv}$).
+  Finally, \texttt{ContinuousLinearEquiv.equivOfInverse} assembles $e$ and $f$.
+\end{enumerate}
