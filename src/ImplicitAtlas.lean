@@ -281,6 +281,11 @@ import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Replacement
 import ImplicitAtlas.Impl.Full.FA.CoherentOrientation.Basic
 import ImplicitAtlas.Impl.Full.FA.CoherentOrientation.DoubleFace
 import ImplicitAtlas.Impl.Full.FA.CornerAtlas.Slots
+import ImplicitAtlas.Impl.Full.FA.CycleProduct.Finset
+import ImplicitAtlas.Impl.Full.FA.CycleProduct.Main
+import ImplicitAtlas.Impl.Full.FA.CycleProduct.Natural
+import ImplicitAtlas.Impl.Full.FA.CycleProduct.Swap
+import ImplicitAtlas.Impl.Full.FA.CycleProduct.Top
 import ImplicitAtlas.Impl.Full.FA.DecompositionOrder.Steps
 import ImplicitAtlas.Impl.Full.FA.DecompositionPrecedence
 import ImplicitAtlas.Impl.Full.FA.DegenerateDescent.Basic

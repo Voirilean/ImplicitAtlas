@@ -1,0 +1,53 @@
+% XT3_FLOER_CYCLE_PRODUCT
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\title{障碍空间基本链的外积（Pardon 4.2.4, (4.2.7)）}
+\begin{document}
+\maketitle
+
+\section{顶维扭链}
+对 $p$ 维实向量空间 $E$ 记
+$T_E = C_p(E,E\setminus0)\otimes H_p(E,E\setminus0)^\vee$（奇异链，系数环 $R$）。
+给定线性同构 $\Phi\colon E\times F\to G$，定义 $T_E\otimes T_F\to T_G$：
+链因子取洗牌积再沿 $\Phi$ 推前，对偶线因子取唯一的泛函
+$\varphi\cdot\psi$，使它在乘积类上取值 $\varphi[x]\,\psi[y]$。
+
+\begin{itemize}
+\item \textbf{严格交换}：若 $\Phi'(f,e)=\Phi(e,f)$，则 $y\cdot x=x\cdot y$。
+  交换两因子把格路 $\pi$ 换成转置路 $\pi^{T}$，两者逆序数之和为 $pq$；
+  链级只差符号 $(-1)^{pq}$，对偶线的乘积差同一个符号，二者抵消。
+\item \textbf{结合}：链级由洗牌积的结合律，对偶线由唯一性。
+\item \textbf{自然性}：与线性同构的搬运相容。
+\item \textbf{单位}：$\dim=0$ 时取点单形张量其坐标泛函。
+\end{itemize}
+
+\section{基本元}
+称 $x\in T_E$ 为基本元，若 $x=z\otimes\varphi$，$z$ 是闭链且 $\varphi[z]=1$。
+由于 $H_p(E,E\setminus0)$ 是秩一自由模，这等价于：$x$ 闭，且它对任意
+$v$ 求值后代表的类就是 $v$（向量基本类）。基本元在乘积、搬运、单位下封闭。
+因此基本性定理不需要 $|\Gamma|$ 可逆这一假设。
+
+\section{有限指标集}
+反向分次复形的零次元就是 $\Gamma_I$ 不变的顶维扭链。不交的 $J,K$ 给出
+$E_J\times E_K\cong E_{J\cup K}$，从而得到乘积
+$(x,y)\mapsto x\cdot y$；不变性由自然性得出。
+$\Pi_I$ 递归定义：$\Pi_\varnothing=1$，否则任取 $i\in I$，
+$\Pi_I = s_i\cdot\Pi_{I\setminus i}$。
+\begin{enumerate}
+\item 任一指标都可先取出（对 $|I|$ 归纳，用结合律与交换律），故与选取无关。
+\item $\Pi_{J\sqcup K}=\Pi_J\cdot\Pi_K$（对 $J$ 归纳）。
+\item $\Pi_{\{i\}}=s_i$。
+\item 与保持标签且在 $E$ 上为恒等的指标识别相容（对 $|I|$ 归纳）。
+\item 与旧/新障碍坐标的乘积 \texttt{vectorProduct} 相容：零次处
+  \texttt{vectorProduct} 即上述乘积沿 \texttt{adjoinEquiv}，再化为
+  $\Pi_{\mathrm{up}\,S}\cdot\Pi_{I\setminus \mathrm{up}\,S}$。
+\end{enumerate}
+整个构造不选指标顺序，也不选定向：定向信息完全在对偶线因子里。
+
+\section{Lean 对应}
+模块位于 \texttt{Impl/Full/FA/CycleProduct/}：
+\texttt{Swap}（链级交换律）、\texttt{Top}（抽象乘积、交换、结合）、
+\texttt{Natural}（自然性、单位、基本元）、\texttt{Finset}（零次元与指标识别）、
+\texttt{Main}（递归乘积与六条结论 \texttt{CycleProduct.proved}）。
+\end{document}
