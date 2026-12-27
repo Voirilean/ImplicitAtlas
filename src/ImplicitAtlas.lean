@@ -2111,6 +2111,7 @@ import ImplicitAtlas.Specs.Full.XP.PerturbationBridge
 import ImplicitAtlas.Specs.Full.XP.PerturbationSteps
 import ImplicitAtlas.Specs.Full.XP.ProjectStatement
 import ImplicitAtlas.Specs.Full.XP.ProjectStatementConvention
+import ImplicitAtlas.Specs.Full.XP.TrfFitting
 import ImplicitAtlas.Specs.HomotopyDiagram
 import ImplicitAtlas.Specs.KPresheaf
 import ImplicitAtlas.Specs.PartialPush
