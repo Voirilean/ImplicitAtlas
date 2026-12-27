@@ -1,0 +1,37 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_FRAME\_CHART}
+
+Pardon, arXiv:1309.2370, (5.3.3): the canonical frame of the section atlas of the cylinder
+$B\times[0,1]$ at an interior regular point $y$ over a zero $x$.  There is a unique
+\[
+  KK:\operatorname{Hom}(o_{E_I},o_{\mathrm{reg},y})\xrightarrow{\ \sim\ }
+     \operatorname{Hom}(o_{E_x},o_{T_xB})
+\]
+such that for every local product structure $\psi$ at $y$ and trivialization $e_0$ of $E$, a
+local class equal to $\varepsilon\times f(w)$ in $\mathbb R^r\times X_I^{\mathrm{reg}}$ is equal to
+$(KK f\varepsilon\times[\mathbb R])\times w$ in (chart of $B$) $\times\,\mathbb R\times E_I$.
+The statement is \texttt{CylinderChart.proved}.
+
+\paragraph{Local product structure} (\texttt{Product.lean}, \texttt{exists\_product}; the
+general topological part is \texttt{exists\_implicit\_product}).
+Since $y\notin\partial X_I$, its time coordinate lies in $(0,1)$, the model range is a
+neighbourhood of the base point and the joint linearization (5.3.2) is the ordinary derivative of
+the local equation.  It is surjective because $y$ is regular, so the implicit function theorem
+gives a chart of $X_I^{\mathrm{reg}}$ modelled on the kernel, of dimension
+$n+1+\dim E_I-r$, and an open embedding $\psi_0$ of a neighbourhood of $(0,y)$ in
+$\mathbb R^r\times X_I^{\mathrm{reg}}$ with $\psi_0(0,z)=z$ and equation value
+$\psi_0(v,z)\mapsto v$, taking values over $(0,1)$.
+
+\paragraph{Independence of the choices} (\texttt{Transport.lean},
+\texttt{exists\_transport\_gen}).  For two product structures $\psi_0,\psi_1$ read in
+trivializations $e_0,e_1$, the map $\theta=\psi_0^{-1}\circ\psi_1$ is, near $(0,y)$ and through
+maps of punctured pairs, homotopic to $(v,z)\mapsto(e_0e_1^{-1}|_x\,v,z)$.  This is the argument
+of the boundaryless case (\texttt{CanonicalOrientation.Chart.exists\_transport}), stated for an
+arbitrary injection of the regular locus into a space over $B$.
+
+\paragraph{The frame} (\texttt{Basic.lean}).  The map $\psi_0$ and the chart
+$(c(b)-c(x),\,t-t_x,\,e)$ are open embeddings, hence induce isomorphisms on local homology; their
+composite identifies $H_{r+q}$ at $(0,y)$ with $H_{n+1+\dim E_I}$ at $0$.  Both sides are cross
+products of rank one modules, which determines $KK$; this is proved once for an abstract regular
+locus (\texttt{exists\_unique\_frame\_gen}) and then applied to the cylinder atlas.  The normal factor is the standard generator
+of $H_1(\mathbb R,\mathbb R\setminus0)$, placed after the tangent factor of $B$.  Independence of
+$\psi$ and $e_0$ follows from the transport lemma and the naturality of the cross product.
