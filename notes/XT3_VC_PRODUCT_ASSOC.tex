@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_VC\_PRODUCT\_ASSOC: associativity of the relative exterior product}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles}, Def.~6.3.2: the map
+(6.3.1) is associative.
+
+Let $A,B,C$ be atlases, $P=A\sqcup B$, $S=B\sqcup C$, $Q=P\sqcup C$, $Q'=A\sqcup S$, and let
+$T_1,\dots,T_4$ be relative exterior products $(A,B,P)$, $(P,C,Q)$, $(B,C,S)$, $(A,S,Q')$.
+Each $T_i$ is induced by its partial products $\pi_i$:
+\[
+  T_i.\mathrm{rel}=\mathrm{ez}\circ\mathrm{hocolim}(\pi_i)\circ\mathrm{reindex}_{\sqcup}
+\]
+(composition written left to right).
+
+\paragraph{The comparison.}  Let $v$ be the morphism of interval diagrams over the triple index
+poset induced by the isomorphism of atlases over $\mathrm{prodAssoc}$.  Since
+$(I_1,I_2,I_3)\mapsto I_1\sqcup(I_2\sqcup I_3)$ is an isomorphism of posets, its reindexing map
+is invertible, and we put
+\[
+  w=\mathrm{reindex}_R^{-1}\circ\mathrm{hocolim}(v)\circ\mathrm{reindex}_L .
+\]
+This is the defining property of the induced comparison.
+
+\paragraph{Associativity.}  For compact sets $K_1,K_2,K_3$ let $\alpha$ be the canonical
+associator of the tensor product of complexes.  Rewrite $(T_1.\mathrm{rel}\otimes1)\,T_2.\mathrm{rel}$:
+move $\mathrm{reindex}_{\sqcup}$ and $\mathrm{hocolim}(\pi_1)$ past the outer Eilenberg--Zilber
+arrow by naturality, apply associativity of the Eilenberg--Zilber arrow (Appendix A.7), and
+compose the reindexing maps.  The result is $\alpha$, then $1\otimes\mathrm{ez}$, $\mathrm{ez}$,
+a single homotopy colimit of levelwise maps, and reindexing along
+$(I_1,I_2,I_3)\mapsto(I_1\sqcup I_2)\sqcup I_3$.  The same rewriting applies to
+$\alpha\,(1\otimes T_3.\mathrm{rel})\,T_4.\mathrm{rel}\,w$, where the reindexing map and its
+inverse cancel.  The two levelwise morphisms of diagrams agree componentwise by associativity of
+the partial products (6.3.2).
+
+\end{document}
