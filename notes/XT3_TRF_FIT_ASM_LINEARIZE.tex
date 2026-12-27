@@ -1,0 +1,33 @@
+\section*{XT3\_TRF\_FIT\_ASM\_LINEARIZE：在一个图内对好映射做线性化}
+
+本卡证明 \texttt{ThickSubdivision $\to$ Linearize}（Munkres \S9 的割线逼近与
+定理 10.6 的混合步骤）。全部声明位于
+\texttt{Impl/.../Fit/Assembly/Linearization/}，目标声明为 \texttt{proved}。
+
+\subsection*{稳定性（\texttt{Stability.lean}）}
+设 $g$ 在 $|F|$ 上是好映射，$e$ 为图，$K\subset e.\mathrm{target}$ 紧，
+$r>0$ 使 $\overline{N_{5r}(K)}\subset e.\mathrm{target}$。
+记 $\hat g = e^{-1}(e\circ g+\Delta)$（在 $g^{-1}(e.\mathrm{source})$ 上），其它处 $\hat g=g$。
+存在 $\eta>0$，只依赖 $g,e,K,C,r$：若
+$\|\Delta\|\le\eta$、$\Delta$ 在近距离点对上 $\eta$-Lipschitz、且
+$\Delta\ne0$ 只发生在 $e\circ g\in\overline{N_{3r}(K)}$ 处，则 $\hat g$
+单射、满足逐点的局部下界、且 $C\subset\mathrm{int}\,\hat g(|F|)$。
+单射分近、远两种点对处理；远点对用乘积紧集上的正下界，不需要 $B$ 的度量。
+覆盖用 Banach 不动点解 $g(x)=e^{-1}(w-\Delta x)$，不用映射度。
+
+\subsection*{构造（\texttt{Basic.lean}）}
+取光滑截断 $\varphi$（在 $N_{2r}(K)$ 上为 $1$，支集在 $N_{3r}(K)$ 内）。
+先固定厚度常数 $\kappa$，再取 $\varepsilon$ 与细度 $\delta$。
+细分后令 $S$ 为顶点值 $e\,g(q_w)$ 的线性插值，
+$D=\varphi(e\,h)\,(S-e\,h)$，$h=g\circ\mathrm{lin}\,q$。
+在碰到支集的面上，写 $e\circ\Phi_A = L+R$（$L$ 为基点导数），$R$ 为
+$\varepsilon$-Lipschitz，故 $S-e\,h=\mathrm{lin}(R\circ q)-R\circ\mathrm{lin}\,q$
+的上界为 $\varepsilon\delta$，对 $\mathrm{lin}\,q(t)$ 的 Lipschitz 常数为
+$(|\kappa|+1)\varepsilon$。
+经 $(\mathrm{lin}\,q)^{-1}$ 搬回原复形后套用稳定性定理。
+$G_1$ 取整个面上 $e\,h\in\overline{N_{2r}(K)}$ 的单形，在其上 $g'=e^{-1}\circ S$。
+
+\subsection*{基础估计（\texttt{Tools.lean}）}
+单纯形面的紧性与凸性；向量值厚度不等式（由对偶泛函化为标量情形）；
+由有限闭覆盖上的 Lipschitz 估计得到整个 $|F|$ 上近距离点对的估计
+（公共部分归一化分解）；紧集附近导数的一致连续性。
