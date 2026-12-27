@@ -1,0 +1,24 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_ATLAS\_IFT: implicit function theorem on a half space}
+\begin{document}
+\maketitle
+Declaration: \texttt{\ldots EulerData.Homotopy.Atlas.IFT.proved}.
+
+\paragraph{Extension.} Let $S=U\cap\{t\ge0\}$ and $L=d_SG(v_0,0)$, the derivative within $S$.
+Put $\tilde G(v,t)=G(v,\max(t,0))+L(0,\min(t,0))$. Then $\tilde G=G$ on $t\ge0$. With
+$r(v,t)=(v,\max(t,0))$, which is $1$-Lipschitz and fixes $(v_0,0)$,
+\[\tilde G x-\tilde G y-L(x-y)=(G-L)(rx)-(G-L)(ry),\]
+and the mean value inequality on a small convex half ball, together with the continuity of
+$d_SG$ on $S$, shows that $\tilde G$ is strictly differentiable at $(v_0,0)$ with derivative $L$
+(\texttt{hasStrictFDerivAt\_extend}). Only this pointwise statement is used; no $C^1$ extension
+away from the point is needed.
+
+\paragraph{Chart.} Let $q'(v,t)=(qv,t)$. The hypothesis on $\ker q$ and the surjectivity of $q$
+give that $(L,q')$ is onto $R\times(Q\times\mathbb R)$, so its kernel $K$ has dimension $m$. With a
+linear retraction $\kappa$ onto $K$, the map $(\tilde G,\kappa,q')$ has bijective strict derivative at
+$(v_0,0)$, hence is a local homeomorphism; on $\tilde G=0$ it gives a chart onto an open subset of
+$\mathbb R^m\times(Q\times\mathbb R)$ (\texttt{zero\_set\_chart\_of\_local\_homeo}). Restricting to
+$t\ge0$ and to points of $U$ and reordering the coordinates gives the chart into
+$([0,\infty)\times\mathbb R^m)\times Q$ (\texttt{restrict\_halfSpace}).
+\end{document}

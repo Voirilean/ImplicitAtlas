@@ -1159,6 +1159,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_CANONICAL_ORIENTATION_GLUE"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_COEFFICIENT"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_DATA"] },
+    { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_ATLAS_IFT"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_FINITE_CW"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_KERNEL_SIGN"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LIFTED_CHOICES"] },

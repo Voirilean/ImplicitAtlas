@@ -875,6 +875,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Coefficient.B
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Data.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Data.Cup
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Data.Local
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Homotopy.Atlas.IFT
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Carrier
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.FiniteCW.Lim
