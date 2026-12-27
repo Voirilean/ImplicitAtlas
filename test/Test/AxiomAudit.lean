@@ -1139,6 +1139,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_ADJOIN"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_HOMK"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_LEFTGROW"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_STALKCRIT"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_SUBPOSET"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_ACT_CHART"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_ACT_OBS"] },

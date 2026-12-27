@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{XT3\_FLOER\_AUGQ\_STALKCRIT: the stalk criterion over a commutative ring}
+
+Let $X$ be locally compact Hausdorff, $R$ a commutative ring, and $u\colon F\to G$ a map of
+complexes of $R$-module K-presheaves on $X$.
+
+\begin{theorem}
+Assume that $F$ and $G$ are homotopy K-sheaves, that each of them has a uniform bound below
+which its cohomology vanishes on every compact set, and that $u$ is bijective on the cohomology
+of every one-point stalk in every degree. Then $u$ is bijective on the cohomology of every
+compact set in every degree.
+\end{theorem}
+
+\begin{proof}
+The mapping cone $C$ of $u$ is a homotopy K-sheaf. Its stalks are acyclic, because a cone of a
+quasi-isomorphism is acyclic. Both ends are acyclic below a common degree $N$, so $C$ is
+acyclic below $N-1$ on every compact set. Hence every shift $C[j+1]$ is pure: it is a homotopy
+K-sheaf, its stalk cohomology vanishes, and it is weakly bounded below. A pure complex has no
+cohomology in negative degrees on any compact set, so $H^{-1}(C[j+1](K))=H^{j}(C(K))=0$ for
+every $j$ and $K$. The long exact sequence of the cone, taken on cochains, gives injectivity
+and surjectivity of $H^{i}(u_K)$.
+\end{proof}
+
+The Lean statement is
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.AugQiso.quasiIso\_of\_stalks\_ring}.
+It follows the rational case in the comparison of supported chain presheaves; the only new
+point is that the shift sign is inverted by multiplying twice, $(\pm1)^2=1$, instead of using
+that it is a nonzero rational number.
+\end{document}
