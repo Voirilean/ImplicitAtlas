@@ -1,0 +1,52 @@
+\section*{FIX\_GW\_DM\_COMPATIBLE：GW 度量数据须与 DM 拓扑相容}
+
+受影响的目标 \texttt{XT3\_GROMOV\_WITTEN} 原为假命题，是陈述写错，不是论文有错。\texttt{src/Targets} 未改。
+“机器验证”指 Lean 编译通过（仅标准公理），“纸面”指只有书面论证。
+
+\subsection*{① 问题}
+\texttt{DM.CurveMetrics} 给每个 $(g,k)$ 任给两族度量。\texttt{GW.GraphMetrics} 只再要求
+$X\times\texttt{PointedClasses}$ 上的度量诱导由 \texttt{curves.points} 决定的乘积拓扑。
+\texttt{AtlasTheorem}（\S9.2）与 \texttt{ActualGWClassStatement}（Def.~9.3.1）却对任意 $D$ 断言。
+
+\textbf{反例}（纸面，未机器验证；全纯图册在仓库内尚无构造）：$X$ 为单点，$\beta=0$，$(g,n)=(0,4)$，
+指标集为空，$D$ 的三族度量全取离散度量。取 $\varepsilon\le1$ 时 \texttt{graphClose} 等价于两图像相等，
+图像相等给出保持全部标记的曲线同构，故 \texttt{forgottenBall} 只含中心类。于是离散拓扑满足
+\texttt{PresentsGromov}，即满足 \texttt{TopologyFor}。\texttt{AtlasAxioms} 随后要求空指标图卡空间紧，
+但它是离散的 $\overline M_{0,4}$，有无穷多点。
+
+\subsection*{② 改动}
+\begin{itemize}
+\item 新增 \texttt{CurvePatchHolomorphic}：纤维的法化曲面全纯地映入全空间。与
+  \texttt{ThickeningAtlas.Holomorphic}、\texttt{WT.HolomorphicPatch} 是同一条件。
+\item 新增 \texttt{GraphMetrics.DMCompatible}：存在逐图全纯的 \texttt{CurveCharts}，对每个稳定型满足
+  \texttt{atlasComparison}、\texttt{lastSectionComparison}、\texttt{rigidCurveComparison}；
+  并有 \texttt{ContinuousFibres}。
+\item \texttt{AtlasTheorem}：只对依赖 $D$ 的部分加前提 $D$ 相容。
+  \texttt{StabilizationSteps}、\texttt{CoveringAxiom} 不涉及 $D$，不加。
+\item \texttt{ActualGWClassStatement}、\texttt{ActualJPathStatement}：加同一前提。
+\item \texttt{StableMapTopologyStatement}：存在量词改为 $\exists D$，$D$ 相容且通过全部
+  \texttt{GromovTests}。比原陈述多要求图册全纯。
+\item \texttt{SameActualGWClass}：定义不变，只加说明。
+\end{itemize}
+
+\subsection*{③ 改后为何排除反例}
+\texttt{atlasComparison} 要求 \texttt{PointedClasses} 紧。离散且紧的空间有限，而 $(0,4)$ 的万有曲线无穷。
+这一步见回归定理 \texttt{finite\_of\_discrete}（机器验证）。
+
+\subsection*{④ 改后 \texttt{AtlasTheorem} 为何为真（纸面）}
+记 $\tau_D$ 为 \texttt{curves.points} 诱导的拓扑，$\tau$ 为 DM 拓扑。图是全纯稳定曲线族，故
+\texttt{P.total}$:T\to(\texttt{PointedClasses},\tau)$ 连续。由 \texttt{patchTopology}，它对 $\tau_D$
+连续且开。取 $U\in\tau$，则 $\texttt{P.total}(\texttt{P.total}^{-1}U)=U\cap\mathrm{range}$ 在 $\tau_D$ 中开。
+各图的像覆盖万有曲线，故 $U\in\tau_D$。于是 $\tau_D$ 细于 $\tau$；$\tau_D$ 紧、$\tau$ 是 Hausdorff，
+所以两者相等。底空间同理。因此乘积度量诱导论文的拓扑，紧集上的 Hausdorff 距离邻域只依赖拓扑，
+\texttt{forgottenBall} 给出 Def.~9.1.3 的 Gromov 拓扑。
+
+\textbf{论文内容没有减少}：论文所用度量就是诱导 DM 拓扑的度量。\textbf{可满足性}：相容度量的存在仍在
+\texttt{StableMapTopologyStatement} 的结论中，两处用同一谓词。
+
+\subsection*{⑤ 仍存的强度差距}
+\texttt{SameActualGWClass} 的 $\theta_0,\theta_1$ 只是常值层到定向层的任意同构，各自确定到逐连通分支的
+非零有理因子。故该陈述弱于 Pardon Lemma~9.3.2。复定向版本是 \texttt{WT.GWFull}。
+
+另外，\texttt{GWClass.lean} 中的 \texttt{GWClassStatement} 对任意拓扑 $t$ 和任意 \texttt{pt} 断言连续性，
+同样为假（纸面）。它不出现在任何结论里，本卡不改。

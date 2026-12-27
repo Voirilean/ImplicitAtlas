@@ -80,6 +80,7 @@ def ActualGWClassStatement (atlas : ThickeningAtlas) (J : TameJ M) (β : H₂ X)
   letI := M.hausdorff
   let d : ℤ := gwDegree g n (Module.finrank ℝ E) c
   IsDMCoarseTarget pt →
+  D.DMCompatible →
   ∀ (Idx : Type) [DecidableEq Idx] (data : Idx → ThickeningDatum g n atlas J)
     (τ : ∀ I : Finset Idx, TopologicalSpace (GWSpace data β I)),
     (∀ I, Vertical.TopologyFor D (τ I)) →
@@ -112,7 +113,12 @@ def ActualGWClassStatement (atlas : ThickeningAtlas) (J : TameJ M) (β : H₂ X)
 /-- Endpoint Gromov–Witten class equality for two boundary-free implicit atlases `A₀, A₁`
 mapped continuously to a common compact Hausdorff target `Y`: there exist compatible orientation
 systems `O₀, O₁` and global trivialization isomorphisms `θ₀, θ₁` such that for every pair of
-endpoint virtual fundamental classes `v₀, v₁`, the actual Čech pushforward classes coincide. -/
+endpoint virtual fundamental classes `v₀, v₁`, the actual Čech pushforward classes coincide.
+
+`θ₀`, `θ₁` are arbitrary isomorphisms from the constant sheaf to the orientation sheaf, so
+each is determined only up to a locally constant nonzero rational factor. This statement is
+therefore weaker than Pardon Lemma 9.3.2: it compares the end classes only up to
+componentwise rational multiples. The version with the complex orientation is `WT.GWFull`. -/
 def SameActualGWClass {M₀ M₁ Y : Type}
     [TopologicalSpace M₀] [CompactSpace M₀] [T2Space M₀]
     [TopologicalSpace M₁] [CompactSpace M₁] [T2Space M₁]
@@ -167,6 +173,7 @@ def ActualJPathStatement (J₀ J₁ : TameJ M) (p : TamePath M)
   letI := M.hausdorff
   let d : ℤ := gwDegree g n (Module.finrank ℝ E) c
   IsDMCoarseTarget pt →
+  D.DMCompatible →
   ∀ (Idx₀ : Type) [DecidableEq Idx₀] (data₀ : Idx₀ → ThickeningDatum g n atlas₀ J₀)
     (τ₀ : ∀ I : Finset Idx₀, TopologicalSpace (GWSpace data₀ β I)),
     (∀ I, Vertical.TopologyFor D (τ₀ I)) →

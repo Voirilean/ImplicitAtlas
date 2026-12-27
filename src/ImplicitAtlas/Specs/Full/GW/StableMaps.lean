@@ -4,6 +4,7 @@ import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic
 only need stable marked domains after extra markings. Forgetting makes no
 contraction of a component carrying a nonconstant map. -/
 noncomputable section
+open scoped Manifold ContDiff
 namespace ImplicitAtlas.Full.GW
 
 variable {g n ℓ : ℕ} {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -33,6 +34,24 @@ def ContinuousFibres (D : DM.CurveMetrics) : Prop :=
   ∀ g k (A : DM.StableMarked g k),
     letI := D.points g k
     Continuous (intoUniversal A)
+
+/-- A curve patch is holomorphic when the normalizing surfaces of its fibres map
+holomorphically into the total space, so that the fibre complex structures are those of
+the total space. Same condition as `ThickeningAtlas.Holomorphic` and `WT.HolomorphicPatch`. -/
+def CurvePatchHolomorphic {g k : ℕ} (P : DM.CurvePatch g k) : Prop :=
+  ∀ b, ContMDiff 𝓘(ℂ, ℂ) 𝓘(ℂ, DM.TotalModel g k) ω (fun z => ((P.geom.norm b).ν z).val)
+
+/-- The metrics of `D` induce the Deligne–Mumford topologies: some family of holomorphic
+patches satisfies the comparisons for `D.curves`, and curves map continuously into the
+universal curve. `GraphMetrics` alone only ties the product metric to `D.curves.points`,
+so without this condition the Gromov balls of `D` need not give the moduli topology. -/
+def GraphMetrics.DMCompatible {X : Type} [TopologicalSpace X] (D : GraphMetrics X) : Prop :=
+  (∃ A : DM.CurveCharts, ∀ g k (h : DM.stableRange g k),
+      (∀ x, CurvePatchHolomorphic (A g k h x)) ∧
+      DM.atlasComparison D.curves (A g k h) ∧
+      DM.lastSectionComparison D.curves g k ∧
+      DM.rigidCurveComparison D.curves g k) ∧
+    ContinuousFibres D.curves
 
 /-- Parametrize exactly the forgotten image. The original map already has
 class β, is holomorphic and stable with the original marks. -/
@@ -215,10 +234,7 @@ freely chosen metric space of graph labels. The geometric and compactness
 conclusions occur under the existential quantifier, not as hypotheses.
 No bound on 2g+n is imposed on the original type. -/
 def StableMapTopologyStatement (M : ClosedSymplectic E X) : Prop :=
-  ∃ (D : GraphMetrics X) (A : DM.CurveCharts),
-    (∀ g k (h : DM.stableRange g k), DM.atlasComparison D.curves (A g k h) ∧
-      DM.lastSectionComparison D.curves g k ∧ DM.rigidCurveComparison D.curves g k) ∧
-    ContinuousFibres D.curves ∧
+  ∃ D : GraphMetrics X, D.DMCompatible ∧
     ∀ (J : TameJ M) (β : H₂ X) (g n : ℕ), GromovTests D J β g n
 
 end ImplicitAtlas.Full.GW

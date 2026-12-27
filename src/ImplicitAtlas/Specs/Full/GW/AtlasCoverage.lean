@@ -56,7 +56,8 @@ def StabilizationSteps (atlas : ThickeningAtlas) (J : TameJ W) (β : H₂ X) (g 
       CoveringPoint (atlas := atlas) a
 
 /-- **Pardon §9.2 through Theorem 9.2.10.** Besides the lemmas, the first Chern number and the
-topologies of the thickened spaces exist, so the atlas axioms are not vacuous. -/
+topologies of the thickened spaces exist, so the atlas axioms are not vacuous. The
+clauses involving the metrics `D` assume `D.DMCompatible`. -/
 def AtlasTheorem (atlas : ThickeningAtlas) (J : TameJ W) (β : H₂ X) (D : GraphMetrics X)
     (g n : ℕ) : Prop :=
   TransverseSliceStatement ∧
@@ -64,9 +65,9 @@ def AtlasTheorem (atlas : ThickeningAtlas) (J : TameJ W) (β : H₂ X) (D : Grap
   (atlas.Holomorphic →
     StabilizationSteps atlas J β g n ∧
     CoveringAxiom atlas J β g n ∧
-    ∀ (Idx : Type) [DecidableEq Idx] (data : Idx → ThickeningDatum g n atlas J),
+    (D.DMCompatible → ∀ (Idx : Type) [DecidableEq Idx] (data : Idx → ThickeningDatum g n atlas J),
       (∀ I : Finset Idx, ∃ t : TopologicalSpace (GWSpace data β I), Vertical.TopologyFor D t) ∧
-        AtlasAxioms data β D)
+        AtlasAxioms data β D))
 
 end ImplicitAtlas.Full.GW
 end
