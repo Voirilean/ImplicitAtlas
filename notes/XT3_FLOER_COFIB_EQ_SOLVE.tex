@@ -1,0 +1,58 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fontspec,xeCJK}
+\newtheorem{theorem}{定理}
+\begin{document}
+\section*{XT3\_FLOER\_COFIB\_EQ\_SOLVE：递归方程的 $H$-等变解}
+
+\subsection*{结论}
+设 $W$ 是超复形值的 F-模，各值余纤维且每个 $S_W(\sigma,p,q)$ 有限，$H$ 按 Pardon
+定义 7.2.1 (vi)--(viii) 作用在生成元上并在 $W$ 上给出与面、积映射相容的余圈 $g\colon
+W(t)\to W(gt)$。则存在 F-模 $Q$、态射 $\pi\colon Q\to W$ 和 $Q$ 上的同类作用，使
+定义 7.4.5 的递归方程成立且 $\pi$ 等变。对应声明
+\texttt{CofibrantExists.exists\_equivariant\_solution}，与锁定目标
+\texttt{verify\_XT3\_FLOER\_COFIB\_EQ\_SOLVE} 一致。
+
+\subsection*{证明主线}
+任务卡建议对 $\prec_W$ 直接递归定义 $Q(t)$。这里改用一座塔：避免在良基递归内部同时
+携带 F-模公理与群作用。
+
+\paragraph{1. 一层（\texttt{Solve/Lift.lean}）。}
+给定 F-模 $A$、对积与面封闭的支集 $S$（支集外 $A=0$）、对象族 $X$、映射
+$\rho\colon X(t)\to A(t)$ 以及对每个余维非零的分层 $u$ 给出的
+$J_u\colon A^{\otimes}(u)\to X(t)$（对粗化自然，且 $J_u\rho=A_u$ 为 (7.1.6) 的复合），
+存在以 $X$ 为值的 F-模 $A'$：积、面映射是 $\rho$ 之后接余维一分层的 $J$。四条公理由
+(7.1.6) 的自然性推出；$\rho\colon A'\to A$ 是态射；并且 $A'$ 的复合映射恰为
+$\rho_*$ 之后接 $J_u$（\texttt{LiftData.module\_compose}，对余维归纳）。
+
+\paragraph{2. 塔（\texttt{Solve/Main.lean}）。}
+$A_0=W$，$\pi_0=\mathrm{id}$，
+\[
+ A_{n+1}(t)=\mathrm{Cyl}\Bigl(\operatorname{colim}_{\partial S_W(t)}A_n^{\otimes}
+ \xrightarrow{\ \operatorname{colim}\pi_n\ }
+ \operatorname{colim}_{\partial S_W(t)}W^{\otimes}\to W(t)\Bigr),
+\]
+支集外取零对象；$J_u=\iota_u\circ\mathrm{cylIncl}$，$\pi_{n+1}=\mathrm{cylProj}$，
+$\rho_{n+1}$ 是由 $\rho_n$ 诱导的柱映射（\texttt{Solve/Cyl.lean}）。
+
+\paragraph{3. 稳定性。}
+对因子序 $\prec_W$（依赖卡 ORDER，良基）归纳：若 $t$ 的边界分层中所有因子处
+$\rho_n$ 从某层起是同构，则 $t$ 处 $\rho_{n+1}$ 是同构（余极限与柱映射保持同构）。
+由分层有限，取公共的层数。支集外恒为零。
+
+\paragraph{4. 极限（\texttt{Solve/Limit.lean}）。}
+$Q(t)=\lim_n A_n(t)$，结构映射与公理逐层取极限。稳定后投影
+$Q(t)\to A_n(t)$ 为同构。取足够大的 $N$，使边界因子处 $Q\cong A_N$、$t$ 处
+$Q\cong A_{N+1}$，则
+$Q(t)\cong A_{N+1}(t)\cong \mathrm{Cyl}(\operatorname{colim}_{\partial}Q^{\otimes}\to W(t))$，
+且与 $\pi$、挂接映射相容，即 \texttt{ReplacementEquations}。
+
+\paragraph{5. 作用。}
+生成元的平移用 \texttt{Reindex} 与 \texttt{TMor} 统一描述（\texttt{Solve/Words.lean}，
+态射与群作用是同一种数据）。$g$ 沿塔逐层函子地提升；单位律与余圈律对层数归纳，再
+传到极限。支集的 $g$-不变性由余圈律给出的 $g$ 可逆性推出。
+
+\subsection*{说明}
+目标中的余纤维性假设只经由依赖卡的 \texttt{replacementOrder} 使用；本卡不断言
+定义 7.4.5 的结论 (i)--(iii)。
+\end{document}
