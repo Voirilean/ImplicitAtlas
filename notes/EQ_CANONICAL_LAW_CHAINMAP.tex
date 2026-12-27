@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{EQ\_CANONICAL\_LAW\_CHAINMAP}
+Source: J.~Pardon, arXiv:1309.2370v6, \S 7.3. Laws L6 (naturality) and L7 (chain map) of the
+canonical chain-level formula: rename the index set, cross with the seeds one after another,
+push forward.
+
+\paragraph{L6.} Each of the three parts is natural.
+(1) Renaming commutes with pushforward along maps of the base.
+(2) One crossing step: for a linear isomorphism $\rho\colon E\to E_2$ with
+$\rho_*z=z_2$, the identity reduces, on simplices, to
+$(\tau\times\rho)_*(c\times\sigma)=\tau_*c\times\rho_*\sigma$
+(\texttt{augmentedPush\_cross}), and on orientation lines to the naturality of the exterior
+product of dual lines (\texttt{prodDual\_tr}). Induction on the number of seeds gives the
+iterated statement.
+(3) The maps $g$ and the obstruction identifications of the two data agree after collecting the
+coordinates, which is the hypothesis of the target; pushforwards compose.
+
+\paragraph{L7.} The crossing is first defined for a chain of $(E,E\setminus 0)$ of arbitrary
+degree $q$. With $D=d+d_{\mathrm{horiz}}$ and $c$ of degree $n+1$,
+\[
+  D(c\times w) = Dc\times w + (-1)^{n+1}\,c\times\partial w ,
+\]
+and $D(c\times w)=c\times\partial w$ for $n+1=0$ (\texttt{augmentedDiff\_cross},
+\texttt{augmentedHorizDiff\_cross} and their degree-zero forms). The seed condition
+$(\partial\otimes 1)z=0$ removes the second term, so every crossing step commutes with $D$, and
+kills the pair chains of degree $0$ after the first seed of positive dimension. Renaming
+commutes with $D$; pushforward commutes with $D$ under \texttt{FaceOrientationWellPosed}.
+
+\paragraph{Scope.} Exactly the two clauses of the target; no extra hypothesis.
+\end{document}
