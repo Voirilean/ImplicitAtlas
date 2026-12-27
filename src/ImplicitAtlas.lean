@@ -1056,6 +1056,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.Subatlas
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Functional.Subatlas.Restrict
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Assoc.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Associator.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Boundary.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Boundary.Cone
 import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Comparison.Basic

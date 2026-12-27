@@ -1250,6 +1250,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_FUNCTIONAL_SHRINK_FORMULA_CORE"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_FUNCTIONAL_SHRINK_FRAMES"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_FUNCTIONAL_SUBATLAS"] },
+    { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_PRODUCT"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_STRATA"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_STRATUM_TOTAL"] },
     { module := voirileanMkName ["Targets", "XT3_VIRTUAL_CYCLE_TOTAL"] },
