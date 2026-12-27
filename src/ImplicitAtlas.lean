@@ -309,6 +309,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Extend.Enlarge
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Extend.Fibre
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Extend.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ExtendPush.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Extend.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Obs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.Push.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Face.SStar.Main

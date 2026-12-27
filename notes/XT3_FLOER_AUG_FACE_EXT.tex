@@ -1,0 +1,27 @@
+\section*{XT3\_FLOER\_AUG\_FACE\_EXT: Compatibility of Face Maps and Atlas Enlargement}
+
+Reference: Pardon, arXiv:1309.2370v6, Definition 7.2.4 (i)--(ii), (7.3.3), (7.3.7).
+
+\paragraph{Statement.} For an augmentation datum, a face datum $d : T \to X$ and strata
+$s \preceq u' \preceq u$ of $X$,
+\[
+  \mathrm{ext}_{u \to u'}^X \circ \mathrm{face}^{X \to T}_{s,u'}
+  = \mathrm{face}^{X \to T}_{s,u} \circ \mathrm{ext}_{\varphi(u)\to\varphi(u')}^T .
+\]
+
+\paragraph{Proof strategy.} On a strict flag both composites are sums of two successive
+enlargements (transport of the atlas identification, multiplication with the fundamental cycle
+of the added obstruction spaces, extension by the new coordinates), in the orders
+``restrict then face'' and ``face then restrict''.  The composite index embedding
+$\mathrm{faceIdx}_d \circ \mathrm{restrIdx}$ equals
+$\mathrm{restrIdx}_{\varphi} \circ \mathrm{faceIdx}$, by
+\texttt{CornerIdentification.face\_restr}.  The geometric subcard
+\texttt{XT3\_FLOER\_AUG\_FACE\_EXT\_GEOM} constructs the common single enlargement along the
+composite atlas map and the fundamental cycle of the complement of the composite image, and
+proves that both orders agree with it (associativity and commutativity of \texttt{cycleProd},
+naturality of \texttt{virtualTransport} and \texttt{extendVirtualRel}, and the composition law
+\texttt{enlMap\_comp} of two enlargements).  The reduction subcard
+\texttt{XT3\_FLOER\_AUG\_FACE\_EXT\_REDUCE} applies \texttt{extendMap\_flag} and
+\texttt{faceCore\_flag}, identifies the resulting flags by the composite index embedding,
+and uses \texttt{flag\_congr} to conclude the equality of the two flag sums.  The pinned
+orientation sign \texttt{faceSignValue} equals $1$.
