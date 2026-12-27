@@ -276,6 +276,9 @@ import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.Generators
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.ProdAction
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActChart.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Generic
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Raw
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.LeftGrow
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.LeftGrow.Chart
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Subposet

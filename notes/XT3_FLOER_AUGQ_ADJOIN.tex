@@ -1,0 +1,36 @@
+\section*{XT3\_FLOER\_AUGQ\_ADJOIN: adjoining obstruction coordinates is a quasi-isomorphism}
+
+Setting: $A$ a global Kuranishi atlas on $X$ over the index set $\iota$, $R$ a ring in which the
+orders of all obstruction groups are units, $S\subseteq\iota$ a valid restriction, $I\subseteq S$
+a face, $x\in (A|_S)^{\mathrm{reg}}_I$, and $z$ a cycle of degree zero representing the
+fundamental class of $E_{\iota\setminus S}$. Then exterior multiplication by $z$ followed by the
+adjoin map (Pardon, arXiv:1309.2370v6, (4.2.13))
+\[
+  C^\bullet_{\mathrm{vir}}(X;A|_S)_{I,I}(\{x\})\longrightarrow
+  C^\bullet_{\mathrm{vir}}(X;A)_{I,I}(\{x\})
+\]
+is a quasi-isomorphism (Lean: \texttt{AugQiso.adjoin\_quasiIso}).
+
+\subsection*{Proof}
+In degrees $q\neq 0$ both stalks vanish (purity, Lemma 4.3.1), and at atlas boundary points both
+degree zero stalks vanish as well. Let $q=0$ and $x\notin\partial$. The slice maps
+(Lemma 4.3.2) are quasi-isomorphisms on invariant chains, and they intertwine the adjoin map with
+the product of slice chains with $z$, so it suffices to treat the slice chains.
+
+At an interior point the two slice supports $F=\mathrm{supp}_I(x)$ and
+$F'=\mathrm{supp}_{S\cup I}(x)$ are finite, and the map of slices
+$M_I\times E_{\iota\setminus S}\to M_{S\cup I}$ identifies $F'$ with $F\times\{0\}$
+(\texttt{Raw.lean}). On local homology the product with the generator $b_0$ of
+$H_m(E,E\setminus 0)$, $m=\dim E_{\iota\setminus S}$, is bijective from
+$H_N(M_I, M_I\setminus F)$ to $H_{N+m}(M_{S\cup I}, M_{S\cup I}\setminus F')$, where $N$ is the
+manifold dimension: at each point of $F$ it is a point cross product, and local homology at a
+finite set splits into the point summands (\texttt{Generic.lean}).
+
+It remains to pass to invariants. Trivialize the orientation lines so that the dual generators of
+the old and new coordinates multiply to the chosen generator of the big one. In these
+trivializations an invariant chain is an untwisted chain, and the adjoin product is
+$s\mapsto s\times b_0$. Because the twisted action of the big group factors through the old group
+on the first factor (which is surjective) and fixes $z$, the product of the average of a chain is
+the average of the product. Since the group orders are units, averaging lifts cycles and
+boundaries from the singular chains to the invariant chains, which gives injectivity and
+surjectivity on $H^0$ (\texttt{Adjoin.lean}).
