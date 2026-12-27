@@ -1142,6 +1142,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA_SECEXP_MULT"] },
     { module := voirileanMkName ["Targets", "XT3_FA_SECEXP_NEM"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_ADJOIN"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_ENLARGE"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_GOOD"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_GOOD_2OF3"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUGQ_GOOD_CONVEX"] },

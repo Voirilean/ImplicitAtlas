@@ -1,0 +1,31 @@
+\section*{XT3\_FLOER\_AUGQ\_ENLARGE: the enlargement map extendMap is a quasi-isomorphism}
+
+Let $\mathrm{extendMap} = \mathrm{virtualTransport} \circ (\cdot \otimes [E]) \circ \mathrm{extendVirtualRel}$
+(Pardon, arXiv:1309.2370v6, Definition 7.2.4(i), (4.2.14) and (7.3.3)). No local orientability is
+used; only invertibility of the isotropy orders enters through partial purity.
+
+The reduction is the composition of five independent child cards:
+\begin{enumerate}
+  \item \texttt{XT3\_FLOER\_AUGQ\_HOMK}: the bar-flag filtration of
+    \texttt{HocolimSupport.bar\_flag\_filtration} has graded pieces that are degree shifts of
+    \texttt{partialRel}; partial purity (\texttt{PartialPurity.purity}, requiring only
+    \texttt{UnitsAt}) gives \texttt{homK} and a uniform lower bound for
+    \texttt{virtualRel}.
+  \item \texttt{XT3\_FLOER\_AUGQ\_STALKCRIT}: the stalk criterion of
+    \texttt{PCCharts/Homotopy.lean} (Proposition A.5.4) generalised from $\mathbb Q$ to an
+    arbitrary commutative ring $R$.
+  \item \texttt{XT3\_FLOER\_AUGQ\_GOOD}: at a point $x$, the indices admitting a regular point
+    over $x$ form a directed family with convexity; a maximal good set $M$ exists and its vertex
+    inclusion is a quasi-isomorphism (\texttt{XT3\_FLOER\_AUGQ\_SUBPOSET}); for good
+    $a\subseteq b$ the vertex inclusion at $a$ is a quasi-isomorphism (edge homotopy plus
+    \texttt{twisted\_bij} and \texttt{XT3\_FLOER\_AUGQ\_LEFTGROW}).
+  \item \texttt{XT3\_FLOER\_AUGQ\_TRANSPORT}: \texttt{virtualTransport} for
+    \texttt{restrMap} is a quasi-isomorphism (the restr homeomorphisms give an isomorphism of the
+    partial complexes).
+  \item \texttt{XT3\_FLOER\_AUGQ\_TQISO}: the remaining composite
+    $\mathrm{tensorCycle}\circ\mathrm{extendVirtualRel}$ is a quasi-isomorphism; on stalks this
+    follows from \texttt{extendVirtualRel\_vertex}, \texttt{XT3\_FLOER\_AUGQ\_ADJOIN}, the
+    vertex comparisons of the GOOD card, and the stalk criterion.
+\end{enumerate}
+The theorem \texttt{extendMap\_quasiIso} is then
+\texttt{isQuasiIso\_comp} applied to the transport and the remaining composite.
