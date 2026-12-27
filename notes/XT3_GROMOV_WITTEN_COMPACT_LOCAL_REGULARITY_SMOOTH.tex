@@ -1,0 +1,55 @@
+\section*{Interior smoothness of $C^1$ solutions of $\partial_t v = A(v)\,\partial_s v$}
+
+\textbf{Statement} (\texttt{C1SolutionSmooth}). Let $A$ be a smooth field of complex structures on
+an open set $V$ of a finite dimensional real vector space $E$ and let $v\colon B_1\to V$ be $C^1$
+with $\partial_t v = A(v)\,\partial_s v$. Then $v$ is smooth near $0$. The formal proof gives
+smoothness on all of $B_1$. This is the regularity statement of McDuff--Salamon, Theorem B.4.1;
+the argument below replaces the $W^{k,p}$ bootstrap by a bootstrap in H\"older classes built on
+the classical Cauchy and Beurling transforms (Vekua, Ahlfors).
+
+\textbf{Notation.} $\mathrm{HC}^{m,1/2}$ is the class of maps whose partial derivatives up to order
+$m$ are bounded and $1/2$-H\"older (\texttt{HC}); $\bar\partial=\frac12(\partial_1+i\partial_2)$,
+$\partial=\frac12(\partial_1-i\partial_2)$.
+
+\subsection*{The two transforms (\texttt{cauchyOps})}
+For compactly supported H\"older $w\colon\mathbb C\to\mathbb C^n$ put
+\[ Tw(z)=\frac1\pi\int \zeta^{-1}w(z-\zeta)\,d\zeta,\qquad
+   Sw(z)=-\frac1\pi\int \zeta^{-2}\big(w(z+\zeta)-1_{|\zeta|<\rho}w(z)\big)\,d\zeta . \]
+The value of $Sw$ does not depend on $\rho>0$ since $\zeta^{-2}$ integrates to zero on circles.
+\begin{itemize}
+\item $S$ is bounded and preserves the H\"older exponent $\beta\in(0,1)$. The H\"older estimate
+  compares $\zeta^{-2}$ with the regularised kernel $m_\varepsilon^2$,
+  $m_\varepsilon=\bar\zeta/(|\zeta|^2+\varepsilon^2)$, at scale $\varepsilon=|z-z'|$
+  (\texttt{holBd\_beurling}).
+\item For $C^1$ compactly supported $h$, integration by parts against $m_\varepsilon$ and
+  $\bar\partial m_\varepsilon=\varepsilon^2/(|\zeta|^2+\varepsilon^2)^2$,
+  $\partial m_\varepsilon=-m_\varepsilon^2$ give $\bar\partial\,Th=h$ and $\partial\,Th=Sh$.
+  Mollification extends both identities to H\"older $w$, so $Tw$ is $C^1$
+  (\texttt{hasFDerivAt\_cauchy\_adm}).
+\item $Tw=O(1/|z|)$, $Sw=O(1/|z|^2)$, and for $C^1$ compactly supported $d$,
+  $\|\bar\partial d\|_{L^2}=\|\partial d\|_{L^2}$: the difference is the integral of an
+  antisymmetric form of the difference quotients, which translation invariance shows to be odd
+  in the increment (\texttt{l2\_identity}).
+\end{itemize}
+
+\subsection*{Bootstrap}
+\begin{enumerate}
+\item Complex coordinates adapted to $A(v(z_0))$ identify $E$ with $\mathbb C^n$ so that
+  $A(v(z_0))=i$. The equation reads $\bar\partial v=B(v)\,\partial_s v$ with
+  $B(y)=\frac12(1+iA(y))$ and $B(v(z_0))=0$.
+\item After rescaling around $z_0$ and multiplying by a cutoff $\chi$, $u=\chi(v-v(z_0))$
+  satisfies $\bar\partial u=k+b\,(\bar\partial u+\partial u)$ with $b$ small in
+  $\mathrm{HC}^{m,1/2}$ and $k\in\mathrm{HC}^{m,1/2}$, both of compact support, when
+  $v\in\mathrm{HC}^{m,1/2}$ locally (\texttt{cutoff\_equation}, \texttt{exists\_scale}).
+\item The equation $g=k+b\,(g+Sg)$ has a solution $g\in\mathrm{HC}^{m,1/2}$ by contraction
+  (\texttt{exists\_fixed}). The difference $D=u-Tg$ solves
+  $\bar\partial D=b\,(\bar\partial D+\partial D)$, decays like $1/|z|$, and the $L^2$ identity with
+  a cutoff forces $\bar\partial D=\partial D=0$, hence $D=0$ (\texttt{eq\_zero\_of\_dbar},
+  \texttt{eq\_T}).
+\item Therefore $u=Tg$ and $\partial_1u=Sg+g$, $\partial_2u=i(Sg-g)$ lie in
+  $\mathrm{HC}^{m,1/2}$, so $u\in\mathrm{HC}^{m+1,1/2}$ (\texttt{exists\_step}). Induction on $m$
+  gives smoothness (\texttt{smooth\_of\_ops}).
+\end{enumerate}
+
+\textbf{Lean.} \texttt{Regularity.Smooth.Basic.proved =
+smooth\_of\_ops cauchyOps}.
