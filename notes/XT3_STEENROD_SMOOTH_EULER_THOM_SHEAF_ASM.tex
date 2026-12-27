@@ -1,0 +1,48 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_STEENROD\_SMOOTH\_EULER\_THOM\_SHEAF\_ASM}
+
+\textbf{Statement} (Pardon, arXiv:1309.2370v6, Definition 5.3.2; \texttt{ThomSheafStatement}).
+Let $Y$ be metrizable, $g\colon Y\to B$, $A\subseteq Y$ open, $p\ge 0$ and $Y=\bigcup_i U_i$ an
+open cover such that $\check H^q(W,A\cap W;(g|_W)^*o_E)=0$ for all $q<p$ and all open
+$W$ contained in some $U_i$. Then $W\mapsto \check H^p(W,A\cap W)$ satisfies the sheaf condition
+for the cover.
+
+\subsection*{Proof}
+Write $F$ for a sheaf of $R$-modules on $Y$ and $\Gamma_F(W)$ for its sections on $W$ vanishing
+on $W\cap A$.
+
+\paragraph{Germ sequence.} $0\to F\to CF\to Q\to 0$ with $CF(U)=\prod_{x\in U}F_x$ and $Q$ the
+sheafification of $CF/F$. The middle term consists of arbitrary pointwise families, so its
+relative \v Cech cohomology vanishes in positive degrees (\texttt{Discrete.cocycle\_coboundary})
+and relative sections extend from open subsets (\texttt{Discrete.extend}).
+
+\paragraph{Connecting relation (\texttt{Connecting.lean}).} A class of $H^q(Q)$ is related to
+a class of $H^{q+1}(F)$ by the usual diagram chase on one pair cover; cochains of $Q$ lift to
+$CF$ after a refinement because the presheaf cokernel has vanishing stalks
+(\texttt{Refine.proved}, which uses paracompactness). The relation is defined everywhere, onto,
+injective for $q\ge1$, its values determine each other, and for $q=0$ its kernel is the image of
+$\Gamma_{CF}$. $H^0$ is identified with $\Gamma_F$.
+
+\paragraph{Restriction (\texttt{Restrict.lean}).} The same sequence restricts to every open
+subset, and the relation commutes with restriction.
+
+\paragraph{Gluing (\texttt{Glue.lean}).} Induction on $p$, for all sheaves at once, assuming
+$H^q(W;F)=0$ for $0<q<p$ and, when $p>0$, that $\Gamma_F$ is flabby inside each $U_i$.
+\begin{itemize}
+\item $p=0$: glue sections.
+\item $p=1$: lift the local classes to $q_i\in\Gamma_Q(U_i)$. Their differences lie in the image
+  of $\Gamma_{CF}$. Two applications of Zorn's lemma, using flabbiness of $\Gamma_F$ inside the
+  $U_i$ and of $\Gamma_{CF}$, give $q\in\Gamma_Q(Y)$ with $q-q_i$ liftable on every $U_i$; its
+  image under the connecting relation is the glued class. Uniqueness follows from the first
+  Zorn lemma.
+\item $p\ge2$: the hypotheses descend to $Q$ in degree $p-1$; glue there and apply the
+  connecting relation.
+\end{itemize}
+
+\paragraph{Transfer (\texttt{Basic.lean}).} The restriction of the orientation sheaf of $g$ to
+$W$ is isomorphic to the orientation sheaf of $g|_W$, compatibly with both restriction maps of
+the statement. The vanishing hypotheses give the hypotheses of the induction (for $p>0$ the
+groups $\Gamma(W)$ vanish inside the $U_i$), which proves \texttt{proved}.
+\end{document}
