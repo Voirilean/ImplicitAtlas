@@ -1,0 +1,50 @@
+% EQ_CANONICAL_STEP_EXIST_PROD
+\section*{积步公式的存在性}
+
+\paragraph{出处.}
+项目文档 §7.3（(7.3.6)、(7.3.8)）：MF 积步的典范链公式与群作用相容，并满足带 Koszul 号的
+Leibniz 公式。
+
+\paragraph{结论.}
+Lean 声明
+\texttt{ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Prod.proved}：
+\texttt{StepExistenceSpec.Stmt\_PROD}。假设与目标一致，没有附加前提。
+
+\paragraph{分量.}
+对链次数 $(n_1,n_2)$，取
+\[
+  w(x\otimes y)=\mathrm{rep}^{-1}\,\Phi_{n_1+n_2}\bigl(\mathrm{prodPre}
+  (\mathrm{read}\,x\otimes\mathrm{read}\,y)\bigr),
+\]
+其中 $\Phi$ 是 $X_1\times X_2$ 上步骤的典范公式。分量为 $\varepsilon_{n_2}\,w$。
+
+\paragraph{不变性.}
+对目标群元素 $g'$，\texttt{StepSymmProd} 给出 $g_1,g_2$ 与障碍空间上的 $\rho$。
+典范公式的自然性（\texttt{ChainMap.proved}）与外积的自然性
+（\texttt{ExternalProduct.proved}）把 $g'$ 移到两个因子上，再由 $x,y$ 的不变性得
+$g'\cdot w(x\otimes y)=w(x\otimes y)$。
+
+\paragraph{微分.}
+典范公式与全微分交换（种子是圈），外积满足
+\[
+  d\,(c_1\times c_2)=dc_1\times c_2+(-1)^{n_1}c_1\times dc_2 ,
+\]
+某一因子次数为零时对应项消失；两者次数都为零时典范公式的像被微分消去。三个定向良定性
+由 \texttt{MFWellPosed.Face}、\texttt{MFWellPosed.Product}、\texttt{MFProductOrient} 给出。
+
+\paragraph{符号.}
+正合复形在上同调次数 $i=\mathrm{col}_1-n_1$ 处，张量微分带 $(-1)^i$。由
+$\varepsilon_{n+1}=(-1)^{\mathrm{col}_1}\varepsilon_n$ 得
+$(-1)^{n_1}\varepsilon_{n_2+1}=(-1)^{\mathrm{col}_1-n_1}\varepsilon_{n_2}$，
+正是链映射条件所需。
+
+\paragraph{组装.}
+\texttt{regradeBi} 把按链次数给出的分量改记为上同调次数，超出 \texttt{col} 的次数上源为零，
+分量取零。\texttt{regradeBi\_leibniz} 由四条链次数上的 Leibniz 公式（两次数均为正、恰一为零、
+均为零）推出分次 Leibniz 公式，\texttt{tensorDesc} 再拼成张量复形上的链映射。这一层对任意
+链复形陈述。\texttt{pinned} 由 \texttt{regradeBi\_pinned} 给出，任意枚举由
+\texttt{Enumeration.proved} 归到固定枚举。
+
+\paragraph{文件.}
+\texttt{Regrade}（一般拼接引理）、\texttt{Leibniz}（外积的 Leibniz 公式与类型转换）、
+\texttt{Core}（分量与不变性）、\texttt{Diff}（四条微分公式）、\texttt{Basic}（装配）。
