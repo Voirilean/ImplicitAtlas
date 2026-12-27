@@ -290,6 +290,11 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Transport
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActSStar.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConeScalar.BaseChange
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConeScalar.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConeScalar.Sections
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConeScalar.Theta
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConeScalar.Transport
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugFund.Closure
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugFund.Cyl
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugFund.Extend

@@ -1,0 +1,25 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\newtheorem*{theorem}{Theorem}
+\title{XT3\_FLOER\_AUG\_LAMBDA\_CONE\_SCALAR：定向系统从 $\mathbb Z$ 到 $R$ 的系数变换}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{结论}
+设 $X$ 是角空间（顶层闭层 $\overline{X_{\le s}}$ 与之同胚），$pA$ 是 $X$ 上的图册，$(O,e)$ 是整系数定向系统及其相容识别，$pA$ 局部可定向；顶层闭层图册经指标映射 $f$ 与同胚 $hc_I$ 是 $pA$ 的限制。则闭层图册局部可定向，并存在 $R$ 系数定向系统 $O'$、相容识别 $e'$、整体同构
+$\Phi:\Gamma(X;O\otimes R)\cong\Gamma(X;O')$ 与逐点同构 $\theta_x:R\otimes_{\mathbb Z}O_x\cong O'_x$，使得 $(\Phi\sigma)_x=\theta_x(\sigma_x)$，且规格中的
+\texttt{IntValue}、\texttt{BdValue} 所确定的值就是 $e'(\theta_x s_x)(w)$；对每个正则点还给出使一切 $s_x$ 都有值的生成元 $w$。
+声明为 \texttt{augConeScalar}（\texttt{AugConeScalar/Main.lean}）。没有附加假设。
+
+\section*{证明分解}
+\begin{enumerate}
+\item \textbf{搬运}（\texttt{Transport.lean}）。闭层图册是 $pA$ 在 $\mathrm{range}\,f$ 上限制沿同胚 $\overline{X_{\le s}}\cong X$ 的拉回，故 $(O,e)$ 搬到闭层图册上且保持相容性与局部可定向性。内部与边界正则点处，搬运后的值与 $pA$ 上的值经图线映射对应。
+\item \textbf{$O'$ 的存在}。用已集成的定向层存在定理（Definition 4.1.3），单位性来自 \texttt{data.units}。
+\item \textbf{点类的系数变换}（\texttt{BaseChange.lean}）。对局部同调类，$R$ 系数类由整系数类唯一确定（链水平 \texttt{relCoeff}）。由此得到 $\mathrm{bc}:\mathrm{Hom}_{\mathbb Z}(o_E,o_X)\to\mathrm{Hom}_R(o_E,o_X)$；秩一性给出 $R\otimes F\cong\mathrm{Hom}_R$（$F\cong\mathrm{Hom}_{\mathbb Z}$），并证明法向比较与 $\mathrm{bc}$ 交换。
+\item \textbf{$\theta_x$}（\texttt{Theta.lean}）。在任一覆盖 $x$ 的图中令 $\theta_x=e'^{-1}\circ\mathrm{bc}\circ e$；与图的选择无关，由法向比较相容与群等变给出。
+\item \textbf{整体化}（\texttt{Sections.lean}）。$\theta$ 把局部截面送到局部截面；用层的粘合得到 $\Phi$，单射与满射由芽逐点判定。
+\item \textbf{值方程}（\texttt{Main.lean}）。规格给出的 $cz$ 满足图线映射下的等式；图映射是同胚，故图线映射单射，$cz=e_c(v)(wz)$。再由系数变换的唯一性，$\mathrm{bc}(e_c v)(w)=cR$，于是值为 $r\cdot cR=c$。边界情形相同。存在性取 $w$ 为 $R$ 系数生成元，纤维生成元 $g_0$ 使每个 $s_x=r\otimes g_0$。
+\end{enumerate}
+\end{document}
