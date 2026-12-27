@@ -1,0 +1,69 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Injectivity and facewise $C^1$ regularity of the glued map}
+
+We prove the step \texttt{InjSmoothStep} of
+\texttt{ImplicitAtlas.Specs.Full.XP.TrfFittingGluing}, formalised in
+\texttt{...Glue.Main.Fit.Assembly.Gluing.InjSmooth.Basic} as
+\texttt{inj\_smooth\_step}.  The data are a chart-simplex gluing input
+$hi : \mathrm{GlueInput}\ B\ n\ V\ F\ g$ and a combinatorial pushout
+$P : \mathrm{PushoutData}\ W\ F\ F_1\ p\ r$ with subcomplexes $G_a,G_b \subseteq 2^W$,
+barycentric maps $\mathrm{lin}\,a$ and $\mathrm{lin}\,b$, and the identification
+relation
+\[
+  z = z' \iff \mathrm{lin}\,a(z)\in |F_1|\ \wedge\
+    \mathrm{lin}\,p(\mathrm{lin}\,a(z)) = \mathrm{lin}\,r(\mathrm{lin}\,b(z'))
+\qquad (z\in |G_a|,\,z'\in |G_b|).
+\]
+The glued map is $g\circ \mathrm{lin}\,a$ on $|G_a|$ and
+$e^{-1}\circ \mathrm{lin}\,r\circ \mathrm{lin}\,b$ on $|G_b|$; the glued complex is
+$|G_a|\cup|G_b|$.
+
+\paragraph{Overlap compatibility.}
+If $z\in |G_b|\cap |G_a|$, then $P.\mathrm{glue}$ gives
+$\mathrm{lin}\,a(z)\in |F_1|$ and
+$\mathrm{lin}\,p(\mathrm{lin}\,a(z))=\mathrm{lin}\,r(\mathrm{lin}\,b(z))$, while
+$hi.F_1\_\mathrm{affine}$ gives $e(g(\mathrm{lin}\,a(z)))
+=\mathrm{lin}\,p(\mathrm{lin}\,a(z))$.  Applying $e^{-1}$ yields
+$g(\mathrm{lin}\,a(z))=e^{-1}(\mathrm{lin}\,r(\mathrm{lin}\,b(z)))$, so the two
+branches of \texttt{gluedMap} agree on the overlap; this is formalised as
+\texttt{gluedMap\_eq\_symm\_of\_mem\_Gb}.
+
+\paragraph{Injectivity.}
+For $z,z'$ in the same side $|G_a|$ (resp.\ $|G_b|$), injectivity follows from
+$hi.\mathrm{good}.\mathrm{injOn}$ on $|F|$ (resp.\ from the affine independence of
+$r$, giving injectivity of $\mathrm{lin}\,r$ on the standard simplex, and from
+$e$ being a partial homeomorphism on $e.\mathrm{target}$), followed by the
+injectivity of $\mathrm{lin}\,a$ (resp.\ $\mathrm{lin}\,b$) supplied by
+$P.\mathrm{bij\_a}$ (resp.\ $P.\mathrm{bij\_b}$).
+In the cross case $z\in|G_a|$, $z'\in|G_b|$, the equality of glued values says
+$e(g(\mathrm{lin}\,a(z)))=\mathrm{lin}\,r(\mathrm{lin}\,b(z'))\in
+\mathrm{lin}\,r(\mathrm{stdSimplex})$ because $hi.r\_\mathrm{sub}$ places
+$\mathrm{lin}\,r$ of the standard simplex inside $e.\mathrm{target}$.
+By $hi.F_1\_\mathrm{capture}$ the face of $F$ containing $\mathrm{lin}\,a(z)$
+belongs to $F_1$; hence $hi.F_1\_\mathrm{affine}$ gives
+$\mathrm{lin}\,p(\mathrm{lin}\,a(z))=\mathrm{lin}\,r(\mathrm{lin}\,b(z'))$ and
+$P.\mathrm{glue}$ gives $z=z'$.  The opposite cross case is symmetric.
+
+\paragraph{Facewise $C^1$ regularity.}
+For a face $A\in G_a$, choose $A'\in F$ with $P.\mathrm{face\_a}$ and a local
+smooth extension $\Phi_0$ of $g$ on $\mathrm{face}\,A'$ from
+$hi.\mathrm{good}.\mathrm{smooth}$.  Convexity of faces under barycentric
+combinations ($\mathrm{lin\_mem\_face}$) shows
+$\mathrm{lin}\,a(\mathrm{face}\,A)\subseteq \mathrm{face}\,A'$; hence
+$\Phi=\Phi_0\circ\mathrm{lin}\,a$ is $C^1$ on $\mathrm{face}\,A$ and agrees with
+\texttt{gluedMap} there.  For $A\in G_b$, take
+$\Phi=e^{-1}\circ\mathrm{lin}\,r\circ\mathrm{lin}\,b$; the smoothness of
+$e^{-1}$ on $e.\mathrm{target}$ follows from
+\texttt{contMDiffAt\_symm\_of\_mem\_maximalAtlas} together with
+\texttt{IsManifold.subset\_maximalAtlas} applied to $hi.e\_\mathrm{mem}$, and
+$hi.r\_\mathrm{sub}$ places the image of $\mathrm{lin}\,r\circ\mathrm{lin}\,b$
+inside $e.\mathrm{target}$.
+
+\paragraph{Literature alignment.}
+Munkres, \emph{Elementary Differential Topology}, \S\S 9--10 (secant maps,
+affine charts and $C^1$ triangulation); Rourke--Sanderson,
+\emph{Introduction to PL Topology}, Ch.\ 2 (PL pushouts and common
+subdivisions); Pardon, arXiv:1309.2370, \S 5 (chart-simplex fitting).
+\end{document}
