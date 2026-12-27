@@ -1,0 +1,29 @@
+\section*{XT3\_FLOER\_AUG\_ACT\_OBS: the action on the augmented obstruction complexes}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition 7.2.4, Definition 7.3.3 and Remark 7.5.4.
+
+\paragraph{Statement.} For a chart action $\varphi$ satisfying the chart-compatibility condition
+(\texttt{IsChartAct}), the induced maps of the augmented obstruction complexes of (7.3.3) are
+natural in the stratum, are the identity for $g=1$, are multiplicative in $g$, commute with the
+face maps and commute with the product maps. The Lean theorem is
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.actObs}; its statement is the target statement.
+
+\paragraph{Proof.} Every structure map of the obstruction complexes (restriction in the stratum,
+face map, product map) multiplies by the fixed fundamental cycle of the added obstruction spaces
+along an injection of index sets (\texttt{FaceObs.IsAdded}), and \texttt{IsAdded} determines the
+map and is closed under composition. The action of $g$ is the transport along a bijection of index
+sets which adds nothing. The bijection is described by the predicate \texttt{ActObs.Img}: the image
+index has the translated transition slot, the translated triple and the translated element of the
+equivariant atlas. \texttt{Img} is unique, is the identity for $g=1$, composes in $g$, commutes with
+the face injections and with the two product injections, and preserves base labels and seeds. Hence
+the two composites in each square are multiplications of the same form along the same injection,
+and they are equal.
+
+For the product square one also needs the Eilenberg--Zilber arrow: the two facts used are its
+naturality in the diagrams and its compatibility with reindexing along a product of strictly
+monotone maps. These are combined in the diagram-level lemma \texttt{ActObs.prod\_square}
+(with \texttt{tensorHomProd}), which reduces the square to the componentwise identity of chain
+maps; the components are compared by the exterior product of the obstruction maps (with the
+shuffle sign determined by the dimension of the added obstruction space) and naturality of the
+transport.
