@@ -1,0 +1,28 @@
+\section*{XT3\_GWGB\_CHOICE\_FORGET\_REMARK}
+
+Pardon, arXiv:1309.2370, \S\S 9.1--9.2: the index bookkeeping used to build the maps of the
+universal curve which forget the last mark and reorder marks.  All statements are equalities of
+marked curves on one nodal curve, so each reduces to an equality of markings, i.e.\ of functions
+on $\{0,\dots,m-1\}$.  They are collected in \texttt{ChoiceForget.Remark.proved}.
+
+\paragraph{The two auxiliary declarations.}
+\texttt{permSnoc r }$\sigma$ is the permutation of $r+1$ labels acting by $\sigma$ on the first
+$r$ and fixing the last one.  \texttt{remarkLegal}: if $w$ is neither a node nor a mark of $B$,
+then replacing the last mark of $B$ by $w$ is again a legal marking.  It is enough that $w$ avoid
+the marks which are kept (\texttt{remarkLegal\_of\_not\_mem\_dropAux}).  Both follow from
+\texttt{newLabels\_one}: the replaced marking is the marking without its last label, with $w$
+appended.
+
+\paragraph{Identities.}
+\begin{enumerate}
+\item Forgetting the mark added by \texttt{addMark} $\Gamma\,x$ gives back $\Gamma$, and the
+added mark is $x$.
+\item In \texttt{addMark} $B\,w$, swapping the last two marks and forgetting the last one gives
+$B$ with its last mark replaced by $w$.
+\item Replacing the last mark does not change the curve obtained by forgetting it, and the new
+last mark is $w$.
+\item If $B$ remains stable without its last mark, then replacing that mark by $x$ equals adding
+$x$ to the forgetful image.
+\item Reordering by \texttt{permSnoc} $r\,\sigma$ after adding $w$, then forgetting $w$, is
+reordering by $\sigma$; the last mark is still $w$.
+\end{enumerate}
