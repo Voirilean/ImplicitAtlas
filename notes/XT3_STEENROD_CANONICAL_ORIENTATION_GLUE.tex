@@ -1,0 +1,74 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+
+\title{XT3\_STEENROD\_CANONICAL\_ORIENTATION\_GLUE}
+\date{}
+\maketitle
+
+\section*{Statement}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles}
+(arXiv:1309.2370), Proposition~5.3.4: for the section atlas of $(B,E,s)$ the
+orientation sheaf of $X=s^{-1}(0)$ is canonically
+$\mathfrak o_B\otimes\mathfrak o_E^\vee$.
+The input of this card is, for every chart index $I$, point $x\in X$ and chart
+point $y$ over $x$, an isomorphism $K_{I,x,y}$ satisfying the canonical frame
+relation of the individual chart.  The output is a family
+$\theta_x:\mathfrak o_{X,x}\cong
+\mathrm{Hom}(\mathfrak o_{E_x},\mathfrak o_{T_xB})$ which is a comparison of
+sheaves on $X$ and satisfies the frame relation in every chart.
+
+\section*{Proof}
+The proof has five modules.
+
+\begin{lemma}[Product structures, \texttt{Product.lean}]
+For $I\subseteq J$ and a regular point, the thickened equations (5.3.1) of the
+two charts are cut out of one local diffeomorphism straightening the equation
+of $J$ and keeping the added obstruction parameters
+(\texttt{exists\_straightening}, \texttt{product\_of\_straightening}).
+\end{lemma}
+
+\begin{lemma}[Compatibility, \texttt{Transfer.lean}, \texttt{Independence.lean}]
+If $I\subseteq J$, then $K_J\circ\psi_{IJ}=K_I$, where $\psi_{IJ}$ is the normal
+extension of line frames (\texttt{frame\_compatible}).
+\end{lemma}
+The two frame relations are applied to the same point-homology class: the class
+of the $J$-chart is the cross product of the class of the $I$-chart with the
+normal class.  Associativity of the cross product and injectivity of crossing
+with a generator then identify the two values.
+
+\begin{lemma}[Local constancy, \texttt{Local.lean}, \texttt{Continuity.lean}]
+Let $\sigma$ be a section of $\mathfrak o_B\otimes\mathfrak o_E^\vee$ near $x$.
+Near a chart point over $x$ there are a regular section $\tau$ of the chart
+orientation sheaf and a constant $c_0\in R$ with
+$K_{I,z,y}(c_0\,\tau(y))=\sigma(z)$ for all nearby $z\in X$ and $y$ over $z$
+(\texttt{frame\_continuous}).
+\end{lemma}
+Choose a product chart for the fibre equation at the point.  A local
+diffeomorphism acts on point homology as its derivative
+(\texttt{pointMap\_eq\_derivative}), and the restrictions of one relative class
+in a coordinate chart to nearby points are translation invariant
+(\texttt{translate\_class}).  The derivative of the transition map of two
+preferred charts of $B$ is the change of the preferred trivializations of $TB$
+(\texttt{transition\_deriv}), so both sides of the frame relation are
+transported by the same constant.
+
+\begin{theorem}[\texttt{Basic.lean}]
+The family $\theta_x=K_{I,x,y}\circ e_{I,x,y}$ is independent of $(I,y)$ and has
+the two required properties.
+\end{theorem}
+\begin{proof}
+Here $e$ is the orientation identification of the atlas.  Two charts over $x$
+are compared through a chart of $I\cup I'$, using compatibility and the normal
+compatibility of $e$; a regular point over $x$ in a fixed chart is unique since
+it is $(x,0)$.  Hence $\theta$ is well defined, which gives the frame relation
+for every chart.  For the sheaf statement, pull back the regular section
+$c_0\tau$ to the space of regular zeros, use the sheaf identification of $e$ to
+write it as a section of $\mathfrak o_X$ near one point, and restrict along the
+open projection to $X$.
+\end{proof}
+
+\end{document}
