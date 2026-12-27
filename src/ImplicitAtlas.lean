@@ -382,6 +382,9 @@ import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Atlas.Main
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Atlas.Restriction
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Atlas.Slots
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Atlas.Strata
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.CoreData.Basic
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.CoreData.Compat
+import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.CoreData.Main
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Basic
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Compose
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Diagram.Factors

@@ -1,0 +1,38 @@
+\section*{XT3\_FLOER\_RESOLUTION\_PULLBACK\_CORE：协调定向数据的拉回与面复合律}
+
+\paragraph{结论.}
+设 $E$ 是 $Z$ 上的 $H$-等变流范畴图，$A$ 是其等变角图册，$c$ 是 $A$ 上未钉定的协调定向数据
+（Pardon, arXiv:1309.2370v6, Def.\ 7.2.6）。对半单纯映射 $f\colon Y\to Z$，在规范拉回图册
+$f^*A$ 上构造 $f^*c$（Lean 中的 \texttt{orientationCore}，全部字段），并证明（Rem.\ 7.5.4）：
+(1) $(\sigma,p,q)$ 处支集闭包的顶层与 $(f\sigma,p,q)$ 处的顶层同胚（点的值不变），在相应的茎同构下
+$(f^*c).\omega=c.\omega$；
+(2) 对面包含 $\delta$，$\delta^*(f^*c)=(f\circ\delta)^*c$（异类型相等）。
+主声明 \texttt{ResolutionPullback.core\_proved}。
+
+\paragraph{构造.}
+记 $\kappa$ 为层偏序集的同构，$g\colon (f^*X)(\sigma,p,q)_{\le s}\cong X(f\sigma,p,q)_{\le\kappa s}$
+为闭层的同胚。定向层取逆像 $O'=g^*O$，茎同构记 $\phi_x\colon O'_x\cong O_{gx}$。
+定向识别取图册限制下的拉回识别。边界算子、边界同构、乘积同构、面同构都用 $\phi$ 共轭：
+例如 $d'\nu=\phi^{-1}d(\phi\nu g^{-1})$，$\omega'=\phi^{-1}\omega$。
+各条定律（边界读数、截面性、双面的 Koszul 符号、(7.2.4)、(7.2.5)）由原定律经 $\phi$ 搬运得到；
+符号中的次数 $\mathrm{gr}(p)$ 在拉回下不变。法向线数据沿
+(同胚, 层同构, 指标双射) 搬运图册得到。
+
+\paragraph{面复合律.}
+两次拉回与复合拉回所在的流范畴图、角图册相等但并非按定义相等，故不能逐字段直接比较。做法：
+\begin{enumerate}
+\item \emph{唯一性}（\texttt{core\_unique}）：设某定向数据 $c''$ 活在一个等于 $h^*E$ 的图和等于
+$h^*A$ 的图册上，且给定层同构 $\kappa$ 与闭层同胚 $g$，使定向层、识别、$d$、边界同构、
+$\omega$、乘积与面同构逐项满足“$c$ 经 $\phi$ 共轭”的描述，则 $c''=h^*c$。
+代入图与图册的相等后，$\kappa$、$g$ 被各自的取值条件唯一决定，数据字段由 $\phi$ 的单射性决定，
+其余字段是命题。
+\item \emph{验证}（\texttt{core\_comp}）：取 $c''=\delta^*(f^*c)$，$g$ 为两层闭层同胚的复合。
+逆像层的复合按定义成立，茎同构满足
+$\phi^{g_1g_2}_x=\phi^{g_2}_{g_1x}\circ\phi^{g_1}_x$。定向识别用拉回识别的复合律，
+图册部分用图册搬运的复合律；乘积与面同构先证“经 $\phi$ 读出即为像上的同构”
+（\texttt{pfib\_pprodIso}、\texttt{pfib\_pfaceIso}），再连用两次。
+\end{enumerate}
+
+\paragraph{范围.}
+只处理未钉定部分 \texttt{CoherentOrientationCore}；几何钉定（\texttt{Pinned}）与 $H$-不变性
+不在本卡。
