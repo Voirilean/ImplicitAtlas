@@ -1,0 +1,48 @@
+\section*{XT3\_TRF\_COMB: Finite polyhedra and abstract triangulations}
+
+Source: Munkres, \emph{Elementary Differential Topology}, \S 7--\S 8 (finite simplicial
+complexes and their barycentric coordinate realizations); Pardon, arXiv:1309.2370v6, \S 5.0.
+
+\paragraph{Statement.} For every type $X$ with a topology,
+\[
+  \texttt{FinitePolyhedron } X \;\longleftrightarrow\; \texttt{Nonempty (Tri } X\texttt{)} .
+\]
+Here $\texttt{FinitePolyhedron }X$ means that $X$ is homeomorphic to
+$\{w:\mathrm{Fin}\,m\to\mathbb R \mid w\ge 0,\ \sum_iw_i=1,\ \{i\mid w_i\ne0\}\in\mathcal F\}$
+for some $m$ and some downward closed family $\mathcal F$ of subsets of $\mathrm{Fin}\,m$;
+and a \texttt{Tri} $X$ consists of a finite vertex type $V$, a face set
+$F\subseteq\mathcal P_{\mathrm{fin}}(V)$ closed under subsets, and a homeomorphism from
+$X$ to the barycentric realization
+$\texttt{realSet }F=\{w:V\to\mathbb R \mid w\ge0,\ \sum_vw_v=1,\ \mathrm{supp}\,w\in F\}$.
+
+\paragraph{Forward direction.} This is \texttt{Comparison.tri\_of}.  Given the normal form
+$(m,\mathcal F)$ and a homeomorphism, set
+$F'=\{A:\mathrm{Finset}(\mathrm{Fin}\,m)\mid (A:\mathrm{Set}(\mathrm{Fin}\,m))\in\mathcal F\}$.
+Downward closure of $F'$ follows from downward closure of $\mathcal F$ by coercion, and
+\texttt{realSet }F'$ agrees with the given barycentric model on the nose because
+$\{i\mid w_i\ne0\}=\mathrm{supp}\,w$.
+
+\paragraph{Reverse direction (\texttt{finitePolyhedron\_of\_tri}).} Let $T$ be a triangulation
+of $X$ with finite vertex type $V$.  Put $m=\mathrm{Fintype.card}\,V$ and fix a relabeling
+$\sigma:V\simeq\mathrm{Fin}\,m$ (\texttt{Fintype.equivFin}).  Transport the faces by
+\[
+  G = \{ A.\mathrm{map}\,\sigma : A\in T.F \}\subseteq\mathrm{Finset}(\mathrm{Finset}(\mathrm{Fin}\,m)),
+\]
+and set $\mathcal F=\{S\subseteq\mathrm{Fin}\,m\mid\exists A\in G,\ (A:\mathrm{Set})=S\}$.
+For downward closure, if $D\subseteq C.\mathrm{map}\,\sigma$ for some face $C\in T.F$, then
+$D$ is finite; $E=C.\mathrm{map}\,\sigma\cap D$ satisfies $E\subseteq C.\mathrm{map}\,\sigma$,
+and pulling $E$ back along $\sigma$ gives a subface of $C$, hence a face of $T$, whose
+$\sigma$-image is $E$.
+
+\paragraph{Relabeling homeomorphism.} Let
+$h_{\mathrm{coord}} : (V\to\mathbb R)\simeq_{\mathrm{top}}(\mathrm{Fin}\,m\to\mathbb R)$
+be given by precomposition with $\sigma^{-1}$ (\texttt{Homeomorph.piCongrLeft}).  For
+$w:V\to\mathbb R$ and $w'=w\circ\sigma^{-1}$ one has, by \texttt{Equiv.sum\_comp},
+$\sum_i w'_i=\sum_v w_v$, and by inspection of supports,
+$\mathrm{supp}\,w'=(\mathrm{supp}\,w).\mathrm{map}\,\sigma$; injectivity of
+\texttt{Finset.map} then identifies $\mathrm{supp}\,w'\in G$ with $\mathrm{supp}\,w\in T.F$.
+Thus $h_{\mathrm{coord}}$ restricts, via \texttt{Homeomorph.subtype}, to a homeomorphism
+from $\texttt{realSet }T.F$ onto the subtype defining $\texttt{FinitePolyhedron }X$.
+Composing with $T.e$ gives the required witness $(m,\mathcal F)$.  Together with the forward
+direction this proves \texttt{Combinatorial.proved}.  No axioms, \texttt{sorry}, or imports
+of \texttt{Targets.*} are used.

@@ -1230,6 +1230,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_SMOOTH_EULER_THOM_SHEAF_REFINE"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_VIRTUAL_CLASS"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_VIRTUAL_INPUT"] },
+    { module := voirileanMkName ["Targets", "XT3_TRF_COMB"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_SHEAF"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_STALKS"] },
