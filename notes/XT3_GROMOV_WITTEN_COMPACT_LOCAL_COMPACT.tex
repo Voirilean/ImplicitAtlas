@@ -1,0 +1,31 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_LOCAL\_COMPACT}
+
+McDuff--Salamon, Theorem 4.1.1 (compactness under a uniform derivative bound),
+assuming the interior estimates \texttt{GromovInteriorFacts}.
+Lean: \texttt{ImplicitAtlas.Impl.Full.GW.GromovLocal.Compact.Basic.proved}
+in \texttt{Impl/Full/GW/GromovLocal/Compact/Basic.lean}.
+
+Let $U\subset\mathbb C$ be open and $u_k\colon\mathbb C\to X$ be $J$-holomorphic
+on $U$ with energy density at most $B$. Let $e\colon X\to\mathbb R^N$ be the
+continuous injection of the hypothesis, $L$ its constant and $C=L\sqrt B$.
+
+\begin{enumerate}
+\item On every ball $B_r(z)\subset U$ one has
+  $|e(u_k w)-e(u_k z)|\le C|w-z|$, uniformly in $k$.
+\item Choose a countable dense set $D\subset U$. The set $e(X)^D$ is compact and
+  first countable, so a subsequence $e\circ u_{\varphi k}$ converges at every
+  point of $D$.
+\item By step 1 and density the sequence $e(u_{\varphi k}z)$ is Cauchy for every
+  $z\in U$; since $e(X)$ is closed the limit is $e(v z)$ for some $v z\in X$.
+  (If $X$ were empty there would be no sequence $u_k$; outside $U$ the value of
+  $v$ is arbitrary.) The estimate of step 1 passes to $v$, hence the convergence
+  is locally uniform on $U$, and therefore uniform on compact subsets.
+  No connectedness of $U$ is used.
+\item For an open neighbourhood $N$ of the diagonal of $X\times X$, the function
+  $(x,y)\mapsto|ex-ey|$ is positive on the compact set $X\times X\setminus N$,
+  so it has a positive minimum there. Hence uniform convergence of $e\circ
+  u_{\varphi k}$ gives $(u_{\varphi k}z,vz)\in N$ for all $z$ in a compact set
+  and $k$ large.
+\item The elliptic part of the hypothesis now shows that $v$ is $J$-holomorphic on
+  $U$ and that the energies on compact subsets converge.
+\end{enumerate}
