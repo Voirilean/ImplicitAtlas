@@ -2004,6 +2004,7 @@ import ImplicitAtlas.Specs.Full.EL.FloerNormContinuityPieces
 import ImplicitAtlas.Specs.Full.EL.FloerOperatorDifference
 import ImplicitAtlas.Specs.Full.EL.FloerSectionModels
 import ImplicitAtlas.Specs.Full.EL.FloerThickeningDerivative
+import ImplicitAtlas.Specs.Full.EL.FloerTrivializationPieces
 import ImplicitAtlas.Specs.Full.EL.FloerWeightedMaps
 import ImplicitAtlas.Specs.Full.EL.FredholmDeterminant
 import ImplicitAtlas.Specs.Full.EL.FredholmLine
