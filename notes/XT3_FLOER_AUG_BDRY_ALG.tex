@@ -1,0 +1,35 @@
+\section*{XT3\_FLOER\_AUG\_BDRY\_ALG: boundary classes, the combinatorial part}
+
+Reference: Pardon, arXiv:1309.2370v6, (6.2.3)--(6.2.6), (7.3.3)--(7.3.5), Appendix A.7.
+
+\paragraph{Cellular model.}
+Let $S$ be the finite poset of boundary strata with $\mathrm{rank}(a)=\mathrm{codim}(a)-1$, such
+that the elements above $a$ form the Boolean lattice of rank $\mathrm{rank}(a)+1$ without its
+top, with incidence signs $\varepsilon$, $\varepsilon_{\mathrm{top}}$ anticommuting on diamonds.
+For a functor $G$ from $S$ to complexes the cellular complex has
+$C^n=\bigoplus_a G(a)^{n+\mathrm{rank}(a)}$ and
+\[
+  d(x_a)=(-1)^{\mathrm{rank}(a)}dx_a+\sum_{a\lessdot c}\varepsilon(a,c)\,G(a\to c)x_a .
+\]
+$\Psi$ sends $x_a$ to the signed sum of $x_a$ over the maximal chains starting at $a$.
+\texttt{CellPsiStatement} says that $d^2=0$ and that $\Psi$ is a quasi-isomorphism onto the
+homotopy colimit of $(a,b)\mapsto G(a)$.
+
+\paragraph{Residue.}
+For a down-closed set $P$ with frontier $B=\{a\in P:\exists v\notin P,\ a<v\}$, a flag lying in
+$P$ is kept (\texttt{resInr}), a flag $\tau v$ with exactly its last vertex $v$ outside $P$ and
+$\tau\ne\emptyset$ is sent to $(-1)^{|\tau v|-1}\tau$ (\texttt{resInl}), and all other flags are
+sent to $0$. \texttt{ResidueStatement} says this is a cochain map to
+$\mathrm{cone}(B\subseteq P)$, $d(a,b)=(-da,a+db)$. \texttt{ResidueClassStatement}: if
+$z=m+m'$ is closed, $m$ lives on $P$ and the part of $m'$ inside $P$ lives on $B$, then the
+residue of $z$ is cohomologous to $(-dm,m)$.
+
+\paragraph{Top vertex.}
+If $t$ is the top element and $y$ is a cocycle of the homotopy colimit of $a\mapsto A_{a,t}$
+over $a\ne t$, then the image of $y$ at the vertex $t$ and its image below $t$ are cohomologous
+(\texttt{TopConeStatement}).
+
+\paragraph{Witnesses.}
+\texttt{BoolStrata} is inhabited on a point and on the poset of a single corner (with opposite
+signs on the two faces), and is empty on a two element chain, since a Boolean lattice without its
+top has $2^{k+1}-1$ elements.
