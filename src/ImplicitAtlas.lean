@@ -231,6 +231,8 @@ import ImplicitAtlas.Impl.Full.EL.TangentGeometryExp.Basic
 import ImplicitAtlas.Impl.Full.EL.WeakDerivatives.Uniqueness
 import ImplicitAtlas.Impl.Full.EL.WeightedInclusion.Compatibility
 import ImplicitAtlas.Impl.Full.EQ.BorelDress.Basic
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.Enumeration.Basic
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.Enumeration.SameIndex
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.ExternalProduct.Basic
 import ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation
 import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic

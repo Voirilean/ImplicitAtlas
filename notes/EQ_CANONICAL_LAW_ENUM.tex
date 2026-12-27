@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+
+\newtheorem*{theorem}{Theorem}
+\newtheorem*{lemma}{Lemma}
+
+\title{EQ\_CANONICAL\_LAW\_ENUM: the canonical chain formula does not depend on the\\
+enumeration of the new indices\\
+\small Pardon, arXiv:1309.2370v6, \S 7.3}
+\author{Voirilean card implicit-atlas:EQ\_CANONICAL\_LAW\_ENUM}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{theorem}
+Let $\kappa$ be the data of one step with set of new atomic indices $N$, and let
+$\mathrm{en},\mathrm{en}'\colon\{1,\dots,k\}\cong N$.  Then
+$\Phi_{\kappa,\mathrm{en}}=\Phi_{\kappa,\mathrm{en}'}$ in every chain degree.
+\end{theorem}
+
+No hypothesis is added: the statement is the locked target.  Write $m_c=\dim E_c$.
+
+\section*{1. Exchange of two crossings (\texttt{SameIndex.lean})}
+
+\begin{lemma}
+Let $\tau_1,\tau_2$ be singular chains of $E_1,E_2$ of degrees $m,r$, let $a,b$ be chain
+indices, and let $\theta\colon (X\times E_1)\times E_2\to (X\times E_2)\times E_1$ be the
+exchange of factors.  Then
+\[
+  \theta_*\bigl((c\times_a\tau_1)\times_b\tau_2\bigr)
+  =(-1)^{mr}\,(c\times_b\tau_2)\times_a\tau_1 .
+\]
+\end{lemma}
+
+For $a\neq b$ this is \texttt{augmentedCross\_exchange}.  For $a=b$, two crossings at one index
+are, after reassociating the factors and up to $(-1)^{mr}$, one crossing with the shuffle product
+$\tau_1\times\tau_2$ (\texttt{cross\_cross}); graded commutativity of the shuffle product
+(\texttt{shuffleChain\_swap}) then gives the sign, and the reassociation is cancelled by its
+inverse.
+
+\section*{2. Orientation lines}
+
+For lines $l\in\mathfrak o^\vee_F$, $u_i\in\mathfrak o^\vee_{E_i}$ and the exchange
+$\omega\colon F\times E_1\times E_2\to F\times E_2\times E_1$,
+\[
+  \omega_*\bigl((l\cdot u_1)\cdot u_2\bigr)=(-1)^{m_1m_2}\,(l\cdot u_2)\cdot u_1 .
+\]
+This follows from associativity, graded commutativity and naturality of the dual product
+\texttt{prodDual} (\texttt{lineMul\_exchange}).  The degree identification
+$\dim F+m_1+m_2=\dim F+m_2+m_1$ is carried explicitly.
+
+\section*{3. Adjacent exchange and general permutations}
+
+The signs of \S\S 1 and 2 cancel, so two adjacent steps commute up to the transport along
+$\theta$ and $\omega$ (\texttt{step\_exchange}); this holds for all seed elements by linearity,
+without choosing representatives.  Iterated crossing is natural in maps of pairs and in
+linear identifications of the obstruction space (\texttt{crossAll\_natural}), so the transport
+can be moved past the remaining crossings.
+
+For $\sigma\in S_k$ let $\mathrm{Exch}(s,s\circ\sigma,\sigma)$ say that crossing in the order
+$s\circ\sigma$ equals crossing in the order $s$ followed by a transport which keeps the base
+point and permutes the new coordinates by $\sigma$.  This property is closed under composition.
+By induction on $k$, using that adjacent transpositions generate $S_k$, it holds for every
+$\sigma$: a transposition fixing the first entry reduces to the tail, and the transposition of
+the first two entries is \texttt{step\_exchange}.
+
+\section*{4. Conclusion}
+
+Take $\sigma=\mathrm{en}^{-1}\circ\mathrm{en}'$.  The transport $(\theta,\omega)$ satisfies
+$g_{\mathrm{en}'}\circ\theta=g_{\mathrm{en}}$ and
+$\Lambda_{\mathrm{en}'}\circ\omega=\Lambda_{\mathrm{en}}$, because both maps read the new
+coordinates by their name in $N$.  Functoriality of the pushforward and of the transport of
+lines then gives $\Phi_{\kappa,\mathrm{en}'}=\Phi_{\kappa,\mathrm{en}}$.  The cases $k=0,1$ and
+$m_c=0$ need no separate treatment.
+
+\end{document}
