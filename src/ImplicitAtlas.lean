@@ -1088,6 +1088,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.LocalPush.Bas
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Class
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.Naturality.Union
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Cofinal.TriangFromTube.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Cofinal.TriangFromTube.Combinatorial.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Cofinal.TriangFromTube.Glue.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Cofinal.TriangFromTube.Glue.Lipschitz.Basic

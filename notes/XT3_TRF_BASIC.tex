@@ -1,0 +1,16 @@
+\section{XT3\_TRF\_BASIC: Assembly of Smooth Manifold Triangulation to \texttt{FinitePolyhedron B}}
+
+\subsection{Target Statement}
+In \texttt{src/Targets/XT3\_TRF\_BASIC.lean}, the locked target \texttt{verify\_XT3\_TRF\_BASIC} states that every compact, nonempty, second-countable Hausdorff smooth $n$-manifold $B$ (equipped with a smooth embedding $f : B \to \mathbb{R}^N$ and a smooth closest-point tubular projection $\mathrm{proj}$ on an $\varepsilon$-thickening of $f(B)$) satisfies \texttt{FinitePolyhedron B}.
+
+\subsection{Implementation and Proof Outline}
+Implemented in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/SteenrodAndComparison/NeighborhoodShadow/Cofinal/TriangFromTube/Basic.lean}
+as \texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Cofinal.TriangFromTube.proved}.
+
+The proof composes the three completed sub-modules directly (retaining the tubular projection hypotheses unused for interface compatibility with \texttt{XT3\_COFINAL\_TRIANG\_FROM\_TUBE}):
+\begin{enumerate}
+  \item \textbf{Finite chart-simplex cover (\texttt{XT3\_TRF\_LOCAL})}: \texttt{Local.proved B n} yields a finite cover \texttt{cov : LocalSimplexCover B n} of $B$ by smooth affine chart simplices.
+  \item \textbf{Munkres fitting (\texttt{XT3\_TRF\_GLUE})}: \texttt{Glue.proved B n cov} produces a finite abstract triangulation \texttt{Nonempty (Tri B)} (following Munkres, \emph{Elementary Differential Topology}, \S 9--\S 10).
+  \item \textbf{Combinatorial equivalence (\texttt{XT3\_TRF\_COMB})}: \texttt{(Combinatorial.proved B).mpr} converts \texttt{Nonempty (Tri B)} into \texttt{FinitePolyhedron B}.
+\end{enumerate}
