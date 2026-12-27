@@ -2036,6 +2036,7 @@ import ImplicitAtlas.Specs.Full.EL.FloerLinearization
 import ImplicitAtlas.Specs.Full.EL.FloerLinearizationContinuitySplit
 import ImplicitAtlas.Specs.Full.EL.FloerNormContinuityPieces
 import ImplicitAtlas.Specs.Full.EL.FloerOperatorDifference
+import ImplicitAtlas.Specs.Full.EL.FloerPulledFormula
 import ImplicitAtlas.Specs.Full.EL.FloerSectionModels
 import ImplicitAtlas.Specs.Full.EL.FloerThickeningDerivative
 import ImplicitAtlas.Specs.Full.EL.FloerTrivializationPieces
