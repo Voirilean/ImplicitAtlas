@@ -514,6 +514,7 @@ import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic
 import ImplicitAtlas.Impl.Full.GW.TameGeometry.Basic
+import ImplicitAtlas.Impl.Full.GW.TamePath.Basic
 import ImplicitAtlas.Impl.Full.GW.TamePath.Chart
 import ImplicitAtlas.Impl.Full.GW.TamePath.ChartRep
 import ImplicitAtlas.Impl.Full.GW.TamePath.Fiber
