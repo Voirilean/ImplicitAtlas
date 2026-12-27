@@ -1,0 +1,16 @@
+\section*{XT3\_FA2\_FLOER\_THICK\_SPATIAL: 核心空间乘子 $g.Z$}
+
+对应 Pardon, arXiv:1309.2370, (C.5.7) 与 \S C.11. 实现在
+\texttt{Impl/Full/XP/Completion/FredholmAnalysis/FloerThickening/Spatial/Basic.lean}.
+
+\paragraph{命题.} 对 \texttt{Legal} 图数据 $g$ 与任意实现 $R$, 存在紧算子
+$XsW\to XtW$, 在代表元上是核心图卡上的 $s\mapsto g.Z\cdot s$, 端上为 $0$.
+
+\paragraph{有界性.} \texttt{smoothZ} 给出核心上各阶导数有界, 从而 $W^{k,2}\to W^{k-1,2}$;
+\texttt{naturalZ} 给出重叠相容; \texttt{collarZ} 使像在领口上为零, 与端上取零相容.
+闭图像条件由 $L^2$ 极限唯一性得到 (端部分量恒为零, 范数直接被目标范数控制),
+再用实现类上的闭图像定理 (\texttt{exists\_lift}).
+
+\paragraph{紧性.} 有界序列的代表元, 端部用截断函数分出常数项后满足
+\texttt{Rows.ZeroOrder.Glue} 的假设, 得到核心上 $W^{k-1,2}$ 范数 Cauchy 子列.
+像的端部分量为零, 目标范数等于核心范数, 被 $K\sum\|s_m-s_{m'}\|$ 控制.

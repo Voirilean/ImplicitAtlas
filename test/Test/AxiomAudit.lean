@@ -1090,6 +1090,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_ELL_ROWS_ZERO_GLUE"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_BRIDGE"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_MODELS"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_THICK_SPATIAL"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_ALG"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_COKER"] },
