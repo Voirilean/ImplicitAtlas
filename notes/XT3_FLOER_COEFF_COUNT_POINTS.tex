@@ -1,0 +1,38 @@
+\section*{Point count for a closed regular atlas of dimension zero (XT3\_FLOER\_COEFF\_COUNT\_POINTS)}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Lemma 5.2.6, in virtual dimension zero.
+
+Let $A$ be an atlas of virtual dimension $0$ on a compact Hausdorff $X$, with the empty chart
+everywhere regular, empty boundary, locally orientable, and with normal product laws.  Let $u$ be
+a unit, $z$ a cycle representing a class of $\check H^0_{\mathrm{vir}}(X)$ whose value at every
+point $x$ is $r(x)$, and $\tau$ an obstruction trace.  Then $\tau$ of the virtual pushforward of
+$[z]$ equals $\sum_{x\in X} r(x)$.
+
+\paragraph{The empty chart is finite and discrete.}
+The local projection given by the lifting axiom at a point of $X_\emptyset$ has $0$-dimensional
+normal and base coordinates, hence its source is that single point.  Compactness then gives
+finiteness, and $X \cong X_\emptyset^{\mathrm{reg}}$ (\texttt{Atlas.base}).
+
+\paragraph{The class comes from the vertex $\emptyset$.}
+By the orientation identification (\texttt{AbsoluteIdentification}) and the vanishing of the
+boundary complex, every class in $H^0$ of the relative virtual complex on $X$ is the image of a
+class $t$ of the twisted chains of the vertex $\emptyset$ (\texttt{vertex\_lift}), and $t$ comes
+from a slice cycle $b$ by the slice quasi-isomorphism.  The pushforward of a vertex class is the
+obstruction projection applied to $t$ (\texttt{push\_vertex}), with transition weight $1$.
+
+\paragraph{Splitting over the points.}
+The slice is $X_\emptyset^{\mathrm{reg}}\times E_A$ with $X_\emptyset^{\mathrm{reg}}$ finite and
+discrete, so for chains relative to the complement of the zero section the projection to $E_A$ is
+the sum of the parts over the points (\texttt{snd\_class}).
+
+\paragraph{The part over one point.}
+The local value at $x$ identifies the image of the slice class in the local homology at $(x,0)$
+with $r(x)$ times the product of the point class of $x$ with the fundamental class of $E_A$.
+The point class in degree zero is a left unit for the cross product (\texttt{leftUnit}: the only
+lattice path of type $(0,n)$ is vertical, with no inversions).  Hence the part over $x$ is
+$r(x)$ times the insertion of the fundamental class at $x$.
+
+\paragraph{Conclusion.}
+Summing and forgetting the point gives $\bigl(\sum_x r(x)\bigr)$ times the fundamental class of
+$E_A$, on which the obstruction trace takes the value $1$ (\texttt{trace\_value}).

@@ -708,6 +708,7 @@ import ImplicitAtlas.Impl.Full.VA.PartialPurity.Relief
 import ImplicitAtlas.Impl.Full.VA.PartialPurity.Retract
 import ImplicitAtlas.Impl.Full.VA.PartialPurity.Stalk
 import ImplicitAtlas.Impl.Full.VA.RegradedExteriorProduct
+import ImplicitAtlas.Impl.Full.VA.RegularPointCount.Basic
 import ImplicitAtlas.Impl.Full.VA.RelativePartial.Basic
 import ImplicitAtlas.Impl.Full.VA.ShuffleAlternatingFaces
 import ImplicitAtlas.Impl.Full.VA.ShuffleComparison.Coefficients
