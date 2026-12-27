@@ -1,0 +1,37 @@
+\section*{XT3\_COFINAL\_WHITNEY\_EMBED: Elementary Whitney Embedding of a Compact Smooth Manifold}
+
+\subsection*{Statement and Lean Declaration}
+In \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/SteenrodAndComparison/NeighborhoodShadow/Cofinal/WhitneyEmbed/Basic.lean}, we prove
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.Cofinal.WhitneyEmbed.proved},
+which verifies the locked target \texttt{verify\_XT3\_COFINAL\_WHITNEY\_EMBED}:
+for every compact Hausdorff second-countable smooth $n$-manifold $B$ modelled on $\mathbb{R}^n = \mathrm{VFC.Rn}\; n$, there exist $N \in \mathbb{N}$ and a smooth injective immersion $f : B \to \mathbb{R}^N$.
+
+\subsection*{Literature Alignment}
+This follows the elementary Whitney embedding theorem for compact smooth manifolds
+(J.~M.~Lee, \emph{Introduction to Smooth Manifolds}, Theorem~6.15; J.~R.~Munkres, \emph{Elementary Differential Topology}, \S8).
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Local bump-and-chart pairs (\texttt{exists\_chart\_bump}):}
+  For each $p \in B$, let $e_p = \mathrm{chartAt}\;(\mathrm{VFC.Rn}\; n)\; p$. Since $e_p(\mathrm{source}(e_p)) = \mathrm{target}(e_p)$ is open in $\mathbb{R}^n$, choose $r > 0$ with $\overline{B}(e_p(p), r) \subseteq \mathrm{target}(e_p)$ and a smooth bump function $\chi_p : \mathbb{R}^n \to \mathbb{R}$ equal to $1$ on $\overline{B}(e_p(p), r/2)$ and $0$ outside $B(e_p(p), r)$.
+  Set $U_p = \mathrm{source}(e_p) \cap e_p^{-1}(B(e_p(p), r/2))$ and define
+  \[
+    \rho_p(y) = \begin{cases} \chi_p(e_p(y)) & y \in \mathrm{source}(e_p), \\ 0 & \text{otherwise}, \end{cases}
+    \qquad
+    \psi_p(y) = \begin{cases} \chi_p(e_p(y)) \cdot e_p(y) & y \in \mathrm{source}(e_p), \\ 0 & \text{otherwise}. \end{cases}
+  \]
+  Because $K_p = e_p^{-1}(\overline{B}(e_p(p), r))$ is compact in the Hausdorff space $B$, $K_p$ is closed and contained in $\mathrm{source}(e_p)$, and both $\rho_p, \psi_p$ vanish identically on the open set $K_p^c$. Hence $\rho_p$ and $\psi_p$ are globally $C^\infty$, with $\rho_p = 1$ and $\psi_p = e_p$ on $U_p$.
+
+  \item \textbf{Finite subcover and assembly:}
+  By compactness of $B$, finitely many open sets $U_{p_1}, \dots, U_{p_m}$ cover $B$. Stacking $(\psi_{p_i}, \rho_{p_i})$ via the equivalence $\mathrm{Fin}\; m \times \mathrm{Fin}\;(n+1) \simeq \mathrm{Fin}\;(m(n+1))$ yields a smooth map $f : B \to \mathbb{R}^{m(n+1)}$.
+
+  \item \textbf{Injectivity:}
+  If $f(y_1) = f(y_2)$, pick $i$ with $y_1 \in U_{p_i}$. Then $\rho_{p_i}(y_2) = \rho_{p_i}(y_1) = 1$, forcing $y_2 \in \mathrm{source}(e_{p_i})$ and $e_{p_i}(y_2) = \psi_{p_i}(y_2) = \psi_{p_i}(y_1) = e_{p_i}(y_1)$, so $y_1 = y_2$ by chart injectivity.
+
+  \item \textbf{Immersion:}
+  For any $x \in B$, pick $i$ with $x \in U_{p_i}$ and let $\pi_i : \mathbb{R}^{m(n+1)} \to \mathbb{R}^n$ be the linear projection onto the $\psi_{p_i}$-coordinates. On the open neighborhood $U_{p_i}$ of $x$, $\pi_i \circ f = e_{p_i}$. By the chain rule for \texttt{mfderiv},
+  \[
+    D(\pi_i)_{f(x)} \circ Df_x = D(e_{p_i})_x,
+  \]
+  and $D(e_{p_i})_x$ has left inverse $D(e_{p_i}^{-1})_{e_{p_i}(x)}$, so $Df_x$ is injective.
+\end{enumerate}
