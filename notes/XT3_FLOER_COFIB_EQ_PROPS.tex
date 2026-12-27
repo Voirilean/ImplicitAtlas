@@ -1,0 +1,28 @@
+\section*{XT3\_FLOER\_COFIB\_EQ\_PROPS}
+
+Pardon, Lemmas 7.4.3--7.4.4 and Definition 7.4.5 (i)--(iii): if $(Q,\pi)$ solves the
+recursive replacement equations for an $\mathbb F$-module $W$ with cofibrant values and finite
+strata, then $Q$ is cofibrant, has the same support as $W$, and $\pi$ is a surjective
+quasi-isomorphism; moreover the boundary colimits of the replacement diagrams are cofibrant.
+
+\paragraph{Lifting property.} The colimits are not controlled objectwise, so we carry the
+following statement through an induction on the factor order: for every stratum $x$ of a flow
+triple $u$ and every degree, the latching map of $x$ has the left lifting property against
+surjections of modules, with compatibility prescribed on all strata strictly below $x$
+(\texttt{Latch}). It implies that the colimit over any lower set of strata is projective, and
+that each structure map into $Q(x)$ is degreewise split.
+
+\paragraph{Strata below the top.} Every decomposition other than the trivial one lies below a
+codimension one stratum $c$ (omit a vertex of the chain, or cut at the first breakpoint), and
+the strata below $c$ are the product of the strata of the factors of $c$
+(\texttt{Props/Combinatorics.lean}, \texttt{exists\_stratum} and \texttt{Gluable}). The diagram
+on these strata is the tensor product of the diagrams of the factors, so the latching map is
+transported (one factor) or is a pushout-product (two factors).
+
+\paragraph{The top stratum.} Here $Q(u)$ is the mapping cylinder of the diagonal map from the
+boundary colimit $K$ to $W(u)$. By induction $K$ is projective, and the cylinder inclusion of
+$K$ is split in each degree with projective complement, which gives the lifting property.
+
+\paragraph{Conclusions.} Cofibrancy of values and of boundary maps follows from the lifting
+property; surjectivity and the quasi-isomorphism follow from the cylinder projection; equality
+of supports follows from minimality of the two support closures.

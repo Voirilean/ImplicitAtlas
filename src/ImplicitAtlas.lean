@@ -297,6 +297,9 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Shift
 import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Signs
 import ImplicitAtlas.Impl.Full.FA.CoarseningOrder
 import ImplicitAtlas.Impl.Full.FA.CofibrantExists.Order
+import ImplicitAtlas.Impl.Full.FA.CofibrantExists.Props.Algebra
+import ImplicitAtlas.Impl.Full.FA.CofibrantExists.Props.Combinatorics
+import ImplicitAtlas.Impl.Full.FA.CofibrantExists.Props.Main
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Integral
 import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Replacement
 import ImplicitAtlas.Impl.Full.FA.CoherentOrientation.Basic
