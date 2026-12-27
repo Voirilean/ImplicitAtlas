@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\title{XT3\_GWGB\_CHOICE: Independence of Gromov Neighbourhoods from Representative and Auxiliary Markings}
+\author{ImplicitAtlas Formalization}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement}
+Let $(X, \omega)$ be a closed symplectic manifold modeled on a real Banach space $E$, let $D$ be a $\overline{\mathcal{M}}$-compatible family of graph metrics on $X$ whose Deligne--Mumford reordering maps $\mathrm{reorderClass}(\sigma)$ are continuous on $\overline{\mathcal{M}}_{g,n+r}$, and let $J$ be a tame almost complex structure, $\beta \in H_2(X)$, and $g, n \in \mathbb{N}$. We prove $\mathrm{ChoiceIndependent}\; D\; J\; \beta\; g\; n$: for any two representatives $a, b$ of the same equivalence class $[a] = [b]$ of $J$-holomorphic stable maps in class $\beta$, any rigidifying tuples of auxiliary markings $\sigma$ for $a$ and $\rho$ for $b$, and any $\varepsilon > 0$, there exists $\delta > 0$ such that
+\[
+  \mathrm{forgottenBall}(D, a, \sigma, \delta) \subseteq \mathrm{forgottenBall}(D, b, \rho, \varepsilon).
+\]
+
+\section{Proof Architecture}
+The Lean 4 proof in \texttt{src/ImplicitAtlas/Impl/Full/GW/GromovBasisLaws/Choice.lean} is organized into six stages:
+
+\begin{enumerate}
+  \item \textbf{Stable range of rigid marked curves} (\texttt{stableRange\_of\_rigid}):
+  Using the arithmetic genus identity
+  \[
+    \sum_K (2 g_K + s_K) = 2 V + 2g + m - 2,
+  \]
+  where $V$ is the number of irreducible components and $s_K$ is the number of special points on component $K$, we show that any rigid marked nodal curve satisfies $2g + m > 2$. The only case not ruled out directly by stability of each component is a smooth connected curve of genus $1$ with $m = 0$. In that case, Riemann--Roch combined with \texttt{sphereOfSimplePole} and \texttt{finrank\_H1\_of\_homeoToRiemannSphere} yields a nowhere-vanishing holomorphic $1$-form; inverting it produces a non-zero holomorphic vector field (\texttt{AtlasField}), whose flow via \texttt{AutomorphismFlow.flow\_of\_field} exhibits a nontrivial automorphism, contradicting rigidity.
+
+  \item \textbf{One-step stabilization} (\texttt{exists\_stabilization}):
+  Every stable $(g, k+1)$-curve in the stable range admits a one-step stabilization obtained from \texttt{lastSectionComparison} and \texttt{pointedImageSurjective}, transported along \texttt{dropMarkIso}.
+
+  \item \textbf{Product compactness and forbidding unstable components} (\texttt{exists\_eta\_forbidding\_unstable}):
+  Using compactness of $X$ and a finite open cover together with \texttt{ChoiceConstant.proved} and \texttt{rigidCentre\_injective}, we construct a uniform threshold $\eta > 0$ such that any curve within $\eta$ of the centre has no unstable constant components after forgetting the last auxiliary marking.
+
+  \item \textbf{Atomic move 1: permuting auxiliary markings} (\texttt{forgottenBall\_perm}):
+  Continuity of $\mathrm{reorderClass}$ together with \texttt{ChoiceForget.proved.2} and compactness of the graph product implies that permuting the auxiliary markings preserves the neighbourhood filter.
+
+  \item \textbf{Atomic move 2: adding or dropping a single auxiliary marking} (\texttt{forgottenBall\_add\_forward}, \texttt{forgottenBall\_add\_backward}):
+  \begin{itemize}
+    \item \emph{Forward direction}: uses \texttt{ChoiceForget.proved.1}, \texttt{singleForgetReduction}, and \texttt{exists\_eta\_forbidding\_unstable} to shrink $\delta$ so that forgetting one smooth unmarked point maps into the target $\varepsilon$-ball.
+    \item \emph{Backward direction}: proceeds by contradiction along $1/(k+1)$-balls, invoking \texttt{ChoiceAddMark.proved} and compactness of the centre graphs to lift converging sequences back to the marked space.
+  \end{itemize}
+
+  \item \textbf{Assembly} (\texttt{proved}):
+  First, an isomorphism between $a$ and $b$ (from \texttt{StableMap.classOf\_eq}) transports $\rho$ to a rigidifying tuple $\rho_b$ on $a$ via \texttt{transportRig} and \texttt{ExtraMarks.image\_eq}, reducing to the case $b = a$. Then we chain
+  \[
+    \sigma \longrightarrow \sigma \cup \rho_b \longrightarrow \rho_b \cup \sigma \longrightarrow \rho_b
+  \]
+  using \texttt{add\_list\_cofinal} (iterated atomic additions/deletions) and \texttt{forgottenBall\_of\_same\_range} (reordering/deduplication).
+\end{enumerate}
+
+\end{document}
