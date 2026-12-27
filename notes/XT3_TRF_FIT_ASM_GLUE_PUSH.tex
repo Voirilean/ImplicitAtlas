@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+
+\section*{XT3\_TRF\_FIT\_ASM\_GLUE\_PUSH: the combinatorial pushout step}
+
+\paragraph{Declaration.}
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.NeighborhoodShadow.
+Cofinal.TriangFromTube.Glue.Main.Fit.Assembly.Gluing.Push.pushout\_step}
+proves the specification
+\texttt{ImplicitAtlas.Specs.Full.XP.TrfFittingGluing.PushoutStep}:
+\[
+  \mathrm{PLPushout}\;\Longrightarrow\;
+  \forall B,n,V,F,g,\;
+  \mathrm{GlueInput}\,B\,n\,V\,F\,g \;\Longrightarrow\;
+  \exists W\ (\mathrm{Fintype}\,W),\;
+  \mathrm{Nonempty}\,(\mathrm{PushoutData}\,W\,F\,F_1\,p\,r).
+\]
+Here $\mathrm{simplexComplex}\,U := \mathcal{P}(\operatorname{univ})$ is the full simplicial
+complex on a finite vertex type $U$, $\mathrm{face}\,A$ is the closed geometric face spanned
+by $A$ in barycentric coordinates, $\mathrm{real}\,F := \bigcup_{A\in F}\mathrm{face}\,A$, and
+$\mathrm{lin}\,p\,t := \sum_v t(v)\,p(v)$.
+
+\paragraph{Literature alignment.}
+This is the combinatorial (piecewise linear) gluing step in the triangulation programme of
+Whitehead, \emph{On $C^1$-complexes} (1940), and Munkres, \emph{Elementary Differential
+Topology}, \S 9--\S 10 (in particular the simplicial approximation and
+triangulation-of-a-gluing statements), together with Rourke--Sanderson,
+\emph{Introduction to PL Topology}, Ch.~2 (PL complexes and pushouts along a subpolyhedron).
+The statement itself is exactly the interface of the assembly split; no extra hypothesis is
+added or removed.
+
+\paragraph{Proof outline.}
+\begin{enumerate}
+\item \emph{The full simplex is a complex.}
+  $\mathrm{simplexComplex}\,U = \operatorname{univ}.\mathrm{powerset}$ is closed under
+  subsets: if $B \subseteq A$ and $A \subseteq \operatorname{univ}$, then
+  $B \subseteq \operatorname{univ}$ (\texttt{isComplex\_simplexComplex}).
+\item \emph{Realization of the full simplex.}
+  $\mathrm{real}\,(\mathrm{simplexComplex}\,U) = \mathrm{stdSimplex}\,\mathbb{R}^U$.
+  One inclusion is immediate from the definition of $\mathrm{face}$; conversely any
+  $w \in \mathrm{stdSimplex}\,\mathbb{R}^U$ lies in $\mathrm{face}\,\operatorname{univ}$
+  (\texttt{real\_simplexComplex}).
+\item \emph{Barycentric injectivity.}
+  If $r : U \to E$ is affinely independent and $w_1, w_2 \in \mathrm{stdSimplex}\,\mathbb{R}^U$
+  satisfy $\mathrm{lin}\,r\,w_1 = \mathrm{lin}\,r\,w_2$, then
+  $\sum_i (w_1(i) - w_2(i)) = 0$ and $\sum_i (w_1(i)-w_2(i))\cdot r(i) = 0$; the
+  characterization \texttt{affineIndependent\_iff} forces $w_1 = w_2$.  Hence
+  $\mathrm{lin}\,r$ is injective on $\mathrm{stdSimplex}\,\mathbb{R}^U$, in particular on
+  the realization of $\mathrm{simplexComplex}\,U$
+  (\texttt{injOn\_lin\_of\_affineIndependent}).
+\item \emph{Injectivity on $F_1$.}
+  On $\mathrm{real}\,F_1$ the chart relation $e(g(x)) = \mathrm{lin}\,p\,x$ holds
+  (\texttt{GlueInput.F₁\_affine}).  If $\mathrm{lin}\,p\,x = \mathrm{lin}\,p\,y$ with
+  $x,y \in \mathrm{real}\,F_1$, then $e(g(x)) = e(g(y))$ with both points in $e.\mathrm{source}$,
+  so $g(x) = g(y)$ by \texttt{PartialHomeomorph.injOn}; since $F_1 \subseteq F$ gives
+  $\mathrm{real}\,F_1 \subseteq \mathrm{real}\,F$ and $g$ is injective on $\mathrm{real}\,F$
+  (\texttt{Good.injOn}), we conclude $x = y$.
+\item \emph{Pushout assembly.}
+  Apply the hypothesis \texttt{PLPushout} to the universe vertices
+  $U := \mathrm{Fin}(n+1)$ with $H := \mathrm{simplexComplex}\,(\mathrm{Fin}(n+1))$ and
+  $r := \texttt{hi.r}$; the three structural hypotheses are
+  \texttt{hi.good.complex}, \texttt{hi.F₁\_complex}, \texttt{hi.F₁\_sub}, and the two
+  injectivity hypotheses were verified in steps 3--4.  The resulting
+  $(W, \mathrm{Fintype}\,W, G_a, G_b, a, b)$ together with the derived complex, bijectivity,
+  face and gluing conditions is literally the required \texttt{PushoutData}.
+\end{enumerate}
+
+No new axioms, no \texttt{sorry}, and no alteration of the locked statement are used; the
+proof relies only on the affine-independence API of Mathlib and the chart relation recorded
+in \texttt{GlueInput}.
+
+\end{document}
