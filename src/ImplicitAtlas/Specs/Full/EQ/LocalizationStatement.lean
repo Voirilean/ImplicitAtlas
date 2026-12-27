@@ -4,6 +4,8 @@ import ImplicitAtlas.Specs.Full.EQ.BorelDress
 import ImplicitAtlas.Impl.Full.FA.NovikovNerve.Convolution
 import ImplicitAtlas.Specs.Full.EQ.SimplexComparison
 import ImplicitAtlas.Specs.Full.FA.ResolutionPinning
+import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Cycle
+import ImplicitAtlas.Impl.Full.FA.AugmentedFlow.Reindex
 
 /-! Pardon, arXiv:1309.2370v6, §8: closure of the circle-equivariant statements.
 The five group statements are propositions, not assumptions of the construction. -/
@@ -397,6 +399,410 @@ def mfEmbed {R : Type} [CommRing R] {S : Type} [PartialOrder S] [Fintype S] [Dec
     ((((HA.totalDiagram diag).XIsoOfEq hm).hom.hom).comp
       (((J ≫ e.inv ≫ HA.vertexIncl diag s).f n).hom))
 
+open ImplicitAtlas.Full.HA ImplicitAtlas.Full.VA ImplicitAtlas.Full.EQ.MFChainOps
+
+/-! ### Raw pinning formulas for §7.3 -/
+
+section RawPin
+variable {I I' : Type} {Y : MFSet I} {Y' : MFSet I'}
+  {A A' : Type} [LinearOrder A] [LinearOrder A'] {R : Type} [CommRing R]
+  {X V : Type} [TopologicalSpace X] [TopologicalSpace V]
+  {T : Set X} {U : Set V}
+
+/-- `IsRawInduced d M N raw Φ`: on the `i`-th graded piece the map `raw` of the chain models
+is the canonical raw operation `Φ` on the `R`-linearized augmented chains, read through the
+representations `M.rep` and `N.rep`. -/
+def MFPairModel.IsRawInduced (d : ℕ) (M : MFPairModel Y A T R) (N : MFPairModel Y' A' U R)
+    (raw : ∀ n, (↥(M.C.X n) →ₗ[R] ↥(N.C.X (n + d))))
+    (Φ : ∀ n, (R ⊗[ℤ] augmentedChain Y A X n) → (R ⊗[ℤ] augmentedChain Y' A' V (n + d))) : Prop :=
+  ∀ (n : ℕ) (r : R) (x : augmentedChain Y A X n),
+    N.rep (n + d) ((raw n) ((M.rep n).symm
+      (r ⊗ₜ[ℤ] (Submodule.mkQ (mfPairSupported Y A T n)) x))) =
+      TensorProduct.map LinearMap.id (Submodule.mkQ (mfPairSupported Y' A' U (n + d)))
+        (Φ n (r ⊗ₜ[ℤ] x))
+
+/-- A canonical §7.3 step between two `MFPairModel`s: a finite list of crossings with fixed
+fundamental cycles at the new obstruction indices, an identification of the chain index sets,
+an MF-set morphism and a continuous map of deformation spaces, together with the induced raw
+linear map on the `R`-linearized augmented chain model. -/
+structure MFRawStep (M : MFPairModel Y A T R) (N : MFPairModel Y' A' U R) where
+  /-- the crossings `×[E_α]` at the newly added indices -/
+  steps : List (CycleStep R A)
+  /-- the identification of the chain index sets (identity for internal transitions) -/
+  idxEmbed : A ↪ A'
+  /-- the MF-set morphism (8.7.14)/(8.7.15) -/
+  phi : Y.toFaceIndex.Hom Y'.toFaceIndex
+  phi_valid : phi.Valid
+  /-- the continuous map of deformation spaces, the composite of (6.2.5) and (4.2.14) -/
+  spaceMap : C(crossSpace steps X, V)
+  /-- the raw linear map on the chain models -/
+  raw : ∀ n, (↥(M.C.X n) →ₗ[R] ↥(N.C.X (n + stepDegree steps)))
+  /-- the pinning equation: on every graded piece the map is `augmentedPush ∘ relabel ∘
+  ×[E_α]` applied to the raw chains -/
+  pinned : MFPairModel.IsRawInduced (stepDegree steps) M N raw
+    (fun n z => rawStep steps idxEmbed phi spaceMap n z)
+
+end RawPin
+
+/-! ### Fixed-chain step formulas -/
+
+section FixedStep
+variable {I I' : Type} {Y : MFSet I} {Y' : MFSet I'}
+  {A A' : Type} [LinearOrder A] [LinearOrder A'] {R : Type} [CommRing R]
+  {X V : Type} [TopologicalSpace X] [TopologicalSpace V] {T : Set X} {U : Set V}
+  {ι κ : Type} [DecidableEq ι] [Fintype ι] [DecidableEq κ] [Fintype κ]
+
+/-- `FixedStepFormula δ ...` pins a map between the regraded fixed-chain complexes of two
+`MFPairModel`s to the canonical raw step of §7.3. `col`, `col'` are the regrading constants
+`d + dimE` of the two terms. -/
+structure FixedStepFormula (δ : ℤ)
+    (L : GA.Labels.{0,0} ι) (L' : GA.Labels.{0,0} κ)
+    (M : MFPairModel Y A T R) (N : MFPairModel Y' A' U R)
+    (act : GA.Gamma L Finset.univ → (M.C ⟶ M.C))
+    (act' : GA.Gamma L' Finset.univ → (N.C ⟶ N.C))
+    (col col' : ℤ) where
+  raw : MFRawStep M N
+  comp : (HA.regradeFunctor R col).obj (VA.fixedChains R L Finset.univ M.C act) ⟶
+    FA.AugmentedFlow.shiftCx (-δ)
+      ((HA.regradeFunctor R col').obj (VA.fixedChains R L' Finset.univ N.C act'))
+  lineMap : Module.Dual R ↥(GA.ObsLine L Finset.univ R) →ₗ[R]
+    Module.Dual R ↥(GA.ObsLine L' Finset.univ R)
+end FixedStep
+
+/-! ### Diagram-level canonical steps -/
+
+section AtlasStep
+variable {X X' : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
+  [TopologicalSpace X'] [CompactSpace X'] [T2Space X']
+  {ι κ : Type} [DecidableEq ι] [Fintype ι] [DecidableEq κ] [Fintype κ]
+  {d d' : ℤ} {A : GA.Atlas X ι d} {A' : GA.Atlas X' κ d'}
+  {I I' : Type} {Y : MFSet I} {Y' : MFSet I'} {Jdx Jdx' : Type}
+  [LinearOrder Jdx] [LinearOrder Jdx'] {R : Type} [CommRing R]
+  (units : GA.UnitsAt A.lab R) (units' : GA.UnitsAt A'.lab R)
+  (src : MFAtlasAssembly A Y Jdx R units) (tgt : MFAtlasAssembly A' Y' Jdx' R units')
+
+/-- A canonical contribution of one `MFAtlasAssembly` diagram into another along an injection
+`j` of the atlas index sets, with term shifts `δ`: both the relative and the boundary diagrams
+are pinned componentwise, and their naturality is kept as data. -/
+structure MFAtlasStep (j : ι → κ) (hj : Function.Injective j) (δ : ℤ) where
+  hmono : StrictMono (fun U : Finset ι => U.map (⟨j, hj⟩ : ι ↪ κ))
+  termRel : ∀ (U V : Finset ι) (h : U ≤ V),
+    FixedStepFormula δ A.lab A'.lab (src.term U V).rel
+      (tgt.term (U.map (⟨j, hj⟩ : ι ↪ κ)) (V.map (⟨j, hj⟩ : ι ↪ κ))).rel
+      (src.term U V).act (tgt.term _ _).act
+      (d + (GA.dimE A.lab Finset.univ : ℤ)) (d' + (GA.dimE A'.lab Finset.univ : ℤ))
+  objRel : ∀ (U V : Finset ι) (h : U ≤ V),
+    src.relDiag.obj U V h ⟶ FA.AugmentedFlow.shiftCx (-δ)
+      (tgt.relDiag.obj (U.map (⟨j, hj⟩ : ι ↪ κ)) (V.map (⟨j, hj⟩ : ι ↪ κ))
+        (Finset.map_subset_map.mpr h))
+  objRel_eq : ∀ (U V : Finset ι) (h : U ≤ V),
+    objRel U V h = (src.relIso U V h).hom ≫ (termRel U V h).comp ≫
+      FA.AugmentedFlow.shiftMap (tgt.relIso (U.map (⟨j, hj⟩ : ι ↪ κ)) (V.map (⟨j, hj⟩ : ι ↪ κ)) (Finset.map_subset_map.mpr h)).inv (-δ)
+  naturalityRel : ∀ {a b c e : Finset ι} (h : a ≤ b) (i : c ≤ e) (l : a ≤ c) (r : e ≤ b),
+    src.relDiag.map h i l r ≫ objRel c e i =
+      objRel a b h ≫ FA.AugmentedFlow.shiftMap
+        (tgt.relDiag.map (Finset.map_subset_map.mpr h) (Finset.map_subset_map.mpr i)
+          (Finset.map_subset_map.mpr l) (Finset.map_subset_map.mpr r)) (-δ)
+  termBd : ∀ (U V : Finset ι) (h : U ≤ V),
+    FixedStepFormula δ A.lab A'.lab (src.term U V).bd
+      (tgt.term (U.map (⟨j, hj⟩ : ι ↪ κ)) (V.map (⟨j, hj⟩ : ι ↪ κ))).bd
+      (src.term U V).bdAct (tgt.term _ _).bdAct
+      (d + (GA.dimE A.lab Finset.univ : ℤ)) (d' + (GA.dimE A'.lab Finset.univ : ℤ))
+  objBd : ∀ (U V : Finset ι) (h : U ≤ V),
+    src.bdDiag.obj U V h ⟶ FA.AugmentedFlow.shiftCx (-δ)
+      (tgt.bdDiag.obj (U.map (⟨j, hj⟩ : ι ↪ κ)) (V.map (⟨j, hj⟩ : ι ↪ κ))
+        (Finset.map_subset_map.mpr h))
+  objBd_eq : ∀ (U V : Finset ι) (h : U ≤ V),
+    objBd U V h = (src.bdIso U V h).hom ≫ (termBd U V h).comp ≫
+      FA.AugmentedFlow.shiftMap (tgt.bdIso (U.map (⟨j, hj⟩ : ι ↪ κ)) (V.map (⟨j, hj⟩ : ι ↪ κ)) (Finset.map_subset_map.mpr h)).inv (-δ)
+  naturalityBd : ∀ {a b c e : Finset ι} (h : a ≤ b) (i : c ≤ e) (l : a ≤ c) (r : e ≤ b),
+    src.bdDiag.map h i l r ≫ objBd c e i =
+      objBd a b h ≫ FA.AugmentedFlow.shiftMap
+        (tgt.bdDiag.map (Finset.map_subset_map.mpr h) (Finset.map_subset_map.mpr i)
+          (Finset.map_subset_map.mpr l) (Finset.map_subset_map.mpr r)) (-δ)
+
+namespace MFAtlasStep
+
+variable {units units' src tgt}
+
+/-- The diagram map on the relative diagrams underlying a `MFAtlasStep`. -/
+def homRel (j : ι → κ) (hj : Function.Injective j) (δ : ℤ)
+    (s : MFAtlasStep (units := units) (units' := units') src tgt j hj δ) :
+    HA.DiagramHom src.relDiag
+      (FA.AugmentedFlow.comapDiagram (fun U : Finset ι => U.map (⟨j, hj⟩ : ι ↪ κ)) s.hmono
+        (FA.AugmentedFlow.shiftDiagram (-δ) tgt.relDiag)) where
+  app U V h := s.objRel U V h
+  naturality h i l r := s.naturalityRel h i l r
+
+/-- The total map on the relative homotopy colimits induced by a `MFAtlasStep`:
+`totalDiagram src.relDiag ⟶ shiftCx (-δ) (totalDiagram tgt.relDiag)`. -/
+def totalRel (j : ι → κ) (hj : Function.Injective j) (δ : ℤ)
+    (s : MFAtlasStep (units := units) (units' := units') src tgt j hj δ) :
+    src.virtualRel ⟶ FA.AugmentedFlow.shiftCx (-δ) tgt.virtualRel :=
+  HA.totalMap (s.homRel j hj δ) ≫
+    FA.AugmentedFlow.reindexTotal (fun U : Finset ι => U.map (⟨j, hj⟩ : ι ↪ κ)) s.hmono
+      (FA.AugmentedFlow.shiftDiagram (-δ) tgt.relDiag) ≫
+    FA.AugmentedFlow.totalShift (-δ) tgt.relDiag
+
+/-- The diagram map on the boundary diagrams underlying a `MFAtlasStep`. -/
+def homBd (j : ι → κ) (hj : Function.Injective j) (δ : ℤ)
+    (s : MFAtlasStep (units := units) (units' := units') src tgt j hj δ) :
+    HA.DiagramHom src.bdDiag
+      (FA.AugmentedFlow.comapDiagram (fun U : Finset ι => U.map (⟨j, hj⟩ : ι ↪ κ)) s.hmono
+        (FA.AugmentedFlow.shiftDiagram (-δ) tgt.bdDiag)) where
+  app U V h := s.objBd U V h
+  naturality h i l r := s.naturalityBd h i l r
+
+/-- The total map on the boundary homotopy colimits induced by a `MFAtlasStep`. -/
+def totalBd (j : ι → κ) (hj : Function.Injective j) (δ : ℤ)
+    (s : MFAtlasStep (units := units) (units' := units') src tgt j hj δ) :
+    src.virtualBd ⟶ FA.AugmentedFlow.shiftCx (-δ) tgt.virtualBd :=
+  HA.totalMap (s.homBd j hj δ) ≫
+    FA.AugmentedFlow.reindexTotal (fun U : Finset ι => U.map (⟨j, hj⟩ : ι ↪ κ)) s.hmono
+      (FA.AugmentedFlow.shiftDiagram (-δ) tgt.bdDiag) ≫
+    FA.AugmentedFlow.totalShift (-δ) tgt.bdDiag
+
+end MFAtlasStep
+
+/-- Morphism from a doubly shifted complex to the shift by the sum. -/
+def shiftCxAddHom {R : Type} [CommRing R] (a b : ℤ) (C : HA.ComplexOf R) :
+    FA.AugmentedFlow.shiftCx a (FA.AugmentedFlow.shiftCx b C) ⟶
+      FA.AugmentedFlow.shiftCx (a + b) C where
+  f q := ModuleCat.ofHom (HA.castX C (by omega : q - a - b = q - (a + b)))
+  comm' i j hij := by
+    rw [ComplexShape.up_Rel] at hij
+    subst hij
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    exact HA.castX_d C (by omega : i - a - b = i - (a + b))
+      (by omega : i + 1 - a - b = i + 1 - (a + b)) x
+
+lemma eqToHom_hom_comp {R : Type} [CommRing R] {M N P : ModuleCat R} (h : M = N) (k : N = P)
+    (x : M) : (eqToHom k).hom ((eqToHom h).hom x) = (eqToHom (h.trans k)).hom x := by
+  subst h
+  rfl
+def shiftCxZeroIso {R : Type} [CommRing R] (C : HA.ComplexOf R) :
+    FA.AugmentedFlow.shiftCx 0 C ≅ C where
+  hom :=
+    { f q := ModuleCat.ofHom (HA.castX C (by omega : q - 0 = q))
+      comm' i j hij := by
+        rw [ComplexShape.up_Rel] at hij
+        subst hij
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro x
+        exact HA.castX_d C (by omega : i - 0 = i) (by omega : i + 1 - 0 = i + 1) x }
+  inv :=
+    { f q := ModuleCat.ofHom (HA.castX C (by omega : q = q - 0))
+      comm' i j hij := by
+        rw [ComplexShape.up_Rel] at hij
+        subst hij
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro x
+        exact HA.castX_d C (by omega : i = i - 0) (by omega : i + 1 = i + 1 - 0) x }
+  hom_inv_id := by
+    apply HomologicalComplex.Hom.ext
+    funext q
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change C.X (q - 0) at x
+    show (eqToHom (congrArg C.X (by omega : q = q - 0))).hom
+      ((eqToHom (congrArg C.X (by omega : q - 0 = q))).hom x) = x
+    rw [eqToHom_hom_comp]
+    simp [HA.castX]
+  inv_hom_id := by
+    apply HomologicalComplex.Hom.ext
+    funext q
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change C.X q at x
+    show (eqToHom (congrArg C.X (by omega : q - 0 = q))).hom
+      ((eqToHom (congrArg C.X (by omega : q = q - 0))).hom x) = x
+    rw [eqToHom_hom_comp]
+    simp [HA.castX]
+
+/-- The total map at cochain shifts `a`, `b`: a `MFAtlasStep` of shift `δ` gives a map
+`shiftCx a src.virtualRel ⟶ shiftCx b tgt.virtualRel` when `a - δ = b`. -/
+def totalAt (j : ι → κ) (hj : Function.Injective j) (δ : ℤ)
+    (s : MFAtlasStep (units := units) (units' := units') src tgt j hj δ)
+    (a b : ℤ) (hab : a + -δ = b) :
+    FA.AugmentedFlow.shiftCx a src.virtualRel ⟶
+      FA.AugmentedFlow.shiftCx b tgt.virtualRel :=
+  FA.AugmentedFlow.shiftMap (s.totalRel j hj δ) a ≫
+    shiftCxAddHom a (-δ) tgt.virtualRel ≫
+      eqToHom (congrArg (fun k => FA.AugmentedFlow.shiftCx k tgt.virtualRel) hab)
+
+/-- Boundary version: a diagram map from the relative diagram of `src` to the boundary
+diagram of `tgt` (the pushforward into the boundary of (7.3.4)). -/
+structure MFAtlasBdStep (j : ι → κ) (hj : Function.Injective j) (δ : ℤ) where
+  hmono : StrictMono (fun U : Finset ι => U.map (⟨j, hj⟩ : ι ↪ κ))
+  term : ∀ (U V : Finset ι) (h : U ≤ V),
+    FixedStepFormula δ A.lab A'.lab (src.term U V).rel
+      (tgt.term (U.map (⟨j, hj⟩ : ι ↪ κ)) (V.map (⟨j, hj⟩ : ι ↪ κ))).bd
+      (src.term U V).act (tgt.term _ _).bdAct
+      (d + (GA.dimE A.lab Finset.univ : ℤ)) (d' + (GA.dimE A'.lab Finset.univ : ℤ))
+  obj : ∀ (U V : Finset ι) (h : U ≤ V),
+    src.relDiag.obj U V h ⟶ FA.AugmentedFlow.shiftCx (-δ)
+      (tgt.bdDiag.obj (U.map (⟨j, hj⟩ : ι ↪ κ)) (V.map (⟨j, hj⟩ : ι ↪ κ))
+        (Finset.map_subset_map.mpr h))
+  obj_eq : ∀ (U V : Finset ι) (h : U ≤ V),
+    obj U V h = (src.relIso U V h).hom ≫ (term U V h).comp ≫
+      FA.AugmentedFlow.shiftMap (tgt.bdIso (U.map (⟨j, hj⟩ : ι ↪ κ))
+        (V.map (⟨j, hj⟩ : ι ↪ κ)) (Finset.map_subset_map.mpr h)).inv (-δ)
+  naturality : ∀ {a b c e : Finset ι} (h : a ≤ b) (i : c ≤ e) (l : a ≤ c) (r : e ≤ b),
+    src.relDiag.map h i l r ≫ obj c e i =
+      obj a b h ≫ FA.AugmentedFlow.shiftMap
+        (tgt.bdDiag.map (Finset.map_subset_map.mpr h) (Finset.map_subset_map.mpr i)
+          (Finset.map_subset_map.mpr l) (Finset.map_subset_map.mpr r)) (-δ)
+
+namespace MFAtlasBdStep
+
+variable {units units' src tgt}
+
+def hom (j : ι → κ) (hj : Function.Injective j) (δ : ℤ)
+    (s : MFAtlasBdStep (units := units) (units' := units') src tgt j hj δ) :
+    HA.DiagramHom src.relDiag
+      (FA.AugmentedFlow.comapDiagram (fun U : Finset ι => U.map (⟨j, hj⟩ : ι ↪ κ)) s.hmono
+        (FA.AugmentedFlow.shiftDiagram (-δ) tgt.bdDiag)) where
+  app U V h := s.obj U V h
+  naturality h i l r := s.naturality h i l r
+
+/-- Total map `src.virtualRel ⟶ shiftCx (-δ) tgt.virtualBd`. -/
+def total (j : ι → κ) (hj : Function.Injective j) (δ : ℤ)
+    (s : MFAtlasBdStep (units := units) (units' := units') src tgt j hj δ) :
+    src.virtualRel ⟶ FA.AugmentedFlow.shiftCx (-δ) tgt.virtualBd :=
+  HA.totalMap (s.hom j hj δ) ≫
+    FA.AugmentedFlow.reindexTotal (fun U : Finset ι => U.map (⟨j, hj⟩ : ι ↪ κ)) s.hmono
+      (FA.AugmentedFlow.shiftDiagram (-δ) tgt.bdDiag) ≫
+    FA.AugmentedFlow.totalShift (-δ) tgt.bdDiag
+
+/-- The total map of a boundary step at cochain shifts `a`, `b`. -/
+def totalAt (j : ι → κ) (hj : Function.Injective j) (δ : ℤ)
+    (s : MFAtlasBdStep (units := units) (units' := units') src tgt j hj δ)
+    (a b : ℤ) (hab : a + -δ = b) :
+    FA.AugmentedFlow.shiftCx a src.virtualRel ⟶
+      FA.AugmentedFlow.shiftCx b tgt.virtualBd :=
+  FA.AugmentedFlow.shiftMap (s.total j hj δ) a ≫
+    shiftCxAddHom a (-δ) tgt.virtualBd ≫
+      eqToHom (congrArg (fun k => FA.AugmentedFlow.shiftCx k tgt.virtualBd) hab)
+
+end MFAtlasBdStep
+
+/-- The canonical face map on total complexes `relDiag X → bdDiag T` from a diagram hom. -/
+def diagramFaceMap {S T : Type} [PartialOrder S] [Fintype S] [DecidableEq S]
+    [PartialOrder T] [Fintype T] [DecidableEq T] {R : Type} [CommRing R]
+    (F : HA.Diagram R S) (G : HA.Diagram R T)
+    (f : S → T) (hf : StrictMono f)
+    (h : HA.DiagramHom F (FA.AugmentedFlow.comapDiagram f hf
+      (FA.AugmentedFlow.shiftDiagram (-1) G))) :
+    HA.totalDiagram F ⟶ FA.AugmentedFlow.shiftCx (-1) (HA.totalDiagram G) :=
+  HA.totalMap h ≫ FA.AugmentedFlow.reindexTotal f hf
+      (FA.AugmentedFlow.shiftDiagram (-1) G) ≫
+    FA.AugmentedFlow.totalShift (-1) G
+
+/-- The canonical face pushforward `(7.3.7)`: through the boundary of `T` and then into the
+relative complex. -/
+def diagramFacePush {S T : Type} [PartialOrder S] [Fintype S] [DecidableEq S]
+    [PartialOrder T] [Fintype T] [DecidableEq T] {R : Type} [CommRing R]
+    (F : HA.Diagram R S) (Gbd Grel : HA.Diagram R T)
+    (f : S → T) (hf : StrictMono f)
+    (h : HA.DiagramHom F (FA.AugmentedFlow.comapDiagram f hf
+      (FA.AugmentedFlow.shiftDiagram (-1) Gbd)))
+    (bdArrow : HA.DiagramHom Gbd Grel) :
+    HA.totalDiagram F ⟶ FA.AugmentedFlow.shiftCx (-1) (HA.totalDiagram Grel) :=
+  diagramFaceMap F Gbd f hf h ≫ FA.AugmentedFlow.shiftMap (HA.totalMap bdArrow) (-1)
+
+/-- The canonical product map `(7.3.6)` through the boundary of `T`. -/
+def diagramProdMap {S₁ S₂ T : Type} [PartialOrder S₁] [Fintype S₁] [DecidableEq S₁]
+    [PartialOrder S₂] [Fintype S₂] [DecidableEq S₂]
+    [PartialOrder T] [Fintype T] [DecidableEq T] {R : Type} [CommRing R]
+    (FX : HA.Diagram R S₁) (FY : HA.Diagram R S₂) (Gbd : HA.Diagram R T)
+    (f : S₁ × S₂ → T) (hf : StrictMono f)
+    (h : HA.DiagramHom ((FX).tensor (FY)) (FA.AugmentedFlow.comapDiagram f hf
+      (FA.AugmentedFlow.shiftDiagram (-1) Gbd)))
+    (hez : HA.EZCommutes FX FY) :
+    HA.tensorCx (HA.totalDiagram FX) (HA.totalDiagram FY) ⟶
+      FA.AugmentedFlow.shiftCx (-1) (HA.totalDiagram Gbd) :=
+  HA.ezArrow hez ≫ HA.totalMap h ≫ FA.AugmentedFlow.reindexTotal f hf
+      (FA.AugmentedFlow.shiftDiagram (-1) Gbd) ≫
+    FA.AugmentedFlow.totalShift (-1) Gbd
+
+/-- The canonical product pushforward `(7.3.6)` into the relative complex. -/
+def diagramProdPush {S₁ S₂ T : Type} [PartialOrder S₁] [Fintype S₁] [DecidableEq S₁]
+    [PartialOrder S₂] [Fintype S₂] [DecidableEq S₂]
+    [PartialOrder T] [Fintype T] [DecidableEq T] {R : Type} [CommRing R]
+    (FX : HA.Diagram R S₁) (FY : HA.Diagram R S₂) (Gbd Grel : HA.Diagram R T)
+    (f : S₁ × S₂ → T) (hf : StrictMono f)
+    (h : HA.DiagramHom ((FX).tensor (FY)) (FA.AugmentedFlow.comapDiagram f hf
+      (FA.AugmentedFlow.shiftDiagram (-1) Gbd)))
+    (hez : HA.EZCommutes FX FY) (bdArrow : HA.DiagramHom Gbd Grel) :
+    HA.tensorCx (HA.totalDiagram FX) (HA.totalDiagram FY) ⟶
+      FA.AugmentedFlow.shiftCx (-1) (HA.totalDiagram Grel) :=
+  diagramProdMap FX FY Gbd f hf h hez ≫
+    FA.AugmentedFlow.shiftMap (HA.totalMap bdArrow) (-1)
+
+/-- The canonical obstruction face map `(7.3.7)`. -/
+def diagramObsFace {S T : Type} [PartialOrder S] [Fintype S] [DecidableEq S]
+    [PartialOrder T] [Fintype T] [DecidableEq T] {R : Type} [CommRing R]
+    (F : HA.Diagram R S) (G : HA.Diagram R T) (f : S → T) (hf : StrictMono f)
+    (h : HA.DiagramHom F (FA.AugmentedFlow.comapDiagram f hf G)) :
+    HA.totalDiagram F ⟶ HA.totalDiagram G :=
+  HA.totalMap h ≫ FA.AugmentedFlow.reindexTotal f hf G
+
+/-- The canonical obstruction product map `(7.3.8)`. -/
+def diagramObsProd {S₁ S₂ T : Type} [PartialOrder S₁] [Fintype S₁] [DecidableEq S₁]
+    [PartialOrder S₂] [Fintype S₂] [DecidableEq S₂]
+    [PartialOrder T] [Fintype T] [DecidableEq T] {R : Type} [CommRing R]
+    (FX : HA.Diagram R S₁) (FY : HA.Diagram R S₂) (G : HA.Diagram R T)
+    (f : S₁ × S₂ → T) (hf : StrictMono f)
+    (h : HA.DiagramHom ((FX).tensor (FY)) (FA.AugmentedFlow.comapDiagram f hf G))
+    (hez : HA.EZCommutes FX FY) :
+    HA.tensorCx (HA.totalDiagram FX) (HA.totalDiagram FY) ⟶ HA.totalDiagram G :=
+  HA.ezArrow hez ≫ HA.totalMap h ≫ FA.AugmentedFlow.reindexTotal f hf G
+
+end AtlasStep
+
+/-! ### Elementary lemmas used in the pinning fields -/
+
+section PinningLemmas
+open ImplicitAtlas.Full.FA
+
+/-- `restrIdx` is injective: it only restricts the `OccursAbove` proof of a corner slot. -/
+theorem restrIdx_injective {Z : FA.SemiBase.{0}} {P : FA.Generators.{0,0} Z}
+    {D : FA.FlowCategoryDiagram Z P} (Abar : FA.FlowTriple P → Type)
+    {t : FA.FlowTriple P} {s s' : D.X.Strata t} (h : s ≤ s') :
+    Function.Injective (FA.restrIdx (D := D) (Abar := Abar) (t := t) (s := s) (s' := s') h) := by
+  intro a b hab
+  rcases a with ⟨⟨x, hx⟩, ax⟩
+  rcases b with ⟨⟨y, hy⟩, ay⟩
+  simp only [FA.restrIdx] at hab
+  injection hab with h1 h2
+  injection h1 with hxy
+  subst hxy
+  refine Sigma.ext rfl ?_
+  simpa using h2
+
+/-- If a pair `(s',u')` above `(s,u)` is not a top pair, then `(s,u)` is not a top pair. -/
+theorem not_topPair_of_not_topPair {Z : FA.SemiBase.{0}} {P : FA.Generators.{0,0} Z}
+    {W : FA.FModule TopCat.{0} P} {t : FA.FlowTriple P}
+    {s u s' u' : FA.FModule.Strata W t} (h : s ≤ u) (i : s' ≤ u')
+    (l : s ≤ s') (r : u' ≤ u)
+    (hnt : ¬ (s'.codim = 0 ∧ u'.codim = 0)) :
+    ¬ (s.codim = 0 ∧ u.codim = 0) := by
+  rintro ⟨hs, hu⟩
+  apply hnt
+  have h1 : s'.codim ≤ s.codim := FA.FModule.Strata.codim_antitone l
+  have h2 : u'.codim ≤ s'.codim := FA.FModule.Strata.codim_antitone i
+  exact ⟨by omega, by omega⟩
+
+end PinningLemmas
+
+
+
 section NewResolution
 variable {Z : FA.SemiBase.{0}} {P : FA.Generators.{0,0} Z} {H : Type} [Group H]
 variable (E : FA.EquivariantFlowCategoryDiagram Z P H)
@@ -440,6 +846,31 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
     FA.IsRestriction (subAtlas.atlas t s).atlas.toPre (pullbackAtlas.atlas t s).atlas.toPre
       (fun a => ⟨a.1, (subIndex a.1.1.triple a.2).val⟩)
       (fun x y => x = y) (subChart t s)
+  -- (7.3.3)--(7.3.9): the fixed closed-chain data, one label and one fundamental cycle `[E_α]`
+  -- per index `α` of the implicit atlas.
+  /-- The covering group, obstruction space and representation attached to every index. -/
+  obsLabel : (Σ t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P), subAtlas.index t) →
+    FA.IndexLabel
+  /-- The label of an index of `subAtlas` is its label in the corner atlas. -/
+  obsLabel_spec : ∀ (t : FA.FlowTriple _) (s : pullbackDiagram.X.Strata t)
+      (c : FA.cornerIndex pullbackDiagram.toFlowCategoryDiagram subAtlas.index t s),
+      FA.labelAt (subAtlas.atlas t s).atlas.lab c = obsLabel ⟨c.1.1.triple, c.2⟩
+  /-- The fixed fundamental cycle `[E_α] ∈ C_•(E_α; A)^+`, a `VectorCycle` of degree zero. -/
+  cycle : ∀ α : (Σ t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P), subAtlas.index t),
+    FA.AugmentedFlow.VectorCycle R (FA.Resolution.unitLabels (obsLabel α)) Finset.univ
+  /-- A chosen orientation-line element `o_{E_α}` used to twist `×_α`. -/
+  cycleLine : ∀ α : (Σ t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P), subAtlas.index t),
+    GA.ObsLine (FA.Resolution.unitLabels (obsLabel α)) Finset.univ R
+  /-- Singular-chain representatives (8.7.24) of the fixed fundamental cycles. -/
+  cycleRep : ∀ α : (Σ t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P), subAtlas.index t),
+    HA.singularChain R (GA.E (FA.Resolution.unitLabels (obsLabel α)) Finset.univ)
+      (GA.dimE (FA.Resolution.unitLabels (obsLabel α)) Finset.univ)
+  /-- Auxiliary linear order on the chain index sets, used to enumerate the per-index products
+  `×[E_α]`. Independence of the order follows from `augmentedCross_exchange` and the sign of
+  the orientation line `o_{E_α}` (see the notes). -/
+  chainOrder : ∀ t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P),
+    LinearOrder (implicitAtlasIndex pullbackDiagram.toFlowCategoryDiagram subAtlas.index t)
+
   -- Geometric corner identifications and fixed singular simplicial obstruction cycles.
   geom : FA.AugmentedFlow.AugmentationData subAtlas R
   localModel : ∀ (t : FA.FlowTriple _) (s u : pullbackDiagram.X.Strata t) (h : s ≤ u),
@@ -450,6 +881,51 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
       (implicitAtlasIndex pullbackDiagram.toFlowCategoryDiagram subAtlas.index t) R
       (subAtlas.atlas t u).atlas.lab Finset.univ
   localPush : ∀ t s u (h : s ≤ u), MFLocalPush (localModel t s u h) (obsModel t u)
+  /-- (7.3.3) The transition datum for `relDiag` (and for `bdDiag` away from the top pair):
+  increasing the stratum is the pushforward along the deformation-space inclusion (6.2.5);
+  enlarging the atlas is transport followed by `×[E_{A_{≥u'}\setminus A_{≥u}}]`
+  ((4.2.14) and the per-index Eilenberg--Zilber product of §8.7.3); the shift is
+  `codim s - codim s'`. -/
+  relStep : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+    (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
+    letI := chainOrder t
+    MFAtlasStep (A := FA.AugmentedFlow.closedA geom t h)
+      (A' := FA.AugmentedFlow.closedA geom t i)
+      (units := geom.units t u) (units' := geom.units t u')
+      (src := localModel t s u h) (tgt := localModel t s' u' i)
+      (j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+        (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a)
+      (hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+        (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r)
+      ((s.codim : ℤ) - (s'.codim : ℤ))
+  /-- (7.3.9) The transition datum for `obsDiag`: the obstruction transition map is
+  multiplication by the fixed cycle `×[E_{A(t')\setminus A(t)}]` on the new obstruction
+  space; the term is not shifted. -/
+  obsStep : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+    (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
+    letI := chainOrder t
+    FixedStepFormula (δ := 0)
+      (L := (subAtlas.atlas t u).atlas.lab) (L' := (subAtlas.atlas t u').atlas.lab)
+      (M := (obsModel t u).raw) (N := (obsModel t u').raw)
+      (act := (obsModel t u).act) (act' := (obsModel t u').act)
+      ((GA.dimE (subAtlas.atlas t u).atlas.lab Finset.univ : ℤ))
+      ((GA.dimE (subAtlas.atlas t u').atlas.lab Finset.univ : ℤ))
+  /-- (7.3.4) The transition datum into the top boundary term `(s',u')` with
+  `codim s' = codim u' = 0`: the map from the relative terms is the pushforward into the
+  boundary, with shift `codim s`. -/
+  bdTopStep : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+    (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
+    s'.codim = 0 → u'.codim = 0 →
+    letI := chainOrder t
+    MFAtlasBdStep (A := FA.AugmentedFlow.closedA geom t h)
+      (A' := FA.AugmentedFlow.closedA geom t i)
+      (units := geom.units t u) (units' := geom.units t u')
+      (src := localModel t s u h) (tgt := localModel t s' u' i)
+      (j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+        (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a)
+      (hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+        (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r)
+      (s.codim : ℤ)
   -- Second homotopy colimit over the actual stratum poset (7.3.3--5).
   relDiag : ∀ t, HA.Diagram R (pullbackDiagram.X.Strata t)
   bdDiag : ∀ t, HA.Diagram R (pullbackDiagram.X.Strata t)
@@ -468,6 +944,152 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
           (by rw [subAtlas.baseStrata_eq]; exact pullbackDiagram.toFlowCategoryDiagram.stratification_dim t s) ≫
       (localPush t s u h).push ≫ (obsTermIso t s u h).inv
   bdNatural : ∀ t, HA.DiagramHom (bdDiag t) (relDiag t)
+  -- (7.3.3)--(7.3.9): pinning of the transition maps through `relTermIso`, `bdTermIso`,
+  -- `obsTermIso` to the canonical term maps.
+  /-- (7.3.3) The transition map of `relDiag` is the canonical step: stratum enlargement is
+  the pushforward along the deformation-space inclusion (6.2.5), atlas enlargement is
+  transport followed by `×[E_{A_{≥u'}\setminus A_{≥u}}]` ((4.2.14) and the per-index
+  Eilenberg--Zilber product of §8.7.3), in the chain model (8.7.24); the term is shifted by
+  `codim s`. -/
+  relPinned : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+    (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
+    letI := chainOrder t
+    let j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+      (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a
+    let hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+      (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r
+    (relTermIso t s u h).inv ≫ (relDiag t).map h i l r ≫ (relTermIso t s' u' i).hom =
+      totalAt (A := FA.AugmentedFlow.closedA geom t h)
+        (A' := FA.AugmentedFlow.closedA geom t i)
+        (units := geom.units t u) (units' := geom.units t u')
+        (src := localModel t s u h) (tgt := localModel t s' u' i)
+        (j := j) (hj := hj) (δ := (s.codim : ℤ) - (s'.codim : ℤ))
+        (relStep h i l r) (s.codim : ℤ) (s'.codim : ℤ) (by ring)
+  /-- (7.3.4) Away from the top pair, the `bdDiag` transition is the same canonical step as
+  `relDiag`. -/
+  bdPinned_nonTop : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+    (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u)
+    (hnt : ¬ (s'.codim = 0 ∧ u'.codim = 0)),
+    letI := chainOrder t
+    let j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+      (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a
+    let hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+      (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r
+    let hnts := not_topPair_of_not_topPair h i l r hnt
+    let e_s : (bdDiag t).obj s u h ≅
+        FA.AugmentedFlow.shiftCx (s.codim : ℤ) (localModel t s u h).virtualRel :=
+      (bdTermIso t s u h).trans (eqToIso (if_neg hnts))
+    let e_t : (bdDiag t).obj s' u' i ≅
+        FA.AugmentedFlow.shiftCx (s'.codim : ℤ) (localModel t s' u' i).virtualRel :=
+      (bdTermIso t s' u' i).trans (eqToIso (if_neg hnt))
+    e_s.inv ≫ (bdDiag t).map h i l r ≫ e_t.hom =
+      totalAt (A := FA.AugmentedFlow.closedA geom t h)
+        (A' := FA.AugmentedFlow.closedA geom t i)
+        (units := geom.units t u) (units' := geom.units t u')
+        (src := localModel t s u h) (tgt := localModel t s' u' i)
+        (j := j) (hj := hj) (δ := (s.codim : ℤ) - (s'.codim : ℤ))
+        (relStep h i l r) (s.codim : ℤ) (s'.codim : ℤ) (by ring)
+  /-- (7.3.4) Entering the top boundary pair is the canonical pushforward into the boundary;
+  the source pair is non-top and the shift is `codim s`. -/
+  bdPinned_top : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+    (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u)
+    (hnts : ¬ (s.codim = 0 ∧ u.codim = 0)) (htop : s'.codim = 0 ∧ u'.codim = 0),
+    letI := chainOrder t
+    let j := fun a => FA.restrIdx (D := pullbackDiagram.toFlowCategoryDiagram)
+      (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r a
+    let hj := restrIdx_injective (D := pullbackDiagram.toFlowCategoryDiagram)
+      (Abar := subAtlas.index) (t := t) (s := u') (s' := u) r
+    let e_s : (bdDiag t).obj s u h ≅
+        FA.AugmentedFlow.shiftCx (s.codim : ℤ) (localModel t s u h).virtualRel :=
+      (bdTermIso t s u h).trans (eqToIso (if_neg hnts))
+    let e_t : (bdDiag t).obj s' u' i ≅ (localModel t s' u' i).virtualBd :=
+      (bdTermIso t s' u' i).trans (eqToIso (if_pos htop))
+    e_s.inv ≫ (bdDiag t).map h i l r ≫ e_t.hom =
+      MFAtlasBdStep.totalAt (A := FA.AugmentedFlow.closedA geom t h)
+          (A' := FA.AugmentedFlow.closedA geom t i)
+          (units := geom.units t u) (units' := geom.units t u')
+          (src := localModel t s u h) (tgt := localModel t s' u' i)
+          (j := j) (hj := hj) (δ := (s.codim : ℤ))
+          (bdTopStep h i l r htop.1 htop.2) (s.codim : ℤ) 0 (by ring) ≫
+        (shiftCxZeroIso (localModel t s' u' i).virtualBd).hom
+  /-- (7.3.9) The transition map of `obsDiag` is multiplication by the fixed cycle
+  `×[E_{A(t')\setminus A(t)}]` on the new obstruction space. -/
+  obsPinned : ∀ {t : FA.FlowTriple _} {s u s' u' : pullbackDiagram.X.Strata t}
+    (h : s ≤ u) (i : s' ≤ u') (l : s ≤ s') (r : u' ≤ u),
+    letI := chainOrder t
+    (obsTermIso t s u h).inv ≫ (obsDiag t).map h i l r ≫ (obsTermIso t s' u' i).hom =
+      (obsStep h i l r).comp ≫ (shiftCxZeroIso (obsModel t u').cx).hom
+  /-- (7.3.5) Away from the top pair, `bdNatural` is the identity between the common
+  relative term. -/
+  bdNatural_pinned_nonTop : ∀ {t : FA.FlowTriple _} {s u : pullbackDiagram.X.Strata t}
+    (h : s ≤ u) (hnt : ¬ (s.codim = 0 ∧ u.codim = 0)),
+    let e_b : (bdDiag t).obj s u h ≅
+        FA.AugmentedFlow.shiftCx (s.codim : ℤ) (localModel t s u h).virtualRel :=
+      (bdTermIso t s u h).trans (eqToIso (if_neg hnt))
+    e_b.inv ≫ (bdNatural t).app s u h ≫ (relTermIso t s u h).hom = 𝟙 _
+  /-- (7.3.5) On the top pair, `bdNatural` is the inclusion of the boundary complex. -/
+  bdNatural_pinned_top : ∀ {t : FA.FlowTriple _} {s u : pullbackDiagram.X.Strata t}
+    (h : s ≤ u) (htop : s.codim = 0 ∧ u.codim = 0),
+    let e_b : (bdDiag t).obj s u h ≅ (localModel t s u h).virtualBd :=
+      (bdTermIso t s u h).trans (eqToIso (if_pos htop))
+    let e_r : (relDiag t).obj s u h ≅ (localModel t s u h).virtualRel :=
+      (relTermIso t s u h).trans
+        (eqToIso (congrArg (fun k : ℤ => FA.AugmentedFlow.shiftCx k (localModel t s u h).virtualRel)
+          (by omega : (s.codim : ℤ) = 0))) |>.trans (shiftCxZeroIso _)
+    e_b.inv ≫ (bdNatural t).app s u h ≫ e_r.hom =
+      HA.totalMap (localModel t s u h).bdArrow
+  /-- The product atlas of Definition 6.3.2 for every product decomposition. -/
+  productInput : ∀ {T X Y : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.ProdDatum T X Y), FA.AugmentedFlow.ProductInput geom d
+  /-- The Eilenberg--Zilber compatibility of the relative diagrams (Appendix A.7). -/
+  relEZ : ∀ {T X Y : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.ProdDatum T X Y), HA.EZCommutes (relDiag X) (relDiag Y)
+  /-- The Eilenberg--Zilber compatibility of the obstruction diagrams. -/
+  obsEZ : ∀ {T X Y : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.ProdDatum T X Y), HA.EZCommutes (obsDiag X) (obsDiag Y)
+  /-- (7.3.7), (8.7.14) The face map of the relative diagrams into the shifted boundary
+  diagram, with component formula: atlas face transport, `×[E_{new indices}]`, and the
+  MF-set face morphism; degree `+1` (term shift `-1`), sign `geom.faceSign d s u`. -/
+  faceHom : ∀ {T X : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.FaceDatum T X),
+    HA.DiagramHom (relDiag X)
+      (FA.AugmentedFlow.comapDiagram
+        (FA.faceStratum (W := pullbackDiagram.X) d)
+        (FA.AugmentedFlow.faceStratum_strictMono
+          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+        (FA.AugmentedFlow.shiftDiagram (-1) (bdDiag T)))
+  /-- (7.3.6), (8.7.15) The product map of the relative diagrams into the shifted boundary
+  diagram, with component formula: exterior product on disjoint indices, product atlas
+  (Def. 6.3.2), MF-set product morphism; degree `+1`, Koszul sign of `shiftedProd`,
+  orientation sign from the product input. -/
+  prodHom : ∀ {T X Y : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.ProdDatum T X Y),
+    HA.DiagramHom ((relDiag X).tensor (relDiag Y))
+      (FA.AugmentedFlow.comapDiagram
+        (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
+          FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+        (FA.AugmentedFlow.prodStratum_strictMono
+          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+        (FA.AugmentedFlow.shiftDiagram (-1) (bdDiag T)))
+  /-- (7.3.7) The face map of the obstruction diagrams; sign `geom.obsFaceSign`. -/
+  obsFaceHom : ∀ {T X : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.FaceDatum T X),
+    HA.DiagramHom (obsDiag X)
+      (FA.AugmentedFlow.comapDiagram
+        (FA.faceStratum (W := pullbackDiagram.X) d)
+        (FA.AugmentedFlow.faceStratum_strictMono
+          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+        (obsDiag T))
+  /-- (7.3.8) The product map of the obstruction diagrams; sign `ProductInput.obsSign`. -/
+  obsProdHom : ∀ {T X Y : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.ProdDatum T X Y),
+    HA.DiagramHom ((obsDiag X).tensor (obsDiag Y))
+      (FA.AugmentedFlow.comapDiagram
+        (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
+          FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+        (FA.AugmentedFlow.prodStratum_strictMono
+          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+        (obsDiag T))
   relative : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
   boundary : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
   obstruction : FA.FModule (FA.SuperComplex R) (FA.Generators.pullback toSemiMap.toHom P)
@@ -480,6 +1102,82 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
   bdArrow : boundary ⟶ relative
   bdArrow_eq : ∀ t, (bdIso t).inv ≫ bdArrow.app t ≫ (relIso t).hom =
     FA.AugmentedFlow.shiftMap (HA.totalMap (bdNatural t)) (-t.vdim)
+  /-- (7.3.7) The face map of `relative` is pinned by `ResolutionPinning.IsPinnedFace` to
+  the composite through `bdDiag T` and `bdNatural T`: componentwise `faceHom d`, then the
+  boundary-to-relative arrow, with the degree shift `-1` absorbed by `shiftedFace`. -/
+  relFacePinned : ∀ {T X : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.FaceDatum T X),
+    FA.ResolutionPinning.IsPinnedFace relative relIso d
+      (FA.ResolutionPinning.shiftedFace (-X.vdim) (-T.vdim)
+        (by rw [FA.AugmentedFlow.vdim_face d]; ring)
+        (diagramFacePush (relDiag X) (bdDiag T) (relDiag T)
+          (fun s => FA.faceStratum (W := pullbackDiagram.X) d s)
+          (FA.AugmentedFlow.faceStratum_strictMono
+            (D := pullbackDiagram.toFlowCategoryDiagram) d)
+          (faceHom d) (bdNatural T)))
+  /-- (7.3.7) The face map of `boundary` is pinned to the boundary-to-relative arrow
+  followed by the relative face map through `bdDiag T`. -/
+  bdFacePinned : ∀ {T X : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.FaceDatum T X),
+    FA.ResolutionPinning.IsPinnedFace boundary bdIso d
+      (FA.AugmentedFlow.shiftMap (HA.totalMap (bdNatural X)) (-X.vdim) ≫
+        FA.ResolutionPinning.shiftedFace (-X.vdim) (-T.vdim)
+          (by rw [FA.AugmentedFlow.vdim_face d]; ring)
+          (diagramFaceMap (relDiag X) (bdDiag T)
+            (fun s => FA.faceStratum (W := pullbackDiagram.X) d s)
+            (FA.AugmentedFlow.faceStratum_strictMono
+              (D := pullbackDiagram.toFlowCategoryDiagram) d)
+            (faceHom d)))
+  /-- (7.3.6)/(7.3.8) The product map of `relative` is pinned by `IsPinnedProd` to
+  `diagramProdPush` built from `prodHom d` and the product atlas, with the Koszul sign of
+  `shiftedProd` and the Eilenberg--Zilber compatibility `relEZ d`. -/
+  relProdPinned : ∀ {T X Y : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.ProdDatum T X Y),
+    FA.ResolutionPinning.IsPinnedProd relative relIso d
+      (FA.ResolutionPinning.shiftedProd (-X.vdim) (-Y.vdim) (-T.vdim)
+        (by rw [FA.AugmentedFlow.vdim_prod d]; ring)
+        (diagramProdPush (relDiag X) (relDiag Y) (bdDiag T) (relDiag T)
+          (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
+            FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+          (FA.AugmentedFlow.prodStratum_strictMono
+            (D := pullbackDiagram.toFlowCategoryDiagram) d)
+          (prodHom d) (relEZ d) (bdNatural T)))
+  /-- (7.3.6) The product map of `boundary` is pinned to the tensor of the two boundary
+  arrows followed by the relative product map through `bdDiag T`. -/
+  bdProdPinned : ∀ {T X Y : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.ProdDatum T X Y),
+    FA.ResolutionPinning.IsPinnedProd boundary bdIso d
+      (HA.tensorMap
+          (FA.AugmentedFlow.shiftMap (HA.totalMap (bdNatural X)) (-X.vdim))
+          (FA.AugmentedFlow.shiftMap (HA.totalMap (bdNatural Y)) (-Y.vdim)) ≫
+        FA.ResolutionPinning.shiftedProd (-X.vdim) (-Y.vdim) (-T.vdim)
+          (by rw [FA.AugmentedFlow.vdim_prod d]; ring)
+          (diagramProdMap (relDiag X) (relDiag Y) (bdDiag T)
+            (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
+              FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+            (FA.AugmentedFlow.prodStratum_strictMono
+              (D := pullbackDiagram.toFlowCategoryDiagram) d)
+            (prodHom d) (relEZ d)))
+  /-- (7.3.7) The face map of `obstruction` is pinned to the obstruction face map. -/
+  obsFacePinned : ∀ {T X : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.FaceDatum T X),
+    FA.ResolutionPinning.IsPinnedFace obstruction obsIso d
+      (diagramObsFace (obsDiag X) (obsDiag T)
+        (fun s => FA.faceStratum (W := pullbackDiagram.X) d s)
+        (FA.AugmentedFlow.faceStratum_strictMono
+          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+        (obsFaceHom d))
+  /-- (7.3.8) The product map of `obstruction` is pinned to the obstruction product map
+  with the Eilenberg--Zilber compatibility `obsEZ d`. -/
+  obsProdPinned : ∀ {T X Y : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P)}
+    (d : FA.ProdDatum T X Y),
+    FA.ResolutionPinning.IsPinnedProd obstruction obsIso d
+      (diagramObsProd (obsDiag X) (obsDiag Y) (obsDiag T)
+        (fun p : pullbackDiagram.X.Strata X × pullbackDiagram.X.Strata Y =>
+          FA.prodStratum (W := pullbackDiagram.X) d p.1 p.2)
+        (FA.AugmentedFlow.prodStratum_strictMono
+          (D := pullbackDiagram.toFlowCategoryDiagram) d)
+        (obsProdHom d) (obsEZ d))
   relSupp : ∀ t, relative.Supp t → pullbackDiagram.X.Supp t
   obsSupp : ∀ t, obstruction.Supp t → pullbackDiagram.X.Supp t
   chainSystem : FA.Resolution.ChainSystemData relative FA.FreeResolution.cochainDegree
@@ -639,8 +1337,16 @@ structure MFAugmentedResolutionCell (n : ℕ) extends FA.ResolutionAtlasData E A
           (by unfold FA.FreeResolution.cochainDegree; omega))
         (coneIso t h).hom.hom)
   fundamentalMap : FA.FModule.Hom replacement.Q const
-  fundamental_to_one : ∀ t w, ((replacement.π.app t).f 0).hom w = fundamentalCycle t →
-    ((fundamentalMap.app t).f 0).hom w = (constIso t) 1
+  /-- (vi) `[[E]]` sends the fundamental class to `1`, on the support of `f*X` and on closed
+  lifts `w ∈ Q_0` of the fundamental cycle. The support hypothesis is needed because
+  `C_•(E;B)⁺` is supported in `supp X` (Def 7.3.3 and the remark after it); the hypothesis
+  `dw = 0` is needed because `[E]` is a homology class. -/
+  fundamental_to_one : ∀ (t : FA.FlowTriple (FA.Generators.pullback toSemiMap.toHom P))
+    (_ : pullbackDiagram.X.Supp t)
+    (w : ↥((replacement.Q.obj t).X 0)),
+    ((replacement.Q.obj t).d 0 1).hom w = 0 →
+    ((replacement.π.app t).f 0).hom w = fundamentalCycle t →
+      ((fundamentalMap.app t).f 0).hom w = (constIso t) 1
   fundamental_invariant : ∀ g t w,
     (constIso (pullbackDiagram.gen.triple g t)).symm
       (((fundamentalMap.app (pullbackDiagram.gen.triple g t)).f 0).hom (((replacementAct g t).f 0).hom w)) =

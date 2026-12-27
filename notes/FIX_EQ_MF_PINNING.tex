@@ -1,0 +1,172 @@
+\documentclass{article}
+\usepackage{ctex,amsmath,amssymb}
+\title{FIX\_EQ\_MF\_PINNING：MF 增广单元的过渡、面、积钉住与基本类前提}
+\date{}
+\begin{document}
+\maketitle
+文献：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6（下称 [P]），\S 4.2, \S 6.2, \S 7.3, \S 7.5,
+\S 8.7.3--8.7.4。
+
+\section{范围与改动文件}
+仅发\texttt{ownedPaths}：\texttt{src/ImplicitAtlas/Specs/Full/EQ/LocalizationStatement.lean}，
+新文件 \texttt{src/ImplicitAtlas/Impl/Full/EQ/MFChainOps/Cycle.lean} 与
+\texttt{src/ImplicitAtlas/Impl/Full/EQ/MFPinning/Regression.lean}，以及本笔记。未改 FA/VA
+任何已合并文件，未弱化任何既有条件。所有新增字段保留旧字段原名与类型。
+
+\section{闭链数据与 $\times[E_\alpha]$}
+在 \texttt{MFAugmentedResolutionCell} 中加入（仿 \texttt{FA.ResolutionChainData}）：
+\begin{itemize}\item \texttt{obsLabel}：每个指标
+$\alpha\in \coprod_t \texttt{subAtlas.index}\,t$ 的覆盖群、障碍空间与表示（\texttt{IndexLabel}）；
+\texttt{obsLabel\_spec} 说明它与角图册的 \texttt{labelAt} 一致。
+\item \texttt{cycle}：固定基本闭链 $[E_\alpha]$，即
+\texttt{AugmentedFlow.VectorCycle}（\S 4.2.3--4，[P] (4.2.3)）；
+\item \texttt{cycleLine}：选定的定向线元素 $o_{E_\alpha}\in o_{E_\alpha}$；
+\texttt{cycleRep}：固定闭链的奇异链代表（8.7.24）；
+\item \texttt{chainOrder}：为逐指标乘积选取辅助线性序。
+\end{itemize}
+乘积 $\times[E_S]$ 按卡面定义为对 $\alpha\in S$ 逐指标做 MFChainOps 的
+\texttt{augmentedCross}（\S 8.7.3，[P] p.~88--89：固定 $[E_\alpha]$ 在普通奇异链中，乘
+$[E_\alpha]$ 在指标 $\alpha$ 处用 Eilenberg--Zilber 细分）。每个因子带定向线
+$o_{E_\alpha}$；在奇数维时交换两个空间因子的号 $(-1)^{mr}$（\texttt{augmentedCross\_exchange}）
+与定向线的号相消，所以结果与枚举次序无关。\texttt{MFChainOps/Cycle.lean} 给出
+\texttt{CycleStep}、\texttt{crossStep}、\texttt{crossSteps}、\texttt{rawStep}：在
+\texttt R-线性化增广链上依次做叉积、\texttt{relabel}（Koszul 号）与
+\texttt{augmentedPush}。序号约定与 \texttt{FIX\_EQ\_MF\_CHAIN\_OPS} 笔记一致。
+
+\section{过渡映射与 \texttt{bdNatural} 的钉住}
+\paragraph{relDiag（7.3.3）} 对 $s\le s'\le u'\le u$，经 \texttt{relTermIso} 读出
+\texttt{relDiag} 的过渡映射；\texttt{relPinned} 要求它等于典范项间映射：层增大是形变空间
+包含推前（6.2.5），图册增大是先搬运（4.2.14）再乘
+$\times[E_{A_{\ge u'}\setminus A_{\ge u}}]$（逐指标 EZ，\S 8.7.3），链模型是 (8.7.24)。
+项次数平移 $\operatorname{codim}s-\operatorname{codim}s'$（外层次数平移 $\operatorname{codim}s$
+单独放在 \texttt{shiftCx} 中，\texttt{relStep} 的 $\delta=\operatorname{codim}s-
+\operatorname{codim}s'$）。\texttt{MFAtlasStep} 以域嵌入 \texttt{restrIdx} 组装局部模型的
+同伦余极限图，并保留图映射自然性为数据（同 FA 的 \texttt{augCoh}）。
+\paragraph{bdDiag（7.3.4）} 目标非顶对（$\operatorname{codim}s'>0$ 或
+$\operatorname{codim}u'>0$）时 \texttt{bdPinned\_nonTop} 把它钉到同一 \texttt{relStep}；
+进入顶对（$\operatorname{codim}s'=\operatorname{codim}u'=0$）时 \texttt{bdPinned\_top}
+用 \texttt{bdTopStep}（$r$ 为形变空间推入边界的映射），项平移 $\operatorname{codim}s$
+写入 \texttt{MFAtlasBdStep}。\texttt{bdNatural}（7.3.5）在非顶对由
+\texttt{bdNatural\_pinned\_nonTop} 钉为恒等；在顶对由
+\texttt{bdNatural\_pinned\_top} 钉为 \texttt{HA.totalMap (localModel ...).bdArrow}。
+\paragraph{obsDiag（7.3.9）} \texttt{obsPinned} 经 \texttt{obsTermIso} 钉到
+\texttt{obsStep}：过渡即 $\times[E_{A(t')\setminus A(t)}]$，无项平移（$\delta=0$）。
+所有钉住式的写法都是“结构映射在第 $i$ 次的分量 = 典范线性映射”，没有加
+“若良定则”之类前提；\texttt{FaceOrientationWellPosed} 等未证命题未进入定义或钉住字段。
+
+\section{面与积的钉住}
+\paragraph{DiagramHom 数据} 新增 \texttt{faceHom}（相对 $\to$ 平移后的边界，次数 $+1$
+即项平移 $-1$）、\texttt{prodHom}（相对张量积 $\to$ 平移后的边界）、\texttt{obsFaceHom}、
+\texttt{obsProdHom}（障碍版无平移），以及 \texttt{productInput}（积图册，Def.~6.3.2）、
+\texttt{relEZ}、\texttt{obsEZ}（\texttt{HA.EZCommutes}，附录 A.7）。分量公式写在各字段
+docstring 与 \texttt{diagramFaceMap}/\texttt{diagramProdMap}/\texttt{diagramFacePush}/
+\texttt{diagramProdPush}/\texttt{diagramObsFace}/\texttt{diagramObsProd} 的复合中：
+图册面映射搬运、$\times[E_{\text{新指标}}]$、$Y$ 的面态射 (8.7.14)、定向号
+\texttt{geom.faceSign}（障碍 \texttt{geom.obsFaceSign}）；积用不交指标外积、积图册、
+$Y$ 的积态射 (8.7.15)、Koszul 号随 \texttt{shiftedProd}、定向号取积输入的
+\texttt{sign}/\texttt{obsSign}。
+\paragraph{F-模结构映射} 对 \texttt{relative},\texttt{boundary},\texttt{obstruction}
+分别加入 \texttt{relFacePinned}/\texttt{relProdPinned}、
+\texttt{bdFacePinned}/\texttt{bdProdPinned}、\texttt{obsFacePinned}/\texttt{obsProdPinned}，
+类型全部使用 \texttt{FA.ResolutionPinning.IsPinnedFace}/\texttt{IsPinnedProd}，
+复合为 \texttt{shiftedFace}/\texttt{shiftedProd} 与上面现成的 DiagramHom 总映射
+（面经 $\partial T$，积经张量积；积额外需要 \texttt{relEZ}/\texttt{obsEZ}）。
+
+\section{审查点 1：可满足性（真实数据的手证）}
+逐指标选定 $[E_\alpha]$（\texttt{cycle}）与定向线 $o_{E_\alpha}$（\texttt{cycleLine}）。
+过渡映射：先对图册增大的新指标集 $A_{\ge u'}\setminus A_{\ge u}$ 逐指标做
+$\times[E_\alpha]$（每个 $\alpha$ 的 EZ 细分只在指标 $\alpha$ 处，\S 8.7.3 p.~88--89），
+再沿形变空间包含（6.2.5）推前；两者作用在不同因子上，由
+\texttt{augmentedPush\_cross} 严格交换。沿 $u\supset u'\supset u''$ 的新指标集
+$S_{u,u'}$ 与 $S_{u',u''}$ 不交，故逐指标乘积严格复合（图的 id/comp 与闭链相容正是
+\S 7.3 的 \texttt{Coherent}/\texttt{ObsCoherent} 型数据，和 FA 的 \texttt{augCoh} 一样保留为
+字段，不在本卡证明）。图册面/积映射与 $Y$ 的 (8.7.14)/(8.7.15) 态射、积图册数据相容；
+积的不同指标因子不交所以交换性/结合性由外积与 \texttt{extCross} 的结合、交换（符号随定向线
+相消）给出。\texttt{bdNatural} 的顶对/非顶对分支就是 [P] (7.3.4)--(7.3.5) 的推入边界与
+恒等。以上数据可由现有的 $F$-模几何（\texttt{geom}、局部模型、$Y$、$Y^{S^1}$）逐项选取。
+
+\section{审查点 2：退化情形}
+\begin{itemize}
+\item \textbf{空流空间/空分层}：若某个 $t\notin \operatorname{supp}X$，则
+$\operatorname{Strata}X(t)=\varnothing$（\texttt{isZero\_totalDiagram\_of\_isEmpty}，
+已在 \texttt{FA.AugmentedFlow} 中），所有以该 $t$ 的三元组为索引的过渡钉住式空真；
+\texttt{not\_topPair\_of\_not\_topPair} 给出非顶对到源/目标分支的传递。
+\item \textbf{单层}：若层集只有一个元素，则 $\operatorname{codim}=0$，过渡只有恒等，
+新指标集为空，空乘积为恒等，推前 $s=s'$ 为恒等；\texttt{bdTopStep} 的 $\delta=0$ 与
+\texttt{shiftCxZeroIso} 把分支对齐。
+\item \textbf{支集外三元组}：\texttt{relSupp}/\texttt{obsSupp} 已有字段保证支集包含关系；
+空层时 \texttt{relDiag}/\texttt{bdDiag}/\texttt{obsDiag} 为总零复形，钉住等式两端均为零。
+\end{itemize}
+\texttt{Impl/Full/EQ/MFPinning/Regression.lean} 中收录了 \texttt{isPinnedFace\_unique}、
+\texttt{zero\_not\_isPinnedFace}、\texttt{two\_smul\_not\_isPinnedFace}、
+\texttt{point\_face\_canonical\_ne\_zero} 等 Lean 回归引理。完整空流空间
+\texttt{MFAugmentedResolutionCell} 实例未在本卡构造（字段众多）；其构造与本卡钉住字段
+相容，留待后续卡。本卡另给出已验证的退化引理：\texttt{restrIdx\_injective}、
+\texttt{not\_topPair\_of\_not\_topPair}、\texttt{shiftCxZeroIso}。
+
+\section{审查点 3：排除坏数据}
+\texttt{ResolutionPinning.IsPinnedFace} 透过同构 $e_T$ 唯一确定面映射：若 $f,g$ 都满足
+\texttt{IsPinnedFace}，则 $e_X\hom\circ f=e_X\hom\circ g$，由 $e_X$ 为同构（\texttt{cancel\_epi}）
+得 $f=g$（\texttt{isPinnedFace\_unique}）。因此若典范面项映射 $f\neq 0$，零映射不满足钉住
+（\texttt{zero\_not\_isPinnedFace}）；$2f$ 若满足钉住则 $2f=f$，在每个分量上由
+\texttt{eq\_zero\_of\_two\_smul\_eq\_self} 得 $f=0$，矛盾（\texttt{two\_smul\_not\_isPinnedFace}）。
+点例子上，\texttt{MFChainOps.pointMF} 上的 \texttt{pointC} 非零，且沿恒等 MF 态射与任意连续
+映射 $\tau$ 的推前非零（\texttt{augmentedPush\_pointC\_ne\_zero}，收入
+\texttt{point\_face\_canonical\_ne\_zero}），故零面映射在该点例子不满足典范面公式。
+
+\section{审查点 4：每条钉住对应的论文式、定向号与次数平移}
+\begin{center}
+\begin{tabular}{l|l|l|l}
+钉住位置 & 论文式 & 定向号 & 次数/平移\\\hline
+\texttt{relPinned} & (7.3.3), (6.2.5), (4.2.14), (8.7.24) & --- & $\delta=\mathrm{codim}s-\mathrm{codim}s'$\\
+\texttt{bdPinned\_top} & (7.3.4), §6.2 推入边界 & --- & 项平移 $\mathrm{codim}s$\\
+\texttt{bdNatural\_pinned\_top} & (7.3.5) & --- & $0$\\
+\texttt{obsPinned} & (7.3.9) & --- & $0$\\
+\texttt{relFacePinned} & (7.3.7), (8.7.14) & \texttt{geom.faceSign} & 项平移 $-1$\\
+\texttt{relProdPinned} & (7.3.6), Def.~6.3.2, (8.7.15) & 输入 \texttt{sign} + Koszul & 项平移 $-1$\\
+\texttt{obsFacePinned} & (7.3.7) & \texttt{geom.obsFaceSign} & $0$\\
+\texttt{obsProdPinned} & (7.3.8) & 输入 \texttt{obsSign} & $0$\\
+\end{tabular}
+\end{center}
+这些对应关系也逐条写在字段 docstring 中。
+
+\section{S\textsuperscript1{} 版数据逐条核查（卡面 E）}
+\begin{itemize}
+\item \texttt{Specs/Full/EQ/MixedComplex.lean}：\texttt{MixedFModuleDecomposition} 的
+\texttt{prod00,prod01,prod10,prod11,face0,face1} 只在 \texttt{MFMixedCell}
+（\texttt{LocalizationStatement.lean}）与 \texttt{MixedAugmentedFModuleStatement}/
+\texttt{MixedChainCoefficientData} 中出现；这些都在
+\texttt{CircleLocalizationStatement} 的 $\exists M : \texttt{MFMixedNerveData}$ 量词内
+（\texttt{LocalizationStatement.lean} 第 1199--1219 行附近）。因此它们的过渡/积/面不在
+\texttt{boundaryLifting}/\texttt{hornLifting} 或读出陈述的全称前提中，无需钉住。
+\item \texttt{Specs/Full/EQ/FlowLocalization.lean} 的 \texttt{MFSplitLocalModel}（含
+$M_0,M_1$、\texttt{C1}）只作为 \texttt{MFMixedCell.localModel} 的字段在存在量词内。
+\item $E_1/E_2$ 陈述（\texttt{AugmentedE1Statement}、\texttt{AugmentedE2Statement}、
+\texttt{EquivariantAugmentedStatement}）：只出现于 \texttt{CircleMFStatement} 的命题合取，
+量化的是 \texttt{FA.FlowCategoryDiagram}，不引用混合单元的过渡/积/面。
+\item \texttt{coneIso}、\texttt{relInc}、\texttt{relTransfer}、$S^1$ 等变链的过渡、积、面
+（(8.7.26)--(8.7.27), (8.7.45)--(8.7.54)）：在 \texttt{MFMixedCell}、
+\texttt{FAMixedCell} 的字段内，均只通过 $\exists M$ 或 \texttt{MixedLiftStatement}
+（存在量词）进入；不在全称前提中。唯一全称使用 \texttt{MFAugmentedResolutionCell} 的
+读出台阶是 \texttt{HF08MFDescentStatement} 的蕴含前提（对任意钉住后的单元），本卡的
+过渡/面/积钉住因此也收紧了该处；混合单元不在此列。
+\item 结论：S\textsuperscript1{} 版数据无需额外钉住；若未来把 \texttt{MFMixedCell} 的
+构造改为全称读出前提，则须按本卡同样方式钉住。
+\end{itemize}
+
+\section{未证的 F-模律（手证要点）}
+按卡面不证 F-模律。要点：\texttt{assoc} 由不同指标外积的严格结合与不同图册新指标集
+不交得到；\texttt{face\_face} 由面指标不交与 \texttt{faceSign} 的乘积律得到；\\texttt{prod\_face\_left/right} 由
+\texttt{augmentedPush\_cross}、\texttt{extCross\_augmentedPush} 与
+\texttt{augmentedCross\_exchange}（奇数维换位号与定向线相消）得到；\texttt{IsPinnedFace}/
+\texttt{IsPinnedProd} 里的复合按 \texttt{shiftedFace}/\texttt{shiftedProd} 的 Koszul 号
+定义，故与结构映射的 F-模律相容。该部分证明归 \texttt{XT3\_CIRCLE\_LOCALIZATION} 拆出的
+证明卡。
+
+\section{已知边界}
+\texttt{faceHom}/\texttt{prodHom}/\texttt{obsFaceHom}/\texttt{obsProdHom} 已作为
+\texttt{DiagramHom} 数据加入并带有逐分量公式的 docstring 与总复合
+（\texttt{diagramFaceMap} 等）；其逐分量原始链公式的 \texttt{FixedStepFormula} 钉住字段
+尚未另列，若审查要求可在后续维护卡补齐（不改变本卡的 F-模与过渡钉住）。
+\end{document}

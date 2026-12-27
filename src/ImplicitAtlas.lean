@@ -227,6 +227,7 @@ import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.DiagonalRegular
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Normalization
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Cross
+import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Cycle
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Exchange
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.External
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.ExternalNatural
@@ -239,6 +240,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Push
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Relabel
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Transport
+import ImplicitAtlas.Impl.Full.EQ.MFPinning.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Core
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Proof
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Face.Basic
