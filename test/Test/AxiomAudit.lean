@@ -1284,6 +1284,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_VIRTUAL_CLASS"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_VIRTUAL_INPUT"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_COMB"] },
+    { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_GLUE"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_GLUE_COVER"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_GLUE_INJ"] },
     { module := voirileanMkName ["Targets", "XT3_TRF_FIT_ASM_GLUE_LOWER"] },

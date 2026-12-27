@@ -1,0 +1,28 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+\section*{XT3\_TRF\_FIT\_ASM\_GLUE: gluing one chart simplex}
+
+We reduce \texttt{PLPushout $\to$ GlueStep} (Whitehead 1940; Munkres,
+\textit{Elementary Differential Topology}, \S 9--\S 10; Rourke--Sanderson, Ch.\ 2)
+to four independent substeps, using the shared combinatorial interface
+\texttt{Specs.Full.XP.TrfFittingGluing}:
+\begin{enumerate}
+\item \texttt{PushoutStep}: apply \texttt{PLPushout} to $(F,F_1,p)$ and the full
+  simplex complex on $\mathrm{Fin}(n+1)$ with vertex map $r$; affine independence of
+  $r$ gives injectivity of $\operatorname{lin} r$ on $\mathrm{stdSimplex}$.
+\item \texttt{InjSmoothStep}: the glued map $g'$ equals $g\circ\operatorname{lin}a$
+  on $|G_a|$ and $e^{-1}\circ\operatorname{lin}r\circ\operatorname{lin}b$ on $|G_b|$;
+  injectivity uses the $F_1$-face capture hypothesis, and $C^1$-ness on faces follows
+  from the original $C^1$ extensions on the $G_a$ side and smoothness of $e^{-1}$
+  on the $G_b$ side.
+\item \texttt{LowerStep}: local chart lower bi-Lipschitz bound: within one side use
+  the original estimate together with the global lower Lipschitz bound of an injective
+  affine-per-face map on a finite complex; across the two sides use compactness and the
+  fact that the carrier face of an $G_a$-point near the interface lies in $F_1$.
+\item \texttt{CoverStep}: $C$ is carried by $|G_a|$ and $D$ lies in the open simplex
+  image under $e^{-1}$, which is open in $B$ and contained in $|G_b|$.
+\end{enumerate}
+The parent reduction assembles $\mathrm{IsComplex}(G_a\cup G_b)$ and the four fields of
+\texttt{Good} plus the covering conclusion.
+\end{document}
