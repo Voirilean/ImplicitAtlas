@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\usepackage{ctex}
+\begin{document}
+\section*{EQ\_MF\_WELLPOSED\_FACE：余维一面的诱导定向}
+
+\textbf{命题}（\texttt{FaceOrientationWellPosed}）。MF 集合中余维一的面 $M'\hookrightarrow M$
+与定向 $\varepsilon$，存在唯一定向 $\varepsilon'$ 使得在面落入立方体面 $x_j=b$ 的图卡对上
+$\varepsilon'(c')=\varepsilon(c)\cdot\mathrm{facetSign}(j,b)\cdot\mathrm{sgn}\det g$。
+
+\textbf{面点不是内点。} $\mathrm{strat}(\iota x)=\sigma(\mathrm{strat}'x)\le s<\top$，故
+$\iota x$ 不是 $M$ 的 PL 内点；若球图卡 $c$ 是它的相对邻域，则 $c(\iota x)\in\partial[0,1]^{n+1}$。
+图卡维数处处为 $\dim M=n+1$、$\dim M'=n$（复用 PRODUCT 的维数不变性）。
+
+\textbf{芽。} 面图卡 $c'$ 的开立方体中非空开集 $W$、$M$ 的球图卡 $c$、面 $(j,b)$、仿射
+$L$：$c\,\iota\,c'^{-1}=L$ 在 $W$ 上且 $L_j\equiv b$。其值
+$\varepsilon(c)\,\mathrm{facetSign}(j,b)\,\mathrm{sgn}\det(\mathrm{drop}_j DL)$。
+
+\textbf{换图卡。} 设 $c_0$ 是这些像点的相对邻域图卡。取面上一点 $q_0=L y_0$ 附近的盒子
+$B\subset[0,1]^{n+1}$，$T_0=c_0c^{-1}$ 在 $B$ 上 PL。有内点的多胞形片覆盖 $B$
+（无内点片无处稠密），故某一片含面上一个开集及 $B$ 的一个内点，由凸性含一个半球：
+那里 $T_0=T$ 仿射且单射，把面 $x_j=b$ 送到某面 $x_{j_2}=b_2$，且内法向送到内法向
+（像在立方体内）。$T$ 可逆给出半球像含半球，故这些点两图卡都见相对邻域，
+$\varepsilon$ 的相干性得 $\varepsilon(c_0)=\varepsilon(c)\,\mathrm{sgn}\det T$；按第 $j_2$ 行
+展开行列式得面部分符号也乘 $\mathrm{sgn}\det T$，两者抵消，芽值不变。
+
+\textbf{局部常值。} 固定 $c_0$，在小球上 $f=c_0\,\iota\,c'^{-1}$ 是到 $\partial[0,1]^{n+1}$ 的
+PL 单射，取 $p$ 为中心：$\|f-p\|_\infty=1/2$ 给出锥单射，
+\texttt{EQ\_MF\_WELLPOSED\_SIGN} 给锥行列式符号恒定，而锥行列式沿第 $j$ 行展开即
+$\mathrm{facetSign}(j,b)\,\mathrm{sgn}\det(\mathrm{drop}_jDL)$（差正因子）。
+
+\textbf{结论。} 开立方体连通，芽值与芽无关，定义 $\varepsilon'(c')$。相干性：沿过渡
+仿射搬运芽；面性质：题设线性芽直接给出一个芽；唯一性：在芽的开集上套用面性质。
+\end{document}
