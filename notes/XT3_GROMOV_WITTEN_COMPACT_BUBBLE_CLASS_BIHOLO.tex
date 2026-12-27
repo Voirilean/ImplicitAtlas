@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{A biholomorphism preserves the fundamental class}
+\begin{theorem}
+Let $\varphi\colon S_1\to S_2$ be a biholomorphism of normalizing surfaces and let
+$c\in H_2(S_1)$ be a fundamental class. Then $\varphi_*c$ is a fundamental class of $S_2$.
+\end{theorem}
+\begin{proof}
+Fix $w\in S_2$ and $z=\varphi^{-1}(w)$. By naturality the image of $\varphi_*c$ in
+$H_2(S_2,S_2\setminus\{w\})$ is $\varphi_*$ of the image of $c$ in
+$H_2(S_1,S_1\setminus\{z\})$, which is the class of one positive triangle $T$ in the
+chart at $z$ containing $\alpha=\mathrm{chart}(z)$ in its interior. Read $\varphi$ in the
+two charts as $f$, with $f(\alpha)=\beta$ and $\lambda=f'(\alpha)\neq0$ (the inverse map
+is holomorphic too).
+
+\emph{Shrinking.} The homothety with centre $\alpha$ and factor $t\in[\varepsilon,1]$
+keeps the boundary of $T$ away from $\alpha$, since $\alpha$ is interior to $T$.
+By the prism operator the class of $T$ equals that of $T_\varepsilon$.
+
+\emph{Linearising.} For $\varepsilon$ small one has
+$|f(\alpha+k)-\beta-\lambda k|\le|\lambda|\,|k|/2$ on $T_\varepsilon-\alpha$, so the
+straight homotopy from $f\circ T_\varepsilon$ to
+$p\mapsto\beta+\lambda(T_\varepsilon(p)-\alpha)$ misses $\beta$ on the boundary.
+Again by the prism operator the two relative classes agree.
+
+The limit is the affine triangle with vertices $G(a),G(b),G(c)$, where
+$G(x)=\beta+\lambda\varepsilon(x-\alpha)$. Since $G$ multiplies the oriented area by
+$|\lambda\varepsilon|^2>0$ and carries interior points to interior points, this is a
+positive triangle around $\beta$, hence a local orientation class at $w$.
+\end{proof}
+The prism operator for a single singular $2$-simplex is proved in
+\texttt{ClassBiholo/Prism.lean}: two simplices homotopic through simplices whose boundary
+stays in the subspace define the same relative class.
+\end{document}
