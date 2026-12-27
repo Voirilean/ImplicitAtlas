@@ -1,0 +1,33 @@
+\section*{XT3\_FLOER\_SYSTEM\_LIFT：链系沿满拟同构的不变提升}
+
+对应 Pardon, \emph{Implicit atlases and integral virtual fundamental classes}
+(arXiv:1309.2370v6) 引理 7.4.8 与定义 7.5.1。
+
+\subsection*{结论}
+\verb|ImplicitAtlas.Full.FA.SystemLift.exists_lift|：设 $\pi:Q\to W$ 是 $\mathrm{SuperComplex}\,R$ 上
+$F$-模的态射，逐项满且逐三元组为拟同构，$Q$ 的各层偏序集有限，$H$ 在三元组上的作用与 $Q,W,\pi$
+相容，$c$ 是 $W$ 上的不变链系。若 $\mathrm{gr}(H)$ 全为偶数，或 $c$ 的所有积项与面项逐因子为零，
+则存在 $Q$ 上的不变链系 $c'$ 使 $\pi c'=c$。
+
+\subsection*{证明结构}
+\begin{itemize}
+\item \texttt{Tensor.lean}：移植来的幺半结构上张量元素的微分公式与结合子的元素形式。
+\item \texttt{Basic.lean}：以自然数顶点和总生成元为指标的左因子、右因子、内面，以及它们之间的恒等式。
+\item \texttt{Terms.lean}：对任意链族 $F$ 定义右端 $\mu(F)$（积项与面项），由 $F$-模公理得元素级的
+结合律、积与面、面与面交换律；支撑有限性；对 $F$-模态射自然。
+\item \texttt{Closed.lean}：若所有真因子上 $dF=\mu(F)$，则 $d\mu(F)=0$。三组抵消：积与积、积与面、面与面，
+符号由 $\deg t\equiv \mathrm{gr}\,q-\mathrm{gr}\,p+n-1$ 的 Koszul 号给出。
+\item \texttt{Main.lean}：
+  \begin{enumerate}
+  \item 单步提升：拟同构且逐项满时，给定 $db=0$、$\pi b=dc$，存在 $x$ 使 $\pi x=c$、$dx=b$。
+  \item 作用与左右因子、内面交换；支撑在作用下不变（按支撑的归纳定义归纳）。
+  \item 归纳度量 $\mu(t)=\min_{h\in H}\max\{\mathrm{codim}\,s: s\in S_Q(ht)\}$，它在作用下不变；
+  支撑内的真因子与内面度量严格变小。
+  \item 按轨道代表元作良基递归，再用群元素搬运；作用自由保证搬运良定义且等变。
+  \item 归纳证明 $\pi F=c$、$dF=\mu(F)$。偶次情形由 $\mu$ 的等变性传到整条轨道；另一情形两边都为零，
+  且在 $c_t=0$ 处取 $F_t=0$。
+  \end{enumerate}
+\end{itemize}
+
+\subsection*{范围}
+结论与目标陈述一致，没有增加前提。定义 7.5.1 之外的数据（例如基本链的几何来源）不在本卡范围内。

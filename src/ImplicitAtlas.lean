@@ -427,6 +427,11 @@ import ImplicitAtlas.Impl.Full.FA.StrataAssoc.Assoc
 import ImplicitAtlas.Impl.Full.FA.StrataFaceFace.FaceFace
 import ImplicitAtlas.Impl.Full.FA.StrataPosetMaps.Monotone
 import ImplicitAtlas.Impl.Full.FA.StrataProdFace.ProdFace
+import ImplicitAtlas.Impl.Full.FA.SystemLift.Basic
+import ImplicitAtlas.Impl.Full.FA.SystemLift.Closed
+import ImplicitAtlas.Impl.Full.FA.SystemLift.Main
+import ImplicitAtlas.Impl.Full.FA.SystemLift.Tensor
+import ImplicitAtlas.Impl.Full.FA.SystemLift.Terms
 import ImplicitAtlas.Impl.Full.FA.TrivialDecomposition
 import ImplicitAtlas.Impl.Full.FA.TwistedRelations.Coefficients
 import ImplicitAtlas.Impl.Full.FA.TwistedRelations.Main
