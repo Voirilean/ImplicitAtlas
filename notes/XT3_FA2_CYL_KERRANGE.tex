@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Finite dimensional kernel and closed range of the weighted cylindrical operator\\
+(\texttt{XT3\_FA2\_CYL\_KERRANGE})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+For every admissible cylindrical elliptic datum $D$ (order $k\ge 6$, weights $\delta_b,\delta_m$)
+and every bounded realization $X$ of the weighted source and target, the operator
+$X.\mathrm{op}\colon X_s\to X_t$ has closed range and finite dimensional kernel
+(Pardon, arXiv:1309.2370v6, Lemma~B.5.2 and C.4; Lockhart--McOwen).
+The Lean theorem is
+\begin{center}
+\texttt{ImplicitAtlas.Impl.Full.EL.CylindricalFredholm.isClosed\_range\_and\_finiteDimensional\_ker}.
+\end{center}
+No hypothesis beyond those of the card target is used.
+
+\section*{Strategy}
+By Peetre's lemma it suffices to prove, for every source representative $s$ with weak image $\eta$,
+\[
+\|s\|_{\mathrm{src}}\le C\bigl(\|\eta\|_{\mathrm{tgt}}+q(s)\bigr),
+\]
+where $q$ is a finite sum of \emph{probes}: the absolute values of the free constants $c_{e,i}$ at
+the ends and the $L^2$ norms of chart or end components on relatively compact balls.  A probe is
+nonnegative, bounded by the source norm, subadditive and compact (every bounded sequence has a
+subsequence with Cauchy probe values, by Rellich on a cut-off ball and Bolzano--Weierstrass).
+
+\section*{The limit operator (far ends)}
+\begin{itemize}
+\item \texttt{Circle}, \texttt{Cylinder}, \texttt{Symmetry}: the first order estimate on the
+  cylinder for the translation invariant operator $\partial_s+A-\sigma\delta$, using the spectral
+  condition of the end (integer spectrum with the weight away from it, or the gap of a
+  nondegenerate orbit).
+\item \texttt{Weak}: the same estimate for weak $H^1$ solutions, by mollification.
+\item \texttt{Jets}: all orders $\le k$, by differentiating along $\partial_s,\partial_t$.
+\item \texttt{Extend}, \texttt{End}: cut-off and perturbation.  Far out on an end the coefficients
+  are $C^k$ close to the limit, so for $s>T+1$
+  \[
+  \sum_{i,|\alpha|\le k}\|\partial^\alpha\rho_i\|_{L^2(s>T+1)}
+  \le C\Bigl(\sum_{i,|\beta|\le k-1}\|E_{i\beta}\|_{L^2}+\sum_i|c_i|
+  +\sum_{i,|\beta|\le k-1}\|\partial^\beta\rho_i\|_{L^2(T\le s\le T+1)}\Bigr),
+  \]
+  where $E_{i\beta}$ are the jets of the weighted target.
+\end{itemize}
+
+\section*{The compact part}
+\begin{itemize}
+\item \texttt{Probes}: the probes and the comparison of the end norm (one period) with the chart
+  norm on relatively compact pieces of the strip.
+\item \texttt{Local}: interior elliptic estimates on balls of the chart cores and of the end
+  strips; removal of the constant and the weight on the ends.
+\item \texttt{Charts}: a local estimate is transported along a local diffeomorphism and a smooth
+  change of frame.  This gives estimates at every point of a punctured chart target (from a chart
+  core through \texttt{core\_cover}), at the excised edge of a punctured core (there the point is
+  the image of the level $s=w$ of a collar, which lies in the interior of the end strip), and at the
+  start edge $s=0$ of an end (from the core side through the collar change).
+\item \texttt{Basic}: finitely many such balls cover the closure of every punctured core and the
+  compact part $\{0\le s\le T+1\}$ of every end; gluing gives the chart core norms and the end
+  norms, and Peetre's lemma gives the theorem.
+\end{itemize}
+\end{document}
