@@ -842,6 +842,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.VirtualInput.
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Comparison
 import ImplicitAtlas.Impl.Full.XP.Completion.TwoChart.Orientation
+import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Comparison
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Comparison.ObsChart
 import ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Comparison.PointLemmas

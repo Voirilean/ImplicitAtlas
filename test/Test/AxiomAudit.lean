@@ -1163,6 +1163,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_SHEAF"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_STALKS"] },
     { module := voirileanMkName ["Targets", "XT3_TWO_CHART_VANISH"] },
+    { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_ENLARGE"] },
     { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_ENLARGE_COMPARE"] },
     { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_ENLARGE_FUND"] },
     { module := voirileanMkName ["Targets", "XT3_UNIVERSAL_FUNCTIONAL_ENLARGE_REINDEX"] },
