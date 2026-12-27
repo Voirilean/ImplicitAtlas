@@ -1,0 +1,92 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\title{XT3\_VC\_PRODUCT\_BOUNDARY: the absolute and boundary versions of the exterior product}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S 4.2 and Definition 6.3.2, maps
+(6.3.1)--(6.3.3).
+
+\section{Setting}
+
+$\mathcal A$, $\mathcal B$ are implicit atlases on $X$, $Y$, and $P=\mathcal A\sqcup\mathcal B$ is
+the product atlas on $X\times Y$, with boundary
+$\partial(X\times Y)=\partial X\times Y\cup X\times\partial Y$. Write
+$R_\bullet = C^\bullet_{\mathrm{vir}}(X\ \mathrm{rel}\ \partial)_{IJ}$,
+$B_\bullet$ for the partial complex of the boundary and
+$\mathrm{cone}(\alpha\colon B\to R)$ for the absolute partial complex (4.2.5).
+The hypotheses give the maps (6.3.2), $p\colon R_A\otimes R_B\to R_P$, by the twisted shuffle
+formula on invariant chains, natural in the index sets and in the compact sets, and a map (6.3.1)
+induced by $p$ through the Eilenberg--Zilber arrow of Definition A.7.5.
+
+\section{Products with a boundary chain are boundary chains}
+
+\begin{lemma}
+The image of $p\circ(\alpha_A\otimes 1)$ and of $p\circ(1\otimes\alpha_B)$ lies in the image of
+$\alpha_P$, and $\alpha_P$ is injective in every degree.
+\end{lemma}
+\begin{proof}
+It suffices to check this on $x\otimes y$. The product formula writes $p(\alpha x\otimes y)$ as a
+sign times the push forward along $\psi$ of the shuffle product of the two chains, tensored with
+the product of the orientation lines. The deformation map $\psi$ sends
+(boundary part of $\mathcal A$)$\times$(deformation space of $\mathcal B$) into the boundary part
+of $P$, because the atlas boundary of a product chart is
+$\partial_A\times B\cup A\times\partial_B$. Hence the chain is the push forward of a chain on the
+boundary part of $P$. It is invariant under the finite group, since the underlying tensor is and
+the inclusion of the boundary part is equivariant and injective on chains (the coefficient line
+is free). The second case is symmetric. Injectivity of $\alpha_P$ follows from injectivity of
+relative singular chains for a subspace and freeness of the dual orientation line.
+\end{proof}
+
+Consequently there are unique maps $m_1\colon B_A\otimes R_B\to B_P$,
+$m_2\colon R_A\otimes B_B\to B_P$ and $b\colon B_A\otimes B_B\to B_P$ lifting these composites.
+They are chain maps because $\alpha_P$ is injective.
+
+\section{The product on the cones}
+
+For $u=(x_1,y_1)\in\mathrm{cone}(\alpha_A)^i$ and $v=(x_2,y_2)\in\mathrm{cone}(\alpha_B)^j$ set
+\[
+\mu(u\otimes v)=\bigl(m_1(x_1\otimes y_2)+(-1)^i\,m_2(y_1\otimes x_2),\ p(y_1\otimes y_2)\bigr).
+\]
+With $d(x,y)=(-dx,\ \alpha x+dy)$ one checks $d\mu=\mu d$; the only non-formal identity used is
+$m_1(x_1\otimes\alpha x_2)=m_2(\alpha x_1\otimes x_2)$, which holds after applying the injective
+map $\alpha_P$. Clearly $\mu$ restricts to $p$ on $R_A\otimes R_B$. The maps $m_1,m_2,\mu$ are
+natural for every pair of commutative squares compatible with $p$, again by injectivity of
+$\alpha_P$; this gives compatibility with the transfers (4.2.8) and with restriction of compacta.
+
+\section{The virtual complexes}
+
+The weights of Definition 4.2.6 are multiplicative,
+$w_P(I_1\sqcup I_2, J_1\sqcup J_2)=w_A(I_1,J_1)\,w_B(I_2,J_2)$, so $b$ and $\mu$ are morphisms
+of the interval diagrams. Composing the Eilenberg--Zilber arrow, the totalisation of these
+morphisms and the reindexing along $(I_1,I_2)\mapsto I_1\sqcup I_2$ gives
+\[
+C_{\mathrm{vir}}(\partial X)\otimes C_{\mathrm{vir}}(\partial Y)\to C_{\mathrm{vir}}(\partial(X\times Y)),
+\qquad
+C_{\mathrm{vir}}(X)\otimes C_{\mathrm{vir}}(Y)\to C_{\mathrm{vir}}(X\times Y).
+\]
+
+\begin{theorem}
+These maps commute with restriction to compact subsets, the absolute one extends (6.3.1) along
+the inclusions of the relative complexes, and the boundary one commutes with the boundary arrows
+of (4.4.1):
+$(6.3.1)\circ(\beta_A\otimes\beta_B)=\beta_P\circ(\mathrm{bd})$.
+\end{theorem}
+\begin{proof}
+All four statements follow from the corresponding identities of diagram morphisms, naturality of
+the Eilenberg--Zilber arrow in both variables and naturality of reindexing.
+\end{proof}
+
+\section{Lean}
+
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Boundary.proved}.
+The files are \texttt{Product/Boundary/Cone.lean} (lifting and the product of mapping cones, for
+arbitrary complexes) and \texttt{Product/Boundary/Basic.lean} (the geometric image condition and
+the assembly).
+\end{document}
