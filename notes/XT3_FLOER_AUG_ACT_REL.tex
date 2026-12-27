@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Naturality, Unitality, Multiplicativity, and Face Compatibility of the $H$-Action on Augmented Relative Virtual Cochains}
+\author{Voirilean Formalization Notes (\texttt{XT3\_FLOER\_AUG\_ACT\_REL})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note documents the proof of \texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.actRel} (Pardon, \emph{Implicit atlases and integral virtual fundamental classes}, arXiv:1309.2370v6, \S7.3, Definition~7.5.3(iv), Remark~7.5.4).
+Given an $H$-equivariant corner atlas $\mathrm{Atl}$ for an $H$-equivariant flow category diagram $F$, an $H$-invariant subindex family $B$ with subatlas $\mathrm{subB}$ and augmentation data $\mathrm{data}$ whose identifications are compatible with $\mathrm{Atl}$ and whose base labels and fundamental cycles are $H$-equivariant, we establish four properties for any pinned chart-action family $\varphi$ satisfying \texttt{IsChartAct}:
+\begin{enumerate}
+  \item \textbf{Naturality} (\texttt{RelActNatural}): for every $a \preceq c \preceq e \preceq b$ in $F.X.\mathrm{Strata}(t)$, the termwise transport maps \texttt{relActApp} commute with the diagram structure maps \texttt{relMap}.
+  \item \textbf{Unitality}: for $g = 1$, \texttt{relActOf} is heterogeneously equal to $\mathrm{id}_{\mathrm{augRel}(\mathrm{coh}\; t)}$.
+  \item \textbf{Multiplicativity}: for $g, h \in H$, \texttt{relActOf} for $g h$ is heterogeneously equal to the composition of \texttt{relActOf} for $h$ followed by \texttt{relActOf} for $g$.
+  \item \textbf{Face compatibility}: for any face datum $d : T \to U$ and its $g$-translate $d'$ with $d'.k = d.k$, the face pushforward \texttt{facePush} commutes with \texttt{relActOf} (shifted by $-1$ on $T$).
+\end{enumerate}
+
+\section{Transport Infrastructure (\texttt{Transport.lean})}
+To isolate the generic atlas-transport algebra from the flow-category bookkeeping, \texttt{ActRel/Transport.lean} proves five reusable theorems for \texttt{AtlasMap} and \texttt{virtualTransport}:
+\begin{itemize}
+  \item \texttt{atlasMap\_ext}: extensionality of \texttt{AtlasMap} via index bijection, covering-group/obstruction-space HEqs, and chart-map agreement.
+  \item \texttt{virtualTransport\_id} and \texttt{virtualTransport\_comp}: functoriality of \texttt{virtualTransport} on \texttt{atlasMapId} and \texttt{atlasMapComp}, proved by unwinding through \texttt{partialTransport}, \texttt{twistedTransport}, \texttt{rawTransport}, and \texttt{dualObsMap}.
+  \item \texttt{virtualTransport\_faceComponent}: commutation of \texttt{virtualTransport} with \texttt{faceComponent} (used for both \texttt{extendMap} and \texttt{faceVirtual}), proved by combining \texttt{virtualTransport\_extend} (commutation of \texttt{virtualTransport} with \texttt{tensorCycle} $\gg$ \texttt{extendVirtualRel} via \texttt{adjoinRel\_transport} and \texttt{dualObsMap\_adjoinDual}) with \texttt{virtualTransport\_comp}.
+  \item \texttt{virtualTransport\_pushOp}: commutation of \texttt{virtualTransport} with the stratum pushforward \texttt{pushOp} when two \texttt{AtlasMap}s share the same \texttt{LabelIso} and agree on the closed stratum inclusion.
+\end{itemize}
+
+\section{Proof of \texttt{actRel} (\texttt{Main.lean})}
+\begin{enumerate}
+  \item \textbf{Slot and cycle equivariance}: Using \texttt{Atl.lift\_spec}, \texttt{ActChart.triple\_translate}, and \texttt{h\_seed}, each index $a$ and its image $(\varphi\; s\; u\; h).\mathrm{idx}\; a$ have equal base labels and heterogeneously equal seed cycles. Hence \texttt{CycleProduct.cycleProd\_vt} shows that \texttt{vectorTransport} sends \texttt{data.restrCycle} and \texttt{data.faceCycle} to their $g$-translates.
+  \item \textbf{Naturality}: \texttt{relMap} factors as \texttt{shiftMap (extendMap ...)} followed by \texttt{pushMap}. Commutation with \texttt{extendMap} follows from \texttt{virtualTransport\_faceComponent}, using \texttt{h\_restr} and \texttt{Atl.chartAct\_restr} to verify the \texttt{AtlasMap} square via \texttt{atlasMap\_ext}. Commutation with \texttt{pushMap} is immediate when $a = c$ (\texttt{pushMap\_self}) and follows from \texttt{virtualTransport\_pushOp} when $a \neq c$.
+  \item \textbf{Unitality and multiplicativity}: Using \texttt{F.gen.triple\_one}, \texttt{F.strataAct\_one}, \texttt{Atl.barAct\_one}, \texttt{Atl.chartAct\_one} (resp.\ the \texttt{\_mul} counterparts), \texttt{atlasMap\_ext} identifies the action maps with \texttt{atlasMapId} (resp.\ \texttt{atlasMapComp}), so \texttt{virtualTransport\_id} (resp.\ \texttt{virtualTransport\_comp}) reduces \texttt{relActApp} to the identity (resp.\ composition). General flag-sum reindexing lemmas lift termwise identity/composition to \texttt{relActOf}.
+  \item \textbf{Face compatibility}: \texttt{ResolutionPullback.Atlas.translate\_faceStratum} identifies $g \cdot \mathrm{faceStratum}(d, s)$ with $\mathrm{faceStratum}(d', g \cdot s)$. Termwise commutation of \texttt{faceComp} with \texttt{relActApp} follows from \texttt{virtualTransport\_faceComponent}, \texttt{h\_face}, \texttt{Atl.chartAct\_face}, and constancy of \texttt{data.faceSign}. Evaluating both sides of the \texttt{facePush} square on flag-sum generators and using \texttt{not\_isTopPair\_face} to cancel \texttt{bdArrowApp} against \texttt{faceHom}'s \texttt{eqToHom} closes the equality.
+\end{enumerate}
+
+\end{document}
