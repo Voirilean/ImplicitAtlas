@@ -1,0 +1,31 @@
+\section*{XT3\_TRF\_FIT\_EUCLID: a simultaneous geometric triangulation in $\mathbb{R}^N$}
+
+\textbf{Statement proved} (\texttt{...Cofinal.TriangFromTube.Glue.Main.Fit.PL.proved}).
+Given finitely many finite triangulations $T_i$ of compact spaces $X_i$ together with vertex maps
+$c_i$ into $\mathbb{R}^N$ whose affine extensions $\varphi_i$ are injective, and $\varepsilon>0$, there are
+triangulations $T'_i$ of the same spaces and vertex maps $c'_i$ such that the extensions $\varphi'_i$ are
+injective, $\varepsilon$-close to $\varphi_i$, and any two geometric faces (from the same or different $i$)
+meet in the empty set or in a common face.  Here the geometric face of a vertex set $A$ is the
+convex hull of $c(A)$ (\texttt{geoFace}).
+
+No perturbation is needed: the construction gives $\varphi'_i=\varphi_i$ exactly.
+
+\textbf{Construction.}
+\begin{enumerate}
+\item For every simplex $j=(i,A)$ choose a linear left inverse of $w\mapsto(\sum w_a,\sum w_a c_i(a))$,
+which is injective because $\varphi_i$ is.  This gives finitely many affine functions (the barycentric
+coordinates, the sum condition and the residual coordinates) whose sign conditions cut out the
+closed simplex $C_j=\operatorname{conv}c_i(A)$.
+\item Let $U=\bigcup_j C_j$.  The cells of the hyperplane arrangement inside $U$ are indexed by the
+sign vectors attained on $U$; $U$ is closed under passing to faces of a sign vector, and bounded.
+Choose one point in each cell.
+\item The barycentric subdivision: simplices are chains of sign vectors for the face order.  Every
+point of $U$ is a convex combination of chosen points along a chain (induction on the number of
+non-zero signs, pushing along the ray from the chosen point of its cell to the boundary of the
+cell), and such a representation is unique (induction on the support).
+\item $T'_i$ consists of the chains of cells contained in $\varphi_i(X_i)$, with vertex map the chosen
+points.  Its realisation maps homeomorphically onto $\varphi_i(X_i)$, which gives the homeomorphism
+$X_i\cong|T'_i|$ and $\varphi'_i=\varphi_i$.
+\item Two geometric faces are spanned by chosen points along chains; by uniqueness their
+intersection is spanned by the common vertices.
+\end{enumerate}
