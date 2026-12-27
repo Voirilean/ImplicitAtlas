@@ -635,6 +635,9 @@ import ImplicitAtlas.Impl.Full.GW.GromovLocal.Interior.Smooth
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Interior.Square
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Neck.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Neck.Decay
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.C1.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.C1.Core
+import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.C1.Local
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.Smooth.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.Smooth.Beurling
 import ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.Smooth.Cauchy

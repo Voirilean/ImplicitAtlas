@@ -1,0 +1,37 @@
+\section{\(C^1\) regularity at a puncture}
+Let \(v\) be continuous on the unit disc \(D\), smooth on \(D\setminus\{0\}\), with
+\(\partial_tv=A(v)\,\partial_sv\), \(A^2=-1\), and \(|Dv(z)|\le C|z|^{\beta-1}\) for some
+\(\beta>0\). Then \(v\) is \(C^1\) near \(0\) (\texttt{Basic.proved}; McDuff--Salamon,
+Theorem 4.1.2, the first of the two analytic steps).
+
+\subsection{Normalisation}
+A complex basis for \(J_0=A(v(0))\) identifies the model space with \(\mathbb C^n\) so that
+\(J_0=i\) (\texttt{exists\_complex}), and \(v(0)=0\). Take \(\beta\le 1/2\). The derivative
+bound gives \(|v(z)|\le (C/\beta)|z|^\beta\) and a \(\beta\)-H\"older estimate on the disc of
+radius \(1/2\) (\texttt{radial}, \texttt{holder\_of}). The equation becomes
+\(\bar\partial u=Q(u)\,\partial u\) with \(Q(y)=(i+B(y))^{-1}(i-B(y))\), \(Q(0)=0\).
+
+\subsection{Localisation}
+For cut-offs \(\chi\) (radius \(r\) to \(2r\)) and \(\chi_2\) (radius \(2r\) to \(3r\)) put
+\(f=\chi u\) and \(M=\chi_2 Q(u)\). Then \(\bar\partial f=M\,\partial f+k\) off the origin, with
+\(k\) a compactly supported \(C^1\) function vanishing near \(0\). With
+\(\alpha=\beta/2\) both \(\sup|M|\) and the \(\alpha\)-H\"older constant of \(M\) tend to \(0\)
+as \(r\to 0\).
+
+\subsection{A regular solution}
+The Beurling transform \(S\) is bounded on \(\alpha\)-H\"older functions supported in the unit
+disc, so for small \(r\) the iteration solves \(w=M\,Sw+k\) with \(w\) H\"older
+(\texttt{Core.fixed}). With the Cauchy transform \(T\) one has \(\bar\partial Tw=w\),
+\(\partial Tw=Sw\), and \(Tw\in C^1\).
+
+\subsection{Uniqueness}
+The difference \(d=f-Tw\) is continuous, \(C^1\) off \(0\), H\"older at \(0\), decays like
+\(1/|z|\), and satisfies \(\bar\partial d=M\,\partial d\) with \(|M|\le 1/2\). Apply
+\(\int|\bar\partial g|^2=\int|\partial g|^2\) to
+\(g=\varphi_R\,(d(0)+\psi_\varepsilon(d-d(0)))\), where \(\psi_\varepsilon\) removes a disc of
+radius \(\varepsilon\) and \(\varphi_R\) cuts off at radius \(R\). The error terms are
+\(O(\varepsilon^{2\beta})+O(R^{-2})\). Hence \(\partial d=0\), so \(Dd=0\) off the origin and
+\(d=0\) (\texttt{Core.vanish}). Therefore \(u=Tw\) on the disc of radius \(r\).
+
+The operators \(T\), \(S\) and their properties are those of
+\texttt{Regularity.Smooth.cauchyOps}; the abstract argument is \texttt{Local.of\_ops}.
