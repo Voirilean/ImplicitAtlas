@@ -1,0 +1,59 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{XT3\_FA2\_FLOER\_LIN\_CONT\_NORMS\_SRC: Continuity of Source Norms under Geometric Trivializations (C.13)}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+We prove \texttt{FloerGeometricSrcNormsContinuous} (Pardon C.13) assuming the local and tail
+multiplier continuity hypotheses \texttt{hl : FloerLocalMultiplierContinuity} and
+\texttt{ht : FloerTailMultiplierContinuity}.
+
+Given a reference datum $x_0$ in the parameter fiber $\mathrm{FloerParameterFiber}(T,p,q,k,\delta)$,
+an open subset $U$ in the final topology $\mathrm{FloerOperatorTopology}$, a geometric
+trivialization $g$ over $U$, a point $x_1 \in U$, and $\varepsilon > 0$, we construct an open
+neighborhood $O \ni x_1$ in $\mathrm{FloerOperatorTopology}$ such that for every $x \in U \cap O$
+and every $w \in g.W$,
+\[
+  \bigl|\|\mathrm{srcIso}_x(w)\| - \|\mathrm{srcIso}_{x_1}(w)\|\bigr| \le \varepsilon \|w\|.
+\]
+
+\section{Proof Architecture}
+The proof is decomposed into four Lean modules under
+\texttt{Continuity/Norms/Src/}:
+\begin{enumerate}
+  \item \textbf{\texttt{Setup.lean}}: Provides coordinate pairing (\texttt{pairEquiv}), compact
+  thickenings, open core/tail neighborhoods in \texttt{FloerOperatorTopology}
+  (\texttt{fiberCoreSet}, \texttt{fiberTailSet}), reverse triangle inequalities for
+  \texttt{chartSobolevNormVec} and \texttt{floerTailNorm}, unpacking of
+  \texttt{SameNormChoiceData} casts (\texttt{cast\_sourceNorm\_eq},
+  \texttt{cast\_sourceCarrier\_mem}), and \texttt{extra\_patches\_bound} via
+  \texttt{FloerModels.proved}.
+  \item \textbf{\texttt{Patch.lean}}: For each patch $j \in \mathrm{Fin}(c_0.m)$, expresses the
+  transported patch expression as $\Phi_{\mathrm{patch}}(u_0^{\mathrm{coord}}, u_x^{\mathrm{coord}})
+  (P_j^{\mathrm{expr}}(\xi))$ for a smooth operator-valued map $\Phi_{\mathrm{patch}}$ on the
+  chart-diagonal domain, thickens the compact image of $\overline{U_{\mathrm{mid}}}$, and applies
+  \texttt{hl} together with the Sobolev embedding \texttt{FloerEndMap.Topo.embed} to obtain
+  \texttt{patch\_diff\_continuous}.
+  \item \textbf{\texttt{TailFar.lean}}: For each end $b \in \mathrm{Bool}$, expresses the
+  transported tube expression via a smooth map $\Phi_{\mathrm{tail}}(t, \log_A u_0, \log_A u_x)$
+  on the tube-diagonal domain, proves a uniform $C^0$ bound on $\mathrm{endStrip}(N_0 + 2)$ from
+  \texttt{FloerTailBound}, and applies \texttt{ht} to obtain a cutoff $R_{\mathrm{far}} \ge N_0 + 2$
+  and an open tail neighborhood $O_{\mathrm{far}} \ni x_1$ controlling the weighted tail norm on
+  $\mathrm{endStrip}(R_{\mathrm{far}} + 1)$ (\texttt{tail\_far\_continuous}).
+  \item \textbf{\texttt{TailBand.lean}}: Covers the compact band
+  $[0,1] \times [N_0, R_{\mathrm{far}} + 1]$ by finitely many small balls $V_\ell$, controls the
+  tube difference on each $V_\ell$ using \texttt{hl} and a single extra patch $P_{\mathrm{mid}}$
+  (via \texttt{extra\_patches\_bound} and reflection invariance \texttt{enorm\_reflectAt\_le}), and
+  glues the band and far-tail integral bounds via \texttt{weakWordUnique\_ae} and
+  \texttt{Seminorm.ae\_ne\_line} to prove \texttt{tail\_diff\_continuous}.
+  \item \textbf{\texttt{Main.lean}}: Intersects the $c_0.m$ patch neighborhoods and $2$ tail
+  neighborhoods (each with tolerance $\varepsilon / (c_0.m + 2)$) and combines them via the reverse
+  triangle inequalities to conclude \texttt{proved : FloerGeometricSrcNormsContinuous}.
+\end{enumerate}
+
+\end{document}
