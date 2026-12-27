@@ -1,0 +1,145 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Notes for card \texttt{XT3\_FLOER\_AUGQ\_GOOD\_2OF3}}
+\author{Implicit Atlas formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Statement}
+
+Let $A$ be an atlas on $X$ with labels $\iota$ and dimension $d$, let
+$h_U\colon \mathrm{UnitsAt}(A.\mathrm{lab},R)$, let $x\in X$, and let
+$a\subseteq b$ be finite subsets of $\iota$. Assume that the point $x$ is good
+in both charts $a$ and $b$ (\texttt{Good A x a} and \texttt{Good A x b}; this is
+Pardon's $x\in V_a\cap V_b$ in the notation of Definition~4.1.2--4.1.3),
+equivalently $x\in A.\mathrm{regularImage}\,a\cap A.\mathrm{regularImage}\,b$
+(lemma \texttt{mem\_regularImage\_iff\_good}).
+
+Writing $F=\mathrm{relDiagram}(A,R,h_U,\langle\{x\},\mathrm{isCompact\_singleton}\rangle)$
+for the right-endpoint-weighted relative interval diagram of Pardon,
+Definition~4.2.6, equations (4.2.8)--(4.2.10), the card proves
+\[
+  \mathrm{isQuasiIso}\bigl(\mathrm{vertexIncl}\,F\,b\bigr)
+  \quad\Longrightarrow\quad
+  \mathrm{isQuasiIso}\bigl(\mathrm{vertexIncl}\,F\,a\bigr).
+\]
+The Lean declaration is
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.AugQiso.GoodTwoOfThree.good\_two\_of\_three},
+and the locked target \texttt{verify\_XT3\_FLOER\_AUGQ\_GOOD\_2OF3} is its
+exact specialization.
+
+\section*{Mathematical proof}
+
+Everything takes place degreewise on homology. Put
+$K=\langle\{x\},\mathrm{isCompact\_singleton}\rangle$ and $F=\mathrm{relDiagram}(A,R,h_U,K)$.
+
+\paragraph{1. All-degree edge boundary.}
+For $a<b$ in the poset of finite subsets of $\iota$ and every degree $q\in\mathbb Z$,
+a cycle $w\in (F.\mathrm{obj}\,a\,b\,h)_{q}$ gives, by inserting the edge flag
+$(a<b)$ in the length-one column of the homotopy colimit total complex, a chain
+$y\in (\mathrm{totalDiagram}\,F)_{q-1}$ with
+\[
+  d\,y \;=\; (\mathrm{vertexIncl}\,F\,b)_{q}\,
+      \bigl((F.\mathrm{map}\,h\,h\,h\,\mathrm{le\_rfl})_{q} w\bigr)
+    - (\mathrm{vertexIncl}\,F\,a)_{q}\,
+      \bigl((F.\mathrm{map}\,h\,h\,\mathrm{le\_rfl}\,h)_{q} w\bigr).
+\]
+This is the all-degree form \texttt{edge\_boundary\_gen} of Pardon's edge
+boundary computation used in the proof of Appendix~A.7 (Lemma~A.7.3); the
+degree-zero version is \texttt{edge\_boundary} in the mainline. Passing to
+homology classes yields the commutation relation \texttt{vertex\_edge\_gen}:
+for every degree $q$,
+\[
+  H_q(\mathrm{vertexIncl}\,F\,b)\circ H_q(F.\mathrm{map}\,h\,h\,h\,\mathrm{le\_rfl})
+  \;=\;
+  H_q(\mathrm{vertexIncl}\,F\,a)\circ H_q(F.\mathrm{map}\,h\,h\,\mathrm{le\_rfl}\,h).
+\]
+
+\paragraph{2. The two transfers.}
+The maps above are the two relative transfers out of the $(a,b)$-term:
+\[
+  u:=F.\mathrm{map}\,h\,h\,h\,\mathrm{le\_rfl}
+    = \mathrm{relTransfer}\,(a,b)\to(b,b),
+  \qquad
+  v:=F.\mathrm{map}\,h\,h\,\mathrm{le\_rfl}\,h
+    = \omega_{b,a}\cdot \mathrm{relTransfer}\,(a,b)\to(a,a),
+\]
+where $\omega_{b,a}=\mathrm{transitionWeight}(b,a)$ is a unit
+(\texttt{transitionWeight\_unit}).
+
+For $u$: the equality with the unweighted transfer follows from
+\texttt{relDiagram\_map} and \texttt{transitionWeight\_self}, and
+\texttt{leftGrow\_quasiIso} (Pardon, \S4.2, Lemma~4.3.1: the transfer of
+relative partial virtual cochains $(I,J)\to(J,J)$ is a quasi-isomorphism at a
+point of $V_I\cap V_J$) gives that $u$ is a quasi-isomorphism.
+
+For $v$: in degree $q=0$, the twisted transfer $(a,b)\to(a,a)$ induces a
+bijection on the top chain homology by \texttt{twisted\_bij} (Pardon,
+Lemma~4.3.1; the proof uses that the fixed part of the chain action over the
+obstruction line has the expected rank), and the regrading
+$(m-k)$-identification \texttt{regrade\_bijective\_zero} transports this to
+cochain degree $0$. In degrees $q\ne 0$, both the source and the target
+homology of the partial relative complexes vanish by purity
+(\texttt{PartialPurity.purity}, Pardon Lemma~4.3.1). Multiplication by the
+unit $\omega_{b,a}$ preserves the degreewise homology bijections because of
+\texttt{bij\_smul} and \texttt{hsmul}. Hence $v$ is a quasi-isomorphism.
+
+\paragraph{3. Degreewise two-of-three.}
+Fix $q$. The edge relation of Step~1 states
+\[
+  H_q(\mathrm{vertexIncl}\,F\,b)\circ H_q(u)
+  \;=\;
+  H_q(\mathrm{vertexIncl}\,F\,a)\circ H_q(v).
+\]
+The maps $H_q(u)$, $H_q(v)$ and $H_q(\mathrm{vertexIncl}\,F\,b)$ are all
+bijective by Step~2 and the hypothesis. The abstract lemma
+\texttt{bijective\_of\_comm} then gives that $H_q(\mathrm{vertexIncl}\,F\,a)$
+is bijective; as $q$ was arbitrary,
+$\mathrm{vertexIncl}\,F\,a$ is a quasi-isomorphism. This is packaged as
+\texttt{vertexIncl\_quasiIso\_of\_edge}.
+
+\paragraph{4. The boundary case.}
+The target statement does not assume $x\notin A.\mathrm{boundary}$. If
+$x\in A.\mathrm{boundary}$, then for every $s\subseteq t$ and every degree $q$
+the object $F.\mathrm{obj}\,s\,t = (\mathrm{partialRel}\,A\,R\,s\,t)(K)$ has
+subsingleton homology: at $q=0$ this is \texttt{stalk\_vanish} (the
+boundary vanishing of Pardon Lemma~4.3.1), and for $q\ne0$ it is purity.
+Consequently every term $\mathrm{flagValue}\,F\,\sigma$ in the homotopy
+colimit is acyclic in every degree, so by the column filtration
+(\texttt{total\_ex}) the totalization $\mathrm{totalDiagram}\,F$ has
+subsingleton homology in every degree, and the source
+$F.\mathrm{obj}\,a\,a$ does too. Thus the homology map of
+$\mathrm{vertexIncl}\,F\,a$ is a bijection in every degree, without using the
+hypothesis on $b$.
+
+In the remaining case $x\notin A.\mathrm{boundary}$, the assumptions
+\texttt{Good A x a} and \texttt{Good A x b} give
+$x\in A.\mathrm{regularImage}\,a\cap A.\mathrm{regularImage}\,b$, so Steps
+1--3 apply. When $a=b$ the conclusion is the hypothesis itself.
+
+\section*{Formalization notes}
+
+The new module is
+\texttt{src/ImplicitAtlas/Impl/Full/FA/AugmentedCoherence/AugQiso/AugEnlarge/GoodTwoOfThree.lean}.
+It contains:
+\begin{itemize}
+  \item \texttt{edge\_horizontal}, \texttt{castX\_map}, \texttt{edge\_cast\_gen},
+        \texttt{edge\_boundary\_gen}, \texttt{vertex\_edge\_gen};
+  \item \texttt{bijective\_of\_comm} and \texttt{vertexIncl\_quasiIso\_of\_edge};
+  \item \texttt{regrade\_bijective\_zero};
+  \item \texttt{good\_two\_of\_three}, the required declaration.
+\end{itemize}
+No orientability hypothesis, no boundary hypothesis on the point, and no
+additional assumptions beyond the ones in the locked target are used; purity
+and the boundary vanishing provide the boundary case.
+
+\end{document}
