@@ -1,0 +1,32 @@
+\section{Openness of the domain of the reference trivialization}
+
+Pardon, arXiv:1309.2370v6, C.13.2. The declaration \texttt{proved} of
+\texttt{Trivialization.Open} states that the parameters that can be trivialized from a reference
+datum \(x_0\) form an open set for the operator topology (\texttt{FloerTrivializationDomainOpen}).
+
+\subsection{Reduction to one stage}
+The operator topology is a colimit over stages; openness is checked stage by stage and then
+fibrewise (\texttt{fiber\_open}). At a stage one needs that each of the three conditions of the
+domain is stable for parameters uniformly close to a given one.
+
+\subsection{Uniform closeness}
+The end-tail bound of the stage topology gives closeness of the outward maps on the whole
+plane, not only on compacta (\texttt{Closeness.lean}, \texttt{unif}): for every open
+neighbourhood \(W\) of the diagonal of \(M\times M\), nearby maps are \(W\)-close everywhere.
+A compact set \(K\) inside an open \(U\subset Y\times M\) admits such a \(W\) with
+\((y,m)\in K\), \((m,m')\in W\Rightarrow (y,m')\in U\) (\texttt{diag\_tube}).
+
+\subsection{Patches and end tubes}
+The patch condition is stable since the closure of the region is compact (\texttt{patch\_cond}).
+The tube condition is compactified by \(s\mapsto \rho(s)=2s/(1+\sqrt{1+4s^2})\), for which
+\(\rho/(1-\rho^2)=s\); the compactified map takes the orbit at \(\rho=\pm1\), and the image of
+the compactified end is a compact subset of the open tube (\texttt{tube\_cond}).
+
+\subsection{Transport}
+The two transport conditions (invertibility of the transport and of its complex part
+\(\tfrac12(P-J_1PJ_0)\)) are read in charts, where the almost complex structures and the
+transport depend continuously on the point (\texttt{local\_ok}). The closure of the data
+includes the limit points \((\pm R,\gamma(t),\gamma(t))\) on the diagonal; there the transport is
+the identity and \(\tfrac12(1-J_1J_0)\) is invertible because \(J_0\) and \(J_1\) are compatible
+with the same symplectic form (\texttt{isUnit\_diag}). Compactness of the closure and a finite
+subcover give stability (\texttt{transport\_cond}).
