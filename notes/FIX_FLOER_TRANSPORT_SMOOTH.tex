@@ -1,0 +1,25 @@
+\section*{FIX\_FLOER\_TRANSPORT\_SMOOTH}
+
+\textbf{Change.} In \texttt{Specs/Full/EL/FloerLinearizationContinuitySplit.lean} the field
+\texttt{FloerRealTransport.smooth\_in\_charts} required \texttt{ContDiffOn $\mathbb R$ $\top$}. In the
+pinned mathlib the smoothness order has type \texttt{WithTop $\mathbb N\infty$}, so $\top$ is
+$\omega$: the chart expression had to be real analytic. It is now \texttt{ContDiffOn $\mathbb R$
+$\infty$}. No other declaration and no target is changed.
+
+\textbf{Why the old form was wrong.} Take $M=T^2$ with the form $dx_1\wedge dx_2$. Let every
+preferred chart be a translation chart, except at one point $x_*$, where it is $\psi$ composed with
+the translation chart, $\psi(x_1,x_2)=(x_1,x_2+h(x_1))$ with $h$ smooth, $h=0$ for $x_1\le 0$ and
+$h>0$ for $x_1>0$. This is a $C^\infty$ symplectic manifold. Choose a point $y$ near $x_*$, the
+charts $b_1=y$, $b_2=x_*$, and $z=x_*$. Suppose a transport $P$ exists. Its chart expression $H(p,q)$
+is analytic near $(0,0)$, and $P(z,z)=\mathrm{id}$ gives $D\psi(p)=H(p,\psi(p))$ for $p$ near $0$.
+Where $p_1<0$ we have $\psi=\mathrm{id}$, hence $H(p,p)=I$; by the identity theorem $H(p,p)=I$ on a
+whole neighbourhood of $0$. So $w=\psi-\mathrm{id}$ satisfies
+$|Dw(p)|=|H(p,p+w(p))-H(p,p)|\le L\,|w(p)|$ and vanishes at a point; by Gr\"onwall $w=0$,
+contradicting $h>0$ for $p_1>0$. Hence this target carries no \texttt{FloerRealTransport} at all.
+The parameter fibre over it is not empty (a small Morse Hamiltonian has non-degenerate constant
+orbits, with constant cylinders), so \texttt{FloerGeometricTrivializationExists} was false.
+
+\textbf{Effect.} With $\infty$ the existence statement is provable (parallel transport is only
+smooth). The statements about norms and operators quantify over all such trivializations, so they
+now cover $C^\infty$ transports, which is the strength the paper uses. The statement
+\texttt{FloerLinearizationContinuity} does not mention the transport and is unchanged.

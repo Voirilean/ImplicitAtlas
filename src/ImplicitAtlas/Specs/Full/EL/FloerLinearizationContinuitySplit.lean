@@ -39,7 +39,7 @@ structure FloerRealTransport (T : FloerTarget) where
     ∀ (b₁ b₂ : T.M), z₁ ∈ (extChartAt T.I b₁).source → z₂ ∈ (extChartAt T.I b₂).source →
       ∃ (V₁ V₂ : Set T.E), IsOpen V₁ ∧ IsOpen V₂ ∧
         extChartAt T.I b₁ z₁ ∈ V₁ ∧ extChartAt T.I b₂ z₂ ∈ V₂ ∧
-        ContDiffOn ℝ ⊤
+        ContDiffOn ℝ ∞
           (fun p : T.E × T.E =>
             let w₁ := (extChartAt T.I b₁).symm p.1
             let w₂ := (extChartAt T.I b₂).symm p.2
