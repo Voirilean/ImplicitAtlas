@@ -1148,6 +1148,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LIFTED_CHOICES_INDEP_PUREAUG"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LIFTED_CHOICES_INDEP_RELCECH"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LIFTED_CHOICES_SHRINK"] },
+    { module := voirileanMkName ["Targets", "XT3_STEENROD_LIFTED_CHOICES_SUBATLAS"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LOCAL_MODELS"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_LOCAL_PUSH"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_NATURALITY"] },

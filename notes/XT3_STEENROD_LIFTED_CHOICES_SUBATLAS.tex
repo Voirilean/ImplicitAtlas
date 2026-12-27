@@ -1,0 +1,45 @@
+\section*{XT3\_STEENROD\_LIFTED\_CHOICES\_SUBATLAS}
+
+Pardon, arXiv:1309.2370v6, Lemma 5.2.1 for the lifted virtual class of \S5.2.
+
+\paragraph{Statement.}
+Let $A$ be an implicit atlas on $X$ with index set $I$, $S\subseteq I$ a subatlas, and let
+virtual inputs for $A$ and for $A|_S$ use the same orientation identification (restricted to
+$S$).  For all virtual resolutions $W$ of the first and $W'$ of the second the lifted classes agree.
+
+\paragraph{Proof.}
+Let $z$ be a fundamental cycle of the added obstruction spaces $E_{I\setminus S}$.
+\begin{enumerate}
+\item The exterior product $x\mapsto x\otimes z$, followed by extension by zero, is a morphism of
+virtual cochain presheaves $\Phi\colon C^\bullet_{\mathrm{vir}}(A|_S)\to
+C^\bullet_{\mathrm{vir}}(A)$.
+\item The same product on obstruction chains gives $\Psi$, with
+$(4.2.12)_A\circ\Phi=\Psi\circ(4.2.12)_{A|_S}$ on the nose.
+\item $\Psi$ takes a fundamental cycle of $E_S$ to one of $E_I$, so $\tau_A\circ\Psi=\tau_{A|_S}$
+on $H_0$.
+\item $\Phi$ commutes with the orientation identifications on $H^0$.
+\item The boundary, the orientation sheaf and hence the closed pair $(X,\partial X)$ are the same
+for $A$ and $A|_S$.  Card \texttt{XT3\_STEENROD\_LIFTED\_CHOICES\_INDEP} applies to the pair
+$(\Phi,\Psi)$ and gives the equality of classes.
+\end{enumerate}
+
+\paragraph{Local orientability is not an extra assumption.}
+Step 4 uses local orientability of $A$ over $\mathbb Z$, which the statement does not assume.
+It follows from the virtual input.  At a regular zero $y\in s_J^{-1}(0)$ choose a point of $X$
+under it.  The orientation identification $e$ is an isomorphism from the fibre of the orientation
+system to $\mathrm{Hom}_R(\mathfrak o_{E_J},\mathfrak o_{X_J^{\mathrm{reg}},y})$, and by
+equivariance every value of $e$ intertwines the two stabilizer actions.  Hence every
+homomorphism intertwines them: $A$ is locally orientable over $R$.  Both actions over
+$\mathbb Z$ are signs.  If $R\neq 0$ and two signs disagreed for some stabilizer element $g$, then
+$2=0$ in $R$ and $g$ would have even order, contradicting the invertibility of the group orders
+in $R$.  This last step is the lemma \texttt{orientable\_of\_over} of the independence card.
+
+\paragraph{The zero ring.}
+If $R=0$ every complex of $R$-modules is zero, so all chain maps agree and every chain map is a
+quasi-isomorphism.  The statement then holds trivially; no orientability is needed or claimed.
+
+\paragraph{Lean.}
+Module \texttt{Impl/Full/XP/Completion/SteenrodAndComparison/LiftedChoices/Subatlas/Basic}:
+\texttt{orientableOver\_of\_input}, \texttt{sameClass\_of\_subsingleton},
+\texttt{subatlas\_sameClass}, \texttt{proved}.  The construction of $\Phi$ and $\Psi$ repeats the
+one inside the functional version of Lemma 5.2.1 (\texttt{enlarge\_finite}).
