@@ -1,0 +1,24 @@
+\section*{XT3\_FLOER\_AUGQ\_LEFTGROW}
+
+Pardon \S4.2: for $I\subseteq J$ and $x\in V_I\cap V_J$ the transfer of relative partial
+virtual cochains $(I,J)\to(J,J)$ is a quasi-isomorphism at $\{x\}$. No local orientability is
+assumed. Lean: \texttt{FA.AugmentedCoherence.AugQiso.leftGrow\_quasiIso}.
+
+\paragraph{Outside the top degree and on the boundary.} Both stalks are concentrated in
+degree zero by partial purity (which only uses invertibility of the isotropy orders), and both
+degree zero stalks vanish at boundary points.
+
+\paragraph{Interior points.} The top degree map is a retract of the map of chains before
+taking invariants, so it suffices to treat the latter. The deformation parameter $t$ of
+$(I,J)$ is supported on $I$, hence this map is induced by the inclusion
+$\mathrm{deform}(I,J)\subseteq\mathrm{deform}(J,J)$. The slices $t=1_I$ and $t=1_J$ compute
+the respective groups. Around each of the finitely many points of the $(I,J)$ slice over $x$
+take a local projection chart $X_J\cong\mathbb R^m\times E_{J\setminus I}$, small balls inside
+disjoint neighbourhoods, and the lift $\Phi(v,\varepsilon)$ replacing the second coordinate
+by $\varepsilon$ (structure \texttt{SliceLift}). The homotopy
+\[
+t_\lambda=1_I+\lambda 1_{J\setminus I},\qquad x_\lambda=\Phi(v,\lambda e_{J\setminus I})
+\]
+starts at the inclusion and ends at a homeomorphism from an open part $N$ of the $(I,J)$ slice
+onto an open part $M$ of the $(J,J)$ slice. It never hits the support unless it started there.
+Excision for $N$ and $M$, the slice isomorphisms and homotopy invariance give the claim.
