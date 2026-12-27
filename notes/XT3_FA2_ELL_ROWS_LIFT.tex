@@ -1,0 +1,37 @@
+\section*{XT3\_FA2\_ELL\_ROWS\_LIFT: the nodal lifting (B.5.9)}
+
+\textbf{Source.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Lemma B.5.2, B.5.9 (with B.4, C.4).
+
+\textbf{Statement.} For every \texttt{LinearizedDatum} $L$ whose cylindrical data is admissible at
+$(k,\delta_b,\delta_m)$ and satisfies \texttt{endDecay}, and every \texttt{ComparisonRealization}
+$R$, \texttt{NodalLifting} holds: if $D_W x$ lies in the image of the ordinary target, then $x$
+lies in the image of the ordinary source.
+Lean: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.Rows.Lifting.proved}.
+The hypothesis \texttt{endDecay} is part of the card statement and is not used.
+
+\textbf{Proof.} By \texttt{nodalLifting\_iff\_representative} it suffices to build an ordinary
+representative $u$ whose inclusion represents $x$. The core part and the main ends are unchanged.
+On a bubble end the weighted representative is $c+e^{-\delta_b s}\rho$.
+\begin{enumerate}
+\item (\texttt{Represent}) Each component of $\rho$ has a $1$-periodic $C^1$ representative with a
+weak jet of order $k$, square integrable over one period, and bounded for distance $\ge 1$
+(Sobolev embedding on translated balls).
+\item (\texttt{Chart}) Two branches of the complex logarithm invert the bubble parameter on slit
+planes. By periodicity $V(z)=c+e^{-\delta_b s}\rho$ is well defined and $C^1$ on the punctured
+disc. Since $e^{-\delta_b s}=|z|^{\delta_b}$ and $\delta_b>0$, $V$ extends continuously with
+$V(0)=c$.
+\item (\texttt{Weak}) On the strip the weak equation of a $C^1$ function is the classical one. The
+chain rule and the identity of \texttt{HasBubbleDiscOperator} give
+$M(D_{\rm disc}V-f)=0$, where $M=v_0-v_1J$, $v=\partial_s P\ne0$, $P$ the bubble parameter and
+$f$ the continuous representative of the disc form. Since $J^2=-1$, $M$ is injective. Hence
+$D_{\rm disc}V=f$ on the punctured disc.
+\item Node removability (\texttt{localEllipticAnalysis}) gives the weak equation across $0$ and
+$V\in W^{k,2}_{\rm loc}(D^2)$.
+\item (\texttt{Sector}) Near the unit circle, on two sectors, the chain rule is iterated on sums of
+products (smooth coefficient)$\times$(jet entry composed with a logarithm branch), which gives
+$V\in W^{k,2}$ there. A finite cover (the disc of radius $3/4$ and the two sectors) gives
+$V\in W^{k,2}(D^2)$.
+\item (\texttt{Basic}) The inclusion of $u$ differs from the weighted representative of $x$ by a
+tuple of norm zero, so both represent $x$.
+\end{enumerate}
