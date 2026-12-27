@@ -246,6 +246,7 @@ import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Normalization
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.CanonicalProduct
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.CanonicalStep
+import ImplicitAtlas.Impl.Full.EQ.MFChainOps.CellSteps
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Cross
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Cycle
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Exchange

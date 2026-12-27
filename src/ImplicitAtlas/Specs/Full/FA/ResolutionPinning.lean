@@ -219,7 +219,7 @@ def BdValue (I : Finset (cornerIndex D subB.index t s))
       c = r • cR
 
 /-- **Definition 7.5.3 (iv), the identification (4.3.1).**  `val` is the identification of the
-homology of the cone of `a : C_•vir(∂X)⁺ → C_•vir(X rel ∂)⁺` with `R ⊗ 𝔬`, and `ebd`, `erel` are
+homology of the cone of `a : C_•vir(∂X)⁺ → C_•vir(X rel ∂)⁺` with `Γ(X; 𝔬 ⊗ R)`, and `ebd`, `erel` are
 the embeddings (7.3.5) of the virtual cochains of the top closed stratum atlas.  Every global
 degree zero cycle `W` of the top cone maps to a cycle `z` of the cone of `a`, and the value of
 `val [z]` at every point `x` satisfies the local description `IsConeValueAt`, at interior and at
@@ -229,8 +229,7 @@ def ConePinned {bdF relF : HA.ComplexOf R} (a : bdF ⟶ relF) (deg : ℤ)
       ⟨Set.univ, isCompact_univ⟩).X (0 + 1) →ₗ[R] bdF.X (deg + 1))
     (erel : ((VA.virtualRel (closedA data t (le_refl s)) R (data.units t s)).obj
       ⟨Set.univ, isCompact_univ⟩).X 0 →ₗ[R] relF.X deg)
-    (val : (CochainComplex.mappingCone a).homology deg →ₗ[R]
-      R ⊗[ℤ] ↥((HA.sheafifyOpen O.openModule).obj ⊤)) : Prop :=
+    (val : (CochainComplex.mappingCone a).homology deg →ₗ[R] ↥(GA.coeffSections O R)) : Prop :=
   ∃ u : GA.NormalProductLaws (closedA data t (le_refl s)) R,
   ∀ (W : (HA.cone ((VA.virtualBoundaryArrow (closedA data t (le_refl s)) R
         (data.units t s)).app ⟨Set.univ, isCompact_univ⟩)).cycles 0),
@@ -481,3 +480,4 @@ end Action
 end ImplicitAtlas.Full.FA.ResolutionPinning
 
 end
+

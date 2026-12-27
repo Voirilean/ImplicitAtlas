@@ -250,6 +250,21 @@ theorem sections_generated {Y : Type} [TopologicalSpace Y] [Subsingleton Y] [Non
   apply φ.injective
   rw [map_zsmul, hφ, smul_eq_mul, mul_one]
 
+/-- Over a point, the sections of `o ⊗ R` are the multiples of the orientation section. -/
+theorem coeffSections_generated {Y : Type} [TopologicalSpace Y] [Subsingleton Y] [Nonempty Y]
+    (O : GA.OrientationSystem Y ℤ) (R : Type) [CommRing R] (s : ∀ y : Y, O.fiber y)
+    (hs : GA.IsSection O Set.univ (fun y => s y.val))
+    (hgen : ∀ y : Y, ∃ φ : ↥(O.fiber y) ≃ₗ[ℤ] ℤ, φ (s y) = 1)
+    (m : GA.coeffSections O R) : ∃ r : R, m = r • GA.oneSection O R s hs := by
+  obtain ⟨y0⟩ := (inferInstance : Nonempty Y)
+  obtain ⟨φ, hφ⟩ := hgen y0
+  have gen : ∀ g : O.fiber y0, ∃ n : ℤ, g = n • s y0 := fun g =>
+    ⟨φ g, φ.injective (by rw [map_zsmul, hφ, smul_eq_mul, mul_one])⟩
+  obtain ⟨r, hr⟩ := tensor_generates (R := R) (s y0) gen (m.1 y0)
+  refine ⟨r, Subtype.ext (funext fun y => ?_)⟩
+  obtain rfl : y = y0 := Subsingleton.elim _ _
+  exact hr
+
 /-! ### The diagonal coefficient -/
 
 section Main
@@ -484,9 +499,8 @@ theorem isUnit_diag : IsUnit (twistedCoefficient ρ (diagT ρ.toSemiMap.toHom p 
     haveI : Nonempty (CornerSpace ρ.pullbackDiagram.toFlowCategoryDiagram dt top) := by
       obtain ⟨x⟩ := hne
       exact ⟨⟨x, le_of_eq (htop _)⟩⟩
-    exact tensor_generates _ (sections_generated (ρ.pullbackOrientation.O dt top)
-      (fun x => ρ.pullbackOrientation.ω dt hs x.val) (ρ.pullbackOrientation.ω_section dt hs)
-      (fun y => hgenO y.val)) m
+    exact coeffSections_generated (ρ.pullbackOrientation.O dt top) R
+      (ρ.pullbackOrientation.ω dt hs) (ρ.pullbackOrientation.ω_section dt hs) hgenO m
   -- a closed chain at the vertex `∅` with `s_*` equal to the fundamental cycle
   have hpull : ∀ J (y : (ρ.pullbackAtlas.atlas dt top).atlas.charts.space J),
       y ∈ (ρ.pullbackAtlas.atlas dt top).atlas.charts.reg J := by
@@ -598,3 +612,4 @@ end Main
 end ImplicitAtlas.Full.FA.DiagonalUnit
 
 end
+

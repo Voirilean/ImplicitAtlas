@@ -1,0 +1,51 @@
+\section*{FIX\_EQ\_MF\_STEP\_PINNING}
+
+维护卡：修正 §7.3 局部化陈述中的两处问题。\texttt{src/Targets} 下锁定的陈述均未改动。
+
+\subsection*{问题}
+
+\textbf{(1) 过渡、面、积映射没有被钉定。}
+原 \texttt{FixedStepFormula} 的字段是 \texttt{raw : MFRawStep M N}、\texttt{comp}、\texttt{lineMap}，
+\texttt{comp} 与 \texttt{raw} 之间没有任何等式，因此 \texttt{comp} 是任意链映射。
+\texttt{raw} 本身也是存在量词数据（\texttt{CycleStep} 中的链 $\tau$ 任意，可取 $0$），
+结构里固定的 \texttt{obsLabel}、\texttt{cycle}、\texttt{cycleLine}、\texttt{cycleRep} 与这些步没有等式联系。
+\texttt{faceHom}、\texttt{prodHom}、\texttt{obsFaceHom}、\texttt{obsProdHom}
+则只受相容性条件约束，没有钉到任何公式。
+
+\textbf{(2) \texttt{coneIso} 的右端取错了系数位置。}
+原右端是 $R\otimes_{\mathbb Z}\Gamma(X;\mathfrak o)$，应为 $\Gamma(X;\mathfrak o\otimes R)$。
+取 $X$ 为 Klein 瓶、$R=\mathbb F_2$：$X$ 不可定向，$\Gamma(X;\mathfrak o)=0$，故原右端为 $0$；
+而映射锥的同调对应 $H_2(X;\mathbb F_2)=\mathbb F_2\neq 0$。所以原要求的同构不存在，原陈述不可满足。
+新右端中 $\mathfrak o\otimes\mathbb F_2$ 是常层 $\mathbb F_2$，$\Gamma(X;\mathfrak o\otimes\mathbb F_2)=\mathbb F_2$，反例不再成立。
+
+\subsection*{改动}
+
+\begin{itemize}
+\item \texttt{GA/OrientationBaseChange}：新增 $\Gamma(X;\mathfrak o\otimes R)$（\texttt{coeffSections}：
+逐点族 $s_x\in R\otimes\mathfrak o_x$，局部为 $\sum r_i\otimes a_i$，$a_i$ 是 $\mathfrak o$ 的局部截面）、
+\texttt{oneSection}、\texttt{coeffSections\_ext}；\texttt{sectionValue} 的定义域改为 \texttt{coeffSections}。
+\item \texttt{FA/ResolutionPinning}、\texttt{FA/ResolutionChainData}：\texttt{ConePinned} 的 \texttt{val}、
+\texttt{coneIso} 的右端、\texttt{pair\_class} 的右端改用上述整体截面。
+\item \texttt{EQ/LocalizationStatement}：
+\texttt{FixedStepFormula}、\texttt{ProdStepFormula} 以典范步 \texttt{StepData} 为参数，
+要求在每个链次数、对新指标的每种枚举，\texttt{comp} 经 \texttt{rep} 读出后等于典范公式 $\Phi_\kappa$
+（积的情形带符号 $\varepsilon$）；并证明两个解相同（\texttt{comp\_unique}）。
+删去 \texttt{MFRawStep}、\texttt{IsRawInduced}、\texttt{lineMap} 与上述自由数据字段。
+\texttt{MFAtlasStep} 去掉 \texttt{bd} 半部分（非顶对的边界项就是相对项，没有用到它）；
+新增 \texttt{MFAtlasProdStep}。
+\texttt{bdTopStep} 增加前提 $\neg(s.\mathrm{codim}=0\wedge u.\mathrm{codim}=0)$（\texttt{bdPinned\_top} 原本已带此前提）。
+面与积：每个面、积固定一个 MF 集态射（\texttt{faceMor}、\texttt{prodMor}，须与 \texttt{MFFModule} 的
+\texttt{face}、\texttt{prod} 逐点一致），并新增
+\texttt{faceHom\_pinned}、\texttt{prodHom\_pinned}、\texttt{obsFaceHom\_pinned}、\texttt{obsProdHom\_pinned}。
+\item 新模块 \texttt{Impl/Full/EQ/MFChainOps/CellSteps}：过渡、顶过渡、面、积四类典范步及其
+obstruction 版本。
+\item 下游内部证明随类型调整：\texttt{DiagonalUnit}（点上的 $\Gamma(\mathfrak o\otimes R)$ 由定向截面生成）、
+\texttt{ResolutionDegreeRegression}、\texttt{RegularMatrixCoefficient}。
+\end{itemize}
+
+\subsection*{本卡未处理}
+
+一般情形下满足 \texttt{FixedStepFormula}、\texttt{ProdStepFormula} 的 \texttt{comp} 的存在性证明没有写在本卡中
+（所需的枚举无关性、链映射性与外积符号由已合并的
+\texttt{EQ\_CANONICAL\_LAW\_ENUM}、\texttt{CHAINMAP}、\texttt{EXTERNAL} 提供）；
+\texttt{MFMixedCell} 尚未钉定。

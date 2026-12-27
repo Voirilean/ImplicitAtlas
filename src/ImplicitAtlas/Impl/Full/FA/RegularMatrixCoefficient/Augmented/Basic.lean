@@ -602,9 +602,8 @@ theorem proved : RegularAugmentedStatement := by
         (FreeResolution.cochainDegree t)),
       (ρ.coneIso t hs).hom.hom (((CochainComplex.mappingCone (ρ.bdArrow.app t)).homologyπ
           (FreeResolution.cochainDegree t)).hom z0) =
-        (1 : R) ⊗ₜ[ℤ] (GA.sectionToSheafification (ρ.pullbackOrientation.O t top) ⊤
-          (fun x => ρ.pullbackOrientation.ω t hs x.val)
-          (ρ.pullbackOrientation.ω_section t hs)) →
+        GA.oneSection (ρ.pullbackOrientation.O t top) R (ρ.pullbackOrientation.ω t hs)
+          (ρ.pullbackOrientation.ω_section t hs) →
       ∀ x : ↥(closedStratum (ρ.subAtlasB.atlas t top).baseStrata ⟨top, le_refl top⟩),
         GA.sectionValue (ρ.pullbackOrientation.O t top) R x.val
           ((ρ.coneIso t hs).hom.hom (((CochainComplex.mappingCone (ρ.bdArrow.app t)).homologyπ
@@ -656,3 +655,4 @@ theorem proved : RegularAugmentedStatement := by
 end ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Augmented
 
 end
+

@@ -44,21 +44,6 @@ theorem not_nonempty_cell_of_isEmpty (X : SimpBase.{0}) [IsEmpty (X.cell 0)] :
 
 end ImplicitAtlas.Full.FA
 
-namespace ImplicitAtlas.Full.GA
-
-open scoped TensorProduct
-
-theorem sectionValue_smul {X : Type} [TopologicalSpace X] (O : OrientationSystem X ℤ)
-    (R : Type) [CommRing R] (x : X) (r : R)
-    (a : TensorProduct ℤ R ↥((HA.sheafifyOpen O.openModule).obj ⊤)) :
-    sectionValue O R x (r • a) = r • sectionValue O R x a := by
-  induction a using TensorProduct.induction_on with
-  | zero => simp
-  | tmul s m => rfl
-  | add a b ha hb => rw [smul_add, map_add, ha, hb, map_add, smul_add]
-
-end ImplicitAtlas.Full.GA
-
 namespace ImplicitAtlas.Full.FA.ResolutionPinning
 
 open CategoryTheory
@@ -103,8 +88,7 @@ theorem ConePinned.sub_one_smul_eq_zero {bdF relF : HA.ComplexOf R} {a : bdF ⟶
       ⟨Set.univ, isCompact_univ⟩).X (0 + 1) →ₗ[R] bdF.X (deg + 1)}
     {erel : ((VA.virtualRel (closedA data t (le_refl s)) R (data.units t s)).obj
       ⟨Set.univ, isCompact_univ⟩).X 0 →ₗ[R] relF.X deg}
-    {val : (CochainComplex.mappingCone a).homology deg →ₗ[R]
-      R ⊗[ℤ] ↥((HA.sheafifyOpen O.openModule).obj ⊤)} {r : R}
+    {val : (CochainComplex.mappingCone a).homology deg →ₗ[R] ↥(GA.coeffSections O R)} {r : R}
     (h₁ : ConePinned data s pA O e f m a deg ebd erel val)
     (h₂ : ConePinned data s pA O e f m a deg ebd erel (r • val))
     (u : GA.NormalProductLaws (closedA data t (le_refl s)) R)
@@ -179,7 +163,7 @@ theorem ConePinned.sub_one_smul_eq_zero {bdF relF : HA.ComplexOf R} {a : bdF ⟶
       ((r • val) (((CochainComplex.mappingCone a).homologyπ deg).hom z₂)) =
       r • GA.sectionValue O R x.val
         (val (((CochainComplex.mappingCone a).homologyπ deg).hom z₂)) := by
-    rw [LinearMap.smul_apply, GA.sectionValue_smul]
+    rw [LinearMap.smul_apply, map_smul]
   have e₂ := (K₂ x).1 I y p hy hN b Wx hWx hres w (r • c) (hval ▸ hc') v ζ hζ
   have e := e₁.symm.trans e₂
   rw [← TensorProduct.smul_tmul', map_smul] at e
@@ -216,3 +200,4 @@ theorem PullbackIdentification.ne_neg (W : PullbackIdentification A ω f B c)
 
 end ImplicitAtlas.Full.FA
 end
+

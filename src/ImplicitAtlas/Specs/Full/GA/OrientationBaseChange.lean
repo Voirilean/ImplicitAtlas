@@ -8,7 +8,9 @@ Pardon, *Implicit atlases and integral virtual fundamental classes* (arXiv:1309.
 Convention 7.0.1: the local description (4.3.1) of degree zero virtual cochains over a ground ring
 `R`, for orientation data given over `ℤ`.
 
-The orientation system `R ⊗ 𝔬` is not constructed as a new object.  A value of the identification is
+The orientation system with coefficients `R` enters through its global sections `coeffSections`
+(Convention 7.0.1: coefficients are taken in the sheaf, not on the module of integral sections; the
+two differ when `R` has torsion and `X` is not orientable).  A value of the identification is
 an element of `R ⊗_ℤ 𝔬_x`, and an integral local homology class is compared with its image over
 `R` by the change of coefficients of chains (`IsCoeffClass`).
 
@@ -32,15 +34,57 @@ def IsCoeffClass (R : Type) [CommRing R] {B : Type} [TopologicalSpace B] (S : Se
       ((HA.singularPair R S).iCycles n).hom z' =
         VA.relCoeff ℤ R S n (((HA.singularPair ℤ S).iCycles n).hom z)
 
-/-- The value at `x`, in `R ⊗_ℤ 𝔬_x`, of an element of `R ⊗_ℤ Γ(𝔬)`. -/
+/-- Convention 7.0.1: the global sections `Γ(X; 𝔬 ⊗ R)` of the orientation sheaf with
+coefficients in `R`: the families `s x ∈ R ⊗_ℤ 𝔬_x` which are locally finite sums
+`∑ rᵢ ⊗ aᵢ` with `aᵢ` local sections of `𝔬`.  (Since `𝔬` has rank one, such a sum is locally a
+single `r ⊗ a`.) -/
+def coeffSections {X : Type} [TopologicalSpace X] (O : OrientationSystem X ℤ) (R : Type) [CommRing R] :
+    Submodule R (∀ x : X, TensorProduct ℤ R ↥(O.fiber x)) where
+  carrier := {s | ∀ x : X, ∃ (V : TopologicalSpace.Opens X) (_ : x ∈ V) (k : ℕ) (r : Fin k → R)
+      (a : Fin k → O.openModule.obj V), ∀ (y : X) (hy : y ∈ V),
+      s y = ∑ i, r i ⊗ₜ[ℤ] (HA.openGerm O.openModule V y hy) (a i)}
+  zero_mem' x := ⟨⊤, trivial, 0, Fin.elim0, fun i => i.elim0, fun _ _ => by simp⟩
+  add_mem' := by
+    intro s t hs ht x
+    obtain ⟨V, hx, k, r, a, ha⟩ := hs x
+    obtain ⟨W, hx', l, q, b, hb⟩ := ht x
+    refine ⟨V ⊓ W, ⟨hx, hx'⟩, k + l, Fin.append r q,
+      Fin.append (fun i => O.openModule.res V _ inf_le_left (a i))
+        (fun j => O.openModule.res W _ inf_le_right (b j)), ?_⟩
+    intro y hy
+    rw [Pi.add_apply, ha y hy.1, hb y hy.2, Fin.sum_univ_add]
+    simp only [Fin.append_left, Fin.append_right, HA.openGerm_res]
+  smul_mem' := by
+    intro c s hs x
+    obtain ⟨V, hx, k, r, a, ha⟩ := hs x
+    refine ⟨V, hx, k, fun i => c * r i, a, fun y hy => ?_⟩
+    rw [Pi.smul_apply, ha y hy, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun i _ => TensorProduct.smul_tmul' c (r i) _
+
+/-- The value at `x`, in `R ⊗_ℤ 𝔬_x`, of a section of `𝔬 ⊗ R`. -/
 def sectionValue {X : Type} [TopologicalSpace X] (O : OrientationSystem X ℤ) (R : Type) [CommRing R]
-    (x : X) : TensorProduct ℤ R ↥((HA.sheafifyOpen O.openModule).obj ⊤) →ₗ[ℤ]
-      TensorProduct ℤ R ↥(O.fiber x) :=
-  TensorProduct.map LinearMap.id
-    (AddMonoidHom.toIntLinearMap
-      { toFun := fun s => s.val ⟨x, trivial⟩
-        map_zero' := rfl
-        map_add' := fun _ _ => rfl })
+    (x : X) : coeffSections O R →ₗ[R] TensorProduct ℤ R ↥(O.fiber x) :=
+  (LinearMap.proj x).comp (coeffSections O R).subtype
+
+/-- The section `1 ⊗ s` of `𝔬 ⊗ R` given by a section `s` of `𝔬`. -/
+def oneSection {X : Type} [TopologicalSpace X] (O : OrientationSystem X ℤ) (R : Type) [CommRing R]
+    (s : ∀ x : X, O.fiber x) (hs : IsSection O Set.univ (fun x => s x.val)) : coeffSections O R :=
+  ⟨fun x => (1 : R) ⊗ₜ[ℤ] s x, fun x => by
+    obtain ⟨V, hx, a, ha⟩ := hs ⟨x, Set.mem_univ x⟩
+    refine ⟨V, hx, 1, fun _ => 1, fun _ => a, fun y hy => ?_⟩
+    rw [Fin.sum_univ_one]
+    exact congrArg (fun z => (1 : R) ⊗ₜ[ℤ] z) (ha ⟨y, Set.mem_univ y⟩ hy)⟩
+
+theorem sectionValue_oneSection {X : Type} [TopologicalSpace X] (O : OrientationSystem X ℤ)
+    (R : Type) [CommRing R] (s : ∀ x : X, O.fiber x)
+    (hs : IsSection O Set.univ (fun x => s x.val)) (x : X) :
+    sectionValue O R x (oneSection O R s hs) = (1 : R) ⊗ₜ[ℤ] s x := rfl
+
+/-- A section of `𝔬 ⊗ R` is determined by its values. -/
+theorem coeffSections_ext {X : Type} [TopologicalSpace X] (O : OrientationSystem X ℤ)
+    (R : Type) [CommRing R] {s t : coeffSections O R}
+    (h : ∀ x, sectionValue O R x s = sectionValue O R x t) : s = t :=
+  Subtype.ext (funext h)
 
 end ImplicitAtlas.Full.GA
 
@@ -137,3 +181,4 @@ def IsConeValueAt (u : GA.NormalProductLaws A R)
 
 end ImplicitAtlas.Full.VA
 end
+

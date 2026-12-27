@@ -370,14 +370,13 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
       (FreeResolution.cochainDegree t + 1)).hom (chainSystem.chain t) =
     ((bdArrow.app t).f (FreeResolution.cochainDegree t + 1)).hom (mu t)
   /-- The identification of the homology of the mapping cone of `bdArrow`, in the degree of `λ`,
-  with `R ⊗_ℤ Ȟ⁰(f*X; o)` (global sections of the orientation sheaf with coefficients in `R`). -/
+  with `Ȟ⁰(f*X; o ⊗ R)` (global sections of the orientation sheaf with coefficients in `R`). -/
   coneIso : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
     (h : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t),
     (CochainComplex.mappingCone (bdArrow.app t)).homology (FreeResolution.cochainDegree t) ≅
-      ModuleCat.of R (TensorProduct ℤ R
-        ↥((HA.sheafifyOpen ((ResolutionPullback.orientation ω toSemiMap.toHom).O t
-          (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)).openModule).obj ⊤))
-  /-- (iv) `(μ,λ)` is a cycle of the mapping cone whose class is `1 ⊗ f*ω`.  With the sign
+      ModuleCat.of R ↥(GA.coeffSections ((ResolutionPullback.orientation ω toSemiMap.toHom).O t
+          (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)) R)
+  /-- (iv) `(μ,λ)` is a cycle of the mapping cone whose class is the section `1 ⊗ f*ω`.  With the sign
   convention of `CochainComplex.mappingCone` the cycle is `(-μ, λ)`. -/
   pair_class : ∀ (t : FlowTriple (Generators.pullback toSemiMap.toHom P))
     (h : (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X.Supp t),
@@ -390,10 +389,10 @@ structure ResolutionChainData (E : EquivariantFlowCategoryDiagram Z P H)
             (FreeResolution.cochainDegree t)).hom (chainSystem.chain t) ∧
       (coneIso t h).hom.hom (((CochainComplex.mappingCone (bdArrow.app t)).homologyπ
           (FreeResolution.cochainDegree t)).hom z) =
-        (1 : R) ⊗ₜ[ℤ]
-          (GA.sectionToSheafification ((ResolutionPullback.orientation ω toSemiMap.toHom).O t
-              (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)) ⊤
-            (fun x => (ResolutionPullback.orientation ω toSemiMap.toHom).ω t h x.val) ((ResolutionPullback.orientation ω toSemiMap.toHom).ω_section t h))
+        GA.oneSection ((ResolutionPullback.orientation ω toSemiMap.toHom).O t
+            (FModule.Strata.top (ResolutionPullback.diagram E toSemiMap.toHom).toFlowCategoryDiagram.X t h)) R
+          ((ResolutionPullback.orientation ω toSemiMap.toHom).ω t h)
+          ((ResolutionPullback.orientation ω toSemiMap.toHom).ω_section t h)
 
   /-- `coneIso` is the orientation identification (4.3.1) of the top closed stratum atlas of
   `B`, with the orientation data of `f*A` (`ResolutionPinning.ConePinned`). -/
