@@ -1,0 +1,33 @@
+% XT3_FA2_ELL_ROWS_ZERO_GLUE
+\section*{XT3\_FA2\_ELL\_ROWS\_ZERO\_GLUE: compactness $W^{k}\to W^{k-1}$ on the punctured surface}
+
+\subsection*{Statement}
+For admissible cylindrical elliptic data (Pardon, arXiv:1309.2370v6, \S B.5, \S C.5), core sections
+$s_n$ of class $W^{k,2}$ and end functions $f_{n,e}$ which agree on the collars,
+$s_n(\mathrm{ch}_e y)=F_e(y)f_{n,e}(y)$, and are uniformly bounded, have a subsequence which is
+Cauchy in $W^{k-1,2}$ of every punctured chart core and of every finite piece of every end.
+
+\subsection*{Proof}
+\paragraph{Abstract step (\texttt{Abstract.lean}).}
+Call a sequence $g_n$ on a relatively compact open $T$ locally controlled at $z$ if near $z$
+$g_n=M\,(u_n\circ\Phi)$ with $\Phi$ a smooth chart change, $M$ a smooth matrix and $u_n$ bounded
+in $W^{k,2}(U)$. If this holds at every point of $\overline T$, finitely many such pieces cover
+$T$; multiplying each $u_n$ by a cutoff equal to $1$ on the relevant compact set, Rellich gives a
+common subsequence, and the gluing estimate of local pieces bounds the $W^{k-1,2}(T)$ norm of the
+differences. Countably many such domains are handled by a diagonal argument.
+
+\paragraph{Local representations (\texttt{Basic.lean}).}
+\begin{enumerate}
+\item Core chart, point outside the excised discs: use another chart whose core contains it and
+  the transition matrices.
+\item Core chart, point on an excised disc: it lies on the frontier of the excised disc, hence is
+  $\mathrm{ch}_e y_0$ with $y_0$ at distance $w$; near it $s=T\,F_e\,(f_e\circ\mathrm{ch}_e^{-1})$,
+  since the punctured points correspond to collar points (distance $<w$).
+\item End window, distance $>w/2$: the end function itself.
+\item End window, distance $\le w/2$: the point $\mathrm{ch}_e z$ is outside all excised discs
+  (disjointness of the filled discs) and lies in some chart core $b$; near $z$,
+  $f_e=F_e^{-1}T\,(s_b\circ(\mathrm{change}\circ\mathrm{ch}_e))$.
+\end{enumerate}
+The exhaustion of the ends is by the period windows $\{-1<y_0<2,\ 0<d(y)<M+1\}$; every finite
+piece $[a,b]$ of an end has its period inside one of them, so its norm is controlled by the chart
+norm on the window.
