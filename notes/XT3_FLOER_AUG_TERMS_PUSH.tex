@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_FLOER\_AUG\_TERMS\_PUSH: enlargement commutes with pushforward}
+
+\textbf{Statement.} For $s\preceq s'\preceq u'\preceq u$ in $S_X(\sigma,p,q)$ the square of
+augmented terms (Pardon, \S 7.3, (7.3.3))
+\[
+\mathrm{ext}_{u\to u'}[\mathrm{codim}\,s]\;;\;\mathrm{push}_{s\to s'}
+=\mathrm{push}_{s\to s'}\;;\;\mathrm{ext}_{u\to u'}[\mathrm{codim}\,s']
+\]
+commutes, where \texttt{extendMap} is the identification of Definition 7.2.4 (i) followed by
+(4.2.14) with the fixed cycle of the new obstruction spaces, and \texttt{pushMap} is the
+pushforward between closed strata (the identity if $s=s'$).
+
+\textbf{Proof.}
+\begin{enumerate}
+\item If $s=s'$ both pushforwards are identities.
+\item Otherwise both composites are maps of homotopy colimits; it suffices to evaluate them on
+the summand of one strict flag $\sigma$. The extension sends it to the summand of the flag
+$\mathrm{upSet}(\mathrm{emb}\,\sigma)$, which does not depend on $s$, by the composite of the
+atlas identification, the product with the cycle $z$, and the product map (4.2.13)
+(\texttt{extendMap\_flag}). The pushforward acts on each summand separately, so it remains to
+prove the commutation for one interval $I\subseteq J$ (\texttt{vertex\_comm}).
+\item Write a chain of the interval as a regraded chain $x_p$ of degree $p$ (there are no chains
+above the top degree). The pushforward, the identification and the product preserve this
+description, so the claim becomes an identity of invariant chains:
+\[
+\iota_*\,\mu_s(\tau_s x_p, z)=\mu_{s'}(\tau_{s'}\iota_* x_p, z),
+\]
+where $\mu$ is the pairing underlying (4.2.13), $\tau$ the identification and $\iota$ the
+inclusion of the closed stratum $\le s$ into $\le s'$.
+\item This follows from two identities of maps of deformation spaces, both of which hold
+pointwise: $\iota\circ\mathrm{ext}_s=\mathrm{ext}_{s'}\circ(\iota_{\mathrm{res}}\times
+\mathrm{id})$ and $\iota_{\mathrm{res}}\circ\tau_s=\tau_{s'}\circ\iota$, where
+$\iota_{\mathrm{res}}$ is the inclusion for the restricted atlases. That
+$\iota_{\mathrm{res}}$ preserves the complements of the supports follows from the
+characterisation of the support of the extended deformation
+(\texttt{extendDeformation\_supp}) and of the closed strata (\texttt{mem\_supp\_inclStratum}).
+\end{enumerate}
+
+\textbf{Lean.} \texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.extendPush} in
+\texttt{Impl/Full/FA/AugmentedCoherence/ExtendPush/Main.lean}. No hypotheses are added to the
+target statement.
+\end{document}
