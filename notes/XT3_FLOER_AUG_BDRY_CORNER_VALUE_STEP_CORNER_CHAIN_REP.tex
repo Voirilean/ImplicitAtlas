@@ -1,0 +1,66 @@
+\section*{Proof Note for \texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_VALUE\_STEP\_CORNER\_CHAIN\_REP}}
+
+We prove \texttt{UpperSliceRepresentativeStatement} (Pardon, arXiv:1309.2370v6, \S4.3,
+(4.3.1)--(4.3.4): the boundary vertex localization of a degree zero class of the virtual cone at
+a boundary regular point and the resulting evaluated boundary slice representatives), stated in
+\texttt{src/ImplicitAtlas/Specs/Full/FA/AugCornerStepChainParts.lean}.  The proof is contained in
+\texttt{src/ImplicitAtlas/Impl/Full/FA/AugBoundaryCorner/StepCornerChainRepresentative/Main.lean}.
+
+\paragraph{Contents of the statement.}
+For a geometric context $c$, a flow triple $t$, strata $s_0 < s_1 \le u$ of
+$\mathcal{A}_{\ge u}$ and an object point $p$ of level $< s_0$, let
+$A := \texttt{closedA } c.\texttt{data } t\; (s_1 \le u)$ be the atlas on the closed stratum
+$X_{\le s_1}$ and $x := \texttt{closedPt } c\; t\; (s_1 \le u)\; p$.  Given a local cone
+$0$-cycle $W_1$ of $C_\bullet^{\mathrm{vir}}(\partial X_{\le s_1}; A_{\ge u})$ at $x$, a finite
+index set $I$, a boundary regular point $y_0$ of $X_{\le s_0}$ pushed to
+$y := \texttt{inclBd } y_0$ on $X_{\le s_1}$, a foot $p_1$ from $y$ to $x$ and observation lines
+$w,v$, we must produce a cycle $\zeta_1$ of the boundary slice complex
+$\texttt{boundarySlicePair } A\; \mathbb{R}\; I\; y$ in degree
+$n := \mathrm{regDim}\, A\, I - 1 + \dim_E A.\mathrm{lab}\,(\mathrm{univ}\setminus I)$ such that
+\texttt{EvaluatedBoundaryRepresentative} holds at $(x, W_1, y, p_1, w, v, \zeta_1)$:
+there exist $h_M : (\mathrm{chainIndex}\circ\mathrm{chainShift}\,A).f\, n = 1$, a boundary slice
+chain $a$ in degree $n$, and a local cone $0$-cycle $W'$ with
+\begin{enumerate}
+  \item the first (boundary) component of $W'$ is the boundary vertex inclusion of the extended
+    boundary slice chain of $a$;
+  \item $W'$ represents the same cone homology class as $W_1$;
+  \item the boundary slice component of $\zeta_1$ is the evaluation of $a$ along $(w,v)$ followed
+    by the diagonal point map to $(y,0)$.
+\end{enumerate}
+
+\paragraph{Step 1: local boundary slice representatives.}
+We first establish the local form \texttt{exists\_boundary\_local}: for any locally orientable
+implicit atlas $A$ over a ring $R$ with unit orders $h$, a cone identification $\varphi$, an
+orientation system $O$, an orientation identification $e$ compatible with the chart transitions,
+and an absolute orientation identification $j_a$ (with $\texttt{NormalProductLaws}$ $u$), every
+homology class $\eta$ of the localized cone at a point $x$ admits, at every boundary regular
+point $y$ over $x$, data $(h_M,a,W')$ satisfying the two representative conditions above and
+slice cycles $\zeta$ realizing $a$ along every pair $(w,v)$.
+The proof follows the boundary argument of Pardon Proposition 4.3.3 / Theorem 4.3.4:
+\begin{itemize}
+  \item \texttt{Pair.Squares.vertex\_bijective} shows that the vertex $(I,I)$ of the absolute
+    complex carries the degree zero boundary cohomology at $x$; applying surjectivity to the class
+    $\mathrm{absClass}(\eta)$ yields $w_0$.
+  \item \texttt{Pair.Squares.representative} produces the boundary slice chain $a$ in degree $n$,
+    a complementary interior slice chain $b$, and a cycle $z_P$ in the absolute complex whose
+    class is $w_0$.
+  \item Pushing $z_P$ through $\varphi$ gives $W'$; its first component is computed with
+    $\varphi.\mathrm{vertex}$ and its class with $\mathrm{absClass\_inv}$, using
+    \texttt{chainDeg\_one} for $h_M$.
+  \item For fixed $w,v$, the evaluation of $a$ is a cycle by \texttt{DiagPoint.map\_cycle}; it is
+    lifted to a boundary slice cycle $\zeta$ by the local excision lemma \texttt{lift\_cycle}.
+\end{itemize}
+
+\paragraph{Step 2: instantiation in the corner context.}
+In the target context we set $A := \texttt{closedA } c.\texttt{data } t\; (s_1 \le u)$,
+$R := c.R$, $h := c.\texttt{data.units } t\; u$, $u := u_1$ and take
+$\eta := \mathrm{homology}\pi_0(W_1)$.  Local orientability of $A$ is
+\texttt{AugBoundaryStratum.locallyOrientable\_closedA}.  An orientation system $O$ together with
+$e$ and the compatibility hypothesis $h_e$ is produced by
+\texttt{BoundaryOrientation.existsOrientation\_of\_locallyOrientable}, and
+\texttt{AbsoluteIdentification.proved} provides $j_a$ with
+$\texttt{IsAbsoluteOrientationIdentification}$.  The canonical cone is
+$\texttt{LongExact.cone\_data}$, and the foot $p_1$ is exactly a foot for the pushed boundary
+point $y = \texttt{inclBd } y_0$.  Applying the local lemma and specializing its slice condition
+to the given $w,v$ yields $\zeta_1$ and hence the required witness of
+\texttt{UpperSliceRepresentativeStatement}.
