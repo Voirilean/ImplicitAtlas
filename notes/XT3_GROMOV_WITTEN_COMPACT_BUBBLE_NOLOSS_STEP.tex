@@ -1,0 +1,42 @@
+\section{Gromov Compactness: Single Bubbling Step at a Concentration Point}
+
+\subsection{Theorem Statement}
+Given a closed symplectic manifold $(M, \omega)$ with tame almost complex structure $J$, a compatible system of graph metrics $D$, energy and local regularity facts for $J$, and a quantization threshold $h > 0$ such that every concentrating energy is either $0$ or at least $h$, any marked sequence $S$ of $J$-holomorphic stable maps with $\neg S.\mathrm{NoConcentration}$ admits a refined marked sequence $S'$ with strictly smaller potential:
+\[
+  S'.\mathrm{potential}(h) < S.\mathrm{potential}(h).
+\]
+
+\subsection{Proof Architecture}
+The proof is decomposed into twelve self-contained modules under \texttt{ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Step}:
+
+\begin{enumerate}
+  \item \textbf{Potential Arithmetic (\texttt{PotentialDrop.lean}).}
+    Under a continuous forgetful map $\pi$ from the refined universal curve to the original one, if every concentration point of $S'$ maps into the maximizing set $Q$, fiberwise energy is non-increasing, and at the distinguished point $q_0 \in Q$ either at least two concentration points lie in $\pi^{-1}(q_0)$ or the fiberwise concentrating energy drops by at least $h/2$, then the integer potential $\sum_{q \in Q} (2 \lfloor 2 m_q / h \rfloor - 1)$ strictly drops.
+
+  \item \textbf{Potential Maximizer (\texttt{Maximizer.lean}).}
+    Using the uniform energy bound and quantization, $S.\mathrm{potential}(h)$ is finite and attained by a subsequence and a finite concentration set $Q$ (nonempty when $\neg S.\mathrm{NoConcentration}$) whose floor weights are invariant under all further subsequences, with zero concentration outside $Q$.
+
+  \item \textbf{Forgetful Monotonicity and Rigidification (\texttt{Forget.lean}).}
+    Any marked sequence $S$ can be rigidified by adding finitely many extra marks (via the rigid curve comparison of $D$) without increasing its potential; fiberwise concentrating energies are subadditive under continuous forgetful maps.
+
+  \item \textbf{Rigid Patch Localization (\texttt{PatchLoc.lean}).}
+    After passing to a diagonal subsequence stabilizing the concentration $m_0$ at $q_0$, the rigidified sequence lifts to a holomorphic \texttt{CurvePatch} $P$ with trivial stabilizer on all fibres $b_k \to b_0$ and a unique preimage $y_0 \in P.F.\mathrm{fibre}(b_0)$ of $q_0$, together with exact equality between \texttt{localEnergy} on injective holomorphic discs and \texttt{surfaceEnergy} on the normalization.
+
+  \item \textbf{Conformal Modulus and Courant--Lebesgue (\texttt{CourantLebesgue.lean}).}
+    Proves the conformal modulus / Courant--Lebesgue oscillation bound for univalent maps on discs and annuli omitting $3$ well-separated points (in particular forcing any small-radius disc or thin annulus around a concentration point to have small image diameter in the source coordinate chart).
+
+  \item \textbf{Minimum-Radius Splitting and Quantization (\texttt{MinRadius.lean}, \texttt{AddMarks.lean}, \texttt{ChartHelpers.lean}).}
+    Constructs the minimal radius $r_k$ capturing half the local energy $m_0/2$ (yielding $3$ well-separated extra marks in the smooth/smoothing regimes, or $3$ or $6$ marks across the two branches in the persistent-node regime), lifts them to convergent rigidified marked sequences, and establishes the quantization arithmetic bound $m \le m_0 / 2 + h / 8 \implies m \le m_0 - h / 2$.
+
+  \item \textbf{Core Patch Transfer and Node Normal Form (\texttt{BubbleCore.lean}).}
+    Constructs the canonical fibre bijection \texttt{fibreTransfer} between rigid patches $P'$ and $P$, transfers injective holomorphic charts to the source coordinate plane while preserving omitted marks and energy, and wraps the Deligne--Mumford \texttt{nodeNormalForm} into uniform polydiscs.
+
+  \item \textbf{Smooth Point and Smoothing Node Regimes (\texttt{BubbleSingle.lean}).}
+    Handles both $y_0 \in \mathrm{NodalSmooth}(P)$ and nodal $y_0 \notin \mathrm{NodalSmooth}(P)$ with smoothing fibres $(B(b_k))_1 \ne 0$ frequently, using a unified single-chart bubbling theorem (\texttt{exists\_bubble\_single\_chart}) to place $3$ marks and bound every subsequence concentration in $\pi^{-1}(q_0)$ by $m_0 / 2 + h / 8$.
+
+  \item \textbf{Persistent Node Regime (\texttt{BubbleNode.lean}).}
+    Handles nodal $y_0 \notin \mathrm{NodalSmooth}(P)$ with $(B(b_k))_1 = 0$ eventually: stabilizes the energies $m_{\mathrm{true}}, m_{\mathrm{false}}$ on the two local branches ($m_{\mathrm{true}} + m_{\mathrm{false}} = m_0$), places $3$ marks on the heavy branch (or $3+3=6$ marks when both branches carry $\ge h/16$), and uses Removable Singularity + Open Mapping to rule out two persistent-node branches of $P'$ landing in the same branch of $P$.
+
+  \item \textbf{Final Assembly (\texttt{Basic.lean}).}
+    Combines Steps 1--9 to prove \texttt{proved}, discharging the target theorem \texttt{verify\_XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_NOLOSS\_STEP} with zero \texttt{sorry} and only standard axioms.
+\end{enumerate}
