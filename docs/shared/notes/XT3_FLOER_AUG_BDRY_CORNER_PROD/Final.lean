@@ -211,20 +211,22 @@ theorem prod_ref_value
           (HA.tensorIn (relV c.data A (le_refl sA)) (relV c.data B (le_refl sB)) 0 0 0
             (add_zero 0) (yA ⊗ₜ[c.R] yB)))) := by
   -- the two factors
-  obtain ⟨IA, yA0, pfA, hyA, yA', hfA', hyA', φA, hφA, hdA, χA, hχA, wzA, wA, czA, cA, a1, a2,
-      a3, a4, a5, a6, a7, hNA, bA, zcA, hzcA, hzAc, hζA⟩ :=
+  obtain ⟨IA, yA0, pfA, hyA, yA', hfA', hyA', φA, hφA, hdA, χA, hχA, wzA, wA, czA, cA, restA⟩ :=
     factor_data (closedA c.data A (le_refl sA)) (c.Atl.atlas A sA).atlas
       (Resolution.incIdx c.e A sA) (fullHomeo c A sA) (stratumRef c A sA)
       (stratumRef_isRestriction c A sA) (hdimF c A sA) (c.ω.O A sA) (c.ω.isOrientation A sA)
       (c.ω.locallyOrientable A sA) c.R (mR c A sA)
       (fun I y => (stratumRef_apply c A sA I y).symm) (c.data.units A sA) uA xA hxA vA zA hvA
-  obtain ⟨IB, yB0, pfB, hyB, yB', hfB', hyB', φB, hφB, hdB, χB, hχB, wzB, wB, czB, cB, b1, b2,
-      b3, b4, b5, b6, b7, hNB, bB, zcB, hzcB, hzBc, hζB⟩ :=
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, restA2⟩ := restA
+  obtain ⟨hNA, bA, zcA, hzcA, hzAc, hζA⟩ := restA2
+  obtain ⟨IB, yB0, pfB, hyB, yB', hfB', hyB', φB, hφB, hdB, χB, hχB, wzB, wB, czB, cB, restB⟩ :=
     factor_data (closedA c.data B (le_refl sB)) (c.Atl.atlas B sB).atlas
       (Resolution.incIdx c.e B sB) (fullHomeo c B sB) (stratumRef c B sB)
       (stratumRef_isRestriction c B sB) (hdimF c B sB) (c.ω.O B sB) (c.ω.isOrientation B sB)
       (c.ω.locallyOrientable B sB) c.R (mR c B sB)
       (fun I y => (stratumRef_apply c B sB I y).symm) (c.data.units B sB) uB xB hxB vB zB hvB
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7, restB2⟩ := restB
+  obtain ⟨hNB, bB, zcB, hzcB, hzBc, hζB⟩ := restB2
   -- the product chart
   have hcP := (Tx).isProduct
   obtain ⟨Φ, hdimΦ, hmS, hΦ, hrep⟩ := exists_prod_rep Tx IA IB (pointK xA) (pointK xB)
@@ -253,8 +255,9 @@ theorem prod_ref_value
   have hmc : Set.MapsTo (prodOut AA BB PP Φ IA IB) {(0, 0)}ᶜ {0}ᶜ := fun p hp h =>
     hp (prodOut_injective AA BB PP Φ hΦ IA IB (h.trans (prodOut_zero AA BB PP Φ IA IB).symm))
   -- degrees of the obstruction coordinates
-  obtain ⟨r1, r2, r3, _, _, _, _, rreg, rbd, _, _, _, _⟩ :=
+  obtain ⟨r1, r2, r3, _, _, _, _, rreg, rbd, restR⟩ :=
     c.Atl.identification.prod_isRestrictionOfProd d sA sB
+  obtain ⟨_, _, _, _⟩ := restR
   obtain ⟨φo, hφo0, hφod, hφoA, hφoB⟩ :=
     ImplicitAtlas.Full.FA.AugmentedCoherence.OddOmega.exists_obsProd (pa).lab (pb).lab (pt).lab
       (prodIdx c.Atl.index d sA sB) r1 r2 r3 (IA.image (Resolution.incIdx c.e A sA))
@@ -297,11 +300,12 @@ theorem prod_ref_value
       (prodIn AA BB PP Φ IA IB) hmI
       (crossN ℤ lZ (0 : GA.E (AA).lab IA) (0 : GA.E (BB).lab IB) (GA.dimE (AA).lab IA)
         (GA.dimE (BB).lab IB) (GA.dimE (PP).lab (productIndex IA IB)) hdI wzA wzB)
-  obtain ⟨y0', hf0', hy0', φP, hφP, hdP, χP, hχP, czP, wP, cP, p1, p2, p3, p4, p5, p6, p7⟩ :=
+  obtain ⟨y0', hf0', hy0', φP, hφP, hdP, χP, hχP, czP, wP, cP, restP⟩ :=
     witness PP pt (prodF c d sA sB) (prodHomeo c d sA sB) (prodM c d sA sB) hrP hdP0
       (c.ω.O T (prodStratum c.F.X d sA sB)) (c.ω.isOrientation T (prodStratum c.F.X d sA sB))
       c.R (fun I => ⟨prodM c d sA sB I, (prodM c d sA sB I).continuous⟩) (fun _ _ => rfl)
       (xA, xB) (productIndex IA IB) y0 pP hy0 vP wzP
+  obtain ⟨p1, p2, p3, p4, p5, p6, p7⟩ := restP
   rw [eqToHom_hom_symm (GA.chartLine_of_not_bd PP (productIndex IA IB) y0 hy0 c.R)] at p6
   -- the product generator
   let wP0 : GA.ObsLine (PP).lab (productIndex IA IB) c.R :=
@@ -456,7 +460,8 @@ theorem prod_ref_value
     prodRef_heq (prodF_eq c d sA sB) (Tx).chart (stratumRef c A sA) (stratumRef c B sB)
       (c.Atl.identification.prod d sA sB) IA IB (productIndex IA IB) rfl z z HEq.rfl
   -- injectivity of the chart map of the product
-  obtain ⟨_, _, _, _, _, hregP, _⟩ := id hrP
+  obtain ⟨_, _, _, _, _, hregP, resthP⟩ := id hrP
+  obtain ⟨_⟩ := resthP
   have hχo : Topology.IsOpenEmbedding χP := by
     have e : χP = ⟨subtypeHomeo (prodM c d sA sB (productIndex IA IB)) _ _
         (hregP (productIndex IA IB)), (subtypeHomeo _ _ _ _).continuous⟩ :=
@@ -612,7 +617,7 @@ theorem prod_ref_value
     rw [eq_of_heq hW] at p4
     exact hcongr _ _ hrPP _ _ _ p4
   -- change of coefficients
-  have hcR : HA.pointMap c.R (yA0, yB0) y0 (GA.regDim PP (productIndex IA IB))
+  have hcR : HA.pointMap c.R (yA0, yB0) (regProd hcP IA IB (yA0, yB0)) (GA.regDim PP (productIndex IA IB))
         (regProd hcP IA IB) hmτ (crossN c.R uA.leibniz yA0 yB0 (GA.regDim AA IA)
           (GA.regDim BB IB) _ hnP cA cB) =
       ((paritySign ((GA.dimE (pa).lab (IA.image (Resolution.incIdx c.e A sA)) : ℤ) *
@@ -634,7 +639,7 @@ theorem prod_ref_value
         (GA.regDim PP (productIndex IA IB)) z
         (((paritySign ((GA.dimE (pa).lab (IA.image (Resolution.incIdx c.e A sA)) : ℤ) *
           cornerDim c.F.toFlowCategoryDiagram B sB) : ℤ) : c.R) • cP)) e) h2
-  rw [hcR, crossN_smul_left, smul_smul] at hcls
+  simp only [hcR, crossN_smul_left, smul_smul] at hcls
   have hsign : (HA.shiftSign c.R (chainShift AA * 0 +
           (GA.dimE (AA).lab Finset.univ : ℤ) * (c.subB.atlas B sB).baseStrata.dim ⟨sB, le_refl sB⟩) *
         (-1) ^ (GA.dimE (AA).lab (Finset.univ \ IA) * GA.dimE (BB).lab IB) *
@@ -652,11 +657,11 @@ theorem prod_ref_value
         (-1) ^ (GA.dimE (AA).lab (Finset.univ \ IA) * GA.regDim BB IB) *
       ((paritySign ((GA.dimE (AA).lab IA : ℤ) *
         cornerDim c.F.toFlowCategoryDiagram B sB) : ℤ) : c.R)) (hdimF c B sB)) key
-  rw [hsign, one_smul] at hcls
+  simp only [hsign, one_smul] at hcls
   -- the value of the product representative
   exact prod_tail AA BB PP c.R (c.data.units A sA) (c.data.units B sB) hPP Tx uP xA xB yA yB zA zB
     hzA hzB IA IB zcA zcB hzAc hzBc y0 pP hy0 hxM _ hn hNP bP
-    (by rw [hzcA, hzcB]; exact hbPe.symm) wP hwP vP0 hvP0 ζP hζP cP hcls pt (prodF c d sA sB)
+    (by simp only [hzcA, hzcB]; exact hbPe.symm) wP hwP vP0 hvP0 ζP hζP cP hcls pt (prodF c d sA sB)
     (prodHomeo c d sA sB) (prodM c d sA sB) hrP hdP0 (c.ω.O T (prodStratum c.F.X d sA sB))
     (c.ω.isOrientation T (prodStratum c.F.X d sA sB))
     (c.ω.orientationCompatible T (prodStratum c.F.X d sA sB))
@@ -668,3 +673,4 @@ end Main
 end ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Product
 
 end
+
