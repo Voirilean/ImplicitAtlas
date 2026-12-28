@@ -1143,6 +1143,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_TRIV"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_TRIV_COEF"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_TRIV_OPEN"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_INDEX"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_MODELS"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_THICK"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_THICK_BRIDGE"] },

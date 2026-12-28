@@ -1,0 +1,14 @@
+\section*{XT3\_FA2\_FLOER\_LIN\_INDEX: Fredholm Index Depends Only on the Relative Class}
+
+\subsection*{Statement}
+Assuming \texttt{FloerLinearizationContinuity}, let $a \in \mathrm{FloerStage}(T, p, q, k, \delta, R)$ and $b \in \mathrm{FloerStage}(T, p, q, k, \delta, R')$ have the same relative homotopy class $\mathrm{floerRelativeClass}(a.\mathrm{map}) = \mathrm{floerRelativeClass}(b.\mathrm{map})$. Then any Floer linearizations $D$ of $a$ and $D'$ of $b$ satisfy $\mathrm{operatorIndex}(D) = \mathrm{operatorIndex}(D')$.
+
+\subsection*{Reduction Architecture}
+We prove the theorem by combining local constancy of the fiberwise index (proved directly in \texttt{Index/Basic.lean}) with three independent sub-lemmas:
+\begin{enumerate}
+  \item \textbf{Local constancy on \texttt{FloerParameterFiber}.} For each $x_0$, \texttt{FloerLinearizationContinuity} supplies an open neighbourhood $U$ with a local trivialization $\tau$ in which the pulled operators $\tau.\mathrm{pull}\,D$ form a norm-continuous family of Fredholm operators. By \texttt{Transport.centre\_nonempty}, \texttt{Correction.isOpen\_canCorrect}, and \texttt{Centre.index\_eq}, the Fredholm index is locally constant on \texttt{FloerParameterFiber} and therefore invariant along any continuous path $\gamma : [0,1] \to \mathrm{FloerParameterFiber}$.
+  \item \textbf{Weight invariance (\texttt{XT3\_FA2\_FLOER\_LIN\_INDEX\_WEIGHT}).} Shrinking the exponential weight from $\delta$ to $0 < \delta' \le \delta$ preserves \texttt{operatorIndex}.
+  \item \textbf{Path connectedness of $(H, J)$ at a uniform small weight (\texttt{XT3\_FA2\_FLOER\_LIN\_INDEX\_PATH\_HJ}).} There exist $0 < \delta' \le \delta$ and a continuous path $\gamma_1$ in $\mathrm{FloerParameterFiber}(T, p, q, k, \delta')$ connecting $(a.\mathrm{path}, a.\mathrm{map})$ to $(b.\mathrm{path}, a.\mathrm{map})$.
+  \item \textbf{Path connectedness of maps in the same relative class (\texttt{XT3\_FA2\_FLOER\_LIN\_INDEX\_PATH\_MAP}).} Fixing $b.\mathrm{path}$ and $\delta'$, there is a continuous path $\gamma_2$ in $\mathrm{FloerParameterFiber}(T, p, q, k, \delta')$ connecting $(b.\mathrm{path}, a.\mathrm{map})$ to $(b.\mathrm{path}, b.\mathrm{map})$.
+\end{enumerate}
+Chaining weight shrinkage on $a$, invariance along $\gamma_1$, invariance along $\gamma_2$, and weight shrinkage on $b$ yields $\mathrm{operatorIndex}(D) = \mathrm{operatorIndex}(D')$.
