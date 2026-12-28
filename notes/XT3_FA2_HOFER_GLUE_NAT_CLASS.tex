@@ -1,0 +1,22 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{C.13.5: \texttt{FloerTransport} Preserves the Relative Homotopy Class}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement}
+Let $(T, p, q, k, \delta)$ be Floer gluing data and let $m, m' \in \mathrm{FloerModelledDatum}(T, p, q, k, \delta)$ be joined by a transport $t : \mathrm{FloerTransport}\; m\; m'$. Then
+\[
+  \mathrm{floerRelativeClass}(m.\mathrm{stage}.\mathrm{map}) = \mathrm{floerRelativeClass}(m'.\mathrm{stage}.\mathrm{map}).
+\]
+
+\section{Proof Outline}
+Unpack a geometric data family $F : \mathrm{FloerDataFamily}\; m\; m'\; \cdots$ from $t.\mathrm{geometric}$. It provides a family of stages $s \mapsto F.\mathrm{stage}\; s$ on $I = [0,1]$ with weights $F.\mathrm{weight}\; s \ge F.\mathrm{minWeight} > 0$, agreeing with $m.\mathrm{stage}.\mathrm{map}$ at $s = 0$ and $m'.\mathrm{stage}.\mathrm{map}$ at $s = 1$, such that $s \mapsto (F.\mathrm{stage}\; s).\mathrm{view}$ is continuous for the \texttt{FloerBasic} topology at weight $F.\mathrm{minWeight}$.
+
+\begin{enumerate}
+  \item \textbf{Weight monotonicity.} For $0 \le N$ and $\delta_1 \le \delta_2$, every $y \in \mathrm{endPeriod}(N)$ has $y_1 > N \ge 0$, so $e^{2\delta_1 y_1} \le e^{2\delta_2 y_1}$. Hence $\mathrm{FloerTailBound}\; k\; \delta_2\; N\; f\; B$ implies $\mathrm{FloerTailBound}\; k\; \delta_1\; N\; f\; B$, allowing us to lower each $F.\mathrm{stage}\; s$ to a stage $S_s$ of uniform weight $F.\mathrm{minWeight}$ with the same underlying map and path.
+  \item \textbf{Uniform closeness of compactifications.} Applying \texttt{Trivialization.Open.unif} to $S_{s_0}$ and pulling back along $F.\mathrm{continuous\_data}$, for any open neighbourhood $U \subseteq M \times M$ of the diagonal we obtain a neighbourhood of $s_0$ on which $((F.\mathrm{stage}\; s_0).\mathrm{map}.\mathrm{compactify}(z), (F.\mathrm{stage}\; s).\mathrm{map}.\mathrm{compactify}(z)) \in U$ for all $z \in S^1 \times \mathbb{R}$.
+  \item \textbf{Joint continuity and relative homotopy.} Since $M$ is compact Hausdorff (hence regular), any open neighbourhood $N$ of $(F.\mathrm{stage}\; s_0).\mathrm{map}.\mathrm{compactify}(t_0, 2x_0 - 1)$ contains a closed neighbourhood $K \subseteq N$. Using the open diagonal neighbourhood $U = (N \times N) \cup (K^c \times M)$ together with the continuity of $(F.\mathrm{stage}\; s_0).\mathrm{map}.\mathrm{compactify}$, we obtain joint continuity of $((s, x), t) \mapsto (F.\mathrm{stage}\; s).\mathrm{map}.\mathrm{compactify}(t, 2x - 1)$. Currying produces a relative homotopy in the compact-open free loop space $C(S^1, M)$ with endpoints fixed at $q.\mathrm{loop}$ ($x = 0$) and $p.\mathrm{loop}$ ($x = 1$).
+\end{enumerate}
+\end{document}
