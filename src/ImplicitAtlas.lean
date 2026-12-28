@@ -2437,6 +2437,7 @@ import ImplicitAtlas.Specs.Full.EL.FloerGluingChoiceIndepSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingLinearSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingNaturalitySplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingSplit
+import ImplicitAtlas.Specs.Full.EL.FloerGluingSurjSplit
 import ImplicitAtlas.Specs.Full.EL.FloerHoferOrientation
 import ImplicitAtlas.Specs.Full.EL.FloerHomotopy
 import ImplicitAtlas.Specs.Full.EL.FloerLinearization
