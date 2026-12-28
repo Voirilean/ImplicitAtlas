@@ -21,6 +21,7 @@ namespace ImplicitAtlas.Full.FA.AugmentedCoherence.CornerTransport
 open ImplicitAtlas.Full ImplicitAtlas.Full.FA ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.HA ImplicitAtlas.Full.VA ImplicitAtlas.Full.VA.StratumTotal
 open ImplicitAtlas.Full.FA.AugmentedCoherence.CornerValue
+open ImplicitAtlas.Full.FA.AugmentedCoherence.AugBoundaryClass
 
 section Reference
 
@@ -231,6 +232,15 @@ def FaceVirtualValueStatement : Prop :=
     HasRefValueAt (closedA data T (le_refl (faceStratum D.X d s))) R
       (data.units T (faceStratum D.X d s)) uQ pB O' eB fB mB x' x'.val sB
       (((faceVirtual data d (le_refl s)).f 0).hom y0)
+
+/-- The reference of the closed stratum atlas of a `GeomContext` into the atlas `c.Atl`,
+induced by `c.restriction`; the source hypothesis of the two instances above. -/
+def GeomReferenceStatement : Prop :=
+  ∀ (c : GeomContext) (t : FlowTriple c.P) (s : c.F.X.Strata t),
+    IsReference (closedA c.data t (le_refl s)) (c.Atl.atlas t s).atlas
+      (Resolution.incIdx c.e t s)
+      (fun I => ⟨fun y => c.hc t s I y.val, (c.hc t s I).continuous.comp continuous_subtype_val⟩)
+      Subtype.val
 
 end Flow
 
