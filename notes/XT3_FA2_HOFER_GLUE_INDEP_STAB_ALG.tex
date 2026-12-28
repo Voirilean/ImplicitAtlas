@@ -1,0 +1,13 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_FA2\_HOFER\_GLUE\_INDEP\_STAB\_ALG: Algebraic Stabilization Invariance of Kernel Gluing}
+
+We prove \texttt{FloerGluingStabAlgIndep} (Pardon \S C.13.2 (C.13.5) and \S C.13.5 (C.13.21)--(C.13.22)): for a fixed gluing diagram $d$ and the standard Euclidean auxiliary inner product, the orientation isomorphism $\Phi : o_{m_1} \otimes_{\mathbb{Z}} o_{m_2} \xrightarrow{\sim} o_{d.\mathrm{glued}}$ characterized by \texttt{FloerGluingFormula} is invariant under:
+\begin{enumerate}
+  \item \textbf{Right zero-column extension} $(C_1, C_2) \mapsto (C_1.\mathrm{addZero}\ n_1', C_2.\mathrm{addZero}\ n_2')$:
+    By uniqueness of representatives in $d.\mathrm{glued}.\mathrm{tgt}$, the glued stabilization $S'.L_3$ factors through projection onto the original coordinates of $S.L_3$. The standard Euclidean inner product splits orthogonally across the old and new coordinates, so the orthogonal projection $\kappa'$ splits as $\kappa \oplus \mathrm{id}_{\mathbb{R}^{n_1'} \times \mathbb{R}^{n_2'}}$. Using \texttt{adaptedChart} and \texttt{det\_append\_swap}, extending a stabilization $L : F \to Y$ by a zero block $G$ multiplies \texttt{stabilizationScalar} on appended frames by $(-1)^{(\dim K + \dim F)\dim G}$. On the glued side, reordering the middle blocks via \texttt{det\_append\_middle\_swap} contributes $(-1)^{(\dim K_2 + n_2) n_1'}$, and the total sign cancels the formula sign shift $(-1)^{(\dim K_1 + n_1) n_2'}$ identically.
+  \item \textbf{Direct-sum block swap} $(C_1 \oplus C_1', C_2 \oplus C_2') \leftrightarrow (C_1' \oplus C_1, C_2' \oplus C_2)$:
+    Coordinate block swaps $w_1, w_2, w_3$ are orthogonal for the standard Euclidean inner product, intertwine $L_i$ with $L_i'$, and induce kernel isomorphisms $v_i$ intertwining $\kappa$ with $\kappa'$. Applying \texttt{chartNaturality\_spec} to all three operators shows that the unit vectors of the pushed frames are strictly equal, and the formula sign is unchanged, yielding $\Phi = \Phi'$.
+\end{enumerate}
+\end{document}
