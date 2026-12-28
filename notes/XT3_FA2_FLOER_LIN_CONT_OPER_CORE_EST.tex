@@ -1,0 +1,31 @@
+\section*{XT3\_FA2\_FLOER\_LIN\_CONT\_OPER\_CORE\_EST: variation of the pulled-back coefficients (C.13.2)}
+
+\paragraph{Statement.} \texttt{FloerPulledDifferenceEstimate}: near $(P_1,u_1)$, tested by
+finitely many basic neighbourhoods, the pulled-back linearizations differ by at most
+$\varepsilon$ times the $W^{k,2}(V')$ norm of the reference section, in $W^{k-1,2}(V)$.
+Declaration:
+\texttt{ImplicitAtlas.\dots.Operator.CoreEst.proved}.
+
+\paragraph{Coefficient form (\texttt{Jets}, \texttt{Symbol}, \texttt{Data}).} In the chart at $a$
+the value is $\Psi_d(F,\theta)(\chi,\partial\chi)$, linear in the reference section, where
+$F=(t,s,c_0,c,\partial c_0,\partial c)$ and $\theta=(J,\partial J,\partial H,\partial^2H)$ at
+$(t,s,c)$. The Levi-Civita coefficient, the corrected connection, the Hamiltonian field and its
+derivative are fixed smooth functions of $\theta$ and the chart point
+(\texttt{lcJet\_eq}, \texttt{corrJet\_eq}, \texttt{fieldAt\_eq}, \texttt{fderiv\_fieldAt\_eq});
+$\Psi_d$ is smooth on the open set where the metric and the complex part of the transport are
+invertible (\texttt{Psi\_smooth}), and \texttt{Psi\_identify} identifies it with
+\texttt{floerPulledCoords}. The four jets of nearby paths are close in $C^m$ on compact sets
+on finitely many basic neighbourhoods (\texttt{jet4\_close}, \texttt{jets\_close}).
+
+\paragraph{Abstract estimate (\texttt{Abstract}).} \texttt{coeff\_close}: for $m\ge4$ and nested
+$V\Subset U_1\Subset U_2\Subset U_3$, the operators $g\mapsto\Psi(f,\Theta(\Lambda f))g$ are close
+in $W^{m,2}$ to the reference ones when $f$ is close in $W^{m,2}(U_3)$ and $\Theta$ is close in
+$C^m$ on a compact set. It uses the local multiplier continuity and the uniform composition bound.
+
+\paragraph{Assembly (\texttt{Basic}).} Take $m=k-1\ge5$. The data $f$ use continuous
+representatives of the first weak derivatives (\texttt{deriv\_reps}); they agree a.e.\ with any
+given weak derivatives. The differences of $\partial u$ are bounded by the $W^{k,2}$ distance of
+the coordinates of the maps (\texttt{deriv\_diff\_le}), which a \texttt{core} basic neighbourhood
+makes small; $\partial\chi$ has $W^{k-1,2}$ norm at most that of $\chi$ in $W^{k,2}$
+(\texttt{deriv\_le}). Invertibility at the reference data comes from the bijectivity of the
+complex transport (\texttt{cPhi\_equiv}) and nondegeneracy of the metric.
