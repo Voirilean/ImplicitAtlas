@@ -1,0 +1,46 @@
+\section*{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_STAB: Glued Compactly Supported Stabilization and $L^2$-Orthogonal Projection}
+
+This note documents the proof of \texttt{FloerGluingLinearStab} in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Linear/Stab/Basic.lean}
+(Pardon \S C.13.5, (C.13.21); Floer--Hofer [FH93, Prop.\ 9]).
+
+\subsection*{Construction}
+Given matching modelled Floer data $(m_1, m_2)$, an intermediate tube $A$, compactly supported
+stabilizations $(C_1, C_2)$ with dimensions $n_1, n_2$, and an auxiliary inner product $I$ on
+$\mathrm{Aux}(n_1 + n_2)$:
+
+\begin{enumerate}
+  \item \textbf{Auxiliary identification $e$.}
+  Define $e : \mathrm{Aux}(n_1) \times \mathrm{Aux}(n_2) \xrightarrow{\sim} \mathrm{Aux}(n_1 + n_2)$
+  explicitly by \texttt{Fin.addCases}.
+
+  \item \textbf{Threshold $L_0$ and glued stabilization $L_3$.}
+  For each standard basis vector $e_i \in \mathrm{Aux}(n_1)$ and $e_j \in \mathrm{Aux}(n_2)$,
+  \texttt{C\_1.away} and \texttt{C\_2.away} provide target representatives $\eta_{1,i}, \eta_{2,j}$
+  supported in $|s| < R_{1,i}$ and $|s| < R_{2,j}$ respectively. Setting
+  $R_{\max} := \sum_i \max(R_{1,i}, 0) + \sum_j \max(R_{2,j}, 0)$ and $L_0 := R_{\max} + 3$,
+  for any neck length $L \ge L_0$ and pregluing diagram $d$ with $d.\mathrm{shift} = (0, -L)$:
+  \begin{itemize}
+    \item The shifted forms $y \mapsto \eta_{1,i}(y + d.\mathrm{shift})$ vanish on $\{s < 2\}$
+    (and outside $|s| < R_{\max} + L$), where $\mathrm{floerCut}(s) = 1$ on $s \ge 2$ and the
+    preglued geometry $(J, u)$ agrees with the shifted geometry of $m_1$ on $\{s > 1\}$.
+    \item Symmetrically, $y \mapsto \eta_{2,j}(y - d.\mathrm{shift})$ vanish on $\{s > -2\}$,
+    where $\mathrm{floerCut}(-s) = 1$ on $s \le -2$ and $(J, u)$ agrees with the shifted geometry
+    of $m_2$ on $\{s < -1\}$.
+    \item By open-cover local Sobolev regularity (\texttt{isChartSobolev\_of\_compact\_local}),
+    translation invariance of chart Sobolev spaces, periodicization, and \texttt{tail\_glue},
+    each shifted basis form lies in $d.\mathrm{glued}.\mathrm{tgt}.\mathrm{choice}.\mathrm{targetCarrier}$,
+    hence lifts via \texttt{isRealization.surj} to elements $w_{1,i}, w_{2,j} \in d.\mathrm{glued}.Y$.
+    \item Defining $L_3(a) := \sum_i a(\mathrm{castAdd}\,i)\,w_{1,i} + \sum_j a(\mathrm{natAdd}\,j)\,w_{2,j}$
+    yields compactly supported representatives for all $a$ and satisfies the cutoff gluing identity
+    $\Lambda_{\mathrm{glued}}$ up to a.e.\ equality via \texttt{targetModel\_rel\_ae\_eq}.
+  \end{itemize}
+
+  \item \textbf{$L^2$-orthogonal projection $\mathrm{proj}$.}
+  By \texttt{stabilized\_finite}, $K := \ker(\mathrm{augmented}\,d.\mathrm{glued}.\mathrm{op}\,L_3)$
+  is finite-dimensional. Equipping a wrapper type over $K$ with the positive-definite inner product
+  \texttt{gluedL2Inner d hL2 I} and taking an orthonormal basis $\{b_j\}$ via
+  \texttt{stdOrthonormalBasis}, the linear map
+  $\mathrm{proj}(v) := \sum_j \langle v, b_j \rangle_{L^2}\, b_j$
+  maps into $K$ and satisfies $\langle v - \mathrm{proj}(v), z \rangle_{L^2} = 0$ for all $z \in K$.
+\end{enumerate}
