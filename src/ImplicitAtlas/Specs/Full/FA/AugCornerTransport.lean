@@ -104,6 +104,7 @@ def FaceComponentValueStatement : Prop :=
     (_ : ∀ (I : Finset ι) (K : Finset ↥S) (h : ∀ a, a ∈ I ↔ φ.idx a ∈ K),
       IsHomeomorph (φ.chart I K h) ∧
         ∀ y, y ∈ P.charts.bd I ↔ φ.chart I K h y ∈ (Q.restrict S hS).charts.bd K)
+    (_ : ∀ (a : ι) (v : P.lab.E a), HEq (φ.obs a v) v)
     (z : (vectorMinus R Q.lab (Finset.univ \ GA.upSet S Finset.univ : Finset κ)).X 0)
     (hz : CycleProduct.IsFund R Q.lab (Finset.univ \ GA.upSet S Finset.univ) z)
     -- reference of the source

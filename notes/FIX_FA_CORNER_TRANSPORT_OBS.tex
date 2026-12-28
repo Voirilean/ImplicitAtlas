@@ -1,0 +1,46 @@
+\section*{FIX\_FA\_CORNER\_TRANSPORT\_OBS}
+Pardon, arXiv:1309.2370v6, Definition 4.2.14 and (4.3.1): the atlases
+identified in the transport have the \emph{same} obstruction spaces. The
+locked statement \texttt{FaceComponentValueStatement}
+(\texttt{Specs/Full/FA/AugCornerTransport.lean}) did not record this.
+
+\paragraph{Contract repair.}
+One hypothesis is added after the homeomorphism condition on \(\varphi\):
+\[
+  \forall a\,\forall v\in E_a,\qquad \varphi.\mathrm{obs}_a(v)=v
+\]
+(heterogeneous equality, the two obstruction spaces being equal as types).
+No other declaration changes.
+
+\paragraph{Why the statement was false without it.}
+\texttt{faceComponent} transports the obstruction directions through
+\(\varphi.\mathrm{obs}\), whereas \texttt{RefValue P pB} identifies them
+only by equality of types; nothing related the two. Take \(X=Y\) a point,
+\(d=0\), one index \(a\), trivial group, \(E_a=\mathbb R\), thickenings a
+point for \(\emptyset\) and \(\mathbb R\) for \(\{a\}\), coordinate the
+identity, everything regular and without boundary. Put \(P=Q=pA=pB\),
+\(S=\mathrm{univ}\), all index maps and reference chart maps the identity.
+Let \(\varphi\) be the identity on the chart \(\emptyset\), \(t\mapsto -t\)
+on the chart \(\{a\}\), and \(\mathrm{obs}_a=-\mathrm{id}\). This is an
+\texttt{AtlasMap} satisfying the homeomorphism condition, so
+\(mP_{\{a\}}(t)=-t\). Over \(R=\mathbb Z\) let \(s_B=-s_A\neq 0\).
+\begin{itemize}
+\item At \(I=\{a\}\), \(y=0\), the two reference conditions read
+  \(e(g)(w_z)=c_z\) and \(e(g')(w_z)=(-\mathrm{id})_*c_z=-c_z\); they are
+  equivalent exactly for \(g'=-g\). All hypotheses hold.
+\item On the chart \(\emptyset\) the map \(\varphi\) is the identity and
+  \(\mathrm{obs}\) only acts on the complementary factor, so the value of
+  the image class is still \(s_A\). The conclusion asks for \(s_B=-s_A\).
+\end{itemize}
+(Pen and paper argument; it is not formalised.)
+
+\paragraph{Use sites.}
+The two maps of atlases used downstream take \(\mathrm{obs}\) from
+\texttt{indexLabel\_iso}, whose specification already states
+\(\mathrm{HEq}(v(w),w)\)
+(\texttt{Impl/Full/FA/AugmentedFlow/Restrict.lean}), so both satisfy the
+added hypothesis. The other fields of \texttt{AtlasMap} need no further
+condition: the group isomorphisms do not enter the values, the index map is
+pinned by \(fP=fB\circ\mathrm{idx}\), and the chart maps by their
+compatibility with coordinates, regular loci, footprints and by the
+condition on \(mP\).
