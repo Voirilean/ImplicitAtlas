@@ -1,0 +1,18 @@
+\section*{A local chain on the boundary}
+The Lean theorem \texttt{exists\_local\_cycle} uses the relative singular
+chain model of Pardon's Definition~A.6.2 and Lemmas~A.6.3--A.6.4.
+At a boundary point the relevant group is
+\(H_m(B,B\setminus\{x\};R)\), with \(x\) also viewed as a point of \(B\).
+
+The inclusion \(i:V\hookrightarrow B\) is an open embedding and maps
+\(V\setminus\{x\}\) into \(B\setminus\{x\}\). Point excision gives an
+isomorphism on relative homology. Lift the class of \(a\) along this
+isomorphism and choose a cycle in
+\(C_m(V,V\setminus\{x\};R)\) representing the lifted class. The quotient
+map from \(C_m(V;R)\) is surjective, so this relative cycle has an
+absolute representative \(a_V\). Its boundary projects to zero because
+the chosen quotient chain is a cycle. Naturality of the quotient map
+and of the homology class identifies the class of \(i_*a_V\) with the
+original class. Lean's total class operation assigns zero to chains
+that fail the relative cycle condition, so the construction can use it
+for arbitrary input chains.
