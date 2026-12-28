@@ -290,6 +290,8 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Defs
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Psi.Basic
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Residue.Basic
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Witness.Basic
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Defs
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Witness.Basic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActChart.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Main
