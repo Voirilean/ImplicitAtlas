@@ -1,0 +1,37 @@
+\section*{XT3\_FLOER\_AUG\_BDRY\_CORNER\_COHERENCE\_FACE}
+
+Pardon, arXiv:1309.2370v6, \S7.2, identifications (7.2.3) and (7.2.5): iterated boundary
+orientations at a corner commute with the face identification of the flow spaces.
+
+\paragraph{Statement.}
+Let $d$ be a face datum from $X$ to $T$, let $\sigma$ be a saturated flag of strata of $X$
+ending at the top stratum with $\operatorname{codim}\sigma_0=p$, and let $\sigma'$ be the flag of
+$T$ whose first $p+1$ members are the face strata of $\sigma$ and whose last member is the top
+stratum.  At a point of the open stratum, the corner section of $\sigma$, read on the reference
+charts of $\sigma_0$, has the same value as $-\varepsilon(T,k)$ times the corner section of
+$\sigma'$ read on the face charts.  This is \texttt{CornerCoherenceFaceStatement}; the proof is
+\texttt{Impl.Full.FA.AugBoundaryCorner.CoherenceFace.proved}.
+
+\paragraph{Invariant.}
+\texttt{FacePoint}: for every chart of the top stratum of $X$, restricted to $\sigma_0$, and every
+comparison $(L,\varphi)$ of its chart and obstruction space with those of the face chart
+(\texttt{IsFaceData}), a transported orientation $F v$ read on the face chart is the push forward
+under $L$ and $\varphi$ of $v$ read on the chart of $X$.
+
+\paragraph{Induction on $p$ (\texttt{face\_corner}).}
+\begin{enumerate}
+\item $p=0$: $\sigma_0$ is the top stratum.  \texttt{face\_datum} (from \texttt{Pinned.face\_value})
+  gives the identity; the parity sign is $\varepsilon(T,k)$.
+\item $p\to p+1$: since $\operatorname{codim}\sigma_0=p+1$ and codimensions strictly decrease along
+  the flag, $\sigma_0\le\sigma_1$ is an elementary step (\texttt{le\_codim\_head},
+  \texttt{elementary\_of\_codim}).  \texttt{Pinned.boundary\_value} is applied on $X$ and on $T$.
+  The two germ identities are compared with \texttt{germBoundary\_transport} along the face chart
+  comparison, \texttt{germBoundary\_unique}, injectivity of the orientation identification, and
+  the commuting square of obstruction spaces (\texttt{facePoint\_step}).
+\end{enumerate}
+
+\paragraph{Passage to the reference charts.}
+\texttt{refValue\_transfer} moves a witness of \texttt{RefValue} along a homeomorphism of regular
+loci and of obstruction spaces, using functoriality of the interior line maps and obstruction line
+maps and injectivity of the interior line map.  \texttt{isFaceValue\_of} applies it to a chart of
+the sub-atlas around the given point.
