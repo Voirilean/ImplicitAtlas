@@ -21,6 +21,7 @@ namespace ImplicitAtlas.Full.FA.AugmentedCoherence.CornerTransport
 open ImplicitAtlas.Full ImplicitAtlas.Full.FA ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.HA ImplicitAtlas.Full.VA ImplicitAtlas.Full.VA.StratumTotal
 open ImplicitAtlas.Full.FA.AugmentedCoherence.CornerValue
+open ImplicitAtlas.Full.FA.AugmentedCoherence.AugBoundaryClass
 
 section Reference
 
@@ -232,8 +233,16 @@ def FaceVirtualValueStatement : Prop :=
       (data.units T (faceStratum D.X d s)) uQ pB O' eB fB mB x' x'.val sB
       (((faceVirtual data d (le_refl s)).f 0).hom y0)
 
-end Flow
+/-- The reference of the closed stratum atlas of a `GeomContext` into the atlas `c.Atl`,
+induced by `c.restriction`; the source hypothesis of the two instances above. -/
+def GeomReferenceStatement : Prop :=
+  ∀ (c : GeomContext) (t : FlowTriple c.P) (s : c.F.X.Strata t),
+    IsReference (closedA c.data t (le_refl s)) (c.Atl.atlas t s).atlas
+      (Resolution.incIdx c.e t s)
+      (fun I => ⟨fun y => c.hc t s I y.val, (c.hc t s I).continuous.comp continuous_subtype_val⟩)
+      Subtype.val
 
+end Flow
 
 open ImplicitAtlas.Full.FA.AugmentedCoherence.AugBoundaryClass in
 /-- The conclusion of `CornerValueStatement` is `HasRefValueAt`. -/
@@ -293,10 +302,7 @@ open ImplicitAtlas.Full.FA.AugmentedCoherence.AugBoundaryClass in
 /-- `ExtendMapValueStatement` applies to the data of a `GeomContext`. -/
 example (H : ExtendMapValueStatement) (c : GeomContext) (t : FlowTriple c.P)
     (s u : c.F.X.Strata t) (h : s ≤ u)
-    (hR : IsReference (closedA c.data t (le_refl s)) (c.Atl.atlas t s).atlas
-      (Resolution.incIdx c.e t s)
-      (fun I => ⟨fun y => c.hc t s I y.val, (c.hc t s I).continuous.comp continuous_subtype_val⟩)
-      Subtype.val)
+    (G : GeomReferenceStatement)
     (fu : cornerIndex c.F.toFlowCategoryDiagram c.subB.index t u → cornerIndex c.F.toFlowCategoryDiagram c.Atl.index t s)
     (mu : ∀ I : Finset (cornerIndex c.F.toFlowCategoryDiagram c.subB.index t u),
       C((closedA c.data t h).charts.space I, (c.Atl.atlas t s).atlas.charts.space (I.image fu)))
@@ -321,7 +327,7 @@ example (H : ExtendMapValueStatement) (c : GeomContext) (t : FlowTriple c.P)
       x' x'.val sx (((extendMap c.data t (le_refl s) h).f 0).hom y0) :=
   H c.data s u h (c.Atl.atlas t s).atlas (c.ω.O t s) (c.ω.isOrientation t s)
     (c.ω.orientationCompatible t s) (c.ω.locallyOrientable t s) (Resolution.incIdx c.e t s)
-    _ hR fu mu hfu hmu x x' hxx hx sx uP uQ y0 hy0
+    _ (G c t s) fu mu hfu hmu x x' hxx hx sx uP uQ y0 hy0
 
 end ImplicitAtlas.Full.FA.AugmentedCoherence.CornerTransport
 
