@@ -295,6 +295,14 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Transport
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActSStar.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugAction.Act
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugAction.Coeff
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugAction.Iso
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugAction.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugAction.Mono
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugAction.Slice
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugAction.Transfer
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugAction.Value
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugCone.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConePin.ConeQiso
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConePin.Main

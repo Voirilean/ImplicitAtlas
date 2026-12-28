@@ -1,0 +1,40 @@
+\section{The action of \(H\) on the fundamental class condition}
+
+Pardon, arXiv:1309.2370v6, Definition 7.5.3 (iv) and Remark 7.5.4. The declaration
+\texttt{augActionClass} states that the action \(g\) on the relative cochains of the augmented
+resolution lifts to the boundary cochains, and that it carries a representative of the
+fundamental section over \(t\) to one over \(gt\).
+
+\subsection{Isomorphisms of atlases over the action}
+On the top closed stratum the chart maps pinned by \texttt{IsChartAct} form an isomorphism of
+implicit atlases over the action homeomorphism (\texttt{topIso}). Such an isomorphism induces
+isomorphisms of the relative and boundary virtual cochains over corresponding compacta,
+compatible with restriction, with the boundary arrow (\texttt{Iso.lean}), with the diagonal
+slices, their boundary slices, the evaluation of orientation lines and the orientation cross
+product (\texttt{Slice.lean}).
+
+\subsection{Naturality of the identification (4.3.1)}
+\texttt{isConeValueAt\_transport} shows that the local description \texttt{IsConeValueAt} of the
+identification is natural under such an isomorphism, for interior and for boundary points. The
+point homology, the change of degree and the change of coefficients commute with the maps of
+pairs (\texttt{Value.lean}, \texttt{Coeff.lean}). The transfer of the local functionals along
+the isomorphism is \texttt{int\_transfer} and \texttt{bd\_transfer} (\texttt{Transfer.lean}).
+The orientation data enter through the pinned fibre maps \(\theta\) of the coherent
+orientation: \(\theta\) preserves sections and sends the fundamental section to the fundamental
+section.
+
+\subsection{The lift to the boundary cochains}
+The augmented boundary arrow is injective in every degree (\texttt{augArrow\_injective}). Hence
+the lift \texttt{bdA} is determined by the arrow, and it is defined from the action on the
+boundary diagrams (\texttt{bdActOf}, \texttt{bdActOf\_square}). Applying the same construction
+to \(g^{-1}\) gives an inverse, so the induced map of mapping cones has a retraction.
+
+\subsection{Pinning}
+Let \(c\) be the map of mapping cones and \(c'\) its retraction. The functional
+\[
+  v'=\theta_*\circ \mathrm{val}_t\circ H(c')
+\]
+satisfies the pinning condition \texttt{ConePinned} over \(gt\) by naturality
+(\texttt{class\_step}). The uniqueness part of the pinning hypothesis gives
+\(v'=\mathrm{val}_{gt}\). Therefore \(c\) sends a representative of the fundamental section
+over \(t\) to a representative of the fundamental section over \(gt\).
