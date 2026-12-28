@@ -1,0 +1,14 @@
+\section*{Zeroth-order compactness between two Floer stages (\texttt{FloerStagePairCompact})}
+
+\textbf{Card:} \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_COMPACT\_STAGE} \\
+\textbf{Target:} \texttt{ImplicitAtlas.Full.EL.FloerStagePairCompact} \\
+\textbf{Implementation:} \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferLocal/PathIndependence/CompactReduction/StagePair/Basic.lean}
+
+\subsection*{Proof overview}
+Let $\mathrm{st}_0, \mathrm{st}_1$ be two Floer stages of the same target $T$, ends $p,q$, order $k \ge 6$, and weight $\delta' = \delta$ whose data $(H, J, u)$ agree outside $|s| \le C$, and let $\sigma$ be a smooth, $1$-periodic, $J$-complex-linear fibre isomorphism field equal to the identity outside $|s| \le C$ matching the models $(ms, mt)$ and $(ms', mt')$ via $(e, f)$.
+
+\begin{enumerate}
+  \item \textbf{Reduction to $K' = A' \circ e - f \circ A$:} Since $f^{-1} \circ A' \circ e - A = f^{-1} \circ K'$, compactness of $E_t \circ K'$ in a convenient target norm model $Y_t$ implies compactness of $f^{-1} \circ A' \circ e - A$.
+  \item \textbf{Vanishing on the ends:} Choose $M = \max(\max(C, 0), \max(c_0.\mathrm{cut}, c_1.\mathrm{cut})) + 1 > C$. On the open set $\Omega = \{y : C < |y_1|\}$, the Hamiltonians, almost complex structures, cylinder maps, and canonical Hermitian connections agree (by uniqueness of the Levi--Civita connection), and $\sigma = \mathrm{id}$. Covering $\Omega$ by countably many chart balls shows that the weak Floer equations for $\xi$ and $\sigma(\xi)$ agree almost everywhere on $\Omega$, so the difference $\kappa = \eta' - \sigma \circ \eta$ vanishes almost everywhere on $\Omega$. Hence its weighted tail norm on $\mathrm{endStrip}(M+1)$ is identically $0$.
+  \item \textbf{Compact-strip multiplier and Rellich compactness:} Cover $[0,1] \times [-(M+1), M+1]$ by finitely many discs $B(z_j, r_j/4)$ on whose quadruples both maps stay in fixed target charts. Because $\sigma$ is smooth in chart coordinates and complex linear, the first-order derivatives cancel identically in the difference $\eta' - \sigma \circ \eta$, expressing it as a zeroth-order operator whose smooth-in-jets coefficients depend on $(s, t, u_0, \nabla u_0, u_1, \nabla u_1, M, \nabla M) \in W^{k-1,2}$. The Sobolev multiplication theorem (\texttt{Model.Multiplier.linearMultiplier}) bounds the $W^{k-1,2}$ norm on $B(z_j, r_j/4)$ by a constant multiple of the $W^{k-1,2}$ norm of the source on $B(z_j, 3r_j/8)$. Extracting a Rellich subsequence (\texttt{region\_rellich}) yields a Cauchy subsequence in the target norm, establishing compactness via \texttt{compact\_of\_subseq}.
+\end{enumerate}
