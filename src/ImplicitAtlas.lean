@@ -1290,6 +1290,9 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.LoopTri
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.CompactReduction.Base.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.CompactReduction.StagePair.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.UnitaryLoop.SmoothReduction.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.UnitaryLoop.UnitaryReplacement.WeightLower.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.UnitaryLoop.UnitaryReplacement.WeightLower.SquareHomotopy
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.UnitaryLoop.UnitaryReplacement.WeightLower.TrigMul
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.Rows.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.Rows.Comparison.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.Rows.Evaluations.Basic

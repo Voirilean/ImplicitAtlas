@@ -1,0 +1,81 @@
+\section{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_WEIGHT: Weight-Lowering Conjugation Invariance for Floer Self-Transport Loops}
+
+\subsection*{Target Statement and Literature Reference}
+This card proves the second sub-goal \texttt{FloerWeightLowerLoopEq} of the split specification
+\texttt{ImplicitAtlas.Specs.Full.XP.HoferLocalUnitaryReplacement} (corresponding to the weight-lowering
+step in Floer--Hofer \cite{FH93}, Theorem~2 and Pardon \cite{Pardon16} \S C.13.2, pp.~192--193),
+assuming the first sub-goal \texttt{FloerSameStageTransportEq}:
+\begin{quote}
+\texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_WEIGHT}:
+$(\forall h,\ \texttt{FloerSameStageTransportEq}\ h) \to \forall h,\ \texttt{FloerWeightLowerLoopEq}\ h$.
+\end{quote}
+Explicitly, given $0 < \delta' \le \delta$, modelled data $m$ (at weight $\delta$) and $m'$ (at weight $\delta'$)
+sharing the same underlying $(H, J, u)$, a varying-weight self-transport loop $t : \texttt{FloerTransport}\ m\ m$
+whose data family $F$ satisfies $\delta' \le F.\texttt{weight}\ s$ for all $s \in [0,1]$, and a constant-weight-$\delta'$
+self-transport loop $t' : \texttt{FloerTransport}\ m'\ m'$ over the same stage path $(H_s, J_s, u_s)$,
+there exists an isomorphism $e : m.\texttt{orientation} \simeq_{\mathbb{Z}} m'.\texttt{orientation}$ such that
+\[
+  t.\texttt{orientation}\ h \;=\; e \circ (t'.\texttt{orientation}\ h) \circ e^{-1}.
+\]
+
+\subsection*{Proof Architecture}
+The implementation resides in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.UnitaryLoop.UnitaryReplacement.WeightLower}
+and is decomposed into three modules:
+\begin{enumerate}
+  \item \texttt{TrigMul.lean}: Defines the smooth, $1$-periodic, bounded-derivative profiles
+  $\varphi(y) = \texttt{trigWeight}\ 0\ y = \sin(\rho(y_1))$ and $\psi(y) = \texttt{trigWeight}\ 1\ y = \cos(\rho(y_1))$,
+  where $\rho = \texttt{absSmooth}$ satisfies $\rho(s) = |s|$ for $|s| \ge 2$.
+  Using a uniform 1D Leibniz rule for $\texttt{trig}\ n\ s = \sin(s + n\pi/2)$ (\texttt{isFloerTail\_mul\_trig})
+  and the closed graph theorem, multiplication by $\varphi$ and $\psi$ defines fixed bounded linear
+  endomorphisms on arbitrary complete Floer source and target models (\texttt{source\_trig\_clm},
+  \texttt{target\_trig\_clm}). On any Floer weak equation, the identity $\cos^2 + \sin^2 = 1$ gives
+  the exact pointwise a.e.\ commutator identity (\texttt{weakEquation\_trig\_commutator}) valid for all
+  $\alpha \in \mathbb{R}$ (including $\alpha = 0$):
+  \[
+    e^{-\alpha\rho} D(e^{\alpha\rho}\xi) \;=\; D\xi + \alpha\bigl(\psi(D(\varphi\xi) - \varphi D\xi) - \varphi(D(\psi\xi) - \psi D\xi)\bigr).
+  \]
+  \item \texttt{SquareHomotopy.lean}: Establishes completeness transfer across Banach equivalences
+  (\texttt{completeSpace\_of\_cle}), homotopy invariance and cast transport for \texttt{FamilyDet.pathTransport}
+  (\texttt{pathTransport\_homotopic}, \texttt{pathTransport\_cast}), and the explicit convex homotopy
+  on $[0,1]^2$ showing that for any continuous square $H : [0,1]^2 \to X$, the bottom edge is homotopic
+  rel endpoints to $(\text{left} \cdot \text{top}) \cdot \text{right}^{-1}$ (\texttt{square\_homotopic\_boundary}).
+  \item \texttt{Basic.lean}: Builds fixed multipliers $M_0^W, M_1^W \in \mathcal{L}(t.W)$ and
+  $M_0^Y, M_1^Y \in \mathcal{L}(t.Y)$ at $s = 0$. Since the fibre transports $F.\texttt{srcTransport}\ s\ y$ and
+  $F.\texttt{tgtTransport}\ s\ y$ are $\mathbb{R}$-linear, these fixed operators intertwine scalar multiplication
+  by $\varphi, \psi$ at every $s \in [0,1]$. Consequently, the zeroth-order weight-conjugation commutator
+  \[
+    K(s) \;=\; M_1^Y\bigl(P(s) M_0^W - M_0^Y P(s)\bigr) - M_0^Y\bigl(P(s) M_1^W - M_1^Y P(s)\bigr)
+  \]
+  depends continuously in operator norm on $s$ (\texttt{continuous\_commutatorOp}).
+  For $(s,r) \in [0,1]^2$, the two-parameter operator family
+  \[
+    Q(s,r) \;=\; P(s) + r(F.\texttt{weight}\ s - \delta')\, K(s)
+  \]
+  is jointly norm-continuous and, by \texttt{weightShift\_conj\_eq}, conjugate via $e^{(F.\texttt{weight}\ s - w(s,r))\rho}$
+  to the Floer linearization at $(F.\texttt{stage}\ s)$ with weight $w(s,r) = F.\texttt{weight}\ s - r(F.\texttt{weight}\ s - \delta') \in [\delta', F.\texttt{weight}\ s]$.
+  Hence $Q$ defines a continuous square in \texttt{FamilyDet.Locus}~$t.W$~$t.Y$:
+  \begin{itemize}
+    \item The bottom edge ($r = 0$) is $t.\texttt{path}$.
+    \item The top edge ($r = 1$) underlies a constant-weight-$\delta'$ transport $t_{\mathrm{lo}} : \texttt{FloerTransport}\ m'\ m'$
+    realizing the same $(H_s, J_s, u_s)$ as $t'$ (with fibre transports scaled by $e^{(F.\texttt{weight}\ s - \delta)\rho}$),
+    so $t_{\mathrm{lo}}.\texttt{orientation}\ h = t'.\texttt{orientation}\ h$ by \texttt{FloerSameStageTransportEq}.
+    \item The left ($s = 0$) and right ($s = 1$) edges are conjugates of the same canonical weight-lowering ray $p_R$
+    on $(m.W, m.Y)$ by $(t.\texttt{entry}, t.\texttt{exit})$ and $(t.\texttt{entry}', t.\texttt{exit}')$, so by
+    \texttt{pathTransport\_conjPath} (\texttt{edge\_orientation\_eq}) both induce the exact same isomorphism
+    $e : m.\texttt{orientation} \simeq_{\mathbb{Z}} m'.\texttt{orientation}$.
+  \end{itemize}
+  Applying \texttt{square\_homotopic\_boundary} and \texttt{pathTransport\_homotopic} yields
+  $t.\texttt{orientation}\ h = e \circ (t'.\texttt{orientation}\ h) \circ e^{-1}$ (\texttt{proved}).
+\end{enumerate}
+
+\subsection*{Key Declarations}
+\begin{itemize}
+  \item \texttt{WeightLower.trigWeight}, \texttt{WeightLower.isFloerTail\_mul\_trig},
+        \texttt{WeightLower.source\_trig\_clm}, \texttt{WeightLower.target\_trig\_clm},
+        \texttt{WeightLower.weakEquation\_trig\_commutator} (\texttt{TrigMul.lean}).
+  \item \texttt{WeightLower.completeSpace\_of\_cle}, \texttt{WeightLower.pathTransport\_homotopic},
+        \texttt{WeightLower.square\_homotopic\_boundary} (\texttt{SquareHomotopy.lean}).
+  \item \texttt{WeightLower.proved} (\texttt{Basic.lean}), matching
+        \texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_WEIGHT}.
+\end{itemize}
