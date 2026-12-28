@@ -1,0 +1,33 @@
+\section{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_L2LOWER: Uniform $L^2$ Lower Bound for Preglued Kernel Elements}
+
+\subsection{Target Statement and Literature Reference}
+This note documents the formalization of \texttt{FloerGluingLinearL2Lower} (target \texttt{src/Targets/XT3\_FA2\_HOFER\_GLUE\_LINEAR\_L2LOWER.lean}), corresponding to the uniform $L^2$ lower bound on preglued stabilized kernel elements in Floer--Hofer~\cite[Proposition~9]{FH93} and Pardon~\cite[\S C.7, \S C.13.5]{Pardon16}.
+
+Given a matching pair of Floer modelled data $(m_1, m_2)$, a tube $A$ around the intermediate orbit $q$, compactly supported surjective stabilizations $(C_1, C_2)$, and a positive-definite symmetric bilinear form $I$ on $\mathrm{Aux}(C_1.n + C_2.n)$, the theorem \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Linear.L2Lower.proved} proves that there exist $c > 0$ and $L_0 \in \mathbb{R}$ such that for every $L \ge L_0$, every pregluing diagram $d : \mathrm{FloerGluingDiagram}\; m_1\; m_2$ satisfying $d.\mathrm{IsPregluing}\; A\; L$ and $d.\mathrm{L2Sub} = \top$, every canonical auxiliary identification $e$ satisfying $e(a_1, a_2)_i = \mathrm{Fin.addCases}\; a_1\; a_2\; i$, and every $x \in \mathrm{stabilizedKernel}\; m_1.\mathrm{op}\; C_1.L \times \mathrm{stabilizedKernel}\; m_2.\mathrm{op}\; C_2.L$,
+\[
+  c \|x\|^2 \le \mathrm{gluedL2NormSq}\; d\; h_{L^2}\; I\; (d.\mathrm{preglueKernel}\; e\; C_1.L\; C_2.L\; x).
+\]
+
+\subsection{Proof Outline}
+Let $K := \mathrm{stabilizedKernel}\; m_1.\mathrm{op}\; C_1.L \times \mathrm{stabilizedKernel}\; m_2.\mathrm{op}\; C_2.L$. By \texttt{stabilized\_finite} and the Fredholm conditions $m_1.\mathrm{fredholm}, m_2.\mathrm{fredholm}$, $K$ is a finite-dimensional real normed space (hence proper, with compact unit sphere).
+
+\begin{enumerate}
+  \item \textbf{Vacuous large-neck case.} If there exists $M \in \mathbb{N}$ such that no pregluing diagram $d$ with $d.\mathrm{IsPregluing}\; A\; L$ and $d.\mathrm{L2Sub} = \top$ exists for $L \ge M + 2$, then taking $c = 1$ and $L_0 = M + 2$ yields the statement vacuously.
+  \item \textbf{Disjoint shifted boxes.} Suppose pregluing diagrams with $d.\mathrm{L2Sub} = \top$ exist for arbitrarily large $L$. Fix a basis $\{b_j\}$ of $K$ and linear representative maps $\mathrm{rep}_1 : K \to \mathrm{FloerAlong}\; m_1$ and $\mathrm{rep}_2 : K \to \mathrm{FloerAlong}\; m_2$ built from representatives of the basis vectors. For each $M \in \mathbb{N}$, define the fundamental strip $S = [0,1) \times \mathbb{R}$ and the box $B_M = [0,1) \times [-M, M]$. For any pregluing diagram $d$ at neck length $L \ge M + 2$, the shifted boxes
+  \[
+    S^+_{L,M} = (y \mapsto y + (0,-L))^{-1}(B_M), \qquad S^-_{L,M} = (y \mapsto y + (0,L))^{-1}(B_M)
+  \]
+  are disjoint measurable subsets of $S$ on which $y_1 \ge 2$ and $y_1 \le -2$, respectively. Since $\mathrm{floerCut}(x) = 1$ for $x \ge 2$ and $\mathrm{floerCut}(x) = 0$ for $x \le 1$, on $S^+_{L,M}$ the glued representative agrees a.e.\ with $\mathrm{rep}_1(x)(y + (0,-L))$ and the glued metric and map agree with the $L$-translate of those of $m_1$; symmetrically on $S^-_{L,M}$ they agree with the $(-L)$-translate of those of $m_2$. By measure-preserving translation invariance of Lebesgue measure and \texttt{d.inner\_l2}, the $m_1$- and $m_2$-metric pairings are integrable on every $B_M$, and nonnegativity of \texttt{floerMetric} gives
+  \[
+    Q_M(x) \le \mathrm{gluedL2NormSq}\; d\; h_{L^2}\; I\; (d.\mathrm{preglueKernel}\; e\; C_1.L\; C_2.L\; x)
+  \]
+  for all $L \ge M + 2$, where $Q_M(x) = I(e_0(a_1, a_2), e_0(a_1, a_2)) + \int_{B_M} g_1(\mathrm{rep}_1(x)) + \int_{B_M} g_2(\mathrm{rep}_2(x))$.
+  \item \textbf{Finite-dimensional stabilization and strict positivity.} Each $Q_M$ is a continuous, positive-semidefinite quadratic form on $K$ with null subspace $Z_M = \{x \in K \mid Q_M(x) = 0\}$ (by the parallelogram law). Since $M_1 \le M_2 \implies Z_{M_2} \le Z_{M_1}$ and $K$ is finite-dimensional, $\dim_\mathbb{R} Z_M$ attains a minimum at some $M_0 \in \mathbb{N}$, so $Z_M = Z_{M_0}$ for all $M \ge M_0$. Any $x \in Z_{M_0}$ satisfies $Q_M(x) = 0$ for every $M \in \mathbb{N}$. Positivity of $I$ forces $a_1 = 0$ and $a_2 = 0$; strict positivity of \texttt{floerMetric} forces $\mathrm{rep}_1(x) = 0$ and $\mathrm{rep}_2(x) = 0$ a.e.\ on every $B_M$, hence on $S = \bigcup_M B_M$, and by $1$-periodicity (\texttt{IsPeriodicAE}) a.e.\ on $\mathbb{R}^2$. By \texttt{ae\_rep} and \texttt{rel\_injective}, $w_1 = 0$ and $w_2 = 0$, so $x = 0$.
+  \item \textbf{Compactness on the unit sphere.} Since $Q_{M_0}$ is continuous and strictly positive on $K \setminus \{0\}$, its minimum $c > 0$ on the compact unit sphere of $K$ (or $c = 1$ if $K = \{0\}$) satisfies $c \|x\|^2 \le Q_{M_0}(x)$ for all $x \in K$ by $2$-homogeneity. Setting $L_0 = M_0 + 2$ completes the proof.
+\end{enumerate}
+
+\subsection{Lean Declarations}
+\begin{itemize}
+  \item \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Linear.L2Lower.proved} (\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Linear/L2Lower/Basic.lean}): main proof of \texttt{FloerGluingLinearL2Lower}.
+  \item \texttt{verify\_XT3\_FA2\_HOFER\_GLUE\_LINEAR\_L2LOWER} (\texttt{src/Targets/XT3\_FA2\_HOFER\_GLUE\_LINEAR\_L2LOWER.lean}): locked target verification.
+\end{itemize}
