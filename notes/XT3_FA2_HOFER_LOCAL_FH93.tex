@@ -1,0 +1,8 @@
+\section{XT3\_FA2\_HOFER\_LOCAL\_FH93 Reduction}
+We decompose \texttt{FloerTransportPathIndependent} ([FH93, Theorem 2] and Pardon arXiv:1309.2370v6 \S C.13.2, pp.~192--193) into three independent flat sub-goals sharing the immutable specification \texttt{FloerPathIndependenceSplit.lean}:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP} (\texttt{FloerLoopReducesToUnitary}): reduces any self-transport loop $t : \mathrm{FloerTransport}\; m\; m$ by conjugation to a fixed-weight, end-fixed smooth unitary loop $L : \mathrm{FloerUnitaryLoop}\; m_0$ on a smooth end-constant datum $m_0$.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_COMPACT} (\texttt{FloerUnitaryLoopCompact}): proves that along any $L : \mathrm{FloerUnitaryLoop}\; m_0$, the operator difference $(L.\mathrm{path}\; s).\mathrm{val} - (L.\mathrm{path}\; 0).\mathrm{val}$ is compact for every $s \in [0,1]$.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_GAUGE} (\texttt{FloerUnitaryGaugeTrivial}): proves that for any end-fixed unitary gauge transformation $G : \mathrm{FloerEndFixedUnitaryGauge}\; m_0$, the straight-line compact perturbation comparison \texttt{compactComparison} agrees with the conjugation orientation comparison (trivial sign $+1$).
+\end{enumerate}
+In \texttt{HoferLocal/PathIndependence/Basic.lean}, we first reduce two parallel transports $t_1, t_2 : \mathrm{FloerTransport}\; m\; m'$ to the self-transport loop $t_1 \cdot t_2^{-1}$ via \texttt{HoferLocal.Coherence}, then apply the three sub-goals together with \texttt{DeterminantFamily.determinantFamilyAnalysis} (\texttt{TransportLaws} compact-path comparison) to conclude $t_1.\mathrm{orientation}\; h = t_2.\mathrm{orientation}\; h$ with zero \texttt{sorry}.
