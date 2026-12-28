@@ -1,0 +1,9 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_FRAME}
+
+We prove \texttt{CylinderOrientationStatement R S $\varphi$ hv} (Pardon \S5.3.1, (5.3.3)) for the cylinder section atlas $A = \mathrm{boundaryAtlas}(S,\varphi,\mathrm{hv})$ on $B\times[0,1]$ in \texttt{CylinderFrame/Basic.lean}:
+\begin{enumerate}
+  \item Every covering group $\Gamma_I(A)$ is trivial (a product of copies of \texttt{Unit}), so $A$ is locally orientable (\texttt{GA.locallyOrientableOver\_of\_subsingleton}) and every group order is $1$, hence a unit in $R$ (\texttt{GA.UnitsAt}).
+  \item By \texttt{OrientationExistence.orientationExists}, there exists an orientation system $O$ on $Z(S)$ and a compatible identification $e$ for $A$.
+  \item By \texttt{CylinderChart.proved}, at every interior regular point $y \notin \partial X_I$ over $x \in Z(S)$, there exists a canonical local frame $K(I,x,y,p,h_y)$ satisfying the $(n+1)$-dimensional frame equation on $\mathbb{R}^n \times \mathbb{R}^1$ with standard generator $[\mathbb{R}]$ on the collar factor.
+  \item Applying \texttt{CylinderGlue.proved} to $(O, e)$ and $K$ yields a global fibre comparison $\theta : \mathrm{CylFibreComparison}\,R\,S\,O$ satisfying both \texttt{IsCylStalkComparison} and \texttt{IsCylInteriorFrame}.
+\end{enumerate}
