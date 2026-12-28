@@ -64,13 +64,18 @@ def compVal0 (c : GeomContext) (t : FlowTriple c.P) (h : c.F.X.Supp t) {p : ℕ}
     (show (0 : ℤ) + 1 + (p : ℤ) - ((σ 0).1.codim : ℤ) = 0 by omega)).hom.hom
     (compVal c t h σ κ)
 
-/-- (E3) Residue detection: the residue on the closed codimension one stratum `s` vanishes if,
+/-- (E3) Residue detection: for `κ` closed on `≤ s` modulo the strata below `s`, the residue on
+the closed codimension one stratum `s` vanishes if,
 for every saturated flag `σ` ending at `s` and every point `x` of the open stratum `σ 0`, the
 component of `κ` on `σ`, enlarged to the atlas of `σ 0`, is a coboundary at `x`. -/
 def ResiduePointStatement : Prop :=
   ∀ (c : GeomContext) (t : FlowTriple c.P) (h : c.F.X.Supp t)
     (s : {a : c.F.X.Strata t // a ≠ c.top t h}), s.1.codim = 1 →
-    ∀ (κ : flagSum (c.below t h) (0 + 1)), flagD (c.below t h) (0 + 1) κ = 0 →
+    ∀ (κ : flagSum (c.below t h) (0 + 1)),
+    (∃ e, resInr (c.below t h) (fun x => x ≤ s) (fun _ _ h h' => h.trans h') (0 + 1 + 1)
+        (flagD (c.below t h) (0 + 1) κ) =
+      inclSum (restrictDiagram (c.below t h) (inP (fun x => x ≤ s)))
+        (frontierInP (fun x => x ≤ s)) (0 + 1 + 1) e) →
     (∀ (p : ℕ) (σ : BarFlag {a : c.F.X.Strata t // a ≠ c.top t h} p),
       σ (Fin.last p) = s → ∀ hc : (σ 0).1.codim = p + 1,
       ∀ x : ↥(closedStratum (c.subB.atlas t (σ 0).1).baseStrata ⟨(σ 0).1, le_refl _⟩),
