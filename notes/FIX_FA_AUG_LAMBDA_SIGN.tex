@@ -1,0 +1,63 @@
+\section*{FIX\_FA\_AUG\_LAMBDA\_SIGN: the sign of the fundamental class in the target \texttt{XT3\_FLOER\_AUG\_LAMBDA}}
+
+\paragraph{Problem.} The target \texttt{src/Targets/XT3\_FLOER\_AUG\_LAMBDA.lean}
+(the statement \texttt{verify\_XT3\_FLOER\_AUG\_LAMBDA}, importing
+\texttt{ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambda.Main})
+asked, for each flow triple $t$ and each $h:\mathrm{Supp}\,t$, for a cycle
+$z$ of the mapping cone of \texttt{bdArrow.app t} representing $(-\mu_t,\lambda_t)$
+whose class under \texttt{coneIso t h} is $+\omega_t$. This contradicts the
+conventions already locked in \texttt{ResolutionChainData.pair\_class} (corrected in
+\texttt{FIX\_FA\_FUNDAMENTAL\_SIGN}) and makes the statement false.
+
+\paragraph{Sign derivation.} (Pardon, \emph{Implicit atlases and integral virtual
+fundamental classes}, arXiv:1309.2370v6, Definition~7.5.3 (iii)--(iv),
+(7.2.4), (7.2.5), (7.5.1), \S4.3.1.) Suppose the lower chains $\lambda_s$ have
+classes $c_s\omega_s$ with $c_s=\pm1$. In $\mathrm{bdry}\,\lambda\,t$ a product
+face enters with the sign of (7.2.4) and an omitted face with the opposite of
+the sign of (7.2.5), so the boundary value of $\mu_t$ is $c_Lc_R\,d\omega_t$ on a
+product face and $c_{\mathrm{omit}}\,d\omega_t$ on an omitted face. Here
+$d\omega_t$ is the boundary part $a$ of a relief cycle $(a,b)$ with
+$\partial b=-\iota a$, and the pinning of the cone (4.3.1) sends $(a,b)$ to
+$\omega_t$. If $\mu_t=\kappa a$ then $\lambda_t=-\kappa b+z_0$ with $z_0$ closed
+relative to the boundary, hence $(-\mu_t,\lambda_t)=-\kappa(a,b)+(0,z_0)$ and its
+class is $-\kappa\,\omega_t+[z_0]$. Therefore the class $c_t$ must satisfy
+$c_t=-c_Lc_R=-c_{\mathrm{omit}}$. Because
+$\mathrm{vdim}\,t=\mathrm{vdim}\,L+\mathrm{vdim}\,R+1=\mathrm{vdim}(\mathrm{omit})+1$,
+the choice $c_t=(-1)^{\mathrm{vdim}\,t}$ satisfies this, while $c_t=1$ does not.
+
+\paragraph{Smallest counterexample to the old target.} Let $Z$ be a point, $H$
+trivial, $R=\mathbb Z$, let $X(p,q)$ and $X(q,r)$ be points and let $X(p,r)$ be an
+interval whose two ends are the broken orbit through $q$. Then
+$\mathrm{vdim}\,X(p,r)=1$. The degree-$0$ classes are forced to $+\omega_s$ by
+\texttt{ConePinned}; the boundary relation \texttt{systemBoundaryR} forces
+$\mu_{pr}=d\omega_{pr}$ at both ends, while the mapping cone reads the first
+component $-\mu_{pr}$. Hence for every admissible $(-\mu_{pr},\lambda_{pr})$ the
+class is $-\omega_{pr}\ne+\omega_{pr}$ and the old target has no solution. With the
+factor $c_t=(-1)^{\mathrm{vdim}\,t}$ both relations
+$c_t=-c_Lc_R=-c_{\mathrm{omit}}$ hold.
+
+\paragraph{Change.} Only one line in
+\texttt{src/Targets/XT3\_FLOER\_AUG\_LAMBDA.lean} changed: the right-hand side of
+the class condition now reads
+\[
+  \bigl(((t).\mathrm{vdim}.\mathrm{negOnePow} : \mathbb Z^\times) : \mathbb Z\bigr)
+  \cdot \mathrm{GA.oneSection}\bigl(\omega.O\,t\,(\mathrm{FModule.Strata.top}\,F.X\,t\,h)\bigr)\,R\,
+  (\omega.\omega\,t\,h)\,(\omega.\omega\_\mathrm{section}\,t\,h),
+\]
+that is, the factor \texttt{(((t).vdim.negOnePow : $\mathbb Z^\times$) : $\mathbb Z$)}
+is inserted as a scalar multiple. This is the same right-hand side as in the target
+\texttt{XT3\_FLOER\_AUG\_SIGNED} and in \texttt{ResolutionChainData.pair\_class}.
+The theorem name \texttt{verify\_XT3\_FLOER\_AUG\_LAMBDA}, all imports and all other
+conjuncts are unchanged; no \texttt{Specs}, \texttt{Impl} or other target was
+modified. At $\mathrm{vdim}\,t=0$ the factor is $1$, so the condition there is the
+old one; in positive dimension it states that $(\mu,\lambda)$ represents the
+fundamental class $(-1)^{\mathrm{vdim}\,t}\omega_t$ of the paper for the
+outward-normal-first boundary orientation. No hypothesis is weakened.
+
+\paragraph{Verification.} The modified target was type-checked by
+\texttt{vl.sh check --kind CHECK} (job \texttt{d77e1091}) using a temporary stub
+file supplied only through the diagnostic \texttt{--stubs-file} option, declaring
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.chainSystem} with the corrected
+type; \texttt{AugLambda/Main.lean} is not yet in the mainline and the stub is not
+committed. The build, the kernel-level audit (公理审计) and the target elaboration all
+passed.
