@@ -1,0 +1,167 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Same-Stage Independence of Constant-Weight \texttt{FloerTransport} Orientations}
+\author{}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Literature Alignment}
+
+This note documents the formal proof of \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_SAME}
+(\texttt{FloerSameStageTransportEq} in
+\texttt{ImplicitAtlas.Specs.Full.XP.HoferLocalUnitaryReplacement}), corresponding to the
+model- and fibre-transport-independence step in Floer--Hofer \cite[Theorem~2]{FH93} and
+Pardon \cite[\S C.13.2, pp.~192--193]{Pardon16}.
+
+\begin{theorem}[Same-stage transport independence]
+Let $m_1, m_2$ be modelled Floer data at weight $\delta > 0$ and Sobolev order $k \ge 6$,
+and let $t_1, t_2 : \mathrm{FloerTransport}(m_1, m_2)$ be two transports witnessed by
+constant-weight families $F_1, F_2$ (with $F_1.\mathrm{weight}(s) = F_2.\mathrm{weight}(s) = \delta$)
+whose underlying stages agree at every parameter $s \in [0, 1]$:
+\[
+  (F_1.\mathrm{stage}(s)).\mathrm{path} = (F_2.\mathrm{stage}(s)).\mathrm{path},
+  \qquad
+  (F_1.\mathrm{stage}(s)).\mathrm{map} = (F_2.\mathrm{stage}(s)).\mathrm{map}.
+\]
+Then for every determinant-bundle path lifting $h : \mathrm{FamilyDet.PathLifting}$,
+\[
+  t_1.\mathrm{orientation}(h) = t_2.\mathrm{orientation}(h).
+\]
+\end{theorem}
+
+\section{Proof Architecture}
+
+A central analytic subtlety is that a \texttt{FloerDataFamily} only assumes joint continuity of
+the fibre transports $\sigma_i(s, y)$ and $\tau_i(s, y)$ along the cylinder (not operator-norm
+continuity of the induced Banach isomorphisms $A(s) : t_1.W \xrightarrow{\sim} t_2.W$ and
+$B(s) : t_1.Y \xrightarrow{\sim} t_2.Y$). The proof overcomes this without strengthening any
+hypothesis by combining a weak-continuity criterion for determinant-line transport with a local
+nonlinear elliptic bootstrap on the relative fibre transports.
+
+\subsection{Pointwise Comparison and Re-Centering (\texttt{Pointwise.lean})}
+At every $s \in [0, 1]$, the stage data coincide: $(F_1.\mathrm{stage}(s)).\mathrm{includeData}.1 =
+(F_2.\mathrm{stage}(s)).\mathrm{includeData}.1$ (\texttt{stage\_includeData\_eq}).
+By \texttt{FloerSectionAnalysis.derivativeComparison}, there are unique representative-preserving
+Banach equivalences $e(s) : F_1.W_s \simeq_L F_2.W_s$ and $f(s) : F_1.Y_s \simeq_L F_2.Y_s$
+intertwining $F_1.\mathrm{op}(s)$ and $F_2.\mathrm{op}(s)$. Pulling back via $(F_i.\Phi(s), F_i.\Psi(s))$
+yields pointwise equivalences $A(s) : t_1.W \simeq_L t_2.W$ and $B(s) : t_1.Y \simeq_L t_2.Y$
+conjugating $(t_1.\mathrm{path}(s)).1$ to $(t_2.\mathrm{path}(s)).1$ and agreeing with the endpoint
+entry/exit maps at $s = 0, 1$. Re-centering at any $s_0 \in [0, 1]$ gives self-equivalences
+$A_{\mathrm{at}}(s_0, s)$ on $F_1.W_{s_0}$ and $B_{\mathrm{at}}(s_0, s)$ on $F_1.Y_{s_0}$
+represented by jointly continuous fibre automorphisms $a_{\mathrm{at}}(s_0, s, y)$ and
+$b_{\mathrm{at}}(s_0, s, y)$ with $a_{\mathrm{at}}(s_0, s_0) = \mathrm{id}$ and
+$b_{\mathrm{at}}(s_0, s_0) = \mathrm{id}$ (\texttt{continuousOn\_aAt}, \texttt{continuousOn\_bAt}).
+By \texttt{orientation\_eq\_of\_pathTransport}, it suffices to prove the conjugated path-transport
+identity for $(A, B)$.
+
+\subsection{Pointwise-Conjugation Continuity for \texttt{pathTransport} (\texttt{ChartContinuity.lean})}
+In \texttt{pathTransport\_eq\_of\_pointwise\_conj}, we prove that for two continuous paths
+$p_1, p_2$ of Fredholm operators intertwined pointwise by $(A(s), B(s))$, the pointwise conjugation
+of a continuous lift $u_1$ of $p_1$ is a continuous lift of $p_2$ provided that at every
+$s_0 \in [0, 1]$:
+\begin{enumerate}
+  \item there exists a surjective stabilization $L : \mathbb{R}^n \to Y_1$ of $p_1(s_0)$ such
+        that $s \mapsto B(s)(L e_i)$ is norm-continuous at $s_0$ for each basis vector $e_i$; and
+  \item there exists a bounded linear probe $\mathrm{ev} : W_2 \to \mathbb{R}^m$ separating the
+        stabilized kernel of $p_2(s_0)$ (when the $\mathbb{R}^n$-component vanishes) such that
+        $w(s) \to w_0 \implies \mathrm{ev}(A(s) w(s)) \to \mathrm{ev}(A(s_0) w_0)$.
+\end{enumerate}
+The proof uses chart naturality (\texttt{scale\_formula\_pt}) to express the real chart
+comparison scalar $r(s)$ as a product of fixed nonzero constants and two finite-dimensional
+determinants (\texttt{tendsto\_det\_shear\_transition}, \texttt{tendsto\_det\_kernel\_transition}),
+showing $r(s)$ is continuous and positive near $s_0$ (\texttt{eventually\_scale\_pos}), so the
+integer chart coordinates stay locally constant (\texttt{continuousAt\_conjLift}).
+
+\subsection{Continuous Point Evaluations (\texttt{PointEval.lean})}
+Using the Sobolev embedding $W^{k,2}_{\mathrm{loc}} \hookrightarrow C^0$ ($k \ge 6$), every
+$y \in \mathbb{R}^2$ defines a bounded linear evaluation map
+$\mathrm{pointEval}(m, y) : W \to_L E$ on any \texttt{FloerSourceModel} that separates nonzero
+elements (\texttt{pointEval\_separates}) and intertwines continuous fibre transports
+(\texttt{pointEval\_intertwine}). By induction on dimension, any finite-dimensional subspace
+$K \subseteq \mathbb{R}^n \times W$ admits a finite separating family of point evaluations
+(\texttt{exists\_separating\_pointEval}), supplying Condition~(2) above.
+
+\subsection{Compactly Supported Stabilizations (\texttt{Stabilization.lean})}
+Using smooth $1$-periodic axial cutoffs $\chi_R(s)$ and dominated convergence on the weighted
+tail integrals, compactly supported forms are dense in any \texttt{FloerTargetModel}
+(\texttt{dense\_compactSupportTarget}). By \texttt{Correction.uniform\_auxiliary}, every Fredholm
+operator $D : W \to_L Y$ admits a surjective stabilization $L_0 : \mathbb{R}^n \to Y$ whose basis
+values are compactly supported (\texttt{exists\_compactSupport\_stabilization}).
+For any compactly supported $v$, local $W^{k-1,2}$ convergence of $b_{\mathrm{at}}(s_0, s) \to \mathrm{id}$
+on every \texttt{FloerPatch} implies norm convergence $B_{\mathrm{at}}(s_0, s) v \to v$ in $Y$
+(\texttt{tendsto\_target\_of\_local\_matrix\_tendsto}), supplying Condition~(1) above.
+
+\subsection{Nonlinear Elliptic Bootstrap (\texttt{EllipticBootstrapCore.lean}, \texttt{EllipticBootstrap.lean})}
+To verify local $W^{k-1,2}$ convergence of $b_{\mathrm{at}}(s_0, s) \to \mathrm{id}$ on any
+\texttt{FloerPatch} $P$:
+\begin{enumerate}
+  \item \textbf{Constant-coefficient linear step (\texttt{EllipticBootstrapCore.lean}):}
+        Given $J_c^2 = -I$, applying \texttt{chartInteriorEstimate} to $\partial_1 + J_c \partial_0$
+        on $B_{7/8}(0) \Subset B_1(0)$, rescaling to $B_r(y_0)$ (\texttt{eLpNorm\_ballRescale}),
+        and absorbing $(J_c - A_s) \partial_0$ yields \texttt{linear\_step\_tendsto}.
+  \item \textbf{Nonlinear bootstrap (\texttt{nonlinear\_elliptic\_bootstrap}):}
+        For a $W^{m+1,2}(B_{R_0}(y_0))$ matrix family $w_s \to 0$ uniformly ($m \ge 4$) solving
+        $\partial_1 w_s + A_s \partial_0 w_s = w_s B_{2,s} - B_{1,s} w_s + (B_{2,s} - B_{1,s})$
+        with $A_s \to A_{s_0}$ (continuous, $A_{s_0}(y_0)^2 = -I$) and $B_{1,s}, B_{2,s} \to B_0$
+        in $W^{m,2}(B_{R_0}(y_0))$, induction over $n = 0, \dots, m$ on shrinking balls
+        $B_{r_0 / 4^n}(y_0)$ via \texttt{chartWeakLeibnizMultiAllocated} and
+        $W^{m,2} \hookrightarrow C^{m-2}$, $W^{m-1,2} \hookrightarrow C^1$ yields $w_s \to 0$
+        in $W^{m,2}(B_{r_0 / 4^m}(y_0))$.
+  \item \textbf{PDE extraction and compact covering (\texttt{EllipticBootstrap.lean}):}
+        Around each $y_0 \in \overline{P.\mathrm{region}}$, we construct smooth $1$-periodic bump
+        test sections matching $e_j$, $(y_0' - y_{0,0}) e_j$, $(y_1' - y_{0,1}) e_j$ on
+        $B_{2r}(y_0)$ (\texttt{exists\_local\_test\_sections}). Applying the norm-continuous
+        re-centered operators $Q_1(s), Q_2(s)$ and the local $W^{k,2}$ Leibniz rule for
+        \texttt{FloerWeakEquation} (\texttt{floerWeakEquation\_local\_leibniz}) produces
+        $W^{k-1,2}$-convergent coefficient matrices $R_1(s), R_2(s) \to I$, $S_1(s) \to J_P$,
+        $T_1(s), T_2(s) \to T_0$ satisfying the symbol relation $R_2(s) = b_P(s) R_1(s) u_s$
+        and the elliptic PDE for $u_s = a_P(s)^{-1}$. Bootstrapping via
+        \texttt{nonlinear\_elliptic\_bootstrap}, inverting via \texttt{matrix\_inv\_tendsto}
+        (\texttt{FloerEndMap.Topo.compositionDiffBound}), multiplying via
+        \texttt{matrix\_mul\_tendsto} (\texttt{SectionExp.Mult.product\_local}), and covering
+        compact $\overline{P.\mathrm{region}}$ via \texttt{finiteCover} and
+        \texttt{finiteCoverNorm} yields \texttt{bAt\_patch\_tendsto}.
+\end{enumerate}
+
+\section{Lean Declaration Inventory}
+
+All declarations lie in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.UnitaryLoop.UnitaryReplacement.SameStage}:
+\begin{itemize}
+  \item \texttt{ChartContinuity.lean}: \texttt{pathTransport\_eq\_of\_pointwise\_conj},
+        \texttt{continuousAt\_conjLift}, \texttt{eventually\_scale\_pos}, \texttt{scale\_formula\_pt}.
+  \item \texttt{Pointwise.lean}: \texttt{buildSameStageComparison}, \texttt{SameStageComparison.A\_at},
+        \texttt{SameStageComparison.B\_at}, \texttt{continuousOn\_aAt}, \texttt{continuousOn\_bAt},
+        \texttt{orientation\_eq\_of\_pathTransport}.
+  \item \texttt{PointEval.lean}: \texttt{pointEval}, \texttt{pointEval\_separates},
+        \texttt{pointEval\_intertwine}, \texttt{exists\_separating\_pointEval}.
+  \item \texttt{Stabilization.lean}: \texttt{compactSupportTarget}, \texttt{dense\_compactSupportTarget},
+        \texttt{exists\_compactSupport\_stabilization}, \texttt{tendsto\_target\_of\_local\_matrix\_tendsto}.
+  \item \texttt{EllipticBootstrapCore.lean}: \texttt{linear\_step\_tendsto},
+        \texttt{nonlinear\_elliptic\_bootstrap}.
+  \item \texttt{EllipticBootstrap.lean}: \texttt{matrix\_mul\_tendsto}, \texttt{matrix\_inv\_tendsto},
+        \texttt{exists\_local\_test\_sections}, \texttt{floerWeakEquation\_local\_leibniz},
+        \texttt{bAt\_ball\_tendsto}, \texttt{bAt\_patch\_tendsto}.
+  \item \texttt{Basic.lean}: \texttt{proved} (matching \texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_SAME}).
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{FH93}
+A.~Floer and H.~Hofer, \emph{Coherent orientations for periodic orbit problems in symplectic
+geometry}, Math.\ Z.\ \textbf{212} (1993), 13--38.
+
+\bibitem{Pardon16}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, Geom.\ Topol.\ \textbf{20} (2016), 779--1034,
+arXiv:1309.2370v6.
+\end{thebibliography}
+
+\end{document}
