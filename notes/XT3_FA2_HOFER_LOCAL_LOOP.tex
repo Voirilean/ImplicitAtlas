@@ -1,0 +1,53 @@
+\section*{XT3\_FA2\_HOFER\_LOCAL\_LOOP: trivial monodromy of the Floer orientation transport}
+
+Target: \texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_LOOP}.
+Implementation: \texttt{Impl/Full/XP/Completion/FredholmAnalysis/HoferLocal/LoopTriviality/Basic.lean}
+(declaration \texttt{proved}).
+
+\subsection*{Statement and literature alignment}
+For a path lifting $h$, a modelled datum $m : \texttt{FloerModelledDatum}\ T\ p\ q\ k\ \delta$
+and a self-transport $t : \texttt{FloerTransport}\ m\ m$, the target asserts
+\[
+  t.\texttt{orientation}\ h = \texttt{LinearEquiv.refl}\ \mathbb{Z}\ m.\texttt{orientation}.
+\]
+This is the statement that the Floer orientation local system has trivial monodromy around a
+loop of Floer data: \cite[Theorem~2 and the remark after it]{FH93}, quoted in
+\cite[\S C.13.2, pp.~192--193 and \S C.13.4--5]{Pardon1309}, says that the Fredholm orientation
+line of $D_{\mathrm{Floer}}$ is a trivial bundle over the space of paths $H$, $J$, and maps $u$,
+so the isomorphism carried by an actual family of Floer data depends only on its two endpoints.
+In the locked signature this analytic input is the third hypothesis
+$\texttt{FloerTransportPathIndependent}\ h$ (introduced by the maintenance card
+\texttt{FIX\_FA2\_HOFER\_LOCAL\_LOOP}; the two original hypotheses, coherence under
+concatenation and existence of inverse transports, only say that the realized self-transports
+form a subgroup of $\operatorname{Aut}(m.\texttt{orientation}) \cong \{\pm 1\}$).
+
+\subsection*{Proof}
+The proof is purely algebraic and does not need the constant-family construction: path
+independence supplies all parallel-transport comparisons.
+\begin{enumerate}
+  \item Apply the inverse-transport hypothesis (hypothesis~2) with $m' = m$ to $t$: obtain
+  $t' : \texttt{FloerTransport}\ m\ m$ with
+  $t'.\texttt{orientation}\ h = (t.\texttt{orientation}\ h).\texttt{symm}$.
+  \item Apply coherence of the transport under concatenation (hypothesis~1) with
+  $m = m' = m'' = m$ to $t$ and $t'$: obtain $t'' : \texttt{FloerTransport}\ m\ m$ with
+  \[
+    t''.\texttt{orientation}\ h = (t.\texttt{orientation}\ h).\texttt{trans}\ (t'.\texttt{orientation}\ h)
+    = (t.\texttt{orientation}\ h).\texttt{trans}\ (t.\texttt{orientation}\ h).\texttt{symm}
+    = \texttt{LinearEquiv.refl}\ \mathbb{Z}\ m.\texttt{orientation},
+  \]
+  using \texttt{LinearEquiv.self\_trans\_symm}.
+  \item Apply path independence (hypothesis~3) to the two self-transports $t$ and $t''$:
+  \[
+    t.\texttt{orientation}\ h = t''.\texttt{orientation}\ h
+    = \texttt{LinearEquiv.refl}\ \mathbb{Z}\ m.\texttt{orientation}. \qquad \square
+  \]
+\end{enumerate}
+In particular the argument is uniform in $\delta$ (no case split on the sign of $\delta$ and no
+constant family of Floer data is required).
+
+\subsection*{Verification}
+\texttt{check --kind LEAN} on \texttt{LoopTriviality/Basic.lean}: PASSED (job \texttt{ce6bd8ad}).
+\texttt{check --kind CHECK}: PASSED, including the build of
+\texttt{Targets.XT3\_FA2\_HOFER\_LOCAL\_LOOP} and the axiom audit (job \texttt{4b841d03}).
+The proof uses only \texttt{LinearEquiv.self\_trans\_symm} and the three hypotheses; no axioms
+beyond the standard Lean/mathlib ones are introduced.

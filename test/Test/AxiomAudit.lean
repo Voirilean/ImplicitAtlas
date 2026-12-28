@@ -1159,6 +1159,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_LOCAL_EXIST_PATH_CHAIN"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_LOCAL_EXIST_PATH_NEAR"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_LOCAL_EXIST_WEIGHT"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_LOCAL_LOOP"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_COKER"] },
     { module := voirileanMkName ["Targets", "XT3_FA_ELL_COMPACT_REG"] },
