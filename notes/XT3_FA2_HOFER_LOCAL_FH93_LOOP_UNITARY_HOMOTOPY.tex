@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Two-Parameter Homotopy Invariance of Constant-Weight Floer Stage Loops (\texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_HOMOTOPY})}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Literature Alignment and Statement}
+
+This note documents the formalization of split sub-card~3 of \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY}, corresponding to the two-parameter homotopy invariance step in the unitary parallel transport reduction of Floer--Hofer \cite[Theorem~2]{FH93} and Pardon \cite[arXiv:1309.2370v6, \S C.13.2, pp.~192--193]{Pardon13}.
+
+\medskip
+\noindent\textbf{Target theorem} (\texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_HOMOTOPY}):
+Assuming \texttt{FloerSameStageTransportEq} (two constant-weight \texttt{FloerTransport}s realizing the same path of Floer stages carry identical orientation isomorphisms), we prove \texttt{FloerStageLoopHomotopyInvariance}: for any target $T$, ends $p,q$, Sobolev order $k$, weight $\delta$, cutoff $R$, modelled datum $m \colon \mathrm{FloerModelledDatum}\, T\, p\, q\, k\, \delta$, and continuous two-parameter homotopy
+\[
+  \Gamma \colon [0,1] \times [0,1] \longrightarrow \mathrm{FloerStage}\, T\, p\, q\, k\, \delta\, R
+\]
+(equipped with the \texttt{FloerStage.standard} topology) satisfying
+\[
+  (\Gamma(r,0)).\mathrm{path} = m.\mathrm{stage}.\mathrm{path}, \qquad
+  (\Gamma(r,0)).\mathrm{map}  = m.\mathrm{stage}.\mathrm{map},
+\]
+\[
+  (\Gamma(r,1)).\mathrm{path} = m.\mathrm{stage}.\mathrm{path}, \qquad
+  (\Gamma(r,1)).\mathrm{map}  = m.\mathrm{stage}.\mathrm{map}
+\]
+for all $r \in [0,1]$, there exist constant-weight self-transports $t_0, t_1 \colon \mathrm{FloerTransport}\, m\, m$ such that
+\begin{enumerate}
+  \item $t_0$ realizes $s \mapsto \Gamma(0,s)$ (\texttt{FloerTransportRealizesStagePath}),
+  \item $t_1$ realizes $s \mapsto \Gamma(1,s)$ (\texttt{FloerTransportRealizesStagePath}),
+  \item $t_0.\mathrm{orientation}\, h = t_1.\mathrm{orientation}\, h$ for every path-lifting witness $h \colon \mathrm{FamilyDet.PathLifting}$.
+\end{enumerate}
+
+\section{Architecture and Proof Outline}
+
+The Lean implementation resides in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferLocal/PathIndependence/UnitaryLoop/UnitaryReplacement/Homotopy/}
+and is split into four modules:
+
+\begin{enumerate}
+  \item \texttt{PathHomotopy.lean}:
+    \begin{itemize}
+      \item \texttt{pathTransport\_homotopic}: establishes homotopy invariance of \texttt{FamilyDet.pathTransport h} for arbitrary $h \colon \mathrm{PathLifting}$ by combining \texttt{DeterminantFamily.determinantFamilyAnalysis} (\texttt{TransportLaws}) with \texttt{FamilyDet.carries\_unique}.
+      \item \texttt{square\_paths\_homotopic}: for any continuous $F \colon [0,1]^2 \to X$, proves that the bottom-then-right boundary path is homotopic rel endpoints to the left-then-top boundary path via convex straight-line homotopy in $[0,1]^2$.
+      \item \texttt{grid\_lebesgue\_dyadic}: applies the metric Lebesgue number lemma on the compact square $[0,1]^2$ to produce $n \in \mathbb{N}$ such that every dyadic subsquare $[i/2^n, (i+1)/2^n] \times [j/2^n, (j+1)/2^n]$ lies in a single member of the open cover.
+      \item \texttt{seqOrient}, \texttt{seqOrient\_add}, \texttt{strip\_comm}, \texttt{grid\_strip\_invariance}: pure algebraic strip-commutation induction transferring the sequential orientation composition from row $0$ to row $2^n$ when all elementary squares commute and the vertical boundary edges ($j=0$ and $j=2^n$) are the identity.
+    \end{itemize}
+
+  \item \texttt{DyadicConcat.lean}:
+    \begin{itemize}
+      \item \texttt{transportConcat\_realizes}: verifies that concatenating two constant-weight \texttt{FloerTransport}s via \texttt{HoferLocal.Coherence.transportConcat} and \texttt{FloerDataFamily.concat} yields a constant-weight transport realizing the half-speed concatenated stage path.
+      \item \texttt{dyadicConcat}: performs balanced binary tree concatenation over the $2^n$ dyadic subintervals of $[0,1]$. Because bisecting $[a,b]$ at $(a+b)/2$ matches the piecewise-linear reparameterizations \texttt{clampLeft} and \texttt{clampRight} identically, the resulting transport realizes the exact parameterization $s \mapsto \gamma(s)$ and its orientation equals \texttt{seqOrient} of the $2^n$ edge orientations.
+    \end{itemize}
+
+  \item \texttt{LocalTransport.lean}:
+    \begin{itemize}
+      \item \texttt{TrivOpData} and \texttt{mkTrivOpData}: selects Fredholm linearizations over an open trivialization domain $V$ (from \texttt{FloerGeometricTrivializationExists}) with continuous pulled-back operators into \texttt{FamilyDet.Locus g.W g.Y} (from \texttt{FloerGeometricTrivializationOperatorContinuous}).
+      \item \texttt{VertexInTriv} and \texttt{mkVertexInTriv}: attaches canonical comparison isomorphisms $(\mathrm{entry}, \mathrm{exit}, \mathrm{conj})$ from any modelled datum $m$ with $m.\mathrm{stage}.\mathrm{includeData} \in V$ into $(g.W, g.Y)$, depending only on the vertex.
+      \item \texttt{localEdgeTransport} and \texttt{localEdgeTransport\_realizes}: constructs a constant-weight \texttt{FloerTransport} realizing any continuous stage path $\gamma$ inside $V$ with the given endpoint \texttt{VertexInTriv} data, proving joint fibre-transport continuity (\texttt{local\_fibre\_continuous}) in local charts.
+      \item \texttt{localSquare\_comm}: for a continuous square $S \colon [0,1]^2 \to \mathrm{FloerStage}$ inside $V$, proves
+      \[
+        (t_{\mathrm{bot}}.\mathrm{orientation}\, h) \circ (t_{\mathrm{right}}.\mathrm{orientation}\, h)
+        = (t_{\mathrm{left}}.\mathrm{orientation}\, h) \circ (t_{\mathrm{top}}.\mathrm{orientation}\, h)
+      \]
+      by canceling intermediate corner conjugations and applying \texttt{pathTransport\_homotopic} to \texttt{square\_paths\_homotopic}.
+      \item \texttt{localConstEdge\_orientation}: when $\gamma$ has constant $(\mathrm{path}, \mathrm{map})$ equal to $m.\mathrm{stage}$ and uses the same \texttt{VertexInTriv} at both endpoints, the pulled-back operator path is \texttt{Path.refl}, so \texttt{transport\_constant} gives $t.\mathrm{orientation}\, h = \mathrm{id}$.
+    \end{itemize}
+
+  \item \texttt{Basic.lean}:
+    \begin{itemize}
+      \item Covers $[0,1]^2$ by preimages of geometric trivialization domains under $z \mapsto (\Gamma z).\mathrm{includeData}$ and refines to a $2^n \times 2^n$ dyadic grid via \texttt{grid\_lebesgue\_dyadic}.
+      \item Assigns a modelled datum $m_{i,j}$ at every grid vertex using \texttt{FloerDerivative.existence}/\texttt{onModels}, fixing $m_{i,0} = m_{i,2^n} = m$.
+      \item Instantiates \texttt{mkSquareData} on each subsquare $(i,j)$. Adjacent subsquares agree on shared internal horizontal and vertical edges by \texttt{FloerSameStageTransportEq}, and the left/right boundary edges act trivially by \texttt{localConstEdge\_orientation}.
+      \item Applies \texttt{grid\_strip\_invariance} to identify the sequential orientation along $r=0$ with that along $r=1$, and applies \texttt{dyadicConcat} to both boundary rows to produce the exact realizations $t_0, t_1 \colon \mathrm{FloerTransport}\, m\, m$ with $t_0.\mathrm{orientation}\, h = t_1.\mathrm{orientation}\, h$.
+    \end{itemize}
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{FH93}
+A.~Floer and H.~Hofer, \emph{Coherent orientations for periodic orbit problems in symplectic geometry}, Math.\ Z.\ \textbf{212} (1993), 13--38.
+\bibitem{Pardon13}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, Geom.\ Topol.\ \textbf{20} (2016), 779--1034, arXiv:1309.2370v6.
+\end{thebibliography}
+
+\end{document}
