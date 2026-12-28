@@ -1,0 +1,30 @@
+\section*{XT3\_FLOER\_AUG\_ACT\_PROD: the action commutes with the augmented product}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition 6.3.2, Definition 7.2.4 and
+Definition 7.3.3.
+
+\paragraph{Statement.} For a resolution pinning with a chart-compatible action $\varphi$, the
+augmented product map (7.3.3) of the chart data $d$, $d'$ commutes with the transports of the
+action on the two factors and on the product. The Lean theorem is
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.actProd}; its statement is the target statement.
+
+\paragraph{Proof.} The exterior product data (\texttt{ProductInput}) at $d$ and at $g\cdot d$ are
+chosen independently. The first step is therefore canonicity: the atlas map of the product is
+determined by the atlas maps of the factors. In \texttt{Sum.lean} the atlas map of the product
+atlas is built from the two factor maps through the product charts (\texttt{exists\_sumMap}); its
+index map is $\mathrm{Sum.map}$ of the two index maps, its obstruction maps are those of the
+factors, and its chart map is the product of the factor chart maps. The class of the product of the
+fundamental cycles is natural for this map (\texttt{prodClass\_nat}).
+
+In \texttt{Partial.lean} the partial exterior product of (6.3.2), characterised by
+\texttt{PartialProductFormula}, is shown to commute with the transports (\texttt{pp\_nat}): both
+sides are determined on tensor generators by the formula, the relative shuffle product is natural
+and the dual of the obstruction product is natural for the sum of the obstruction maps.
+\texttt{Rel.lean} passes to the full supports (\texttt{rel\_nat}).
+
+In \texttt{Main.lean} the identification of the product atlas with the chart atlas is shown to be
+compatible with the action (\texttt{ident\_comm}), the fundamental cycles are matched by
+the naturality \texttt{cycleProd\_vt} of the product cycle, the Koszul sign $(-1)^{\ldots}$ is unchanged
+because the action preserves virtual dimension and codimension, and the Eilenberg--Zilber arrow is
+natural (\texttt{ActObs.prod\_square}); the reindexing and total shift functors are natural.
