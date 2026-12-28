@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{The action of $H$ on augmented $F$-modules and compatibility with faces, products and $s_*$}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement}
+This note documents the proof of the theorem
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.act} in
+\texttt{src/ImplicitAtlas/Impl/Full/FA/AugmentedCoherence/Act/Main.lean},
+which is the target \texttt{verify\_XT3\_FLOER\_AUG\_ACT}.  It formalizes
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, \S7.3 and Definition~7.5.3 (iv), Remark~7.5.4.
+
+Given an $H$-equivariant flow category diagram $F$, an $H$-equivariant corner atlas
+$\mathrm{Atl}$, an $H$-invariant subatlas $B$ with subatlas $\mathrm{subB}$ and chart
+identifications $e,hc$, compatible augmentation data and coherent data $\mathrm{coh}$,
+$\mathrm{oc}$, $\mathrm{pc}$, face/product data, and an augmented relative $F$-module
+$\mathrm{relF}$ together with an augmented obstruction $F$-module $\mathrm{obsF}$ pinned to
+the complexes of \S7.3 (hypotheses \texttt{VirtualPinned} and \texttt{ObstructionPinned}),
+there exist families of morphisms
+\[
+  \mathrm{relA}(g,t) : \mathrm{relF}(t)\longrightarrow \mathrm{relF}(gt),\qquad
+  \mathrm{obsA}(g,t) : \mathrm{obsF}(t)\longrightarrow \mathrm{obsF}(gt),
+\]
+such that
+\begin{enumerate}
+  \item every $\mathrm{relA}(g,t)$ is pinned by a chart action $\varphi_{g,t}$ satisfying
+    \texttt{IsChartAct} (\texttt{IsPinnedAct});
+  \item every $\mathrm{obsA}(g,t)$ is the transport of $\mathrm{obsActOf}$ for a chart
+    action satisfying \texttt{IsChartAct};
+  \item the relative action is unital and multiplicative, and commutes with the pinned
+    face and product maps;
+  \item the obstruction action is unital, multiplicative and commutes with the pinned
+    face and product maps;
+  \item both actions commute with the comparison map $s_*$ (\texttt{sStar}).
+\end{enumerate}
+
+\section{Construction}
+For every $g\in H$ and every flow triple $t$, \texttt{actChart} produces a chart action
+family $\varphi_{g,t}$ satisfying \texttt{IsChartAct}.  Applying \texttt{actRel} and
+\texttt{actObs} to these families gives natural transformations
+\[
+  \mathrm{relAct}_{g,t} := \mathrm{relActOf}(\varphi_{g,t}), \qquad
+  \mathrm{obsAct}_{g,t} := \mathrm{obsActOf}(\varphi_{g,t}),
+\]
+together with their unitality, multiplicativity and face/product compatibility laws.
+Writing $K(t)=\mathrm{shiftCx}(-t.\mathrm{vdim})(\mathrm{augRel}(\mathrm{coh}\ t))$,
+we set
+\[
+  \mathrm{relA}(g,t)
+    = (\mathrm{relIso}\ t).\mathrm{hom}\ ,
+      \mathrm{shiftMap}(\mathrm{relAct}_{g,t})(-t.\mathrm{vdim})\ ,
+      \mathrm{eqToHom}(h_{\mathrm{shift}}(g,t))\ ,
+      (\mathrm{relIso}\ (gt)).\mathrm{inv},
+\]
+where $h_{\mathrm{shift}}(g,t)$ is the degree shift equality induced by
+$\mathrm{vdim}(gt)=\mathrm{vdim}(t)$ (\texttt{ResolutionPinning.vdim\_act}), and
+\[
+  \mathrm{obsA}(g,t)
+    = (\mathrm{obsIso}\ t).\mathrm{hom}\ ,
+      \mathrm{obsAct}_{g,t}\ ,
+      (\mathrm{obsIso}\ (gt)).\mathrm{inv}.
+\]
+The pinnedness assertions and the equation for \texttt{obsA} are immediate by cancelling
+the inverse isomorphisms.
+
+\section{Compatibility proofs}
+The four relative compatibility laws follow from the corresponding laws for
+$\mathrm{relAct}$ and the definitions of the pinned maps:
+\begin{itemize}
+  \item \textbf{Unitality and multiplicativity} use
+    \texttt{actRel} and transport the equality through the slices
+    \texttt{shiftMap} and the degree normalisations
+    $t.\mathrm{vdim}=t.\mathrm{vdim}$, $(gt).\mathrm{vdim}=t.\mathrm{vdim}$.
+  \item \textbf{Face compatibility} composes both sides with
+    $(\mathrm{relIso}\ (gT)).\mathrm{hom}$ and uses the pinned face equations of
+    \texttt{VirtualPinned}; the resulting square is precisely the naturality of
+    \texttt{shiftedFace} proved in \texttt{Act/Helpers.lean}
+    (\texttt{shiftedFace\_natural\_cast}), applied to the face law from \texttt{actRel}.
+  \item \textbf{Product compatibility} uses the isomorphism cancellation on
+    $\mathrm{relIso}$ and the tensor-product extensionality lemma
+    \texttt{monoidal\_tensor\_hom\_ext}.  On generators
+    $\mathrm{tensorElem}(x,y)$ it reduces to \texttt{IsPinnedProd} for $d,d'$ and
+    the product law from \texttt{actProd}, rewritten with
+    \texttt{shiftedProd\_natural\_cast} and
+    \texttt{tensorMap\_apply\_tensorIn}.
+\end{itemize}
+The obstruction action obeys the same pattern: its unit and multiplication laws follow
+from \texttt{actObs}; face compatibility uses the pinned face maps of
+\texttt{ObstructionPinned}; and product compatibility is checked on
+$\mathrm{tensorElem}$ using \texttt{IsPinnedProd} and the product square of
+\texttt{actObs}.  Finally, the compatibility with $s_*$ follows from the pinned
+identification of \texttt{sS} with \texttt{sStar} and the \texttt{sStar}--action
+commutation theorem \texttt{actSStar}.
+
+All helper lemmas on shifts, casts and tensor products are collected in
+\texttt{Act/Helpers.lean} and the small cast/associativity lemmas in
+\texttt{Act/Main.lean}; no \texttt{sorry}, \texttt{axiom} or implementation-specific
+axiom is used.
+\end{document}

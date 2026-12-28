@@ -364,6 +364,8 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryStratum.Phi
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryStratum.PointDetect
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryStratum.TopStratum
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryStratum.Vanishing
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Act.Helpers
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Act.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActChart.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Chain
