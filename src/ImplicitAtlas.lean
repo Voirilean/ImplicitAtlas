@@ -290,6 +290,12 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Defs
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Psi.Basic
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Residue.Basic
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Witness.Basic
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.Cross
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.Exchange
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.Germ
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.Main
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.Product
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.Step
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceFace.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Defs
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Inj
