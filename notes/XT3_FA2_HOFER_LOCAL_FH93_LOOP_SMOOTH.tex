@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_SMOOTH: Reduction of a Self-Transport Loop to Smooth End-Constant Data}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Statement}
+
+Let $T$ be a Floer target, $p,q$ asymptotic ends, $k$ the regularity exponent, and
+$\delta$ a weight.  Given a modelled datum $m : \mathrm{FloerModelledDatum}(T,p,q,k,\delta)$
+and a self-transport loop $t : \mathrm{FloerTransport}(m,m)$, we prove
+(\texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_SMOOTH}):
+\[
+\exists\,\delta_0\ \exists\,m_0 : \mathrm{FloerModelledDatum}(T,p,q,k,\delta_0),\
+  \mathrm{FloerMapSmoothEndConstant}(m_0.\mathrm{stage}.\mathrm{map})
+\ \wedge\ 
+\exists\,t_0 : \mathrm{FloerTransport}(m_0,m_0)\ \exists\,e : m.\mathrm{orientation}\simeq_{\mathbb Z} m_0.\mathrm{orientation},
+\]
+\[
+  t.\mathrm{orientation}(h) = e \mathbin{\mathrm{trans}}
+    \bigl((t_0.\mathrm{orientation}(h)) \mathbin{\mathrm{trans}} e^{-1}\bigr).
+\]
+This is the first reduction of [FH93, Theorem~2 and the remark after it] in Pardon,
+arXiv:1309.2370v6, \S C.13.2, pp.~192--193: the self-transport monodromy is conjugated
+into smooth end-constant data.  It corresponds to the sub-goal
+\texttt{FloerLoopReducesToUnitary} of
+\texttt{ImplicitAtlas.Specs.Full.EL.FloerPathIndependenceSplit}, with the unitary loop
+replaced here by an arbitrary self-transport over smooth end-constant data.
+
+\section{Proof}
+
+The proof is assembled in
+\texttt{.../HoferLocal/PathIndependence/UnitaryLoop/SmoothReduction/Basic.lean}.
+
+\subsection{Smooth end-constant representative}
+
+\begin{itemize}
+  \item \textbf{Nontrivial fibre.}  If $T.E$ is nontrivial,
+  \texttt{Existence.Smooth.proved} applied to $m.\mathrm{stage}$ produces a weighted
+  cylinder map $U$ and a continuous path of stages from $m.\mathrm{stage}$ to a stage
+  with the same cylinder path and map $U$, such that
+  $U.\mathrm{outward}\,\mathrm{true}$ is $C^\infty$ and coincides with the endpoint loops
+  outside a bounded strip, and
+  $\mathrm{floerRelativeClass}(U)=\mathrm{floerRelativeClass}(m.\mathrm{stage}.\mathrm{map})$.
+  Using \texttt{FloerDerivative.existence} and \texttt{FloerOperatorFredholm.proved}
+  (replicated locally as \texttt{exists\_modelledDatum}), this stage is completed to a
+  datum $m_0$ at the same weight $\delta$.  This gives
+  \texttt{smooth\_datum\_of\_nontrivial}.
+  \item \textbf{Subsingleton fibre.}  If $T.E$ is a subsingleton, every chart source is
+  a singleton and $T.M$ is discrete (\texttt{discrete\_of\_subsingleton}).  Then
+  continuous maps $\mathbb R\to T.M$ are constant
+  (\texttt{const\_of\_continuous\_real\_discrete}), hence both endpoint loops are constant.
+  For any cylinder map $w$, positivity at $+\infty$ gives $w.u(z)=p.\mathrm{loop}(0)$
+  for all $z$.  Since $q.\mathrm{loop}$ is constant, applying negative uniform
+  convergence to the open neighbourhood $\{q.\mathrm{loop}(0)\}\times S^1$ yields
+  $q.\mathrm{loop}(0)=p.\mathrm{loop}(0)$.  Therefore $m.\mathrm{stage}.\mathrm{map}$
+  eventually agrees with the two endpoint loops and, being a continuous map from the
+  connected plane to a discrete space, is locally constant; hence its outward map is
+  $C^\infty$ (\texttt{smoothEndConstant\_of\_subsingleton}).  We set $m_0=m$ and
+  $\delta_0=\delta$.
+\end{itemize}
+
+\subsection{Conjugation of the loop by the transport groupoid}
+
+Let $h$ be a path lifting.  \texttt{Coherence.proved} gives coherence of orientation
+transports, \texttt{transportRev} with
+$\mathrm{transportRev}(a).\mathrm{orientation}(h)=a.\mathrm{orientation}(h)^{-1}$,
+and \texttt{transportConcat} with
+$\mathrm{transportConcat}(t_1,t_2).\mathrm{orientation}(h)
+ = t_1.\mathrm{orientation}(h)\mathbin{\mathrm{trans}} t_2.\mathrm{orientation}(h)$.
+Since $m$ and $m_0$ have the same relative class,
+\texttt{Existence.proved} yields a transport $a : \mathrm{FloerTransport}(m,m_0)$.
+Define
+\[
+  t_0 := \mathrm{transportConcat}\bigl(\mathrm{transportRev}(a),
+          \mathrm{transportConcat}(t,a)\bigr) : \mathrm{FloerTransport}(m_0,m_0),
+  \qquad e := a.\mathrm{orientation}(h).
+\]
+Expanding \texttt{concat\_orientation} and \texttt{rev\_orientation} gives
+\[
+  t_0.\mathrm{orientation}(h)
+  = e^{-1}\mathbin{\mathrm{trans}} t.\mathrm{orientation}(h)\mathbin{\mathrm{trans}} e,
+\]
+and a pointwise computation in $\mathrm{LinearEquiv}$ yields
+\[
+  e\mathbin{\mathrm{trans}}\bigl(t_0.\mathrm{orientation}(h)\mathbin{\mathrm{trans}} e^{-1}\bigr)
+  = t.\mathrm{orientation}(h).
+\]
+Taking $\delta_0=\delta$ and the datum $m_0$ constructed above proves the theorem.
+In the subsingleton branch this also works with $m_0=m$, giving the claimed
+conjugation; equivalently one may take $t_0=t$ and $e=\mathrm{refl}$.
+
+\section{Declarations}
+
+\texttt{exists\_modelledDatum}, \texttt{discrete\_of\_subsingleton},
+\texttt{const\_of\_continuous\_real\_discrete},
+\texttt{smoothEndConstant\_of\_subsingleton},
+\texttt{smooth\_datum\_of\_nontrivial}, \texttt{proved}.
+
+\end{document}
