@@ -1,0 +1,70 @@
+\section*{XT3\_FA2\_HOFER\_LOCAL\_FH93\_COMPACT: zeroth-order compactness along an end-fixed
+unitary loop}
+
+Target: \texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_FH93\_COMPACT}, i.e.\ the statement
+\texttt{FloerUnitaryLoopCompact}:
+\[
+  \forall\, T,\ p,\ q,\ k,\ \delta,\ m,\ L : \texttt{FloerUnitaryLoop}\ m,\ s \in [0,1],
+  \qquad \texttt{IsCompactOperator}\bigl((L.\texttt{path}\ s).\texttt{val}
+    - (L.\texttt{path}\ 0).\texttt{val}\bigr).
+\]
+This is the zeroth-order compactness step of \cite[Theorem~2]{FH93} (Pardon,
+arXiv:1309.2370v6, \S C.13.2): along a fixed-weight, end-fixed smooth unitary loop of
+Floer data the linearized operators at parameter $s$ and at the base point differ by a
+compact operator on the weighted Sobolev spaces.
+
+\subsection*{Literature alignment}
+The card is one of the three sub-goals in which \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93}
+splits the path independence statement of \cite{FH93}.  The description of
+\texttt{FloerUnitaryLoop} in \texttt{FloerPathIndependenceSplit.lean} records exactly the
+analytic hypotheses of the argument: the maps are smooth and end constant
+(\texttt{map\_smooth}), the Hamiltonian, almost complex structure and maps agree with those
+of the base datum outside a bounded strip $|s| \ge \texttt{endCut}$ (\texttt{end\_fixed}),
+and the source and target fibre transports coincide (\texttt{transport\_eq}) and are
+$1$-periodic, smooth in the chart coordinates, complex linear for the two almost complex
+structures, symplectic, and equal to the identity outside $|s| \ge \texttt{endCut}$
+(\texttt{transport\_periodic}, \texttt{transport\_smooth\_in\_y}, \texttt{transport\_complex},
+\texttt{transport\_symp}, \texttt{transport\_end\_id}).  Under these hypotheses the
+conjugated operator difference is a zeroth-order multiplication operator supported in the
+compact strip $|s| \le \texttt{endCut}$, whose compactness is the Rellich--Kondrachov
+compactness of the weighted Sobolev embedding on a bounded strip.
+
+\subsection*{Reduction performed by this card}
+This card is completed by a flat split into two independent \texttt{PROOF} cards
+(specification shared in \texttt{Specs/Full/XP/HoferLocalCompactReduction.lean}):
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_COMPACT\_STAGE}, asserting
+  \texttt{FloerStagePairCompact}: for two Floer stages $st_0, st_1$ of the same target,
+  ends, order and weight (with $st_0$'s weight equal to $st_1$'s), whose Hamiltonians,
+  almost complex structures and maps agree outside a bounded strip $|s| \le C$, and for
+  modelled linearizations $A, A'$ of $st_0, st_1$ whose representatives are matched through
+  isomorphisms $e, f$ by a periodic, smooth, complex-linear, symplectic, end-identity
+  fibre transport $\sigma$, the conjugated difference
+  $f^{-1}\circ A'\circ e - A$ is compact.  This is precisely the analytic zeroth-order
+  compactness statement.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_COMPACT\_BASE}, asserting
+  \texttt{FloerUnitaryLoopBasepoint}: the operator path of a unitary loop starts at the
+  base operator, $(L.\texttt{path}\ 0).\texttt{val} = m.\texttt{op}$.
+\end{enumerate}
+The reduction proof in
+\texttt{Impl/Full/XP/Completion/FredholmAnalysis/HoferLocal/PathIndependence/CompactReduction/Basic.lean}
+proceeds as follows.
+\begin{enumerate}
+  \item Enlarge both stages to the common cutoff $R = \max(m.R, L.\texttt{family}.R)$
+  (\texttt{FloerStage.enlarge} preserves the included operator datum).
+  \item Obtain completeness of the model spaces $W_s, Y_s$ of the family from the
+  realization property of the models (\texttt{FloerModels.Carrier.completeSpace}).
+  \item Convert \texttt{FloerUnitaryLoop.end\_fixed} into the agreement of the two stages
+  outside $\texttt{endCut}$.
+  \item Build the model comparisons from
+  \texttt{FloerDataFamily.entry\_rep}/\texttt{src\_rep} (source) and
+  \texttt{FloerDataFamily.exit\_rep}/\texttt{tgt\_rep} together with
+  \texttt{transport\_eq} (target).
+  \item Instantiate \texttt{FloerStagePairCompact} at $e = \Phi_s$, $f = \Psi_s$,
+  $\sigma = \texttt{srcTransport}\ s$.
+  \item Identify $(L.\texttt{path}\ s).\texttt{val}$ with
+  $\Psi_s^{-1}\circ \texttt{op}_s \circ \Phi_s$ via
+  \texttt{FloerDataFamily.path\_eq} and elementary conjugation algebra, and identify
+  $(L.\texttt{path}\ 0).\texttt{val}$ with $m.\texttt{op}$ using
+  \texttt{FloerUnitaryLoopBasepoint}.
+\end{enumerate}
