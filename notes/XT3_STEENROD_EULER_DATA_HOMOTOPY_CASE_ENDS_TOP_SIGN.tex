@@ -1,0 +1,35 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_ENDS\_TOP\_SIGN: Coordinate and Sign Comparison in Punctured Local Homology}
+
+\paragraph{Statement.}
+Following Pardon \S5.3 (Proposition 5.3.4) and Appendix A.6, we prove
+\texttt{ImplicitAtlas.Specs.Full.SA.CylinderTopComparison.CompareFrames}
+(Lean: \texttt{Top.Compare.compareFrames}): given a pointed homotopy
+$H : D \times [0,1] \to (\mathbb{R}^n \times \mathbb{R}) \times E$ avoiding $(0,0,0)$ away from
+the base point $d_0 = ((0, v_0), \mu)$ between the boundary-plus-time map
+$p \mapsto ((\chi'(p_1)_1, c_t(p_2 - \mu)), \chi'(p_1)_2)$ and the interior chart $\chi_{\mathrm{int}} \circ g$,
+if $\chi_{\mathrm{int},*}(a_{\mathrm{int}}) = (o \times [\mathbb{R}]) \times w$ then
+\[
+  \chi'_*(\beta) = (-1)^{m+d}\,\mathrm{sgn}(c_t)\,(o \times w).
+\]
+
+\paragraph{Proof.}
+\begin{enumerate}
+  \item \emph{Time-coordinate degree} (\texttt{interval\_generator}, \texttt{time\_class}):
+    Using the relative homotopy of $\lambda \mapsto \lambda - \mu$ to the affine simplex
+    $\lambda \mapsto 2\lambda - 1$ on $([0,1], \{0,1\})$, the pushforward of $[\gamma]_\mu$ under
+    $\mathrm{ts}(1,\mu)$ equals the standard generator $\mathrm{gen}_1 \in H_1(\mathbb{R}, \mathbb{R}\setminus 0)$.
+    Scaling by $c_t \neq 0$ multiplies $\mathrm{gen}_1$ by $\mathrm{sgn}(c_t)$ via the determinant
+    formula for linear automorphisms of $\mathbb{R}^1$.
+  \item \emph{Reordering three factors} (\texttt{pointCross\_swap}, \texttt{cross\_reorder}):
+    Combining associativity and graded commutativity of the local point cross product, moving the
+    $1$-dimensional time factor past the $d$-dimensional obstruction factor $E$ introduces the
+    sign $(-1)^d$.
+  \item \emph{Homotopy comparison and cancellation} (\texttt{cross\_gen\_injective}, \texttt{compareFrames}):
+    Lifting $(\varepsilon_o \times \alpha) \times [\gamma]_\mu$ to a class $c$ on $D$, naturality
+    identifies $a_{\mathrm{int}} = (-1)^m g_*(c)$, while the base-point-avoiding homotopy $H$
+    equates $\chi_{\mathrm{int},*}(g_*(c))$ with
+    $\mathrm{sgn}(c_t)\,\rho_*(\chi'_*(\beta) \times \mathrm{gen}_1)$. Applying
+    \texttt{cross\_reorder} and canceling the factor $\times \mathrm{gen}_1$ via the local
+    K\"unneth isomorphism (\texttt{cross\_gen\_injective}) yields
+    $\chi'_*(\beta) = (-1)^{m+d}\mathrm{sgn}(c_t)(o \times w)$.
+\end{enumerate}
