@@ -1,0 +1,26 @@
+\section{XT3\_FA2\_HOFER\_LOCAL Reduction}
+
+The locked target of \texttt{XT3\_FA2\_HOFER\_LOCAL} is
+\[
+  \mathrm{FloerOrientationLocalSystem} \;\land\;
+  \bigl(\forall h : \mathrm{PathLifting},\ \mathrm{FloerOrientationCoherent}\; h\bigr).
+\]
+It is reduced, with no \texttt{sorry}, to the following completed dependencies and one new direct child:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_COH} (completed): coherence
+        $\mathrm{FloerOrientationCoherent}$ and existence of inverse transports.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_EXIST} (completed): existence of a transport
+        between two data of the same relative class, from concatenation of transports.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93} (new, the [FH93] Theorem 2 card):
+        path independence $\forall h,\ \mathrm{FloerTransportPathIndependent}\; h$,
+        i.e.\ the orientation isomorphism carried by a transport depends only on its two
+        endpoints and not on the chosen Floer data family.  This is the analytic statement
+        of [FH93, Theorem 2 and the remark after it] quoted by Pardon,
+        arXiv:1309.2370v6, \S C.13.2, pp.~192--193.
+\end{enumerate}
+Given the two completed cards, the first conjunct follows immediately: existence of the
+comparison isomorphism is supplied by \texttt{Existence.proved}, and its uniqueness is
+exactly path independence, because any two transports from $m$ to the base datum carry the
+same isomorphism.  The second conjunct is the first component of \texttt{Coherence.proved}.
+The reduction lives in
+\texttt{ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferLocal/Basic.lean}.
