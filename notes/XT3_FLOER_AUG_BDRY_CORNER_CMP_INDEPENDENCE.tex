@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Independence of the Evaluated Boundary Class from the Slice Representative}
+\author{Voirilean Formalization Note (\texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_CMP\_INDEPENDENCE})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Statement}
+We prove \texttt{EvaluatedBoundaryIndependence} (corresponding to Pardon, Lemma~4.3.2):
+for an atlas $A$ on $X$, a commutative ring $R$ with units at the chart labels, a normal product
+law $u$, a point $x \in X$, a local cone cocycle $W$ of
+$\mathrm{cone}(\mathrm{virtualBoundaryArrow}_A(x))$ in degree~$0$, a chart index $I$, a boundary
+regular point $y \in \partial A_I^{\mathrm{reg}}$ with foot $p$ at $x$, and orientation elements
+$w \in \mathfrak{o}_I$, $v \in \mathfrak{o}_{\mathrm{univ} \setminus I}$, any two cycles
+$z, z'$ in $\mathrm{boundarySlicePair}(A, R, I, y)$ satisfying
+\texttt{EvaluatedBoundaryRepresentative} for the same $W$ represent the same homology class.
+Notably, no local orientability assumption on $A$ is required.
+
+\section{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Reduction to the boundary atlas.}
+    From the foot $p$ of $y \in \partial A_I^{\mathrm{reg}}$ at $x$, we obtain $x \in \partial X$,
+    so $x' = \langle x, hx \rangle$ lies in the boundary atlas $\partial A$ with
+    $x' \in (\partial A)^{\mathrm{reg}}_I$ and $x' \notin \partial(\partial A) = \emptyset$.
+    Composing the cone projection $\mathrm{coneProj}$ with the boundary identification
+    isomorphism $\mathrm{bdIso}$ maps both representative cocycles $W_1, W_2$ to homologous
+    $0$-cocycles $u_1, u_2$ in $C^\bullet_{\mathrm{vir}}(\partial A; \{x'\})$ supported on the
+    vertex $I$ with entries $Y_1, Y_2$.
+  \item \textbf{Vertex injectivity without local orientability.}
+    We establish \texttt{PureGluingProof.Local} for $\mathrm{relDiagram}(\partial A, R, h, \{x'\})$
+    on $P = \{J \mid x' \in (\partial A)^{\mathrm{reg}}_J\}$: convexity and existence of a top
+    element follow from \texttt{AbsoluteRelative.regular\_cover}; vanishing outside $P$ follows
+    from \texttt{Off.stalk\_vanish}; and bijectivity on $H^0$ of every interval transfer
+    $(a,b) \to (c,e)$ in $P$ factors into left-grow and right-shrink transfers, handled via
+    2-out-of-3 from \texttt{AugQiso.leftGrow\_quasiIso} and \texttt{Off.twisted\_bij}.
+    Together with \texttt{PartialPurity.purity} in non-zero degrees,
+    \texttt{PureGluingProof.stalk\_inj} yields that $Y_1 - Y_2$ is a coboundary in
+    $\mathrm{partialRel}(\partial A, R, I, I)(\{x'\})$.
+  \item \textbf{Slice quasi-isomorphism and local evaluation.}
+    Since \texttt{extendHomologyIso} and \texttt{sliceChainMap} (by
+    \texttt{SliceQuasiIso.slice\_pair\_isoK} and \texttt{quasiIso\_fixedMap}) are isomorphisms on
+    homology, the lifted slice cycles $zc_1, zc_2$ are homologous in
+    $\mathrm{sliceChains}(\partial A, R, I, \{x'\})$.
+    Pushing forward along evaluation and \texttt{toPoint} commutes with the homeomorphism
+    $\mathrm{edgeSwap} \times \mathrm{id}$, whose induced map on local homology is injective;
+    hence $[z] = [z']$.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,4 @@
+import ImplicitAtlas.Specs.Full.FA.AugCornerStepChainComparisonParts
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.StepCornerChainComparison.Independence
+
+theorem verify_cmp_independence : ImplicitAtlas.Full.FA.AugmentedCoherence.CornerStepCornerParts.EvaluatedBoundaryIndependence := ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.StepCornerChainComparison.Independence.proved

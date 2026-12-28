@@ -312,6 +312,7 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Defs
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Inj
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Unique
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.StepCornerChainComparison.Independence
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.StepCornerChainRepresentative.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.StepFinal.FaceRef
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.StepFinal.Main
