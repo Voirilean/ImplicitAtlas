@@ -1,0 +1,28 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_FRAME\_GLUE\_INDEP}
+
+\paragraph{Statement.} Let $S$ be a collared section of the pull-back of $E$ to $B\times[0,1]$,
+$A$ the section atlas with boundary of its zero set, $(O,e)$ a compatible orientation identification
+and $K_I(x,y)$ a family of identifications satisfying the interior frame relation of
+\texttt{IsCylInteriorFrame}. Then at a zero $x$ the composite $K_I(x,y)\circ e_I(x,y)$ does not depend
+on the chart $I$ and the interior point $y$. This is the change-of-chart step of Pardon,
+Proposition 5.3.4, on the interior of the cylinder. Nothing is claimed about the boundary ends.
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item A regular point of a chart over $x$ is $(x,0)$, and a chart point away from the boundary forces
+$0<t<1$ for the time coordinate $t$ of $x$.
+\item \texttt{Product.lean}: the interior chart of $B\times[0,1]$ at $x$ is the product of the chart
+of $B$ and the translated interval coordinate. In this chart the equation (5.3.1) is smooth, its
+derivative at $(x,0)$ is onto for a regular point, and for $I\subseteq J$ a local diffeomorphism
+straightens the equation for $J$ keeping the parameters in $J\setminus I$. This gives compatible
+local product structures for $I$ and $J$.
+\item \texttt{Independence.lean}: the frame classes over $I$ and $J$ are compared along the normal
+model through the homological transfer lemma of the boundaryless case, with chart space
+$\mathbb R^n\times\mathbb R^1$ and the class $(\theta\varepsilon)\times[\mathbb R]$. Cancelling the
+obstruction line, the standard generator $[\mathbb R]$ and the orientation of $T_xB$ gives
+$K_J\circ\mathrm{normalExtension}=K_I$.
+\item \texttt{Basic.lean}: for arbitrary $I,J$ there is a regular point over $x$ in the chart
+$I\cup J$, and the nested case applies twice.
+\end{enumerate}
+The arguments follow \texttt{CanonicalOrientation/Glue}, with the base changed from $B$ to the
+interior of $B\times[0,1]$.
