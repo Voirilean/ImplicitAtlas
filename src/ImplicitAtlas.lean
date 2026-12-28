@@ -309,6 +309,17 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.GermPoint
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.Step
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Defs
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.Algebra
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.Crit
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.FaceGen
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.FaceGerm
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.FaceLine
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.FaceStep
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.FaceValue
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.Main
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.Pin
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.Push
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.Slice
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Inj
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Unique

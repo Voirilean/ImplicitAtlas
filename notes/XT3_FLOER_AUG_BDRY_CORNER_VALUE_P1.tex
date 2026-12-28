@@ -1,0 +1,34 @@
+\section{Proof of \texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_VALUE\_P1} (Pardon (7.3.3))}
+
+We prove \texttt{P1Statement} in
+\texttt{ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.P1Value.proved}.
+
+Let $t$ be a supported flow triple with top stratum $s_{\mathrm{top}}$ ($\operatorname{codim} s_{\mathrm{top}} = 0$),
+$\tau = (\tau_0 < s_{\mathrm{top}})$ a $1$-chain with $\operatorname{codim} \tau_0 = 1$, and
+$x$ an interior point of $\tau_0$. By \texttt{CoherenceFace.elementary\_of\_codim},
+$\tau_0 < s_{\mathrm{top}}$ is an elementary face incidence.
+
+\begin{enumerate}
+  \item \textbf{Algebraic projections (\texttt{Algebra.lean}).}
+    Projecting \texttt{BetaEq} onto $(p = 1, \tau)$ and restricting to $\{x\}$ kills every
+    horizontal summand $\sigma_0 < \tau_0$ via \texttt{relTot\_res} and vanishing of
+    $\operatorname{virtualRel}$ over $\emptyset$, yielding a cycle $z_l$ representing
+    $\operatorname{cornerComponent}(\beta)$ at $x$ on $\mathrm{closedA}(\tau_0 \le s_{\mathrm{top}})$.
+    Projecting \texttt{BetaEq} onto $(p = 0, s_{\mathrm{top}})$ and restricting to $\{x\}$ kills every
+    $1$-chain $\sigma \neq \tau$ via \texttt{pushTot\_res} and produces a cone cycle $W_{x,0}$
+    cohomologous to $W|_{\{x\}}$ whose boundary component is
+    $(-1) \cdot \operatorname{pushTot}(z_l)$.
+  \item \textbf{Cone value pinning (\texttt{Main.lean}).}
+    Using \texttt{augConeScalar} and \texttt{AugConePin.isConeValueAt\_iff} at a boundary regular
+    point over $x$, the pointwise cone value of $W_{x,0}$ at $x$ equals
+    $\theta_x((-1)^{\operatorname{vdim} t}\omega(x))$.
+  \item \textbf{Codimension-one face step (\texttt{Pin.lean}--\texttt{FaceStep.lean}).}
+    Applying \texttt{face\_step} with $\sigma = -1$ transfers the boundary pinning of $W_{x,0}$ to
+    an interior \texttt{RefValue} pinning for $z_l$ with value
+    $-(-1)^{\operatorname{vdim} t} d\omega(x)$.
+  \item \textbf{Enlargement transport (\texttt{Main.lean}).}
+    Applying \texttt{Transport.proved.2.1} (\texttt{ExtendMapValueStatement}) with
+    \texttt{Transport.proved.2.2.2} (\texttt{GeomReferenceStatement}) transports the \texttt{RefValue}
+    along $\operatorname{extendMap}$ from $\mathrm{closedA}(\tau_0 \le s_{\mathrm{top}})$ to
+    $\mathrm{closedA}(\tau_0 \le \tau_0)$, giving \texttt{BodyAt} at $p = 1$.
+\end{enumerate}
