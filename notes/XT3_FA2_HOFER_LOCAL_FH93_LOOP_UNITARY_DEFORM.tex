@@ -1,0 +1,74 @@
+\section{Two-Parameter Smooth Deformation of Floer Stage Loops}
+\label{sec:xt3-fa2-hofer-local-fh93-loop-unitary-deform}
+
+This note documents the formal proof of \texttt{FloerStageLoopDeformSmooth}
+(card \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_DEFORM}), corresponding to the
+deformation step of \cite[Theorem 2]{FH93} and Pardon \cite[\S C.13.2, pp.\ 192--193]{Pardon2016}.
+
+\subsection{Statement}
+Let $T$ be a closed symplectic target, $p, q$ nondegenerate periodic orbits, $k \ge 6$,
+$0 < \delta_0 \le \delta < 1$, and $m$ a modelled Floer datum at weight $\delta$ whose base
+cylinder map $m.\mathrm{stage.map}$ satisfies \texttt{FloerMapSmoothEndConstant}.
+Given a continuous loop $\gamma : [0,1] \to \mathrm{FloerStage}(T, p, q, k, \delta_0, R)$
+in the standard topology \texttt{FloerStage.standard} based at $m.\mathrm{stage}$, we construct
+a uniform lower weight $0 < \delta' \le \delta_0$, a cutoff $R' = \max(R, m.R)$, a radius
+$\mathrm{endCut} \in \mathbb{R}$, a loop of maps $u : [0,1] \to \mathrm{FloerCylinderMap}(T,p,q)$,
+and a continuous homotopy $\Gamma : [0,1] \times [0,1] \to \mathrm{FloerStage}(T,p,q,k,\delta',R')$
+fixing both endpoints $s \in \{0,1\}$ at $m.\mathrm{stage}$ such that:
+\begin{enumerate}
+  \item $\Gamma(0, s)$ agrees with $\gamma(s)$ in $(\mathrm{path}, \mathrm{map})$,
+  \item $\Gamma(1, s)$ has constant coefficient path $m.\mathrm{stage.path}$ and map $u(s)$,
+  \item $u$ satisfies \texttt{FloerSmoothEndFixedMapLoop} at the original weight $\delta$:
+        $u(0) = u(1) = m.\mathrm{stage.map}$, $u$ extends to a jointly smooth map
+        $U : \mathbb{R} \times \mathbb{R}^2 \to T.M$, agrees with $m.\mathrm{stage.map}$
+        for $|y_1| \ge \mathrm{endCut}$, and defines a continuous loop in
+        $\mathrm{FloerStage.standard}(T,p,q,k,\delta,m.R)$.
+\end{enumerate}
+
+\subsection{Proof Architecture}
+The proof is decomposed into four continuous homotopies concatenated along the deformation
+parameter $r \in [0,1]$:
+\begin{enumerate}
+  \item \textbf{Reparametrization} (\texttt{Deform/Reparam.lean}):
+        Deforms $s \mapsto s$ linearly to $s \mapsto \max(0, \min(1, 3s - 1))$, yielding a loop
+        $\gamma_1$ constant equal to $m.\mathrm{stage}$ on $[0, 1/3] \cup [2/3, 1]$.
+  \item \textbf{Coefficient path contraction} (\texttt{Deform/ChainCont.lean},
+        \texttt{PathInterp.lean}, \texttt{PathInterp2.lean}, \texttt{EndGap.lean},
+        \texttt{ContractPath.lean}):
+        Contracts $(\gamma_1(s)).\mathrm{path}$ to $m.\mathrm{stage.path}$ using linear
+        interpolation of $H$ and fibrewise polar decomposition (\texttt{CompatibleAlmostComplex.jOp})
+        of the interpolated compatible metric for $J$.
+        Since the symmetrized polar decomposition formula is smooth on the open positive-definite
+        locus in local charts, parameter-continuous $C^\infty$ chain-rule induction
+        (\texttt{continuousOn\_iteratedFDeriv\_comp}) establishes continuity in all $C^j$
+        compact-open seminorms for $H$ and $J$, as well as joint $C^1$ spatial continuity of
+        the asymptotic almost complex structures. Compactness of $[0,1]^2$ together with the
+        unitary frame perturbation estimate (\texttt{exists\_uniform\_end\_gap\_compact}) yields
+        a uniform admissible weight $0 < \delta' \le \delta_0$.
+  \item \textbf{Uniform tubular cutoff} (\texttt{Deform/CutoffLoopHelpers.lean},
+        \texttt{CutoffLoop.lean}):
+        Using uniform cylinder closeness (\texttt{Closeness.unif}) and tail sup-norm bounds
+        (\texttt{Closeness.tail\_sup}), we find a single radius $L$ beyond the end-constancy
+        cutoff of $m.\mathrm{stage.map}$ at which all $(\gamma_2(s)).\mathrm{map}$ lie inside
+        uniform convex balls of fixed orbit tubes $A_\pm$. Scaling the tubular logarithm by
+        $1 - r \chi(|y_1|)$ leaves $m.\mathrm{stage.map}$ fixed pointwise for all $r$ and yields
+        a uniformly end-constant loop $\gamma_3$ at $r = 1$. Continuity in
+        \texttt{FloerStage.standard} is checked via \texttt{FloerEndMap.Topo.stage\_topology\_eq}
+        at cutoff $L + 1$ (where the tail scaling is constant in $y$) and local composition
+        continuity (\texttt{comp\_enorm\_tendsto}) on bounded patches.
+  \item \textbf{3D mollification and linear tubular blend} (\texttt{Deform/SmoothLoopHelpers.lean},
+        \texttt{SmoothLoop.lean}):
+        Extending $\gamma_3$ to $\mathbb{R}$ by $m.\mathrm{stage.map}$ outside $[0,1]$, embedding
+        $T.M \hookrightarrow \mathbb{R}^N$ with tubular retraction $r_{\mathrm{tub}}$, and
+        convolving with a single sufficiently small smooth 3D product kernel $\ker_{3D}(\eta_0)$,
+        we form the linear blend
+        $G(r, s, y) = (1 - r \alpha(s, y)) e(\gamma_3(s)(y)) + r \alpha(s, y) \mathrm{conv}_{3D}(s, y)$
+        where $\alpha(s, y) = \psi(s) \varphi(y_1)$ vanishes near $s \in \{0,1\}$ and for
+        $|y_1| \ge S_1 + 2$, and equals $1$ on $[1/6, 5/6] \times \{|y_1| \le S_1 + 1\}$.
+        Retracting via $r_{\mathrm{tub}}$ yields a continuous 2D homotopy in
+        \texttt{FloerStage.standard} whose $r = 1$ slice is globally smooth on
+        $\mathbb{R} \times \mathbb{R}^2$, end-fixed, and continuous at the original weight $\delta$
+        by \texttt{continuous\_stage\_of\_smooth\_maps}.
+\end{enumerate}
+The main theorem \texttt{proved : FloerStageLoopDeformSmooth} is assembled in
+\texttt{Deform/Basic.lean}.
