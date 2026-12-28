@@ -326,6 +326,9 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugFund.Obs
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugFund.ObsBounded
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugFund.Retr
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugFund.Stratum
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambdaInduct.Basic
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambdaInduct.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambdaInduct.Step
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Generic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Raw

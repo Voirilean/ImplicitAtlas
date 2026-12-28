@@ -1,0 +1,32 @@
+\section*{XT3\_FLOER\_AUG\_LAMBDA\_INDUCT: the invariant chain system $(\lambda,\mu)$}
+
+Source: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, \S 7.4 (Lemma 7.4.8) and \S 7.8.  The one-step extension is a
+hypothesis of the card; the action on the augmented resolution is supplied by
+\texttt{XT3\_FLOER\_AUG\_LAMBDA\_ACT} and the parity statement by \texttt{XT3\_FLOER\_ODD\_OMEGA}.
+
+\paragraph{Measure.}  For a triple $t$ let $\nu(t)$ be the largest codimension of a stratum of the
+flow category diagram over $t$ and $\mu(t)=\min_{g\in H}\nu(gt)$.  Strata are finite, and product
+and face strata have codimension one more than the strata they are built from, so every factor (with
+supported factors) and every inner face of $t$ has strictly smaller $\mu$.  Consequently every
+predecessor in the transitive closure appearing in the extension hypothesis has smaller $\mu$.
+
+\paragraph{Construction.}  $H$ acts freely on generators, hence on triples, so no averaging is
+needed.  On an orbit representative $r$ put $\lambda_r=0$ if $\omega_r\equiv 0$ (or $r$ is not
+supported) and otherwise take for $\lambda_r$ a chain given by the extension hypothesis applied to
+the chains of smaller measure.  Set $\lambda_{gr}=g_*\lambda_r$.
+
+\paragraph{Vanishing of $\omega$.}  By the product law, the face law and the invariance of
+$\omega$: if $\omega_t\equiv 0$ then $\omega\equiv 0$ on every inner face of $t$ and on at least one
+factor of every product decomposition; and $\omega_{gt}\equiv 0$ implies $\omega_t\equiv 0$.
+Hence $\omega_t\equiv 0$ forces the boundary term $\partial\lambda(t)$ to vanish, so
+$\lambda_t=0$, $\mu_t=0$ satisfies all equations, the class condition reading $0=0$.
+
+\paragraph{Transport.}  Suppose the equations hold at $r$ and let $t=gr$.  If some element of $H$
+has odd degree, all boundary terms $\partial\lambda$ vanish (\texttt{odd\_omega}); otherwise
+$\partial\lambda(gr)=g_*\partial\lambda(r)$ because all degree shifts are then even.  The class
+condition at $r$, with sign $\epsilon=(-1)^{\mathrm{vdim}\,r}$, is rewritten as the unsigned
+condition for $(\epsilon\lambda_r,\epsilon\mu_r)$, transported by the action on the augmented
+resolution, and multiplied by $\epsilon$ again; $\mathrm{vdim}$ is $H$-invariant.
+
+The chains $\mu_t$ are chosen triple by triple; only $\lambda$ is required to be invariant.
