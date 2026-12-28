@@ -92,6 +92,33 @@ def ResiduePointStatement : Prop :=
               (c.data.units t (σ 0).1)).obj (pointK x)).d (-1) 0).hom y) →
     ResidueZero (c.below t h) s κ
 
+/-- (E3') As (E3), but for every stratum `a ≤ s` one saturated flag from `a` to `s` suffices:
+the other saturated flags have the same value up to sign. -/
+def ResiduePointOneFlagStatement : Prop :=
+  ∀ (c : GeomContext) (t : FlowTriple c.P) (h : c.F.X.Supp t)
+    (s : {a : c.F.X.Strata t // a ≠ c.top t h}), s.1.codim = 1 →
+    ∀ (κ : flagSum (c.below t h) (0 + 1)),
+    (∃ e, resInr (c.below t h) (fun x => x ≤ s) (fun _ _ h h' => h.trans h') (0 + 1 + 1)
+        (flagD (c.below t h) (0 + 1) κ) =
+      inclSum (restrictDiagram (c.below t h) (inP (fun x => x ≤ s)))
+        (frontierInP (fun x => x ≤ s)) (0 + 1 + 1) e) →
+    (∀ (p : ℕ) (a : {a : c.F.X.Strata t // a ≠ c.top t h}), a ≤ s → a.1.codim = p + 1 →
+      ∃ σ : BarFlag {a : c.F.X.Strata t // a ≠ c.top t h} p, σ 0 = a ∧ σ (Fin.last p) = s ∧
+      ∀ hc : (σ 0).1.codim = p + 1,
+      ∀ x : ↥(closedStratum (c.subB.atlas t (σ 0).1).baseStrata ⟨(σ 0).1, le_refl _⟩),
+        (c.subB.atlas t (σ 0).1).baseStrata.level x.val = ⟨(σ 0).1, le_refl _⟩ →
+        ∃ y : ((virtualRel (closedA c.data t (le_refl (σ 0).1)) c.R
+            (c.data.units t (σ 0).1)).obj (pointK x)).X (-1),
+          (((virtualRel (closedA c.data t (le_refl (σ 0).1)) c.R
+              (c.data.units t (σ 0).1)).res (fullSupport _) (pointK x)
+              (Set.subset_univ _)).f 0).hom
+            (((extendMap c.data t (le_refl (σ 0).1)
+                (show (σ 0).1 ≤ (σ (Fin.last p)).1 from σ.monotone (Fin.zero_le _))).f 0).hom
+              (compVal0 c t h σ hc κ)) =
+          (((virtualRel (closedA c.data t (le_refl (σ 0).1)) c.R
+              (c.data.units t (σ 0).1)).obj (pointK x)).d (-1) 0).hom y) →
+    ResidueZero (c.below t h) s κ
+
 end ImplicitAtlas.Full.FA.AugBoundaryStratum
 
 end
