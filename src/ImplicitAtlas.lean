@@ -2388,6 +2388,7 @@ import ImplicitAtlas.Specs.Full.EL.FloerCovariantDerivative
 import ImplicitAtlas.Specs.Full.EL.FloerDerivative
 import ImplicitAtlas.Specs.Full.EL.FloerDerivativeTransport
 import ImplicitAtlas.Specs.Full.EL.FloerEnds
+import ImplicitAtlas.Specs.Full.EL.FloerGluingSplit
 import ImplicitAtlas.Specs.Full.EL.FloerHoferOrientation
 import ImplicitAtlas.Specs.Full.EL.FloerHomotopy
 import ImplicitAtlas.Specs.Full.EL.FloerLinearization
