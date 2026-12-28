@@ -1,0 +1,411 @@
+import ImplicitAtlas.Specs.Full.SA.CylinderOrientation
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Homotopy.CylinderEnds.BoundaryData
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Homotopy.CylinderEnds.Homotopy
+import ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Homotopy.CylinderEnds.Cycle
+
+/-!
+# Pardon (5.3.3): the canonical frames at the two ends of the cylinder
+
+At a boundary point `y` of `X_I^reg` over a zero `(b₀, t₀)` of the collared section, the value of
+the orientation identification is the class of the boundary part of a relative cycle.  The interior
+part of the same cycle computes the value at the interior points near `y`, where the interior
+canonical frame is known.  A slice solver for the section equation gives interior and boundary
+charts, related by an explicit homotopy, and the comparison of the two frames follows.
+-/
+
+open CategoryTheory TopologicalSpace Opposite Bundle Topology
+open ImplicitAtlas ImplicitAtlas.Full ImplicitAtlas.Full.GA ImplicitAtlas.Full.SA
+open ImplicitAtlas.Full.HA ImplicitAtlas.Full.HA.SmallChains
+open ImplicitAtlas.Full.GA.Impl.ReliefStalk ImplicitAtlas.Full.HA.Impl.LocalExcision
+open ImplicitAtlas.Full.HA.PointHomology
+open scoped Manifold ContDiff TensorProduct
+noncomputable section
+
+set_option maxHeartbeats 4000000
+set_option synthInstance.maxHeartbeats 1000000
+
+namespace ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Homotopy.CylinderEnds
+
+variable (R : Type) [CommRing R]
+
+section Main
+
+variable {B : Type} [TopologicalSpace B] [T2Space B] {n r : ℕ}
+  [ChartedSpace (VFC.Rn n) B] [IsManifold 𝓘(ℝ, VFC.Rn n) ∞ B]
+  {E : B → Type} [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
+  [TopologicalSpace (TotalSpace (VFC.Rn r) E)] [∀ x, TopologicalSpace (E x)]
+  [FiberBundle (VFC.Rn r) E] [VectorBundle ℝ (VFC.Rn r) E]
+  [ContMDiffVectorBundle ∞ (VFC.Rn r) E 𝓘(ℝ, VFC.Rn n)]
+  {ι : Type} [DecidableEq ι]
+  (S : ContMDiffSection (𝓘(ℝ, VFC.Rn n).prod (𝓡∂ 1)) (VFC.Rn r) ∞
+    (CylBundle (E := E) 𝓘(ℝ, VFC.Rn n)))
+  (φ : ι → ThickeningDatum (𝓘(ℝ, VFC.Rn n).prod (𝓡∂ 1)) r
+    (CylBundle (E := E) 𝓘(ℝ, VFC.Rn n)))
+  [CompactSpace ↥(famZeros S)]
+  (hv : (famPre S φ).Valid
+    ((Module.finrank ℝ (VFC.Rn n × EuclideanSpace ℝ (Fin 1)) : ℤ) - r))
+
+theorem end_frame (l : HA.RelativeShuffleLeibniz R)
+    (O : GA.OrientationSystem ↥(famZeros S) R) (θ : CylFibreComparison R S O)
+    (e : GA.OrientationIdentification (boundaryAtlas S φ hv) R O)
+    (hStalk : IsCylStalkComparison R S O θ) (hInt : IsCylInteriorFrame R S φ hv l O θ e)
+    (hCompat : GA.CompatibleIdentification (boundaryAtlas S φ hv) R O e)
+    (t₀ : Set.Icc (0:ℝ) 1) (ht₀ : t₀.val = 0 ∨ t₀.val = 1) (s₀ : VFC.Sec n r E)
+    (hcol : ∀ (b : B) (x : ℝ), 0 ≤ x → x ≤ 1/4 → S (b, endTau t₀ x) = s₀ b) :
+    IsCylEndFrame R S φ hv l t₀ ((if t₀.val = 0 then 1 else -1) * (-1)^(n+r)) O θ e := by
+  intro I x hx0 y p e₀ _ hx M hyM _ ψ _ h0 hbase heq ιM hιM χ hχ hincl hchart k h1 h2 t w ε a ha
+  classical
+  have hpt : cylPoint S φ hv I y.val = ((x.val.1, t₀), 0) :=
+    end_point_eq S φ hv I x t₀ hx0 y.val p
+  refine (end_data S φ hv I x t₀ hx0 y.val p e₀ hx ht₀ s₀ hcol).elim fun d => ?_
+  let δ : ℝ := d.δ
+  have hδ : 0 < δ := d.hδ
+  have hτ : (0:ℝ) < δ/2 := half_pos hδ
+  have hn0δ : ‖(0 : VFC.Rn r)‖ < δ := d.hn0δ
+  -- the boundary neighbourhood and its collar
+  let V : Set (GA.BoundaryRegular (boundaryAtlas S φ hv) I) := endBd S φ hv d
+  have hVo : IsOpen V := isOpen_endBd S φ hv d
+  let GC : C(↥V × unitInterval, (boundaryAtlas S φ hv).Regular I) := endG S φ hv d
+  have hG0 : ∀ w : ↥V, GC (w, 0) = w.1.val := endG_zero S φ hv d
+  let σ : C((boundaryAtlas S φ hv).Regular I, ℝ) := endSigma S φ hv
+  have hσG : ∀ (w : ↥V) (s : unitInterval), σ (GC (w, s)) = δ/2 * s.1 := endSigma_G S φ hv d
+  have hσB : ∀ z ∈ bdSet (boundaryAtlas S φ hv) I, σ z = 0 := endSigma_bd S φ hv
+  have hGinj : Function.Injective GC := endG_injective S φ hv d
+  have hcy : endCz S φ hv x t₀ y.val = endBase φ I x.val.1 := by
+    show endCoords φ I x.val.1 t₀ (cylPoint S φ hv I y.val) = _
+    rw [hpt]
+    refine Prod.ext rfl ?_
+    show endSig t₀ t₀ = 0
+    unfold endSig
+    rw [sub_self, abs_zero]
+  have hyV : y ∈ V := by
+    refine ⟨?_, ?_⟩
+    · show (cylPoint S φ hv I y.val).1.1 ∈ (chartAt (VFC.Rn n) x.val.1).source
+      rw [hpt]
+      exact mem_chart_source _ _
+    · show dist (endCz S φ hv x t₀ y.val) (endBase φ I x.val.1) < d.δ
+      rw [hcy, dist_self]
+      exact d.hδ
+  let yV : ↥V := ⟨y, hyV⟩
+  -- the germ and the boundary class
+  refine (end_germ R S O θ hStalk x t).elim fun W h => h.elim fun hbW h =>
+    h.elim fun a' hW => ?_
+  refine (boundary_data R (boundaryAtlas S φ hv) O e hCompat I (preOpen (cylZeroBase S) W) a' x
+    hbW y p w V hVo yV rfl GC hG0 σ (δ/2) hτ hσG hσB hGinj).elim fun m h => h.elim fun hm h =>
+    h.elim fun W' h => h.elim fun hyW' h => h.elim fun α h => ?_
+  have hX := h.1
+  have hint := h.2
+  rw [hW.1] at hX
+  -- an interior point near `y`
+  refine (endG_time S φ hv d W' yV hyW').elim fun μ hμ => ?_
+  have hμ0 : μ ≠ 0 := hμ.1
+  have hμ1 : μ ≠ 1 := hμ.2.1
+  have hμpos : 0 < (μ:ℝ) := hμ.2.2.1
+  have hμU : GC (yV, μ) ∈ W' := hμ.2.2.2.2
+  have hτμ0 : 0 ≤ δ/2 * (μ:ℝ) := (d.hτs μ).1
+  have hτμpos : 0 < δ/2 * (μ:ℝ) := mul_pos hτ hμpos
+  have hτμ : δ/2 * (μ:ℝ) ≤ 1/16 := (d.hτs μ).2.trans (by
+    show d.δ/2 ≤ 1/16
+    linarith [d.hδ8])
+  have hS0 : S (x.val.1, endTau t₀ (δ/2 * (μ:ℝ))) = 0 :=
+    (d.hcol x.val.1 _ hτμ0 (by linarith)).trans d.h00
+  let xμ : ↥(famZeros S) := ⟨(x.val.1, endTau t₀ (δ/2 * (μ:ℝ))), hS0⟩
+  have hGy : ∀ s : unitInterval, cylPoint S φ hv I (GC (yV, s)) =
+      ((x.val.1, endTau t₀ (δ/2 * (s:ℝ))), 0) := endG_base S φ hv d yV hcy
+  have p' : GA.Foot (boundaryAtlas S φ hv).transitions ∅ I (GC (yV, μ)).val
+      ((boundaryAtlas S φ hv).base xμ) := mk_foot S φ hv I xμ (GC (yV, μ)) (hGy μ)
+  have hnb : (GC (yV, μ)).val ∉ (boundaryAtlas S φ hv).charts.bd I := by
+    rw [mem_bd_iff S φ hv I, hGy μ]
+    show ¬((endTau t₀ (δ/2 * (μ:ℝ))).val = 0 ∨ (endTau t₀ (δ/2*(μ:ℝ))).val = 1)
+    have hv' : (endTau t₀ (δ/2 * (μ:ℝ))).val = t₀.val + endEps t₀ * (δ/2 * (μ:ℝ)) :=
+      endTau_collar S φ d μ
+    rw [hv']
+    unfold endEps
+    rcases d.ht₀ with h | h
+    · rw [if_pos h, h]
+      rintro (h' | h') <;> linarith
+    · rw [if_neg (by rw [h]; exact one_ne_zero), h]
+      rintro (h' | h') <;> linarith
+  let t' : O.fiber xμ := HA.openGerm O.openModule (preOpen (cylZeroBase S) W) xμ hbW a'
+  have hθ : θ xμ t' = θ x t := hW.2 _ hS0
+  -- the interior chart
+  let M' : Opens (VFC.Rn r × (boundaryAtlas S φ hv).Regular I) := endDom S φ hv d
+  let ψ' : C(↥M', (B × Set.Icc (0:ℝ) 1) × Obs (famDim φ) I) := endPsi S φ hv d
+  have hψ'o : Topology.IsOpenEmbedding ψ' := endPsi_isOpenEmbedding S φ hv d
+  have hm₀' : ((0 : VFC.Rn r), GC (yV, μ)) ∈ M' := endG_mem_dom S φ hv d yV hcy μ
+  have h0' : ∀ m : ↥M', m.val.1 = 0 → ψ' m = cylPoint S φ hv I m.val.2 := endPsi_zero S φ hv d
+  let ιM' : C(↥M', VFC.Rn r × (boundaryAtlas S φ hv).Regular I) :=
+    ⟨Subtype.val, continuous_subtype_val⟩
+  let χ' : C(↥M', (VFC.Rn n × VFC.Rn 1) × GA.E (boundaryAtlas S φ hv).lab I) :=
+    endChi S φ hv d (xμ.val.2 : ℝ)
+  have hincl' : Set.MapsTo ιM' {(⟨(0, GC (yV, μ)), hm₀'⟩ : ↥M')}ᶜ
+      {((0 : VFC.Rn r), GC (yV, μ))}ᶜ := fun m hm h => hm (Subtype.ext h)
+  have hchart' : Set.MapsTo χ' {(⟨(0, GC (yV, μ)), hm₀'⟩ : ↥M')}ᶜ
+      {(((0 : VFC.Rn n), (0 : VFC.Rn 1)), (0 : GA.E (boundaryAtlas S φ hv).lab I))}ᶜ :=
+    endChi_mapsTo S φ hv d _ hm₀' xμ.val.2 (hGy μ)
+  have hk' : n + 1 + GA.dimE (boundaryAtlas S φ hv).lab I = r + (m+1) := by
+    have hd' : (Module.finrank ℝ (VFC.Rn n × EuclideanSpace ℝ (Fin 1)) : ℤ) = n + 1 := by
+      simp
+    have := hm
+    unfold GA.regDim at this
+    omega
+  have h1' : r + GA.regDim (boundaryAtlas S φ hv) I = r + (m+1) := by rw [hm]
+  have hbij := HA.Impl.LocalCross.pointMap_bijective R ιM' M'.isOpen.isOpenEmbedding_subtypeVal
+    ⟨(0, GC (yV, μ)), hm₀'⟩ ((0 : VFC.Rn r), GC (yV, μ)) rfl (r + (m+1)) hincl'
+  refine (hbij.2 (rc R ((0 : VFC.Rn r), GC (yV, μ)) h1'
+    (HA.pointCross R l (0 : VFC.Rn r) (GC (yV, μ)) r (GA.regDim (boundaryAtlas S φ hv) I)
+      (HA.relCast R (vectorOrientation_eq R r (VFC.Rn r))
+          (orientationMap R r (e₀.continuousLinearEquivAt ℝ x.val.1 hx) ε) ⊗ₜ[R]
+        (eqToHom (GA.chartLine_of_not_bd (boundaryAtlas S φ hv) I (GC (yV, μ)) hnb R)).hom
+          (e I xμ (GC (yV, μ)) p' t' w))))).elim fun aI haI => ?_
+  have hint' := hInt I xμ (GC (yV, μ)) p' hnb e₀ hx M' hm₀' ψ' hψ'o h0'
+    (endPsi_base S φ hv d) (endQm_eq S φ hv d) ιM' (fun _ => rfl) χ'
+    (fun _ => rfl) hincl' hchart' (r + (m+1)) h1' hk' t' w ε aI haI
+  rw [hθ] at hint'
+  -- the boundary chart
+  let jV : C(↥V, GA.BoundaryRegular (boundaryAtlas S φ hv) I) :=
+    ⟨Subtype.val, continuous_subtype_val⟩
+  have hψsrc : ∀ q : ↥M, (ψ q).1 ∈ (chartAt (VFC.Rn n) x.val.1).source := fun q => (hbase q).2
+  have hκc : Continuous fun q : ↥M =>
+      (((chartAt (VFC.Rn n) x.val.1 (ψ q).1, (ψ q).2), (0:ℝ)) :
+        (VFC.Rn n × Obs (famDim φ) I) × ℝ) :=
+    (((chartAt (VFC.Rn n) x.val.1).continuousOn.comp_continuous
+      (continuous_fst.comp ψ.continuous) hψsrc).prod_mk
+        (continuous_snd.comp ψ.continuous)).prod_mk continuous_const
+  let Mδ : Set ↥M := {q | dist (((chartAt (VFC.Rn n) x.val.1 (ψ q).1, (ψ q).2), (0:ℝ)) :
+      (VFC.Rn n × Obs (famDim φ) I) × ℝ) (endBase φ I x.val.1) < δ}
+  have hMδ : IsOpen Mδ := isOpen_lt (hκc.dist continuous_const) continuous_const
+  have hMbdo : IsOpen {q : VFC.Rn r × ↥V | ‖q.1‖ < δ ∧
+      (q.1, jV q.2) ∈ Subtype.val '' Mδ} :=
+    (isOpen_lt (continuous_norm.comp continuous_fst) continuous_const).inter
+      ((M.isOpen.isOpenMap_subtype_val _ hMδ).preimage
+        (continuous_fst.prod_mk (jV.continuous.comp continuous_snd)))
+  let Mbd : Opens (VFC.Rn r × ↥V) := ⟨_, hMbdo⟩
+  have hκmem : ∀ q : ↥Mbd, (q.1.1, jV q.1.2) ∈ M := by
+    intro q
+    obtain ⟨m', _, e'⟩ := q.2.2
+    rw [← e']
+    exact m'.2
+  let κ : C(↥Mbd, ↥M) := ⟨fun q => ⟨(q.1.1, jV q.1.2), hκmem q⟩,
+    Continuous.subtype_mk ((continuous_fst.comp continuous_subtype_val).prod_mk
+      (jV.continuous.comp (continuous_snd.comp continuous_subtype_val))) _⟩
+  have hκδ : ∀ q : ↥Mbd, κ q ∈ Mδ := by
+    intro q
+    obtain ⟨m', hm', e'⟩ := q.2.2
+    have : κ q = m' := Subtype.ext e'.symm
+    rw [this]
+    exact hm'
+  have hψ0 : ψ ⟨(0, y), hyM⟩ = (x.val.1, 0) := by
+    rw [h0 ⟨(0, y), hyM⟩ rfl]
+    show ((cylPoint S φ hv I y.val).1.1, (cylPoint S φ hv I y.val).2) = (x.val.1, 0)
+    rw [hpt]
+  have hm₀ : ((0 : VFC.Rn r), yV) ∈ Mbd := by
+    refine ⟨hn0δ, ⟨⟨(0, y), hyM⟩, ?_, rfl⟩⟩
+    show dist (((chartAt (VFC.Rn n) x.val.1 (ψ ⟨(0, y), hyM⟩).1, (ψ ⟨(0, y), hyM⟩).2), (0:ℝ)) :
+      (VFC.Rn n × Obs (famDim φ) I) × ℝ) (endBase φ I x.val.1) < δ
+    rw [hψ0]
+    show dist (endBase φ I x.val.1) (endBase φ I x.val.1) < δ
+    rw [dist_self]
+    exact hδ
+  have hκ0 : κ ⟨(0, yV), hm₀⟩ = ⟨(0, y), hyM⟩ := rfl
+  have hκinj : Function.Injective κ := by
+    intro q q' h
+    have h' := congrArg Subtype.val h
+    have a1 : q.1.1 = q'.1.1 := (Prod.ext_iff.1 h').1
+    have a2 : jV q.1.2 = jV q'.1.2 := (Prod.ext_iff.1 h').2
+    exact Subtype.ext (Prod.ext a1 (Subtype.ext a2))
+  have hκm : Set.MapsTo κ {(⟨(0, yV), hm₀⟩ : ↥Mbd)}ᶜ {(⟨(0, y), hyM⟩ : ↥M)}ᶜ :=
+    fun q hq h => hq (hκinj (h.trans hκ0.symm))
+  let χb : C(↥Mbd, VFC.Rn n × GA.E (boundaryAtlas S φ hv).lab I) := χ.comp κ
+  have hχb : Set.MapsTo χb {(⟨(0, yV), hm₀⟩ : ↥Mbd)}ᶜ
+      {((0 : VFC.Rn n), (0 : GA.E (boundaryAtlas S φ hv).lab I))}ᶜ := hchart.comp hκm
+  let kc : ↥Mbd → VFC.Rn n × Obs (famDim φ) I := fun q =>
+    (chartAt (VFC.Rn n) x.val.1 (ψ (κ q)).1, (ψ (κ q)).2)
+  have hkc : Continuous kc := (continuous_fst.comp hκc).comp κ.continuous
+  have hkcd : ∀ q : ↥Mbd, dist ((kc q, (0:ℝ)) : (VFC.Rn n × Obs (famDim φ) I) × ℝ)
+      (endBase φ I x.val.1) < d.δ := fun q => hκδ q
+  have hbE : ∀ q : ↥Mbd, endEq S φ I x.val.1 t₀ e₀ (kc q, (0:ℝ)) = q.1.1 := by
+    intro q
+    have hP : endPoint φ I x.val.1 t₀ (kc q, (0:ℝ)) = (((ψ (κ q)).1, t₀), (ψ (κ q)).2) :=
+      Prod.ext (Prod.ext ((chartAt (VFC.Rn n) x.val.1).left_inv (hψsrc (κ q))) (endTau_zero t₀)) rfl
+    unfold endEq
+    rw [hP]
+    exact heq (κ q)
+  have hkw : ∀ q : ↥Mbd, q.1.1 = 0 → kc q = (endCz S φ hv x t₀ q.1.2.1.val).1 := by
+    intro q hv0
+    have hψk := h0 (κ q) hv0
+    show (chartAt (VFC.Rn n) x.val.1 (ψ (κ q)).1, (ψ (κ q)).2) = (endCz S φ hv x t₀ q.1.2.1.val).1
+    rw [hψk]
+    rfl
+  have hd₀ : ((⟨(0, yV), hm₀⟩ : ↥Mbd), μ) ∈ endD S φ hv d Mbd := hm₀'
+  let ct : ℝ := endEps t₀ * (δ/2)
+  have hct : ct ≠ 0 := mul_ne_zero (endEps_ne_zero t₀) hτ.ne'
+  refine (end_homotopy S φ hv d Mbd (fun q => q.2.1) kc hkc hkcd hbE hkw yV hcy hm₀ μ hd₀ χb
+    (fun q => hχ (κ q)) (xμ.val.2 : ℝ) rfl ct rfl).elim fun H hH => ?_
+  have H0 := hH.1
+  have H1 := hH.2.1
+  have Hne := hH.2.2
+  let D : Opens (↥Mbd × unitInterval) := endD S φ hv d Mbd
+  let g : C(↥D, ↥M') := endg S φ hv d Mbd
+  -- the boundary class
+  have hmk : m + GA.dimE (boundaryAtlas S φ hv).lab I = m + GA.dimE (boundaryAtlas S φ hv).lab I := rfl
+  have hk : r + m = k := by rw [hm] at h1; omega
+  have hdeg : r + m = n + GA.dimE (boundaryAtlas S φ hv).lab I := by omega
+  let εo : HA.pointH R (0 : VFC.Rn r) r := HA.relCast R (vectorOrientation_eq R r (VFC.Rn r))
+    (orientationMap R r (e₀.continuousLinearEquivAt ℝ x.val.1 hx) ε)
+  let ιb : C(↥Mbd, VFC.Rn r × ↥V) := ⟨Subtype.val, continuous_subtype_val⟩
+  have hιb : Set.MapsTo ιb {(⟨(0, yV), hm₀⟩ : ↥Mbd)}ᶜ {((0 : VFC.Rn r), yV)}ᶜ :=
+    fun q hq h => hq (Subtype.ext h)
+  have hbij2 := HA.Impl.LocalCross.pointMap_bijective R ιb Mbd.isOpen.isOpenEmbedding_subtypeVal
+    ⟨(0, yV), hm₀⟩ ((0 : VFC.Rn r), yV) rfl (r+m) hιb
+  refine (hbij2.2 (HA.pointCross R l (0 : VFC.Rn r) yV r m (εo ⊗ₜ[R] α))).elim fun β hβ => ?_
+  have hjV : Set.MapsTo jV {yV}ᶜ {y}ᶜ := fun q hq h => hq (Subtype.ext h)
+  have hιMinj := (HA.Impl.LocalCross.pointMap_bijective R ιM
+    (by rw [show (ιM : ↥M → _) = Subtype.val from funext hιM]
+        exact M.isOpen.isOpenEmbedding_subtypeVal)
+    ⟨(0, y), hyM⟩ ((0 : VFC.Rn r), y) (hιM _) k hincl).1
+  have haκ : a = rc R (⟨(0, y), hyM⟩ : ↥M) hk
+      (HA.pointMap R (⟨(0, yV), hm₀⟩ : ↥Mbd) (⟨(0, y), hyM⟩ : ↥M) (r+m) κ hκm β) := by
+    apply hιMinj
+    rw [ha, pointMap_rc]
+    have hpm : Set.MapsTo (ContinuousMap.prodMap (ContinuousMap.id (VFC.Rn r)) jV)
+        {((0 : VFC.Rn r), yV)}ᶜ {((0 : VFC.Rn r), y)}ᶜ := by
+      intro q hq h
+      refine hq (Prod.ext ?_ (Subtype.ext ?_))
+      · exact (Prod.ext_iff.1 h).1
+      · exact (Prod.ext_iff.1 h).2
+    have hcomp : ιM.comp κ =
+        (ContinuousMap.prodMap (ContinuousMap.id (VFC.Rn r)) jV).comp ιb :=
+      ContinuousMap.ext fun q => hιM (κ q)
+    have hstep : HA.pointMap R (⟨(0, y), hyM⟩ : ↥M) ((0 : VFC.Rn r), y) (r+m) ιM hincl
+        (HA.pointMap R (⟨(0, yV), hm₀⟩ : ↥Mbd) (⟨(0, y), hyM⟩ : ↥M) (r+m) κ hκm β) =
+        HA.pointCross R l (0 : VFC.Rn r) y r m (εo ⊗ₜ[R] HA.pointMap R yV y m jV hjV α) := by
+      rw [← HA.Impl.LocalCross.pointMap_comp]
+      rw [pointMap_congr R _ _ _ hcomp (hincl.comp hκm) (hpm.comp hιb),
+        HA.Impl.LocalCross.pointMap_comp R _ ((0 : VFC.Rn r), yV) _ _ _ _ hιb hpm, hβ]
+      have hid : Set.MapsTo (ContinuousMap.id (VFC.Rn r)) {0}ᶜ {0}ᶜ := fun _ h => h
+      refine (HA.Impl.LocalCross.pointCross_natural R l (0 : VFC.Rn r) yV (0 : VFC.Rn r) y
+        (ContinuousMap.id (VFC.Rn r)) jV hid hjV hpm r m εo α).trans ?_
+      rw [pointMap_idm]
+    rw [hstep]
+    rw [hX hjV, cross_rc_right, rc_rc]
+  have hχa : HA.pointMap R (⟨(0, y), hyM⟩ : ↥M)
+      ((0 : VFC.Rn n), (0 : GA.E (boundaryAtlas S φ hv).lab I)) k χ hchart a =
+      rc R _ hk (HA.pointMap R (⟨(0, yV), hm₀⟩ : ↥Mbd)
+        ((0 : VFC.Rn n), (0 : GA.E (boundaryAtlas S φ hv).lab I)) (r+m) χb hχb β) := by
+    rw [haκ, pointMap_rc]
+    exact congrArg _ (HA.Impl.LocalCross.pointMap_comp R _ _ _ _ κ χ hκm hchart β).symm
+  -- compare the two frames
+  have hGμ : Set.MapsTo GC {(yV, μ)}ᶜ {GC (yV, μ)}ᶜ := fun q hq h => hq (hGinj h)
+  have haint : HA.pointMap R (⟨(0, G (yV, μ)), hm₀'⟩ : ↥M') ((0 : VFC.Rn r), GC (yV, μ))
+      (r+(m+1)) ιM' hincl' aI =
+      HA.pointCross R l (0 : VFC.Rn r) (GC (yV, μ)) r (m+1) (εo ⊗ₜ[R]
+        ((-1 : R)^m • HA.pointMap R (yV, μ) (GC (yV, μ)) (m+1) GC hGμ
+          (HA.pointCross R l yV μ m 1 (α ⊗ₜ[R] cl R ({μ}ᶜ : Set unitInterval) 1 (gamma R))))) := by
+    refine haI.trans ?_
+    have hY' : (eqToHom (GA.chartLine_of_not_bd (boundaryAtlas S φ hv) I (G (yV, μ)) hnb R)).hom
+        (e I xμ (G (yV, μ)) p' t' w) = _ := (hint μ hμ0 hμ1 hμU xμ hbW p' hnb).2
+    rw [hY']
+    refine (congrArg _ (cross_rc_right R l (0 : VFC.Rn r) (G (yV, μ)) r _ _ _)).trans ?_
+    rw [rc_rc]
+    refine (rc_self R _ _ _).trans ?_
+    rfl
+  have hdim : Module.finrank ℝ (GA.E (boundaryAtlas S φ hv).lab I) =
+      GA.dimE (boundaryAtlas S φ hv).lab I := by
+    show Module.finrank ℝ ((a : ↥I) → (boundaryAtlas S φ hv).lab.E a.val) =
+      ∑ a ∈ I, Module.finrank ℝ ((boundaryAtlas S φ hv).lab.E a)
+    rw [Module.finrank_pi_fintype]
+    exact Finset.sum_coe_sort I fun a => Module.finrank ℝ ((boundaryAtlas S φ hv).lab.E a)
+  have hfc := frame_compare R l (V := ↥V) (N := (boundaryAtlas S φ hv).Regular I)
+    (E := GA.E (boundaryAtlas S φ hv).lab I) r m n (GA.dimE (boundaryAtlas S φ hv).lab I) hdeg
+    hdim yV μ hμ0 hμ1 GC hGμ εo α
+    (HA.relCast R (vectorOrientation_eq R n (VFC.Rn n))
+      (orientationMap R n
+        ((trivializationAt (VFC.Rn n) (TangentFibre n B) x.val.1).continuousLinearEquivAt ℝ x.val.1
+          (FiberBundle.mem_baseSet_trivializationAt (VFC.Rn n) (TangentFibre n B) x.val.1))
+        (θ x t ε)))
+    w Mbd hm₀ χb hχb M' hm₀' χ' hchart' D hd₀ g (fun _ => rfl) ct hct H H0 H1 Hne β aI hιb hβ
+    hincl' haint hk' hint'
+  rw [hχa, hfc]
+  have hpar : (-1:R)^(m + GA.dimE (boundaryAtlas S φ hv).lab I) = (-1)^(n+r) := by
+    have h3 : m + GA.dimE (boundaryAtlas S φ hv).lab I + 2*r =
+        n + r + 2 * GA.dimE (boundaryAtlas S φ hv).lab I := by omega
+    calc (-1:R)^(m + GA.dimE (boundaryAtlas S φ hv).lab I)
+        = (-1)^(m + GA.dimE (boundaryAtlas S φ hv).lab I + 2*r) := by
+          rw [pow_add _ (m + _), pow_mul, neg_one_sq, one_pow, mul_one]
+      _ = (-1)^(n + r + 2 * GA.dimE (boundaryAtlas S φ hv).lab I) := by rw [h3]
+      _ = (-1)^(n+r) := by rw [pow_add _ (n+r), pow_mul, neg_one_sq, one_pow, mul_one]
+  have hsg : ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.ThomClass.Local.Class.sgn
+      R ct = ((((if t₀.val = 0 then 1 else -1 : ℤˣ)) : ℤ) : R) := by
+    unfold ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.ThomClass.Local.Class.sgn
+    rcases ht₀ with h | h
+    · have hc : 0 < ct := by
+        show 0 < endEps t₀ * (δ/2)
+        unfold endEps
+        rw [if_pos h, one_mul]
+        exact hτ
+      rw [if_pos hc, if_pos h]
+      simp
+    · have h' : ¬ t₀.val = 0 := by rw [h]; exact one_ne_zero
+      have hc : ¬ 0 < ct := by
+        show ¬ 0 < endEps t₀ * (δ/2)
+        unfold endEps
+        rw [if_neg h']
+        linarith
+      rw [if_neg hc, if_neg h']
+      simp
+  have hsc : ((-1 : R)^(m + GA.dimE (boundaryAtlas S φ hv).lab I) *
+      ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SmoothEuler.ThomClass.Local.Class.sgn
+        R ct) =
+      ((((if t₀.val = 0 then 1 else -1 : ℤˣ) * (-1)^(n+r) : ℤˣ) : ℤ) : R) := by
+    rw [hpar, hsg]
+    push_cast
+    ring
+  rw [hsc, map_smul, TensorProduct.tmul_smul, map_zsmul, map_zsmul, Int.cast_smul_eq_zsmul,
+    rc_rc]
+
+end Main
+
+
+/-- **Pardon (5.3.3)**: the frames at the two ends are canonical, with opposite signs. -/
+theorem proved : ∀ (R : Type) [CommRing R] (B : Type) [TopologicalSpace B] [T2Space B]
+    [TopologicalSpace.MetrizableSpace B] (n r : ℕ) [ChartedSpace (VFC.Rn n) B]
+    [IsManifold 𝓘(ℝ, VFC.Rn n) ∞ B] (E : B → Type) [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
+    [TopologicalSpace (TotalSpace (VFC.Rn r) E)] [∀ x, TopologicalSpace (E x)]
+    [FiberBundle (VFC.Rn r) E] [VectorBundle ℝ (VFC.Rn r) E]
+    [ContMDiffVectorBundle ∞ (VFC.Rn r) E 𝓘(ℝ, VFC.Rn n)]
+    (s s' : VFC.Sec n r E)
+    (S : ContMDiffSection (𝓘(ℝ, VFC.Rn n).prod (𝓡∂ 1)) (VFC.Rn r) ∞
+      (CylBundle (E := E) 𝓘(ℝ, VFC.Rn n))),
+    IsCylCollar S s s' →
+  ∀ (ι : Type) [DecidableEq ι]
+    (φ : ι → ThickeningDatum (𝓘(ℝ, VFC.Rn n).prod (𝓡∂ 1)) r (CylBundle (E := E) 𝓘(ℝ, VFC.Rn n)))
+    [CompactSpace ↥(famZeros S)]
+    (hv : (famPre S φ).Valid ((Module.finrank ℝ (VFC.Rn n × EuclideanSpace ℝ (Fin 1)) : ℤ) - r)),
+    CylinderEndFrameStatement R S φ hv := by
+  intro R _ B _ _ _ n r _ _ E _ _ _ _ _ _ _ s s' S hS ι _ φ _ hv l O θ e hStalk hInt hCompat
+  refine ⟨(-1)^(n+r), ?_, ?_⟩
+  · have hcol : ∀ (b : B) (x : ℝ), 0 ≤ x → x ≤ 1/4 → S (b, endTau cylBot x) = s b := by
+      intro b x hx0 hx1
+      refine hS.1 b _ ?_
+      rw [endTau_val (Or.inl rfl) hx0 (by linarith)]
+      unfold endEps
+      rw [if_pos (show (cylBot.val : ℝ) = 0 from rfl), one_mul]
+      show (0:ℝ) + x ≤ 1/3
+      linarith
+    have h := end_frame R S φ hv l O θ e hStalk hInt hCompat cylBot (Or.inl rfl) s hcol
+    rwa [if_pos (show (cylBot.val : ℝ) = 0 from rfl), one_mul] at h
+  · have h1 : ¬ (cylEndOne.val : ℝ) = 0 := one_ne_zero
+    have hcol : ∀ (b : B) (x : ℝ), 0 ≤ x → x ≤ 1/4 → S (b, endTau cylEndOne x) = s' b := by
+      intro b x hx0 hx1
+      refine hS.2 b _ ?_
+      rw [endTau_val (Or.inr rfl) hx0 (by linarith)]
+      unfold endEps
+      rw [if_neg h1]
+      show (2:ℝ)/3 ≤ 1 + -1 * x
+      linarith
+    have h := end_frame R S φ hv l O θ e hStalk hInt hCompat cylEndOne (Or.inr rfl) s' hcol
+    rwa [if_neg h1, neg_one_mul] at h
+
+end ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Homotopy.CylinderEnds
+end
