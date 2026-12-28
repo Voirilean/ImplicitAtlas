@@ -1,0 +1,52 @@
+\section*{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY: Unitary Parallel Transport Replacement for Smooth End-Constant Loops}
+
+This card formalizes the complex trivialization and unitary parallel transport replacement step of
+Floer--Hofer \cite[Theorem 2 and Remark]{FH93} and Pardon \cite[\S C.13.2, pp.~192--193]{Pardon13}:
+given a smooth end-constant \texttt{FloerModelledDatum} $m$ and an arbitrary self-transport loop
+$t : \mathrm{FloerTransport}\, m\, m$, there exists a fixed-weight, end-fixed smooth unitary loop
+$L : \mathrm{FloerUnitaryLoop}\, m$ carrying the same orientation isomorphism
+$t.\mathrm{orientation}\, h = L.\mathrm{toTransport}.\mathrm{orientation}\, h$.
+
+\subsection*{Flat Proof-Carrying Decomposition}
+
+The proof is decomposed into five independent sub-cards specified in
+\texttt{ImplicitAtlas.Specs.Full.XP.HoferLocalUnitaryReplacement}:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_SAME} (\texttt{FloerSameStageTransportEq}):
+    two constant-weight \texttt{FloerTransport}s over the same path of Floer stages $(H_s, J_s, u_s)$
+    carry the same orientation isomorphism, proved via compactly supported stabilization and local
+    elliptic bootstrap for the fibre transition fields.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_WEIGHT} (\texttt{FloerWeightLowerLoopEq}):
+    assuming \texttt{FloerSameStageTransportEq}, lowering a self-transport loop with weights
+    $F.\mathrm{weight}\, s \ge \delta'$ to a constant-weight-$\delta'$ self-transport loop over the
+    same stages preserves the orientation isomorphism up to conjugation by an isomorphism
+    $e : m.\mathrm{orientation} \simeq_{\mathbb{Z}} m'.\mathrm{orientation}$.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_HOMOTOPY} (\texttt{FloerStageLoopHomotopyInvariance}):
+    assuming \texttt{FloerSameStageTransportEq}, a continuous two-parameter homotopy $\Gamma$ of
+    constant-weight Floer stage loops (fixing both endpoints at $m'.\mathrm{stage}$) yields constant-weight
+    transports $t_0, t_1$ realizing $\Gamma(0,\cdot)$ and $\Gamma(1,\cdot)$ with
+    $t_0.\mathrm{orientation}\, h = t_1.\mathrm{orientation}\, h$.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_DEFORM} (\texttt{FloerStageLoopDeformSmooth}):
+    every continuous loop $\gamma$ of Floer stages at weight $\delta_0 \le \delta$ based at a smooth
+    end-constant $m.\mathrm{stage}$ deforms continuously (at a uniform lower weight $0 < \delta' \le \delta_0$)
+    to a jointly smooth, end-fixed, constant-$(H, J)$ loop of cylinder maps $u$ satisfying
+    \texttt{FloerSmoothEndFixedMapLoop}.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_BUILD} (\texttt{FloerSmoothLoopToUnitary}):
+    any jointly smooth, end-fixed, constant-$(H, J)$ loop $u$ lifts to a \texttt{FloerUnitaryLoop} $L$
+    realizing $(m.\mathrm{stage}.\mathrm{path}, u_s)$ via polar-decomposed complexified
+    \texttt{FloerRealTransport}.
+\end{enumerate}
+
+\subsection*{Reduction Assembly}
+
+In \texttt{UnitaryReplacement.Basic.proved}, given $t : \mathrm{FloerTransport}\, m\, m$ with
+family $F$, we shrink $F.\mathrm{stage}$ to constant weight $\delta_0 = F.\mathrm{minWeight} \le \delta$,
+apply \texttt{Deform} to obtain a two-parameter homotopy $\Gamma$ at weight $\delta' \le \delta_0$
+ending at a smooth end-fixed loop $u$, apply \texttt{Homotopy} to get $t_0, t_1$ over $\Gamma(0,\cdot)$
+and $\Gamma(1,\cdot)$ with $t_0.\mathrm{orientation}\, h = t_1.\mathrm{orientation}\, h$, and apply
+\texttt{Build} to lift $u$ to $L : \mathrm{FloerUnitaryLoop}\, m$. Applying \texttt{WeightLower} to
+$(t, t_0)$ and $(L.\mathrm{toTransport}, t_1)$ yields $e_0, e_1 : m.\mathrm{orientation} \simeq_{\mathbb{Z}} m'.\mathrm{orientation}$
+conjugating $t.\mathrm{orientation}\, h$ and $L.\mathrm{toTransport}.\mathrm{orientation}\, h$ to
+$t_0.\mathrm{orientation}\, h = t_1.\mathrm{orientation}\, h$. Since $\mathrm{Aut}_{\mathbb{Z}}(\mathbb{Z}) \cong \{\pm 1\}$
+is abelian (\texttt{orientation\_conj\_eq}), conjugation is independent of the choice of $e_0, e_1$,
+yielding $t.\mathrm{orientation}\, h = L.\mathrm{toTransport}.\mathrm{orientation}\, h$.
