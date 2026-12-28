@@ -1,0 +1,9 @@
+import ImplicitAtlas.Specs.Full.FA.AugCornerStepCornerParts
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.StepCornerExcise.Main
+
+namespace Targets.XT3_FLOER_AUG_BDRY_CORNER_VALUE_STEP_CORNER_EXCISE
+
+theorem target : ImplicitAtlas.Full.FA.AugmentedCoherence.CornerStepCornerParts.StepCornerExciseStatement :=
+  ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.StepCornerExcise.proved
+
+end Targets.XT3_FLOER_AUG_BDRY_CORNER_VALUE_STEP_CORNER_EXCISE

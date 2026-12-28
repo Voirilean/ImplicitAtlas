@@ -1,0 +1,15 @@
+\section{Corner Excision Descent: Cross-Product Compatibility and Uniqueness}
+
+\subsection{Statement}
+For a stratified implicit atlas $SA$ on $(X, S)$ with valid closed strata, a codimension-one incidence $t < s$ with $\dim s = \dim t + 1$, chart index $I$, and boundary-regular point $y_0 \in \partial X_{I,\le t}^{\mathrm{reg}}$, we establish:
+\begin{enumerate}
+  \item \textbf{Cross-product compatibility:} If $(c_1, c_0)$ satisfies $\mathrm{BaseCornerRel}$ and $v \in H_{\dim E_{I^c}}(E_{I^c}, E_{I^c} \setminus \{0\}; R)$, then $(\mathrm{pointCross}(c_1 \otimes v), \mathrm{pointCross}(c_0 \otimes v))$ satisfies $\mathrm{ProdCornerRel}$.
+  \item \textbf{Excision uniqueness:} If $(\alpha_1, \alpha_0)$ and $(\alpha_1, \alpha_0')$ both satisfy $\mathrm{ProdCornerRel}$, then $\alpha_0 = \alpha_0'$.
+\end{enumerate}
+
+\subsection{Proof Outline}
+\paragraph{Part 1 (\texttt{Cross.lean}).}
+Given chain representatives $(z_1, a, b, z_0)$ witnessing $\mathrm{BaseCornerRel}$ and a cycle $w$ representing $v$, we form the relative shuffle products of $z_1, a, b, z_0$ with $w$, transporting along the canonical identification $\mathrm{relativeShuffleSet}(\{x\}^c, \{0\}^c) = \{(x,0)\}^c$ and the product inclusion on other faces. Naturality of the relative shuffle with respect to maps on the first factor and the relative shuffle Leibniz rule (using $\partial w = 0$) verify both the decomposition identity and the boundary equation.
+
+\paragraph{Part 2 (\texttt{Uniqueness.lean}).}
+Subtracting the two witnesses yields a $\mathrm{ProdCornerRel}$ witness for $(0, \alpha_0 - \alpha_0')$. Lifting the relative chains to absolute singular chains produces a relative cone cycle $(a', a_{\mathrm{ch}})$ on an open neighborhood $N$ of $(y_0, 0)$ in $M = X_{I,\le t}^{\mathrm{reg}} \times E_{I^c}$ relative to $B = \partial X_{I,\le t}^{\mathrm{reg}} \times E_{I^c}$. Combining the half-space chart of $X_{I,\le t}^{\mathrm{reg}}$ at $y_0$ with a linear identification $E_{I^c} \simeq \mathbb{R}^q$ gives a half-space chart of $M$ at $(y_0, 0)$, so the relief-stalk datum supplies a generator $(D.a, D.b)$ and scalar $r \in R$ matching both interior and boundary classes. At an interior point $x \in D.W \setminus B$, the codimension-one stratification hypothesis prevents any stratum strictly between $t$ and $s$, which ensures both that $(f_0 \times \mathrm{id})(x)$ avoids the other boundary faces and that $f_0 \times \mathrm{id}$ restricts to an open embedding on an open neighborhood of $x$ in $M \setminus B$. Open-embedding excision then forces $[a_{\mathrm{ch}}]_x = 0$, hence $r = 0$, hence $\alpha_0 - \alpha_0' = 0$.
