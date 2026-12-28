@@ -1,0 +1,20 @@
+\section*{XT3\_FA2\_HOFER\_LOCAL\_EXIST\_PATH\_NEAR: Local Geometric Transport Along a Short Floer Path}
+
+\subsection*{Main Result}
+In \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.Existence.PathLocal.Basic}, the theorem \texttt{proved} establishes the local existence of geometric Floer transports along any continuous path of Floer stages (corresponding to Pardon~\S C.13.2, (C.13.4)):
+given a Floer target $T$, asymptotic ends $p, q$, regularity $k$, exponential weight $\delta$, radius $R$, a continuous path $\gamma : [0,1] \to \mathrm{FloerStage}(T, p, q, k, \delta, R)$, and a base time $a \in [0,1]$, there exists an open neighbourhood $U \subseteq [0,1]$ of $a$ such that for all $s, t \in U$ and any modelled Floer data $m, m'$ whose underlying paths and maps coincide with $\gamma(s)$ and $\gamma(t)$ respectively, the type $\mathrm{FloerTransport}(m, m')$ is nonempty.
+
+\subsection*{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Local geometric trivialization and convex neighbourhood.}
+  Applying \texttt{Trivialization.proved} at $x_0 := \gamma(a).\mathrm{includeData}$ yields an open neighbourhood $V \ni x_0$ in \texttt{FloerOperatorTopology} and a geometric trivialization $g$ over $V$. Pulling $V$ back along the continuous map $u \mapsto \gamma(u).\mathrm{includeData}$ gives an open ball $U = B(a, r) \subseteq [0,1]$ around $a$. For any $s, t \in U$, the affine reparametrization $\alpha(\tau) = (1-\tau)s + \tau t$ stays inside $U$ and lifts to a continuous path $\beta : [0,1] \to V$.
+
+  \item \textbf{Linearized operator family and endpoint conjugations.}
+  Using \texttt{FloerDerivative.onModels}, we choose linearized Fredholm operators $D(x)$ on the trivialization models over $V$; \texttt{Operator.proved} ensures continuity of the pulled-back operator family $\tau \mapsto g.\mathrm{pull}(D)(\beta(\tau))$ in the Fredholm locus of $(g.W, g.Y)$. At $\tau = 0$ and $\tau = 1$, \texttt{FloerDerivative.comparison} produces model-equivalence isomorphisms $(e_0, f_0)$ and $(e_1, f_1)$, which compose with the trivialization isomorphisms to give entry/exit equivalences and canonical \texttt{Conjugation} witnesses via \texttt{mkConjugation}.
+
+  \item \textbf{Normalized fibre transports and representative compatibility.}
+  We normalize the geometric fibre transports at $\tau = 0$ by setting $\sigma_s^{\mathrm{norm}}(\tau, y) := \sigma_s(0, y)^{-1} \circ \sigma_s(\tau, y)$ and $\sigma_t^{\mathrm{norm}}(\tau, y) := \sigma_t(0, y)^{-1} \circ \sigma_t(\tau, y)$. Representative compatibility (\texttt{src\_rep}, \texttt{tgt\_rep}) follows from a.e.\ uniqueness of representatives (\texttt{source\_rel\_ae\_eq}, \texttt{target\_rel\_ae\_eq} via \texttt{source\_controlled.limit} and \texttt{target\_controlled.limit}) combined with a.e.\ invariance (\texttt{source\_rel\_congr\_ae}, \texttt{target\_rel\_congr\_ae}).
+
+  \item \textbf{Joint continuity of fibre transports.}
+  We prove joint continuity of $(\tau, y) \mapsto \mathrm{floerPoint}((\gamma \circ \alpha)(\tau).\mathrm{map}, y)$ via \texttt{Closeness.unif} and joint continuity of the local almost-complex coordinate representation $c_J$ via \texttt{FloerBasic.j} and \texttt{cJ\_contOn}. Locally around any $(\tau_0, y_0)$, the coordinate expressions of $\sigma_s^{\mathrm{norm}}$ and $\sigma_t^{\mathrm{norm}}$ factor through the base point $\mathrm{floerPoint}(\gamma(a).\mathrm{map}, y_0)$ as $A(\tau, y) \circ B(\tau, y)^{-1}$ with $B(\tau_0, y_0)$ invertible in $\mathcal{L}(T.E, T.E)$, yielding \texttt{FloerFibreContinuous} for both source and target transports.
+\end{enumerate}
