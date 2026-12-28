@@ -2209,6 +2209,7 @@ import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
 import ImplicitAtlas.Specs.Full.EQ.SimplexComparison
 import ImplicitAtlas.Specs.Full.EQ.StepExistenceSpec
 import ImplicitAtlas.Specs.Full.FA.AugBoundaryInputs
+import ImplicitAtlas.Specs.Full.FA.AugCornerTransport
 import ImplicitAtlas.Specs.Full.FA.AugmentedFlow
 import ImplicitAtlas.Specs.Full.FA.BoundaryLifting
 import ImplicitAtlas.Specs.Full.FA.ChainSystem
