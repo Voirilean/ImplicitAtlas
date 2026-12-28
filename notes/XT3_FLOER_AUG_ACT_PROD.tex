@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Compatibility of the $H$-Action on Augmented Relative Complexes with the Product Map}
+\author{Voirilean Formalization Notes (\texttt{XT3\_FLOER\_AUG\_ACT\_PROD})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note documents the proof of
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.actProd}
+(Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~6.3.2, Definition~7.2.4,
+Definition~7.3.2, formula~(7.3.6) and Remark~7.5.4).
+
+Let $F$ be an $H$-equivariant flow category diagram with equivariant corner atlas $\mathrm{Atl}$,
+let $B$ be an $H$-invariant subindex family with corner atlas $\mathrm{subB}$, chart equivariance
+data $e$ and $H$-compatible identifications $\mathrm{data}$, and let
+$\mathrm{coh} : \forall t, \mathrm{Coherent}(\mathrm{data}, t)$ be coherent systems of augmented
+relative complexes. For a product datum $d : \mathrm{ProdDatum}\, T\, U\, V$ and its $g$-translate
+$d'$ (satisfying $d'.k = d.k$ and $\mathrm{HEq}\, d'.q\, (g\cdot d.q)$), with independent product
+inputs $\mathrm{pin}$ at $d$ and $\mathrm{pin}'$ at $d'$, coherent structures $p,p'$, Eilenberg--Zilber
+commutation data $z,z'$, and chart-action families $\varphi_T,\varphi_U,\varphi_V$ satisfying
+\texttt{IsChartAct} together with naturality data $n_T,n_U,n_V$ (\texttt{RelActNatural}), the
+theorem asserts the commutation of the augmented product maps with the action:
+\[
+  \mathrm{prodPush}(p,\mathrm{coh}\,U,\mathrm{coh}\,V,\mathrm{coh}\,T,z)
+    \gg \mathrm{shiftMap}(\mathrm{relActOf}(\varphi_T,n_T),-1)
+  =
+  \mathrm{tensorMap}(\mathrm{relActOf}(\varphi_U,n_U),\mathrm{relActOf}(\varphi_V,n_V))
+    \gg \mathrm{prodPush}(p',\mathrm{coh}(gU),\mathrm{coh}(gV),\mathrm{coh}(gT),z').
+\]
+The Lean statement is exactly the locked target
+\texttt{verify\_XT3\_FLOER\_AUG\_ACT\_PROD} and the proof is the term
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.actProd} in
+\texttt{Impl/Full/FA/AugmentedCoherence/ActProd/Main.lean}.
+
+\section{Canonicity of the product atlas (\texttt{Sum.lean})}
+The exterior-product data (\texttt{ProductInput}) at $d$ and at $g\cdot d$ are chosen
+independently. The key point is therefore that the atlas map of the product atlas is determined
+functorially by the atlas maps of the factors. In \texttt{Sum.lean} we construct the induced
+\texttt{AtlasMap} of a product atlas from two factor maps through the product charts
+(\texttt{exists\_sumMap}); its index map is $\mathrm{Sum.map}$ of the factor index maps, its
+obstruction maps are the factor obstruction maps, and its chart map is the product of the factor
+chart maps. The product of the fundamental cycles is natural for this map
+(\texttt{prodClass\_nat}), and the deformation-product continuous map is natural
+(\texttt{deformTo\_sum}). The construction also provides the local degree and line-orientation
+comparisons used in the later transport computations.
+
+\section{Naturality of the partial exterior product (\texttt{Partial.lean})}
+The partial exterior product of Definition~6.3.2 is characterized by
+\texttt{PartialProductFormula}. We prove that it commutes with the transports of the atlas maps
+(\texttt{pp\_nat}). Both sides are compared on tensor generators: the relative shuffle product is
+natural (\texttt{adjoin\_pairMap\_shuffle}), and the dual of the obstruction product is natural
+for the sum of the obstruction maps (\texttt{prodDual\_obs}). The algebraic core of this comparison
+is the square lemma \texttt{tensorPair\_square\_smul} (\texttt{Square.lean}) and the chain-level
+hexagon identity \texttt{pairMap\_hexagon\_mor} for relative singular chains, together with its
+elementwise and $\mathrm{ModuleCat}$-form variants \texttt{pairMap\_hexagon\_elem} and
+\texttt{pairMap\_hexagon\_hom} (\texttt{Chain.lean}). The latter is stated with the
+$\mathrm{ModuleCat.Hom.hom}$ spelling of the canonical chain maps so that it applies without an
+intermediate instance-path conversion; this keeps the kernel checking of the final step cheap.
+The degree bookkeeping of the graded transports is isolated in \texttt{Degree.lean} and
+\texttt{Dual.lean}.
+
+\section{Passage to full supports and the product map (\texttt{Rel.lean}, \texttt{Main.lean})}
+\texttt{Rel.lean} passes from the partial product to the full supports: it applies the
+characterization of the relative exterior product \texttt{rel\_full} and proves naturality
+\texttt{rel\_nat} for arbitrary atlas maps. In \texttt{Main.lean}, the identification of the
+product atlas with the chart atlas is compatible with the action (\texttt{ident\_comm}); the
+fundamental cycles are matched by the naturality \texttt{cycleProd\_vt} of the product cycle; the
+Koszul sign $(-1)^{\cdots}$ is unchanged because the action preserves virtual dimension and
+codimension (\texttt{codim\_strataAct}); the Eilenberg--Zilber arrow is natural
+(\texttt{ActObs.prod\_square}); and the reindexing and total-shift functors are natural
+(\texttt{totalShift\_totalMap}, \texttt{totalShift\_reindex}). Combining these squares with the
+canonicity of the exterior product yields the required equality of composites.
+
+\section{Kernel-checkable organization}
+The final proof is organized so that every large conversion is performed by explicit rewriting
+lemmas rather than by definitional unfolding in the kernel. In particular, \texttt{Partial.lean}
+uses explicit \texttt{rw} steps for the shift/composition bookkeeping and the
+\texttt{ModuleCat.Hom.hom} comparison, and states the specialized lemma
+\texttt{pairMap\_hexagon\_hom} so that the final step is a syntactic application; this avoids
+expensive \texttt{whnf} checks across the large relative-chain definitions. All declarations are
+sorry-free and depend only on the standard Lean/Mathlib axioms.
+
+\end{document}

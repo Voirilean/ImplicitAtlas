@@ -366,6 +366,15 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryStratum.TopStratum
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryStratum.Vanishing
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActChart.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActObs.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Chain
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Degree
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Dual
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Formula
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Main
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Partial
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Rel
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Square
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActProd.Sum
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActRel.Transport
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActSStar.Main
