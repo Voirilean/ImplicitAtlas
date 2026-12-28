@@ -1,0 +1,35 @@
+\section*{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_LOCAL: Smooth Local Unitary Parallel Transport}
+
+\subsection*{Target}
+We prove \texttt{FloerLocalUnitaryTransportExists}: for any compact boundaryless symplectic target $T = (M, \omega)$ and any admissible Floer cylinder path $P = (H_r, J_r)_{r \in \mathbb{R}}$ with $\omega$-compatible almost complex structures $J_r$, there exists an open neighborhood $\mathrm{dom} \subset \mathbb{R} \times M \times M$ of the diagonal $\{(r, z, z)\}$ and a family of linear maps $U_r(z_1, z_2) : T_{z_1} M \to T_{z_2} M$ such that:
+\begin{enumerate}
+  \item $U_r(z_1, z_2)$ is invertible on $\mathrm{dom}$ and equals $\mathrm{id}$ on the diagonal $z_1 = z_2$;
+  \item $U_r(z_1, z_2)$ is $J_r$-complex linear and $\omega$-symplectic on $\mathrm{dom}$;
+  \item $U_r$ is independent of $r$ for $r \ge R_0$ and for $r \le -R_0$ for some $R_0 \in \mathbb{R}$;
+  \item $U_r(z_1, z_2)$ is $C^\infty$ in local chart coordinates on $\mathrm{dom}$.
+\end{enumerate}
+
+\subsection*{Proof Strategy}
+\begin{enumerate}
+  \item \textbf{Tubular real transport:} Using Whitney's embedding theorem (\texttt{exists\_embedding\_euclidean\_of\_compact}) and a smooth tubular neighborhood retraction $r : B_\varepsilon(e(M)) \to M$ (\texttt{TubularProj.proved}), we define the global smooth real-linear transport
+  \[
+    R(m_1, m_2) = dr_{e(m_2)} \circ de_{m_1} : T_{m_1} M \to T_{m_2} M,
+  \]
+  which satisfies $R(m, m) = \mathrm{id}$ and is $C^\infty$ in arbitrary charts.
+  \item \textbf{Complexification and open domain:} Averaging against $J_s$ gives
+  \[
+    A_s(m_1, m_2) = \tfrac{1}{2}\bigl(R(m_1, m_2) - J_s(m_2) \circ R(m_1, m_2) \circ J_s(m_1)\bigr),
+  \]
+  which is $J_s$-complex linear, equals $\mathrm{id}$ on the diagonal, and is $C^\infty$ in charts. Setting $\mathrm{dom} = \{(s, m_1, m_2) \mid A_s(m_1, m_2) \in \mathrm{GL}(T_{m_1}M, T_{m_2}M)\}$, openness of units in $\mathrm{End}(E)$ ensures $\mathrm{dom}$ is an open neighborhood of the diagonal.
+  \item \textbf{Metric polar decomposition:} Let $g_s(x)(u, v) = \omega_x(u, J_s(x)v)$ be the $J_s$-compatible Riemannian metric. Define $S_s(m_1, m_2) \in \mathrm{End}(T_{m_1}M)$ by
+  \[
+    g_s(m_1)\bigl(S_s(m_1, m_2) u, v\bigr) = g_s(m_2)\bigl(A_s(m_1, m_2) u, A_s(m_1, m_2) v\bigr),
+  \]
+  and set
+  \[
+    U_s(m_1, m_2) = A_s(m_1, m_2) \circ S_s(m_1, m_2)^{-1/2},
+  \]
+  where $S^{-1/2} = \frac{2}{\pi}\int_0^{\pi/2} (\cos^2\theta \cdot S + \sin^2\theta \cdot I)^{-1}\,d\theta$ (\texttt{CompatibleAlmostComplex.invSqrt}).
+  On $\mathrm{dom}$, $S_s(m_1, m_2)$ is $g_s(m_1)$-symmetric, positive-definite, and commutes with $J_s(m_1)$. Spectral decomposition in the $g_s(m_1)$-inner product shows $S^{-1/2}$ is invertible and satisfies $g_s(m_1)(S S^{-1/2} u, S^{-1/2} v) = g_s(m_1)(u, v)$. Commutation of $S$ with $J_s(m_1)$ yields commutation of $S^{-1/2}$ with $J_s(m_1)$, so $U_s$ is $J_s$-complex linear and $g_s$-isometric, hence $\omega$-symplectic via $\omega(u, v) = g_s(J_s u, v)$.
+  \item \textbf{End-constancy and smoothness in charts:} Because $A_s$, $g_s$, $S_s$, and $U_s$ depend on $s$ only through $J_s$, constancy of $J_s$ near $\pm\infty$ immediately gives end-constancy of $U_s$. In charts $(a, b)$, the chart matrix $\widehat{S}$ is conjugate to $S$ by the coordinate differential $D_1 = \mathrm{fromCoords}_a$, so $\mathrm{invSqrt}(\widehat{S}) = D_1^{-1} \circ \mathrm{invSqrt}(S) \circ D_1$, and $C^\infty$ regularity follows from \texttt{contDiffOn\_aOp} and \texttt{contDiffOn\_invSqrt}.
+\end{enumerate}
