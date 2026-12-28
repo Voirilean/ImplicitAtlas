@@ -1,0 +1,82 @@
+% XT3_FA2_HOFER_GLUE_ASSOC_TRANS: C.13.5 Triple gluing stabilization family transport & conjugation naturality
+% Reference: J. Pardon, An algebraic approach to virtual fundamental cycles on moduli spaces of
+% pseudo-holomorphic curves, arXiv:1309.2370v6, §C.13.2 (p. 193, determinant line local system &
+% stabilization charts) and §C.13.5 (pp. 197--199, associativity of gluing orientations).
+
+\section{Stabilization Family Transport and Conjugation Naturality}
+\label{sec:xt3-fa2-hofer-glue-assoc-trans}
+
+This note documents the proof of
+\texttt{ImplicitAtlas.Full.EL.FloerGluingAssoc.TripleFamilyTransportStep}
+(defined in \texttt{src/ImplicitAtlas/Specs/Full/EL/FloerGluingAssocSplit.lean}),
+implemented under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Associativity/FamilyTransport/}.
+
+\subsection{Literature Alignment}
+
+The two assertions correspond to the abstract determinant-line ingredients used in
+Pardon~\cite[§C.13.2, p.~193; §C.13.3, (C.13.19)--(C.13.22); §C.13.5, pp.~197--199]{Pardon13}
+(see also Floer--Hofer~\cite[Thm.~10]{FH93}):
+\begin{enumerate}
+  \item \emph{Transport along a continuous stabilization family} (\texttt{transport\_along\_stabilization}):
+  Given a continuous path $p : [0,1] \to \mathrm{Locus}(W,Y)$ of Fredholm operators, a continuous
+  family of surjective finite-dimensional stabilizations $M(\tau) : \mathbb{R}^N \to Y$, and a
+  continuous kernel framing $\Psi(\tau) : V \xrightarrow{\sim} \ker(M(\tau) \oplus D(\tau))$,
+  parallel transport $\mathrm{pathTransport}\;h\;p$ in the integral Fredholm orientation local system
+  sends the orientation determined by \texttt{stabilizationScalar} at $\tau = 0$ (adjusted by a
+  positive-determinant endpoint comparison $\kappa_0$) to that at $\tau = 1$ (adjusted by $\kappa_1$).
+  \item \emph{Conjugation naturality of \texttt{stabilizationScalar}} (\texttt{stabilizationScalar\_conj}):
+  For continuous linear equivalences $e : W_1 \simeq W$ and $f : Y_1 \simeq Y$, a conjugation datum
+  $c : \mathrm{Conjugation}\;D\;e\;f$, and matching stabilizations $L_1, L_2$ with
+  $f \circ L_1 = L_2 \circ u$ ($u : \mathbb{R}^{n_1} \simeq \mathbb{R}^{n_2}$), the induced
+  orientation equivalence $c.\mathrm{orientation}$ intertwines the unit vectors of
+  \texttt{stabilizationScalar} for $(D, L_1)$ and $(f D e^{-1}, L_2)$ with pushed-forward frames.
+\end{enumerate}
+
+\subsection{Formal Declarations and Proof Outline}
+
+\begin{itemize}
+  \item \texttt{Conjugation.lean} (\texttt{stabilizationScalar\_conj}):
+  The quadruple $(c.\mathrm{ker},\, \mathrm{stabilizedKernelConj}\;D\;e\;f\;L_1\;L_2\;u\;hu,\, u,\, c.\mathrm{coker})$
+  defines an isomorphism of the four-term stabilization exact sequences of $(D, L_1)$ and
+  $(f D e^{-1}, L_2)$. Applying \texttt{Stabilization.Naturality.chartNaturality\_spec} yields
+  $\mathrm{stabilizationScalar}_{D', L_2}(\mathrm{push}\;k_1\;v,\; \mathrm{push}\;f_1\;u)(T x) =
+  \mathrm{stabilizationScalar}_{D, L_1}(k_1, f_1)(x)$ where $T = \mathrm{DetFrame.transport}(a_0, b_0, c.\mathrm{ker}, c.\mathrm{coker})$.
+  Evaluating at $x = (\mathrm{stabilizationScalar}_{D,L_1}(k_1,f_1))^{-1}(1)$ gives
+  $(\mathrm{stabilizationScalar}_{D',L_2})^{-1}(1) = T x$, and the claim follows directly from
+  the definition of \texttt{Conjugation.orientation} via \texttt{orientationTransport}.
+
+  \item \texttt{Basic.lean} (\texttt{varying\_scale\_ratio\_continuous}, \texttt{section\_continuousAt},
+  \texttt{transport\_along\_stabilization}, \texttt{proved}):
+  Define the integer-valued coordinate equivalence
+  $\mathrm{toInt}(s) : \mathrm{fredholmOrientation}(D) \simeq_{\mathbb{Z}} \mathbb{Z}$ by
+  $\varphi \mapsto \varphi(s^{-1}(1))$. Given $\varphi$ at $a = p(0)$ with
+  $z_0 = \varphi(s_a^{-1}(1))$, consider the section
+  $u(\tau) = \langle p(\tau),\, \mathrm{toInt}(s(\tau))^{-1}(z_0) \rangle \in \mathrm{IntegralTotal}(W,Y)$
+  defined by the moving frames $\mathrm{DetFrame.push}\;k_V\;e(\tau)$ and $f$.
+  \begin{enumerate}
+    \item \emph{Local continuity}: Around any $\tau_0 \in [0,1]$, choose a right inverse $Q_0$ of
+    $\mathrm{augmented}(D(\tau_0), M(\tau_0))$ via \texttt{Correction.correctionAnalysis}, forming a
+    fixed \texttt{Centre} $c$ at $D(\tau_0)$ with auxiliary map $M(\tau_0)$. On the open neighborhood
+    $S$ of $\tau_0$ where both $\mathrm{augmented}(D(\tau), M(\tau_0))$ and
+    $\mathrm{augmented}(D(\tau), M(\tau))$ are correctable by $Q_0$, compare the fixed stabilization
+    $M(\tau_0)$ and the varying stabilization $M(\tau)$ inside the common sum stabilization
+    $N(\tau) = M(\tau_0) \oplus M(\tau)$ via \texttt{Chart.chart\_add} and \texttt{Chart.addEquiv},
+    showing that the real transition scalar with respect to the kernel-transported frame
+    $m_2(\tau) = \mathrm{kernelChange}$ is continuous (\texttt{varying\_scale\_ratio\_continuous}).
+    Comparing the actual frame $e(\tau)$ against $e(\tau_0) \circ m_2(\tau)$ introduces the factor
+    $(\det \alpha(\tau))^{-1}$ where $\alpha(\tau) = e(\tau_0)^{-1} \circ m_2(\tau)^{-1} \circ e(\tau)$
+    varies continuously and satisfies $\alpha(\tau_0) = \mathrm{id}$. Thus the total ratio
+    $q(\tau) = s(\tau)((c.\mathrm{scale})^{-1}(1))$ is continuous with $q(\tau_0) = 1 > 0$, so
+    $q(\tau) > 0$ on an open neighborhood $S' \ni \tau_0$. By positive homogeneity of orientations
+    (\texttt{toInt\_eq\_of\_pos}), $u$ agrees on $S'$ with the continuous chart section
+    $\tau \mapsto c.\mathrm{integralPoint}(p(\tau), z_0)$, proving $u$ is continuous on $[0,1]$.
+    \item \emph{Endpoints and path lifting}: At $\tau = 0$ and $\tau = 1$, the hypotheses
+    $0 < \det(e(0)^{-1} \circ \kappa_0)$ and $0 < \det(e(1)^{-1} \circ \kappa_1)$ together with
+    \texttt{stabilizationScalar\_frameChange} and \texttt{HoferAlgebra.det\_push\_push} yield
+    $u(0) = \langle a, \varphi \rangle$ and $u(1) = \langle b, \mathrm{toInt}(s_b)^{-1}(z_0) \rangle$
+    (\texttt{stabilizationScalar\_endpoint\_eq}). By the characterizing property
+    \texttt{pathTransport\_spec} of \texttt{PathLifting}, $\mathrm{pathTransport}\;h\;p\;\varphi =
+    \mathrm{toInt}(s_b)^{-1}(z_0)$, whose value on $s_b^{-1}(1)$ equals $z_0$.
+  \end{enumerate}
+\end{itemize}
