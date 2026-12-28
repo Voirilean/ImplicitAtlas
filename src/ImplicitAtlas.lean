@@ -2424,6 +2424,7 @@ import ImplicitAtlas.Specs.Full.MC.WehrheimStatements
 import ImplicitAtlas.Specs.Full.SA.ChainProductTotal
 import ImplicitAtlas.Specs.Full.SA.ConstantNerveSystem
 import ImplicitAtlas.Specs.Full.SA.CylinderOrientation
+import ImplicitAtlas.Specs.Full.SA.CylinderTopComparison
 import ImplicitAtlas.Specs.Full.SA.DerivedLimit
 import ImplicitAtlas.Specs.Full.SA.DerivedVirtualClass
 import ImplicitAtlas.Specs.Full.SA.FaceCech
