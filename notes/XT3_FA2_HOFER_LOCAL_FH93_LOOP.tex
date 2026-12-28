@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP}
+
+This card reduces any self-transport loop $t : \mathrm{FloerTransport}\ m\ m$ to a
+fixed-weight, end-fixed smooth unitary loop on a smooth end-constant datum
+(Pardon, arXiv:1309.2370v6, \S C.13.2, pp.~192--193; [FH93, Theorem 2]).
+
+The proof is split into two flat direct children:
+\begin{enumerate}
+\item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_SMOOTH}: using the smooth
+end-constant deformation (\texttt{HoferLocal.Existence.Smooth}), the weight
+deformation (\texttt{HoferLocal.Existence.Weight}) and the existence/coherence of
+transports, a loop $t$ on an arbitrary datum $m$ is conjugated to a loop $t_0$ on a
+datum $m_0$ whose map is smooth and end-constant, with
+$t.\mathrm{orientation}\ h = e\,(t_0.\mathrm{orientation}\ h)\,e^{-1}$.
+\item \texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY}: on a smooth end-constant
+datum $m$, the loop is replaced by a \texttt{FloerUnitaryLoop} $L$ with the same
+orientation, via the complex trivialization of $u^*TM$ along the loop and the
+$J$-complex-linear symplectic ($U(n)$-valued) parallel transport with constant weight
+and fixed ends.
+\end{enumerate}
+The parent theorem then follows by rewriting the two equalities. The reduction file
+itself only combines the two child contracts and contains no \texttt{sorry}.
+\end{document}
