@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{remark}{Remark}
+
+\title{FIX\_XT3\_FLOER\_AUG\_BDRY\_PROD\_DEPS: 锁定 $\lambda$ 边界归约 E/D 两卡的前置依赖}
+\author{Voirilean 维护卡 FIX\_XT3\_FLOER\_AUG\_BDRY\_PROD\_DEPS}
+\date{2026-12-28}
+
+\begin{document}
+\maketitle
+
+\section*{0. 结论摘要}
+
+本维护卡\textbf{不做任何数学改动}：只把 $\lambda$ 边界归约 E 卡
+(\texttt{XT3\_FLOER\_AUG\_BDRY\_PROD}, 目标 \texttt{ProdResidueStatement}) 与
+D 卡 (\texttt{XT3\_FLOER\_AUG\_BDRY\_FACE}, 目标 \texttt{FaceResidueStatement})
+的验收契约文件 \texttt{src/Targets/*.lean} 补上对应的前置模块 \texttt{import}，
+使两条卡的前置关系在机器层面被锁定，不再于兄弟卡合并之前变成 \texttt{READY} 而被提前领取。
+两张卡的目标命题 \texttt{ProdResidueStatement} / \texttt{FaceResidueStatement}
+保持逐字不变。
+
+\section*{1. 问题}
+
+\texttt{XT3\_FLOER\_AUG\_BDRY\_PROD} 与 \texttt{XT3\_FLOER\_AUG\_BDRY\_FACE} 的
+\texttt{dependsOn} 此前都只含 \texttt{XT3\_FLOER\_AUG\_BDRY\_ALG}（纯代数层：
+胞腔模型 $\Psi$、残值映射、顶点锥）。但两者的证明都必须使用兄弟卡的导出：
+
+\begin{itemize}
+  \item E 卡的 \texttt{ProdResidueStatement} 即
+        \texttt{ResidueZero (c.below T hT) $\langle$prodStratum (top A) (top B), hs$\rangle$ ($\kappa_0 - \mathrm{eps}\bullet f$)}，
+        其证明对 $\kappa := \kappa_0 - (\mathrm{SystemLift.eps}\ T\ d.k.\mathrm{val})\bullet f$
+        套用层上的点取值检测陈述 E3
+        (\texttt{ResiduePointStatement}, 命名空间
+        \texttt{ImplicitAtlas.Full.FA.AugBoundaryStratum}，正文见
+        \texttt{docs/shared/notes/XT3\_FLOER\_AUG\_BDRY\_STRATUM/Export.lean})；
+        \texttt{ResidueZero} 只能由 E3 的点取值检测得到。
+        积层内点上外积的取值来自
+        \texttt{ImplicitAtlas.Full.FA.AugBoundaryCornerProd.CornerProdValueStatement}
+        （卡 \texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_PROD}）。
+  \item D 卡的组装目标写成
+        \texttt{faceResidue\_of (hE3 : ResiduePointStatement) (hCV : CornerValueStatement) : FaceResidueStatement}
+        （见 \texttt{docs/shared/notes/XT3\_FLOER\_AUG\_BDRY\_FACE/DRAFT.md}），
+        同样需要 E3 与角点取值 \texttt{CornerValueStatement}
+        （卡 \texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_VALUE}）。
+\end{itemize}
+
+由于主线上尚不存在这些模块，两卡被提前领取后既无法完成，\texttt{split} 的
+\texttt{reductionFiles} 也无法通过 \texttt{SPLIT\_TYPECHECK}。
+
+\section*{2. 本卡的文件改动}
+
+\subsection*{2.1 \texttt{src/Targets/XT3\_FLOER\_AUG\_BDRY\_PROD.lean}}
+
+新增两行 \texttt{import}（原有两行与定理体保持不变）：
+
+\begin{verbatim}
+import ImplicitAtlas.Specs.Full.FA.AugBoundaryInputs
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryProd.Main
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryStratum.Main      -- 新增
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Product.Main -- 新增
+
+theorem verify_XT3_FLOER_AUG_BDRY_PROD :
+    ImplicitAtlas.Full.FA.AugmentedCoherence.AugBoundaryClass.ProdResidueStatement :=
+  ImplicitAtlas.Full.FA.AugBoundaryProd.proved
+\end{verbatim}
+
+\subsection*{2.2 \texttt{src/Targets/XT3\_FLOER\_AUG\_BDRY\_FACE.lean}}
+
+\begin{verbatim}
+import ImplicitAtlas.Specs.Full.FA.AugBoundaryInputs
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryFace.Main
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryStratum.Main     -- 新增
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Value.Main -- 新增
+
+theorem verify_XT3_FLOER_AUG_BDRY_FACE :
+    ImplicitAtlas.Full.FA.AugmentedCoherence.AugBoundaryClass.FaceResidueStatement :=
+  ImplicitAtlas.Full.FA.AugBoundaryFace.proved
+\end{verbatim}
+
+对应关系（模块前缀 $\leftrightarrow$ 提供它的兄弟卡的 \texttt{ownedPaths}）：
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+新增 \texttt{import} & 提供卡 & 提供的陈述 \\
+\hline
+\texttt{...FA.AugBoundaryStratum.Main} & \texttt{XT3\_FLOER\_AUG\_BDRY\_STRATUM} & E3 \texttt{ResiduePointStatement} \\
+\texttt{...FA.AugBoundaryCorner.Product.Main} & \texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_PROD} & \texttt{CornerProdValueStatement} \\
+\texttt{...FA.AugBoundaryCorner.Value.Main} & \texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_VALUE} & \texttt{CornerValueStatement} \\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{3. 效果}
+
+\begin{enumerate}
+  \item 两张验收契约现在显式依赖兄弟卡的模块。兄弟卡合并之前，这两个
+        \texttt{Targets} 文件无法通过类型检查，因而无法被“提前完成”；
+        兄弟卡合并后 \texttt{import} 自动解析，无需再改契约。
+  \item 主线默认构建目标只有 \texttt{ImplicitAtlas}，且平台的全量构建只编译
+        \texttt{COMPLETED} 卡的 \texttt{Targets}，因此这两处新增 \texttt{import}
+        不影响主线的现有构建。
+  \item \texttt{XT3\_FLOER\_AUG\_BDRY\_PROD} 的代数前置层
+        （\texttt{Supp}/\texttt{ProdSupp}/\texttt{EZCoeff}/\texttt{ProdStrata}/%
+        \texttt{FComp}/\texttt{Components}/\texttt{Vanish}，共 7 个文件）
+        已在会话 \texttt{a2ff2ff3} 用 \texttt{check --kind LEAN} 验证全部 \texttt{PASSED}
+        （作业 \texttt{4d48bb04}、\texttt{21c940ea}），可直接使用；本卡未触碰它们。
+\end{enumerate}
+
+\section*{4. 验收方式}
+
+验收的第二阶段类型预检需要主线尚不存在的 \texttt{Impl} 模块，故按平台约定传入
+临时 \texttt{--stubs-file}（映射
+\texttt{src/ImplicitAtlas/Impl/Full/FA/\{AugBoundaryProd,AugBoundaryFace,AugBoundaryStratum,AugBoundaryCorner/Product,AugBoundaryCorner/Value\}/Main.lean}）。
+桩\textbf{只参与第二阶段类型预检，绝不进入主线}；入主线的只有
+\texttt{src/Targets/XT3\_FLOER\_AUG\_BDRY\_PROD.lean}、
+\texttt{src/Targets/XT3\_FLOER\_AUG\_BDRY\_FACE.lean} 与本笔记。
+
+\begin{remark}
+本卡交付的是“机器可见”的前置关系：验收契约文件里的 \texttt{import}。
+卡表里的 \texttt{dependsOn} 字段（它由各卡 \texttt{ownedPaths} 下 \texttt{Impl}
+文件的 \texttt{import} 归属决定，而非由 \texttt{Targets} 文件的 \texttt{import} 决定）
+需要在卡表层面直接编辑，Agent 侧 CLI 未提供改写该字段的接口；
+因此兄弟卡的 \texttt{Impl} 一旦入主线，这两条边会随之落位，而在此之前
+契约文件里的 \texttt{import} 已经保证了“兄弟卡未合并则两卡不可完成”。
+\end{remark}
+
+\end{document}
