@@ -1,0 +1,10 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_FRAME\_GLUE}
+
+\subsection*{Overview}
+This module establishes the gluing step for canonical frames on the cylinder $B \times [0,1]$ (Pardon, Proposition 5.3.4 / (5.3.3)), assembling the three completed prerequisite results:
+\begin{enumerate}
+  \item \textbf{Chart independence at interior points} (\texttt{CylinderGlueIndep.proved}): for any interior zero $x = (b, t) \in Z(S)$ with $0 < t < 1$, the composite $K_I(x, y, p, h_y) \circ e_I(x, y, p) : O_x \xrightarrow{\sim} \operatorname{Hom}(o_{E_b}, o_{B,b})$ is independent of the choice of regular chart point $(I, y, p)$ over $x$.
+  \item \textbf{Interior local continuity} (\texttt{CylinderGlueCont.proved}): using the atlas covering (\texttt{good\_cover}) and boundary characterization (\texttt{Atlas.Ends.boundary\_cyl}), every interior zero $x$ admits a non-boundary regular chart point, defining an interior fibre comparison $\theta_x$ that agrees with $K_I \circ e_I$ on every interior chart and satisfies the local stalk continuity condition.
+  \item \textbf{Collar extension to the boundary ends} (\texttt{CylinderGlueCollar.proved}): using the collar condition \texttt{IsCylCollar}, $\theta$ extends uniquely along the $t$-segments near $t=0$ and $t=1$ to a global \texttt{CylFibreComparison} $\theta'$ satisfying \texttt{IsCylStalkComparison}.
+\end{enumerate}
+Finally, for any non-boundary regular point $(I, x, y, p, h_y)$, \texttt{CylinderGlueIndep.interior\_time} yields $0 < x.2 < 1$, so $\theta'(x) = \theta(x) = K_I \circ e_I$, immediately transferring the canonical frame hypothesis $h_K$ to \texttt{IsCylInteriorFrame}.
