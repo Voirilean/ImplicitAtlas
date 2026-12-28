@@ -1,0 +1,10 @@
+\section{Reduction of \texttt{XT3\_FA2\_HOFER\_LOCAL\_EXIST}}
+
+We reduce the existence of a \texttt{FloerTransport} between any two modelled Floer data $m, \mathrm{base}$ in the same relative homotopy class to three independent subcards:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_EXIST\_PATH}: lifting any continuous path $\gamma : [0,1] \to \mathrm{FloerStage}$ (in the standard topology) to a \texttt{FloerTransport} via transport concatenation.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_EXIST\_WEIGHT}: lifting a \texttt{FloerTransport} at a smaller admissible weight $0 < \delta' \le \delta$ to weight $\delta$ via exponential weight ramps.
+  \item \texttt{XT3\_FA2\_HOFER\_LOCAL\_EXIST\_SMOOTH}: deforming any weighted cylinder map (when $T.E$ is nontrivial) continuously in \texttt{FloerStage.standard} to a smooth cylinder map constant outside a compact $s$-interval in the same relative homotopy class.
+\end{enumerate}
+
+When $T.E$ is a subsingleton, $T.M$ is discrete, so $m.\mathrm{stage}.\mathrm{map} = \mathrm{base}.\mathrm{stage}.\mathrm{map}$ and we interpolate $(H,J)$ via \texttt{interpPath} at a uniform admissible weight $\delta' \le \delta$, applying \texttt{Path} and \texttt{Weight}. When $T.E$ is nontrivial, we deform both endpoints to smooth maps $U_m, U_b$ via \texttt{Smooth} and \texttt{Path}, interpolate $(H,J)$ on $U_m$ via \texttt{interpPath} + \texttt{Path} + \texttt{Weight}, connect $U_m$ to $U_b$ via \texttt{smooth\_homotopy\_of\_class} + \texttt{continuous\_stage\_of\_smooth\_maps} + \texttt{Path}, and concatenate the four transports.
