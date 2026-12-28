@@ -1,0 +1,22 @@
+\section*{XT3\_FA2\_FLOER\_LIN\_CONT\_OPER\_CORE}
+Pardon arXiv:1309.2370v6, \S C.13.2, patch part. The reduction is
+\texttt{Operator/Core/Reduce.lean}, theorem \texttt{of\_parts}.
+
+\textbf{Two inputs} (statements in \texttt{Specs/Full/EL/FloerPulledFormula.lean}):
+\texttt{FloerTransportedJetFormula} (card \texttt{\_JET}): in a chart of the reference map $u_0$,
+the representative $\eta$ of the pulled-back value equals the explicit expression
+$A_{\mathbb C}^{-1}\,\mathrm{pr}_J\,\mathrm{Tensor}(c, A\chi, \partial c, A\,\partial\chi +
+(DA(\partial c_0,\partial c))\chi)$, where $c_0,c$ are the coordinates of $u_0,u$, $A$ the real
+transport and $\chi$ the coordinates of a representative of the source.
+\texttt{FloerPulledDifferenceEstimate} (card \texttt{\_EST}): on finitely many basic
+neighbourhoods of $(P_1,u_1)$ the difference of these expressions has $W^{k-1,2}(V)$ norm at most
+$\varepsilon\,\|\chi\|_{W^{k,2}(V')}$, $V\Subset V'$.
+
+\textbf{Reduction.} For a patch $V$ of the reference norm choice, $u_0,u_1$ map a slightly larger
+$V'$ into the same chart. The neighbourhood of $x_1$ consists of the finitely many tests of the
+estimate and one $W^{k,2}(V')$ test which forces $u(V')$ into the chart; it is open for the stage
+topologies, hence for \texttt{FloerOperatorTopology}. The representatives of
+$\mathrm{pull}\,D_x w$ and $\mathrm{pull}\,D_{x_1}w$ satisfy the weak equations along $u$ and $u_1$
+(\texttt{RealizesFloerDerivativeOn.weak}), so the formula applies to both; their difference is
+a.e.\ the difference of the two expressions. Finally
+$\|\chi\|_{W^{k,2}(V')}\le C\,\|\xi\|_{k,\delta}=C\,\|w\|$ by \texttt{patchBound}.
