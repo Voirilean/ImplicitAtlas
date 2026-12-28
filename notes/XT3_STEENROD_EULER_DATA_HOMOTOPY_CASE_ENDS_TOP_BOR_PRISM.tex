@@ -1,0 +1,20 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_ENDS\_TOP\_BOR\_PRISM: Relative Prism Formula at Interior Collar Points}
+
+\paragraph{Statement.}
+Let $B \subseteq M$ be a closed boundary modeled locally near $x \in V \subseteq B$ by a half-space chart $\chi : M \rightharpoonup H_m$, let $G : V \times [0,1] \to M$ be an injective collar with $G(w,0) = w$ and collar height $\sigma(G(w,t)) = \tau_1 t$ ($\tau_1 > 0$, $\sigma|_B = 0$), and let $(a,b)$ be relative cycle data of degree $m+1$ on an open neighborhood $N_1$ of $x$. Given a relative $m$-cycle $a_V$ on $(V, V \setminus \{x\})$ whose pushforward to $B$ agrees in local homology at $x$ with $a$, there exists an open neighborhood $W \ni x$ in $M$ such that for every interior parameter $\mu \in (0,1)$ with $G(x,\mu) \in W$,
+\[
+[b]_{G(x,\mu)} = (-1)^m G_*\bigl([a_V]_x \times [\gamma]_\mu\bigr)
+\]
+in $H_{m+1}(M, M \setminus \{G(x,\mu)\}; R)$, where $\gamma = \texttt{CylinderTopComparison.gamma}\ R$ is the fundamental $1$-chain of $[0,1]$.
+
+\paragraph{Proof Structure.}
+\begin{enumerate}
+\item \textbf{Prism homology (\texttt{InteriorPrism/Homology.lean}).}
+  Reusing \texttt{CylinderTopComparison.intervalMap} and \texttt{gamma} together with the constant $0$-simplex \texttt{constPt}, we define $\mathrm{prism}(a) = (-1)^p (a \times \gamma)$ via the signed shuffle chain. By the relative shuffle Leibniz rule,
+  \[
+  \partial \mathrm{prism}(a) \equiv (-1)^p \bigl((\mathrm{ins}_1)_* a - (\mathrm{ins}_0)_* a\bigr)
+  \]
+  modulo chains supported over $\mathrm{supp}(\partial a) \times [0,1]$ (\texttt{bd\_prism}). At any $\mu \in (0,1)$, $\gamma$ is a relative $1$-cycle on $([0,1], [0,1]\setminus\{\mu\})$ (\texttt{rel\_gamma}), and the local class of $\mathrm{prism}(a)$ at $(x,\mu)$ equals the point cross product $[a]_x \times [\gamma]_\mu$ (\texttt{cl\_prism}).
+\item \textbf{Comparison via local relief stalk generator (\texttt{InteriorPrism.lean}).}
+  Choose a compact subset $C \subseteq V \setminus \{x\}$ supporting $\partial a_V$, and shrink the neighborhood to $N = N_1 \cap \{\sigma < \tau_1\} \cap (G(C \times [0,1]))^c$. Setting $b_0 = (-1)^m G_*(\mathrm{prism}(a_V))$, the boundary formula shows that $(\iota_* a_V, b_0)$ forms relative cycle data on $N$. Applying the local half-space generator datum \texttt{exists\_datum} at $x$ yields scalars $r_1, r_2 \in R$ representing $(a,b)$ and $(\iota_* a_V, b_0)$ on $D.K \subseteq N$. Since $[\iota_* a_V]_x = [a]_x$ and the boundary stalk is freely generated at $x$, we deduce $r_1 = r_2$, whence $[b]_{G(x,\mu)} = [b_0]_{G(x,\mu)} = (-1)^m G_*([a_V]_x \times [\gamma]_\mu)$ for all $\mu \in (0,1)$ with $G(x,\mu) \in D.W$.
+\end{enumerate}
