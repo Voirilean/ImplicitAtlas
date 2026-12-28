@@ -1,0 +1,182 @@
+import ImplicitAtlas.Impl.Full.VA.PartialPurity.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.StratumTotal.RelAbs
+import ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.StratumTotal.Presheaf
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ExtendPush.Main
+
+/-!
+# XT3_FLOER_AUG_BDRY_PROD: pushed cochains vanish at points of the larger open stratum
+-/
+
+open CategoryTheory
+open scoped DirectSum Classical TensorProduct
+
+noncomputable section
+
+set_option maxHeartbeats 2000000
+set_option synthInstance.maxHeartbeats 1000000
+
+namespace ImplicitAtlas.Full.FA.AugBoundaryProd
+
+open ImplicitAtlas.Full ImplicitAtlas.Full.FA ImplicitAtlas.Full.FA.AugmentedFlow
+open ImplicitAtlas.Full.HA ImplicitAtlas.Full.VA ImplicitAtlas.Full.VA.StratumTotal
+open ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.StratumTotal
+open ImplicitAtlas.Full.FA.AugmentedCoherence.ExtendPush
+
+section Empty
+
+variable {X : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
+  {ι : Type} [DecidableEq ι] [Fintype ι] {d : ℤ} (B : GA.Atlas X ι d)
+  (R : Type) [CommRing R] (h : GA.UnitsAt B.lab R)
+
+theorem partialRel_empty_subsingleton (I J : Finset ι) (q : ℤ) :
+    Subsingleton (((partialRel B R I J).obj ⟨∅, isCompact_empty⟩).X q) := by
+  have hs : (VA.supp B I J ⟨∅, isCompact_empty⟩)ᶜ = Set.univ := by
+    rw [ImplicitAtlas.Full.VA.PartialPurity.supp_empty, Set.compl_empty]
+  have hz : Limits.IsZero (HA.singularPair R (VA.supp B I J ⟨∅, isCompact_empty⟩)ᶜ) := by
+    rw [hs]
+    exact isZero_singularPair_univ R _
+  have hC : ∀ n, Limits.IsZero ((twistedChains B R I J ⟨∅, isCompact_empty⟩).X n) := by
+    intro n
+    haveI : Subsingleton ((HA.singularPair R
+        (VA.supp B I J ⟨∅, isCompact_empty⟩)ᶜ).X n) :=
+      subsingleton_of_isZero'
+        ((HomologicalComplex.eval (ModuleCat.{0} R) (ComplexShape.down ℕ) n).map_isZero hz)
+    haveI : Subsingleton ((twistedChains B R I J ⟨∅, isCompact_empty⟩).X n) := by
+      haveI := tensor_subsingleton_left (R := R)
+        (M := (HA.singularPair R (VA.supp B I J ⟨∅, isCompact_empty⟩)ᶜ).X n)
+        (N := Module.Dual R (GA.ObsLine B.lab Finset.univ R))
+      refine ⟨fun a b => ?_⟩
+      exact Subtype.ext (Subsingleton.elim
+        (α := (HA.singularPair R (VA.supp B I J ⟨∅, isCompact_empty⟩)ᶜ).X n
+          ⊗[R] Module.Dual R (GA.ObsLine B.lab Finset.univ R)) a.val b.val)
+    exact ModuleCat.isZero_of_subsingleton _
+  have hK : Limits.IsZero (((partialRel B R I J).obj ⟨∅, isCompact_empty⟩).X q) := by
+    change Limits.IsZero (((twistedChains B R I J ⟨∅, isCompact_empty⟩).extend
+      (chainIndex (d + (GA.dimE B.lab Finset.univ : ℤ)))).X q)
+    rcases Classical.em (∃ n, (chainIndex (d + (GA.dimE B.lab Finset.univ : ℤ))).f n = q)
+      with ⟨n, hn⟩ | hn
+    · exact (hC n).of_iso
+        ((twistedChains B R I J ⟨∅, isCompact_empty⟩).extendXIso _ hn)
+    · exact HomologicalComplex.isZero_extend_X _ _ _ (fun n hn' => hn ⟨n, hn'⟩)
+  exact subsingleton_of_isZero' hK
+
+theorem relFlagSum_empty_eq_zero (q : ℤ)
+    (z : HA.flagSum (relDiagram B R h ⟨∅, isCompact_empty⟩) q) : z = 0 := by
+  induction z using DirectSum.induction_on with
+  | H_zero => rfl
+  | H_basic p y =>
+    have e : y = 0 := by
+      induction y using DirectSum.induction_on with
+      | H_zero => rfl
+      | H_basic σ w =>
+        haveI := partialRel_empty_subsingleton B R (σ 0) (σ (Fin.last p)) (q + (p : ℤ))
+        have w0 : w = 0 := Subsingleton.elim (α :=
+          ((partialRel B R (σ 0) (σ (Fin.last p))).obj
+            ⟨∅, isCompact_empty⟩).X (q + (p : ℤ))) _ _
+        rw [w0, map_zero]
+      | H_plus a b ha hb => rw [ha, hb, add_zero]
+    rw [e, map_zero]
+  | H_plus a b ha hb => rw [ha, hb, add_zero]
+
+theorem relFlagSum_eq_zero_of_eq_empty {K : KSet X} (hK : K.1 = ∅) (q : ℤ)
+    (z : HA.flagSum (relDiagram B R h K) q) : z = 0 := by
+  have : K = ⟨∅, isCompact_empty⟩ := Subtype.ext hK
+  subst this
+  exact relFlagSum_empty_eq_zero B R h q z
+
+end Empty
+
+section Push
+
+variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {D : FlowCategoryDiagram Z P}
+  {A : FA.CornerAtlas D} [∀ t, Finite (A.index t)] {R : Type} [CommRing R]
+  (data : AugmentationData A R) (t : FlowTriple P)
+
+/-- A cochain pushed forward from the closed stratum `a'` vanishes at the points of the open
+stratum `a > a'`. -/
+theorem res_pushOp_eq_zero {a' a : D.X.Strata t} (l : a' ≤ a) (hne : a' ≠ a)
+    (x : ↥(VA.closedStratum (A.atlas t a).baseStrata ⟨a, le_refl a⟩))
+    (hx : (A.atlas t a).baseStrata.level x.val = ⟨a, le_refl a⟩)
+    (k m m' : ℤ)
+    (hk : (A.atlas t a).baseStrata.dim ⟨a, le_refl a⟩ =
+      (A.atlas t a).baseStrata.dim ⟨a', l⟩ + k) (e : m' = m + k)
+    (v : HA.flagSum (stratumDiagram (A.atlas t a) (data.valid t a) R (data.units t a)
+      (fullSupport _) ⟨a', l⟩) m) :
+    (((virtualRel (closedA data t (le_refl a)) R (data.units t a)).res (fullSupport _)
+        (pointK x) (Set.subset_univ _)).f m').hom
+      (pushOp (A.atlas t a) (data.valid t a) R (data.units t a) (fullSupport _)
+        (s := ⟨a', l⟩) (t := ⟨a, le_refl a⟩) l k hk m m' e v) = 0 := by
+  have hsub : (pointK x).1 ⊆
+      (closedK (A.atlas t a) (pointK x.val) ⟨a, le_refl a⟩).1 := by
+    intro y hy
+    have : y = x := hy
+    subst this
+    rfl
+  have hfac : (virtualRel (closedA data t (le_refl a)) R (data.units t a)).res (fullSupport _)
+      (pointK x) (Set.subset_univ _) =
+      (virtualRel (closedA data t (le_refl a)) R (data.units t a)).res (fullSupport _)
+        (closedK (A.atlas t a) (pointK x.val) ⟨a, le_refl a⟩) (Set.subset_univ _) ≫
+      (virtualRel (closedA data t (le_refl a)) R (data.units t a)).res
+        (closedK (A.atlas t a) (pointK x.val) ⟨a, le_refl a⟩) (pointK x) hsub :=
+    ((virtualRel (closedA data t (le_refl a)) R (data.units t a)).res_comp _ _ _ _ _).symm
+  rw [hfac]
+  have hpush := pushOp_res (A.atlas t a) (data.valid t a) R (data.units t a)
+    (K := fullSupport _) (L := pointK x.val) (Set.subset_univ _)
+    (s := ⟨a', l⟩) (t := ⟨a, le_refl a⟩) l k hk m m' e v
+  have hzero : HA.flagSumMap (strataRes (A.atlas t a) (data.valid t a) R (data.units t a)
+      (K := fullSupport _) (L := pointK x.val) (Set.subset_univ _) ⟨a', l⟩) m v = 0 := by
+    refine relFlagSum_eq_zero_of_eq_empty _ R _ ?_ m _
+    refine Set.eq_empty_of_forall_not_mem fun y hy => ?_
+    have hy' : y.val = x.val := hy
+    have h1 := y.property
+    change (A.atlas t a).baseStrata.level y.val ≤ ⟨a', l⟩ at h1
+    rw [hy', hx] at h1
+    exact hne (le_antisymm l h1)
+  rw [hzero, map_zero] at hpush
+  change (((virtualRel (closedA data t (le_refl a)) R (data.units t a)).res
+      (closedK (A.atlas t a) (pointK x.val) ⟨a, le_refl a⟩) (pointK x) hsub).f m').hom
+    (HA.flagSumMap (strataRes (A.atlas t a) (data.valid t a) R (data.units t a)
+      (K := fullSupport _) (L := pointK x.val) (Set.subset_univ _) ⟨a, le_refl a⟩) m'
+      (pushOp (A.atlas t a) (data.valid t a) R (data.units t a) (fullSupport _)
+        (s := ⟨a', l⟩) (t := ⟨a, le_refl a⟩) l k hk m m' e v)) = 0
+  rw [hpush, map_zero]
+
+/-- The structure map raising the stratum from `a'` to `a`, enlarged to the atlas of `a`,
+vanishes at the points of the open stratum `a`. -/
+theorem res_extend_relMap_eq_zero {a' a u : D.X.Strata t} (h : a' ≤ u) (i : a ≤ u)
+    (l : a' ≤ a) (r : u ≤ u) (hne : a' ≠ a)
+    (x : ↥(VA.closedStratum (A.atlas t a).baseStrata ⟨a, le_refl a⟩))
+    (hx : (A.atlas t a).baseStrata.level x.val = ⟨a, le_refl a⟩)
+    (m : ℤ) (y : (relTerm data t h).X m) :
+    (((virtualRel (closedA data t (le_refl a)) R (data.units t a)).res (fullSupport _)
+        (pointK x) (Set.subset_univ _)).f (m - (a.codim : ℤ))).hom
+      (((extendMap data t (le_refl a) i).f (m - (a.codim : ℤ))).hom
+        (((relMap data t h i l r).f m).hom y)) = 0 := by
+  have hpm : pushMap data t l i = pushHom data t l i := by
+    unfold pushMap
+    rw [dif_neg hne]
+  have main : ∀ w : (relTerm data t (l.trans i)).X m,
+      (((virtualRel (closedA data t (le_refl a)) R (data.units t a)).res (fullSupport _)
+          (pointK x) (Set.subset_univ _)).f (m - (a.codim : ℤ))).hom
+        (((extendMap data t (le_refl a) i).f (m - (a.codim : ℤ))).hom
+          (((pushHom data t l i).f m).hom w)) = 0 := by
+    intro w
+    have hp : ((pushHom data t l i).f m).hom w =
+        pushOp (A.atlas t u) (data.valid t u) R (data.units t u) (fullSupport _)
+          (s := ⟨a', l.trans i⟩) (t := ⟨a, i⟩) l ((a'.codim : ℤ) - a.codim)
+          (codim_dim t l i) (m - (a'.codim : ℤ)) (m - (a.codim : ℤ)) (by omega) w := rfl
+    rw [hp]
+    have key := push_extend data t l (le_refl a) i (m - (a'.codim : ℤ)) (m - (a.codim : ℤ))
+      (by omega) w
+    refine (congrArg (fun z => (((virtualRel (closedA data t (le_refl a)) R
+      (data.units t a)).res (fullSupport _) (pointK x) (Set.subset_univ _)).f
+      (m - (a.codim : ℤ))).hom z) key.symm).trans ?_
+    exact res_pushOp_eq_zero data t l hne x hx _ _ _ _ _ _
+  unfold relMap
+  rw [hpm]
+  exact main _
+
+end Push
+
+end ImplicitAtlas.Full.FA.AugBoundaryProd
+end
