@@ -1,0 +1,38 @@
+\section{Coherence and Invertibility of Floer--Hofer Local Orientation Transport}
+
+We establish composition coherence (\texttt{FloerOrientationCoherent}) and invertibility of local orientation transports (\texttt{FloerTransport}) for modelled Floer linearizations, proving \texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_COH}.
+
+\subsection{Path Conjugation and Determinant Transport (\texttt{PathConjugation.lean})}
+
+Given continuous linear equivalences $e_W : W_1 \simeq_L W_2$ and $e_Y : Y_1 \simeq_L Y_2$ between real Banach spaces, conjugation $A \mapsto e_Y \circ A \circ e_W^{-1}$ defines a continuous map $\mathrm{conjLocus}(e_W, e_Y) : \mathrm{Locus}(W_1, Y_1) \to \mathrm{Locus}(W_2, Y_2)$ preserving the Fredholm locus, and hence maps any continuous path $\gamma$ in $\mathrm{Locus}(W_1, Y_1)$ to a conjugated path $\mathrm{conjPath}(e_W, e_Y, \gamma)$ in $\mathrm{Locus}(W_2, Y_2)$.
+
+Using the uniqueness of determinant-line path lifting (\texttt{carries\_unique}) and the compatibility of \texttt{Conjugation.orientation} with continuous families, we prove:
+\begin{enumerate}
+  \item \textbf{Conjugation naturality (\texttt{pathTransport\_conjPath}):} For any path $\gamma$ from $A_0$ to $A_1$, the path transport along $\mathrm{conjPath}(e_W, e_Y, \gamma)$ equals the conjugate of the path transport along $\gamma$ by the endpoint conjugation isomorphisms.
+  \item \textbf{Endpoint cast (\texttt{pathTransport\_cast}):} Casting the endpoints of $\gamma$ along equalities $h_0, h_1$ conjugates the induced path transport by $\mathrm{orientCast}(h_0)$ and $\mathrm{orientCast}(h_1)$.
+  \item \textbf{Concatenation and reversal (\texttt{pathTransport\_trans}, \texttt{pathTransport\_symm}):} Path transport is functorial under \texttt{Path.trans} and sends \texttt{Path.symm} to the inverse linear equivalence.
+\end{enumerate}
+
+\subsection{Closure of Geometric Floer Families (\texttt{FamilyOps.lean})}
+
+A \texttt{FloerDataFamily} witnesses that a path of Fredholm operators in a fixed Banach pair $(W, Y)$ arises from a continuous family of modelled Floer data interpolating between two endpoints $m, m'$. We construct two closure operations:
+\begin{enumerate}
+  \item \textbf{Time reversal (\texttt{FloerDataFamily.rev}):} Reparametrizing $s \mapsto 1 - s$ reverses a \texttt{FloerDataFamily} from $m$ to $m'$ into one from $m'$ to $m$, matching $(\gamma^{\mathrm{symm}}(s))_1 = (\gamma(1 - s))_1$.
+  \item \textbf{Conjugated concatenation (\texttt{FloerDataFamily.concat}):} Given families $F_1$ (from $m$ to $m'$ in $(W_1, Y_1)$) and $F_2$ (from $m'$ to $m''$ in $(W_2, Y_2)$), let $e_W = \mathrm{entry}_2^{-1} \circ \mathrm{entry}_1' : W_2 \simeq_L W_1$ and $e_Y = \mathrm{exit}_2^{-1} \circ \mathrm{exit}_1' : Y_2 \simeq_L Y_1$. On $s \in [0, 1/2]$ we rescale $F_1$ via $\mathrm{clampLeft}(s) = \min(2s, 1)$, and on $s \in [1/2, 1]$ we rescale $F_2$ via $\mathrm{clampRight}(s) = \max(2s - 1, 0)$ while post-composing its source/target representations with $e_W, e_Y$. At $s = 1/2$, both branches agree with the endpoint $m'$ in $(W_1, Y_1)$, yielding a continuous piecewise-linear \texttt{FloerDataFamily} from $m$ to $m''$.
+\end{enumerate}
+
+\subsection{Transport Operations and Orientation Coherence (\texttt{Basic.lean})}
+
+Combining Sections~1 and~2, we define \texttt{transportRev} and \texttt{transportConcat} on \texttt{FloerTransport}:
+\begin{itemize}
+  \item \textbf{Invertibility (\texttt{rev\_orientation}):} Reversing the path and swapping endpoint conjugations yields
+  \[
+    (\mathrm{transportRev}(t)).\mathrm{orientation}(h) = (t.\mathrm{orientation}(h))^{-1},
+  \]
+  proved directly via \texttt{pathTransport\_symm}.
+  \item \textbf{Composition coherence (\texttt{concat\_orientation}):} For $t_1 : \mathrm{FloerTransport}\, m\, m'$ and $t_2 : \mathrm{FloerTransport}\, m'\, m''$, we compose $t_1.\mathrm{path}$ with the endpoint-cast conjugated path $\mathrm{conjPath}(e_W, e_Y, t_2.\mathrm{path})$. Expanding \texttt{pathTransport} via \texttt{pathTransport\_trans}, \texttt{pathTransport\_cast}, and \texttt{pathTransport\_conjPath}, and matching the intermediate and terminal conjugations via \texttt{conjugation\_orientation\_trans} and \texttt{conj\_orient\_eq\_of\_equiv\_eq}, all interior conjugation and cast isomorphisms cancel pointwise, giving
+  \[
+    (\mathrm{transportConcat}(t_1, t_2)).\mathrm{orientation}(h) = (t_1.\mathrm{orientation}(h)) \mathbin{\mathrm{trans}} (t_2.\mathrm{orientation}(h)).
+  \]
+\end{itemize}
+Packaging \texttt{concat\_orientation} and \texttt{rev\_orientation} yields \texttt{proved} with the exact target type of \texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_COH}.

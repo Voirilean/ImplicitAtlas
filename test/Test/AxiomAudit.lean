@@ -1154,6 +1154,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_THICK_PAIR"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_THICK_SPATIAL"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_ALG"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_LOCAL_COH"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_LOCAL_EXIST_PATH"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_LOCAL_EXIST_PATH_CHAIN"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_HOFER_LOCAL_EXIST_PATH_NEAR"] },
