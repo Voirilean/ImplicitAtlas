@@ -1,0 +1,20 @@
+\section{XT3\_FA2\_HOFER\_LOCAL\_EXIST\_WEIGHT}
+
+For $0 < \delta' \le \delta$ and modelled Floer data $m, \mathrm{base}$ at weight $\delta$ matching
+$m', \mathrm{base}'$ at weight $\delta'$ in both $(H, J)$-path and cylinder map, any
+\texttt{FloerTransport} from $m'$ to $\mathrm{base}'$ lifts to a \texttt{FloerTransport}
+from $m$ to $\mathrm{base}$:
+\begin{itemize}
+  \item When $\delta' = \delta$, model comparison (\texttt{FloerDerivative.comparison})
+    re-conjugates the two endpoints without changing the operator path or underlying
+    \texttt{FloerDataFamily}.
+  \item When $\delta' < \delta$, we construct a three-piece \texttt{FloerDataFamily} on
+    $[0, 1]$ with fixed model spaces $(W, Y)$ from the given transport: on $[0, 1/3]$ the
+    weight descends affinely from $\delta$ to $\delta'$ at $(m.\mathrm{path}, m.\mathrm{map})$
+    via multiplication by $\mathrm{expWeight}$; on $[1/3, 2/3]$ we traverse the given
+    low-weight transport; on $[2/3, 1]$ the weight ascends affinely from $\delta'$ back to
+    $\delta$ at $(\mathrm{base}.\mathrm{path}, \mathrm{base}.\mathrm{map})$. The exact
+    affine conjugation identity yields continuity of the Fredholm operator path, and
+    multiplication by $\mathrm{expWeight}$ preserves fibre continuity and representative
+    compatibility across all three segments.
+\end{itemize}
