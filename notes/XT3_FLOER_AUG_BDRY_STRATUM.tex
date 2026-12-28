@@ -1,0 +1,50 @@
+\section*{XT3\_FLOER\_AUG\_BDRY\_STRATUM：增广边界链的一阶类}
+
+目标是 \texttt{AugBoundaryClass.StratumClassStatement}，已证为
+\texttt{ImplicitAtlas.Full.FA.AugBoundaryStratum.proved}（\texttt{AugBoundaryStratum/Main.lean}），无附加假设。
+两条结论：
+\begin{enumerate}
+\item 增广边界上链的每个一次闭链，模恰当链后来自顶层以下；
+\item 顶层以下的一次闭链若在每个余维 1 闭层上残量为零，则恰当。
+\end{enumerate}
+
+\subsection*{第一条：顶层以下}
+记 $T$ 为顶层，$G(a)=A_{a,T}$（$a$ 为真层），$B_{T,T}$ 为顶点处的边界上链。
+\begin{enumerate}
+\item 顶点包含 \texttt{bdTop}: $B_{T,T}\to\mathrm{augBd}$ 是拟同构（已合并的
+\texttt{AugmentedCoherence.quasiIso}），故 $\mu$ 上同调于顶点闭链 $m$。
+\item 对顶层的角图册用 Prop.~6.2.3：最低层投影
+\texttt{gHom}$\colon C_{\mathrm{strat}}\to C_{\mathrm{vir}}(\text{abs})$ 在顶层是拟同构
+（\texttt{TopStratum.gHom\_bijective}，逐茎比较）。
+\item 胞腔复形 $\bigoplus_a G(a)^{\,n+\mathrm{rank}\,a}$ 经
+$\varphi(x)=\sum_a(-1)^{n\,\mathrm{rank}\,a}\,x_a\otimes e_a$ 嵌入分层复形的非顶部分。取向线的标架
+$e_a$ 使 $\delta e_a=(-1)^{\mathrm{rank}\,a}\,\mathrm{sgn}(a,c)\,e_c$
+（\texttt{Frames.frame\_cob}）。从而
+$d\varphi x=\varphi\,dx+e_T\otimes tx$（\texttt{Diff.d\_phi}）。
+\item 锥分裂（\texttt{Cone.LongExact.split}）给出 $\pi$，且
+$\pi\,g\,\varphi=(-1)^{n-1}\,\mathrm{augTop}\circ\Psi$（\texttt{Augment.haug\_lof}），其中 $\Psi$ 是
+胞腔模型到同伦余极限的拟同构。
+\item 抽象追图（\texttt{Chase.aug\_surj}）给出胞腔闭链 $x$ 使
+$\mathrm{augTop}(\Psi x)=m+dw$。只用到 $g$ 在上同调上是双射。
+\item 锥关系（\texttt{Residue.topCone\_proved}）：$\Psi x$ 在顶点的像与其顶层以下的像上同调。于是
+$\mu=\mathrm{incl}(\mathrm{ext}\,\Psi x)+dw'$。
+\end{enumerate}
+
+\subsection*{模块划分}
+第一条的实现依次为 \texttt{Phi}、\texttt{Diff}（胞腔嵌入）、\texttt{AugSplit}（锥分裂）、
+\texttt{AugGeneric}、\texttt{AugTop}（顶点增广）、\texttt{AugPush}（推前的边界分量）、
+\texttt{Augment}（比较映射）、\texttt{AugChase}（追图数据与 \texttt{exists\_augTop}）、
+\texttt{Main}（装配）。\texttt{AugGeneric} 的引理对任意同伦图陈述，避免在具体的边界图上展开定义。
+
+\subsection*{第二条：残量决定类}
+\begin{itemize}
+\item 闭层上负次虚拟上同调为零（\texttt{Vanishing}），零次类由内点的值检测（\texttt{PointDetect}）。
+\item 真层偏序是特征集的布尔格（\texttt{Features}, \texttt{Boolean}）。
+\item 余维 1 闭层上残量为零蕴含在其内点处的值恰当（\texttt{Detect.residuePoint}）。
+\item 归纳得到逐点恰当，从而整体恰当（\texttt{Global.exists\_flagD\_of\_residueZero}）。
+\end{itemize}
+
+\subsection*{未做}
+\texttt{Export.lean} 中的单射性陈述（E2）与单旗形式（E3'）只是陈述（\texttt{def ... : Prop}），本卡未证，
+也不被目标使用。已证的可单独引用结论：E1（\texttt{inclSurjective}（\texttt{Main.lean}））与 E3
+（\texttt{Detect.residuePoint}）。
