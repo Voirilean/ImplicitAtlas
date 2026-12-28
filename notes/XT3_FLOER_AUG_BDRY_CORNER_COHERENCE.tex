@@ -1,0 +1,14 @@
+\section*{XT3\_FLOER\_AUG\_BDRY\_CORNER\_COHERENCE}
+Pardon arXiv:1309.2370v6, \S7.2, Def.~7.2.6 and (7.2.2)--(7.2.9): iterated boundary orientations
+at corners commute with the product and face maps. Statements:
+\texttt{Specs/Full/FA/AugCornerCoherence.lean}.
+
+\textbf{Reduction} (\texttt{Coherence/Main.lean}) to three inputs.
+(1) The face statement, by induction along the chain from \texttt{face\_law} and
+\texttt{Pinned.face\_value} with \texttt{Pinned.boundary\_value} on both sides.
+(2) Chart independence of the germ product relation
+(\texttt{Specs/Full/FA/AugCornerChart.lean}): since \texttt{Pinned.boundary\_value} only concerns
+index sets coming from the upper stratum, the relation on the remaining charts follows from the
+normal comparison of Def.~4.1.3.
+(3) The product statement, assuming (2), by induction from \texttt{prod\_law} and
+\texttt{Pinned.prod\_value}.

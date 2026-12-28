@@ -1186,6 +1186,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_ACT_REL"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_ACT_SSTAR"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_ALG"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_CORNER_COHERENCE"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_CORNER_COHERENCE_CHART"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_CORNER_COHERENCE_FACE"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_CORNER_COHERENCE_PROD"] },
