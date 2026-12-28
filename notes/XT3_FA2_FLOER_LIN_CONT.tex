@@ -1,0 +1,10 @@
+\section{Continuity of the Floer Linearization under Local Trivializations}
+
+We decompose \texttt{FloerLinearizationContinuity} (Pardon, arXiv:1309.2370v6, \S C.13.2) into three independent sub-cards over a shared geometric local trivialization \texttt{FloerGeometricTrivialization}:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_FLOER\_LIN\_CONT\_TRIV}: existence of an open neighbourhood $U \ni x_0$ in the final topology \texttt{FloerOperatorTopology} and a geometric local trivialization $g$ built from a smooth real transport \texttt{FloerRealTransport} near the diagonal of $M \times M$ (with $J$-linearized target transport) and shared \texttt{FloerNormChoice} data (\texttt{SameNormChoiceData}) across $U$.
+  \item \texttt{XT3\_FA2\_FLOER\_LIN\_CONT\_NORMS}: continuity of the pulled-back source and target norms (\texttt{NormsContinuous}) for any geometric local trivialization $g$.
+  \item \texttt{XT3\_FA2\_FLOER\_LIN\_CONT\_OPER}: operator-norm continuity of the pulled-back family of linearized Floer operators $x \mapsto g.\mathrm{pull}\, D\, x$ for any geometric local trivialization $g$.
+\end{enumerate}
+
+In the parent reduction (\texttt{Continuity/Basic.lean}), for each $x \in U$ the existence and Fredholmness of $D(x)$ on the given models follow directly from \texttt{FloerDerivative.onModels}, and the Fredholm property of the pulled-back operator $g.\mathrm{pull}\, D\, x = \Psi_x^{-1} \circ D(x) \circ \Phi_x$ is preserved under conjugation by continuous linear equivalences.
