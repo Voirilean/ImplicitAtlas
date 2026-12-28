@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Triviality of End-Fixed Unitary Gauge Transformations on Floer Orientation Lines\\
+(\texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_GAUGE})}
+\author{Voirilean Formalization Note}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement and Literature Alignment}
+This note documents the complete Lean~4 formalization of the card
+\texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_GAUGE}, proving the proposition
+\texttt{FloerUnitaryGaugeTrivial} from
+\texttt{ImplicitAtlas.Full.EL.FloerPathIndependenceSplit}:
+\begin{quote}
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.GaugeSign.proved}
+\end{quote}
+which verifies the target theorem \texttt{verify\_XT3\_FA2\_HOFER\_LOCAL\_FH93\_GAUGE}.
+
+In the symplectic geometry literature, this corresponds to the sign triviality of
+asymptotically trivial unitary gauge transformations on Floer determinant lines,
+established in Floer--Hofer~\cite[Theorem~2]{FH93} and cited in
+Pardon~\cite[\S C.13.2]{Pardon16}: if $D : W \to Y$ is a smooth end-constant
+modelled Floer operator on the cylinder $\mathbb{R} \times S^1$ with target
+Hermitian vector space $T.E$, and $G = (g, e, f)$ is a smooth end-fixed unitary
+gauge transformation (so $g(z) \in U(T.E)$ equals $\mathrm{Id}_{T.E}$ for
+$|s| \ge T_{\mathrm{cut}}$ and acts on sections by $(e, f)$), then the
+straight-line compact perturbation comparison
+\[
+  \mathrm{compactComparison}(D, f \circ D \circ e^{-1}) :
+  \mathrm{Or}(D) \xrightarrow{\;\sim\;} \mathrm{Or}(f \circ D \circ e^{-1})
+\]
+agrees with the canonical conjugation isomorphism
+$c_1(D, e, f) : \mathrm{Or}(D) \xrightarrow{\;\sim\;} \mathrm{Or}(f \circ D \circ e^{-1})$.
+
+\section{Proof Architecture: $\mathrm{SO}(2)$ Direct-Sum Rotation and a $\mathbb{C}$-Linear Partner}
+Instead of appealing to homotopy groups $\pi_1(U(n)), \pi_2(U(n))$ or gluing
+estimates, the formalization implements a direct Banach-space and PDE proof in
+ten modular Lean files under
+\texttt{...HoferLocal/PathIndependence/GaugeSign/}:
+
+\subsection{Pure Banach-Space Fredholm Determinant Theory}
+\begin{enumerate}
+  \item \textbf{Complex-linear finite-dimensional orientation and stabilization} (\texttt{ComplexLinear.lean}):
+  Given continuous complex structures $(c_W, c_Y)$ on Banach spaces $(W, Y)$,
+  establishes that complex-linear automorphisms have strictly positive real
+  determinant (\texttt{det\_restrictScalars\_complex\_pos}), constructs the
+  canonical complex frame \texttt{ComplexStruct.canonicalFrame} on finite-dimensional
+  complex spaces together with its compatibility under pushforward and short exact
+  sequences (\texttt{ComplexStruct.canonicalFrame\_push\_det\_pos},
+  \texttt{ComplexStruct.append\_canonicalFrame\_det\_pos}), and constructs
+  $\mathbb{C}$-linear stabilizations and right inverses for $\mathbb{C}$-linear
+  Fredholm operators (\texttt{exists\_complex\_stabilization},
+  \texttt{exists\_complex\_right\_inverse}).
+
+  \item \textbf{Conjugation-equivariant transport} (\texttt{ConjTransport.lean}):
+  Proves \texttt{pathTransport\_conj\_continuous}: for any continuous path of
+  Fredholm conjugations $(E_t, F_t)_{t \in [0,1]}$ acting on a fixed Fredholm
+  operator $L$, path transport along $t \mapsto F_t \circ L \circ E_t^{-1}$ agrees
+  with the pointwise conjugation orientation isomorphisms.
+
+  \item \textbf{Direct-sum orientation calculus} (\texttt{DirectSumOrient.lean}):
+  Constructs the canonical isomorphism
+  \[
+    \mathrm{addComplexOrient}(c_W, c_Y, D, B) : \mathrm{Or}(D) \xrightarrow{\;\sim\;} \mathrm{Or}(D \oplus B)
+  \]
+  for any real Fredholm $D$ and $\mathbb{C}$-linear Fredholm $B$ (oriented via
+  \texttt{ComplexStruct.canonicalFrame} on $\ker B$ and $\mathrm{coker}\, B$),
+  and proves its compatibility with:
+  \begin{itemize}
+    \item block-diagonal paths along the real factor and along $\mathbb{C}$-linear
+    paths in the complex factor
+    (\texttt{pathTransport\_prodOp\_left},
+     \texttt{pathTransport\_prodOp\_right\_complex}),
+    \item block-diagonal conjugations $(e \oplus \mathrm{id}, f \oplus \mathrm{id})$
+    and $(\mathrm{id} \oplus e, \mathrm{id} \oplus f)$
+    (\texttt{addComplexOrient\_conj\_left},
+     \texttt{addComplexOrient\_conj\_right\_complex}).
+  \end{itemize}
+
+  \item \textbf{The $\mathrm{SO}(2)$ rotation theorem} (\texttt{RotationSign.lean}):
+  Proves \texttt{gauge\_sign\_of\_complex\_partner}. Suppose $D : W \to Y$ and
+  $\mathbb{C}$-linear $(e, f)$ admit a $\mathbb{C}$-linear Fredholm partner
+  $B : W \to Y$ such that
+  \[
+    (f B e^{-1} - B), \quad (f - \mathrm{id}) \circ (B - D), \quad (B - D) \circ (e^{-1} - \mathrm{id})
+  \]
+  are all compact (in addition to $f D e^{-1} - D$ compact).
+  On $W \oplus W \to Y \oplus Y$, consider the $\mathrm{SO}(2)$ rotation path
+  $R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$
+  for $\theta \in [0, \pi/2]$ and the conjugated family
+  $E_t = R(\tfrac{\pi}{2} t) (e \oplus \mathrm{id}) R(-\tfrac{\pi}{2} t)$,
+  $F_t = R(\tfrac{\pi}{2} t) (f \oplus \mathrm{id}) R(-\tfrac{\pi}{2} t)$.
+  Using the three compactness hypotheses, the entire homotopy from the straight
+  path $D \oplus B \to (f D e^{-1}) \oplus B$ concatenated with
+  $t \mapsto F_t (D \oplus B) E_t^{-1}$ to the straight path
+  $D \oplus B \to D \oplus (f B e^{-1})$ stays inside compact perturbations of
+  $D \oplus B$. By \texttt{TransportLaws}, path transport around this triangle
+  commutes, identifying the gauge sign of $D$ on the left with the gauge sign
+  of the $\mathbb{C}$-linear operator $B$ on the right, which is $+1$ by
+  \texttt{pathTransport\_prodOp\_right\_complex} and
+  \texttt{addComplexOrient\_conj\_right\_complex}.
+\end{enumerate}
+
+\subsection{Construction of the $\mathbb{C}$-Linear Floer Partner and Compactness}
+\begin{enumerate}
+  \item \textbf{Constant $\mathbb{C}$-linear asymptotic orbit} (\texttt{ConstOrbit.lean}):
+  For any dimension $d \ge 1$, constructs \texttt{exists\_constMainOrbitData}, a
+  constant $\mathbb{C}$-linear asymptotic operator $A_0 = -J_0 \partial_t - S_0$
+  with spectral gap $\ge \pi$ and matching constant end-limit datum
+  \texttt{constEndLimit}.
+
+  \item \textbf{Identical Sobolev model with $\mathbb{C}$-linear core} (\texttt{PartnerModel.lean}):
+  Starting from the smooth end-constant realization datum of $m$, defines a
+  constant $\mathbb{C}$-linear cylindrical datum \texttt{constCylD} by replacing
+  only the operator coefficients and asymptotic end data while preserving the
+  underlying weighted Sobolev spaces, norms, and collars definitionally.
+  The standard complex matrix $J_m$ is shown to induce exact linear isometries
+  \texttt{mulJmSrc}, \texttt{mulJmTgt} commuting with the weak equation of \texttt{constCylD}.
+
+  \item \textbf{Partner package and $\mathbb{C}$-linearity} (\texttt{ComplexPartner.lean}):
+  Proves \texttt{exists\_partnerPackage}: when $T.E$ is nontrivial, transfers the
+  Fredholm operator and complex structure from \texttt{constCylD} across the
+  realization equivalences to obtain $B : m.W \to m.Y$ and $(c_W, c_Y)$ satisfying
+  $B$ Fredholm, $B \circ c_W = c_Y \circ B$, and $e, f$ intertwining $(c_W, c_Y)$
+  (because $G.g(z)$ is unitary and hence commutes with $T.J$).
+
+  \item \textbf{Core-multiplier compactness} (\texttt{SpatialCompact.lean}):
+  Proves \texttt{isCompactOperator\_mulZ}: any bounded operator on a cylindrical
+  Fredholm realization whose weak-equation image is given by multiplication by a
+  smooth matrix field supported inside a compact core annulus is compact
+  (via Rellich--Kondrachov compactness on the core charts). Also proves the
+  integration-by-parts identity \texttt{weakEquation\_conj\_mul} for smooth matrix
+  conjugation commuting with the principal symbol.
+
+  \item \textbf{Verification of the three compact differences} (\texttt{CompactDiff.lean}):
+  Expresses the gauge action in charts via the smooth invertible unitary matrix
+  field \texttt{uChart} (equal to $I$ near both ends beyond $T_{\mathrm{cut}} + 1$).
+  Because \texttt{uChart} commutes with $J_m$ and the constant $\mathbb{C}$-linear
+  zeroth-order term of $B$, all three differences
+  \texttt{compact\_conj\_B\_sub\_B},
+  \texttt{compact\_f\_sub\_id\_comp\_B\_sub\_op}, and
+  \texttt{compact\_B\_sub\_op\_comp\_e\_inv\_sub\_id}
+  reduce to compactly supported core-multiplier operators and are compact by
+  \texttt{isCompactOperator\_mulZ}.
+
+  \item \textbf{Final assembly} (\texttt{Basic.lean}):
+  Splits on \texttt{Nontrivial T.E}: in the \texttt{Subsingleton T.E} case,
+  $G.e = \mathrm{id}$ and $G.f = \mathrm{id}$ so the statement holds trivially
+  (\texttt{subsingleton\_case}); in the \texttt{Nontrivial T.E} case, combines
+  \texttt{exists\_partnerPackage}, \texttt{CompactDiff}, and
+  \texttt{gauge\_sign\_of\_complex\_partner} to yield \texttt{proved}.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{FH93}
+A.~Floer and H.~Hofer,
+\emph{Coherent orientations for periodic orbit problems in symplectic geometry},
+Math.\ Z.\ \textbf{212} (1993), 13--38.
+
+\bibitem{Pardon16}
+J.~Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+Geom.\ Topol.\ \textbf{20} (2016), 779--1034, arXiv:1309.2370v6.
+\end{thebibliography}
+
+\end{document}
