@@ -1346,6 +1346,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_ATLAS_IFT"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_ATLAS_LPROJ"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_ATLAS_OPEN"] },
+    { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_CASE_ENDS_TOP_BOR"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_CASE_ENDS_TOP_BOR_LOC"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_CASE_ENDS_TOP_BOR_PRISM"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_CASE_ENDS_TOP_SIGN"] },
