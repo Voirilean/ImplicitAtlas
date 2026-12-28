@@ -1223,6 +1223,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_SYSTEM_LIFT"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_TWISTED"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_UNIT"] },
+    { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_ASSEMBLY"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_ASSEMBLY_CONTRACT"] },

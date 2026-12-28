@@ -670,6 +670,7 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Step.Maximizer
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Step.MinRadius
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Step.PatchLoc
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Step.PotentialDrop
+import ImplicitAtlas.Impl.Full.GW.GromovCompactness.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovEnergy.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Chains

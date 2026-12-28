@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{Gromov compactness (XT3\_GROMOV\_WITTEN\_COMPACT)}
+Pardon quotes compactness of $\overline{\mathcal M}_{g,n}(X,\beta)$ (\S 9.1); the
+proof is McDuff--Salamon, \emph{J-holomorphic curves and symplectic topology},
+2nd ed., Chapters 4--5. The target is equipped with $g_J(v,v)=\omega(v,Jv)$.
+
+\subsection*{Topological reduction (proved here)}
+The neighbourhoods $B(a,\rho,\varepsilon)$ consist of stable maps admitting extra
+marks whose graph in $X\times\overline{\mathcal C}_{g,n+\ell}$ is Hausdorff
+$\varepsilon$-close to the graph of the rigidified centre.
+\begin{enumerate}
+\item For fixed $\ell$ the graphs with $\ell$ extra marks are nonempty compact
+subsets of a compact metric space (the Deligne--Mumford compactness is part of
+\texttt{DMCompatible}); they form a separable set, so countably many centres
+$c_{\ell,j}$ are dense among them.
+\item Put $W_{\ell,j,m}$ for the set of classes with a representative whose graph
+is $1/(m+1)$-close to that of $c_{\ell,j}$. If $x\in U$ with $U$ open, choose
+$B(a,\rho,\varepsilon)\subseteq U$, $1/(m+1)<\varepsilon/2$ and $c_{\ell,j}$
+within $1/(m+1)$ of the centre. The triangle inequality gives
+$x\in W_{\ell,j,m}\subseteq B(a,\rho,\varepsilon)$. Hence every open cover has a
+countable subcover $U_0,U_1,\dots$
+\item If no finite subfamily covers, pick $x_k\notin U_0\cup\dots\cup U_k$. A
+cluster point $x_\infty$ of $(x_k)$ lies in some $U_J$; by independence of the
+choice of representative and rigidification, $x_k\in U_J$ for infinitely many
+$k$, a contradiction.
+\end{enumerate}
+
+\subsection*{Analytic input (child cards)}
+\begin{enumerate}
+\item \texttt{\_ENERGY}: the energy of a stable map of class $\beta$ is bounded
+(energy identity, Lemma 2.2.1) and nonconstant components have energy at least
+$\hbar>0$ (Proposition 4.1.4).
+\item \texttt{\_LOCAL}: mean value inequality (Lemma 4.3.1), removal of
+singularities (Theorem 4.1.2), long cylinders (Lemma 4.7.3) and compactness under
+derivative bounds (Theorem 4.1.1).
+\item \texttt{\_BUBBLE}: from these two, every sequence of stable maps has a
+cluster point in the Gromov neighbourhoods (Theorem 5.3.1, with domain
+degenerations controlled by the Deligne--Mumford charts).
+\end{enumerate}
+The three statements and the reduction give the theorem.
+\end{document}
