@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{XT3\_FA2\_HOFER\_LOCAL\_EXIST\_SMOOTH: Continuous Deformation of Weighted Cylinder Maps to Smooth End-Constant Maps}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Statement}
+Given a Floer target $T$, asymptotic ends $p, q$, regularity $k \ge 4$, exponential weight $\delta \ge 0$, radius parameter $R$, and a stage $s \in \mathrm{FloerStage}(T, p, q, k, \delta, R)$, we construct a weighted cylinder map $U$ and a continuous path $\gamma : [0,1] \to \mathrm{FloerStage}(T, p, q, k, \delta, R)$ (in the standard topology $\mathrm{FloerStage.standard}$) such that:
+\begin{enumerate}
+  \item $\gamma(0)$ has the same path and map as $s$, and $\gamma(1)$ has the same path as $s$ and map $U$;
+  \item $U$ preserves the relative homotopy class $\mathrm{floerRelativeClass}(U) = \mathrm{floerRelativeClass}(s.\mathrm{map})$;
+  \item $U.\mathrm{outward}\,\mathrm{true} : \mathbb{R}^2 \to T.M$ is globally $C^\infty$;
+  \item there exists $S \in \mathbb{R}$ such that for all $y \in \mathbb{R}^2$ with $|y_1| \ge S$, $U.\mathrm{outward}\,\mathrm{true}(y)$ equals $p.\mathrm{loop}(y_0)$ when $y_1 \ge 0$ and $q.\mathrm{loop}(y_0)$ when $y_1 < 0$.
+\end{enumerate}
+
+\section{Proof Architecture}
+The deformation is built in two continuous stages concatenated via \texttt{Path.trans}, with supporting analytical infrastructure organized into four modules under \texttt{HoferLocal/Existence/Smooth/}:
+
+\subsection{Shared Gluing and Sobolev Helpers (\texttt{Gluing.lean})}
+\begin{itemize}
+  \item \emph{Relative homotopy class invariance}: \texttt{floerRelativeClass\_eq\_of\_retraction} proves that two cylinder maps whose embedded images in $\mathbb{R}^N$ stay within a tubular neighborhood of $e(T.M)$ admit a straight-line homotopy retracted to $T.M$, preserving \texttt{floerRelativeClass}.
+  \item \emph{Sobolev composition continuity}: \texttt{comp\_enorm\_tendsto} establishes local $W^{k,2}$ continuity of post-composition by smooth maps $\Phi$, while \texttt{floerTailBound\_mul\_smooth\_s} and \texttt{isChartSobolev\_of\_tail} provide weighted tail bounds under smooth $s$-dependent cutoffs.
+\end{itemize}
+
+\subsection{Stage 1: Asymptotic Tail Cutoff (\texttt{Cutoff.lean})}
+Starting from $s$, we choose a sufficiently large radius $S_1 \ge 2$ where $s.\mathrm{map}$ lies inside the tubular neighborhoods $A(b)$ of the asymptotic orbits and has arbitrarily small weighted tail norm. Using a smooth monotone cutoff function $\chi(s)$ transitioning from $1$ to $0$ on $[S_1 - 1, S_1]$, we linearly damp the tubular log-coordinates $\mathrm{logAt}\,b\,(A\,b)$ along $\tau \in [0,1]$ via $(1 - \tau + \tau \chi(s))$. Applying $(A\,b).\mathrm{exp}$ produces a continuous path $\gamma_1$ in $\mathrm{FloerStage.standard}$ from $s$ to an intermediate stage $s_1$ whose map agrees identically with $p.\mathrm{loop}$ for $y_1 \ge S_1$ and with $q.\mathrm{loop}$ for $y_1 \le -S_1$, preserving \texttt{floerRelativeClass}.
+
+\subsection{Stage 2: Tubular Mollification (\texttt{MollifyPath.lean})}
+Embed $T.M \hookrightarrow \mathbb{R}^N$ smoothly via $e$ with tubular retraction $r$ on $\mathrm{thickening}(\varepsilon_r, \mathrm{range}\,e)$. For $F(y) = e(s_1.\mathrm{map}.\mathrm{outward}\,\mathrm{true}(y))$, we convolve $F$ with a compactly supported radial mollifier of scale $\eta = \tau \eta_0$ ($\tau \in [0,1]$) and blend with $F$ via a smooth core bump function supported on $|y_1| \le S_1 + 2$ that equals $1$ on $|y_1| \le S_1 + 1$:
+\[
+  G(\eta, y) = \beta_{S_1}(y_1)\,(F * \rho_\eta)(y) + (1 - \beta_{S_1}(y_1))\,F(y).
+\]
+For $\eta_0 > 0$ sufficiently small, uniform continuity on the compact core ensures $G(\eta, y)$ stays inside the tubular neighborhood of $e(T.M)$ for all $\eta \in [0, \eta_0]$ and all $y \in \mathbb{R}^2$. Retracting via $r \circ G(\tau \eta_0, \cdot)$ yields a continuous family $u_2(\tau)$ of weighted cylinder maps satisfying:
+\begin{itemize}
+  \item $u_2(0) = s_1.\mathrm{map}$, and $u_2(\tau)$ coincides with the end loops for $|y_1| \ge S_1 + 2$ (hence its tail log-coordinates vanish identically there);
+  \item $u_2(1)$ is globally $C^\infty$ because $\beta_{S_1} \equiv 1$ on $|y_1| < S_1 + 1$ (where $F * \rho_{\eta_0}$ is $C^\infty$) and $F$ is already $C^\infty$ on $|y_1| > S_1$ (where it equals the smooth asymptotic loops);
+  \item $W^{k,2}$ continuity at $\tau_0 = 0$ follows from $W^{k,2}$ mollifier convergence (\texttt{planeConv\_enorm\_sub\_tendsto}), and at $\tau_0 > 0$ from uniform continuity of the differentiated convolution kernel (\texttt{planeConv\_enorm\_tendsto\_pos}), combined with \texttt{comp\_enorm\_tendsto}.
+\end{itemize}
+
+\subsection{Assembly (\texttt{Basic.lean})}
+Concatenating $\gamma_1$ and $\gamma_2$ via \texttt{Path.trans} gives the desired continuous path $\gamma$ in $\mathrm{FloerStage.standard}$ from $s$ to the smooth end-constant stage with map $U = u_2(1)$.
+
+\end{document}
