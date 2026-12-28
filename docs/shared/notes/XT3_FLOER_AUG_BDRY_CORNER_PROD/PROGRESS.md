@@ -80,3 +80,50 @@ Main.lean 的 `maxHeartbeats 8000000` / `synthInstance.maxHeartbeats 1000000` �
 
 上一轮 acceptance（17:43）46 分钟是**卡死 + OOM kill**，不是缺前提；不要再带着卡死的
 Final.lean 去跑 acceptance。
+
+## 20:30 追加（hcls 的精确形状，已实测）
+
+修正 hcR 之后，`simp only [hcR, crossN_smul_left, smul_smul] at hcls` 的**结果**是（dump 见下）：
+
+```
+hcls : homologyπ ζP =
+  (HA.shiftSign c.R (chainShift AA * 0 + ↑(GA.dimE AA.lab Finset.univ) *
+        (c.subB.atlas B sB).baseStrata.dim ⟨sB, _⟩) *
+      (-1) ^ (GA.dimE AA.lab (Finset.univ \ IA) * GA.dimE BB.lab IB) *
+    (-1) ^ (GA.dimE AA.lab (Finset.univ \ IA) * GA.regDim BB IB)) •
+  crossN c.R _ (regProd hcP IA IB (yA0, yB0)) 0 (GA.regDim PP (productIndex IA IB))
+    (GA.dimE PP.lab (Finset.univ \ productIndex IA IB)) _ hn
+    (↑(paritySign (↑(GA.dimE (c.Atl.atlas A sA).atlas.lab
+          (Finset.image (Resolution.incIdx c.e A sA) IA)) * cornerDim c.F.toFlowCategoryDiagram B sB)) • cP)
+    (HA.pointMap c.R (0,0) 0 _ (prodOut AA BB PP Φ IA IB) hmc (crossN c.R _ 0 0 _ _ _ hdc vAR vBR))
+```
+
+即：**hcR 已经生效**，但 `crossN_smul_left` / `smul_smul` 没有生效（simp 的匹配器透明度不够：
+`cP : GA.interiorLine ...` 是 `def`，而 `crossN_smul_left` 需要 `pointH R x p`）。
+而 `rw [crossN_smul_left] at hcls` 又会像 rw hcR 一样卡死（>210 s 实测）。
+
+推荐做法：先 `have` 一条专用引理，把 LHS 写成上面 dump 里那一项（两边都用 `cP`，这样 LHS 与 hcls
+里的子项**语法相同**），再用 `simp only [hCS] at hcls`：
+
+```lean
+  have hCS : crossN c.R uA.leibniz (regProd hcP IA IB (yA0, yB0)) 0
+        (GA.regDim PP (productIndex IA IB))
+        (GA.dimE (PP).lab (Finset.univ \ productIndex IA IB)) _ hn
+        ((↑(paritySign (...)) : c.R) • cP) vP0
+      = (↑(paritySign (...)) : c.R) •
+        crossN c.R uA.leibniz (regProd hcP IA IB (yA0, yB0)) 0 _ _ _ hn cP vP0 :=
+    crossN_smul_left _ _ _ _ _ _ _ _ cP vP0      -- 内部用完整 isDefEq，能通过内部类转换
+  simp only [hCS] at hcls
+  simp only [smul_smul] at hcls
+  simp only [hsign, one_smul] at hcls
+```
+（`hsign` 的 LHS 形如 `(shiftSign ... * (-1)^e1 * (-1)^e2) * ↑paritySign = 1`，与
+`smul_smul` 归一化后的 `(S₁ * ↑paritySign) • ...` 应当能匹配；若仍不匹配，同样用 `have` 专用引理。）
+
+之后只剩最后一句 `exact prod_tail AA BB PP ...`（60 参数），尚未验证是否快；若慢，可先用
+`have hpk := prod_tail AA BB PP ...` 看是否卡在参数推断，必要时传显式隐式参数。
+
+## 复现用文件
+
+本会话的 scratch 文件（scratch/FJ, FK, FL, FM…GD, GE）只在会话工作区里，会话结束即消失；
+但 `Final.lean`（= 修正后的 GA1）已写回主线工作区并同步到本目录。
