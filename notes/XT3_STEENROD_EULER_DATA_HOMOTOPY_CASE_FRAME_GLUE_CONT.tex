@@ -1,0 +1,37 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_FRAME\_GLUE\_CONT}
+
+\textbf{Statement.} For a collared section $S$ of the pull-back bundle over the cylinder
+$B\times[0,1]$ and a section atlas of its zero set, let $\theta_x$ be the canonical comparison
+$o_X\cong o_B\otimes o_E^\vee$ at interior points $0<t<1$, obtained from the point frames $K$.
+Then for every family $\sigma$ on an open $V\subseteq B$ and every interior zero $x$ with
+$x_B\in V$ there is an open neighbourhood $N$ of $x$ and a section $a$ of the orientation module
+with $\theta_z(a_z)=\sigma(z_B)$ for all $z\in N$. This is the local continuity part of
+(5.3.3) (compare the closed case, Pardon \S 5.3).
+
+\textbf{Proof.}
+\begin{enumerate}
+\item \emph{Product structure} (\texttt{Chart.lean}). At an interior regular point the thickening
+$\{(b,t,v) : s(b,t)+\lambda(v)=0\}$ is locally $\mathbb R^r\times$ (regular locus): the local
+equation is a submersion, and the inverse function theorem gives a chart in which it is the first
+coordinate.
+\item \emph{Frames} (\texttt{Frame.lean}). The defining property of $K$ is the equality of
+pushforwards of a local class under the inclusion of the product structure and under the chart
+$z\mapsto(\varphi(b)-\varphi(x_B),\,t-t_x,\,v)$. Interior points are not boundary points, the
+foot point over $x$ is $(x,0)$, and the dimension count $r+\dim = n+1+\dim E_I$ holds.
+\item \emph{Chart relations} (\texttt{Compare.lean}, \texttt{Relation.lean}). Along a product
+structure through the point, the defining property of $K$ says that a class of the parameter space
+is carried by the chart centred at $z$ to the product of the tangent orientation, the time generator
+and the obstruction generator. \texttt{Compare.lean} states this abstractly in the factors of the
+product and shows that two such relations joined by a family of injective product structures force
+the two frames to be transported into each other; \texttt{Relation.lean} instantiates it for the
+boundary atlas.
+\item \emph{Continuity} (\texttt{Continuity.lean}). The relief set of the closed-manifold
+argument is shrunk to the complement of the boundary, the chart gets the extra time coordinate and
+the frame an extra cross factor with the standard generator of $H_1(\mathbb R,\mathbb R-0)$,
+which is cancelled by injectivity of the cross product. This gives a regular section
+$c_0\tau$ with $K_{z}(c_0\tau_y)=\sigma(z_B)$ near $x$.
+\item \emph{Gluing} (\texttt{Basic.lean}). Sheaf property of the orientation identification turns
+the regular section into a germ $a$ of $o_X$; restricting to an open set with $0<t<1$ and
+$z_B\in V$ gives the claim.
+\end{enumerate}
+No hypotheses beyond those of the card statement are used.

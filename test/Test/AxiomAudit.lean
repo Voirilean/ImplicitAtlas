@@ -1330,6 +1330,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_ATLAS_OPEN"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_CASE_FRAME_CHART"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_CASE_FRAME_GLUE_COLLAR"] },
+    { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_CASE_FRAME_GLUE_CONT"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_CASE_FRAME_GLUE_INDEP"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_EULER_DATA_HOMOTOPY_SMOOTH"] },
     { module := voirileanMkName ["Targets", "XT3_STEENROD_FINITE_CW"] },
