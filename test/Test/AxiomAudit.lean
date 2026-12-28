@@ -1140,6 +1140,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_OPER_CORE"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_OPER_CORE_EST"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_OPER_CORE_JET"] },
+    { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_OPER_TAIL"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_TRIV"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_TRIV_COEF"] },
     { module := voirileanMkName ["Targets", "XT3_FA2_FLOER_LIN_CONT_TRIV_OPEN"] },
