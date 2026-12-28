@@ -654,6 +654,7 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Coordinates
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Energy
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Neck.Limits
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Quantum.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Rigid.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.NoLoss.Step.AddMarks

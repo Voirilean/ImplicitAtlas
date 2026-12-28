@@ -1242,6 +1242,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_LIMIT"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_MARKS"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_NECK"] },
+    { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_NOLOSS"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_NOLOSS_QUANTUM"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_NOLOSS_RIGID"] },
     { module := voirileanMkName ["Targets", "XT3_GROMOV_WITTEN_COMPACT_BUBBLE_NOLOSS_STEP"] },

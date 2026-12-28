@@ -1,0 +1,35 @@
+\section*{XT3\_GROMOV\_WITTEN\_COMPACT\_BUBBLE\_NOLOSS: reduction}
+
+Reference: McDuff--Salamon, \emph{$J$-holomorphic curves and symplectic topology}, 2nd ed.,
+proof of Theorem~5.3.1 (bubbling at points where energy concentrates, Sections~4.7 and 5.3).
+
+\subsection*{Definitions (\texttt{Specs/Full/GW/GromovConcentration.lean})}
+Let $S$ be a marked sequence: a subsequence, extra marks, and a Deligne--Mumford limit $C$
+of the marked domains. For a point $q$ of the universal curve put
+\[
+ m_S(q)=\inf_{\delta>0}\ \liminf_{k}\ E\bigl(u_k;\{z:\operatorname{dist}(\iota_k z,q)<\delta\}\bigr),
+\]
+where $\iota_k$ is the map of the $k$-th marked domain into the universal curve. The potential is
+\[
+ \Phi_h(S)=\sup_{\varphi}\ \sup_{Q\ \mathrm{finite}}\ \sum_{q\in Q}
+   \bigl(2\lfloor 2m_{S\circ\varphi}(q)/h\rfloor-1\bigr)_{+}\in\mathbb N\cup\{\infty\},
+\]
+the outer supremum over strictly increasing $\varphi$ (subsequences). $h$ is a quantum if every
+$m_S(q)$ is either $0$ or at least $h$.
+
+\subsection*{Children}
+\begin{enumerate}
+\item QUANTUM: some $h>0$ is a quantum (mean value inequality at smooth points, energy decay on
+long annuli at nodes).
+\item STEP: for a quantum $h$, if energy still concentrates for $S$, then some marked sequence has
+smaller potential (one bubbling step). A point of energy $m$ is replaced either by several points
+of energy at least $h$ with total at most $m$, or by points of total energy at most $m-h/2$; in both
+cases $\sum(2\lfloor 2m_i/h\rfloor-1)$ drops.
+\item RIGID: if no energy concentrates, further marks make the limit curve rigid, and no energy
+concentrates for the new sequence (forgetting marks is uniformly continuous on universal curves).
+\end{enumerate}
+
+\subsection*{Reduction}
+$\mathbb N\cup\{\infty\}$ is well founded. Induction on $\Phi_h(S)$: either no energy concentrates
+for $S$, or STEP gives a marked sequence of smaller potential. Starting from the given marked
+sequence we obtain one without concentration, and RIGID finishes the proof.
