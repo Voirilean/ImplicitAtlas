@@ -1,0 +1,35 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_ENDS\_TOP\_SLICE: Slice Chart and Inward-Time End Comparison}
+
+\paragraph{Statement.}
+Let $S$ be a section of the pullback of $E$ to $B\times[0,1]$ that agrees with $s_0$ on a collar
+$0\le \sigma \le 1/4$ near an end $t_0\in\{0,1\}$ (in the inward distance coordinate
+$\sigma = |t - t_0|$). Given an orientation system $(O,\theta,e)$ of the cylinder atlas whose
+identification $e$ is compatible and canonical at interior points, together with the boundary
+collar homology comparison (\texttt{BoundaryValues}) and the abstract frame comparison
+(\texttt{CompareFrames}), we prove \texttt{endFrame}: at every boundary point $y$ over a zero
+$(b_0,t_0)$, the boundary frame agrees with the canonical frame of $s_0$ multiplied by the sign
+$\varepsilon(t_0)\cdot (-1)^{n+r}$, where $\varepsilon(0)=+1$ and $\varepsilon(1)=-1$.
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item \emph{Slice solver and boundary collar} (\texttt{Solve}, \texttt{Coords}, \texttt{Setup}, \texttt{Collar}).
+  Using the half-space inverse function theorem (\texttt{exists\_slice\_solver}), we solve the
+  section equation in local coordinates $(u,e,\sigma)$ along a fixed affine slice transverse to the
+  regular locus (\texttt{exists\_endModel}, \texttt{exists\_delta}). This produces an open boundary
+  neighbourhood $V$ of $y$ and an injective collar $G\colon V\times[0,1]\to X_I^{\mathrm{reg}}$
+  satisfying $G(w,0)=w$ and $d_{\partial}(G(w,s))=\tfrac{\delta}{2}s$.
+\item \emph{Interior chart and homotopy} (\texttt{Chart}, \texttt{HomCore}--\texttt{Homotopy}).
+  Applying \texttt{BoundaryValues} to a $\theta$-constant germ near $(b_0,t_0)$ (\texttt{end\_germ})
+  yields a collar time $\mu\in(0,1)$ and boundary class $\alpha$ whose collar pushforward computes
+  the interior orientation at $G(y,\mu)$. The slice solver provides an interior chart $\psi'$
+  (\texttt{endPsi}, \texttt{endPsi\_isOpenEmbedding}) at $G(y,\mu)$ and an explicit straight-line
+  homotopy $H$ (\texttt{end\_homotopy}) on $D\subset M_{\mathrm{bd}}\times[0,1]$ connecting
+  $(\chi_{\mathrm{bd}},\, c_t(\lambda-\mu))$ at $s=0$ to $\chi'\circ g$ at $s=1$, vanishing only at
+  the base point.
+\item \emph{Frame transfer and sign} (\texttt{Transfer}, \texttt{Geometry}).
+  Factoring the purely topological homology transfer into \texttt{frame\_transfer} and applying
+  \texttt{CompareFrames} identifies the boundary frame with the interior canonical frame up to
+  $(-1)^{m+\dim E_I}\cdot \operatorname{sgn}(c_t)$, where $c_t = \varepsilon(t_0)\frac{\delta}{2}$.
+  Since $r+m = n+\dim E_I$, we have $(-1)^{m+\dim E_I}=(-1)^{n+r}$ and
+  $\operatorname{sgn}(c_t)=\varepsilon(t_0)$ (\texttt{end\_sign\_eq}), establishing \texttt{endFrame}.
+\end{enumerate}
