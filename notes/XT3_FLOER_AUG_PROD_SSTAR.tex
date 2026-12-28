@@ -1,0 +1,15 @@
+\section{Multiplicativity of $s_*$ on Augmented Complexes}
+
+We prove that the map $s_* : C^{\operatorname{vdim} + \bullet}_{\mathrm{vir}}(X \operatorname{rel} \partial)^+ \to C_{-\bullet}(E; A)^+$ of Pardon (arXiv:1309.2370v6, \S7.3, (7.3.10)) is compatible with the product maps on the augmented virtual cochain complexes and on the augmented obstruction complexes.
+
+\subsection{Structure of the Proof}
+The formalization is organized into three modules under \texttt{ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.SStar}:
+\begin{enumerate}
+  \item \texttt{TransportPush.lean}: establishes congruence of \texttt{vectorTransport} under equal index/obstruction data, and proves that \texttt{VA.virtualPush} intertwines \texttt{faceComponent} (transport along an atlas map followed by enlargement by a degree-$0$ cycle) with \texttt{vectorTransport} followed by \texttt{tensorCycle} and \texttt{vectorProduct}.
+  \item \texttt{ExteriorPush.lean}: proves the exterior product formula for \texttt{VA.virtualPush} on a product atlas $P$ of $A$ and $B$:
+  \[
+    s_*^P(\mathrm{ext}(x \otimes y)) = (-1)^{d(e + j)} \bigl(\mathrm{vectorProduct} \circ (\mathrm{vectorTransport}_{\mathrm{inl}} \otimes \mathrm{vectorTransport}_{\mathrm{inr}})\bigr)\bigl(s_*^A(x) \otimes s_*^B(y)\bigr),
+  \]
+  by lifting the compatibility from the partial pushforwards on vertices via the Eilenberg--Zilber shuffle map and checking that the transition weights multiply on product indices.
+  \item \texttt{Main.lean}: combines the term-level compatibility \texttt{virtualPush\_prodComponent} with the label congruence \texttt{obsProd\_chain\_congr} (relating the product atlas on $(s,u) \times (s',u')$ to the one on $(u,u) \times (u',u')$) and evaluates both sides of \texttt{SStarProd} on generators of the total complexes via the Eilenberg--Zilber shuffle expansion. On each lattice path $\pi$, the Koszul shift signs, Eilenberg--Zilber exchange signs, product sign $(-1)^{\operatorname{vdim}(U)\operatorname{codim}(s')}$, and exterior pushforward sign $(-1)^{(\operatorname{vdim}(U)-\operatorname{codim}(s))(j + \operatorname{vdim}(V) + q - \operatorname{codim}(s'))}$ match via \texttt{prodTermSign\_sStar}.
+\end{enumerate}
