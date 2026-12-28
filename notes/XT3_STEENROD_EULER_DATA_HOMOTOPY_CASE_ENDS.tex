@@ -1,0 +1,30 @@
+\section*{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE\_ENDS: the canonical frames at the two ends (Pardon (5.3.3))}
+
+\paragraph{Statement.} Let $S$ be a collared section of the pullback of $E$ to $B\times[0,1]$, with
+$S=s$ near $0$ and $S=s'$ near $1$, and let $(O,\theta,e)$ be an orientation system of the cylinder
+atlas with a compatible identification $e$ that is canonical at interior points. Then there is one
+sign $\sigma$ such that the frames at the boundary points over $0$ are the canonical frames of $s$
+with sign $\sigma$, and those over $1$ are the canonical frames of $s'$ with sign $-\sigma$
+(Lean: \texttt{CylinderEnds.proved}, with $\sigma=(-1)^{n+r}$).
+
+\paragraph{Proof.}
+\begin{enumerate}
+\item At a boundary point $y$ over a zero $(b_0,t_0)$, a slice solver for the section equation
+  (\texttt{exists\_endModel}, \texttt{exists\_delta}) gives a collar $G(w,\tau)$ of the boundary of
+  $X_I^{\mathrm{reg}}$ near $y$ with $d(G(w,\tau))=\tau$, where $d$ is the distance of the
+  time coordinate to the ends.
+\item The germ of $\theta$-constant local section at $(b_0,t_0)$ has a relative cycle $(a,b)$ near
+  $y$ representing its values (\texttt{boundary\_germ}). Its class of $a$ computes the value at $y$,
+  and its class of $b$ at $G(y,\mu)$ equals $(-1)^m G_*(\alpha\times[\gamma]_\mu)$, $m=\dim\partial$,
+  $\alpha$ the class of $a$ (\texttt{boundary\_data}, \texttt{interior\_value}).
+\item The interior canonical frame at $G(y,\mu)$, in the chart $(v,\tau,w)$ given by the slice
+  solver, and the boundary frame in the given chart are related by an explicit homotopy of chart
+  maps avoiding the zero section off the base point; \texttt{frame\_compare} then identifies the two
+  frames up to the sign $(-1)^{m+\dim E_I}=(-1)^{n+r}$ times the orientation sign of the time
+  direction, which is $+1$ at $0$ and $-1$ at $1$.
+\end{enumerate}
+
+\paragraph{Reduction.} The bottom and top comparisons are the separate Lean declarations
+\texttt{Bottom.canonicalBottom} and \texttt{Top.canonicalTop}. Their signs are respectively
+$(-1)^{n+r}$ and $-(-1)^{n+r}$. The parent uses the first sign as the existential witness
+and pairs the two frame identities.
