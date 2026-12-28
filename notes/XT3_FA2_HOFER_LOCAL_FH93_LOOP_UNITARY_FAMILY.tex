@@ -1,0 +1,38 @@
+\section{Assembling a \texttt{FloerUnitaryLoop} from a Piecewise Unitary Transport Field}
+
+\subsection{Goal}
+We prove \texttt{FloerUnitaryLoopFromPiecewiseField} for card
+\texttt{XT3\_FA2\_HOFER\_LOCAL\_FH93\_LOOP\_UNITARY\_FAMILY}: given a smooth end-constant
+modelled datum $m$, a smooth end-fixed loop of cylinder maps $u : [0,1] \to \mathrm{Map}(T,p,q)$
+with constant $(H, J)$, and a piecewise unitary fibre transport field
+$F : \mathrm{FloerPiecewiseUnitaryTransport}\ m\ \mathrm{endCut}\ u$, we construct a
+\texttt{FloerUnitaryLoop} $L$ realizing $(m.\mathrm{stage}.\mathrm{path}, u_s)$ for all
+$s \in [0, 1]$.
+
+\subsection{Architecture}
+The implementation is split into three modules under
+\texttt{UnitaryReplacement/Family/}:
+\begin{enumerate}
+  \item \texttt{Family/Models.lean}: constructs the constant-weight stage family
+    $\mathrm{stage}_s$, Banach models $(W_s, Y_s)$ with Fredholm linearized operators $D_s$,
+    weighted Sobolev isomorphisms $\Phi_s : m.W \simeq W_s$ and $\Psi_s : m.Y \simeq Y_s$
+    induced by $F.\sigma_s$ via repeated application of \texttt{FloerCoefficientMembership}
+    and the closed graph theorem (\texttt{Trivialization.exists\_iso}), and the endpoint
+    monodromy gauges $(\mathrm{gaugeW}, \mathrm{gaugeY})$.
+  \item \texttt{Family/MultiplierCont.lean}: proves \texttt{alongNorm\_multiplier\_small},
+    showing that any $1$-parameter family of fibrewise linear multipliers
+    $M : \mathbb{R} \times \mathbb{R}^2 \to \mathrm{End}(T.E)$ equal to the identity at $s_0$
+    and on the tails $|y_1| \ge \mathrm{endCut}$, with $C^\infty$ local chart expressions on
+    an open neighbourhood of $\{s_0\} \times \overline{U_j}$, satisfies
+    $\| (M_s - \mathrm{id})\xi \|_{\mathrm{along}, c} \le \varepsilon \|\xi\|_{\mathrm{along}, c'}$
+    for $|s - s_0| < \delta_s$ via \texttt{Norms.Mult.local\_continuity}.
+  \item \texttt{Family/Basic.lean}: proves operator-norm continuity of
+    $P(s) = \Psi_s^{-1} \circ D_s \circ \Phi_s$ on each closed subinterval
+    $I_i = [\mathrm{pts}_i, \mathrm{pts}_{i+1}]$ by factoring $P(s)$ through a local geometric
+    trivialization $g$ centred at $\mathrm{stage}_{s_0}$, cancelling $F.\sigma_{\mathrm{pts}_i}$
+    to express the transition automorphisms on $(g.W, g.Y)$ by smooth end-identity fibrewise
+    multipliers $(M_{\mathrm{src}}, M_{\mathrm{tgt}})$, applying
+    \texttt{alongNorm\_multiplier\_small} and \texttt{FloerModels.proved}, gluing continuity over
+    the finite closed cover $\mathrm{Fin}\ F.N$, and assembling \texttt{FloerDataFamily} and
+    \texttt{FloerUnitaryLoop}.
+\end{enumerate}
