@@ -1214,6 +1214,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerThickening.Br
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerThickening.Pair.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerThickening.Spatial.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferAlgebra.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.Existence.Path.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.Existence.PathConnected.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.Existence.PathLocal.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.Existence.Weight.Basic
