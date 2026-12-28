@@ -1,0 +1,34 @@
+\section{XT3\_FLOER\_AUG\_BDRY\_CORNER\_TRANSPORT\_INST}
+
+This note summarizes the formal proof of the three corner-transport instantiations in
+\texttt{ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportInst.Main}.
+
+\subsection{Geometric Reference (\texttt{GeomReferenceStatement})}
+For any \texttt{GeomContext} $c$, flow triple $t$, and stratum $s$, every chart point of
+$(c.\mathrm{subB}.\mathrm{atlas}\,t\,s)$ has stratum level $\le s$, so the closed-stratum
+restriction $\mathrm{closedA}\,c.\mathrm{data}\,t\,(\mathrm{le\_refl}\,s)$ has chart spaces
+canonically homeomorphic to those of $c.\mathrm{subB}.\mathrm{atlas}\,t\,s$. Composing this
+tautological homeomorphism with $c.\mathrm{hc}\,t\,s$ yields the required
+\texttt{IsReference} into $(c.\mathrm{Atl}.\mathrm{atlas}\,t\,s).\mathrm{atlas}$, with
+boundary preservation following from \texttt{chart\_bd} and \texttt{baseStrata\_eq}, and
+footprint compatibility from \texttt{foot\_closed}.
+
+\subsection{Extension Map Instance (\texttt{ExtendMapValueStatement})}
+Given $H : \mathrm{FaceComponentValueStatement}$, we instantiate $H$ with
+$P = \mathrm{closedA}\,\mathrm{data}\,t\,h$, $Q = \mathrm{closedA}\,\mathrm{data}\,t\,(\mathrm{le\_refl}\,s)$,
+$\varphi = \mathrm{restrMap}\,\mathrm{data}\,t\,(\mathrm{le\_refl}\,s)\,h$, and identical
+source/target references $pA$. The reference of $P$ into $pA$ is obtained by composing
+\texttt{data.ident.restr\_isRestriction} with the given reference of $Q$ into $pA$ via a
+general \texttt{IsRestriction} composition lemma. Chart homeomorphisms and boundary
+preservation for $\varphi$ follow from \texttt{data.ident.restr}, \texttt{spaceCast}, and
+\texttt{data.ident.restr\_level}. The required interior regular chart point over $x$ is
+supplied by the atlas covering axiom \texttt{Atlas.covering} together with
+\texttt{agree} and the assumption $\mathrm{level}(x) = s$.
+
+\subsection{Face Virtual Map Instance (\texttt{FaceVirtualValueStatement})}
+We instantiate $H$ with $P = \mathrm{closedA}\,\mathrm{data}\,X\,(\mathrm{le\_refl}\,s)$,
+$Q = \mathrm{closedA}\,\mathrm{data}\,T\,(\mathrm{le\_refl}\,(\mathrm{faceStratum}\,D.X\,d\,s))$,
+and $\varphi = \mathrm{faceRestrMap}\,\mathrm{data}\,d\,(\mathrm{le\_refl}\,s)$.
+Boundary preservation uses \texttt{data.ident.face\_level} and
+\texttt{faceStratum\_strictMono}. Since $\mathrm{data.faceSign}\,d\,s\,s = \mathrm{faceSignValue} = 1$,
+$\mathrm{faceVirtual}$ reduces on degree-$0$ cochains directly to $\mathrm{faceComponent}$.
