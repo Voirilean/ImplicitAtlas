@@ -295,6 +295,13 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Defs
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Inj
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Unique
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportGeneral.Dimension
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportGeneral.Forward
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportGeneral.Main
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportGeneral.Rep
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportGeneral.Scalar
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportGeneral.Slices
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportGeneral.Translate
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportInst.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Witness.Basic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.ActChart.Main

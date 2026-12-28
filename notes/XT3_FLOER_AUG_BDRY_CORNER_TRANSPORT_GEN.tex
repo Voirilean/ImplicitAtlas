@@ -1,0 +1,40 @@
+\section*{XT3\_FLOER\_AUG\_BDRY\_CORNER\_TRANSPORT\_GEN}
+
+目标：\texttt{FaceComponentValueStatement}
+（\texttt{Specs/Full/FA/AugCornerTransport.lean}，含 FIX\_FA\_CORNER\_TRANSPORT\_OBS
+加入的 \texttt{obs = id} 条件），由
+\texttt{ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportGeneral.proved} 给出。
+即 Pardon, arXiv:1309.2370v6, Lemma 4.3.2 与式 (4.2.14) 中点值在
+\texttt{faceComponent} 下的传递，不出现额外符号。
+
+\subsection*{文件（\texttt{Impl/Full/FA/AugBoundaryCorner/TransportGeneral/}）}
+\begin{itemize}
+\item \texttt{Rep}：在任一内部图上给 0 次相对上链取切片代表元；取值只依赖同调类
+  （\texttt{exists\_rel\_rep}, \texttt{value\_eq\_of\_rep}）。
+\item \texttt{Forward}：由 \texttt{AtlasMap} 与同胚条件得到的前向数据，
+  限制复形之间的映射 \texttt{phiZ} 及其与限制、顶点嵌入的交换。
+\item \texttt{Slices}：切片链、赋值上链与障碍线叉积在前向映射下的自然性。
+\item \texttt{Scalar}, \texttt{Dimension}：把两套参考图册的值换到各自图册上的定向系统；
+  参考存在时虚维数相等。
+\item \texttt{Translate}：把源侧的 \texttt{RefValue} 沿前向映射改写成目标侧参考图上的
+  \texttt{RefValue}（\texttt{RV\_transfer}）。
+\item \texttt{Main}：装配。
+\end{itemize}
+
+\subsection*{证明步骤}
+\begin{enumerate}
+\item 在假设给出的内部图 $(I,y)$ 上取 $y_0$ 在 $x$ 处的代表 $b$。
+\item 在像图 $\varphi(I)$（限制图册的 $\uparrow S$）上，像链类为 $b\times z$。
+  \texttt{IsFund} 给出附加障碍空间上的基本类 $z$，置于右侧，不产生符号；
+  用 \texttt{SliceProduct} 得到对 $w\times v$ 的求值。
+\item 两份参考在该点一致，故目标类在图 $\uparrow S(\varphi(I))$ 上的值等于
+  $s_B$ 换到目标图册后的值。补空间生成元在内部点由
+  \texttt{DiagPoint.cross\_bij} 可消去。
+\item 目标侧任意其它图与代表元：用“取值与代表无关”
+  （\texttt{value\_eq\_of\_rep}）和目标参考的相容性推出。
+\end{enumerate}
+
+\subsection*{使用的条件}
+正则轨迹只在前向方向上被保持，因此 \texttt{RV\_transfer} 只要求前向映射，
+目标参考侧另用 \texttt{IsRestriction} 给出的同胚和单射性。
+没有新增假设，没有修改锁定目标。

@@ -1182,6 +1182,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_CORNER_COHERENCE_FACE"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_CORNER_DEFS"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_CORNER_POINT"] },
+    { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_CORNER_TRANSPORT_GEN"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_CORNER_TRANSPORT_INST"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_PSI"] },
     { module := voirileanMkName ["Targets", "XT3_FLOER_AUG_BDRY_RES"] },
