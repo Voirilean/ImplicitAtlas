@@ -2299,6 +2299,7 @@ import ImplicitAtlas.Specs.Full.EQ.StepExistenceSpec
 import ImplicitAtlas.Specs.Full.FA.AugBoundaryInputs
 import ImplicitAtlas.Specs.Full.FA.AugCornerChart
 import ImplicitAtlas.Specs.Full.FA.AugCornerCoherence
+import ImplicitAtlas.Specs.Full.FA.AugCornerStepParts
 import ImplicitAtlas.Specs.Full.FA.AugCornerTransport
 import ImplicitAtlas.Specs.Full.FA.AugCornerValueParts
 import ImplicitAtlas.Specs.Full.FA.AugmentedFlow
