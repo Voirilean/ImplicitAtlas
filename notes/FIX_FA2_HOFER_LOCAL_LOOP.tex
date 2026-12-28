@@ -1,0 +1,109 @@
+\section{Maintenance Note: \texttt{FIX\_FA2\_HOFER\_LOCAL\_LOOP}}
+
+\subsection{The card being repaired}
+
+\texttt{XT3\_FA2\_HOFER\_LOCAL\_LOOP} asserts the triviality of the monodromy of the Floer
+orientation line along a self-transport: for every path lifting $h$, every modelled datum
+$m : \texttt{FloerModelledDatum}\ T\ p\ q\ k\ \delta$ and every self-transport
+$t : \texttt{FloerTransport}\ m\ m$, the carried isomorphism satisfies
+\[
+  t.\texttt{orientation}\ h = \texttt{LinearEquiv.refl}\ \mathbb{Z}\ m.\texttt{orientation}.
+\]
+The locked statement took two hypotheses: coherence of the transport under concatenation
+($\texttt{FloerOrientationCoherent}\ h$) and existence of inverse transports.
+
+\subsection{Why the two hypotheses are not enough}
+
+Fix $h$ and $m$, and let
+\[
+  S(m) := \{\, f : m.\texttt{orientation} \simeq_{\mathbb{Z}} m.\texttt{orientation} \mid
+  \exists\, t : \texttt{FloerTransport}\ m\ m,\ t.\texttt{orientation}\ h = f \,\}.
+\]
+The first hypothesis says exactly that $S(m)$ is closed under composition
+(\texttt{realized\_comp}), and the second that $S(m)$ is closed under inverses
+(\texttt{realized\_symm}); both are one-line applications of the corresponding hypothesis.  So the
+two hypotheses say precisely that $S(m)$ is a subgroup of
+$\operatorname{Aut}(m.\texttt{orientation}) \cong \{\pm 1\}$.  Since $\{\pm 1\}$ is itself a
+subgroup, the conclusion $S(m) = \{1\}$ cannot be derived from them.
+
+Conversely, \texttt{pathIndependent\_of\_loop} shows that the conclusion of the card together with
+the two hypotheses implies path independence of the transport.  Hence adding path independence as a
+third hypothesis adds exactly the missing content, no more and no less: modulo the two original
+hypotheses, the conclusion is equivalent to path independence.  The machine-checked evidence is
+\texttt{docs/shared/notes/XT3\_FA2\_HOFER\_LOCAL\_LOOP-gap-and-fix/\{Gap.lean, Gap2.lean\}}
+(jobs \texttt{087f12b9} and \texttt{be576609}).
+
+\subsection{The missing hypothesis in the literature}
+
+Path independence of the transport is the analytic statement of \cite[Theorem~2 and the remark
+after it]{FH93}, quoted by Pardon in \cite[\S C.13.2, pp.~192--193]{Pardon1309}:
+\begin{quote}
+  ``The results of Floer--Hofer \cite{FH93} (see the remark after Theorem 2) imply that the
+  Fredholm orientation line of $D_{\mathrm{Floer}}$ is a trivial bundle over the space of paths
+  $H$, $J$, and maps $u$.  Thus if we fix $p$, $q$, and a homotopy class of maps $u$, there is a
+  well-defined orientation line $o_{p,q}$, canonically isomorphic to $o_{D_{\mathrm{Floer}}}$ for
+  any choice of $H$, $J$, and $u$.''
+\end{quote}
+In other words the isomorphism carried by an actual family of Floer data depends only on the two
+data it joins, not on the family joining them.  This is a statement about determinant bundles over
+the parameter space of Floer data, so it cannot follow from the purely algebraic properties of the
+transport groupoid; it has to be supplied by the analytic cards.  It is also an implicit
+precondition of the present specification file: the naturality clause of
+\texttt{FloerGluingSystem} quantifies over arbitrary parallel transports $t_1, t_2, t_3$ and would be
+self-contradictory if two parallel transports could carry different isomorphisms.
+
+\subsection{Formal changes}
+
+\begin{enumerate}
+  \item \textbf{\texttt{src/ImplicitAtlas/Specs/Full/EL/FloerHoferOrientation.lean}}: new
+  specification statement, inserted in the transport section right after
+  \texttt{FloerOrientationCoherent} and carrying the quotation above as its documentation:
+  \[
+    \begin{aligned}
+    \texttt{def FloerTransportPathIndependent}\ (h : \texttt{PathLifting}) : \texttt{Prop} := {}\\
+    \texttt{∀ (T : FloerTarget) (p q : FloerEnd T) (k : ℕ) (δ : ℝ)}\\
+    \texttt{  (m m' : FloerModelledDatum T p q k δ) (t₁ t₂ : FloerTransport m m'),}\\
+    \texttt{  t₁.orientation h = t₂.orientation h}
+    \end{aligned}
+  \]
+  It is deliberately \emph{not} added to \texttt{FloerHoferAnalysis}: that definition is the locked
+  conjunction of the analytic card and is left untouched.
+
+  \item \textbf{\texttt{src/Targets/XT3\_FA2\_HOFER\_LOCAL\_LOOP.lean}}: a single line is inserted
+  between the second hypothesis and the conclusion,
+  \[
+    \texttt{(∀ h : FamilyDet.PathLifting, FloerTransportPathIndependent h) →}
+  \]
+  All imports, the namespace, the remaining quantifiers, the conclusion and the right-hand side
+  \texttt{LoopTriviality.proved} are unchanged.
+\end{enumerate}
+
+\subsection{Verification}
+
+\begin{itemize}
+  \item \texttt{check --kind LEAN} on the modified specification file: \textbf{PASSED}
+  (job \texttt{93f84497}).
+  \item \texttt{check --kind LEAN} on the repaired target file, with the temporary stub
+  \texttt{HoferLocal/LoopTriviality/Basic.lean} declaring \texttt{proved} with the synchronized
+  statement: job \texttt{df33949e}.  The stub is used for the second-phase type check only and is
+  never committed to the mainline.
+  \item With the third hypothesis in place the card becomes a provable reduction: for $\delta \le 0$
+  the conclusion is vacuous, because a self-transport forces $0 < \delta$
+  (\texttt{transport\_weight\_pos}: \texttt{FloerDataFamily.minWeight\_pos},
+  \texttt{minWeight\_le} and \texttt{weight\_zero}); for $\delta > 0$ the constant family of Floer
+  data (constant stage, operator, $\Phi \equiv \Psi \equiv \mathrm{refl}$, constant transports,
+  constant weight) gives a self-transport $t_0$ with
+  $t_0.\texttt{orientation}\ h = \texttt{LinearEquiv.refl}\ \mathbb{Z}\ m.\texttt{orientation}$
+  (the algebraic core being \texttt{detframe\_transport\_refl}:
+  $\texttt{DetFrame.transport}\ a\ c\ \mathrm{refl}\ \mathrm{refl} = \mathrm{refl}$), and the third
+  hypothesis compares $t$ with $t_0$.
+\end{itemize}
+
+\subsection{Follow-up}
+
+The new statement \texttt{FloerTransportPathIndependent} is itself an analytic theorem
+(\cite[Theorem~2]{FH93}: complex trivialization along the loop, compactness of zeroth-order
+perturbations on the weighted Sobolev spaces, and the sign of the gauge transformation on the
+determinant line) and requires its own card; the assembly of the parent card
+\texttt{XT3\_FA2\_HOFER\_LOCAL} then becomes existence (\texttt{FloerOrientationLocalSystem}) plus
+path independence (uniqueness) plus coherence.

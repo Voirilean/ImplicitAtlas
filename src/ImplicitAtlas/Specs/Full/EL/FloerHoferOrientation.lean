@@ -256,6 +256,21 @@ def FloerOrientationCoherent (h : PathLifting) : Prop :=
     (t : FloerTransport m m') (t' : FloerTransport m' m''),
     ∃ t'' : FloerTransport m m'', t''.orientation h = (t.orientation h).trans (t'.orientation h)
 
+/-- **Path independence of the transport** ([FH93], Theorem 2 and the remark after it; Pardon
+§C.13.2, pp. 192–193: "The results of Floer–Hofer [FH93] (see the remark after Theorem 2) imply
+that the Fredholm orientation line of `D_Floer` is a trivial bundle over the space of paths `H`,
+`J`, and maps `u`"): the isomorphism of orientation lines carried by an actual family of Floer
+data depends only on the two data it joins, not on the family joining them.  This is the analytic
+input missing from the pure algebra of the transport groupoid: without it, the isomorphisms
+realized by self-transports of a datum only form a subgroup of `Aut(m.orientation) ≅ {±1}`, so
+monodromy along a self-transport cannot be excluded.  This is *not* part of the locked
+conjunction `FloerHoferAnalysis`; it is the analytic statement of [FH93, Thm 2] that has to be
+supplied by the analytic cards. -/
+def FloerTransportPathIndependent (h : PathLifting) : Prop :=
+  ∀ (T : FloerTarget) (p q : FloerEnd T) (k : ℕ) (δ : ℝ)
+    (m m' : FloerModelledDatum T p q k δ) (t₁ t₂ : FloerTransport m m'),
+    t₁.orientation h = t₂.orientation h
+
 end Transport
 
 /-! ### Kernel gluing (C.13.5) and the diagram (C.13.21) -/
