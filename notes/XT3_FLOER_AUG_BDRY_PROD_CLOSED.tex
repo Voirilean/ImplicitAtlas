@@ -1,0 +1,73 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_FLOER\_AUG\_BDRY\_PROD\_CLOSED}
+
+\paragraph{Statement.}
+Let $c$ be a geometric context, $T,A,B$ flow triples, $d:T\simeq A\otimes B$ a product datum,
+and $s=\mathrm{prodStratum}(d,\mathrm{top}A,\mathrm{top}B)$ assumed not to be the top stratum
+of $T$.  Under the hypotheses of the product residue statement (basic classes on $T,A,B$,
+representatives $\nu_A,\nu_B$ below the top strata, a closed representative $\kappa_0$ of the
+top boundary class, and a cochain $f$ below the top with
+$\mathrm{incl}(f)=(\mathrm{prodMap})(x_A\otimes x_B)$), the cochain
+$\kappa=\kappa_0-\varepsilon_T(k)\,f$ satisfies the closedness part E-D0 of
+\verb|ProdClosedStatement|: its differential $\mathrm{flagD}(\kappa)$ restricts to the strata
+below $s$ as an element of the image of $\mathrm{inclSum}$ from the frontier of
+$\{a\le s\}$.
+
+This is the closedness assertion of Pardon, \emph{An algebraic approach to virtual fundamental
+cycles on moduli spaces of pseudo-holomorphic curves} (arXiv:1309.2370v6), around (7.2.4) and
+(6.3.2), in the form stated in Definition 7.5.1; the precise card-level target and route are
+recorded in \texttt{docs/shared/notes/XT3\_FLOER\_AUG\_BDRY\_PROD/HANDOFF2.md}~\S4.
+
+\paragraph{Proof.}
+Write $G=c.\mathrm{below}(T)$, $F=\mathrm{bdDiag}(c.\mathrm{coh}\,T)$,
+$P(a):=(a\le s)$, and $\mathrm{resInr}$ for the restriction to flags in $P$.
+
+\begin{enumerate}
+\item \emph{Reduction to the product cochain.}  By linearity of the total differential,
+  $\mathrm{flagD}(\kappa_0-\varepsilon f)=-\varepsilon\,\mathrm{flagD}(f)$, since
+  $\mathrm{flagD}(\kappa_0)=0$ and $\varepsilon=\varepsilon_T(k)\in\mathbb Z$.  The linear maps
+  $\mathrm{resInr}$ and $\mathrm{inclSum}$ commute with the induced $\mathbb Z$-scalar action,
+  so it suffices to prove that $\mathrm{resInr}(\mathrm{flagD}(f))$ lies in the range of
+  $\mathrm{inclSum}$ along the frontier inclusion.
+\item \emph{Support of $\mathrm{flagD}(f)$.}  The hypothesis on $f$ and the chain-map property
+  of $\mathrm{inclSum}$ (\texttt{inclSum\_flagD}) give
+  $\mathrm{incl}(\mathrm{flagD}\,f)=\mathrm{flagD}(\mathrm{prodMap}(x_A\otimes x_B))$.
+  Applying \texttt{prodMap\_d\_supp} to $x_A,x_B$ and their differentials, which are supported
+  on the proper strata by \texttt{augArrow\_incl\_mem\_supp} (using
+  $\mathrm{augRel}.d\,x_A=\mathrm{augArrow}\,\mu_A$ and $\mu_A=\mathrm{incl}(\nu_A)$), yields
+  $\mathrm{incl}(\mathrm{flagD}\,f)\in\mathrm{Supp}(F,W,2)$, where every $c\in W$ is a product
+  stratum with at least one proper factor.
+\item \emph{Reflecting the support below the top stratum.}  All strata in $W$ are proper
+  because $\mathrm{codim}(\mathrm{prodStratum}(a,b))=\mathrm{codim}(a)+\mathrm{codim}(b)+1\ge1$.
+  The support lemma \texttt{resInr\_mem\_supp\_of\_mem\_supp} together with the left-inverse
+  identity \texttt{resInr\_inclSum} reflects this to
+  $\mathrm{flagD}(f)\in\mathrm{Supp}(G,W',2)$, where $W'$ is the same family inside the poset of
+  proper strata.  By \texttt{resInr\_mem\_supp\_of\_mem\_supp} again,
+  $\mathrm{resInr}(\mathrm{flagD}\,f)$ is supported in the frontier.
+\item \emph{Frontier step.}  Every $c=\mathrm{prodStratum}(a,b)\in W$ satisfies $c\le s$ by
+  monotonicity of product strata.  If one of $a,b$ is not top, reflection of the product order
+  (\texttt{ProdInput.le\_of\_prodStratum\_le}) implies $c\ne s$.  Hence the mainline feature
+  theorem \texttt{frontier\_of\_ne} produces a proper stratum $v$ with $c<v$ and $v\not\le s$,
+  i.e.\ $c$ belongs to $\mathrm{Frontier}\,P$.  This fills the combinatorial step~4 of
+  HANDOFF2 using the feature-set description of strata.
+\item \emph{Image of \texttt{inclSum}.}  Finally
+  \texttt{mem\_range\_inclSum\_of\_supp} states that a cochain supported on a subset of the
+  range of an order embedding lies in the range of \texttt{inclSum}.  Applied to
+  $\mathrm{resInr}(\mathrm{flagD}\,f)$ and the frontier inclusion, it produces the required
+  $e'$, and $e:=-\varepsilon\,e'$ gives the claim.
+\end{enumerate}
+
+\paragraph{Lean.}
+All declarations live in
+\texttt{ImplicitAtlas.Full.FA.AugBoundaryProd} in
+\texttt{src/ImplicitAtlas/Impl/Full/FA/AugBoundaryProd/Closed.lean}.  The main theorem is
+\texttt{closed\_proved : ProdClosedStatement}.  Supporting lemmas include
+\texttt{Supp}, \texttt{supp\_le}, \texttt{prodMap\_supp}, \texttt{prodMap\_d\_supp},
+\texttt{inclSum\_flagD}, \texttt{resInr\_inclSum}, \texttt{inclSum\_mem\_supp\_range},
+\texttt{resInr\_mem\_supp\_of\_mem\_supp}, \texttt{mem\_range\_inclSum\_of\_supp}, and
+\texttt{augArrow\_incl\_mem\_supp}.  No extra assumptions or placeholder declarations are used;
+the card target follows by
+\texttt{closed\_proved}.
+\end{document}
