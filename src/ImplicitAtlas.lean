@@ -615,6 +615,7 @@ import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyContract.Homology
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyContract.Stability
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyForget.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.AssemblyLift.Basic
+import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.Class.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Basic
 import ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo.Prism
