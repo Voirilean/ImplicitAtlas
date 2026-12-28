@@ -51,9 +51,15 @@
 * **h2（点取值）**：对每个以 `s` 结尾的饱和旗 `σ` 与 `σ 0` 的开层内点 `x`，
   `κ` 在 `σ` 上的分量放大到 `σ 0` 的图册后在 `x` 处是边缘。T 侧用
   `IsBasicClass T` 的锥闭链 `W` 给出 `(-1)^p · z_T`，值 `cornerSign T (p+1) • (1 ⊗ cS_T)`；
-  积侧用 `CornerCoherenceProdStatement`
-  （`ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.proved`，
-  `ProdChartIndependenceStatement` 由 `...CoherenceChart.proved` 提供，两卡均已合并）
+  积侧用官方陈述
+  `ImplicitAtlas.Full.FA.AugBoundaryCornerCoherence.CornerCoherenceProdStatement`
+  （`src/ImplicitAtlas/Specs/Full/FA/AugCornerCoherence.lean`），
+  由 `ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.proved` 证，
+  其前提 `ProdChartIndependenceStatement` 由
+  `ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.proved` 无条件给出；
+  即 `CoherenceProd.proved CoherenceChart.proved` 已可直接使用（两张卡都已合并）。
+  本目录的 `CornerCohStatement.lean` / `CornerProdStatement.lean` 只是当时的本地桩，
+  已被上述官方 Spec 取代，组装时请改用官方名字（命名空间 `AugBoundaryCornerCoherence`）
   把它写成 `eps · (−1)^{p_B(vdim A − p_A) + inv π} • (z_A ⊗ z_B)`，`f` 侧由
   `flagComp_prodMap`（`FComp.lean`）给出同一值；`relValueUnique` ⇒ 同类 ⇒ `mk = 0` ⇒ E3 要的 `∃ y`。
   点上的局部值若需要 `CornerProdValueStatement`，来自 `XT3_FLOER_AUG_BDRY_CORNER_PROD`。
