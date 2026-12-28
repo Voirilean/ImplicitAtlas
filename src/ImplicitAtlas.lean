@@ -297,6 +297,12 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.Product
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceChart.Step
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceFace.Main
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.GermBd
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.GermGlue
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.GermLeibniz
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.GermPoint
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.Main
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd.Step
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Defs
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Inj
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Point.Main

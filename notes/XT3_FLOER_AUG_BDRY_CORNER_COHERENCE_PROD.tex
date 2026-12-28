@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_FLOER\_AUG\_BDRY\_CORNER\_COHERENCE\_PROD}
+
+\paragraph{Statement.} Assume that the germ relation \texttt{IsProdValue} may be checked on
+one family of product charts, for each Leibniz constant (\texttt{ProdChartIndependenceStatement}).
+Then the iterated boundary of $\omega_T$ along a product chain with lattice path $\pi$ is the
+exterior product of the iterated boundaries of the factors, with sign
+\[
+  \mathrm{eps}\cdot(-1)^{p_B(\mathrm{vdim}\,A-p_A)+\mathrm{inv}(\pi)} .
+\]
+The chart independence is an explicit hypothesis of the card and is not proved here.
+
+\paragraph{Proof.} Induction on $p_A+p_B$.
+
+\emph{Length $0$.} This is (7.2.4): \texttt{Pinned.prod\_value} through \texttt{prod\_datum}; both
+sides are moved by the unique elementary face of the top stratum.
+
+\emph{Step.} The first step of $\pi$ is a step of one factor. The remaining path and the
+remaining chains satisfy the same hypotheses, which gives $V_1$ by induction. The germ relation
+for the face is obtained on one pair of charts: a chart of the higher stratum and its
+restriction. Three boundary relations of germs (the two factors and the total space, from
+\texttt{Pinned.boundary\_value}) turn the product formula for $V_1$ into the product formula for
+its boundary. Two facts are used.
+\begin{itemize}
+\item The boundary of a product of relative cycles: for a face of the left factor no sign
+  appears, for a face of the right factor the sign is
+  $(-1)^{\mathrm{regdim}\,A_1}$ (\texttt{germProd\_faceL}, \texttt{germProd\_faceR}).
+\item $\mathrm{regdim}\,A_1=\mathrm{cornerDim}\,A+\dim E_I$, so the sign of the germ relation
+  changes by $(-1)^{\mathrm{cornerDim}\,A}$ for a step of the right factor.
+\end{itemize}
+The number of inversions satisfies $\mathrm{inv}\,\pi=\mathrm{inv}\,\pi'+p_B$ for a first step
+in $A$ and $\mathrm{inv}\,\pi=\mathrm{inv}\,\pi'$ for a first step in $B$, which gives the sign.
+
+\paragraph{Lean.} Namespace
+\texttt{ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.CoherenceProd}: \texttt{step\_A},
+\texttt{step\_B}, \texttt{key}, \texttt{proved}. The product boundary formula is in
+\texttt{GermBd}, the gluing lemmas in \texttt{GermGlue}.
+\end{document}
