@@ -1,0 +1,31 @@
+\section*{XT3\_FA2\_HOFER\_GLUE\_FORMULA: existence and uniqueness of the kernel-gluing orientation isomorphism}
+
+\textbf{Statement.} For every gluing diagram $d$ (data $m_1\colon p\to q$, $m_2\colon q\to r$ and glued datum $m_3$), every stabilization $S=(L_1,L_2,L_3,e,\dots)$ and every kernel isomorphism
+\[
+  \kappa\colon \ker(L_1\oplus D_1)\times\ker(L_2\oplus D_2)\xrightarrow{\ \sim\ }\ker(L_3\oplus D_3),
+\]
+there is a unique $\mathbb{Z}$-linear isomorphism
+\[
+  \Phi\colon o_{p,q}\otimes_{\mathbb{Z}} o_{q,r}\xrightarrow{\ \sim\ } o_{p,r}
+\]
+satisfying \texttt{FloerGluingFormula}\,$d\,S\,\kappa\,\Phi$ for all kernel and auxiliary frames $k_i,f_i$ and all $x_i\in o$.
+
+\textbf{Reference.} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S C.13.2 and (C.13.5), p.~193; the underlying analytic statement is Floer--Hofer [FH93, Theorem 10].
+
+\textbf{Proof route (pure linear algebra).}
+\begin{enumerate}
+\item The three determinant lines $V_i=\det(m_i)$ are one dimensional (\texttt{determinantModel\_finrank}); choose reference frames and let $v_i\in V_i$ be the preimages of $1$ under the stabilization coordinates \texttt{stabilizationScalar}.
+\item \texttt{signedLine} produces an isomorphism $m\colon o_1\otimes o_2\simeq o_3$ which on the reference generators multiplies by $\sigma=(-1)^{(\dim K_1+n_1)n_2}\in\{\pm1\}$ and which satisfies the same identity after simultaneous rescaling $(v_1,v_2,v_3)\mapsto(t v_1,u v_2,tu\,v_3)$.
+\item Under a change of kernel and auxiliary frames $(k_i,f_i)\mapsto(k_i',f_i')$, \texttt{coord\_frameChange} gives
+\[
+  \mathrm{stabilizationScalar}(k',f') = (k'\!\det k)(f\det f')\,\mathrm{stabilizationScalar}(k,f),
+\]
+so the unit vector scales by the inverse determinant.  On the glued side, \texttt{joinedFrame\_det} gives
+\[
+  (K'_1\oplus K'_2)\det(K_1\oplus K_2) = (k'_1\det k_1)(k'_2\det k_2),
+\]
+and likewise for the auxiliary frames.  Hence the glued factor is the product of the two side factors, and the $t,u,tu$ scaling law of \texttt{signedLine} yields exactly \texttt{FloerGluingFormula} for arbitrary frames.
+\item Uniqueness: evaluating \texttt{FloerGluingFormula} on the reference frames gives the characterizing condition of \texttt{signedLine}, so any solution equals $m$.
+\end{enumerate}
+
+\textbf{Lean.} \texttt{Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Formula/Basic.lean}, theorem \texttt{proved}.  Auxiliary lemmas: \texttt{stabilizationScalar\_frameChange}, \texttt{stabilizationScalar\_symm\_one\_frameChange}, \texttt{linearEquiv\_symm\_one\_of\_apply\_eq}, \texttt{det\_frame\_ne\_zero}.
