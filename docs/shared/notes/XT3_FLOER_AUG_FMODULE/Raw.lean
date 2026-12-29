@@ -1,4 +1,4 @@
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.Layers
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.Degree
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.CellLaws
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.HEqEZ
 noncomputable section
