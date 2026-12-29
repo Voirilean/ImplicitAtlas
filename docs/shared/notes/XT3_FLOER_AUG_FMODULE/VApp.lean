@@ -10,7 +10,7 @@ variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {D : FlowCategoryDiagram Z
   {data : AugmentationData A R}
 open ResolutionPullback.Atlas FaceObs ActObs ProdNatural VA
 open scoped Classical
-set_option maxHeartbeats 620000
+set_option maxHeartbeats 830000
 set_option synthInstance.maxHeartbeats 500000
 
 
@@ -112,9 +112,7 @@ theorem vleft
       prodRel coh oc pc prods d' ≫ nf coh oc pc faces e' := by
   rewrite [nf_nu]
   symm
-  rewrite (config := {transparency := .default}) [← totalId (rd coh Y)]
-  unfold prodRel nf prodTotal
-  refine prod_square (F₁ := rd coh X') (G₁ := rd coh Y) (K₁ := rd coh T')
+  have HV := prod_square (F₁ := rd coh X') (G₁ := rd coh Y) (K₁ := rd coh T')
     (F₂ := rd coh X) (G₂ := rd coh Y) (K₂ := bdg coh T)
     (faceStratum D.X e) (faceStratum_strictMono e) (fun s => s) strictMono_id
     (faceStratum D.X e') (faceStratum_strictMono e')
@@ -124,16 +122,20 @@ theorem vleft
     (bf coh oc pc faces e')
     (rp coh oc pc prods d') (bp coh oc pc prods d)
     (ezR coh X' Y) (ezR coh X Y) (fun p => (prodStratum_faceStratum_left D.X d e d' e' h₁ h₂ p.1 p.2).symm)
-    (fun p q h => ?_)
-  have qv := (thenHEq (postProd d' (prods d').input h.1 h.2)
-    (facHEq coh oc pc faces e' (prodStratum_mono D.X d' h.1 h.2))
-    (fcast coh e' (prodStratum_mono D.X d' h.1 h.2))).trans
-      ((hf h.1 h.2).trans (thenHEq
-        (tensEq (postFace coh oc pc faces e h.1) (rfl : 𝟙 ((rd coh Y).obj _ _ h.2) = _))
-        (prdHEq d (prods d).input (faceStratum_mono D.X e h.1) h.2)
-        (pcast (data:=data) d (faceStratum_mono D.X e h.1) h.2)).symm)
-  dsimp only [rp, rf, HA.DiagramHom.comp, comapHom] 
-  exact qv
+    (fun p q h => by
+      have qv := (thenHEq (postProd d' (prods d').input h.1 h.2)
+        (facHEq coh oc pc faces e' (prodStratum_mono D.X d' h.1 h.2))
+        (fcast coh e' (prodStratum_mono D.X d' h.1 h.2))).trans
+          ((hf h.1 h.2).trans (thenHEq
+            (tensEq (postFace coh oc pc faces e h.1) (rfl : 𝟙 ((rd coh Y).obj _ _ h.2) = _))
+            (prdHEq d (prods d).input (faceStratum_mono D.X e h.1) h.2)
+            (pcast (data:=data) d (faceStratum_mono D.X e h.1) h.2)).symm)
+      dsimp only [rp, rf, HA.DiagramHom.comp, comapHom] 
+      dsimp only [bp, diagProd, prodHom, tensorDiagramHom, bdApp, shiftedHom, bdArrow,
+        HA.DiagramHom.id] at qv ⊢
+      exact qv)
+  rw [totalId] at HV
+  exact HV
 end
 section
 variable {T X Y Y' T' : FlowTriple P}
@@ -151,9 +153,7 @@ theorem vright
       prodRel coh oc pc prods d' ≫ nf coh oc pc faces e' := by
   rewrite [nf_nu]
   symm
-  rewrite (config := {transparency := .default}) [← totalId (rd coh X)]
-  unfold prodRel nf prodTotal
-  refine prod_square (F₁ := rd coh X) (G₁ := rd coh Y') (K₁ := rd coh T')
+  have HV := prod_square (F₁ := rd coh X) (G₁ := rd coh Y') (K₁ := rd coh T')
     (F₂ := rd coh X) (G₂ := rd coh Y) (K₂ := bdg coh T) 
     (fun s => s) strictMono_id (faceStratum D.X e) (faceStratum_strictMono e)
     (faceStratum D.X e') (faceStratum_strictMono e')
@@ -163,16 +163,20 @@ theorem vright
     (bf coh oc pc faces e')
     (rp coh oc pc prods d') (bp coh oc pc prods d)
     (ezR coh X Y') (ezR coh X Y) (fun p => (prodStratum_faceStratum_right D.X d e d' e' h₁ h₂ p.1 p.2).symm)
-    (fun p q h => ?_)
-  have qv := (thenHEq (postProd d' (prods d').input h.1 h.2)
-    (facHEq coh oc pc faces e' (prodStratum_mono D.X d' h.1 h.2))
-    (fcast coh e' (prodStratum_mono D.X d' h.1 h.2))).trans
-      ((hf h.1 h.2).trans (thenHEq
-        (tensEq (rfl : 𝟙 ((rd coh X).obj _ _ h.1) = _) (postFace coh oc pc faces e h.2))
-        (prdHEq d (prods d).input h.1 (faceStratum_mono D.X e h.2))
-        (pcast (data:=data) d h.1 (faceStratum_mono D.X e h.2))).symm)
-  dsimp only [rp, rf, HA.DiagramHom.comp, comapHom] 
-  exact qv
+    (fun p q h => by
+      have qv := (thenHEq (postProd d' (prods d').input h.1 h.2)
+        (facHEq coh oc pc faces e' (prodStratum_mono D.X d' h.1 h.2))
+        (fcast coh e' (prodStratum_mono D.X d' h.1 h.2))).trans
+          ((hf h.1 h.2).trans (thenHEq
+            (tensEq (rfl : 𝟙 ((rd coh X).obj _ _ h.1) = _) (postFace coh oc pc faces e h.2))
+            (prdHEq d (prods d).input h.1 (faceStratum_mono D.X e h.2))
+            (pcast (data:=data) d h.1 (faceStratum_mono D.X e h.2))).symm)
+      dsimp only [rp, rf, HA.DiagramHom.comp, comapHom] 
+      dsimp only [bp, diagProd, prodHom, tensorDiagramHom, bdApp, shiftedHom, bdArrow,
+        HA.DiagramHom.id] at qv ⊢
+      exact qv)
+  rw [totalId] at HV
+  exact HV
 end
 section
 variable {T T₁ T₂ A₁ B C : FlowTriple P} (d₁ : ProdDatum T₁ A₁ B)
@@ -189,8 +193,7 @@ theorem vtriple
     HA.tensorMap (prodRel coh oc pc prods d₁) (𝟙 _) ≫ prodTotal coh oc pc prods d₂ =
       (assocIso (rk coh A₁) (rk coh B) (rk coh C)).hom ≫
         HA.tensorMap (𝟙 _) (prodRel coh oc pc prods d₃) ≫ prodTotal coh oc pc prods d₄ := by
-  unfold prodRel prodTotal
-  refine ezTriple (rd coh A₁) (rd coh B) (rd coh C) (rd coh T₁)
+  have HV := ezTriple (rd coh A₁) (rd coh B) (rd coh C) (rd coh T₁)
     (rd coh T₂) (bdg coh T)
     (fun q => prodStratum D.X d₁ q.1 q.2) (prodStratum_strictMono d₁)
     (fun q => prodStratum D.X d₂ q.1 q.2) (prodStratum_strictMono d₂)
@@ -199,20 +202,21 @@ theorem vtriple
     (rp coh oc pc prods d₁) (bp coh oc pc prods d₂)
     (rp coh oc pc prods d₃) (bp coh oc pc prods d₄)
     (ezR coh A₁ B) (ezR coh T₁ C) (ezR coh B C) (ezR coh A₁ T₂)
-    (prodStratum_assoc D.X d₁ d₂ d₃ d₄) ?_
-  intro x s y t z u h₁ h₂ h₃
-  have k := pcast (data:=data) d₂ (prodStratum_mono D.X d₁ h₁ h₂) h₃
-  have l := thenHEq
-    (tensEq (postProd d₁ (prods d₁).input h₁ h₂) (rfl : 𝟙 ((rd coh C).obj z u h₃) = _))
-    (prdHEq d₂ (prods d₂).input (prodStratum_mono D.X d₁ h₁ h₂) h₃) k
-  have qv := (thenHEq (rfl : (assocIso ((rd coh A₁).obj x s h₁) ((rd coh B).obj y t h₂)
-      ((rd coh C).obj z u h₃)).inv = _) l k).trans
-    ((hf h₁ h₂ h₃).trans (thenHEq
-      (tensEq (rfl : 𝟙 ((rd coh A₁).obj x s h₁) = _) (postProd d₃ (prods d₃).input h₂ h₃))
-      (prdHEq d₄ (prods d₄).input h₁ (prodStratum_mono D.X d₃ h₂ h₃))
-      (pcast (data:=data) d₄ h₁ (prodStratum_mono D.X d₃ h₂ h₃))).symm)
-  dsimp only [rp, rf, HA.DiagramHom.comp, comapHom] 
-  exact qv
+    (prodStratum_assoc D.X d₁ d₂ d₃ d₄) (fun x s y t z u h₁ h₂ h₃ => by
+      have k := pcast (data:=data) d₂ (prodStratum_mono D.X d₁ h₁ h₂) h₃
+      have l := thenHEq
+        (tensEq (postProd d₁ (prods d₁).input h₁ h₂) (rfl : 𝟙 ((rd coh C).obj z u h₃) = _))
+        (prdHEq d₂ (prods d₂).input (prodStratum_mono D.X d₁ h₁ h₂) h₃) k
+      have qv := (thenHEq (rfl : (assocIso ((rd coh A₁).obj x s h₁) ((rd coh B).obj y t h₂)
+          ((rd coh C).obj z u h₃)).inv = _) l k).trans
+        ((hf h₁ h₂ h₃).trans (thenHEq
+          (tensEq (rfl : 𝟙 ((rd coh A₁).obj x s h₁) = _) (postProd d₃ (prods d₃).input h₂ h₃))
+          (prdHEq d₄ (prods d₄).input h₁ (prodStratum_mono D.X d₃ h₂ h₃))
+          (pcast (data:=data) d₄ h₁ (prodStratum_mono D.X d₃ h₂ h₃))).symm)
+      dsimp only [rp, rf, HA.DiagramHom.comp, comapHom] 
+      dsimp only [bp, diagProd, prodHom, tensorDiagramHom, bdApp, shiftedHom, bdArrow] 
+      exact qv)
+  exact HV
 end
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
 end
