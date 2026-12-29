@@ -1,0 +1,18 @@
+\section{Proof Overview for \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP\_L\_ITER\_TUBE}}
+
+This card proves \texttt{EndpointLeftIterTubeProjBundle} in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Associativity.EndpointCompare.LeftIterated.TubeProj}.
+
+\subsection{Architecture}
+\begin{enumerate}
+  \item \textbf{Fiberwise Algebra (\texttt{EndpointProjDsAlg})}:
+    Establishes linearity, $1$-periodicity in the $t$-coordinate, anti-linearity with respect to $J_q$, and evaluation along $\mathrm{planeDir}\,0$ and $\mathrm{planeDir}\,1$ for \texttt{endpointProjDs}.
+  \item \textbf{Smooth Cutoff Bounds (\texttt{CutoffHelpers})}:
+    Bounds all derivatives up to order $k-1$ of a compactly supported smooth bump $\psi \in C^\infty_c([0,1])$, including boundary vanishing at $0$ and $1$ by continuity.
+  \item \textbf{Pure Weighted Tail Estimates (\texttt{PureTail})}:
+    Proves weak-derivative extension across bands, product/Leibniz rules for compactly supported $s$-cutoffs, the reflection-shift cutoff bound with factor $\exp(\delta(2(c+1)-S))$ (via $L = S/2$, $M_1 = c-1$, $M_2 = c+1$), $s$-independent periodic matrix multiplier bounds, and tail norm decay $\lim_{R\to\infty} \|\cdot\|_{W^{m,2}_\delta(s>R)} = 0$.
+  \item \textbf{Tube Matrix \& Norm Reduction (\texttt{TubeMatrix})}:
+    Constructs the $1$-periodic smooth family of linear maps $M_d(t)$ relating the source and target tube trivializations of \texttt{endpointProjDs} for arbitrary end $b_{\mathrm{end}} \in \{\mathrm{false},\mathrm{true}\}$, and shows that when a target $(0,1)$-form vanishes for $s \le \max(R_{\mathrm{patch}}, \mathrm{cut})$, its target norm equals the sum of the two directional tail norms on that end.
+  \item \textbf{Main Theorems (\texttt{MainProofs})}:
+    Combines the above to construct the bounded linear cross-end operators \texttt{crossProjDs\_neg\_to\_pos} and \texttt{crossProjDs\_pos\_to\_neg} (with operator norm $\le C e^{\delta(2(c+1)-S)}$) and the self-end tail decay \texttt{selfTailProjDs\_tendsto\_zero}.
+\end{enumerate}
