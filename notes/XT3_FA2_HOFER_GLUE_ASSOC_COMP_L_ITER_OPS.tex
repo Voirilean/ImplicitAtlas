@@ -1,0 +1,46 @@
+\section{左迭代端点比较所用的截断平移与估计}
+
+\noindent
+\texttt{LeftIterated.ShiftOps.proved} 证明
+\texttt{EndpointLeftIterShiftOpsStep}。方向为从
+\texttt{EndpointLeftIterTubeProjBundle} 推出
+\texttt{EndpointLeftIterShiftOpsBundle}，其中只使用输入的单向尾项衰减。
+参见 Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+附录 C.13，式 (C.13.5) 与 (C.13.22)--(C.13.24)，特别是第 199 页关于
+核预粘合、正交投影及其误差的讨论。下列算子命题给出此处需要的分析细节。
+它们本身不声称已经实现了两种粘合的比较。
+
+\paragraph{截断平移。}
+设 $T_{\varphi,c}\xi(t,s)=\varphi(s)\xi(t,s+c)$。
+\texttt{along\_cut} 在含 $\operatorname{tsupp}\varphi$ 的匹配开集上应用
+局部 Sobolev 平移与乘法定理。若某端截断为零，则该端的尾部条件自动成立。
+在截断最终为一的一端，取同一条轨道上的同一管坐标，增大紧核心后转移尾部估计。
+这个论证同时覆盖左右半直线及有限条带。条带为空时两端均为零。
+\texttt{source\_cut} 与 \texttt{target\_cut} 用闭图定理得连续线性映射。
+靶空间的反线性条件由非零区间上 $J$ 与底映射的匹配保证。
+\texttt{target\_rep\_ae'} 通过考察差的两个坐标证明代表元几乎处处唯一。
+
+\paragraph{弱方程与范数。}
+\texttt{weakEquation\_cutShift} 在匹配区应用弱乘积公式及弱方程右端的唯一性。
+交换项为
+\[
+ \tfrac{\varphi'(s)}2 (ds\otimes\xi(t,s+c)-dt\otimes J\xi(t,s+c)).
+\]
+只在 $\varphi'(s)\ne0$ 时用颈部匹配条件替换 $J$ 和轨道。
+\texttt{cut\_l2} 利用基本条带纵向平移保测度及 $|\varphi|\le1$ 得平方范数单调性。
+\texttt{add\_l2} 将差的平方范数展开，得到和的平方范数上界。
+
+\paragraph{Neumann 级数。}
+\texttt{solve} 对两片或三片均使用 $N(y)=\sum_i\|S_i y\|$。
+由重构公式有 $\|y\|\le(\sum_i\|R_i\|)N(y)$。
+$N(Ey)\le N(y)/2$ 保证 $\sum_{j\ge0}(-E)^j y$ 在原 Banach 空间绝对收敛。
+其和 $z$ 满足 $z+Ez=y$，由 $N(z)\le N(y)+N(Ez)$ 得 $N(z)\le2N(y)$。
+
+\paragraph{一致尾项。}
+\texttt{kernel\_lower} 将稳定化核上的正定二次型与原范数比较，取 $d>0$ 使
+$d\|x\|\le\|x\|_{\ell^2\oplus L^2}$。取有限基，设第 $i$ 个坐标的范数上界为 $K_i$。
+对每个基向量应用给定的单向尾项衰减，误差取 $\varepsilon d/(1+\sum_i K_i)$，
+再取有限个阈值的共同上界。\texttt{sum\_rep} 通过代表元的线性与几乎处处相等
+识别有限和，\texttt{self\_tail} 遂得到 $\varepsilon\|x\|_{\ell^2\oplus L^2}$ 的界。
+取共同上界及分母加一均允许零维核。
