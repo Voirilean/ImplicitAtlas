@@ -1,0 +1,96 @@
+\section{Left-Endpoint Iterated Two-Fold versus Three-Fold Pregluing Estimate
+(\texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP\_L})}
+
+\subsection{Target Statement and Literature Alignment}
+We establish `ImplicitAtlas.Full.EL.FloerGluingAssoc.TripleEndpointClosenessLeftStep`
+(statement in `src/ImplicitAtlas/Specs/Full/EL/FloerGluingAssocEndpointSplit.lean`), the
+left-endpoint case of Pardon's comparison of iterated two-fold gluing with simultaneous
+three-fold gluing, arXiv:1309.2370v6, \S C.13.5, pp.~197--199, inequalities
+(C.13.22)--(C.13.24), together with Floer--Hofer [FH93, Proposition~9 and Theorem~10].
+
+For a smooth end-constant triple $D : \texttt{SmoothTripleData}\ T\ p\ q\ r\ s\ k\ \delta$,
+neck lengths $L_1, L_2, L'_2, L'_1$, iterated gluings $g_L : \texttt{LeftIteratedGluing}$,
+$g_R : \texttt{RightIteratedGluing}$ and a triple-gluing family
+$F : \texttt{TripleGluingFamily}$, the claim is the existence of a threshold
+$M_1 \ge R_0 + 4$ (depending only on $D$) such that, whenever
+\[
+  M_1 \le L_1, \quad M_1 + L_1 \le L_2, \quad M_1 \le L'_2, \quad M_1 + L'_2 \le L'_1,
+\]
+every continuous linear map $\Psi_0 : D.K \to_L \texttt{Aux}\ D.n \times F.W$ satisfying
+$\texttt{TripleOrthogonalProj}\ F\ 0\ \Psi_0$ and the uniform lower bound
+$\tfrac12\, \texttt{tripleL2Norm}\ D\ x \le \texttt{gluedL2Norm}\ (F.\texttt{inner}\ 0)\ (\Psi_0\ x)$
+obeys
+\[
+  \texttt{gluedL2Norm}\ (F.\texttt{inner}\ 0)\
+    \bigl(F.\texttt{leftIteratedEquiv}\ x - \Psi_0\ x\bigr)
+  \;\le\; \tfrac14\, \texttt{tripleL2Norm}\ D\ x
+  \qquad (x : D.K).
+\]
+
+\subsection{Flat Two-Child Decomposition}
+The estimate is decomposed, in the new shared specification file
+`ImplicitAtlas.Specs.Full.EL.FloerGluingAssocEndpointLeftSplit`, into two independent
+flat sub-goals.
+
+\paragraph{(1) \texttt{EndpointLeftProjectionGapStep}
+(card \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP\_L\_PROJ}).}
+Pure orthogonal-projection geometry.  Since
+$\Psi_0\,x \in \ker(\texttt{stabilizedValue}\ (F.\texttt{path}\ 0).\texttt{val}\ (F.M\ 0))$
+and $F.\texttt{leftIteratedEquiv}\ x$ lies in the same stabilized kernel, the difference
+$v - u := F.\texttt{leftIteratedEquiv}\ x - \Psi_0\,x$ belongs to the kernel, while
+$g - u := F.G\ 0\ x - \Psi_0\,x$ is orthogonal to the kernel by
+\texttt{TripleOrthogonalProj.ortho}, for the direct-sum inner product
+$\texttt{stdAuxInnerProduct}\ D.n \oplus F.\texttt{inner}\ 0$.  Pythagoras,
+$q(g - v) = q(g - u) + q(v - u)$ with
+$q(a) = \sum_i a_1(i)^2 + F.\texttt{inner}\ 0\ (a_2)\ (a_2)
+ = \texttt{gluedL2Norm}^2$, gives
+\[
+  \texttt{gluedL2Norm}\ (F.\texttt{inner}\ 0)\ (v - u)
+  \;\le\; \texttt{gluedL2Norm}\ (F.\texttt{inner}\ 0)\ (g - v).
+\]
+No analytic input and no lower bound on $\Psi_0$ is used.
+
+\paragraph{(2) \texttt{EndpointLeftIteratedTripleGapStep}
+(card \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP\_L\_ITER}).}
+The analytic core: above a threshold $M_1 \ge R_0 + 4$ depending only on $D$,
+\[
+  \texttt{gluedL2Norm}\ (F.\texttt{inner}\ 0)\
+    \bigl(F.G\ 0\ x - F.\texttt{leftIteratedEquiv}\ x\bigr)
+  \;\le\; \tfrac14\, \texttt{tripleL2Norm}\ D\ x .
+\]
+Following the proof sketch of (C.13.22)--(C.13.24), this compares the representative
+$\texttt{triplePreglueRep}\ (c\ 0)\ \xi_1\ \xi_2\ \xi_3$ of $F.G\ 0\ x$ at
+$c\ 0 = \texttt{tripleCentersL}\ L_1\ L_2 = (L_2+L_1, L_2-L_1, -L_2)$ (from
+\texttt{TripleGluingFamily.G\_rep}) with the iterated two-fold cutoff formula obtained from
+$g_L.\texttt{d}_{12}$ and $g_L.\texttt{d}_L$ and the projections
+$g_L.S_{12}.\texttt{proj}$, $g_L.S_L.\texttt{proj}$ (from \texttt{Glued}).  Outside the
+neck strips (where the cutoff coefficients $\texttt{floerCut}$ differ) the two formulas
+coincide; the cutoff differences are supported on the strips
+$y_1 \in [1 - L_1/2,\, 2]$ (the $m_2$ term) and $y_1 \in [-L_1/2 - 2,\, -1]$ (the $m_3$
+term), whose distance from the ends is at least $M_1 - 2$.  The weighted tail norms
+$e^{2\delta|s|}$ ($\delta > 0$) of the source models of $D.m_i$ bound the $L^2$ mass of
+these strips by $C e^{-\delta M_1}\lVert x\rVert^2$, and \texttt{TripleGluingFamily.inner\_l2}
+identifies $\texttt{gluedL2Norm}$ with the metric $L^2$ integral over one period.  The
+pre-gluing residual $x - \texttt{proj}(\texttt{preglueKernel}\ x)$ is controlled by the
+pre-gluing estimate of [FH93, Proposition~9] (the near-kernel statement of the same type
+as \texttt{FloerGluingLinearSurj}).  Choosing $M_1$ large enough absorbs all constants and
+produces the factor $1/4$.
+
+\subsection{Reduction}
+In `src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Associativity/EndpointCompare/LeftCompare.lean`
+we prove
+\[
+  \texttt{TripleEndpointClosenessLeftStep}
+\]
+from the two sub-lemmas: given the thresholds $M_1$ of
+\texttt{EndpointLeftProjectionGapStep} and $M_2$ of
+\texttt{EndpointLeftIteratedTripleGapStep}, the common threshold
+$\max(M_1, M_2)$ satisfies the chain of inequalities
+\[
+  \texttt{gluedL2Norm}\ (F.\texttt{inner}\ 0)\ (F.\texttt{leftIteratedEquiv}\ x - \Psi_0\ x)
+  \le \texttt{gluedL2Norm}\ (F.\texttt{inner}\ 0)\ (F.G\ 0\ x - F.\texttt{leftIteratedEquiv}\ x)
+  \le \tfrac14\,\texttt{tripleL2Norm}\ D\ x ,
+\]
+using monotonicity of the neck-length hypotheses in the threshold.
+The reduction proof is `sorry`-free and was checked by the Lean~4 kernel in
+\texttt{SPLIT\_TYPECHECK}.
