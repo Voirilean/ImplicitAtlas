@@ -1,5 +1,4 @@
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Place
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Route
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Slot
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
 noncomputable section
@@ -26,16 +25,6 @@ variable {X Y : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
   (ext : RelativeExteriorProduct A B P hA hB hP)
 
 
-theorem slot_place {U : Type} [TopologicalSpace U] [CompactSpace U] [T2Space U]
-    {α : Type} [DecidableEq α] [Fintype α] {k : ℤ}
-    (B : GA.Atlas U α k) (hb : GA.UnitsAt B.lab R)
-    {p : ℕ} (σ : HA.BarFlag (Finset α) p) {I J : Finset α}
-    (hi : σ 0 = I) (hj : σ (Fin.last p) = J) (h : I ≤ J) (n : ℤ)
-    (x : (partialCx R B I J).X (n+p)) :
-    slot (relDiagram B R hb (fullSupport U)) σ hi hj h n x = place B hb σ hi hj n x := by
-  subst I J
-  rfl
-
 theorem ext_flags (i j n : ℤ) (h : i+j=n)
     (x : (partialCx R A (σ 0) (σ (Fin.last p))).X (i+p))
     (y : (partialCx R B (τ 0) (τ (Fin.last q))).X (j+q)) :
@@ -47,12 +36,16 @@ theorem ext_flags (i j n : ℤ) (h : i+j=n)
       (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) * (-1:R)^π.invCount) •
       place P hP (route σ τ π) (route_lo σ τ π) (route_hi σ τ π) n
         (pp R ext (σ 0) (σ (Fin.last p)) (τ 0) (τ (Fin.last q)) (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y) := by
-  obtain ⟨z,u,hu,heq⟩ := ActProd.rel_full R ext
-  rw [heq]
-  refine (route_diagram σ τ (relDiagram A R hA (fullSupport X)) (relDiagram B R hB (fullSupport Y))
-    (relDiagram P R hP (fullSupport (X × Y))) u z i j n h x y).trans ?_
-  refine Finset.sum_congr rfl fun π _ => ?_
-  rw [hu, slot_place]
-  rfl
+  exact route_for σ τ (relDiagram A R hA (fullSupport X))
+    (relDiagram B R hB (fullSupport Y)) (relDiagram P R hP (fullSupport (X × Y)))
+    (ext.rel (fullSupport X) (fullSupport Y) ≫
+      eqToHom (congrArg (virtualRel P R hP).obj productSupport_fullSupport))
+    (fun a b _ => ext.partialProduct a.1 b.1 a.2 b.2 (fullSupport X) (fullSupport Y) ≫
+      eqToHom (congrArg (partialRel P R (productIndex a.1 a.2) (productIndex b.1 b.2)).obj
+        productSupport_fullSupport))
+    (ActProd.rel_full R ext) i j n h x y
+    (fun π => place P hP (route σ τ π) (route_lo σ τ π) (route_hi σ τ π) n)
+    (fun π => slot_place P hP (route σ τ π) (route_lo σ τ π) (route_hi σ τ π)
+      (productIndex_mono (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))) n)
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
