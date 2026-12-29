@@ -1,0 +1,24 @@
+\section{Reduction of \texttt{XT3\_FLOER\_AUG\_LAMBDA}}
+
+We decompose the construction of the $H$-invariant chain system $(\lambda, \mu, \mathrm{coneIso})$
+with the $(-1)^{\operatorname{vdim} t}$ fundamental-class sign (Definition~7.5.3(iv), repaired by
+\texttt{FIX\_FA\_AUG\_LAMBDA\_SIGN}) into two flat proof subcards on top of the completed
+cone-pinning theorem \texttt{augConePinned} (\texttt{XT3\_FLOER\_AUG\_LAMBDA\_CONE}):
+
+\begin{enumerate}
+  \item \texttt{XT3\_FLOER\_AUG\_LAMBDA\_STEP}: encapsulates the signed one-step triple extension
+        theorem \texttt{augLambdaStep}, delegating directly to the existing signed boundary card
+        \texttt{XT3\_FLOER\_AUG\_SIGNED\_BDRY} (\texttt{augBoundaryExtendSigned}) without duplicating
+        its geometric boundary-class proof.
+  \item \texttt{XT3\_FLOER\_AUG\_LAMBDA\_INDUCT}: given the pinned cone isomorphisms \texttt{val}
+        (together with bijectivity, pinning, and uniqueness) and the signed one-step extension
+        hypothesis \texttt{hstep}, constructs the full $H$-invariant chain system $(c, \mu, \mathrm{coneIso})$
+        by well-founded induction using \texttt{XT3\_FLOER\_AUG\_LAMBDA\_ACT} and
+        \texttt{XT3\_FLOER\_ODD\_OMEGA}. Because both dependencies are already completed, this child card
+        is immediately \texttt{READY}.
+\end{enumerate}
+
+In \texttt{AugLambda/Main.lean}, \texttt{chainSystem} extracts \texttt{val} and \texttt{hval} from
+\texttt{augConePinned}, applies \texttt{augLambdaStep} to the bijectivity and pinning projections
+of \texttt{hval}, and invokes \texttt{augLambdaInduct} with \texttt{val}, \texttt{hval}, and
+\texttt{hstep}.
