@@ -53,12 +53,12 @@ theorem flags_square (m k n : ℤ) (hm : m+k=n)
   have hi := prodStratum_mono D.X d i i'
   have hl := prodStratum_mono D.X d l l'
   have hr := prodStratum_mono D.X d r r'
-  have hIJ := joint_mono data d pin h h' (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))
+  have hIJ := joint_mono data d pin h h' (σ.monotone (Fin.zero_le (Fin.last p))) (τ.monotone (Fin.zero_le (Fin.last q)))
   rw [rel_place data T hs hi hl hr (routeT data d pin h h' σ τ π) (routeT_lo data d pin h h' σ τ π)
     (routeT_hi data d pin h h' σ τ π) hIJ (n-(-1)),step_smul]
   refine place_congr _ _ _ _ _ _ _ _ _ (route_comm data d pin h i l r h' i' l' r' σ τ π) _ _ ?_
-  exact vertex_square data d pin h i l r h' i' l' r' (σ.monotone (Fin.zero_le _))
-    (τ.monotone (Fin.zero_le _)) m k p q
+  exact vertex_square data d pin h i l r h' i' l' r' (σ.monotone (Fin.zero_le (Fin.last p)))
+    (τ.monotone (Fin.zero_le (Fin.last q))) m k p q
     (n-(-1)-(prodStratum D.X d a a').codim+(p+q:ℕ))
     (n-(-1)-(prodStratum D.X d c c').codim+(p+q:ℕ))
     (by rw [codim_prodStratum]; omega) (by rw [codim_prodStratum]; omega) (by omega) x y
