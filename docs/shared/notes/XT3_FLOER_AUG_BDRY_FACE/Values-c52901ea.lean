@@ -21,7 +21,7 @@ set_option maxRecDepth 6000
 section
 variable {X Z : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
   [TopologicalSpace Z] [CompactSpace Z] [T2Space Z]
-  {ι μ : Type} [DecidableEq ι] [Fintype ι] [DecidableEq μ] {d d' : ℤ}
+  {ι μ : Type} [DecidableEq ι] [DecidableEq μ] {d d' : ℤ}
 theorem refValue_scale (A : GA.Atlas X ι d) (R : Type) [CommRing R] (pA : GA.Atlas Z μ d')
     (O : GA.OrientationSystem Z ℤ) (e : GA.OrientationIdentification pA ℤ O) (f : ι → μ)
     (m : ∀ I : Finset ι, C(A.charts.space I, pA.charts.space (I.image f)))
