@@ -3987,11 +3987,11 @@ private theorem cont_comp_fixed {X Y Z : Type} [NormedAddCommGroup X] [NormedSpa
   exact hc.comp hA
 
 theorem LocalFrame.cont_diag : Continuous V.diag :=
-  (cont_comp_fixed V.cont_B (ContinuousLinearMap.fst ℝ _ _)).add
-    (cont_comp_fixed V.cont_A (ContinuousLinearMap.snd ℝ _ _))
+  (cont_comp_fixed (X := Aux U.n × V.D.W) V.cont_B (ContinuousLinearMap.fst ℝ (Aux U.n) V.D.W)).add
+    (cont_comp_fixed (X := Aux U.n × V.D.W) V.cont_A (ContinuousLinearMap.snd ℝ (Aux U.n) V.D.W))
 
 theorem LocalFrame.cont_off : Continuous V.off :=
-  cont_comp_fixed V.cont_K (ContinuousLinearMap.snd ℝ _ _)
+  cont_comp_fixed (X := Aux U.n × V.D.W) V.cont_K (ContinuousLinearMap.snd ℝ (Aux U.n) V.D.W)
 
 end ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.PathDeform.Family.L3
 end
@@ -4370,7 +4370,9 @@ theorem pull_compact (s : unitInterval) (η : Form T)
     simp only [θ,ζ,hs _ hy,ContinuousLinearMap.comp_zero]
   obtain ⟨u,_,hu⟩ := (V.carries R θ hθ).mp ⟨fun _ => x,continuous_const,
     fun t => F.tgt_rep (γ t) _ _ hζ⟩
-  exact ⟨u s, by simpa only [pull,he] using hu s⟩
+  refine ⟨u s,?_⟩
+  rw [← he]
+  exact hu s
 
 def part (b : Bool) : ℝ → ℝ := if b then stepUp 0 else stepDown 0
 
@@ -4625,7 +4627,7 @@ theorem frame_overlap {R : ℕ} {c L : ℝ} (hL : (R:ℝ) + c + 4 ≤ L)
   ext w
   change (V.σ s _).toContinuousLinearMap w = (Z.σ s _).toContinuousLinearMap w
   rw [V.matrix,Z.matrix]
-  simp only [standardMatrix,h1,h2,he,hm]
+  simp only [Bool.not_true,standardMatrix,h1,h2,he,hm]
 
 end ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.PathDeform.Family.L3
 end
@@ -4783,7 +4785,15 @@ theorem comm_shift (s : unitInterval) (G : FloerModelledDatum T p' q' k d)
   have he : deriv (collar b c) (y 1) / 2 =
       -(bump b L c (y 1) * (deriv absSmooth ((y - axial b L) 1) / 2)) :=
     deriv_sign b L c _ hL hc h0
-  simp only [commForm,he,neg_smul,smul_smul,hJ,hu]
+  let act (J : AlmostComplexStructure T.I T.M) (z : T.M) : T.E :=
+    J.endo z (ξ (y - axial b L))
+  have hact :
+      (G.stage.includeData.1.raw.path.J (y 1)).endo (G.stage.includeData.1.raw.liftMap y)
+        (ξ (y - axial b L)) =
+      ((V.X s).includeData.1.raw.path.J ((y - axial b L) 1)).endo
+        ((V.X s).includeData.1.raw.liftMap (y - axial b L)) (ξ (y - axial b L)) :=
+    congrArg₂ act hJ hu
+  simp only [commForm,he,neg_smul,smul_smul,hact]
 
 end ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.PathDeform.Family.L3
 end
@@ -4877,6 +4887,7 @@ theorem wide_diag (s : unitInterval) (b : Bool) (c L : ℝ) (hc : 2 ≤ c)
     · rw [show collar b c (y 1) = 1 from stepUp_one_of_le (by linarith),one_smul]
     · rw [part_zero b _ h,zero_smul,smul_zero]
   have hh := congrArg (collar b c (y 1) • ·) hy
+  dsimp only at hh
   rw [wide_sub_add,he,keep,smul_sub,smul_add,wide_stab V s b L c hc hL β hsβ y,
     incoming_keep b c L hc] at hh
   exact hh
@@ -4908,16 +4919,16 @@ theorem cut_output (s : unitInterval) (G : FloerModelledDatum T p' q' k d)
   have hK := V.comm s w ξ κ hξ hκ
   refine targetModel_rel_of_ae _ hζ ?_
   filter_upwards [he, Seminorm.ae_shift (-axial b L) hK] with y hy hk
-  change ζ y = collar b c (y 1) • wide b L (V.σ s) α y +
-    commForm G.stage.includeData.1.raw (collar b c) (fun z => ξ (z-axial b L)) y at hy
-  rw [hy,comm_shift V s G b c L hc hL hmap hpath ξ y,wide_incoming b c L hc _ _ hov,
-    sub_eq_add_neg]
-  have hkw : wide b L (V.σ s) κ y =
-      commForm (V.X s).includeData.1.raw absSmooth ξ (y - axial b L) := by
+  let m : Form T := commForm G.stage.includeData.1.raw (collar b c) (fun z => ξ (z-axial b L))
+  let n : Form T := commForm (V.X s).includeData.1.raw absSmooth ξ
+  have hm : m y = -(bump b L c (y 1) • n (y-axial b L)) :=
+    comm_shift V s G b c L hc hL hmap hpath ξ y
+  have hkw : wide b L (V.σ s) κ y = n (y - axial b L) := by
     unfold wide
     rw [sub_eq_add_neg]
     exact hk
-  rw [hkw]
+  change ζ y = collar b c (y 1) • wide b L (V.σ s) α y + m y at hy
+  rw [hy,hm,wide_incoming b c L hc _ _ hov,sub_eq_add_neg,hkw]
 
 end ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.PathDeform.Family.L3
 end
@@ -5057,7 +5068,7 @@ open ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.FloerModels
 open ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.PathIndependence.UnitaryLoop.UnitaryReplacement.SameStage
 open ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.FloerConnectionSection.Model
 open ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.Coherence
-open scoped Manifold
+open scoped Manifold ContDiff
 
 open ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.FloerEndMap
 
