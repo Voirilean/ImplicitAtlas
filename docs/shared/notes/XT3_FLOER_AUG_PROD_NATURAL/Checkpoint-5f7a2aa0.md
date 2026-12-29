@@ -25,3 +25,9 @@ built route_diagram but did not yet include route_for. That job reached
 the runtime limit and did not certify ExteriorFlag. A separate more
 abstract route_for now reduces the action of an induced product on strict
 flags to a single application in ExteriorFlag.
+
+## Vertex and flag calculations
+
+* f5dafb0d-96cd-402e-bf63-62c6d6b0e0a2, 280602 bytes, Built Route and Slot. Cancelled after the Vertex.lean diagnostic, Lean exit 1. Reversing TensorProduct.smul_tmul' proved step_smul (Vertex Built on subsequent job 9da66580-9cd3-43cd-98ea-2855288d5623). The latter job also found a 750000 heartbeat timeout at VertexEval.lean line 47.
+* 9ac492f2-bbf7-4934-a9d8-4848f576c937, 276920 bytes, Built GrowSigned, Route, Flag, Place, Slot, RelFlags, VertexEval, Degrees. VertexEval solved with an explicit exterior input and a separate grow_signed lemma. Cancelled after explicit Lake ✖ on VertexSquare with no further diagnostic text, no successful integration. Near the top of this file the earlier checkpoint on the obstruction half remains valid.
+* Next version isolates VertexSquare, replacing the dependent existential eliminations with choose_spec and spelling out the shifted degree equalities. In the other branch, RelEval makes the partial morphism evaluation explicit before specializing to the exterior product. These are unverified revisions through shared revision 2199. All draft paths are relative to this card's own implementation directory. Every file name removes the suffix -5f7a2aa0 before the extension on restoration.
