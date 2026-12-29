@@ -40,6 +40,7 @@ abbrev newPair (L : GA.Labels.{0,0} ι) (r : α → ι) :=
 abbrev rank (L : GA.Labels.{0,0} α) := GA.dimE L Finset.univ
 abbrev added (L : GA.Labels.{0,0} ι) (r : α → ι) := GA.dimE L (extra r)
 
+omit [DecidableEq α] [DecidableEq β] in
 theorem compareBlocks
     (sl : Seeds R L') (sm : Seeds R M') (sn : Seeds R N) (su : Seeds R N')
     (hl : Preserves R L' N' sl su (i ∘ Sum.inl)) (hr : Preserves R M' N' sm su (i ∘ Sum.inr))

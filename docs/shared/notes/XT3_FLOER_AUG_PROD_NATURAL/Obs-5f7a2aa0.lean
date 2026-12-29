@@ -41,6 +41,7 @@ theorem restrSeeds (W : FlowTriple P) {u v : D.X.Strata W} (h : u ≤ v) :
       (data.seedAt W v) (data.seedAt W u) (restrIdx A.index h) :=
   ⟨restrIdx_injective W h,restr_label data W h,restr_seed data W h⟩
 
+omit [∀ t, Finite (A.index t)] in
 theorem idx_square {u v : D.X.Strata X} {u' v' : D.X.Strata Y} (h : u ≤ v) (h' : u' ≤ v')
     (c : cornerIndex D A.index X v ⊕ cornerIndex D A.index Y v') :
     prodIdx A.index d u u' (Sum.map (restrIdx A.index h) (restrIdx A.index h') c) =

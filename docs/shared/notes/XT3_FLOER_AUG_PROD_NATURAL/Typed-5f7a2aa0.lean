@@ -20,6 +20,7 @@ variable {r : α → ι} {s : β → κ} {i : ι ⊕ κ → μ} {j : α ⊕ β �
   {L' : GA.Labels.{0,0} ι} {M' : GA.Labels.{0,0} κ} {N' : GA.Labels.{0,0} μ}
   {Q : GA.Labels.{0,0} (α ⊕ β)} {Q' : GA.Labels.{0,0} (ι ⊕ κ)}
 
+omit [DecidableEq α] [DecidableEq β] in
 theorem compareTyped
     (sl : Seeds R L') (sm : Seeds R M') (sn : Seeds R N) (su : Seeds R N')
     (hl : Preserves R L' N' sl su (i ∘ Sum.inl)) (hr : Preserves R M' N' sm su (i ∘ Sum.inr))

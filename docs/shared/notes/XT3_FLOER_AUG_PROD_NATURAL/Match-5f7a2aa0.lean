@@ -41,6 +41,7 @@ def Same (r : α → ι) (s : β → κ) (i : ι ⊕ κ → μ) (j : α ⊕ β �
   ∃ z : GA.E N' (extra (t ∘ j)), Reads z x (i ∘ Sum.inl) ∧ Reads z y (i ∘ Sum.inr) ∧
     Reads z h id ∧ Reads z k t ∧ Reads z l id
 
+omit [DecidableEq α] [DecidableEq β] in
 theorem same_value
     (eq : ∀ a, i (Sum.map r s a) = t (j a))
     {a : V L × GA.E L' (extra r) → V L'} {b : V M × GA.E M' (extra s) → V M'}
