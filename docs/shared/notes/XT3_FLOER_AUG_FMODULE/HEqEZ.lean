@@ -65,7 +65,7 @@ theorem ezHEq {A B C I J : Type}
       (HA.tensorMap (𝟙 _) (HA.ezArrow zc ≫ HA.totalMap c ≫ reindexTotal k hk V) ≫
         HA.ezArrow zd ≫ HA.totalMap d ≫ reindexTotal l hl (W t)) := by
   subst t
-  exact heq_of_eq ((Iso.inv_comp_eq).mpr (ezTriple F G H U V (W s) i hi j hj k hk l hl a b c d
+  exact heq_of_eq ((Iso.inv_comp_eq _).mpr (ezTriple F G H U V (W s) i hi j hj k hk l hl a b c d
     za zb zc zd (fun x y z => eq_of_heq (hs x y z)) hm))
 
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
