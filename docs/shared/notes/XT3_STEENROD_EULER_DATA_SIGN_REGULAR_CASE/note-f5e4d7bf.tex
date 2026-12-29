@@ -1,0 +1,161 @@
+\section*{Regular sections and the supported Euler pairing (partial proof)}
+
+This note concerns the last step of Pardon, arXiv:1309.2370v6,
+Proposition 5.3.4 (p.~45), with Definition 5.3.1, (5.3.1)--(5.3.2),
+Definition 5.3.2 and Lemma 5.2.6 (p.~43).
+Write $X=s^{-1}(0)$, $n=\dim B$, $r=\operatorname{rk} E$, and
+let $U\supset X$ be any open neighbourhood. The translation uses the conventions
+in \texttt{SA.SectionEuler}. The equation factor comes first in the local product.
+The cup product has the test class first and the supported Euler class second.
+One common sign for all coefficient rings is required.
+
+\paragraph{The regular locus and the empty case.}
+In \texttt{Sign.RegularCase.regular\_zero\_chart}, all obstruction coordinates
+at the empty index vanish, so the differential of the thickened equation
+is the differential of the section composed with the first projection.
+Surjectivity on the zeros gives \texttt{empty\_covers}. In particular,
+the formula for a virtual functional can be applied at the empty finite subatlas,
+even when the original index type is infinite.
+If $X=\varnothing$, the orientation complex has vanishing cohomology by
+the normalized stalk vanishing theorem (\texttt{empty\_orientation}).
+On the base, a marked pair cover of $(U,U)$ refines to its marked part,
+so every relative class vanishes (\texttt{rel\_zero}).
+Thus \texttt{empty\_case} proves the entire formula for every sign.
+This includes $n<r$ since a surjective derivative at a zero would imply $r\le n$.
+
+\paragraph{The local Euler factor.}
+\texttt{normal\_chart} obtains an open embedding from a neighbourhood of
+$(0,x)$ in $\mathbb R^r\times X$ to $B$. Its zero slice is the inclusion and its
+fibre component is the first projection. The construction uses the implicit function
+theorem for the empty thickening and projects off the trivial obstruction factor.
+In \texttt{eulerOn\_trivial} the graph of the local coordinates of $s$ is pulled
+back through the trivialization in the definition of a Thom class.
+Functoriality of relative pullback gives the half-space class in these coordinates.
+\texttt{eulerOn\_product} specializes this calculation to the first projection
+on the preimage of $U$ in the product chart.
+
+\paragraph{Coefficients and cup products.}
+\texttt{pull\_on\_pair} computes a relative pullback on a given compatible cover
+by mapping its marked indices to the marked copies in the standard pullback cover.
+For an exact inverse image of the marked open one can keep the original ordered
+index set. Both faces then have the original order and naturality of restriction
+gives \texttt{cup\_pull}. \texttt{homCoeff} expresses the Hom local system
+in a pair of trivializations. The conjugation cancels the transport on the fibre
+argument. In \texttt{local\_cup} this turns the pulled-back cup class into
+the product of the transported test class with the pulled-back half-space class.
+
+\paragraph{Supports.}
+\texttt{supported\_cup} constructs a product supported in the intersection
+of the supports. On the product refinement, order the vertices marked for
+the first factor before all other vertices. If a simplex lies in the union
+of the two marked families, its middle vertex is either marked for the
+first factor, so the entire front is marked, or outside the first family,
+so the back lies in the second. Thus the product vanishes there.
+\texttt{cup\_order} proves independence of the ordering by duplicating the
+cover, using the two orders on the two copies and refining back to either
+side. For a refinement, order the finer vertices first by their coarse image.
+If a tuple has equal consecutive images, one of the two faces also has a
+repeated image. This gives \texttt{cup\_refine} without any restriction on
+the refinement. The face split of \texttt{Data.cupD\_strictMono}, with both
+differentials retained, gives \texttt{cup\_leibniz} and consequently both
+coboundary lemmas \texttt{cup\_exact\_left} and \texttt{cup\_exact\_right}.
+In \texttt{common\_eq} the class on the product cover agrees with every
+common refinement. Descending through the individual coboundaries and
+refinement relations gives \texttt{linear\_left} and \texttt{linear\_right}.
+In particular \texttt{cup\_linear} proves that for fixed second input
+$\beta$, the original predicate \texttt{IsCupProduct} is exactly the graph
+of a linear map from the first input to the relative target.
+
+\paragraph{The augmentation in Lemma 5.2.6.}
+Fix an everywhere regular atlas $T$ on $X$ with empty index type, such as the
+restriction to the empty finite subatlas above. For every compact support,
+\texttt{vertex\_iso} identifies the relative bar construction with the
+single partial complex at the empty vertex. In \texttt{vertex\_representative}
+the same class $x$ on this vertex represents $q^{-1}a'$ both in the diagram
+(A.5.1) and under the pushforward. The transition weight at this vertex is one.
+\texttt{unshift\_push} uses naturality of the homology isomorphism for extension
+along the chain index to express the result in the original homological
+degree $\dim E_\varnothing=0$. The stage of translation simply relabels
+degrees and leaves the differential unchanged.
+The deformation space is $X$ with two redundant coordinates
+(\texttt{zero\_deformation}). This homeomorphism preserves supports and
+identifies the raw obstruction projection with the map from $X$ to the
+origin (\texttt{zero\_pair}, \texttt{zero\_projection}).
+Evaluation on an orientation vector $w$ commutes with that projection.
+By the rank-one statement for the vector fundamental class, the push is
+a scalar times the normalized class. Its evaluation on $w$ is that scalar
+times $w$. Hence \texttt{regular\_formula} gives, for every $w$,
+\[
+  H_0(X\longrightarrow E_\varnothing)
+  \bigl(\operatorname{ev}_w(\operatorname{unshift}(x))\bigr)
+   = [X]^{\rm vir}(a')\,w .
+\]
+Here the left side uses singular chains relative to the complement of the
+full support. This equality concerns the empty-index finite formula, and
+does not yet identify the image of point classes under the Euler pairing.
+
+\paragraph{Point generators for an arbitrary regular section.}
+Choose an isomorphism $b$ from $R$ to the orientation line of
+$E_\varnothing$. Evaluation at $b(1)$ is a chain isomorphism
+(\texttt{fixed\_eval\_iso}, \texttt{evaluated\_iso}): the action is trivial
+and tensor decomposition gives the inverse by the dual generator.
+The relabelling is invertible also in the padded degrees
+(\texttt{offset\_iso}, \texttt{unshiftEquiv}). Thus \texttt{ordinary}
+is a linear equivalence from the top compact cohomology to $H_0(X;R)$,
+and \texttt{ordinary\_trace} gives the augmentation formula in this model.
+The map from the origin to any $x\in X$ splits the projection.
+Every singular zero-simplex factors through such a map, hence the
+classes obtained by pushing $b(1)$ to all points span $H_0$
+(\texttt{simplex\_point}, \texttt{H0\_points}).
+Their inverse images under \texttt{ordinary} are \texttt{dualPoint}.
+They span and have trace one by \texttt{dualPoint\_span} and
+\texttt{dualPoint\_value}, respectively.
+The specialization to an arbitrary regular section and any virtual
+functional with the prescribed frames is \texttt{section\_points}.
+No discreteness of $X$ is used.
+
+\paragraph{Restriction and the global product.}
+For $i:X\to U$, the comparison $\Phi$ in \texttt{IsRestriction} is
+injective by uniqueness on representatives and the open/compact comparison
+theorem (\texttt{alpha\_inj}). \texttt{restriction\_primitive} converts a
+zero open class into a relative coboundary after a finite refinement, using
+the unmarked pair cover and the direct-limit zero criterion.
+Suppose a test class restricts to zero. For positive degree, first lift the
+alternating primitive on a finite cover to local Hom coefficient sections.
+The lifting in \texttt{lift\_alt} adapts the compact shrinking used in
+\texttt{Data.exists\_extension} to a cochain with nonzero differential.
+Keep the compact sets covering $X$, the neighbourhoods where alternation
+holds, and the comparison at each point of their compact intersections.
+Augment these neighbourhoods by the old cover and set the primitive to zero
+on tuples involving old labels. This is still alternating
+(\texttt{extendByZero\_alt}). After subtracting its coboundary, the original
+cocycle vanishes on the intersections of the chosen compact sets. For degree
+zero no subtraction is needed. Local constancy in trivializations propagates
+these zero conditions to open neighbourhoods, simultaneously for the finitely
+many tuples. The resulting marked family lifts the original class to a class
+relative to a neighbourhood of $X$ (\texttt{restriction\_away}).
+The supports are then disjoint, and \texttt{euler\_ker} gives zero for
+every allowed cup representative. In particular \texttt{euler\_eq} gives
+equality of the two relative products whenever the tests restrict to the
+same class via the same comparisons. This takes place before compactification.
+When the first support meets $X$ in a single point, \texttt{euler\_point\_support}
+instead gives a lift of the product to that singleton with the same image
+in compactly supported cohomology. It does not assert the normalization
+of this lift.
+
+\paragraph{Remaining comparison.}
+The proposed intermediate statement \texttt{PointDecomposition} is unproved.
+It involves no virtual functional or base trace. For the empty subatlas,
+let $q$ be the comparison in (A.5.1), $P$ the virtual pushforward,
+$a'$ the restriction of the test class in degree $n-r$, and
+$c=\alpha\smile s^*\tau$. The required intermediate calculation puts
+$(Pq^{-1}(a'),[c]_c)$ in the span of pairs
+$(\sigma(n,r)[E_\varnothing],[u]_c)$, where the second component
+is a normalized point class in $U$.
+\texttt{trace\_pointSpan} evaluates the two normalizations on this span.
+\texttt{regular\_of\_point\_decomposition} is a conditional reduction only.
+The passage from the local product calculations to this span requires compatibility
+of the chain comparison on point generators with the chosen ordered cup product,
+gluing over the ambient neighbourhood, and determination of the uniform sign.
+The locked theorem \texttt{SectionSignRegularCase} remains open.
+
