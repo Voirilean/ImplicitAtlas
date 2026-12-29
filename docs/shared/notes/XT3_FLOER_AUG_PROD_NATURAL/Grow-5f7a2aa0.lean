@@ -42,9 +42,10 @@ theorem grow_extends (idx : ∀ c, (φ.idx c).val = r c) (obs : ∀ c v, HEq (φ
     have h2 : (⟨⟨r c, ⟨c, rfl⟩⟩, Finset.mem_univ _⟩ :
         (Finset.univ : Finset (Set.range r))) = u.idx ⟨c, Finset.mem_univ _⟩ :=
       Subtype.ext (Subtype.ext (idx c).symm)
-    refine (heq_of_eq h1).trans (HEq.trans ?_ ((heq_of_eq
+    have h3 : HEq (obsEq u x ⟨⟨r c,⟨c,rfl⟩⟩,Finset.mem_univ _⟩)
+        (obsEq u x (u.idx ⟨c,Finset.mem_univ _⟩)) := by rw [h2]
+    exact (heq_of_eq h1).trans (h3.trans ((heq_of_eq
       (obsEq_apply u x ⟨c,Finset.mem_univ _⟩)).trans (obs c _)))
-    rw [h2]
   · intro x z a ha
     exact Adjoin.vec_out (Set.range r) Q.lab (obsEq u x) z ⟨a, Finset.mem_univ _⟩
       ((mem_compl_up _ a).1 ha)
