@@ -1,0 +1,95 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{FH93 Proposition 9: Additivity of the Fredholm Index under Composition of Relative Homotopy Classes}
+\author{Card \texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_INDEX}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement and Literature Alignment}
+
+This card formalizes Floer--Hofer \cite[Proposition~9]{FH93} (see also Pardon \cite[\S C.13.5]{Pardon16}, ``linear gluing / index additivity''):
+for any symplectic manifold $(M,\omega)$ with nondegenerate $1$-periodic orbits $p,q,r$, Sobolev order $k$ and exponential weight $\delta > 0$, any matching pair $(m_1, m_2)$ of modelled Floer operators (with $m_1$ from $p$ to $q$ and $m_2$ from $q$ to $r$), and any modelled Floer operator $m_3$ whose underlying cylinder map lies in the composite relative homotopy class
+\[
+  [u_3] = [u_1] \# [u_2] = \operatorname{composeFloerClass}([u_1], [u_2]),
+\]
+we have
+\[
+  \operatorname{ind}(D_{m_3}) = \operatorname{ind}(D_{m_1}) + \operatorname{ind}(D_{m_2}).
+\]
+In Lean, the target proposition is
+\texttt{ImplicitAtlas.Full.EL.FloerGluingLinearIndexAdd} in
+\texttt{src/ImplicitAtlas/Specs/Full/EL/FloerGluingLinearSplit.lean},
+proved by
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Linear.IndexAdd.proved}.
+
+\section{Proof Architecture (Excision / $SO(2)$-Rotation)}
+
+If the model space $T.E$ is a subsingleton, all source and target Sobolev realizations are subsingletons and every operator has Fredholm index $0$.
+When $T.E$ is nontrivial, the proof follows the Floer--Hofer excision method in five modular stages:
+
+\begin{enumerate}
+\item \textbf{Neck-normalized representative stages (\texttt{NeckData.lean})}:
+  \texttt{NeckGluingData.exists} constructs smooth stages $s_1$ ($p \to q$), $s_2$ ($q \to r$), $s_3$ ($p \to r$) in the same relative homotopy classes as $m_1, m_2, m_3$, together with the constant-orbit cylinder $s_q$ ($q \to q$, $u_q(t,s) = q(t)$, $H_q(s) = q.H$, $J_q(s) \equiv J_q$), all sharing a common neck interval $[-2,2]$ on which $s_1$ (for $s \le 2$), $s_2$ (for $s \ge -2$), $s_3$ (for $|s| \le 2$), and $s_q$ (everywhere) agree identically with $(q(t), q.H, J_q)$, while $s_3$ agrees with $s_1$ for $s \ge -2$ and with $s_2$ for $s \le 2$.
+
+\item \textbf{$SO(2)$-rotation Banach equivalences (\texttt{RotationBase.lean}, \texttt{Rotation.lean})}:
+  Using a smooth angle function $\theta(s)$ with $\theta(s) = 0$ for $s \ge 1$ and $\theta(s) = \pi/2$ for $s \le -1$, we set $c(s) = \cos\theta(s)$, $s_*(s) = \sin\theta(s)$, and define the pointwise $SO(2)$ rotation
+  \[
+    \Phi(\xi_1,\xi_2) = (c\,\xi_1 + s_*\,\xi_2,\; -s_*\,\xi_1 + c\,\xi_2),
+  \]
+  and similarly $\Psi$ on $(0,1)$-forms.
+  \texttt{RotationSystem.exists} builds complete weighted Sobolev models $(W_i, Y_i, D_i)$ for $i \in \{1,2,3,q\}$ with common cut radius $R$ and constructs continuous linear equivalences
+  $\Phi : W_1 \times W_2 \xrightarrow{\sim} W_3 \times W_q$ and
+  $\Psi : Y_1 \times Y_2 \xrightarrow{\sim} Y_3 \times Y_q$
+  via \texttt{exists\_sourceRotEquiv} and \texttt{exists\_targetRotEquiv}.
+
+\item \textbf{Compactness of the rotated commutator (\texttt{CommFormula.lean}, \texttt{CompactComm.lean})}:
+  On the overlap strip $|s| < 2$ all four operators share the same connection, almost complex structure, and Hamiltonian data, while outside $|s| \le 1$ the rotation matrix is locally constant.
+  \texttt{conjComm\_rep} shows that the commutator
+  \[
+    K := \Psi^{-1} \circ (D_3 \times D_q) \circ \Phi - (D_1 \times D_2) : W_1 \times W_2 \longrightarrow Y_1 \times Y_2
+  \]
+  is a purely zeroth-order bundle multiplication supported strictly inside the compact neck $|s| \le 1$, involving only the smooth derivative $\theta'(s)$ and the complex structure $J_q$.
+  By Rellich--Kondrachov compactness on bounded chart patches (\texttt{isCompactOperator\_neckMul}), \texttt{isCompactOperator\_conjComm} proves that $K$ is a compact operator.
+
+\item \textbf{Vanishing of the constant-orbit index (\texttt{ConstOrbitVanish.lean}, \texttt{ConstOrbitPrep.lean}, \texttt{ConstOrbitDensity.lean}, \texttt{ConstOrbit.lean})}:
+  In a translation-invariant unitary trivialization along $q$, the operator $D_q$ corresponds to the $s$-independent Cauchy--Riemann operator $\partial_s + A$ on $\mathbb{R} \times S^1$, where $A$ is the self-adjoint asymptotic operator of $q$ with spectral gap $\gamma > \delta > 0$.
+  \begin{itemize}
+    \item \emph{Global vanishing / injectivity}: Any $1$-periodic locally $L^2$ weak solution of $(\partial_s + A)v = 0$ with $e^{-\delta|s|}v \in L^2([0,1)\times\mathbb{R})$ is upgraded to a global smooth classical solution via elliptic interior regularity and Sobolev embedding (\texttt{exists\_smooth\_rep\_of\_weak\_Dinf\_zero}). Its $L^2(S^1)$-energy $E(s) = \int_0^1 |V(t,s)|^2\,dt$ satisfies $E''(s) = 4\|A V(\cdot,s)\|_{L^2}^2 \ge (2\gamma)^2 E(s)$ with $2\gamma > 2\delta$; the 1D ODE comparison lemma \texttt{nonneg\_eq\_zero\_of\_second\_deriv\_ge} forces $E \equiv 0$, yielding \texttt{eq\_zero\_of\_weak\_Dinf\_zero} and injectivity \texttt{constOrbit\_inj}.
+    \item \emph{Dense range and bijectivity}: Using smooth axial cutoffs and the 1D Leibniz rule \texttt{word\_mul\_axis\_leibniz}, \texttt{target\_compact\_dense} proves that compactly supported forms are dense in $Y_q$. For any compactly supported right-hand side $g$, \texttt{Cokernel.cylinder\_solve} solves the weighted equations $(\partial_s + A \pm \delta)v_\pm = e^{\pm\delta s} g$ in $H^k(S^1\times\mathbb{R})$; the unweighted solutions $u_\pm = e^{\mp\delta s} v_\pm$ agree almost everywhere by \texttt{eq\_zero\_of\_weak\_Dinf\_zero}, giving a solution in $W_q$ with exponential decay at both ends (\texttt{constOrbit\_solve\_compact}). Combined with closed range of the Fredholm operator $D_q$, $D_q$ is bijective and hence \texttt{constOrbit\_operatorIndex\_eq\_zero} yields $\operatorname{ind}(D_q) = 0$.
+  \end{itemize}
+
+\item \textbf{Final assembly (\texttt{Basic.lean})}:
+  By compactness stability of the Fredholm index (\texttt{CompactFredholm.Stability.compact\_stable}), conjugation invariance (\texttt{operatorIndex\_conj}), direct-sum additivity (\texttt{IntegralOrientation.index\_prod}), and $\operatorname{ind}(D_q) = 0$, we obtain
+  \[
+    \operatorname{ind}(D_3) = \operatorname{ind}(D_3) + \operatorname{ind}(D_q) = \operatorname{ind}(D_1) + \operatorname{ind}(D_2).
+  \]
+  Finally, homotopy/model invariance of the Floer linearization index (\texttt{FloerLinearization.proved}) identifies $\operatorname{ind}(D_{m_i}) = \operatorname{ind}(D_i)$ for $i = 1, 2, 3$.
+\end{enumerate}
+
+\section{Lean Module Inventory}
+
+All files reside in \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Linear/IndexAdd/}:
+\begin{itemize}
+  \item \texttt{TargetTopo.lean}: \texttt{secondCountable\_target} (pure-topology proof that a closed symplectic target manifold is second countable).
+  \item \texttt{NeckData.lean}: \texttt{NeckGluingData}, \texttt{NeckGluingData.exists}, \texttt{isChartSobolev\_of\_compact\_local}, \texttt{isChartSobolev\_mul\_smooth\_scalar}.
+  \item \texttt{RotationBase.lean}: \texttt{rotC}, \texttt{rotS}, \texttt{rotFwd₁/₂}, \texttt{rotInv₁/₂}, \texttt{isLocalSobolev\_blend}, \texttt{isFloerTail\_congr\_end}, \texttt{exists\_sourceRotEquiv}, \texttt{exists\_targetRotEquiv}.
+  \item \texttt{Rotation.lean}: \texttt{RotationSystem}, \texttt{RotationSystem.exists}.
+  \item \texttt{CommFormula.lean}: \texttt{conjComm}, \texttt{conjComm\_rep}, pointwise commutator formula.
+  \item \texttt{CompactComm.lean}: \texttt{isCompactOperator\_neckMul}, \texttt{isCompactOperator\_conjComm}.
+  \item \texttt{ConstOrbitVanish.lean}: \texttt{nonneg\_eq\_zero\_of\_second\_deriv\_ge}, \texttt{exists\_smooth\_rep\_of\_weak\_Dinf\_zero}, \texttt{eq\_zero\_of\_weak\_Dinf\_zero}.
+  \item \texttt{ConstOrbitPrep.lean}: \texttt{ConstOrbitPack}, \texttt{constOrbitPack\_exists}, \texttt{Dinf\_weakEquation\_exp}, \texttt{weakEq\_iff\_Dinf\_const}, \texttt{esrc\_relFrame}, \texttt{constOrbit\_inj}.
+  \item \texttt{ConstOrbitDensity.lean}: \texttt{word\_mul\_axis\_leibniz}, \texttt{target\_compact\_dense}.
+  \item \texttt{ConstOrbit.lean}: \texttt{constOrbit\_operatorIndex\_eq\_zero}.
+  \item \texttt{Basic.lean}: \texttt{operatorIndex\_conj}, \texttt{proved : FloerGluingLinearIndexAdd}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{FH93} A.~Floer and H.~Hofer, \emph{Coherent orientations for periodic orbit problems in symplectic geometry}, Math.\ Z.\ \textbf{212} (1993), 13--38, Proposition~9.
+\bibitem{Pardon16} J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, Geom.\ Topol.\ \textbf{20} (2016), 779--1034, \S C.13.5 (arXiv:1309.2370v6).
+\end{thebibliography}
+
+\end{document}
