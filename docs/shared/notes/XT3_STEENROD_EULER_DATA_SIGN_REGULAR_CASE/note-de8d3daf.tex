@@ -1,0 +1,61 @@
+\section*{Regular sections and the supported Euler pairing (partial proof)}
+
+This note concerns the last step of Pardon, arXiv:1309.2370v6,
+Proposition 5.3.4 (p.~45), with Definition 5.3.1, (5.3.1)--(5.3.2),
+Definition 5.3.2 and Lemma 5.2.6 (p.~43).
+Write $X=s^{-1}(0)$, $n=\dim B$, $r=\operatorname{rk} E$, and
+let $U\supset X$ be any open neighbourhood. The translation uses the conventions
+in \texttt{SA.SectionEuler}. The equation factor comes first in the local product.
+The cup product has the test class first and the supported Euler class second.
+One common sign for all coefficient rings is required.
+
+\paragraph{The regular locus and the empty case.}
+In \texttt{Sign.RegularCase.regular\_zero\_chart}, all obstruction coordinates
+at the empty index vanish, so the differential of the thickened equation
+is the differential of the section composed with the first projection.
+Surjectivity on the zeros gives \texttt{empty\_covers}. In particular,
+the formula for a virtual functional can be applied at the empty finite subatlas,
+even when the original index type is infinite.
+If $X=\varnothing$, the orientation complex has vanishing cohomology by
+the normalized stalk vanishing theorem (\texttt{empty\_orientation}).
+On the base, a marked pair cover of $(U,U)$ refines to its marked part,
+so every relative class vanishes (\texttt{rel\_zero}).
+Thus \texttt{empty\_case} proves the entire formula for every sign.
+This includes $n<r$ since a surjective derivative at a zero would imply $r\le n$.
+
+\paragraph{The local Euler factor.}
+\texttt{normal\_chart} obtains an open embedding from a neighbourhood of
+$(0,x)$ in $\mathbb R^r\times X$ to $B$. Its zero slice is the inclusion and its
+fibre component is the first projection. The construction uses the implicit function
+theorem for the empty thickening and projects off the trivial obstruction factor.
+In \texttt{eulerOn\_trivial} the graph of the local coordinates of $s$ is pulled
+back through the trivialization in the definition of a Thom class.
+Functoriality of relative pullback gives the half-space class in these coordinates.
+\texttt{eulerOn\_product} specializes this calculation to the first projection
+on the preimage of $U$ in the product chart.
+
+\paragraph{Coefficients and cup products.}
+\texttt{pull\_on\_pair} computes a relative pullback on a given compatible cover
+by mapping its marked indices to the marked copies in the standard pullback cover.
+For an exact inverse image of the marked open one can keep the original ordered
+index set. Both faces then have the original order and naturality of restriction
+gives \texttt{cup\_pull}. \texttt{homCoeff} expresses the Hom local system
+in a pair of trivializations. The conjugation cancels the transport on the fibre
+argument. In \texttt{local\_cup} this turns the pulled-back cup class into
+the product of the transported test class with the pulled-back half-space class.
+
+\paragraph{Remaining comparison.}
+The proposed intermediate statement \texttt{PointDecomposition} is unproved.
+It involves no virtual functional or base trace. For the empty subatlas,
+let $q$ be the comparison in (A.5.1), $P$ the virtual pushforward,
+$a'$ the restriction of the test class in degree $n-r$, and
+$c=\alpha\smile s^*\tau$. The required intermediate calculation puts
+$(Pq^{-1}(a'),[c]_c)$ in the span of pairs
+$(\sigma(n,r)[E_\varnothing],[u]_c)$, where the second component
+is a normalized point class in $U$.
+\texttt{trace\_pointSpan} evaluates the two normalizations on this span.
+\texttt{regular\_of\_point\_decomposition} is a conditional reduction only.
+The passage from the local product calculations to this span requires compatibility
+of the chain comparison on point generators with the chosen ordered cup product,
+generation and gluing, and determination of the uniform sign.
+The locked theorem \texttt{SectionSignRegularCase} remains open.
