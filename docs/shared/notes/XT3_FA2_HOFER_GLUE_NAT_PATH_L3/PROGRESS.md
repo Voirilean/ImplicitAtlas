@@ -33,3 +33,7 @@
 c05874b9 经 follow 证实 RESOURCE_FAILED。首次完整的 scratch/CheckComplete.lean 由 94204c76-eadc-4c6f-a9e3-aa46e63564e5 检查至约 5172 行，返回 FAILED。10 条错误集中在 LocalFrame 连续性、紧支撑代表的回拉、矩阵重叠、截断交换子、约简和末端记号；见本会话本地 job-94204c76-eadc-4c6f-a9e3-aa46e63564e5.log。改稿见共享 CheckComplete.lean rev2010，b2bcecaf-c588-45a4-8661-0e469b96633b 已送检。笔记和 review 草稿分别存入共享 rev2008 与 rev2009。
 
 本地 nextBundle.py 从分文件草稿顺次组装测试稿，deliver.py 将它们拆成 delivery/ 下 View、Continuity、Weight、Collar、Estimates、Agreement、Equation、Basic 八个后续正式模块。原单独通过的 Point、Band、Loop、Shift、Multiplier、ExpOp、Exp、Lower、Carries、Fixed 保持。前述脚本都只处理对应 session 内的文本。新修改应落在 nextBundle.py 中实际读取的源文件而非自动生成物，例如 View 对应 Expanded.lean，Center 对应 CenterAt.lean，Frame 对应 FrameFull.lean，WeightInclusion 对应 WeightBoth.lean。粘合所有导入前必须按远端文件复核。
+
+## 2026-12-29 08:04 UTC 正式模块诊断
+
+b2bcecaf 返回 FAILED，整份测试稿仅剩 cut_output 中的一次减法改写未闭合。用同一套 sub_eq_add_neg 同步化简平面与向量两处减法，并去掉两条多余 tactic 组合的提示。更新的 CheckComplete.lean 共享 rev2012，SHA 162af8848fe5a0edc8aa6d472dd6c04ee9c815ba91ef801c62e747af733ac0f8。已确认十个首批模块在远端与本地 SHA 完全一致，并写入其余八个模块及 LaTeX 笔记。本地 delivery/ 对应八个新模块。正式模块诊断 4178b8d6-d952-476f-b85d-f79b2bcad723 以本卡实现子树下 Basic.lean 为入口，SHA f7a2da5290f27c59ccadc27978158c18b334136cdebc541db4af4b2f28bb7130。review.md 和 note.tex 均已写好，未正式验收。
