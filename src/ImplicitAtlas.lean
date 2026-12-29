@@ -456,6 +456,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugBoundaryClass.Algebra
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugBoundaryClass.Assembly
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugBoundaryClass.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugBoundaryClass.Strata
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugBoundarySigned.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugCone.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConePin.ConeQiso
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugConePin.Main
