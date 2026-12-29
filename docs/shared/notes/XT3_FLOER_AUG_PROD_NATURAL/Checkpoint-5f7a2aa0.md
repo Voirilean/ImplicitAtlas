@@ -128,3 +128,7 @@ FlagsSquare.lean:56. Job 278f034b-f836-4e48-b801-4a0d9c113727 built
 FlagsSquare.lean after making the indices Fin.last p and Fin.last q
 explicit. The remaining final application of the direct sum argument
 is in Main.
+
+278f034b ended FAILED at Main.lean:22:77, 1000000 heartbeats in whnf
+(log 276681 bytes). The new version isolates the extensionality of maps
+on the relative terms and the tensor product action in RelExt.
