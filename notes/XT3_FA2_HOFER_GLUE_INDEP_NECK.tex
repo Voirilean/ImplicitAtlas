@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\title{Neck-Length Invariance of Floer--Hofer Gluing Orientations\\(\texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_NECK})}
+\author{Implicit Atlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Literature Alignment}
+This note documents the formal proof of \texttt{FloerGluingNeckIndep}
+(\texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_NECK}), corresponding to Pardon~\cite{Pardon}
+\S C.13.5, equations~(C.13.21)--(C.13.24), and Floer--Hofer~\cite{FH93},
+Proposition~9 and Theorem~10.
+
+Given a matching pair of Floer modelled data $(m_1, m_2)$, an intermediate-orbit
+Darboux/exponential tube $A$ around $q$, compactly supported surjective
+stabilizations $(C_1, C_2)$, and a positive-definite symmetric bilinear form $I$
+on $\mathbb{R}^{n_1+n_2}$, there exists a threshold $L_{\mathrm{thresh}} \in \mathbb{R}$
+such that for any two neck lengths $L_1, L_2 \ge L_{\mathrm{thresh}}$ and any
+pregluing diagrams $d_1, d_2$ satisfying $d_i.\mathrm{IsPregluing}\ A\ L_i$ and
+$d_i.\mathrm{L2Sub} = \top$, together with matching stabilizations $(S_i, \kappa_i)$
+and gluing orientation isomorphisms $\Phi_i$ satisfying
+$\mathrm{FloerGluingFormula}\ d_i\ S_i\ \kappa_i\ \Phi_i$, we have
+\[
+  \mathrm{FloerGluingCompat}\ h\ d_1\ d_2\ \Phi_1\ \Phi_2,
+\]
+i.e.\ $\Phi_1 \circ t.\mathrm{orientation}\ h = \Phi_2$ for every
+$t : \mathrm{FloerTransport}\ d_1.\mathrm{glued}\ d_2.\mathrm{glued}$.
+
+\section{Modular Architecture}
+All Lean proofs reside under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/ChoiceIndep/Neck/}:
+
+\begin{enumerate}
+  \item \texttt{AuxHomotopy.lean}: At a fixed Fredholm operator $D : W \to_L Y$
+  with a continuous path of auxiliary stabilization maps
+  $M : [0,1] \to (\mathbb{R}^n \to_L Y)$ controlled by a single approximate right
+  inverse $Q : Y \to_L \mathbb{R}^n \times W$ (satisfying
+  $\mathrm{CanCorrect}(\mathrm{augmented}\ D\ (M_t), Q)$ for all $t \in [0,1]$),
+  proves that the stabilization-chart ratio
+  (\texttt{stabilizationScalar\_ratio\_pos\_of\_aux\_path}) is strictly positive,
+  and deduces equality of integer orientation evaluations
+  (\texttt{orientation\_val\_eq\_of\_pos\_ratio}).
+
+  \item \texttt{ShiftL2.lean}: Proves strong continuity of translations in
+  $L^2$, weak derivatives, unweighted $W^{k,2}$ Sobolev seminorms on
+  relatively compact chart balls (\texttt{tendsto\_chartSobolevENorm\_translate}),
+  and exponentially weighted tail norms (\texttt{tendsto\_weighted\_tail\_translate},
+  \texttt{tendsto\_strip\_L2\_translate}).
+
+  \item \texttt{StageContinuity.lean}: Defines the uniform pregluing radius
+  \texttt{preglueRadius} and stage family \texttt{preglueStage}, constructs
+  \texttt{PreglueTubeCondition} via \texttt{exists\_preglueTubeCondition},
+  and proves joint continuity of the preglued cylinder map
+  (\texttt{continuous\_preglue\_outward}) and continuity of the stage family
+  $L \mapsto \mathrm{preglueStage}\ d\ hd\ L$ in \texttt{FloerStage.standard}
+  (\texttt{continuous\_preglueStage}) and hence in \texttt{FloerOperatorTopology}.
+
+  \item \texttt{StabContinuity.lean}: Pulls the glued stabilization maps
+  $(S\ L).L_3$ into the fixed target Banach space $g.Y$ of a geometric
+  trivialization centered at $L_0$ (\texttt{pulledTgtEquiv}, \texttt{pulledStab})
+  and proves operator-norm continuity at $L_0$ (\texttt{tendsto\_pulledStab})
+  using compact support of $(C_1, C_2)$, a small-ball \texttt{FloerNormChoice},
+  smoothness of the inverse complexified fibre transport matrix, and local
+  Sobolev multiplier continuity (\texttt{Norms.Mult.local\_continuity}).
+
+  \item \texttt{MetricContinuity.lean}: Proves two intrinsic $L^2$ estimates
+  along the pregluing family:
+  (A) \texttt{inner\_le\_C\_norm\_sq}, bounding the intrinsic $L^2$ quadratic
+  form at $L_0$ by $C \cdot \|w\|_{g.W}^2$ via chart bounds and Sobolev embedding
+  on compact patches plus weighted tail decay;
+  (B) \texttt{metric\_transport\_unif\_close}, showing uniform relative closeness
+  of the transported metric $g_L(\sigma_L v, \sigma_L w)$ to $g_{L_0}(v, w)$
+  over the entire plane.
+
+  \item \texttt{GramContinuity.lean}: Combines Facts~(A) and~(B) with
+  $L^2$ convergence of pulled-back preglued sections (\texttt{preglue\_L2\_tendsto},
+  Fact~C) to establish continuity of the pulled-back inner product
+  (\texttt{tendsto\_pulledInner\_of\_L2}). From the $L^2$-orthogonality condition
+  $(S\ L).\mathrm{proj\_ortho}$ and $(S\ L).\mathrm{Glued}\ (\kappa\ L)$, derives
+  the Gram matrix identity $G(L)\, C(L) = R(L)$ where both $G(L)$ and $R(L)$
+  converge to the positive-definite Gram matrix $G(L_0)$, yielding
+  $\det C(L) = \det R(L) / \det G(L) \to 1 > 0$
+  (\texttt{det\_kernelTransition\_pos}).
+
+  \item \texttt{Basic.lean}:
+  \begin{itemize}
+    \item Builds an explicit \texttt{FloerTransport} along each short neck
+    segment $[L_0, L]$ inside $(g.W, g.Y)$ (\texttt{preglueSegmentTransport})
+    using \texttt{FloerLinearization.Continuity.Operator.proved}.
+    \item Evaluates \texttt{pathTransport} inside a determinant chart
+    \texttt{Centre} centered at $(P(L_0), M(L_0))$ via \texttt{TransportLaws},
+    then chains the positive stabilization-chart ratio from
+    \texttt{AuxHomotopy} (deforming $M(L_0)$ to $M(L)$ at fixed $P(L)$) with the
+    positive kernel-frame determinant from \texttt{GramContinuity} and
+    \texttt{chartNaturality\_spec} to prove local constancy
+    (\texttt{local\_neck\_compat}).
+    \item Uses connectedness of $[L_{\mathrm{thresh}}, \infty)$
+    (\texttt{isPreconnected\_Ici}) together with \texttt{Diagram.proved},
+    \texttt{HoferLocal.Coherence}, and \texttt{HoferLocal.PathIndependence.proved}
+    to conclude \texttt{proved : FloerGluingNeckIndep}.
+  \end{itemize}
+\end{enumerate}
+
+\section{Verification}
+The exported theorem
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.ChoiceIndep.Neck.proved}
+matches the locked target \texttt{verify\_XT3\_FA2\_HOFER\_GLUE\_INDEP\_NECK}
+without \texttt{sorry}, \texttt{admit}, custom axioms, or unsafe escape hatches.
+
+\begin{thebibliography}{9}
+\bibitem{FH93} A.~Floer and H.~Hofer, \emph{Coherent orientations for periodic
+orbit problems in symplectic geometry}, Math.~Z.~212 (1993), 13--38.
+\bibitem{Pardon} J.~Pardon, \emph{An algebraic approach to virtual fundamental
+cycles on moduli spaces of pseudo-holomorphic curves}, Geom.~Topol.~20 (2016),
+779--1034 (arXiv:1309.2370v6).
+\end{thebibliography}
+
+\end{document}
