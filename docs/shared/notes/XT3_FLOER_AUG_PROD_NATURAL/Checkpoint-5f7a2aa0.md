@@ -49,3 +49,15 @@ the previous tentative drafts Next-*. The 7b18017b job ended in
 RESOURCE_FAILED after 1200s. Revisions 2234–2236 separate the specialization
 of the relative exterior product into a predicate and its explicit arrows.
 The total complex and finish still need verification.
+
+## Relative tensor evaluation
+
+Check 380acfc0-8144-4cab-ae13-1c5c60a6dbbb (276463 bytes) built FlagEval
+and check e6305be8-85ce-4dd0-9a88-fe4c79be779e (277861 bytes) built
+FullTerm. Both ended RESOURCE_FAILED (1200s server limit), not PASSED.
+The next revision packages the full-support partial product as one
+morphism in RawCross and uses this same morphism to evaluate both the
+vertex formula and each component of the flag expansion. Earlier
+verified RawCross and CrossEval are backed up separately as
+RawCrossVertex and CrossEvalVertex for restoration of the previous
+vertex-only test version.
