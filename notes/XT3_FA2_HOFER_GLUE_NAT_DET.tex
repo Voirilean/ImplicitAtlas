@@ -1,0 +1,42 @@
+\section{Determinant-bundle naturality along a continuous kernel-gluing family (\texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_DET})}
+
+This note summarizes the formal proof of \texttt{ImplicitAtlas.Full.EL.FloerGluingDetFamilyNatural}
+in \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Naturality/DetFamily/Basic.lean},
+corresponding to the pure Fredholm determinant-bundle continuity step in [FH93, Theorem~10] and Pardon~(C.13.5).
+
+\subsection{Statement}
+Let $(d_0, S_0, \kappa_0)$ and $(d_1, S_1, \kappa_1)$ be two stabilized Floer gluing diagrams connected by
+transports $t_1, t_2, t_3$ and a continuous $1$-parameter family $F : \mathrm{FloerGluingKernelFamily}$
+of surjective stabilizations $(L_1(t), L_2(t), L_3(t))$ and kernel-gluing maps $G(t)$ matching the
+conjugated endpoint data at $t = 0$ and $t = 1$. If $\Phi_0$ and $\Phi_1$ satisfy
+\texttt{FloerGluingFormula} at $t = 0$ and $t = 1$ respectively, then for all $x_1, x_2$,
+\[
+  \Phi_1\bigl(t_1.\mathrm{orientation}(x_1) \otimes t_2.\mathrm{orientation}(x_2)\bigr)
+  = t_3.\mathrm{orientation}\bigl(\Phi_0(x_1 \otimes x_2)\bigr).
+\]
+
+\subsection{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Continuous orientation sections.}
+    Using \texttt{pathTransport\_spec}, lift the conjugated starting orientations
+    $\varphi_{1,0}, \varphi_{2,0}, \varphi_{3,0}$ (from $x_1, x_2, \Phi_0(x_1 \otimes x_2)$)
+    to continuous sections $u_1, u_2, u_3 : [0,1] \to \mathrm{IntegralTotal}$, defining
+    orientations $\varphi_i(t)$ on $(t_i.\mathrm{path}(t))_1$.
+  \item \textbf{Local constancy of the gluing formula.}
+    Let $P(t)$ be the proposition that $(\varphi_1(t), \varphi_2(t), \varphi_3(t))$ satisfy the
+    signed \texttt{stabilizationScalar} gluing identity with respect to the kernel isomorphism
+    $g(t)$ induced by $F.G(t)$ across all choices of frames $(k_1, f_1, k_2, f_2)$.
+    Near any $t_0 \in [0,1]$, bounded right inverses $Q_1, Q_2$ of the augmented operators
+    $A_1(t_0), A_2(t_0)$ yield an open ball $B(t_0, \varepsilon)$ on which \texttt{CanCorrect} holds
+    for both $A_1$ and $A_2$. Along the affine segment from $t_0$ to any $t \in B(t_0, \varepsilon)$,
+    projection via \texttt{project (A\_i \_) (correct (A\_i \_) Q\_i)} produces continuous kernel
+    trivializations $\Psi_1, \Psi_2$, and $\Psi_3 := F.G \circ (\Psi_1 \times \Psi_2)$ trivializes
+    the glued stabilized kernel. Applying \texttt{transport\_along\_stabilization} to $\Psi_1, \Psi_2, \Psi_3$
+    and factoring through \texttt{gluePred\_iff\_of\_isos} proves $P(t) \iff P(t_0)$ for all
+    $t \in B(t_0, \varepsilon)$.
+  \item \textbf{Endpoint comparison and connectedness.}
+    At $t = 0$, \texttt{stabilizationScalar\_conj} and $h\Phi_0$ establish $P(0)$. Since
+    $\{t \in [0,1] \mid P(t)\}$ is clopen in the connected space $[0,1]$, $P(1)$ holds.
+    At $t = 1$, \texttt{stabilizationScalar\_conj}, $h\Phi_1$, and injectivity of
+    \texttt{orientationEvalEquiv} yield the desired equality of transported orientations.
+\end{enumerate}
