@@ -1,0 +1,52 @@
+\section{Geometric Tube Deformation Family for Floer Gluing (\texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_TUBE\_GEOM})}
+
+\subsection{Target Statement and Literature Alignment}
+
+This note documents the proof of \texttt{ImplicitAtlas.Full.EL.FloerTubeGeomDeform} (target \texttt{verify\_XT3\_FA2\_HOFER\_GLUE\_INDEP\_TUBE\_GEOM}), corresponding to Pardon~\cite{Pardon13} \S C.13.5, (C.13.21)--(C.13.24) and Floer--Hofer~\cite{FH93} Theorem~10 (independence of the gluing orientation isomorphism on the choice of tube around the intermediate orbit $q$).
+
+Given a matching pair of modelled Floer data $m_1$ (from $p$ to $q$) and $m_2$ (from $q$ to $r$) at Sobolev regularity $k \ge 6$ and weight $\delta \in (0,1)$, together with two tubes $A_1, A_2 : \mathrm{FloerTube}\; q$ around the intermediate periodic orbit $q$, we construct a threshold $L_0 \in \mathbb{R}$ such that for every neck length $L \ge L_0$, there exists a \texttt{FloerTubeDeformFamily} $m_1\; m_2\; A_1\; A_2\; L$ consisting of:
+\begin{enumerate}
+  \item Pregluing diagrams $d_1, d_2 : \mathrm{FloerGluingDiagram}\; m_1\; m_2$ satisfying $d_i.\mathrm{IsPregluing}\; A_i\; L$ and $d_i.\mathrm{L2Sub} = \top$, sharing the same glued Hamiltonian/almost-complex path $\mathrm{gluedPath}\; m_1\; m_2\; L$.
+  \item A \texttt{FloerTransport} and explicit \texttt{FloerDataFamily} from $d_1.\mathrm{glued}$ to $d_2.\mathrm{glued}$ at constant weight $\delta$ and constant path $d_1.\mathrm{glued}.\mathrm{stage}.\mathrm{path}$, whose maps agree with $d_1.\mathrm{glued}.\mathrm{stage}.\mathrm{map}$ on $\{|s| \ge 1\}$ and whose source and target fibre transports equal $\mathrm{id}_{T.E}$ on $\{|y_1| \ge 1\}$.
+\end{enumerate}
+
+\subsection{Modular Proof Architecture}
+
+The implementation is structured into four Lean~4 modules under
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.ChoiceIndep.Tube.Geom}:
+
+\begin{enumerate}
+  \item \textbf{\texttt{TubeGeomMap.lean}}:
+  \begin{itemize}
+    \item \texttt{exists\_tube\_overlap\_ball}: By compactness of $[0,1] \times \{0\}$ and the generalized tube lemma, there exists $\rho_2' \in (0, \rho_2/2]$ such that for all $t \in S^1$ and $\|v\| \le \rho_2'$, $A_2.\exp(t,v) \in A_1.\mathrm{image}(t)$ and $\|A_1.\log(t, A_2.\exp(t,v))\| \le \rho_1/2$.
+    \item \texttt{exists\_tubeDeformThreshold}: Combines \texttt{PreglueThreshold} for $A_1, A_2$ with \texttt{exists\_end\_log\_small} at radius $2\rho_2'$ to produce $L_0 = \max(\max(P_1.L_0, P_2.L_0), N_2' + 3)$.
+    \item \texttt{deformMap}: For $L \ge L_0$ and $\tau \in [0,1]$, sets $u_\tau(t,s) = u_{1,L}(t,s)$ for $|s| \ge 1$ and
+    \[
+      u_\tau(t,s) = A_1.\exp\!\bigl(t,\; (1-\tau) A_1.\log(t, u_{1,L}(t,s)) + \tau A_1.\log(t, u_{2,L}(t,s))\bigr)
+    \]
+    for $|s| < 2$. Since $u_{1,L}$ and $u_{2,L}$ agree identically on $|s| \ge 1$, the two formulas agree on the overlap $1 \le |s| < 2$, giving $u_0 = u_{1,L}$ (\texttt{deformMap\_zero}), $u_1 = u_{2,L}$ (\texttt{deformMap\_one}), joint continuity (\texttt{continuous\_deformMapFun\_joint}), and $W^{k,2,\delta}$ regularity (\texttt{deformMap\_weighted}) via \texttt{compositionGeneralBound} on the transition map $(r,w) \mapsto A_1.\log(r, A_2.\exp(r,w))$ and on $e \circ \mathrm{extChartAt}_x \circ A_1.\exp$.
+    \item \texttt{deformStage}: Packages $(\mathrm{gluedPath}, u_\tau)$ as a curve $[0,1] \to \mathrm{FloerStage}\; T\; p\; r\; k\; \delta\; (\lceil L \rceil + \max(m_1.R, m_2.R))$.
+  \end{itemize}
+
+  \item \textbf{\texttt{StageCont.lean}}:
+  \begin{itemize}
+    \item \texttt{continuous\_deformStage}: Proves continuity of $\tau \mapsto \mathrm{deformStage}\; \tau$ into $\mathrm{FloerStage.standard}$ using \texttt{floerTopologyAnalysis} at cutoff $\mathrm{cut} = \max(\max(N_p, N_r), 0) + \max(L,0) + 3 \ge 1$.
+    \item The \texttt{h} and \texttt{j} basic open preimages are constant in $\tau$, and the \texttt{tail} basic open preimages at $N \ge \mathrm{cut} \ge 1$ are constant in $\tau$ because $u_\tau = u_{1,L}$ on $|s| \ge 1$.
+    \item The \texttt{core} preimages follow from \texttt{core\_ball\_tendsto}: outside $|y_1| \le 1$ the difference vanishes identically; on $|y_1| \le 1$ the logarithm difference is affine in $\tau$,
+    \[
+      v_\tau - v_{\tau_0} = (\tau - \tau_0)(v_2 - v_1),
+    \]
+    whose $W^{k,2}$ norm scales linearly by $|\tau - \tau_0|$ (\texttt{enorm\_const\_mul\_le\_jet}), and \texttt{comp\_enorm\_tendsto} transfers convergence to chart coordinates before covering $\overline{V}$ by finitely many balls (\texttt{enorm\_le\_sum\_cover}).
+  \end{itemize}
+
+  \item \textbf{\texttt{TransportGlue.lean}}:
+  \begin{itemize}
+    \item \texttt{exists\_transport\_along\_constOutside\_stagePath}: For any continuous stage path $\gamma : [0,1] \to \mathrm{FloerStage}$ with constant path $P_0$ and maps fixed outside $|s| \le 1$, uses \texttt{PathConnected.Basic.proved} to patch local transports from \texttt{localEdgeTransport} / \texttt{localEdgeFamily} (inside geometric local trivializations from \texttt{Trivialization.proved}) via \texttt{transportConcat} and \texttt{FloerDataFamily.concat}.
+    \item On each local segment, for $1 \le |y_1|$ both $\gamma(\alpha(\tau)).\mathrm{path}$ and $\mathrm{floerPoint}(\gamma(\alpha(\tau)).\mathrm{map})\; y$ are constant in $\tau$, so the normalized fibre transports $(\sigma_0(y))^{-1} \circ \sigma_\tau(y)$ equal $\mathrm{ContinuousLinearEquiv.refl}\; \mathbb{R}\; T.E$. Concatenation preserves this property since $\mathrm{refl}.\mathrm{trans}\; \mathrm{refl} = \mathrm{refl}$.
+  \end{itemize}
+
+  \item \textbf{\texttt{Basic.lean}}:
+  \begin{itemize}
+    \item \texttt{mkPreglueDiagram} builds the endpoint diagrams $d_1, d_2$ reusing the \texttt{Preglue} library, and \texttt{proved : FloerTubeGeomDeform} combines \texttt{continuous\_deformStage} and \texttt{exists\_transport\_along\_constOutside\_stagePath} to assemble \texttt{FloerTubeDeformFamily}.
+  \end{itemize}
+\end{enumerate}
