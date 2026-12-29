@@ -13,7 +13,7 @@ variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {D : FlowCategoryDiagram Z
   {data : AugmentationData A R}
 open ResolutionPullback.Atlas FaceObs ActObs ProdNatural VA
 open scoped Classical
-set_option maxHeartbeats 2500000
+set_option maxHeartbeats 660000
 set_option synthInstance.maxHeartbeats 500000
 
 
@@ -38,16 +38,21 @@ def Adds (w : Cell data X) (v : Cell data Y) (r : w.B.idx → v.B.idx)
 abbrev fi (e : FaceDatum T X) (w : Cell data X) := faceIdx A.index e w.B.t
 abbrev fg (e : FaceDatum T X) (w : Cell data X) := grow (faceRestrMap data e w.B.h) w.I w.J w.le
 
+set_option maxHeartbeats 2700000 in
 theorem faceAdds (e : FaceDatum T X) (w : Cell data X) :
     Adds w (w.f e) (w.fi e) (w.fg e) (w.fm e) := by
   refine ⟨?_, faceSeeds data e w.B.t, grow_extends (faceRestrMap data e w.B.h)
     (fun _ => rfl) (FaceExtendGeom.faceRestrMap_obs_heq R data e w.B.h) _ _ w.le,
     fun _ _ => rfl, fun _ _ => ⟨grow_time (faceRestrMap data e w.B.h) (fun _ => rfl) _ _ w.le _ _,
       grow_zero (faceRestrMap data e w.B.h) _ _ w.le _ _⟩,
-    grow_pcv R (faceRestrMap data e w.B.h) (data.seedAt T _) w.I w.J w.le⟩
+    grow_pcv R (faceRestrMap data e w.B.h) (data.seedAt T (faceStratum D.X e w.B.t)) w.I w.J w.le⟩
+  unfold Stage.dim
+  rw [A.baseStrata_eq, A.baseStrata_eq]
   change (D.stratification X).dim w.B.s = (D.stratification T).dim (faceStratum D.X e w.B.s)
   rw [D.stratification_dim,D.stratification_dim,codim_faceStratum]
   have v := vdim_face e
+  unfold FlowTriple.vdim at v
+  push_cast
   omega
 
 theorem faceChart (e : FaceDatum T X) (w : Cell data X)
@@ -134,6 +139,7 @@ variable {T X Y V : FlowTriple P} (a : FaceDatum T X) (b : FaceDatum T Y)
 include h₁ h₂ h₃
 
 
+omit [∀ t, Finite (A.index t)] in
 theorem ffIdx (v : D.X.Strata V) (x : cornerIndex D A.index V v) :
     HEq (faceIdx A.index a _ (faceIdx A.index c v x))
       (faceIdx A.index b _ (faceIdx A.index d v x)) := by
@@ -168,17 +174,6 @@ theorem ffCell (w : Cell data V) :
   exact (((w.f d).faceChart b _ h).trans
     (FaceExtendGeom.face_congr R data b _ (w.B.fi_image d w.J) _ _
       (w.faceChart d x g))).symm
-
-theorem ffCore (w : Stage data V) :
-    HEq (faceVirtual data c w.h ≫ faceVirtual data a (faceStratum_mono D.X c w.h))
-      (faceVirtual data d w.h ≫ faceVirtual data b (faceStratum_mono D.X d w.h)) := by
-  change HEq (faceVirtual data c w.h ≫ faceVirtual data a (w.f c).h)
-    (faceVirtual data d w.h ≫ faceVirtual data b (w.f d).h)
-  rw [w.fm_eq c,w.fm_eq d,(w.f c).fm_eq a,(w.f d).fm_eq b]
-  erw [ActObs.totalMap_reindex_comp, ActObs.totalMap_reindex_comp]
-  exact ActObs.totalMap_reindex_congr (G := fun w : Stage data T => w.dg)
-    (ffStage a b c d h₁ h₂ h₃ w) _ _ _ _ (ffFin a b c d h₁ h₂ h₃ w) _ _
-    (fun I J e => ffCell a b c d h₁ h₂ h₃ ⟨w,I,J,e⟩)
 
 end
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
