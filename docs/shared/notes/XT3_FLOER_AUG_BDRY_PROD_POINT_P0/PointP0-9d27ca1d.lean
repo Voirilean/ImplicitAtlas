@@ -1815,7 +1815,7 @@ theorem mul_scale (a : c.F.X.Strata A) (b : c.F.X.Strata B)
   rw [e,map_zsmul,map_zsmul]
 
 set_option allowUnsafeReducibility true in
-attribute [local semireducible] virtualRel
+attribute [local reducible] virtualRel
 set_option allowUnsafeReducibility true in
 attribute [local irreducible] prodVirtual prodApp
 
@@ -1841,7 +1841,7 @@ theorem value_prod (a : c.F.X.Strata A) (b : c.F.X.Strata B) (hb : b.codim = 0)
     g g' zA zB hA.symm hB.symm hvA hvB
   unfold multiply
   refine ⟨zT,?_,?_⟩
-  · exact hT
+  · with_reducible exact hT
   rw [hb,prodSignValue,Nat.cast_zero,mul_zero,Int.negOnePow_zero,Units.val_one,one_smul] at hvT
   exact hvT
 
@@ -1874,9 +1874,11 @@ theorem coefficient (a : c.F.X.Strata A) (b : c.F.X.Strata B)
           (add_zero 0) (raw c A a x ⊗ₜ[c.R] raw c B b y)) := by
   have h := EZ.flagComp_prodMap (c.prods d).prod (c.coh A) (c.coh B) (c.coh T)
     (c.prods d).ez 0 0 0 (add_zero 0) pathZero (vertexFlag a) (vertexFlag b) x y
-  simp only [sign_ez_zero, one_smul, embedZero, HomologicalComplex.id_f, ModuleCat.hom_id,
-    LinearMap.id_apply] at h
-  exact h
+  refine h.trans ?_
+  let m := ((prodApp (c.prods d).input (le_refl a) (le_refl b)).f 0).hom
+  refine congrArg m ?_
+  rw [sign_ez_zero, one_smul, embedZero]
+  rfl
 
 private theorem cancel_shift {R : Type} [CommRing R] {B C : ComplexOf R} (e : B = C)
     (n : ℤ) (v : C.X (n - -1)) :
@@ -1907,6 +1909,21 @@ private theorem tensor_zero {R : Type} [CommRing R] {k l : ℤ}
   rw [h, one_smul]
   rfl
 
+private theorem shift_product {R : Type} [CommRing R] {k l m : ℤ}
+    (C D E : ComplexOf R) (f : tensorCx C D ⟶ E) (hk : k = 0) (hl : l = 0)
+    (hm : 0 - -1 - m = 0) (hh : k + l = -1 + m)
+    (x : C.X (0-k)) (y : D.X (0-l)) :
+    (E.XIsoOfEq hm).hom.hom
+      (((shiftTensor k l C D ≫ AugmentedFlow.shiftMap f (k+l) ≫ shiftCast (-1) m (k+l) hh E).f 0).hom
+        (tensorIn (shiftCx k C) (shiftCx l D) 0 0 0 (add_zero 0) (x ⊗ₜ[R] y))) =
+    (f.f 0).hom (tensorIn C D 0 0 0 (add_zero 0)
+      (castX C (show 0-k = 0 by omega) x ⊗ₜ[R] castX D (show 0-l = 0 by omega) y)) := by
+  subst k l
+  have em : m = 1 := by omega
+  subst m
+  have h := tensor_zero C D (k := 0) (l := 0) rfl rfl x y
+  exact congrArg (f.f 0).hom h
+
 theorem prod_app (a : c.F.X.Strata A) (b : c.F.X.Strata B)
     (ha : a.codim = 0) (hb : b.codim = 0)
     (h : (prodStratum c.F.X d a b).codim = 1)
@@ -1922,22 +1939,11 @@ theorem prod_app (a : c.F.X.Strata A) (b : c.F.X.Strata B)
         (castX (relV c.data B (le_refl b)) (show 0-(b.codim:ℤ) = 0 by omega) y) := by
   simp only [prodApp, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
   erw [cancel_shift]
-  let C := relV c.data A (le_refl a)
-  let D := relV c.data B (le_refl b)
-  let E := relV c.data T (le_refl (prodStratum c.F.X d a b))
-  let k : ℤ := a.codim
-  let l : ℤ := b.codim
-  have hk : k = 0 := by simp [k,ha]
-  have hl : l = 0 := by simp [l,hb]
-  let v := shiftTensorAux k l C D 0
-    (tensorIn (shiftCx k C) (shiftCx l D) 0 0 0 (add_zero 0) (x ⊗ₜ[c.R] y))
-  let f := prodVirtual (c.prods d).input (le_refl a) (le_refl b)
-  let j := (0:ℤ) - -1 - ((prodStratum c.F.X d a b).codim : ℤ)
-  have e : j = 0 := by unfold j; omega
-  have e' : 0 - (k+l) = j := by omega
-  change (E.XIsoOfEq e).hom.hom ((E.XIsoOfEq e').hom.hom ((f.f _).hom v)) = _
-  rw [cast_cast,castX_hom_f]
-  exact congrArg (f.f 0).hom (tensor_zero C D hk hl x y)
+  unfold multiply prodComp
+  exact shift_product (relV c.data A (le_refl a)) (relV c.data B (le_refl b))
+    (relV c.data T (le_refl (prodStratum c.F.X d a b)))
+    (prodVirtual (c.prods d).input (le_refl a) (le_refl b)) (by omega) (by omega)
+    (by omega) (by omega) x y
 
 theorem on_product (a : c.F.X.Strata A) (b : c.F.X.Strata B)
     (ha : a.codim = 0) (hb : b.codim = 0)
@@ -1948,7 +1954,9 @@ theorem on_product (a : c.F.X.Strata A) (b : c.F.X.Strata B)
       readout c T z (multiply c d a b (relRead c A (vertexFlag a) ha x)
         (relRead c B (vertexFlag b) hb y)) := by
   unfold onFlag
-  rw [LinearMap.comp_apply, coefficient c d a b x y, evalAt_apply]
+  rw [LinearMap.comp_apply]
+  erw [coefficient c d a b x y]
+  rw [evalAt_apply]
   unfold relRead
   simp only [LinearMap.comp_apply]
   erw [(c.coh T).extend_self, (c.coh A).extend_self, (c.coh B).extend_self]
