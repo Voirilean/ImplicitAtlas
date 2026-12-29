@@ -39,7 +39,7 @@ $$B=\langle PX,Y\rangle_{L^2}=-\int_3^4 (1-\gamma(u))\gamma(u)e^{-2\lambda u}\,d
 
 在端点 $b=a,4a$，用标准辅助内积。第一段核为零，第二段核由 $(1,bX)$ 生成，粘合段核由 $(1,bY)$ 生成。取实际正交投影到该直线作为 S.proj，作用于预粘合向量 $(1,bPX)$ 得
 $$\kappa_b(0,(1,bX))=\frac{1+b^2B}{1+b^2C}(1,bY).$$
-分子在两端分别为 $3/4,-3$，分母恒正。这两张投影都是线性同构，满足 S.Glued。辅助坐标的标号由 Fin.append 固定，未手动翻转任何一张同构。
+分子在两端分别为 $3/4,-3$，分母恒正。这两个正交投影与预粘合的复合在核上均为线性同构，满足 S.Glued。辅助坐标的标号由 Fin.append 固定，未手动翻转任何一张同构。
 
 即使结论中的候选族 F 改选全部中间稳定化，第二段仍有连续非零核向量 $z_\tau=(1,D^{-1}(-F.L_2(\tau)1))$。取 $F.G(\tau)(0,z_\tau)$ 的唯一辅助坐标得到连续实函数。它不可能取零，因为第三段未稳定化算子单射，辅助坐标为零的核元必为零，与 $G$ 在核上单射矛盾。由两个端点公式与 entry、entry' 的定义，该函数一端正另一端负，违反介值定理。
 
@@ -53,4 +53,4 @@ $$\kappa_b(0,(1,bX))=\frac{1+b^2B}{1+b^2C}(1,bY).$$
 
 - Obstruction.lean  SHA256 ad2bc3b23a195e57ae85e1eeb2bcb508294e589eccdefbc89f01216ae37f5d6c，作业 19cb68a6-13bc-47a4-9fb4-a22275a0acdf，PASSED，1578 字节日志，无警告。FixedNeck.sign_obstruction 直接量化原结构，允许在中间改换所有稳定化。projection_scalar 和 opposite_projections 核验正交标量公式和符号，cut_identity、pairing_density、pairing_vanish、pairing_neg 核验真实 floerCut 的微分恒等式和负交叉项。源码写 X=(β−γ)E，与上文相同，因为 βγ=γ。
 - Torus.lean  SHA256 5fdf6c1b84107ecab3135db603d1f5c7a3b7198b93e24fc6cb7818113d50aa7e，作业 7670434a-e0c1-47f0-a705-713a11502227，PASSED，268626 字节日志，回放依赖有 692 行 warning，本文件无警告。复用了上述共享文件中有关环面与坐标的引理，另用 RotationSystem.exists、constOrbit_inj 和 constOrbit_operatorIndex_eq_zero 得 FixedNeckTorus.orbit_bijective，再由 torus_model 给出具体环面的可逆模型、匹配、端常光滑性和充分长颈的全 L² 预粘合图。
-- 上列九项 #print axioms 均仅有 propext、Classical.choice、Quot.sound。两份诊断都不等同于正式验收。由这些代表元得到具体算子公式、粘合模型可逆性、缩放传输及匹配、实际端点投影的装配属于本文纸面核验，尚未在 Lean 内连成命题完整否定。没有修改原卡、目标或规格。
+- 上列九项 #print axioms 均仅有 propext、Classical.choice、Quot.sound。两份诊断都不等同于正式验收。把标量剖面代入原结构、由这些代表元得到具体算子公式、粘合模型可逆性、缩放传输及匹配、实际端点投影的装配属于本文纸面核验，尚未在 Lean 内连成命题完整否定。没有修改原卡、目标或规格。
