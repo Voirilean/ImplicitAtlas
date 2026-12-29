@@ -69,7 +69,7 @@ theorem obstruction (pin : ProductInput data d) : ObsProdCoherent data pin := by
   exact blockSquare R _ _ _ _ (leftSeeds data d u u') (rightSeeds data d u u')
     (restrSeeds data T (prodStratum_mono D.X d h h'))
     (data.ident.prod_isRestrictionOfProd d u u').1 (idx_square (A := A) d h h')
-    (isAdded_restr data X h) (isAdded_restr data Y h) (prodQ_cross data d pin u u')
+    (isAdded_restr data X h) (isAdded_restr data Y h') (prodQ_cross data d pin u u')
     (isAdded_prodW pin u u') (prodQ_cross data d pin v v') (isAdded_prodW pin v v')
     (isAdded_restr data T (prodStratum_mono D.X d h h'))
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
