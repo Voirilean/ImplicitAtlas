@@ -2837,6 +2837,7 @@ import ImplicitAtlas.Specs.Full.SA.SectionAtlas
 import ImplicitAtlas.Specs.Full.SA.SectionComparison
 import ImplicitAtlas.Specs.Full.SA.SectionComparisonCore
 import ImplicitAtlas.Specs.Full.SA.SectionEuler
+import ImplicitAtlas.Specs.Full.SA.SectionEulerSignReduction
 import ImplicitAtlas.Specs.Full.SA.SteenrodAndComparisonStatement
 import ImplicitAtlas.Specs.Full.SA.SteenrodChains
 import ImplicitAtlas.Specs.Full.SA.SupportedSections
