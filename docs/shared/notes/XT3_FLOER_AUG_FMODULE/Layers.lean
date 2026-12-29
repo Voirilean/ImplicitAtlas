@@ -1,3 +1,4 @@
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.VApp
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.Degree
 noncomputable section
 
@@ -24,38 +25,6 @@ variable (coh : ∀ t, Coherent data t) (oc : ∀ t, ObsCoherent data t)
 
 
 open Degree
-
-def Raw (data : AugmentationData A R)
-    (p : ∀ {T X Y : FlowTriple P} (d : ProdDatum T X Y), ProductInput data d) : Prop :=
-  (∀ {T T₁ T₂ A₁ B C : FlowTriple P} (d₁ : ProdDatum T₁ A₁ B)
-  (d₂ : ProdDatum T T₁ C) (d₃ : ProdDatum T₂ B C) (d₄ : ProdDatum T A₁ T₂)
-    {x x' : D.X.Strata A₁} {y y' : D.X.Strata B} {z z' : D.X.Strata C}
-      (u : x ≤ x') (v : y ≤ y') (w : z ≤ z'),
-      HEq ((assocIso (relV data A₁ u) (relV data B v) (relV data C w)).inv ≫
-        HA.tensorMap (prodCore d₁ (p d₁) u v) (𝟙 _) ≫
-          prodCore d₂ (p d₂) (prodStratum_mono D.X d₁ u v) w)
-        (HA.tensorMap (𝟙 _) (prodCore d₃ (p d₃) v w) ≫
-          prodCore d₄ (p d₄) u (prodStratum_mono D.X d₃ v w))) ∧
-  (∀ {T X Y V : FlowTriple P} (a : FaceDatum T X) (b : FaceDatum T Y)
-  (c : FaceDatum X V) (d : FaceDatum Y V) (_ : a.k.val < b.k.val)
-  (_ : c.k.val = b.k.val - 1) (_ : d.k.val = a.k.val)
-    {s t : D.X.Strata V} (h : s ≤ t),
-      HEq (faceVirtual data c h ≫ faceVirtual data a (faceStratum_mono D.X c h))
-        (faceVirtual data d h ≫ faceVirtual data b (faceStratum_mono D.X d h))) ∧
-  (∀ {T X Y X' T' : FlowTriple P}
-  (d : ProdDatum T X Y) (e : FaceDatum X X') (d' : ProdDatum T' X' Y) (e' : FaceDatum T T')
-  (_ : e'.k.val = e.k.val) (_ : d'.k.val + 1 = d.k.val)
-    {x x' : D.X.Strata X'} {y y' : D.X.Strata Y} (h : x ≤ x') (k : y ≤ y'),
-      HEq (prodCore d' (p d') h k ≫ faceVirtual data e' (prodStratum_mono D.X d' h k))
-        (HA.tensorMap (faceVirtual data e h) (𝟙 _) ≫
-          prodCore d (p d) (faceStratum_mono D.X e h) k)) ∧
-  (∀ {T X Y Y' T' : FlowTriple P}
-  (d : ProdDatum T X Y) (e : FaceDatum Y Y') (d' : ProdDatum T' X Y') (e' : FaceDatum T T')
-  (_ : d'.k.val = d.k.val) (_ : e'.k.val = d.k.val + e.k.val)
-    {x x' : D.X.Strata X} {y y' : D.X.Strata Y'} (h : x ≤ x') (k : y ≤ y'),
-      HEq (prodCore d' (p d') h k ≫ faceVirtual data e' (prodStratum_mono D.X d' h k))
-        (HA.tensorMap (𝟙 _) (faceVirtual data e k) ≫
-          prodCore d (p d) h (faceStratum_mono D.X e k)))
 
 theorem layers (h : Raw data (fun d => (prods d).input)) :
     virtualComparisons coh oc pc faces prods := by

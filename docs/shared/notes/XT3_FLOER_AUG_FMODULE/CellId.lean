@@ -64,8 +64,8 @@ theorem idAdds : Adds w w id w.neutral (𝟙 _) := by
   · exact fun x _ => ⟨fun _ => rfl,fun c hc => False.elim (hc ⟨c,rfl⟩)⟩
   · intro m p n hp hn e x
     have hnp : n=p := by omega
-    subst n
-    exact (w.neutral_mul e (w.pc m p hp x)).symm
+    cases hnp
+    exact (w.neutral_mul e (w.pc m _ hp x)).symm
 end Cell
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
 end
