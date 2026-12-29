@@ -109,5 +109,91 @@ theorem lift_surjectivity [CompleteSpace W] [CompleteSpace U] [CompleteSpace Y] 
   exact fun P => hA.weak C' hξ hη
     ⟨P.base,P.dim,P.frame,P.region,P.isOpen_region,P.isCompact_closure,P.inPatch⟩
 
+open ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredFredholm.DeterminantFamily.Correction
+  (uniform_auxiliary)
+
+theorem compact_suffices [CompleteSpace W] [CompleteSpace Y]
+    (t : FloerTargetModel x Y) {A : W →L[ℝ] Y} {n : ℕ} (L : Aux n →ₗ[ℝ] Y)
+    (hA : fredholmCondition A)
+    (h : ∀ y ∈ compactSupportTarget t, ∃ w, stabilizedValue A L w = y) :
+    Function.Surjective (stabilizedValue A L) := by
+  obtain ⟨k,K,hK,hs⟩ := uniform_auxiliary (fun _ : Interval => A) continuous_const
+    (fun _ => hA) (compactSupportTarget t) (dense_compactSupportTarget t)
+  intro y
+  obtain ⟨⟨a,w⟩,rfl⟩ := hs 0 y
+  obtain ⟨⟨b,v⟩,hb⟩ := h (K a) (hK ⟨a,rfl⟩)
+  refine ⟨(b,v+w),?_⟩
+  change L b + A v = K a at hb
+  change L b + A (v + w) = K a + A w
+  rw [map_add,← add_assoc,hb]
+
+private lemma tgt_rel_cast {x y : FloerOperatorDatum} (h : x = y)
+    {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {tgt : FloerTargetModel x Y} {w : Y} {η : FloerForms y.raw} {η' : FloerForms x.raw}
+    (hη : HEq η η') :
+    (h ▸ tgt : FloerTargetModel y Y).rel w η ↔ tgt.rel w η' := by
+  subst h; cases hη; rfl
+
+private theorem compact_representative [CompleteSpace Y] [CompleteSpace V]
+    (t : FloerTargetModel x Y) (t' : FloerTargetModel (withWeightDatum x hδ hle) V)
+    (η : FloerForms x.raw) (hη : η ∈ t'.choice.targetCarrier)
+    (R : ℝ) (hs : ∀ y : PlaneCoord, R ≤ |y 1| → η y = 0) :
+    ∃ y, t.rel y η := by
+  have hw : withWeightDatum x x.raw.small.2.1 le_rfl = x := by
+    rcases x with ⟨⟨T, p, q, k, δ, path, small, u, weighted⟩, h1, h2⟩
+    rfl
+  let th : FloerTargetModel (withWeightDatum x x.raw.small.2.1 le_rfl) Y := hw.symm ▸ t
+  have hcast : ∀ y η, th.rel y η → t.rel y η := by
+    intro v ζ hz
+    exact (tgt_rel_cast hw.symm HEq.rfl).mp hz
+  obtain ⟨e,_,he⟩ := target_mul_iso_any t' th
+  let α := x.raw.δ - δ
+  have hc := mul_mem t' (expWeight α) (contDiff_expWeight α) (expWeight_periodic α) η hη R hs
+  obtain ⟨v,hv⟩ := t'.isRealization.surj _ hc
+  have hh := he v _ hv
+  refine ⟨e.symm v,hcast _ _ ?_⟩
+  have heq : mulForms (δ - x.raw.δ) (fun y => expWeight α y • η y) = η := by
+    funext y
+    simp only [mulForms, expWeight, α, smul_smul, ← Real.exp_add,
+      show ∀ r : ℝ, (δ - x.raw.δ) * r + (x.raw.δ - δ) * r = 0 by intro r; ring,
+      Real.exp_zero, one_smul]
+  rw [heq] at hh
+  exact hh
+
+theorem descend_surjectivity [CompleteSpace W] [CompleteSpace U] [CompleteSpace Y] [CompleteSpace V]
+    {s : FloerSourceModel x W} {t : FloerTargetModel x Y}
+    {s' : FloerSourceModel (withWeightDatum x hδ hle) U}
+    {t' : FloerTargetModel (withWeightDatum x hδ hle) V}
+    {A : W →L[ℝ] Y} {B : U →L[ℝ] V} {n : ℕ} {L : Aux n →ₗ[ℝ] Y} {M : Aux n →ₗ[ℝ] V}
+    (hA : IsFloerLinearizationOn s t A) (hB : IsFloerLinearizationOn s' t' B)
+    (hcmp : ∀ a, ∃ η, t.rel (L a) η ∧ t'.rel (M a) η)
+    (hs : Function.Surjective (stabilizedValue A L)) :
+    Function.Surjective (stabilizedValue B M) := by
+  obtain ⟨j,_,hrep⟩ := source_inclusion s s'
+  refine compact_suffices t' M (FloerOperatorFredholm.proved _ _ _ _ _ _ hB) ?_
+  rintro z ⟨η,hη,R,hR⟩
+  obtain ⟨y,hy⟩ := compact_representative t t' η (t'.isRealization.rep_mem _ _ hη) R hR
+  obtain ⟨⟨a,w⟩,hw⟩ := hs y
+  change L a + A w = y at hw
+  obtain ⟨ζ,hζ,hζ'⟩ := hcmp a
+  have hA' : t.rel (A w) (η - ζ) := by
+    rw [show A w = y - L a by rw [← hw]; abel]
+    exact FloerOperatorBound.target_sub t hy hζ
+  have hB' := FloerOperatorBound.target_sub t' hη hζ'
+  obtain ⟨ξ,hξ⟩ := s.isRealization.exists_rep w
+  obtain ⟨C⟩ := hB.1
+  refine ⟨(a,j w),?_⟩
+  change M a + B (j w) = z
+  rw [add_comm, ← eq_sub_iff_add_eq]
+  refine t'.rel_injective ((hB.2 C _ _ (hrep _ _ hξ) _ (t'.isRealization.rep_mem _ _ hB')).mpr ?_) hB'
+  let C' : FloerConnectionData x.raw :=
+    { lc := C.lc
+      smooth := C.smooth
+      changes := C.changes
+      symmetric := C.symmetric
+      metric := C.metric }
+  exact fun P => hA.weak C' hξ hA'
+    ⟨P.base,P.dim,P.frame,P.region,P.isOpen_region,P.isCompact_closure,P.inPatch⟩
+
 end ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.PathDeform.Family.L3
 end
