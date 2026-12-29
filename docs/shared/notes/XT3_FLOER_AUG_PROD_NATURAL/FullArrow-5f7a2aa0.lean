@@ -32,7 +32,7 @@ theorem raw_induced :
         ((relDiagram A R hA (fullSupport X)).tensor (relDiagram B R hB (fullSupport Y)))
         (comapDiagram (fun s : Finset ι × Finset κ => productIndex s.1 s.2) productIndex_strictMono
           (relDiagram P R hP (fullSupport (X × Y))))),
-      (∀ (a b : Finset ι × Finset κ) (hab : a ≤ b), u.app a b hab = partialArrow ext a.1 b.1 a.2 b.2) ∧
+      (∀ (a b : Finset ι × Finset κ) (hab : a ≤ b), u.app a b hab = partialArrow R ext a.1 b.1 a.2 b.2) ∧
       fullArrow ext = HA.ezArrow z ≫ HA.totalMap u ≫
           reindexTotal (fun s : Finset ι × Finset κ => productIndex s.1 s.2) productIndex_strictMono
             (relDiagram P R hP (fullSupport (X × Y))) := by
