@@ -18,8 +18,8 @@ abbrev Products (K M : FlowTriple P → C) :=
 
 def operations (f : Faces K K) (p : Products K K) : FModuleData C P where
   obj := K
-  face t k h0 hn := f ⟨k, h0, hn, rfl⟩
-  prod t k q hl hr := p ⟨k, q, hl, hr, rfl, rfl⟩
+  face _t k h0 hn := f ⟨k, h0, hn, rfl⟩
+  prod _t k q hl hr := p ⟨k, q, hl, hr, rfl, rfl⟩
 
 theorem operations_face (f : Faces K K) (p : Products K K)
     {T X : FlowTriple P} (d : FaceDatum T X) :
@@ -55,13 +55,13 @@ def Compositions (f : Faces K M) (p : Products K M) (u : ∀ t, M t ⟶ K t) : P
     d'.k.val = d.k.val → e'.k.val = d.k.val + e.k.val →
       (K A ◁ (f e ≫ u B)) ≫ p d = p d' ≫ u T' ≫ f e')
 
-private theorem left {A B D E F G : C}
+@[reassoc] private theorem left {A B D E F G : C}
     (i : A ⟶ B) (j : D ⟶ E) (m : B ⟶ F) (v : F ⟶ G) :
     ((i ≫ m) ▷ D) ≫ (v ⊗ j) = (i ⊗ j) ≫ ((m ≫ v) ▷ E) := by
   rw [← tensorHom_id, ← tensorHom_id, ← tensor_comp, ← tensor_comp,
     Category.id_comp, Category.comp_id, Category.assoc]
 
-private theorem right {A B D E F G : C}
+@[reassoc] private theorem right {A B D E F G : C}
     (i : A ⟶ B) (j : D ⟶ E) (m : E ⟶ F) (v : F ⟶ G) :
     (A ◁ (j ≫ m)) ≫ (i ⊗ v) = (i ⊗ j) ≫ (B ◁ (m ≫ v)) := by
   rw [← id_tensorHom, ← id_tensorHom, ← tensor_comp, ← tensor_comp,
@@ -79,9 +79,9 @@ def factor (hu : Compositions f p u) (ab : ∀ t, a t ≫ b t = u t) : FModule C
   toFModuleData := operations (factorF f a b) (factorP p a b)
   assoc d₁ d₂ d₃ d₄ := by
     rw [operations_prod, operations_prod, operations_prod, operations_prod]
-    simp only [factorP, operations, ← Category.assoc (( _ ≫ _ ) ▷ _), ← Category.assoc (_ ◁ (_ ≫ _))]
-    rw [left, right]
-    simp only [Category.assoc]
+    simp only [factorP, operations]
+    rw [left_assoc, right_assoc]
+    try simp only [Category.assoc]
     simp only [← Category.assoc (a _) (b _), ab]
     rw [← Category.assoc (α_ _ _ _).hom, ← associator_naturality, Category.assoc,
       ← Category.assoc ((_ ≫ _) ▷ _), hu.1 d₁ d₂ d₃ d₄]
@@ -94,17 +94,17 @@ def factor (hu : Compositions f p u) (ab : ∀ t, a t ≫ b t = u t) : FModule C
     simp only [Category.assoc]
   prod_face_left d e d' e' h k := by
     rw [operations_face, operations_prod, operations_prod, operations_face]
-    simp only [factorF, factorP, operations, ← Category.assoc ((_ ≫ _) ▷ _)]
-    rw [left]
-    simp only [Category.assoc]
+    simp only [factorF, factorP, operations]
+    rw [left_assoc]
+    try simp only [Category.assoc]
     simp only [← Category.assoc (a _) (b _), ab]
     rw [← Category.assoc ((_ ≫ _) ▷ _), hu.2.2.1 d e d' e' h k]
     simp only [Category.assoc]
   prod_face_right d e d' e' h k := by
     rw [operations_face, operations_prod, operations_prod, operations_face]
-    simp only [factorF, factorP, operations, ← Category.assoc (_ ◁ (_ ≫ _))]
-    rw [right]
-    simp only [Category.assoc]
+    simp only [factorF, factorP, operations]
+    rw [right_assoc]
+    try simp only [Category.assoc]
     simp only [← Category.assoc (a _) (b _), ab]
     rw [← Category.assoc (_ ◁ (_ ≫ _)), hu.2.2.2 d e d' e' h k]
     simp only [Category.assoc]
