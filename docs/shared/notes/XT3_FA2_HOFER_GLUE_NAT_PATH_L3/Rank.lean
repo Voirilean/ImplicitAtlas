@@ -24,7 +24,8 @@ theorem surj_of_index_comparison {W Y U V F : Type}
       intro w
       change B (j w) = 0
       rw [← M.map_zero]
-      exact hc _ 0 (w.property.trans L.map_zero.symm))
+      have hw : A w = 0 := w.property
+      exact hc _ 0 (hw.trans L.map_zero.symm))
   have hk : Function.Injective k := by
     intro x y h
     exact Subtype.ext (hj (congrArg Subtype.val h))
