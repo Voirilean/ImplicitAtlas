@@ -10,7 +10,7 @@ variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {D : FlowCategoryDiagram Z
   {data : AugmentationData A R}
 open ResolutionPullback.Atlas FaceObs ActObs ProdNatural VA
 open scoped Classical
-set_option maxHeartbeats 650000
+set_option maxHeartbeats 1150000
 set_option synthInstance.maxHeartbeats 500000
 
 
@@ -134,8 +134,9 @@ theorem vleft
         prodHom,tensorDiagramHom,bdApp,shiftedHom,bdArrow,rd,bdg,HA.Diagram.tensor,
         shiftDiagram,relDiag,bdDiag,comapDiagram] at qv ⊢
       exact qv)
-  rw [totalId] at HV
-  exact HV
+  exact HV.trans (congrArg (fun m => HA.tensorMap
+    (HA.totalMap (rf coh oc pc faces e) ≫ reindexTotal (faceStratum D.X e) (faceStratum_strictMono e)
+      (rd coh X)) m ≫ prodTotal coh oc pc prods d) (totalId (rd coh Y)))
 end
 section
 variable {T X Y Y' T' : FlowTriple P}
@@ -175,8 +176,9 @@ theorem vright
         prodHom,tensorDiagramHom,bdApp,shiftedHom,bdArrow,rd,bdg,HA.Diagram.tensor,
         shiftDiagram,relDiag,bdDiag,comapDiagram] at qv ⊢
       exact qv)
-  rw [totalId] at HV
-  exact HV
+  exact HV.trans (congrArg (fun m => HA.tensorMap m
+    (HA.totalMap (rf coh oc pc faces e) ≫ reindexTotal (faceStratum D.X e) (faceStratum_strictMono e)
+      (rd coh Y)) ≫ prodTotal coh oc pc prods d) (totalId (rd coh X)))
 end
 section
 variable {T T₁ T₂ A₁ B C : FlowTriple P} (d₁ : ProdDatum T₁ A₁ B)
