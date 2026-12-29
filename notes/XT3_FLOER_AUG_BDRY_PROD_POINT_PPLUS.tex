@@ -1,0 +1,53 @@
+\section*{正长度饱和旗上的乘积边界项}
+参见 Pardon, arXiv:1309.2370v6, (6.3.2)--(6.3.3), (7.2.4), (7.3.6),
+Definition 7.5.1 以及 (7.5.9) 后的逐点比较。这里用链级计算补出
+文中省略的归约。给定旗 $\sigma$ 和首层内点 $x$，把分量扩到首层
+图册，再限制到 $x$。记该复形为 $D_x$，在
+$D_x^0/\operatorname{im}(d^{-1})$ 中比较 $\kappa_0$ 与
+$\epsilon f$ 的取值。这个商不要求输入链先验闭合。
+两者相等时，商映射的核恰给出原差的原像 $y\in D_x^{-1}$。
+
+设 $s$ 为两个顶层的乘积。以 $s$ 结束、首层余维为 $n+1$ 的严格旗，
+沿每一步余维恰降一，因为余维严格反单调且末层余维为一。
+将每一项按给定切口分成两段，分别得到单调列。两段余维只有一项
+在每步下降，删除重复项给出饱和旗 $\alpha,\beta$ 与格路 $L$，
+其长度为 $p,q$ 且 $n=p+q$。若任一长度为零，该段用顶点锥的
+内点值。两个正长度并非必要条件。首层的开层点由乘积限制的满射性
+提升到因子，乘积层的单射性保证所取点恰在对应的开层。
+
+在任一因子的相对复形中，余边界项在饱和旗上的读出为零。
+竖微分在商中消失，横微分只可能来自在首项前再插入一个更深的层，
+这种推前限制到首层内点也消失。边界复形的目标旗还允许在旗尾
+附加顶层，因而保留 $(-1)^n$ 倍的角点分量。
+Eilenberg--Zilber 展开中，只有恢复出的两条旗和格路有贡献。
+由乘积的自然性先将两段扩到各自的首层图册，再在该对层上取积。
+移次张量的指数 $p(j-q)$ 在 $j=q$ 时为零。
+
+记 $s_U(m)=-(-1)^{\binom m2+\operatorname{vdim}U}$，
+$\epsilon=(-1)^{k+\operatorname{gr}(p_0)}$，$i$ 为格路逆序数。
+逐点比较所需的等式为
+\[
+ (-1)^n s_T(n+1)=
+ \epsilon(-1)^i (-s_A(p))(-s_B(q))
+ (-1)^{\operatorname{vdim}A\,q}
+ \epsilon(-1)^{q(\operatorname{vdim}A-p)+i}.
+\]
+它来自 $\operatorname{vdim}T=\operatorname{vdim}A+\operatorname{vdim}B+1$
+和 $\binom{n+1}2=\binom p2+\binom q2+pq+n$。
+
+\paragraph{Lean 对照与范围}
+在 \texttt{ImplicitAtlas.Full.FA.AugBoundaryProd.Positive} 中，
+\texttt{path\_induction} 给出格路分解，\texttt{lift\_point} 提升开层点，
+\texttt{relRead\_exact} 处理代表元，\texttt{on\_product} 计算积系数，
+\texttt{sign\_product} 核对上述符号。\texttt{compare\_path} 将两种计算对齐，
+再由 \texttt{Flag.point\_to\_exact} 还原原像。
+
+辅助定理 \texttt{Positive.from\_corner} 在两个因子的正长度分支和
+目标的 $n+1$ 长度旗上调用角点取值定理。特别地，$n=1$ 时有
+$(p,q)=(1,0)$ 和 $(0,1)$ 两种选择，目标均需长度二的取值。
+主线 \texttt{ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Value.proved}
+通过长度归纳提供完整的 \texttt{CornerValueStatement}。
+将其代入上述归约得到
+\texttt{ImplicitAtlas.Full.FA.AugBoundaryProd.point\_pplus\_proved}，
+类型为 \texttt{ProdPointPositiveStatement}。它对原有基本类及
+指定的代表元成立，仅处理正长度的乘积旗，不要求另外给出角点取值。
