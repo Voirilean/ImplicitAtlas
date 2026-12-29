@@ -1,0 +1,31 @@
+\section*{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_KERS\_WEIGHT: Weight-Scaling Reduction of Kernel Gluing Orientation Naturality}
+
+\subsection*{Target Statement}
+We prove \texttt{FloerPathKersWeightReduce}: given $0 < \delta' < \delta$, matching pairs of Floer modelled data $(m_1, m_2)$ and $(m_1', m_2')$ at exponential weight $\delta$ sharing their underlying $(\mathrm{path}, \mathrm{map})$ stages with low-weight partners $(m_{1,\mathrm{lo}}, m_{2,\mathrm{lo}})$ and $(m'_{1,\mathrm{lo}}, m'_{2,\mathrm{lo}})$ at weight $\delta'$, long-neck orientation naturality (\texttt{FloerGluingSignNatural}) at weight $\delta'$ implies long-neck orientation naturality at weight $\delta$.
+
+\subsection*{Proof Architecture}
+The proof is organized into three modules under
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.PathDeform.Family.Kers.Weight}:
+
+\begin{enumerate}
+  \item \textbf{Weight-scaling rays (\texttt{WeightRay.lean}).}
+  For any pair $(m_{\mathrm{hi}}, m_{\mathrm{lo}})$ sharing $(\mathrm{stage.path}, \mathrm{stage.map})$ with $0 < \delta' < \delta$, we construct a continuous Fredholm path \texttt{WeightRay} (\texttt{mkWeightRay}) in $\mathcal{F}(m_{\mathrm{lo}}.W, m_{\mathrm{lo}}.Y)$ connecting $m_{\mathrm{lo}}.\mathrm{op}$ at $\tau = 0$ to a conjugated copy $N_{\mathrm{hi}} \circ m_{\mathrm{hi}}.\mathrm{op} \circ M_{\mathrm{hi}}^{-1}$ at $\tau = 1$ via multiplication by the smooth exponential weight $\exp(\tau(\delta - \delta')\beta(s))$. This induces an orientation isomorphism $\mathrm{orientUp} : m_{\mathrm{lo}}.\mathrm{orientation} \xrightarrow{\sim} m_{\mathrm{hi}}.\mathrm{orientation}$ and lifts any low-weight transport $t_{\mathrm{lo}}$ to a high-weight transport $t_{\mathrm{hi}}$ (\texttt{liftWeightTransport\_orientation}) satisfying
+  \[
+    t_{\mathrm{hi}}.\mathrm{orientation} = \mathrm{orientUp}' \circ t_{\mathrm{lo}}.\mathrm{orientation} \circ \mathrm{orientUp}^{-1}.
+  \]
+
+  \item \textbf{Weighted Sobolev inclusions and stabilization/gluing compatibility (\texttt{SobolevIncl.lean}).}
+  \begin{itemize}
+    \item Using monotonicity of the weighted tail norms (\texttt{floerTailNorm\_mono}), we construct continuous linear inclusions $\mathrm{sourceIncl} : m_{\mathrm{hi}}.W \to_L m_{\mathrm{lo}}.W$ and $\mathrm{targetIncl} : m_{\mathrm{hi}}.Y \to_L m_{\mathrm{lo}}.Y$ preserving representatives verbatim, injective, dense-range on target, and intertwining $m_{\mathrm{hi}}.\mathrm{op}$ with $m_{\mathrm{lo}}.\mathrm{op}$.
+    \item Along a \texttt{WeightRay}, we construct continuous families of exponential multipliers $\mathrm{sourceMultExp}(\tau)$ and $\mathrm{targetMultExp}(\tau)$ (proved strongly continuous via dominated convergence on the cylindrical ends, \texttt{tendsto\_floerTailNorm\_exp\_sub}), yielding stabilized kernel isomorphisms $\mathrm{stabilizedKernelEquiv}$ along the ray.
+    \item Applying \texttt{transport\_along\_stabilization} and \texttt{stabilizationScalar\_conj}, we prove \texttt{weightRay\_stabilizationScalar\_compat} and hence \texttt{weightRay\_gluing\_compat}: whenever stabilized gluing isomorphisms $\kappa, \kappa_{\mathrm{lo}}$ commute with the $\mathrm{sourceIncl}$-induced kernel isomorphisms $(\iota_1, \iota_2, \iota_3)$, the triple $(\mathrm{ray}_1.\mathrm{orientUp}, \mathrm{ray}_2.\mathrm{orientUp}, \mathrm{ray}_3.\mathrm{orientUp})$ intertwines the gluing orientation isomorphisms $\Phi_{\mathrm{lo}}$ and $\Phi$.
+  \end{itemize}
+
+  \item \textbf{Closing the naturality square (\texttt{Basic.lean}).}
+  \begin{itemize}
+    \item Compact stabilizations $C$ at weight $\delta$ push down to weight $\delta'$ via \texttt{pushCompactStab} using $\mathrm{targetIncl}$ and surjectivity at $\tau = 0$.
+    \item Any two pregluing diagrams $d, d_{\mathrm{lo}}$ at the same $(A, L)$ for data sharing $(\mathrm{stage.path}, \mathrm{stage.map})$ have identical glued $(\mathrm{stage.path}, \mathrm{stage.map})$ (\texttt{glued\_stage\_eq\_of\_isPregluing}) and shifts, and $\mathrm{sourceIncl}$ intertwines both $\mathrm{preglue}$ (\texttt{preglue\_sourceIncl}) and the $L^2$ inner product (\texttt{inner\_sourceIncl}).
+    \item By $L^2$-orthogonality uniqueness of projected pregluing (\texttt{gluing\_weight\_compat\_of\_matches}), $\kappa_{\mathrm{lo}}(\iota_1 x_1, \iota_2 x_2) = \iota_3(\kappa(x_1, x_2))$, so \texttt{weightRay\_gluing\_compat} applies at both endpoints of the path.
+    \item Finally, \texttt{HoferLocal.proved} provides low-weight transports $(t_{1,\mathrm{lo}}, t_{2,\mathrm{lo}}, t_{3,\mathrm{lo}})$, \texttt{liftWeightTransport\_orientation} lifts them to weight $\delta$, and \texttt{HoferLocal.PathIndependence.proved} identifies their induced orientations with those of the given $(t_1, t_2, t_3)$, closing the naturality diagram for \texttt{proved : FloerPathKersWeightReduce}.
+  \end{itemize}
+\end{enumerate}
