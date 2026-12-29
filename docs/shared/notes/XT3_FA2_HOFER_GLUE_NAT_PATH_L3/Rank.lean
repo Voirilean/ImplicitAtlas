@@ -30,7 +30,8 @@ theorem surj_of_index_comparison {W Y U V F : Type}
     intro x y h
     exact Subtype.ext (hj (congrArg Subtype.val h))
   have hk' := LinearMap.finrank_le_finrank_of_injective hk
-  unfold operatorIndex at hi
+  change (Module.finrank ℝ (operatorKernel A) : ℤ) - Module.finrank ℝ (operatorCokernel A) =
+    (Module.finrank ℝ (operatorKernel B) : ℤ) - Module.finrank ℝ (operatorCokernel B) at hi
   have hr : Module.finrank ℝ (operatorCokernel A) ≤ Module.finrank ℝ (operatorCokernel B) := by
     omega
   let a := stabilizationBoundary A L
