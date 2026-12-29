@@ -42,7 +42,7 @@ open ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Preglue
 open ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferLocal.Coherence
   (sourceModel_rel_ae_eq sourceModel_rel_of_ae)
 
-attribute [local -instance]
+attribute [-instance]
   TopologicalSpace.NoetherianSpace.compactSpace
   AlexandrovDiscrete.toLocallyCompactSpace
   Scott.topologicalSpace
@@ -92,7 +92,7 @@ private lemma floerMetric_add_sq_le (F : FloerCylinderInput) (s : ℝ) (x : F.ta
 
 /-! ### Section 1: Auxiliary & Hilbert / Orthogonal Projection Algebra -/
 
-section Section1
+section Residuals
 
 private def stripSet : Set PlaneCoord :=
   {y : PlaneCoord | 0 ≤ y 0 ∧ y 0 < 1}
@@ -336,8 +336,8 @@ private lemma join_assoc {a b c : ℕ} (x : Aux a) (y : Aux b) (z : Aux c) :
     auxCast (Nat.add_assoc a b c) (fun i => Fin.addCases (fun j => Fin.addCases x y j) z i) =
       tripleAuxJoin a b c (x, y, z) := by
   funext i
-  change Fin.addCases (fun j => Fin.addCases x y j) z (Fin.cast (Nat.add_assoc a b c).symm i) =
-    Fin.addCases x (fun j => Fin.addCases y z j) i
+  change Fin.addCases (motive := fun _ => ℝ) (fun j => Fin.addCases x y j) z (Fin.cast (Nat.add_assoc a b c).symm i) =
+    Fin.addCases (motive := fun _ => ℝ) x (fun j => Fin.addCases y z j) i
   refine Fin.addCases (fun j => ?_) (fun jk => ?_) i
   · have h : Fin.cast (Nat.add_assoc a b c).symm (Fin.castAdd (b+c) j) =
         Fin.castAdd c (Fin.castAdd b j) := Fin.ext rfl
@@ -447,11 +447,12 @@ private lemma leftIterated_ortho
     {T : FloerTarget} {p q r s : FloerEnd T} {k : ℕ} {δ : ℝ}
     {D : SmoothTripleData T p q r s k δ} {L₁ L₂ L'₂ L'₁ : ℝ}
     {gL : LeftIteratedGluing D L₁ L₂} {gR : RightIteratedGluing D L'₂ L'₁}
-    (F : TripleGluingFamily D L₁ L₂ L'₂ L'₁ gL gR) (x : D.K)
-    (wK : stabilizedKernel (F.path 0).val (F.M 0).toLinearMap) :
+    (F : TripleGluingFamily D L₁ L₂ L'₂ L'₁ gL gR) (x : D.K) :
     letI := F.instW; letI := F.instSW; letI := F.instY; letI := F.instSY
+    ∀ wK : stabilizedKernel (F.path 0).val (F.M 0).toLinearMap,
     prodInner (F.inner 0) (leftIteratedRawPreglue F x - (F.leftIteratedEquiv x).1) wK.1 = 0 := by
   letI := F.instW; letI := F.instSW; letI := F.instY; letI := F.instSY
+  intro wK
   set pL : stabilizedKernel (F.path 0).val (F.M 0).toLinearMap := F.leftIteratedEquiv x
   -- Pull back `wK` to `stabilizedKernel gL.dL.glued.op gL.SL.L₃`
   let conjEquiv : stabilizedKernel gL.dL.glued.op gL.SL.L₃ ≃ₗ[ℝ]
@@ -497,7 +498,7 @@ private lemma leftIterated_ortho
     exact hpo
   exact hortho_L
 
-private lemma leftIteratedRawPreglue_sub_doublePreglue_le
+private lemma leftDoublePreglue_sub_rawPreglue_le
     {T : FloerTarget} {p q r s : FloerEnd T} {k : ℕ} {δ : ℝ}
     {D : SmoothTripleData T p q r s k δ} {L₁ L₂ L'₂ L'₁ : ℝ}
     {gL : LeftIteratedGluing D L₁ L₂} {gR : RightIteratedGluing D L'₂ L'₁}
@@ -622,9 +623,9 @@ private lemma leftIteratedRawPreglue_sub_doublePreglue_le
   change (∑ i, da i * da i) ≤ ∑ i, da i ^ 2
   simp only [sq, le_refl]
 
-end Section1
+end Residuals
 
-section Section2
+section Uniformity
 
 private lemma floerCut_eq_zero_of_le_one {x : ℝ} (hx : x ≤ 1) : floerCut x = 0 :=
   Real.smoothTransition.zero_of_nonpos (by linarith)
@@ -679,7 +680,7 @@ private lemma tripleL2Norm_pos_of_ne_zero
 
 section PureFinDim
 
-attribute [local -instance]
+attribute [-instance]
   FloerModelledDatum.instW FloerModelledDatum.instSW
   FloerModelledDatum.instY FloerModelledDatum.instSY
   FloerModelledDatum.completeW FloerModelledDatum.completeY
@@ -939,7 +940,9 @@ private lemma strip_tail_pos_tendsto_zero {f : PlaneCoord → ℝ}
   rw [Measure.restrict_restrict (hmeas N), Set.inter_eq_self_of_subset_left hsub] at hle
   exact hle.le
 
-end Section2
+end Uniformity
+
+/-- A single cutoff works for every choice of the two gluing diagrams and family. -/
 private lemma exists_cutoff_compare_bound
     {T : FloerTarget} {p q r s : FloerEnd T} {k : ℕ} {δ : ℝ}
     (D : SmoothTripleData T p q r s k δ) (ε : ℝ) (hε : 0 < ε) :
@@ -1003,8 +1006,9 @@ private lemma exists_cutoff_compare_bound
   have hL₁4 : 4 ≤ L₁ := by linarith [Nat.cast_nonneg (α := ℝ) D.R₀]
   have hL₂4 : 4 ≤ L₂ := by linarith [Nat.cast_nonneg (α := ℝ) D.R₀]
   have haux_zero : (leftDoublePreglue F x - F.G 0 x).1 = 0 := by
-    rw [leftDoublePreglue_eq, Prod.fst_sub, sub_self]
-  -- 2. Section representatives for `x` via the basis expansion
+    rw [leftDoublePreglue_eq, Prod.fst_sub]
+    exact sub_self _
+  -- Section representatives for `x` via the basis expansion
   let rep₁ : PlaneCoord → T.E := fun y => ∑ j : Fin rdim, (b.repr x j) • ξ₁b j y
   let rep₂ : PlaneCoord → T.E := fun y => ∑ j : Fin rdim, (b.repr x j) • ξ₂b j y
   let rep₃ : PlaneCoord → T.E := fun y => ∑ j : Fin rdim, (b.repr x j) • ξ₃b j y
@@ -1099,9 +1103,9 @@ private lemma exists_cutoff_compare_bound
     filter_upwards [hmp] with y hy
     have hy1' : (y + v₃) 1 = y 1 - L₂ := by simp [v₃, sub_eq_add_neg]
     have harg1 : y + v₃ + gL.d₁₂.shift = y - v₁ := by
-      rw [hshift12]; ext i; fin_cases i <;> simp [v₁, v₃] <;> ring
+      rw [hshift12]; ext i; fin_cases i <;> simp [v₁, v₃]; ring
     have harg2 : y + v₃ - gL.d₁₂.shift = y - v₂ := by
-      rw [hshift12]; ext i; fin_cases i <;> simp [v₂, v₃] <;> ring
+      rw [hshift12]; ext i; fin_cases i <;> simp [v₂, v₃]; ring
     rw [hshiftL, hy, hy1', harg1, harg2, neg_sub]
   have hc0 : F.c 0 = (L₂ + L₁, L₂ - L₁, -L₂) := F.c_zero
   have hmid12 : ((F.c 0).1 + (F.c 0).2.1) / 2 = L₂ := by rw [hc0]; ring
@@ -1118,7 +1122,6 @@ private lemma exists_cutoff_compare_bound
       rw [hyG]
       unfold triplePreglueRep
       rw [hmid12, hmid23, hc0]
-      rfl
     have hterm1 : floerCut (y 1) * floerCut (y 1 - L₂) = floerCut (y 1 - L₂) := by
       by_cases hy_small : y 1 - L₂ ≤ 1
       · rw [floerCut_eq_zero_of_le_one hy_small, mul_zero]
@@ -1541,7 +1544,7 @@ private lemma exists_cutoff_compare_bound
 
 section PureBanach
 
-attribute [local -instance]
+attribute [-instance]
   FloerModelledDatum.instW FloerModelledDatum.instSW
   FloerModelledDatum.instY FloerModelledDatum.instSY
   FloerModelledDatum.completeW FloerModelledDatum.completeY
@@ -1620,7 +1623,7 @@ private lemma exists_bounded_rightInverse
 
 end PureBanach
 
-section PureTail6
+section FixedModel
 
 private lemma volume_line_eq_zero (c : ℝ) : volume ({y : PlaneCoord | y 1 = c} : Set PlaneCoord) = 0 := by
   have htr : ({y : PlaneCoord | y 1 = c} : Set PlaneCoord) =
@@ -2316,10 +2319,10 @@ private lemma exists_floerL2NormSq_bound
       ≤ (ENNReal.ofReal (C_tot * ‖w‖ ^ 2)).toReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hlint_le
     _ = C_tot * ‖w‖ ^ 2 := ENNReal.toReal_ofReal (mul_nonneg hCtot_nn (sq_nonneg _))
 
-end PureTail6
+end FixedModel
 
 
-private lemma norm_sub_comm {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
+private lemma glued_norm_sub_comm {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
     {n : ℕ} (B : W →L[ℝ] W →L[ℝ] ℝ) (x y : Aux n × W) :
     gluedL2Norm B (x - y) = gluedL2Norm B (y - x) := by
   rw [← neg_sub y x]
@@ -2340,7 +2343,7 @@ private lemma two_residuals {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W
     apply gluedL2Norm_le_of_ortho B hs hn
     rw [show r - z - (r - p) = p - z by abel, prodInner_symm B hs, horth]
   have h := htri r g z
-  rw [norm_sub_comm B r g] at h
+  rw [glued_norm_sub_comm B r g] at h
   linarith only [h, hmin, htri g r p, htri g d r]
 
 /-- The four base estimates for the left-associated endpoint comparison. -/
@@ -2352,7 +2355,7 @@ theorem proved : EndpointLeftIterBaseBundle where
     intro L₁ L₂ L'₂ L'₁ gL gR F h₁ h₂ x
     letI := F.instW; letI := F.instSW; letI := F.instY; letI := F.instSY
     have ha := h L₁ L₂ L'₂ L'₁ gL gR F h₁ h₂ x
-    rw [← leftDoublePreglue_eq F x, norm_sub_comm]
+    rw [← leftDoublePreglue_eq F x, glued_norm_sub_comm]
     exact ha
   iterated_two_residuals_le := by
     intro T p q r s k δ D L₁ L₂ L'₂ L'₁ gL gR F x z
@@ -2360,7 +2363,7 @@ theorem proved : EndpointLeftIterBaseBundle where
     have h := two_residuals (F.inner 0) (F.inner_symm 0) (F.inner_nonneg 0)
       (F.G 0 x) (leftDoublePreglue F x) (leftIteratedRawPreglue F x) (F.leftIteratedEquiv x).1 z.1
       (leftIterated_ortho F x (F.leftIteratedEquiv x - z))
-    have ha := leftIteratedRawPreglue_sub_doublePreglue_le F x
+    have ha := leftDoublePreglue_sub_rawPreglue_le F x
     refine h.trans (add_le_add (add_le_add ?_ (mul_le_mul_of_nonneg_left ha (by norm_num))) le_rfl)
     rw [leftDoublePreglue_eq]
   stabilized_right_inverse := by
