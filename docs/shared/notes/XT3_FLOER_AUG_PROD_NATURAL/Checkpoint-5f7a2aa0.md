@@ -10,3 +10,18 @@ The shared files named Module-5f7a2aa0.lean are session drafts for the same-name
 ## Additional verification and revisions
 - Job 7341158f-7e48-47a9-aafe-4c6ed1e2dd32 (280468-byte log, cancelled after two module failures) recorded Built for Support, Incl, Step, Geometry and the obstruction dependency cone, including edits restricting section variables in helper lemmas. It did not pass Main. Job 7bf47c62-9451-449d-947d-8ccce58fb306 identified an unresolved Fintype in Flag, now fixed.
 - Job 872cdfad-74ee-4df6-83bd-3e214dbfb3a3 (276073-byte log) built Flag and Place but reached RESOURCE_FAILED, 'Job runtime limit exceeded' at 601993 ms in ExteriorFlag. The next version factors the EZ lattice path via arbitrary diagrams in Route and separates the regraded raw product (CrossEval) from the relative-chain coordinate argument (PartialCross). These parts still require verification. Job 6893c149-9803-4264-a8b7-962d071c273a was started on Main. Shared drafts for these changes through revision 2142.
+
+## Partial product and geometry checked
+
+Remote LEAN job 35c3fefa-4083-42ce-83d8-3a4cea207883, log 286413 bytes,
+completed with FAILED (Route.lean and Vertex.lean). It records Built for
+CrossAt, CrossEval and PartialCross, after converting a general map in
+the abstract before introducing the specific composite. It also records
+Built for Chart, Comm (including square_geom), Flag, Place. Shared sources
+of these verified modules are the corresponding drafts through revision
+2156. This resolves the previously observed PartialCross timeout. The
+generic Route implementation from job 1c00ab58-4caa-4e79-a4fc-3bd73df1e7a7
+built route_diagram but did not yet include route_for. That job reached
+the runtime limit and did not certify ExteriorFlag. A separate more
+abstract route_for now reduces the action of an induced product on strict
+flags to a single application in ExteriorFlag.
