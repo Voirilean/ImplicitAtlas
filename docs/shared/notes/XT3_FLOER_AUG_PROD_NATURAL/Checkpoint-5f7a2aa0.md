@@ -107,3 +107,8 @@ different presentations of relV inside the composition of linear maps.
 In job 79d5e34f-f165-4a9e-815d-633265bc38f4, Scaled built after normalizing
 both sides with dsimp only [relV]. No additional assumption is needed.
 The previous Component warning was removed in this chain of builds.
+
+79d5e34f finished with exit 1 at ProductFlags.lean:36:8, isDefEq exceeded
+750000 heartbeats. Unshifted built successfully. The next revision unfolds
+prodComp and relTerm before specializing the shift map and explicitly
+supplies the endpoint maps to product_flags in FlagsSquare.
