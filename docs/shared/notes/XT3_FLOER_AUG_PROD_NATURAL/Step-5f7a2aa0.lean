@@ -8,7 +8,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 4000000
+set_option maxHeartbeats 750000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 variable {R}
