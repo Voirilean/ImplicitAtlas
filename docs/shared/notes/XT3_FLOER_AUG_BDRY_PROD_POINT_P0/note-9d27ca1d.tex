@@ -1,0 +1,44 @@
+\section{积边界在零长度旗上的逐点比较}
+\label{sec:aug-bdry-prod-point-p0}
+
+本卡证明 \texttt{ImplicitAtlas.Full.FA.AugBoundaryProd.point\_p0\_proved}，
+类型为 \texttt{ProdPointZeroStatement}。参考 Pardon，
+\emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}，arXiv:1309.2370v6，
+定义 6.3.2（式 (6.3.2) 及其末尾的单点限制）、式 (7.2.4)、
+定义 7.5.1 和 (7.5.5)--(7.5.8) 后的逐层比较。
+
+置 $s=\operatorname{prod}_d(\operatorname{top} A,\operatorname{top} B)$，
+$\varepsilon=(-1)^{k+\operatorname{gr}(p_{\rm in})}$。
+长度为零的旗由其末项 $s$ 唯一确定。取 $s$ 的开层内一点 $z$。
+下文所有等式均在该点的相对虚上链中计算，读出时除以
+$\operatorname{im}(d^{-1})$，无需预设中间代表元闭合。
+以下辅助声明均在 \texttt{AugBoundaryProd.PZero} 中。
+
+\begin{enumerate}
+\item \texttt{beta\_of\_basic} 将给定的边界修正 $w$ 合并到锥代表元的修正项 $b$。
+对 $b+w$ 取全微分在 $s$ 的分量。内部微分在商中为零，
+更深层的推前在 $z$ 消失。余维为一，故唯一剩下的项来自
+$s<\operatorname{top} T$ 的末端删除。
+\texttt{beta\_readout} 的两个负号相消，得到该一维旗上的角点分量。
+借助 \texttt{ClosedValue.proved} 和 \texttt{P1Value.proved}，
+其值为 $-(-1)^{\operatorname{vdim} T}\partial\omega_T$。
+\item \texttt{lift\_point} 用积图册的覆盖及积层序反射将 $z$ 提为
+两个开顶层点。对各因子，\texttt{vertex\_exact} 说明更换代表元产生的
+全微分在顶层点上给出余边界。\texttt{transfer} 用同调投影搬运取值，
+\texttt{source\_vertex} 得出乘上
+$e_X=(-1)^{\operatorname{vdim} X}$ 后的代表元取值为 $\omega_X$。
+\item \texttt{coefficient} 取 Eilenberg--Zilber 映射的单顶点分量。
+仅有长度 $(0,0)$ 的路径，逆序数为零，端点结构映射为恒等。
+\texttt{prod\_app} 和 \texttt{on\_product} 消去移位，
+得到 (6.3.2) 的虚乘积。两个顶层余维均为零，故额外的移位符号为 $+1$。
+\item \texttt{compare\_vertex} 使用乘积方向相容性和乘积取值定理，
+依 (7.2.4) 有 $\omega_A\times\omega_B=\varepsilon\partial\omega_T$。
+由 $\operatorname{vdim} T=\operatorname{vdim} A+\operatorname{vdim} B+1$
+得 $-e_T=e_A e_B$。因 $\varepsilon^2=e_A^2=e_B^2=1$，
+同值唯一性给出 $\kappa_0$ 与 $\varepsilon f$ 在 $z$ 的读出相等。
+\texttt{point\_to\_exact} 对差使用商映射核的定义，给出所需次数 $-1$ 的原像。
+\end{enumerate}
+
+空开层无需选点。证明不假设系数为域，也不除以 $2$。
+范围限于零长度旗，不包含正长度旗或整个边界公式。
