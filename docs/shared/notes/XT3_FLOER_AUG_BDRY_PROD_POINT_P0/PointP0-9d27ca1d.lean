@@ -1865,6 +1865,25 @@ def raw (s : c.F.X.Strata t) (x : (augRel (c.coh t)).X 0) :
     (relTerm c.data t (le_refl s)).X 0 :=
   flagComp (relDiag (c.coh t)) 0 0 (vertexFlag s) x
 
+private theorem vertex_mapped {R S U : Type} [CommRing R] [PartialOrder S] [Fintype S]
+    [PartialOrder U] [Fintype U] (F : Diagram R S) (G : Diagram R U) (H : Diagram R (S × U))
+    (u : DiagramHom (F.tensor G) H) (a : S) (b : U) (x : flagSum F 0) (y : flagSum G 0) :
+    let α := vertexFlag a
+    let β := vertexFlag b
+    let ρ := pathZero.flag α β
+    let n := (0:ℤ) + (↑(0+0:ℕ):ℤ)
+    ((u.app (ρ 0) (ρ (Fin.last _)) (ρ.monotone (Fin.zero_le _))).f n).hom
+      ((exchangeSign R (parityOf 0) (parityOf (↑(0:ℕ):ℤ)) * (-1:R)^pathZero.invCount) •
+       ((pathZero.embed F G α β).f n).hom
+         (tensorIn (flagValue F α) (flagValue G β) n (0 + (↑(0:ℕ):ℤ)) (0 + (↑(0:ℕ):ℤ))
+           (by unfold n; omega) (EZ.flagComp F 0 α 0 x ⊗ₜ[R] EZ.flagComp G 0 β 0 y))) =
+    ((u.app (a,b) (a,b) le_rfl).f 0).hom
+      (tensorIn (F.obj a a le_rfl) (G.obj b b le_rfl) 0 0 0 (add_zero 0)
+        (EZ.flagComp F 0 α 0 x ⊗ₜ[R] EZ.flagComp G 0 β 0 y)) := by
+  dsimp only
+  rw [sign_ez_zero, one_smul, embedZero]
+  rfl
+
 theorem coefficient (a : c.F.X.Strata A) (b : c.F.X.Strata B)
     (x : (augRel (c.coh A)).X 0) (y : (augRel (c.coh B)).X 0) :
     flagComp (bdDiag (c.coh T)) (0+1) 0 (vertexFlag (prodStratum c.F.X d a b))
@@ -1875,10 +1894,14 @@ theorem coefficient (a : c.F.X.Strata A) (b : c.F.X.Strata B)
   have h := EZ.flagComp_prodMap (c.prods d).prod (c.coh A) (c.coh B) (c.coh T)
     (c.prods d).ez 0 0 0 (add_zero 0) pathZero (vertexFlag a) (vertexFlag b) x y
   refine h.trans ?_
-  let m := ((prodApp (c.prods d).input (le_refl a) (le_refl b)).f 0).hom
-  refine congrArg m ?_
-  rw [sign_ez_zero, one_smul, embedZero]
-  rfl
+  refine Eq.trans (show castX _ _ _ = _ from castX_rfl _ _ _) ?_
+  have hh := vertex_mapped (relDiag (c.coh A)) (relDiag (c.coh B)) _
+    (prodHom (c.prods d).prod (c.coh A) (c.coh B) (c.coh T)) a b x y
+  dsimp only at hh
+  with_reducible refine Eq.trans hh ?_
+  dsimp only [prodHom, tensorDiagramHom, raw, EZ.flagComp, flagComp, relDiag]
+  dsimp only [comapDiagram, shiftDiagram, bdDiag, Diagram.tensor, flagValue,
+    pushFlag, shiftCx, relTerm, vertexFlag, LatticePath.flag, pathZero]
 
 private theorem cancel_shift {R : Type} [CommRing R] {B C : ComplexOf R} (e : B = C)
     (n : ℤ) (v : C.X (n - -1)) :
@@ -1886,14 +1909,6 @@ private theorem cancel_shift {R : Type} [CommRing R] {B C : ComplexOf R} (e : B 
       (((eqToHom (congrArg (shiftCx (-1)) e.symm)).f n).hom v) = v := by
   subst e
   rfl
-
-private theorem cast_cast {R : Type} [CommRing R] {C : ComplexOf R} {i j k : ℤ}
-    (e : i = j) (e' : j = k) (v : C.X i) :
-    (C.XIsoOfEq e').hom.hom ((C.XIsoOfEq e).hom.hom v) = castX C (e.trans e') v := by
-  subst e
-  subst e'
-  rfl
-
 
 private theorem tensor_zero {R : Type} [CommRing R] {k l : ℤ}
     (C D : ComplexOf R) (hk : k = 0) (hl : l = 0)
@@ -1940,11 +1955,15 @@ theorem prod_app (a : c.F.X.Strata A) (b : c.F.X.Strata B)
   simp only [prodApp, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
   erw [cancel_shift]
   unfold multiply prodComp
-  exact shift_product (relV c.data A (le_refl a)) (relV c.data B (le_refl b))
+  have hs := shift_product (k := (a.codim:ℤ)) (l := (b.codim:ℤ))
+    (m := ((prodStratum c.F.X d a b).codim:ℤ)) (relV c.data A (le_refl a)) (relV c.data B (le_refl b))
     (relV c.data T (le_refl (prodStratum c.F.X d a b)))
     (prodVirtual (c.prods d).input (le_refl a) (le_refl b)) (by omega) (by omega)
     (by omega) (by omega) x y
+  unfold relTerm
+  with_reducible exact hs
 
+set_option maxHeartbeats 1700000 in
 theorem on_product (a : c.F.X.Strata A) (b : c.F.X.Strata B)
     (ha : a.codim = 0) (hb : b.codim = 0)
     (h : (prodStratum c.F.X d a b).codim = 1)
