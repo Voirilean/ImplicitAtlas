@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{XT3\_FA2\_HOFER\_GLUE\_INDEP\_TUBE\_KERS}
+
+\paragraph{Target.}
+\texttt{ImplicitAtlas.Full.EL.FloerTubeKernelFromContractive}, the second sub-goal of
+Pardon's \S C.13.5 kernel gluing (\texttt{FloerGluingTubeIndepV2Split}), following
+Floer--Hofer [FH93, Prop.~9 and Thm.~10].
+
+\paragraph{Statement proved.}
+Given a geometric tube deformation family $F$ between glued diagrams $d_1,d_2$,
+endpoint stabilizations $S_1,S_2$, endpoint kernel isomorphisms $\kappa_1,\kappa_2$,
+and contractive data consisting of a right inverse $R_0$ of
+$S_0=\mathrm{stabilizedValue}(D(0),L)$ with
+$\|(D(t)-D(0))\circ \mathrm{snd}\circ R_0\|\le 1/4$, a chosen right inverse $R_1$
+at $t=1$, and a positive-determinant endpoint transition, one constructs
+$K:\texttt{FloerTubeKernelFamily}\ F\ S_1\ S_2\ \kappa_1\ \kappa_2$.
+
+\paragraph{Construction.}
+\begin{enumerate}
+\item Set $L=\mathrm{exit}\circ S_1.L_3$ and keep $L_3(t)=L$ constant; its
+surjectivity follows from $S_t=(I+\Delta_t)S_0$ with
+$\Delta_t=(D(t)-D(0))\circ\mathrm{snd}\circ R_0$ of norm at most $1/4$, so
+$I+\Delta_t$ is a unit by the Neumann series. The endpoint compatibility
+$L_3(1)\sim \mathrm{exit}'\circ S_2.L_3$ is exactly \texttt{L3\_match}.
+\item The corrected right inverses $R_t=R_0(I+\Delta_t)^{-1}$ give continuous
+projections $P_t=I-R_t S_t$ onto $\ker S_t$. Since all $R_t$ have the range of
+$R_0$, complementary to $\ker S_0$, the maps
+$P_t|_{\ker S_0}:\ker S_0\to\ker S_t$ are linear isomorphisms (implemented via
+\texttt{FamilyDet.kernelChange}).
+\item The endpoint transition has positive determinant, so by the
+positive-determinant path lemma (\texttt{Frame.Path.Basic.smoothPositivePath})
+there is a continuous path $\Phi_t$ of automorphisms of
+$\ker S_1(L_1)\times\ker S_1(L_2)$ with $\Phi_0=\mathrm{id}$ and
+$\Phi_1=\mathrm{transition}^{-1}$.
+\item Define $\kappa_t=P_t\circ\iota_1\circ\Phi_t$, where
+$\iota_1$ is $\kappa_1$ transported along the conjugation by
+$(\mathrm{entry},\mathrm{exit})$. Continuity is checked on the explicit formula
+$P_t(z)=z-R_t(S_tz)$; at $t=0$ this equals $\kappa_1$; at $t=1$,
+\texttt{transition\_spec} gives the required heterogeneous equality with
+$\kappa_2$.
+\end{enumerate}
+
+\paragraph{Files.}
+\texttt{src/ImplicitAtlas/Impl/.../Tube/Kers/Aux.lean}:
+\texttt{augKerEquiv}, \texttt{stabKernelOfEq}, \texttt{conjKerEquiv}, and
+\texttt{exists\_glPath} (GL$^+$ path).
+\texttt{src/ImplicitAtlas/Impl/.../Tube/Kers/Basic.lean}:
+theorem \texttt{proved}.
+
+\end{document}
