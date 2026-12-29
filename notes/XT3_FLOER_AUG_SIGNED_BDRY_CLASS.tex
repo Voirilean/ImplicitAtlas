@@ -1,0 +1,54 @@
+% XT3_FLOER_AUG_SIGNED_BDRY_CLASS
+\section*{The signed boundary class}
+Pardon, arXiv:1309.2370v6, (7.2.4)--(7.2.5), Section 7.3,
+Definition 7.5.1, (7.5.1) and the proof of
+Proposition 7.5.5, pp.~65--66, (7.5.5)--(7.5.9).
+The assertion formalized by
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.augBoundaryClass}
+is the comparison in the step of choosing $\lambda$.  Put
+$n=-\operatorname{vdim}(t)$.  Given a closed lift $\mu$ of the signed
+sum and a cone cycle $(-\mu_0,x_0)$ of value
+$(-1)^{\operatorname{vdim}(t)}\omega_t$, it gives a cochain $w$
+of degree $n$ in the boundary complex with $\mu=\mu_0+d w$.
+The construction of the full resolution is outside this assertion.
+
+\paragraph{Representatives.}
+In the namespace \texttt{AugBoundaryClass},
+\texttt{cone\_cycle} extracts $d\mu_0=0$ and
+$dx_0=\alpha\mu_0$ for the boundary arrow $\alpha$.
+After undoing the shifts, \texttt{cone\_lift} uses the two top
+quasi-isomorphisms to lift the pair with correction
+$(-db,\alpha b+dr)$.  The comparison
+\texttt{homology\_eq\_of\_lift} and the pinned evaluation then give
+\texttt{basicClass\_of}.  For each face and each factor of a product
+the required pair comes from the induction hypothesis, used only on
+a strict predecessor.
+
+\paragraph{Strata and coefficients.}
+The admissible supported indices are finite by
+\texttt{strat\_injective}; \texttt{strat\_surj} accounts for every
+codimension-one stratum.  In \texttt{bdry\_eq}, a nonzero term has
+supported factors, so the product sum restricts to a finite set even
+when the total generator type is infinite.  With
+$\epsilon_k=(-1)^{k+\mathrm{gr}(p)}$, the coefficient is
+$-\epsilon_k$ on faces and $+\epsilon_k$ on products.
+By injectivity of the augmented boundary arrow and the pinned maps,
+\texttt{hat\_boundary} gives the same sum for the unshifted lift.
+Each summand lifts below the top by \texttt{piece\_lift}.
+Write $i$ for inclusion from below and $K$ for the resulting weighted
+sum. Then $iK=\widehat\mu$, so $K$ is closed by injectivity of $i$.
+
+\paragraph{Comparison.}
+The three main-line theorems \texttt{AugBoundaryStratum.proved},
+\texttt{AugBoundaryFace.proved} and \texttt{AugBoundaryProd.proved}
+supply the inputs of \texttt{augBoundaryClass\_of}.
+Write $\widehat\mu_0=i\kappa_0+dw_0$ by the first part of the
+stratum theorem. On each codimension-one stratum the corresponding
+face or product theorem compares $\kappa_0$ with the matching signed
+summand. All other terms restrict to the frontier by strict
+antitonicity of codimension, so \texttt{residue\_sum} gives zero
+residue for $K-\kappa_0$. The second part of the stratum theorem
+yields $K-\kappa_0=dw'$. Thus \texttt{assembly} takes the inverse
+transport of $iw'-w_0$ for $w$. This also covers the empty index set,
+when $K=0$ and the residue test is vacuous. No division by a sign
+or restriction on the characteristic of the coefficient ring is used.
