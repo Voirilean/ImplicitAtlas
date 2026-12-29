@@ -9,7 +9,7 @@ open HA AugmentedFlow ActObs
 open ImplicitAtlas.Impl.Full.XP.Completion.UniversalFunctional.Enlargement.Reindex (comapHom)
 open ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Induced (tensorHom ezArrow_natural)
 open ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Associator
-set_option maxHeartbeats 3500000
+set_option maxHeartbeats 1250000
 set_option synthInstance.maxHeartbeats 1000000
 variable {R : Type} [CommRing R]
 
@@ -63,6 +63,27 @@ theorem ezComposeRight {A B C D : HA.ComplexOf R} (f : A ⟶ B) (g : B ⟶ C) :
     HA.tensorMap (𝟙 D) (f ≫ g) = HA.tensorMap (𝟙 D) f ≫ HA.tensorMap (𝟙 D) g := by
   rw [← HA.tensorMap_comp, Category.id_comp]
 
+
+theorem ezCalc {A B C D E K L M V W : HA.ComplexOf R}
+    (a : HA.tensorCx A B ⟶ D) (a' : D ⟶ K)
+    (b : HA.tensorCx K C ⟶ L) (b' : L ⟶ W)
+    (c : HA.tensorCx B C ⟶ E) (c' : E ⟶ M)
+    (d : HA.tensorCx A M ⟶ V) (d' : V ⟶ W)
+    {P Q : HA.ComplexOf R}
+    (f : HA.tensorCx D C ⟶ P) (g : HA.tensorCx A E ⟶ Q)
+    (z : Q ⟶ P) (v : P ⟶ L) (w : Q ⟶ V)
+    (hx : HA.tensorMap a' (𝟙 C) ≫ b = f ≫ v)
+    (hy : HA.tensorMap (𝟙 A) c' ≫ d = g ≫ w)
+    (ht : HA.tensorMap a (𝟙 C) ≫ f =
+      (assocIso A B C).hom ≫ HA.tensorMap (𝟙 A) c ≫ g ≫ z)
+    (hw : z ≫ v ≫ b' = w ≫ d') :
+    HA.tensorMap (a ≫ a') (𝟙 C) ≫ b ≫ b' =
+      (assocIso A B C).hom ≫ HA.tensorMap (𝟙 A) (c ≫ c') ≫ d ≫ d' := by
+  rw [ezComposeLeft, ezComposeRight, Category.assoc, Category.assoc (HA.tensorMap (𝟙 A) c),
+    ← Category.assoc _ b, hx, ← Category.assoc _ d, hy, Category.assoc f,
+    Category.assoc g, ← Category.assoc _ f, ht, Category.assoc, Category.assoc,
+    Category.assoc, hw]
+
 theorem ezTriple {A B C I J K : Type}
     [PartialOrder A] [Fintype A] [PartialOrder B] [Fintype B] [PartialOrder C] [Fintype C]
     [PartialOrder I] [Fintype I] [PartialOrder J] [Fintype J] [PartialOrder K] [Fintype K]
@@ -95,24 +116,38 @@ theorem ezTriple {A B C I J K : Type}
   have hβ : StrictMono (fun s : A × B × C => ((s.1,s.2.1),s.2.2)) := by
     intro s t h
     exact ⟨⟨⟨h.le.1,h.le.2.1⟩,h.le.2.2⟩,fun g => h.2 ⟨g.1.1,g.1.2,g.2⟩⟩
-  have h₁ := ezPair (F₂ := U) (G₂ := H) i hi (fun x : C => x) strictMono_id hL a
+  have h₁ := ezPair (F₁ := F.tensor G) (G₁ := H) (F₂ := U) (G₂ := H) i hi (fun x : C => x) strictMono_id hL a
     (HA.DiagramHom.id H) zL zb
-  have h₂ := ezPair (F₂ := F) (G₂ := V) (fun x : A => x) strictMono_id k hk hR
+  have h₂ := ezPair (F₁ := F) (G₁ := G.tensor H) (F₂ := F) (G₂ := V) (fun x : A => x) strictMono_id k hk hR
     (HA.DiagramHom.id F) c zR zd
   rw [totalSame H] at h₁
   rw [totalSame F] at h₂
-  rw [ezComposeLeft, ezComposeRight, Category.assoc, Category.assoc (HA.tensorMap _ (HA.ezArrow zc)),
-    ← Category.assoc _ (HA.ezArrow zb), h₁, ← Category.assoc _ (HA.ezArrow zd), h₂,
-    Category.assoc (HA.ezArrow zL), Category.assoc (HA.ezArrow zR),
-    ← Category.assoc _ (HA.ezArrow zL), ez_assoc F G H za zc zL zR hβ,
-    Category.assoc, Category.assoc, Category.assoc]
-  refine congrArg ((assocIso (HA.totalDiagram F) (HA.totalDiagram G) (HA.totalDiagram H)).hom ≫ ·)
-    (congrArg (HA.tensorMap (𝟙 (HA.totalDiagram F)) (HA.ezArrow zc) ≫ ·)
-    (congrArg (HA.ezArrow zR ≫ ·) ?_))
-  rw [totalMap_reindex_comp (Prod.map i (fun x : C => x)) hL j hj,
-    totalMap_reindex_comp (Prod.map (fun x : A => x) k) hR l hl, totalMap_reindex_comp]
+  let t₁ := tensorHomProd i hi (fun x : C => x) strictMono_id hL a (HA.DiagramHom.id H)
+  let t₂ := tensorHomProd (fun x : A => x) strictMono_id k hk hR (HA.DiagramHom.id F) c
+  refine ezCalc (HA.ezArrow za) (HA.totalMap a ≫ reindexTotal i hi U)
+    (HA.ezArrow zb) (HA.totalMap b ≫ reindexTotal j hj W)
+    (HA.ezArrow zc) (HA.totalMap c ≫ reindexTotal k hk V)
+    (HA.ezArrow zd) (HA.totalMap d ≫ reindexTotal l hl W)
+    (HA.ezArrow zL) (HA.ezArrow zR)
+    (HA.totalMap (tripleHom F G H hβ) ≫
+      reindexTotal (fun s : A × B × C => ((s.1,s.2.1),s.2.2)) hβ ((F.tensor G).tensor H))
+    (HA.totalMap t₁ ≫ reindexTotal _ hL (U.tensor H))
+    (HA.totalMap t₂ ≫ reindexTotal _ hR (F.tensor V))
+    h₁ h₂ (ez_assoc F G H za zc zL zR hβ) ?_
+  have e₁ := totalMap_reindex_comp (G₁ := (F.tensor G).tensor H) (G₂ := U.tensor H)
+    (G₃ := W) _ hL _ hj t₁ b
+  have e₂ := totalMap_reindex_comp (G₁ := F.tensor (G.tensor H)) (G₂ := F.tensor V)
+    (G₃ := W) _ hR _ hl t₂ d
+  have e₃ := totalMap_reindex_comp (G₁ := F.tensor (G.tensor H))
+    (G₂ := (F.tensor G).tensor H) (G₃ := W) _ hβ _ (hj.comp hL) (tripleHom F G H hβ)
+    (t₁.comp (comapHom _ hL b))
+  refine (congrArg ((HA.totalMap (tripleHom F G H hβ) ≫
+    reindexTotal _ hβ ((F.tensor G).tensor H)) ≫ ·) e₁).trans (e₃.trans (Eq.trans ?_ e₂.symm))
   refine eq_of_heq (totalMap_reindex_congr (G := fun _ : Unit => W) (i := ()) (i' := ())
-    rfl _ _ _ _ (fun s => heq_of_eq (hs s.1 s.2.1 s.2.2)) _ _ (fun s t h => ?_))
+    (G₁ := F.tensor (G.tensor H)) rfl _ _ ((hj.comp hL).comp hβ) (hl.comp hR)
+    (fun s => heq_of_eq (hs s.1 s.2.1 s.2.2))
+    ((tripleHom F G H hβ).comp (comapHom _ hβ (t₁.comp (comapHom _ hL b))))
+    (t₂.comp (comapHom _ hR d)) (fun s t h => ?_))
   exact hm s.1 t.1 s.2.1 t.2.1 s.2.2 t.2.2 h.1 h.2.1 h.2.2
 
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
