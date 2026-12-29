@@ -87,3 +87,9 @@ runtime limit exceeded). Its combined log is 557887 bytes. There was no
 diagnostic giving a Lean line number. Next revision replaces Component and
 ProductFlags, separating out GrowPlace, Landing, GrowRoute, Expand, ShiftEval,
 Factor and Unshifted. These revised modules still require verification.
+
+3bb7f2ff-98a5-434a-b068-53270b2ef7cb built ShiftEval, GrowPlace, Landing,
+GrowRoute and Factor (279379 bytes, RESOURCE_FAILED at 1200151 ms).
+In the next draft Placed removes the two input endpoint casts before
+specializing to the flow diagram. Expand and Component use an elementary
+degree equality independent of the diagram. These three are unverified.

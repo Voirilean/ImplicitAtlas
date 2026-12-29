@@ -30,7 +30,7 @@ theorem component_flags (i j n : ℤ) (hij : i+j=n)
       (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) * (-1:R)^π.invCount) •
       landing data d pin h h' σ τ π n
         (vertex data d pin h h' (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))
-          (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y) := by
+          (i+p) (j+q) (n+(p+q:ℕ)) (pairedDegree hij p q) x y) := by
   rw [expand_ext data d pin h h' σ τ i j n hij x y,map_sum]
   refine Finset.sum_congr rfl fun π _ => ?_
   rw [map_smul,grow_route data d pin h h' σ τ π n] <;> rfl

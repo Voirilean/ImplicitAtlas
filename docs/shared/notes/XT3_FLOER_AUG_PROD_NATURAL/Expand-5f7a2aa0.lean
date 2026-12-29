@@ -1,4 +1,4 @@
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.GrowRoute
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Placed
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
 noncomputable section
@@ -30,10 +30,13 @@ theorem expand_ext (i j n : ℤ) (hij : i+j=n)
       (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) * (-1:R)^π.invCount) •
       place (pin.atlas h h') (pin.units h h') (route σ τ π) (route_lo σ τ π) (route_hi σ τ π) n
         (pp R (pin.exterior h h') (σ 0) (σ (Fin.last p)) (τ 0) (τ (Fin.last q))
-          (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y) :=
-  ext_flags σ τ (A := closedA data X h) (B := closedA data Y h') (P := pin.atlas h h')
+          (i+p) (j+q) (n+(p+q:ℕ)) (pairedDegree hij p q) x y) := by
+  unfold exterior relV insertFlag diagram
+  exact eval_placed σ τ (A := closedA data X h) (B := closedA data Y h') (P := pin.atlas h h')
     (hA := data.units X b) (hB := data.units Y b') (hP := pin.units h h')
-    (pin.exterior h h') i j n hij x y
-
+    (fullArrow (pin.exterior h h')) (pp R (pin.exterior h h'))
+    (ext_flags σ τ (A := closedA data X h) (B := closedA data Y h') (P := pin.atlas h h')
+      (hA := data.units X b) (hB := data.units Y b') (hP := pin.units h h')
+      (pin.exterior h h')) i j n hij x y
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
