@@ -1,0 +1,22 @@
+\section*{Proof of \texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_SURJ\_DEFECT}}
+
+We reduce the uniform-in-$x$ neck defect bound \texttt{FloerGluingPreglueDefect} to the two
+pointwise-in-$x$ sub-goals \texttt{FloerGluingPreglueDefectOutside} and
+\texttt{FloerGluingPreglueDefectDecay}.
+
+Since $m_1$ and $m_2$ satisfy \texttt{fredholmCondition}, the stabilized kernels
+$K_1 = \operatorname{stabilizedKernel}(m_1.\mathrm{op}, C_1.L)$ and
+$K_2 = \operatorname{stabilizedKernel}(m_2.\mathrm{op}, C_2.L)$ are finite-dimensional over
+$\mathbb{R}$. Fix a finite basis $\{b_i\}$ of $K_1 \times K_2$. Continuity of the coordinate
+functionals gives $C_b > 0$ with $\sum_i |c_i(x)| \le C_b \|x\|$ for all $x \in K_1 \times K_2$.
+
+Applying \texttt{FloerGluingPreglueDefectOutside} and \texttt{FloerGluingPreglueDefectDecay}
+(with tolerance $\delta_{\mathrm{err}} / C_b$) to each basis vector $b_i$ yields a uniform neck
+threshold $L_0 = \sum_i (|L_{\mathrm{out}, i}| + |L_{\mathrm{dec}, i}|)$. For $L \ge L_0$,
+each $b_i$ admits a defect representative $\eta_i$ vanishing for $|s| > 2$ whose tube expression
+on \texttt{gluingNeckBox} lies in $W^{k,2}$ with norm at most $\delta_{\mathrm{err}} / C_b$.
+By linearity of the target class realization, $\eta = \sum_i c_i(x) \eta_i$ represents the defect
+of $x$, vanishes for $|s| > 2$, and by subadditivity and positive homogeneity of
+\texttt{chartSobolevNormVec} on $W^{k,2}$ functions satisfies
+$\mathrm{gluingNeckFormNorm}(d, A, \eta) \le \sum_i |c_i(x)| (\delta_{\mathrm{err}}/C_b) \le
+\delta_{\mathrm{err}} \|x\|$.
