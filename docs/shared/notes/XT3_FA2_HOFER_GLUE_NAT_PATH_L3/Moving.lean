@@ -120,8 +120,10 @@ theorem moving_shift
     refine ⟨w ∘ σ,hw.comp hσ,?_⟩
     filter_upwards [hid] with s hs'
     have ht := hw' (σ s)
-    simp only [Function.comp_apply,hs'] at ht
-    exact ht
+    have hh : (G.tgt (γ (σ s))).rel (G.Ψ (γ (σ s)) (w (σ s)))
+        (fun y => η (γ (σ s)) (y + v)) := ht
+    rw [hs'] at hh
+    exact hh
   choose w hw hr using hloc
   let u := fun s => w s s
   have hu' (s : unitInterval) : (G.tgt s).rel (G.Ψ s (u s)) (fun y => η s (y + v)) :=
