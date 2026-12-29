@@ -71,3 +71,13 @@ service runtime 2min 8.322s, status=0/SUCCESS, no warnings in Prod/Natural.
 The next job 6069e7d5-a42b-4e6d-8afe-1be192626c54 checks the revised Main
 and all 49 reachable implementation modules including TotalExt.
 Neither the locked verification theorem nor the full finish is claimed here.
+
+## Main check restart
+
+Job 6069e7d5-a42b-4e6d-8afe-1be192626c54 was requeued by the server
+for attempt 2 with the reason "Central server restarted during execution".
+The first 277907 bytes were saved separately in the session scratch as
+attempt1-6069e7d5.log. Both attempts reached 7142/7146, including the
+revised VertexSquare, ExteriorFlag and TotalExt; these are build records
+only. Component, ProductFlags, FlagsSquare and Main had not yet been verified
+when this entry was written. Proof-5f7a2aa0.tex is the draft for the card notes.
