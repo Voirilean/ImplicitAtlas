@@ -48,13 +48,13 @@ variable (pin : ProductInput data d) {a b : D.X.Strata X} {a' b' : D.X.Strata Y}
     {p q : ℕ} (σ : HA.BarFlag (Finset (cornerIndex D A.index X b)) p)
     (τ : HA.BarFlag (Finset (cornerIndex D A.index Y b')) q)
 
-theorem unshifted_flags (i j n k : ℤ) (hij : i+j=n) (hk : n-(a.codim+a'.codim:ℤ)=k)
+theorem unshifted_flags (i j n k : ℤ) (hij : i+j=n) (hk : n-((a.codim:ℤ)+a'.codim)=k)
     (x : (partialCx R (closedA data X h) (σ 0) (σ (Fin.last p))).X (i-a.codim+p))
     (y : (partialCx R (closedA data Y h') (τ 0) (τ (Fin.last q))).X (j-a'.codim+q)) :
     HA.shiftSign R ((a.codim:ℤ)*(j-a'.codim)) •
       ((relV data T (prodStratum_mono D.X d h h')).XIsoOfEq hk).hom.hom
-        (((prodVirtual pin h h').f (n-(a.codim+a'.codim:ℤ))).hom
-          (HA.tensorIn _ _ (n-(a.codim+a'.codim:ℤ)) (i-a.codim) (j-a'.codim) (by omega)
+        (((prodVirtual pin h h').f (n-((a.codim:ℤ)+a'.codim))).hom
+          (HA.tensorIn (relV data X h) (relV data Y h') (n-((a.codim:ℤ)+a'.codim)) (i-a.codim) (j-a'.codim) (by omega)
             (insertFlag data X h σ (i-a.codim) x ⊗ₜ[R] insertFlag data Y h' τ (j-a'.codim) y))) =
     ∑ π : HA.LatticePath p q,
       (-1:R)^π.invCount • landing data d pin h h' σ τ π k
@@ -64,13 +64,13 @@ theorem unshifted_flags (i j n k : ℤ) (hij : i+j=n) (hk : n-(a.codim+a'.codim:
   subst k
   have heq : prodVirtual pin h h' =
       (pin.sign h h' : ℤ) • (exterior data d pin h h' ≫ enlargement data d pin h h') := by
-    unfold prodVirtual prodComponent exterior
+    unfold prodVirtual prodComponent exterior fullArrow
     rw [Category.assoc]
     rfl
   rw [heq,zsmul_hom_apply,← Int.cast_smul_eq_zsmul R]
   change HA.shiftSign R ((a.codim:ℤ)*(j-a'.codim)) • ((prodSignValue X.vdim a'.codim:ℤ):R) •
     ((enlargement data d pin h h').f _).hom (((exterior data d pin h h').f _).hom _) = _
-  rw [component_flags data d pin h h' σ τ (i-a.codim) (j-a'.codim) (n-(a.codim+a'.codim:ℤ))
+  rw [component_flags data d pin h h' σ τ (i-a.codim) (j-a'.codim) (n-((a.codim:ℤ)+a'.codim))
     (by omega) x y,Finset.smul_sum,Finset.smul_sum]
   refine Finset.sum_congr rfl fun π _ => ?_
   unfold landing coeff
