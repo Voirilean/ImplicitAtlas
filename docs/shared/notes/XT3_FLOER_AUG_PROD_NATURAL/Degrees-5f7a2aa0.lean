@@ -1,4 +1,4 @@
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Vertex
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.VertexEval
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
 noncomputable section
