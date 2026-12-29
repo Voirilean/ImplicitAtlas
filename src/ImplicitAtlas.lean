@@ -2623,6 +2623,7 @@ import ImplicitAtlas.Specs.Full.EL.FloerLinearizationContinuitySplit
 import ImplicitAtlas.Specs.Full.EL.FloerNormContinuityPieces
 import ImplicitAtlas.Specs.Full.EL.FloerOperatorDifference
 import ImplicitAtlas.Specs.Full.EL.FloerPathIndependenceSplit
+import ImplicitAtlas.Specs.Full.EL.FloerPathKersProjectionBridge
 import ImplicitAtlas.Specs.Full.EL.FloerPulledFormula
 import ImplicitAtlas.Specs.Full.EL.FloerSectionModels
 import ImplicitAtlas.Specs.Full.EL.FloerThickeningDerivative
