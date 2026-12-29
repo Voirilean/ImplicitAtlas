@@ -1,0 +1,62 @@
+\section{C.13.5 · 三段线性 Fredholm 粘合与连续正交投影 (\texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_TRIPLE})}
+
+\subsection{目标陈述与文献定位}
+本笔记记录 \texttt{ImplicitAtlas.Full.EL.FloerGluingAssoc.TripleGluingLinearStep} 的完整形式化证明（导出声明为
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Associativity.TripleLinear.proved}）。
+其数学来源为 Pardon \cite{Pardon16}（\texttt{arXiv:1309.2370v6}）\S C.13.5（pp.~197--199）关于线性粘合结合律的连续三段粘合族分析，结合 \S C.7 的稳定化行列式线与 Floer--Hofer \cite{FH93}（Prop.~9 \& Thm.~10）的近似右逆与 $L^2$-正交投影论证。
+
+给定光滑端部常值三段数据 $D = (m_1, m_2, m_3, C_1, C_2, C_3, R_0, A_q, A_r)$，目标定理给出仅依赖于 $D$ 的颈长阈值 $M_0 \ge R_0 + 4$，使得对任意颈长满足 $M_0 \le L_1,\; M_0 + L_1 \le L_2,\; M_0 \le L'_2,\; M_0 + L'_2 \le L'_1$ 的任意三段连续粘合族 $F$：
+\begin{enumerate}
+  \item 对所有 $\tau \in [0, 1]$，稳定化算子 $D_\tau \oplus M_\tau : \mathrm{Aux}(D.n) \times F.W \to F.Y$ 满射；
+  \item 存在连续族 $\Psi : [0, 1] \to \mathcal{L}(D.K, \mathrm{Aux}(D.n) \times F.W)$，使得每个 $\Psi(\tau)$ 是预粘合映射 $F.G(\tau)$ 关于内积 $\langle \cdot, \cdot \rangle_{\mathrm{std}} + F.\mathrm{inner}(\tau)$ 到 $\ker(D_\tau \oplus M_\tau)$ 的正交投影，给出线性同构 $D.K \xrightarrow{\sim} \ker(D_\tau \oplus M_\tau)$，并满足一致下界
+  \[
+    \frac{1}{2}\,\|x\|_{L^2(D)} \le \|\Psi(\tau)(x)\|_{L^2(F,\tau)} \qquad (\forall \tau \in [0, 1],\; x \in D.K).
+  \]
+\end{enumerate}
+
+\subsection{模块化证明结构}
+整个形式化分为 9 个无 \texttt{sorry} 的 Lean 模块（均位于 \texttt{HoferGluing/Associativity/TripleLinear/}）：
+
+\begin{enumerate}
+  \item \textbf{\texttt{OrthoProjCont.lean}}（连续正交投影装配）：
+  利用 \texttt{FamilyDet} 的满射族局部稳定化基，对任意参数 $\tau_0 \in [0, 1]$ 构造 $\ker(D_\tau \oplus M_\tau)$ 的局部连续框架，借助 Gram 矩阵求逆（余子式展开）证明正交投影 $\tau \mapsto P(\tau) \circ F.G(\tau)$ 连续；结合一致 $3/4$ 预粘合下界、$1/4$ 核逼近界与 $\dim \ker(D_\tau \oplus M_\tau) = \dim D.K$（由指标可加性与满射性给出），在 \texttt{exists\_continuous\_tripleOrthoProj} 中装配出连续正交投影 $\Psi$、双射性与 $1/2$ 下界。
+
+  \item \textbf{\texttt{L2Lower.lean}}（预粘合核元一致 $3/4$ $L^2$ 下界）：
+  在有限维空间 $D.K$ 上赋予 $L^2$ 内积并取标准正交基 $\{b_i\}_{i=1}^d$。利用控制收敛定理（\texttt{tendsto\_integral\_boxM}）选取仅依赖 $D$ 的紧盒半径 $M_0$ 使得三段紧盒二次型误差总和 $\le 7/16$。当两处颈半宽 $\ge M_0 + 2$ 时，三个平移紧盒互不相交且各自的 \texttt{floerCut} 截断恒等于 $1$，从而推出
+  \[
+    \frac{3}{4}\,\|x\|_{L^2(D)} \le \|F.G(\tau)(x)\|_{L^2(F,\tau)}
+  \]
+  （定理 \texttt{exists\_tripleL2Lower\_bound}）。
+
+  \item \textbf{\texttt{TailEst.lean}}（加权 Sobolev 尾部估计）：
+  在端部加权空间 \texttt{floerTailNorm} 上建立平滑轴向乘子（\texttt{axisMulJet\_tail}）、$1$-周期时间矩阵乘子（\texttt{matTimeMul\_tail}）、反射平移截断的指数衰减估计（\texttt{floerTailNorm\_cutoff\_refShift\_le}，因子 $e^{2\delta(v-g)}$），以及尾部截断趋零定理（\texttt{floerTailNorm\_axisMul\_supp\_le} 与 \texttt{tendsto\_floerTailJetPow\_toReal\_atTop}）。
+
+  \item \textbf{\texttt{AdaptedNorm.lean}}（适配范数模型与光滑管状复结构矩阵）：
+  对每段光滑端部常值数据 $m_i$ 构造适配 \texttt{FloerNormChoice}（\texttt{mkEndConstNormChoice}，截断在 $R_0+1$，全部坐标片落在 $|s| < R_0+2$，内端共用指定管状邻域 $A_q, A_r$），通过 \texttt{FloerModels} 构造完备 Banach 模型与一致有界右逆 $Q_i$（\texttt{mkAdaptedPiece}），证明 $L^2$ 范数被 $W^{k,2}_\delta$ 范数控制（\texttt{exists\_l2\_le\_normSq}），并构造管状标架下表示 $-\frac{1}{2}J$ 的光滑 $1$-周期矩阵 \texttt{tubeJMatrix}。
+
+  \item \textbf{\texttt{ShiftComm.lean}}（平移截断弱方程与交换子）：
+  定义 $(0,1)$-形式交换子 \texttt{commForm} $= [D, \psi]\xi$，证明三段粘合族在三段重合区间上与 $m_1, m_2, m_3$ 的平移逐点一致（\texttt{triple\_agrees\_piece1/2/3}），并建立精确的弱方程交换子恒等式 \texttt{floerWeakEquation\_shiftCutoff}。
+
+  \item \textbf{\texttt{PieceOps.lean}}（分段有界线性算子）：
+  利用局部正则性定理与紧支集光滑隆起函数，无需在靶流形图卡中对 $J$ 求导即证明 \texttt{commForm} 的局部 Sobolev 正则性，进而构造三类跨段与对角有界算子：\texttt{diagAxisMulY}、\texttt{crossTailShiftY} 以及具有一致指数衰减界 $C\cdot e^{2\delta(v-g)}$ 的 \texttt{crossCommWY}（\texttt{exists\_crossCommWY\_const}）。
+
+  \item \textbf{\texttt{TripleOps.lean}}（三段切割、粘合、近似右逆 $T_0$ 与误差 $E_Z$）：
+  在固定积 Banach 空间 $Z = P_1.Y \times P_2.Y \times P_3.Y$ 上构造单位分解 $\chi_1, \chi_2, \chi_3$ 与宽截断 $\gamma_1, \gamma_2, \gamma_3$，建立 \texttt{CutY}、\texttt{GlueY}（满足 $\mathrm{GlueY} \circ \mathrm{CutY} = \mathrm{id}$）、连续投影 $P_Z = \mathrm{CutY} \circ \mathrm{GlueY}$、近似右逆 $T_0 : Z \to \mathrm{Aux}(D.n) \times F.W$ 以及连续误差算子 $E_Z : Z \to Z$（\texttt{mkTripleLinearOps}），满足
+  \[
+    \mathrm{CutY}\bigl(\Psi_\tau((D_\tau \oplus M_\tau)(T_0 u))\bigr) = P_Z u + E_Z u,\qquad P_Z E_Z = E_Z,
+  \]
+  \[
+    \|E_Z\| \le C_{\mathrm{err}}\,e^{-\delta \min(g_{12}, g_{23})},\qquad \|T_0 u\|_{L^2(F,\tau)} \le C_D \|u\|_Z,
+  \]
+  其中常数 $C_{\mathrm{err}}, C_D$ 仅依赖于 $D$。
+
+  \item \textbf{\texttt{TripleGluingAnalytic.lean}}（Neumann 级数求逆与 $1/4$ 核逼近）：
+  选取仅依赖于 $D$ 的 $M_{\mathrm{inv}} \ge 2 R_0 + 16$ 使 $\|E_Z\| \le 1/2$。在闭完备子空间 $V = \ker(\mathrm{id} - P_Z) \subseteq Z$ 上用 Neumann 级数 $\sum_{n=0}^\infty (-E_Z|_V)^n$ 精确求解 $(P_Z + E_Z) u = \mathrm{CutY}(y)$，直接得出 $D_\tau \oplus M_\tau$ 满射且解满足 $\|w\|_{L^2(F,\tau)} \le 2 C_D \|\mathrm{CutY}(y)\|_Z$（\texttt{tripleOps\_surj\_and\_sol}）。
+  对 $D.K$ 的正交基 $\{b_i\}$，由 \texttt{floerWeakEquation\_shiftCutoff} 与弱方程唯一性，稳定化项 $M_\tau$ 与内部 $D_j \xi_j$ 精确抵消，残差仅剩四条位于各自 $\chi_j = 1$ 区域外端 $[g-2, g-1]$ 的同段 \texttt{floerCut} 交换子条带。由 \texttt{exists\_endComm\_tailBound} 与尾部能量趋零定理选取仅依赖 $D$ 的 $M_{\mathrm{tail}}$，使 $2 C_D \|\mathrm{CutY}(\Psi_\tau((D_\tau \oplus M_\tau)(F.G(\tau)(x))))\|_Z \le \frac{1}{4}\|x\|_{L^2(D)}$，进而构造 $z = F.G(\tau)(x) - w_{\mathrm{sol}} \in \ker(D_\tau \oplus M_\tau)$ 满足 $\|F.G(\tau)(x) - z\|_{L^2(F,\tau)} \le \frac{1}{4}\|x\|_{L^2(D)}$（定理 \texttt{exists\_tripleAnalytic\_bound}）。
+
+  \item \textbf{\texttt{Basic.lean}}（总装）：
+  取 $M_0 = \max(M_1, M_2)$，将 \texttt{exists\_tripleL2Lower\_bound}、\texttt{exists\_tripleAnalytic\_bound} 与 \texttt{exists\_continuous\_tripleOrthoProj} 合并，证毕 \texttt{proved : TripleGluingLinearStep}。
+\end{enumerate}
+
+\subsection{边界说明与公理审计}
+全部 9 个 Lean 模块均严格位于本卡所有权目录内，无任何 \texttt{sorry}、\texttt{admit}、自定义 \texttt{axiom}、\texttt{native\_decide} 或非光滑记号误用（所有光滑性均使用 \texttt{ContDiff ℝ ∞} / \texttt{ContMDiff ... ∞}）。
