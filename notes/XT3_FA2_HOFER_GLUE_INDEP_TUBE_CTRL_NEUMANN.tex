@@ -1,0 +1,18 @@
+\section{Neumann-Series Right Inverse and Positive-Determinant Kernel Transition (\texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_TUBE\_CTRL\_NEUMANN})}
+
+\subsection{Target Declaration}
+\begin{itemize}
+  \item Specification: \texttt{ImplicitAtlas.Full.EL.FloerTubeContractiveAssembly} in
+        \texttt{src/ImplicitAtlas/Specs/Full/EL/FloerGluingTubeIndepCtrlSplit.lean}.
+  \item Implementation: \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.ChoiceIndep.Tube.Ctrl.Neumann.proved} in
+        \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/ChoiceIndep/Tube/Ctrl/Neumann/Basic.lean}.
+  \item Literature reference: Pardon (arXiv:1309.2370v6) \S C.13.5, (C.13.21)--(C.13.24); Floer--Hofer [FH93, Prop.\ 9 \& Thm.\ 10].
+\end{itemize}
+
+\subsection{Proof Outline}
+Given a geometric tube deformation family $F$, matching endpoint stabilizations $(S_1, \kappa_1)$ and $(S_2, \kappa_2)$, the stabilization match $L_{3,0} := \mathrm{exit} \circ S_1.L_3 \simeq \mathrm{exit}' \circ S_2.L_3$, and the analytic control datum $B : \mathrm{FloerTubeAnalyticBound}\, F\, S_1\, S_2\, \kappa_1\, \kappa_2$:
+\begin{enumerate}
+  \item \textbf{Neumann series right inverse $R_1$}: Let $P_t = (F.\mathrm{transport.path}\, t).1$ and $E_1 = (P_1 - P_0) \circ \mathrm{snd} \circ R_0 \in \mathcal{L}(Y, Y)$. Since $\|E_1\| \le 1/4 < 1$ and $Y$ is complete, $u = \mathrm{id}_Y + E_1$ is invertible via \texttt{Units.oneSub}, and $R_1 := R_0 \circ u^{-1}$ satisfies both $\mathrm{stabilizedValue}(P_1, L_{3,0}) \circ R_1 = \mathrm{id}_Y$ and $R_1(\mathrm{stabilizedValue}(P_1, L_{3,0})(R_0 y)) = R_0 y$.
+  \item \textbf{Endpoint kernel transition $T$}: For $x_1 \in K_1 := \ker(D_1 \oplus S_1.L_1) \times \ker(D_2 \oplus S_1.L_2)$, setting $v_1 = ((\kappa_1 x_1)_1, \mathrm{entry}(\kappa_1 x_1)_2)$, the projected vector $v_1 - R_1(\mathrm{stabilizedValue}(P_1, L_{3,0}) v_1)$ lies in $\ker(P_1 \oplus L_{3,0})$. Using $P_1 = \mathrm{exit}' \circ D_{d_2} \circ (\mathrm{entry}')^{-1}$ and $L_{3,\mathrm{match}}$, pulling back via $(\mathrm{castAux}, (\mathrm{entry}')^{-1})$ and composing with $\mathrm{castK}^{-1} \circ \kappa_2^{-1}$ defines a linear endomorphism $T : K_1 \to K_1$ satisfying \texttt{transition\_spec}.
+  \item \textbf{Bijectivity and positive determinant}: Pulling back the positive-definite quadratic form $Q(a, w) = S_2.\mathrm{innerF}(a, a) + F.d_2.\mathrm{inner}(w, w)$ along $\kappa_2 \circ \mathrm{castK}$, the hypothesis \texttt{B.endpoint\_l2\_close} gives $Q(Tx - x) < Q(x)$ for every $x \neq 0$. Along the affine path $\gamma(s) = (1-s)\mathrm{id} + sT$ ($s \in [0, 1]$), $\gamma(s)x = 0$ implies $x = -s(Tx - x)$ and hence $Q(x) = s^2 Q(Tx - x) \le Q(Tx - x) < Q(x)$, a contradiction. Thus $\gamma(s)$ is injective (and hence bijective on finite-dimensional $K_1$) for all $s \in [0, 1]$. In particular $T$ is a linear equivalence and $\det(T) > 0$ by \texttt{HoferAlgebra.det\_pos\_of\_path}.
+\end{enumerate}
