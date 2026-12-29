@@ -1,0 +1,45 @@
+\section*{Simultaneous gluing at the left endpoint}
+\noindent\texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP\_L\_ITER\_S2}.
+The declarations below are in
+\texttt{EndpointCompare.LeftIterated.Stage2} under the gluing associativity namespace.
+
+\paragraph{Source and scope.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Lemma C.7.4, especially
+(C.7.20)--(C.7.25), estimates the defect of gluing by localizing the commutator
+to the necks.  Equations (C.13.22)--(C.13.24) use a small right-inverse correction
+in comparing kernel maps.  We implement the corresponding three-piece estimate
+in the project's smooth end-constant, compactly stabilized setting.  Only existence
+of a nearby kernel vector is asserted here.
+
+\paragraph{A pointwise estimate.}
+\texttt{exists\_kernel\_approx\_of\_gaps} adapts the proof of
+\texttt{TripleLinear.exists\_tripleAnalytic\_bound}.
+Write $B_\tau$ for the stabilized operator, $G_\tau$ for simultaneous pregluing,
+$g_{ij}=(c_i(\tau)-c_j(\tau))/2$ for adjacent half-gaps and
+$R_\tau=\mathrm{CutY}\,\Psi_\tau B_\tau G_\tau$.
+For fixed $D$, the triple parametrix has error bounded by
+$C_{\rm err}\exp(-\delta\min(g_{12},g_{23}))$.
+Choose $M_{\rm inv}\ge 2R_0+16$ large enough to make this at most $1/2$
+for half-gaps at least $M_{\rm inv}$.  Here $\delta>0$ follows from the model.
+The Neumann estimate \texttt{tripleOps\_surj\_and\_sol} then yields
+$B_\tau w=B_\tau G_\tau x$ and $\|w\|_{L^2}\le 2C_D\|R_\tau x\|$.
+
+Choose a basis orthonormal for the stabilized triple $L^2$ norm.
+On each basis vector the three weak equations cancel the three compactly
+supported stabilization terms.  The remaining cutoff derivatives are confined
+to four end strips, one on each outer piece and two on the middle piece.
+For $g_{12},g_{23}\ge u+2$, the sum $E(u)$ of the four nonnegative
+tail bounds over all basis vectors tends to zero as $u\to\infty$.
+Each coefficient of $x$ has modulus at most $\|x\|_{L^2}$, so
+$\|R_\tau x\|\le E(u)\|x\|_{L^2}$.  Choose $u\ge R_0+3$ so that
+$2C_D E(u)\le\varepsilon$ and set $M=\max(M_{\rm inv},u+2)$.
+Thus $z=G_\tau x-w$ lies in the stabilized kernel and has the desired error.
+The argument also applies to the empty basis and to $x=0$.
+
+\paragraph{Specialization.}
+\texttt{proved} establishes \texttt{EndpointLeftIterStage2Step}.
+At $\tau=0$, \texttt{c\_zero} gives centers $(L_2+L_1,L_2-L_1,-L_2)$.
+Consequently $g_{12}=L_1\ge M$ and $g_{23}=L_2-L_1/2\ge M+L_1/2\ge M$.
+The threshold depends only on $D,\varepsilon$. No lower bound on either
+right length enters the proof.
