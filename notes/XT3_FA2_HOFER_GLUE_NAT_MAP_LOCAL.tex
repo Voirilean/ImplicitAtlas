@@ -1,0 +1,24 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{C.13.5: Local Uniform Gluing Data with Pointwise Stabilizable Transports (\texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_MAP\_LOCAL})}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Goal}
+We prove \texttt{FloerMapDeformLocalPairStabilizable}: given \texttt{FloerGluingPreglue}, \texttt{FloerGluingLinear}, fixed-path continuous curves $\gamma_1 : [0,1] \to \mathrm{FloerStage}(T,p,q,k,\delta,R_1)$ and $\gamma_2 : [0,1] \to \mathrm{FloerStage}(T,q,r,k,\delta,R_2)$ matching at $0$, and any $t_0 \in [0,1]$, there exists an open neighborhood $U \ni t_0$ such that for all $s, t \in U$ there exist modelled data $(m_{1s}, m_{1t}, m_{2s}, m_{2t})$ realizing $(\gamma_1(s), \gamma_1(t), \gamma_2(s), \gamma_2(t))$ and satisfying \texttt{FloerGluingPairStabilizable}.
+
+\section{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Local neighborhood and endpoint transports.} Applying \texttt{HoferLocal.Existence.PathLocal.Basic.proved} to $\gamma_1$ and $\gamma_2$ at $t_0$ yields open neighborhoods $U_1, U_2 \ni t_0$; we set $U = U_1 \cap U_2$. For any $s, t \in U$, \texttt{exists\_modelledDatum} produces modelled data $m_{1s}, m_{1t}, m_{2s}, m_{2t}$ together with transports $t_1 : m_{1s} \to m_{1t}$ and $t_2 : m_{2s} \to m_{2t}$.
+  \item \textbf{Base threshold before zero-padding.} Extracting a tube $A : \mathrm{FloerTube}(q)$ from $m_{1s}$'s negative end and base compactly supported stabilizations $(C_{10}^b, C_{20}^b, C_{11}^b, C_{21}^b)$ with standard Euclidean inner products $(I_0^b, I_1^b)$, we apply \texttt{FloerGluingPreglue}, \texttt{FloerGluingLinear}, and \texttt{exists\_preglueTubeCondition} to obtain a single base threshold $L_0 \in \mathbb{R}$ and canonical sections $(d_0(L), S_0^b(L), \kappa_0^b(L))$ and $(d_1(L), S_1^b(L), \kappa_1^b(L))$ for all $L \ge L_0$. Crucially, $L_0$ is fixed prior to dimension padding.
+  \item \textbf{Fixed middle transport and compactness bounds.} By \texttt{RelClass.proved}, $t_1$ and $t_2$ preserve relative homotopy classes, hence $d_0(L_0).\mathrm{glued}$ and $d_1(L_0).\mathrm{glued}$ share the same relative class. \texttt{HoferLocal.Existence.proved} supplies a fixed transport $t_{\mathrm{mid}} : d_0(L_0).\mathrm{glued} \to d_1(L_0).\mathrm{glued}$. Compactness of $[0,1]$ (\texttt{DeterminantFamily.Correction.uniform\_auxiliary} with dense subspace $\top$) yields uniform pointwise stabilization dimensions $M_1, M_2, M_{\mathrm{mid}}$ for $t_1, t_2, t_{\mathrm{mid}}$.
+  \item \textbf{Zero-padding of glued stabilizations (\texttt{StabilizePad.lean}).} Setting $N_1 = \max(C_{10}^b.n, C_{11}^b.n, M_1, M_{\mathrm{mid}})$ and $N_2 = \max(C_{20}^b.n, C_{21}^b.n, M_2)$, we pad $(C_{10}^b, C_{20}^b, I_0^b)$ and $(C_{11}^b, C_{21}^b, I_1^b)$ with zero columns and block-diagonal Euclidean inner products on the newly added coordinates. For every $L \ge L_0$, \texttt{padStabilization} lifts $(S_0^b(L), \kappa_0^b(L))$ and $(S_1^b(L), \kappa_1^b(L))$ to dimensions $(N_1, N_2)$ acting as the identity on the padded coordinates, preserving \texttt{Matches} and \texttt{Glued}.
+  \item \textbf{Pointwise stabilizable neck transport (\texttt{NeckTransport.lean}).} Along the pregluing neck segment $[L_0, L]$ for both $(m_{1s}, m_{2s})$ and $(m_{1t}, m_{2t})$, every intermediate glued operator $d_i(L').\mathrm{glued.op}$ ($L' \in [L_0, L]$) already admits a surjective stabilization of dimension $\le N_1 + N_2$. Using \texttt{StageContinuity.continuous\_preglueStage}, local geometric trivializations, and \texttt{PathConnected.Basic.proved}, we construct neck transports $t_{\mathrm{leg0}} : d_0(L).\mathrm{glued} \to d_0(L_0).\mathrm{glued}$ and $t_{\mathrm{leg1}} : d_1(L_0).\mathrm{glued} \to d_1(L).\mathrm{glued}$ that are pointwise stabilizable at dimension $N_1 + N_2$. Concatenating $t_3 = t_{\mathrm{leg0}} \star t_{\mathrm{mid}} \star t_{\mathrm{leg1}}$ completes the proof.
+\end{enumerate}
+
+\end{document}
