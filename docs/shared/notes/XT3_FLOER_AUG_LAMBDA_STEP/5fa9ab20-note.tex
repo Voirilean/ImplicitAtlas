@@ -1,0 +1,36 @@
+% XT3_FLOER_AUG_LAMBDA_STEP
+\section*{带符号的单步延拓}
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.augLambdaStep}
+原样复用同一命名空间的 \texttt{augBoundaryExtendSigned}。
+对应 Pardon, arXiv:1309.2370v6 的定义 7.5.1、式 (7.5.1)、
+定义 7.5.3(iv) 和命题 7.5.5 证明中选择 $\lambda$ 的一步
+（引理 7.4.9，式 (7.5.5)--(7.5.9)）。
+
+\paragraph{前提与结论}
+固定有支撑的三元组 $t$，记 $n=\texttt{FreeResolution.cochainDegree}(t)$，
+$f=\texttt{bdArrow.app}(t)$，$b=\texttt{SystemLift.bdry}(\lambda,t)$。
+保留原来的图册限制、相干性、面与积数据、虚链映射的钉定、
+支撑包含和锥同调取值的双射及钉定条件。归纳前提只在由两个积因子和面生成的
+关系的传递闭包中，对 $t$ 的有支撑前驱给出链等式和带符号的基本类。
+结论同时给出次数 $n$ 的 $x$ 与次数 $n+1$ 的 $\mu$，满足
+\[
+ d\mu=0,\qquad f\mu=b=dx,\qquad
+ \mathrm{val}_t[(-\mu,x)]=(-1)^{\mathrm{vdim}(t)}\mathbf{1}_{\omega_t}.
+\]
+这里 $(-\mu,x)$ 是给定的锥循环的实际分量。仅在 $t$ 作一次选择，
+不主张已得到全局等变链系或整个 Kan 提升。
+
+\paragraph{延拓与符号}
+式 (7.5.1) 的积项系数为 $(-1)^{k+\mathrm{gr}(p)}$，
+面项取相反系数。上游由前驱链等式得到 $db=0$，
+再用 \texttt{SignedLift.liftBoundary} 提升为闭链 $\mu$。
+对取值正确的锥循环 $(-\mu_0,x_0)$，\texttt{augBoundaryClass}
+给出 $\mu=\mu_0+dw$。\texttt{SignedLift.correct}
+加上锥边界 $(-dw,fw)$，得到同调类不变的 $(-\mu,x_0+fw)$。
+因此可取 $x=x_0+fw$。这套证明和全部量词由定理别名直接保留。
+
+按项目 \texttt{pair\_class} 的约定，第一分量含负号。
+令 $c_s=(-1)^{\mathrm{vdim}(s)}$。积与去面关系分别给出
+$c_t=-c_Lc_R$ 和 $c_t=-c_{\rm omit}$。故两个零维因子对应一维的
+$c_t=-1$。即使在特征二时正负相同，也不能在任意交换环上删去该因子。
+空边界和时 $b=0$，仍须满足取值条件，不能据此指定 $x=0$。
