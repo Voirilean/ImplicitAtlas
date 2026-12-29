@@ -2467,6 +2467,7 @@ import ImplicitAtlas.Specs.Full.EL.FloerGluingLinearSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingNaturalitySplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingSurjSplit
+import ImplicitAtlas.Specs.Full.EL.FloerGluingTubeIndepCtrlSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingTubeIndepSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingTubeIndepV2Split
 import ImplicitAtlas.Specs.Full.EL.FloerHoferOrientation
