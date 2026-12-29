@@ -10,7 +10,7 @@ open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
 set_option maxHeartbeats 950000
-set_option synthInstance.maxHeartbeats 1000000
+set_option synthInstance.maxHeartbeats 70000
 variable (R : Type) [CommRing R]
 variable {R}
 variable {Z : SemiBase.{0}} {P : Generators.{0,0} Z} {D : FlowCategoryDiagram Z P}
@@ -44,7 +44,8 @@ theorem flags_square (m k n : ℤ) (hm : m+k=n)
     product_flags,product_flags,map_sum]
   refine Finset.sum_congr rfl fun π _ => ?_
   rw [map_smul]
-  refine congrArg (fun z => (-1:R)^π.invCount • z) ?_
+  refine congrArg (fun z : (relTerm data T (prodStratum_mono D.X d i i')).X (n-(-1)) =>
+    (-1:R)^π.invCount • z) ?_
   unfold landing
   have hs := prodStratum_mono D.X d h h'
   have hi := prodStratum_mono D.X d i i'
