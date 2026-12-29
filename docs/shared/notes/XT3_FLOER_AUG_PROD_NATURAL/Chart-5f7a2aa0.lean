@@ -8,7 +8,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 4000000
+set_option maxHeartbeats 750000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 variable {R}
@@ -47,7 +47,8 @@ theorem assembled_chart {I J : Finset (cornerIndex D A.index X b)}
   have k := pin.ident_chart h h' J L _ ((pin.ident h h').mem_intervalEmb (productIndex J L))
     (g.f (x,y)).val.2.2
   rw [(hg (x,y)).2.2.2] at k
-  exact (spaceCast_heq' _ _ _).trans k
+  refine (spaceCast_heq' _ _ _).trans ?_
+  exact k
 
 theorem prod_congr {I I' : Finset (cornerIndex D A.index X b)}
     {K K' : Finset (cornerIndex D A.index Y b')} (hI : I = I') (hK : K = K')
