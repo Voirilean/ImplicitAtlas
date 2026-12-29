@@ -84,8 +84,9 @@ theorem vleft
   rcases q with ⟨x',y'⟩
   rcases h with ⟨u,v⟩
   dsimp only [rp, rf, HA.DiagramHom.comp, comapHom, HA.DiagramHom.id]
-  rw [Category.assoc (_ ≫ _), Category.assoc (HA.tensorMap _ _), postFace, postFace,
-    postProd, postProd]
+  rw [Category.assoc (_ ≫ _), Category.assoc (HA.tensorMap _ _), postFace, postFace]
+  dsimp only [bp, diagProd, prodHom, tensorDiagramHom, bdApp, shiftedHom, bdArrow]
+  rw [postProd, postProd]
   exact hf u v
 end
 section
@@ -123,8 +124,9 @@ theorem vright
   rcases q with ⟨x',y'⟩
   rcases h with ⟨u,v⟩
   dsimp only [rp, rf, HA.DiagramHom.comp, comapHom, HA.DiagramHom.id]
-  rw [Category.assoc (_ ≫ _), Category.assoc (HA.tensorMap _ _), postFace, postFace,
-    postProd, postProd]
+  rw [Category.assoc (_ ≫ _), Category.assoc (HA.tensorMap _ _), postFace, postFace]
+  dsimp only [bp, diagProd, prodHom, tensorDiagramHom, bdApp, shiftedHom, bdArrow]
+  rw [postProd, postProd]
   exact hf u v
 end
 section
@@ -157,8 +159,9 @@ theorem vtriple
     (prodStratum_assoc D.X d₁ d₂ d₃ d₄ s t u)
     (not_isTopPair_prod _ _ _ _) _ _ ?_
   dsimp only [rp, HA.DiagramHom.comp, comapHom]
-  rw [Category.assoc, Category.assoc (HA.tensorMap _ _), Category.assoc (HA.tensorMap _ _),
-    postProd, postProd, postProd, postProd]
+  rw [Category.assoc, Category.assoc (HA.tensorMap _ _), Category.assoc (HA.tensorMap _ _)]
+  dsimp only [bp, diagProd, prodHom, tensorDiagramHom, bdApp, shiftedHom, bdArrow]
+  rw [postProd, postProd, postProd, postProd]
   exact hf h₁ h₂ h₃
 end
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
