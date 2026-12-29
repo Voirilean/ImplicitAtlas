@@ -130,6 +130,7 @@ theorem route_for
   rw [he, route_diagram σ τ F G T u z i j n h x y]
   refine Finset.sum_congr rfl fun π _ => ?_
   rw [hu,hl]
+  rfl
 end
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
