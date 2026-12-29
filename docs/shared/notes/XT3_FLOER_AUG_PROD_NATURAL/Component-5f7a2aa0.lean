@@ -14,6 +14,13 @@ set_option synthInstance.maxHeartbeats 70000
 variable (R : Type) [CommRing R]
 
 section
+theorem sum_image {ι V W : Type} [Fintype ι] [AddCommMonoid V] [AddCommMonoid W]
+    [Module R V] [Module R W] (f : V →ₗ[R] W) (s : ι → R) (u : ι → V) (v : ι → W)
+    {x : V} (h : x = ∑ i, s i • u i) (hu : ∀ i, f (u i) = v i) :
+    f x = ∑ i, s i • v i := by
+  rw [h,map_sum]
+  exact Finset.sum_congr rfl fun i _ => by rw [map_smul,hu]
+
 variable {X Y : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
   [TopologicalSpace Y] [CompactSpace Y] [T2Space Y]
   {ι κ : Type} [DecidableEq ι] [Fintype ι] [DecidableEq κ] [Fintype κ] {d e : ℤ}
@@ -64,9 +71,7 @@ abbrev enlargement :=
     (fun a => data.units T (prodStratum D.X d b b') a.val) (pin.ident h h')
     (pin.cycle b b').val (pin.cycle b b').closed
 
-abbrev exterior :=
-  (pin.exterior h h').rel (fullSupport _) (fullSupport _) ≫
-    eqToHom (congrArg (virtualRel (pin.atlas h h') R (pin.units h h')).obj productSupport_fullSupport)
+abbrev exterior := fullArrow (pin.exterior h h')
 
 theorem component_flags (i j n : ℤ) (hij : i+j=n)
     (x : (partialCx R (closedA data X h) (σ 0) (σ (Fin.last p))).X (i+p))
@@ -78,18 +83,21 @@ theorem component_flags (i j n : ℤ) (hij : i+j=n)
       landing data d pin h h' σ τ π n
         (vertex data d pin h h' (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))
           (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y) := by
-  refine (congrArg ((enlargement data d pin h h').f n).hom
-    (ext_flags σ τ (pin.exterior h h') i j n hij x y)).trans ?_
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun π _ => ?_
-  rw [map_smul]
-  exact congrArg (fun z : (relV data T (prodStratum_mono D.X d h h')).X n =>
-      (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) *
-    (-1:R)^π.invCount) • z)
-    (grow_place R (pin.ident h h') (pin.units h h') (data.units T (prodStratum D.X d b b'))
-      (pin.cycle b b').val (pin.cycle b b').closed (route σ τ π) (route_lo σ τ π)
-      (route_hi σ τ π) (productIndex_mono (σ.monotone (Fin.zero_le _))
-        (τ.monotone (Fin.zero_le _))) n
-      (pp R (pin.exterior h h') (σ 0) (σ (Fin.last p)) (τ 0) (τ (Fin.last q)) (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y))
+  let w := pp R (pin.exterior h h') (σ 0) (σ (Fin.last p)) (τ 0) (τ (Fin.last q))
+    (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y
+  refine sum_image R ((enlargement data d pin h h').f n).hom
+    (fun π : HA.LatticePath p q =>
+      HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) * (-1:R)^π.invCount)
+    (fun π => place (pin.atlas h h') (pin.units h h') (route σ τ π)
+      (route_lo σ τ π) (route_hi σ τ π) n w)
+    (fun π => landing data d pin h h' σ τ π n
+      (vertex data d pin h h' (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))
+        (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y))
+    (ext_flags σ τ (pin.exterior h h') i j n hij x y) ?_
+  intro π
+  exact grow_place R (pin.ident h h') (pin.units h h') (data.units T (prodStratum D.X d b b'))
+    (pin.cycle b b').val (pin.cycle b b').closed (route σ τ π) (route_lo σ τ π)
+    (route_hi σ τ π) (productIndex_mono (σ.monotone (Fin.zero_le _))
+      (τ.monotone (Fin.zero_le _))) n w
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end

@@ -1,4 +1,5 @@
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.FlagEval
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.FullTerm
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.PartialTerm
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
 noncomputable section
@@ -25,19 +26,6 @@ variable {X Y : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
   (ext : RelativeExteriorProduct A B P hA hB hP)
 
 
-def fullArrow :
-    HA.tensorCx ((virtualRel A R hA).obj (fullSupport X)) ((virtualRel B R hB).obj (fullSupport Y)) ⟶
-        (virtualRel P R hP).obj (fullSupport (X × Y)) :=
-  ext.rel (fullSupport X) (fullSupport Y) ≫
-    eqToHom (congrArg (virtualRel P R hP).obj productSupport_fullSupport)
-
-def partialArrow (I J : Finset ι) (K L : Finset κ) :
-    HA.tensorCx (partialCx R A I J) (partialCx R B K L) ⟶
-        partialCx R P (productIndex I K) (productIndex J L) :=
-  ext.partialProduct I J K L (fullSupport X) (fullSupport Y) ≫
-    eqToHom (congrArg (partialRel P R (productIndex I K) (productIndex J L)).obj
-      productSupport_fullSupport)
-
 theorem raw_induced :
     ∃ (z : HA.EZCommutes (relDiagram A R hA (fullSupport X)) (relDiagram B R hB (fullSupport Y)))
       (u : HA.DiagramHom
@@ -47,12 +35,10 @@ theorem raw_induced :
       (∀ (a b : Finset ι × Finset κ) (hab : a ≤ b), u.app a b hab = partialArrow ext a.1 b.1 a.2 b.2) ∧
       fullArrow ext = HA.ezArrow z ≫ HA.totalMap u ≫
           reindexTotal (fun s : Finset ι × Finset κ => productIndex s.1 s.2) productIndex_strictMono
-            (relDiagram P R hP (fullSupport (X × Y))) :=
-  ActProd.rel_full R ext
+            (relDiagram P R hP (fullSupport (X × Y))) := by
+  unfold fullArrow partialArrow
+  exact ActProd.rel_full R (X₁ := X) (X₂ := Y) (A := A) (B := B) (P := P)
+    (hA := hA) (hB := hB) (hP := hP) ext
 
-theorem partialArrow_in (I J : Finset ι) (K L : Finset κ) (i j n : ℤ) (h : i+j=n)
-    (x : (partialCx R A I J).X i) (y : (partialCx R B K L).X j) :
-    ((partialArrow ext I J K L).f n).hom (HA.tensorIn (partialCx R A I J) (partialCx R B K L) n i j h
-        (x ⊗ₜ[R] y)) = pp R ext I J K L i j n h x y := rfl
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
