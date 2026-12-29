@@ -117,3 +117,14 @@ e2af0ebc and 81068a7f reached ProductFlags after applying shifted_apply,
 with a timeout comparing the two versions of the path sum under differently
 presented output degrees. PathSum makes this single sum independent of
 the shift presentation. It is unfolded at the per-path comparison only.
+
+## Path expansion and naturality
+
+03c72c8b-235a-41c0-b85c-32cbd82b6b78 passed ProductFlags.lean (SHA-256
+210981bf9253f1581999f356c02b4f0632899d4ad540d3a6659ae1de054b9e29)
+in 1min 25.428s, 276362 bytes, status=0/SUCCESS, no warnings in this card.
+d6e6c7c3-2b3f-4295-82e7-3c1098704574 found implicit flag endpoints in
+FlagsSquare.lean:56. Job 278f034b-f836-4e48-b801-4a0d9c113727 built
+FlagsSquare.lean after making the indices Fin.last p and Fin.last q
+explicit. The remaining final application of the direct sum argument
+is in Main.
