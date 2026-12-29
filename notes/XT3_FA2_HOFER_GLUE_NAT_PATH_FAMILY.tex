@@ -1,0 +1,13 @@
+\section{Reduction of \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_FAMILY}}
+
+Given a synchronized geometric deformation family $g : \mathrm{FloerPathDeformGeom}(m_1, m_1', m_2, m_2')$,
+\texttt{Family/Stab.lean} constructs constant-in-$s$ compactly supported surjective stabilizations
+$U_1, U_2$ along $(g.t_1, g.F_1)$ and $(g.t_2, g.F_2)$ matching endpoint compact stabilizations
+$(U_1.C_0, U_2.C_0)$ and $(U_1.C_1, U_2.C_1)$ of identical dimensions. Applying
+\texttt{FloerGluingLinear} with the standard Euclidean inner product at both endpoints yields
+thresholds $L_{\mathrm{lin},0}, L_{\mathrm{lin},1}$, while the two independent child obligations
+\texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_L3} and \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_KERS}
+supply thresholds $L_{\mathrm{stab}}$ and $L_{\mathrm{ker}}$ for the continuous glued stabilization
+family $L_3(s)$ and the continuous kernel-gluing family $G(s)$. Taking
+$L_0 = \max(\max(L_{\mathrm{lin},0}, L_{\mathrm{lin},1}), \max(L_{\mathrm{stab}}, L_{\mathrm{ker}}))$
+assembles \texttt{FloerGluingPairConnected}.
