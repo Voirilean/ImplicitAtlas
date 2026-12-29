@@ -10,7 +10,7 @@ open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
 set_option maxHeartbeats 750000
-set_option synthInstance.maxHeartbeats 1000000
+set_option synthInstance.maxHeartbeats 70000
 variable (R : Type) [CommRing R]
 
 section
@@ -72,7 +72,7 @@ theorem component_flags (i j n : ℤ) (hij : i+j=n)
     (x : (partialCx R (closedA data X h) (σ 0) (σ (Fin.last p))).X (i+p))
     (y : (partialCx R (closedA data Y h') (τ 0) (τ (Fin.last q))).X (j+q)) :
     ((enlargement data d pin h h').f n).hom (((exterior data d pin h h').f n).hom
-      (HA.tensorIn _ _ n i j hij (insertFlag data X h σ i x ⊗ₜ[R] insertFlag data Y h' τ j y))) =
+      (HA.tensorIn (relV data X h) (relV data Y h') n i j hij (insertFlag data X h σ i x ⊗ₜ[R] insertFlag data Y h' τ j y))) =
     ∑ π : HA.LatticePath p q,
       (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) * (-1:R)^π.invCount) •
       landing data d pin h h' σ τ π n
@@ -83,12 +83,13 @@ theorem component_flags (i j n : ℤ) (hij : i+j=n)
   rw [map_sum]
   refine Finset.sum_congr rfl fun π _ => ?_
   rw [map_smul]
-  exact congrArg (fun z => (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) *
+  exact congrArg (fun z : (relV data T (prodStratum_mono D.X d h h')).X n =>
+      (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) *
     (-1:R)^π.invCount) • z)
     (grow_place R (pin.ident h h') (pin.units h h') (data.units T (prodStratum D.X d b b'))
       (pin.cycle b b').val (pin.cycle b b').closed (route σ τ π) (route_lo σ τ π)
       (route_hi σ τ π) (productIndex_mono (σ.monotone (Fin.zero_le _))
         (τ.monotone (Fin.zero_le _))) n
-      (pp R (pin.exterior h h') _ _ _ _ (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y))
+      (pp R (pin.exterior h h') (σ 0) (σ (Fin.last p)) (τ 0) (τ (Fin.last q)) (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y))
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
