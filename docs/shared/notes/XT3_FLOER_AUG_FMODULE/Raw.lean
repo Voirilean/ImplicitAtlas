@@ -13,7 +13,7 @@ variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {D : FlowCategoryDiagram Z
   {data : AugmentationData A R}
 open ResolutionPullback.Atlas FaceObs ActObs ProdNatural VA
 open scoped Classical
-set_option maxHeartbeats 2500000
+set_option maxHeartbeats 880000
 set_option synthInstance.maxHeartbeats 500000
 
 
