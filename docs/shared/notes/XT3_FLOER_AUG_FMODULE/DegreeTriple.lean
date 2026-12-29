@@ -56,7 +56,7 @@ theorem assoc_iff {K L M U V W : HA.ComplexOf S}
     apply LinearMap.ext
     intro t
     refine left_induction (A:=K) (B:=L) (C:=M) (P:=fun t => (f.f n).hom t = (g.f n).hom t)
-      (by simp only [map_zero]) (fun x y hx hy => by rw [map_add,map_add,hx,hy]) ?_ t
+      (by simp only [map_zero]) (fun x y hx hy => by dsimp only at hx hy ⊢; rw [map_add,map_add,hx,hy]) ?_ t
     intro i j k h x y z
     have h' : i+(j+k)=n := by omega
     exact (hw i j k n h h' x y z).mpr (e i j k n h h' x y z)
@@ -65,7 +65,7 @@ theorem atMul_smul {K L M : HA.ComplexOf S} (p : HA.tensorCx K L ⟶ M)
     {i j n : ℤ} (e : i+j=n) (x : K.X i) (y : L.X j) (r : S) :
     atMul p e (r • x) y = r • atMul p e x y ∧ atMul p e x (r • y) = r • atMul p e x y := by
   unfold atMul
-  simp only [TensorProduct.smul_tmul', TensorProduct.tmul_smul, map_smul, and_self]
+  simp only [TensorProduct.smul_tmul, TensorProduct.tmul_smul, map_smul, and_self]
 
 variable {X Y Z' U V W W' : Frame S}
 
@@ -74,7 +74,7 @@ theorem evalPairs {f : HA.tensorCx X.C Y.C ⟶ Z'.C} {g : HA.tensorCx X.p Y.p �
     {i j n m p q : ℤ} (h : i=n-X.a-X.b) (k : j=m-Y.a-Y.b) (l : p=q-Z'.a-Z'.b)
     (e : i+j=p) (t : n+m=q) (x : X.C.X i) (y : Y.C.X j) :
     atMul g t (X.up h x) (Y.up k y) = HA.shiftSign S (X.d*j) • Z'.up l (atMul f e x y) := by
-  subst p q
+  subst e t
   exact hf.2 i j n m h k l x y
 
 theorem ptriple {a : HA.tensorCx X.C Y.C ⟶ U.C} {b : HA.tensorCx U.C Z'.C ⟶ W.C}
