@@ -27,3 +27,9 @@
 相对上节有三处变化。中心回路的局部截面在 a 处取值 s₀ 通常并非 0，因此中心估计使用 γ(s₀)=γ(0)；两侧取 χ_b(s) = stepUp(−c−1)(ε_b s)，ε_true=1，ε_false=−1，目标分割为 stepUp 0 和 stepDown 0；截断导数与平滑绝对值导数之比都是负的，交叉项从对角项中减去。通过已经给出的对角范数连续算子对固定乘子 sin ρ、cos ρ 取交换子得到 K(s)，这里 ρ 为平滑绝对值。通过弱方程唯一性表达 G.op 在两个截断输入上的值，再在靶模型中相加，避免额外的全局误差闭包论证。主要草稿的声明是 constant_view、regular_view、continuous_representative、assemble_local、exists_comm、center_surj、crossD、coupled_eventually、source_shift、by_lowering、split_rhs、frame_overlap、comm_shift、wide_diag、cut_output、pair_solve、surj_of_coupled、local_neck、proved。
 
 公式依据没有变更。所有末端误差直接在断裂侧估计，FloerGluingPreglue 的第二部分提供适配范数使用的初始稳定化。完整路线可在不调用 FloerGluingLinear 的情形下推出原合同；该条件保留不动。诊断 60181f63 给出了修正后的三角交换子、维数比较、升降权、Neumann、crossTail_bound 无报错记录，整体仍失败。c05874b9 扩大范围至 coupled_eventually，待结果。不把此处草稿等同于已证结论。
+
+## 2026-12-29 07:55 UTC 远端联查
+
+c05874b9 经 follow 证实 RESOURCE_FAILED。首次完整的 scratch/CheckComplete.lean 由 94204c76-eadc-4c6f-a9e3-aa46e63564e5 检查至约 5172 行，返回 FAILED。10 条错误集中在 LocalFrame 连续性、紧支撑代表的回拉、矩阵重叠、截断交换子、约简和末端记号；见本会话本地 job-94204c76-eadc-4c6f-a9e3-aa46e63564e5.log。改稿见共享 CheckComplete.lean rev2010，b2bcecaf-c588-45a4-8661-0e469b96633b 已送检。笔记和 review 草稿分别存入共享 rev2008 与 rev2009。
+
+本地 nextBundle.py 从分文件草稿顺次组装测试稿，deliver.py 将它们拆成 delivery/ 下 View、Continuity、Weight、Collar、Estimates、Agreement、Equation、Basic 八个后续正式模块。原单独通过的 Point、Band、Loop、Shift、Multiplier、ExpOp、Exp、Lower、Carries、Fixed 保持。前述脚本都只处理对应 session 内的文本。新修改应落在 nextBundle.py 中实际读取的源文件而非自动生成物，例如 View 对应 Expanded.lean，Center 对应 CenterAt.lean，Frame 对应 FrameFull.lean，WeightInclusion 对应 WeightBoth.lean。粘合所有导入前必须按远端文件复核。
