@@ -1,0 +1,34 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{Reduction of \texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_VALUE\_STEP}}
+
+We reduce the induction step \texttt{StepStatement} for the augmented boundary corner value
+lemma (Pardon, arXiv:1309.2370v6, \S7.3, (7.3.4)--(7.3.5)) to three independent flat
+sub-goals sharing the contract module
+\texttt{ImplicitAtlas.Specs.Full.FA.AugCornerStepParts}:
+\begin{enumerate}
+  \item \textbf{Algebraic tower} (\texttt{StepAlgStatement}):
+    Given a saturated chain $\tau_0 < \tau_1 < \cdots < \tau_{p+1} = \mathrm{top}$ and an
+    interior point $x \in \tau_0$, construct local cone $0$-cycles $W_0, \dots, W_p$ on the
+    closed strata $s_k = \tau_{p+1-k} \le \tau_{p+1}$ satisfying the base boundary value at
+    $k = 0$, the codimension-one boundary-sum decomposition \texttt{HasCornerBdDecomp} at
+    each $k < p$, and the single-summand final relation \texttt{HasCornerFinalDecomp} at
+    $k = p$ with $y_0 = \mathrm{cornerComponent}(\beta, \tau)$.
+  \item \textbf{Corner excision descent} (\texttt{StepCornerStatement}):
+    For each codimension-one step $s_0 < s_1 \le u$ at a corner point $p$ with
+    $\mathrm{level}(p) < s_0$, propagate the local boundary cone value
+    \texttt{HasCornerBdValueAt} from $W_1$ on $s_1$ to $W_0$ on $s_0$, multiplying the sign
+    by $\sigma_k$ and applying the orientation boundary operator $d$.
+  \item \textbf{Final interior face step and enlargement transport} (\texttt{StepFinalStatement}):
+    At the final step $\tau_0 < s_p \le \tau_{p+1}$ where $x$ is an interior point of $\tau_0$,
+    extract the relative value of the local cycle $z_{\mathrm{top}}$ from the single-summand
+    relation and transport it along \texttt{extendMap} to the stratum atlas of $\tau_0$.
+\end{enumerate}
+
+In \texttt{StepValue/Main.lean}, an induction along $k = 0, \dots, p$ combines
+\texttt{StepAlgStatement} and \texttt{StepCornerStatement} using the sign recurrence
+\texttt{stepSign\_succ} and suffix-chain identity \texttt{cornerSection\_tailFlag\_succ},
+and then applies \texttt{StepFinalStatement} together with
+\texttt{cornerSection\_tailFlag\_top} to conclude \texttt{StepStatement}.
+\end{document}
