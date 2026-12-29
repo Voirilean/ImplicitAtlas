@@ -1,0 +1,39 @@
+\paragraph{连续截面的局部迹。}
+以下为连续性证明的设计，仍待 Lean 核验。
+原路径给出纤维传输的点态连续性，没有假设它相对于全空间范数一致连续。
+因此只对稳定化核的连续截面论证。\texttt{pointEval\_rep}
+用局部坐标下的连续代表和可数覆盖，将抽象点值同任意代表几乎处处地等同；
+\texttt{continuous\_fibre\_value} 利用固定底映射将坐标连续性转回原纤维。
+\texttt{strong\_of\_evaluations} 用如下判据。
+若 $A(s)$ 在中心 $a$ 处按算子范数连续，$A(a)$ 为 Fredholm 算子，
+$A(s)u(s)$ 连续，且沿每条趋于 $a$ 的序列，
+$u(s)$ 的点值几乎处处趋于 $u(a)$ 的点值，则 $u$ 在 $a$ 处范数连续。
+否则把分离的差 $u(s)-u(a)$ 归一化，得到单位向量列，其像趋于零。
+给中心算子作有限维稳定化和有界分裂，即得到强收敛子列。
+其极限点值几乎处处为零，与单位范数矛盾。
+
+\texttt{broken\_band} 和 \texttt{glued\_band} 用有限维支撑和
+\texttt{glued\_rel} 给出在固定颈长下的一致支撑带。
+\texttt{trace\_cont} 对这个带上的靶项用局部固定低权实现，以前述判据控制源项。
+\texttt{narrow\_clm} 通过几乎处处点值收敛封闭预粘合图，再用开映射定理。
+\texttt{actual\_metric\_cont} 和 \texttt{actual\_cross\_cont} 将无权几何
+$L^2$ 配对降到共同低权模型，利用度量一致接近与极化，得到目标核截面之间及
+窄截断与目标核截面之间的连续配对。
+
+\paragraph{投影与端点。}
+设 $X,Z$ 为用固定正定内积构造的两个源核投影，$B(s)$ 为用真实几何内积和
+标准辅助内积构造的目标核投影。令
+\[
+ G(s)=B(s)\,P_{\rm raw}(s)\,(X(s)\times Z(s)).
+\]
+\texttt{projection\_section} 在目标核的局部基下使用正定 Gram 矩阵的逆，
+只需核上配对及混合配对连续，即可得到 $G(s)x$ 的连续性。
+\texttt{continuous\_of\_projected} 再由
+$G(s)=G(s)M(s)$，其中 $M=X\times Z$ 连续且像有限维，
+控制 $G(s)M(a)$ 和 $\|G(s)\|\,\|M(s)-M(a)\|$，推出算子范数连续性。
+在零维情形，Gram 计算是空和，正性判据仍有效。
+\texttt{detected\_bijection} 用前述正配对排除非零核向量被投影消去，
+由起点 $\kappa_0$ 和连续核族的维数恒定性得到满射。
+\texttt{endpoint\_identification} 通过真实代表、给定负移位、辅助坐标拼接和
+端点几何内积，验证 $G$ 与给定投影满足同一正交性；二者之差在核中且正交于自身，
+故必相同。两端的 $\kappa_0,\kappa_1$ 均被保留。
