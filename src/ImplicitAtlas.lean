@@ -484,6 +484,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambda.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambdaInduct.Basic
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambdaInduct.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambdaInduct.Step
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambdaSigned.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambdaStep.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugQiso.Adjoin.Generic
