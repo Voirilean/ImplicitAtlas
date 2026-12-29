@@ -2519,6 +2519,7 @@ import ImplicitAtlas.Specs.Full.EL.FloerGluingPathDeformFamilySplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingPathDeformSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingSurjDefectSplit
+import ImplicitAtlas.Specs.Full.EL.FloerGluingSurjRegSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingSurjSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingTubeIndepCtrlSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingTubeIndepSplit
