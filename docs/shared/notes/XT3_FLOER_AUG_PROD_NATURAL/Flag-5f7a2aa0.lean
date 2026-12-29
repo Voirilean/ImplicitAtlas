@@ -39,7 +39,11 @@ theorem push_on_flag (i : c ≤ e) (l : a ≤ c) {p : ℕ}
     rw [pushMap_self,push_self]
     rfl
   rw [pushMap_of_ne data t l i h]
-  exact flagShift_in _ _ _ _ _ _ _ _ _ _
+  exact flagShift_in (F := diagram data t (l.trans i)) (G := diagram data t i)
+    ((a.codim:ℤ)-c.codim)
+    (fun I J _ => pushComp (A.atlas t e) (data.valid t e) R (fullSupport _)
+      (s := ⟨a,l.trans i⟩) (t := ⟨c,i⟩) l _ (codim_dim t l i) I J)
+    (n-a.codim) (n-c.codim) (by omega) p σ x
 
 theorem rel_on_flag (h : a ≤ b) (i : c ≤ e) (l : a ≤ c) (r : e ≤ b)
     {p : ℕ} (σ : HA.BarFlag (Finset (cornerIndex D A.index t b)) p)
