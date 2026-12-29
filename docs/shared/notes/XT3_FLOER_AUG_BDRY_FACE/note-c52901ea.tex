@@ -1,0 +1,44 @@
+\section{面层上的增广边界残量}
+\label{sec:xt3-floer-aug-bdry-face}
+本节对应 Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+式 (7.2.5)、定义 7.3.2 及式 (7.3.7)、定义 7.5.1 及式 (7.5.5)--(7.5.9)。
+记 $s$ 为面嵌入 $d:X\to T$ 下顶层的像，$\epsilon$ 为
+\texttt{SystemLift.eps} 给出的符号。目标
+\texttt{AugBoundaryClass.FaceResidueStatement} 要求
+$\kappa_0+\epsilon f$ 在 $s$ 的残量为零，保留原有的基本类代表、
+边界修正 $w$ 和提升 $f,\nu$。这里仅论面嵌入，不涉及乘积层。
+
+\paragraph{闭性及逐点检测。}
+\texttt{AugBoundaryFace.faceClosed} 先使用 $\kappa_0$ 的闭性，
+再用面映射与微分的交换关系把 $Df$ 写为来自 $\nu$ 的项。
+$\nu$ 的每条旗都严格低于 $X$ 的顶层，因此这些项限制到
+$\leq s$ 后均来自严格低于 $s$ 的子图。
+由于 $s$ 余维为一，可用 \texttt{AugBoundaryStratum.residuePoint}
+将剩下的条件化为逐旗、逐点的正合性。
+在每个检测点取相对复形 $C$，将次数零项映到
+$C^0/\operatorname{im}(d^{-1})$，这里不要求任意零次元预先为闭链。
+
+\paragraph{两侧的读数。}
+面下方的饱和旗唯一对应于 $X$ 中终止于顶层的旗 $\sigma$。
+记其长度为 $p$，将像旗接上 $T$ 的顶层得到 $\tau$。
+在 $T$ 侧，\texttt{beta\_readout} 对修正后的链应用旗微分公式。
+内部微分在商中为零，首项删除因开层支撑为零，
+余维饱和排除了其余中间插入，只余末项删除，系数为 $(-1)^p$。
+在 $X$ 侧，\texttt{readFace\_exact} 通过自然性消去代表变化产生的边界。
+\texttt{source\_value} 在 $p>0$ 时取带负号的角点值。
+$p=0$ 时旗只有一个顶点，内点处边界复形为零，
+用 \texttt{value\_at\_vertex} 直接读取锥闭链的相对分量。
+开层若无点，逐点条件自动成立。
+
+\paragraph{符号与依赖。}
+设 $a_X,a_T$ 分别为 $p,p+1$ 阶的 \texttt{cornerSign}。
+面相容性把定向截面变成 $-\epsilon$ 倍的目标截面，且
+$a_T=(-1)^{p+1}a_X$。由 $\epsilon^2=1$ 得
+\[
+ (-1)^p a_T=(-\epsilon)((-a_X)(-\epsilon)).
+\]
+\texttt{point\_compare} 以局部值的唯一性比较两条闭链的类，
+全程无须除以 $2$。\texttt{from\_corner} 使用的上游输入是
+\texttt{CornerValueStatement}，在 $T$ 侧取 $\tau$，在 $X$ 侧仅对
+正长度的 $\sigma$ 使用。此归约本身不提供上游角点定理。
