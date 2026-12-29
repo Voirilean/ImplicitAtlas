@@ -93,3 +93,10 @@ GrowRoute and Factor (279379 bytes, RESOURCE_FAILED at 1200151 ms).
 In the next draft Placed removes the two input endpoint casts before
 specializing to the flow diagram. Expand and Component use an elementary
 degree equality independent of the diagram. These three are unverified.
+
+1947c199-fbff-44c4-a6a5-57e82a42fc25 (281769 bytes, exit 1) built
+Placed, Expand and Component with the generic input formula, with one
+unnecessary-sequence warning on Component. The remaining whnf timeout in
+Unshifted.lean:39:2 at 750000 heartbeats concerned the cast and scalar
+action on the composite. The next draft addresses this using factor_at
+and scale_flags, and replaces the unnecessary tactic sequence.

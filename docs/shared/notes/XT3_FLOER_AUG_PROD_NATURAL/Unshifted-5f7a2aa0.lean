@@ -1,5 +1,5 @@
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Component
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Factor
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Scale
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
 noncomputable section
@@ -9,7 +9,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 750000
+set_option maxHeartbeats 1600000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 variable {R}
@@ -35,16 +35,17 @@ theorem unshifted_flags (i j n k : ℤ) (hij : i+j=n) (hk : n-((a.codim:ℤ)+a'.
           vertex data d pin h h' (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))
             (i-a.codim+p) (j-a'.codim+q) (k+(p+q:ℕ)) (by omega) x y) := by
   subst k
-  rw [virtual_factor data d pin h h',zsmul_hom_apply,← Int.cast_smul_eq_zsmul R]
-  change HA.shiftSign R ((a.codim:ℤ)*(j-a'.codim)) • ((prodSignValue X.vdim a'.codim:ℤ):R) •
-    ((enlargement data d pin h h').f _).hom (((exterior data d pin h h').f _).hom _) = _
-  rw [component_flags data d pin h h' σ τ (i-a.codim) (j-a'.codim) (n-((a.codim:ℤ)+a'.codim))
-    (by omega) x y,Finset.smul_sum,Finset.smul_sum]
-  refine Finset.sum_congr rfl fun π _ => ?_
-  unfold landing coeff
-  rw [← place_smul]
-  simp only [smul_smul]
-  rw [sign_shuffle]
-
+  rw [factor_at _ _ _ _ (virtual_factor data d pin h h')]
+  unfold ProductInput.sign coeff
+  refine scale_flags (HA.shiftSign R ((a.codim:ℤ)*(j-a'.codim)))
+    ((prodSignValue X.vdim a'.codim:ℤ):R)
+    (HA.exchangeSign R (HA.parityOf (i-a.codim)) (HA.parityOf (q:ℤ)))
+    (fun π : HA.LatticePath p q => (-1:R)^π.invCount)
+    (fun π => landing data d pin h h' σ τ π (n-((a.codim:ℤ)+a'.codim)))
+    (fun π s z => place_smul _ _ _ _ _ _ s z)
+    (vertex data d pin h h' (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))
+      (i-a.codim+p) (j-a'.codim+q) (n-((a.codim:ℤ)+a'.codim)+(p+q:ℕ)) (by omega) x y) ?_
+  exact component_flags data d pin h h' σ τ (i-a.codim) (j-a'.codim) (n-((a.codim:ℤ)+a'.codim))
+    (by omega) x y
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
