@@ -8,7 +8,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 750000
+set_option maxHeartbeats 2400000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 variable {R}
@@ -33,9 +33,12 @@ theorem product_flags (i j n : ℤ) (hij : i+j=n)
             (by rw [codim_prodStratum]; omega) x y) := by
   have hc : (a.codim:ℤ)+a'.codim = -1+((prodStratum D.X d a a').codim:ℤ) := by
     rw [codim_prodStratum]; omega
-  exact (shifted_apply (B := relV data X h) (C := relV data Y h')
-    (U := relV data T (prodStratum_mono D.X d h h')) _ _ _ hc (prodVirtual pin h h') i j n hij
-    (insertFlag data X h σ (i-a.codim) x) (insertFlag data Y h' τ (j-a'.codim) y)).trans
-    (unshifted_flags data d pin h h' σ τ i j n _ hij (by omega) x y)
+  unfold prodComp relTerm
+  rw [shifted_apply (B := relV data X h) (C := relV data Y h')
+    (U := relV data T (prodStratum_mono D.X d h h')) a.codim a'.codim
+    (prodStratum D.X d a a').codim hc (prodVirtual pin h h') i j n hij
+    (insertFlag data X h σ (i-a.codim) x) (insertFlag data Y h' τ (j-a'.codim) y)]
+  exact unshifted_flags data d pin h h' σ τ i j n
+    (n-(-1)-(prodStratum D.X d a a').codim) hij (by omega) x y
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
