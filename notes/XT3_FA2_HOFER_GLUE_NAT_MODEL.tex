@@ -1,0 +1,19 @@
+\section*{XT3\_FA2\_HOFER\_GLUE\_NAT\_MODEL: Model-Change Invariance of Floer--Hofer Kernel Gluing}
+
+\subsection*{Literature Alignment}
+This card establishes \texttt{ImplicitAtlas.Full.EL.FloerGluingModelChangeConnected}, corresponding to Banach-model invariance of the Floer--Hofer kernel gluing construction in Pardon (\texttt{arXiv:1309.2370v6}, \S C.13.2 and \S C.13.5, pp.~192--193 and 197--199) and Floer--Hofer ([FH93], Theorem~10).
+
+\subsection*{Main Declaration}
+\begin{itemize}
+  \item \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.ModelChange.proved}
+    proves \texttt{FloerGluingModelChangeConnected}: assuming \texttt{FloerGluingPreglue} and \texttt{FloerGluingLinear}, any two matching pairs $(m_1, m_2)$ and $(m_1', m_2')$ sharing the same underlying Hamiltonian/almost-complex path and cylinder map (differing only in their Banach space models $(W, Y)$ and cutoff radius $R$) satisfy \texttt{FloerGluingPairConnected}.
+\end{itemize}
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Model comparison isomorphisms:} Applying \texttt{FloerDerivative.comparison} to the shared \texttt{FloerOperatorDatum} yields continuous linear equivalences $(e_{W_1}, e_{Y_1})$ between $m_1$ and $m_1'$ and $(e_{W_2}, e_{Y_2})$ between $m_2$ and $m_2'$ preserving \texttt{src.rel}, \texttt{tgt.rel}, and intertwining the linearized Floer operators.
+  \item \textbf{Matching stabilizations and inner product:} Choose an intermediate tube $A$ around $q$ via \texttt{FloerEndMap.floerTubeAnalysis}, obtain compactly supported surjective stabilizations $C_{10}, C_{20}$ from \texttt{FloerGluingPreglue}, push them forward via $e_{Y_1}, e_{Y_2}$ to $C_{11}, C_{21}$ of identical dimensions, and equip $\mathrm{Aux}(n_1 + n_2)$ with the standard Euclidean inner product $I_0 = I_1$.
+  \item \textbf{Uniform threshold and glued model comparison:} Taking $L_0$ to be the maximum of the pregluing and linear-gluing thresholds for $(m_1, m_2)$ and $(m_1', m_2')$, for every $L \ge L_0$ we obtain pregluing diagrams $d_0, d_1$ and matching glued stabilizations $(S_0, \kappa_0)$, $(S_1, \kappa_1)$. Because $d_0$ and $d_1$ satisfy \texttt{IsPregluing} for the same $(A, L)$ on identical underlying paths and maps, $d_0.\mathrm{glued}$ and $d_1.\mathrm{glued}$ share the same underlying path and map, giving comparison isomorphisms $(e_{W_3}, e_{Y_3})$.
+  \item \textbf{Constant-stage transports and kernel-gluing conjugation:} The three pairs $(e_{W_i}, e_{Y_i})$ induce constant-stage \texttt{FloerTransport} paths $t_1, t_2, t_3$ whose operator paths are constant at $m_1'.\mathrm{op}$, $m_2'.\mathrm{op}$, and $d_1.\mathrm{glued}.\mathrm{op}$. Representative uniqueness (\texttt{src.rel\_injective}, \texttt{tgt.rel\_injective}) shows that $e_{W_3}$ intertwines \texttt{preglue} and preserves the $L^2$ inner product, while $e_{Y_3}$ intertwines $S_0.L_3$ with $S_1.L_3$. By uniqueness of the orthogonal projection onto the glued stabilized kernel (\texttt{proj\_ortho} and positive definiteness of \texttt{innerF} and \texttt{d.inner}), the induced kernel equivalences intertwine $\kappa_0$ with $\kappa_1$.
+  \item \textbf{Constant \texttt{FloerGluingKernelFamily}:} Extending the finite-dimensional kernel gluing isomorphism $\kappa_c : K_1 \times K_2 \xrightarrow{\sim} K_3$ to a bounded linear operator $G_0$ on the ambient Banach product via Hahn--Banach on a finite basis yields a constant-in-$t$ \texttt{FloerGluingKernelFamily} connecting $(d_0, S_0, \kappa_0)$ to $(d_1, S_1, \kappa_1)$ along $(t_1, t_2, t_3)$.
+\end{enumerate}
