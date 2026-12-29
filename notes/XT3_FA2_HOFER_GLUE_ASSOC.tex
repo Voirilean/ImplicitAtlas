@@ -1,0 +1,46 @@
+\section{Associativity of Floer Kernel Gluing Orientation Isomorphisms (\texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC})}
+
+\subsection{Target Statement and Literature Alignment}
+We establish the associativity of the Floer kernel gluing orientation isomorphism
+\texttt{FloerGluingAssocStep} (Pardon~\cite{Pardon}, \S C.13.5, pp.~197--199, eq.~(C.13.5); Floer--Hofer~\cite{FH93}, Theorem~10).
+Given three matching Floer stages $m_1 : p \leadsto q$, $m_2 : q \leadsto r$, $m_3 : r \leadsto s$, intermediate gluings $m_{12}, m_{23}$, and a total gluing $m$, the gluing isomorphism family $\Phi$ satisfies
+\[
+  \Phi(m_{12}, m_3, m)\bigl(\Phi(m_1, m_2, m_{12})(x_1 \otimes x_2) \otimes x_3\bigr)
+  = \Phi(m_1, m_{23}, m)\bigl(x_1 \otimes \Phi(m_2, m_3, m_{23})(x_2 \otimes x_3)\bigr)
+\]
+for all $x_i \in \mathfrak{o}(m_i)$.
+
+\subsection{Koszul Sign Cancellation}
+In the stabilized finite-dimensional model, a stabilization $C_i : \mathbb{R}^{n_i} \to Y_{m_i}$ of $D_{m_i}$ has stabilized kernel $K_i = \ker(D_{m_i} \oplus C_i)$ of dimension $d_i + n_i$, where $d_i = \operatorname{ind}(D_{m_i})$ (or, in general, $\dim K_i = \dim_{\mathbb{R}} \ker(D_{m_i} \oplus C_i)$).
+Comparing the iterated stabilization formula
+\[
+  \operatorname{stabilizationScalar}(m, C, \dots) = (-1)^{(\dim K_1) n_2} \cdot \dots
+\]
+on the left-associated $((m_1 \# m_2) \# m_3)$ and right-associated $(m_1 \# (m_2 \# m_3))$ sides yields the exact $\mathbb{N}$-identity
+\[
+  ((d_1 + d_2) + (n_1 + n_2)) n_3 + (d_1 + n_1) n_2
+  = (d_1 + n_1)(n_2 + n_3) + (d_2 + n_2) n_3,
+\]
+where $\dim K_{12} = d_1 + d_2 + n_1 + n_2$ and $n_{12} = n_1 + n_2$.
+Moreover, the reassociation of concatenated frames
+$(K_1 \times K_2) \times K_3 \cong K_1 \times (K_2 \times K_3)$ and
+$(\mathbb{R}^{n_1} \times \mathbb{R}^{n_2}) \times \mathbb{R}^{n_3} \cong \mathbb{R}^{n_1} \times (\mathbb{R}^{n_2} \times \mathbb{R}^{n_3})$
+is strictly order-preserving (positive determinant, zero permutation sign).
+
+\subsection{Smooth End-Constant Reduction and Flat Four-Pillar Split}
+Using naturality of $\Phi$ under Hofer local-system transport (\texttt{FloerGluingFamilyNatural}), existence and path-independence of the Hofer local system (\texttt{HoferLocal.proved}), and smooth end-constant deformation (\texttt{HoferLocal.Existence.Smooth.proved}, plus discrete constancy when $\operatorname{Subsingleton} T.E$), we deform $(m_1, m_2, m_3)$ to smooth stages that are identically constant equal to their asymptotic periodic orbits for $|s| \ge R_0$, together with compactly supported surjective stabilizations $C_i$ supported in $|s| \le R_0$ (\texttt{SmoothTripleData}).
+
+For neck parameters $L_1, L'_2 \ge M \ge R_0 + 4$, $L_2 \ge M + L_1$, $L'_1 \ge M + L'_2$, the tube interpolation in both two-step gluings vanishes identically, so the left-iterated glued stage $g_L.d_L.\mathrm{glued}$ and right-iterated glued stage $g_R.d_R.\mathrm{glued}$ are literally three-piece triple-glued stages at centers $(L_2 + L_1, L_2 - L_1, -L_2)$ and $(L'_1, -L'_1 + L'_2, -L'_1 - L'_2)$, respectively.
+
+The parent reduction in \texttt{Associativity/Basic.lean} proves \texttt{FloerGluingAssocStep} from four mutually independent flat child pillars defined in \texttt{ImplicitAtlas.Specs.Full.EL.FloerGluingAssocSplit}:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_TRANS} (\texttt{TripleFamilyTransportStep}):
+    continuity and path transport of stabilized orientation scalars along a continuous family of surjective stabilizations and continuous kernel frames, plus conjugation naturality of \texttt{stabilizationScalar} under linear equivalences of ambient spaces.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_GEOM} (\texttt{TripleGluingGeometryStep}):
+    construction of a continuous \texttt{TripleGluingFamily} interpolating the three centers $(c_1(\tau), c_2(\tau), c_3(\tau))$ with neck gaps $\ge \min(L_1, L_2 - L_1, L'_2, L'_1 - L'_2)$, together with the continuous Floer operator family, shifted stabilization family, raw triple pregluing $G(\tau)$, and $L^2$ inner-product family joining $g_L.d_L.\mathrm{glued}$ to $g_R.d_R.\mathrm{glued}$.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_TRIPLE} (\texttt{TripleGluingLinearStep}):
+    three-fold linear Fredholm gluing above a threshold $M_0$ depending only on \texttt{SmoothTripleData}: surjectivity of $D_\tau \oplus M_\tau$, continuous orthogonal projection $\Psi(\tau)$ from $K_1 \times K_2 \times K_3$ to $\ker(D_\tau \oplus M_\tau)$, bijectivity, and a uniform $\frac{1}{2}$-lower bound in $L^2$.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP} (\texttt{TripleEndpointCompareStep}):
+    two-fold $L^2$ projection error bounds and endpoint comparison showing positive determinant of $\Psi_0^{-1} \circ \mathrm{leftIteratedEquiv}$ and $\Psi_1^{-1} \circ \mathrm{rightIteratedEquiv}$ above a threshold $M_1$ depending only on \texttt{SmoothTripleData}.
+\end{enumerate}
+Combining these four pillars with \texttt{pullback\_assoc}, \texttt{assoc\_smooth\_pair}, and the exact sign identity completes \texttt{FloerGluingAssocStep}.
