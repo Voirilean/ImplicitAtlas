@@ -1815,7 +1815,9 @@ theorem mul_scale (a : c.F.X.Strata A) (b : c.F.X.Strata B)
   rw [e,map_zsmul,map_zsmul]
 
 set_option allowUnsafeReducibility true in
-attribute [local irreducible] prodVirtual
+attribute [local semireducible] virtualRel
+set_option allowUnsafeReducibility true in
+attribute [local irreducible] prodVirtual prodApp
 
 theorem value_prod (a : c.F.X.Strata A) (b : c.F.X.Strata B) (hb : b.codim = 0)
     (x : Pt c A a) (y : Pt c B b) (z : Pt c T (prodStratum c.F.X d a b))
@@ -1838,7 +1840,8 @@ theorem value_prod (a : c.F.X.Strata A) (b : c.F.X.Strata B) (hb : b.codim = 0)
   obtain ⟨zT,hT,hvT⟩ := Product.proved c d a b uA uB uT x y z hx hy he v v' V hV
     g g' zA zB hA.symm hB.symm hvA hvB
   unfold multiply
-  refine ⟨zT,hT,?_⟩
+  refine ⟨zT,?_,?_⟩
+  · exact hT
   rw [hb,prodSignValue,Nat.cast_zero,mul_zero,Int.negOnePow_zero,Units.val_one,one_smul] at hvT
   exact hvT
 
@@ -1871,7 +1874,8 @@ theorem coefficient (a : c.F.X.Strata A) (b : c.F.X.Strata B)
           (add_zero 0) (raw c A a x ⊗ₜ[c.R] raw c B b y)) := by
   have h := EZ.flagComp_prodMap (c.prods d).prod (c.coh A) (c.coh B) (c.coh T)
     (c.prods d).ez 0 0 0 (add_zero 0) pathZero (vertexFlag a) (vertexFlag b) x y
-  rw [sign_ez_zero, one_smul, embedZero] at h
+  simp only [sign_ez_zero, one_smul, embedZero, HomologicalComplex.id_f, ModuleCat.hom_id,
+    LinearMap.id_apply] at h
   exact h
 
 private theorem cancel_shift {R : Type} [CommRing R] {B C : ComplexOf R} (e : B = C)
@@ -1899,7 +1903,7 @@ private theorem tensor_zero {R : Type} [CommRing R] {k l : ℤ}
         (castX C (show 0-k = 0 by omega) x ⊗ₜ[R] castX D (show 0-l = 0 by omega) y) := by
   subst k l
   rw [shiftTensorAux_in]
-  have h : shiftSign R (0 * (0 - 0)) = 1 := by simp [shiftSign]
+  have h : shiftSign R (0 * (0 - 0)) = 1 := by simp [shiftSign,parityOf]
   rw [h, one_smul]
   rfl
 
@@ -1910,7 +1914,7 @@ theorem prod_app (a : c.F.X.Strata A) (b : c.F.X.Strata B)
     ((relV c.data T (le_refl (prodStratum c.F.X d a b))).XIsoOfEq
       (show 0 - -1 - ((prodStratum c.F.X d a b).codim : ℤ) = 0 by omega)).hom.hom
       (((eqToHom (bdTerm_of_not c.data T (le_refl (prodStratum c.F.X d a b))
-        (not_isTopPair_prod (D := c.F.toFlowCategoryDiagram) d a a b b))).f (0 - -1)).hom
+        (not_isTopPair_prod (D := c.F.toFlowCategoryDiagram) (d := d) a a b b))).f (0 - -1)).hom
         (((prodApp (c.prods d).input (le_refl a) (le_refl b)).f 0).hom
           (tensorIn (relTerm c.data A (le_refl a)) (relTerm c.data B (le_refl b)) 0 0 0
             (add_zero 0) (x ⊗ₜ[c.R] y)))) =
@@ -1944,7 +1948,7 @@ theorem on_product (a : c.F.X.Strata A) (b : c.F.X.Strata B)
       readout c T z (multiply c d a b (relRead c A (vertexFlag a) ha x)
         (relRead c B (vertexFlag b) hb y)) := by
   unfold onFlag
-  rw [LinearMap.comp_apply, coefficient, evalAt_apply]
+  rw [LinearMap.comp_apply, coefficient c d a b x y, evalAt_apply]
   unfold relRead
   simp only [LinearMap.comp_apply]
   erw [(c.coh T).extend_self, (c.coh A).extend_self, (c.coh B).extend_self]
@@ -2062,6 +2066,7 @@ set_option synthInstance.maxHeartbeats 600000
 theorem point_p0_proved : ProdPointZeroStatement := by
   intro c T A B d hT hA hB μ₀ x₀ h₀ μA xA h₁ μB xB h₂ νA hνA νB hνB κ₀ _ w hw f hf hs
   intro s p σ hσ hp
+  change p = 0 at hp
   subst p
   intro hc x hx
   apply point_to_exact c T hT σ hc x
