@@ -1,0 +1,44 @@
+% XT3_FLOER_AUG_SIGNED_BDRY
+\section*{Extending the signed system over one supported triple}
+Pardon, arXiv:1309.2370v6, Definition 7.5.1 and (7.5.1), Lemma 7.4.9,
+and the choice of $\lambda$ in the proof of Proposition 7.5.5,
+pp.~65--66, (7.5.5)--(7.5.9).
+The declaration \texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.augBoundaryExtendSigned}
+performs one extension.  It takes the pinned augmented data and
+the signed induction hypothesis on the strict predecessors of $t$.
+The complete resolution and the Kan lifting problem remain separate.
+
+\paragraph{Lifting the signed sum.}
+Put $n=-\mathrm{vdim}(t)$ and $f=\texttt{bdArrow.app}\ t$.
+Write $b=\mathrm{bdry}(\lambda)_t$, with coefficient
+$(-1)^{k+\mathrm{gr}(p)}$ for products and its negative for faces.
+The support inclusion embeds the relative strata into the finite strata of
+the diagram.  For both factors of every supported product and for every
+supported face, a single generating relation supplies the predecessor
+needed by \texttt{SystemLift.d\_bdry}.  This gives $db=0$.
+In \texttt{SignedLift.liftBoundary}, the finite sum in
+\texttt{AugBoundaryClass.bdry\_eq} is lifted term by term using
+\texttt{hat\_term}.  In degree one of the unshifted augmented boundary
+complex, sum the pieces with these same coefficients and transport back
+to obtain $\mu$ of degree $n+1$.  The pinned square gives $f\mu=b$.
+Since \texttt{AugBoundaryClass.augArrow\_injective} transports to
+injectivity in degree $n+2$, $f(d\mu)=db=0$ gives $d\mu=0$.
+This also gives the zero lift when the indexing set is empty.
+
+\paragraph{Prescribing the first component.}
+Surjectivity of the pinned evaluation and of the homology projection gives
+a cone cycle $z=(-\mu_0,x_0)$ representing
+$(-1)^{\mathrm{vdim}(t)}\omega_t$ in the project's convention.
+The geometric comparison \texttt{augBoundaryClass} gives a degree $n$
+cochain $w$ with $\mu=\mu_0+dw$.
+In \texttt{SignedLift.correct} the cone differential on $(w,0)$
+is $(-dw,fw)$. Consequently
+\[
+ z'=z+d_{\mathrm{cone}}(w,0)=(-\mu,x_0+fw)
+ \quad\text{and}\quad [z']=[z].
+\]
+Applying \texttt{AugBoundaryClass.cone\_cycle} to this representative
+shows that $x=x_0+fw$ satisfies $dx=f\mu=b$. No cancellation of a factor
+of two or assumption on the characteristic is used. In odd virtual
+dimension the signed value is the negative of the orientation section,
+also for negative odd dimensions.
