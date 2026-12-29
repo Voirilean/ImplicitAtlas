@@ -623,6 +623,7 @@ private lemma solve₃ :
   · intro y z
     simp only [map_sub]
     linarith [norm_sub_le (S y) (S z), norm_sub_le (T y) (T z), norm_sub_le (U y) (U z)]
+
 private lemma floerMetric_nonneg' (F : FloerCylinderInput) (s : ℝ) (x : F.target.M) (v : F.target.E) :
     0 ≤ F.floerMetric s x v v := by
   by_cases hv : v = 0
@@ -665,12 +666,12 @@ private lemma cut_l2 :
     ∀ {T : FloerTarget} {p₁ q₁ p₂ q₂ : FloerEnd T} {k : ℕ} {δ : ℝ}
       (m_src : FloerModelledDatum T p₁ q₁ k δ) (m_dst : FloerModelledDatum T p₂ q₂ k δ)
       (φ : ℝ → ℝ) (c : ℝ)
-      (hφ_le : ∀ s : ℝ, |φ s| ≤ 1)
-      (hJ : ∀ s : ℝ, φ s ≠ 0 → m_dst.stage.path.J s = m_src.stage.path.J (s + c))
-      (hmap : ∀ (t : FloerTime) (s : ℝ), φ s ≠ 0 →
+      (_hφ_le : ∀ s : ℝ, |φ s| ≤ 1)
+      (_hJ : ∀ s : ℝ, φ s ≠ 0 → m_dst.stage.path.J s = m_src.stage.path.J (s + c))
+      (_hmap : ∀ (t : FloerTime) (s : ℝ), φ s ≠ 0 →
         m_dst.stage.map.u (t, s) = m_src.stage.map.u (t, s + c))
       {w_src : m_src.W} {w_dst : m_dst.W}
-      (hrel : ∀ ξ, m_src.src.rel w_src ξ →
+      (_hrel : ∀ ξ, m_src.src.rel w_src ξ →
         m_dst.src.rel w_dst (fun y => φ (y 1) • ξ (y + !₂[0, c]))),
       floerL2NormSq m_dst w_dst ≤ floerL2NormSq m_src w_src
     := by
@@ -688,7 +689,10 @@ private lemma cut_l2 :
   refine integral_mono (floerMetric_integrableOn b z z _ _ (hr _ hξ) (hr _ hξ)) hfi ?_
   intro y
   have hnn : 0 ≤ f (y + v) := floerMetric_nonneg' _ _ _ _
-  rw [floerMetric_smul_left', floerMetric_smul_right']
+  change b.stage.includeData.1.raw.floerMetric (y 1) (floerPoint b.stage.map y)
+    (φ (y 1) • ξ (y + v)) (φ (y 1) • ξ (y + v)) ≤ f (y + v)
+  rw [floerMetric_smul_left' b.stage.includeData.1.raw _ _ (φ (y 1)) (ξ (y + v)),
+    floerMetric_smul_right' b.stage.includeData.1.raw _ _ (φ (y 1)) (ξ (y + v)) (ξ (y + v))]
   by_cases h : φ (y 1) = 0
   · rw [h, zero_mul]; exact hnn
   have h1 : (y + v) 1 = y 1 + c := by simp [v]
@@ -823,7 +827,7 @@ private lemma kernel_lower :
   let pw : stabilizedKernel m.op C.L →ₗ[ℝ] (⊤ : Submodule ℝ m.W) :=
     ((LinearMap.snd ℝ (Aux C.n) m.W).comp (LinearMap.ker (stabilizedValue m.op C.L)).subtype).codRestrict
       ⊤ (fun _ => Submodule.mem_top)
-  let B := (stdAuxInnerProduct C.n).inner.compl₁₂ pr pr + (l2Inner m).compl₁₂ pw pw
+  let B := (FloerGluingAssoc.stdAuxInnerProduct C.n).inner.compl₁₂ pr pr + (l2Inner m).compl₁₂ pw pw
   have hd : ∀ x : stabilizedKernel m.op C.L, B x x = stabilizedL2NormSq m C.n x.1 := by
     intro x
     change (∑ i : Fin C.n, x.1.1 i * x.1.1 i) + floerL2NormSq m x.1.2 = _
@@ -852,7 +856,7 @@ private def weightedDs (e : FloerEnd T) (J : AlmostComplexStructure T.I T.M)
   map_add' v w := by
     ext t
     simp only [endpointProjDs, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sub_apply,
-      ContinuousLinearMap.smulRight_apply, map_add]
+      ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.add_apply, map_add, smul_add]
     module
   map_smul' a v := by
     ext t
@@ -876,11 +880,11 @@ private lemma sum_rep {n : ℕ} (v : Fin n → stabilizedKernel m.op C.L) (u : F
     induction s using Finset.induction_on with
     | empty =>
       obtain ⟨η, hη⟩ := m.src.isRealization.exists_rep 0
-      obtain ⟨ω, hω⟩ := m.tgt.isRealization.exists_rep 0
+      obtain ⟨τ, hτ⟩ := m.tgt.isRealization.exists_rep 0
       refine ⟨0, ?_, ?_⟩
       · simpa only [Finset.sum_empty, zero_smul] using m.src.isRealization.rel_smul 0 0 η hη
       · simpa only [Finset.sum_empty, zero_smul, Pi.zero_apply, map_zero] using
-          m.tgt.isRealization.rel_smul 0 0 ω hω
+          m.tgt.isRealization.rel_smul 0 0 τ hτ
     | @insert j s hj ih =>
       obtain ⟨η, hη, ht⟩ := ih
       obtain ⟨ζ, hζ⟩ := m.src.isRealization.exists_rep (v j).1.2
@@ -900,13 +904,14 @@ private lemma sum_rep {n : ℕ} (v : Fin n → stabilizedKernel m.op C.L) (u : F
   exact (congrArg (A z) hz).trans hz'.symm
 
 end Kernel
+
 private lemma self_tail (H : EndpointLeftIterTubeProjBundle) :
     ∀ {T : FloerTarget} {p q : FloerEnd T} {k : ℕ} {δ : ℝ}
       (m : FloerModelledDatum T p q k δ) (C : FloerCompactStabilization m)
-      {R₀ : ℕ} (hSmooth : IsSmoothEndConstantAt m R₀)
-      (b_end : Bool) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ)
-      (hψ_supp : ∀ s : ℝ, s ∉ Set.Icc (0 : ℝ) 1 → ψ s = 0)
-      {ε : ℝ} (hε : 0 < ε),
+      {R₀ : ℕ} (_hSmooth : IsSmoothEndConstantAt m R₀)
+      (b_end : Bool) {ψ : ℝ → ℝ} (_hψ : ContDiff ℝ ∞ ψ)
+      (_hψ_supp : ∀ s : ℝ, s ∉ Set.Icc (0 : ℝ) 1 → ψ s = 0)
+      {ε : ℝ} (_hε : 0 < ε),
       let e : FloerEnd T := floerOrbitAt p q b_end
       let Je : AlmostComplexStructure T.I T.M := if b_end then m.stage.path.plus else m.stage.path.minus
       ∃ c₀ : ℝ, (R₀ : ℝ) + 4 ≤ c₀ ∧ ∀ c : ℝ, c₀ ≤ c →
