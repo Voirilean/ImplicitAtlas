@@ -2497,6 +2497,7 @@ import ImplicitAtlas.Specs.Full.EL.FloerGluingAssocEndpointSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingAssocSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingChoiceIndepSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingLinearSplit
+import ImplicitAtlas.Specs.Full.EL.FloerGluingNaturalityMapSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingNaturalitySplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingSurjDefectSplit
