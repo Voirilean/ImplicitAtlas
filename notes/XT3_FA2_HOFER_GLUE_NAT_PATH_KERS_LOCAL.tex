@@ -1,0 +1,61 @@
+\section{Local Fixed-Weight Path-Deformation Naturality for Floer Gluing Orientations (\texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_KERS\_LOCAL})}
+
+\subsection{Target Statement and Literature Alignment}
+This note documents the formalization of \texttt{FloerPathKersFixedWeightLocal} in
+\begin{center}
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.PathDeform.Family.Kers.Local.proved},
+\end{center}
+corresponding to the local-in-$t$ fixed-weight parametric linear gluing and determinant-line orientation naturality of Floer--Hofer \cite[Proposition~9 and Theorem~10]{FH93} and Pardon \cite[\S C.13.5, eqs.\ (C.13.5), (C.13.19)--(C.13.24)]{Pardon2016}.
+
+Let $T$ be a Floer target with asymptotic orbits $p,q,r$, Sobolev order $k \ge 6$, fixed exponential weight $\delta \in (0,1)$, and continuous matching stage curves
+\[
+\gamma_1 : [0,1] \to \mathrm{FloerStage}(T,p,q,k,\delta,R_1), \qquad
+\gamma_2 : [0,1] \to \mathrm{FloerStage}(T,q,r,k,\delta,R_2)
+\]
+with fixed smooth end-constant cylinder maps $(\gamma_1(t)).\mathrm{map} = u_1$, $(\gamma_2(t)).\mathrm{map} = u_2$ and matching intermediate asymptotics $(\gamma_1(t)).\mathrm{path.minus} = (\gamma_2(t)).\mathrm{path.plus}$. Given a tube $A_q$ around $q$ and a basepoint $t_0 \in [0,1]$, the theorem produces an open neighborhood $U \ni t_0$ in $[0,1]$ such that for every $t \in U$ and any modelled realizations $(m_{10}, m_{1t}, m_{20}, m_{2t})$ of $(\gamma_1(t_0), \gamma_1(t), \gamma_2(t_0), \gamma_2(t))$, there exist compactly supported stabilizations $(C_{10}, C_{20}, C_{1t}, C_{2t})$ satisfying \texttt{FloerGluingSignNatural} with respect to \texttt{stdAuxInnerProduct}.
+
+\subsection{Modular Architecture}
+The proof is decomposed into ten modules under \texttt{.../PathDeform/Family/Kers/Local/}:
+
+\begin{enumerate}
+\item \textbf{\texttt{TrivDomain.lean}} (\texttt{halfComplexDiff}, \texttt{mem\_domain\_of\_same\_map}, \texttt{srcTransport\_eq\_refl\_of\_same\_map}, \texttt{tgtTransport\_apply\_of\_same\_map}, \texttt{exists\_geomTriv\_on\_domain}).
+For any basepoint $x_0$ and norm choice $c_0$, constructs a \texttt{FloerGeometricTrivialization} on \texttt{floerTrivializationDomain} with reference choice $c_0$. For fixed cylinder maps $u = u_0$, the source fibre transport collapses to $\mathrm{id}$ and the target fibre transport simplifies to $\sigma_t(y) = \tfrac{1}{2}(I - J_t(y_1) \circ J_0(y_1))$, independent of the ambient real transport.
+
+\item \textbf{\texttt{MetricClose.lean}} (\texttt{floerMetric\_uniform\_close\_of\_stage\_cont}).
+Establishes uniform closeness of the compatible Riemannian metrics $g_\tau(s,x)(v,w) = \omega_x(v, J_\tau(s)_x w)$ in the \texttt{FloerStage.standard} topology using compactness of the cylinder core $[-R, R] \times M$ and stationarity on $|s| \ge R$.
+
+\item \textbf{\texttt{TrigComm.lean}} (\texttt{floerWeakEquation\_add'}, \texttt{floerWeakEquation\_unique\_ae'}, \texttt{exists\_trigComm\_family}).
+Constructs the norm-continuous trigonometric commutator family $K(\tau) = N_1 D(\tau) M_0 - N_0 D(\tau) M_1 : W \to Y$ using smooth $\sin(\mathrm{absSmooth}(s))$ and $\cos(\mathrm{absSmooth}(s))$ multipliers, representing $\mathrm{deriv}(\mathrm{absSmooth})(y_1) \cdot \sigma_t(\tau,y)^{-1} \circ \mathrm{commForm}(\gamma(\tau),\mathrm{id},\xi,y)$ and hence $\pm \sigma_t(\tau,y)^{-1} \circ \mathrm{commForm}$ on the tails $|y_1| > 2$.
+
+\item \textbf{\texttt{GluedFamily.lean}} (\texttt{gluedStage}, \texttt{continuous\_gluedStage}, \texttt{exists\_fixedMapTransport}, \texttt{exists\_continuous\_l2Inner\_fixedMap}).
+Constructs the glued stage curve $\alpha_3(\tau)$ at fixed neck length $L$ and fixed preglued cylinder map $u_L$, proves continuity in \texttt{FloerStage.standard}, constructs the single-chart \texttt{FloerTransport} with $\sigma_s \equiv \mathrm{id}$ and $\sigma_t = \mathrm{halfComplexDiff}$, and constructs the operator-norm continuous family of $L^2$ inner products $B(\tau) : W \to_L W \to_L \mathbb{R}$.
+
+\item \textbf{\texttt{TwoPieceOps.lean}} (\texttt{neumann\_inv\_on\_subspace}, \texttt{diagAxisMulY\_norm\_le}, \texttt{crossTailShiftY\_norm\_le}, \texttt{chi1\_2}, \texttt{chi2\_2}, \texttt{gam1\_2}, \texttt{gam2\_2}, \texttt{exists\_tailCut\_small\_uniform}).
+Provides the abstract Neumann-series inversion on a subspace, the two-piece cutoffs $\chi_{1,2}, \chi_{2,2}, \gamma_{1,2}, \gamma_{2,2}$, and uniform exponential tail-cutoff smallness on compact operator-norm curves via \texttt{TailEst}.
+
+\item \textbf{\texttt{TwoPieceCutGlue.lean}} (\texttt{C\_PZ}, \texttt{C\_comm\_base}, \texttt{TwoPieceGluedData}, \texttt{TwoPieceCutGlueOps}, \texttt{auxJoinEquiv}, \texttt{exists\_auxInner\_bound}, \texttt{exists\_twoPiece\_cutGlueOps}).
+Constructs the two-piece cut/glue operators $\mathrm{CutY}_1, \mathrm{CutY}_2, \mathrm{GlueY}_1, \mathrm{GlueY}_2, \mathrm{GlueW}_1, \mathrm{GlueW}_2$ ($\mathrm{GlueY} \circ \mathrm{CutY} = \mathrm{id}$), the $L$-uniform projection $P_Z = \mathrm{CutY} \circ \mathrm{GlueY}$ with $\|P_Z\| \le C_{P_Z}(k,\delta)$, the glued stabilization $L_3$, and the finite-dimensional auxiliary inner product bound.
+
+\item \textbf{\texttt{TwoPieceNeumann.lean}} (\texttt{twoPiece\_neumann\_package}).
+Builds on \texttt{TwoPieceCutGlue.lean} to construct the approximate right inverse $T_0$ satisfying
+\[
+\mathrm{CutY}\bigl((D_3(\tau) \oplus L_3) \circ T_0(u)\bigr) = P_Z(u) + E_Z(\tau)(u)
+\]
+with $L$-uniform norm bound
+\[
+\|E_Z(\tau)\| \le C_{P_Z}(k,\delta)\max_i\bigl(\|D_i(\tau)-D_i(0)\|\,\|Q_i\|\bigr) + C_{\mathrm{comm}}(k,\delta)\max_i(C_{K_i}\|Q_i\|)e^{-\delta L}.
+\]
+Whenever $\|E_Z(\tau)\| \le 1/2$, Neumann series inversion yields surjectivity and an $L$-uniform $L^2$ right-inverse estimate on $W_3$, together with the exact $\mathrm{CutY}$ pregluing-defect formula in terms of $(-\mathrm{deriv}(\mathrm{floerCut})(L \pm y_1)) \cdot K_i(\tau) w_i$.
+
+\item \textbf{\texttt{OrthoFamily.lean}} (\texttt{exists\_orthoProj\_and\_continuous}, \texttt{exists\_twoPiece\_l2\_lower}, \texttt{exists\_twoPiece\_defect\_small}).
+Establishes (a) continuity of the $L^2$-orthogonal projection $P_{\ker}(\tau)$ onto $\ker(D_3(\tau) \oplus L_3)$ via Gram-matrix inversion and constancy of $\mathrm{finrank}(\ker(D_3(\tau) \oplus L_3))$ on $[0,1]$; (b) a uniform $L^2$ lower bound $c_0 \|z\|^2$ on shifted boxes $|y_1 \mp L| \le M$ by compactness of $[0,1] \times S$ and Dini's theorem; and (c) uniform pregluing defect decay $\|\mathrm{CutY}(\mathrm{defect})\| \le \varepsilon \|z\|$ for $L \ge L_{\mathrm{app}}$ on a finite basis of $K_{10} \times K_{20}$.
+
+\item \textbf{\texttt{KernelFamilyBuild.lean}} (\texttt{glued\_map\_eq\_of\_isPregluing}, \texttt{glued\_path\_eq\_of\_isPregluing}, \texttt{preglue\_clm\_of\_l2}, \texttt{build\_twoPiece\_kernelFamily}).
+Promotes $d_0.\mathrm{preglue}$ to a bounded linear operator via the Banach Closed Graph Theorem (\texttt{ContinuousLinearEquiv.ofBijective}) and $L^2$ positivity, verifies that $\alpha_3(\tau)$ automatically lies in \texttt{floerTrivializationDomain} for every $L \ge 2R_0 + 12$ via \texttt{mem\_domain\_of\_same\_map}, proves injectivity (via Pythagoras) and bijectivity (via dimension constancy and $\kappa_0$) of $G(\tau) = P_{\ker}(\tau) \circ \mathrm{preglue}$, checks boundary matching at $\tau = 0, 1$ (using support-disjointness of $\sigma_{t,3}(1)$ for $L_3(1)$ and uniqueness of $L^2$-orthogonal projection for $G(0), G(1)$), and assembles \texttt{FloerGluingKernelFamily}.
+
+\item \textbf{\texttt{Basic.lean}} (\texttt{proved}).
+Fixes canonical basepoint adapted pieces $(P_{1,\mathrm{ref}}, P_{2,\mathrm{ref}})$ and trivializations $(g_1, g_2)$ at $t_0$, chooses the open convex ball $U = B(t_0, \rho)$ where $C_{P_Z}(k,\delta)\|D_i(s) - D_i(t_0)\|\|Q_i\| \le 1/4$ (implying \texttt{CanCorrect} and exact algebraic kernel-projection bijectivity on $[0,1]$), transfers the adapted pieces to any given realizations $(m_{10}, m_{20})$, pushes $(P_1.L, P_2.L)$ to compactly supported stabilizations $(C_{1t}, C_{2t})$ on $(m_{1t}, m_{2t})$, builds the kernel family via \texttt{build\_twoPiece\_kernelFamily}, and concludes \texttt{FloerGluingSignNatural} by \texttt{HoferGluing.Naturality.DetFamily.proved} and \texttt{HoferLocal.PathIndependence.proved}.
+\end{enumerate}
+
+\subsection{Proof Boundaries}
+All ten modules are completely formal with zero \texttt{sorry}, \texttt{admit}, custom axioms, or \texttt{native\_decide}. Smoothness orders use $\infty$ (\texttt{ContDiff}/\texttt{ContMDiff}). All dependencies lie strictly in Mathlib and already-integrated upstream modules of \texttt{implicit-atlas}.
