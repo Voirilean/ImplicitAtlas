@@ -1,0 +1,60 @@
+\section{由角点取值归约到增广面残量}
+\label{sec:xt3-floer-aug-bdry-face-reduce}
+
+\paragraph{命题与范围。}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，式 (7.2.5)
+给出面定向的负号。按定义 7.3.1、7.3.2 的增广复形和式 (7.3.7)
+的面映射，定义 7.5.1 中式 (7.5.1) 的面项带系数
+$-\epsilon$，其中 $\epsilon=\texttt{SystemLift.eps}\ T\ k$。
+在命名空间 \texttt{ImplicitAtlas.Full.FA.AugBoundaryFace} 中，
+\texttt{from\_corner} 证明
+\[
+  \texttt{CornerValueStatement}\ \Longrightarrow\
+  \texttt{FaceResidueStatement}.
+\]
+这里给定角点取值引理。对每个面 $d:X\to T$，令
+$s=d_*(\mathrm{top}_X)$。保留两个基本类、所有提升以及
+$\mu_0=\mathrm{incl}(\kappa_0)+Dw$，
+$\mu_X=\mathrm{incl}(\nu)$ 与
+$\mathrm{incl}(f)=\mathrm{faceMap}(x_X)$。
+结论是 $\kappa_0+\epsilon f$ 在 $s$ 的相对残量为零。
+本归约不构造角点取值引理，也不处理乘积项。
+
+\paragraph{余维一的检测。}
+对应式 (7.5.5)--(7.5.9) 的逐层比较，先用
+\texttt{faceClosed} 验证相对闭性。因 $D\kappa_0=0$，
+只需控制 $Df$。面链映射和 $\nu$ 的支撑说明
+$Df$ 的限制来自 $s$ 的前沿，并不要求 $Df$ 本身为零。
+面嵌入增加一重余维，故 \texttt{AugBoundaryStratum.residuePoint}
+适用于 $s$。对每条检测旗和每个开层点，取相对复形 $C$，
+用商 $Q(C)=C^0/\mathrm{im}(d^{-1})$ 读取分量。
+\texttt{point\_to\_exact} 将商中消失转为检测所需的原像。
+此处无需事先假定任意分量闭。若开层无点，逐点条件为空。
+
+\paragraph{两种读数。}
+\texttt{liftFaceFlag} 把检测旗提升为 $X$ 中长为 $p$、
+终止于顶层的饱和旗 $\sigma$。在其像后追加 $T$ 的顶层得到
+长为 $p+1$ 的旗 $\tau$。目标侧吸收修正 $w$，
+用 \texttt{beta\_readout} 计算 $\kappa_0$ 的读数。
+内部微分在商中消失，首项删除因支撑消失，饱和性排除中间插入。
+末项删除与边界公式中的负号合并给出 $(-1)^p$。
+源侧用 \texttt{normalized} 展开 $x_X$。由
+\texttt{readFace\_exact}，更换代表带来的恰当项在读数中消失，
+因为面像不含追加的目标顶层。对 $p>0$，
+\texttt{source\_value} 用角点假设读取源侧的带负号分量。
+$p=0$ 时由 \texttt{value\_at\_vertex} 在内点直接读取锥闭链，
+避免对长度零调用角点假设。目标侧始终使用长度 $p+1$。
+
+\paragraph{符号核对。}
+记 $a_X$ 与 $a_T$ 为两条旗的 \texttt{cornerSign}。
+\texttt{cornerSign\_face} 给出 $a_T=(-1)^{p+1}a_X$。
+面定向运输将源截面送到目标截面的 $-\epsilon$ 倍，
+于是
+\[
+ (-1)^p a_T=-a_X=(-\epsilon)((-a_X)(-\epsilon)).
+\]
+由 $\epsilon^2=1$，\texttt{point\_compare} 用
+\texttt{faceValue} 及 \texttt{atValue\_unique} 在商中消去两项，
+不必除以二。\texttt{on\_lifted} 将比较应用于上述提升，
+最后由 \texttt{from\_corner} 得到所述相对残量结论。
