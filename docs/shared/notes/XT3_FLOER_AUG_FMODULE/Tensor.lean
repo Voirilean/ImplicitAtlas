@@ -1,4 +1,4 @@
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Act.Helpers
+import ImplicitAtlas.Specs.Full.FA.ResolutionPinning
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.SStar.ProdComp
 import ImplicitAtlas.Impl.Full.FA.CofibrantExists.Props.Algebra
 import ImplicitAtlas.Impl.Full.FA.SystemLift.Tensor
@@ -51,9 +51,10 @@ variable {K L} {K' L' : SuperComplex R}
 
 theorem compareTensor_natural (f : K ⟶ K') (g : L ⟶ L') :
     (f ⊗ g) ≫ compareTensor K' L' = compareTensor K L ≫ HA.tensorMap f g := by
-  refine Act.monoidal_tensor_hom_ext _ _ fun n i j h x y => ?_
+  refine HomologicalComplex.hom_ext _ _ fun n => tensor_ext_at fun i j h x y => ?_
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
-    TwistedRelations.tensorElem_map, compareTensor, compareAt_apply, Act.tensorMap_apply_tensorIn]
+    TwistedRelations.tensorElem_map, compareTensor, compareAt_apply]
+  exact (HA.tensorMapAux_in f g n i j h x y).symm
 
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
 end

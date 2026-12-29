@@ -42,12 +42,24 @@ def op : Products (obs oc) (obs oc) := fun {T X Y} d =>
   compareTensor (obs oc X) (obs oc Y) ≫
     obsProd (prods d).obs (oc X) (oc Y) (oc T) (prods d).ezObs
 
+theorem unshift_natural {C E : HA.ComplexOf R} (f : C ⟶ E)
+    (a b c : ℤ) (h : c = a + b) :
+    unshiftCast a b c h C ≫ shiftMap f c =
+      shiftMap (shiftMap f b) a ≫ unshiftCast a b c h E := by
+  refine HomologicalComplex.hom_ext _ _ fun n => ?_
+  change (C.XIsoOfEq (show n-a-b = n-c by omega)).hom ≫ f.f (n-c) =
+    f.f (n-a-b) ≫ (E.XIsoOfEq _).hom
+  have e : n-a-b = n-c := by omega
+  generalize n-c = m at e ⊢
+  subst m
+  simp
+
 theorem vf_arrow {T X : FlowTriple P} (d : FaceDatum T X) :
     vf coh oc pc faces d ≫ arrow coh T =
       shiftedFace (-X.vdim) (-T.vdim) (by rw [vdim_face d]; ring)
         (facePush (faces d).face (coh X) (coh T)) := by
   unfold vf arrow shiftedFace facePush
-  rw [Category.assoc, Act.unshiftCast_shiftMap, shiftMap_comp, Category.assoc]
+  rw [Category.assoc, unshift_natural, shiftMap_comp, Category.assoc]
 
 theorem vp_arrow {T X Y : FlowTriple P} (d : ProdDatum T X Y) :
     vp coh oc pc prods d ≫ arrow coh T =
@@ -55,7 +67,7 @@ theorem vp_arrow {T X Y : FlowTriple P} (d : ProdDatum T X Y) :
         shiftedProd (-X.vdim) (-Y.vdim) (-T.vdim) (by rw [vdim_prod d]; ring)
           (prodPush (prods d).prod (coh X) (coh Y) (coh T) (prods d).ez) := by
   unfold vp arrow shiftedProd prodPush
-  rw [Category.assoc, Category.assoc, Category.assoc, Act.unshiftCast_shiftMap,
+  rw [Category.assoc, Category.assoc, Category.assoc, unshift_natural,
     shiftMap_comp, Category.assoc]
 
 theorem push_face {T X : FlowTriple P} (d : FaceDatum T X) :
