@@ -1,4 +1,5 @@
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Comm
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.PartialCross
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
 noncomputable section
