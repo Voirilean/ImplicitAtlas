@@ -4673,7 +4673,8 @@ theorem orient_not (b : Bool) (t : ℝ) : orient (!b) t = -orient b t := by
 
 theorem orient_sub (b : Bool) (t L : ℝ) :
     orient b (t - orient b L) = orient b t - L := by
-  cases b <;> simp [orient] <;> ring
+  cases b <;> simp [orient]
+  ring
 
 theorem orient_neck (b : Bool) (t c : ℝ)
     (ht : -c-1 ≤ orient b t ∧ orient b t ≤ -c) (hc : 2 ≤ c) : |t| < c+2 := by
@@ -4727,7 +4728,8 @@ theorem wide_incoming (b : Bool) (c L : ℝ) (hc : 2 ≤ c)
       bump b L c (y 1) • wide b L σ η y := by
   have ho : orient b ((y - axial (!b) L) 1) = orient b (y 1) + L := by
     change orient b (y 1 - orient (!b) L) = _
-    cases b <;> simp [orient] <;> ring
+    cases b <;> simp [orient]
+    ring
   have hv : y - axial (!b) L - axial b (2 * L) = y - axial b L := by
     ext i; fin_cases i
     · change y 0 - 0 - 0 = y 0 - 0; ring
@@ -4928,7 +4930,8 @@ theorem cut_output (s : unitInterval) (G : FloerModelledDatum T p' q' k d)
     rw [sub_eq_add_neg]
     exact hk
   change ζ y = collar b c (y 1) • wide b L (V.σ s) α y + m y at hy
-  rw [hy,hm,wide_incoming b c L hc _ _ hov,sub_eq_add_neg,hkw]
+  rw [hy,hm,wide_incoming b c L hc _ _ hov,hkw]
+  simp only [sub_eq_add_neg]
 
 end ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.PathDeform.Family.L3
 end
