@@ -1,4 +1,4 @@
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Degrees
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.VertexChains
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
 noncomputable section
@@ -8,7 +8,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 2200000
+set_option maxHeartbeats 1200000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 variable {R}
@@ -36,14 +36,8 @@ theorem vertex_square (m k : ℤ) (p q : ℕ)
           (prodStratum_mono D.X d r r') _ _ (joint_mono data d pin h h' e₁ e₂) n n' et
           (vertex data d pin h h' e₁ e₂ _ _ n en x y)) := by
   let s := prodStratum_mono D.X d i i'
-  let m₀ := prodStratum_mono D.X d l l'
-  let t := prodStratum_mono D.X d r r'
-  let u₀ := prodStratum_mono D.X d h h'
   have hI := joint_comm data d pin h h' i l r i' l' r' I K
   have hJ := joint_comm data d pin h h' i l r i' l' r' J L
-  have e₃ := down_mono data X (l.trans i) r e₁
-  have e₄ := down_mono data Y (l'.trans i') r' e₂
-  have e₅ := joint_mono data d pin h h' e₁ e₂
   by_cases hx : (A.atlas X b).baseStrata.dim ⟨a,h⟩ + (rank (A.atlas X b).atlas.lab:ℤ) < m-a.codim+p
   · rw [pcv_zero R (closedA data X h) I J _ hx x,step_zero]
     simp only [vertex,pp_zero_left,enlMap_zero,step_zero,smul_zero]
@@ -60,78 +54,6 @@ theorem vertex_square (m k : ℤ) (p q : ℕ)
       (rank (A.atlas Y b').atlas.lab:ℤ)-P₂=k-a'.codim+q :=
     ⟨((A.atlas Y b').baseStrata.dim ⟨a',h'⟩ + (rank (A.atlas Y b').atlas.lab:ℤ)-(k-a'.codim+q)).toNat,
       by omega⟩
-  have U := vertex_formula data d pin h h' e₁ e₂ (m-a.codim+p) (k-a'.codim+q) n en
-  let u := U.choose
-  have hu := U.choose_spec.1
-  have fu := U.choose_spec.2.1
-  have H := U.choose_spec.2.2
-  have V := vertex_formula data d pin i i' e₃ e₄ (m-c.codim+p) (k-c'.codim+q) n' en'
-  let g := V.choose
-  have hg := V.choose_spec.1
-  have fg := V.choose_spec.2.1
-  have G := V.choose_spec.2.2
-  let E := added (A.atlas X e).atlas.lab (restrIdx A.index r)
-  let F := added (A.atlas Y e').atlas.lab (restrIdx A.index r')
-  let H₀ := added (A.atlas T (prodStratum D.X d b b')).atlas.lab (prodIdx A.index d b b')
-  let G₀ := added (A.atlas T (prodStratum D.X d e e')).atlas.lab (prodIdx A.index d e e')
-  let W₀ := added (A.atlas T (prodStratum D.X d e e')).atlas.lab (restrIdx A.index t)
-  have da : rank (A.atlas X b).atlas.lab + E = rank (A.atlas X e).atlas.lab :=
-    (stepPair data X i l r I J e₁).dim
-  have db : rank (A.atlas Y b').atlas.lab + F = rank (A.atlas Y e').atlas.lab :=
-    (stepPair data Y i' l' r' K L e₂).dim
-  have dc : rank (A.atlas X e).atlas.lab + rank (A.atlas Y e').atlas.lab =
-      rank (pin.atlas i i').lab := g.dim
-  have dd : rank (pin.atlas i i').lab + G₀ =
-      rank (A.atlas T (prodStratum D.X d e e')).atlas.lab := (assembled data d pin i i' e₃ e₄).dim
-  have du : rank (A.atlas X b).atlas.lab + rank (A.atlas Y b').atlas.lab =
-      rank (pin.atlas h h').lab := u.dim
-  have dv : rank (pin.atlas h h').lab + H₀ =
-      rank (A.atlas T (prodStratum D.X d b b')).atlas.lab := (assembled data d pin h h' e₁ e₂).dim
-  have dw : rank (A.atlas T (prodStratum D.X d b b')).atlas.lab + W₀ =
-      rank (A.atlas T (prodStratum D.X d e e')).atlas.lab :=
-    (stepPair data T s m₀ t _ _ e₅).dim
-  let z := P₁+P₂+H₀+W₀
-  have ez : (P₁+E)+(P₂+F)+G₀=z := by unfold z; omega
-  have hp' : (A.atlas X e).baseStrata.dim ⟨c,i⟩ +
-      (rank (A.atlas X e).atlas.lab:ℤ)-(P₁+E:ℕ)=m-c.codim+p := by
-    rw [dim_at] at hp ⊢
-    omega
-  have hq' : (A.atlas Y e').baseStrata.dim ⟨c',i'⟩ +
-      (rank (A.atlas Y e').atlas.lab:ℤ)-(P₂+F:ℕ)=k-c'.codim+q := by
-    rw [dim_at] at hq ⊢
-    omega
-  have hz : (A.atlas T (prodStratum D.X d b b')).baseStrata.dim
-      ⟨prodStratum D.X d a a',u₀⟩ + (rank (A.atlas T (prodStratum D.X d b b')).atlas.lab:ℤ)-
-      (P₁+P₂+H₀:ℕ)=n := by
-    rw [dim_product d h h']
-    omega
-  have hz' : (A.atlas T (prodStratum D.X d e e')).baseStrata.dim
-      ⟨prodStratum D.X d c c',s⟩ + (rank (A.atlas T (prodStratum D.X d e e')).atlas.lab:ℤ)-z=n' := by
-    rw [dim_product d i i']
-    omega
-  apply heq_of_pcv R (closedA data T s) _ _ hI hJ n' z hz'
-  rw [map_smul,map_smul,
-    G (P₁+E) (P₂+F) z hp' hq' hz' ez,
-    step_pcv data X i l r I J e₁ (m-a.codim+p) (m-c.codim+p) (by omega) P₁ (P₁+E) hp hp' rfl,
-    step_pcv data Y i' l' r' K L e₂ (k-a'.codim+q) (k-c'.codim+q) (by omega) P₂ (P₂+F) hq hq' rfl,
-    step_pcv data T s m₀ t _ _ e₅ n n' et (P₁+P₂+H₀) z hz hz' rfl,
-    H P₁ P₂ _ hp hq hz rfl,map_smul,LinearMap.smul_apply,smul_smul,smul_smul]
-  have hb := congrArg₂ (baseOf (closedA data T s)) hI hJ
-  exact compareTyped R (p := P₁) (q := P₂) (n := z)
-    _ _ _ _ (leftSeeds data d e e') (rightSeeds data d e e') (restrSeeds data T t)
-    (data.ident.prod_isRestrictionOfProd d e e').1 (idx_square (A := A) d r r') hb
-    (stepPair data X i l r I J e₁) (stepPair data Y i' l' r' K L e₂) g
-    (assembled data d pin i i' e₃ e₄) u (assembled data d pin h h' e₁ e₂)
-    (stepPair data T s m₀ t _ _ e₅)
-    (step_extends data X i l r I J e₁) (step_extends data Y i' l' r' K L e₂) hg
-    (grow_extends (pin.ident i i') (pin.ident_idx i i') (pin.ident_obs i i') _ _
-      (productIndex_mono e₃ e₄)) hu
-    (grow_extends (pin.ident h h') (pin.ident_idx h h') (pin.ident_obs h h') _ _
-      (productIndex_mono e₁ e₂))
-    (step_extends data T s m₀ t _ _ e₅)
-    (square_geom data d pin h i l r h' i' l' r' e₁ e₂ u hu fu g hg fg) ez rfl _ _
-    (sign_flow (A := A) R h i r h' i' m k q P₂ da hq)
-    (pcv R (closedA data X h) I J _ P₁ hp x)
-    (pcv R (closedA data Y h') K L _ P₂ hq y)
+  exact vertex_square_chains data d pin h i l r h' i' l' r' e₁ e₂ m k p q n n' en en' et P₁ P₂ hp hq x y
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
