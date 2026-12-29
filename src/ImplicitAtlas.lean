@@ -2509,6 +2509,7 @@ import ImplicitAtlas.Specs.Full.EL.FloerCovariantDerivative
 import ImplicitAtlas.Specs.Full.EL.FloerDerivative
 import ImplicitAtlas.Specs.Full.EL.FloerDerivativeTransport
 import ImplicitAtlas.Specs.Full.EL.FloerEnds
+import ImplicitAtlas.Specs.Full.EL.FloerGluingAssocEndpointLeftIterSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingAssocEndpointLeftSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingAssocEndpointSplit
 import ImplicitAtlas.Specs.Full.EL.FloerGluingAssocSplit
