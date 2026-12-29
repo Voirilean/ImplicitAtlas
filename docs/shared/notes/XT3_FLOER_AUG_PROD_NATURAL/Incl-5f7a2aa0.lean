@@ -9,7 +9,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 4000000
+set_option maxHeartbeats 750000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 
@@ -34,19 +34,21 @@ theorem push_pcv (k : ℤ) (hk : SA.baseStrata.dim t = SA.baseStrata.dim s + k)
         (pcv R (closedAtlas SA hv s) I J m p h x) := by
   subst m m'
   unfold pushComp
-  rw [regradeShift_eq _ _ _ _ _ _ p rfl]
   let D := twistedChains (closedAtlas SA hv t) R I J (fullSupport _)
   let C := twistedChains (closedAtlas SA hv s) R I J (fullSupport _)
   let a := HA.regradeIso R (SA.baseStrata.dim s + (rank SA.atlas.lab : ℤ)) C p
   let b := HA.regradeIso R (SA.baseStrata.dim t + (rank SA.atlas.lab : ℤ)) D p
   let u := fixStratum SA hv I J R (fullSupport X) hst
+  erw [regradeShift_eq (C := C) (D := D) (fun i => (u.f i).hom)
+    (SA.baseStrata.dim s + (rank SA.atlas.lab : ℤ))
+    (SA.baseStrata.dim t + (rank SA.atlas.lab : ℤ)) _ _ _ p rfl]
   change fixedVal R SA.atlas.lab Finset.univ _
     (deformChainAct (closedAtlas SA hv t) R I J (fullSupport _)) p
     (b.hom (b.inv ((u.f p).hom (a.hom x)))) = _
-  rw [Iso.inv_hom_id_apply]
+  have cb (z : D.X p) : b.hom (b.inv z) = z := Iso.inv_hom_id_apply b z
+  rw [cb]
   unfold u fixStratum
-  rw [fixedMap_val]
-  rfl
+  erw [fixedMap_val]
 
 theorem push_self (I J : Finset ι) (m : ℤ) (k : ℤ) (hk : SA.baseStrata.dim s =
     SA.baseStrata.dim s+k) (e : m=m+k) (x : (partialCx R (closedAtlas SA hv s) I J).X m) :
