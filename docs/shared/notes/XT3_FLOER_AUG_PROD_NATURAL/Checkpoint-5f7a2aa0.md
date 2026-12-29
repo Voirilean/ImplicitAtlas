@@ -81,3 +81,9 @@ attempt1-6069e7d5.log. Both attempts reached 7142/7146, including the
 revised VertexSquare, ExteriorFlag and TotalExt; these are build records
 only. Component, ProductFlags, FlagsSquare and Main had not yet been verified
 when this entry was written. Proof-5f7a2aa0.tex is the draft for the card notes.
+
+Attempt 2 of 6069e7d5 finished RESOURCE_FAILED (1200058 ms, exit 124, Job
+runtime limit exceeded). Its combined log is 557887 bytes. There was no
+diagnostic giving a Lean line number. Next revision replaces Component and
+ProductFlags, separating out GrowPlace, Landing, GrowRoute, Expand, ShiftEval,
+Factor and Unshifted. These revised modules still require verification.
