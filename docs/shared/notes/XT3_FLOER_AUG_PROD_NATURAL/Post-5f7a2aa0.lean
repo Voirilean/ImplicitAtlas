@@ -27,6 +27,7 @@ def Move.map (b : Move U V) (L : GA.Labels.{0,0} ι) (n : ℕ) :
     Chains R (based L U) n →ₗ[R] Chains R (based L V) n :=
   TensorProduct.map ((pairMap R _ _ b.f b.hf).f n).hom' LinearMap.id
 
+omit [DecidableEq ι] in
 theorem push_cross (a : Pairing A B (based L U)) (b : Move U V)
     {p q n : ℕ} (h : p+q=n) (x : (singularPair R A.Z).X p) (y : (singularPair R B.Z).X q) :
     ((pairMap R _ _ b.f b.hf).f n).hom' (cross R a.f a.hf p q n h x y) =
@@ -37,6 +38,7 @@ theorem push_cross (a : Pairing A B (based L U)) (b : Move U V)
     (pairMap_comp R _ _ _ a.f b.f a.hf b.hf)
   exact k
 
+omit [DecidableEq ι] in
 theorem post_mul (a : Pairing A B (based L U)) (b : Move U V)
     {p q n : ℕ} (h : p+q=n) (x : Chains R A p) (y : Chains R B q) :
     b.map R L n (a.mul R h x y) = (post a b).mul R h x y := by
