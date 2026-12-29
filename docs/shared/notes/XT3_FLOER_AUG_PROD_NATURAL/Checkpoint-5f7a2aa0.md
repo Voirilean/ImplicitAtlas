@@ -35,3 +35,17 @@ flags to a single application in ExteriorFlag.
 ## Cost of concrete specialization
 
 748a7a9a-ec29-42d9-8ebe-4b1917fb472d (291718 bytes) exposed missing explicit A in dim_product. This is repaired. acf6dee0-51e2-43e8-8c7d-4a43d39a40e6 (276483 bytes) exhausted 4000000 heartbeats in whnf on the combined vertex_square proof. 7b18017b-c99d-4d6d-8f13-89d9fe8e4c96 has built RelEval and has not yet verified the remainder of the external product branch. Revisions 2214–2219 contain pending unverified modular replacements, named Next-<file>-5f7a2aa0.lean. Their intended module names are as follows. RelayNew → Relay, chains3 → VertexChains, vs3 → VertexSquare, flagEval → FlagEval, fullarrow → FullArrow, ext7 → ExteriorFlag. Keep the other modules and the exact target unchanged. The purpose is to transport the five evaluated expressions with an abstract linear lemma and separate ordinary degree arithmetic, and to isolate support change from the lattice-path equality.
+
+## Verified signed vertex square
+
+Remote LEAN job 97ceceb1-f4fb-4159-8296-c2527cb6a7d9 on VertexSquare.lean
+(SHA-256 c50a7a2d66825a18b93dcb35e7216a44f8ecdb8c78fd46fcc90667d8ff80667e)
+passed, 279003-byte original log, status=0/SUCCESS, no warnings in
+Prod/Natural. This covers the simultaneous four endpoint changes on every
+partial product vertex, the signed comparison with all three added
+cycles and zero inputs above the regrading range. Relay and VertexChains
+are included. Their shared copies are revisions 2231–2233, replacing
+the previous tentative drafts Next-*. The 7b18017b job ended in
+RESOURCE_FAILED after 1200s. Revisions 2234–2236 separate the specialization
+of the relative exterior product into a predicate and its explicit arrows.
+The total complex and finish still need verification.
