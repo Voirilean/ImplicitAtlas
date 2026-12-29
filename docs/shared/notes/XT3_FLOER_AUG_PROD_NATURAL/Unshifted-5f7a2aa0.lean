@@ -1,5 +1,5 @@
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Component
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Scaled
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.PathSum
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
 noncomputable section
@@ -29,11 +29,8 @@ theorem unshifted_flags (i j n k : ℤ) (hij : i+j=n) (hk : n-((a.codim:ℤ)+a'.
         (((prodVirtual pin h h').f (n-((a.codim:ℤ)+a'.codim))).hom
           (HA.tensorIn (relV data X h) (relV data Y h') (n-((a.codim:ℤ)+a'.codim)) (i-a.codim) (j-a'.codim) (by omega)
             (insertFlag data X h σ (i-a.codim) x ⊗ₜ[R] insertFlag data Y h' τ (j-a'.codim) y))) =
-    ∑ π : HA.LatticePath p q,
-      (-1:R)^π.invCount • landing data d pin h h' σ τ π k
-        (coeff R X.vdim a.codim a'.codim i j q •
-          vertex data d pin h h' (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))
-            (i-a.codim+p) (j-a'.codim+q) (k+(p+q:ℕ)) (by omega) x y) := by
+    pathSum data d pin h h' σ τ i j k (by omega) x y := by
+  unfold pathSum
   subst k
   exact scaled_component data d pin h h' σ τ (HA.shiftSign R ((a.codim:ℤ)*(j-a'.codim)))
     (i-a.codim) (j-a'.codim) (n-((a.codim:ℤ)+a'.codim)) (by omega) x y

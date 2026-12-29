@@ -112,3 +112,8 @@ The previous Component warning was removed in this chain of builds.
 750000 heartbeats. Unshifted built successfully. The next revision unfolds
 prodComp and relTerm before specializing the shift map and explicitly
 supplies the endpoint maps to product_flags in FlagsSquare.
+
+e2af0ebc and 81068a7f reached ProductFlags after applying shifted_apply,
+with a timeout comparing the two versions of the path sum under differently
+presented output degrees. PathSum makes this single sum independent of
+the shift presentation. It is unfolded at the per-path comparison only.

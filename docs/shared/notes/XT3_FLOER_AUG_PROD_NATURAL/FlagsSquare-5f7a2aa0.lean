@@ -41,7 +41,9 @@ theorem flags_square (m k n : ℤ) (hm : m+k=n)
       (((prodComp pin h h').f n).hom (HA.tensorIn (relTerm data X h) (relTerm data Y h') n m k hm
         (insertFlag data X h σ (m-a.codim) x ⊗ₜ[R] insertFlag data Y h' τ (k-a'.codim) y))) := by
   rw [rel_on_flag data X h i l r σ m x,rel_on_flag data Y h' i' l' r' τ k y,
-    product_flags data d pin i i',product_flags data d pin h h',map_sum]
+    product_flags data d pin i i',product_flags data d pin h h']
+  unfold pathSum
+  rw [map_sum]
   refine Finset.sum_congr rfl fun π _ => ?_
   rw [map_smul]
   refine congrArg (fun z : (relTerm data T (prodStratum_mono D.X d i i')).X (n-(-1)) =>

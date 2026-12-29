@@ -25,12 +25,8 @@ theorem product_flags (i j n : ℤ) (hij : i+j=n)
     (y : (partialCx R (closedA data Y h') (τ 0) (τ (Fin.last q))).X (j-a'.codim+q)) :
     ((prodComp pin h h').f n).hom (HA.tensorIn (relTerm data X h) (relTerm data Y h') n i j hij
       (insertFlag data X h σ (i-a.codim) x ⊗ₜ[R] insertFlag data Y h' τ (j-a'.codim) y)) =
-    ∑ π : HA.LatticePath p q,
-      (-1:R)^π.invCount • landing data d pin h h' σ τ π (n-(-1)-(prodStratum D.X d a a').codim)
-        (coeff R X.vdim a.codim a'.codim i j q •
-          vertex data d pin h h' (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))
-            (i-a.codim+p) (j-a'.codim+q) (n-(-1)-(prodStratum D.X d a a').codim+(p+q:ℕ))
-            (by rw [codim_prodStratum]; omega) x y) := by
+    pathSum data d pin h h' σ τ i j (n-(-1)-(prodStratum D.X d a a').codim)
+      (by rw [codim_prodStratum]; omega) x y := by
   have hc : (a.codim:ℤ)+a'.codim = -1+((prodStratum D.X d a a').codim:ℤ) := by
     rw [codim_prodStratum]; omega
   unfold prodComp relTerm
@@ -38,7 +34,8 @@ theorem product_flags (i j n : ℤ) (hij : i+j=n)
     (U := relV data T (prodStratum_mono D.X d h h')) a.codim a'.codim
     (prodStratum D.X d a a').codim hc (prodVirtual pin h h') i j n hij
     (insertFlag data X h σ (i-a.codim) x) (insertFlag data Y h' τ (j-a'.codim) y)]
-  exact unshifted_flags data d pin h h' σ τ i j n
+  have hu := unshifted_flags data d pin h h' σ τ i j n
     (n-(-1)-(prodStratum D.X d a a').codim) hij (by omega) x y
+  rw [hu]
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
