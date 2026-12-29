@@ -96,6 +96,40 @@ theorem route_diagram (z : HA.EZCommutes F G) (i j n : ℤ) (h : i+j=n)
     change (σ (π.pos (Fin.last (p+q))).1,τ (π.pos (Fin.last (p+q))).2) = _
     rw [π.stop]
   exact raw_route σ τ F G T u _ lo hi _ _ _
+theorem route_for
+    (f : HA.tensorCx (HA.totalDiagram F) (HA.totalDiagram G) ⟶ HA.totalDiagram T)
+    (μ : ∀ (a b : Finset ι × Finset κ) (h : a ≤ b),
+       (F.tensor G).obj a b h ⟶
+         T.obj (productIndex a.1 a.2) (productIndex b.1 b.2) (productIndex_mono h.1 h.2))
+    (hyp : ∃ (z : HA.EZCommutes F G)
+      (u : HA.DiagramHom (F.tensor G) (comapDiagram
+        (fun s : Finset ι × Finset κ => productIndex s.1 s.2) productIndex_strictMono T)),
+      (∀ a b h, u.app a b h = μ a b h) ∧
+        f = HA.ezArrow z ≫ HA.totalMap u ≫
+          reindexTotal (fun s : Finset ι × Finset κ => productIndex s.1 s.2)
+            productIndex_strictMono T)
+    (i j n : ℤ) (h : i+j=n)
+    (x : (HA.flagValue F σ).X (i+p)) (y : (HA.flagValue G τ).X (j+q))
+    (land : HA.LatticePath p q → (T.obj (productIndex (σ 0) (τ 0)) (productIndex (σ (Fin.last p)) (τ (Fin.last q)))
+        (productIndex_mono (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _)))).X (n+(p+q:ℕ)) → (HA.totalDiagram T).X n)
+    (hl : ∀ π w, slot T (route σ τ π) (route_lo σ τ π) (route_hi σ τ π)
+        (productIndex_mono (σ.monotone (Fin.zero_le _)) (τ.monotone (Fin.zero_le _))) n w =
+      land π w) :
+    (f.f n).hom
+      (HA.tensorIn (HA.totalDiagram F) (HA.totalDiagram G) n i j h
+        (HA.flagSumIn F p i (HA.flagIn F p (i+p) σ x) ⊗ₜ[R]
+          HA.flagSumIn G q j (HA.flagIn G q (j+q) τ y))) =
+    ∑ π : HA.LatticePath p q,
+      (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) * (-1:R)^π.invCount) •
+      land π
+        (((μ (σ 0,τ 0) (σ (Fin.last p),τ (Fin.last q))
+          ⟨σ.monotone (Fin.zero_le _), τ.monotone (Fin.zero_le _)⟩).f (n+(p+q:ℕ))).hom
+          (HA.tensorIn (HA.flagValue F σ) (HA.flagValue G τ) (n+(p+q:ℕ)) (i+p) (j+q)
+            (by omega) (x ⊗ₜ[R] y))) := by
+  obtain ⟨z,u,hu,he⟩ := hyp
+  rw [he, route_diagram σ τ F G T u z i j n h x y]
+  refine Finset.sum_congr rfl fun π _ => ?_
+  rw [hu,hl]
 end
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
