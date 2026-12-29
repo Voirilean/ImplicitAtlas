@@ -1,0 +1,28 @@
+\section*{Floer 增广复形的积数据}
+\noindent 声明 \texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.prodData}。
+依据 Pardon, arXiv:1309.2370v6, Definitions 6.3.1--6.3.2,
+7.3.2--7.3.3 及 A.7.5，特别是 (7.3.6)、(7.3.8)--(7.3.10) 与 (A.7.2)。
+
+固定角图册、系数交换环、增广数据及题设的三族相容性证明
+\texttt{coh}, \texttt{oc}, \texttt{pc}，给定分解 \(d:T=U\otimes V\)。
+对 \(s\le u\), \(s'\le u'\)，(7.3.8) 先取两个闭分层的外积，
+再经积子图册进入目标图册。\texttt{ProdInput.productInput\_nonempty}
+构造同一份积输入，其中外积来自 \texttt{VirtualCycle.productExteriorProduct}，
+子图册识别保留指标、图、覆盖群及障碍空间。
+在这个输入上，\texttt{ProdNatural.productNatural} 同时给出相对图和障碍图的积自然性。
+
+写 \(F_W=\texttt{relDiag}(\texttt{coh}\ W)\) 和
+\(G_W=\texttt{obsDiag}(\texttt{oc}\ W)\)。
+对 \(U,V\) 的两个分层偏序集应用
+\texttt{XP.diagram\_ez\_commutes\_proved}，分别代入
+\((F_U,F_V)\) 与 \((G_U,G_V)\)。由此两组 (A.7.2) 的 shuffle 映射
+均与总微分交换，可以在同伦余极限上使用。
+将这些证明原样交给 \texttt{ProdSStar.sStarProd} 得到 (7.3.10) 的积相容性
+\[
+ \mu_E\circ(s_{*,U}\otimes s_{*,V})=s_{*,T}\circ\widetilde{\mu}_{\rm rel}.
+\]
+此处右侧的积是通过边界复形的 \texttt{prodPush} 按虚维移位后的积，
+包括 \texttt{shiftTensor} 的符号以及
+\(-\mathrm{vdim}(T)=-\mathrm{vdim}(U)-\mathrm{vdim}(V)-1\) 的次数识别。
+以上六项组成 \texttt{ResolutionPinning.ProdData} 的一个见证。
+结论是逐分解的存在性，三族相容性沿用题设，不涉及另一组面映射的构造。

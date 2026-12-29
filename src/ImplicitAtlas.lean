@@ -528,6 +528,7 @@ import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.OddOmega.Tools
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.OddOmega.Unique
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Input.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Input.Order
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Assembly
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Chart
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Coeff
