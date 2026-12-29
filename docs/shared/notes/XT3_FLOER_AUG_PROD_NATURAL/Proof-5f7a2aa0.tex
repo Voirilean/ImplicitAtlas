@@ -1,0 +1,59 @@
+\section{Naturality of the augmented product}
+\label{sec:xt3-floer-aug-prod-natural}
+
+The target \texttt{ProdNatural.productNatural} concerns Pardon's
+\emph{Implicit atlases and virtual fundamental cycles}, arXiv:1309.2370v6,
+Definitions 7.3.1--7.3.3, in particular (7.3.3), (7.3.6) and
+(7.3.8)--(7.3.9).  Fix the augmentation, product datum and product input.
+These include the chosen obstruction cycles, chart identifications of
+Definition 7.2.4(i),(iii) and the induced relative exterior product of
+Definition 6.3.2.  The question is the commutation of two diagrams of
+chain maps for those data.  Existence of the data, the associativity
+and boundary axioms and the final augmentation comparison are separate.
+
+\paragraph{The two paths of obstruction labels.}
+Write $r,s$ for the maps of the two factors when their upper endpoints
+are decreased, $j,i$ for the old and new product inclusions, and $t$
+for the map at the output.  The identity $i(r\sqcup s)=tj$ is
+\texttt{idx\_square}.  If $D(f)$ denotes the complement of the image
+of $f$, then $D(tj)$ is the disjoint union of the two images of
+$D(r),D(s)$ and $D(i)$, and also the disjoint union of $tD(j)$ and
+$D(t)$.  The maps preserve the fixed seed at every old label.  Hence
+\texttt{splitTop} computes both iterated products of the new cycles
+from the same fundamental cycle.  In \texttt{compareBlocks}, the
+pointwise coordinate comparison \texttt{same\_value} identifies the
+resulting obstruction maps.  For the obstruction diagram the underlying
+pairs themselves are vector spaces relative to the complements of zero.
+This gives \texttt{blockSquare} and \texttt{obstruction}.
+
+\paragraph{Deformation spaces.}
+On a strict flag the restriction in the upper endpoint first identifies
+the old atlas and then adjoins the new cycles as in (4.2.13)--(4.2.14).
+Increasing the lower endpoint includes closed strata without changing
+the obstruction or time coordinates.  In the comparison
+\texttt{square\_geom}, the obstruction components use the same disjoint
+unions, times extend by zero, and the underlying chart equality uses
+\texttt{ProductInput.ident\_chart} followed by
+\texttt{prod\_restr}.  Equality of index images identifies the endpoints
+without equating arbitrary independently chosen product atlases.
+
+\paragraph{Signs and passage to the total complex.}
+Let $v,w$ be the virtual dimensions, $a,b$ the lower codimensions,
+$i,j$ the input degrees after the shifts, $q$ the length of the second
+flag, and $A,B$ the two obstruction ranks.  Omitting the inversion sign
+of the lattice path, the parity exponent is
+\[
+ a(j-b)+vb+(i-a)q+(v-a+A)(j-b+q)+A(w-b)
+ \equiv vj+(v+i)q+A(j+q+w)\pmod 2.
+\]
+If $P$ is the second singular chain degree, then $w-b+B-P=j-b+q$.
+Increasing $A$ by $E$ changes the parity by $E(B+P)$, exactly the
+interchange of the new first cycle with the second chain and dual line
+(\texttt{full\_sign}).  Above the regraded range the corresponding
+input is zero.  For the other summands, \texttt{vertex\_square} compares
+the partial products.  Each lattice path has the same inversion count
+on both sides.  Its image flags agree pointwise by the index identity,
+so \texttt{flags\_square} compares the sums.  Direct sum generators and
+pure tensors determine the entire morphisms in \texttt{virtual\_natural}.
+The calculation allows zero ranks, flags of length zero, equality of
+endpoints and arbitrary commutative coefficient rings.
