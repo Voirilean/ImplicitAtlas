@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Neck $W^{k,2}$ Decay of the Preglued Kernel Defect}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note accompanies the Lean~4 proof of
+\texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_SURJ\_DEFECT\_DECAY}
+(\texttt{FloerGluingPreglueDefectDecay}, following [FH93, Prop.~9] and Pardon~\S C.7).
+
+Given a matched pair of modelled Floer operators $m_1, m_2$, a tube $A$ around the shared
+orbit $q$, compact stabilizations $C_1, C_2$, a fixed kernel element
+$x = ((a_1, w_1), (a_2, w_2)) \in K_1 \times K_2$, and $\varepsilon > 0$, we construct
+$L_0 \in \mathbb{R}$ such that for every pregluing diagram $d$ of neck length $L \ge L_0$,
+glued stabilization $(L_3, e)$, and representative $\eta$ of the stabilized preglued defect
+$D_d^{\mathrm{stab}}(\mathrm{preglueKernel}(x))$, the neck tube expression
+$\mathrm{gluingNeckTubeExpr}(d, A, \eta)$ lies in $W^{k,2}(\mathrm{gluingNeckBox})$ with
+norm at most $\varepsilon$.
+
+\section{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Local Leibniz identity (\texttt{Leibniz.lean})}:
+  Using the weak first-jet formulation of the linearized Floer operator on the three open
+  strips $\{|s| < 1\}$, $\{s > 1\}$, and $\{s < -1\}$ together with the kernel equations
+  $D_{m_i} w_i = -C_i.L(a_i)$ and the glued stabilization identity, the stabilization terms
+  cancel identically and $\mathrm{gluingNeckTubeExpr}(d, A, \eta)$ agrees a.e.\ on
+  $(-1/2, 3/2) \times (-5/2, 5/2)$ with
+  \[
+    \frac{1}{2}\,\beta'(s)\,(\mathrm{tubeExpr}_-(A, \xi_1))(t, L - s)
+    \;-\;
+    \frac{1}{2}\,\beta'(-s)\,(\mathrm{tubeExpr}_+(A, \xi_2))(t, s + L).
+  \]
+  \item \textbf{Tube transfer and exponential window decay (\texttt{TailDecay.lean})}:
+  Each representative $\xi_i$ has finite weighted tail norm $W^{k,2,\delta}$ in its model's
+  endpoint tube. Constructing an auxiliary norm choice using the shared tube $A$ and applying
+  \texttt{farGeometry} and \texttt{farWeightedMultiplier} transfers $W^{k,2,\delta}$ tail
+  regularity to $A$. Applying \texttt{TgtTail.window\_jet} on the negative neck strip
+  $(-1/2, 3/2) \times (-5/2, -1/2)$ and \texttt{TgtTail.refl\_sob} on the positive neck
+  strip $(-1/2, 3/2) \times (1/2, 5/2)$ yields $O(e^{-\delta L})$ decay of the $W^{k,2}$
+  norms on both strips.
+  \item \textbf{Cutoff localization and global assembly (\texttt{Basic.lean})}:
+  Multiplying the two cutoff derivatives by a smooth $t$-bump equal to $1$ on $[-1/10, 11/10]$
+  and supported in $[-1/4, 5/4]$ yields smooth multipliers supported in compact subsets of
+  the two strips. By \texttt{KernelRange.scalar\_mult} and \texttt{Cokernel.vec\_univ}, both
+  pieces extend to $W^{k,2}(\mathbb{R}^2)$ with $O(e^{-\delta L})$ norm. Restricting their
+  sum to the open collar $(-1/10, 11/10) \times (-5/2, 5/2)$, transporting across the a.e.\
+  identity via \texttt{Cokernel.vec\_congr}, and restricting to $\mathrm{gluingNeckBox}$
+  gives the desired bound for $L \ge L_0$.
+\end{enumerate}
+
+\end{document}
