@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+
+\title{XT3\_FLOER\_AUG\_BDRY\_PROD: the residue on a product stratum (Pardon (7.2.4))}
+\author{Voirilean PROOF card XT3\_FLOER\_AUG\_BDRY\_PROD}
+\date{2026-12-28}
+
+\begin{document}
+\maketitle
+
+\section*{1. Target}
+
+The locked target is
+\[
+  \texttt{ProdResidueStatement}:
+  \quad
+  \mathrm{ResidueZero}\bigl(c.\mathrm{below}\ T\ h_T\bigr)\,
+    \bigl\langle \mathrm{prodStratum}_{c.F.X}\,d\,(c.\mathrm{top}\ A\,h_A)\,(c.\mathrm{top}\ B\,h_B),\,h_s\bigr\rangle\,
+    (\kappa_0 - \mathrm{eps}\ T\ d.k.\mathrm{val}\bullet f),
+\]
+in the notation of \texttt{ImplicitAtlas.Specs.Full.FA.AugBoundaryInputs}.  This is
+Pardon, arXiv:1309.2370v6, (7.2.4), (6.3.2), Definition 7.5.1: on the
+codimension-one product stratum $s=\mathrm{prodStratum}(\mathrm{top}A,\mathrm{top}B)\subset T$,
+the boundary part $\kappa_0$ of the basic class is corrected by
+$-\mathrm{eps}\cdot f$ where $f$ is determined by
+$c.\mathrm{incl}\ f = \mathrm{prodMap}(x_A\otimes x_B)$.
+
+\section*{2. Decomposition}
+
+We split the target into two statements (contracts in
+\texttt{ImplicitAtlas.Specs.Full.FA.AugBoundaryProdSplit}) together with the
+already merged residue-detection theorem of \texttt{XT3\_FLOER\_AUG\_BDRY\_STRATUM}.
+
+\begin{itemize}
+\item \textbf{E-D0 (closedness).} \texttt{ProdClosedStatement}: under the hypotheses of
+  \texttt{ProdResidueStatement}, the cochain $\kappa=\kappa_0-\mathrm{eps}\bullet f$ is closed
+  on $\le s$ modulo the strata below $s$:
+  \[
+    \exists e,\quad
+    \mathrm{resInr}_{(\le s)}\,\bigl(d\,\kappa\bigr) = \mathrm{inclSum}_{\mathrm{frontier}}\, e .
+  \]
+  Using the algebra of \texttt{AugBoundaryAlgebra.Residue} (\texttt{residue\_proved}) and
+  $\mathrm{flagD}\,\kappa_0=0$, this reduces to the statement that
+  $\mathrm{resInr}(d f)$ is supported on the frontier of $\{\le s\}$; the support of
+  $d f$ is computed by \texttt{prodMap\_d\_supp} and the fact that the differential of a
+  basic class is supported on proper strata.
+\item \textbf{E-D2 (point values).} \texttt{ProdPointStatement}: for every saturated flag
+  $\sigma$ ending at $s$ and every point $x$ of the open stratum $\sigma(0)$, the degree-zero
+  component of $\kappa$ on $\sigma$, enlarged to the atlas of $\sigma(0)$, is a coboundary at
+  $x$:
+  \[
+    \mathrm{res}( \mathrm{extendMap}( \mathrm{compVal}_0(\kappa_\sigma))) = d y
+    \quad\text{in the virtual complex at }x .
+  \]
+  The proof follows Pardon (7.2.4): the $T$-side is given by the cone cycle of the basic
+  class, the product side by \texttt{CornerCoherenceProd},
+  the $f$-side by \texttt{flagComp\_prodMap}, and the comparison by
+  \texttt{relValueUnique} (\texttt{AugBoundaryCorner.Point.Unique}).
+\item \textbf{E-D1 (detection).} The residue-detection theorem
+  \texttt{ImplicitAtlas.Full.FA.AugBoundaryStratum.residuePoint} (card
+  \texttt{XT3\_FLOER\_AUG\_BDRY\_STRATUM}, merged) applied to $s$, whose codimension is $1$
+  by \texttt{codim\_prodStratum} and \texttt{GeomContext.codim\_top}.
+\end{itemize}
+
+\section*{3. Reduction theorem}
+
+The assembly file \texttt{ImplicitAtlas.Impl.Full.FA.AugBoundaryProd.Main} proves
+\[
+  \texttt{proved}:\ \texttt{ProdResidueStatement}
+\]
+by introducing the binders of the target, forming $s$ and its codimension proof, and
+applying \texttt{residuePoint} to the E-D0 and E-D2 child contracts.  The comparison of
+the large statements is kept cheap by marking \texttt{prodMap}, \texttt{virtualRel} and
+\texttt{extendMap} locally irreducible during elaboration (the same device as in the
+\texttt{Stratum} implementation).
+
+\section*{4. Supporting algebra}
+
+The following seven files (verified by \texttt{check --kind LEAN}) supply the
+combinatorial and Eilenberg--Zilber algebra used by both children:
+\texttt{Supp}, \texttt{ProdSupp}, \texttt{EZCoeff}, \texttt{ProdStrata}, \texttt{FComp},
+\texttt{Components}, \texttt{Vanish}.  In particular \texttt{prodMap\_d\_supp} computes the
+support of $d(\mathrm{prodMap}(x_A\otimes x_B))$ and \texttt{flagComp\_prodMap} computes
+the component of the product on lattice-path flags.
+
+\section*{5. Literature}
+
+\begin{itemize}
+\item Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves}, arXiv:1309.2370v6: (7.2.4), (6.3.2), (7.3.3)--(7.3.6),
+  Definition 7.5.1.
+\item Project documents: \texttt{docs/shared/notes/XT3\_FLOER\_AUG\_BDRY\_PROD/HANDOFF.md},
+  \texttt{HANDOFF2.md}.
+\end{itemize}
+
+\end{document}

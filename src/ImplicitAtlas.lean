@@ -403,6 +403,7 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryFace.Reduction.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryFace.Reduction.Support
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryFace.Reduction.Values
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryProd.Closed
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryProd.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryProd.Point
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryProd.PointP0
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryProd.PointPPlus
