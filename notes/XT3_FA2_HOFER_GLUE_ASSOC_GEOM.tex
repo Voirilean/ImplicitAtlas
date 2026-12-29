@@ -1,0 +1,53 @@
+\section{Triple Smooth End-Constant Gluing Continuous Geometry Family (\texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_GEOM})}
+
+\subsection{Literature Alignment and Target Statement}
+This note documents the formalization of Pillar~2 (\texttt{TripleGluingGeometryStep}) in the associativity proof for Floer--Hofer gluing of determinant lines, following Pardon~\cite{Pardon13} (arXiv:1309.2370v6, \S C.13.5, pp.~197--199) and Floer--Hofer~\cite{FH93} (Theorem~10).
+
+Given a matching triple $D = (m_1, m_2, m_3)$ of smooth, end-constant modelled Floer data between orbits $p \to q \to r \to s$ with uniform support radius $R_0$, compactly supported surjective stabilizations $C_1, C_2, C_3$ supported in $\{|s| \le R_0\}$, large neck lengths satisfying
+\[
+  R_0 + 4 \le L_1, \quad L_1 + R_0 + 4 \le L_2, \quad R_0 + 4 \le L'_2, \quad L'_2 + R_0 + 4 \le L'_1,
+\]
+and iterated pregluings $g_L$ of $(m_1 \#_{L_1} m_2) \#_{L_2} m_3$ and $g_R$ of $m_1 \#_{L'_1} (m_2 \#_{L'_2} m_3)$, the theorem \texttt{TripleGluingGeometryStep} constructs a \texttt{TripleGluingFamily} interpolating from $g_L.d_L.\mathrm{glued}$ to $g_R.d_R.\mathrm{glued}$:
+\begin{enumerate}
+  \item a continuous center curve $c : [0,1] \to \mathbb{R}^3$ from $(L_2+L_1, L_2-L_1, -L_2)$ to $(L'_1, -L'_1+L'_2, -L'_1-L'_2)$ preserving the uniform neck gap lower bounds $\min(2L_1, 2L'_1 - L'_2)$ and $\min(2L_2 - L_1, 2L'_2)$;
+  \item a constant-weight ($\delta$) geometric \texttt{FloerDataFamily} over a continuous Fredholm operator path $p : [0,1] \to \mathrm{Locus}(W, Y)$ realizing the triple-glued path and map at every $\tau \in [0,1]$;
+  \item a continuous stabilization family $M : [0,1] \to \mathcal{L}(\mathbb{R}^{n_1 + (n_2 + n_3)}, Y)$ realized by the shifted sum $\eta_1(\cdot - c_1(\tau)) + \eta_2(\cdot - c_2(\tau)) + \eta_3(\cdot - c_3(\tau))$ and matching the iterated stabilizations $g_L.S_L.L_3$ at $\tau = 0$ and $g_R.S_R.L_3$ at $\tau = 1$;
+  \item a continuous triple-pregluing operator family $G : [0,1] \to \mathcal{L}(D.K, \mathbb{R}^n \times W)$ realized by the three-piece cutoff formula \texttt{triplePreglueRep};
+  \item a continuous family of symmetric positive-definite bounded bilinear forms $\mathrm{inner} : [0,1] \to \mathcal{L}(W, \mathcal{L}(W, \mathbb{R}))$ realizing the Floer $L^2$ inner product over one period $S^1 \times \mathbb{R}$ at every $\tau \in [0,1]$.
+\end{enumerate}
+
+\subsection{Architecture and Lean Declarations}
+The proof is organized into ten modular Lean files under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Associativity/TripleGeom/}:
+
+\begin{itemize}
+  \item \textbf{\texttt{Centers.lean}}:
+  Defines \texttt{tripleCenter} using \texttt{Real.smoothTransition} so all center, gap, and radius bounds (\texttt{ValidTripleCenter}, \texttt{tripleCutRadius}) hold smoothly on all of $\mathbb{R}$. Constructs the triple-glued Hamiltonian \texttt{tripleH}, almost complex structure \texttt{tripleJ}, cylinder map \texttt{tripleMap}, and \texttt{tripleStage}, proving \texttt{tripleStage\_isTripleGluedPair}, \texttt{tripleStage\_zero\_eq}, and \texttt{tripleStage\_one\_eq}.
+
+  \item \textbf{\texttt{StageCont.lean}}:
+  Proves joint smoothness \texttt{tripleMap\_joint\_contMDiff} and continuity of the family of stages \texttt{continuous\_tripleStage} into \texttt{FloerStage.standard} by combining \texttt{continuous\_stage\_of\_smooth\_maps} for \texttt{core}/\texttt{tail} subbasis sets with compact-open derivative openness (\texttt{isOpen\_compact\_iteratedFDeriv}) for \texttt{h}/\texttt{j} subbasis sets.
+
+  \item \textbf{\texttt{TranslateCont.lean}}:
+  Establishes strong continuity of translation in $L^2(\mathbb{R}^2)$ (\texttt{tendsto\_eLpNorm\_comp\_sub}), in local chart Sobolev norms (\texttt{tendsto\_chartSobolevNorm\_translate}), and in exponentially weighted cylindrical tail norms (\texttt{tendsto\_floerTailNorm\_translate}), together with weak-derivative helpers (\texttt{chartWeakDerivWord\_mono}, \texttt{chartWeakDerivWord\_add}, \texttt{chartWeakDerivWord\_neg}, \texttt{isChartSobolev\_mono}).
+
+  \item \textbf{\texttt{PatchCont.lean}}:
+  Proves finite open cover bounds for patch Sobolev norms (\texttt{chartSobolevNorm\_le\_sum\_cover}, \texttt{chartSobolevNormVec\_le\_sum\_cover}) and unified patch continuity under smooth parameter-dependent linear operator families composed with continuous axial translations (\texttt{tendsto\_chartSobolevNormVec\_mul\_translate}).
+
+  \item \textbf{\texttt{LocalInner.lean}}:
+  Proves $W^{k,2}_\delta$-boundedness of the cylindrical $L^2$ inner product (\texttt{exists\_l2InnerVal\_bound}, \texttt{l2InnerCLM}) and constructs the operator-norm continuous inner product family \texttt{exists\_localInner} inside a single \texttt{FloerGeometricTrivialization}, using end-constancy outside $|s| \le R$ to localize integrand differences to finitely many compact patches.
+
+  \item \textbf{\texttt{LocalStab.lean}}:
+  Establishes local $C^\infty$ chart expressions for transport ratios (\texttt{smooth\_srcTransport\_ratio}, \texttt{smooth\_tgtTransport\_ratio}), proves target-carrier membership of shifted compactly supported $(0,1)$-forms (\texttt{shifted\_mem\_targetCarrier\_stage}), and constructs the continuous stabilization family \texttt{exists\_localM} on a finite basis of $\mathrm{Aux}(D.n)$.
+
+  \item \textbf{\texttt{LocalPreglue.lean}}:
+  Proves source-carrier membership of the three-piece pregluing formula (\texttt{triplePreglueRep\_mem\_sourceCarrier}), establishes continuity in $W^{k,2}_\delta$ via a five-region patch cover (two vanishing neck zones and three smooth-cutoff shifted regions via \texttt{tendsto\_chartSobolevNormVec\_mul\_translate}) plus tail translation continuity (\texttt{tendsto\_floerTailNorm\_translate}), proves finite-dimensionality of each stabilized kernel, and constructs \texttt{exists\_localG} on a finite basis of $D.K$.
+
+  \item \textbf{\texttt{Segment.lean}}:
+  Defines the intermediate structure \texttt{TripleSegmentData} along a continuous sub-parameterization $\alpha : [0,1] \to [0,1]$; constructs local segments (\texttt{TripleSegmentData.ofLocal}) via \texttt{localEdgeFamily}, \texttt{exists\_localM}, \texttt{exists\_localG}, and \texttt{exists\_localInner}; and proves concatenation transitivity (\texttt{TripleSegmentData.concat}) via \texttt{FloerDataFamily.concat} and \texttt{Continuous.if\_le}, deducing midpoint agreement of $M, G, \mathrm{inner}$ automatically from \texttt{entry\_rep}, \texttt{exit\_rep}, and \texttt{isClassRealization\_rel\_injective}.
+
+  \item \textbf{\texttt{Assemble.lean}}:
+  Exports \texttt{TripleSegmentData.toTripleGluingFamily}, verifying the endpoint identities \texttt{M\_zero} and \texttt{M\_one} from \texttt{FloerStabilization.$\Lambda$\_glued} and the support radius bounds \texttt{D.hSupp₁/₂/₃}, together with the center curve bounds and neck-gap invariants.
+
+  \item \textbf{\texttt{Basic.lean}}:
+  Covers $[0,1]$ with open balls mapping into local geometric trivializations obtained from \texttt{FloerLinearization.Continuity.Trivialization.proved}, constructs convex linear interpolation segments inside each ball, applies connectedness of $[0,1]$ (\texttt{HoferLocal.Existence.PathConnected.Basic.proved}) with \texttt{TripleSegmentData.concat}, and concludes \texttt{TripleGeom.proved : TripleGluingGeometryStep}.
+\end{itemize}
