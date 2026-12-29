@@ -47,12 +47,11 @@ theorem unshift_natural {C E : HA.ComplexOf R} (f : C ⟶ E)
     unshiftCast a b c h C ≫ shiftMap f c =
       shiftMap (shiftMap f b) a ≫ unshiftCast a b c h E := by
   refine HomologicalComplex.hom_ext _ _ fun n => ?_
-  change (C.XIsoOfEq (show n-a-b = n-c by omega)).hom ≫ f.f (n-c) =
-    f.f (n-a-b) ≫ (E.XIsoOfEq _).hom
-  have e : n-a-b = n-c := by omega
-  generalize n-c = m at e ⊢
-  subst m
-  simp
+  have aux : ∀ i j (e : i = j),
+      (C.XIsoOfEq e).hom ≫ f.f j = f.f i ≫ (E.XIsoOfEq e).hom := by
+    rintro i _ rfl
+    simp
+  exact aux (n-a-b) (n-c) (by omega)
 
 theorem vf_arrow {T X : FlowTriple P} (d : FaceDatum T X) :
     vf coh oc pc faces d ≫ arrow coh T =
@@ -113,6 +112,17 @@ def pushHom (hv : virtualComparisons coh oc pc faces prods)
       Category.comp_id] using
       push_face coh oc pc faces (T := t) ⟨k,h0,hn,rfl⟩
 
+theorem pinnedProdRefl (W : FModule (SuperComplex R) P)
+    {T U V : FlowTriple P} (d : ProdDatum T U V)
+    (μ : HA.tensorCx (W.obj U) (W.obj V) ⟶ W.obj T)
+    (e : W.toFModuleData.prodMap d = compareTensor _ _ ≫ μ) :
+    IsPinnedProd W (K := W.obj) (fun _ => Iso.refl _) d μ := by
+  intro i j n h x y
+  rw [e]
+  simp only [Iso.refl_hom, HomologicalComplex.id_f, ModuleCat.hom_id, LinearMap.id_apply,
+    HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply, compareTensor,
+    compareAt_apply]
+
 theorem virtualPinned (hv : virtualComparisons coh oc pc faces prods) :
     VirtualPinned data coh oc pc (relF coh oc pc faces prods hv)
       (fun _ => Iso.refl _) (bdF coh oc pc faces prods hv)
@@ -123,18 +133,14 @@ theorem virtualPinned (hv : virtualComparisons coh oc pc faces prods) :
   bd_face d := by
     simp only [IsPinnedFace, bdF, outer_face, Iso.refl_hom, Category.comp_id, Category.id_comp]
     rfl
-  rel_prod d i j n h x y := by
-    rw [relF, inner_prod, vp_arrow]
-    simp only [Iso.refl_hom, HomologicalComplex.id_f, ModuleCat.hom_id, LinearMap.id_apply,
-      HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply, compareTensor,
-      compareAt_apply]
-  bd_prod d i j n h x y := by
-    rw [bdF, outer_prod]
+  rel_prod d := by
+    apply pinnedProdRefl
+    exact (inner_prod _ _ _ hv d).trans (vp_arrow coh oc pc prods d)
+  bd_prod d := by
+    apply pinnedProdRefl
+    refine (outer_prod _ _ _ hv d).trans ?_
     unfold vp
     rw [← Category.assoc, compareTensor_natural, Category.assoc]
-    simp only [Iso.refl_hom, HomologicalComplex.id_f, ModuleCat.hom_id, LinearMap.id_apply,
-      HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply, compareTensor,
-      compareAt_apply]
     rfl
 
 theorem obstructionPinned (ho : obstructionComparisons coh oc pc faces prods) :
@@ -143,10 +149,9 @@ theorem obstructionPinned (ho : obstructionComparisons coh oc pc faces prods) :
   face d := by
     simp only [IsPinnedFace, obsF, inner_face, Iso.refl_hom, Category.comp_id, Category.id_comp]
     rfl
-  prod d i j n h x y := by
-    rw [obsF, inner_prod, Category.comp_id]
-    simp only [op, Iso.refl_hom, HomologicalComplex.id_f, ModuleCat.hom_id, LinearMap.id_apply,
-      HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply, compareTensor,
-      compareAt_apply]
+  prod d := by
+    apply pinnedProdRefl
+    exact (inner_prod _ _ _ ho d).trans (Category.comp_id _)
+
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
 end

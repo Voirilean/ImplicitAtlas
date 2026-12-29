@@ -36,6 +36,7 @@ theorem slotFaces (x : CornerSlot V) :
   · simp only [ofFace_p]
   · simp only [ofFace_q]
 
+omit [∀ t, Finite (A.index t)] in
 theorem cornerIndex_heq {s s' : D.X.Strata T} (e : s = s')
     {x : cornerIndex D A.index T s} {y : cornerIndex D A.index T s'}
     (hx : x.1.1 = y.1.1) (hy : HEq x.2 y.2) : HEq x y := by

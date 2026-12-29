@@ -45,7 +45,6 @@ def compareTensor : K ⊗ L ⟶ HA.tensorCx K L where
     rw [compareAt_apply, HA.tensorD_in, SystemLift.d_tensorElem K L i j n e x y
       (by omega) (by omega), map_add, map_zsmul, compareAt_apply, compareAt_apply,
       ProdSStar.shiftSign_eq_negOnePow, Int.cast_smul_eq_zsmul]
-    rfl
 
 variable {K L} {K' L' : SuperComplex R}
 
