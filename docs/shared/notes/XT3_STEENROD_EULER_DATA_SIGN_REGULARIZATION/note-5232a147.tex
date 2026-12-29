@@ -1,0 +1,38 @@
+\section*{紧零集截面的横截正则化}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, 第 45 页命题
+5.3.4 证明中选取同伦的一步，对应
+\texttt{Sign.Regularization.proved}，类型为
+\texttt{SectionSignRegularization}。底流形 $B$ 可非紧，向量丛 $E$
+的秩为 $r$，仅要求光滑截面 $s$ 的零集 $Z$ 紧。
+不要求定向、全局可数图册或 $r\leq\dim B$。
+
+\paragraph{紧支撑的有限参数族}
+对每个 $b$ 在丛平凡化域内取紧支撑光滑凸起函数 $\rho_b$，
+满足 $\rho_b(b)=1$。由紧性，有限个非零区域覆盖 $Z$。
+在平凡化内以 $\rho_i$ 乘常向量得到截面 $F_i(v_i)$，域外以零延拓。
+支撑包含在平凡化域内，故延拓光滑。令
+\[
+ L(v)=\sum_i F_i(v_i),\qquad K=\bigcup_i \operatorname{supp}(\rho_i),
+\]
+其中支撑取非零区域的闭包。用线性同构将参数空间写成
+$\mathbb R^m$。若 $(s+L(v))(x)=0$ 而所有权重在 $x$ 处为零，则
+$s(x)=0$，与覆盖矛盾。因此 $x\in K$，且改变某个非零权重对应的
+参数即可得到 $E_x$ 的任意向量。这分别由
+\texttt{weightedFrame}、\texttt{assemble} 与 \texttt{compactFamily} 实现。
+
+\paragraph{正则参数与同伦}
+\texttt{localEquation} 用上游 \texttt{VFC.UniversalSectionChart}
+将截面族写成局部方程。参数方向满射使总导数在零点满射。
+由 \texttt{VFC.volume\_bad\_section\_parameters\_eq\_zero}，
+每张图的坏参数集为零测集。只需有限张图覆盖紧集 $K$，因此
+\texttt{regularParameters} 给出正则参数稠密。选取其中的 $a$，
+\texttt{alongSegment} 取
+\[
+ H(x,u)=s(x)+uL(a)(x)=(s+L(ua))(x).
+\]
+\texttt{VFC.JointToolkit.js\_comb} 给出联合光滑性，特别是契约需要的连续性。
+端点分别是 $s$ 和正则截面 $s+L(a)$。零截面像闭，故 $[0,1]$
+上的零点轨迹是 $K\times[0,1]$ 的闭子集，从而紧，末端零集也紧。
+空零集允许空覆盖，零秩时满射要求自动成立。
+本结果仅交付此正则化，不涉及虚类与 Euler 类的比较或符号选择。
