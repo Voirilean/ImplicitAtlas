@@ -47,7 +47,6 @@ theorem assembled_chart {I J : Finset (cornerIndex D A.index X b)}
   have k := pin.ident_chart h h' J L _ ((pin.ident h h').mem_intervalEmb (productIndex J L))
     (g.f (x,y)).val.2.2
   rw [(hg (x,y)).2.2.2] at k
-  refine (spaceCast_heq' _ _ _).trans ?_
   exact k
 
 theorem prod_congr {I I' : Finset (cornerIndex D A.index X b)}
