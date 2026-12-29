@@ -21,12 +21,15 @@ variable {α β γ : Type} [DecidableEq α] [Fintype α] [DecidableEq β] [Finty
 abbrev extra (r : α → β) [Fintype ↥(Set.range r)] : Finset β :=
   Finset.univ \ GA.upSet (Set.range r) Finset.univ
 
+omit [DecidableEq α] [Fintype α] in
 theorem extra_mem (r : α → β) [Fintype ↥(Set.range r)] (b : β) :
     b ∈ extra r ↔ b ∉ Set.range r := mem_compl_up _ _
 
+omit [DecidableEq ι] [Fintype ι] in
 theorem id_preserves (s : Seeds R L) : Preserves R L L s s id :=
   ⟨Function.injective_id, fun _ => rfl, fun _ => HEq.rfl⟩
 
+omit [DecidableEq α] [Fintype α] in
 theorem parts {r : α → β} {s : β → γ} {t : α → γ}
     [Fintype ↥(Set.range r)] [Fintype ↥(Set.range s)] [Fintype ↥(Set.range t)]
     (hs : Function.Injective s) (e : ∀ a, s (r a) = t a) :
@@ -52,6 +55,7 @@ theorem parts {r : α → β} {s : β → γ} {t : α → γ}
     obtain ⟨b,_,rfl⟩ := Finset.mem_image.1 ha
     exact (extra_mem s _).1 h ⟨b,rfl⟩
 
+omit [DecidableEq α] [DecidableEq β] in
 theorem sum_parts {r : α → ι} {s : β → κ} {i : ι ⊕ κ → μ} {t : α ⊕ β → μ}
     [Fintype ↥(Set.range r)] [Fintype ↥(Set.range s)] [Fintype ↥(Set.range i)]
     [Fintype ↥(Set.range t)] (hi : Function.Injective i)
