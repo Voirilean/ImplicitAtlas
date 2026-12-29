@@ -1,0 +1,10 @@
+\section{XT3\_FLOER\_AUG\_BDRY\_CORNER\_PROD}
+
+We formalize the multiplicativity of the augmented Floer boundary corner classes at interior points of a product stratum (\texttt{CornerProdValueStatement}).
+
+The proof proceeds in three stages:
+\begin{enumerate}
+  \item \textbf{Local slice and exterior product comparison} (\texttt{Defs}, \texttt{Chain}, \texttt{Rep}, \texttt{Vertex}, \texttt{Interchange}, \texttt{GeomAbs}, \texttt{Geom}, \texttt{Orient}, \texttt{Germ}, \texttt{PObs}, \texttt{PProd}, \texttt{Witness}, \texttt{Cycle}, \texttt{PValue}, \texttt{Assembly}): we lift the local slice representatives of the two factor classes $z_A, z_B$ to a slice representative of their relative exterior product on the product atlas, track the sign and orientation interchange laws across the obstruction and regular chart coordinates, and reduce the point value to a single slice representative.
+  \item \textbf{Referred value on the product atlas} (\texttt{Tail}, \texttt{Final}): combining the germ-level orientation product identity (\texttt{IsProdValue}) with coefficient change from $\mathbb{Z}$ to $R$ and sign cancellation (\texttt{sign\_cancel}), we establish \texttt{prod\_ref\_value}, proving \texttt{HasRefValueAt} on the product atlas.
+  \item \textbf{Transport to the target closed stratum} (\texttt{Main}): applying \texttt{TransportGeneral.proved} (\texttt{FaceComponentValueStatement}) along the product identification transfers the referred value to the target closed stratum, yielding \texttt{CornerProdValueStatement}.
+\end{enumerate}
