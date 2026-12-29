@@ -1,0 +1,79 @@
+\section{Smooth Homotopy Invariance of the Section Virtual Fundamental Class (Pardon \S5.3, (5.3.3))}
+
+This note records the formalization of card
+\texttt{XT3\_STEENROD\_EULER\_DATA\_HOMOTOPY\_CASE} (Pardon, arXiv:1309.2370v6, \S5.3, (5.3.3)):
+two smooth sections $s, s' \in C^\infty(B, E)$ of a smooth rank-$r$ real vector bundle $E \to B$
+over a boundaryless $n$-manifold $B$, equipped with section data atlases $A, A'$, canonical
+orientations $(O, \theta, e)$ and $(O', \theta', e')$, and virtual fundamental class functionals
+$v, v'$, evaluate equally on the restrictions $b, b'$ of any cohomology class
+$\alpha \in \check{H}^{n-r}(U; o_B \otimes o_E^\vee)$ on a neighbourhood $U \subseteq B$
+whenever $s$ and $s'$ are connected by a smooth homotopy
+$S \in C^\infty(B \times [0,1], \operatorname{pr}_1^* E)$ that is constant in $t$ on
+$[0, 1/3]$ and $[2/3, 1]$ with compact zero locus $S^{-1}(0) \subseteq U \times [0,1]$.
+
+\subsection*{Proof Architecture and Lean Declarations}
+
+The proof is organized into twenty-four modular Lean files under
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.EulerData.Homotopy.Case}:
+
+\begin{enumerate}
+  \item \textbf{Finite cylinder atlas and clopen end splitting} (\texttt{AtlasSetup.lean}):
+  Extracting finite covering subatlases $S_0 \subseteq \iota$, $S_1 \subseteq \iota'$, and
+  $S_{\mathrm{cyl}}$ (\texttt{exists\_finite\_cylData}), we form the finite index type
+  $\kappa = S_0 \oplus S_1 \oplus S_{\mathrm{cyl}}$ (\texttt{CylIdx}, \texttt{cylPhi}) and the
+  valid implicit atlas with boundary $\widetilde{A} = \mathrm{boundaryAtlas}(S, \varphi)$ of
+  dimension $(n+1)-r$ (\texttt{cylPhi\_valid}, \texttt{cylPhi\_bdValid}), whose boundary
+  $\partial\widetilde{A}$ has dimension $((n+1)-r)-1 = n-r$ (\texttt{cylDim\_sub\_one}).
+  Its two clopen pieces at $t = 0$ and $t = 1$ are constructed as \texttt{endPre},
+  \texttt{endPre\_valid}, and \texttt{endPiece}, forming a \texttt{Union.Splits} decomposition
+  of $\partial\widetilde{A}$ (\texttt{splitsEnds}).
+
+  \item \textbf{Boundary vanishing and clopen additivity} (\texttt{CylInto.lean},
+  \texttt{CechNatural.lean}, \texttt{CechPush.lean}, \texttt{CechHom.lean},
+  \texttt{PullbackOrient.lean}, \texttt{PullbackNormal.lean}, \texttt{PullbackSheaf.lean},
+  \texttt{PullbackCompat.lean}, \texttt{SplitVFC.lean}):
+  Using \texttt{CylinderFrame.proved} and \texttt{CylinderEnds.proved}, we obtain canonical
+  cylinder orientation data $(\widetilde{O}, \widetilde{\theta}, \widetilde{e})$ whose end
+  frames satisfy \texttt{IsCylEndFrame} with opposite signs $\sigma$ at $t=0$ and $-\sigma$ at
+  $t=1$ ($\sigma \in \mathbb{Z}^\times$). Using \texttt{OrientationExistence.orientationExists}
+  on $\partial\widetilde{A}$ and \texttt{PullbackOrient} (\texttt{pullbackOrientationSystem},
+  \texttt{pullbackFrames}, \texttt{pullback\_compatible}), we pull the boundary orientation
+  $(O_{\partial}, e_{\partial})$ back to the two clopen ends $A_{\mathrm{bot}}, A_{\mathrm{top}}$.
+  Naturality of the open-to-compact \v{C}ech comparison (\texttt{pushCorresponds\_of\_relPull},
+  \texttt{vanishingEmptyEquiv}) connects the lifted class on $S^{-1}(0)$ to the boundary class
+  $a_{\partial}$ and end classes $a_{\mathrm{bot}}, a_{\mathrm{top}}$.
+  By Lemma~5.2.5 (\texttt{Boundary.pushZero}), $w_{\partial}(a_{\partial}) = 0$; by the
+  generalized Lemma~5.2.3 (\texttt{SplitVFC.vfc\_add\_of\_splits}),
+  $w_{\partial}(a_{\partial}) = w_{\mathrm{bot}}(a_{\mathrm{bot}}) + w_{\mathrm{top}}(a_{\mathrm{top}})$.
+
+  \item \textbf{End identification and sign cancellation} (\texttt{ReindexVFC.lean},
+  \texttt{EndOrientCore.lean}, \texttt{EndOrientCompat.lean}, \texttt{EndOrientExt.lean},
+  \texttt{EndOrientBwd.lean}, \texttt{EndOrient.lean}, \texttt{EndHomeo.lean}, \texttt{EndReg.lean},
+  \texttt{EndAtlasMap.lean}, \texttt{EndFrameV2.lean}, \texttt{EndFrameV1V2.lean},
+  \texttt{EndFrameMatch.lean}, \texttt{CompareEnds.lean}, \texttt{Basic.lean}):
+  For each end $t_0 \in \{0, 1\}$ with sign $\sigma_0 \in \{\sigma, -\sigma\}$, we glue the
+  stalkwise equivalences \texttt{endStalkEquiv} via
+  \texttt{GA.Impl.RelativeVirtualOrientation.glue} into a sheaf isomorphism
+  $\varphi_{\mathrm{end}} : O_{\mathrm{end}} \xrightarrow{\sim} O$
+  (\texttt{exists\_endSheafIso}) satisfying
+  $\psi_{\mathrm{end}} \gg (\mathrm{zerosInto})_* \varphi_{\mathrm{end}} = \sigma_0 \cdot \psi_0$
+  (\texttt{endComparison\_eq}).
+  Pushing $e_{\mathrm{end}}$ across $\varphi_{\mathrm{end}}$ (\texttt{pushFrames\_compatible}),
+  we construct the raw chart homeomorphisms \texttt{endChartHomeoRaw} (\texttt{EndHomeo.lean}),
+  prove regularity preservation \texttt{endChartHomeoRaw\_reg\_iff} (\texttt{EndReg.lean}),
+  and assemble the isomorphism of finite covering subatlases
+  $\texttt{endAtlasMap} : A'_{\mathrm{end}}|_{T_{\mathrm{end}}} \xrightarrow{\sim} A_0|_{S_0}$
+  (\texttt{EndAtlasMap.lean}).
+  Across \texttt{EndFrameV2.lean}, \texttt{EndFrameV1V2.lean}, and \texttt{EndFrameMatch.lean},
+  we show using \texttt{IsCylEndFrame}, \texttt{GA.boundaryFiber\_chart}, \texttt{edgeLine\_apply},
+  \texttt{IsCanonicalSectionFrame}, and \texttt{CanonicalOrientation.Chart.exists\_product} that
+  the transported frames coincide with the canonical frames of $A_0$ (\texttt{endFrames\_match}).
+  Transporting \texttt{VA.finiteFormula} across \texttt{endAtlasMap}
+  (\texttt{ReindexVFC.finiteFormula\_of\_atlasMap}), applying \texttt{Functional.formula\_unique},
+  \texttt{Functional.identificationChange}, and \texttt{CechNatural.openCompact\_natural\_hom}
+  with \texttt{relPull\_zsmul} yields $w_{\mathrm{end}}(a_{\mathrm{end}}) = \sigma_0 \cdot v_0(b_0)$
+  (\texttt{CompareEnds.end\_vfc\_eq}).
+  Finally, \texttt{Case.proved} combines
+  $0 = w_{\partial}(a_{\partial}) = \sigma \cdot v(b) + (-\sigma) \cdot v'(b')$
+  and cancels the unit $\sigma \in \mathbb{Z}^\times$ to conclude $v(b) = v'(b')$.
+\end{enumerate}
