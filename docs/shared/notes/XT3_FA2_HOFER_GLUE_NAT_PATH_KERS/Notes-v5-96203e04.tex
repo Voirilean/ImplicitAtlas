@@ -1,0 +1,128 @@
+\section{同步路径与稳定化核的长颈比较}
+\label{sec:kers-96203e04}
+
+\paragraph{问题与量词。}
+本节对应 \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_KERS} 的
+\texttt{FloerPathDeformKersStep}。参见 Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+附录 C.13.5，特别是 (C.13.4)--(C.13.5) 与 (C.13.22)--(C.13.24)。
+先固定同步几何 $g$ 及两列紧支稳定化数据 $U_1,U_2$，再选长颈下界。
+辅助维数可为零。后续必须对所有允许的同步路径及给定的
+\texttt{FloerPathDeformL3Data} 有效，包括其实际权重和代表。
+记前后两片线性化为 $D_1,D_2$，稳定化坐标为 $a,b$。
+窄截断是 $\chi_\pm(t)=\mathrm{floerCut}(\pm t)$，宽截断是
+$\theta_\pm(t)=\mathrm{stepUp}(-c-1)(\pm t)$，$c\ge2$。
+两片分别取 $t-L$ 与 $t+L$ 的平移。窄截断支撑互不相交，宽截断有重叠。
+
+\paragraph{小误差核修正。}
+以下声明均位于 \texttt{Kers} 命名空间。
+\texttt{correct\_pair} 和 \texttt{uniform\_correction} 在权重
+$d=\frac12\min(\min w_1,\min w_2)>0$ 的两个固定局部模型上，
+使用中心算子的有界右逆解齐次耦合方程。
+对每个精度 $\varepsilon>0$，先令交叉界中的
+$e^{-2dc}$ 足够小，再在中心的一个邻域中取 $L\ge R+c+4$，
+其中 $R$ 控制路径、端常映射和标架。另取 $L$ 超过两列支撑半径加三。
+对原核向量 $x$ 可得一对校正向量 $x'$，
+$\|x'-x\|\le\varepsilon\|x\|$，采用带辅助坐标的乘积最大范数。
+\texttt{glue\_coupled} 核对弱方程、移位和交换子的符号。
+\texttt{broken\_kernel} 将原代表降入相同映射的低权模型；
+\texttt{lift\_kernel} 使用实际稳定化算子的满射性及权重射线的核等价，
+从低权模型恢复真实权重下的截面，保持物理代表和辅助坐标。
+\texttt{actual\_kernel} 还使用给定的 \texttt{glued\_rel} 及
+两侧 Hamiltonian 和复结构的贴合。合成结果是
+\texttt{local\_approximation}，校正后的宽截断给出真实目标核向量。
+此处只处理核的交叉项，不对任意仅有 $k-1$ 阶正则性的右端要求 $k$ 阶控制。
+
+\paragraph{紧性与截断。}
+\texttt{compact\_pair} 从中心核的有限维性和有界分裂取得单位向量列的收敛子列。
+\texttt{pair\_gap} 将相同非零极限处的正性化为局部统一正性。
+\texttt{metric\_ratio} 用最小权重下的连续几何数据得到双向度量比较常数 $M\ge1$。
+记 $E$ 为基于几何度量的无权周期条带二次型，
+$T_L(x)$ 为其在 $|t|\ge L-2$ 上的尾积分。
+\texttt{energy\_cont} 和 \texttt{tail\_varying} 给出固定模型上 $E$ 的连续性及
+$x_j\to x,\ L_j\to\infty$ 时 $T_{L_j}(x_j)\to0$。
+\texttt{gain\_bound}、\texttt{gain\_integral} 与 \texttt{double\_budget}
+证明，若 $P$ 为原向量的窄截断，$W$ 为校正向量的宽截断，则
+\[
+ \sum_{i=1}^2 \bigl(E_i(x_i)-T_{i,L}(x_i)
+ -4M^2(E_i(x_i-x_i')+T_{i,L}(x_i)+T_{i,L}(x_i'))\bigr)
+ \le M\bigl(E_3(P)-E_3(P-W)\bigr).
+\]
+这里 $x_i$ 仅表示截面分量。辅助坐标按标准内积另行处理。
+\texttt{compare\_shift} 核对真实贴合区的度量，
+\texttt{narrow\_shift} 确保窄截断的 Sobolev 代表存在。
+
+\paragraph{统一长颈时的非退化。}
+\texttt{lower\_gap} 先在单位球面上控制两片预算与辅助内积之和；
+\texttt{budget\_smul}、\texttt{lower\_smul} 证明二次齐性，
+\texttt{relative\_gap} 再对非零向量归一化。
+\texttt{energy\_polar} 利用
+$E(P)-E(P-W)=2\langle P,W\rangle-E(W)$。
+因此 \texttt{actual\_positive} 对窄截断预粘合及校正后的宽截断核向量证明
+\[
+ \left\langle a\oplus b, a'\oplus b'\right\rangle
+       +\left\langle P,W\right\rangle_{L^2}>0.
+\]
+\texttt{local\_detection} 逐项检查原卡给出的族、权重、真正的图和源代表。
+\texttt{uniform\_detection} 对紧参数区间取有限子覆盖，
+在固定同步几何与两列稳定化之后选择单一下界。
+结论 \texttt{DetectedAt} 逐参数保证窄截断代表存在，
+并对每个非零核向量对给出严格正配对的目标核向量。
+故取正交投影不会消去非零向量。
+这个论证不要求校正向量的选取本身连续或线性。
+
+\paragraph{连续截面的局部迹。}
+原路径给出纤维传输的点态连续性，没有假设它相对于全空间范数一致连续。
+因此只对稳定化核的连续截面论证。\texttt{pointEval\_rep}
+用局部坐标下的连续代表和可数覆盖，将抽象点值同任意代表几乎处处地等同；
+\texttt{continuous\_fibre\_value} 利用固定底映射将坐标连续性转回原纤维。
+\texttt{strong\_of\_evaluations} 用如下判据。
+若 $A(s)$ 在中心 $a$ 处按算子范数连续，$A(a)$ 为 Fredholm 算子，
+$A(s)u(s)$ 连续，且沿每条趋于 $a$ 的序列，
+$u(s)$ 的点值几乎处处趋于 $u(a)$ 的点值，则 $u$ 在 $a$ 处范数连续。
+否则把分离的差 $u(s)-u(a)$ 归一化，得到单位向量列，其像趋于零。
+给中心算子作有限维稳定化和有界分裂，即得到强收敛子列。
+其极限点值几乎处处为零，与单位范数矛盾。
+
+\texttt{broken\_band} 和 \texttt{glued\_band} 用有限维支撑和
+\texttt{glued\_rel} 给出在固定颈长下的一致支撑带。
+\texttt{trace\_cont} 对这个带上的靶项用局部固定低权实现，以前述判据控制源项。
+\texttt{narrow\_clm} 通过几乎处处点值收敛封闭预粘合图，再用开映射定理。
+\texttt{actual\_metric\_cont} 和 \texttt{actual\_cross\_cont} 将无权几何
+$L^2$ 配对降到共同低权模型，利用度量一致接近与极化，得到目标核截面之间及
+窄截断与目标核截面之间的连续配对。
+
+\paragraph{投影与端点。}
+设 $X,Z$ 为用固定正定内积构造的两个源核投影，$B(s)$ 为用真实几何内积和
+标准辅助内积构造的目标核投影。令
+\[
+ G(s)=B(s)\,P_{\rm raw}(s)\,(X(s)\times Z(s)).
+\]
+\texttt{projection\_section} 在目标核的局部基下使用正定 Gram 矩阵的逆，
+只需核上配对及混合配对连续，即可得到 $G(s)x$ 的连续性。
+\texttt{continuous\_of\_projected} 再由
+$G(s)=G(s)M(s)$，其中 $M=X\times Z$ 连续且像有限维，
+控制 $G(s)M(a)$ 和 $\|G(s)\|\,\|M(s)-M(a)\|$，推出算子范数连续性。
+在零维情形，Gram 计算是空和，正性判据仍有效。
+\texttt{detected\_bijection} 用前述正配对排除非零核向量被投影消去，
+由起点 $\kappa_0$ 和连续核族的维数恒定性得到满射。
+\texttt{endpoint\_identification} 通过真实代表、给定负移位、辅助坐标拼接和
+端点几何内积，验证 $G$ 与给定投影满足同一正交性；二者之差在核中且正交于自身，
+故必相同。两端的 $\kappa_0,\kappa_1$ 均被保留。
+
+\paragraph{范围。}
+合并结果的声明为 \texttt{Kers.proved : FloerPathDeformKersStep}。
+这里保留题设中的 \texttt{FloerGluingPreglue} 与
+\texttt{FloerGluingLinear} 两个输入，其中只需前者提供的紧支稳定化。
+构造对每个后给定的 \texttt{FloerPathDeformL3Data} 分别成立，
+不要求关于颈长或所有可能的稳定化选择同时连续。
+这一步只涉及稳定化核族，未推断完整定向线自然性；
+未调用固定颈长的桥接命题或对任意低阶靶向量的跨阶估计。
+
+\paragraph{与文献的对应。}
+Pardon 附录 C.13 的原文规定了预粘合、投影和长颈修正的目标。
+对于上文在任意给定传输下用几乎处处点值恢复低权范数连续性，
+再在移动核上作有限维投影的具体步骤，未找到直接文献出处，采用自研路线。
+这里使用的复结构识别为 $\frac12(1-J_sJ_0)$；
+在中心点由 $J_0^2=-1$ 得到恒等映射。
