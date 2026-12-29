@@ -1,0 +1,58 @@
+\section{Synchronized $(H,J)$-Path Deformation Geometry for Floer--Hofer Gluing (\texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_GEOM})}
+
+\subsection{Goal}
+We prove \texttt{FloerPathDeformGeomStep}: given a pregluing existence witness
+\texttt{hPreglue : FloerGluingPreglue} and matching pairs of modelled Floer data
+$(m_1, m_2)$ and $(m_1', m_2')$ at weight $\delta > 0$ with identical underlying maps
+$m_1.\mathrm{stage}.\mathrm{map} = m_1'.\mathrm{stage}.\mathrm{map}$ and
+$m_2.\mathrm{stage}.\mathrm{map} = m_2'.\mathrm{stage}.\mathrm{map}$, we construct:
+\begin{enumerate}
+  \item a Floer neck tube $A : \mathrm{FloerTube}\ q$ (from \texttt{floerTubeAnalysis});
+  \item synchronized transports and geometric data families $(t_1, F_1)$ from $m_1$ to $m_1'$
+        and $(t_2, F_2)$ from $m_2$ to $m_2'$ with identical weight profile
+        $F_1.\mathrm{weight}(s) = F_2.\mathrm{weight}(s)$, matching paths at every $s \in [0,1]$,
+        and constant maps;
+  \item a neck-length threshold $L_{\mathrm{geom}} = \max(L_0, L_1)$ such that for every
+        $L \ge L_{\mathrm{geom}}$ there exist pregluing diagrams $d_0$ (for $(m_1, m_2)$) and
+        $d_1$ (for $(m_1', m_2')$) with $d_i.\mathrm{L2Sub} = \top$, together with a glued
+        transport and data family $(t_3, F_3)$ from $d_0.\mathrm{glued}$ to $d_1.\mathrm{glued}$
+        satisfying $F_3.\mathrm{weight}(s) = F_1.\mathrm{weight}(s)$, constant glued map, and
+        pointwise shifted $(H,J)$ compatibility on $x \ge 0$ (against $F_1$ shifted by $-L$)
+        and $x \le 0$ (against $F_2$ shifted by $+L$).
+\end{enumerate}
+
+\subsection{Proof Architecture}
+The construction is split into two modules under
+\texttt{HoferGluing/Naturality/PathDeform/Geom/}:
+\begin{itemize}
+  \item \texttt{WeightLift.lean} extracts the strict-inequality ($0 < \delta' < \delta$)
+        three-segment exponential weight-lifting construction from
+        \texttt{HoferLocal.Existence.Weight} into \texttt{liftWeightFamily}, exposing the
+        lifted \texttt{FloerTransport}, its explicit \texttt{FloerDataFamily}, and exact
+        piecewise formulas for \texttt{weight}, \texttt{stage.path}, and \texttt{stage.map} on
+        $[0, 1/3]$, $(1/3, 2/3]$, and $(2/3, 1]$.
+  \item \texttt{Basic.lean} combines three ingredients:
+    \begin{enumerate}
+      \item \textbf{Uniform strictly smaller weight $\delta' < \delta$.} Using
+            \texttt{exists\_uniform\_admissible\_weight} on $(m_1, m_1')$ and $(m_2, m_2')$
+            gives $\delta_1', \delta_2' > 0$; setting
+            $\delta' := \min(\delta / 2, \min(\delta_1', \delta_2'))$ guarantees
+            $0 < \delta' < \delta$ strictly and uniform admissibility of \texttt{interpPath}
+            along all three curves (for $d_0.\mathrm{glued}, d_1.\mathrm{glued}$, the asymptotic
+            ends coincide with $m_1, m_1'$ at $+\infty$ and $m_2, m_2'$ at $-\infty$, proved in
+            \texttt{glued\_ends\_eq\_of\_isPregluing}).
+      \item \textbf{Exact-parameterization constant-weight realization.} In
+            \texttt{exists\_realizing\_transport}, we refine the cover of $[0,1]$ by geometric
+            trivialization domains via \texttt{grid\_lebesgue\_dyadic}, build local edge
+            transports via \texttt{localEdgeTransport}, and assemble them with balanced binary
+            concatenation (\texttt{dyadicConcat}), realizing $t \mapsto (\mathrm{interpPath}\ P_0\ P_1\ t, U)$
+            at constant weight $\delta'$ with exact parameterization $s \mapsto \gamma(s)$
+            (independent of $L$).
+      \item \textbf{Synchronized weight lift and pregluing identities.} Applying
+            \texttt{liftWeightFamily} to all three curves yields identical three-segment weight
+            functions and synchronized $(H,J)$-paths. Pointwise compatibility on $x \ge 0$ and
+            $x \le 0$ follows directly from the affine $H$-formula and pointwise
+            \texttt{interpJEndo} formula for \texttt{interpPath} (\texttt{interpPath\_glued\_nonneg},
+            \texttt{interpPath\_glued\_nonpos}) together with \texttt{stage\_map\_eq\_of\_isPregluing}.
+    \end{enumerate}
+\end{itemize}
