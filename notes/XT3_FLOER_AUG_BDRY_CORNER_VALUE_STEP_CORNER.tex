@@ -1,0 +1,23 @@
+\section{Corner Excision Descent on Codimension-One Faces (\texttt{StepCorner})}
+
+For a codimension-one incidence $s_0 < s_1 \le u$ and a corner point $p$ with $\mathrm{level}(p) < s_0$,
+the descent of \texttt{HasCornerBdValueAt} from $s_1$ to $s_0$ combines four components:
+\begin{enumerate}
+  \item \textbf{Excision cross-product compatibility and uniqueness} (\texttt{StepCornerExcise}):
+    \texttt{BaseCornerRel} commutes with \texttt{HA.pointCross}, and \texttt{ProdCornerRel} uniquely determines
+    the lower-stratum slice homology class from the upper-stratum slice homology class.
+  \item \textbf{Sign-corrected orientation compatibility} (\texttt{StepCorner.Orient}, \texttt{OrientGerm}, \texttt{OrientMain}):
+    restricts canonical chart reference maps $\mu_1 \mapsto \mu_0$ and relates the reference boundary values via
+    $\mathrm{BaseCornerRel}(\sigma \cdot c_1, -c_0)$, matching the relief-cycle sign $d b_0 = -(j_B)_*(a_0)$.
+  \item \textbf{Stratified excision quasi-isomorphisms} (\texttt{DiagQiso}, \texttt{ActAll}, \texttt{StrataFaces}, \texttt{QuotLeft}, \texttt{QuotSheet}, \texttt{QuotQiso}):
+    proves that the vertex inclusion into the stratified boundary diagram is a quasi-isomorphism for both the full boundary strata $D_{\mathrm{bd}}$ and the excised strata $D_{\mathrm{exc}} = \{r < t_1 \mid r \neq t_0\}$.
+  \item \textbf{Sign-corrected slice chain localization} (\texttt{ChainAlg}, \texttt{Chain}, \texttt{Main}):
+    uses two \texttt{square\_descent} diagram chases (from total diagrams to vertex $(I, I)$ and from $(I, I)$ to slice chains) to localize \texttt{HasCornerBdDecomp} and \texttt{IsLocalConeBdValueAt} on $W_1$ into
+    $\mathrm{ProdCornerRel}(\mathrm{pointCross}((\sigma \cdot c_1) \otimes v), -[\zeta_0])$,
+    matching the mapping cone differential $d_B W_0.2 = -u(W_0.1)$.
+\end{enumerate}
+
+By cross-product compatibility and linearity of \texttt{HA.pointCross}, we obtain
+$\mathrm{ProdCornerRel}(\mathrm{pointCross}((\sigma \cdot c_1) \otimes v), -\mathrm{pointCross}(c_0 \otimes v))$.
+Uniqueness of \texttt{ProdCornerRel} then yields $-[\zeta_0] = -\mathrm{pointCross}(c_0 \otimes v)$,
+so the two minus signs cancel and $[\zeta_0] = \mathrm{pointCross}(c_0 \otimes v)$.
