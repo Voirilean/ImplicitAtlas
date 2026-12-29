@@ -1,0 +1,87 @@
+\section{The corner value lemma: reduction to three flat children}
+\label{sec:corner-value}
+
+This card states and reduces the \emph{corner value lemma} for the boundary of the augmented
+virtual cochains of a flow category diagram: Pardon, \texttt{arXiv:1309.2370v6}, (4.3.1), \S7.2
+and \S7.3, equations (7.3.3)--(7.3.5).  The statement is
+\texttt{CornerValue.CornerValueStatement} of
+\texttt{src/ImplicitAtlas/Impl/Full/FA/AugBoundaryCorner/Defs.lean} (immutable, owned by
+\texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_DEFS}).
+
+\subsection{The statement}
+
+Let $c$ be a geometric context, $t$ a flow triple, $h : \mathrm{Supp}\,t$, let
+$u$ be normal product laws for the top atlas and let $W$ be a degree zero cycle of the cone of
+the boundary arrow.  Assume that $W$ represents $(-1)^{\mathrm{vdim}\,t}\omega$ on the top
+atlas, i.e.\ that at every point $z$ of the space the cone class of $W$ has the interior pinning
+value and the boundary pinning value of the section
+$\mathrm{sectionValue}(\sigma_t)\in R\otimes\mathbb Z\,\mathbb o$
+(\texttt{ConeValueHyp}).  Let $\beta$ be a degree zero cochain of the boundary flag diagram and
+$\kappa$ a degree one cochain supported below the top stratum with
+\[
+  \mathrm{incl}\,\kappa \;=\; -\,\mathrm{bdTop}\,W_{1}\;-\;D\beta ,
+\]
+i.e.\ $\mathrm{bdTop}\,W_{1}+D\beta$ is supported below the top stratum
+(\texttt{BetaEq}).
+
+For a chain of strata $\tau=(\tau_{0}<\dots<\tau_{p}=\mathrm{top})$ of length $p\ge 1$ with
+$\mathrm{codim}\,\tau_{0}=p$ and for an interior point $x$ of the open stratum $\tau_{0}$, the
+component $\beta_{\tau}$ of $\beta$ on $\tau$ is a degree zero cochain of
+$C_{\mathrm{vir}}(X_{\le\tau_{0}},\partial;\,A_{\ge\tau_{p}})$; enlarging the atlas
+(\texttt{extendMap}) gives a cochain of $C_{\mathrm{vir}}(X_{\le\tau_{0}},\partial;\,A_{\ge\tau_{0}})$.
+The lemma says: this enlarged component is a \emph{cycle} at $x$ whose class has the value
+\[
+  -(-1)^{p(p-1)/2}(-1)^{\mathrm{vdim}\,t}\;\cdot\;\bigl(1\otimes
+  \text{the iterated boundary of }\omega\text{ along }\tau\bigr)
+  \;=\; \texttt{cornerSign}\,c\,t\,p \bullet (1\otimes\texttt{cornerSection}\,c\,t\,h\,p\,\tau),
+\]
+i.e.\ \texttt{IsRelValueAt} holds with the pinning value
+\texttt{ResolutionPinning.IntValue} of that section.
+
+\subsection{The decomposition}
+
+Write \texttt{BodyAt} for the conclusion of the lemma at a fixed length $p$ (with $W$, $\beta$,
+$\kappa$ fixed), and \texttt{ClosureAt} for its first half: the enlarged component is a cycle.
+The statement is the conjunction over $p\ge1$ of \texttt{BodyAt}, so it splits into three
+independent flat children, all stated in
+\texttt{src/ImplicitAtlas/Specs/Full/FA/AugCornerValueParts.lean}.
+
+\begin{enumerate}
+\item \textbf{Closure} (\texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_VALUE\_CLOSED},
+  \texttt{ClosureStatement}).  For every $p\ge1$, every chain $\tau$ of length $p$ and every
+  interior point $x$ of $\tau_{0}$: the enlarged component of $\beta$ on $\tau$ is a cycle at
+  $x$.  This is the flag-algebra half of the lemma: the component of $D\beta$ on $\tau$ is
+  $(-1)^{p}d\beta_{\tau}+\sum_{a}\mathrm{push}\,\beta_{(a,\tau)}$, and the terms pushed from the
+  proper subchains, as well as the component of $\mathrm{incl}\,\kappa$, vanish at the interior
+  point $x$ of $\tau_{0}$.
+\item \textbf{Codimension one} (\texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_VALUE\_P1},
+  \texttt{P1Statement}).  The case $p=1$, i.e.\ (7.3.3): on a codimension one stratum $\tau_{0}$
+  the component of $\beta$ has the value $-(-1)^{\mathrm{vdim}\,t}\,\mathrm{d}\omega|_{\tau_{0}}$,
+  the boundary value of $\omega$.  The $(\mathrm{top})$-component of
+  $\mathrm{incl}\,\kappa=-\mathrm{bdTop}\,W_{1}-D\beta$ gives
+  $\mathrm{d}\beta_{\mathrm{top}}+\sum_{s}\mathrm{bdPush}\,\beta_{(s,\mathrm{top})}=-W_{1}$, so
+  the first component of the cone cycle $W_{x}:=-\mathrm{res}_{x}W+\mathrm{d}(-\mathrm{res}_{x}\beta_{\mathrm{top}})$
+  is $-\mathrm{push}\,\beta_{\tau}$; the boundary clause of \texttt{IsConeValueAt} together with
+  the boundary pinning lemma reads off the value of $W_{x}$, the face step transports it to the
+  face, and \texttt{ExtendMapValueStatement} enlarges it to the atlas of $\tau_{0}$.
+\item \textbf{Induction step} (\texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_VALUE\_STEP},
+  \texttt{StepStatement}).  For $p\ge1$: if the value is known on all chains of length $p$, then
+  it is known on all chains of length $p+1$ (7.3.4)--(7.3.5).  Each application of the boundary
+  operator contributes the sign $(-1)^{p}$, which produces the factor
+  $(-1)^{p(p-1)/2}$ of \texttt{cornerSign}.
+\end{enumerate}
+
+\subsection{The reduction}
+
+The reduction file \texttt{Value/Main.lean} performs the induction on $p$.  The closure child is
+instantiated once at the fixed $W,\beta,\kappa$, giving \texttt{ClosureAt}; then
+\[
+  \forall q\ge1,\ \texttt{BodyAt}\ q
+\]
+is proved by induction on $q$: for $q=1$ (i.e.\ $q-1=0$) the base child gives
+\texttt{BodyAt} $1$; for $q\ge2$ the step child applied at $q-1\ge1$ with the induction
+hypothesis gives \texttt{BodyAt} $(q-1+1)$.  Specialising at the given $p$ and discharging the
+superfluous length hypothesis yields exactly \texttt{CornerValueStatement}.
+
+The mathematical content of the three children is not used in the reduction: the reduction is
+checked by the kernel against the three child contracts only.
