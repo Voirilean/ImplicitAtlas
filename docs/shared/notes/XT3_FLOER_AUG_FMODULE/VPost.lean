@@ -104,19 +104,24 @@ theorem postFace (e : FaceDatum T X) {s t : D.X.Strata X} (h : s ≤ t) :
     shiftMap_eqToHom, ← Category.assoc, ← shiftMap_comp, Category.assoc, eqToHom_trans,
     eqToHom_refl, Category.comp_id]
 
-set_option maxHeartbeats 2400000 in
-theorem postProd (d : ProdDatum T X Y) {s t : D.X.Strata X} {x y : D.X.Strata Y}
-    (h : s ≤ t) (k : x ≤ y) :
-    (bp coh oc pc prods d).app (s,x) (t,y) ⟨h,k⟩ ≫
-      (bdApp coh T).app (prodStratum D.X d s x) (prodStratum D.X d t y) (prodStratum_mono D.X d h k) = prd d (prods d).input h k := by
-  change shiftedProd (-X.vdim) (-Y.vdim) (-T.vdim) (by rw [vdim_prod d]; ring)
-      (prodApp (prods d).input h k) ≫
-        shiftMap (bdArrowApp data T (prodStratum_mono D.X d h k)) (-T.vdim) = _
-  unfold prd shiftedProd prodApp
-  rw [Category.assoc, Category.assoc, unshift_natural, bdArrowApp,
-    dif_neg (not_isTopPair_prod (d:=d) s t x y), shiftMap_eqToHom, ← Category.assoc (shiftMap (prodComp _ _ _ ≫ _) _),
-    ← shiftMap_comp, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
 
+theorem postShiftProd {C E B B' : HA.ComplexOf R} (a b c : ℤ) (h : c=a+b + -1)
+    (p : HA.tensorCx C E ⟶ shiftCx (-1) B) (e : B'=B) (u : B' ⟶ B) (hu : u=eqToHom e) :
+    shiftedProd a b c h (p ≫ eqToHom (congrArg (shiftCx (-1)) e.symm)) ≫ shiftMap u c =
+      shiftedProd a b c h p := by
+  subst B' u
+  simp only [eqToHom_refl, shiftMap_id, Category.comp_id]
+
+theorem postProd (d : ProdDatum T X Y) (pin : ProductInput data d)
+    {s t : D.X.Strata X} {x y : D.X.Strata Y} (h : s ≤ t) (k : x ≤ y) :
+    shiftedProd (-X.vdim) (-Y.vdim) (-T.vdim) (by rw [vdim_prod d]; ring)
+      (prodApp pin h k) ≫ shiftMap (bdArrowApp data T (prodStratum_mono D.X d h k))
+        (-T.vdim) = prd d pin h k := by
+  have hn := not_isTopPair_prod (D:=D) (d:=d) s t x y
+  exact postShiftProd (-X.vdim) (-Y.vdim) (-T.vdim) (by rw [vdim_prod d]; ring)
+    (prodComp pin h k)
+    (bdTerm_of_not data T (prodStratum_mono D.X d h k) hn)
+    (bdArrowApp data T (prodStratum_mono D.X d h k)) (dif_neg hn)
 end
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
 end
