@@ -1,3 +1,4 @@
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.GrowSigned
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Vertex
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.PartialCross
 open CategoryTheory
@@ -9,7 +10,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 750000
+set_option maxHeartbeats 1300000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 variable {R}
@@ -44,17 +45,18 @@ theorem vertex_formula :
               (pcv R (closedA data Y h') K L k q hq y))
             (seedTop R (A.atlas T (prodStratum D.X d b b')).atlas.lab
               (data.seedAt T (prodStratum D.X d b b')) (extra (prodIdx A.index d b b'))) := by
-  obtain ⟨g,hg,fg,H⟩ := partial_formula R (pin.exterior h h') I J K L
-  refine ⟨g,hg,fg,?_⟩
+  have W := partial_formula R (A := closedA data X h) (B := closedA data Y h') (P := pin.atlas h h')
+    (hA := data.units X b) (hB := data.units Y b') (hP := pin.units h h') (pin.exterior h h') I J K L
+  let g := W.choose
+  have hg := W.choose_spec
+  refine ⟨g,hg.1,hg.2.1,?_⟩
   intro p q z hp hq hz ez x y
   have hd : rank (A.atlas X b).atlas.lab + rank (A.atlas Y b').atlas.lab =
       rank (pin.atlas h h').lab := g.dim
   have hn : (A.atlas X b).baseStrata.dim ⟨a,h⟩ + (A.atlas Y b').baseStrata.dim ⟨a',h'⟩ +
       (rank (pin.atlas h h').lab:ℤ)-(p+q:ℕ)=n := by omega
-  refine (grow_pcv R (pin.ident h h') (data.seedAt T (prodStratum D.X d b b')) _ _
-    (productIndex_mono e₁ e₂) n (p+q) z hn hz ez
-    (pp R (pin.exterior h h') I J K L m k n hm x y)).trans ?_
-  rw [H m k n hm p q hp hq hn x y,map_smul,LinearMap.smul_apply]
-  rfl
+  exact grow_signed R (pin.ident h h') (data.seedAt T (prodStratum D.X d b b'))
+    (productIndex I K) (productIndex J L) (productIndex_mono e₁ e₂) n (p+q) z hn hz ez
+    (pp R (pin.exterior h h') I J K L m k n hm x y) _ _ (hg.2.2 m k n hm p q hp hq hn x y)
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
