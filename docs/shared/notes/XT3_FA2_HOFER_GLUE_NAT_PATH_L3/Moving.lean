@@ -89,9 +89,10 @@ theorem shift_view {γ : unitInterval → unitInterval} {δ₀ : ℝ}
   · have heq : τ s y = σ s (y + v) := by
       apply ContinuousLinearEquiv.toContinuousLinearMap_injective
       rw [hτ,hσ]
-      simp only [standardMatrix,hj _ y hy,hu _ y hy,PiLp.add_apply]
+      have hv : (y+v) 1 = y 1 + v 1 := rfl
+      simp only [standardMatrix,hj _ y hy,hu _ y hy,hv]
     simp only [one_smul,pull,heq]
-  · have hzero := hs s (y + v) (le_of_not_ge (mt (hc y) hy))
+  · have hzero := hs s (y + v) ((lt_of_not_ge (mt (hc y) hy)).le)
     simp only [one_smul,pull,hzero,ContinuousLinearMap.comp_zero]
 
 theorem moving_shift
