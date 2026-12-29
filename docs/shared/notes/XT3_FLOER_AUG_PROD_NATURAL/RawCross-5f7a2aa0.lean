@@ -44,12 +44,16 @@ abbrev crossPair (A : GA.Atlas X ι d) (B : GA.Atlas Y κ e)
   Pairing (based A.lab (baseOf A I J)) (based B.lab (baseOf B K L))
     (based P.lab (baseOf P (productIndex I K) (productIndex J L)))
 
+def partialArrow (I J : Finset ι) (K L : Finset κ) :=
+  ext.partialProduct I J K L (fullSupport X) (fullSupport Y) ≫
+    eqToHom (congrArg (partialRel P R (productIndex I K) (productIndex J L)).obj
+      productSupport_fullSupport)
+
 def pp (I J : Finset ι) (K L : Finset κ) (i j n : ℤ) (h : i+j=n)
     (x : (partialCx R A I J).X i) (y : (partialCx R B K L).X j) :
     (partialCx R P (productIndex I K) (productIndex J L)).X n :=
-  ((ext.partialProduct I J K L (fullSupport X) (fullSupport Y) ≫
-    eqToHom (congrArg (partialRel P R (productIndex I K) (productIndex J L)).obj
-      productSupport_fullSupport)).f n).hom (tensorIn _ _ n i j h (x ⊗ₜ[R] y))
+  ((partialArrow R ext I J K L).f n).hom
+    (HA.tensorIn (partialCx R A I J) (partialCx R B K L) n i j h (x ⊗ₜ[R] y))
 
 theorem pp_zero_left (I J : Finset ι) (K L : Finset κ) (i j n : ℤ) (h : i+j=n)
     (y : (partialCx R B K L).X j) : pp R ext I J K L i j n h 0 y = 0 := by

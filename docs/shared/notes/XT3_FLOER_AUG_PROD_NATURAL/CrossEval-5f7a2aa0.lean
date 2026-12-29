@@ -39,9 +39,9 @@ theorem from_support (I J : Finset ι) (K L : Finset κ)
   exact hxy
 
 theorem cross_eval (I J : Finset ι) (K L : Finset κ) :
-    CrossAt R ext I J K L (ext.partialProduct I J K L (fullSupport X) (fullSupport Y) ≫
-        eqToHom (congrArg (partialRel P R (productIndex I K) (productIndex J L)).obj
-          productSupport_fullSupport)) :=
-  from_support R ext I J K L _ (at_full R ext I J K L)
+    CrossAt R ext I J K L (partialArrow R ext I J K L) := by
+  unfold partialArrow
+  exact from_support R ext I J K L _ (at_full R ext I J K L)
+
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
