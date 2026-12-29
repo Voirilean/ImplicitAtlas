@@ -1,0 +1,52 @@
+\section*{命题 5.3.4 的固定符号传递}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，定义 5.3.2、
+命题 5.3.4 与式 (5.3.3)，第 44--45 页。对应的 Lean 声明为
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.}\\
+\texttt{EulerData.Sign.Transport.proved}。先固定任意
+$\sigma:\mathbb N\to\mathbb N\to\mathbb Z^\times$，再证
+\texttt{SectionSignTransport}$(\sigma)$。该蕴含保留虚类同伦、紧支 Euler
+同伦、正则化与同一 $\sigma$ 的正则情形四项输入。它不选择符号，也不证明
+正则情形的比较。
+
+若 $n<r$，定向系数复形集中在零次，而覆盖次数 $p$ 非负，故总次数
+$n-r$ 的每个分量都是零模。取同调、在覆盖上取直和再取商仍为零，虚类
+泛函必为零。以下设 $p+r=n$，任取包含 $s^{-1}(0)$ 的开集 $U$。
+
+\paragraph{局部化。}
+式 (5.3.3) 要求整条零点轨迹投影落在 $U$。
+\texttt{localRegular} 先检验给定正则化的轨迹。若该轨迹超出 $U$，
+则按已集成的 \texttt{Sign.Regularization} 的参数 Sard 构造重选扰动，
+以零点为中心在平凡化域与 $U$ 的交内取光滑隆起函数。
+有限多个非零区域覆盖原零集，支撑之并是 $U$ 内的紧集。
+在扰动族的每个零点，必有一组加权标架有效，故参数导数满射。
+取正则参数并沿线段同伦，所有零点始终在上述紧集中。
+空零集允许空的有限族。
+
+\paragraph{紧支 Euler 类与上积。}
+设 $D\subset U$ 是同伦零点轨迹的紧投影。底空间上的紧支等式本身
+不能直接限制到任意开集。\texttt{local\_euler} 使用定义 5.3.2 的
+相对版本 \texttt{SmoothEuler.Euler.sectionClass\_homotopy}，
+在 $(B,B\setminus D)$ 比较两端的 Thom 拉回，再拉回到 $(U,U\setminus D)$。
+\texttt{local\_rep} 用拉回合成律与支撑扩大恒等式识别两端，得
+$e_c(E,s)|_U=e_c(E,s')|_U$，这里的记号指在 $U$ 内保留零集支撑的类。
+因此合同中的全空间紧支同伦前提可保留而无需单独调用。
+
+\texttt{transfer\_cup} 固定给定上积见证中 $\alpha$ 的交错上闭链。
+把每个相对覆盖与其覆盖相交，按有序单形公式左乘。由
+$d(a\smile b)=(-1)^p a\smile db$，右因子上的相对上边界映为上边界。
+为处理未必保序的加细，将两组指标按有序不交并排列，两端嵌入均保序，
+故两个积来自同一上闭链。这也允许扩大紧支撑。原覆盖到自交覆盖
+的对角映射给回所指定的积。于是存在正则端点上的积 $c'$，在
+$H_c^n(U;o_B)$ 中与原积 $c$ 相等，无需假定两端零集相同。
+
+\paragraph{比较。}
+为正则端点选有限截面图册、典范定向及虚类。边界为空，故消失层
+到定向层的包含在上同调上可逆，可构造同一 $\alpha$ 的端点限制。
+由 (5.3.3) 两端虚类在这些限制上取值相同。最后用正则端点公式及
+$c,c'$ 的紧支等式，得到
+\[
+  v(a)=v'(a')=\sigma(n,r)\,\mu([c'])=\sigma(n,r)\,\mu([c]).
+\]
+维数、秩、系数环、邻域、Thom 类和基底基本类泛函均保持不变。
