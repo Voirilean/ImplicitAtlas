@@ -1,0 +1,39 @@
+\section*{Determinant-Line Compatibility Along Tube Deformation (\texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_TUBE\_DET})}
+
+\subsection*{Target and Literature Reference}
+This note documents the formal proof of \texttt{ImplicitAtlas.Full.EL.FloerTubeDetCompat} in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/ChoiceIndep/Tube/Det/Basic.lean},
+implementing the determinant-line transport step of intermediate-orbit tube independence in
+Pardon~\cite[\S C.13.5, pp.~197--199]{Pardon} (arXiv:1309.2370v6) and
+Floer--Hofer~\cite[Theorem~10 and Theorem~2]{FH93}.
+
+\subsection*{Statement}
+Let $(m_1, m_2)$ be a matching pair of modelled Floer data, $F$ a geometric tube deformation family
+between pregluing diagrams $d_1 = F.d_1$ (in tube $A_1$) and $d_2 = F.d_2$ (in tube $A_2$) at neck
+length $L$, carrying a transport $t_0 = F.\mathrm{transport} : \mathrm{FloerTransport}\;d_1.\mathrm{glued}\;d_2.\mathrm{glued}$.
+Let $(S_1, \kappa_1, \Phi_1)$ and $(S_2, \kappa_2, \Phi_2)$ be glued stabilization data, kernel isomorphisms,
+and orientation isomorphisms such that:
+\begin{itemize}
+  \item $S_1$ and $S_2$ match the same compactly supported stabilizations $(C_1, C_2)$ and auxiliary inner product $I$;
+  \item $\Phi_1$ satisfies \texttt{FloerGluingFormula} for $(d_1, S_1, \kappa_1)$ and $\Phi_2$ satisfies \texttt{FloerGluingFormula} for $(d_2, S_2, \kappa_2)$;
+  \item $K : \mathrm{FloerTubeKernelFamily}\;F\;S_1\;S_2\;\kappa_1\;\kappa_2$ provides a continuous surjective family of stabilizations $L_{3,\tau}$ and a continuous family of kernel isomorphisms $\kappa_\tau$ along $t_0.\mathrm{path}$ matching the conjugated endpoint data at $\tau = 0, 1$.
+\end{itemize}
+Then for every $t : \mathrm{FloerTransport}\;d_1.\mathrm{glued}\;d_2.\mathrm{glued}$,
+\[
+  \Phi_1 \circ (t.\mathrm{orientation}\;h) = \Phi_2
+\]
+(written in diagram order as \texttt{FloerGluingCompat h F.d₁ F.d₂ Φ₁ Φ₂}).
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Operator-norm continuity on finite-dimensional domains} (\texttt{continuous\_clm\_of\_pointwise}):
+  Since $\mathrm{Aux}(S_1.n_1 + S_1.n_2)$ and $V = \ker_{\mathrm{stab}}(m_1.\mathrm{op}, S_1.L_1) \times \ker_{\mathrm{stab}}(m_2.\mathrm{op}, S_1.L_2)$ are finite-dimensional real normed spaces, pointwise continuity of $K.L_{3,\tau}$ and $K.\kappa_\tau$ upgrades to norm-continuous families of bounded linear maps $M : [0,1] \to (\mathrm{Aux}\;N \to_L t_0.Y)$ and $\Psi : [0,1] \to (V \to_L \mathrm{Aux}\;N \times t_0.W)$ by expanding in a finite basis via rank-one operators.
+  \item \textbf{Endpoint conjugation and family transport} (\texttt{gluingFormula\_along\_tube}):
+  Because $S_1$ and $S_2$ both match $(C_1, C_2, I)$, we obtain natural index casts between $(S_1.n_1, S_1.n_2, S_1.L_1, S_1.L_2)$ and $(S_2.n_1, S_2.n_2, S_2.L_1, S_2.L_2)$, intertwining the endpoint frames via \texttt{push\_joinedFrame} and \texttt{stabilizationScalar\_cast}.
+  Applying conjugation naturality (\texttt{stabilizationScalar\_conj}) at both endpoints $\tau = 0$ and $\tau = 1$ and continuous stabilization family transport (\texttt{transport\_along\_stabilization}) along $t_0.\mathrm{path}$ (with endpoint determinant ratios equal to $\det(\mathrm{id}) = 1 > 0$) shows that
+  $\Phi_1 \circ (t_0.\mathrm{orientation}\;h)$ evaluates identically to $\Phi_1$ on the matched joined stabilization frames, hence satisfies \texttt{FloerGluingFormula F.d₂ S₂ κ₂}.
+  \item \textbf{Uniqueness and path independence} (\texttt{proved}):
+  By uniqueness of the orientation isomorphism satisfying \texttt{FloerGluingFormula} (\texttt{HoferGluing.Formula.proved}), we obtain
+  $\Phi_1 \circ (t_0.\mathrm{orientation}\;h) = \Phi_2$.
+  Finally, path independence of Floer orientation transport (\texttt{HoferLocal.PathIndependence.proved}, \cite[Theorem~2]{FH93}) yields $t.\mathrm{orientation}\;h = t_0.\mathrm{orientation}\;h$ for every $t : \mathrm{FloerTransport}\;d_1.\mathrm{glued}\;d_2.\mathrm{glued}$, completing the proof.
+\end{enumerate}
