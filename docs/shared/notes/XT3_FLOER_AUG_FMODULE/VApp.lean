@@ -10,7 +10,7 @@ variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {D : FlowCategoryDiagram Z
   {data : AugmentationData A R}
 open ResolutionPullback.Atlas FaceObs ActObs ProdNatural VA
 open scoped Classical
-set_option maxHeartbeats 830000
+set_option maxHeartbeats 650000
 set_option synthInstance.maxHeartbeats 500000
 
 
@@ -130,9 +130,9 @@ theorem vleft
             (tensEq (postFace coh oc pc faces e h.1) (rfl : 𝟙 ((rd coh Y).obj _ _ h.2) = _))
             (prdHEq d (prods d).input (faceStratum_mono D.X e h.1) h.2)
             (pcast (data:=data) d (faceStratum_mono D.X e h.1) h.2)).symm)
-      dsimp only [rp, rf, HA.DiagramHom.comp, comapHom] 
-      dsimp only [bp, diagProd, prodHom, tensorDiagramHom, bdApp, shiftedHom, bdArrow,
-        HA.DiagramHom.id] at qv ⊢
+      dsimp only [rp,rf,HA.DiagramHom.comp,comapHom,HA.DiagramHom.id,bp,diagProd,
+        prodHom,tensorDiagramHom,bdApp,shiftedHom,bdArrow,rd,bdg,HA.Diagram.tensor,
+        shiftDiagram,relDiag,bdDiag,comapDiagram] at qv ⊢
       exact qv)
   rw [totalId] at HV
   exact HV
@@ -171,9 +171,9 @@ theorem vright
             (tensEq (rfl : 𝟙 ((rd coh X).obj _ _ h.1) = _) (postFace coh oc pc faces e h.2))
             (prdHEq d (prods d).input h.1 (faceStratum_mono D.X e h.2))
             (pcast (data:=data) d h.1 (faceStratum_mono D.X e h.2))).symm)
-      dsimp only [rp, rf, HA.DiagramHom.comp, comapHom] 
-      dsimp only [bp, diagProd, prodHom, tensorDiagramHom, bdApp, shiftedHom, bdArrow,
-        HA.DiagramHom.id] at qv ⊢
+      dsimp only [rp,rf,HA.DiagramHom.comp,comapHom,HA.DiagramHom.id,bp,diagProd,
+        prodHom,tensorDiagramHom,bdApp,shiftedHom,bdArrow,rd,bdg,HA.Diagram.tensor,
+        shiftDiagram,relDiag,bdDiag,comapDiagram] at qv ⊢
       exact qv)
   rw [totalId] at HV
   exact HV
@@ -213,8 +213,9 @@ theorem vtriple
           (tensEq (rfl : 𝟙 ((rd coh A₁).obj x s h₁) = _) (postProd d₃ (prods d₃).input h₂ h₃))
           (prdHEq d₄ (prods d₄).input h₁ (prodStratum_mono D.X d₃ h₂ h₃))
           (pcast (data:=data) d₄ h₁ (prodStratum_mono D.X d₃ h₂ h₃))).symm)
-      dsimp only [rp, rf, HA.DiagramHom.comp, comapHom] 
-      dsimp only [bp, diagProd, prodHom, tensorDiagramHom, bdApp, shiftedHom, bdArrow] 
+      dsimp only [rp,rf,HA.DiagramHom.comp,comapHom,HA.DiagramHom.id,bp,diagProd,
+        prodHom,tensorDiagramHom,bdApp,shiftedHom,bdArrow,rd,bdg,HA.Diagram.tensor,
+        shiftDiagram,relDiag,bdDiag,comapDiagram] at qv ⊢
       exact qv)
   exact HV
 end

@@ -1,3 +1,4 @@
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.Degrees
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.Crossing
 noncomputable section
 
@@ -10,7 +11,8 @@ variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {D : FlowCategoryDiagram Z
   {data : AugmentationData A R}
 open ResolutionPullback.Atlas FaceObs ActObs ProdNatural VA
 open scoped Classical
-set_option maxHeartbeats 2500000
+set_option maxHeartbeats 1550000
+set_option maxRecDepth 8000
 set_option synthInstance.maxHeartbeats 500000
 
 
@@ -70,9 +72,12 @@ theorem realizes : (product d pin x y).Realizes (Cell.pm d pin x y) := by
     have hn : x.B.dim+y.B.dim+(rank (pin.atlas x.B.h y.B.h).lab:ℤ)-(p+q:ℕ)=n := by
       unfold wt at hp hq
       omega
-    exact grow_signed R φ (data.seedAt T _) _ _ e n (p+q) l hn hl ez
+    have qv := grow_signed R (pin.ident x.B.h y.B.h)
+      (data.seedAt T (prodStratum D.X d x.B.t y.B.t)) (productIndex x.I y.I) (productIndex x.J y.J)
+      (productIndex_mono x.le y.le) n (p+q) l hn hl ez
       (pp R (pin.exterior x.B.h y.B.h) x.I x.J y.I y.J m k n hm a b) _ _
       (hg.2.2 m k n hm p q hp hq hn a b)
+    exact qv
 
 end Cell
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
