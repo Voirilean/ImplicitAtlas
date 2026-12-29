@@ -8,7 +8,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 1300000
+set_option maxHeartbeats 2200000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 variable {R}
@@ -60,8 +60,16 @@ theorem vertex_square (m k : ℤ) (p q : ℕ)
       (rank (A.atlas Y b').atlas.lab:ℤ)-P₂=k-a'.codim+q :=
     ⟨((A.atlas Y b').baseStrata.dim ⟨a',h'⟩ + (rank (A.atlas Y b').atlas.lab:ℤ)-(k-a'.codim+q)).toNat,
       by omega⟩
-  obtain ⟨u,hu,fu,H⟩ := vertex_formula data d pin h h' e₁ e₂ _ _ n en
-  obtain ⟨g,hg,fg,G⟩ := vertex_formula data d pin i i' e₃ e₄ _ _ n' en'
+  have U := vertex_formula data d pin h h' e₁ e₂ (m-a.codim+p) (k-a'.codim+q) n en
+  let u := U.choose
+  have hu := U.choose_spec.1
+  have fu := U.choose_spec.2.1
+  have H := U.choose_spec.2.2
+  have V := vertex_formula data d pin i i' e₃ e₄ (m-c.codim+p) (k-c'.codim+q) n' en'
+  let g := V.choose
+  have hg := V.choose_spec.1
+  have fg := V.choose_spec.2.1
+  have G := V.choose_spec.2.2
   let E := added (A.atlas X e).atlas.lab (restrIdx A.index r)
   let F := added (A.atlas Y e').atlas.lab (restrIdx A.index r')
   let H₀ := added (A.atlas T (prodStratum D.X d b b')).atlas.lab (prodIdx A.index d b b')
@@ -95,17 +103,17 @@ theorem vertex_square (m k : ℤ) (p q : ℕ)
   have hz : (A.atlas T (prodStratum D.X d b b')).baseStrata.dim
       ⟨prodStratum D.X d a a',u₀⟩ + (rank (A.atlas T (prodStratum D.X d b b')).atlas.lab:ℤ)-
       (P₁+P₂+H₀:ℕ)=n := by
-    rw [dim_product d]
+    rw [dim_product d h h']
     omega
   have hz' : (A.atlas T (prodStratum D.X d e e')).baseStrata.dim
       ⟨prodStratum D.X d c c',s⟩ + (rank (A.atlas T (prodStratum D.X d e e')).atlas.lab:ℤ)-z=n' := by
-    rw [dim_product d]
+    rw [dim_product d i i']
     omega
   apply heq_of_pcv R (closedA data T s) _ _ hI hJ n' z hz'
   rw [map_smul,map_smul,
     G (P₁+E) (P₂+F) z hp' hq' hz' ez,
-    step_pcv data X i l r I J e₁ _ _ _ P₁ (P₁+E) hp hp' rfl,
-    step_pcv data Y i' l' r' K L e₂ _ _ _ P₂ (P₂+F) hq hq' rfl,
+    step_pcv data X i l r I J e₁ (m-a.codim+p) (m-c.codim+p) (by omega) P₁ (P₁+E) hp hp' rfl,
+    step_pcv data Y i' l' r' K L e₂ (k-a'.codim+q) (k-c'.codim+q) (by omega) P₂ (P₂+F) hq hq' rfl,
     step_pcv data T s m₀ t _ _ e₅ n n' et (P₁+P₂+H₀) z hz hz' rfl,
     H P₁ P₂ _ hp hq hz rfl,map_smul,LinearMap.smul_apply,smul_smul,smul_smul]
   have hb := congrArg₂ (baseOf (closedA data T s)) hI hJ

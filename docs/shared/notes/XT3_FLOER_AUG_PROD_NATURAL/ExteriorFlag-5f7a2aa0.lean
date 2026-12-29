@@ -1,4 +1,4 @@
-import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.RelFlags
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.RelEval
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
 noncomputable section
@@ -36,12 +36,12 @@ theorem ext_flags (i j n : ℤ) (h : i+j=n)
       (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) * (-1:R)^π.invCount) •
       place P hP (route σ τ π) (route_lo σ τ π) (route_hi σ τ π) n
         (pp R ext (σ 0) (σ (Fin.last p)) (τ 0) (τ (Fin.last q)) (i+p) (j+q) (n+(p+q:ℕ)) (by omega) x y) := by
-  exact rel_flags σ τ (A := A) (B := B) (P := P) (hA := hA) (hB := hB) (hP := hP)
+  exact rel_eval σ τ (A := A) (B := B) (P := P) (hA := hA) (hB := hB) (hP := hP)
     (ext.rel (fullSupport X) (fullSupport Y) ≫
       eqToHom (congrArg (virtualRel P R hP).obj productSupport_fullSupport))
-    (fun a b => ext.partialProduct a.1 b.1 a.2 b.2 (fullSupport X) (fullSupport Y) ≫
-      eqToHom (congrArg (partialRel P R (productIndex a.1 a.2) (productIndex b.1 b.2)).obj
+    (fun I J K L => ext.partialProduct I J K L (fullSupport X) (fullSupport Y) ≫
+      eqToHom (congrArg (partialRel P R (productIndex I K) (productIndex J L)).obj
         productSupport_fullSupport))
-    (ActProd.rel_full R ext) i j n h x y
+    (ActProd.rel_full R ext) (pp R ext) (fun _ _ _ _ _ _ _ _ _ _ => rfl) i j n h x y
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
