@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP\_R: Right-Endpoint $L^2$-Closeness Estimate for Iterated Two-Fold vs.\ Simultaneous Three-Fold Floer Gluing}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Literature Alignment}
+
+This note documents the formal proof of the target statement
+\texttt{ImplicitAtlas.Full.EL.FloerGluingAssoc.TripleEndpointClosenessRightStep},
+realized as
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Associativity.EndpointCompare.RightCompare.proved}
+in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Associativity/EndpointCompare/RightCompare.lean}.
+
+\paragraph{Literature correspondence.}
+\begin{itemize}
+  \item J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S C.13.5 (pp.~197--199), specifically the endpoint comparison criteria (C.13.22)--(C.13.24) comparing the iterated two-fold gluing isomorphism $\kappa_R \circ (\mathrm{id} \times \kappa_{23})$ at $\tau = 1$ against the simultaneous three-fold orthogonal projection $\Psi_1$ of the triple pregluing $G_1$.
+  \item A.~Floer and H.~Hofer, \emph{Coherent orientations for periodic orbit problems in symplectic geometry}, Math.\ Z.\ 212 (1993), 13--38 ([FH93]), Proposition~9 (approximate right inverse and Neumann-series projection error on long necks) and Theorem~10 (associativity of coherent gluing).
+\end{itemize}
+
+\paragraph{Target theorem.}
+Given smooth triple gluing data $D = (m_1, m_2, m_3, C_1, C_2, C_3, A_q, A_r, R_0)$ with weighted Sobolev regularity $k \ge 5$ and exponential weight $\delta > 0$, there exists a threshold $M_1 \ge R_0 + 4$ depending only on $D$ such that for all neck lengths $L_1, L_2, L'_2, L'_1$ satisfying $M_1 \le L_1$, $M_1 + L_1 \le L_2$, $M_1 \le L'_2$, $M_1 + L'_2 \le L'_1$, any iterated gluing data $g_L, g_R$, any continuous triple gluing family $F$, and any triple orthogonal projection $\Psi_1$ of $F.G(1)$ onto $\ker(F.\mathrm{path}(1) + F.M(1))$, every $x \in D.K = K_1 \times (K_2 \times K_3)$ satisfies
+\[
+  \bigl\| F.\mathrm{rightIteratedEquiv}(x) - \Psi_1(x) \bigr\|_{L^2 \oplus \ell^2}
+  \;\le\; \frac{1}{4}\,\|x\|_{\mathrm{triple}, L^2}.
+\]
+
+\section{Proof Architecture}
+
+The Lean formalization is organized into seven modular sections:
+
+\begin{enumerate}
+  \item \textbf{Section~1 (Orthogonal Projection Reduction and Step-1 Control).}
+  By orthogonality of both $F.\mathrm{rightIteratedEquiv}(x)$ (via $g_R.S_R.\mathrm{proj\_ortho}$) and $\Psi_1(x)$ (via $hP_1.\mathrm{ortho}$) onto the same stabilized kernel, Pythagoras yields
+  \[
+    \bigl\| F.\mathrm{rightIteratedEquiv}(x) - \Psi_1(x) \bigr\|_{L^2 \oplus \ell^2}
+    \;\le\; \bigl\| u_R^{\mathrm{iter}}(x) - F.G(1)(x) \bigr\|_{L^2 \oplus \ell^2}
+  \]
+  (\texttt{rightIteratedEquiv\_sub\_Psi\_le}). Inserting the unprojected double pregluing $u_R^{\mathrm{dbl}}(x) = \mathrm{rightDoublePreglue}\,F\,x$ and applying the triangle inequality splits the bound into two terms:
+  \[
+    \bigl\| u_R^{\mathrm{iter}}(x) - u_R^{\mathrm{dbl}}(x) \bigr\|_{L^2 \oplus \ell^2}
+    + \bigl\| u_R^{\mathrm{dbl}}(x) - F.G(1)(x) \bigr\|_{L^2 \oplus \ell^2}.
+  \]
+  Using $|\mathrm{floerCut}(-s)| \le 1$ and shift invariance of the fundamental strip integral, \texttt{rightIteratedRawPreglue\_sub\_doublePreglue\_le} dominates the first term by the two-fold $L^2 \oplus \ell^2$ projection error $\|z_{23} - u_{23}\|_{L^2 \oplus \ell^2}$ on $g_R.d_{23}$.
+
+  \item \textbf{Section~2 (Cutoff Comparison Bound: $\le \frac{1}{8}$).}
+  On the finite-dimensional kernel $D.K$, \texttt{exists\_tripleL2Norm\_lower\_bound} provides $c_K > 0$ with $c_K \|x\| \le \|x\|_{\mathrm{triple}, L^2}$. Expanding $x$ in a finite basis of $D.K$, the difference $u_R^{\mathrm{dbl}}(x) - F.G(1)(x)$ has zero auxiliary component and its section component is supported on the far tails $y_1 \le -L'_1 + 2$ (for $m_1$) and $y_1 \ge L'_1 - L'_2 - 2$ (for $m_2$), while the $m_3$-contributions cancel identically. Dominated convergence on the fundamental strip (\texttt{strip\_tail\_neg\_tendsto\_zero}, \texttt{strip\_tail\_pos\_tendsto\_zero}) yields $M_{\mathrm{cut}} \ge R_0 + 4$ such that
+  \[
+    \bigl\| u_R^{\mathrm{dbl}}(x) - F.G(1)(x) \bigr\|_{L^2 \oplus \ell^2}
+    \;\le\; \frac{1}{8}\,\|x\|_{\mathrm{triple}, L^2}
+  \]
+  (\texttt{exists\_cutoff\_compare\_bound}).
+
+  \item \textbf{Section~3 (Neck Geometry on $g_R.d_{23}$).}
+  \texttt{d23\_const\_on\_neck} and \texttt{d23\_agrees\_with\_shifted\_pieces} verify that on $|s| \le L'_2 - R_0 - 1$ the glued path and map of $g_R.d_{23}$ agree with the constant orbit $r.\mathrm{loop}$ and $J_r$, and on $s \ge -1$ (resp.\ $s \le 1$) they agree with the shifted pieces $D.m_2$ (resp.\ $D.m_3$).
+
+  \item \textbf{Section~4 (Splitting and Cutoff-Shift Operators on $g_R.d_{23}$).}
+  Using the bounded right inverses $Q_2, Q_3$ of the surjective stabilized operators on $D.m_2, D.m_3$ (\texttt{exists\_bounded\_rightInverse}) and the closed-graph theorem on the Banach models, \texttt{exists\_d23SplitGlueOps} constructs bounded linear splitting operators $S_{\mathrm{pos}} : Y_{23} \to Y_2$, $S_{\mathrm{neg}} : Y_{23} \to Y_3$, reconstruction operators $\rho_{\mathrm{pos}}, \rho_{\mathrm{neg}}$ satisfying $\rho_{\mathrm{pos}} \circ S_{\mathrm{pos}} + \rho_{\mathrm{neg}} \circ S_{\mathrm{neg}} = \mathrm{id}$, and shifted cutoff inclusions $\mathrm{cutW}_{\mathrm{pos}}, \mathrm{cutW}_{\mathrm{neg}}$ into $W_{23}$.
+
+  \item \textbf{Section~5 (Weak Commutator Formula and Approximate Right Inverse).}
+  \texttt{weakEquation\_cutShift} derives the pointwise a.e.\ weak commutator formula for multiplying a shifted section by a smooth 1D cutoff $\varphi(s)$: the commutator is $\varphi'(s) \cdot \pi^{0,1}_{J_r}(ds \otimes \xi)$, formalized by \texttt{projDs}. Applying this to $Q_{\mathrm{approx}} \eta := (\mathrm{e}(Q_2(S_{\mathrm{pos}}\eta)_1, Q_3(S_{\mathrm{neg}}\eta)_1),\, \mathrm{cutW}_{\mathrm{pos}}(Q_2(S_{\mathrm{pos}}\eta)_2) + \mathrm{cutW}_{\mathrm{neg}}(Q_3(S_{\mathrm{neg}}\eta)_2))$, \texttt{exists\_d23ApproxInvData} computes exact a.e.\ formulas for $S_{\mathrm{pos}}(E_{\mathrm{err}}\eta)$, $S_{\mathrm{neg}}(E_{\mathrm{err}}\eta)$ (where $E_{\mathrm{err}} := (D_{23} + L_3) \circ Q_{\mathrm{approx}} - \mathrm{id}$) and for the pregluing defect $S_{\mathrm{pos}}\eta_0, S_{\mathrm{neg}}\eta_0$.
+
+  \item \textbf{Section~6 (Weighted Tail Calculus, Neumann Series, and Step-1 Error: $\le \frac{1}{8}$).}
+  \begin{itemize}
+    \item \emph{Pure tail calculus} (\texttt{floerTailNorm\_mul\_cutoff\_le}, \texttt{floerTailNorm\_reflectShift\_cutoff\_le}, \texttt{floerTailNorm\_constS\_matrix\_le}, \texttt{floerTailNorm\_tendsto\_zero}): combines the 1D Leibniz rule on \texttt{chartDirectionWord}, band zero-extension, the reflection-shift $R_L(t, s) = (t, 2L - s)$, and \texttt{Bound.farWeightedMultiplier} conjugated by axial shifts to obtain $L'_2$-uniform constants and exponential decay $e^{-\delta L'_2}$ on the cross-terms of $E_{\mathrm{err}}$.
+    \item \emph{Tube matrix smoothness and $L^2$ control} (\texttt{exists\_projDs\_tube\_matrix}, \texttt{exists\_floerL2NormSq\_bound}): constructs the smooth $1$-periodic coordinate transition matrices for \texttt{projDs} between source and target tubes along $r.\mathrm{loop}$, and bounds $\mathrm{floerL2NormSq}\,m\,w \le C \|w\|^2$ on any fixed $m$ via \texttt{FloerModels.proved}.
+    \item \emph{Neumann series and step-1 bound} (\texttt{exists\_neumann\_solution}, \texttt{exists\_d23\_proj\_error\_bound}): once $C_E e^{-\delta L'_2} \le \frac{1}{2}$, the Neumann series $\zeta = \sum_{n=0}^\infty (-1)^n E_{\mathrm{err}}^n \eta_0$ converges in $Y_{23}$ and yields $v = Q_{\mathrm{approx}}\zeta$ with $u_{23} - v \in \ker(D_{23} + L_3)$. Orthogonality of $z_{23}$ gives $\|z_{23} - u_{23}\|_{L^2 \oplus \ell^2} \le \|v\|_{L^2 \oplus \ell^2} \le 2\sqrt{C_v}(\|S_{\mathrm{pos}}\eta_0\| + \|S_{\mathrm{neg}}\eta_0\|)$. Expanding $\eta_0$ in the basis of $D.K$ and sending the tail cutoffs $L'_2 - 4 \to \infty$ gives a threshold $M_{23} \ge R_0 + 4$ beyond which $\|z_{23} - u_{23}\|_{L^2 \oplus \ell^2} \le \frac{1}{8}\,\|x\|_{\mathrm{triple}, L^2}$.
+  \end{itemize}
+
+  \item \textbf{Section~7 (Final Assembly).}
+  Setting $M_1 := \max(M_{\mathrm{cut}}, M_{23})$ in \texttt{proved} combines the $\frac{1}{8}$ step-1 projection bound with the $\frac{1}{8}$ cutoff comparison bound to establish the $\frac{1}{4}$ estimate of \texttt{TripleEndpointClosenessRightStep}.
+\end{enumerate}
+
+\section{Main Declarations}
+
+\begin{itemize}
+  \item \texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Associativity.EndpointCompare.RightCompare.proved} \\
+  Type: \texttt{ImplicitAtlas.Full.EL.FloerGluingAssoc.TripleEndpointClosenessRightStep}.
+\end{itemize}
+
+All proofs are axiom-free (relying only on standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and contain zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, or \texttt{native\_decide}.
+
+\end{document}
