@@ -100,3 +100,10 @@ unnecessary-sequence warning on Component. The remaining whnf timeout in
 Unshifted.lean:39:2 at 750000 heartbeats concerned the cast and scalar
 action on the composite. The next draft addresses this using factor_at
 and scale_flags, and replaces the unnecessary tactic sequence.
+
+3813e3cb-ae94-41cb-b5c5-585e7618a4f5, c0769e14-d54a-45c1-955a-d8a6ebd5e1fa
+and 5dab4ad0-e2ca-45ad-b197-2cca2eb63367 (exit 1) isolated the problem to
+different presentations of relV inside the composition of linear maps.
+In job 79d5e34f-f165-4a9e-815d-633265bc38f4, Scaled built after normalizing
+both sides with dsimp only [relV]. No additional assumption is needed.
+The previous Component warning was removed in this chain of builds.
