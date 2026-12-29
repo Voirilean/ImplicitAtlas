@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Algebraic Tower for the Corner Value Step (\texttt{XT3\_FLOER\_AUG\_BDRY\_CORNER\_VALUE\_STEP\_ALG})}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note documents the Lean~4 proof of \texttt{StepAlgStatement} in
+\texttt{ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.StepAlg}, split into three modules:
+\begin{itemize}
+  \item \texttt{StepAlg/Push.lean}: properties of \texttt{CornerStepParts.pushBdy} and the companion
+    relative pushforward \texttt{relBdy} over arbitrary compact sets (differentials, restrictions,
+    boundary arrow compatibility, composition, comparison with \texttt{pushOp} on \texttt{fullSupport},
+    and vanishing over points outside the lower stratum).
+  \item \texttt{StepAlg/Flag.lean}: flag-level algebra projecting the bar differential \texttt{flagD}
+    onto saturated suffix flags $\sigma$ (where only the $i=0$ face survives) and one-step prepended
+    flags $s :: \sigma$ (where only $i=0$ and $i=1$ survive), together with vanishing of
+    \texttt{inclSum} and \texttt{vertexInclAux} components.
+  \item \texttt{StepAlg/Main.lean}: construction of the local cone $0$-cycle tower
+    $W_0,\dots,W_p$ at an interior point $x$ of $\tau(0)$ along a saturated chain
+    $\tau(0) < \cdots < \tau(p+1) = \mathrm{top}$, verifying the base boundary value at $k=0$,
+    the boundary-sum decompositions \texttt{HasCornerBdDecomp} for $0 \le k < p$, and the
+    single-summand final relation \texttt{HasCornerFinalDecomp} at $k=p$.
+\end{itemize}
+
+\section{Proof Structure}
+Let $\sigma_k := \mathrm{tailFlag}(\tau,k)$ and $s_k := \sigma_k(0)$ (so $\operatorname{codim}(s_k)=k$,
+$s_0 = \mathrm{top}$, and $s_{p+1} = \tau(0)$).
+\begin{enumerate}
+  \item \textbf{Base level $k=0$:} Restrict $W$ to $\{x_0\}$ and add the cone coboundary
+    $d_{\mathrm{cone}}(-\mathrm{res}_{x_0}(\beta_{\sigma_0}), 0)$ to obtain $W_0$ homologous to
+    $\mathrm{res}_{x_0}(W)$. This preserves \texttt{HasCornerBdValueAt} (via
+    \texttt{ConeValueHyp} and \texttt{CoherenceProd.restr\_self'}) and by \texttt{BetaEq} at $\sigma_0$
+    yields $W_0^{(1)} = -\sum_{s < s_0,\, \mathrm{level}(x) \le s} \mathrm{pushBdy}_{s \to s_0}(\mathrm{res}_{x_s}(\beta_{s :: \sigma_0}))$.
+  \item \textbf{Intermediate levels $1 \le k \le p$:} Define
+    $W_k^{(2)} := \mathrm{res}_{x_k}(\beta_{\sigma_k})$ and
+    $W_k^{(1)} := (-1)^k \sum_{s < s_k,\, \mathrm{level}(x) \le s} \mathrm{pushBdy}_{s \to s_k}(\mathrm{res}_{x_s}(\beta_{s :: \sigma_k}))$.
+    Closure $d_{\mathrm{cone}}(W_k^{(1)}, W_k^{(2)}) = 0$ follows from \texttt{BetaEq} at $\sigma_k$
+    (for the second coordinate) and \texttt{BetaEq} at $s :: \sigma_k$ combined with double-sum
+    cancellation $(r,s) \leftrightarrow (s,u)$ (for the first coordinate).
+  \item \textbf{Decompositions and final step:} For $0 \le k < p$, separating the summand $s = s_{k+1}$
+    from $W_k^{(1)}$ directly produces \texttt{HasCornerBdDecomp} with sign $\sigma_k = \mathrm{stepSigma}(k)$.
+    At $k=p$, $\mathrm{level}(x)=\tau(0)$ with $\operatorname{codim}(\tau(0))=p+1$ forces $s=\tau(0)$
+    to be the unique summand, while \texttt{BetaEq} at $\tau$ shows $\mathrm{res}_{x_{p+1}}(\beta_\tau)$
+    is closed, giving \texttt{HasCornerFinalDecomp}.
+\end{enumerate}
+\end{document}
