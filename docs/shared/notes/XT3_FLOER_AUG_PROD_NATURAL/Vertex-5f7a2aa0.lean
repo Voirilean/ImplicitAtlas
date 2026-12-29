@@ -29,7 +29,9 @@ theorem step_zero : step data t i l r I J h m m' em 0 = 0 := by
 theorem step_smul (s : R) (x : (partialCx R (closedA data t ((l.trans i).trans r)) I J).X m) :
     step data t i l r I J h m m' em (s • x) = s • step data t i l r I J h m m' em x := by
   unfold step enlMap
-  rw [map_smul,TensorProduct.smul_tmul',map_smul,map_smul,map_smul]
+  rw [map_smul]
+  rw [← TensorProduct.smul_tmul']
+  rw [map_smul,map_smul,map_smul]
 end
 
 variable (pin : ProductInput data d) {a b : D.X.Strata X} {a' b' : D.X.Strata Y}

@@ -1,0 +1,29 @@
+\subsection*{由固定颈长的投影桥选取统一阈值}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，附录 C.13.2
+式 (C.13.5) 后描述了稳定化核的预粘合与 $L^2$ 正交投影。
+在 C.13.3 式 (C.13.22) 附近，作者讨论了连续改变稳定化时的核丛与定向。
+本卡只处理项目把这一步写成两个命题后产生的量词转换。
+论文没有单列这个阈值转换，所用证明直接来自两个命题的定义。
+
+\paragraph{声明与证明}
+\texttt{PathDeform.Family.Kers.Assemble.proved} 的类型为
+\[
+  \texttt{FloerPathKersProjectionBridge}
+  \longrightarrow \texttt{FloerPathDeformKersStep}.
+\]
+取定预粘合与线性粘合的上下文、四个模型、两组路径匹配、
+底图相等、光滑和端部常值条件，并固定几何数据 $g$ 与两组统一稳定化
+$U_1,U_2$。投影桥的前提已覆盖每个 $L\ge L_{\rm geom}$。
+故在引入 $L$ 和端点数据之前即可选取
+$L_{\rm ker}=L_{\rm geom}$，其下界由自反性给出。
+对任意 $h_L:L_{\rm ker}\le L$，直接将同一组数据及 $L,h_L$ 代入桥。
+应用传递律得到的下界证明和 $h_L$ 是同一命题的证明，
+Lean 的证明无关性使两处 \texttt{gluedData} 的依赖匹配按定义相同。
+特别地，等号边界无需额外的严格不等式。
+
+\paragraph{适用范围}
+两端稳定化及同构、匹配与预粘合投影条件、给定的
+\texttt{FloerPathDeformL3Data} 均保留，所得结论仍是
+\texttt{Nonempty} 包装的 \texttt{FloerGluingKernelFamily}。
+本声明不构造投影桥，不使用颈部右逆估计，也不推出无条件的核粘合定理。
