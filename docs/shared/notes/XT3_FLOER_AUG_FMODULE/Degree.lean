@@ -11,7 +11,7 @@ variable {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {D : FlowCategoryDiagram Z
   {data : AugmentationData A R}
 open ResolutionPullback.Atlas FaceObs ActObs ProdNatural VA
 open scoped Classical
-set_option maxHeartbeats 900000
+set_option maxHeartbeats 675000
 set_option synthInstance.maxHeartbeats 500000
 
 
@@ -36,8 +36,9 @@ theorem sameLayer {x y x' y' : D.X.Strata T} {h : x ≤ y} {k : x' ≤ y'}
     (ex : x=x') (ey : y=y') : layer data T h = layer data T k := by
   subst x' y'; rfl
 
-abbrev prodCore (d : ProdDatum T X Y) (pin : ProductInput data d)
-    {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :=
+def prodCore (d : ProdDatum T X Y) (pin : ProductInput data d)
+    {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :
+    HA.tensorCx (relV data X h) (relV data Y h') ⟶ relV data T (prodStratum_mono D.X d h h') :=
   prodComponent (closedA data X h) (closedA data Y h') (pin.atlas h h')
     (data.units X u) (data.units Y u') (pin.units h h') (pin.exterior h h')
     (closedA data T (prodStratum_mono D.X d h h')) (data.units T (prodStratum D.X d u u'))
@@ -67,9 +68,10 @@ theorem pairedAt {K L M : HA.ComplexOf R}
 
 theorem signCore (d : ProdDatum T X Y) (pin : ProductInput data d)
     {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :
-    prodVirtual pin h h' = (pin.sign h h' : ℤ) • prodCore d pin h h' := by
-  dsimp only [prodVirtual,prodCore,relV]
-  rfl
+    prodVirtual pin h h' = (prodSignValue X.vdim s'.codim : ℤ) • prodCore d pin h h' := by
+  unfold prodVirtual ProductInput.sign prodCore
+  refine congrArg (((prodSignValue X.vdim s'.codim : ℤˣ) : ℤ) • ·) ?_
+  convert rfl
 
 theorem prdDegree (d : ProdDatum T X Y) (pin : ProductInput data d)
     {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :
@@ -81,10 +83,10 @@ theorem prdDegree (d : ProdDatum T X Y) (pin : ProductInput data d)
     (-X.vdim) (-Y.vdim) (-T.vdim) (s.codim:ℤ) (s'.codim:ℤ)
     ((prodStratum D.X d s s').codim:ℤ)
     (by rw [vdim_prod d]; ring) (by rw [codim_prodStratum]; push_cast; ring)
-    (prodCore d pin h h') (prodVirtual pin h h') (pin.sign h h' : ℤ)
+    (prodCore d pin h h') (prodVirtual pin h h') (prodSignValue X.vdim s'.codim : ℤ)
     (signCore d pin h h')
     (by rewrite [neg_neg]; rfl)
-  dsimp only [layer,prd,prodComp,relTerm,Frame.p,relV] at H ⊢
+  dsimp only [layer,prd,prodComp,relTerm,Frame.p]
   exact H
 end
 
