@@ -395,6 +395,7 @@ import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportGeneral.Translate
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.TransportInst.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Value.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryCorner.Witness.Basic
+import ImplicitAtlas.Impl.Full.FA.AugBoundaryFace.Corner.Main
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryFace.Reduction.Base
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryFace.Reduction.Combined
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryFace.Reduction.Main
