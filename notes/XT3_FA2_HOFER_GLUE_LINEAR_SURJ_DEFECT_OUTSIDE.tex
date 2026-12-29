@@ -1,0 +1,47 @@
+\section{Outside-Neck Vanishing of the Preglued Kernel Defect (\texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_SURJ\_DEFECT\_OUTSIDE})}
+
+\subsection{Goal}
+We prove \texttt{FloerGluingPreglueDefectOutside}: for any composable pair of Floer modelled data
+$(m_1, m_2)$, tube $A$ around the intermediate orbit $q$, compactly supported stabilizations
+$(C_1, C_2)$, and fixed kernel element $x = ((a_1, w_1), (a_2, w_2)) \in K_1 \times K_2$, at any
+pregluing diagram $d$ with neck length $L \ge 0$ and glued stabilization $(L_3, e)$, the preglued
+defect
+\[
+  y_{\mathrm{def}} = \operatorname{stabilizedValue}(d.\mathrm{glued}.\mathrm{op}, L_3,
+    d.\mathrm{preglueKernel}(e, C_1.L, C_2.L, x))
+\]
+admits a representative $\eta : \mathbb{R}^2 \to \mathcal{L}_{\mathbb{R}}(\mathbb{R}^2, T.E)$
+satisfying $\eta(y) = 0$ whenever $|y_1| > 2$.
+
+\subsection{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Representatives and kernel equations.}
+  Pick representatives $\xi_i$ of $w_i$ and $\eta_i$ of $C_i.L(a_i)$ ($i = 1, 2$).
+  Since $(a_i, w_i) \in \ker(\operatorname{stabilizedValue}(m_i.\mathrm{op}, C_i.L))$, we have
+  $m_i.\mathrm{op}(w_i) = -C_i.L(a_i)$, so $-\eta_i$ represents $m_i.\mathrm{op}(w_i)$.
+  By \texttt{d.preglue\_rep} and \texttt{IsGluedStab}, $d.\mathrm{preglue}(w_1, w_2)$ has a
+  representative $\xi_3$ agreeing a.e.\ with
+  $\operatorname{floerCut}(s)\,\xi_1(\cdot + \mathrm{shift}) + \operatorname{floerCut}(-s)\,\xi_2(\cdot - \mathrm{shift})$,
+  and $L_3(e(a_1, a_2))$ has a representative $\eta_L$ agreeing a.e.\ with the same cutoff blend of
+  $(\eta_1, \eta_2)$. Taking any representative $\eta_D$ of $d.\mathrm{glued}.\mathrm{op}(d.\mathrm{preglue}(w_1, w_2))$,
+  the sum $\eta_{\mathrm{raw}} = \eta_D + \eta_L$ represents $y_{\mathrm{def}}$.
+
+  \item \textbf{Shifted weak-equation agreement on open sets.}
+  We prove a unified local-to-global lemma \texttt{shifted\_ae\_eq\_open}: if on an open set
+  $\Omega \subset \mathbb{R}^2$ and an axial shift $c$ with $c_0 = 0$, the geometric data
+  $(H, J, u)$ of $m_d$ agree with those of $m_s$ shifted by $c$, and $\xi_d = \xi_s(\cdot + c)$
+  a.e.\ on $\Omega$, then any weak Floer solutions satisfy $\eta_d = \eta_s(\cdot + c)$ a.e.\ on
+  $\Omega$. On each local chart ball $B(z, r) \subset \Omega$, a weak first jet $(U_s, V_s)$ on
+  $B(z + c, r)$ pulls back via \texttt{weakDeriv\_shift} to a weak first jet $(U_d, V_d)$ on
+  $B(z, r)$; uniqueness of the Levi-Civita connection equates the corrected connection, torsion,
+  and principal tensor values, and a countable open ball cover extends the a.e.\ equality to $\Omega$.
+
+  \item \textbf{Cancellation outside $|s| \le 2$ and pointwise zeroing.}
+  Applying \texttt{shifted\_ae\_eq\_open} on $\Omega_+ = \{y_1 > 2\}$ with $c = d.\mathrm{shift} = (0, -L)$
+  and on $\Omega_- = \{y_1 < -2\}$ with $c = -d.\mathrm{shift} = (0, L)$ gives
+  $\eta_D = -\eta_1(\cdot + d.\mathrm{shift})$ a.e.\ on $\Omega_+$ and
+  $\eta_D = -\eta_2(\cdot - d.\mathrm{shift})$ a.e.\ on $\Omega_-$, whence $\eta_{\mathrm{raw}} = \eta_D + \eta_L = 0$
+  a.e.\ on $\{|y_1| > 2\}$. Setting $\eta(y) = 0$ for $|y_1| > 2$ and $\eta(y) = \eta_{\mathrm{raw}}(y)$
+  otherwise preserves \texttt{AEEqOnPlane}, so \texttt{targetModel\_rel\_of\_ae} yields the required
+  representative.
+\end{enumerate}
