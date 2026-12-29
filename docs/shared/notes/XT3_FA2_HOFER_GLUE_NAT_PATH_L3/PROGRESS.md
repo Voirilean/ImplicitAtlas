@@ -19,3 +19,11 @@
 * Cross.lean 从 TripleLinear.PieceOps 的 crossTailShiftY 代表公式和 TailEst 的导数估计恢复给定统一导数界下的跨颈算子界。Neumann.lean 在断裂两侧的固定靶乘积上求解，相对中心参数取固定右逆。对角扰动与非对角误差各自消耗四分之一范数预算。
 * 还需证明实际几何局部一致估计。可先在两片给定低权稳定化，参数中心 a 处选择 AdaptedPiece，各自用固定模型上的规范标架 ½(id−J(s)J(a)) 运输靶，源的几何平凡化为恒等。取中心的稳定化右逆，两对角算子在小邻域内范数连续。颈上 J 在轴向恒定但可随参数变动，需要处理这一变动。可利用 Lower 中的三角交换子 K(s)，由源靶乘子定值且算子路径连续得知 K(s) 局部有界。用 floerWeakEquation_shiftCutoff 验证该交换子在轴向两端正负等于单位斜率交换子。尾部两侧标准矩阵一致，因此带截断导数的 crossTailShiftY 作用于 K(s) 后恰为跨片误差。
 * 取 χ₁ 在拼接坐标 −c−1 到 −c 由 0 变 1，χ₂ 在 c 到 c+1 由 1 变 0，c>2 先选足够大，再选 L≫c。跨片误差范数至多 C exp(−2δc)，来自输出侧范围 [L−c−1,L−c]、g=L。目标先只检验紧支撑代表，用平滑分割在 ±1 内分到两边。Neumann 方程校正后，第一侧右端等于原右端减来自第二片在 +c 附近的误差，该区域 χ₁ 恒为 1。第二侧同理。可直接求解整个 broken 乘积，无需辅助投影。余下是用 ShiftComm 的局部弱方程和无穷远端的平移公式把两片截断解相加，再升权。
+
+## 2026-12-29 07:43 UTC 完整草稿
+
+`CheckComplete.lean`（共享笔记 rev2006）是本次写完的完整数学路线，含拟交付的 `proved : FloerPathDeformL3Step`。目标定义再次核对，SHA e92f7f07af2b4f387884af6cb85cbab8e0d0c1f25ed1c5a1ec39546230994b12。此时尚未通过编译，仍在逐批诊断中。用 aggregate scratch 仅为避免高负载下多层依赖编译超时。其惟一额外卡内 import 是已通过诊断的 ExpOp。正式模块仍须分文件、复验并走服务端 finish。
+
+相对上节有三处变化。中心回路的局部截面在 a 处取值 s₀ 通常并非 0，因此中心估计使用 γ(s₀)=γ(0)；两侧取 χ_b(s) = stepUp(−c−1)(ε_b s)，ε_true=1，ε_false=−1，目标分割为 stepUp 0 和 stepDown 0；截断导数与平滑绝对值导数之比都是负的，交叉项从对角项中减去。通过已经给出的对角范数连续算子对固定乘子 sin ρ、cos ρ 取交换子得到 K(s)，这里 ρ 为平滑绝对值。通过弱方程唯一性表达 G.op 在两个截断输入上的值，再在靶模型中相加，避免额外的全局误差闭包论证。主要草稿的声明是 constant_view、regular_view、continuous_representative、assemble_local、exists_comm、center_surj、crossD、coupled_eventually、source_shift、by_lowering、split_rhs、frame_overlap、comm_shift、wide_diag、cut_output、pair_solve、surj_of_coupled、local_neck、proved。
+
+公式依据没有变更。所有末端误差直接在断裂侧估计，FloerGluingPreglue 的第二部分提供适配范数使用的初始稳定化。完整路线可在不调用 FloerGluingLinear 的情形下推出原合同；该条件保留不动。诊断 60181f63 给出了修正后的三角交换子、维数比较、升降权、Neumann、crossTail_bound 无报错记录，整体仍失败。c05874b9 扩大范围至 coupled_eventually，待结果。不把此处草稿等同于已证结论。
