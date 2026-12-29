@@ -11,7 +11,6 @@ set_option maxHeartbeats 360000
 set_option synthInstance.maxHeartbeats 70000
 variable (R : Type) [CommRing R]
 variable {R}
-open ProdSStar (ezMap_in latticePath_embed_eq)
 
 
 def slot {U : Type} [PartialOrder U] [Fintype U] (T : HA.Diagram R U)
@@ -83,10 +82,10 @@ theorem route_diagram (z : HA.EZCommutes F G) (i j n : ℤ) (h : i+j=n)
       (HA.tensorIn (HA.totalDiagram F) (HA.totalDiagram G) n i j h
         (HA.flagSumIn F p i (HA.flagIn F p (i+p) σ x) ⊗ₜ[R]
           HA.flagSumIn G q j (HA.flagIn G q (j+q) τ y))))) = _
-  rw [ezMap_in]
+  rw [_root_.ImplicitAtlas.Full.FA.AugmentedCoherence.ProdSStar.ezMap_in F G n i j h p q σ τ x y]
   simp only [map_sum,map_smul,HA.flagSumMap_in,HA.flagColumnMap_in,reindexSum_in,reindexColumn_in]
   refine Finset.sum_congr rfl fun π _ => ?_
-  rw [latticePath_embed_eq]
+  rw [_root_.ImplicitAtlas.Full.FA.AugmentedCoherence.ProdSStar.latticePath_embed_eq F G π σ τ]
   refine congrArg (fun w : (HA.totalDiagram T).X n =>
     (HA.exchangeSign R (HA.parityOf i) (HA.parityOf (q:ℤ)) * (-1:R)^π.invCount) • w) ?_
   refine slot_eq T (route σ τ π) (route_lo σ τ π) (route_hi σ τ π) _ n _ _ ?_
