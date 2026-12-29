@@ -33,7 +33,8 @@ theorem component_flags (i j n : ℤ) (hij : i+j=n)
           (i+p) (j+q) (n+(p+q:ℕ)) (pairedDegree hij p q) x y) := by
   rw [expand_ext data d pin h h' σ τ i j n hij x y,map_sum]
   refine Finset.sum_congr rfl fun π _ => ?_
-  rw [map_smul,grow_route data d pin h h' σ τ π n] <;> rfl
+  rw [map_smul,grow_route data d pin h h' σ τ π n]
+  rfl
 
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
