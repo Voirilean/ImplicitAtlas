@@ -4,6 +4,9 @@
 
 Support.lean 已过 LEAN 31c17f0c-7ddc-48f7-a11e-d656c5478bdc，SHA256 93016d04e20eea9d9e11731438e38dc4bc7f142c0f17c3b2c577149f75f67673。obsFree 用已有 UnitsAt 给出每一项的自由性再取旗标直和。suppOfZero 用最小支集归纳，finiteStrata 沿同一分解嵌入底层空间的有限层集。
 
-Tensor.lean 正在检查 d32bac45-a9b1-4594-8f27-d2d87fe733e2。Factor.lean、Pin.lean、Assembly.lean 为未验草稿，均只写本人目录。Factor 由 M→L→K 两段分解产生运算，用中间箭头 M→K 比较复合，避免重复处理相对和边界两份等式。Pin 处理移位、张量、s_*。Assembly 只是归约，未交付目标。还须分别对转入边界的虚拟运算、障碍运算证明 Compositions 中各四个等式，即结合、面交换和左右相容。上游 FaceData 与 ProdData 只保证单次运算的自然性与 s_*，不能推成上述八个等式。不要把这两组比较当前提交付。
+d32bac45-a9b1-4594-8f27-d2d87fe733e2 已因去掉无关群作用依赖而取消。
+scratch/Parts.lean 967a68c8-a368-4c89-9fe9-dfff03c95c55 PASSED，范围为 Factor、Tensor、Support、ObsFace、Pin 合稿。Assembly.lean 875c1312-603a-4622-a623-c9622af82d71 PASSED，同时独立构建了前四项中的 Factor、Tensor、Support 及 Pin，没有本稿警告。
+Assembly.lean 的 assemble 仍为条件归约。Factor 由 M→L→K 两段分解产生运算，用中间箭头 M→K 比较复合，避免重复处理相对和边界两份等式。Pin 证明移位、张量、s_* 相容。两类比较各需四个等式，分别是结合、面交换和左右相容，不能将这些条件作为最终目标的前提。
 
+ObsFace.lean 中 obsFaceFace 已在合稿证明。MixedIndex、ObsMixed 为在验草稿。还有虚拟四项和障碍结合需攻关。
 查到的接口有 XP/Completion/VirtualCycle/Product/Associator/Basic.lean 的 ez_assoc 和 AugmentedFlow/Signs.lean 的 prodTermSign_assoc、prodTermSign_face_left/right。RelativeExteriorProductAssocStatement 涉及纯积图，需同时核对 CornerIdentification 的复合、额外障碍坐标的种子和重标记。
