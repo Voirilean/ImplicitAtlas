@@ -1,0 +1,18 @@
+\section{XT3\_FA2\_HOFER\_GLUE\_INDEP\_TUBE\_CTRL\_L3: Stabilization Target Match on Glued Tube}
+
+\subsection{Goal}
+Prove \texttt{FloerTubeStabMatch}: for fixed asymptotic data $(m_1, m_2, h_m, A_1, A_2)$, stabilization maps $(C_1, C_2)$, and isomorphism $I$, there exists $L_0 \in \mathbb{R}$ such that for all $L \ge L_0$, any target-transport datum $F$, and any two glued stabilization structures $S_1, S_2$ matching $(C_1, C_2, I)$, the transported stabilization operators agree heterogeneously:
+\[
+  \mathrm{HEq}\bigl(F.\mathrm{transport}.\mathrm{exit} \circ S_1.L_3,\; F.\mathrm{transport}.\mathrm{exit}' \circ S_2.L_3\bigr).
+\]
+
+\subsection{Proof Strategy}
+\begin{enumerate}
+  \item \textbf{Uniform support radius.} Using \texttt{C\_1.away} and \texttt{C\_2.away} on the standard basis vectors of $\mathbb{R}^{C_i.n}$ and linearity of $C_i.\mathrm{map}$, obtain uniform radii $R_1, R_2 \ge 0$ such that for all $w$, $\eta_i = C_i.\mathrm{map}\,w$ vanishes on $\{z : |z_1| \ge R_i\}$. Set $L_0 = R_1 + R_2 + 2$.
+  \item \textbf{Pointwise equality under target transport.} For any $L \ge L_0$, $F$, $S_1, S_2$, and $w$, let $\eta_i = (S_i.L_3\,w).\mathrm{rep}$ (in the respective weighted target spaces).
+  \begin{itemize}
+    \item Outside the neck ($|y_1| \ge 1$), \texttt{F.tgtTransport\_outside} ensures the target transport acts as the identity, and both $S_1.\mathrm{Matches}$ and $S_2.\mathrm{Matches}$ identify the translated sections with $C_1$ (on $y_1 \le -1$) and $C_2$ (on $y_1 \ge 1$).
+    \item Inside the neck ($|y_1| < 1$), $|y_1 - L| \ge L - 1 > R_1$ and $|y_1 + L| \ge L - 1 > R_2$, so both translated stabilization sections vanish identically.
+  \end{itemize}
+  \item \textbf{Model-space identification.} Combine the pointwise a.e.\ equality with \texttt{targetModel\_eq\_of\_ae} (via \texttt{rel\_injective} and \texttt{ae\_rep}) and conclude the heterogeneous equality of linear maps.
+\end{enumerate}
