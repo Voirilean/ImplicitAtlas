@@ -36,9 +36,8 @@ theorem sameLayer {x y x' y' : D.X.Strata T} {h : x ≤ y} {k : x' ≤ y'}
     (ex : x=x') (ey : y=y') : layer data T h = layer data T k := by
   subst x' y'; rfl
 
-def prodCore (d : ProdDatum T X Y) (pin : ProductInput data d)
-    {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :
-    HA.tensorCx (relV data X h) (relV data Y h') ⟶ relV data T (prodStratum_mono D.X d h h') :=
+abbrev prodCore (d : ProdDatum T X Y) (pin : ProductInput data d)
+    {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :=
   prodComponent (closedA data X h) (closedA data Y h') (pin.atlas h h')
     (data.units X u) (data.units Y u') (pin.units h h') (pin.exterior h h')
     (closedA data T (prodStratum_mono D.X d h h')) (data.units T (prodStratum D.X d u u'))
@@ -66,6 +65,12 @@ theorem pairedAt {K L M : HA.ComplexOf R}
   subst g r
   exact paired (X := ⟨K,a,u⟩) (Y := ⟨L,b,v⟩) (Z' := ⟨M,c,w⟩) f ha hb
 
+theorem signCore (d : ProdDatum T X Y) (pin : ProductInput data d)
+    {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :
+    prodVirtual pin h h' = (pin.sign h h' : ℤ) • prodCore d pin h h' := by
+  dsimp only [prodVirtual,prodCore,relV]
+  rfl
+
 theorem prdDegree (d : ProdDatum T X Y) (pin : ProductInput data d)
     {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :
     Pairs (X:=layer data X h) (Y:=layer data Y h')
@@ -76,9 +81,10 @@ theorem prdDegree (d : ProdDatum T X Y) (pin : ProductInput data d)
     (-X.vdim) (-Y.vdim) (-T.vdim) (s.codim:ℤ) (s'.codim:ℤ)
     ((prodStratum D.X d s s').codim:ℤ)
     (by rw [vdim_prod d]; ring) (by rw [codim_prodStratum]; push_cast; ring)
-    (prodCore d pin h h') (prodVirtual pin h h') (pin.sign h h' : ℤ) rfl
+    (prodCore d pin h h') (prodVirtual pin h h') (pin.sign h h' : ℤ)
+    (signCore d pin h h')
     (by rewrite [neg_neg]; rfl)
-  dsimp only [layer,prd,prodComp,relTerm,Frame.p]
+  dsimp only [layer,prd,prodComp,relTerm,Frame.p,relV] at H ⊢
   exact H
 end
 

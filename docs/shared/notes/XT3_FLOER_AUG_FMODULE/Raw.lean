@@ -1,3 +1,4 @@
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.VApp
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.Degree
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.CellLaws
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.HEqEZ
