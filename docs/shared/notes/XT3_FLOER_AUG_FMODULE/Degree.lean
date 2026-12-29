@@ -29,7 +29,7 @@ open Degree
 section
 variable {T X Y : FlowTriple P}
 
-def layer (data : AugmentationData A R) (T : FlowTriple P) {x y : D.X.Strata T} (h : x ≤ y) :
+abbrev layer (data : AugmentationData A R) (T : FlowTriple P) {x y : D.X.Strata T} (h : x ≤ y) :
     Frame R := ⟨relV data T h, -T.vdim, (x.codim : ℤ)⟩
 
 theorem sameLayer {x y x' y' : D.X.Strata T} {h : x ≤ y} {k : x' ≤ y'}
@@ -56,16 +56,30 @@ theorem facDegree (e : FaceDatum T X) {x y : D.X.Strata X} (h : x ≤ y) :
       ((faceStratum D.X e x).codim:ℤ) (by rw [vdim_face e]; ring)
       (by rw [codim_faceStratum]; push_cast; ring)
 
+theorem pairedAt {K L M : HA.ComplexOf R}
+    (a b c u v w : ℤ) (ha : c = a + b + -1) (hb : u + v = -1 + w)
+    (f g : HA.tensorCx K L ⟶ M) (r : ℤ) (h : g = r • f)
+    (hr : r = (((-a)*v).negOnePow : ℤ)) :
+    Pairs (X := ⟨K,a,u⟩) (Y := ⟨L,b,v⟩) (Z' := ⟨M,c,w⟩) f
+      (shiftedProd a b c ha
+        (shiftTensor u v K L ≫ shiftMap g (u+v) ≫ shiftCast (-1) w (u+v) hb M)) := by
+  subst g r
+  exact paired (X := ⟨K,a,u⟩) (Y := ⟨L,b,v⟩) (Z' := ⟨M,c,w⟩) f ha hb
+
 theorem prdDegree (d : ProdDatum T X Y) (pin : ProductInput data d)
     {s u : D.X.Strata X} {s' u' : D.X.Strata Y} (h : s ≤ u) (h' : s' ≤ u') :
     Pairs (X:=layer data X h) (Y:=layer data Y h')
       (Z':=layer data T (prodStratum_mono D.X d h h'))
       (prodCore d pin h h') (prd d pin h h') := by
-  have hp := paired (X:=layer data X h) (Y:=layer data Y h')
-    (Z':=layer data T (prodStratum_mono D.X d h h')) (prodCore d pin h h')
-    (by simp only [layer, vdim_prod d]; ring) (by simp only [layer,codim_prodStratum]; push_cast; ring)
-  simp only [layer, neg_neg] at hp
-  exact hp
+  have H := pairedAt (K:=relV data X h) (L:=relV data Y h')
+    (M:=relV data T (prodStratum_mono D.X d h h'))
+    (-X.vdim) (-Y.vdim) (-T.vdim) (s.codim:ℤ) (s'.codim:ℤ)
+    ((prodStratum D.X d s s').codim:ℤ)
+    (by rw [vdim_prod d]; ring) (by rw [codim_prodStratum]; push_cast; ring)
+    (prodCore d pin h h') (prodVirtual pin h h') (pin.sign h h' : ℤ) rfl
+    (by rewrite [neg_neg]; rfl)
+  dsimp only [layer,prd,prodComp,relTerm,Frame.p]
+  exact H
 end
 
 def Raw (data : AugmentationData A R)
