@@ -1,0 +1,29 @@
+\section*{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_SURJ\_DEFECT\_REG: Regularized Pregluing Kernel Defect}
+
+This note records the proof of \texttt{FloerGluingPreglueDefectReg} in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Linear.SurjDefectReg.Basic}.
+
+Following the finite-dimensional basis reduction of \texttt{SurjDefect.Basic}, we fix a finite
+basis $\{b_i\}_{i=1}^n$ of the finite-dimensional stabilized kernel product
+$K = \ker(\mathrm{stabilizedValue}(D_1, L_1)) \times \ker(\mathrm{stabilizedValue}(D_2, L_2))$
+with coordinate bound $\sum_i |b_i^*(x)| \le C_b \|x\|$. For each basis vector $b_i$:
+\begin{enumerate}
+  \item \texttt{SurjDefectOutside.proved} provides a representative $\eta_i$ of
+    $\mathrm{stabilizedValue}(D_{\mathrm{glued}}, L_3)(\mathrm{preglueKernel}(b_i))$ supported in
+    the neck $|s| \le 2$ for $L \ge L_{\mathrm{out}, i}$.
+  \item \texttt{SurjDefectDecay.proved} yields both the neck $W^{k,2}$ regularity witness
+    $\mathrm{IsChartSobolevVec}\,\mathrm{gluingNeckBox}\,k\,2\,(\mathrm{gluingNeckTubeExpr}\,d\,A\,\eta_i)$
+    and the norm bound $\|\eta_i\|_{W^{k,2}(\mathrm{neck})} \le \delta_{\mathrm{err}} / C_b$
+    for $L \ge L_{\mathrm{dec}, i}$.
+\end{enumerate}
+
+For any $x \in K$, setting $\eta = \sum_i b_i^*(x)\,\eta_i$ gives a neck-supported representative
+of $\mathrm{stabilizedValue}(D_{\mathrm{glued}}, L_3)(\mathrm{preglueKernel}(x))$ by linearity of
+$\mathrm{preglueKernel}$, $\mathrm{stabilizedValue}$, and target realization. Applying
+\texttt{chartSobolevNormVec\_sum\_le} to the finite linear combination simultaneously yields:
+\begin{itemize}
+  \item the explicit neck regularity witness
+    $\mathrm{IsChartSobolevVec}\,\mathrm{gluingNeckBox}\,k\,2\,(\mathrm{gluingNeckTubeExpr}\,d\,A\,\eta)$,
+  \item the uniform norm bound
+    $\|\eta\|_{W^{k,2}(\mathrm{neck})} \le \sum_i |b_i^*(x)|\,(\delta_{\mathrm{err}} / C_b) \le \delta_{\mathrm{err}}\|x\|$.
+\end{itemize}
