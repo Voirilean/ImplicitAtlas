@@ -1,0 +1,56 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP\_L\_PROJ: Left endpoint projection gap}
+
+We prove \texttt{EndpointLeftProjectionGapStep} (Pardon, arXiv:1309.2370v6,
+\S C.13.5, pp.~197--199, (C.13.22)--(C.13.24); Floer--Hofer [FH93, Theorem 10]).
+
+Let $D$ be a \texttt{SmoothTripleData}, and let \(g_L, g_R, F\) be a gluing family
+with neck lengths satisfying the stated threshold.  Fix
+\(\Psi_0 : D.K \to_L \mathrm{Aux}\, D.n \times F.W\) with
+\(\mathrm{TripleOrthogonalProj}\, F\, 0\, \Psi_0\) and \(x : D.K\).
+Write
+\[
+  u = \Psi_0 x,\qquad
+  v = \bigl(F.\mathrm{leftIteratedEquiv}\, x : \mathrm{Aux}\, D.n \times F.W\bigr),
+  \qquad g = F.G\, 0\, x,
+\]
+and give \(\mathrm{Aux}\, D.n \times F.W\) the symmetric bilinear form
+\[
+  B\bigl((a,w),(a',w')\bigr)
+    = \sum_{i} a_i a'_i + F.\mathrm{inner}\, 0\, w\, w',
+\]
+so that \(\mathrm{gluedL2Norm}\, (F.\mathrm{inner}\,0)\, z
+   = \sqrt{B(z,z)}\) for \(z = (a,w)\).
+
+\begin{enumerate}
+\item \textbf{Kernel membership.}  By definition \(v \in \ker(\mathrm{stabilizedValue}\,
+  (F.\mathrm{path}\,0).\mathrm{val}\,(F.M\,0).\mathrm{toLinearMap})\) and, by
+  \texttt{TripleOrthogonalProj.mem}, \(u\) lies in the same linear subspace.
+  Hence \(v - u\) is again in the stabilized kernel.
+\item \textbf{Orthogonality.}  Applying \texttt{TripleOrthogonalProj.ortho} to the
+  vector \(z = v - u\) of the stabilized kernel gives
+  \[
+    B(g - u,\, v - u) = 0.
+  \]
+\item \textbf{Pythagoras.}  Since \(B\) is symmetric, bilinear and positive
+  semidefinite on the diagonal (\(\sum_i a_i^2 \ge 0\) and
+  \(F.\mathrm{inner}\,0\, w\, w \ge 0\)), expanding the square yields
+  \[
+    B(g - v, g - v)
+      = B\bigl((g - u) - (v - u), (g - u) - (v - u)\bigr)
+      = B(g - u, g - u) + B(v - u, v - u) - 2B(g - u, v - u)
+      = B(g - u, g - u) + B(v - u, v - u)
+      \ge B(v - u, v - u).
+  \]
+  Taking square roots gives
+  \[
+    \mathrm{gluedL2Norm}\,(F.\mathrm{inner}\,0)\,(v - u)
+      \le \mathrm{gluedL2Norm}\,(F.\mathrm{inner}\,0)\,(g - v),
+  \]
+  which is exactly \texttt{EndpointLeftProjectionGapStep}.  The threshold
+  \(M_1 = (D.R_0 : \mathbb{R}) + 4\) is independent of all neck lengths; no
+  lower-bound hypothesis on \(\Psi_0\) is needed.
+\end{enumerate}
+\end{document}
