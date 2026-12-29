@@ -9,7 +9,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 4000000
+set_option maxHeartbeats 750000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 variable {R}
@@ -27,13 +27,17 @@ theorem down_mono (t : FlowTriple P) {a e b : D.X.Strata t} (h : a ≤ e) (r : e
     down data t h r I ⊆ down data t h r J := by
   unfold down
   rw [enlI_restr R data t,enlI_restr R data t]
-  exact Finset.image_mono e
+  intro z hz
+  obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hz
+  exact Finset.mem_image.mpr ⟨x,e hx,rfl⟩
 
 include e₁ e₂ in
 theorem joint_mono :
     joint data d pin h h' I K ⊆ joint data d pin h h' J L := by
   rw [joint_image,joint_image,ProdInput.disjSum_eq_productIndex,ProdInput.disjSum_eq_productIndex]
-  exact Finset.image_mono (productIndex_mono e₁ e₂)
+  intro z hz
+  obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hz
+  exact Finset.mem_image.mpr ⟨x,productIndex_mono e₁ e₂ hx,rfl⟩
 
 theorem deform_heq {U : Type} [TopologicalSpace U] [CompactSpace U] [T2Space U]
     {α : Type} [DecidableEq α] [Fintype α] {n : ℤ} (B : GA.Atlas U α n)
