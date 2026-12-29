@@ -9,7 +9,7 @@ open ImplicitAtlas.Full.VA.ExteriorDual ImplicitAtlas.Full.FA.CycleProduct
 open ImplicitAtlas.Full.FA.AugmentedFlow
 open ImplicitAtlas.Full.FA.AugmentedCoherence Enlarge FaceObs
 
-set_option maxHeartbeats 4000000
+set_option maxHeartbeats 600000
 set_option synthInstance.maxHeartbeats 1000000
 variable (R : Type) [CommRing R]
 open ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.PartialAssoc
@@ -24,6 +24,15 @@ abbrev baseOf (A : GA.Atlas X ι d) (I J : Finset ι) : Base where
 
 abbrev partialCx (A : GA.Atlas X ι d) (I J : Finset ι) :=
   (partialRel A R I J).obj (fullSupport X)
+
+theorem rv_pcv (A : GA.Atlas X ι d) (I J : Finset ι) (m : ℤ) (p : ℕ)
+    (h : m=d+(GA.dimE A.lab Finset.univ:ℤ)-p) (x : (partialCx R A I J).X m) :
+    fixedVal R A.lab Finset.univ (singularPair R (supp A I J (fullSupport X))ᶜ)
+      (deformChainAct A R I J (fullSupport X)) p
+      (rv R (d+(GA.dimE A.lab Finset.univ:ℤ)) (twistedChains A R I J (fullSupport X)) m p h x) =
+      pcv R A I J m p h.symm x := by
+  subst m
+  rfl
 
 variable {A : GA.Atlas X ι d} {B : GA.Atlas Y κ e}
   {P : GA.Atlas (X × Y) (ι ⊕ κ) (d+e)}
@@ -107,7 +116,10 @@ theorem partial_formula (I J : Finset ι) (K L : Finset κ) :
   rw [eqToHom_refl,Category.comp_id]
   have hxy := H p q (rv R _ _ i p hi.symm x) (rv R _ _ j q hj.symm y)
     n i j hi.symm hj.symm hij hn.symm
-  rw [rin_rv,rin_rv,hj] at hxy
+  rw [rin_rv,rin_rv] at hxy
+  have hh := congrArg (fun k => HA.shiftSign R ((d+(rank A.lab : ℤ))*k+(rank A.lab : ℤ)*e)) hj
+  dsimp only [rank] at hh
+  rw [hh,rv_pcv,rv_pcv,rv_pcv] at hxy
   exact hxy.trans (congrArg (fun z => HA.shiftSign R ((d+(rank A.lab : ℤ))*j+(rank A.lab : ℤ)*e) • z)
     (pair_formula R g p q (pcv R A I J i p hi x) (pcv R B K L j q hj y)))
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
