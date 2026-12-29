@@ -36,17 +36,14 @@ theorem retag_rfl {K L : HA.ComplexOf R} (f : K ⟶ L) : retag rfl rfl f=f := by
 
 theorem Stage.objEq (w : Stage data T) : relV data T w.h = w.cx := by
   dsimp only [relV, virtualRel, Stage.cx, Stage.dg, Stage.atlas]
-  rfl
 
 theorem Stage.fObj (e : FaceDatum T X) (w : Stage data X) :
     relV data T (faceStratum_mono D.X e w.h) = (w.f e).cx := by
   dsimp only [relV, virtualRel, Stage.cx, Stage.dg, Stage.atlas, Stage.f]
-  rfl
 
 theorem Stage.pObj (d : ProdDatum T X Y) (w : Stage data X) (v : Stage data Y) :
     relV data T (prodStratum_mono D.X d w.h v.h) = (Stage.p d w v).cx := by
   dsimp only [relV, virtualRel, Stage.cx, Stage.dg, Stage.atlas, Stage.p]
-  rfl
 
 def Stage.vf (e : FaceDatum T X) (w : Stage data X) : w.cx ⟶ (w.f e).cx :=
   retag w.objEq (Stage.fObj e w) (faceVirtual data e w.h)
