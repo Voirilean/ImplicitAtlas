@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+
+\title{Orientation Independence of Kernel Gluing under Affine Stabilization Homotopy\\
+(Card \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_STAB\_HOM})}
+\author{Formalization Notes for \texttt{ImplicitAtlas}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement}
+
+The goal of card \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_STAB\_HOM} is to formalize the theorem
+\texttt{FloerGluingStabHomIndep} (corresponding to Sections~C.13.5 and~C.13.21--24 of the reference
+manuscript): for a matching pair of modelled Floer data $(m_1, m_2)$ at a common asymptotic end $q$
+with tube $A$, and any two pairs of compactly supported stabilizations $(C_1, C_2)$ and
+$(C_1', C_2')$, the affine stabilization homotopy
+\[
+  L_1(\tau) = C_1 \oplus \tau C_1', \qquad L_2(\tau) = C_2 \oplus \tau C_2' \qquad (\tau \in [0, 1])
+\]
+induces a canonical orientation identification between the kernel-gluing orientations at $\tau = 0$
+(corresponding to $(C_1 \oplus 0, C_2 \oplus 0)$) and $\tau = 1$ (corresponding to
+$(C_1 \oplus C_1', C_2 \oplus C_2')$) for all sufficiently large gluing lengths $L \ge L_0$.
+
+\section{Modular Proof Architecture}
+
+The Lean~4 formalization lives in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/ChoiceIndep/StabHom/}
+and is organized into two main layers:
+
+\subsection{Layer 1: Homotopy Orientation Comparison and Algebraic Assembly}
+
+\begin{enumerate}
+  \item \texttt{NeckNorm.lean}: Defines the local $W^{k-1,2}$ tube norm \texttt{neckFormNorm} on the
+    neck open box $(-1/2, 3/2) \times (-3, 3)$ and proves basic nonnegativity and linearity properties.
+  \item \texttt{Path.lean}: Establishes fixed-diagram orientation invariance along a continuous
+    one-parameter family of stabilized Fredholm operators $L(\tau)$ ($\tau \in [0, 1]$) whose
+    preglued kernel map $v(\tau, \cdot)$ satisfies uniform $L^2$ non-degeneracy against the true
+    stabilized kernel.
+  \item \texttt{L2Lower.lean}: Proves the uniform-in-$\tau$ $L^2$ lower bound
+    $\|v(\tau, x)\|_{L^2}^2 \ge c_{\mathrm{low}} \|x\|^2$ for the affine preglued kernel map
+    $v(\tau, x) = \operatorname{preglueKernel}(L_1(\tau), L_2(\tau))(\psi_1(\tau) x_1, \psi_2(\tau) x_2)$
+    for $L \ge L_{\mathrm{low}}$.
+  \item \texttt{Defect.lean}: Proves the exponential neck-defect bound
+    $e^{\delta L} \cdot \operatorname{neckFormNorm}(\eta) \le \delta_{\mathrm{err}} \|x\|$ for the
+    pregluing defect at $\tau = 0$ and $\tau = 1$ for arbitrarily small $\delta_{\mathrm{err}} > 0$
+    and sufficiently large $L$.
+  \item \texttt{Assemble.lean}: Uses the exact $\tau^2$-cancellation identity for the affine kernel
+    trivialization $\psi_i(\tau)$, reducing \texttt{FloerGluingStabHomIndep} to the exponentially
+    scaled right-inverse property \texttt{ScaledRightInv} on the base stabilization $(C_1, C_2)$
+    (zero-padded into $(C_1 \oplus \tau C_1', C_2 \oplus \tau C_2')$).
+\end{enumerate}
+
+\subsection{Layer 2: Exponentially Scaled Glued Right Inverse}
+
+\begin{enumerate}
+  \item \texttt{RightInvBase.lean}: Hahn--Banach bounded right inverses for surjective Fredholm
+    operators (\texttt{exists\_single\_rightInv}), canonical $(J,j)$-anti-linear $(0,1)$-forms
+    (\texttt{mkAntiLinear}), smooth tube fibre transport (\texttt{tubeTransport}), and Neumann
+    series inversion under an equivalent norm (\texttt{exists\_neumann\_rightInv}).
+  \item \texttt{RightInvSplit.lean}: Smooth step cutoff \texttt{floerStep} supported on $[-1, 1]$
+    with $1 - \mathrm{floerStep}(s) = \mathrm{floerStep}(-s)$, and pointwise target splitting and
+    recombination representatives (\texttt{split₁Rep}, \texttt{split₂Rep}, \texttt{recombineRep}).
+  \item \texttt{RightInvTarget.lean} and \texttt{RightInvTube.lean}: Strict periodic representatives,
+    $(0,1)$-form carrier membership, target norm control by the $\partial_s$-component
+    (\texttt{target\_norm\_le\_dir1}), and tube containment lemmas.
+  \item \texttt{RightInvTargetOps.lean}: Bounded linear splitting operators
+    $S_1 : Y_L \to Y_{m_1}$, $S_2 : Y_L \to Y_{m_2}$ and recombination $R : Y_{m_1} \times Y_{m_2} \to Y_L$
+    with $R(S_1 y, S_2 y) = y$, yielding the equivalent norm $N(y) = \|S_1 y\| + \|S_2 y\|$.
+  \item \texttt{RightInvTargetBound.lean}: Proves \texttt{exists\_neck\_split\_bound}: for any
+    neck-supported target element $(y, \eta)$ with $\eta(z) = 0$ for $|z_1| > 2$,
+    \[
+      \|S_1 y\| + \|S_2 y\| \le C_{\mathrm{nk}} \, e^{\delta L} \, \operatorname{neckFormNorm}(\eta).
+    \]
+  \item \texttt{RightInvGlueSec.lean} and \texttt{RightInvGlue.lean}: Constructs the glued source
+    section operator $G(w_1, w_2)$ with uniform $L^2$ control and packages the approximate right
+    inverse $Q_L : Y_L \to \mathrm{Aux}(n_1 + n_2) \times W_L$ with
+    $\|Q_L y\|_{L^2}^2 \le C_Q (\|S_1 y\| + \|S_2 y\|)^2$.
+  \item \texttt{RightInvTubeOp.lean}: Local tube-coordinate representation of the linearized Floer
+    operator and uniform local $W^{k-1,2}$ commutator estimate \texttt{exists\_tubeOp\_ball\_bound}
+    on balls $B(\tau, s_0; r_\tau / 8)$ when the tube-coordinate maps $v_a, v_b$ are $W^{k,2}$-small
+    on $B(\tau, s_0; r_\tau / 2)$.
+  \item \texttt{RightInvTubeDecay.lean}: Uniform stabilization support radius, smooth scalar
+    multiplier bounds, uniform $W^{k,2}$ decay of $(v_1, v_2, v_L)$ on all half-neck balls
+    (\texttt{exists\_halfNeck\_v\_decay}), and exponential decay $O(e^{-\delta L})$ for the
+    half-neck cutoff-derivative terms (\texttt{floerTailNorm\_cut\_shift\_le}).
+  \item \texttt{RightInvBallCover.lean}: Finite cover $S_\tau$ of $[0, 1]$ with uniform axial step
+    $h_{\mathrm{step}}$ and overlap multiplicity $K_{\mathrm{ov}}$, weighted ball-sum tail bounds
+    (\texttt{tail\_weighted\_ball\_sum\_le}, \texttt{tail\_weighted\_ball\_sum\_refl\_le}), and
+    assembly of \texttt{floerTailNorm} from covering balls (\texttt{floerTailNorm\_sq\_le\_ball\_sum}).
+  \item \texttt{RightInvDefect.lean}: Exact pointwise decomposition \texttt{exists\_defectDecomp} of
+    the right-inverse error $y_{\mathrm{err}} = D_L(Q_L y) - y$ into exterior vanishing outside
+    $|z_1| \le L/2 - 1$, two tube-operator commutators, and two half-neck cutoff-derivative terms.
+  \item \texttt{RightInvContract.lean} and \texttt{Basic.lean}: Combines the defect decomposition,
+    local commutator bounds, half-neck decay, cutoff-derivative decay, and ball-cover summation to
+    establish the contraction
+    \[
+      \|S_1(D_L(Q_L y) - y)\| + \|S_2(D_L(Q_L y) - y)\| \le \tfrac{1}{2} (\|S_1 y\| + \|S_2 y\|)
+    \]
+    for all $L \ge L_0$. Applying \texttt{exists\_neumann\_rightInv} and
+    \texttt{exists\_neck\_split\_bound} proves \texttt{ScaledRightInv}, and
+    \texttt{Assemble.proved\_of\_scaledRightInv} yields \texttt{proved : FloerGluingStabHomIndep}.
+\end{enumerate}
+
+\end{document}
