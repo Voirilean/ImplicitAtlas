@@ -25,18 +25,9 @@ variable {X Y : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
   (ext : RelativeExteriorProduct A B P hA hB hP)
 
 
-def partialArrow (I J : Finset ι) (K L : Finset κ) :
-    HA.tensorCx (partialCx R A I J) (partialCx R B K L) ⟶
-        partialCx R P (productIndex I K) (productIndex J L) :=
-  ext.partialProduct I J K L (fullSupport X) (fullSupport Y) ≫
-    eqToHom (congrArg (partialRel P R (productIndex I K) (productIndex J L)).obj
-      (productSupport_fullSupport (Y₁ := X) (Y₂ := Y)))
-
 theorem partialArrow_in (I J : Finset ι) (K L : Finset κ) (i j n : ℤ) (h : i+j=n)
     (x : (partialCx R A I J).X i) (y : (partialCx R B K L).X j) :
-    ((partialArrow ext I J K L).f n).hom (HA.tensorIn (partialCx R A I J) (partialCx R B K L) n i j h
-        (x ⊗ₜ[R] y)) = pp R ext I J K L i j n h x y := by
-  unfold partialArrow pp
-  rfl
+    ((partialArrow R ext I J K L).f n).hom (HA.tensorIn (partialCx R A I J) (partialCx R B K L) n i j h
+        (x ⊗ₜ[R] y)) = pp R ext I J K L i j n h x y := rfl
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
