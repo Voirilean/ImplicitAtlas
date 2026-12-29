@@ -1,0 +1,67 @@
+\section*{同步路径形变的长颈稳定化}
+
+对应卡片 \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_L3}。
+主声明为 \texttt{PathDeform.Family.L3.proved}，类型为
+\texttt{FloerPathDeformL3Step}。参照 Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, 附录 C.13.5 的图式 (C.13.21)
+及其后对引理 C.7.2、C.7.4 的应用。这里处理给定两侧稳定化的满射性和
+拼接稳定化随参数的连续性。核空间投影、定向及后续交换图另行处理。
+
+\paragraph{紧支撑代表。}
+\texttt{supported\_rep} 从有限维基的支撑条件得到全部参数和全部辅助向量的
+同一支撑界。固定颈长 $L\geq\max(R_1,R_2)+3$。在柱面坐标 $(t,x)$ 上，
+两组代表分别平移至 $x=L$ 和 $x=-L$ 附近，此时各自支撑上
+\texttt{floerCut} 等于一。\texttt{realize\_all} 和 \texttt{assemble}
+使用靶模型中的几乎处处唯一性得到拼接代表的唯一性以及两端同任意匹配稳定化
+的相容性。给定的运输未要求在平移下严格交换，所以还须比较标架。
+
+\paragraph{连续性。}
+\texttt{band\_closed} 证明固定支撑带给出闭子空间。
+\texttt{band\_transform} 在代表层面定义平移，经闭图定理得到有界线性算子。
+在支撑带上，权重变化对应乘以 $\exp(\alpha\rho)$，其中 $\rho(x)$ 是
+$|x|$ 的光滑修正。\texttt{exp\_action} 通过乘子算子的指数证明它依赖
+$\alpha$ 的范数连续性。\texttt{lower\_transport} 处理路径端点不同的情况。
+\texttt{comparison\_moving} 与 \texttt{same\_carries} 利用同一阶段的
+椭圆自举和一致有界原理比较两组运输，允许代表随参数移动。
+
+\texttt{localize} 使任意参数 $a$ 邻域内的路径能沿以 $a$ 为起止点的
+回路研究，且在 $a$ 邻域上有连续右逆。\texttt{regular\_view} 将紧支撑
+代表的连续性化到共同低权、固定模型中。映射 $u$ 不变使源标架为恒等，
+靶标架等于 $\sigma_s=(1-J_sJ_a)/2$。两片的标架与拼接柱面相应位置
+的标架在支撑上相同。\texttt{moving\_shift} 把这个结论传回原运输，
+\texttt{continuous\_representative} 利用辅助空间有限维得到算子范数连续性。
+
+\paragraph{一致满射性。}
+\texttt{pointwise} 给出逐参数的长颈界，该结论本身不足以交换量词。
+取正数 $d=\min(d_{1,\min},d_{2,\min})$。\texttt{compare\_weights}
+使用高权源到低权源的自然嵌入、指标在容许权重内不变及稳定化边界映射的
+秩比较，把低权满射性传回高权。反向利用紧支撑靶的稠密性和有限维的余核。
+\texttt{by\_lowering} 因而可只对低权模型中的紧支撑右端求解。
+
+在断裂两片中心参数的固定标架中选稳定化右逆 $Q_i$。
+\texttt{center\_surj} 说明这些算子确为原稳定化在该权重的中心算子。
+写 $A_i(s)$ 为带辅助变量的对角算子。\texttt{exists\_comm} 通过
+$\cos\rho[D,\sin\rho]-\sin\rho[D,\cos\rho]$ 实现光滑绝对值的
+交换子 $K_i(s)$，并得到范数连续性。这里允许端上的复结构随参数改变。
+\texttt{crossTail\_bound} 和 \texttt{crossD} 在适配范数上给出
+$\|E_i\|\leq M_i\exp(-2dc)$，其中 $c\geq2$，
+$L\geq R+c+4$，截断由 $\chi_1(x)=\operatorname{stepUp}(-c-1,x)$
+和 $\chi_2(x)=\chi_1(-x)$ 给出。导数在输出端的外向坐标范围为
+$[L-c-1,L-c]$。\texttt{deriv\_sign} 和 \texttt{comm\_shift}
+核对两片的截断误差均为负号。
+先选 $c$ 使 $\|E_iK_i(s)\|\,\|Q_i\|\leq1/4$，
+再由连续性把参数限制到
+$\|A_i(s)-A_i(a)\|\,\|Q_i\|\leq1/4$ 的邻域。
+\texttt{solve\_pair} 和 \texttt{coupled\_eventually} 在乘积的最大范数中
+用 Neumann 级数求解，误差界为 $1/2$。
+
+\paragraph{拼回。}
+\texttt{split\_rhs} 用互补的光滑函数分割靶代表。
+\texttt{source\_shift} 验证截断后的源在外端的加权 Sobolev 条件。
+\texttt{frame\_overlap} 由两侧路径匹配且映射在端上恒定得到重叠区的标架一致性。
+\texttt{wide\_diag} 说明接收侧截断在传入误差支撑上等于一。
+\texttt{cut\_output} 用弱方程与其右端唯一性计算截断后的像。
+\texttt{pair\_solve} 将两个等式相加，交叉误差抵消。
+\texttt{local\_neck} 给出每个参数邻域内适用于一切充分长颈的同一阈值，
+最后由 \texttt{assemble\_local} 在闭区间取有限子覆盖及阈值上界。
