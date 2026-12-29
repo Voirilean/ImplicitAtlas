@@ -1,3 +1,4 @@
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.TotalExt
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.Prod.Natural.FlagsSquare
 open CategoryTheory
 open scoped TensorProduct DirectSum Classical
@@ -20,36 +21,17 @@ variable {Z : SemiBase.{0}} {P : Generators.{0,0} Z} {D : FlowCategoryDiagram Z 
 changes of both lower and both upper endpoints. -/
 theorem virtual_natural (pin : ProductInput data d) : ProductCoherent pin := by
   refine ⟨fun {a b c e a' b' c' e'} h i l r h' i' l' r' => ?_⟩
-  apply HomologicalComplex.Hom.ext
-  funext n
-  apply ModuleCat.hom_ext
-  refine DirectSum.linearMap_ext R fun ⟨⟨m,k⟩,hmk⟩ => ?_
-  refine TensorProduct.ext' fun x y => ?_
+  refine total_hom_ext (diagram data X h) (diagram data Y h') a.codim a'.codim _ _ ?_
+  intro n m k hmk p q σ τ x y
   let f := relMap data X h i l r
   let g := relMap data Y h' i' l' r'
   let w := relMap data T (prodStratum_mono D.X d h h') (prodStratum_mono D.X d i i')
     (prodStratum_mono D.X d l l') (prodStratum_mono D.X d r r')
   change ((prodComp pin i i').f n).hom (HA.tensorMapAux f g n
-      (HA.tensorIn _ _ n m k hmk (x ⊗ₜ[R] y))) =
-    (w.f (n-(-1))).hom (((prodComp pin h h').f n).hom (HA.tensorIn _ _ n m k hmk (x ⊗ₜ[R] y)))
+      (HA.tensorIn _ _ n m k hmk (insertFlag data X h σ (m-a.codim) x ⊗ₜ[R] insertFlag data Y h' τ (k-a'.codim) y))) =
+    (w.f (n-(-1))).hom (((prodComp pin h h').f n).hom (HA.tensorIn _ _ n m k hmk (insertFlag data X h σ (m-a.codim) x ⊗ₜ[R] insertFlag data Y h' τ (k-a'.codim) y)))
   rw [HA.tensorMapAux_in]
-  induction x using DirectSum.induction_on with
-  | H_zero => simp only [map_zero,TensorProduct.zero_tmul]
-  | H_plus u v hu hv => simp only [map_add,TensorProduct.add_tmul,hu,hv]
-  | H_basic p u =>
-    induction u using DirectSum.induction_on with
-    | H_zero => simp only [map_zero,TensorProduct.zero_tmul]
-    | H_plus u v hu hv => simp only [map_add,TensorProduct.add_tmul,hu,hv]
-    | H_basic σ x =>
-      induction y using DirectSum.induction_on with
-      | H_zero => simp only [map_zero,TensorProduct.tmul_zero]
-      | H_plus u v hu hv => simp only [map_add,TensorProduct.tmul_add,hu,hv]
-      | H_basic q v =>
-        induction v using DirectSum.induction_on with
-        | H_zero => simp only [map_zero,TensorProduct.tmul_zero]
-        | H_plus u v hu hv => simp only [map_add,TensorProduct.tmul_add,hu,hv]
-        | H_basic τ y =>
-          exact flags_square data d pin h i l r h' i' l' r' σ τ m k n hmk x y
+  exact flags_square data d pin h i l r h' i' l' r' σ τ m k n hmk x y
 
 /-- Pardon §7.3, Definitions 7.3.2–3. Product naturality for the two
 prescribed chain-level diagrams, for every fixed product input. -/
