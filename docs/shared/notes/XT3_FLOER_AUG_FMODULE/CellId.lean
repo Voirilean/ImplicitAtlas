@@ -32,7 +32,7 @@ theorem trivialObs_eq (x : V w.B.lab) (y : GA.E w.B.lab (extra id)) :
 
 theorem emptyVal (y : GA.E w.B.lab (extra id)) : y=0 := by
   funext i
-  exact False.elim (Finset.notMem_empty i.val (emptyExtra ▸ i.property))
+  exact False.elim (Finset.eq_empty_iff_forall_not_mem.mp (emptyExtra (μ:=w.B.idx)) _ i.property)
 
 def neutral : Pairing w.pair (newPair w.B.lab id) w.pair where
   f := ⟨Prod.fst,continuous_fst⟩
@@ -63,7 +63,8 @@ theorem idAdds : Adds w w id w.neutral (𝟙 _) := by
   · exact fun x e => (w.trivialObs_eq x.val.1 e).symm
   · exact fun x _ => ⟨fun _ => rfl,fun c hc => False.elim (hc ⟨c,rfl⟩)⟩
   · intro m p n hp hn e x
-    obtain rfl : n=p := by omega
+    have hnp : n=p := by omega
+    subst n
     exact (w.neutral_mul e (w.pc m p hp x)).symm
 end Cell
 end ImplicitAtlas.Full.FA.AugmentedCoherence.FM
