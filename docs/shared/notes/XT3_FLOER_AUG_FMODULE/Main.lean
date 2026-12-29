@@ -1,3 +1,4 @@
+import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.Layers
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.Assembly
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.FModule.Raw
 
