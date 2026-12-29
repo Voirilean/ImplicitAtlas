@@ -1,0 +1,35 @@
+\section*{带符号的增广链系}
+\texttt{ImplicitAtlas.Full.FA.AugmentedCoherence.chainSystemSigned}
+对应 Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+定义 7.5.1、式 (7.5.1)、定义 7.5.3(iv) 及命题 7.5.5 证明中
+选取 $\lambda$ 的步骤（第 63--66 页）。
+
+\paragraph{约定}
+令 $n_t=\texttt{FreeResolution.cochainDegree}(t)$，令 $b_t$ 表示边界态射。
+以 $D_t(\lambda)$ 表示式 (7.5.1) 的积项与面项带符号之和。
+原文把锥循环记作 $(\mu,\lambda)$。本项目采用上链映射锥，
+在次数 $n_t$ 的代表为 $(-\mu_t,\lambda_t)$，其中
+\[
+ d\mu_t=0,\qquad d\lambda_t=b_t\mu_t=D_t(\lambda).
+\]
+对有支撑的 $t$，在局部钉定的同构 $v_t$ 下要求
+\[
+ v_t[(-\mu_t,\lambda_t)]=
+ (-1)^{\mathrm{vdim}(t)}\,\texttt{GA.oneSection}(\omega_t).
+\]
+右端整数作用取自本项目的移位和钉定约定。虚维 $0,1,-1$ 的因子依次是
+$1,-1,-1$。不改变 $v_t$ 的局部取值。
+
+\paragraph{构造}
+用 \texttt{augConePinned} 对每个有支撑的三元组选取 $v_t$，
+保留双射性、\texttt{ConePinned} 和唯一性。
+把同一族映射的前两条性质交给 \texttt{augBoundaryExtendSigned}。
+在所有严格下级三元组满足链方程和带符号类条件时，该定理给出
+本级的 $\lambda_t,\mu_t$ 与锥循环。将这个延拓步骤连同全部三条性质
+交给 \texttt{augLambdaInduct} 做轨道归纳。自由作用允许在代表上选链
+再搬运，虚维在作用下不变且符号平方为一。群含奇次数元素时，
+\texttt{AugLambdaInduct.bdry\_odd} 由低级零化推出边界和消失。
+若定向截面恒零则选 $\lambda_t=0$，无支撑处无需选取锥同构。
+所得 $H$-不变性针对 $\lambda$，结论保留原有钉定和作用假设，
+范围止于定义 7.5.3(iv) 的这一步。
