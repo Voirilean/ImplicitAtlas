@@ -1,0 +1,54 @@
+\section{同步路径与稳定化核的长颈比较}
+\label{sec:kers-96203e04}
+
+\paragraph{问题与量词。}
+本节对应 \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_KERS} 的
+\texttt{FloerPathDeformKersStep}。参见 Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+附录 C.13.5，特别是 (C.13.4)--(C.13.5) 与 (C.13.22)--(C.13.24)。
+先固定同步几何 $g$ 及两列紧支稳定化数据 $U_1,U_2$，再选长颈下界。
+辅助维数可为零。后续必须对所有允许的同步路径及给定的
+\texttt{FloerPathDeformL3Data} 有效，包括其实际权重和代表。
+记前后两片线性化为 $D_1,D_2$，稳定化坐标为 $a,b$。
+窄截断是 $\chi_\pm(t)=\mathrm{floerCut}(\pm t)$，宽截断是
+$\theta_\pm(t)=\mathrm{stepUp}(-c-1)(\pm t)$，$c\ge2$。
+两片分别取 $t-L$ 与 $t+L$ 的平移。窄截断支撑互不相交，宽截断有重叠。
+
+\paragraph{小误差核修正。}
+以下声明均位于 \texttt{Kers} 命名空间。
+\texttt{correct\_pair} 和 \texttt{uniform\_correction} 在权重
+$d=\frac12\min(\min w_1,\min w_2)>0$ 的两个固定局部模型上，
+使用中心算子的有界右逆解齐次耦合方程。
+对每个精度 $\varepsilon>0$，先令交叉界中的
+$e^{-2dc}$ 足够小，再在中心的一个邻域中取 $L\ge R+c+4$，
+其中 $R$ 控制路径、端常映射和标架。另取 $L$ 超过两列支撑半径加三。
+对原核向量 $x$ 可得一对校正向量 $x'$，
+$\|x'-x\|\le\varepsilon\|x\|$，采用带辅助坐标的乘积最大范数。
+\texttt{glue\_coupled} 核对弱方程、移位和交换子的符号。
+\texttt{broken\_kernel} 将原代表降入相同映射的低权模型；
+\texttt{lift\_kernel} 使用实际稳定化算子的满射性及权重射线的核等价，
+从低权模型恢复真实权重下的截面，保持物理代表和辅助坐标。
+\texttt{actual\_kernel} 还使用给定的 \texttt{glued\_rel} 及
+两侧 Hamiltonian 和复结构的贴合。合成结果是
+\texttt{local\_approximation}，校正后的宽截断给出真实目标核向量。
+此处只处理核的交叉项，不对任意仅有 $k-1$ 阶正则性的右端要求 $k$ 阶控制。
+
+\paragraph{紧性与截断。}
+\texttt{compact\_pair} 从中心核的有限维性和有界分裂取得单位向量列的收敛子列。
+\texttt{pair\_gap} 将相同非零极限处的正性化为局部统一正性。
+\texttt{metric\_ratio} 用最小权重下的连续几何数据得到双向度量比较常数 $M\ge1$。
+记 $E$ 为基于几何度量的无权周期条带二次型，
+$T_L(x)$ 为其在 $|t|\ge L-2$ 上的尾积分。
+\texttt{energy\_cont} 和 \texttt{tail\_varying} 给出固定模型上 $E$ 的连续性及
+$x_j\to x,\ L_j\to\infty$ 时 $T_{L_j}(x_j)\to0$。
+\texttt{gain\_bound}、\texttt{gain\_integral} 与 \texttt{double\_budget}
+证明，若 $P$ 为原向量的窄截断，$W$ 为校正向量的宽截断，则
+\[
+ \sum_{i=1}^2 \bigl(E_i(x_i)-T_{i,L}(x_i)
+ -4M^2(E_i(x_i-x_i')+T_{i,L}(x_i)+T_{i,L}(x_i'))\bigr)
+ \le M\bigl(E_3(P)-E_3(P-W)\bigr).
+\]
+这里 $x_i$ 仅表示截面分量。辅助坐标按标准内积另行处理。
+\texttt{compare\_shift} 核对真实贴合区的度量，
+\texttt{narrow\_shift} 确保窄截断的 Sobolev 代表存在。
