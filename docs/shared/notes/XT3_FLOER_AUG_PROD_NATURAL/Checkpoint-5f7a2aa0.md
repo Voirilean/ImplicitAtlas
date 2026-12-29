@@ -61,3 +61,13 @@ vertex formula and each component of the flag expansion. Earlier
 verified RawCross and CrossEval are backed up separately as
 RawCrossVertex and CrossEvalVertex for restoration of the previous
 vertex-only test version.
+
+## Full-support specialization passed
+
+Check 69243681-58d9-43fc-86c5-097b261d428e passed FullArrow.lean
+(SHA-256 f0a5478198fd055705ae7d43345818abb6be127cd5b493bcc70884305e2c6372)
+with the revised RawCross and PartialTerm. Original log 278193 bytes,
+service runtime 2min 8.322s, status=0/SUCCESS, no warnings in Prod/Natural.
+The next job 6069e7d5-a42b-4e6d-8afe-1be192626c54 checks the revised Main
+and all 49 reachable implementation modules including TotalExt.
+Neither the locked verification theorem nor the full finish is claimed here.
