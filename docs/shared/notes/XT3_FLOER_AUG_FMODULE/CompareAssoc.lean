@@ -15,6 +15,18 @@ open scoped TensorProduct
 open ImplicitAtlas.Impl.Full.XP.Completion.VirtualCycle.Product.Associator
 set_option maxHeartbeats 2000000
 
+local instance : (curriedTensor (ModuleCat.{0} R)).Additive := ⟨by
+  intro X Y f g
+  ext Z
+  simp [MonoidalPreadditive.add_whiskerRight]⟩
+
+local instance (X : ModuleCat.{0} R) :
+    Limits.PreservesColimitsOfSize.{0, 0} ((curriedTensor (ModuleCat.{0} R)).obj X) :=
+  have : Limits.PreservesColimitsOfSize.{0, 0} (tensorLeft X) := inferInstance
+  ⟨fun {J} _ => Limits.preservesColimitsOfShape_of_natIso (J := J)
+    (NatIso.ofComponents (fun Y => Iso.refl _) (by intros; simp [tensorLeft]) :
+      tensorLeft X ≅ (curriedTensor (ModuleCat.{0} R)).obj X)⟩
+
 theorem triple_ext_at {K L M : SuperComplex R} {n : ℤ} {B : ModuleCat.{0} R}
     {f g : ((K ⊗ L) ⊗ M).X n ⟶ B}
     (h : ∀ i j k (e : i+j+k=n) (x : K.X i) (y : L.X j) (z : M.X k),
@@ -23,9 +35,9 @@ theorem triple_ext_at {K L M : SuperComplex R} {n : ℤ} {B : ModuleCat.{0} R}
     f = g := by
   refine tensor_ext_at fun ij k e w z => ?_
   let φ : (K ⊗ L).X ij ⟶ ((K ⊗ L) ⊗ M).X n := ModuleCat.ofHom
-    { toFun := fun u => tensorElem (K ⊗ L) M ij k n e u z
-      map_add' := by intros; simp only [tensorElem, TensorProduct.add_tmul, map_add]
-      map_smul' := by intros; simp only [tensorElem, TensorProduct.smul_tmul', map_smul, RingHom.id_apply] }
+    (((SuperComplex.toLift (K ⊗ L)).ιTensorObj (SuperComplex.toLift M)
+      (ULift.up ij) (ULift.up k) (ULift.up n) (ULift.ext _ _ e)).hom.comp
+        ((TensorProduct.mk R ((K ⊗ L).X ij) (M.X k)).flip z))
   have hh : φ ≫ f = φ ≫ g := by
     refine tensor_ext_at fun i j hij x y => ?_
     subst ij
