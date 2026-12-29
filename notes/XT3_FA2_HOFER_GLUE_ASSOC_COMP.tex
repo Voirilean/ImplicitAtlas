@@ -1,0 +1,110 @@
+\section{Endpoint comparison of iterated two-fold and simultaneous three-fold Floer kernel gluing (\texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP})}
+
+\subsection{Literature alignment}
+This card is the endpoint comparison step of Pardon, \emph{An algebraic approach to virtual
+fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+\S C.13.5, pp.~197--199 (notably the comparison criteria (C.13.22)--(C.13.24)), together
+with Floer--Hofer \cite{FH93}, Theorem~10 (associativity of the coherent gluing system of
+orientation lines).  The statement proved is
+\texttt{ImplicitAtlas.Full.EL.FloerGluingAssoc.TripleEndpointCompareStep} of
+\texttt{src/ImplicitAtlas/Specs/Full/EL/FloerGluingAssocSplit.lean}.
+
+For a smooth end-constant triple of modelled Floer data
+$D = (m_1,m_2,m_3,C_1,C_2,C_3,A_q,A_r,R_0)$ with support radius $R_0$, we must produce a
+threshold $M_1 \ge R_0 + 4$ (depending on $D$ only) such that for all neck lengths
+$L_1, L_2, L_2', L_1'$ with
+\[
+  M_1 \le L_1,\quad M_1 + L_1 \le L_2,\quad M_1 \le L_2',\quad M_1 + L_2' \le L_1',
+\]
+all left/right iterated gluing data $g_L, g_R$, every triple-gluing family
+$F : \texttt{TripleGluingFamily}\ D\ L_1\ L_2\ L_2'\ L_1'\ g_L\ g_R$, and every pair of
+triple orthogonal projections $\Psi_0,\Psi_1 : D.K \to_L \mathbb{R} \mathrm{Aux}\,n \times F.W$
+satisfying $\texttt{TripleOrthogonalProj}\ F\ \tau\ \Psi_\tau$ and the uniform $1/2$
+lower bound
+\[
+  \tfrac12\,\nu_D(x) \le \nu_{F,\tau}(\Psi_\tau x) \qquad (x \in D.K,\ \tau \in \{0,1\}),
+\]
+one has
+\[
+  0 < \det\bigl(\Psi_0^{-1} \circ \texttt{leftIteratedEquiv}\bigr), \qquad
+  0 < \det\bigl(\Psi_1^{-1} \circ \texttt{rightIteratedEquiv}\bigr),
+\]
+where $\nu_D$ is \texttt{tripleL2Norm} $D$ and $\nu_{F,\tau}$ is
+\texttt{gluedL2Norm} $(F.\texttt{inner}\ \tau)$.
+
+\subsection{Reduction: two flat endpoint closeness cards}
+The card is split into two independent flat children, one per endpoint:
+\begin{itemize}
+\item \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP\_L}
+  (\texttt{TripleEndpointClosenessLeftStep}): at $\tau = 0$, for all necks above a
+  threshold $M_1 \ge R_0 + 4$,
+  \[
+    \nu_{F,0}\bigl(\texttt{leftIteratedEquiv}(x) - \Psi_0 x\bigr)
+      \le \tfrac14\, \nu_D(x) \qquad (x \in D.K);
+  \]
+\item \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP\_R}
+  (\texttt{TripleEndpointClosenessRightStep}): the same estimate at $\tau = 1$ against
+  $\texttt{rightIteratedEquiv}$ and $\Psi_1$.
+\end{itemize}
+Both are stated in the shared immutable specification
+\texttt{src/ImplicitAtlas/Specs/Full/EL/FloerGluingAssocEndpointSplit.lean}.  These are
+exactly the two-fold projection error estimates of (C.13.22)--(C.13.24): the triple
+cut-off pregluing $\texttt{triplePreglueRep}$ and the iterated pair of two-fold cut-off
+pregluings $\texttt{preglueKernel}$ agree outside the bounded transition strips of
+width $2$, and the two-fold projected pregluing error is confined to the neck, so its
+$L^2$ norm is dominated by a constant times $e^{-c M_1}$; absorbing the constant in
+$M_1$ yields the displayed $1/4$ estimate.  The reduction in
+\texttt{Impl/\dots/EndpointCompare/Basic.lean} shows that these two children imply the
+parent statement.
+
+\subsection{Linear algebra: positive determinant from closeness}
+Let $V = D.K$, $W = \mathrm{ker}(\Lambda_\tau \oplus D_\tau) = $ \texttt{stabilizedKernel}
+$(F.\texttt{path}\ \tau).\texttt{val}\ (F.\texttt{M}\ \tau).\texttt{toLinearMap}$,
+$u = hP.\texttt{equiv}$, $v = \texttt{leftIteratedEquiv}$ (and likewise at $\tau=1$).
+Write $\nu_V = $ \texttt{tripleL2Norm} $D$, and $\nu_W(z) =$ \texttt{gluedL2Norm}
+$(F.\texttt{inner}\ 0)\ z$.  The two ingredients are:
+
+\begin{enumerate}
+\item \emph{The gauge is positive definite and homogeneous.}  By
+  \texttt{floerL2NormSq\_eq\_l2Inner}, the squared $L^2$ norm of $w:m.W$ is the diagonal
+  value of the positive-definite $L^2$ inner product \texttt{l2Inner} of
+  \texttt{HoferGluing.Preglue.Inner} on the fundamental strip
+  $\{0 \le y_0 < 1\}$, hence nonnegative, quadratic-homogeneous and vanishing only at
+  $w = 0$.  Therefore \texttt{stabilizedL2NormSq} and \texttt{tripleL2Norm} inherit
+  \[
+    \nu_V(a \cdot x) = |a|\,\nu_V(x), \qquad x \ne 0 \Rightarrow 0 < \nu_V(x)
+  \]
+  (\texttt{tripleL2Norm\_smul}, \texttt{tripleL2Norm\_pos}).
+
+\item \emph{Closeness forces the homotopy to be injective.}
+  (\texttt{det\_pos\_of\_gauge})  For $x \in V$ put $T = u^{-1}v$ and
+  $y = Tx - x$; then $uy = vx - ux$, so the closeness bound
+  $\nu_W(vx-ux) \le \tfrac14 \nu_V(x)$ and the lower bound
+  $\tfrac12 \nu_V(y) \le \nu_W(uy)$ give $\nu_V(Tx-x) \le \tfrac12 \nu_V(x)$.
+  If $(1-t)x + tTx = 0$ with $0 \le t \le 1$ and $x \ne 0$, then
+  $x = -t(Tx-x)$ and homogeneity yields
+  $\nu_V(x) = t\,\nu_V(Tx-x) \le \tfrac t2\,\nu_V(x)$, so
+  $(1 - \tfrac t2)\nu_V(x) \le 0$, contradicting $\nu_V(x) > 0$.  Hence
+  $\phi_t = (1-t)\,\mathrm{id} + t\,T$ is injective, therefore bijective on the
+  finite-dimensional space $V$; $\det \phi_t \ne 0$ for $t \in [0,1]$ while
+  $\det \phi_0 = 1$.
+\end{enumerate}
+
+Reading $\det \phi_t = \det\bigl((1-t)\,\mathbf 1 + t M\bigr)$ in a basis
+$b$ of $V$ (entries affine in $t$, so the determinant is a continuous, indeed
+polynomial, function of $t$), the intermediate value theorem gives
+$\det \phi_1 = \det T > 0$.  Since $T = u^{-1} \circ v$, this is
+$0 < \det(u^{-1} \circ v)$, i.e.\ the required positivity of the relative determinant at
+$\tau = 0$; the argument at $\tau = 1$ is identical with $\Psi_1$ and
+\texttt{rightIteratedEquiv}.  Taking $M_1 = \max(M_1^{L}, M_1^{R})$ (the neck conditions
+are monotone in the threshold) concludes \texttt{TripleEndpointCompareStep}.
+
+\subsection{Files}
+\begin{itemize}
+\item \texttt{src/ImplicitAtlas/Specs/Full/EL/FloerGluingAssocEndpointSplit.lean}:
+  shared definitions of the two endpoint closeness obligations.
+\item \texttt{src/ImplicitAtlas/Impl/\dots/HoferGluing/Associativity/EndpointCompare/Basic.lean}:
+  this reduction (\texttt{det\_pos\_of\_gauge}, the gauge computation on
+  \texttt{tripleL2Norm}, and \texttt{proved : TripleEndpointCompareStep}).
+\item \texttt{notes/XT3\_FA2\_HOFER\_GLUE\_ASSOC\_COMP.tex}: these notes.
+\end{itemize}
