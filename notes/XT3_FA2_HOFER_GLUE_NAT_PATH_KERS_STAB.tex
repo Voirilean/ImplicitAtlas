@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH\_KERS\_STAB}
+This card proves \texttt{FloerPathKersSmoothStabHom} ([FH93, Thm.\ 10]; Pardon \S C.13.5):
+for any smooth end-constant matching pair $(m_1, m_2)$ and standard auxiliary inner product
+\texttt{stdAuxInnerProduct}, any two compactly supported stabilizations $(C_1, C_2)$ and
+$(C_1', C_2')$ induce long-neck gluing orientation isomorphisms satisfying
+\texttt{FloerGluingSignNatural}.
+
+\subsection*{Proof Summary}
+\begin{enumerate}
+\item \textbf{Affine stabilization path.} For $\tau \in [0,1]$, define
+  $(C_1(\tau), C_2(\tau)) = (C_1 \oplus \tau C_1', C_2 \oplus \tau C_2')$ interpolating
+  $(C_1.\mathrm{addZero}, C_2.\mathrm{addZero})$ at $\tau=0$ to
+  $(C_1.\mathrm{append}\,C_1', C_2.\mathrm{append}\,C_2')$ at $\tau=1$, with glued
+  stabilization $L_3(\tau) = (1-\tau) L_3(0) + \tau L_3(1)$.
+\item \textbf{Uniform-in-$\tau$ analytic bounds via coordinate scaling.} The map
+  $\mathrm{scaleR}_\tau(a, a') = (a, \tau a')$ sends $x \in K_1(\tau) \times K_2(\tau)$ to
+  $z \in K(C_1.\mathrm{append}\,C_1') \times K(C_2.\mathrm{append}\,C_2')$ with identical glued
+  defect, $\|z\| \le \|x\|$, and
+  $\|\mathrm{preglue}(x)\|_{L^2}^2 = \|\mathrm{preglue}(z)\|_{L^2}^2 + (1-\tau^2)(\|a_1'\|_2^2+\|a_2'\|_2^2)$.
+  Thus single calls to \texttt{Linear.SurjDefect.proved}, \texttt{Linear.L2Lower.proved}, and
+  \texttt{FloerPathKersSmoothRightInv} (padded by zeros) give a single neck threshold $L_0$
+  and global right inverses $Q_1, Q_2, Q_3$ valid for all $\tau \in [0,1]$.
+\item \textbf{Orientation invariance along $\tau \in [0,1]$.} All kernels $K_3(\tau)$ and
+  preglued kernel elements lie in a fixed finite-dimensional subspace $E_{\mathrm{big}}$, so
+  the $L^2$ inner product is continuous on $E_{\mathrm{big}}$ and the Gram/overlap identity
+  $G(\tau) C(\tau) = R(\tau)$ yields $\det(T(1)) > 0$. Combined with
+  \texttt{AuxHomotopy.stabilizationScalar\_ratio\_pos\_of\_aux\_path}, we obtain $\Phi(0) = \Phi(1)$.
+\item \textbf{Assembly.} Combining with \texttt{ChoiceIndep.StabAlg.proved} (zero-column
+  extension and direct-sum swap), \texttt{ChoiceIndep.Diagram.proved}, and
+  \texttt{HoferLocal.PathIndependence.proved} gives \texttt{FloerGluingSignNatural}.
+\end{enumerate}
+\end{document}
