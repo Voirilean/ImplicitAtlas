@@ -28,6 +28,6 @@ variable {X Y : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
 theorem ext_flags :
     FlagEval σ τ (A := A) (B := B) (P := P) (hA := hA) (hB := hB) (hP := hP) (fullArrow ext) (pp R ext) :=
   flagEval_of_components σ τ (A := A) (B := B) (P := P) (hA := hA) (hB := hB) (hP := hP)
-    (fullArrow ext) (partialArrow ext) (raw_induced ext) (pp R ext) (partialArrow_in ext)
+    (fullArrow ext) (partialArrow R ext) (raw_induced ext) (pp R ext) (partialArrow_in ext)
 end ImplicitAtlas.Full.FA.AugmentedCoherence.ProdNatural
 end
