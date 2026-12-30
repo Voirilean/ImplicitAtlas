@@ -1,0 +1,41 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+
+\section*{EQ\_MF\_SAT\_EXTEND\_HOM：到饱和 MF-set 的态射严格延拓}
+
+\paragraph{结论。}
+设 $U,V,Y$ 为 MF-set，$Y$ 饱和，$u\colon U\to V$、$f\colon U\to Y$ 为合法态射，且 $u$ 在指标上单射。
+则存在合法态射 $\psi\colon V\to Y$ 使 $\psi\circ u=f$（严格相等）。
+声明：\texttt{ImplicitAtlas.Full.EQ.MFSatExtendHom.proved}。
+
+\paragraph{出处。}
+Pardon, arXiv:1309.2370v6 的定义 8.7.6（饱和性）以及引理 8.7.7 中柱体延拓的做法（\S8.7）。
+本地 \texttt{docs/} 中没有该论文的全文，编号取自任务卡与 \texttt{Specs} 中已有的引注。
+引理 8.7.7 第一条断言的单纯形情形已由 \texttt{MFFrame.exists\_hom} 形式化。
+这里的一般版本按同样的递推处理，多了在 $u$ 的像上取给定值这一步。
+
+\paragraph{证明。}
+按 $V_j$ 的维数（\texttt{topDim}）作良基递推，对每个指标 $j$ 选取
+$\psi_j=(\text{指标 }i,\ \text{点的双射},\ \text{层的序同构})$，并保持三条性质：
+(1) $\psi_j$ 是保持层与维数的分片线性同构；
+(2) 对每个低一级维数的面 $s$，$\psi_j$ 与 $\psi_{\mathrm{child}(j,s)}$ 相容；
+(3) 若 $j=u(k)$，则 $\psi_j=f_k\circ u_k^{-1}$。
+
+\emph{像内。}$u$ 单射，故 $k$ 唯一，令 $\psi_j=f_k\circ u_k^{-1}$。
+(1) 由 $u,f$ 的合法性及分片线性映射的复合得到。
+对 (2)，$u$ 的面相容性说明 $\mathrm{child}(j,s)=u(\mathrm{child}(k,u_k^{-1}s))$，
+即面仍在像中，故由 (3) 低维数据就是 $f\circ u^{-1}$，相容性化为 $f$ 的面相容性。
+
+\emph{像外。}对正余维的层 $s$，面 $\mathrm{child}(j,s)$ 的维数等于 $\dim s<\dim V_j$
+（\texttt{topDim\_child}），已经选好。
+把 $\psi_{\mathrm{child}(j,s)}^{-1}$ 与 $V$ 的面包含复合，得到 $V_j$ 边界的一个由 $Y$ 成员组成的填充。
+它是合法的面识别；严格传递性由 $V$ 的严格性与 (2) 得到。
+由 $Y$ 饱和得到成员 $Y_i$ 及同构 $Y_i\cong V_j$，取其逆为 $\psi_j$。
+
+\emph{最大面。}维数等于 $\dim V_j$ 的层只有顶层（\texttt{dim\_le\_and\_eq}），
+此时两侧的严格性使面识别都是恒同搬运，相容性自动成立。
+因此 $\psi$ 对所有层相容，即为合法态射；由 (3) 得 $\psi\circ u=f$。
+\qed
+\end{document}
