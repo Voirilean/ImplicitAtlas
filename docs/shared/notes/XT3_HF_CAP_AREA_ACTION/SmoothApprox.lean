@@ -33,7 +33,19 @@ open ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.AreaA
 
 namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.AreaAction.SmoothApprox
 
-variable {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+private theorem continuous_of_two_closed {α β : Type} [TopologicalSpace α] [TopologicalSpace β]
+    {f : α → β} {s t : Set α} (hs : IsClosed s) (ht : IsClosed t)
+    (hst : s ∪ t = univ) (hfs : ContinuousOn f s) (hft : ContinuousOn f t) : Continuous f := by
+  rw [continuous_iff_isClosed]
+  intro u hu
+  have h1 : f ⁻¹' u = (s ∩ f ⁻¹' u) ∪ (t ∩ f ⁻¹' u) := by
+    rw [← Set.union_inter_distrib_right, hst, Set.univ_inter]
+  rw [h1]
+  exact (hfs.preimage_isClosed_of_isClosed hs hu).union (hft.preimage_isClosed_of_isClosed ht hu)
+
+section Collar
+
+variable {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace X] [ChartedSpace E X]
 
 /-! ### Step 1: Radial collar extension and smoothness outside `‖z‖ ≤ 1/2` -/
@@ -56,6 +68,28 @@ private theorem rayLoop_eq_loop {M : GW.ClosedSymplectic E X} {x : X} (l : NullL
   have hz : z.1 ≠ 0 := by intro h; have := z.2; simp [h] at this
   simp only [rayLoop, dif_neg hz, unitDir_of_norm_one]
 
+private theorem exp_arctan_eq_unit {w : ℂ} (hw : 0 < w.re) :
+    Complex.exp ((Real.arctan (w.im / w.re) : ℝ) * Complex.I) = (‖w‖⁻¹ : ℝ) • w := by
+  have hsq : Real.sqrt (1 + (w.im / w.re) ^ 2) = ‖w‖ / w.re := by
+    have hnorm : ‖w‖ = Real.sqrt (w.re ^ 2 + w.im ^ 2) := by
+      rw [Complex.norm_eq_abs, Complex.abs_apply, Complex.normSq_apply]
+      congr 1; ring
+    have h1 : 1 + (w.im / w.re) ^ 2 = (w.re ^ 2 + w.im ^ 2) / (w.re ^ 2) := by
+      field_simp [hw.ne']
+    rw [h1, Real.sqrt_div (by positivity), Real.sqrt_sq hw.le, ← hnorm]
+  have hnw : ‖w‖ ≠ 0 := by
+    intro h0
+    have := norm_eq_zero.mp h0
+    rw [this, Complex.zero_re] at hw
+    exact lt_irrefl 0 hw
+  apply Complex.ext
+  · rw [Complex.exp_ofReal_mul_I_re, Real.cos_arctan, hsq, Complex.real_smul, Complex.mul_re,
+      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    field_simp [hnw, hw.ne']
+  · rw [Complex.exp_ofReal_mul_I_im, Real.sin_arctan, hsq, Complex.real_smul, Complex.mul_im,
+      Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+    field_simp [hnw, hw.ne']
+
 private theorem rayLoop_smooth {M : GW.ClosedSymplectic E X} {x : X} (l : NullLoop M x)
     {z0 : ℂ} (hz0 : z0 ≠ 0) :
     ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ (rayLoop l) z0 := by
@@ -65,52 +99,58 @@ private theorem rayLoop_smooth {M : GW.ClosedSymplectic E X} {x : X} (l : NullLo
   have hturn0 : turn (t0 : AN.FloerTime) = w0 := by
     have : ((t0 : ℝ) : AN.FloerTime) = turn.symm w0 := ht0
     rw [this, Homeomorph.apply_symm_apply]
-  set θ : ℂ → ℝ := fun z => t0 + Complex.arg (z / z0) / (2 * Real.pi)
-  have hdiv_sm : ContDiffAt ℝ ∞ (fun z : ℂ => z / z0) z0 :=
-    contDiffAt_id.div contDiffAt_const hz0
-  have hdiv_val : z0 / z0 = 1 := div_self hz0
-  have h1_slit : (1 : ℂ) ∈ Complex.slitPlane := Or.inl zero_lt_one
-  have harg_sm : ContDiffAt ℝ ∞ (fun z : ℂ => Complex.arg (z / z0)) z0 :=
-    (Complex.contDiffAt_arg (by rwa [hdiv_val])).comp z0 hdiv_sm
+  set q : ℂ → ℂ := fun z => z / z0
+  set θ : ℂ → ℝ := fun z => t0 + Real.arctan ((q z).im / (q z).re) / (2 * Real.pi)
+  have hq_sm : ContDiff ℝ ∞ q := by
+    have hmul : q = fun z : ℂ => z0⁻¹ * z := by funext z; simp [q, div_eq_inv_mul]
+    rw [hmul]
+    exact ((contDiff_const (𝕜 := ℂ)).mul contDiff_id).restrict_scalars ℝ
+  have hq_re_sm : ContDiff ℝ ∞ (fun z : ℂ => (q z).re) := Complex.reCLM.contDiff.comp hq_sm
+  have hq_im_sm : ContDiff ℝ ∞ (fun z : ℂ => (q z).im) := Complex.imCLM.contDiff.comp hq_sm
+  have hq0_re : (q z0).re = 1 := by simp [q, div_self hz0]
+  have hratio_sm : ContDiffAt ℝ ∞ (fun z : ℂ => (q z).im / (q z).re) z0 :=
+    hq_im_sm.contDiffAt.div hq_re_sm.contDiffAt (by rw [hq0_re]; exact one_ne_zero)
+  have harctan_sm : ContDiffAt ℝ ∞ (fun z : ℂ => Real.arctan ((q z).im / (q z).re)) z0 :=
+    Real.contDiff_arctan.contDiffAt.comp z0 hratio_sm
   have hθ_sm : ContDiffAt ℝ ∞ θ z0 :=
-    contDiffAt_const.add (harg_sm.div contDiffAt_const (by positivity))
+    contDiffAt_const.add (harctan_sm.div contDiffAt_const (by positivity))
   have hcomp_sm : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞
       (fun z => l.loop (turn ((θ z : ℝ) : AN.FloerTime))) z0 :=
     l.smooth.contMDiffAt.comp z0 hθ_sm.contMDiffAt
+  have hre_open : IsOpen {z : ℂ | 0 < (q z).re} :=
+    isOpen_lt continuous_const hq_re_sm.continuous
+  have hre_nhds : {z : ℂ | 0 < (q z).re} ∈ 𝓝 z0 :=
+    hre_open.mem_nhds (by show 0 < (q z0).re; rw [hq0_re]; exact zero_lt_one)
   refine hcomp_sm.congr_of_eventuallyEq ?_
-  filter_upwards [isOpen_ne.mem_nhds hz0] with z hz
+  filter_upwards [isOpen_ne.mem_nhds hz0, hre_nhds] with z hz hzre
   have hne_z : z ≠ 0 := hz
   have hturn_z : turn ((θ z : ℝ) : AN.FloerTime) = unitDir z hne_z := by
     rw [turn_real]
     ext
-    change (Circle.exp (2 * Real.pi * (t0 + Complex.arg (z / z0) / (2 * Real.pi))) : ℂ) =
+    change (Circle.exp (2 * Real.pi * (t0 + Real.arctan ((q z).im / (q z).re) / (2 * Real.pi))) : ℂ) =
       (‖z‖⁻¹ : ℝ) • z
-    have hmul : 2 * Real.pi * (t0 + Complex.arg (z / z0) / (2 * Real.pi)) =
-        2 * Real.pi * t0 + Complex.arg (z / z0) := by
+    have hmul : 2 * Real.pi * (t0 + Real.arctan ((q z).im / (q z).re) / (2 * Real.pi)) =
+        2 * Real.pi * t0 + Real.arctan ((q z).im / (q z).re) := by
       have hpi : 2 * Real.pi ≠ 0 := by positivity
-      field_simp
+      field_simp [hpi]
+      ring
     rw [hmul, Circle.exp_add, Circle.coe_mul]
     have hexp0 : (Circle.exp (2 * Real.pi * t0) : ℂ) = (‖z0‖⁻¹ : ℝ) • z0 := by
       have h := congrArg Subtype.val hturn0
       rw [turn_real] at h
       exact h
-    have hexp1 : (Circle.exp (Complex.arg (z / z0)) : ℂ) = (‖z / z0‖⁻¹ : ℝ) • (z / z0) := by
-      change Complex.exp (Complex.arg (z / z0) * Complex.I) = _
-      have hdz : z / z0 ≠ 0 := div_ne_zero hne_z hz0
-      have hn : ‖z / z0‖ ≠ 0 := norm_ne_zero_iff.mpr hdz
-      have hmul' : (‖z / z0‖ : ℂ) * Complex.exp (Complex.arg (z / z0) * Complex.I) = z / z0 := by
-        rw [Complex.norm_eq_abs]
-        exact Complex.abs_mul_exp_arg_mul_I (z / z0)
-      rw [Complex.real_smul]
-      have hnc : (‖z / z0‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hn
-      apply mul_left_cancel₀ hnc
-      rw [hmul', ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hn, Complex.ofReal_one, one_mul]
-    rw [hexp0, hexp1, Complex.real_smul, Complex.real_smul, norm_div]
-    have hn0 : (‖z0‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hz0)
-    have hnz : (‖z‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hne_z)
-    rw [Complex.real_smul]
+    have hexp1 : (Circle.exp (Real.arctan ((q z).im / (q z).re)) : ℂ) =
+        (‖q z‖⁻¹ : ℝ) • (q z) := exp_arctan_eq_unit hzre
+    rw [hexp0, hexp1, Complex.real_smul, Complex.real_smul, Complex.real_smul]
+    simp only [q, norm_div]
+    have hn0 : (Complex.abs z0 : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Complex.abs.ne_zero hz0)
+    have hnz : (Complex.abs z : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Complex.abs.ne_zero hne_z)
+    rw [Complex.norm_eq_abs, Complex.norm_eq_abs]
     push_cast
     field_simp [hn0, hnz, hz0]
+    ring
   simp only [rayLoop, dif_neg hne_z, hturn_z]
 
 private def collarFun {M : GW.ClosedSymplectic E X} {x : X} (l : NullLoop M x)
@@ -148,18 +188,18 @@ private theorem collarFun_continuous {M : GW.ClosedSymplectic E X} {x : X} (l : 
       exact continuous_const.smul continuous_subtype_val
     rw [continuousOn_iff_continuous_restrict]
     refine hmap.congr fun z => ?_
-    simp [collarFun, z.2]
+    simp only [Set.restrict_apply, collarFun, dif_pos z.2]
   have hc2 : ContinuousOn (collarFun l u0) {z : ℂ | 1 / 2 ≤ ‖z‖} := by
     intro z hz
     have hz0 : z ≠ 0 := by intro h0; simp [h0] at hz; linarith
-    have hr := (rayLoop_smooth l hz0).continuousAt.continuousWithinAt
+    have hr : ContinuousWithinAt (rayLoop l) {w : ℂ | 1 / 2 ≤ ‖w‖} z :=
+      (rayLoop_smooth l hz0).continuousAt.continuousWithinAt
     refine hr.congr (fun w hw => collarFun_eq_rayLoop l u0 hw) (collarFun_eq_rayLoop l u0 hz)
   have hunion : {z : ℂ | ‖z‖ ≤ 1 / 2} ∪ {z : ℂ | 1 / 2 ≤ ‖z‖} = univ := by
     ext z; simp [le_total]
   have hcl1 : IsClosed {z : ℂ | ‖z‖ ≤ 1 / 2} := isClosed_le continuous_norm continuous_const
   have hcl2 : IsClosed {z : ℂ | 1 / 2 ≤ ‖z‖} := isClosed_le continuous_const continuous_norm
-  rw [← continuousOn_univ, ← hunion]
-  exact hc1.union_of_isClosed hc2 hcl1 hcl2
+  exact continuous_of_two_closed hcl1 hcl2 hunion hc1 hc2
 
 private theorem collarFun_smooth {M : GW.ClosedSymplectic E X} {x : X} (l : NullLoop M x)
     (u0 : Cap l.loop) {z : ℂ} (hz : 1 / 2 < ‖z‖) :
@@ -221,24 +261,32 @@ private theorem collarCap_homotopicRel {M : GW.ClosedSymplectic E X} {x : X} (l 
       have hm : Continuous fun q : S1 =>
           u0.val ⟨((r q.1.1)⁻¹ : ℝ) • q.1.2.1, by
             have hpos : 0 < r q.1.1 := lt_of_lt_of_le (by norm_num) (hr_pos q.1.1)
+            have hq2 : ‖q.1.2.1‖ ≤ r q.1.1 := q.2
             rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hpos)]
-            exact (inv_mul_le_iff₀ hpos).mpr (by linarith [q.2])⟩ := by
+            exact (inv_mul_le_iff₀ hpos).mpr (by linarith)⟩ := by
         refine u0.val.continuous.comp (Continuous.subtype_mk ?_ _)
         refine Continuous.smul ?_ (continuous_subtype_val.comp (continuous_snd.comp continuous_subtype_val))
         exact (hr_cont.comp (continuous_fst.comp continuous_subtype_val)).inv₀ fun q =>
           (lt_of_lt_of_le (by norm_num) (hr_pos q.1.1)).ne'
-      exact hm.congr fun q => by simp [Hfun, q.2]
+      exact hm.congr fun q => by
+        have hq : ‖q.1.2.1‖ ≤ r q.1.1 := q.2
+        simp only [Set.restrict_apply, Hfun, dif_pos hq]
     have hc2 : ContinuousOn Hfun S2 := by
       intro p hp
       have hpos : 0 < r p.1 := lt_of_lt_of_le (by norm_num) (hr_pos p.1)
-      have hne : p.2.1 ≠ 0 := by intro h0; simp [h0] at hp; linarith
+      have hne : p.2.1 ≠ 0 := by
+        intro h0
+        have hp' : r p.1 ≤ ‖p.2.1‖ := hp
+        rw [h0, norm_zero] at hp'
+        linarith
+      have hproj : Continuous (fun q : unitInterval × CappingDisk => q.2.1) :=
+        continuous_subtype_val.comp continuous_snd
       have hr' : ContinuousAt (fun q : unitInterval × CappingDisk => rayLoop l q.2.1) p :=
-        (rayLoop_smooth l hne).continuousAt.comp
-          (continuous_subtype_val.comp continuous_snd).continuousAt
+        ContinuousAt.comp (g := rayLoop l) (f := fun q : unitInterval × CappingDisk => q.2.1)
+          (rayLoop_smooth l hne).continuousAt hproj.continuousAt
       exact hr'.continuousWithinAt.congr (fun q hq => hH_ge q hq) (hH_ge p hp)
     have hunion : S1 ∪ S2 = univ := by ext p; simp [S1, S2, le_total]
-    rw [← continuousOn_univ, ← hunion]
-    exact hc1.union_of_isClosed hc2 hcl1 hcl2
+    exact continuous_of_two_closed hcl1 hcl2 hunion hc1 hc2
   refine ⟨{
     toFun := Hfun
     continuous_toFun := hH_cont
@@ -246,7 +294,6 @@ private theorem collarCap_homotopicRel {M : GW.ClosedSymplectic E X} {x : X} (l 
       have hr0 : r 0 = 1 := by simp [r]
       have hle : ‖z.1‖ ≤ r 0 := by rw [hr0]; exact z.2
       simp only [Hfun, dif_pos hle, hr0, inv_one, one_smul]
-      rfl
     map_one_left := fun z => by
       have hr1 : r 1 = 1 / 2 := by simp [r]; norm_num
       change Hfun (1, z) = collarFun l u0 z.1
@@ -263,12 +310,19 @@ private theorem collarCap_homotopicRel {M : GW.ClosedSymplectic E X} {x : X} (l 
         rw [z.2]
         dsimp only [r]
         linarith [t.2.1]
+      change Hfun (t, boundaryPoint z) = u0.val (boundaryPoint z)
       rw [hH_ge (t, boundaryPoint z) hge]
       change rayLoop l z.1 = u0.val (boundaryPoint z)
       rw [rayLoop_eq_loop, u0.property]
   }⟩
 
+end Collar
+
 /-! ### Step 2: Euclidean convolution mollification on `ℂ → E` -/
+
+section Mollify
+
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
 private def mollifyE (ε : ℝ) (hε : 0 < ε) (F : ℂ → E) : ℂ → E :=
   let b : ContDiffBump (0 : ℂ) := ⟨ε / 2, ε, half_pos hε, half_lt_self hε⟩
@@ -281,7 +335,7 @@ private theorem mollifyE_smooth (ε : ℝ) (hε : 0 < ε) {F : ℂ → E} (hF : 
     (ContinuousLinearMap.lsmul ℝ ℝ) b.contDiff_normed hF.locallyIntegrable
 
 private theorem mollifyE_approx (ε : ℝ) (hε : 0 < ε) {F : ℂ → E} (hF : Continuous F)
-    {z : ℂ} {δ : ℝ} (hδ : 0 ≤ δ) (hosc : ∀ w, ‖w‖ ≤ ε → ‖F (z - w) - F z‖ ≤ δ) :
+    {z : ℂ} {δ : ℝ} (_hδ : 0 ≤ δ) (hosc : ∀ w, ‖w‖ ≤ ε → ‖F (z - w) - F z‖ ≤ δ) :
     ‖mollifyE ε hε F z - F z‖ ≤ δ := by
   let b : ContDiffBump (0 : ℂ) := ⟨ε / 2, ε, half_pos hε, half_lt_self hε⟩
   have h1 : ∫ w, b.normed volume w • F z = F z := by
@@ -294,11 +348,17 @@ private theorem mollifyE_approx (ε : ℝ) (hε : 0 < ε) {F : ℂ → E} (hF : 
     refine Continuous.integrable_of_hasCompactSupport ?_ ?_
     · exact b.continuous_normed.smul continuous_const
     · exact b.hasCompactSupport_normed.smul_right
+  have hint_diff : Integrable (fun w => b.normed volume w • (F (z - w) - F z)) volume := by
+    refine (hint1.sub hint2).congr (Eventually.of_forall fun w => ?_)
+    exact (smul_sub _ _ _).symm
   have hsub : mollifyE ε hε F z - F z = ∫ w, b.normed volume w • (F (z - w) - F z) := by
-    change (∫ w, b.normed volume w • F (z - w)) - F z = _
-    rw [← h1, ← integral_sub hint1 hint2]
-    refine integral_congr_ae (Eventually.of_forall fun w => ?_)
-    rw [smul_sub]
+    calc mollifyE ε hε F z - F z
+        = (∫ w, b.normed volume w • F (z - w)) - ∫ w, b.normed volume w • F z := by
+          rw [h1]; rfl
+      _ = ∫ w, (b.normed volume w • F (z - w) - b.normed volume w • F z) :=
+          (integral_sub hint1 hint2).symm
+      _ = ∫ w, b.normed volume w • (F (z - w) - F z) := by
+          refine integral_congr_ae (Eventually.of_forall fun w => (smul_sub _ _ _).symm)
   rw [hsub]
   refine (norm_integral_le_integral_norm _).trans ?_
   have hint3 : Integrable (fun w => b.normed volume w * δ) volume :=
@@ -313,19 +373,22 @@ private theorem mollifyE_approx (ε : ℝ) (hε : 0 < ε) {F : ℂ → E} (hF : 
           simpa [b, dist_zero_right] using (not_le.mp hw).le
         simp [ContDiffBump.normed_def, b.zero_of_le_dist hgt]
       simp [h0]
-  refine (integral_mono (hint1.sub hint2).norm hint3 hle).trans ?_
+  refine (integral_mono hint_diff.norm hint3 hle).trans ?_
   rw [integral_mul_right, b.integral_normed, one_mul]
+
+end Mollify
 
 /-! ### Step 3: Single-chart local smoothing step and finite induction -/
 
 section ChartSmooth
 
-variable [MetricSpace X] [IsManifold 𝓘(ℝ, E) ∞ X]
+variable {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MetricSpace X] [ChartedSpace E X] [IsManifold 𝓘(ℝ, E) ∞ X]
 
 /-- Single chart smoothing step on `ball z0 r` while keeping `f` unchanged outside `ball z0 (2 * r)`,
 preserving smoothness on `W`, staying `η`-close in `X`, and giving a homotopy rel `∂D²`. -/
 private theorem smooth_on_ball {f : ℂ → X} (hf : Continuous f)
-    {W : Set ℂ} (hWo : IsOpen W) (hfW : ∀ z ∈ W, ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ f z)
+    {W : Set ℂ} (_hWo : IsOpen W) (hfW : ∀ z ∈ W, ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ f z)
     {z0 : ℂ} {r : ℝ} (hr : 0 < r) (hsub78 : closedBall z0 (2 * r) ⊆ ball (0 : ℂ) (7 / 8))
     {p : X} {rp : ℝ} (hrp : 0 < rp)
     (hchart_sub : closedBall (chartAt E p p) rp ⊆ (chartAt E p).target)
@@ -372,7 +435,7 @@ private theorem smooth_on_ball {f : ℂ → X} (hf : Continuous f)
       refine (cut.continuous.continuousOn.smul hψf_cont).congr fun z hz => ?_
       simp only [Fext, if_pos hz]
     have hc2 : ContinuousOn Fext (ball z0 (2 * r))ᶜ := by
-      refine continuousOn_const.congr fun z hz => ?_
+      refine (continuousOn_const (c := (0 : E))).congr fun z hz => ?_
       have hcut0 : cut z = 0 := by
         refine cut.zero_of_le_dist ?_
         have hge : 2 * r ≤ dist z z0 := not_lt.mp (by simpa [Metric.mem_ball] using hz)
@@ -384,9 +447,11 @@ private theorem smooth_on_ball {f : ℂ → X} (hf : Continuous f)
     have hunion : closedBall z0 (2 * r) ∪ (ball z0 (2 * r))ᶜ = univ := by
       ext z
       simp only [mem_union, mem_closedBall, mem_compl_iff, mem_ball, mem_univ, iff_true]
-      exact le_or_gt (dist z z0) (2 * r)
-    rw [← continuousOn_univ, ← hunion]
-    exact hc1.union_of_isClosed hc2 Metric.isClosed_closedBall Metric.isOpen_ball.isClosed_compl
+      by_cases h : dist z z0 ≤ 2 * r
+      · exact Or.inl h
+      · exact Or.inr (not_lt.mpr (le_of_lt (not_le.mp h)))
+    exact continuous_of_two_closed Metric.isClosed_ball
+      (isOpen_ball : IsOpen (ball z0 (2 * r))).isClosed_compl hunion hc1 hc2
   have hFext_eq : ∀ z ∈ closedBall z0 (7 / 4 * r), Fext z = ψ (f z) := by
     intro z hz
     have hmem : z ∈ closedBall z0 (2 * r) := closedBall_subset_closedBall (by linarith) hz
@@ -416,7 +481,8 @@ private theorem smooth_on_ball {f : ℂ → X} (hf : Continuous f)
       have h1 : ε ≤ δm / 2 := min_le_left _ _
       linarith
     have := hδm_uc (z - w) hzw74 z hz74 hdist
-    rwa [dist_eq_norm] at this
+    rw [dist_eq_norm] at this
+    exact this.le
   -- Smooth cutoff bump `φ` equal to 1 on `closedBall z0 r` and 0 outside `ball z0 (3/2 * r)`
   let φ : ContDiffBump z0 := ⟨r, 3 / 2 * r, hr, by linarith⟩
   have hφ_le1 : ∀ z, φ z ≤ 1 := fun z => φ.le_one
@@ -469,8 +535,8 @@ private theorem smooth_on_ball {f : ℂ → X} (hf : Continuous f)
   have hH_cont : Continuous Hfun := by
     set S1 : Set (unitInterval × ℂ) := univ ×ˢ closedBall z0 (2 * r)
     set S2 : Set (unitInterval × ℂ) := univ ×ˢ (ball z0 (7 / 4 * r))ᶜ
-    have hcl1 : IsClosed S1 := isClosed_univ.prod Metric.isClosed_closedBall
-    have hcl2 : IsClosed S2 := isClosed_univ.prod Metric.isOpen_ball.isClosed_compl
+    have hcl1 : IsClosed S1 := isClosed_univ.prod Metric.isClosed_ball
+    have hcl2 : IsClosed S2 := isClosed_univ.prod (isOpen_ball : IsOpen (ball z0 (7 / 4 * r))).isClosed_compl
     have hunion : S1 ∪ S2 = univ := by
       ext ⟨t, z⟩
       simp only [S1, S2, mem_union, mem_prod, mem_univ, true_and, mem_closedBall, mem_compl_iff,
@@ -489,13 +555,12 @@ private theorem smooth_on_ball {f : ℂ → X} (hf : Continuous f)
       have hsym : ContinuousOn (fun q : unitInterval × ℂ => ψ.symm (G q.1.1 q.2)) S1 :=
         (ψ.continuousOn_symm.mono hchart_sub).comp hG_cont fun q hq =>
           hB_sub (hG_mem q.1.1 q.1.2 q.2 hq.2)
-      exact hsym.congr fun q hq => by simp [Hfun, hq.2]
+      exact hsym.congr fun q hq => by simp only [Hfun, if_pos hq.2]
     have hc2 : ContinuousOn Hfun S2 := by
       refine (hf.comp continuous_snd).continuousOn.congr fun q hq => ?_
       refine hH_out q fun h32 => hq.2 ?_
       exact Metric.mem_ball.mpr (lt_of_le_of_lt (Metric.mem_closedBall.mp h32) (by linarith))
-    rw [← continuousOn_univ, ← hunion]
-    exact hc1.union_of_isClosed hc2 hcl1 hcl2
+    exact continuous_of_two_closed hcl1 hcl2 hunion hc1 hc2
   set f' : ℂ → X := fun z => Hfun (1, z)
   have hf'_cont : Continuous f' := hH_cont.comp (continuous_const.prod_mk continuous_id)
   refine ⟨f', hf'_cont, ?_, ?_, ?_, ?_⟩
@@ -526,7 +591,7 @@ private theorem smooth_on_ball {f : ℂ → X} (hf : Continuous f)
         simp only [f', Hfun, if_pos (ball_subset_closedBall hw)]
         rfl
       · refine (hfW z hzW).congr_of_eventuallyEq ?_
-        have hopen : IsOpen (closedBall z0 (3 / 2 * r))ᶜ := Metric.isClosed_closedBall.isOpen_compl
+        have hopen : IsOpen (closedBall z0 (3 / 2 * r))ᶜ := (Metric.isClosed_ball : IsClosed (closedBall z0 (3 / 2 * r))).isOpen_compl
         have hzout : z ∈ (closedBall z0 (3 / 2 * r))ᶜ := fun hc =>
           hz32 (Metric.mem_ball.mpr (lt_of_le_of_lt (Metric.mem_closedBall.mp hc) (by linarith)))
         filter_upwards [hopen.mem_nhds hzout] with w hw
@@ -574,7 +639,9 @@ private theorem smooth_on_ball {f : ℂ → X} (hf : Continuous f)
         by_cases hz : z.1 ∈ closedBall z0 (2 * r)
         · have hG0 : G 0 z.1 = ψ (f z.1) := by simp [G]
           simp only [Hfun, if_pos hz, Set.Icc.coe_zero, hG0, ψ.left_inv (himg z.1 hz).1]
+          rfl
         · simp only [Hfun, if_neg hz]
+          rfl
       map_one_left := fun _ => rfl
       prop' := fun t _ ⟨z, hz⟩ => by
         subst hz
@@ -584,6 +651,35 @@ private theorem smooth_on_ball {f : ℂ → X} (hf : Continuous f)
         rw [dist_zero_right, z.2] at hlt
         norm_num at hlt
     }⟩
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ X] in
+private theorem exists_uniform_chart_margin (gX : Mesh.Good E X) {f : ℂ → X} (hf : Continuous f)
+    (L : List (ℂ × ℝ × X))
+    (himg : ∀ c ∈ L, ∀ z ∈ closedBall c.1 (2 * c.2.1),
+      f z ∈ (chartAt E c.2.2).source ∧
+      chartAt E c.2.2 (f z) ∈ ball (chartAt E c.2.2 c.2.2) (gX.r c.2.2 / 2)) :
+    ∃ η > 0, ∀ c ∈ L, ∀ z ∈ closedBall c.1 (2 * c.2.1),
+      ∀ y : X, dist y (f z) < η →
+        y ∈ (chartAt E c.2.2).source ∧
+        chartAt E c.2.2 y ∈ ball (chartAt E c.2.2 c.2.2) (gX.r c.2.2 / 2) := by
+  induction L with
+  | nil => exact ⟨1, one_pos, fun _ hc => absurd hc (List.not_mem_nil _)⟩
+  | cons a as ih =>
+    set U : Set X := (chartAt E a.2.2).source ∩
+      chartAt E a.2.2 ⁻¹' ball (chartAt E a.2.2 a.2.2) (gX.r a.2.2 / 2)
+    have hUo : IsOpen U := (chartAt E a.2.2).isOpen_inter_preimage isOpen_ball
+    have hKc : IsCompact (f '' closedBall a.1 (2 * a.2.1)) :=
+      (isCompact_closedBall _ _).image hf
+    have hKsub : f '' closedBall a.1 (2 * a.2.1) ⊆ U := by
+      rintro _ ⟨z, hz, rfl⟩
+      exact himg a (List.mem_cons_self _ _) z hz
+    obtain ⟨η1, hη1, hthick⟩ := hKc.exists_thickening_subset_open hUo hKsub
+    obtain ⟨η2, hη2, H2⟩ := ih fun c hc => himg c (List.mem_cons_of_mem _ hc)
+    refine ⟨min η1 η2, lt_min hη1 hη2, fun c hc z hz y hy => ?_⟩
+    rcases List.mem_cons.mp hc with rfl | hmem
+    · exact hthick (Metric.mem_thickening_iff.mpr
+        ⟨f z, ⟨z, hz, rfl⟩, lt_of_lt_of_le hy (min_le_left _ _)⟩)
+    · exact H2 c hmem z hz y (lt_of_lt_of_le hy (min_le_right _ _))
 
 /-- Finite list induction applying `smooth_on_ball` over a finite chart cover of
 `closedBall (0 : ℂ) (3 / 4)`. -/
@@ -613,37 +709,8 @@ private theorem smooth_over_list (gX : Mesh.Good E X)
     exact hfW z hz
   | cons hd tl ih =>
     intro f hf W hWo hfW hpos h78 himg hsub
-    -- Uniform margin `η > 0` keeping every tail ball inside its chart ball
-    have hη_ex : ∃ η > 0, ∀ c ∈ tl, ∀ z ∈ closedBall c.1 (2 * c.2.1),
-        ∀ y : X, dist y (f z) < η →
-          y ∈ (chartAt E c.2.2).source ∧
-          chartAt E c.2.2 y ∈ ball (chartAt E c.2.2 c.2.2) (gX.r c.2.2 / 2) := by
-      have hsingle : ∀ c ∈ tl, ∃ η > 0, ∀ z ∈ closedBall c.1 (2 * c.2.1),
-          ∀ y : X, dist y (f z) < η →
-            y ∈ (chartAt E c.2.2).source ∧
-            chartAt E c.2.2 y ∈ ball (chartAt E c.2.2 c.2.2) (gX.r c.2.2 / 2) := by
-        intro c hc
-        set U : Set X := (chartAt E c.2.2).source ∩
-          chartAt E c.2.2 ⁻¹' ball (chartAt E c.2.2 c.2.2) (gX.r c.2.2 / 2)
-        have hUo : IsOpen U := (chartAt E c.2.2).isOpen_inter_preimage isOpen_ball
-        have hKc : IsCompact (f '' closedBall c.1 (2 * c.2.1)) :=
-          (isCompact_closedBall _ _).image hf
-        have hKsub : f '' closedBall c.1 (2 * c.2.1) ⊆ U := by
-          rintro _ ⟨z, hz, rfl⟩
-          exact himg c (List.mem_cons_of_mem _ hc) z hz
-        obtain ⟨η, hηpos, hthick⟩ := hKc.exists_thickening_subset_open hUo hKsub
-        exact ⟨η, hηpos, fun z hz y hy => hthick (Metric.mem_thickening_iff.mpr ⟨f z, ⟨z, hz, rfl⟩, hy⟩)⟩
-      clear ih
-      induction tl with
-      | nil => exact ⟨1, one_pos, fun _ hc => absurd hc List.not_mem_nil⟩
-      | cons a as iha =>
-        obtain ⟨η1, hη1, H1⟩ := hsingle a (List.mem_cons_self _ _)
-        obtain ⟨η2, hη2, H2⟩ := iha (fun c hc => hsingle c (List.mem_cons_of_mem _ hc))
-        refine ⟨min η1 η2, lt_min hη1 hη2, fun c hc z hz y hy => ?_⟩
-        rcases List.mem_cons.mp hc with rfl | hmem
-        · exact H1 z hz y (lt_of_lt_of_le hy (min_le_left _ _))
-        · exact H2 c hmem z hz y (lt_of_lt_of_le hy (min_le_right _ _))
-    obtain ⟨η, hη, hmargin⟩ := hη_ex
+    obtain ⟨η, hη, hmargin⟩ := exists_uniform_chart_margin gX hf tl
+      (fun c hc => himg c (List.mem_cons_of_mem _ hc))
     obtain ⟨f1, hf1, hsm1, hout1, hclose1, hhom1⟩ :=
       smooth_on_ball hf hWo hfW (hpos hd (List.mem_cons_self _ _))
         (h78 hd (List.mem_cons_self _ _)) (gX.rpos hd.2.2)
@@ -674,6 +741,11 @@ private theorem smooth_over_list (gX : Mesh.Good E X)
 end ChartSmooth
 
 /-! ### Main smooth approximation theorem for caps -/
+
+section Main
+
+variable {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace X] [ChartedSpace E X]
 
 /-- Every continuous cap `u₀ : Cap l.loop` of a smooth loop `l : NullLoop M x` is homotopic
 rel `∂D²` to a smooth cap `SmoothDisk M u f`. -/
@@ -771,6 +843,8 @@ theorem exists_smoothDisk_sameCap (D : DiskChain) (M : GW.ClosedSymplectic E X) 
     ∃ (u : Cap l.loop) (f : ℂ → X), SmoothDisk M u f ∧ capClass D u = capClass D u0 := by
   obtain ⟨u, f, hsm, hhom⟩ := exists_smoothDisk_homotopic M l u0
   exact ⟨u, f, hsm, (capClass_eq_of_homotopicRel D hhom).symm⟩
+
+end Main
 
 end ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.AreaAction.SmoothApprox
 end
