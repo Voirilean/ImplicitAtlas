@@ -3,6 +3,9 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Choice
 noncomputable section
 
 set_option autoImplicit false
+set_option linter.unusedVariables false
+set_option linter.unusedTactic false
+set_option linter.unusedSectionVars false
 set_option maxHeartbeats 1500000
 set_option synthInstance.maxHeartbeats 160000
 
