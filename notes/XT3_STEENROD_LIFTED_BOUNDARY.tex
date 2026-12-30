@@ -1,0 +1,77 @@
+\section{Steenrod 虚基本类的边界公式}
+本节对应 \texttt{XT3\_STEENROD\_LIFTED\_BOUNDARY}。
+Lean 入口为
+\texttt{ImplicitAtlas.Full.SA.LiftedBoundary.liftedBoundary}，
+以下短名均相对于同一命名空间。
+参见 Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+命题 4.4.2、公式 (4.4.1)--(4.4.4)、引理 5.2.4 及定义 5.4.2 后关于
+Steenrod 同调的说明。引理 5.2.6 处理正则情形。本节按给定的相对纤维约定
+证明引理 5.2.4 的链级版本。
+
+\paragraph{系数与定向。}
+记 $Y=\partial X$，$f:Y\to X$ 为包含。\texttt{empty\_boundary}
+给出边界图册的边界为空。\texttt{theta} 和 \texttt{theta\_spec}
+在 $Y$ 的紧子集上先取像集上的定向截面，施行边界限制，再沿原像限制回该紧集，
+由消失条件为空的自然同构得到所需的系数箭头 $\theta$。
+零环时取 $w=b\mathbin{\gg}Z.y$ 即可。对非零交换环 $R$，
+\texttt{integral\_orientable} 从题设导出局部可定向性。
+具体地，利用两条秩一线的相容生成元和等变识别，
+稳定子元素在两条整数线上的作用标量 $m,k$ 在 $R$ 内相同。
+取 $n$ 为相应图册群的阶，则 $m^n=k^n=1$。
+由差幂分解可取整数 $z$ 满足
+$(m-k)z=k(m^n-k^n)=0$ 且 $z$ 在 $R$ 中的像为 $nk^n=n$。
+后者为单位，故 $z\ne 0$，从而 $m=k$（\texttt{separate\_roots}）。
+
+\paragraph{两个比较方块。}
+写 $B,F,G$ 分别为 $X$ 的相对、绝对虚上链及 $Y$ 的相对虚上链。
+虚锥给出 $i:B\to F$ 和 $q:F\to f_*G$，且 $qi=0$。
+取 $T(H)=\check C(\tau_{\geq 0} H)$，其中使用刚性覆盖。
+由纯性得到拟同构 $\eta_H:H(\mathrm{全空间})\to T(H)$。
+在 $T(F)\to T(G)$ 上使用先取 $T(q)$ 再拉回覆盖的复合 $p$。
+\texttt{comparison\_aug} 证明其与增广交换。
+定向系数一侧先沿零次同调识别的逆映射，再用
+$H^0(H)[0]\to\tau_{\geq 0}H$。
+\texttt{restriction\_comp} 在每个覆盖上将闭对限制后接 $\theta$
+写为系数箭头后接覆盖拉回。\texttt{projection\_coeff} 由 (4.4.4) 的
+零次方块和边界截面同构得到相同的系数箭头。
+据此 \texttt{comparison\_coeff} 与 \texttt{comparison\_left}
+将两个方块提升为链映射的等式。由 $pT(i)=0$ 构造到 $\mathrm{fib}(p)$
+的链映射。\texttt{left\_homotopy} 与 \texttt{right\_homotopy}
+使用给定分解的提升和增广同伦，得到 \texttt{PairDiagram} 中的两项同伦。
+
+\paragraph{连接映射和符号。}
+设 $P$ 为 $Y$ 的指定上链模型，$u$ 为 (4.4.1) 的虚边界箭头，
+$v$ 为其锥的投影。由题设关于 $b$ 的同伦和连接方块，
+两条从 $P[-1]$ 到 $\mathrm{fib}(v)$ 的链映射在复合到
+$\mathrm{fib}(p)$ 后同伦。该纤维间的映射是拟同构，
+且 $P[-1]$ 是 K-投射的，故可消去该复合（\texttt{transport}）。
+相对纤维取 $d(x,y)=(dx,\rho x-dy)$，因此
+$\mathrm{fib}(v)$ 的回缩为 $((x,y),z)\mapsto y-uz$。
+\texttt{cone\_equation} 和 \texttt{square\_from\_pair}
+由此得到线性映射 $L$，使对每个 $a\in P^{d-1}$ 存在 $c$ 满足
+\[
+ W.\mu(0,a)+\delta_{\rm vir} Z.\mu(ba)=dc+L(da).
+\]
+这里 $\delta_{\rm vir}$ 包括边界同构的逆与次数重标。
+\texttt{pushAt\_delta} 在所有上链上给出
+$s_X\delta_{\rm vir}=(-1)^{d-1}s_Y$。
+结合回缩中的负号，最终系数为 $(-1)^d$，
+在 $d=1,2$ 时分别为负号、正号。
+
+\paragraph{在一般交换环上读数。}
+阻碍复形 $V$ 有上界且逐项自由，正次同调为零。
+\texttt{vector\_projective} 和 \texttt{trace\_extension}
+把恒等映射沿 $\tau_{\leq0}V\to V$ 提升至同伦，
+得到 $t:V^0\to R$，在闭元上给出共同的迹，且消灭边界。
+\texttt{read\_correction} 把两次读数与 $t s_X W.\mu$、
+$t s_Y Z.\mu$ 的差分别写成线性映射与微分的复合。
+于是 \texttt{read\_square} 给出单个线性映射 $K:P^d\to R$，
+使对所有 $a\in P^{d-1}$ 都有
+\[
+ Z.y(ba)-(-1)^d W.y(0,a)=K(da).
+\]
+这里读数按 \texttt{DR.readForm} 解释。
+\texttt{of\_defect} 据此构造读数为 $(-1)^d W.y(0,a)$ 的链映射 $w$
+和 $b\mathbin{\gg}Z.y\simeq w$ 的同伦。
+保留 $K$ 使该论证无需假定系数环为域，也无需从上同调上的相等推断链同伦。
