@@ -3140,6 +3140,7 @@ import ImplicitAtlas.Specs.Full.HF.FloerAtlas
 import ImplicitAtlas.Specs.Full.HF.FloerCalculation
 import ImplicitAtlas.Specs.Full.HF.FloerThickening
 import ImplicitAtlas.Specs.Full.HF.FreeRankBound
+import ImplicitAtlas.Specs.Full.HF.HamiltonianFloerSplit
 import ImplicitAtlas.Specs.Full.HF.MFNovikovCalculation
 import ImplicitAtlas.Specs.Full.HF.MFVertexHomology
 import ImplicitAtlas.Specs.Full.HF.MorseEquivariantSubatlas
