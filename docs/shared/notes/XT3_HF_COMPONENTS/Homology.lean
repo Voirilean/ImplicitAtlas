@@ -22,11 +22,13 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Direct-sum decomposition of rational singular homology over the finite connected components
 of a compact manifold. -/
 theorem pieceHomologyEquiv (k : ℕ) :
-    letI : Fintype (ConnectedComponents X) := Fintype.ofFinite (finite_connectedComponents E)
+    haveI : Finite (ConnectedComponents X) := finite_connectedComponents E
+    letI : Fintype (ConnectedComponents X) := Fintype.ofFinite (ConnectedComponents X)
     ∃ e : ((c : ConnectedComponents X) → ↥(VFC.HQ k (Piece E c))) ≃ₗ[ℚ] ↥(VFC.HQ k X),
       ∀ c (z : VFC.HQ k (Piece E c)),
         e (Pi.single c z) = VFC.push k (compIncl E c) z := by
-  letI : Fintype (ConnectedComponents X) := Fintype.ofFinite (finite_connectedComponents E)
+  haveI : Finite (ConnectedComponents X) := finite_connectedComponents E
+  letI : Fintype (ConnectedComponents X) := Fintype.ofFinite (ConnectedComponents X)
   let Φ : ((c : ConnectedComponents X) → ↥(VFC.HQ k (Piece E c))) →ₗ[ℚ] ↥(VFC.HQ k X) :=
     ∑ c : ConnectedComponents X,
       (((VFC.rationalH k).map (X := TopCat.of (Piece E c)) (Y := TopCat.of X)

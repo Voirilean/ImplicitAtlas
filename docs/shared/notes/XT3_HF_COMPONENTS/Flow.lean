@@ -16,7 +16,7 @@ namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Components
 
 section FlowRestriction
 
-variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {X : Type} [TopologicalSpace X] [ChartedSpace E X]
   (M : Full.GW.ClosedSymplectic E X) (H : Full.HF.Hamiltonian M) (F : Full.HF.Flow H)
 
@@ -27,7 +27,7 @@ theorem flow_mem_compSet {c : ConnectedComponents X} (p : Piece E c)
   have hcont : ContinuousOn (fun s : ℝ => F.evolution s p.val) (Set.Icc (0 : ℝ) 1) := by
     have h1 : ContinuousOn (fun q : ℝ × X => F.evolution q.1 q.2) (Set.Icc (0 : ℝ) 1 ×ˢ Set.univ) :=
       F.smooth.continuousOn
-    exact h1.comp (continuous_id.prodMk continuous_const).continuousOn
+    exact h1.comp (continuous_id.prod_mk continuous_const).continuousOn
       (fun s hs => ⟨hs, Set.mem_univ _⟩)
   have hconn : IsConnected ((fun s : ℝ => F.evolution s p.val) '' Set.Icc (0 : ℝ) 1) :=
     (isConnected_Icc (by norm_num : (0 : ℝ) ≤ 1)).image _ hcont
@@ -81,7 +81,7 @@ def pieceFlow (c : ConnectedComponents X) :
     have hcomp : ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞
         (fun q : ℝ × Piece E c => F.evolution q.1 (compIncl E c q.2))
         (Set.Icc (0 : ℝ) 1 ×ˢ Set.univ) :=
-      F.smooth.comp (contMDiff_id.prodMap (compIncl_smooth c)).contMDiffOn
+      F.smooth.comp (ContMDiff.prod_map contMDiff_id (compIncl_smooth c)).contMDiffOn
         (fun q hq => ⟨hq.1, Set.mem_univ _⟩)
     refine hcomp.congr ?_
     intro q hq
@@ -140,6 +140,12 @@ theorem pieceFlow_actual (c : ConnectedComponents X) (t : ℝ) (ht : t ∈ Set.I
       F.evolution t (compIncl E c p) :=
   pieceEvolution_val M H F p ht
 
+private theorem castTangent_eq {Y : Type} [TopologicalSpace Y] [ChartedSpace E Y]
+    {y z : Y} (hyz : y = z) (u : TangentSpace 𝓘(ℝ, E) y) :
+    (hyz ▸ u : TangentSpace 𝓘(ℝ, E) z) = (u : E) := by
+  cases hyz
+  rfl
+
 /-- Regularity of `F` is inherited by every component flow. -/
 theorem pieceFlow_regular (hreg : Full.HF.Regular F) (c : ConnectedComponents X) :
     Full.HF.Regular (pieceFlow M H F c) := by
@@ -154,15 +160,13 @@ theorem pieceFlow_regular (hreg : Full.HF.Regular F) (c : ConnectedComponents X)
   have hcast_p :
       (hp ▸ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Full.HF.timeOne (pieceFlow M H F c)) p v :
         TangentSpace 𝓘(ℝ, E) p) =
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Full.HF.timeOne (pieceFlow M H F c)) p v : E) := by
-    cases hp
-    rfl
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Full.HF.timeOne (pieceFlow M H F c)) p v : E) :=
+    castTangent_eq (E := E) hp _
   have hcast_x :
       (hx ▸ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Full.HF.timeOne F) (compIncl E c p) v :
         TangentSpace 𝓘(ℝ, E) (compIncl E c p)) =
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Full.HF.timeOne F) (compIncl E c p) v : E) := by
-    cases hx
-    rfl
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Full.HF.timeOne F) (compIncl E c p) v : E) :=
+    castTangent_eq (E := E) hx _
   have hfun : compIncl E c ∘ Full.HF.timeOne (pieceFlow M H F c) =
       Full.HF.timeOne F ∘ compIncl E c := by
     funext q
@@ -185,12 +189,13 @@ theorem pieceFlow_regular (hreg : Full.HF.Regular F) (c : ConnectedComponents X)
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Full.HF.timeOne F) (compIncl E c p)).comp
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (compIncl E c) p) :=
     hchainL.symm.trans hchainR
-  rw [mfderiv_compIncl c _, mfderiv_compIncl c p,
-    ContinuousLinearMap.id_comp, ContinuousLinearMap.comp_id] at heq_deriv
+  rw [mfderiv_compIncl c _, mfderiv_compIncl c p] at heq_deriv
   apply hreg (compIncl E c p) hx v
   rw [hcast_x]
   rw [hcast_p] at hv
-  have hvw := congrArg (fun L : E →L[ℝ] E => L v) heq_deriv
+  have hvw : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Full.HF.timeOne (pieceFlow M H F c)) p v : E) =
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Full.HF.timeOne F) (compIncl E c p) v : E) :=
+    congrArg (fun L : E →L[ℝ] E => L v) heq_deriv
   exact hvw.symm.trans hv
 
 /-- Helper: the component flow loop maps via `compIncl` to the ambient flow loop. -/
@@ -226,8 +231,9 @@ def pieceFixedEquiv :
       obtain ⟨hfix, u, hu⟩ := y.property
       refine ⟨?_, ?_⟩
       · apply Subtype.ext
-        have h1 := pieceFlow_actual M H F c 1 ⟨by norm_num, le_rfl⟩ p
-        change (Full.HF.timeOne (pieceFlow M H F c) p : X) = Full.HF.timeOne F y.val at h1
+        have h1 : compIncl E c (Full.HF.timeOne (pieceFlow M H F c) p) =
+            Full.HF.timeOne F (compIncl E c p) :=
+          pieceFlow_actual M H F c 1 ⟨by norm_num, le_rfl⟩ p
         exact h1.trans hfix
       · haveI : ConnectedSpace Full.HF.CappingDisk := cappingDisk_connected
         have hrange : IsConnected (Set.range u) := isConnected_range u.continuous
@@ -250,9 +256,10 @@ def pieceFixedEquiv :
         refine ⟨⟨fun w => ⟨u w, hu_mem w⟩, u.continuous.subtype_mk hu_mem⟩, ?_⟩
         intro z
         apply Subtype.ext
-        change u (Full.HF.boundaryPoint z) = (Full.HF.flowLoop (pieceFlow M H F c) p z : X)
-        rw [hu z]
-        exact (pieceFlow_loop M H F c p z).symm⟩⟩
+        have hloop : compIncl E c (Full.HF.flowLoop (pieceFlow M H F c) p z) =
+            Full.HF.flowLoop F (compIncl E c p) z :=
+          pieceFlow_loop M H F c p z
+        exact (hu z).trans hloop.symm⟩⟩
   invFun q :=
     ⟨compIncl E q.1 q.2.val, by
       obtain ⟨hp, u, hu⟩ := q.2.property

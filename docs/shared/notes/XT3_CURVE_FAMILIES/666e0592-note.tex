@@ -1,0 +1,68 @@
+\section*{XT3\_CURVE\_FAMILIES \quad 稳定曲线与普适族（阶段笔记，未完成）}
+锁定目标为 \texttt{ImplicitAtlas.Full.DM.CurveFamilies}，本文中未另列命名空间的声明均在
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies} 下。
+依据 Pardon, arXiv 1309.2370v6，定义 9.1.1、9.1.3、9.2.1 及其注 31、32，
+附录 B.1、C.1。原文使用稳定曲线粗模空间的紧性与局部复解析族。
+形式化时必须给出所有亏格和标记数上相容的一对度量和图册，紧性本身也要证明。
+
+\paragraph{不依赖度量的收缩与普适曲线。}
+\texttt{condition} 证明每个稳定分支满足 $2g_K+s_K>2$，其中 $s_K$ 为分支及标记的总数。
+若无特殊点，分支像既开又闭，故为整条无节点曲线。这也覆盖未标记情形。
+\texttt{stableCriterion} 给出逆向的有限自同构判据。
+\texttt{stable\_contraction} 按正规化连通分支数严格下降递归。
+\texttt{forgetSet} 与 \texttt{universalSet} 给出集合层的遗忘及最后标记双射。
+碰撞时的有理尾与节点处的有理桥由
+\texttt{DM.Impl.UniversalProjection} 的单点比较定理处理。
+
+\paragraph{度量与图册。}
+\texttt{reduction} 是原命题的双向等价，在同一对见证上保留图册、最后标记、
+局部重标记三项。由最后标记逐次归纳所得收缩不依赖选择，见
+\texttt{forget}。利用重标记去掉所有辅助点，可得无收缩部分为开集。
+取紧图像的 Hausdorff 距离，与点态及有限覆盖的估计互相比较，
+\texttt{rigid} 给出全部刚化选择上的球基。
+\texttt{patch\_open} 在节点处用局部乘积方程 $uv=t$ 的开性。
+\texttt{pointed\_t2} 以有限群轨道关系闭分离同一纤维上的点。
+\texttt{pointed\_compact} 通过有限多个实际曲线族的紧原像覆盖普适曲线。
+\texttt{metrics}、\texttt{geometric\_reduction} 在
+\texttt{WT.dmTopology} 和 \texttt{pointedTopology} 中同时选取见证。
+
+\paragraph{节点族。}
+令 $\delta$ 为节点数，算术亏格公式与
+$\sum_K s_K=2\delta+n$ 给出
+\[
+ \sum_K(3g_K+s_K-3)=3g+n-3-\delta.
+\]
+\texttt{budget} 还给出 $\delta\le 3g+n-3$。
+\texttt{schiffer} 在每个分支上选取避开特殊点的 Schiffer 极点，
+利用局部坐标及坐标变换因子在开子流形上的一致性证明主部独立。
+\texttt{nodalKS} 对每条稳定节点曲线给出经过该曲线、处处 Kodaira--Spencer 单射的解析族。
+中心处使用主部提取，邻域上利用归一化提升的非零极限与竖直向量场的刚性。
+\texttt{nodalChart} 仍需节点处的局部解析分类映射存在性。
+
+\paragraph{分离性。}
+依 Deligne--Mumford 定理 1.11 的思路，将库中同一曲线族同一中心的
+\texttt{Node.IsomProper} 延伸至两族不同中心。各模块首部注明改写依据。
+\texttt{Separation.two\_discs} 在光滑点上取共同子列。
+\texttt{Separation.two\_constant} 由 Hurwitz 证明命中节点的分支在光滑部分为常值。
+\texttt{Separation.two\_rescale} 及 \texttt{Separation.two\_smooth}
+通过单叶函数重缩放、稳定性及有限分支递降排除此种情形。
+\texttt{Separation.two\_lift} 分别延拓正、反两方向到正规化，
+再由颈部连通性给出节点处的收敛。
+\texttt{Separation.limit\_iso} 得到中心曲线的实际同构，保留所有标记。
+\texttt{Separation.isom\_closed}、\texttt{Separation.coarse\_t2}
+说明有万有坐标片覆盖即可分离粗模空间中的点。
+
+\paragraph{重标记。}
+\texttt{Label.compare}、\texttt{Label.faithful} 在实际曲线上比较两个提升。
+顺序与中心同构固定时，每个非单位元都可由一点或一对底点排除。
+由投影开性传播该不等式，有限交给出 \texttt{Label.germ}。
+\texttt{Sections.charts} 用相交处一致的局部截面定义提升拓扑，
+\texttt{Label.descend} 给出局部同胚、截面的芽唯一性及评价连续性。
+只要求两端稳定，特别允许保留标记类型为 $(0,2)$。
+
+\paragraph{范围。}
+以上结果尚不足以证明原命题。必须进一步构造节点处的局部解析分类映射、
+改变标记数时的有序连续局部截面、在节点或旧标记处稳定替换的连续性，
+并证明正亏格最小稳定标记数时的紧性。
+现有依赖若以上述度量比较或紧性为前提，不能反向消除这些条件。
+本稿未声明主定理已完成。

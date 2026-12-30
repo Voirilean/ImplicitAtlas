@@ -17,7 +17,7 @@ namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Components
 
 section Symplectic
 
-variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {X : Type} [TopologicalSpace X] [ChartedSpace E X]
 
 /-- Pullback of the symplectic bilinear form to a connected component. -/
@@ -49,7 +49,7 @@ theorem chartTwoForm_piece_eq (M : Full.GW.ClosedSymplectic E X) (c : ConnectedC
   have hopen_x : IsOpen t_x := extChartAt_ambient_isOpen_target p.val
   have hval : compIncl E c (ψ_p y) = ψ_x y := extChartAt_piece_symm_val c p hy
   have hψp_mdiff : MDifferentiableWithinAt 𝓘(ℝ, E) 𝓘(ℝ, E) ψ_p t_p y :=
-    (contMDiffOn_extChartAt_symm (I := 𝓘(ℝ, E)) p).mdifferentiableOn (by simp) y hy
+    (contMDiffOn_extChartAt_symm (I := 𝓘(ℝ, E)) (n := ∞) p).mdifferentiableOn (by simp) y hy
   have hι_mdiff : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) (compIncl E c) (ψ_p y) :=
     (compIncl_smooth c).mdifferentiableAt (by simp)
   have huniq_p : UniqueMDiffWithinAt 𝓘(ℝ, E) t_p y := hopen_p.uniqueMDiffWithinAt hy
@@ -67,11 +67,14 @@ theorem chartTwoForm_piece_eq (M : Full.GW.ClosedSymplectic E X) (c : ConnectedC
     refine mfderivWithin_congr huniq_p ?_ hval
     intro z hz
     exact extChartAt_piece_symm_val c p hz
+  have hψx_mdiff : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) ψ_x y :=
+    ((contMDiffOn_extChartAt_symm (I := 𝓘(ℝ, E)) (n := ∞) p.val).mdifferentiableOn (by simp) y
+      hyx).mdifferentiableAt (hopen_x.mem_nhds hyx)
   have hopen_eq :
       mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) ψ_x t_p y =
       mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) ψ_x t_x y := by
-    rw [mfderivWithin_eq_mfderiv huniq_p (hopen_p.mem_nhds hy),
-      mfderivWithin_eq_mfderiv (hopen_x.uniqueMDiffWithinAt hyx) (hopen_x.mem_nhds hyx)]
+    rw [mfderivWithin_eq_mfderiv huniq_p hψx_mdiff,
+      mfderivWithin_eq_mfderiv (hopen_x.uniqueMDiffWithinAt hyx) hψx_mdiff]
   have hderiv :
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (compIncl E c) (ψ_p y)).comp
         (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) ψ_p t_p y) =
@@ -147,7 +150,7 @@ def pieceHamiltonian (M : Full.GW.ClosedSymplectic E X) (H : Full.HF.Hamiltonian
   value p t := H.value (compIncl E c p) t
   smooth := by
     letI : IsManifold 𝓘(ℝ, E) ∞ X := M.symp.manifold
-    exact H.smooth.comp ((compIncl_smooth c).prodMap contMDiff_id)
+    exact H.smooth.comp (ContMDiff.prod_map (compIncl_smooth c) contMDiff_id)
 
 theorem pieceHamiltonian_actual (M : Full.GW.ClosedSymplectic E X) (H : Full.HF.Hamiltonian M)
     (c : ConnectedComponents X) (p : Piece E c) (t : Full.AN.FloerTime) :
@@ -167,7 +170,7 @@ theorem piece_hamiltonianField_eq (M : Full.GW.ClosedSymplectic E X) (H : Full.H
   have hH_slice : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ (fun x : X => H.value x t) := by
     obtain ⟨t₀, rfl⟩ := Quotient.exists_rep t
     have hpair : ContMDiff 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, ℝ)) ∞ (fun x : X => (x, t₀)) :=
-      contMDiff_id.prodMk contMDiff_const
+      ContMDiff.prod_mk contMDiff_id contMDiff_const
     exact H.smooth.comp hpair
   have hH_mdiff : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ℝ) (fun x : X => H.value x t) (compIncl E c p) :=
     hH_slice.mdifferentiableAt (by simp)
