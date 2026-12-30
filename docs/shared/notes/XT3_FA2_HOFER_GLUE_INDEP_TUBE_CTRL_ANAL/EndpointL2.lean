@@ -331,10 +331,10 @@ theorem preglue_match
     {hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso}
     {hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso}
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso}
     {hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso}
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso}
     {qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
       (fun τ => (G.hV_iso _ (hUq_def τ)).choose)}
     (D : GluedSplitData m₁ m₂ hm A₁ A₂ S_q G P Q₁ Q₂ L hL_nd hL_R hL_tail hUq_def hUq_t1 hUq_t2 qf)
@@ -496,10 +496,10 @@ theorem exists_preglue_norm_bound
         (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
         (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
           (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-            (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+            (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
         (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
           (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-            (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+            (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
         (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
           (fun τ => (G.hV_iso _ (hUq_def τ)).choose))
         (D : GluedSplitData m₁ m₂ hm A₁ A₂ S_q G P Q₁ Q₂ L hL_nd hL_R hL_tail hUq_def hUq_t1 hUq_t2 qf)
@@ -636,10 +636,10 @@ theorem exists_preglue_defect_small
         (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
         (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
           (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-            (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+            (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
         (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
           (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-            (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+            (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
         (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
           (fun τ => (G.hV_iso _ (hUq_def τ)).choose))
         (D : GluedSplitData m₁ m₂ hm A₁ A₂ S_q G P Q₁ Q₂ L hL_nd hL_R hL_tail hUq_def hUq_t1 hUq_t2 qf)
@@ -918,7 +918,7 @@ theorem exists_preglue_defect_small
         (f := fun y => floerStep (y 1) • (if |y 1| < 3 / 2 then
           ((S_q.g.toTrivialization.tgtTransport ⟨(tail1Stage Q₁ (L / 2 - 4)
             (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-              (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+              (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
             (G.hV_iso _ hUq_t1).choose⟩ (y + (-L) • planeDir 1)).toContinuousLinearMap.comp
             ((S_q.g.toTrivialization.tgtTransport ⟨(neckDeformStage P L hL_nd 0).includeData,
               (G.hV_iso _ (hUq_def 0)).choose⟩ y).symm).toContinuousLinearMap).comp (η_op y + η_L3 y)
@@ -961,7 +961,7 @@ theorem exists_preglue_defect_small
         (f := fun y => (1 - floerStep (y 1)) • (if |y 1| < 3 / 2 then
           ((S_q.g.toTrivialization.tgtTransport ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
             (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-              (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+              (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
             (G.hV_iso _ hUq_t2).choose⟩ (y + L • planeDir 1)).toContinuousLinearMap.comp
             ((S_q.g.toTrivialization.tgtTransport ⟨(neckDeformStage P L hL_nd 0).includeData,
               (G.hV_iso _ (hUq_def 0)).choose⟩ y).symm).toContinuousLinearMap).comp (η_op y + η_L3 y)
