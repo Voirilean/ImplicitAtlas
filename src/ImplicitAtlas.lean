@@ -297,6 +297,13 @@ import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Radial
 import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Side
 import ImplicitAtlas.Impl.Full.EQ.MFOtherFacet.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFOtherFacet.Main
+import ImplicitAtlas.Impl.Full.EQ.MFPLCollar.FlatChart
+import ImplicitAtlas.Impl.Full.EQ.MFPLCollar.Flatten
+import ImplicitAtlas.Impl.Full.EQ.MFPLCollar.LocalPush
+import ImplicitAtlas.Impl.Full.EQ.MFPLCollar.Main
+import ImplicitAtlas.Impl.Full.EQ.MFPLCollar.PLBasic
+import ImplicitAtlas.Impl.Full.EQ.MFPLCollar.PLReal
+import ImplicitAtlas.Impl.Full.EQ.MFPLCollar.SingleChart
 import ImplicitAtlas.Impl.Full.EQ.MFPLFlagGeometry.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPLFlagPartition.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPLHullTests.Main

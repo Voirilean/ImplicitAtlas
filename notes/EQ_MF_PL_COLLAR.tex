@@ -1,0 +1,21 @@
+\section{PL Collar Theorem (\texttt{EQ\_MF\_PL\_COLLAR}, Pardon \S8.7)}
+
+\subsection{Statement}
+Let $M$ be a compact PL manifold with cells (`PLCellsData`, `M.IsPLCells`), with carrier $P = M.\mathrm{carrier} \subset \mathbb{R}^N$ and boundary $B = M.\mathrm{emb}(\{x \mid M.\mathrm{strat}(x) \neq M.\mathrm{top}\}) \subseteq P$. Writing $\mathrm{ins}(r, v) = (r, v) \in \mathbb{R}^{N+1}$ and
+\[
+  W = (\mathrm{ins}(0, \cdot)(P)) \cup \{\mathrm{ins}(t, x) \mid x \in B,\ t \in [0, 1]\},
+\]
+there exists a PL equivalence $e : W \xrightarrow{\sim} P$ such that $e(\mathrm{ins}(1, x)) = x$ for every $x \in B$.
+
+\subsection{Proof Architecture}
+The formalization is split into seven clean modules under \texttt{ImplicitAtlas.Impl.Full.EQ.MFPLCollar}:
+\begin{enumerate}
+  \item \textbf{PL Utilities (\texttt{PLBasic.lean}, \texttt{PLReal.lean}):} Basic operations on compact polyhedra, real-valued PL functions (`IsPLReal`, closed under $+, -, \max, \min$, scalar multiplication, and PL composition), partial collars $W(H) = (\{0\}\times P) \cup \{(t, x) : x \in B, 0 \le t \le H(x)\}$, collar layers $\{(t, x) : x \in B, H(x) \le t \le H(x) + h(x)\}$, polyhedral gluing (`isPLMap_glue_poly`), and grid-based gluing (`isPLMap_glue_grid`) for maps agreeing with an affine map outside a compactly separated subpolyhedron.
+  \item \textbf{Corner Flattening (\texttt{Flatten.lean}, \texttt{FlatChart.lean}):} Using the characterization $B = \{y \in P \mid \neg \mathrm{IsPLInteriorPoint}(k, P, y)\}$, every $x_0 \in B$ lies in a cubical PL chart $U \simeq [0,1]^k$ where a nonempty set $I \subseteq \{1,\dots,k\}$ of coordinates hits $\{0, 1\}$. An explicit global PL bijection $\mathbb{R}^k \to \mathbb{R}^k$ flattens the orthant $\{z \mid \forall i \in I, z_i \ge 0\}$ onto the half-space $\{w \mid w_0 \ge 0\}$, yielding a `FlatChart` mapping the half-box $[0, 2r] \times [-r, r]^{k-1}$ PL-bijectively onto a compact polyhedral neighborhood $D \subseteq P$ of $x_0$ with $B \cap D$ corresponding to $\{w_0 = 0\}$ and strict metric separation between the inner half-box $[0, r] \times [-r/2, r/2]^{k-1}$ and $P \setminus D$.
+  \item \textbf{Local 1D Push \& Single-Chart Collar (\texttt{LocalPush.lean}, \texttt{SingleChart.lean}):} On each `FlatChart`, define the compactly supported PL tent $\tau(x) = \max(0, r/2 - \max_{j > 0} |w_j|)$ with $\tau(x_0) = r/2 > 0$. For any PL height $0 \le h \le \tau$ on $B$, the piecewise-linear 1D push
+  \[
+    \mathrm{push}_{h}(s) = s + \max\!\left(0,\, h - \tfrac{1}{2}\max(0, s)\right)
+  \]
+  maps $[-h, 2r]$ bijectively onto $[0, 2r]$ with $\mathrm{push}_h(-h) = 0$ and $\mathrm{push}_h(s) = s$ for $s \ge 2h$ (and for $h = 0$). Applying this along the $w_0$-coordinate inside the chart and gluing with the projection $(t, x) \mapsto x$ outside via `isPLMap_glue_grid` gives a PL equivalence $W(h) \simeq P$ sending $\mathrm{ins}(h(x), x) \mapsto x$ on $B$.
+  \item \textbf{Global Gluing \& Rescaling (\texttt{Main.lean}):} Given PL equivalences $W(H) \simeq P$ and $W(h) \simeq P$ respecting the top boundary, `collar_add` glues $W(H + h) = W(H) \cup \mathrm{collarLayer}(B, H, h)$ to $W(h)$ using `isPLMap_glue_poly` and composes with $W(h) \simeq P$. Compactness of $B$ yields finitely many flat charts whose tents sum to a continuous positive PL function on $B$ with minimum $\varepsilon > 0$. Inducting over the list of charts with truncated increments $h_j = \min(\tau_j, \varepsilon - H_j)$ produces $W(\varepsilon) \simeq P$, and linear rescaling $t \mapsto \varepsilon t$ yields $W(1) \simeq P$.
+\end{enumerate}
