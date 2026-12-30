@@ -1,0 +1,24 @@
+\section*{EQ\_MF\_AUG\_E1: Fixed Multi-Degree Column Homology and Constant-Generator Representatives}
+
+Let $Y$ be a saturated MF-set, $A$ an index set, $X$ a topological space, and $k : A \to_0 \mathbb{N}$ a finitely supported multi-degree with total simplex degree $|k| = \sum_{a \in A} k(a)$.
+
+\subsection*{1. Compact-Open Exponential Law and Contraction (`SimplexProd.lean`)}
+Let $P = \prod_{a \in A} \Delta^{k(a)}$ be the product of standard simplices. Each $\Delta^{k(a)}$ is a closed subset of $[0,1]^{k(a)+1}$, hence compact Hausdorff; by Tychonoff's theorem, $P$ is compact Hausdorff and therefore locally compact. Using the vertex $p_0 \in P$ with coordinate $0$ equal to $1$ in every factor, the coordinatewise linear homotopy
+\[
+  h_t(v) = (1 - t)v + t p_0 \qquad (t \in [0,1])
+\]
+contracts $P$ onto $\{p_0\}$. Evaluation $\mathrm{ev} : C(P, X) \to X$, $\varphi \mapsto \varphi(p_0)$, and constant inclusion $j : X \to C(P, X)$ satisfy $\mathrm{ev} \circ j = \mathrm{id}_X$, while $F(\varphi, t)(v) = \varphi(h_t(v))$ is a continuous homotopy on $C(P, X)$ from $\mathrm{id}_{C(P, X)}$ to $j \circ \mathrm{ev}$.
+
+\subsection*{2. Column Chain Isomorphism (`ColumnIso.lean`)}
+Because $P$ is locally compact, currying and uncurrying give a bijection between continuous maps $M_i \times P \to X$ and $M_i \to C(P, X)$. This induces a $\mathbb{Z}$-linear isomorphism of chain complexes
+\[
+  \mathrm{colEquiv}_q : C^k_{|k|+q}(Y; A, X) \xrightarrow{\;\sim\;} C^Y_q(C(P, X))
+\]
+intertwining $\partial^k$ with the MF differential $\partial^Y$, while $C^k_n(Y; A, X) = 0$ for all $n < |k|$ (so every chain in degree $|k|$ is a cycle). Passing to homology yields $\mathrm{colHomologyEquiv}_q : H^k_{|k|+q}(Y; A, X) \xrightarrow{\sim} H^Y_q(C(P, X))$.
+
+\subsection*{3. Homotopy Invariance and Constant-Generator Representatives (`Main.lean`)}
+Applying the cylinder chain homotopy theorem (\texttt{MFCylHomotopy.proved}) for saturated $Y$ to $F$ yields a chain homotopy $H$ between $\mathrm{id}$ and $(j \circ \mathrm{ev})_*$ on $C^Y_\bullet(C(P, X))$:
+\begin{itemize}
+  \item On homology, $\mathrm{ev}_*$ and $j_*$ are inverse $\mathbb{Z}$-linear isomorphisms between $H^Y_q(C(P, X))$ and $H^Y_q(X)$. Composing with $\mathrm{colHomologyEquiv}_q$ proves \texttt{AugmentedE1Statement}.
+  \item Transporting $(j \circ \mathrm{ev})_*$ back via $\mathrm{colEquiv}$ defines a chain map $\pi_q : C^k_{|k|+q} \to C^k_{|k|+q}$ whose image lies in the constant-generator submodule $S_{|k|+q}$ and which restricts to the identity on $S_{|k|+q}$. For any cycle $z \in Z^k_{|k|+q}$, setting $b = -\mathrm{colEquiv}_{q+1}^{-1}(H_q(\mathrm{colEquiv}_q(z)))$ gives $z - \partial^k b = \pi_q(z) \in S_{|k|+q}$. For any $x \in C^k_{|k|+q+1}$ with $\partial^k x \in S_{|k|+q}$, setting $b = \pi_{q+1}(x) \in S_{|k|+q+1}$ gives $\partial^k b = \pi_q(\partial^k x) = \partial^k x$. Cases $n < |k|$ hold trivially since $C^k_n = 0$.
+\end{itemize}

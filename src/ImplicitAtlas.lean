@@ -273,6 +273,9 @@ import ImplicitAtlas.Impl.Full.EQ.MFAtlasAssembly.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAtlasTerm.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugConstant.Core
 import ImplicitAtlas.Impl.Full.EQ.MFAugConstant.Main
+import ImplicitAtlas.Impl.Full.EQ.MFAugE1.ColumnIso
+import ImplicitAtlas.Impl.Full.EQ.MFAugE1.Main
+import ImplicitAtlas.Impl.Full.EQ.MFAugE1.SimplexProd
 import ImplicitAtlas.Impl.Full.EQ.MFAugHorizontal.Faces
 import ImplicitAtlas.Impl.Full.EQ.MFAugHorizontal.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugRelative.Main
