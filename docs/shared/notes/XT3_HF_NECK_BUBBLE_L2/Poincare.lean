@@ -219,7 +219,8 @@ lemma loop_action_abs_le {n : ℕ} {γ γ' : ℝ → AN.NeckTarget n}
     exact ((continuous_fst.comp_continuousOn hJ).inner (continuous_fst.comp_continuousOn hγ')).add
       ((continuous_snd.comp_continuousOn hJ).inner (continuous_snd.comp_continuousOn hγ'))
   have hc_eNorm_diff : ContinuousOn (fun t => eNormSq (γ t - c)) (Set.Icc (0 : ℝ) 1) := by
-    have hsub := hγ_cont.sub continuousOn_const
+    have hsub : ContinuousOn (fun t => γ t - c) (Set.Icc (0 : ℝ) 1) :=
+      hγ_cont.sub continuousOn_const
     exact ((continuous_fst.comp_continuousOn hsub).norm.pow 2).add
       ((continuous_snd.comp_continuousOn hsub).norm.pow 2)
   have hc_eNorm_deriv : ContinuousOn (fun t => eNormSq (γ' t)) (Set.Icc (0 : ℝ) 1) :=
@@ -245,12 +246,12 @@ lemma loop_action_abs_le {n : ℕ} {γ γ' : ℝ → AN.NeckTarget n}
   have hpoinc : (∫ t in Set.Icc (0 : ℝ) 1, eNormSq (γ t - c)) ≤
       (1 / 4 : ℝ) * ∫ t in Set.Icc (0 : ℝ) 1, eNormSq (γ' t) := by
     set E0 : ℝ := ∫ τ in Set.Icc (0 : ℝ) 1, eNormSq (γ' τ)
+    have hc_rhs : ContinuousOn (fun t : ℝ => |t - 1 / 2| * E0) (Set.Icc (0 : ℝ) 1) :=
+      (continuous_abs.comp (continuous_id.sub continuous_const)).continuousOn.mul continuousOn_const
     have hmono : (∫ t in Set.Icc (0 : ℝ) 1, eNormSq (γ t - c)) ≤
         ∫ t in Set.Icc (0 : ℝ) 1, |t - 1 / 2| * E0 := by
       refine MeasureTheory.setIntegral_mono_on hc_eNorm_diff.integrableOn_Icc
-        (((continuous_abs.comp (continuous_id.sub continuous_const)).continuousOn.mul
-          continuousOn_const).integrableOn_Icc)
-        measurableSet_Icc ?_
+        hc_rhs.integrableOn_Icc measurableSet_Icc ?_
       intro t ht
       exact eNormSq_sub_le_abs_mul_integral_deriv_sq hγ hγ'
         (by constructor <;> norm_num : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1) ht
