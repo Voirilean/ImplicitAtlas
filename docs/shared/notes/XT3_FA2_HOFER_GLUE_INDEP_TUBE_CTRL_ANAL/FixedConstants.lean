@@ -28,6 +28,9 @@ Constructs:
 noncomputable section
 
 set_option autoImplicit false
+set_option linter.unusedVariables false
+set_option linter.unusedTactic false
+set_option linter.unusedSectionVars false
 set_option maxHeartbeats 1500000
 set_option synthInstance.maxHeartbeats 160000
 
@@ -729,7 +732,7 @@ theorem sqShiftSrc_neg_to_origin_le {m₁ : FloerModelledDatum T p q k δ}
   rw [hexp] at hsh
   calc ‖sqShiftSrc S_q (-G.a₀) w₁‖ ≤ G.C_a₀ * ‖w₁‖ := hstep1
     _ ≤ G.C_a₀ * (Real.exp (δ * G.a₀) * Real.exp (-δ * L) * ‖w‖) :=
-        mul_le_mul_of_nonneg_left hsh (by linarith [G.hC_a₀_pos])
+        mul_le_mul_of_nonneg_left hsh (by linarith only [G.hC_a₀_pos])
     _ = G.C_a₀ * Real.exp (δ * G.a₀) * Real.exp (-δ * L) * ‖w‖ := by ring
 
 /-- `S_q.g.W` shift from positive far tail `y 1 ≥ L - 2` toward origin by `-L`
@@ -791,7 +794,7 @@ theorem sqShiftSrc_pos_to_origin_le {m₁ : FloerModelledDatum T p q k δ}
   rw [hexp] at hsh
   calc ‖sqShiftSrc S_q G.a₀ w₁‖ ≤ G.C_a₀ * ‖w₁‖ := hstep1
     _ ≤ G.C_a₀ * (Real.exp (δ * G.a₀) * Real.exp (-δ * L) * ‖w‖) :=
-        mul_le_mul_of_nonneg_left hsh (by linarith [G.hC_a₀_pos])
+        mul_le_mul_of_nonneg_left hsh (by linarith only [G.hC_a₀_pos])
     _ = G.C_a₀ * Real.exp (δ * G.a₀) * Real.exp (-δ * L) * ‖w‖ := by ring
 
 /-- `S_q.g.Y` shift from origin `|y 1| ≤ 2` to negative far tail `[-L - 2, -L + 2]`
@@ -1019,7 +1022,7 @@ theorem sqShiftSrc_neg_to_pos_le {m₁ : FloerModelledDatum T p q k δ}
   calc ‖w'‖ ≤ G.C_eq * G.csq_src_swap.sourceNorm ξ' := hw'_le
     _ = G.C_eq * floerTailNorm k δ G.csq_src_swap.cut g := by rw [hswap_eq]
     _ ≤ G.C_eq * (Real.exp (2 * δ * (B - L)) * ‖w‖) :=
-        mul_le_mul_of_nonneg_left htail_le (by linarith [G.hC_eq_pos])
+        mul_le_mul_of_nonneg_left htail_le (by linarith only [G.hC_eq_pos])
     _ = G.C_eq * Real.exp (2 * δ * (B - L)) * ‖w‖ := by ring
 
 /-- Reflected shift on `S_q.g.W` from positive far tail `y 1 ∈ [2*L - B_supp, 2*L - M_all]`
@@ -1098,7 +1101,7 @@ theorem sqShiftSrc_pos_to_neg_le {m₁ : FloerModelledDatum T p q k δ}
   calc ‖w'‖ ≤ G.C_eq * G.csq_src_swap.sourceNorm ξ' := hw'_le
     _ = G.C_eq * floerTailNorm k δ G.csq_src_swap.cut g := by rw [hswap_eq]
     _ ≤ G.C_eq * (Real.exp (2 * δ * (B - L)) * ‖w‖) :=
-        mul_le_mul_of_nonneg_left htail_le (by linarith [G.hC_eq_pos])
+        mul_le_mul_of_nonneg_left htail_le (by linarith only [G.hC_eq_pos])
     _ = G.C_eq * Real.exp (2 * δ * (B - L)) * ‖w‖ := by ring
 
 /-- Reflected shift on `S_q.g.Y` from negative far tail to positive far tail via `sqShiftTgt (-2 * L)`:
@@ -1176,7 +1179,7 @@ theorem sqShiftTgt_neg_to_pos_le {m₁ : FloerModelledDatum T p q k δ}
           mul_le_mul_of_nonneg_left hf_Nmax.2 (Real.exp_nonneg _)
   calc ‖w'‖ ≤ G.C_eq * G.csq_tgt_swap.targetNorm η' := hw'_le
     _ ≤ G.C_eq * (Real.exp (2 * δ * (B - L)) * S_q.g.toTrivialization.tgtRef.choice.targetNorm η) :=
-        mul_le_mul_of_nonneg_left htn_le (by linarith [G.hC_eq_pos])
+        mul_le_mul_of_nonneg_left htn_le (by linarith only [G.hC_eq_pos])
     _ = G.C_eq * Real.exp (2 * δ * (B - L)) * ‖w‖ := by rw [hw_eq]; ring
 
 /-- Reflected shift on `S_q.g.Y` from positive far tail to negative far tail via `sqShiftTgt (2 * L)`:
@@ -1254,7 +1257,7 @@ theorem sqShiftTgt_pos_to_neg_le {m₁ : FloerModelledDatum T p q k δ}
           mul_le_mul_of_nonneg_left hf_Nmax.2 (Real.exp_nonneg _)
   calc ‖w'‖ ≤ G.C_eq * G.csq_tgt_swap.targetNorm η' := hw'_le
     _ ≤ G.C_eq * (Real.exp (2 * δ * (B - L)) * S_q.g.toTrivialization.tgtRef.choice.targetNorm η) :=
-        mul_le_mul_of_nonneg_left htn_le (by linarith [G.hC_eq_pos])
+        mul_le_mul_of_nonneg_left htn_le (by linarith only [G.hC_eq_pos])
     _ = G.C_eq * Real.exp (2 * δ * (B - L)) * ‖w‖ := by rw [hw_eq]; ring
 
 /-! ### 4. Uniform `L`-independent norm comparison on far tails between `m₁, m₂` and `S_q.g` models -/
