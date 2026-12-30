@@ -1,0 +1,60 @@
+\section{常值模与同一等变替换上的链系统提升}
+\label{sec:eq-mf-replacement-lift}
+
+\noindent
+本节对应 \texttt{ImplicitAtlas.Full.EQ.MFReplacementLift.proved} 的四个合取项。
+记 $R$ 为任意交换环，$t=(\sigma,p,q)$ 为流三元组，
+$d_t=-\operatorname{vdim}(t)$ 为 \texttt{FreeResolution.cochainDegree}。
+依据 Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+定义 7.3.3 的 (7.3.9)--(7.3.10) 给出障碍模和 $s_*$。
+在 \S 8.7 的 (8.7.23)--(8.7.25) 中链模型改变，以下论证只使用给定的
+$F$-模、态射、链系统及列明的条件，无须认同两个链模型。
+
+\paragraph{常值模（\texttt{constantModule}）}
+定义 7.5.3(vi) 右端的常值整模对应于取 $R=\mathbb Z$。
+一般地，每个 $t$ 取张量单位 $K(t)=R[0]$，以
+\texttt{constEquiv} 将 $R$ 与其零次项识别。
+\texttt{constModule\_vanish} 给出全部非零次项消失，
+\texttt{constModule\_prod} 将左单位同构在纯张量上的值识别为 $ab$，
+内面映射为恒等。零维时仅内面要求空真，合法乘积仍由同一公式处理。
+此处只构造增广的目标，未构造基本类取值为一的映射。
+
+\paragraph{总复形（\texttt{totalCofibrant}）}
+依据定义 7.4.1，须逐次证明投射。
+在次数 $i$ 上对同构 $D(s,u)\cong B(u)$ 求值，沿逆线性同构将自由性
+送回 $D(s,u)^i$。主线 \texttt{HA.totalDiagram} 的次数 $n$ 项为
+\[
+ \bigoplus_{p\geq 0}\ \bigoplus_{\sigma\in\operatorname{BarFlag}(S,p)}
+ D(\sigma(0),\sigma(p))^{n+p}.
+\]
+第 $p$ 列内微分带 $(-1)^p$，横向删面带 $(-1)^j$，
+其中 $j$ 为被删位置。这里只对给定复形的项应用
+\texttt{flagSum\_free}，不更改微分或次数。
+再沿 $C\cong\operatorname{Tot}(D)$ 将自由性送回 $C^n$，即得投射性。
+空指标的直和为零，证明亦适用于零环。
+
+\paragraph{等变提升（\texttt{replacementLift}）}
+令 $u=s_*c$。假设每个 $W(t)$ 逐次投射、每个层集有限，且给定的
+$b$ 满足单位、乘法、面和积四律，$u$ 在 $b$ 下不变。
+由定义 7.4.5 的实现 \texttt{CofibrantExists.exists\_equivariant}
+一次选定替换 $r$、作用 $a$ 与满射拟同构 $\pi:Q\to W$，
+于是 $\pi_{gt} a_{g,t}=b_{g,t}\pi_t$。由支撑相等，
+\texttt{ResolutionExistence.finite\_Q} 将各层集的有限性传给 $Q$。
+
+定义 7.5.3(v) 和命题 7.5.5 证明第 67 页要求同时满足边界公式和精确投影。
+对上述同一组数据使用 \texttt{SystemLift.exists\_lift}。
+其归纳步骤在轨道代表上先解由低层给出的边界，再以差循环的提升修正像
+（引理 7.4.8）。平移会给边界符号带来因子 $(-1)^{\operatorname{gr}(g)}$。
+故保持原析取，即所有平移次数均偶，或对 $u$ 的每个合法乘积有一个输入为零
+且每个内面源为零。后一情形由提升算法保持这些零值，边界项消失。
+所得链系统 $\ell$ 包含相容的有限支撑乘积项和面项，满足
+$\pi_t^{d_t}\ell_t=(s_*)_t^{d_t}c_t$ 及 $a_{g,t}\ell_t=\ell_{gt}$
+（依赖次数按异质等式读取）。支撑外用零项，无须对群取平均。
+
+\paragraph{普通提升（\texttt{ordinary}）}
+取平凡群，生成元作用自由，分次和作用量的平移均为零。取 $b$ 为恒等。
+两份面数据由相同位置确定，两份乘积数据再由中间生成元确定，
+其余证明字段由证明无关性消去。因此四律及推前不变性成立，
+分次析取取偶数分支。应用等变提升后保留 $r,\ell$ 和投影公式即可。
+此步骤无须预设任意非平凡群的作用。
