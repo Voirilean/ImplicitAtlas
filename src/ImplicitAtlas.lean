@@ -1892,6 +1892,11 @@ import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Actio
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Euclidean
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Poincare
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.ChainComparison
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.MetricIndependence
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.Recapping
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.TrajectoryPath
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Algebra
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Gluing
