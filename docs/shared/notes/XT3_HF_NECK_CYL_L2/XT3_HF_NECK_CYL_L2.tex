@@ -1,0 +1,109 @@
+\section{\texttt{XT3\_HF\_NECK\_CYL\_L2}: $L^2$ Energy Convexity and Exponential Decay for Connecting Cylinders}
+
+\subsection{Target Obligation and Literature Alignment}
+This card proves the leaf obligation
+\[
+  \texttt{ImplicitAtlas.Full.HF.NeckDecaySplit.ConnectingCylinderL2Decay}
+\]
+in \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/NeckCylL2/Basic.lean}
+(exported as \texttt{Basic.proved} and verified by \texttt{src/Targets/XT3\_HF\_NECK\_CYL\_L2.lean}).
+
+The estimate is motivated by John Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+arXiv:1309.2370v6, Proposition~C.11.1 (pp.~188--190, adapted from Salamon~[Sal99, p.~170, Lemma~2.11]),
+for smooth $1$-periodic small solutions $\xi : \mathbb{R} \times \mathbb{R} \to V$ of equation~(C.11.4):
+\[
+  \partial_s \xi + J(t)\nabla_t \xi + A(t, s, \xi)\nabla_t \xi + Q(t, s, \xi) = 0,
+  \qquad \nabla_t \xi := \partial_t \xi + \Gamma(t)\xi,
+\]
+with $A, Q$ smooth, $1$-periodic in $t$, independent of $s$, and satisfying $A(t,0,0) = 0$, $Q(t,0,0) = 0$, $D_v Q(t,0,0) = 0$.
+Setting $f(s) := \int_0^1 \|\xi(t, s)\|^2\,dt$ and $\delta := \texttt{AN.asymptoticGap}\; J\; \Gamma > 0$,
+for any $\mu \in [0, 1)$ we construct an explicit $\varepsilon > 0$ (depending only on $J, \Gamma, A, Q, \mu$) such that
+every smooth $1$-periodic solution with $\|\xi(t, s)\| < \varepsilon$ on $[0, \infty)$, $(-\infty, 0]$, or $[0, N]$
+($N \ge 0$) satisfies
+\begin{align*}
+  f(s) &\le e^{-2\mu\delta s} f(0) && (s \ge 0), \\
+  f(s) &\le e^{-2\mu\delta |s|} f(0) && (s \le 0), \\
+  f(s) &\le e^{-2\mu\delta s} f(0) + e^{-2\mu\delta (N - s)} f(N) && (0 \le s \le N).
+\end{align*}
+
+\subsection{General Real Inner Product Space Extension Beyond Pardon's Geometric Setting}
+Pardon's Proposition~C.11.1 (pp.~188--190) is stated in the finite-dimensional geometric setting of a
+unitary trivialization of $\gamma^* TM$, where $V \cong \mathbb{R}^{2n}$ is finite-dimensional and complete
+and $J(t)^2 = -1$ is an orthogonal complex structure (so $\|J(t) v\| = \|v\|$ and $J(t)^* = -J(t)$ hold tautologically).
+In contrast, the formal specification \texttt{ConnectingCylinderL2Decay} preserves the exact platform typeclasses
+\[
+  \texttt{(V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V] [InnerProductSpace ℝ V]}
+\]
+\emph{without} \texttt{[FiniteDimensional ℝ V]}, \texttt{[CompleteSpace V]}, or $J(t)^2 = -1$.
+Consequently, our formalization establishes the following four functional-analytic ingredients directly in
+arbitrary (possibly infinite-dimensional, non-complete) real inner product spaces:
+
+\begin{enumerate}
+  \item \textbf{Pointwise skew-symmetry and commutator identity} (\texttt{SymmetryAndGap.lean},
+  \texttt{asymptoticOperator\_skew\_and\_comm}):
+  Testing the $L^2$-symmetry of $A_\gamma \xi = J(\xi' + \Gamma\xi)$ on real-analytic $1$-periodic
+  sections $\xi(t) = \alpha(t) u$, $\eta(t) = \beta(t) v$ and integrating by parts in $t$ yields
+  \[
+    \langle J(t) u, v \rangle = -\langle u, J(t) v \rangle
+    \quad\text{and}\quad
+    \langle J'(t) u - J(t)\Gamma(t) u, v \rangle = \langle J(t) u, \Gamma(t) v \rangle
+  \]
+  for all $t \in \mathbb{R}$ and $u, v \in V$, using only $\alpha \equiv 1$ and $\alpha \in \{\sin(2\pi t), \cos(2\pi t)\}$
+  (avoiding compactly supported bump functions, which are not real-analytic).
+
+  \item \textbf{Uniform coercivity $m \|v\| \le \|J(t) v\|$} (\texttt{SymmetryAndGap.lean},
+  \texttt{exists\_lower\_bound\_J}):
+  Without $J^2 = -1$, finite-dimensionality, or completeness, we prove that $L^2$-symmetry together with
+  $0 < \delta = \texttt{asymptoticGap}\; J\; \Gamma$ forces a uniform constant $m > 0$ such that
+  $m \|v\| \le \|J(t) v\|$ for all $t \in \mathbb{R}$ and $v \in V$.
+  Given $(t_0, v)$ and a large parameter $N \ge 4$, we form the real-analytic $1$-periodic test section
+  \[
+    \xi_N(t) := e^{-N \sin^2(\pi(t - t_0))} u(t),
+    \qquad
+    u(t) := v - \frac{\sin(2\pi(t - t_0))}{2\pi} \Gamma(t_0) v.
+  \]
+  The residual $r(t) := u'(t) + \Gamma(t) u(t)$ satisfies $\|r(t_0 + \theta)\| \le C_1 |\theta|\|v\|$ for $|\theta| \le \tfrac{1}{2}$.
+  Using the commutator identity on the smooth regularization $y_\eta(t) = \sqrt{\|J(t) u(t)\|^2 + \eta^2}$ ($\eta > 0$)
+  gives the Gronwall estimate (\texttt{gronwall\_J\_curve})
+  \[
+    \|J(t_0 + \theta) u(t_0 + \theta)\| \le e^{M_\Gamma |\theta|} \bigl(\|J(t_0) v\| + M_J C_1 \theta^2 \|v\|\bigr).
+  \]
+  Jordan's inequality $2|\theta| \le |\sin(\pi\theta)| \le \pi|\theta|$ on $[-\tfrac{1}{2}, \tfrac{1}{2}]$ and
+  elementary antiderivative bounds for $\int_{-1/2}^{1/2} \theta^{2k} e^{-8N\theta^2}\,d\theta$ ($k \in \{1, 3\}$)
+  yield $c_0 \|v\|^2 \le C_a N \|J(t_0) v\|^2 + (C_b + C_c) N^{-1} \|v\|^2$; choosing $N$ large enough
+  (depending only on $J, \Gamma, \delta$) produces $m > 0$ independent of $(t_0, v)$.
+
+  \item \textbf{Uniform small-ball bounds without compactness of $V$-balls} (\texttt{NonlinearityBounds.lean},
+  \texttt{exists\_uniform\_AQ\_bounds}):
+  Using continuity of $D A_0$, $D^2 A_0$, and $D^2 Q_0$ along the compact set $[0, 1] \times \{0\} \subset \mathbb{R} \times V$,
+  $1$-periodicity in $t$, and the mean value theorem along fiber rays $u \mapsto (t, u v)$, we obtain uniform
+  $\varepsilon_0 > 0$ and $K \ge 1$ such that for all $t \in \mathbb{R}$ and $\|v\| < \varepsilon_0$:
+  $\|A_0(t, v)\| \le K\|v\|$, $\|\partial_t A_0(t, v)\| \le K\|v\|$, $\|D_v A_0(t, v)\| \le K$,
+  $\|Q_0(t, v)\| \le K\|v\|^2$, and $\|D_v Q_0(t, v)\| \le K\|v\|$.
+
+  \item \textbf{Adjoint-free integration by parts and second-order energy convexity} (\texttt{EnergyConvexity.lean},
+  \texttt{exists\_eps\_energy\_convexity}):
+  Differentiating $f(s)$ twice under the integral sign gives
+  $f''(s) = 2\int_0^1 \|\partial_s \xi\|^2\,dt + 2\int_0^1 \langle \partial_s^2 \xi, \xi \rangle\,dt$.
+  Differentiating~(C.11.4) in $s$ and applying $L^2$-symmetry of $A_\gamma$ to $\langle A_\gamma(\partial_s\xi), \xi \rangle = \langle \partial_s\xi, A_\gamma\xi \rangle$,
+  the only second-order nonlinear term $\langle \xi, A_0(t, \xi)(\partial_t \partial_s \xi) \rangle$ is integrated by parts
+  directly via $\frac{d}{dt}\langle \xi, A_0(t, \xi)(\partial_s\xi) \rangle$ (requiring no adjoints $A_0^*$ or completeness of $V$).
+  Controlling $\|\nabla_t \xi\| \le m^{-1}\|A_\gamma \xi\|$, $\|\partial_t \xi\|$, and $\|\partial_s \xi\|$ by $S := \|A_\gamma \xi\| + \|\xi\|$
+  absorbs all seven error terms into $\varepsilon C_{\mathrm{tot}} \int_0^1 \|A_\gamma \xi\|^2\,dt$, yielding
+  $f''(s) \ge 4(\mu' \delta)^2 f(s)$ for $\mu' := \max(\mu, \tfrac{1}{2}) \in (0, 1)$ and explicit $\varepsilon > 0$.
+\end{enumerate}
+
+\subsection{Module Structure and Verification}
+\begin{itemize}
+  \item \texttt{NeckCylL2/SymmetryAndGap.lean}: \texttt{asymptoticOperator\_skew\_and\_comm},
+  \texttt{asymptoticGap\_le\_L2}, \texttt{gronwall\_J\_curve}, \texttt{exists\_lower\_bound\_J}.
+  \item \texttt{NeckCylL2/NonlinearityBounds.lean}: \texttt{exists\_bound\_Icc\_ball\_of\_continuous},
+  \texttt{exists\_uniform\_AQ\_bounds}.
+  \item \texttt{NeckCylL2/EnergyConvexity.lean}: \texttt{energy\_hasDerivAt\_first},
+  \texttt{energy\_hasDerivAt\_second}, \texttt{pde\_diff\_s}, \texttt{exists\_eps\_energy\_convexity}.
+  \item \texttt{NeckCylL2/Comparison.lean}: \texttt{localMax\_second\_deriv\_nonpos},
+  \texttt{comparison\_interval}, \texttt{comparison\_halfLine\_pos}, \texttt{comparison\_halfLine\_neg}.
+  \item \texttt{NeckCylL2/Basic.lean}: \texttt{Basic.proved : ImplicitAtlas.Full.HF.NeckDecaySplit.ConnectingCylinderL2Decay}.
+\end{itemize}
+All modules compile with zero \texttt{sorry}, zero custom axioms, and zero warnings in owned paths.
