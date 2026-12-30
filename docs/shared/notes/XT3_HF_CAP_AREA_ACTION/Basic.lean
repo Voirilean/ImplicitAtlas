@@ -15,6 +15,8 @@ under `ContinuationAll` and `SphereTriangleAll`, on every closed symplectic mani
 3. Recapping `Recaps D a p.val q.val` shifts the symplectic action by `t - s = r a`.
 -/
 
+set_option maxSynthPendingDepth 3
+
 noncomputable section
 
 open scoped Classical Manifold ContDiff Topology
@@ -101,7 +103,7 @@ private theorem areaActionOn_of_sphereTriangle
     have hgl : gluedClass D v u = a.val := by
       rw [gluedClass_congr D hu_cap hv_cap]
       exact hgl_0
-    have hra : r a = diskArea M g - diskArea M f := hr l u v f g hf_sm hg_sm a hgl
+    have hra : r a = diskArea M g - diskArea M f := hr lp u v f g hf_sm hg_sm a hgl
     rw [hs_eq, ht_eq, hra]
     ring
 
