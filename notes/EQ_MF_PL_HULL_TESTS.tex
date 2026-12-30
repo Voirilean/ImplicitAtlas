@@ -1,0 +1,44 @@
+\section{有限凸包的仿射检验}
+\label{sec:eq-mf-pl-hull-tests}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S8.7.1,
+Lemma~8.7.7，第 83 页的证明要求选取与面识别相容的三角剖分，且每个闭胞腔是若干单形的并。
+原文仅提示归纳构造。下面的有限半空间消元是为这一步补充的多面体引理，
+未找到原文中的直接陈述，采用自研路线。这里没有构造整个剖分或给定边界剖分的延拓。
+
+\paragraph{声明}
+\texttt{ImplicitAtlas.Full.EQ.MFPLHullTests.proved} 证明
+\texttt{MFPLTriCore.HullTests}。对每个有限集 $A\subset\mathbb R^b$，
+构造有限实仿射函数族 $H$，使得若 $x\in\operatorname{conv}(A)$ 且
+$x$ 的每个弱符号在 $y$ 处也成立，则 $y\in\operatorname{conv}(A)$。
+
+\paragraph{一次消元}
+设 $F$ 是一族有限线性形式，锥由所有 $f(z)\geq0$ 定义。
+沿向量 $v$ 加一条射线后，成员条件为存在 $t\geq0$ 使
+$f(z)\geq t f(v)$ 对所有 $f\in F$ 成立。令
+\[
+ L=\{0\}\cup\{f/f(v): f\in F,\ f(v)<0\}.
+\]
+\texttt{addRay} 证明新锥恰由有限个线性检验
+\[
+ f(z)-f(v)\ell(z)\geq0
+ \qquad(f\in F,\ f(v)\geq0,\ \ell\in L)
+\]
+刻画。必要性来自任意可行的 $t$ 都支配每个 $\ell(z)$。
+反向取 $t=\max_{\ell\in L}\ell(z)$，这是非负的，且当 $f(v)<0$ 时，
+由 $t\geq f(z)/f(v)$ 得到所需不等式。当 $f(v)\geq0$ 时，直接用达到最大值的检验。
+特别地，$f(v)=0$ 的条件原样保留，且不需要任何上界存在。
+
+\paragraph{齐次坐标及截面}
+\texttt{origin} 用所有坐标及其相反数刻画原点。由 \texttt{cone\_insert}
+和 \texttt{coneTests} 对 $A$ 归纳，每次加入方向 $(a,1)$，得到
+\[
+ C_A=\left\{\sum_{a\in A}w_a(a,1): w_a\geq0\right\}.
+\]
+\texttt{slice} 用 \texttt{Finset.mem\_convexHull} 验证
+$(x,1)\in C_A$ 等价于 $x\in\operatorname{conv}(A)$，因为末坐标恰好是权重和。
+若 $A$ 为空，锥仅含原点，截面为空。整个论证不使用仿射无关性或满维性。
+\texttt{atOne} 将每个线性形式限制到 $(x,1)$，得到所需仿射检验。
+对每个检验取 \texttt{profile} 的真值分支，便将全部非负不等式从 $x$ 传至 $y$，
+由同一截面等价式即得结论。
