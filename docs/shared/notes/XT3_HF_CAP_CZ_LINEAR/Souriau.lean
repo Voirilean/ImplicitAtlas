@@ -83,15 +83,16 @@ theorem theta0_eq_real_iff {n : ℕ} (x y : CZ.V n) :
       Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.I_re, Complex.I_im,
       Complex.conj_re, Complex.sub_re] at h1i h2i
     apply Complex.ext <;> linarith
-  · rintro rfl
-    exact star_theta0_diag x
+  · intro h
+    subst h
+    exact star_theta0_diag y
 
 theorem dotProduct_star_theta0 {n : ℕ} (x₁ y₁ x₂ y₂ : CZ.V n) :
     dotProduct (star (theta0 x₁ y₁)) (theta0 x₂ y₂) =
       2 * (star (l2Inner x₁ x₂) + l2Inner y₁ y₂) := by
   unfold dotProduct l2Inner
-  rw [Fintype.sum_sum_type, star_sum, ← Finset.sum_add_distrib, Finset.mul_sum,
-    ← Finset.sum_add_distrib]
+  rw [Fintype.sum_sum_type, star_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
+    Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Pi.star_apply, theta0_inl, theta0_inr, Complex.star_def, map_add, map_sub,
     map_mul, Complex.conj_conj, Complex.conj_I]
@@ -228,7 +229,7 @@ theorem souriauW_id (n : ℕ) : souriauW (LinearMap.id : CZ.Mat n) = 1 := by
   have hmap : (((2 : ℂ) • (1 : Matrix (Idx n) (Idx n) ℂ)).map star) = (2 : ℂ) • 1 := by
     ext α β
     by_cases h : α = β
-    · subst h; simp [Complex.star_def]
+    · subst h; simp [Complex.star_def, map_ofNat]
     · simp [h]
   rw [hmap]
   have hunit : IsUnit ((2 : ℂ) • (1 : Matrix (Idx n) (Idx n) ℂ)).det := by
@@ -275,7 +276,7 @@ theorem souriauW_transpose {n : ℕ} {A : CZ.Mat n} (hA : CZ.symplectic A) :
     rw [← hT]
     symm
     apply Matrix.inv_eq_right_inv
-    rw [← Matrix.transpose_mul, Matrix.mul_nonsing_inv _ hZc, Matrix.transpose_one]
+    rw [← Matrix.transpose_mul, Matrix.nonsing_inv_mul _ hZc, Matrix.transpose_one]
   rw [Matrix.transpose_mul, hTinv]
   calc (Zᴴ)⁻¹ * Zᵀ
       = (Zᴴ)⁻¹ * (Zᵀ * (Z.map star)) * (Z.map star)⁻¹ := by
@@ -383,13 +384,17 @@ theorem souriauW_fixed_iff {n : ℕ} {A : CZ.Mat n} (hA : CZ.symplectic A) (v : 
       rw [theta0_diag]
       simp only [x, LinearEquiv.apply_symm_apply, vr, Pi.smul_apply, Pi.add_apply, Pi.star_apply,
         smul_eq_mul, Complex.star_def]
-      apply Complex.ext <;> simp <;> ring
+      apply Complex.ext
+      · simp; ring
+      · simp
     have hty : theta0 y y = vi := by
       ext α
       rw [theta0_diag]
       simp only [y, LinearEquiv.apply_symm_apply, vi, Pi.smul_apply, Pi.sub_apply, Pi.star_apply,
         smul_eq_mul, Complex.star_def]
-      apply Complex.ext <;> simp <;> ring
+      apply Complex.ext
+      · simp; ring
+      · simp
     refine ⟨x, y, (souriauW_mulVec_diag_iff hA x).mp (htx ▸ hvr_fix),
       (souriauW_mulVec_diag_iff hA y).mp (hty ▸ hvi_fix), ?_⟩
     rw [htx, hty]
@@ -675,7 +680,7 @@ theorem souriauVel_quad_eq_four_std {n : ℕ} {A : ℝ → CZ.Mat n}
       _ = dotProduct (star v) ((souriauWDeriv A t).mulVec v) := by
           have hHT : ((souriauW (A t))ᴴ)ᵀ = (souriauW (A t))ᴴ := by
             ext α β
-            have h := congrFun (congrFun (souriauW_transpose (hsymp t ht)) α) β
+            have h := congrFun (congrFun (souriauW_transpose (hsymp t ht)) β) α
             simpa only [Matrix.transpose_apply, Matrix.conjTranspose_apply] using congrArg star h
           rw [hHT, star_theta0_diag, hv_fixH]
   rw [hvel, hW'v, him]
@@ -711,12 +716,16 @@ theorem unitaryRealMatC_mulVec_theta0 {n : ℕ} (U : CZ.V n ≃ₗ[ℂ] CZ.V n) 
       simp only [theta0_inl, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, toRealVec,
         LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, Sum.elim_inl,
         stdJ_apply, Pi.add_apply, Complex.star_def]
-      apply Complex.ext <;> simp <;> ring
+      apply Complex.ext
+      · simp
+      · simp; ring
     | inr i =>
       simp only [theta0_inr, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, toRealVec,
         LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, Sum.elim_inr,
         stdJ_apply, Pi.add_apply, Complex.star_def]
-      apply Complex.ext <;> simp <;> ring
+      apply Complex.ext
+      · simp; ring
+      · simp
   rw [hdecomp x y, hdecomp (U x) (U y), Matrix.mulVec_sub, Matrix.mulVec_smul,
     hreal (x + y), hreal (stdJ n (y - x)), map_add]
   congr 2
@@ -851,11 +860,13 @@ theorem det_souriauW_unitary {n : ℕ} (U : CZ.V n ≃ₗ[ℂ] CZ.V n)
     have hUcol : ∀ j i : Fin n, U (Pi.single j (1 : ℂ)) i = Umat i j := by
       intro j i
       simp only [Umat, LinearMap.toMatrix'_apply, Pi.basisFun_apply]
-      rfl
+      exact congrFun (congrArg U (by ext k; simp [Pi.single_apply])) i
     have hUcolI : ∀ j i : Fin n, U (Pi.single j Complex.I) i = Complex.I * Umat i j := by
       intro j i
       have h1 : (Pi.single j Complex.I : CZ.V n) = Complex.I • (Pi.single j (1 : ℂ) : CZ.V n) := by
-        ext k; by_cases hk : k = j <;> simp [hk]
+        ext k; by_cases hk : k = j
+        · subst hk; simp
+        · simp [Pi.single_eq_of_ne hk]
       rw [h1, map_smul, Pi.smul_apply, smul_eq_mul, hUcol]
     ext α β
     simp only [P, D, Q, Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul,
@@ -879,7 +890,9 @@ theorem det_souriauW_unitary {n : ℕ} (U : CZ.V n ≃ₗ[ℂ] CZ.V n)
         simp only [souriauZ, theta0_inr, stdBasisVec_inl, LinearMap.restrictScalars_apply,
           LinearEquiv.coe_coe, hUcol, Matrix.fromBlocks_apply₂₁, Matrix.add_apply,
           Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, Pi.single_apply]
-        by_cases h : i = j <;> simp [h] <;> ring
+        by_cases h : i = j
+        · subst h; simp; ring
+        · simp [h]
       | inr j =>
         simp only [souriauZ, theta0_inr, stdBasisVec_inr, LinearMap.restrictScalars_apply,
           LinearEquiv.coe_coe, hUcolI, Matrix.fromBlocks_apply₂₂, Matrix.add_apply,
@@ -887,8 +900,9 @@ theorem det_souriauW_unitary {n : ℕ} (U : CZ.V n ≃ₗ[ℂ] CZ.V n)
         have hI : Complex.I ^ 2 = -1 := Complex.I_sq
         by_cases h : i = j
         · subst h; simp only [↓reduceIte, Complex.star_def, Complex.conj_I, mul_one, mul_neg]
-          linear_combination (-1 : ℂ) * hI
-        · simp only [h, ↓reduceIte, map_zero, zero_sub, mul_neg, mul_zero, zero_add]
+          ring
+        · simp only [h, ↓reduceIte, map_zero, zero_sub, mul_neg, mul_zero, zero_add,
+            star_zero]
           ring
   have hPQ : P * Q = (2 : ℂ) • 1 := by
     ext α β
@@ -900,7 +914,9 @@ theorem det_souriauW_unitary {n : ℕ} (U : CZ.V n ≃ₗ[ℂ] CZ.V n)
       | inl j =>
         simp only [Matrix.fromBlocks_apply₁₁, Matrix.add_apply, Matrix.one_apply,
           Sum.inl.injEq]
-        by_cases h : i = j <;> simp [h] <;> ring
+        by_cases h : i = j
+        · subst h; simp; ring
+        · simp [h]
       | inr j =>
         simp only [Matrix.fromBlocks_apply₁₂, Matrix.add_apply, Matrix.smul_apply,
           Matrix.one_apply, smul_eq_mul, reduceCtorEq, ↓reduceIte, mul_zero]
@@ -942,6 +958,11 @@ theorem det_souriauW_unitary {n : ℕ} (U : CZ.V n ≃ₗ[ℂ] CZ.V n)
       unfold l2Inner
       simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Umat, LinearMap.toMatrix'_apply,
         Pi.basisFun_apply]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      have hcol : ∀ m : Fin n, U (Pi.single m (1 : ℂ)) k =
+          U (fun j' => if j' = m then 1 else 0) k := fun m =>
+        congrFun (congrArg U (by ext r; simp [Pi.single_apply])) k
+      rw [hcol i, hcol j]
       rfl
     have hrhs : l2Inner (Pi.single i (1 : ℂ)) (Pi.single j (1 : ℂ)) =
         (1 : Matrix (Fin n) (Fin n) ℂ) i j := by
