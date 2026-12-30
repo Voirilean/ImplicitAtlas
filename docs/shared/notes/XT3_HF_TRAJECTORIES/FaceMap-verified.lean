@@ -17,7 +17,7 @@ noncomputable section
 open scoped Classical Manifold ContDiff Topology
 open Filter ImplicitAtlas.Full ImplicitAtlas.Full.HF
 
-namespace ScratchFaceMap
+namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.FaceMap
 
 section SimplexFace
 
@@ -630,6 +630,7 @@ theorem faceModuliMap_continuous {e : AN.FloerSimplex.Face m n}
     rw [← himage b.1.2 K]
     exact ⟨y₀, hy₀, rfl⟩
 
+omit [FiniteDimensional ℝ E] in
 /-- Complete proof of `FaceMapStatement` given `HF08CompactTrajectoryGeometry M` and
 topological uniqueness of `PointedClasses 0 (2 + r)`. -/
 theorem faceMapStatement_proved
@@ -678,5 +679,5 @@ theorem faceMapStatement_proved
 
 end Continuity
 
-end ScratchFaceMap
+end ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.FaceMap
 end

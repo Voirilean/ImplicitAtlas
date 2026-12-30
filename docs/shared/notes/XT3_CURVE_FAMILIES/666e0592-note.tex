@@ -84,11 +84,34 @@ $\sum_K s_K=2\delta+n$ 给出
 见 \texttt{compact\_of\_smooth\_limits}。
 在取得紧性以前尚不能假定全空间第二可数，因此保留了滤子的表述。
 
+\paragraph{按亏格选取见证。}
+\texttt{raw\_charts} 在光滑类上取实际覆盖给定曲线的万有坐标片。
+节点类暂取光滑化纤维的万有坐标片，所以这里仍缺节点类本身的覆盖。
+\texttt{Fibre.by\_class} 由有限自同构群的轨道商得到每个纤维的内在度量。
+\texttt{SumMetric.metric} 将各个距离截断到 $1$，不同纤维的距离固定为 $1$。
+\texttt{fibre\_metrics} 和 \texttt{raw\_data} 由此给出逐纤维连续性，
+只用在未要求模空间比较的指标上。变形方向的拓扑不能用这样的直和度量代替。
+\texttt{choose\_partial} 对需要比较的亏格统一选用规范拓扑，
+对其余指标提供真实全纯坐标片和逐纤维连续性。
+\texttt{Fixed.cover} 仅要求固定类型的节点解析分类。
+\texttt{rational\_reduction} 因而可以完全去掉正亏格的紧性假设，
+并且所有未解的分类、重标记与碰撞极限只涉及亏格零。
+
 \paragraph{范围。}
 \texttt{analytic\_reduction} 由下列四个条件推出原结论，
 \texttt{smooth\_reduction} 对最后两项只需光滑曲线的退化。
 以上结果尚不足以证明原命题。必须进一步构造节点处的局部解析分类映射、
-改变标记数时的有序连续局部截面、在节点或旧标记处稳定替换的连续性，
+重标记时在任意一张全纯片中的连续局部分类、在节点或旧标记处稳定替换的连续性，
 并证明正亏格最小稳定标记数时的紧性。
 现有依赖若以上述度量比较或紧性为前提，不能反向消除这些条件。
 本稿未声明主定理已完成。
+
+\paragraph{连续重标记的进一步归约。}
+\texttt{Label.variation} 只要求某个全纯片中的连续底映射和连续的纤维同构评价。
+若原提升的附加标记顺序为 $\sigma$，先以 $y\circ\sigma$ 为变动标记。
+在中心点，给定同构与所选分类给出的同构之比消去重编号，成为目标片之间的同构。
+\texttt{Label.reverse\_change} 将同一标记数下的双全纯片变换反向使用，
+\texttt{Label.transfer} 在逆像开集上复合并还原排列，得到通过原提升的截面。
+当 $\ell=r=0$ 时，\texttt{Label.zero\_variation} 直接使用原片和恒等同构。
+\texttt{variation\_reduction} 因此只在 $\ell+r>0$ 时需要上述较弱的输入，
+仍保留节点分类、光滑曲线普通点的碰撞极限和正亏格最小稳定型的聚点条件。

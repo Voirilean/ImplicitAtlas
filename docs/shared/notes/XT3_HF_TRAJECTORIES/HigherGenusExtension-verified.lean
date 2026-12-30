@@ -19,7 +19,7 @@ noncomputable section
 open scoped Classical Manifold ContDiff Topology
 open ImplicitAtlas.Full ImplicitAtlas.Full.DM ImplicitAtlas.Full.GW
 
-namespace ScratchHigherGenusExtension
+namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.HigherGenusExtension
 
 section EmptyPatch
 
@@ -520,80 +520,131 @@ private theorem cast_add_sub {α : ℕ → Sort*} (f : ∀ r, α (2 + r)) (r : �
   intro h
   rfl
 
-/-- Any genus-0 metric/chart package (defined solely for `g = 0` and `n = 2 + r`)
-extends unconditionally to a full `(C : DM.CurveMetrics, A : DM.CurveCharts)` satisfying
-`GW.ContinuousFibres C` for all `(g, k)`, with zero higher-genus DM geometry. -/
-theorem extendGenus0
-    (curves0 : ∀ r : ℕ, MetricSpace (DM.StableClasses 0 (2 + r)))
-    (points0 : ∀ r : ℕ, MetricSpace (DM.PointedClasses 0 (2 + r)))
-    (charts0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) →
-      DM.StableClasses 0 (2 + r) → DM.CurvePatch 0 (2 + r))
-    (hFib0 : ∀ (r : ℕ) (A : DM.StableMarked 0 (2 + r)),
-      letI := points0 r
-      Continuous (GW.intoUniversal A)) :
-    ∃ (C : DM.CurveMetrics) (A : DM.CurveCharts),
-      (∀ r : ℕ, C.curves 0 (2 + r) = curves0 r) ∧
-      (∀ r : ℕ, C.points 0 (2 + r) = points0 r) ∧
-      (∀ (r : ℕ) (h : DM.stableRange 0 (2 + r)), A 0 (2 + r) h = charts0 r h) ∧
-      GW.ContinuousFibres C := by
-  let C : DM.CurveMetrics :=
-    { curves := fun g n =>
-        if hg : g = 0 then
-          if hn : 2 ≤ n then
-            cast (by rw [hg, Nat.add_sub_cancel' hn]) (curves0 (n - 2))
-          else discreteMetric _
-        else discreteMetric _
-      points := fun g n =>
-        if hg : g = 0 then
-          if hn : 2 ≤ n then
-            cast (by rw [hg, Nat.add_sub_cancel' hn]) (points0 (n - 2))
-          else fibreDisjointMetric g n
-        else fibreDisjointMetric g n }
-  let A : DM.CurveCharts := fun g n h x =>
+/-- Extend pure stable genus-0 (`g = 0, 2 + r ≥ 3`) metrics to full `DM.CurveMetrics`,
+using `discreteMetric` on curves and `fibreDisjointMetric` on pointed curves outside the
+stable genus-0 range. -/
+def extendCurveMetrics
+    (curves0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.StableClasses 0 (2 + r)))
+    (points0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.PointedClasses 0 (2 + r))) :
+    DM.CurveMetrics where
+  curves g n :=
     if hg : g = 0 then
       if hn : 2 ≤ n then
         cast (by rw [hg, Nat.add_sub_cancel' hn])
-          (charts0 (n - 2) (by rw [Nat.add_sub_cancel' hn]; exact hg ▸ h)
-            (cast (by rw [hg, Nat.add_sub_cancel' hn]) x))
-      else emptyCurvePatch g n
+          (if hs : DM.stableRange 0 (2 + (n - 2)) then curves0 (n - 2) hs
+           else discreteMetric _)
+      else discreteMetric _
+    else discreteMetric _
+  points g n :=
+    if hg : g = 0 then
+      if hn : 2 ≤ n then
+        cast (by rw [hg, Nat.add_sub_cancel' hn])
+          (if hs : DM.stableRange 0 (2 + (n - 2)) then points0 (n - 2) hs
+           else fibreDisjointMetric 0 (2 + (n - 2)))
+      else fibreDisjointMetric g n
+    else fibreDisjointMetric g n
+
+/-- Extend pure stable genus-0 (`g = 0, 2 + r ≥ 3`) charts to full `DM.CurveCharts`, using
+`emptyCurvePatch` outside the stable genus-0 range. -/
+def extendCurveCharts
+    (charts0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) →
+      DM.StableClasses 0 (2 + r) → DM.CurvePatch 0 (2 + r)) :
+    DM.CurveCharts := fun g n h x =>
+  if hg : g = 0 then
+    if hn : 2 ≤ n then
+      cast (by rw [hg, Nat.add_sub_cancel' hn])
+        (charts0 (n - 2) (by rw [Nat.add_sub_cancel' hn]; exact hg ▸ h)
+          (cast (by rw [hg, Nat.add_sub_cancel' hn]) x))
     else emptyCurvePatch g n
-  have hC_curves : ∀ r : ℕ, C.curves 0 (2 + r) = curves0 r := by
-    intro r
-    dsimp only [C]
-    rw [dif_pos rfl, dif_pos (Nat.le_add_right 2 r)]
-    exact cast_add_sub (α := fun n => MetricSpace (DM.StableClasses 0 n)) curves0 r _
-  have hC_points : ∀ r : ℕ, C.points 0 (2 + r) = points0 r := by
-    intro r
-    dsimp only [C]
-    rw [dif_pos rfl, dif_pos (Nat.le_add_right 2 r)]
-    exact cast_add_sub (α := fun n => MetricSpace (DM.PointedClasses 0 n)) points0 r _
-  have hA_charts : ∀ (r : ℕ) (h : DM.stableRange 0 (2 + r)), A 0 (2 + r) h = charts0 r h := by
-    intro r h
-    funext x
-    dsimp only [A]
-    rw [dif_pos rfl, dif_pos (Nat.le_add_right 2 r)]
-    have hr : 2 + r - 2 = r := Nat.add_sub_cancel_left 2 r
-    generalize_proofs h1 h2 h3
-    revert h1 h2 h3
-    rw [hr]
-    intro h1 h2 h3
-    rfl
-  refine ⟨C, A, hC_curves, hC_points, hA_charts, ?_⟩
+  else emptyCurvePatch g n
+
+theorem extendCurveMetrics_curves
+    (curves0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.StableClasses 0 (2 + r)))
+    (points0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.PointedClasses 0 (2 + r)))
+    (r : ℕ) (hs : DM.stableRange 0 (2 + r)) :
+    (extendCurveMetrics curves0 points0).curves 0 (2 + r) = curves0 r hs := by
+  dsimp only [extendCurveMetrics]
+  rw [dif_pos rfl, dif_pos (Nat.le_add_right 2 r)]
+  let f : ∀ k : ℕ, MetricSpace (DM.StableClasses 0 (2 + k)) :=
+    fun k => if h : DM.stableRange 0 (2 + k) then curves0 k h else discreteMetric _
+  have hcast := cast_add_sub (α := fun n => MetricSpace (DM.StableClasses 0 n)) f r
+    (by rw [Nat.add_sub_cancel' (Nat.le_add_right 2 r)])
+  change cast _ (f (2 + r - 2)) = curves0 r hs
+  rw [hcast]
+  simp only [f, dif_pos hs]
+
+theorem extendCurveMetrics_points
+    (curves0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.StableClasses 0 (2 + r)))
+    (points0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.PointedClasses 0 (2 + r)))
+    (r : ℕ) (hs : DM.stableRange 0 (2 + r)) :
+    (extendCurveMetrics curves0 points0).points 0 (2 + r) = points0 r hs := by
+  dsimp only [extendCurveMetrics]
+  rw [dif_pos rfl, dif_pos (Nat.le_add_right 2 r)]
+  let f : ∀ k : ℕ, MetricSpace (DM.PointedClasses 0 (2 + k)) :=
+    fun k => if h : DM.stableRange 0 (2 + k) then points0 k h
+      else fibreDisjointMetric 0 (2 + k)
+  have hcast := cast_add_sub (α := fun n => MetricSpace (DM.PointedClasses 0 n)) f r
+    (by rw [Nat.add_sub_cancel' (Nat.le_add_right 2 r)])
+  change cast _ (f (2 + r - 2)) = points0 r hs
+  rw [hcast]
+  simp only [f, dif_pos hs]
+
+theorem extendCurveCharts_eq
+    (charts0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) →
+      DM.StableClasses 0 (2 + r) → DM.CurvePatch 0 (2 + r))
+    (r : ℕ) (hs : DM.stableRange 0 (2 + r)) :
+    extendCurveCharts charts0 0 (2 + r) hs = charts0 r hs := by
+  funext x
+  dsimp only [extendCurveCharts]
+  rw [dif_pos rfl, dif_pos (Nat.le_add_right 2 r)]
+  have hr : 2 + r - 2 = r := Nat.add_sub_cancel_left 2 r
+  generalize_proofs h1 h2 h3
+  revert h1 h2 h3
+  rw [hr]
+  intro h1 h2 h3
+  rfl
+
+private theorem extendCurveMetrics_points_unstable
+    (curves0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.StableClasses 0 (2 + r)))
+    (points0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.PointedClasses 0 (2 + r)))
+    (r : ℕ) (hs : ¬ DM.stableRange 0 (2 + r)) :
+    (extendCurveMetrics curves0 points0).points 0 (2 + r) = fibreDisjointMetric 0 (2 + r) := by
+  dsimp only [extendCurveMetrics]
+  rw [dif_pos rfl, dif_pos (Nat.le_add_right 2 r)]
+  let f : ∀ m : ℕ, MetricSpace (DM.PointedClasses 0 (2 + m)) :=
+    fun m => if h : DM.stableRange 0 (2 + m) then points0 m h
+      else fibreDisjointMetric 0 (2 + m)
+  have hcast := cast_add_sub (α := fun n => MetricSpace (DM.PointedClasses 0 n)) f r
+    (by rw [Nat.add_sub_cancel' (Nat.le_add_right 2 r)])
+  change cast _ (f (2 + r - 2)) = fibreDisjointMetric 0 (2 + r)
+  rw [hcast]
+  simp only [f, dif_neg hs]
+
+theorem extendCurveMetrics_continuousFibres
+    (curves0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.StableClasses 0 (2 + r)))
+    (points0 : ∀ r : ℕ, DM.stableRange 0 (2 + r) → MetricSpace (DM.PointedClasses 0 (2 + r)))
+    (hFib0 : ∀ (r : ℕ), DM.stableRange 0 (2 + r) →
+      ∀ (M : DM.StableMarked 0 (2 + r)),
+        letI := (extendCurveMetrics curves0 points0).points 0 (2 + r)
+        Continuous (GW.intoUniversal M)) :
+    GW.ContinuousFibres (extendCurveMetrics curves0 points0) := by
   intro g k M
   by_cases hg : g = 0
   · subst hg
     by_cases hn : 2 ≤ k
     · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hn
-      rw [hC_points r]
-      exact hFib0 r M
-    · dsimp only [C]
+      by_cases hs : DM.stableRange 0 (2 + r)
+      · exact hFib0 r hs M
+      · rw [extendCurveMetrics_points_unstable curves0 points0 r hs]
+        exact continuous_intoUniversal_fibreDisjoint 0 (2 + r) M
+    · dsimp only [extendCurveMetrics]
       rw [dif_pos rfl, dif_neg hn]
       exact continuous_intoUniversal_fibreDisjoint 0 k M
-  · dsimp only [C]
+  · dsimp only [extendCurveMetrics]
     rw [dif_neg hg]
     exact continuous_intoUniversal_fibreDisjoint g k M
 
 end FibreQuotientMetric
 
-end ScratchHigherGenusExtension
+end ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.HigherGenusExtension
 end
