@@ -1,0 +1,35 @@
+\section{MF 空间对的链模型与障碍表示}
+依据 Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+\S8.7.3，式 (8.7.23)--(8.7.25) 及其后的相对链约定。下列声明均在
+\texttt{ImplicitAtlas.Full.EQ.MFPair} 中。固定 MF 集 $Y$、单形指标集 $A$
+和给定的增广链双复形数据 $h$。这里仅处理普通链的构造与函子性。
+
+\paragraph{\texttt{exists\_model}.}
+记 $B_n(X)$ 为整数增广链群。它的生成元带有定向系数，底图为
+$M_i \times \prod_{a\in A}\Delta^{k_a}\to X$，其中 $k$ 有有限支撑。
+令 $S_n(T)$ 为像包含于 $T\subseteq X$ 的生成元张成的子群。
+垂直取面和水平取面都保留此条件，后一项用 $h$ 的线序和
+\texttt{d\_eq} 识别。因此总微分 $d$ 诱导商上的微分。取
+\[
+ C_n(X,T;R)=R\otimes_{\mathbb Z}\bigl(B_n(X)/S_n(T)\bigr),
+ \qquad \partial(r\otimes[x])=r\otimes[dx].
+\]
+由 $h$ 所给的 $d^2=0$，$\partial^2$ 在上述纯张量上为零。
+商映射满射，张量积由纯张量加法生成，因此 $\partial^2=0$。
+该构造无须对交换环 $R$ 加平坦性条件。
+
+\paragraph{\texttt{existsUnique\_induced}.}
+给定空间对的连续映射 $f:(X,T)\to(V,U)$，对底图作后复合。
+这保持成员、所有 $k_a$ 和定向系数，并将 $S_n(T)$ 送入 $S_n(U)$。
+后复合与两类取面都交换。相同的指标线序保证水平符号一致。
+于是 $r\otimes[x]\mapsto r\otimes[f_*x]$ 与微分交换。
+用源和目标的 \texttt{rep} 等价搬运此映射，便得到任意给定模型间的链映射。
+上述纯张量生成各次链群，因而代表元公式也确定其唯一性。
+
+\paragraph{\texttt{exists\_obstructionModel}.}
+取 $(E_U,E_U\setminus\{0\})$。每个 $\rho(g)$ 保持原点的补集，
+因而诱导链映射 $a_g$。后复合保持恒等与复合，结合
+$\rho(gk)=\rho(g)\circ\rho(k)$ 及诱导映射的唯一性，
+得到 $a_1=\mathrm{id}$ 与 $a_{gk}=a_g\circ a_k$。
+这里未涉及同调与普通奇异同调的比较。
