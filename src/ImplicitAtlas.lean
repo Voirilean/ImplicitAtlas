@@ -287,6 +287,10 @@ import ImplicitAtlas.Impl.Full.EQ.MFPairModel.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPinning.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Core
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Proof
+import ImplicitAtlas.Impl.Full.EQ.MFSaturate.Geometry
+import ImplicitAtlas.Impl.Full.EQ.MFSaturate.Good
+import ImplicitAtlas.Impl.Full.EQ.MFSaturate.Levels
+import ImplicitAtlas.Impl.Full.EQ.MFSaturate.Main
 import ImplicitAtlas.Impl.Full.EQ.MFSimplexFrame.Main
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Face.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Basic

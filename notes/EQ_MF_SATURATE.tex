@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{EQ\_MF\_SATURATE: every MF-set embeds into a saturated MF-set}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+Source: Pardon, arXiv:1309.2370v6, \S 8.7, the paragraph after Definition 8.7.6 (p.~83).
+
+\begin{theorem}
+For every MF-set $Y$ (index set in \texttt{Type}) there are an MF-set $Z$ and a valid,
+injective morphism $Y \to Z$ such that $Z$ is saturated.
+\end{theorem}
+
+Lean: \texttt{ImplicitAtlas.Full.EQ.MFSat.saturatedExtension}, of type
+\texttt{ImplicitAtlas.Full.EQ.SaturatedExtension}.
+
+\section*{Construction}
+The paper builds $Y = Y_{-1} \hookrightarrow Y_0 \hookrightarrow \cdots$, adding in step $n$ one
+member for every isomorphism class of $n$-dimensional PL manifold with cells together with face
+identifications to members of $Y_{n-1}$.  Two changes are made here.
+
+\paragraph{Rounds instead of dimensions.}  Round $n+1$ adds one member for every filling (in
+any dimension) of a manifold with cells by members of round $n$.  Each manifold has finitely
+many strata, so a filling by members of the union already lives in a finite round.  No bound
+relating the round and the dimension is needed.
+
+\paragraph{Shapes instead of isomorphism classes.}  A \emph{shape} is a manifold with cells whose
+points form a subset of a Euclidean space, whose embedding is the inclusion, and whose strata
+are $\{0,\dots,m-1\}$.  Shapes form a set, and every manifold with cells with finitely many
+strata is isomorphic to a shape.  Members are keyed by $I \sqcup \mathrm{Shape}$, and the
+underlying manifold depends only on the key, so enlarging the round never transports cells.
+
+\section*{Proof outline}
+\begin{enumerate}
+\item (\texttt{Levels.lean}) A \emph{level} is a set of members over the keys, closed under
+taking faces.  A face datum records the key, the member, the inclusion and the map of strata.
+\texttt{Level.next} adds the codes $(h, F)$, where $h$ is a shape which is a PL manifold with
+cells and $F$ is a valid strict filling of $h$ by the current level.  The face of $(h,F)$ along
+a stratum of dimension $< \dim h$ is the one given by $F$; along a stratum of top dimension it
+is $(h,F)$ itself with identity maps.  The union $\omega Y$ consists of pairs (round, new member).
+The canonical maps from the rounds into $\omega Y$ commute with faces and are injective.
+\item (\texttt{Geometry.lean}) A non-top closed stratum has strictly smaller dimension than the
+manifold (invariance of domain).  Hence the only stratum at which a filling is not prescribed is
+the top one.
+\item (\texttt{Good.lean}) Face identifications and the strict transitivity of faces are
+preserved by \texttt{next}: transitivity of the faces of a new member is exactly the strictness
+of its filling, and it is trivial along the top stratum.  Both properties pass to the union.
+\item (\texttt{Main.lean}) $Y$ is round $0$, giving the injective valid morphism.  For
+saturation, let $F$ be a valid strict filling of $M$ by $\omega Y$.  It comes from a filling $G$
+by some round $N$; strictness of $F$ implies strictness of $G$ because the map from round $N$
+into the union is injective and commutes with faces.  Transport $G$ to the shape of $M$; the
+code in round $N+1$ is a member of $\omega Y$ isomorphic to $M$ respecting the face
+identifications.
+\end{enumerate}
+\end{document}
