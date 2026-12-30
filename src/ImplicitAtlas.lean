@@ -1025,6 +1025,7 @@ import ImplicitAtlas.Impl.Full.GW.GromovSeparated.Forget
 import ImplicitAtlas.Impl.Full.GW.GromovSeparated.Stabilization
 import ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback
 import ImplicitAtlas.Impl.Full.GW.IsoLift.Basic
+import ImplicitAtlas.Impl.Full.GW.LiftUniqueness.Main
 import ImplicitAtlas.Impl.Full.GW.MarkedNodes.Topology
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
