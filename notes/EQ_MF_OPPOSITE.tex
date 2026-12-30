@@ -1,0 +1,68 @@
+\section{共同余维二面上的两条定向路径}
+\label{sec:eq-mf-opposite}
+
+对应声明为 \texttt{ImplicitAtlas.Full.EQ.MFSquare.opposite}，
+其类型为 \texttt{MFSquare.Opposite}。
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+\S 8.7.1，第 82 页定义 8.7.2、8.7.3 及脚注 27
+规定了面识别的严格传递性及链生成元的定向模。
+带额外单形因子的链模型见 \S 8.7.3 的式 (8.7.24)。
+本文仅证明两个已给定的不同中间面在同一底面上诱导相反定向。
+对于下述局部符号比较，未找到直接文献出处，采用自研路线。
+
+\paragraph{任选底面图并选取公共仿射片。}
+记底面为 $B$，维数为 $n$，中间面为 $N,R$，母空间为 $M$。
+由面识别的序同构，最大层映到所识别的面，故维数分别为
+$n+1,n+1,n+2$（\texttt{top\_image}、\texttt{top\_dim}）。
+在 $B$ 的任意球图 $c'$ 的开立方体内，
+先对 $B\to N$ 取一个非空开片，再在此片内对 $B\to R$ 取片。
+每次先选中间空间的邻域图，再利用有限闭覆盖在更小的开片上
+找到仿射映射及其所在的立方体面（\texttt{nice\_germ}）。
+记所得两映射为 $L_s,L_r$，公共参数取为 $y$。
+中间图在对应点仍给出邻域，且像在相应立方体面的相对内部，
+后者由仿射线性部满秩推出。
+\texttt{germ\_sign} 利用 \texttt{Setup.val\_const}
+把任意这样的片的取值与给定的诱导定向联系起来。
+
+\paragraph{沿相反法向延拓。}
+若一侧的片位于第 $j$ 坐标为 $b\in\{0,1\}$ 的面上，
+令 $\nu=(2b-1)e_j$ 为外法向。令 $\delta_s=1,\ \delta_r=-1$。
+在 $\delta_\ell t\le0$ 的半邻域用
+\[
+  T_\ell(t,z)=L_\ell(y+z)+t\,\delta_\ell\nu_\ell
+  \qquad(\ell=s,r).
+\]
+这是可逆仿射变换。严格不等式处像落在开立方体内
+（\texttt{collar\_inj}、\texttt{collar\_near}）。
+按首列展开行列式得到
+\[
+ \operatorname{sgn}\det DT_\ell
+   =\delta_\ell\,(-1)^j(2b-1)
+       \operatorname{sgn}\det(\operatorname{drop}_j DL_\ell).
+\]
+这正是 \texttt{collar\_det} 给出的外法向在前的约定。
+当 $n=0$ 时底面参数只有一个值，空矩阵的行列式为 $1$，
+以上构造仍有效。
+
+\paragraph{拼接及比较。}
+固定 $M$ 在共同点处的邻域图 $c$，把 $T_\ell$ 接上
+中间面到该图的坐标映射，得 $f_\ell$。
+由给定的两条点映射复合等式，它们在 $t=0$ 上相同。
+各半邻域内映射单射，严格内侧分别属于母空间的不同层 $s,r$
+（\texttt{upper\_label}、\texttt{realise}）。
+因此拼接后仍单射。用两个闭半盒截取仿射片再合并有限覆盖，
+保证所得映射 $f$ 是 PL 映射（\texttt{glue\_pl}）。
+取母图立方体中心 $m$，在小开球内有
+$\|f(x)-m\|_\infty=1/2$，故两个像点在同一正射线上时必相等。
+这里允许母图的像跨过多个立方体面片。
+
+对每个开仿射片 $F$，由 \texttt{MFWellPosed.Sign.proved}
+可知 $\operatorname{sgn}\det[F(x)-m,DF]$ 为同一符号。
+在两侧严格半邻域内分别选取一个这样的片。
+\texttt{upper\_piece} 用母图面上的行列式展开计算上层定向，
+\texttt{radial\_comp} 再将其乘以 $\det DT_\ell$。
+故母图定向符号乘以上述共同符号，分别等于
+$p(c')$ 和 $-q(c')$（\texttt{glue\_equal}、\texttt{compare\_flags}）。
+由于底面图任意，得到 $q=-p$。
+证明不需要另一个中间面的存在唯一性、饱和性或光滑性。

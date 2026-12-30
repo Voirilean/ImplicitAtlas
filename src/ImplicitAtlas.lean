@@ -272,6 +272,15 @@ import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Push
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Relabel
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Transport
+import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Collar
+import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Flags
+import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Germ
+import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Glue
+import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Halves
+import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Main
+import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Neighbourhood
+import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Radial
+import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Side
 import ImplicitAtlas.Impl.Full.EQ.MFPinning.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Core
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Proof
