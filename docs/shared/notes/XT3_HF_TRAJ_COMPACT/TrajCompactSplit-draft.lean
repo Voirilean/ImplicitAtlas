@@ -21,9 +21,10 @@ assuming `Genus0TopologyUniqueStep`, `T2Space`, or external energy bounds):
    combinatorial bounds `(Kmax, Bmax)` on `k` and `nBranch` for stable trajectories.
 2. `TrajCompactLocalStep` (`XT3_HF_TRAJ_COMPACT_LOCAL`):
    Uniform perturbed/rescaled mean-value inequality (including the inhomogeneous `+ r^2` term),
-   `C^∞_loc` elliptic compactness with local energy convergence, long bubble-neck oscillation bound
-   (at small physical scale `r * ρ₂ ≤ r₀`), and breaking-cylinder uncapped-orbit closeness +
-   half-line uniform asymptotics (via `RevisedNeckAnalysis` + `σ.flow` nondegeneracy).
+   local uniform (`C⁰_loc`) + local energy compactness to a smooth rescaled Floer limit, long
+   bubble-neck oscillation bound (at small physical scale `r * ρ₂ ≤ r₀`), and long-neck
+   (`a + T < b - T`) breaking-cylinder uncapped-orbit closeness + half-line uniform asymptotics
+   (via `RevisedNeckAnalysis` + `σ.flow` nondegeneracy).
 3. `TrajCompactMarksNoLossStep` (`XT3_HF_TRAJ_COMPACT_MARKS_NOLOSS`):
    Domain stabilization in `C.curves 0 (2 + r)` and iterative auxiliary marking eliminating
    concentration of `floerActivityOn = floerEnergyOn + morseVariationOn` (capturing both Floer
@@ -169,7 +170,9 @@ noncomputable def UncappedOrbit.angleLoop {σ : AN.FloerHamiltonianSimplex M.sym
     {v : Fin (n + 1)} (γ : UncappedOrbit σ v) : AN.AngleCircle → X :=
   fun t => γ.loop (AN.unitCircleToAngle.symm t)
 
-/-- A smooth Morse path rescaled by `r ∈ [0, 1]`: `x ↦ ℓ(x)` solving `ℓ'_j = r · velocity(ℓ)_j`. -/
+/-- A smooth Morse path rescaled by `r ∈ [0, 1]`: `x ↦ ℓ(x)` solving `ℓ'_j = r · velocity(ℓ)_j`.
+The smoothness order `⊤` (`ContDiff ℝ ⊤`) matches upstream `AN.FloerMorsePath.smooth`
+(`MorseSimplex.lean:163`). -/
 noncomputable def IsRescaledMorsePath (r : ℝ) (ℓ : ℝ → AN.FloerSimplex n) : Prop :=
   0 ≤ r ∧ r ≤ 1 ∧ ContDiff ℝ ⊤ (fun s => (ℓ s).val) ∧
     ∀ (s : ℝ) (j : Fin n), HasDerivAt (fun s' => (ℓ s').val j)
@@ -317,8 +320,8 @@ structure FloerLocalFacts (σ : AN.FloerHamiltonianSimplex M.symp n) : Prop wher
       rescaledFloerEnergy σ ℓ t₀ r u (Metric.ball z ρ) ≤ ENNReal.ofReal δ →
       rescaledFloerDensity σ ℓ t₀ r u z ≤
         C * ((rescaledFloerEnergy σ ℓ t₀ r u (Metric.ball z ρ)).toReal / ρ ^ 2 + r ^ 2)
-  /-- Elliptic `C^∞_loc` compactness with local energy convergence for sequences of rescaled Floer
-  maps with bounded energy density and converging Morse paths. -/
+  /-- Local uniform (`C⁰_loc`) and local energy compactness to a smooth rescaled Floer solution
+  for sequences of rescaled Floer maps with bounded energy density and converging Morse paths. -/
   compactness : ∀ (U : Set ℂ), IsOpen U →
     ∀ (ℓ : ℕ → ℝ → AN.FloerSimplex n) (ℓ₀ : ℝ → AN.FloerSimplex n)
       (t : ℕ → ℝ) (t₀ : ℝ) (r : ℕ → ℝ) (r₀ : ℝ)
@@ -361,6 +364,7 @@ structure FloerLocalFacts (σ : AN.FloerHamiltonianSimplex M.symp n) : Prop wher
             (∫⁻ q in Set.Ico (0 : ℝ) (2 * Real.pi) ×ˢ Set.Ioo a b,
               ENNReal.ofReal (AN.floerEnergyDensity σ ℓ
                 (fun r => u ((r.1 : AN.AngleCircle), r.2)) q.1 q.2)) ≤ ENNReal.ofReal δ →
+            a + T < b - T →
             ∃ γ : UncappedOrbit σ v, ∀ s ∈ Set.Ioo (a + T) (b - T), ∀ t : AN.AngleCircle,
               (u (t, s), γ.angleLoop t) ∈ N) ∧
       (∀ (a : ℝ) (ℓ : ℝ → AN.FloerSimplex n) (u : AN.Cylinder → X),
@@ -487,8 +491,9 @@ noncomputable def TrajCompactEnergyStep : Prop :=
     (γm : σ.Orbit 0) (γp : σ.Orbit (Fin.last n)),
     FloerEnergyFacts σ γm γp
 
-/-- Child 2 (`XT3_HF_TRAJ_COMPACT_LOCAL`): uniform perturbed mean-value inequality, `C^∞_loc`
-elliptic compactness, bubble-neck oscillation bound, and breaking-cylinder orbit control. -/
+/-- Child 2 (`XT3_HF_TRAJ_COMPACT_LOCAL`): uniform perturbed mean-value inequality, local uniform
+(`C⁰_loc`) + local energy compactness to a smooth limit, bubble-neck oscillation bound, and
+long-neck breaking-cylinder orbit control. -/
 noncomputable def TrajCompactLocalStep : Prop :=
   ContinuationAll →
   RevisedNeckAnalysis →
