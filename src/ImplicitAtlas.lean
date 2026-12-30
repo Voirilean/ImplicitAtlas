@@ -3171,6 +3171,7 @@ import ImplicitAtlas.Specs.Full.EQ.ClosedPieces
 import ImplicitAtlas.Specs.Full.EQ.FlowFaceChains
 import ImplicitAtlas.Specs.Full.EQ.FlowLocalization
 import ImplicitAtlas.Specs.Full.EQ.LocalizationStatement
+import ImplicitAtlas.Specs.Full.EQ.MFPLTriCoreFlags
 import ImplicitAtlas.Specs.Full.EQ.MFSquareIncidence
 import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
 import ImplicitAtlas.Specs.Full.EQ.MixedComplex
