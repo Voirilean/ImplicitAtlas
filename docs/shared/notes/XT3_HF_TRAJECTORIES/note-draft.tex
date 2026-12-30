@@ -1,0 +1,101 @@
+\section{Reduction of \texttt{XT3\_HF\_TRAJECTORIES} (\texttt{TrajectoriesStep})}
+
+This note documents the proof-carrying flat reduction of
+\texttt{ImplicitAtlas.Full.HF.HamiltonianFloerSplit.TrajectoriesStep}
+(Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~10.2.2--10.2.3, pp.~102--104,
+and Appendices~B.1, B.9, B.11, C.1, C.9, C.11) implemented in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/Trajectories/Basic.lean}.
+
+\subsection{Target Statement}
+Assuming \texttt{ContinuationAll} (Pardon \S 10.1, \S C.13.1),
+\texttt{CappedGeometryAll} (Pardon Defs.~10.1.1--10.1.2, 10.2.1, 10.2.3(i)--(iii)), and
+\texttt{RevisedNeckAnalysis} (Pardon Props.~B.11.1 and C.11.1),
+for every finite-dimensional real normed space $E$ and every closed symplectic manifold
+$M = (X, \omega)$ modeled on $E$, \texttt{TrajectoriesStep} establishes
+\[
+  \texttt{HF08CompactTrajectoryGeometry } M \;\wedge\; \texttt{Ordinary.Trajectories } M,
+\]
+namely:
+\begin{enumerate}
+  \item \texttt{FloerModuliCompactHausdorff $\sigma$ $\gamma_-$ $\gamma_+$} for every
+        Hamiltonian simplex $\sigma \in \mathcal{J}_n(M) \times \mathcal{H}_n(M)$ and
+        endpoint capped orbits $\gamma_- \in \mathcal{P}_{H_0}$, $\gamma_+ \in \mathcal{P}_{H_n}$:
+        existence of a compatible \texttt{GraphMetric} $D$ on $M \times S^1 \times \Delta^n$
+        satisfying \texttt{BallsPresentGromov}, metric independence of \texttt{gromovTopology},
+        and compactness and Hausdorffness of $\overline{\mathcal{M}}(\sigma, \gamma_-, \gamma_+)$;
+  \item \texttt{TreeIsMarkedCurve $T$} for every cylinder tree $T : \texttt{AN.FloerCylinderTree } k$;
+  \item \texttt{TrajectoryIsoEquivalence}, \texttt{GraphIsIsoInvariant},
+        \texttt{RawResidualMatchesAN}, and \texttt{ResidualMatchesAN} (reused directly from
+        \texttt{Impl/Full/HF/StableTrajectories/Isomorphism.lean} and
+        \texttt{Impl/Full/HF/FloerThickening/Residual.lean});
+  \item \texttt{FaceMapStatement} (injective, continuous, closed Gromov face inclusions),
+        \texttt{ProductMapStatement} (continuous broken-trajectory concatenation), and
+        \texttt{ActionStatement} (continuous recapping action of $\pi = \mathrm{im}(\pi_2(M) \to H_2(M;\mathbb{Z}))$).
+\end{enumerate}
+
+\subsection{Six-Pillar Flat Decomposition}
+The shared intermediate predicates are specified in
+\texttt{src/ImplicitAtlas/Specs/Full/HF/TrajectoriesSplit.lean} and decomposed into six
+mutually independent flat \texttt{PROOF} children with explicit hypothesis currying and no
+shared-witness quantifier inversion:
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_TRAJ\_TREE} (\texttt{TreePresentationStep}):
+        Pardon Def.~10.2.2(i), Def.~9.1.1, Appendix~B.1 --- constructs a genuine
+        \texttt{FloerCurvePresentation $T$} (with genus-$0$ normalization
+        $\bigsqcup \mathbb{P}^1$ and two smooth marks $q_0, q_k$) and a rigid auxiliary
+        marking $L : \texttt{FloerAuxMarks } T\; r$ ($r > 0$, $L.\texttt{Rigid}$) for every
+        $T : \texttt{AN.FloerCylinderTree } k$.
+  \item \texttt{XT3\_HF\_TRAJ\_DM\_GENUS0} (\texttt{Genus0UniversalStep}):
+        Pardon \S\S 9.1--9.2, B.1, C.1 --- constructs genus-$0$ Deligne--Mumford curve metrics
+        $C : \texttt{DM.CurveMetrics}$ and holomorphic charts $A : \texttt{DM.CurveCharts}$
+        satisfying \texttt{CurvePatchHolomorphic}, \texttt{atlasComparison},
+        \texttt{lastSectionComparison}, \texttt{rigidCurveComparison},
+        \texttt{GW.ContinuousFibres}, relabeling continuity of \texttt{DM.reorderClass},
+        and topological uniqueness of \texttt{DM.PointedClasses 0 (2 + r)} among all
+        \texttt{CurveMetrics} admitting \texttt{atlasComparison} and \texttt{ContinuousFibres}.
+  \item \texttt{XT3\_HF\_TRAJ\_BASIS\_T2} (\texttt{GromovBasisAndT2Step}):
+        Pardon Def.~10.2.3(iv), \S\S 9.1, B.9, C.9 --- for every \texttt{GraphMetric} $D$
+        with \texttt{D.HasUniversalTopology}, establishes \texttt{BallsPresentGromov $D$}
+        (choice independence of rigid auxiliary markings and neighborhood-basis presentation)
+        and \texttt{T2Space (gromovTopology $D$)} (Hausdorff separation up to
+        \texttt{FloerTrajectory.Iso}).
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT} (\texttt{GromovCompactnessStep}):
+        Pardon Def.~10.2.3(iv), \S\S B.9, C.9, B.11, C.11 --- establishes uniform Floer
+        energy bounds, bubble/cylinder energy quantization, bubble-tree and broken-line
+        subsequential convergence, and \texttt{CompactSpace (gromovTopology $D$)} for every
+        $D$ with \texttt{D.HasUniversalTopology}.
+  \item \texttt{XT3\_HF\_TRAJ\_FACE\_ACTION} (\texttt{FaceAndActionStep}):
+        Pardon Def.~10.2.3(iv)--(v) --- proves \texttt{FaceMapStatement} (pushforward along
+        ordered simplex faces, injectivity, Gromov continuity, and closedness) and
+        \texttt{ActionStatement} (recapping all intermediate orbits by $a \in \pi$ via
+        \texttt{CappedGeometryAll} and Gromov continuity).
+  \item \texttt{XT3\_HF\_TRAJ\_PRODUCT} (\texttt{ProductMapStep}):
+        Pardon Def.~10.2.3(iv) --- proves \texttt{ProductMapStatement} (concatenation of
+        trajectories at the middle orbit with \texttt{ProductMatch} and Gromov continuity via
+        clutching of genus-$0$ nodal curves).
+\end{enumerate}
+
+\subsection{Assembly and Metric Independence in \texttt{Basic.lean}}
+In \texttt{Trajectories/Basic.lean}:
+\begin{itemize}
+  \item Compactness of \texttt{AN.FloerSimplex $n$} and second-countability of the compact
+        manifold $X$ (\texttt{secondCountable\_charted}) yield a compatible metric $d$ on
+        \texttt{GraphSpace $X\; n$} via \texttt{metricOfCompactCoarseTopology}, pairing with
+        the canonical $C : \texttt{DM.CurveMetrics}$ from \texttt{Genus0UniversalStep} to form
+        $D = \langle d, \dots, C \rangle$ with \texttt{D.HasUniversalTopology}.
+  \item For any other $D'$ with \texttt{BallsPresentGromov $D'$}, \texttt{Genus0UniversalStep}
+        identifies the topologies of $D.\texttt{curves.points } 0\; (2+r)$ and
+        $D'.\texttt{curves.points } 0\; (2+r)$ for all $r > 0$. By compactness of
+        $\texttt{GraphSpace } X\; n \times \texttt{DM.PointedClasses } 0\; (2+r)$ and Heine--Cantor
+        uniform continuity of the identity between compatible metrics on a compact space,
+        \texttt{wholeGraph} coincides as a set and \texttt{floerBall $D$} and
+        \texttt{floerBall $D'$} are mutually cofinal, yielding
+        $\texttt{gromovTopology } D' = \texttt{gromovTopology } D$.
+  \item Combining \texttt{GromovBasisAndT2Step} and \texttt{GromovCompactnessStep} produces
+        \texttt{CompactTrajectoryAll}, which discharges \texttt{FaceAndActionStep} and
+        \texttt{ProductMapStep}; \texttt{TreePresentationStep} directly gives
+        \texttt{TreeIsMarkedCurve}, and \texttt{Isomorphism.lean} / \texttt{Residual.lean}
+        discharge isomorphism equivalence, graph invariance, and residual comparison,
+        completing \texttt{TrajectoriesStep} with zero \texttt{sorry} or extra axioms.
+\end{itemize}
