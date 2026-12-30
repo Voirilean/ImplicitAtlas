@@ -3074,6 +3074,7 @@ import ImplicitAtlas.Specs.Full.WT.RepresentedPush
 import ImplicitAtlas.Specs.Full.WT.StableInput
 import ImplicitAtlas.Specs.Full.XP.Completion.PureComparisonParts
 import ImplicitAtlas.Specs.Full.XP.Completion.PurityParts
+import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchCoreStatements
 import ImplicitAtlas.Specs.Full.XP.GeneralComparison
 import ImplicitAtlas.Specs.Full.XP.HoferLocalCompactReduction
 import ImplicitAtlas.Specs.Full.XP.HoferLocalUnitaryBuild
