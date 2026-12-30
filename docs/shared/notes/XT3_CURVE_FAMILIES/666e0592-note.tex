@@ -426,3 +426,17 @@ $0,1,\infty$，去重后 $3\le r\le 3g+n+4$。
 验证整个环带避开目标标记，并把反向坐标写为 $t/w$，其中 $t^e=\sigma$。
 \texttt{Covers.root\_limit} 允许任意根选择，$\sigma\to0$ 必有 $t\to0$。
 还须把这些局部坐标同时装入同一稳定族并验证紧参数集只需有限个。
+
+\paragraph{中央正规化的封盘操作。}
+\texttt{Covers.buffered\_cfg} 选取坐标使节点两支、标记和 Schiffer 点的
+$2\rho$ 闭盘彼此不交，同时保持中央 Kodaira--Spencer 单射。
+去掉每个 $\rho/2$ 闭盘得到外部开集，再以 $3\rho/4$ 开盘的补为紧核心。
+\texttt{Covers.nucleus\_compact} 与 \texttt{Covers.exterior\_gap}
+说明有限覆盖的相应原像中，核心紧，核心外必在这些环带上。
+设 $u_j$ 是环带 $a_j<|z^{e_j}|<R_j$ 到待保留区域的双全纯坐标，
+在内圈连续延拓到该区域之外，且各像互不交。
+\texttt{Covers.graph\_closed} 验证拼接关系闭。
+若较小半径 $r_j<R_j$ 的环带已覆盖核心外全部点，
+\texttt{Covers.seal\_surface} 得到带有原外部及各圆盘坐标的紧复曲面。
+紧性由核心与 $|z^{e_j}|\le r_j$ 的有限个像给出。
+此曲面允许不连通，还需验证覆盖数据的全局匹配和稳定化。
