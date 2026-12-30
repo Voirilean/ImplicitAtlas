@@ -1,0 +1,9 @@
+\section*{EQ\_CIRCLE\_NERVE\_PULLBACK}
+
+Given a semisimplicial map $j : U_\bullet \to T_\bullet$ (with $U_\bullet$ in universe $0$ and $T_\bullet$ in an arbitrary universe $u_T$) and a differential graded nerve diagram $H_T$ on $T_\bullet$ over a graded ring $(S, G)$, we construct the pulled-back diagram $D = j^* H_T$ on $U_\bullet$ using \texttt{CountingDiagram.comapDiagram} with vertex modules $D(v) = H_T(j_0(v))$ and identity linear equivalences.
+
+\begin{enumerate}
+  \item \textbf{Vertex modules and intertwining.} By definition $D.\mathrm{obj}\, v = H_T.\mathrm{obj}\,(j_0(v))$, and \texttt{comapDiagram\_intertwine} yields the heterogeneous intertwining $D(\sigma)(x) \asymp H_T(j_n(\sigma))(y)$ whenever $x \asymp y$.
+  \item \textbf{Vertex dg-modules and descent comparison.} Applying intertwining to $0$-simplices shows that the vertex differentials coincide, giving $D.\mathrm{vertexDg}\,v = H_T.\mathrm{vertexDg}\,(j_0(v))$. The canonical cast isomorphisms assemble into a \texttt{DescentComparison} $D \to H_T.\mathrm{toH0Diagram}$ along $j$, whose edge squares commute strictly on the nose (hence up to chain homotopy) by intertwining on $1$-simplices.
+  \item \textbf{Degenerate edge identity.} If $e \in U_1$ is a loop ($d_1 e = d_0 e$) projecting to a degenerate $1$-simplex under $\pi \circ j$, then $j_1(e)$ is a loop in $T_1$ projecting to a degenerate $1$-simplex under $\pi$. Transporting the chain homotopy for $H_T(j_1(e)) \simeq \mathrm{id}$ along $H_T.\mathrm{vertexDg}(d_1 j_1(e)) = D.\mathrm{vertexDg}(d_1 e)$ yields \texttt{DegenerateEdgeIdentity} $(\pi \circ j)$ $D$.
+\end{enumerate}

@@ -254,6 +254,7 @@ import ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation
 import ImplicitAtlas.Impl.Full.EQ.CircleClosedInclusion.Main
 import ImplicitAtlas.Impl.Full.EQ.CircleDegenerateRestrict.Main
 import ImplicitAtlas.Impl.Full.EQ.CircleMixedDescent.Main
+import ImplicitAtlas.Impl.Full.EQ.CircleNervePullback.Main
 import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic
 import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.Imp
 import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.MemberMaps
