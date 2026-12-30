@@ -1,0 +1,11 @@
+\section{Abstract Fundamental Map Lemma (\texttt{EQ\_MF\_FUNDAMENTAL\_LIFT})}
+
+We formalize \texttt{fundamental\_lift} in \texttt{ImplicitAtlas.Full.EQ.MFFundLift}, an atlas-free generalization of \texttt{AugFund.fundamental} (Pardon, Proposition~7.5.5).
+
+\subsection{Proof Summary}
+Given an $F$-module $W$ of supercomplexes with group action \texttt{obsA}, a cofibrant replacement $r : Q \to W$ with compatible action \texttt{act}, and degree-$0$ elements $e(t) \in W(t)^0$ satisfying:
+\begin{enumerate}
+  \item explicit contracting data \texttt{hretr} on $\operatorname{Supp}(F.X)$ (packaged into \texttt{AugFund.Retr}),
+  \item product, face, and group-action compatibility up to boundaries (\texttt{hprod}, \texttt{hface}, \texttt{hcycle}),
+\end{enumerate}
+we lift the contracting retractions to $r.Q$ via \texttt{AugFund.retr\_cyl} and perform the same induction on the orbit-invariant rank $\mu = \texttt{SystemLift.muQ}$ as in \texttt{AugFund.Main}, extending morphisms $r.Q(t) \to \mathrm{const}(t)$ across lower strata via \texttt{extend\_null} and \texttt{AugFund.latch\_top}, and symmetrizing on each $\mu$-level by the orbit representative $\gamma_v = (\texttt{SystemLift.gel } F.\mathrm{gen } v)^{-1}$.
