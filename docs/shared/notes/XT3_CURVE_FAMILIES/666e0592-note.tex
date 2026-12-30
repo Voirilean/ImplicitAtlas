@@ -245,3 +245,23 @@ B_j\gets B_j+t^d\tilde u_j(y)/y .
 \texttt{Smoothing.charts\_with\_inverse} 保留实际构造的两边节点逆图。
 \texttt{Interpolation.paired\_analytic} 对同一组图给出联合解析解，
 并将源节点逆图 限定在 $xy=\tau'(t)$ 上。
+
+\paragraph{缩小后修正源节点图。}
+取 $\delta<s<\delta'$ 夹在内外两组半径间。
+\texttt{Shrink.rechart} 和 \texttt{Shrink.rechart\_onto}
+将紧片上的一致逆应用于两支坐标修正，检验新参数与节点方程。
+源图的逆只定义在实际乘积等式上。
+\texttt{Shrink.node\_read} 在这条轨迹上利用紧性一致处理重叠。
+重叠中的光滑点至少有一支非零，由该支等式及乘积式推出另一支等式。
+\texttt{Shrink.central\_match} 和 \texttt{Shrink.cover\_source}
+保留指定的中心同构和中心覆盖。
+
+\paragraph{节点分类和分离性。}
+\texttt{Shrink.works\_near} 先在有限重叠上取共同邻域。
+\texttt{Shrink.glue\_corrected} 将修正后的节点图、光滑图及原底参数下的等式一同用于拼接。
+对中心纤维有节点的 Kodaira--Spencer 单射解析族，
+\texttt{Shrink.nodal} 在指定中心标记同构时给出另一族到该族的局部解析分类。
+\texttt{versal\_cover} 和 \texttt{versal\_charts} 给出任意稳定范围的满覆盖，
+\texttt{separated\_all} 给出粗模及带点总空间两种规范拓扑的 Hausdorff 性。
+\texttt{after\_nodes} 仍需处理普通标记变化、碰撞或节点处添加末标记的连续性、
+以及最少标记正亏格情形中光滑轨迹上非平凡滤子的聚点。
