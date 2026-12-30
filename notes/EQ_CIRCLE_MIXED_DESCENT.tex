@@ -1,0 +1,31 @@
+\section*{EQ\_CIRCLE\_MIXED\_DESCENT: the descent comparison of the mixed zig-zag}
+
+Let $\tilde Z\leftarrow\tilde Z_A\to\tilde Z_B\leftarrow\tilde Z_C\to\tilde Z_0$ be the five-stage
+resolution zig-zag over a simplicial set $Z$ (Pardon, arXiv:1309.2370, \S8.7, (8.7.44)), each term
+carrying a dg nerve diagram.
+
+\textbf{Statement} (\texttt{CircleMixedDescent.proved}).
+\texttt{MixedDescentComparisonStatement} holds if and only if
+\texttt{MixedZigZagTrivialKanStatement} holds and each of the four horizontal maps carries a
+\texttt{DescentComparison} between the two diagrams it relates.
+
+\textbf{Necessity.} The first conjunct is part of the statement, and the four comparisons are the
+witnesses inside \texttt{HorizontalCompatible}. The trivial Kan condition alone does not imply the
+statement: take $Z$ a point, all five terms equal to $Z$ with identity maps, one diagram constant
+with value $\mathbb Z$ and the other four zero. The trivial Kan condition holds, but the required
+isomorphisms would identify $\mathbb Z$ with $0$ in $H^0$.
+
+\textbf{Sufficiency.}
+\begin{enumerate}
+\item Lemma 7.7.5 (\texttt{exists\_data}): boundary lifting and the degenerate-edge identity give a
+descended diagram of each term, and it sends degenerate loops to the identity.
+\item (\texttt{horizontal}) Let $u:T\to U$ lie over $Z$. A comparison along $u$ is an isomorphism in
+$H^0$ from the diagram on $T$ to the pullback of the diagram on $U$. It moves the descent comparison
+of $U$ to $T$, and uniqueness of descents along $T\to Z$ gives an isomorphism of the two descended
+diagrams compatible with it.
+\item The four isomorphisms of (8.7.54) are those of step 2, inverted for the two arrows pointing
+the other way. Their composite is the total isomorphism, so the cocycle condition is reflexivity.
+The uniqueness clause of the statement assumes exactly the equivalence it concludes.
+\end{enumerate}
+
+Horn lifting is part of the trivial Kan condition but is not used in the construction.
