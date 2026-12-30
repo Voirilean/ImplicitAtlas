@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{XT3\_GW\_VERTICAL\_COORDS: vertical coordinates at a thickened map}
+
+Let $a$ be a thickened map into a closed symplectic manifold $X$ modelled on $V$, and let $M$
+be a Sobolev model of its vertical directions: a compact cover of the normalization $N$ by
+source coordinates $\phi_i$ with open cores $U_i$ and target charts $\chi_i$, a Banach space
+$U$ of directions $\xi_t$, and the norm $\|t\|=\sum_{i,j}\|f^t_{ij}\|_{W^{k,p}(U_i)}$, where
+$f^t_{ij}$ is the $j$-th component of $d\chi_i(u)\,\xi_t$ read in $\phi_i$ and $(k-1)p>2$.
+
+\begin{theorem}
+There are a local addition $\exp$ of $X$, smooth on an open neighbourhood $O$ of the zero
+section and equal to the identity to first order, complex linear transport along it, and an
+open neighbourhood $R$ of $0$ in $U$ such that $z\mapsto\exp_{u(z)}\xi_t(z)$ is $C^1$ on $N$
+for every $t\in R$.
+\end{theorem}
+Lean: \texttt{ImplicitAtlas.Full.GW.Vertical.exists\_coordinates}
+(\texttt{Impl/Full/GW/VerticalCoords/Main.lean}).
+
+\subsection*{Local addition and transport}
+These are \texttt{exists\_localAddition} and \texttt{exists\_complexTransport} from the two
+preceding cards. Nothing new is proved about them here.
+
+\subsection*{Components}
+Each $f^t_{ij}$ is continuous on $U_i$ and lies in $W^{k,p}(U_i)$. Since $(k-1)p>2$, it agrees
+almost everywhere with a $C^1$ function on $U_i$; two continuous functions on an open set which
+agree almost everywhere are equal, so $f^t_{ij}$ itself is $C^1$. On a disc $B$ whose closure
+lies in $U_i$, the interior estimate with $\ell=0$ gives a constant $C$, independent of $t$,
+with $|f^t_{ij}|\le C\|t\|$ on $B$.
+
+\subsection*{Lifting to the tangent bundle}
+For $y\in U_i$ and $c\in\mathbb R^{\dim V}$ let $\Theta_i(y,c)\in TX$ be the vector at
+$u(\phi_i^{-1}y)$ with coordinates $c$ in the trivialization of $TX$ given by $\chi_i$. It is
+smooth on $U_i\times\mathbb R^{\dim V}$, maps $U_i\times\{0\}$ into the zero section, and
+$\Theta_i(\phi_i z,f^t_{i\cdot}(\phi_i z))=\xi_t(z)$. By the tube lemma, for a compact set
+$K\subset U_i$ there is $\varepsilon>0$ with $\Theta_i(K\times B_\varepsilon)\subset O$.
+
+\subsection*{The radius}
+Cover the compact space $N$ by finitely many sets $\phi_i^{-1}(B)$ with $B$ a disc whose
+closure lies in $U_i$. For each of them choose $C$ and $\varepsilon$ as above and put
+$\delta=\varepsilon/(C+1)$. Let $R$ be the intersection of the balls of radius $\delta$. For
+$t\in R$ the map $z\mapsto\exp_{u(z)}\xi_t(z)$ is, near each point, the composite of
+$\exp$, $\Theta_i$, $y\mapsto(y,f^t_{i\cdot}(y))$ and $\phi_i$, hence $C^1$.
+\end{document}
