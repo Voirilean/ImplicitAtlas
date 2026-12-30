@@ -1,0 +1,3 @@
+签名复核：对照锁定目标 src/Targets/XT3_STEENROD_EULER_DATA.lean 第 9–20 行（SHA256 d4e3f545e4ea57f8ba9f876ba497e50026771a46e446973cd96af4b360260c69），EulerData.proved 保留全部实例和量词。Data.proved 与 Homotopy.proved 逐点用同一截面、图册和可度量性实例。Sign.proved 整体提供外层第二项，从而存在同一个 ℕ → ℕ → ℤˣ，不能分别为各系数环选取。仅新增父级 Basic.lean 和本卡笔记，未改已集成子模块。
+数学范围：核对 Pardon arXiv:1309.2370v6 第 44–45 页、SectionEuler.lean 第 275–348 及 363–373 行。数据的邻域可依赖于类，同伦结论要求整个零轨迹紧且在选定邻域内比较。命题 5.3.4 的符号按库定向约定保留。空零集不需要选择基点；n=r=0 时 p=0 被覆盖；n<r 时符号命题仍含 v=0 分支，并未用不存在的 p 推出消失。不额外要求非平凡环、横截性或零点存在。
+验证：scratch/Test.lean 复写只读验证声明的准确类型直接调用公开定理，作业 909ae302-b4a1-4a0f-b06a-95bf9cab7b6d 通过，输出公理仅 propext, Classical.choice, Quot.sound。未导入 Targets，未修改公共契约。
