@@ -1,0 +1,39 @@
+\section*{EQ\_MF\_SIMPLEX\_ORIENT：单纯形的标准定向与边界公式}
+
+出处：Pardon, arXiv:1309.2370v6，Example 8.7.5（$\Delta^n$ 作为 MF-set 及其边界公式）。
+
+\paragraph{命题。}
+设 \texttt{simplexFaceIndex} 满足有效性与严格传递性。则各 $\Delta^n$ 上有定向 $[\Delta^n]$，
+使 $[\Delta^0]$ 在每张图上符号为 $+1$，且第 $j$ 面（略去顶点 $j$）上
+\[ \partial_j[\Delta^{n+1}] = (-1)^j\,[\Delta^n],\qquad 0\le j\le n+1. \]
+
+\paragraph{范围。}
+两个假设是前提，本卡不证明它们（姊妹卡 \texttt{EQ\_MF\_SIMPLEX\_CELLS} 的内容）。
+
+\paragraph{定向。}
+$\Delta^n\subset\mathbb R^{n+1}$ 在超平面 $\sum_i x_i=1$ 上。对球图 $c$，记
+$x=c^{-1}(y)$ 为逆图，在 $x$ 为仿射的小开集上取
+\[ \varepsilon(c)=\operatorname{sign}\det\bigl(x(y),\,\partial_1x,\dots,\partial_nx\bigr). \]
+逆图到锥的单射性来自 $\sum_i x_i=1$，故 \texttt{MFWellPosed.Sign.proved} 给出 $\varepsilon(c)$
+与所取仿射片无关。换图时 $x'(Ty)=x(y)$（$T$ 为仿射换元），行列式乘上 $\det T$ 的线性部分，
+得到一致性。这就是通常的标准定向，不需要整体参考图。
+
+\paragraph{面符号。}
+\texttt{IsFaceOrientation} 对所有图对量化，因此先由 \texttt{MFWellPosed.Face.proved}
+取诱导定向 $\varepsilon'$，再对任一张面图 $c'$ 读出 $\varepsilon'(c')$。
+取 $c'^{-1}$ 的一个仿射片 $L$，其内点 $y_0$ 处 $p=L(y_0)$ 的坐标全为正。
+在 $\Delta^{n+1}$ 上用仿射参数化
+\[ \Phi(t,v)=\iota_j L\bigl(y_0+\delta(v-\tfrac12)\bigr)
+      +\delta t\,\bigl(e_j-\iota_j p\bigr),\qquad (t,v)\in[0,1]^{n+1}, \]
+其中 $\iota_j$ 在第 $j$ 个坐标插入 $0$。它给出一张球图 $c$，面位于 $t=0$（外法向系数 $-1$），
+面坐标与 $c'$ 只差正的伸缩。行列式计算：
+\[ \det = \delta^{n+1}\,(-1)^{j+1}\det(p,\partial L), \]
+（对锥首列与第二列做剪切，再按第二列 $e_j$ 做 Laplace 展开）。
+故 $\varepsilon'(c')=(-1)\cdot(-1)^{j+1}\varepsilon(c')=(-1)^j\varepsilon(c')$。
+该论证对所有 $j$ 与所有 $n\ge0$ 统一，$n=0$ 不需要单独处理。
+
+\paragraph{Lean 声明。}
+在 \texttt{Impl/Full/EQ/MFSimplexModel/Orient/Main.lean}，命名空间
+\texttt{ImplicitAtlas.Full.EQ.MFSimplex.Orient}：\texttt{simplexStandardOrient}；
+主要引理 \texttt{det\_face\_chart}、\texttt{sig\_coherent}、\texttt{face\_sign}、
+\texttt{incl\_facet}。
