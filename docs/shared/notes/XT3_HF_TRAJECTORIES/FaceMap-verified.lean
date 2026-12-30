@@ -6,10 +6,10 @@ import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Isomorphism
 # Simplex face maps on Floer trajectory moduli spaces (Pardon Def. 10.2.3(iv))
 
 Given an endpoint-preserving ordered face `e : AN.FloerSimplex.Face m n` with `IsFaceOf e τ σ`,
-constructs the pushforward `face : FloerModuli τ γm' γp' → FloerModuli σ γm γp`, proves it
-realizes `FloerTrajectory.Match`, is injective, is continuous for all universal-topology
-`GraphMetric`s sharing the pointed universal curve topology, and is a closed map when the domain
-is compact and the codomain is Hausdorff.
+unconditionally constructs the pushforward `face : FloerModuli τ γm' γp' → FloerModuli σ γm γp`,
+proves it realizes `FloerTrajectory.Match`, preserves `IsStable`, and is injective.
+Conditionally on `hCT : HF08CompactTrajectoryGeometry M` and genus-0 pointed-universal-curve
+topology uniqueness `hUniq`, proves continuity and closedness (`faceMapStatement_proved`).
 -/
 
 noncomputable section
