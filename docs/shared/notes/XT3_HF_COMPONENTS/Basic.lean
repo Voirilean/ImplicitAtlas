@@ -26,7 +26,8 @@ def componentRestrictionData (hreg : Full.HF.Regular F) :
     Full.HF.HF08ComponentRestrictionData M H F := by
   letI : CompactSpace X := M.compact
   letI : IsManifold 𝓘(ℝ, E) ∞ X := M.symp.manifold
-  letI : Fintype (ConnectedComponents X) := Fintype.ofFinite (finite_connectedComponents E)
+  haveI : Finite (ConnectedComponents X) := finite_connectedComponents E
+  letI : Fintype (ConnectedComponents X) := Fintype.ofFinite (ConnectedComponents X)
   exact
     { I := ConnectedComponents X
       indexFinite := inferInstance
