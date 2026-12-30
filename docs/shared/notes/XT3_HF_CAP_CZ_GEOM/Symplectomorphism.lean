@@ -206,6 +206,7 @@ private theorem pullback_eq_chartOmegaCLM (M : GW.ClosedSymplectic E X) {H : Ham
   rw [omega_eq_chartOmegaCLM M p₀ (F.evolution t x₀) hmem, ← hΦval]
   exact congrArg₂ (fun a b => chartOmegaCLM M p₀ (Φ (t, c₁ x₀)) a b) (hd_apply v) (hd_apply w)
 
+omit [FiniteDimensional ℝ E] in
 /-- Local smoothness of the chart representation `Φ(t, y) = c₀(F.evolution t (c₁.symm y))`
 on `Icc 0 1 ×ˢ univ` around `(t₀, c₁ x₀)`. -/
 private theorem contDiffWithinAt_chartFlow (M : GW.ClosedSymplectic E X) {H : Hamiltonian M}
@@ -252,7 +253,10 @@ private theorem contDiffWithinAt_chartFlow (M : GW.ClosedSymplectic E X) {H : Ha
   have hcomp3 : ContMDiffWithinAt 𝓘(ℝ, ℝ × E) 𝓘(ℝ, E) ∞
       (fun q : ℝ × E => c₀ (F.evolution q.1 (c₁.symm q.2)))
       (Set.Icc (0 : ℝ) 1 ×ˢ Set.univ) (t₀, c₁ x₀) :=
-    hcomp2.comp (t₀, c₁ x₀) (hid (t₀, c₁ x₀)).contMDiffWithinAt (fun _ hq => hq)
+    ContMDiffWithinAt.comp
+      (g := fun q : ℝ × E => c₀ (F.evolution q.1 (c₁.symm q.2)))
+      (f := fun q : ℝ × E => (q.1, q.2))
+      (t₀, c₁ x₀) hcomp2 (hid (t₀, c₁ x₀)).contMDiffWithinAt (fun _ hq => hq)
   exact contMDiffWithinAt_iff_contDiffWithinAt.mp hcomp3
 
 /-- The pullback two-form evaluated on `(v₀, w₀)` is continuous in `t ∈ [0, 1]`. -/
@@ -378,6 +382,7 @@ private theorem continuousOn_pullback_omega (M : GW.ClosedSymplectic E X) {H : H
       hD2_eq.self_of_nhdsWithin ht₀
     rw [pullback_eq_chartOmegaCLM M F p₀ x₀ t₀ ht₀ hmem0 v₀ w₀, hdeq0]
 
+omit [FiniteDimensional ℝ E] in
 /-- Local chart derivative of `F.evolution t` at `x₀` applied to `v₀` is continuous in `t ∈ [0, 1]`. -/
 theorem continuousWithinAt_flow_chartDeriv (M : GW.ClosedSymplectic E X) {H : Hamiltonian M}
     (F : Flow H) (x₀ : X) (v₀ : E) (t₀ : ℝ) (ht₀ : t₀ ∈ Set.Icc (0 : ℝ) 1) :
@@ -557,7 +562,12 @@ private theorem hasDerivAt_comp_bilin {a : E → E →L[ℝ] E →L[ℝ] ℝ} {�
     (hγ0 : γ t₀ = z₀) (ha : HasFDerivAt a (fderiv ℝ a z₀) z₀) (hγ : HasDerivAt γ X₀ t₀) :
     HasDerivAt (fun t => a (γ t)) (fderiv ℝ a z₀ X₀) t₀ := by
   have ha' : HasFDerivAt a (fderiv ℝ a z₀) (γ t₀) := hγ0.symm ▸ ha
-  exact ha'.comp_hasDerivAt t₀ hγ
+  have h1 : HasFDerivAt (fun t => a (γ t))
+      ((fderiv ℝ a z₀).comp (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) X₀)) t₀ :=
+    HasFDerivAt.comp (f := γ) (g := a) t₀ ha' hγ.hasFDerivAt
+  have h2 := h1.hasDerivAt
+  simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply,
+    ContinuousLinearMap.one_apply, one_smul] using h2
 
 /-- At an interior time `t₀ ∈ (0, 1)`, the pullback of `M.symp.omega` along `F.evolution t` has
 zero time derivative (Cartan magic formula in local coordinates). -/
