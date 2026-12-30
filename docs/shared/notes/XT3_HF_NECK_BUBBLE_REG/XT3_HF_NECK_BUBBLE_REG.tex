@@ -1,0 +1,156 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Formalization Notes for \texttt{XT3\_HF\_NECK\_BUBBLE\_REG}:\\
+Interior $W^{1,\infty} \to C^{k+1}$ Regularity on Pseudo-Holomorphic Bubble Necks\\
+(Pardon Lemma B.11.4)}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement and Literature Reference}
+
+This note documents the Lean 4 formalization of the card \texttt{XT3\_HF\_NECK\_BUBBLE\_REG},
+whose locked verification target is
+\begin{quote}
+\texttt{ImplicitAtlas.Full.HF.NeckDecaySplit.BubbleNeckHigherReg},
+\end{quote}
+proved by
+\begin{quote}
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleReg.Basic.proved}.
+\end{quote}
+
+The statement corresponds to Lemma~B.11.4 (pp.~161--162) of John Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}
+(arXiv:1309.2370v6; see also McDuff--Salamon \cite[§B.4]{MS04}).
+Precisely, for every $n \in \mathbb{N}$ there exists a smallness threshold $\varepsilon > 0$
+\emph{independent of $k$ and $B$} (we take $\varepsilon = \tfrac{1}{2}$) such that for every
+$k \in \mathbb{N}$ and $B > 0$ there exists $C > 0$ with the following property:
+for any almost complex structure $J$ on the open Euclidean unit ball
+$B_{2n}(1) = \texttt{bubbleUnitBall}\ n \subset \mathbb{R}^n \times \mathbb{R}^n$
+satisfying \texttt{BubbleStructureNear n J $\varepsilon$} and
+\[
+  \forall j \le k + 1,\ \forall x \in B_{2n}(1),\quad \|D^j J(x)\| \le B,
+\]
+and any smooth map $u : \mathbb{R}^2 \to \mathbb{R}^n \times \mathbb{R}^n$ on $[-\tfrac{1}{2}, \tfrac{1}{2}]^2$
+valued in $B_{2n}(1)$ satisfying the $J$-holomorphic curve equation
+\[
+  \partial_t u(s, t) = J(u(s, t))\,\partial_s u(s, t)
+\]
+and the uniform gradient bound $\|Du(s, t)\| \le M$ on $[-\tfrac{1}{2}, \tfrac{1}{2}]^2$
+for some $0 \le M \le \varepsilon$, one has the linear-in-$M$ higher derivative estimate
+\[
+  \|D^{k+1} u(0, 0)\| \le C \cdot M.
+\]
+
+\section{Proof Architecture and Module Decomposition}
+
+Rather than passing through $W^{k,p}$ Calder\'on--Zygmund estimates as sketched briefly in Pardon
+(which loses one derivative or requires $L^p$ singular integral machinery), we perform a direct
+quantitative $C^{m, 1/2}$ Schauder interior bootstrap built on the Cauchy and Beurling transform
+operators $\texttt{cauchyOps}\ n$ already constructed in
+\texttt{ImplicitAtlas.Impl.Full.GW.GromovLocal.Regularity.Smooth}.
+This route has three decisive advantages:
+\begin{enumerate}
+  \item At step $m \to m + 1$, estimating the $C^{m, 1/2}$ norm of $z \mapsto J(y_0 + h_r(z)) - J(y_0)$
+  requires $D^1 J, \dots, D^m J$ and the Lipschitz constant of $D^m J$, hence uses \emph{exactly}
+  $\sup_{j \le m + 1} \|D^j J\| \le B$ without needing $D^{k+2} J$.
+  \item The smallness threshold $\varepsilon = \tfrac{1}{2}$ is completely independent of $k$ and $B$:
+  the contraction smallness required by the $C^{m, 1/2}$ Beurling fixed-point theorem is obtained
+  by conjugating $J(u(0,0))$ to $i$ and zooming in by a scale $r = r(n, B, m) > 0$.
+  \item Convexity of $B_{2n}(1)$ guarantees that the cut-off increment $y_0 + \chi_b(z)(u(rz) - y_0)$
+  always remains inside $B_{2n}(1)$ regardless of how close $y_0 = u(0,0)$ lies to $\partial B_{2n}(1)$.
+\end{enumerate}
+
+The implementation under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/NeckBubbleReg/}
+is organized into five modules:
+
+\subsection{\texttt{LinearFrame.lean}}
+\begin{itemize}
+  \item \texttt{complexToProd}: the canonical real-linear equivalence $\mathbb{C} \simeq_{\mathbb{R}} \mathbb{R} \times \mathbb{R}$
+  with operator norms $\|\texttt{complexToProd}\| \le 1$ and $\|\texttt{complexToProd.symm}\| \le 2$.
+  \item \texttt{bubbleUnitBall\_isOpen}, \texttt{bubbleUnitBall\_convex}: openness and convexity of
+  $B_{2n}(1) = \{x \mid \|x_1\|^2 + \|x_2\|^2 < 1\}$.
+  \item \texttt{neckToCn}: the canonical real-linear equivalence $\mathbb{R}^n \times \mathbb{R}^n \simeq_{\mathbb{R}} \mathbb{C}^n$
+  intertwining $J_{\mathrm{std}}$ with multiplication by $i$, with $\|\texttt{neckToCn}\| \le 2$ and
+  $\|\texttt{neckToCn.symm}\| \le 1$.
+  \item \texttt{exists\_conjugateFrame}: for any linear map $A_0$ on $\mathbb{R}^n \times \mathbb{R}^n$ with
+  $A_0^2 = -\mathrm{id}$ and $\|A_0 - J_{\mathrm{std}}\| \le \tfrac{1}{2}$, setting
+  $T = \tfrac{1}{2}(\mathrm{id} - J_{\mathrm{std}} \circ A_0)$ gives $J_{\mathrm{std}} \circ T = T \circ A_0$
+  and $\|\mathrm{id} - T\| \le \tfrac{1}{4}$. Hence $T$ is invertible via \texttt{Units.oneSub} with
+  $\|T\| \le \tfrac{5}{4}$ and $\|T^{-1}\| \le \tfrac{4}{3}$, yielding a uniform frame
+  $\Phi = \texttt{neckToCn}\ n \circ T : \mathbb{R}^n \times \mathbb{R}^n \simeq_{\mathbb{R}} \mathbb{C}^n$
+  satisfying $\Phi(A_0 v) = i\,\Phi(v)$, $\|\Phi\| \le 3$, and $\|\Phi^{-1}\| \le 2$.
+\end{itemize}
+
+\subsection{\texttt{HolderComp.lean}}
+\begin{itemize}
+  \item \texttt{HC\_comp\_on\_convex}: by induction on $m$, if $U$ is open and convex,
+  $f \in C^\infty(U)$, $\|D^j f(x)\| \le B$ for all $j \le m + 1$ and $x \in U$, $y_0 \in U$,
+  $y_0 + h(z) \in U$ for all $z \in \mathbb{C}$, and $h \in \texttt{HC}\ \alpha\ m\ \delta$ with $\delta \le 1$, then
+  $z \mapsto f(y_0 + h(z)) - f(y_0)$ lies in $\texttt{HC}\ \alpha\ m\ (\texttt{compConst}\ m\ B \cdot \delta)$.
+  \item \texttt{norm\_iteratedFDeriv\_le\_of\_HC}: by induction on $m$ via
+  \texttt{iteratedFDeriv\_succ\_eq\_comp\_left} and \texttt{fderiv\_eq\_assemble},
+  $\texttt{HC}\ \alpha\ m\ f\ C$ ($\alpha > 0$) implies $\|D^m f(z)\| \le 2^m C$ for all $z \in \mathbb{C}$.
+  \item \texttt{holBd\_cutoff\_of\_lipschitz}: base-case $C^{0, 1/2}$ estimate for $\eta(z) v(z)$ when
+  $v(0) = 0$ and $v$ is $L$-Lipschitz on the support of $\eta$.
+\end{itemize}
+
+\subsection{\texttt{LinearStep.lean}}
+\begin{itemize}
+  \item \texttt{exists\_fixed\_linear}: sharpens \texttt{exists\_fixed} from
+  \texttt{Smooth/Fixed.lean} to record the explicit linear bound $\texttt{HC}\ (\tfrac{1}{2})\ m\ g\ (2 C_k)$
+  on the Banach fixed point $g = k + b(g + S g)$.
+  \item \texttt{exists\_step\_linear}: combines \texttt{exists\_fixed\_linear}, the uniqueness theorem
+  \texttt{eq\_T} ($u = T g$), and \texttt{exists\_S\_HC} to obtain $\varepsilon_m > 0$ and $L_m \ge 0$
+  such that any compactly supported $C^1$ solution of $\bar\partial u = k + b(\bar\partial u + \partial u)$
+  with $b \in \texttt{HC}\ (\tfrac{1}{2})\ m\ \varepsilon_m$, $k \in \texttt{HC}\ (\tfrac{1}{2})\ m\ C_k$,
+  and $u \in \texttt{HolBd}\ (\tfrac{1}{2})\ C_u$ satisfies
+  $u \in \texttt{HC}\ (\tfrac{1}{2})\ (m + 1)\ (\max(C_u, L_m C_k))$.
+  \item \texttt{cutoff\_equation\_local}: localized version of \texttt{cutoff\_equation} requiring
+  differentiability of $V_r$ only on $\overline{B}(0, 2)$.
+\end{itemize}
+
+\subsection{\texttt{Bootstrap.lean}}
+\begin{itemize}
+  \item \texttt{conjCoeffMap}: maps $A \in \operatorname{End}(\mathbb{R}^{2n})$ to
+  $\tfrac{1}{2} i \circ \Phi \circ A \circ \Phi^{-1}$, with operator norm $\le 3$ and
+  $\texttt{conjCoeffMap}\ \Phi\ (A - A_0)(x) = \tfrac{1}{2}(x + i\,\Phi(A(\Phi^{-1} x)))$
+  whenever $\Phi \circ A_0 = i \circ \Phi$.
+  \item \texttt{bubble\_bootstrap}: proves by induction on $m$ that for fixed $n, B > 0$ there exist
+  $R_m \in (0, \tfrac{1}{3}]$ and $A_m \ge 0$ such that the framed map
+  $v(z) = \Phi(u(\operatorname{Re} z, \operatorname{Im} z) - u(0,0))$ agrees on $B(0, R_m)$ with a
+  global map $W_m$ satisfying $\texttt{HC}\ (\tfrac{1}{2})\ m\ W_m\ (A_m M)$.
+  At step $m \to m + 1$, one picks an explicit scale $r = t^2 \in (0, R_m/3)$ independent of $u, J, M$
+  so that the cut-off rescaled increment $h_r(z) = \chi_b(z)\Phi^{-1}(W_m(rz) - W_m(0))$ stays in
+  $B_{2n}(1) - y_0$ by convexity and has small $C^{m,1/2}$ norm $O(r^{1/2})$, forcing the
+  perturbation $b_r(z) = \chi_b(z)\,\texttt{conjCoeffMap}\ \Phi\ (J(y_0 + h_r(z)) - J(y_0))$ to lie in
+  $\texttt{HC}\ (\tfrac{1}{2})\ m\ \varepsilon_m$. Applying \texttt{exists\_step\_linear} to
+  $U_r(z) = \chi(z) W_m(rz)$ yields $\texttt{HC}\ (\tfrac{1}{2})\ (m+1)\ U_r\ (A' M)$, and undoing
+  the rescaling $W_{m+1}(w) = U_r(r^{-1} w)$ completes the induction.
+\end{itemize}
+
+\subsection{\texttt{Basic.lean}}
+\begin{itemize}
+  \item \texttt{norm\_iteratedFDeriv\_pullback}: transfers $\|D^{k+1} v(0)\|$ back to
+  $\|D^{k+1} u(0, 0)\|$ via $u(p) = u(0, 0) + \Phi^{-1}(v(\texttt{complexToProd.symm}\ p))$,
+  using $\|\Phi^{-1}\| \le 2$ and $\|\texttt{complexToProd.symm}\| \le 2$.
+  \item \texttt{Basic.proved}: applies \texttt{bubble\_bootstrap} at order $k + 1$ with $\varepsilon = \tfrac{1}{2}$,
+  \texttt{norm\_iteratedFDeriv\_le\_of\_HC}, and \texttt{norm\_iteratedFDeriv\_pullback} to obtain
+  $\|D^{k+1} u(0, 0)\| \le C \cdot M$ with $C = 2 \cdot 2^{k+1} \cdot (2^{k+1} A_{k+1}) + 1 > 0$.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Pardon16}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, Geometry \& Topology \textbf{20} (2016), 779--1034, arXiv:1309.2370v6.
+\bibitem{MS04}
+D.~McDuff and D.~Salamon, \emph{$J$-Holomorphic Curves and Symplectic Topology},
+AMS Colloquium Publications \textbf{52}, 2004.
+\end{thebibliography}
+
+\end{document}
