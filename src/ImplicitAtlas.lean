@@ -1896,6 +1896,11 @@ import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Actio
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Euclidean
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Poincare
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleReg.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleReg.Bootstrap
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleReg.HolderComp
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleReg.LinearFrame
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleReg.LinearStep
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylL2.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylL2.Comparison
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylL2.EnergyConvexity
