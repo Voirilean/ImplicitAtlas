@@ -1,0 +1,47 @@
+\section{Card \texttt{XT3\_HF\_CAP\_AREA\_ACTION}: Symplectic Area Period, Symplectic Action, and Recapping Formula}
+
+\subsection{Literature Alignment}
+This card proves \texttt{ImplicitAtlas.Full.HF.CappedGeometrySplit.AreaActionStep}, corresponding to
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~10.2.3(iii) (p.~103).
+
+On any closed symplectic manifold $M = (X, \omega)$ modeled on a finite-dimensional real normed space $E$, for any normalized relative fundamental disk chain $D \in C_2(D^2; \mathbb{Z})$ with $\partial D = [\mathrm{rim}]$ and any basepoint $x \in X$, under the spherical Hurewicz image hypothesis \texttt{SphereTriangleAll}:
+\begin{enumerate}
+  \item There exists a unique additive homomorphism $r : \mathrm{sphereGroup}(D, x) \to \mathbb{R}$ satisfying \texttt{AreaPeriod D M r}, i.e.,
+  \[
+    r(a) = \operatorname{diskArea}(M, g) - \operatorname{diskArea}(M, f)
+  \]
+  whenever $f, g : \mathbb{C} \to X$ are smooth disk representatives of caps $u, v \in \mathrm{Cap}(l.\mathrm{loop})$ for a smooth null-homologous loop $l \in \mathrm{NullLoop}(M, x)$ with $\mathrm{gluedClass}(D, v, u) = a$.
+  \item For every Hamiltonian $H$, flow $F$, regularity hypothesis $\mathrm{Regular}(F)$, and capped periodic orbit $p \in P_H(D, H, x)$, there exists a unique real number $a$ satisfying \texttt{actionValue D p a}, i.e.,
+  \[
+    a = \operatorname{diskArea}(M, f) + \int_0^1 H(p.\mathrm{base}.\mathrm{loop}(\mathrm{turn}(t)), t)\,dt
+  \]
+  for a smooth disk representative $(u, f)$ of $p.\mathrm{cap}$.
+  \item Whenever $q$ is obtained from $p$ by recapping with $a \in \mathrm{sphereGroup}(D, x)$ (\texttt{Recaps D a p.val q.val}), the action values $s, t$ of $p, q$ satisfy the recapping identity
+  \[
+    t - s = r(a).
+  \]
+\end{enumerate}
+
+\subsection{Module Decomposition and Proof Outline}
+All Lean modules reside under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/CappedGeometry/AreaAction/}:
+\begin{enumerate}
+  \item \texttt{Homotopy.lean}:
+    Proves algebraic gluing identities (\texttt{gluedClass\_self}, \texttt{gluedClass\_add}, \texttt{gluedClass\_congr}) and relative homotopy invariance (\texttt{gluedClass\_eq\_zero\_of\_homotopicRel}, \texttt{capClass\_eq\_of\_homotopicRel}): if $u, v \in \mathrm{Cap}(\gamma)$ are homotopic rel $\partial D^2$, then $\mathrm{gluedClass}(D, v, u) = 0$. This is established via an explicit degree-$2$ singular prism operator \texttt{prism2} satisfying $\partial(P_2 c) = f_{1*} c - f_{0*} c - P_1(\partial c)$ together with an explicit 2-simplex boundary filler \texttt{prism1\_rim\_boundary} for the constant-in-time boundary homotopy on \texttt{rim}.
+  \item \texttt{DiskIntegral.lean}:
+    Proves the polar-coordinate boundary integral identity \texttt{beta\_circle\_integral}: for any $C^1$ function $h : \mathbb{C} \to \mathbb{R}$, the boundary integral of the radial Poincar\'e primitive $\beta = \mathrm{Source.beta}(h)$ along $t \mapsto e^{2\pi i t}$ equals $\int_{\|z\|\le 1} h(z)\,dz$. For any \texttt{SmoothDisk M u f}, compactness of $D^2$ gives $R > 1$ such that $f$ is $C^2$ on $B(0, R)$; multiplying the pullback density $\omega_{f(z)}(df_z(1), df_z(i))$ by a smooth bump cutoff produces a global $C^1$ primitive 1-form $\beta$ on $\mathbb{C}$ satisfying $d\beta = f^*\omega$ on $B(0, R')$ ($1 < R' < R$) and $\int_0^1 \beta(e^{2\pi i t})(2\pi i e^{2\pi i t})\,dt = \operatorname{diskArea}(M, f)$ (\texttt{exists\_disk\_primitive}).
+  \item \texttt{AreaPeriod.lean}:
+    Constructs the homological symplectic area homomorphism \texttt{omegaHomWith M gX} $: H_2(X; \mathbb{Z}) \to \mathbb{R}$ from \texttt{GromovEnergyBound.Target.exists\_class\_value}. On sufficiently fine barycentric subdivisions of $D.\mathrm{chain}$, comparing the target cochain \texttt{valX M gX} against the global primitives $\beta_f, \beta_g$ yields an exact coboundary identity on small triangles (\texttt{triangle\_coboundary}). Passing to the subdivided boundary $dL_1 c_m = (\gamma_{\mathrm{rim}})_* \mathrm{Sp}_1^m(\mathrm{id})$, comparing Euclidean chords against circular arcs on $\partial D^2$ (\texttt{boundary\_arc\_identity}) cancels the target boundary terms because $f|_{\partial D^2} = g|_{\partial D^2} = l.\mathrm{loop}$, leaving the telescoping evaluation on $dL_0(\mathrm{Sp}_1^m(\mathrm{id})) = dL_0(\mathrm{id})$ equal to $\operatorname{diskArea}(M, g) - \operatorname{diskArea}(M, f)$ (\texttt{omegaHomWith\_gluedClass}).
+  \item \texttt{SmoothApprox.lean}:
+    Proves \texttt{exists\_smoothDisk\_homotopic} and \texttt{exists\_smoothDisk\_sameCap}: for any $l \in \mathrm{NullLoop}(M, x)$ and $u_0 \in \mathrm{Cap}(l.\mathrm{loop})$, a radial collar homotopy rel $\partial D^2$ first replaces $u_0$ by a map already $C^\infty$ on $\{\|z\| > 1/2\}$. A finite chart cover of $\overline{B}(0, 3/4)$ inside $B(0, 7/8)$ is then smoothed ball by ball via Euclidean convolution against a \texttt{ContDiffBump} kernel (\texttt{mollifyE}) blended with a smooth bump cutoff (\texttt{smooth\_on\_ball}, \texttt{smooth\_over\_list}), staying $C^0$-close to keep all remaining balls inside their charts and giving a straight-line chart homotopy rel $\partial D^2$.
+  \item \texttt{Basic.lean}:
+    Assembles \texttt{proved : ImplicitAtlas.Full.HF.CappedGeometrySplit.AreaActionStep}. Existence of \texttt{AreaPeriod} restricts \texttt{omegaHomWith M gX} to \texttt{sphereGroup D x}; uniqueness represents every spherical class $a \in \mathrm{sphereGroup}(D, x)$ via \texttt{SphereTriangleAll} as $\mathrm{gluedClass}(D, v_0, \mathrm{constantCap}\,x)$ and smooths $v_0$ via \texttt{exists\_smoothDisk\_sameCap} on the constant loop at $x$. Existence and uniqueness of \texttt{actionValue} and the recapping identity $t - s = r(a)$ follow immediately from \texttt{exists\_smoothDisk\_sameCap}, \texttt{gluedClass\_congr}, and \texttt{omegaHomWith\_gluedClass}.
+\end{enumerate}
+
+\subsection{Boundary Cases Checked}
+\begin{itemize}
+  \item $X = \emptyset$: universally quantified over $x : X$, hence vacuously true.
+  \item $\dim_{\mathbb{R}} E = 0$: $\omega = 0$, $\operatorname{diskArea} = 0$, $r = 0$, and every constant cap is smooth; all proofs apply without dimension assumptions.
+  \item Disconnected $X$: \texttt{omegaHomWith} is defined globally on $H_2(X; \mathbb{Z})$ without assuming connectedness.
+  \item Sign convention: $\partial D = +\mathrm{rim}$ traverses $S^1$ counterclockwise, matching both \texttt{GromovEnergyBound.Forms.loop} and $\operatorname{diskArea}(M, f) = \int_{D^2} f^*\omega(\partial_x, \partial_y)$, so $\mathrm{gluedClass}(D, v, u) = [v_* D - u_* D]$ pairs to $\operatorname{diskArea}(M, g) - \operatorname{diskArea}(M, f)$.
+\end{itemize}
