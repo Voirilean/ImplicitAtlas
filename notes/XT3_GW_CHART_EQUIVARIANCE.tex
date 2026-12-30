@@ -1,0 +1,19 @@
+\section*{XT3\_GW\_CHART\_EQUIVARIANCE: Chart Equivariance, Coordinate Continuity, and Regular Locus Invariance}
+
+We prove the three chart-level axioms of Pardon (arXiv:1309.2370v6, Def.\ 9.2.4) for the Gromov--Witten thickening charts `ChartSpace data β hs I` with topology `chartTop data β hs τ I`:
+
+\begin{enumerate}
+\item \textbf{Coordinate continuity} (\texttt{coord\_continuous} in \texttt{Topology.lean}):
+  For $a \in I$, $I$ is nonempty, so $\tau_I$ is the thickened topology induced by $(\mathrm{imageOf}, \mathrm{sAll})$.
+  Since $\mathrm{chartCoord}_a$ factors through the induced map $\mathrm{chartPt}$, the parameter projection $\mathrm{sAll}$, evaluation at $a$, and the $\mathbb{R}$-linear coordinate isomorphism $\mathrm{coords}$ on the module topology of $E_a$, it is continuous.
+
+\item \textbf{Continuity of the $\Gamma_I$-action} (\texttt{act\_continuous} in \texttt{Topology.lean}):
+  When $I = \emptyset$, $\Gamma_\emptyset$ is trivial so the action is the identity.
+  When $I \neq \emptyset$, $\mathrm{sAll}(\gamma \cdot x)_i = \gamma_i \cdot \mathrm{sAll}(x)_i$ is continuous on the product of module topologies, and $\mathrm{imageOf}(\gamma \cdot x) = h(\mathrm{imageOf}(x))$ where $h((c_i), p) = ((\gamma_i \cdot c_i), p)$ is continuous.
+  Because $\mathrm{imageOf}(x_0)$ is compact (\texttt{ChartSeparated.Basic.isCompact\_imageOf}), a finite ball cover of $K_0 = \mathrm{imageOf}(x_0)$ yields local uniform continuity of $h$ around $K_0$, proving continuity of $A \mapsto h(A)$ at $K_0$ in the Hausdorff extended metric.
+
+\item \textbf{Invariance of the regular locus} (\texttt{reg\_act} in \texttt{Regular.lean}):
+  Given a regular chart $(M, b)$ for $a$, we transport it to $a.\mathrm{act}(\gamma)$ by keeping the cover, domain Banach spaces, coordinates, and map $F$ unchanged, composing $M.\mathrm{coeff}$ with the linear automorphism $\mathrm{actCoeff}(\gamma)$, and setting $\varphi'(t, i, z) = \gamma_i \cdot b.\varphi(t, i, z)$.
+  We show that \texttt{movingIdentification} is preserved under $\gamma$-action (using \texttt{actsByIso}) and suffices for the equivariance identity $(\gamma \cdot \varphi)^* \lambda(\gamma \cdot e) = \varphi^* \lambda(e)$ (\texttt{pulledForm\_smul\_of\_moving}), so the residual and $F$ coincide.
+  Since the center and automorphism group \texttt{thickAut} are unchanged, regularity transfers directly.
+\end{enumerate}
