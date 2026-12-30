@@ -30,6 +30,7 @@ theorem equivIco_zero :
   have h := (AddCircle.equivIco (1 : ℝ) 0).apply_symm_apply ⟨0, h0mem⟩
   exact congrArg Subtype.val h
 
+omit [FiniteDimensional ℝ E] in
 theorem flowLoop_turn_zero {M : GW.ClosedSymplectic E X} {H : Hamiltonian M}
     (F : Flow H) (y : X) :
     flowLoop F y (turn 0) = y := by
@@ -62,6 +63,7 @@ theorem periodic_eq_flowLoop (M : GW.ClosedSymplectic E X) (H : Hamiltonian M)
   rw [hz] at heq
   exact heq
 
+omit [TopologicalSpace X] in
 theorem periodic_add_int_of_step {Φ : ℝ → X → X} {y : X}
     (hstep : ∀ s : ℝ, Φ (s + 1) y = Φ s y) (n : ℤ) :
     ∀ s : ℝ, Φ (s + (n : ℝ)) y = Φ s y := by
@@ -69,6 +71,7 @@ theorem periodic_add_int_of_step {Φ : ℝ → X → X} {y : X}
   · intro s
     simp
   · intro i ih s
+    simp only [Int.cast_natCast] at ih
     push_cast
     rw [show s + ((i : ℝ) + 1) = (s + (i : ℝ)) + 1 by ring, hstep, ih s]
   · intro i ih s
