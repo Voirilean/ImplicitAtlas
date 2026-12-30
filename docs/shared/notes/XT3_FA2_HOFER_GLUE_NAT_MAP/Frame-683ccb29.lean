@@ -96,7 +96,7 @@ variable {V Y K : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
 pregluing with the oblique projection of the reference pregluing. -/
 theorem endpoint_frame
     {A : V →L[ℝ] Y} {Q : Y →L[ℝ] V} (ha : CanCorrect A Q)
-    (g u : K →ₗ[ℝ] V) (κ : K ≃ₗ[ℝ] operatorKernel A)
+    (g : K →ₗ[ℝ] V) (u : K → V) (κ : K ≃ₗ[ℝ] operatorKernel A)
     (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hsym : ∀ v w, B v w = B w v) (hnn : ∀ v, 0 ≤ B v v)
     (hortho : ∀ x (w : operatorKernel A), B (u x - (κ x).1) w.1 = 0)
     {c : ℝ} (hc : 0 < c)
