@@ -1,3 +1,4 @@
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.ChoiceIndep.Tube.Ctrl.Anal.GluedSplit
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.ChoiceIndep.Tube.Ctrl.Anal.RightInvPatchHelpers
 
 noncomputable section
@@ -40,19 +41,19 @@ theorem patch1_build_op
     (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
     (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
       (fun τ => (G.hV_iso _ (hUq_def τ)).choose))
     (D : GluedSplitData m₁ m₂ hm A₁ A₂ S_q G P Q₁ Q₂ L hL_nd hL_R hL_tail hUq_def hUq_t1 hUq_t2 qf) :
     let hR_half_1 : max Q₁.N 1 ≤ L / 2 - 4 :=
       max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
     let hR_half_2 : max Q₂.N 1 ≤ L / 2 - 4 :=
       max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4) hR_half_1).includeData, (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4) hR_half_2).includeData, (G.hV_iso _ hUq_t2).choose⟩
@@ -81,16 +82,16 @@ theorem patch1_build_op
   have hδ : 0 < δ := m₁.stage.small.2.1
   let M_chi : ℝ := (2 ^ k : ℝ) * B.M_step ^ 2
   have hMchi_nn : 0 ≤ M_chi := by dsimp [M_chi]; positivity
-  have hMstep_nn : 0 ≤ B.M_step := by linarith [B.hM_step]
+  have hMstep_nn : 0 ≤ B.M_step := by linarith only [B.hM_step]
   let C_u1 : ℝ := axisMultConst k B.M_step
   let C_u2 : ℝ := G.C_eq * G.C_iso * G.C_eq * Real.exp (4 * δ) * G.C_iso * G.C_eq * axisMultConst k M_chi
   let C_Q1 : ℝ := max C_u1 C_u2 + 1
   have hR_half_1 : max Q₁.N 1 ≤ L / 2 - 4 :=
     max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
   have hR_half_2 : max Q₂.N 1 ≤ L / 2 - 4 :=
     max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
   have hM_half : G.M_all + 8 ≤ L / 2 - 4 := (le_max_right _ _).trans hL_tail
   have hL_ge : G.a₀ + 8 ≤ L := by linarith [G.ha₀_eq, G.hM_all_ge]
   let d₁ := qf.F₀.d₁
@@ -331,7 +332,7 @@ theorem patch1_build_op
       (mul_χ₁.le_opNorm w₁).trans (mul_le_mul_of_nonneg_right hmul_χ₁_n (norm_nonneg w₁))
     have hexp : Real.exp (2 * δ * (L + 2 - L)) = Real.exp (4 * δ) := by congr 1; ring
     rw [hexp] at hn_sh
-    have hCeq_nn : 0 ≤ G.C_eq := by linarith [G.hC_eq_pos]
+    have hCeq_nn : 0 ≤ G.C_eq := by linarith only [G.hC_eq_pos]
     have hCiso_nn : 0 ≤ G.C_iso := G.hC_iso_pos.le
     calc ‖u₂_op w₁‖
         ≤ G.C_eq * (G.C_iso * (G.C_eq * Real.exp (4 * δ) * (G.C_iso * (G.C_eq * (axisMultConst k M_chi * ‖w₁‖))))) :=
