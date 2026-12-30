@@ -952,6 +952,8 @@ import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Comparison
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Geometry
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Iso.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Iso.Pullback
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.RadialChart
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.SourceProduct

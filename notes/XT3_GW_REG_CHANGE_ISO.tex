@@ -1,0 +1,11 @@
+\section{XT3\_GW\_REG\_CHANGE\_ISO: Pullback of Vertical Models and Charts Along Isomorphisms}
+
+Given two stable thickened maps $a, b$ with $a.\mathrm{classOf} = b.\mathrm{classOf}$, \texttt{Quotient.exact} yields an isomorphism $e : \mathrm{ThickenedMap.Iso}\ a.1\ b.1$, comprising a biholomorphism $l = e.\mathrm{hom.lift}$ of normalizations descending to a homeomorphism $e.\mathrm{hom.hom}$ of curves intertwining $u$, every $\varphi_i$, and preserving every parameter $e_i$.
+
+For any $(k', p')$-model $N$ and chart $h$ at $b$:
+\begin{itemize}
+  \item \texttt{pullCover} precomposes each chart coordinate $H.\mathrm{coord}\ i$ with $l$, preserving cores, targets, and centers.
+  \item \texttt{pullDir} and \texttt{pullSec} define linear equivalences on directions and normalized sections; holomorphicity of $l$ implies $dl$ commutes with $j$ and preserves anti-linear forms (\texttt{form\_pullSec\_iff}), while the chain rule gives equality of local target components on each core (\texttt{pullCover\_target\_eqOn}), preserving both Sobolev membership and chart norms.
+  \item \texttt{pullModel} keeps the exact same Banach spaces $U, E, Y$ and coefficient equivalence $N.\mathrm{coeff}$, while \texttt{pullCoordinates} and \texttt{pullChart} keep the exact same chart map $F = h.F$, transporting $\varphi$ by precomposition with $e.\mathrm{hom.hom}$ and verifying \texttt{movingIdentification} and the residual equation termwise.
+\end{itemize}
+Since $a.\mathrm{param} = b.\mathrm{param}$, the pulled-back chart has the identical center and map $F$, so surjectivity of $dF$ at the center is immediately equivalent.
