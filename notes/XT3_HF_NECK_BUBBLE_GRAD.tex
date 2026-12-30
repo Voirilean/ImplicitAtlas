@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\title{Formalization Note: \texttt{XT3\_HF\_NECK\_BUBBLE\_GRAD} \\
+Pardon Lemma~B.11.3: Small-Energy $W^{1,2} \to W^{1,\infty}$ Gradient Estimate on Bubble Necks}
+\author{ImplicitAtlas Formalization Project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Contract and Literature Alignment}
+
+This note documents the Lean~4 formalization of card \texttt{XT3\_HF\_NECK\_BUBBLE\_GRAD}, proving
+\begin{quote}
+\texttt{ImplicitAtlas.Full.HF.NeckDecaySplit.BubbleNeckGradBound}
+\end{quote}
+as \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleGrad.Basic.proved},
+verified against the locked target \texttt{src/Targets/XT3\_HF\_NECK\_BUBBLE\_GRAD.lean}.
+
+The statement corresponds directly to Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, Lemma~B.11.3 (pp.~160--161): for every $n \in \mathbb{N}$ there exist $\varepsilon > 0$ and $C > 0$ such that whenever an almost complex structure $J$ on the Euclidean unit ball $B_{2n}(1) \subset \mathbb{R}^n \times \mathbb{R}^n$ satisfies \texttt{AN.BubbleStructureNear n J $\varepsilon$} (smoothness on $B_{2n}(1)$, $J^2 = -I$, $\|J - J_{\mathrm{std}}\|_{C^0} \le \varepsilon$, $\|DJ\| \le \varepsilon$, $\|D^2 J\| \le \varepsilon$) and $u : \mathbb{R}^2 \to \mathbb{R}^n \times \mathbb{R}^n$ is smooth on $[-1, 1]^2$, takes values in $B_{2n}(1)$, satisfies $u_t = J(u) u_s$ on $[-1, 1]^2$, and has small Dirichlet energy
+\[
+  E(u) := \int_{-1}^{1} \int_{-1}^{1} \bigl(\|u_s(s, t)\|^2 + \|u_t(s, t)\|^2\bigr)\, dt\, ds < \varepsilon,
+\]
+then for every $(s, t) \in [-1/2, 1/2]^2$,
+\[
+  \|Du(s, t)\| \le C \sqrt{E(u)}.
+\]
+The proof handles all $n \in \mathbb{N}$ uniformly (including $n = 0$, where the target is $0$-dimensional).
+
+\section{Modular Architecture and Proof Outline}
+
+The proof is organized into four modules under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/NeckBubbleGrad/}:
+
+\subsection{1. Coordinate and Target Transport (\texttt{Coords.lean})}
+
+\begin{itemize}
+  \item \texttt{eDom : PlaneCoord $\simeq_L[\mathbb{R}]$ $\mathbb{R} \times \mathbb{R}$} identifies the Euclidean plane $\mathbb{R}^2$ (\texttt{PlaneCoord}) with $\mathbb{R} \times \mathbb{R}$ carrying the product sup-norm, with $\|e_{\mathrm{Dom}}\| \le 1$, $\|e_{\mathrm{Dom}}^{-1}\| \le \sqrt{2}$, and Lebesgue measure preservation (\texttt{measurePreserving\_eDom\_symm}). For $(s_0, t_0) \in [-1/2, 1/2]^2$, the Euclidean ball $B(e_{\mathrm{Dom}}^{-1}(s_0, t_0), 1/2)$ maps into $[-1, 1]^2$ (\texttt{eDom\_mapsTo\_unitSquare}).
+  \item \texttt{eTgt n : AN.NeckTarget n $\simeq_L[\mathbb{R}]$ BallModel n} identifies $\mathbb{R}^n \times \mathbb{R}^n$ (sup-norm) with the Euclidean inner product space $\mathbb{R}^{2n}$ (\texttt{BallModel n}) via \texttt{finSplit n}, satisfying $\|e_{\mathrm{Tgt}}(x)\|^2 = \|x_1\|^2 + \|x_2\|^2$ (\texttt{eTgt\_norm\_sq}). Hence \texttt{AN.bubbleUnitBall n} corresponds \emph{exactly} to \texttt{Metric.ball 0 1} (\texttt{eTgt\_mem\_ball\_iff}), with $\|e_{\mathrm{Tgt}}\| \le \sqrt{2}$ and $\|e_{\mathrm{Tgt}}^{-1}\| \le 1$.
+  \item \texttt{transportJ n J} conjugates $J$ to an almost complex structure $j$ on $B(0, 1) \subset \texttt{BallModel n}$. Under \texttt{AN.BubbleStructureNear n J $\varepsilon$} with $\varepsilon \le 1/2$, \texttt{modelJ\_transport} establishes the uniform $C^2$ package \texttt{ModelJ n j}: smoothness, $j^2 = -I$, $\|j\| \le 2$ (using that conjugated $J_{\mathrm{std}}$ is an isometry, \texttt{norm\_conjCLM\_Jstd\_le}), $\|Dj\| \le 1$, and $\|D^2 j(y)(u, v)\| \le \|u\|\,\|v\|$.
+  \item \texttt{transportU n u} defines $w = e_{\mathrm{Tgt}} \circ u \circ e_{\mathrm{Dom}}$. Using $J^2 = -I$, the equation $u_t = J(u) u_s$ becomes $D_{[0]} w + j(w) D_{[1]} w = 0$ (\texttt{transportU\_holo}), the ball energy satisfies $E_{\mathrm{ball}}(w) \le 2 E(u)$ (\texttt{transportU\_energy\_le}), and $\|Du(s_0, t_0)\| \le \sqrt{2}\|Dw(z_0)\|$ (\texttt{norm\_fderiv\_u\_le\_transportU}).
+\end{itemize}
+
+\subsection{2. Unit-Ball Small-Gradient $W^{2,2}$ Bootstrap (\texttt{EnergyStep.lean})}
+
+Assuming \texttt{ModelJ n j} and the a priori small-gradient hypothesis $\|DW(y)\| \le 1$ on $B(0, 1) \subset \texttt{PlaneCoord}$, we set $B(y) := j(W(y))$ so $\|B(y)\| \le 2$ and $\|DB(y)\| = \|Dj(W(y)) \circ DW(y)\| \le 1$.
+
+\begin{itemize}
+  \item \texttt{energy\_step\_of\_rhs} wraps the first-order elliptic $L^2$ energy identity \texttt{LinearAux.energy} (from \texttt{Asymptotic/Estimate/Linear/Basic.lean}) with a smooth radial bump cutoff \texttt{ContDiffBump 0}: for concentric balls $B(0, \rho') \subset B(0, \rho) \subset B(0, r)$, pointwise bounds $\|L g\|^2 \le C_L Q$ and $\|g\|^2 \le C_g Q$ imply $\int_{B(0, \rho')} (\|D_{[0]} g\|^2 + \|D_{[1]} g\|^2) \le C \int_{B(0, \rho)} Q$.
+  \item Differentiating $D_{[0]} W + B D_{[1]} W = 0$ once (\texttt{cr\_diff1}) and twice (\texttt{cr\_diff2}) via mixed-partial symmetry (\texttt{LinearAux.D\_swap}) yields:
+  \[
+    L(D_{[a]} W) = -(D_{[a]} B)(D_{[1]} W),
+  \]
+  \[
+    L(D_{[b,a]} W) = -(D_{[b]} B)(D_{[1,a]} W) - (D_{[b,a]} B)(D_{[1]} W) - (D_{[a]} B)(D_{[b,1]} W),
+  \]
+  where $D_{[b,a]} B = D^2 j(W)(D_{[b]} W, D_{[a]} W) + Dj(W)(D_{[b,a]} W)$ (\texttt{D2\_compJ}). Because $\|DW\| \le 1$, $\|Dj\| \le 1$, and $\|D^2 j\| \le 1$, every term on the right-hand side of $L(D_{[b,a]} W)$ is \emph{linear} in $(D_{[1]} W, D^2 W)$, requiring no derivatives of $J$ beyond order $2$.
+  \item Applying \texttt{energy\_step\_of\_rhs} from $B(0, 7/8)$ to $B(0, 3/4)$ for $D_{[a]} W$, and then from $B(0, 3/4)$ to $B(0, 1/2)$ for $D_{[b,a]} W$, controls the $W^{2,2}(B(0, 1/2))$ norm of each coordinate of $D_{[a]} W$ by $C \sqrt{E(W, B(0, 1))}$.
+  \item Applying the 2D interior Sobolev embedding \texttt{smoothInteriorEstimate} with $k = 2, \ell = 0, p = 2$ (since $(2 - 0) \cdot 2 = 4 > 2$) on $B(0, 1/4) \Subset B(0, 1/2)$ gives \texttt{unitBall\_smallGrad\_bound}:
+  \[
+    \|DW(0)\| \le C_{\mathrm{unit}}(n) \sqrt{E(W, B(0, 1))}.
+  \]
+\end{itemize}
+
+\subsection{3. Conformal Rescaling and Hofer Point Selection (\texttt{HoferRescale.lean})}
+
+\begin{itemize}
+  \item \texttt{energy\_rescale\_eq} proves 2D scale invariance of the Dirichlet energy under $y \mapsto c + r y$:
+  \[
+    \int_{B(0, 1)} r^2 f(c + r y)\, dy = \int_{B(c, r)} f(x)\, dx.
+  \]
+  Combining this with \texttt{unitBall\_smallGrad\_bound} yields \texttt{smallGrad\_ball\_bound}: if $\|Dw\| \le 1/r$ on $B(c, r)$, then $\|Dw(c)\| \le (C_0 / r) \sqrt{E(w, B(c, r))}$.
+  \item \texttt{no\_blowup\_ball} removes the a priori gradient bound via Hofer's lemma (\texttt{Mathlib.Analysis.Hofer.hofer}) applied to $x \mapsto \|Dw(x)\|$ on the complete metric space $\overline{B}(z, 3R/4)$ with initial radius $R/4$. If $\|Dw(z)\| > 8/R$ and $E(w, B(z, R)) < 1/(4 C_0^2)$, Hofer produces $a \in \overline{B}(z, 3R/4)$ and $\delta \in (0, R/4]$ with $\mu := \|Dw(a)\|$ satisfying $\delta \mu > 2$ and $\|Dw(y)\| \le 2\mu$ on $B(a, \delta)$. Setting $r' := 1/(2\mu) < \delta$ gives $\|Dw\| \le 1/r'$ on $B(a, r') \subset B(z, R)$, so \texttt{smallGrad\_ball\_bound} forces $\mu \le 2 C_0 \mu \sqrt{E(w, B(z, R))} < \mu$, a contradiction.
+  \item \texttt{interior\_ball\_grad\_bound} applies \texttt{no\_blowup\_ball} on $B(y, 1/4) \subset B(z_0, 1/2)$ for every $y \in B(z_0, 1/36)$ to obtain $\|Dw(y)\| \le 32 \le 36 = 1/(1/36)$, and then applies \texttt{smallGrad\_ball\_bound} on $B(z_0, 1/36)$ to obtain $\|Dw(z_0)\| \le 36 C_0 \sqrt{E(w, B(z_0, 1/2))}$.
+\end{itemize}
+
+\subsection{4. Final Assembly (\texttt{Basic.lean})}
+
+\texttt{Basic.proved} chooses $\varepsilon = \min(1/2, \varepsilon_0 / 2) > 0$ and $C = 2 C_0 > 0$ (where $\varepsilon_0, C_0$ come from \texttt{interior\_ball\_grad\_bound n}), transports $(J, u)$ via \texttt{Coords.lean} so that $E_{\mathrm{ball}}(w) \le 2 E(u) < \varepsilon_0$, and combines the norm comparison factors $\sqrt{2} \cdot \sqrt{2} = 2$ to conclude $\|Du(s, t)\| \le 2 C_0 \sqrt{E(u)}$ for all $|s| \le 1/2$, $|t| \le 1/2$.
+
+\end{document}

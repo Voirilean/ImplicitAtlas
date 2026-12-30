@@ -1888,6 +1888,10 @@ import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.GlobalFlow.Hamilto
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.GlobalFlow.ODEUniqueness
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.GlobalFlow.PeriodicFlow
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.GlobalFlow.RegularExistence
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleGrad.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleGrad.Coords
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleGrad.EnergyStep
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleGrad.HoferRescale
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.ActionEnergy
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Euclidean
