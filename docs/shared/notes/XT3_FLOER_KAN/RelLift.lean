@@ -99,9 +99,109 @@ theorem relFam_orep
 
 end RelFam
 
+theorem bdry_push_neg
+    {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
+    (ρ : GeneratorAction Z P H) {R : Type} [CommRing R]
+    {Q : FModule (SuperComplex R) P}
+    (actQ : ∀ (g : H) (t : FlowTriple P), Q.obj t ⟶ Q.obj (ρ.triple g t))
+    (hfin : ∀ t, Finite (FModule.Strata Q t))
+    (hprod : ∀ (g : H) (T U V : FlowTriple P) (d : ProdDatum T U V)
+      (d' : ProdDatum (ρ.triple g T) (ρ.triple g U) (ρ.triple g V)),
+      d'.k.val = d.k.val → HEq d'.q (ρ.act _ g d.q) →
+      Q.toFModuleData.prodMap d ≫ actQ g T =
+        (actQ g U ⊗ actQ g V) ≫ Q.toFModuleData.prodMap d')
+    (hface : ∀ (g : H) (T U : FlowTriple P) (d : FaceDatum T U)
+      (d' : FaceDatum (ρ.triple g T) (ρ.triple g U)), d'.k.val = d.k.val →
+      Q.toFModuleData.faceMap d ≫ actQ g T = actQ g U ≫ Q.toFModuleData.faceMap d')
+    (F : ∀ s : FlowTriple P, (Q.obj s).X (deg s))
+    (hF : ∀ g s, F (ρ.triple g s) = gpush ρ actQ g s (F s))
+    (g : H) (hg : Odd (ρ.gr g)) (t : FlowTriple P) :
+    bdry Q F (ρ.triple g t) = -(gpush1 ρ actQ g t (bdry Q F t)) := by
+  have he : ∀ k, eps (ρ.triple g t) k = -(eps t k) := by
+    intro k
+    unfold eps
+    rw [pT_triple, grd_gmap, flowSign_eq, flowSign_eq,
+      show (k : ℤ) + (ρ.gr g + grd (pT t)) = ρ.gr g + ((k : ℤ) + grd (pT t)) by ring,
+      Int.negOnePow_add, Int.negOnePow_odd _ hg]
+    simp only [Units.val_mul, Units.val_neg, Units.val_one, neg_one_mul]
+  have hs : ∀ k, (∑ᶠ x : P.total, pTerm Q F (ρ.triple g t) k x) =
+      gpush1 ρ actQ g t (∑ᶠ x : P.total, pTerm Q F t k x) := by
+    intro k
+    let E : P.total ≃ P.total :=
+      { toFun := gmap ρ g
+        invFun := gmap ρ g⁻¹
+        left_inv := fun x => by rw [← gmap_mul, inv_mul_cancel, gmap_one]
+        right_inv := fun x => by rw [← gmap_mul, mul_inv_cancel, gmap_one] }
+    have h1 : (∑ᶠ x : P.total, pTerm Q F (ρ.triple g t) k (gmap ρ g x)) =
+        ∑ᶠ x : P.total, pTerm Q F (ρ.triple g t) k x :=
+      finsum_comp_equiv E (f := fun x => pTerm Q F (ρ.triple g t) k x)
+    rw [← h1]
+    simp only [pTerm_push ρ actQ hprod F hF]
+    exact ((gpush1 ρ actQ g t).toAddMonoidHom.map_finsum (pTerm_support Q F hfin t k)).symm
+  unfold bdry
+  rw [map_sub, map_sum, map_sum]
+  have h1 : (∑ k ∈ Finset.range ((ρ.triple g t).n + 1),
+        eps (ρ.triple g t) k • ∑ᶠ x, pTerm Q F (ρ.triple g t) k x) =
+      -(∑ k ∈ Finset.range (t.n + 1),
+        gpush1 ρ actQ g t (eps t k • ∑ᶠ x, pTerm Q F t k x)) := by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [map_zsmul, he, hs, neg_zsmul]
+  have h2 : (∑ j ∈ Finset.range ((ρ.triple g t).n + 1),
+        eps (ρ.triple g t) j • fTerm Q F (ρ.triple g t) j) =
+      -(∑ j ∈ Finset.range (t.n + 1),
+        gpush1 ρ actQ g t (eps t j • fTerm Q F t j)) := by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [map_zsmul, he, fTerm_push ρ actQ hface F hF, neg_zsmul]
+  rw [h1, h2]
+  abel
+
+theorem neg_eq_self_of_two_eq_zero {R : Type} [CommRing R] (h2 : (2 : R) = 0)
+    {M : Type*} [AddCommGroup M] [Module R M] (x : M) : -x = x := by
+  have h1 : (-1 : R) = 1 := by
+    have := sub_eq_zero.mpr h2
+    calc (-1 : R) = 2 - 1 - 2 := by ring
+      _ = 0 - 1 - 0 := by rw [h2]
+      _ = 1 - 2 := by ring
+      _ = 1 := by rw [h2, sub_zero]
+  calc -x = (-1 : R) • x := (neg_one_smul R x).symm
+    _ = (1 : R) • x := by rw [h1]
+    _ = x := one_smul R x
+
+theorem bdry_push_general
+    {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
+    (ρ : GeneratorAction Z P H) {R : Type} [CommRing R]
+    {Q : FModule (SuperComplex R) P}
+    (actQ : ∀ (g : H) (t : FlowTriple P), Q.obj t ⟶ Q.obj (ρ.triple g t))
+    (hfin : ∀ t, Finite (FModule.Strata Q t))
+    (hprod : ∀ (g : H) (T U V : FlowTriple P) (d : ProdDatum T U V)
+      (d' : ProdDatum (ρ.triple g T) (ρ.triple g U) (ρ.triple g V)),
+      d'.k.val = d.k.val → HEq d'.q (ρ.act _ g d.q) →
+      Q.toFModuleData.prodMap d ≫ actQ g T =
+        (actQ g U ⊗ actQ g V) ≫ Q.toFModuleData.prodMap d')
+    (hface : ∀ (g : H) (T U : FlowTriple P) (d : FaceDatum T U)
+      (d' : FaceDatum (ρ.triple g T) (ρ.triple g U)), d'.k.val = d.k.val →
+      Q.toFModuleData.faceMap d ≫ actQ g T = actQ g U ≫ Q.toFModuleData.faceMap d')
+    (F : ∀ s : FlowTriple P, (Q.obj s).X (deg s))
+    (hF : ∀ g s, F (ρ.triple g s) = gpush ρ actQ g s (F s))
+    (g : H) (t : FlowTriple P)
+    (h : Even (ρ.gr g) ∨ (2 : R) = 0 ∨ bdry Q F t = 0) :
+    bdry Q F (ρ.triple g t) = gpush1 ρ actQ g t (bdry Q F t) := by
+  rcases h with he | h2 | hb
+  · exact bdry_push ρ actQ hfin hprod hface F hF g he t
+  · rcases Int.even_or_odd (ρ.gr g) with he | ho
+    · exact bdry_push ρ actQ hfin hprod hface F hF g he t
+    · rw [bdry_push_neg ρ actQ hfin hprod hface F hF g ho t]
+      exact neg_eq_self_of_two_eq_zero h2 _
+  · rcases Int.even_or_odd (ρ.gr g) with he | ho
+    · exact bdry_push ρ actQ hfin hprod hface F hF g he t
+    · rw [bdry_push_neg ρ actQ hfin hprod hface F hF g ho t, hb, map_zero, neg_zero]
+
 /-- Relative version of `SystemLift.exists_lift`: extends a given `H`-invariant chain system `F₀`
 on a downward-closed, `H`-invariant subset `S` of triples to a full `H`-invariant
-`ChainSystemData Q` lifting `c`. -/
+`ChainSystemData Q` lifting `c`. Works when `∀ g, Even (ρ.gr g)`, or `(2 : R) = 0`, or
+all product/face boundary terms vanish (and `F₀` vanishes whenever `c` does on `S`). -/
 theorem exists_lift_rel :
     ∀ {Z : SemiBase.{0}} {P : Generators.{0, 0} Z} {H : Type} [Group H]
       (ρ : GeneratorAction Z P H) {R : Type} [CommRing R] (Q W : FModule (SuperComplex R) P)
@@ -125,7 +225,6 @@ theorem exists_lift_rel :
         (∀ g t, π.app t ≫ actW g t = actQ g t ≫ π.app (ρ.triple g t)) →
         (∀ g t, HEq (((actW g t).f (FreeResolution.cochainDegree t)).hom (c.chain t))
           (c.chain (ρ.triple g t))) →
-        (∀ g : H, Even (ρ.gr g)) →
         ∀ (S : FlowTriple P → Prop)
           (hS_act : ∀ g t, S (ρ.triple g t) ↔ S t)
           (hS_prod : ∀ T A B, ProdDatum T A B → S T → S A ∧ S B)
@@ -134,17 +233,91 @@ theorem exists_lift_rel :
           (hF₀_π : ∀ t, S t → ((π.app t).f (FreeResolution.cochainDegree t)).hom (F₀ t) = c.chain t)
           (hF₀_d : ∀ t, S t → dd1 (Q.obj t) (FreeResolution.cochainDegree t) (F₀ t) = bdry Q F₀ t)
           (hF₀_inv : ∀ g t, S t →
-            HEq (((actQ g t).f (FreeResolution.cochainDegree t)).hom (F₀ t)) (F₀ (ρ.triple g t))),
+            HEq (((actQ g t).f (FreeResolution.cochainDegree t)).hom (F₀ t)) (F₀ (ρ.triple g t)))
+          (hpar : (∀ g : H, Even (ρ.gr g)) ∨ (2 : R) = 0 ∨
+            ((∀ T U V, ProdDatum T U V → c.chain U = 0 ∨ c.chain V = 0) ∧
+              (∀ T X, FaceDatum T X → c.chain X = 0) ∧
+              (∀ t, S t → c.chain t = 0 → F₀ t = 0))),
         ∃ c' : Resolution.ChainSystemData Q FreeResolution.cochainDegree,
           (∀ t, S t → c'.chain t = F₀ t) ∧
           (∀ t, ((π.app t).f (FreeResolution.cochainDegree t)).hom (c'.chain t) = c.chain t) ∧
           (∀ g t, HEq (((actQ g t).f (FreeResolution.cochainDegree t)).hom (c'.chain t))
             (c'.chain (ρ.triple g t))) := by
-  intro Z P H _ ρ R _ Q W π hsurj hqi hfin c actQ actW hone hmul hface hprod hπ hcW heven
-    S hS_act hS_prod hS_face F₀ hF₀_π hF₀_d hF₀_inv
+  intro Z P H _ ρ R _ Q W π hsurj hqi hfin c actQ actW hone hmul hface hprod hπ hcW
+    S hS_act hS_prod hS_face F₀ hF₀_π hF₀_d hF₀_inv hpar
   set F := relFam ρ actQ π c S F₀ with hFdef
   have hF : ∀ g s, F (ρ.triple g s) = gpush ρ actQ g s (F s) :=
     fun g s => relFam_equiv ρ actQ π c S F₀ hmul hS_act hF₀_inv g s
+  have hF_zero : (∀ T U V, ProdDatum T U V → c.chain U = 0 ∨ c.chain V = 0) →
+      (∀ T X, FaceDatum T X → c.chain X = 0) →
+      (∀ t, S t → c.chain t = 0 → F₀ t = 0) →
+      ∀ t, c.chain t = 0 → F t = 0 := by
+    intro hcp hcf hF₀z t
+    refine (InvImage.wf (muQ ρ Q) Nat.lt_wfRel.wf).induction
+      (C := fun t => c.chain t = 0 → F t = 0) t fun t IH hct => ?_
+    change ∀ s, muQ ρ Q s < muQ ρ Q t → c.chain s = 0 → F s = 0 at IH
+    by_cases htS : S t
+    · rw [hFdef, relFam_of_mem ρ actQ π c S F₀ t htS]
+      exact hF₀z t htS hct
+    · obtain ⟨r, hr, g, hg⟩ : ∃ r, orep ρ r = r ∧ ∃ g : H, ρ.triple g r = t :=
+        ⟨orep ρ t, orep_orep ρ t, gel ρ t, gel_spec ρ t⟩
+      subst hg
+      have hrnot : ¬ S r := fun hrS => htS ((hS_act g r).mpr hrS)
+      have hcr : c.chain r = 0 := by
+        have h1 := hcW g⁻¹ (ρ.triple g r)
+        have h2 : ρ.triple g⁻¹ (ρ.triple g r) = r := by
+          rw [← ρ.triple_mul, inv_mul_cancel, ρ.triple_one]
+        rw [hct, map_zero] at h1
+        have key : ∀ (u : FlowTriple P) (hu : u = r) (d : ℤ) (hd : d = deg r),
+            HEq (0 : (W.obj u).X d) (c.chain u) → c.chain r = 0 := by
+          intro u hu d hd hh; subst hu hd; exact (eq_of_heq hh).symm
+        exact key _ h2 _ (deg_triple ρ g r) h1
+      have hb0 : bdry Q (fun s => if muQ ρ Q s < muQ ρ Q r then F s else 0) r = 0 := by
+        unfold bdry
+        have hp0 : ∀ k x, pTerm Q (fun s => if muQ ρ Q s < muQ ρ Q r then F s else 0) r k x = 0 := by
+          intro k x
+          by_cases hv : Valid r k x
+          · by_cases hl : Q.Supp (lft r k x)
+            · by_cases hr' : Q.Supp (rgt r k x)
+              · have hm := muQ_prod ρ actQ hmul hfin hone hv hl hr'
+                rw [pTerm, dif_pos hv]
+                rcases hcp r _ _ (prodData hv) with hU | hV
+                · have : F (lft r k x) = 0 := IH _ (by rw [muQ_triple]; exact hm.1) hU
+                  rw [if_pos hm.1, this, map_zero, LinearMap.zero_apply]
+                · have : F (rgt r k x) = 0 := IH _ (by rw [muQ_triple]; exact hm.2) hV
+                  rw [if_pos hm.2, this, map_zero]
+              · rw [pTerm, dif_pos hv]
+                have : (if muQ ρ Q (rgt r k x) < muQ ρ Q r then F (rgt r k x) else 0) = 0 := by
+                  split_ifs
+                  · exact eq_zero_of_not_supp Q hr' _
+                  · rfl
+                rw [this, map_zero]
+            · rw [pTerm, dif_pos hv]
+              have : (if muQ ρ Q (lft r k x) < muQ ρ Q r then F (lft r k x) else 0) = 0 := by
+                split_ifs
+                · exact eq_zero_of_not_supp Q hl _
+                · rfl
+              rw [this, map_zero, LinearMap.zero_apply]
+          · rw [pTerm, dif_neg hv]
+        have hf0 : ∀ j, fTerm Q (fun s => if muQ ρ Q s < muQ ρ Q r then F s else 0) r j = 0 := by
+          intro j
+          by_cases hj : 0 < j ∧ j < r.n
+          · by_cases hs : Q.Supp (omt r j)
+            · have hm := muQ_face ρ actQ hmul hfin hone hj hs
+              have : F (omt r j) = 0 := IH _ (by rw [muQ_triple]; exact hm) (hcf r _ (faceData hj))
+              rw [fTerm, dif_pos hj, if_pos hm, this, map_zero, map_zero]
+            · rw [fTerm, dif_pos hj]
+              have : (if muQ ρ Q (omt r j) < muQ ρ Q r then F (omt r j) else 0) = 0 := by
+                split_ifs
+                · exact eq_zero_of_not_supp Q hs _
+                · rfl
+              rw [this, map_zero, map_zero]
+          · rw [fTerm, dif_neg hj]
+        simp only [hp0, finsum_zero, smul_zero, Finset.sum_const_zero, hf0, sub_self]
+      have hFr : F r = 0 := by
+        rw [hFdef, relFam_orep ρ actQ π c S F₀ hone r hr hrnot]
+        exact liftSol_zero π c r _ hcr hb0
+      rw [hF g r, hFr, map_zero]
   have pi_push : ∀ (g : H) (s : FlowTriple P) (v : (Q.obj s).X (deg s)),
       ((π.app s).f (deg s)).hom v = c.chain s →
       ((π.app (ρ.triple g s)).f (deg (ρ.triple g s))).hom (gpush ρ actQ g s v) =
@@ -223,7 +396,27 @@ theorem exists_lift_rel :
       · rw [hF g r]
         exact pi_push g r _ Pr.1
       · rw [hF g r, dd1_gpush, Pr.2]
-        exact (bdry_push ρ actQ hfin hprod hface F hF g (heven g) r).symm
+        refine (bdry_push_general ρ actQ hfin hprod hface F hF g r ?_).symm
+        rcases hpar with heven | h2 | ⟨hcp, hcf, hF₀z⟩
+        · exact Or.inl (heven g)
+        · exact Or.inr (Or.inl h2)
+        · right; right
+          unfold bdry
+          have hp0 : ∀ k x, pTerm Q F r k x = 0 := by
+            intro k x
+            by_cases hv : Valid r k x
+            · rw [pTerm, dif_pos hv]
+              rcases hcp r _ _ (prodData hv) with hU | hV
+              · rw [hF_zero hcp hcf hF₀z _ hU, map_zero, LinearMap.zero_apply]
+              · rw [hF_zero hcp hcf hF₀z _ hV, map_zero]
+            · rw [pTerm, dif_neg hv]
+          have hf0 : ∀ j, fTerm Q F r j = 0 := by
+            intro j
+            by_cases hj : 0 < j ∧ j < r.n
+            · rw [fTerm, dif_pos hj, hF_zero hcp hcf hF₀z _ (hcf r _ (faceData hj)),
+                map_zero, map_zero]
+            · rw [fTerm, dif_neg hj]
+          simp only [hp0, finsum_zero, smul_zero, Finset.sum_const_zero, hf0, sub_self]
   have hfinsupp : ∀ (t : FlowTriple P) (k : ℕ),
       (Function.support fun m : MiddleIndexR t k => pTerm Q F t k ⟨_, m.2⟩).Finite := by
     intro t k
