@@ -1,4 +1,4 @@
-\section*{XT3\_CURVE\_FAMILIES \quad 稳定曲线与普适族（阶段笔记，未完成）}
+\section*{XT3\_CURVE\_FAMILIES \quad 稳定曲线与普适族}
 锁定目标为 \texttt{ImplicitAtlas.Full.DM.CurveFamilies}，本文中未另列命名空间的声明均在
 \texttt{ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies} 下。
 依据 Pardon, arXiv 1309.2370v6，定义 9.1.1、9.1.3、9.2.1 及其注 31、32，
@@ -37,7 +37,7 @@ $\sum_K s_K=2\delta+n$ 给出
 利用局部坐标及坐标变换因子在开子流形上的一致性证明主部独立。
 \texttt{nodalKS} 对每条稳定节点曲线给出经过该曲线、处处 Kodaira--Spencer 单射的解析族。
 中心处使用主部提取，邻域上利用归一化提升的非零极限与竖直向量场的刚性。
-\texttt{nodalChart} 仍需节点处的局部解析分类映射存在性。
+\texttt{nodalChart} 用到的节点局部解析分类映射由下文 \texttt{Shrink.nodal} 给出。
 
 \paragraph{分离性。}
 依 Deligne--Mumford 定理 1.11 的思路，将库中同一曲线族同一中心的
@@ -86,7 +86,7 @@ $\sum_K s_K=2\delta+n$ 给出
 
 \paragraph{按亏格选取见证。}
 \texttt{raw\_charts} 在光滑类上取实际覆盖给定曲线的万有坐标片。
-节点类暂取光滑化纤维的万有坐标片，所以这里仍缺节点类本身的覆盖。
+节点类暂取光滑化纤维的万有坐标片，下文的 \texttt{versal\_cover} 补足节点类本身的覆盖。
 \texttt{Fibre.by\_class} 由有限自同构群的轨道商得到每个纤维的内在度量。
 \texttt{SumMetric.metric} 将各个距离截断到 $1$，不同纤维的距离固定为 $1$。
 \texttt{fibre\_metrics} 和 \texttt{raw\_data} 由此给出逐纤维连续性，
@@ -97,14 +97,14 @@ $\sum_K s_K=2\delta+n$ 给出
 \texttt{rational\_reduction} 因而可以完全去掉正亏格的紧性假设，
 并且所有未解的分类、重标记与碰撞极限只涉及亏格零。
 
-\paragraph{范围。}
+\paragraph{四项归约。}
 \texttt{analytic\_reduction} 由下列四个条件推出原结论，
 \texttt{smooth\_reduction} 对最后两项只需光滑曲线的退化。
-以上结果尚不足以证明原命题。必须进一步构造节点处的局部解析分类映射、
+下文将分别构造节点处的局部解析分类映射、
 重标记时在任意一张全纯片中的连续局部分类、在节点或旧标记处稳定替换的连续性，
 并证明正亏格最小稳定标记数时的紧性。
 现有依赖若以上述度量比较或紧性为前提，不能反向消除这些条件。
-本稿未声明主定理已完成。
+
 
 \paragraph{连续重标记的进一步归约。}
 \texttt{Label.variation} 只要求某个全纯片中的连续底映射和连续的纤维同构评价。
@@ -114,7 +114,7 @@ $\sum_K s_K=2\delta+n$ 给出
 \texttt{Label.transfer} 在逆像开集上复合并还原排列，得到通过原提升的截面。
 当 $\ell=r=0$ 时，\texttt{Label.zero\_variation} 直接使用原片和恒等同构。
 \texttt{variation\_reduction} 因此只在 $\ell+r>0$ 时需要上述较弱的输入，
-仍保留节点分类、光滑曲线普通点的碰撞极限和正亏格最小稳定型的聚点条件。
+此步归约保留节点分类、光滑曲线普通点的碰撞极限和正亏格最小稳定型的聚点条件。
 
 \paragraph{节点处的非线性局部构造。}
 取两个在原点消失、范数不超过 $M$ 的全纯场 $u,v$，在半径 $r$ 的圆盘中令
@@ -136,7 +136,7 @@ $XY=xy(1-tu'(0))(1-tv'(0))$。该坐标变换在原点是保参数的双全纯�
 \texttt{Smoothing.slice} 将参数切片搬回原底流形。
 \texttt{Smoothing.near\_nodes} 对于任一第二族，在所有节点邻域同时给出全纯的逐纤维双射，
 保持奇异点，并且在中心纤维上给出指明的同构。这里的底映射由
-\texttt{Smoothing.match\_base} 构造。与其余光滑片的匹配仍需要独立的解析拼接。
+\texttt{Smoothing.match\_base} 构造。与其余光滑片的匹配由下文的解析拼接给出。
 
 \paragraph{重叠处的一阶相容。}
 \texttt{Transport.read\_ok} 对配对后的第二族坐标变换求底方向导数，
@@ -145,7 +145,7 @@ $XY=xy(1-tu'(0))(1-tv'(0))$。该坐标变换在原点是保参数的双全纯�
 积分成精确满足平滑方程的解析底曲线。圆盘上取 $z-tw_i(z)$，节点上取前述有理单位。
 由 \texttt{Transport.moving}，另一支坐标的变动不改变本轴上的一阶修正。
 \texttt{Transport.matched\_jets} 因此用同一配对覆盖给出每一切向量方向上
-所有重叠处相同的值与导数。平滑分量精确求解，重叠的高阶项尚未求解。
+所有重叠处相同的值与导数。平滑分量精确求解，重叠的高阶项用下文的递推处理。
 
 \paragraph{内外两层线性估计。}
 记内层光滑圆盘与两支圆盘的半径为 $r,\delta$，令外层半径为
@@ -218,7 +218,7 @@ B_j\gets B_j+t^d\tilde u_j(y)/y .
 \texttt{Majorant.matched\_radius} 在原稳定范围、目标中心节点非空、
 目标中心 KS 单射和中心标记曲线同构下选出同一组配对图和同一个 $r>0$。
 对每个 $v$ 存在相容的全阶线性解列，所有单位方向上各阶底系数、
-光滑盘场和两支场的范数都不超过 $r$。这里仍需从级数建立实际族映射、
+光滑盘场和两支场的范数都不超过 $r$。下文从级数建立实际族映射，
 验证其在每个开集上的相容性和纤维同构性。
 
 \paragraph{方向插值与联合全纯性。}
@@ -263,7 +263,7 @@ B_j\gets B_j+t^d\tilde u_j(y)/y .
 \texttt{Shrink.nodal} 在指定中心标记同构时给出另一族到该族的局部解析分类。
 \texttt{versal\_cover} 和 \texttt{versal\_charts} 给出任意稳定范围的满覆盖，
 \texttt{separated\_all} 给出粗模及带点总空间两种规范拓扑的 Hausdorff 性。
-\texttt{after\_nodes} 仍需处理普通标记变化、碰撞或节点处添加末标记的连续性、
+\texttt{after\_nodes} 将问题归约为普通标记变化、碰撞或节点处添加末标记的连续性、
 以及最少标记正亏格情形中光滑轨迹上非平凡滤子的聚点。
 
 \paragraph{普通标记的附加参数。}
@@ -380,7 +380,7 @@ Kodaira--Spencer 单射性，并把公共半径缩到一以下。
 \texttt{all\_special}。结合 \texttt{all\_changes}，
 \texttt{rational\_families} 给出同一度量与图册上的全亏格逐纤维连续性、
 所有片的全纯性以及所有稳定有理曲线类型的比较、遗忘与重标记。
-\texttt{after\_bridge} 仍以最低标记正亏格的光滑极限存在性为条件，
+\texttt{after\_bridge} 以最低标记正亏格的光滑极限存在性为条件，
 即 $g\ge 2,\ n=0$ 或 $g=1,\ n=1$ 两类。
 
 \paragraph{遗忘与有界次数投影。}
@@ -409,7 +409,7 @@ $0,1,\infty$，去重后 $3\le r\le 3g+n+4$。
 \texttt{after\_covers} 的剩余条件是 \texttt{Covers.bounded\_lifts}，
 对每个固定的有理稳定极限，要求附近全部给定次数的光滑覆盖的源曲线
 经辅助标记和稳定化由有限个解析族中的紧参数集实现。
-这是待证条件。若完成该构造，则解析族的粗模映射和稳定化连续，
+下文构造这样的紧参数集。由于解析族的粗模映射和稳定化连续，
 由有理目标的紧性取有限子覆盖，再由 $r,d$ 的上界取有限并，
 得到包含光滑部的紧集。每个最终落在光滑部的非平凡滤子于是有稳定聚点。
 
@@ -439,7 +439,7 @@ $2\rho$ 闭盘彼此不交，同时保持中央 Kodaira--Spencer 单射。
 若较小半径 $r_j<R_j$ 的环带已覆盖核心外全部点，
 \texttt{Covers.seal\_surface} 得到带有原外部及各圆盘坐标的紧复曲面。
 紧性由核心与 $|z^{e_j}|\le r_j$ 的有限个像给出。
-此曲面允许不连通，还需验证覆盖数据的全局匹配和稳定化。
+此曲面允许不连通。下文通过节点商和有限个覆盖记录处理匹配与稳定化。
 
 \paragraph{提升与环带匹配。}
 \texttt{Covers.regular\_sheets} 只在拓扑意义提升无分歧圆盘，
@@ -460,7 +460,7 @@ $|\sigma|<\rho^2/4$ 知 $|\sigma/z|<\rho/2$，这正处于接合环带中部。
 \texttt{chart\_lifts} 使用同一组置换、循环代表与根参数取得全部局部提升。
 \texttt{central\_surface} 由同一组提升接出紧复曲面。
 \texttt{label\_marks} 将原标记单射到提升的标记中心。
-此处尚未将两端点粘成节点，也未证明相同有限记录可以使用同一稳定族。
+端点粘合以及同一有限记录共用稳定族的论证见下文。
 
 \paragraph{外部的有限分类。}
 在 $5\rho/8$ 半径之外，\texttt{Covers.shade\_grid} 选取有限网格。
@@ -483,7 +483,7 @@ $|\sigma|<\rho^2/4$ 知 $|\sigma/z|<\rho/2$，这正处于接合环带中部。
 \texttt{Covers.after\_records} 将余项化为对每个已实现的记录
 分别找一个加辅助标记的稳定族和紧的底参数集，
 使忘去辅助标记后的稳定化覆盖所有近旁同记录的实现。
-这一步所需的 \texttt{one\_record} 仍待证明。
+该条件 \texttt{one\_record} 由下文 \texttt{Covers.prove\_record} 验证。
 
 \paragraph{中央曲面的稳定化。}
 \texttt{Covers.quotient\_connected} 将原平滑纤维按外部与闭片切开，
@@ -497,3 +497,91 @@ $|\sigma|<\rho^2/4$ 知 $|\sigma/z|<\rho/2$，这正处于接合环带中部。
 \texttt{Covers.compact\_coordinates} 重复目标的 Schiffer 移动，
 补充移动置零，将每个节点参数换成相应的根。
 有限个正次数的根同时趋零，故所有根选择落在同一个紧参数集中。
+
+\paragraph{由共同的节点模型恢复任一实现。}
+\texttt{Covers.central\_record} 先任取一个实现，构造一次带辅助标记的稳定族。
+\texttt{Covers.carry\_over} 只改变别的实现到中央外部的辨认，
+保持盘坐标、节点配对和原标记所占的盘不变。
+按记录给出 Schiffer 参数与节点参数后，
+\texttt{Covers.outer\_map} 在外部采用反向辨认，在盘内采用规定的提升。
+\texttt{Covers.regular\_outer} 的证明须区分四种情形。
+外部不受非零移动影响。标记盘内提升本身是局部单叶的。
+尽管到目标的投影可能分歧，所用的提升参数是投影的根坐标。
+节点端盘未切去的部分落在有效环带中。
+在 Schiffer 移动盘中，由 \texttt{Covers.regular\_shift} 使用
+\texttt{Covers.warp\_compatible} 比较移动过的两张坐标图，
+无需假设原提升在变形前的复结构下仍全纯。
+
+\texttt{Covers.restore\_neck} 将映射延拓到各个接颈环带。
+一端根坐标 $w$ 对应另一端的 $t/w$，其中 $t^e$ 为目标平滑参数。
+正性和范数估计保证坐标落在正确的定义域，配对的等式保证重叠相容。
+\texttt{Covers.regular\_glue} 给出整个光滑纤维上的局部单叶全纯映射。
+即使没有原标记，有理目标也至少有三个标记。
+投影满射，故可在其中一个标记上选取提升。
+\texttt{Covers.singleton\_glue} 用分片互斥和投影值排除其余原像。
+紧源到 Hausdorff 目标的局部单叶开映射中，
+单点纤维组成开闭集，故由原光滑曲线正规化的连通性，
+\texttt{Covers.glue\_isomorphism} 得到保持前 $n$ 个标记的双全纯同构。
+
+\paragraph{亏格与稳定化。}
+记所造稳定族的亏格为 $G$。所取参数的各节点都已平滑，
+故 \texttt{Covers.recover\_genus} 用第一有理同调的秩推出 $G=g$。
+\texttt{Covers.recover\_stabilization} 在正规化与纤维之间通过商映射的逆转移同构，
+在忘去辅助标记后得到以原曲线为目标的稳定化。
+注意此处最初选取的实现未必位于最后缩小的邻域。
+若 $G\ne g$，则 \texttt{Covers.recover\_record} 排除邻域内该记录的所有实现，
+可取最初实现的局部族与空紧集。
+若 $G=g$，取所造族及 \texttt{Covers.compact\_coordinates} 的同一紧集。
+这证明 \texttt{Covers.prove\_record}，并由有限记录及次数界得到
+\texttt{Covers.via\_records}。
+
+\paragraph{总装配。}
+对每个稳定范围先在规范粗模拓扑和带点拓扑上证明紧性及分离性。
+\texttt{metrics} 给出一对全局度量族，
+\texttt{geometric\_reduction} 在每个粗模点选一张经过它的万有坐标片，
+得到同一个图册族。由 \texttt{reduction} 同时给出普适投影、
+刚化比较、任意辅助标记数的遗忘和同一组图册间的局部重标记。
+最终 \texttt{proved} 具有原始类型
+\texttt{ImplicitAtlas.Full.DM.CurveFamilies}。
+
+\paragraph{供 DM\_CLASSIFY 与 DM\_METRICS 复用的接口。}
+导入 \texttt{ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Basic}
+即可在本节的命名空间内使用以下声明。
+\texttt{versal\_cover g n h x} 对每个稳定范围的粗模点 $x$
+给出一张满足 \texttt{DM.VersalPatch} 且底映射的像含 $x$ 的片。
+\texttt{versal\_charts} 同时选择图册 $A$ 和证据 $H$。
+于是 $(H\,g\,n\,h\,x).1$ 是万有性，$(H\,g\,n\,h\,x).2$ 是覆盖性。
+若输入是具体稳定曲线，
+\texttt{KSChart.exists\_chart} 还给出底点、该点的 Kodaira--Spencer 单射与中心标记同构。
+在一个指定的单射中心，
+\texttt{KSChart.classify} 对另一解析族和给定的中心同构给出
+\texttt{Nonempty (LocalClassification F Q b c e)}。
+此处没有额外断言任意中心分类映射在整个底上的唯一性。
+
+\texttt{separated\_all g n h} 的第一投影给出
+\texttt{WT.dmTopology g n} 的 Hausdorff 性，
+第二投影给出 \texttt{pointedTopology g n} 的 Hausdorff 性。
+在这两个规范拓扑上可直接使用以上分离性。
+\texttt{metrics} 还需要全体稳定范围的覆盖性、紧性、粗模分离性与收缩图闭性，
+所得同一个 $D$ 的两种度量分别诱导上述两种拓扑。
+若需复现这些输入，可按 \texttt{smooth\_reduction} 的证明，
+用 \texttt{all\_changes}、\texttt{all\_special} 与 \texttt{add\_continuous}
+取得增点连续性，再用 \texttt{graph\_of\_add} 得到图闭性。
+最低标记数的紧性由 \texttt{compact\_sphere} 或
+\texttt{compact\_of\_smooth\_limits} 给出，
+其中光滑极限用 \texttt{Covers.smooth\_limits}、
+\texttt{Covers.all\_records} 与 \texttt{Covers.prove\_record}，
+再按每个亏格应用 \texttt{compact\_induction}。
+
+\texttt{DM.CurveFamilies} 本身没有逐片全纯性的字段。
+若需要 \texttt{WT.HolomorphicPatch}，请对上面选取的 $A$ 使用
+$(H\,g\,n\,h\,x).1.1$。展开定义后它也给出
+\texttt{GW.CurvePatchHolomorphic}，两者都要求正规化到总空间逐纤维全纯。
+\texttt{raw\_data} 给出一对见证满足 \texttt{GW.ContinuousFibres}
+和所有片的全纯性，但不提供这些片的覆盖性。
+\texttt{rational\_families} 另外对亏格零给出全部比较。
+若要求同一对见证兼有全纯性和各亏格的图册比较，
+可取 \texttt{choose\_partial} 的亏格谓词恒真，
+一次性使用上段的四项输入。
+不能将分别从 \texttt{proved}、\texttt{raw\_data} 或
+\texttt{versal\_charts} 提取的存在见证直接认作相同。
