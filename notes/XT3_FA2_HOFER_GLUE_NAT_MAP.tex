@@ -1,0 +1,70 @@
+\section*{固定路径与权重下的映射形变和一致长颈粘合}
+本节对应 \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_MAP}。
+在命名空间
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.}\allowbreak
+\texttt{HoferGluing.Naturality.MapDeform}
+中，主声明为 \texttt{proved}，类型为
+\texttt{ImplicitAtlas.Full.EL.FloerGluingMapDeformLocal}。
+文献位置为 Pardon, arXiv:1309.2370v6, \S C.13.2 式 (C.13.5)
+及 \S C.13.3 命题 C.13.2 证明末尾的式 (C.13.22)--(C.13.24)，并参见任务所列
+[FH93, Proposition 9 and Theorem 10]。
+这里只证明固定两条匹配路径和固定 Sobolev 权重 $\delta$ 时的局部映射形变，
+保留 \texttt{FloerGluingPreglue} 和 \texttt{FloerGluingLinear} 两个前提。
+
+\paragraph{量词和几何坐标。}
+固定 $a=t_0$，在 $\gamma_i(a)$ 选取模型、紧支撑稳定化及其增广算子的右逆。
+由 \texttt{exists\_common}、\texttt{Track.exists\_track}，
+可用同一个实传输且用在两端截成极限轨道的映射作平凡化中心。
+\texttt{eventually\_joined} 同时构造长颈曲线和中间短颈曲线。
+\texttt{Joined.aligned} 在平移的两个外部区域识别纤维映射。
+这保证移动的稳定化及粘合后的辅助线性映射在相应坐标中相符，
+见 \texttt{Aligned.stab\_exit}。辅助维数的等式用
+\texttt{auxCast} 搬运，\texttt{castJoin\_apply} 保持按指标拼接的公式。
+
+\paragraph{不依赖颈长的估计。}
+取两端管相同的参考形变族，在分裂范数下计算。
+\texttt{Physical.compare} 用弱方程比较平移后相同的局部线性化。
+两侧的截断乘子给出 \texttt{exterior\_bound}。
+在中心，\texttt{inner\_rep} 把截断后的算子差精确写成
+短颈上两算子之差的限制和延拓。在 \texttt{inner\_bound} 中，
+限制的 $K e^{-\delta L}$ 和延拓的 $M e^{\delta L}$ 相乘，
+只留下 $MK$。故当两个破碎算子及短颈算子差的范数都不超过 $\varepsilon$ 时，
+\texttt{scale\_error} 给出粘合算子差的界
+$\rho=(\max(M_1,M_2)+MK)\varepsilon$。
+\texttt{prepare} 结合参考右逆、$L^2$ 上下界、预粘合缺陷和
+\texttt{exists\_ambient\_bound}，先由 \texttt{exists\_allows}
+选 $\varepsilon>0$，再取足够大的颈长。
+\texttt{segment\_nhds} 给出包含 $a$ 的相对开邻域 $U$，
+使任意 $s,t\in U$ 的整条线段满足这些小量条件。
+\texttt{connect} 选定端点后，再把两个端点的预粘合与线性粘合阈值
+和参考阈值取共同上界。所得阈值对所有更长的颈有效。
+
+\paragraph{正交端点和连续核族。}
+令 $K_0$ 为两个破碎参考核之积，$g$ 为其参考预粘合，
+$A_\tau$ 为固定坐标中的粘合增广算子，$Q$ 为参考右逆。
+有 $\|A_\tau Q-1\|\leq 1/2$。连续投影
+$P_\tau=1-Q(A_\tau Q)^{-1}A_\tau$
+的像是 $\ker A_\tau$。破碎核也用同样的固定补空间来识别。
+\texttt{Window.compare\_l2} 在两个方向上以因子 $3$ 比较实际的平方范数。
+结合 \texttt{Aligned.move\_error} 和参考预粘合缺陷，
+\texttt{Reference.endpoint} 在每个端点的实际内积下得到
+\[
+ \|gx\|_{L^2}\geq c\|x\|,\qquad
+ \|gx-ux\|_{L^2},\ \|gx-P_\tau gx\|_{L^2}
+ \leq (c/16)\|x\| ,
+\]
+其中 $c>0$ 是比较后下界，$u$ 是该端点的移动预粘合。
+\texttt{physical\_orthogonality} 使用线性粘合前提给出的正交投影。
+由 \texttt{endpoint\_frame}，$P_\tau g$ 在端点单射，有限维及端点同构给出满射。
+端点粘合同构可写成 $P_i g R_i$，其中 $\|R_i-1\|\leq 1/2$。
+\texttt{interpolate\_in\_frame} 用
+$P_\tau g((1-\tau)R_0+\tau R_1)$ 构造连续核族。
+固定补空间保证沿途的投影识别核，括号中的线性映射始终可逆。
+\texttt{Reference.bridge} 使用三条几何传输，并由 \texttt{assemble}
+核对两个端点值。由此无需对任意给定的两个核同构作连续选择。
+
+\paragraph{退化情形。}
+当目标模型空间是次单点时，\texttt{result\_zero}
+由对角邻域得到局部常值并调用模型变换定理。
+非平凡目标的论证不要求破碎核正维，零维核也满足有限维单射到同维空间即满射的论证。
+参数端点 $0,1$ 及 $s=t$ 均包括在单位区间的相对邻域与线段构造内。
