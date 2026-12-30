@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{XT3\_HF\_CAP\_COVER: Covering Space Structure and Deck Transformations on Capped Null-Homotopic Loops}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement and Literature Alignment}
+This note documents the formalization of
+\texttt{ImplicitAtlas.Full.HF.CappedGeometrySplit.CoverStep}
+in \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/CappedGeometry/Cover/},
+exported by
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.Cover.Basic.proved}
+and verified by \texttt{src/Targets/XT3\_HF\_CAP\_COVER.lean}.
+
+Following Pardon (\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~10.1.1, p.~101), for any closed
+symplectic manifold $M$ (modeled on a finite-dimensional real normed space $E$ over a compact
+Hausdorff smooth manifold $X$), any integral relative fundamental disk chain $D : \mathrm{DiskChain}$,
+and any basepoint $x \in X$, the forgetful projection
+\[
+  \mathrm{CappedLoop.base} : \widetilde{\mathcal{L}}_0(M,x) \longrightarrow \mathcal{L}_0(M,x)
+\]
+is a surjective covering map whose deck transformation group is the spherical homology subgroup
+$\pi = \mathrm{sphereGroup}(D, x) = \operatorname{im}(\pi_2(X, x) \to H_2(X; \mathbb{Z}))$.
+
+Specifically, under \texttt{ContinuationAll} and \texttt{SphereTriangleAll} (in fact only the
+spherical image and disk-chain independence component \texttt{SphereImageStatement X} of
+\texttt{SphereTriangleAll} is used), we prove \texttt{CoverStatement M}:
+\begin{enumerate}
+  \item \texttt{IsCoveringMap CappedLoop.base},
+  \item \texttt{Function.Surjective CappedLoop.base},
+  \item Existence of a continuous, free, fiber-transitive group action
+        $T : \mathrm{sphereGroup}(D, x) \to \mathrm{CappedLoop}(D, M, x) \to \mathrm{CappedLoop}(D, M, x)$
+        satisfying $T(a, p) = q \iff \mathrm{Recaps}(D, a, p, q)$,
+        $T(0, p) = p$, $T(a + b, p) = T(a, T(b, p))$,
+        and preserving \texttt{orbitODE H}.
+\end{enumerate}
+
+\section{Modular Architecture}
+
+\subsection{\texttt{DiagonalRetract.lean}: Tubular Diagonal Interpolation}
+Given $x \in X$ (ensuring \texttt{Nonempty X}) and the closed smooth manifold structure on $X$:
+\begin{itemize}
+  \item Compactness of $X$ together with finite-dimensionality of $E$ yields
+        \texttt{SecondCountableTopology X} (\texttt{secondCountable\_of\_compact\_charted}).
+  \item Transporting charts along a continuous linear equivalence $E \simeqL[\mathbb{R}] \mathbb{R}^n$
+        and applying \texttt{WhitneyEmbed.proved} and \texttt{TubularProj.proved} yields a continuous
+        embedding $f : X \to \mathbb{R}^N$ and a continuous retraction
+        $\mathrm{proj} : \mathrm{thickening}_\varepsilon(\operatorname{range} f) \to X$
+        with $\mathrm{proj} \circ f = \mathrm{id}_X$ (\texttt{exists\_diagonalRetract}).
+  \item The projected straight-line interpolation
+        $\mathrm{interp}(y_1, y_2, t) = \mathrm{proj}((1 - t)f(y_1) + t f(y_2))$
+        is jointly continuous whenever $\operatorname{dist}(f(y_1), f(y_2)) < \varepsilon$,
+        connects $y_1$ to $y_2$, and fixes the diagonal: $\mathrm{interp}(y, y, t) = y$.
+\end{itemize}
+
+\subsection{\texttt{HomologyOps.lean}: Singular Homology Invariance and Annulus Cancellation}
+\begin{itemize}
+  \item \texttt{gluedClass\_self}, \texttt{gluedClass\_neg}, \texttt{gluedClass\_add}:
+        additive group identities for \texttt{gluedClass} in $H_2(X; \mathbb{Z})$.
+  \item \texttt{gluedClass\_eq\_zero\_of\_homotopyRel}: if two caps $u, v : \mathrm{Cap}(\gamma)$
+        are homotopic rel $\partial D^2$, then $\mathrm{gluedClass}(D, u, v) = 0$. The proof uses
+        the explicit singular prism operator $\mathrm{prism2}$ on $2$-chains (reusing
+        \texttt{vsimplex} and \texttt{boundary\_vsimplex} from
+        \texttt{ClassBiholo.Prism}) together with an explicit $2$-term degenerate $3$-chain filling
+        the constant-in-time boundary prism on $\mathrm{rim}$.
+  \item \texttt{gluedClass\_rescaled}: if $u_1, u_2 : \mathrm{Cap}(\gamma)$ agree on the outer
+        annulus $\{z \in D^2 : r_0 \le \|z\| \le 1\}$, then
+        $\mathrm{gluedClass}(D, u_1, u_2) = \mathrm{gluedClass}(D, u_1(r_0 \cdot), u_2(r_0 \cdot))$.
+        This is obtained by subdividing $D$ into a rescaled inner disk plus two annulus
+        $2$-simplices (\texttt{radialSubdivChain}) and invoking disk-chain independence from
+        \texttt{SphereImageStatement X}.
+\end{itemize}
+
+\subsection{\texttt{CapOps.lean}: Unified Collar Extension and Sphere Operations}
+All cap-transport and recapping constructions are unified under a single collar-extension operator
+\texttt{extendCap} along a \texttt{LoopCollar}:
+\begin{itemize}
+  \item \texttt{gluedClass\_extendCap} and \texttt{capClass\_extendCap\_congr}: collar extension
+        preserves \texttt{gluedClass} on the nose via \texttt{gluedClass\_rescaled}.
+  \item \texttt{retractCap\_extendCap\_homotopicRel}, \texttt{capClass\_retractCap\_extendCap},
+        and \texttt{capClass\_extendCap\_retractCap}: extending along $H$ and retracting along
+        $H^{\mathrm{rev}}$ is homotopic rel $\partial D^2$ to the identity cap.
+  \item Path conjugation \texttt{conjSphere}, sphere grafting \texttt{graftSphere}, and difference
+        sphere extraction \texttt{diffSphere} are all instances of \texttt{extendCap}, yielding
+        \texttt{gluedClass\_conjSphere}, \texttt{gluedClass\_graftSphere}, and
+        \texttt{gluedClass\_diffSphere}.
+\end{itemize}
+
+\subsection{\texttt{Topology.lean}: Local Trivializations and Covering Map}
+\begin{itemize}
+  \item \texttt{continuous\_evalLoop}: the smooth-plot topology \texttt{nullLoopTopology} is finer
+        than the compact-open topology on $C(S^1, X)$ (via the open quotient map
+        $\mathbb{R} \to \mathbb{R}/\mathbb{Z} \simeq S^1$).
+  \item For each $l_0 : \mathrm{NullLoop}(M, x)$, the $C^0$-open neighborhood
+        $\mathrm{loopNbhd}(R, l_0) = \{l : \operatorname{dist}(f \circ l_0, f \circ l) < \varepsilon\}$
+        carries the collar homotopy \texttt{loopCollar}.
+  \item \texttt{coverTriv}: extends/retracts cap classes over $\mathrm{loopNbhd}(R, l_0)$ with
+        discrete fiber \texttt{DiscreteCap D l_0.loop}. Continuity of the forward map into the
+        discrete fiber follows from $C^0$-local constancy on \texttt{Filled M x}: two retracted
+        caps within ambient distance $\varepsilon$ are homotopic rel $\partial D^2$ via
+        \texttt{R.interp}. This gives \texttt{isCoveringMap\_base}.
+\end{itemize}
+
+\subsection{\texttt{DeckAction.lean} and \texttt{Basic.lean}: Deck Action and Assembly}
+\begin{itemize}
+  \item \texttt{exists\_unique\_recaps} and \texttt{gluedClass\_mem\_sphereGroup} use
+        \texttt{SphereImageStatement X} together with \texttt{conjSphere}, \texttt{graftSphere},
+        and \texttt{diffSphere} along a path from $x$ to $u(0)$ built from \texttt{l.component}.
+  \item \texttt{deckAction} satisfies all algebraic, freeness, transitivity, and \texttt{orbitODE}
+        axioms; \texttt{continuous\_deckAction} follows from \texttt{deckAction\_comm\_triv},
+        which expresses \texttt{deckAction a} inside \texttt{coverTriv} as
+        $(l, c) \mapsto (l, \mathrm{fiberAction}(a, c))$.
+  \item \texttt{Basic.proved} assembles \texttt{CoverStep}.
+\end{itemize}
+
+\end{document}
