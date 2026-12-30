@@ -1,0 +1,23 @@
+\section{Section Comparison Match Core}
+
+We prove \texttt{SectionMatchComparisonAll} for a closed oriented smooth manifold $B$ of dimension $n$, a smooth rank-$r$ real vector bundle $E \to B$, a smooth section $s : B \to E$ with zero locus $Z = s^{-1}(0)$, an orientation system $O$ on $Z$, and the associated section implicit atlas $A$ with boundary $\partial A = \emptyset$.
+
+\subsection{Outline of the Proof}
+
+\begin{enumerate}
+\item \textbf{Steenrod-to-relative comparison isomorphism on empty boundary.}
+When $\partial A = \emptyset$, the transport complex of the local nerve system on any simplex supported in $\partial A$ is subsingleton. Consequently, the canonical map
+\[
+\mathrm{steenrodToRelative} : H^{\mathrm{St}}_{n-r}(Z; \mathbb{Q}) \longrightarrow H^{\mathrm{rel}}_{n-r}(Z, \partial A; \mathbb{Q})
+\]
+is an isomorphism in every degree.
+
+\item \textbf{Simultaneous vanishing of virtual classes.}
+For any two virtual inputs $I_1, I_2$ on the same atlas $A$ with units $h$, their obstruction traces $\tau_1, \tau_2$ coincide on $H_0(\mathrm{vectorMinus}(A))$ because both are normalized on the universal vector class. Lifting the quasi-isomorphism $\mu_0$ between any two virtual resolutions $W_1, W_2$ produces a chain map $a : \mathrm{relativeFiber}(W_2) \to \mathrm{relativeFiber}(W_1)$ such that $[W_2.y] = [a \circ W_1.y]$ in $K$-homotopy, by naturality of the virtual class. By symmetry, $[W_1.y] = 0 \iff [W_2.y] = 0$. Moreover, for any virtual class representative $z$ satisfying $\mathrm{IsVirtualClass}(W, z)$, we have $z = 0 \iff [W.y] = 0$.
+
+\item \textbf{Single-degree automorphism adjustment.}
+In any $\mathbb{Q}$-vector space $V$, if $u, v \in V$ satisfy $u = 0 \iff v = 0$, there exists a $\mathbb{Q}$-linear automorphism $\varphi : V \xrightarrow{\sim} V$ with $\varphi(u) = v$ (identity if $u = v = 0$, scalar multiplication if $u, v$ are linearly dependent, and swapping the two basis vectors on $\mathrm{span}_{\mathbb{Q}}\{u, v\}$ extended by the identity on a complementary subspace otherwise).
+
+\item \textbf{Conclusion.}
+Starting from the base section model comparison isomorphism at all degrees, we apply the above simultaneous-vanishing equivalence to show that the section model class and the Steenrod virtual class transferred via $\mathrm{steenrodToRelative}$ vanish simultaneously in degree $n - r$. Composing the base isomorphism at degree $n - r$ with the resulting $\mathbb{Q}$-linear automorphism matches the two classes while preserving the isomorphism in all degrees, proving \texttt{SectionMatchComparisonAll}.
+\end{enumerate}
