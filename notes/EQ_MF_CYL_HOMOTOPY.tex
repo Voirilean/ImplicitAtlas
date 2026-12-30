@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{EQ · Pardon §8.7 · 饱和 MF 链的柱体同伦 (\texttt{EQ\_MF\_CYL\_HOMOTOPY})}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\begin{document}
+\maketitle
+
+\section{目标陈述}
+设 $Y$ 为饱和 MF 集（\texttt{Y.toFaceIndex.IsSaturated}），$X, Z$ 为拓扑空间，$f, g : X \to Z$ 为连续映射，且 $F : X \times [0,1] \to Z$ 为连接 $f$ 与 $g$ 的同伦（满足 $F(x, 0) = f(x)$ 与 $F(x, 1) = g(x)$）。证明存在链同伦算子
+\[
+  H_n : C^{\mathrm{MF}}_n(Y; X) \longrightarrow C^{\mathrm{MF}}_{n+1}(Y; Z) \qquad (n \ge 0)
+\]
+满足：
+\begin{align*}
+  \partial_0 \circ H_0 &= g_* - f_*, \\
+  \partial_{n+1} \circ H_{n+1} + H_n \circ \partial_n &= g_* - f_* \qquad (\forall n \ge 0).
+\end{align*}
+
+\section{形式化架构}
+证明分为三个模块实现：
+\begin{enumerate}
+  \item \texttt{ProdCells.lean}：构造 PL 胞腔的笛卡尔积 $M \times N$（\texttt{PLCellsData.prod}），证明其满足 \texttt{IsPLCells}，建立积拓扑与嵌入式诱导拓扑的一致性（\texttt{prod\_topology\_eq}），并证明积的闭面分解与维数可加性。
+  \item \texttt{CylinderMF.lean}：基于标准单纯形 MF 集 $\Delta^\bullet$（\texttt{stdSimplexMF}），构造柱体 MF 集 $\mathrm{cylMF}(Y) = Y \sqcup (Y \times \Delta^1)$，其中左支索引 $Y$、右支索引 $Y \times \Delta^1$，且 $\Delta^1$ 的两个 $0$-维边界面 $t_0, t_1$ 分别通过单位 PL 等价 $M \times \Delta^0 \cong M$ 映射到左支，而侧边界面 $(s, \mathrm{top}_{\Delta^1})$ 映射到右支子胞腔。验证 $\mathrm{cylMF}(Y)$ 为合法严格 MF 集，且自然嵌入 $\iota : Y \hookrightarrow \mathrm{cylMF}(Y)$ 为有效严格单射态射。
+  \item \texttt{Main.lean}：利用 $Y$ 的饱和性对单射 $\iota : Y \hookrightarrow \mathrm{cylMF}(Y)$ 取得有效收缩态射 $\psi : \mathrm{cylMF}(Y) \to Y$（满足 $\psi \circ \iota = \mathrm{id}_Y$），进而构造链同伦 $H_n$ 并完成边界恒等式的逐生成元验证。
+\end{enumerate}
+
+\section{关键论证步骤}
+\begin{enumerate}
+  \item \textbf{链同伦算子定义}：取标准 $1$-单纯形定向 $\omega_1 \in \mathrm{Or}(\Delta^1)$（其两个边界面满足 $\partial_{t_0}\omega_1 = \omega_0$、$\partial_{t_1}\omega_1 = -\omega_0$，对应顶点 $1$ 与顶点 $0$）。对每个 $n$-维生成元 $(i, \alpha) \otimes \omega$，令 $\mathrm{cylMap}(\alpha) : Y_{\psi(\mathrm{inr}\,i)} \to Z$ 为 $F \circ (\alpha \times t) \circ (\psi_{\mathrm{inr}\,i})^{-1}$，定义
+  \[
+    H_n\bigl((i, \alpha) \otimes \omega\bigr) = (-1)^n \bigl(\psi(\mathrm{inr}\,i),\, \mathrm{cylMap}(\alpha)\bigr) \otimes \psi_*\bigl(\omega \times \omega_1\bigr).
+  \]
+  \item \textbf{边界展开与面分解}：计算 $\partial (H_n((i, \alpha) \otimes \omega))$ 时，沿层同构 $\psi_{\mathrm{strat}}(\mathrm{inr}\,i)$ 将对 $Y_{\psi(\mathrm{inr}\,i)}$ 的边界面求和重索引为对 $(s, t) \in \mathrm{face}(i) \times \mathrm{face}(\Delta^1)$ 的二重求和，并将 $t$ 按 $\mathrm{top}_{\Delta^1}$、$t_0$（对应 $t=1$）、$t_1$（对应 $t=0$）三项拆分。
+  \item \textbf{定向自然性与符号匹配}：
+  \begin{itemize}
+    \item 当 $t \in \{t_0, t_1\}$ 时，仅当 $s = \mathrm{top}_i$ 时子胞腔维数为 $n$；结合 \texttt{ProductFaceOrientationRight} 与右单位定向引理 \texttt{prodOr\_rightUnit}，得到定向系数 $(-1)^n \cdot (-1)^n \cdot (+1) = +1$（对应 $t_0$ 即 $g \circ \alpha$）与 $(-1)^n \cdot (-1)^n \cdot (-1) = -1$（对应 $t_1$ 即 $f \circ \alpha$）。
+    \item 当 $t = \mathrm{top}_{\Delta^1}$ 时，利用 \texttt{ProductFaceOrientationLeft} 与定向推进的函子性 \texttt{faceOr\_pushOr}，得到与 $-H_{n-1}(\partial_n((i, \alpha) \otimes \omega))$ 相抵消的侧边界项（在 $n=0$ 时因无 $(-1)$-维边界面而为零）。
+  \end{itemize}
+\end{enumerate}
+
+综上，对所有 $n \ge 0$ 成立 $\partial_0 H_0 = g_* - f_*$ 与 $\partial_{n+1} H_{n+1} + H_n \partial_n = g_* - f_*$，完成 Pardon §8.7 饱和 MF 链柱体同伦的完整无 \texttt{sorry} 形式化证明。
+
+\end{document}
