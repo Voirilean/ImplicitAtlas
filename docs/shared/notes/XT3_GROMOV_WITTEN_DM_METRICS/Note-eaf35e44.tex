@@ -1,0 +1,43 @@
+\section{稳定曲线的相容度量与全纯图册}
+\label{sec:xt3-gw-dm-metrics}
+对应声明为
+\texttt{ImplicitAtlas.Impl.Full.GW.DMMetrics.Basic.proved}。
+
+\paragraph{范围与出处。}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+定义 9.1.1 给出稳定带标记节曲线、紧的模空间及遗忘最后标记并稳定化的通用曲线描述。
+式 (B.1.3) 在局部底上拉回通用曲线。依第 9.2 节脚注 32，
+局部族的纤维保留实际曲线，而到粗通用曲线的映射可以把同轨道的点识别。
+这里证明这些曲线空间上的相容度量与全纯片同时存在，不涉及映射空间的粘合定理。
+
+\paragraph{紧性与闭图。}
+固定 $2g+n>2$。在规范的粗模拓扑上，
+\texttt{versal\_cover} 给出覆盖，\texttt{separated\_all} 给出分离性。
+\texttt{compactDM} 直接使用
+\texttt{Covers.prove\_record} 和 \texttt{Covers.all\_records}
+处理 \texttt{Covers.smooth\_limits} 所需的各个
+$3\leq r\leq 3g+n+4$、$0<d\leq g+1$ 的情形。
+由此，含光滑曲线集合的非平凡滤子有聚点。
+\texttt{compact\_of\_smooth\_limits} 用光滑轨迹的稠密性和局部紧性
+得到全空间紧性。这些引理适用于每个稳定型，包括 $(0,3)$、$(1,1)$ 和 $(2,0)$。
+
+\texttt{continuousAdd} 证明从带点粗空间到多一个标记的模空间的增点映射连续。
+在万有片的总空间上，普通点用 \texttt{Label.add\_regular}，
+节点和已有标记用 \texttt{all\_special}。
+后一结论只给出沿稠密普通轨迹的连续性，故还需用
+\texttt{continuous\_of\_within\_dense} 及目标的闭邻域性质得到全空间连续性。
+再由 \texttt{add\_continuous} 下降，配合分离性用
+\texttt{graph\_of\_add} 得到稳定化收缩的闭图。
+
+\paragraph{同一组见证。}
+将上述覆盖、紧性、分离性和闭图同时送入
+\texttt{choose\_partial}，把亏格谓词取为恒真。
+所得度量族 $D$ 对所有指标满足 \texttt{ContinuousFibres}。
+同一次选择的图册 $A$ 在每个稳定型上逐片满足
+\texttt{CurvePatchHolomorphic}，即纤维正规化到族总空间的映射全纯。
+该选择同时给出万有性、图册比较和最后截面比较。
+对额外 $r$ 个标记和目标零个额外标记，在这些片上应用
+\texttt{all\_changes} 与 \texttt{Label.descend} 得到局部重标记。
+因此 \texttt{rigid} 给出相同 $D$ 的刚化邻域基比较。
+此处没有将两个独立存在命题选出的度量或图册认同。
