@@ -294,6 +294,10 @@ import ImplicitAtlas.Impl.Full.EQ.MFSaturate.Good
 import ImplicitAtlas.Impl.Full.EQ.MFSaturate.Levels
 import ImplicitAtlas.Impl.Full.EQ.MFSaturate.Main
 import ImplicitAtlas.Impl.Full.EQ.MFSimplexFrame.Main
+import ImplicitAtlas.Impl.Full.EQ.MFSimplexModel.Cells.BallOrient
+import ImplicitAtlas.Impl.Full.EQ.MFSimplexModel.Cells.Main
+import ImplicitAtlas.Impl.Full.EQ.MFSimplexModel.Cells.SimplexCube
+import ImplicitAtlas.Impl.Full.EQ.MFSimplexModel.Cells.StrictAndFace
 import ImplicitAtlas.Impl.Full.EQ.MFSimplexModel.Orient.Main
 import ImplicitAtlas.Impl.Full.EQ.MFSquareZero.Main
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Face.Basic

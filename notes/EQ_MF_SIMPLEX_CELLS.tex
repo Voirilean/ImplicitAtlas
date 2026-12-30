@@ -1,0 +1,18 @@
+\section*{EQ\_MF\_SIMPLEX\_CELLS: Geometric Validity of the Standard Simplex MF-Set}
+
+We prove \texttt{SimplexMFSetValid}, i.e.\ \texttt{simplexFaceIndex.Valid} $\wedge$ \texttt{strictFaces simplexFaceIndex}, for the standard simplex \texttt{FaceIndex} $\Delta^\bullet$ defined in \texttt{ImplicitAtlas.Specs.Full.EQ.SimplexModelSplit} (Pardon, Example~8.7.5).
+
+\begin{enumerate}
+  \item \textbf{Explicit PL homeomorphism $\Delta^k \simeq_{\mathrm{PL}} [0,1]^k$} (\texttt{SimplexCube.lean}):
+  Dropping the $0$-th barycentric coordinate identifies $\Delta^k$ affinely with the corner simplex $K_k = \{u \in \mathbb{R}_{\ge 0}^k : \sum_i u_i \le 1\}$.
+  The coordinate-ordering map $\Phi(u)_i = \sum_{m=1}^k \min(u_i, u_m)$ is linear on each ordering cone $S_\pi = \{u \in K_k : u_{\pi(0)} \le \cdots \le u_{\pi(k-1)}\}$, maps $S_\pi$ bijectively onto the ordered simplex $C_\pi \subseteq [0,1]^k$ with explicit linear inverse $\Psi_\pi$, and sends the strict interior $\{x \in \Delta^k : \forall j, x_j > 0\}$ onto $(0,1)^k$.
+
+  \item \textbf{Strict transitivity and face identifications} (\texttt{StrictAndFace.lean}):
+  Using \texttt{Finset.orderEmbOfFin\_unique}, the strictly increasing face embeddings $\Delta^{|s|-1} \hookrightarrow \Delta^n$ satisfy strict transitivity (\texttt{strictFaces simplexFaceIndex}) and induce linear PL face identifications (\texttt{IsFaceIdentification}).
+
+  \item \textbf{PL ball geometry, interior, and orientability} (\texttt{BallOrient.lean}):
+  For any PL $k$-ball $A \simeq_{\mathrm{PL}} [0,1]^k$, we establish connectedness, the PL manifold-with-boundary structure, identification of PL interior points with the preimage of $(0,1)^k$ via invariance of domain (\texttt{isOpen\_image\_of\_injOn}), and existence of a coherent orientation via \texttt{MFWellPosed.Sign.proved}.
+
+  \item \textbf{Assembly} (\texttt{Main.lean}):
+  Each closed face $(\Delta^n)^{\le s}$ is PL-equivalent to $\Delta^{|s|-1} \simeq_{\mathrm{PL}} [0,1]^{|s|-1}$, yielding \texttt{(simplexCells n).IsPLCells} and \texttt{simplexMFSetValid}.
+\end{enumerate}
