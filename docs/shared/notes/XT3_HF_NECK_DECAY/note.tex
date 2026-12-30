@@ -1,35 +1,65 @@
-\section{XT3\_HF\_NECK\_DECAY: Exponential Decay on Pseudo-Holomorphic Bubble Necks and Connecting Cylinders}
+\section{XT3\_HF\_NECK\_DECAY: Flat Reduction and Global Bounded Neck Proof for \texttt{RevisedNeckAnalysis}}
 
-\subsection{Target and Literature Alignment}
-This card proves
-\[
-  \texttt{ImplicitAtlas.Full.HF.HamiltonianFloerSplit.NeckDecayStep}
-  \;\equiv\;
-  \texttt{ImplicitAtlas.Full.HF.RevisedNeckAnalysis},
-\]
-corresponding to John Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Proposition B.11.1 (pp.~158--162, Lemmas B.11.2--B.11.4) and Proposition C.11.1 / Lemma C.11.2 (pp.~188--191, equation (C.11.4)).
-
-The statement \texttt{RevisedNeckAnalysis} (defined in \texttt{Specs/Full/HF/MorseRevisedRegularity.lean}) is the conjunction of:
+\subsection{Exact Scope of This Parent Card}
+This parent card proves:
 \begin{enumerate}
-  \item \texttt{AN.AsymptoticGapPositive}: positivity of the variational spectral gap $\delta = \texttt{asymptoticGap}\,J\,\Gamma > 0$ for a non-degenerate, symmetric, smooth periodic asymptotic operator $A_\gamma \xi = J(\partial_t \xi + \Gamma \xi)$ with $J^2 = -1$ on a finite-dimensional nontrivial real inner product space $V$ (Pardon C.11.1, p.~188).
-  \item $\forall n : \mathbb{N},\; \texttt{AN.NeckDecayStatement}\; n \wedge \texttt{AN.BubbleNeckEstimate}\; n$: all positive-order derivative decay estimates $|D^{k+1} u(s,t)| \le c_k e^{\mu(|s|-R)} (\int_{\partial} |du/dt|^2)^{1/2}$ on long $J$-holomorphic necks, both for globally bounded necks on $\mathbb{R} \times S^1$ and for finite bubble necks $[-R, R] \times S^1 \to B_{2n}(1)$ with explicit $C^{k+1}$ bound $B$ on $J$ (Pardon Prop.~B.11.1, pp.~158--162).
-  \item $\forall V\; [\texttt{InnerProductSpace}\;\mathbb{R}\;V],\; \texttt{AN.ConnectingCylinderDecay}\; V$: exponential decay estimates (a) on $S^1 \times [0,\infty)$, symmetrically on $S^1 \times (-\infty, 0]$, and (b) on $S^1 \times [0, N]$ for small periodic solutions $\xi$ of the connecting cylinder equation (C.11.4), $\partial_s \xi + J \partial_t \xi + A(\xi) \partial_t \xi + Q(\xi) = 0$ (Pardon Prop.~C.11.1, pp.~188--191).
+  \item A complete, $0$-\texttt{sorry} proof of the global bounded neck estimate
+  \[
+    \forall n : \mathbb{N},\quad \texttt{ImplicitAtlas.Full.AN.NeckDecayStatement}\; n
+  \]
+  absorbed directly in \texttt{Impl/Full/XP/Completion/HamiltonianFloer/NeckDecay/Global.lean}; and
+  \item A complete, $0$-\texttt{sorry} conditional reduction in
+  \texttt{Impl/Full/XP/Completion/HamiltonianFloer/NeckDecay/Reduction.lean} and
+  \texttt{NeckDecay/Basic.lean} assembling
+  \[
+    \texttt{ImplicitAtlas.Full.HF.HamiltonianFloerSplit.NeckDecayStep}
+    \;\equiv\;
+    \texttt{ImplicitAtlas.Full.HF.RevisedNeckAnalysis}
+  \]
+  from six mutually independent flat \texttt{PROOF} child obligations declared in the immutable
+  contract \texttt{Specs/Full/HF/NeckDecaySplit.lean}.
 \end{enumerate}
+The six child analytic estimates themselves remain open obligations to be completed independently by the six child cards listed in Section~\ref{sec:children}.
 
-\subsection{Flat Proof-Carrying Decomposition}
-We decompose \texttt{NeckDecayStep} via \texttt{Specs/Full/HF/NeckDecaySplit.lean} into seven mutually independent flat \texttt{PROOF} obligations matching Pardon's exact lemma structure, with a complete $0$-\texttt{sorry} reduction in \texttt{Impl/Full/XP/Completion/HamiltonianFloer/NeckDecay/Basic.lean}:
-\begin{enumerate}
-  \item \texttt{XT3\_HF\_NECK\_GAP} (\texttt{AsymptoticGapStep} $\equiv$ \texttt{AN.AsymptoticGapPositive}): spectral gap positivity via Arzel\`a--Ascoli and real-analytic ODE regularity for $\xi' = -\Gamma \xi$ (Pardon C.11.1).
-  \item \texttt{XT3\_HF\_NECK\_GLOBAL} (\texttt{GlobalNeckDecayStep} $\equiv \forall n,\; \texttt{AN.NeckDecayStatement}\; n$): global bounded $J$-holomorphic necks on $\mathbb{R} \times S^1$ (Pardon B.11.1; extends \texttt{GuardsRegression.neckDecayStatement\_zero}).
-  \item \texttt{XT3\_HF\_NECK\_BUBBLE\_L2} (\texttt{BubbleNeckL2Decay}): $W^{1,2}$ exponential energy decay on finite bubble necks $[-R, R] \times S^1$ (Pardon Lemma B.11.2, pp.~159--160).
-  \item \texttt{XT3\_HF\_NECK\_BUBBLE\_GRAD} (\texttt{BubbleNeckGradBound}): interior $W^{1,2} \to W^{1,\infty}$ gradient bound on $[-1/2, 1/2]^2 \subset [-1, 1]^2$ for small-energy $J$-holomorphic maps (Pardon Lemma B.11.3, pp.~160--161).
-  \item \texttt{XT3\_HF\_NECK\_BUBBLE\_REG} (\texttt{BubbleNeckHigherReg}): interior $W^{1,\infty} \to C^{k+1}$ elliptic/Schauder regularity linearly in the gradient bound $M \le \varepsilon$, with $\varepsilon$ independent of $k, B$ and depending only on $\sup_{j \le k+1} \|D^j J\| \le B$ (Pardon Lemma B.11.4, pp.~161--162).
-  \item \texttt{XT3\_HF\_NECK\_CYL\_L2} (\texttt{ConnectingCylinderL2Decay}): $L^2$ exponential decay on $[0,\infty)$, $(-\infty, 0]$, and $[0, N]$ via $f''(s) \ge 4\mu^2\delta^2 f(s)$ and the 1D maximum principle (Pardon Prop.~C.11.1, pp.~188--190).
-  \item \texttt{XT3\_HF\_NECK\_CYL\_REG} (\texttt{ConnectingCylinderInteriorReg}): interior $L^2 \to C^k$ elliptic bootstrap on $S^1 \times [-1, 1]$ at $s = 0$ (Pardon Lemma C.11.2, pp.~190--191).
-\end{enumerate}
-
-\subsection{Zero-Gap Reduction Summary}
+\subsection{Literature Alignment and Platform Generalization Distinction}
+The target \texttt{RevisedNeckAnalysis} (defined in \texttt{Specs/Full/HF/MorseRevisedRegularity.lean}, referencing \texttt{Specs/Full/AN/NeckDecay.lean} and \texttt{Specs/Full/AN/GluingGerm.lean}) is motivated by John Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6:
 \begin{itemize}
-  \item For \texttt{AN.BubbleNeckEstimate}, given $\mu < 1$ we pass to $\mu' = \max(\mu, 0) \in [0, 1)$, translate $v(\sigma, \tau) = u(s_0 + \sigma, t_0 + \tau)$ for $|s_0| \le R - 1$, use $1$-periodicity in $t$ on the open interval $\sigma \in (-1, 1)$ to bound the unit-square $W^{1,2}$ energy $E_{\mathrm{sq}} \le 2 C_1 e^{2\mu'(|s_0|+1-R)} E_{\partial}$, feed $E_{\mathrm{sq}} < \varepsilon_2$ into \texttt{BubbleNeckGradBound} to obtain $M = C_2 \sqrt{E_{\mathrm{sq}}} \le \varepsilon_3$ on $[-1/2, 1/2]^2$, and apply \texttt{BubbleNeckHigherReg} to conclude $\|D^{k+1} u(s_0, t_0)\| \le c e^{\mu(|s_0|-R)} \sqrt{E_\partial}$.
-  \item For \texttt{AN.ConnectingCylinderDecay}, given $\mu < 1$ we pass to $\mu' = \max(\mu, 0) \in [0, 1)$, translate $\eta(t, s) = \xi(t, s + s_0)$ using the $s$-independence of $A, Q$ from \texttt{AN.ConnectingCylinderData}, integrate the $L^2$ bounds of \texttt{ConnectingCylinderL2Decay} over $s \in [-1, 1]$, apply $\sqrt{a^2 + b^2} \le a + b$ in the finite-interval case, and feed the resulting local $L^2$ bound into \texttt{ConnectingCylinderInteriorReg} to obtain all three decay estimates with a uniform sequence $c_k = c_{2,k}\sqrt{2}\,e^{\mu'\delta}$.
+  \item Proposition B.11.1 and Lemmas B.11.2--B.11.4 (pp.~158--162): exponential decay and interior regularity on finite $J$-holomorphic bubble necks $[-R, R] \times S^1 \to B_{2n}(1)$ (with $S^1 = \mathbb{R}/\mathbb{Z}$ in the Lean specification).
+  \item Proposition C.11.1 and Lemma C.11.2 (pp.~188--191, equation (C.11.4)): spectral gap positivity and exponential decay on connecting cylinders over $[0,\infty)$, $(-\infty, 0]$, and $[0, N]$.
+\end{itemize}
+
+\paragraph{Important distinction regarding arbitrary real inner product spaces $V$.}
+Pardon's Propositions C.11.1 and C.11.2 (pp.~188--191) are formulated in the finite-dimensional geometric setting of a unitary trivialization of $\gamma^* TM$ with $J^2 = -1$. In contrast, the platform target \texttt{AN.ConnectingCylinderDecay V} (quantified over all \texttt{(V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V] [InnerProductSpace ℝ V]}) omits \texttt{[FiniteDimensional ℝ V]}, \texttt{[CompleteSpace V]}, and $J(t)^2 = -1$, retaining only smoothness (\texttt{ContDiff ℝ ⊤}), $1$-periodicity, $L^2$-symmetry of \texttt{AN.asymptoticOperator J Γ}, and positivity of the variational spectral gap $0 < \texttt{AN.asymptoticGap J Γ}$. We do \emph{not} claim that Pardon's original paper covers arbitrary (possibly infinite-dimensional or non-complete) real inner product spaces $V$: the two cylinder child obligations \texttt{ConnectingCylinderL2Decay} and \texttt{ConnectingCylinderInteriorReg} preserve the exact platform typeclass hypotheses verbatim, and deriving skew-adjointness, uniform lower bounds for $J(t)$, and interior elliptic coercivity purely from symmetry and $0 < \texttt{asymptoticGap J Γ}$ is an explicit additional functional-analytic obligation of those two child cards.
+
+\paragraph{Point-location convention for \texttt{ConnectingCylinderInteriorReg}.}
+Whereas Pardon's Lemma C.11.2 (pp.~190--191) states the interior derivative bound on $[0,1]^2$ at $(0,0)$ for a perturbed $J$-holomorphic map $u + \xi$, our child obligation \texttt{ConnectingCylinderInteriorReg} states the interior $L^2 \to C^k$ bound on the cylinder slice $S^1 \times [-1, 1]$ at the centered section $s = 0$, namely $\|D^k \xi(t, 0)\| \le c_k (\int_{-1}^1 \int_0^1 \|\xi(t', s)\|^2\,dt'\,ds)^{1/2}$. The parent reduction \texttt{NeckDecay/Reduction.lean} shifts arbitrary interior slices $s_0$ to $0$ using the $s$-independence of $A$ and $Q$ in \texttt{AN.ConnectingCylinderData}.
+
+\subsection{Direct Proof Absorbed in Parent (\texttt{NeckDecay/Global.lean})}
+For \texttt{AN.NeckDecayStatement n}, the hypothesis \texttt{AN.IsHolomorphicNeck n J u} imposes global boundedness $\|u(s, t)\| < 1$ and $u_t = J(u) u_s$ for all $(s, t) \in \mathbb{R} \times \mathbb{R}$. Choosing $\varepsilon = 1/4$ and defining the circle action
+\[
+  A(s) := \frac{1}{2} \int_0^1 \langle J_{\mathrm{std}}\, u(s, t),\, u_t(s, t) \rangle_{\mathrm{E}}\, dt,
+\]
+mixed-partial symmetry and $1$-periodicity in $t$ yield
+\[
+  A'(s) = \int_0^1 \langle J_{\mathrm{std}}\, u_s(s, t),\, u_t(s, t) \rangle_{\mathrm{E}}\, dt
+  \ge \frac{1}{2} \int_0^1 \|u_s(s, t)\|_{\mathrm{E}}^2\, dt \ge 0.
+\]
+Using $\|u\| < 1$, $\|J - J_{\mathrm{std}}\| \le 1/4$, and Cauchy--Schwarz gives the global Riccati differential inequality $A'(s) \ge \frac{1}{4} A(s)^2$ for all $s \in \mathbb{R}$. Any everywhere-differentiable solution on all of $\mathbb{R}$ must vanish identically ($A \equiv 0$, else $-1/A$ blows up in finite time), forcing $A' \equiv 0$, $u_s \equiv 0$, $u_t = J(u) u_s \equiv 0$, so $u$ is constant and $D^{k+1} u \equiv 0$.
+
+\subsection{Six Flat Independent Child Obligations}
+\label{sec:children}
+All six children are mutually independent (\texttt{dependsOn = []}) with pairwise disjoint sibling directories under \texttt{Impl/Full/XP/Completion/HamiltonianFloer/}:
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_NECK\_GAP} (\texttt{AsymptoticGapStep} $\equiv$ \texttt{AN.AsymptoticGapPositive}, Pardon C.11.1, p.~188): positive spectral gap for non-degenerate symmetric $A_\gamma$ with $J^2 = -1$ on finite-dimensional nontrivial $V$.
+  \item \texttt{XT3\_HF\_NECK\_BUBBLE\_L2} (\texttt{BubbleNeckL2Decay}, Pardon Lemma B.11.2, pp.~159--160): $W^{1,2}$ exponential energy decay on $[-R, R] \times S^1$.
+  \item \texttt{XT3\_HF\_NECK\_BUBBLE\_GRAD} (\texttt{BubbleNeckGradBound}, Pardon Lemma B.11.3, pp.~160--161): small-energy $W^{1,2} \to W^{1,\infty}$ gradient bound from $[-1, 1]^2$ to $[-1/2, 1/2]^2$.
+  \item \texttt{XT3\_HF\_NECK\_BUBBLE\_REG} (\texttt{BubbleNeckHigherReg}, Pardon Lemma B.11.4, pp.~161--162): linear-in-$M$ higher regularity $W^{1,\infty} \to C^{k+1}$ at $(0,0)$ on $[-1/2, 1/2]^2$ with $\varepsilon$ independent of $k, B$ and depending only on $\sup_{j \le k+1} \|D^j J\| \le B$.
+  \item \texttt{XT3\_HF\_NECK\_CYL\_L2} (\texttt{ConnectingCylinderL2Decay}, motivated by Pardon Prop.~C.11.1, pp.~188--190, preserving arbitrary real inner product space $V$): $L^2$ exponential decay on $[0,\infty)$, $(-\infty, 0]$, and $[0, N]$ for $0 \le \mu < 1$.
+  \item \texttt{XT3\_HF\_NECK\_CYL\_REG} (\texttt{ConnectingCylinderInteriorReg}, motivated by Pardon Lemma C.11.2, pp.~190--191, preserving arbitrary real inner product space $V$): centered interior $L^2 \to C^k$ bound at $s = 0$ on $S^1 \times [-1, 1]$.
+\end{enumerate}
+
+\subsection{Zero-Gap Reduction Summary (\texttt{NeckDecay/Reduction.lean} \& \texttt{Basic.lean})}
+\begin{itemize}
+  \item \texttt{bubbleNeck\_from\_split}: for any $\mu < 1$, passes to $\mu' = \max(\mu, 0) \in [0, 1)$, chooses explicit $\varepsilon = \min(\varepsilon_1, \varepsilon_2, \varepsilon_3, \varepsilon_2/(2C_1+1), \varepsilon_3^2/(2C_1 C_2^2 + 1)) > 0$ (independent of $k, B$), translates $v(\sigma, \tau) = u(s_0 + \sigma, t_0 + \tau)$ for $|s_0| \le R - 1$, uses $1$-periodicity on the open interval $\sigma \in (-1, 1)$ to get $E_{\mathrm{sq}} \le 2 C_1 e^{2\mu'(|s_0|+1-R)} E_\partial < \varepsilon_2$, applies \texttt{BubbleNeckGradBound} to obtain $M = C_2\sqrt{E_{\mathrm{sq}}} \le \varepsilon_3$ on $[-1/2, 1/2]^2$, and applies \texttt{BubbleNeckHigherReg} to obtain $\|D^{k+1} u(s_0, t_0)\| \le c e^{\mu(|s_0|-R)} \sqrt{E_\partial}$.
+  \item \texttt{connectingCylinder\_from\_split}: for any $\mu < 1$, passes to $\mu' = \max(\mu, 0) \in [0, 1)$, chooses $\varepsilon = \min(\varepsilon_1, \varepsilon_2) > 0$, translates $\eta(t, s) = \xi(t, s + s_0)$ using $s$-independence of $A, Q$, integrates the $L^2$ bounds of \texttt{ConnectingCylinderL2Decay} over $s \in [-1, 1]$, applies $\sqrt{a^2 + b^2} \le a + b$ in the finite-interval case, and applies \texttt{ConnectingCylinderInteriorReg} to conclude all three decay assertions with $c_k = c_{2,k}\sqrt{2}\,e^{\mu'\delta}$.
 \end{itemize}
