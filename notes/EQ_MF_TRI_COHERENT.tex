@@ -1,0 +1,44 @@
+\section{Coherent triangulations of MF-sets (\texttt{EQ\_MF\_TRI\_COHERENT}, Pardon Lemma 8.7.7)}
+
+\subsection{Statement}
+Let $Y$ be an MF-set indexed by $I$ and let $\phi$ be a valid map from the MF-set of standard
+simplices to $Y$. There are ordered PL triangulations $T_i$ of all members $Y_i$ such that
+\begin{enumerate}
+\item the open part of each cell of $T_i$ lies in a single open face of $Y_i$;
+\item for every face $s$ of $Y_i$, pushing $T_{Y.\mathrm{child}(i,s)}$ forward along the face
+  identification gives exactly the cells of $T_i$ contained in the closed face $s$;
+\item $\phi_n \in T_{\phi(n)}$ for every $n$, with its given parametrisation.
+\end{enumerate}
+
+\subsection{Proof}
+The dimension of the member indexed by $Y.\mathrm{child}(i,s)$ equals $\dim s$
+(\texttt{MFChainOps.topDim\_child}), and $\dim s < \dim Y_i$ for $s \neq \mathrm{top}$
+(\texttt{MFProductOrient.dim\_le\_and\_eq}). We therefore choose the triangulations by induction
+on the dimension, all members of one dimension at once. The maximal face needs no argument:
+by strict identity it identifies $Y_i$ with itself.
+
+\paragraph{Images of simplices.} If $i = \phi(n)$ then $n = \dim Y_i$ is determined by $i$. Take for
+$T_i$ the maps $\phi_n \circ \iota_u$, where $\iota_u$ runs over the face inclusions of $\Delta^n$.
+Strictness of the simplex faces gives closure under faces, and the unique open face of
+$\Delta^n$ containing a point gives the unique open cell. For a proper face $\phi_n(s')$,
+compatibility of $\phi$ identifies the face with $Y_{\phi(\dim s')}$. The triangulation chosen
+there contains $\phi_{\dim s'}$, hence all its faces; these already cover by open cells, and a
+triangulation is exhausted by any subfamily that covers by open cells (\texttt{tri\_eq\_of\_cover}).
+So the lower triangulation is the one forced by $\phi$.
+
+\paragraph{Other members.} Let $B = \{x \mid \mathrm{strat}(x) \neq \mathrm{top}\}$ and let $D$ be the
+union of the pushed-forward triangulations of all proper faces. To see that $D$ triangulates $B$,
+only uniqueness of open cells needs an argument. Let $q$ be a cell of the face $s_1$, with open part
+in the open face $t_1$ of that face, and let $u$ be the corresponding face of $Y_i$. The closed face
+$t_1$ is closed, so the whole image of $q$ lies in it by density of the open simplex. By the
+face condition one level down, $q$ is pushed forward from the member of $t_1$, and strict
+transitivity rewrites the pushforward of $q$ as the pushforward of a cell $r$ of the member of $u$.
+Two cells of $D$ with a common open point therefore both come from the member of the face
+containing that point, where they coincide; face identifications are injective.
+
+The relative triangulation lemma (\texttt{MFPLTriRel.proved}, Lemma 8.7.7 extension step)
+extends $D$ to a triangulation $U$ of $Y_i$ in which every cell whose open part meets $B$
+belongs to $D$. Cells whose open part meets $B$ have constant open face because they come from
+$D$; all others have open part in the top face. For a proper face $s$, a cell of $U$ inside the
+closed face $s$ lies in $B$, hence in $D$, and shares an open point with a pushforward of a cell
+of the member of $s$; the two coincide.

@@ -340,6 +340,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFSimplexModel.Cells.StrictAndFace
 import ImplicitAtlas.Impl.Full.EQ.MFSimplexModel.Main
 import ImplicitAtlas.Impl.Full.EQ.MFSimplexModel.Orient.Main
 import ImplicitAtlas.Impl.Full.EQ.MFSquareZero.Main
+import ImplicitAtlas.Impl.Full.EQ.MFTriCoherent.Main
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Face.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Chart
