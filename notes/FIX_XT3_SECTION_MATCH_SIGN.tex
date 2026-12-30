@@ -1,0 +1,116 @@
+\section{Prop.\ 5.3.4 典范比较类的 $(n,r)$ 符号修正}
+
+\subsection{缺陷}
+
+\texttt{SectionMatchChoice.z} 是 \texttt{D.canonical.κ D.z\_loc} 的裸值，没有任何归一化符号。
+它与扰动虚类 \texttt{VFC.realizes} 之间差一个由链对偶与定向约定带来的符号。
+原 \texttt{SectionMatchAgreementAll} 与 \texttt{CanonicalWindowShadow} 在结论里直接写 \texttt{D.z d hdr}，
+因此在 $B=S^1$、$n=1$、$r=0$、$d=1$、$s=0$、空图册处应当为假。
+
+\subsection{修法}
+
+仿照 \texttt{VirtualEulerSignStatement} / \texttt{SectionSignRegularCase}：新增
+\texttt{SectionMatchAgreementFor sign} 与 \texttt{CanonicalWindowShadowFor sign}，结论改用
+\texttt{(sign n r : ℤ) • D.z d hdr}；原名改为 \texttt{∃ sign : ℕ → ℕ → ℤˣ, …For sign}。
+符号量词在所有几何数据之外，只依赖 $(n,r)$。
+\texttt{D.z}、\texttt{SectionMatchComparisonAll}、\texttt{SectionAgreement}、各 \texttt{Targets} 文本与上游陈述均未改动。
+
+这比 Pardon Prop.\ 5.3.4 的无符号等式弱：原文在其定向约定下没有这个符号。
+
+\subsection{证据等级}
+
+没有端到端的 Lean 反证。$S^1$ 例子的各部分如下。
+\begin{itemize}
+\item \textbf{机器验证（他人会话，本卡未复跑）。} 据 \texttt{XT3\_SECTION\_AGREE\_SHADOW} 卡上的反馈：
+  $S^1$ 流形、\texttt{SectionDataAtlas}、\texttt{SectionMatchChoice}、\texttt{VFC.realizes}、
+  多面体三角剖分与神经坐标取值这几段在其 \texttt{scratch/RefuteShadow.lean} 中编译通过，无占位证明。
+\item \textbf{仅源码推导。} \texttt{D.z} 一侧的值为 $-1$：
+  \texttt{regularSign 1 0 = stairSign 1 * crossSign 0 1} $=-1$，而 \texttt{chainSign (-1)} $=+1$。
+  把 \texttt{D.W.Θ} / \texttt{D.I'.τ} 接到 \texttt{regularSign} 的那一段没有编译通过（\texttt{whnf} 超时）。
+\item \textbf{未核。} 一般 $(n,r,d)$ 下 $\mu(\alpha\cup s^*\tau)$ 与「核基在前」定向零点集上 $\int\alpha$
+  之间的符号 $\chi(d,r)$；$r=0$ 或 $d=0$ 时为 $1$，上述 $S^1$ 例子不依赖它。
+  一般公式 $\varepsilon=(-1)^d\cdot\mathrm{crossSign}(r,d)\cdot\chi(d,r)$（$d=n-r$）因此只是推导。
+\item \textbf{推断。} 差值与 $B,E,s$、图册和选择数据无关。
+  生成元 \texttt{D.gen} 由 \texttt{Frame.proved} 的规格逐点钉定（$\theta_x(a_x)\varepsilon=[o_B]$，前提是 $\theta_x$ 单射），
+  并非任取到一个单位符号。
+\end{itemize}
+本修复只消除这个已知的符号错误，\textbf{不保证}修后的 AGREE / SHADOW 可证。
+
+\subsection{上游陈述不受影响（父卡 MATCH\_CORE 的用法）}
+
+机器验证：唯一前提取新的 \texttt{SectionMatchAgreementAll}，配合已完成的 DATA 与 COMPARE，
+可推出 \texttt{Targets/XT3\_STEENROD\_SECTION\_COMPARISON\_MATCH\_CORE} 的原目标；
+再配合 NEG 与 MODEL，可推出原样的 \texttt{SectionComparisonSummary}。
+做法是用单位 $\pm1$ 缩放 \texttt{SectionModelComparison}
+（\texttt{Comparison/Basic.lean} 里的 \texttt{adjustComparison} 是 \texttt{private}，不能从外部引用）。
+
+完整检查文件（不入主线）：\texttt{docs/shared/notes/FIX\_XT3\_SECTION\_MATCH\_SIGN/Reduction.lean.txt}。
+核心部分：
+\begin{verbatim}
+theorem castSteenrodH_zsmul {S : Type} [TopologicalSpace S] {k l : ℤ} (h : k = l) (a : ℤ)
+    (z : SteenrodH ℚ S k) : castSteenrodH h (a • z) = a • castSteenrodH h z := by
+  subst h; rfl
+
+section Scale
+
+variable {B : Type} [TopologicalSpace B] [T2Space B] {n r : ℕ} [ChartedSpace (VFC.Rn n) B]
+  [IsManifold 𝓘(ℝ, VFC.Rn n) ∞ B] {E : B → Type} [∀ x, AddCommGroup (E x)]
+  [∀ x, Module ℝ (E x)] [TopologicalSpace (TotalSpace (VFC.Rn r) E)] [∀ x, TopologicalSpace (E x)]
+  [FiberBundle (VFC.Rn r) E] [VectorBundle ℝ (VFC.Rn r) E]
+  [ContMDiffVectorBundle ∞ (VFC.Rn r) E 𝓘(ℝ, VFC.Rn n)]
+  {ι : Type} [DecidableEq ι] [Fintype ι]
+  (s : VFC.Sec n r E) [CompactSpace ↥(VFC.zeros s)] (A : SectionDataAtlas s ι)
+  [CompactSpace ↥A.toGA.boundary]
+  (h' : GA.UnitsAt A.toGA.lab ℚ) (O' : GA.OrientationSystem ↥(VFC.zeros s) ℚ)
+  (I' : VirtualInput A.toGA ℚ h' O') (W : VirtualResolution I')
+
+/-- 用单位 `±1` 缩放比较映射。 -/
+def unitSmulComparison (C : SectionModelComparison s A h' O' I' W) (ε : ℤˣ) :
+    SectionModelComparison s A h' O' I' W where
+  κ k := (ε : ℤ) • C.κ k
+  κrel k := (ε : ℤ) • C.κrel k
+  iso k := by
+    haveI := C.iso k
+    refine ⟨(ε : ℤ) • inv (C.κ k), ?_, ?_⟩ <;>
+      rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, ← Units.val_mul,
+        Int.units_mul_self, Units.val_one, one_zsmul]
+    · exact IsIso.hom_inv_id _
+    · exact IsIso.inv_hom_id _
+  toRelative k := by
+    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, C.toRelative]
+
+end Scale
+
+-- 组装（matchCore_of_agreement 的证明体）
+  obtain ⟨sign, hag⟩ := hagree
+  obtain ⟨D⟩ := Match.Core.Data.proved B n r E oB oE ι s A hor hcompact hpert
+  refine ⟨((sign n r : ℤ)) • D.z d hdr, hag B n r E oB oE ι s A hor hcompact hpert d hdr D, ?_⟩
+  intro l O' θ e hst hcf hci h' I' hI W z_rel hV
+  obtain ⟨C, z_loc, hlift, hC⟩ :=
+    Match.Core.Comparison.proved B n r E oB oE ι s A hor hcompact hpert d hdr D
+      l O' θ e hst hcf hci h' I' hI W z_rel hV
+  refine ⟨unitSmulComparison s A h' O' I' W C (sign n r), z_loc, hlift, ?_⟩
+  change (sign n r : ℤ) • (C.κ ((n : ℤ) - r) z_loc) =
+    castSteenrodH _ ((sign n r : ℤ) • D.z d hdr)
+  rw [hC, castSteenrodH_zsmul]
+\end{verbatim}
+
+\subsection{验收记录}
+
+\begin{itemize}
+\item \texttt{4efd6d9b-6975-4efe-9f9f-11119905899c}：\texttt{LEAN}，
+  \texttt{Targets/XT3\_STEENROD\_SECTION\_COMPARISON\_MATCH\_CORE\_COMPARE}，PASSED
+  （唯一用到 \texttt{D.z} 的下游模块 \texttt{Comparison/Basic} 正文未改）。
+\item \texttt{69fd976c-ea51-4d78-83d3-ceb03a3791c7}：\texttt{LEAN}，上节的归约检查文件，PASSED；
+  两个定理的公理依赖为 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}。
+\item \texttt{aa6da4db-672b-4354-b67f-06a704450520}：\texttt{CHECK}
+  （\texttt{lake build ImplicitAtlas Targets} 与公理审计），PASSED。
+\end{itemize}
+
+\subsection{合入后}
+
+\texttt{XT3\_SECTION\_AGREE\_SHADOW} 仍是 \texttt{ERROR}，原拆卡已被平台整体回滚。
+\texttt{XT3\_STEENROD\_SECTION\_COMPARISON\_MATCH\_CORE\_AGREE} 的实现者面对的是新的
+\texttt{∃ sign} 陈述：可在其 \texttt{Agreement/} 目录内直接证明修后的 \texttt{CanonicalWindowShadow}，
+或用新的子卡码重新拆分。
+同一处裸符号另见 \texttt{XT3\_PERTURBATIONS\_AGREE} / \texttt{comparePerturbations}，不在本卡范围。

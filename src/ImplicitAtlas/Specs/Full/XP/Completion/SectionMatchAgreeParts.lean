@@ -44,9 +44,9 @@ def PerturbationClassUnique : Prop :=
       ∀ d : ℕ, ∀ hdr : d + r = n,
         ∃! v : VFC.LocalClass d (VFC.zeros s), VFC.realizes oB oE s v
 
-/-- Every realizing perturbation class is the window shadow of every canonical comparison
-class `D.z` of a `SectionMatchChoice`. -/
-def CanonicalWindowShadow : Prop :=
+/-- Every realizing perturbation class is the window shadow of `sign n r • D.z`, for every
+canonical comparison class `D.z` of a `SectionMatchChoice`. -/
+def CanonicalWindowShadowFor (sign : ℕ → ℕ → ℤˣ) : Prop :=
   ∀ (B : Type) [TopologicalSpace B] [T2Space B] (n r : ℕ) [ChartedSpace (VFC.Rn n) B]
     [IsManifold 𝓘(ℝ, VFC.Rn n) ∞ B] (E : B → Type) [∀ x, AddCommGroup (E x)]
     [∀ x, Module ℝ (E x)] [TopologicalSpace (TotalSpace (VFC.Rn r) E)]
@@ -60,7 +60,11 @@ def CanonicalWindowShadow : Prop :=
     VFC.orientedPair oB oE → IsCompact (VFC.zeros s) → VFC.perturbations s →
       ∀ d : ℕ, ∀ hdr : d + r = n, ∀ D : SectionMatchChoice oB oE s A,
         ∀ v : VFC.LocalClass d (VFC.zeros s), VFC.realizes oB oE s v →
-          IsWindowShadow d (VFC.zeros s) (D.z d hdr) v
+          IsWindowShadow d (VFC.zeros s) (((sign n r : ℤ)) • D.z d hdr) v
+
+/-- The window-shadow clause with one universal sign function. -/
+def CanonicalWindowShadow : Prop :=
+  ∃ sign : ℕ → ℕ → ℤˣ, CanonicalWindowShadowFor sign
 
 /-- All realizing perturbation classes have the same ambient class. -/
 def RealizationAmbientAgree : Prop :=

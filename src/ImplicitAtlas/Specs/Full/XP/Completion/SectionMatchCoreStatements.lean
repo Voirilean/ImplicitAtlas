@@ -105,8 +105,10 @@ def SectionMatchDataAll : Prop :=
   VFC.orientedPair oB oE → IsCompact (VFC.zeros s) → VFC.perturbations s →
     Nonempty (SectionMatchChoice oB oE s A)
 
-/-- Prop. 5.3.4 agreement for the canonical comparison class of any choice datum. -/
-def SectionMatchAgreementAll : Prop :=
+/-- Prop. 5.3.4 agreement for the canonical comparison class of any choice datum, up to a
+universal sign depending only on `(n, r)`: the chain-duality convention behind `D.z` and the
+convention behind `VFC.realizes` differ by such a sign (cf. `SectionSignRegularCase`). -/
+def SectionMatchAgreementFor (sign : ℕ → ℕ → ℤˣ) : Prop :=
   ∀ (B : Type) [TopologicalSpace B] [T2Space B] (n r : ℕ) [ChartedSpace (VFC.Rn n) B]
   [IsManifold 𝓘(ℝ, VFC.Rn n) ∞ B] (E : B → Type) [∀ x, AddCommGroup (E x)]
   [∀ x, Module ℝ (E x)] [TopologicalSpace (TotalSpace (VFC.Rn r) E)] [∀ x, TopologicalSpace (E x)]
@@ -118,7 +120,11 @@ def SectionMatchAgreementAll : Prop :=
   [CompactSpace ↥A.toGA.boundary],
   VFC.orientedPair oB oE → IsCompact (VFC.zeros s) → VFC.perturbations s →
     ∀ d : ℕ, ∀ hdr : d + r = n, ∀ D : SectionMatchChoice oB oE s A,
-      SectionAgreement oB oE s d (D.z d hdr)
+      SectionAgreement oB oE s d (((sign n r : ℤ)) • D.z d hdr)
+
+/-- Prop. 5.3.4 agreement: one sign function serves all bases, bundles, sections and data. -/
+def SectionMatchAgreementAll : Prop :=
+  ∃ sign : ℕ → ℕ → ℤˣ, SectionMatchAgreementFor sign
 
 /-- The comparison-lifting clause of Prop. 5.3.4 for the canonical comparison class. -/
 def SectionMatchComparisonAll : Prop :=
