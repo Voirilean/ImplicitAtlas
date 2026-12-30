@@ -30,8 +30,7 @@ theorem iteratedFDeriv_eq_of_eventuallyEq {E : Type} [NormedAddCommGroup E] [Nor
   | succ m ih =>
     intro F _ _ f g x h
     rw [iteratedFDeriv_succ_eq_comp_right, iteratedFDeriv_succ_eq_comp_right]
-    congr 1
-    exact ih (h.fderiv (𝕜 := ℝ))
+    exact congrArg (continuousMultilinearCurryRightEquiv' ℝ m E F).symm (ih (h.fderiv (𝕜 := ℝ)))
 
 theorem norm_iteratedFDeriv_pullback {n m : ℕ} (hm : 1 ≤ m)
     {u : ℝ × ℝ → AN.NeckTarget n} {W : ℂ → Cn n}
