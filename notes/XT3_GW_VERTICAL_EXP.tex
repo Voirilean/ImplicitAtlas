@@ -1,0 +1,49 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{XT3\_GW\_VERTICAL\_EXP: a local addition on a closed manifold}
+
+Let $X$ be a compact Hausdorff smooth manifold modelled on a finite-dimensional real
+vector space $V$.
+
+\begin{theorem}
+There are maps $\exp_x\colon T_xX\to X$ with $\exp_x 0=x$, jointly smooth on an open
+neighbourhood of the zero section of $TX$, such that $d(\exp_x)_0=\mathrm{id}$.
+\end{theorem}
+Lean: \texttt{ImplicitAtlas.Full.GW.Vertical.exists\_localAddition}
+(\texttt{Impl/Full/GW/VerticalExp/Main.lean}).
+
+\subsection*{Construction}
+Choose finitely many charts $\chi_i$ whose domains cover $X$ and a smooth partition of
+unity $(\rho_i)$ with $\operatorname{supp}\rho_i\subset\operatorname{dom}\chi_i$. For
+$v\in T_xX$ set $w_i(x,v)=\rho_i(x)\,d\chi_i(x)v\in V$. Define
+\[
+  B_i(y,w)=\begin{cases}\chi_i^{-1}(\chi_i y+w), & y\in\operatorname{dom}\chi_i,\ 
+  \chi_i y+w\in\operatorname{im}\chi_i,\\ y,&\text{otherwise,}\end{cases}
+\]
+and let $\exp_x v$ be obtained from $y=x$ by applying $y\mapsto B_i(y,w_i(x,v))$ successively
+for all indices $i$ in a fixed order. Since $B_i(y,0)=y$, $\exp_x0=x$. No Riemannian metric,
+flow or geodesic is used.
+
+\subsection*{Smoothness}
+By induction on the number of steps. Suppose the partial composite $y(x,v)$ is smooth on an
+open neighbourhood $O$ of the zero section (where it equals $x$), and fix a zero vector over
+$x$. If $x\in\operatorname{dom}\chi_i$, then near it the first branch of $B_i$ applies and is a
+composite of smooth maps. If $x\notin\operatorname{dom}\chi_i$, then
+$x\notin\operatorname{supp}\rho_i$, so near it $w_i=0$ and the step does nothing. The union of
+these neighbourhoods is the required open set.
+
+\subsection*{Fibre derivative}
+Fix $x$, work in the chart $\psi$ at $x$, and write $c_k=\sum_{i\le k}\rho_i(x)$. We show by
+induction that $G_k(w)=\psi(y_k(x,w))$ has derivative $c_k\,\mathrm{id}$ at $w=0$. If
+$x\notin\operatorname{dom}\chi_i$ then $\rho_i(x)=0$ and nothing changes. Otherwise put
+$T=\chi_i\circ\psi^{-1}$, $S=\psi\circ\chi_i^{-1}$, $L=dT(\psi x)$ and $M=dS(\chi_i x)$;
+then $ML=\mathrm{id}$, the increment is $\rho_i(x)Lw$, and near $0$
+\[
+  G_{k}(w)=S\bigl(T(G_{k-1}(w))+\rho_i(x)Lw\bigr).
+\]
+The chain rule gives $M\circ\bigl((c_{k-1}+\rho_i(x))L\bigr)=c_k\,\mathrm{id}$. At the end
+$c=\sum_i\rho_i(x)=1$.
+\end{document}

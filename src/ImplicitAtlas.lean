@@ -1046,6 +1046,7 @@ import ImplicitAtlas.Impl.Full.GW.ThickenedEquation.Pullback
 import ImplicitAtlas.Impl.Full.GW.ThickenedEquation.Residual
 import ImplicitAtlas.Impl.Full.GW.ThickeningDatum.Geometry
 import ImplicitAtlas.Impl.Full.GW.VerticalCover.Main
+import ImplicitAtlas.Impl.Full.GW.VerticalExp.Main
 import ImplicitAtlas.Impl.Full.GW.VerticalModel.Analysis
 import ImplicitAtlas.Impl.Full.GW.VerticalModel.Family
 import ImplicitAtlas.Impl.Full.GW.VerticalModel.Main
