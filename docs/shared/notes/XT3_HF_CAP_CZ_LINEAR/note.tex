@@ -43,13 +43,14 @@ Under this convention:
 \end{itemize}
 
 \subsection{Module Architecture and Proof Outline}
-The proof is decomposed into six modules under
+The proof is decomposed into seven modules under
 \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/CappedGeometry/CZLinear/}:
 \begin{enumerate}
   \item \texttt{Symplectic.lean}:
     Hermitian and real inner products on $\mathrm{CZ.V}\ n$, symplectic group properties,
     real matrix coordinates on $\mathrm{Idx}\ n = \mathrm{Fin}\ n \oplus \mathrm{Fin}\ n$,
-    continuity/smoothness bridges for matrix determinant and inverse, and the local symplectic
+    continuity/smoothness bridges for matrix determinant and inverse, piecewise closed-set
+    continuity (\texttt{continuousOn\_union\_of\_isClosed}), and the local symplectic
     Cayley chart $T(M) = J(M - I)(M + I)^{-1}$ with inverse $M(T) = (I + JT)^{-1}(I - JT)$ on the
     Frobenius ball $\|T\|_F < 1$.
   \item \texttt{Souriau.lean}:
@@ -69,28 +70,37 @@ The proof is decomposed into six modules under
     unitary conjugation invariance, spectral evaluation $\Sigma(U) = \sum_j (\pi + 2\arctan \mu_j)$,
     the determinant identity $e^{i\Sigma(U)} = \det U$, and exact evaluation
     $\Sigma(\operatorname{diag}(e^{i\varphi_j})) = \sum_j \varphi_j$ for $\varphi_j \in (0, 2\pi)$.
+  \item \texttt{LocalJump.lean}:
+    Simultaneous unitary diagonalization of $W(t_0)$ and $P_K H(t_0) P_K$
+    (\texttt{simultaneous\_diag\_ker}), realness of the crossing form on $\ker(A(t_0) - I)$
+    (\texttt{souriauVel\_im\_zero\_on\_ker}), complexification dimension identity
+    (\texttt{liftKerSubmodule}, \texttt{finrank\_liftKerSubmodule}), Sylvester's law of inertia
+    connecting \texttt{CZ.signature} to eigenvalue counts (\texttt{signature\_eq\_eigenvalue\_counts}),
+    and the local jump theorem (\texttt{local\_jump\_at\_crossing}) proved via the algebraic Cayley
+    local homotopy $U(r, t) = D(I + i B(r, t))(I - i B(r, t))^{-1}$
+    (\texttt{local\_cayley\_setup}, \texttt{local\_cayley\_nondeg}, \texttt{local\_model\_diag\_eq},
+    \texttt{local\_cayley\_cont}, \texttt{local\_jump\_zero}, \texttt{local\_jump\_interior}).
   \item \texttt{CanonicalIndex.lean}:
     Defines the canonical real-valued invariant
     \[
       \operatorname{canonIndexVal}(A)
       = \frac{\alpha(1) - \Sigma(W(A(1)))}{2\pi} + 2n \in \mathbb{Z}
     \]
-    and proves:
+    (\texttt{canonIndexVal\_isInt}) and proves:
     (a) homotopy invariance (\texttt{canonIndexVal\_homotopy});
-    (b) the unitary loop shift formula (\texttt{canonIndexVal\_unitary\_shift}) via constant
-    unitary conjugation and the Eckmann--Hilton homotopy
-    $G(s, t) = V(\min(1, (1+s)t)) \circ \tilde{A}(\max(0, (1+s)t - s))$ together with
+    (b) constant unitary conjugation invariance (\texttt{canonIndexVal\_conj\_const\_unitary}) and
+    the unitary loop shift formula (\texttt{canonIndexVal\_unitary\_shift}) via the Eckmann--Hilton
+    homotopy $G(s, t) = V(\min(1, (1+s)t)) \circ \tilde{A}(\max(0, (1+s)t - s))$ together with
     $\det W(V) = (\det_{\mathbb{C}} V)^2$;
-    (c) exact agreement with \texttt{CZ.regularIndex} (\texttt{regularIndex\_eq\_canonIndexVal}),
-    using simultaneous unitary diagonalization of $W(t_0)$ and $P_K H(t_0) P_K$, Sylvester's law of
-    inertia (\texttt{signature\_eq\_eigenvalue\_counts}), the algebraic Cayley local homotopy
-    $U(r, t) = D (I + i B(r, t))(I - i B(r, t))^{-1}$ (\texttt{local\_jump\_at\_crossing}), and
-    strong induction on the finite crossing set $S$.
+    (c) exact agreement with \texttt{CZ.regularIndex} (\texttt{regularIndex\_eq\_canonIndexVal}) and
+    \texttt{CZ.index} (\texttt{index\_eq\_canonIndexVal}) via strong induction on the finite crossing
+    set $S$ using \texttt{local\_jump\_at\_crossing}.
   \item \texttt{SmoothRegular.lean}:
     Proves existence of a $C^1$ regular representative homotopic rel both endpoints
     (\texttt{exists\_index}): piecewise symplectic Cayley smoothing $A \sim A_1$ (locally constant
     at every knot $j/N$ and outside $[0,1]$), speed-up $A_2(t) = A_1(2t)$ sitting constantly at
-    $A(1)$ on $[1/2, 1]$, and phase twist $\gamma(t) = e^{i\psi(t)} A_2(t)$ with $\psi(0)=\psi(1)=0$,
+    $A(1)$ on $[1/2, 1]$, and phase twist $\gamma(t) = e^{i\psi(t)} A_2(t)$
+    (\texttt{exists\_phaseTwist\_fn}, \texttt{phaseTwist\_regular}) with $\psi(0)=\psi(1)=0$,
     $\psi'(t) = 4\pi m > C$ on $[0, 1/2]$ (strictly positive crossings), $|\psi(t) - 2\pi m| < \eta$
     on $[1/2, 1/2 + \delta]$ (no crossings), and $\psi'(t) = -a < 0$ on $[1/2 + \delta, 1]$
     (strictly negative crossings), with crossing isolation giving finiteness of $S$.
