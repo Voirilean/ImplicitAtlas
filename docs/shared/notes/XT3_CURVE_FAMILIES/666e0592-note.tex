@@ -235,3 +235,13 @@ B_j\gets B_j+t^d\tilde u_j(y)/y .
 \texttt{right\_germ}、\texttt{smoothing\_germ} 和 \texttt{mark\_zero}
 给出同一组映射对光滑重叠、节点两支、平滑方程和标记的相容性。
 此处源底参数为 $r^2v$。
+
+\paragraph{回到原参数与节点逆图。}
+\texttt{Interpolation.restore\_solution} 恢复原参数。
+对在中心切片上逐点固定的映射 $(z,t)\mapsto(G(z,t),t)$，
+\texttt{Shrink.local\_inverse} 使用块三角微分取得局部逆。
+\texttt{Shrink.injective} 在紧片的平方上分别考虑对角与对角外的点，
+给出附近参数的一致单射。\texttt{Shrink.covers} 保证覆盖严格内含的紧片。
+\texttt{Smoothing.charts\_with\_inverse} 保留实际构造的两边节点逆图。
+\texttt{Interpolation.paired\_analytic} 对同一组图给出联合解析解，
+并将源节点逆图 限定在 $xy=\tau'(t)$ 上。
