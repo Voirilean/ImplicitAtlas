@@ -1,3 +1,4 @@
+import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.ChoiceIndep.Tube.Ctrl.Anal.GluedSplit
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.ChoiceIndep.Tube.Ctrl.Anal.RightInvPatchHelpers
 
 noncomputable section
@@ -43,10 +44,10 @@ theorem patch1_piece2B_bound
     (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
     (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
       (fun τ => (G.hV_iso _ (hUq_def τ)).choose))
     (D : GluedSplitData m₁ m₂ hm A₁ A₂ S_q G P Q₁ Q₂ L hL_nd hL_R hL_tail hUq_def hUq_t1 hUq_t2 qf)
@@ -57,28 +58,28 @@ theorem patch1_piece2B_bound
           S_q.g.toTrivialization.srcTransport ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩ y
             ((S_q.g.toTrivialization.srcTransport ⟨(tail1Stage Q₁ (L / 2 - 4)
               (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-                (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+                (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
               (G.hV_iso _ hUq_t1).choose⟩ (y + (-L) • planeDir 1)).symm (ξ₁ (y + (-L) • planeDir 1)))
         else if 0 ≤ y 1 then ξ₁ (y + (-L) • planeDir 1)
         else floerStep (y 1 + L / 2) •
           S_q.g.toTrivialization.srcTransport ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
             (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-              (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+              (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
             (G.hV_iso _ hUq_t2).choose⟩ (y + L • planeDir 1)
             ((S_q.g.toTrivialization.srcTransport ⟨(tail1Stage Q₁ (L / 2 - 4)
               (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-                (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+                (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
               (G.hV_iso _ hUq_t1).choose⟩ (y + (-L) • planeDir 1)).symm (ξ₁ (y + (-L) • planeDir 1)))))
     (m1_to_xt1_s : m₁.W →L[ℝ] S_q.g.toTrivialization.Ws ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩)
     (hm1_to_xt1_s : ∀ (u : m₁.W) (ξ : PlaneCoord → T.E), m₁.src.rel u ξ →
       (S_q.g.toTrivialization.srcModel _).rel (m1_to_xt1_s u)
         (fun y => (1 - stepCutoff (-(L / 2 - 3 / 2)) (-(L / 2 - 7 / 4)) ((y + (0 : ℝ) • planeDir 1) 1)) • ξ (y + (0 : ℝ) • planeDir 1)))
     (xt2_to_m2_s : S_q.g.toTrivialization.Ws ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩ →L[ℝ] m₂.W)
     (hxt2_to_m2_s : ∀ (u : S_q.g.toTrivialization.Ws _) (ξ : PlaneCoord → T.E), (S_q.g.toTrivialization.srcModel _).rel u ξ →
       m₂.src.rel (xt2_to_m2_s u)
@@ -99,7 +100,7 @@ theorem patch1_piece2B_bound
       (if |(z' + (-L) • planeDir 1) 1| < 3 / 2 then
         ((S_q.g.toTrivialization.tgtTransport ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
           (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-            (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+            (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
           (G.hV_iso _ hUq_t2).choose⟩ (z' + (-L) • planeDir 1 + L • planeDir 1)).toContinuousLinearMap.comp
           ((S_q.g.toTrivialization.tgtTransport ⟨(neckDeformStage P L hL_nd 0).includeData,
             (G.hV_iso _ (hUq_def 0)).choose⟩ (z' + (-L) • planeDir 1)).symm).toContinuousLinearMap).comp
@@ -109,11 +110,11 @@ theorem patch1_piece2B_bound
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
     let xsq : S_q.Uq := ⟨S_q.sq.includeData, S_q.hsq_Uq⟩
     let ε_op : ℝ :=
@@ -134,8 +135,8 @@ theorem patch1_piece2B_bound
   let M_sn17 : ℝ := (2 ^ k : ℝ) * (max B.M_step B.M_n17) ^ 2
   have hMbump_nn : 0 ≤ M_bump := by dsimp [M_bump]; positivity
   have hMsn17_nn : 0 ≤ M_sn17 := by dsimp [M_sn17]; positivity
-  have hMstep_nn : 0 ≤ B.M_step := by linarith [B.hM_step]
-  have hMn17_nn : 0 ≤ B.M_n17 := by linarith [B.hM_n17]
+  have hMstep_nn : 0 ≤ B.M_step := by linarith only [B.hM_step]
+  have hMn17_nn : 0 ≤ B.M_n17 := by linarith only [B.hM_n17]
   let C_vt : ℝ := G.C_iso * G.C_eq * axisMultConst k M_bump
   let C_2B1 : ℝ := G.C_eq * G.C_iso * axisMultConst (k - 1) M_sn17 *
     (G.C_eq * Real.exp (4 * δ) + G.C_eq * Real.exp (4 * δ) * axisMultConst (k - 1) M_bump) * C_vt
@@ -144,10 +145,10 @@ theorem patch1_piece2B_bound
   let C_cut1 : ℝ := axisMultConst (k - 1) B.M_n17 * C_comm * C_win + 1
   have hR_half_1 : max Q₁.N 1 ≤ L / 2 - 4 :=
     max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
   have hR_half_2 : max Q₂.N 1 ≤ L / 2 - 4 :=
     max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
   have hM_half : G.M_all + 8 ≤ L / 2 - 4 := (le_max_right _ _).trans hL_tail
   have hL_ge : G.a₀ + 8 ≤ L := by linarith [G.ha₀_eq, G.hM_all_ge]
   let d₁ := qf.F₀.d₁
@@ -258,7 +259,7 @@ theorem patch1_piece2B_bound
     hcol.hT2_tgt_id y hy1 hy3 u
   -- Build `v_tail := (srcIso xt1)⁻¹ (m1_to_xt1 (mul(χ_tail) w₁))` with `χ_tail = bumpUnit (-3*L/2 - 2) (-L)`
   have hbu_bd : ∀ a b : ℝ, ∀ j ≤ k, ∀ s : ℝ, |iteratedDeriv j (bumpUnit a b) s| ≤ M_bump := fun a b =>
-    iteratedDeriv_mul_bound (by linarith [B.hM_unit])
+    iteratedDeriv_mul_bound (by linarith only [B.hM_unit])
       (stepCutoff_contDiff (a - 1) a) (contDiff_const.sub (stepCutoff_contDiff b (b + 1)))
       (B.h_unit a) (fun j hj s => by simpa only [add_sub_cancel_right] using B.h_one_sub_unit (b + 1) j hj s)
   obtain ⟨mul_tail, hmul_tail_n, hmul_tail_rep⟩ := exists_axis_mul_src m₁.src hMbump_nn
@@ -292,7 +293,7 @@ theorem patch1_piece2B_bound
         (fun z hz => by rw [bumpUnit_eq_zero_right (by linarith : -L + 1 ≤ z 1), zero_smul])).1
     have h3 : ‖mul_tail w₁‖ ≤ axisMultConst k M_bump * ‖w₁‖ :=
       (mul_tail.le_opNorm w₁).trans (mul_le_mul_of_nonneg_right hmul_tail_n (norm_nonneg w₁))
-    have hCeq_nn : 0 ≤ G.C_eq := by linarith [G.hC_eq_pos]
+    have hCeq_nn : 0 ≤ G.C_eq := by linarith only [G.hC_eq_pos]
     calc ‖v_tail‖ ≤ G.C_iso * (G.C_eq * (axisMultConst k M_bump * ‖w₁‖)) :=
           h1.trans (mul_le_mul_of_nonneg_left (h2.trans (mul_le_mul_of_nonneg_left h3 hCeq_nn)) G.hC_iso_pos.le)
       _ = C_vt * ‖w₁‖ := by dsimp [C_vt]; ring
@@ -331,7 +332,7 @@ theorem patch1_piece2B_bound
           with z' hz'
         exact stepCutoff_eq_zero (by norm_num) (by linarith [show (-17 / 16 : ℝ) < z' - L from hz'])
       rw [hev.iteratedDeriv_eq, iteratedDeriv_zero_fun1, abs_zero]
-      linarith [B.hM_n17]
+      linarith only [B.hM_n17]
   let ψ_2B : ℝ → ℝ := fun z' => stepCutoff (17 / 16) (9 / 8) (-(z' - L)) * floerStep (z' - L / 2)
   have hψ_2B_cd : ContDiff ℝ ∞ ψ_2B :=
     ((stepCutoff_contDiff _ _).comp (contDiff_id.sub contDiff_const).neg).mul
@@ -429,7 +430,7 @@ theorem patch1_piece2B_bound
     have hexp : Real.exp (2 * δ * (L / 2 + 3 - L)) = Real.exp (6 * δ) * Real.exp (-δ * L) := by
       rw [← Real.exp_add]; congr 1; ring
     rw [hexp] at hn3
-    have hCeq_nn : 0 ≤ G.C_eq := by linarith [G.hC_eq_pos]
+    have hCeq_nn : 0 ≤ G.C_eq := by linarith only [G.hC_eq_pos]
     calc ‖u_win‖
         ≤ G.C_eq * (G.C_iso * (G.C_eq * (Real.exp (6 * δ) * Real.exp (-δ * L)) *
             (axisMultConst k M_wb * (C_vt * ‖w₁‖)))) :=
@@ -505,7 +506,7 @@ theorem patch1_piece2B_bound
       calc ‖sqShiftTgt S_q (-2 * L) (mul_sub (Δ₄ v_tail))‖
           ≤ G.C_eq * Real.exp (4 * δ) * (axisMultConst (k - 1) M_bump * (ε_op * ‖v_tail‖)) :=
             hsh_y4.trans (mul_le_mul_of_nonneg_left (hm.trans (mul_le_mul_of_nonneg_left hd
-              (axisMultConst_nonneg (k - 1) hMbump_nn))) (mul_nonneg (by linarith [G.hC_eq_pos]) (Real.exp_pos _).le))
+              (axisMultConst_nonneg (k - 1) hMbump_nn))) (mul_nonneg (by linarith only [G.hC_eq_pos]) (Real.exp_pos _).le))
         _ = G.C_eq * Real.exp (4 * δ) * axisMultConst (k - 1) M_bump * ε_op * ‖v_tail‖ := by ring
     have hzt_norm : ‖z_tail_err‖ ≤
         (G.C_eq * Real.exp (4 * δ) + G.C_eq * Real.exp (4 * δ) * axisMultConst (k - 1) M_bump) *
@@ -521,7 +522,7 @@ theorem patch1_piece2B_bound
             h1.trans (mul_le_mul_of_nonneg_left hv_tail_norm (by
               have := G.hC_eq_pos; have := axisMultConst_nonneg (k - 1) hMbump_nn; positivity))
         _ = _ := by ring
-    have hCeq_nn : 0 ≤ G.C_eq := by linarith [G.hC_eq_pos]
+    have hCeq_nn : 0 ≤ G.C_eq := by linarith only [G.hC_eq_pos]
     calc ‖e_2B1‖
         ≤ G.C_eq * (G.C_iso * (axisMultConst (k - 1) M_sn17 *
             ((G.C_eq * Real.exp (4 * δ) + G.C_eq * Real.exp (4 * δ) * axisMultConst (k - 1) M_bump) *
