@@ -1,0 +1,40 @@
+\section*{XT3\_ARNOLD\_BRIDGE\_FLOW：哈密顿流的全时比较}
+
+\paragraph{范围}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，第十节开头和定义
+10.1.2，在闭辛流形上使用时间圆上的哈密顿量及其时间一映射。
+本卡的 \texttt{ImplicitAtlas.Full.AT.ArnoldBridgeFlow.proved}
+证明 \texttt{ArnoldInputBridge} 与任意输入的
+\texttt{hamiltonFlowExistsUnique}。后一个命题内部保留
+\texttt{ClosedSmoothInput}、图内辛性及周期光滑性三个条件。
+这里不需要不动点非退化，亦未推出推论 10.7.3 的不动点下界。
+
+\paragraph{同一个向量场}
+用 \texttt{ArnoldLocalToGW.proved} 取得辛结构 $\sigma$。
+它在中心给出原双线性型，在每个图的开目标内给出原系数。
+令 $M$ 为携带 $\sigma$ 的闭辛流形，通过 \texttt{at\_toHF}
+取 $K(x,[t])=-H(t,x)$，由 \texttt{at\_toHF\_matches} 核对所有提升。
+这样 HF 的正收缩 $dK_t$ 就是 AT 的负收缩 $-dH_t$。
+这是项目中两种约定的换算，保持轨道的时间方向。
+
+\paragraph{全时轨道}
+\texttt{CappedGeometry.Flow.Basic.proved} 给出 $M$ 上的
+\texttt{FlowStatement}。取 $K$ 的单位区间代表 $F$，用
+\texttt{globalFlow\_of\_flowStatement} 取得全时延拓 $g$。
+对任意代表及其全时延拓，由 \texttt{ArnoldTangentCompat.proved}
+与 \texttt{at\_globalExtension\_to\_solves} 得到逐图的哈密顿方程，
+特别地 $g$ 是解。这里只对 $[0,1]$ 使用 $F$ 的演化性质。
+
+\paragraph{双向唯一性}
+设 $f$ 是任意逐图解，固定 $x$。由 \texttt{at\_solves\_intrinsic}
+和全时延拓的方程，$u(s)=f(s,x)$ 与 $v(s)=g(s,x)$ 满足同一个
+$K$ 的方程且初值均为 $x$。对 $t\geq0$，在 $[0,t]$ 用
+\texttt{floerSolution\_eq\_on\_Icc}。对 $t<0$，
+\texttt{isFloerSolutionAt\_reverse} 将 $u(1-s),v(1-s)$
+化为反向哈密顿量的解。二者在 $s=1$ 相等，故在 $[1,1-t]$
+应用同一唯一性定理，终点得到 $u(t)=v(t)$。
+这就是内部引理 \texttt{trajectory\_eq}。
+于是 $f=g$，把 $g$ 的全时延拓性质沿等式传给 $f$，仍用同一个 $F$。
+内部引理 \texttt{bridge\_and\_flow} 同时给出逐个函数的双向对应
+和解的存在唯一性。该论证无需选择基点或指定连通分支。
