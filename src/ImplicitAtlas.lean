@@ -773,6 +773,7 @@ import ImplicitAtlas.Impl.Full.FA.ProductSlot
 import ImplicitAtlas.Impl.Full.FA.ProductStepFactors
 import ImplicitAtlas.Impl.Full.FA.RegularCounting.Basic
 import ImplicitAtlas.Impl.Full.FA.RegularCounting.ZeroDimension
+import ImplicitAtlas.Impl.Full.FA.RegularCountingIso.Main
 import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Augmented.Basic
 import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Count.Main
 import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Count.Points

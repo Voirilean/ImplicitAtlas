@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{$H(X)\cong H'(X)$ in the regular case (card \texttt{XT3\_FLOER\_REGULAR\_COUNTING})}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent Source: Pardon, arXiv:1309.2370v6, Proposition 7.8.4, using Proposition 7.8.3 for the
+descended diagram and the matrix coefficient identity (7.8.2).
+
+\section*{What is proved}
+\texttt{ImplicitAtlas.Full.FA.RegularCountingIso.regularCounting} proves the two conjuncts of the
+target. Both assume a choice $F$ of resolution faces, a map $\pi:\tilde Z_\bullet\to Z_\bullet$
+with the boundary lifting property and $\pi_n(\rho)=\rho(\Delta^n)$, a diagram $\tilde H$ over
+$\tilde Z_\bullet$, finiteness of the zero dimensional flow spaces and an orientation evaluation.
+
+\begin{enumerate}
+\item There is a dg nerve diagram $H'$ over $Z_\bullet$ such that every diagram $H(X)$ descending
+$\tilde H$ is isomorphic to $H'$ in $H^0(\mathrm{Ch}_S)$, compatibly with the descent data, and
+the isomorphism with this property is unique up to equivalence.
+\item If $\tilde H$ is the resolution diagram, the atlas is everywhere regular and
+(7.8.2) (\texttt{MatrixCoefficientStatement}) holds, then $H'$ can moreover be chosen to be the
+counting diagram: its maps are the counting maps (\texttt{IsCountingDiagram}).
+\end{enumerate}
+
+The first conjunct does not identify $H'$ with the counting maps; that identification is only the
+second conjunct, as in the target. These are conditional theorems: the face data, $\pi$ and its
+lifting property, finiteness, the orientation evaluation and (7.8.2) are not constructed or
+discharged here. The premises on degenerate flow spaces and horn lifting which occur inside
+\texttt{RegularCountingStatement} are not needed by this proof.
+
+\section*{Proof}
+\paragraph{The diagram $H'$.} By \texttt{exists\_semiSection} (card
+\texttt{XT3\_FLOER\_COUNTING\_DIAGRAM}), $\pi$ has a section $s$. Put $H'=s^*\tilde H$
+(\texttt{pulled}, built on \texttt{comapDiagram}).
+
+\paragraph{Comparison.} Let $H(X)$ be a descended diagram with isomorphisms
+$c_v:\tilde H(v)\to H(X)(\pi v)$. Since $\pi s=\mathrm{id}$, the isomorphisms
+$c_{s(z)}$ give isomorphisms $H'(z)\cong H(X)(z)$, and the descent squares of $c$ over the edges
+$s(e)$ show that they are compatible with the edge maps up to chain homotopy
+(\texttt{sectionIso}, \texttt{sectionIso\_comm}). Let $\varphi:H(X)\to H'$ be the inverse
+isomorphism. Then $\varphi_{\pi v}\circ c_v$ is a descent comparison for $H'$: the edge condition
+follows from that of $c$ and naturality of $\varphi$.
+
+\paragraph{Uniqueness.} If $\psi$ satisfies
+$\psi_{\pi v}\circ c_v\simeq\varphi_{\pi v}\circ c_v$ for all $v$, evaluate at $v=s(z)$ and
+cancel the isomorphism $c_{s(z)}$ to get $\psi_z\simeq\varphi_z$.
+
+\paragraph{Counting maps.} For $z$ a vertex, $s(z)$ is a resolution of $z$, which identifies
+$H'(z)$ with the Novikov module of $z$. The map of $H'$ over a simplex $\sigma$ is the resolution
+map of $s(\sigma)$, whose top simplex is $\sigma$; by (7.8.2) its matrix coefficients are the
+counting numbers of $\sigma$ (\texttt{CountingDiagram.coeff\_eq}).
+\end{document}
