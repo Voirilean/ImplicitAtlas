@@ -1,0 +1,52 @@
+\section{轨道上的链系统归纳}
+\label{sec:eq-mf-chain-induct}
+
+本节的 Lean 声明为
+\texttt{ImplicitAtlas.Full.EQ.MFChainInduct.chain\_induct}。
+参见 J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+定义 7.5.1 的式 (7.5.1)、定义 7.5.3(iv) 与命题 7.5.5 证明中选取
+$\lambda$ 的步骤（第 63--66 页）。将单步延拓和群作用分别抽象为
+\texttt{hstep} 与 \texttt{hact} 是本项目对该归纳的整理。
+此结论保留这两个条件，不涉及它们在具体胞腔模型中的验证。
+
+记 $D_t$ 为式 (7.5.1) 的有符号乘积与面之和，
+$b_t$ 为 \texttt{bdArrow} 在 $t$ 处的分量，
+$\epsilon_t=(-1)^{\operatorname{vdim}(t)}$。
+要求相对链 $\lambda_t$ 等变，并在每个三元组上选取 $\mu_t$，使
+\[
+  d\mu_t=0,\qquad d\lambda_t=D_t(\lambda)=b_t\mu_t.
+\]
+在支撑上，按 \texttt{IsClass} 的锥微分约定还要求
+\[
+  \operatorname{val}_t[(-\mu_t,\lambda_t)]
+    =\epsilon_t (1\otimes\omega_t).
+\]
+
+\paragraph{代表元处的递归。}
+沿用 \texttt{AugLambdaInduct.fam}。归纳量 \texttt{muX} 是沿群轨道取各三元组
+分层余维上确界的最小值。\texttt{muX\_trans} 保证每个有支撑的前驱
+（包括经传递闭包得到者）严格降低归纳量。
+因此在代表元 $r$ 处，先将归纳量不小于 $r$ 的所有链截为零，
+由 \texttt{bdry\_trunc} 可知 $r$ 和所有前驱的边界均不变。
+若 $\omega_r$ 恒零，则定向相容性和前驱的消失性质由
+\texttt{bdry\_vanish} 给出 $D_r=0$，零链对满足要求。
+支撑外也走此分支。其余情形由 \texttt{hstep} 对截断链族给出解，
+并用 \texttt{Y\_spec} 验证递归所选的链。
+
+\paragraph{运输与符号。}
+群在生成元上自由作用，故按轨道选取的链族满足
+\texttt{fam\_equiv}，无需除以群阶。若存在奇分次群元素，
+\texttt{bdry\_odd} 由较低阶的消失性质推出两边边界都为零。
+否则由面和积的自然性应用 \texttt{bdry\_push}。
+再将 \texttt{hact} 用于 \texttt{sol\_transport}。
+该引理先用 $\epsilon_r$ 同乘链对的两个分量，使类的取值归一化为
+$1\otimes\omega_r$，运输后再乘一次。这里利用 $\epsilon_r^2=1$
+及虚维在轨道上不变，无需假设 $\operatorname{val}_r$ 双射。
+
+\paragraph{装配。}
+支撑包含关系诱导相对分层到原分层的单射，故相对分层有限。
+每个非零积项给出一个断点，故积项具有有限支撑。
+据此装配 \texttt{Resolution.ChainSystemData}，用 \texttt{sys\_eq\_bdry}
+核对边界。在支撑上逐点选取上述解中的闭链 $\mu_t$，支撑外取零。
+等变性仅针对 $\lambda$，未对 $\mu$ 的选取施加等变性要求。
