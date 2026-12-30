@@ -38,10 +38,10 @@ structure GluedSplitWData
     (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
     (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
       (fun τ => (G.hV_iso _ (hUq_def τ)).choose)) : Type 1 where
   splitW : qf.F₀.d₁.glued.W →L[ℝ] m₁.W × m₂.W
@@ -51,11 +51,11 @@ structure GluedSplitWData
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
     let T₁ (y : PlaneCoord) (v : T.E) : T.E :=
       if |y 1| < 3 / 2 then
@@ -76,11 +76,11 @@ structure GluedSplitWData
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
     qf.F₀.d₁.glued.src.rel (glueW (u₁, u₂)) (fun y =>
       (if |y 1| < 3 / 2 then
@@ -105,10 +105,10 @@ private structure SplitWCore
     (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
     (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
       (fun τ => (G.hV_iso _ (hUq_def τ)).choose)) : Type 1 where
   to_xq0_s1 : qf.F₀.d₁.glued.W →L[ℝ] S_q.g.toTrivialization.Ws
@@ -119,16 +119,16 @@ private structure SplitWCore
   xt1_to_m1_s : S_q.g.toTrivialization.Ws
     ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩ →L[ℝ] m₁.W
   hxt1_to_m1_s : ∀ (w : S_q.g.toTrivialization.Ws
       ⟨(tail1Stage Q₁ (L / 2 - 4)
         (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t1).choose⟩) (ξ : PlaneCoord → T.E), (S_q.g.toTrivialization.srcModel
       ⟨(tail1Stage Q₁ (L / 2 - 4)
         (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t1).choose⟩).rel w ξ →
     m₁.src.rel (xt1_to_m1_s w) (fun z => (1 - stepCutoff (-L + 2) (-L + 3) ((z + (0 : ℝ) • planeDir 1) 1)) •
       ξ (z + (0 : ℝ) • planeDir 1))
@@ -144,16 +144,16 @@ private structure SplitWCore
   xt2_to_m2_s : S_q.g.toTrivialization.Ws
     ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩ →L[ℝ] m₂.W
   hxt2_to_m2_s : ∀ (w : S_q.g.toTrivialization.Ws
       ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
         (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t2).choose⟩) (ξ : PlaneCoord → T.E), (S_q.g.toTrivialization.srcModel
       ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
         (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t2).choose⟩).rel w ξ →
     m₂.src.rel (xt2_to_m2_s w) (fun z => stepCutoff (L - 3) (L - 2) ((z + (0 : ℝ) • planeDir 1) 1) •
       ξ (z + (0 : ℝ) • planeDir 1))
@@ -164,13 +164,13 @@ private structure SplitWCore
   m1_to_xt1_s : m₁.W →L[ℝ] S_q.g.toTrivialization.Ws
     ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
   hm1_to_xt1_s : ∀ (w : m₁.W) (ξ : PlaneCoord → T.E), m₁.src.rel w ξ →
     (S_q.g.toTrivialization.srcModel
       ⟨(tail1Stage Q₁ (L / 2 - 4)
         (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t1).choose⟩).rel (m1_to_xt1_s w)
       (fun z => (neckCut17 ((z + (0 : ℝ) • planeDir 1) 1 + L) * glueCutPos ((z + (0 : ℝ) • planeDir 1) 1 + L)) •
         ξ (z + (0 : ℝ) • planeDir 1))
@@ -189,13 +189,13 @@ private structure SplitWCore
   m2_to_xt2_s : m₂.W →L[ℝ] S_q.g.toTrivialization.Ws
     ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
   hm2_to_xt2_s : ∀ (w : m₂.W) (ξ : PlaneCoord → T.E), m₂.src.rel w ξ →
     (S_q.g.toTrivialization.srcModel
       ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
         (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t2).choose⟩).rel (m2_to_xt2_s w)
       (fun z => (neckCut17 ((z + (0 : ℝ) • planeDir 1) 1 - L) * glueCutNeg ((z + (0 : ℝ) • planeDir 1) 1 - L)) •
         ξ (z + (0 : ℝ) • planeDir 1))
@@ -271,11 +271,11 @@ private theorem splitW_rep_of_core
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
     let T₁ (y : PlaneCoord) (v : T.E) : T.E :=
       if |y 1| < 3 / 2 then
@@ -292,11 +292,11 @@ private theorem splitW_rep_of_core
   let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
   let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
     (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t1).choose⟩
   let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
     (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t2).choose⟩
   refine ⟨?_, ?_⟩
   · have h1 := C.hto_xq0_s1 w ξ hξ
@@ -409,11 +409,11 @@ private theorem glueW_comp_splitW_of_core
   let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
   let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
     (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t1).choose⟩
   let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
     (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t2).choose⟩
   ext w
   obtain ⟨ξ, hξ⟩ := d₁.glued.src.isRealization.exists_rep w
@@ -577,11 +577,11 @@ private theorem glueW_rep_of_core
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
     qf.F₀.d₁.glued.src.rel (C.glueW₁ u₁ + C.glueW₂ u₂) (fun y =>
       (if |y 1| < 3 / 2 then
@@ -596,11 +596,11 @@ private theorem glueW_rep_of_core
   let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
   let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
     (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t1).choose⟩
   let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
     (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t2).choose⟩
   have hr1 : d₁.glued.src.rel (C.glueW₁ u₁) (fun y =>
       if |y 1| < 3 / 2 then
@@ -745,10 +745,10 @@ theorem exists_gluedSplitWData
     (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
     (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
       (fun τ => (G.hV_iso _ (hUq_def τ)).choose)) :
     Nonempty (GluedSplitWData m₁ m₂ hm A₁ A₂ S_q G P Q₁ Q₂ L hL_nd hL_R hL_tail hUq_def hUq_t1 hUq_t2 qf) := by
@@ -758,11 +758,11 @@ theorem exists_gluedSplitWData
   let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
   let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
     (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t1).choose⟩
   let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
     (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t2).choose⟩
   have hfn2 : ContDiff ℝ ∞ (fun s : ℝ => floerStep s * neckCut17 s) :=
     floerStep_contDiff.mul neckCut17_contDiff
