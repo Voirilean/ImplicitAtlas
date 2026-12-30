@@ -1,6 +1,7 @@
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugCone.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugBoundarySigned.Main
 import ImplicitAtlas.Impl.Full.FA.AugmentedCoherence.AugLambdaInduct.Step
+import ImplicitAtlas.Impl.Full.FA.ResolutionKan.RelLift
 
 /-!
 # Relative signed augmented chain system (Pardon, Definition 7.5.3(iv) / Prop. 7.5.5)
@@ -98,7 +99,6 @@ theorem chainSystemSigned_rel :
       d'.k.val = d.k.val → HEq d'.q (F.gen.act _ g d.q) →
       relF.toFModuleData.prodMap d ≫ relA g T =
         (relA g U ⊗ relA g V) ≫ relF.toFModuleData.prodMap d') →
-    (∀ g : H, Even (F.gen.gr g)) →
     ∀ (S : FlowTriple P → Prop)
       (_ : ∀ g t, S (F.gen.triple g t) ↔ S t)
       (_ : ∀ T A B, ProdDatum T A B → S T → S A ∧ S B)
@@ -108,6 +108,8 @@ theorem chainSystemSigned_rel :
       (coneIso₀ : ∀ (t : FlowTriple P) (h : F.X.Supp t),
         (CochainComplex.mappingCone (bdArrow.app t)).homology (FreeResolution.cochainDegree t) ≅
           ModuleCat.of R ↥(GA.coeffSections (ω.O t (FModule.Strata.top F.X t h)) R)),
+      ((∀ g : H, Even (F.gen.gr g)) ∨ (2 : R) = 0 ∨
+        (∀ (t : FlowTriple P) (h : F.X.Supp t), S t → (∀ x, ω.ω t h x = 0) → lam₀ t = 0)) →
       (∀ g t, S t → HEq (((relA g t).f (FreeResolution.cochainDegree t)).hom (lam₀ t))
         (lam₀ (F.gen.triple g t))) →
       (∀ t, S t → dd1 (bdF.obj t) (FreeResolution.cochainDegree t + 1) (mu₀ t) = 0) →
@@ -180,7 +182,7 @@ theorem chainSystemSigned_rel :
           (coneIso t h).hom.hom) := by
   intro Z P H _ F Atl B hB ω subB _ e hc hres hlevel R _ data hrestr hfaceI hprodI hbar
     coh oc pc faces prods relF relIso bdF bdIso bdArrow relA hvirt harrow hsupp hpinned
-    hone hmul hfaceNat hprodNat heven S hS_act hS_prod hS_face lam₀ mu₀ coneIso₀
+    hone hmul hfaceNat hprodNat S hS_act hS_prod hS_face lam₀ mu₀ coneIso₀ hpar
     hlam₀_inv hmu₀_d hlam₀_d hmu₀_arrow hcone₀_pin hpair₀
   choose val hval using
     (@augConePinned Z P H _ F Atl B hB ω subB _ e hc hres hlevel R _ data hrestr hfaceI
@@ -195,6 +197,7 @@ theorem chainSystemSigned_rel :
   let Yrel : ∀ r : FlowTriple P, (∀ s, (relF.obj s).X (deg s)) → (relF.obj r).X (deg r) :=
     fun r lam =>
       if S r then lam₀ r
+      else if Vanish ω r ∧ bdry relF lam r = 0 then 0
       else if h : ∃ x, Sol ω bdArrow val r lam x then h.choose else 0
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : ∀ t, (relF.obj t).X (deg t), Λ = fam F relF relA Yrel := ⟨_, rfl⟩
   have hΛequiv : ∀ (g : H) (t : FlowTriple P),
@@ -219,6 +222,31 @@ theorem chainSystemSigned_rel :
   have hcone_eq : ∀ (t : FlowTriple P) (h : F.X.Supp t), S t →
       (coneIso₀ t h).hom.hom = val t h := fun t h htS =>
     (hval t h).2.2 (coneIso₀ t h).hom.hom (hcone₀_pin t h htS)
+  have hΛ_van : (∀ (t : FlowTriple P) (h : F.X.Supp t), S t → (∀ x, ω.ω t h x = 0) → lam₀ t = 0) →
+      ∀ t, Vanish ω t → Λ t = 0 := by
+    intro hlam₀z t
+    refine (InvImage.wf (muX F) Nat.lt_wfRel.wf).induction
+      (C := fun t => Vanish ω t → Λ t = 0) t fun t IH hvt => ?_
+    change ∀ s, muX F s < muX F t → Vanish ω s → Λ s = 0 at IH
+    by_cases htS : S t
+    · rw [hΛS t htS]
+      by_cases hts : F.X.Supp t
+      · exact hlam₀z t hts htS (hvt hts)
+      · exact zero_obj hsupp hts _
+    · obtain ⟨r, hr, g, hg⟩ : ∃ r, orep F.gen r = r ∧ ∃ g : H, F.gen.triple g r = t :=
+        ⟨orep F.gen t, orep_orep F.gen t, gel F.gen t, gel_spec F.gen t⟩
+      subst hg
+      have hrnot : ¬ S r := fun hrS => htS ((hS_act g r).mpr hrS)
+      have hvr : Vanish ω r := vanish_of_act ω g r hvt
+      have hbd0 : bdry relF (fun s => if muX F s < muX F r then Λ s else 0) r = 0 := by
+        rw [bdry_trunc hsupp r r Λ le_rfl]
+        exact bdry_vanish ω hsupp r Λ hvr (fun s hs hvs =>
+          IH s (by rw [muX_triple]; exact hs) hvs)
+      have hΛr : Λ r = 0 := by
+        rw [hΛorep r hr]
+        dsimp only [Yrel]
+        rw [if_neg hrnot, if_pos ⟨hvr, hbd0⟩]
+      rw [hΛequiv g r, hΛr, map_zero]
   have main : ∀ t : FlowTriple P, Sol ω bdArrow val t Λ (Λ t) := by
     intro t
     refine (InvImage.wf (muX F) Nat.lt_wfRel.wf).induction
@@ -255,26 +283,41 @@ theorem chainSystemSigned_rel :
         have hlam : ∀ s, muX F s < muX F r → lam s = Λ s := fun s hs => by
           rw [hlamdef]
           exact if_pos hs
-        by_cases hrs : F.X.Supp r
-        · have hex : ∃ x, Sol ω bdArrow val r lam x := by
-            obtain ⟨x, μ, h1, h2, h3, h4⟩ := hstep r hrs lam (fun s hsr hs => by
-              have hm := muX_trans F hsr
-              obtain ⟨μ, k1, k2, k3⟩ := (IHr s hm).2 hs
-              have hd := (IHr s hm).1
-              rw [hlam s hm, htr s hm.le]
-              exact ⟨hd, μ, k1, k2, k3⟩)
-            exact ⟨x, h3, fun _ => ⟨μ, h1, h2, h4⟩⟩
-          have hsp : Sol ω bdArrow val r lam (Λ r) := by
-            rw [hΛr]
-            dsimp only [Yrel]
-            rw [if_neg hrnot, dif_pos hex]
-            exact hex.choose_spec
-          exact sol_congr ω bdArrow val (htr r le_rfl) hsp
-        · refine ⟨?_, fun h => absurd h hrs⟩
-          exact (zero_obj hsupp hrs _).trans (zero_obj hsupp hrs _).symm
-      have hbg : bdry relF Λ (F.gen.triple g r) = gpush1 F.gen relA g r (bdry relF Λ r) :=
-        bdry_push (ρ := F.gen) (Q := relF) (actQ := relA) (hfin := hfin) (hprod := hprodNat)
-          (hface := hfaceNat) (F := Λ) (hF := hΛequiv) g (heven g) r
+        by_cases hvb : Vanish ω r ∧ bdry relF lam r = 0
+        · have hΛ0 : Λ r = 0 := by
+            rw [hΛr]; dsimp only [Yrel]; rw [if_neg hrnot, if_pos hvb]
+          rw [hΛ0]
+          exact sol_zero ω bdArrow val hvb.1 ((htr r le_rfl).symm.trans hvb.2)
+        · by_cases hrs : F.X.Supp r
+          · have hex : ∃ x, Sol ω bdArrow val r lam x := by
+              obtain ⟨x, μ, h1, h2, h3, h4⟩ := hstep r hrs lam (fun s hsr hs => by
+                have hm := muX_trans F hsr
+                obtain ⟨μ, k1, k2, k3⟩ := (IHr s hm).2 hs
+                have hd := (IHr s hm).1
+                rw [hlam s hm, htr s hm.le]
+                exact ⟨hd, μ, k1, k2, k3⟩)
+              exact ⟨x, h3, fun _ => ⟨μ, h1, h2, h4⟩⟩
+            have hsp : Sol ω bdArrow val r lam (Λ r) := by
+              rw [hΛr]
+              dsimp only [Yrel]
+              rw [if_neg hrnot, if_neg hvb, dif_pos hex]
+              exact hex.choose_spec
+            exact sol_congr ω bdArrow val (htr r le_rfl) hsp
+          · refine ⟨?_, fun h => absurd h hrs⟩
+            exact (zero_obj hsupp hrs _).trans (zero_obj hsupp hrs _).symm
+      have hbg : bdry relF Λ (F.gen.triple g r) = gpush1 F.gen relA g r (bdry relF Λ r) := by
+        refine bdry_push_general F.gen relA hfin hprodNat hfaceNat Λ hΛequiv g r ?_
+        rcases hpar with heven | h2 | hlam₀z
+        · exact Or.inl (heven g)
+        · exact Or.inr (Or.inl h2)
+        · by_cases he : ∀ h : H, Even (F.gen.gr h)
+          · exact Or.inl (he g)
+          · right; right
+            have hodd : ∃ h : H, Odd (F.gen.gr h) := by
+              push_neg at he
+              obtain ⟨h, hh⟩ := he
+              exact ⟨h, Int.not_even_iff_odd.mp hh⟩
+            exact bdry_odd ω hsupp hodd r Λ (fun s _ hvs => hΛ_van hlam₀z s hvs)
       rw [hΛequiv g r]
       exact sol_transport ω bdArrow val relA g r Λ (Λ r) hbg Pr (fun hr' h' =>
         @augActionClass Z P H _ F Atl B hB ω subB _ e hc hres hlevel
