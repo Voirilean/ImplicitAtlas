@@ -1,0 +1,34 @@
+\section*{XT3\_GW\_TOPOLOGY\_EXISTS: the topology of Definition 9.2.4 exists}
+
+\textbf{Source.} Pardon, arXiv:1309.2370v6, Definition 9.2.4.
+
+\textbf{Statement.} Let $(X,\omega)$ be a closed symplectic manifold and $D$ a
+family of graph metrics with $D$ compatible with the Deligne--Mumford
+topologies. For every $J$, $\beta$, $g$, $n$, every index type $\mathrm{Idx}$,
+every family of thickening data and every finite $I\subseteq\mathrm{Idx}$, the
+thickened moduli space $\mathcal M_I$ carries a topology satisfying
+\texttt{Vertical.TopologyFor}~$D$.
+
+\textbf{Proof.}
+\emph{Case $I=\emptyset$.} The laws of the Gromov neighbourhood basis,
+compactness and separatedness are already proved; the continuity of the
+relabelling maps they require follows from the compatibility of $D$. Together
+they give \texttt{GromovTests}, hence a topology $t$ on the stable map space
+presenting Gromov convergence. Pull $t$ back along the set bijection
+$\mathcal M_\emptyset\simeq\mathcal M^\beta_{g,n}(X)$
+(\texttt{emptyEquiv}); pushing it forward again returns $t$. The clause for
+$I\neq\emptyset$ is vacuous.
+
+\emph{Case $I\neq\emptyset$.} Each total space $C_\alpha$ is Hausdorff, second
+countable and an atlas over a finite-dimensional model, hence locally compact;
+$X$ is compact Hausdorff and an atlas over a finite-dimensional space. So
+$(\prod_{\alpha\in I}C_\alpha)\times X$ is metrizable, which yields a graph
+metric, and \texttt{thickenedTopology} of that metric satisfies the first
+clause. The clause for $I=\emptyset$ is vacuous.
+
+\textbf{Scope.} Only existence is claimed. Uniqueness, independence of the
+graph metric and any property of the topology are not addressed here.
+
+\textbf{Lean.} \texttt{ImplicitAtlas.Impl.Full.GW.TopologyExists.Main.proved};
+auxiliary \texttt{gromovTests}, \texttt{graphMetric}, \texttt{topologyFor} in
+namespace \texttt{ImplicitAtlas.Impl.Full.GW.TopologyExists}.
