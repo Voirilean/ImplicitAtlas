@@ -278,6 +278,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Relabel
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Transport
 import ImplicitAtlas.Impl.Full.EQ.MFFundLift.Main
+import ImplicitAtlas.Impl.Full.EQ.MFLocalPush.Main
 import ImplicitAtlas.Impl.Full.EQ.MFObsFree.Main
 import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Collar
 import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Flags

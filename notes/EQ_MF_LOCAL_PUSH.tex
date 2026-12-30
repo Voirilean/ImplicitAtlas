@@ -1,0 +1,68 @@
+\section*{EQ\_MF\_LOCAL\_PUSH：相对 MF 复形的加权障碍投影}
+
+\paragraph{陈述与范围}
+\texttt{ImplicitAtlas.Full.EQ.MFLocalPush.exists\_local\_push}
+对给定的组装 $M$、障碍模型 $O$，由所有对角项的相对模型与 $O$
+具有相同的单形因子次序构造 $\mathrm{MFLocalPush}(M,O)$。
+这里 $R$ 是交换环，群阶在 $R$ 中可逆（Pardon，arXiv:1309.2370v6，
+Convention 4.0.1）。按脚注 17，只取整个 $X$ 的相对复形。
+所用模型见 \S8.7.3 的 (8.7.23)--(8.7.25)，障碍空间与部分复形见
+Definitions 4.2.4--4.2.6 的 (4.2.3)--(4.2.4)、(4.2.7)--(4.2.8)。
+本结论不处理绝对锥、任意紧支撑上的投影或局部化公式。
+
+\paragraph{相对链上的映射}
+令 $E=E_{\mathrm{univ}}$，$m=\dim E$，$\pi_{UV}$ 为变形空间到 $E$ 的第一投影。
+满支撑是其零纤维，故补集映入 $E\setminus\{0\}$。
+仅在 $U=V$ 时调用 \texttt{MFPair.existsUnique\_induced}，
+得到链映射 $r_U$。在表示同构中它把
+$r\otimes[x]$ 送到 $r\otimes[(\pi_{UU})_*x]$。
+后复合保持 MF 指标、单形次数与定向，故诱导关系对复合封闭
+（\texttt{induced\_comp}）。给定两个已存在的诱导映射，
+若底空间映射相同，则两者逐次相等（\texttt{induced\_ext}）。
+事实上，在源表示中对张量积归纳，用商映射满射将纯张量写成上述形式，
+最后由目标表示的单射性得等式。这一步无需比较两边的次序。
+因此投影对群作用的等变性由 \texttt{deformAct\_vec} 传到链上。
+
+\paragraph{区间与权重}
+记 $D=M.\mathrm{relDiag}$，$e_{UV}$ 为给定的相对坐标同构的正向映射，
+$F$ 为张量上障碍定向线的对偶并取扭曲不变链后的映射。
+若 $U\subseteq W\subseteq V$，记 $t_W$ 为从 $[U,V]$ 到 $[W,W]$ 的
+原始过渡。由 \texttt{deformMap\_vec}，$r_W\circ t_W$ 总诱导 $\pi_{UV}$，
+故与 $W$ 无关。过渡和 $r_W$ 均等变，
+由 \texttt{fixedMap\_comp} 和 \texttt{RelativePartial.fixedCongr}，
+$F(r_W)\circ F(t_W)$ 也与 $W$ 无关。
+
+记 $T$ 为次数平移 $q\mapsto d+q$，$P$ 为
+\texttt{Offset.map} 在参数 $d,m$ 处的映射，$w(V,W)=1/\#\Gamma_{V\setminus W}$。
+按照 (4.2.10) 的带权结构映射及项目
+\texttt{GlobalObstructionPush} 的坐标约定，(4.2.12) 在顶点取
+\[
+ v_W = w(W,\varnothing)\, P(F(r_W))\circ T(e_{WW}).
+\]
+原文将零列描述为 (4.2.7)，在这里需计入顶点归一化。
+设 $D_W$ 是对应图箭头。将 \texttt{transfer\_eq} 预合成 $e_{UV}$，
+利用同构抵消、平移保复合和数乘、\texttt{Offset.map\_precomp}，得
+\[
+ v_W\circ T(D_W)
+ =w(V,\varnothing)\,P(F(r_W)\circ F(t_W))\circ T(e_{UV}),
+\]
+其中 $w(V,W)w(W,\varnothing)=w(V,\varnothing)$。
+这证明了 \texttt{coherent\_vertex}，保留了任意给定的坐标同构。
+
+\paragraph{总微分}
+按 Definitions A.7.1--A.7.2 的 (A.7.1)，次数 $d+q$ 的第 $p$ 列内次数为
+$d+q+p$。用两层直和的泛性质定义 \texttt{descLin}，零列经
+\texttt{HA.castX} 取 $v_W$ 的第 $q$ 分量，正列为零。
+在各旗标上核对微分。内部项为 $(-1)^p$ 乘内部微分，正列的像为零，
+零列由 $v_W$ 的链条件及 \texttt{HA.castX\_d} 得到所需等式。
+水平项只有 $p=1$ 能到达零列，此时用 \texttt{HA.castX\_app}
+将两面搬运到 $q+1$，删首和删末分别给出 $W=V,U$ 的相同复合，
+符号为 $+1,-1$，正好抵消。由直和归纳得到链映射 \texttt{desc}。
+在顶点嵌入上两次次数搬运互逆（\texttt{desc\_vertex}），
+正列消失见 \texttt{desc\_positive}。
+
+平移不附加微分符号。$q\le m$ 时两边对应链次数 $m-q$，
+$q>m$ 时 $P$ 的分量为零。允许任意整数 $d$ 和 $m=0$。
+若 $E=0$，穿孔部分为空。若 $X$ 为空，满支撑为空，相对源商为零。
+空顶点的权为一，指标集为空时仅有此顶点。证明无需边界非空，
+也无需给单形因子指标集另加有限性。
