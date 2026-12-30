@@ -398,7 +398,7 @@ structure FloerMarkedSeq {σ : AN.FloerHamiltonianSimplex M.symp n}
   C_lim : DM.StableMarked 0 (2 + r)
   rigid : Subsingleton (DM.automorphismGroup (DM.markedRelation 0 (2 + r)) C_lim.val)
   conv : letI := D.curves.curves 0 (2 + r)
-    Tendsto (fun m => (L m).markedBase) atTop
+    Tendsto (fun m => DM.DMcoarsePoint (DM.markedRelation 0 (2 + r)) (L m).markedCurve) atTop
       (𝓝 (DM.DMcoarsePoint (DM.markedRelation 0 (2 + r)) C_lim))
 
 /-- Combined Floer-energy + Morse-variation no-concentration along a marked subsequence `S`. -/
@@ -425,7 +425,8 @@ structure FloerLimitData {σ : AN.FloerHamiltonianSimplex M.symp n}
   limit : UncappedFloerTrajectory σ γm γp k
   L_lim : FloerAuxMarks limit.tree S.r
   L_lim_rigid : L_lim.Rigid
-  base_eq : L_lim.markedBase = DM.DMcoarsePoint (DM.markedRelation 0 (2 + S.r)) S.C_lim
+  base_eq : DM.DMcoarsePoint (DM.markedRelation 0 (2 + S.r)) L_lim.markedCurve =
+    DM.DMcoarsePoint (DM.markedRelation 0 (2 + S.r)) S.C_lim
   hasStable : HasStableComponent limit.tree limit.line limit.map
   graph_tendsto :
     ∀ ε : ℝ, 0 < ε → ∀ᶠ m in atTop,
@@ -575,7 +576,8 @@ noncomputable def TrajCompactStabilizeStep : Prop :=
         (ψ : ℕ → ℕ) (_hψ : StrictMono ψ) (k₀ : ℕ) (b₀ : FloerTrajectory σ γm γp k₀)
         (L₀ : FloerAuxMarks b₀.tree S.r),
         L₀.Rigid →
-        L₀.markedBase = DM.DMcoarsePoint (DM.markedRelation 0 (2 + S.r)) S.C_lim →
+        DM.DMcoarsePoint (DM.markedRelation 0 (2 + S.r)) L₀.markedCurve =
+          DM.DMcoarsePoint (DM.markedRelation 0 (2 + S.r)) S.C_lim →
         HasStableComponent b₀.tree b₀.line b₀.building.map →
         (∀ ε : ℝ, 0 < ε → ∀ᶠ m in atTop,
           metricGraphClose (FloerAuxMarks.productMetric D.metric D.curves S.r)
