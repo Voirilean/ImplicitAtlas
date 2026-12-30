@@ -275,6 +275,7 @@ structure FloerLocalFacts (σ : AN.FloerHamiltonianSimplex M.symp n) : Prop wher
             (∫⁻ q in Set.Ico (0 : ℝ) (2 * Real.pi) ×ˢ Set.Ioo a b,
               ENNReal.ofReal (AN.floerEnergyDensity σ ℓ
                 (fun r => u ((r.1 : AN.AngleCircle), r.2)) q.1 q.2)) ≤ ENNReal.ofReal δ →
+            a + T < b - T →
             ∃ γ : UncappedOrbit σ v, ∀ s ∈ Set.Ioo (a + T) (b - T), ∀ t : AN.AngleCircle,
               (u (t, s), γ.angleLoop t) ∈ N) ∧
       (∀ (a : ℝ) (ℓ : ℝ → AN.FloerSimplex n) (u : AN.Cylinder → X),
