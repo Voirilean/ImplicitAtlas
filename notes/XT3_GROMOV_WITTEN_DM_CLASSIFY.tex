@@ -1,0 +1,43 @@
+\section{全纯曲线图的分类与标记重排}
+\label{sec:xt3-gw-dm-classify}
+本节对应 Pardon 的定义 9.1.1、9.1.3 及附录公式 (B.1.9)。
+前两个定义确定稳定曲线、通用曲线和以附加标记取邻域的背景，
+(B.1.9) 描述遗忘并重新添加标记的局部分类。
+本文使用项目中对这些空间的商集模型。以下声明均位于
+\texttt{ImplicitAtlas.Impl.Full.GW.DMClassify.Basic}。
+
+\paragraph{相容度量决定的拓扑。}
+设 $2g+k>2$。固定满足 \texttt{GraphMetrics.DMCompatible} 的 $D$。
+\texttt{topologies} 分别识别粗模空间和带点粗模空间上由 $D$ 诱导的拓扑
+与 \texttt{WT.dmTopology}、\texttt{pointedTopology}。
+证明用到如下通常的紧致性论证（\texttt{eq\_of\_charts}）。
+同一集合 $Z$ 上有紧拓扑 $t$ 和 Hausdorff 拓扑 $s$。
+假定每点 $z=p(b)$ 都可取一张图，使 $p$ 对 $t$ 为开映射，对 $s$ 连续。
+若 $z\in U$ 且 $U$ 在 $s$ 中开，则 $p(p^{-1}U)$ 是包含 $z$ 且含于 $U$
+的 $t$ 开集。因此恒等映射 $(Z,t)\to(Z,s)$ 连续。
+由紧致性及 Hausdorff 性它也是闭映射，故 $t=s$。
+
+取相容条件提供的全纯图册。其 \texttt{atlasComparison} 提供紧性、
+底映射的覆盖性以及底映射和总映射的开性。
+对带点类 $z$，在底上其投影处取图与原像 $b$，
+由 \texttt{paired\_lift} 可在 $b$ 的纤维中取到映向 $z$ 的点。
+两种规范拓扑的分离性来自 \texttt{separated\_all}。
+\texttt{continuous\_dmTopology\_base} 与 \texttt{total\_cont}
+给出所需的连续性，也适用于任意给定的全纯图。
+传回原度量拓扑即得 \texttt{proved} 的第一项。
+
+\paragraph{附加标记的排列。}
+对于 $k=n+r$，另由 \texttt{versal\_charts} 选择万有图册。
+用已证的两项拓扑等式及紧性，由 \texttt{atlas\_of\_cover}
+得到该图册对原度量 $D$ 的比较。
+对同一组图册中的每两张图，在 \texttt{all\_changes} 中取 $\ell=r$，
+经 \texttt{Label.descend} 得到局部重标记。
+\texttt{reorder\_cont} 在此图册上应用该性质，给出 \texttt{proved} 的第二项。
+这一推理也适用于 $r=0$，无需假定辅助标记非空。
+
+\paragraph{稳定范围以外。}
+若 $2g+k\leq 2$，任何稳定标记曲线都会与
+\texttt{stableRange\_of\_isStable} 矛盾。
+该引理从 \texttt{GromovBubbling.NoLoss.Rigid.Basic} 显式引入。
+一张图的任一底点给出稳定曲线，任一总空间点投影到底点，
+任一粗模类也有稳定代表。因此三个连续性断言的定义域全为空。
