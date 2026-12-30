@@ -1,0 +1,20 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{EQ · Pardon \S 8.7 · Contraction of the constant subcomplex to the zero column}
+\date{}
+\begin{document}
+\maketitle
+\paragraph{Card.}
+\texttt{EQ\_MF\_AUG\_CONSTANT}, proving that the subcomplex $S_\bullet \subseteq C^{\mathrm{aug}}_\bullet(Y; A, X)$ spanned by generators constant along the simplex factors $\prod_a \Delta^{k(a)}$ contracts onto the zero column $\mathrm{augZero}(C^Y_\bullet(X))$.
+
+\paragraph{Method.}
+Using the linear order \texttt{h.indexOrder} on $A$, every constant generator of multi-degree $k$ has horizontal boundary
+\[
+  d_h(M_i, k, f_0) = \sum_{a \in \operatorname{supp}(k),\, 2 \mid k(a)} (-1)^{\dim M_i + \sum_{b < a} k(b)}\, (M_i, k - e_a, f_0),
+\]
+because the alternating sum of the $k(a)+1$ faces of $\Delta^{k(a)}$ equals $1$ for even $k(a)$ and $0$ for odd $k(a)$.
+\begin{enumerate}
+  \item The zero-column projection $\pi : C^{\mathrm{aug}}_n \to C^Y_n(X)$ satisfies $\pi \circ \mathrm{augZero} = \mathrm{id}$ and $\pi \circ d_{\mathrm{tot}} = d_Y \circ \pi$ on $S_{n+1}$ (since $2 \mid k(a) > 0 \implies k(a) \ge 2$, so $k - e_a \neq 0$). This immediately reflects boundaries from $S_{n+1}$ to $C^Y_n(X)$.
+  \item The contracting homotopy $H_n$ sends a constant generator with $k = 0$ to $0$, and for $k \neq 0$ with $a_0 = \min \operatorname{supp}(k)$ sends it to $(-1)^{\dim M_i}(M_i, k + e_{a_0}, f_0)$ if $k(a_0)$ is odd and $0$ if $k(a_0)$ is even. Direct calculation gives $d_v H + H d_v = 0$ and $d_h H + H d_h = \mathrm{id} - \mathrm{augZero} \circ \pi$ on $S_\bullet$, so every cycle $z \in S_n$ satisfies $z - \mathrm{augZero}(\pi(z)) \in \operatorname{im}(d_{\mathrm{tot}})$.
+\end{enumerate}
+\end{document}
