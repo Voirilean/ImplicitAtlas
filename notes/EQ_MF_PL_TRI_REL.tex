@@ -1,0 +1,65 @@
+\section{Relative ordered PL triangulation (\texttt{EQ\_MF\_PL\_TRI\_REL}, Pardon Lemma 8.7.7)}
+
+\subsection{Statement}
+Let $M$ be a compact PL manifold with cells (\texttt{PLCellsData}, \texttt{M.IsPLCells}) and let
+$B = \{x \mid M.\mathrm{strat}(x) \neq M.\mathrm{top}\}$. A \emph{cell} is a pair $(n, p)$ with
+$p : \Delta^n \to M$ injective, PL with PL inverse on its image; a triangulation of $Y \subseteq M$
+is a finite, face-closed set of cells contained in $Y$ whose open cells partition $Y$.
+For every triangulation $T$ of $B$ there is a triangulation $U$ of $M$ with $T \subseteq U$
+(same parametrisations) such that every cell of $U$ whose open part meets $B$ belongs to $T$.
+
+\subsection{Proof}
+Paper omits the extension step; the route below is our own.
+
+\paragraph{Core and collar.} \texttt{MFPLTriCore.proved} gives a triangulation $U_0$ of $M$ such that
+every cell of $U_0$ whose open part meets the image of some $q \in T$ factors affinely through $q$.
+\texttt{MFPLCollar.proved} gives a PL equivalence $e : W \to M.\mathrm{carrier}$, where
+\[
+  W = (\{0\} \times M) \cup ([0,1] \times B),
+\]
+with $e(1, x) = x$ on $B$. It therefore suffices to triangulate $W$ and transport along
+$F = e^{-1} \circ M.\mathrm{emb}$.
+
+\paragraph{Cells of $W$.} The bottom carries $U_0$ at height $0$ and the top carries $T$ at height $1$
+with the given parametrisations (\texttt{capCell}). In the prism $[0,1] \times \Delta^d$ over
+$q \in T$, $d = \dim q$, we take \emph{cone cells} (\texttt{Adm}, \texttt{Good}): an ordered vertex
+tuple whose first part is a base simplex, lying either in a bottom cell of $U_0$ (pulled back affinely
+through $q$) or in a top face of $q$, followed by cone points
+$c_S = (\tfrac12, \text{barycentre of the face } S)$ with $S$ strictly increasing, the apex being
+last; the base is supported on the smallest label $S$. The parametrisation is the affine
+combination of the vertices followed by $(t, x) \mapsto (t, q(x))$. All boundary pieces already
+triangulated are thus coned from interior points, and the new vertex comes last, which fixes the
+order.
+
+\paragraph{Affine independence.} \texttt{adm\_indep} gives affine independence of the vertices, and \texttt{adm\_retract}, \texttt{adm\_injective} produce an affine
+left inverse of the vertex map: each cone point adds a direction outside the affine hull of the
+earlier vertices (it is off the faces carrying them). Hence every cone cell is a nice cell
+(\texttt{cell\_pl}).
+
+\paragraph{Existence.} Let $\mathrm{gauge}(t, a) = \max(|2t-1|, \max_i (1 - (d+1) a_i))$ be the
+gauge of the prism about its centre. A point with $0 < t < 1$ is either the centre, or lies on the
+segment from the centre to a unique boundary point; that boundary point is in a bottom cell, in a
+top cell, or in a side prism of smaller dimension. Induction on $d$ (\texttt{cone\_exists}) yields a
+cone cell containing the point in its open part, extending the boundary cell by the centre
+(\texttt{adm\_snoc}, \texttt{adm\_push}).
+
+\paragraph{Uniqueness.} Given two cells with a common open point, first pass to the face of $q$
+carrying the top cone point (\texttt{cone\_normalize}), so that both apexes are the centre of the same
+prism. The gauge determines the barycentric weight of the apex (\texttt{gauge\_top}), hence the
+boundary point, and induction on the dimension (\texttt{cone\_unique}) identifies the remaining
+vertices together with their order. Bottom and top cells are separated from cone cells by the height
+coordinate, and are unique by the partition property of $U_0$ and $T$ (\texttt{good\_unique}).
+
+\paragraph{Faces, finiteness, transport.} A face of a cone cell is a cone cell, or, if it drops all
+cone points, a face of a bottom or top cell (\texttt{good\_face}). The vertices of the cone cells over
+$q$ form a finite set and vertex tuples are injective, so there are finitely many cells
+(\texttt{good\_finite}). Finally $U = \{(n,p) \mid (n, F \circ p) \text{ is a cell of } W\}$.
+Since $F(x) = (1, x)$ on $B$, we get $T \subseteq U$, and a cell of $U$ whose open part meets $B$
+coincides, by uniqueness, with a cell of $T$.
+
+\subsection{Modules}
+All under \texttt{ImplicitAtlas.Impl.Full.EQ.MFPLTriRel}:
+\texttt{Cells} (cells, faces, the prism, PL criterion \texttt{cell\_pl}),
+\texttt{Adm} (cone cells, affine independence, gauge),
+\texttt{Unique} (existence and uniqueness in the prism),
+\texttt{Main} (assembly, finiteness, transport; theorem \texttt{proved}).
