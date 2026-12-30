@@ -1,0 +1,255 @@
+\section*{EQ\_MF\_CELL\_PRE：胞腔前置数据与 F-模组装接口}
+
+\paragraph{陈述与范围}
+下列声明均在命名空间 \texttt{ImplicitAtlas.Full.EQ} 中，实现位于
+\texttt{Impl/Full/EQ/MFCellPre/}（\texttt{Data.lean} 放结构与两条引理，
+\texttt{Basic.lean} 放定义与归约）。对应 Pardon，arXiv:1309.2370v6，
+(7.3.6)--(7.3.8) 与 \S8.7.4。
+\begin{itemize}
+\item \texttt{MFCellPreData}：字段即 \texttt{MFAugmentedResolutionCell} 从
+\texttt{Y} 到 \texttt{obsProdHom\_pinned} 的部分，省去 \texttt{saturated}、
+\texttt{saturatedCircle}；\texttt{MFAugmentedResolutionCell.toPreData}
+及其投影引理。
+\item \texttt{PLCellsData.IsPLCells.strat\_surjective}、
+\texttt{FaceIndex.Hom.ext\_of\_cellMap}。
+\item \texttt{MFCellPreData.relK/bdK/obsK}、\texttt{relF/relP/relU}、
+\texttt{obsF/obsP}、\texttt{RelCompositions}、\texttt{ObsCompositions}、
+\texttt{relF\_relU}、\texttt{relP\_relU}。
+\item \texttt{MFCellPreData.CellModulesConclusion}、
+\texttt{MFAugmentedResolutionCell.cellModules}、
+\texttt{MFCellPreData.conclusion\_of\_compositions}。
+\end{itemize}
+本卡\emph{不}证明 \texttt{RelCompositions} 与 \texttt{ObsCompositions}
+（分别属 \texttt{EQ\_MF\_CELL\_REL}、\texttt{EQ\_MF\_CELL\_OBS}），也不使用饱和性。
+\texttt{cellModules} 只说明：任一给定的胞腔，其前置数据满足结论，因而结论不强于
+胞腔字段本身；它不给出胞腔的存在性。
+
+\paragraph{证明主线}
+\textbf{满射。} 每个闭面是非空 PL 流形，取带边立方体坐标图，在其中找到一个
+流形内点；按 \texttt{IsPLCells} 的合同，内点恰落在该分层上。
+
+\textbf{态射相等。} 指标映射相等后，逐指标的点映射相等给出 $g$ 相等；
+合法性给出 $k(\mathrm{strat}\,x)=\mathrm{strat}(g\,x)$，由满射得分层映射 $k$ 相等。
+
+\textbf{归约。} \texttt{relF\_relU}、\texttt{relP\_relU} 是展开定义后用结合律与
+\texttt{FM.unshift\_natural}。在两组复合律下取
+\[
+\texttt{relative}=\texttt{FM.inner}(\mathrm{relF},\mathrm{relP},\mathrm{relU}),\quad
+\texttt{boundary}=\texttt{FM.outer}(\mathrm{relF},\mathrm{relP},\mathrm{relU}),
+\]
+\[
+\texttt{obstruction}=\texttt{FM.inner}(\mathrm{obsF},\mathrm{obsP},\mathrm{id}),\quad
+\texttt{bdArrow}=\texttt{FM.boundary},
+\]
+三个对象同构均取恒等。pinned 条件由 \texttt{inner\_face/prod}、
+\texttt{outer\_face/prod} 与 \texttt{FM.pinnedProdRefl} 得到（边界积另用
+\texttt{compareTensor\_natural}）；支撑条件由 \texttt{FM.suppOfZero} 与空分层时总复形为零得到。
+
+\bigskip
+\noindent\textbf{以下供 \texttt{EQ\_MF\_CELL\_OBS} 与 \texttt{EQ\_MF\_CELL\_REL} 使用。}
+这是对 \texttt{LocalizationStatement.lean}（sha256 前缀
+\texttt{34056cabd781}）所作的\emph{手推}归约与符号核查（独立审阅结论为真），
+\emph{不是 Lean 证明}。原文略去了 MF 模型的相容性细算，两层旗、异序和符号部分按源码补推。
+步骤公式之间的四式现由 \texttt{EQ\_MF\_STEP\_LAW\_FACE}、
+\texttt{EQ\_MF\_STEP\_LAW\_ASSOC} 两张卡陈述；实际签名以那两张卡为准。
+
+\section*{0. 记号与要证的四式}
+相对族取 $u_t=\mathrm{relU}\,t$（末端边界箭头的总复形映射），
+$f=\mathrm{relF}\,d$，$p=\mathrm{relP}\,d$；障碍族取 $u=\mathrm{id}$，
+$f=\mathrm{obsF}\,d$，$p=\mathrm{obsP}\,d$。\texttt{FM.Compositions} 依次是
+\begin{enumerate}
+\item 结合：$((p_1u_{T_1})\triangleright K_C)\,p_2=\alpha\,(K_A\triangleleft(p_3u_{T_2}))\,p_4$；
+\item 面面：$f_c\,u_X\,f_a=f_d\,u_Y\,f_b$；
+\item 左面积：$((f_e u_A)\triangleright K_B)\,p_d=p_{d'}\,u_{T'}\,f_{e'}$；
+\item 右面积：$(K_A\triangleleft(f_e u_B))\,p_d=p_{d'}\,u_{T'}\,f_{e'}$；
+\end{enumerate}
+（箭头按从左到右复合。）面 pin：\texttt{faceHom\_pinned} $\to$
+\texttt{relFaceStep.objRel\_eq} $\to$ \texttt{termRel.pinned}；积 pin：
+\texttt{prodHom\_pinned} $\to$ \texttt{relProdStep.obj\_eq} $\to$ \texttt{term.pinned}。
+中间的 $u$ 一律用 \texttt{bdNatural\_pinned\_nonTop}。障碍族依次是
+\texttt{obsFaceHom\_pinned} $\to$ \texttt{obsFaceStep.pinned} 与
+\texttt{obsProdHom\_pinned} $\to$ \texttt{obsProdStep.pinned}。每条 pin 对所有区间成立。
+边界律不能靠从后接 $u$ 的相对箭头里消去 $u$ 来证明（那会无端要求单射）。
+
+\section*{2. 步骤公式层面需要的四式}
+相对族在每个外区间 $s\le u$、每个内区间 $U\subseteq V$ 上取
+\texttt{CellSteps.faceStep/prodStep}；障碍族在每个 $u$ 上取
+\texttt{faceObsStep/prodObsStep}。记 $F$ 为 \texttt{stepCanonical}，$P$ 为
+\texttt{stepCanonicalProd}（含内部的 \texttt{extCross}、重标号、种子、推前与定向线，
+\textbf{均未乘}外部符号 $\varepsilon$）。输入在 \texttt{PairChain} $\otimes$
+\texttt{Line} 中，只需在 \texttt{readFixed} 的像上成立。$m_X$ 是来源 $X$ 上端 $u$
+的全障碍维数；$x,y,z$ 的原链次数为 $p,q,r$；
+$\sigma(h,Y,q)=(-1)^{h(m_Y-q)}$。下式是链元素的通常函数记法，省略目标运输。
+\begin{enumerate}
+\item \textbf{FF}：对 $a,b,c,d$ 满足 $a.k<b.k$、$c.k=b.k-1$、$d.k=a.k$，有
+$F_a(F_c x)=F_b(F_d x)$。这是同一余维二面的两条路径，无需虚构省两个顶点的
+\texttt{FaceDatum}。
+\item \textbf{L}：对 $d:T\leftarrow(A,B)$、$e:A\leftarrow A'$、
+$d':T'\leftarrow(A',B)$、$e':T\leftarrow T'$，$e'.k=e.k$、$d'.k+1=d.k$，
+取 $h$ 为 $e$ 的步骤 \texttt{degree}：
+$P_d(F_e x,y)=\sigma(h,B,q)\,F_{e'}(P_{d'}(x,y))$。
+\item \textbf{R}：对 $d:T\leftarrow(A,B)$、$e:B\leftarrow B'$、
+$d':T'\leftarrow(A,B')$、$e':T\leftarrow T'$，$d'.k=d.k$、$e'.k=d.k+e.k$：
+$P_d(x,F_e y)=F_{e'}(P_{d'}(x,y))$。
+\item \textbf{A}：对 $d_1:T_1\leftarrow(A,B)$、$d_2:T\leftarrow(T_1,C)$、
+$d_3:T_2\leftarrow(B,C)$、$d_4:T\leftarrow(A,T_2)$，取 $h$ 为 $d_1$ 的步骤
+\texttt{degree}：$P_2(P_1(x,y),z)=\sigma(h,C,r)\,P_4(x,P_3(y,z))$。
+张量结合子只改括号。
+\end{enumerate}
+等价做法是在 $P$ 前先乘 \texttt{prodInternalSign}（障碍族取 $d=e=0$），此时四式全部
+严格相等。若直接乘完整的 \texttt{relProdSign}，还须按第 3 节处理 $V_Xc_Y$。
+只有 \texttt{FixedStepFormula.comp\_unique} 与 \texttt{ProdStepFormula.comp\_unique}
+不够：它们比较同一数据的两个解，不比较两种不同的 \texttt{New} 类型和两条路径。
+不能把两个未乘外部符号的步骤一概写成严格交换：左混合与结合有同一个校正因子。
+
+\paragraph{目标识别与来源}
+\begin{itemize}
+\item 外层的 $s,u$ 与旗上每个顶点分别用 \texttt{faceStratum}、\texttt{prodStratum}
+的对应四律。内层每个有限集依面嵌入，或先 \texttt{disjSum} 再积嵌入。要对 $U,V$
+\emph{同时}证目标一致，才能运输到同一 \texttt{localModel}。可参照
+\texttt{FModule/CellFace} 的 \texttt{ffIdx/ffStage/ffFin} 及 \texttt{CellLaws}
+的 \texttt{leftStage/leftFin}、\texttt{rightStage/rightFin}、
+\texttt{tripleStage/tripleFin}；这些单纯链证明只展示指标与几何比较，
+不能代替 MF 链的四式。
+\item \texttt{geom.ident} 的 \texttt{face\_face/prod\_face\_left/prod\_face\_right/prod\_assoc}
+（\texttt{FA/CornerAtlas}）管图点。\texttt{ProductInput.ident\_idx/ident\_chart/ident\_obs}
+（\texttt{FA/AugmentedFlow/Faces}）把乘积图册上的识别钉到这些点和旧障碍坐标。
+\texttt{CellSteps} 用的是同一个 \texttt{exterior.isProduct} 的乘积变形与障碍等价，
+不可换成另选的图册识别。旧坐标沿嵌入搬运，新坐标填各自的种子、时间为零。
+\item 两步的新指标按「第一步补集的像 $\sqcup$ 第二步补集」与终点补集对齐；障碍等价、
+变形上的 $g$、末端定向线都须沿这个双射运输。
+\texttt{geom.baseLabel\_spec/seedAt\_heq} 给同一原子标签同一个种子。
+两路最后的指标集合不必相等。
+\item \texttt{Y} 继承四条 TopCat 律（\texttt{FlowFaceChains}）。
+\texttt{faceMor\_spec/prodMor\_spec} 经 \texttt{Y.point}、\texttt{tensorHomeo}
+给出所选态射的逐点等式。先对单个 datum 消去 triple 等式，再以四条律比较两路的带指标点
+（三重积用通常的重括号）。每个成员由 \texttt{MFSet.valid} 与 \texttt{IsPLCells}
+知其顶闭面连通、非空；取一点得输出成员相等，对任意点取第二坐标得运输后的
+\texttt{cellMap} 相等。整体态射相等用本卡的
+\texttt{FaceIndex.Hom.ext\_of\_cellMap}。链与定向公式（\texttt{Push}、\texttt{External}）
+只需这些 PL 映射，无需饱和性。
+\item 定向：\texttt{MFChainOps/ProductOr} 的 \texttt{prodOr\_transport} 给自然性。
+结合时还需证明 \texttt{prodOr} 在 PL 重括号下结合；其定义有条件分支，不能凭
+\texttt{prodOr\_transport} 直接断言。可对各实际 MF 成员用乘积定向良定义与
+\texttt{prodOr\_gen}，在三重积图上比较两种拼接的符号（都是三个图符号之积，重括号保持
+坐标顺序）。该结合性归 \texttt{EQ\_MF\_STEP\_LAW\_ASSOC}。
+\texttt{ProductFaceWellPosed} 只涉及余维一的面。
+\item 四式允许源、靶、中间的 \texttt{horiz.indexOrder} 任意。同一中间模型两次须使用其
+实际同一个序。每一步可用 \texttt{pinned} 选枚举；若合成一步时两路枚举不同，还须用枚举
+无关性或逐对交换（见 \texttt{CanonicalLaws/Enumeration/SameIndex}），新角指标映到同一
+链指标的情形也须覆盖。对每个方块给出一组可比较的枚举即可应用 pin。
+\end{itemize}
+
+\section*{3. 符号与次数}
+$\sigma$ 的来源：外积自带 $(-1)^{\text{左多次数总和}\times\text{右 MF 成员维数}}$
+（\texttt{MFChainOps/External}）；\texttt{Cross} 的符号把 $m$ 维种子插到目标 $a$ 处，
+越过所有 $\ge a$ 的旧单纯形次数；\texttt{Relabel} 逐逆序对计次数乘积。把左因子新加的
+$h$ 维种子移过整个右输入，链上跨过右 MF 维数和全部右单纯形次数，给 $hq$；定向线的
+\texttt{lineMul} 是 \texttt{ExteriorDual.prodDual}，交换新障碍与右障碍块给 $hm_Y$；
+合计 $h(q+m_Y)$。新种子彼此交换时链与定向线的两个交换号相消。右因子新种子原本在末端，
+无此号。结合式左路第一步的种子要跨第三因子，右路第一步种子已在最后，故只剩
+$\sigma(h,C,r)$。
+
+异序可在有限支撑上逐对检验：旧指标对的两次翻转模二相消，跨左右的逆序由最终的
+\texttt{chainProdIdx} 决定；种子与旧指标的相对位置先由 \texttt{atLeast} 计入，再由
+重标号的逆序更新，同指标内保留 EZ。拉回标准单形上左右链指标互斥，重标号记住因子三元组
+及其基标签，换序无须改标签。
+
+\paragraph{次数}
+对相对输入 $X$ 记 $V_X=\mathrm{vdim}$，$c_X=\mathrm{codim}\,s$，$d_X=V_X-c_X$，
+$p_X$ 为原链次数，$l_X$ 为内层标签旗长度，$L_X$ 为外层分层旗长度。
+\begin{align*}
+k_X&=d_X+m_X-p_X &&\text{固定链重分次}\\
+j_X&=k_X-l_X &&\text{内层总次数}\\
+i_X&=c_X+j_X-L_X &&\text{外层未平移总次数}\\
+n_X&=i_X-V_X=m_X-p_X-l_X-L_X.
+\end{align*}
+面使 $V,c,i$ 各加一，$m,p$ 各加该步骤 \texttt{degree}，$d,k,j,n$ 不变。积的
+$V,c,i$ 为两者之和加一，$m,p$ 为各自之和再加同一个步骤 \texttt{degree}，其余各量与
+两层旗长度相加（\texttt{vdim\_face/prod}、\texttt{codim\_faceStratum/prodStratum}、
+\texttt{baseStrata\_eq}、\texttt{stratification\_dim}）。障碍族没有内旗，直接取
+$n=m-p-L$。两种复合的最终原链次数都是最终 $m$ 减各输入 $(m-p)$ 之和；用此相等合并
+\texttt{pairCast}、\texttt{HA.castX}、\texttt{regradeIso} 与零平移同构。任一源的重分次
+高于 \texttt{col} 时源分量为零，否则取 $p=\mathrm{col}-k$。中间升维时\emph{不要}
+据源为零推出靶也为零。
+
+\paragraph{总号}
+除去两层 shuffle 的 \texttt{invCount} 与 $P$ 自带的内部符号，相对积的总指数模二为
+\begin{align*}
+S(X,Y)={}&V_Xi_Y &&\text{(shiftedProd)}\\
+&{}+i_XL_Y &&\text{(外层 EZ)}\\
+&{}+c_Xj_Y &&\text{(prodHom\_pinned 的 shiftTensor)}\\
+&{}+j_Xl_Y &&\text{(内层 EZ)}\\
+&{}+(d_X+m_X)k_Y+m_Xd_Y+V_Xc_Y &&\text{(relProdSign)}\\
+={}&n_XL_Y+(n_X+L_X)\,l_Y+m_X(m_Y-p_Y).
+\end{align*}
+障碍族只有外层 EZ 与 \texttt{obsProdSign}，得到同一末式取 $l=0$。面没有额外标量。
+\texttt{shiftCast}、\texttt{unshiftCast}、\texttt{totalShift} 在分量上只搬运次数；
+两个层次的单复形平移不在微分前加悬挂号。
+\begin{itemize}
+\item FF 无附加指数。
+\item L：左因子经过 $h$ 维面步后，$S$ 改变 $h(m_Y-q)$。
+\item R：右因子的 $m,q$ 同时增加相同量，$S$ 不变。
+\item A：两边指数差为 $h(m_C-r)$（$n,L,l$ 均可加，右结合中 $m_{BC}-p_{BC}$ 仍可加）。
+\end{itemize}
+分别恰好抵消第 2 节的 $\sigma$。若第 2 节先吸收 \texttt{prodInternalSign}，其余外层号
+符合 \texttt{AugmentedFlow/Signs}。
+
+\paragraph{奇次实例（排错用）}
+$X,Y$ 均 $V=1$，$c=m=l=L=0$，原链次数均 $1$，故 $i=0$、$n=-1$。左面加 $h=1$ 后
+$S$ 由偶变奇，原始方块也给 $-1$，两负相消。右面加 $h=1$ 时 $V_Xi_Y$ 与 $V_Xc_Y$
+同时翻转，末式不变。第三因子取同样数据、左路第一积加一维时，结合式同样出现两个负号。
+另取右输入 $m=1$、$q=1$：链与定向交换各给一负，总号为正，仅用 $hq$ 会误判。
+辅助枚举（每输入 $(V,c,m,p,L,l)\in\{0,1\}^6$、$h\in\{0,1\}$）与上述恒等式一致；
+枚举不检验几何、定向映射与种子交换本身，也不声称这些参数都由实际胞腔实现。
+
+\section*{4. 从局部等式到全部旗，及非标准同构}
+\texttt{HA.BarFlag S L} 是序嵌入 $\mathrm{Fin}(L+1)\hookrightarrow_o S$（项取在首末点给出的区间上）。
+按 \texttt{flagSumMap\_in}、\texttt{flagColumnMap\_in}、\texttt{reindexSum\_in}、
+\texttt{reindexColumn\_in}、\texttt{VA.StratumTotal.flagShift\_in} 展开。面逐顶点重索引，
+积先取外层 shuffle，再在每个区间内取内层 shuffle。每一路的
+\texttt{LatticePath.start/stop} 保留首末点，故 \texttt{embed} 经端点运输就是
+\texttt{map\_id}，没有其他过渡系数。混合律两边用相同路径，面面逐点相同。结合律两种二重
+shuffle 都与三字母保序交织一一对应，逆序数逐对相加，逐点产出相同的旗。两层分别应用此
+论证，障碍族只有一层。通用版本可参照 \texttt{FM.ezPair/ezTriple}（\texttt{EZAssoc}），
+结合子转回范畴张量用 \texttt{compareAssociative}。不可原样调用只针对单纯链模型的
+\texttt{FM.raw}。
+
+外层相对中间项记 $e_B$ 为 \texttt{bdTermIso.trans (eqToIso (if\_neg \ldots))}，
+$e_R$ 为 \texttt{relTermIso}。上一步末尾、$u$、下一步开头在共同次数上恰为
+\[
+e_B^{-1}\;;\;\texttt{bdNatural.app}\;;\;e_R=\mathrm{id}.
+\]
+内层是前一步靶 \texttt{relIso.inv} 接下一步源 \texttt{relIso.hom}；障碍族中间为
+\texttt{obsTermIso.inv} $\gg$ \texttt{obsTermIso.hom}。张量侧先用
+\texttt{tensorMap\_comp} 与移位自然性归并。各同构可任意混合相应复形的同次分量，必须先
+成对消去再展开下一层的旗（因此中间同构取负恒等也不会产生孤立负号）。源、靶同构是两路
+共有的，先按第 2 节的等式识别依赖参数再比较，不能把它们定义化为恒等。
+
+固定链的输入按 \texttt{regradeIso.inv} 任取，输出施以 \texttt{regradeIso.hom} 与
+\texttt{readFixed}（后者单射）。对第二步用 \texttt{pinned} 后，第一步的输出已是固定链，
+故能再代入第一步的 \texttt{pinned}。应用第 2、3 节即得相等；经张量生成性、两层直和外延性
+与复形态射外延性得第 0 节四式。这里在固定链模之间取任意纯张量，不假定单个固定子模由环境
+中的不变纯张量生成。
+
+\section*{5. 顶层与支撑}
+对边界图内部区间箭头 $a\to b\to c$，\texttt{bdDiag.map\_comp} 就是所需复合等式。若 $c$
+非顶则 $a,b$ 非顶，代入 \texttt{bdPinned\_nonTop}。若 $a,b$ 非顶而 $c$ 顶，记
+$N,T$ 为 \texttt{bdPinned\_nonTop} 与 \texttt{bdPinned\_top} 的右端（后者含
+\texttt{shiftCxZeroIso.hom}）：两次 pin 中同一个 $b$ 的 $e_B$ 消去后，用图复合与
+$a\to c$ 的 pin 得 $N_{ab}T_{bc}=T_{ac}$。顶对之后只能是自身
+（$s\le s'\le u'\le u$ 且 $\mathrm{codim}\,s=0$，由 \texttt{codim\_strictAnti} 四点
+相等），该箭头用 \texttt{map\_id}。若还要比较进入顶点后接 $u$ 与相对过渡，用
+\texttt{bdNatural.naturality}、两种 \texttt{bdNatural\_pinned} 与 \texttt{relPinned}，
+顶端消除零移位。以上是从已给图推出的，不能倒过来当成构造图的证明。
+
+F-模运算另有更直接的理由：面与积的输出首端余维分别为 $c+1$、$c_1+c_2+1$，输出必非顶
+（\texttt{not\_topPair\_faceStratum}、\texttt{not\_topPair\_prodStratum}），即使源旗只
+含顶点也如此。边界模在最初的输入处可以遇顶，此时 $u$ 取真实的边界包含，作为两侧的公共
+预复合保留。故四个比较都没有跨顶缺口。
+
+若 $\neg\,D.X.\mathrm{Supp}\,t$，由 \texttt{FModule.Strata.nonempty\_iff} 得分层集为空；
+每条旗都有第零个点，故连长度零的旗也不存在，总复形逐次为零，平移后仍为零。支撑蕴含由
+\texttt{FM.suppOfZero}、\texttt{FM.shiftedZero} 给出（本卡
+\texttt{conclusion\_of\_compositions} 已用）。\texttt{Supp} 要作面与积的闭包，单说逐点
+为零不够。无需 $d$ 的饱和、单射或圆周数据。

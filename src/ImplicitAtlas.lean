@@ -274,6 +274,8 @@ import ImplicitAtlas.Impl.Full.EQ.MFAugConstant.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugHorizontal.Faces
 import ImplicitAtlas.Impl.Full.EQ.MFAugHorizontal.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugRelative.Main
+import ImplicitAtlas.Impl.Full.EQ.MFCellPre.Basic
+import ImplicitAtlas.Impl.Full.EQ.MFCellPre.Data
 import ImplicitAtlas.Impl.Full.EQ.MFChainInduct.Main
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.CanonicalProduct
