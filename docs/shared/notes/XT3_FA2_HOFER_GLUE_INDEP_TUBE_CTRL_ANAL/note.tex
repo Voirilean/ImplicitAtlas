@@ -1,0 +1,127 @@
+\section{Uniform Contractive Right Inverses and Endpoint $L^2$ Kernel Closeness along Tube-Coordinate Deformation Families (\texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_TUBE\_CTRL\_ANAL})}
+
+\subsection{Literature Reference and Target Statement}
+This note accompanies the Lean 4 formalization of
+\texttt{ImplicitAtlas.Full.EL.FloerTubeAnalyticControl}
+(card \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_TUBE\_CTRL\_ANAL}), corresponding to the
+analytic core of Pardon~\cite{Pardon}, \S C.13.5, and Floer--Hofer~\cite{FH93},
+Proposition~9 and Theorem~10 (independence of the linear gluing isomorphism of the
+choice of tubular coordinate system $A_1, A_2$ around the intermediate orbit $q$).
+
+Given matching Floer data $(m_1, m_2)$ with common intermediate orbit $q$, two tubular
+neighborhoods $A_1, A_2$ around $q$, compactly supported stabilizations $(C_1, C_2)$,
+and an auxiliary inner product $I$ on $\mathrm{Aux}(C_1.n + C_2.n)$, we prove that
+there exists a threshold $L_0 \in \mathbb{R}$ such that for every neck length
+$L \ge L_0$, there exists a geometric tube-coordinate deformation family
+$F : \mathrm{FloerTubeDeformFamily}\, m_1\, m_2\, A_1\, A_2\, L$ carrying an analytic
+bound $\mathrm{FloerTubeAnalyticBound}\, F\, S_1\, S_2\, \kappa_1\, \kappa_2$ for every
+pair of matching glued stabilizations $(S_1, \kappa_1)$ and $(S_2, \kappa_2)$:
+\begin{enumerate}
+  \item a uniform right inverse $R_0 : F.\mathrm{transport}.Y \to \mathrm{Aux}(S_1.n_1 + S_1.n_2) \times F.\mathrm{transport}.W$
+        of the stabilized endpoint operator $A_0 = (F.\mathrm{transport}.\mathrm{path}\,0, \Lambda_1)$
+        with operator norm bounded by an $L$-independent constant $C_0$;
+  \item the uniform contraction bound
+        $\|(P_t - P_0) \circ \mathrm{snd} \circ R_0\| \le \tfrac{1}{4}$ for all $t \in [0,1]$;
+  \item the endpoint $L^2$ kernel closeness inequality: for every nonzero
+        $x \in \ker(m_1.\mathrm{op}, C_1.L) \times \ker(m_2.\mathrm{op}, C_2.L)$ and
+        every $y$ with $A_1(v_1 - R_0 y) = 0$ (where $v_1$ is the transport image of $\kappa_1 x$),
+        the $L^2$ distance in $F.d_2$ between $v_1 - R_0 y$ and $u_2 = \kappa_2 x$ is
+        strictly smaller than the $L^2$ norm of $u_2$.
+\end{enumerate}
+
+\subsection{Proof Architecture and Module Index}
+All modules reside under
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.ChoiceIndep.Tube.Ctrl.Anal}:
+
+\begin{enumerate}
+  \item \textbf{Functional Analysis and Degenerate Dispatch (\texttt{LinearAlgebra.lean})}:
+        \texttt{SplitBanach}, \texttt{neumann\_right\_inv},
+        \texttt{neumann\_quarter\_pert\_inv}, \texttt{ker\_proj\_norm\_bound},
+        \texttt{bilin\_sqrt\_add\_le}, and \texttt{proved\_subsingleton} (handling
+        $\mathrm{Subsingleton}\, T.E$).
+  \item \textbf{Weighted Tail Decay and Cutoff Multipliers (\texttt{TailHelpers.lean})}:
+        \texttt{floerTailNorm\_smul\_axis\_le}, \texttt{floerTailNorm\_tendsto\_zero},
+        \texttt{floerTailNorm\_floerCut\_tendsto\_zero}, and
+        \texttt{floerTailNorm\_window\_tendsto\_zero}.
+  \item \textbf{Constant-Orbit Trivialization Setup (\texttt{ConstOrbitStage.lean})}:
+        \texttt{constOrbitStage}, \texttt{ConstOrbitSetup},
+        \texttt{exists\_constOrbitSetup}, and uniform trivialization bounds
+        \texttt{ConstOrbitSetup.iso\_bounds\_near\_sq} near the constant orbit $q$.
+  \item \textbf{Cutoff Tail and Neck Stages (\texttt{TailCutStages.lean}, \texttt{NeckBoxHelpers.lean}, \texttt{NeckStageCore.lean}, \texttt{NeckCutStages.lean})}:
+        \texttt{tail1Stage}, \texttt{tail2Stage}, \texttt{neckDeformStage},
+        \texttt{tail1Stage\_eventually\_mem\_nhds},
+        \texttt{tail2Stage\_eventually\_mem\_nhds},
+        \texttt{neckDeformStage\_eventually\_mem\_nhds}, and
+        \texttt{continuous\_neckDeformStage}.
+  \item \textbf{Operator Locality and Section Transfers (\texttt{OperatorLocality.lean}, \texttt{SectionTransfer.lean})}:
+        \texttt{floerStageDeriv\_local\_eq}, \texttt{floerStageDeriv\_shift\_leibniz},
+        and bounded section/form transfer maps across agreeing open collars.
+  \item \textbf{Tube Deformation Family Factored Through the Neck (\texttt{DeformFamily.lean})}:
+        \texttt{QFactoredDeformFamily}, \texttt{exists\_qFactoredDeformFamily}, and
+        \texttt{renormTubeDeformFamily}, realizing the difference
+        $(P_\tau - P_0)$ via restriction to the neck ($|s| \le \tfrac{3}{2}$) and
+        re-embedding from the constant-orbit trivialization $S_q.g$.
+  \item \textbf{Axial Shifts and Fixed Gluing Constants (\texttt{ShiftOps.lean}, \texttt{FixedConstants.lean})}:
+        \texttt{exists\_axis\_mul\_src}, \texttt{exists\_axis\_mul\_tgt},
+        \texttt{FixedGluingConstants}, \texttt{exists\_fixedGluingConstants}, and the
+        sharp exponential shift bounds \texttt{sqShiftSrc\_neg\_to\_origin\_le} ($e^{-\delta L}$),
+        \texttt{sqShiftTgt\_origin\_to\_neg\_le} ($e^{+\delta L}$), and their positive-end
+        counterparts.
+  \item \textbf{Gluing-Adapted Banach Norms and Exact $e^{\pm \delta L}$ Cancellation (\texttt{GluedSplitTransfer.lean}, \texttt{GluedSplitCollar.lean}, \texttt{GluedSplitW.lean}, \texttt{GluedSplitY.lean}, \texttt{GluedSplit.lean})}:
+        \texttt{HalfLineShiftTransfer}, \texttt{instCompleteSpaceTrivWs}, \texttt{instCompleteSpaceTrivYs},
+        \texttt{GluedCollarProps}, \texttt{mk\_gluedCollarProps},
+        \texttt{GluedSplitWData}, \texttt{GluedSplitYData},
+        \texttt{GluedSplitData}, and \texttt{exists\_gluedSplitData}, constructing
+        \texttt{splitW}/\texttt{glueW} and \texttt{splitY}/\texttt{glueY} with
+        \texttt{glueW\_comp\_splitW}, \texttt{glueY\_comp\_splitY},
+        \texttt{splitW\_rep}/\texttt{splitY\_rep}, \texttt{glueW\_rep}/\texttt{glueY\_rep},
+        \texttt{restrictW\_le}, and the exact cancellation estimate
+        \texttt{op\_diff\_le}:
+        $\|(F.\mathrm{transport}.\mathrm{path}\,\tau).1 - (F.\mathrm{transport}.\mathrm{path}\,0).1\|
+        \le C_{\mathrm{diff}} \cdot \|\mathrm{pull}\,S_q.D\,x_{q,\tau} - \mathrm{pull}\,S_q.D\,x_{q,0}\|$.
+  \item \textbf{Uniform Contractive Right Inverse (\texttt{RightInv.lean}, \texttt{RightInvPatchHelpers.lean}, \texttt{RightInvPatch1Op.lean}, \texttt{RightInvPatch1Tail.lean}, \texttt{RightInvPatch1Neck.lean}, \texttt{RightInvPatch1.lean}, \texttt{RightInvPatch2Op.lean}, \texttt{RightInvPatch2Tail.lean}, \texttt{RightInvPatch2Neck.lean}, \texttt{RightInvPatch2.lean}, \texttt{RightInvMain.lean})}:
+        \texttt{finiteDimensional\_stabilizedKernel}, \texttt{exists\_fixed\_right\_inv},
+        \texttt{floer\_cutoff\_commutator\_norm} (realizing $(\partial_s \beta)\,\mathrm{projDsAt}$
+        directly as the commutator $D(\beta u) - \beta D(u)$),
+        \texttt{patch1\_build\_op}, \texttt{patch1\_piece2B\_bound}, \texttt{patch1\_neck\_bounds},
+        \texttt{exists\_patch1\_right\_inv}, \texttt{patch2\_build\_op},
+        \texttt{patch2\_piece1B\_bound}, \texttt{patch2\_neck\_bounds},
+        \texttt{exists\_patch2\_right\_inv}, and
+        \texttt{exists\_uniform\_right\_inv} (Neumann-series assembly yielding $R_0$ with
+        $L$-independent norm bound $C_0$ and contraction $\le \tfrac{1}{4}$).
+  \item \textbf{Endpoint $L^2$ Bounds and Main Assembly (\texttt{EndpointL2Stage.lean}, \texttt{EndpointL2Metric.lean}, \texttt{EndpointL2.lean}, \texttt{Basic.lean})}:
+        \texttt{exists\_constOrbit\_metric\_close}, \texttt{exists\_neck\_unif\_diag},
+        \texttt{exists\_fixed\_stage\_l2\_bound}, \texttt{exists\_uniform\_l2\_bounds}
+        (establishing $B_1(e,e) \le C_{L^2}^2\|e\|^2$ and $B_2(e,e) \le 3 B_1(e,e)$
+        uniformly in $L$), \texttt{preglue\_match}, \texttt{exists\_preglue\_norm\_bound},
+        \texttt{exists\_preglue\_defect\_small}, \texttt{assemble\_analytic\_bound},
+        and the exported main theorem \texttt{proved : FloerTubeAnalyticControl} in
+        \texttt{Basic.lean}.
+\end{enumerate}
+
+\subsection{Key Proof Ideas}
+\begin{itemize}
+  \item \emph{Exact $e^{\pm \delta L}$ cancellation}: Pullback norms on
+        $W_L = \mathrm{SplitBanach}(\mathrm{splitW})$ and
+        $Y_L = \mathrm{SplitBanach}(\mathrm{splitY})$ place the neck at axial distance
+        $L$ from the origins of $m_1$ and $m_2$. Restriction to the neck picks up
+        $e^{-\delta L}$ while re-embedding picks up $e^{+\delta L}$; the product
+        $e^{+\delta L} e^{-\delta L} = 1$ cancels identically, so operator differences
+        are uniformly controlled by the constant-orbit pullback norm
+        $\|\mathrm{pull}\,S_q.D\,x_{q,\tau} - \mathrm{pull}\,S_q.D\,x_{q,0}\| \to 0$.
+  \item \emph{Commutator realization of cutoff derivatives}: Rather than building a
+        separate Sobolev algebra for $\mathrm{projDsAt}$, the cutoff derivative term
+        $(\partial_s \beta)\,\mathrm{projDsAt}(\xi)$ is realized a.e.\ as the operator
+        commutator $m.\mathrm{op}(\beta u) - \beta\,m.\mathrm{op}(u)$, yielding both
+        the $O(e^{-\delta L})$ approximate right-inverse defect on the far half-neck
+        and the $o(1)$ preglued kernel defect via \texttt{floerTailNorm\_window\_tendsto\_zero}.
+  \item \emph{Uniform $L^2$ control}: Splitting the period strip into $s \ge 1$
+        (bounded by $m_1$), $s \le -1$ (bounded by $m_2$), and $|s| < 1$ (bounded by
+        $S_q.g$ via diagonal continuity of parallel transport $S_q.g.\mathrm{transport}$),
+        we obtain $L$-independent $B_1 \le C_{L^2}^2\|\cdot\|^2$ and $B_2 \le 3 B_1$.
+        Together with the uniform $L^2$ lower bound from \texttt{L2Lower.proved}, the
+        stabilization match from \texttt{L3.proved}, \texttt{neumann\_quarter\_pert\_inv},
+        and \texttt{ker\_proj\_norm\_bound}, the $L^2$ triangle inequality yields
+        $\sqrt{B_2((v_1 - R_0 y) - u_2)} < \tfrac{3}{4} c_0 \|x\| \le \sqrt{B_2(u_2)}$
+        for all sufficiently large $L$.
+\end{itemize}

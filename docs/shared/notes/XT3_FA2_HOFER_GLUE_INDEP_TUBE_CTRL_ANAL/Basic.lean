@@ -111,8 +111,8 @@ theorem proved : FloerTubeAnalyticControl := by
       have := m₁.stage.small.1; omega
     have hck : (0 : ℝ) < ((chartMultiIndices k).card : ℝ) := Nat.cast_pos.2 (Finset.card_pos.2 ⟨_, h00_k⟩)
     have hck1 : (0 : ℝ) < ((chartMultiIndices (k - 1)).card : ℝ) := Nat.cast_pos.2 (Finset.card_pos.2 ⟨_, h00_k1⟩)
-    have hCeq : 0 < G.C_eq := by linarith [G.hC_eq_pos]
-    have hCa0 : 0 < G.C_a₀ := by linarith [G.hC_a₀_pos]
+    have hCeq : 0 < G.C_eq := by linarith only [G.hC_eq_pos]
+    have hCa0 : 0 < G.C_a₀ := by linarith only [G.hC_a₀_pos]
     have hCiso : 0 < G.C_iso := G.hC_iso_pos
     positivity
   let η₀ : ℝ := min (1 / C₀) (c₀ / (24 * C_L2 * C₀))
@@ -198,10 +198,10 @@ theorem proved : FloerTubeAnalyticControl := by
   have hRt2_le : R_t2 ≤ L / 2 - 4 := by linarith [le_max_right R_t1 R_t2]
   have hR_t1_ok : max Q₁.N 1 ≤ L / 2 - 4 :=
     max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
   have hR_t2_ok : max Q₂.N 1 ≤ L / 2 - 4 :=
     max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
   have hV_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ V_op :=
     fun τ => hL_nd_op L hL_nd hL_nd_op_le τ
   have hV_t1 : tail1Stage Q₁ (L / 2 - 4) hR_t1_ok ∈ V_op :=
