@@ -26,6 +26,7 @@ import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Assembly
 import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Coordinates
 import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Global
 import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.SmoothLift
+import ImplicitAtlas.Impl.Full.AT.ArnoldTangentCompat.Main
 import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Basic
 import ImplicitAtlas.Impl.Full.AT.ClosedSymplecticForm.Support
 import ImplicitAtlas.Impl.Full.AT.HamiltonEquation.Basic
