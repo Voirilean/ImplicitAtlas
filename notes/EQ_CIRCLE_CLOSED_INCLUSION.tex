@@ -1,0 +1,48 @@
+\section{圆周局部化：第一片上的流范畴图 $E_0$ 与闭包含}
+\label{sec:eq-circle-closed-inclusion}
+本节对应 Pardon（arXiv:1309.2370v6）定理 8.7.13 中的公式 (8.7.37) 与 (8.7.41)。
+声明位于 \texttt{ImplicitAtlas.Impl.Full.EQ.CircleClosedInclusion.Main}。
+设 $E$ 是 $H$ 等变流范畴图，$B$ 是它的闭分片：每个 $E(t)$ 分为闭集
+$X_0(t)$ 与 $X_1(t)$，记指标函数为 $\epsilon_t$（$X_0=\{\epsilon=0\}$）。
+证明只用乘积规则 $\epsilon(x\cdot y)=\epsilon(x)\vee\epsilon(y)$、
+面映射规则 $\epsilon(\partial x)=\epsilon(x)$、$H$ 不变性以及 $X_0$ 的闭性。
+
+\paragraph{$F$ 模结构。}
+令 $E_0(t)=X_0(t)$。由两条规则，乘积与面映射限制到 $E_0$ 上。
+包含 $i_t\colon E_0(t)\to E(t)$ 是单态，故 $F$ 模的结合、面面、乘积与面的
+相容公理从 $E$ 消去 $i_t$ 得到（\texttt{subFModule}）。
+对余维归纳可知复合映射 (7.1.6) 与包含交换（\texttt{compose\_nat}）：
+$i_t\circ\mathrm{comp}^{E_0}_a=\mathrm{comp}^{E}_a\circ\bigotimes_j i_{a_j}$。
+
+\paragraph{复合映射反射第一片。}
+关键引理（\texttt{compose\_reflects}）：若 $\mathrm{comp}^E_a(w)\in X_0(t)$，
+则 $w$ 落在 $\bigotimes_j i_{a_j}$ 的像中。对 $a$ 的余维归纳。
+余维 $0$ 时两个复合映射都是同构。否则取一步基本箭头 $a\to b$，
+有 $\mathrm{comp}_a=\mathrm{comp}_b\circ\mathrm{step}$，
+由归纳只需证明该步反射像。乘积步由三段组成：指标的改写、
+张量积的重新结合（二者都是同构，且与 $i$ 自然交换），以及逐因子映射。
+逐因子映射在插槽以外是同构，在插槽处是乘积 (7.1.1)：
+$\epsilon(x\cdot y)=0$ 推出 $\epsilon(x)=\epsilon(y)=0$。
+面步同理，插槽处用 $\epsilon(\partial x)=\epsilon(x)$。
+张量积保持“反射像”这一性质。
+
+\paragraph{分层。}
+支撑满足 $\operatorname{supp}E_0\subseteq\operatorname{supp}E$，
+于是 $S_{E_0}(t)$ 是 $S_E(t)$ 中各因子都在 $\operatorname{supp}E_0$ 的元素，
+它可以是真子集。设 $x\in X_0(t)$ 在 $E$ 中的层为 $w$。由 $E$ 的分层同胚，
+$x=\mathrm{comp}^E_w(y)$；由反射引理，$y$ 来自第一片，
+所以 $w$ 的每个因子在 $E_0$ 中非空，即 $w\in S_{E_0}(t)$。
+故 $E_0$ 的层函数就是 $E$ 的层函数的限制。
+$\mathrm{comp}^{E_0}_s$ 是嵌入的复合，因而是嵌入；反射引理给出它到闭层
+$E_0(t)_{\le s}$ 上的满射性，于是它是到闭层的同胚。
+与面、乘积的层相容性、维数公式和边界描述都从 $E$ 继承。
+紧性与 Hausdorff 性来自闭子空间；有限性条件 (iv)--(v) 由
+$E_0(\sigma,p,q)\ne\varnothing$ 推出 $E(\sigma,p,q)\ne\varnothing$ 得到。
+
+\paragraph{群作用与闭包含。}
+$H$ 不变性使作用限制到 $E_0$。对 $s\in S_{E_0}(t)$，各因子空间非空，
+取复合像中一点 $x$，它的层 $\le s$。于是 $gx\in X_0$ 且层 $\le gs$，
+再由反射引理知 $gs$ 的各因子在 $E_0$ 中非空，即 $gs\in S_{E_0}(gt)$。
+闭包含 $i\colon E_0\to E$ 在每个三元组上是到 $X_0(t)$ 的恒等同胚，
+在层偏序上是 $S_{E_0}(t)\hookrightarrow S_E(t)$，保持余维与因子分解。
+这给出定理 \texttt{proved}。
