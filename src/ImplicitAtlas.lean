@@ -248,6 +248,7 @@ import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Deformation
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Main
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Obstruction
 import ImplicitAtlas.Impl.Full.EQ.CircleAtlas.Rotation
+import ImplicitAtlas.Impl.Full.EQ.CircleDegenerateRestrict.Main
 import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic
 import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.Imp
 import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.MemberMaps
