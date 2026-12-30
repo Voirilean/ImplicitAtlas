@@ -1,0 +1,137 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Spherical Hurewicz Image and Triangular Cap Equivalence (\texttt{XT3\_HF\_CAP\_SPHERE\_TRIANGLE})}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Literature Alignment and Target Statement}
+This note accompanies the Lean~4 formalization of
+\texttt{ImplicitAtlas.Full.HF.CappedGeometrySplit.SphereTriangleStep}, exported as
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.SphereTriangle.Basic.proved}
+and verified by \texttt{src/Targets/XT3\_HF\_CAP\_SPHERE\_TRIANGLE.lean}.
+
+The mathematical content aligns with J.~Pardon, \emph{An algebraic approach to virtual fundamental
+cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+Definitions~10.1.1, 10.2.1, and Appendix~C.1 (pp.~101--102, 160), together with the singular
+homology prism homotopy formula of Hatcher~\emph{Algebraic Topology}, Theorem~2.10
+(already formalized in \texttt{ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassHomotopy.Basic.prism\_formula}).
+
+For an arbitrary topological space $X$ (without any manifold, connectedness, Hausdorff, or
+nonemptiness assumptions), the target proves the conjunction
+\[
+  \mathrm{SphereImageStatement}\;X \;\wedge\; \mathrm{TriangleStatement}\;X.
+\]
+
+\section{Module Decomposition and Proof Outline}
+
+\subsection{Disk Contractibility and Canonical \texttt{DiskChain} (\texttt{DiskContract.lean})}
+\begin{itemize}
+  \item \textbf{Augmentation (\texttt{chainSum})}: The linear functional $\varepsilon : C_k(Y;\mathbb{Z}) \to \mathbb{Z}$
+    summing coefficients satisfies $\varepsilon(\partial_2 c) = \varepsilon(c)$ because
+    $1 - 1 + 1 = 1$. Consequently, any $D : \mathrm{DiskChain}$ (with $\partial_2 D.\mathrm{chain} = [\mathrm{rim}]$)
+    satisfies $\varepsilon(D.\mathrm{chain}) = 1$.
+  \item \textbf{Contractibility (\texttt{disk\_cycle\_is\_boundary})}: Applying \texttt{prism\_formula} to the radial
+    contraction $H(t,z) = t z$ of the closed unit disk $\mathbb{D} = \mathrm{CappingDisk}$ shows that every
+    $2$-cycle $c \in C_2(\mathbb{D};\mathbb{Z})$ with $\varepsilon(c) = 0$ is an exact $2$-boundary
+    $c = \partial_3(\mathrm{prism}_2\,H\,c)$.
+  \item \textbf{Independence of \texttt{DiskChain} (\texttt{gluedClass\_indep})}: For any two
+    $D, D' : \mathrm{DiskChain}$, $D.\mathrm{chain} - D'.\mathrm{chain}$ is a $2$-cycle of augmentation $0$
+    in $\mathbb{D}$, hence a $2$-boundary $\partial_3 b$. Pushing $\partial_3 b$ forward along any two caps
+    $u, v : \mathrm{Cap}\,\gamma$ shows $\mathrm{gluedClass}\,D\,u\,v = \mathrm{gluedClass}\,D'\,u\,v$.
+  \item \textbf{Existence (\texttt{canonicalDiskChain})}: The single singular $2$-simplex
+    \[
+      \mathrm{coneRim}(t_0,t_1,t_2) = (t_1+t_2)\exp\!\left(2\pi i \frac{t_2}{t_1+t_2}\right)
+      \quad (\text{and } 0 \text{ when } t_1+t_2 = 0)
+    \]
+    is continuous on $\Delta^2$, has $d_0(\mathrm{coneRim}) = \mathrm{rim}$, and has identical
+    radial faces $d_1(\mathrm{coneRim}) = d_2(\mathrm{coneRim}) : (s_0,s_1) \mapsto s_1 \in [0,1] \subset \mathbb{D}$,
+    so $\partial_2([\mathrm{coneRim}]) = [\mathrm{rim}]$.
+\end{itemize}
+
+\subsection{Spherical Hurewicz Image (\texttt{SphereImage.lean})}
+\begin{itemize}
+  \item \textbf{Relative-boundary homotopy invariance (\texttt{gluedClass\_eq\_zero\_of\_homotopicRel})}:
+    Given a homotopy $H$ rel $\partial\mathbb{D}$ between $u, v : \mathrm{Cap}\,\gamma$, applying
+    \texttt{prism\_formula} to $D.\mathrm{chain}$ yields
+    $v_* D.\mathrm{chain} - u_* D.\mathrm{chain} = \partial_3(\mathrm{prism}_2\,H\,D.\mathrm{chain}) + \mathrm{prism}_1\,H\,[\mathrm{rim}]$.
+    Since $H(t, \mathrm{rim}(s)) = u(\mathrm{rim}(s))$ is independent of $t$ and $\mathrm{rim}$ is closed at $1$,
+    the boundary prism term $\mathrm{prism}_1\,H\,[\mathrm{rim}] = [\sigma_1] - [\sigma_2]$ is explicitly filled by
+    $\partial_3([\tau_1] + [\tau_2])$, proving $\mathrm{gluedClass}\,D\,u\,v = 0$.
+    This descends to a well-defined Hurewicz map \texttt{hurewiczMap} on $\pi_2(X,x) = \mathrm{piTwo}\,x$,
+    giving $\forall s,\, \exists!\, a,\, \mathrm{hurewiczGraph}\,D\,x\,s\,a$.
+  \item \textbf{Subgroup closure (\texttt{sphereGroup\_eq\_spherical})}:
+    \begin{enumerate}
+      \item \emph{Zero}: the constant cap $\mathrm{constantCap}\,x$ represents $0 \in H_2(X;\mathbb{Z})$.
+      \item \emph{Negation}: precomposing $u : \mathrm{BasedDisk}\,x$ with complex conjugation
+        $z \mapsto \bar{z}$ reverses $\mathrm{rim}$; an explicit boundary-supported $2$-chain fills
+        $\mathrm{rim} + (\mathrm{conj}\circ\mathrm{rim})$ in $\partial\mathbb{D}$, so
+        \texttt{disk\_cycle\_is\_boundary} implies
+        $\mathrm{gluedClass}\,D\,(u\circ\mathrm{conj})\,(\mathrm{constantCap}\,x) = -\mathrm{gluedClass}\,D\,u\,(\mathrm{constantCap}\,x)$.
+      \item \emph{Addition}: splitting $\mathbb{D}$ along the real diameter $[-1,1]$ via explicit vertical
+        rescaling maps $h_\pm, h_\pm^{-1}$ yields a pinched cap $\mathrm{pinchCap}\,u\,v : \mathrm{BasedDisk}\,x$
+        that is constant $x$ on $\partial\mathbb{D} \cup [-1,1]$. An explicit $5$-simplex filler supported on
+        $\partial\mathbb{D} \cup [-1,1]$ cancels the boundary mismatch
+        $\mathrm{rim} - h_+^{-1}\circ\mathrm{rim} - h_-^{-1}\circ\mathrm{rim}$, so
+        \texttt{disk\_cycle\_is\_boundary} gives
+        $\mathrm{gluedClass}\,D\,(\mathrm{pinchCap}\,u\,v)\,(\mathrm{constantCap}\,x)
+         = \mathrm{gluedClass}\,D\,u\,(\mathrm{constantCap}\,x) + \mathrm{gluedClass}\,D\,v\,(\mathrm{constantCap}\,x)$.
+    \end{enumerate}
+    Hence $\mathrm{spherical}\,D\,x$ is an additive subgroup of $H_2(X;\mathbb{Z})$, so
+    $\mathrm{sphereGroup}\,D\,x = \mathrm{spherical}\,D\,x$.
+\end{itemize}
+
+\subsection{Simplicial Equivalence and Boundary Identification (\texttt{SimplexEquiv.lean})}
+We construct explicit affine homeomorphisms
+\[
+  \mathrm{stdToFloer2} : \Delta^2 \xrightarrow{\;\sim\;} \mathrm{AN.FloerSimplex}\;2, \qquad
+  \mathrm{stdToFloer3} : \Delta^3 \xrightarrow{\;\sim\;} \mathrm{AN.FloerSimplex}\;3
+\]
+given by cumulative tail sums $(w_0,\dots,w_n) \mapsto (w_n, w_{n-1}+w_n, \dots, w_1+\dots+w_n)$,
+and prove exact commutation with all four simplicial face inclusions:
+\[
+  \mathrm{stdToFloer3}(\mathrm{faceMap}\;2\;i\;w)
+  = \mathrm{AN.FloerSimplex.faceInclusion}\,(\mathrm{Fin.succAboveOrderEmb}\;i)\,(\mathrm{stdToFloer2}\;w).
+\]
+This induces an injective group homomorphism
+$\mathrm{chainToFloer} : C_2(X;\mathbb{Z}) \hookrightarrow \mathrm{AN.FloerCap.Chains}\;X$
+mapping $\partial_3([\tau])$ onto $\mathrm{AN.FloerCap.tetraBoundary}(\tau \circ \mathrm{stdToFloer3}^{-1})$,
+thereby establishing
+$c \in \mathrm{relBoundaries}\;\emptyset\;2 \iff \mathrm{chainToFloer}\,c \in \mathrm{AN.FloerCap.boundaries}\;X$.
+
+\subsection{Explicit \texttt{TriangleChart} and Cap Comparison (\texttt{TriangleChart.lean})}
+\begin{itemize}
+  \item \textbf{Existence (\texttt{canonicalTriangleChart})}: Using radial coordinates
+    $r(w) = 1 - 3\min(w_0,w_1,w_2)$ and radial boundary projection
+    $b_i(w) = (w_i - \min w)/r(w)$ on $\Delta^2$, we map $w \mapsto r(w)\,\mathrm{turn}(\mathrm{bdryTurn}(b(w)))$
+    (and $0$ at the barycenter $(1/3,1/3,1/3)$). Constructing the explicit set-theoretic inverse via
+    $\mathrm{AddCircle.equivIco}\;1\;0$ and invoking compactness of $\Delta^2$ and Hausdorffness of $\mathbb{D}$
+    (\texttt{Continuous.homeoOfEquivCompactToT2}) yields a homeomorphism
+    $\mathrm{AN.FloerSimplex}\;2 \simeq_t \mathbb{D}$ satisfying all three edge speed equations
+    \texttt{first}, \texttt{second}, \texttt{third}.
+  \item \textbf{Cap equivalence (\texttt{triangleStatement\_proved})}: For any $T : \mathrm{TriangleChart}$,
+    its fundamental $2$-simplex $\sigma_T = T.\mathrm{param} \circ \mathrm{stdToFloer2}$ has
+    $\partial_2([\sigma_T]) = [\mathrm{arc}_{12}] - [\mathrm{arc}_{02}^{\mathrm{rev}}] + [\mathrm{arc}_{01}]$,
+    independent of $T$. Subtracting an explicit $4$-simplex boundary-supported chain
+    $\mathrm{triangleFiller}$ on $\partial\mathbb{D}$ yields a valid \texttt{DiskChain}
+    $\mathrm{diskChainOfChart}\,T$. For any $u, v : \mathrm{Cap}\,\gamma$ and any charts $T, U$,
+    $u_*(\mathrm{triangleFiller}) = v_*(\mathrm{triangleFiller})$ cancels identically, and comparing
+    $D$ against $\mathrm{diskChainOfChart}\,T$ and $\mathrm{diskChainOfChart}\,U$ via
+    \texttt{disk\_cycle\_is\_boundary} and \texttt{mem\_relBoundaries\_iff\_mem\_floerBoundaries} yields
+    \[
+      (\mathrm{triangleCap}\;T\;u).\mathrm{toClass} = (\mathrm{triangleCap}\;U\;v).\mathrm{toClass}
+      \iff \mathrm{gluedClass}\;D\;u\;v = 0.
+    \]
+\end{itemize}
+
+\section{Boundary Cases}
+Every lemma holds for arbitrary topological spaces $X$, including $X = \emptyset$ (where the
+universal quantifications over $x : X$ and $u, v : \mathrm{Cap}\,\gamma$ hold vacuously while
+\texttt{nonempty\_diskChain} and \texttt{nonempty\_triangleChart} are independent of $X$),
+$0$-dimensional/discrete spaces, and non-Hausdorff spaces (all contractibility and compactness
+arguments take place purely inside $\mathbb{D}$ and $\Delta^2$).
+
+\end{document}
