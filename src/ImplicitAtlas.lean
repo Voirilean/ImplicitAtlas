@@ -1856,6 +1856,11 @@ import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Em
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Comp.Jet
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Mult.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.SectionExp.Nem.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Components.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Components.Flow
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Components.Homology
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Components.Symplectic
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Components.Topology
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Algebra
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Gluing

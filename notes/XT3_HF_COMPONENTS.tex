@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Formalization Notes for \texttt{XT3\_HF\_COMPONENTS}: Finite Connected-Component Decomposition of Closed Symplectic Manifolds (Pardon \S10.8)}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Literature Alignment}
+This note documents the Lean~4 formalization of the card \texttt{XT3\_HF\_COMPONENTS}, proving the target theorem
+\[
+  \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Components.proved}
+  : \texttt{ImplicitAtlas.Full.HF.HamiltonianFloerSplit.ComponentsStep}.
+\]
+The mathematical content corresponds to John Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S10.1 and \S10.7--\S10.8 (reducing the Arnold conjecture and Floer homology calculation for a general closed symplectic manifold to its finitely many connected components).
+
+Specifically, given any finite-dimensional real normed space $E$, closed symplectic manifold $M = (X, \omega)$ modeled on $E$, smooth time-dependent Hamiltonian $H : X \times (\mathbb{R}/\mathbb{Z}) \to \mathbb{R}$, and regular Hamiltonian flow $F : \mathrm{Flow}(H)$, we construct a canonical witness of
+\[
+  \texttt{HF08ComponentRestrictionData}\ M\ H\ F
+\]
+(defined in \texttt{src/ImplicitAtlas/Impl/Full/HF/ArnoldRankComparison/Components.lean}). Note that the construction is unconditional and does not even require the \texttt{CappedGeometryAll} hypothesis in \texttt{ComponentsStep}.
+
+\section{Modular Architecture and Lean Declarations}
+The implementation is organized under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/Components/}:
+
+\subsection{Component Topology and Open Submanifold Structure (\texttt{Topology.lean})}
+\begin{itemize}
+  \item \texttt{locallyConnectedSpace\_of\_chartedSpace}: Every topological manifold modeled on a real normed space $E$ is locally connected, since coordinate preimages of open metric balls in $E$ form a neighborhood basis of open connected sets.
+  \item \texttt{compSet\_isClosed}, \texttt{compSet\_isOpen}, \texttt{compSet\_isConnected}, \texttt{compSet\_pairwise\_disjoint}, \texttt{compSet\_iUnion}: Each connected component $X_c = \pi_0^{-1}(\{c\})$ ($c \in \texttt{ConnectedComponents}\ X$) is clopen and connected, and the family $\{X_c\}$ partitions $X$.
+  \item \texttt{finite\_connectedComponents}: By compactness of $X$, the open cover $\{X_c\}$ admits a finite subcover; by pairwise disjointness and nonemptiness of each $X_c$, the index set $I = \texttt{ConnectedComponents}\ X$ is finite.
+  \item \texttt{compOpen}, \texttt{Piece}, \texttt{piece\_connected}, \texttt{piece\_compact}, \texttt{compDecomposition}, \texttt{compIncl}, \texttt{compIncl\_smooth}: Each component $X_c$ is given the open submanifold structure via \texttt{TopologicalSpace.Opens}, yielding a homeomorphism $X \simeq_t \bigsqcup_{c \in I} X_c$ with smooth inclusions $\iota_c : X_c \hookrightarrow X$.
+  \item \texttt{mfderiv\_compIncl}: Because the chart on the open submanifold $X_c$ is the restriction of the ambient chart, the extended-chart representation of $\iota_c$ is locally the identity, so $d\iota_c(p) = \mathrm{id}_E$ on the model tangent space.
+\end{itemize}
+
+\subsection{Symplectic Form and Hamiltonian Restriction (\texttt{Symplectic.lean})}
+\begin{itemize}
+  \item \texttt{pieceOmega}, \texttt{chartTwoForm\_piece\_eq}, \texttt{pieceSymp}, \texttt{pieceClosedSymplectic}: Pulling back $\omega$ along $\iota_c$ yields $\omega_c = \iota_c^*\omega$ on $X_c$. On the open target of each restricted extended chart, the coordinate pullback two-form agrees identically with the ambient coordinate two-form; hence skew-symmetry, nondegeneracy, $C^\infty$-smoothness, and closedness ($d\omega_c = 0$) follow directly from $M.\mathrm{symp}$.
+  \item \texttt{pieceHamiltonian}, \texttt{pieceHamiltonian\_actual}: $H_c(p, t) := H(\iota_c(p), t)$ is smooth by composition with $\iota_c \times \mathrm{id}_{\mathbb{R}}$.
+  \item \texttt{piece\_hamiltonianField\_eq}: Nondegeneracy of $\omega$ and the chain rule show that $d\iota_c(X_{H_c,t}(p)) = X_{H,t}(\iota_c(p))$.
+\end{itemize}
+
+\subsection{Flow Restriction, Regularity, and Fixed Points (\texttt{Flow.lean})}
+\begin{itemize}
+  \item \texttt{flow\_mem\_compSet}: Since $[0,1]$ is connected and $t \mapsto F.\mathrm{evolution}(t, p)$ is continuous on $[0,1]$ starting at $p \in X_c$, the trajectory stays inside $X_c$ for all $t \in [0,1]$.
+  \item \texttt{flow\_eventually\_mem\_compSet}: For every $t \in [0,1]$ (including the endpoints $t=0,1$), the ODE condition $F.\mathrm{solves}$ provides two-sided differentiability and hence continuity at $t$; openness of $X_c$ ensures $F.\mathrm{evolution}(s, p) \in X_c$ for all $s$ in an open neighborhood of $t$.
+  \item \texttt{pieceEvolution}, \texttt{pieceFlow}, \texttt{pieceFlow\_actual}: Restricting $F.\mathrm{evolution}$ to $X_c$ (with fallback $p$ outside $X_c$) yields a genuine \texttt{Flow (pieceHamiltonian M H c)} agreeing with $F$ on $[0,1]$ and satisfying the two-sided Hamiltonian ODE at every $t \in [0,1]$.
+  \item \texttt{pieceFlow\_regular}: Since $d\iota_c = \mathrm{id}_E$ and $\iota_c \circ \varphi_1^{(c)} = \varphi_1 \circ \iota_c$, nondegeneracy of time-one fixed points (\texttt{Regular F}) transfers to every component flow.
+  \item \texttt{cappingDisk\_connected}, \texttt{pieceFixedEquiv}, \texttt{pieceFixedEquiv\_actual}: Because the closed unit disk $\mathbb{D}^2 = \{z \in \mathbb{C} : |z| \le 1\}$ is convex and hence connected, any capping disk $u : \mathbb{D}^2 \to X$ bounding the periodic orbit of $y \in X_c$ has image contained in $X_c$. This yields a canonical bijection $\mathrm{fixedSet}(F) \simeq \bigsqcup_{c \in I} \mathrm{fixedSet}(F_c)$ commuting with $\iota_c$.
+\end{itemize}
+
+\subsection{Rational Singular Homology Direct Sum (\texttt{Homology.lean})}
+\begin{itemize}
+  \item \texttt{pieceHomologyEquiv}: Applying \texttt{ImplicitAtlas.Impl.Homology.MayerVietoris.disjoint\_bijective} to the finite pairwise-disjoint open cover $\{X_c\}_{c \in I}$ of $X$, the linear map
+  \[
+    \Phi_k : \Bigl(\prod_{c \in I} H_k(X_c; \mathbb{Q})\Bigr) \longrightarrow H_k(X; \mathbb{Q}), \qquad
+    a \longmapsto \sum_{c \in I} (\iota_c)_*(a_c)
+  \]
+  is a $\mathbb{Q}$-linear isomorphism for every $k \in \mathbb{N}$ satisfying $\Phi_k(\texttt{Pi.single}\ c\ z) = (\iota_c)_*(z)$.
+\end{itemize}
+
+\subsection{Assembly (\texttt{Basic.lean})}
+\begin{itemize}
+  \item \texttt{componentRestrictionData} packages all fields into \texttt{HF08ComponentRestrictionData M H F}.
+  \item \texttt{proved} proves \texttt{ImplicitAtlas.Full.HF.HamiltonianFloerSplit.ComponentsStep}.
+\end{itemize}
+
+\section{Boundary-Case Verification}
+The construction handles all degenerate boundary cases uniformly without extra hypotheses:
+\begin{itemize}
+  \item $X = \emptyset$: $I = \texttt{ConnectedComponents}\ \emptyset$ is empty, all universal quantifications over $I$ hold vacuously, $\mathrm{fixedSet}(F)$ and the sigma type are empty, and $\Phi_k$ is an isomorphism between zero $\mathbb{Q}$-vector spaces.
+  \item $\dim_{\mathbb{R}} E = 0$ (e.g., $X = \mathrm{Unit}$ or $X = \mathrm{Bool}$): Metric balls in $E$ are open, connected, and nonempty, so $X$ is discrete and finite; every component is a singleton closed symplectic $0$-manifold with trivial symplectic form and regular constant flow.
+\end{itemize}
+
+\end{document}
