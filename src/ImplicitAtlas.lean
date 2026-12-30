@@ -920,6 +920,12 @@ import ImplicitAtlas.Impl.Full.GA.BoundaryExact.OpenSections
 import ImplicitAtlas.Impl.Full.GA.BoundaryRestriction
 import ImplicitAtlas.Impl.Full.GA.Labels.Basic
 import ImplicitAtlas.Impl.Full.GA.LineRank.Basic
+import ImplicitAtlas.Impl.Full.GA.OpenRestriction.Basic
+import ImplicitAtlas.Impl.Full.GA.OpenRestriction.Charts
+import ImplicitAtlas.Impl.Full.GA.OpenRestriction.Proof
+import ImplicitAtlas.Impl.Full.GA.OpenRestriction.Reindex
+import ImplicitAtlas.Impl.Full.GA.OpenRestriction.Transitions
+import ImplicitAtlas.Impl.Full.GA.OpenRestriction.Valid
 import ImplicitAtlas.Impl.Full.GA.OrientationDescent.NormalEdgeRegression
 import ImplicitAtlas.Impl.Full.GA.OrientationDescent.PullbackRegression
 import ImplicitAtlas.Impl.Full.GA.OrientationDescent.Sections

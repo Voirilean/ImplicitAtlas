@@ -1,0 +1,61 @@
+\section{有边界隐式图册的饱和开限制与换标}
+
+\paragraph{声明与范围}
+\texttt{ImplicitAtlas.Full.GA.atlas\_open\_restrict} 证明
+\texttt{AtlasOpenRestrictStatement}。令 $A$ 为紧 Hausdorff 空间 $X$ 上虚维数
+$d\in\mathbb Z$ 的图册，$f:\iota_0\simeq\iota$ 为指标双射，
+$j:X_0\to X$ 为紧 Hausdorff 空间的连续单射。已给逐图开、群不变的
+$V_I\subseteq X_I$，满足 $V_\varnothing=A.\mathrm{base}(j(X_0))$，
+并对每个足迹图点 $\psi_{IJ}(y)=x$ 有
+$y\in V_J\iff x\in V_I$。结论给出新标签、预图册 $P$、
+$P.\mathrm{Valid}(d)$ 以及比较数据 \texttt{OpenRestriction}。
+
+论证按 J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+定义 3.1.1、注 3.1.5 与定义 3.2.1（第 31--33 页）逐项推出。
+本结论没有构造 $V$，也不涉及引理 5.2.2 的虚基本类比较。
+以下辅助声明均在命名空间 \texttt{ImplicitAtlas.Full.GA.OpenRestriction} 中。
+
+\paragraph{换标与开子空间}
+置 $F(I)=f(I)$。\texttt{labels} 逐标签拉回群、向量空间和表示。
+\texttt{idx} 与 \texttt{idxDiff} 给出 $I\simeq F(I)$ 以及
+$J\setminus I\simeq F(J)\setminus F(I)$，因而有积群的换标
+$G_I$（\texttt{up}）和附加障碍空间的换标同胚（\texttt{obs}）。
+\texttt{up\_one}、\texttt{up\_mul}、\texttt{res} 与 \texttt{kernel}
+逐分量验证单位元、乘法、限制同态和核的对应。有限和换元
+（\texttt{dim}）给出 $\dim E'_I=\dim E_{F(I)}$。
+\texttt{charts} 取 $X'_I=V_{F(I)}$，作用经 $G_I$ 后限制，
+坐标取 $s_{f(a)}$，足迹域、正则集与边界取包含映射的逆像。
+空指标时 $x\mapsto A.\mathrm{base}(j(x))$ 是到 $V_\varnothing$
+的连续双射，由紧性与 Hausdorff 性得同胚 \texttt{baseHomeo}。
+
+\paragraph{足迹映射与相容性}
+对 $I\subseteq J$，记旧图的附加零集为 $Z$、足迹域为 $U$，
+足迹映射为 $\psi:Z\to U$。由 \texttt{zero\_iff} 与
+\texttt{psi\_mem}，新图上的零集对应于
+\[
+ Z\cap V_{F(J)}=\psi^{-1}(U\cap V_{F(I)}).
+\]
+故限制映射连续且满，\texttt{lift\_zero} 给出原像的提升。
+对 $Z$ 中相对开集 $W$，限制后 $W\cap V_{F(J)}$ 的像恰为
+$\psi(W)\cap V_{F(I)}$，由原映射开得 \texttt{psi\_open}。
+\texttt{transitions} 由 $G_J$ 的核对应和群不变性得到纤维恰为限制核的
+轨道，并由限制同态的交换性得等变性。
+\texttt{graph} 对所有 $I,J$ 给出新旧足迹图等价，因 $F$ 反映包含，
+不可比时两侧均为空。\texttt{compatible} 中，原图足迹复合给出的
+中间点由饱和性仍在所需开集中。其余条件分别由包含的单射性、
+坐标换标、逆像保全集与交、$F$ 保并及原图的足迹域和边界相容性推出。
+
+\paragraph{横截性、覆盖与比较}
+\texttt{projection} 把原局部模型前复合开嵌入给出的部分同胚，
+并在目标的第二因子复合 \texttt{obs}。第二分量于是恰为新附加坐标。
+内点支源内无边界，$m=d+\dim E'_I$。半空间支保留第一因子，
+故边界仍由半空间坐标为零刻画，$m+1=d+\dim E'_I$。
+两式均在整数中成立。局部构造所需的非空性由正在考虑的提升点给出。
+
+\texttt{valid} 使用原图的正则提升与核自由性，借 $G_J$ 的单射性
+推回核自由，正则开性则由逆像得到。对 $x\in X_0$，旧覆盖提供
+$j(x)$ 上方的正则点 $z\in X_K$，饱和性与底图条件保证 $z\in V_K$。
+取 $I=f^{-1}(K)$ 即得新覆盖。最后 \texttt{comparison} 以包含映射
+为逐图开嵌入，像恰为 $V_{F(I)}$。按分量匹配的群元素由 $G_I$ 唯一确定，
+故作用、坐标、足迹域、正则集、边界、完整足迹图及底映射均满足比较式。
