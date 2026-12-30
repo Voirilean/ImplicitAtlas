@@ -3133,6 +3133,7 @@ import ImplicitAtlas.Specs.Full.HF.ArnoldFlow
 import ImplicitAtlas.Specs.Full.HF.ArnoldRankComparison
 import ImplicitAtlas.Specs.Full.HF.AugmentedMFResolution
 import ImplicitAtlas.Specs.Full.HF.BrokenTrajectories
+import ImplicitAtlas.Specs.Full.HF.CappedGeometrySplit
 import ImplicitAtlas.Specs.Full.HF.CappedOrbits
 import ImplicitAtlas.Specs.Full.HF.ContinuationFamilies
 import ImplicitAtlas.Specs.Full.HF.ContinuationSimplex
