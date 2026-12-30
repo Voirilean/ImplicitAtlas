@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{XT3\_STEENROD\_SECTION\_COMPARISON\_MATCH\_NEG}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Card statement}
+
+Let $B$ be a topological space with a charted smooth $n$-manifold structure modelled on
+$\mathbb{R}^n$, let $E \to B$ be a smooth real vector bundle of rank $r$, and let
+$s \in \mathrm{Sec}(n,r,E)$ be a smooth section. The card asks for
+\[
+  n < r \;\Longrightarrow\; \mathsf{VFC.negativeTheorem}(s),
+\]
+where (upstream project \texttt{virtual-fundamental-class},
+\texttt{VirtualFundamentalClass.Specs.VirtualFundamentalClass})
+\[
+  \mathsf{negativeTheorem}(s) \;=\;
+  \bigl(\mathsf{regular}(s) \to \mathsf{zeros}(s) = \emptyset\bigr)
+  \;\wedge\;
+  \forall W\,\forall p,\; \mathsf{localized}(s,p,W.\mathrm{val})
+    \to \mathsf{zeros}(s+p) = \emptyset .
+\]
+This is the negative-degree branch of Pardon, \emph{An algebraic approach to virtual
+fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+arXiv:1309.2370v6, Proposition~5.3.4: in strictly negative degree the virtual fundamental
+class vanishes, and the geometric content is that every transverse representative has empty
+zero set.
+
+\section*{Proof}
+
+Both conjuncts are immediate from the upstream sanity lemma (in
+\texttt{VirtualFundamentalClass.Specs.RegularSection})
+\[
+  \mathsf{zeros\_eq\_empty\_of\_regular\_of\_lt} :
+  \forall s,\; \mathsf{regular}\,s \to n < r \to \mathsf{zeros}\,s = \emptyset ,
+\]
+which reflects that a surjective vertical derivative $\mathbb{R}^n \to \mathbb{R}^r$ forces
+$r \le n$.
+
+\begin{enumerate}
+  \item First conjunct: given $h : \mathsf{regular}\,s$, apply the lemma to $s$ and $n < r$.
+  \item Second conjunct: given $W$, $p$ and $h_p : \mathsf{localized}\,s\,p\,W.\mathrm{val}$,
+    unfold the definition of \texttt{VFC.localized} (in
+    \texttt{VirtualFundamentalClass.Specs.LocalizedPerturbation}):
+    \[
+      \mathsf{localized}\,s\,p\,W'
+      \;=\;
+      \mathsf{IsCompact}\bigl(\overline{\{x \mid p(x) \neq 0\}}\bigr)
+      \wedge \overline{\{x \mid p(x) \neq 0\}} \subseteq W'
+      \wedge \mathsf{regular}(s+p).
+    \]
+    Its third component supplies $\mathsf{regular}(s+p)$, so the lemma applied to $s+p$
+    yields $\mathsf{zeros}(s+p) = \emptyset$.
+\end{enumerate}
+
+Neither compactness nor second countability of $B$ is needed: the statement only uses the rank
+inequality $n < r$ and regularity of the perturbed section built into the definition of
+\texttt{VFC.localized}. The hypotheses $\mathsf{orientedPair}(o_B,o_E)$,
+$\mathsf{IsCompact}(\mathsf{zeros}\,s)$, $\mathsf{perturbations}(s)$ and the section atlas
+data are part of the locked target signature and are kept in the statement. The implementation
+is \texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Match.Neg.proved}.
+
+\end{document}
