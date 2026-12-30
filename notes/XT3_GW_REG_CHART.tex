@@ -1,0 +1,32 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{Pardon B.12: Projected Gluing Chart and Multi-Node Normal-Crossing Coordinates}
+\date{}
+\begin{document}
+\maketitle
+\paragraph{Card.}
+\texttt{XT3\_GW\_REG\_CHART}, proving
+\texttt{ImplicitAtlas.Full.GW.AtlasRegularityStages.Neck.Conclude}
+(Pardon arXiv:1309.2370v6, Lemma~B.12.1 and B.13 multi-node coordinates).
+
+\paragraph{Proof structure.}
+\begin{enumerate}
+\item \texttt{RadialChart.lean}: constructs the radial homeomorphism
+  $\operatorname{ball}(0,r) \simeq_t E$ via $x \mapsto (r - \|x\|)^{-1} x$
+  (preserving $0$ and every nodal zero-locus $\{w_1(i)=0\}$) and proves
+  \texttt{AN.CodimensionTwo} for each nodal hyperplane by isolating the
+  $i$-th complex coordinate into $\mathbb{R}^2$.
+\item \texttt{SourceProduct.lean}: derives $m \ge 0$ and the dimension
+  identity $d + m = 2\cdot\text{nodes} + \text{stratum} + \dim_{\mathbb{R}} K$
+  from the surjection $l : K \to Z$ in \texttt{Index}; constructs
+  \texttt{AN.SourceProductStructure} by splitting $K \cong Z \oplus \ker l$;
+  and builds the continuous linear equivalence
+  $Q \simeq_L \mathbb{C}^{\text{nodes}} \times \mathbb{R}^{\text{stratum}+\dim K}$
+  preserving the nodal coordinates.
+\item \texttt{Basic.lean}: invokes \texttt{AN.gluingChart\_of\_hypotheses'} on
+  the gluing map $G = s.\text{gluedMap}\,T$ to obtain \texttt{AN.projectedChart}
+  and \texttt{Glued}, then shrinks the chart domain to a ball where the nodal
+  criterion holds and pushes it forward to any small presentation $e : S \simeq_t Y$
+  to establish \texttt{NormalAt}.
+\end{enumerate}
+\end{document}
