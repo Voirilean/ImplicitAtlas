@@ -1326,6 +1326,7 @@ import ImplicitAtlas.Impl.Full.WT.StableInput.Homology
 import ImplicitAtlas.Impl.Full.WT.StableInput.Small
 import ImplicitAtlas.Impl.Full.XP.Completion.AbsoluteRelative.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.DerivedPairings.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.DirectPertData.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.DirectPertNorm.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.CompactFredholm.Basic
