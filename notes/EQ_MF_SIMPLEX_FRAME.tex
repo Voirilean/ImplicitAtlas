@@ -1,0 +1,34 @@
+\section*{EQ\_MF\_SIMPLEX\_FRAME：饱和 MF-set 接收标准单形}
+
+出处：Pardon, arXiv:1309.2370v6，Lemma 8.7.7 证明的第一句。
+
+\paragraph{命题。}
+(1) 设 $\Delta$ 是任一满足 \texttt{IsSimplexModel} 的 MF-set，$Y$ 是饱和的 MF-set，
+则存在有效态射 $\Delta\to Y$。
+(2) 设某个 MF-set $Y_0$ 上\emph{已给定}一个 \texttt{SimplexFrame}，则任一饱和的 $Y$ 上也有。
+
+\paragraph{范围。}
+只证态射的存在性。Lemma 8.7.7 其余部分（诱导的同调映射是同构、与态射选取无关）不在本卡内。
+(2) 是搬运：它不构造第一个带定向的单形模型。
+
+\paragraph{构造。}
+对 $n$ 递归取 $(i_n,\ \Delta_n\cong Y_{i_n},\ S(\Delta_n)\cong S(Y_{i_n}))$。
+单形模型给出两个事实：层 $s\subset\Delta_n$ 的维数等于它的面指标 $c(s)$，
+且 $\Delta_n$ 的维数是 $n$。因此正余维层恰好满足 $c(s)<n$，可以用低层数据填充：
+指标取 $i_{c(s)}$，包含映射是 $\Delta$ 的面包含复合低层同构的逆，层映射同理。
+\begin{itemize}
+\item 填充的有效性来自 $\Delta$ 的面识别和低层同构是 PL 的、保层、保维数。
+\item 填充的严格传递性来自 $\Delta$ 的 \texttt{strictFaces}，以及低层同构对\emph{所有}层的面相容性。
+这里的层包括 $\Delta_c$ 的顶层；递归假设只给真面，顶层情形由 $\Delta$ 与 $Y$ 两边
+\texttt{strictFaces} 的第一条推出（极大层的面就是自身，识别是恒等）。
+\end{itemize}
+饱和性随即给出 $Y_{i_n}\cong\Delta_n$ 及其与填充的相容性，取逆即得第 $n$ 层。
+
+(2) 中 \texttt{F.isSimplexModel} 说明 \texttt{F.model} 满足 (1) 的假设；
+只替换 \texttt{map} 与 \texttt{map\_valid}，其余字段原样保留。
+
+\paragraph{Lean 声明。}
+均在 \texttt{Impl/Full/EQ/MFSimplexFrame/Main.lean}，命名空间
+\texttt{ImplicitAtlas.Full.EQ.MFFrame}：
+\texttt{exists\_hom}（命题 (1)）、\texttt{nonempty\_frame}（命题 (2)）；
+主要引理 \texttt{dim\_eq\_child}、\texttt{topDim\_eq}、\texttt{compat\_top}、\texttt{step}。

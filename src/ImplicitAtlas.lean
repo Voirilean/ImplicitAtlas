@@ -284,6 +284,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Side
 import ImplicitAtlas.Impl.Full.EQ.MFPinning.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Core
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Proof
+import ImplicitAtlas.Impl.Full.EQ.MFSimplexFrame.Main
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Face.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Chart
