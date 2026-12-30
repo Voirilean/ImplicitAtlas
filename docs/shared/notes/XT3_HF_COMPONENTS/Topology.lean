@@ -211,7 +211,7 @@ theorem extChartAt_piece_target_subset (c : ConnectedComponents X) (p : Piece E 
   have hne : Nonempty (Piece E c) := ⟨p⟩
   have hmem' : y ∈ ((chartAt E p.val).subtypeRestr hne).target := hmem
   unfold PartialHomeomorph.subtypeRestr at hmem'
-  have hsub : y ∈ (chartAt E p.val).target := hmem'.2
+  have hsub : y ∈ (chartAt E p.val).target := hmem'.1
   simpa only [extChartAt, PartialHomeomorph.extend_target, modelWithCornersSelf_coe_symm,
     Set.preimage_id, modelWithCornersSelf_coe, Set.range_id, Set.inter_univ] using hsub
 
