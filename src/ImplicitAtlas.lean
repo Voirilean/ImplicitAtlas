@@ -298,6 +298,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFPLFlagGeometry.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPLFlagPartition.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPLHullTests.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPLRayExit.Main
+import ImplicitAtlas.Impl.Full.EQ.MFPLTriCore.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPairModel.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPinning.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Core
