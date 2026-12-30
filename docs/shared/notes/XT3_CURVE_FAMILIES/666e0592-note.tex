@@ -164,3 +164,22 @@ $[t^d]R(w(t),t)=[t^d]R(w(0),t)$。
 证明在小双圆盘上先估计 $R$，再用 Cauchy 估计控制坐标移动所生的差。
 \texttt{Principal.obstruction} 再将此式与目标过渡函数的一阶展开合并，
 得到三重重叠的首个障碍项等式。这里尚不声称所求无穷级数收敛。
+
+\paragraph{全阶形式相容。}
+对同一配对工作覆盖的任意源底解析弧 $\gamma(0)=0$，取初值
+$a=0,U_i(z,t)=z,A_j=B_j=0$。两个节点分支分别取
+$x(1-A_j(x,t))(1-B_j(0,t))/(1-B_j(y,t))$ 与交换两支后的式子。
+若所有余项的 $d$ 阶以下系数消失，取重叠余项的负 $d$ 阶系数除以中心过渡导数，
+平滑余项取负 $d$ 阶系数。由 \texttt{Higher.dat\_ok} 得到相容数据。
+设线性解为 $(v,w,u,\tilde u)$，则作修正
+\[
+a\gets a+t^dv,\qquad U_i\gets U_i-t^dw_i,\qquad
+A_j\gets A_j+t^d u_j(x)/x,\qquad
+B_j\gets B_j+t^d\tilde u_j(y)/y .
+\]
+两个商在零处取导数。用辅助变量 $s$ 代替 $t^d$，在中心纤维处求导，
+再由 \texttt{Principal.cancel} 代回 $s=t^d$。因源平滑参数在中心消失，
+单位的新项对平滑方程的 $d$ 阶系数不作贡献。由 \texttt{Higher.advance}
+同时消去所有 $d$ 阶余项。\texttt{Higher.matched\_tower} 给出对任一第二族
+和中心同构都成立的递推序列，要求稳定范围、非空节点和目标中心 KS 单射。
+此处不主张无穷级数已收敛，也未断言对全部底坐标联合全纯。
