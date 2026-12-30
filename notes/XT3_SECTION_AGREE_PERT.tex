@@ -1,0 +1,61 @@
+\section*{XT3\_SECTION\_AGREE\_PERT: 扰动实现类的存在唯一性（一般 Hausdorff 底空间）}
+
+文献: Pardon, arXiv:1309.2370v6, Proposition~5.3.4 (p.~45) 与 Definition~5.4.2;
+McDuff--Wehrheim, arXiv:1508.01560, Lemma~8.2.3 与 Theorem~8.2.5(i);
+Wehrheim, \emph{Introduction to Regularization}, Lecture 1A, p.~3.
+目标声明为 \texttt{AgreementParts.PerturbationClassUnique},实现为
+\texttt{Match.Core.Agreement.Perturbation.proved}。
+
+\paragraph{结论.}
+设 $B$ 为 Hausdorff 光滑流形(不要求紧性或第二可数性),$E\to B$ 为秩 $r$ 的光滑实向量丛,
+$s$ 为其光滑截面,零集 $X=s^{-1}(0)$ 紧;给定定向 $o_B,o_E$、有限指标集 $\iota$ 的截面图册
+$A$ 及其紧边界。假设 $\mathsf{orientedPair}\,o_B\,o_E$、$\mathsf{IsCompact}(X)$ 与
+$\mathsf{perturbations}\,s$ 成立。则对任意 $d:\mathbb{N}$ 与 $h_{dr}:d+r=n$,存在唯一
+$v:\mathsf{VFC.LocalClass}\,d\,X$ 满足 $\mathsf{VFC.realizes}\,o_B\,o_E\,s\,v$。
+
+\paragraph{证明主线.}
+\begin{enumerate}
+\item \emph{第二可数性的局部化.} 上游 \texttt{virtual-fundamental-class} 中
+  McDuff--Wehrheim 的有限维 VFC 构造在陈述上带有 $[CompactSpace B]$ 与
+  $[SecondCountableTopology B]$;本卡仅假设 $B$ Hausdorff 且 $X$ 紧。关键观察是这些
+  假设在证明中只用来保证紧子集(零集、扰动零集、轨道)的第二可数性:流形的任意紧子集都可被
+  有限多个坐标域覆盖,有限个坐标域之并第二可数,其子空间亦然。因此在
+  \texttt{Perturbation/Prelim.lean} 中证明
+  \texttt{secondCountable\_compact\_subset}(流形中的紧子集第二可数)、
+  \texttt{secondCountable\_compact\_subset\_prod}($\mathbb{R}\times B$ 中的紧子集
+  第二可数),以及局部扰动保持零集紧性的 \texttt{isCompact\_zeros\_add} 与
+  \texttt{isCompact\_track\_of\_collared}。
+\item \emph{上游引理的降假设移植.} 将上游 \texttt{VirtualFundamentalClass.Impl} 中
+  以下链条的证明逐字移植到 \texttt{Perturbation/Port/} 下的命名空间 \texttt{XT3PertGen},
+  只删去陈述中的 $[SecondCountableTopology B]$、$[CompactSpace B]$ 两个类型类参数并把
+  “零集紧”作为显式假设:
+  正零集坐标(P05A/B/C,
+  \texttt{section\_local\_equation}, \texttt{zero\_chart\_transport},
+  \texttt{regular\_zero\_charts}),零集定向符号(P05D/P06B/C,
+  \texttt{zero\_chart\_sign\_near} 及其 \texttt{ZeroSign} 子引理),
+  正则基本类(P06, \texttt{regular\_fundamental}),
+  以及有领族的轨道理论(P07A--D: \texttt{compact\_track\_with\_ends},
+  \texttt{track\_interior\_geometry}, \texttt{track\_orientation\_section},
+  \texttt{track\_relative\_cycle}, \texttt{track\_boundary\_split},
+  \texttt{track\_boundary\_classes}, \texttt{collared\_track\_bounds} 及其
+  \texttt{TrackChart}/\texttt{CollarCharts}/\texttt{EndsUnique} 依赖)。
+  其中 \texttt{compact\_track\_with\_ends} 的紧性由有领族的紧支撑 $K$ 与
+  $X$ 紧得到: $\mathrm{track}\subseteq [0,1]\times(X\cup K)$ 且轨道闭。
+\item \emph{局部扰动独立性.} 对窗口 $W$、$W$ 内局部扰动 $p,q$ 及基本类
+  $c_0,c_1$,由假设 \texttt{perturbations}\,s 第二分量得到有领族 $P$;
+  一般底空间版本的 \texttt{collared\_track\_bounds} 给出相对链 $b$ 及边界关系
+  $\partial b=j_1{}_\# z_1-j_0{}_\# z_0$;全局的上游 \texttt{VFC.mapped\_boundary}
+  把边界关系推入 $W$,得到
+  $\mathsf{rep}\,d\,s\,p\,W\,c_0=\mathsf{rep}\,d\,s\,q\,W\,c_1$
+  (\texttt{localized\_independence\_gen})。
+\item \emph{存在唯一性.} 每个窗口 $W$ 由 \texttt{perturbations}\,s 第一分量选取局部扰动
+  $p_W$,由 \texttt{regular\_fundamental} 取得 $s+p_W$ 的基本类 $c_W$;
+  令 $v(W)=\mathsf{rep}\,d\,s\,p_W\,W\,c_W$。局部扰动独立性给出与 $(p,c)$ 的选择无关,
+  \texttt{rep\_natural} 与 \texttt{localized\_mono} 给出窗口嵌套相容性;因此
+  $v$ 是满足 \texttt{realizes} 的局部类,且任意满足 \texttt{realizes} 的类在每个窗口
+  必须与 $v$ 相同,故唯一。
+\end{enumerate}
+
+\paragraph{范围说明.}
+全程未假设 $B$ 紧或第二可数;只用到零集紧性与 $\mathsf{perturbations}\,s$。
+未导入 \texttt{Targets.*},未使用 \texttt{sorry}/\texttt{axiom}/\texttt{native\_decide}。
