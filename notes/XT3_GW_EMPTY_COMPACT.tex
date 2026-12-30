@@ -1,0 +1,25 @@
+\section*{XT3\_GW\_EMPTY\_COMPACT: the chart at the empty index set is compact}
+
+\textbf{Source.} Pardon, arXiv:1309.2370v6, \S 9.2 (the empty thickening is the
+moduli space of stable maps) together with Gromov compactness.
+
+\textbf{Statement.} Let $(X,\omega)$ be a closed symplectic manifold and $D$
+graph metrics compatible with the Deligne--Mumford topologies. Let
+$(\tau_I)_I$ be topologies on the thickened moduli spaces, each satisfying
+\texttt{Vertical.TopologyFor}~$D$. Then the chart $\mathcal M_\emptyset$, in its
+small model with the transported topology, is compact.
+
+\textbf{Proof.} The proved basis laws, compactness and separatedness give
+\texttt{GromovTests}, hence a compact topology $t$ on the stable map space
+which is the only one presenting Gromov convergence. By the second clause of
+\texttt{TopologyFor}, the pushforward of $\tau_\emptyset$ along
+\texttt{emptyEquiv} presents Gromov convergence, so it equals $t$. Therefore
+the inverse of \texttt{emptyEquiv} is continuous from $t$ to $\tau_\emptyset$
+and surjective, so $\tau_\emptyset$ is compact. The small model carries the
+topology induced by a bijection onto $\mathcal M_\emptyset$, whose inverse is
+continuous and surjective.
+
+\textbf{Scope.} Only the index set $\emptyset$. This is the
+\texttt{hcompact} conjunct of the atlas axioms and nothing else from them.
+
+\textbf{Lean.} \texttt{ImplicitAtlas.Impl.Full.GW.EmptyCompact.Main.proved}.
