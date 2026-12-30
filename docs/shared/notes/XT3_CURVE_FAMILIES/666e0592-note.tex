@@ -193,3 +193,14 @@ B_j\gets B_j+t^d\tilde u_j(y)/y .
 \texttt{Majorant.field\_estimate} 和 \texttt{Majorant.error\_estimate}
 分别给出有理分支公式与一般过渡映射的二次余项界。
 这些估计依赖指定的坐标界，不能单独作为已求得收敛半径的证明。
+
+\paragraph{截断和的统一归纳。}
+由 \texttt{Majorant.exists\_formal} 得到同一列线性解的截断和。
+设 $N$ 阶截断的残差为 $R$，各点处低于 $N+1$ 的项均为零。
+由 \texttt{Majorant.recover}，沿固定或移动的输入点，
+从 $R$ 扣除先前各阶的线性变化之和后，直至 $N+1$ 阶的系数
+正好给出全部数据的相反数（坐标项另乘中心导数）。
+\texttt{Majorant.transition\_cost} 和 \texttt{Majorant.smoothing\_cost}
+给出满足局部输入条件时的二次估计。\texttt{Majorant.absorb}
+只要所有内层重叠数据有共同二次界，就能由线性估计得出所有截断阶上的统一界。
+其证明允许截断阶数任意依赖小参数，因而可以在反设下选取首次失败的阶数。
