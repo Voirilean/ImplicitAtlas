@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{XT3\_PERT\_NORM\_DIRECT: the normalised section model comparison}
+\begin{document}
+\maketitle
+Target: \verb|ImplicitAtlas.Full.XP.NormalisedComparisonExists|.
+Proof: \verb|ImplicitAtlas.Impl.Full.XP.Completion.DirectPertNorm.proved|.
+Reference: Pardon, arXiv:1309.2370v6, \S 5.4.2 and Definition A.9.11.
+
+\section*{Construction}
+\texttt{Frame.proved} gives a global section $a$ of the orientation coefficients of the zero set
+$s^{-1}(0)$ whose germ at every point generates the stalk and is compatible with the two given
+orientations.  \texttt{sectionModel} applied to $a$ is the comparison $C$; its $\kappa$ is
+\texttt{kappaIso}.
+
+\section*{The four normalisation items}
+Let $t_x$ be the germ of $a$ at $x$.
+\begin{enumerate}
+\item $t_x$ is an oriented generator: the value of $t_x$ at $\{x\}$ equals the value of $a$ at $x$
+  by transitivity of restriction, so this is the second assertion of \texttt{Frame.proved}.
+\item Restriction of the constant nerve system to the refinements on whose pieces the evaluation
+  on $t$ is constant is an isomorphism on homology (cofinality, A.9.6), hence a monomorphism.
+\item The levelwise map $e$ is the trivialization \texttt{levelHom}.  On a generator $(\sigma,m)$
+  it is the identity map of the nerve with coefficient $\langle m, t_x\rangle$: the identity has
+  sign $1$, the image face is $\sigma$, and constant coefficients have trivial edge maps.
+  Flatness makes the coefficient independent of $x\in\overline{\sigma_{\min}}$.
+\item $\kappa$ composed with restriction equals the composite of restriction and the derived limit
+  of $e$: this is \texttt{kappaIso\_hom\_comp}.
+\end{enumerate}
+No hypothesis beyond those of the statement is used; the empty zero set, $r=0$ and $n=0$ are
+included.
+\end{document}
