@@ -939,6 +939,7 @@ import ImplicitAtlas.Impl.Full.GW.ArithmeticGenus.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Inverse.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.NeckCovering.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Newton.Basic
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Basic
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Regular
