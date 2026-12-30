@@ -1,0 +1,30 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Ambient Class Agreement for Realizing Perturbation Classes (\texttt{XT3\_SECTION\_AGREE\_AMBIENT})}
+\author{Voirilean Formalization Note}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Statement}
+Let $B$ be a smooth Hausdorff $n$-manifold (without assuming compactness or second countability of $B$), $E \to B$ a smooth rank-$r$ real vector bundle, $(o_B, o_E)$ a coherent orientation pair, and $s : B \to E$ a smooth section whose zero set $Z(s) = s^{-1}(0)$ is compact and which satisfies \texttt{VFC.perturbations s}. For any $d \in \mathbb{N}$ with $d + r = n$ and any two realizing classes $v, w \in \mathrm{LocalClass}_d(Z(s))$ (satisfying \texttt{VFC.realizes oB oE s}), their ambient homology classes agree:
+\[
+  \mathrm{ambient}(s, v) = \mathrm{ambient}(s, w) \in H_d(B; \mathbb{Q}).
+\]
+
+\section{Proof Outline}
+\begin{enumerate}
+  \item Take the global window $W_0 = B \in \mathrm{Windows}(Z(s))$. By \texttt{VFC.perturbations s}, there exists a smooth perturbation $q = p_0$ localized in $W_0$: $\operatorname{supp}(q) = \overline{\{x \mid q(x) \neq 0\}}$ is compact and $s' := s + q$ is regular.
+  \item The zero set $Z(s')$ is closed in $B$ (tested in local bundle trivializations) and satisfies $Z(s') \subseteq Z(s) \cup \operatorname{supp}(q)$, hence $Z(s')$ is compact.
+  \item All local chart and orientation sign transport steps from \texttt{virtual-fundamental-class} (\texttt{section\_local\_equation}, \texttt{zero\_chart\_transport}, \texttt{zero\_chart\_immersion\_near}, \texttt{orientedPair\_chart\_transports}, \texttt{localEq\_change\_at\_zero}, \texttt{zeroChart\_base\_derivative\_change}, and \texttt{zero\_chart\_sign\_near}) depend only on local coordinates around zeros and are proved without assuming compactness or second countability of $B$.
+  \item Since $X := Z(s')$ is compact Hausdorff and covered by $\mathbb{R}^d$-charts, a finite subcover transports a countable basis of $\mathbb{R}^d$ to a countable basis of $X$, establishing \texttt{SecondCountableTopology X}. Applying \texttt{VFC.at\_point\_congruence}, \texttt{VFC.simplex\_orientation\_sheet}, and \texttt{VFC.compact\_orientation\_class} on $X$ yields a fundamental class $c \in H_d(Z(s'); \mathbb{Q})$ satisfying \texttt{VFC.fundamental oB oE s' c}.
+  \item By \texttt{VFC.realizes} for $v$ and $w$ at $(W_0, q, c)$, we obtain
+  \[
+    v(W_0) = \mathrm{rep}(d, s, q, W_0, c) = w(W_0),
+  \]
+  and pushing forward along $B \to B$ gives $\mathrm{ambient}(s, v) = \mathrm{ambient}(s, w)$.
+\end{enumerate}
+
+\end{document}
