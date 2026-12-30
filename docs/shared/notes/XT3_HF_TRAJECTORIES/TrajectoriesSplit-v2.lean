@@ -5,7 +5,7 @@ import ImplicitAtlas.Specs.Full.HF.HamiltonianFloerSplit
 
 Pardon, arXiv:1309.2370v6, Definition 10.2.3(iv)–(v) and Appendices B.9, C.9.
 
-Parent reduction provides a zero-`sorry` conditional reduction to `TrajectoriesStep` using four
+Parent reduction provides a complete conditional reduction to `TrajectoriesStep` using four
 parent modules (distinguishing unconditional results from conditional reductions):
 - `TreePresentation.lean`: unconditional proof of `TreePresentationAll` and `∀ k T, TreeIsMarkedCurve T`.
 - `HigherGenusExtension.lean`: conditional extension of stable genus-0 metrics/charts to full
