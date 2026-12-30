@@ -96,7 +96,7 @@ theorem proved : ImplicitAtlas.Full.HF.NeckDecaySplit.ConnectingCylinderL2Decay 
       measurableSet_Icc
       (fun t _ => pow_le_pow_left₀ (norm_nonneg _) (hsm t).le 2)
     have hconst : ∫ _ in Icc (0 : ℝ) 1, ε ^ 2 = ε ^ 2 := by
-      rw [setIntegral_const, Real.volume_Icc, sub_zero, ENNReal.toReal_one, one_smul]
+      rw [integral_Icc_zero_one_eq, intervalIntegral.integral_const, sub_zero, one_smul]
     linarith only [hle, hconst]
   refine ⟨ε, hε_pos, ?_, ?_, ?_⟩
   · -- Part 1: Positive half-line `[0, ∞)`
