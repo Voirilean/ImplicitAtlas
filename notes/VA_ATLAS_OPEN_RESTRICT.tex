@@ -1,0 +1,60 @@
+\section{饱和开限制上的胞状分层}
+\label{sec:va-atlas-open-restrict}
+
+依据 Pardon，arXiv:1309.2370v6，第 46--48 页定义 6.1.1、6.1.2、6.1.6
+及图 (6.1.1)。下述同维开限制由这些定义推出。
+在 \texttt{ImplicitAtlas.Full.VA} 内，
+\texttt{stratified\_atlas\_open\_restrict} 证明
+\texttt{StratifiedAtlasOpenRestrictStatement}，比较关系为
+\texttt{StratifiedRestriction}。辅助声明均在 \texttt{OpenRestrict} 中。
+
+\paragraph{图层与换标。}
+写 $F(I)=f(I)$，$e_I=R.e(I)$，原图层为 $u_I$，原底分层为 $\sigma$。
+新图册的几何数据取给定的 $\mathrm{Atlas.ofPre}(P,h_P)$。
+由 $e_I$ 的像为 $V_{F(I)}$，对每一点 $y$ 唯一确定
+\[
+  \varphi(u'_I(y))=u_{F(I)}(e_I(y)).
+\]
+这里逐点选原像，无需假设层集非空。
+新底分层在空指标图上经 $P$ 的底同胚拉回，
+边界取 $\varphi^{-1}(\partial S)$，维数为 $\dim(\varphi(s))$。
+序嵌入反映序，故主上集的逆像开。由空指标的底映射比较和足迹比较，
+得到沿 $j$ 的分层等式及每个足迹上的一致性。
+\texttt{labEq} 将逐指标完整标签的相等提升为标签族的相等，
+再按 $f$ 重排乘积，得到群不变性、$\dim E'_I=\dim E_{F(I)}$
+及障碍坐标同胚 $L:E_{F(J)\setminus F(I)}\to E'_{J\setminus I}$
+（\texttt{invariant}、\texttt{dimEq}、\texttt{obstruction}）。
+
+\paragraph{整个第一因子上的分层。}
+设 $q$ 是原正则提升给出的局部模型，$\tau$ 是第一因子 $M$ 的胞状分层，
+$p=\mathrm{pr}_1(q(e_J(y)))$。由像集向上封闭，
+$\tau^{-1}(\mathrm{im}\,\varphi)$ 是主上集逆像的并，故包含 $p$ 的一个相对开球。
+在欧氏空间上用 Mathlib 的单位球同胚，缩放并平移，得开嵌入
+$b(v)=p+r v/\sqrt{1+\|v\|^2}$，其像落在该球中。
+在半空间支，提升点属于边界，故 $p$ 的首坐标为零。
+分别对实轴和其余坐标应用上述嵌入，取积度量的同一半径。
+实轴映射保持并反映非负性和零点，故可限制到非负半轴
+（\texttt{halfShrink}）。两支均有 $p\in\mathrm{im}\,b$。
+
+先沿 $b$ 拉回 $\tau$，再把每个层值换成其唯一的 $\varphi$ 原像。
+闭层与低层分别等于对应旧闭层和低层的逆像，边界也一致，
+故由 \texttt{cellLike\_pullback} 和 \texttt{cell\_relabel}
+得到整个 $M$ 上的新胞状分层，层维数为 $\dim(\varphi(s))+\dim E'_I$。
+在复合的自然开域上取
+$(b^{-1}\times L)\circ q\circ e_J$。其第二分量为新加障碍坐标，
+第一分量恢复新图层，且半空间边界对应首坐标零面
+（\texttt{rechart}、\texttt{lifts}）。
+
+\paragraph{法定向系统。}
+\texttt{orient} 直接取 $o'_s=o_{\varphi(s)}$ 和相应的奇余边缘。
+沿正则集和正则闭层的映射拉回原定向层，以 $\alpha,\gamma$
+分别记拉回茎到原茎的同构。新法定向同构为
+$\alpha^{-1}\circ N\circ(\gamma\otimes 1)$。
+对任意子集上的截面，\texttt{sections} 先用
+\texttt{secAlong\_pb} 转到原闭层，再用 \texttt{normal\_secAlong}
+与固定线向量配对，最后拉回正则层。
+\texttt{isSection\_image} 沿子类型嵌入把它写成像上的截面。
+\texttt{compat} 将边界和足迹同构用相应的茎同构共轭。
+消去中间的逆同构，足迹方块与图 (6.1.1) 归结为原方块。
+序嵌入保留两条不同的余维二路径，原边界反交换的负号随之保留。
+本构造不改变虚维，也不涉及闭层或边界限制的张量扭转。

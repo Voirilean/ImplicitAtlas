@@ -1387,6 +1387,12 @@ import ImplicitAtlas.Impl.Full.VA.ExteriorTwistedShuffle.Basic
 import ImplicitAtlas.Impl.Full.VA.GlobalObstructionPush.Coordinates
 import ImplicitAtlas.Impl.Full.VA.GlobalObstructionPush.RawPush
 import ImplicitAtlas.Impl.Full.VA.InvariantComplex.Basic
+import ImplicitAtlas.Impl.Full.VA.OpenRestriction.Basic
+import ImplicitAtlas.Impl.Full.VA.OpenRestriction.Levels
+import ImplicitAtlas.Impl.Full.VA.OpenRestriction.Lifts
+import ImplicitAtlas.Impl.Full.VA.OpenRestriction.Model
+import ImplicitAtlas.Impl.Full.VA.OpenRestriction.Normal
+import ImplicitAtlas.Impl.Full.VA.OpenRestriction.Proof
 import ImplicitAtlas.Impl.Full.VA.OrientedComparison.Coefficients
 import ImplicitAtlas.Impl.Full.VA.PartialExtension.Weight
 import ImplicitAtlas.Impl.Full.VA.PartialOrientation.Abs.Basic
