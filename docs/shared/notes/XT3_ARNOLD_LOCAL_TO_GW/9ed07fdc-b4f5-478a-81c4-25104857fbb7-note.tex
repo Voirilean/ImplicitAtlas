@@ -1,0 +1,34 @@
+\section*{XT3\_ARNOLD\_LOCAL\_TO\_GW：图上的二形式与切丛}
+
+Pardon（arXiv:1309.2370v6）第 9、10 节的开头均固定闭辛流形，定义
+10.1.2 在此背景下引入 Hamilton 流。本卡处理该背景中 AT01 与 AN 的
+坐标表示转换。对应的 Lean 声明为
+\texttt{ImplicitAtlas.Full.AT.ArnoldLocalToGW.proved}，结论是
+\texttt{LocalToGW E X form}。此处不证明流的存在性或 Arnold 下界。
+
+记 $c_p$ 为 $p$ 的指定图，$V_p$ 为其开目标，$F_p$ 为输入的局部形式。
+在 $x$ 自身的图中定义 $\omega_x=F_x(c_x(x))$。
+中心坐标属于 $V_x$，所以 $\omega_x$ 非退化。将交替性用于 $v+w$
+并展开，即得 $\omega_x(v,w)=-\omega_x(w,v)$。
+
+固定 $y\in V_p$，取 $x=c_p^{-1}(y)$。模型无边界，扩展图的目标恰为
+$V_p$。因此在 $y$ 处，逆图在该目标内的流形微分等于其流形微分。
+用光滑性展开导数，在 $x$ 的指定图中该映射写成
+$A=D(c_x\circ c_p^{-1})(y)$。因为 $x$ 同时在两图的源中且
+$c_p(x)=y$，重叠条件给出
+\[
+  \omega_x(Au,Av)=F_p(y)(u,v).
+\]
+这就是 \texttt{pullback\_center} 对尚未打包的切丛二形式证明的比较。
+
+对任意固定 $v,w$，上述比较在整个开集 $V_p$ 上成立，故两系数函数
+在每个 $y\in V_p$ 的邻域相等。这既传递光滑性，也使一阶导数相等。
+\texttt{AN.extDeriv} 中沿 $V_p$ 的三个导数均可改为普通导数，故其和为
+\[
+ D(F_p(\cdot)(v,w))_y u+
+ D(F_p(\cdot)(w,u))_y v+
+ D(F_p(\cdot)(u,v))_y w=0
+\]
+（\texttt{formClosedAt}）。连同 \texttt{ClosedSmoothInput} 中的
+有限维及光滑流形条件，这就给出 \texttt{AN.SymplecticStructure}。
+中心相等由定义成立，图上相等由上述比较成立。图目标以外的值始终任意。
