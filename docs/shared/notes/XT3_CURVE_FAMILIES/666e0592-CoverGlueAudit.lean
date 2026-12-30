@@ -1,0 +1,35 @@
+import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Basic
+open ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Covers
+#print axioms local_compose
+#print axioms local_chart
+#print axioms regular_exterior
+#print axioms regular_nonshift
+#print axioms regular_mark
+#print axioms regular_node
+#print axioms matched_pane
+#print axioms on_matched_pane
+#print axioms regular_shift
+#print axioms hidden_radius
+#print axioms regular_outer
+#print axioms restore_neck
+#print axioms mapped_annulus
+#print axioms regular_glue
+#print axioms mark_exists
+#print axioms mark_edge
+#print axioms marked_unique
+#print axioms body_mark
+#print axioms singleton_glue
+#print axioms glue_isomorphism
+#print axioms end_in_neck
+#print axioms smooth_sewn
+#print axioms recover_genus
+#print axioms recover_stabilization
+#print axioms central_record
+#print axioms recover_record
+#print axioms prove_record
+#print axioms via_records
+#print axioms ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Transport.matched_jets
+#print axioms ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Smoothing.near_nodes
+#print axioms ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.analytic_reduction
+#print axioms ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Higher.matched_tower
+#print axioms ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.proved
