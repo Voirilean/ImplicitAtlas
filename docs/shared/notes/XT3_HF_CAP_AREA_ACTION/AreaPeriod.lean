@@ -617,5 +617,24 @@ theorem omegaHomWith_gluedClass (M : GW.ClosedSymplectic E X) (gX : GoodAtlas E 
 
 end Homomorphism
 
+/-- Existence of the symplectic area homomorphism `Φ : H₂(X; ℤ) →+ ℝ` matching
+`diskArea M g - diskArea M f` on every pair of smooth caps of the same smooth loop. -/
+theorem exists_omegaHom
+    {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {X : Type} [TopologicalSpace X] [ChartedSpace E X]
+    (M : GW.ClosedSymplectic E X) :
+    ∃ Φ : GW.H₂ X →+ ℝ,
+      ∀ (D : DiskChain) {x : X} (l : NullLoop M x) (u v : Cap l.loop) (f g : ℂ → X),
+        SmoothDisk M u f → SmoothDisk M v g →
+        Φ (gluedClass D v u) = diskArea M g - diskArea M f := by
+  haveI := M.symp.manifold
+  haveI := M.hausdorff
+  haveI := M.compact
+  haveI : SecondCountableTopology X := ChartedSpace.secondCountable_of_sigmaCompact E X
+  letI : MetricSpace X := TopologicalSpace.metrizableSpaceMetric X
+  obtain ⟨gX, _⟩ := ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Mesh.exists_good E X 1 one_pos
+  exact ⟨omegaHomWith M gX, fun D _ l u v f g hf hg =>
+    omegaHomWith_gluedClass M gX D l u v f g hf hg⟩
+
 end ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.AreaAction.AreaPeriod
 end
