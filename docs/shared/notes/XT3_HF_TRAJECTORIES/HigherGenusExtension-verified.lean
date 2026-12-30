@@ -2,16 +2,19 @@ import ImplicitAtlas.Specs.Full.GW.StableMaps
 import ImplicitAtlas.Impl.Full.GW.MarkedNodes.Topology
 
 /-!
-# Extending genus-0 Deligne–Mumford metrics and charts to `DM.CurveMetrics` / `DM.CurveCharts`
+# Formal extension of stable genus-0 metrics/charts to `DM.CurveMetrics` / `DM.CurveCharts`
 
-Proves unconditionally (with zero higher-genus Deligne–Mumford geometry):
-1. `emptyCurvePatch g n : DM.CurvePatch g n` inhabits `DM.CurveCharts` for all `g > 0`.
-2. `fibreDisjointMetric g k : MetricSpace (DM.PointedClasses g k)` satisfies
-   `∀ A : DM.StableMarked g k, Continuous (GW.intoUniversal A)` for EVERY `(g, k)`
-   (putting a compact-quotient metric of diameter `≤ 1` on each fibre `C / Aut(C)` and
-   distance `2` between distinct fibres).
-3. Consequently, any genus-0 package on `(0, 2 + r)` extends to a full
-   `(C : DM.CurveMetrics, A : DM.CurveCharts)` satisfying `GW.ContinuousFibres C` for all `(g, k)`.
+Constructs a formal extension from stable genus-0 slots `(0, 2 + r)` (`r ≥ 1`) to full
+`DM.CurveMetrics` and `DM.CurveCharts`:
+1. `emptyCurvePatch g n : DM.CurvePatch g n` (`B = Empty, T = Empty, G = Unit`) is strictly a
+   formal empty-patch extension inhabiting the function type `DM.CurveCharts` on unconstrained
+   higher-genus (`g > 0`) and unstable (`n < 3`) slots; it is NOT a covering atlas of higher-genus
+   curve spaces.
+2. `fibreDisjointMetric g k : MetricSpace (DM.PointedClasses g k)` puts a bounded compact-quotient
+   metric (diameter `≤ 1`) on each finite-automorphism-group quotient fibre `C / Aut(C)` and
+   distance `2` between distinct fibres, satisfying `∀ A : DM.StableMarked g k, Continuous (GW.intoUniversal A)`.
+3. `extendCurveMetrics_continuousFibres` proves `GW.ContinuousFibres (extendCurveMetrics curves0 points0)`
+   conditionally on the stable genus-0 fibre continuity hypothesis `hFib0`.
 -/
 
 noncomputable section
