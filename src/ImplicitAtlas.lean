@@ -21,6 +21,7 @@ import ImplicitAtlas.Impl.Full.AN.TerminalAnalysis.RegularSetManifold
 import ImplicitAtlas.Impl.Full.AN.TerminalAnalysis.SimplexBoundaryLaws
 import ImplicitAtlas.Impl.Full.AN.TerminalAnalysis.SimplexOrientationLines
 import ImplicitAtlas.Impl.Full.AN.WeightedSobolev.Basic
+import ImplicitAtlas.Impl.Full.AT.ArnoldLocalToGW.Main
 import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Assembly
 import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Coordinates
 import ImplicitAtlas.Impl.Full.AT.ArnoldStatement.Global
