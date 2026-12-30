@@ -1,0 +1,46 @@
+\section*{Pardon B.8--9：统一二次估计与 Newton--Picard 校正}
+\noindent
+对应声明
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Newton.Basic.proved}，
+目标为 \texttt{AtlasRegularityStages.Neck.Newton}。
+参考 J.~Pardon，arXiv:1309.2370v6，命题 B.8.1、引理 B.9.1
+和命题 B.9.2。以下固定输入族 $s$ 与满足 $s.\mathrm{Right}(T)$
+的任意候选 $T$，始终使用其 Neumann 校正逆 $Q_p$。
+
+\paragraph{从式 (B.8.2) 到式 (B.8.1).}
+由 \texttt{Differential} 同时取 $R,C>0$，使得在零点附近的每个参数
+$p$ 上，半径 $R$ 的闭球包含于定义域，并有
+$\|F'_p(w)-D_p\|\le C\|w\|$，其中 $D_p=F'_p(0)$。
+任取球内两点 $u,v$，令 $\rho=\min(R,\|u\|+\|v\|)$。
+半径 $\rho$ 的闭球包含连接它们的线段。
+在这凸集上对 $w\mapsto D_pw-F_p(w)$ 用均值不等式，得到
+\[
+ \|D_p(u-v)-(F_p(u)-F_p(v))\|
+ \le C\|u-v\|(\|u\|+\|v\|).
+\]
+这也涵盖 $u=v=0$。私有引理
+\texttt{quadratic\_of\_differential} 与 \texttt{uniform\_quadratic}
+保留同一组常数与定义域信息。
+
+\paragraph{迭代及联合极限.}
+令 $a=\mathrm{pre}_p(\kappa)$，其中 $\kappa$ 属于中心核。
+由预粘合估计、误差率趋零和 $\|a\|\to0$，
+\texttt{AN.residual\_tendsto} 给出式 (B.9.9) 的 $\|F_p(a)\|\to0$。
+这里仅估计 $\|D_pa\|$，无需 $D_pa=0$。
+由完备性和 \texttt{CorrectedEstimates}，
+\texttt{AN.uniformNewton\_of\_estimates} 给出统一半径 $r>0$
+及式 (B.9.6)--(B.9.8) 在小参数下的迭代、收敛与切片内唯一性。
+
+写 $N(w)=w-Q_pF_p(w)$，令 $z=s.\mathrm{select}(T,(p,\kappa))$。
+由 \texttt{NewtonConclusion}，$\|a\|,\|z\|\le r$，
+$z-a\in\operatorname{im}Q_p$ 且 $F_p(z)=0$。
+因此只需对 $z,a$ 应用式 (B.9.1)，得到
+\[
+ \|z-a\|\le\|N(z)-N(a)\|+\|Q_pF_p(a)\|
+ \le\tfrac12\|z-a\|+C_0\|F_p(a)\|,
+\]
+其中 $C_0$ 是同一校正逆的统一范数界。
+私有引理 \texttt{solution\_bound} 遂给出
+$\|z\|\le\|a\|+2C_0\|F_p(a)\|$。
+两项均在 $(p,\kappa)\to(0,0)$ 时趋零，故所选解的范数联合趋零。
+这一步仅比较同一纤维里的向量，不涉及几何读出的连续性。
