@@ -138,10 +138,10 @@ structure GluedCollarProps
     (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
     (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
       (fun τ => (G.hV_iso _ (hUq_def τ)).choose)) : Prop where
   hL_20 : 20 ≤ L
@@ -158,28 +158,28 @@ structure GluedCollarProps
   hu_xt1 : ∀ z : PlaneCoord, z 1 < -(L / 2 - 2) →
       (tail1Stage Q₁ (L / 2 - 4)
         (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).map.outward true z =
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).map.outward true z =
         m₁.stage.map.outward true z
   hu_xt2 : ∀ z : PlaneCoord, L / 2 - 2 < z 1 →
       (tail2Stage m₁ Q₂ (L / 2 - 4)
         (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).map.outward true z =
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).map.outward true z =
         m₂.stage.map.outward true z
   hJ_xt1 : ∀ s : ℝ, s < -(L / 2 - 2) →
       (tail1Stage Q₁ (L / 2 - 4)
         (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).path.J s =
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).path.J s =
         m₁.stage.path.J s
   hJ_xt2 : ∀ s : ℝ, L / 2 - 2 < s →
       (tail2Stage m₁ Q₂ (L / 2 - 4)
         (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).path.J s =
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).path.J s =
         m₂.stage.path.J s
   hT1_src_id : ∀ y : PlaneCoord, 1 ≤ y 1 → |y 1| < 3 / 2 → ∀ v : T.E,
       let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
       let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
         (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t1).choose⟩
       S_q.g.toTrivialization.srcTransport xt1 (y + (-L) • planeDir 1)
         ((S_q.g.toTrivialization.srcTransport xq0 y).symm v) = v
@@ -187,7 +187,7 @@ structure GluedCollarProps
       let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
       let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
         (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t2).choose⟩
       S_q.g.toTrivialization.srcTransport xt2 (y + L • planeDir 1)
         ((S_q.g.toTrivialization.srcTransport xq0 y).symm v) = v
@@ -195,7 +195,7 @@ structure GluedCollarProps
       let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
       let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
         (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t1).choose⟩
       S_q.g.toTrivialization.tgtTransport xt1 (y + (-L) • planeDir 1)
         ((S_q.g.toTrivialization.tgtTransport xq0 y).symm v) = v
@@ -203,7 +203,7 @@ structure GluedCollarProps
       let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
       let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
         (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-          (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+          (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
         (G.hV_iso _ hUq_t2).choose⟩
       S_q.g.toTrivialization.tgtTransport xt2 (y + L • planeDir 1)
         ((S_q.g.toTrivialization.tgtTransport xq0 y).symm v) = v
@@ -221,19 +221,19 @@ theorem mk_gluedCollarProps
     (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
     (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
       (fun τ => (G.hV_iso _ (hUq_def τ)).choose)) :
     GluedCollarProps m₁ m₂ hm A₁ A₂ S_q G P Q₁ Q₂ L hL_nd hL_R hL_tail hUq_def hUq_t1 hUq_t2 qf := by
   have hR_half_1 : max Q₁.N 1 ≤ L / 2 - 4 :=
     max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
   have hR_half_2 : max Q₂.N 1 ≤ L / 2 - 4 :=
     max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
   have hM_half : G.M_all + 8 ≤ L / 2 - 4 := (le_max_right _ _).trans hL_tail
   have hL_20 : 20 ≤ L := by linarith [hM_half, G.hM_all_ge]
   let d₁ := qf.F₀.d₁
