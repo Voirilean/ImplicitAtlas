@@ -1,0 +1,41 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{XT3\_GW\_FORGET\_STABLE: the forgetful maps preserve stability}
+
+Source: J.~Pardon, \emph{Implicit atlases and virtual fundamental cycles},
+arXiv:1309.2370v6, \S 9.2, Definitions 9.2.3 and 9.2.4. Definition 9.2.4 uses the
+forgetful map $\psi_{IK}$ with values in stable $I$-thickened maps; the argument below is
+not taken from the paper.
+
+Lean file: \texttt{src/ImplicitAtlas/Impl/Full/GW/ForgetStable/Main.lean}.
+
+\begin{lemma}[\texttt{finite\_marked\_automorphisms\_of\_identification}]
+Let $A$ be a marked curve of type $(g,n)$, $u\colon C\to X$, and suppose that adding the
+$r_\alpha$ points of $D=u^{-1}(D_\alpha)$ to $A$ gives a curve isomorphic to a fibre of
+$C_\alpha\to M_\alpha$ (with a reordering $\sigma$ of the added marks). Then the analytic
+automorphisms $\tau$ of $C$ fixing the marks and satisfying $u\circ\tau=u$ form a finite set.
+\end{lemma}
+\begin{proof}
+$D$ is finite and $\tau(D)=D$, so $\tau\mapsto\tau|_D$ takes finitely many values. Fix
+$\tau_1$ with a given restriction. If $\tau$ has the same restriction then
+$\tau_1^{-1}\tau$ fixes the marks of $A$ and every point of $D$, hence is an automorphism of
+the curve with the $n+r_\alpha$ marks. Conjugating by the identification
+$\iota$ with the reindexed fibre gives an automorphism of the fibre curve which fixes all of
+its marks (reindexing only permutes them). The fibre is stable, so there are finitely many
+such automorphisms, and $\tau\mapsto\iota\,\tau_1^{-1}\tau\,\iota^{-1}$ is injective.
+\end{proof}
+
+\begin{theorem}[\texttt{forgetStableStatement}]
+\texttt{ForgetStableStatement data beta} holds: for finite $I\subseteq K$ and a stable
+$K$-thickened map whose parameters on $K\setminus I$ vanish, the restriction to $I$ is stable.
+\end{theorem}
+\begin{proof}
+If $I\neq\emptyset$ then the $\varphi_\alpha$ are injective
+(\texttt{ThickenedMap.isStable\_of\_nonempty}). If $I=\emptyset$ and $\alpha\in K$, apply the
+lemma to $\alpha$. If $K=\emptyset$, the conditions on the $\varphi_\alpha$ are empty on both
+sides, so the two automorphism sets agree and the hypothesis applies.
+\end{proof}
+\end{document}
