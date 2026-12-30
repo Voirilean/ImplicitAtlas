@@ -64,7 +64,7 @@ private theorem exists_op_close_nhds
     have : xsq ∈ Subtype.val ⁻¹' U_op := by rw [hU_eq]; exact hxsq_W
     exact this
   have hinc_cont : Continuous (fun a : FloerStage T q q k δ 0 => a.includeData) :=
-    FloerStage.continuous_includeData T q q k δ 0
+    FloerStage.continuous_includeData
   let V : Set (FloerStage T q q k δ 0) := G.V_iso ∩ (fun a : FloerStage T q q k δ 0 => a.includeData) ⁻¹' U_op
   have hV_nhds : V ∈ 𝓝 (constOrbitStage m₁ A₁) := by
     rw [← S_q.sq_eq]
@@ -122,13 +122,13 @@ theorem proved : FloerTubeAnalyticControl := by
   have hsmall1 : 2 * C_L2 * ((4 / 3 : ℝ) * C₀) * (η₀ + δ_op * C_g) ≤ c₀ / 4 := by
     have h1 : C_L2 * C₀ * η₀ ≤ c₀ / 24 := by
       have := mul_le_mul_of_nonneg_left (min_le_right (1 / C₀) (c₀ / (24 * C_L2 * C₀))) (mul_nonneg hCL2.le hC₀.le)
-      have heq : C_L2 * C₀ * (c₀ / (24 * C_L2 * C₀)) = c₀ / 24 := by field_simp [hCL2.ne', hC₀.ne']
+      have heq : C_L2 * C₀ * (c₀ / (24 * C_L2 * C₀)) = c₀ / 24 := by field_simp [hCL2.ne', hC₀.ne']; ring
       linarith
     have h2 : C_L2 * C₀ * (δ_op * C_g) ≤ c₀ / 24 := by
       have hle : δ_op * C_g ≤ c₀ / (24 * C_L2 * C₀ * (C_g + 1)) * (C_g + 1) :=
         mul_le_mul (min_le_left _ _) (by linarith) hCg.le (by positivity)
       have heq : C_L2 * C₀ * (c₀ / (24 * C_L2 * C₀ * (C_g + 1)) * (C_g + 1)) = c₀ / 24 := by
-        field_simp [hCL2.ne', hC₀.ne', show C_g + 1 ≠ 0 by linarith]
+        field_simp [hCL2.ne', hC₀.ne', show C_g + 1 ≠ 0 by linarith]; ring
       have := mul_le_mul_of_nonneg_left hle (mul_nonneg hCL2.le hC₀.le)
       linarith
     have hmul : 2 * C_L2 * ((4 / 3 : ℝ) * C₀) * (η₀ + δ_op * C_g) =
@@ -139,7 +139,7 @@ theorem proved : FloerTubeAnalyticControl := by
       (2 * C_L2 * C₀ * ((4 / 3 : ℝ) * δ_op * (2 * (C_g + C₀ * η₀)))) < (3 / 4 : ℝ) * c₀ := by
     have h1 : C_L2 * C₀ * η₀ ≤ c₀ / 24 := by
       have := mul_le_mul_of_nonneg_left (min_le_right (1 / C₀) (c₀ / (24 * C_L2 * C₀))) (mul_nonneg hCL2.le hC₀.le)
-      have heq : C_L2 * C₀ * (c₀ / (24 * C_L2 * C₀)) = c₀ / 24 := by field_simp [hCL2.ne', hC₀.ne']
+      have heq : C_L2 * C₀ * (c₀ / (24 * C_L2 * C₀)) = c₀ / 24 := by field_simp [hCL2.ne', hC₀.ne']; ring
       linarith
     have hrt3 : Real.sqrt 3 ≤ 2 := by
       rw [Real.sqrt_le_iff]; norm_num
@@ -194,8 +194,8 @@ theorem proved : FloerTubeAnalyticControl := by
   have hL_L3_le : L_L3 ≤ L := (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hL))
   have hL_low1 : L_low1 ≤ L := (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hL)))
   have hL_low2 : L_low2 ≤ L := (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hL)))
-  have hRt1_le : R_t1 ≤ L / 2 - 4 := by linarith [le_max_left R_t1 R_t2]
-  have hRt2_le : R_t2 ≤ L / 2 - 4 := by linarith [le_max_right R_t1 R_t2]
+  have hRt1_le : R_t1 ≤ L / 2 - 4 := by dsimp [L_tails] at hL_tails; linarith only [hL_tails, le_max_left R_t1 R_t2]
+  have hRt2_le : R_t2 ≤ L / 2 - 4 := by dsimp [L_tails] at hL_tails; linarith only [hL_tails, le_max_right R_t1 R_t2]
   have hR_t1_ok : max Q₁.N 1 ≤ L / 2 - 4 :=
     max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
       (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])
@@ -251,7 +251,8 @@ theorem proved : FloerTubeAnalyticControl := by
         (S_q.g.toTrivialization.pull S_q.D ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩ -
           S_q.g.toTrivialization.pull S_q.D ⟨S_q.sq.includeData, S_q.hsq_Uq⟩)
       simpa only [sub_sub_sub_cancel_right] using heq
-    have hlt2r : _ < 2 * r_op := lt_of_le_of_lt htri (add_lt_add (hPull_small τ) (hPull_small 0))
+    have hlt2r : _ < 2 * r_op :=
+      (lt_of_le_of_lt htri (add_lt_add (hPull_small τ) (hPull_small 0))).trans_eq (by ring)
     refine le_min ?_ ?_
     · have := min_le_left (ε_op / 3) (δ_op / (2 * opDiffConst G M_cut)); linarith
     · have hle : r_op ≤ δ_op / (2 * opDiffConst G M_cut) := min_le_right _ _
