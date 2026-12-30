@@ -1,5 +1,5 @@
 import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Plane
-import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Projection
+import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.BlowProjection
 
 /-! The exceptional charts lie entirely in the region where the cutoff is one. -/
 noncomputable section

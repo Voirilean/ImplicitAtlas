@@ -1,6 +1,6 @@
 import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.BlowHol
 import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Shear
-import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Projection
+import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.BlowProjection
 import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Cutoff
 open ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Blowup
 #print axioms inc_limit

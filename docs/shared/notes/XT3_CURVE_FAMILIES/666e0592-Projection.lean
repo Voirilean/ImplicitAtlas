@@ -1,87 +1,108 @@
-import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Window
+import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Compat.ProjOpen.Basic
+import ImplicitAtlas.Specs.Full.DM.GromovBasis
+import ImplicitAtlas.Specs.Full.GW.StableMaps
 
-/-! The modification is a proper surjection and is an isomorphism away from its centre. -/
+/-! Projection to the coarse moduli space, including nodal fibres.
+The chart argument adapts Compat.ProjOpen.Basic to a bare CurvePatch.
+Point evaluation follows the representative computation of ChoiceAddMark. -/
 noncomputable section
 open scoped Manifold ContDiff Topology
-open Set Filter TopologicalSpace
-open ImplicitAtlas.Full ImplicitAtlas.Full.AN ImplicitAtlas.Full.AN.RiemannSphere
-namespace ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Blowup
+open Set Filter Metric
+open ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Compat.ProjOpen.Basic
+open ImplicitAtlas.Full ImplicitAtlas.Full.GW ImplicitAtlas.Full.DM
+namespace ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies
 
-namespace Window
-variable {X : Type} [TopologicalSpace X] (A : Window X)
+theorem total_realise {g m : ℕ} (P : CurvePatch g m) (b : P.B)
+    (x : (P.obj b).val.curve.C) :
+    P.total (P.realise b x).val = intoUniversal (P.obj b) x := by
+  have h : ∀ (b' : P.B) (_ : b' = b) (q : P.F.fibre b') (_ : q.val = (P.realise b x).val),
+      Quotient.mk (UniversalCurve.setoid (markedRelation g m))
+        ⟨P.obj b', (P.realise b').symm q⟩ = intoUniversal (P.obj b) x := by
+    intro b' hb q hq
+    subst hb
+    have hq' : q = P.realise b' x := Subtype.ext hq
+    rw [hq', (P.realise b').symm_apply_apply]
+    rfl
+  exact h (P.F.proj (P.realise b x).val) (P.realise b x).property ⟨(P.realise b x).val, rfl⟩ rfl
 
-def centre : Set X := {x | x ∈ A.D ∧ A.z x = 0 ∧ A.w x = 0}
+theorem patch_open {g n : ℕ} (Q : CurvePatch g n) :
+    IsOpenMap Q.F.proj := by
+  refine isOpenMap_iff_nhds_le.mpr fun c => ?_
+  by_cases hc : c ∈ Q.F.smoothLocus 𝓘(ℝ, ImplicitAtlas.Full.DM.BaseModel g n)
+      𝓘(ℝ, ImplicitAtlas.Full.DM.TotalModel g n)
+  · exact (map_nhds_eq_of_surjective_mfderiv Q.geom.projection c hc).ge
+  · obtain ⟨k, a, b, hca, ha0, hm, -, -, -, -, heq⟩ := Q.geom.nodes c hc
+    intro s hs
+    have hbp : Q.F.proj c ∈ b.source := hm hca
+    have hb0 : b (Q.F.proj c) = 0 := by
+      rw [heq c hca, ha0]
+      simp
+    have hU : a '' (Q.F.proj ⁻¹' s ∩ a.source) ∈ 𝓝 (0 : ℂ × ℂ × (Fin k → ℂ)) := by
+      rw [← ha0, ← a.map_nhds_eq hca]
+      exact Filter.image_mem_map (Filter.inter_mem hs (a.open_source.mem_nhds hca))
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hU
+    have hN : b.symm ⁻¹' s ∈ 𝓝 (b (Q.F.proj c)) := by
+      rw [hb0]
+      refine Metric.mem_nhds_iff.mpr ⟨min (ε / 2) ((ε / 2) ^ 2),
+        lt_min (by positivity) (by positivity), fun z hz => ?_⟩
+      rw [mem_ball_zero_iff, lt_min_iff] at hz
+      have h1 : ‖z.1‖ < (ε / 2) ^ 2 := lt_of_le_of_lt (norm_fst_le z) hz.2
+      have h2 : ‖z.2‖ < ε / 2 := lt_of_le_of_lt (norm_snd_le z) hz.1
+      obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq z.1 (n := 2) (by norm_num)
+      have hxn : ‖x‖ < ε / 2 := by
+        have h : ‖x‖ ^ 2 < (ε / 2) ^ 2 := by
+          rw [← norm_pow, hx]
+          exact h1
+        nlinarith [norm_nonneg x]
+      have hmem : ((x, x, z.2) : ℂ × ℂ × (Fin k → ℂ)) ∈ Metric.ball 0 ε := by
+        rw [mem_ball_zero_iff, Prod.norm_def, Prod.norm_def]
+        exact max_lt (show ‖x‖ < ε by linarith)
+          (max_lt (show ‖x‖ < ε by linarith) (show ‖z.2‖ < ε by linarith))
+      obtain ⟨y, ⟨hys, hya⟩, hay⟩ := hball hmem
+      have hbz : b (Q.F.proj y) = z := by
+        rw [heq y hya, hay]
+        exact Prod.ext (show x * x = z.1 by rw [← hx, sq]) rfl
+      change b.symm z ∈ s
+      rw [← hbz, b.left_inv (hm hya)]
+      exact hys
+    have h := b.symm.map_nhds_eq (b.map_source hbp)
+    rw [b.left_inv hbp] at h
+    rw [← h]
+    exact hN
 
-theorem free_open : IsOpen A.centreᶜ := by
+variable {g n : ℕ}
+
+private theorem lift_projection (P : CurvePatch g n) (b : P.B) {z : PointedClasses g n}
+    (h : P.base b = UniversalCurve.coarseProjQuot (markedRelation g n) z) :
+    ∃ w, P.F.proj w = b ∧ P.total w = z := by
+  obtain ⟨⟨a, x⟩, rfl⟩ := Quotient.exists_rep z
+  obtain ⟨e, he, hm⟩ := (DMcoarsePoint_eq (markedRelation g n) a (P.obj b)).mp h.symm
+  refine ⟨(P.realise b (e x)).val, (P.realise b (e x)).property, ?_⟩
+  rw [total_realise]
+  exact (Quotient.sound (s := UniversalCurve.setoid (markedRelation g n))
+    (a := ⟨a, x⟩) (b := ⟨P.obj b, e x⟩) ⟨e, he, hm, rfl⟩).symm
+
+theorem projection_open {D : CurveMetrics} {P : StableClasses g n → CurvePatch g n}
+    (ha : atlasComparison D P) :
+    letI := D.curves g n
+    letI := D.points g n
+    IsOpenMap (UniversalCurve.coarseProjQuot (markedRelation g n)) := by
+  letI := D.curves g n
+  letI := D.points g n
+  intro U hU
   apply isOpen_iff_mem_nhds.mpr
-  intro x hx
-  by_cases hd : x ∈ A.D
-  · have h := A.opened.mem_nhds hd
-    by_cases hz : A.z x = 0
-    · have hw : A.w x ≠ 0 := fun e => hx ⟨hd,hz,e⟩
-      exact mem_of_superset ((A.hw.continuousAt h).eventually_ne hw)
-        fun _ hy h' => hy h'.2.2
-    have h' := (A.hz.continuousAt h).eventually_ne hz
-    exact mem_of_superset h' fun _ hy he => hy he.2.1
-  refine mem_of_superset (A.outside _ hd) ?_
-  exact fun y hy he => zero_ne_one (hy.symm.trans (A.inside y he.1 he.2.1).self_of_nhds)
+  rintro _ ⟨z,hz,rfl⟩
+  let π := UniversalCurve.coarseProjQuot (markedRelation g n)
+  let Q := P (π z)
+  obtain ⟨⟨b,hb⟩,ht⟩ := ha.2.2.2.2.2.1 (π z)
+  obtain ⟨w,hw,hwz⟩ := lift_projection Q b (z := z) hb
+  have hT : Q.total ⁻¹' U ∈ 𝓝 w := ht.2.2.1.continuousAt
+    (hU.mem_nhds (show Q.total w ∈ U by rwa [hwz]))
+  have h := ht.2.1.image_mem_nhds ((patch_open Q).image_mem_nhds hT)
+  change Q.base '' (Q.F.proj '' (Q.total ⁻¹' U)) ∈ 𝓝 (Q.base (Q.F.proj w)) at h
+  rw [hw,show Q.base b = π z from hb] at h
+  apply mem_of_superset h
+  rintro _ ⟨_,⟨q,hq,rfl⟩,rfl⟩
+  exact ⟨Q.total q,hq,rfl⟩
 
-theorem unique {x : X} (hx : x ∉ A.centre)
-    {p q : A.T} (hp : A.down p = x) (hq : A.down q = x) : p = q := by
-  have h1 : A.record x (A.line p) := hp ▸ A.eqn p
-  have h2 : A.record x (A.line q) := hq ▸ A.eqn q
-  apply Subtype.ext
-  apply Prod.ext (hp.trans hq.symm)
-  change A.line p = A.line q
-  by_cases hd : x ∈ A.D
-  · apply inc_unique _ ((A.in_D hd _).mp h1) ((A.in_D hd _).mp h2)
-    by_cases hz : A.z x = 0
-    · rw [(A.inside x hd hz).self_of_nhds,one_mul]
-      exact Or.inr fun hw => hx ⟨hd,hz,hw⟩
-    exact Or.inl hz
-  exact ((A.not_D hd _).mp h1).trans ((A.not_D hd _).mp h2).symm
-
-def lift (x : X) : A.T := (A.surj x).choose
-
-theorem down_lift (x : X) : A.down (A.lift x) = x := (A.surj x).choose_spec
-
-theorem lift_down (p : A.T) (hp : A.down p ∉ A.centre) : A.lift (A.down p) = p :=
-  A.unique hp (A.down_lift _) rfl
-
-theorem closed_down : IsClosedMap A.down :=
-  isClosedMap_fst_of_compactSpace.comp A.closed.isClosedEmbedding_subtypeVal.isClosedMap
-
-theorem proper (K : Set X) (hK : IsCompact K) : IsCompact (A.down ⁻¹' K) := by
-  have he : A.down ⁻¹' K = (Subtype.val : A.T → X × RiemannSphere) ⁻¹' (K ×ˢ univ) :=
-    Set.ext fun _ => ⟨fun h => ⟨h,trivial⟩,fun h => h.1⟩
-  rw [he]
-  exact A.closed.isProperMap_subtypeVal.isCompact_preimage
-    (hK.prod (isCompact_univ (X := RiemannSphere)))
-
-theorem lift_cont {x : X} (hx : x ∉ A.centre) : ContinuousAt A.lift x := by
-  intro V hV
-  obtain ⟨U,hUV,ho,hu⟩ := mem_nhds_iff.mp hV
-  have h : x ∉ A.down '' Uᶜ := by
-    rintro ⟨p,hp,he⟩
-    exact hp ((A.unique hx (A.down_lift x) he) ▸ hu)
-  apply mem_of_superset ((A.closed_down _ ho.isClosed_compl).isOpen_compl.mem_nhds h)
-  intro y hy
-  apply hUV
-  exact Classical.byContradiction fun he => hy ⟨A.lift y,he,A.down_lift y⟩
-
-def exterior : PartialHomeomorph A.T X where
-  toFun := A.down
-  invFun := A.lift
-  source := A.down ⁻¹' A.centreᶜ
-  target := A.centreᶜ
-  map_source' _ h := h
-  map_target' x hx := by change A.down (A.lift x) ∈ A.centreᶜ; rwa [A.down_lift]
-  left_inv' := A.lift_down
-  right_inv' x _ := A.down_lift x
-  open_source := A.free_open.preimage A.down_cont
-  open_target := A.free_open
-  continuousOn_toFun := A.down_cont.continuousOn
-  continuousOn_invFun _ h := (A.lift_cont h).continuousWithinAt
-
-end Window
-end ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Blowup
+end ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies
