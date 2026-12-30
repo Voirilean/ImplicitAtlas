@@ -25,9 +25,11 @@ namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.
 /-! ### Continuous phase lifts on `[0, 1]` and `[0, 1]²` -/
 
 theorem re_pos_of_norm_sub_one_lt_one {z : ℂ} (h : ‖z - 1‖ < 1) : 0 < z.re := by
+  have hsq : (z.re - 1) ^ 2 ≤ ‖z - 1‖ ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, Complex.sub_re, Complex.one_re]
+    nlinarith [sq_nonneg (z - 1).im]
   have h1 : |z.re - 1| ≤ ‖z - 1‖ := by
-    have := Complex.abs_re_le_norm (z - 1)
-    simpa only [Complex.sub_re, Complex.one_re, Real.norm_eq_abs] using this
+    nlinarith [sq_abs (z.re - 1), abs_nonneg (z.re - 1), norm_nonneg (z - 1)]
   have h2 : |z.re - 1| < 1 := lt_of_le_of_lt h1 h
   linarith [(abs_lt.mp h2).1]
 
@@ -38,8 +40,8 @@ theorem norm_div_sub_one_eq {z w : ℂ} (hw : ‖w‖ = 1) : ‖z / w - 1‖ = �
 
 theorem exp_arg_mul_I_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) :
     Complex.exp ((Complex.arg z : ℂ) * Complex.I) = z := by
-  have h := Complex.norm_mul_exp_arg_mul_I z
-  rw [hz, Complex.ofReal_one, one_mul] at h
+  have h := Complex.abs_mul_exp_arg_mul_I z
+  rw [← Complex.norm_eq_abs, hz, Complex.ofReal_one, one_mul] at h
   exact h
 
 theorem continuousOn_arg_of_re_pos {X : Type*} [TopologicalSpace X] {f : X → ℂ} {s : Set X}
@@ -67,6 +69,9 @@ theorem phaseLift_unique {α β : ℝ → ℝ}
     simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
       Complex.add_im, Complex.intCast_re, Complex.intCast_im, Complex.ofReal_mul,
       Complex.ofReal_ofNat, mul_one, mul_zero, add_zero, zero_mul, zero_add] at him
+    have h2pi_re : ((2 : ℂ) * (Real.pi : ℂ)).re = 2 * Real.pi := by
+      rw [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, Complex.ofReal_re]
+    rw [h2pi_re] at him
     have h2pi : (2 * Real.pi : ℝ) ≠ 0 := by positivity
     unfold g
     rw [div_eq_iff h2pi]
@@ -163,7 +168,7 @@ theorem phaseLift_of_mesh {f : ℝ → ℂ} {N : ℕ} (hN : 0 < N)
       rw [abs_of_nonneg (sub_nonneg.mpr ht.1)]
       linarith [ht.2, hba]
     have hβ_left : ContinuousOn β (Set.Icc 0 a) :=
-      hαc.congr fun t ht => by simp [β, ht.2]
+      hαc.congr fun t ht => by dsimp only [β]; rw [if_pos ht.2]
     have hβ_right : ContinuousOn β (Set.Icc a b) := by
       have hf_ab : ContinuousOn (fun t => f t / f a) (Set.Icc a b) :=
         (hf.mono fun t ht => ⟨ha0.trans ht.1, ht.2.trans hb1⟩).div_const (f a)
@@ -178,7 +183,7 @@ theorem phaseLift_of_mesh {f : ℝ → ℂ} {N : ℕ} (hN : 0 < N)
     have hβc : ContinuousOn β (Set.Icc 0 b) := by
       have hunion : Set.Icc 0 b = Set.Icc 0 a ∪ Set.Icc a b := (Set.Icc_union_Icc_eq_Icc ha0 hab).symm
       rw [hunion]
-      exact hβ_left.union_of_isClosed hβ_right isClosed_Icc isClosed_Icc
+      exact continuousOn_union_of_isClosed hβ_left hβ_right isClosed_Icc isClosed_Icc
     have hβ0 : β 0 = 0 := by simp [β, ha0, hα0]
     have hβe : ∀ t ∈ Set.Icc (0 : ℝ) b, Complex.exp ((β t : ℂ) * Complex.I) = f t := by
       intro t ht
@@ -196,6 +201,7 @@ theorem phaseLift_of_mesh {f : ℝ → ℂ} {N : ℕ} (hN : 0 < N)
       rw [Finset.sum_range_succ, ← hαk]
       have hba_lt : a < b := by linarith [hba, div_pos (zero_lt_one : (0 : ℝ) < 1) hNpos]
       simp only [β, not_le.mpr hba_lt, ↓reduceIte]
+      rfl
     exact ⟨β, hβc, hβ0, hβe, hβb⟩
 
 /-- Existence and uniqueness of the continuous phase lift on `[0, 1]`. -/
@@ -228,12 +234,14 @@ theorem existsUnique_phaseLift {f : ℝ → ℂ}
   obtain ⟨α, hαc, hα0, hαe, _⟩ := phaseLift_of_mesh hNpos hf hnorm hf0 hmesh
   exact ⟨α, hαc, hα0, hαe⟩
 
+open Classical in
 /-- The canonical endpoint phase `α(1)` of the unique continuous lift of `f : [0, 1] → S¹` with `α(0) = 0`. -/
 def phaseLiftEnd (f : ℝ → ℂ) : ℝ :=
   if h : ContinuousOn f (Set.Icc 0 1) ∧ (∀ t ∈ Set.Icc (0 : ℝ) 1, ‖f t‖ = 1) ∧ f 0 = 1 then
     (existsUnique_phaseLift h.1 h.2.1 h.2.2).choose 1
   else 0
 
+open Classical in
 theorem phaseLiftEnd_eq_of_lift {f : ℝ → ℂ} {α : ℝ → ℝ}
     (hf : ContinuousOn f (Set.Icc 0 1))
     (hnorm : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖f t‖ = 1)
@@ -255,6 +263,7 @@ theorem phaseLiftEnd_eq_of_lift {f : ℝ → ℂ} {α : ℝ → ℝ}
   exact phaseLift_unique hβ.1 (hα.sub continuousOn_const) (by simp [hβ.2.1])
     (fun t ht => (hβ.2.2 t ht).trans (hshift t ht).symm) 1 (Set.right_mem_Icc.mpr zero_le_one)
 
+open Classical in
 theorem exp_phaseLiftEnd {f : ℝ → ℂ}
     (hf : ContinuousOn f (Set.Icc 0 1))
     (hnorm : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖f t‖ = 1)
@@ -364,7 +373,7 @@ theorem unitaryCayley_isHermitian {κ : Type*} [Fintype κ] [DecidableEq κ]
     noncomm_ring
   have haddH : (1 + U)ᴴ = Uᴴ * (1 + U) := by
     rw [Matrix.conjTranspose_add, Matrix.conjTranspose_one, Matrix.mul_add, Matrix.mul_one, hUH]
-    noncomm_ring
+    abel
   have hinvH : ((1 - U)⁻¹)ᴴ = -((1 - U)⁻¹ * U) := by
     have h1 : (1 - U)ᴴ * (-((1 - U)⁻¹ * U)) = 1 := by
       rw [hsubH, Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.mul_assoc,
@@ -375,6 +384,7 @@ theorem unitaryCayley_isHermitian {κ : Type*} [Fintype κ] [DecidableEq κ]
     have h2 : (1 - U)ᴴ * ((1 - U)⁻¹)ᴴ = 1 := by
       rw [← Matrix.conjTranspose_mul, hinv_l, Matrix.conjTranspose_one]
     have h3 := congrArg ((1 - U)ᴴ⁻¹ * ·) (h2.trans h1.symm)
+    dsimp only at h3
     rwa [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hunitH,
       Matrix.one_mul, Matrix.one_mul] at h3
   unfold unitaryCayley Matrix.IsHermitian
@@ -390,12 +400,12 @@ theorem isUnit_one_add_sq_hermitian {κ : Type*} [Fintype κ] [DecidableEq κ]
   obtain ⟨v, hv0, hMv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
   have hdp : dotProduct (star v) ((1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).mulVec v) = 0 := by
     rw [hMv, dotProduct_zero]
-  rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul,
+  rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec_assoc, dotProduct_add, dotProduct_smul,
     smul_eq_mul, ← Matrix.mulVec_mulVec] at hdp
   have hHH : dotProduct (star v) (H.mulVec (H.mulVec v)) = dotProduct (star (H.mulVec v)) (H.mulVec v) := by
     have h1 : star (H.mulVec v) = Matrix.vecMul (star v) H := by
       ext i
-      simp only [Pi.star_apply, Matrix.mulVec, Matrix.vecMul, dotProduct, map_sum, star_mul']
+      simp only [Pi.star_apply, Matrix.mulVec, Matrix.vecMul, dotProduct, star_sum, star_mul']
       refine Finset.sum_congr rfl fun j _ => ?_
       have hHij : star (H i j) = H j i := congrFun (congrFun hH j) i
       rw [hHij, mul_comm]
@@ -434,7 +444,7 @@ def angleSum {κ : Type*} [Fintype κ] [DecidableEq κ] (U : Matrix κ κ ℂ) :
     2 * ∫ s in (0 : ℝ)..1, (Matrix.trace (H * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹)).re
 
 theorem inv_cayley_formula {κ : Type*} [Fintype κ] [DecidableEq κ]
-    {U : Matrix κ κ ℂ} (hU : U ∈ Matrix.unitaryGroup κ ℂ) (hunit : IsUnit (1 - U).det) :
+    {U : Matrix κ κ ℂ} (_hU : U ∈ Matrix.unitaryGroup κ ℂ) (hunit : IsUnit (1 - U).det) :
     let H := unitaryCayley U
     IsUnit (H + Complex.I • (1 : Matrix κ κ ℂ)).det ∧
       U = (H - Complex.I • (1 : Matrix κ κ ℂ)) * (H + Complex.I • (1 : Matrix κ κ ℂ))⁻¹ := by
@@ -469,8 +479,8 @@ theorem inv_cayley_formula {κ : Type*} [Fintype κ] [DecidableEq κ]
       _ = (2 * Complex.I) • (U * (1 - U)⁻¹) := by rw [smul_smul, mul_comm]
   have h2Ine : (2 * Complex.I : ℂ) ≠ 0 := mul_ne_zero (by norm_num) Complex.I_ne_zero
   have hdet_inv : IsUnit ((1 - U)⁻¹).det := by
-    rw [Matrix.det_nonsing_inv]
-    exact (Ring.isUnit_inverse_iff.mpr hunit)
+    rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv', isUnit_iff_ne_zero]
+    exact inv_ne_zero (isUnit_iff_ne_zero.mp hunit)
   have hunit_plus : IsUnit (H + Complex.I • (1 : Matrix κ κ ℂ)).det := by
     rw [hplus, Matrix.det_smul]
     exact (pow_ne_zero _ h2Ine).isUnit.mul hdet_inv
@@ -518,26 +528,31 @@ theorem exp_pi_add_two_arctan_mul_I (μ : ℝ) :
     ring
   rw [hexp, Complex.exp_mul_I, hμ]
   push_cast
+  have hcos_ne' : Complex.cos (θ : ℂ) ≠ 0 := by
+    rw [← Complex.ofReal_cos]; exact hcos_ne
+  have hden_ne' : Complex.sin (θ : ℂ) / Complex.cos (θ : ℂ) + Complex.I ≠ 0 := by
+    rw [← Complex.ofReal_sin, ← Complex.ofReal_cos, ← Complex.ofReal_div, ← hμ]
+    exact hden_ne
   have hsc : Complex.sin (θ : ℂ) ^ 2 + Complex.cos (θ : ℂ) ^ 2 = 1 := Complex.sin_sq_add_cos_sq _
-  have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
+  have hI : Complex.I ^ 2 = -1 := Complex.I_sq
   have htrig : (Complex.sin (θ : ℂ) / Complex.cos (θ : ℂ) + Complex.I) *
-      (-( (Complex.cos (θ : ℂ) + Complex.sin (θ : ℂ) * Complex.I) *
-        (Complex.cos (θ : ℂ) + Complex.sin (θ : ℂ) * Complex.I) )) =
+      (-((Complex.cos (θ : ℂ) + Complex.sin (θ : ℂ) * Complex.I) *
+        (Complex.cos (θ : ℂ) + Complex.sin (θ : ℂ) * Complex.I))) =
       Complex.sin (θ : ℂ) / Complex.cos (θ : ℂ) - Complex.I := by
-    field_simp [hcos_ne]
-    -- Need: (s + I c) * (-(c + I s)^2) = s - I c? Wait:
-    -- (c + I s)^2 = c^2 - s^2 + 2 I s c.
-    -- -(s + I c)(c^2 - s^2 + 2 I s c) = -(s c^2 - s^3 + 2 I s^2 c + I c^3 - I c s^2 - 2 s c^2)
-    -- = -(-s c^2 - s^3 + I c s^2 + I c^3) = s(s^2 + c^2) - I c (s^2 + c^2) = s - I c!!
-    have h1 : Complex.sin (θ : ℂ) * Complex.sin (θ : ℂ) + Complex.cos (θ : ℂ) * Complex.cos (θ : ℂ) = 1 := by
-      simpa only [sq] using hsc
-    linear_combination
-      (Complex.sin (θ : ℂ) - Complex.I * Complex.cos (θ : ℂ)) * h1 +
-      (2 * Complex.sin (θ : ℂ) * Complex.cos (θ : ℂ) ^ 2 -
-        Complex.I * Complex.cos (θ : ℂ) * Complex.sin (θ : ℂ) ^ 2 -
-        Complex.sin (θ : ℂ) ^ 3) * hI2
-  rw [eq_div_iff hden_ne]
-  rw [mul_comm]
+    have h1 : (Complex.sin (θ : ℂ) + Complex.I * Complex.cos (θ : ℂ)) *
+        (-((Complex.cos (θ : ℂ) + Complex.sin (θ : ℂ) * Complex.I) *
+          (Complex.cos (θ : ℂ) + Complex.sin (θ : ℂ) * Complex.I))) =
+        Complex.sin (θ : ℂ) - Complex.I * Complex.cos (θ : ℂ) := by
+      linear_combination
+        (-(Complex.sin (θ : ℂ) ^ 3) - 2 * Complex.cos (θ : ℂ) ^ 2 * Complex.sin (θ : ℂ) -
+          Complex.cos (θ : ℂ) * Complex.sin (θ : ℂ) ^ 2 * Complex.I) * hI +
+        (Complex.sin (θ : ℂ) - Complex.cos (θ : ℂ) * Complex.I) * hsc
+    have h2 := congrArg (· / Complex.cos (θ : ℂ)) h1
+    dsimp only at h2
+    rw [mul_div_right_comm, add_div, mul_div_cancel_right₀ _ hcos_ne',
+      sub_div, mul_div_cancel_right₀ _ hcos_ne'] at h2
+    exact h2
+  rw [eq_div_iff hden_ne', mul_comm]
   exact htrig
 
 /-- Spectral evaluation of `angleSum U` in terms of the eigenvalues of `H = unitaryCayley U`. -/
@@ -552,7 +567,7 @@ theorem angleSum_eq_sum_eigenvalues {κ : Type*} [Fintype κ] [DecidableEq κ]
   have hHV : V * Vᴴ = 1 := (Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.2)
   have hspec : H = V * Matrix.diagonal (fun i => (hH.eigenvalues i : ℂ)) * Vᴴ := by
     have h := hH.spectral_theorem
-    simpa only [Unitary.conjStarAlgAut_apply, Function.comp_def, RCLike.ofReal_real_eq_id] using h
+    simpa [Function.comp_def, Matrix.star_eq_conjTranspose, V] using h
   have htr : ∀ s : ℝ,
       (Matrix.trace (H * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹)).re =
         ∑ i : κ, hH.eigenvalues i / (1 + s ^ 2 * (hH.eigenvalues i) ^ 2) := by
@@ -576,7 +591,7 @@ theorem angleSum_eq_sum_eigenvalues {κ : Type*} [Fintype κ] [DecidableEq κ]
       rw [hHH]
       have h1 : (1 : Matrix κ κ ℂ) = V * Matrix.diagonal (fun _ => (1 : ℂ)) * Vᴴ := by
         rw [Matrix.diagonal_one, Matrix.mul_one, hHV]
-      rw [h1, Matrix.smul_mul, Matrix.mul_smul, ← Matrix.mul_add, ← Matrix.add_mul]
+      rw [h1, ← Matrix.smul_mul, ← Matrix.mul_smul, ← Matrix.add_mul, ← Matrix.mul_add]
       congr 2
       ext i j
       by_cases hij : i = j
@@ -597,7 +612,7 @@ theorem angleSum_eq_sum_eigenvalues {κ : Type*} [Fintype κ] [DecidableEq κ]
         _ = 1 := by rw [Matrix.diagonal_one, Matrix.mul_one, hHV]
     have hprod : H * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹ =
         V * Matrix.diagonal (fun i => d i * (q i)⁻¹) * Vᴴ := by
-      rw [hspec, hQinv]
+      rw [hQinv, hspec]
       calc (V * Matrix.diagonal d * Vᴴ) * (V * Matrix.diagonal (fun i => (q i)⁻¹) * Vᴴ)
           = V * (Matrix.diagonal d * (Vᴴ * V) * Matrix.diagonal (fun i => (q i)⁻¹)) * Vᴴ := by
             simp only [Matrix.mul_assoc]
@@ -606,11 +621,13 @@ theorem angleSum_eq_sum_eigenvalues {κ : Type*} [Fintype κ] [DecidableEq κ]
     rw [hprod, Matrix.trace_mul_cycle, hVH, Matrix.one_mul, Matrix.trace_diagonal, Complex.re_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     have hreal : d i * (q i)⁻¹ = ((hH.eigenvalues i / (1 + s ^ 2 * (hH.eigenvalues i) ^ 2) : ℝ) : ℂ) := by
-      simp only [d, q, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_one,
+      simp only [d, q, Complex.ofReal_div, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_one,
         Complex.ofReal_mul, Complex.ofReal_pow, div_eq_mul_inv, sq]
     rw [hreal, Complex.ofReal_re]
-  unfold angleSum
-  simp only [htr]
+  dsimp only [angleSum]
+  change (Fintype.card κ : ℝ) * Real.pi +
+      2 * ∫ s in (0 : ℝ)..1, (Matrix.trace (H * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹)).re = _
+  simp_rw [htr]
   rw [intervalIntegral.integral_finset_sum]
   · simp_rw [integral_div_one_add_sq_mul]
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.mul_sum]
@@ -624,67 +641,65 @@ theorem exp_angleSum_mul_I {κ : Type*} [Fintype κ] [DecidableEq κ]
     {U : Matrix κ κ ℂ} (hU : U ∈ Matrix.unitaryGroup κ ℂ) (hunit : IsUnit (1 - U).det) :
     Complex.exp ((angleSum U : ℂ) * Complex.I) = U.det := by
   have hH := unitaryCayley_isHermitian hU hunit
-  rw [angleSum_eq_sum_eigenvalues hU hunit]
-  push_cast
-  rw [Finset.sum_mul, Complex.exp_sum]
-  simp_rw [← Complex.ofReal_add, ← Complex.ofReal_mul, ← Complex.ofReal_ofNat,
-    exp_pi_add_two_arctan_mul_I]
+  rw [angleSum_eq_sum_eigenvalues hU hunit, Complex.ofReal_sum, Finset.sum_mul, Complex.exp_sum]
+  simp_rw [exp_pi_add_two_arctan_mul_I]
   set H := unitaryCayley U
   set V : Matrix κ κ ℂ := (hH.eigenvectorUnitary : Matrix κ κ ℂ)
   have hVH : Vᴴ * V = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
   have hHV : V * Vᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.2
   have hspec : H = V * Matrix.diagonal (fun i => (hH.eigenvalues i : ℂ)) * Vᴴ := by
-    simpa only [Unitary.conjStarAlgAut_apply, Function.comp_def, RCLike.ofReal_real_eq_id] using
-      hH.spectral_theorem
+    simpa [Function.comp_def, Matrix.star_eq_conjTranspose, V] using hH.spectral_theorem
   have hUeq := (inv_cayley_formula hU hunit).2
-  have hHplus : H + Complex.I • (1 : Matrix κ κ ℂ) =
-      V * Matrix.diagonal (fun i => (hH.eigenvalues i : ℂ) + Complex.I) * Vᴴ := by
+  let dp : κ → ℂ := fun i => (hH.eigenvalues i : ℂ) + Complex.I
+  let dm : κ → ℂ := fun i => (hH.eigenvalues i : ℂ) - Complex.I
+  have hHplus : H + Complex.I • (1 : Matrix κ κ ℂ) = V * Matrix.diagonal dp * Vᴴ := by
     have h1 : Complex.I • (1 : Matrix κ κ ℂ) = V * Matrix.diagonal (fun _ => Complex.I) * Vᴴ := by
       have : Matrix.diagonal (fun _ : κ => Complex.I) = Complex.I • (1 : Matrix κ κ ℂ) := by
         ext i j; by_cases hij : i = j <;> simp [hij]
       rw [this, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hHV]
-    rw [hspec, h1, ← Matrix.mul_add, ← Matrix.add_mul]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
-  have hHminus : H - Complex.I • (1 : Matrix κ κ ℂ) =
-      V * Matrix.diagonal (fun i => (hH.eigenvalues i : ℂ) - Complex.I) * Vᴴ := by
+    conv_lhs => rw [hspec, h1]
+    rw [← Matrix.add_mul, ← Matrix.mul_add]
+    congr 2; ext i j; by_cases hij : i = j <;> simp [hij, dp]
+  have hHminus : H - Complex.I • (1 : Matrix κ κ ℂ) = V * Matrix.diagonal dm * Vᴴ := by
     have h1 : Complex.I • (1 : Matrix κ κ ℂ) = V * Matrix.diagonal (fun _ => Complex.I) * Vᴴ := by
       have : Matrix.diagonal (fun _ : κ => Complex.I) = Complex.I • (1 : Matrix κ κ ℂ) := by
         ext i j; by_cases hij : i = j <;> simp [hij]
       rw [this, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hHV]
-    rw [hspec, h1, ← Matrix.mul_sub, ← Matrix.sub_mul]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
-  have hden_ne : ∀ i, ((hH.eigenvalues i : ℂ) + Complex.I) ≠ 0 := by
-    intro i h0; have := congrArg Complex.im h0; simp at this
+    conv_lhs => rw [hspec, h1]
+    rw [← Matrix.sub_mul, ← Matrix.mul_sub]
+    congr 2; ext i j; by_cases hij : i = j <;> simp [hij, dm]
+  have hden_ne : ∀ i, dp i ≠ 0 := by
+    intro i h0; have := congrArg Complex.im h0; simp [dp] at this
   have hHplus_inv : (H + Complex.I • (1 : Matrix κ κ ℂ))⁻¹ =
-      V * Matrix.diagonal (fun i => ((hH.eigenvalues i : ℂ) + Complex.I)⁻¹) * Vᴴ := by
+      V * Matrix.diagonal (fun i => (dp i)⁻¹) * Vᴴ := by
     rw [hHplus]
     apply Matrix.inv_eq_right_inv
-    calc (V * Matrix.diagonal _ * Vᴴ) * (V * Matrix.diagonal _ * Vᴴ)
-        = V * (Matrix.diagonal _ * (Vᴴ * V) * Matrix.diagonal _) * Vᴴ := by simp only [Matrix.mul_assoc]
-      _ = V * Matrix.diagonal (fun i => ((hH.eigenvalues i : ℂ) + Complex.I) *
-            ((hH.eigenvalues i : ℂ) + Complex.I)⁻¹) * Vᴴ := by
+    calc (V * Matrix.diagonal dp * Vᴴ) * (V * Matrix.diagonal (fun i => (dp i)⁻¹) * Vᴴ)
+        = V * (Matrix.diagonal dp * (Vᴴ * V) * Matrix.diagonal (fun i => (dp i)⁻¹)) * Vᴴ := by
+          simp only [Matrix.mul_assoc]
+      _ = V * Matrix.diagonal (fun i => dp i * (dp i)⁻¹) * Vᴴ := by
           rw [hVH, Matrix.mul_one, Matrix.diagonal_mul_diagonal]
       _ = V * Matrix.diagonal (fun _ => (1 : ℂ)) * Vᴴ := by
           congr 2; ext i j; by_cases hij : i = j
           · subst hij; simp [mul_inv_cancel₀ (hden_ne i)]
           · simp [hij]
       _ = 1 := by rw [Matrix.diagonal_one, Matrix.mul_one, hHV]
-  have hUdiag : U = V * Matrix.diagonal (fun i => ((hH.eigenvalues i : ℂ) - Complex.I) /
-      ((hH.eigenvalues i : ℂ) + Complex.I)) * Vᴴ := by
-    rw [hUeq, hHminus, hHplus_inv]
-    calc (V * Matrix.diagonal _ * Vᴴ) * (V * Matrix.diagonal _ * Vᴴ)
-        = V * (Matrix.diagonal _ * (Vᴴ * V) * Matrix.diagonal _) * Vᴴ := by simp only [Matrix.mul_assoc]
-      _ = V * Matrix.diagonal (fun i => ((hH.eigenvalues i : ℂ) - Complex.I) /
-            ((hH.eigenvalues i : ℂ) + Complex.I)) * Vᴴ := by
+  have hUdiag : U = V * Matrix.diagonal (fun i => dm i / dp i) * Vᴴ := by
+    rw [hUeq]
+    change (H - Complex.I • 1) * (H + Complex.I • 1)⁻¹ = _
+    rw [hHminus, hHplus_inv]
+    calc (V * Matrix.diagonal dm * Vᴴ) * (V * Matrix.diagonal (fun i => (dp i)⁻¹) * Vᴴ)
+        = V * (Matrix.diagonal dm * (Vᴴ * V) * Matrix.diagonal (fun i => (dp i)⁻¹)) * Vᴴ := by
+          simp only [Matrix.mul_assoc]
+      _ = V * Matrix.diagonal (fun i => dm i / dp i) * Vᴴ := by
           rw [hVH, Matrix.mul_one, Matrix.diagonal_mul_diagonal]
           simp only [div_eq_mul_inv]
   have hdetVV : V.det * Vᴴ.det = 1 := by rw [← Matrix.det_mul, hHV, Matrix.det_one]
-  rw [hUdiag, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
+  conv_rhs => rw [hUdiag]
+  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
   calc ∏ i : κ, ((hH.eigenvalues i : ℂ) - Complex.I) / ((hH.eigenvalues i : ℂ) + Complex.I)
-      = (V.det * Vᴴ.det) * ∏ i : κ, ((hH.eigenvalues i : ℂ) - Complex.I) /
-          ((hH.eigenvalues i : ℂ) + Complex.I) := by rw [hdetVV, one_mul]
-    _ = V.det * (∏ i : κ, ((hH.eigenvalues i : ℂ) - Complex.I) /
-          ((hH.eigenvalues i : ℂ) + Complex.I)) * Vᴴ.det := by ring
+      = (V.det * Vᴴ.det) * ∏ i : κ, dm i / dp i := by rw [hdetVV, one_mul]
+    _ = V.det * (∏ i : κ, dm i / dp i) * Vᴴ.det := by ring
 
 /-- Unitary conjugation invariance of `angleSum`. -/
 theorem angleSum_conj_unitary {κ : Type*} [Fintype κ] [DecidableEq κ]
@@ -711,48 +726,54 @@ theorem angleSum_conj_unitary {κ : Type*} [Fintype κ] [DecidableEq κ]
         = V * ((1 + U) * (Vᴴ * V) * (1 - U)⁻¹) * Vᴴ := by simp only [Matrix.mul_assoc]
       _ = V * ((1 + U) * (1 - U)⁻¹) * Vᴴ := by rw [hVH, Matrix.mul_one]
   set H := unitaryCayley U
-  unfold angleSum
+  dsimp only [angleSum]
   rw [hC]
-  congr 2
-  refine intervalIntegral.integral_congr fun s _ => ?_
-  have hHH : (V * H * Vᴴ) * (V * H * Vᴴ) = V * (H * H) * Vᴴ := by
-    calc (V * H * Vᴴ) * (V * H * Vᴴ)
-        = V * (H * (Vᴴ * V) * H) * Vᴴ := by simp only [Matrix.mul_assoc]
-      _ = V * (H * H) * Vᴴ := by rw [hVH, Matrix.mul_one]
-  have hQ : 1 + ((s ^ 2 : ℝ) : ℂ) • ((V * H * Vᴴ) * (V * H * Vᴴ)) =
-      V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)) * Vᴴ := by
-    rw [hHH, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hHV, Matrix.mul_smul, Matrix.smul_mul]
-  have hQinv : (1 + ((s ^ 2 : ℝ) : ℂ) • ((V * H * Vᴴ) * (V * H * Vᴴ)))⁻¹ =
-      V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹ * Vᴴ := by
-    rw [hQ]
-    by_cases hq : IsUnit (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det
-    · apply Matrix.inv_eq_right_inv
-      calc (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)) * Vᴴ) *
-            (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹ * Vᴴ)
-          = V * ((1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)) * (Vᴴ * V) *
-              (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹) * Vᴴ := by simp only [Matrix.mul_assoc]
-        _ = 1 := by rw [hVH, Matrix.mul_one, Matrix.mul_nonsing_inv _ hq, Matrix.mul_one, hHV]
-    · have hq' : ¬ IsUnit (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)) * Vᴴ).det := by
-        intro hu
-        apply hq
-        have hdetVV : V.det * Vᴴ.det = 1 := by rw [← Matrix.det_mul, hHV, Matrix.det_one]
-        rw [Matrix.det_mul, Matrix.det_mul] at hu
-        have heq : V.det * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det * Vᴴ.det =
-            (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det := by
-          calc V.det * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det * Vᴴ.det
-              = (V.det * Vᴴ.det) * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det := by ring
-            _ = (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det := by rw [hdetVV, one_mul]
-        rwa [heq] at hu
-      rw [Matrix.nonsing_inv_apply_not_isUnit _ hq, Matrix.nonsing_inv_apply_not_isUnit _ hq',
-        Matrix.mul_zero, Matrix.zero_mul]
-  rw [hQinv]
-  have hprod : (V * H * Vᴴ) * (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹ * Vᴴ) =
-      V * (H * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹) * Vᴴ := by
-    calc (V * H * Vᴴ) * (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹ * Vᴴ)
-        = V * (H * (Vᴴ * V) * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹) * Vᴴ := by
-          simp only [Matrix.mul_assoc]
-      _ = V * (H * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹) * Vᴴ := by rw [hVH, Matrix.mul_one]
-  rw [hprod, Matrix.trace_mul_cycle, hVH, Matrix.one_mul]
+  have hint :
+      ∫ s in (0 : ℝ)..1,
+        (Matrix.trace ((V * H * Vᴴ) *
+          (1 + ((s ^ 2 : ℝ) : ℂ) • ((V * H * Vᴴ) * (V * H * Vᴴ)))⁻¹)).re =
+      ∫ s in (0 : ℝ)..1,
+        (Matrix.trace (H * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹)).re := by
+    refine intervalIntegral.integral_congr fun s _ => ?_
+    have hHH : (V * H * Vᴴ) * (V * H * Vᴴ) = V * (H * H) * Vᴴ := by
+      calc (V * H * Vᴴ) * (V * H * Vᴴ)
+          = V * (H * (Vᴴ * V) * H) * Vᴴ := by simp only [Matrix.mul_assoc]
+        _ = V * (H * H) * Vᴴ := by rw [hVH, Matrix.mul_one]
+    have hQ : 1 + ((s ^ 2 : ℝ) : ℂ) • ((V * H * Vᴴ) * (V * H * Vᴴ)) =
+        V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)) * Vᴴ := by
+      rw [hHH, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hHV, Matrix.mul_smul, Matrix.smul_mul]
+    have hQinv : (1 + ((s ^ 2 : ℝ) : ℂ) • ((V * H * Vᴴ) * (V * H * Vᴴ)))⁻¹ =
+        V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹ * Vᴴ := by
+      rw [hQ]
+      by_cases hq : IsUnit (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det
+      · apply Matrix.inv_eq_right_inv
+        calc (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)) * Vᴴ) *
+              (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹ * Vᴴ)
+            = V * ((1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)) * (Vᴴ * V) *
+                (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹) * Vᴴ := by simp only [Matrix.mul_assoc]
+          _ = 1 := by rw [hVH, Matrix.mul_one, Matrix.mul_nonsing_inv _ hq, Matrix.mul_one, hHV]
+      · have hq' : ¬ IsUnit (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)) * Vᴴ).det := by
+          intro hu
+          apply hq
+          have hdetVV : V.det * Vᴴ.det = 1 := by rw [← Matrix.det_mul, hHV, Matrix.det_one]
+          rw [Matrix.det_mul, Matrix.det_mul] at hu
+          have heq : V.det * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det * Vᴴ.det =
+              (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det := by
+            calc V.det * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det * Vᴴ.det
+                = (V.det * Vᴴ.det) * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det := by ring
+              _ = (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H)).det := by rw [hdetVV, one_mul]
+          rwa [heq] at hu
+        rw [Matrix.nonsing_inv_apply_not_isUnit _ hq, Matrix.nonsing_inv_apply_not_isUnit _ hq',
+          Matrix.mul_zero, Matrix.zero_mul]
+    rw [hQinv]
+    have hprod : (V * H * Vᴴ) * (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹ * Vᴴ) =
+        V * (H * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹) * Vᴴ := by
+      calc (V * H * Vᴴ) * (V * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹ * Vᴴ)
+          = V * (H * (Vᴴ * V) * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹) * Vᴴ := by
+            simp only [Matrix.mul_assoc]
+        _ = V * (H * (1 + ((s ^ 2 : ℝ) : ℂ) • (H * H))⁻¹) * Vᴴ := by rw [hVH, Matrix.mul_one]
+    rw [hprod, Matrix.trace_mul_cycle, hVH, Matrix.one_mul]
+  rw [hint]
 
 /-- Continuity of `angleSum` on any family of unitaries avoiding eigenvalue `1`. -/
 theorem continuousOn_angleSum {X : Type*} [TopologicalSpace X] {κ : Type*} [Fintype κ] [DecidableEq κ]
@@ -768,7 +789,8 @@ theorem continuousOn_angleSum {X : Type*} [TopologicalSpace X] {κ : Type*} [Fin
     have h1sub : ContinuousOn (fun x => (1 : Matrix κ κ ℂ) - U x) S :=
       continuousOn_const.sub hUcont
     have hinv : ContinuousOn (fun x => (1 - U x)⁻¹) S := fun x hx =>
-      (continuousAt_matrix_inv (𝕜 := ℂ) _ (hUinv x hx)).comp_continuousWithinAt (h1sub x hx)
+      ContinuousAt.comp_continuousWithinAt (g := fun M : Matrix κ κ ℂ => M⁻¹)
+        (continuousAt_matrix_inv (𝕜 := ℂ) _ (hUinv x hx)) (h1sub x hx)
     exact continuousOn_const.smul (h1add.mul hinv)
   let f : X × ℝ → ℝ := fun p =>
     let H := unitaryCayley (U p.1)
@@ -785,8 +807,9 @@ theorem continuousOn_angleSum {X : Type*} [TopologicalSpace X] {κ : Type*} [Fin
     have hQinv : ContinuousOn (fun p : X × ℝ =>
         (1 + ((p.2 ^ 2 : ℝ) : ℂ) • (unitaryCayley (U p.1) * unitaryCayley (U p.1)))⁻¹)
         (S ×ˢ Set.Icc (0 : ℝ) 1) := fun p hp =>
-      (continuousAt_matrix_inv (𝕜 := ℂ) _
-        (isUnit_one_add_sq_hermitian (unitaryCayley_isHermitian (hUunit p.1 hp.1) (hUinv p.1 hp.1)) p.2)).comp_continuousWithinAt
+      ContinuousAt.comp_continuousWithinAt (g := fun M : Matrix κ κ ℂ => M⁻¹)
+        (continuousAt_matrix_inv (𝕜 := ℂ) _
+          (isUnit_one_add_sq_hermitian (unitaryCayley_isHermitian (hUunit p.1 hp.1) (hUinv p.1 hp.1)) p.2))
         (hQ p hp)
     have hprod := hH1.mul hQinv
     have htr : ContinuousOn (fun p : X × ℝ => Matrix.trace
@@ -867,6 +890,9 @@ theorem angleSum_diagonal_exp {κ : Type*} [Fintype κ] [DecidableEq κ] (φ : �
     simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
       Complex.intCast_re, Complex.intCast_im, Complex.ofReal_mul, Complex.ofReal_ofNat,
       mul_one, mul_zero, add_zero, zero_mul] at him
+    have h2pi_re : ((2 : ℂ) * (Real.pi : ℂ)).re = 2 * Real.pi := by
+      rw [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, Complex.ofReal_re]
+    rw [h2pi_re] at him
     have hlt := (hφ i).1
     have hgt := (hφ i).2
     have hm_pos : (0 : ℤ) < m := by
@@ -880,30 +906,39 @@ theorem angleSum_diagonal_exp {κ : Type*} [Fintype κ] [DecidableEq κ] (φ : �
       (1 - Complex.exp ((φ i : ℂ) * Complex.I))⁻¹) =
       ((-(Real.cos (φ i / 2) / Real.sin (φ i / 2)) : ℝ) : ℂ) := by
     intro i
-    have hhalf0 : 0 < φ i / 2 := by linarith [(hφ i).1]
-    have hhalfpi : φ i / 2 < Real.pi := by linarith [(hφ i).2]
-    have hsin_ne : (Real.sin (φ i / 2) : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (Real.sin_pos_of_pos_of_lt_pi hhalf0 hhalfpi).ne'
+    set t := φ i / 2
+    have hhalf0 : 0 < t := by dsimp only [t]; linarith [(hφ i).1]
+    have hhalfpi : t < Real.pi := by dsimp only [t]; linarith [(hφ i).2]
+    have hsin_ne : Complex.sin (t : ℂ) ≠ 0 := by
+      rw [← Complex.ofReal_sin]
+      exact Complex.ofReal_ne_zero.mpr (Real.sin_pos_of_pos_of_lt_pi hhalf0 hhalfpi).ne'
     have hne := h1sub_ne i
     rw [← div_eq_mul_inv, mul_div_assoc', div_eq_iff hne]
     have hexp_eq : Complex.exp ((φ i : ℂ) * Complex.I) =
-        Complex.exp (((φ i / 2 : ℝ) : ℂ) * Complex.I) * Complex.exp (((φ i / 2 : ℝ) : ℂ) * Complex.I) := by
+        Complex.exp ((t : ℂ) * Complex.I) * Complex.exp ((t : ℂ) * Complex.I) := by
       rw [← Complex.exp_add]
-      congr 1; push_cast; ring
-    rw [hexp_eq, Complex.exp_mul_I]
-    push_cast
-    have hsc : Complex.sin ((φ i / 2 : ℝ) : ℂ) ^ 2 + Complex.cos ((φ i / 2 : ℝ) : ℂ) ^ 2 = 1 :=
+      congr 1; dsimp only [t]; push_cast; ring
+    have hrhs : ((-(Real.cos t / Real.sin t) : ℝ) : ℂ) =
+        -(Complex.cos (t : ℂ) / Complex.sin (t : ℂ)) := by
+      rw [Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_cos, Complex.ofReal_sin]
+    rw [hexp_eq, Complex.exp_mul_I, hrhs]
+    have hsc : Complex.sin (t : ℂ) ^ 2 + Complex.cos (t : ℂ) ^ 2 = 1 :=
       Complex.sin_sq_add_cos_sq _
-    have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
-    field_simp [hsin_ne]
-    have h1 : Complex.sin ((φ i / 2 : ℝ) : ℂ) * Complex.sin ((φ i / 2 : ℝ) : ℂ) +
-        Complex.cos ((φ i / 2 : ℝ) : ℂ) * Complex.cos ((φ i / 2 : ℝ) : ℂ) = 1 := by
-      simpa only [sq] using hsc
-    linear_combination
-      (2 * Complex.I * Complex.sin ((φ i / 2 : ℝ) : ℂ) * Complex.cos ((φ i / 2 : ℝ) : ℂ) +
-        2 * Complex.cos ((φ i / 2 : ℝ) : ℂ) ^ 2) * h1 +
-      (-2 * Complex.sin ((φ i / 2 : ℝ) : ℂ) ^ 3 -
-        2 * Complex.I * Complex.cos ((φ i / 2 : ℝ) : ℂ) * Complex.sin ((φ i / 2 : ℝ) : ℂ) ^ 2) * hI2
+    have hI : Complex.I ^ 2 = -1 := Complex.I_sq
+    have h1 : Complex.I * Complex.sin (t : ℂ) *
+        (1 + (Complex.cos (t : ℂ) + Complex.sin (t : ℂ) * Complex.I) *
+          (Complex.cos (t : ℂ) + Complex.sin (t : ℂ) * Complex.I)) =
+        -Complex.cos (t : ℂ) *
+        (1 - (Complex.cos (t : ℂ) + Complex.sin (t : ℂ) * Complex.I) *
+          (Complex.cos (t : ℂ) + Complex.sin (t : ℂ) * Complex.I)) := by
+      linear_combination
+        (Complex.I * Complex.sin (t : ℂ) ^ 3 + Complex.cos (t : ℂ) * Complex.sin (t : ℂ) ^ 2) * hI +
+        (-Complex.I * Complex.sin (t : ℂ) - Complex.cos (t : ℂ)) * hsc
+    have h2 := congrArg (· / Complex.sin (t : ℂ)) h1
+    dsimp only at h2
+    rw [mul_div_right_comm, mul_div_cancel_right₀ _ hsin_ne,
+      mul_div_right_comm, neg_div] at h2
+    exact h2
   let μ : κ → ℝ := fun i => -(Real.cos (φ i / 2) / Real.sin (φ i / 2))
   have hC : unitaryCayley U = Matrix.diagonal (fun i => (μ i : ℂ)) := by
     unfold unitaryCayley
@@ -959,13 +994,13 @@ theorem angleSum_diagonal_exp {κ : Type*} [Fintype κ] [DecidableEq κ] (φ : �
       apply Matrix.inv_eq_right_inv
       rw [Matrix.diagonal_mul_diagonal]
       ext i j; by_cases hij : i = j
-      · subst hij; simp [mul_inv_cancel₀ (hq_ne i)]
+      · subst hij; simp [mul_inv_cancel₀ (by simpa only [Complex.ofReal_pow] using hq_ne i)]
       · simp [hij]
     rw [hQinv, Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal, Complex.re_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     have hreal : (μ i : ℂ) * (1 + ((s ^ 2 : ℝ) : ℂ) * ((μ i : ℂ) * (μ i : ℂ)))⁻¹ =
         ((μ i / (1 + s ^ 2 * (μ i) ^ 2) : ℝ) : ℂ) := by
-      simp only [Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_one,
+      simp only [Complex.ofReal_div, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_one,
         Complex.ofReal_mul, Complex.ofReal_pow, div_eq_mul_inv, sq]
     rw [hreal, Complex.ofReal_re]
   simp_rw [htr]
