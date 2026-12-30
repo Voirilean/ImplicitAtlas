@@ -1,0 +1,62 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\title{EQ\_MF\_PL\_FLAG\_PARTITION: open flag simplices partition a sign-saturated set}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+Let $H$ be a finite set of affine functions on $\mathbb R^b$ and $\sigma(x)$ the
+set of weak signs $(h,\pm)$ satisfied by $x$. A \emph{flag} on a set $C$ is
+$p_0,\dots,p_n\in C$ with $\sigma(p_0)\subsetneq\dots\subsetneq\sigma(p_n)$.
+Let $P$ be compact and \emph{saturated} ($x\in P$ and $\sigma(x)\subseteq\sigma(y)$
+imply $y\in P$), and let $C\subseteq P$ be finite with, for every $x\in P$,
+exactly one $c\in C$ such that $\sigma(c)=\sigma(x)$. Then every $x\in P$ lies in
+the open simplex of exactly one flag: there is a unique flag $p$ admitting
+weights $v_i>0$, $\sum v_i=1$, with $x=\sum v_ip_i$.
+
+The card proves this \emph{as an implication} from two inputs, taken as explicit
+hypotheses and proved in other cards: \texttt{RayExit} (for $c,x\in P$ of the same
+type with $x\ne c$ there is exactly one $(t,y)$ with $t\in(0,1)$, $y\in P$,
+$\sigma(x)\subsetneq\sigma(y)$, $x=(1-t)c+ty$) and \texttt{FlagGeometry} (for a
+flag and barycentric weights, $\sigma(p_0)\subseteq\sigma(\sum v_ip_i)$, with
+equality if all $v_i>0$).
+
+Context: Pardon, arXiv:1309.2370v6, proof of Lemma 8.7.7, asks for compatible
+ordered triangulations constructed by induction. This statement is one step of a
+concrete construction for finite affine arrangements; it is not a statement made
+in the paper.
+
+\section*{Proof}
+Induction on $\sigma(x)$, from larger sets to smaller ones; this is well founded
+because $\sigma(x)$ is a subset of a finite set. Let $c\in C$ be the centre with
+$\sigma(c)=\sigma(x)$.
+
+\paragraph{First vertex.} If $p$ contains $x$ in its open simplex then
+$\sigma(x)=\sigma(p_0)$, so $p_0=c$.
+
+\paragraph{Removing the first vertex.} If moreover $n\ge1$, put
+$t=\sum_{j\ge1}v_j\in(0,1)$ and $y=\sum_{j\ge1}(v_j/t)p_j$. Then $y$ lies in the
+open simplex of the tail flag, $\sigma(y)=\sigma(p_1)\supsetneq\sigma(p_0)$,
+$y\in P$ by saturation, and $x=(1-t)p_0+ty$.
+
+\paragraph{Case $x=c$.} The one-vertex flag $(c)$ works. A longer flag would give
+$x=(1-t)x+ty$, hence $y=x$, contradicting $\sigma(y)\supsetneq\sigma(x)$.
+
+\paragraph{Case $x\ne c$.} \texttt{RayExit} gives $(t,y)$. By induction $y$ lies in
+the open simplex of a unique flag $q$, and
+$\sigma(q_0)=\sigma(y)\supsetneq\sigma(c)$, so $(c,q)$ is a flag. The weights
+$(1-t,\,tw)$, where $w$ are the weights of $y$, are positive, sum to $1$ and give
+$x$. Conversely, a flag $p$ containing $x$ has $p_0=c$ and is not the one-vertex
+flag, so removing the first vertex produces data satisfying the conditions of
+\texttt{RayExit}; hence they equal $(t,y)$, the tail of $p$ equals $q$, and
+$p=(c,q)$.
+
+\section*{Lean}
+\texttt{ImplicitAtlas.Full.EQ.MFPLFlagPartition.proved} in
+\texttt{Impl/Full/EQ/MFPLFlagPartition/Main.lean}. The two halves of the recursion
+are \texttt{inOpen\_cons} and \texttt{inOpen\_uncons}. Only uniqueness of the flag
+is claimed, not of the weights. Compactness is used only through
+\texttt{RayExit}.
+\end{document}
