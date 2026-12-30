@@ -35,6 +35,30 @@ section Assembly
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {X : Type} [TopologicalSpace X] [ChartedSpace E X]
 
+omit [FiniteDimensional ℝ E] in
+private theorem totalSpace_ext (M : GW.ClosedSymplectic E X) {x₁ x₂ : X} {v₁ v₂ : E}
+    (hx : x₁ = x₂) (hv : v₁ = v₂) :
+    letI := M.symp.manifold
+    (⟨x₁, v₁⟩ : TangentBundle 𝓘(ℝ, E) X) = ⟨x₂, v₂⟩ := by
+  cases hx; cases hv; rfl
+
+omit [FiniteDimensional ℝ E] in
+private theorem totalSpace_snd_eq (M : GW.ClosedSymplectic E X) {x₁ x₂ : X} {v₁ v₂ : E}
+    (h : letI := M.symp.manifold; (⟨x₁, v₁⟩ : TangentBundle 𝓘(ℝ, E) X) = ⟨x₂, v₂⟩) :
+    v₁ = v₂ := by
+  letI := M.symp.manifold
+  have hx : x₁ = x₂ := congrArg Bundle.TotalSpace.proj h
+  cases hx
+  cases h
+  rfl
+
+omit [FiniteDimensional ℝ E] in
+private theorem mfderiv_apply_eq (M : GW.ClosedSymplectic E X) {f : X → X}
+    {x₁ x₂ : X} (hx : x₁ = x₂) {v₁ v₂ : E} (hv : v₁ = v₂) :
+    letI := M.symp.manifold
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) f x₁ v₁ : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) f x₂ v₂ := by
+  cases hx; cases hv; rfl
+
 /-- Along a periodic orbit `l` of `H`, the boundary of any cap `u : Cap l.loop` follows the
 Hamiltonian evolution `F.evolution t` for all `t ∈ [0, 1]`, and the starting point is fixed by
 `timeOne F`. -/
@@ -71,8 +95,8 @@ private theorem cap_boundary_eq_evolution (hFlow : FlowAll) (M : GW.ClosedSymple
     rw [Homeomorph.symm_apply_apply]
     have hico : t ∈ Set.Ico (0 : ℝ) (0 + 1) := by simpa only [zero_add] using ⟨ht.1, hlt⟩
     have heq : (AddCircle.equivIco (1 : ℝ) 0 (t : AN.FloerTime)).val = t := by
-      have h := AddCircle.equivIco_coe_eq (p := (1 : ℝ)) (a := (0 : ℝ)) (x := t) hico
-      exact congrArg Subtype.val h
+      have hsym : (AddCircle.equivIco (1 : ℝ) 0).symm ⟨t, hico⟩ = (t : AN.FloerTime) := rfl
+      rw [← hsym, Equiv.apply_symm_apply]
     rw [heq]
 
 /-- Continuity of `frameInv J (W (g p)) (v p)` whenever `W` is a continuous `J`-frame and `v` is
@@ -80,23 +104,24 @@ a `VAt`-continuous vector field along `g`. -/
 private theorem continuousAt_frameInv_apply (M : GW.ClosedSymplectic E X) (J : GW.TameJ M)
     {P : Type} [TopologicalSpace P] {n : ℕ} {g : P → X}
     (W : ∀ p : P, J.Frame n (g p)) (v : P → E) (p₀ : P)
-    (hW : letI := M.symp.manifold; ∀ a, VAt g (fun p => J.frameEval (W p) a) p₀)
+    (hW : letI := M.symp.manifold; ∀ a, VAt g (fun p => fev J (W p) a) p₀)
     (hv : letI := M.symp.manifold; VAt g v p₀) :
     ContinuousAt (fun p => frameInv J (W p) (v p)) p₀ := by
   letI := M.symp.manifold
   set c := g p₀
   have hgc : ContinuousAt g p₀ := hv.continuousAt
   have hdom : ∀ᶠ p in 𝓝 p₀, g p ∈ Dom E c :=
-    hgc.eventually ((dom_open c).mem_nhds (mem_dom c))
+    hgc.eventually ((dom_open (E := E) c).mem_nhds (mem_dom (E := E) c))
   let B : E ≃ₗ[ℝ] (Fin n → ℂ) := (toReal J (W p₀)).symm
+  have hBc : Continuous B := linearMap_continuous B.toLinearMap
   let N : P → (Fin n → ℂ) →L[ℝ] (Fin n → ℂ) := fun p =>
-    { toFun := fun w => B (chartTo c (g p) (J.frameEval (W p) w))
-      map_add' := fun w₁ w₂ => by simp [frameEval_add, map_add]
-      map_smul' := fun r w => by simp [frameEval_smul, map_smul] }.toContinuousLinearMap
+    ({ toFun := fun w => B (chartTo c (g p) (fev J (W p) w))
+       map_add' := fun w₁ w₂ => by simp [fev, frameEval_add, map_add]
+       map_smul' := fun r w => by simp [fev, frameEval_smul, map_smul] } :
+      (Fin n → ℂ) →ₗ[ℝ] (Fin n → ℂ)).toContinuousLinearMap
   have hN_cont : ContinuousAt N p₀ := by
-    refine continuousAt_clm_apply.mpr fun w => ?_
-    exact B.toLinearMap.toContinuousLinearMap.continuous.continuousAt.comp
-      ((hW w).chart (mem_dom c))
+    refine clm_continuousAt fun w => ?_
+    exact hBc.continuousAt.comp ((hW w).chart (mem_dom (E := E) c))
   have hN_unit : ∀ᶠ p in 𝓝 p₀, IsUnit (N p) := by
     filter_upwards [hdom] with p hp
     refine ContinuousLinearMap.isUnit_iff_bijective.mpr ?_
@@ -105,17 +130,21 @@ private theorem continuousAt_frameInv_apply (M : GW.ClosedSymplectic E X) (J : G
       Function.bijective_iff_has_inverse.mpr
         ⟨chartFrom c (g p), chartFrom_chartTo hp, chartTo_chartFrom hp⟩
     exact B.bijective.comp (h2.comp h1)
-  have hinv_cont : ContinuousAt (fun p => Ring.inverse (N p)) p₀ :=
-    (NormedRing.continuousAt_ringInverse hN_unit.self_of_nhds).comp hN_cont
+  have hinv_cont : ContinuousAt (fun p => Ring.inverse (N p)) p₀ := by
+    obtain ⟨uN, huN⟩ := hN_unit.self_of_nhds
+    have h1 : ContinuousAt Ring.inverse (N p₀) := by
+      rw [← huN]
+      exact NormedRing.inverse_continuousAt uN
+    exact h1.comp hN_cont
   have hrhs_cont : ContinuousAt (fun p => B (chartTo c (g p) (v p))) p₀ :=
-    B.toLinearMap.toContinuousLinearMap.continuous.continuousAt.comp (hv.chart (mem_dom c))
+    hBc.continuousAt.comp (hv.chart (mem_dom (E := E) c))
   have hprod : ContinuousAt (fun p => Ring.inverse (N p) (B (chartTo c (g p) (v p)))) p₀ :=
-    hinv_cont.clm_apply hrhs_cont
+    isBoundedBilinearMap_apply.continuous.continuousAt.comp (hinv_cont.prod hrhs_cont)
   refine hprod.congr ?_
   filter_upwards [hN_unit] with p hpu
   have hNp : N p (frameInv J (W p) (v p)) = B (chartTo c (g p) (v p)) := by
-    change B (chartTo c (g p) (J.frameEval (W p) (frameInv J (W p) (v p)))) = _
-    rw [eval_frameInv]
+    change B (chartTo c (g p) (fev J (W p) (frameInv J (W p) (v p)))) = _
+    rw [fev, eval_frameInv]
   rw [← hNp]
   exact congrArg (fun T : (Fin n → ℂ) →L[ℝ] (Fin n → ℂ) => T (frameInv J (W p) (v p)))
     (Ring.inverse_mul_cancel (N p) hpu)
@@ -160,10 +189,7 @@ private theorem unitaryPath_spec (hFlow : FlowAll) (M : GW.ClosedSymplectic E X)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · -- `CZ.linearization F u A`
     refine ⟨fun z => toReal J (W z), hW_symp, hW_cont, fun t ht v => ?_⟩
-    have hpt : u.val (zpath t) = F.evolution t (u.val a) := hbd t ht
-    have hvec : J.frameEval (W (zpath t)) (A t v) =
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (F.evolution t) (u.val a) (J.frameEval (W a) v) := hA_eval t v
-    exact Sigma.ext hpt (by simp only [hvec, heq_eq_eq])
+    exact totalSpace_ext M (hbd t ht) (hA_eval t v)
   · -- `ContinuousOn (fun t => A t v) (Set.Icc 0 1)`
     intro v t₀ ht₀
     -- Restrict to subtype `Icc 0 1` to use `continuousAt_frameInv_apply`
@@ -171,7 +197,7 @@ private theorem unitaryPath_spec (hFlow : FlowAll) (M : GW.ClosedSymplectic E X)
     let WI : ∀ s : Set.Icc (0 : ℝ) 1, J.Frame n (gI s) := fun s => W (zpath s.val)
     let vI : Set.Icc (0 : ℝ) 1 → E := fun s =>
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (F.evolution s.val) (u.val a) (J.frameEval (W a) v)
-    have hWI : ∀ w, VAt gI (fun s => J.frameEval (WI s) w) ⟨t₀, ht₀⟩ := fun w =>
+    have hWI : ∀ w, VAt gI (fun s => fev J (WI s) w) ⟨t₀, ht₀⟩ := fun w =>
       ((hW_cont w).comp (hzpath_cont.comp continuous_subtype_val)).continuousAt
     have hvI : VAt gI vI ⟨t₀, ht₀⟩ := by
       have h1 := flow_mfderiv_continuousOn M F (u.val a) (J.frameEval (W a) v)
@@ -183,7 +209,7 @@ private theorem unitaryPath_spec (hFlow : FlowAll) (M : GW.ClosedSymplectic E X)
           fun s : Set.Icc (0 : ℝ) 1 =>
             (⟨F.evolution s.val (u.val a), vI s⟩ : TangentBundle 𝓘(ℝ, E) X) := by
         funext s
-        exact Sigma.ext (hbd s.val s.property) HEq.rfl
+        exact totalSpace_ext M (hbd s.val s.property) rfl
       unfold VAt
       rw [heq]
       exact h2.continuousAt
@@ -196,7 +222,7 @@ private theorem unitaryPath_spec (hFlow : FlowAll) (M : GW.ClosedSymplectic E X)
       flow_preserves_omega M F t ht (u.val a)]
     exact hW_symp a v w
   · -- `A 0 = LinearMap.id`
-    ext v
+    refine LinearMap.ext fun v => ?_
     have hfeq : F.evolution 0 = id := funext F.initial
     have hmf : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (F.evolution 0) (u.val a) (J.frameEval (W a) v) =
         J.frameEval (W a) v := by
@@ -208,7 +234,7 @@ private theorem unitaryPath_spec (hFlow : FlowAll) (M : GW.ClosedSymplectic E X)
   · -- `¬ CZ.crossing A 1`
     rintro ⟨v, hv, hfix⟩
     have h10 : ((1 : ℝ) : AN.FloerTime) = ((0 : ℝ) : AN.FloerTime) := by simp [AN.FloerTime]
-    have hz1 : zpath 1 = a := by simp only [zpath, a, h10]
+    have hz1 : zpath 1 = a := by simp only [zpath, a, h10, QuotientAddGroup.mk_zero]
     have hw_fix : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (timeOne F) (u.val a) (J.frameEval (W a) v) =
         J.frameEval (W a) v := by
       have h := hA_eval 1 v
@@ -240,8 +266,8 @@ private theorem index_eq_unitaryPath (hFlow : FlowAll) (hCZL : CZLinearAll)
     rw [Module.finrank_pi_fintype] at h1 h2
     simp only [Complex.finrank_real_complex, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       smul_eq_mul] at h1 h2
-    omega
-  subst hn_eq
+    exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 2) (h1.trans h2.symm)
+  rcases hn_eq.symm with rfl
   obtain ⟨_, hcont, hsymp, h0, hnd⟩ := unitaryPath_spec hFlow M F hreg hl u W hW_symp hW_cont
   obtain ⟨_, hbd⟩ := cap_boundary_eq_evolution hFlow M F l hl u
   let Mtr : CappingDisk → (CZ.V n ≃ₗ[ℝ] CZ.V n) := fun z =>
@@ -251,6 +277,7 @@ private theorem index_eq_unitaryPath (hFlow : FlowAll) (hCZL : CZLinearAll)
       continuousAt_frameInv_apply M J W (fun z => e z v) z₀
         (fun a => (hW_cont a).continuousAt) (he_cont v).continuousAt
   have hM_symp : ∀ z, CZ.symplectic (Mtr z).toLinearMap := fun z v w => by
+    change CZ.std (Mtr z v) (Mtr z w) = CZ.std v w
     rw [← hW_symp z (Mtr z v) (Mtr z w)]
     have hev : ∀ a, J.frameEval (W z) (Mtr z a) = e z a := fun a => eval_frameInv J (W z) (e z a)
     rw [hev v, hev w]
@@ -259,16 +286,13 @@ private theorem index_eq_unitaryPath (hFlow : FlowAll) (hCZL : CZLinearAll)
       A' t = ((Mtr (boundaryPoint (turn (t : AN.FloerTime)))).symm.toLinearMap.comp
         (unitaryPath M J F u W t)).comp (Mtr (boundaryPoint (turn 0))).toLinearMap := by
     intro t ht
-    ext v
+    refine LinearMap.ext fun v => ?_
     apply (e (boundaryPoint (turn (t : AN.FloerTime)))).injective
     have h1 := he_lin t ht v
-    have hvec : e (boundaryPoint (turn (t : AN.FloerTime))) (A' t v) =
+    have hvec : (e (boundaryPoint (turn (t : AN.FloerTime))) (A' t v) : E) =
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (F.evolution t) (u.val (boundaryPoint (turn 0)))
-          (e (boundaryPoint (turn 0)) v) := by
-      have h2 := congrArg Sigma.snd h1
-      have hpt : u.val (boundaryPoint (turn (t : AN.FloerTime))) =
-          F.evolution t (u.val (boundaryPoint (turn 0))) := hbd t ht
-      exact eq_of_heq (by simpa only [hpt] using h2)
+          (e (boundaryPoint (turn 0)) v) :=
+      totalSpace_snd_eq M h1
     rw [hvec]
     change _ = e (boundaryPoint (turn (t : AN.FloerTime)))
       ((e (boundaryPoint (turn (t : AN.FloerTime)))).symm
@@ -317,30 +341,20 @@ private theorem conleyZehnder_cap_shift (hFlow : FlowAll) (hCZL : CZLinearAll)
     rw [Module.finrank_pi_fintype] at h
     simp only [Complex.finrank_real_complex, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       smul_eq_mul] at h
-    omega
+    exact h.symm.trans (mul_comm n 2)
   obtain ⟨θ, hU_cont, hU_symp, hU_10, hθ_cont, hθ_exp, hθ_wind⟩ :=
     exists_unitary_transition_phase M φ hφ D u v hn_rank W_u W_v hWu_symp hWv_symp hWu_cont hWv_cont
   let zpath : ℝ → CappingDisk := fun t => boundaryPoint (turn (t : AN.FloerTime))
   have hbd : ∀ t : ℝ, u.val (zpath t) = v.val (zpath t) := fun t =>
     (u.property _).trans (v.property _).symm
   let U : ℝ → (CZ.V n ≃ₗ[ℂ] CZ.V n) := fun t =>
-    letI := J.fiberModule (v.val (zpath t))
-    let Fu : (Fin n → ℂ) ≃ₗ[ℂ] TangentSpace 𝓘(ℝ, E) (v.val (zpath t)) := hbd t ▸ W_u (zpath t)
-    let Fv : (Fin n → ℂ) ≃ₗ[ℂ] TangentSpace 𝓘(ℝ, E) (v.val (zpath t)) := W_v (zpath t)
-    Fu.trans Fv.symm
+    frameTrans J (frameCast J (hbd t) (W_u (zpath t))) (W_v (zpath t))
   have hU_apply : ∀ (t : ℝ) (a : CZ.V n),
-      J.frameEval (W_v (zpath t)) (U t a) = J.frameEval (W_u (zpath t)) a := by
-    intro t a
-    have hb := hbd t
-    letI := J.fiberModule (v.val (zpath t))
-    change (show (Fin n → ℂ) ≃ₗ[ℂ] TangentSpace 𝓘(ℝ, E) (v.val (zpath t)) from W_v (zpath t))
-      ((W_v (zpath t)).symm ((hb ▸ W_u (zpath t)) a)) = _
-    rw [(show (Fin n → ℂ) ≃ₗ[ℂ] TangentSpace 𝓘(ℝ, E) (v.val (zpath t)) from W_v (zpath t)).apply_symm_apply]
-    cases hb
-    rfl
+      fev J (W_v (zpath t)) (U t a) = fev J (W_u (zpath t)) a := fun t a =>
+    (fev_frameTrans J (frameCast J (hbd t) (W_u (zpath t))) (W_v (zpath t)) a).trans
+      (fev_frameCast J (hbd t) (W_u (zpath t)) a)
   have hU_symm_apply : ∀ (t : ℝ) (a : CZ.V n),
-      J.frameEval (W_u (zpath t)) ((U t).symm a) = J.frameEval (W_v (zpath t)) a := by
-    intro t a
+      fev J (W_u (zpath t)) ((U t).symm a) = fev J (W_v (zpath t)) a := fun t a => by
     have h := hU_apply t ((U t).symm a)
     rw [(U t).apply_symm_apply] at h
     exact h.symm
@@ -349,20 +363,15 @@ private theorem conleyZehnder_cap_shift (hFlow : FlowAll) (hCZL : CZLinearAll)
       (((U t).toLinearMap.restrictScalars ℝ).comp (unitaryPath M J F u W_u t)).comp
         ((U 0).symm.toLinearMap.restrictScalars ℝ) := by
     funext t
-    ext a
+    refine LinearMap.ext fun a => ?_
     apply (toReal J (W_v (zpath t))).injective
-    change J.frameEval (W_v (zpath t)) (unitaryPath M J F v W_v t a) =
-      J.frameEval (W_v (zpath t)) (U t (unitaryPath M J F u W_u t ((U 0).symm a)))
+    change fev J (W_v (zpath t)) (unitaryPath M J F v W_v t a) =
+      fev J (W_v (zpath t)) (U t (unitaryPath M J F u W_u t ((U 0).symm a)))
     rw [hU_apply t]
-    change J.frameEval (W_v (zpath t))
-        (frameInv J (W_v (zpath t))
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (F.evolution t) (v.val (zpath 0))
-            (J.frameEval (W_v (zpath 0)) a))) =
-      J.frameEval (W_u (zpath t))
-        (frameInv J (W_u (zpath t))
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (F.evolution t) (u.val (zpath 0))
-            (J.frameEval (W_u (zpath 0)) ((U 0).symm a))))
-    rw [eval_frameInv, eval_frameInv, hU_symm_apply 0 a, hbd 0]
+    change fev J (W_v (zpath t)) (frameInv J (W_v (zpath t)) _) =
+      fev J (W_u (zpath t)) (frameInv J (W_u (zpath t)) _)
+    rw [fev, fev, eval_frameInv, eval_frameInv]
+    exact mfderiv_apply_eq M (hbd 0).symm (hU_symm_apply 0 a).symm
   rw [hpath_eq] at hj'
   exact (hCZL n).2.2 (unitaryPath M J F u W_u) U θ (φ (gluedClass D v u))
     hAu_cont hAu_symp hAu_0 hAu_nd hU_cont hU_symp hU_10 hθ_cont hθ_exp hθ_wind i' j' hi' hj'
@@ -417,7 +426,7 @@ theorem proved : CZGeomStep := by
       have hadd : gluedClass D v u =
           gluedClass D v v₀ + gluedClass D v₀ u₀ - gluedClass D u u₀ := by
         unfold gluedClass AN.SingHom.relClass
-        rw [← map_add, ← map_sub]
+        rw [← Submodule.Quotient.mk_add, ← Submodule.Quotient.mk_sub]
         congr 1
         exact Subtype.ext hchain
       rw [hadd, hgv, hgu, zero_add, sub_zero, hglued]
