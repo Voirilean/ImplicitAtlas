@@ -283,6 +283,8 @@ import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Main
 import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Neighbourhood
 import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Radial
 import ImplicitAtlas.Impl.Full.EQ.MFOpposite.Side
+import ImplicitAtlas.Impl.Full.EQ.MFOtherFacet.Basic
+import ImplicitAtlas.Impl.Full.EQ.MFOtherFacet.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPairModel.Main
 import ImplicitAtlas.Impl.Full.EQ.MFPinning.Regression
 import ImplicitAtlas.Impl.Full.EQ.MFProductOrient.Core

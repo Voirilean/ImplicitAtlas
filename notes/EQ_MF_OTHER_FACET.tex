@@ -1,0 +1,47 @@
+\section{余维二面上的另一个中间面}
+\label{sec:eq-mf-other-facet}
+
+对应声明为 \texttt{ImplicitAtlas.Full.EQ.MFSquare.otherFacet}，
+其类型为 \texttt{MFSquare.OtherFacet}。
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+\S 8.7.1，定义 8.7.2、8.7.3 及脚注 27，以及 \S 8.7.3 的式 (8.7.24)
+中的微分用到了下述事实；论文在这一步没有给出证明，也未找到直接文献出处，
+采用自研路线。证明是纯拓扑的：只用区域不变性，不用 PL 沾合，
+不假设饱和性、可微性、单纯形剖分或面的闭包公理。
+
+设 $d=\dim u$，顶维为 $d+2$，$\dim s=d+1$，$u\le s$。
+记 $x$ 为层 $u$ 的一点。
+
+\paragraph{层与图。}
+\texttt{openCube\_iff}：对闭面 $\overline t$ 在 $y$ 附近的任意球图，
+$y$ 落在开立方体内当且仅当 $\mathrm{strat}\,y=t$。
+一个方向是定义中的内点刻画；另一个方向
+（\texttt{chart\_open\_of\_interior}）由区域不变性得到内点与图的选取无关。
+\texttt{face\_domain}：若 $\mathbb R^m$ 的开集连续单射进入闭面
+$\overline t$ 且 $\dim t\le m$，则 $\dim t=m$ 且像点落在层 $t$。
+由此得到层维数严格单调（\texttt{dim\_lt}），
+故 $\ge u$ 的层只有 $u$、余维一面和顶层（\texttt{strat\_cases}）。
+
+\paragraph{存在性。}
+取顶胞腔在 $x$ 处的图 $c$。$x$ 不在顶层，故 $c(x)$ 在立方体边界上；
+选一个坐标 $j$ 使 $c(x)_j\in\{0,1\}$，令 $\sigma=c(x)_j-\tfrac12$。
+径向坐标 $G(w)=m+\tfrac{(\sigma,w)}{2\|(\sigma,w)\|}$
+（$\sigma$ 放在第 $j$ 位，$m$ 为中心）
+把 $\mathbb R^{d+1}$ 连续单射进立方体边界，
+其逆为 $H(v)=\tfrac{\sigma}{v_j-1/2}\,(v-m)_{\hat j}$。
+故 $\beta=c^{-1}\circ G$ 是边界在 $x$ 附近的参数化。
+若 $s$ 是含 $u$ 的唯一余维一面，则 $\beta$ 把一个邻域映入 $\overline s$，
+由 \texttt{face\_domain}，$x$ 落在层 $s$，矛盾。
+
+\paragraph{唯一性。}
+设 $r\ne r'$ 都不同于 $s$。取 $\overline u$ 在 $x$ 处的图得到参数化
+$z:\mathbb R^d\supset W_a\to$ 层 $u$。
+对 $t\in\{r,s\}$，在 $\overline t$ 的图中把 $z(w)$ 沿径向向中心推进
+$\tau\in[0,1)$，得到项圈 $E_t(\tau,w)$（\texttt{exists\_collar}）：
+连续，决定 $(\tau,w)$，且 $\tau>0$ 时落在层 $t$。
+令 $F(\tau,w)=E_r(\tau,w)$（$\tau\ge0$），$E_s(-\tau,w)$（$\tau<0$）。
+则 $F$ 在 $\mathbb R^{d+1}$ 的一个开集上连续单射，像在边界内，
+故 $H\circ c\circ F$ 的像是开集（区域不变性）。
+层 $r'$ 的点可任意靠近 $x$，其中足够近者 $y$ 满足
+$H(c(y))$ 落在该像内，于是 $y=F(v)$，层只能是 $u,r,s$ 之一，矛盾。
