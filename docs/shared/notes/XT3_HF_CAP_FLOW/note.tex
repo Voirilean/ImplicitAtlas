@@ -1,0 +1,93 @@
+\section{Time-Dependent Hamiltonian Flows and Periodic Orbits (\texttt{XT3\_HF\_CAP\_FLOW})}
+
+\subsection{Target Statement and Literature Alignment}
+This module proves \texttt{ImplicitAtlas.Full.HF.CappedGeometrySplit.FlowStep} via
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.Flow.Basic.proved},
+aligned with John Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~10.1.2 (p.~101).
+
+For every closed symplectic manifold $(X, \omega)$ modeled on a finite-dimensional real normed space
+$E$ (\texttt{GW.ClosedSymplectic E X}) and every smooth $1$-periodic time-dependent Hamiltonian
+$H : X \times (\mathbb{R}/\mathbb{Z}) \to \mathbb{R}$ (\texttt{HF.Hamiltonian M}), we establish:
+\begin{enumerate}
+  \item \textbf{Existence:} $\mathrm{Nonempty}\,(\texttt{Flow H})$, i.e.\ there exists a smooth flow
+        $F$ on $[0, 1] \times X$ with $F(0, x) = x$, smooth time slices, and solving
+        $\dot{\gamma}(t) = X_{H_t}(\gamma(t))$ (\texttt{AN.IsFloerSolutionAt}) for all $t \in [0, 1]$.
+  \item \textbf{Uniqueness:} any two $F, G : \texttt{Flow H}$ satisfy $F.\texttt{evolution}\ t =
+        G.\texttt{evolution}\ t$ for every $t \in [0, 1]$.
+  \item \textbf{Periodic orbit correspondence:} for every $F : \texttt{Flow H}$ and $x \in X$,
+        every $p : \texttt{Periodic H x}$ satisfies $p.\texttt{val.loop} = \texttt{flowLoop}\ F\
+        (p.\texttt{val.loop}\ (\texttt{turn}\ 0))$, and for every $y \in X$,
+        \[
+          y \in \texttt{fixedSet}\ F \wedge \texttt{Joined}\ x\ y
+          \;\Longleftrightarrow\;
+          \exists!\, p : \texttt{Periodic H x},\; p.\texttt{val.loop}\ (\texttt{turn}\ 0) = y.
+        \]
+\end{enumerate}
+
+\subsection{Module Architecture and Proof Outline}
+All Lean modules reside in
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/CappedGeometry/Flow/}:
+
+\begin{enumerate}
+  \item \texttt{TimeCircle.lean}:
+    Constructs a clean wrapper \texttt{TimeCircle} around $\texttt{AN.FloerTime} = \mathbb{R}/\mathbb{Z}$
+    with its induced compact Hausdorff topology and a smooth $1$-manifold structure
+    (\texttt{IsManifold $\mathcal{I}(\mathbb{R}, \mathbb{R})$ $\infty$ TimeCircle}) given by the two
+    open interval charts \texttt{chartIoo (-1/2)} and \texttt{chartIoo 0}.
+    Every transition map is locally a constant translation $t \mapsto t + k$
+    (\texttt{chartIoo\_transition\_eventuallyEq}), so \texttt{tangentCoordChange\_eq\_id} holds
+    identically and \texttt{curve\_eq\_add\_of\_deriv\_one} shows that any curve
+    $\alpha : \mathbb{R} \to \texttt{TimeCircle}$ with $\mathrm{d}\alpha_t = \mathrm{id}$ satisfies
+    $\alpha(t) = \alpha(0) + (t \bmod 1)$.
+
+  \item \texttt{HamiltonianChart.lean}:
+    In each extended chart $c = \texttt{extChartAt}\ \mathcal{I}(\mathbb{R}, E)\ p_0$, expresses the
+    pullback symplectic form as a smooth invertible family of operators
+    \texttt{chartSympForm M p0 : E $\to$ E $\to_L[\mathbb{R}]$ (E $\to_L[\mathbb{R}]$ $\mathbb{R}$)}
+    (\texttt{contDiffOn\_chartSympForm}, \texttt{chartSympForm\_invertible}), and defines the
+    pushed-forward time-dependent Hamiltonian vector field \texttt{chartHamField M H p0 : $\mathbb{R} \times E \to E$}.
+    We prove smoothness (\texttt{contDiffOn\_chartHamField}), agreement with
+    \texttt{tangentCoordChange} (\texttt{chartHamField\_eq\_tangentCoordChange}), and the ODE pushforward
+    property for any \texttt{IsFloerSolutionAt} curve (\texttt{hasDerivAt\_chart\_floerSolution}).
+
+  \item \texttt{Suspension.lean}:
+    Equips the compact Hausdorff product manifold $\texttt{TimeCircle} \times X$ with the smooth
+    structure modeled on $\mathcal{I}(\mathbb{R}, \mathbb{R} \times E)$ (using
+    \texttt{modelWithCornersSelf\_prod\_eq}) and defines the autonomous suspension vector field
+    $\texttt{suspField M H}(\theta, x) = (1, X_{H_\theta}(x))$.
+    Smoothness (\texttt{contMDiff\_suspField}) follows directly from \texttt{contDiffOn\_chartHamField}
+    and \texttt{tangentCoordChange\_prod\_apply}.
+    Applying the compact-manifold autonomous flow theorem
+    \texttt{GradientFlowExistence.exists\_flow} produces a global smooth flow $\Psi$ on
+    $\mathbb{R} \times (\texttt{TimeCircle} \times X)$.
+    Projecting onto the first factor via \texttt{curve\_eq\_add\_of\_deriv\_one} yields
+    $\Psi_t(\theta, x)_1 = \theta + (t \bmod 1)$, so $\Phi_t(x) := \Psi_t(0, x)_2$ is a global
+    two-sided smooth Hamiltonian flow on $\mathbb{R} \times X$ (\texttt{exists\_global\_hamiltonian\_flow}),
+    giving \texttt{canonicalFlow M H : Flow H}.
+    Moreover, whenever $\Phi_1(y) = y$, we have $\Psi_1(0, y) = (0, y)$, so the flow group law
+    immediately yields $1$-periodicity $\Phi_{s+1}(y) = \Phi_s(y)$ for all $s \in \mathbb{R}$.
+
+  \item \texttt{Uniqueness.lean}:
+    Establishes local spatial Lipschitz bounds for \texttt{chartHamField} on compact boxes
+    $[t_0, t_0 + 1] \times \overline{B}(y_0, r)$ (\texttt{chartHamField\_lipschitz}), proves local
+    right-hand uniqueness via Gr\"onwall's inequality
+    (\texttt{norm\_le\_gronwallBound\_of\_norm\_deriv\_right\_le}, \texttt{floerSolution\_eq\_local}),
+    and extends to global interval uniqueness on $[a, b]$ via a supremum-connectivity argument using
+    \texttt{T2Space X} (\texttt{floerSolution\_eq\_on\_Icc}).
+    This immediately yields \texttt{flow\_unique}.
+
+  \item \texttt{Periodic.lean} and \texttt{Basic.lean}:
+    Uses \texttt{floerSolution\_eq\_on\_Icc} on $[0, 1]$ to show that every $p : \texttt{Periodic H x}$
+    agrees with \texttt{flowLoop F (p.val.loop (turn 0))} (\texttt{periodic\_eq\_flowLoop}) and has
+    $p(0) \in \texttt{fixedSet}\ F$.
+    Conversely, for $y \in \texttt{fixedSet}\ F$ with $\texttt{Joined}\ x\ y$, uniqueness on $[0, 1]$
+    identifies $F.\texttt{evolution}\ t\ y$ with the global flow $\Phi_t(y)$, so $\Phi_1(y) = y$
+    implies $\Phi_{s+n}(y) = \Phi_s(y)$ for all $n \in \mathbb{Z}$ (\texttt{periodic\_add\_int\_of\_step}),
+    hence $s \mapsto \texttt{flowLoop}\ F\ y\ (\texttt{turn}\ s)$ coincides identically on $\mathbb{R}$
+    with the globally smooth ODE solution $s \mapsto \Phi_s(y)$, producing the unique
+    $p : \texttt{Periodic H x}$ with $p(\texttt{turn}\ 0) = y$
+    (\texttt{fixedSet\_joined\_iff\_existsUnique\_periodic}).
+    All arguments hold uniformly including the edge cases $X = \emptyset$ and $\dim E = 0$.
+    \texttt{Basic.lean} assembles the pieces into \texttt{Basic.proved : FlowStep}.
+\end{enumerate}
