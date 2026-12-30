@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+
+\title{Geometric Conley--Zehnder Grading and Chern Recapping Formula (\texttt{XT3\_HF\_CAP\_CZ\_GEOM})}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement and Literature Alignment}
+
+This note documents the formal proof of
+\texttt{ImplicitAtlas.Full.HF.CappedGeometrySplit.CZGeomStep}
+(target \texttt{verify\_XT3\_HF\_CAP\_CZ\_GEOM}, implemented by
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.CZGeom.Basic.proved}).
+
+\medskip\noindent
+\textbf{Reference.} J.\ Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~10.2.3(ii) (p.~103)
+and \S10.5 (p.~106); first Chern pairing as in (9.2.4).
+
+\medskip\noindent
+Given \texttt{ContinuationAll}, \texttt{SphereTriangleAll}, \texttt{FlowAll}, and
+\texttt{CZLinearAll}, for every closed symplectic manifold $(X,\omega)$ (\texttt{GW.ClosedSymplectic}),
+relative fundamental disk chain $D$ (\texttt{DiskChain}), basepoint $x \in X$, regular Hamiltonian
+flow $(H,F)$, and capped periodic orbit $p \in P_H(D,H,x)$:
+\begin{enumerate}
+  \item There exists a unique integer $k \in \mathbb{Z}$ such that
+        \texttt{conleyZehnder D F p k}.
+  \item For every first Chern period homomorphism $c : \texttt{sphereGroup D x} \to^+ \mathbb{Z}$
+        satisfying \texttt{ChernPeriod D M c}, every recapping class $a$, and capped periodic orbits
+        $p,q$ with \texttt{Recaps D a p.val q.val} (meaning $a = [v] - [u]$ where $p=[u], q=[v]$),
+        if \texttt{conleyZehnder D F p i} and \texttt{conleyZehnder D F q j}, then
+        \[
+          j - i = 2\, c(a).
+        \]
+\end{enumerate}
+
+\section{Modular Architecture and Proof Outline}
+
+The proof is organized into five modules under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/CappedGeometry/CZGeom/}:
+
+\subsection{1. \texttt{Symplectomorphism.lean}}
+Proves \texttt{flow\_preserves\_omega}: for every $t \in [0,1]$, the Hamiltonian evolution
+$\varphi_t = F.\mathrm{evolution}\ t$ satisfies $\varphi_t^*\omega = \omega$.
+For fixed $x_0 \in X$ and $v_0,w_0 \in T_{x_0}X$, let $\phi(t) = \omega_{\varphi_t(x_0)}(d\varphi_t(v_0), d\varphi_t(w_0))$.
+In local extended charts around $x_0$ and $\varphi_{t_0}(x_0)$:
+\begin{itemize}
+  \item Joint smoothness of $F$ on $[0,1]\times X$ implies $\phi$ is continuous on $[0,1]$
+        (\texttt{continuousOn\_pullback\_omega}) and gives continuity of the chart derivative
+        (\texttt{continuousWithinAt\_flow\_chartDeriv}).
+  \item At every interior time $t_0 \in (0,1)$, differentiating $\phi(t)$ via Schwarz symmetry of
+        mixed second derivatives for both the coordinate flow $\Phi(t,y)$ and the local Hamiltonian
+        $h_0(z) = H(\psi(z), t_0)$, together with $\iota_{X_H}\omega = dH$ and closedness
+        $d\omega = 0$ (\texttt{M.symp.closed}), yields $\phi'(t_0) = 0$
+        (\texttt{hasDerivAt\_pullback\_omega\_zero}).
+  \item The mean value theorem (\texttt{exists\_hasDerivAt\_eq\_slope}) concludes $\phi(t) = \phi(0) = \omega_{x_0}(v_0, w_0)$.
+\end{itemize}
+
+\subsection{2. \texttt{UnitaryFrame.lean}}
+\begin{itemize}
+  \item \texttt{exists\_compatible\_tameJ}: extracts a smooth $\omega$-compatible almost complex
+        structure $J \in \texttt{GW.TameJ M}$ from the contractible Kan complex of $J$-families in
+        \texttt{ContinuationAll}.
+  \item \texttt{hermForm}: defines the continuous $J$-Hermitian inner product
+        $H_x(u,v) = \omega_x(u, Jv) + i\,\omega_x(u,v)$.
+  \item \texttt{exists\_complex\_frame\_disk} \& \texttt{exists\_unitary\_frame\_disk}: constructs a
+        continuous $J$-complex frame over \texttt{CappingDisk} by radial fiber transport
+        (reusing \texttt{GW.FirstChernPairing.Basic}), then applies complex Gram--Schmidt
+        orthonormalization to obtain a continuous $J$-unitary frame $W_u$, which is both
+        $J$-complex linear and symplectic ($\omega(W_u(v), W_u(w)) = \texttt{CZ.std}\ v\ w$).
+  \item \texttt{flow\_mfderiv\_continuousOn}: proves continuity of the tangent-bundle path
+        $t \mapsto (F.\mathrm{evolution}\ t\ x_0, d(F.\mathrm{evolution}\ t)_{x_0} v_0)$ on $[0,1]$.
+\end{itemize}
+
+\subsection{3. \texttt{SymplecticDeform.lean}}
+\begin{itemize}
+  \item \texttt{norm\_det\_unitary}: proves $\|\det_{\mathbb{C}} U\| = 1$ for any $\mathbb{C}$-linear
+        symplectic automorphism $U$ of $\mathbb{C}^n$.
+  \item \texttt{exists\_symplectic\_path\_to\_unitary}: for any $M_0 \in \mathrm{Sp}(2n,\mathbb{R})$,
+        identifies $\mathbb{C}^n \cong \mathbb{R}^{2n}$ and diagonalizes the symmetric positive
+        definite symplectic operator $S = L^\top L$ via \texttt{LinearMap.IsSymmetric.eigenvectorBasis}.
+        Since $S J_0 S = J_0$, any pair of eigenvectors $(b_i, b_j)$ with $\langle J_0 b_i, b_j\rangle \neq 0$
+        satisfies $\lambda_i \lambda_j = 1$; hence $Q_s = S^{-s/2}$ is symplectic for all $s \in \mathbb{R}$,
+        and $P_s = M_0 Q_s$ gives a continuous symplectic path from $M_0$ to a unitary $U_0 \in \mathrm{U}(n)$.
+  \item \texttt{cz\_index\_conj\_symplectic} \& \texttt{cz\_index\_frame\_independent}: using radial
+        contraction on \texttt{CappingDisk}, polar deformation $P_s$, and \texttt{CZLinearAll}
+        (homotopy invariance and the zero-winding constant unitary shift), proves that any continuous
+        symplectic frame over the same cap yields the same Conley--Zehnder index.
+\end{itemize}
+
+\subsection{4. \texttt{ChernWinding.lean}}
+\begin{itemize}
+  \item \texttt{total\_diskChain\_eq}: using \texttt{GW.FirstChernPairing.Basic.obstruction\_eq}
+        and $D.\mathrm{oriented} : \partial D.\mathrm{chain} = [\mathrm{rim}]$, evaluates the Chern
+        obstruction cochain on \texttt{diskChain D u} directly as the boundary argument change
+        $(\mathrm{Im}\,\mathrm{wd}\, L_u)/(2\pi)$ along $\mathrm{rim}$.
+  \item \texttt{exists\_unitary\_transition\_phase}: for two caps $u,v \in \texttt{Cap}\ \gamma$
+        with continuous $J$-unitary frames $W_u, W_v$, sets
+        $U(t) = W_v(\gamma(t))^{-1} \circ W_u(\gamma(t)) \in \mathrm{U}(n)$.
+        Subtracting the two disk evaluations cancels the shared edge frame on $u\circ\mathrm{rim} = v\circ\mathrm{rim}$
+        and yields a continuous phase $\theta : [0,1] \to \mathbb{R}$ with
+        $e^{i\theta(t)} = \det_{\mathbb{C}} U(t)$ and
+        $\theta(1) - \theta(0) = 2\pi\,\varphi(\texttt{gluedClass D v u})$.
+\end{itemize}
+
+\subsection{5. \texttt{Basic.lean}}
+Assembles the full proof of \texttt{CZGeomStep}:
+\begin{itemize}
+  \item \texttt{cap\_boundary\_eq\_evolution}: uses \texttt{FlowAll} to identify the cap boundary
+        $u(\partial_t)$ with $F.\mathrm{evolution}\ t\ (u(1))$ for all $t \in [0,1]$, including
+        $F.\mathrm{evolution}\ 1\ (u(1)) = u(1)$.
+  \item \texttt{unitaryPath\_spec} \& \texttt{index\_eq\_unitaryPath}: constructs the canonical
+        symplectic path $A_u(t) = W_u(\partial_t)^{-1} \circ d(F.\mathrm{evolution}\ t) \circ W_u(1)$,
+        verifies continuity, symplecticity, $A_u(0)=\mathrm{id}$, and nondegeneracy
+        $\neg\texttt{CZ.crossing}\ A_u\ 1$ from \texttt{Regular F}, and reduces any symplectic
+        linearization on $u$ to $A_u$.
+  \item \texttt{conleyZehnder\_cap\_shift}: relates $A_v(t) = U(t) \circ A_u(t) \circ U(0)^{-1}$
+        and applies the unitary loop shift in \texttt{CZLinearAll} with $w = \varphi(\texttt{gluedClass D v u})$
+        to obtain $j - i = 2\,\varphi(\texttt{gluedClass D v u})$.
+  \item \texttt{proved}: combines existence/uniqueness (specializing to $\texttt{gluedClass D v u} = 0$)
+        with the recapping formula $j - i = 2\,c(a)$ (using independence of \texttt{IsFirstChernPairing}
+        from \texttt{GW.FirstChernPairing.Basic.proved}).
+\end{itemize}
+
+\end{document}
