@@ -61,10 +61,10 @@ structure GluedSplitData
     (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
     (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
     (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
       (fun τ => (G.hV_iso _ (hUq_def τ)).choose)) : Type 1 where
   splitW : qf.F₀.d₁.glued.W →L[ℝ] m₁.W × m₂.W
@@ -77,11 +77,11 @@ structure GluedSplitData
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
     let T₁ (y : PlaneCoord) (v : T.E) : T.E :=
       if |y 1| < 3 / 2 then
@@ -100,11 +100,11 @@ structure GluedSplitData
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
     let T₁t (y : PlaneCoord) (L₀ : PlaneCoord →L[ℝ] T.E) : PlaneCoord →L[ℝ] T.E :=
       if |y 1| < 3 / 2 then
@@ -125,11 +125,11 @@ structure GluedSplitData
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
     qf.F₀.d₁.glued.src.rel (glueW (u₁, u₂)) (fun y =>
       (if |y 1| < 3 / 2 then
@@ -147,11 +147,11 @@ structure GluedSplitData
     let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
     let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
       (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t1).choose⟩
     let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
       (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-        (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+        (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
       (G.hV_iso _ hUq_t2).choose⟩
     qf.F₀.d₁.glued.tgt.rel (glueY (u₁, u₂)) (fun y =>
       (if |y 1| < 3 / 2 then
@@ -235,7 +235,7 @@ private theorem restrictW_half1_exists
   let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
   let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
     (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t1).choose⟩
   have hsw1 := (DW.splitW_rep w.val ξ hξ).1
   obtain ⟨mul98_1, hmul98_1_n, hmul98_1_rep⟩ := exists_axis_mul_src m₁.src hMcut_pos.le
@@ -304,8 +304,8 @@ private theorem restrictW_half1_exists
     ((mul98_1.le_opNorm (DW.splitW w.val).1).trans (mul_le_mul_of_nonneg_right hmul98_1_n (norm_nonneg _))).trans
       (mul_le_mul_of_nonneg_left (le_max_left _ _) (axisMultConst_nonneg k hMcut_pos.le))
   have hCiso_nn : 0 ≤ G.C_iso := G.hC_iso_pos.le
-  have hCeq_nn : 0 ≤ G.C_eq := by linarith [G.hC_eq_pos]
-  have hCa0_nn : 0 ≤ G.C_a₀ := by linarith [G.hC_a₀_pos]
+  have hCeq_nn : 0 ≤ G.C_eq := by linarith only [G.hC_eq_pos]
+  have hCa0_nn : 0 ≤ G.C_a₀ := by linarith only [G.hC_a₀_pos]
   refine ⟨v₁, hv1_rep, ?_⟩
   have h1 : ‖v₁‖ ≤ G.C_iso * (G.C_eq * (axisMultConst k M_cut * ‖w‖)) :=
     hv1_le.trans (mul_le_mul_of_nonneg_left (htr1_le.trans (mul_le_mul_of_nonneg_left hu1_le hCeq_nn)) hCiso_nn)
@@ -342,7 +342,7 @@ private theorem restrictW_half2_exists
   let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
   let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
     (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t2).choose⟩
   have hsw2 := (DW.splitW_rep w.val ξ hξ).2
   obtain ⟨mul98_2, hmul98_2_n, hmul98_2_rep⟩ := exists_axis_mul_src m₂.src hMcut_pos.le
@@ -410,8 +410,8 @@ private theorem restrictW_half2_exists
     ((mul98_2.le_opNorm (DW.splitW w.val).2).trans (mul_le_mul_of_nonneg_right hmul98_2_n (norm_nonneg _))).trans
       (mul_le_mul_of_nonneg_left (le_max_right _ _) (axisMultConst_nonneg k hMcut_pos.le))
   have hCiso_nn : 0 ≤ G.C_iso := G.hC_iso_pos.le
-  have hCeq_nn : 0 ≤ G.C_eq := by linarith [G.hC_eq_pos]
-  have hCa0_nn : 0 ≤ G.C_a₀ := by linarith [G.hC_a₀_pos]
+  have hCeq_nn : 0 ≤ G.C_eq := by linarith only [G.hC_eq_pos]
+  have hCa0_nn : 0 ≤ G.C_a₀ := by linarith only [G.hC_a₀_pos]
   refine ⟨v₂, hv2_rep, ?_⟩
   have h1 : ‖v₂‖ ≤ G.C_iso * (G.C_eq * (axisMultConst k M_cut * ‖w‖)) :=
     hv2_le.trans (mul_le_mul_of_nonneg_left (htr2_le.trans (mul_le_mul_of_nonneg_left hu2_le hCeq_nn)) hCiso_nn)
@@ -496,11 +496,11 @@ private theorem embedY_le_of_splitY
   let xq0 : S_q.Uq := ⟨(neckDeformStage P L hL_nd 0).includeData, (G.hV_iso _ (hUq_def 0)).choose⟩
   let xt1 : S_q.Uq := ⟨(tail1Stage Q₁ (L / 2 - 4)
     (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t1).choose⟩
   let xt2 : S_q.Uq := ⟨(tail2Stage m₁ Q₂ (L / 2 - 4)
     (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-      (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
+      (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)]))).includeData,
     (G.hV_iso _ hUq_t2).choose⟩
   obtain ⟨η, hη⟩ := S_q.g.toTrivialization.tgtRef.isRealization.exists_rep z
   let y₀ : d₁.glued.Y := qf.F₀.transport.exit.symm (qf.embedY z)
@@ -639,9 +639,9 @@ private theorem embedY_le_of_splitY
         have h17 : neckCut17 (z' 1 - L) = 0 := neckCut17_eq_zero (by linarith [not_lt.1 hlt])
         simp only [h17, mul_zero, zero_smul, map_zero, smul_zero]
     exact tgt_ae_rep_of_ae' (S_q.g.toTrivialization.tgtModel xt2) hyt2_rep hae
-  have hCeq_nn : 0 ≤ G.C_eq := by linarith [G.hC_eq_pos]
+  have hCeq_nn : 0 ≤ G.C_eq := by linarith only [G.hC_eq_pos]
   have hCiso_nn : 0 ≤ G.C_iso := G.hC_iso_pos.le
-  have hCa0_nn : 0 ≤ G.C_a₀ := by linarith [G.hC_a₀_pos]
+  have hCa0_nn : 0 ≤ G.C_a₀ := by linarith only [G.hC_a₀_pos]
   have hnorm1 : ‖(DY.splitY y₀).1‖ ≤
       (G.C_eq * G.C_iso * G.C_a₀ * axisMultConst (k - 1) M_cut) * Real.exp (δ * L) * ‖z‖ := by
     have h1 := (norm_eq_m1_ys_neg_tail G xt1.2 (M_supp := L / 2 - 1) (by linarith)
@@ -705,10 +705,10 @@ theorem exists_gluedSplitData
         (hUq_def : ∀ τ : unitInterval, neckDeformStage P L hL_nd τ ∈ G.V_iso)
         (hUq_t1 : tail1Stage Q₁ (L / 2 - 4)
           (max_le ((le_max_left _ _).trans ((le_max_left _ _).trans hL_tail))
-            (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+            (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
         (hUq_t2 : tail2Stage m₁ Q₂ (L / 2 - 4)
           (max_le ((le_max_right _ _).trans ((le_max_left _ _).trans hL_tail))
-            (by linarith [G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
+            (by linarith only [hL_tail, G.hM_all_ge, le_max_right (max Q₁.N Q₂.N) (G.M_all + 8)])) ∈ G.V_iso)
         (qf : QFactoredDeformFamily m₁ m₂ hm A₁ A₂ S_q P L hL_nd
           (fun τ => (G.hV_iso _ (hUq_def τ)).choose)),
         ∃ D : GluedSplitData m₁ m₂ hm A₁ A₂ S_q G P Q₁ Q₂ L hL_nd hL_R hL_tail hUq_def hUq_t1 hUq_t2 qf,
@@ -774,11 +774,11 @@ theorem exists_gluedSplitData
       rw [h1]
       rfl
     have hCe_nn : 0 ≤ G.C_eq * G.C_iso * G.C_a₀ * axisMultConst (k - 1) M_cut :=
-      mul_nonneg (mul_nonneg (mul_nonneg (by linarith [G.hC_eq_pos]) G.hC_iso_pos.le)
-        (by linarith [G.hC_a₀_pos])) (axisMultConst_nonneg (k - 1) hMcut_pos.le)
+      mul_nonneg (mul_nonneg (mul_nonneg (by linarith only [G.hC_eq_pos]) G.hC_iso_pos.le)
+        (by linarith only [G.hC_a₀_pos])) (axisMultConst_nonneg (k - 1) hMcut_pos.le)
     have hCr_nn : 0 ≤ 2 * G.C_a₀ * Real.exp (δ * G.a₀) * G.C_iso * G.C_eq * axisMultConst k M_cut :=
-      mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (by linarith [G.hC_a₀_pos]))
-        (Real.exp_nonneg _)) G.hC_iso_pos.le) (by linarith [G.hC_eq_pos])) (axisMultConst_nonneg k hMcut_pos.le)
+      mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (by linarith only [G.hC_a₀_pos]))
+        (Real.exp_nonneg _)) G.hC_iso_pos.le) (by linarith only [G.hC_eq_pos])) (axisMultConst_nonneg k hMcut_pos.le)
     refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg (mul_nonneg hCe_nn hCr_nn) (norm_nonneg Δ)) fun w => ?_
     rw [hfac]
     change ‖eY (qf.embedY (Δ (qf.restrictW (eW.symm w))))‖ ≤ _
@@ -808,8 +808,8 @@ theorem exists_gluedSplitData
       simp only [chartMultiIndices, Finset.mem_filter, Finset.mem_product, Finset.mem_range]; omega
     have hck : (0 : ℝ) < ((chartMultiIndices k).card : ℝ) := Nat.cast_pos.2 (Finset.card_pos.2 ⟨_, h00_k⟩)
     have hck1 : (0 : ℝ) < ((chartMultiIndices (k - 1)).card : ℝ) := Nat.cast_pos.2 (Finset.card_pos.2 ⟨_, h00_k1⟩)
-    have hCeq : 0 < G.C_eq := by linarith [G.hC_eq_pos]
-    have hCa0 : 0 < G.C_a₀ := by linarith [G.hC_a₀_pos]
+    have hCeq : 0 < G.C_eq := by linarith only [G.hC_eq_pos]
+    have hCa0 : 0 < G.C_a₀ := by linarith only [G.hC_a₀_pos]
     have hCiso : 0 < G.C_iso := G.hC_iso_pos
     positivity
   exact ⟨{
