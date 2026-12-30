@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+
+\section*{EQ\_MF\_STEP\_LAW\_FACE：典范步骤公式的复合律（换指标、面、外积）}
+
+\paragraph{内容。}
+典范链公式依次作三件事：换链指标，对每个种子作一次 $\mathrm{crossRel}$（同时与 Thom 线作外积），
+最后沿 $(x,v)\mapsto g(x,v)$ 推前并用 $\theta_{\mathrm{obs}}$ 换阻碍坐标。
+种子数据的总维数记为 $d$。所证六条是：
+(0) 两组步骤数据的对应（\texttt{Matching}）下公式相同（\texttt{reindex}）；
+(1) 两个面步之复合等于匹配的单步（\texttt{faceFace}）；
+(2) 第一因子的面步与外积交换，差符号 $(-1)^{d(q+\dim F_2)}$（\texttt{faceProdLeft}）；
+(3) 第二因子的面步与外积交换，无符号（\texttt{faceProdRight}）；
+(4)(5) 上两条接到乘积上的后续步骤 $\mathrm{canonicalProd}$
+（\texttt{faceProdLeftLaw}、\texttt{faceProdRightLaw}）。
+全部声明在命名空间 \texttt{ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepLawFace}。
+
+\paragraph{出处与路线。}
+陈述由任务卡给定，公式本身见 \texttt{Specs} 中的 \texttt{CanonicalStep}、\texttt{CanonicalProduct}。
+下面的证明是直接按公式展开的自研路线；本地 \texttt{docs/} 中没有逐条对应的论文引理。
+
+\paragraph{(0)、(1)。}
+(0)：把 \texttt{Matching} 中的 $\varphi$、指标映射、种子对应代入，剩下的 $g$ 与 $\theta_{\mathrm{obs}}$ 逐点相等。
+种子枚举的改变由已有的“公式与枚举无关”的引理吸收。
+(1)：先用已有的 \texttt{canonical\_comp} 把两步之复合写成复合步骤的公式，再用 (0)。
+
+\paragraph{(2)、(3)。}
+先处理单个种子：在链生成元上比较 $\mathrm{crossRel}$ 与外积 $\mathrm{extPair}$。
+第一因子的种子要越过第二因子的链和 Thom 线，Koszul 符号为 $(-1)^{\dim(\text{种子})\cdot(q+\dim F_2)}$；
+第二因子的种子本来就在最右，没有符号（\texttt{Exchange.lean}、\texttt{Second.lean}）。
+对种子个数归纳得到全部种子与外积的交换（\texttt{crossAll\_prodPre}、\texttt{crossAll\_prodPre\_right}），
+其间只差一个空间与阻碍坐标的换序同胚 $\theta'$、$\rho'$。
+再验证链指标嵌入、推前与外积可交换（\texttt{Naturality.lean}）。
+最后 $g\circ\theta'$ 等于原来的 $g$ 与另一因子恒同之积，$\theta_{\mathrm{obs}}\circ\rho'$ 同理，
+两边即相等。第一因子处归纳给出的符号与陈述中的符号指数相同，两次相乘为 $1$。
+
+\paragraph{(4)、(5)。}
+记前一步为 $T$（即 $\kappa_f\times\mathrm{id}$ 或 $\mathrm{id}\times\kappa_f$）。
+由 (2) 或 (3)，先作面步再作外积等于先作外积再作 $T$（至多差上述符号）。
+于是左端是 $T$ 接 $\kappa_{p'}$，右端是 $\kappa_p$ 接 $\kappa_{f'}$。
+对这两个复合各用一次 (1)，都化为同一个单步 $\kappa_p\circ\kappa_{f'}$ 的公式，
+其中第一个用题设的匹配 $\sigma$，第二个用恒同匹配。剩下只是次数的强制转换。
+\qed
+\end{document}

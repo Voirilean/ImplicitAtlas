@@ -246,6 +246,11 @@ import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Prod.Core
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Prod.Diff
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Prod.Leibniz
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepExistence.Prod.Regrade
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepLawFace.Basic
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepLawFace.Exchange
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepLawFace.Lift
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepLawFace.Naturality
+import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepLawFace.Second
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Basic
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Deformation
 import ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepSymmetry.Main
