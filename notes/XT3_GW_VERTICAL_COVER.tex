@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{XT3\_GW\_VERTICAL\_COVER: the coordinate cover for the vertical analysis}
+
+Context: J.~Pardon, \emph{Implicit atlases and virtual fundamental cycles},
+arXiv:1309.2370v6, \S 9.2 and Appendix B.1 (the references in the header of
+\texttt{Specs/Full/GW/VerticalRegularity.lean}). The construction below is bookkeeping for the
+formalization and is not taken from the paper.
+
+Lean file: \texttt{src/ImplicitAtlas/Impl/Full/GW/VerticalCover/Main.lean}.
+
+\begin{theorem}[\texttt{Vertical.exists\_cover}]
+Let $a$ be a thickened map with finitely many thickening data, with normalization $N$ and map
+$u\colon C\to X$. Then there is a \texttt{Vertical.Cover} of $a$ such that
+\begin{enumerate}
+\item each coordinate is, on its source, a holomorphic chart of $N$ at some point $z$ followed by
+  the standard isometry $\mathbb C\cong\mathbb R^2$, and the chosen chart of $X$ is the one at
+  $u(\nu z)$;
+\item each core is a round disc $B(c,r)$, and for some $R>r$ the closed disc $\bar B(c,R)$ lies in
+  the coordinate image and is mapped by $u\circ\nu$ into the chosen chart of $X$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The model space $V$ of $X$ is finite dimensional, so it has a continuous linear identification with
+$\mathbb R^{\dim V}$. For $z\in N$ let $\varphi_z$ be the chart of $N$ at $z$ followed by the
+isometry, restricted to the open set of points $x$ with $u(\nu x)$ in the chart domain at
+$u(\nu z)$; this set is open because $u\circ\nu$ is smooth, hence continuous. Both $\varphi_z$ and
+its inverse are smooth for the real structure on $N$. The image of $\varphi_z$ is an open set
+containing $c_z=\varphi_z(z)$, so there is $R_z>0$ with $\bar B(c_z,R_z)$ inside it. The sets
+$O_z=\{x\in\operatorname{dom}\varphi_z : \varphi_z(x)\in B(c_z,R_z/2)\}$ are open and contain $z$.
+As $N$ is compact, finitely many $O_z$ cover $N$. Take these $\varphi_z$ as coordinates and
+$B(c_z,R_z/2)$ as cores. The closure of a core lies in $\bar B(c_z,R_z)$, which gives relative
+compactness in the image and the condition on the target chart.
+\end{proof}
+\end{document}

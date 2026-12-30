@@ -1043,6 +1043,7 @@ import ImplicitAtlas.Impl.Full.GW.TamePath.Smooth
 import ImplicitAtlas.Impl.Full.GW.ThickenedEquation.Pullback
 import ImplicitAtlas.Impl.Full.GW.ThickenedEquation.Residual
 import ImplicitAtlas.Impl.Full.GW.ThickeningDatum.Geometry
+import ImplicitAtlas.Impl.Full.GW.VerticalCover.Main
 import ImplicitAtlas.Impl.Full.GW.VerticalRegularity.Charts
 import ImplicitAtlas.Impl.Full.GW.VerticalRegularity.Comparison
 import ImplicitAtlas.Impl.Full.GW.VerticalRegularity.Incidence
