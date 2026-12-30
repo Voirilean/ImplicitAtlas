@@ -3790,6 +3790,7 @@ import ImplicitAtlas.Specs.Full.GA.StabilizerOrientation
 import ImplicitAtlas.Specs.Full.GA.Thickenings
 import ImplicitAtlas.Specs.Full.GA.VirtualOrientation
 import ImplicitAtlas.Specs.Full.GW.AtlasCoverage
+import ImplicitAtlas.Specs.Full.GW.AtlasRegularityChangeDown
 import ImplicitAtlas.Specs.Full.GW.AtlasRegularityHighOrder
 import ImplicitAtlas.Specs.Full.GW.AtlasRegularityStages
 import ImplicitAtlas.Specs.Full.GW.GWClass
