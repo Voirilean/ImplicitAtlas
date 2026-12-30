@@ -1,0 +1,51 @@
+\section{单个单形上的解消数据}
+本卡 \texttt{XT3\_FLOER\_RESOLUTION} 对应 Pardon，
+\emph{Implicit atlases and integral virtual fundamental classes}，
+arXiv:1309.2370v6，定义 7.5.1、7.5.3，注 7.5.4 和命题 7.5.5
+证明中选择数据的步骤（第 63--67 页）。以下声明均在
+\texttt{ImplicitAtlas.Full.FA.ResolutionExistence} 中。
+
+\paragraph{范围}
+\texttt{exists\_resolutionData} 在给定等变流范畴图、图册、相干定向、
+与分次及作用量相容的群数据及非空零单形集的条件下，要求每个角图册
+中各覆盖群的阶在交换系数环 $R$ 中可逆。对任意 $\sigma\in X_n$，
+构造 $\rho:\texttt{ResolutionData}\ E\,A\,\omega\,R\,n$，使其底映射
+在标准顶单形上的值为 $\sigma$。这里未指定边界上的既有解消数据，
+故结论限于逐单形存在性，尚无命题 7.5.5 的相对延拓断言。
+
+\paragraph{底映射、子图册和种子}
+取 $f(\alpha)=\alpha^*\sigma$，由面映射复合律及恒等律得到半单纯映射和所需顶值。
+\texttt{pull\_units} 用拉回识别保持标签这一事实传递可逆性。对于拉回后的图册，
+\texttt{local\_cover} 在支撑中的每个三元组用紧性抽取顶层有限覆盖，
+在支撑外取空集。\texttt{equivariant\_cover} 利用生成元的自由作用，
+在轨道代表上选择后逐点搬运，故无须假定 $H$ 有限。
+\texttt{covers\_corner} 通过闭层和限制映射把覆盖传到每个角。
+沿指标单射将图表空间取成像集处的原空间，\texttt{smallIdent}
+核对限制、面、乘积以及它们复合的相容性。由余维归纳的
+\texttt{slot\_agrees} 和 \texttt{all\_agree}，任意位置的标签等于对应的种子标签。
+\texttt{choose\_vector} 从向量空间基本类选取循环代表，
+每个标签只选一次。\texttt{seed\_act} 和 \texttt{bar} 给出这些选择的等变性。
+这些数据组成 \texttt{aug}。
+
+\paragraph{带符号链系}
+\texttt{overMap} 先用 \texttt{AugmentedCoherence.exists\_fmodules}
+和 \texttt{AugmentedCoherence.act} 取得同一增广数据上的三个模及相容作用。
+由 \texttt{AugmentedCoherence.chainSystemSigned} 取得链系与边界链。
+本库用上链次数 $-\mathrm{vdim}(t)$，映射锥代表写为
+$(-\mu_t,\lambda_t)$，满足 $d\mu_t=0$ 和 $d\lambda_t=i\mu_t$。
+在指定的锥同调识别下其类为
+$(-1)^{\mathrm{vdim}(t)}\mathbf{1}_{\omega_t}$，保留了库中移位的符号约定。
+\texttt{push} 对每一项施加模态射，利用张量自然性、变次数同构与态射相容，
+以及缩小有限支撑后被去掉的项均为零，保持式 (7.5.1)。
+\texttt{push\_inv} 据此传递等变性。
+
+\paragraph{提升和基本类}
+取障碍模的等变余纤维替换 $\pi:Q\to W$。
+\texttt{finite\_Q} 利用支撑一致把 $Q$ 的分层嵌入原有限分层。
+\texttt{parity} 在存在奇分次群元时使用 \texttt{AugmentedCoherence.odd\_omega}
+及定向消失蕴含链消失的结论。每个乘积分解至少一侧为零，每个面来源也为零，
+支撑外由模本身的消失处理。因此 \texttt{SystemLift.exists\_lift}
+给出等变 $\widetilde\lambda$ 且 $\pi\widetilde\lambda=s_*\lambda$。
+最后 \texttt{AugmentedCoherence.fundamental} 在同一个 $Q$ 上产生到常值模的映射。
+取值为 $1$ 的结论适用于支撑中的三元组及基本循环的闭提升，
+不对空支撑要求这样的取值。各步均保留原合同中的图表识别与相容性。
