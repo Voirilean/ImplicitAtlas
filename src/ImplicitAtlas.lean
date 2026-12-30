@@ -941,6 +941,7 @@ import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Inverse.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.NeckCovering.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Newton.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.RegularImage.Basic
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Basic
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Regular
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Topology

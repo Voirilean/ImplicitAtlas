@@ -1,0 +1,46 @@
+\section*{XT3\_GW\_REG\_IMAGE: the glued map is a continuous injective chart into the regular locus}
+
+\textbf{Source.} Pardon, arXiv:1309.2370v6, B.10.
+
+\textbf{Statement.} Assume the gluing family satisfies the common analytic
+input, $T$ is a right inverse family as in B.7, and the Newton iteration of B.8--9
+holds for $T$. Write $G(p,\kappa)$ for the readout of the Newton solution
+$\xi(p,\kappa)$. Then $G(0)=x$; near $0$ the map $G$ is continuous and
+injective, takes values in the regular locus, lies over the linear projection,
+and $G(p,\kappa)$ lies in the smooth stratum exactly when every gluing
+coefficient $p_i$ is nonzero.
+
+\textbf{Proof.} Let $Q_p$ be the iteration inverse. Near $p=0$ it is a right
+inverse of $D_p$ with $\|Q_p\|\le C_1$ and image $\ker L_p$, and
+$L_p(\mathrm{pre}_p\kappa)=\kappa$. Fix a radius $r$ below the Newton,
+readout, derivative and compactness radii with $C_1 C r<1$.
+
+\emph{Uniqueness.} A true solution $\xi$ with $\|\xi\|\le r$ and
+$L_p\xi=\kappa$ satisfies $\xi-\mathrm{pre}_p\kappa\in\ker L_p=\mathrm{im}\,Q_p$,
+so it is a small solution of the Newton problem and equals $\xi(p,\kappa)$.
+In particular $\xi(0,0)=0$, whence $G(0)=x$. Conversely
+$L_p\xi(p,\kappa)=\kappa$.
+
+\emph{Injectivity.} The trace of $G(p,\kappa)$ is
+$(p,L_p\xi(p,\kappa))=(p,\kappa)$.
+
+\emph{Continuity.} Take $\rho\le r$ and a compact $K$ with
+$T(\rho)\subset K\subset T(r)$, where $T(\cdot)$ is the graph of bounded true
+solutions. On an open neighbourhood $O$ of $0$ with $\|p\|\le\rho$ and
+$\|\xi(p,\kappa)\|\le\rho$ the pair $(q,G(q))$ lies in $T(\rho)\subset K$,
+and by uniqueness every $(q,y)\in K$ with $q\in O$ has $y=G(q)$. Hence for
+closed $F$ the set $O\cap G^{-1}F$ is the trace on $O$ of the image of the
+compact set $K\cap(Q\times F)$ under the projection to the normed space $Q$,
+which is closed.
+
+\emph{Regularity.} $\|DF_p(\xi)-D_p\|\le C\|\xi\|\le Cr$, so
+$DF_p(\xi)Q_p=1+(DF_p(\xi)-D_p)Q_p$ is invertible by the Neumann series.
+Thus $DF_p(\xi)$ is surjective and the readout places $G(q)$ in the regular
+locus. The projection identity and the description of the smooth stratum are
+the corresponding clauses of the readout.
+
+\textbf{Scope.} Injectivity, continuity and the image statements only. That the
+image covers a neighbourhood of $x$ is a separate statement (B.11).
+
+\textbf{Lean.}
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.RegularImage.Basic.proved}.
