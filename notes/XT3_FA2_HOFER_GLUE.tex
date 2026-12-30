@@ -1,0 +1,78 @@
+\section{XT3\_FA2\_HOFER\_GLUE: Floer--Hofer Kernel Gluing and Coherent Orientation System}
+
+\subsection{Literature Alignment}
+This card formalizes the Floer--Hofer gluing isomorphisms of orientation lines
+\begin{equation}
+  o_{p,q} \otimes o_{q,r} \xrightarrow{\;\sim\;} o_{p,r}
+\end{equation}
+stated in Pardon~\cite{Pardon} (arXiv:1309.2370v6), \S C.13.2 (p.~193, eq.~(C.13.5)) and
+\S C.13.5 (pp.~197--199, eqs.~(C.13.21)--(C.13.24)), originally proved in Floer--Hofer
+\cite{FH93} (Proposition~9 and Theorem~10).
+
+The target theorem in \texttt{src/Targets/XT3\_FA2\_HOFER\_GLUE.lean} is
+\[
+  \texttt{FloerGluingExistence} \;\wedge\; (\forall h : \texttt{FamilyDet.PathLifting},\; \texttt{FloerGluingSystem}\ h).
+\]
+
+\subsection{Statement Audit}
+Prior to splitting, the definitions in \texttt{FloerHoferOrientation.lean} were audited for
+quantifier order, sign consistency, and degenerate instances:
+\begin{enumerate}
+  \item \textbf{Sign consistency in \texttt{FloerGluingFormula}:} With $d_i = \dim \ker(D_i \oplus L_i)$
+    and $n_i = \dim \mathrm{Aux}(n_i)$, the sign $(-1)^{(d_1 + n_1) n_2} = (-1)^{\mathrm{ind}(D_1)\, n_2}$
+    is invariant under extending either stabilization by an auxiliary basis vector and satisfies the
+    associativity cocycle identity
+    \[
+      (d_1+n_1)n_2 + (d_1+d_2+n_1+n_2)n_3 \equiv (d_2+n_2)n_3 + (d_1+n_1)(n_2+n_3) \pmod 2.
+    \]
+  \item \textbf{Cutoffs and shifts in \texttt{IsPregluing}:} With $\texttt{shift} = (0,-L)$,
+    $\texttt{floerCut}(s) = \mathrm{smoothTransition}(s-1)$ vanishes on $(-\infty,1]$ and equals $1$
+    on $[2,\infty)$, so preglued sections and stabilization forms vanish identically on the
+    interpolation strip $|s|\le 1$ and evaluate strictly on the translated regions where
+    $u_{\mathrm{glued}}(t,s)$ agrees with $u_1(t,s-L)$ or $u_2(t,s+L)$.
+  \item \textbf{Submodule domain \texttt{d.L2Sub}:} Because \texttt{FloerGluingDiagram} allows an
+    arbitrary submodule $\texttt{d.L2Sub} \le \texttt{glued.W}$ containing $\mathrm{range}(\texttt{preglue})$,
+    any sub-lemma asserting existence of a \texttt{FloerStabilization d} must require $\texttt{d.L2Sub} = \top$
+    (which holds for every $W^{k,2,\delta}$ space since $\delta > 0$).
+  \item \textbf{Degenerate cases:} Empty target manifolds are vacuous (no \texttt{FloerEnd});
+    $0$-dimensional targets have subsingleton spaces and canonical trivializations; $n_1=n_2=0$
+    reduces to unstabilized surjective kernel gluing.
+\end{enumerate}
+
+\subsection{Flat Proof-Carrying Decomposition}
+We split \texttt{XT3\_FA2\_HOFER\_GLUE} into six mutually independent parallel \texttt{PROOF}
+subcards sharing the immutable specification \texttt{Specs/Full/EL/FloerGluingSplit.lean}:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_FORMULA} (\texttt{FloerGluingFormulaUnique}):
+    Pure linear algebra on \texttt{stabilizationScalar}, \texttt{joinedFrame}, and
+    \texttt{integralOrientation} establishing existence and uniqueness of $\Phi$ satisfying
+    \texttt{FloerGluingFormula d S $\kappa$ $\Phi$}.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_PREGLUE} (\texttt{FloerGluingPreglue}):
+    Existence of pregluing diagrams with $\texttt{d.L2Sub} = \top$ for all sufficiently large neck
+    lengths $L$, and existence of compactly supported surjective stabilizations for every
+    \texttt{FloerModelledDatum}.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR} (\texttt{FloerGluingLinear}):
+    Analytic linear Fredholm gluing ([FH93, Prop.~9]) establishing surjectivity of the glued
+    stabilized operator and invertibility of the $L^2$-projected kernel pregluing map $\kappa$
+    for all sufficiently large $L$.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP} (\texttt{FloerGluingChoiceIndepStep}):
+    Independence of the transported gluing isomorphism from the tube $A$, neck length $L$,
+    diagram $d$, stabilization $S$, and auxiliary inner product $\texttt{innerF}$ for a fixed
+    matching pair $(m_1, m_2)$.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT} (\texttt{FloerGluingNaturalityStep}):
+    Naturality under \texttt{FloerTransport} in all three slots for any gluing family natural
+    in the third slot and computed by kernel gluing at long necks.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_ASSOC} (\texttt{FloerGluingAssocStep}):
+    Associativity for any natural, kernel-gluing-computed family of gluing isomorphisms.
+\end{enumerate}
+
+\subsection{Reduction Proof}
+In \texttt{HoferGluing/Basic.lean}, \texttt{FloerGluingExistence} combines
+\texttt{floerTubeAnalysis.1}, \texttt{Preglue.proved}, \texttt{Linear.proved},
+\texttt{stdAuxInnerProduct}, and \texttt{Formula.proved}. For \texttt{FloerGluingSystem h},
+each matching pair $(m_1,m_2)$ is assigned a reference pregluing $(d_0,S_0,\kappa_0,\Phi_0)$
+beyond the threshold $R_0$ of \texttt{ChoiceIndep.proved}, and $\Phi(m_1,m_2,m_3)$ is defined by
+composing $\Phi_0$ with the canonical transport of \texttt{HoferLocal.proved} from $d_0.\mathrm{glued}$
+to $m_3$. Third-slot naturality follows from \texttt{HoferLocal.proved}, kernel-gluing
+computation follows from \texttt{ChoiceIndep.proved}, full naturality follows from
+\texttt{Naturality.proved}, and associativity follows from \texttt{Associativity.proved}.
