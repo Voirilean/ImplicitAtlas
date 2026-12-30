@@ -15,14 +15,11 @@ under `ContinuationAll` and `SphereTriangleAll`, on every closed symplectic mani
 3. Recapping `Recaps D a p.val q.val` shifts the symplectic action by `t - s = r a`.
 -/
 
-set_option maxSynthPendingDepth 3
-
 noncomputable section
 
 open scoped Classical Manifold ContDiff Topology
 open ImplicitAtlas.Full ImplicitAtlas.Full.GW ImplicitAtlas.Full.HF
 open ImplicitAtlas.Full.HF.CappedGeometrySplit
-open ImplicitAtlas.Impl.Full.GW.GromovEnergyBound
 open ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.AreaAction.Homotopy
 open ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.AreaAction.AreaPeriod
 open ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.AreaAction.SmoothApprox
@@ -45,19 +42,14 @@ private theorem areaActionOn_of_sphereTriangle
     (M : GW.ClosedSymplectic E X) (hST : SphereImageStatement X ∧ TriangleStatement X) :
     AreaActionOn M := by
   haveI := M.symp.manifold
-  haveI := M.hausdorff
-  haveI := M.compact
-  haveI : SecondCountableTopology X := ChartedSpace.secondCountable_of_sigmaCompact E X
-  letI : MetricSpace X := TopologicalSpace.metrizableSpaceMetric X
-  obtain ⟨gX, _⟩ := Mesh.exists_good E X 1 one_pos
-  set Φ : GW.H₂ X →+ ℝ := omegaHomWith M gX
+  obtain ⟨Φ, hΦ⟩ := exists_omegaHom M
   intro D x
   set r0 : sphereGroup D x →+ ℝ := Φ.comp (sphereGroup D x).subtype
   have hr0 : AreaPeriod D M r0 := by
     intro l u v f g hf hg a ha
     change Φ a.val = diskArea M g - diskArea M f
     rw [← ha]
-    exact omegaHomWith_gluedClass M gX D l u v f g hf hg
+    exact hΦ D l u v f g hf hg
   refine ⟨?_, ?_, ?_⟩
   · -- 1. Existence and uniqueness of `AreaPeriod D M r`
     refine ⟨r0, hr0, fun r' hr' => ?_⟩
@@ -87,7 +79,7 @@ private theorem areaActionOn_of_sphereTriangle
     rintro a' ⟨u', f', hu'_eq, hf'_sm, ha'⟩
     have hcap_eq : capClass D u' = capClass D u := hu'_eq.trans hu_eq.symm
     have hgl0 : gluedClass D u' u = 0 := (sameCap_iff D u' u).mp hcap_eq
-    have hdiff := omegaHomWith_gluedClass M gX D p.val.base u u' f f' hf_sm hf'_sm
+    have hdiff := hΦ D p.val.base u u' f f' hf_sm hf'_sm
     rw [hgl0, map_zero] at hdiff
     have harea_eq : diskArea M f' = diskArea M f := by linarith
     rw [ha', harea_eq]
