@@ -636,7 +636,7 @@ lemma elliptic_cross_term_identity {J : ℝ → (V →L[ℝ] V)}
 
 /-- `H¹` elliptic coercivity for `∂_s + J(t) ∂_t` on `S¹ × [-1, 1]` for functions vanishing at `s = ±1`. -/
 theorem elliptic_H1_coercivity {J : ℝ → (V →L[ℝ] V)} {m MJ1 : ℝ}
-    (hm : 0 < m) (hMJ1nn : 0 ≤ MJ1)
+    (hm : 0 < m) (_hMJ1nn : 0 ≤ MJ1)
     (hJper : ∀ t, J (t + 1) = J t) (hJcd : ContDiff ℝ ⊤ J)
     (hJskew : ∀ t x y, @inner ℝ _ _ (J t x) y = -@inner ℝ _ _ x (J t y))
     (hJcoerc : ∀ t v, m * ‖v‖ ≤ ‖J t v‖)
