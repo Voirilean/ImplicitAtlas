@@ -1151,6 +1151,8 @@ import ImplicitAtlas.Impl.Full.HF.MorseLocalization.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Compatibility
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedThickening.Basic
+import ImplicitAtlas.Impl.Full.HF.MorseStabPoint.Coordinates
+import ImplicitAtlas.Impl.Full.HF.MorseStabPoint.Main
 import ImplicitAtlas.Impl.Full.HF.OrdinaryFloerGeometry.Cover
 import ImplicitAtlas.Impl.Full.HF.SmallMorseGenerators.ConstantCapCZ
 import ImplicitAtlas.Impl.Full.HF.SmallMorseGenerators.GeneratorEquiv

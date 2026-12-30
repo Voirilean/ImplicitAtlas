@@ -1,0 +1,66 @@
+\section*{HF\_MORSE\_STAB\_POINT：去掉角坐标后的浸入点}
+
+对应 John Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+\S 10.6，Lemma 10.6.4，pp.~109--110，特别是 (10.6.2)--(10.6.3)。
+本文只证明构造不变除子时所需的浸入点结论。
+下文所有未加限定的 Lean 声明均在
+\texttt{ImplicitAtlas.Full.HF.MorseStabPoint} 中。
+
+\paragraph{范围与坐标。}
+\texttt{invariantStabilizingPoint} 在原有
+\texttt{AutonomousMorseInput} 与 \texttt{IsAutonomousSimplex}
+下证明 \texttt{InvariantStabilizingPointStatement}。
+主球面使用复坐标覆盖 $w=s+it$，角度 $t$ 的周期为 $2\pi$，
+Hamilton 时间为 $t/(2\pi)$。设 $u$ 是圆柱映射的 $X$ 分量。
+由 \texttt{main\_equation} 及自治条件，整个覆盖上有
+\[
+  J(u)u_s-u_t=-\frac{1}{2\pi}X_f(u).
+\]
+因此不论单纯形路径 $\ell$ 是否恒定，均可对 $u$ 使用原文秩一论证。
+当 $n=0$ 时，保留的 $\mathbb R^n$ 分量不贡献任何秩。
+
+\paragraph{秩一叶。}
+反设处处微分不单射。在 $u_t(z)\ne0$ 处取目标坐标及线性泛函，
+使其复合 $q$ 满足 $dq_z(i)\ne0$。
+\texttt{coords} 将 $w\mapsto(q(w),\operatorname{Re} w)$ 局部求逆。
+在此坐标矩形内，$\ker dq=\ker du$（\texttt{rank\_kernel}），
+故固定第一坐标时目标坐标函数的导数为零。由一维中值定理，
+$u=\varphi\circ q$ 局部成立（\texttt{factor}、\texttt{leaf\_local}）。
+记 $a=\varphi'(q(z))\ne0$。在同一水平集上
+\[
+ q_s Ja-q_t a=-X_f(u)/(2\pi).
+\]
+因 $J^2=-1$，$a$ 与 $Ja$ 实线性无关（\texttt{independent}），
+两个实系数由右侧唯一确定（\texttt{determine}）。
+故 $dq$ 在该局部叶上恒定，逆坐标给出的叶参数曲线具有常速度
+$v=1-(dq_z(1)/dq_z(i))i$（\texttt{straight}）。
+
+\paragraph{延拓与渐近。}
+\texttt{complete\_leaf} 考察直线 $z+rv$ 上同时保持 $u$ 和 $dq$
+初值的参数集合。它包含零，由局部构造为开集。
+若参数趋向有限极限，$u$ 仍取原值，故原目标坐标在极限点附近仍适用，
+由微分连续性得闭性。因此整条直线都在同一水平集上。
+由闭区间 Hamilton 方程解的唯一性
+\texttt{floerSolution\_eq\_on\_Icc}，渐近周期轨道的起点是
+时间一映射的不动点。由 \texttt{AutonomousMorseInput}，
+该点是临界点且流保持它不动，故整条轨道恒定（\texttt{orbit\_constant}）。
+因为 $\operatorname{Re}v=1$，正端的一致收敛迫使这条叶取正端的常值
+（\texttt{leaf\_limit}）。若 $u_t$ 在某点非零，则其邻域内每一点
+都有这样的叶，$u$ 在此邻域恒定，矛盾（\texttt{angular\_zero}）。
+故 $u_t$ 处处为零，\texttt{const\_angular} 推出角度无关，
+与非 Morse 假设矛盾。由此 \texttt{plane\_immersion} 得到覆盖上的浸入点。
+复平面与球面切空间实维数相同，链式法则将单射性传回球面。
+主分支已有两个端点，计数小于三排除了所有泡节点，
+故该点光滑（\texttt{main\_point}）。
+
+\paragraph{球泡。}
+\texttt{many\_mobius} 将至多两个节点预像补为两个点，
+归一化为 $0,\infty$，再共轭非零缩放。若泡映射恒定，
+这些变换逐个固定节点，在其余分支上延拓为恒等，
+由 \texttt{extend\_auto} 给出轨线的无限多个不同自同构，
+违背稳定性（\texttt{bubble\_nonconstant}）。
+非常值光滑球面映射有微分非零点，利用坐标中的导数连续性可避开有限个节点
+（\texttt{regular\_away}）。由 \texttt{bubble\_hol}，微分的核对乘 $i$
+封闭，故非零微分必单射（\texttt{complex\_inj}）。
+泡上的圆柱坐标恒定，添加单纯形分量后仍是浸入（\texttt{bubble\_point}）。
