@@ -1,0 +1,57 @@
+\section*{XT3\_FA2\_HOFER\_GLUE\_NAT: Naturality of Floer--Hofer Kernel Gluing under Transport}
+
+\textbf{Literature reference:} Floer--Hofer \cite[Theorem 10, Proposition 9]{FH93}; Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+arXiv:1309.2370v6, \S C.13.2 (pp.~192--193, eq.~(C.13.5)) and \S C.13.5 (pp.~197--199, eqs.~(C.13.21)--(C.13.24)).
+
+\textbf{Lean target:} \texttt{FloerGluingNaturalityStep} in
+\texttt{src/ImplicitAtlas/Specs/Full/EL/FloerGluingSplit.lean}, verified by
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.HoferGluing.Naturality.proved}.
+
+\subsection*{Flat Proof-Carrying Decomposition}
+
+The shared split specification \texttt{src/ImplicitAtlas/Specs/Full/EL/FloerGluingNaturalitySplit.lean}
+introduces \texttt{FloerGluingKernelFamily} (a continuous 1-parameter family of stabilized Fredholm
+operators and kernel-gluing isomorphisms along transports $t_1, t_2, t_3$) and
+\texttt{FloerGluingPairConnected} (existence of a tube $A$, compactly supported stabilizations of
+matching dimensions, and a uniform neck-length threshold $L_0$ above which pregluing diagrams and
+stabilizations at both ends are joined by a \texttt{FloerGluingKernelFamily}).
+
+The proof of \texttt{FloerGluingNaturalityStep} is decomposed into five independent flat children:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_CLASS} (\texttt{FloerTransportPreservesClass}):
+        Any \texttt{FloerTransport} between modelled data preserves \texttt{floerRelativeClass}
+        of the underlying cylinder maps.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_DET} (\texttt{FloerGluingDetFamilyNatural}):
+        Pure determinant-bundle continuity: along any \texttt{FloerGluingKernelFamily}, orientation
+        isomorphisms satisfying \texttt{FloerGluingFormula} at $t=0$ and $t=1$ commute with
+        \texttt{FloerTransport.orientation}.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_MODEL} (\texttt{FloerGluingModelChangeConnected}):
+        Changing Banach models $(W, Y, R)$ at fixed $(\mathrm{path}, \mathrm{map})$ yields
+        \texttt{FloerGluingPairConnected} via \texttt{FloerDerivative.comparison} and conjugation.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_MAP} (\texttt{FloerGluingMapDeformLocal}):
+        Local uniform parametric pregluing and linear Fredholm gluing (\cite[Prop.~9]{FH93}) for
+        fixed-path, fixed-weight continuous map deformations $(\gamma_1, \gamma_2)$.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_NAT\_PATH} (\texttt{FloerGluingPathDeformConnected}):
+        Global uniform parametric gluing for fixed smooth end-constant maps $(U_1, U_2)$ under
+        matching path interpolation (\texttt{interpPath}) and weight scaling $\delta \to \delta' \to \delta$.
+\end{enumerate}
+
+\subsection*{Parent Reduction Assembly}
+
+In \texttt{HoferGluing/Naturality/Basic.lean}:
+\begin{itemize}
+  \item \texttt{natRel\_of\_pairConnected} combines \texttt{FloerGluingPairConnected},
+        \texttt{FloerGluingFamilyComputed}, third-slot naturality, \texttt{DetFamily.proved},
+        and \texttt{HoferLocal} path independence and coherence to deduce the full naturality
+        relation \texttt{NatRel}.
+  \item \texttt{natRel\_of\_mapDeform} combines \texttt{MapDeform.proved}, \texttt{ModelChange.proved},
+        \texttt{HoferLocal.Existence.Path.proved}, and \texttt{PathConnected.Basic.proved} to propagate
+        \texttt{NatRel} across any fixed-path, fixed-weight continuous curve of stages.
+  \item For \texttt{Subsingleton T.E}, cylinder maps are constant (hence smooth and end-constant) and
+        \texttt{PathDeform.proved} applies directly. For \texttt{Nontrivial T.E},
+        \texttt{HoferLocal.Existence.Smooth.proved} (with constant-path projection \texttt{stageWithPath}),
+        \texttt{smooth\_homotopy\_of\_class}, and \texttt{PathDeform.proved} chain $(m_1, m_2)$ to
+        $(m_1', m_2')$ via smooth end-constant intermediates, using \texttt{RelClass.proved} to match
+        relative homotopy classes.
+\end{itemize}
