@@ -15,12 +15,24 @@ Proves `IsCoveringMap (CappedLoop.base (D := D) (M := M) (x := x))` (Pardon Def.
 
 noncomputable section
 
-open scoped Classical Manifold ContDiff Topology unitInterval
+open scoped Classical Manifold ContDiff Topology
 open ImplicitAtlas.Full ImplicitAtlas.Full.HF
 
 namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.Cover
 
 section LoopTopology
+
+private instance instCompactSpaceLoopCircle : CompactSpace LoopCircle :=
+  circleModel.compactSpace
+
+private instance instCompactSpaceCappingDisk : CompactSpace CappingDisk := by
+  have hset : {z : ℂ | ‖z‖ ≤ 1} = Metric.closedBall (0 : ℂ) 1 := by
+    ext z
+    simp only [Set.mem_setOf_eq, Metric.mem_closedBall, dist_zero_right]
+  have hcomp : IsCompact {z : ℂ | ‖z‖ ≤ 1} := by
+    rw [hset]
+    exact isCompact_closedBall (0 : ℂ) 1
+  exact isCompact_iff_compactSpace.mp hcomp
 
 variable {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace X] [ChartedSpace E X] {M : GW.ClosedSymplectic E X} {x : X}
@@ -30,13 +42,13 @@ def circleQuot : ℝ → LoopCircle :=
   fun s => turn (s : AN.FloerTime)
 
 private lemma isOpenQuotientMap_circleQuot : IsOpenQuotientMap circleQuot := by
-  have hq : IsOpenQuotientMap (fun s : ℝ => (s : AN.FloerTime)) := by
-    refine ⟨QuotientAddGroup.mk_surjective, QuotientAddGroup.continuous_mk, ?_⟩
-    exact QuotientAddGroup.isOpenMap_coe
-  exact turn.isOpenQuotientMap.comp hq
+  have hq : IsOpenQuotientMap (fun s : ℝ => (s : AN.FloerTime)) :=
+    ⟨QuotientAddGroup.mk_surjective, QuotientAddGroup.continuous_mk, QuotientAddGroup.isOpenMap_coe⟩
+  have ht : IsOpenQuotientMap turn := ⟨turn.surjective, turn.continuous, turn.isOpenMap⟩
+  exact ht.comp hq
 
 lemma continuous_nullLoop (l : NullLoop M x) : Continuous l.loop := by
-  rw [← isOpenQuotientMap_circleQuot.continuous_iff]
+  rw [isOpenQuotientMap_circleQuot.isQuotientMap.continuous_iff]
   exact l.smooth.continuous
 
 /-- Evaluation map from `NullLoop M x` (with `nullLoopTopology`) to `C(LoopCircle, X)`
@@ -45,24 +57,24 @@ def evalLoop (l : NullLoop M x) : C(LoopCircle, X) :=
   ⟨l.loop, continuous_nullLoop l⟩
 
 theorem continuous_evalLoop : Continuous (evalLoop (M := M) (x := x)) := by
-  change @Continuous (NullLoop M x) C(LoopCircle, X) (nullLoopTopology (M := M) (x := x)) _ evalLoop
   rw [nullLoopTopology, continuous_iSup_dom]
   intro p
   rw [continuous_coinduced_dom]
   refine ContinuousMap.continuous_of_continuous_uncurry _ ?_
   have hprod : IsOpenQuotientMap (Prod.map (id : ℝ → ℝ) circleQuot) :=
     IsOpenQuotientMap.id.prodMap isOpenQuotientMap_circleQuot
-  rw [← hprod.continuous_iff]
+  rw [hprod.isQuotientMap.continuous_iff]
   exact p.property.continuous
 
 /-- Composition of `evalLoop` with a continuous ambient embedding `R.embed`. -/
 def embedLoop (R : DiagonalRetractData X) (l : NullLoop M x) :
     C(LoopCircle, EuclideanSpace ℝ (Fin R.dim)) :=
-  ⟨R.embed, R.continuous_embed⟩.comp (evalLoop l)
+  (⟨R.embed, R.continuous_embed⟩ : C(X, EuclideanSpace ℝ (Fin R.dim))).comp (evalLoop l)
 
 theorem continuous_embedLoop (R : DiagonalRetractData X) :
     Continuous (embedLoop (M := M) (x := x) R) :=
-  (ContinuousMap.continuous_postcomp ⟨R.embed, R.continuous_embed⟩).comp continuous_evalLoop
+  (ContinuousMap.continuous_postcomp
+    (⟨R.embed, R.continuous_embed⟩ : C(X, EuclideanSpace ℝ (Fin R.dim)))).comp continuous_evalLoop
 
 /-- `C⁰`-open neighborhood of `l₀` on which ambient straight-line interpolation stays inside the
 tubular neighborhood of `R.embed`. -/
@@ -84,7 +96,7 @@ theorem mem_loopNbhd_self (R : DiagonalRetractData X) (l₀ : NullLoop M x) :
 theorem dist_embed_lt_of_mem_loopNbhd (R : DiagonalRetractData X) (l₀ : NullLoop M x)
     {l : NullLoop M x} (hl : l ∈ loopNbhd R l₀) (z : LoopCircle) :
     dist (R.embed (l₀.loop z)) (R.embed (l.loop z)) < R.eps :=
-  lt_of_le_of_lt (ContinuousMap.dist_apply_le_dist z) hl
+  lt_of_le_of_lt (ContinuousMap.dist_apply_le_dist (f := embedLoop R l₀) (g := embedLoop R l) z) hl
 
 /-- Canonical collar homotopy from `l₀.loop` to `l.loop` for `l ∈ loopNbhd R l₀`. -/
 def loopCollar (R : DiagonalRetractData X) (l₀ : NullLoop M x)
@@ -93,8 +105,8 @@ def loopCollar (R : DiagonalRetractData X) (l₀ : NullLoop M x)
     ⟨fun p => R.interp (l₀.loop p.2) (l.loop p.2) p.1,
       R.continuous_interp (continuous_nullLoop l₀) (continuous_nullLoop l)
         (dist_embed_lt_of_mem_loopNbhd R l₀ hl)⟩
-  at_zero z := R.interp_zero _ _
-  at_one z := R.interp_one _ _
+  at_zero _ := R.interp_zero _ _
+  at_one _ := R.interp_one _ _
 
 end LoopTopology
 
@@ -113,8 +125,6 @@ instance (D : DiskChain) (γ : LoopCircle → X) : DiscreteTopology (DiscreteCap
 
 theorem continuous_base (D : DiskChain) :
     Continuous (CappedLoop.base (D := D) (M := M) (x := x)) := by
-  change @Continuous (CappedLoop D M x) (NullLoop M x)
-    (cappedTopology D (M := M) (x := x)) _ CappedLoop.base
   rw [cappedTopology, continuous_coinduced_dom]
   exact continuous_fst.comp continuous_subtype_val
 
@@ -151,7 +161,7 @@ the ambient embedding of the retracted cap. -/
 private def retractEmbed (R : DiagonalRetractData X) (l₀ : NullLoop M x)
     (q : {q : Filled M x // q.val.1 ∈ loopNbhd R l₀}) :
     C(CappingDisk, EuclideanSpace ℝ (Fin R.dim)) :=
-  ⟨R.embed, R.continuous_embed⟩.comp
+  (⟨R.embed, R.continuous_embed⟩ : C(X, EuclideanSpace ℝ (Fin R.dim))).comp
     (retractCap (loopCollar R l₀ q.property) ⟨q.val.val.2, q.val.property⟩).val
 
 private lemma continuous_retractEmbed (R : DiagonalRetractData X) (l₀ : NullLoop M x) :
@@ -174,13 +184,13 @@ private lemma continuous_retractEmbed (R : DiagonalRetractData X) (l₀ : NullLo
     exact le_total ‖p.2.val‖ (1 / 2)
   have hA_cont : ContinuousOn F A := by
     have hev : Continuous (fun p : P × CappingDisk => p.1.val.val.2 (doubleClamp p.2)) :=
-      ContinuousMap.continuous_eval.comp
+      ContinuousEval.continuous_eval.comp
         ((continuous_snd.comp (continuous_subtype_val.comp (continuous_subtype_val.comp continuous_fst))).prod_mk
           (doubleClamp.continuous.comp continuous_snd))
     refine hev.continuousOn.congr fun p hp => ?_
+    change ‖p.2.val‖ ≤ 1 / 2 at hp
     simp only [F, extendCapFun, hp, ↓reduceIte]
   have hB_cont : ContinuousOn F B := by
-    -- On B, F p = R.interp (l₀.loop (radialDir p.2)) (p.1.1.1.1.loop (radialDir p.2)) (σ (outerParam ‖p.2‖))
     have hdir : ContinuousOn (fun p : P × CappingDisk => radialDir p.2) B :=
       (continuousOn_radialDir (by norm_num : (0 : ℝ) < 1 / 2)).comp
         continuous_snd.continuousOn (fun _ hp => hp)
@@ -193,7 +203,7 @@ private lemma continuous_retractEmbed (R : DiagonalRetractData X) (l₀ : NullLo
       have hl_cont : ContinuousOn (fun p : P × CappingDisk => evalLoop p.1.val.val.1) B :=
         (continuous_evalLoop.comp
           (continuous_fst.comp (continuous_subtype_val.comp (continuous_subtype_val.comp continuous_fst)))).continuousOn
-      exact ContinuousMap.continuous_eval.comp_continuousOn (hl_cont.prod hdir)
+      exact ContinuousEval.continuous_eval.comp_continuousOn (hl_cont.prod hdir)
     have hseg : ContinuousOn (fun p : P × CappingDisk =>
         R.seg (l₀.loop (radialDir p.2)) (p.1.val.val.1.loop (radialDir p.2))
           (unitInterval.symm (outerParam ‖p.2.val‖))) B := by
@@ -210,8 +220,7 @@ private lemma continuous_retractEmbed (R : DiagonalRetractData X) (l₀ : NullLo
     refine houter.congr fun p hp => ?_
     exact extendCapFun_eq_outer (loopCollar R l₀ p.1.property).rev
       ⟨p.1.val.val.2, p.1.val.property⟩ hp
-  rw [continuous_iff_continuousOn_univ, ← hAB]
-  exact hA_cont.union_of_isClosed hB_cont hA_closed hB_closed
+  exact continuous_of_isClosed_union hA_closed hB_closed hAB hA_cont hB_cont
 
 /-- Continuous section `l ↦ (extendCap (loopCollar R l₀ hl) u₀).val` over `loopNbhd R l₀`. -/
 private lemma continuous_extendSection (R : DiagonalRetractData X) (l₀ : NullLoop M x)
@@ -235,7 +244,8 @@ private lemma continuous_extendSection (R : DiagonalRetractData X) (l₀ : NullL
   have hA_cont : ContinuousOn F A := by
     refine (u₀.val.continuous.comp (doubleClamp.continuous.comp continuous_snd)).continuousOn.congr
       fun p hp => ?_
-    simp only [F, extendCapFun, hp, ↓reduceIte]
+    change ‖p.2.val‖ ≤ 1 / 2 at hp
+    simp only [F, extendCapFun, hp, ↓reduceIte, Function.comp_apply]
   have hB_cont : ContinuousOn F B := by
     have hdir : ContinuousOn (fun p : U × CappingDisk => radialDir p.2) B :=
       (continuousOn_radialDir (by norm_num : (0 : ℝ) < 1 / 2)).comp
@@ -247,7 +257,7 @@ private lemma continuous_extendSection (R : DiagonalRetractData X) (l₀ : NullL
     have hg2 : ContinuousOn (fun p : U × CappingDisk => p.1.val.loop (radialDir p.2)) B := by
       have hl_cont : ContinuousOn (fun p : U × CappingDisk => evalLoop p.1.val) B :=
         (continuous_evalLoop.comp (continuous_subtype_val.comp continuous_fst)).continuousOn
-      exact ContinuousMap.continuous_eval.comp_continuousOn (hl_cont.prod hdir)
+      exact ContinuousEval.continuous_eval.comp_continuousOn (hl_cont.prod hdir)
     have hseg : ContinuousOn (fun p : U × CappingDisk =>
         R.seg (l₀.loop (radialDir p.2)) (p.1.val.loop (radialDir p.2)) (outerParam ‖p.2.val‖)) B := by
       refine ContinuousOn.add ?_ ?_
@@ -261,8 +271,7 @@ private lemma continuous_extendSection (R : DiagonalRetractData X) (l₀ : NullL
         R.seg_mem_thickening (dist_embed_lt_of_mem_loopNbhd R l₀ p.1.property (radialDir p.2)) _
     refine houter.congr fun p hp => ?_
     exact extendCapFun_eq_outer (loopCollar R l₀ p.1.property) u₀ hp
-  rw [continuous_iff_continuousOn_univ, ← hAB]
-  exact hA_cont.union_of_isClosed hB_cont hA_closed hB_closed
+  exact continuous_of_isClosed_union hA_closed hB_closed hAB hA_cont hB_cont
 
 /-- Local trivialization of `CappedLoop.base` over `loopNbhd R l₀` with discrete fiber
 `DiscreteCap D l₀.loop`. -/
@@ -283,7 +292,6 @@ def coverTriv (hSI : SphereImageStatement X) (D : DiskChain) (R : DiagonalRetrac
     show (if h : q.1 ∈ loopNbhd R l₀ then (⟨q.1, capClassExtend hSI D R l₀ h q.2.val⟩ :
         CappedLoop D M x) else ⟨l₀, q.2.val⟩).base ∈ loopNbhd R l₀
     simp only [hq.1, ↓reduceDIte]
-    exact hq.1
   left_inv' p hp := by
     have hmem : p.base ∈ loopNbhd R l₀ := hp
     cases p with
@@ -296,9 +304,13 @@ def coverTriv (hSI : SphereImageStatement X) (D : DiskChain) (R : DiagonalRetrac
   right_inv' q hq := by
     rcases q with ⟨l, ⟨c⟩⟩
     have hmem : l ∈ loopNbhd R l₀ := hq.1
-    change ((if h : l ∈ loopNbhd R l₀ then (⟨l, capClassExtend hSI D R l₀ h c⟩ : CappedLoop D M x)
-        else _).base, _) = (l, ⟨c⟩)
-    simp only [hmem, ↓reduceDIte, capClassRetract_extend]
+    let f : CappedLoop D M x → NullLoop M x × DiscreteCap D l₀.loop := fun p =>
+      (p.base, if h : p.base ∈ loopNbhd R l₀ then ⟨capClassRetract hSI D R l₀ h p.cap⟩
+        else ⟨capClass D (Classical.choice l₀.bounds)⟩)
+    change f (if h₁ : l ∈ loopNbhd R l₀ then ⟨l, capClassExtend hSI D R l₀ h₁ c⟩ else ⟨l₀, c⟩) =
+      (l, DiscreteCap.mk c)
+    rw [dif_pos hmem]
+    simp only [f, hmem, ↓reduceDIte, capClassRetract_extend]
   open_source := (isOpen_loopNbhd R l₀).preimage (continuous_base D)
   open_target := (isOpen_loopNbhd R l₀).prod isOpen_univ
   continuousOn_toFun := by
@@ -329,15 +341,23 @@ def coverTriv (hSI : SphereImageStatement X) (D : DiskChain) (R : DiagonalRetrac
       refine ⟨V, ?_, hV_open, hq₀V⟩
       rintro q ⟨⟨q', hq'⟩, hball, rfl⟩
       refine ⟨hq', ?_⟩
-      simp only [hq', ↓reduceDIte]
-      simp only [hl₀_mem, ↓reduceDIte] at hcap_eq
-      rw [← hcap_eq]
+      change (if h : q'.val.1 ∈ loopNbhd R l₀ then
+          DiscreteCap.mk (capClassRetract hSI D R l₀ h (capClass D ⟨q'.val.2, q'.property⟩))
+        else ⟨capClass D (Classical.choice l₀.bounds)⟩) = c₀
+      change (if h : q₀.val.1 ∈ loopNbhd R l₀ then
+          DiscreteCap.mk (capClassRetract hSI D R l₀ h (capClass D ⟨q₀.val.2, q₀.property⟩))
+        else ⟨capClass D (Classical.choice l₀.bounds)⟩) = c₀ at hcap_eq
+      have hl₀_mem' : q₀.val.1 ∈ loopNbhd R l₀ := hl₀_mem
+      rw [dif_pos hl₀_mem'] at hcap_eq
+      rw [dif_pos hq', ← hcap_eq]
       congr 1
       let w₀ : Cap l₀.loop := retractCap (loopCollar R l₀ hl₀_mem) ⟨q₀.val.2, q₀.property⟩
       let w' : Cap l₀.loop := retractCap (loopCollar R l₀ hq') ⟨q'.val.2, q'.property⟩
       change capClass D w' = capClass D w₀
-      have hdist : ∀ z : CappingDisk, dist (R.embed (w' z)) (R.embed (w₀ z)) < R.eps :=
-        fun z => lt_of_le_of_lt (ContinuousMap.dist_apply_le_dist z) hball
+      have hdist : ∀ z : CappingDisk, dist (R.embed (w'.val z)) (R.embed (w₀.val z)) < R.eps :=
+        fun z => lt_of_le_of_lt
+          (ContinuousMap.dist_apply_le_dist
+            (f := retractEmbed R l₀ ⟨q', hq'⟩) (g := retractEmbed R l₀ ⟨q₀, hl₀_mem⟩) z) hball
       refine capClass_eq_of_homotopyRel D w' w₀ ?_
       exact
         { toFun := fun p => R.interp (w'.val p.2) (w₀.val p.2) p.1
