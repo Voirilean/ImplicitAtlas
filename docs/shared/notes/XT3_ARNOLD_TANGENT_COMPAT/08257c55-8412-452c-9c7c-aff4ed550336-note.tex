@@ -1,0 +1,40 @@
+\section{哈密顿方程的坐标相容性}
+\label{sec:xt3-arnold-tangent-compat}
+\noindent
+对应声明为 \texttt{ImplicitAtlas.Full.AT.ArnoldTangentCompat.proved}。
+Pardon 的定义 10.1.2 用 $\dot\gamma(t)=X_H(t)(\gamma(t))$
+描述轨道。本节证明项目中该方程的两种局部写法等价。收缩符号依
+\texttt{HamiltonEquation} 和 \texttt{TargetGeometry} 的约定。
+
+令 $c_p$ 为 $p$ 处的图，$H_t=H(t,\cdot)$。
+将联合光滑的 $H$ 与 $y\mapsto(t,y)$ 复合即得 $H_t$ 光滑。
+取 $z=\mathrm{flow}(t,x)$，记
+$v=-\mathrm{AN.hamiltonianField}(\sigma,H_t,z)$。
+由 \texttt{AN.hamiltonianField\_spec}、中心形式匹配及无边界模型中流形微分的坐标公式，
+\[
+  \mathrm{form}_z(c_z z)(v,w)
+     =-\mathrm{d}(H_t\circ c_z^{-1})_{c_z z}(w).
+\]
+若每个图上的方程都成立，则在 $z$ 的中心图应用
+\texttt{hamiltonVectorUnique}，由非退化性知实际速度等于 $v$。
+
+反过来，给定上述中心速度，令 $z$ 也在 $c_p$ 的定义域中。置
+\[
+ D=\mathrm{d}(c_p\circ c_z^{-1})_{c_z z},\qquad
+ A=\mathrm{d}(c_z\circ c_p^{-1})_{c_p z}.
+\]
+由 $\sigma$ 的流形结构，两转移映射在相应点光滑。联合连续性给出轨道连续，
+所以在 $t$ 的某邻域中可用各图的左逆恒等式。
+\texttt{moveVelocity} 由链式法则把中心速度变为 $Dv$，再沿逆转移得 $A(Dv)$。
+这也是中心图中同一曲线的导数，故 $A(Dv)=v$。
+在 $c_p z$ 附近，逆图的连续性给出局部等式
+$H_t\circ c_p^{-1}=(H_t\circ c_z^{-1})\circ(c_z\circ c_p^{-1})$。
+由重叠处二形式的拉回公式与 \texttt{moveDifferential}，
+\[
+ \mathrm{form}_p(c_p z)(Dv,w)
+ =\mathrm{form}_z(c_z z)(v,Aw)
+ =-\mathrm{d}(H_t\circ c_z^{-1})_{c_z z}(Aw)
+ =-\mathrm{d}(H_t\circ c_p^{-1})_{c_p z}(w).
+\]
+配合原有的初值与联合连续性即得 \texttt{solvesHamilton}。
+全程未用时间周期性、紧性或流的光滑依赖，也未断言流存在。
