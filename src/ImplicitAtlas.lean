@@ -3206,6 +3206,7 @@ import ImplicitAtlas.Specs.Full.HF.NeckDecaySplit
 import ImplicitAtlas.Specs.Full.HF.OrdinaryFloerGeometry
 import ImplicitAtlas.Specs.Full.HF.SphereNovikovAlgebra
 import ImplicitAtlas.Specs.Full.HF.StableTrajectories
+import ImplicitAtlas.Specs.Full.HF.TrajCompactSplit
 import ImplicitAtlas.Specs.Full.HF.TrajectoriesSplit
 import ImplicitAtlas.Specs.Full.MC.BrokenGradientLines
 import ImplicitAtlas.Specs.Full.MC.BrokenLineTopology
