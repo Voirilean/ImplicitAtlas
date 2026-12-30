@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+
+\section*{XT3\_GW\_VERTICAL\_MODEL：垂直算子的 Banach 模型存在性}
+
+\paragraph{结论。}
+对任意 $a$（指标 $\iota$ 有限）、任意覆盖 $H$、任意满足 $1<p$ 且 $(k-1)p>2$ 的 $k,p$，
+存在 \texttt{Vertical.Model a k p} 使其覆盖等于 $H$。
+声明：\texttt{ImplicitAtlas.Full.GW.Vertical.exists\_model}。
+
+\paragraph{出处。}
+空间的取法见 Pardon, arXiv:1309.2370v6, \S9.2 与附录 B.1。
+本地 \texttt{docs/} 中没有该论文的全文，章节号取自任务卡与
+\texttt{Specs}/\texttt{Impl} 中已有的引注。下面的证明是自研路线，
+未找到逐步对应的文献陈述。
+
+\paragraph{空间。}
+源空间 $U$ 由沿固定映射的向量场 $v$ 组成，要求每个卡分量
+$y\mapsto(\mathrm{frame}\,d\chi_i\,v(\nu z_i(y)))_j$ 在 $\mathrm{core}\,i$ 上连续且属于 $W^{k,p}$。
+靶空间 $Y$ 由反线性 1-形式 $\eta$ 组成，两个坐标方向上的分量连续且属于 $W^{k-1,p}$。
+范数为各卡分量范数之和。$U,Y$ 用独立的类型名包装，避免继承逐点乘积拓扑。
+系数空间 $E$ 取 $\mathrm{Coeff}\,\alpha$ 的一组基下的坐标空间：
+每个 $(\alpha_i).E$ 在群代数 $\mathbb R[\Gamma_i]$ 上有限生成且 $\Gamma_i$ 有限，故实维数有限。
+
+\paragraph{公共引理（\texttt{Family.lean}，\texttt{ChartFamily}）。}
+设实向量空间 $M$ 有线性映射 $T$ 到有限多个开集 $D_c$ 上的函数族，满足：
+分量连续且属于 $W^{m,q}(D_c)$；分量在 $D_c$ 上全为零推出 $v=0$；
+逐点极限若仍连续且属于 $W^{m,q}$，则由 $M$ 中某个元素实现。
+则分量范数之和是 $M$ 上的范数；当 $mq>2$ 时 $M$ 完备。
+
+\paragraph{完备性的分析输入（\texttt{Analysis.lean}，\texttt{sobolev\_cauchy\_limit}）。}
+设 $U\subset\mathbb R^2$ 是任意开集，$kp>2$，$f_n$ 连续且在 $W^{k,p}(U)$ 中 Cauchy。
+对每点取闭包含于 $U$ 的小球，内部逐点估计
+（\texttt{interiorChartEstimate}，Pardon B.1.7 与 C.4 对应的已有引理）
+给出球上的一致 Cauchy，从而 $f_n$ 局部一致收敛到连续函数 $g$。
+几乎处处类空间的完备性（\texttt{chartClassBanach}）给出范数极限 $v$；
+子列几乎处处收敛推出 $v=g$ a.e.。全程不要求 $U$ 连通或边界正则，
+也不使用整域嵌入。
+
+\paragraph{定性（忠实性）。}
+源：分量在 $\mathrm{core}\,i$ 上为零时，目标卡导数单射给出 $v=0$；
+$\mathrm{core}$ 盖住 $N$ 且 $\nu$ 满，故 $v=0$。
+靶：另需表面卡逆映射的导数满射，使两个坐标方向张成 $T_zN$；
+$\eta_z$ 实线性，故 $\eta_z=0$。
+
+\paragraph{闭性。}
+分量逐点收敛时，目标卡导数是有限维空间之间的单射线性映射，取左逆得到 $v_n$
+逐点收敛，极限向量场的分量即给定极限。靶空间中先在两个坐标方向上取极限，
+再由实线性得到任意切向量上的收敛；极限仍实线性，且
+$\eta(jv)=-J\eta(v)$ 在逐点极限下保持（$J$ 连续）。
+节点匹配条件无需单独处理，因为源向量场本来定义在 $C$ 上。
+
+\end{document}
