@@ -1,102 +1,87 @@
-import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Compat.ProjOpen.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Window
 
-/-! Pardon §9.1 and (B.1.3), the projection on coarse spaces is open.
-Only the given real nodal geometry is used. -/
+/-! The modification is a proper surjection and is an isomorphism away from its centre. -/
 noncomputable section
 open scoped Manifold ContDiff Topology
-open Filter Set
-open ImplicitAtlas.Full ImplicitAtlas.Full.GW ImplicitAtlas.Full.DM
-open ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Compat.ProjOpen.Basic
-namespace ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies
-variable {g n : ℕ}
+open Set Filter TopologicalSpace
+open ImplicitAtlas.Full ImplicitAtlas.Full.AN ImplicitAtlas.Full.AN.RiemannSphere
+namespace ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Blowup
 
-/-- Adaptation of Compat.ProjOpen.Basic.proj_isOpenMap to a patch, which
-does not require holomorphic normalization as a hypothesis. -/
-theorem patch_open (Q : CurvePatch g n) :
-    IsOpenMap Q.F.proj := by
-  refine isOpenMap_iff_nhds_le.mpr fun c => ?_
-  by_cases hc : c ∈ Q.F.smoothLocus 𝓘(ℝ, ImplicitAtlas.Full.DM.BaseModel g n)
-      𝓘(ℝ, ImplicitAtlas.Full.DM.TotalModel g n)
-  · exact (map_nhds_eq_of_surjective_mfderiv Q.geom.projection c hc).ge
-  · obtain ⟨k, a, b, hca, ha0, hm, -, -, -, -, heq⟩ := Q.geom.nodes c hc
-    intro s hs
-    have hbp : Q.F.proj c ∈ b.source := hm hca
-    have hb0 : b (Q.F.proj c) = 0 := by
-      rw [heq c hca, ha0]
-      simp
-    have hU : a '' (Q.F.proj ⁻¹' s ∩ a.source) ∈ 𝓝 (0 : ℂ × ℂ × (Fin k → ℂ)) := by
-      rw [← ha0, ← a.map_nhds_eq hca]
-      exact Filter.image_mem_map (Filter.inter_mem hs (a.open_source.mem_nhds hca))
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hU
-    have hN : b.symm ⁻¹' s ∈ 𝓝 (b (Q.F.proj c)) := by
-      rw [hb0]
-      refine Metric.mem_nhds_iff.mpr ⟨min (ε / 2) ((ε / 2) ^ 2),
-        lt_min (by positivity) (by positivity), fun z hz => ?_⟩
-      rw [mem_ball_zero_iff, lt_min_iff] at hz
-      have h1 : ‖z.1‖ < (ε / 2) ^ 2 := lt_of_le_of_lt (norm_fst_le z) hz.2
-      have h2 : ‖z.2‖ < ε / 2 := lt_of_le_of_lt (norm_snd_le z) hz.1
-      obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq z.1 (n := 2) (by norm_num)
-      have hxn : ‖x‖ < ε / 2 := by
-        have h : ‖x‖ ^ 2 < (ε / 2) ^ 2 := by
-          rw [← norm_pow, hx]
-          exact h1
-        nlinarith [norm_nonneg x]
-      have hmem : ((x, x, z.2) : ℂ × ℂ × (Fin k → ℂ)) ∈ Metric.ball 0 ε := by
-        rw [mem_ball_zero_iff, Prod.norm_def, Prod.norm_def]
-        exact max_lt (show ‖x‖ < ε by linarith)
-          (max_lt (show ‖x‖ < ε by linarith) (show ‖z.2‖ < ε by linarith))
-      obtain ⟨y, ⟨hys, hya⟩, hay⟩ := hball hmem
-      have hbz : b (Q.F.proj y) = z := by
-        rw [heq y hya, hay]
-        exact Prod.ext (show x * x = z.1 by rw [← hx, sq]) rfl
-      change b.symm z ∈ s
-      rw [← hbz, b.left_inv (hm hya)]
-      exact hys
-    have h := b.symm.map_nhds_eq (b.map_source hbp)
-    rw [b.left_inv hbp] at h
-    rw [← h]
-    exact hN
+namespace Window
+variable {X : Type} [TopologicalSpace X] (A : Window X)
 
-theorem total_realise (P : CurvePatch g n) (b : P.B) (x : (P.obj b).val.curve.C) :
-    P.total (P.realise b x).val =
-      Quotient.mk (UniversalCurve.setoid (markedRelation g n)) ⟨P.obj b, x⟩ := by
-  have h : ∀ z : P.F.fibre b, P.total z.val =
-      Quotient.mk (UniversalCurve.setoid (markedRelation g n)) ⟨P.obj b, (P.realise b).symm z⟩ := by
-    rintro ⟨z, hz⟩
-    change P.F.proj z = b at hz
-    subst b
-    rfl
-  rw [h, Homeomorph.symm_apply_apply]
+def centre : Set X := {x | x ∈ A.D ∧ A.z x = 0 ∧ A.w x = 0}
 
-theorem cover_total {P : CurvePatch g n} {z : PointedClasses g n}
-    (h : UniversalCurve.coarseProjQuot (markedRelation g n) z ∈ Set.range P.base) :
-    z ∈ Set.range P.total := by
-  obtain ⟨⟨a, x⟩, rfl⟩ := Quotient.exists_rep z
-  obtain ⟨b, hb⟩ := h
-  obtain ⟨e, he, hm⟩ := (DMcoarsePoint_eq (markedRelation g n) a (P.obj b)).mp hb.symm
-  refine ⟨(P.realise b (e x)).val, ?_⟩
-  rw [total_realise]
-  exact (Quotient.sound (s := UniversalCurve.setoid (markedRelation g n))
-    (a := ⟨a, x⟩) (b := ⟨P.obj b, e x⟩) ⟨e, he, hm, rfl⟩).symm
+theorem free_open : IsOpen A.centreᶜ := by
+  apply isOpen_iff_mem_nhds.mpr
+  intro x hx
+  by_cases hd : x ∈ A.D
+  · have h := A.opened.mem_nhds hd
+    by_cases hz : A.z x = 0
+    · have hw : A.w x ≠ 0 := fun e => hx ⟨hd,hz,e⟩
+      exact mem_of_superset ((A.hw.continuousAt h).eventually_ne hw)
+        fun _ hy h' => hy h'.2.2
+    have h' := (A.hz.continuousAt h).eventually_ne hz
+    exact mem_of_superset h' fun _ hy he => hy he.2.1
+  refine mem_of_superset (A.outside _ hd) ?_
+  exact fun y hy he => zero_ne_one (hy.symm.trans (A.inside y he.1 he.2.1).self_of_nhds)
 
-theorem projection_open {D : CurveMetrics} {A : StableClasses g n → CurvePatch g n}
-    (ha : atlasComparison D A) :
-    letI := D.points g n
-    letI := D.curves g n
-    IsOpenMap (UniversalCurve.coarseProjQuot (markedRelation g n)) := by
-  letI := D.points g n
-  letI := D.curves g n
-  intro U hU
-  refine isOpen_iff_mem_nhds.mpr ?_
-  rintro _ ⟨z, hz, rfl⟩
-  let x := UniversalCurve.coarseProjQuot (markedRelation g n) z
-  let P := A x
-  obtain ⟨hb, hP⟩ := ha.2.2.2.2.2.1 x
-  obtain ⟨w, hw⟩ := cover_total (P := P) (z := z) hb
-  have ho := hP.2.1 _ (patch_open P _ (hU.preimage hP.2.2.1))
-  refine mem_of_superset (ho.mem_nhds ⟨P.F.proj w, ⟨w, show P.total w ∈ U by rwa [hw], rfl⟩, ?_⟩) ?_
-  · rw [← P.over w, hw]
-  · rintro _ ⟨b, ⟨u, hu, rfl⟩, rfl⟩
-    exact ⟨P.total u, hu, P.over u⟩
+theorem unique {x : X} (hx : x ∉ A.centre)
+    {p q : A.T} (hp : A.down p = x) (hq : A.down q = x) : p = q := by
+  have h1 : A.record x (A.line p) := hp ▸ A.eqn p
+  have h2 : A.record x (A.line q) := hq ▸ A.eqn q
+  apply Subtype.ext
+  apply Prod.ext (hp.trans hq.symm)
+  change A.line p = A.line q
+  by_cases hd : x ∈ A.D
+  · apply inc_unique _ ((A.in_D hd _).mp h1) ((A.in_D hd _).mp h2)
+    by_cases hz : A.z x = 0
+    · rw [(A.inside x hd hz).self_of_nhds,one_mul]
+      exact Or.inr fun hw => hx ⟨hd,hz,hw⟩
+    exact Or.inl hz
+  exact ((A.not_D hd _).mp h1).trans ((A.not_D hd _).mp h2).symm
 
-end ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies
+def lift (x : X) : A.T := (A.surj x).choose
+
+theorem down_lift (x : X) : A.down (A.lift x) = x := (A.surj x).choose_spec
+
+theorem lift_down (p : A.T) (hp : A.down p ∉ A.centre) : A.lift (A.down p) = p :=
+  A.unique hp (A.down_lift _) rfl
+
+theorem closed_down : IsClosedMap A.down :=
+  isClosedMap_fst_of_compactSpace.comp A.closed.isClosedEmbedding_subtypeVal.isClosedMap
+
+theorem proper (K : Set X) (hK : IsCompact K) : IsCompact (A.down ⁻¹' K) := by
+  have he : A.down ⁻¹' K = (Subtype.val : A.T → X × RiemannSphere) ⁻¹' (K ×ˢ univ) :=
+    Set.ext fun _ => ⟨fun h => ⟨h,trivial⟩,fun h => h.1⟩
+  rw [he]
+  exact A.closed.isProperMap_subtypeVal.isCompact_preimage
+    (hK.prod (isCompact_univ (X := RiemannSphere)))
+
+theorem lift_cont {x : X} (hx : x ∉ A.centre) : ContinuousAt A.lift x := by
+  intro V hV
+  obtain ⟨U,hUV,ho,hu⟩ := mem_nhds_iff.mp hV
+  have h : x ∉ A.down '' Uᶜ := by
+    rintro ⟨p,hp,he⟩
+    exact hp ((A.unique hx (A.down_lift x) he) ▸ hu)
+  apply mem_of_superset ((A.closed_down _ ho.isClosed_compl).isOpen_compl.mem_nhds h)
+  intro y hy
+  apply hUV
+  exact Classical.byContradiction fun he => hy ⟨A.lift y,he,A.down_lift y⟩
+
+def exterior : PartialHomeomorph A.T X where
+  toFun := A.down
+  invFun := A.lift
+  source := A.down ⁻¹' A.centreᶜ
+  target := A.centreᶜ
+  map_source' _ h := h
+  map_target' x hx := by change A.down (A.lift x) ∈ A.centreᶜ; rwa [A.down_lift]
+  left_inv' := A.lift_down
+  right_inv' x _ := A.down_lift x
+  open_source := A.free_open.preimage A.down_cont
+  open_target := A.free_open
+  continuousOn_toFun := A.down_cont.continuousOn
+  continuousOn_invFun _ h := (A.lift_cont h).continuousWithinAt
+
+end Window
+end ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Blowup
