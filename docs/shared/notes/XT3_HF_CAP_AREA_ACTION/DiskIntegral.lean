@@ -525,7 +525,7 @@ theorem exists_disk_primitive (M : GW.ClosedSymplectic E X) {γ : LoopCircle →
         exact hz (Metric.mem_ball.mpr (by linarith))
       have h0 : ContDiffAt ℝ 1 (fun _ : ℂ => (0 : ℝ)) z := contDiffAt_const
       refine h0.congr_of_eventuallyEq ?_
-      filter_upwards [(Metric.isClosed_closedBall.isOpen_compl).mem_nhds hz_out] with w hw
+      filter_upwards [(Metric.isClosed_ball : IsClosed (closedBall (0 : ℂ) χ.rOut)).isOpen_compl.mem_nhds hz_out] with w hw
       by_cases hwR : w ∈ ball (0 : ℂ) R
       · have hχ0 : χ w = 0 :=
           χ.zero_of_le_dist (not_le.mp (by simpa [Metric.mem_closedBall] using hw)).le
