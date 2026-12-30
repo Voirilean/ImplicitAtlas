@@ -43,6 +43,12 @@ def bubbleSupEnergyDensity (n : ℕ) (u : ℝ × ℝ → AN.NeckTarget n) (s : �
   ∫ t in Set.Icc (0 : ℝ) 1,
     (‖fderiv ℝ u (s, t) (1, 0)‖ ^ 2 + ‖fderiv ℝ u (s, t) (0, 1)‖ ^ 2)
 
+lemma continuousOn_eInner {n : ℕ} {α : Type*} [TopologicalSpace α] {s : Set α}
+    {f g : α → AN.NeckTarget n} (hf : ContinuousOn f s) (hg : ContinuousOn g s) :
+    ContinuousOn (fun x => eInner (f x) (g x)) s :=
+  ((continuous_fst.comp_continuousOn hf).inner (continuous_fst.comp_continuousOn hg)).add
+    ((continuous_snd.comp_continuousOn hf).inner (continuous_snd.comp_continuousOn hg))
+
 /-! ### Local `C²` regularity along slices -/
 
 private lemma exists_strip_contDiffAt_two {n : ℕ} {R : ℝ} {u : ℝ × ℝ → AN.NeckTarget n}
@@ -61,7 +67,7 @@ private lemma exists_strip_contDiffAt_two {n : ℕ} {R : ℝ} {u : ℝ × ℝ �
       exact hs₀
     have h2 : ContDiffAt ℝ 2 u p := (hu_cd p hp_dom).of_le le_top
     rw [mem_interior_iff_mem_nhds]
-    exact h2.eventually (by decide)
+    exact h2.eventually (by simp)
   obtain ⟨U, V, hU, _hV, hsU, hIV, hUV⟩ :=
     generalized_tube_lemma isCompact_singleton isCompact_Icc isOpen_interior hsub
   have hs₀U : s₀ ∈ U := hsU (Set.mem_singleton s₀)
@@ -78,7 +84,8 @@ private lemma continuousAt_integral_Icc_of_continuousOn {F : ℝ → ℝ → ℝ
   have hcomp : IsCompact (Set.Icc (s₀ - δ) (s₀ + δ) ×ˢ Set.Icc (0 : ℝ) 1) :=
     isCompact_Icc.prod isCompact_Icc
   obtain ⟨M, hM⟩ := hcomp.exists_bound_of_continuousOn hF
-  have hmem_nhds : Set.Icc (s₀ - δ) (s₀ + δ) ∈ 𝓝 s₀ := Icc_mem_nhds (by linarith only [hδ]) (by linarith only [hδ])
+  have hmem_nhds : Set.Icc (s₀ - δ) (s₀ + δ) ∈ 𝓝 s₀ :=
+    Icc_mem_nhds (by linarith only [hδ]) (by linarith only [hδ])
   refine MeasureTheory.continuousAt_of_dominated (bound := fun _ => M) ?_ ?_ ?_ ?_
   · refine Filter.Eventually.mono hmem_nhds fun s hs => ?_
     have hcont_t : ContinuousOn (F s) (Set.Icc (0 : ℝ) 1) := by
@@ -151,10 +158,13 @@ private lemma fderiv_periodic_t_interior {n : ℕ} {R : ℝ} {u : ℝ × ℝ →
   have hmem : (s, t) ∈ {p : ℝ × ℝ | |p.1| < R} := hs
   have hev : (fun p : ℝ × ℝ => u (p + (0, 1))) =ᶠ[𝓝 (s, t)] u := by
     refine Filter.Eventually.mono (hopen.mem_nhds hmem) fun p hp => ?_
-    simpa [Prod.mk_add_mk] using hu_per p.1 p.2 hp.le
-  have h1 := hev.fderiv_eq
+    change u (p.1 + 0, p.2 + 1) = u (p.1, p.2)
+    rw [add_zero]
+    exact hu_per p.1 p.2 hp.le
+  have h1 := hev.fderiv_eq (𝕜 := ℝ)
   rw [fderiv_comp_add_right (𝕜 := ℝ) (f := u) (0, 1) (x := (s, t))] at h1
-  simpa [Prod.mk_add_mk] using h1
+  change fderiv ℝ u (s + 0, t + 1) = fderiv ℝ u (s, t) at h1
+  rwa [add_zero] at h1
 
 /-! ### Continuity of action and energy densities on `[-R, R]` -/
 
@@ -162,50 +172,39 @@ lemma continuousOn_bubbleAction {n : ℕ} {R : ℝ} {u : ℝ × ℝ → AN.NeckT
     (hu_cd : ∀ z ∈ AN.bubbleNeckDomain R, ContDiffAt ℝ ⊤ u z) :
     ContinuousOn (bubbleAction n u) (Set.Icc (-R) R) := by
   intro s₀ hs₀
-  have habs : |s₀| ≤ R := abs_le.mpr hs₀
-  obtain ⟨δ, hδ, hstrip⟩ := exists_strip_contDiffAt_two hu_cd habs
+  obtain ⟨δ, hδ, hstrip⟩ := exists_strip_contDiffAt_two hu_cd (abs_le.mpr hs₀)
   let rect := Set.Icc (s₀ - δ) (s₀ + δ) ×ˢ Set.Icc (0 : ℝ) 1
   have hu_c : ContinuousOn u rect := fun p hp => (hstrip p hp).continuousAt.continuousWithinAt
   have hfd_c : ContinuousOn (fderiv ℝ u) rect := fun p hp =>
     ((hstrip p hp).fderiv_right (m := 0) (by norm_num)).continuousAt.continuousWithinAt
   have hF_c : ContinuousOn
-      (Function.uncurry fun s t => eInner (AN.Jstd n (u (s, t))) (fderiv ℝ u (s, t) (0, 1))) rect := by
-    have h1 : ContinuousOn (fun p : ℝ × ℝ => AN.Jstd n (u p)) rect :=
-      (AN.Jstd n).continuous.comp_continuousOn hu_c
-    have h2 : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ u p (0, 1)) rect :=
-      (ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_c
-    exact ((continuous_fst.comp_continuousOn h1).inner (continuous_fst.comp_continuousOn h2)).add
-      ((continuous_snd.comp_continuousOn h1).inner (continuous_snd.comp_continuousOn h2))
-  have hcont := continuousAt_integral_Icc_of_continuousOn hδ hF_c
-  exact (continuousAt_const.mul hcont).continuousWithinAt
+      (Function.uncurry fun s t => eInner (AN.Jstd n (u (s, t))) (fderiv ℝ u (s, t) (0, 1))) rect :=
+    continuousOn_eInner ((AN.Jstd n).continuous.comp_continuousOn hu_c)
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_c)
+  exact (continuousAt_const.mul (continuousAt_integral_Icc_of_continuousOn hδ hF_c)).continuousWithinAt
 
 lemma continuousOn_bubbleEnergyDensity {n : ℕ} {R : ℝ} {u : ℝ × ℝ → AN.NeckTarget n}
     (hu_cd : ∀ z ∈ AN.bubbleNeckDomain R, ContDiffAt ℝ ⊤ u z) :
     ContinuousOn (bubbleEnergyDensity n u) (Set.Icc (-R) R) := by
   intro s₀ hs₀
-  have habs : |s₀| ≤ R := abs_le.mpr hs₀
-  obtain ⟨δ, hδ, hstrip⟩ := exists_strip_contDiffAt_two hu_cd habs
+  obtain ⟨δ, hδ, hstrip⟩ := exists_strip_contDiffAt_two hu_cd (abs_le.mpr hs₀)
   let rect := Set.Icc (s₀ - δ) (s₀ + δ) ×ˢ Set.Icc (0 : ℝ) 1
   have hfd_c : ContinuousOn (fderiv ℝ u) rect := fun p hp =>
     ((hstrip p hp).fderiv_right (m := 0) (by norm_num)).continuousAt.continuousWithinAt
   have hF_c : ContinuousOn
       (Function.uncurry fun s t =>
-        eInner (AN.Jstd n (fderiv ℝ u (s, t) (1, 0))) (fderiv ℝ u (s, t) (0, 1))) rect := by
-    have h1 : ContinuousOn (fun p : ℝ × ℝ => AN.Jstd n (fderiv ℝ u p (1, 0))) rect :=
-      (AN.Jstd n).continuous.comp_continuousOn
-        ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd_c)
-    have h2 : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ u p (0, 1)) rect :=
-      (ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_c
-    exact ((continuous_fst.comp_continuousOn h1).inner (continuous_fst.comp_continuousOn h2)).add
-      ((continuous_snd.comp_continuousOn h1).inner (continuous_snd.comp_continuousOn h2))
+        eInner (AN.Jstd n (fderiv ℝ u (s, t) (1, 0))) (fderiv ℝ u (s, t) (0, 1))) rect :=
+    continuousOn_eInner
+      ((AN.Jstd n).continuous.comp_continuousOn
+        ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd_c))
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_c)
   exact (continuousAt_integral_Icc_of_continuousOn hδ hF_c).continuousWithinAt
 
 lemma continuousOn_bubbleSupEnergyDensity {n : ℕ} {R : ℝ} {u : ℝ × ℝ → AN.NeckTarget n}
     (hu_cd : ∀ z ∈ AN.bubbleNeckDomain R, ContDiffAt ℝ ⊤ u z) :
     ContinuousOn (bubbleSupEnergyDensity n u) (Set.Icc (-R) R) := by
   intro s₀ hs₀
-  have habs : |s₀| ≤ R := abs_le.mpr hs₀
-  obtain ⟨δ, hδ, hstrip⟩ := exists_strip_contDiffAt_two hu_cd habs
+  obtain ⟨δ, hδ, hstrip⟩ := exists_strip_contDiffAt_two hu_cd (abs_le.mpr hs₀)
   let rect := Set.Icc (s₀ - δ) (s₀ + δ) ×ˢ Set.Icc (0 : ℝ) 1
   have hfd_c : ContinuousOn (fderiv ℝ u) rect := fun p hp =>
     ((hstrip p hp).fderiv_right (m := 0) (by norm_num)).continuousAt.continuousWithinAt
@@ -221,14 +220,43 @@ lemma continuousOn_bubbleSupEnergyDensity {n : ℕ} {R : ℝ} {u : ℝ × ℝ �
 
 /-! ### Derivative of the symplectic action and Stokes' identity -/
 
-/-- For every interior slice `s₀ ∈ (-R, R)`, `A'(s₀) = D(s₀)`. -/
-lemma hasDerivAt_bubbleAction {n : ℕ} {R : ℝ} {u : ℝ × ℝ → AN.NeckTarget n}
-    (hu_cd : ∀ z ∈ AN.bubbleNeckDomain R, ContDiffAt ℝ ⊤ u z)
-    (hu_per : ∀ s t : ℝ, |s| ≤ R → u (s, t + 1) = u (s, t))
-    {s₀ : ℝ} (hs₀ : s₀ ∈ Set.Ioo (-R) R) :
-    HasDerivAt (bubbleAction n u) (bubbleEnergyDensity n u s₀) s₀ := by
-  have habs_lt : |s₀| < R := abs_lt.mpr hs₀
-  obtain ⟨δ, hδ, hstrip⟩ := exists_strip_contDiffAt_two hu_cd habs_lt.le
+private lemma hasDerivAt_integral_Icc_of_continuousOn {F F' : ℝ → ℝ → ℝ} {s₀ δ : ℝ} (hδ : 0 < δ)
+    (hF_cont : ContinuousOn (Function.uncurry F) (Set.Icc (s₀ - δ) (s₀ + δ) ×ˢ Set.Icc (0 : ℝ) 1))
+    (hF'_cont : ContinuousOn (Function.uncurry F') (Set.Icc (s₀ - δ) (s₀ + δ) ×ˢ Set.Icc (0 : ℝ) 1))
+    (hF_deriv : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ s ∈ Metric.ball s₀ δ,
+      HasDerivAt (fun σ => F σ t) (F' s t) s) :
+    HasDerivAt (fun s => ∫ t in Set.Icc (0 : ℝ) 1, F s t)
+      (∫ t in Set.Icc (0 : ℝ) 1, F' s₀ t) s₀ := by
+  obtain ⟨M, hM⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn hF'_cont
+  have hs₀_icc : s₀ ∈ Set.Icc (s₀ - δ) (s₀ + δ) := ⟨by linarith only [hδ], by linarith only [hδ]⟩
+  have hF_s_cont : ∀ s ∈ Set.Icc (s₀ - δ) (s₀ + δ), ContinuousOn (F s) (Set.Icc (0 : ℝ) 1) :=
+    fun s hs => hF_cont.comp ((continuousOn_const (c := s)).prod continuousOn_id) fun t ht => ⟨hs, ht⟩
+  have hF'_s₀_cont : ContinuousOn (F' s₀) (Set.Icc (0 : ℝ) 1) :=
+    hF'_cont.comp ((continuousOn_const (c := s₀)).prod continuousOn_id) fun t ht => ⟨hs₀_icc, ht⟩
+  exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := F) (F' := F')
+    (bound := fun _ => M) (ε := δ) hδ
+    (Filter.Eventually.mono (Icc_mem_nhds (by linarith only [hδ]) (by linarith only [hδ]))
+      fun s hs => (hF_s_cont s hs).aestronglyMeasurable measurableSet_Icc)
+    ((hF_s_cont s₀ hs₀_icc).integrableOn_Icc)
+    (hF'_s₀_cont.aestronglyMeasurable measurableSet_Icc)
+    ((ae_restrict_mem measurableSet_Icc).mono fun t ht s hs => by
+      have hs' : s ∈ Set.Icc (s₀ - δ) (s₀ + δ) := by
+        rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hs
+        exact ⟨by linarith only [hs.1], by linarith only [hs.2]⟩
+      exact hM (s, t) ⟨hs', ht⟩)
+    (MeasureTheory.integrableOn_const.mpr (Or.inr measure_Icc_lt_top))
+    ((ae_restrict_mem measurableSet_Icc).mono fun t ht => fun s hs => hF_deriv t ht s hs)).2
+
+private lemma hasDerivAt_integral_action_raw {n : ℕ} {u : ℝ × ℝ → AN.NeckTarget n}
+    {s₀ δ : ℝ} (hδ : 0 < δ)
+    (hstrip : ∀ p ∈ Set.Icc (s₀ - δ) (s₀ + δ) ×ˢ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ 2 u p) :
+    HasDerivAt
+      (fun s => ∫ t in Set.Icc (0 : ℝ) 1,
+        eInner (AN.Jstd n (u (s, t))) (fderiv ℝ u (s, t) (0, 1)))
+      (∫ t in Set.Icc (0 : ℝ) 1,
+        (eInner (AN.Jstd n (fderiv ℝ u (s₀, t) (1, 0))) (fderiv ℝ u (s₀, t) (0, 1)) +
+          eInner (AN.Jstd n (u (s₀, t))) (fderiv ℝ (fderiv ℝ u) (s₀, t) (1, 0) (0, 1))))
+      s₀ := by
   let rect := Set.Icc (s₀ - δ) (s₀ + δ) ×ˢ Set.Icc (0 : ℝ) 1
   let F : ℝ → ℝ → ℝ := fun s t =>
     eInner (AN.Jstd n (u (s, t))) (fderiv ℝ u (s, t) (0, 1))
@@ -255,64 +283,35 @@ lemma hasDerivAt_bubbleAction {n : ℕ} {R : ℝ} {u : ℝ × ℝ → AN.NeckTar
   have hfd2_c : ContinuousOn (fderiv ℝ (fderiv ℝ u)) rect := fun p hp =>
     (((hstrip p hp).fderiv_right (m := 1) (by norm_num)).fderiv_right (m := 0)
       (by norm_num)).continuousAt.continuousWithinAt
-  have hF_cont : ContinuousOn (Function.uncurry F) rect := by
-    have h1 : ContinuousOn (fun p : ℝ × ℝ => AN.Jstd n (u p)) rect :=
-      (AN.Jstd n).continuous.comp_continuousOn hu_c
-    have h2 : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ u p (0, 1)) rect :=
-      (ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_c
-    exact ((continuous_fst.comp_continuousOn h1).inner (continuous_fst.comp_continuousOn h2)).add
-      ((continuous_snd.comp_continuousOn h1).inner (continuous_snd.comp_continuousOn h2))
+  have hF_cont : ContinuousOn (Function.uncurry F) rect :=
+    continuousOn_eInner ((AN.Jstd n).continuous.comp_continuousOn hu_c)
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_c)
   have hF'_cont : ContinuousOn (Function.uncurry F') rect := by
-    have h_us : ContinuousOn (fun p : ℝ × ℝ => AN.Jstd n (fderiv ℝ u p (1, 0))) rect :=
-      (AN.Jstd n).continuous.comp_continuousOn
-        ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd_c)
-    have h_ut : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ u p (0, 1)) rect :=
-      (ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_c
-    have h_Ju : ContinuousOn (fun p : ℝ × ℝ => AN.Jstd n (u p)) rect :=
-      (AN.Jstd n).continuous.comp_continuousOn hu_c
-    have h_ust : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ (fderiv ℝ u) p (1, 0) (0, 1)) rect :=
-      (ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn
-        ((ContinuousLinearMap.apply ℝ (ℝ × ℝ →L[ℝ] AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd2_c)
-    have ht1 : ContinuousOn
-        (fun p : ℝ × ℝ => eInner (AN.Jstd n (fderiv ℝ u p (1, 0))) (fderiv ℝ u p (0, 1))) rect :=
-      ((continuous_fst.comp_continuousOn h_us).inner (continuous_fst.comp_continuousOn h_ut)).add
-        ((continuous_snd.comp_continuousOn h_us).inner (continuous_snd.comp_continuousOn h_ut))
-    have ht2 : ContinuousOn
-        (fun p : ℝ × ℝ => eInner (AN.Jstd n (u p)) (fderiv ℝ (fderiv ℝ u) p (1, 0) (0, 1))) rect :=
-      ((continuous_fst.comp_continuousOn h_Ju).inner (continuous_fst.comp_continuousOn h_ust)).add
-        ((continuous_snd.comp_continuousOn h_Ju).inner (continuous_snd.comp_continuousOn h_ust))
+    have ht1 := continuousOn_eInner
+      ((AN.Jstd n).continuous.comp_continuousOn
+        ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd_c))
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_c)
+    have ht2 := continuousOn_eInner
+      ((AN.Jstd n).continuous.comp_continuousOn hu_c)
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn
+        ((ContinuousLinearMap.apply ℝ (ℝ × ℝ →L[ℝ] AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd2_c))
     exact ht1.add ht2
-  have hcomp : IsCompact rect := isCompact_Icc.prod isCompact_Icc
-  obtain ⟨M, hM⟩ := hcomp.exists_bound_of_continuousOn hF'_cont
-  have hs₀_icc : s₀ ∈ Set.Icc (s₀ - δ) (s₀ + δ) := ⟨by linarith only [hδ], by linarith only [hδ]⟩
-  have hF_s_cont : ∀ s ∈ Set.Icc (s₀ - δ) (s₀ + δ), ContinuousOn (F s) (Set.Icc (0 : ℝ) 1) :=
-    fun s hs => hF_cont.comp (continuousOn_const.prod continuousOn_id) fun t ht => ⟨hs, ht⟩
-  have hF'_s₀_cont : ContinuousOn (F' s₀) (Set.Icc (0 : ℝ) 1) :=
-    hF'_cont.comp (continuousOn_const.prod continuousOn_id) fun t ht => ⟨hs₀_icc, ht⟩
-  have h_int_deriv : HasDerivAt (fun s => ∫ t in Set.Icc (0 : ℝ) 1, F s t)
-      (∫ t in Set.Icc (0 : ℝ) 1, F' s₀ t) s₀ := by
-    refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := F) (F' := F')
-      (bound := fun _ => M) (ε := δ) hδ
-      (Filter.Eventually.mono (Icc_mem_nhds (by linarith only [hδ]) (by linarith only [hδ]))
-        fun s hs => (hF_s_cont s hs).aestronglyMeasurable measurableSet_Icc)
-      ((hF_s_cont s₀ hs₀_icc).integrableOn_Icc)
-      (hF'_s₀_cont.aestronglyMeasurable measurableSet_Icc)
-      ((ae_restrict_mem measurableSet_Icc).mono fun t ht s hs => by
-        have hs' : s ∈ Set.Icc (s₀ - δ) (s₀ + δ) := by
-          rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hs
-          exact ⟨by linarith only [hs.1], by linarith only [hs.2]⟩
-        exact hM (s, t) ⟨hs', ht⟩)
-      (MeasureTheory.integrableOn_const.mpr (Or.inr measure_Icc_lt_top))
-      ((ae_restrict_mem measurableSet_Icc).mono fun t ht => fun s hs => hF_deriv t ht s hs)).2
-  have h_half := h_int_deriv.const_mul (1 / 2 : ℝ)
-  -- Integrate by parts in t using periodicity at the interior slice s₀
+  exact hasDerivAt_integral_Icc_of_continuousOn hδ hF_cont hF'_cont hF_deriv
+
+private lemma integral_t_deriv_zero {n : ℕ} {R : ℝ} {u : ℝ × ℝ → AN.NeckTarget n}
+    (hu_per : ∀ s t : ℝ, |s| ≤ R → u (s, t + 1) = u (s, t))
+    {s₀ : ℝ} (habs_lt : |s₀| < R)
+    (hslice : ∀ t ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ 2 u (s₀, t)) :
+    (∫ t in Set.Icc (0 : ℝ) 1,
+      (eInner (AN.Jstd n (fderiv ℝ u (s₀, t) (0, 1))) (fderiv ℝ u (s₀, t) (1, 0)) +
+        eInner (AN.Jstd n (u (s₀, t))) (fderiv ℝ (fderiv ℝ u) (s₀, t) (0, 1) (1, 0)))) = 0 := by
   let G : ℝ → ℝ := fun t => eInner (AN.Jstd n (u (s₀, t))) (fderiv ℝ u (s₀, t) (1, 0))
   let G' : ℝ → ℝ := fun t =>
     eInner (AN.Jstd n (fderiv ℝ u (s₀, t) (0, 1))) (fderiv ℝ u (s₀, t) (1, 0)) +
       eInner (AN.Jstd n (u (s₀, t))) (fderiv ℝ (fderiv ℝ u) (s₀, t) (0, 1) (1, 0))
   have hG_deriv : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt G (G' t) t := by
     intro t ht
-    have h2 : ContDiffAt ℝ 2 u (s₀, t) := hstrip (s₀, t) ⟨hs₀_icc, ht⟩
+    have h2 : ContDiffAt ℝ 2 u (s₀, t) := hslice t ht
     have h1 : HasDerivAt (fun τ => AN.Jstd n (u (s₀, τ)))
         (AN.Jstd n (fderiv ℝ u (s₀, t) (0, 1))) t :=
       (AN.Jstd n).hasFDerivAt.comp_hasDerivAt t (hasDerivAt_slice_t_of_contDiffAt h2)
@@ -320,70 +319,102 @@ lemma hasDerivAt_bubbleAction {n : ℕ} {R : ℝ} {u : ℝ × ℝ → AN.NeckTar
         (fderiv ℝ (fderiv ℝ u) (s₀, t) (0, 1) (1, 0)) t :=
       hasDerivAt_fderiv_dir_t_of_contDiffAt h2
     exact hasDerivAt_eInner h1 h2'
+  have hu_s : ContinuousOn (fun t => u (s₀, t)) (Set.Icc (0 : ℝ) 1) := fun t ht =>
+    ((hslice t ht).continuousAt.comp (continuousAt_const.prod continuousAt_id)).continuousWithinAt
+  have hfd_s : ContinuousOn (fun t => fderiv ℝ u (s₀, t)) (Set.Icc (0 : ℝ) 1) := fun t ht =>
+    (((hslice t ht).fderiv_right (m := 0) (by norm_num)).continuousAt.comp
+      (continuousAt_const.prod continuousAt_id)).continuousWithinAt
+  have hfd2_s : ContinuousOn (fun t => fderiv ℝ (fderiv ℝ u) (s₀, t)) (Set.Icc (0 : ℝ) 1) := fun t ht =>
+    ((((hslice t ht).fderiv_right (m := 1) (by norm_num)).fderiv_right (m := 0)
+      (by norm_num)).continuousAt.comp (continuousAt_const.prod continuousAt_id)).continuousWithinAt
   have hG'_cont : ContinuousOn G' (Set.Icc (0 : ℝ) 1) := by
-    have hslice : ContinuousOn (fun t : ℝ => (s₀, t)) (Set.Icc (0 : ℝ) 1) :=
-      continuousOn_const.prod continuousOn_id
-    have hu_s : ContinuousOn (fun t => u (s₀, t)) (Set.Icc (0 : ℝ) 1) :=
-      hu_c.comp hslice fun t ht => ⟨hs₀_icc, ht⟩
-    have hfd_s : ContinuousOn (fun t => fderiv ℝ u (s₀, t)) (Set.Icc (0 : ℝ) 1) :=
-      hfd_c.comp hslice fun t ht => ⟨hs₀_icc, ht⟩
-    have hfd2_s : ContinuousOn (fun t => fderiv ℝ (fderiv ℝ u) (s₀, t)) (Set.Icc (0 : ℝ) 1) :=
-      hfd2_c.comp hslice fun t ht => ⟨hs₀_icc, ht⟩
-    have h1 : ContinuousOn (fun t => AN.Jstd n (fderiv ℝ u (s₀, t) (0, 1))) (Set.Icc (0 : ℝ) 1) :=
-      (AN.Jstd n).continuous.comp_continuousOn
-        ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_s)
-    have h2 : ContinuousOn (fun t => fderiv ℝ u (s₀, t) (1, 0)) (Set.Icc (0 : ℝ) 1) :=
-      (ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd_s
-    have h3 : ContinuousOn (fun t => AN.Jstd n (u (s₀, t))) (Set.Icc (0 : ℝ) 1) :=
-      (AN.Jstd n).continuous.comp_continuousOn hu_s
-    have h4 : ContinuousOn (fun t => fderiv ℝ (fderiv ℝ u) (s₀, t) (0, 1) (1, 0)) (Set.Icc (0 : ℝ) 1) :=
-      (ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn
-        ((ContinuousLinearMap.apply ℝ (ℝ × ℝ →L[ℝ] AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd2_s)
-    have ht1 : ContinuousOn (fun t =>
-        eInner (AN.Jstd n (fderiv ℝ u (s₀, t) (0, 1))) (fderiv ℝ u (s₀, t) (1, 0))) (Set.Icc (0 : ℝ) 1) :=
-      ((continuous_fst.comp_continuousOn h1).inner (continuous_fst.comp_continuousOn h2)).add
-        ((continuous_snd.comp_continuousOn h1).inner (continuous_snd.comp_continuousOn h2))
-    have ht2 : ContinuousOn (fun t =>
-        eInner (AN.Jstd n (u (s₀, t))) (fderiv ℝ (fderiv ℝ u) (s₀, t) (0, 1) (1, 0))) (Set.Icc (0 : ℝ) 1) :=
-      ((continuous_fst.comp_continuousOn h3).inner (continuous_fst.comp_continuousOn h4)).add
-        ((continuous_snd.comp_continuousOn h3).inner (continuous_snd.comp_continuousOn h4))
+    have ht1 := continuousOn_eInner
+      ((AN.Jstd n).continuous.comp_continuousOn
+        ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_s))
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd_s)
+    have ht2 := continuousOn_eInner
+      ((AN.Jstd n).continuous.comp_continuousOn hu_s)
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn
+        ((ContinuousLinearMap.apply ℝ (ℝ × ℝ →L[ℝ] AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd2_s))
     exact ht1.add ht2
-  have hG_int_zero : (∫ t in Set.Icc (0 : ℝ) 1, G' t) = 0 := by
-    rw [MeasureTheory.integral_Icc_eq_integral_Ioc,
-      ← intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1)]
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (fun t ht => hG_deriv t (by rwa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht))
-      (hG'_cont.intervalIntegrable_of_Icc (by norm_num : (0 : ℝ) ≤ 1))]
-    have hG1 : G 1 = G 0 := by
-      simp only [G]
-      have hu1 : u (s₀, 1) = u (s₀, 0) := by simpa using hu_per s₀ 0 habs_lt.le
-      have hfd1 : fderiv ℝ u (s₀, 1) = fderiv ℝ u (s₀, 0) := by
-        simpa using fderiv_periodic_t_interior hu_per habs_lt 0
-      rw [hu1, hfd1]
-    linarith only [hG1]
-  have hdiff_eq : ∀ t ∈ Set.Icc (0 : ℝ) 1, F' s₀ t - G' t =
+  rw [MeasureTheory.integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1)]
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun t ht => hG_deriv t (by rwa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht))
+    (hG'_cont.intervalIntegrable_of_Icc (by norm_num : (0 : ℝ) ≤ 1))]
+  have hG1 : G 1 = G 0 := by
+    simp only [G]
+    have hu1 : u (s₀, 1) = u (s₀, 0) := by simpa using hu_per s₀ 0 habs_lt.le
+    have hfd1 : fderiv ℝ u (s₀, 1) = fderiv ℝ u (s₀, 0) := by
+      simpa using fderiv_periodic_t_interior hu_per habs_lt 0
+    rw [hu1, hfd1]
+  linarith only [hG1]
+
+/-- For every interior slice `s₀ ∈ (-R, R)`, `A'(s₀) = D(s₀)`. -/
+lemma hasDerivAt_bubbleAction {n : ℕ} {R : ℝ} {u : ℝ × ℝ → AN.NeckTarget n}
+    (hu_cd : ∀ z ∈ AN.bubbleNeckDomain R, ContDiffAt ℝ ⊤ u z)
+    (hu_per : ∀ s t : ℝ, |s| ≤ R → u (s, t + 1) = u (s, t))
+    {s₀ : ℝ} (hs₀ : s₀ ∈ Set.Ioo (-R) R) :
+    HasDerivAt (bubbleAction n u) (bubbleEnergyDensity n u s₀) s₀ := by
+  have habs_lt : |s₀| < R := abs_lt.mpr hs₀
+  obtain ⟨δ, hδ, hstrip⟩ := exists_strip_contDiffAt_two hu_cd habs_lt.le
+  have hs₀_icc : s₀ ∈ Set.Icc (s₀ - δ) (s₀ + δ) := ⟨by linarith only [hδ], by linarith only [hδ]⟩
+  have hslice : ∀ t ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ 2 u (s₀, t) :=
+    fun t ht => hstrip (s₀, t) ⟨hs₀_icc, ht⟩
+  have h_half := (hasDerivAt_integral_action_raw hδ hstrip).const_mul (1 / 2 : ℝ)
+  have hG_int_zero := integral_t_deriv_zero hu_per habs_lt hslice
+  let F' : ℝ → ℝ := fun t =>
+    eInner (AN.Jstd n (fderiv ℝ u (s₀, t) (1, 0))) (fderiv ℝ u (s₀, t) (0, 1)) +
+      eInner (AN.Jstd n (u (s₀, t))) (fderiv ℝ (fderiv ℝ u) (s₀, t) (1, 0) (0, 1))
+  let G' : ℝ → ℝ := fun t =>
+    eInner (AN.Jstd n (fderiv ℝ u (s₀, t) (0, 1))) (fderiv ℝ u (s₀, t) (1, 0)) +
+      eInner (AN.Jstd n (u (s₀, t))) (fderiv ℝ (fderiv ℝ u) (s₀, t) (0, 1) (1, 0))
+  have hu_s : ContinuousOn (fun t => u (s₀, t)) (Set.Icc (0 : ℝ) 1) := fun t ht =>
+    ((hslice t ht).continuousAt.comp (continuousAt_const.prod continuousAt_id)).continuousWithinAt
+  have hfd_s : ContinuousOn (fun t => fderiv ℝ u (s₀, t)) (Set.Icc (0 : ℝ) 1) := fun t ht =>
+    (((hslice t ht).fderiv_right (m := 0) (by norm_num)).continuousAt.comp
+      (continuousAt_const.prod continuousAt_id)).continuousWithinAt
+  have hfd2_s : ContinuousOn (fun t => fderiv ℝ (fderiv ℝ u) (s₀, t)) (Set.Icc (0 : ℝ) 1) := fun t ht =>
+    ((((hslice t ht).fderiv_right (m := 1) (by norm_num)).fderiv_right (m := 0)
+      (by norm_num)).continuousAt.comp (continuousAt_const.prod continuousAt_id)).continuousWithinAt
+  have hF'_c : ContinuousOn F' (Set.Icc (0 : ℝ) 1) :=
+    (continuousOn_eInner
+      ((AN.Jstd n).continuous.comp_continuousOn
+        ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd_s))
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_s)).add
+    (continuousOn_eInner ((AN.Jstd n).continuous.comp_continuousOn hu_s)
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn
+        ((ContinuousLinearMap.apply ℝ (ℝ × ℝ →L[ℝ] AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd2_s)))
+  have hG'_c : ContinuousOn G' (Set.Icc (0 : ℝ) 1) :=
+    (continuousOn_eInner
+      ((AN.Jstd n).continuous.comp_continuousOn
+        ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd_s))
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn hfd_s)).add
+    (continuousOn_eInner ((AN.Jstd n).continuous.comp_continuousOn hu_s)
+      ((ContinuousLinearMap.apply ℝ (AN.NeckTarget n) (1, 0)).continuous.comp_continuousOn
+        ((ContinuousLinearMap.apply ℝ (ℝ × ℝ →L[ℝ] AN.NeckTarget n) (0, 1)).continuous.comp_continuousOn hfd2_s)))
+  have hdiff_eq : ∀ t ∈ Set.Icc (0 : ℝ) 1, F' t - G' t =
       2 * eInner (AN.Jstd n (fderiv ℝ u (s₀, t) (1, 0))) (fderiv ℝ u (s₀, t) (0, 1)) := by
     intro t ht
     simp only [F', G']
     have hsymm : fderiv ℝ (fderiv ℝ u) (s₀, t) (1, 0) (0, 1) =
         fderiv ℝ (fderiv ℝ u) (s₀, t) (0, 1) (1, 0) :=
-      (hstrip (s₀, t) ⟨hs₀_icc, ht⟩).isSymmSndFDerivAt (by norm_num) (1, 0) (0, 1)
+      (hslice t ht).isSymmSndFDerivAt (by norm_num) (1, 0) (0, 1)
     rw [hsymm]
     have hskew : eInner (AN.Jstd n (fderiv ℝ u (s₀, t) (0, 1))) (fderiv ℝ u (s₀, t) (1, 0)) =
         -eInner (AN.Jstd n (fderiv ℝ u (s₀, t) (1, 0))) (fderiv ℝ u (s₀, t) (0, 1)) := by
       rw [eInner_Jstd_skew, eInner_comm]
     linarith only [hskew]
-  have hval : (1 / 2 : ℝ) * (∫ t in Set.Icc (0 : ℝ) 1, F' s₀ t) = bubbleEnergyDensity n u s₀ := by
-    have hsub : (∫ t in Set.Icc (0 : ℝ) 1, (F' s₀ t - G' t)) =
-        (∫ t in Set.Icc (0 : ℝ) 1, F' s₀ t) - (∫ t in Set.Icc (0 : ℝ) 1, G' t) :=
-      MeasureTheory.integral_sub hF'_s₀_cont.integrableOn_Icc hG'_cont.integrableOn_Icc
-    have h2 : (∫ t in Set.Icc (0 : ℝ) 1, (F' s₀ t - G' t)) =
-        2 * bubbleEnergyDensity n u s₀ := by
-      rw [bubbleEnergyDensity, ← integral_mul_left]
-      exact MeasureTheory.setIntegral_congr_fun measurableSet_Icc hdiff_eq
+  have hsub : (∫ t in Set.Icc (0 : ℝ) 1, (F' t - G' t)) =
+      (∫ t in Set.Icc (0 : ℝ) 1, F' t) - (∫ t in Set.Icc (0 : ℝ) 1, G' t) :=
+    MeasureTheory.integral_sub hF'_c.integrableOn_Icc hG'_c.integrableOn_Icc
+  have h2 : (∫ t in Set.Icc (0 : ℝ) 1, (F' t - G' t)) = 2 * bubbleEnergyDensity n u s₀ := by
+    rw [bubbleEnergyDensity, ← integral_mul_left]
+    exact MeasureTheory.setIntegral_congr_fun measurableSet_Icc hdiff_eq
+  have hval : (1 / 2 : ℝ) * (∫ t in Set.Icc (0 : ℝ) 1, F' t) = bubbleEnergyDensity n u s₀ := by
     linarith only [hsub, h2, hG_int_zero]
-  rw [hval] at h_half
-  exact h_half
+  change HasDerivAt (bubbleAction n u) ((1 / 2 : ℝ) * ∫ t in Set.Icc (0 : ℝ) 1, F' t) s₀ at h_half
+  rwa [hval] at h_half
 
 /-- Stokes' identity on the finite cylinder `[-r, r] × S¹`:
 `∫_{-r}^r D(s) ds = A(r) - A(-r)`. -/
