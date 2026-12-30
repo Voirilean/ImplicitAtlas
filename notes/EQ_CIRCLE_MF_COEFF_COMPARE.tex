@@ -1,0 +1,38 @@
+\section*{EQ\_CIRCLE\_MF\_COEFF\_COMPARE}
+
+Source: Pardon, arXiv:1309.2370v6, (8.7.44) and (8.7.54).
+
+\paragraph{Statement.}
+Let $Y\xrightarrow{f}T\xrightarrow{j}\widetilde Z_{\mathrm{res}}$ and
+$b\colon Y\to\widetilde Z_B$ be semisimplicial maps, where
+$\widetilde Z_{\mathrm{res}}$ is the semisimplicial set of augmented MF
+resolution cells of the second flow category $E'$ (with the same generator
+action as $E$) and $\widetilde Z_B$ carries the mixed MF data.  Assume that for
+every simplex $v$ of $Y$ the cell $j(f(v))$ and the mixed cell over $b(v)$ have
+the same underlying map and the same top coefficient.  Let $D$ on $T$ be the
+restriction of the MF nerve diagram and $D_Y$ on $Y$ the restriction of
+$\mathrm{diag}_B$.  Then there is a comparison
+$\mathrm{DescentComparison}(f, D_Y, H^0 D)$.
+
+\paragraph{Proof.}
+For a vertex $v$ both carriers are the completed module $R[[P_w]]$ over the same
+base point $w$ (from the hypothesis in degree $0$ and
+\texttt{MFMixedNerveData.proj\_eq}).  The predicate
+\texttt{IsMFNovikovCarrier} on both sides gives a degree preserving
+$\Lambda$-linear isomorphism $\phi_v$.  For every $n$-simplex, the two nerve
+maps are given by the finite sums of \texttt{IsMFResolutionDiagram} and of
+\texttt{nerve\_eq}; their terms agree after reindexing the generators, so
+$\phi_{\mathrm{last}}\circ D_Y(\sigma)=D(f\sigma)\circ\phi_{\mathrm{first}}$.
+For $n=0$ this makes $\phi_v$ a chain isomorphism, hence an isomorphism in
+$H^0$.  For $n=1$ the edge square commutes strictly, hence up to the zero
+homotopy.
+
+\paragraph{Lean.}
+\texttt{ImplicitAtlas.Impl.Full.EQ.CircleMFCoefficientCompare.Main.proved};
+the simplexwise commutation is the local fact \texttt{nat} there, built on
+\texttt{match\_map} and \texttt{exists\_carrierEquiv}.
+
+\paragraph{Scope.}
+The hypothesis identifying the coefficients is assumed, not constructed.  No
+claim is made about the projections being trivial Kan fibrations or about
+degenerate edges.
