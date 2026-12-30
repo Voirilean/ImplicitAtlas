@@ -1,0 +1,37 @@
+\section*{XT3\_GW\_CHART\_T2: the thickened moduli spaces are Hausdorff}
+
+Source: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~9.2.4 (the topology on
+$\overline{M}_I$).
+
+\paragraph{Statement.}
+(A) For $I\neq\emptyset$ the map $x\mapsto(\mathrm{image}(x),(e_\alpha(x))_\alpha)$ is injective,
+and the topology induced by the Hausdorff distance of images together with the parameters is
+Hausdorff.
+(B) Under compatibility of the Deligne--Mumford topologies and continuity of the reordering maps,
+every topology allowed by \texttt{Vertical.TopologyFor} (all index sets $I$, including
+$I=\emptyset$) makes the chart space Hausdorff.
+
+\paragraph{Proof of (A).}
+Let two thickened maps $a,b$ have equal images and equal parameters. Fix $\alpha_0\in I$. The fibre
+identification gives $\phi^a_{\alpha_0}=\mathrm{realise}_{m_a}\circ\kappa_a$ and
+$\phi^b_{\alpha_0}=\mathrm{realise}_{m_b}\circ\kappa_b$, where $\kappa_a,\kappa_b$ are isomorphisms
+of marked nodal curves from the domain with the intersection points added to a relabelled fibre of
+the universal family. Since the images agree, every $z$ in the domain of $a$ has a $w$ in the
+domain of $b$ with $\phi^b_\alpha(w)=\phi^a_\alpha(z)$ for all $\alpha$ and $u_b(w)=u_a(z)$.
+Comparing the projections to the base of the family at $\alpha_0$ gives $m_a=m_b$, and injectivity
+of $\mathrm{realise}_{m_a}$ gives $w=\kappa_b^{-1}\kappa_a(z)$. Hence $\kappa_b^{-1}\kappa_a$
+intertwines $u$ and all the $\phi_\alpha$. It preserves the first $n$ marks because relabelling the
+auxiliary points fixes them. So $a\cong b$.
+
+The images are compact (the domain is compact and $u$, $\phi_\alpha$ are continuous), and two
+distinct compact sets have positive Hausdorff distance for a metric inducing the product topology;
+balls of radius at most half that distance are disjoint. Two points are therefore separated either
+by their images or by their parameters (the obstruction spaces are finite-dimensional with the
+module topology).
+
+\paragraph{Proof of (B).}
+For $I\neq\emptyset$, \texttt{TopologyFor} provides a graph metric, so (A) applies. For
+$I=\emptyset$ the topology transported to the stable map space presents the Gromov topology, and
+the Gromov neighbourhood bases of distinct points contain disjoint members
+(\texttt{GromovSeparated}); the transport is injective, so the chart space is Hausdorff.

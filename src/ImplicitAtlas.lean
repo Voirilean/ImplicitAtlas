@@ -919,6 +919,7 @@ import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.ShrinkingCorrection
 import ImplicitAtlas.Impl.Full.GW.ArithmeticGenus.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
+import ImplicitAtlas.Impl.Full.GW.ChartSeparated.Basic
 import ImplicitAtlas.Impl.Full.GW.DMMetrics.Basic
 import ImplicitAtlas.Impl.Full.GW.FirstChernPairing.Basic
 import ImplicitAtlas.Impl.Full.GW.ForgetStable.Main
