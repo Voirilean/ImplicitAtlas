@@ -115,3 +115,34 @@ $\sum_K s_K=2\delta+n$ 给出
 当 $\ell=r=0$ 时，\texttt{Label.zero\_variation} 直接使用原片和恒等同构。
 \texttt{variation\_reduction} 因此只在 $\ell+r>0$ 时需要上述较弱的输入，
 仍保留节点分类、光滑曲线普通点的碰撞极限和正亏格最小稳定型的聚点条件。
+
+\paragraph{节点处的非线性局部构造。}
+取两个在原点消失、范数不超过 $M$ 的全纯场 $u,v$，在半径 $r$ 的圆盘中令
+$A(x)=tu(x)/x$、$B(y)=tv(y)/y$，商在原点用导数延拓。由 Schwarz 引理，
+$|t|M<r$ 时两单位不消失。\texttt{BranchUnit.realize} 实现坐标
+\[
+  X=x\frac{(1-A(x))(1-B(0))}{1-B(y)},\qquad
+  Y=y\frac{(1-B(y))(1-A(0))}{1-A(x)}.
+\]
+在两个轴上分别得到 $x-tu(x)$、$y-tv(y)$，并有
+$XY=xy(1-tu'(0))(1-tv'(0))$。该坐标变换在原点是保参数的双全纯芽。
+
+\texttt{Smoothing.submersion} 将三个重叠数据取零，任意指定所有平滑方向，
+借助有界线性 Cousin 方程证明平滑向量的微分 $L$ 为满射。
+在居中的底坐标上记平滑向量为 $f$，并取 $L$ 的线性右逆 $R$。
+映射 $H(v)=v+R(f(v)-Lv)$ 的微分为恒等，且 $LH=f$。
+\texttt{Smoothing.adjustment} 用局部逆函数求解指定平滑向量的方程，保留横向分量。
+\texttt{Smoothing.strata} 在同一个邻域上用零坐标集精确编号剩余节点。
+\texttt{Smoothing.slice} 将参数切片搬回原底流形。
+\texttt{Smoothing.near\_nodes} 对于任一第二族，在所有节点邻域同时给出全纯的逐纤维双射，
+保持奇异点，并且在中心纤维上给出指明的同构。这里的底映射由
+\texttt{Smoothing.match\_base} 构造。与其余光滑片的匹配仍需要独立的解析拼接。
+
+\paragraph{重叠处的一阶相容。}
+\texttt{Transport.read\_ok} 对配对后的第二族坐标变换求底方向导数，
+除以中心的圆盘导数得到相容的线性 Cousin 数据。该相容性来自坐标变换的链式法则，
+而非任意数据的可解性。\texttt{Transport.compensate} 把给定的相容一阶导数
+积分成精确满足平滑方程的解析底曲线。圆盘上取 $z-tw_i(z)$，节点上取前述有理单位。
+由 \texttt{Transport.moving}，另一支坐标的变动不改变本轴上的一阶修正。
+\texttt{Transport.matched\_jets} 因此用同一配对覆盖给出每一切向量方向上
+所有重叠处相同的值与导数。平滑分量精确求解，重叠的高阶项尚未求解。
