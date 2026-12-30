@@ -1,0 +1,747 @@
+\section*{Regular sections and the supported Euler pairing}
+
+This note concerns the last step of Pardon, arXiv:1309.2370v6,
+Proposition 5.3.4 (p.~45), with Definition 5.3.1, (5.3.1)--(5.3.2),
+Definition 5.3.2 and Lemma 5.2.6 (p.~43).
+Write $X=s^{-1}(0)$, $n=\dim B$, $r=\operatorname{rk} E$, and
+let $U\supset X$ be any open neighbourhood. The translation uses the conventions
+in \texttt{SA.SectionEuler}. The equation factor comes first in the local product.
+The cup product has the test class first and the supported Euler class second.
+One common sign for all coefficient rings is required.
+Pardon invokes elementary duality at this point. The explicit
+staircase, its comparison with the half-space cocycle, and the
+change-of-charts calculation below are our chain-level implementation
+of that step. We found no direct reference for these particular
+cochain formulas.
+
+\paragraph{The regular locus and the empty case.}
+In \texttt{Sign.RegularCase.regular\_zero\_chart}, all obstruction coordinates
+at the empty index vanish, so the differential of the thickened equation
+is the differential of the section composed with the first projection.
+Surjectivity on the zeros gives \texttt{empty\_covers}. In particular,
+the formula for a virtual functional can be applied at the empty finite subatlas,
+even when the original index type is infinite.
+If $X=\varnothing$, the orientation complex has vanishing cohomology by
+the normalized stalk vanishing theorem (\texttt{empty\_orientation}).
+On the base, a marked pair cover of $(U,U)$ refines to its marked part,
+so every relative class vanishes (\texttt{rel\_zero}).
+Thus \texttt{empty\_case} proves the entire formula for every sign.
+This includes $n<r$ since a surjective derivative at a zero would imply $r\le n$.
+
+\paragraph{The local Euler factor.}
+\texttt{normal\_chart} obtains an open embedding from a neighbourhood of
+$(0,x)$ in $\mathbb R^r\times X$ to $B$. Its zero slice is the inclusion and its
+fibre component is the first projection. The construction uses the implicit function
+theorem for the empty thickening and projects off the trivial obstruction factor.
+In \texttt{eulerOn\_trivial} the graph of the local coordinates of $s$ is pulled
+back through the trivialization in the definition of a Thom class.
+Functoriality of relative pullback gives the half-space class in these coordinates.
+\texttt{eulerOn\_product} specializes this calculation to the first projection
+on the preimage of $U$ in the product chart.
+
+\paragraph{Coefficients and cup products.}
+\texttt{pull\_on\_pair} computes a relative pullback on a given compatible cover
+by mapping its marked indices to the marked copies in the standard pullback cover.
+For an exact inverse image of the marked open one can keep the original ordered
+index set. Both faces then have the original order and naturality of restriction
+gives \texttt{cup\_pull}. \texttt{homCoeff} expresses the Hom local system
+in a pair of trivializations. The conjugation cancels the transport on the fibre
+argument. In \texttt{local\_cup} this turns the pulled-back cup class into
+the product of the transported test class with the pulled-back half-space class.
+
+\paragraph{Supports.}
+\texttt{supported\_cup} constructs a product supported in the intersection
+of the supports. On the product refinement, order the vertices marked for
+the first factor before all other vertices. If a simplex lies in the union
+of the two marked families, its middle vertex is either marked for the
+first factor, so the entire front is marked, or outside the first family,
+so the back lies in the second. Thus the product vanishes there.
+\texttt{cup\_order} proves independence of the ordering by duplicating the
+cover, using the two orders on the two copies and refining back to either
+side. For a refinement, order the finer vertices first by their coarse image.
+If a tuple has equal consecutive images, one of the two faces also has a
+repeated image. This gives \texttt{cup\_refine} without any restriction on
+the refinement. The face split of \texttt{Data.cupD\_strictMono}, with both
+differentials retained, gives \texttt{cup\_leibniz} and consequently both
+coboundary lemmas \texttt{cup\_exact\_left} and \texttt{cup\_exact\_right}.
+In \texttt{common\_eq} the class on the product cover agrees with every
+common refinement. Descending through the individual coboundaries and
+refinement relations gives \texttt{linear\_left} and \texttt{linear\_right}.
+In particular \texttt{cup\_linear} proves that for fixed second input
+$\beta$, the original predicate \texttt{IsCupProduct} is exactly the graph
+of a linear map from the first input to the relative target.
+
+\paragraph{The augmentation in Lemma 5.2.6.}
+Fix an everywhere regular atlas $T$ on $X$ with empty index type, such as the
+restriction to the empty finite subatlas above. For every compact support,
+\texttt{vertex\_iso} identifies the relative bar construction with the
+single partial complex at the empty vertex. In \texttt{vertex\_representative}
+the same class $x$ on this vertex represents $q^{-1}a'$ both in the diagram
+(A.5.1) and under the pushforward. The transition weight at this vertex is one.
+\texttt{unshift\_push} uses naturality of the homology isomorphism for extension
+along the chain index to express the result in the original homological
+degree $\dim E_\varnothing=0$. The stage of translation simply relabels
+degrees and leaves the differential unchanged.
+The deformation space is $X$ with two redundant coordinates
+(\texttt{zero\_deformation}). This homeomorphism preserves supports and
+identifies the raw obstruction projection with the map from $X$ to the
+origin (\texttt{zero\_pair}, \texttt{zero\_projection}).
+Evaluation on an orientation vector $w$ commutes with that projection.
+By the rank-one statement for the vector fundamental class, the push is
+a scalar times the normalized class. Its evaluation on $w$ is that scalar
+times $w$. Hence \texttt{regular\_formula} gives, for every $w$,
+\[
+  H_0(X\longrightarrow E_\varnothing)
+  \bigl(\operatorname{ev}_w(\operatorname{unshift}(x))\bigr)
+   = [X]^{\rm vir}(a')\,w .
+\]
+Here the left side uses singular chains relative to the complement of the
+full support. This equality concerns the empty-index finite formula. The supported Euler pairing is computed below.
+
+\paragraph{Point generators for an arbitrary regular section.}
+Choose an isomorphism $b$ from $R$ to the orientation line of
+$E_\varnothing$. Evaluation at $b(1)$ is a chain isomorphism
+(\texttt{fixed\_eval\_iso}, \texttt{evaluated\_iso}). The action is trivial
+and tensor decomposition gives the inverse by the dual generator.
+The relabelling is invertible also in the padded degrees
+(\texttt{offset\_iso}, \texttt{unshiftEquiv}). Thus \texttt{ordinary}
+is a linear equivalence from the top compact cohomology to $H_0(X;R)$,
+and \texttt{ordinary\_trace} gives the augmentation formula in this model.
+The map from the origin to any $x\in X$ splits the projection.
+Every singular zero-simplex factors through such a map, hence the
+classes obtained by pushing $b(1)$ to all points span $H_0$
+(\texttt{simplex\_point}, \texttt{H0\_points}).
+Their inverse images under \texttt{ordinary} are \texttt{dualPoint}.
+They span and have trace one by \texttt{dualPoint\_span} and
+\texttt{dualPoint\_value}, respectively.
+The specialization to an arbitrary regular section and any virtual
+functional with the prescribed frames is \texttt{section\_points}.
+No discreteness of $X$ is used.
+
+\paragraph{Restriction and the global product.}
+For $i:X\to U$, the comparison $\Phi$ in \texttt{IsRestriction} is
+injective by uniqueness on representatives and the open/compact comparison
+theorem (\texttt{alpha\_inj}). \texttt{restriction\_primitive} converts a
+zero open class into a relative coboundary after a finite refinement, using
+the unmarked pair cover and the direct-limit zero criterion.
+Suppose a test class restricts to zero. For positive degree, first lift the
+alternating primitive on a finite cover to local Hom coefficient sections.
+The lifting in \texttt{lift\_alt} adapts the compact shrinking used in
+\texttt{Data.exists\_extension} to a cochain with nonzero differential.
+Keep the compact sets covering $X$, the neighbourhoods where alternation
+holds, and the comparison at each point of their compact intersections.
+Augment these neighbourhoods by the old cover and set the primitive to zero
+on tuples involving old labels. This is still alternating
+(\texttt{extendByZero\_alt}). After subtracting its coboundary, the original
+cocycle vanishes on the intersections of the chosen compact sets. For degree
+zero no subtraction is needed. Local constancy in trivializations propagates
+these zero conditions to open neighbourhoods, simultaneously for the finitely
+many tuples. The resulting marked family lifts the original class to a class
+relative to a neighbourhood of $X$ (\texttt{restriction\_away}).
+The supports are then disjoint, and \texttt{euler\_ker} gives zero for
+every allowed cup representative. In particular \texttt{euler\_eq} gives
+equality of the two relative products whenever the tests restrict to the
+same class via the same comparisons. This takes place before compactification.
+When the first support meets $X$ in a single point, \texttt{euler\_point\_support}
+instead gives a lift of the product to that singleton with the same image
+in compactly supported cohomology. It does not assert the normalization
+of this lift.
+
+
+\paragraph{Independence of the neighbourhood.}
+For an open inclusion $V\subset U$ containing the support, restriction
+on relative cohomology is an isomorphism. For surjectivity
+(\texttt{excision\_surj}), glue a section to zero in degree zero. In
+positive degree, use the connecting homomorphism of the first Godement
+sequence on $V$, extend the lower degree class by induction, and apply
+naturality of the connecting map. Injectivity is the excision argument
+used for the local Thom class. In \texttt{orientation\_exc} both coefficient
+maps for the identification $V=U\cap V$ are given on sections, to identify
+the resulting isomorphism with the actual pullback in \texttt{SectionEuler}.
+The comparison maps at $U$ and $V$ agree after restriction because their
+germs agree via the stalk comparison, so the sections agree by the sheaf
+condition (\texttt{restriction\_inside}). The Euler class and the product
+commute with this restriction by pullback composition and
+\texttt{cup\_inside}.
+
+For $a$ in top cohomology on $X$, take a test extending $a$ on any
+neighbourhood and intersect with $U$. Form its product with the Euler
+class there and transport it back to $U$ by excision. This defines a
+total relation \texttt{eulerGraph}. Two such witnesses restrict to a
+common neighbourhood and can be compared with the same coefficient map
+(\texttt{graph\_together}). Equality there follows from \texttt{euler\_eq}
+and implies equality on $U$ by injectivity. On this common neighbourhood
+one can also add witnesses, and scaling a witness scales its product.
+Thus \texttt{exists\_gysin} gives a linear map from the top cohomology of
+$X$ to the relative group on $(U,U\setminus X)$. By \texttt{graph\_here}
+its value on every test extending over $U$ is the specified product.
+
+
+\paragraph{The ordered cochain on a split Euclidean space.}
+Take the coordinates of $\mathbb R^{p+q}$ in the order of the test block
+followed by the Euler block. Order the half-space labels of
+\texttt{SA.halfSpaceCover} by placing the whole space after the first $p$
+coordinates and before the last $q$ coordinates. The two labels of each
+coordinate are consecutive. On a nonempty intersection an increasing
+simplex of degree $p+q$ (thus $p+q+1$ entries) cannot use both
+signs at a coordinate, so it uses each coordinate exactly once and the
+whole space at position $p$ (\texttt{label\_rank\_order}).
+Expansion along the first row of the half-space incidence matrix gives
+$(-1)^p$ if all labels are positive or the whole space and zero otherwise
+(\texttt{rank\_det}). On the first face the whole space again has position
+$p$ and on the last face it has position zero. Hence the determinant on
+the simplex equals the product of the face determinants (\texttt{patch\_det}).
+For a linear map $a$ from the model orientation line in dimension $q$
+to that in dimension $p+q$ and a vector $b$ in the former line,
+\texttt{split\_cup} gives the alternating cochain identity
+\[
+   \operatorname{cupAlt}(\operatorname{firstHalf}(a),
+                 \operatorname{secondHalf}(b))
+      =\operatorname{halfSpaceCochain}(a(b)).
+\]
+The two cochains on the left use the projected half-space labels, with
+labels from the other block sent to the whole space. This includes $p=0$
+and $q=0$. This calculation fixes the cup convention on the split model.
+The frame calculation below determines the coefficient $a$ and accounts
+for the order of the factors.
+
+\paragraph{Finite representatives of the comparison.}
+Write $F$ for the virtual relative complex on the empty-index restriction,
+$Z$ for the presheaf $H^0(F)$ concentrated in degree zero and $P$ for
+$\tau_{\ge 0} F$. The comparison square is an equality after passing to
+the colimit of finite covers. In \texttt{finite\_representative} a single
+finite compact cover $C$, a representative $a$ of the input class,
+a cocycle $w$ of $\check C(C,Z)$, and a cochain $b$ of total degree
+$p-1$ in $\check C(C,P)$ are obtained with
+\[
+  D b=\operatorname{trunc}(\operatorname{aug}(a))
+          -\operatorname{incl}(w).
+\]
+Indeed one first represents the class over a cover and then takes a
+refinement on which the difference vanishes in cohomology. The comparison
+property for this $F$ follows from the absolute-relative theorem, since
+all stabilizers on the empty restriction are trivial.
+Conversely, \texttt{staircase\_compare} uses such a cochain equality
+to compute the given comparison $q$.
+
+After applying the orientation identification and the inclusion into
+the absolute orientation complex, the resulting cocycle is the family
+of germs of a single alternating open cocycle $z$. Here each open set
+contains the corresponding compact piece. The open class of $z$ maps to
+the specified compact class by \emph{every} comparison $\Phi$ in the
+contract (\texttt{realize\_comparison}). In degree zero
+\texttt{compare\_zero} expresses $q$ directly as the augmentation of
+the compact section obtained by applying the identification $j$ to
+the global virtual class. No choice of a basis is involved in this
+calculation.
+
+For the singular generator this is \texttt{realize\_dualPoint}.
+
+\paragraph{Values on the overlaps.}
+For any compact $K$ the diagonal slice of the empty-index atlas maps
+isomorphically to its deformation space, as a pair with the complements
+of the prescribed supports (\texttt{slice\_raw\_iso}). The inverse sends
+a deformation point to the underlying chart point with zero obstruction
+coordinate. Equivariance of a chain isomorphism also gives equivariance
+of its inverse, so it induces an isomorphism on the fixed twisted
+chains. With the one-vertex bar calculation this gives
+\[
+  H_{N}(\operatorname{sliceChains}(\varnothing,K))
+         \xrightarrow{\ \sim\ } H^0(F(K)),\qquad
+  N=\operatorname{regDim}(\varnothing)
+       +\dim E_{\mathcal A\setminus\varnothing}.
+\]
+Here $d\ge 0$ and \texttt{sliceN\_index} verifies the regrading.
+In particular the formula defining the oriented comparison applies
+to every class in $H^0(F(K))$, by taking the inverse image in
+\texttt{sliceToZero}.
+
+For an ordered overlap $K=C_S$ with $|S|=p+1$,
+\texttt{coeffAt} reads $w$ in column $p$, using $p-p=0$.
+The equation between the compact cochain and the germs of $z$ yields
+an equality on each such $K$ (\texttt{coeffAt\_top}). Restriction to
+a point of $K$ and naturality of the vanishing inclusion give
+\texttt{value\_germ}. Thus \texttt{slice\_germ} expresses the local
+singular homology class of this inverse image, evaluated on the product
+of the two obstruction vectors, by applying the actual frame to the
+germ of $z$ and crossing with the second vector. The equality holds at
+each interior chart lift, with the normal-product laws, frame and
+orientation identification supplied as in the contract.
+
+
+\paragraph{Local calculation on the model simplex.}
+Let $f:\mathbb R^p\to X$ be an open embedding. Work in its coordinates,
+writing $Q_a=[-a,a]^p$. Use the pieces
+\[
+ K_0=Q_2\cap\bigcap_j\{x_j\le0\},\quad
+ K_j=Q_3\cap\{x_j\ge0\},\quad
+ L_j=Q_3\cap\{x_j\le-2\}\qquad (1\le j\le p),
+\]
+mapped by $f$, together with $X\setminus f((-3,3)^p)$.
+These are compact and cover $X$, also when $p=0$.
+The intersection of the first $k+1$ pieces is given by
+\texttt{stair\_overlap}. For $k=p$ it is $\{f(0)\}$.
+The test point in these coordinates is $v_0=-\sum_j e_j$.
+The positive and negative pieces are strictly on the indicated sides
+of the hyperplanes through $v_0$.
+
+Let $\Delta_k=[v_0,e_1,\ldots,e_k]$. Every $\Delta_k$ is inside
+$Q_1$ and avoids the outer pieces. Set
+$D_0(x)=\sum_j x_j$ and
+$D_i(x)=\sum_j x_j-(p+1)x_i$ for $1\le i\le p$.
+Then $D_i(v_j)=1$ for any $j\ne i$. On the prescribed overlap
+$K_0\cap\cdots\cap K_k$, $D_i\le0$ whenever $0\le i\le k$.
+Thus each face of $\Delta_{k+1}$ except its last misses the
+overlap, and the last is $\Delta_k$ with sign $(-1)^{k+1}$.
+In particular \texttt{step\_boundary} computes the actual differential
+in the singular relative chain complex. If a new positive label not
+already in the simplex is imposed, the same separating functional
+excludes the entire simplex (\texttt{step\_extra\_miss}).
+At the top intersection the simplex defines precisely
+\texttt{SA.standardGenerator}, by \texttt{step\_standard}.
+
+For the corresponding formal recurrence put
+$\varepsilon_k=(-1)^{k(k+1)/2}$. Then
+$(-1)^k(-1)^{k+1}(-\varepsilon_k)=\varepsilon_k$ and
+$(-1)^{k+1}(-\varepsilon_k)=-\varepsilon_{k+1}$.
+The sign starts at $+1$ in degree zero. These are the two incidence
+signs for the provisional cochain $-\varepsilon_k\Delta_{k+1}$
+in column $k$ of the staircase. They only concern the total
+differential. There is a separate product-order calculation in
+passing from the local frame to the supported Euler pairing.
+
+\paragraph{The total boundary and truncation.}
+Let $F(K)=C_{p-\bullet}(X,X\setminus K;R)$ and denote by
+$\iota$ the augmentation in the compact Čech double complex.
+Use the ordered supports $S_k=(K_0,\ldots,K_k)$.
+Set $a=f_*[v_0]$, $y_{S_p}=\varepsilon_p f_*\Delta_p$, and
+$c_{S_k}=-\varepsilon_k f_*\Delta_{k+1}$ for $0\le k<p$.
+All other components of $y$ and $c$ vanish.
+The separating functionals imply that on every face of a larger
+overlap outside the indicated sequence the restricted chain vanishes.
+The horizontal sign on deleting the last label is $(-1)^{k+1}$.
+The vertical differential uses the factor $(-1)^k$ in column $k$.
+Hence \texttt{singular\_staircase} gives
+\[
+          D c=\iota a-y,\qquad D y=0.
+\]
+The second equation also follows directly by applying $D$ to the first
+and using the cycle property of the point. If $p=0$, then $c=0$ and
+$y=\iota a$ in the entire double complex, including exterior supports.
+
+Let $u:F\to G$ be any morphism of compact support complexes and
+$\pi:G\to\tau_{\ge0}G$, $i:H^0G[0]\to\tau_{\ge0}G$ the canonical maps.
+By \texttt{row\_injective} the latter is termwise injective.
+In degree zero this uses the isomorphism on homology for $\pi$
+and the homology map for a complex concentrated in degree zero.
+For a total cocycle concentrated on the row of internal degree zero,
+each component is then a cycle for the internal differential,
+and its projection has a unique lift to the single complex.
+Injectivity shows that these lifts assemble into a total cocycle
+(\texttt{diagonal\_lift}).
+Applying this to $u y$ gives the unique $w$ with
+$i w=\pi u y$. By naturality of augmentation,
+\texttt{transfer\_staircase} gives the cochain equation
+\[
+          D(\pi u c)=\pi\iota(u a)-i w.
+\]
+This describes the representative after truncation and before
+applying the orientation identification. In particular it does not
+identify the point vector with a chosen orientation-line basis.
+
+
+\paragraph{Untwisting on compacta.}
+Assume $T$ is regular everywhere with empty index type, and fix
+any $R$-linear basis $b$ of the total obstruction line.
+For every compact $K$, evaluation on $b(1)$ followed by the inverse
+of the zero deformation gives a chain isomorphism
+\[
+     \mathrm{ev}_{K,b}: C^{\mathrm{tw}}_\bullet(K)
+                        \longrightarrow C_\bullet(X,X\setminus K;R).
+\]
+Both steps commute with restriction, by equivariance of the raw map
+and identity of the two maps of pairs (\texttt{supportEval\_res}).
+Regrading the inverse and composing with the unique vertex inclusion
+gives \texttt{supportVertex}, a morphism of compact support systems
+which is an isomorphism on every object. Its component on a chain
+in degree $N$ is computed by \texttt{supportAt\_lift}, including the
+identification of the prescribed integer shift with the cochain index.
+Every zero-dimensional obstruction vector pushed to a point $x$
+is represented by a scalar multiple of the constant simplex
+(\texttt{vector\_point\_coeff}). Indeed all singular zero-simplices
+in the obstruction space coincide, and passage to relative chains is
+surjective. This argument uses neither cancellation nor a field.
+
+\paragraph{Application to a comparison square.}
+For any target system $G$ satisfying the comparison theorem,
+any $j$ out of its degree-zero system and any isomorphism $q$
+satisfying the comparison square, \texttt{compare\_scaled}
+represents $q([r u a])$ on the compact staircase cover itself.
+Here $r$ is any coefficient. For every ordered intersection $S$
+of cardinality $p+1$ its chosen representative $w$
+satisfies $i(w_S)=\pi(u(r y_S))$. In particular, all entries outside
+$S_p$ vanish, including every one involving an exterior label
+(\texttt{staircase\_offtop}). The remaining coefficient can be read
+as the actual class of a cycle with the prescribed representative
+(\texttt{row\_value}). This uses the homology projection, without
+introducing a noncanonical inverse from homology to chains.
+
+\paragraph{Identifying the chosen point cycle.}
+To evaluate the normalized class on a specific chain, one must compare
+the translation at cochain degree $d$ with extension along the reverse
+chain grading. The component of the offset map at zero is the composite
+of the two degree identifications, with the middle identity on chain
+degree $m$ (\texttt{offset\_zero}). Tracing cycles and the homology
+projections through these identifications gives \texttt{regrade\_class}.
+There is no additional sign at this stage. The formula
+\texttt{ordinary\_chain} computes the result of the ordinary comparison
+on the inverse image of a cycle under $\mathrm{ev}_{X,b}$. In particular,
+\texttt{dual\_of\_chain} identifies the preimage of the normalized point
+with $q$ applied to a scalar multiple of the unscaled point chain.
+The scalar comes from the given $b$ and leaves $q$ unchanged.
+
+\paragraph{The actual empty-index comparison.}
+Taking $G$ to be the virtual system of the empty-index atlas, the
+previous calculations apply simultaneously, for any $b$ and any
+comparison square. Theorem \texttt{dual\_staircase} gives a
+representative of $\texttt{dualPoint}(f(v_0))$ as the compact class
+of $j w$ on this particular cover. At the top overlap, the image of
+$w$ under the degree-zero inclusion is the projection of the image
+of $c\varepsilon_p f_*\Delta_p$ under \texttt{supportAt} for a scalar
+$c$. At every other overlap of cardinality $p+1$, $w$ is zero.
+The representative of the point in degree zero comes from the
+first vertex of the same simplex. The proof uses no choice of
+orientation frame $e$ or stalk map $\theta$.
+
+
+\paragraph{The open relative test.}
+Take as anchor $W=f((-5/2,5/2)^p)$ and as exterior
+$X\setminus f(Q_{5/2})$. Include also the open images of
+$x_j>-1$ and $x_j<-1$ for all $j$. The compact cover above refines
+this cover in the prescribed order (\texttt{stair\_refines}).
+The exterior and the signed labels cover the complement of
+$f(v_0)$ and miss this point. They are the marked part of
+\texttt{stairOpenCover}. In degree zero the anchor is a single
+open point and the exterior is its complement.
+
+For a local section $z$ on $W$, define the value on a tuple
+to be the restriction of $z$ times the determinant of the
+half-space label matrix. A tuple involving the exterior has weight
+zero, as does any tuple lacking the anchor. A nonzero coefficient
+thus always admits the required restriction. On a nonempty patch
+containing the anchor no exterior label is possible, and the
+simultaneous occurrence of opposite directions is excluded.
+Hence the alternating sum of the weights of the faces vanishes
+by the determinant identity. On an empty intersection the sheaf
+condition supplies uniqueness of sections. The class
+\texttt{stair\_cocycle} is therefore a relative cocycle for any
+sheaf and any section on the anchor, with no continuation of
+the section outside the chart required.
+
+On the ordered tuple $S_p$, the labels are precisely the anchor
+followed by the positive directions in increasing order. Its
+matrix is the identity, so \texttt{stairWeight\_top} gives $+1$.
+All other tuples arising from increasing lists of distinct compact
+labels have weight zero by \texttt{stairWeight\_off}. Consequently
+the unique nontrivial entry allowed by this construction is the
+germ of $z$ at $f(0)$ (\texttt{stairGerm\_top},
+\texttt{stairGerm\_off}). If its value equals the coefficient
+obtained by applying the orientation identification to the top
+entry of $w$, then \texttt{stairPhi} identifies the open and compact
+classes under any comparison map $\Phi$ in the statement.
+The coefficient equality used here will follow from the canonical frame.
+
+
+\paragraph{Reading the normalized top coefficient.}
+Work on the restriction $T$ to the empty index type. At any point $y$
+let $u_y$ be the relative singular class of the constant zero-simplex
+with coefficient $1$. A horizontal lattice path is the only shuffle when
+the second degree is zero. The shuffle simplex is the original simplex
+followed by $z\mapsto(z,y)$, with sign $+1$.
+The representative computation in \texttt{shuffle\_atom} gives
+\texttt{pointUnit\_right} after passage to homology. For a one-point
+second factor, projection to the first factor recovers the original class
+(\texttt{drop\_pointUnit}). The argument also applies when the first
+degree is zero.
+
+Write $u_I$ for this unit on the zero obstruction space with index $I$.
+Transport by the splitting homeomorphism sends the constant simplex
+to the constant simplex. Thus \texttt{obsCross\_atom} computes
+$u_I\times u_{A\setminus I}=u_A$ in the precise product of
+\texttt{VA.obsCross}. For the arbitrary basis $b:R\simeq o_{E_A}$
+used to construct the inverse comparison, the scalar $c$ of the
+input point satisfies $b(1)=c u_A$. Indeed, on the obstruction
+space every zero-simplex is constant, and projecting a cycle to
+homology preserves scalar multiplication.
+It follows that
+\[
+ b^{-1}(u_I\times u_{A\setminus I})\,c = 1.
+\]
+This is \texttt{obs\_scalar}. It uses neither division nor cancellation
+in $R$.
+
+The image of an extended singular cycle under the support arrow
+can be read in the unextended homology of the vertex by
+\texttt{vertex\_row}. On the slice, untwist by evaluating at $b(1)$.
+The resulting map \texttt{asSlice} is induced by $x\mapsto
+(\mathrm{base}(x),0)$ (\texttt{asSlice\_pair}). Evaluation at a
+general vector $\omega$ multiplies this map on homology by
+$b^{-1}(\omega)$ (\texttt{liftSingular\_eval\_all}).
+Now the diagonal clause of the prescribed identification $j$ gives
+\texttt{singular\_frame}. Project away the zero obstruction coordinate
+and apply the scalar calculation above. The result
+\texttt{frame\_proj} reads off the ordinary singular image of a class
+$a$ from the twisted vertex made with $c a$.
+
+At the singleton intersection $K=\{f(0)\}$,
+\texttt{topRepresentative} and \texttt{topVertex} read the top simplex
+as $c \varepsilon_p f_*(\gamma_p)$, where $\gamma_p$ is the standard
+generator of the local singular homology of $\mathbf R^p$ at zero.
+Transporting degrees and using \texttt{frame\_proj} gives
+\texttt{dual\_frame}. More precisely for any given comparison $q$
+and orientation identification $j$, there is a compact representative
+of the class dual to $f(v_0)$ with all other top entries zero.
+If $t$ is the value of this coefficient after applying $j$,
+its frame, evaluated on the constant obstruction generator,
+is $\varepsilon_p$ times the regular chart image of $f_*(\gamma_p)$.
+This determines the normalized local homology class at $f(0)$, where
+the coefficient is read. The point of support of the corresponding
+open cocycle is $f(v_0)$, which in general is different. Passing from
+the compact coefficient to an open section needs only an equality
+of germs by \texttt{singleton\_germ} and \texttt{stairPhi\_value}.
+
+
+\paragraph{Restriction and change of coefficients.}
+At the empty index the obstruction line map of a restricted atlas
+sends the constant simplex to the constant simplex
+(\texttt{emptyAtom\_restrict}). This is because the underlying pair
+map is the reindexing homeomorphism and its only degree change is by
+equality. The chart line transports also compose by equality, so
+\texttt{emptyFrame\_restrict} reads the frame in the original atlas.
+No finiteness of its index type is used.
+
+For a fixed dimension split, one needs a single integer unit in the
+comparison of singular point products over all rings. First work over
+$\mathbf Z$. The origin product is bijective by
+\texttt{HA.Impl.LocalCross.pointCross\_origin}. Since the standard
+generators span both factors, their tensor spans the tensor product.
+The product of the two classes therefore spans the target. A second
+generator, with bijective scalar parameterization, is obtained by
+transport of the standard generator along the fixed open embedding
+of the split coordinates. Thus the two differ by an integer unit.
+
+To retain the same unit after extending coefficients to $R$, work
+with actual chains. The linear map \texttt{extendInt} sends the basis
+simplex to the same simplex with coefficient $1_R$ and commutes with
+the boundary, pushforward and the signed sum of shuffles. The
+criterion \texttt{class\_zero\_iff\_relation} detects a null class
+by an integral boundary up to a chain killed by projection. Both terms
+of that criterion are preserved by extension of coefficients.
+Consequently \texttt{represented\_transfer} carries the equality on
+the specified representatives without any flatness assumption.
+\texttt{uniform\_cross} applies this to the product just computed.
+In \texttt{normalBlocks} the model coordinates have the test block
+first, but the output pair puts the normal block first. The fixed
+homeomorphism absorbs the reversal in the choice
+\texttt{crossSign}. The theorem \texttt{crossSign\_eq} holds also
+when either dimension is zero. This sign compares only the two
+singular model generators.
+
+\paragraph{Extending a point test to an ambient neighbourhood.}
+Let $i:X\to B$ be the inclusion, let $f:\mathbf R^p\to X$ be an open
+embedding, and suppose $\rho:W\to X$ is a retraction near its image,
+with $W\subset U$. Choose an open $D$ containing $if([-5/2,5/2]^p)$
+with $\overline D\subset W$ by \texttt{patch\_shrink}. In a compatible metric
+take open balls contained in $W$, halve the radii and use compactness
+of the displayed image to select finitely many half-radius balls.
+Their closed balls have union contained in $W$. The exterior
+is the union, inside $U$, of the complement of $\overline D$ and the
+pullback on $W$ of the exterior on $X$. Use $D$ together with this
+exterior as the new neighbourhood. It still contains the entire zero
+set by \texttt{patch\_zeros}. Intersect the pullback of the central
+open with $D$, and take the two signed directions in each coordinate
+on all of $W$. The resulting cover \texttt{patchCover} separates the
+exterior from the central open and each pair of opposite directions.
+At the edge of $D$ only points of the exterior are needed in the new
+neighbourhood. Every label restricts precisely to its open on $X$
+(\texttt{patch\_restrict}). The marked open therefore meets $X$ in
+the complement of $f(v_0)$ by \texttt{patch\_marked}, including $p=0$.
+
+For a section on the central open, the same weights define a relative
+cocycle on the ambient cover. Restriction to the zero set commutes
+with these integer weights by naturality of the coefficient map.
+The passage to open and compact cohomology in
+\texttt{anchor\_restriction} uses only the value of the central section
+at $f(0)$ under $\theta$, together with the vanishing off the top
+compact tuple. It gives the original \texttt{IsRestriction} for any
+admissible $\psi$ and $\Phi$. We next evaluate its cup product with the Euler class.
+
+\paragraph{Relative cup products, with both supports retained.}
+Write $S$ for the first marked set of labels. Require $S$ to be
+an initial segment. Then the Alexander--Whitney product vanishes on
+tuples marked for the union. Indeed, at the shared vertex of the
+two faces, either the whole first face lies in $S$ or every vertex
+of the last face is marked for the second class.
+To compare two such orders, take a doubled cover. Sort it by membership
+in $S$ first and keep the given orders on the two copies.
+\texttt{union\_order} proves equality by restricting to these copies.
+An order on a refinement lifted from the coarse cover still has the
+required initial segment, so \texttt{union\_refine} applies to maps
+of covers, including those identifying some labels.
+
+For a fixed first cocycle, a relative primitive for the second factor
+gives a primitive for the product by the Leibniz formula with sign
+$(-1)^p$ (\texttt{union\_exact}). If $q=0$ the only coboundary is
+zero. Thus \texttt{support\_linear} descends to a linear map on the
+second relative cohomology group. \texttt{support\_pull} computes the
+pullback along a map for which both marked opens are exact inverse
+images. Forgetting the first marking gives the original cup predicate
+by \texttt{support\_forget}.
+
+Suppose now the test and Euler representatives have the two determinants
+on the model labels. Then \texttt{combined\_split} computes the
+product as the pullback of the half-space class with coefficient
+$\alpha(\beta)$. The two maps on labels may each collapse indices,
+and this is why order independence and refinement at the union of
+the supports were needed.
+ 
+
+\paragraph{Linear and nonlinear changes of coordinates.}
+The coefficient in the local model belongs to the orientation module of
+the target of the chart. For a linear automorphism $L$, the transpose
+of its matrix sends a labelling of the target half-spaces to covectors
+in the domain. The determinant rule in \texttt{transpose\_weight} and a
+comparison on a common cover give \texttt{linear\_pull}. If two maps to
+the model have at least one common strictly signed coordinate at each
+point of the marked open, \texttt{aligned\_pull} compares their pullbacks.
+The estimate $\|g-Lf\|<\|Lf\|$ guarantees this condition and yields
+\texttt{derivative\_pull}. At a point of strict differentiability with
+invertible derivative, \texttt{strict\_near} gives this estimate for
+differences with \emph{both} endpoints varying in a single neighbourhood.
+The proof uses the norm of $L^{-1}$ plus one and remains valid for
+the zero space. The singular version \texttt{derivative\_pointMap} uses
+the straight-line homotopy with the same estimate on the punctured source.
+In \texttt{tangent\_derivative}, the derivative of the change between
+two preferred charts is the composite of the inverse of the first tangent
+trivialization at the point with the second one there.
+
+\paragraph{Placement of the test simplex.}
+In \texttt{regular\_coordinates} the derivative of the equation is
+surjective. Splitting its kernel gives a local diffeomorphism whose
+first $r$ coordinates are exactly the equation in the chosen trivialization.
+The remaining $p$ coordinates parametrize the zero slice.
+For any sufficiently small $c>0$ the function
+\[
+       u\longmapsto c\left(\frac{u}{1+|u|}+\frac12\right)
+\]
+is used independently in each test coordinate. This open embedding
+places the first vertex $(-1,\ldots,-1)$ at the designated zero $x$,
+with its entire image in the chosen chart. The image of the origin is
+generally a different point $y$. Centering the embedding at $y$ leaves
+the singular orientation unchanged by \texttt{centered\_action}.
+The choice of a small positive scale in \texttt{test\_coordinates}
+also gives a neighbourhood of the image and a continuous retraction
+onto the zero set there. In the split chart this retraction drops exactly
+the first $r$ coordinates. For $p=0$ the two points coincide, and the
+punctured model in the test variables is empty.
+
+
+\paragraph{The coefficient read by the canonical frame.}
+Let $y=f(0)$ and let $P$ be the split coordinates based at $x=f(v_0)$.
+In \texttt{product\_coordinates} the embedding of the regular locus
+and the compressed test chart define a common product neighbourhood.
+The maps in \texttt{product\_diagram} are centered at $y$. The first
+is a preferred chart based at $y$, the second a preferred chart based
+at $x$, and the third is $P$ written in the test-first block order.
+Comparing their point homologies twice in \texttt{two\_changes} uses
+the derivative of the transition at $y$, then the secant estimate
+for the derivative of the split chart at $x$.
+
+In \texttt{paired\_lift}, excision lifts the cross product of the
+normal and test generators to the common neighbourhood. The two
+images are compared using naturality of point cross products and
+\texttt{centered\_action}. The obstruction space at the empty index
+is a singleton. In \texttt{frame\_at\_empty} the right factor given by
+its constant simplex disappears by \texttt{skip\_obstruction}.
+In \texttt{normalize\_restriction} the resulting value of the frame
+on the zero locus is used in the unrestricted canonical frame.
+The entry $t$ is read at $y$ and the fiber isomorphism at $y$ is the
+given $\theta_y$, with no choice of a preferred orientation of $X$.
+
+Thus, if the class read on the test chart is $s_1$ times the standard
+generator transported into the empty chart and the model shuffle cross
+product is $s_2$ times the joined generator, then
+\[
+ o(L)\,\alpha(\gamma_r)=s_1s_2\gamma_n .
+\]
+Here $\alpha$ is $\theta_y(t)$ read using the two trivializations based at
+$x$, $\gamma_k$ is the standard generator in dimension $k$, and $L$ is
+the split derivative in test-first coordinates. \texttt{constant\_family}
+extends this fiber homomorphism to a local section with constant
+coordinates on the common domain of the fixed trivializations.
+
+\paragraph{From a local formula to all point charts.}
+The central hypothesis of \texttt{PreferredPoint} is the pullback formula
+in the chart based at the point, on an open neighbourhood of that point.
+For any requested chart, shrink to the intersection with a neighbourhood
+on which the tangent transition acts on the orientation line by one
+fixed scalar $\delta$. Its square is one. The centered coordinate
+transition differs from its derivative by less than the norm of the
+linear displacement on the punctured intersection.
+\texttt{derivative\_model} therefore identifies the two half-space classes
+up to the corresponding orientation factor. That factor cancels the
+change of coefficients, since $\delta^2=1$. Excision with locally
+constant coefficients now gives the requested formula on the full
+test domain (\texttt{all\_point\_charts}). The argument also applies
+to dimension zero, where the punctured test may be empty.
+
+\paragraph{The relative cup at the marked point.}
+By \texttt{section\_patch}, for each $x$ and $U$ there is a neighbourhood
+$X\subset V\subset U$ with a union $M\subset V$ of marked opens satisfying
+$M\cup(V\setminus X)=V\setminus\{x\}$. The central member of the cover contains
+$x$ and lies inside the split chart. For each point in this member,
+the labels of the test component of $P$ map to actual labels of the
+ambient test cover (\texttt{patch\_labels}).
+In \texttt{anchor\_product} the Euler class comes from the given
+Thom class. Its normal component in the specified trivialization
+is exactly the section component of $P$. Pull back the cocycle with
+support $\{x\}$ along any test map into the central member. The supported
+cup formula then gives the half-space model with coefficient
+$\alpha(\gamma_r)$ and coordinate map $P$ in test-first order.
+Write $\sigma=\texttt{stairSign}(p)\,\texttt{crossSign}(r,p)$.
+The frame calculation gives $o(L)\alpha(\gamma_r)=\sigma\gamma_n$.
+Thus \texttt{point\_of\_formula} and \texttt{anchor\_point} give
+a class $k$ satisfying the preferred chart test. Its image on enlarging
+the support to $X$ is $\sigma$ times the Euler cup product in $V$.
+
+\paragraph{Excision, compact supports and the trace.}
+Use excision for the orientation system to lift $k$ from $V$ to a
+point class $\kappa$ in $U$ (\texttt{extend\_point}). To compare
+supports, the two squares of restriction to $V$ and enlargement of
+supports commute by the composition formula for relative pullback.
+Restriction with support $X$ is injective. Passing to compact supports
+therefore gives \texttt{compact\_lift}. Uniqueness of the graph over
+the compact comparison class gives \texttt{point\_on\_graph}, so the
+choice of the smaller test neighbourhood does not constrain the
+original test class.
+
+In \texttt{point\_normal}, start with the given comparison square
+and any observation-line generator. The staircase from
+\texttt{dual\_frame} represents $a_x=\texttt{dualPoint}(x)$ and has
+the frame value used by \texttt{stair\_coefficient}. Extend that value
+using \texttt{constant\_family}. The restriction equation and the
+ambient cup calculation above apply to this same extension. Consequently
+\[
+  \sigma(n,r)\,[g_U(a_x)]_c=[\kappa_{i(x)}]_c ,
+  \qquad
+  \sigma(n,r)=\texttt{stairSign}(n-r)\,\texttt{crossSign}(r,n-r).
+\]
+Here $n-r$ is natural subtraction. In the nonempty case $p+r=n$.
+Apply the given base functional and use its value on $\kappa_{i(x)}$.
+The result agrees with \texttt{dualPoint\_value} on the spanning family,
+and \texttt{eval\_points} extends equality to all tests.
+Together with the empty case this gives
+\texttt{Sign.RegularCase.proved} at \texttt{SectionSignRegularCase}.
+This is the comparison for regular sections. No deformation to the
+regular locus is used.
+
