@@ -1,0 +1,111 @@
+\section{Linear Conley--Zehnder Index Theory (\texttt{XT3\_HF\_CAP\_CZ\_LINEAR})}
+
+This note documents the formalization of
+\texttt{ImplicitAtlas.Full.HF.CappedGeometrySplit.CZLinearStep},
+proved by
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.CZLinear.Basic.proved}.
+
+\subsection{Literature Alignment}
+The theorem establishes the linear symplectic Robbin--Salamon / Conley--Zehnder index theory on
+$\mathrm{CZ.V}\ n = \mathbb{C}^n$ with standard symplectic form
+$\omega_{\mathrm{std}}(v, w) = \sum_{i=1}^n (\operatorname{Re}(v_i)\operatorname{Im}(w_i)
+- \operatorname{Im}(v_i)\operatorname{Re}(w_i)) = \operatorname{Im}\langle v, w\rangle$,
+corresponding to:
+\begin{itemize}
+  \item J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+    pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~10.2.3(ii) (p.~103) and \S 10.5 (p.~106);
+  \item J.~Robbin and D.~Salamon, \emph{The Maslov index for paths}, Topology \textbf{32} (1993),
+    827--844 (crossing-form definition of the Conley--Zehnder index);
+  \item D.~Salamon and E.~Zehnder, \emph{Morse theory for periodic solutions of Hamiltonian systems
+    and the Maslov index}, Comm.\ Pure Appl.\ Math.\ \textbf{45} (1992), 1303--1360;
+  \item D.~McDuff and D.~Salamon, \emph{Introduction to Symplectic Topology}, \S 2.4.
+\end{itemize}
+
+\subsection{Sign and Normalization Conventions}
+For a $C^1$ regular symplectic path $A : [0,1] \to \mathrm{Sp}(2n)$ with $A(0) = \mathrm{id}$ and
+$1 \notin \operatorname{spec}(A(1))$, \texttt{CZ.regularIndex A k} imposes
+\[
+  2(k - n) = \sigma(0) + 2 \sum_{t \in S} \sigma(t),
+\]
+where $S = \{t \in (0,1) : \ker(A(t) - \mathrm{id}) \neq 0\}$ is finite and $\sigma(t)$ is the
+signature of the symmetric crossing form $v \mapsto \omega_{\mathrm{std}}(v, A'(t) v)$ on
+$\ker(A(t) - \mathrm{id})$.
+Under this convention:
+\begin{itemize}
+  \item For $n = 0$, $V(0) = \{0\}$, $S = \emptyset$, $\sigma(0) = 0$, $k = 0$, and every continuous
+    phase $\theta$ with $e^{i\theta(t)} = \det_{\mathbb{C}}(U(t)) = 1$ is constant, giving $w = 0$.
+  \item For $n = 1$ and $A(t) = e^{i\pi t}$, $\omega_{\mathrm{std}}(v, i\pi v) = \pi |v|^2 > 0$,
+    so $\sigma(0) = 2$, $S = \emptyset$, $k = 2$.
+  \item Left-multiplying by a closed unitary loop $U : [0,1] \to \mathrm{U}(n)$ with $U(1) = U(0)$
+    and $\det_{\mathbb{C}}(U(t)) = e^{i\theta(t)}$ ($\theta(1) - \theta(0) = 2\pi w$) shifts the
+    index by $+2w$: for $n=1$ and $U(t) = e^{2\pi i t}$ ($w = 1$), $e^{3\pi i t}$ has $\sigma(0) = 2$
+    and a single interior crossing at $t = 2/3$ with $\sigma(2/3) = 2$, giving $j = 4 = 2 + 2w$.
+\end{itemize}
+
+\subsection{Module Architecture and Proof Outline}
+The proof is decomposed into seven modules under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/CappedGeometry/CZLinear/}:
+\begin{enumerate}
+  \item \texttt{Symplectic.lean}:
+    Hermitian and real inner products on $\mathrm{CZ.V}\ n$, symplectic group properties,
+    real matrix coordinates on $\mathrm{Idx}\ n = \mathrm{Fin}\ n \oplus \mathrm{Fin}\ n$,
+    continuity/smoothness bridges for matrix determinant and inverse, piecewise closed-set
+    continuity (\texttt{continuousOn\_union\_of\_isClosed}), and the local symplectic
+    Cayley chart $T(M) = J(M - I)(M + I)^{-1}$ with inverse $M(T) = (I + JT)^{-1}(I - JT)$ on the
+    Frobenius ball $\|T\|_F < 1$.
+  \item \texttt{Souriau.lean}:
+    The Souriau / graph unitary map $W : \mathrm{Sp}(2n) \to \mathrm{U}(2n) \cap \mathrm{Sym}(2n, \mathbb{C})$
+    defined via $\Theta_0(x, y) = (\bar{x} + y, i(\bar{x} - y))$ and
+    $W(A) = Z(A)\,\overline{Z(A)}^{-1}$. Proves unitarity, symmetry, the exact kernel correspondence
+    $\ker_{\mathbb{C}}(W(A) - I) \cong \ker_{\mathbb{R}}(A - I) \otimes \mathbb{C}$, the
+    crossing-form derivative identity
+    $\langle v, -i W(t)^* W'(t) v\rangle = 4\,\omega_{\mathrm{std}}(x, A'(t) x)$
+    for $v = \Theta_0(x, x)$, unitary conjugation $W(U A U^{-1}) = O(U) W(A) O(U)^*$, and the
+    determinant square identity $\det W(U) = (\det_{\mathbb{C}} U)^2$.
+  \item \texttt{AngleSum.lean}:
+    Unique continuous phase lifts $\alpha : [0,1] \to \mathbb{R}$ for $S^1$-valued paths (with
+    parameter continuity of $\alpha(1)$ across homotopies $[0,1]^2 \to S^1$), and the Cayley angle
+    sum $\Sigma(U) = 2n\pi + 2 \int_0^1 \operatorname{Re}\operatorname{tr}(H(I + s^2 H^2)^{-1})\,ds$
+    for $H = i(I + U)(I - U)^{-1}$. Establishes continuity on $\{U \in \mathrm{U}(2n) : 1 \notin \operatorname{spec}(U)\}$,
+    unitary conjugation invariance, spectral evaluation $\Sigma(U) = \sum_j (\pi + 2\arctan \mu_j)$,
+    the determinant identity $e^{i\Sigma(U)} = \det U$, and exact evaluation
+    $\Sigma(\operatorname{diag}(e^{i\varphi_j})) = \sum_j \varphi_j$ for $\varphi_j \in (0, 2\pi)$.
+  \item \texttt{LocalJump.lean}:
+    Simultaneous unitary diagonalization of $W(t_0)$ and $P_K H(t_0) P_K$
+    (\texttt{simultaneous\_diag\_ker}), realness of the crossing form on $\ker(A(t_0) - I)$
+    (\texttt{souriauVel\_im\_zero\_on\_ker}), complexification dimension identity
+    (\texttt{liftKerSubmodule}, \texttt{finrank\_liftKerSubmodule}), Sylvester's law of inertia
+    connecting \texttt{CZ.signature} to eigenvalue counts (\texttt{signature\_eq\_eigenvalue\_counts}),
+    and the local jump theorem (\texttt{local\_jump\_at\_crossing}) proved via the algebraic Cayley
+    local homotopy $U(r, t) = D(I + i B(r, t))(I - i B(r, t))^{-1}$
+    (\texttt{local\_cayley\_setup}, \texttt{local\_cayley\_nondeg}, \texttt{local\_model\_diag\_eq},
+    \texttt{local\_cayley\_cont}, \texttt{local\_jump\_zero}, \texttt{local\_jump\_interior}).
+  \item \texttt{CanonicalIndex.lean}:
+    Defines the canonical real-valued invariant
+    \[
+      \operatorname{canonIndexVal}(A)
+      = \frac{\alpha(1) - \Sigma(W(A(1)))}{2\pi} + 2n \in \mathbb{Z}
+    \]
+    (\texttt{canonIndexVal\_isInt}) and proves:
+    (a) homotopy invariance (\texttt{canonIndexVal\_homotopy});
+    (b) constant unitary conjugation invariance (\texttt{canonIndexVal\_conj\_const\_unitary}) and
+    the unitary loop shift formula (\texttt{canonIndexVal\_unitary\_shift}) via the Eckmann--Hilton
+    homotopy $G(s, t) = V(\min(1, (1+s)t)) \circ \tilde{A}(\max(0, (1+s)t - s))$ together with
+    $\det W(V) = (\det_{\mathbb{C}} V)^2$;
+    (c) exact agreement with \texttt{CZ.regularIndex} (\texttt{regularIndex\_eq\_canonIndexVal}) and
+    \texttt{CZ.index} (\texttt{index\_eq\_canonIndexVal}) via strong induction on the finite crossing
+    set $S$ using \texttt{local\_jump\_at\_crossing}.
+  \item \texttt{SmoothRegular.lean}:
+    Proves existence of a $C^1$ regular representative homotopic rel both endpoints
+    (\texttt{exists\_index}): piecewise symplectic Cayley smoothing $A \sim A_1$ (locally constant
+    at every knot $j/N$ and outside $[0,1]$), speed-up $A_2(t) = A_1(2t)$ sitting constantly at
+    $A(1)$ on $[1/2, 1]$, and phase twist $\gamma(t) = e^{i\psi(t)} A_2(t)$
+    (\texttt{exists\_phaseTwist\_fn}, \texttt{phaseTwist\_regular}) with $\psi(0)=\psi(1)=0$,
+    $\psi'(t) = 4\pi m > C$ on $[0, 1/2]$ (strictly positive crossings), $|\psi(t) - 2\pi m| < \eta$
+    on $[1/2, 1/2 + \delta]$ (no crossings), and $\psi'(t) = -a < 0$ on $[1/2 + \delta, 1]$
+    (strictly negative crossings), with crossing isolation giving finiteness of $S$.
+  \item \texttt{Basic.lean}:
+    Combines \texttt{exists\_index}, \texttt{index\_eq\_canonIndexVal},
+    \texttt{canonIndexVal\_homotopy}, and \texttt{canonIndexVal\_unitary\_shift} to prove
+    \texttt{CZLinearStep}.
+\end{enumerate}
