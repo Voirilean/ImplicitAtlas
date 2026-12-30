@@ -1,0 +1,51 @@
+\section{Pardon Lemma B.11.2: \texorpdfstring{$W^{1,2}$}{W^{1,2}} Exponential Energy Decay on Finite Bubble Necks (\texttt{XT3\_HF\_NECK\_BUBBLE\_L2})}
+
+\subsection{Target Statement and Literature Alignment}
+This module proves \texttt{ImplicitAtlas.Full.HF.NeckDecaySplit.BubbleNeckL2Decay} via
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckBubbleL2.Basic.proved}.
+It formalizes Lemma B.11.2 of Pardon~\cite{Pardon1309.2370v6} (pp.~159--160; cf.~McDuff--Salamon~\cite{MS04}, Lemma~4.7.3):
+for every $n \in \mathbb{N}$ and $\mu < 1$, there exist $\varepsilon > 0$ and $C > 0$ (explicitly $\varepsilon = \tfrac{1}{20}$ and $C = \tfrac{3}{2}$, independent of $n$ and $\mu$) such that for every almost complex structure $J$ on the Euclidean unit ball $B_{2n}(1) \subset \mathbb{R}^{2n} = \mathbb{R}^n \times \mathbb{R}^n$ satisfying \texttt{BubbleStructureNear n J $\varepsilon$}, every $R \ge 1$, every $J$-holomorphic cylinder $u : [-R, R] \times S^1 \to B_{2n}(1)$ satisfying \texttt{HolomorphicOnBubbleNeck n J R u} (with $S^1 = \mathbb{R}/\mathbb{Z}$ of period $1$), and every $0 \le r \le R$,
+\[
+  \int_{-r}^{r} \int_{0}^{1} \bigl(\|u_s(s,t)\|^2 + \|u_t(s,t)\|^2\bigr)\,dt\,ds
+  \;\le\; C\,e^{2\mu(r - R)} \int_{\partial([-R, R] \times S^1)} \|u_t\|^2\,dt.
+\]
+Here $\|\cdot\|$ denotes the product $\sup$-norm on \texttt{AN.NeckTarget n}, which is uniformly comparable to the Euclidean squared norm $|x|_E^2 = \|x_1\|^2 + \|x_2\|^2$ via $\|x\|^2 \le |x|_E^2 \le 2\|x\|^2$.
+
+\subsection{Modular Decomposition and Proof Architecture}
+All implementation files reside under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/NeckBubbleL2/}:
+
+\begin{enumerate}
+  \item \texttt{Euclidean.lean}: defines the Euclidean inner product \texttt{eInner} and squared norm \texttt{eNormSq} on \texttt{AN.NeckTarget n}, proves skew-symmetry and isometry of $J_{\mathrm{std}}$, Cauchy--Schwarz (\texttt{eInner\_sq\_le}), the square-root-free AM--GM inequality
+  \[
+    |\langle J_{\mathrm{std}} x, y\rangle_E| \le |x|_E^2 + \tfrac{1}{4}|y|_E^2
+    \qquad (\texttt{abs\_eInner\_Jstd\_le\_amgm}),
+  \]
+  and the pointwise $J$-holomorphic coercivity and energy bounds for $\|L - J_{\mathrm{std}}\| \le \tfrac{1}{20}$:
+  \begin{align*}
+    \tfrac{9}{10}|v|_E^2 &\le \langle J_{\mathrm{std}} v, L v\rangle_E
+      && (\texttt{nine\_tenths\_eNormSq\_le\_symp}), \\
+    |L v|_E^2 &\le \tfrac{3}{2}\langle J_{\mathrm{std}} v, L v\rangle_E
+      && (\texttt{eNormSq\_apply\_le\_three\_halves\_symp}), \\
+    \|v\|^2 + \|L v\|^2 &\le 3\langle J_{\mathrm{std}} v, L v\rangle_E
+      && (\texttt{norm\_sq\_sum\_le\_three\_symp}).
+  \end{align*}
+
+  \item \texttt{Poincare.lean}: proves the $1$-periodic loop isoperimetric inequality (\texttt{loop\_action\_abs\_le}): for any $C^1$ closed loop $\gamma : [0, 1] \to \mathbb{R}^{2n}$ with $\gamma(1) = \gamma(0)$,
+  \[
+    \Bigl|\frac{1}{2}\int_0^1 \langle J_{\mathrm{std}} \gamma(t), \gamma'(t)\rangle_E\,dt\Bigr|
+    \;\le\; \frac{1}{4}\int_0^1 |\gamma'(t)|_E^2\,dt.
+  \]
+  Because $S^1 = \mathbb{R}/\mathbb{Z}$ has period $1$ (giving sharp Wirtinger constant $(4\pi)^{-1} \approx 0.0796$), the elementary constant $\tfrac{1}{4}$ already yields exponential rate $4(1 - o(1)) > 2 > 2\mu$ without Fourier analysis. It is proved directly by subtracting the midpoint value $c = \gamma(\tfrac{1}{2})$ (which drops out of the action by the fundamental theorem of calculus and $\gamma(1) = \gamma(0)$), applying the $1\text{D}$ FTC + Cauchy--Schwarz bound $|\gamma(t) - \gamma(\tfrac{1}{2})|_E^2 \le |t - \tfrac{1}{2}|\int_0^1 |\gamma'(\tau)|_E^2\,d\tau$ (\texttt{eNormSq\_sub\_le\_abs\_mul\_integral\_deriv\_sq}), integrating $\int_0^1 |t - \tfrac{1}{2}|\,dt = \tfrac{1}{4}$, and combining with \texttt{abs\_eInner\_Jstd\_le\_amgm}.
+
+  \item \texttt{ActionEnergy.lean}: defines the slice action \texttt{bubbleAction} $A(s) = \tfrac{1}{2}\int_0^1 \langle J_{\mathrm{std}} u(s,t), u_t(s,t)\rangle_E\,dt$, the symplectic energy density \texttt{bubbleEnergyDensity} $D(s) = \int_0^1 \langle J_{\mathrm{std}} u_s(s,t), u_t(s,t)\rangle_E\,dt$, and the sup-norm slice density \texttt{bubbleSupEnergyDensity}. Using compactness of $[0,1]$ and \texttt{generalized\_tube\_lemma}, it proves continuity of $A$, $D$, and the sup-norm slice density on $[-R, R]$, proves $A'(s_0) = D(s_0)$ on every interior slice $s_0 \in (-R, R)$ (\texttt{hasDerivAt\_bubbleAction}) via differentiation under the integral sign, symmetry of mixed second partial derivatives, and $1$-periodicity in $t$, and deduces Stokes' identity on $[-r, r] \times S^1$ (\texttt{integral\_bubbleEnergyDensity\_eq\_sub}):
+  \[
+    \int_{-r}^{r} D(s)\,ds = A(r) - A(-r) \qquad (0 \le r \le R).
+  \]
+
+  \item \texttt{Basic.lean}: assembles the proof of \texttt{BubbleNeckL2Decay} (\texttt{Basic.proved}). Combining \texttt{loop\_action\_abs\_le} with \texttt{eNormSq\_apply\_le\_three\_halves\_symp} gives $|A(s)| \le \tfrac{3}{8} D(s) \le \tfrac{1}{2} D(s)$ on $[-R, R]$ (\texttt{abs\_bubbleAction\_le\_half\_density}). Setting $E(r) := A(r) - A(-r)$, we obtain $E'(r) = D(r) + D(-r) \ge 2 E(r)$ on $(0, R)$, so $r \mapsto e^{-2r} E(r)$ is monotone nondecreasing on $[0, R]$ (\texttt{bubbleEnergy\_gronwall}). Hence for all $0 \le r \le R$ and $\mu < 1$,
+  \[
+    E(r) \le e^{2(r - R)} E(R) \le e^{2\mu(r - R)} E(R).
+  \]
+  Finally, $E(R) \le \tfrac{1}{2}\texttt{AN.neckBoundaryEnergy n u R}$ (\texttt{bubbleEnergy\_boundary\_bound}) and $\int_{-r}^r \int_0^1 (\|u_s\|^2 + \|u_t\|^2)\,dt\,ds \le 3 E(r)$ yield the claimed estimate with $\varepsilon = \tfrac{1}{20}$ and $C = \tfrac{3}{2}$. All degenerate cases ($n = 0$, $\mu \le 0$, $r = 0$, $r = R$, and constant maps $u$) are handled uniformly with no case splits.
+\end{enumerate}

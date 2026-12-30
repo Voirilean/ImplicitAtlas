@@ -178,7 +178,7 @@ private lemma bubbleEnergy_gronwall {n : ℕ} {R : ℝ} (hR : 1 ≤ R)
       have h := hd1.sub hd2
       simpa [E, sub_neg_eq_add] using h
     have hdexp : HasDerivAt (fun x => Real.exp (-2 * x)) ((-2 : ℝ) * Real.exp (-2 * ρ)) ρ := by
-      have h := ((hasDerivAt_id ρ).const_mul (-2 : ℝ)).exp
+      have h := ((hasDerivAt_id' ρ).const_mul (-2 : ℝ)).exp
       convert h using 1
       ring
     have hprod := hdexp.mul hdE
@@ -193,8 +193,10 @@ private lemma bubbleEnergy_gronwall {n : ℕ} {R : ℝ} (hR : 1 ≤ R)
       rw [interior_Icc] at hρ
       rw [(hφ_deriv ρ hρ).deriv]
       refine mul_nonneg (Real.exp_pos _).le ?_
-      have h1 := abs_bubbleAction_le_half_density hJ hu (abs_le.mpr ⟨by linarith only [hρ.1, hR], hρ.2.le⟩)
-      have h2 := abs_bubbleAction_le_half_density hJ hu (abs_le.mpr ⟨by linarith only [hρ.2], by linarith only [hρ.1, hR]⟩)
+      have h1 := abs_bubbleAction_le_half_density hJ hu (s := ρ)
+        (abs_le.mpr ⟨by linarith only [hρ.1, hR], hρ.2.le⟩)
+      have h2 := abs_bubbleAction_le_half_density hJ hu (s := -ρ)
+        (abs_le.mpr ⟨by linarith only [hρ.2], by linarith only [hρ.1, hR]⟩)
       have h1' := (abs_le.mp h1).2
       have h2' := (abs_le.mp h2).1
       dsimp only [E]
