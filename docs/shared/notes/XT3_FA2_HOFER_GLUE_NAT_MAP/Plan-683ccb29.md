@@ -29,3 +29,9 @@
 平台 job dafe8ec8 显示 Plug、Bound 已 Built。Match、Ambient、Move 已证明参考预粘合全空间界与移动端点预粘合误差。Weak、Pull、Side、Sides、Outer、Outside、Pieces 从弱方程比较得到平移块算子差的外部估计。Core、Inner、NeckError、Plug 将中心截断部分表示成常轨道模型两算子之差的延拓，Embed 给出正指数上界，Bound.inner_bound 抵消 restrictW_le 的负指数，exterior_bound 在 splitY 坐标下给出外部估计。这个论证只控制局部算子差，没有假定任何核泛函的连续选择。
 
 下一步为 Scale、Couple 合并取算子范数；然后用 ChoiceIndep.Tube.Ctrl.Anal 的统一右逆与端点 L² 界在已经证明的 EndpointBounds 定义中代入，验证投影等式，最后接通 assemble 与原卡的 ∀ᶠ L 量词。
+
+## 2026-12-30 11:33 UTC 进展
+
+Scale、Couple、Numbers 的联合检查 c6acf50b-e805-49ce-9e1a-0d76ccd81066 已通过。Reference、Estimate 和 Uniform 也已由远程 Lean Built，固定参考族与足够小的 ε 可先于移动端点选定。Uniform.prepare 统一用于参考族的右逆、L² 上下界、全空间预粘合界及缺陷，Estimate.Reference.endpoint 使用实际 L² 度量证明两个端点的定量条件。余下 Bridge、Connect 和 Basic 正在入口文件复查。
+
+文献定位校正。原任务描述中 C.13.5 是 §C.13.2 的式号，投影比较对应 §C.13.3 命题 C.13.2 证明末尾 (C.13.22) 至 (C.13.24)，Pardon 原文在共享文本第 9128–9167 行。
