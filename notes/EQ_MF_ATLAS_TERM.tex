@@ -1,0 +1,31 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{Construction of \texttt{MFAtlasTerm} (Pardon \S 8.7.3)}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Card.}
+\texttt{EQ\_MF\_ATLAS\_TERM}, proving
+\texttt{ImplicitAtlas.Full.EQ.MFAtlasTerm.exists\_term}
+(Pardon arXiv:1309.2370v6, Definition~4.2.5 (4.2.4)--(4.2.5) and \S 8.7.3 (8.7.23)--(8.7.25)).
+
+\paragraph{Proof overview.}
+Given \texttt{AugmentedHorizontal} structures $h_r$ on $\mathrm{deform}(A, U, V)$ and $h_b$ on
+$\mathrm{boundaryPart}(A, U, V)$ with $h_r.\mathrm{indexOrder} = h_b.\mathrm{indexOrder}$:
+\begin{enumerate}
+\item Apply \texttt{MFPair.exists\_model} to obtain \texttt{MFPairModel} instances $\mathrm{rel}$
+  and $\mathrm{bd}$ on the complements of $\mathrm{VA.supp}$ and $\mathrm{VA.boundarySupport}$
+  respectively.
+\item Verify \texttt{Set.MapsTo} for $\mathrm{VA.deformAct}$, $\mathrm{VA.boundaryAct}$, and
+  \texttt{Subtype.val} via \texttt{VA.deformAct\_mem\_supp\_iff} and the preimage definition of
+  $\mathrm{VA.boundarySupport}$.
+\item Construct the chain maps $\mathrm{act}(g)$, $\mathrm{bdAct}(g)$, and $\mathrm{incl}$ via
+  \texttt{MFPair.existsUnique\_induced}.
+\item Deduce the contravariant group action laws ($\mathrm{act}(1) = \mathrm{id}$,
+  $\mathrm{act}(gh) = \mathrm{act}(h) \circ \mathrm{act}(g)$, and similarly for $\mathrm{bdAct}$)
+  and the equivariance $\mathrm{bdAct}(g) \circ \mathrm{incl} = \mathrm{incl} \circ \mathrm{act}(g)$
+  from uniqueness of induced chain maps together with \texttt{VA.deformAct\_one} and
+  \texttt{VA.deformAct\_mul}.
+\end{enumerate}
+\end{document}
