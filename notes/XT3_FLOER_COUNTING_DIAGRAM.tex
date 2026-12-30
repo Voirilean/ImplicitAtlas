@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{The regular counting diagram (card \texttt{XT3\_FLOER\_COUNTING\_DIAGRAM})}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent Source: Pardon, arXiv:1309.2370v6, Proposition 7.8.4 and (7.8.1), using
+Definition 7.7.3 and the matrix coefficient identity (7.8.2).
+
+\section*{What is proved}
+\texttt{ImplicitAtlas.Full.FA.CountingDiagram.countingDiagram} proves
+\texttt{CountingDiagramStatement}: for every simplex $\sigma$ of $Z_\bullet$ the counting map
+$f_\sigma$ preserves the Novikov modules, is linear over $R$, has degree $1-n$, is action bounded
+and $R[[H]]$-linear; if the chosen identifications are Novikov presentations for a common action,
+then the maps form a dg nerve diagram $H'$ over $Z_\bullet$.
+
+This is a conditional theorem, with exactly the hypotheses of the target: a choice $F$ of
+resolution faces, a map $\pi:\tilde Z_\bullet\to Z_\bullet$ with the boundary lifting property and
+$\pi_n(\rho)=\rho(\Delta^n)$, finiteness of the zero dimensional flow spaces, an orientation
+evaluation, the statement (7.8.2) (\texttt{MatrixCoefficientStatement}), the vertex modules with
+their identifications, and, inside the statement, regularity of the atlas everywhere. None of
+these is constructed or discharged here.
+
+\section*{Proof}
+\paragraph{A section of $\pi$} (\texttt{exists\_semiSection}, \texttt{Section.lean}). A map of
+semisimplicial sets with the boundary lifting property has a section. One builds sections below
+dimension $N$ by induction on $N$: for an $N$-simplex $\sigma$ the already chosen lifts of its
+faces form a compatible boundary in $\tilde Z_\bullet$, which boundary lifting fills over
+$\sigma$. The lemma is public so that later cards can import it.
+
+\paragraph{Coefficients} (\texttt{coeff\_eq}). Over a resolution simplex $\rho$, the twisted
+coefficient of the top simplex is nonzero only on triples in the support of the flow category, and
+there (7.8.2) identifies it with the counting number of $\rho(\Delta^n)$. Both sides are $0$ off
+the support. Hence $f_\sigma$ equals the twisted resolution map of $\rho=s(\sigma)$.
+
+\paragraph{Items 1--4.} They are the first conjunct of
+\texttt{TwistedRelations.twistedResolutionMaps} for $\rho=s(\sigma)$, carried along the
+identification of vertices and generators (\texttt{edgeProps\_transfer}).
+
+\paragraph{The dg nerve diagram.} The second conjunct of the same theorem gives a diagram
+$\tilde H$ over $\tilde Z_\bullet$. The relations (7.6.1) only involve faces of a simplex, so they
+are preserved by pullback along the section $s$, up to the canonical identifications of the
+vertex modules (\texttt{Transport.lean}: \texttt{comapDiagram}). The pulled back maps are the
+counting maps by \texttt{coeff\_eq}.
+\end{document}

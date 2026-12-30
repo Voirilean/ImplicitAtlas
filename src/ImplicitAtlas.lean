@@ -670,6 +670,9 @@ import ImplicitAtlas.Impl.Full.FA.CofibrantFlow.Replacement
 import ImplicitAtlas.Impl.Full.FA.CoherentOrientation.Basic
 import ImplicitAtlas.Impl.Full.FA.CoherentOrientation.DoubleFace
 import ImplicitAtlas.Impl.Full.FA.CornerAtlas.Slots
+import ImplicitAtlas.Impl.Full.FA.CountingDiagram.Main
+import ImplicitAtlas.Impl.Full.FA.CountingDiagram.Section
+import ImplicitAtlas.Impl.Full.FA.CountingDiagram.Transport
 import ImplicitAtlas.Impl.Full.FA.CycleProduct.Finset
 import ImplicitAtlas.Impl.Full.FA.CycleProduct.Main
 import ImplicitAtlas.Impl.Full.FA.CycleProduct.Natural
