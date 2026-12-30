@@ -1,0 +1,61 @@
+\section{XT3\_HF\_CAPPED\_GEOMETRY: Capped Orbit Geometry, Flows, Cover, Periods, and Recapping}
+
+\subsection{Literature Alignment}
+This card establishes \texttt{ImplicitAtlas.Full.HF.HamiltonianFloerSplit.CappedGeometryStep},
+corresponding to Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves} (arXiv:1309.2370v6), Definitions~10.1.1--10.1.2, 10.2.1,
+10.2.3(i)--(iii), and \S10.5 (pp.~101--103, 106), together with the triangular cap model of
+Appendix~C.1 (p.~160).
+
+\subsection{Edge-Case and Sign Audit}
+Before splitting, all seven conjuncts of \texttt{HF08CappedGeometry M} were verified on extreme
+and model cases:
+\begin{itemize}
+  \item $X = \emptyset$: all quantifiers over $x \in X$ are vacuous and \texttt{Flow H} is nonempty.
+  \item $\dim_{\mathbb{R}} E = 0$: $V(0) = (\mathrm{Fin}\,0 \to \mathbb{C})$, \texttt{CZ.regularIndex}
+        gives $2(k-0)=0 \Rightarrow k=0$, $\omega = 0$, $c_1 = 0$, and constant flows are regular.
+  \item $M = \mathbb{C}P^1 = S^2$ with standard Fubini--Study $\omega$ and complex structure $J=i$:
+        for the northern/southern hemisphere caps $v(z)=z$ and $u(z)=1/\bar z$ along the
+        counterclockwise equator, \texttt{gluedClass D v u} $= +[\mathbb{C}P^1]$,
+        \texttt{GW.IsFirstChernPairing} evaluates to $c_1([\mathbb{C}P^1]) = +2$, the unitary
+        transition $U = e_v^{-1}\circ e_u = -z^2$ winds by $+2$, shifting the Robbin--Salamon
+        Conley--Zehnder index by $\Delta\mathrm{CZ} = +4 = 2 c_1([\mathbb{C}P^1])$, and
+        $\mathrm{diskArea}(v) - \mathrm{diskArea}(u) = +\int_{\mathbb{C}P^1}\omega$.
+  \item Small autonomous Morse Hamiltonians: $\mathrm{std}(v, A'(0)v) = -\mathrm{Hess}\,f(v,v)$,
+        so $2(k-n) = \sigma(0) = 2(\mathrm{ind}_{\mathrm{Morse}} - n)$ aligns $\mathrm{CZ}$ with
+        the Morse index as required in Pardon~\S10.5.
+\end{itemize}
+
+\subsection{Flat Decomposition and Reduction}
+In \texttt{src/ImplicitAtlas/Specs/Full/HF/CappedGeometrySplit.lean}, the goal is decomposed into
+six mutually independent flat \texttt{PROOF} child cards:
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_CAP\_SPHERE\_TRIANGLE} (\texttt{SphereTriangleStep}):
+        \texttt{SphereImageStatement X} and \texttt{TriangleStatement X} (Defs.~10.1.1, 10.2.1, App.~C.1).
+  \item \texttt{XT3\_HF\_CAP\_FLOW} (\texttt{FlowStep}):
+        \texttt{FlowStatement M} (Def.~10.1.2).
+  \item \texttt{XT3\_HF\_CAP\_COVER} (\texttt{CoverStep}):
+        \texttt{CoverStatement M} (Def.~10.1.1), curried over \texttt{ContinuationAll} and
+        \texttt{SphereTriangleAll}.
+  \item \texttt{XT3\_HF\_CAP\_AREA\_ACTION} (\texttt{AreaActionStep}):
+        \texttt{AreaActionOn M} (Def.~10.2.3(iii): unique \texttt{AreaPeriod}, unique
+        \texttt{actionValue}, and $t - s = r(a)$).
+  \item \texttt{XT3\_HF\_CAP\_CZ\_LINEAR} (\texttt{CZLinearStep}):
+        Linear symplectic Robbin--Salamon \texttt{CZ.index} existence/uniqueness, nondegenerate-endpoint
+        homotopy invariance, and unitary loop shift $\Delta\mathrm{CZ} = 2w$ on $\mathbb{C}^n$.
+  \item \texttt{XT3\_HF\_CAP\_CZ\_GEOM} (\texttt{CZGeomStep}):
+        Geometric \texttt{conleyZehnder} existence/uniqueness and Chern recapping shift
+        $j - i = 2 c_1(a)$ on closed symplectic manifolds (Def.~10.2.3(ii)).
+\end{enumerate}
+
+The parent reduction module
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/CappedGeometry/Basic.lean}
+proves the two remaining direct consequences with zero \texttt{sorry}:
+\begin{itemize}
+  \item \texttt{chernPeriod\_existsUnique}: extracts a tame almost complex structure
+        $J : \mathrm{GW.TameJ}\,M$ from \texttt{ContinuationAll} (\texttt{FamiliesAreContractibleKan})
+        and restricts the unique pairing from \texttt{GW.FirstChernPairing.Basic.proved M}.
+  \item \texttt{cellsGiveSimplices\_of\_flow}: builds an \texttt{AN.FloerHamiltonianSimplex} from any
+        \texttt{JHCell M n} using \texttt{FlowStatement M} and \texttt{RegularAtVertices}.
+\end{itemize}
+Combining these with the six flat child obligations yields \texttt{proved : CappedGeometryStep}.
