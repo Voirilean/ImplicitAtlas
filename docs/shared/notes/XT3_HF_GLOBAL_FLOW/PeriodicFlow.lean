@@ -33,29 +33,26 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
 
 /-! ### `AddCircle 1` time-shift helpers -/
 
-theorem floerTime_add_int (t : ℝ) (k : ℤ) :
-    ((t + (k : ℝ) : ℝ) : AN.FloerTime) = (t : AN.FloerTime) := by
+theorem floerTime_int (k : ℤ) : ((k : ℝ) : AN.FloerTime) = 0 := by
   induction k using Int.induction_on with
   | hz => simp
   | hp n ih =>
-    push_cast
-    rw [show t + ((n : ℝ) + 1) = (t + (n : ℝ)) + (1 : ℝ) by ring,
-      AddCircle.coe_add, AddCircle.coe_period, add_zero]
-    exact ih
+    rw [Int.cast_add, Int.cast_one, AddCircle.coe_add (1 : ℝ), ih,
+      AddCircle.coe_period (1 : ℝ), zero_add]
   | hn n ih =>
-    push_cast
-    have h := congrArg (fun z : AN.FloerTime => z - ((1 : ℝ) : AN.FloerTime)) ih
-    dsimp only at h
-    rw [AddCircle.coe_period, sub_zero] at h
-    rw [← h, ← AddCircle.coe_sub]
-    congr 1
-    ring
+    rw [Int.cast_sub, Int.cast_one, sub_eq_add_neg, AddCircle.coe_add (1 : ℝ), ih,
+      AddCircle.coe_neg (1 : ℝ), AddCircle.coe_period (1 : ℝ), neg_zero, zero_add]
+
+theorem floerTime_add_int (t : ℝ) (k : ℤ) :
+    ((t + (k : ℝ) : ℝ) : AN.FloerTime) = (t : AN.FloerTime) := by
+  rw [AddCircle.coe_add (1 : ℝ) t (k : ℝ), floerTime_int k, add_zero]
 
 theorem floerTime_sub_int (t : ℝ) (k : ℤ) :
     ((t - (k : ℝ) : ℝ) : AN.FloerTime) = (t : AN.FloerTime) := by
   have h := floerTime_add_int t (-k)
   push_cast at h
-  simpa [sub_eq_add_neg] using h
+  rw [sub_eq_add_neg]
+  exact h
 
 theorem floerTime_one_sub (s : ℝ) :
     ((1 - s : ℝ) : AN.FloerTime) = -((s : ℝ) : AN.FloerTime) := by
@@ -71,6 +68,7 @@ theorem floerTime_half_eq_neg_half :
 
 /-! ### Negated, time-reversed, and time-shifted Hamiltonians -/
 
+omit [FiniteDimensional ℝ E] in
 theorem hamiltonianField_neg (M : GW.ClosedSymplectic E X) (f : X → ℝ) (x : X)
     (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f x) :
     AN.hamiltonianField M.symp (fun y => -f y) x = -AN.hamiltonianField M.symp f x := by
@@ -84,14 +82,15 @@ theorem hamiltonianField_neg (M : GW.ClosedSymplectic E X) (f : X → ℝ) (x : 
     have h1 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun r : ℝ => -r) (f x) =
         -ContinuousLinearMap.id ℝ ℝ := by
       rw [mfderiv_eq_fderiv, fderiv_neg, fderiv_id']
-    simp [h1]
+    rw [ContinuousLinearMap.comp_apply, h1]
+    rfl
   have hzero : ∀ w : TangentSpace 𝓘(ℝ, E) x,
       M.symp.omega x
         (AN.hamiltonianField M.symp (fun y => -f y) x - (-AN.hamiltonianField M.symp f x)) w = 0 := by
     intro w
     rw [map_sub, map_neg, LinearMap.sub_apply, LinearMap.neg_apply,
       AN.hamiltonianField_spec, AN.hamiltonianField_spec, hmf]
-    simp
+    exact sub_self _
   exact sub_eq_zero.mp (M.symp.nondegenerate x _ hzero)
 
 /-- Time-reversed Hamiltonian `H_rev(x, t) = -H(x, -t)`. -/
@@ -103,9 +102,12 @@ def reverseHamiltonian {M : GW.ClosedSymplectic E X} (H : Hamiltonian M) : Hamil
         (fun p : X × ℝ => (p.1, -p.2)) :=
       contMDiff_fst.prod_mk (contDiff_neg.contMDiff.comp contMDiff_snd)
     have hcomp := (contDiff_neg.contMDiff).comp (H.smooth.comp harg)
-    refine hcomp.congr fun p => ?_
-    change -H.value p.1 (-(p.2 : AN.FloerTime)) = -H.value p.1 ((-p.2 : ℝ) : AN.FloerTime)
-    rw [AddCircle.coe_neg]
+    have heq : (fun p : X × ℝ => -H.value p.1 (-(p.2 : AN.FloerTime))) =
+        (fun r : ℝ => -r) ∘ (fun p : X × ℝ => H.value p.1 (p.2 : AN.FloerTime)) ∘
+          (fun p : X × ℝ => (p.1, -p.2)) :=
+      funext fun p => by simp only [Function.comp_apply, AddCircle.coe_neg]
+    rw [heq]
+    exact hcomp
 
 /-- Time-shifted Hamiltonian `H_a(x, t) = H(x, t + a)`. -/
 def shiftHamiltonian {M : GW.ClosedSymplectic E X} (H : Hamiltonian M) (a : ℝ) :
@@ -117,10 +119,12 @@ def shiftHamiltonian {M : GW.ClosedSymplectic E X} (H : Hamiltonian M) (a : ℝ)
         (fun p : X × ℝ => (p.1, p.2 + a)) :=
       contMDiff_fst.prod_mk ((contDiff_id.add contDiff_const).contMDiff.comp contMDiff_snd)
     have hcomp := H.smooth.comp harg
-    refine hcomp.congr fun p => ?_
-    change H.value p.1 ((p.2 : AN.FloerTime) + (a : AN.FloerTime)) =
-      H.value p.1 ((p.2 + a : ℝ) : AN.FloerTime)
-    rw [AddCircle.coe_add]
+    have heq : (fun p : X × ℝ => H.value p.1 ((p.2 : AN.FloerTime) + (a : AN.FloerTime))) =
+        (fun p : X × ℝ => H.value p.1 (p.2 : AN.FloerTime)) ∘
+          (fun p : X × ℝ => (p.1, p.2 + a)) :=
+      funext fun p => by simp only [Function.comp_apply, AddCircle.coe_add]
+    rw [heq]
+    exact hcomp
 
 theorem isFloerSolutionAt_reverse {M : GW.ClosedSymplectic E X} (H : Hamiltonian M)
     (u : ℝ → X) (s : ℝ)
@@ -136,7 +140,7 @@ theorem isFloerSolutionAt_reverse {M : GW.ClosedSymplectic E X} (H : Hamiltonian
   rw [mfderiv_comp s hu.1 hgm]
   have hdg : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun r : ℝ => 1 - r) s (1 : ℝ) = (-1 : ℝ) := by
     rw [mfderiv_eq_fderiv, hg.hasFDerivAt.fderiv]
-    simp
+    exact one_smul ℝ (-1 : ℝ)
   change mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) u (1 - s)
       (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun r : ℝ => 1 - r) s (1 : ℝ)) = _
   rw [hdg, map_neg, hu.2]
@@ -149,6 +153,7 @@ theorem isFloerSolutionAt_reverse {M : GW.ClosedSymplectic E X} (H : Hamiltonian
       fun x : X => -H.value x (-(s : AN.FloerTime)) := rfl
   rw [hfn, hamiltonianField_neg M _ _ hslice, floerTime_one_sub]
 
+omit [FiniteDimensional ℝ E] in
 theorem isFloerSolutionAt_shift {M : GW.ClosedSymplectic E X} (H : Hamiltonian M)
     (a : ℝ) (u : ℝ → X) (s : ℝ)
     (hu : AN.IsFloerSolutionAt M.symp H.value u (s + a)) :
@@ -163,7 +168,7 @@ theorem isFloerSolutionAt_shift {M : GW.ClosedSymplectic E X} (H : Hamiltonian M
   rw [mfderiv_comp s hu.1 hgm]
   have hdg : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun r : ℝ => r + a) s (1 : ℝ) = (1 : ℝ) := by
     rw [mfderiv_eq_fderiv, hg.hasFDerivAt.fderiv]
-    simp
+    exact one_smul ℝ (1 : ℝ)
   change mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) u (s + a)
       (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun r : ℝ => r + a) s (1 : ℝ)) = _
   rw [hdg, hu.2]
@@ -221,29 +226,29 @@ theorem exists_timeOneEquiv {M : GW.ClosedSymplectic E X} (hflow : FlowStatement
     exact heq.symm
   refine ⟨⟨F.evolution 1, G.evolution 1, hleft, hright⟩, fun _ => rfl, G.slice 1 (by simp)⟩
 
-theorem contMDiff_zpow_perm {M : GW.ClosedSymplectic E X} (e : Equiv.Perm X)
+omit [FiniteDimensional ℝ E] in
+theorem contMDiff_zpow_perm (e : Equiv.Perm X)
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (e : X → X))
     (hb : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (e.symm : X → X))
     (k : ℤ) :
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (fun x : X => (e ^ k) x) := by
-  letI := M.symp.manifold
   induction k using Int.induction_on with
   | hz =>
     simpa using (contMDiff_id : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (id : X → X))
   | hp n ih =>
-    have heq : (fun x : X => (e ^ ((n : ℤ) + 1)) x) = (fun x => e ((e ^ (n : ℤ)) x)) := by
+    have heq : (fun x : X => (e ^ ((n : ℤ) + 1)) x) = (fun x => (e ^ (n : ℤ)) (e x)) := by
       funext x
       rw [zpow_add_one]
       rfl
     rw [heq]
-    exact hf.comp ih
+    exact ih.comp hf
   | hn n ih =>
-    have heq : (fun x : X => (e ^ (-(n : ℤ) - 1)) x) = (fun x => e.symm ((e ^ (-(n : ℤ))) x)) := by
+    have heq : (fun x : X => (e ^ (-(n : ℤ) - 1)) x) = (fun x => (e ^ (-(n : ℤ))) (e.symm x)) := by
       funext x
       rw [sub_eq_add_neg, zpow_add, zpow_neg_one]
       rfl
     rw [heq]
-    exact hb.comp ih
+    exact ih.comp hb
 
 /-! ### Half-shifted representation across integer times -/
 
@@ -301,7 +306,7 @@ theorem periodicEvolution_eq_halfShift {M : GW.ClosedSymplectic E X}
   -- Combine for t ∈ [1/2, 3/2]
   by_cases hlt : t < 1
   · have hfl : ⌊t⌋ = (0 : ℤ) :=
-      Int.floor_eq_iff.mpr ⟨by linarith [ht.1], by simpa using hlt⟩
+      Int.floor_eq_iff.mpr ⟨by norm_num; linarith [ht.1], by simpa using hlt⟩
     unfold periodicEvolution
     rw [hfl, Int.cast_zero, sub_zero, zpow_zero, Equiv.Perm.coe_one, id_eq]
     have hs := h1 (t - 1 / 2) ⟨by linarith [ht.1], by linarith⟩
@@ -327,7 +332,7 @@ theorem periodicConstruction_of_flowStatement {M : GW.ClosedSymplectic E X}
     rw [h]
     exact F.slice 1 (by simp)
   have hpow_smooth : ∀ k : ℤ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (fun x : X => (e ^ k) x) :=
-    contMDiff_zpow_perm (M := M) e he_smooth hinv_smooth
+    contMDiff_zpow_perm e he_smooth hinv_smooth
   obtain ⟨Fhalf⟩ := (hflow (shiftHamiltonian H (1 / 2))).1
   have hrec : ∀ (k : ℤ) (s : ℝ) (x : X),
       periodicEvolution F e (s + k) x = periodicEvolution F e s ((e ^ k) x) :=
@@ -354,10 +359,11 @@ theorem periodicConstruction_of_flowStatement {M : GW.ClosedSymplectic E X}
   have hcover : ∀ t : ℝ, (∃ k : ℤ, t ∈ Ioo (k : ℝ) ((k : ℝ) + 1)) ∨
       (∃ k : ℤ, t ∈ Ioo ((k : ℝ) + 1 / 2) ((k : ℝ) + 3 / 2)) := by
     intro t
-    set k := ⌊t⌋
-    rcases lt_or_eq_of_le (Int.floor_le t) with hlt | heq
-    · exact Or.inl ⟨k, hlt, Int.lt_floor_add_one t⟩
-    · refine Or.inr ⟨k - 1, ?_, ?_⟩
+    have hfl_le : ((⌊t⌋ : ℤ) : ℝ) ≤ t := Int.floor_le t
+    have hfl_lt : t < ((⌊t⌋ : ℤ) : ℝ) + 1 := Int.lt_floor_add_one t
+    rcases lt_or_eq_of_le hfl_le with hlt | heq
+    · exact Or.inl ⟨⌊t⌋, hlt, hfl_lt⟩
+    · refine Or.inr ⟨⌊t⌋ - 1, ?_, ?_⟩
       · push_cast; linarith
       · push_cast; linarith
   refine ⟨e, he, hinv_smooth, ?_, ?_⟩
@@ -374,7 +380,7 @@ theorem periodicConstruction_of_flowStatement {M : GW.ClosedSymplectic E X}
       have hsub : Icc (0 : ℝ) 1 ×ˢ (univ : Set X) ∈ 𝓝 (p.1 - k, (e ^ k) p.2) :=
         Filter.mem_of_superset
           ((isOpen_Ioo.prod isOpen_univ).mem_nhds
-            ⟨⟨by linarith [hk.1], by linarith [hk.2]⟩, mem_univ _⟩)
+            ⟨⟨by dsimp only; linarith [hk.1], by dsimp only; linarith [hk.2]⟩, mem_univ _⟩)
           (prod_mono Ioo_subset_Icc_self subset_rfl)
       have hF : ContMDiffAt (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞
           (fun q : ℝ × X => F.evolution q.1 q.2) (p.1 - k, (e ^ k) p.2) :=
@@ -396,7 +402,7 @@ theorem periodicConstruction_of_flowStatement {M : GW.ClosedSymplectic E X}
           𝓝 (p.1 - k - 1 / 2, F.evolution (1 / 2) ((e ^ k) p.2)) :=
         Filter.mem_of_superset
           ((isOpen_Ioo.prod isOpen_univ).mem_nhds
-            ⟨⟨by linarith [hk.1], by linarith [hk.2]⟩, mem_univ _⟩)
+            ⟨⟨by dsimp only; linarith [hk.1], by dsimp only; linarith [hk.2]⟩, mem_univ _⟩)
           (prod_mono Ioo_subset_Icc_self subset_rfl)
       have hFh : ContMDiffAt (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞
           (fun q : ℝ × X => Fhalf.evolution q.1 q.2)
@@ -427,13 +433,23 @@ theorem periodicConstruction_of_flowStatement {M : GW.ClosedSymplectic E X}
           H.value y (t : AN.FloerTime)
         rw [← AddCircle.coe_add, ← sub_eq_add_neg, floerTime_sub_int]
       refine ⟨hsol.1.congr_of_eventuallyEq hev, ?_⟩
-      rw [hev.mfderiv_eq, hsol.2, hval, hev.eq_of_nhds]
+      have h1 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (fun s : ℝ => periodicEvolution F e s x) t (1 : ℝ) =
+          mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (fun s : ℝ => F.evolution (s + -(k : ℝ)) ((e ^ k) x)) t (1 : ℝ) :=
+        congrArg (fun L : ℝ →L[ℝ] E => L (1 : ℝ)) hev.mfderiv_eq
+      have h2 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E)
+            (fun s : ℝ => F.evolution (s + -(k : ℝ)) ((e ^ k) x)) t (1 : ℝ) =
+          AN.hamiltonianField M.symp (fun y : X => H.value y (t : AN.FloerTime))
+            (F.evolution (t + -(k : ℝ)) ((e ^ k) x)) := by
+        simpa only [hval] using hsol.2
+      exact (h1.trans h2).trans
+        (congrArg (AN.hamiltonianField M.symp (fun y : X => H.value y (t : AN.FloerTime)))
+          hev.eq_of_nhds.symm)
     · have hev : (fun s : ℝ => periodicEvolution F e s x) =ᶠ[𝓝 t]
           fun s : ℝ =>
             Fhalf.evolution (s + (-(k : ℝ) - 1 / 2)) (F.evolution (1 / 2) ((e ^ k) x)) :=
         Filter.eventuallyEq_of_mem (isOpen_Ioo.mem_nhds hk) fun s hs => by
           have h := hopen2 k s x hs
-          simpa [show s - (k : ℝ) - 1 / 2 = s + (-(k : ℝ) - 1 / 2) by ring] using h
+          rwa [show s - (k : ℝ) - 1 / 2 = s + (-(k : ℝ) - 1 / 2) by ring] at h
       have hsol := isFloerSolutionAt_shift (shiftHamiltonian H (1 / 2)) (-(k : ℝ) - 1 / 2)
         (fun r => Fhalf.evolution r (F.evolution (1 / 2) ((e ^ k) x))) t
         (Fhalf.solves (F.evolution (1 / 2) ((e ^ k) x)) (t + (-(k : ℝ) - 1 / 2))
@@ -450,7 +466,20 @@ theorem periodicConstruction_of_flowStatement {M : GW.ClosedSymplectic E X}
         rw [← AddCircle.coe_add, ← AddCircle.coe_add,
           show t + (-(k : ℝ) - 1 / 2) + 1 / 2 = t - (k : ℝ) by ring, floerTime_sub_int]
       refine ⟨hsol.1.congr_of_eventuallyEq hev, ?_⟩
-      rw [hev.mfderiv_eq, hsol.2, hval, hev.eq_of_nhds]
+      have h1 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (fun s : ℝ => periodicEvolution F e s x) t (1 : ℝ) =
+          mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E)
+            (fun s : ℝ => Fhalf.evolution (s + (-(k : ℝ) - 1 / 2))
+              (F.evolution (1 / 2) ((e ^ k) x))) t (1 : ℝ) :=
+        congrArg (fun L : ℝ →L[ℝ] E => L (1 : ℝ)) hev.mfderiv_eq
+      have h2 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E)
+            (fun s : ℝ => Fhalf.evolution (s + (-(k : ℝ) - 1 / 2))
+              (F.evolution (1 / 2) ((e ^ k) x))) t (1 : ℝ) =
+          AN.hamiltonianField M.symp (fun y : X => H.value y (t : AN.FloerTime))
+            (Fhalf.evolution (t + (-(k : ℝ) - 1 / 2)) (F.evolution (1 / 2) ((e ^ k) x))) := by
+        simpa only [hval] using hsol.2
+      exact (h1.trans h2).trans
+        (congrArg (AN.hamiltonianField M.symp (fun y : X => H.value y (t : AN.FloerTime)))
+          hev.eq_of_nhds.symm)
 
 /-- Global two-sided periodicized Hamiltonian flow existence and uniqueness
 (`HF08GlobalFlowStatement M`), derived from `FlowStatement M`. -/

@@ -43,10 +43,10 @@ theorem chartHamField_lipschitz (M : GW.ClosedSymplectic E X) (H : Hamiltonian M
   have hopen : IsOpen c.target := isOpen_extChartAt_target p0
   have hopenP : IsOpen (univ ×ˢ c.target : Set (ℝ × E)) := isOpen_univ.prod hopen
   obtain ⟨ρ, hρ, hρsub⟩ := Metric.isOpen_iff.mp hopen y0 (mem_extChartAt_target p0)
-  set r := ρ / 2
+  set r := ρ / 2 with hr
   have hr0 : 0 < r := by positivity
   have hsub : Metric.closedBall y0 r ⊆ c.target :=
-    (Metric.closedBall_subset_ball (by linarith)).trans hρsub
+    (Metric.closedBall_subset_ball (by linarith [hr])).trans hρsub
   have hW : ContDiffOn ℝ ∞ (chartHamField M H p0) (univ ×ˢ c.target) :=
     contDiffOn_chartHamField M H p0
   have hfd : ContinuousOn (fderiv ℝ (chartHamField M H p0)) (univ ×ˢ c.target) :=
@@ -71,15 +71,15 @@ theorem chartHamField_lipschitz (M : GW.ClosedSymplectic E X) (H : Hamiltonian M
     have hWd : DifferentiableAt ℝ (chartHamField M H p0) (t, y) :=
       (hW.contDiffAt (hopenP.mem_nhds ⟨mem_univ t, hsub hy⟩)).differentiableAt
         (by exact_mod_cast le_top)
-    exact hWd.comp y ((differentiableAt_const t).prodMk differentiableAt_id)
+    exact hWd.comp y ((differentiableAt_const t).prod differentiableAt_id)
   have hbound : ∀ y ∈ Metric.closedBall y0 r,
       ‖fderiv ℝ (fun z : E => chartHamField M H p0 (t, z)) y‖ ≤ L := by
     intro y hy
     have hWd : DifferentiableAt ℝ (chartHamField M H p0) (t, y) :=
       (hW.contDiffAt (hopenP.mem_nhds ⟨mem_univ t, hsub hy⟩)).differentiableAt
         (by exact_mod_cast le_top)
-    have hinr : HasFDerivAt (fun z : E => (t, z)) (ContinuousLinearMap.inr ℝ ℝ E) y := by
-      simpa using (hasFDerivAt_const t y).prodMk (hasFDerivAt_id y)
+    have hinr : HasFDerivAt (fun z : E => (t, z)) (ContinuousLinearMap.inr ℝ ℝ E) y :=
+      (hasFDerivAt_const t y).prod (hasFDerivAt_id y)
     have hcomp : fderiv ℝ (fun z : E => chartHamField M H p0 (t, z)) y =
         (fderiv ℝ (chartHamField M H p0) (t, y)).comp (ContinuousLinearMap.inr ℝ ℝ E) :=
       (hWd.hasFDerivAt.comp y hinr).fderiv
@@ -121,22 +121,22 @@ theorem floerSolution_eq_local (M : GW.ClosedSymplectic E X) (H : Hamiltonian M)
   obtain ⟨η, hη, hηsub⟩ := Metric.eventually_nhds_iff.mp hmem
   set δ := min (η / 2) (min 1 (b - t0))
   have hδ : 0 < δ := lt_min (by positivity) (lt_min one_pos (sub_pos.mpr ht0.2))
-  set t1 := t0 + δ
+  set t1 := t0 + δ with ht1
   have ht1_mem : t1 ∈ Ioc t0 b := by
-    refine ⟨by linarith, ?_⟩
+    refine ⟨by linarith [ht1], ?_⟩
     have : δ ≤ b - t0 := (min_le_right _ _).trans (min_le_right _ _)
-    linarith
+    linarith [ht1]
   have hsub_ab : Icc t0 t1 ⊆ Icc a b := fun s hs =>
     ⟨ht0.1.trans hs.1, hs.2.trans ht1_mem.2⟩
   have hsub_t01 : Icc t0 t1 ⊆ Icc t0 (t0 + 1) := fun s hs => by
     have : δ ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
-    exact ⟨hs.1, by linarith [hs.2]⟩
+    exact ⟨hs.1, by linarith [ht1, hs.2]⟩
   have hO_on : ∀ s ∈ Icc t0 t1, u s ∈ O ∧ v s ∈ O := by
     intro s hs
     refine hηsub ?_
     rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hs.1)]
     have h1 : δ ≤ η / 2 := min_le_left _ _
-    linarith [hs.2]
+    linarith [ht1, hs.2]
   set y : ℝ → E := fun s => c (u s) - c (v s)
   set y' : ℝ → E := fun s =>
     chartHamField M H p0 (s, c (u s)) - chartHamField M H p0 (s, c (v s))
@@ -155,7 +155,8 @@ theorem floerSolution_eq_local (M : GW.ClosedSymplectic E X) (H : Hamiltonian M)
   have hderiv : ∀ s ∈ Ico t0 t1, HasDerivWithinAt y (y' s) (Ici s) s :=
     fun s hs => (hderiv_at s (Ico_subset_Icc_self hs)).hasDerivWithinAt
   have h0 : ‖y t0‖ ≤ 0 := by
-    simp only [y, heq, sub_self, norm_zero, le_rfl]
+    change ‖c (u t0) - c (v t0)‖ ≤ 0
+    rw [← heq, sub_self, norm_zero]
   have hbound : ∀ s ∈ Ico t0 t1, ‖y' s‖ ≤ L * ‖y s‖ + 0 := by
     intro s hs
     rw [add_zero]
@@ -189,8 +190,8 @@ theorem floerSolution_eq_on_Icc (M : GW.ClosedSymplectic E X) (H : Hamiltonian M
     obtain ⟨t', ht'A, hst'⟩ := exists_lt_of_lt_csSup hAne hs.2
     exact ht'A.2 s ⟨hs.1, hst'.le⟩
   have ht0_eq : u t0 = v t0 := by
-    rcases eq_or_lt_of_le ht0_ge with rfl | hlt
-    · exact h0
+    rcases eq_or_lt_of_le ht0_ge with h | hlt
+    · rw [← h]; exact h0
     · have huc : Tendsto u (𝓝[<] t0) (𝓝 (u t0)) :=
         (hu t0 ⟨ht0_ge, ht0_le⟩).1.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
       have hvc : Tendsto v (𝓝[<] t0) (𝓝 (v t0)) :=
