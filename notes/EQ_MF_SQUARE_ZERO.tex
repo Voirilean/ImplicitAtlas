@@ -1,0 +1,30 @@
+\section*{MF 链的二次边界与余维二的入射}
+Pardon, arXiv:1309.2370v6, \S8.7.1，第 82 页，定义 8.7.2 和 8.7.3
+及脚注 27 给出带面的 PL 流形、严格的面识别，以及取值于各个定向模的链。
+\S8.7.3 式 (8.7.24) 另有固定单形因子。
+原文只给出微分为所有余维一面的和。未找到逐项消去的直接文献出处，以下为自研归约。
+
+记 $u=\operatorname{parentFace}(i,s,t)$。一条路径 $(s,t)$ 要求每步降一维。
+\texttt{dims} 将此条件改写为 $\dim s+1=\dim M_i$ 与
+$\dim u+2=\dim M_i$。第一条待证的几何命题
+\texttt{OtherFacet} 只在已知 $u\le s$ 时断言存在唯一另一个余维一面 $r$ 包含 $u$。
+无入射面的纤维给出空和。对每条路径，利用面识别中的偏序同构，
+\texttt{partner} 唯一提升 $r$，并从唯一性得到对合。
+第二条独立命题 \texttt{Opposite} 对任意两条不同中间面的路径，以同一份底面为参数，
+断言两次诱导的定向相反。两条命题均不使用饱和性。
+
+\texttt{face\_gen} 使用 \texttt{MFWellPosed.Face.proved} 及取负相容性
+计算定向模生成元的面映射。严格传递性由 \texttt{realize} 用来把路径末端
+识别为同一指标，并把复合嵌入识别为同一张映射。因而对任意线性系数映射，
+\texttt{cancel} 由定向关系 $[p]+[-p]=0$ 给出每对路径的抵消。
+\texttt{sum\_flags} 对有限路径集求和。\texttt{ordinary\_of} 代入普通限制，
+\texttt{augmented\_of} 代入在单形因子上取恒等的限制。
+\texttt{reduction} 在上述两条几何命题的条件下同时得到原卡两式。
+
+公共契约为 \texttt{MFSquareIncidence.lean}。
+子卡 \texttt{EQ\_MF\_OTHER\_FACET} 提供 \texttt{otherFacet}，
+子卡 \texttt{EQ\_MF\_OPPOSITE} 提供 \texttt{opposite}。
+两项几何命题仍须分别证明。子卡集成后，父卡主文件将二者共同代入
+\texttt{ordinary\_of} 和 \texttt{augmented\_of}，
+导出 \texttt{mfSquareZero} 及 \texttt{augmentedDiff\_sq}。
+本归约不处理增广水平方向或混合微分。
