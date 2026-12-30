@@ -39,6 +39,7 @@ structure FloerDomainLimit {σ : AN.FloerHamiltonianSimplex M.symp n}
     DM.DMcoarsePoint (DM.markedRelation 0 (2 + S.r)) S.C_lim
   pieceIdx : ∀ m : ℕ, Fin k → Fin (S.rep (ψ₁ m)).1.1
   pieceIdx_mono : ∀ m : ℕ, Monotone (pieceIdx m)
+  pieceIdx_surj : ∀ᶠ m in atTop, Function.Surjective (pieceIdx m)
   sShift : ℕ → Fin k → ℝ
   punctured_tendsto :
     letI := D.curves.points 0 (2 + S.r)
