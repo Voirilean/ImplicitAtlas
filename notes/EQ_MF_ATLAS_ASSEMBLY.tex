@@ -1,0 +1,50 @@
+\section*{同一指标序下的 MF 区间图与边界包含}
+
+\noindent
+对应声明为
+\texttt{ImplicitAtlas.Full.EQ.MFAtlasAssembly.exists\_assembly}。
+采用 Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+Convention 4.0.1，式 (4.2.1)，Definitions 4.2.5--4.2.6，
+Definitions A.7.1--A.7.2 与第 8.7.3 节 (8.7.23)--(8.7.25)。
+这里处理其中固定图册、全支撑 $K=X$ 上的相对项和取锥前的边界项。
+
+\paragraph{统一选取链模型。}
+给定有限指标图册 $A$、MF 集 $Y$、线序集 $(J,o)$ 和交换环 $R$，
+并假定各标签的群阶在 $R$ 中可逆。
+对任意两个有限子集 $U,V$，在变形空间 $D_{UV}$ 与边界子空间
+$B_{UV}$ 上，分别以
+\texttt{MFSquare.augmentedDiff\_sq} 和
+\texttt{MFHoriz.exists\_augmentedHorizontal} 取得指标序为 $o$ 的双复形。
+因两个指标序相同，\texttt{MFAtlasTerm.exists\_term} 给出带群作用和边界包含的项。
+把两条序等式与项一起选定，故即使 $U\not\subseteq V$ 也保留这两条等式。
+构造不需要选取 $J$ 或 $B_{UV}$ 中的点，也不对 $J$ 的基数或 $Y$ 的饱和性作假设。
+
+\paragraph{相对链映射。}
+记 $S_{UV}\subseteq D_{UV}$ 为全支撑对应的变形支撑。
+对于 $U\subseteq U'\subseteq V'\subseteq V$，式 (4.2.1) 给出的映射 $f$
+满足 $f(x)\in S_{U'V'}\iff x\in S_{UV}$。
+于是 $f$ 将支撑补集映入支撑补集。边界支撑是包含映射下的逆像，
+故限制映射 $f_B$ 也有此性质。通过
+\texttt{MFPair.existsUnique\_induced}，这两张连续映射都在相应的商链上诱导链映射。
+在代表元 $r\otimes[c]$ 上，诱导映射是 $r\otimes[f_*c]$，
+其中 $f_*$ 在生成元上只作后复合，保留 MF 成员、单形指标与定向。
+由生成元上的恒等与复合律得到代表元上的相应法则。
+商投影满射且纯张量生成整个张量积，所以逐点相等的底映射的诱导映射相等
+（\texttt{induced\_ext}）。于是变形映射的恒等、复合与等变律
+逐一提升到链上。边界情形对底点使用子类型外延性。
+由 $i'\circ f_B=f\circ i$ 得
+$i'_*\circ (f_B)_* = f_*\circ i_*$。
+
+\paragraph{加权与自然性。}
+按 (4.2.4)--(4.2.5) 扭以全指标的对偶定向线并取群不变量，
+再将链度重标为 $d+\dim E_A-\bullet$。
+\texttt{VA.fixedMap\_id}、\texttt{VA.fixedMap\_comp} 和重分次函子的函子律
+保持上述等式，从而给出两张 Definition A.7.1 意义的区间图。
+按 (4.2.8)--(4.2.10)，对两图分别施行 \texttt{VA.weightRight}，
+在每条箭头上乘 $w(V,V')=(\#\Gamma_{V\setminus V'})^{-1}$。
+恒等箭头权为 $1$，且 $V''\subseteq V'\subseteq V$ 时
+$w(V,V')w(V',V'')=w(V,V'')$。包含方块的两边乘以相同标量，
+由复合的双线性仍然交换。对象保持不变，故对象同构均取恒等，
+图态射分量即 \texttt{inclCx}。这给出供 Definition A.7.2 使用的图和图态射，
+此步不涉及圆作用微分或局部化比较。
