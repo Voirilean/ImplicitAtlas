@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\newcommand{\decl}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\title{Matching uncapped orbits at the breaks of a Floer limit}
+\author{}
+\date{}
+\maketitle
+\noindent
+\decl{XT3_HF_TRAJ_COMPACT_LIMIT_BREAKING}\\
+The declaration \decl{Basic.proved} proves \decl{TrajCompactLimitBreakingStep}.
+All the implementation names below are relative to the namespace
+\decl{TrajCompactLimitBreaking} in the Hamiltonian Floer completion.
+
+\paragraph{Scope and sources.}
+We follow Pardon, \emph{An algebraic approach to virtual fundamental cycles},
+arXiv:1309.2370v6, Definitions 10.2.2 and 10.2.3 and (10.2.1).
+The discussion of connecting cylinders in Appendix C, especially Proposition C.11.1,
+explains the relevance of two ends to a neck estimate.
+The precise analytic inputs here are the three statements in
+\decl{FloerLocalFacts.breakingNeck} and the sphere energy lower bound
+\decl{FloerEnergyFacts.bubbleGap} of the locked contract.
+We use them as hypotheses. No Newton--Picard iteration from \S C.9 is required.
+The sequential comparison of moving marked graphs below gives details for
+the specific universal-curve formulation of the contract.
+The result does not choose caps, establish a homology relation, or contract
+unstable components.
+
+\paragraph{One sequence and one domain.}
+Write $I$ for the supplied interior limit. Use $I.\mathrm{seq}=\psi_1\circ
+\psi_2\circ\psi_3$ throughout the final construction. We keep the domain,
+marking and line from the first two extractions and the actual family of
+maps from $I$. Subsubsequences used to identify cluster points do not
+change any of these choices.
+In \decl{point_cluster}, compactness of the universal curve gives a
+cluster point. Continuity of the projection and the fixed base limit
+place it in the desired fibre. Surjectivity of the coarse fibre map
+and the normalization quotient give a lift, possibly nonunique at nodes.
+
+\paragraph{Locating a neck.}
+Write $P_i$ for the piece containing the $i$th limiting cylinder in a
+given approximant, and $b_i$ for its translation. At a cut $j$ define
+\decl{Deep} at depth $R$ for a point of piece $p$ at height $s$ by
+\[
+ \begin{array}{ll}
+ i<j: & P_i\le p,\qquad P_i=p\ \Longrightarrow\ s-b_i>R,\\
+ i\ge j: & p\le P_i,\qquad P_i=p\ \Longrightarrow\ s-b_i<-R.
+ \end{array}
+\]
+The empty side of either exterior cut contributes no condition.
+Convergence to the marked point implies eventual membership at each
+fixed depth (\decl{deep_at_mark}), by adjacent divergence and ordering
+of translations. Conversely, a sequence eventually deep at every depth
+cannot accumulate at a punctured point since there its translated height
+would stay bounded. Two distinct cuts give incompatible inequalities
+on an intervening piece. Hence \decl{identify_deep} determines its
+only possible universal limit. A diagonal contradiction then gives
+\decl{neck_uniform}, simultaneously for the point metric and any open
+neighbourhood of the Morse vertex.
+
+\paragraph{Analytic estimates in the given coordinates.}
+On a main component write $Z=\exp(s+it)$ for its holomorphic coordinate.
+The inverse of the injective coordinate is analytic locally by
+\decl{analytic_inverse}. Pulling back to $w=s+it$ gives
+$Z\circ\phi=\exp$, so $d\log Z(d\phi(1))=1$ and
+$d\phi(\mathrm i)=\mathrm i\,d\phi(1)$.
+Thus \decl{main_equation} gives the rescaled equation with scale one,
+angular period $2\pi$ and Hamiltonian time $t/(2\pi)$.
+The strip integral is bounded by the activity of any set containing the
+whole strip (\decl{energy_substrip}). By no concentration this is small
+on a deep collar. Given two heights on the same piece we enlarge their
+interval on both sides by $T+1$ before applying the finite-interval
+estimate. Both slices therefore lie strictly inside the trimmed strip.
+Comparing them to the same uncapped orbit gives \decl{neck_osc}.
+
+On a sphere branch $Z$ is constant by Liouville's theorem and continuity
+at infinity. Consequently the branch equation is the holomorphic
+sphere equation at a fixed simplex parameter. A deep branch belongs in
+its entirety to the same small activity ball. Taking less than the gap
+forces a constant map. Node matching and connectivity propagate its
+value to the main branch at the same cylinder coordinate
+(\decl{bubble_neck}). If two deep points lie on different pieces, the
+surjectivity of $P$ rules out any intervening piece. The two half-lines
+toward their common break stay deep. Passing to the shared asymptotic
+loop of the approximant gives the two-piece comparison \decl{pair_bound}.
+
+\paragraph{Identifying the orbits and the closed graph.}
+Fix a shifted height away from the finitely many sphere attachment
+heights. The actual main-cylinder point at this shifted height and
+moving angle converges to the corresponding limit point when the angles
+converge (\decl{anchor_tendsto}). Indeed bounded translated height
+excludes all marked points, separation selects the correct piece, and
+bijectivity selects the point on its main sphere. For large fixed
+heights toward either end these points eventually lie arbitrarily deep
+in the appropriate neck (\decl{anchor_deep}).
+
+Apply the two half-line estimates to the finite-energy limit map
+(\decl{end_orbits}). At any angle, first choose the comparison depth,
+then a fixed far-out height on the chosen limit end, then a sufficiently
+late approximant. The two-piece estimate at the same moving angle now
+forces all deep values toward the selected orbit value (\decl{fits_along}).
+A common deep test slice shows uniqueness (\decl{fits_unique}).
+On the two outer ends take the limit along the corresponding actual
+half-line of one late approximant (\decl{fits_outer}). Thus the
+intermediate loops agree and the outer loops have the prescribed values,
+including for a single limiting cylinder.
+
+Finally \decl{atMark_closure} puts the full limiting loop over its mark
+in the closure of the punctured graph. The matched value, limiting angle,
+Morse vertex and universal point together give \decl{mark_cluster}.
+At punctured points the three given convergence statements already
+give \decl{obs_tendsto}. The reverse inclusion in the Hausdorff limit
+comes from \decl{graph_approx} and compactness. Applying
+\decl{graphClose_of_cluster} to the two raw graphs and their closures
+yields \decl{graph_close}. The declaration \decl{to_limit} combines
+these conclusions and preserves the original stable-component witness.
+\end{document}
