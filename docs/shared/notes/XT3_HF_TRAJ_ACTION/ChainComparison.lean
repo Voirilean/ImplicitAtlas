@@ -74,6 +74,9 @@ private def rTriFill3 : Simplex 2 CappingDisk :=
   bdrySimplex (fun p => (2 + p.1 1) / 3)
     ((continuous_const.add ((continuous_apply 1).comp continuous_subtype_val)).div_const 3)
 
+private def constSimplex (n : ℕ) (x : CappingDisk) : Simplex n CappingDisk :=
+  ContinuousMap.const _ x
+
 private def recapFiller : Chain 2 CappingDisk :=
   Finsupp.single rTriFill1 1 + Finsupp.single rTriFill2 1 -
     Finsupp.single rTriFill3 1 - Finsupp.single (constSimplex 2 rPtTwoThirds) 1
@@ -275,7 +278,7 @@ def toCap {X : Type} [TopologicalSpace X] (T : TriangleChart) {γ : AN.FloerTime
       have h := (AddCircle.equivIco (1 : ℝ) 0 (turn.symm z)).property.2
       linarith only [h]
     have ht_eq : (t : AN.FloerTime) = turn.symm z :=
-      AddCircle.coe_equivIco_mk_apply (1 : ℝ) 0 (turn.symm z)
+      (AddCircle.equivIco (1 : ℝ) 0).symm_apply_apply (turn.symm z)
     have hbz : boundaryPoint z = boundaryPoint (turn (t : AN.FloerTime)) := by
       rw [ht_eq, Homeomorph.apply_symm_apply]
     change D.disk (T.param.symm (boundaryPoint z)) = γ (turn.symm z)
@@ -284,8 +287,8 @@ def toCap {X : Type} [TopologicalSpace X] (T : TriangleChart) {γ : AN.FloerTime
     · let q : AN.FloerSimplex 2 :=
         ⟨![0, 3 * t], by
           refine ⟨fun i j hij => ?_, fun i => ?_⟩
-          · fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> linarith only [ht0, h1]
-          · fin_cases i <;> simp <;> constructor <;> linarith only [ht0, h1]⟩
+          · fin_cases i <;> fin_cases j <;> (simp at hij ⊢; try linarith only [ht0, h1])
+          · fin_cases i <;> (simp; try constructor <;> linarith only [ht0, h1])⟩
       have hq : T.param q = boundaryPoint (turn (t : AN.FloerTime)) := by
         have h := T.first q rfl
         have hval : q.val 1 / 3 = t := by change (3 * t) / 3 = t; ring
@@ -298,8 +301,8 @@ def toCap {X : Type} [TopologicalSpace X] (T : TriangleChart) {γ : AN.FloerTime
       · let q : AN.FloerSimplex 2 :=
           ⟨![3 * t - 1, 1], by
             refine ⟨fun i j hij => ?_, fun i => ?_⟩
-            · fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> linarith only [h1, h2]
-            · fin_cases i <;> simp <;> constructor <;> linarith only [h1, h2]⟩
+            · fin_cases i <;> fin_cases j <;> (simp at hij ⊢; try linarith only [h1, h2])
+            · fin_cases i <;> (simp; try constructor <;> linarith only [h1, h2])⟩
         have hq : T.param q = boundaryPoint (turn (t : AN.FloerTime)) := by
           have h := T.second q rfl
           have hval : (1 + q.val 0) / 3 = t := by change (1 + (3 * t - 1)) / 3 = t; ring
