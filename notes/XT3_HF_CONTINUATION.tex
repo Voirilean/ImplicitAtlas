@@ -1,0 +1,144 @@
+\section{Continuation Simplicial Families and Broken Morse Flow Lines on $\Delta^n$}
+\label{sec:xt3-hf-continuation}
+
+This note documents the Lean~4 formalization of the card \texttt{XT3\_HF\_CONTINUATION},
+proving
+\[
+  \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Continuation.proved}
+  : \texttt{ImplicitAtlas.Full.HF.HamiltonianFloerSplit.ContinuationStep},
+\]
+which establishes \texttt{Ordinary.Continuation M} for every closed symplectic manifold $M$
+(Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, \S 10.1, pp.~101--102, Definitions~10.1.3--10.1.4,
+equations~(10.1.1)--(10.1.4), and \S C.13.1, pp.~191--192).
+
+\subsection{Module Overview}
+
+All implementation modules reside under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/Continuation/}:
+\begin{enumerate}
+  \item \texttt{Simplex.lean}: barycentric identities and affine simplex map laws
+        (\texttt{SimplexMapLaws}).
+  \item \texttt{ShiftLines.lean}: shift-line flow equations (\texttt{ShiftLineLaws}),
+        classification of unbroken Morse trajectories on $\Delta^n$
+        (\texttt{LineClassificationStatement}), and equivalence relations on broken trajectories
+        (\texttt{TranslationEquivIsEquivalence}, \texttt{BrokenEquivIsEquivalence},
+        \texttt{BrokenEquivLaws}).
+  \item \texttt{CubeParam.lean}: cube parametrization $[0,1]^{n-1} \cong F(\Delta^n)$
+        (\texttt{CubeParametrizationStatement}) and product/face maps (10.1.3)--(10.1.4)
+        (\texttt{FaceMapsStatement}).
+  \item \texttt{SimplexExt.lean}: global $C^\infty$ extension of compatible simplicial spheres
+        on $\mathbb{R}^{n+2}$ via local inclusion--exclusion glued by a $C^\infty$ partition of
+        unity vanishing near the opposite hyperplanes, preserving constancy near vertices.
+  \item \texttt{HamFamilies.lean}: explicit \texttt{DiskChain} cone over \texttt{rim},
+        existence of regular Hamiltonians via \texttt{MC.MorseComparison}, pullback closure
+        of \texttt{IsHFamily}, and the contractible Kan complex $H_\bullet(M)$.
+  \item \texttt{TameBall.lean}: fiberwise $C^\infty$ diffeomorphism between $\omega$-tame
+        almost complex structures and the unconstrained vector space of $J_0$-antilinear
+        endomorphisms via the Cayley transform and positive-definite self-adjoint square root.
+  \item \texttt{JFamilies.lean}: parametric chart representation smoothness, pullback closure
+        of \texttt{IsJFamily} (\texttt{FamiliesClosed}), and contractible Kan complex structures
+        on $J_\bullet(M)$ and $JH_\bullet(M) = J_\bullet(M) \times H_\bullet(M)$
+        (\texttt{FamiliesAreContractibleKan}).
+  \item \texttt{Basic.lean}: final assembly of \texttt{proved} (combining the above with
+        \texttt{WaveLaws} from \texttt{Impl.Full.HF.SpecRegression.waveLaws\_holds}).
+\end{enumerate}
+
+\subsection{Affine Simplex Maps and Ordered Simplices (Pardon (10.1.1), Def.~10.1.3)}
+
+In coordinates $0 = \hat x_0 \le x_1 \le \cdots \le x_n \le \hat x_{n+1} = 1$ (Lean index $j$
+corresponding to $x_{j+1}$), the barycentric coordinates
+$\lambda_r(x) = \hat x_{n+1-r} - \hat x_{n-r}$ satisfy $\sum_{r=0}^n \lambda_r(x) = 1$
+identically on $\mathbb{R}^n$ (\texttt{sum\_simplexBary}) and $\lambda_r(x) \ge 0$ on
+$\Delta^n = \texttt{AN.floerSimplex n}$ (\texttt{simplexBary\_nonneg}).
+For any map $f : \operatorname{Fin}(m+1) \to \operatorname{Fin}(n+1)$, the affine map
+\texttt{simplexMap f} pushes barycentric coordinates forward by fiber summation
+(\texttt{simplexBary\_simplexMap}), yielding identity (\texttt{simplexMap\_id}),
+functoriality (\texttt{simplexMap\_comp}), vertex preservation (\texttt{simplexMap\_vertexPt}),
+preservation of the ordered simplex (\texttt{simplexMap\_mem\_floerSimplex}), and agreement
+with \texttt{AN.FloerSimplex.faceMap} on strictly increasing faces (\texttt{simplexMap\_faceMap}).
+Together these prove \texttt{simplexMapLaws\_proved}.
+
+\subsection{Broken Morse Flow Lines and Cube Coordinates (Pardon Def.~10.1.4, (10.1.2)--(10.1.4), \S C.13.1)}
+
+The travelling wave $f(t) = \frac{2}{\pi}\arctan(e^{\pi^2 t})$ (\texttt{flowWave}) satisfies
+$f'(t) = \pi \sin(\pi f(t))$, $f(0) = 1/2$, $f(-\infty) = 0$, $f(+\infty) = 1$
+(\texttt{waveLaws\_holds}). Every unbroken Morse flow line $\ell : \mathbb{R} \to \Delta^n$
+of the positive-sign vector field~(10.1.2) from vertex $v$ to vertex $w$ has monotone
+coordinates, forces $v \le w$, is constant $0$ below the face $[v,w]$ and constant $1$ above it,
+and on each active coordinate solves $x'(t) = \pi \sin(\pi x(t))$ with boundary values $0, 1$.
+Integrating $\frac{d}{dt}\bigl(\log\tan(\pi x(t)/2) - \pi^2 t\bigr) = 0$ shows every active
+coordinate is $f(t + a_i)$ with $a_1 \le \cdots \le a_{w-v}$ unique up to an overall shift
+(\texttt{lineClassification\_proved}).
+
+On broken trajectories \texttt{BrokenTrajectory n}, translation equivalence
+(\texttt{TranslationEquiv}) and equivalence modulo constant pieces and per-piece translations
+(\texttt{BrokenEquiv}) are equivalence relations (\texttt{translationEquivIsEquivalence\_proved},
+\texttt{brokenEquivIsEquivalence\_proved}), with \texttt{TranslationEquiv} refining
+\texttt{BrokenEquiv} and preserving both \texttt{BrokenAt} and \texttt{FactorsThrough} at
+middle vertices $1 \le k \le n - 1$ (\texttt{brokenEquivLaws\_proved}).
+
+Following Pardon p.~102 and \S C.13.1, we compactify the shift gaps
+$\Delta_k = a_{w-k} - a_{w-k-1} \in [0,\infty]$ to $[0,1]$ via
+$b_{k-1} = 1 - e^{-\Delta_k}$ when $k$ is not a break vertex and $b_{k-1} = 1$ when the
+trajectory is broken at $k$ (\texttt{coordPos}). Conversely, any $b \in [0,1]^{n-1}$ defines
+the break vertex set $\{0, n\} \cup \{k : b_{k-1} = 1\}$ and cumulative gap shifts
+$\Delta_k = -\log(1 - b_{k-1})$ on each non-broken interval (\texttt{ofCubePos}).
+This constructs \texttt{CubeParametrization n} for all $n \ge 0$
+(\texttt{cubeParametrization\_proved}), with $b_{k-1} = 1 \iff \texttt{BrokenAt}$ and
+$b_{k-1} = 0 \iff \texttt{FactorsThrough}$, and induces the compatible product and face maps
+(10.1.3)--(10.1.4) (\texttt{faceMaps\_proved}).
+
+\subsection{Contractible Kan Complexes $H_\bullet(M)$, $J_\bullet(M)$, and $JH_\bullet(M)$ (Pardon Def.~10.1.3)}
+
+Pullback along \texttt{simplexMap f} preserves joint smoothness, constancy near vertices,
+regularity at vertices, and $\omega$-compatibility at vertices (\texttt{familiesClosed\_proved}).
+
+\paragraph{Global smooth sphere extension on $\mathbb{R}^{n+2}$.}
+For any real vector space $W$ and compatible faces $F_i : \mathbb{R}^{n+1} \to W$
+($i \in \operatorname{Fin}(n+3)$), we build a $C^\infty$ partition of unity
+$\psi_k : \mathbb{R}^{n+2} \to \mathbb{R}$ (\texttt{facePartition}) vanishing whenever
+$|\lambda_k(y)| \le \frac{1}{3(n+3)}$. On each chart $k$, collapsing nonempty subsets
+$I \subseteq \operatorname{Fin}(n+3) \setminus \{k\}$ to vertex $k$ via
+\texttt{collapseMap} gives affine maps $\mathbb{R}^{n+2} \to \mathbb{R}^{n+1}$ whose
+alternating inclusion--exclusion sum \texttt{localSphereExt F k} agrees with $F_j$ on every
+hyperplane $\lambda_j = 0$ ($j \ne k$) by \texttt{compat\_collapseMap\_insert}.
+Gluing via $\texttt{sphereExt F y} = \sum_k \psi_k(y)\,\texttt{localSphereExt F k y}$ yields a
+global extension restricting identically to $F_j$ on every face hyperplane
+(\texttt{sphereExt\_on\_face}) and preserving \texttt{ConstantNearVertices}
+(\texttt{sphereExt\_constantNearVertices}).
+
+\paragraph{Hamiltonian complex $H_\bullet(M)$.}
+Applying \texttt{MC.MorseComparison.proved} together with an explicit cone \texttt{standardDiskChain}
+over \texttt{rim} produces a regular Hamiltonian on any closed symplectic manifold $M$
+(\texttt{exists\_regular\_hamiltonian}), giving a $0$-simplex of $H_\bullet(M)$. Edge and sphere
+fillers are constructed by applying \texttt{edgeExt} and \texttt{sphereExt} to the vector space of
+real-valued functions $X \times S^1 \to \mathbb{R}$ (\texttt{HSimpBase\_contractibleKan}).
+
+\paragraph{Almost complex structure complex $J_\bullet(M)$ and product $JH_\bullet(M)$.}
+Fix a globally $\omega$-compatible almost complex structure $J_0$ from
+\texttt{MC.MorseComparison.proved}, inducing the Riemannian metric $g_0(u,v) = \omega(u, J_0 v)$
+and fiberwise adjoint $A^*$ (\texttt{TameBall.gAdj}). On each tangent fiber:
+\begin{itemize}
+  \item The Cayley transform $J \mapsto A = (J + J_0)^{-1}(J - J_0)$ with inverse
+        $A \mapsto (1 - A) J_0 (1 - A)^{-1}$ identifies $\omega$-tame complex structures $J$
+        with $J_0$-antilinear endomorphisms $A$ satisfying $1 - A^* A > 0$
+        (\texttt{cayley\_properties}).
+  \item The polar maps $A \mapsto B = A(1 - A^* A)^{-1/2}$ (\texttt{tameToAnti}) and
+        $B \mapsto A = B(1 + B^* B)^{-1/2}$ (\texttt{antiToTame}) define mutually inverse
+        bijections between $\{1 - A^* A > 0\}$ and the unconstrained vector space of
+        $J_0$-antilinear endomorphisms (\texttt{antiToTame\_properties},
+        \texttt{antiToTame\_tameToAnti}).
+  \item The positive-definite $g_0$-self-adjoint square root \texttt{sqrtPos} is proved $C^\infty$
+        in $(q \mapsto (\omega(q), J_0(q), M(q)))$ by applying the Inverse Function Theorem to
+        $P \mapsto P^2$ whose derivative $H \mapsto PH + HP$ is invertible
+        (\texttt{sylvester\_injective}, \texttt{contDiffOn\_sqrtPos}).
+  \item Both \texttt{tameToAnti} and \texttt{antiToTame} are equivariant under conjugation by
+        chart differentials (\texttt{tameToAnti\_conj}, \texttt{antiToTame\_conj}), hence yield
+        smooth bundle transformations in local chart representations.
+\end{itemize}
+Applying \texttt{edgeExt} and \texttt{sphereExt} in the vector space of $J_0$-antilinear
+endomorphism sections and transporting back via \texttt{antiToTame} proves that $J_\bullet(M)$
+is a contractible Kan complex (\texttt{JSimpBase\_contractibleKan}); taking the product with
+$H_\bullet(M)$ yields $JH_\bullet(M)$ (\texttt{JHSimpBase\_contractibleKan},
+\texttt{familiesAreContractibleKan\_proved}).
