@@ -1,0 +1,126 @@
+\section{XT3\_FREDHOLM\_ANALYSIS: Complete Assembly of \texttt{EL.FredholmAnalysis}}
+
+\subsection{Target Statement and Literature Alignment}
+
+This note documents the assembly of the 18-way analytic conjunction
+\begin{verbatim}
+ImplicitAtlas.Full.EL.FredholmAnalysis
+\end{verbatim}
+(defined in \texttt{Specs/Full/EL/FredholmDeterminant.lean}) in
+\texttt{Impl/Full/XP/Completion/FredholmAnalysis/Basic.lean}, proved as
+\begin{verbatim}
+ImplicitAtlas.Impl.Full.XP.Completion.FredholmAnalysis.proved
+\end{verbatim}
+and verified by \texttt{verify\_XT3\_FREDHOLM\_ANALYSIS} in
+\texttt{src/Targets/XT3\_FREDHOLM\_ANALYSIS.lean}.
+
+The statement covers the full elliptic, Sobolev, determinant-line, Floer linearization, and
+Floer--Hofer gluing orientation analysis of Pardon~\cite{Pardon} (arXiv:1309.2370v6),
+Sections~B.1, B.4--B.5, C.1, C.4--C.5, B.13, C.11, and C.13.2--5, together with the
+cylindrical Fredholm theory of Lockhart--McOwen~[LM85] and the coherent orientation theory
+of Floer--Hofer~[FH93, Theorem~10, Proposition~9]. Every conjunct is an unconditional
+statement to be proved; no global trivialization of determinant lines, no gluing
+compatibility, and no vacuous hypothesis is presupposed.
+
+\subsection{Component-by-Component Proof Assembly}
+
+The 18 conjuncts of \texttt{EL.FredholmAnalysis} are assembled from the integrated
+\texttt{RecoveredFredholm} and \texttt{Completion.FredholmAnalysis} subpackages as follows:
+
+\begin{enumerate}
+\item \textbf{Sobolev legality (\texttt{SobolevLegalityAnalysis}, Pardon B.1.5--8, B.4--5, C.1.6, C.1.8--9, C.3).}
+  Assembled by \texttt{FredholmAnalysis.sobolevLegality} from its six sub-conjuncts:
+  \begin{itemize}
+  \item \texttt{LocalChartAnalysis}: \texttt{RecoveredFredholm.LocalChart.localChartAnalysis};
+  \item \texttt{SectionBanachAnalysis}: \texttt{RecoveredFredholm.SectionBanach.sectionBanachAnalysis};
+  \item \texttt{SectionAtlasAnalysis}: \texttt{RecoveredFredholm.SectionAtlas.sectionAtlasAnalysis};
+  \item \texttt{SectionPointAnalysis}: \texttt{RecoveredFredholm.SectionPoint.sectionPointAnalysis};
+  \item \texttt{SectionExpAnalysis}: \texttt{Completion.FredholmAnalysis.SectionExp.proved};
+  \item \texttt{SectionMovingAnalysis}: \texttt{RecoveredFredholm.SectionMoving.sectionMovingAnalysis}.
+  \end{itemize}
+
+\item \textbf{Asymptotic end spectrum and exponential decay (\texttt{AsymptoticAnalysis}, Pardon C.1.6, C.4, B.5).}
+  Directly supplied by \texttt{RecoveredFredholm.Asymptotic.asymptoticAnalysis}.
+
+\item \textbf{Elliptic regularity, cylindrical Fredholm property, and row comparison (\texttt{EllipticFredholmAnalysis}, Pardon Lemma~B.5.2, (B.5.7)--(B.5.9), C.4--C.5, (C.5.3), [LM85]).}
+  Assembled by \texttt{FredholmAnalysis.ellipticFredholm} from its nine sub-conjuncts:
+  \begin{itemize}
+  \item \texttt{LocalEllipticAnalysis}: \texttt{RecoveredFredholm.Elliptic.Local.localEllipticAnalysis};
+  \item \texttt{CompactNormalizationAnalysis}, \texttt{CompactPerturbationStable},
+    \texttt{FiniteDimensionalExtensionStable}, and \texttt{ClosedFiniteCodimRestrictionStable}:
+    from \texttt{Completion.FredholmAnalysis.CompactFredholm.proved};
+  \item \texttt{CylindricalEllipticAnalysis}, \texttt{WeightedInclusionStatement},
+    \texttt{LinearizedPerturbationAnalysis}, and \texttt{EllipticFredholmComparison}:
+    from \texttt{Completion.FredholmAnalysis.Rows.proved}.
+  \end{itemize}
+
+\item \textbf{Finite-dimensional stabilization and determinant charts (\texttt{StabilizationAnalysis}, Pardon C.13.2--3, (C.13.21)).}
+  Directly supplied by \texttt{RecoveredFredholm.Stabilization.stabilizationAnalysis}.
+
+\item \textbf{Integral orientation lines and tensor interchange (\texttt{IntegralOrientationAnalysis}, Pardon B.13, C.13.2).}
+  Directly supplied by \texttt{RecoveredFredholm.IntegralOrientation.integralOrientationAnalysis}.
+
+\item \textbf{Determinant families over an interval and transport laws (\texttt{DeterminantFamilyAnalysis}, Pardon C.13.3, (C.13.19)--(C.13.22)).}
+  Directly supplied by \texttt{RecoveredFredholm.DeterminantFamily.determinantFamilyAnalysis}.
+
+\item \textbf{Floer linearization Fredholmness, continuity, and conjugation (\texttt{FloerLinearizationAnalysis}, Pardon C.13.2--5).}
+  Directly supplied by \texttt{Completion.FredholmAnalysis.FloerLinearization.proved}.
+
+\item \textbf{Floer derivative comparison and model operators (\texttt{FloerDerivativeAnalysis}, Pardon C.4, C.13.2--5).}
+  Directly supplied by \texttt{Completion.FredholmAnalysis.FloerDerivative.proved}.
+
+\item \textbf{Weighted Banach section models along Floer cylinders (\texttt{FloerSectionAnalysis}, Pardon B.4--B.5, C.1.6, C.4).}
+  Assembled by \texttt{FredholmAnalysis.floerSection} from its seven sub-conjuncts:
+  \begin{itemize}
+  \item existence of norm choices and \texttt{FloerTransitionLaw}:
+    from \texttt{RecoveredFredholm.FloerConnectionSection.Norm.floerNormTransition};
+  \item existence and unique geometric comparison of complete source and target models:
+    from \texttt{Completion.FredholmAnalysis.FloerModels.proved};
+  \item \texttt{FloerEL04Bridge} (identification with EL04 cylindrical realizations):
+    from \texttt{Completion.FredholmAnalysis.FloerBridge.proved}.
+  \end{itemize}
+
+\item \textbf{Floer asymptotic end frames (\texttt{FloerEndAnalysis}, Pardon C.13.2--5).}
+  Directly supplied by \texttt{RecoveredFredholm.FloerEndMap.floerEndMapAnalysis.1}.
+
+\item \textbf{Floer covariant derivatives and connection data (\texttt{FloerConnectionAnalysis}, Pardon C.13.2--5).}
+  Directly supplied by \texttt{RecoveredFredholm.FloerConnectionSection.Connection.floerConnectionAnalysis}.
+
+\item \textbf{Floer weighted map coordinates (\texttt{FloerCoordinateAnalysis}, Pardon C.4, C.13.2--5).}
+  Directly supplied by \texttt{RecoveredFredholm.FloerEndMap.floerCoordinateAnalysis}.
+
+\item \textbf{Floer weighted map spaces (\texttt{FloerMapAnalysis}, Pardon C.4, C.13.2--5).}
+  Directly supplied by \texttt{RecoveredFredholm.FloerEndMap.floerMapAnalysis}.
+
+\item \textbf{Floer relative homotopy invariants (\texttt{FloerRelativeAnalysis}, Pardon C.13.2--5).}
+  Directly supplied by \texttt{ImplicitAtlas.Full.EL.floerRelativeAnalysis}.
+
+\item \textbf{Floer thickening derivatives (\texttt{FloerThickeningAnalysis}, Pardon C.13.2--5).}
+  Directly supplied by \texttt{Completion.FredholmAnalysis.FloerThickening.proved}.
+
+\item \textbf{Floer weighted map topology (\texttt{FloerTopologyAnalysis}, Pardon C.4, C.13.2--5).}
+  Directly supplied by \texttt{RecoveredFredholm.FloerEndMap.floerTopologyAnalysis}.
+
+\item \textbf{Floer tube neighborhoods (\texttt{FloerTubeAnalysis}, Pardon C.4, C.13.2--5).}
+  Directly supplied by \texttt{RecoveredFredholm.FloerEndMap.floerTubeAnalysis}.
+
+\item \textbf{Floer--Hofer kernel gluing and coherent orientations (\texttt{FloerHoferAnalysis}, Pardon C.13.2, (C.13.5), (C.13.21)--(C.13.24), [FH93]).}
+  Assembled by \texttt{FredholmAnalysis.floerHofer} from its six sub-conjuncts:
+  \begin{itemize}
+  \item \texttt{FloerOrientationLocalSystem} and \texttt{FloerOrientationCoherent}:
+    from \texttt{Completion.FredholmAnalysis.HoferLocal.proved};
+  \item \texttt{FloerConjugationFrameIndependent} and \texttt{FloerComparisonCriteria}:
+    from \texttt{Completion.FredholmAnalysis.HoferAlgebra.proved};
+  \item \texttt{FloerGluingExistence} and \texttt{FloerGluingSystem}:
+    from \texttt{Completion.FredholmAnalysis.HoferGluing.proved}.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Verification Summary}
+
+No existing submodule under \texttt{Impl/Full/XP/Completion/FredholmAnalysis/} was modified
+or removed; only the top-level assembly \texttt{Basic.lean} and this note were added. The
+assembled theorem \texttt{proved} type-checks against the locked target
+\texttt{verify\_XT3\_FREDHOLM\_ANALYSIS} with zero \texttt{sorry}, no custom axioms, and
+only standard Lean kernel axioms (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}).
