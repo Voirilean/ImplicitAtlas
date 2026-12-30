@@ -1,0 +1,15 @@
+\section{Proof of \texttt{EQ\_MF\_PL\_RAY\_EXIT} (\texttt{RayExit})}
+
+Let $P \subseteq \mathbb{R}^b$ be compact, $H$ a finite set of affine functionals on $\mathbb{R}^b$ such that $P$ respects the weak sign profiles of $H$, and $c, x \in P$ distinct points with $\operatorname{profile}_H(c) = \operatorname{profile}_H(x)$.
+
+Parameterize the ray from $c$ through $x$ by $\gamma(s) = (1 - s)c + sx$ for $s \in \mathbb{R}$, and set
+\[
+  S = \{ s \ge 1 \mid \operatorname{profile}_H(x) \subseteq \operatorname{profile}_H(\gamma(s)) \}.
+\]
+\begin{enumerate}
+  \item $1 \in S$ since $\gamma(1) = x$, and $S$ is closed as an intersection of $\{s \ge 1\}$ with closed half-lines determined by the affine maps $s \mapsto f(\gamma(s))$ for $f \in H$.
+  \item For every $s \in S$, $\operatorname{Respects}(H, P)$ gives $\gamma(s) \in P$. Since $P$ is compact (hence bounded) and $\|\gamma(s) - c\| = s\|x - c\|$ with $\|x - c\| > 0$, $S$ is bounded above. Thus $s_0 = \sup S \in S$.
+  \item Whenever $s \ge 1$ satisfies $\operatorname{profile}_H(\gamma(s)) = \operatorname{profile}_H(x)$, every $f \in H$ vanishing at $\gamma(s)$ also vanishes at $x$ and $c$, hence identically on the ray; by finiteness of $H$, the remaining nonzero values preserve their signs on $[s, s + \delta]$ for some $\delta > 0$. Applying this at $s = 1$ yields $s_0 > 1$, and applying it at $s = s_0$ forces $\operatorname{profile}_H(x) \subsetneq \operatorname{profile}_H(\gamma(s_0))$.
+  \item Setting $t = s_0^{-1} \in (0, 1)$ and $y = \gamma(s_0) \in P$ gives $x = (1 - t)c + ty$.
+  \item For uniqueness, any $(t', y')$ with $t' \in (0, 1)$, $\operatorname{profile}_H(x) \subsetneq \operatorname{profile}_H(y')$, and $x = (1 - t')c + t'y'$ satisfies $y' = \gamma(s')$ for $s' = (t')^{-1} \in S$, so $s' \le s_0$. If $s' < s_0$, a strict sign witness $f \in H$ separating $\operatorname{profile}_H(y')$ from $\operatorname{profile}_H(x)$ changes sign at $s'$ with nonzero slope along $\gamma$, violating the weak sign of $f$ at $\gamma(s_0)$. Hence $s' = s_0$, $t' = t$, and $y' = y$.
+\end{enumerate}
