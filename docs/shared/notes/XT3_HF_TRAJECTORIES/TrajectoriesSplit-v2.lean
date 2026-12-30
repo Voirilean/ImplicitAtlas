@@ -5,22 +5,33 @@ import ImplicitAtlas.Specs.Full.HF.HamiltonianFloerSplit
 
 Pardon, arXiv:1309.2370v6, Definition 10.2.3(iv)–(v) and Appendices B.9, C.9.
 
-Parent reduction absorbs unconditionally verified modules:
-- `TreePresentation.lean` (`TreePresentationAll` and `∀ k T, TreeIsMarkedCurve T`),
-- `FaceMap.lean` (`FaceMapStatement` from `HF08CompactTrajectoryGeometry` and genus-0 topology uniqueness),
-- `HigherGenusExtension.lean` (unconditional extension of genus-0 metrics/charts to full
-  `DM.CurveMetrics`/`DM.CurveCharts` satisfying `GW.ContinuousFibres`),
-- `MetricIndependence.lean` (Heine–Cantor metric independence of `gromovTopology` from
-  `PointedClasses 0 (2 + r)` topology equality and `GraphSpace` compactness/metrizability).
+Parent reduction provides a zero-`sorry` conditional reduction to `TrajectoriesStep` using four
+parent modules (distinguishing unconditional results from conditional reductions):
+- `TreePresentation.lean`: unconditional proof of `TreePresentationAll` and `∀ k T, TreeIsMarkedCurve T`.
+- `HigherGenusExtension.lean`: conditional extension of stable genus-0 metrics/charts to full
+  `DM.CurveMetrics`/`DM.CurveCharts` — derives `GW.ContinuousFibres C` conditionally on the stable
+  genus-0 fibre continuity hypothesis `hData.continuousFibres0`, placing `emptyCurvePatch` solely
+  as a formal empty-patch extension inhabiting `DM.CurveCharts` on unconstrained higher-genus
+  (`g > 0`) / unstable (`n < 3`) slots (NOT a covering atlas of higher-genus curves).
+- `FaceMap.lean`: conditional proof `faceMapStatement_proved` of `FaceMapStatement`, taking
+  `hCT : HF08CompactTrajectoryGeometry M` and genus-0 pointed-curve topology uniqueness `hUniq`
+  as explicit hypotheses.
+- `MetricIndependence.lean`: `compactSpace_graphSpace`, `exists_compatible_metric_graphSpace`, and
+  conditional Heine–Cantor metric independence `gromovTopology_eq_of_points_top_eq` given
+  compactness and topology agreement on `PointedClasses 0 (2 + r)`.
 
 The six parallel `PROOF` sub-obligations below carry zero mutual dependencies, zero higher-genus
 Deligne–Mumford geometry, and zero over-strengthening over weak `GraphMetric.HasUniversalTopology`:
-1. `Genus0UniversalStep` (`XT3_HF_TRAJ_DM_GENUS0`): pure genus-0 (`g = 0, 2 + r ≥ 3`) universal
-   curve metrics and holomorphic charts satisfying `Genus0DMData`.
-2. `Genus0TopologyUniqueStep` (`XT3_HF_TRAJ_DM_UNIQUE`): topological uniqueness of
-   `PointedClasses 0 (2 + r)` (`r ≥ 1`) for any `(C', A')` admitting genus-0 `atlasComparison` and
-   `ContinuousFibres` (without requiring `CurvePatchHolomorphic` on `A'`, via smooth-`j`
-   Ahlfors–Bers uniformization and quasiconformal Grötzsch neck-modulus blowup).
+1. `Genus0UniversalStep` (`XT3_HF_TRAJ_DM_GENUS0`): pure stable genus-0 (`g = 0, 2 + r ≥ 3`)
+   universal curve metrics and holomorphic charts satisfying `Genus0DMData`.
+2. `Genus0TopologyUniqueStep` (`XT3_HF_TRAJ_DM_UNIQUE`): substantive analytic comparison proving
+   topological uniqueness of `PointedClasses 0 (2 + r)` (`r ≥ 1`) for any `(C', A')` admitting
+   genus-0 `atlasComparison` and `GW.ContinuousFibres C'`. Because `A'` lacks
+   `GW.CurvePatchHolomorphic` and `AN.NodalGeometry` (`NodalFamily.lean:108–114, 129–136`) only
+   guarantees `smooth_j` on the smooth locus `F.smoothLocus` (away from nodes), neither a uniform
+   quasiconformal dilatation bound across nodes nor automatic cross-atlas `CurvePatch.compatible`
+   can be assumed; deriving topology coincidence from `AN.NodalGeometry` + `patchTopology` +
+   `GW.ContinuousFibres C'` is a genuine open analytic obligation assigned to this child.
 3. `GromovBasisAndT2Step` (`XT3_HF_TRAJ_BASIS_T2`): `BallsPresentGromov D` and `T2Space`
    specifically for `D.curves = C` over a canonical `Genus0DMData C A`.
 4. `GromovCompactnessStep` (`XT3_HF_TRAJ_COMPACT`): `CompactSpace (gromovTopology D)` specifically
@@ -86,10 +97,12 @@ noncomputable def Genus0UniversalStep : Prop :=
       (∀ r h, A 0 (2 + r) h = charts0 r h) →
       Genus0DMData C A
 
-/-- Child 2 (`XT3_HF_TRAJ_DM_UNIQUE`): topological uniqueness of `PointedClasses 0 (2 + r)`
-(`r ≥ 1`) for any `(C', A')` admitting genus-0 `atlasComparison` and `ContinuousFibres`
-(without assuming `CurvePatchHolomorphic` on `A'`, using only `AN.NodalGeometry` smooth `j` and
-smooth plumbing `HasNodeChart`). -/
+/-- Child 2 (`XT3_HF_TRAJ_DM_UNIQUE`): substantive analytic comparison proving topological
+uniqueness of `PointedClasses 0 (2 + r)` (`r ≥ 1`) for any `(C', A')` admitting genus-0
+`atlasComparison` and `GW.ContinuousFibres C'`. Note that `A'` does NOT carry
+`GW.CurvePatchHolomorphic` and `AN.NodalGeometry` (`NodalFamily.lean:108–114, 129–136`) only
+guarantees `smooth_j` on `F.smoothLocus` (away from nodes), so neither a uniform quasiconformal
+dilatation bound across nodes nor cross-atlas `CurvePatch.compatible` may be assumed without proof. -/
 noncomputable def Genus0TopologyUniqueStep : Prop :=
   ∀ (C : DM.CurveMetrics) (A : DM.CurveCharts),
     Genus0DMData C A →

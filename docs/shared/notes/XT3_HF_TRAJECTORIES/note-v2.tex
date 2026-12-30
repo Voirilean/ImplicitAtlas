@@ -2,61 +2,63 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{hyperref}
 
-\title{XT3\_HF\_TRAJECTORIES: Floer Trajectory Gromov Compactness, Face/Product/Recapping Maps (Parent Reduction \& Absorbed Modules)}
+\title{XT3\_HF\_TRAJECTORIES: Conditional Parent Reduction for Floer Trajectory Gromov Compactness, Face/Product/Recapping Maps}
 \author{ImplicitAtlas Formalization}
 \date{}
 
 \begin{document}
 \maketitle
 
-\section{Scope and Status}
+\section{Scope and Honest Status}
 This parent card implements the zero-\texttt{sorry} conditional reduction
 \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.proved}
 of type \texttt{ImplicitAtlas.Full.HF.HamiltonianFloerSplit.TrajectoriesStep}
 (Pardon, arXiv:1309.2370v6, Definition~10.2.3(iv)--(v) and Appendices~B.9, C.9),
-absorbing four unconditionally verified parent modules while decomposing the
-remaining six mathematically independent obligations into a flat, mutually
-independent set of six \texttt{PROOF} child cards specified in
-\texttt{src/ImplicitAtlas/Specs/Full/HF/TrajectoriesSplit.lean}.
+from six mutually independent \texttt{PROOF} child obligations declared in
+\texttt{src/ImplicitAtlas/Specs/Full/HF/TrajectoriesSplit.lean}, together with four
+zero-\texttt{sorry} parent modules whose exact hypotheses are recorded below.
+The full mathematical target \texttt{TrajectoriesStep} remains conditional on the
+completion of those six child cards.
 
-\medskip
-\noindent\textbf{Unconditionally verified in the parent reduction:}
+\section{Parent Modules and Exact Hypothesis Boundaries}
 \begin{enumerate}
-  \item \textbf{Domain presentations and rigidification} (\texttt{Trajectories/TreePresentation.lean}):
-  proves \texttt{TreePresentationAll}, i.e., every Floer cylinder tree
-  $T : \mathrm{AN.FloerCylinderTree}\ k$ admits a genuine genus-$0$, $2$-marked nodal curve
-  presentation \texttt{FloerCurvePresentation T} (reusing
-  \texttt{SphereGenus.finrank\_H1\_of\_homeoToRiemannSphere} on each sphere branch and
-  gluing the tree along its $k-1$ chain nodes and all bubble nodes) together with a rigid
-  auxiliary marking $L : \mathrm{FloerAuxMarks}\ T\ r$ ($r > 0$, \texttt{L.Rigid}, reusing
-  \texttt{RigidificationExistence.exists\_finite\_rigid}). This immediately yields
-  \texttt{TreeIsMarkedCurve T} for all $k, T$ and the \texttt{rigid} field of
-  \texttt{BallsPresentGromov}.
-  \item \textbf{Unconditional extension of genus-$0$ curve data} (\texttt{Trajectories/HigherGenusExtension.lean}):
-  proves \texttt{extendCurveMetrics}, \texttt{extendCurveCharts}, and
-  \texttt{extendCurveMetrics\_continuousFibres}. Any pure genus-$0$ metric and chart package
-  defined solely on stable genus-$0$ slots $(0, 2+r)$ ($r \ge 1$) extends unconditionally to
-  full \texttt{DM.CurveMetrics} and \texttt{DM.CurveCharts} satisfying
-  \texttt{GW.ContinuousFibres} at all $(g, k)$, by placing the empty chart
-  \texttt{emptyCurvePatch g n} on non-genus-$0$ slots and a bounded compact-quotient metric
-  (diameter $\le 1$ on each finite-automorphism-group quotient fibre $C / \mathrm{Aut}(C)$,
-  distance $2$ between distinct fibres) on \texttt{DM.PointedClasses g k}. Consequently,
-  \texttt{XT3\_HF\_TRAJECTORIES} requires zero higher-genus Deligne--Mumford geometry.
-  \item \textbf{Simplex face maps} (\texttt{Trajectories/FaceMap.lean}):
+  \item \textbf{Domain presentations and rigidification} (\texttt{Trajectories/TreePresentation.lean},
+  \emph{unconditional}): proves \texttt{treePresentationAll} (\texttt{TreePresentationAll}), showing
+  that every Floer cylinder tree $T : \mathrm{AN.FloerCylinderTree}\ k$ admits a genuine genus-$0$,
+  $2$-marked nodal curve presentation \texttt{FloerCurvePresentation T} (reusing
+  \texttt{SphereGenus.finrank\_H1\_of\_homeoToRiemannSphere} on each sphere branch and gluing
+  along chain and bubble nodes) and a rigid auxiliary marking
+  $L : \mathrm{FloerAuxMarks}\ T\ r$ ($r > 0$, \texttt{L.Rigid}, reusing
+  \texttt{RigidificationExistence.exists\_finite\_rigid}). This unconditionally proves
+  \texttt{TreeIsMarkedCurve T} for all $k, T$.
+  \item \textbf{Formal extension of stable genus-$0$ data} (\texttt{Trajectories/HigherGenusExtension.lean},
+  \emph{conditional on stable genus-$0$ fibre continuity}):
+  constructs \texttt{extendCurveMetrics} and \texttt{extendCurveCharts} extending pure stable
+  genus-$0$ data on $(0, 2+r)$ ($r \ge 1$) to full \texttt{DM.CurveMetrics} and
+  \texttt{DM.CurveCharts}, and proves \texttt{extendCurveMetrics\_continuousFibres} showing
+  \texttt{GW.ContinuousFibres C} for all $(g, k)$ \emph{conditionally on} the stable genus-$0$
+  fibre continuity hypothesis \texttt{hFib0} (supplied by \texttt{Genus0DMData.continuousFibres0}).
+  On unconstrained higher-genus ($g > 0$) and unstable ($n < 3$) slots, \texttt{fibreDisjointMetric}
+  uses a diameter-$\le 1$ compact-quotient metric on each finite-automorphism-group quotient fibre
+  $C / \mathrm{Aut}(C)$ with distance $2$ between distinct fibres, while \texttt{emptyCurvePatch}
+  ($B = T = \emptyset$, $G = \mathrm{Unit}$) is \emph{strictly a formal empty-patch extension
+  inhabiting the function type \texttt{DM.CurveCharts}} and is \textbf{not} a covering atlas of
+  higher-genus moduli spaces.
+  \item \textbf{Simplex face maps} (\texttt{Trajectories/FaceMap.lean},
+  \emph{conditional on \texttt{HF08CompactTrajectoryGeometry} and genus-$0$ topology uniqueness}):
   proves \texttt{faceMapStatement\_proved}, establishing \texttt{FaceMapStatement}
   (Pardon Def.~10.2.3(iv)) for every endpoint-preserving face $e : \Delta^m \hookrightarrow \Delta^n$
-  with $\tau = \sigma|_e$: explicit pushforward of Morse paths, buildings, and trajectories
-  realizing \texttt{FloerTrajectory.Match}, injectivity via pullback of trajectory isomorphisms,
-  continuity for all universal-topology \texttt{GraphMetric}s sharing the pointed genus-$0$
-  universal curve topology, and closedness via compactness of the domain and Hausdorffness of
-  the codomain from \texttt{HF08CompactTrajectoryGeometry}.
+  with $\tau = \sigma|_e$, \emph{explicitly assuming} \texttt{hCT : HF08CompactTrajectoryGeometry M}
+  (for closedness from compact domain to Hausdorff codomain) and genus-$0$ pointed-curve topology
+  uniqueness \texttt{hUniq} (for continuity across arbitrary universal-topology \texttt{GraphMetric}s
+  $D_0, D_1$). The set-theoretic pushforward, \texttt{FloerTrajectory.Match}, stability preservation,
+  and injectivity on \texttt{FloerModuli} are proved directly without extra hypotheses.
   \item \textbf{Graph-space compactness, metrizability, and Heine--Cantor metric independence}
   (\texttt{Trajectories/MetricIndependence.lean}):
-  proves \texttt{compactSpace\_graphSpace}, \texttt{exists\_compatible\_metric\_graphSpace},
-  and \texttt{gromovTopology\_eq\_of\_points\_top\_eq}: any two \texttt{GraphMetric}s on
-  $\mathrm{GraphSpace}\ X\ n = X \times (\mathbb{R}/2\pi\mathbb{Z}) \times \Delta^n$ whose
-  universal curve metrics induce the same topology on every compact
-  \texttt{DM.PointedClasses 0 (2+r)} ($r \ge 1$) induce identical \texttt{gromovTopology}.
+  unconditionally proves \texttt{compactSpace\_graphSpace} and
+  \texttt{exists\_compatible\_metric\_graphSpace}, and conditionally proves
+  \texttt{gromovTopology\_eq\_of\_points\_top\_eq} given compactness (\texttt{hcompP}) and topology
+  coincidence (\texttt{hpts}) on every \texttt{DM.PointedClasses 0 (2+r)} ($r \ge 1$).
   \item \textbf{Mainline reuse}: reuses \texttt{trajectoryIsoEquivalence},
   \texttt{graphIsIsoInvariant} (\texttt{Impl/Full/HF/StableTrajectories/Isomorphism.lean}),
   and \texttt{rawResidualMatchesAN}, \texttt{residualMatchesAN}
@@ -64,45 +66,46 @@ independent set of six \texttt{PROOF} child cards specified in
 \end{enumerate}
 
 \section{Six Flat Child Obligations (\texttt{TrajectoriesSplit.lean})}
-All six child cards are mutually independent and share the canonical genus-$0$ predicate
-\texttt{Genus0DMData C A} (recording \texttt{DM.atlasComparison}, \texttt{GW.CurvePatchHolomorphic},
-\texttt{DM.lastSectionComparison}, \texttt{DM.rigidCurveComparison}, \texttt{DM.localRemarking},
-\texttt{DM.reorderClass} continuity, and fibre continuity solely at stable genus-$0$ slots
-$(0, 2+r)$, $r \ge 1$):
+All six child cards are mutually independent (\texttt{dependsOn = []}) and share the canonical
+stable genus-$0$ predicate \texttt{Genus0DMData C A} (recording \texttt{DM.atlasComparison},
+\texttt{GW.CurvePatchHolomorphic}, \texttt{DM.lastSectionComparison},
+\texttt{DM.rigidCurveComparison}, \texttt{DM.localRemarking}, \texttt{DM.reorderClass} continuity,
+and fibre continuity solely on stable genus-$0$ slots $(0, 2+r)$, $r \ge 1$):
 \begin{enumerate}
   \item \texttt{XT3\_HF\_TRAJ\_DM\_GENUS0} (\texttt{Genus0UniversalStep}, Pardon \S\S9.1--9.2, B.1):
   constructs pure stable genus-$0$ metrics and holomorphic orbifold charts
-  $(\mathrm{curves}_0, \mathrm{points}_0, \mathrm{charts}_0)$ at $(0, 2+r)$ ($r \ge 1$)
-  whose extensions satisfy \texttt{Genus0DMData}.
+  $(\mathrm{curves}_0, \mathrm{points}_0, \mathrm{charts}_0)$ at $(0, 2+r)$ ($r \ge 1$) whose
+  extensions satisfy \texttt{Genus0DMData}. No higher-genus Deligne--Mumford geometry is required.
   \item \texttt{XT3\_HF\_TRAJ\_DM\_UNIQUE} (\texttt{Genus0TopologyUniqueStep}):
-  proves that any $(C', A')$ admitting genus-$0$ \texttt{DM.atlasComparison} and
-  \texttt{GW.ContinuousFibres} induces the same topology on \texttt{DM.PointedClasses 0 (2+r)}
-  ($r \ge 1$) as any canonical \texttt{Genus0DMData C A}. Note that \texttt{GraphMetric.HasUniversalTopology}
-  does not assert \texttt{GW.CurvePatchHolomorphic} on $A'$; therefore this child card isolates the
-  analytic comparison using only \texttt{AN.NodalGeometry} (smoothly varying vertical complex
-  structure $j$ via Ahlfors--Bers uniformization on smooth fibres and quasiconformal Gr\"otzsch
-  conformal-modulus blowup at smooth plumbing nodes \texttt{HasNodeChart}, followed by compact-to-Hausdorff
-  homeomorphism).
+  a substantive analytic comparison obligation proving that any $(C', A')$ admitting genus-$0$
+  \texttt{DM.atlasComparison} and \texttt{GW.ContinuousFibres C'} induces the same topology on
+  \texttt{DM.PointedClasses 0 (2+r)} ($r \ge 1$) as any canonical \texttt{Genus0DMData C A}.
+  Crucially, \texttt{GraphMetric.HasUniversalTopology} does \textbf{not} provide
+  \texttt{GW.CurvePatchHolomorphic} on $A'$, and \texttt{AN.NodalGeometry}
+  (\texttt{NodalFamily.lean}, lines~108--114 and 129--136) guarantees \texttt{smooth\_j}
+  \textbf{only on the smooth locus \texttt{F.smoothLocus} (away from nodes)}. Hence neither a
+  uniform quasiconformal dilatation bound across nodes nor automatic cross-atlas chart compatibility
+  (\texttt{CurvePatch.compatible}) can be assumed; establishing topology coincidence strictly from
+  \texttt{AN.NodalGeometry}, \texttt{patchTopology}, and \texttt{GW.ContinuousFibres C'} is a genuine
+  analytic proof task assigned to this child card.
   \item \texttt{XT3\_HF\_TRAJ\_BASIS\_T2} (\texttt{GromovBasisAndT2Step}, Pardon Def.~10.2.3(iv), \S\S9.1, B.9, C.9):
   proves \texttt{BallsPresentGromov D} and \texttt{T2Space (gromovTopology D)} specifically for
-  $D.\mathrm{curves} = C$ over canonical \texttt{Genus0DMData C A} (avoiding over-strengthening
-  over arbitrary weak \texttt{HasUniversalTopology} metrics).
+  $D.\mathrm{curves} = C$ over a canonical holomorphic \texttt{Genus0DMData C A} (avoiding
+  over-strengthening over weak \texttt{HasUniversalTopology} metrics).
   \item \texttt{XT3\_HF\_TRAJ\_COMPACT} (\texttt{GromovCompactnessStep}, Pardon Def.~10.2.3(iv), \S\S B.9, C.9, B.11, C.11):
   proves \texttt{CompactSpace (gromovTopology D)} specifically for $D.\mathrm{curves} = C$ over
-  canonical \texttt{Genus0DMData C A} with \texttt{BallsPresentGromov D} (Floer--Gromov bubbling
-  compactness, energy quantization, removable singularity, Morse path breaking, and no energy loss).
+  canonical \texttt{Genus0DMData C A} with \texttt{BallsPresentGromov D}.
   \item \texttt{XT3\_HF\_TRAJ\_ACTION} (\texttt{ActionMapStep}, Pardon Def.~10.2.3(v)):
-  proves \texttt{ActionStatement}: recapping intermediate orbits along the path-connected trajectory
-  component in \texttt{AN.FloerCap.Chains X / boundaries X} via connected sum with the glued sphere
-  witnessed by \texttt{Recapped a \gamma_m \gamma_m'}, preserving trajectory geometry and Gromov continuity.
+  proves \texttt{ActionStatement} (recapping action of \texttt{capChangeGroup X} on intermediate
+  capped orbits and Gromov continuity). A substantial draft exploiting \texttt{CoverStatement M} and
+  mainline \texttt{TriangleChart}/\texttt{SimplexEquiv} is archived in
+  \texttt{docs/shared/notes/XT3\_HF\_TRAJECTORIES/ActionMap-draft.lean}.
   \item \texttt{XT3\_HF\_TRAJ\_PRODUCT} (\texttt{ProductMapStep}, Pardon Def.~10.2.3(iv)):
-  proves \texttt{ProductMapStatement}: concatenation of stable Floer trajectories over matching faces
-  $e_0, e_1$ realizing \texttt{FloerTrajectory.ProductMatch} and Gromov continuity via genus-$0$
-  nodal curve clutching.
+  proves \texttt{ProductMapStatement} (concatenation of stable Floer trajectories over matching faces
+  $e_0, e_1$ realizing \texttt{FloerTrajectory.ProductMatch} and Gromov continuity).
 \end{enumerate}
 
 \section{Boundary Cases}
-The reduction and absorbed modules handle $X = \emptyset$, $0$-dimensional closed manifolds
-($E = \mathrm{Fin}\ 0 \to \mathbb{R}$, where all Floer trajectories are constant on branches and
-broken Morse lines), and disconnected closed symplectic manifolds uniformly without extra assumptions.
+The parent reduction and modules handle $X = \emptyset$, $0$-dimensional closed manifolds
+($E = \mathrm{Fin}\ 0 \to \mathbb{R}$), and disconnected closed symplectic manifolds uniformly.
 \end{document}
