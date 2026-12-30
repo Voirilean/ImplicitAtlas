@@ -1,0 +1,11 @@
+\section{Reduction for \texttt{EQ\_MF\_SIMPLEX\_MODEL}}
+
+We define the raw \texttt{FaceIndex $\mathbb{N}$} of standard simplices \texttt{simplexFaceIndex} in \texttt{ImplicitAtlas.Specs.Full.EQ.SimplexModelSplit}, with $\Delta_n = \texttt{simplexCells } n$, $\texttt{child } n\, s = |s| - 1$, and face inclusions given by the unique strictly increasing embedding \texttt{simplexFaceEmb n s} $= s.\texttt{orderEmbOfFin}$.
+
+The target theorems \texttt{exists\_frame} and \texttt{exists\_simplexModel} are reduced without \texttt{sorry} to two independent subcards:
+\begin{enumerate}
+  \item \texttt{EQ\_MF\_SIMPLEX\_CELLS} (\texttt{SimplexMFSetValid}): proves \texttt{simplexFaceIndex.Valid} and \texttt{strictFaces simplexFaceIndex} (steps 1--3: explicit PL homeomorphism between standard simplices and unit cubes, \texttt{IsPLCells}, \texttt{IsFaceIdentification}, and strict transitivity).
+  \item \texttt{EQ\_MF\_SIMPLEX\_ORIENT} (\texttt{SimplexStandardOrient}): given \texttt{simplexFaceIndex.Valid} and \texttt{strictFaces simplexFaceIndex}, constructs the standard orientations \texttt{orient n} satisfying the point normalization and the outward-normal-first boundary formula $\partial[\Delta^{n+1}] = \sum_j (-1)^j [\partial_j \Delta^{n+1}]$ (steps 4--5).
+\end{enumerate}
+
+Combining both subcards yields $\Delta : \texttt{MFSet } \mathbb{N}$ and a \texttt{SimplexFrame $\Delta$} via the identity morphism (\texttt{MFChainOps.valid\_id}) and \texttt{Finset.range\_orderEmbOfFin}, from which \texttt{IsSimplexModel} follows immediately via \texttt{SimplexFrame.isSimplexModel}.
