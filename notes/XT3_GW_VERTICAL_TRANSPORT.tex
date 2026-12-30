@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\begin{document}
+\section*{XT3\_GW\_VERTICAL\_TRANSPORT: complex linear transport along a local addition}
+
+\begin{theorem}
+Let $X$ be a compact Hausdorff smooth manifold modelled on a finite dimensional real vector
+space $V$, let $J$ be a smooth almost complex structure on $X$, and let
+$\exp_x\colon T_xX\to X$ satisfy $\exp_x0=x$ and be smooth near every point of the zero
+section. Then there are real linear isomorphisms
+$\tau_{x,v}\colon T_{\exp_xv}X\to T_xX$ with $\tau_{x,v}J=J\tau_{x,v}$,
+$\tau_{x,0}=\mathrm{id}$, such that $(x,v,w)\mapsto\tau_{x,v}\,d\chi^{-1}w$ is smooth near
+every point of the zero section, where $\chi$ is the chart at a fixed point.
+\end{theorem}
+
+\begin{proof}
+Take finitely many charts $\chi_j$ covering $X$ and a subordinate smooth partition of unity
+$\rho_j$. For points $a,b\in X$ put
+\[
+P(a,b)=\sum_j\rho_j(a)\,d\chi_j(a)^{-1}\circ d\chi_j(b),\qquad
+Q(a,b)=\tfrac12\bigl(P(a,b)-J_a\,P(a,b)\,J_b\bigr).
+\]
+Then $Q(a,b)J_b=J_aQ(a,b)$ since $J^2=-1$, and $P(a,a)=\mathrm{id}$, hence
+$Q(a,a)=\mathrm{id}$. Set $\tau_{x,v}=Q(x,\exp_xv)$ when this map is invertible. Otherwise
+take any real isomorphism intertwining $J_{\exp_xv}$ and $J_x$; one exists because both
+operators turn $V$ into complex vector spaces of the same complex dimension
+$\dim_{\mathbb R}V/2$.
+
+For smoothness fix $x_0$ and the chart $\chi$ at $x_0$. For $a,b$ near $x_0$ the chain rule
+gives
+\[
+d\chi(a)\,Q(a,b)\,d\chi(b)^{-1}
+=\tfrac12\bigl(\hat P-\hat J(\chi a)\,\hat P\,\hat J(\chi b)\bigr),\qquad
+\hat P=\sum_j\rho_j(a)\,D(\chi\chi_j^{-1})(\chi_ja)\,D(\chi_j\chi^{-1})(\chi b),
+\]
+where $\hat J$ is $J$ read in $\chi$. A term with $x_0\in\mathrm{supp}\,\rho_j$ is smooth in
+$(\chi a,\chi b)$; a term with $x_0\notin\mathrm{supp}\,\rho_j$ vanishes near $x_0$. At
+$(x_0,x_0)$ the expression is the identity and invertibility is open, so near the zero
+section over $x_0$ the first case of the definition applies and the fibre coordinate of
+$\tau_{x,v}\,d\chi(\exp_xv)^{-1}w$ is the expression above applied to $w$.
+\end{proof}
+
+\paragraph{Lean.} \texttt{ImplicitAtlas.Full.GW.Vertical.exists\_complexTransport} in
+\texttt{Impl/Full/GW/VerticalTransport/Main.lean}. No global continuity of $\tau$ away from
+the zero section is claimed.
+\end{document}
