@@ -440,3 +440,24 @@ $2\rho$ 闭盘彼此不交，同时保持中央 Kodaira--Spencer 单射。
 \texttt{Covers.seal\_surface} 得到带有原外部及各圆盘坐标的紧复曲面。
 紧性由核心与 $|z^{e_j}|\le r_j$ 的有限个像给出。
 此曲面允许不连通，还需验证覆盖数据的全局匹配和稳定化。
+
+\paragraph{提升与环带匹配。}
+\texttt{Covers.regular\_sheets} 只在拓扑意义提升无分歧圆盘，
+\texttt{Covers.ramified\_sheets} 允许标记处的分歧。
+\texttt{Covers.disc\_rim} 只需外圈的解析性。
+\texttt{Covers.side\_rim} 在节点的任一侧使用同一个置换的循环。
+当外部嵌入及内边界条件成立时，\texttt{Covers.seal\_pull} 把这些条件
+变成全部提升环带的拼接。各盘之间的互斥来自投影到中央正规化，
+盘内不同代表的互斥来自覆盖的局部分解。
+
+\paragraph{实际覆盖的中央曲面。}
+取 \texttt{buffered\_cfg} 给出的稳定有理目标，在一个已平滑纤维上固定
+与标记球面的同构。由 \texttt{backdrop\_hol}，在截去所有半径
+$\rho/2$ 闭盘的外区上，Schiffer 复结构仍给出原坐标的全纯嵌入。
+\texttt{view\_match}、\texttt{view\_boundary} 证明外圈与该嵌入相容，
+内边界在其像外。对于节点，若 $|z|=\rho/2$，由
+$|\sigma|<\rho^2/4$ 知 $|\sigma/z|<\rho/2$，这正处于接合环带中部。
+\texttt{chart\_lifts} 使用同一组置换、循环代表与根参数取得全部局部提升。
+\texttt{central\_surface} 由同一组提升接出紧复曲面。
+\texttt{label\_marks} 将原标记单射到提升的标记中心。
+此处尚未将两端点粘成节点，也未证明相同有限记录可以使用同一稳定族。

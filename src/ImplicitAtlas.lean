@@ -1152,6 +1152,9 @@ import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Basic
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedRegularity.Compatibility
 import ImplicitAtlas.Impl.Full.HF.MorseRevisedThickening.Basic
 import ImplicitAtlas.Impl.Full.HF.OrdinaryFloerGeometry.Cover
+import ImplicitAtlas.Impl.Full.HF.SmallMorseGenerators.ConstantCapCZ
+import ImplicitAtlas.Impl.Full.HF.SmallMorseGenerators.GeneratorEquiv
+import ImplicitAtlas.Impl.Full.HF.SmallMorseGenerators.Main
 import ImplicitAtlas.Impl.Full.HF.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.HF.SphereNovikovAlgebra.Convolution
 import ImplicitAtlas.Impl.Full.HF.StableTrajectories.Gromov

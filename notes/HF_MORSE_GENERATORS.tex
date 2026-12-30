@@ -1,0 +1,9 @@
+\section*{HF\_MORSE\_GENERATORS}
+
+We establish the small autonomous Morse Hamiltonian generator comparison and vertex labeling of Pardon~\S 10.5 (Lemma~10.5.4) under \texttt{CappedGeometryAll}, split into three modules under \texttt{src/ImplicitAtlas/Impl/Full/HF/SmallMorseGenerators/}:
+
+\begin{enumerate}
+  \item \texttt{ConstantCapCZ.lean}: proves critical-locus and Morse invariance under positive scaling $\varepsilon H_0$, constructs the small-$\varepsilon$ autonomous Hamiltonian $H$ and flow satisfying \texttt{AutonomousMorseInput}, and computes $\mathrm{CZ}(p) = \mathrm{ind}_{H_0}(y)$ for every constant critical orbit equipped with the constant capping disk using the symplectic frame, Hessian splitting, and linearized exponential flow lemmas of \texttt{SmallHamiltonianMorse}.
+  \item \texttt{GeneratorEquiv.lean}: proves \texttt{PathConnectedSpace X} for connected manifolds, derives recapping compatibility \texttt{Recaps D (capIso a) p q $\leftrightarrow$ Recapped a (toANOrbit p) (toANOrbit q)} from \texttt{CapGroup.exists\_capGroupEquiv}, and proves bijectivity of \texttt{toANOrbit} via the piecewise boundary pullback of a \texttt{FloerCap} along \texttt{TriangleChart}.
+  \item \texttt{Main.lean}: constructs the generator bijection $e : P_H(D, H, x) \simeq \mathrm{crit}(\varepsilon H_0) \times \pi_{\mathrm{sph}}$, deduces $\mathrm{CZ}(p) = \mathrm{ind}_{H_0}(e(p)_1) + 2 c(e(p)_2)$ from \texttt{RecappingStatement}, and transports $e$ along \texttt{toANOrbit} to construct \texttt{MorseVertexLabeling} on every autonomous simplex $\sigma$.
+\end{enumerate}
