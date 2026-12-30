@@ -1,0 +1,31 @@
+\section{闭分片在层偏序中的像}
+\label{sec:closed-stratum-range-upper}
+
+Pardon（arXiv:1309.2370v6，定义 7.1.6、7.1.7）以积和面操作定义支撑及层的偏序。
+定理 8.7.13 的式 (8.7.37)、(8.7.41) 给出零号闭分片上的相应操作。
+这里证明其中的层序性质。命名空间
+\texttt{ImplicitAtlas.Full.EQ} 中的
+\texttt{closed\_stratum\_range\_upper} 证明了
+\texttt{ClosedStratumRangeUpperStatement}。
+
+固定闭分片包含 $i$ 和三元组 $t$。记 $X_0$ 为小图，$X$ 为原图，
+$\iota_t$ 为 $i$ 在 $t$ 处的层嵌入。对分解 $u$，令
+$P(u)$ 表示每个因子 $u_j$ 都属于 $\operatorname{supp}X_0$。
+若 $v\in S_X(t)$ 的底层分解为 $u$，则
+\[
+  v\in\operatorname{im}(\iota_t) \quad\Longleftrightarrow\quad P(u).
+\]
+事实上，\texttt{stratum\_factors} 保证嵌入保持底层分解，故每个像中的层均满足右式。
+反之，用 $P(u)$ 把 $u$ 配成 $S_{X_0}(t)$ 的元素。
+其像与 $v$ 的底层分解相等，故由子类型外延性二者相等。
+
+给定 $v\le w$，由 \texttt{FModule.Strata.le\_iff} 和
+\texttt{FlowFactors.le\_iff\_reflTransGen}，从 $v$ 的分解到 $w$ 的分解有一条有限的初等操作链。
+沿链归纳，零步时直接保留 $P$。若末步合并两个相邻因子，
+由 \texttt{prod\_factor} 得知各新因子或保持原样，或为两个原因子的积。
+后一种情形用 \texttt{FModule.Supp.of\_prodDatum}。
+若末步插入顶点，由 \texttt{face\_factor} 得知各新因子或保持原样，
+或由一个原因子经面操作得到，后一种情形用
+\texttt{FModule.Supp.of\_faceDatum}。
+故 $P$ 传至 $w$ 的分解，由等价式得像向上封闭。
+全程无需为任一层选取实现它的点，也无需假定层集非空。
