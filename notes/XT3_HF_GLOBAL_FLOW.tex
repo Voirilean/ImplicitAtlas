@@ -1,0 +1,62 @@
+\section{Global Two-Sided Periodic Hamiltonian Flow and Existence of a Regular Hamiltonian (\texttt{XT3\_HF\_GLOBAL\_FLOW})}
+
+\subsection{Target Contract and Literature Alignment}
+
+This note documents the proof of
+\begin{quote}
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.GlobalFlow.proved}\\
+\texttt{: ImplicitAtlas.Full.HF.HamiltonianFloerSplit.GlobalFlowStep}
+\end{quote}
+corresponding to Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S\S10.1, 10.5, and 10.8 (Definitions~10.1.1--10.1.2, Lemma~10.5.4, Corollary~10.7.3, and the closed-manifold reduction in \S10.8).
+
+Under the hypothesis \texttt{CappedGeometryAll} (providing \texttt{HF08CappedGeometry M}, in particular \texttt{SphereImageStatement X} and \texttt{FlowStatement M}, for every closed symplectic manifold $M$ modeled on a finite-dimensional real normed space $E$), we prove for every closed symplectic manifold $(E, X, M)$:
+\begin{enumerate}
+  \item \texttt{HF08GlobalFlowStatement M}: every smooth $1$-periodic Hamiltonian $H : X \times (\mathbb{R}/\mathbb{Z}) \to \mathbb{R}$ and one-period flow $F : \mathrm{Flow}\,H$ admit a unique smooth two-sided global evolution $\phi : \mathbb{R} \times X \to X$ satisfying $\phi_t = F.\mathrm{evolution}\,t$ on $[0, 1]$, the Floer Hamiltonian ODE $\partial_t \phi_t(x) = X_{H_t}(\phi_t(x))$ for all $t \in \mathbb{R}$, the recurrence $\phi_{t+1}(x) = \phi_t(F.\mathrm{evolution}\,1\,x)$, and agreement of the circle loops at time-one fixed points (\texttt{HF08GlobalExtension}).
+  \item \texttt{$\exists$ (H : Hamiltonian M) (F : Flow H), Regular F}: existence of a smooth Hamiltonian $H$ and flow $F$ whose time-one fixed points are all nondegenerate.
+\end{enumerate}
+
+\subsection{Module Architecture}
+
+All implementation files live under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/GlobalFlow/}:
+\begin{itemize}
+  \item \texttt{HamiltonianChart.lean}: local chart representation of $X_{H_t}$.
+    \begin{itemize}
+      \item \texttt{chartSympForm}, \texttt{contDiffOn\_chartSympForm}, \texttt{chartSympForm\_invertible}: pulls back $\omega$ in \texttt{extChartAt $\mathcal{I}(\mathbb{R}, E)$ $p_0$} as a smooth family of invertible maps $E \to_L (E \to_L \mathbb{R})$.
+      \item \texttt{chartHamVal}, \texttt{contDiffOn\_chartHamVal}, \texttt{chartHamField}, \texttt{contDiffOn\_chartHamField}: defines the pushed-forward time-dependent Hamiltonian vector field $W : \mathbb{R} \times E \to E$ on $\mathbb{R} \times c.\mathrm{target}$ and establishes its $C^\infty$ regularity via \texttt{contDiffAt\_map\_inverse}.
+      \item \texttt{chartHamField\_eq\_tangentCoordChange}, \texttt{hasDerivAt\_chart\_floerSolution}: shows that every curve $u : \mathbb{R} \to X$ satisfying \texttt{AN.IsFloerSolutionAt M.symp H.value u t} with $u(t) \in (\mathrm{chartAt}\,E\,p_0).\mathrm{source}$ pushes forward to a solution of $\frac{d}{dt}(c \circ u)(t) = W(t, c(u(t)))$.
+    \end{itemize}
+  \item \texttt{ODEUniqueness.lean}: interval uniqueness for time-dependent Hamiltonian ODEs.
+    \begin{itemize}
+      \item \texttt{chartHamField\_lipschitz}: derives a uniform spatial Lipschitz bound on $[t_0, t_0 + 1] \times \overline{B}(c(p_0), r)$ from continuity of $DW$ on compact subsets of $\mathbb{R} \times c.\mathrm{target}$.
+      \item \texttt{floerSolution\_eq\_local}: applies Mathlib's Gronwall inequality (\texttt{norm\_le\_gronwallBound\_of\_norm\_deriv\_right\_le} and \texttt{gronwallBound\_$\varepsilon$0\_$\delta$0}) to prove right-hand local uniqueness for solutions agreeing at $t_0 \in [a, b)$.
+      \item \texttt{floerSolution\_eq\_on\_Icc}: extends local uniqueness to the entire closed interval $[a, b]$ via a supremum argument and Hausdorffness (\texttt{M.hausdorff}).
+    \end{itemize}
+  \item \texttt{PeriodicFlow.lean}: global two-sided periodicized Hamiltonian flow.
+    \begin{itemize}
+      \item \texttt{floerTime\_int}, \texttt{floerTime\_add\_int}, \texttt{floerTime\_sub\_int}, \texttt{floerTime\_one\_sub}, \texttt{floerTime\_half\_eq\_neg\_half}: periodicity identities in $\mathrm{FloerTime} = \mathrm{AddCircle}\,(1:\mathbb{R})$.
+      \item \texttt{hamiltonianField\_neg}, \texttt{reverseHamiltonian}, \texttt{shiftHamiltonian}, \texttt{isFloerSolutionAt\_reverse}, \texttt{isFloerSolutionAt\_shift}: constructs the time-reversed Hamiltonian $H_{\mathrm{rev}}(x, t) = -H(x, -t)$ and time-shifted Hamiltonian $H_a(x, t) = H(x, t + a)$, with exact chain-rule transport of \texttt{AN.IsFloerSolutionAt}.
+      \item \texttt{exists\_timeOneEquiv}, \texttt{contMDiff\_zpow\_perm}: applies \texttt{FlowStatement M} to $H_{\mathrm{rev}}$ and \texttt{floerSolution\_eq\_on\_Icc} on $[0, 1]$ to show $G.\mathrm{evolution}\,1$ is the smooth two-sided inverse of $F.\mathrm{evolution}\,1$, producing $e : \mathrm{Equiv.Perm}\,X$ with $C^\infty$ integer iterates $e^k$.
+      \item \texttt{periodicEvolution\_eq\_halfShift}: applies \texttt{FlowStatement M} to $H_{1/2}$ and \texttt{floerSolution\_eq\_on\_Icc} on $[0, 1/2]$ and $[1/2, 1]$ to prove
+      \[
+        \mathrm{periodicEvolution}\,F\,e\,t\,x = F_{1/2}.\mathrm{evolution}\,(t - 1/2)\,(F.\mathrm{evolution}\,(1/2)\,x)
+      \]
+      for all $t \in [1/2, 3/2]$ and $x \in X$.
+      \item \texttt{periodicConstruction\_of\_flowStatement}, \texttt{globalFlow\_of\_flowStatement}: covers $\mathbb{R}$ by the open intervals $(k, k+1)$ and $(k + 1/2, k + 3/2)$ ($k \in \mathbb{Z}$) to verify $C^\infty$ joint smoothness on $\mathbb{R} \times X$ and global \texttt{AN.IsFloerSolutionAt} across integer times, yielding \texttt{HF08PeriodicConstructionStatement M} and (via \texttt{globalFlow\_of\_construction} from \texttt{ArnoldFlow/Uniqueness.lean}) \texttt{HF08GlobalFlowStatement M}.
+    \end{itemize}
+  \item \texttt{RegularExistence.lean}: existence of a regular Hamiltonian.
+    \begin{itemize}
+      \item \texttt{exists\_regular\_hamiltonian}: combines \texttt{SphereImageStatement.1 : Nonempty DiskChain} from \texttt{HF08CappedGeometry M} with the completed \texttt{MC.MorseComparison} (\texttt{GoodPairStatement M} and \texttt{SmallHamiltonianIdentification M J $H_0$}) at $\varepsilon = \delta / 2 \in (0, \delta)$ to produce $(H, F)$ with \texttt{Regular F}.
+    \end{itemize}
+  \item \texttt{Basic.lean}: exports \texttt{proved : GlobalFlowStep} combining \texttt{globalFlow\_of\_flowStatement} and \texttt{exists\_regular\_hamiltonian}.
+\end{itemize}
+
+\subsection{Edge Cases and Scope}
+
+All proofs apply uniformly to arbitrary closed symplectic manifolds $(E, X, M)$ without requiring connectedness or nonemptiness:
+\begin{itemize}
+  \item $X = \emptyset$: all quantifiers over $x \in X$ hold vacuously; \texttt{DiskChain} depends only on the standard unit disk, and \texttt{MorseComparison.proved} applies unconditionally.
+  \item $\dim_{\mathbb{R}} E = 0$ (e.g.\ $X = \mathrm{Unit}$ or disconnected finite sets): $X_{H_t} = 0$, $e = \mathrm{id}$, and \texttt{Regular F} holds trivially.
+  \item Disconnected $X$: neither \texttt{floerSolution\_eq\_on\_Icc}, \texttt{periodicConstruction\_of\_flowStatement}, nor \texttt{exists\_regular\_hamiltonian} assumes \texttt{ConnectedSpace X}.
+\end{itemize}
+No axioms beyond the standard Lean~4 kernel axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), no \texttt{sorry}, no \texttt{admit}, and no \texttt{native\_decide} are used.
