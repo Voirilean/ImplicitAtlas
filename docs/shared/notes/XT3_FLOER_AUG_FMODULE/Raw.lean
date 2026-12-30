@@ -132,8 +132,12 @@ theorem tripleCore (p₁ : ProductInput data d₁) (p₂ : ProductInput data d�
     (Stage.pm d₃ p₃ v u) (Stage.pm d₄ p₄ w (Stage.p d₃ v u))
     (Stage.z w v) (Stage.z (Stage.p d₁ w v) u) (Stage.z v u) (Stage.z w (Stage.p d₃ v u))
     (tripleFin d₁ d₂ d₃ d₄ p₁ p₂ p₃ p₄ w v u)
-    (fun i i' j j' k k' a b c => tripleCell d₁ d₂ d₃ d₄ p₁ p₂ p₃ p₄
-      ⟨w,i,i',a⟩ ⟨v,j,j',b⟩ ⟨u,k,k',c⟩)
+    (fun i i' j j' k k' a b c => by
+      have hh := tripleCell d₁ d₂ d₃ d₄ p₁ p₂ p₃ p₄
+        ⟨w,i,i',a⟩ ⟨v,j,j',b⟩ ⟨u,k,k',c⟩
+      dsimp only [Cell.pm,Cell.p,Cell.cx,Stage.dg,HA.Diagram.tensor,comapDiagram,
+        relDiagram_obj,partialCx] at hh ⊢
+      exact hh)
 end
 
 theorem raw (data : AugmentationData A R)
