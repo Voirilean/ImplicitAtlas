@@ -764,6 +764,15 @@ import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Main
 import ImplicitAtlas.Impl.Full.FA.RegularMatrixCoefficient.Reduce.Main
 import ImplicitAtlas.Impl.Full.FA.Resolution.Basic
 import ImplicitAtlas.Impl.Full.FA.ResolutionDegreeRegression.Basic
+import ImplicitAtlas.Impl.Full.FA.ResolutionExistence.Assembly
+import ImplicitAtlas.Impl.Full.FA.ResolutionExistence.Augment
+import ImplicitAtlas.Impl.Full.FA.ResolutionExistence.Compat
+import ImplicitAtlas.Impl.Full.FA.ResolutionExistence.Cover
+import ImplicitAtlas.Impl.Full.FA.ResolutionExistence.Ident
+import ImplicitAtlas.Impl.Full.FA.ResolutionExistence.Labels
+import ImplicitAtlas.Impl.Full.FA.ResolutionExistence.Main
+import ImplicitAtlas.Impl.Full.FA.ResolutionExistence.Push
+import ImplicitAtlas.Impl.Full.FA.ResolutionExistence.Restriction
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Atlas.Basic
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Atlas.Equivariant
 import ImplicitAtlas.Impl.Full.FA.ResolutionPullback.Atlas.Ident
