@@ -23,3 +23,9 @@
 经平台 Lean 检查，Frame、Interp、Leg、Family、Renorm、Endpoint、Assemble 的抽象框架已通过。若 T.E 是次单点，Zero.result_zero 由统一对角邻域得到局部常值，应用 ModelChange.proved。非平凡时，Common、Band、Zone、Window、Metric、Geometry、Comparison 建立共用实传输、截断中心、统一接近性和端点 L² 内积三倍比较。Tails、Blend、Short、NeckContinuity、Join、Translated、ShiftedTail、Stage 给出统一短颈轨道控制和长颈预粘合曲线连续性。Track、Branch、Collar、Joined、Long 证明破碎支与预粘合轨道的传输，eventually_joined 的阈值独立于两端点。Fibers、Align、Casts 将平移区等式传递到支撑在 |s|>1 的实际截断截面，处理辅助维数强制转换。草稿按文件名导入。最近可追踪的编译日志为 8a841ef4（Branch、Collar、Joined、Long 已 Built）、38594ced（Fibers 已 Built）、cdd87a2b（Align、Casts 已 Built），这些批检查中各自另有后继模块当时未过，以上不代表本卡通过。
 
 尚需完成全空间预粘合界、移动算子在 splitW/splitY 范数下的一致小扰动估计、统一右逆与误差阈值、代入两个端点与总组装。关键是移动算子差在颈外由破碎支算子差乘平移截断给出，在短颈由常轨道处根平凡化中两条近常轨道算子差限制/延拓得到。预期分别复用 GluedSplitData、QFactoredDeformFamily 的表示公式与 restrictW、embedY 的互逆指数尺度。
+
+## 2026-12-30 11:22 UTC 进展
+
+平台 job dafe8ec8 显示 Plug、Bound 已 Built。Match、Ambient、Move 已证明参考预粘合全空间界与移动端点预粘合误差。Weak、Pull、Side、Sides、Outer、Outside、Pieces 从弱方程比较得到平移块算子差的外部估计。Core、Inner、NeckError、Plug 将中心截断部分表示成常轨道模型两算子之差的延拓，Embed 给出正指数上界，Bound.inner_bound 抵消 restrictW_le 的负指数，exterior_bound 在 splitY 坐标下给出外部估计。这个论证只控制局部算子差，没有假定任何核泛函的连续选择。
+
+下一步为 Scale、Couple 合并取算子范数；然后用 ChoiceIndep.Tube.Ctrl.Anal 的统一右逆与端点 L² 界在已经证明的 EndpointBounds 定义中代入，验证投影等式，最后接通 assemble 与原卡的 ∀ᶠ L 量词。
