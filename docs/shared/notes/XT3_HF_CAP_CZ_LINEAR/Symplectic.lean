@@ -905,5 +905,32 @@ theorem exists_sympCayley_ball (n : ℕ) :
     exact lt_of_lt_of_le habs (Finset.inf'_le ε (Finset.mem_univ α))
   · refine ⟨1, zero_lt_one, fun M _ => htsub fun α _ => (hne ⟨α⟩).elim⟩
 
+/-- Glue `ContinuousOn` across two closed sets. -/
+theorem continuousOn_union_of_isClosed {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    {f : X → Y} {s t : Set X}
+    (hs : ContinuousOn f s) (ht : ContinuousOn f t) (hsc : IsClosed s) (htc : IsClosed t) :
+    ContinuousOn f (s ∪ t) := by
+  intro x _
+  rw [ContinuousWithinAt, nhdsWithin_union, Filter.tendsto_sup]
+  constructor
+  · by_cases hxs : x ∈ s
+    · exact hs x hxs
+    · have hmem : (∅ : Set X) ∈ 𝓝[s] x :=
+        Filter.mem_of_superset
+          (Filter.inter_mem (mem_nhdsWithin_of_mem_nhds (hsc.isOpen_compl.mem_nhds hxs))
+            self_mem_nhdsWithin)
+          fun _ ⟨hyn, hy⟩ => hyn hy
+      rw [Filter.empty_mem_iff_bot.mp hmem]
+      exact tendsto_bot
+  · by_cases hxt : x ∈ t
+    · exact ht x hxt
+    · have hmem : (∅ : Set X) ∈ 𝓝[t] x :=
+        Filter.mem_of_superset
+          (Filter.inter_mem (mem_nhdsWithin_of_mem_nhds (htc.isOpen_compl.mem_nhds hxt))
+            self_mem_nhdsWithin)
+          fun _ ⟨hyn, hy⟩ => hyn hy
+      rw [Filter.empty_mem_iff_bot.mp hmem]
+      exact tendsto_bot
+
 end ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.CZLinear
 end

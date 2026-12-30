@@ -220,3 +220,18 @@ B_j\gets B_j+t^d\tilde u_j(y)/y .
 对每个 $v$ 存在相容的全阶线性解列，所有单位方向上各阶底系数、
 光滑盘场和两支场的范数都不超过 $r$。这里仍需从级数建立实际族映射、
 验证其在每个开集上的相容性和纤维同构性。
+
+\paragraph{方向插值与联合全纯性。}
+\texttt{Interpolation.solution} 从解析映射限制到参数直线的 Taylor
+系数得到齐次形式，再以有限方向插值和线性解唯一性作归纳。
+每一阶的底修正和盘场均为齐次全纯函数，节点两支上是在除去坐标零因子后
+得到此结论。\texttt{Interpolation.sum\_field\_an} 以方向 $2v$
+上的系数界给出 $\|v\|<1/2$ 时的几何衰减。
+\texttt{Interpolation.jet\_field} 允许场的求值点同时移动。
+对每条有界方向上的直线，截断解的全部方程在相应阶消失，
+故实际和的误差在零点处所有系数消失。\texttt{Interpolation.radial\_test}
+用恒等定理将此等式延伸到乘积邻域。
+\texttt{Interpolation.smooth\_germ}、\texttt{left\_germ}、
+\texttt{right\_germ}、\texttt{smoothing\_germ} 和 \texttt{mark\_zero}
+给出同一组映射对光滑重叠、节点两支、平滑方程和标记的相容性。
+此处源底参数为 $r^2v$。
