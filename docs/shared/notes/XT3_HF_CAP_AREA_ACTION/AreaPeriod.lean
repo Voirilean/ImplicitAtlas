@@ -28,6 +28,8 @@ open ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.AreaA
 
 namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.AreaAction.AreaPeriod
 
+private abbrev GoodAtlas := ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Mesh.Good
+
 /-! ### Subdivision helpers in degree `0` and `1` -/
 
 theorem Sp_zero_deg {Y : Type} [TopologicalSpace Y] (m : ℕ) (c : (CQ Y).X 0) :
@@ -65,11 +67,11 @@ variable {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   [MetricSpace X] [ChartedSpace E X] [IsManifold 𝓘(ℝ, E) ∞ X]
 
 /-- Eventual value of `valX M gX` on iterated barycentric subdivisions of a cycle representing `β`. -/
-def omegaVal (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X) (β : GW.H₂ X) : ℝ :=
+def omegaVal (M : GW.ClosedSymplectic E X) (gX : GoodAtlas E X) (β : GW.H₂ X) : ℝ :=
   let rep := Classical.choose (Submodule.Quotient.mk_surjective _ β)
   Classical.choose (exists_class_value M gX rep.1 (relChains_empty 1 rep.2))
 
-theorem omegaVal_spec (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X)
+theorem omegaVal_spec (M : GW.ClosedSymplectic E X) (gX : GoodAtlas E X)
     (w : Chain 2 X) (hw : w ∈ relCycles (∅ : Set X) 2) :
     ∀ᶠ m in atTop, ev (valX M gX) (Sp X 2 m (toQ 2 w)) = omegaVal M gX (relClass w hw) := by
   let β := relClass w hw
@@ -88,7 +90,7 @@ theorem omegaVal_spec (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X)
     rw [this]; abel
   exact hC w τ hw_eq
 
-def omegaHomWith (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X) : GW.H₂ X →+ ℝ where
+def omegaHomWith (M : GW.ClosedSymplectic E X) (gX : GoodAtlas E X) : GW.H₂ X →+ ℝ where
   toFun := omegaVal M gX
   map_zero' := by
     have h0 : (0 : GW.H₂ X) = relClass (0 : Chain 2 X) (Submodule.zero_mem _) := rfl
@@ -102,17 +104,19 @@ def omegaHomWith (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X) : GW.H₂ X 
     have h2 := omegaVal_spec M gX w2 hw2
     have h12 := omegaVal_spec M gX (w1 + w2) (Submodule.add_mem _ hw1 hw2)
     obtain ⟨m, ⟨hm1, hm2⟩, hm12⟩ := ((h1.and h2).and h12).exists
+    change omegaVal M gX (relClass w1 hw1 + relClass w2 hw2) =
+      omegaVal M gX (relClass w1 hw1) + omegaVal M gX (relClass w2 hw2)
     have hadd : relClass w1 hw1 + relClass w2 hw2 =
         relClass (w1 + w2) (Submodule.add_mem _ hw1 hw2) := rfl
     rw [hadd, ← hm12, ← hm1, ← hm2, map_add, map_add, map_add]
 
 /-! ### Local coboundary identity for a `SmoothDisk` -/
 
-def edgeDiff (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X) (f : ℂ → X) (a b : ℂ) : ℝ :=
+def edgeDiff (M : GW.ClosedSymplectic E X) (gX : GoodAtlas E X) (f : ℂ → X) (a b : ℂ) : ℝ :=
   Fx M gX (f a) (f a) (f b) -
     pathInt (one M (gX.idx (f a))) (fun s => chartAt E (gX.idx (f a)) (f (seg a b s)))
 
-private theorem pull_one_closed_sub (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X)
+private theorem pull_one_closed_sub (M : GW.ClosedSymplectic E X) (gX : GoodAtlas E X)
     {f : ℂ → X} {β : ℂ → ℂ →L[ℝ] ℝ} {R' : ℝ}
     (hfsm : ∀ z ∈ ball (0 : ℂ) R', ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E) 2 f z)
     (hβsm : ContDiff ℝ 1 β)
@@ -126,7 +130,8 @@ private theorem pull_one_closed_sub (M : GW.ClosedSymplectic E X) (gX : Mesh.Goo
     Closed (fun w => pull U (one M x) w - β w) (ball p0 r) := by
   intro y x U
   have hnear : ∀ w ∈ ball p0 r, f w ∈ (chartAt E x).source ∧ U w ∈ Bx gX y := fun w hw =>
-    Target.near_source gX y (f w) ((hB_dist w hw).trans_le gX.δ₁le)
+    ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Target.near_source gX y (f w)
+      ((hB_dist w hw).trans_le gX.δ₁le)
   have hU2 : ∀ w ∈ ball p0 r, ContDiffAt ℝ 2 U w := fun w hw => by
     have h1 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 2 (extChartAt 𝓘(ℝ, E) x) (f w) :=
       (contMDiffAt_extChartAt' (hnear w hw).1).of_le
@@ -155,9 +160,9 @@ private theorem pull_one_closed_sub (M : GW.ClosedSymplectic E X) (gX : Mesh.Goo
   have hβeq := hβd w (hB_sub hw) u v
   linarith
 
-private theorem triangle_coboundary (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X)
+private theorem triangle_coboundary (M : GW.ClosedSymplectic E X) (gX : GoodAtlas E X)
     {f : ℂ → X} {β : ℂ → ℂ →L[ℝ] ℝ} {R' δ : ℝ}
-    (h1R' : 1 < R') (hδpos : 0 < δ) (hδR' : 2 * δ < (R' - 1) / 2)
+    (_h1R' : 1 < R') (hδpos : 0 < δ) (hδR' : 2 * δ < (R' - 1) / 2)
     (hfsm : ∀ z ∈ ball (0 : ℂ) R', ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E) 2 f z)
     (hβsm : ContDiff ℝ 1 β)
     (hβd : ∀ z ∈ ball (0 : ℂ) R', ∀ a b : ℂ,
@@ -185,12 +190,14 @@ private theorem triangle_coboundary (M : GW.ClosedSymplectic E X) (gX : Mesh.Goo
   set x := gX.idx y
   set U : ℂ → E := fun w => chartAt E x (f w)
   have hcl := pull_one_closed_sub M gX hfsm hβsm hβd hB_sub hB_dist
-  have hloop0 := loop_closed hcl (convex_ball p0 (2 * δ)) isOpen_ball
-    (mem_ball_self (by positivity)) (Metric.mem_ball.mpr (by linarith))
-    (Metric.mem_ball.mpr (by linarith))
+  have hp0m : p0 ∈ ball p0 (2 * δ) := mem_ball_self (by positivity)
+  have hp1m : p1 ∈ ball p0 (2 * δ) := Metric.mem_ball.mpr (by linarith [h10])
+  have hp2m : p2 ∈ ball p0 (2 * δ) := Metric.mem_ball.mpr (by linarith [h20])
+  have hloop0 := loop_closed hcl (convex_ball p0 (2 * δ)) isOpen_ball hp0m hp1m hp2m
   -- Expand loop_closed into pathInt equality
   have hnear : ∀ w ∈ ball p0 (2 * δ), f w ∈ (chartAt E x).source ∧ U w ∈ Bx gX y := fun w hw =>
-    Target.near_source gX y (f w) ((hB_dist w hw).trans_le gX.δ₁le)
+    ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Target.near_source gX y (f w)
+      ((hB_dist w hw).trans_le gX.δ₁le)
   have hU_sm : ∀ w ∈ ball p0 (2 * δ), ContDiffAt ℝ 1 U w := fun w hw => by
     have h1 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 2 (extChartAt 𝓘(ℝ, E) x) (f w) :=
       (contMDiffAt_extChartAt' (hnear w hw).1).of_le
@@ -209,16 +216,14 @@ private theorem triangle_coboundary (M : GW.ClosedSymplectic E X) (gX : Mesh.Goo
         pathInt (one M x) (fun s => U (seg a b s)) - segInt β a b := by
     intro a b ha hb
     have hgp := good_seg (convex_ball p0 (2 * δ)) ha hb
-    rw [segInt_eq, pathInt_sub hgp hpull_cont hβ_cont, ← segInt_eq]
+    rw [segInt_eq, pathInt_sub hgp hpull_cont hβ_cont, segInt_eq]
     congr 1
-    symm
-    refine pathInt_pull (fun s hs => (hU_sm _ (hgp.mem s hs)).differentiableAt le_rfl)
-      (fun s _ => (seg_deriv a b s).differentiableAt)
-  have hp0m : p0 ∈ ball p0 (2 * δ) := mem_ball_self (by positivity)
-  have hp1m : p1 ∈ ball p0 (2 * δ) := Metric.mem_ball.mpr (by linarith)
-  have hp2m : p2 ∈ ball p0 (2 * δ) := Metric.mem_ball.mpr (by linarith)
-  unfold loop at hloop0
-  rw [hseg_eq p0 p1 hp0m hp1m, hseg_eq p1 p2 hp1m hp2m, hseg_eq p0 p2 hp0m hp2m] at hloop0
+    exact (pathInt_pull (fun s hs => (hU_sm _ (hgp.mem s hs)).differentiableAt le_rfl)
+      (fun s _ => (seg_deriv a b s).differentiableAt)).symm
+  have hloop0' : segInt (fun w => pull U (one M x) w - β w) p0 p1 +
+      segInt (fun w => pull U (one M x) w - β w) p1 p2 -
+      segInt (fun w => pull U (one M x) w - β w) p0 p2 = 0 := hloop0
+  rw [hseg_eq p0 p1 hp0m hp1m, hseg_eq p1 p2 hp1m hp2m, hseg_eq p0 p2 hp0m hp2m] at hloop0'
   -- Transfer edgeDiff from base `f a` to base `y = f p0`
   have htrans : ∀ a b : ℂ, dist a p0 < δ → dist b p0 < δ → dist b a < δ →
       edgeDiff M gX f a b =
@@ -232,7 +237,7 @@ private theorem triangle_coboundary (M : GW.ClosedSymplectic E X) (gX : Mesh.Goo
       (huc a ha_cl p0 hp0_cl (by linarith)).trans_le (min_le_left _ _)
     have hfba : dist (f b) (f a) < gX.δ :=
       (huc b hb_cl a ha_cl (by linarith)).trans_le (min_le_left _ _)
-    obtain ⟨H, hH⟩ := Target.transfer M gX (f a) y hfay
+    obtain ⟨H, hH⟩ := ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Target.transfer M gX (f a) y hfay
     have hfaa : dist (f a) (f a) < gX.δ := by rw [dist_self]; exact gX.δpos
     obtain ⟨e0, e1, ec, ed, es⟩ := edge_facts (E := E) gX (f a) (f a) (f b) hfaa hfba
     have h1 := hH (edge (E := E) gX (f a) (f b)) ec ed es
@@ -253,7 +258,8 @@ private theorem triangle_coboundary (M : GW.ClosedSymplectic E X) (gX : Mesh.Goo
       (fun s hs => (hfsm _ (hseg_R' s hs)).continuousAt.comp (seg_contDiff a b).continuous.continuousAt)
       hseg_df
       (fun s hs => by
-        have hns := Target.near_source gX (f a) (f (seg a b s)) ((hseg_df s hs).trans_le gX.δ₁le)
+        have hns := ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Target.near_source gX (f a)
+          (f (seg a b s)) ((hseg_df s hs).trans_le gX.δ₁le)
         have hch : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 2 (extChartAt 𝓘(ℝ, E) (gX.idx (f a))) (f (seg a b s)) :=
           (contMDiffAt_extChartAt' hns.1).of_le (WithTop.coe_le_coe.2 (le_top : (2 : ℕ∞) ≤ ⊤))
         have hfc : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E) 2 f (seg a b s) := hfsm _ (hseg_R' s hs)
@@ -270,9 +276,9 @@ private theorem triangle_coboundary (M : GW.ClosedSymplectic E X) (gX : Mesh.Goo
   unfold V3
   linarith
 
-private theorem boundary_arc_identity (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X)
+private theorem boundary_arc_identity (M : GW.ClosedSymplectic E X) (gX : GoodAtlas E X)
     {f : ℂ → X} {β : ℂ → ℂ →L[ℝ] ℝ} {R' δ : ℝ}
-    (h1R' : 1 < R') (hδpos : 0 < δ) (hδR' : 2 * δ < (R' - 1) / 2)
+    (_h1R' : 1 < R') (hδpos : 0 < δ) (hδR' : 2 * δ < (R' - 1) / 2)
     (hfsm : ∀ z ∈ ball (0 : ℂ) R', ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E) 2 f z)
     (hβsm : ContDiff ℝ 1 β)
     (hβd : ∀ z ∈ ball (0 : ℂ) R', ∀ a b : ℂ,
@@ -289,7 +295,7 @@ private theorem boundary_arc_identity (M : GW.ClosedSymplectic E X) (gX : Mesh.G
       ∫ s in s0..s1, β (unitRay s) ((2 * Real.pi * Complex.I) * unitRay s) := by
   intro a b arc
   have ha_cl1 : a ∈ closedBall (0 : ℂ) 1 := by
-    simp [a, Metric.mem_closedBall, unitRay_norm]
+    simp only [a, Metric.mem_closedBall, dist_zero_right, unitRay_norm, le_rfl]
   have hB_sub_cl : ball a (2 * δ) ⊆ closedBall (0 : ℂ) ((1 + R') / 2) := by
     intro w hw
     have ha' : dist a 0 ≤ 1 := Metric.mem_closedBall.mp ha_cl1
@@ -306,7 +312,7 @@ private theorem boundary_arc_identity (M : GW.ClosedSymplectic E X) (gX : Mesh.G
     intro s
     have hnorm : ∀ r : ℝ, ‖(2 * Real.pi * Complex.I) * unitRay r‖ ≤ 2 * Real.pi := by
       intro r
-      rw [norm_mul, norm_mul, norm_mul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 2),
+      rw [norm_mul, norm_mul, norm_mul, Complex.norm_ofNat, Complex.norm_real,
         Real.norm_of_nonneg Real.pi_pos.le, Complex.norm_I, unitRay_norm]
       simp
     have hlip := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
@@ -328,7 +334,8 @@ private theorem boundary_arc_identity (M : GW.ClosedSymplectic E X) (gX : Mesh.G
       linarith
     have h5 : 2 * Real.pi * (t * |s1 - s0|) ≤ 2 * Real.pi * |s1 - s0| :=
       mul_le_mul_of_nonneg_left h4 (by positivity)
-    exact Metric.mem_ball.mpr (by linarith)
+    rw [h2] at h1
+    exact Metric.mem_ball.mpr (by dsimp only [arc, a]; linarith)
   have harc_sm : ContDiff ℝ ∞ arc := by
     have hlin : ContDiff ℝ ∞ (fun t : ℝ => ((2 * Real.pi * (s0 + t * (s1 - s0)) : ℝ) : ℂ) * Complex.I) :=
       (Complex.ofRealCLM.contDiff.comp (contDiff_const.mul (contDiff_const.add
@@ -354,7 +361,8 @@ private theorem boundary_arc_identity (M : GW.ClosedSymplectic E X) (gX : Mesh.G
   rw [seg_zero, seg_one] at hpot_seg
   rw [harc0, harc1] at hpot_arc
   have hnear : ∀ w ∈ ball a (2 * δ), f w ∈ (chartAt E x).source ∧ U w ∈ Bx gX (f a) := fun w hw =>
-    Target.near_source gX (f a) (f w) ((hB_dist w hw).trans_le gX.δ₁le)
+    ImplicitAtlas.Impl.Full.GW.GromovEnergyBound.Target.near_source gX (f a) (f w)
+      ((hB_dist w hw).trans_le gX.δ₁le)
   have hU_sm : ∀ w ∈ ball a (2 * δ), ContDiffAt ℝ 2 U w := fun w hw => by
     have h1 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 2 (extChartAt 𝓘(ℝ, E) x) (f w) :=
       (contMDiffAt_extChartAt' (hnear w hw).1).of_le
@@ -379,35 +387,38 @@ private theorem boundary_arc_identity (M : GW.ClosedSymplectic E X) (gX : Mesh.G
       intro t
       have hlin : HasDerivAt (fun r : ℝ => s0 + r * (s1 - s0)) (s1 - s0) t := by
         simpa using ((hasDerivAt_id t).mul_const (s1 - s0)).const_add s0
-      exact (hasDerivAt_unitRay (s0 + t * (s1 - s0))).comp t hlin
+      exact (hasDerivAt_unitRay (s0 + t * (s1 - s0))).scomp t hlin
     have hrew : pathInt β arc =
         ∫ t in (0 : ℝ)..1, (s1 - s0) *
           β (unitRay (s0 + t * (s1 - s0)))
             ((2 * Real.pi * Complex.I) * unitRay (s0 + t * (s1 - s0))) := by
       unfold pathInt
       refine intervalIntegral.integral_congr fun t _ => ?_
-      rw [(hderiv t).deriv, map_smul, smul_eq_mul]
+      rw [(hderiv t).deriv, _root_.map_smul, smul_eq_mul]
     rw [hrew]
     set ψ : ℝ → ℝ := fun s => β (unitRay s) ((2 * Real.pi * Complex.I) * unitRay s)
-    have hψ_cont : Continuous ψ := by
-      have hr : Continuous unitRay :=
-        continuous_subtype_val.comp (Circle.exp.continuous.comp (continuous_const.mul continuous_id))
-      exact (hβsm.continuous.comp hr).clm_apply (continuous_const.mul hr)
-    have hftc := intervalIntegral.integral_comp_mul_add (f := ψ) (a := (0 : ℝ)) (b := 1)
-      (c := s1 - s0) (d := s0)
     by_cases hne : s1 - s0 = 0
     · have heq : s1 = s0 := sub_eq_zero.mp hne
       subst heq
       simp
-    · have hsub := hftc hne
+    · have hsub := intervalIntegral.integral_comp_mul_add (f := ψ) (a := (0 : ℝ)) (b := 1)
+        (c := s1 - s0) (d := s0) hne
+      rw [smul_eq_mul] at hsub
       rw [intervalIntegral.integral_const_mul]
-      have hmul : (s1 - s0) * ((s1 - s0)⁻¹ * ∫ x in (0 : ℝ) * (s1 - s0) + s0..1 * (s1 - s0) + s0, ψ x) =
+      have hmul : (s1 - s0) * ((s1 - s0)⁻¹ * ∫ x in (s1 - s0) * 0 + s0..(s1 - s0) * 1 + s0, ψ x) =
           ∫ x in s0..s1, ψ x := by
         rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul]
         congr 1 <;> ring
       rw [← hmul]
       congr 1
-      simpa [add_comm] using hsub
+      have hrew2 : (fun t : ℝ => β (unitRay (s0 + t * (s1 - s0)))
+          ((2 * Real.pi * Complex.I) * unitRay (s0 + t * (s1 - s0)))) =
+          fun t : ℝ => ψ ((s1 - s0) * t + s0) := by
+        funext t
+        have harg : s0 + t * (s1 - s0) = (s1 - s0) * t + s0 := by ring
+        rw [harg]
+      rw [hrew2]
+      exact hsub
   unfold edgeDiff
   rw [segInt_eq, hp1]
   rw [hp2]
@@ -415,7 +426,7 @@ private theorem boundary_arc_identity (M : GW.ClosedSymplectic E X) (gX : Mesh.G
 
 /-! ### Main Stokes comparison theorem for two smooth caps of the same loop -/
 
-theorem omegaHomWith_gluedClass (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E X)
+theorem omegaHomWith_gluedClass (M : GW.ClosedSymplectic E X) (gX : GoodAtlas E X)
     (D : DiskChain) {x : X} (l : NullLoop M x) (u v : Cap l.loop) (f g : ℂ → X)
     (hf : SmoothDisk M u f) (hg : SmoothDisk M v g) :
     omegaHomWith M gX (gluedClass D v u) = diskArea M g - diskArea M f := by
@@ -460,9 +471,9 @@ theorem omegaHomWith_gluedClass (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E 
     eventually_small _ hUo hUc ((carried_any _).mono fun _ _ => subset_univ _)
   -- Also require `Sp (DeltaQ 1) 1 m (simplexChain id 1)` to have mesh `< δ / (4π)`
   have hmesh_rim : ∀ᶠ m in atTop,
-      2 * (((1 : ℝ) / ((1 : ℝ) + 1)) ^ m * 1) < δ / (2 * Real.pi) := by
-    have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / (1 + 1))
-      (by norm_num : (1 : ℝ) / (1 + 1) < 1)
+      2 * ((((1 : ℕ) : ℝ) / (((1 : ℕ) : ℝ) + 1)) ^ m * 1) < δ / (2 * Real.pi) := by
+    have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ ((1 : ℕ) : ℝ) / (((1 : ℕ) : ℝ) + 1))
+      (by norm_num : ((1 : ℕ) : ℝ) / (((1 : ℕ) : ℝ) + 1) < 1)
     have hpos : 0 < δ / (4 * Real.pi) := by positivity
     filter_upwards [hpow.eventually (gt_mem_nhds hpos)] with m hm
     have hpi : 0 < Real.pi := Real.pi_pos
@@ -472,7 +483,8 @@ theorem omegaHomWith_gluedClass (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E 
   have hval_ev := omegaVal_spec M gX (diskChain D v - diskChain D u) (gluedCycle D v u)
   obtain ⟨m, ⟨hm_small, hm_mesh⟩, hm_val⟩ := ((hsmallD.and hmesh_rim).and hval_ev).exists
   -- Rewrite LHS at this `m`
-  change omegaVal M gX (gluedClass D v u) = diskArea M g - diskArea M f
+  change omegaVal M gX (relClass (diskChain D v - diskChain D u) (gluedCycle D v u)) =
+    diskArea M g - diskArea M f
   rw [← hm_val]
   unfold diskChain
   rw [map_sub, map_sub, map_sub, toQ_push, toQ_push, Sp_natural, Sp_natural, ev_onL, ev_onL]
@@ -546,9 +558,9 @@ theorem omegaHomWith_gluedClass (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E 
   have hmesh1 := Sp_mesh m (ContinuousMap.id (DeltaQ 1)) 1 zero_le_one (mesh_id 1)
   have hdiff_ev :
       (ev (fun τ : C(DeltaQ 1, DeltaQ 1) =>
-          Wg (γ_rim (τ (vtx 1 0))) (γ_rim (τ (vtx 1 1)))) -
+          Wg ((γ_rim.comp τ) (vtx 1 0)) ((γ_rim.comp τ) (vtx 1 1))) -
         ev (fun τ : C(DeltaQ 1, DeltaQ 1) =>
-          Wf (γ_rim (τ (vtx 1 0))) (γ_rim (τ (vtx 1 1))))) b1 =
+          Wf ((γ_rim.comp τ) (vtx 1 0)) ((γ_rim.comp τ) (vtx 1 1)))) b1 =
       (ev (fun p : C(DeltaQ 0, DeltaQ 1) => F (p (vtx 0 0))) ∘ₗ dL 0) b1 := by
     refine eq_of_carried hmesh1 _ _ fun τ hτ => ?_
     rw [LinearMap.sub_apply, ev_simplex, ev_simplex, LinearMap.comp_apply, ev_dL1]
@@ -556,7 +568,7 @@ theorem omegaHomWith_gluedClass (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E 
     set s1 : ℝ := (co (τ (vtx 1 1)) 1 : ℝ)
     have hγ : ∀ q : DeltaQ 1, (γ_rim q).1 = unitRay (co q 1 : ℝ) := fun _ => rfl
     have hdist_s : |s1 - s0| < δ / (2 * Real.pi) := by
-      have hr : (0 : ℝ) ≤ ((1 : ℝ) / ((1 : ℝ) + 1)) ^ m * 1 := by positivity
+      have hr : (0 : ℝ) ≤ (((1 : ℕ) : ℝ) / (((1 : ℕ) : ℝ) + 1)) ^ m * 1 := by positivity
       have hmd := mesh_dist hτ hr (by positivity : 0 < δ / (2 * Real.pi)) hm_mesh (vtx 1 1) (vtx 1 0)
       have hle : dist (co (τ (vtx 1 1)) 1) (co (τ (vtx 1 0)) 1) ≤
           dist (α := Param 1) (τ (vtx 1 1)) (τ (vtx 1 0)) := dist_le_pi_dist _ _ 1
@@ -588,10 +600,10 @@ theorem omegaHomWith_gluedClass (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E 
       rw [← intervalIntegral.integral_sub (hψg_cont.intervalIntegrable _ _)
         (hψf_cont.intervalIntegrable _ _)]
       have hadd := intervalIntegral.integral_add_adjacent_intervals
-        ((hψg_cont.sub hψf_cont).intervalIntegrable 0 s0)
-        ((hψg_cont.sub hψf_cont).intervalIntegrable s0 s1)
+        ((hψg_cont.sub hψf_cont).intervalIntegrable (μ := volume) 0 s0)
+        ((hψg_cont.sub hψf_cont).intervalIntegrable (μ := volume) s0 s1)
       linarith
-    dsimp only [Wg, Wf]
+    dsimp only [Wg, Wf, ContinuousMap.comp_apply]
     rw [hγ, hγ, hbg, hbf, heq_f_g_1, heq_f_g_2, hF_sub]
     ring
   rw [hdiff_ev, LinearMap.comp_apply]
@@ -599,7 +611,7 @@ theorem omegaHomWith_gluedClass (M : GW.ClosedSymplectic E X) (gX : Mesh.Good E 
     (dL 0 (Sp (DeltaQ 1) 1 m (simplexChain (ContinuousMap.id (DeltaQ 1)) 1))) = _
   rw [Sp_d, Sp_zero_deg, ev_dL1]
   simp only [ContinuousMap.id_apply, F, vtx_co, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0),
-    NNReal.coe_one, NNReal.coe_zero, intervalIntegral.integral_same, sub_zero,
+    ite_true, NNReal.coe_one, NNReal.coe_zero, intervalIntegral.integral_same, sub_zero,
     intervalIntegral.integral_sub (hψg_cont.intervalIntegrable _ _) (hψf_cont.intervalIntegrable _ _)]
   rw [hβgint, hβfint]
 
