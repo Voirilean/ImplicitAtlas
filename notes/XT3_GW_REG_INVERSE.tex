@@ -1,0 +1,21 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{Pardon B.7: Approximate Right Inverse, Corrected Right Inverse, and Evaluation Kernel}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Card.}
+\texttt{XT3\_GW\_REG\_INVERSE}, proving
+\texttt{ImplicitAtlas.Full.GW.AtlasRegularityStages.Neck.Inverse}.
+
+\paragraph{Proof Outline.}
+Fix a parameterized gluing family $s$ satisfying $s.\mathrm{Input}$.
+\begin{enumerate}
+  \item At $p = 0$, $(s.f\ 0).D$ is surjective and $s.L\ 0$ restricts to the identity on the finite-dimensional (hence complete) based kernel $s.K = \ker (s.f\ 0).D$, so \texttt{KernelEvaluationIso} holds. By \texttt{initialInverse\_spec}, we obtain a bounded normalized right inverse $A : (s.f\ 0).H \to_L (s.f\ 0).X$.
+  \item Define $T_p := s.\mathrm{forward}_p \circ A \circ s.\mathrm{back}_p$. The uniform operator norm bounds and evaluation compatibility from $s.\mathrm{Transport}$, together with $\|1 - D_p T_p\| = \|D_p T_p - 1\| \to 0$, yield \texttt{ApproximateEstimates}.
+  \item Applying \texttt{corrected\_of\_approximate} gives \texttt{CorrectedEstimates}, producing the Neumann-corrected right inverse $Q_p = \mathrm{iterationInverse}\ s.f\ T\ p$ satisfying $D_p Q_p = \mathrm{id}$ and $L_p \circ Q_p = 0$ near $p = 0$.
+  \item Finally, near $p = 0$, $D_p$ is surjective (as $D_p Q_p = \mathrm{id}$), so $\dim \ker D_p = \dim s.K < \infty$ by $s.\mathrm{Index}$. For any $\kappa \in s.K$, $v = s.\mathrm{pre}_p(\kappa) - Q_p(D_p(s.\mathrm{pre}_p(\kappa))) \in \ker D_p$ satisfies $L_p(v) = \kappa$, making $L_p|_{\ker D_p} : \ker D_p \to s.K$ surjective and hence injective by equality of finite dimensions. Thus any $\xi \in \ker L_p$ satisfies $\xi - Q_p(D_p \xi) \in \ker D_p \cap \ker L_p = \{0\}$, giving $\operatorname{im} Q_p = \ker L_p$.
+\end{enumerate}
+
+\end{document}
