@@ -17,7 +17,7 @@ action on `CappedLoop`:
 
 noncomputable section
 
-open scoped Classical Topology unitInterval
+open scoped Classical Topology
 open ImplicitAtlas.Full ImplicitAtlas.Full.AN.SingHom ImplicitAtlas.Full.HF
 open ImplicitAtlas.Impl.Full.GW.GromovBubbling.ClassBiholo
 
@@ -35,10 +35,10 @@ theorem gluedClass_neg (u v : Cap γ) : gluedClass D u v = -gluedClass D v u := 
       relCycles (∅ : Set X) 2) =
     -Submodule.Quotient.mk (⟨diskChain D v - diskChain D u, gluedCycle D v u⟩ :
       relCycles (∅ : Set X) 2)
-  rw [← map_neg]
+  rw [← Submodule.Quotient.mk_neg]
   congr 1
-  ext
-  simp only [AddSubgroupClass.coe_neg, Submodule.coe_mk, neg_sub]
+  apply Subtype.ext
+  exact (neg_sub _ _).symm
 
 theorem gluedClass_add (u v w : Cap γ) :
     gluedClass D u v + gluedClass D v w = gluedClass D u w := by
@@ -48,7 +48,7 @@ theorem gluedClass_add (u v w : Cap γ) :
       relCycles (∅ : Set X) 2) =
     Submodule.Quotient.mk (⟨diskChain D u - diskChain D w, gluedCycle D u w⟩ :
       relCycles (∅ : Set X) 2)
-  rw [← map_add]
+  rw [← Submodule.Quotient.mk_add]
   congr 1
   ext
   simp only [Submodule.coe_add, Submodule.coe_mk, sub_add_sub_cancel]
@@ -128,16 +128,18 @@ private lemma vsimplex_eq_v1simplex (H : C(unitInterval × CappingDisk, X))
     v1simplex (H.comp (ContinuousMap.prodMap (ContinuousMap.id unitInterval) (σ.comp (faceMap 1 i)))) v := by
   refine ContinuousMap.ext fun q => ?_
   change H (vtime _ q, σ (vpoint _ q)) = H (v1time v q, σ (faceMap 1 i (v1point v q)))
-  refine congrArg (fun p : unitInterval × stdSimplex ℝ (Fin 3) => H (p.1, σ p.2))
-    (Prod.ext (Subtype.ext rfl) (Subtype.ext (funext fun k => ?_)))
+  congr 1
+  refine Prod.ext (Subtype.ext rfl) (congrArg σ (Subtype.ext (funext fun k => ?_)))
   refine Fin.succAboveCases (α := fun k =>
       (∑ j : Fin 3, if i.succAbove (v j).1 = k then q.1 j else 0) =
       (faceMap 1 i (v1point v q)).1 k) i ?_ (fun l => ?_) k
-  · have hi : (faceMap 1 i (v1point v q)).1 i = 0 :=
+  · dsimp only
+    have hi : (faceMap 1 i (v1point v q)).1 i = 0 :=
       Fin.insertNth_apply_same (α := fun _ => ℝ) i 0 (v1point v q).1
     rw [hi]
     refine Finset.sum_eq_zero fun j _ => if_neg (Fin.succAbove_ne i (v j).1)
-  · have hl : (faceMap 1 i (v1point v q)).1 (i.succAbove l) = (v1point v q).1 l :=
+  · dsimp only
+    have hl : (faceMap 1 i (v1point v q)).1 (i.succAbove l) = (v1point v q).1 l :=
       Fin.insertNth_apply_succAbove (α := fun _ => ℝ) i 0 (v1point v q).1 l
     rw [hl]
     change (∑ j : Fin 3, if i.succAbove (v j).1 = i.succAbove l then q.1 j else 0) =
@@ -167,9 +169,7 @@ private lemma boundary_prism2_single (H : C(unitInterval × CappingDisk, X))
       ext k
       change (∑ j : Fin 3, if (![((0 : Fin 3), false), (1, false), (2, false)] j).1 = k
         then q.1 j else 0) = q.1 k
-      fin_cases k <;> simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one,
-        Fin.reduceEq, ↓reduceIte, add_zero, zero_add]
+      fin_cases k <;> simp [Fin.sum_univ_three]
     rw [ht, hp, h0]
   have hend1 : vsimplex Hσ ![(0, true), (1, true), (2, true)] = v.comp σ := by
     refine ContinuousMap.ext fun q => ?_
@@ -178,17 +178,15 @@ private lemma boundary_prism2_single (H : C(unitInterval × CappingDisk, X))
       ext
       change (∑ j : Fin 3, if (![((0 : Fin 3), true), (1, true), (2, true)] j).2
         then q.1 j else 0) = 1
-      have hsum := q.2.2
-      simp only [Fin.sum_univ_three] at hsum
+      have hsum : (∑ x : Fin 3, q.1 x) = 1 := q.2.2
+      rw [Fin.sum_univ_three] at hsum
       simpa only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
         Matrix.cons_val_two, Matrix.tail_cons, ↓reduceIte] using hsum
     have hp : vpoint ![(0, true), (1, true), (2, true)] q = q := by
       ext k
       change (∑ j : Fin 3, if (![((0 : Fin 3), true), (1, true), (2, true)] j).1 = k
         then q.1 j else 0) = q.1 k
-      fin_cases k <;> simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one,
-        Fin.reduceEq, ↓reduceIte, add_zero, zero_add]
+      fin_cases k <;> simp [Fin.sum_univ_three]
     rw [ht, hp, h1]
   have b1 := boundary_vsimplex Hσ ![(0, false), (0, true), (1, true), (2, true)]
   have b2 := boundary_vsimplex Hσ ![(0, false), (1, false), (1, true), (2, true)]
@@ -197,7 +195,6 @@ private lemma boundary_prism2_single (H : C(unitInterval × CappingDisk, X))
     Matrix.tail_cons, Matrix.cons_val_three] at b1 b2 b3
   rw [hend1] at b1
   rw [hend0] at b3
-  -- Side faces rewrite via vsimplex_eq_v1simplex
   have sf0a : vsimplex Hσ ![(1, false), (1, true), (2, true)] =
       v1simplex (H.comp (ContinuousMap.prodMap (ContinuousMap.id unitInterval) (σ.comp (faceMap 1 0))))
         ![(0, false), (0, true), (1, true)] := by
@@ -241,6 +238,7 @@ private lemma boundary_prism2_single (H : C(unitInterval × CappingDisk, X))
     rw [h0', h1', h2', Finsupp.single_neg, ← sub_eq_add_neg]
   change boundaryPos 2 (prism2 H (Finsupp.single σ 1)) = _
   rw [hbd2]
+  dsimp only [Hσ] at b1 b2 b3 sf0a sf0b sf1a sf1b sf2a sf2b
   simp only [prism2, prism1, Finsupp.lift_apply, Finsupp.sum_single_index, one_smul, zero_smul,
     map_add, map_sub, b1, b2, b3, sf0a, sf0b, sf1a, sf1b, sf2a, sf2b]
   abel
@@ -252,16 +250,27 @@ private lemma boundary_prism2 (H : C(unitInterval × CappingDisk, X))
     boundary 3 (prism2 H c) =
       pushChain v 2 c - pushChain u 2 c - prism1 H (boundary 2 c) := by
   induction c using Finsupp.induction_linear with
-  | zero => simp only [map_zero, sub_self]
-  | add c₁ c₂ ih₁ ih₂ =>
+  | h0 => simp only [map_zero, sub_self]
+  | hadd c₁ c₂ ih₁ ih₂ =>
     simp only [map_add, ih₁, ih₂]
     abel
-  | single σ m =>
+  | hsingle σ m =>
     have hsmul : Finsupp.single σ m = m • Finsupp.single σ (1 : ℤ) := by
       rw [Finsupp.smul_single, smul_eq_mul, mul_one]
     rw [hsmul, map_smul, map_smul, map_smul, map_smul, map_smul, map_smul,
       boundary_prism2_single H u v h0 h1 σ, pushChain_single, pushChain_single]
     simp only [smul_sub]
+
+/-- Helper constructing a `Fin 2 → ℝ` point of `stdSimplex ℝ (Fin 2)` without `![...]` notation. -/
+private def mkPair (a b : ℝ) : Fin 2 → ℝ := fun i => if i = 0 then a else b
+
+private lemma continuous_mkPair {Z : Type*} [TopologicalSpace Z] {f g : Z → ℝ}
+    (hf : Continuous f) (hg : Continuous g) :
+    Continuous (fun z => mkPair (f z) (g z)) := by
+  refine continuous_pi fun i => ?_
+  unfold mkPair
+  split_ifs
+  exacts [hf, hg]
 
 /-- A constant-in-time prism over the closed loop `rim` is a boundary of an explicit 2-term
 degenerate `3`-chain. -/
@@ -274,99 +283,100 @@ private lemma prism1_rim_mem_range_boundary (H : C(unitInterval × CappingDisk, 
     intro t p
     change H (t, boundaryPoint _) = H (0, boundaryPoint _)
     rw [hbdry t, hbdry 0]
-  have hrend : r ⟨![1, 0], by
-        refine ⟨fun i => ?_, ?_⟩
-        · fin_cases i <;> norm_num
-        · simp [Fin.sum_univ_two]⟩ =
-      r ⟨![0, 1], by
-        refine ⟨fun i => ?_, ?_⟩
-        · fin_cases i <;> norm_num
-        · simp [Fin.sum_univ_two]⟩ := by
+  have hrend : r ⟨mkPair 1 0, ⟨fun i => by unfold mkPair; split_ifs <;> norm_num, by
+        rw [Fin.sum_univ_two]; unfold mkPair; norm_num⟩⟩ =
+      r ⟨mkPair 0 1, ⟨fun i => by unfold mkPair; split_ifs <;> norm_num, by
+        rw [Fin.sum_univ_two]; unfold mkPair; norm_num⟩⟩ := by
     change H (0, rim _) = H (0, rim _)
     congr 1
     refine Prod.ext rfl (Subtype.ext ?_)
-    change (circleModel (Circle.exp (2 * Real.pi * 0))).val =
-      (circleModel (Circle.exp (2 * Real.pi * 1))).val
-    simp only [mul_zero, mul_one, circleModel, Homeomorph.coe_mk, Circle.exp_zero,
-      Circle.exp_two_pi]
-  -- Build the two explicit degenerate 3-simplices directly
+    change (Circle.exp (2 * Real.pi * 0) : ℂ) = (Circle.exp (2 * Real.pi * 1) : ℂ)
+    simp only [mul_zero, mul_one, Circle.exp_zero, Circle.exp_two_pi]
   let τ₁ : Simplex 3 X :=
-    ⟨fun q => r ⟨![q.1 0, q.1 1 + q.1 2 + q.1 3],
+    ⟨fun q => r ⟨mkPair (q.1 0) (q.1 1 + q.1 2 + q.1 3),
       ⟨fun i => by
-        fin_cases i
+        unfold mkPair
+        split_ifs
         · exact q.2.1 0
         · exact add_nonneg (add_nonneg (q.2.1 1) (q.2.1 2)) (q.2.1 3),
        by
         have hsum := q.2.2
         rw [Fin.sum_univ_four] at hsum
         rw [Fin.sum_univ_two]
-        simpa [add_assoc] using hsum⟩⟩,
+        simp only [mkPair, ↓reduceIte, show (1 : Fin 2) ≠ 0 by decide]
+        linarith⟩⟩,
       r.continuous.comp (Continuous.subtype_mk
-        (continuous_pi fun i => by
-          fin_cases i
-          · exact (continuous_apply 0).comp continuous_subtype_val
-          · exact (((continuous_apply 1).comp continuous_subtype_val).add
-              ((continuous_apply 2).comp continuous_subtype_val)).add
-              ((continuous_apply 3).comp continuous_subtype_val)) _)⟩
+        (continuous_mkPair
+          ((continuous_apply 0).comp continuous_subtype_val)
+          ((((continuous_apply 1).comp continuous_subtype_val).add
+            ((continuous_apply 2).comp continuous_subtype_val)).add
+            ((continuous_apply 3).comp continuous_subtype_val))) _)⟩
   let τ₂ : Simplex 3 X :=
-    ⟨fun q => r ⟨![q.1 0 + q.1 1 + q.1 2, q.1 3],
+    ⟨fun q => r ⟨mkPair (q.1 0 + q.1 1 + q.1 2) (q.1 3),
       ⟨fun i => by
-        fin_cases i
+        unfold mkPair
+        split_ifs
         · exact add_nonneg (add_nonneg (q.2.1 0) (q.2.1 1)) (q.2.1 2)
         · exact q.2.1 3,
        by
         have hsum := q.2.2
         rw [Fin.sum_univ_four] at hsum
         rw [Fin.sum_univ_two]
-        simpa [add_assoc] using hsum⟩⟩,
+        simp only [mkPair, ↓reduceIte, show (1 : Fin 2) ≠ 0 by decide]
+        linarith⟩⟩,
       r.continuous.comp (Continuous.subtype_mk
-        (continuous_pi fun i => by
-          fin_cases i
-          · exact (((continuous_apply 0).comp continuous_subtype_val).add
-              ((continuous_apply 1).comp continuous_subtype_val)).add
-              ((continuous_apply 2).comp continuous_subtype_val)
-          · exact (continuous_apply 3).comp continuous_subtype_val) _)⟩
+        (continuous_mkPair
+          ((((continuous_apply 0).comp continuous_subtype_val).add
+            ((continuous_apply 1).comp continuous_subtype_val)).add
+            ((continuous_apply 2).comp continuous_subtype_val))
+          ((continuous_apply 3).comp continuous_subtype_val)) _)⟩
   let Hrim : C(unitInterval × stdSimplex ℝ (Fin 2), X) :=
     H.comp (ContinuousMap.prodMap (ContinuousMap.id unitInterval) rim)
   let σ₁ : Simplex 2 X := v1simplex Hrim ![(0, false), (0, true), (1, true)]
   let σ₀ : Simplex 2 X := v1simplex Hrim ![(0, false), (1, false), (1, true)]
-  let c₀ : Simplex 2 X := ContinuousMap.const _ (r ⟨![0, 1], ⟨fun i => by fin_cases i <;> norm_num, by simp [Fin.sum_univ_two]⟩⟩)
+  let c₀ : Simplex 2 X := ContinuousMap.const _ (r ⟨mkPair 0 1,
+    ⟨fun i => by unfold mkPair; split_ifs <;> norm_num, by
+      rw [Fin.sum_univ_two]; unfold mkPair; norm_num⟩⟩)
   have hσ₀ : ∀ q : stdSimplex ℝ (Fin 3),
-      σ₀ q = r ⟨![q.1 0, q.1 1 + q.1 2], ⟨fun i => by
-        fin_cases i
+      σ₀ q = r ⟨mkPair (q.1 0) (q.1 1 + q.1 2), ⟨fun i => by
+        unfold mkPair; split_ifs
         · exact q.2.1 0
         · exact add_nonneg (q.2.1 1) (q.2.1 2), by
         have hsum := q.2.2
         rw [Fin.sum_univ_three] at hsum
         rw [Fin.sum_univ_two]
-        simpa [add_assoc] using hsum⟩⟩ := by
+        simp only [mkPair, ↓reduceIte, show (1 : Fin 2) ≠ 0 by decide]
+        linarith⟩⟩ := by
     intro q
     change H (v1time _ q, rim (v1point _ q)) = r _
     rw [hHrim]
     congr 1
     ext i
-    fin_cases i <;>
-      simp only [v1point, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one,
-        Fin.reduceEq, ↓reduceIte, add_zero, zero_add]
+    change (∑ j : Fin 3, if (![((0 : Fin 2), false), (1, false), (1, true)] j).1 = i then q.1 j else 0) =
+      mkPair (q.1 0) (q.1 1 + q.1 2) i
+    fin_cases i
+    · simp [Fin.sum_univ_three, mkPair]
+    · simp [Fin.sum_univ_three, mkPair]
   have hσ₁ : ∀ q : stdSimplex ℝ (Fin 3),
-      σ₁ q = r ⟨![q.1 0 + q.1 1, q.1 2], ⟨fun i => by
-        fin_cases i
+      σ₁ q = r ⟨mkPair (q.1 0 + q.1 1) (q.1 2), ⟨fun i => by
+        unfold mkPair; split_ifs
         · exact add_nonneg (q.2.1 0) (q.2.1 1)
         · exact q.2.1 2, by
         have hsum := q.2.2
         rw [Fin.sum_univ_three] at hsum
         rw [Fin.sum_univ_two]
-        simpa [add_assoc] using hsum⟩⟩ := by
+        simp only [mkPair, ↓reduceIte, show (1 : Fin 2) ≠ 0 by decide]
+        linarith⟩⟩ := by
     intro q
     change H (v1time _ q, rim (v1point _ q)) = r _
     rw [hHrim]
     congr 1
     ext i
-    fin_cases i <;>
-      simp only [v1point, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one,
-        Fin.reduceEq, ↓reduceIte, add_zero, zero_add]
+    change (∑ j : Fin 3, if (![((0 : Fin 2), false), (0, true), (1, true)] j).1 = i then q.1 j else 0) =
+      mkPair (q.1 0 + q.1 1) (q.1 2) i
+    fin_cases i
+    · simp [Fin.sum_univ_three, mkPair]
+    · simp [Fin.sum_univ_three, mkPair]
   have hτ₁_0 : τ₁.comp (faceMap 2 0) = c₀ := by
     refine ContinuousMap.ext fun q => ?_
     change r _ = r _
@@ -487,7 +497,7 @@ private lemma prism1_rim_mem_range_boundary (H : C(unitInterval × CappingDisk, 
     have h1' : (-1 : ℤ) ^ ((1 : Fin 4) : ℕ) * 1 = -1 := by decide
     have h2' : (-1 : ℤ) ^ ((2 : Fin 4) : ℕ) * 1 = 1 := by decide
     have h3' : (-1 : ℤ) ^ ((3 : Fin 4) : ℕ) * 1 = -1 := by decide
-    rw [h0', h1', h2', h3', Finsupp.single_neg, Finsupp.single_neg]
+    simp only [h0', h1', h2', h3', Finsupp.single_neg]
     abel
   refine ⟨Finsupp.single τ₁ 1 + Finsupp.single τ₂ 1, ?_⟩
   rw [hbd]
@@ -526,11 +536,13 @@ variable {X : Type} [TopologicalSpace X]
 
 /-- Radial rescaling `z ↦ r₀ • z` on `CappingDisk` for `0 ≤ r₀ ≤ 1`. -/
 def scaleDisk (r₀ : ℝ) (hr0 : 0 ≤ r₀) (hr1 : r₀ ≤ 1) : C(CappingDisk, CappingDisk) where
-  toFun z := ⟨(r₀ : ℂ) * z.val, by
+  toFun z := ⟨Complex.ofReal r₀ * z.val, by
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr0]
-    exact mul_le_one₀ hr1 (norm_nonneg _) z.property⟩
-  continuous_toFun :=
-    Continuous.subtype_mk (continuous_const.mul continuous_subtype_val) _
+    exact mul_le_one₀ hr1 (norm_nonneg z.val) z.property⟩
+  continuous_toFun := by
+    have hmul : Continuous (fun z : CappingDisk => Complex.ofReal r₀ * z.val) :=
+      continuous_const.mul continuous_subtype_val
+    exact hmul.subtype_mk _
 
 /-- Restriction of a cap to the rescaled inner disk of radius `r₀`. -/
 def shrinkCap (r₀ : ℝ) (hr0 : 0 ≤ r₀) (hr1 : r₀ ≤ 1) {γ : LoopCircle → X} (u : Cap γ) :
@@ -541,7 +553,8 @@ def shrinkCap (r₀ : ℝ) (hr0 : 0 ≤ r₀) (hr1 : r₀ ≤ 1) {γ : LoopCircl
 `{z ∈ CappingDisk | r₀ ≤ ‖z‖ ≤ 1}`. -/
 private def annPoint (r₀ : ℝ) (hr0 : 0 ≤ r₀) (hr1 : r₀ ≤ 1) (t : ℝ) (s : unitInterval) :
     CappingDisk :=
-  ⟨(((1 - (s : ℝ)) * r₀ + (s : ℝ)) : ℂ) * (circleModel (Circle.exp (2 * Real.pi * t))).val, by
+  ⟨Complex.ofReal ((1 - (s : ℝ)) * r₀ + (s : ℝ)) *
+      (circleModel (Circle.exp (2 * Real.pi * t))).val, by
     have hrad_nn : 0 ≤ (1 - (s : ℝ)) * r₀ + (s : ℝ) :=
       add_nonneg (mul_nonneg (sub_nonneg.mpr s.2.2) hr0) s.2.1
     have hrad_le : (1 - (s : ℝ)) * r₀ + (s : ℝ) ≤ 1 := by
@@ -556,7 +569,7 @@ private lemma annPoint_norm_ge (r₀ : ℝ) (hr0 : 0 ≤ r₀) (hr1 : r₀ ≤ 1
     r₀ ≤ ‖(annPoint r₀ hr0 hr1 t s).val‖ := by
   have hrad_nn : 0 ≤ (1 - (s : ℝ)) * r₀ + (s : ℝ) :=
     add_nonneg (mul_nonneg (sub_nonneg.mpr s.2.2) hr0) s.2.1
-  change r₀ ≤ ‖(((1 - (s : ℝ)) * r₀ + (s : ℝ)) : ℂ) * _‖
+  change r₀ ≤ ‖Complex.ofReal ((1 - (s : ℝ)) * r₀ + (s : ℝ)) * _‖
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hrad_nn,
     (circleModel (Circle.exp (2 * Real.pi * t))).property, mul_one]
   have : (s : ℝ) * r₀ ≤ (s : ℝ) := mul_le_of_le_one_right s.2.1 hr1
@@ -564,12 +577,18 @@ private lemma annPoint_norm_ge (r₀ : ℝ) (hr0 : 0 ≤ r₀) (hr1 : r₀ ≤ 1
 
 private lemma annPoint_continuous (r₀ : ℝ) (hr0 : 0 ≤ r₀) (hr1 : r₀ ≤ 1) :
     Continuous (fun p : ℝ × unitInterval => annPoint r₀ hr0 hr1 p.1 p.2) := by
-  refine Continuous.subtype_mk (Continuous.mul ?_ ?_) _
-  · exact Complex.continuous_ofReal.comp
-      (((continuous_const.sub (continuous_subtype_val.comp continuous_snd)).mul continuous_const).add
-        (continuous_subtype_val.comp continuous_snd))
-  · exact continuous_subtype_val.comp (circleModel.continuous.comp
-      (Circle.exp.continuous.comp (continuous_const.mul continuous_fst)))
+  have hfst : Continuous (fun p : ℝ × unitInterval => p.1) := continuous_fst
+  have hsnd : Continuous (fun p : ℝ × unitInterval => (p.2 : ℝ)) :=
+    continuous_subtype_val.comp continuous_snd
+  have hrad : Continuous (fun p : ℝ × unitInterval =>
+      Complex.ofReal ((1 - (p.2 : ℝ)) * r₀ + (p.2 : ℝ))) :=
+    Complex.continuous_ofReal.comp
+      (((continuous_const.sub hsnd).mul continuous_const).add hsnd)
+  have hcirc : Continuous (fun p : ℝ × unitInterval =>
+      (circleModel (Circle.exp (2 * Real.pi * p.1))).val) :=
+    continuous_subtype_val.comp (circleModel.continuous.comp
+      (Circle.exp.continuous.comp (continuous_const.mul hfst)))
+  exact Continuous.subtype_mk (hrad.mul hcirc) _
 
 private def annTri1 (r₀ : ℝ) (hr0 : 0 ≤ r₀) (hr1 : r₀ ≤ 1) : Simplex 2 CappingDisk :=
   ⟨fun q => annPoint r₀ hr0 hr1 (q.1 1 + q.1 2)
@@ -631,7 +650,7 @@ private def radialSubdivChain (D : DiskChain) (r₀ : ℝ) (hr0 : 0 ≤ r₀) (h
       have e1 : (faceMap 1 2 p).1 1 = p.1 1 := Fin.insertNth_apply_succAbove (α := fun _ => ℝ) 2 0 p.1 1
       have e2 : (faceMap 1 2 p).1 2 = 0 := Fin.insertNth_apply_same (α := fun _ => ℝ) 2 0 p.1
       change (annPoint r₀ hr0 hr1 ((faceMap 1 2 p).1 1 + (faceMap 1 2 p).1 2) _).val =
-        (r₀ : ℂ) * (circleModel (Circle.exp (2 * Real.pi * p.1 1))).val
+        Complex.ofReal r₀ * (circleModel (Circle.exp (2 * Real.pi * p.1 1))).val
       simp only [annPoint, e1, e2, add_zero, sub_zero, one_mul]
     have htri2_0 : (annTri2 r₀ hr0 hr1).comp (faceMap 1 0) = rim := by
       refine ContinuousMap.ext fun p => Subtype.ext ?_
@@ -656,7 +675,7 @@ private def radialSubdivChain (D : DiskChain) (r₀ : ℝ) (hr0 : 0 ≤ r₀) (h
       have h0' : (-1 : ℤ) ^ ((0 : Fin 3) : ℕ) * 1 = 1 := by decide
       have h1' : (-1 : ℤ) ^ ((1 : Fin 3) : ℕ) * 1 = -1 := by decide
       have h2' : (-1 : ℤ) ^ ((2 : Fin 3) : ℕ) * 1 = 1 := by decide
-      rw [h0', h1', h2', Finsupp.single_neg]
+      simp only [h0', h1', h2', Finsupp.single_neg]
       abel
     rw [map_add, hbd1, hbd_ann, add_sub_cancel]
 
@@ -672,7 +691,7 @@ theorem gluedClass_rescaled (hSI : SphereImageStatement X) (D : DiskChain)
           change u₂.val (scaleDisk r₀ hr0 hr1 (boundaryPoint z)) =
             u₁.val (scaleDisk r₀ hr0 hr1 (boundaryPoint z))
           refine (hagree _ ?_).symm
-          change r₀ ≤ ‖(r₀ : ℂ) * z.val‖
+          change r₀ ≤ ‖Complex.ofReal r₀ * z.val‖
           rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr0, z.property, mul_one]⟩ := by
   let D' := radialSubdivChain D r₀ hr0 hr1
   have hindep : gluedClass D u₁ u₂ = gluedClass D' u₁ u₂ :=
@@ -682,16 +701,26 @@ theorem gluedClass_rescaled (hSI : SphereImageStatement X) (D : DiskChain)
     ContinuousMap.ext fun q => hagree _ (annPoint_norm_ge r₀ hr0 hr1 _ _)
   have hT2 : u₁.val.comp (annTri2 r₀ hr0 hr1) = u₂.val.comp (annTri2 r₀ hr0 hr1) :=
     ContinuousMap.ext fun q => hagree _ (annPoint_norm_ge r₀ hr0 hr1 _ _)
+  have hpush_comp : ∀ (f : C(CappingDisk, X)) (g : C(CappingDisk, CappingDisk))
+      (c : Chain 2 CappingDisk),
+      pushChain f 2 (pushChain g 2 c) = pushChain (f.comp g) 2 c := by
+    intro f g c
+    induction c using Finsupp.induction_linear with
+    | h0 => simp only [map_zero]
+    | hadd c₁ c₂ ih₁ ih₂ => simp only [map_add, ih₁, ih₂]
+    | hsingle σ m =>
+      rw [pushChain_single, pushChain_single, pushChain_single]
+      rfl
   have hchain : diskChain D' u₁ - diskChain D' u₂ =
       diskChain D (shrinkCap r₀ hr0 hr1 u₁) -
         diskChain D ⟨(shrinkCap r₀ hr0 hr1 u₂).val, fun z => by
           change u₂.val (scaleDisk r₀ hr0 hr1 (boundaryPoint z)) =
             u₁.val (scaleDisk r₀ hr0 hr1 (boundaryPoint z))
           refine (hagree _ ?_).symm
-          change r₀ ≤ ‖(r₀ : ℂ) * z.val‖
+          change r₀ ≤ ‖Complex.ofReal r₀ * z.val‖
           rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr0, z.property, mul_one]⟩ := by
     simp only [diskChain, D', radialSubdivChain, shrinkCap, map_add, map_sub,
-      pushChain_single, hT1, hT2, pushChain_comp]
+      pushChain_single, hT1, hT2, hpush_comp]
     abel
   change Submodule.Quotient.mk (⟨diskChain D' u₁ - diskChain D' u₂, gluedCycle D' u₁ u₂⟩ :
       relCycles (∅ : Set X) 2) =
