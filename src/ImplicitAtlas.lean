@@ -942,6 +942,9 @@ import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.ShrinkingCorrection
 import ImplicitAtlas.Impl.Full.GW.ArithmeticGenus.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Comparison
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Geometry
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.RadialChart
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.SourceProduct

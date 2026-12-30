@@ -1,0 +1,8 @@
+\section*{XT3\_GW\_REG\_EXTEND: Unique Extension of Orientations Across the Nodal Locus}
+
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasRegularityStages.Across} (Pardon arXiv:1309.2370v6, Appendix~B.13) in three modular files under \texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/Across/}:
+\begin{enumerate}
+  \item \texttt{Comparison.lean}: generalizes the chain isomorphism between \texttt{AN.SingHom.relHomology} and \texttt{HA.singularPair} to every positive degree $m = k + 1$ as a $\mathbb{Z}$-linear equivalence \texttt{anRelEquivHa}, compatible with restriction maps \texttt{rs}, and translates between relative cycles on $(Y, U^c)$ and sections of the orientation sheaf \texttt{orientationOpen}.
+  \item \texttt{Geometry.lean}: derives \texttt{EucCharts} and \texttt{LocallyCompactSpace} from \texttt{NormalAt}, shows that punctured complex disks are connected (via the complex exponential on $(-\infty, \log r) \times \mathbb{R}$), and constructs arbitrarily small open neighbourhoods $V \ni y$ with $V \cap S$ nonempty and connected (implying density of $S$; and $S = Y$ when $m = 0$).
+  \item \texttt{Basic.lean}: for $m = k + 1$, trivializes the orientation sheaf on a good open neighbourhood via \texttt{exists\_frame}, shows the transition against $f$ is locally constant on $V \cap S$ via \texttt{frame\_coeff} and hence constant by connectedness, produces local continuous extensions represented by relative cycles via \texttt{cycleOfSection}, and glues them uniquely using density of $S$ and \texttt{exists\_good}.
+\end{enumerate}
