@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\begin{document}
+
+\section*{EQ\_MF\_AUG\_HORIZONTAL: the double complex of augmented chains}
+
+Setting: Pardon, arXiv:1309.2370, \S 8.7.3, (8.7.23)--(8.7.24). A generator is
+$g=(i,k,f)$ with $i$ a member of the manifold-with-faces set, $k\colon A\to\mathbb N$ finitely
+supported and $f$ a map on $M_i\times\prod_a\Delta^{k_a}$. The horizontal differential is
+\[
+  \partial_h g=\sum_{a\in\operatorname{supp}k}\sum_{j=0}^{k_a}
+  (-1)^{\dim M_i+\sum_{b<a}k_b+j}\,g\circ\delta_{a,j}.
+\]
+
+\begin{proposition}
+(1) $\partial_h^2=0$. (2) $\partial_v\partial_h+\partial_h\partial_v=0$.
+(3) If $\partial_v^2=0$, the double complex exists for every linear order on $A$.
+(4) Both differentials descend to the chains relative to a subspace and a morphism of face
+indexings.
+\end{proposition}
+
+\paragraph{Faces.} Each face map is the map of simplices induced by a map of vertices
+(\texttt{fc}, \texttt{augFace\_eq\_fc}). The vertex map of the $j$-th face at $a$ is written
+for every $j\in\mathbb N$, so the composite of two faces is stated without dependent index types.
+
+\paragraph{(1).} $\partial_h^2g$ is a sum over pairs (first face, second face). The involution
+is $((a,j),(a,l))\mapsto((a,l),(a,j-1))$ if $l<j$,
+$((a,j),(a,l))\mapsto((a,l+1),(a,j))$ if $l\ge j$, and $((a,j),(b,l))\mapsto((b,l),(a,j))$ if
+$a\ne b$. The two maps of a pair are equal by the simplicial identity
+$\delta_j\delta_l=\delta_l\delta_{j-1}$ $(l<j)$, or because faces in different factors commute.
+The signs are opposite: passing a face at $a<b$ lowers $\sum_{c<b}k_c$ by one and does not
+change $\sum_{c<a}k_c$.
+
+\paragraph{(2).} A face of $M_i$ and a face of a simplex factor commute on the nose. The child
+member has $\dim M_{i'}=\dim M_i-1$, which changes the Koszul sign.
+
+\paragraph{(3), (4).} (3) is (1), (2) and the hypothesis. For (4), the chains supported on the
+subspace are the range of the push-forward, which commutes with both differentials; the
+vertical case uses that the face orientation is well posed
+(\texttt{MFWellPosed.Face.proved}).
+
+The vertical identity $\partial_v^2=0$ is not proved here.
+
+\end{document}

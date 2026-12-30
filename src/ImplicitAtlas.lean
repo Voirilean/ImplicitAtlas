@@ -254,6 +254,8 @@ import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.MemberMaps
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Basic
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.DiagonalRegular
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Normalization
+import ImplicitAtlas.Impl.Full.EQ.MFAugHorizontal.Faces
+import ImplicitAtlas.Impl.Full.EQ.MFAugHorizontal.Main
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.CanonicalProduct
 import ImplicitAtlas.Impl.Full.EQ.MFChainOps.CanonicalStep
