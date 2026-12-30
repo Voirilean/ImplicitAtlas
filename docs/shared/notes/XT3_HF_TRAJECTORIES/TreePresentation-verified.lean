@@ -16,7 +16,7 @@ noncomputable section
 open scoped Classical Manifold ContDiff Topology
 open ImplicitAtlas.Full ImplicitAtlas.Full.HF
 
-namespace ScratchTreePresentation
+namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.TreePresentation
 
 section SphereHelpers
 
@@ -732,5 +732,5 @@ theorem treePresentationAll :
       ∃ (r : ℕ) (L : FloerAuxMarks T r), L.Rigid :=
   fun _ T => ⟨⟨presentation T⟩, exists_rigid_auxMarks T⟩
 
-end ScratchTreePresentation
+end ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.TreePresentation
 end
