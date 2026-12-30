@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Positive Spectral Gap for Non-Degenerate Periodic Asymptotic Operators\\
+(\texttt{XT3\_HF\_NECK\_GAP}, Pardon Prop.\ C.11.1)}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Literature Alignment}
+This note documents the complete Lean~4 formalization of the card \texttt{XT3\_HF\_NECK\_GAP}, proving
+\[
+  \texttt{ImplicitAtlas.Full.HF.NeckDecaySplit.AsymptoticGapStep}
+  \;\equiv\;
+  \texttt{ImplicitAtlas.Full.AN.AsymptoticGapPositive}.
+\]
+In Pardon~\cite{Pardon} (arXiv:1309.2370v6, Proposition~C.11.1, p.~188, and equations (C.11.1)--(C.11.2)), along a non-degenerate $1$-periodic Hamiltonian orbit $\gamma$, the asymptotic operator
+\[
+  A_\gamma \xi(t) \;=\; J(t)\bigl(\partial_t \xi(t) + \Gamma(t)\xi(t)\bigr)
+\]
+acts on sections of the trivialized bundle $S^1 \times V$ ($S^1 = \mathbb{R}/\mathbb{Z}$), where $V$ is a finite-dimensional nontrivial real inner product space, $J, \Gamma : \mathbb{R} \to \operatorname{End}(V)$ are $1$-periodic and real-analytic (\texttt{ContDiff ℝ ⊤}, noting that in Lean~4.16.0 $\top = \omega \in \operatorname{WithTop}\mathbb{N}^\infty$), and $J(t)^2 = -1$ for all $t \in \mathbb{R}$.
+Non-degeneracy (\texttt{AN.NonDegenerate J Γ}) asserts that every $1$-periodic real-analytic section $\xi$ (\texttt{AN.PeriodicSmooth ξ}) solving $A_\gamma \xi = 0$ vanishes identically.
+The variational spectral gap is defined as
+\[
+  \delta \;=\; \texttt{AN.asymptoticGap J Γ}
+  \;=\; \inf\Bigl\{\|A_\gamma \xi\|_{L^2([0,1])} \;\Big|\; \xi \in \texttt{PeriodicSmooth},\; \|\xi\|_{L^2([0,1])} = 1\Bigr\}.
+\]
+We prove $\delta > 0$.
+
+\section{Module Decomposition and Lean Declarations}
+All code resides under \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/NeckGap/}:
+\begin{enumerate}
+  \item \texttt{NeckGap/AnalyticODE.lean}: local real-analytic solver for Banach-space linear ODEs $y'(t) = L(t)(y(t))$ via Cauchy majorants.
+  \begin{itemize}
+    \item \texttt{odeCoeff}, \texttt{odeCoeff\_norm\_le}: inductive Taylor coefficients $c_{n+1} = \frac{1}{n+1}\sum_{k=0}^n a_k(c_{n-k})$ satisfying $\|c_n\| \le \|y_0\|(\max(R,M)+1)^n$ whenever $\|a_k\| \le M R^k$.
+    \item \texttt{antidiagEquiv}, \texttt{odeSeries\_hasDerivAt}, \texttt{odeSeries\_cauchy\_product}: term-by-term differentiation and bilinear Cauchy product on $\mathbb{N}\times\mathbb{N}$.
+    \item \texttt{local\_analytic\_linear\_ode}: for any real-analytic $L : \mathbb{R} \to (W \to_L W)$ at $t_0$, constructs a radius $\delta > 0$ (independent of $y_0$) and a real-analytic power-series solution $y$ on $B(t_0, \delta)$ with $y(t_0) = y_0$ and $y'(t) = L(t)(y(t))$.
+  \end{itemize}
+  \item \texttt{NeckGap/FundamentalMatrix.lean}: interval uniqueness and global real-analytic fundamental matrix pair.
+  \begin{itemize}
+    \item \texttt{linear\_ode\_zero\_Icc}, \texttt{linear\_ode\_unique\_Ioo}: forward and backward Gronwall uniqueness (\texttt{norm\_le\_gronwallBound\_of\_norm\_deriv\_right\_le}) on open intervals.
+    \item \texttt{clm\_comp\_eq\_one\_comm}: left inverses in $\operatorname{End}(V)$ are two-sided inverses for finite-dimensional $V$.
+    \item \texttt{exists\_global\_fundamental\_pair}: constructs global real-analytic $\Phi, \Psi : \mathbb{R} \to (V \to_L V)$ solving $\Phi'(t) = -\Gamma(t)\circ\Phi(t)$, $\Psi'(t) = \Psi(t)\circ\Gamma(t)$ with $\Phi(0) = \Psi(0) = 1$ and $\Psi(t)\circ\Phi(t) = \Phi(t)\circ\Psi(t) = 1$ for all $t \in \mathbb{R}$, by a clopen connectivity patching argument on $\mathbb{R}$.
+    \item \texttt{fundamental\_periodic\_kernel}: when $\Gamma(t+1)=\Gamma(t)$ and $\Phi(1)v = v$, the section $\xi(t) = \Phi(t)v$ satisfies \texttt{AN.PeriodicSmooth} and \texttt{AN.asymptoticOperator J Γ ξ = 0}.
+  \end{itemize}
+  \item \texttt{NeckGap/Basic.lean}: monodromy invertibility, Duhamel variation-of-constants estimate, and strict positivity of the spectral gap.
+  \begin{itemize}
+    \item \texttt{integral\_norm\_le\_cylinderL2Norm}, \texttt{cylinderL2Norm\_le\_of\_pointwise}, \texttt{cylinderL2Norm\_mono\_mul}: elementary $L^1$/$L^2$/$L^\infty$ inequalities on $[0,1]$.
+    \item \texttt{lower\_bound\_of\_injective\_endo}: finite-dimensional continuous invertibility of any injective endomorphism $T \in \operatorname{End}(V)$.
+    \item \texttt{uniform\_coercivity}: proves $\exists K \ge 0$ such that $\|\xi\|_{L^2} \le K \|A_\gamma \xi\|_{L^2}$ for every $\xi \in \texttt{PeriodicSmooth}$.
+    \item \texttt{Basic.proved}: exports the target theorem \texttt{ImplicitAtlas.Full.HF.NeckDecaySplit.AsymptoticGapStep}.
+  \end{itemize}
+\end{enumerate}
+
+\section{Proof Outline}
+\begin{proposition}[Cauchy Majorant for Linear Analytic ODEs]
+If $L(t_0 + h) = \sum_{k=0}^\infty a_k h^k$ with $\|a_k\| \le M R^k$, define $c_0 = y_0$ and
+$c_{n+1} = \frac{1}{n+1}\sum_{k=0}^n a_k(c_{n-k})$. Setting $K = \max(R,M) + 1$, strong induction gives
+\[
+  \|c_{n+1}\| \le \frac{1}{n+1}\sum_{k=0}^n (M R^k)(\|y_0\| K^{n-k})
+  \le M \|y_0\| K^n \le \|y_0\| K^{n+1}.
+\]
+Thus $y(t) = \sum_{n=0}^\infty (t - t_0)^n c_n$ converges and is real-analytic on $B(t_0, K^{-1})$, where term-by-term differentiation and the bilinear Cauchy product give $y'(t) = L(t)(y(t))$.
+\end{proposition}
+
+Applying this locally to the left- and right-multiplication operators $X \mapsto -\Gamma(t)X$ and $X \mapsto X\Gamma(t)$ on the finite-dimensional Banach space $V \to_L V$, patching local fundamental pairs over $\mathbb{R}$ via clopen connectivity and Gronwall uniqueness yields global real-analytic $\Phi, \Psi : \mathbb{R} \to (V \to_L V)$ with $\Psi(t)\Phi(t) = \Phi(t)\Psi(t) = \mathrm{Id}_V$.
+
+If $(\Psi(1) - \mathrm{Id}_V)v = 0$, then $\Phi(1)v = v$, and $1$-periodicity of $\Gamma$ implies by uniqueness that $\xi(t) = \Phi(t)v$ is $1$-periodic, real-analytic, and satisfies $A_\gamma \xi = 0$. By \texttt{NonDegenerate J Γ}, $\xi = 0$ and hence $v = \xi(0) = 0$. Thus $\Psi(1) - \mathrm{Id}_V$ is injective, so by finite-dimensionality there exists $C_0 \ge 0$ with $\|v\| \le C_0 \|(\Psi(1) - \mathrm{Id}_V)v\|$ for all $v \in V$.
+
+Now let $\xi \in \texttt{PeriodicSmooth}$ and set $f(t) = \xi'(t) + \Gamma(t)\xi(t)$. Since $(\Psi \xi)' = \Psi f$, the Fundamental Theorem of Calculus gives, for all $t \in [0, 1]$,
+\[
+  \Psi(t)\xi(t) - \xi(0) = \int_0^t \Psi(s) f(s)\,ds.
+\]
+Setting $t = 1$ and using $\xi(1) = \xi(0)$ yields $(\Psi(1) - \mathrm{Id}_V)\xi(0) = \int_0^1 \Psi(s) f(s)\,ds$.
+Letting $M_\Phi, M_\Psi, M_J$ be uniform operator-norm bounds for $\Phi, \Psi, J$ on $[0, 1]$ and applying Cauchy--Schwarz on $[0, 1]$, we obtain
+\[
+  \|\xi(0)\| \le C_0 M_\Psi \|f\|_{L^2}, \qquad
+  \|\xi(t)\| = \Bigl\|\Phi(t)\Bigl(\xi(0) + \int_0^t \Psi(s) f(s)\,ds\Bigr)\Bigr\| \le M_\Phi (C_0 + 1) M_\Psi \|f\|_{L^2}.
+\]
+Using $J(t)^2 = -1$ gives $\|f(t)\| = \|J(t)(A_\gamma \xi(t))\| \le M_J \|A_\gamma \xi(t)\|$, whence
+\[
+  \|\xi\|_{L^2} \le K \|A_\gamma \xi\|_{L^2}, \qquad K := M_\Phi (C_0 + 1) M_\Psi M_J.
+\]
+Since $V$ is nontrivial, there exists a constant unit-norm $\xi_0 \in \texttt{PeriodicSmooth}$, so the infimum set defining $\texttt{asymptoticGap J Γ}$ is nonempty and bounded below by $(K+1)^{-1} > 0$, concluding $0 < \texttt{asymptoticGap J Γ}$.
+
+\begin{thebibliography}{9}
+\bibitem{Pardon}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6 (2015), Proposition~C.11.1, pp.~188--190.
+\end{thebibliography}
+
+\end{document}
