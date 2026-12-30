@@ -727,7 +727,6 @@ private lemma continuous_sphereParam : Continuous AN.sphereParam := by
       · exact Complex.ofReal_ne_zero.mpr (by linarith only [hp])
     refine hg.congr ?_
     filter_upwards [hev] with q hq
-    change g q = AN.sphereParam q
     unfold AN.sphereParam
     exact (if_pos hq).symm
   · have hp1 : simplexGauge p = 1 := le_antisymm (simplexGauge_le_one p) (not_lt.mp hp)
