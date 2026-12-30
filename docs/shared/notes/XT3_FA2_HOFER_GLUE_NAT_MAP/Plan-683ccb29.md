@@ -17,3 +17,9 @@
 ## 尚需证明的几何估计
 
 以 t₀ 对应的建模数据和同一个管 A 为基准，目标是复用 ChoiceIndep.Tube.Ctrl.Anal 的 GluedSplitData、exists_uniform_right_inv、exists_preglue_defect_small、exists_uniform_l2_bounds 与 Linear.L2Lower，取得基点与 L 无关的控制。对于变动的映射，建议将局部平凡化中心选为在远端截断到常轨道的参考映射，并让三处实传输使用同一个对角邻域平行移动；算子差由破碎两侧和中间短颈的单位分解得到。破碎两侧用固定双侧模型中连续性控制，短颈使用常轨道模型的收缩/延拓，消掉正负指数权重。此部分尚未形式化。
+
+## 2026-12-30 11:01 UTC 进展
+
+经平台 Lean 检查，Frame、Interp、Leg、Family、Renorm、Endpoint、Assemble 的抽象框架已通过。若 T.E 是次单点，Zero.result_zero 由统一对角邻域得到局部常值，应用 ModelChange.proved。非平凡时，Common、Band、Zone、Window、Metric、Geometry、Comparison 建立共用实传输、截断中心、统一接近性和端点 L² 内积三倍比较。Tails、Blend、Short、NeckContinuity、Join、Translated、ShiftedTail、Stage 给出统一短颈轨道控制和长颈预粘合曲线连续性。Track、Branch、Collar、Joined、Long 证明破碎支与预粘合轨道的传输，eventually_joined 的阈值独立于两端点。Fibers、Align、Casts 将平移区等式传递到支撑在 |s|>1 的实际截断截面，处理辅助维数强制转换。草稿按文件名导入。最近可追踪的编译日志为 8a841ef4（Branch、Collar、Joined、Long 已 Built）、38594ced（Fibers 已 Built）、cdd87a2b（Align、Casts 已 Built），这些批检查中各自另有后继模块当时未过，以上不代表本卡通过。
+
+尚需完成全空间预粘合界、移动算子在 splitW/splitY 范数下的一致小扰动估计、统一右逆与误差阈值、代入两个端点与总组装。关键是移动算子差在颈外由破碎支算子差乘平移截断给出，在短颈由常轨道处根平凡化中两条近常轨道算子差限制/延拓得到。预期分别复用 GluedSplitData、QFactoredDeformFamily 的表示公式与 restrictW、embedY 的互逆指数尺度。
