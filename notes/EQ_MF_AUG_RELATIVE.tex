@@ -1,0 +1,54 @@
+\section{相对增广链的长正合列}
+\label{sec:eq-mf-aug-relative}
+
+对应声明为
+\texttt{ImplicitAtlas.Full.EQ.MFAugRelative.proved}，
+类型为 \texttt{AugmentedRelativeStatement}。Pardon 的
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}（arXiv:1309.2370v6，\S 8.7.3，
+第 88 页，式 (8.7.23)--(8.7.25) 及其后）规定相对链取商。
+本节证明该商在给定链映射条件下的同调代数推论。
+
+\paragraph{相对微分}
+记 $B,C$ 为 $Y'$ 在 $X'$ 上和 $Y$ 在 $X$ 上的增广总复形，
+总微分分别为 $D'=v'+d'$ 和 $D=v+d$。令 $i$ 是题给
+$\varphi$ 与子空间包含诱导的 \texttt{augmentedPush}，
+$p_n:C_n\to Q_n=C_n/\operatorname{im}i_n$ 为商投影。
+此处支撑子模精确取实际推前的像。
+题设 $vi=iv'$ 和 $di=id'$ 使这两个微分分别保持像，
+故可逐个用 \texttt{Submodule.mapQ} 降商。
+所得总微分满足 $\bar Dp=pD$，再由 $p$ 满射和 $D^2=0$
+得 $\bar D^2=0$。所有次数共用这同一个相对双复形。
+保留原命题中两端的饱和条件，证明无需另设
+$\varphi$ 的有效性或两个水平微分使用相同的指标序。
+
+\paragraph{代表与连接映射}
+\texttt{Chains} 使用各自的循环子模 $Z_n$，在 $n=0$ 取全空间，
+在正次数取核。同调取 $Z_n$ 对边界在 $Z_n$ 中的逆像之商。
+\texttt{Arrow.formula} 给出 $\iota[y]=[iy]$ 和 $\pi[x]=[px]$。
+对 $z\in Z_{n+1}(Q)$ 和任意 $px=z$，有 $pDx=0$，
+故唯一存在 $y\in B_n$ 满足 $iy=Dx$。由 $iD'y=D^2x=0$
+及逐次单射得 $y$ 为循环，零次则自动成立。
+若 $x-x'=iu$，则 $i(y-y')=iD'u$，故 $[y]=[y']$。
+于是用和与整数倍的提升即可验证 $z\mapsto[y]$ 线性。
+若 $z=\bar Dv$，取 $pw=v$，则 $Dw$ 是 $z$ 的提升，给出零类。
+这就得到 $\delta_n[z]=[y]$，正号且降一次。
+对应 \texttt{Pair.lift\_d}、\texttt{Pair.independent} 和
+\texttt{Pair.connecting}。
+
+\paragraph{正合性}
+\begin{itemize}
+\item 若 $px=\bar Dv$，取 $pu=v$，则 $x-Du=iy$。
+左侧为循环，单射说明 $y$ 为循环，故 $[x]=\iota[y]$。
+反向由 $pi=0$ 得到。
+\item 若 $\delta_n[z]=0$，则对提升 $x$ 有 $Dx=iy$ 且
+$y=D'u$。故 $x-iu$ 为循环且仍提升 $z$。
+反向可直接以循环为提升。
+\item 若 $\iota[y]=0$，则 $iy=Dx$，所以 $px$ 是相对循环，
+且 $\delta_n[px]=[y]$。反向由相同的代表公式得到。
+\item 零次所有链均为循环，任意提升即证 $\pi_0$ 满射。
+\end{itemize}
+以上依次为 \texttt{Pair.exact\_middle}、
+\texttt{Pair.exact\_quotient}、\texttt{Pair.exact\_sub}、
+\texttt{Pair.endpoint}，由 \texttt{absolute} 和 \texttt{relative}
+代入规格中的总复形。
