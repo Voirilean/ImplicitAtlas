@@ -1,0 +1,32 @@
+\section*{EQ\_MF\_DIAGONAL\_PARITY: diagonal regularity forces an even grading}
+
+Reference: Pardon, arXiv:1309.2370v6, Definition 7.5.3\,(v), Proposition 7.5.5, \S 8.7.
+
+\paragraph{Statement.}
+Let $(E,A,\omega)$ be an $H$-equivariant flow category diagram with implicit atlas and coherent
+orientations over a simplicial set $X$ with generators $G$, and assume
+\texttt{DegenerateDiagonalRegular}. Then every $g\in H$ has even degree, or $G_v=\emptyset$ for all
+vertices $v$. Consequently, for every pullback along $f\colon\Delta^n\to X$, either all degrees are
+even, or there is no flow triple over the pullback, so that the product and inner face conditions on
+the chains of any system hold vacuously.
+
+\paragraph{Proof.}
+Suppose $g$ has odd degree and $p\in G_v$. Let $t_1=(s_0v,p,p)$ be the diagonal triple over the
+degenerate edge and $T=(s_0^2v,p,p)$ the diagonal triple over the completely degenerate 2-simplex.
+The inner face of $T$ omitting the middle vertex is $t_1$ (Lean:
+\texttt{DiagonalUnit.face\_const}, \texttt{FlowTriple.ext\_total}). Diagonal regularity gives a point of
+$E(t_1)$, so $t_1$, and by closure under face maps also $T$, lies in the support.
+By \texttt{AugmentedCoherence.odd\_omega} the orientation of an inner face of a supported triple
+vanishes identically, while \texttt{omega\_ne\_zero\_of\_diagonalRegular} says that the orientation
+of $t_1$ is nonzero at every point of its top stratum. Contradiction.
+
+The second assertion is immediate: pullback does not change the degrees of $H$, and a flow triple
+over $f^*G$ contains a generator of $G$.
+
+\paragraph{Scope.}
+Nothing is claimed about the parity of degrees for arbitrary semisimplicial input, nor about the
+case without diagonal regularity.
+
+Lean: \texttt{ImplicitAtlas.Full.EQ.MFDiagonalParity.proved}
+(\texttt{Impl/Full/EQ/MFDiagonalParity/Main.lean}); the auxiliary statements are
+\texttt{isEmpty\_gen\_of\_odd} and \texttt{even\_or\_isEmpty}.

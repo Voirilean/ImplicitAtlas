@@ -290,6 +290,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFChainOps.Transport
 import ImplicitAtlas.Impl.Full.EQ.MFCylHomotopy.CylinderMF
 import ImplicitAtlas.Impl.Full.EQ.MFCylHomotopy.Main
 import ImplicitAtlas.Impl.Full.EQ.MFCylHomotopy.ProdCells
+import ImplicitAtlas.Impl.Full.EQ.MFDiagonalParity.Main
 import ImplicitAtlas.Impl.Full.EQ.MFFundLift.Main
 import ImplicitAtlas.Impl.Full.EQ.MFLocalPush.Main
 import ImplicitAtlas.Impl.Full.EQ.MFObsFree.Main
