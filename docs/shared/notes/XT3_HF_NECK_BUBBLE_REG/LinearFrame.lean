@@ -144,7 +144,7 @@ theorem norm_sq_neckToCn (n : ℕ) (x : AN.NeckTarget n) :
   rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2,
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [neckToCn_apply, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs,
+  rw [neckToCn_apply, Real.norm_eq_abs, Real.norm_eq_abs, _root_.sq_abs, _root_.sq_abs,
     Complex.norm_eq_abs, Complex.sq_abs, Complex.normSq_apply]
   ring
 
@@ -194,17 +194,20 @@ theorem exists_conjugateFrame (n : ℕ) (A₀ : AN.NeckTarget n →L[ℝ] AN.Nec
   set T : AN.NeckTarget n →L[ℝ] AN.NeckTarget n :=
     (2 : ℝ)⁻¹ • (idL - (AN.Jstd n).comp A₀) with hTdef
   set E : AN.NeckTarget n →L[ℝ] AN.NeckTarget n := idL - T with hEdef
-  have hEeq : E = (2 : ℝ)⁻¹ • (AN.Jstd n).comp (A₀ - AN.Jstd n) := by
+  have hEeq : E = (2 : ℝ)⁻¹ • ((AN.Jstd n).comp (A₀ - AN.Jstd n)) := by
     refine ContinuousLinearMap.ext fun v => ?_
     simp only [E, T, idL, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply, map_sub, Jstd_Jstd]
     module
   have hEnorm : ‖E‖ ≤ 1 / 4 := by
-    rw [hEeq, norm_smul (2 : ℝ)⁻¹, Real.norm_of_nonneg (by norm_num)]
+    have h0 : ‖E‖ ≤ ‖(2 : ℝ)⁻¹‖ * ‖(AN.Jstd n).comp (A₀ - AN.Jstd n)‖ := by
+      rw [hEeq]
+      exact norm_smul_le (2 : ℝ)⁻¹ ((AN.Jstd n).comp (A₀ - AN.Jstd n))
+    rw [Real.norm_of_nonneg (by norm_num)] at h0
     have h1 := ContinuousLinearMap.opNorm_comp_le (AN.Jstd n) (A₀ - AN.Jstd n)
     have h2 : ‖AN.Jstd n‖ * ‖A₀ - AN.Jstd n‖ ≤ 1 * (1 / 2) :=
       mul_le_mul (norm_Jstd_le n) hnear (norm_nonneg _) zero_le_one
-    linarith only [h1, h2]
+    linarith only [h0, h1, h2]
   have hElt : ‖E‖ < 1 := by linarith only [hEnorm]
   let u : (AN.NeckTarget n →L[ℝ] AN.NeckTarget n)ˣ := Units.oneSub E hElt
   have hu_val : (u : AN.NeckTarget n →L[ℝ] AN.NeckTarget n) = T := by
