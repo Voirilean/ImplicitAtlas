@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+\title{EQ\_MF\_PL\_FLAG\_GEOMETRY: geometry of strict sign flags}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+Let $H$ be a finite set of affine functions on $\mathbb R^b$ and $\sigma(x)$ the
+set of weak signs $(t,\pm)$ satisfied by $x$. Let $C$ be finite. A \emph{flag}
+is $p_0,\dots,p_n\in C$ with $\sigma(p_0)\subsetneq\dots\subsetneq\sigma(p_n)$.
+Then there are finitely many flags, and for each flag:
+every barycentric point $x=\sum v_ip_i$ satisfies
+$\sigma(p_0)\subseteq\sigma(x)$, with equality if all $v_i>0$; and
+$v\mapsto x$ is the restriction of an affine map having an affine left inverse.
+Source: Pardon, arXiv:1309.2370v6, \S 8.7.1 (compatible triangulations used in
+Lemma 8.7.7).
+
+\section*{Proof}
+\paragraph{Finiteness.} Strict increase of $\sigma(p_i)$ makes the $p_i$
+pairwise distinct, hence $n+1\le |C|$.
+
+\paragraph{Weak signs.} A sign valid at $p_0$ is valid at every $p_i$, hence at
+every convex combination because $t$ is affine.
+
+\paragraph{Positive weights.} Suppose $(t,+)\in\sigma(x)$ but $t(p_0)<0$. Then
+$(t,-)\in\sigma(p_0)$, so $t(p_i)\le 0$ for all $i$, and
+$t(x)=\sum v_it(p_i)\le v_0t(p_0)<0$, a contradiction. The case $(t,-)$ is
+symmetric.
+
+\paragraph{Affine independence.} For $i<n$ choose
+$(t_i,s)\in\sigma(p_{i+1})\setminus\sigma(p_i)$. Then $t_i(p_i)$ has the
+strictly opposite sign, so the opposite weak sign $(t_i,-s)$ lies in
+$\sigma(p_i)\subseteq\sigma(p_{i+1})$. Hence $t_i(p_{i+1})=0$, both weak signs
+hold at $p_{i+1}$ and therefore at all later vertices: $t_i(p_j)=0$ for $j>i$,
+while $t_i(p_i)\ne0$. Let $\sum w_jp_j=0$ and $\sum w_j=0$. Then
+$\sum_j w_jt_i(p_j)=0$. By induction on $i$ the terms with $j<i$ vanish, so
+$w_it_i(p_i)=0$ and $w_i=0$; finally $w_n=0$ from $\sum w_j=0$.
+
+\paragraph{Affine inverse.} The linear map
+$w\mapsto(\sum w_ip_i,\sum w_i)$ is injective, so it has a linear left inverse
+$G$. Then $R(x)=G(x,1)$ is affine and $R(\sum v_ip_i)=v$ for $\sum v_i=1$.
+No assumption that $C$ is a set of centres is needed.
+
+\section*{Lean}
+\texttt{ImplicitAtlas.Full.EQ.MFPLFlagGeometry.proved} in
+\texttt{Impl/Full/EQ/MFPLFlagGeometry/Main.lean}; the steps are
+\texttt{weak\_signs}, \texttt{profile\_of\_pos}, \texttt{separating} and
+\texttt{independent}. This settles one step of the core subdivision only; the
+relative extension preserving the boundary exactly is not addressed here.
+\end{document}
