@@ -16,7 +16,7 @@ axioms of `CoverStatement M`:
 
 noncomputable section
 
-open scoped Classical Topology unitInterval
+open scoped Classical Topology
 open ImplicitAtlas.Full ImplicitAtlas.Full.HF
 
 namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.Cover
@@ -24,29 +24,34 @@ namespace ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.
 variable {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace X] [ChartedSpace E X] {M : GW.ClosedSymplectic E X}
 
+/-- Radial segment from `turn 0` to `0` inside `CappingDisk`. -/
+private def radialToZero (t : unitInterval) : CappingDisk :=
+  ⟨Complex.ofReal (1 - (t : ℝ)) * (turn 0).val, by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (sub_nonneg.mpr t.2.2),
+      (turn 0).property, mul_one]
+    linarith [t.2.1]⟩
+
 /-- Build a continuous path from `x` to `u.val 0` for any cap `u` of `l : NullLoop M x`. -/
 private def pathToCenter {x : X} (l : NullLoop M x) (u : Cap l.loop) :
     Path x (u.val ⟨0, by simp⟩) :=
   let α : Path x (l.loop (turn 0)) := l.component.somePath
   let β : Path (l.loop (turn 0)) (u.val ⟨0, by simp⟩) :=
-    { toFun := fun t => u.val ⟨((1 - (t : ℝ) : ℝ) : ℂ) * (turn 0).val, by
-        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (sub_nonneg.mpr t.2.2),
-          (turn 0).property, mul_one]
-        linarith [t.2.1]⟩
-      continuous_toFun := u.val.continuous.comp (Continuous.subtype_mk
-        ((Complex.continuous_ofReal.comp
-          (continuous_const.sub continuous_subtype_val)).mul continuous_const) _)
+    { toFun := fun t => u.val (radialToZero t)
+      continuous_toFun := by
+        refine u.val.continuous.comp (Continuous.subtype_mk ?_ _)
+        exact (Complex.continuous_ofReal.comp
+          (continuous_const.sub continuous_subtype_val)).mul continuous_const
       source' := by
-        have heq : (⟨(((1 - ((0 : unitInterval) : ℝ) : ℝ) : ℂ) * (turn 0).val), _⟩ : CappingDisk) =
-            boundaryPoint (turn 0) := by
+        have heq : radialToZero 0 = boundaryPoint (turn 0) := by
           apply Subtype.ext
+          change Complex.ofReal (1 - ((0 : unitInterval) : ℝ)) * (turn 0).val = (turn 0).val
           simp only [Set.Icc.coe_zero, sub_zero, Complex.ofReal_one, one_mul]
-          rfl
-        change u.val _ = l.loop (turn 0)
+        change u.val (radialToZero 0) = l.loop (turn 0)
         rw [heq, u.property]
       target' := by
-        change u.val _ = u.val ⟨0, _⟩
+        change u.val (radialToZero 1) = u.val ⟨0, _⟩
         congr 1; apply Subtype.ext
+        change Complex.ofReal (1 - ((1 : unitInterval) : ℝ)) * (turn 0).val = 0
         simp only [Set.Icc.coe_one, sub_self, Complex.ofReal_zero, zero_mul] }
   α.trans β
 
@@ -55,10 +60,10 @@ theorem recaps_iff_gluedClass {D : DiskChain} {x : X} (a : sphereGroup D x)
     Recaps D a ⟨l, capClass D u⟩ ⟨l, capClass D v⟩ ↔ gluedClass D v u = a.val := by
   constructor
   · rintro ⟨l', u', v', hp, hq, hg⟩
-    rcases hp with ⟨rfl, hu⟩
-    rcases hq with ⟨rfl, hv⟩
-    -- Note: `l'` is now `l`, `hu : capClass D u = capClass D u'`, `hv : capClass D v = capClass D v'`.
-    -- Actually `rcases hp` decomposes `CappedLoop.mk.inj`; let's use explicit `have` below.
+    have hl : l = l' := congrArg CappedLoop.base hp
+    subst l'
+    have hu : capClass D u = capClass D u' := eq_of_heq (CappedLoop.mk.inj hp).2
+    have hv : capClass D v = capClass D v' := eq_of_heq (CappedLoop.mk.inj hq).2
     exact (gluedClass_eq_of_capClass_eq D hv hu).trans hg
   · intro h
     exact ⟨l, u, v, rfl, rfl, h⟩
@@ -70,10 +75,11 @@ theorem recaps_unique {D : DiskChain} {x : X} {a : sphereGroup D x} {p q₁ q₂
   cases q₂ with
   | mk l₂ c₂ =>
     dsimp only at hb
-    subst hb
+    subst l₂
     obtain ⟨v₂, rfl⟩ := Quotient.exists_rep c₂
     have hg2 : gluedClass D v₂ u₁ = a.val := (recaps_iff_gluedClass a l u₁ v₂).mp h2
     congr 1
+    change capClass D v₁ = capClass D v₂
     rw [sameCap_iff]
     calc
       gluedClass D v₁ v₂ = gluedClass D v₁ u₁ + gluedClass D u₁ v₂ := (gluedClass_add D v₁ u₁ v₂).symm
@@ -154,7 +160,7 @@ theorem deckAction_add (hSI : SphereImageStatement X) (D : DiskChain) (x : X)
   | mk l' c' =>
     rw [hr] at hbase ha
     dsimp only at hbase
-    subst hbase
+    subst l'
     obtain ⟨w, rfl⟩ := Quotient.exists_rep c'
     rw [hq] at ha
     have hga : gluedClass D w v = a.val := (recaps_iff_gluedClass a l v w).mp ha
@@ -207,7 +213,8 @@ theorem deckAction_orbitODE (hSI : SphereImageStatement X) (D : DiskChain) (x : 
 private def fiberAction (hSI : SphereImageStatement X) (D : DiskChain) (x : X)
     (l₀ : NullLoop M x) (a : sphereGroup D x) (c : DiscreteCap D l₀.loop) :
     DiscreteCap D l₀.loop :=
-  ⟨(deckAction_base hSI D x a ⟨l₀, c.val⟩) ▸ (deckAction hSI D x a ⟨l₀, c.val⟩).cap⟩
+  ⟨congrArg NullLoop.loop (deckAction_base hSI D x a ⟨l₀, c.val⟩) ▸
+    (deckAction hSI D x a ⟨l₀, c.val⟩).cap⟩
 
 private lemma deckAction_comm_triv (hSI : SphereImageStatement X) (D : DiskChain) (x : X)
     (R : DiagonalRetractData X) (l₀ : NullLoop M x) (a : sphereGroup D x)
@@ -227,24 +234,33 @@ private lemma deckAction_comm_triv (hSI : SphereImageStatement X) (D : DiskChain
     | mk l₁ c₁ =>
       rw [hq0] at hbase0 hrec0
       dsimp only at hbase0
-      subst hbase0
+      subst l₁
       obtain ⟨w₀, rfl⟩ := Quotient.exists_rep c₁
       have hgw : gluedClass D w₀ u₀ = a.val := (recaps_iff_gluedClass a l₀ u₀ w₀).mp hrec0
       have hrhs : (coverTriv hSI D R l₀).invFun
-          ((coverTriv hSI D R l₀ ⟨l, capClass D v⟩).1,
-            fiberAction hSI D x l₀ a (coverTriv hSI D R l₀ ⟨l, capClass D v⟩).2) =
+          ((coverTriv hSI D R l₀ ⟨l, ⟦v⟧⟩).1,
+            fiberAction hSI D x l₀ a (coverTriv hSI D R l₀ ⟨l, ⟦v⟧⟩).2) =
           ⟨l, capClass D (extendCap (loopCollar R l₀ hl) w₀)⟩ := by
-        change (if h : l ∈ loopNbhd R l₀ then
-          ⟨l, capClassExtend hSI D R l₀ h
-            (fiberAction hSI D x l₀ a
-              (if h' : l ∈ loopNbhd R l₀ then ⟨capClassRetract hSI D R l₀ h' (capClass D v)⟩
-              else _)).val⟩ else _) = _
-        simp only [hl, ↓reduceDIte]
-        congr 1
+        have ht2 : (coverTriv hSI D R l₀ ⟨l, ⟦v⟧⟩).2 = ⟨capClass D u₀⟩ := by
+          change (if h' : l ∈ loopNbhd R l₀ then
+            DiscreteCap.mk (capClassRetract hSI D R l₀ h' (capClass D v))
+            else ⟨capClass D (Classical.choice l₀.bounds)⟩) = ⟨capClass D u₀⟩
+          rw [dif_pos hl]
+          rfl
+        have ht1 : (coverTriv hSI D R l₀ ⟨l, ⟦v⟧⟩).1 = l := rfl
+        rw [ht1, ht2]
         have hfib : (fiberAction hSI D x l₀ a ⟨capClass D u₀⟩).val = capClass D w₀ := by
-          simp only [fiberAction, hq0]
-        change capClassExtend hSI D R l₀ hl (fiberAction hSI D x l₀ a ⟨capClass D u₀⟩).val = _
-        rw [hfib]
+          have hcast : ∀ (p : CappedLoop D M x) (hb : p.base = l₀), p = ⟨l₀, ⟦w₀⟧⟩ →
+              congrArg NullLoop.loop hb ▸ p.cap = capClass D w₀ := by
+            rintro _ hb rfl
+            rfl
+          exact hcast _ (deckAction_base hSI D x a ⟨l₀, capClass D u₀⟩) hq0
+        change (if h : l ∈ loopNbhd R l₀ then
+            (⟨l, capClassExtend hSI D R l₀ h (fiberAction hSI D x l₀ a ⟨capClass D u₀⟩).val⟩ :
+              CappedLoop D M x)
+          else ⟨l₀, (fiberAction hSI D x l₀ a ⟨capClass D u₀⟩).val⟩) =
+          ⟨l, capClass D (extendCap (loopCollar R l₀ hl) w₀)⟩
+        rw [dif_pos hl, hfib]
         rfl
       rw [hrhs, deckAction_eq_iff]
       have hv_eq : capClass D (extendCap (loopCollar R l₀ hl) u₀) = capClass D v :=
@@ -254,6 +270,7 @@ private lemma deckAction_comm_triv (hSI : SphereImageStatement X) (D : DiskChain
         rw [gluedClass_extendCap hSI D (loopCollar R l₀ hl) w₀ u₀, hgw]
       refine ⟨l, extendCap (loopCollar R l₀ hl) u₀, extendCap (loopCollar R l₀ hl) w₀, ?_, rfl, hge⟩
       rw [hv_eq]
+      rfl
 
 theorem continuous_deckAction (hSI : SphereImageStatement X) (D : DiskChain) (x : X)
     (R : DiagonalRetractData X) (a : sphereGroup D x) :
@@ -270,12 +287,17 @@ theorem continuous_deckAction (hSI : SphereImageStatement X) (D : DiskChain) (x 
       t.continuousOn_toFun.continuousAt (t.open_source.mem_nhds hp₀_src)
     have hmap_cont : Continuous (fun q : NullLoop M x × DiscreteCap D l₀.loop =>
         (q.1, fiberAction hSI D x l₀ a q.2)) :=
-      continuous_fst.prod_mk (continuous_of_discreteTopology.comp continuous_snd)
+      continuous_fst.prod_mk
+        ((continuous_of_discreteTopology (f := fiberAction hSI D x l₀ a)).comp continuous_snd)
     have hmid_mem : ((t p₀).1, fiberAction hSI D x l₀ a (t p₀).2) ∈ t.target :=
       ⟨mem_loopNbhd_self R l₀, Set.mem_univ _⟩
     have hinv_at : ContinuousAt t.invFun ((t p₀).1, fiberAction hSI D x l₀ a (t p₀).2) :=
       t.continuousOn_invFun.continuousAt (t.open_target.mem_nhds hmid_mem)
-    exact hinv_at.comp (hmap_cont.continuousAt.comp ht_at)
+    have hcomp_mid : ContinuousAt
+        (fun p : CappedLoop D M x => ((t p).1, fiberAction hSI D x l₀ a (t p).2)) p₀ :=
+      ContinuousAt.comp (g := fun q : NullLoop M x × DiscreteCap D l₀.loop =>
+        (q.1, fiberAction hSI D x l₀ a q.2)) hmap_cont.continuousAt ht_at
+    exact ContinuousAt.comp (g := t.invFun) hinv_at hcomp_mid
   refine hF_at.congr ?_
   filter_upwards [t.open_source.mem_nhds hp₀_src] with p hp
   exact (deckAction_comm_triv hSI D x R l₀ a p hp).symm
