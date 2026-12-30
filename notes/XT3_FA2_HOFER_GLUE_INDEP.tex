@@ -1,0 +1,67 @@
+\section{Choice Independence of Floer--Hofer Kernel Gluing (\texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP})}
+
+\subsection*{Literature Alignment}
+This card establishes choice independence for Floer--Hofer kernel gluing
+(\texttt{ImplicitAtlas.Full.EL.FloerGluingChoiceIndepStep}), corresponding to
+Floer--Hofer~\cite{FH93}, Theorem~10 (and Proposition~9), and
+Pardon~\texttt{arXiv:1309.2370v6}, \S C.13.2 (p.~193, (C.13.5)) and
+\S C.13.5 (pp.~197--199, (C.13.21)--(C.13.24)).
+
+\subsection*{Flat Decomposition (\texttt{FloerGluingChoiceIndepSplit.lean})}
+Fix a matching pair $(m_1, m_2)$ and a path lifting $h$. Two gluing realizations
+$(d_1, \Phi_1)$ and $(d_2, \Phi_2)$ are \emph{compatible} (\texttt{FloerGluingCompat})
+if $\Phi_1 \circ \text{---}$ agrees with $\Phi_2$ after every orientation transport
+$t : \texttt{FloerTransport}\; d_1.\mathrm{glued}\; d_2.\mathrm{glued}$.
+By \texttt{HoferLocal.proved}, \texttt{HoferLocal.Coherence.proved}, and
+\texttt{HoferLocal.PathIndependence.proved}, \texttt{FloerGluingCompat} is symmetric
+and transitive.
+
+We split \texttt{FloerGluingChoiceIndepStep} into six independent flat subcards:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_DIAGRAM} (\texttt{FloerGluingDiagramIndep}):
+    At fixed $(A, L, C_1, C_2, I)$, any two diagrams $d_1, d_2$ with
+    \texttt{IsPregluing}~$A$~$L$ and matching stabilizations $(S_1, \kappa_1)$,
+    $(S_2, \kappa_2)$ give compatible orientation isomorphisms (model comparison via
+    \texttt{FloerDerivativeAnalysis} and \texttt{StabilizationAnalysis.chartNaturality}).
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_NECK} (\texttt{FloerGluingNeckIndep}):
+    At fixed $(A, C_1, C_2, I)$ with $d.\mathrm{L2Sub} = \top$, there exists $L_0$ such that
+    all neck lengths $L_1, L_2 \ge L_0$ produce compatible orientation isomorphisms
+    (continuous neck-length deformation in \texttt{FloerOperatorTopology} and local
+    \texttt{FloerTrivialization}).
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_INNER} (\texttt{FloerGluingInnerIndep}):
+    For any two auxiliary inner products $I_1, I_2$ and any $M \in \mathbb{R}$, there exists
+    $L \ge M$ and a single diagram $d$ on which $I_1$ and $I_2$ yield identical
+    orientation isomorphisms $\Phi_1 = \Phi_2$ (linear interpolation
+    $I(\tau) = (1-\tau) I_1 + \tau I_2$ and \texttt{HoferAlgebra.det\_pos\_of\_path}).
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_STAB\_ALG} (\texttt{FloerGluingStabAlgIndep}):
+    Purely algebraic invariance at a fixed diagram $d$ with the standard Euclidean
+    auxiliary inner product \texttt{stdAuxInnerProduct} under right zero-extension
+    \texttt{addZero} and direct-sum block swapping \texttt{append}.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_STAB\_HOM} (\texttt{FloerGluingStabHomIndep}):
+    Affine homotopy $(C_1 \oplus 0, C_2 \oplus 0) \leadsto (C_1 \oplus C_1', C_2 \oplus C_2')$
+    at a single sufficiently large $L \ge M$ with \texttt{stdAuxInnerProduct}.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_INDEP\_TUBE} (\texttt{FloerGluingTubeIndep}):
+    Comparison of two intermediate-orbit tubes $A_1, A_2$ at a single sufficiently large
+    $L \ge M$ for fixed $(C_1, C_2, I)$.
+\end{enumerate}
+
+\subsection*{Reduction Proof (\texttt{ChoiceIndep/Basic.lean})}
+Define $L_{\mathrm{thresh}}(A, C_1, C_2, I) := \max(L_{\mathrm{preglue}}(A),
+L_{\mathrm{linear}}(A, C_1, C_2, I), L_{\mathrm{neck}}(A, C_1, C_2, I))$, and choose a
+fixed reference tuple $(A^*, C_1^*, C_2^*, I_{\mathrm{std}}^*)$ using
+\texttt{floerTubeAnalysis} and \texttt{FloerGluingPreglue}. Every realization above
+$L_{\mathrm{thresh}}$ is transported to the reference realization by chaining:
+\[
+  (A, C_1, C_2, I)
+  \xrightarrow{\text{Inner}} (A, C_1, C_2, I_{\mathrm{std}})
+  \xrightarrow{\text{addZero}} (A, C_1 \oplus 0, C_2 \oplus 0, I_{\mathrm{std}})
+  \xrightarrow{\text{StabHom}} (A, C_1 \oplus C_1^*, C_2 \oplus C_2^*, I_{\mathrm{std}})
+\]
+\[
+  \xrightarrow{\text{swap}} (A, C_1^* \oplus C_1, C_2^* \oplus C_2, I_{\mathrm{std}})
+  \xrightarrow{\text{StabHom}^{-1}} (A, C_1^* \oplus 0, C_2^* \oplus 0, I_{\mathrm{std}})
+  \xrightarrow{\text{addZero}^{-1}} (A, C_1^*, C_2^*, I_{\mathrm{std}}^*)
+  \xrightarrow{\text{Tube}} (A^*, C_1^*, C_2^*, I_{\mathrm{std}}^*).
+\]
+By symmetry and transitivity of \texttt{FloerGluingCompat}, any two realizations above
+$R_0$ satisfy $\Phi_1 \circ t = \Phi_2$.
