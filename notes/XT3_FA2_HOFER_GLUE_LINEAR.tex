@@ -1,0 +1,29 @@
+\section*{Linear Fredholm Gluing and Invertibility of Projected Pregluing (\texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR})}
+
+\subsection*{Literature Alignment}
+This card formalizes the linear Fredholm gluing theorem of Floer--Hofer \cite[Proposition~9, Theorem~10]{FH93} and Pardon \cite[\S C.7, \S C.13.2, \S C.13.5, (C.13.21)--(C.13.24), pp.~180--183, 193, 197--199]{Pardon}:
+given matching modelled linearized Floer data $(m_1, m_2)$ with common intermediate orbit $q$ ($m_1.\mathrm{stage}.\mathrm{path}.\mathrm{matches}\; m_2.\mathrm{stage}.\mathrm{path}$), a smooth periodic tube $A$ around $q$, compactly supported surjective stabilizations $(C_1, C_2)$, and a positive-definite auxiliary inner product $I$ on $\mathbb{R}^{C_1.n + C_2.n}$, there exists a neck-length threshold $L_0$ such that for all $L \ge L_0$ and every pregluing diagram $d$ satisfying $d.\mathrm{IsPregluing}\; A\; L$ and $d.\mathrm{L2Sub} = \top$, there exist glued stabilization data $S : \mathrm{FloerStabilization}\; d$ matching $(C_1, C_2, I)$ and a linear isomorphism
+\[
+  \kappa : \ker(L_1 \oplus D_1) \times \ker(L_2 \oplus D_2) \xrightarrow{\;\sim\;} \ker(L_3 \oplus D_L)
+\]
+given by the $L^2$-orthogonal projection $S.\mathrm{proj}$ of the kernel pregluing map $d.\mathrm{preglueKernel}$.
+
+\subsection*{Flat Decomposition}
+The proof is decomposed in \texttt{ImplicitAtlas/Specs/Full/EL/FloerGluingLinearSplit.lean} into four independent flat sub-goals whose proofs assemble directly in \texttt{ImplicitAtlas/Impl/Full/XP/Completion/FredholmAnalysis/HoferGluing/Linear/Basic.lean}:
+\begin{enumerate}
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_STAB} (\texttt{FloerGluingLinearStab}):
+    Constructs the glued compactly supported stabilization $L_3 : \mathrm{Aux}(C_1.n + C_2.n) \to d.\mathrm{glued}.Y$, the canonical auxiliary identification $e$ (\texttt{Fin.addCases}), and the $L^2$-orthogonal projection $\mathrm{proj}$ onto the finite-dimensional kernel $\ker(\mathrm{augmented}\; d.\mathrm{glued}.\mathrm{op}\; L_3)$ with respect to $\mathrm{gluedL2Inner}\; d\; h_{L^2}\; I$ (via Gram--Schmidt), for all sufficiently large $L$.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_SURJ} (\texttt{FloerGluingLinearSurj}):
+    Constructs the glued right inverse in Pardon \S C.7 / \cite[Prop.~9]{FH93}, establishing surjectivity of $\mathrm{stabilizedValue}\; d.\mathrm{glued}.\mathrm{op}\; L_3$ together with the uniform approximation bound: for every $\varepsilon > 0$ and sufficiently large $L$, every preglued kernel vector $G_L(x) = d.\mathrm{preglueKernel}\; e\; C_1.L\; C_2.L\; x$ lies within $\mathrm{gluedL2NormSq}$-distance $\varepsilon \|x\|^2$ of $\ker(\mathrm{augmented}\; d.\mathrm{glued}.\mathrm{op}\; L_3)$.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_L2LOWER} (\texttt{FloerGluingLinearL2Lower}):
+    Establishes the uniform $L^2$ lower bound $c \|x\|^2 \le \mathrm{gluedL2NormSq}\; d\; h_{L^2}\; I\; (G_L(x))$ ($c > 0$) on the finite-dimensional space $\ker(L_1 \oplus D_1) \times \ker(L_2 \oplus D_2)$ for all sufficiently large $L$, via convergence of the cutoff $L^2$ integrals to the positive-definite limiting quadratic form on $K_1 \times K_2$.
+  \item \texttt{XT3\_FA2\_HOFER\_GLUE\_LINEAR\_INDEX} (\texttt{FloerGluingLinearIndexAdd}):
+    Proves additivity of the Fredholm index under composition of relative homotopy classes, $\mathrm{operatorIndex}\; m_3.\mathrm{op} = \mathrm{operatorIndex}\; m_1.\mathrm{op} + \mathrm{operatorIndex}\; m_2.\mathrm{op}$ (\cite[Prop.~9]{FH93}; linear excision and bijectivity on the constant orbit cylinder).
+\end{enumerate}
+
+\subsection*{Reduction Argument}
+Given the four sub-goals, choose $L_0 = \max(L_1, L_2(c/2), L_3)$ where $c > 0$ is the lower-bound constant from Pillar~3. For $L \ge L_0$, Pillar~1 provides $(L_3, e, \mathrm{proj})$ satisfying \texttt{IsGluedStabProj}, and Pillar~2 supplies surjectivity \texttt{surj}$_3$, assembling $S : \mathrm{FloerStabilization}\; d$ with $S.\mathrm{Matches}\; C_1\; C_2\; I$. For the projected pregluing linear map $\varphi : K_1 \times K_2 \to K_L$, if $\varphi(x) = 0$ then $G_L(x)$ is $L^2$-orthogonal to $K_L$; for the approximating vector $z \in K_L$ from Pillar~2, Pythagoras gives
+\[
+  c \|x\|^2 \le \|G_L(x)\|_{L^2}^2 \le \|G_L(x) - z\|_{L^2}^2 \le \frac{c}{2} \|x\|^2,
+\]
+forcing $x = 0$, so $\varphi$ is injective. By the stabilization exact sequences (\texttt{StabilizationCharts.kernelSplit} and \texttt{image\_dimension}) and index additivity (Pillar~4), $\dim(K_1 \times K_2) = (\mathrm{ind}\, D_1 + n_1) + (\mathrm{ind}\, D_2 + n_2) = \mathrm{ind}\, D_L + (n_1 + n_2) = \dim K_L$, so $\varphi$ is bijective and yields the desired isomorphism $\kappa$ with $S.\mathrm{Glued}\; \kappa$.
