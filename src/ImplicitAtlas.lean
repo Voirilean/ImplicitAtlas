@@ -3111,6 +3111,7 @@ import ImplicitAtlas.Specs.Full.EQ.MixedComplex
 import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
 import ImplicitAtlas.Specs.Full.EQ.SimplexComparison
+import ImplicitAtlas.Specs.Full.EQ.SimplexModelSplit
 import ImplicitAtlas.Specs.Full.EQ.StepExistenceSpec
 import ImplicitAtlas.Specs.Full.FA.AugBoundaryInputs
 import ImplicitAtlas.Specs.Full.FA.AugBoundaryProdPointCases
