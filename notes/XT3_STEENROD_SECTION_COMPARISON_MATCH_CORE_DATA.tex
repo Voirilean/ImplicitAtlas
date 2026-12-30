@@ -1,0 +1,54 @@
+\section*{XT3\_STEENROD\_SECTION\_COMPARISON\_MATCH\_CORE\_DATA: 比较提升数据的存在性}
+
+文献:Pardon, arXiv:1309.2370v6, Proposition~5.3.4 (p.~45), Definition~5.3.1 与
+Definition~5.4.2。目标声明为 \texttt{SectionMatchDataAll},实现为
+\texttt{Match.Core.Data.proved}。
+
+\paragraph{结论.}
+设 $B$ 为 Hausdorff 光滑流形(不要求紧性或第二可数性),$E\to B$ 为秩 $r$ 的光滑实向量丛,
+$s$ 为其光滑截面,零集 $X=s^{-1}(0)$ 紧;给定 $B$ 与 $E$ 的定向
+$o_B,o_E$、有限指标集 $\iota$ 的截面图册 $A$。在
+$\mathsf{orientedPair}\,o_B\,o_E$、$\mathsf{IsCompact}(X)$ 与
+$\mathsf{perturbations}\,s$ 假设下,存在 \texttt{SectionMatchChoice}:
+\begin{itemize}
+\item 可容许的图册选择 $l,O,\theta,e$,满足 $\mathsf{IsStalkComparison}$、
+  $\mathsf{IsCanonicalSectionFrame}$ 与 $\mathsf{CompatibleIdentification}$;
+\item 单位 $h'$,虚输入 $I'$ 满足 $I'.e=e$,虚分辨 $W:\mathsf{VirtualResolution}\,I'$;
+\item 相对虚类 $z_{\mathrm{rel}}\in H_d(X,\partial X;o^\vee)$ 满足
+  $\mathsf{IsVirtualClass}\,W\,z_{\mathrm{rel}}$,以及绝对提升 $z_{\mathrm{loc}}$,
+  使 $\mathsf{steenrodToRelative}\,z_{\mathrm{loc}}=z_{\mathrm{rel}}$。
+\end{itemize}
+
+\paragraph{构造.}
+\begin{enumerate}
+\item 由 \texttt{HA.Impl.ShuffleLeibniz.relativeShuffleLeibniz} 取
+  $l:\mathsf{RelativeShuffleLeibniz}\,\mathbb{Q}$。
+  \texttt{CanonicalOrientation.proved}(Pardon \S5.3.1--5.3.2 及 Prop.~5.3.4)
+  给出 $A.toGA$ 局部可定向,并对该 $l$ 给出 $O,\theta,e$ 及三条性质。
+\item 特征零中有限覆盖群阶可逆,\texttt{HF.unitsAt\_rational} 给出 $h'$。
+  由 \texttt{VirtualInput.proved}(Def.~5.4.2 与 Lemma~A.9.12 的输入数据)
+  以及 $A.toGA$ 局部可定向、$\mathsf{CompatibleIdentification}$,得到
+  $I'$ 且 $I'.e=e$。
+\item \texttt{VirtualClass.exists\_resolution} 给出虚分辨 $W$;
+  \texttt{VirtualClass.exists\_unique\_class} 给出相对类 $z_{\mathrm{rel}}$
+  使 $\mathsf{IsVirtualClass}\,W\,z_{\mathrm{rel}}$。
+\item 关键点是图册边界为空:\texttt{boundary\_eq\_empty} 证明
+  $A.toGA.\mathrm{boundary}=\emptyset$。事实上 $A.toGA$ 是 Definition~5.3.1
+  的平凡覆盖群图册(\texttt{GA.ofTrivial}),其 \texttt{Boundaryless} 直接由
+  \texttt{GA.ofTrivial\_boundaryless} 得到。
+\item 于是 $I'.pair.Y=\emptyset$,而 $W.T.sub.B$ 是空空间上的
+  \texttt{AdaptedPartition}。对任意空空间上的 \texttt{NerveTransport},神经
+  0-面与各次面均为空,\texttt{transportGroup} 为空的直和,故
+  \texttt{transportComplex} 每个次数都是 \texttt{Subsingleton};进而
+  \texttt{localSteenrod} 每个次数与同调均为 \texttt{Subsingleton}。
+\item 因此配对长正合列
+  $H_{-d}(W.S.B)\to H_{-d}(\mathrm{Cone})\to H_{-d+1}(W.T.sub.B)$ 中
+  连接同态 $\mathsf{steenrodConnecting}$ 在 $z_{\mathrm{rel}}$ 上取零;
+  由 \texttt{steenrod\_exact\_relative} 的正合性
+  (\texttt{ShortComplex.moduleCat\_exact\_iff})得到 $z_{\mathrm{loc}}$,
+  满足 $\mathsf{steenrodToRelative}\,z_{\mathrm{loc}}=z_{\mathrm{rel}}$。
+\end{enumerate}
+
+\paragraph{范围说明.}
+全程未假设 $B$ 紧或第二可数;只用到零集紧性与图册数据。未导入
+\texttt{Targets.*},未改动锁定契约。
