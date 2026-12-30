@@ -1214,6 +1214,11 @@ import ImplicitAtlas.Impl.Full.HF.MFNovikovCalculation.Orbit
 import ImplicitAtlas.Impl.Full.HF.MFNovikovCalculation.Reindex
 import ImplicitAtlas.Impl.Full.HF.MFNovikovCalculation.Result
 import ImplicitAtlas.Impl.Full.HF.MFNovikovCalculation.Semilinear
+import ImplicitAtlas.Impl.Full.HF.MFResolutionDescent.Comparison
+import ImplicitAtlas.Impl.Full.HF.MFResolutionDescent.DiagonalUnit
+import ImplicitAtlas.Impl.Full.HF.MFResolutionDescent.Main
+import ImplicitAtlas.Impl.Full.HF.MFResolutionDescent.RegradeAndBoundary
+import ImplicitAtlas.Impl.Full.HF.MFResolutionDescent.TwistedRelations
 import ImplicitAtlas.Impl.Full.HF.MFVertexHomology.Functoriality
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Atlas
 import ImplicitAtlas.Impl.Full.HF.MorseEquivariantSubatlas.Basic

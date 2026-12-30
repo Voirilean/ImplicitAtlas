@@ -1,0 +1,73 @@
+\documentclass{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+
+\section*{HF\_MF\_RESOLUTION\_DESCENT：augmented MF resolution 的退化边恒等与下降}
+
+文献：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6，Proposition 7.7.4、Lemma 7.7.5、
+Definition 7.7.6、\S 8.7.4（含 Proposition 8.7.11 与 Remark 8.7.12）。
+
+\subsection*{声明}
+
+入口定理是 \texttt{ImplicitAtlas.Full.HF.MFResolutionDescent.proved}。记
+$\tilde Z=\texttt{mfResolutionSemiBase F}$，$\pi:\tilde Z\to Z$ 由取值公式给出且满足
+\texttt{boundaryLifting}，并设 \texttt{DegenerateDiagonalRegular E A $\omega$}。
+$H_t$ 是满足 \texttt{IsMFResolutionDiagram} 的 dg nerve 图。
+
+\begin{enumerate}
+\item[(a)] 对 $\tilde Z$ 中任意两端点相同的边 $e$，若 $\pi e$ 是退化边，则 $e$ 诱导的链映射
+同伦于恒等。系数环 $S$ 任意，载体对应只需是集合双射。
+（\texttt{mf\_degenerate\_edge\_homotopic}）
+\item[(b)] \texttt{Full.HF.HF08MFDescentStatement}：$S$ 为 $\mathbb Q$ 上分次 Novikov 环时，
+下降图 $Z\to H^0(\mathrm{Ch}_S)$ 存在，并唯一到唯一同构。
+（\texttt{hf08MFDescentStatement\_proved}）
+\end{enumerate}
+
+(b) 的语句带有 \texttt{DegenerateSystemConditions}、分次作用群相容和
+\texttt{hornLifting} 三个前提，本证明没有用到它们。
+\texttt{DegenerateDiagonalRegular} 是假设，本卡不构造它，也不构造 resolution 本身。
+
+\subsection*{证明主线}
+
+\paragraph{1. 链比较与边界消失}（\texttt{Comparison}、\texttt{RegradeAndBoundary}）
+增广链由 \texttt{SimplexFrame.IsComparison} 唯一确定，并与沿截面的拉回相容。边界为空的
+atlas 上虚拟边界复形为零；闭链沿 local push 可以提升。
+
+\paragraph{2. 对角局部计数为单位}（\texttt{DiagonalUnit}，\texttt{isUnit\_mf\_diag}）
+退化边上的对角三元组 $(\sigma,p,p)$ 只有一个层，边界复形为零；由正则性，对应的系数
+$c_{pp}$ 是 $R$ 中的单位。
+
+\paragraph{3. 对角系数等于 1}（\texttt{TwistedRelations}，\texttt{mf\_degenerateDiagonalUnit}）
+先对 MF 系数证明 (7.6.1)（\texttt{mf\_coef\_relation}）。用 \texttt{boundaryLifting} 把
+退化 2-单形的边界（三条边都是该自环，三个顶点是它的端点）填成 $\tau$。取对角分量，
+非对角交叉项按作用量严格递增而抵消，顶点矩阵的对角项为零，于是得 $c_{pp}=c_{pp}^2$
+（主线引理 \texttt{FA.diagonal\_coefficient\_eq\_one}）。结合第 2 步得 $c_{pp}=1$。
+
+与原文的差别：原文由“没有积映射和面映射打到 $(\sigma_1,p,p)$”直接得出 $c_{pp}=1$；
+这里先得到单位性，再用 2-单形关系推出等于 1。
+
+\paragraph{4. 自环同伦于恒等}（\texttt{Main}，\texttt{mf\_resolution\_loop}）
+边映射的矩阵对角为 1，非对角项只沿流关系出现，流关系严格增大作用量且有有限性，
+故边映射是双射。同样由 \texttt{boundaryLifting} 填出的 2-单形给出 $f\circ f\simeq f$。
+可逆且同伦幂等的链映射同伦于恒等。原文这一步用系数为 Catalan 数的级数构造同伦，
+需要 $a$-adic 收敛；这里不需要。
+
+(a) 由此得到：退化边必为某个顶点的 \texttt{degLoop}
+（\texttt{FA.DescentAlgebra.eq\_degLoop\_of\_isDegenerate}）。
+
+\paragraph{5. 下降}
+把第 4 步作为退化自环条件，代入主线的 Lemma 7.7.5 形式化
+（\texttt{FA.DescentAlgebra.exists\_descent}、\texttt{exists\_unique\_iso}、
+\texttt{degTrivial\_of\_comparison}）即得 (b)。附带的
+\texttt{hf08MFDescent\_degenerateEdgesTrivial} 说明任意下降图满足
+\texttt{DegenerateEdgesTrivial}。
+
+\subsection*{来源}
+
+实现移植自 \texttt{docs/shared/notes/XT3\_HF\_CONNECTED\_CALCULATION/MFDescent.lean}
+（sha256 \texttt{8138b42a445d0b09d783b98c568e0b725f32355c9132d3277fed67a01b4dedad}），
+按原分节拆成五个模块并改了命名空间；新增的只有 (a) 的改写和入口定理。
+
+\end{document}
