@@ -16,7 +16,7 @@ and lifts recapping to `actionModuliMap : FloerModuli σ γm γp → FloerModuli
 noncomputable section
 
 open scoped Classical Manifold ContDiff Topology
-open ImplicitAtlas.Full ImplicitAtlas.Full.HF
+open ImplicitAtlas.Full ImplicitAtlas.Full.HF ImplicitAtlas.Full.AN.SingHom
 open ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.CappedGeometry.SphereTriangle.TriangleChart
 open ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.ChainComparison
 open ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.TrajectoryPath
@@ -54,6 +54,10 @@ theorem recapped_unique {H : X → AN.FloerTime → ℝ} {a : capChangeGroup X}
   subst hcap
   rfl
 
+private theorem floerCap_cast_chain {γ₁ γ₂ : AN.FloerTime → X} (h : γ₁ = γ₂)
+    (D : AN.FloerCap γ₁) : (h ▸ D : AN.FloerCap γ₂).chain = D.chain := by
+  subst h; rfl
+
 /-- Given a reference recapping `hm : Recapped a γ₀ γ₀'`, any orbit `γ` in the same path component
 as `γ₀.loop 0` admits a recapped orbit `γ'` with `Recapped a γ γ'`. -/
 theorem exists_recapped_of_joined (hCov : CoverStatement M)
@@ -73,14 +77,14 @@ theorem exists_recapped_of_joined (hCov : CoverStatement M)
         have h := γ₀.smooth
         convert h using 1
         funext s
+        dsimp only
         rw [Homeomorph.symm_apply_apply]
       bounds := ⟨toCap T D₀⟩
       component := by
         simpa only [Homeomorph.symm_apply_apply] using Joined.refl x₀ }
   let u₀ : Cap l₀.loop := toCap T D₀
   let D₀'_cast : AN.FloerCap γ₀.loop := hLoop0 ▸ D₀'
-  have hD₀'_chain : D₀'_cast.chain = D₀'.chain := by
-    cases hLoop0; rfl
+  have hD₀'_chain : D₀'_cast.chain = D₀'.chain := floerCap_cast_chain hLoop0 D₀'
   let u₀' : Cap l₀.loop := toCap T D₀'_cast
   let p₀ : CappedLoop D M x₀ := ⟨l₀, capClass D u₀⟩
   let p₀' : CappedLoop D M x₀ := ⟨l₀, capClass D u₀'⟩
@@ -90,11 +94,13 @@ theorem exists_recapped_of_joined (hCov : CoverStatement M)
   have hbase_eq : l_eq = l₀ := congrArg CappedLoop.base hp₀.symm
   subst hbase_eq
   have hv₀_eq : capClass D v₀ = capClass D u₀ := by
-    have := congrArg CappedLoop.cap hp₀.symm
-    simpa only [p₀] using this
+    dsimp only [p₀] at hp₀
+    injection hp₀ with _ h
+    exact h.symm
   have hv₀'_eq : capClass D v₀' = capClass D u₀' := by
-    have := congrArg CappedLoop.cap hp₀'.symm
-    simpa only [p₀'] using this
+    dsimp only [p₀'] at hp₀'
+    injection hp₀' with _ h
+    exact h.symm
   have hglued_g : gluedClass D u₀' u₀ = g.val := by
     rw [← hg_eq]
     have h1 : gluedClass D v₀' u₀' = 0 := (sameCap_iff D v₀' u₀').mp hv₀'_eq
@@ -103,7 +109,7 @@ theorem exists_recapped_of_joined (hCov : CoverStatement M)
         gluedClass D a c = gluedClass D a b + gluedClass D b c := by
       intro a b c
       unfold gluedClass relClass
-      rw [← map_add]
+      rw [← Submodule.Quotient.mk_add]
       congr 1
       apply Subtype.ext
       change diskChain D a - diskChain D c =
@@ -120,6 +126,7 @@ theorem exists_recapped_of_joined (hCov : CoverStatement M)
         have h := γ.smooth
         convert h using 1
         funext s
+        dsimp only
         rw [Homeomorph.symm_apply_apply]
       bounds := ⟨toCap T Dγ⟩
       component := by
@@ -130,8 +137,9 @@ theorem exists_recapped_of_joined (hCov : CoverStatement M)
   have hlγ_eq : lγ' = lγ := congrArg CappedLoop.base hpγ.symm
   subst hlγ_eq
   have hw_eq : capClass D w = capClass D uγ := by
-    have := congrArg CappedLoop.cap hpγ.symm
-    simpa only [pγ] using this
+    dsimp only [pγ] at hpγ
+    injection hpγ with _ h
+    exact h.symm
   have hglued_eq : gluedClass D w' w = gluedClass D u₀' u₀ := hgw.trans hglued_g.symm
   have hchain_eq := (gluedClass_eq_iff_floerCap_sub_eq T u₀ u₀' w w').mp hglued_eq
   have htri_u₀ : (triangleCap T u₀).chain = D₀.chain := triangleCap_toCap_chain T D₀
@@ -143,14 +151,10 @@ theorem exists_recapped_of_joined (hCov : CoverStatement M)
     simp only [lγ, Homeomorph.symm_apply_apply]
   let Dw : AN.FloerCap γ.loop := hloop_γ ▸ (triangleCap T w)
   let Dw' : AN.FloerCap γ.loop := hloop_γ ▸ (triangleCap T w')
-  have hDw_chain : Dw.chain = (triangleCap T w).chain := by
-    generalize_proofs h
-    cases h
-    rfl
-  have hDw'_chain : Dw'.chain = (triangleCap T w').chain := by
-    generalize_proofs h
-    cases h
-    rfl
+  have hDw_chain : Dw.chain = (triangleCap T w).chain :=
+    floerCap_cast_chain hloop_γ (triangleCap T w)
+  have hDw'_chain : Dw'.chain = (triangleCap T w').chain :=
+    floerCap_cast_chain hloop_γ (triangleCap T w')
   have hDw_class : Dw.toClass = γ.cap := by
     rw [← hDγ]
     have hsame : gluedClass D w uγ = 0 := (sameCap_iff D w uγ).mp hw_eq
@@ -188,6 +192,16 @@ private theorem recapOrbit_heq (hCov : CoverStatement M)
   cases eq_of_heq hγ
   exact heq_of_eq (recapped_unique (recapOrbit_spec hCov hm γ₁ hj₁) (recapOrbit_spec hCov hm γ₁ hj₂))
 
+private theorem cast_recapped_unique {n : ℕ} {σ : AN.FloerHamiltonianSimplex M.symp n}
+    {a : capChangeGroup X} {v w : Fin (n + 1)} (h : v = w)
+    {γ γ' : σ.Orbit v} {δ δ' : σ.Orbit w}
+    (hγ : cast (congrArg σ.Orbit h) γ = δ)
+    (h₁ : Recapped a γ γ') (h₂ : Recapped a δ δ') :
+    cast (congrArg σ.Orbit h) γ' = δ' := by
+  subst h
+  subst hγ
+  exact recapped_unique h₁ h₂
+
 /-- Recapping every intermediate orbit of a Floer trajectory `t : FloerTrajectory σ γm γp k`
 while keeping `tree`, `line`, and `map` completely unchanged. -/
 def recapTraj (hCov : CoverStatement M) {n k : ℕ}
@@ -199,21 +213,11 @@ def recapTraj (hCov : CoverStatement M) {n k : ℕ}
   line := t.line
   building :=
     { orbit := fun j => recapOrbit hCov hm (t.building.orbit j) (joined_orbit_of_trajectory t j)
-      orbit_first := by
-        have h0 := t.building.orbit_first
-        have hspec := recapOrbit_spec hCov hm (t.building.orbit 0) (joined_orbit_of_trajectory t 0)
-        have hf := t.line.first
-        generalize hv : t.line.vertex 0 = v at h0 hspec hf ⊢
-        subst hf
-        exact recapped_unique (h0 ▸ hspec) hm
-      orbit_last := by
-        have hl := t.building.orbit_last
-        have hspec := recapOrbit_spec hCov hm (t.building.orbit (Fin.last k))
-          (joined_orbit_of_trajectory t (Fin.last k))
-        have hlf := t.line.last
-        generalize hv : t.line.vertex (Fin.last k) = v at hl hspec hlf ⊢
-        subst hlf
-        exact recapped_unique (hl ▸ hspec) hp
+      orbit_first := cast_recapped_unique t.line.first t.building.orbit_first
+        (recapOrbit_spec hCov hm (t.building.orbit 0) (joined_orbit_of_trajectory t 0)) hm
+      orbit_last := cast_recapped_unique t.line.last t.building.orbit_last
+        (recapOrbit_spec hCov hm (t.building.orbit (Fin.last k))
+          (joined_orbit_of_trajectory t (Fin.last k))) hp
       map := t.building.map
       map_smooth := t.building.map_smooth
       map_node := t.building.map_node
@@ -280,7 +284,7 @@ def recapTraj (hCov : CoverStatement M) {n k : ℕ}
             t.tree.pieceChain t.building.map (t.building.orbit i.castSucc).angleLoop
               (t.building.orbit i.succ).angleLoop i) :
             AN.FloerCap.Chains X ⧸ AN.FloerCap.boundaries X) = 0 :=
-          QuotientAddGroup.eq_zero_iff.mpr horig
+          (QuotientAddGroup.eq_zero_iff _).mpr horig
         simpa only [QuotientAddGroup.mk_sub] using horig_q }
   equation := t.equation
 
@@ -330,7 +334,8 @@ private def recapIso (hCov : CoverStatement M) {n k : ℕ}
   line_rel := iso.line_rel
   vertex_rel := iso.vertex_rel
   map_eq := iso.map_eq
-  orbit_rel j := recapOrbit_heq hCov hm (iso.vertex_rel j).symm (iso.orbit_rel j) _ _
+  orbit_rel j := recapOrbit_heq hCov hm (iso.vertex_rel j) (iso.orbit_rel j)
+    (joined_orbit_of_trajectory t₁ j) (joined_orbit_of_trajectory t₂ j)
 
 private def unrecapAut (hCov : CoverStatement M) {n k : ℕ}
     {σ : AN.FloerHamiltonianSimplex M.symp n} {a : capChangeGroup X}
