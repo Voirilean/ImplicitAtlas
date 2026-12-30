@@ -1,0 +1,14 @@
+\section{HF\_CAP\_GROUP\_COMPARISON: Isomorphism \texttt{capChangeGroup} $\simeq_+$ \texttt{sphereGroup}}
+
+For any path-connected topological space $X$, integral fundamental disk chain $D$, and basepoint $x \in X$, we construct an additive group isomorphism $e : \mathrm{capChangeGroup}(X) \simeq_+ \mathrm{sphereGroup}(D, x)$ compatible with glued cap classes and triangle-cap chain differences.
+
+\subsection{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Canonical embedding} (\texttt{PathInvariance.lean}): Using \texttt{chainToFloer} and \texttt{mem\_relBoundaries\_iff\_mem\_floerBoundaries}, we induce an injective additive homomorphism
+  \[
+    \mathrm{h2ToFloer} : H_2(X;\mathbb{Z}) \hookrightarrow C_2^{\mathrm{Floer}}(X)/B_2^{\mathrm{Floer}}(X).
+  \]
+  Combining \texttt{gluedClass\_indep} with \texttt{recapDiskChain} and \texttt{diskChain\_recapDiskChain\_sub}, we show that for every triangle chart $T$ and caps $u, v$, $\mathrm{h2ToFloer}(\mathrm{gluedClass}(D, v, u)) = [\mathrm{triangleCap}(T, v)] - [\mathrm{triangleCap}(T, u)]$.
+  \item \textbf{Basepoint invariance} (\texttt{PathInvariance.lean}): Given a path from $x$ to $y$, a radial collar homotopy on the capping disk together with the simplicial prism formula (\texttt{prism\_formula}) cancels the boundary terms on the rim and identifies every spherical class based at $y$ with one based at $x$.
+  \item \textbf{Image identification} (\texttt{SphereParam.lean}, \texttt{Main.lean}): We establish continuity of \texttt{AN.sphereParam} and its explicit inverse \texttt{sphereParamInv} on $\mathbb{C}$ via the triangular gauge \texttt{simplexGauge}. Every element of $\mathrm{sphereGroup}(D, x)$ factors continuously through \texttt{AN.sphereParam} into a generator of $\mathrm{capChangeGroup}(X)$, and conversely every continuous sphere $f : S^2 \to X$ yields a based disk at $f(\infty)$ whose class transports to $x$ by path-connectedness. Inverting the resulting bijection produces $e : \mathrm{capChangeGroup}(X) \simeq_+ \mathrm{sphereGroup}(D, x)$.
+\end{enumerate}

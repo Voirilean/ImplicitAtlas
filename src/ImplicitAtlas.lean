@@ -1113,6 +1113,9 @@ import ImplicitAtlas.Impl.Full.HF.ArnoldRankComparison.Application
 import ImplicitAtlas.Impl.Full.HF.ArnoldRankComparison.Components
 import ImplicitAtlas.Impl.Full.HF.ArnoldRankComparison.Construction
 import ImplicitAtlas.Impl.Full.HF.AugmentedMFResolution.Basic
+import ImplicitAtlas.Impl.Full.HF.CapGroupComparison.Main
+import ImplicitAtlas.Impl.Full.HF.CapGroupComparison.PathInvariance
+import ImplicitAtlas.Impl.Full.HF.CapGroupComparison.SphereParam
 import ImplicitAtlas.Impl.Full.HF.CappedOrbits.Recapping
 import ImplicitAtlas.Impl.Full.HF.ContinuationSimplex.Basic
 import ImplicitAtlas.Impl.Full.HF.FloerAtlas.Residual
