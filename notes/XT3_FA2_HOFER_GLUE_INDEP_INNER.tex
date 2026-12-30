@@ -1,0 +1,19 @@
+\section{Auxiliary Inner Product Independence of Kernel Gluing}
+
+This note documents the proof of \texttt{FloerGluingInnerIndep} (Pardon \S C.13.5, (C.13.22)--(C.13.24); Floer--Hofer [FH93, Theorem 10]).
+
+\subsection{Path Homotopy Reduction (\texttt{ChoiceIndep/Inner/Path.lean})}
+
+Given a matching pair $(m_1, m_2)$ of modelled Floer data, an intermediate-orbit tube $A$, compactly supported surjective stabilizations $(C_1, C_2)$, and two positive-definite auxiliary inner products $I_1, I_2$ on $\mathrm{Aux}(n_1 + n_2)$:
+\begin{enumerate}
+  \item Form the linear interpolation $I(\tau) = (1 - \tau) I_1 + \tau I_2$ for $\tau \in [0, 1]$. By compactness of the unit sphere in $\mathrm{Aux}(n_1 + n_2)$, there exist constants $0 < \alpha \le 1 \le \beta$ such that $\alpha B_1 \le B_\tau \le \beta B_1$ uniformly in $\tau \in [0, 1]$, where $B_\tau = I(\tau) + d.\mathrm{inner}$.
+  \item Choose a sufficiently large neck length $L \ge M$ so that:
+  \begin{itemize}
+    \item a pregluing diagram $d$ with $d.\mathrm{IsPregluing}\, A\, L$ and $d.\mathrm{L2Sub} = \top$ exists;
+    \item linear gluing yields $(S_1, \kappa_1)$ matching $(C_1, C_2, I_1)$;
+    \item the uniform $L^2$ lower bound $c \|x\|^2 \le B_1(P x, P x)$ holds (\texttt{Linear.L2Lower});
+    \item the kernel-approximation estimate gives $z \in K_3$ with $B_1(P x - z, P x - z) \le \varepsilon \|x\|^2$ for $\varepsilon = \frac{\alpha}{2\beta} c$.
+  \end{itemize}
+  \item Using a basis of the finite-dimensional stabilized kernel $K_3$, the $B_\tau$-orthogonal projections $\pi_\tau$ are given explicitly via the inverse Gram matrix $G(\tau)^{-1}$, which varies continuously in $\tau \in [0, 1]$. By Pythagoras for $B_\tau$, $\gamma(\tau) = \pi_\tau \circ P : K_1 \times K_2 \to K_3$ is injective (hence bijective) for every $\tau \in [0, 1]$, with $\gamma(0) = \kappa_1$ and $\gamma(1) = \kappa_2$.
+  \item Applying \texttt{HoferAlgebra.det\_pos\_of\_path} yields $\det(\kappa_1^{-1} \circ \kappa_2) > 0$. By frame-change scaling of \texttt{stabilizationScalar} and positive homogeneity of orientation functionals, $\Phi_1$ satisfies \texttt{FloerGluingFormula} for $(S_2, \kappa_2)$, so $\Phi_1 = \Phi_2$ by \texttt{FloerGluingFormulaUnique}.
+\end{enumerate}
