@@ -1,3 +1,4 @@
+import ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.BothCharts
 import ImplicitAtlas.Impl.Full.XP.TerminalAnalysis.RecoveredCurveFamilies.Charts.Node.Universality.Existence.BufferedCousin.Coordinate
 
 /-! Keep the matched node charts of the second family when constructing
@@ -12,7 +13,7 @@ open Set Filter Metric
 namespace ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Smoothing
 variable {g n : ℕ}
 
-theorem paired (hg : stableRange g n) (F : CurveFamilyData g n) (b : F.B)
+theorem paired_inverse (hg : stableRange g n) (F : CurveFamilyData g n) (b : F.B)
     (hne : (F.obj b).val.curve.nodes.Nonempty) (Q : CurveFamilyData g n) (c : Q.B)
     (e : MarkedCurve.Iso (F.obj b).val (Q.obj c).val) :
     ∃ (D : WorkingCover F b) (Vn' : Set Q.B) (O' : Fin D.δ → Set Q.T)
@@ -44,6 +45,7 @@ theorem paired (hg : stableRange g n) (F : CurveFamilyData g n) (b : F.B)
         (∀ j j', j ≠ j' → ∀ a ∈ Vn', ∀ z ∈ O' j, Q.F.proj z = a →
         ∀ z' ∈ O' j', Q.F.proj z' = a → z ≠ z') ∧
         (∀ j k, Q.F.mark k c ∉ O' j) ∧
+        inverseData Q Vn' D.δrPlus O' X' Y' τ' ∧
         ∃ (V' : Set Q.B) (W' : Fin D.m → Set Q.T) (φ' : Fin D.m → Q.T → ℂ)
           (ψ' : Fin D.m → ℂ → Q.B → Q.T), IsOpen V' ∧ c ∈ V' ∧
           (∀ i, IsOpen (W' i) ∧ W' i ⊆ Q.F.proj ⁻¹' V' ∧
@@ -61,8 +63,8 @@ theorem paired (hg : stableRange g n) (F : CurveFamilyData g n) (b : F.B)
   obtain ⟨δ, q, Vn, Vn', R, O, O', X, Y, X', Y', τ, τ', Z, hinj, hnodes, hsurj, hδ, hVn, hbVn,
     hR, hO, hpO, hX, hY, hτ, hX0, hY0, hτb, hproj, hbound, hprod, hinj2, hns, -, hZ, hholZ,
     hfib, hVn', hcVn', hO', hpO', hX', hY', hτ', hX0', hY0', hτc, hproj', hbound', hprod',
-    hinj', hns', hsurj', hmatch, hmatchX, hdisj', -, hmO, hmO'⟩ :=
-    exists_node_charts g n hg F b hne Q c e
+    hinj', hns', hsurj', hmatch, hmatchX, hdisj', -, hmO, hmO', hinverse⟩ :=
+    charts_with_inverse g n hg F b hne Q c e
   haveI := (F.obj b).val.curve.compactSpace_C
   set inner : Fin δ → Set F.T := fun j =>
     O j ∩ (fun z => (X j z, Y j z)) ⁻¹' (ball 0 (R / 4) ×ˢ ball 0 (R / 4)) with hinnerdef
@@ -142,10 +144,61 @@ theorem paired (hg : stableRange g n) (F : CurveFamilyData g n) (b : F.B)
 
   let E : WorkingCover F b := ⟨D,3/4,le_rfl,by norm_num⟩
   refine ⟨E,Vn',O',X',Y',τ',hVn',hcVn',hO',hpO',hX',hY',hτ',hX0',hY0',hτc,hproj',
-    hbound',hprod',hinj',hns',hsurj',hmatch,hmatchX,hdisj',hmO',V',W',φ',ψ',hV',hcV',hW',hψ,?_⟩
+    hbound',hprod',hinj',hns',hsurj',hmatch,hmatchX,hdisj',hmO',hinverse,V',W',φ',ψ',hV',hcV',hW',hψ,?_⟩
   intro k
   obtain ⟨i,h1,h2,h3⟩ := hmk k
   exact ⟨i,fun t ht => h1 t ht.1,h2,fun j hj => ⟨fun t ht h => (h3 j hj).1 t ht.1 h.1,
     (h3 j hj).2⟩⟩
+
+theorem paired (hg : stableRange g n) (F : CurveFamilyData g n) (b : F.B)
+    (hne : (F.obj b).val.curve.nodes.Nonempty) (Q : CurveFamilyData g n) (c : Q.B)
+    (e : MarkedCurve.Iso (F.obj b).val (Q.obj c).val) :
+    ∃ (D : WorkingCover F b) (Vn' : Set Q.B) (O' : Fin D.δ → Set Q.T)
+      (X' Y' : Fin D.δ → Q.T → ℂ) (τ' : Fin D.δ → Q.B → ℂ),
+        (IsOpen Vn') ∧
+        (c ∈ Vn') ∧
+        (∀ j, IsOpen (O' j)) ∧
+        (∀ j, (Q.realise c (e.hom (D.q j))).val ∈ O' j) ∧
+        (∀ j, ContMDiffOn 𝓘(ℂ, TotalModel g n) 𝓘(ℂ, ℂ) ω (X' j) (O' j)) ∧
+        (∀ j, ContMDiffOn 𝓘(ℂ, TotalModel g n) 𝓘(ℂ, ℂ) ω (Y' j) (O' j)) ∧
+        (∀ j, ContMDiffOn 𝓘(ℂ, BaseModel g n) 𝓘(ℂ, ℂ) ω (τ' j) Vn') ∧
+        (∀ j, X' j (Q.realise c (e.hom (D.q j))).val = 0) ∧
+        (∀ j, Y' j (Q.realise c (e.hom (D.q j))).val = 0) ∧
+        (∀ j, τ' j c = 0) ∧
+        (∀ j, ∀ z ∈ O' j, Q.F.proj z ∈ Vn') ∧
+        (∀ j, ∀ z ∈ O' j, ‖X' j z‖ < D.δrPlus ∧ ‖Y' j z‖ < D.δrPlus) ∧
+        (∀ j, ∀ z ∈ O' j, X' j z * Y' j z = τ' j (Q.F.proj z)) ∧
+        (∀ j, ∀ z ∈ O' j, ∀ z' ∈ O' j, Q.F.proj z = Q.F.proj z' →
+        X' j z = X' j z' → Y' j z = Y' j z' → z = z') ∧
+        (∀ j, ∀ z ∈ O' j, (z ∉ Q.F.smoothLocus 𝓘(ℝ, BaseModel g n) 𝓘(ℝ, TotalModel g n) ↔
+        X' j z = 0 ∧ Y' j z = 0)) ∧
+        (∀ j, ∀ a ∈ Vn', ∀ x y : ℂ, ‖x‖ < D.δrPlus → ‖y‖ < D.δrPlus → x * y = τ' j a →
+        ∃ z ∈ O' j, Q.F.proj z = a ∧ X' j z = x ∧ Y' j z = y) ∧
+        (∀ j, ∀ x : (F.obj b).val.curve.C,
+        ((F.realise b x).val ∈ D.Oplus j ↔ (Q.realise c (e.hom x)).val ∈ O' j)) ∧
+        (∀ j, ∀ x : (F.obj b).val.curve.C, (F.realise b x).val ∈ D.Oplus j →
+        D.X j (F.realise b x).val = X' j (Q.realise c (e.hom x)).val ∧
+        D.Y j (F.realise b x).val = Y' j (Q.realise c (e.hom x)).val) ∧
+        (∀ j j', j ≠ j' → ∀ a ∈ Vn', ∀ z ∈ O' j, Q.F.proj z = a →
+        ∀ z' ∈ O' j', Q.F.proj z' = a → z ≠ z') ∧
+        (∀ j k, Q.F.mark k c ∉ O' j) ∧
+        ∃ (V' : Set Q.B) (W' : Fin D.m → Set Q.T) (φ' : Fin D.m → Q.T → ℂ)
+          (ψ' : Fin D.m → ℂ → Q.B → Q.T), IsOpen V' ∧ c ∈ V' ∧
+          (∀ i, IsOpen (W' i) ∧ W' i ⊆ Q.F.proj ⁻¹' V' ∧
+            ContMDiffOn 𝓘(ℂ, TotalModel g n) 𝓘(ℂ, ℂ) ω (φ' i) (W' i) ∧
+            ContMDiffOn (𝓘(ℂ, ℂ).prod 𝓘(ℂ, BaseModel g n)) 𝓘(ℂ, TotalModel g n) ω
+              (fun p : ℂ × Q.B => ψ' i p.1 p.2) (Metric.ball (0 : ℂ) 1 ×ˢ V') ∧
+            (∀ z ∈ Metric.ball (0 : ℂ) 1, ∀ t ∈ V',
+              ψ' i z t ∈ W' i ∧ Q.F.proj (ψ' i z t) = t ∧ φ' i (ψ' i z t) = z) ∧
+            (∀ y ∈ W' i, φ' i y ∈ Metric.ball (0 : ℂ) 1 ∧ ψ' i (φ' i y) (Q.F.proj y) = y)) ∧
+          (∀ i, ∀ z ∈ Metric.ball (0 : ℂ) 1, ∀ x : (F.obj b).val.curve.C,
+            (F.realise b x).val = D.ψ i z b → (Q.realise c (e.hom x)).val = ψ' i z c) ∧
+          (∀ k : Fin n, ∃ i, (∀ t ∈ D.V, D.ψ i 0 t = F.F.mark k t) ∧
+            (∀ t ∈ V', ψ' i 0 t = Q.F.mark k t) ∧
+            ∀ j, j ≠ i → (∀ t ∈ D.V, F.F.mark k t ∉ D.W j) ∧ (∀ t ∈ V', Q.F.mark k t ∉ W' j)) := by
+  obtain ⟨D,U,O,X,Y,τ,hU,hc,hO,hp,hX,hY,hτ,hX0,hY0,h0,hpr,hbound,hprod,hinj,hns,
+    hsurj,hmatch,hcoord,hdisj,hm,_,h⟩ := paired_inverse hg F b hne Q c e
+  exact ⟨D,U,O,X,Y,τ,hU,hc,hO,hp,hX,hY,hτ,hX0,hY0,h0,hpr,hbound,hprod,hinj,hns,
+    hsurj,hmatch,hcoord,hdisj,hm,h⟩
 
 end ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.Smoothing
