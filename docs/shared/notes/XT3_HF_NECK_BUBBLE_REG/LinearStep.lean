@@ -221,8 +221,8 @@ theorem cutoff_equation_local {χ : ℂ → ℝ} (hχ : ContDiff ℝ 1 χ)
         ContinuousLinearMap.smulRight_apply]
       abel
     have hbu : b z (pd 1 u z) = b z (pd 1 χ z • Vr z) + χ z • b z (pd 1 Vr z) := by
-      rw [hpu 1, map_add, map_smul]
-    rw [dbar, hpu 1, hpu I, hbu, hb z hz, smul_add, smul_comm I (χ z)]
+      rw [hpu 1, map_add, map_smul (b z) (χ z)]
+    rw [dbar, hbu, hpu 1, hpu I, hb z hz, smul_add I, smul_comm I (χ z)]
     module
   · have hz' : 2 < ‖z‖ := not_le.1 hz
     have h0 : u =ᶠ[𝓝 z] fun _ => 0 := by

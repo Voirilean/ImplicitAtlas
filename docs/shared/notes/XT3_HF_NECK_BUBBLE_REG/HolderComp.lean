@@ -36,8 +36,8 @@ theorem compConst_nonneg {B : ℝ} (hB : 0 ≤ B) (m : ℕ) : 0 ≤ compConst m 
 theorem norm_iteratedFDeriv_fderiv_eq {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup H] [NormedSpace ℝ H] (j : ℕ) (f : F → H) (x : F) :
     ‖iteratedFDeriv ℝ j (fderiv ℝ f) x‖ = ‖iteratedFDeriv ℝ (j + 1) f x‖ := by
-  rw [iteratedFDeriv_succ_eq_comp_left]
-  exact ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => F) H).symm.norm_map _).symm
+  rw [iteratedFDeriv_succ_eq_comp_right]
+  exact ((continuousMultilinearCurryRightEquiv' ℝ j F H).symm.norm_map _).symm
 
 theorem norm_fderiv_eq_iteratedFDeriv_one {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup H] [NormedSpace ℝ H] (f : F → H) (x : F) :
@@ -49,7 +49,7 @@ theorem norm_fderiv_eq_iteratedFDeriv_one {F H : Type} [NormedAddCommGroup F] [N
 /-- Quantitative `HC α m` bound for composition `z ↦ f (y₀ + h z) - f y₀` when `y₀ + h z` stays
 inside an open convex set `U` on which `f` has `‖D^j f‖ ≤ B` for all `j ≤ m + 1`. -/
 theorem HC_comp_on_convex {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {α : ℝ} (hα : 0 ≤ α) (m : ℕ) :
+    {α : ℝ} (m : ℕ) :
     ∀ {H : Type} [NormedAddCommGroup H] [NormedSpace ℝ H]
       {U : Set F} (_hUo : IsOpen U) (_hUc : Convex ℝ U)
       {f : F → H} (_hf : ContDiffOn ℝ ⊤ f U) {B : ℝ} (_hB : 0 ≤ B)
@@ -159,9 +159,8 @@ theorem norm_smulRightL_reCLM_le (G : Type) [NormedAddCommGroup G] [NormedSpace 
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => ?_
   rw [one_mul]
   refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg v) fun z => ?_
-  simp only [ContinuousLinearMap.smulRightL_apply, ContinuousLinearMap.smulRight_apply,
-    Complex.reCLM_apply, norm_smul, Real.norm_eq_abs]
-  rw [mul_comm, Complex.norm_eq_abs]
+  change ‖z.re • v‖ ≤ ‖v‖ * ‖z‖
+  rw [norm_smul, Real.norm_eq_abs, mul_comm, Complex.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (Complex.abs_re_le_abs z) (norm_nonneg v)
 
 theorem norm_smulRightL_imCLM_le (G : Type) [NormedAddCommGroup G] [NormedSpace ℝ G] :
@@ -169,9 +168,8 @@ theorem norm_smulRightL_imCLM_le (G : Type) [NormedAddCommGroup G] [NormedSpace 
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => ?_
   rw [one_mul]
   refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg v) fun z => ?_
-  simp only [ContinuousLinearMap.smulRightL_apply, ContinuousLinearMap.smulRight_apply,
-    Complex.imCLM_apply, norm_smul, Real.norm_eq_abs]
-  rw [mul_comm, Complex.norm_eq_abs]
+  change ‖z.im • v‖ ≤ ‖v‖ * ‖z‖
+  rw [norm_smul, Real.norm_eq_abs, mul_comm, Complex.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (Complex.abs_im_le_abs z) (norm_nonneg v)
 
 /-- `HC α m f C` implies `‖iteratedFDeriv ℝ m f z‖ ≤ 2 ^ m * C` for all `z`. -/
@@ -200,7 +198,7 @@ theorem norm_iteratedFDeriv_le_of_HC {α : ℝ} (hα : 0 < α) (m : ℕ) :
     have hadd : iteratedFDeriv ℝ m (fun x => L1 (pd 1 f x) + L2 (pd I f x)) z =
         iteratedFDeriv ℝ m (fun x => L1 (pd 1 f x)) z +
           iteratedFDeriv ℝ m (fun x => L2 (pd I f x)) z :=
-      iteratedFDeriv_add_apply (L1.contDiff.comp h1c).contDiffAt (L2.contDiff.comp h2c).contDiffAt
+      iteratedFDeriv_add_apply (L1.contDiff.comp h1c) (L2.contDiff.comp h2c)
     rw [hadd]
     refine (norm_add_le _ _).trans ?_
     have hL1 : ‖iteratedFDeriv ℝ m (fun x => L1 (pd 1 f x)) z‖ ≤ ‖L1‖ * ‖iteratedFDeriv ℝ m (pd 1 f) z‖ := by
