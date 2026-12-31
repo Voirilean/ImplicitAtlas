@@ -1,0 +1,57 @@
+\section{Regularity and Pointwise Equation for Decoded Zeros}
+\label{sec:xt3-gw-reg-family-decode-regular}
+
+We establish \texttt{ImplicitAtlas.Full.GW.AtlasFamilyDecode.Regular}: for a good geometric family
+$g$ and good thickening $w$, there exists $r > 0$ such that for all $p$ near $0 \in g.D.\Omega$ and
+all $\xi \in w.\mathrm{dom}(p)$ with $\|\xi\| \le r$ and $(w.f\ p).F(\xi) = 0$, the decoded map
+\[
+  f = (w.\mathrm{tuple}\ p\ \xi).\mathrm{map} \circ (g.D.\mathrm{norm}\ p).\nu : g.D.\mathrm{Riem}\ p \to I.X
+\]
+is $C^\infty$ on the normalization $g.D.\mathrm{Riem}\ p$ and satisfies the pointwise perturbed
+Cauchy--Riemann equation $(w.\mathrm{tuple}\ p\ \xi).\mathrm{Equation}\ g.D.S.\mathrm{input}\ hx$ at
+every point $z \in g.D.\mathrm{Riem}\ p$.
+
+\subsection{Architecture of the Formalization}
+
+The proof is modularized into eight helper modules plus the top-level export under
+\texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/GeometricFamily/Decode/Regular/}:
+
+\begin{enumerate}
+  \item \textbf{\texttt{Helpers.lean}}: Local diffeomorphism transfer of $C^n$-regularity and
+    elementary cylindrical/annular coordinate identities (`disc_eq_of_ne_zero`, `ann_mem_box_strip`).
+  \item \textbf{\texttt{GraphTrick.lean}}: Smoothness bootstrap for an inhomogeneous Cauchy--Riemann
+    system $\partial_y u = A(u)\,\partial_x u + b(z, u)$ on an open set in $\mathbb{C}$ by lifting to
+    the graph $\tilde u(z) = (z, u(z))$ with the block almost-complex structure
+    $\tilde A(z, y)(\zeta, v) = (i\zeta, A(y)v + \mathrm{Im}(\zeta)\,b(z, y))$, which satisfies
+    $\tilde A^2 = -\mathrm{Id}$ when $A(y)\,b(z, y) = \dots$ (using the antilinearity of the
+    perturbation term), together with the holomorphic chart derivative identity
+    `mfderiv_extChartAt_symm_I`.
+  \item \textbf{\texttt{C1.lean}}: Local $C^1$ regularity on the smooth locus $g.D.\mathrm{reg}$
+    derived from the Sobolev embedding (`W^{k,2}_{\mathrm{loc}} \hookrightarrow C^1` for $k \ge 6$)
+    applied to the core disk pieces and open cylindrical neck/end pieces from `w.SpacesAt p`.
+  \item \textbf{\texttt{SmoothReg.lean}}: Extraction of the pointwise GW equation on $g.D.\mathrm{reg}$
+    from `w.ResidueAt p \xi 0` (`gwResidual_eq_zero_of_regular`), followed by $C^\infty$ regularity at
+    every smooth point (`contMDiffAt_top_of_regular`) via `C1.lean`, `GraphTrick.lean`, and
+    `C1SolutionSmooth`.
+  \item \textbf{\texttt{NodeDisc.lean}}: Analytic properties of the exponential cylinder-to-disc map
+    `disc` and construction of smooth local inverses (`exists_cyl_lift`) with explicit derivative
+    bound $\|D\psi(w')\| \le c_2 / (c_1 \|w'\|)$.
+  \item \textbf{\texttt{NodeCoord.lean}}: Construction of a local holomorphic coordinate package
+    `NodeCoordData` around any node preimage $z_0$ (`(g.D.norm p).\nu(z_0) \notin g.D.\mathrm{reg}`),
+    linking the normalization chart $\Phi(w') = \varphi^{-1}(w' + \varphi(z_0))$ to the punctured
+    cylindrical end `g.c.cyl p j b`, showing that $\Phi(B(0,\rho)\setminus\{0\})$ lands in
+    $g.D.\mathrm{reg} \cap g.c.\mathrm{middle}\ p\ 1$.
+  \item \textbf{\texttt{NodeEstimate.lean}}: Continuity on $B(0, \rho')$, chart containment, and the
+    singular derivative estimate $\|Du(w')\| \le K \|w'\|^{\delta - 1}$ on $B(0,\rho')\setminus\{0\}$
+    for the target-chart representation $u(w') = \psi_X(f(\Phi(w')))$, derived from the weighted
+    exponential decay in `w.Embedded` and the chain rule through `NodeCoord.lean`.
+  \item \textbf{\texttt{Node.lean}}: On the punctured ball $B(0,\rho')\setminus\{0\}$, the
+    perturbation vanishes because the image lies in `g.c.middle p 1` (by `G.Labels`), so $u$ solves
+    the homogeneous equation $\partial_y u = A(u)\,\partial_x u$. Rescaling to the unit ball,
+    `PunctureRegularityC1` upgrades $u$ to $C^1$ across $0$, continuity extends the CR equation to
+    $0$, and `C1SolutionSmooth` upgrades $u$ to $C^\infty$ across $0$. Finally, at $z_0$,
+    `NodalPerturbation.pullback` vanishes identically (since $(g.D.\mathrm{norm}\ p).\nu(z_0) \notin g.D.\mathrm{reg}$),
+    so the homogeneous CR equation at $0$ yields the pointwise GW equation at $z_0$.
+  \item \textbf{\texttt{Basic.lean}}: Assembles `SmoothReg` and `Node` on the neighborhood
+    $p \in g.D.\Omega$ to export `proved : ImplicitAtlas.Full.GW.AtlasFamilyDecode.Regular`.
+\end{enumerate}
