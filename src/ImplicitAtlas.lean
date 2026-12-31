@@ -395,6 +395,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Proof
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Sign.Basic
 import ImplicitAtlas.Impl.Full.EQ.ManifoldFaces.Basic
 import ImplicitAtlas.Impl.Full.EQ.OpenOrientationCore.Proof
+import ImplicitAtlas.Impl.Full.EQ.OpenOrientationGeometry.Proof
 import ImplicitAtlas.Impl.Full.EQ.OpenOrientationGermTransfer.Cycles
 import ImplicitAtlas.Impl.Full.EQ.OpenOrientationGermTransfer.Proof
 import ImplicitAtlas.Impl.Full.EQ.OpenOrientationIdentification.Cycles

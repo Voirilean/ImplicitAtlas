@@ -1,0 +1,57 @@
+\section*{EQ\_ORIENTATION\_OPEN\_GEOMETRY}
+
+Pardon, arXiv:1309.2370v6, Definitions 4.1.3, 7.2.4, 7.2.6 and
+(7.2.2)--(7.2.5). This note records the proof of
+\texttt{OpenOrientation.Geometry}: if $(c,\beta,\theta)$ on the restricted
+equivariant corner atlas satisfies \texttt{Valid} and \texttt{Values}, then
+$c$ is pinned by the restricted identification (boundary, face and product
+germs) and $\theta$ has the prescribed germs. The statement takes
+\texttt{GermTransfer} as a premise; its point excision hypothesis is supplied
+by \texttt{pointExcision} over $\mathbb Z$.
+
+\subsection*{Comparison on one chart}
+Fix a stratum, an index set $I$ and the ambient index set $K$, the image of $I$
+under the slot map of the comparison. There are an open pair of chart maps (on
+regular loci and on their boundaries) into the ambient chart, a homeomorphism
+$p$ of obstruction spaces with $p(0)=0$ and equal dimensions, and an
+isomorphism $\psi$ of obstruction lines obtained by pushing forward along $p$.
+The two chart regular dimensions agree. For every foot of the restricted chart
+there is a foot of the ambient chart such that the two local orientation values
+correspond: interior germs go to interior germs and boundary germs to boundary
+germs, with the line vector transported by $\beta$. This is the content of
+\texttt{Valid}; $p$ is the homeomorphism induced by the relabelling, and it is
+equal to the obstruction map occurring in \texttt{Valid}.
+
+\subsection*{The four cases}
+In each case one builds the ambient structure map on the whole source, checks
+that it is continuous and injective and that the square with the two chart
+embeddings commutes, conjugates the given obstruction map by the homeomorphisms
+$p$, applies the pinned (or action) germ of the ambient orientation, and
+transports the germ back with the corresponding implication of
+\texttt{GermTransfer}. Arbitrary germ representatives and obstruction maps of
+the statement are used; none is chosen.
+
+\emph{Boundary.} The ambient map is the inverse of the ambient restriction
+identification. Its image is regular, and it lies in the boundary because the
+smaller stratum is strictly smaller. The regular dimension drops by one.
+
+\emph{Face.} The ambient map is the ambient face identification. The slot and
+stratum compatibilities of the inclusion identify the omitted face.
+
+\emph{Product.} The ambient map is the ambient product identification, and the
+three charts are compared separately. The regular dimensions add; this is
+checked in $\mathbb Z$ from the virtual dimension formula for the two factors
+and the codimension one of the product face. The shuffle sign is
+$(-1)^{d_E\, d'}$ with $d_E$ the dimension of the left obstruction space and
+$d'$ the virtual dimension of the right factor; both are unchanged by the
+comparison.
+
+\emph{Action.} The ambient map is the ambient chart action. The triple, the
+stratum and the index set are aligned before comparing chart points, using the
+action squares of the lift. The values of $\theta$ on top strata are given by
+the top value clause of \texttt{Values}.
+
+The pinned conditions of the ambient orientation are stated for its own
+identification; they are rewritten to the identification of the corner atlas by
+\texttt{identification\_eq}. No pinned condition for the restricted data is
+assumed.
