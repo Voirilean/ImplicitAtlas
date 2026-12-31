@@ -1,0 +1,27 @@
+\section{Proof Summary for \texttt{XT3\_GW\_REG\_CHANGE\_DOWN\_INCL}}
+
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasRegularityChangeDown.InclusionAndDensity}:
+for a thickened map $a$ and regularity orders satisfying $\max(k + 2, 6) \le k_0$,
+with models $M$ of regularity $(k, p)$ and $M_0$ of regularity $(k_0, 2)$:
+
+\begin{enumerate}
+\item \textbf{Source inclusion} ($\forall v \in M_0.U,\; M_0.\xi(v) \in \operatorname{range}(M.\xi)$):
+  In \texttt{PlaneSobolev}, \texttt{PlaneMollify}, \texttt{PlaneCauchy}, and \texttt{PlaneEmbed},
+  we establish that every $W^{k_0, 2}$ function on an open plane domain with $k + 2 \le k_0$
+  admits a classical $C^k$ representative (via mollification and Sobolev embedding into $C^0$ for
+  all weak derivatives of order $\le k$). In \texttt{SourceInclusion}, smooth chart transitions
+  on $X$ and the normalized curve $N$ transfer $C^k$ regularity to every chart of $M.H$, yielding
+  $W^{k, p}$ membership.
+
+\item \textbf{Target density} ($\operatorname{Dense}\{y \in M.Y \mid M.\eta(y) \in \operatorname{range}(M_0.\eta)\}$):
+  Given $y \in M.Y$ and $\varepsilon > 0$, we use a smooth partition of unity $\{\chi_i\}$
+  subordinate to the cores of $M.H$ (\texttt{TargetPartition}) to decompose $s = M.\eta(y) = \sum_i s_i$.
+  Each $s_i$ is compactly supported in chart $i$, so its chart components can be mollified in
+  $W^{k-1, p}$ (\texttt{PlaneMollify}), reconstructed as smooth compactly supported sections $L_{i,\delta}$,
+  and projected to $(J, j)$-antilinear forms $t_{i,\delta} = \operatorname{antiProj}(L_{i,\delta})$
+  (\texttt{TargetFrames}, \texttt{TargetApprox}). Smoothness of transition matrices
+  (\texttt{TargetTransition}) shows $t_{i,\delta} \in \operatorname{range}(M_0.\eta) \cap \operatorname{range}(M.\eta)$,
+  while uniform cross-chart Sobolev bounds (\texttt{TargetLocal}, \texttt{TargetEstimate}) and the
+  smooth matrix multiplier bound for $\operatorname{antiProj}$ yield
+  $\|w_i - y_i\| < \varepsilon / (N + 1)$, hence $\|\sum_i w_i - y\| < \varepsilon$ (\texttt{TargetDensity}).
+\end{enumerate}
