@@ -1,0 +1,10 @@
+\section{High-Order Moving Lift and Residual Map (\texttt{XT3\_GW\_REG\_HIGH\_ORDER})}
+
+We decompose Pardon \S 9.2.3 (\texttt{HighOrder}) into three independent flat sub-obligations in \texttt{AtlasRegularityHighOrder.lean}:
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_HO\_LIFT} (\texttt{MovingLift}): constructs a $C^{\max(1,l)}$-regular moving fibre identification $\varphi$ on an open zero neighbourhood $R_1 \subseteq c.\mathrm{radius}$ under \texttt{EL.evaluationOrder k (max 1 l) p}.
+  \item \texttt{XT3\_GW\_REG\_HO\_DBAR} (\texttt{DbarSmooth}): constructs the $C^{\max(1,l)}$ Cauchy--Riemann residual map $F_{\bar\partial} : M.U \to M.Y$ on an open zero neighbourhood $R_2 \subseteq c.\mathrm{radius}$ representing \texttt{rawDbar}.
+  \item \texttt{XT3\_GW\_REG\_HO\_PERT} (\texttt{PertSmooth}): given any $C^{\max(1,l)}$ moving lift $\varphi$ on $R_1$, constructs the $C^{\max(1,l)}$ perturbation map $F_{\mathrm{pert}} : M.U \times M.E \to M.Y$ on an open zero neighbourhood $R_3 \subseteq R_1$ representing \texttt{rawPert}.
+\end{enumerate}
+
+For $k_0 = \max(1, l) + 2$ and $p > 1$, we have $(k - \max(1,l))p \ge 2p > 2$, establishing \texttt{EL.evaluationOrder k (max 1 l) p}. Restricting the coordinate radius to $R = R_2 \cap R_3$ and setting $F(q) = F_{\bar\partial}(q.1) + F_{\mathrm{pert}}(q)$ yields a valid \texttt{Chart M} whose residual $F$ and moving lifts $\varphi$ have regularity $\max(1, l) \ge l$.

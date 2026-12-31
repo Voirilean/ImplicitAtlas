@@ -1066,6 +1066,7 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Tube.
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Tube.Pair
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Tube.Transport
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Tube.Window
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.ChartNem
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.ChartW
