@@ -1174,6 +1174,12 @@ import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Forwa
 import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Graph
 import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Local
 import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Sobolev
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.Basic
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.CompactDiff
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.Connection
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.GlueTensor
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.LocalFrame
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.LocalTensor
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic

@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Existence of the Split Cauchy--Riemann Operator and Compact Difference (\texttt{XT3\_GW\_REG\_NORM\_OPERATOR})}
+\author{Voirilean Formalization Note}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Literature Reference}
+This note documents the Lean 4 formalization of
+\texttt{ImplicitAtlas.Full.GW.NodalIndex.OperatorExistence}
+in the module family
+\texttt{ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence},
+following Pardon~\cite[Appendix B.4--B.5, Lemma B.5.2, (B.5.8), (B.10.5)]{pardon2016}
+(\href{https://arxiv.org/abs/1309.2370}{arXiv:1309.2370v6}).
+
+Given a nodal curve $\Gamma$, a compact normalized bundle $B = (S, T, J, \Gamma_{\mathrm{conn}}, F)$
+over the compact Riemann surface normalization $\widetilde{C} = \Gamma.N$ with holomorphic charts,
+a divisor $d$ and smooth splitting frames $\tau$ (\texttt{SplitFrames}), a standing Sobolev order
+$k \ge 6$ (\texttt{IsStandingOrder}), Banach realizations $R_W$ of $W^{k,2}(\widetilde{C}, V)$ and
+$R_Y$ of $W^{k-1,2}(\widetilde{C}, \Omega^{0,1}\otimes_{\mathbb{C}} V)$, and a bounded operator
+$D : W \to Y$ acting as $B.\mathrm{localOperator}$, we construct a modified smooth connection
+$\Gamma_0$ on the same bundle $(S, T)$ such that the resulting Cauchy--Riemann operator
+$D_0 : W \to Y$ annihilates every local constant complex combination of the frame $\tau$ away
+from the divisor support, and the difference $D - D_0 : W \to Y$ is a compact operator.
+
+\section{Proof Architecture}
+The implementation is decomposed into five modular Lean files:
+\begin{enumerate}
+  \item \texttt{LocalFrame.lean}: Converts between $\mathbb{R}^2$ (\texttt{PlaneCoord}) and
+  $\mathbb{C}$, establishes the Cauchy--Riemann equations for holomorphic chart transitions,
+  proves the $\mathbb{R}$-linear Leibniz rule for the $(0,1)$-operator $B.\mathrm{localOperator}$
+  under multiplication by holomorphic scalar functions, and constructs the smooth local frame
+  equivalence $\mathrm{localFrameEquiv}$ on each \texttt{SplitFrames} neighborhood.
+  \item \texttt{LocalTensor.lean}: Defines the local $(0,1)$-endomorphism matrix
+  \[
+    \mathrm{localZ}_b(y) \cdot (\mathrm{localFrame}_b(y)(v))
+    \;=\; -\,(B.\mathrm{localOperator}\ b).\mathrm{applySmooth}(\mathrm{localFrame}_b(\cdot)(v))(y),
+  \]
+  and proves that $\mathrm{localZ}_b$ is $C^\infty$ on each \texttt{SplitFrames} chart domain
+  via smooth matrix inversion.
+  \item \texttt{GlueTensor.lean}: Proves that $\mathrm{localZ}_b$ is independent of the choice
+  of \texttt{SplitFrames} neighborhood by holomorphic gauge invariance off the isolated divisor
+  points and continuity across the punctures (\texttt{eqOn\_of\_eqOn\_diff\_pair}), glues the
+  local tensors into a global smooth tensor $\mathrm{splitZ}$, and verifies the tensor
+  transformation law
+  \[
+    \mathrm{splitZ}_b(\varphi_{ab}(y)) \cdot T_{ab}(x) \;=\; F_{ab}(x) \cdot \mathrm{splitZ}_a(y).
+  \]
+  \item \texttt{Connection.lean}: Defines the modified connection
+  $\Gamma_{0,a}(y) = (\Gamma_a(y,0) + Z_a(y),\; \Gamma_a(y,1) - J_a(y) Z_a(y))$, verifies its
+  connection transformation law using $J_b^2 = -1$, $T_{ab} J_a = J_b T_{ab}$, and the
+  $(0,1)$-cocycle identity $(c_0 - c_1 J_b) F_{ab} = T_{ab}$, verifies smoothness, shows that
+  $((B_0.\mathrm{localOperator}\ a).B)(y) = (B.\mathrm{localOperator}\ a).B(y) + Z_a(y)$, and
+  deduces that $B_0.\mathrm{localOperator}$ annihilates $\tau$ away from the support of $d$.
+  \item \texttt{CompactDiff.lean} and \texttt{Basic.lean}: Obtains the bounded extension
+  $D_0 : W \to Y$ of $B_0.\mathrm{localOperator}$ from \texttt{CompactFredholm.proved}, proves
+  via the weak equation and the fundamental lemma of the calculus of variations that
+  $R_Y.\mathrm{sec}((D - D_0)\xi)_a = -Z_a \cdot R_W.\mathrm{sec}(\xi)_a$ almost everywhere on
+  each chart core, and deduces compactness of $D - D_0$ from Rellich compactness
+  (\texttt{exists\_cauchy\_subseq}) and the smooth zero-order multiplier bound
+  (\texttt{chartVec\_mul\_le}).
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{pardon2016}
+John Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves},
+Geometry \& Topology \textbf{20} (2016), no.~2, 779--1034,
+\href{https://arxiv.org/abs/1309.2370}{arXiv:1309.2370v6}.
+\end{thebibliography}
+
+\end{document}
