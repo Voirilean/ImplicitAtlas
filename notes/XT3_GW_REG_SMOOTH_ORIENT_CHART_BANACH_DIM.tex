@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_DIM: Kernel Dimension of a Banach Slice}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Goal}
+Prove \texttt{ImplicitAtlas.Full.GW.SmoothOrient.BanachStages.BanachSliceKerDim}:
+at a smooth regular point $x$ of the thickened moduli locus
+$Z = \mathrm{locus}(J,\beta,\alpha)$ (which is Hausdorff and locally Euclidean of
+dimension $m$), any pre-slice $s : \mathrm{BanachSlicePre}\,x$ satisfies
+\[
+  \dim_{\mathbb{R}} \ker(D_0 s.F) = m.
+\]
+
+\section*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Local parametrization and surjectivity (\texttt{banach\_ift\_local\_surj}).}
+    Set $k = \dim_{\mathbb{R}} \ker(D_0 s.F)$. Choose a basis of $\ker(D_0 s.F)$
+    and extend its coordinate functionals by Hahn--Banach to a continuous linear map
+    $p : E \to \mathbb{R}^k$. Then $\Phi(w) = (p(w), s.F(w))$ has invertible
+    derivative at $0$, so the strict inverse function theorem gives a local
+    homeomorphism $\varphi$ near $0$. Setting $\gamma(v) = \varphi^{-1}(v,0)$ on an
+    open neighborhood $O \ni 0$ in $\mathbb{R}^k$ yields a continuous injective
+    parametrization of $\{w \in B \mid s.F(w) = 0\}$ near $0$ which is locally
+    surjective: for every open $U_O \subseteq O$ containing $0$, the open
+    neighborhood $V = \varphi.\mathrm{source} \cap p^{-1}(U_O)$ satisfies
+    $V \cap \{w \in B \mid s.F(w)=0\} \subseteq \gamma(U_O)$.
+  \item \textbf{Readout map.}
+    Composing with $s.\mathrm{readout}$ gives $\psi = s.\mathrm{readout} \circ \gamma : O \to Z$,
+    which is continuous, injective on $O$, sends $0$ to $x$, and (via
+    $s.\mathrm{nhds\_readout}$) maps every open neighborhood $U_O \subseteq O$ of $0$
+    to a neighborhood of $x$ in $Z$.
+  \item \textbf{Dimension equality (\texttt{dim\_eq\_of\_locallyEuclidean\_and\_param}).}
+    Using \texttt{SameDimensionOpen.isOpen\_image\_of\_injOn} (Brouwer invariance of
+    domain) and zero-padding $\mathbb{R}^b \hookrightarrow \mathbb{R}^a$, any
+    continuous injection from a nonempty open subset of $\mathbb{R}^a$ into
+    $\mathbb{R}^b$ forces $a \le b$ (\texttt{le\_of\_continuousOn\_injOn}).
+    Restricting $\psi$ to a small ball $B_k \subseteq \overline{B}_k \subseteq O \cap \psi^{-1}(U_Z)$
+    into a locally Euclidean chart $U_Z \simeq \mathbb{R}^m$ gives a continuous
+    injection $B_k \to \mathbb{R}^m$, hence $k \le m$. Conversely, $\psi|_{\overline{B}_k}$
+    is a homeomorphism onto its image (compact-to-Hausdorff) and $\psi(B_k) \in \mathcal{N}(x)$,
+    yielding a continuous injection from a nonempty open set $W_m \subseteq \mathbb{R}^m$
+    into $\mathbb{R}^k$, hence $m \le k$. Therefore $k = m$.
+\end{enumerate}
+\end{document}
