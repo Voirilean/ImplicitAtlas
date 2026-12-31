@@ -1,0 +1,63 @@
+\section{适配辅助标记的局部加法与复线性比较}
+\label{sec:xt3-gw-reg-family-plumbing-tube}
+
+参见 J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，附录 B.3 开头至定义
+B.3.1、式 (B.3.1)--(B.3.2)。原文取使 $D$ 全测地的度量及保持 $J$ 的联络，
+只在近对角线使用最短测地线给出的比较。这里证明
+\texttt{AtlasPlumbing.TubeProblem} 规定的局部性质。以下声明均在
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Tube}
+内。给定的 $D$ 带边界，且没有全局闭性假设。适配只在原切片的有限个辅助像点处
+要求。对这些特定局部性质的构造未找到直接文献出处，采用自研路线。
+证明没有构造全局测地流或联络。
+
+\paragraph{有限点的适配。}
+由 (B.1.5) 的入射条件，所有中心辅助像点都在 $D^\circ$。
+\texttt{adapted} 对其像集作有限归纳，故重复像点只处理一次，空集情形使用
+\texttt{Vertical.exists\_localAddition}。若已有局部加法 $e$，新点为 $x$，
+取 $D$ 在 $x$ 的适配坐标 $c$，写 $L=dc_x$。
+令 $\rho(x)=1$，取光滑函数 $\rho$ 的闭支集在 $c$ 与 $x$ 的切丛平凡化
+共同定义域内，并避开已处理各点。用该平凡化把 $v\in T_y X$ 读作 $w\in T_xX$，
+在 $c$ 内给 $c(e_y(v))$ 加上
+\[
+ \rho(y)\bigl(c(x)+Lw-c(e_x(w))\bigr).
+\]
+\texttt{offsetDeriv} 证明括号项的值和一阶导数在零处消失。
+\texttt{patchNear} 和 \texttt{patchDeriv} 分别给出零截面附近的切丛光滑性和
+竖直导数不变。在 $x$ 处新值的坐标是 $c(x)+Lv$。用定义中的法向满射 $p$ 及
+$T_x D=\ker(pL)$ 得到双向适配条件，见 \texttt{adaptOne}。
+
+\paragraph{两个逆函数问题。}
+\texttt{ends} 对 $a\ne1$ 考虑
+$F_a(m,v)=(e_m(av),e_m(v))$。切丛平凡化及基底坐标下零截面处的导数为
+$(u,w)\mapsto(u+aw,u+w)$，由两条坐标轴上的导数及线性性得到
+（\texttt{coord\_bijective}）。\texttt{invert} 在有限维模型空间应用逆函数定理。
+\texttt{globalInverse} 对紧零截面 $K$ 应用管状引理，因
+$K\times K$ 包含于条件 $F_a(s)=F_a(t)\Rightarrow s=t$ 的内部，
+可缩得整个 $K$ 的单射邻域。局部逆与单射邻域上的统一逆在每个像点附近一致。
+\texttt{endpoints} 由此同时处理 $a=0$ 的对数和 $a=-1$ 的中点。
+后者在两端交换时对应 $v\mapsto-v$，故 \texttt{midpoint} 在对角线附近给出
+交换不变的 $m=\mu(x,y)$。
+
+\paragraph{运输。}
+\texttt{front} 和 \texttt{back} 是切丛局部平凡化的互逆纤维坐标。
+用有限覆盖及从属于它的光滑单位分解 $\rho_i$，置
+\[
+ B_{xy}=\sum_i\rho_i(x)\,\mathrm{back}_{i,y}\,\mathrm{front}_{i,x},
+ \qquad A_{xy}=B_{xy}-J_y B_{xy}J_x.
+\]
+在各对角点附近，每个非零项的两端同时落在相应坐标域内。
+\texttt{operatorAt} 用有限基逐列证明算子光滑。
+\texttt{averageNear} 用 \texttt{TameJ.smooth} 给出 $A$ 的局部矩阵光滑性。
+由 $J^2=-1$，$A$ 交织 $J$ 且 $A_{xx}=2\,\mathrm{id}$，故在对角线附近可逆。
+\texttt{transport} 取 $P_{xy}= A_{my}A_{mx}^{-1}$，共同中点的对称性立即给出
+$P_{yx}P_{xy}=1$。\texttt{ratioAt} 在同一平凡化中使用可逆元上求逆的光滑性，
+得到作用在任意输入切向量上的总空间光滑性。
+
+\paragraph{共同缩域。}
+\texttt{Basic.build} 先取零截面附近满足左逆和光滑性条件的开集，再将
+满足右逆、逆像落在该开集及运输条件的开目标与其交换像相交，并按 $F_0$ 拉回
+缩小源。\texttt{windows} 对 $[0,1]\times\{(x,x)\}$ 应用管状引理，
+同时控制 $(x,z)$、$(x,t\log_x z)$ 及 $(w,e_x(t\log_x z))$ 的定义域，
+故覆盖两端点和任意另一支 $w$。\texttt{Basic.proved} 将这一构造用于同一个
+适配局部加法，得到原卡的全部结论。
