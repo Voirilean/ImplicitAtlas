@@ -1,0 +1,35 @@
+\section*{Proof Summary: \texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_RETURN}}
+
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyFibres.ReturnExist}: for any good geometric family
+$g : G(I)$ and good fiber spaces $S : \mathrm{FiberSpaces}(g)$, there exists a family of bounded
+$\mathbb{R}$-linear pullback maps $\mathrm{back}_p : S.H(p) \to_L S.H(0)$ satisfying
+$S.\mathrm{Return}(p, h, \mathrm{back}_p(h))$ on a neighborhood of $p = 0$.
+
+\subsection*{Modular Architecture}
+\begin{enumerate}
+  \item \textbf{\texttt{WeakLeibniz.lean}}: Weak product rule and higher-order Leibniz formula
+  for chart weak derivatives (\texttt{hasCovJet\_mat\_mul}) under smooth matrix multiplication.
+  \item \textbf{\texttt{WeightedBounds.lean}}: Weighted $W^{k,2}_\delta$ norm bound
+  (\texttt{hasWeightedNormSq\_mat\_mul}) for multiplication by a smooth matrix with bounded
+  iterated directional derivatives up to order $k$.
+  \item \textbf{\texttt{StripExt.lean}}: Zero-extension of a neck section vanishing for
+  $s > 3S + 1$ from the finite cylinder $(0, 6S)$ to the positive end $(0, \infty)$ with
+  weight factor $e^{4|\delta|}$ (\texttt{hasPieceNormSq\_extZero}).
+  \item \textbf{\texttt{SeamRefl.lean}}: Invariance of periodic weighted Sobolev norms under
+  the seam involution $y \mapsto \mathrm{seam}_a(y) = (6S - s, \tau - t)$ (\texttt{hasPieceNormSq\_seam}).
+  \item \textbf{\texttt{Pointwise.lean}}: Well-defined global $(0,1)$-form pullback
+  $\mathrm{returnForm}(p, h)$ glued from core-patch $(0,1)$-projections and neck/end parallel
+  transport with smooth cutoff $g.\mathrm{cut}.b(s - 3S)$, proving all three overlap
+  compatibilities (core--core, core--cylinder, cylinder--cylinder), $(0,1)$-antilinearity,
+  and $\mathbb{R}$-linearity.
+  \item \textbf{\texttt{CoreEstimate.lean}}: Expresses $g.\mathrm{coreForm}_0(\mathrm{returnForm}(p, h), i)$
+  as a smooth matrix multiple of $g.\mathrm{coreForm}_p(h, i)$ on $\mathrm{disk}(2)$, using
+  holomorphic chart transitions on the normalizing surface to cancel complex scaling factors,
+  yielding uniform \texttt{CompactSq} bounds on $\mathrm{disk}(1)$.
+  \item \textbf{\texttt{NeckEstimate.lean}}: Establishes \texttt{CylSq} bounds at each node $j$:
+  exact agreement for $p_j = 0$, and smooth triple-loop parallel transport + cutoff + seam
+  reflection + zero extension for $p_j \neq 0$.
+  \item \textbf{\texttt{Basic.lean}}: Proves uniqueness and nonnegativity of \texttt{TargetSq}
+  norms, lifts $\mathrm{returnForm}_p \circ S.\mathrm{form}_p$ to $S.H(p) \to_L S.H(0)$ via
+  $S.\mathrm{SpacesAt}(0)$, and verifies $S.\mathrm{Return}$ near $0$.
+\end{enumerate}
