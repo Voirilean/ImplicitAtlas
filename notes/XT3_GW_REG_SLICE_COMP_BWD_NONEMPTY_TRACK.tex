@@ -1,0 +1,36 @@
+\section{Local Continuous Tracking for Nonempty Thickenings}
+
+This note documents the proof of \texttt{XT3\_GW\_REG\_SLICE\_COMP\_BWD\_NONEMPTY\_TRACK}
+(\texttt{ImplicitAtlas.Full.GW.SliceHomeoBwdNonemptyStages.NonemptyTrack}).
+
+\subsection{Architecture}
+The implementation under
+\texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/SliceComparison/Comp/Bwd/Nonempty/Track/}
+is split into modular Lean files:
+\begin{enumerate}
+  \item \texttt{CauchyBounds.lean}: Complex Cauchy integral $C^1$ derivative bounds on discs for
+    holomorphic maps.
+  \item \texttt{PatchPullback.lean}: For each thickening datum $i \in B$, constructs a holomorphic
+    curve patch $Q_i$ from the atlas, smooth local family isomorphism $(f_i, u_i)$ around
+    $a.\varphi_i$, open neighborhood $V_{\mathrm{patch}} \ni [a]$ in \texttt{thickenedTopology gm},
+    continuous base maps $c_i : V_{\mathrm{patch}} \to Q_i.B$, and fibre marked-curve isomorphisms
+    $\kappa_i$ for every representative $r$ with $[r] \in V_{\mathrm{patch}}$.
+  \item \texttt{HolomorphicCompare.lean}: Compares holomorphic fibre charts across indices
+    $i_0, i \in B$ via the holomorphic curve patch charts and Cauchy bounds.
+  \item \texttt{LocalTrivSmooth.lean}: Smoothness of local fibre trivializations and chart
+    pullbacks on compact subdiscs.
+  \item \texttt{PertTermSmooth.lean}: Smoothness and $C^1$ stability of the individual thickening
+    perturbation terms on local charts.
+  \item \texttt{ThickenedChartPDE.lean}: Rewrites the thickened $J$-holomorphic curve equation in
+    local chart coordinates on a disc as $\partial_y v - A(v)\partial_x v = F(z, v(z))$.
+  \item \texttt{RhsCloseness.lean}: Uniform $C^1$ closeness of the right-hand side perturbation
+    fields $F_r \to F_{r_0}$ on compact chart balls as $[r] \to [r_0]$.
+  \item \texttt{PerturbedC1.lean}: Applies \texttt{PerturbedC1Close} to deduce local $C^1$
+    convergence of chart pullbacks $v_r \to v_{r_0}$ around smooth points.
+  \item \texttt{TransverseTrack.lean}: Combines \texttt{PerturbedC1.lean} with the local
+    transverse zero theorem to prove \texttt{exists\_unique\_transverse\_track}, yielding continuous
+    tracking of each transverse divisor intersection inside a prescribed open neighborhood.
+  \item \texttt{Basic.lean}: Assembles the curve patch $Q_0 = Q_{i_0}$, stabilizing tracks $w$,
+    and pairwise separated hypersurface intersection tracks $x$ on a finite intersection open
+    neighborhood $V_0 \ni [a]$ to prove \texttt{NonemptyTrack}.
+\end{enumerate}
