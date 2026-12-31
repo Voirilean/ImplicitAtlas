@@ -1,0 +1,33 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{Pardon (B.6.3): Vanishing of Linearized Residual on Retained Nodes}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Target.}
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyLinearNeck.RetainedNodeZero}
+in \texttt{Residual/Lin/Neck/Zero/Basic.lean}.
+
+\paragraph{Proof Outline.}
+Fix $p \in g.D.\Omega$ near $0$ with $p_1(j) = 0$ (so node $j$ is retained).
+\begin{enumerate}
+  \item By \texttt{g.Preglue} and \texttt{w.Insert}, on both open cylinder ends
+        $\{y \in \mathbb{R}^2 : y_1 > 0\}$ of node $j$, the preglued map $g.u(p)$
+        and preglued kernel field $w.\mathrm{pre}(p, x)$ coincide with their
+        central-fibre counterparts at $p = 0$.
+  \item Using \texttt{pieceNormSq\_contDiffAt} and \texttt{exists\_local\_inverse\_chart},
+        the exponentiated maps $u_t = (w.\mathrm{tuple}\,p\,(t \cdot w.\mathrm{pre}\,p\,x)).\mathrm{map} \circ \nu_p$
+        and $u_t^0 = (w.\mathrm{tuple}\,0\,(t \cdot x)).\mathrm{map} \circ \nu_0$
+        are differentiable at every cylindrical point with $0 \le y_0 < 1 < \infty$ and $y_1 > 0$.
+        Since the perturbation pullback $\lambda$ vanishes on $g.c.\mathrm{middle}\,p\,1$,
+        the nonlinear residuals $g.\mathrm{neckForm}$ agree for all $t$ near $0$.
+  \item Differentiating at $t = 0$ via \texttt{w.EquationAt} and using $(w.f\,0).D\,x = 0$,
+        the linearized residual $g.\mathrm{neckForm}\,p\,(\mathrm{kernelDefect}\,w\,p\,x)\,j\,d$
+        vanishes on $0 \le y_0 < 1$, and hence on the full open strip by integer shift
+        periodicity of $g.c.\mathrm{cyl}$.
+  \item By uniqueness of \texttt{HasPieceNormSq} on \texttt{bubbleEnd}
+        (\texttt{hasPieceNormSq\_bubbleEnd\_unique\_of\_eqOn}), both end contributions
+        are $0$, giving $b = 0$.
+\end{enumerate}
+\end{document}
