@@ -1,0 +1,28 @@
+\section{Empty-Family Forward Slice Comparison (\texttt{XT3\_GW\_REG\_SLICE\_COMP\_FWD\_EMPTY})}
+
+For $B = \emptyset$ (\texttt{IsEmpty ↥B}), the assembled slice perturbation vanishes identically
+($S.\mathrm{sum} = 0$), so every solution $z \in S.\mathrm{Solutions}$ yields a smooth
+$J$-holomorphic map $u_z : C_z \to X$ on $C_z = \mathrm{dropAux}(S.P.\mathrm{obj}(z.\mathrm{base}))$
+representing $\beta$.
+
+\subsection{Open Stability Neighborhood (\texttt{Stability.lean})}
+If $S.\mathrm{stab}.\ell = 0$, $C_z \cong S.P.\mathrm{obj}(z.\mathrm{base})$ is already
+Deligne--Mumford stable. Otherwise, for each auxiliary mark $i \in \mathrm{Fin}\, S.\mathrm{stab}.\ell$,
+we take a smooth fibre disc chart around $S.P.F.\mathrm{mark}(n+i, S.s)$ via
+\texttt{Move.get\_disc}. Transversality of $S.\mathrm{stab}.D$ at $S.\mathrm{center}$ gives a
+point $w_1$ in the disc where $S.\mathrm{center}.\mathrm{map}$ leaves the compact divisor
+$S.\mathrm{stab}.D.\mathrm{carrier}$. By compactness of $S.\mathrm{stab}.D.\mathrm{carrier}$ and
+Hausdorff convergence of graphs, $u_z$ avoids $S.\mathrm{stab}.D.\mathrm{carrier}$ at the local
+section $q_1(z.\mathrm{base})$ while mapping the $(n+i)$-th mark into
+$S.\mathrm{stab}.D.\mathrm{interior}$ in the same connected component of the normalization,
+establishing \texttt{mapStable} via \texttt{mapStable\_of\_noConst\_hol} on an open neighborhood
+$U \ni \langle S.\mathrm{center}, h \rangle$.
+
+\subsection{Gromov Continuity (\texttt{Continuity.lean})}
+At each $z_0 \in U$, we rigidify $C_{z_0}$ by $\rho : \mathrm{DM.Rigidification}$, extend the
+$\rho.\ell$ smooth points to continuous local sections via \texttt{Move.get\_disc}, apply
+\texttt{Move.change\_labels} to classify into a holomorphic patch $R$, and compose with
+$R.\mathrm{total}$ (continuous by \texttt{DMClassify.Basic.proved}). A finite cover of the
+compact graph of $z_0$ shows that Hausdorff closeness in $S.\mathrm{input.graphMetric}$ implies
+Hausdorff closeness of the universal-curve graphs in $D.\mathrm{product}$, yielding continuity
+into $\tau\,B$ via \texttt{PresentsGromov}.
