@@ -1,0 +1,23 @@
+\section*{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_NECK\_EXIST: Weighted Sobolev Norm Existence for the Neck Directional Derivative}
+
+We formalize \texttt{ImplicitAtlas.Full.GW.AtlasFamilyResidualNeck.UniformNeckDiffExist} (Pardon B.8.2): for every good geometric family $g$ and good thickening $w$, there exists $R > 0$ such that for all $p$ sufficiently close to $0 \in g.D.\Omega$, all $\xi \in (w.f\, p).X$ with $\|\xi\| \le R$, and all $\zeta \in (w.f\, p).X$, there exists $b : \mathrm{Fin}\ g.D.N \to \mathbb{R}$ with
+\[
+  \mathrm{CylSq}\ \mathrm{false}\ (g.D.k - 1)\ g.D.\delta\ (p.1\, j)\ (g.\mathrm{neckForm}\ p\ (\mathrm{diffForm}\ w\ p\ \xi\ \zeta)\ j)\ 0\ (b\, j)
+\]
+for every node $j$.
+
+\subsection*{Proof Architecture}
+
+\begin{enumerate}
+  \item \textbf{Smooth Pointwise Operator \& Directional Derivative (\texttt{SmoothOp.lean}).}
+    Using the tubular neighborhood \texttt{g.tube} and the fixed node frame \texttt{g.nodeFrame j}, we express the pulled-back $\bar\partial$-form on a neck/end cylinder (where the perturbation $\lambda$ vanishes on $g.c.\mathrm{middle}\ p\ 1$) as a smooth operator $\mathrm{nform2}$ in $(x, v, \partial_1 x, \partial_1 v, \partial_2 x, \partial_2 v)$ on the open set $\mathrm{exp2Dom}\ g\ j \subseteq I.V \times I.R$. Differentiating along $t \mapsto (v + t w, \partial v + t \partial w)$ yields the explicit finite-sum formula $\mathrm{dnform2}$ whose coefficients are $C^\infty$ on $\mathrm{exp2Dom}\ g\ j$.
+
+  \item \textbf{Weak Jets and $L^2_\delta$ Integrability (\texttt{WeakProdComp.lean}, \texttt{WeakJetComp.lean}, \texttt{RemDecay.lean}, \texttt{WeightedL2.lean}).}
+    For any smooth $F \in C^\infty(\Omega, \mathbb{R})$ and $z : \mathbb{R}^2 \to \kappa \to \mathbb{R}$ of class $C^{k-2} \cap W^{k-1,2}_\delta$ with compact image in $\Omega$ and exponential derivative decay $O(e^{-\delta \mathrm{dist}})$ up to order $k-2$, we construct the explicit weak jet $\mathrm{compJet}\ F\ z\ J_z\ (k-2)$ up to order $k-1$ and prove that its top-order derivatives lie in $L^2_\delta$ by combining the Fa\`a di Bruno remainder bound (\texttt{RemDecay.lean}) with the top-order weak jet of $z$. Likewise, for a product $A \cdot g$ of a $C^{k-2} \cap W^{k-1,2}_\delta$ coefficient $A$ (with $L^\infty$ derivatives up to order $k-2$) and a $C^{k-3} \cap W^{k-1,2}_\delta$ factor $g$ (with $L^\infty$ zeroth-order bound and $L^2_\delta$ derivatives up to order $k-1$), the Leibniz jet $\mathrm{mulJet}\ J_A\ J_g$ is a valid covariant weak jet of order $k-1$ in $L^2_\delta$.
+
+  \item \textbf{Regularity of $\mathrm{flatPlane}$ and $\mathrm{neckField}$, and Pointwise Formula (\texttt{FlatAndField.lean}, \texttt{FieldReg.lean}, \texttt{PointwiseFormula.lean}).}
+    We prove that $\mathrm{flatPlane}\ g\ p\ j\ b$ is $C^\infty$ on an open neighborhood of $\mathrm{valid}(p.1\, j)$, periodic in the $S^1$ coordinate, and decays as $O(e^{-\delta \mathrm{dist}})$ up to order $k$. Using collar transitions to core charts and interior Sobolev embedding, $\mathrm{neckField}\ p\ (w.\mathrm{fld}\ p\ \xi)\ j\ b$ is $C^{k-2}$ on all of $\mathrm{valid}(p.1\, j)$, and the pair $(\mathrm{flatPlane}, \mathrm{neckField}_\xi)$ maps $\mathrm{valid}(p.1\, j)$ into a compact subset $K \subseteq \mathrm{exp2Dom}\ g\ j$. By continuity on $\mathrm{valid}$, the strip identity $g.\mathrm{neckForm} = \mathrm{nform2}$ extends to all of $\mathrm{valid}$, and differentiating at $t=0$ gives $g.\mathrm{neckForm}\ p\ (\mathrm{diffForm}\ w\ p\ \xi\ \zeta)\ j\ b\ y\ (a,i) = \mathrm{dnform2}(\dots)$.
+
+  \item \textbf{Assembly (\texttt{Basic.lean}).}
+    Choosing $R = r_0 / 2$ from $w.\mathrm{Embedded}$ guarantees $\xi + t\zeta \in w.\mathrm{dom}\ p$ for $|t|$ near $0$. From $g.\mathrm{SourceSq}$ for $\xi$ and $\zeta$ (via $w.\mathrm{SpacesAt}\ p$), we extract order-$k$ weak jets $J_\xi, J_\zeta$ in $L^2_\delta$, shift them by one derivative to obtain order-$(k-1)$ weak jets for $\partial_a v_\xi$ and $\partial_a v_\zeta$, apply \texttt{hasCovJet\_comp\_top}, \texttt{inWeightedL2\_compJet\_top}, \texttt{hasCovJet\_mul\_c1}, \texttt{inWeightedL2\_mulJet}, and \texttt{hasPieceNormSq\_exists\_of\_inWeightedL2} to each summand of $\mathrm{dnform2}$, and verify continuity and $S^1$-periodicity to conclude $\mathrm{CylSq}\ \mathrm{false}\ (g.D.k - 1)\ g.D.\delta\ (p.1\, j)$ for every node $j$.
+\end{enumerate}
