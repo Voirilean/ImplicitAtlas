@@ -1,0 +1,41 @@
+\section*{Pardon B.8.2 on the core disks}
+This is the reduction for \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_CORE}.
+See John Pardon, arXiv:1309.2370v6, Appendix B.4, (B.5.1--2)
+and (B.8.2--10), especially pp.\ 153--154.
+The calculation in the fixed core frame uses the full transported operator
+of B.5, including its coefficient and all moving marked points.
+The theorem \texttt{reduce\_core} has three explicit proof inputs
+\texttt{BufferRegular}, \texttt{CoordinateExpression} and \texttt{Superposition}.
+The final declaration \texttt{Basic.proved} applies it to the three corresponding proofs.
+
+For each source field, \texttt{source\_disk} bounds the squared energy on each
+unit disk by $\|x\|^2$, keeping both end constants at a retained node.
+Weak derivatives are taken on the open disk of radius two.
+Their local integrability suffices for the lower order regularity input.
+On the unit disk the norm sums the actual ordered derivative components
+through order $k-1$.  The linear relation in \texttt{Lift} retains the
+representative on the larger disk separately from its inner energy vector.
+In particular the argument requires no estimate of outer point values by inner energy.
+
+With the moving point radius $R$ and the embedding radius $T$, start with
+$\rho=\min(2R,T)$ and the larger of the given derivative bounds.
+The first-jet formula uses the marked coordinates as independent variables.
+The compact base set for uniform estimates contains every marked coordinate
+in the closed unit disk, inside the larger chart.  The perturbation is defined
+on the whole regular fibre product.  Only pointwise smoothness is needed on
+the outer annulus.  The superposition estimate yields $0<r\le\rho$ and
+a bound $M>0$ for the second derivative on the inner energy space, uniform in
+the nearby parameters and charts.  The final radius is $r/3$, so even
+$\|x+h\|\le 2r/3$ lies in the open ball.
+
+By \texttt{identify\_deriv} one projects to a coordinate direction and uses the
+inverse frame to recover the actual pointwise derivative.
+By \texttt{identify\_zero} the derivative at zero is the prescribed operator
+on every point of the larger disk.  The two convex mean value estimates
+\texttt{lip\_of\_second} and \texttt{taylor\_of\_second} give, respectively,
+$M\|x\|\|\zeta\|$ and $M\|h\|^2$.  For the latter estimate one applies the mean
+value inequality to $y\mapsto F(y)-D(x)y$ on the closed ball about $x$
+of radius $\|h\|$.  In \texttt{lift\_estimates} subtraction in the same
+linear relation preserves the required weak jets.
+Squaring and summing over $m$ charts via \texttt{sum\_bound} gives the
+common positive constant $mM^2+1$, including the empty sum.
