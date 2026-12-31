@@ -3883,6 +3883,7 @@ import ImplicitAtlas.Specs.Full.GW.MarkedNodes
 import ImplicitAtlas.Specs.Full.GW.NormalizationFrameParts
 import ImplicitAtlas.Specs.Full.GW.NormalizationIndexSplit
 import ImplicitAtlas.Specs.Full.GW.SliceComparisonStages
+import ImplicitAtlas.Specs.Full.GW.SliceHomeoBwdNonemptyStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoBwdStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientStages
