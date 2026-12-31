@@ -1,0 +1,30 @@
+\section{Proof of \texttt{XT3\_GW\_REG\_SLICE\_COMP\_CENTER}}
+
+We prove \texttt{SliceHomeoCenter} for any assembled B.1 slice $S$ around a stable
+thickened map $a$:
+
+\begin{enumerate}
+  \item \textbf{Normalization biholomorphism}: We form
+  $\Phi = S.\mathrm{iso}.\mathrm{lift} \circ_{\mathrm{trans}} S.P.\mathrm{norm}(S.s)$
+  from $a.\mathrm{domain}.\mathrm{curve}.N$ to $(S.P.\mathrm{geom}.\mathrm{norm}(S.s)).\mathrm{surface}$,
+  giving the identity $S.\mathrm{center}.\mathrm{map} \circ \nu_s = (a.u \circ \nu_a) \circ \Phi^{-1}$.
+  \item \textbf{Moduli point conditions (\texttt{S.center.IsModuliPoint S.input})}:
+  \begin{itemize}
+    \item Smoothness of the moving points $S.\mathrm{center}.\mathrm{pts}(j)$ follows
+    by contradiction from \texttt{two\_lifts} and $a.\mathrm{incident}$.
+    \item Smoothness of $S.\mathrm{center}.\mathrm{map}$ follows by composing $a.\mathrm{smooth}$
+    with $\Phi^{-1}$.
+    \item Fundamental class pushforward follows from $a.\mathrm{represents}$ and
+    biholomorphism invariance (\texttt{ClassBiholo.Basic.proved}).
+    \item Auxiliary marks land in $S.\mathrm{stab}.D^\circ$ via $S.\mathrm{stab}.\mathrm{hits}$;
+    moving points land in $D_i^\circ$ via $a.\mathrm{incident}$.
+    \item Transversality at each $S.\mathrm{center}.\mathrm{pts}(j)$ follows from
+    $a.\mathrm{incident}$ and surjectivity of $d\Phi^{-1}$.
+    \item The perturbed Cauchy--Riemann equation follows from $S.\mathrm{Assembled}$
+    ($\chi = 1$ at the center), $S.\mathrm{central}$, $\mathbb{C}$-linearity of $d\Phi^{-1}$,
+    and $a.\mathrm{equation}$.
+  \end{itemize}
+  \item \textbf{Center matching (\texttt{S.Same $\langle$S.center, h$\rangle$ a.classOf})}:
+  Directly witnessed by $r = a$ and the restriction of $S.\mathrm{iso}$ to
+  \texttt{dropAux (S.P.obj S.s).val}, together with $S.\mathrm{central}$.
+\end{enumerate}
