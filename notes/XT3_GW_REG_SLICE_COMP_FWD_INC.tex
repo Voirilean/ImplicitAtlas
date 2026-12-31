@@ -1,0 +1,19 @@
+\section*{XT3\_GW\_REG\_SLICE\_COMP\_FWD\_INC: Local Transverse Intersections and Exact Preimages}
+
+We prove \texttt{ImplicitAtlas.Full.GW.SliceFwdStages.SliceFwdIncidence}: for a non-empty finite index set $B$ and a moduli point $t_0 = \langle S.\mathrm{center}, h \rangle \in S.\mathrm{Solutions}$, there exists an open neighborhood $U \subseteq S.\mathrm{Solutions}$ of $t_0$ such that for every $t \in U$ and $i \in B$:
+\begin{enumerate}
+  \item $u_t := t.\mathrm{map} \circ S.P.\mathrm{realise}(t.\mathrm{base})$ is incident to $D_i$;
+  \item the marked points $j \mapsto (S.P.\mathrm{realise}(t.\mathrm{base}))^{-1}(t.\mathrm{pts}(S.\mathrm{index}\langle i, j\rangle))$ are injective and exhaust $u_t^{-1}(D_i)$.
+\end{enumerate}
+
+\subsection*{Modular Proof Structure}
+\begin{itemize}
+  \item \texttt{Reduction.lean}: Proves open separation of marked points and avoidance of the original $n$ marks (\texttt{open\_separation}), and reduces incidence + exact preimage to exact covering of $u_t^{-1}(D_i)$ by the $r_i$ marked points (\texttt{incidence\_of\_exact\_cover}).
+  \item \texttt{GlobalExclusion.lean}: Uses properness of the curve family projection and \texttt{Graph.tendsto\_map} on an ultrafilter to show that for any family of open neighborhoods $W_j \subseteq S.P.T$ around the $r_i$ central crossings, every $D_i$-intersection of $t$ near $t_0$ eventually lies in $\bigcup_j W_j$.
+  \item \texttt{LocalChart.lean}: Extracts smooth product fibre charts around smooth points of the curve family, proves uniform $C^1$ convergence of finite linear combinations of smooth parameter families on compacts, and rearranges the perturbed CR residual into $\partial_y u - A(u)\partial_x u = 2 A(u)\lambda$.
+  \item \texttt{LocalPerturbation.lean}: Shows that for each basis element $e$ of the finite-dimensional perturbation space, the chart pullback of $\lambda(e)$ is $C^\infty$ jointly in base coordinates, marked-point coordinates, disc coordinate, and target chart coordinate.
+  \item \texttt{LocalPDE.lean}: Establishes uniform $C^0$ convergence of the chart maps $u_t$ on $\overline{B}(0,1)$ and the pointwise perturbed CR equation on $B(0,1)$.
+  \item \texttt{LocalC1.lean}: Applies elliptic $C^1$ stability (\texttt{PerturbedC1Close}) to upgrade uniform $C^0$ convergence of $u_t$ and uniform $C^1$ convergence of the perturbation RHS to uniform $C^1$ convergence of $u_t$ on $B(0, 1/2)$.
+  \item \texttt{LocalUnique.lean}: Composes $u_t$ with the local defining map of $D_i$, verifies surjectivity of the central derivative from transversality of $a$, and applies \texttt{SliceTrivialAut.Analytic.unique\_zero\_of\_C1} to obtain an open neighborhood $W_{\mathrm{loc}}$ of each central crossing where the only $D_i$-intersection of $t$ is $t.\mathrm{pts}(S.\mathrm{index}\langle i, j\rangle)$.
+  \item \texttt{Basic.lean}: Combines the above modules to prove \texttt{SliceFwdIncidence}.
+\end{itemize}
