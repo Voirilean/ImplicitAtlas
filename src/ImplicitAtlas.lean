@@ -4620,6 +4620,7 @@ import ImplicitAtlas.Specs.Full.HF.StableTrajectories
 import ImplicitAtlas.Specs.Full.HF.TrajBasisT2Split
 import ImplicitAtlas.Specs.Full.HF.TrajCompactEnergyCylGapSplit
 import ImplicitAtlas.Specs.Full.HF.TrajCompactEnergySplit
+import ImplicitAtlas.Specs.Full.HF.TrajCompactLimitInteriorSplit
 import ImplicitAtlas.Specs.Full.HF.TrajCompactLimitSplit
 import ImplicitAtlas.Specs.Full.HF.TrajCompactLocalSplit
 import ImplicitAtlas.Specs.Full.HF.TrajCompactSplit
