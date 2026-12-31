@@ -1,0 +1,30 @@
+\section*{XT3\_GW\_REG\_NORM\_FRAMES: Smooth Divisor Frames on a Compact Normalization}
+
+\subsection*{Literature Location}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6:
+\begin{itemize}
+  \item Appendix B.4--B.5 (pp.~142--146), Lemma B.5.2, and diagram (B.5.8): Cauchy--Riemann operators on smooth complex vector bundles over the compact normalization $\widetilde{C}$ of a nodal Riemann surface $C$.
+  \item Index calculation after (B.10.5): splitting a smooth complex vector bundle $V \to \widetilde{C}$ of complex rank $n$ into a smooth direct sum of divisor line bundles $\bigoplus_{j=1}^n \mathcal{O}(d_j)$ via global smooth sections and a transverse section of the residual complex line bundle, normalized locally near each isolated zero to $t^{\pm 1}$.
+\end{itemize}
+
+\subsection*{Target Declaration and Proof-Carrying Decomposition}
+Target:
+\begin{itemize}
+  \item \texttt{ImplicitAtlas.Full.GW.NodalIndex.FrameExistence} in \texttt{src/ImplicitAtlas/Specs/Full/GW/NormalizationIndexSplit.lean}, proved by \texttt{ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.Basic.proved}.
+\end{itemize}
+
+Shared intermediate specifications in \texttt{src/ImplicitAtlas/Specs/Full/GW/NormalizationFrameParts.lean}:
+\begin{enumerate}
+  \item \texttt{HermitianRankReduction} (\texttt{XT3\_GW\_REG\_NORM\_FRAMES\_HERMITIAN\_SPLIT}): for a smooth complex bundle $B$ of real rank $2(m+1)$ over $\Gamma.N$, constructs $m$ globally smooth $B.T$-compatible sections $s_0, \dots, s_{m-1}$ and a complementary smooth $B.J$-invariant complex line subbundle $L$ (via a smooth Hermitian metric and Sard rank reduction in real rank $\ge 4 > 2$).
+  \item \texttt{LineBundleTransverseSection} (\texttt{XT3\_GW\_REG\_NORM\_FRAMES\_LINE\_TRANSVERSE}): for any smooth complex line subbundle $L$, constructs a globally smooth section $\sigma$ of $L$ with finite zero set $Z$ and pairwise disjoint centered holomorphic coordinate discs $V_p$ around each $p \in Z$ on which $\sigma = f_p(t) \cdot u_p$ in a smooth nonzero local frame $u_p$ of $L$, with $f_p(0) = 0$, $f_p|_{V_p \setminus \{0\}} \ne 0$, and $df_p(0) \in \mathrm{GL}_2(\mathbb{R})$.
+  \item \texttt{LocalDiscNormalForm} (\texttt{XT3\_GW\_REG\_NORM\_FRAMES\_LOCAL\_NORMAL}): on a disc $B(0, R) \subset \mathbb{C}$, smoothly deforms any $f \in C^\infty(B(0,R), \mathbb{C})$ with $f(0) = 0$, $f|_{B(0,R)\setminus\{0\}} \ne 0$, and $df(0) \in \mathrm{GL}_2(\mathbb{R})$ inside a strictly smaller ball $B(0, r_2)$ (keeping $r_2 \le |t| < R$ fixed and introducing no new zeros) to a $C^\infty$ map $g$ on $B(0, R) \setminus \{0\}$ equal to $t^k$ ($k \in \{1, -1\}$) on $B(0, r_1) \setminus \{0\}$, using radial linearization, $\mathrm{GL}_2^\pm(\mathbb{R})$-homotopy, and radial $|t|^{-2}$-rescaling when $k = -1$.
+\end{enumerate}
+
+\subsection*{Reduction Proof}
+In \texttt{Basic.lean}:
+\begin{itemize}
+  \item For $n = 0$, $\iota$ is empty, so $d = 0$, $\tau = 0$, and $e = 0$ immediately satisfy \texttt{SplitFrames}.
+  \item For $n = m + 1$, \texttt{HermitianRankReduction} gives $(s_0, \dots, s_{m-1}, L)$ and \texttt{LineBundleTransverseSection} gives $(\sigma, Z, \{V_p, u_p, f_p\}_{p \in Z})$. Applying \texttt{LocalDiscNormalForm} at each $p \in Z$ yields $k_p \in \{1, -1\}$, $0 < r_{1,p} < r_{2,p} < R_p$, and $g_p$.
+  \item Setting $d(K, j) = 0$ for $j < m$, $d(K, m)(p) = k_p$ for $p \in Z \cap K$ (and $0$ otherwise), and replacing $\sigma$ by $g_p(t) \cdot u_p$ inside each punctured disc $V_p \setminus \{p\}$ yields a section $\sigma'$ that is $B.T$-compatible, lies in $L$, is nowhere-vanishing on $\Gamma.N \setminus Z$, and agrees with $\sigma$ outside the compact closed subdiscs $\overline{B}(p, r_{2,p})$, hence is $C^\infty$ on $\Gamma.N \setminus Z$.
+  \item Assembling $\tau_b(z)(v) = \sum_{j < m} v_j \cdot_J s_j(b, z) + v_m \cdot_J \sigma'(b, z)$ yields local smooth $B.J$-linear frames $e_q$ on $B(p, r_{1,p})$ for $p \in Z$ (using $u_p$) and on open neighborhoods inside $V_{p_0} \setminus \{p_0\}$ or $\Gamma.N \setminus \bigcup_{p_0 \in Z} \overline{B}(p_0, r_{2,p_0})$ for $p \notin Z$ (using $\sigma'$), verifying every clause of \texttt{SplitFrames}.
+\end{itemize}
