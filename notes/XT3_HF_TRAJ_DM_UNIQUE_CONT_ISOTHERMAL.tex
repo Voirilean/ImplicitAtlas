@@ -1,0 +1,35 @@
+\section{Local Isothermal Holomorphic Disc Charts on Smooth Fibres (\texttt{IsothermalFibreChartsStep})}
+
+We prove \texttt{IsothermalFibreChartsStep} for a genus-$0$ nodal curve patch $P : \mathrm{DM.CurvePatch}\ 0\ n$ ($n \ge 3$) at any smooth fibre point $p_0 \in P.F.\mathrm{smoothLocus}$ over $b_0 = P.F.\mathrm{proj}(p_0)$, following Pardon \S\S 9.1, B.1 (and Ahlfors--Bers parametrized Beltrami integration).
+
+\subsection{Architecture of the Proof}
+
+The formalization is split into three modules under
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajDMUnique.Cont.Isothermal}:
+
+\begin{enumerate}
+  \item \textbf{\texttt{Submersion.lean}} (\texttt{exists\_smoothFibreTrivialization}):
+  At $(b_0, p_0)$, we use the smooth vertical almost complex structure $j$ (\texttt{P.geom.smooth\_j}) and the submersion property of $P.F.\mathrm{proj}$ at $p_0$ to construct a local $C^3$ fibre trivialization
+  \[
+    \Psi : B(y_0, \rho_B) \times B(0, \rho_Z) \longrightarrow W_0 \subseteq P.F.\mathrm{smoothLocus}
+  \]
+  whose inverse on the open neighborhood $W_0$ of $p_0$ is $p \mapsto (e_B(P.F.\mathrm{proj}(p)), \pi_2(p))$ with $\pi_2 \in C^\infty(W_0, \mathbb{C})$ and $\Psi(y_0, 0) = p_0$.
+  Pulling back the vertical almost complex structure $j$ along $\Psi$ yields a $C^2$ family of linear almost complex structures $J(y, z) \in \mathrm{End}_{\mathbb{R}}(\mathbb{C})$ satisfying $J(y,z)^2 = -\mathrm{Id}$, $\operatorname{Im}(J(y,z)1) > 0$, $J(y_0, 0) 1 = i$, and
+  \[
+    d\pi_2 \circ j = J(y, z) \circ d\pi_2
+  \]
+  on vertical tangent vectors. The associated Beltrami coefficient
+  \[
+    \mu(y, z) = \frac{J(y, z) 1 - i}{i - \overline{J(y, z) 1}}
+  \]
+  is $C^2$ on $B(y_0, \rho_B) \times B(0, \rho_Z)$ and vanishes at $(y_0, 0)$.
+
+  \item \textbf{\texttt{Beltrami.lean}} (\texttt{solve\_beltrami\_family}, \texttt{fderiv\_comp\_J\_of\_beltrami}):
+  For any $C^2$ family $\mu : B(y_0, \rho_B) \times B(0, \rho_Z) \to \mathbb{C}$ with $\mu(y_0, 0) = 0$, we rescale by a small $\delta > 0$ and cut off smoothly outside $B(0, 1)$ to obtain a compactly supported $C^{1,\alpha}$ (in fact $C^2$) Beltrami coefficient $\nu(y, z) = \chi(z)\mu(y, \delta z)$ with small $C^{0,\alpha}$ norm on a ball $B(y_0, r_B)$.
+  Using the Cauchy transform $T_C$ and Beurling transform $S_C$ on compactly supported H\"older functions, we solve the singular integral equation $g = \nu(1 + S_C g)$ by Banach fixed-point contraction, obtaining a jointly continuous family of $C^1$ global diffeomorphisms $F_y(z) = z + T_C(g_y)(z) - T_C(g_y)(0)$ with inverses $H_y = F_y^{-1}$ such that $H_y(B(0, 1/2)) \subseteq B(0, 1)$ and $\partial_{\bar z} F_y = \mu(y, \delta z) \partial_z F_y$ on $B(0, 1)$.
+
+  \item \textbf{\texttt{Basic.lean}} (\texttt{exists\_isothermalFibreChart}, \texttt{Basic.proved}):
+  We set $U = e_B.\mathrm{source} \cap e_B^{-1}(B(y_0, r_B))$, $r = 1/2$, $\Phi(b, w) = \Psi(e_B(b), \delta H_{e_B(b)}(w))$, and $\mathrm{coord}(z) = F_{e_B(P.F.\mathrm{proj}(z))}(\delta^{-1} \pi_2(z))$ on $W = W_0 \cap (P.F.\mathrm{proj})^{-1}(U) \cap \mathrm{coord}^{-1}(B(0, 1/2))$.
+  Using the normalization surjectivity and uniqueness on the smooth locus (\texttt{P.geom.norm}, \texttt{P.norm}, \texttt{P.descent}), $\Phi(b, \cdot)$ lifts uniquely to an injective map $\mathrm{lift}(b) : B(0, 1/2) \to (P.\mathrm{obj}\ b).\mathrm{curve}.N$.
+  In a holomorphic chart $e_S$ of the normalizing surface around $x_0 = \mathrm{lift}_{\mathrm{geom}}(b, w_0)$, the map $\beta(\zeta) = F_{e_B(b)}(\delta^{-1} \pi_2(\nu(e_S^{-1}(\zeta))))$ satisfies $d\beta \circ i = i \circ d\beta$ by compatibility of $j$ with the complex structure of the normalization (\texttt{P.geom.compatible}) and the Beltrami PDE (\texttt{fderiv\_comp\_J\_of\_beltrami}). Thus $\beta$ is holomorphic (hence $C^\omega_{\mathbb{C}}$) with nonvanishing complex derivative at $e_S(x_0)$, so by the complex inverse function theorem its local inverse $\beta^{-1}$ is $C^\omega_{\mathbb{C}}$ and coincides locally with $e_S \circ \mathrm{lift}_{\mathrm{geom}}(b)$.
+\end{enumerate}
