@@ -1,0 +1,57 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{High-Order Smoothness of the Perturbation Residual Map (\texttt{XT3\_GW\_REG\_HO\_PERT})}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Statement}
+This note documents the formalization of Pardon \S9.2.3 (\emph{Implicit atlases and virtual fundamental cycles}, arXiv:1309.2370v6), proving the high-order regularity predicate
+\[
+  \texttt{ImplicitAtlas.Full.GW.AtlasRegularityHighOrder.PertSmooth}.
+\]
+Given a closed symplectic manifold $(X, \omega)$ with tame almost complex structure $J$, a holomorphic thickening atlas $\mathcal{A}$, a finite family of thickening data $\{d_i\}_{i \in A}$, a stable thickened map $a$, a Sobolev model $M$ of regularity $(k,p)$ satisfying the evaluation-order condition $\texttt{evaluationOrder}(k, 1 \sqcup l, p)$, coordinates $c$ with $C^\infty$ exponential map near the zero section, and a $C^{1 \sqcup l}$-smooth family of lifts $\varphi : R \to \mathrm{Lifts}(a)$ extending the thickening identifications over an open neighborhood $0 \in R \subseteq M.U$, we construct an open neighborhood $0 \in R' \subseteq R$ such that the perturbation residual map
+\[
+  F_{\mathrm{pert}} : R' \times M.E \longrightarrow M.Y
+\]
+is well-defined (every raw perturbation section lies in $\mathrm{range}(M.\eta)$) and of class $C^{1 \sqcup l}$ on $R' \times M.E$.
+
+\section{Proof Architecture}
+The Lean 4 formalization is organized into eight modules under \texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/HighOrder/Pert/}:
+
+\begin{enumerate}
+  \item \textbf{\texttt{ChartSpace.lean}}: Develops the Banach algebra and cutoff-multiplication properties of the chart Sobolev space $\mathrm{ChartW}(U, k-1, p)$ on open subsets $U \subseteq \mathbb{R}^2$, together with the closed-embedding regularity lifting lemma \texttt{contDiffOn\_of\_closedEmbedding}: if $\iota : Y \to_L Z$ is a bounded-below continuous linear map into a Banach space $Z$ and $\iota \circ F$ is $C^r$ on an open set, then $F$ is $C^r$ on that set.
+
+  \item \textbf{\texttt{HoloJet.lean}}: Establishes high-order smoothness of local holomorphic coordinate expressions and 1-jet components of the moving lift $\varphi(t, i)$ along normalized curve charts.
+
+  \item \textbf{\texttt{Partition.lean}}: Constructs finite smooth partitions of unity subordinate to open covers of compact subsets of $\mathbb{R}^2$ and derives local-to-global assembly of $C^r$ maps into $\mathrm{ChartW}(U, k-1, p)$ from local $C^r$ representatives on shrinking neighborhoods of $0 \in M.U$.
+
+  \item \textbf{\texttt{VertProj.lean}}: Proves smoothness of the vertical tangent projection, parallel transport $c.\mathrm{transport}$, and local coordinate representations of the perturbation kernel $\lambda_i$.
+
+  \item \textbf{\texttt{FiniteComp.lean}}: Proves quantitative higher-order chain rules and uniform derivative bounds for finite-dimensional smooth compositions needed for Nemytskii operators.
+
+  \item \textbf{\texttt{LocalNem.lean}}: Establishes $C^{1 \sqcup l}$ smoothness of local Nemytskii composition operators acting on $\mathrm{ChartW}(U, k-1, p)$ under the Sobolev embedding condition $\texttt{ChartSobolevPointwiseCondition}(k-1, 0, p)$, together with continuous representatives (\texttt{rep\_ae}, \texttt{rep\_continuousOn}).
+
+  \item \textbf{\texttt{LocalPert.lean}}: Combines \texttt{HoloJet}, \texttt{VertProj}, \texttt{LocalNem}, and \texttt{Partition} to prove \texttt{exists\_pertComp\_chartW}: for each fixed index $i \in A$, basis element $e \in d_i.E$, chart index $ic$, direction $l_{\mathrm{dir}} \in \mathrm{Fin}\,2$, and target coordinate $j_{\mathrm{dim}}$, there exists an open neighborhood $0 \in R_{\mathrm{idx}} \subseteq R$ and a $C^{1 \sqcup l}$ map $F_{\mathrm{idx}} : R_{\mathrm{idx}} \to \mathrm{ChartW}(M.H.\mathrm{core}\,ic, k-1, p)$ whose continuous representative equals the pointwise perturbation component $\texttt{pertComp}$ on $M.H.\mathrm{core}\,ic$.
+
+  \item \textbf{\texttt{Basic.lean}}: Completes the global proof of \texttt{PertSmooth} in four steps:
+  \begin{itemize}
+    \item \emph{Form property} (\texttt{rawPert\_isForm}): Using holomorphicity of the normalization and moving-identification lifts (\texttt{mfderiv\_holo\_j}, \texttt{pulledForm\_eq\_onBranch\_of\_moving}), shows that $\texttt{rawPert}\,c\,\varphi\,q$ is an $\mathbb{R}$-linear, $J$-antilinear 1-form at every surface point $z$.
+    \item \emph{Finite basis assembly}: Expands $q.2 \in M.E$ in a finite basis \texttt{Module.finBasis ℝ M.E}, intersects the finitely many open neighborhoods $R_{\mathrm{idx}}$ into $0 \in R' \subseteq R$, and assembles a $C^{1 \sqcup l}$ map $G : R' \times M.E \to \mathrm{TargetSpace}(M)$ into the finite product of chart Sobolev spaces.
+    \item \emph{Pointwise identification and range membership}: Proves that the continuous representative of $G(q)$ agrees almost everywhere on each $M.H.\mathrm{core}\,ic$ with $M.H.\mathrm{target}(\texttt{rawPert}\,c\,\varphi\,q)$, which by completeness of $M.Y$ yields $\texttt{rawPert}\,c\,\varphi\,q \in \mathrm{range}(M.\eta)$ and $\texttt{targetEmbed}(F_{\mathrm{pert}}(q)) = G(q)$.
+    \item \emph{Closed-embedding lift}: Applies \texttt{ChartSpace.contDiffOn\_of\_closedEmbedding} to the bounded-below continuous linear map $\texttt{targetEmbed} : M.Y \to_L \mathrm{TargetSpace}(M)$ (\texttt{targetEmbed\_norm\_lower}) to deduce that $F_{\mathrm{pert}}$ is $C^{1 \sqcup l}$ on $R' \times M.E$.
+  \end{itemize}
+\end{enumerate}
+
+\section{Verification}
+The target theorem \texttt{verify\_XT3\_GW\_REG\_HO\_PERT} is proved directly by \texttt{Basic.proved} with zero \texttt{sorry}s and standard Lean axioms only.
+
+\end{document}
