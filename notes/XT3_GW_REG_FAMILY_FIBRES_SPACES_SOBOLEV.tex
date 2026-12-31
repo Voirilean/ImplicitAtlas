@@ -1,0 +1,18 @@
+\section*{Uniform Sobolev Embedding for GW Atlas Family Fibres (\texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_SPACES\_SOBOLEV})}
+
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyFibresSpaces.UniformSobolevBound}: for any good geometric GW family $g$, there is a uniform constant $C > 0$ such that for all $p \in \Omega$ (a neighborhood of $0 \in P$) and any $(w, e, r)$ satisfying $g.\mathrm{SourceSq}\;p\;w\;e\;r$, with $n = \sqrt{r}$:
+\begin{enumerate}
+  \item $\|e\| \le C n$;
+  \item on each core disk $\mathbb{D}_1$, $\|\nabla^l (g.\mathrm{coreField}\;p\;w\;i)(z)\| \le C n$ for $l + 2 \le k$;
+  \item on each node $j$ with gluing parameter $a = p_1(j)$, there exists a constant asymptotic value $c$ with $\|c\| \le C n$ such that on $\{y : \mathrm{valid}\;a\;y_1\}$, $\|\nabla^l (g.\mathrm{neckField}\;p\;w\;j\;b - c)(y)\| \le C e^{-\delta\,\mathrm{dist}(y)} n$ for $l + 2 \le k$.
+\end{enumerate}
+
+\subsection*{Modular Architecture}
+\begin{itemize}
+  \item \texttt{JetBridge.lean}: bridges \texttt{HasCovJet} ($\Gamma = 0$) and $L^2$ jet bounds into \texttt{IsChartSobolev} and applies the 2D Sobolev embedding \texttt{interiorRepresentative\_of\_analysis} to obtain uniform $C^{k-2}$ derivative bounds.
+  \item \texttt{Translate.lean}, \texttt{CylShift.lean}, \texttt{CylInterior.lean}: exploit horizontal periodicity and translation invariance on strips to obtain uniform exponentially weighted interior $C^{k-2}$ bounds on balls $B(y, 1/16) \subset \mathrm{strip}$ for both bubble ends ($a = 0$) and bubble necks ($a \neq 0$), including the seam involution \texttt{seam}.
+  \item \texttt{ChainRule.lean}, \texttt{Pullback.lean}: prove uniform $C^m$ bounds for smooth chart pullbacks and matrix multipliers $(M(x))\,\mathrm{mulVec}\,(h(\Phi(x)))$ on compact sets.
+  \item \texttt{NeckHelpers.lean}, \texttt{CoreCover.lean}: use the $p=0$ cover (\texttt{CoreAtlas} and \texttt{NodeAtlas}) together with $p$-invariance of overlaps and \texttt{Preglue} to transfer interior cylinder and core-disk bounds across a finite compact cover of $\overline{\mathbb{D}_1}$, establishing \texttt{core\_sobolev\_bound}.
+  \item \texttt{CollarCover.lean}: covers the collar $[0,1] \times [0,1/8]$ at $p=0$ by core disks $\mathbb{D}_1$, extends to all horizontal coordinates by integer translation periodicity of \texttt{neckField} on \texttt{wide}, and patches the left collar, interior strip, and seam-reflected right collar to establish \texttt{neck\_sobolev\_bound}.
+  \item \texttt{Basic.lean}: combines \texttt{core\_sobolev\_bound}, \texttt{neck\_sobolev\_bound}, and the direct bound $\|e\| \le \sqrt{r}$ into \texttt{proved : UniformSobolevBound}.
+\end{itemize}
