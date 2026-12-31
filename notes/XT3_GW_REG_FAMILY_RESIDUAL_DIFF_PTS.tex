@@ -1,0 +1,20 @@
+\section{Uniform $C^2$ Moving Marked Point Parameterization (\texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_PTS})}
+
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyResidualDiff.UniformMovingPoints} (Pardon Appendix~B.8.2): for every good geometric presentation $(I, g, w)$, there exist uniform constants $R, C > 0$ and fixed core-chart indices $\mathrm{idx} : \mathrm{Fin}\,I.r \to \mathrm{Fin}\,g.c.m$ such that for all $p$ in a neighborhood of $0 \in g.D.P$, each moving marked point $w.\mathrm{pts}\,p\,\xi\,i$ admits a $C^2$ core-chart parameterization $\zeta_i : B(0, 2R) \to \mathrm{disk}\,1$ satisfying
+\[
+  w.\mathrm{pts}\,p\,\xi\,i = g.c.\mathrm{pos}\,p\,(\mathrm{idx}\,i)\,(\zeta_i(\xi)),
+  \qquad
+  \|D\zeta_i(\xi)\| \le C,
+  \qquad
+  \|D^2\zeta_i(\xi)\| \le C.
+\]
+
+\subsection*{Proof Architecture}
+The implementation is decomposed into five modular files under \texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/GeometricFamily/Residual/Diff/Points/}:
+\begin{enumerate}
+  \item \texttt{ImplicitHelpers.lean}: elementary Banach-space differential calculus helpers (operator-norm equivalence for second Fr\'echet derivatives, Neumann-series inversion with explicit operator-norm bounds, and Lipschitz / $C^1$ contraction lemmas).
+  \item \texttt{ImplicitC2.lean}: a quantitative, parameter-uniform $C^2$ Banach-space implicit function theorem (\texttt{implicit\_c2\_uniform}) producing a unique $C^2$ branch $\zeta : B(0, 2R) \to B(z_0, \rho)$ with explicit $C^1$ and $C^2$ bounds depending only on $K, M_1, M_2$ and not on the ambient Banach space $X$.
+  \item \texttt{CoreFieldEval.lean}: proves that every $H^k$ core field ($k \ge 6$) is $C^3$ on $\mathrm{disk}\,1$ (\texttt{compactSq\_contDiffOn\_three}) via iterated weak-derivative regularity, and establishes joint $C^2$ regularity with uniform first- and second-derivative bounds for the bilinear evaluation map $(\xi, z) \mapsto L(\xi)(z)$ (\texttt{linear\_core\_eval\_c2}).
+  \item \texttt{DivisorChart.lean}: constructs a $p$-independent codimension-2 local divisor chart $\Psi : \mathrm{PlaneCoord} \times I.R \to \mathbb{R}^2$ around each basepoint $(z_0, 0)$ (\texttt{exists\_divisor\_chart}), using transversality at $(p=0, \xi=0)$ to ensure $D_1\Psi(z_0, 0)$ is an invertible linear isomorphism and ensuring $g.c.\mathrm{pos}\,p\,\mathrm{idx}\,z \in g.\mathrm{branch}\,i$ for $p$ near $0$.
+  \item \texttt{Basic.lean}: composes $\Phi_{p,i}(\xi, z) = \Psi_i(z, g.\mathrm{coreField}\,p\,(w.\mathrm{fld}\,p\,\xi)\,(\mathrm{idx}\,i)\,z)$, derives $p$-independent $C^2$ bounds via the chain rule (\texttt{comp\_graph\_c2\_bounds}) and $w.\mathrm{Embedded}$, invokes \texttt{implicit\_c2\_uniform} to obtain $\zeta_i$, identifies $w.\mathrm{pts}\,p\,\xi\,i = g.c.\mathrm{pos}\,p\,(\mathrm{idx}\,i)\,(\zeta_i(\xi))$ via pregluing constancy of $g.u$ on core disks together with $w.\mathrm{dom}\,p$ uniqueness and $w.\mathrm{ResidueAt}$, and aggregates uniform $(R, C)$ across $i \in \mathrm{Fin}\,I.r$.
+\end{enumerate}
