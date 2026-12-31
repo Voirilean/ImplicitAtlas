@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Pardon B.7.3: Uniform Operator-Norm Bound for the Backward Transport $w.\mathrm{back}_p$}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note documents the Lean 4 proof of
+\texttt{ImplicitAtlas.Full.GW.AtlasFamilyTwoPaths.BackBound} (Pardon Lemma B.7.3):
+for a good geometric family $g$, linear realization $w$, and indexed sites $\sigma$,
+there exists a constant $C > 0$ such that $\|w.\mathrm{back}_p\| \le C$ for all $p$ in a
+neighborhood of $0 \in g.D.\Omega$.
+
+\section{Architecture}
+The proof is decomposed into modular files (all $\le 350$ lines) under
+\texttt{TwoPaths/Back/}:
+\begin{enumerate}
+  \item \texttt{CoreSmooth.lean}: constructs the $p$-independent core multiplier matrix
+  $\mathrm{coreBackMat}_i(z)$ encoding the $(0,1)$-projection
+  $\frac{1}{2}(d\varphi - J_0 \circ d\varphi \circ j_0)$ in the core frame $g.\mathrm{frame}_i(z)$,
+  and proves it is $C^\infty$ on $\mathrm{disk}(2)$.
+  \item \texttt{CoreBound.lean}: proves the reusable pointwise matrix-jet bound
+  \texttt{sum\_pieceJets\_matrixJet\_le} and deduces a $p$-independent \texttt{CompactSq}
+  bound $a_0(i) \le C_i a_p(i)$ on each core disk $i$.
+  \item \texttt{NeckBranch.lean}: constructs the holomorphic-disc logarithm
+  $\mathrm{branchLog}_{j,b} : B(0,1) \to I.V$ satisfying
+  $\mathrm{branchLog}_{j,b}(\mathrm{disc}(y)) = g.\mathrm{old}_{j,b}(y_1, y_0)$ and proves it
+  is $C^\infty$ on $B(0,1)$.
+  \item \texttt{NeckModel.lean}: expresses the neck holonomy
+  $\mathrm{backHolonomy}_{p,j,b}(y)$ via the $p$-independent model
+  $\mathrm{backHolonomyModel}_{j,b}(\chi(S - y_1), \mathrm{disc}(y))$ on $0 \le y_1 \le 4S$
+  and proves it equals $\mathrm{id}$ for $y_1 \le S - 1$ and is $C^\infty$ on
+  $(-\tfrac{1}{2}, \tfrac{3}{2}) \times B(0, r_0)$.
+  \item \texttt{DirDerivHelpers.lean} \& \texttt{NeckUniform.lean}: uses translation
+  invariance of \texttt{dirDerivWord} and parameterized directional derivatives
+  \texttt{dirDerivWordParam} on compact parameter-coordinate domains to obtain $p$-independent
+  $C^{k-1}$ derivative bounds on $\mathrm{backNeckMat}_{p,j,b}(y)$ for $0 < y_1 < 3S + 2$
+  whenever $S = \mathrm{length}(p_1(j)) \ge S_0$.
+  \item \texttt{NeckAlgebra.lean} \& \texttt{NeckBound.lean}: handles retained nodes
+  ($p_1(j) = 0$) by exact equality of \texttt{HasPieceNormSq}, and smoothed nodes
+  ($p_1(j) \neq 0$, $S \ge S_0$) by vanishing of $w.\mathrm{back}_p$ for $y_1 \ge 3S+1$,
+  weight comparison $e^{2\delta y_1} \le e^{4\delta} e^{2\delta \min(y_1, 6S-y_1)}$ on
+  $0 \le y_1 \le 3S+1$, and seam reflection $f_{p,\mathrm{false}}(y) = -f_{p,\mathrm{true}}(\mathrm{seam}(y))$
+  with \texttt{integrableOn\_comp\_seam\_of\_periodic} for $b = \mathrm{false}$.
+  \item \texttt{Basic.lean}: sums the core and neck bounds using \texttt{w.SpacesAt 0} and
+  \texttt{w.SpacesAt p} to obtain $\|w.\mathrm{back}_p h\|^2 \le M \|h\|^2$, hence
+  $\|w.\mathrm{back}_p\| \le \sqrt{M}$.
+\end{enumerate}
+
+\end{document}
