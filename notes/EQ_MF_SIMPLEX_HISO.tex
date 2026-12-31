@@ -1,0 +1,38 @@
+\section*{EQ\_MF\_SIMPLEX\_HISO: the standard model computes the saturated model}
+
+Reference: Pardon, arXiv:1309.2370v6, Lemma 8.7.7, (8.7.2).
+
+\paragraph{Statement.}
+Let $Y$ be a saturated MF-set, $\varphi$ a valid morphism from the MF-set of standard simplices to
+$Y$, $X$ a space and $n\geq 0$. The map $j_n=\varphi_*\colon C_n(\Delta;X)\to C_n(Y;X)$ preserves
+cycles and induces a bijection $\beta\colon H_n(\Delta;X)\to H_n(Y;X)$.
+
+\paragraph{Injectivity on chains.}
+A valid morphism preserves the top dimension, and the simplex $\Delta^i$ has top dimension $i$.
+So all generators of degree $n$ have index $n$, and $j_n[n,\sigma,\omega]=
+[\varphi(n),\sigma\circ\varphi_n^{-1},\varphi_{n*}\omega]$. The map which sends a generator
+$[k,\alpha,\eta]$ of $C_n(Y;X)$ to $[n,\alpha\circ\varphi_n,\varphi_{n*}^{-1}\eta]$ if
+$k=\varphi(n)$, and to $0$ otherwise, is a left inverse of $j_n$.
+
+\paragraph{Chain map.}
+The face poset of $\Delta^i$ is identified with that of $\varphi(i)$ by $\varphi$, preserving
+dimensions; the child of the face $\varphi(t)$ is $\varphi$ of the child of $t$, the face inclusions
+commute with $\varphi$, and the face orientations are natural (\texttt{faceOr\_pushOr}). Comparing
+the two boundary sums term by term gives $\partial j=j\partial$.
+
+\paragraph{Homology.}
+Let $H,R$ be the maps of \texttt{MFTriRetract.proved}: $R=\mathrm{id}+\partial H+H\partial$,
+$\mathrm{im}\,R\subseteq\mathrm{im}\,j$ and $Rj=j$. By $\partial^2=0$ (\texttt{mfSquareZero}),
+$R\partial=\partial R$.
+
+Surjectivity: for a cycle $z$ write $Rz=jx$. Then $j\partial x=\partial Rz=0$, so $\partial x=0$,
+and $jx-z=\partial Hz$.
+
+Injectivity: if $jx=\partial b$ then $jx=Rjx=R\partial b=\partial Rb$. Write $Rb=jw$. Then
+$j\partial w=\partial jw=jx$, so $\partial w=x$.
+
+For $n=0$ every chain is a cycle and the same computations apply. \qed
+
+\paragraph{Lean.}
+\texttt{ImplicitAtlas.Full.EQ.MFSimplexHIso.proved} in
+\texttt{Impl/Full/EQ/MFSimplexHIso/Main.lean}.
