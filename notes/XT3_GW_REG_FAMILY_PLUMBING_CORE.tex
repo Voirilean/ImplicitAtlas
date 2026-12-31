@@ -1,0 +1,70 @@
+\section{固定领圈与标记的紧部图册}
+\label{sec:xt3-gw-plumbing-core}
+\texttt{Basic.proved} 证明 \texttt{AtlasPlumbing.CoreProblem}。
+这里采用 Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+附录 B 的 (B.1.7)--(B.1.9) 及 (B.2.1)--(B.2.6)。
+从给定的切片、底图、节点图和窗口出发，只缩小底图的开定义域。
+以下给出固定柱端和标记所需的光滑平凡化细节，尤其说明圆盘重叠的等式如何保持。
+
+\paragraph{联合开性与缓冲。}
+记底坐标为 $p$，第 $j$ 个节点参数为 $p_j$，节点图为 $C_j$。
+\texttt{tall\_open} 在原模型中考察
+\[
+ (p,x,y)\longmapsto
+ \left(C_j\bigl(p[j\leftarrow xy],(x,y)\bigr),\ p_j-xy\right).
+\]
+定义域由 $p[j\leftarrow xy]\in\Omega$、$|x|,|y|<a\leq 2$ 给出。
+此映射连续。由第一分量读出更新后的底坐标和 $(x,y)$，再用第二分量恢复 $p_j$，
+故单射。由 \texttt{ChartOK} 的实维数等式，源与靶等维。
+应用项目中的 \texttt{SameDimensionOpen.isOpen\_image\_of\_injOn}，
+再取辅助分量为零，得到节点图像在总空间开，包括双点。
+\texttt{compact\_outside}、\texttt{compact\_core} 给出紧性。
+\texttt{buffer} 用一个含零的闭底球及 $|x|,|y|\leq e^{-1}$ 的紧图像，
+在总空间隔开深颈和中心纤维上半径 $e^{-1/4}$ 的外部。
+
+\paragraph{相对压缩。}
+记 $Z$ 为零纤维，$K$ 为 $Z$ 中半径 $e^{-1}$ 的开颈的补集。
+在每个正则点，归一化微分为浸入。取其在坐标中的线性左逆，用逆函数定理
+得到局部光滑左逆。由归一化的紧性和正则点的唯一提升，此局部逆对同纤维的
+所有邻近点有效，见 \texttt{vertical\_inverse}。
+在闭领圈 $e^{-1}\leq |w|\leq e^{1/4}$ 上保持相应分支坐标 $w$，
+将另一坐标及底参数置零。对标记截面 $m$，将局部零纤维坐标 $v(t)$ 改为
+$v(t)-v(m(\pi(t)))+v(m(s_0))$，其中最后一项指该标记在中心底点的坐标。
+各段的中心像两两不交，且由半径二的避让条件与标记分离。
+
+\texttt{finite\_germs} 将指定映射拼为这些紧集附近的一个映射芽。
+\texttt{compact\_extend} 在有限个总空间图中用光滑截断函数逐次插值。
+在 $Z$ 上新旧值相同，故每步固定 $Z$。每个截断在一块开集上等于一，
+之前已符合指定映射的点不再改变。\texttt{compact\_compress} 再复合有限个
+以同样方式延拓的普通局部压缩。各步在中心点连续且固定它，故原开覆盖中有
+一个步骤能将此点的某个邻域送入 $Z$，所有后续步骤固定其值。
+由此 \texttt{relative\_reset} 得到 $K$ 附近落入 $Z$ 的光滑映射 $r$。
+
+\paragraph{图与一致性。}
+设 $b$ 为底坐标函数，$v$ 为零纤维的局部平面坐标。
+$F=(b\circ\pi,v\circ r)$ 的微分在 $K$ 上单射。
+事实上，核向量先由第一分量知为垂直向量，故来自归一化微分。
+在零纤维上 $r$ 为恒等，第二分量再由局部左逆消去该向量。
+由维数及逆函数定理，$F$ 给出光滑局部图，见 \texttt{coordinate\_twins}。
+\texttt{compact\_inj} 在 $K\times K$ 上结合对角线附近的局部单射与
+非对角点的 Hausdorff 分离，得到 $(b\circ\pi,r)$ 在 $K$ 的同一邻域上单射。
+\texttt{arm\_uniform} 在闭领圈上应用紧性，允许对所有分支统一缩底。
+
+\texttt{local\_patch} 缩放上述逆图，令半径二的圆盘仍在缓冲区内。
+半径一的圆盘在中心覆盖所需紧集，取有限子盖。
+\texttt{move\_middle} 对投影使用真性，由联合开性把覆盖推广到邻近纤维。
+\texttt{smooth\_lifted} 将图提升至每条纤维的归一化，
+用总空间逆坐标的第二分量证明其微分双射。
+对同纤维的任意两个可见点，比较它们的 $r$ 值就能判定相等。
+\texttt{build\_core} 分别应用于圆盘之间、圆盘与领圈之间及圆盘与标记之间。
+
+\paragraph{原始窗口与退化维数。}
+\texttt{replaceDisks} 只替换紧部图。\texttt{restrictChart} 和
+\texttt{retain\_nodes} 保持底比较及全部节点坐标函数，
+\texttt{retain\_clearance} 保持避让。
+把最终开域再限制到原 $V$ 的原像，直接应用
+\texttt{labelData\_of\_windows}，包括闭包唯一性、扰动消失、提升定义域与拉回求和。
+$N=0$ 时开颈并为空，紧集就是整个光滑零纤维。
+$b=0$ 时不需要任何被动实坐标。无标记时相应的有限并为空。
+标签数为零时仍在空积的唯一元处使用原拉回等式。
