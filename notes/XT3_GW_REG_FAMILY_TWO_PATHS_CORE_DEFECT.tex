@@ -1,0 +1,48 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{xeCJK}
+\title{XT3\_GW\_REG\_FAMILY\_TWO\_PATHS\_CORE\_DEFECT：核心圆盘上的复合缺陷}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{结论}
+对应 Pardon, arXiv:1309.2370v6, B.7.7 中核心圆盘的部分。设 $g$、$w$ 为 good，$w$ 的前向、后向映射在 $p=0$
+附近一致有界，$A$ 是 $D_0$ 的规范右逆。则对任意 $\varepsilon>0$，对充分靠近 $0$ 的参数 $p$ 与任意纤维一形式
+$\eta$，记 $\xi=A(\mathrm{back}_p\eta)$，缺陷 $D_p(\mathrm{forward}_p\xi)-\eta$ 在核心圆盘上的加权平方范数之和
+不超过 $\varepsilon\|\eta\|^2$。
+Lean 声明为
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.TwoPaths.CoreDefect.Basic.proved}，
+类型是 \texttt{ImplicitAtlas.Full.GW.AtlasFamilyTwoPaths.CoreDefectLimit}。
+
+\section*{证明主线}
+记 $\zeta=\mathrm{forward}_p\xi$，$V_i$ 为第 $i$ 个核心圆盘上 $\xi$ 的标架坐标表示，$J$ 为靶流形的复结构，
+$j_p$ 为参数 $p$ 处的纤维复结构拉回到圆盘坐标。
+
+\paragraph{几何（\texttt{Geometry.lean}、\texttt{Fibre.lean}）}
+拉回复结构与联络系数在参数和圆盘坐标上联合光滑。纤维方向的表示写成基点与切向量的光滑函数。
+
+\paragraph{障碍项（\texttt{Lambda.lean}、\texttt{Points.lean}）}
+截面项经固定的有限基展开为光滑代表函数。约束点随 $s\zeta$ 移动：在核心坐标中，移动点由与 $p$ 无关的方程决定，
+其导数是 $V$ 在基准点取值的线性函数。
+
+\paragraph{线性化（\texttt{Linearize.lean}）}
+两条插入路径在核心圆盘上给出同一个坐标场，因此沿 $s\mapsto s\zeta$ 对残差方程求导得到
+\[
+  D_p\zeta=\tfrac12\big(L V+J\,L V\circ j_p\big)+\Lambda_p ,
+\]
+其中 $L$ 只依赖核心坐标。对 $p$ 与 $0$ 相减并用 $D_0\xi=\mathrm{back}_p\eta$、回代条件与 $\eta$ 的反线性，得到
+\[
+  D_p\zeta-\eta=\tfrac12 J\big(L V(\Delta)-\eta(\Delta)\big)+(\Lambda_p-\Lambda_0),
+  \qquad \Delta=j_p-j_0 .
+\]
+$\Lambda$ 同时通过基点参数 $p$ 依赖，两部分都在上式中展开。
+
+\paragraph{估计（\texttt{Jets.lean}、\texttt{Basic.lean}）}
+在标架中，缺陷的每个分量是有限个“系数 $\times$ 数据”之和。系数是参数与圆盘坐标的光滑函数，在 $p=0$ 处为零；
+因此对任意 $\delta>0$，当 $p$ 足够近时，系数直到 $k-1$ 阶导数在开单位圆盘上不超过 $\delta$。
+数据是 $V$、$\partial V$、$\eta$ 的标架分量、截面系数以及移动点导数，其弱射流范数由 $\|\eta\|^2$ 的常数倍控制
+（截面项和点项用 $\|\xi\|\le\|A\|\,C\,\|\eta\|$）。弱 Leibniz 规则给出乘积的界 $4^{k-1}\delta^2$ 倍数据范数，
+最高阶导数只出现一次，不需要外圈上的逐点估计。求和后取 $\delta$ 足够小即得结论。估计对 $\eta$ 与核心圆盘一致。
+
+\end{document}
