@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Subsequential holomorphic limits of three-mark maps on smooth fibres
+(\texttt{XT3\_HF\_TRAJ\_DM\_UNIQUE\_CONT\_SMOOTH})}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Statement}
+The Lean theorem is
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajDMUnique.Cont.Smooth.Basic.proved},
+of type \texttt{ImplicitAtlas.Full.HF.TrajDMUniqueContSplit.SmoothLocusLimitStep}.
+
+Assume \texttt{IsothermalFibreChartsStep}. Let $P$ be a curve patch in genus $0$ with
+$n\ge 3$ marks, $t$ a mark triple, $b_k\to b_0$ in the base, and
+$\mathrm{cr} : T\to\mathbb{CP}^1$ the canonical cross-ratio map on the total space. Then
+there are a strictly increasing $\varphi$ and a map $f$ on the central fibre with:
+\begin{enumerate}
+  \item if $z_k$ lies over $b_{\varphi(k)}$ and $z_k\to z_0$ in the smooth locus of the
+    central fibre, then $\mathrm{cr}(z_k)\to f(z_0)$;
+  \item $f$ is holomorphic on the normalization $N_0$ minus the branch points;
+  \item the three marks of $t$ are sent to $0,1,\infty$.
+\end{enumerate}
+
+\section{Relation to the literature}
+The card refers to Pardon, \emph{arXiv:1309.2370}, \S9.1 and B.1. Those sections set up
+the Deligne--Mumford space and the gluing problem and use the former as a known object;
+we did not find there (nor by searching the text for the usual keywords) a proof of the
+present statement. The argument below is the classical normal-families argument, along the
+route prescribed by the card: a Courant--Lebesgue oscillation bound, compactness, and
+Weierstrass' theorem.
+
+\section{Proof}
+\paragraph{0. The sphere.} $\mathbb{CP}^1$ is embedded in $\mathbb R^3$ by
+stereographic projection (\texttt{sst}, continuous and injective), so convergence may be
+tested in $\mathbb R^3$; $z\mapsto 1/z$ is an isometry for the chordal distance
+(\texttt{dist\_sst\_inv}).
+
+\paragraph{1. Injective discs (\texttt{osc\_disk}).} Let $F:D(0,\rho)\to\mathbb{CP}^1$
+be holomorphic, injective and omit two distinct values among $0,1,\infty$. For
+$0<t<1/4$ the chordal distance from $F(w)$ to $F(0)$ is at most $2t$ for
+$|w|<\tfrac{\rho}{2}e^{-16\pi^3/t^2}$. This is deduced from the existing lemma
+\texttt{CourantLebesgue.chordal\_diam\_disc\_le}; the pair $\{0,1\}$ is reduced to
+$\{1,\infty\}$ by inversion.
+
+\paragraph{2. Dichotomy on a chart disc (\texttt{disc\_dichotomy}).} A three-mark map is
+injective on a unique component $K$ of $N$ and constant on each other component. Hence on
+a disc of an isothermal chart it is either constant or injective. In the injective case it
+omits the value of mark $i$ whenever the disc avoids mark $i$: if that value were attained
+on $K$ away from the mark itself, connectedness of the nodal curve would force the
+preimage to be a branch point (\texttt{exists\_median\_value}), impossible in a smooth
+disc (\texttt{inj\_of\_smooth}).
+
+\paragraph{3. Equicontinuity (\texttt{equi}).} The marks are distinct in the central
+fibre, so at least two of the three marks of $t$ differ from the centre $p_0$ of the
+chart; by continuity nearby discs avoid them. Steps 1 and 2 give a modulus of continuity
+at the centre of the disc, uniform in the base point near $b_0$. Note that two omitted
+values suffice only because of the injectivity in Step 2.
+
+\paragraph{4. Extraction.} Take a countable dense set of smooth points of $N_0$ and a
+chart at each. Compactness of a countable product of spheres gives $\varphi$ such that the
+values at all chart centres converge. By Step 3 and density, the values at the centre of
+the chart at an \emph{arbitrary} smooth point $z_0$ form a Cauchy sequence, and
+$\mathrm{cr}(z_k)$ converges to the same limit for every admissible $z_k\to z_0$
+(\texttt{limit\_at}). This limit is $f(z_0)$; values of $f$ at non-smooth points play no
+role.
+
+\paragraph{5. Holomorphy (\texttt{holo\_at}).} A point $x_0\in N_0$ which is not a branch
+point lies over a smooth point (\texttt{smooth\_of\_not\_branch}). In the chart
+coordinate $w$, $g(w)=f(\Phi(b_0,w))$ is the pointwise limit of holomorphic maps which,
+by Step 3, take values in a fixed bounded part of a chart of $\mathbb{CP}^1$ near $g(0)$.
+The Cauchy integral formula and dominated convergence show that $g$ is holomorphic
+(\texttt{holo\_of\_tendsto}). It remains to pass from $w$ to a coordinate $u$ of $N_0$.
+The lift $\lambda : w\mapsto u$ is holomorphic and injective, with continuous inverse $c$;
+since $\lambda'$ does not vanish identically its zero at $w=0$, if any, is isolated, so
+$c$ is holomorphic on a punctured neighbourhood by the inverse function theorem and hence
+at the point by removability.
+
+\paragraph{6. Marks.} The marked sections lie in the smooth locus and are continuous, and
+$\mathrm{cr}$ takes the constant values $0,1,\infty$ on them (\texttt{cr\_mark}); apply
+part 1 to $z_k=\mathrm{mark}_i(b_{\varphi(k)})$.
+
+\end{document}
