@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Stage 2 Proof Note: Closed Symplectic Graph Target for Hamiltonian Floer Compactness (\texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_GRAPH\_TARGET})}
+\begin{document}
+\maketitle
+
+\section{Overview}
+Given a closed symplectic manifold $(X, \omega)$ with model space $E$ and a Hamiltonian Floer simplex $\sigma : \mathrm{FloerHamiltonianSimplex}(M, n)$, we construct a fixed closed symplectic target $(X_{\mathrm{big}}, \omega_{\mathrm{big}})$ equipped with a tame almost complex structure $J_{\mathrm{big}}$ that lifts local Hamiltonian Floer trajectories (with arbitrary shifted Morse initial parameters $\theta \in T_{\mathrm{param}}$) to genuine $J_{\mathrm{big}}$-holomorphic curves, with two-sided energy comparison and literal recovery of the Floer equation.
+
+\section{Architecture and Modules}
+The formalization is organized into six modules under \texttt{TrajCompactLimitGraphTarget/}:
+\begin{enumerate}
+  \item \texttt{MorseFlow.lean}: Solves the simplex Morse gradient ODE explicitly via barycentric reparametrization, proving smoothness of the flow $\Phi_s(p)$ in $(s, p)$ and exact agreement $\Phi_{s - s_0}(p_i(s_0)) = p_i(s)$ along every Morse flow line of a \texttt{FloerMorsePath}.
+  \item \texttt{CircleManifold.lean}: Builds the smooth circle manifold $\mathrm{CircleL}(L) = \mathbb{R}/L\mathbb{Z}$ with standard $L$-periodic charts, constructs a smooth $4$-periodic bump function $\psi : \mathrm{CircleL}(4) \to \mathbb{R}$ satisfying $\psi(s \bmod 4) = s$ on $[-1, 1]$, and defines the smooth surjective parameter map $\mathrm{paramMap} : T^n \to \Delta^n$ via $\sin^2$ squaring and simplex normalization.
+  \item \texttt{SymplecticTarget.lean}: Defines the closed symplectic product manifold
+  \[
+    X_{\mathrm{big}} = X \times \bigl(\mathrm{CircleL}(2\pi) \times \mathrm{CircleL}(4)\bigr) \times \bigl(T^n \times T^n\bigr)
+  \]
+  with split symplectic form $\omega_{\mathrm{big}} = \omega \oplus K\,\omega_{T^2} \oplus \omega_{T^{2n}}$, where $K = 2 C_0 + 2$ is chosen large enough to absorb the Hamiltonian coupling term $\omega(v, A(\xi))$ with $A(\xi) = \xi_t J X_H + \xi_s X_H$. We prove smoothness of the Gromov-trick almost complex structure $J_{\mathrm{big}}$ on $TX_{\mathrm{big}}$ and its $\omega_{\mathrm{big}}$-tameness.
+  \item \texttt{LiftAndHolo.lean}: Defines the graph lift $\mathrm{mkPoint}(x, t, s, \theta) = (x, (t, s \bmod 4), \theta)$ and coordinate projections, proves constancy of $T.\mathrm{cylinder}(i, c)$ on bubble branches via Liouville's theorem, computes the local logarithmic differential of the cylinder map, and proves \texttt{lift\_holomorphicOn}, \texttt{floerEq\_of\_holomorphic}, and \texttt{bubble\_energy\_eq}.
+  \item \texttt{EnergyCompare.lean}: Establishes the two-sided energy comparison between $\mathrm{localEnergy}(J_{\mathrm{big}}, v, \cdot)$ and $\mathrm{floerEnergyOn}$ with constants $C_{\mathrm{lower}} = 4$ and $C_{\mathrm{upper}}(\sigma) = \max(3, K(\sigma) + 4 C_0(\sigma))$. On main branches, we use the complex-to-real change of variables on the cylinder coordinates $(t, s)$ with cut-avoiding angle shifts to handle the branch cut $t = 0$ (which has measure zero) and bound the $T^2$-area contribution by $(2\varepsilon)^2$.
+  \item \texttt{Basic.lean}: Assembles \texttt{FloerGraphTarget}~$\sigma$ and exports \texttt{proved : TrajCompactLimitGraphTargetStep}.
+\end{enumerate}
+
+\end{document}
