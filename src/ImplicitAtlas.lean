@@ -1105,6 +1105,9 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Lin.C
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Lin.Core.Germ
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Lin.Core.Movement
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Lin.Core.Reduction
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.TwoPaths.Forward.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.TwoPaths.Forward.Control
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.TwoPaths.Forward.Uniform
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.ChartNem

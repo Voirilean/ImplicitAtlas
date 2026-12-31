@@ -1,0 +1,69 @@
+\section{前向插入在节点参数附近的一致界}
+对应声明为
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.}\allowbreak
+\texttt{TwoPaths.Forward.Basic.proved}，目标为
+\texttt{AtlasFamilyTwoPaths.ForwardBound}。对固定几何、赋范纤维与取值数据，
+在原有 \texttt{g.Good}、\texttt{w.Good}、\texttt{Indexed} 条件下，
+存在 $C>0$ 及零参数的邻域，其中 $\|w.\mathrm{forward}(p)\|_{\mathrm{op}}\le C$。
+论证只用到前两项条件。此处不处理逆映射及两路复合的误差极限。
+
+\paragraph{文献定位}
+Pardon, arXiv:1309.2370v6，附录 B.4.1--2 给出节点值与中圈平均的范数约定。
+B.7.1 的式 (B.7.6)--(B.7.7)、(B.7.11)--(B.7.12) 及 B.7.3
+说明前向粘合和平行移动。命题 B.7.7 的证明使用各箭头的一致界。
+冻结规格注释指向引理 B.7.5，该版这一引理实际处理 Neumann 级数。
+下面从冻结规格的插入公式直接证明所需界。
+
+\paragraph{中心与两端}
+记 $v$ 为节点值在固定标架中的坐标，$u_+,u_-$ 为零参数的两端场。
+当 $a=p_1(j)=0$ 时，\texttt{retained\_eq} 与两端范数的唯一性保留两份端贡献。
+若 $a\ne0$，置 $S=-\log|a|/6>4$，
+$R(t,s)=(\theta-t,6S-s)$，$d=\min(s,6S-s)$。输出仅计一条整颈。
+由 \texttt{forward\_matrix}，在 $0\le s\le6S$，
+\[
+ f=A u_+ + B(u_-\circ R)+\psi v,\qquad
+ \psi=1-\phi(s)-\phi(6S-s),\quad \phi(s)=\chi(4S-s).
+\]
+中圈上 $A=B=1$（恒等矩阵）且 $\psi=-1$。
+\texttt{end\_constant\_unique} 识别嵌入估计中的端极限与节点值。
+对零参数使用嵌入常数 $B_0$，在中圈取平均得到
+\[
+ \|c-v\|\le E e^{-3\delta S},\qquad E=2B_0\|\xi\|
+ \qquad (\texttt{mean\_bound}).
+\]
+单独估计 $\|c\|$ 不能控制零阶项内随颈长增长的权重。
+
+\paragraph{系数与传输误差}
+把 $A-\phi(s)1$ 及 $B-\phi(6S-s)1$ 相加得到
+$D=A+B+(\psi-1)1$。对任一端记其纵坐标为 $r$。
+当 $r\le S-1$ 或 $S\le r<4S$ 时，预粘合点为原场像或节点像，
+平行移动回路由相同点上的恒等性和正反移动互逆消去。$r\ge4S$ 时截断为零。
+在 $S-1\le r\le S$，令 $z$ 为该端的复盘坐标，$\tau=S-r$。
+平移 $x$ 后的误差是
+$F(z\,\mathrm{disc}(\pm x),\tau\mp x_1)$。
+由 \texttt{branch\_smooth} 和 \texttt{loop\_smooth}，
+该回路误差在 $\{0\}\times[0,1]$ 附近光滑且 $F(0,\tau)=0$。
+对平移方向取任意给定的导数字，再在 $x=0$ 处取值，结果在 $z=0$ 仍为零。
+由紧性可选统一局部 Lipschitz 界，故误差导数至多为
+$C_1|z|=C_1 e^{-r}\le C_1 e^{-d}$。
+\texttt{derivative\_control} 与 \texttt{uniformCoefficients}
+对两侧、各节点、矩阵元及长度至多 $k$ 的导数字取共同邻域和常数。
+由此 $A,B$ 各阶有界，$D$ 的各阶界保留 $e^{-d}$ 因子。
+
+\paragraph{带权积分及算子范数}
+使用恒等式
+\[
+ f-c=A(u_+-v)+B((u_--v)\circ R)+Dv+(v-c).
+\]
+\texttt{jet\_bound} 用弱导数的乘积法则及唯一性估计至 $k$ 阶。
+前两项分别用 $d\le s$ 和 $d\le6S-s$。特别地，
+\texttt{energy\_seam} 利用反射保持测度及弱导数几乎处处的周期性，
+以常数一将反射项的带权积分控制在第二端原带权积分内，扭转角无需取整数。
+后两项产生的纯指数密度分别为
+$e^{-2(1-\delta)d}$ 和 $e^{-2\delta(3S-d)}$。
+沿 $s=3S$ 分半积分，上界依次为 $1/(1-\delta)$ 与 $1/\delta$，
+其中 $0<\delta<1$。另以节点值和 $E$ 控制中圈平均的平方。
+于是 \texttt{weighted\_glue} 给出整颈范数平方至多为
+$C_2(b_++b_-+E^2)$，$b_\pm$ 是两端输入范数平方。
+最后 \texttt{reduce} 使用系数与紧核各项不变、各项非负，
+对有限个节点求和，开平方得到与 $p,\xi$ 无关的算子范数界。
