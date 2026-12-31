@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Endpoint Comparison for Continuous Framed Fredholm Families (\texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN\_CONSTANCY})}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Target Statement}
+We prove \texttt{ImplicitAtlas.Full.GW.SmoothOrient.IndexFrame.Constancy} in
+\texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/SmoothOrientSign/Constancy/Main.lean}
+(declaration \texttt{proved}), following Pardon (arXiv:1309.2370v6),
+Proposition~9.2.6(iii), Appendix~B.13, and Appendix~C.13.3.
+
+Let $W, Y$ be real Banach spaces equipped with continuous complex structures
+$(J, K)$, and let $f : [0,1] \to \mathrm{Fibre}(m,d,W,Y,J,K)$ be a family such that:
+\begin{enumerate}
+  \item $s \mapsto D_s$ and $s \mapsto C_s$ are continuous in operator norm;
+  \item each $D_s$ is a surjective Fredholm operator with kernel frame
+    $\mathrm{frame}_s : Q_{m,d} \xrightarrow{\sim} \ker D_s$ such that
+    $s \mapsto \mathrm{frame}_s(q) \in W$ is continuous for every $q \in Q_{m,d}$;
+  \item each $C_s$ is a $\mathbb{C}$-linear Fredholm operator with $C_s - D_s$ compact.
+\end{enumerate}
+Then the integral orientation values $\mathrm{ModelAt.value}$ at $s = 0$ and
+$s = 1$ coincide.
+
+\section{Proof Outline}
+Using \texttt{determinantFamilyAnalysis} (\texttt{PathLifting},
+\texttt{CompactAnalysis}, \texttt{ChartAnalysis}, \texttt{CorrectionAnalysis},
+and \texttt{TransportLaws}):
+\begin{enumerate}
+  \item \textbf{Rectangle homotopy.}
+    Define $H : [0,1]^2 \to \mathrm{Locus}(W,Y)$ by
+    $H(s,t) = D_s + t(C_s - D_s)$. Since $C_s - D_s$ is compact for every $s$,
+    \texttt{CompactAnalysis} ensures that $H$ lands in the Fredholm locus, and
+    $H$ is continuous. An explicit piecewise-linear reparametrization of the
+    unit square gives a path homotopy
+    $(p_D \cdot q_1) \simeq (q_0 \cdot p_C)$, where $p_D(s) = D_s$,
+    $p_C(s) = C_s$, and $q_i(t) = D_i + t(C_i - D_i)$. By
+    \texttt{TransportLaws}, path transport around the two boundary paths
+    coincides:
+    \[
+      \mathrm{pathTransport}(p_D) \circ \mathrm{compactComparison}_1
+      = \mathrm{compactComparison}_0 \circ \mathrm{pathTransport}(p_C).
+    \]
+  \item \textbf{Complex edge ($t = 1$).}
+    At every $t_0 \in [0,1]$, \texttt{exists\_complexCentre} provides a
+    $\mathbb{C}$-linear stabilization chart \texttt{ComplexCentre} around
+    $C_{t_0}$ (accommodating jumps in $\dim \ker C_s$ and $\dim \mathrm{coker}\, C_s$).
+    For any $\mathbb{C}$-linear $B$ in the chart domain, averaging the exact
+    sequence lifts over $J$ via \texttt{ComplexStruct.averageLift} and applying
+    \texttt{ComplexStruct.append\_canonicalFrame\_det\_pos},
+    \texttt{ComplexStruct.canonicalFrame\_push\_det\_pos}, and
+    \texttt{complexCentre\_move\_J} shows that the chart scale is a strictly
+    positive real multiple of the canonical complex coordinate
+    \texttt{complexCoord}. Hence the canonical complex generator
+    \texttt{complexGen} has constant chart coordinate $1$ near $t_0$, yielding
+    a continuous lift in \texttt{integralTopology} and
+    $\mathrm{pathTransport}(p_C)(\omega_{C,0}) = \omega_{C,1}$.
+  \item \textbf{Real edge ($t = 0$).}
+    At every $t_0 \in [0,1]$, surjectivity of $D_{t_0}$ yields a zero-auxiliary
+    centre $c_D$ (\texttt{dim = 0}, \texttt{aux = 0}) via
+    \texttt{CorrectionAnalysis}, with \texttt{basisK} induced by
+    $\mathrm{frame}_{t_0}$. On the chart patch, \texttt{chartOnto\_spec} and
+    \texttt{coord\_frameChange} express $c_D.\mathrm{scale}$ at $D_t$ as
+    $\varphi(t)$ times \texttt{framedCoord}, where $\varphi(t)$ is the
+    determinant in \texttt{basisK} of the fixed continuous projection
+    $P_0(0, \mathrm{frame}_t(q))$. Since $\varphi$ is continuous with
+    $\varphi(t_0) = 1 > 0$, it remains strictly positive on a neighborhood of
+    $t_0$. Thus the real framed generator \texttt{framedGen} has constant chart
+    coordinate $1$ near $t_0$, giving a continuous lift and
+    $\mathrm{pathTransport}(p_D)(\omega_{D,0}) = \omega_{D,1}$.
+  \item \textbf{Endpoint comparison.}
+    Writing $a_i.\mathrm{generator}(1) = a_i.\mathrm{value} \cdot \omega_{D,i}$
+    for $i \in \{0,1\}$, the commutative square and the two edge identities
+    yield
+    \[
+      a_0.\mathrm{value} \cdot \omega_{D,1}
+      = \mathrm{pathTransport}(p_D)(a_0.\mathrm{generator}(1))
+      = a_1.\mathrm{generator}(1)
+      = a_1.\mathrm{value} \cdot \omega_{D,1},
+    \]
+    whence $a_0.\mathrm{value} = a_1.\mathrm{value}$.
+\end{enumerate}
+
+\end{document}

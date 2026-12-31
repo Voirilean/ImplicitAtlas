@@ -1248,6 +1248,7 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Proper
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Readings
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Root
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Tuples
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.Constancy.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientTransition.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientTransition.Rigidity
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Basic
