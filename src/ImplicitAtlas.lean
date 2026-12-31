@@ -3160,6 +3160,14 @@ import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylL2.Comparis
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylL2.EnergyConvexity
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylL2.NonlinearityBounds
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylL2.SymmetryAndGap
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.AnalyticBounds
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.BootstrapHigh
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.BootstrapLow
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.CylinderSobolev
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.HigherOrderCalculus
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.OperatorBounds
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.SetupAndH1
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckGap.AnalyticODE
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckGap.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckGap.FundamentalMatrix
