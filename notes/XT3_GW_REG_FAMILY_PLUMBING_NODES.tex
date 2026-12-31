@@ -1,0 +1,49 @@
+\section{原切片上的节点坐标}
+\label{sec:XT3-GW-REG-FAMILY-PLUMBING-NODES}
+本节对应 Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+附录 B.2 式 (B.2.1)--(B.2.5)。声明位于
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Nodes}，
+主声明为 \texttt{Basic.proved}，结论为 \texttt{AtlasPlumbing.NodeProblem}。
+
+\paragraph{切片和底坐标}
+从原切片的图册来源与全纯性得到 \texttt{slice\_patch} 给出的整纤维换图。
+\texttt{ks\_transport} 用逆换图的切映射把假想的全纯提升送回
+Kodaira--Spencer 单射的图上。中心同构在正规化上的提升保证了跨节点的一致性，
+投影和标记截面上的链式法则分别给出投影及标记条件。底换图有局部逆，
+故提升所覆盖的切向量为零。
+在原切片上应用 \texttt{Smoothing.submersion} 和 \texttt{Smoothing.straighten}。
+\texttt{parameter\_equiv} 将平滑函数的线性化分成一个右逆与整个实核。
+若有 $N$ 个节点，实核维数为 $b$，则
+\[
+   2N+b=2(3g+n+\ell-3),\qquad \tau_j(\phi(p))=r^2p_{1,j}.
+\]
+\texttt{nodal\_neighbourhood} 同时枚举各部分平滑中所有余下节点。
+\texttt{good\_base} 将所有邻域条件相交后再取开域，并保留双向光滑性。
+实核可以为零。若中心无节点，\texttt{empty\_nodes} 用整纤维管邻域与
+零维平滑因子直接构造底坐标。
+
+\paragraph{统一缩放}
+\texttt{continuous\_center} 通过正规化的商映射得到中心映射的连续性。
+对每个节点，将指定目标开集的中心原像提升成总空间开集，再去掉给定闭集及
+全部标记的闭图像。\texttt{fit} 在 $xy=\tau_j$ 上使用重构映射的相对连续性，
+由节点有限性选择单个 $r>0$ 和公共底邻域。于是固定 $p$ 后
+\[
+ (z_1,z_2)\longmapsto Z_j(\phi(p),r z_1,r z_2),\qquad
+ z_1z_2=p_{1,j},\quad |z_i|<2
+\]
+在整个半径二的开图上满足上述限制。\texttt{open\_pair} 用 $X_j/r,Y_j/r$
+在纤维上的反读刻画开像。\texttt{raw\_smooth} 验证联合重构在相对域上的光滑性。
+\texttt{strata} 将奇异点精确识别为未平滑节点的原点。
+
+\paragraph{圆柱}
+采用项目中的周期一坐标 $y=(t,s)$，令 $w=\exp(-s-2\pi i t)$。
+两支使用 $(w,a/w)$ 及 $(a/w,w)$，其中 $a=p_{1,j}$。
+\texttt{box\_mem} 检查带缓冲的整个开区间，\texttt{disc\_mul\_seam}
+核实 $s+s'=-\log|a|$ 和 $t+t'=-\arg(a)/(2\pi)$ 下的乘积。
+\texttt{lift\_hol} 在正则部分提升全纯环图；
+\texttt{branch\_deriv} 用局部全纯左逆证明导数可逆，
+并得到 $d(\partial_t)=2\pi j\,d(\partial_s)$。
+\texttt{ends} 利用正则处原像唯一得到同一正规化中的接缝等式。
+\texttt{atlas} 及 \texttt{clear} 在同一组参数上装配这两组结论。
+本节只构造节点图，紧部有限盘留待后续步骤。
