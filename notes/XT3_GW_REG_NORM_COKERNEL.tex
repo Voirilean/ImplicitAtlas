@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+
+\title{XT3\_GW\_REG\_NORM\_COKERNEL: Cokernel Comparison for the Split Operator}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\begin{document}
+\maketitle
+
+\section{Paper Locations}
+\begin{itemize}
+  \item John Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6.
+  \item Appendix B, Sections B.4--B.5: Fredholm theory for Cauchy--Riemann operators on nodal curves and their normalizations.
+  \item Lemma B.5.2 and equation (B.5.8): identification of the real cokernel of a split Cauchy--Riemann operator $D_0 : W^{k,2}(\widetilde{C}, V) \to W^{k-1,2}(\widetilde{C}, \Omega^{0,1}_{\widetilde{C}} \otimes V)$ with the real dual of the space of holomorphic $1$-forms valued in the dual divisor line bundles.
+\end{itemize}
+
+\section{Formal Statement}
+The target theorem \texttt{ImplicitAtlas.Full.GW.NodalIndex.CokernelComparison} asserts:
+\begin{theorem}[Cokernel Comparison]
+Let $\Gamma$ be a nodal curve with normalization $\widetilde{C} = \Gamma.N$, let $B$ be a compact normalized bundle with holomorphic charts, and let $(d, \tau)$ be a smooth splitting of $B$ into $n$ divisor line bundles. For any standing Sobolev order $k$, any Banach realizations $W \cong W^{k,2}(\widetilde{C}, T)$ and $Y \cong W^{k-1,2}(\widetilde{C}, F)$, and any bounded operator $D_0 : W \to Y$ satisfying \texttt{SplitOperator} (acting as the local Cauchy--Riemann operator for a smooth connection $C$ that kills constant $\mathbb{C}$-combinations of the split frame off the divisor locus), there exists an $\mathbb{R}$-linear isomorphism
+\[
+  Y / \operatorname{im}(D_0) \;\cong_{\mathbb{R}}\; \prod_{K \in \pi_0(\widetilde{C})} \prod_{j=1}^{n} \operatorname{Hom}_{\mathbb{C}}\!\big(H^0(K, \Omega^1_K(-d_{K,j})), \mathbb{C}\big).
+\]
+\end{theorem}
+
+\section{Proof Overview}
+The proof is completely independent of sibling files in \texttt{NormalizationIndexParts} and does not use expected-index dimension padding. It proceeds in five stages:
+
+\begin{enumerate}
+  \item \textbf{Finite-dimensional duality reduction (\texttt{DualAlg.lean}).}
+  From \texttt{CompactFredholm.SemiFredholm.proved} and \texttt{CompactFredholm.Cokernel.proved}, $\operatorname{im}(D_0) \subseteq Y$ is closed and $Y / \operatorname{im}(D_0)$ is finite-dimensional over $\mathbb{R}$. By Riemann--Roch on each connected component $K$, the space $\texttt{DualSpace } d = \prod_{K,j} H^0(K, \Omega^1_K(-d_{K,j}))$ is finite-dimensional over $\mathbb{R}$. Thus it suffices to construct an $\mathbb{R}$-linear map
+  \[
+    P : \texttt{DualSpace } d \longrightarrow Y^*
+  \]
+  that vanishes on $\operatorname{im}(D_0)$, is injective, and surjects onto the continuous annihilator $(\operatorname{im} D_0)^\perp \subseteq Y^*$.
+
+  \item \textbf{Split patches, local frames, and global pairing (\texttt{SplitCover}, \texttt{SplitChart}, \texttt{SplitDbar}, \texttt{LocalFrame}, \texttt{DualSmooth}, \texttt{SplitPartition}, \texttt{LocalDensity}, \texttt{Overlap}, \texttt{SectionPush}, \texttt{PairingDef}).}
+  Around every point $p \in \widetilde{C}$, we construct a \texttt{SplitPatch} with a smooth local frame $\texttt{coordFrame}$ multiplying the singular frame $\tau$ by $(z - z_p)^{-d_{K,j}(p)}$. By holomorphy of $(z - z_p)^{-d_{K,j}(p)}$ away from $p$ and continuity across $p$, $D_0$ kills every constant combination of $\texttt{coordFrame}$ on the entire patch (\texttt{SplitDbar.lean}). Each $g \in \texttt{DualSpace } d$ defines a smooth local density \texttt{localDensity} transforming by the inverse-transpose transition matrix times the Jacobian determinant on overlaps (\texttt{Overlap.lean}). Using a finite split-ball partition of unity (\texttt{SplitPartition.lean}), we glue the local real pairings $\operatorname{Re}\langle \cdot, \cdot \rangle$ to obtain $P : \texttt{DualSpace } d \to_{\mathbb{R}} Y^*$.
+
+  \item \textbf{Vanishing on $\operatorname{im}(D_0)$ and injectivity (\texttt{RangeHelpers}, \texttt{RangePartition}, \texttt{PairingRange}, \texttt{PairingLocal}).}
+  Integrating by parts on each ball using the holomorphy of \texttt{localDensity} and the fact that $\sum_j \bar\partial \chi_j = 0$ on every core, we obtain $P(g)(D_0 w) = 0$ for all $g$ and $w$ (\texttt{PairingRange.lean}). Testing $P(g)$ on compactly supported smooth sections pushed into $Y$ via \texttt{pushY} reduces $P(g)$ to a single-chart integral, yielding injectivity of $P$ (\texttt{PairingLocal.lean}).
+
+  \item \textbf{Weyl's lemma for $\bar\partial$ (\texttt{PlaneDbar}, \texttt{Mollifier}, \texttt{MeanValue}, \texttt{DistBasic}, \texttt{MollifierUniform}, \texttt{RiemannGrid}, \texttt{DistDeriv}, \texttt{DistIntegral}, \texttt{WeylDbar}).}
+  We prove a self-contained distributional Weyl's lemma on open subsets $\Omega \subseteq \mathbb{R}^2$: any continuous complex distribution $T$ on $\Omega$ satisfying $T(\bar\partial \varphi) = 0$ for all $\varphi \in C_c^\infty(\Omega, \mathbb{C})$ is represented by integration against a holomorphic function $H : \Omega \to \mathbb{C}$. The proof convolves $T$ with radial mollifiers $\rho_\varepsilon$, shows $T * \rho_\varepsilon$ is holomorphic on $\Omega_\varepsilon$ via difference quotients and Riemann-sum approximations of the convolution, and uses the harmonic mean-value property to show $T * \rho_\varepsilon$ is independent of $\varepsilon$.
+
+  \item \textbf{Surjectivity onto $(\operatorname{im} D_0)^\perp$ (\texttt{AnnihilatorDist}, \texttt{AnnihilatorDensity}, \texttt{AnnihilatorOverlap}, \texttt{AnnihilatorGlobal}, \texttt{AnnihilatorSurj}, \texttt{Basic}).}
+  For any $\Lambda \in Y^*$ vanishing on $\operatorname{im}(D_0)$, pulling $\Lambda$ back via \texttt{pushY} and \texttt{coordFrame} produces a distribution on each \texttt{SplitPatch} annihilated by $\bar\partial$ (\texttt{AnnihilatorDist.lean}). By Weyl's lemma, $\Lambda$ is represented locally by a holomorphic density \texttt{localHolDensity} (\texttt{AnnihilatorDensity.lean}). Comparing representations on overlapping patches shows the densities satisfy the exact meromorphic $1$-form cocycle law (\texttt{AnnihilatorOverlap.lean}) and assemble into a global element $g = \texttt{annihilatorDual} \in \texttt{DualSpace } d$ (\texttt{AnnihilatorGlobal.lean}). Finally, approximating any $\eta \in Y$ in $W^{k-1,2}$ by mollified partition-of-unity pieces (\texttt{AnnihilatorSurj.lean}) proves $P(g) = \Lambda$, completing the proof in \texttt{Basic.lean}.
+\end{enumerate}
+
+\end{document}
