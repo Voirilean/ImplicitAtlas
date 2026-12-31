@@ -1,0 +1,49 @@
+\section{Local Compactness and Energy Convergence for Rescaled Floer Maps (\texttt{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_COMPACT})}
+
+\subsection{Literature Alignment}
+This card formalizes \texttt{TrajCompactLocalCompactStep} in
+\texttt{ImplicitAtlas.Full.HF.TrajCompactLocalSplit}, corresponding to Pardon (arXiv:1309.2370v6),
+Appendices~B.9 and~C.9, and McDuff--Salamon (2nd ed.), Theorem~4.1.1 and \S 8.1 (Gromov's graph trick).
+
+\subsection{Main Declaration}
+\begin{itemize}
+  \item \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLocalCompact.Basic.proved}
+    proves \texttt{TrajCompactLocalCompactStep}: given any closed symplectic manifold $(X,\omega)$,
+    Hamiltonian simplex $\sigma$, and Gromov graph-trick target $G : \mathrm{RescaledGraphTarget}\,\sigma$,
+    the local compactness property $\mathrm{CompactnessProp}\,\sigma$ holds.
+\end{itemize}
+
+\subsection{Proof Outline}
+Let $U \subseteq \mathbb{C}$ be open and let $(u_m)$ be a sequence of smooth rescaled Floer solutions
+for $(\ell_m, t_m, r_m) \to (\ell_0, t_0, r_0)$ with uniformly bounded rescaled Floer energy density
+$\le B$ on $U$.
+\begin{enumerate}
+  \item \textbf{Graph lift and uniform density bound.}
+    Define $U_m := G.\mathrm{lift}(\ell_m, t_m, r_m, u_m) : \mathbb{C} \to X_{\mathrm{big}}$.
+    By $G.\mathrm{lift\_holomorphic}$, each $U_m$ is $J_{\mathrm{big}}$-holomorphic on $U$.
+    Since $0 \le r_m \le 1$ (from $\mathrm{IsRescaledMorsePath}$), we have $r_m^2 \le 1$, so
+    $G.\mathrm{density\_upper}$ yields the uniform bound
+    \[
+      e_{J_{\mathrm{big}}}(U_m)(z) \le C_{\mathrm{upper}}(e_{\mathrm{Floer}}(u_m)(z) + r_m^2)
+        \le C_{\mathrm{upper}}(B + 1)
+    \]
+    for all $m \in \mathbb{N}$ and $z \in U$.
+  \item \textbf{Holomorphic compactness on $(M_{\mathrm{big}}, J_{\mathrm{big}})$.}
+    By \texttt{GW.GromovLocal.Basic.proved}, $(M_{\mathrm{big}}, J_{\mathrm{big}})$ satisfies
+    \texttt{GW.LocalFacts}. Applying \texttt{GW.LocalFacts.compactness} to $(U_m)$ produces a
+    strictly increasing subsequence $\varphi$ and a $J_{\mathrm{big}}$-holomorphic map
+    $V : \mathbb{C} \to X_{\mathrm{big}}$ on $U$ such that $U_{\varphi(m)} \to V$ uniformly on
+    compact subsets of $U$ (with respect to every open neighbourhood of the diagonal of $X_{\mathrm{big}}$).
+  \item \textbf{Projection and smooth rescaled Floer limit.}
+    Set $v := G.\mathrm{projX} \circ V$. Passing $(\ell_{\varphi(m)}, t_{\varphi(m)}, r_{\varphi(m)}, u_{\varphi(m)}, V)$
+    into $G.\mathrm{limit\_isRescaledFloer}$ directly yields that $v$ solves the rescaled Floer
+    equation for $(\ell_0, t_0, r_0)$ on $U$ and that the local rescaled Floer energies converge on
+    every compact $K \subseteq U$.
+  \item \textbf{$C^0_{\mathrm{loc}}$ convergence on $X$.}
+    For any compact $K \subseteq U$ and any open neighbourhood $N \subseteq X \times X$ of the
+    diagonal, the preimage $N_{\mathrm{big}} := (G.\mathrm{projX} \times G.\mathrm{projX})^{-1}(N)$
+    is an open neighbourhood of the diagonal in $X_{\mathrm{big}} \times X_{\mathrm{big}}$.
+    Since $G.\mathrm{projX}(U_{\varphi(m)}(z)) = u_{\varphi(m)}(z)$ by $G.\mathrm{projX\_lift}$,
+    eventual membership $(U_{\varphi(m)}(z), V(z)) \in N_{\mathrm{big}}$ for $z \in K$ gives
+    $(u_{\varphi(m)}(z), v(z)) \in N$ for all $z \in K$.
+\end{enumerate}
