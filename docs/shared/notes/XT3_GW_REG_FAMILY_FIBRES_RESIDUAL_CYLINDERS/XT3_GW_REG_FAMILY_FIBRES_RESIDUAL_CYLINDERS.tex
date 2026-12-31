@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\title{Cylindrical Residual Calculus for Gromov--Witten Regularity Families\\
+(\texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_RESIDUAL\_CYLINDERS})}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Target Statement}
+
+This note documents the formalization of
+\begin{quote}
+\texttt{ImplicitAtlas.Full.GW.AtlasFamilyFibresResidual.Cylinders}
+\end{quote}
+proved in
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Residual.Cylinders.Basic.proved}.
+
+Fix a geometric context $I$, a good family $g : G\,I$, and linear weighted Sobolev fibre spaces
+$S : \mathrm{FiberSpaces}\,g$ satisfying $S.\mathrm{Good}$ (uniform Sobolev embedding with
+exponential neck decay and exact Sobolev space realization $\mathrm{SpacesAt}$ near $p=0$).
+For $p$ in a neighborhood of $0 \in g.D.P$, any moving-point selection $t : \mathrm{Picks}\,S\,p$,
+and any $R>0$ with $\mathrm{Window}\,S\,p\,t\,R$, we establish the four assertions of
+$\mathrm{Calculus}\,S\,p\,t\,R\,(g.c.\mathrm{core}\,p)^c\,(\mathrm{endSq}\,p)$:
+\begin{enumerate}
+\item Pointwise differentiability at $0$ of $x \mapsto \mathrm{raw}\,S\,p\,t\,x\,z\,v$ for all
+      $z \in g.D.\mathrm{Riem}\,p$ with $(g.D.\mathrm{norm}\,p).\nu\,z \in (g.c.\mathrm{core}\,p)^c
+      = g.c.\mathrm{middle}\,p\,1$ and all $v \in \mathbb{C}$.
+\item Membership of $\mathrm{raw}\,S\,p\,t\,x$ in $\mathrm{endSq}\,p$ for every $\|x\|<R$.
+\item A quadratic bound $\exists C\ge 0,\,\forall x,\,\exists a,\,\mathrm{endSq}\,p\,(\mathrm{variation}\,S\,p\,t\,x)\,a \wedge a \le C\|x\|^2$.
+\item Little-$o$ second-order remainder control:
+      $\forall \varepsilon>0,\,\forall^f x \in \mathcal{N}(0),\,\exists a,\,
+      \mathrm{endSq}\,p\,(\mathrm{raw}\,S\,p\,t\,x - \mathrm{raw}\,S\,p\,t\,0 - \mathrm{variation}\,S\,p\,t\,x)\,a \wedge a \le \varepsilon\|x\|^2$.
+\end{enumerate}
+
+\section{Modular Proof Architecture}
+
+The formalization under
+\texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/GeometricFamily/Fibres/Residual/Cylinders/}
+is organized into modular files, each verifying a self-contained analytic or geometric layer.
+
+\subsection{Two-Step Node-Frame Model and Vanishing Perturbation}
+
+\begin{itemize}
+\item \texttt{NodeModel.lean}: Defines the open node-frame domain \texttt{nodeDom}, the smooth
+      two-step map \texttt{nodeMap}$(u,\xi) = \exp(\exp(x_0,u),\mathrm{pt}_{x_0\to\exp(x_0,u)}(\xi))$,
+      the smooth coefficient matrices \texttt{matA1}, \texttt{matA2}
+      (\texttt{matA1\_contDiffOn}, \texttt{matA2\_contDiffOn}), and the constant node endomorphism
+      matrix \texttt{J0Mat}. Because parallel transport commutes with the almost complex structure
+      $J$ (\texttt{Tube.Good}), two-step transport reduces $J(\mathrm{nodeMap}(u,\xi))$ to the
+      constant matrix \texttt{J0Mat} (\texttt{J0Mat\_mul}), giving the algebraic normal forms
+      \texttt{evalNeckExpr} and \texttt{linNeckExpr}.
+\item \texttt{VanishingLambda.lean}: Proves \texttt{lam\_pullback\_eq\_zero\_on\_valid}: the
+      nodal perturbation $\lambda$ vanishes identically on the entire closed strip
+      $\{y \mid \mathrm{valid}(p_j, y_1)\}$, using $g.\mathrm{Labels}$ on the open strip
+      $g.c.\mathrm{middle}\,p\,1$ and extending to the boundary circles by continuity from
+      $g.D.S.\lambda.\mathrm{smooth}$.
+\item \texttt{PointwiseEval.lean} and \texttt{PointwiseFormula.lean}: Prove
+      \texttt{neckForm\_raw\_eq\_evalNeckExpr} and
+      \texttt{hasFDerivAt\_neckForm\_raw\_and\_pointwise}, simultaneously obtaining pointwise
+      differentiability of $\mathrm{raw}$ on $\{y \mid \mathrm{valid}(p_j,y_1)\}$ and the exact
+      formula $g.\mathrm{neckForm}\,p\,(\mathrm{variation}\,S\,p\,t\,x)\,j\,b\,y = \mathrm{linNeckExpr}(\dots)$.
+\end{itemize}
+
+\subsection{Base Preglued Map and Source Field Data}
+
+\begin{itemize}
+\item \texttt{BaseMapAux.lean}, \texttt{BaseMapEnd.lean}, and \texttt{BaseMap.lean}:
+      Prove \texttt{flatPlane\_data} for both infinite ends ($p_j=0$) and finite necks
+      ($p_j\neq 0$). Using \texttt{collar\_u\_eq\_exp\_oldPlane} on a collar $(-\varepsilon_0,0]$
+      and seam symmetry on $[6S,6S+\varepsilon_0)$, the base map \texttt{flatPlane} is $C^\infty$
+      on an open buffered strip $U_{\mathrm{base}}\supseteq\{\mathrm{valid}\}$, satisfies the
+      $\exp$ representation on $U_{\mathrm{base}}$, maps $\{\mathrm{valid}\}$ into a compact
+      $K_u$ with $K_u\times\{0\}\subseteq\mathrm{nodeDom}$, and satisfies uniform \texttt{GoodReg}
+      and first-derivative \texttt{GoodDecay} bounds.
+\item \texttt{FieldReg.lean}, \texttt{FieldData.lean}, and \texttt{PairCompact.lean}:
+      Prove \texttt{neckField\_data} ($C^{k-2}$ regularity at every point of $\{\mathrm{valid}\}$
+      via \texttt{LocalChanges} and \texttt{local\_sobolev\_vec\_bound}, strict periodicity on
+      $r.\mathrm{strip}$, \texttt{GoodReg} for $\xi_x$, and \texttt{GoodDecay} for
+      $\partial_d\xi_x$) and \texttt{pair\_compact\_in\_nodeDom} (compact containment of
+      $(u_0(y),\xi_x(y))$ in $\mathrm{nodeDom}$ for all $x \in S.\mathrm{dom}\,R\,p$).
+\end{itemize}
+
+\subsection{Weighted Sobolev Algebra and Smooth Composition}
+
+\begin{itemize}
+\item \texttt{WeakProduct.lean} and \texttt{WeightedL2.lean}: Establish the $C^1$-product rule
+      for weak derivatives (\texttt{chartWeakDeriv\_mul\_c1}) via mollification and weighted $L^2_\delta$
+      closure lemmas (\texttt{WeightedL2}).
+\item \texttt{ScalarJets.lean} and \texttt{SobolevAlgebra.lean}: Define scalar regularity
+      \texttt{GoodReg} and decaying regularity \texttt{GoodDecay} up to order $k-1$ (for $k\ge 6$,
+      so $c = k-3 \ge 3$ ensures at least one factor in every Leibniz product up to order $k-1$
+      is $C^1$ and bounded in $L^\infty$), proving \texttt{GoodReg.mul} and
+      \texttt{GoodReg.mul\_decay}.
+\item \texttt{SobolevComp.lean}: Proves \texttt{goodReg\_comp\_smooth} (uniform $C^\infty$
+      composition by induction on order without Fa\`a di Bruno) and
+      \texttt{goodDecay\_to\_hasPieceNormSq}.
+\item \texttt{Hadamard.lean}: Proves first- and second-order smooth Hadamard factorizations
+      (\texttt{hadamard\_first}, \texttt{hadamard\_second}) on product neighborhoods
+      $U_1 \times B(0,\rho)$.
+\end{itemize}
+
+\subsection{Single-Side Estimates and Global Assembly}
+
+\begin{itemize}
+\item \texttt{EstimatesAux.lean}, \texttt{EstimatesRaw.lean}, \texttt{EstimatesVar.lean}, and
+      \texttt{Estimates.lean}: Prove \texttt{side\_raw\_mem}, \texttt{side\_var\_bound},
+      \texttt{side\_rem\_bound} (yielding a quartic bound $s \le C_{\mathrm{rem}}\|x\|^4$ on a
+      small ball around $0$ via \texttt{hadamard\_second} on \texttt{matA1},
+      \texttt{hadamard\_first} on \texttt{matA2}, and one uniform \texttt{goodReg\_comp\_smooth}
+      call on $K_u \times \overline{B}(0,\rho/2)$), and the combined theorem \texttt{side\_estimates}.
+\item \texttt{Basic.lean}: Lifts regular points in $(g.c.\mathrm{core}\,p)^c = g.c.\mathrm{middle}\,p\,1$
+      to cylinder coordinates (\texttt{lift\_middle\_one}; singular points have constant zero raw
+      residual), combines both branches when $p_j=0$ and the true branch when $p_j\neq 0$, and sums
+      over $j : \mathrm{Fin}\,g.D.N$ to conclude \texttt{proved}.
+\end{itemize}
+
+\end{document}
