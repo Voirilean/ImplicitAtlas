@@ -264,6 +264,12 @@ import ImplicitAtlas.Impl.Full.EQ.CircleNervePullback.Main
 import ImplicitAtlas.Impl.Full.EQ.CircleVirtual.Basic
 import ImplicitAtlas.Impl.Full.EQ.ClosedStratumRangeUpper.Basic
 import ImplicitAtlas.Impl.Full.EQ.ClosedStratumRangeUpper.Proof
+import ImplicitAtlas.Impl.Full.EQ.FAOpenRestriction.Atlas
+import ImplicitAtlas.Impl.Full.EQ.FAOpenRestriction.Basic
+import ImplicitAtlas.Impl.Full.EQ.FAOpenRestriction.Branch
+import ImplicitAtlas.Impl.Full.EQ.FAOpenRestriction.Maps
+import ImplicitAtlas.Impl.Full.EQ.FAOpenRestriction.Proof
+import ImplicitAtlas.Impl.Full.EQ.FAOpenRestriction.Pull
 import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.Imp
 import ImplicitAtlas.Impl.Full.EQ.FlowFaceChains.MemberMaps
 import ImplicitAtlas.Impl.Full.EQ.FlowLocalization.Basic

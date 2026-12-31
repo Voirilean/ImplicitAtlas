@@ -1,0 +1,60 @@
+\section{第一分片上非等变角图册的开限制}
+
+\paragraph{范围与出处}
+Pardon, arXiv:1309.2370v6，第 55--56 页式 (7.2.1)、脚注 21 和定义
+7.2.4(i)--(iii)，以及第 91--92 页定理 8.7.13 第一部分
+(8.7.36)--(8.7.43)。本卡的声明为
+\texttt{ImplicitAtlas.Full.EQ.corner\_atlas\_open\_restrict}。
+输入为给定的第一分片嵌入 $i$ 和原图册上的开域族 $V$，假定
+\texttt{CompatibleOpens} 的八个条件。空指标图中的域精确等于
+$\mathrm{side}=\mathrm{false}$ 的底像。积条件要求目标点落在域中
+当且仅当两个输入点各自在相应的域中。即便一侧是第二分片的零点，
+另一侧非零时该积也未必是零点，故不能靠删除第二分片的零点推断此条件。
+结论仅给出第一分片的普通角图册、识别及比较，不含域族的构造、
+等变作用的提升、整体定向或同调比较。
+
+\paragraph{逐角构造}
+以下辅助声明位于 \texttt{EQ.OpenCorner}。
+由 \texttt{closed\_stratum\_range\_upper}，若原层
+$v\geq i_t(s)$，则 $v=i_t(u)$ 且 $u\geq s$。由因子分解不变，
+给定位置出现在 $s$ 上方当且仅当它出现在 $i_t(s)$ 上方。
+\texttt{occurs} 和 \texttt{idx} 因而逐项实现 (7.2.1) 的重标，
+保留位置与标签，同一个标签集在不同位置重复出现也分别计入。
+\texttt{phiRange} 在下区间内描述相同的上集，
+\texttt{jRange} 用底嵌入的逆和序反映识别闭层中的第一分片。
+
+\texttt{localAtlas} 通过 \texttt{liftAtlas} 先调用
+\texttt{GA.atlas\_open\_restrict}，再对同一预图册和嵌入调用
+\texttt{VA.stratified\_atlas\_open\_restrict}。
+由余维相等消去虚维运输，再用底图册等式识别两个预图册。
+层函数由 $i_t$ 的单射性确定，严格低层边界由序反映确定，
+各层维数由两个流图的维数公式和余维相等确定。这给出
+\texttt{smaller} 的底分层等式，并保留分次定向线及每个余维一
+关联的余边缘比较。若新层集为空，逐层构造无任何选择义务。
+
+\paragraph{三种识别}
+\texttt{across} 把原同胚沿两个像相应的嵌入拉回。其逆连续性来自
+源嵌入诱导的拓扑。\texttt{pull} 和 \texttt{pullProd} 通过
+指标交换式把图群元素逐坐标送入原群，利用原识别的作用相容性和
+目标嵌入的单射性得到新作用公式。坐标比较用异质等式传递，
+足迹域和完整足迹图分别比较，积图的正则集取交、边界取并。
+底关系的反向存在性由空指标同胚和底同胚满射性以及正向底公式推出。
+\texttt{closedGraph} 将闭层足迹图投到原足迹图，并用子类型外延性
+反向恢复。\texttt{closed} 以严格不等式比较闭层边界。
+\texttt{makeRestr}、\texttt{makeFace} 和 \texttt{makeProd}
+分别应用这两个拉回引理，域像的双向条件依次取自最后三项假设。
+面和积的层交换式由插点、拼接与分解保持得到。
+
+\paragraph{相容性}
+\texttt{Point} 同时记录层、有限指标及图点。
+\texttt{upInj} 依次使用层嵌入、有限指标重标及图点嵌入的单射性。
+\texttt{lawFF}、\texttt{lawL}、\texttt{lawR} 和 \texttt{lawA}
+用 \texttt{ResolutionPullback.Atlas} 的层等式及
+\texttt{AugmentedCoherence.FM} 的逐位置等式
+\texttt{ffIdx}、\texttt{leftIdx}、\texttt{rightIdx}、
+\texttt{idxA}、\texttt{idxB}、\texttt{idxC} 对齐原识别的目标图。
+在结合律中将两侧指标都写成三项有限像的并。
+\texttt{ids} 用 \texttt{cmpR}、\texttt{cmpF}、\texttt{cmpP}
+把复合路径送回原图册。含限制的三式利用限制保留位置与标签、
+有限像复合以及闭层的上界公式。其余四式用上述四条图点等式。
+最后由 \texttt{upInj} 反映七条相容性，逐点抽取三条异质等式。
