@@ -4422,6 +4422,7 @@ import ImplicitAtlas.Specs.Full.HF.NeckDecaySplit
 import ImplicitAtlas.Specs.Full.HF.OrdinaryFloerGeometry
 import ImplicitAtlas.Specs.Full.HF.SphereNovikovAlgebra
 import ImplicitAtlas.Specs.Full.HF.StableTrajectories
+import ImplicitAtlas.Specs.Full.HF.TrajBasisT2Split
 import ImplicitAtlas.Specs.Full.HF.TrajCompactLimitSplit
 import ImplicitAtlas.Specs.Full.HF.TrajCompactLocalSplit
 import ImplicitAtlas.Specs.Full.HF.TrajCompactSplit
