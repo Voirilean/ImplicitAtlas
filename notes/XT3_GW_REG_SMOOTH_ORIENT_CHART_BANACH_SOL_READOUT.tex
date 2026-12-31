@@ -1,0 +1,9 @@
+\section{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_READOUT 证明说明}
+
+给定光滑正则点 $x \in \mathrm{locus}(J,\beta,\alpha)$ 处的 \texttt{SmoothBanachCore} 数据 $c$ 以及线性化算子 $DF(0)$ 的满射性与有限维核条件，构造 \texttt{BanachSlicePre} 的步骤如下：
+\begin{enumerate}
+  \item 由 \texttt{c.S\_comp} 得到 \texttt{Slice.Solutions} 中包含中心解的开邻域 $U_{\mathrm{sol}}$ 到 $\mathrm{ThickenedMapSpace}$ 中开邻域 $V'$ 的同胚 $f : U_{\mathrm{sol}} \simeq_t V'$，且满足 \texttt{S.Same}。
+  \item 由 \texttt{c.locus\_nhds} 取包含 $x$ 且落入正则轨的开集 $W_{\mathrm{loc}} \subseteq \mathrm{locus}$，通过 $f^{-1}$ 收缩得到开集 $U_0 \subseteq U_{\mathrm{sol}}$，再沿连续映射 \texttt{c.toTuple} 在零点集 $\{w \in B \mid F(w)=0\}$ 上拉回得到开邻域 $B' = B \cap O_E$。
+  \item 在 $\{w \in B' \mid F(w)=0\}$ 上定义读出映射 $\mathrm{readout}(w) = f(\mathrm{toTuple}(w)) \in \mathrm{locus}$，直接验证其连续性、单射性（由 $f$ 与 \texttt{toTuple} 单射）、局部满射性（由 \texttt{toTuple\_nhds} 与 $f$ 开映射性）及代表元读出 \texttt{rep\_of\_zero}（由 \texttt{S.Same}）。
+  \item 利用 $B' \subseteq B$ 的单调性保留 \texttt{extends\_on} 与 \texttt{deriv\_inj\_zero}，完成 \texttt{BanachSlicePre} 的组装。
+\end{enumerate}
