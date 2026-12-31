@@ -986,6 +986,11 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.SourceProduct
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Inverse.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.NeckCovering.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Newton.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.ChartEquiv
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.ModelCycle
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.Transition
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.Zero
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.RegularImage.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Center.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Stab.Basic
