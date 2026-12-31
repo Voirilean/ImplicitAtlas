@@ -1,0 +1,19 @@
+\section*{EQ\_MF\_AUG\_FILTER (Pardon \S 8.7)}
+
+Proves the first-quadrant filtration elimination of non-constant generators in the
+augmented double complex (\texttt{augmentedTotalDiff h}):
+\begin{enumerate}
+  \item \texttt{Columns.lean}: defines column inclusion \texttt{inclK} and projection
+    \texttt{projK} for each multi-degree $k : A \to_0 \mathbb{N}$, establishes finite-support
+    decomposition $x = \sum_{k \in \mathrm{supp}_K(x)} \mathrm{incl}_k(\mathrm{proj}_k(x))$,
+    vertical compatibility $\mathrm{proj}_k \circ d_v = d_{v,k} \circ \mathrm{proj}_k$,
+    strict degree drop of the horizontal differential $d_h$ with respect to $|k| = \sum_a k(a)$,
+    and preservation of the constant-generator submodules $S_n$ and $S_{k,n}$.
+  \item \texttt{Main.lean}: proves the unified elimination lemma \texttt{elim\_mod\_const} by
+    induction on the maximal simplicial degree $p$. At the top degree $p$, the horizontal
+    differential contributes nothing to degree-$p$ columns, so each top column $x_k$ satisfies
+    $d_{v,k} x_k \in S_{k,n-1}$; applying \texttt{MFAugE1.proved} eliminates all top columns
+    modulo $S_n$ using a total boundary $D b_{\mathrm{top}}$, while $D^2 = 0$ preserves the
+    condition $D x' \in S_{n-1}$ on the lower-degree remainder $x'$. Both parts of
+    \texttt{EQ\_MF\_AUG\_FILTER} follow immediately from \texttt{elim\_mod\_const}.
+\end{enumerate}
