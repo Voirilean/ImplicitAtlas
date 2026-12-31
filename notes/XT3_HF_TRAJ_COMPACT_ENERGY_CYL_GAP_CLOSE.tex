@@ -1,0 +1,100 @@
+\section{Small-Energy Uniform Closeness of Autonomous Floer Cylinders (\texttt{XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_CYL\_GAP\_CLOSE})}
+
+\subsection{Target Statement}
+
+We prove \texttt{ImplicitAtlas.Full.HF.TrajCompactEnergyCylGapSplit.TrajCompactEnergyCylGapCloseStep}
+(Pardon, arXiv:1309.2370v6, \S\S B.9, C.9, C.11): given a closed symplectic manifold
+$(X, \omega)$, a Floer Hamiltonian simplex $\sigma = (H, J)$ on $\Delta^n$, a vertex
+$v \in \{0, \dots, n\}$, and an open neighborhood $N \subseteq X \times X$ of the diagonal
+$\Delta_X$, there exists a uniform threshold $\delta > 0$ such that every smooth finite-energy
+autonomous Floer cylinder $u : S^1 \times \mathbb{R} \to X$ at the vertex $v$ asymptotic to
+uncapped $1$-periodic orbits $\gamma_0, \gamma_1 \in \mathrm{UncappedOrbit}(\sigma, v)$ at
+$\mp \infty$ with
+\[
+  E(u) = \mathrm{AN.floerEnergy}(\sigma, \mathrm{const}(v), u) < \delta
+\]
+satisfies $(u(t, s), \gamma_0.\mathrm{angleLoop}(t)) \in N$ for all $(t, s) \in S^1 \times \mathbb{R}$.
+
+\subsection{Proof Architecture and Formalized Declarations}
+
+The proof is organized into five modules under
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactEnergyCylGapClose}:
+
+\begin{enumerate}
+\item \textbf{Finiteness and separation of vertex orbits (\texttt{Orbits.lean}):}
+  \begin{itemize}
+    \item \texttt{vertexHamiltonian} packages $\sigma.\mathrm{hamiltonian}(\mathrm{vertex}\ v)$ as an
+      \texttt{HF.Hamiltonian}.
+    \item \texttt{uncappedOrbit\_eq\_evolution} and \texttt{uncappedOrbit\_eval\_zero\_fixed} apply
+      Hamiltonian ODE uniqueness (\texttt{CappedGeometry.Flow.floerSolution\_eq\_on\_Icc}) to show
+      every $\gamma : \mathrm{UncappedOrbit}\ \sigma\ v$ satisfies $\gamma(t) = \varphi_t(\gamma(0))$
+      on $[0, 1]$ and $\varphi_1(\gamma(0)) = \gamma(0)$, where $\varphi_t = (\sigma.\mathrm{flow}\ v).\mathrm{evolution}\ t$.
+    \item \texttt{exists\_isolated\_nbhd\_fixed} and \texttt{finite\_fixedPoints\_timeOne} use
+      nondegeneracy of $\varphi_1$ (invertibility of $d\varphi_1(x_0) - \mathrm{id}$ on finite-dimensional $E$)
+      and compactness of $X$ to prove finiteness of $\mathrm{Fix}(\varphi_1)$.
+    \item \texttt{exists\_orbit\_separating\_nbhd} shrinks $N$ to an open diagonal neighborhood
+      $W \subseteq N$ such that no point $x \in X$ can lie simultaneously $W$-close to
+      $\gamma_1.\mathrm{angleLoop}(0)$ and $\gamma_2.\mathrm{angleLoop}(0)$ for distinct vertex orbits
+      $\gamma_1.\mathrm{angleLoop} \neq \gamma_2.\mathrm{angleLoop}$.
+  \end{itemize}
+
+\item \textbf{Planar rescaled lift (\texttt{CylinderLift.lean}):}
+  \begin{itemize}
+    \item \texttt{isRescaledMorsePath\_const\_vertex} verifies that the constant vertex path is a
+      rescaled Morse path at scale $r = 1$.
+    \item \texttt{cylLift} defines $V(w) = u(w.\mathrm{im}, w.\mathrm{re} + s_0)$ on $\mathbb{C}$,
+      which is $2\pi i$-periodic (\texttt{cylLift\_periodic}), smooth (\texttt{contMDiff\_cylLift}),
+      and solves \texttt{IsRescaledFloerOn} at $(\mathrm{const}(\mathrm{vertex}\ v), 0, 1)$ on
+      $\mathrm{Set.univ}$ (\texttt{isRescaledFloerOn\_cylLift}).
+    \item \texttt{rescaledFloerDensity\_cylLift} and \texttt{floerEnergyDensity\_periodic} match
+      the rescaled energy density with $\mathrm{AN.floerEnergyDensity}$ and establish its
+      $2\pi$-periodicity in $t$.
+  \end{itemize}
+
+\item \textbf{Periodic strip, unit-ball, and compact-set energy bounds (\texttt{EnergyStrip.lean}):}
+  \begin{itemize}
+    \item \texttt{lintegral\_strip\_periodic} and \texttt{rescaledFloerEnergy\_strip\_eq} prove via
+      $2$-dimensional translation invariance that the rescaled energy of \texttt{cylLift} on any
+      horizontal strip of height $2\pi$ equals $\mathrm{AN.floerEnergy}$ of $u$.
+    \item \texttt{rescaledFloerEnergy\_ball\_one\_le} bounds the energy on every unit ball
+      $B(z, 1) \subseteq \mathbb{C}$ by $E(u)$, and \texttt{exists\_nat\_rescaledFloerEnergy\_compact\_le}
+      bounds the energy on any compact $K \subseteq \mathbb{C}$ by $N_K \cdot E(u)$.
+  \end{itemize}
+
+\item \textbf{Zero-energy autonomous limits (\texttt{ZeroEnergyLimit.lean}):}
+  \begin{itemize}
+    \item \texttt{continuous\_rescaledFloerDensity\_vertex} deduces continuity of
+      \texttt{rescaledFloerDensity} from the Gromov graph-trick energy identity
+      (\texttt{TrajCompactLocalGraph.GromovLift.liftMap\_holomorphic\_and\_energy} and
+      \texttt{TrajCompactLocalGraph.Basic.continuousOn\_energyDensity\_liftTameJ}).
+    \item \texttt{rescaledFloerDensity\_eq\_zero\_of\_energy\_zero} shows that vanishing energy on
+      all compact subsets of $\mathbb{C}$ forces the nonnegative continuous energy density to vanish
+      identically.
+    \item \texttt{eq\_on\_imag\_axis\_of\_mfderiv\_one\_eq\_zero} and
+      \texttt{uncappedOrbit\_of\_zero\_energy\_limit} deduce $\partial_s v \equiv 0$, $s$-independence
+      via connectedness of $\mathbb{R}$, and descent of a $2\pi i$-periodic zero-energy limit $v$ to
+      an uncapped orbit $\gamma : \mathrm{UncappedOrbit}\ \sigma\ v$ satisfying
+      $v(w) = \gamma.\mathrm{angleLoop}(w.\mathrm{im})$.
+  \end{itemize}
+
+\item \textbf{Slice closeness and connectedness assembly (\texttt{Basic.lean}):}
+  \begin{itemize}
+    \item \texttt{Basic.exists\_delta\_slice\_close} argues by contradiction: if slices of
+      arbitrarily small-energy autonomous cylinders fail to stay $W$-close to every vertex orbit,
+      the already-proved rescaled mean-value inequality (\texttt{TrajCompactLocalMeanValue.Basic.proved})
+      gives a uniform global energy-density bound on $\mathbb{C}$ (since every unit ball has energy
+      $\le E(u_m) \to 0$). Applying local compactness (\texttt{TrajCompactLocalCompact.Basic.proved})
+      extracts a smooth $2\pi i$-periodic zero-energy limit on $\mathbb{C}$, which by
+      \texttt{uncappedOrbit\_of\_zero\_energy\_limit} equals $\gamma.\mathrm{angleLoop}$ and
+      contradicts the separation of the shifted slice at $s = 0$.
+    \item \texttt{Basic.proved} partitions $\mathbb{R}$ into the open sets
+      $U_0 = \{s \mid \forall t,\, (u(t, s), \gamma_0.\mathrm{angleLoop}(t)) \in W\}$ and
+      $U_1 = \bigcup_{\gamma.\mathrm{angleLoop} \neq \gamma_0.\mathrm{angleLoop}}
+      \{s \mid \forall t,\, (u(t, s), \gamma.\mathrm{angleLoop}(t)) \in W\}$.
+      Openness uses compactness of $S^1$ (\texttt{Basic.isOpen\_sliceClose}), disjointness follows
+      from \texttt{exists\_orbit\_separating\_nbhd} at $t = 0$, nonemptiness of $U_0$ follows from
+      \texttt{AN.TendstoLoopUniformly} at $-\infty$, and connectedness of $\mathbb{R}$ yields
+      $U_0 = \mathbb{R}$, hence $(u(t, s), \gamma_0.\mathrm{angleLoop}(t)) \in W \subseteq N$
+      everywhere.
+  \end{itemize}
+\end{enumerate}
