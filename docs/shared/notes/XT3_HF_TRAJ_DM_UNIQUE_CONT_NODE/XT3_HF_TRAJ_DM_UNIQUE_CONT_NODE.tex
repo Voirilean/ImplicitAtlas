@@ -1,0 +1,51 @@
+\section{Node-Neck Oscillation Control and Holomorphic Extension (\texttt{XT3\_HF\_TRAJ\_DM\_UNIQUE\_CONT\_NODE})}
+
+\subsection{Goal and Scope}
+We prove \texttt{ImplicitAtlas.Full.HF.TrajDMUniqueContSplit.NodeExtensionStep} (exported as \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajDMUnique.Cont.Node.Basic.proved}):
+given the isothermal fibre-chart hypothesis \texttt{IsothermalFibreChartsStep}, a genus-$0$ curve patch $P : \mathrm{DM.CurvePatch}\,0\,n$ ($n \ge 3$), a triple of distinct markings $t$, a convergent base sequence $b_k \to b_0$, and a smooth-locus limit
+\[
+  \mathrm{SmoothLocusLimit}\,h_{\mathrm{EU}}\,n\,h_n\,P\,t\,b_0\,b\,f_{\mathrm{sm}},
+\]
+there exists a continuous map $f : C_0 \to \mathbb{P}^1$ on the central fibre $C_0 = (P.\mathrm{obj}\,b_0).\mathrm{curve}.C$ such that:
+\begin{enumerate}
+  \item $f \circ \nu_0 : N_0 \to \mathbb{P}^1$ is globally holomorphic (\texttt{ContMDiff} $\omega$);
+  \item $f$ agrees with $f_{\mathrm{sm}} \circ P.\mathrm{realise}\,b_0$ at every smooth point of $C_0$;
+  \item for every sequence $z_k \to z_0$ in $P.T$ with $P.F.\mathrm{proj}(z_k) = b_k$ and $P.F.\mathrm{proj}(z_0) = b_0$ (including sequences converging to nodes),
+  \[
+    \mathrm{canonicalCrossRatioPt}(P.\mathrm{total}(z_k)) \longrightarrow f\bigl((P.\mathrm{realise}\,b_0)^{-1}(z_0)\bigr).
+  \]
+\end{enumerate}
+
+\subsection{Proof Architecture and Lean Declarations}
+
+\paragraph{1. Stereographic geometry, M\"obius normalizations, and monotonicity.}
+In \texttt{SphereTools.lean} we define the stereographic closed embedding \texttt{stSphere} $: \mathbb{P}^1 \to S^2 \subset \mathbb{R}^3$, establish pairwise chordal separation $> 1$ among $\{0, 1, \infty\}$ (\texttt{stSphere\_zero\_one\_infty\_sep}), and lift \texttt{CourantLebesgue.sphere\_compl\_two\_balls\_isConnected} to \texttt{isConnected\_stSphere\_preimage\_compl\_two\_balls}.
+We also construct holomorphic automorphisms \texttt{sphereToZero} and \texttt{sphereToInfty} via \texttt{invDiffeo} and \texttt{translateDiffeo}.
+
+In \texttt{Monotonicity.lean} we show that for any canonical $3$-mark map $u : C \to \mathbb{P}^1$ satisfying \texttt{IsThreeMarkMap}:
+\begin{itemize}
+  \item the normalization $N$ has finitely many connected components (\texttt{finite\_connectedComponents});
+  \item on the unique median component $K$, $u \circ \nu$ restricts to a homeomorphism onto $\mathbb{P}^1$ via the complex open mapping theorem (\texttt{isThreeMarkMap\_median\_homeo});
+  \item for every connected subset $D \subseteq \mathbb{P}^1$, the preimage $u^{-1}(D)$ is connected in $C$ (\texttt{isThreeMarkMap\_preimage\_isConnected}), proved via a finite closed-component partition contradicting connectedness of $C$.
+\end{itemize}
+
+\paragraph{2. Hurwitz dichotomy and Riemann removable singularity.}
+In \texttt{HurwitzDichotomy.lean} and \texttt{RemovableExtension.lean} we extend $x \mapsto f_{\mathrm{sm}}(P.\mathrm{realise}\,b_0(\nu_0 x))$ holomorphically across every branch point $a \in \mathrm{branchPoints}$ of $N_0$:
+\begin{itemize}
+  \item Using \texttt{IsothermalFibreChartsStep} and the Lebesgue number lemma on $[0, 1]$, any continuous path in $N_0 \setminus \mathrm{branchPoints}$ lifts into a single connected component of $N_{b_k}$ for all sufficiently large $k$ (\texttt{same\_component\_along\_path}).
+  \item Applying the maximum modulus principle to $1/f$ (\texttt{maxModulus\_exists\_zero}) together with the identity principle (\texttt{identity\_principle\_sphere\_zero}), any nonconstant smooth-locus limit on a small punctured chart disk $D^* = B(z_0, r) \setminus \{z_0\}$ around a branch point must be injective on $D^*$ (\texttt{smooth\_limit\_const\_or\_inj\_on\_punctured}); otherwise two distinct preimages of a value $c$ produce two distinct points in the same connected component of $N_{b_k}$ mapped to $c$, forcing the component map to be constant and contradicting the lower bound on the boundary circle.
+  \item By \texttt{riemann\_removable\_sphere}, an injective holomorphic map $D^* \to \mathbb{P}^1$ omits a neighborhood of the image of an interior point (by open mapping), hence becomes bounded holomorphic after a M\"obius map sending that point to $\infty$, and extends holomorphically across $z_0$ by Riemann's removable singularity theorem.
+  \item Combining all finitely many branch points yields a globally holomorphic map $g : N_0 \to \mathbb{P}^1$ agreeing with $f_{\mathrm{sm}} \circ P.\mathrm{realise}\,b_0 \circ \nu_0$ on $\mathrm{branchPoints}^c$ (\texttt{global\_holomorphic\_extension\_N}).
+\end{itemize}
+
+\paragraph{3. Node-chart neck oscillation control and branch matching.}
+In \texttt{NodeChartBranches.lean} and \texttt{NodeNeckOscillation.lean}, for each node $q \in P.F.\mathrm{fibre}\,b_0 \setminus P.F.\mathrm{smoothLocus}$ we invoke $P.\mathrm{geom.nodes}\,q$ (\texttt{HasNodeChart}) to obtain local coordinates $(z, w, u)$ with $bc(P.F.\mathrm{proj}\,y) = (zw, u)$:
+\begin{itemize}
+  \item Points with $z \neq 0$ or $w \neq 0$ lie in the smooth locus (\texttt{mem\_smoothLocus\_of\_nodeChart\_fst\_ne\_zero}, \texttt{mem\_smoothLocus\_of\_nodeChart\_snd\_ne\_zero}), and the two punctured coordinate axes $(z, 0, 0)$ and $(0, w, 0)$ lift into $N_0 \setminus \mathrm{branchPoints}$ and converge to the two distinct branch points $b_1, b_2$ over $q$ (\texttt{nodeChart\_branches\_tendsto}).
+  \item For any $\eta \in (0, 1/4)$, choosing $r \in (0, \delta)$ small enough so that $f_{\mathrm{sm}}$ maps the two boundary circles $\{|z|=r, w=0\}$ and $\{z=0, |w|=r\}$ into the $\eta/2$-chordal balls around $p_1 = \mathrm{stSphere}(g(b_1))$ and $p_2 = \mathrm{stSphere}(g(b_2))$, smooth-locus convergence on compact circles ensures that for all large $k$, the two boundary circles of the neck $N_k(r) = \{|z| \le r, |w| \le r, zw = s_k\}$ map into $B(p_1, \eta)$ and $B(p_2, \eta)$.
+  \item By \texttt{isConnected\_stSphere\_preimage\_compl\_two\_balls} and \texttt{isThreeMarkMap\_preimage\_isConnected}, the preimage $u_k^{-1}(D)$ of $D = \mathbb{P}^1 \setminus (\overline{B}(p_1, \eta) \cup \overline{B}(p_2, \eta))$ is connected and disjoint from $\partial N_k(r)$. Since $N_k(r)$ misses all three marked points (whose images $\{0, 1, \infty\}$ have pairwise chordal distance $> 1 > 2\eta$), the pigeonhole principle places at least one mark in $u_k^{-1}(D) \setminus N_k(r)$, forcing $u_k(N_k(r)) \subseteq \overline{B}(p_1, \eta) \cup \overline{B}(p_2, \eta)$.
+  \item Because the model neck $\{(z, w) \mid |z| \le r, |w| \le r, zw = s_k\}$ is connected for all $|s_k| < r^2$ (\texttt{isConnected\_neck\_model}, covering both $s_k = 0$ and $s_k \neq 0$) and meets both balls, we obtain $\|p_1 - p_2\| \le 2\eta$ for all $\eta \in (0, 1/4)$, hence $g(b_1) = g(b_2)$, and the neck oscillation collapses to $0$, giving $u_k(z_k) \to g(b_1)$ for every sequence $z_k \to q$ (\texttt{node\_neck\_match\_and\_limit}).
+\end{itemize}
+
+\paragraph{4. Quotient descent.}
+Finally, \texttt{Basic.proved} descends $g : N_0 \to \mathbb{P}^1$ across the quotient map $\nu_0 : N_0 \to C_0$ via \texttt{GW.branchMatching\_iff} and \texttt{IsQuotientMap.continuous\_iff}.
