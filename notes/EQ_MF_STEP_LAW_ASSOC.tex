@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\begin{document}
+
+\section*{EQ\_MF\_STEP\_LAW\_ASSOC：典范步骤公式的复合律（下）：积的结合律}
+
+\paragraph{内容。}
+对三个因子的链 $x_1,x_2,x_3$（次数 $p,q,r$，阻碍空间 $F_1,F_2,F_3$），
+比较两种加括号方式下的外积与其后的典范步骤。全部声明在命名空间
+\texttt{ImplicitAtlas.Impl.Full.EQ.CanonicalLaws.StepLawAssoc}：
+\begin{itemize}
+\item \texttt{assocData}：把 $((A_1{\oplus}A_2){\oplus}A_3)$、$((X_1{\times}X_2){\times}X_3)$、
+  $((F_1{\times}F_2){\times}F_3)$ 换括号的典范步骤，没有新指标，次数为 $0$；
+\item \texttt{assocPL}、\texttt{prodOr\_assoc}（\texttt{OrAssoc.lean}）：
+  PL 积的换括号是 PL 同构，且乘积定向结合；
+\item \texttt{prodAssocPre}：三重外积在换括号下的结合律，不带符号；
+\item \texttt{prodAssocLaw}：两个积步（先 $1{\cdot}2$ 后 $\cdot3$，与先 $2{\cdot}3$ 后 $1\cdot$）相差的符号为
+  $(-1)^{n_{12}(r+\dim F_3)}$，其中 $n_{12}$ 是内层步骤 $\kappa_{12}$ 的次数。
+\end{itemize}
+
+\paragraph{出处与路线。}
+陈述与符号由任务卡给定；公式见 \texttt{Specs} 中的 \texttt{CanonicalStep}、\texttt{CanonicalProduct}，
+上一张卡 EQ\_MF\_STEP\_LAW\_FACE 提供了面步与外积交换以及两步合一的引理。
+下面的证明是直接按公式展开的自研路线；本地 \texttt{docs/} 中没有逐条对应的论文引理。
+
+\paragraph{PL 积定向结合。}
+换括号在每个胞腔上是坐标的换序仿射映射。乘积定向按两个因子的定向并接坐标给出，
+换括号时用到的是分块行列式的结合：两种分块方式得到同一个行列式。
+于是换括号的定向提升把 $(\omega_1\cdot\omega_2)\cdot\omega_3$ 送到 $\omega_1\cdot(\omega_2\cdot\omega_3)$。
+
+\paragraph{\texttt{prodAssocPre}。}
+双方都是线性的，只需在纯张量上比较，且链取系数 $1$ 的生成元类。
+生成元上两种外积的链指标经 \texttt{sumLexAssoc} 对应，嵌入单调，所以换指标无符号；
+两种加括号的 Koszul 符号一致；胞腔映射由定向结合对应。
+阻碍线上用已有的 \texttt{lineMul} 结合律。最后用生成元比较得到链层等式。
+
+\paragraph{\texttt{prodAssocLaw}。}
+记 $\kappa_A=\kappa_{12}\times\mathrm{id}$，$\kappa_C=\mathrm{id}\times\kappa_{23}$，
+$\kappa_B$ 是换括号步。分五步：
+\begin{enumerate}
+\item 用上一张卡的 \texttt{faceProdLeft}，把 $\kappa_{12}$ 移到外积之后变成 $\kappa_A$，
+  产生符号 $(-1)^{n_{12}(r+\dim F_3)}$；
+\item 题设的匹配给出 $\kappa_A$ 接 $\kappa_3$ 等于单步 $\kappa_B$ 接 $\kappa_C$ 接 $\kappa_1$；
+  用两步合一（\texttt{faceFace}）三次，左右两端都化为这个单步的公式；
+\item 中间的 $\kappa_B$ 作用在左加括号的外积上，由 \texttt{prodAssocPre} 换成右加括号的外积；
+\item 用 \texttt{faceProdRight} 把 $\kappa_C$ 移回内层外积之前，得到 $\kappa_{23}$，没有符号；
+\item 余下的是链次数的强制转换，它们在异质相等下是恒同，因此两端相等。
+\end{enumerate}
+\qed
+\end{document}
