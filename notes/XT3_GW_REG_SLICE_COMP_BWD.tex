@@ -1,0 +1,10 @@
+\section{XT3\_GW\_REG\_SLICE\_COMP\_BWD Reduction Note}
+
+This card (\texttt{SliceHomeoBwd}) is decomposed into three flat, mutually independent child obligations in \texttt{SliceHomeoBwdStages.lean}:
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_SLICE\_COMP\_BWD\_ELLIPTIC} (\texttt{PerturbedC1Close}): local $C^1$ elliptic stability on the unit disc for smooth solutions of perturbed $J$-holomorphic equations $\partial_y u - A(u)\partial_x u = F(z, u(z))$, yielding uniform derivative closeness from $C^0$ closeness of maps and $C^1$ closeness of perturbations.
+  \item \texttt{XT3\_GW\_REG\_SLICE\_COMP\_BWD\_NONEMPTY} (\texttt{SliceHomeoBwdNonempty}): continuous local inverse on an open neighborhood in the thickened Hausdorff$\times$parameter topology (\texttt{Nonempty ↥B}), conditional on \texttt{PerturbedC1Close}.
+  \item \texttt{XT3\_GW\_REG\_SLICE\_COMP\_BWD\_EMPTY} (\texttt{SliceHomeoBwdEmpty}): continuous local inverse on an open neighborhood in the unthickened Gromov topology (\texttt{IsEmpty ↥B}), conditional on \texttt{PerturbedC1Close}.
+\end{enumerate}
+
+The parent reduction in \texttt{Comp/Bwd/Basic.lean} performs a case split on \texttt{Nonempty ↥B} and feeds \texttt{PerturbedC1Close} directly into the corresponding branch.
