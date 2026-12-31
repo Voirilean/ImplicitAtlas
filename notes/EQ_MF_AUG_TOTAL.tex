@@ -1,0 +1,17 @@
+\section*{EQ\_MF\_AUG\_TOTAL (Pardon \S 8.7)}
+
+Identifies the total homology of the augmented double complex with the original MF
+homology via the zero-column inclusion \texttt{augZero}:
+\begin{enumerate}
+  \item Shows that \texttt{augZero} is a chain map from $(C_\bullet^{\mathrm{MF}}(Y; X), \partial)$
+    to $(C_\bullet^{\mathrm{aug}}(Y, A; X), D = d_v + d_h)$ (the horizontal differential vanishes
+    on multi-degree $0$ and the vertical differential agrees with $\partial$), and lands in the
+    constant-generator subcomplex $S_\bullet$.
+  \item Induces the homology map \texttt{augZeroH} on quotients.
+  \item Surjectivity follows by eliminating the non-constant part modulo total boundaries via
+    \texttt{MFAugFilter.proved} and then contracting the constant cycle onto the zero column via
+    \texttt{MFAugConstant.proved}.
+  \item Injectivity follows by lifting any total bounding chain of \texttt{augZero(z)} to the
+    constant subcomplex via \texttt{MFAugFilter.proved} and reflecting boundaries via
+    \texttt{MFAugConstant.proved}.
+\end{enumerate}
