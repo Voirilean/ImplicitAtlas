@@ -727,8 +727,8 @@ theorem exists_holomorphic_log_of_winding_zero {a b : ℝ} (ha : 0 ≤ a)
       have h1 : ContinuousOn (fun θ : ℝ => q (circPt r θ)) Set.univ :=
         hq_diff.continuousOn.comp
           ((continuous_circPt.comp (continuous_const.prod_mk continuous_id)).continuousOn (s := Set.univ))
-          fun θ _ => ⟨by change a < ‖circPt r θ‖; rw [norm_circPt hrpos.le θ]; exact hra,
-            by change ‖circPt r θ‖ < b; rw [norm_circPt hrpos.le θ]; exact hrb⟩
+          fun θ _ => ⟨by rw [norm_circPt hrpos.le θ]; exact hra,
+            by rw [norm_circPt hrpos.le θ]; exact hrb⟩
       rw [← continuous_iff_continuousOn_univ] at h1
       exact h1.mul (continuous_const.mul (continuous_circPt.comp (continuous_const.prod_mk continuous_id)))
     have hper : Function.Periodic (fun θ : ℝ => q (circPt r θ) * (Complex.I * circPt r θ)) (2 * Real.pi) := by
@@ -997,8 +997,8 @@ theorem exists_holomorphic_log_of_winding_zero {a b : ℝ} (ha : 0 ≤ a)
           have h1 : ContinuousOn (fun θ : ℝ => q (circPt r θ)) Set.univ :=
             hq_diff.continuousOn.comp
               ((continuous_circPt.comp (continuous_const.prod_mk continuous_id)).continuousOn (s := Set.univ))
-              fun θ _ => ⟨by change a < ‖circPt r θ‖; rw [norm_circPt hrpos.le θ]; exact hra,
-                by change ‖circPt r θ‖ < b; rw [norm_circPt hrpos.le θ]; exact hrb⟩
+              fun θ _ => ⟨by rw [norm_circPt hrpos.le θ]; exact hra,
+                by rw [norm_circPt hrpos.le θ]; exact hrb⟩
           rw [← continuous_iff_continuousOn_univ] at h1
           exact h1.mul (continuous_const.mul (continuous_circPt.comp (continuous_const.prod_mk continuous_id)))
         exact (intervalIntegral.integral_hasDerivAt_right (hcont.intervalIntegrable 0 φ)
