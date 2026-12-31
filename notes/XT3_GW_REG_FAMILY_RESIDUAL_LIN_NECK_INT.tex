@@ -1,0 +1,22 @@
+\section*{Pardon (B.6.3): Finite Neck Transition-Band Weighted Sobolev Integral Bound}
+
+\paragraph{Result.}
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyLinearNeck.FiniteNeckIntegralBound} in
+\texttt{Impl/Full/GW/AtlasRegularity/GeometricFamily/Residual/Lin/Neck/Integral/Basic.lean}
+with explicit constant $K = 2 \sum_{j=0}^{k} 2^j \ge 0$.
+
+\paragraph{Proof outline.}
+\begin{enumerate}
+  \item Let $B = \{y \in \mathbb{R}^2 : y_1 \in [S-1, S] \cup [5S, 5S+1]\}$ and
+        $\mu = \mathrm{vol}\vert_{\mathrm{period}(\mathrm{bubbleNeck}(S))}$.
+        Using the measure-preserving identification $\mathrm{PlaneCoord} \simeq \mathbb{R} \times \mathbb{R}$,
+        $B \cap \mathrm{period}$ is covered by $[0,1) \times [S-1,S]$ and $[0,1) \times [5S, 5S+1]$,
+        each of volume $1$, so $\mu(B) \le 2$.
+  \item On $B$, the bubble-neck distance satisfies $\min(y_1, 6S - y_1) \le S$, whence
+        $e^{2\delta\,\mathrm{dist}(y)} \le e^{2\delta S}$ for $\delta > 0$.
+  \item Almost everywhere on $\mu$, outside $B$ all jets up to order $k$ vanish, while on $B$
+        the $j$-th jet square sums at most $2^j$ frame-norm squares bounded by $C e^{-2S}$, giving
+        integrand $\le (\sum_{j=0}^k 2^j) C e^{-2(1-\delta)S} \mathbf{1}_B(y)$.
+  \item Integrating via \texttt{integral\_mono\_ae} yields
+        $b \le \mu(B)\,(\sum_{j=0}^k 2^j) C e^{-2(1-\delta)S} \le K C e^{-2(1-\delta)S}$.
+\end{enumerate}
