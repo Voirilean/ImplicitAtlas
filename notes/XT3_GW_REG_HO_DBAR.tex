@@ -1,0 +1,37 @@
+\section{Pardon \S9.2.3: High-Order Smoothness of the $\bar\partial$ Residual Map (\texttt{XT3\_GW\_REG\_HO\_DBAR})}
+
+\subsection{Goal}
+Let $a = (C, u, \dots)$ be a thickened $J$-holomorphic map, $M$ a $W^{k,p}$ Banach-manifold model around $a$ ($k \ge 1$, $p > 2$, $kp > 2$), and $c$ a coordinate system for $M$ equipped with an exponential map $\exp$, parallel transport $c.\mathrm{transport}$, and coordinate charts. We prove \texttt{DbarSmooth}: near the basepoint $M.u_0 \in M.U$, there exists an open neighborhood $R \subseteq M.U$ and a $C^\infty$ map $F_{\bar\partial} : M.U \to M.Y$ such that for all $t \in R$,
+\[
+  M.\eta(F_{\bar\partial}(t)) = \mathrm{rawDbar}(c, t),
+\]
+where $\mathrm{rawDbar}(c, t)$ is the transported $(0,1)$-form $c.\mathrm{transport}(a.u(\nu(z)), M.\xi(t)(\nu(z)))(\bar\partial_J(\mathrm{vary}(c,t)\circ \nu)(z))$.
+
+\subsection{Proof Architecture}
+The formalization is decomposed into nine modules under \texttt{ImplicitAtlas/Impl/Full/GW/AtlasRegularity/HighOrder/Dbar/}:
+
+\begin{enumerate}
+  \item \textbf{Chart Sobolev Algebra (\texttt{Reflect.lean}, \texttt{ChartW.lean}):}
+  We establish the Banach-space and algebra properties of the chart Sobolev space $W^{j_0, p}(U)$ ($j_0 = k - 1$):
+  boundedness of pointwise multiplication $W^{j_0, p}(V) \times W^{j_0, p}(U) \to W^{j_0, p}(U)$ (via $W^{j_0,p}$ product estimates for $j_0 = 0$ and $j_0 \ge 1$), restriction, and continuous linearity of directional derivatives $\partial_m : W^{k,p} \to W^{k-1,p}$.
+
+  \item \textbf{Fiberwise Taylor Expansion and Nemytskii Smoothness (\texttt{FiberTaylor.lean}, \texttt{FiniteComp.lean}, \texttt{CoverLift.lean}, \texttt{ChartNem.lean}):}
+  For a smooth coefficient function $\Phi(y, w)$ defined on an open neighborhood $\Omega \subseteq \mathbb{R}^2 \times \mathbb{R}^d$, we prove that the Nemytskii composition operator
+  \[
+    t \longmapsto \big(y \mapsto \Phi(y, w_i(t, y))\big)
+  \]
+  is $C^\infty$ from an open neighborhood $R \subseteq M.U$ into $W^{j_0, p}(V_i)$. The argument uses iterated fiberwise Taylor remainders (\texttt{FiberTaylor}), finite-order composition bounds and continuous multilinear derivatives (\texttt{FiniteComp}), lifting from local compact covers (\texttt{CoverLift}), and assembly into $C^\infty$ regularity on chart cores (\texttt{ChartNem}).
+
+  \item \textbf{Local Coordinate Representation of $\bar\partial$ (\texttt{LocalCharts.lean}, \texttt{LocalFormula.lean}):}
+  On each chart core $M.H.\mathrm{core}(i)$, we express the chart coordinates of $\mathrm{rawDbar}(c, t)$ explicitly in terms of the chart coordinates $w_i(t, y)$ of $M.\xi(t)$ and their first-order derivatives $\partial_m w_i(t, y)$ ($m \in \{0,1\}$):
+  \[
+    \mathrm{target}(\mathrm{rawDbar}(c,t))_{d,i,j}(y)
+      = A_{i,d,j}(y, w_i(t,y)) + \sum_{m=0}^1 \sum_{j'=1}^{\dim H} B_{i,d,j,m,j'}(y, w_i(t,y))\, \partial_m w_{i,j'}(t,y),
+  \]
+  where the coefficient functions $A_{i,d,j}$ and $B_{i,d,j,m,j'}$ are $C^\infty$ on an open neighborhood $\Omega_i$ of the graph of $w_i(M.u_0, \cdot)$ over $\overline{U_i}$.
+
+  \item \textbf{Global Assembly (\texttt{Basic.lean}):}
+  Combining the Nemytskii smoothness of $A_{i,d,j}(\cdot, w_i(t,\cdot))$ and $B_{i,d,j,m,j'}(\cdot, w_i(t,\cdot))$ with the continuous linearity of $\partial_m$ and boundedness of chart Sobolev multiplication, each chart component of $\mathrm{rawDbar}(c,t)$ depends $C^\infty$-smoothly on $t \in R$ in $W^{k-1,p}(M.H.\mathrm{core}(i))$.
+  Moreover, $\mathrm{rawDbar}(c,t)$ is an $\mathbb{R}$-linear $(J,j)$-antilinear form (\texttt{form\_rawDbar}) whose chart representations are continuous on each core, hence $\mathrm{rawDbar}(c,t) \in \mathrm{range}(M.\eta)$ for all $t \in R$.
+  Using the model embedding $M.\eta$ and its chartwise continuity/smoothness characterization, we recover a $C^\infty$ map $F_{\bar\partial} : M.U \to M.Y$ satisfying $M.\eta(F_{\bar\partial}(t)) = \mathrm{rawDbar}(c, t)$ on $R$, establishing \texttt{DbarSmooth}.
+\end{enumerate}

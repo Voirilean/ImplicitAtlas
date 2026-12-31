@@ -1018,6 +1018,15 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Tube.
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Tube.Pair
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Tube.Transport
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Plumbing.Tube.Window
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.ChartNem
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.ChartW
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.CoverLift
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.FiberTaylor
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.FiniteComp
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.LocalCharts
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.LocalFormula
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Dbar.Reflect
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.CurveRemarking
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.DivisorChart
