@@ -1,0 +1,40 @@
+\section*{EQ\_MF\_TRI\_PRISM: compatible cylinders with a triangulated top}
+
+Reference: Pardon, arXiv:1309.2370v6, Lemma 8.7.7, (8.7.3)--(8.7.5).
+
+\paragraph{Statement.}
+Let $Y$ be a saturated MF-set and $\varphi$ a valid morphism from the MF-set of standard
+simplices to $Y$. There are members $r(i)$ of $Y$ and PL isomorphisms
+$e_i\colon r(i)\cong Y_i\times[0,1]$ (time is the first coordinate) such that
+$\operatorname{topdim} r(i)=\operatorname{topdim} Y_i+1$ and the codimension-one faces of $r(i)$
+consist of the bottom $Y_i\times 0$, the sides $Y_{i,s}\times[0,1]$ (compatible with
+$e_{Y_{i,s}}$), and further faces which are images of standard simplices; if $Y_i$ is itself the
+image of a standard simplex, there is exactly one further face, the top $Y_i\times 1$.
+
+\paragraph{Proof.}
+Take a coherent ordered PL triangulation $T_i$ of the members (\texttt{MFTriCoherent.proved}).
+On $Y_i\times[0,1]$ take the following strata: bottom strata $s\times 0$, side strata
+$s\times(0,1)$, and the open simplices of $T_i$ at time $1$. The order is the closure order; a top
+simplex lies below a side stratum $s$ exactly when its image is contained in the closed face of
+$s$. The closed faces are respectively a face of $Y_i$, a face of $Y_i$ times $[0,1]$, and a PL
+simplex. For each of them connectedness, orientability, the PL manifold property and the
+identification of the interior with the open stratum are transported along a PL isomorphism from
+$Y_i$, $Y_i\times\Delta^1$, or $\Delta^n$ (\texttt{MFTriPrism.face\_transfer}); hence the cylinder
+is a PL manifold with cells.
+
+The members of $Y$ together with these cylinders form an MF-set $V$ over $I\sqcup I$. The faces
+of the cylinder over $Y_i$ are: the face $Y_{i,s}$ (bottom), the cylinder over $Y_{i,s}$ (side),
+and the member $\varphi(n)$ for every $n$-simplex of $T_i$ (top), identified through $\varphi$.
+The restriction property of $T$ and the validity of $\varphi$ give the face identifications and
+strict transitivity. The inclusion $Y\hookrightarrow V$ is injective on indices, so by
+\texttt{MFSatExtendHom.proved} there is a valid morphism $\psi\colon V\to Y$ restricting to the
+identity. Set $r(i)=\psi(i')$, $i'$ the cylinder index, and $e_i=\psi_{i'}^{-1}$.
+
+A face of codimension one other than the bottom and the sides is a top simplex of dimension
+$\operatorname{topdim} Y_i$. If $Y_i=\varphi(n)$ then $n=\operatorname{topdim} Y_i$, and by
+uniqueness of the open simplex through a point the only $n$-simplex of $T_i$ is
+$\varphi_n$ itself. $\qquad\square$
+
+\paragraph{Lean.}
+\texttt{ImplicitAtlas.Full.EQ.MFTriPrism.proved}
+(\texttt{Impl/Full/EQ/MFTriPrism/Main.lean}, \texttt{Transfer.lean}).
