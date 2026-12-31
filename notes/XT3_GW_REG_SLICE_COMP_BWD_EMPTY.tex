@@ -1,0 +1,18 @@
+\section{Proof of \texttt{XT3\_GW\_REG\_SLICE\_COMP\_BWD\_EMPTY}}
+
+We prove \texttt{SliceHomeoBwdEmpty} (the empty-index case $\mathrm{IsEmpty}\,B$ of Pardon B.1.9's continuous local inverse, assuming \texttt{PerturbedC1Close}).
+
+\subsection{Architecture}
+The proof is decomposed into nine modular files under
+\texttt{SliceComparison/Comp/Bwd/Empty/}:
+\begin{enumerate}
+  \item \texttt{Transverse.lean}: quantitative inverse-function / topological degree lemma on $\mathbb{C}$ giving unique transverse zeros of $C^1$-close maps near a surjective linearisation.
+  \item \texttt{Remark.lean}: local continuous remarking between arbitrary holomorphic curve patches $Q \in \mathcal{M}_{g,n+\ell}$ and $P \in \mathcal{M}_{g,n+r}$ matching a prescribed central isomorphism.
+  \item \texttt{FibreChart.lean}: smooth holomorphic fibre charts around any smooth point of a holomorphic curve patch $Q$, together with Hausdorff-to-$C^0$ uniform convergence on compact discs.
+  \item \texttt{ChartPDE.lean}: local chart form of the $J$-holomorphic PDE $\partial_y v - A(v)\partial_x v = 0$ on a fibre disc.
+  \item \texttt{ChartSolve.lean}: combines \texttt{PerturbedC1Close}, \texttt{FibreChart}, \texttt{ChartPDE}, and \texttt{Transverse} to obtain local existence and uniqueness of transverse intersections with a codimension-2 submanifold for $J$-holomorphic maps Hausdorff-close to $u_0$.
+  \item \texttt{GromovLift.lean}: constructs a compatible \texttt{AN.GraphMetric} on any patch $Q$ satisfying \texttt{patchTopology}, and bridges Gromov \texttt{forgottenBall}s to Hausdorff-close $J$-holomorphic maps on $Q$.
+  \item \texttt{LocalUniq.lean}: proves local left-injectivity of \texttt{Slice.Same} on an open neighbourhood $W_0 \ni \langle S.\mathrm{center}, hc\rangle$ using triviality of $\mathrm{thickAut}(a)$ and properness of the slice.
+  \item \texttt{TransverseNhds.lean}: proves that for $\mathrm{IsEmpty}\,\iota$ every $t \in S.\mathrm{Solutions}$ is $J$-holomorphic and builds an open neighbourhood $W_1 \ni \langle S.\mathrm{center}, hc\rangle$ with adapted codimension-2 charts $(c_j, p_j)$ for $S.\mathrm{stab}.D$ at every auxiliary mark.
+  \item \texttt{RemarkGraph.lean}, \texttt{LocalSurj.lean}, \texttt{Basic.lean}: establishes compact-cover Hausdorff continuity of graph transport along local remarkings, constructs slice solutions from rigidified lifts, proves local surjectivity \texttt{local\_surj\_at} from \texttt{PresentsGromov}, and assembles the continuous local inverse \texttt{bwd} on $V \ni a.\mathrm{classOf}$.
+\end{enumerate}
