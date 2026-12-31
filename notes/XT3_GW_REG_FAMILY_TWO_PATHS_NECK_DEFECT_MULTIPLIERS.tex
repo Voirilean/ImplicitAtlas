@@ -1,0 +1,33 @@
+\section{Weighted Sobolev Multiplier and Reflection Estimates on a Finite Neck}
+
+\paragraph{Literature Reference.}
+J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Appendix~B.4 (pp.~142--143, Definitions~B.4.1--B.4.3, (B.4.6)--(B.4.7)) and Appendix~B.7.3--B.7.4 (pp.~154--156, (B.7.10)--(B.7.12), Lemmas~B.7.3--B.7.4).
+
+\paragraph{Formal Statement.}
+Let $I$ be a gluing context and $g$ a good geometric family with Sobolev order $k \ge 6$ and bubble weight $\delta \in (0, 1)$. For every $C > 0$ and $\tau > 0$, there exists a neighborhood of $0$ in the gluing parameter space $g.D.P$ such that for every $p$ in this neighborhood, every node $j$ with $a := p_1(j) \ne 0$ (and neck length $S = \mathrm{length}(a) = -\frac{1}{6}\log\|a\|$), every pair of smooth matrix families $M, K : \{\mathrm{true}, \mathrm{false}\} \times (0, 6S) \times \mathbb{R} \to \mathrm{Mat}(I)$ satisfying the uniform derivative and support bounds $\mathrm{Bounds}(I, k-1, C, a, M, K)$:
+\begin{itemize}
+  \item $D^l M_b(y) = 0$ for $y_1 < S - 1$ and $\|D^l M_b(y)\| \le C e^{-y_1}$ for $0 \le l \le k-1$,
+  \item $D^l K_b(y) = 0$ for $y_1 \notin [4S - 1, 4S]$ and $\|D^l K_b(y)\| \le C$ for $0 \le l \le k-1$,
+\end{itemize}
+and any pair of bubble-end source fields $f_b$ with common node value $v$ and squared norm $r = s_{\mathrm{true}} + s_{\mathrm{false}}$ ($\mathrm{CylSq}(\mathrm{true}, k, \delta, 0, f, v, r)$) and target field $h$ on the bubble neck of length $S$ with squared norm $t$ ($\mathrm{CylSq}(\mathrm{false}, k-1, \delta, a, h, 0, t)$) satisfying
+\[
+  h_{\mathrm{true}}(y) = \bigl(M_{\mathrm{true}}(y) f_{\mathrm{true}}(y) + K_{\mathrm{true}}(y)(f_{\mathrm{true}}(y) - v)\bigr)
+  - \bigl(M_{\mathrm{false}}(\sigma_a(y)) f_{\mathrm{false}}(\sigma_a(y)) + K_{\mathrm{false}}(\sigma_a(y))(f_{\mathrm{false}}(\sigma_a(y)) - v)\bigr)
+\]
+for all $y \in \mathrm{interior}(a)$ (where $\sigma_a(t, s) = (\theta_a - t, 6S - s)$ is the seam involution), we have $t \le \tau r$.
+
+\paragraph{Proof Structure.}
+\begin{enumerate}
+  \item \emph{Matrix entries and directional derivatives (\texttt{JetBounds.lean}).}
+  For any smooth $A : U \to \mathrm{Mat}(I)$, each scalar entry $A_{r,c}(y) = A(y)(e_c)_r$ is obtained by composing $A$ with a continuous linear functional of norm $\le 1$. By induction on the word $w$ of coordinate directions, $\partial_w A_{r,c}(y) = \mathrm{ev}_{r,c}(D^{|w|} A(y)(\partial_{w_1}, \dots, \partial_{w_{|w|}}))$, so vanishing of $D^{|w|} A(y)$ implies $\partial_w A_{r,c}(y) = 0$, and $|\partial_w A_{r,c}(y)| \le \|D^{|w|} A(y)\|$.
+  \item \emph{Weak covariant jets and shifted end bounds (\texttt{JetBounds.lean}).}
+  Writing $u_b = f_b - v$, we decompose $M_b f_b + K_b(f_b - v) = M_b u_b + M_b v + K_b u_b$. Using the rectangular Leibniz rule (\texttt{hasCovJet\_rectMatrix\_smooth}) and the seam pullback (\texttt{hasCovJet\_comp\_seam}), we obtain an explicit weak jet $H$ of $\mathrm{expansion}(a, M, K, f, v)$ up to order $k-1$ on the open neck strip $U = (0, 6S) \times \mathbb{R}$, which agrees almost everywhere on one period $P_{\mathrm{neck}} = [0, 1) \times [0, 6S]$ with the jet of $h_{\mathrm{true}}$. For each bubble end $b$, every component of the shifted jet $U_b$ of $u_b$ up to order $k-1$ has weighted $L^2$ integral $\int_{P_{\mathrm{neck}}} |D^w u_b|^2 e^{2\delta s}\,dy \le s_b$ and is $1$-periodic a.e.\ in the angular variable $t$.
+  \item \emph{Three-part exponential decay and seam reflection (\texttt{Basic.lean}).}
+  Let $d(y) = \min(y_1, 6S - y_1) = d(\sigma_a(y))$ and $\gamma = \min(2(1-\delta), 4\delta) > 0$. On $U$ for each side $b$ and each word $w$ of length $\le k-1$:
+  \begin{itemize}
+    \item $M_b u_b$ vanishes for $s < S - 1$, and for $s \ge S - 1$ satisfies $\|D^l M_b\|^2 e^{2\delta d} \le C^2 e^{-2(S-1)} e^{2\delta s}$;
+    \item $M_b v$ vanishes for $s < S - 1$, and for $s \ge S - 1$ satisfies $\|D^l M_b\|^2 |v|^2 e^{2\delta d} \le C^2 |v|^2 e^{-2(1-\delta)s}$, whose integral over $P_{\mathrm{neck}}$ is at most $C^2 s_b \cdot \frac{e^{-2(1-\delta)(S-1)}}{2(1-\delta)}$;
+    \item $K_b u_b$ is supported in $s \in [4S - 1, 4S]$, where $d - s \le 6S - 2s \le -2(S-1)$, giving $\|D^l K_b\|^2 e^{2\delta d} \le C^2 e^{-4\delta(S-1)} e^{2\delta s}$.
+  \end{itemize}
+  Eliminating the non-periodic matrices $M_b, K_b$ via these uniform bounds yields a $1$-periodic dominating function on each side, allowing the seam reflection integral on the $\mathrm{false}$ side to be transported back to $P_{\mathrm{neck}}$ via \texttt{integrableOn\_comp\_seam\_of\_periodic}. Summing over all words of length $\le k - 1$ gives $t \le K_{\mathrm{tot}} e^{-\gamma(S-1)} r$ for an explicit constant $K_{\mathrm{tot}}$ independent of $a, M, K, f, v, h$. Choosing $S_0 = \max(4, 1 + \frac{1}{\gamma}\log(K_{\mathrm{tot}}/\tau + 1))$ and the open neighborhood $\{p \in g.D.P : \forall j, \|p_1(j)\| < e^{-6S_0}\}$ of $0$ yields $t \le \tau r$.
+\end{enumerate}
