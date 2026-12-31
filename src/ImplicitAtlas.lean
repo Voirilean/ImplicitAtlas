@@ -2993,6 +2993,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLimitMo
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLimitMorse.IntegralHelper
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLimitMorse.MorseFlow
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLimitMorse.Variation
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajDMGenus0.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Algebra
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Gluing

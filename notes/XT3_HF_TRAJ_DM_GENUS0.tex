@@ -1,0 +1,38 @@
+\section{Genus-0 Universal Curve Package (\texttt{XT3\_HF\_TRAJ\_DM\_GENUS0})}
+
+\subsection{Target Statement}
+The leaf target \texttt{src/Targets/XT3\_HF\_TRAJ\_DM\_GENUS0.lean} requires
+\[
+  \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajDMGenus0.Basic.proved}
+  : \texttt{ImplicitAtlas.Full.HF.TrajectoriesSplit.Genus0UniversalStep}.
+\]
+Explicitly, we must construct metrics
+\begin{align*}
+  \mathrm{curves}_0(r) &: \mathrm{MetricSpace}\bigl(\overline{\mathcal M}_{0,2+r}\bigr), &
+  \mathrm{points}_0(r) &: \mathrm{MetricSpace}\bigl(\overline{\mathcal C}_{0,2+r}\bigr),
+\end{align*}
+and curve charts
+\[
+  \mathrm{charts}_0(r) : \overline{\mathcal M}_{0,2+r} \to \mathrm{CurvePatch}_{0,2+r}
+\]
+at every stable genus-$0$ slot $(0, 2+r)$ (i.e.\ $r \ge 1$, $2+r \ge 3$), such that every global extension $(C : \mathrm{CurveMetrics},\, A : \mathrm{CurveCharts})$ agreeing with $(\mathrm{curves}_0, \mathrm{points}_0, \mathrm{charts}_0)$ on all stable genus-$0$ slots satisfies \texttt{Genus0DMData C A}:
+\begin{enumerate}
+  \item \texttt{atlas}: \texttt{DM.atlasComparison C (A 0 (2 + r) h)} at every stable $(0, 2+r)$;
+  \item \texttt{holomorphic}: \texttt{GW.CurvePatchHolomorphic (A 0 (2 + r) h x)};
+  \item \texttt{lastSection}: \texttt{DM.lastSectionComparison C 0 (2 + r)};
+  \item \texttt{rigidCurve}: \texttt{DM.rigidCurveComparison C 0 (2 + r)};
+  \item \texttt{localRemarking}: \texttt{DM.localRemarking (n := 2) (l := l) (r := r) (A 0 (2 + l) hl x) (A 0 (2 + r) hr y)};
+  \item \texttt{reorder}: continuity of \texttt{DM.reorderClass (g := 0) (n := 2 + r) sigma} for all $r, s \in \mathbb N$ with $2 + r + s \ge 3$;
+  \item \texttt{continuousFibres0}: continuity of \texttt{GW.intoUniversal M} for every $M \in \mathrm{StableMarked}_{0,2+r}$.
+\end{enumerate}
+
+\subsection{Formalized Proof Architecture}
+In \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/TrajDMGenus0/Basic.lean}:
+\begin{itemize}
+  \item We restrict the integrated rational Deligne--Mumford package
+    \texttt{ImplicitAtlas.Impl.Full.XP.Completion.CurveFamilies.rational\_families}
+    (proved in \texttt{CurveFamilies/AfterBridge.lean} and \texttt{CurveFamilies/Rational.lean} purely in genus~$0$, using no higher-genus compactness or higher-genus nodal classification) to the stable genus-$0$ slots $(0, 2+r)$.
+  \item We prove slot-congruence lemmas \texttt{atlasComparison\_congr}, \texttt{lastSectionComparison\_congr}, \texttt{rigidCurveBalls\_congr}, and \texttt{rigidCurveComparison\_congr} showing that each of these predicates at $(0, 2+r)$ depends only on the metrics and charts at stable genus-$0$ slots $(0, 2 + r')$ ($r' \ge r \ge 1$).
+  \item For \texttt{reorder} with arbitrary $r, s \in \mathbb N$ satisfying $2 + r + s \ge 3$ (including $r = 0$, where $(0, 2)$ is not itself stable), we invoke \texttt{CurveFamilies.reorder\_cont} with \texttt{atlasComparison} and \texttt{localRemarking} at $(0, 2 + r + s)$ rather than requiring stability of $(0, 2+r)$.
+  \item Combining these yields \texttt{TrajDMGenus0.Basic.proved : Genus0UniversalStep} with no \texttt{sorry}, no custom axioms, and no compiler warnings.
+\end{itemize}
