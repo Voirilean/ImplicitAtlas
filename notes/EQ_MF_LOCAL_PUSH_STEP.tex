@@ -1,0 +1,31 @@
+\section{Local Pushforward Compatibility (\texttt{EQ\_MF\_LOCAL\_PUSH\_STEP})}
+
+We prove \texttt{ImplicitAtlas.Full.EQ.MFLocalPushStep.local\_push\_step}: for any quadruple of strata
+$s \le u$, $s' \le u'$, $s \le s'$, $u' \le u$, local obstruction pushforwards $p : \mathrm{MFLocalPush}\ M\ O$
+and $p' : \mathrm{MFLocalPush}\ N\ O'$, an atlas step $F$, and a fixed-chain obstruction step $G$,
+\[
+  \mathrm{shiftMap}(\mathrm{totalAt}(F), -t.\mathrm{vdim}) \gg \mathrm{translateShift}_{N} \gg p'.\mathrm{push}
+  = \mathrm{translateShift}_{M} \gg p.\mathrm{push} \gg G.\mathrm{comp} \gg \mathrm{shiftCxZeroIso}_{O'}.
+\]
+
+\subsection{Module Structure}
+\begin{itemize}
+  \item \texttt{Geom.lean}: proves that the obstruction projection intertwines \texttt{transStep.g} with
+    \texttt{transObsStep.g} (\texttt{geom\_comm}) and that the vertex transition weights at $U$ and
+    $U.\mathrm{map}\ j$ coincide (\texttt{weight\_eq}).
+  \item \texttt{Order.lean}: proves that if two chain-index linear orders disagree while a compatible
+    map on \texttt{MFPairModel} exists with a point in the zero fiber, then all pair chains are
+    $2$-torsion (\texttt{pairChain\_two\_torsion}).
+  \item \texttt{OrderIndep.lean}: deduces independence of \texttt{stepCanonical} from the source and
+    target linear orders under either order-agreement or $2$-torsion (\texttt{stepCanonical\_order\_indep}).
+  \item \texttt{PairSquareAbstract.lean}: proves \texttt{readFixed\_induced} and the abstract naturality
+    square \texttt{stepCanonical\_push\_comm} for two \texttt{StepData} sharing $(e, \mathrm{seed}, \mathrm{obsEquiv})$.
+  \item \texttt{PairSquare.lean}: specializes to \texttt{transStep} vs.\ \texttt{transObsStep} and removes
+    the same-order assumption (\texttt{canonical\_square}), handling the empty zero-fiber case by vanishing
+    of relative chains.
+  \item \texttt{Main.lean}: checks equality of cochain maps degree-by-degree and column-by-column:
+    positive bar columns vanish on both sides by \texttt{positive\_zero}, while column $0$ reduces via
+    \texttt{vertex\_eq}, \texttt{weight\_eq}, and \texttt{objRel\_eq} to the vertex fixed-chain square
+    (\texttt{vertex\_fixed\_square}), closed by \texttt{readFixed\_injective}, \texttt{readFixed\_induced},
+    \texttt{FixedStepFormula.pinned}, and \texttt{canonical\_square}.
+\end{itemize}
