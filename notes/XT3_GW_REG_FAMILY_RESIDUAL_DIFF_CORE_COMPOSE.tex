@@ -1,0 +1,37 @@
+\section{Core superposition (\texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_CORE\_COMPOSE})}
+
+\subsection{Statement}
+The declaration proved is
+\texttt{AtlasFamilyCoreCalculus.Superposition}: for finitely many first--order operators $A_i$
+which are smooth at every point of the compact centre
+$K_0=\{(0,z,0,t,0,0): |z|\le 1,\ |t_j|\le 1\}$, there are $0<r\le R$ and $M>0$ such that for all
+$p$ near $0$ the substitution $x\mapsto A_i(p,z,ex,t_j x,u x(z),D(u x)(z))$ has a lift of class
+$C^2$ with second derivative bounded by $M$.
+
+\subsection{Why finite order}
+\texttt{CentreSmooth} is a pointwise $C^\infty$ condition. The neighbourhood on which $A_i$ is
+$C^m$ may shrink as $m\to\infty$, so no uniform $C^\infty$ neighbourhood of $K_0$ is available.
+The construction only uses derivatives of $A_i$ up to order $k+3$. At that fixed order the union of
+all open sets on which every $A_i$ is $C^{k+3}$ is open and contains $K_0$, hence contains a closed
+thickening of $K_0$. This gives the radius $\rho$ and the constant $C$ bounding all derivatives of
+order $\le k+1$ (\texttt{Compose/Regular.lean}, \texttt{uniformData}).
+
+\subsection{Inner disc}
+The directory \texttt{Compose/Fin} is a copy of the integrated development
+\texttt{Compose/Inner} in which the hypothesis ``$A$ is $C^\infty$ on the neighbourhood'' is replaced
+by ``$A$ is $C^{k+3}$ on the neighbourhood''. The only further change is that measurability of
+$z\mapsto D^mA(g(z))(v(z))$, which was previously deduced from smoothness for every $m$, is now a
+field of the context. It is proved in \texttt{aesm\_iteratedFDeriv} from the general measurability
+of \texttt{fderiv} with a fixed direction, after expanding the arguments in a basis.
+This yields $F$, $D$, $H$ with values in the Hilbert space of jets of order $k-1$ on the disc of
+radius $1$, the bound $\|H\|\le M$, and representatives on that disc.
+
+\subsection{Outer ring}
+No estimate is needed outside the unit disc. At a fixed $x$ with $|x|<r$, the actual argument lies
+in the open set of $C^{k+3}$ regularity for every $z$ with $|z|<2$. The chain rule for weak jets then
+applies on the disc of radius $2$ (\texttt{Compose/Outer.lean}), giving the existence of a weak jet
+there. By uniqueness of weak derivatives on the unit disc, the representative obtained on the inner
+disc is also a representative for the jet on the larger disc. The pointwise directional derivative is
+the finite--dimensional chain rule. The relation \texttt{S} consists of pairs (actual function, class
+of its inner jet), so no outer bound is ever deduced from the inner energy
+(\texttt{Compose/Basic.lean}, \texttt{proved}).
