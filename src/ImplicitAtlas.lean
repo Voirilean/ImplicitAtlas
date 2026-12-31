@@ -3840,6 +3840,7 @@ import ImplicitAtlas.Specs.Full.GW.GromovRegularitySteps
 import ImplicitAtlas.Specs.Full.GW.GromovWitten
 import ImplicitAtlas.Specs.Full.GW.JPath
 import ImplicitAtlas.Specs.Full.GW.MarkedNodes
+import ImplicitAtlas.Specs.Full.GW.NormalizationIndexSplit
 import ImplicitAtlas.Specs.Full.GW.SliceComparisonStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoStages
 import ImplicitAtlas.Specs.Full.GW.StableMaps
