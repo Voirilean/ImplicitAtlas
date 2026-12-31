@@ -1133,6 +1133,15 @@ import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Construct
 import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Proof
 import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Values
 import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Weighted
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Backward
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Basic
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Calculus
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Coords
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Divisor
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Forward
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Graph
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Local
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison.Sobolev
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic

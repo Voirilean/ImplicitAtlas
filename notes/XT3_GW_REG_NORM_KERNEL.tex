@@ -1,0 +1,60 @@
+\section*{The real kernel on the compact normalization}
+\paragraph{Statement and reference.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Appendix B.4--B.5,
+Lemma B.5.2, (B.5.8), and the index calculation following (B.10.5).
+The bottom row of (B.5.8) uses elliptic regularity on the compact normalization
+before imposing the finite-dimensional matching conditions. The paper
+refers to the standard index calculation. Here we give the kernel part
+for the split operator. In the namespace
+\texttt{ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.KernelComparison},
+\texttt{Basic.proved} proves \texttt{NodalIndex.KernelComparison} for every
+given splitting and every operator realizing it:
+\[
+ \ker_{\mathbb R} D_0 \simeq_{\mathbb R}
+ \prod_{K\in\pi_0(\widetilde C)}\prod_{j=1}^{n} L(d_{Kj}).
+\]
+No choice of the splitting, degree computation, cokernel comparison or
+weighted Fredholm assertion is included here.
+
+\paragraph{Classical representatives.}
+\texttt{kernel\_solution} takes the $C^1$ representatives on full chart
+targets supplied by \texttt{extRepresentative} at the standing order
+$k\geq6$. Their cocycle holds almost everywhere and hence pointwise by
+continuity. Uniqueness of weak right-hand sides compares the actual
+operator with the classical formula on each core. Continuity and the
+transformation rule extend the equation to every chart target.
+Conversely, a compatible classical solution is in $L^2$ on the cores
+by relative compactness. In \texttt{solution\_kernel}, compact elliptic
+regularity applied with right-hand side zero upgrades this to the prescribed
+$W^{k,2}$. Surjectivity of the given source realization and injectivity
+of the target realization then give a member of the actual kernel.
+
+\paragraph{Coefficients.}
+Call a point regular if all its divisor entries vanish. In a regular
+neighborhood the smooth real frame $E$ intertwines $i$ and $J$. The operator
+kills $E v$ for every constant $v$. The product rule in \texttt{frame\_cr}
+therefore leaves $E(\partial_0 g+i\partial_1 g)/2$ on $Eg$.
+The real derivative criterion \texttt{cr\_iff} identifies its vanishing with
+complex differentiability, and \texttt{raw\_diff} transfers this to surface
+coordinates. At a center $p$ put $t=z-z(p)$ and $m_j=d_{Kj}(p)$.
+The coefficient $H_j$ in the smooth frame is continuous and equals
+$t^{m_j}g_j$ off $p$. By the removable singularity theorem it is analytic
+at $p$ (\texttt{analytic\_fill}, \texttt{forward}). Thus $C^1$ suffices
+throughout the classical comparison. The bounded-order definition requires
+the identity $f_j=t^{-m_j}H_j$ on the whole neighborhood. In Lean this gives
+$f_j(p)=0$ for $m_j\ne0$ and $f_j(p)=H_j(p)$ otherwise, including when
+another column has nonzero order. No value of the punctured frame at an
+exceptional point is used. See \texttt{of\_germs} and \texttt{functions\_ext}.
+
+\paragraph{Inverse and linearity.}
+For $f_j\in L(d_{Kj})$, choose the analytic factors above and use $E H$
+at the center. Off the center the powers cancel, so the resulting local
+expressions match the prescribed columns. The cocycle transports them to
+all charts (\texttt{admissible\_exists}, \texttt{assemble}).
+The classical equation holds at regular points and extends by continuity
+(\texttt{backward}). Finally \texttt{compare} tests equality, sums and real
+multiples on regular points of the covering cores. Continuous representatives
+equal almost everywhere agree there, and regular values determine both the
+bounded-order functions and the continuous sections. This proves real
+linearity and bijectivity independently of the representative choices.
