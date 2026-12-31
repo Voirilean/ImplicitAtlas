@@ -1,0 +1,49 @@
+\paragraph{条件与结论.}
+按 Pardon, Appendix B.4, Definition B.4.3, (B.4.5)--(B.4.7)，
+\texttt{Target.Assemble.Basic.proved} 由 \texttt{Pieces} 与
+\texttt{Cover} 推出 \texttt{TargetSpacesExist}。
+只在固定参数 $p$ 下使用局部空间与逐点求值，无须关于 $p$ 的一致估计。
+
+\paragraph{局部空间.}
+令 $r=k-1$。每个单位盘取 $r$ 阶空间。
+节点未平滑时取两个端，平滑时取一条长 $6S$ 的颈，
+另一个参数化只配零空间。靶常数项为零。
+\texttt{local\_exists} 与 \texttt{slotModel} 使用
+局部范数原有的周期测度、权重和有序导数词，
+仅在受控开域比较逐点代表。
+原文以 $\partial_s$ 的取值表示反线性一形式。
+这里沿用 \texttt{TargetSq} 的两个实坐标方向及其分量平方和，
+不将该平方和替换成单方向取值的平方。
+端与颈的权重分别为 $e^{2\delta s}$ 与
+$e^{2\delta\min(s,6S-s)}$。
+
+\paragraph{相容子空间.}
+取所有局部空间的有限 $\ell^2$ 和 $P$。
+在归一化曲面每点 $z$，令 $T_z$ 为满足
+$L(iv)=-J(u(\nu z))L(v)$ 的实线性映射 $L:\mathbb C\to V$
+所成空间，并在 $\nu z$ 非正则时要求 $L=0$。
+取所有映到 $z$ 的受控坐标点构成的指标集 $A_z$。
+局部求值给出连续线性映射 $q_z:P\to W^{A_z}$，
+其中 $W$ 是一形式的实坐标空间，右端取乘积拓扑。
+用坐标微分和标架得到取样映射 $s_z:T_z\to W^{A_z}$。
+因 $T_z$ 有限维，$\mathrm{im}(s_z)$ 闭。
+由覆盖、坐标微分和标架的可逆性，$s_z$ 单射。
+因此
+\[
+  H_p=\bigcap_z q_z^{-1}(\mathrm{im}(s_z))
+\]
+是完备的闭线性子空间。唯一重建的一形式依赖于样本的方式是线性的。
+局部逐点求值分离元素，故整体实现忠实。
+\texttt{glue}、\texttt{determination} 和 \texttt{interiorExists}
+给出上述构造与局部平方和恒等式。
+
+\paragraph{恢复与值域.}
+\texttt{jacobian} 证明一形式过渡矩阵的两个因子分别是
+坐标变换的雅可比矩阵和标架变换。
+\texttt{continuousBuffer} 在有效柱面的边缘及二倍盘上恢复连续性。
+\texttt{restoreDisk} 将过渡域缩至二倍盘内，应用 \texttt{Recover}
+延拓弱导数代表并保持单位盘上的被积函数。
+\texttt{toInterior} 和 \texttt{fromInterior} 给出原条件
+\texttt{TargetSq} 与闭子空间局部条件的双向转换，保留精确的范数平方。
+在满足覆盖的零邻域上即得到目标族。其他参数处任选完备空间和零实现，
+因为结论只要求上述性质最终在零邻域成立。
