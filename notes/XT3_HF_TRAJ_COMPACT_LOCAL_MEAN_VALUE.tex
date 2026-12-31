@@ -1,0 +1,23 @@
+\section{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_MEAN\_VALUE: Perturbed Mean-Value Inequality for Rescaled Floer Maps}
+
+\subsection*{Literature Alignment}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves} (arXiv:1309.2370v6), Appendices~B.9 and~C.9; McDuff--Salamon, \emph{$J$-Holomorphic Curves and Symplectic Topology} (2nd ed.), Lemma~4.3.1 (mean-value inequality) and \S8.1 (Gromov graph trick).
+
+\subsection*{Target Statement}
+We prove \texttt{TrajCompactLocalMeanValueStep} in \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLocalMeanValue.Basic.proved}: given a closed symplectic manifold $(X, \omega)$, a Floer Hamiltonian simplex $\sigma$, and a Gromov graph-trick target $G : \mathrm{RescaledGraphTarget}\ \sigma$, we establish $\mathrm{MeanValueProp}\ \sigma$.
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item Apply the already-proved interior mean-value inequality (\texttt{GW.GromovLocal.Interior.Basic.proved}) to the closed symplectic target $(M_{\mathrm{big}}, J_{\mathrm{big}})$ of $G$, obtaining constants $\delta_0 > 0$ and $C_0 > 0$.
+  \item Set $\delta = \delta_0 / (2 C_{\mathrm{upper}})$ and choose a uniform shrinking factor $\alpha = \min(1, \delta_0 / (2 C_{\mathrm{upper}} \pi + 1)) \in (0, 1]$, so that $C_{\mathrm{upper}} \pi \alpha^2 \le \delta_0 / 2$.
+  \item For any rescaled Morse path $\ell$ with $r \in [0, 1]$, any $\rho \in (0, 1]$, and any rescaled Floer solution $u$ on $B(z, \rho)$ with energy $\le \delta$, restrict the $J_{\mathrm{big}}$-holomorphic lift $U = G.\mathrm{lift}\ \ell\ t_0\ r\ u$ to the ball $B(z, \rho')$ of radius $\rho' = \alpha \rho \le \rho$.
+  \item Using \texttt{G.density\_upper} and $\operatorname{vol}(B(z, \rho')) = \pi \rho'^2$, we obtain
+  \[
+    E_{J_{\mathrm{big}}}(U; B(z, \rho')) \le C_{\mathrm{upper}} \bigl( E_{\mathrm{Floer}}(u; B(z, \rho)) + \pi r^2 \rho'^2 \bigr) \le C_{\mathrm{upper}} (\delta + \pi \alpha^2) \le \delta_0.
+  \]
+  \item Applying the $J_{\mathrm{big}}$-holomorphic mean-value inequality on $B(z, \rho')$ and transferring back to the Floer energy density at $z$ via \texttt{G.density\_lower} yields
+  \[
+    e_{\mathrm{Floer}}(u)(z) \le C \left(\frac{E_{\mathrm{Floer}}(u; B(z, \rho))}{\rho^2} + r^2\right)
+  \]
+  with $C = C_{\mathrm{lower}} \max\!\bigl(C_0 C_{\mathrm{upper}} / \alpha^2,\; C_0 C_{\mathrm{upper}} \pi + 1\bigr) > 0$.
+\end{enumerate}
