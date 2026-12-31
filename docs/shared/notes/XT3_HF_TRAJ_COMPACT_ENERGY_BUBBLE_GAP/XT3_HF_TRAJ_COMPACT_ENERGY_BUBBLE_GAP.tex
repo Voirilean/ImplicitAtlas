@@ -1,0 +1,74 @@
+\section{Uniform Bubble-Sphere Energy Gap (\texttt{XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_BUBBLE\_GAP})}
+
+\subsection{Goal and Scope}
+We establish \texttt{TrajCompactEnergySplit.TrajCompactEnergyBubbleGapStep}
+(Pardon \S C.11) for any closed symplectic manifold $(X, \omega)$ and any
+Hamiltonian simplex $\sigma \in \mathrm{FloerHamiltonianSimplex}(M.\mathrm{symp}, n)$:
+there exists a uniform constant $\delta > 0$ such that for every parameter
+$p \in \Delta^n$ and every non-constant $J^\sigma(p)$-holomorphic sphere
+$u : \mathbb{C}P^1 \to X$,
+\[
+  \mathrm{surfaceEnergy}(J^\sigma(p), \mathbb{C}P^1, u, \mathrm{univ}) \ge \delta.
+\]
+No extra assumptions are introduced beyond the specification; in particular, the
+hypotheses \texttt{ContinuationAll}, \texttt{CappedGeometryAll}, and
+\texttt{RevisedNeckAnalysis} are not needed for the proof.
+
+\subsection{Proof Strategy}
+Rather than redoing monotonicity or mean-value estimates uniformly over the
+parameter simplex $\Delta^n$, we reduce the family problem directly to the
+single-target Gromov energy gap theorem
+\texttt{ImplicitAtlas.Impl.Full.GW.GromovEnergyGap.Basic.proved} by lifting the
+simplex family onto a closed symplectic product manifold:
+
+\begin{enumerate}
+  \item \textbf{Flat compact $n$-torus (\texttt{Torus.lean}).}
+    We define \texttt{Torus n} as a wrapper around $\mathrm{Fin}\,n \to \mathrm{TimeCircle}$
+    equipped with product charts \texttt{Torus.torusChart}. Chart transitions are
+    locally constant translations, giving a smooth compact Hausdorff manifold
+    (\texttt{Torus.instIsManifold}) whose tangent coordinate changes are identically
+    $\mathrm{id}$ (\texttt{Torus.tangentCoordChange\_eq\_id}).
+  \item \textbf{Smooth surjection $T^n \twoheadrightarrow \Delta^n$ (\texttt{SimplexSurjection.lean}).}
+    Using the smooth $1$-periodic map $\texttt{sinSq}(\theta) = \sin^2(\pi \theta) \in [0, 1]$,
+    we define $\psi = \texttt{simplexFromTorus} : T^n \to \Delta^n$ by tail products
+    $\psi(\theta)_j = \prod_{k \ge j} \sin^2(\pi \theta_k)$. It is smooth
+    (\texttt{contMDiff\_simplexFromTorus}) and surjective onto $\Delta^n$
+    (\texttt{surjective\_simplexFromTorus}) by backward induction from $j = n - 1$ down to $0$.
+  \item \textbf{Closed symplectic product $Y = X \times (T^n \times T^n)$ (\texttt{ProductTarget.lean}).}
+    We equip $T^n \times T^n$ with the constant standard symplectic form
+    \texttt{torusOmega} and complex structure \texttt{torusJ} $(a,b) \mapsto (-b,a)$,
+    and form the closed symplectic product manifold $Y = \texttt{ProdSpace X n}$ with
+    form $\omega_Y = \omega_X \oplus \omega_{T^{2n}}$ (\texttt{prodClosedSymplectic}).
+    Because the torus chart transitions have identity differentials, the chart pullback
+    of $\omega_Y$ splits cleanly (\texttt{chartTwoForm\_prodOmega}), verifying
+    smoothness and $d\omega_Y = 0$, and tangent coordinate changes split as
+    $(\mathrm{tangentCoordChange}_X, \mathrm{id})$
+    (\texttt{tangentCoordChange\_prodSpace\_apply}).
+  \item \textbf{Lifted tame almost complex structure (\texttt{LiftedJ.lean}).}
+    We define the lifted tame almost complex structure $\tilde J = \texttt{liftedTameJ}$ on $Y$ by
+    \[
+      \tilde J_{(x, \theta, \varphi)}(v, a, b) = \bigl(J^\sigma(\psi(\theta))_x v,\; -b,\; a\bigr).
+    \]
+    Smoothness of $\tilde J$ (\texttt{liftedEndo\_contMDiff}) follows from
+    $\sigma.\mathrm{complex\_smooth}$, \texttt{contMDiff\_simplexFromTorus}, and
+    \texttt{tangentCoordChange\_prodSpace\_apply}.
+  \item \textbf{Energy preservation and uniform bubble gap (\texttt{Basic.lean}).}
+    Applying \texttt{GW.GromovEnergyGap.Basic.proved} to $(Y, \tilde J)$ yields a
+    uniform $\delta > 0$. For any $p \in \Delta^n$ and non-constant
+    $J^\sigma(p)$-holomorphic sphere $u : \mathbb{C}P^1 \to X$, choose $\theta_0 \in T^n$
+    with $\psi(\theta_0) = p$ and lift $u$ to the constant-torus slice
+    $\tilde u(z) = (u(z), (\theta_0, 0))$. Then $\tilde u$ is non-constant,
+    $\tilde J$-holomorphic, and has the exact same $\mathrm{surfaceEnergy}$ as $u$
+    (\texttt{bubbleGap\_proved}), yielding the uniform gap $\delta$.
+\end{enumerate}
+
+\subsection{Verified Lean Declarations}
+All declarations reside under
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactEnergyBubbleGap}:
+\begin{itemize}
+  \item \texttt{Torus}, \texttt{Torus.instIsManifold}, \texttt{Torus.tangentCoordChange\_eq\_id} (\texttt{Torus.lean});
+  \item \texttt{sinSq}, \texttt{simplexFromTorus}, \texttt{contMDiff\_simplexFromTorus}, \texttt{surjective\_simplexFromTorus} (\texttt{SimplexSurjection.lean});
+  \item \texttt{prodClosedSymplectic}, \texttt{chartTwoForm\_prodOmega}, \texttt{tangentCoordChange\_prodSpace\_apply} (\texttt{ProductTarget.lean});
+  \item \texttt{liftedEndo}, \texttt{liftedEndo\_contMDiff}, \texttt{liftedTameJ} (\texttt{LiftedJ.lean});
+  \item \texttt{bubbleGap\_proved} and the target theorem \texttt{Basic.proved} (\texttt{Basic.lean}).
+\end{itemize}
