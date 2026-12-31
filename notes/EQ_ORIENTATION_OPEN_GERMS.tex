@@ -1,0 +1,48 @@
+\section{开嵌入方块上的定向芽}
+本节对应 Pardon, arXiv:1309.2370v6，定义 4.1.3、7.2.6、A.6.2 与式 (A.6.7)。
+以下引理是将这些定义限制到开图所需的局部推论。
+\texttt{ImplicitAtlas.Impl.Full.EQ.OpenOrientationGermTransfer.Proof.proved}
+证明 \texttt{GermTransfer}，即在给定整数系数的点切除命题后，
+同时得到 \texttt{PushTransfer}、\texttt{BoundaryTransfer} 和
+\texttt{ProductTransfer}。
+
+\paragraph{推前任意代表。}
+记 $e:U\to W$ 和 $b:D\to D'$ 为正则图与正则边界的给定开嵌入，
+$i:D\to U$、$i':D'\to W$ 为包含。已知 $i'b=ei$ 且 $D=e^{-1}D'$。
+给定紧邻域 $K$，$K'=e(K)$ 紧且 $e(\operatorname{int} K)\subset
+\operatorname{int} K'$。由单射性，$z\in K$ 当且仅当 $e(z)\in K'$，
+故两支补集都能推前。在 (A.6.7) 的相对链模型中，
+令 $\partial a=0$、$\partial c=-i_*a$。
+\texttt{push\_cycle} 用链映射交换性得到
+\[
+ \partial b_*a=0,\qquad \partial e_*c=-e_* i_*a=-i'_* b_*a .
+\]
+次数等式对自然数减一仍成立，无须对零次另加正维假设。
+\texttt{push\_point} 与 \texttt{push\_pointBd} 分别把这两个分量
+投到正则图和边界的点对。\texttt{push} 因此给出同一个旧侧代表，
+对每个满足 \texttt{ChartPair.At} 的取值对都保留代表关系。
+
+\paragraph{撤回点上的等式。}
+令 $f,F$ 为新旧横向映射，$i,j$ 为源、靶的竖向开嵌入，$jf=Fi$。
+任取新侧的补集条件，旧侧由全域单射 $F$ 得到对应的补集条件。
+\texttt{descend} 将次数对齐后，用点同调的复合律得到
+\[
+ j_*f_*a=F_*i_*a=j_*b.
+\]
+\texttt{point\_inj} 把 $j$ 分解为到开像的同胚及开包含，
+由给定点切除消去 $j_*$。不在开像以外定义逆映射。
+
+\paragraph{三个芽。}
+对每组给定紧邻域及其代表，在中心直接用给定的 \texttt{At}
+推前取值。将旧芽的邻域断言沿源嵌入连续拉回。任意符合近点条件的取值，
+由 \texttt{liftAt} 用实际点推前和次数等式得到相应旧值。
+中心可以是孤立的边界零点，近点无需为零点。
+普通情形在源靶内点取值。边界情形靶端在边界图上以 $b$ 消去，
+读出 $n-1$ 次同调，沿用外法向在前的约定。
+积情形沿两个源嵌入之积拉回，对给定同一个 shuffle $l$ 使用
+\[
+ (e_1\times e_2)_*(a\times_l b)
+   =(e_1)_*a\times_l(e_2)_*b,\qquad
+ (e_3)_*(s c)=s(e_3)_*c \quad (s\in\mathbb Z).
+\]
+不换序也不约去 $s$，所以任意给定的整数系数均保留。
