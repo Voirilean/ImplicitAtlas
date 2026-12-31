@@ -1,0 +1,26 @@
+\section*{Pardon B.5, B.7.2--3: Linearization Formula on Open Neck Cylinders}
+
+\subsection*{Target}
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyNeck.Linearization} for every good geometric datum $g : G\,I$ and every fibre witness $w : W\,g$: there exists a family of smooth coefficient maps $R : \mathrm{Fin}\,g.D.N \to \mathrm{Coeff}\,I$ with $R_j(0, 0) = 0$ on a neighbourhood of $0 \in I.V \times (\mathrm{PlaneCoord} \toL[\mathbb{R}] I.V)$ such that, for all $p$ near $0$, all $\xi \in (w.f\,p).X$, all nodes $j$, branches $b \in \mathrm{Bool}$, and $y \in \mathrm{interior}(p_1(j))$, the neck-frame field $f = g.\mathrm{neckField}\,p\,(w.\mathrm{fld}\,p\,\xi)\,j\,b$ is differentiable at $y$ and
+\[
+  g.\mathrm{neckForm}\,p\,(w.\mathrm{form}\,p\,((w.f\,p).D\,\xi))\,j\,b\,y
+  = \mathrm{symbol}\,g\,j\,(\mathrm{fderiv}\,f\,y)
+  + R_j(x(y), \mathrm{fderiv}\,x\,y)(f(y)),
+\]
+where $x(y) = \mathrm{position}\,g\,p\,j\,b\,y = g.\mathrm{flat}\,p\,j\,b\,(y_1, y_0)$.
+
+\subsection*{Module Decomposition}
+\begin{enumerate}
+  \item \texttt{FieldReg.lean}: Shows that $\mathrm{interior}(a)$ is open and contained in both $\mathrm{valid}(a)$ and $\mathrm{wide}(a)$. Uses \texttt{w.mem\_jet} together with Sobolev--$C^1$ regularity on a Euclidean ball around $y$ (\texttt{hasCovJet\_mono}, \texttt{hasC1\_of\_hasCovJet}, \texttt{differentiableAt\_of\_hasC1}) and smoothness of the nodal coordinate $g.\mathrm{flat}$ to establish \texttt{DifferentiableAt} of both $f$ and $x$ at every $y \in \mathrm{interior}(p_1(j))$.
+  \item \texttt{NodeMap.lean}: For each node $j$, defines the doubly-exponentialized transport map
+  \[
+    H_j(X, z) = \exp_{\exp_{n_j} X}\!\bigl(P_{n_j, \exp_{n_j} X}(E_j^{-1} z)\bigr)
+  \]
+  and its pulled-back differential in the node frame
+  \[
+    U_j((X, z), (dX, dz)) = E_j \circ P_{\exp_{n_j} X, n_j} \circ P_{H_j(X, z), \exp_{n_j} X}\bigl(dH_j(X, z)(dX, dz)\bigr).
+  \]
+  Proves $U_j$ is $C^\infty$ on $\mathrm{neckDom}_j \times (I.V \times I.R)$ and satisfies $U_j((X, 0), (0, v)) = v$. Setting $A_j(X, dX) = \partial_z U_j((X, 0), (dX, 0))$ and projecting with the node antilinear symbol produces $R_j = \mathrm{neckR}\,g\,j$, which satisfies $R_j(0, 0) = 0$ and is $C^\infty$ on $\mathrm{expDom}(n_j) \times \mathrm{univ}$.
+  \item \texttt{CylChain.lean}: Constructs a local differentiable inverse for $g.c.\mathrm{cyl}\,p\,j\,b$ via \texttt{HasStrictFDerivAt.localInverse}, so differentiability on the cylinder pulls back to manifold differentiability on $g.D.\mathrm{Riem}\,p$. On $\mathrm{interior}(p_1(j))$, the image lies in $g.c.\mathrm{middle}\,p\,1$, where \texttt{pullback\_zero} kills the obstruction term $\lambda$. Expressing the nonlinear residual along $s \mapsto s \cdot \xi$ in terms of $U_j$ and differentiating at $s = 0$ via \texttt{HasDerivAt.unique} against \texttt{w.deriv\_form} yields the exact linearization identity.
+  \item \texttt{Basic.lean}: Combines \texttt{FieldReg}, \texttt{NodeMap}, and \texttt{CylChain} to export \texttt{proved : ImplicitAtlas.Full.GW.AtlasFamilyNeck.Linearization}.
+\end{enumerate}
