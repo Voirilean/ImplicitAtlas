@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Mathematical Notes for \texttt{XT3\_HF\_TRAJ\_COMPACT\_STABILIZE}: Contraction and Gromov Stabilization of Floer Trajectory Limits}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement and Scope}
+This card proves
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactStabilize.Basic.proved}
+inhabiting \texttt{ImplicitAtlas.Full.HF.TrajCompactSplit.TrajCompactStabilizeStep}
+(Pardon, arXiv:1309.2370v6, Definition~10.2.3(iv)--(v), \S\S9.1--9.2, Appendices~B.9 and~C.9),
+verified in \texttt{src/Targets/XT3\_HF\_TRAJ\_COMPACT\_STABILIZE.lean}.
+
+Given \texttt{Genus0DMData C A}, \texttt{GW.ContinuousFibres C}, a closed symplectic manifold
+$(X,\omega)$ with Hamiltonian simplex $\sigma$, a marked sequence $S$ of stable Floer
+trajectories with representatives $a_m = S.\mathrm{rep}(\psi(m))$ and auxiliary markings
+$L_m = S.L(\psi(m))$, a solved (possibly unstable) limit trajectory $b_0$ carrying
+\texttt{HasStableComponent} and rigid auxiliary marking $L_0$ matching $S.C_{\mathrm{lim}}$,
+and Hausdorff convergence
+\[
+  \mathrm{wholeGraph}(a_m, L_m) \longrightarrow \mathrm{wholeGraph}(b_0, L_0)
+\]
+in $\mathrm{GraphSpace}(X,n) \times \overline{\mathcal{C}}_{0,2+r}$, we construct a genuine
+\texttt{StableTrajectory} $b$, a rigid auxiliary marking $L'$ on $b$ (with $r' > 0$), and prove
+that for every $\varepsilon > 0$ eventually $x(S.\mathrm{idx}(\psi(m))) \in \mathrm{floerBall}(D, b, L', \varepsilon)$.
+
+\section{Module Decomposition and Proof Architecture}
+All Lean modules reside under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/TrajCompactStabilize/}:
+
+\begin{enumerate}
+  \item \textbf{Genus-0 universal curve operations (\texttt{Genus0Universal.lean})}:
+    Specializes forgetting, permuting, and adding smooth unmarked points strictly within the
+    genus-$0$ data of \texttt{Genus0DMData}:
+    \texttt{forget\_last\_genus0}, \texttt{reorder\_aux\_genus0},
+    \texttt{exists\_forget\_first\_aux\_genus0} (realizing \texttt{keepSecondAuxEmb}),
+    \texttt{eventually\_smooth\_unmarked\_genus0}, and \texttt{addMark\_genus0}.
+
+  \item \textbf{Whole-graph geometry and homology (\texttt{Homology.lean})}:
+    Establishes the explicit closed decomposition \texttt{wholeGraph\_eq\_union} of
+    \texttt{FloerTrajectoryData.wholeGraph} into punctured points and asymptotic orbit circles,
+    together with \texttt{orbit\_eq\_of\_trivial\_piece}, \texttt{morseLine\_const\_of\_vertex\_eq},
+    and \texttt{cylinder\_const\_on\_bubble}.
+
+  \item \textbf{Iterated contraction of unstable components (\texttt{ContractBubble.lean},
+    \texttt{ContractCylinder.lean}, \texttt{Stability.lean})}:
+    Maintains a \texttt{ContractionState} tracking a \texttt{DM.Contraction},
+    \texttt{HasStableComponent}, and forward/backward whole-graph correspondence.
+    \texttt{contractAllUnstableBubbles} contracts every constant bubble sphere with $\le 2$
+    incident bubble nodes by strong induction on branch count;
+    \texttt{contractAllTrivialPieces} contracts every trivial constant-Morse, $s$-independent,
+    bubble-free main cylinder by strong induction on piece count.
+    \texttt{Stability.isStable\_of\_contracted} proves finiteness of \texttt{FloerTrajectory.Aut}
+    for the resulting trajectory $b$, while \texttt{not\_isStable\_of\_const\_unstable\_bubble}
+    and \texttt{not\_isStable\_of\_trivial\_piece} provide the converse instability criteria.
+
+  \item \textbf{Uniform bubble constancy and bubble-collapse exclusion (\texttt{UniformBubbleConst.lean},
+    \texttt{ForbidBubble.lean})}:
+    \texttt{exists\_small\_nhds\_bubble\_const} gives open neighborhoods in which every
+    $J_p$-holomorphic sphere is constant (uniformly over $p \in \Delta^n$).
+    Using \texttt{explicitWholeGraph\_fiber\_unique} for rigid $L'$,
+    \texttt{exists\_eta\_forbidding\_bubble} produces $\eta_{\mathrm{bub}} > 0$ forbidding any
+    stable trajectory $a$ whose pushed-forward whole-graph is $\eta_{\mathrm{bub}}$-close to
+    $\mathrm{wholeGraph}(b, L')$ from having a bubble branch with $\le 2$ incident nodes on which
+    $F' \circ L.\mathrm{point}$ is constant.
+
+  \item \textbf{Local Stokes energy identity and cylinder-collapse exclusion
+    (\texttt{EuclideanStokes.lean}, \texttt{SliceEnergy.lean}, \texttt{ChartStokes.lean},
+    \texttt{LocalStokes.lean}, \texttt{ForbidCylinder.lean})}:
+    \texttt{stokes\_ball\_rect} proves the local Stokes identity in Euclidean chart balls via the
+    radial Poincar\'e primitive \texttt{poincarePrim}; \texttt{overlap\_stokes\_diff} patches
+    adjacent chart primitives across overlap balls; \texttt{exists\_coercive\_const\_at\_vertex}
+    and \texttt{exists\_seq\_energy\_tendsto\_zero} bound boundary remainders along energy-decaying
+    slices $a_k \to -\infty, b_k \to +\infty$.
+    \texttt{autonomous\_floer\_const\_of\_small\_tube} concludes that any finite-energy autonomous
+    Floer cylinder staying inside a small open tube around a loop $\gamma$ and uniformly asymptotic
+    to $\gamma$ at both ends has zero energy and is $s$-independent.
+    Combining non-degenerate periodic-orbit finiteness (\texttt{fixedPoints\_finite\_of\_nondegenerate})
+    and ODE uniqueness (\texttt{orbit\_angleLoop\_eq\_of\_zero\_eq}),
+    \texttt{exists\_eta\_forbidding\_trivial\_piece} yields $\eta_{\mathrm{cyl}} > 0$ forbidding
+    any bubble-free main cylinder of a stable trajectory $a$ from being collapsed by $F'$.
+
+  \item \textbf{Rigid marking construction, lifting, pullback, and assembly
+    (\texttt{RigidLift.lean}, \texttt{AddMarksConverge.lean}, \texttt{Basic.lean})}:
+    \texttt{contraction\_addMarks\_avoid\_exc} extracts a finite exceptional set for any
+    \texttt{DM.Contraction} outside which extra marks lift cleanly and preserve the contraction.
+    \texttt{exists\_rigid\_marks\_avoiding} chooses $3$ distinct smooth unmarked points on each
+    branch of $b$'s contracted presentation avoiding all exceptional points and
+    $\mathrm{contract}(\mathrm{range}\,L_0.y)$, obtaining rigid $L'$ via
+    \texttt{SphereRigidity.riemannSphere\_aut\_fix\_three}.
+    \texttt{build\_lifted\_marks\_and\_graph\_eq} lifts these $r'$ marks to a rigid extension
+    $L_{0,\mathrm{ext}}$ on $b_0$ and proves exact equality
+    $(\mathrm{id} \times F')(\mathrm{wholeGraph}(b_0, L_{0,\mathrm{ext}})) = \mathrm{wholeGraph}(b, L')$.
+    \texttt{pullback\_aux\_marks\_converge} pulls the $r'$ marks back along $a_m$ via
+    \texttt{addMark\_genus0} while preserving Hausdorff convergence of whole-graphs.
+    Finally, \texttt{Basic.proved} pushes the convergence forward by $F'$: once within
+    $\min(\eta_{\mathrm{bub}}, \eta_{\mathrm{cyl}})$, no component of $a_m$ can be collapsed when
+    forgetting the first $S.r$ auxiliary marks, so the retained $r'$ marks define a genuine
+    \texttt{FloerAuxMarks} $K_m$ witnessing $x(S.\mathrm{idx}(\psi(m))) \in \mathrm{floerBall}(D, b, L', \varepsilon)$.
+\end{enumerate}
+
+\end{document}
