@@ -4128,6 +4128,7 @@ import ImplicitAtlas.Specs.Full.GA.VirtualOrientation
 import ImplicitAtlas.Specs.Full.GW.AtlasCoverage
 import ImplicitAtlas.Specs.Full.GW.AtlasFamily
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyCoreCalculus
+import ImplicitAtlas.Specs.Full.GW.AtlasFamilyCoreCompose
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyDecode
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibres
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibresPieces
