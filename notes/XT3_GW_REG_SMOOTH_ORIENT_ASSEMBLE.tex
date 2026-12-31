@@ -1,0 +1,10 @@
+\section{XT3\_GW\_REG\_SMOOTH\_ORIENT\_ASSEMBLE: Assembly of Smooth Part Orientation}
+
+This card assembles \texttt{AtlasRegularityStages.SmoothOrientation} from the three sub-stage hypotheses in \texttt{SmoothOrientStages.lean} (\texttt{ChartExistence}, \texttt{ChartTransition}, \texttt{ChartSign}) together with the pointwise positive-determinant orientation criterion proved in \texttt{XT3\_GW\_REG\_ORIENT\_CRITERION}.
+
+\begin{itemize}
+  \item \texttt{small\_thickened}: encodes isomorphism classes in \texttt{ThickenedMapSpace} into a small type using \texttt{WT.exists\_code}, establishing \texttt{Small.\{0\}} for the thickening locus so that it shrinks to \texttt{Type}.
+  \item \texttt{exists\_det\_equiv}: constructs a linear involution on $\mathbb{R}^k$ with prescribed determinant $\pm 1$ (for $k > 0$) to absorb the local chart signs $\sigma(e, x)$.
+  \item \texttt{coeff\_homeo}: identifies the finite-dimensional obstruction parameter space \texttt{Coeff} (equipped with \texttt{paramTopology}) homeomorphically with $\mathbb{R}^d$, supplying the source orientation line \texttt{localLine d 0}.
+  \item \texttt{glue\_orientation} and \texttt{smoothOrientation\_of}: compose each witness chart with the sign-correcting linear automorphism $\rho_x$, verify that local transition derivatives have strictly positive determinant on the sign-constancy neighborhood, and apply \texttt{OrientCriterion.Main.proved} to obtain the continuous orientation on the smooth part.
+\end{itemize}
