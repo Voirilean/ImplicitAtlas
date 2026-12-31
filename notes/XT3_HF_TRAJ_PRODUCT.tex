@@ -1,0 +1,14 @@
+\section*{XT3\_HF\_TRAJ\_PRODUCT: Floer Trajectory Concatenation Product Map and Gromov Continuity}
+
+\subsection*{Goal}
+We formalize \texttt{ImplicitAtlas.Full.HF.TrajectoriesSplit.ProductMapStep} (Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, Definition~10.2.3(iv)): given stable Hamiltonian Floer trajectories $(u_1, u_2)$ with matching intermediate $1$-periodic orbit, we construct the concatenation product map into the moduli space of broken stable Floer trajectories, establish its presentation and automorphism compatibility, and prove continuity with respect to the Gromov topology.
+
+\subsection*{Proof Architecture}
+The formalization is organized into 30 modular Lean~4 files under \texttt{ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/TrajProduct/}:
+\begin{enumerate}
+  \item \textbf{Combinatorics of Tree Concatenation} (\texttt{ConcatTree}, \texttt{DualTree}, \texttt{ConcatLine}): constructs the concatenated dual tree by grafting the outgoing leaf of the first trajectory tree to the incoming leaf of the second, tracking vertices, edges, and the distinguished linear spine.
+  \item \textbf{Genus-$0$ Rigidity and Curve Clutching} (\texttt{Genus0Rigidity}, \texttt{Genus0ThreePoint}, \texttt{CurveClutching}, \texttt{CurveClutchingStability}, \texttt{CurveClutchingMap}, \texttt{CurveSplit}, \texttt{CurveSplitIso}): establishes rigidity of genus-$0$ nodal components with $3$ special points, constructs the nodal clutching of underlying stable curves together with stability preservation, and shows the inverse splitting isomorphism on clutched domains.
+  \item \textbf{Lifting and Continuity of Clutching} (\texttt{ClutchingLiftRight}, \texttt{ClutchingLiftLeft}, \texttt{ClutchingContr}, \texttt{ClutchingForwardBase}, \texttt{ClutchingForward}, \texttt{ClutchingForwardFour}, \texttt{ClutchingSplitTree}, \texttt{ClutchingSplitFour}, \texttt{ClutchingSplit}, \texttt{ClutchingClassCont}, \texttt{ClutchingPointAux}, \texttt{ClutchingPointCont}): constructs left and right lifts along the clutching map, proves contraction/forgetting compatibility, and establishes continuity of both the moduli-class map and the point-level evaluation maps.
+  \item \textbf{Trajectory Product, Presentation, and Auxiliary Markings} (\texttt{ConcatTrajAux}, \texttt{ConcatTraj}, \texttt{ProdMap}, \texttt{ConcatPresentation}, \texttt{ProdIso}, \texttt{AuxMarksConcat}): assembles the concatenated Floer trajectory map, proves isomorphism of trajectory presentations, and transports auxiliary markings compatibly across the glued node.
+  \item \textbf{Gromov Continuity and Assembly} (\texttt{GromovContinuity}, \texttt{Basic}): combines curve clutching continuity, auxiliary marking transport, and uniqueness of the canonical marked points to prove continuity in the Gromov topology and export the target theorem \texttt{Basic.proved}.
+\end{enumerate}
