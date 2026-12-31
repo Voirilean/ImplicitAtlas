@@ -4228,6 +4228,7 @@ import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibres
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibresPieces
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibresResidual
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibresSpaces
+import ImplicitAtlas.Specs.Full.GW.AtlasFamilyLinearNeck
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyLinearResidual
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyNeck
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyResidual
