@@ -1,0 +1,14 @@
+\section*{XT3\_GW\_REG\_FAMILY\_FIBRES\_SPACES: Weighted Sobolev Spaces and Uniform Embedding (Pardon B.4)}
+
+This card proves \texttt{ImplicitAtlas.Full.GW.AtlasFamilyFibres.SpacesExist}, constructing for every admissible geometric family $g : G(I)$ satisfying $g.\mathrm{Good}$ the family of complete weighted Sobolev source and target Banach spaces $(X_p, H_p)$ together with the linear realizations $(\mathrm{fld}_p, \mathrm{coeff}_p, \mathrm{form}_p)$, the fibrewise exact norm and range characterization $\mathrm{SpacesAt}_p$ near $p = 0$, and the parameter-uniform Sobolev embedding and exponential neck decay bound $\mathrm{SobolevBound}$.
+
+\subsection*{Flat Decomposition}
+The proof is decomposed into three mutually independent sub-goals in \texttt{ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibresSpaces}:
+\begin{enumerate}
+  \item \textbf{\texttt{SourceSpacesExist}} (\texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_SPACES\_SOURCE}): constructs the complete real Banach spaces $X_p$ with linear maps $\mathrm{fld}_p : X_p \to g.\mathrm{Field}(p)$ and bounded linear maps $\mathrm{coeff}_p : X_p \to_L g.D.S.E$ realizing $g.\mathrm{SourceSq}(p, v, e, r)$ with exact norm equality $r = \|\xi\|^2$ and injectivity of $\xi \mapsto (\mathrm{fld}_p(\xi), \mathrm{coeff}_p(\xi))$ near $p = 0$.
+  \item \textbf{\texttt{TargetSpacesExist}} (\texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_SPACES\_TARGET}): constructs the complete real Banach spaces $H_p$ with injective linear maps $\mathrm{form}_p : H_p \to g.\mathrm{Form}(p)$ realizing $g.\mathrm{TargetSq}(p, h, r)$ with exact norm equality $r = \|\eta\|^2$ near $p = 0$.
+  \item \textbf{\texttt{UniformSobolevBound}} (\texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_SPACES\_SOBOLEV}): establishes the parameter-uniform 2D Sobolev embedding $W^{k,2} \hookrightarrow C^{k-2}$ ($k \ge 6$) on the core disks $\mathrm{disk}(1)$ and the exponential decay estimate on bubble ends and bubble necks directly for any $(w, e, r)$ satisfying $g.\mathrm{SourceSq}(p, w, e, r)$, expressed in terms of $\sqrt{r}$.
+\end{enumerate}
+
+\subsection*{Reduction}
+Given $I$ and $g$ with $g.\mathrm{Good}$, assembling $S : \mathrm{FiberSpaces}(g)$ from the source and target structures directly yields $\mathrm{SpacesAt}_p$ on the intersection of the neighborhoods of $0$ for source and target. For $\mathrm{SobolevBound}$, on the intersection of the neighborhoods for \texttt{UniformSobolevBound} and \texttt{SourceSpacesExist}, every $\xi \in X_p$ satisfies $g.\mathrm{SourceSq}(p, \mathrm{fld}_p(\xi), \mathrm{coeff}_p(\xi), \|\xi\|^2)$; substituting $r = \|\xi\|^2$ and simplifying $\sqrt{\|\xi\|^2} = \|\xi\|$ immediately recovers $\mathrm{SobolevBound}$.
