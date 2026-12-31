@@ -1207,6 +1207,7 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.ModelCycle
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.Transition
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.Zero
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.RegularImage.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Build.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Build.Cutoff
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Build.DropSmooth

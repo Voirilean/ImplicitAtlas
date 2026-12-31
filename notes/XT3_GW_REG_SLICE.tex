@@ -1,0 +1,27 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{XT3\_GW\_REG\_SLICE: Pardon B.1.9 Incidence Slice and Local Homeomorphism}
+\date{}
+\begin{document}
+\maketitle
+\paragraph{Card.}
+\texttt{XT3\_GW\_REG\_SLICE}, proving \texttt{ImplicitAtlas.Full.GW.AtlasRegularityStages.SliceComparison}
+(Pardon, arXiv:1309.2370v6, \S B.1.9).
+
+\paragraph{Reduction.}
+The card is decomposed into four flat independent obligations specified in
+\texttt{ImplicitAtlas.Specs.Full.GW.SliceComparisonStages}:
+\begin{enumerate}
+\item \texttt{XT3\_GW\_REG\_SLICE\_STAB} (\texttt{StabilizerExists}): existence of a minimal
+  transverse stabilizing divisor \texttt{Stabilizer a.val} for both nonempty and empty families
+  (Lemma~9.2.8 when $B = \emptyset$).
+\item \texttt{XT3\_GW\_REG\_SLICE\_BUILD} (\texttt{SliceBuild}): construction of a \texttt{Slice a.val}
+  on an atlas curve patch with relabelling maps and an assembled cut-off nodal perturbation.
+\item \texttt{XT3\_GW\_REG\_SLICE\_REG} (\texttt{SliceRegular}): moving intersection tracking
+  and surjectivity of the restricted linearized operator modulo $E'$ (\texttt{Slice.RegularWith}).
+\item \texttt{XT3\_GW\_REG\_SLICE\_COMP} (\texttt{SliceHomeo}): verification that the centre is a
+  moduli point and construction of the local homeomorphism \texttt{Slice.Comparison} in the graph
+  topology.
+\end{enumerate}
+The parent reduction picks $a = x.\mathrm{out}$ and chains the four witnesses directly.
+\end{document}
