@@ -1,0 +1,14 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Reduction for \texttt{XT3\_GW\_REG\_SLICE\_COMP\_BWD\_NONEMPTY}}
+
+Following Pardon (\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S B.1.9), the construction of the continuous local backward map from a neighborhood $V$ of $[a]$ in the nonempty thickened moduli space ($B \neq \emptyset$) into the slice solution space $S.\mathrm{Solutions}$ is reduced to two independent geometric ingredients defined in \texttt{ImplicitAtlas.Specs.Full.GW.SliceHomeoBwdNonemptyStages}:
+
+\begin{enumerate}
+  \item \texttt{NonemptyTrack} (\texttt{XT3\_GW\_REG\_SLICE\_COMP\_BWD\_NONEMPTY\_TRACK}): picking $i_0 \in B$ and a curve patch $Q_0$ of type $(g, n + r_{i_0})$, locally tracking nearby thickened maps $y \in V_0$ continuously to base points $c(y) \in Q_0.B$, stabilizing marks $w(y)$, hypersurface intersection points $x(y)$, and a continuous coordinate map $u_0$ on an open neighborhood $U_0 \subset (\alpha\,i_0).C$ compatible with the center $a$.
+  \item \texttt{LocalRemarkSection} (\texttt{XT3\_GW\_REG\_SLICE\_COMP\_BWD\_NONEMPTY\_REMARK}): given two stable curve patches $P, Q$ and a central remarking isomorphism $\mathrm{iso}_0$, constructing a continuous base map $c$ and fibre-total-space map $f$ on an open neighborhood $U$ realizing the remarking isomorphisms uniformly.
+\end{enumerate}
+
+In \texttt{Basic.lean}, composing these two inputs produces the continuous slice coordinates $(s_{\mathrm{fn}}, \mathrm{pts}_{\mathrm{val}})$, isolates the trivial deck-group element $\gamma = 1$ via Hausdorff separation of moved points in $(\alpha\,i).C$ and Hausdorff-distance balls in the thickened topology, verifies all \texttt{GWTuple.IsModuliPoint} conditions (including transversality, homology class via \texttt{ClassBiholo}, and the perturbed $\bar\partial$-equation), and proves continuity into $S.\mathrm{Solutions}$ using continuity of Hausdorff graph images under jointly continuous fibre maps.
+\end{document}
