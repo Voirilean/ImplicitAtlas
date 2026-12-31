@@ -1,0 +1,42 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{xeCJK}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\title{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_ZERO：预粘合映射的残差估计}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{结论}
+对应 Pardon, arXiv:1309.2370v6, 引理 B.6.1。设 $g$、$w$ 为 good 的粘合数据与线性实现，$\sigma$ 为 indexed 的截面点。
+则存在 $C>0$，使得对充分靠近 $0$ 的参数 $p=(\alpha,y)$ 有
+\[
+  \|(w.f\,p).F(0)\|\le C\Big(\|y\|+\sum_{\alpha_j\neq 0}e^{-(1-\delta)S_j}\Big),
+  \qquad S_j=-\tfrac16\log|\alpha_j|.
+\]
+Lean 声明为 \texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Zero.Basic.proved}，
+类型是 \texttt{ImplicitAtlas.Full.GW.AtlasFamilyResidual.ZeroResidualBound}。
+
+\section*{证明主线}
+范数平方按定义分解为有限个核心圆盘项与颈部项之和，逐项估计。
+
+\paragraph{核心圆盘（\texttt{Disk.lean}）}
+在每个核心坐标圆盘上，残差是参数与平面坐标的光滑函数，并且在 $p=0$ 处因 $F_0(0)=0$ 恒为零。
+由紧性与一阶估计（\texttt{Analytic.smallness}），其直到 $k-1$ 阶导数都是 $O(\|p\|)$，故平方范数是 $O(\|p\|^2)$。
+
+\paragraph{颈部的几何（\texttt{NeckGeom.lean}、\texttt{Neck.lean}）}
+节点两侧的映射写成指数映射下的分支 $v_b(z)$，$v_b(0)=0$。预粘合映射在长度为 $S$ 的颈部上等于
+$\exp(\chi(S-s)\,v_b(e^{-s-2\pi it}))$，另一端由接缝反射给出。归一化坐标下的残差等于一个固定的光滑算子
+$R$ 作用在 $(V,\partial_aV,\partial_{1-a}V)$ 上。$R$ 在未截断处为零（两个分支是伪全纯的），在 $V=0$ 处也为零。
+因此残差只支撑在两个截断窗口 $s\in[S-1,S]$ 与 $s\in[5S,5S+1]$ 上。
+
+\paragraph{颈部估计（\texttt{NeckBound.lean}）}
+取 $\varepsilon=e^{-S}=|\alpha_j|^{1/6}$ 与平移坐标 $z=y-(0,S)$。窗口上的残差是 $(\varepsilon,z)$ 的光滑函数，
+在 $\varepsilon=0$ 时为零，并且关于角变量周期。故直到 $k-1$ 阶导数一致地是 $O(\varepsilon)$。
+右侧窗口经 $s\mapsto 6S-s$ 反射化为同一情形。两个窗口面积有界，权重 $e^{2\delta\,\mathrm{dist}}\le e^{2\delta S}$，
+所以颈部的平方范数是 $O(e^{-2(1-\delta)S})$。$\alpha_j=0$ 时两个气泡端上的残差恒为零。
+
+\paragraph{汇总（\texttt{Basic.lean}）}
+$\|p\|$ 与每个节点项 $e^{-(1-\delta)S_j}$ 都不超过速率 $\mathrm{rate}(p)$，对有限多项求和后开平方即得。
+\end{document}
