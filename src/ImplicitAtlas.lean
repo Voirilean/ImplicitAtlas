@@ -1721,6 +1721,10 @@ import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.Conn
 import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.GlueTensor
 import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.LocalFrame
 import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.OperatorExistence.LocalTensor
+import ImplicitAtlas.Impl.Full.GW.NormalizationRealIndex.AnalyticFacts
+import ImplicitAtlas.Impl.Full.GW.NormalizationRealIndex.Basic
+import ImplicitAtlas.Impl.Full.GW.NormalizationRealIndex.Combine
+import ImplicitAtlas.Impl.Full.GW.NormalizationRealIndex.Proof
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic

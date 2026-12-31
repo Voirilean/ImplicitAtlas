@@ -1,0 +1,39 @@
+\section*{归一化曲线上的实指标}
+对应 Pardon, arXiv:1309.2370v6, Appendix B.4--5, Lemma B.5.2,
+(B.5.7)--(B.5.9) 和 (B.10.5) 后的指标计算。这里取 (B.5.8)
+下行施加节点条件前的完整截面空间。设归一化有 $b$ 个分支，
+节点数为 $s$，纤维实秩 $r=2n$。
+
+\paragraph{输入与实际几何}
+\texttt{normalization\_fredholm} 由 \texttt{CompactFredholm.proved}
+取出完整截面空间上的 Fredholm 性。
+\texttt{pullback\_cycle} 从给定推前等式取出带复定向的整基本循环，
+再用给定的陈类配对把 $c$ 写为推前链的行列式绕数。
+\texttt{chart\_rank} 由非空归一化与给定标架比较实秩。
+这一步及次数比较只用到标架对 $u^*TX$ 的连续相容性。
+
+\paragraph{五个证明义务}
+\texttt{FrameExistence} 在光滑丛 $B$ 上选一次分裂标架和除子
+$d_{Kj}$。在坐标 $t$ 中每列相对光滑局部标架是 $t^{d_{Kj}(p)}$，
+负幂只在去心邻域取值。\texttt{FrameDegree} 比较同一组列的
+总次数与基本循环上的绕数。
+\texttt{OperatorExistence} 只更换联络，得到与 $D$ 相差紧算子的
+$D_0$。它在除子支撑外消去所有常复系数列。
+\texttt{KernelComparison} 与 \texttt{CokernelComparison} 分别把这同一个
+$D_0$ 的核、余核识别为 $L(d_{Kj})$ 和
+$H^0(K,\Omega(-d_{Kj}))^*$ 的有限乘积，均取实化。
+
+\paragraph{求和}
+\texttt{divisor\_real\_index} 对每条线使用
+\texttt{DM.Impl.Deformation.riemannRoch} 与 \texttt{holDiff\_finrank}，
+从而 $g_K=\dim_{\mathbb Q}H_1(K;\mathbb Q)/2$。
+\texttt{all\_divisors\_real\_index} 计算
+\[
+ 2\sum_{K,j}(\deg d_{Kj}+1-g_K)
+ = 2c+r\Bigl(b-\sum_K g_K\Bigr)
+ = 2c+r(1-p_a+s).
+\]
+\texttt{reduce\_normalization\_real\_index} 使用紧扰动保持指标，
+代入 $p_a=\sum_Kg_K+s-b+1$，由五项恢复
+\texttt{NormalizationRealIndexStatement}。秩为零时空乘积维数为零。
+没有扣节点或标记约束，也没有使用非线性方程。
