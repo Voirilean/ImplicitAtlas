@@ -88,14 +88,16 @@ theorem proved : Genus0UniversalStep := by
       rigidCurve := fun r h => by
         refine rigidCurveComparison_congr (hC r h).symm (fun ℓ => ?_) (hmain (2 + r) h).2.2.2
         have h' : stableRange 0 (2 + (r + ℓ)) := by unfold stableRange at h ⊢; omega
-        simpa [Nat.add_assoc] using (hP (r + ℓ) h').symm
+        rw [Nat.add_assoc 2 r ℓ]
+        exact (hP (r + ℓ) h').symm
       localRemarking := fun ℓ r hℓ hr x y => by
         rw [hA ℓ hℓ, hA r hr]
         exact hrem 2 ℓ r hℓ hr x y
       reorder := fun r s σ h => by
         have h' : stableRange 0 (2 + (r + s)) := by simpa [Nat.add_assoc] using h
         have hC' : D₀.curves 0 (2 + r + s) = C.curves 0 (2 + r + s) := by
-          simpa [Nat.add_assoc] using (hC (r + s) h').symm
+          rw [Nat.add_assoc 2 r s]
+          exact (hC (r + s) h').symm
         have hcont := reorder_cont (D := D₀) (A := A₀) (g := 0) (n := 2 + r) (r := s) h
           (hmain (2 + r + s) h).1 (hrem (2 + r) s s h h) σ
         simpa [hC'] using hcont
