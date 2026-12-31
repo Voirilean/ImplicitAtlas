@@ -1,0 +1,66 @@
+\section*{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_GRAPH: Gromov Graph-Trick Symplectic Target for Rescaled Floer Equations}
+
+\paragraph{Scope and target.}
+We prove
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLocalGraph.Basic.proved}
+establishing \texttt{TrajCompactLocalGraphStep}: for every closed symplectic manifold $(X, \omega)$ modeled on a finite-dimensional real normed space $E$ and every Hamiltonian Floer simplex $\sigma : \mathrm{AN.FloerHamiltonianSimplex}\; M.\mathrm{symp}\; n$, there exists a global Gromov graph-trick closed symplectic target
+\[
+  (M_{\mathrm{big}}, J_{\mathrm{big}}) \in \mathrm{RescaledGraphTarget}\; \sigma
+\]
+lifting every rescaled Floer map $(\ell, t_0, r, u)$ on any open set $U \subseteq \mathbb{C}$ to a genuine $J_{\mathrm{big}}$-holomorphic map with two-sided pointwise energy density bounds up to $+r^2$ and smooth limit descent (\texttt{limit\_isRescaledFloer}).
+
+\paragraph{1. Global smooth torus lift of rescaled Morse paths (\texttt{MorseFlow.lean}, \texttt{MorseLift.lean}).}
+On the ordered simplex $\Delta^n = \{0 \le x_0 \le \dots \le x_{n-1} \le 1\}$, every rescaled Morse path $\ell : \mathbb{R} \to \Delta^n$ satisfies $\ell_k'(s) = r \pi \sin(\pi \ell_k(s))$ and is uniquely given coordinatewise by the explicit $1\mathrm{D}$ flow $\ell_k(s) = \mathrm{morseFlow1}(r s, \ell_k(0))$ (\texttt{MorseFlow.isRescaledMorsePath\_eq\_morseFlow}, strictly monotone on $[0, 1]$ by \texttt{MorseFlow.morseFlow1\_strictMono}).
+
+To lift the Morse flow globally without any local domain restriction $|r \operatorname{Re} w| \le 1$, we parameterize $\Delta^n$ smoothly and $1$-periodically from $(\mathbb{R}/\mathbb{Z})^n$ (equivalently period-$2$ circles via $\alpha_k = 2 u_k$) by the nested products
+\[
+  x_k(u) = \prod_{j=k}^{n-1} \sin^2(\pi u_j), \qquad x_n(u) = 1
+\]
+(\texttt{MorseLift.angleSimplex}). Setting $s_k = \sin^2(\pi u_k)$ and $y_k = x_{k+1}$, the smooth function
+\[
+  Q(s, y) := \pi^3 y \int_0^1 \int_0^1 v \sin\!\big(\pi (s + u(1-s)) y v\big)\, dv\, du
+\]
+(\texttt{MorseLift.Q}, smooth via \texttt{MorseLift.contDiff\_intervalIntegral\_Icc} and \texttt{MorseLift.contDiff\_Q}) satisfies the exact identity
+\[
+  s (1 - s) y \, Q(s, y) = \pi \sin(\pi s y) - \pi s \sin(\pi y)
+\]
+(\texttt{MorseLift.mul\_Q\_eq}). Consequently, the smooth $1$-periodic autonomous vector field
+\[
+  W_k(u) := \frac{1}{2} \sin(2\pi u_k) \, Q\big(\sin^2(\pi u_k),\, x_{k+1}(u)\big)
+\]
+(\texttt{MorseLift.angleVel}, \texttt{MorseLift.contDiff\_angleVel}) lifts the Morse velocity $\pi \sin(\pi x_k)$. Every rescaled Morse path $\ell$ admits an explicit global $C^\infty$ lift $\alpha = \mathrm{liftAngles}\; \ell : \mathbb{R} \to (\mathrm{Fin}\; n \to \mathbb{R})$ defined via $0$, $1/2$, or $\frac{1}{\pi}\arctan\!\sqrt{q/(1-q)}$ for $q = \ell_k / \ell_{k+1} \in (0, 1)$, satisfying \texttt{MorseLift.angleSimplex\_liftAngles} ($\mathrm{angleSimplex}\; n\; (\alpha(s)) = \ell(s)$) and \texttt{MorseLift.hasDerivAt\_liftAngles} ($\alpha_k'(s) = \frac{r}{2\pi} W_k(\alpha(s))$ for all $s \in \mathbb{R}$).
+
+\paragraph{2. Parameter torus, sheared almost complex structure, and closed symplectic target (\texttt{ParamTorus.lean}, \texttt{LiftManifold.lean}, \texttt{GromovLift.lean}).}
+Let $\mathrm{Torus}\; n = (\mathrm{Fin}\;(2n+2) \to \mathrm{TimeCircle}) \cong T^2 \times (T^2)^n$ with coordinates $(x_0, y_0, u_0, v_0, \dots, u_{n-1}, v_{n-1})$, and set $\mathrm{LiftTarget}\; n\; X = \mathrm{Torus}\; n \times X$.
+\begin{itemize}
+  \item The torus component of the almost complex structure is the sheared endomorphism
+  \[
+    J_{\mathrm{torus}}(p)(v) = J_{\mathrm{std}} v - dx_0(v) \, J_{\mathrm{std}}(V(p)) - dy_0(v) \, V(p),
+  \]
+  where $V(p) = \mathrm{torusVel}\; n\; p$ has $u_k$-component $W_k(p)$ and all other components $0$ (\texttt{ParamTorus.Torus.torusEndo}, satisfying $J_{\mathrm{torus}}^2 = -\mathrm{id}$ by \texttt{torusEndo\_sq} and $J_{\mathrm{torus}}(e_{x_0} + V) = e_{y_0}$ by \texttt{torusEndo\_apply\_exVec\_add\_vel}).
+  \item On $\mathrm{LiftTarget}\; n\; X$, we define the smooth Hamiltonian $\mathrm{liftH}\; \sigma(p, x) = \sigma.\mathrm{hamiltonian}(\mathrm{torusSimplex}\; n\; p, x, y_0)$ and the smooth almost complex structure
+  \[
+    \mathrm{liftEndo}\; \sigma\; z\; (v_1, v_2) = \big(J_{\mathrm{torus}}(z.\mathrm{torus}) v_1,\; J_X(z) v_2 + dx_0(v_1) X_H(z) - dy_0(v_1) J_X(z) X_H(z)\big)
+  \]
+  (\texttt{LiftManifold.liftAC}, \texttt{LiftManifold.smoothOnTangent\_liftEndo}).
+  \item For $K > 0$, we equip $\mathrm{LiftTarget}\; n\; X$ with the weighted closed $2$-form
+  \[
+    \mathrm{liftOmega}\; \sigma\; K = K\, dx_0 \wedge dy_0 + \sum_{j=0}^{n-1} du_j \wedge dv_j + \omega_X + d(\mathrm{liftH}\; \sigma \, dy_0)
+  \]
+  (\texttt{GromovLift.liftOmega}, skew-symmetric by \texttt{liftOmega\_skew}, smooth by \texttt{liftOmega\_smooth}, and closed by \texttt{liftOmega\_closed}). Using the weighted torus lower bound \texttt{ParamTorus.Torus.torusOmega\_torusEndo\_lower} and compactness of $\mathrm{LiftTarget}\; n\; X$, \texttt{GromovLift.exists\_tame\_K} produces $K > 0$ such that $\mathrm{liftOmega}\; \sigma\; K$ is $\mathrm{liftEndo}$-tamed (hence symplectic, yielding \texttt{GromovLift.liftClosedSymp} and \texttt{GromovLift.liftTameJ}) and the forcing term $\mathrm{forcingTerm}\; \sigma\; K\; z := K + d(\mathrm{liftH}\; \sigma)_z(e_{x_0} + V(z), 0)$ satisfies $1 \le \mathrm{forcingTerm}\; \sigma\; K\; z \le 2K$ everywhere.
+\end{itemize}
+
+\paragraph{3. Global holomorphicity, exact energy identity, and smooth limit descent (\texttt{GromovLift.lean}, \texttt{Basic.lean}).}
+For any rescaled Floer solution $(\ell, t_0, r, u)$ on any open $U \subseteq \mathbb{C}$, the global graph lift
+\[
+  \mathrm{liftMap}\; n\; \ell\; t_0\; r\; u\; (w) = \Big(\mathrm{proj}\big(\tfrac{r}{2\pi}\operatorname{Re} w,\; \tfrac{t_0 + r \operatorname{Im} w}{2\pi},\; \mathrm{liftAngles}\; \ell\; (\operatorname{Re} w),\; 0\big),\; u(w)\Big)
+\]
+is genuinely $\mathrm{liftTameJ}$-holomorphic on $U$ and satisfies the exact pointwise energy-density identity
+\[
+  \mathrm{GW.energyDensity}\; J_{\mathrm{big}}\; (\mathrm{liftMap}\; n\; \ell\; t_0\; r\; u)\; w
+  = \mathrm{rescaledFloerDensity}\; \sigma\; \ell\; t_0\; r\; u\; w
+    + \Big(\frac{r}{2\pi}\Big)^2 \mathrm{forcingTerm}\; \sigma\; K\; (\mathrm{liftMap}\; n\; \ell\; t_0\; r\; u\; w)
+\]
+(\texttt{GromovLift.liftMap\_holomorphic\_and\_energy}). Because $1 \le \mathrm{forcingTerm} \le 2K$, this yields both \texttt{density\_upper} (with $C_{\mathrm{upper}} = \max(1, 2K/(2\pi)^2)$) and \texttt{density\_lower} (with $C_{\mathrm{lower}} = 1$).
+
+Finally, in \texttt{Basic.nonempty\_rescaledGraphTarget}, given a sequence of lifted rescaled Floer solutions converging locally uniformly on $U$ to a $J_{\mathrm{big}}$-holomorphic map $V$, pointwise convergence identifies the $(x_0, y_0, v_j)$-coordinates and the simplex evaluation $\mathrm{torusSimplex}(V(w)) = \ell_0(\operatorname{Re} w)$. Differentiating these circle identities (\texttt{Basic.mfderiv\_torus\_coord\_eq\_fderiv}) and reading the components of $\partial_t V = J_{\mathrm{big}}(V) \partial_s V$ simultaneously yields $\mathrm{IsRescaledFloerOn}\; \sigma\; \ell_0\; t_0\; r_0\; (\mathrm{projX} \circ V)\; U$ and the exact energy-density decomposition for $V$ (\texttt{GromovLift.energyDensity\_eq\_rescaled\_add\_forcing}). Invoking \texttt{GW.GromovLocal.Interior.Basic.proved} (\texttt{GromovInteriorFacts.limit}) gives convergence of $\mathrm{GW.localEnergy}$ on every compact $K_c \subseteq U$ (finite by \texttt{Basic.localEnergy\_ne\_top\_of\_contMDiffOn}), and subtracting the dominatedly converging continuous forcing integral completes \texttt{limit\_isRescaledFloer}.
