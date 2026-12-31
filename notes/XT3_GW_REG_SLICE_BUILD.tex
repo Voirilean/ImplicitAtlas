@@ -1,0 +1,31 @@
+\section{Proof of \texttt{XT3\_GW\_REG\_SLICE\_BUILD}}
+
+We construct the B.1 slice and assembled nodal perturbation of Pardon (B.1.9) for any
+stable $I$-thickened map $a$ and minimal transverse stabilizing divisor $\mathrm{stab}$:
+
+\begin{enumerate}
+  \item \textbf{Graph metric (\texttt{Metric.lean}):}
+  Using $\sigma$-compactness of the total space $P.T$ of the curve patch $P$,
+  the DM-compatible graph metric $D$ induces a graph metric on $P.T \times X$.
+  \item \textbf{Smooth relabellings (\texttt{DropSmooth.lean}, \texttt{Relabel.lean}):}
+  Given the central marked-curve isomorphism $\mathrm{addMarks}(C, \ell, y) \simeq P_s$
+  and each fibre identification $\varphi_i$ from $a.\mathrm{identifies}(i)$, we extend
+  the curve patch by moving the $r_i$ intersection labels, drop the stabilizing marks
+  locally smoothly, classify into an atlas chart $Q$, and pull back along the open
+  presentation of $\alpha_i.\mathrm{family}$ to obtain a smooth relabelling
+  $L_i : \mathrm{Relabelling}\, P\, \alpha_i$ whose smoothness domain
+  $\{(t, c) \mid (\pi(c), t) \in L_i.\mathrm{domain}\}$ is open and which agrees with
+  $\varphi_i$ on the central fibre.
+  \item \textbf{Fibre derivative and tangent-bundle smoothness (\texttt{FibreDeriv.lean}, \texttt{TangentOps.lean}, \texttt{Cutoff.lean}):}
+  We verify that on each fibre in $L_i.\mathrm{domain}$, the derivative of $L_i(t, \cdot)$
+  maps the smooth vertical subbundle into $\alpha_i.\mathrm{family}.\mathrm{vertical}$ and
+  intertwines the vertical complex structures. We also construct a compactly supported
+  smooth cutoff $\chi$ equal to $1$ near $(s, t_0)$ and supported inside the common domain
+  of all $L_i$, and establish smoothness of zero, scalar-multiplied, summed, and
+  parameterized tangent maps into $TX$.
+  \item \textbf{Assembled perturbation (\texttt{NodeVanish.lean}, \texttt{Perturbation.lean}, \texttt{Basic.lean}):}
+  Pulling back $\alpha_i.\lambda$ along $L_i$, summing over $i \in B$, and multiplying by $\chi$
+  produces an antilinear smooth vertical form $\lambda$ on $P$ vanishing on an open
+  neighborhood of the nodal locus (via compactness of $\mathrm{tsupport}(\chi)$ intersected
+  with the fibre product) whose pullback matches $S.\mathrm{Assembled}$.
+\end{enumerate}
