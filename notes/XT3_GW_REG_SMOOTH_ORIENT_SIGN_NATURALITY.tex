@@ -1,0 +1,28 @@
+\section*{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN\_NATURALITY (Pardon B.13)}
+
+This note documents the proof of
+\texttt{ImplicitAtlas.Full.GW.SmoothOrient.IndexFrame.Naturality} in
+\texttt{Naturality/Main.lean}, comparing the integer orientation values
+\texttt{a.value} and \texttt{b.value} of two \texttt{ModelAt m d} realizations
+related by strict complex conjugation $(P, R)$ without isometry assumptions or
+surjectivity at the complex endpoint $C$.
+
+\begin{enumerate}
+  \item \textbf{Conjugation square}: Rewrite $D' = \operatorname{conjugated} D\,P\,R$
+        and $C' = \operatorname{conjugated} C\,P\,R$ via \texttt{conjugated\_apply} and
+        equality elimination. The straight-line compact perturbation path commutes pointwise
+        with constant conjugation $(P, R)$, so \texttt{Coherence.pathTransport\_conjPath}
+        gives $t_b = o_D^{-1} \circ t_a \circ o_C$.
+  \item \textbf{Complex endpoint}: The induced equivalences on $\ker C$ and
+        $\operatorname{coker} C$ commute with the induced complex structures. Applying
+        \texttt{ComplexStruct.canonicalFrame\_push\_det\_pos} (using $c_C.\mathrm{coker}^{-1}$
+        for the cokernel factor) and \texttt{coord\_frameChange} shows that the conjugated
+        complex axis differs from \texttt{a.complexAxis} by a strictly positive scalar, so
+        \texttt{HoferAlgebra.orientationTransport\_eq\_of\_pos\_smul} gives
+        $o_C \circ \operatorname{orientationTransport}(\mathrm{b.complexAxis}) =
+        \operatorname{orientationTransport}(\mathrm{a.complexAxis})$.
+  \item \textbf{Real endpoint}: Since $P$ carries the real kernel frame of $D$
+        vector-by-vector to that of $D'$ and $\operatorname{coker} D' = 0$ is subsingleton,
+        the real axes match identically under $o_D$. Combining all three steps yields
+        \texttt{a.value = b.value}.
+\end{enumerate}
