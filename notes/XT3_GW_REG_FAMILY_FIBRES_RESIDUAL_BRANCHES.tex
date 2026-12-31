@@ -1,0 +1,23 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Moving Intersection Branches and Uniform Window (\texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_RESIDUAL\_BRANCHES})}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note documents the proof of
+\texttt{ImplicitAtlas.Full.GW.AtlasFamilyFibresResidual.Branches}
+following Pardon (B.1.7), (B.4.5--7), and (B.5.1--2).
+Given a good geometric family $g$ and good linear weighted Sobolev fibre spaces $S$, we construct a uniform radius $R > 0$ and, for every $p$ sufficiently close to $0 \in g.D.\Omega$, a moving intersection-point map $t : S.X\, p \to \mathrm{Fin}\, I.r \to g.D.C\, p$ satisfying \texttt{Window S p t R}.
+
+\section{Module Decomposition}
+\begin{enumerate}
+  \item \texttt{TubeEntry.lean}: Proves the uniform tube-entry lemma \texttt{uniform\_tube\_entry}: there exists $R_{\mathrm{tube}} > 0$ such that for all $p$ near $0$ and $\|x\| < R_{\mathrm{tube}}$, $(g.u\, p\, q, S.\mathrm{fld}\, p\, x\, q) \in g.\mathrm{tube.source}$ for every $q \in g.D.C\, p$. On the compact core disks this follows from the uniform $C^0$ Sobolev bound; on the ends/necks it combines the uniform decay of $g.\mathrm{old}$ toward the node, the uniform preglued-displacement bound, and the exponential neck-decay bound from $S.\mathrm{SobolevBound}$.
+  \item \texttt{DiskReg.lean}: Extracts for each $i \in \mathrm{Fin}\, I.r$ a core disk index $j_i$ and center coordinate $z_i \in \mathrm{disk}\, 1$ representing the center intersection point with interior incidence and transversality. Upgrades \texttt{CompactSq} ($k \ge 6$) to $C^2$ regularity on $\mathrm{disk}\, 1$ via the Sobolev representative embedding, defines the $p$-independent Banach space $\mathrm{C1Ball}(z_i, r_i, I.R)$ with $C^1$ evaluation map, and builds the uniformly bounded linear embedding $\iota_{p,i} : S.X\, p \to_L \mathrm{C1Ball}(z_i, r_i, I.R)$ of norm $\le C$.
+  \item \texttt{LocalIFT.lean}: Uses \texttt{definingSubmersionTangent} to prove that in any adapted codimension-$2$ chart $(c, p)$ of $D_{\mathrm{pt}}(i)$ avoiding $\partial D_{\mathrm{pt}}(i)$, the tangent space $T_y D_{\mathrm{pt}}(i)$ coincides with $\ker(p \circ d c_y)$ at every $y \in c.\mathrm{source} \cap D_{\mathrm{pt}}(i)$, characterizing transversality via surjectivity of the chart normal derivative. Applies \texttt{parametricLocalZero} to the $p$-independent $C^1$ map $\Phi_i : \mathrm{C1Ball}(z_i, r_i, I.R) \times \mathrm{PlaneCoord} \to \mathbb{R}^2$ to obtain a $C^1$ branch map $\zeta_i$ with interior incidence, transversality, and local uniqueness on an open neighborhood $U_i \subseteq \mathrm{disk}\, 1$.
+  \item \texttt{GlobalUnique.lean}: Proves by sequential compactness on the finitely many core disks (using \texttt{g.Labels}, \texttt{g.Preglue}, closedness of $D_{\mathrm{pt}}(i)$, and openness of \texttt{g.c.fromDisk} images) that for $p$ near $0$ and $\|x\| < R_{\mathrm{cap}}$, every point $q \in g.D.C\, p$ in $g.\mathrm{branch}\, i$ mapped into $D_{\mathrm{pt}}(i)^\circ$ lies in $g.c.\mathrm{pos}\, p\, j_i '' U_i$.
+  \item \texttt{Basic.lean}: Combines the four modules to define $t(x, i) = g.c.\mathrm{pos}\, p\, j_i(\zeta_i(\iota_{p,i}(x)))$ on a uniform radius $R > 0$ and verify all conditions of \texttt{Window S p t R}.
+\end{enumerate}
+
+\end{document}
