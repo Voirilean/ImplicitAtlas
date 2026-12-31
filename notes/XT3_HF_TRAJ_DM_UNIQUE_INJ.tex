@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Existence, Uniqueness, and Cross-Ratio Injectivity on Genus-0 Stable Marked Curves (\texttt{XT3\_HF\_TRAJ\_DM\_UNIQUE\_INJ})}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note summarizes the modular Lean~4 proof of
+\texttt{ImplicitAtlas.Full.HF.TrajDMUniqueSplit.CrossRatioInjectivityStep}
+for genus-$0$ stable $n$-marked nodal curves ($n \ge 3$).
+
+\section{Modular Proof Structure}
+\begin{enumerate}
+  \item \textbf{Dual Tree and Uniformization (\texttt{DualTree.lean}).}
+    Using the arithmetic genus formula $g_a = \sum_K g(K) + |E| - |V| + 1 = 0$ and the
+    connectedness inequality $|V| \le |E| + 1$, every irreducible component $K$ of the
+    normalization $N$ has genus $0$ (hence is biholomorphic to $\mathbb{C}\mathbb{P}^1$)
+    and $|V| = |E| + 1$.
+  \item \textbf{Half-Trees and Direction Function (\texttt{HalfTrees.lean}).}
+    Removing any node splits the dual tree into two complementary half-trees
+    $\mathrm{side}(a)$ and $\mathrm{side}(\mathrm{partner}(a)) = \mathrm{side}(a)^c$.
+    For distinct components $K \ne K'$, there is a unique branch point
+    $\mathrm{dir}(K, K')$ on $K$ pointing toward $K'$.
+  \item \textbf{3-Mark Stabilization Map (\texttt{ThreeMarkMap.lean}).}
+    Every triple $t = (i, j, k)$ of distinct marks has a unique median component
+    $K_0 = \mathrm{tripleMedian}(M, t)$ on which the three induced special points are
+    distinct. Normalizing $K_0 \xrightarrow{\sim} \mathbb{C}\mathbb{P}^1$ to send those
+    three special points to $(0, 1, \infty)$ and collapsing each attached half-tree to its
+    attachment point yields a continuous map $\mathrm{tripleMap}(M, t) : C \to \mathbb{C}\mathbb{P}^1$
+    whose lift to $N$ is holomorphic.
+  \item \textbf{Holomorphic Injectivity Rigidity (\texttt{SphereInj.lean}).}
+    Any injective holomorphic self-map $g : \mathbb{C}\mathbb{P}^1 \to \mathbb{C}\mathbb{P}^1$
+    fixing $0, 1, \infty$ restricts to an entire injective function with a pole at $\infty$,
+    hence a degree-$1$ polynomial fixing $0, 1$, i.e.\ $g = \mathrm{id}$.
+  \item \textbf{Existence and Uniqueness (\texttt{Uniqueness.lean}).}
+    $\mathrm{tripleMap}(M, t)$ satisfies \texttt{IsThreeMarkMap}. Conversely, any
+    $f$ satisfying \texttt{IsThreeMarkMap} is constant on every half-tree attached to its
+    unique injective component $K$, forcing $K = \mathrm{tripleMedian}(M, t)$ and
+    $f = \mathrm{tripleMap}(M, t)$ by \texttt{SphereInj}. Isomorphism invariance follows
+    immediately from \texttt{IsThreeMarkMap.comp\_iso}.
+  \item \textbf{Dual-Tree Criteria and Tuple Injectivity (\texttt{TreeCriteria.lean}, \texttt{PairedCriterion.lean}, \texttt{TupleInj.lean}).}
+    Stability ($\ge 3$ special points per component) ensures every half-tree contains at
+    least two marks and every component is the median of some triple. Median equality,
+    mark incidence, and node pairing are determined solely by the mark cross-ratios.
+    Given two pointed curves with identical \texttt{canonicalCrossRatioTuple}, the
+    componentwise chart transitions glue into a biholomorphism of normalizations preserving
+    node pairings, marks, and the distinguished point.
+\end{enumerate}
+
+\end{document}
