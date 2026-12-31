@@ -3181,6 +3181,9 @@ import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.Cylinde
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.HigherOrderCalculus
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.OperatorBounds
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckCylReg.SetupAndH1
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckDecay.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckDecay.Global
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckDecay.Reduction
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckGap.AnalyticODE
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckGap.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.NeckGap.FundamentalMatrix
