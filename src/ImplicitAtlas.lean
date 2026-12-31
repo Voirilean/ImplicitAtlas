@@ -397,6 +397,11 @@ import ImplicitAtlas.Impl.Full.EQ.ManifoldFaces.Basic
 import ImplicitAtlas.Impl.Full.EQ.OpenOrientationCore.Proof
 import ImplicitAtlas.Impl.Full.EQ.OpenOrientationGermTransfer.Cycles
 import ImplicitAtlas.Impl.Full.EQ.OpenOrientationGermTransfer.Proof
+import ImplicitAtlas.Impl.Full.EQ.OpenOrientationIdentification.Cycles
+import ImplicitAtlas.Impl.Full.EQ.OpenOrientationIdentification.Lines
+import ImplicitAtlas.Impl.Full.EQ.OpenOrientationIdentification.Normal
+import ImplicitAtlas.Impl.Full.EQ.OpenOrientationIdentification.Proof
+import ImplicitAtlas.Impl.Full.EQ.OpenOrientationIdentification.Sheaf
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Naturality
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.Generators

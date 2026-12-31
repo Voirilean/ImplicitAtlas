@@ -1,0 +1,45 @@
+\section{定向数据到开限制图册的诱导}
+本节对应 Pardon, arXiv:1309.2370v6，定义 4.1.1--3、附录 A.6.2 与式 (A.6.7)。
+主定理 \texttt{ImplicitAtlas.Impl.Full.EQ.OpenOrientationIdentification.Proof.proved}
+证明 \texttt{ImplicitAtlas.Full.EQ.OpenOrientation.Identification}：
+设 $M,N$ 为虚维数相同的图册，$r$ 为指标等价，$j:X_0\to X$ 为开嵌入，
+$R$ 为逐图开限制。若 $M$ 局部可定向且带相容识别 $(O,a)$，则 $N$ 局部可定向，
+并且逆像层 $j^{-1}O$ 带相容识别，其任意子集上的截面与局部同调取值由
+$(O,a)$ 决定。
+
+\paragraph{标签与定向直线。}
+对 $I$，记 $\chi_I:N^{\mathrm{reg}}_I\to M^{\mathrm{reg}}_{rI}$ 为图映射，
+$\beta_I$ 为其在边界上的限制，两者都是开嵌入。
+指标等价给出障碍空间的同胚 $\varphi_I:E_I\cong E_{rI}$ 与群同构，
+它们与作用相容（\texttt{phi}、\texttt{gph}、\texttt{phi\_rho}）。
+由此得到障碍直线同构 \texttt{obsEq}，以及图卡直线同构 \texttt{chartEq}：
+内点用 $\chi_I$ 的 $n$ 次点同调，边界点用 $\beta_I$ 的 $n-1$ 次点同调。
+
+\paragraph{识别与层同构。}
+\texttt{ident} 定义为把 $a$ 沿 \texttt{obsEq}、\texttt{chartEq} 和逆像层的茎同构搬回。
+\texttt{chartEq\_ident} 是刻画它的方程。
+\texttt{sheaf\_ident} 验证层同构条件：对新紧邻域上的代表沿图映射推链；
+对旧侧代表先缩小紧邻域，再在环境空间和边界上切除，用映射锥长正合列取得原像
+（\texttt{excise\_cycle}），不假定链层满射。零点图上先取公共邻域，再量化障碍向量。
+
+\paragraph{局部可定向与等变性。}
+\texttt{orientable\_restrict}、\texttt{equivariant\_ident} 由
+\texttt{obsEq}、\texttt{chartEq} 与群作用的交换性得到。
+
+\paragraph{法向相容。}
+给定 $N$ 的任意法向模型 $c$，\texttt{pushModel} 沿开嵌入 $\chi_I,\chi_J$ 与
+$\varphi_{J\setminus I}$ 把它推成 $M$ 的法向模型，因此直接使用 $M$ 的比较方块。
+链层自然性 \texttt{chartPush} 分两步：法向因子上的标签同胚用
+\texttt{chartNat}，底空间的开嵌入用 \texttt{cm\_cross\_square}。
+内点与边界点分别给出 \texttt{chart\_natural}，边界情形在边缘图上进行。
+次数用 $\dim E$ 与正则维数在指标等价下不变。
+空指标、虚维数为负、正则维数为零或一的情形不需单独处理。
+
+\paragraph{任意子集上的截面。}
+\texttt{section\_iff}：$j$ 单射使像上的取值由唯一原像确定；
+$j$ 是到像的诱导映射，因此局部表示在两侧可以互相转换。
+
+\paragraph{图上的取值。}
+\texttt{chart\_values} 给出图映射、边界映射、障碍映射与直线同构，
+并由 \texttt{chartEq\_heq\_int}、\texttt{chartEq\_heq\_bd}
+说明内点与边界点的局部同调类按真实推前对应，保留符号。
