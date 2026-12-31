@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Formalization of \texttt{TrajCompactCapHomologyStep} (\texttt{XT3\_HF\_TRAJ\_COMPACT\_CAP\_HOMOLOGY})}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Scope and Target Statement}
+This note documents the Lean~4 formalization of
+\[
+  \texttt{ImplicitAtlas.Full.HF.TrajCompactSplit.TrajCompactCapHomologyStep}
+\]
+(Pardon, \emph{arXiv:1309.2370v6}, Definition~10.2.2(iii) and Definition~10.2.3(iv)),
+proved in
+\[
+  \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactCapHomology.Basic.proved}
+\]
+and verified by \texttt{src/Targets/XT3\_HF\_TRAJ\_COMPACT\_CAP\_HOMOLOGY.lean}.
+
+Given a closed symplectic manifold $(X,\omega)$, a Floer Hamiltonian simplex $\sigma$ over $\Delta^n$,
+capped boundary orbits $\gamma_- \in \sigma.\mathrm{Orbit}\,0$ and $\gamma_+ \in \sigma.\mathrm{Orbit}\,(\mathrm{last}\,n)$,
+a canonical genus-$0$ Deligne--Mumford atlas $(C,A)$ satisfying \texttt{Genus0DMData} and \texttt{GW.ContinuousFibres},
+and a sequence $S$ of capped stable trajectories whose whole graphs converge in Hausdorff distance
+to an uncapped solved limit $T : \texttt{FloerLimitData}\,S$ (on a cylinder tree $T.\mathrm{limit}.\mathrm{tree}$ of length $k = T.k \ge 1$),
+the theorem constructs a \texttt{CappedLimitLift T}: a genuine capped \texttt{AN.FloerSmoothBuilding}
+on the exact same cylinder tree, Morse path, and map family, supplying capped intermediate orbits
+$\gamma_0 = \gamma_-, \gamma_1, \dots, \gamma_k = \gamma_+$ such that every piece $i \in \mathrm{Fin}\,k$
+satisfies the relative $2$-chain homology conservation identity
+\[
+  D_{i+1}.\mathrm{chain} - D_i.\mathrm{chain} - T.\mathrm{pieceChain}(u, \gamma_i, \gamma_{i+1}, i)
+  \in \texttt{AN.FloerCap.boundaries}\,X.
+\]
+
+\section{Module Architecture}
+The proof is decomposed into seven modular Lean files under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/TrajCompactCapHomology/}:
+\begin{enumerate}
+  \item \texttt{SphereModel.lean}:
+    Singular $2$-homology functoriality (\texttt{homologyMap\_comp}),
+    uniqueness of fundamental classes on normalizing surfaces (\texttt{fundamentalClass\_unique}),
+    explicit parametrization of the Riemann sphere fundamental class (\texttt{sphereParamCycle},
+    \texttt{sphereFundClass}, \texttt{isFundamentalClass\_sphereFundClass}),
+    identification of pushforwards with \texttt{AN.sphereChain} (\texttt{chainToFloer\_push\_sphereParamCycle}),
+    the standard capped-sphere gluing model (\texttt{stdCappedSphere}, \texttt{sphereChain\_stdCappedSphere}),
+    and the annulus-collar homology identity (\texttt{extendCap\_annulus\_homology}).
+  \item \texttt{CurveFundamentalClass.lean}:
+    Local orientation preservation under locally holomorphic maps with nonvanishing derivative
+    (\texttt{localOrientation\_of\_holomorphic\_at}),
+    the main-cylinder sphere homeomorphism (\texttt{mainSphereHomeo}, \texttt{homologyMap\_mainSphereHomeo}),
+    and branchwise decomposition of the fundamental class pushforward on any \texttt{FloerCurvePresentation}
+    (\texttt{curve\_pushforward\_eq\_sum\_branches}).
+  \item \texttt{InductiveCaps.lean}:
+    Inductive lifting of intermediate uncapped periodic orbits from a single global homology identity
+    (\texttt{cappedLimitLift\_of\_global\_homology}).
+    Each intermediate cap $E_{i+1}$ is built from $E_i$ by attaching the $i$-th main cylinder collar
+    and all bubble spheres attached to piece $i$ via \texttt{CappedGeometry.Cover.CapOps} and
+    \texttt{TrajAction.ChainComparison}, with the final step $i = k-1$ closed by the global
+    homology relation.
+  \item \texttt{CutoffHomotopy.lean}:
+    The universal $1$-parameter capping blend \texttt{capBlend} using a diagonal retraction
+    (\texttt{DiagonalRetractData}), continuity on closed bands (\texttt{continuous\_capBlend}),
+    the self-interpolation homology identity (\texttt{interpCap\_self\_homology}),
+    the cutoff capped sphere \texttt{cutoffCappedSphere},
+    and its explicit two-stage homotopy to \texttt{stdCappedSphere}
+    (\texttt{homotopic\_cutoffCappedSphere\_stdCapped}, \texttt{sphereChain\_cutoffCappedSphere}).
+  \item \texttt{CurveTopology.lean}:
+    Compact Hausdorff topology of $T.\mathrm{Curve}$ (\texttt{compactSpace\_curve}, \texttt{t2Space\_curve}),
+    continuity of $u$, $t$, and universal-curve projections away from marked/breaking points,
+    exact fiber characterization of \texttt{UncappedFloerTrajectory.wholeGraph}
+    (\texttt{wholeGraph\_mem\_of\_markPoint}, \texttt{wholeGraph\_uncapped\_char}),
+    end neighborhoods \texttt{nearEnd} and \texttt{nearEndOpen},
+    the global cutoff parameter \texttt{tauCurve},
+    the global capped curve map \texttt{cappedCurveMap},
+    and the equivalence between vanishing of the pushed-forward fundamental class and the
+    global Floer $2$-chain boundary condition (\texttt{cappedCurveMap\_homology\_zero\_iff}).
+  \item \texttt{GraphComparison.lean}:
+    Proves \texttt{global\_homology\_of\_limit}.
+    Using compactness of $\mathrm{GraphSpace}\,X\,n \times \mathrm{DM.PointedClasses}\,0\,(2+r) \times T.\mathrm{Curve}$,
+    the proof extracts four positive thresholds $\varepsilon_1,\varepsilon_2,\varepsilon_3,\varepsilon_4$:
+    antipodal angle separation forcing approximating marks into $\bigcup_l \mathrm{nearEndOpen}(R_2, l)$,
+    endpoint-mark matching ($l_m(0)=0$, $l_m(\mathrm{last}) = \mathrm{last}$),
+    tubular-neighborhood closeness ($< \tfrac{3}{4} R.\varepsilon$) on $\mathrm{nearEnd}(R_0, l)$,
+    and pointwise $N_X$-closeness of the blended maps on the complement and each closed band.
+    Applying \texttt{GW.GromovBubbling.ClassCollapse.Basic.proved} at the rigid central curve produces
+    a collapse map $\varphi_{\mathrm{curve}}$ from a sufficiently close term $a_m$ to the limit curve,
+    a $C^0$-close homotopy $\tilde u_m \simeq \tilde u_{\mathrm{lim}} \circ \varphi_{\mathrm{curve}}$
+    via \texttt{ClassCloseMaps.Basic.proved}, and an explicit linear-in-$\tau$ homotopy $v_m \simeq \tilde u_m$
+    from the cutoff capped map $v_m$ on $a_m$.
+    Since $a_m$ is a genuine capped trajectory, \texttt{cappedCurveMap\_homology\_zero\_iff} gives
+    $(v_m)_*[C_m] = 0$; transporting through \texttt{ClassHomotopy}, \texttt{ClassBiholo}, and
+    \texttt{ClassCollapse} yields $(\tilde u_{\mathrm{lim}})_*[C_{\mathrm{lim}}] = 0$, which by
+    \texttt{cappedCurveMap\_homology\_zero\_iff} and \texttt{interpCap\_self\_homology} yields the
+    global homology conservation identity on $T.\mathrm{limit}$.
+  \item \texttt{Basic.lean}:
+    Assembles \texttt{GraphComparison.global\_homology\_of\_limit} and
+    \texttt{InductiveCaps.cappedLimitLift\_of\_global\_homology} into
+    \texttt{Basic.proved : TrajCompactCapHomologyStep}.
+\end{enumerate}
+
+\end{document}
