@@ -1,0 +1,29 @@
+\section{Convergence of Small Zeros to the Slice Centre}
+
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyDecode.Converge}: for any good geometric datum $g$ and good linear realization $w$, and any neighbourhood $N$ of the slice centre $g.D.S.\mathrm{center}$ in the Gromov--Witten moduli topology on $\mathrm{GWTuple}$, there exists $r > 0$ such that for $p$ near $0 \in g.D.P$ and every small zero $\xi \in w.\mathrm{dom}(p)$ with $\|\xi\| \le r$ and $(w.f\ p).F(\xi) = 0$, the decoded tuple $w.\mathrm{tuple}(p,\xi)$ lies in $N$.
+
+\subsection{Decomposition of the Moduli Topology}
+The topology on $\mathrm{GWTuple}$ is the infimum of the induced topologies from four coordinates:
+\begin{enumerate}
+  \item \textbf{Base point} $g.D.\mathrm{base}(p) \to g.D.S.\mathrm{center}.\mathrm{base}$, immediate from continuity of $g.D.\mathrm{base}$ at $0 \in g.D.\Omega$ and $g.D.\mathrm{base}(0) = g.D.S.\mathrm{center}.\mathrm{base}$.
+  \item \textbf{Perturbation parameter} $g.D.S.\mathrm{center}.\mathrm{param} + w.\mathrm{coeff}(p,\xi) \to g.D.S.\mathrm{center}.\mathrm{param}$, immediate from the Sobolev embedding bound $\|w.\mathrm{coeff}(p,\xi)\| \le C\|\xi\|$.
+  \item \textbf{Graph in Hausdorff distance}: for any $\delta > 0$, we establish uniform forward and backward $\delta$-closeness between the graph of $w.\mathrm{tuple}(p,\xi)$ on $C_p$ and the central graph $G_0 = \mathrm{graph}(g.u(0))$ on $C_0$.
+  \item \textbf{Marked points} $w.\mathrm{pts}(p,\xi)_i \to g.D.S.\mathrm{center}.\mathrm{pts}_i$, deduced from forward graph closeness and the uniqueness condition $g.\mathrm{Labels}$.
+\end{enumerate}
+
+\subsection{Uniform Graph Closeness}
+Each fibre $C_p$ is covered by the core unit disks $c.\mathrm{disks}(p,1)$ together with the plumbing annuli $c.\mathrm{middle}(p,e^{-1/4})$:
+\begin{itemize}
+  \item \textbf{Core region} (\texttt{Core.lean}): on each compact closed disk $\overline{B}(0,1)$ of a core chart, $(p,v,z) \mapsto (\mathrm{pos}(p,i,z), \exp_{u_0(\mathrm{pos}(0,i,z))}(\mathrm{frame}_i(z)^{-1}v))$ is continuous on an open neighbourhood of $\{(0,0)\}\times \overline{B}(0,1)$. By a uniform compact-slice estimate and the $C^0$ core Sobolev bound $\|g.\mathrm{coreField}\| \le C\|\xi\|$, core graph points stay within $\delta$ of their $p=0$ counterparts.
+  \item \textbf{Nodes} (\texttt{NeckClose.lean}): whenever $p_1(j)=0$, the $L^\infty$ bound on the constant limit $c_j$ of the end field and continuity of $\mathrm{pair}(p,j,0)$ and $\exp_{\mathrm{node}_j}$ force the nodal graph point within $\delta$ of $(\mathrm{pair}(0,j,0),\mathrm{node}_j)$.
+  \item \textbf{Neck / end regions} (\texttt{NeckAux.lean}, \texttt{Neck.lean}, \texttt{NeckClose.lean}): for each node $j$, the weighted Sobolev embedding yields $\|g.\mathrm{neckField}(p,w.\mathrm{fld}(p,\xi),j,b,y)\| \le 2C\|\xi\|$. Choosing a large cutoff $R \ge 1$ so that both $\|g.\mathrm{old}(j,b,s,t)\|$ and the distance to the node are small for $s \ge R$:
+  \begin{itemize}
+    \item on the compact collar $0 \le s \le R$, uniform continuity of $(p,s,t,v) \mapsto (\mathrm{endPt}(p,j,b,(t,s)), \exp_{u_p}(\mathrm{pt}(v)))$ gives $\delta$-closeness between the $p$-fibre and $0$-fibre;
+    \item in the deep neck $s \ge R$ and $6L(p_1(j)) - s \ge R$ (or $p_1(j)=0$), both $\mathrm{box}(p_1(j),b,y)$ and the preglued map $g.\mathrm{flat}(p,j,b,y)$ are uniformly small, placing the graph point within $\delta/2$ of the node $(\mathrm{pair}(0,j,0),\mathrm{node}_j)$;
+    \item on the opposite collar $6L(p_1(j)) - s \le R$, the seam symmetry $\mathrm{endPt}(p,j,b,y) = \mathrm{endPt}(p,j,!b,\mathrm{seam}(p_1(j),y))$ reduces to the first collar.
+  \end{itemize}
+  Backward containment on $z \in \mathrm{ann}(0, e^{-1/4})$ follows from the same decomposition (using the midpoint $s = 3L(p_1(j))$ when $p_1(j) \neq 0$ and the node when $p_1(j)=0$).
+\end{itemize}
+
+\subsection{Marked-Point Convergence}
+For each marked index $i$ and neighbourhood $U_i$ of $x_i^0 = g.D.S.\mathrm{center}.\mathrm{pts}_i$, choose $\varepsilon_1 > 0$ so that $B(p_0, 2\varepsilon_1) \subseteq U_i \times X$, where $p_0 = (x_i^0, u_0(x_i^0))$. The set $K' = G_0 \cap B(p_0,\varepsilon_1)^c$ is compact (since $G_0$ is the continuous image of the compact normalization $\tilde{C}_0$), while $F_i = \overline{g.\mathrm{branch}_i} \times D_i$ is closed (since $D_i$ is compact in the Hausdorff space $X$). By $g.\mathrm{Labels}$, $K'$ and $F_i$ are disjoint, hence separated by some $\delta_1 > 0$. Applying forward graph closeness with $\delta = \min(\varepsilon_1, \delta_1)$ to the graph point $((w.\mathrm{pts}(p,\xi)_i), u_{p,\xi}(w.\mathrm{pts}(p,\xi)_i)) \in F_i$ forces its $G_0$-approximant into $B(p_0,\varepsilon_1)$ and thus itself into $B(p_0, 2\varepsilon_1) \subseteq U_i \times X$.

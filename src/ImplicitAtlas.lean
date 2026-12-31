@@ -1048,6 +1048,12 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Up.YIncl
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.RadialChart
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.SourceProduct
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Decode.Converge.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Decode.Converge.Core
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Decode.Converge.Graph
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Decode.Converge.Neck
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Decode.Converge.NeckAux
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Decode.Converge.NeckClose
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Cover.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Cover.Covers
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Cover.Frames
