@@ -294,6 +294,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFAugHorizontal.Faces
 import ImplicitAtlas.Impl.Full.EQ.MFAugHorizontal.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugRelative.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugTotal.Main
+import ImplicitAtlas.Impl.Full.EQ.MFCellModules.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFCellObs.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFCellObs.Coordinates
 import ImplicitAtlas.Impl.Full.EQ.MFCellObs.Laws
