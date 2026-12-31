@@ -1,0 +1,52 @@
+\section*{EQ\_MF\_CELL\_REL：相对胞腔复形的四条复合律}
+
+\paragraph{陈述与范围}
+主定理为
+\texttt{ImplicitAtlas.Impl.Full.EQ.MFCellRel.relCompositions}，
+即对任意 \texttt{MFCellPreData} \(c\) 有 \texttt{c.RelCompositions}
+\(=\) \texttt{FM.Compositions c.relF c.relP c.relU}：乘积结合律、面--面律、
+左侧面乘积律与右侧面乘积律。实现位于 \texttt{Impl/Full/EQ/MFCellRel/}。
+对应 Pardon，arXiv:1309.2370v6，\S7.3 与 \S8.7.4。
+本卡不涉及障碍族的 \texttt{ObsCompositions}，不使用饱和性，也不引用另一张卡的实现。
+结论以前置数据 \(c\) 为前提，不给出胞腔的存在性。
+
+\paragraph{归约链}
+\begin{enumerate}
+\item \texttt{normalized}：去掉次数平移，把三族映射换成总复形上的
+\texttt{nF}、\texttt{nP}、\texttt{nU}（\texttt{FM.pullLaws}）。
+\item \texttt{compositions\_of}：总复形上的四式由各项上的
+\texttt{TermFaceFace}、\texttt{TermLeft}、\texttt{TermRight}、\texttt{TermAssoc}
+经同伦余极限的函子性得到。
+\item \texttt{termFaceFace\_of}、\texttt{termLeft\_of}、\texttt{termRight\_of}、
+\texttt{termAssoc\_of}：由 \texttt{faceHom\_pinned}、\texttt{prodHom\_pinned}
+把各项化为典范图册步骤，Koszul 符号在平移运算中抵消后只剩
+\texttt{TotFF}、\texttt{TotL}、\texttt{TotR}、\texttt{TotA}。
+\item \texttt{totFF}、\texttt{totL}、\texttt{totR}、\texttt{totA}：
+典范步骤之间的四式。
+\end{enumerate}
+
+\paragraph{步骤层面的四式}
+每一式都在所有外区间 \(s\le u\) 与所有内层有限集 \(I\subseteq J\) 上给出。
+两条复合路径的目标项指标（分层、有限集）先证明相等
+（\texttt{prodStratum\_assoc} 等分层律，以及 \texttt{as\_finset} 等有限集律），
+再在同一目标上比较链映射。链映射的比较归结为步骤公式的匹配：
+显式构造两条路径新原子指标之间的双射，并逐项验证
+链指标嵌入、种子、变形映射 \(g\) 与障碍等价相容。
+面--面与面--乘积情形使用 \texttt{EQ\_MF\_STEP\_LAW\_FACE} 的接口，
+结合律使用 \texttt{EQ\_MF\_STEP\_LAW\_ASSOC} 的接口；
+匹配数据都在本卡内构造（结合情形见 \texttt{asSigma} 与 \texttt{as\_hmatching}），
+没有作为假设引入。（\texttt{totA} 把该匹配写成命题参数 \texttt{AsMatching}，
+以便模块分开编译；在 \texttt{relCompositions} 处由 \texttt{asMatching} 当场给出。）
+
+\paragraph{符号}
+乘积步骤的外部符号为 \texttt{relProdSign}。结合律所需恒等式
+\texttt{relProdSign\_assoc} 中，两侧指数之差为
+\[
+2\bigl(k_{12}c+k_{12}m_C-A\bigr),
+\]
+其中 \(k_{12}\) 是第一步新增障碍维数，\(c\) 是第三个因子分层的图册维数，
+\(m_C\) 是它的障碍维数，\(A\) 是第一个因子的虚拟维数；推导中用到
+\(\mathrm{vdim}\,T=\mathrm{vdim}\,X+\mathrm{vdim}\,Y+1\) 与乘积分层的余维
+\(=\) 两余维之和 \(+1\)。整体结合律差一个
+\((-1)^{\mathrm{codim}\,z+\mathrm{vdim}\,A}\)，它在去掉平移时由
+\texttt{assoc\_formal} 吸收。
