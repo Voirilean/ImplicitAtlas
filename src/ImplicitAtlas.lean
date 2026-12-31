@@ -4440,6 +4440,7 @@ import ImplicitAtlas.Specs.Full.HF.TrajBasisT2Split
 import ImplicitAtlas.Specs.Full.HF.TrajCompactLimitSplit
 import ImplicitAtlas.Specs.Full.HF.TrajCompactLocalSplit
 import ImplicitAtlas.Specs.Full.HF.TrajCompactSplit
+import ImplicitAtlas.Specs.Full.HF.TrajDMUniqueContSplit
 import ImplicitAtlas.Specs.Full.HF.TrajDMUniqueSplit
 import ImplicitAtlas.Specs.Full.HF.TrajectoriesSplit
 import ImplicitAtlas.Specs.Full.MC.BrokenGradientLines
