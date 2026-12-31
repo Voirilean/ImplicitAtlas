@@ -1,0 +1,32 @@
+\section*{Pardon B.8.2: First-Order Coordinate Formula for Moving Marks and the Core Residual}
+
+\subsection*{Goal}
+Establish \texttt{ImplicitAtlas.Full.GW.AtlasFamilyCoreCalculus.CoordinateExpression}: given a good family setup $g \in G(I)$ and a choice of disk indices $\mathrm{idx} : \mathrm{Fin}\, I.r \to \mathrm{Fin}\, g.c.m$, construct for each core disk $i \in \mathrm{Fin}\, g.c.m$ a first-order coordinate formula
+\[
+  A_i(p, z, e, t, v, L) \in \mathrm{Out}(\dim_{\mathbb{R}} I.V)
+\]
+that is smooth on the centre slice $(0, z, 0, t, 0, 0)$ for $|z| \le 1$ and $|t_j| \le 1$, smooth at every actual solution argument $\mathrm{arg}(p, w.\mathrm{coeff}\, p, t, \mathrm{field}\, w\, p\, i, x, z)$, and agrees identically with the core residual $g.\mathrm{coreForm}\, p\, (w.\mathrm{form}\, p\, ((w.f\, p).F\, x))\, i\, z$.
+
+\subsection*{Construction and Proof Outline}
+\begin{enumerate}
+  \item \textbf{Tubular neighbourhood, parallel transport, and frames (\texttt{Frame.lean}).}
+    Set $\mathrm{basePt}_i(z) = g.u\, 0\, (g.c.\mathrm{pos}\, 0\, i\, z)$ and $\mathrm{expMap}_i(z, v) = g.\mathrm{tube}.\exp(\langle \mathrm{basePt}_i(z), (g.\mathrm{frame}\, i\, z)^{-1}(v) \rangle)$.
+    Using the smoothness of the tubular neighbourhood, the reference section, and the local frame, we prove $C^\infty$ regularity of $\mathrm{basePt}_i$, $\mathrm{expMap}_i$, parallel transport along $g.\mathrm{tube}.\mathrm{pt}$, the target almost complex structure $I.J.\mathrm{ac}.\mathrm{endo}$, and frame evaluation.
+
+  \item \textbf{Domain complex structure in disk coordinates (\texttt{ComplexJ.lean}).}
+    Define the pushed-forward vertical tangent map $\mathrm{fromDiskTX}_i(p, z)(a) = T(g.c.\mathrm{fromDisk}\, i)(\langle (p, z), (0, a) \rangle)$ and pull back the smooth vertical complex structure representative on the nodal family to disk coordinates via
+    \[
+      \mathrm{jCoord}_i(p, z)(a) = \mathrm{pr}_2\bigl(T(g.c.\mathrm{coord}\, i)\bigl(\mathrm{smoothJRep}(\mathrm{fromDiskTX}_i(p, z)(a))\bigr)\bigr).
+    \]
+    We prove that $\mathrm{jCoord}_i(p, z)(a)$ is $C^\infty$ in $(p, z)$, that the vertical fibre component of $\mathrm{fromDiskTX}_i(p, z)(a)$ equals $(g.D.\mathrm{norm}\, p).\mathrm{d}\nu(g.c.\mathrm{patch}\, p\, i\, z, g.\mathrm{deriv}\, p\, (g.c.\mathrm{patch}\, p\, i)\, z\, a)$, that $g.\mathrm{deriv}\, p\, (g.c.\mathrm{patch}\, p\, i)\, z\, (\mathrm{jCoord}_i(p, z)(a)) = j(\mathrm{deriv}\, \dots\, a)$, and that the differential of $q \mapsto (w.\mathrm{tuple}\, p\, x).\mathrm{map}((g.D.\mathrm{norm}\, p).\nu\, q)$ in direction $g.\mathrm{deriv}\, p\, (g.c.\mathrm{patch}\, p\, i)\, z\, a$ equals the tangent map of $\mathrm{expMap}_i$ applied to $(a, Df(z)(a))$.
+
+  \item \textbf{Moving-mark nodal perturbation term (\texttt{Perturb.lean}).}
+    Choosing a finite basis $\{e_k\}$ of the finite-dimensional obstruction space $g.D.S.E$, we expand the parameter $g.D.S.\mathrm{center}.\mathrm{param} + e = \sum_k c_k(e)\, e_k$ and evaluate smooth local representatives of $g.D.S.\mathrm{lam}$ on the moving marks $(g.c.\mathrm{fromDisk}(\mathrm{idx}\, j)(p, t_j))_j$, the vertical tangent vector $\mathrm{fromDiskTX}_i(p, z)(\mathrm{planeDir}\, l.1)$, and $\mathrm{expMap}_i(z, v)$, then parallel-transport to $\mathrm{basePt}_i(z)$ and apply $g.\mathrm{frame}\, i\, z$. Linearity in the obstruction parameter yields exact agreement with $g.D.S.\mathrm{lam}.\mathrm{pullback}$ and $C^\infty$ regularity in $(p, z, e, t, v)$.
+
+  \item \textbf{Assembly and verification (\texttt{Basic.lean}).}
+    Combining the two $\bar\partial$ terms ($\mathrm{dbarTerm1}$ and $\mathrm{dbarTerm2}$) with $\mathrm{perturbCoord}$ gives
+    \[
+      A_i(q)_l = \tfrac{1}{2}\bigl(\mathrm{dbarTerm1}_i(l, q) + \mathrm{dbarTerm2}_i(l, q)\bigr) + \mathrm{perturbCoord}_{\mathrm{idx}, i}(p, z, e, t, v)_l.
+    \]
+    Smoothness at every point with $p \in g.D.\Omega$, $z \in D_2$, $t_j \in D_2$, and $\mathrm{frameInvTX}_i(z, v) \in g.\mathrm{tube}.\mathrm{source}$ implies both \texttt{CentreSmooth} and pointwise $C^\infty$ regularity at solutions; matching each of the three summands against \texttt{gwResidual} proves exact agreement with $g.\mathrm{coreForm}$.
+\end{enumerate}
