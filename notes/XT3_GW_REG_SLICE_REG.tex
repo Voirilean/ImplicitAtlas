@@ -1,0 +1,14 @@
+\section{Proof Summary for \texttt{XT3\_GW\_REG\_SLICE\_REG}}
+
+We prove \texttt{ImplicitAtlas.Full.GW.SliceComparisonStages.SliceRegular}, establishing that on any assembled B.1 slice $S : \mathrm{Slice}(a)$ at a point $a \in \mathrm{zeroLocus}(A,B)$ whose image under $\mathrm{forget}$ lies in $\mathrm{locus}(J,\beta,A)$, we have $S.\mathrm{RegularWith}(\mathrm{supported}(A,B))$.
+
+\subsection{Architecture}
+The proof is decomposed into eleven self-contained Lean 4 modules under \texttt{ImplicitAtlas/Impl/Full/GW/AtlasRegularity/SliceComparison/Reg/}:
+\begin{enumerate}
+  \item \texttt{Restrict.lean}: Restricts any $B$-vertical chart $b : \mathrm{Chart}(M)$ to $M.U \times \mathrm{supported}(A,B)$ to obtain an $A$-chart for $a|_{A}$, using \texttt{ChartObligations} invariance to show $dF_b$ is surjective on $M.U \times \mathrm{supported}(A,B)$.
+  \item \texttt{Moving.lean}: Tracks the $r$ distinct divisor intersections $y(t,i,j)$ continuously near $0 \in M.U$ via compactness and \texttt{LiftUniqueness}, proving $S.\mathrm{Moving}(b)$.
+  \item \texttt{ComplexFlow.lean}, \texttt{UnstableComp.lean}, \texttt{ExtendFlow.lean}, \texttt{AutFlow.lean}: By minimality of the stabilizer $S.\mathrm{stab}$, deleting a single stabilizing point $y_{j_0}$ renders its irreducible component unstable (genus $0$ with $\le 2$ special points, or genus $1$ with $0$ special points). Uniformization produces a smooth 1-parameter family of curve automorphisms $\Phi_t$ fixing all other marked/stabilizing points and nodes with prescribed tangent velocity $v_0$ at $z_0 = \mathrm{branchAt}(y_{j_0})$.
+  \item \texttt{ExpLog.lean}, \texttt{FlowSection.lean}, \texttt{JetEstimate.lean}, \texttt{SmoothLift.lean}: Locally inverts the exponential map $c.\exp$ on $X$ via the inverse function theorem, patches over compact $X$ to obtain a smooth family of sections $v_t \in \mathrm{Directions}(a)$ with $c.\exp(a.u(z), v_t(z)) = a.u(\Phi_t(z))$, and lifts $v_t$ and its initial velocity $\dot{v}$ into the Sobolev Banach space $M.U$ as $\gamma : \mathbb{R} \to M.U$ with $\mathrm{HasDerivAt}(\gamma, u_{\mathrm{aut}}, 0)$.
+  \item \texttt{AutKernel.lean}: Pulls back moving identifications and the thickened equation along $\Phi_t$, applies 1-parameter \texttt{LiftUniqueness} to deduce $b.F(\gamma(t), b.\mathrm{center}.2) = 0$ near $t = 0$, hence $(u_{\mathrm{aut}}, 0) \in \ker(dF_b)$. Combining with $S.\mathrm{stab}.\mathrm{transverse}$ surjects onto the normal spaces of $S.\mathrm{stab}.D$ at each $y_{j_0}$ while vanishing at $y_j$ ($j \neq j_0$).
+  \item \texttt{Basic.lean}: Assembles \texttt{Restrict}, \texttt{Moving}, and \texttt{AutKernel} to prove \texttt{SliceRegular}.
+\end{enumerate}
