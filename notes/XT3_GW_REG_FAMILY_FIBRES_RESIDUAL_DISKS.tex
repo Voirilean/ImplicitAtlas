@@ -1,0 +1,41 @@
+% XT3_GW_REG_FAMILY_FIBRES_RESIDUAL_DISKS
+\section*{紧片的完整残差与 Sobolev 微分}
+
+\paragraph{结论.}
+\texttt{Fibres.Residual.Disks.Basic.proved} 证明
+\texttt{AtlasFamilyFibresResidual.Disks}: 对 $0$ 附近的每个参数 $p$,
+任一满足 \texttt{Window} 的 $t,R$, 移动残差在 core 上逐点可微, 在 $H^{k-1}$ 中
+对整个开球有界, 一阶变分界于 $C\|x\|^2$, 余项是 $o(\|x\|^2)$ (平方范数).
+常数依赖 $p,t,R$. 参考 Pardon, arXiv:1309.2370v6, (B.1.7--8), (B.4.5), (B.5).
+
+\paragraph{坐标表达式.}
+在第 $i$ 个盘上, 场写成标架坐标 $a_x(z)$. 复结构在平面坐标里是
+$J\,d\phi(v_0)=d\phi(w(z))$, 其中 $w$ 对 $z$ 光滑 (\texttt{Rot.lean}).
+于是 core form 的每个分量等于一个与 $x$ 无关的光滑函数
+\[
+  F_l\bigl(z,\;(u,e),\;a(z),\;Da(z)\bigr),
+\]
+其中 $u$ 是移动点的盘坐标, $e$ 是乘子 (\texttt{Coord.lean}).
+逐点可微性由此式链式法则得到; 全部可微性只用到 $u$ 在 $0$ 处可微.
+
+\paragraph{驯顺估计.}
+\texttt{Data.lean} 把 $(u,e,a,Da)$ 合成有限维取值的 jet 族:
+$H^{k-1}(D_1)$ 范数和低阶上确界同时界于 $C_0 s$.
+\texttt{Tame.lean}, \texttt{TameL2.lean} 给出光滑复合 $F(z,Y(z))$ 的弱 jets 和
+平方积分界: 若 $F$ 在零截面上消失到 $r$ 阶 ($r\le 2$), 则
+$\|F(\cdot,Y)\|_{H^{k-1}(D_1)}^2\le C M^{2r}$.
+弱 jets 覆盖二倍开盘, 能量只在单位盘计数.
+
+\paragraph{三个估计.}
+取 $y_0$ 为 $x=0$ 处的数据.
+原式直接用复合估计 (只需有界).
+一阶变分为 $H_l(z,\delta)=D_yF_l(z,y_0)\delta$, 对 $\delta$ 线性且 $r=1$;
+对一般的 $x$ 用 $x=\tau x'$ 缩放到小球.
+余项分成
+\[
+  G_l(z,\Delta_1)+H_l(z,\Delta_r),\quad
+  G_l(z,\delta)=F_l(z,y_0+\delta)-F_l(z,y_0)-H_l(z,\delta),
+\]
+其中 $\Delta_1$ 是 $(u_x-u_0,e_x,a_x,Da_x)$, $G_l$ 在零截面上消失到二阶,
+给出 $C\|x\|^4$; $\Delta_r=(u_x-u_0-Du(0)x,0,0,0)$ 给出
+$C\|u_x-u_0-Du(0)x\|^2=o(\|x\|^2)$. 最后对有限个盘求和.
