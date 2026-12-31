@@ -1,0 +1,98 @@
+\section*{XT3\_GW\_REG\_FAMILY\_LIMITS: simultaneous partial degeneration and two--radius compactness}
+
+Reference: J.~Pardon, arXiv:1309.2370v6, Appendix B: B.4.1--7 (the nodal family and its
+fields), B.7 (transport between nearby fibres), B.10.4 (crossing with the divisor) and
+B.11.1--5 (compactness of solutions and the two--radius statement).
+
+\paragraph{Statement.}
+The Lean theorem
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Limits.Basic.proved}
+proves the locked specification \texttt{ImplicitAtlas.Full.GW.AtlasFamily.Limits}: for all
+\(I,g,w,\sigma\), if \(g\) and \(w\) are good, \(\sigma\) is indexed and identified, then
+\texttt{LimitsAt}\ \(\sigma\) holds. Write
+\[
+ T(\rho)=\{(p,L_p\xi,\mathrm{read}_p\xi):\ \|p\|\le\rho,\ \|\xi\|\le\rho,\
+ \xi\in\mathrm{dom}_p,\ F_p\xi=0\}
+\]
+(\texttt{tubeSet}). The two claims are:
+\begin{itemize}
+\item[(a)] there are \(C\ge 1\) and \(r_0>0\) such that, whenever \(C\rho\le r_0\), every
+sequence in \(T(\rho)\) has a subsequence converging to a point of \(T(C\rho)\);
+\item[(b)] \texttt{CompactSolutions}: for all small \(r>0\) there are
+\(0<\rho\le r\) and a compact \(K\) with \(T(\rho)\subseteq K\subseteq T(r)\).
+\end{itemize}
+No smoothing pattern is prescribed for the sequence or for its limit: each node may stay
+a node, degenerate from a long neck, or change its neck length, independently of the
+others. The case without nodes is included.
+
+\paragraph{Two radii.}
+The limit is only controlled in the radius \(C\rho\), so closedness of \(T(\rho)\) is
+neither claimed nor used. For (b) one takes \(\rho=r/C\) and
+\(K=\overline{T(r/C)}\). Sequential compactness of \(T(r/C)\) with limits in \(T(r)\)
+gives \(\overline{T(r/C)}\subseteq T(r)\) and compactness of the closure
+(\texttt{compact\_between}; the ambient space is metrizable because the specification
+\texttt{Identified} provides it for the slice). This proves (b) from (a)
+(\texttt{compactSolutions}).
+
+\paragraph{Weak compactness (\texttt{Weak}, \texttt{Jets}, \texttt{WeakCalc},
+\texttt{Energy}, \texttt{Hilbert}).}
+Sequential weak compactness in a Hilbert space is \texttt{exists\_weak\_limit}. Smooth
+coordinate fields have classical jets which are weak jets, weak jets are unique almost
+everywhere, and the weighted norms of the specification are classical integrals
+(\texttt{chartWeakCovWord\_jw}, \texttt{ae\_eq\_jw}). The jet energy satisfies the
+parallelogram identity (\texttt{jE\_parallelogram}), so the value of \texttt{SourceSq} is
+unique and satisfies the parallelogram identity on fields with vanishing thickening
+coefficient. Hence bounded sequences in a fibre space have weakly convergent
+subsequences.
+
+\paragraph{Transport to the limit fibre (\texttt{Crossing}, \texttt{Transport},
+\texttt{Necks}, \texttt{Assemble}, \texttt{Extract}).}
+After a subsequence the base points \(p_n\) converge to \(q\). The fields are moved from
+the fibre over \(p_n\) to the fibre over \(q\) node by node (B.7): the new field agrees
+with the old one on the fixed disks, at the marked points and on the thick part of every
+collar, and its norm is bounded uniformly. Three cases occur for a node: it stays a
+node, a long neck degenerates into two ends with a common constant, or a neck changes
+its length slightly (\texttt{neck\_to\_ends}, \texttt{neck\_to\_neck}). The record of
+these properties is the structure \texttt{Moved}. The theorem \texttt{extract} gives a
+subsequence, a limit \(\eta\) over \(q\) with \(\|\eta\|\le C\rho\), transported fields
+\(\zeta_n\to\eta\) weakly, and convergence of the thickening coefficients. The constant
+\(C\) is the loss of radius.
+
+\paragraph{Uniqueness of the divisor crossing (\texttt{Crossing}).}
+For small base parameters and small vectors, a point of a branch window which is mapped
+to the divisor lies on the branch and in the interior of the divisor, uniformly
+(\texttt{crossing}, B.10.4). Consequently the marked points of the solutions are
+determined by the fields.
+
+\paragraph{Pointwise convergence (\texttt{Smooth}, \texttt{Conv}, \texttt{Points},
+\texttt{Far}, \texttt{Graph}).}
+True solutions have smooth fields, with first and second derivative bounds on the
+compact disks and on the necks (\texttt{bounded\_fields}). Weak convergence together with
+these bounds gives pointwise convergence on every kind of point: compact disks, necks at
+bounded depth, points running into the centre of a pinching neck, and nodes
+(\texttt{Data.tendsto\_fld\_all}, \texttt{Data.far\_neck}). At the centre of a pinching
+neck the constant values of the neck fields converge to the value of the limit field at
+the node. It follows that the graphs of the solution maps converge in the Hausdorff
+sense, the marked points converge by uniqueness of the crossing, and therefore
+\(\mathrm{read}_{p_n}\xi_n\to\mathrm{read}_q\eta\) (\texttt{Data.graph\_tendsto},
+\texttt{Data.pts\_tendsto}, \texttt{Data.read\_tendsto}).
+
+\paragraph{The limit solves the equation (\texttt{Residual}, \texttt{Equation},
+\texttt{Apply}, \texttt{Neck}).}
+The fibre equation is tested pointwise, chart by chart. Bounds for two derivatives and
+pointwise convergence give convergence of the first derivatives
+(\texttt{hasFDerivAt\_of\_tendsto\_bounded}). The tangent maps of the pre--glued graphs,
+the nodal complex structure and the perturbation converge, so the pointwise
+Gromov--Witten residual passes to the limit (\texttt{limit\_residual}). This is applied
+on the compact pieces (\texttt{Data.core\_solves}) and on the necks, including pinching
+necks and the two ends of a node (\texttt{Data.neck\_solves}). Hence \(F_q\eta=0\)
+(\texttt{Data.equation}). In particular, when there are no nodes the limit of the
+compact parts is a true solution.
+
+\paragraph{Conclusion (\texttt{Basic}).}
+The specification of \(\sigma\) identifies \(\mathrm{read}_q\eta\) with the tuple of
+\(\eta\) once \(F_q\eta=0\). The transport does not change the values at the sites, so
+\(L_{p_n}\xi_n=L_q\zeta_n\to L_q\eta\) by weak convergence (\texttt{obs\_moved},
+\texttt{tendsto\_clm\_of\_weak}). Therefore
+\((p_n,L_{p_n}\xi_n,\mathrm{read}_{p_n}\xi_n)\) converges to
+\((q,L_q\eta,\mathrm{read}_q\eta)\in T(C\rho)\), which is (a) (\texttt{tube\_seq}).
