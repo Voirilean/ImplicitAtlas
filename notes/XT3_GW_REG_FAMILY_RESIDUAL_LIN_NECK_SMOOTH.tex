@@ -1,0 +1,10 @@
+\section{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_LIN\_NECK\_SMOOTH: Smoothness on Nodal Branches}
+
+We prove \texttt{NodeBranchSmooth} (\texttt{AtlasFamilyLinearNeck.lean}): at the central fibre $p = 0$, for every kernel vector $x \in w.K$ and every node $j \in \mathrm{Fin}\,g.D.N$, both the tubular logarithm $z \mapsto \log_{\mathrm{node}_j}(u_0(\mathrm{pair}_{0,j}(\mathrm{inc}_b(z))))$ and the parallel-transported kernel vector field $z \mapsto \mathrm{pt}_{u_0(\mathrm{pair}_{0,j}(\mathrm{inc}_b(z))) \to \mathrm{node}_j}(w.\mathrm{fld}_0(x)(\mathrm{pair}_{0,j}(\mathrm{inc}_b(z))))$ are $C^\infty$ on the open unit disk $B(0, 1) \subset \mathbb{C}$ for both branches $b \in \{\mathrm{true}, \mathrm{false}\}$.
+
+\subsection*{Proof Structure}
+\begin{enumerate}
+  \item \textbf{Tubular-log map smoothness}: Follows directly from \texttt{Residual.Zero.NeckGeom.branch\_smooth} since \texttt{AtlasFamilyLinearNeck.inc} and \texttt{Preglue.Basic.inc} agree definitionally.
+  \item \textbf{Local smooth lift along a nodal branch}: For any $t \in B(0,1)$, applying the inverse function theorem (\texttt{Preglue.Basic.local\_inverse}) to the branch coordinate $z \mapsto \mathrm{cmp}_b(\mathrm{xy}_j(\nu(z)))$ on the normalization $\Sigma_0$ produces a local $C^\infty$ section $k : \mathbb{C} \to \Sigma_0$ near $t$ with $\nu(k(s)) = \mathrm{pair}_{0,j}(\mathrm{inc}_b(s))$ for $s$ near $t$.
+  \item \textbf{Kernel field smoothness}: By \texttt{LinearAnalysis} (from \texttt{Indexed} $\sigma$), $z \mapsto (u_0(\nu(z)), w.\mathrm{fld}_0(x)(\nu(z)))$ is $C^\infty$ into $TX$. Composing with $k$, pairing with the constant basepoint $\mathrm{node}_j$, and composing with the smooth parallel transport map $\mathrm{pt}$ on the open domain $\{(v, y) \in TX \times X : (\pi(v), y) \in \mathrm{target}\}$ (using symmetry of $\mathrm{target}$ and \texttt{branch\_target}) yields $C^\infty$ smoothness into $T_{\mathrm{node}_j} X$, and \texttt{Preglue.Basic.fibre\_iff} extracts $C^\infty$ smoothness into $V$.
+\end{enumerate}
