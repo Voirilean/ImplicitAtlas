@@ -3846,6 +3846,7 @@ import ImplicitAtlas.Specs.Full.GW.JPath
 import ImplicitAtlas.Specs.Full.GW.MarkedNodes
 import ImplicitAtlas.Specs.Full.GW.NormalizationIndexSplit
 import ImplicitAtlas.Specs.Full.GW.SliceComparisonStages
+import ImplicitAtlas.Specs.Full.GW.SliceHomeoBwdStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoStages
 import ImplicitAtlas.Specs.Full.GW.StableMaps
 import ImplicitAtlas.Specs.Full.GW.TameGeometry
