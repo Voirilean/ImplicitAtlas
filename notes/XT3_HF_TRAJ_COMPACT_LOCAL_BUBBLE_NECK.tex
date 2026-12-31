@@ -1,0 +1,50 @@
+\section{Card \texttt{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_BUBBLE\_NECK}}
+
+\subsection{Target and Literature Reference}
+This note documents the proof of
+\texttt{ImplicitAtlas.Full.HF.TrajCompactLocalSplit.TrajCompactLocalBubbleNeckStep}
+(\texttt{BubbleNeckProp} from \texttt{RescaledGraphTarget}), corresponding to the
+long small-energy bubble-neck oscillation bound in Pardon,
+\emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, Appendix~B.11, and
+McDuff--Salamon (2nd ed.), Lemma~4.7.3.
+
+\subsection{Declarations}
+\begin{itemize}
+  \item \texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLocalBubbleNeck.Basic.proved}:
+    proves \texttt{TrajCompactLocalBubbleNeckStep}.
+\end{itemize}
+
+\subsection{Proof Outline}
+Given a closed symplectic graph-trick target $G : \mathrm{RescaledGraphTarget}\;\sigma$
+with $(M_{\mathrm{big}}, J_{\mathrm{big}})$ and continuous projection
+$\mathrm{proj}_X : X_{\mathrm{big}} \to X$:
+\begin{enumerate}
+  \item Invoke \texttt{ImplicitAtlas.Impl.Full.GW.GromovLocal.Basic.proved} on
+    $(M_{\mathrm{big}}, J_{\mathrm{big}})$ to obtain \texttt{GW.LocalFacts} $J_{\mathrm{big}}$,
+    and extract the holomorphic neck threshold $\delta_{\mathrm{big}} > 0$ from its
+    \texttt{neck} field.
+  \item Set $\delta = \delta_{\mathrm{big}} / (2 C_{\mathrm{upper}}) > 0$. For any open
+    neighbourhood $N \subseteq X \times X$ of the diagonal, pull it back along
+    $\mathrm{proj}_X \times \mathrm{proj}_X$ to an open diagonal neighbourhood
+    $N_{\mathrm{big}} \subseteq X_{\mathrm{big}} \times X_{\mathrm{big}}$, and obtain
+    $T > 0$ from the holomorphic neck estimate on $N_{\mathrm{big}}$.
+  \item Set $r_0 = \sqrt{\delta_{\mathrm{big}} / (8 C_{\mathrm{upper}})} > 0$. For any
+    rescaled Floer map $u$ on the annulus $A = \{z \in \mathbb{C} \mid \rho_1 < \|z\| < \rho_2\}$
+    with $r \rho_2 \le r_0$ and Floer energy $\le \delta$, the lifted map
+    $U = G.\mathrm{lift}\;\ell\;t_0\;r\;u$ is $J_{\mathrm{big}}$-holomorphic on $A$ and
+    satisfies the pointwise density bound
+    \[
+      e_{J_{\mathrm{big}}}(U) \le C_{\mathrm{upper}} \bigl(e_{\mathrm{Fl}}(u) + r^2\bigr).
+    \]
+    Since $A \subseteq \{z \in \mathbb{C} \mid |\mathrm{Re}\,z| \le \rho_2,\; |\mathrm{Im}\,z| \le \rho_2\}$,
+    we have $\mathrm{vol}(A) \le 4\rho_2^2$, and therefore
+    \[
+      E_{J_{\mathrm{big}}}(U; A)
+        \le C_{\mathrm{upper}}\,\delta + 4 C_{\mathrm{upper}}(r\rho_2)^2
+        \le \tfrac{1}{2}\delta_{\mathrm{big}} + \tfrac{1}{2}\delta_{\mathrm{big}}
+        = \delta_{\mathrm{big}}.
+    \]
+  \item Applying the holomorphic neck estimate to $U$ yields $(U(z), U(w)) \in N_{\mathrm{big}}$,
+    which projects via $G.\mathrm{projX\_lift}$ to $(u(z), u(w)) \in N$.
+\end{enumerate}
