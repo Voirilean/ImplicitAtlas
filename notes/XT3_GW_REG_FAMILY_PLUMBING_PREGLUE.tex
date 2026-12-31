@@ -1,0 +1,65 @@
+\section*{XT3\_GW\_REG\_FAMILY\_PLUMBING\_PREGLUE}
+
+Pardon, arXiv:1309.2370v6, B.3.1--B.3.3. This note records the proof of
+\texttt{PreglueProblem}: from the given slice, tube, node coordinates, compact
+coordinates and label data it constructs the pregluing map $u_p$ and the moving
+frames of the compact part. No domain of the hypotheses is shrunk and the tube
+is not reselected.
+
+\subsection*{The map}
+Let $u_0$ be the central map read on the fibre over $0$, let
+$x_j=u_0(\mathrm{node}_j)$, and put $L_{j,b}(t)=\log_{x_j}u_0(P_j(\iota_b t))$,
+where $P_j$ is the $j$-th node chart and $\iota_b$ the inclusion of the $b$-th
+axis. For $w_1w_2=a$ define $N_a(w)=L_1(w_1)+L_2(w_2)$ if $a=0$ and
+\[
+N_a(w)=\chi(\ell(a)+\log|w_1|)L_1(w_1)+\chi(\ell(a)+\log|w_2|)L_2(w_2)
+\]
+otherwise, with $\ell(a)=-\log|a|/6$ and $\chi$ the smooth transition.
+On a compact disk, $u_p(z)=u_0$ at the same coordinate point; on the
+annulus of radius $5/4$, $u_p=\exp_{x_j}N_{a_j}$; elsewhere the value is
+irrelevant, and the two cases cover the fibre.
+
+\subsection*{Consistency}
+Two disk coordinates of one point give the same value by the overlap clause of
+the compact cover. If a point $w$ of the annulus of radius $5/4$ lies in a disk
+of radius $2$, then $\max(|w_1|,|w_2|)>e^{-1}$. Indeed, otherwise both
+coordinates are at most $e^{-1}$, and $\ell(a)>4$ shows that one of them is
+strictly smaller. Keeping the product fixed we shrink the other one slightly;
+the resulting points lie in the annulus of radius $e^{-1}$ and, the disk being
+a neighbourhood of the point, also in the disks, which contradicts their
+disjointness. A point with a coordinate larger than $e^{-1}$ lies on a collar
+where only that branch of $N_a$ survives, so both definitions agree by the
+collar clause.
+
+\subsection*{Smoothness}
+Each branch $L_{j,b}$ is smooth on $|t|<2$. Near a preimage in the
+normalisation of the node branch the second coordinate vanishes identically,
+and the first coordinate is a local diffeomorphism by the immersion property of
+the normalisation; hence $L_{j,b}$ is $\log_{x_j}u_0$ composed with a smooth
+local inverse. Smoothness of $u_p$ on each normalisation then follows: on disks
+from the smoothness of $u_0$, on necks from that of $N_a$ composed with the node
+coordinates. Where $a\neq0$ both coordinates are nonzero, so the cutoffs are
+smooth.
+
+\subsection*{Remaining clauses}
+The frames come from the tube's transport between nearby points
+(\texttt{frame\_exists}). Radial maps $\rho_k$ exhaust the disk of radius $2$,
+starting from the constant map; $\rho_k$ is joined to $\rho_{k+1}$ by finitely
+many short straight steps, and the transports compose to a smooth frame of
+$(u_0\circ\rho_{k+1})^*TX$. The frames stabilise on every smaller disk, which
+gives a smooth trivialisation of $u_0^*TX$ on the whole disk; it is composed
+with the fixed model frame.
+The auxiliary tangency condition at the marked points follows from the fixed
+tips and the adaptedness of the slice, including when the label set is empty.
+At a preserved node the value is $x_j$. On the parameter domain $0\le s$ (and
+$s\le 6\ell(a)$ when $a\neq0$) the endpoint formula is the identity
+$u_p=\exp_{x_j}$ of the preglued field, and the field is a multiple in $[0,1]$
+of one branch, so it stays in the tube window supplied by the clearance.
+
+\subsection*{Lean declarations}
+All in the namespace of \texttt{Plumbing.Preglue.Basic}: the theorem
+\texttt{proved}; \texttt{frame\_exists} (\texttt{Frame.lean}); the neck field
+\texttt{necked} with \texttt{necked\_branch}, \texttt{necked\_strong},
+\texttt{necked\_contDiffAt}, \texttt{necked\_collar} and \texttt{one\_axis}
+(\texttt{Surface.lean}); \texttt{local\_inverse} and \texttt{fibre\_iff}
+(\texttt{Local.lean}).
