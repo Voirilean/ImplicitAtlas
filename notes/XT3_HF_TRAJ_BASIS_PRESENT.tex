@@ -1,0 +1,63 @@
+\section{Card \texttt{XT3\_HF\_TRAJ\_BASIS\_PRESENT}}
+
+\subsection{Target and Literature Reference}
+The target is
+\texttt{ImplicitAtlas.Full.HF.TrajBasisT2Split.GromovBasisPresentStep}: over the canonical
+genus-zero data (\texttt{Genus0DMData}), with continuous fibres of the universal curves and a
+compatible graph metric $D$, the Gromov neighbourhood basis on the space of stable Floer
+trajectories is presented by the small balls in the graph topology
+(\texttt{BallsPresentGromov D}).
+
+References: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~10.2.3(iv), \S 9.1 and
+Appendices~B.9, C.9.
+
+\subsection{Declarations}
+All modules lie in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajBasisT2.Present}.
+\begin{itemize}
+  \item \texttt{Basic.proved}: proves \texttt{GromovBasisPresentStep}.
+  \item \texttt{Basic.good}, \texttt{Basic.good\_open}, \texttt{Basic.mem\_good}: the open set
+    of classes all of whose representatives, with all rigid marks, have a small ball inside $U$.
+  \item \texttt{Rig.isOpen\_rigidClasses}, \texttt{Rig.rigid\_near}: rigidity of auxiliary marks
+    is an open condition.
+  \item \texttt{Move.move\_wholeGraph}: marks move along isomorphisms of trajectories without
+    changing the compactified graph.
+  \item \texttt{Ext.dom\_any}: any two sets of rigid auxiliary marks of one centre dominate each
+    other.
+  \item \texttt{Drop.dom\_forget}, \texttt{Drop.dom\_add}: domination after adding one smooth
+    unmarked point.
+  \item \texttt{Unstable.not\_stable\_of\_constant\_bubble},
+    \texttt{Sphere.sphere\_const}: no constant unstable bubble, and no small nonconstant
+    holomorphic sphere.
+\end{itemize}
+
+\subsection{Proof Outline}
+Say that marks $L'$ are \emph{dominated} by marks $L$ of the same centre $c$ if every stable
+trajectory in a small ball around $c$ for $L$ can be marked so that it lies in a given ball
+around $c$ for $L'$.
+\begin{enumerate}
+  \item The universal topology is given by the canonical atlas, and rigid auxiliary marks exist
+    at every trajectory by the tree presentation theorem.
+  \item Marks related by a continuous map of universal curves dominate in one direction
+    (compactness of the universal curve and uniform continuity). This applies to reordering the
+    added marks and to forgetting a mark when the curves remain stable.
+  \item Adding one smooth unmarked point to rigid marks is dominated by the original marks:
+    adding marks converges along sequences of trajectories converging to the centre. Conversely,
+    forgetting the point is dominated: if the nearby curves became unstable after forgetting it,
+    the limit would force a nearby stable trajectory to carry a constant bubble with at most two
+    nodal points, a contradiction.
+  \item Given rigid marks $L$ and $K$ at $c$, add to each the points of the other. The two
+    enlarged sets of marks carry the same points of the glued curve, hence differ by a
+    permutation. Chaining the previous steps shows that $K$ is dominated by $L$.
+  \item Rigid stable curves form an open subset of the coarse moduli space (the universal
+    patches are open maps and have trivial automorphism groups near a rigid point). Since the
+    graph of the centre is compact, marks on a trajectory close to rigid marks are rigid.
+  \item For a set $U$ of classes, let $G$ be the set of classes all of whose representatives, with
+    all rigid marks, have a small ball inside $U$. Then $G\subseteq U$; by the previous two steps
+    and the triangle inequality for graph closeness, $G$ is open in the Gromov topology; and if
+    one ball of one rigid marking lies in $U$, the class of the centre belongs to $G$, by
+    domination and transport of marks along isomorphisms. Hence $[a]$ is interior to $U$ if and
+    only if some ball around $a$ lies in $U$.
+\end{enumerate}
+No assumption beyond those of the target statement is used.
