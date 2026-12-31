@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\title{Flat Reduction of \texttt{XT3\_GW\_REG\_SLICE\_COMP\_FWD} (\texttt{SliceHomeoFwd})}
+\maketitle
+
+We decompose \texttt{ImplicitAtlas.Full.GW.SliceHomeoStages.SliceHomeoFwd} into two independent
+flat sub-obligations defined in \texttt{ImplicitAtlas.Specs.Full.GW.SliceFwdStages}:
+\begin{enumerate}
+  \item \texttt{SliceFwdIncidence} (\texttt{XT3\_GW\_REG\_SLICE\_COMP\_FWD\_INC}):
+    For nonempty index families $B \neq \emptyset$, there exists an open neighborhood $U_1$ of
+    $\langle S.\mathrm{center}, h\rangle$ in $S.\mathrm{Solutions}$ on which every $u_t$ meets
+    each divisor $D_i$ transversally in precisely the $r_i$ distinct points
+    $t.\mathrm{pts}(S.\mathrm{index}\langle i, j\rangle)$.
+  \item \texttt{SliceFwdEmpty} (\texttt{XT3\_GW\_REG\_SLICE\_COMP\_FWD\_EMPTY}):
+    The empty index family case $B = \emptyset$, where stability near the center follows from
+    non-constancy on unstable components and continuity is checked against
+    \texttt{PresentsGromov}.
+\end{enumerate}
+
+In the nonempty case $B \neq \emptyset$, we intersect $U_1$ with the open neighborhoods where
+the assembly cut-off $\chi = 1$ and each relabelling $(t.\mathrm{base}, t.\mathrm{pts}_i)$ lies
+in $(S.\mathrm{lift}\ i).\mathrm{domain}$.
+\begin{itemize}
+  \item \texttt{Build.lean} pulls back smoothness, the fundamental class (via
+    \texttt{ClassBiholo.Basic.proved}), the perturbed Cauchy--Riemann equation, and the fibre
+    identifications (via $(S.\mathrm{lift}\ i).\mathrm{classifies}$), establishing
+    \texttt{StableThickened}, \texttt{S.Same}, and agreement with $a.\mathrm{classOf}$ at
+    $S.\mathrm{center}$.
+  \item \texttt{Cont.lean} proves a parameterized Hausdorff-image continuity theorem on the
+    fibre-product domain of the relabellings and combines it with linearity of $S.\mathrm{coeff}$
+    to establish \texttt{ContinuousOn fwd U} for $\tau(B) = \mathrm{thickenedTopology}\ gm$.
+\end{itemize}
+\end{document}
