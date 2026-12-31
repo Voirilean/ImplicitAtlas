@@ -1,0 +1,35 @@
+\section{Maintenance Note: \texttt{FIX\_HF\_MORSE\_READOUT}}
+
+This maintenance update resolves two specification obstructions identified in
+\texttt{docs/shared/notes/XT3\_HF\_SMALL\_MORSE\_ATLAS-refutation/README.md} and
+\texttt{docs/shared/notes/XT3\_HF\_CONNECTED\_CALCULATION/UNIVERSE\_OBSTRUCTION\_AUDIT.md}.
+
+\begin{enumerate}
+  \item \textbf{Restricting base-metric faithfulness to $r \ge 1$.}
+  In \texttt{Specs/Full/HF/MorseRevisedThickening.lean} (\texttt{RevisedMetricFaithful})
+  and \texttt{Specs/Full/HF/OrdinaryFloerGeometry.lean} (\texttt{Ordinary.MetricFaithful}),
+  the first conjunct is updated from
+  $\forall r,\, \exists D : \mathrm{GraphMetric}(B_m(r)), \dots$
+  to
+  $\forall r,\, 1 \le r \to \exists D : \mathrm{GraphMetric}(B_m(r)), \dots$.
+  Universal curves are only provided for $r \ge 1$ and every thickening datum carries
+  \texttt{core.one\_le\_r : 1 \le r}, so $B_m(0)$ is never used geometrically.
+  The call site in \texttt{Impl/Full/HF/JointGromov/Saturated.lean}
+  (\texttt{self\_mem\_thickenedBall}) is updated to pass \texttt{$\alpha$.1.datum.core.one\_le\_r}
+  without changing any theorem statement.
+
+  \item \textbf{Replacing \texttt{MorseRevisedBReadout.label\_complete} with \texttt{invariant\_cover}.}
+  In \texttt{Impl/Full/HF/MorseEquivariantSubatlas/Atlas.lean}, the field
+  \texttt{label\_complete} previously required the \texttt{Type 0} corner index to surject
+  onto all admissible \texttt{Type 1} thickening indices, which unconditionally implied
+  \texttt{Small.\{0\} (AN.FloerObstruction 1)}.
+  Following Pardon \S 10.6 (Def.\ 10.6.3), \texttt{label\_complete} is replaced by
+  \texttt{invariant\_cover} (placed immediately after \texttt{package} because its type
+  references \texttt{package t}): whenever \texttt{RevisedInvariantCoverStatement (package t)}
+  holds, every point $x$ of each closed stratum $s$ admits a finite set $I$ of selected labels
+  all satisfying \texttt{InvariantRevisedLabel (label t s a)} and a regular chart point
+  $y \in \mathrm{reg}(I)$ in the footprint over $\mathrm{base}(x)$.
+  This preserves the invariant subatlas covering property needed by
+  \texttt{SmallMorseInvariantAtlasStatement} while avoiding any \texttt{Type 0} $\to$
+  \texttt{Type 1} surjectivity requirement.
+\end{enumerate}

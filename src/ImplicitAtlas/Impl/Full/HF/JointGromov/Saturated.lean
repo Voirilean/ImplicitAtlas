@@ -119,7 +119,7 @@ theorem self_mem_thickenedBall (md : ThickenedMetricData J)
   refine ⟨graphClose_self_of_pos md.graph _ hε, graphClose_self_of_pos md.jointAll _ hε, ?_⟩
   intro α
   refine ⟨graphClose_self_of_pos (md.joint α) _ hε, ?_,?_⟩
-  · obtain ⟨D,hD⟩ := hf.1 α.1.datum.core.r
+  · obtain ⟨D,hD⟩ := hf.1 α.1.datum.core.r α.1.datum.core.one_le_r
     letI := D.metric
     rw [hD,dist_self]
     exact hε

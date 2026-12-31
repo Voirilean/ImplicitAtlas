@@ -40,9 +40,15 @@ structure MorseRevisedBReadout (J₀ : MC.CompatibleJ M) (f : X → ℝ) where
   label : ∀ t s, FA.cornerIndex D.toFlowCategoryDiagram B.index t s →
     FloerThickeningIndex U (simplex t) (minus t) (plus t)
   label_injective : ∀ t s, Function.Injective (label t s)
-  label_complete : ∀ t s α, RevisedAdmissibleFor {α} (stratum t s) → α ∈ Set.range (label t s)
   package : ∀ t (J : Finset (FloerThickeningIndex U (simplex t) (minus t) (plus t))),
     RevisedPackageBundle J
+  invariant_cover : ∀ t, RevisedInvariantCoverStatement (package t) →
+    ∀ (s : D.X.Strata t) (x : FA.CornerSpace D.toFlowCategoryDiagram t s),
+      ∃ (I : Finset (FA.cornerIndex D.toFlowCategoryDiagram B.index t s))
+        (y : (B.atlas t s).atlas.charts.space I),
+        (∀ a ∈ I, InvariantRevisedLabel (label t s a)) ∧
+        y ∈ (B.atlas t s).atlas.charts.reg I ∧
+        GA.Foot (B.atlas t s).atlas.transitions ∅ I y ((B.atlas t s).atlas.base x)
   metric_faithful : ∀ t J, RevisedMetricFaithful J (package t J).data.md
   admissible : ∀ t s (I : Finset (FA.cornerIndex D.toFlowCategoryDiagram B.index t s)),
     RevisedAdmissibleFor (I.image (label t s)) (stratum t s)

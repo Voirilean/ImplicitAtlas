@@ -676,7 +676,7 @@ on the actual coefficient spaces. This rules out declaring openness
 using arbitrary unrelated pseudodistances. -/
 def RevisedMetricFaithful (J : Finset (FloerThickeningIndex U σ γm γp))
     (md : RevisedMetricData J) : Prop :=
-  (∀ r, ∃ D : GraphMetric (Bm r), letI := D.metric
+  (∀ r, 1 ≤ r → ∃ D : GraphMetric (Bm r), letI := D.metric
     ∀ x y, md.old.baseDist r x y = dist x y) ∧
   ∀ α : J,
     (∀ z, 0 ≤ md.old.coeffNorm α z) ∧

@@ -198,7 +198,7 @@ attribute [local instance] Package.norm Package.real Package.fd
 
 def MetricFaithful (J : Finset (FloerThickeningIndex U σ γm γp))
     (md : ThickenedMetricData J) : Prop :=
-  (∀ r, ∃ D : GraphMetric (Bm r), letI := D.metric
+  (∀ r, 1 ≤ r → ∃ D : GraphMetric (Bm r), letI := D.metric
     ∀ x y, md.baseDist r x y = dist x y) ∧
   ∀ α : J,
     (∀ z, 0 ≤ md.coeffNorm α z) ∧
