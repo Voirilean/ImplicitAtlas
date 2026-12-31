@@ -1,0 +1,89 @@
+\section{XT3\_HF\_TRAJ\_COMPACT\_MARKS\_NOLOSS: Genus-0 Auxiliary Marking and No-Concentration}
+
+This note documents the formalization of
+\texttt{ImplicitAtlas.Full.HF.TrajCompactSplit.TrajCompactMarksNoLossStep}
+in \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/TrajCompactMarksNoLoss/}.
+The target theorem is exported as
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactMarksNoLoss.Basic.proved}.
+
+\subsection{Architecture and Module Breakdown}
+
+Given a sequence $x : \mathbb{N} \to \mathrm{FloerModuli}\,\sigma\,\gamma_-\,\gamma_+$ of stable
+Hamiltonian Floer trajectories, together with \texttt{TreePresentationAll},
+\texttt{Genus0DMData}, \texttt{ContinuousFibres}, \texttt{FloerEnergyFacts}, and
+\texttt{FloerLocalFacts}, we extract a genus-0 marked subsequence $S : \mathrm{FloerMarkedSeq}\,D\,x$
+satisfying $S.\mathrm{NoConcentration}$ for the combined activity functional
+$\mathrm{floerActivityOn} = \mathrm{floerEnergyOn} + \mathrm{morseVariationOn}$
+(capturing both Floer energy concentration and pure Morse breaking at zero Floer energy).
+
+The proof is organized into eleven modular Lean files:
+\begin{enumerate}
+  \item \texttt{Genus0DM.lean}:
+    Constructs genus-0 tree-stability rigidity
+    (\texttt{genus0\_stable\_rigid}), continuous forgetful maps on genus-0 moduli/universal curves
+    (\texttt{forget\_universal\_genus0}, \texttt{exists\_forget\_last\_s\_genus0}), and extracts an initial
+    marked subsequence $S_{\mathrm{init}} : \mathrm{FloerMarkedSeq}\,D\,x$
+    (\texttt{exists\_initial\_floerMarkedSeq}) via \texttt{TreePresentationAll},
+    \texttt{FloerEnergyFacts.combinatorialBound}, and sequential compactness of
+    $\overline{\mathcal{M}}_{0,2+r}$.
+  \item \texttt{ActivityMeasure.lean}:
+    Constructs the atomless Borel measure \texttt{floerActivityMeasure} on the preimage of a
+    cylinder tree representing \texttt{floerActivityOn}, defines \texttt{ballActivity},
+    \texttt{concentration}, \texttt{ActivityQuantized}, and the concentration potential
+    $\mathrm{potential}\,S\,h : \mathbb{N}\infty$, and proves finiteness
+    (\texttt{potential\_lt\_top}), existence of a potential-maximizing subsequence and finite
+    concentration set (\texttt{exists\_maximizer}), concentration stabilization
+    (\texttt{exists\_concentration\_stable\_subseq}), fiberwise subadditivity under continuous
+    forgetful maps (\texttt{forget\_fiber\_concentration\_le}), and the arithmetic potential drop
+    (\texttt{potential\_lt\_of\_bubble\_data}).
+  \item \texttt{LocalStokes.lean}:
+    Establishes local Stokes estimates in Darboux/symplectic charts on rescaled annuli and
+    cylinders for perturbed Floer maps, bounding symplectic area on small-oscillation domains by
+    boundary loop integrals plus inhomogeneous Hamiltonian terms.
+  \item \texttt{ComplexAnnulus.lean}:
+    Provides holomorphic conformal-modulus and boundary-oscillation geometry for embedded
+    annuli in $\mathbb{C}$ and punctured cylinders, including winding-number classification and
+    uniform strip/annulus comparison estimates.
+  \item \texttt{BreakingStokes.lean}:
+    Handles the main-cylinder breaking regime near vertices of the Floer simplex: given small
+    energy and small oscillation around an uncapped periodic orbit (from
+    \texttt{FloerLocalFacts.breakingNeck}), establishes quantitative action/Stokes bounds on the
+    combined Floer energy and Morse variation across long cylinder necks.
+  \item \texttt{QuantizationCore.lean}:
+    Proves affine shift/scale invariance of \texttt{rescaledFloerEnergy}
+    (\texttt{rescaledFloerEnergy\_shift\_scale}), polar-coordinate integration on annuli
+    (\texttt{polar\_lintegral\_annulus\_eq}), and the uniform small-annulus energy decay estimate
+    (\texttt{small\_annulus\_rescaled\_energy\_le}) combining \texttt{FloerLocalFacts.bubbleNeck}
+    and \texttt{LocalStokes}.
+  \item \texttt{Quantization.lean}:
+    Proves the uniform activity quantum (\texttt{exists\_activity\_quantum}): every point
+    $q \in \overline{\mathcal{C}}_{0,2+r}$ has either $\mathrm{concentration}\,S\,q = 0$ or
+    $\mathrm{ENNReal.ofReal}\,h \le \mathrm{concentration}\,S\,q$, by decomposing a small
+    universal-curve neighborhood of $q$ into finitely many holomorphic annulus pieces avoiding the
+    cylinder ends and bounding each bubble piece, winding-zero main piece, and nonzero-winding
+    main piece.
+  \item \texttt{PatchLift.lean}:
+    Lifts a concentration-stabilized marked subsequence to a rigid genus-0 local universal
+    \texttt{CurvePatch} around the unique fiber point $y_0$ over $q_0$
+    (\texttt{exists\_rigid\_patch\_lift}), constructs auxiliary-mark extensions
+    (\texttt{exists\_extended\_floerMarkedSeq}), and identifies chart activity measures
+    (\texttt{disc\_activity\_measure\_eq}, \texttt{two\_branches\_activity\_eq}).
+  \item \texttt{BubbleSingle.lean}:
+    Executes auxiliary-marking stabilization in the smooth-point regime
+    (\texttt{exists\_bubble\_smooth}) and the smoothing-node regime
+    (\texttt{exists\_bubble\_smoothing\_node}), choosing minimal-radius discs carrying half the
+    local activity and adding three auxiliary markings via \texttt{AddMarks.exists\_three\_marks\_avoiding}
+    so that every fiber point over $q_0$ has concentration at most $m_0/2 + h/8$.
+  \item \texttt{BubbleNode.lean}:
+    Executes auxiliary-marking stabilization in the persistent-node regime
+    (\texttt{exists\_bubble\_persistent\_node}), analyzing both branches meeting the node and
+    adding auxiliary markings on the active branch(es) to enforce the same $m_0/2 + h/8$ bound.
+  \item \texttt{Basic.lean}:
+    Combines \texttt{exists\_maximizer}, \texttt{exists\_concentration\_stable\_subseq},
+    \texttt{exists\_rigid\_patch\_lift}, \texttt{BubbleCore.node\_chart\_setup},
+    \texttt{exists\_bubble\_smooth}, \texttt{exists\_bubble\_smoothing\_node},
+    \texttt{exists\_bubble\_persistent\_node}, \texttt{forget\_fiber\_concentration\_le}, and
+    \texttt{potential\_lt\_of\_bubble\_data} into \texttt{single\_step}, then concludes
+    \texttt{proved : TrajCompactMarksNoLossStep} by well-founded induction on
+    $\mathrm{potential}\,S\,h : \mathbb{N}\infty$.
+\end{enumerate}
