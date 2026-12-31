@@ -1,0 +1,26 @@
+\section{Flat Decomposition of \texttt{XT3\_GW\_REG\_SLICE\_COMP}}
+
+We decompose the local homeomorphism obligation \texttt{SliceHomeo}
+(\texttt{S.Comparison ($\tau$ B) a.classOf} from Pardon B.1.9) into four independent
+\texttt{PROOF} sub-cards specified in \texttt{SliceHomeoStages.lean}:
+
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_SLICE\_COMP\_CENTER}: proves that the slice center
+  \texttt{S.center} is a moduli point of \texttt{S.input} and satisfies
+  \texttt{S.Same $\langle$S.center, h$\rangle$ a.classOf}.
+  \item \texttt{XT3\_GW\_REG\_SLICE\_COMP\_FWD}: constructs a continuous forward map
+  \texttt{fwd} on an open neighborhood $U \ni \langle\texttt{S.center}, h\rangle$
+  mapping the center to \texttt{a.classOf} and preserving \texttt{S.Same}.
+  \item \texttt{XT3\_GW\_REG\_SLICE\_COMP\_BWD}: constructs a continuous local inverse
+  \texttt{bwd} on an open neighborhood $V \ni \texttt{a.classOf}$ mapping
+  \texttt{a.classOf} to $\langle\texttt{S.center}, h\rangle$ and preserving \texttt{S.Same}.
+  \item \texttt{XT3\_GW\_REG\_SLICE\_COMP\_INJ}: establishes local left-injectivity of
+  \texttt{S.Same} on an open neighborhood $W$ of the center and global right-uniqueness
+  of \texttt{S.Same} in \texttt{ThickenedMapSpace}.
+\end{enumerate}
+
+The proof-carrying reduction in \texttt{Comp/Basic.lean} shrinks the neighborhoods via
+$U_1 = U \cap W$, $V_0 = V \cap \texttt{bwd}^{-1}(U_1)$, and
+$U_0 = U_1 \cap \texttt{fwd}^{-1}(V_0)$, then uses continuity on open sets together with
+left-injectivity and right-uniqueness of \texttt{S.Same} to assemble the homeomorphism
+$U_0 \simeq_t V_0$ without any \texttt{sorry}.
