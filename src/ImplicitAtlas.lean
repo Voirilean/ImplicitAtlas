@@ -4046,6 +4046,7 @@ import ImplicitAtlas.Specs.Full.GA.Thickenings
 import ImplicitAtlas.Specs.Full.GA.VirtualOrientation
 import ImplicitAtlas.Specs.Full.GW.AtlasCoverage
 import ImplicitAtlas.Specs.Full.GW.AtlasFamily
+import ImplicitAtlas.Specs.Full.GW.AtlasFamilyDecode
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibres
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibresPieces
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibresSpaces
