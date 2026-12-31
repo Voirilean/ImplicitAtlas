@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+\section*{Pardon B.7.3--4: Parallel Transport and Gluing Matrix Defect}
+
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyNeck.Commutator} by constructing explicit matrix-valued coefficients
+$M_{p,j,b}, K_{p,j,b} : \mathrm{PlaneCoord} \to (I.R \to_L \mathrm{Values}\,I)$ on the open neck cylinder
+$\mathrm{interior}(p_j) = \{y \mid 0 < y_1 < 6S\}$ ($S = \mathrm{length}(p_j)$) and establishing both the exact
+pointwise commutator identity and uniform $C^\infty$ / $O(e^{-y_1})$ derivative bounds.
+
+\subsection*{1. Pointwise Matrix Commutator Identity (\texttt{Transport.lean}, \texttt{Algebra.lean})}
+Let $\rho(s) = \chi(4S - s)$ be the pregluing cutoff, $T_{p,j,b}(y) : I.R \to_L I.R$ the node-frame parallel-transport
+conjugate along $u_0 \to u_p$, and $T^{\mathrm{form}}_{p,j,b}(y)$ its induced action on $\mathrm{Values}\,I$.
+Because parallel transport preserves the almost complex structure $J$, the fixed Cauchy--Riemann symbol commutes with
+$T_{p,j,b}$: $\mathrm{symbol}_j(T_{p,j,b}(y) \circ L) = T^{\mathrm{form}}_{p,j,b}(y)(\mathrm{symbol}_j(L))$.
+Using $w.\mathrm{Insert}(p,\mathrm{false})$ for $w.\mathrm{forward}\,p\,\xi$, $w.\mathrm{Return}(p,\eta)$ together with
+$\rho(s) = \rho(s)\,\mathrm{cut.b}(s - 3S)$ (since $\mathrm{cut.b}(t) = 1$ for $t \le -1$), and the seam pullback
+$\mathrm{neckForm}_{\mathrm{true}}(y) = -\mathrm{neckForm}_{\mathrm{false}}(\mathrm{seam}(y))$, we obtain
+\[
+  \mathrm{neckForm}_p(D_p(\mathrm{forward}_p \xi) - \eta)_{j,\mathrm{true}}(y)
+  = \mathrm{expansion}(p_j, M, K, f_0, v, y)
+\]
+with
+\[
+  M_b(y) = \rho(y_1)\Bigl(\mathrm{symbol}_j \circ (dT_b(y))^{\mathrm{flip}} + R_j(x_{p,b}, dx_{p,b})\circ T_b(y)
+  - T^{\mathrm{form}}_b(y)\circ R_j(x_{0,b}, dx_{0,b})\Bigr),
+\]
+\[
+  K_b(y) = \mathrm{symbol}_j \circ \mathrm{smulRightL}(d(\rho \circ \mathrm{pr}_1)(y)).
+\]
+
+\subsection*{2. Smoothness and Exponential Decay (\texttt{Decay.lean}, \texttt{PositionDecay.lean}, \texttt{Germ.lean}, \texttt{Bounds.lean})}
+\begin{itemize}
+  \item Writing $\mathrm{disc}(y) = \exp(-y_1 + 2\pi i y_0)$ gives
+  $D^m \mathrm{disc}(y) = \mathrm{disc}(y)\cdot D^m \mathrm{disc}(0)$, hence
+  $\|D^m \mathrm{disc}(y)\| \le C_m e^{-y_1}$. Composing with the smooth branch logarithm $\mathrm{branchLog}_{j,b}$
+  (which vanishes at $0$) and multiplying by the shifted cutoff $\chi(S - y_1)$ yields uniform
+  $O(e^{-y_1})$ derivative bounds on $x_{0,b}$ and $x_{p,b}$ for $1 \le y_1 < 5S - 1$.
+  \item On $0 < y_1 < 5S$, $T_{p,j,b}(y) = \mathrm{transportGerm}_j(x_{0,b}(y), x_{p,b}(y))$, where
+  $\mathrm{transportGerm}_j : I.V \times I.V \to (I.R \to_L I.R)$ is a fixed $C^\infty$ map on a ball around $0$.
+  \item For $0 < y_1 < S - 1$, $x_{p,b} = x_{0,b}$ and $T_b = \mathrm{id}$, so $M_b \equiv 0$; for $y_1 > 4S$,
+  $\rho \equiv 0$, so $M_b \equiv 0$. On $S - 1 \le y_1 \le 4S$, taking $S$ sufficiently large (i.e.\ $p$ in a
+  small neighbourhood of $0$) puts $(x_{0,b}, x_{p,b})$ and the $1$-jets $(x_{0,b}, dx_{0,b})$, $(x_{p,b}, dx_{p,b})$
+  inside compact sub-balls of the domains of $\mathrm{transportGerm}_j$ and $R_j$. Inductive composition and Leibniz
+  bounds then yield $\|D^l M_b(y)\| \le C e^{-y_1}$ and $\|D^l K_b(y)\| \le C$ for all $l \le g.D.k - 1$.
+\end{itemize}
+\end{document}
