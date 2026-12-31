@@ -285,12 +285,14 @@ def CompactSq {ι : Type} [Fintype ι] (k : ℕ) (f : PlaneCoord → ι → ℝ)
     HasWeightedNormSq (MeasureTheory.volume.restrict (disk 1)) k 0 (fun _ => 0) 0 (pieceJets 0 f J) r
 
 /- One neck or two ends. The two copies of the constant term are
-intentional on the nodal fibre. -/
+intentional on the nodal fibre. Continuity is required on the closed cylinder
+only: the transport to the node is controlled there and not on the collars of
+`wide`, where the compact disks already give continuity. -/
 open Classical in
 def CylSq {ι : Type} [Fintype ι] (src : Bool) (k : ℕ) (δ : ℝ) (a : ℂ)
     (f : Bool → PlaneCoord → ι → ℝ) (v : ι → ℝ) (r : ℝ) : Prop :=
   let piece := fun (kind : PieceKind) (b : Bool) (c : ι → ℝ) (s : ℝ) =>
-    ContinuousOn (f b) (wide a) ∧ IsPeriodicIn kind.region (f b) ∧
+    ContinuousOn (f b) {y | valid a (y 1)} ∧ IsPeriodicIn kind.region (f b) ∧
     (if src then kind.IsConstant (f b) c else c = 0) ∧
     HasPieceNormSq kind.region 0 k δ c (f b) s
   if a = 0 then ∃ x y, piece .bubbleEnd true v x ∧ piece .bubbleEnd false v y ∧ r = x + y
