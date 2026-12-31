@@ -1091,6 +1091,7 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Build.Relabel
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Build.TangentOps
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Bwd.Elliptic.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Bwd.Elliptic.Core
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Bwd.Nonempty.Remark.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Center.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Reg.AutFlow
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Reg.AutKernel
