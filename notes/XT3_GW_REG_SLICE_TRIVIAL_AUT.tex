@@ -1,0 +1,73 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\title{XT3\_GW\_REG\_SLICE\_TRIVIAL\_AUT: Trivial automorphisms persist near the centre of a slice}
+\begin{document}
+\maketitle
+
+\section{Statement and scope}
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition~9.2.4, Proposition~9.2.6 and
+Appendix~B.1.
+
+Let $a$ be a stable $I$-thickened map and $S$ a slice at $a$. Assume that the atlas is holomorphic,
+that $S$ is assembled, and that every element of $\mathrm{Aut}(a)$ (\texttt{thickAut}) is the
+identity. Then for all solutions $t$ of the slice near its centre, every stable representative $b$
+of the class of $t$ (\texttt{S.Same t b.classOf}) has $\mathrm{Aut}(b)=1$.
+
+``Near'' refers to the topology of the solution space of the slice. No statement is made here about
+the image of the comparison map in the thickened moduli space.
+
+\section{Proof}
+\subsection*{$I \neq \emptyset$}
+An automorphism of $b$ preserves the framing, which is injective
+(\texttt{Vertical.thickAut\_trivial}).
+
+\subsection*{$I = \emptyset$}
+In order to stabilise nearby solutions by points which persist, we label all the crossings of the
+central curve with the incidence divisor $D$. The field
+\texttt{Stabilizer.transverse} says that every $z \in u^{-1}(D)$ is neither a node nor a mark and
+that the normal derivative at $z$ is surjective; hence no further generic auxiliary points have to
+be chosen.
+
+\begin{enumerate}
+\item \textbf{Reduction} (\texttt{Main.hasAut\_of\_same}). Transporting an automorphism of $b$ through
+the identifications in \texttt{S.Same} gives a nontrivial automorphism of the domain of $t$, with
+its original $n$ marks, preserving the map of $t$. Suppose such automorphisms $\tau_t$ exist along
+an ultrafilter tending to the centre.
+
+\item \textbf{Persistence of crossings} (\texttt{Analytic.exists\_unique\_crossing},
+\texttt{Persist.local\_crossing}, \texttt{Persist.persist}). The set $u^{-1}(D)$ is finite, each of
+its points $z$ continues to a crossing $y_z(t)$ of $t$ with $y_z(t)\to z$, and eventually there are
+no other crossings. Convergence in the graph topology gives $C^0$ convergence in local coordinates
+(\texttt{Graph.uniform\_coordinates}); since the solutions of the Cauchy--Riemann equation
+converge in $C^1$, a $C^1$-small perturbation of a submersion has exactly one zero.
+
+\item \textbf{Limits of identifications} (\texttt{Limit.limit}). Label all crossings and compare the
+two labellings (the given one and the one permuted by the automorphism) in versal families of type
+$(g,n+r)$ (\texttt{Chart.labelled\_chart}). Separatedness of the coarse moduli space gives an
+isomorphism of the central labelled curves, and hence $\sigma_0$ on the central domain such that
+$x_t \to z$ implies $\tau_t x_t \to \sigma_0 z$. By continuity of the maps and of the marks,
+$\sigma_0 \in \mathrm{Aut}(a)$, so $\sigma_0 = \mathrm{id}$.
+
+\item \textbf{Rigidity} (\texttt{Main.no\_family}). Each $\tau_t$ permutes the crossings. The
+permutation is constant along the ultrafilter, and $\tau_t y_z(t)\to z$ by step~3, so $\tau_t$ fixes
+every $y_z(t)$. Thus $\tau_t$ is an automorphism of the curve with all crossings labelled, and it
+acts on the fibre of the versal family through an element $\gamma_t$ of the finite group of the
+chart. Along the ultrafilter $\gamma_t=\gamma$ is constant; $\gamma$ fixes the central base point
+and, by step~3, every point of the central fibre. The uniqueness clause of \texttt{CurvePatch.full}
+for the identity gives $\gamma=1$. Hence $\tau_t=\mathrm{id}$, a contradiction.
+\end{enumerate}
+
+\section{Declarations}
+All in \texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceTrivialAut}:
+\begin{itemize}
+\item \texttt{Main.proved} --- the locked target; also \texttt{Main.HasAut},
+\texttt{Main.hasAut\_of\_same}, \texttt{Main.no\_family}.
+\item \texttt{Limit.limit}, \texttt{Limit.stable\_remark}, \texttt{Limit.ultra\_exists}.
+\item \texttt{Chart.labelled\_chart}, \texttt{Chart.legal\_new}.
+\item \texttt{Persist.persist}, \texttt{Persist.local\_crossing}, \texttt{Persist.cauchyRiemann}.
+\item \texttt{Lift.exists\_fibre\_chart}.
+\item \texttt{Graph.uniform\_coordinates}, \texttt{Graph.exists\_tendsto}, \texttt{Graph.tendsto\_map}.
+\item \texttt{Analytic.unique\_zero\_of\_C1}, \texttt{Analytic.exists\_unique\_crossing}.
+\end{itemize}
+\end{document}
