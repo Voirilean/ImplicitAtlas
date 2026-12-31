@@ -1,0 +1,63 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Local Tubular Rigidity of Autonomous Vertex Floer Cylinders (\texttt{XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_CYL\_GAP\_RIGID})}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement}
+We prove \texttt{ImplicitAtlas.Full.HF.TrajCompactEnergyCylGapSplit.TrajCompactEnergyCylGapRigidStep}
+(Pardon \S C.11, Prop.~C.11.1): for any closed symplectic manifold $(X, \omega)$ modeled on a finite-dimensional real normed space $E$, any Floer Hamiltonian simplex $\sigma$ of dimension $n$, and any vertex $v \in \mathrm{Fin}(n+1)$, there exists an open neighborhood $N \subseteq X \times X$ of the diagonal $\Delta_X$ such that every finite-energy smooth autonomous Floer cylinder $u : S^1 \times \mathbb{R} \to X$ at vertex $v$ that converges uniformly to $\gamma_0.\mathrm{angleLoop}$ as $s \to -\infty$ and satisfies $(u(t, s), \gamma_0.\mathrm{angleLoop}(t)) \in N$ for all $(t, s) \in S^1 \times \mathbb{R}$ must satisfy $u(t, s) = \gamma_0.\mathrm{angleLoop}(t)$ for all $(t, s)$.
+
+Note that while the specification carries \texttt{RevisedNeckAnalysis} in its hypotheses, the connecting-cylinder statement in \texttt{Specs/Full/AN/NeckDecay.lean} requires \texttt{ContDiff ℝ ⊤} (real-analytic regularity in Mathlib v4.16.0), whereas $\sigma$'s Hamiltonians, almost complex structures, and smooth Floer cylinders only carry $C^\infty$ regularity (\texttt{ContMDiff ... ∞}). Our proof instead uses a direct $C^\infty$ symplectic-action and rectangle-Stokes argument in the orbit-flow frame, requiring only \texttt{CappedGeometryAll} (specifically \texttt{FlowStatement M}) and $C^2$ regularity.
+
+\section{Proof Architecture and Lean Declarations}
+All declarations live in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactEnergyCylGapRigid}.
+
+\begin{enumerate}
+\item \textbf{Vertex Hamiltonian flow and finiteness of fixed points} (\texttt{VertexFlow.lean}):
+  \begin{itemize}
+  \item \texttt{vertexHamiltonian}: packages $\sigma.\mathrm{hamiltonian}(\mathrm{vertex}\ v)$ as an \texttt{HF.Hamiltonian M}.
+  \item \texttt{flow\_eq\_vertexFlow\_on\_Icc}, \texttt{flow\_regular}: identifies the flow from \texttt{FlowStatement M} with $(\sigma.\mathrm{flow}\ v).\mathrm{evolution}$ on $[0, 1]$ by interval ODE uniqueness, transferring nondegeneracy to \texttt{HF.Regular}.
+  \item \texttt{mkVertexFlowData}, \texttt{VertexFlowData.fixed\_finite}: constructs the global two-sided smooth periodicized flow $\phi : \mathbb{R} \times X \to X$ via \texttt{globalFlow\_of\_flowStatement} and proves finiteness of $\{x \in X \mid \phi_1(x) = x\}$ via \texttt{timeOne\_fixed\_finite}.
+  \item \texttt{VertexFlowData.uncappedOrbit\_eq\_phi}, \texttt{VertexFlowData.uncappedOrbit\_angleLoop\_eq\_phi}: identifies every uncapped 1-periodic orbit $\gamma_0$ with $\tau \mapsto \phi_\tau(\gamma_0(0))$.
+  \end{itemize}
+
+\item \textbf{Symplecticity of the global Hamiltonian flow} (\texttt{SymplecticFlow.lean}):
+  \begin{itemize}
+  \item \texttt{chartSympForm\_closed}, \texttt{lie\_deriv\_chartSympForm\_eq\_zero}: expresses $d\omega = 0$ and Cartan's magic formula $\mathcal{L}_{X_H}\omega = 0$ in extended charts.
+  \item \texttt{phi\_symplectic}, \texttt{phi\_mfderiv\_injective}: proves $\phi_t^*\omega = \omega$ for all $t \in \mathbb{R}$ by showing $\frac{d}{dt}(\phi_t^*\omega) = 0$ via symmetry of mixed second derivatives, hence $d\phi_t(x)$ is everywhere bijective.
+  \end{itemize}
+
+\item \textbf{Local Poincar\'e lemma and rectangle Stokes identity} (\texttt{PoincareLemma.lean}, \texttt{RectangleStokes.lean}):
+  \begin{itemize}
+  \item \texttt{conePrimitive}, \texttt{hasFDerivAt\_conePrimitive}, \texttt{conePrimitive\_extDeriv} (\texttt{PoincareLemma.lean}): constructs the radial cone primitive $\lambda(y) = \int_0^1 s\,\omega(y_0 + s(y - y_0))(y - y_0)\,ds$ on $B(y_0, r_0)$ satisfying $d\lambda = \omega$.
+  \item \texttt{coneScalar}, \texttt{hasFDerivAt\_coneScalar} (\texttt{PoincareLemma.lean}) and \texttt{exists\_pullback\_potential} (\texttt{RectangleStokes.lean}): for a local symplectomorphism $\Psi : B(y_0, r_1) \to B(y_0, r_0)$, constructs $f_{\mathrm{pot}}$ with $f_{\mathrm{pot}}(y_0) = 0$ and $df_{\mathrm{pot}} = \Psi^*\lambda - \lambda$.
+  \item \texttt{rectangle\_stokes} (\texttt{RectangleStokes.lean}): for any $C^2$ strip $v : U \times \mathbb{R} \to B(y_0, r_1)$ ($[0,1] \subseteq U$ open) with $v(0, s) = \Psi(v(1, s))$ and $a \le b$,
+  \[
+    \int_a^b \int_0^1 \omega(v(\tau,s))(\partial_s v, \partial_\tau v)\,d\tau\,ds
+    = \mathcal{A}(b) - \mathcal{A}(a),
+  \]
+  where $\mathcal{A}(s) = \int_0^1 \lambda(v(\tau,s))(\partial_\tau v)\,d\tau + f_{\mathrm{pot}}(v(1,s))$.
+  \end{itemize}
+
+\item \textbf{Local IFT orbit tube and uniform coercivity} (\texttt{OrbitCoercivity.lean}, \texttt{OrbitTube.lean}):
+  \begin{itemize}
+  \item \texttt{exists\_orbit\_coercivity}: uses compactness of $[0, 1] \times \overline{B}(y_0, r_1) \times S(0, 1)$ and tameness $\sigma.\mathrm{tame}$ to obtain $c_1 > 0$ with $c_1 \|\xi\|^2 \le \omega(d\phi_\tau(\psi(\xi)), J\,d\phi_\tau(\psi(\xi)))$.
+  \item \texttt{exists\_localFlowPatch}, \texttt{exists\_orbitTubeData}: applies the inverse function theorem to $(\tau, y) \mapsto (\tau, c_p(\phi_\tau(c_0^{-1}(y))))$ and compactness of $[0, 1]$ to build an open neighborhood $N_{x_0} \supseteq \Delta_X$ and $U \supseteq [0, 1]$ admitting unique $C^2$ lifts $f : U \times \mathbb{R} \to B(y_0, r_1)$ with $\phi_\tau(c_0^{-1}(f(\tau, s))) = w(\tau, s)$, where $y_0$ is the unique fixed point of $\Psi(y) = c_0(\phi_1(c_0^{-1}(y)))$ in $\overline{B}(y_0, r_1)$.
+  \end{itemize}
+
+\item \textbf{Cylinder lift, vanishing energy, and assembly} (\texttt{CylinderLift.lean}, \texttt{AnalysisHelpers.lean}, \texttt{Rigidity.lean}, \texttt{Basic.lean}):
+  \begin{itemize}
+  \item \texttt{contMDiff\_cylinder\_lift}, \texttt{autonomous\_density\_identities}, \texttt{mfderiv\_phi\_comp\_time}, \texttt{cylinder\_lift\_properties} (\texttt{CylinderLift.lean}): lifts an $N_{x_0}$-close cylinder $u$ to $f$ with $f(0,s) = \Psi(f(1,s))$, proves $2\pi\,\rho(2\pi\tau,s) = \omega_0(f)(\partial_s f, \partial_\tau f)$, and establishes $(c_1/(2\pi)^2)\|\partial_\tau f\|^2 \le \rho(2\pi\tau, s)$.
+  \item \texttt{exists\_vanishing\_slices}, \texttt{lintegral\_Ico\_prod\_univ\_swap}, \texttt{tendsto\_L1\_of\_L2\_zero}, \texttt{eq\_zero\_of\_rectangle\_action\_vanishing}, \texttt{tendsto\_unique\_fixed\_of\_disp\_zero} (\texttt{AnalysisHelpers.lean}) and \texttt{constant\_of\_mfderiv\_eq\_zero}, \texttt{rigid\_for\_orbit} (\texttt{Rigidity.lean}): finite energy yields sequences $a_k \le -k$ and $b_k \ge k$ with $\int_0^1 \|\partial_\tau f(\tau, s_k)\|^2\,d\tau \to 0$. Along both sequences, $\|\Psi(f(1,s_k)) - f(1,s_k)\| \to 0$, forcing $f(1,s_k) \to y_0$ by isolated fixed-point compactness, hence $\mathcal{A}(a_k) \to 0$ and $\mathcal{A}(b_k) \to 0$. Rectangle Stokes forces $\rho \equiv 0$, hence $\partial_s u \equiv 0$; connectedness of $\mathbb{R}$ and uniform $-\infty$ convergence give $u(t, s) = \gamma_0.\mathrm{angleLoop}(t)$.
+  \item \texttt{Basic.proved} (\texttt{Basic.lean}): takes the finite intersection $N = \bigcap_{x_0 \in \mathrm{Fix}(\phi_1)} N_{x_0}$ and concludes \texttt{TrajCompactEnergyCylGapRigidStep}.
+  \end{itemize}
+\end{enumerate}
+
+\end{document}
