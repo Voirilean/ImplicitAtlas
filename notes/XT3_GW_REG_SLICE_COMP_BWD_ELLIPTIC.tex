@@ -1,0 +1,52 @@
+\section{Local $C^1$ Elliptic Stability for Perturbed $J$-Holomorphic Maps}
+
+\paragraph{Reference.}
+John Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Lemma~B.1.9.
+
+\paragraph{Statement (\texttt{PerturbedC1Close}).}
+Let $E$ be a finite-dimensional real normed space, $V \subseteq E$ an open set, and $A : V \to \mathrm{End}_{\mathbb{R}}(E)$ a smooth family of linear complex structures ($A(y)^2 = -\mathrm{id}_E$ for all $y \in V$). Suppose $u_0 : B(0,1) \to V$ and $F_0 : B(0,1) \times V \to E$ are smooth and satisfy the inhomogeneous Cauchy--Riemann equation
+\[
+  \partial_y u_0(z) - A(u_0(z))\,\partial_x u_0(z) = F_0(z, u_0(z)), \qquad z \in B(0,1).
+\]
+Then for every $r \in (0,1)$ and $\varepsilon > 0$, there exists $\delta > 0$ such that for every smooth $u : B(0,1) \to V$ and $F : B(0,1) \times V \to E$ satisfying
+\[
+  \partial_y u(z) - A(u(z))\,\partial_x u(z) = F(z, u(z)), \qquad z \in B(0,1),
+\]
+if $\|u(z) - u_0(z)\| < \delta$ on $B(0,1)$, and if
+\[
+  \|F(z,p) - F_0(z,p)\| < \delta \quad\text{and}\quad \|DF(z,p) - DF_0(z,p)\| < \delta
+\]
+for all $z \in B(0,1)$ and $p \in V$ with $\|p - u_0(z)\| < \delta$, then
+\[
+  \|Du(z) - Du_0(z)\| < \varepsilon \qquad \text{for all } z \in B(0,r).
+\]
+
+\paragraph{Proof Overview.}
+The proof is organized into two modules under
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Bwd.Elliptic}:
+
+\begin{enumerate}
+  \item \textbf{Quantitative local Cauchy--Beurling $C^1$ estimate (\texttt{Core.lean}).}
+  In complex coordinates $\mathbb{C}^n$, let $\mathrm{dev}_I(M) := \tfrac{1}{2}(\mathrm{id} + iM)$ measure the deviation of a real-linear operator $M$ from $i$. Using the Cauchy--Beurling operators $(T, S)$ from \texttt{GromovLocal.Regularity.Smooth} and a quantitative Neumann-series fixed point in $C^{0,1/2}$ (\texttt{exists\_fixed\_quant}, \texttt{c1\_bound\_at\_zero}), we establish \texttt{local\_dbar\_c1\_bound}: there exist $\varepsilon_1, C_1 > 0$ depending only on $n$ such that any $C^1$ map $w : B(0,4) \to \mathbb{C}^n$ solving
+  \[
+    \partial_y w(z) - A_e(z)\,\partial_x w(z) = R(z) \qquad (|z| \le 3)
+  \]
+  with $C^0$ and Lipschitz bounds $(a_w, L_w)$, $(a_b, L_b)$, $(a_R, L_R)$ on $w$, $\mathrm{dev}_I \circ A_e$, and $R$ respectively, satisfies
+  \[
+    \|Dw(0)\| \le C_1\!\left(a_w + a_R + \sqrt{a_w(a_w + L_w)} + \sqrt{a_R(a_R + L_R)}\right)
+  \]
+  whenever $a_b \le \varepsilon_1$ and $\sqrt{a_b(a_b + L_b)} \le \varepsilon_1$. The $C^{0,1/2}$ bounds for the cut-off equation are obtained by interpolating between $C^0$ and Lipschitz norms (\texttt{holBd\_of\_bound\_lip}, \texttt{holBd\_cutoff\_mul}).
+
+  \item \textbf{Contradiction argument with Hofer rescaling (\texttt{Basic.lean}).}
+  Arguing by contradiction, suppose there exist $r \in (0,1)$, $\varepsilon > 0$, and sequences $(u_k, F_k, z_k)$ with $\delta_k = (k+1)^{-1}$ and $\|Du_k(z_k) - Du_0(z_k)\| \ge \varepsilon$. Set $r_1 = (r+1)/2$ and $r_2 = (r_1+1)/2$.
+  \begin{itemize}
+    \item \emph{Case 1: Unbounded gradients on $\overline{B(0, r_1)}$ (\texttt{case\_unbounded}).}
+    Applying Hofer's point-picking lemma (\texttt{Mathlib.Analysis.Hofer}) on $\overline{B(0, r_2)}$ produces points $x_j \in \overline{B(0, r_2)}$ and radii $\varepsilon_j > 0$ with $L_j := \|Du_{k_j}(x_j)\| \to \infty$, $\varepsilon_j L_j \to \infty$, and $\|Du_{k_j}(y)\| \le 2 L_j$ on $\overline{B(x_j, \varepsilon_j)}$. Passing to a convergent subsequence $x_j \to x_\infty$, choosing complex coordinates $e : E \simeq_{\mathbb{R}} \mathbb{C}^n$ for $A(u_0(x_\infty))$, and rescaling $w_m(\zeta) = e(u_{k}(x + L^{-1}\zeta) - u_0(x))$ on $B(0,4)$, the quantities $a_w, a_b, a_R$ tend to $0$ while $L_w, L_b, L_R$ remain uniformly bounded. Thus \texttt{local\_dbar\_c1\_bound} forces $\|Dw_m(0)\| \to 0$, contradicting $1 = \|L^{-1} Du_k(x)\| \le \|e^{-1}\|\,\|Dw_m(0)\|$.
+    \item \emph{Case 2: Uniformly bounded gradients $\|Du_k\| \le M$ on $\overline{B(0, r_1)}$ (\texttt{case\_bounded}).}
+    Passing to a convergent subsequence $z_k \to z_\infty \in \overline{B(0,r)}$ and choosing complex coordinates $e$ for $A(u_0(z_\infty))$, the difference $u_k - u_0$ solves
+    \[
+      \partial_y(u_k - u_0) - A(u_k)\,\partial_x(u_k - u_0) = (A(u_k) - A(u_0))\,\partial_x u_0 + F_k(\cdot, u_k) - F_0(\cdot, u_0).
+    \]
+    Fixing a sufficiently small scale $\rho > 0$ so that $a_b$ and $L_b$ stay within the $\varepsilon_1$ threshold for large $k$, and rescaling $w_m(\zeta) = e(u_k(z_k + \rho\zeta) - u_0(z_k + \rho\zeta))$, we obtain $a_w, a_R \to 0$ with $L_w, L_R$ uniformly bounded. Applying \texttt{local\_dbar\_c1\_bound} forces $\|Dw_m(0)\| \to 0$, contradicting $\|Du_k(z_k) - Du_0(z_k)\| \ge \varepsilon$.
+  \end{itemize}
+\end{enumerate}

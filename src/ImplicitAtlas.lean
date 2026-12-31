@@ -1004,6 +1004,8 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.ModelCycle
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.Transition
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.OrientCriterion.Zero
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.RegularImage.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Bwd.Elliptic.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Bwd.Elliptic.Core
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Center.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Stab.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Stab.Disk
