@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{Uniform Total Energy Bound for Floer Trajectories (Pardon \S C.1)}
+\author{ImplicitAtlas Formalization Notes (\texttt{XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_BOUND})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement}
+Given a closed symplectic manifold $(X,\omega)$, a Floer Hamiltonian simplex $\sigma$ of dimension $n$, and capped periodic orbits $\gamma_- \in \sigma.\mathrm{Orbit}(0)$, $\gamma_+ \in \sigma.\mathrm{Orbit}(n)$, we prove that there exists $E_{\max} \in \mathbb{R}_{\ge 0}$ such that every broken Floer trajectory $a$ of length $k$ from $\gamma_-$ to $\gamma_+$ satisfies
+\[
+  \mathrm{floerTotalEnergy}(\sigma, a) =
+  \sum_{i=0}^{k-1} E_{\mathrm{main}}(a, i) + \sum_{c \text{ bubble}} E_{\mathrm{bubble}}(a, c) \le E_{\max}.
+\]
+
+\section{Proof Architecture}
+If no trajectory from $\gamma_-$ to $\gamma_+$ exists, $E_{\max} = 0$ suffices. Otherwise, fix a reference trajectory $a_0$ (of length $k_0$) from $\gamma_-$ to $\gamma_+$.
+
+\subsection{Pointwise Energy Identity and Rectangle Integral}
+In \texttt{FloerIdentity}, \texttt{FloerDeriv}, \texttt{RectIntegral}, and \texttt{FloerIntegral}, we differentiate the Floer Hamiltonian along each main cylinder $u_i(t,s)$ and Morse flow line $\lambda_i(s) \in \Delta^n$:
+\[
+  \frac{1}{2}|\partial_s u_i|^2 + \frac{1}{2}|\partial_t u_i - X_{H_{\lambda_i(s), t/(2\pi)}}|^2
+  = \omega(\partial_s u_i, \partial_t u_i)
+  + \frac{1}{2\pi}\partial_s\bigl(H_{\lambda_i(s)}(u_i(t,s), t/(2\pi))\bigr)
+  - \frac{1}{2\pi}(\partial_\lambda H)(\lambda_i'(s)).
+\]
+Using compactness of $\Delta^n \times X \times S^1$ and monotonicity of the simplex coordinates along the Morse flow line, we bound the parameter-derivative term by $C_H \sum_j \lambda_{i,j}'(s)$. Integrating over $[0,2\pi] \times [R_1, R_2]$ gives
+\[
+  E_{\mathrm{main}}(a, i; [R_1, R_2])
+  \le \int_{R_1}^{R_2}\!\int_0^{2\pi} u_i^*\omega
+  + \frac{1}{2\pi}\int_0^{2\pi}\!\bigl(H_{\lambda_i(R_2)}(u_i(t,R_2), \tfrac{t}{2\pi}) - H_{\lambda_i(R_1)}(u_i(t,R_1), \tfrac{t}{2\pi})\bigr)\,dt
+  + C_H\bigl(\mathrm{coordSum}(\lambda_i(R_2)) - \mathrm{coordSum}(\lambda_i(R_1))\bigr).
+\]
+
+\subsection{Bubble Sphere Area Bound}
+In \texttt{BubbleArea}, every non-main bubble branch $c$ is a smooth $J$-holomorphic sphere on $\mathbb{C}P^1$. By the Gromov energy bound from \texttt{GromovEnergyBound}, its energy is bounded above by the cohomological symplectic pairing $\omega_{\mathrm{val}}([u_c]) \ge 0$.
+
+\subsection{Smooth-Strip Stokes Formula and Collar Area Estimate}
+In \texttt{StripChains}, \texttt{CylinderStokes}, and \texttt{StripHomology}, we evaluate the local symplectic cochain $\mathrm{val}_X$ on barycentrically subdivided singular $2$-chains of smooth strips $[a,b] \times [0,2\pi] \to X$:
+\[
+  \mathrm{ev}(\mathrm{val}_X, \mathrm{Sp}_m(\mathrm{stdStripChain}(F, a, b)))
+  = \int_a^b\!\int_0^{2\pi} F^*\omega + \mathrm{loopBdVal}_m(F(\cdot, b)) - \mathrm{loopBdVal}_m(F(\cdot, a))
+\]
+for all sufficiently large subdivision levels $m$, and prove that $\mathrm{ev}(\mathrm{val}_X, \mathrm{Sp}_m(c)) = 0$ for any singular $2$-boundary $c$.
+
+In \texttt{SmoothRetract}, \texttt{CollarArea}, \texttt{SimplexChart}, \texttt{TameBounds}, \texttt{SliceSelect}, \texttt{CylinderCollar}, \texttt{HamEndLimit}, \texttt{PieceStokes}, and \texttt{PieceApprox}, we embed $X$ smoothly into $\mathbb{R}^N$ with a smooth tubular retraction $R$, construct smooth collars connecting sufficiently far asymptotic slices $u_i(\cdot, R_1), u_i(\cdot, R_2)$ to the limiting orbits $\gamma_i^-, \gamma_i^+$, and select low-energy slices via the finite-energy condition so that the collar symplectic areas are arbitrarily small ($< \varepsilon/2$). Combining this with the homology invariance of \texttt{StripHomology} gives, for each piece $i$ and arbitrarily large $N$, slices $R_1 \le -N < 0 < N \le R_2$ approximating $\mathrm{ev}(\mathrm{val}_X, \mathrm{Sp}_m(\mathrm{compactCylMap}_i))$ up to $1/(k+1)$.
+
+\subsection{Reference-Trajectory Homology Telescoping}
+In \texttt{TrajHomology} and \texttt{Basic}, we assemble the singular $2$-chain $\mathrm{trajSingChain}(a)$ of all compactified main cylinders and bubble spheres. By the piece-by-piece cap homology condition on $a$ and $a_0$, $\mathrm{trajSingChain}(a) - \mathrm{trajSingChain}(a_0)$ is a singular $2$-boundary, so their $\mathrm{val}_X$ evaluations coincide for all large $m$. Summing over $i \in \mathrm{Fin}\,k$ telescopes $\mathrm{loopBdVal}_m$, the Hamiltonian boundary integrals, and $\mathrm{coordSum}$, cancelling the intermediate orbits and leaving a uniform constant $B$ depending only on $a_0$, $\sigma$, $\gamma_-$, and $\gamma_+$. Passing $N \to \infty$ via monotone convergence yields $\mathrm{floerTotalEnergy}(\sigma, a) \le B$.
+
+\end{document}
