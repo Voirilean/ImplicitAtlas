@@ -1,0 +1,27 @@
+\section*{Pardon B.2, B.4: Open Cover and Smooth Frame Transitions on Normalized Fibres}
+
+\paragraph{Goal.}
+For a good plumbing family $g$ (\texttt{g.Good}), prove \texttt{AtlasFamilyFibresPieces.Cover}: on a neighbourhood of $0 \in P$ (in fact for all $p \in \Omega$),
+\begin{enumerate}
+  \item every point $x$ of the normalized Riemann surface $\widetilde{C}_p$ whose image $\nu_p(x)$ lies in the regular locus is covered by the open \texttt{inner} domain of some patch $b$ (either a unit disk $D_1$ or an open cylinder/end, taking only the \texttt{true} side on finite necks);
+  \item for every patch $a$ and every $z \in \mathrm{buffer}(a)$ ($D_2$ on compact disks, or $\mathrm{valid}(a_j, s)$ on cylinders), there exists a patch $b$ and a local smooth coordinate transition $(W, V, \Phi, \Psi)$ with $z \in W$, $V \subseteq \mathrm{inner}(b)$, lift compatibility, chain rule for \texttt{g.deriv}, smooth frame-change matrix $M$, and smooth one-form pullback matrix $\mathrm{formMatrix}(\Phi, M)$.
+\end{enumerate}
+
+\paragraph{Proof Structure.}
+\begin{itemize}
+  \item \textbf{Covering (\texttt{Covers.lean}).}
+    Given $x \in \widetilde{C}_p$ with $q = \nu_p(x) \in C^{\mathrm{reg}}$, split according to whether $q \in \mathrm{middle}_p(e^{-1/4})$.
+    Outside $\mathrm{middle}_p(e^{-1/4})$, \texttt{CoreAtlas} yields a unit disk chart covering $q$.
+    Inside $\mathrm{middle}_p(e^{-1/4})$, write $q = \mathrm{pair}_p(j, w)$ with $w_1 w_2 = a_j$ and $|w_1|, |w_2| < e^{-1/4} < 1$.
+    Regularity excludes $w = (0,0)$ when $a_j = 0$.
+    Recovering $(s, t) = (-\log |w_\bullet|, -\arg(w_\bullet)/(2\pi))$ gives $\mathrm{disc}(s, t) = w_\bullet$ with $s > 0$ (and $s < 6\,\mathrm{length}(a_j)$ when $a_j \neq 0$, using the \texttt{true} side).
+    Uniqueness of lifts over the regular locus identifies $\mathrm{lift}(b, y) = x$.
+  \item \textbf{Smooth Transitions (\texttt{Transition.lean}).}
+    For any $z \in \mathrm{buffer}(a)$, $\nu_p(\mathrm{lift}(a, z)) \in C^{\mathrm{reg}}$, so the covering theorem produces $b$ and $y_0 \in \mathrm{inner}(b)$ with $\mathrm{lift}(a, z) = \mathrm{lift}(b, y_0)$.
+    In a complex chart $e$ of $\widetilde{C}_p$ centred at $\mathrm{lift}(a, z)$, both $e \circ \mathrm{lift}(a)$ and $e \circ \mathrm{lift}(b)$ are $C^\infty$ immersions with bijective Fr\'echet derivatives.
+    Applying the inverse function theorem (\texttt{ContDiffAt.toPartialHomeomorph}) to both and intersecting their image neighbourhoods yields a $C^\infty$ diffeomorphism $\Phi : W \to V \subseteq \mathrm{inner}(b)$ with $\mathrm{lift}(a) = \mathrm{lift}(b) \circ \Phi$ on $W$, whence the chain rule for \texttt{g.deriv} follows from \texttt{mfderiv\_comp}.
+  \item \textbf{Smooth Frame and One-Form Matrices (\texttt{Frames.lean}, \texttt{Basic.lean}).}
+    On compact disks, \texttt{Preglue} directly provides $C^\infty$ smoothness of $(y, v) \mapsto \langle u_p(y), \mathrm{frame}(a, y)^{-1}(v) \rangle \in TX$.
+    On cylinders, \texttt{Preglue} and \texttt{Tube.Good} ensure $(\mathrm{node}_j, u_p(z)) \in \mathrm{target}$, which persists on an open neighbourhood $U \subseteq \mathrm{wide}(a_j)$ where $\mathrm{frame}^{-1}$ is given by smooth parallel transport from $\mathrm{node}_j$.
+    In a tangent-bundle trivialization at $x_0 = u_p(z)$, the two inverse frames give smooth matrices $A(y), B(y)$ with $\det A(y) \neq 0$, so $M(y) = A(y)^{-1} B(y)$ is $C^\infty$ by Cramer's rule, and $\mathrm{formMatrix}(\Phi, M)$ is $C^\infty$ from smoothness of $D\Phi$ and $M$.
+\end{itemize}

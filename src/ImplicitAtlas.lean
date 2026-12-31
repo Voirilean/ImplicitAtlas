@@ -1035,6 +1035,10 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Iso.Pullback
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.RadialChart
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.SourceProduct
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Cover.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Cover.Covers
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Cover.Frames
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Cover.Transition
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Insert.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Insert.Geometry
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Insert.SmoothCoeff
