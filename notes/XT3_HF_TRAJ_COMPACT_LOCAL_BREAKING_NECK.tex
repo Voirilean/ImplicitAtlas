@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Breaking-Cylinder Long-Neck Orbit Approximation and Half-Line Uniform Asymptotics (\texttt{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_BREAKING\_NECK})}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+We formalize \texttt{TrajCompactLocalBreakingNeckStep}, establishing \texttt{BreakingNeckProp} $\sigma$ for any Hamiltonian Floer simplex $\sigma$ on a closed symplectic manifold $(X, \omega)$ assuming the uniform perturbed mean-value inequality (\texttt{MeanValueProp} $\sigma$) and local $C^0_{\mathrm{loc}}$-and-energy compactness (\texttt{CompactnessProp} $\sigma$). The proof follows Pardon (arXiv:1309.2370v6, Appendices B.11 and C.11) and McDuff--Salamon (Ch.~8), organized into four modules under \texttt{TrajCompactLocalBreakingNeck}:
+
+\begin{enumerate}
+  \item \texttt{Orbits.lean}: Constant vertex path $\mathrm{vertexPath}\,v$, open neighborhood $W \ni \mathrm{vertex}\,v$ on which $H$ and $J$ are constant, exact energy-density identity
+  \[
+    \mathrm{rescaledFloerDensity} = \omega(\partial_s u, \partial_t u) + \frac{1}{2\pi}\, dH_v(\partial_s u),
+  \]
+  continuity of the density on smooth strips, finiteness and uniform separation $\mathrm{sep} > 0$ of uncapped $1$-periodic orbits at $v$ (via nondegeneracy of the time-$1$ flow on compact $X$ and ODE uniqueness), and the zero-energy characterization (\texttt{zero\_energy\_eq\_orbit}).
+  \item \texttt{SliceClose.lean}: Equivalence between cylinder energy and fundamental-strip energy, $2\pi$-periodicity in the angular variable, small-energy slice closeness to an uncapped orbit (\texttt{small\_energy\_slice\_close}), connectedness selection of a single orbit (\texttt{connected\_single\_orbit}), tail energy decay, and uniform asymptotic convergence on positive and negative half-cylinders (\texttt{halfLine\_asymptotic\_pos}, \texttt{halfLine\_asymptotic\_neg}).
+  \item \texttt{TubeStokes.lean}: Rectangle Green's theorem (\texttt{green\_rect}), local chart $t$-derivative bounds from the energy density, and the tube Stokes theorem (\texttt{wholeLine\_in\_tube\_eq\_orbit}): any finite-energy autonomous whole-line Floer cylinder staying in a sufficiently small metric tube around an uncapped orbit $\gamma$ and converging to $\gamma$ at $\pm\infty$ has zero total energy (computed by partitioning $S^1 = [0, 2\pi]$ into $K$ small intervals covered by exact local primitives from \texttt{GromovEnergyBound.Target}, cancelling horizontal boundary terms via linear homotopy to $\gamma$, and cancelling vertical seam jumps via \texttt{Target.transfer} compared against a short chord) and therefore coincides with $\gamma$ everywhere.
+  \item \texttt{Basic.lean}: Proof of the long-neck orbit approximation (Part~1) by contradiction: given an open entourage $N \supseteq \Delta_X$ and a sequence of long small-energy cylinders failing to stay $N$-close to their slice-approximating orbit $\gamma_m$ on $(a_m + m, b_m - m)$, shift to the violation slice $s_m$, pass to a constant-orbit subsequence by finiteness of orbits, extract a whole-line finite-energy autonomous Floer limit $v_*$ in the $r_{\mathrm{tube}}$-tube of $\gamma_0$ via \texttt{MeanValueProp} and Cantor diagonalization with \texttt{CompactnessProp}, apply \texttt{halfLine\_asymptotic\_pos/neg} and \texttt{wholeLine\_in\_tube\_eq\_orbit} to conclude $v_*(t, s) = \gamma_0(t)$, contradicting the $N$-separation at $s = 0$. Assembles \texttt{Basic.proved : TrajCompactLocalBreakingNeckStep}.
+\end{enumerate}
+
+\end{document}

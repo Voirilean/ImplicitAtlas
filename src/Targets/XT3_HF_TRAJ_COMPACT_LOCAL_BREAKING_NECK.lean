@@ -1,0 +1,5 @@
+import ImplicitAtlas.Specs.Full.HF.TrajCompactLocalSplit
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLocalBreakingNeck.Basic
+
+theorem verify_XT3_HF_TRAJ_COMPACT_LOCAL_BREAKING_NECK : ImplicitAtlas.Full.HF.TrajCompactLocalSplit.TrajCompactLocalBreakingNeckStep :=
+  ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLocalBreakingNeck.Basic.proved
