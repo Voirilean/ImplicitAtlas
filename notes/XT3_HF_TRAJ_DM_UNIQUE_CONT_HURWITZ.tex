@@ -1,0 +1,19 @@
+\section*{Card \texttt{XT3\_HF\_TRAJ\_DM\_UNIQUE\_CONT\_HURWITZ}: Hurwitz Argument and Unique Median Component}
+
+\subsection*{Goal}
+We prove \texttt{ImplicitAtlas.Full.HF.TrajDMUniqueContSplit.HurwitzUniqueMedianStep}: given isothermal fibre charts (\texttt{IsothermalFibreChartsStep}), a convergent base sequence $b_k \to b_0$ in a genus-$0$ \texttt{CurvePatch} $P$, and a continuous fibre map $f : C_0 \to \mathbb{C}P^1$ whose normalization pullback $g = f \circ \nu_0 : N_0 \to \mathbb{C}P^1$ is holomorphic, maps the three marked points to $(0, 1, \infty)$, and is the smooth-locus limit of the canonical $3$-mark cross-ratio maps $g_k$ along $b_k \to b_0$, there exists a unique connected component $K$ of $N_0$ on which $g$ is injective, while $g$ is constant on every other component $K' \neq K$.
+
+\subsection*{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Maximum-Modulus Hurwitz Lemma} (\texttt{HurwitzBall.lean}, \texttt{hurwitz\_exists\_zero}):
+  Let $h : \mathbb{C} \to \mathbb{C}$ be continuous on $\overline{B(0, \rho)}$ with $h(0) = 0$ and $\min_{|z|=\rho} |h(z)| = m > 0$, and let holomorphic functions $h_k$ converge uniformly to $h$ on $\overline{B(0, \rho)}$. For large $k$, $|h_k(0)| < m/2$ and $|h_k(z)| > m/2$ on $\partial B(0, \rho)$. If $h_k$ had no zero in $B(0, \rho)$, then $h_k^{-1}$ would be holomorphic on $B(0, \rho)$ and continuous on $\overline{B(0, \rho)}$, so the Maximum Modulus Principle would give $|h_k(0)|^{-1} \le (m/2)^{-1}$, a contradiction.
+
+  \item \textbf{Component-wise Holomorphic Theory} (\texttt{HurwitzBall.lean}):
+  Each connected component $K$ of the compact $1$-dimensional complex manifold $N_0$ is clopen, compact, and infinite. If $g$ is non-constant on $K$, then by the identity theorem and open mapping theorem in local complex charts, $g$ is nowhere locally constant on $K$, maps open subsets of $K$ to open subsets of $\mathbb{C}P^1$, and surjects onto $\mathbb{C}P^1$.
+
+  \item \textbf{Smooth-Locus Disjointness} (\texttt{Basic.lean}, \texttt{ne\_of\_nonconst\_smooth}):
+  Suppose $x_1 \neq x_2 \in N_0 \setminus \mathrm{branchPoints}$ lie in non-constant components with $g(x_1) = g(x_2) = w_0$. Separating their distinct smooth images $p_1 \neq p_2$ in the Hausdorff total space $P.T$ by disjoint open sets $V_1, V_2$ and taking isothermal fibre charts $C_1, C_2$ at $p_1, p_2$, compactness of $\overline{B(0, \rho)}$ and \texttt{SmoothLocusLimit} yield uniform convergence in the target chart at $w_0$. By \texttt{hurwitz\_exists\_zero}, for large $k$ there exist $z_i, u_i \in B(0, C_i.r)$ with $C_i.\Phi(b_k, z_i) \in V_i$, $g_k(C_i.\mathrm{lift}(b_k, z_i)) = w_0$, and $g_k(C_i.\mathrm{lift}(b_k, u_i)) \neq w_0$. Connectedness of $B(0, C_i.r)$ forces both lifted images into the unique non-constant component $K_k$ of $g_k$ (\texttt{canonicalThreeMarkMap\_spec}), where injectivity of $g_k$ gives $C_1.\mathrm{lift}(b_k, z_1) = C_2.\mathrm{lift}(b_k, z_2)$, hence $C_1.\Phi(b_k, z_1) = C_2.\Phi(b_k, z_2) \in V_1 \cap V_2 = \emptyset$, contradiction.
+
+  \item \textbf{Extension Across Nodes and Unique Median Component} (\texttt{Basic.lean}, \texttt{ne\_of\_nonconst}, \texttt{proved}):
+  If $x_1 \neq x_2$ lie in non-constant components with $g(x_1) = g(x_2)$, disjoint open neighborhoods $U_1, U_2$ in $N_0$ have open images intersecting in a nonempty (hence infinite) open set in $\mathbb{C}P^1$; avoiding the finite set $g(\mathrm{branchPoints})$ reduces to the smooth case. Connectedness of $C_0$, compactness of $N_0$, and $f(m_1) = 0 \neq 1 = f(m_2)$ ensure at least one non-constant component $K$; surjectivity of non-constant components onto $\mathbb{C}P^1$ implies $K$ is unique, $g$ is injective on $K$, and $g$ is constant on all $K' \neq K$.
+\end{enumerate}
