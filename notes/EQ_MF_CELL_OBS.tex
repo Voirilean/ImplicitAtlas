@@ -1,0 +1,52 @@
+\section*{MF-cell 障碍链的复合律}
+本卡的 Lean 声明为
+\texttt{ImplicitAtlas.Impl.Full.EQ.MFCellObs.obsCompositions}。
+给定锁定接口中的 $c:\texttt{MFCellPreData}$，结论为
+$\texttt{c.ObsCompositions}$，包括乘法结合律、面面关系与左右两条面乘积关系。
+几何背景见 J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles
+on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，
+式 (7.3.6)--(7.3.8)、(8.7.14)--(8.7.15) 与 \S8.7.4。
+下面的坐标核对与重分次符号计算补足链模型中的具体比较。
+
+\paragraph{几何映射与障碍坐标}
+用每个面分层的满射性，从胞腔点上的等式恢复指标和分层映射的等式。
+乘积时，先将拓扑范畴的张量通过典范同胚读作点对，
+再用给定 $Y$ 的模关系。这给出
+\texttt{ffMor}、\texttt{leftMor}、\texttt{rightMor} 和 \texttt{assocMor}。
+对于单步的旧指标嵌入 $r$，新增指标恰好枚举 $\operatorname{im}(r)$ 的补集。
+若下一步嵌入为 $s$，则 $sr$ 的补集分解为
+$s(\operatorname{im}(r)^c)\sqcup\operatorname{im}(s)^c$。
+\texttt{Parts.comp} 和 \texttt{Parts.rename} 因此给出两条路径的新增指标等价。
+\texttt{trackF} 与 \texttt{trackP} 分别用面限制和外积标签同构核对旧坐标，
+用直和补空间核对新增坐标。将每个向量连同类型打包，便能比较不同标签的值。
+\texttt{Tracks.matching} 在任意两份逐项异质相等的新向量输入上，
+分别比较旧坐标和补集坐标，再用坐标读出的单射性比较障碍线性同构与底层映射。
+这一论证也适用于补集为空的情形。
+
+\paragraph{重分次}
+令 $m,n,o$ 是三项的障碍维数，并用 $p,q,r$ 表示相应链次数。
+通过 \texttt{Term.read} 在上链次数 $m-p$ 读取第一项，超出范围的分量为零。
+面映射先用 \texttt{shiftCxZeroIso} 消除零位移；
+乘积符号为 $S(m,n,q)=(-1)^{m(n-q)}$，指数按奇偶解释。
+左面增加 $h$ 维时，比较定理中的额外符号满足
+\[
+  S(m+h,n,q)(-1)^{h(q+n)}=S(m,n,q),
+\]
+因为增加的指数为 $2hn$。右面同时令 $n,q$ 增加 $h$，两者的差不变。
+若两种括号中第一次乘法分别增加 $h,k$ 维，结合律所需的恒等式为
+\[
+ S(m+n+h,o,r)S(m,n,q)(-1)^{h(r+o)}
+ = S(m,n+o+k,q+r+k)S(n,o,r).
+\]
+以上由 \texttt{sign\_left}、\texttt{sign\_right} 和 \texttt{sign\_assoc}
+在任意交换环上验证。每个中间模型使用其自身的水平指标序。
+\texttt{twoFaces}、\texttt{mixedLeft}、\texttt{mixedRight}、\texttt{threeProducts}
+分别应用已证的典范步比较定理，利用读出单射性回到链映射。
+
+\paragraph{回到总复形}
+将单步公式代入给定的图映射。由于两步之间使用同一个
+\texttt{obsTermIso}，其中间逆映射和正向映射相消。
+末端用分层等式运输，结合律另用张量结合子的自然性。
+最后用总复形的重编号复合、乘积交换方块、三重 Eilenberg--Zilber 比较
+和范畴张量比较得到原来的四条等式。结论只涉及障碍部分。
+其中依赖类型运输和坐标读出辅助引理未找到直接文献出处，采用自研路线。
