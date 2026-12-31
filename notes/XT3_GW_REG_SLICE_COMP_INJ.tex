@@ -1,0 +1,90 @@
+\section*{XT3\_GW\_REG\_SLICE\_COMP\_INJ: the slice matching relation is locally one to one}
+
+Reference: Pardon, arXiv:1309.2370v6, Definition 9.2.4, Proposition 9.2.6 and Appendix B.1
+(the comparison of a slice with the moduli space, \S B.1.9).
+
+\paragraph{Statement.}
+Let $a$ be a stable thickened map for the family indexed by $B$ whose forgetful image lies in the
+regular locus for $A\subseteq B$, and let $S$ be an assembled slice at $a$ whose centre $c$ is a
+solution of the local Gromov--Witten problem. Write $t\sim y$ for \texttt{Slice.Same}. Then
+\begin{enumerate}
+\item there is a neighbourhood $U$ of $c$ such that $t_1,t_2\in U$, $t_1\sim y$, $t_2\sim y$
+imply $t_1=t_2$;
+\item $t\sim y_1$ and $t\sim y_2$ imply $y_1=y_2$.
+\end{enumerate}
+
+\paragraph{Right uniqueness.}
+If $t\sim y_1$ and $t\sim y_2$, representatives $r_1,r_2$ are both identified with the curve
+obtained from the fibre of $t$ by forgetting the auxiliary marks. The composite identification
+commutes with the maps to $X$, with the maps to the universal curves of the incidence data and
+with the parameters, hence it is an isomorphism $r_1\cong r_2$.
+
+\paragraph{The transition of two solutions.}
+If $t_1\sim y$ and $t_2\sim y$, composing the identifications gives an isomorphism $E$ of the two
+fibres without their auxiliary marks, with $t_2\circ E=t_1$, preserving the lifted incidence maps
+$\lambda_i$, and with equal parameters.
+
+\paragraph{Local left injectivity.}
+Suppose not. Then there is an ultrafilter of pairs $t_1\neq t_2$, both tending to $c$, with
+$t_1\sim y$ and $t_2\sim y$ for some $y$; let $E$ be the transitions.
+
+\emph{Step 1: $E$ tends to the identity of the central fibre}
+(\texttt{FibreLimit}). When $B\neq\emptyset$: let $x\in$ fibre of $t_1$ tend to the point $p$ of
+the central fibre. The patch is proper over its base, so $E(x)$ converges to a point $q$ of the
+central fibre. The relabellings are smooth, the incidence points converge to the central ones, and
+$\lambda_i(E x)=\lambda_i(x)$, so in the limit $\lambda_i(q)=\lambda_i(p)$. The central lift is the
+structure map $\varphi_i$ of $a$, which is injective for a stable thickened map, hence $q=p$. The
+Hausdorff property of the universal curve of the $i$-th datum comes from the graph metric
+presenting the topology. When $B=\emptyset$: the limit of the transitions is a symmetry
+$\sigma$ of $a$ (property \texttt{Limit}, proved by the integrated theorem
+\texttt{SliceTrivialAut.Limit.limit}); the automorphism group of $a$ is trivial because the
+forgetful image of $a$ lies in the regular locus and regular charts have trivial central symmetry
+group (\texttt{Chart.criterion}), so $\sigma=\mathrm{id}$.
+
+\emph{Step 2: $E$ preserves the auxiliary marks.} The $j$-th auxiliary mark of $t_1$ tends to the
+$j$-th auxiliary mark of the centre, so by Step 1 its image under $E$ tends there too. Both this
+image and the $j$-th auxiliary mark of $t_2$ are mapped to the stabilizing divisor, and near the
+centre the fibre has at most one such point (lemma \texttt{Persist}, persistence of a transverse
+intersection). Hence they coincide.
+
+\emph{Step 3: $E$ is trivial.} Now $E$ is an isomorphism of stable marked curves of the patch, so
+it is induced by an element of the finite group $G$ of the patch. Along the ultrafilter the
+element is a constant $\gamma$. By Step 1, applied to points of the nearby fibres converging to an
+arbitrary point $p$ of the central fibre (they exist by convergence of the graphs in the
+Hausdorff metric), $\gamma p=p$. So $\gamma$ fixes the central base point and the central fibre
+pointwise, and the uniqueness in the orbifold chart property gives $\gamma=1$. Therefore the two
+base points agree and $E$ is the identity on the fibre.
+
+\emph{Step 4: $t_1=t_2$.} The maps and parameters agree. For each $i$ the incidence points of
+$t_1$ and $t_2$ give the same lift on the fibre, so the classifying property of the relabelling
+shows that they differ by a permutation; this permutation is constant along the ultrafilter and
+fixes the central points in the limit, which are pairwise distinct. Hence it is the identity.
+This contradicts $t_1\neq t_2$.
+
+
+\paragraph{Persistence of the transverse intersection (\texttt{Persist}).}
+Let $z$ be a point of the central curve with $u(z)\in D$. It is neither a node nor a mark, and it
+is not on the boundary of $D$. Read the fibres near $p$ in a fibre chart $P(\zeta,b)$ of the patch
+and the target near $u(z)$ in a chart $\chi$ adapted to $J$. A solution $t$ then gives a map
+$F_t(\zeta)=\chi\,t(P(\zeta,b_t))$ on a fixed disc.
+
+\emph{Uniform convergence.} The graphs of the solutions converge in the Hausdorff metric and the
+limit graph is compact, hence $F_t\to F_c$ uniformly (\texttt{Aux.tendsto\_snd\_of\_graph}).
+
+\emph{The equation.} $F_t$ solves a perturbed Cauchy--Riemann equation whose right hand side is a
+smooth function of the point $(\zeta,F_t(\zeta))$, of the base point, of the positions of the
+incidence points and of the parameter (\texttt{fibre\_eq}, \texttt{rhs\_value}): the obstruction
+term is linear in the parameter and the perturbation is read through finitely many basis vectors.
+All these auxiliary quantities converge along the ultrafilter.
+
+\emph{$C^1$ convergence.} Gromov's graph trick turns $(\zeta,F_t(\zeta))$ into a pseudo-holomorphic
+disc for an almost complex structure depending smoothly on the auxiliary quantities; interior
+estimates give $F_t\to F_c$ in $C^1$ on a smaller disc (\texttt{Graph.tendsto\_fderiv\_perturbed}).
+
+\emph{Uniqueness of the zero.} Write $D=\{h=0\}$ near $u(z)$ with $h=\mathrm{pr}\circ c_D$ a
+submersion onto $\mathbb{R}^2$. Transversality of the slice says that the derivative of
+$h\circ\chi^{-1}\circ F_c$ at $0$ is surjective (\texttt{surj\_of\_transverse}), hence invertible
+since both sides are real two-dimensional. By $C^1$ convergence the derivatives of
+$h\circ\chi^{-1}\circ F_t$ are close to it on a small disc, and the mean value inequality shows
+that $h\circ\chi^{-1}\circ F_t$ is injective there (\texttt{Zero.zeros\_unique}). Points of the
+fibre of $t$ near $p$ on $D$ are zeros of this map, so there is at most one.
