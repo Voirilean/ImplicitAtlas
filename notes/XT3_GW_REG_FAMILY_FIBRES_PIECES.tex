@@ -1,0 +1,57 @@
+\section*{Pardon 附录 B.4 的局部带权 Banach 空间}
+本卡对应 Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+Definitions B.4.1--B.4.3，特别是式 (B.4.3)--(B.4.7)。
+下述声明均在实现命名空间
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Pieces}
+中。公共命题为 \texttt{AtlasFamilyFibresPieces.Pieces}，
+总证明为 \texttt{Basic.proved}。有限指标集可空，阶数满足 $k\ge2$。
+这里 $k$ 表示实际进入范数的阶数，应用于 B.4.3 时即该处的 $k-1$。
+
+\paragraph{精确范数。}
+设 $J_w$ 为方向词 $w$ 的弱导数，$d$ 为到端点的距离。
+\texttt{bundleSqAE} 与 \texttt{rep\_iff} 使用有限 Hilbert 和
+\[
+  \bigoplus_{j=0}^k \bigoplus_{w\in\{0,1\}^j}\ell^2(\iota)
+\]
+的 $L^2$ 空间，将 $J_w$ 乘以 $e^{\delta d}$。
+长度相同而次序不同的词逐一计入。\texttt{ordered\_iff} 在局部
+Sobolev 估计时转到多指标。\texttt{offset\_iff} 用常量的正阶导数为零，
+把范数平方精确写成
+\[
+  \sum_{i\in\iota} c_i^2+
+  \int_{\mathrm{period}} e^{2\delta d}
+  \left(\sum_i |f_i-c_i|^2+\sum_{1\le |w|\le k}\sum_i |J_{w,i}|^2\right).
+\]
+\texttt{periodLE} 剔除纵向端点所在的零测直线。\texttt{Rep.agreeStrip}
+先在周期域上作几乎处处比较，再用周期性与连续性得到整个开条带上的逐点相等。
+域外取值不影响判定。
+
+\paragraph{盘与圆柱。}
+在开盘，\texttt{limit\_jet} 对各词应用弱导数闭图，
+\texttt{graphClosed} 用二维局部嵌入取得连续代表。
+\texttt{innerRealization} 用闭子空间及连续线性点值实现原范数，
+\texttt{innerLocal} 给出局部 $L^2$ 结论。
+在半无限端和正长度有限颈，\texttt{wordRed} 以弱导数唯一性传递周期性。
+\texttt{redBound} 按角坐标的整数部分分片。
+\texttt{liftEstimate} 控制去权后的周期延拓，常数仅依赖角坐标所取的有界范围。
+\texttt{liftedLimit} 在每个紧集上通过 $L^2$ 极限，
+\texttt{localRepresentative} 将局部连续代表拼接。
+\texttt{cylClosed} 给出闭图，\texttt{openLocal} 包括加回常量后的局部正则性。
+
+\paragraph{常量。}
+\texttt{bandBound} 平移固定半径的球并使用内点估计。
+\texttt{decayClosed} 以端上远离边界的一致估计保留源的极限条件。
+\texttt{midMean} 是在 $s=3S$ 对 $t\in(0,1]$ 积分的连续线性映射，
+\texttt{neckMode} 在扣除源模式后要求均值为零。
+\texttt{realizePiece} 取有限维模式与相应闭子空间的平方和，
+源允许任意模式，靶只允许零。\texttt{endRealization} 与
+\texttt{neckRealization} 分别应用上述两种条件。
+未断言关于 $\delta$、$S$ 的一致常数。
+
+\paragraph{恢复。}
+\texttt{recover} 在光滑局部换元和光滑矩阵作用后使用有限开覆盖的
+Sobolev 局部性。\texttt{glueOrdered} 在可数个相对紧小开集上选取代表，
+由交集上的几乎处处唯一性与测试函数的紧支撑恢复全域弱导数。
+\texttt{prescribeJet} 在给定开子域上逐点换回指定代表，因替换只在零测集上改变值，
+弱导数关系保持。这里不要求给定代表本身逐点连续。
