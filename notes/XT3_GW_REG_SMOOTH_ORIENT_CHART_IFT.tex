@@ -1,0 +1,10 @@
+\section{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_IFT}
+
+Given a `BanachSlice x m` consisting of Banach spaces $E, H$, an open neighborhood $B \ni 0$ in $E$, and a $C^1$ submersion $F : B \to H$ with $F(0)=0$ and $m$-dimensional kernel $K = \ker(DF(0))$, we construct a finite-dimensional $C^1$ parametrization `SliceChartData x m`:
+
+\begin{enumerate}
+  \item Choose a basis of $K$ and extend its coordinate functionals via Hahn--Banach to a continuous linear map $p : E \to \mathbb{R}^m$ restricting to an isomorphism $K \xrightarrow{\sim} \mathbb{R}^m$.
+  \item The map $\Phi(w) = (p(w), F(w)) : E \to \mathbb{R}^m \times H$ has bijective continuous linear derivative $D\Phi(0) = (p, DF(0))$, hence a continuous linear isomorphism by the open mapping theorem.
+  \item By the Banach inverse function theorem, $\Phi$ admits a $C^1$ local inverse $\varphi^{-1}$ on an open neighborhood $W \ni (0,0)$ landing in $B$. Restricting $\gamma(v) = \varphi^{-1}(v,0)$ to $O = \{v \mid (v,0) \in W\}$ yields a $C^1$ injective parametrization of $\{w \in B \mid F(w)=0\}$ near $0$ with injective derivative landing in $\ker(DF(0))$.
+  \item Pulling back `readout`, $b$, $\kappa$, $U$, and local $C^1$ fibre extensions along $\gamma$ produces `SliceChartData x m`, with derivative injectivity at $0$ following from the chain rule and `deriv_inj_zero`.
+\end{enumerate}
