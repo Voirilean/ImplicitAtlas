@@ -1450,6 +1450,9 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceTrivialAut.Persist
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientAssemble.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Banach.Dim.IFTLocalSurj
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Banach.Dim.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Banach.Sol.Fred.ApproxLift
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Banach.Sol.Fred.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Banach.Sol.Fred.SubmersionEmbed
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Banach.Sol.Readout.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.IFT.BanachIFT
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.IFT.Main

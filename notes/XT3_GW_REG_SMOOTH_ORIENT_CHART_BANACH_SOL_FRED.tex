@@ -1,0 +1,15 @@
+\section*{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_FRED}
+
+\paragraph{Goal.}
+For every regular smooth-domain point $x \in \operatorname{smoothPart}(\operatorname{locus}(J,\beta,\alpha))$ and every core Banach slice datum $c : \mathrm{SmoothBanachCore}(x)$, prove that the linearized operator $L = D c.F(0)$ is surjective and has finite-dimensional kernel.
+
+\paragraph{Proof Outline.}
+\begin{enumerate}
+  \item \textbf{Surjectivity (\texttt{surj\_fderiv\_core}).}
+  Given $(y, z) \in M.Y \times (\mathrm{Fin}\,\ell \to \mathbb{R}^2)$, pick $u_1 \in M.U$ with $(L(0, u_1, 0))_2 = z$ via \texttt{F\_vert\_inc\_surj}. Setting $y_1 = (L(0, u_1, 0))_1$, use \texttt{vert\_surj} to find $(u_2, e_2)$ tangent to the stabilizing divisor at the auxiliary marks such that $D(c.\mathrm{ch}.F)(c.\mathrm{ch}.\mathrm{center})(u_2, e_2) = y - y_1$. By \texttt{F\_vert\_pde}, \texttt{F\_vert\_inc\_indep}, and \texttt{F\_vert\_inc\_ker}, $L(0, u_1 + u_2, e_2) = (y, z)$.
+
+  \item \textbf{Finite-dimensional kernel (\texttt{finDim\_ker\_core}, \texttt{SubmersionEmbed}, \texttt{ApproxLift}).}
+  Suppose for contradiction that $\ker L$ is infinite-dimensional. Extract $m+1$ linearly independent vectors spanning a subspace $W \subseteq \ker L$ (where $m$ is the local Euclidean dimension of $\operatorname{locus}(J,\beta,\alpha)$), extend the coordinate functionals on $W$ to a bounded projection $P : E \to \mathbb{R}^{m+1}$ by Hahn--Banach, and let $E' = \ker P$. Then $L|_{E'} : E' \to H$ is still surjective between Banach spaces, so by the Banach open mapping theorem it admits a linear norm bound $\|x\| \le C \|L' x\|$. Using a finite continuous partition of unity on a compact ball $X = \overline{B}(0, r) \subset \mathbb{R}^{m+1}$ (\texttt{ApproxLift.exists\_continuousOn\_approx\_lift}) together with the $C^1$ mean-value bound on $F - L$, we construct a uniformly convergent sequence $z_n : X \to E'$ whose limit $z : X \to E'$ is continuous and satisfies $F(\iota v + z(v)) = 0$ for all $v \in X$ (\texttt{SubmersionEmbed.exists\_continuousOn\_injOn\_zero\_locus}). Since $P(\iota v + z(v)) = v$, the map $\gamma(v) = \iota v + z(v)$ is a continuous injection into an arbitrarily small neighborhood of $0$ in $\{w \in c.B \mid c.F(w) = 0\}$.
+
+  Composing $\gamma|_{B(0,r)}$ with $c.\mathrm{toTuple}$, the slice comparison homeomorphism $c.S\_\mathrm{comp}$, and the local $m$-dimensional Euclidean chart around $x$ yields a continuous injection from an open ball in $\mathbb{R}^{m+1}$ into $\mathbb{R}^m$, contradicting Brouwer's invariance of domain.
+\end{enumerate}
