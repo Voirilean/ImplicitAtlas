@@ -255,6 +255,7 @@ variable {E X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   {n : ℕ} {σ : AN.FloerHamiltonianSimplex M.symp n} {γm : σ.Orbit 0} {γp : σ.Orbit (Fin.last n)}
   {D : GraphMetric (GraphSpace X n)} {x : ℕ → FloerModuli σ γm γp}
 
+omit [FiniteDimensional ℝ E] in
 /-- Given a `FloerMarkedSeq D x`, a subsequence `φ`, and `s` legal extra marks `z k` on each
 `(S.L (φ k)).presentation.marked.curve.C`, extract a further subsequence `θ` along which the
 extended marked curves converge in `StableClasses 0 (2 + (S.r + s))`, together with the continuous
@@ -1014,6 +1015,7 @@ theorem eventually_maps_into_source_open
     exact hy'O'
   exact hsub _ hproj htot
 
+omit [FiniteDimensional ℝ E] in
 /-- Transfer an injective holomorphic chart `Φ' : D' → P'.T` into a source chart `(Ψ, τ)` on `P`:
 produces an injective holomorphic map `f : D' → D_src ⊆ ℂ` with `Ψ (f w) = fibreTransfer (Φ' w)`,
 preserving omitted marks and identifying `floerActivityOn` with `chartActivityMeasure`! -/
@@ -1027,12 +1029,12 @@ theorem transfer_chart_to_source
     {b' : P'.B} (hstab' : ∀ γ : P'.G, γ • b' = b' → γ = 1)
     (e : MarkedCurve.Iso (P.obj b).val L.markedCurve.val)
     (e' : MarkedCurve.Iso (P'.obj b').val L'.markedCurve.val)
-    {D_src : Set ℂ} (hD_src : IsOpen D_src)
+    {D_src : Set ℂ} (_hD_src : IsOpen D_src)
     {W : Set P.T} {τ : P.T → ℂ}
     (hτ_hol : ContMDiffOn 𝓘(ℂ, TotalModel 0 (2 + r)) 𝓘(ℂ, ℂ) ω τ W)
     {Ψ : ℂ → P.T}
-    (hΨ_hol : ContMDiffOn 𝓘(ℂ, ℂ) 𝓘(ℂ, TotalModel 0 (2 + r)) ω Ψ D_src)
-    (hΨ_inj : Set.InjOn Ψ D_src)
+    (_hΨ_hol : ContMDiffOn 𝓘(ℂ, ℂ) 𝓘(ℂ, TotalModel 0 (2 + r)) ω Ψ D_src)
+    (_hΨ_inj : Set.InjOn Ψ D_src)
     (hΨ_prop : ∀ z ∈ D_src, P.F.proj (Ψ z) = b ∧ Ψ z ∈ NodalSmooth P ∧ Ψ z ∈ W ∧ τ (Ψ z) = z)
     {σ_pre : ℂ → a.tree.Preimage}
     (hσ_eq : ∀ V : Set ℂ, MeasurableSet V → V ⊆ D_src →
