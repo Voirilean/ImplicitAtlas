@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Pardon B.5.2: Total Divisor Degree and First Chern Pairing}
+\author{Card \texttt{XT3\_GW\_REG\_NORM\_DEGREE}}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+\begin{itemize}
+  \item J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Appendix B.4--B.5, Lemma B.5.2, equations (B.5.8) and (B.10.5).
+\end{itemize}
+
+\section{Statement}
+Let $(X,\omega)$ be a closed symplectic manifold modeled on $V$ with a tame almost complex structure $J$, let $\Gamma$ be a nodal curve with compact normalization $\nu\colon \Gamma.N \to \Gamma.C$, and let $u\colon \Gamma.C \to X$ be a smooth map. Let $B$ be a compact normalized bundle over $\Gamma.N$ with holomorphic charts (\texttt{HolomorphicCharts}) and a pullback identification (\texttt{PullbackIdentification}) with $(u\circ\nu)^*TX$. Let $F$ be a Chern frame family (\texttt{Chern.Frames J}) of complex rank $n = F.n$, and let $z \in Z_2(\Gamma.N;\mathbb{Z})$ be a singular $2$-cycle representing the fundamental class of $\Gamma.N$ (\texttt{IsFundamentalClass}).
+
+Given divisors $d = (d_{K,j})$ on the connected components $K \in \pi_0(\Gamma.N)$ for $j \in \operatorname{Fin} n$ and a frame family $\tau$ satisfying \texttt{SplitFrames}, the total divisor degree
+\[
+  \operatorname{totalDegree}(d) \;=\; \sum_{K \in \pi_0(\Gamma.N)} \sum_{j=0}^{n-1} \sum_{p \in K} d_{K,j}(p)
+\]
+equals the first Chern pairing of $F$ against the pushed-forward fundamental cycle $(u\circ\nu)_* z$:
+\[
+  \bigl(\operatorname{totalDegree}(d) : \mathbb{R}\bigr) \;=\; \operatorname{Chern.onChain}(F, (u\circ\nu)_* z).
+\]
+
+\section{Proof Overview}
+The Lean~4 formalization is organized into three modules under
+\texttt{ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameDegree}:
+
+\begin{enumerate}
+  \item \textbf{Local winding on an explicit positive triangle (\texttt{Winding.lean}).}
+  For any $w_0 \in \mathbb{C}$, $r > 0$, and $m \in \mathbb{Z}$, we construct the positively oriented triangle $\Delta(w_0,r)$ with vertices
+  $a = w_0 + r(1 - i)$, $b = w_0 + r(-1 + i)$, $c = w_0 + r(1 + i)$, which contains $w_0$ in its interior and lies inside $B(w_0, 2r)$.
+  Using explicit slit-plane continuous logarithms on the three boundary edges, we prove (\texttt{tri\_winding\_sum}) that any continuous edge logarithms $L_0, L_1, L_2 \colon \Delta^1 \to \mathbb{C}$ satisfying
+  $\exp(L_i(t)) = (\Delta(w_0,r)(\partial_i t) - w_0)^m$
+  have alternating imaginary-part winding sum
+  \[
+    \frac{1}{2\pi}\sum_{i=0}^{2} (-1)^i \operatorname{Im}\bigl(L_i(1) - L_i(0)\bigr) \;=\; m.
+  \]
+
+  \item \textbf{Excision decomposition of a fundamental $2$-cycle (\texttt{CycleDecomp.lean}).}
+  For any finite set $P \subset \Gamma.N$ and open chart neighborhoods $U_p \ni p$, we shrink $U_p$ to pairwise disjoint open sets $V_p \subseteq U_p$ and place the small positive triangle $\sigma_p$ in $\operatorname{chartAt}(p)^{-1}(\Delta(\operatorname{chartAt}(p)(p), r_p)) \subset V_p$.
+  Using compact excision (\texttt{compactExcision}) on $W = \bigsqcup_{p \in P} V_p$ and the uniqueness of local orientation classes (\texttt{ClassCollapseSurfaceLocal}), we prove (\texttt{fundamental\_cycle\_decomp}) that there exist a $3$-chain $\tau_{\mathrm{ch}}$ and a $2$-chain $\alpha$ supported in $P^c$ such that
+  \[
+    z \;=\; \sum_{p \in P} [\sigma_p] \;+\; \partial \tau_{\mathrm{ch}} \;+\; \alpha.
+  \]
+
+  \item \textbf{Global-to-local frame comparison (\texttt{Basic.lean}).}
+  Let $P \subset \Gamma.N$ be the finite support of $d$ and let $\operatorname{mult}(p) = \sum_{j=0}^{n-1} d_{K,j}(p)$, so $\operatorname{totalDegree}(d) = \sum_{p \in P} \operatorname{mult}(p)$.
+  Combining \texttt{PullbackIdentification} with \texttt{SplitFrames}:
+  \begin{itemize}
+    \item On each neighborhood $U_p$, the local split frame induces a continuous $J$-complex frame $E_p$ of $(u\circ\nu)^*TX$.
+    \item Off $P$, the chart-independent frame $W$ agrees locally with $E_q$ on $U_q \cap P^c$ and is therefore continuous on $P^c$.
+    \item On $U_p \setminus \{p\}$, the complex determinant ratio between $W$ and $E_p$ is diagonal with entries $(z - z_p)^{d_{K,j}(p)}$, so
+    \[
+      \det_{\mathbb{C}}(W(y), E_p(y)) \;=\; \bigl(\operatorname{chartAt}(p)(y) - \operatorname{chartAt}(p)(p)\bigr)^{\operatorname{mult}(p)}.
+    \]
+  \end{itemize}
+  Choosing continuous logarithms of $\det_{\mathbb{C}}(F_{\mathrm{edge}}, W)$ on $1$-simplices in $P^c$ defines a $1$-cochain $\Lambda \colon C_1(\Gamma.N;\mathbb{Z}) \to \mathbb{R}$.
+  By \texttt{obstruction\_eq} and \texttt{total\_boundary}, the $3$-boundary $\partial \tau_{\mathrm{ch}}$ contributes $0$, the chain $\alpha$ evaluates to $\Lambda(\partial\alpha) = -\sum_{p\in P} \Lambda(\partial [\sigma_p])$, and each triangle $[\sigma_p]$ contributes
+  \[
+    \operatorname{obstruction}(F, f\circ\sigma_p) - \Lambda(\partial[\sigma_p]) \;=\; \operatorname{mult}(p)
+  \]
+  by \texttt{tri\_winding\_sum}. Summing over $p \in P$ yields $\operatorname{totalDegree}(d) = \operatorname{Chern.onChain}(F, (u\circ\nu)_* z)$.
+\end{enumerate}
+
+\end{document}
