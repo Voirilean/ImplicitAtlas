@@ -984,6 +984,10 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.NeckCovering.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Newton.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.RegularImage.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Comp.Center.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Stab.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Stab.Disk
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Stab.RegularValue
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Stab.StableRange
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Basic
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Regular
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Topology

@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+
+\title{Existence of Stabilizing Divisors (Pardon Lemma 9.2.8 \& B.1.9)}
+\author{Voirilean Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note documents the Lean 4 formalization of \texttt{ImplicitAtlas.Full.GW.SliceComparisonStages.StabilizerExists} (corresponding to Pardon's Lemma~9.2.8 and Lemma~B.1.9), establishing that every stable $J$-holomorphic map $b = (C, u)$ of genus $g$ with $n$ marked points admits a stabilizing incidence divisor $D$ intersecting $u$ transversely away from special points, such that adding the preimage marks $u^{-1}(D)$ stabilizes the underlying nodal curve and places $(g, m)$ in the stable range.
+
+\section{Module Architecture}
+The implementation under \texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/SliceComparison/Stab/} is organized into four modules:
+
+\begin{enumerate}
+  \item \texttt{Disk.lean}: Constructs local codimension-$2$ incidence divisors (\texttt{IncidenceDivisor}) modeled on small open disks in charts, together with the empty divisor (\texttt{emptyDivisor}) and finite disjoint unions (\texttt{disjointUnionDivisor}) preserving transversality and interior/carrier containment.
+  \item \texttt{RegularValue.lean}: Establishes the existence of isolated transverse disks at regular, non-special points of a stable map (\texttt{exists\_isolated\_disk\_at\_regular}). Given a point $x_0 = u(\nu(w_0))$ whose preimages under $u \circ \nu$ are all non-critical ($w \notin \mathrm{crit}(b)$) and not in the image of special points, and an open neighborhood $V_0 \ni x_0$, we construct an \texttt{IncidenceDivisor} $D$ with $x_0 \in D.\mathrm{interior}$, $D.\mathrm{carrier} \subseteq V_0$, and \texttt{TransverseToDivisor D b.domain b.u}.
+  \item \texttt{StableRange.lean}: Proves \texttt{stableRange\_of\_isStable}, showing that any marked nodal curve $A$ of arithmetic genus $g$ with $m$ marked points that is stable (\texttt{IsStable (markedRelation g m) A}) satisfies the numerical stability condition \texttt{stableRange g m}.
+  \item \texttt{Basic.lean}: Combines the three components to prove \texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceComparison.Stab.Basic.proved}, matching the locked target \texttt{StabilizerExists}.
+\end{enumerate}
+
+\section{Proof Outline in \texttt{Basic.lean}}
+Given a stable map $b : \mathrm{StableMap}\ J\ \beta\ g\ n$, we analyze whether the underlying marked domain curve is already stable or contains unstable irreducible components:
+
+\begin{itemize}
+  \item \textbf{Already stable case (\texttt{stabilizer\_of\_nonempty})}: When no additional marks are required, the empty incidence divisor \texttt{emptyDivisor} is vacuously transverse to $b$, preserves the domain curve up to marked curve isomorphism (\texttt{isStable\_of\_markedIso}), and satisfies \texttt{stableRange} via \texttt{stableRange\_of\_isStable}.
+  \item \textbf{Unstable components case (\texttt{stabilizer\_of\_isEmpty})}: Every unstable component of a stable map must be nonconstant under $u$ (\texttt{exists\_nonconst\_component\_of\_not\_isStable}, using continuity of $u$ on the quotient curve and \texttt{nonconst\_on\_E}). Using \texttt{exists\_regular\_tuple}, we pick three distinct non-special regular points on each unstable component whose images under $u$ are pairwise distinct in the target manifold $X$. Choosing pairwise disjoint open neighborhoods in the Hausdorff target $X$ and applying \texttt{exists\_isolated\_disk\_at\_regular} to each point yields pairwise disjoint transverse incidence divisors, whose disjoint union (\texttt{disjointUnionDivisor}) adds at least $3$ new marks to every unstable component. By \texttt{not\_unstable\_addMarks\_of\_not\_unstable} and \texttt{stable\_of\_noUnstable}, the resulting marked curve is stable, and \texttt{stableRange\_of\_isStable} concludes the numerical stability bound.
+\end{itemize}
+
+\end{document}
