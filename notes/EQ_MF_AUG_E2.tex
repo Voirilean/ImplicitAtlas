@@ -1,0 +1,21 @@
+\section*{EQ\_MF\_AUG\_E2: the augmented model computes singular homology}
+
+Reference: Pardon, arXiv:1309.2370v6, \S 8.7.3, (8.7.31).
+
+\paragraph{Statement.}
+Let $Y$ be a saturated MF-set, $A$ a set, $X$ a space and $h$ a choice of horizontal differential on
+the augmented double complex of $Y$. For every $n$ there is a model $\Delta$ of the standard
+simplices with $H_n(\mathrm{Tot}\,C^Y_{\mathrm{vir}}(X;A)_+)\cong H_n(C_\bullet(\Delta;X))$.
+
+\paragraph{Proof.}
+Take for $\Delta$ the standard simplices $\Delta^n$ with the increasing face maps; it is an MF-set
+and it is a simplex model via the identity maps. Since $Y$ is saturated there is a valid morphism
+$\varphi\colon\Delta\to Y$ (\texttt{MFFrame.exists\_hom}), and $\varphi_*$ induces a bijection
+$\beta\colon H_n(\Delta;X)\to H_n(Y;X)$ (\texttt{EQ\_MF\_SIMPLEX\_HISO}). The zeroth column gives
+$e\colon H_n(Y;X)\cong H_n(\mathrm{Tot})$ (\texttt{EQ\_MF\_AUG\_TOTAL}). The required isomorphism is
+$\beta^{-1}e^{-1}$. \qed
+
+No statement about spectral sequences or naturality is included.
+
+\paragraph{Lean.}
+\texttt{ImplicitAtlas.Full.EQ.MFAugE2.proved} in \texttt{Impl/Full/EQ/MFAugE2/Main.lean}.

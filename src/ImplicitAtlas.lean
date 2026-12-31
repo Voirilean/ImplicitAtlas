@@ -287,6 +287,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFAugConstant.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugE1.ColumnIso
 import ImplicitAtlas.Impl.Full.EQ.MFAugE1.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugE1.SimplexProd
+import ImplicitAtlas.Impl.Full.EQ.MFAugE2.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugFilter.Columns
 import ImplicitAtlas.Impl.Full.EQ.MFAugFilter.Main
 import ImplicitAtlas.Impl.Full.EQ.MFAugHorizontal.Faces
