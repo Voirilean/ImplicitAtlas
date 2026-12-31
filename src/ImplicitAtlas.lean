@@ -405,6 +405,8 @@ import ImplicitAtlas.Impl.Full.EQ.OpenOrientationIdentification.Proof
 import ImplicitAtlas.Impl.Full.EQ.OpenOrientationIdentification.Sheaf
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Basic
 import ImplicitAtlas.Impl.Full.EQ.OrbitComparison.Naturality
+import ImplicitAtlas.Impl.Full.EQ.OrientationOpenRestriction.Basic
+import ImplicitAtlas.Impl.Full.EQ.OrientationOpenRestriction.Proof
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.Generators
 import ImplicitAtlas.Impl.Full.EQ.PrincipalFaces.ProdAction
 import ImplicitAtlas.Impl.Full.FA.AugBoundaryAlgebra.Defs
