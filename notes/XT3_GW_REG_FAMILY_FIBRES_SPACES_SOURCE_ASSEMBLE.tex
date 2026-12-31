@@ -1,0 +1,43 @@
+\section*{局部源空间的闭匹配装配}
+本卡的 Lean 声明为
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Spaces.Source.Assemble.Basic.proved}，
+类型为 \texttt{AtlasFamilyFibresPieces.SourceAssemble}，即
+\[
+  \texttt{Pieces}\to\texttt{Cover}\to
+  \texttt{AtlasFamilyFibresSpaces.SourceSpacesExist}.
+\]
+\texttt{Pieces}（单片的局部解析模型与相容性）和 \texttt{Cover}（正则部分的覆盖与换图数据）
+是公共规范中的显式输入，本卡不证明它们。几何背景见
+J.~Pardon, arXiv:1309.2370v6，附录 B.2 与 B.4，定义 B.4.1--3。
+
+\paragraph{闭匹配引理}
+\texttt{Ban} 记录一个 Banach 空间，\texttt{LocalModel} 要求局部范数只由受控采样表示。
+\texttt{glue} 把有限多个局部模型装到一个有限 $\ell^2$ 积的闭子空间上：
+匹配条件是各片在共同采样点上取值一致，因而是闭条件；
+再加上 tip 处的切空间约束与系数直和，得到所需的 Banach 空间、
+连续系数映射、忠实性与精确范数等式 $\|\xi\|^2$。
+
+\paragraph{圆盘、有限颈与节点}
+\texttt{diskModel} 处理紧圆盘片。有限颈 $a\neq0$ 时（\texttt{finiteModel}）
+只在 true 侧积分，常数模由中圈 $3L$ 上的平均唯一决定。
+节点 $a=0$ 时（\texttt{endsModel}）取两个半无限端的 $\ell^2$ 积，
+常数模的一致性由一个闭核给出；公共节点常数在两端范数中各计一次，
+所以范数平方恰为两端范数平方之和。
+\texttt{covers}、\texttt{tube\_target} 与 \texttt{regularCover}
+给出这些片覆盖归一化曲面的正则部分。
+
+\paragraph{内部能量与完整能量的双向比较}
+\texttt{interiorExists} 由 \texttt{glue} 构造只在内部区域受控的空间。
+\texttt{sourceToInterior} 把原来的 \texttt{SourceSq} 限制到内部区域。
+反方向 \texttt{fromInterior} 需要恢复缓冲区上的正则性：
+\texttt{innerRegular} 由 \texttt{Pieces} 得到内部的连续性和局部 Sobolev 性；
+\texttt{readChange} 用 \texttt{Cover} 中的换图把缓冲点读到某个内部片上；
+\texttt{continuousBuffer}、\texttt{restoreDisk} 与 \texttt{restoreCyl}
+据此恢复圆盘二上的连续性与 \texttt{valid} 范围上的颈部条件，
+且不改变原范数中的积分。两个方向合起来即得
+\texttt{interiorEnergy} 与 \texttt{SourceSq} 的值域和范数相同。
+
+\paragraph{结论}
+\texttt{toFamily} 把逐参数的内部模型打包成 \texttt{SourceFiberSpaces}；
+\texttt{assemble} 在 \texttt{Cover} 给出的 $0$ 的邻域内套用上述两个方向。
+全部结论只对该邻域中的参数断言，未声称任何常数关于参数一致。
