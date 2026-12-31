@@ -1578,9 +1578,9 @@ rescaled-1 Morse path `ℓ` and smooth curve `u(t, s)` on `[a, b]`,
 `|(H(ℓ(b), u(t, b), τ) - H(ℓ(a), u(t, a), τ)) - ∫_a^b d_X H(ℓ(s), u(t, s), τ)(∂_s u) ds| ≤ C_Δ * ∫_a^b morseVelocityNorm ℓ`. -/
 theorem ham_time_variation_bound (σ : AN.FloerHamiltonianSimplex M.symp n) :
     ∃ C_Δ : ℝ, 0 ≤ C_Δ ∧
-      ∀ (ℓ : ℝ → AN.FloerSimplex n) (hℓ : IsRescaledMorsePath 1 ℓ)
-        (u : ℝ → X) {a b : ℝ} (hab : a ≤ b) (hu : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ∞ u (Set.Ioo (a - 1) (b + 1)))
-        (τ : AN.FloerTime),
+      ∀ (ℓ : ℝ → AN.FloerSimplex n), IsRescaledMorsePath 1 ℓ →
+        ∀ (u : ℝ → X) {a b : ℝ}, a ≤ b → ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ∞ u (Set.Ioo (a - 1) (b + 1)) →
+        ∀ (τ : AN.FloerTime),
         |(σ.hamiltonian (ℓ b) (u b) τ - σ.hamiltonian (ℓ a) (u a) τ) -
           ∫ s in a..b, @id ℝ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) (fun y => σ.hamiltonian (ℓ s) y τ) (u s)
             (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) u s (1 : ℝ)))| ≤
