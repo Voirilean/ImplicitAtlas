@@ -1,0 +1,25 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Proof Notes for \texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_INSERT} (Pardon B.6--7)}
+\begin{document}
+\maketitle
+
+\section{Overview}
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyFibres.InsertExist}: given a geometric family $g : G\,I$ with $g.\mathrm{Good}$ and weighted Sobolev fibre spaces $S : \mathrm{FiberSpaces}\,g$ with $S.\mathrm{Good}$, there exist insertion maps
+\[
+  \mathrm{preRaw} : \forall p,\; S.X\,0 \to S.X\,p, \qquad
+  \mathrm{forward} : \forall p,\; S.X\,0 \to_{L[\mathbb{R}]} S.X\,p
+\]
+such that $\mathrm{preRaw}\,p\,0 = 0$ for every $p$, and on a neighbourhood of $0 \in g.D.P$, $\mathrm{preRaw}\,p\,\xi$ satisfies $S.\mathrm{Insert}\,p\,\mathrm{true}\,\xi$ and $\mathrm{forward}\,p\,\xi$ satisfies $S.\mathrm{Insert}\,p\,\mathrm{false}\,\xi$.
+
+\section{Module Structure}
+The implementation under \texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Insert} is split into four modules:
+\begin{enumerate}
+  \item \texttt{Geometry.lean}: Establishes coordinate, periodicity, seam-involution, and disk-collar overlap properties of $g$ under $g.\mathrm{Good}$, and defines the pointwise inserted field $\mathrm{insertedField}\,S\,p\,\mathrm{blendEarly}\,\xi : g.\mathrm{Field}\,p$. Proves linearity in $\xi$, preservation of core fields on $\mathrm{disk}\,2$, preservation of retained nodes ($p_1(j) = 0$) and stabilizing tangent spaces at tips, and exact agreement with the $\mathrm{pregluedBubbleField}$ ($\mathrm{blendEarly} = \mathrm{true}$) and $\mathrm{glueBubble}$ ($\mathrm{blendEarly} = \mathrm{false}$) formulas on every neck.
+  \item \texttt{WeakJet.lean}: Develops weak-derivative calculus on open subsets of $\mathbb{R}^2$ for `HasCovJet` with $\Gamma = 0$ (linearity, smooth scalar and matrix Leibniz rules, affine pullback along the seam involution $\mathrm{seam}\,a$, periodicity propagation), and proves the master bubble-neck weighted Sobolev estimate \texttt{hasPieceNormSq\_bubbleNeck\_bound}: if $f(y) = A_L(y) f_1(y) + A_R(y) f_2(\mathrm{seam}\,a\,y) + \psi(y_1) c_0$ with $C^\infty$ matrix coefficients $A_L, A_R$ on $\mathrm{wide}\,a$ and $C^\infty$ scalar cutoff $\psi$, then $f$ has a bubble-neck weighted Sobolev norm squared bounded linearly in $|c|^2 + s_1 + s_2$.
+  \item \texttt{SmoothCoeff.lean}: For each fixed $p \in g.D.\Omega$ and smoothed node $j$ ($p_1(j) \neq 0$, $S' = \mathrm{length}(p_1(j)) > 4$), constructs smooth matrix coefficients $A_L, A_R \in C^\infty(\mathrm{wide}\,a)$ and scalar cutoff $\psi \in C^\infty(\mathbb{R})$ using the smooth parallel transport of $g.\mathrm{tube}$ and the cutoff $g.\mathrm{blend}.\chi$, verifies the exact pointwise matrix representation on $\mathrm{valid}(p_1(j))$, bounds the circle-average constant mode $c$ at $s = 3S'$ via $S.\mathrm{SobolevBound}$ at $p = 0$, and applies \texttt{hasPieceNormSq\_bubbleNeck\_bound} to establish \texttt{CylSq} with a linear-in-$\|\xi\|^2$ bound.
+  \item \texttt{Basic.lean}: Proves congruence and uniqueness of \texttt{CompactSq}, \texttt{CylSq}, and \texttt{SourceSq}, combines core, retained-node, and smoothed-node bounds into a linear-in-$\|\xi\|^2$ \texttt{SourceSq} bound for $\mathrm{insertedField}$, lifts it via $S.\mathrm{SpacesAt}\,p$ and \texttt{LinearMap.mkContinuous} to a bounded linear operator $\mathrm{insertOpAt} : S.X\,0 \to_{L[\mathbb{R}]} S.X\,p$ for both $\mathrm{blendEarly} \in \{\mathrm{true}, \mathrm{false}\}$, and concludes \texttt{InsertExist}.
+\end{enumerate}
+
+\end{document}
