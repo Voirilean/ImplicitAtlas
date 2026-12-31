@@ -4001,6 +4001,7 @@ import ImplicitAtlas.Specs.Full.GW.AtlasFamily
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibres
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibresPieces
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyFibresSpaces
+import ImplicitAtlas.Specs.Full.GW.AtlasFamilyLinearResidual
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyResidual
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyTwoPaths
 import ImplicitAtlas.Specs.Full.GW.AtlasPlumbing
