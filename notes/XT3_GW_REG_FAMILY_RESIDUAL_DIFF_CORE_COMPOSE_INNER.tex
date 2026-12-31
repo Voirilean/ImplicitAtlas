@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Pardon B.8.2: Hilbert $C^2$ Lift of Nonlinear Inner-Disk Superposition}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Specification}
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyCoreCompose.InnerSuperposition} in
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Diff.Core.Compose.Inner.Basic.proved}.
+Given parameters $n, k$ ($k \ge 3$), $R, \rho, B, C > 0$, and $C^\infty$ maps $A_i$ on the collar neighborhood $\mathrm{Hood}(q, n, \rho)$ with derivative bounds $\|D^\ell A_i(a)\| \le C$ for $\ell \le k+1$, we construct uniform constants
+\[
+  r = \min\Bigl(\min(R, 1),\ \frac{\rho}{2B}\Bigr), \qquad M = M(n, k, C, B),
+\]
+independent of $p, i, X, e, t, u$, together with $F : X \to H^{k-1}(D_1)$ and $D : X \to \mathcal{L}(X, H^{k-1}(D_1))$ such that for every $x \in B_X(0, r)$:
+\begin{enumerate}
+  \item $F$ has Fr\'echet derivative $D(x)$ at $x$;
+  \item $D$ has Fr\'echet derivative $H(x)$ at $x$ with $\|H(x)\| \le M$;
+  \item $F(x)$ represents $z \mapsto A_i(\mathrm{arg}(p, e, t, u, x, z))$ in $H^{k-1}(D_1)$, and $D(x)(h)$ represents the directional derivative $\mathrm{dirDeriv}(A_i, p, e, t, u, x, h)$.
+\end{enumerate}
+
+\section{Module Architecture}
+\begin{itemize}
+  \item \texttt{WeakProduct.lean}: Establishes the weak product rule in $L^2_{\mathrm{loc}}$ / $W^{1,2}$ for multiplying $C^\infty$ functions or bounded $H^1$ factors with $L^2$ Sobolev representatives, plus distributional compatibility of multilinear contractions.
+  \item \texttt{FaaDiBruno.lean}: Defines the combinatorial partition indexing and covariant jet formulas for iterated spatial derivatives $\partial^\alpha (A \circ g)$, their first variation $\partial^\alpha (DA(g) \cdot h_1)$, and second variation $\partial^\alpha (D^2 A(g)(h_1, h_2) + DA(g) \cdot h_{12})$, proving weak derivative representation via \texttt{WeakProduct}.
+  \item \texttt{Bounds.lean}: Establishes uniform $L^\infty$ and $L^2(D_1)$ bounds for the regularized argument map $g = \mathrm{arg}$ and its first/second $x$-variations $h_1, h_2, h_{12}$ on $B_X(0, r)$, using the Sobolev embedding on the unit disk $D_1$ and the hypothesis $k \ge 3$ so that at most one derivative slot in any Fa\`a di Bruno term has order $\ge k - 2$ (pure $L^2$) while all other slots are bounded in $L^\infty$.
+  \item \texttt{Taylor.lean}: Proves uniform continuity and little-$o$ Taylor remainders for $D^m A_i$ ($m \le k$) on $\mathrm{Hood}$ (via compactness of $\overline{B(0, 1)}$) and for the $C^2$ family $t_j$ on $B_X(0, R)$, assembles the $H^{k-1}$ jet maps \texttt{jetF}, \texttt{jetD}, \texttt{jetH} with uniform $L^2$ bounds, proves linearity/bilinearity a.e., and establishes the $L^2$ first-order Taylor estimate for \texttt{jetF}.
+  \item \texttt{TaylorD.lean}: Proves the uniform-in-$h_2$ $L^2$ Taylor estimate for \texttt{jetD} by decomposing each Fa\`a di Bruno term into $A$-derivative increments and argument-jet increments, dominated by pointwise $L^2$ envelopes isolating the unique potential $L^2$-only slot.
+  \item \texttt{Basic.lean}: Lifts \texttt{jetF}, \texttt{jetD}, \texttt{jetH} into the Hilbert space $H^{k-1}(D_1)$ as $F$, $D$, $H$, derives \texttt{hasFDerivAt\_F}, \texttt{hasFDerivAt\_D}, the uniform operator norm bound $\|H(x)\| \le M$, the representative identities \texttt{rep\_F}, \texttt{rep\_D}, and closes \texttt{proved : InnerSuperposition}.
+\end{itemize}
+
+\end{document}
