@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Pointwise $O(e^{-S})$ Decay of the Linearized Residual on Neck Transition Bands}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note documents the formalization of
+\texttt{ImplicitAtlas.Full.GW.AtlasFamilyLinearNeckV2.FiniteNeckBandPointwiseDecay}
+(card \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_LIN\_NECK\_BAND\_DECAY}), establishing
+uniform pointwise $O(e^{-S})$ bounds for the linearized Cauchy--Riemann residual
+$f = g.\mathrm{neckForm}_p(\mathrm{kernelDefect}_{w,p,x}, j, \mathrm{true})$ and
+its covariant jet $G_w$ up to order $k-1$ on the two transition bands
+\[
+  \mathrm{transitionBands}(S) = [S-1, S+1] \cup [5S-1, 5S+1]
+\]
+of a finite bubble neck ($p_1(j) \neq 0$, $S = \mathrm{length}(p_1(j))$),
+uniformly as $p \to 0$.
+
+\section{Proof Architecture}
+The proof is decomposed into four modules under
+\texttt{Residual/Lin/Neck/BandDecay/}:
+\begin{enumerate}
+  \item \textbf{\texttt{Model.lean}}: Defines the lifted parallel-transport loop
+    $\mathrm{ptLoop}$ and the two-point normalized Cauchy--Riemann operator
+    $\mathrm{nform2}$, together with the shifted smooth preglued kernel field
+    $\xi_b(\varepsilon, z)$ and the $t$-perturbed map
+    $v_t((\varepsilon, t), z)$ in tube-log coordinates at $g.\mathrm{node}(j)$.
+  \item \textbf{\texttt{Small.lean}}: Establishes $C^\infty$-regularity of
+    $v_t$, the nonlinear shifted neck form $N_b((\varepsilon, t), z)$, and its
+    $t$-derivative $L_b(\varepsilon, z) = \partial_t|_{t=0} N_b((\varepsilon, t), z)$.
+    At $\varepsilon = 0$, $v_t((0, t), z)$ is independent of $z$, so $N_b((0, t), z) \equiv 0$
+    and $L_b(0, z) = 0$. By compactness and \texttt{Analytic.smallness}, all
+    spatial derivatives of $L_b(\varepsilon, z)$ up to order $k-1$ are $O(|\varepsilon|)$
+    uniformly on $\overline{B(0, 3)}$, and $L_b$ is $1$-periodic in the angular
+    coordinate $z_0$.
+  \item \textbf{\texttt{Match.lean}}: Generalizes \texttt{Residual.Zero.Neck.neck\_eq}
+    to arbitrary $\xi$ via a local inverse of $g.c.\mathrm{cyl}$, removes all
+    piecewise branches of \texttt{pregluedBubbleField} on $0 < y_1 < 5S - 1$ and
+    $S + 1 < y_1 < 6S$, and differentiates at $t = 0$ to identify
+    $f(y) = L_b^{\mathrm{true}}(\varepsilon, y - (0, S))$ on the left window and
+    $f(y) = -L_b^{\mathrm{false}}(\varepsilon, (5S, \theta) - y)$ on the right window
+    with $\varepsilon = e^{-S}$.
+  \item \textbf{\texttt{Basic.lean}}: Restricts \texttt{HasCovJet} to the open
+    sub-strips $U_L = \{S-2 < y_1 < S+2\}$ and $U_R = \{5S-2 < y_1 < 5S+2\}$,
+    applies \texttt{HasCovJet.ae\_unique} against the classical jets, and
+    combines $1$-periodicity, seam reflection, and \texttt{Lb\_small} to conclude
+    $\mathrm{frameNormSq}(f(y)) \le C e^{-2S}$ and
+    $\mathrm{frameNormSq}(G_w(y)) \le C e^{-2S}$ a.e.\ on the period rectangle
+    intersected with $\mathrm{transitionBands}(S)$.
+\end{enumerate}
+
+\end{document}
