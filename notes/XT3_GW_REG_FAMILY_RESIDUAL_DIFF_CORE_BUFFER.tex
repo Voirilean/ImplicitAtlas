@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_CORE\_BUFFER: Classical Regularity on the Open Buffer Disk}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Target Statement}
+This note documents the formalization of
+\texttt{ImplicitAtlas.Full.GW.AtlasFamilyCoreCalculus.BufferRegular}
+(verified by \texttt{verify\_XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_CORE\_BUFFER}
+via \texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Diff.Core.Buffer.Basic.proved}),
+corresponding to Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Appendices~B.4--B.5 and~B.8.2:
+for every $n, k \in \mathbb{N}$ with $k \ge 6$, every $u : \mathbb{R}^2 \to \mathbb{R}^n$ and $a \in \mathbb{R}$ satisfying \texttt{CompactSq k u a}, and every $l \in \mathbb{N}$ with $l + 2 \le k$, we have
+\[
+  \texttt{ContDiffOn}\;\mathbb{R}\;l\;u\;(\mathrm{disk}\,2).
+\]
+
+\section*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Componentwise reduction to $W^{k,1}_{\mathrm{loc}}(\mathrm{disk}\,2)$.}
+    By \texttt{contDiffOn\_pi}, it suffices to prove $\texttt{ContDiffOn}\;\mathbb{R}\;l\;(z \mapsto u(z)_i)\;(\mathrm{disk}\,2)$ for each coordinate $i \in \mathrm{Fin}\,n$ (the empty frame $n = 0$ holds vacuously).
+    From \texttt{CompactSq k u a}, $u$ is continuous on $\mathrm{disk}\,2$ and admits a zero-connection weak covariant jet $J$ up to order $k$ on $\mathrm{disk}\,2$.
+    Using \texttt{chartWeakCovDeriv\_zero\_iff}, each coordinate $f(z) = u(z)_i$ has iterated weak derivatives along every coordinate word $w \in \{0,1\}^{\le k}$, and each weak derivative $z \mapsto J(w)(z)_i$ is locally integrable on $\mathrm{disk}\,2$.
+
+  \item \textbf{Two-dimensional $W^{2,1} \hookrightarrow C^0$ estimate.}
+    For any $v \in C^2_c(\mathbb{R}^2)$, applying the one-dimensional fundamental theorem of calculus first in the $x_0$-direction and then in the $x_1$-direction from outside $\mathrm{tsupport}\,v$, and applying Fubini's theorem on $\mathbb{R}^2$, yields
+    \[
+      |v(x)| \le \int_{\mathbb{R}^2} |\partial_1 \partial_0 v(y)|\,dy.
+    \]
+    Multiplying a smooth function $\varphi$ by a smooth bump function $b$ with $b \equiv 1$ on $V = B(x_0, r)$ and $\mathrm{tsupport}\,b \subseteq V_1 = B(x_0, 2r)$ gives a uniform constant $M > 0$ such that for all $x \in V$,
+    \[
+      |\varphi(x)| \le M \Bigl(\|\varphi\|_{L^1(V_1)} + \|\partial_0\varphi\|_{L^1(V_1)} + \|\partial_1\varphi\|_{L^1(V_1)} + \|\partial_1\partial_0\varphi\|_{L^1(V_1)}\Bigr).
+    \]
+
+  \item \textbf{Local mollification and $C^l$-Cauchy convergence.}
+    Fix $x_0 \in \mathrm{disk}\,2$ and $r > 0$ with $\overline{B(x_0, 3r)} \subseteq \mathrm{disk}\,2$, and set $V = B(x_0, r)$, $V_1 = B(x_0, 2r)$, $V_2 = B(x_0, 3r)$.
+    Every weak derivative $z \mapsto J(w)(z)_i$ ($|w| \le k$) lies in $L^1(V_2)$.
+    Let $u_n = \mathrm{mollify}\,V_2\,\varepsilon_n\,f$ with $\varepsilon_n \to 0^+$.
+    By \texttt{mollify\_word}, coordinate word derivatives of $u_n$ up to order $k$ commute with mollification on $V_1$; by $L^1$-convergence of Friedrichs mollifiers (\texttt{mollify\_tendsto\_L1}), they are Cauchy in $L^1(V_1)$.
+    Since $l + 2 \le k$, applying the local $W^{2,1} \to C^0$ estimate to each coordinate word derivative of $u_m - u_n$ of order $j \le l$ and bounding the operator norm of $\mathrm{iteratedFDeriv}\;\mathbb{R}\;j\;(u_m - u_n)$ by the sum of coordinate word derivatives shows that $(u_n)$ is uniformly Cauchy in $C^l(V)$.
+    Since $u_n \to f$ pointwise on $V$ (as $f$ is continuous on $V_2$), \texttt{contDiffOn\_of\_uniform\_cauchy} yields $\texttt{ContDiffOn}\;\mathbb{R}\;l\;f\;V$, hence $\texttt{ContDiffWithinAt}\;\mathbb{R}\;l\;f\;(\mathrm{disk}\,2)\;x_0$.
+\end{enumerate}
+
+\end{document}
