@@ -1046,6 +1046,7 @@ import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Comparison
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Geometry
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.ClosedRange.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.ClosedRange.BeurlingLp

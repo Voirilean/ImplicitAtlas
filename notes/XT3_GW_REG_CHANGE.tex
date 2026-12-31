@@ -1,0 +1,10 @@
+\section{XT3\_GW\_REG\_CHANGE: Surjectivity Comparison Across Representatives and Sobolev Completions}
+
+We decompose \texttt{ImplicitAtlas.Full.GW.AtlasRegularityStages.Change} (Pardon \S9.2.3 and B.5.2) into three independent sub-goals:
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_CHANGE\_ISO}: pulling back a model and chart along an isomorphism between equivalent representatives $a, b$ ($a.\mathrm{classOf} = b.\mathrm{classOf}$) preserves surjectivity of the differential at the center.
+  \item \texttt{XT3\_GW\_REG\_CHANGE\_UP}: for a fixed representative $a$ and $k_0 \ge \max(k+2, 6)$, surjectivity at $(k, p)$ implies surjectivity at a high-order $(k_0, 2)$ chart.
+  \item \texttt{XT3\_GW\_REG\_CHANGE\_DOWN}: conversely, surjectivity at a high-order $(k_0, 2)$ chart implies surjectivity at $(k, p)$.
+\end{enumerate}
+
+Given $a, b$ with $a.\mathrm{classOf} = b.\mathrm{classOf}$ and charts $f$ on $(k, p)$ at $a$ and $h$ on $(k', p')$ at $b$, we first transport $h$ to a chart $h'$ on $(k', p')$ at $a$ via \texttt{XT3\_GW\_REG\_CHANGE\_ISO}. Using \texttt{Construction} at $p = 2, l = 1$, we obtain a threshold $k_1$, set $k_0 = \max(k+2, k'+2, 6, k_1)$, build a prepared $(k_0, 2)$ model via \texttt{exists\_cover}, \texttt{exists\_model}, and \texttt{exists\_coordinates}, and extract a high-order chart $b_{\mathrm{hi}}$. Combining \texttt{XT3\_GW\_REG\_CHANGE\_UP} and \texttt{XT3\_GW\_REG\_CHANGE\_DOWN} bridges surjectivity between $f$, $b_{\mathrm{hi}}$, and $h'$, hence $h$.
