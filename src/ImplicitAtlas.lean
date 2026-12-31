@@ -1117,6 +1117,7 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SliceTrivialAut.Persist
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientAssemble.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.IFT.BanachIFT
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.IFT.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.InvDomain.Main
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Basic
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Regular
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Topology

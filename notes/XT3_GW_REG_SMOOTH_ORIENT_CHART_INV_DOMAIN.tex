@@ -1,0 +1,12 @@
+\section{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_INV\_DOMAIN：区域不变性提升为 PartialHomeomorph 图}
+
+\subsection{目标}
+证明 \texttt{ImplicitAtlas.Full.GW.SmoothOrient.ChartStages.InvarianceOfDomainChart}：
+在正则轨 $Z = \mathrm{locus}(J,\beta,\mathrm{FinFam}(\mathrm{data},A))$ 上，给定 $x \in Z$、含原点的开集 $O \subseteq \mathbb{R}^m$ 以及连续单射 $\psi : O \to Z$ 满足 $\psi(0) = x$，构造局部同胚图 $e : Z \rightharpoonup \mathbb{R}^m$ 使 $x \in e.\mathrm{source}$、$e.\mathrm{target} \subseteq O$ 且在 $e.\mathrm{target}$ 上 $e^{-1} = \psi$。
+
+\subsection{证明思路}
+\begin{enumerate}
+  \item \textbf{宇宙降阶与局部欧氏图}：由 \texttt{WT.StableInput.Small} 的稳定曲线编码论证，增厚映射空间具有 \texttt{Small.\{0\}}，从而 $Z$ 与 $Y = \mathrm{Shrink}.\{0\}\,Z$ 同胚。对 $q(x) \in Y$ 应用局部欧氏前提得到含 $x$ 的开邻域 $U_Z \subseteq Z$ 与同胚 $\varphi_Z : U_Z \simeq_t \mathbb{R}^m$。
+  \item \textbf{收缩闭球与开性}：取 $W = O \cap \psi^{-1}(U_Z)$，因 $0 \in W$ 且 $W$ 开，可取 $r > 0$ 使闭球 $K = \overline{B}(0,r) \subseteq W$，记开球 $B = B(0,r) \subseteq K$。在坐标等价 $E : \mathbb{R}^m \simeq_t (\mathrm{Fin}\,m \to \mathbb{R})$ 下，合成映射 $g = E \circ \varphi_Z \circ \psi \circ E^{-1}$ 在开集 $E(B)$ 上连续单射。由已证明的 Brouwer 区域不变性（\texttt{SameDimensionOpen.isOpen\_image\_of\_injOn}），$g(E(B))$ 开，故 $\psi(B) = \varphi_Z^{-1}(E^{-1}(g(E(B))))$ 在 $U_Z$ 中开，进而在 $Z$ 中开。
+  \item \textbf{紧致到 Hausdorff 逆连续性}：由于 $K$ 紧致、$Z$ 为 Hausdorff 空间且 $\psi|_K$ 连续单射，$\psi|_K : K \simeq_t \psi(K)$ 为同胚。将其逆限制到开子集 $\psi(B) \subseteq \psi(K)$ 即得连续逆映射，从而组装为满足要求的 \texttt{PartialHomeomorph} 图 $e$。
+\end{enumerate}
