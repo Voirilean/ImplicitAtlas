@@ -1,0 +1,52 @@
+\section{第一分片上既定角图册开限制的等变提升}
+\label{sec:eq-atlas-open-restrict}
+Pardon, arXiv:1309.2370v6，定义 7.2.4（第 55--56 页，式 (7.2.1)、
+脚注 21、(i)--(iii) 及其后的等变段），定理 8.7.13 证明第一部分
+（第 91--92 页，式 (8.7.36)--(8.7.43)）。
+这里比较每张图中给定的第一分片开域，未声称式 (8.7.43) 的整个不交并到原图是开嵌入。
+
+\paragraph{精确结论}
+\texttt{ImplicitAtlas.Full.EQ.equivariant\_corner\_atlas\_open\_restrict}
+证明 \texttt{EquivariantCornerAtlasOpenRestrictStatement}。
+给定任意普通角图册、三种识别及其比较 $R$，另需的域条件
+\texttt{ChartActInvariant}（V9）是原 $H$ 作用把各域双向对应。
+\texttt{EquivariantCornerRestriction} 仅包装四个对象。
+底图、生成元作用、点作用、包含映射、层嵌入、普通角图册、
+识别、指标等价、几何比较和原始指标作用的保持，以及三张交换图，
+均由结论另行保证。
+
+\paragraph{层}
+记层嵌入为 $\iota_t$。在 \texttt{HLift.shift\_exists} 中，对
+$v=g\iota_t(s)$ 的每个因子位置 $j$，将序号沿因子数等式搬回 $k$。
+原图册的分解平移律及槽的三元组公式给出
+$v_j=g s_k$。旧分片图只需通过 \texttt{suppAct} 保证该因子仍有支撑。
+把这些证明配给 $v$ 的分解，得到 $\tau_g(s)$ 且
+$\iota_{gt}(\tau_g(s))=g\iota_t(s)$。
+由嵌入单射性和序反映性得到单位、乘法与保序性，
+底点的层公式再用包含的 $H$ 相容性。
+\texttt{newDiagram} 用 $\tau$ 替换原层作用。这个论证也适用于没有实现点的层。
+
+\paragraph{指标与图}
+记 $r_s=R.r(t,s)$，$e_{s,I}=R.geo(t,s).e(I)$，省略三元组和平移运输。
+\texttt{ind} 和 \texttt{chart\_exists} 分别实现
+\[
+  \lambda'_g=r_{\tau_g(s)}^{-1}\lambda_g r_s,\qquad
+  e_{\tau_g(s),\lambda'_g I}\,h'_{g,I}=h_{g,r_s I}\,e_{s,I}.
+\]
+第一式逐槽保存位置与标签，取有限像给出第二式的目标指标。
+两端 $e$ 的像恰是指定域，故 V9 使第二式定义同胚。
+\texttt{OpenCorner.pull} 同时验证群作用、坐标、足迹及其图、
+正则集、边界与底点比较。空指标图上的底映射和同胚满射性给出反向底点存在性。
+\texttt{cmpLevel} 消去虚维运输，\texttt{chart\_level} 由两端层比较和
+$\iota$ 的单射性得到。
+
+\paragraph{作用律和识别}
+\texttt{chart\_one}、\texttt{chart\_mul}、\texttt{chart\_restr}、
+\texttt{chart\_face}、\texttt{chart\_prod} 先确定同一目标层及同一有限指标集，
+再由 \texttt{chart\_inj} 将等式送到原图检验。限制保持槽，删点用同一位置的插入，
+乘积对不交和的左右两支分别用左嵌入和右移，保留中间生成元的平移条件。
+同一三元组在不同位置出现时仍分开处理。原识别的比较与原作用的等变律给出所需等式。
+
+若层集为空，则无需选择层。若某图为空，由 V9 和像等式，对应的平移域也空。
+在满足分片条件的全空间恒等限制中，取全域与恒等比较，三张交换图直接恢复原作用。
+这些检验不要求全指标族有限。本结论不构造开域、整体定向、圆周作用或局部化同调同构。
