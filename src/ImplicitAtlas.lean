@@ -1104,6 +1104,12 @@ import ImplicitAtlas.Impl.Full.GW.GromovWitten.Pullback
 import ImplicitAtlas.Impl.Full.GW.IsoLift.Basic
 import ImplicitAtlas.Impl.Full.GW.LiftUniqueness.Main
 import ImplicitAtlas.Impl.Full.GW.MarkedNodes.Topology
+import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Basic
+import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Bump
+import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Construct
+import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Proof
+import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Values
+import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Weighted
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic

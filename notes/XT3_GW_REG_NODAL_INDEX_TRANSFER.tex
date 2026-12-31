@@ -1,0 +1,67 @@
+\section{结点匹配、标记约束与带权行的指标}
+\label{sec:gw-nodal-transfer}
+
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，附录 B.4--B.5，
+引理 B.5.2 及式 (B.5.7)--(B.5.9)，第 145--146 页。
+对应的 Lean 命名空间为 \texttt{ImplicitAtlas.Full.GW.NodalIndex}。
+\texttt{nodal\_index\_transfer} 证明
+\texttt{NodalIndexTransferStatement}。起点是归一化的全截面空间
+$W$ 上的实 Fredholm 算子 $D:W\to Y$ 及其给定指标 $m_0$。
+本结论没有计算 $m_0$，也不要求 $D$ 由某个特定的几何微分算子给出。
+
+\paragraph{连续代表与插值。}
+设 $V=\mathbb R^\iota$，$r=\dim_{\mathbb R}V$。
+在含 $x$ 的图 $a$ 取截断函数 $\chi$，其在 $\phi_a(x)$ 附近恒为一，
+支撑紧含于图像且避开其余指定点。在标架 $b$ 中写作
+\[
+ s_b(z)=T_{ab}(z)\bigl(\chi(\phi_a(z))v\bigr)
+\]
+并在 $a$ 的定义域外延拓为零。
+\texttt{bumpValue\_change} 用转移矩阵的复合律证明严格相容性。
+\texttt{bumpSection\_smooth} 在重叠处使用坐标及标架变换的光滑性。
+在图外，由 \texttt{t2Space\_glued}，
+紧支撑经逆图的像闭，故截面在每个图外点附近恒为零。
+\texttt{bumpSection\_mem} 用
+\texttt{Rows.Evaluations.isChartSobolev\_of\_smoothOn}
+在相对紧的核心区域上取得各阶 Sobolev 正则性。
+
+实现的满性只给出每个核心区域上的几乎处处相等。
+\texttt{realize\_bump} 在包含待求值点的核心区域上取上述光滑局部表达
+为连续代表，借助 \texttt{SectionPoint.pointValue\_change}
+将实际实现的点值变到指定标架，再用 \texttt{pointValue\_unique}。
+因此 \texttt{isolate\_value} 能在给定一点指定值且在有限集内其他点取零。
+\texttt{interpolate} 对这些截面求和。\texttt{realize\_nodes} 对结点两支
+与标记的无交并应用插值，用到了全部互异条件。
+
+\paragraph{余维与指标。}
+记左右点值为 $l_i,r_i$，粘合矩阵为 $G_i$，标记点值为 $t_j$。
+\texttt{exact\_codimension} 使用线性映射
+\[
+ W\longrightarrow V^n\times\prod_{j=1}^{\ell}V/T_j,\qquad
+ w\longmapsto ((r_i(w)-G_i l_i(w))_i,([t_j(w)])_j).
+\]
+取左支值为零，右支值为指定差值，标记值为指定商类的任一代表，得满射。
+其核为 $L=\texttt{continuousNodalSubspace}$。
+\texttt{nodalSubspaceClosedFiniteCodim} 给出闭性及有限余维，
+第一同构定理给出 $\dim(W/L)=nr+2\ell$，其中每个 $T_j$ 的实余维二为输入。
+应用 \texttt{CompactFredholm.Stability} 的
+\texttt{restriction\_stable}、\texttt{extension\_stable} 与
+\texttt{compact\_stable}，得到
+\[
+ \operatorname{ind}D|_L=m_0-nr-2\ell,\qquad
+ \operatorname{ind}D_1=m_0-nr-2\ell+\dim_{\mathbb R} E ,
+ \qquad D_1(w,e)=Dw+b(e)+K(w,e).
+\]
+空的点族对应零维的约束空间。
+
+\paragraph{带权行。}
+\texttt{transfer\_weighted} 在交换图、两个单射、右侧稠密、提升及模紧
+先验估计的条件下工作。由紧算子将有界列送到具有收敛子列的列，
+\texttt{SemiFredholm.peetre} 给出 $D'$ 的有限维核及闭值域。
+因此带权余核是 Hausdorff 的。
+普通余核经诱导映射的像是有限维闭子空间，且包含稠密子集
+$j(Y)$ 在带权余核中的投影，故满射，带权余核有限维。
+最后用 \texttt{AN.linearizationFredholm\_of\_lift} 得到两核与两余核
+间的自然同构及指标相等。这里使用提升条件作为引理 B.5.2 在
+(B.5.9) 处所论证的正则性输入，不对具体带权空间另作正则性断言。
