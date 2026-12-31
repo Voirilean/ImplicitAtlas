@@ -1,0 +1,33 @@
+\subsection*{Local norm models and the geometric cover}
+In Pardon, arXiv:1309.2370v6, Appendix B.4, pp.~142--143,
+Definition B.4.3 describes the target space (B.4.5) on the normalization.
+With the local order \(m=k-1\), the end and neck integrands in
+(B.4.6)--(B.4.7) are
+\[
+  \sum_{j=0}^{m} |D^j\eta(s,t)|^2 e^{2\delta\rho(s)},\qquad
+  \rho(s)=s \ \text{on an end},\quad
+  \rho(s)=\min(s,6S-s) \ \text{on a neck}.
+\]
+The target choice \(\texttt{src}=\texttt{false}\) sets the mode to zero,
+so the sum includes the full zeroth term. The paper's \(k\ge6\) and
+\(0<\delta<1\) suffice for the local requirements.
+
+\paragraph{Lean statement and proof.}
+In the namespace
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres},
+\texttt{Spaces.Target.Shared.Basic.proved} pairs
+\texttt{Pieces.Basic.proved} with \texttt{Cover.Basic.proved}
+by conjunction introduction.
+The first conjunct retains every finite component type, every local
+order \(m\ge2\), both choices of \texttt{src}, \(\delta>0\) and,
+for a finite neck, \(S>0\). It includes the disk model, local Sobolev
+control and jet recovery. Equality of representatives is
+\texttt{EqOn} on the prescribed open set, with no constraint outside it.
+The second conjunct applies to every good family for all parameters
+sufficiently near zero. It covers points over the regular locus
+and supplies local coordinate and frame changes at buffer points,
+including the derivative factor for one-forms. At a zero gluing
+parameter both end charts are available, whereas a finite neck uses
+only the designated side for its norm.
+The conjunction supplies the local inputs only. Global assembly and
+uniform estimates are separate questions.
