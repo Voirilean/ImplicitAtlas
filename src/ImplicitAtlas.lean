@@ -1308,6 +1308,13 @@ import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Construct
 import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Proof
 import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Values
 import ImplicitAtlas.Impl.Full.GW.NodalIndexTransfer.Weighted
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.HermitianSplit.Basic
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.HermitianSplit.HermitianMetric
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.HermitianSplit.LocalFrame
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.HermitianSplit.OrthogonalProj
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.HermitianSplit.Partition
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.HermitianSplit.Perturbation
+import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.HermitianSplit.SardSection
 import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.LineTransverse.Basic
 import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.LocalNormal.Basic
 import ImplicitAtlas.Impl.Full.GW.NormalizationIndexParts.FrameExistence.LocalNormal.Helpers

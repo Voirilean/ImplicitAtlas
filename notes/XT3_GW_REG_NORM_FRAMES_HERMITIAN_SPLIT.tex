@@ -1,0 +1,17 @@
+\section*{XT3\_GW\_REG\_NORM\_FRAMES\_HERMITIAN\_SPLIT: Hermitian Metric and Rank-Reduction Splitting (Pardon B.5.2)}
+
+\subsection*{Overview}
+We prove \texttt{HermitianRankReduction}: every smooth complex vector bundle $E \to \widetilde{C}$ of real rank $2(m+1)$ over a compact normalized curve admits $m$ smooth sections $s_0,\dots,s_{m-1}$ and a smooth complex line subbundle $L$ (real rank $2$) such that $s_j(z) \in \ker(L.\mathrm{proj}_z)$ and $E_z = \bigoplus_{j=0}^{m-1} \mathbb{C} s_j(z) \oplus L_z$ at every point $z \in \widetilde{C}$.
+
+\subsection*{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Smooth partition of unity} (\texttt{Partition.lean}): For each chart $a \in A$, cover the compact core closure $\overline{\mathrm{core}(a)} \subset U_a$ by finitely many \texttt{ContDiffBump} balls whose closed outer balls stay inside $U_a$. Using Hausdorff separation (\texttt{separatedAtlas}) and the generalized tube lemma, any $C^\infty$ function on an overlap $U_a \cap U_b$ supported in a compact subset of $U_b$ extends by zero to a $C^\infty$ function on $U_a$. Normalizing the sum yields a global $C^\infty$ partition of unity $\{\rho_b\}_{b \in A}$.
+  \item \textbf{$J$-invariant Hermitian metric} (\texttt{HermitianMetric.lean}): Define
+  \[
+    g_a(z) = \sum_{b \in A} \rho_b(z)\,\bigl(T_{ab}(z)^\top T_{ab}(z) + J_a(z)^\top T_{ab}(z)^\top T_{ab}(z) J_a(z)\bigr).
+  \]
+  Using the cocycle identity $T_{cb} T_{ac} = T_{ab}$ and $T_{ac} J_a = J_c T_{ac}$, we verify symmetry, positive definiteness, $J$-invariance ($J_a^\top g_a J_a = g_a$), cocycle compatibility ($T_{ac}^\top g_c T_{ac} = g_a$), and $C^\infty$ smoothness.
+  \item \textbf{Orthogonal complement projection} (\texttt{OrthogonalProj.lean}): Given $k$ pointwise $g$-orthonormal complex-independent smooth sections $s_0,\dots,s_{k-1}$, define $Q_k = \sum_{j<k} (s_j \otimes (g s_j)^\top + (J s_j) \otimes (g J s_j)^\top)$ and $P_k = I - Q_k$. We prove $P_k$ is $T$-compatible, idempotent, $J$-commuting, $g$-symmetric, $C^\infty$, annihilates each $s_j$ and $J s_j$, and has real rank $2(m+1) - 2k$ via rank--nullity.
+  \item \textbf{Local frames and Sard perturbation} (\texttt{LocalFrame.lean}, \texttt{SardSection.lean}): For any smooth Hermitian projection $P$ of real rank $r \ge 3$, around each chart point we project a pointwise basis of $\operatorname{range}(P)$ to obtain a smooth local frame whose Gram matrix $G(y)$ is invertible on a ball $B(y_0, 2\delta)$, yielding smooth coordinates via $G(y)^{-1} = \det(G(y))^{-1}\operatorname{adj}(G(y))$. By Sard's theorem (\texttt{VFC.volume\_critical\_values\_eq\_zero}) with $2 < r$, the image of the coordinate map has Lebesgue measure zero, so arbitrarily small perturbations avoid zeros on $B(y_0, \delta)$ while preserving non-vanishing on previously covered balls. Induction over a finite cover of $\bigcup_a \overline{\mathrm{core}(a)}$ produces a globally nowhere-vanishing smooth section in $\operatorname{range}(P)$.
+  \item \textbf{Inductive rank reduction} (\texttt{Basic.lean}): Inductively apply the Sard section construction to $P_k$ (real rank $2(m+1-k) \ge 4$ for $k < m$), normalize by $\|s_k\|_g^{-1}$, and set $L.\mathrm{proj} = P_m$ (real rank $2$). Orthogonality gives both $L.\mathrm{proj}(s_j) = 0$ and the direct-sum decomposition.
+\end{enumerate}
