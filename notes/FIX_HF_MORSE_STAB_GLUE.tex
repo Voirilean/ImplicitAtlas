@@ -1,0 +1,27 @@
+\section*{FIX\_HF\_MORSE\_STAB\_GLUE}
+Pardon, arXiv:1309.2370v6, Lemma 10.6.4 (stabilizing points for an
+autonomous simplex). No definition, statement or signature is changed.
+
+\paragraph{Setting.}
+Let $a$ be a Floer trajectory, $c$ a branch of its tree that is not a main
+branch, and $f$ a biholomorphism of the sphere fixing every special point on
+$c$ and preserving the map on $c$. The proof extends $f$ by the identity on the
+other branches to a bijection $P$ of the normalization. Since $P$ fixes all
+sides of bubble nodes and all cylinder ends, and is injective, for all points
+$x,y$ of the normalization
+\[
+  \mathrm{GlueRel}(Px,Py)\iff \mathrm{GlueRel}(x,y). \tag{$*$}
+\]
+
+\paragraph{Change.}
+The fields \texttt{glue} and \texttt{glue\_symm} of the automorphism were
+filled by the two directions of $(*)$. The card FIX\_HF\_TRAJ\_NODE\_SIDES
+replaces $\mathrm{GlueRel}(x,y)$ in these fields by the symmetric relation
+$\mathrm{SameNode}(x,y)=\mathrm{GlueRel}(x,y)\lor\mathrm{GlueRel}(y,x)$.
+Applying $(*)$ to $(x,y)$ and to $(y,x)$ gives
+\[
+  \mathrm{SameNode}(Px,Py)\iff \mathrm{SameNode}(x,y),
+\]
+one disjunct at a time. The two field proofs now try $(*)$ itself first and the
+disjunction of its two instances second, so the file compiles with either form
+of the fields.

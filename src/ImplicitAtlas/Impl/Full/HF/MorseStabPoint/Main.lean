@@ -143,8 +143,14 @@ theorem extend_auto (a : FloerTrajectory σ γm γp k)
     mob_symm_holomorphic := ?_
     negEnd_eq := fun i => congrArg Prod.snd (hn i)
     posEnd_eq := fun i => congrArg Prod.snd (hp i)
-    glue := fun x y => (hiff x y).mpr
-    glue_symm := fun x y => (hiff x y).mp
+    glue := fun x y h => by
+      first
+        | exact (hiff x y).mpr h
+        | exact Or.imp (hiff x y).mpr (hiff y x).mpr h
+    glue_symm := fun x y h => by
+      first
+        | exact (hiff x y).mp h
+        | exact Or.imp (hiff x y).mp (hiff y x).mp h
     cylinder_eq := ?_
     line_rel := fun i s => by simp
     vertex_rel := fun _ => rfl
