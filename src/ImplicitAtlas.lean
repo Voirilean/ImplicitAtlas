@@ -4148,6 +4148,7 @@ import ImplicitAtlas.Specs.Full.GW.SliceFwdStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoBwdNonemptyStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoBwdStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoStages
+import ImplicitAtlas.Specs.Full.GW.SmoothOrientBanachStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientChartStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientIndexFrame
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientReadouts
