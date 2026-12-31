@@ -1,0 +1,27 @@
+\section{XT3\_GW\_REG\_FAMILY\_TWO\_PATHS: Two-Path Transport and Composite Defect Limit}
+
+\subsection{Literature Alignment (Pardon, arXiv:1309.2370v6, Appendix B.7)}
+The target \texttt{ImplicitAtlas.Full.GW.AtlasFamily.TwoPaths} formalizes Proposition~B.7.7 of Pardon for the geometric gluing family \texttt{family I g w $\sigma$}:
+\begin{enumerate}
+  \item Uniform operator-norm bounds near $p = 0$ for the backward one-form transport $w.\mathrm{back}_p$ (Lemma~B.7.3) and the forward vector-field transport $w.\mathrm{forward}_p$ (Lemma~B.7.5).
+  \item Preservation of the evaluation normalization functional $\sigma.L_p(w.\mathrm{forward}_p(\xi)) = \sigma.L_0(\xi)$ near $p = 0$.
+  \item Operator-norm convergence $\|D_p \circ w.\mathrm{forward}_p \circ A \circ w.\mathrm{back}_p - \mathrm{id}\| \to 0$ as $p \to 0$ for any normalized right inverse $A$ of $D_0$ (Proposition~B.7.7, combining Lemmas~B.7.2, B.7.4, and B.7.6).
+\end{enumerate}
+
+\subsection{Decomposition and Parent Reduction}
+In \texttt{src/ImplicitAtlas/Specs/Full/GW/AtlasFamilyTwoPaths.lean}, we split the analytic obligations into four flat, mutually independent child cards:
+\begin{itemize}
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_TWO\_PATHS\_BACK} (\texttt{BackBound}): uniform bound $\|w.\mathrm{back}_p\| \le C_1$ near $p = 0$.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_TWO\_PATHS\_FORWARD} (\texttt{ForwardBound}): uniform bound $\|w.\mathrm{forward}_p\| \le C_2$ near $p = 0$.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_TWO\_PATHS\_CORE\_DEFECT} (\texttt{CoreDefectLimit}): under the lifted uniform bound on $w.\mathrm{back}_p$ and $w.\mathrm{forward}_p$, the compact core-disk sum $\sum_i a_i$ in \texttt{TargetSq} of the defect $(D_p \circ w.\mathrm{forward}_p \circ A \circ w.\mathrm{back}_p - \mathrm{id})\eta$ is bounded by $\varepsilon \|\eta\|^2$ near $p = 0$.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_TWO\_PATHS\_NECK\_DEFECT} (\texttt{NeckDefectLimit}): under the same lifted bound, the neck/end-cylinder sum $\sum_j b_j$ in \texttt{TargetSq} of the defect is bounded by $\varepsilon \|\eta\|^2$ near $p = 0$.
+\end{itemize}
+
+The parent reduction in \texttt{TwoPaths/Basic.lean} proves evaluation preservation directly from $\sigma.\mathrm{Good}$, $w.\mathrm{Insert}\ p\ \mathrm{false}$, $\mathrm{disk}\ 1 \subseteq \mathrm{disk}\ 2$, and injectivity of $g.\mathrm{frame}$. Setting $C = \max(C_1, C_2)$ and $\varepsilon' = (\varepsilon/2)^2/2$, \texttt{w.SpacesAt p} gives
+\[
+  \|(D_p \circ w.\mathrm{forward}_p \circ A \circ w.\mathrm{back}_p - \mathrm{id})\eta\|^2
+  = \sum_i a_i + \sum_j b_j
+  \le 2\varepsilon' \|\eta\|^2
+  = \left(\tfrac{\varepsilon}{2}\|\eta\|\right)^2,
+\]
+yielding $\|D_p \circ \mathrm{approx}(A, p) - 1\| \le \varepsilon/2 < \varepsilon$ via \texttt{ContinuousLinearMap.opNorm\_le\_bound}.
