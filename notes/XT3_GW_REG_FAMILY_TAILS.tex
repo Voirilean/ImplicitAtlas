@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{ctex,amsmath,amssymb}
+\begin{document}
+\section*{XT3\_GW\_REG\_FAMILY\_TAILS:图收敛反解与一致颈尾估计}
+
+\noindent 对应 Pardon, arXiv:1309.2370v6, B.11.1--5 与 B.11.21--22。目标命题为
+\texttt{ImplicitAtlas.Full.GW.AtlasFamily.Tails},由
+\texttt{GeometricFamily.Tails.Basic.proved} 给出,未添加任何额外前提。
+
+\subsection*{归约}
+\texttt{CoreTail} 只要求 $\|\xi_i\|\le \mathrm{core}_i+\mathrm{tail}_N$。证明中取
+$\mathrm{tail}=0$,即直接证明 $\|\xi_i\|\to 0$。设 $y_i\to \mathrm{read}(0,0)$。
+\begin{enumerate}
+\item $\mathrm{read}(0,0)$ 的元组就是中心元组(\texttt{tuple\_center}):零向量处的场与系数为零,
+  标记点由分支 $\mathrm{branch}_i$ 上与除子相交点的唯一性确定。
+\item 由 $y_i$ 的底点经局部参数化反解出 $p_i\to 0$(\texttt{exists\_seq})。
+\item 取 $v_i=\log_{u_{p_i}}(\mathrm{map}_i)$,$e_i=\mathrm{param}_i-\mathrm{param}_0$。
+  辅助标记点在固定圆盘坐标中心,预粘合映射在该点的值与 $p$ 无关,故 $v_i$ 在该点切于稳定化除子
+  (\texttt{tip\_tangent})。
+\item 紧致圆盘上(\texttt{disk\_small}):实际映射在纤维坐标与目标坐标卡中满足带扰动的
+  Cauchy--Riemann 方程,内部估计给出一致 jet 界,再结合一致收敛得各阶导数趋零。
+\item 颈部上(\texttt{neck\_small}):见下一节。
+\item 由 \texttt{SpacesAt} 取 $\xi_i$ 使 $\mathrm{fld}\,\xi_i=v_i$、$\mathrm{coeff}\,\xi_i=e_i$,
+  且 \texttt{SourceSq} 的值为 $\|\xi_i\|^2$。弱导数几乎处处唯一,故该值由场唯一决定
+  (\texttt{sourceSq\_unique}),从而 $\|\xi_i\|\to 0$。
+\item 充分靠后时 $\xi_i\in\mathrm{dom}(p_i)$,其元组等于实际元组(标记点用定义域中的
+  $\exists!$)。实际元组满足模方程,再由 $\mathrm{form}$ 的单射性得 $F_{p_i}(\xi_i)=0$;
+  最后由 \texttt{Identified} 得 $\mathrm{read}(p_i,\xi_i)=y_i$。
+\end{enumerate}
+
+\subsection*{颈部估计}
+颈坐标为 $y=(t,s)$,$t=-\arg z/2\pi$(周期 $1$),$s=-\log|z|$。远离两端处扰动为零,实际映射满足
+$\partial_t\beta=2\pi J(\beta)\,\partial_s\beta$。在此归一化下衰减速率可取任意 $\nu<1$
+(与库中 \texttt{NeckDecayStatement} 的周期约定相差 $2\pi$ 因子,故单独证明,未改动原命题)。
+\begin{itemize}
+\item 圆周上的最优 Wirtinger 不等式(\texttt{Wirtinger})给出角向导数 $L^2$ 范数的二阶微分不等式,
+  从而指数衰减(\texttt{NeckDecay}, \texttt{NeckC0})。
+\item 结合内部椭圆估计与插值得到各阶导数的逐点指数衰减(\texttt{Interp}, \texttt{Decay},
+  \texttt{MapDecay}),对闭合与张开的颈一致。极限常数在闭合时取节点值,张开时取中间圆周平均。
+\item 预粘合映射是中心映射截断对数的指数,有同样的衰减(\texttt{Preglued});两端领口处场的小性由
+  一致收敛与内部估计给出(\texttt{Collar})。
+\item 取 $\delta<\delta'<1$,逐点界 $\varepsilon e^{-\delta' d}$ 给出权 $\delta$ 的颈范数
+  $O(\varepsilon^2)$,与颈长无关(\texttt{Weighted})。
+\end{itemize}
+节点数为零时颈部部分为空。同一节点在序列中反复开合无需分子列,估计对两种情形同时成立。
+
+\subsection*{范围}
+\texttt{Unique} 中的唯一性引理与 \texttt{Weighted} 中的条带体积引理为本卡内自带的版本,
+未导入同批兄弟实现。
+\end{document}
