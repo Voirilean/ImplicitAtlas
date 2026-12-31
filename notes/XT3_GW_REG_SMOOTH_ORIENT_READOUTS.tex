@@ -1,0 +1,62 @@
+\section*{光滑源曲线上的有限读出}
+Pardon, arXiv:1309.2370v6, 定义 9.2.3，式 (9.2.3)、(B.1.7)、(B.1.9)
+及附录 B.13 第 163--164 页。原文在无节点时引用光滑 Banach 丛的描述。
+下述有限分支证明细节未找到直接文献出处，采用自研路线。
+声明名均相对于
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts}。
+
+\paragraph{观测与归一化}
+先给定同一点 $z$ 的两份见证 $A,B$。
+\texttt{Gauge.reading\_separates} 同时使用底上的光滑标量函数、参数的线性泛函
+和沿局部纤维截面求值后再取的光滑标量函数。
+\texttt{global\_chart} 用支集在坐标域内的光滑截断函数把局部坐标延拓至整体，
+以使其他同构所给出的值即使落在坐标域外也能使用同一个函数。
+\texttt{section\_through} 从全纯纤维盘获得过指定点的局部截面。
+底速度为零时，\texttt{evaluate\_section} 将所有延拓的参数方向导数还原为沿截面的导数。
+利用见证末项的单射性后，\texttt{select\_finite} 选取公共核维数最小的有限子族。
+\texttt{normalize} 在它的导数上取线性左逆，再使用逆函数定理。
+在零维时空子族的公共核已经为零。
+
+\paragraph{同构与分支}
+\texttt{mem\_raw} 以厚化同构保持映射和参数证明观测与代表无关。
+\texttt{classification} 通过同构关系闭性排除中心不同类的情形。
+同类时由源图的万有性获得一次比较，再由目标图的全部同构覆盖和有限群作用，
+枚举保持中心底点的稳定子。
+\texttt{Gauge.lifts\_of\_markings} 对每个有序选择做此比较。
+\texttt{two\_charts} 取两个有限族的共同底邻域及严格小于所有非零中心差的正半径。
+相同中心读出的不同同构仍用不同指标。
+
+\paragraph{紧性}
+\texttt{fibre\_tube} 先限制到闭参数球，利用投影的固有性得到紧集，再用管状邻域引理。
+\texttt{central\_finite} 由局部孤立性和紧性证明中心交点有限。
+\texttt{enumerate\_hits} 在给定各交点的隐函数和局部唯一性后排除逃逸和碰撞。
+
+\paragraph{局部交点与有序标记}
+\texttt{Gauge.central\_map} 将第一张图的中心代表用同构送到第二张图的
+中心纤维。\texttt{normal\_equation} 在目标中取除子的局部法向方程。
+在 \texttt{pullback\_disc} 的坐标 $(v,w)$ 中，$w\in\mathbb C$ 是纤维变量。
+将方程限制到中心代表的归一化，再用链式法则与横截性，
+\texttt{bijective\_on\_disc} 给出关于 $w$ 的导数为双射。
+\texttt{Gauge.local\_roots} 由 \texttt{implicit\_disc} 得到每个交点唯一的
+局部 $C^1$ 延拓。\texttt{Gauge.miss} 利用中心代表避开除子边界和载体闭性，
+处理未命中除子的点。\texttt{Gauge.label\_tuple} 从交点枚举中提取指定次序的
+单射元组。辅助标记数为零时保留唯一的空元组。
+
+\paragraph{更换辅助标记}
+\texttt{Gauge.valid\_center} 只需要新标记避开原有的 $n$ 个标记和节点。
+\texttt{Gauge.forward} 先用 \texttt{Move.source} 移动即将遗忘的辅助标记，
+再用纤维盘中各点的第二坐标扩充曲线族。遗忘旧辅助标记后，中心曲线光滑，
+由第一图的稳定范围推出其稳定性。应用 \texttt{drop\_locally\_hol} 得到万有图，
+由 \texttt{Move.eval\_descend} 读回每个指定标记及整个纤维上的正向映射 $F$。
+逆映射只需沿截面光滑。\texttt{inverse\_test} 将万有图中心纤维的
+归一化浸入分解为经过 $F$ 的复合，在纤维盘上再次使用二维实线性代数。
+\texttt{inverse\_along} 对目标截面与 $F$ 的第二坐标之差使用隐函数定理。
+\texttt{Gauge.remark\_of\_forward} 由纤维上的单射性确认所得逆像。
+
+\paragraph{双图结论}
+\texttt{Gauge.markings\_of\_local} 和 \texttt{Gauge.present} 把有序元组及
+同构的有限枚举变成类上观测的局部表示，允许不同指标给出相同读数。
+\texttt{Gauge.readouts\_of\_local} 分别比较 $(A,A)$ 与 $(A,B)$，
+再作共同截断。\texttt{Main.proved} 的结论是
+\texttt{ImplicitAtlas.Full.GW.SmoothOrient.Readouts}，在给定两张图和
+两份光滑性见证后选取同一个集合值函数 $S$。
