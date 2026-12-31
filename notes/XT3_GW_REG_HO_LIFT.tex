@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{XT3\_GW\_REG\_HO\_LIFT: High-Order Moving Fibre Identification (\texttt{MovingLift})}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasRegularityHighOrder.MovingLift} (Pardon \S9.2.3):
+given a holomorphic Deligne--Mumford thickening atlas, a finite family of thickening data
+$\{d_i\}_{i \in A}$, a stable thickened map $a$, Sobolev evaluation order
+$\mathrm{evaluationOrder}(k, \max(1, l), p)$, a local model $M$ with coordinates $c$, and a
+smooth exponential map $c.\mathrm{exp}$ on an open neighborhood $O$ of the zero section of $TX$,
+there exists an open neighborhood $R \subseteq c.\mathrm{radius}$ of $0 \in M.U$ and a moving lift
+$\varphi : M.U \to \mathrm{Lifts}(a)$ extending $a.\varphi$ such that for every $i \in A$:
+\begin{enumerate}
+  \item $\varphi$ is continuous on $C \times R$ and satisfies \texttt{movingIdentification} at
+  every $t \in R$;
+  \item $(z, t) \mapsto \varphi(t, i)(\nu(z))$ is of class $C^{\max(1, l)}$ on $N \times R$.
+\end{enumerate}
+
+\section{Modular Proof Architecture}
+The proof is decomposed into eight modules under
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift}:
+\begin{itemize}
+  \item \textbf{\texttt{VarySmooth.lean}}: Combines the Banach Sobolev evaluation map
+  (\texttt{EL.evaluationOrder}) with the smooth exponential map on $O$ via the tube lemma on
+  compact $N$ to establish $C^{\max(1, l)}$ joint regularity of
+  $(z, t) \mapsto \mathrm{vary}\ c\ t\ (\nu(z))$ on $N \times R_1$.
+  \item \textbf{\texttt{DivisorChart.lean}}: Bridges the local codimension-two chart model of an
+  incidence divisor $D$ to surjectivity of \texttt{normalDerivative}, including chart transition
+  invariance on the normalization $N$.
+  \item \textbf{\texttt{LocalIntersection.lean}}: Applies the Banach inverse function theorem
+  (\texttt{HasStrictFDerivAt.toPartialHomeomorph} and \texttt{ContDiffAt.to\_localInverse}) to
+  $(t, w) \mapsto (t, p_D(c_D(\mathrm{vary}\ c\ t\ (\nu(\psi^{-1}(w))))))$ near each transverse
+  intersection branch $z_0 \in N$, producing a local $C^{\max(1, l)}$ moving branch $x_{\mathrm{loc}}(t)$
+  and preserving transversality by Neumann-series invertibility.
+  \item \textbf{\texttt{MovingIntersections.lean}}: Glues the $d.r$ local moving branches and uses
+  \texttt{generalized\_tube\_lemma} on the compact complement of their neighborhoods to rule out
+  spurious intersections on an open neighborhood $R_2 \subseteq R_1$.
+  \item \textbf{\texttt{HolomorphicDrop.lean}}: Refines \texttt{Move.enlarge},
+  \texttt{Move.classify\_as}, and \texttt{Move.drop\_locally} to retain $\omega$-holomorphicity
+  (and hence $C^\infty$ real smoothness via scalar restriction) on base and total space.
+  \item \textbf{\texttt{RemarkingHelpers.lean}}: Supplies auxiliary lemmas for quotient-topology
+  continuity of marked curve isomorphisms, moving disc-coordinate regularity, central chart
+  marking/smoothness lemmas, and fibre-wise verification of the moving lift isomorphism and
+  intersection matching.
+  \item \textbf{\texttt{CurveRemarking.lean}} and \textbf{\texttt{Basic.lean}}: Pulls back the
+  central fibre to a holomorphic DM chart $P$, moves the $d.r$ auxiliary markings along the
+  $C^{\max(1, l)}$ intersection branches inside the padded family $G$, drops the old markings
+  holomorphically via \texttt{drop\_locally\_hol}, transfers back to $P$ via \texttt{VersalPatch}
+  and to $d.\mathrm{family}$ via \texttt{localPullback}, and intersects the resulting open
+  neighborhoods $R_i$ over the finite set $A$.
+\end{itemize}
+
+\end{document}

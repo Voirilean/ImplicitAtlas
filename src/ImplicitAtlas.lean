@@ -983,6 +983,14 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Iso.Pullback
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.RadialChart
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Conclude.SourceProduct
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.CurveRemarking
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.DivisorChart
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.HolomorphicDrop
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.LocalIntersection
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.MovingIntersections
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.RemarkingHelpers
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.HighOrder.Lift.VarySmooth
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Inverse.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.NeckCovering.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Newton.Basic
