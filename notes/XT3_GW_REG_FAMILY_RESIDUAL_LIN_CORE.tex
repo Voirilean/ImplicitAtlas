@@ -1,0 +1,62 @@
+\section*{Pardon (B.6.3) 在紧部圆盘上的平方估计}
+
+对应 arXiv:1309.2370v6，附录 B，特别是 (B.3.5)、(B.4.6--7)、
+(B.5.1--6) 和 Lemma B.6.2 的 (B.6.3)。以下声明均位于
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Lin.Core}。
+最终声明 \texttt{Basic.proved} 对应
+\texttt{AtlasFamilyResidual.LinearCoreBound}。
+
+\paragraph{范围与参数。}
+给定 $g,w,\sigma$ 满足原来的 \texttt{g.Good}、\texttt{w.Good} 和
+\texttt{Indexed}，固定中心核向量 $x$ 和圆盘 $i$。令 $p=(\alpha,y)$，
+$S_j=-\log|\alpha_j|/6$（仅对非零坐标），
+\[
+ R(p)=\|y\|+\sum_{\alpha_j\ne 0} e^{-(1-\delta)S_j}.
+\]
+原文紧部论证用 $|y|$。这里允许紧部数据依赖全部粘合参数。
+由 $S_j>4$ 和 $0<\delta<1$ 得
+$|\alpha_j|=e^{-6S_j}\le e^{-(1-\delta)S_j}$。
+保留节点的坐标为零，故乘积上确有 $\|p\|\le R(p)$
+（\texttt{norm\_le\_rate}）。
+
+\paragraph{中心与入射点。}
+\texttt{pre\_zero} 将中心曲面分为圆盘覆盖部分、节点和零粘合参数的两支。
+在后两支用圆柱坐标重写非零圆盘坐标。插入保持所有这些点上的场以及系数，
+由实现的单射性知 $\mathrm{pre}_0 x=x$，于是
+\texttt{defect\_zero} 给出中心核残差为零。
+\texttt{line\_domains} 利用嵌入半径，在每个固定的附近 $p$ 上取
+$t\mapsto t\,\mathrm{pre}_p x$ 的零点芽。
+这个 $t$ 区间可依赖 $p$。
+
+\texttt{central\_cross} 先在中心纤维内取各交点的圆盘。
+横截性与余维二法向坐标说明法向方程对圆盘变量的微分满射。
+在 $(t,z)$ 上给方程附加第一坐标 $t$ 后，源和目标均为实三维。
+\texttt{plane\_ift} 和 \texttt{transverse\_curve} 给出零点处光滑的交点路径
+$\gamma_j(t)$。圆盘上的底图、插入场与指数映射在所有纤维共用，
+故路径送入移动圆盘仍解入射约束。分支开性和定义域内唯一性将这条路径
+与实际选择的交点相认（\texttt{movingPoints}）。若标记集为空，此步无需选点。
+
+\paragraph{完整方程的求导。}
+\texttt{diskJ\_smooth} 和 \texttt{diskJ\_eq} 对圆盘到总空间的映射取切映射，
+用竖直复结构作用，再由逆坐标的微分取回圆盘方向。
+归一化曲面只在每根纤维内参与链式法则。\texttt{in\_frame} 在切丛平凡化内
+使用逆框架的光滑性与局部反函数定理。\texttt{SectionAt.endo} 借助与
+$J$ 可交换的平行移动转到固定纤维处理目标复结构。
+\texttt{dValue\_eq} 用圆盘局部逆将曲面微分写成变动底图的圆盘微分。
+\texttt{perturbation} 用竖直形式光滑延拓在所有移动交点、最后的竖直切向量、
+当前目标值上取值。
+
+\texttt{disk\_expression} 将系数 $e_0+t\,e_x$ 的贡献按线性拆成两项。
+在求导之前保留平行移动、目标值、曲面微分和全部交点对 $t$ 的依赖。
+由 \texttt{EquationAt} 的逐点导数和 \texttt{line\_deriv}，该表达式
+在 $t=0$ 的导数正是实际核残差的坐标。对有限个坐标取共同参数邻域。
+
+\paragraph{弱导数与积分。}
+\texttt{compact\_estimate} 在半径 $2$ 的开圆盘上将经典偏导词构造成弱 jet。
+\texttt{smooth\_word} 和 \texttt{disk\_mvt} 在小参数闭球与闭单位盘的乘积上
+控制每个偏导词的一阶参数变化。各词的中心值为零，故其绝对值至多是常数乘
+$\|p\|$。由零联络弱导数的几乎处处唯一性，估计适用于给定
+\texttt{CompactSq} 的每一组合法代表。阶数至 $k-1$ 的词和框架分量
+只有有限个，利用给定的可积性及开单位盘的有限体积，得到
+$a\le C\|p\|^2\le C R(p)^2$。常数与邻域可依赖 $x,i$，均与附近的
+$p$ 和积分见证无关。\texttt{reduce} 将这些步骤合并，本结论只涉及紧部单盘。
