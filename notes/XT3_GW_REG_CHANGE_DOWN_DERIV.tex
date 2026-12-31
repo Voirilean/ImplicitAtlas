@@ -1,0 +1,19 @@
+\section*{XT3\_GW\_REG\_CHANGE\_DOWN\_DERIV: Derivative Compatibility for Downward Regularity Change}
+
+\subsection*{Statement}
+Given a construction of vertical charts on $I$-thickened stable maps $a \in \mathcal{M}^{\beta}_{g,n}(X)_A$, integers $k, k_0$ and $p$ with $\max(k+2, 6) \le k_0$, two models $M$ (of regularity $W^{k,p}$) and $M_0$ (of regularity $W^{k_0,2}$) with charts $f : \mathrm{Chart}(M)$ and $f_0 : \mathrm{Chart}(M_0)$, and tangent directions $(u, e) \in M.U \times M.E$, $(v, e_0) \in M_0.U \times M_0.E$ with $M.\xi(u) = M_0.\xi(v)$ and $M.\mathrm{coeff}(e) = M_0.\mathrm{coeff}(e_0)$, we prove:
+\[
+  M.\eta\bigl(Df(f.\mathrm{center})(u, e)\bigr)
+  \;=\;
+  M_0.\eta\bigl(Df_0(f_0.\mathrm{center})(v, e_0)\bigr).
+\]
+
+\subsection*{Proof Architecture}
+For each normalization point $z \in N$ and tangent vector $w \in T_z N$, we compare both sides by differentiating the pointwise raw residual along the rays $t \mapsto (t u, f.\mathrm{center}_2 + t e)$ and $t \mapsto (t v, f_0.\mathrm{center}_2 + t e_0)$ at $t = 0$:
+\begin{enumerate}
+  \item \textbf{Point evaluation} (\texttt{PointEval.lean}): Sobolev point evaluation $\mathrm{evalYCLM}_{z,w} : M.Y \to_L V$ is continuous, so $t \mapsto \mathrm{raw}(f)(tu, f.\mathrm{center}_2 + te)(z, w)$ has $t = 0$ derivative $M.\eta(Df(f.\mathrm{center})(u, e))(z, w)$.
+  \item \textbf{Parallel transport at a zero} (\texttt{Transport.lean}): Since the residual $R_t$ vanishes at $t = 0$ (by $a.\mathrm{equation}$), the derivative of $\mathrm{transport}_{x_0}(t\xi)(R_t)$ at $t = 0$ equals the derivative of $R_t$ in $\mathrm{chartAt}_V(x_0)$, independent of the choice of parallel transport.
+  \item \textbf{Cauchy--Riemann term} (\texttt{DbarDeriv.lean}): The $t = 0$ derivative of $\bar\partial_J(\mathrm{vary}_f(tu))(z, w)$ in $\mathrm{chartAt}_V(x_0)$ depends only on $a$, $z$, $w$, and $M.\xi(u)$.
+  \item \textbf{Matching lift curves} (\texttt{BumpSpan.lean}, \texttt{LocalZeroData.lean}, \texttt{LiftDeriv.lean}): From \texttt{Construction} we extract a $C^2$ reference chart $b_1 : \mathrm{Chart}(M_1)$ on a $W^{k',2}$ model $M_1$. Near each of the $r_i$ transverse intersection points $c_j \in a.u^{-1}(D_i)$, localized smooth bump directions $u_{j,0}, u_{j,1} \in M_1.U$ span the normal space to $D_i$ in adapted charts. Applying \texttt{parametricLocalZero} yields model-independent $C^1$ reparametrizations $q_j$ and curves $y_j, y'_j$ whose velocities at $t = 0$ are uniquely determined by $M.\xi(u)(c_j) = M_0.\xi(v)(c_j)$. By finite pigeonhole on the $r_i$ intersection points and \texttt{LiftUniqueness}, the lifted curves $\gamma, \gamma_0 : \mathbb{R} \to M_1.U$ satisfy $\gamma(0) = \gamma_0(0) = 0$, $\gamma'(0) = \gamma'_0(0) = w'$, and $f.\varphi(tu)_i = b_1.\varphi(\gamma(t))_i$, $f_0.\varphi(tv)_i = b_1.\varphi(\gamma_0(t))_i$ near $t = 0$.
+  \item \textbf{Perturbation term} (\texttt{PertDeriv.lean}, \texttt{Basic.lean}): Expanding $M.\mathrm{coeff}(f.\mathrm{center}_2 + te)_i = a.\mathrm{param}_i + t M.\mathrm{coeff}(e)_i$, each fixed-parameter pullback either vanishes identically near $t = 0$ (when $a.\varphi_i(\nu z)$ lies in the away-from-singularities open set) or factors through a $C^1$ map $\Phi : M_1.U \times X \to V$ constructed from the $C^2$ lift $b_1.\varphi$ and smooth vertical form $g$. Hence the $t = 0$ derivative of each perturbation term depends only on $M.\xi(u)$, $M.\mathrm{coeff}(e)_i$, and $w'$. Uniqueness of derivatives (\texttt{HasDerivAt.unique}) concludes the proof.
+\end{enumerate}

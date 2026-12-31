@@ -993,6 +993,14 @@ import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Comparison
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Geometry
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.DerivCompat.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.DerivCompat.BumpSpan
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.DerivCompat.DbarDeriv
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.DerivCompat.LiftDeriv
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.DerivCompat.LocalZeroData
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.DerivCompat.PertDeriv
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.DerivCompat.PointEval
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.DerivCompat.Transport
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.Inclusion.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.Inclusion.PlaneCauchy
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Change.Down.Inclusion.PlaneEmbed
