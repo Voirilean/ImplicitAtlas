@@ -3782,6 +3782,7 @@ import ImplicitAtlas.Specs.Full.EQ.MFPLTriCoreFlags
 import ImplicitAtlas.Specs.Full.EQ.MFSquareIncidence
 import ImplicitAtlas.Specs.Full.EQ.ManifoldFaces
 import ImplicitAtlas.Specs.Full.EQ.MixedComplex
+import ImplicitAtlas.Specs.Full.EQ.OpenOrientationPieces
 import ImplicitAtlas.Specs.Full.EQ.OrbitComparison
 import ImplicitAtlas.Specs.Full.EQ.PrincipalFaces
 import ImplicitAtlas.Specs.Full.EQ.SimplexComparison
