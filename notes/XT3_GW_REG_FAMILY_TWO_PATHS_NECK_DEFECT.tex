@@ -1,0 +1,45 @@
+\section*{Pardon B.7.7 的颈部误差}
+对应 Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6,
+附录 B.4、式 (B.6.2)、(B.7.7)--(B.7.12)、引理 B.7.2--6
+与命题 B.7.7 的 (B.7.31)。
+本文只处理颈部与保留节点的柱端。主声明为
+\texttt{TwoPaths.NeckDefect.Basic.proved}。
+
+\paragraph{局部输入}
+\texttt{AtlasFamilyNeck.Linearization} 在节点标架中把开柱上的微分写成
+$\Pi(df)+R(X,dX)f$，其中 $X$ 是相对于节点的预粘合坐标，
+$\Pi$ 是固定的反线性主部，$R(0,0)=0$。
+圆周参数周期为一，故 $j\partial_s=(2\pi)^{-1}\partial_t$，
+$j\partial_t=-2\pi\partial_s$。
+图 (B.7.7) 的底层类型变化在端上是恒等。
+
+\paragraph{保留的节点}
+令 $\xi=A(\mathrm{back}_p\eta)$，则 $D_0\xi=\mathrm{back}_p\eta$。
+对任意 $p_1(j)=0$，\texttt{end\_identity} 给出两端基点相同。
+由 \texttt{Insert}、\texttt{Return} 和自平行移动的恒等性，
+两端的向量场在开柱上局部相等，回拉表单也相同。
+\texttt{unsmoothed} 据此用同一局部公式消去误差。
+\texttt{piece\_zero}、\texttt{ends\_zero} 以弱导数唯一性和边界零测
+推出两个完整周期积分均为零。此论证对其它节点的平滑状态无要求。
+
+\paragraph{有限颈}
+记 $S=-\log|a|/6>4$、$s'=6S-s$、$d=\min(s,s')$。
+\texttt{Commutator} 将移动系数误差和截断误差合并表示为两侧
+$Mf+K(f-v)$ 之差，另一侧在缝合反射后取值。负号来自一形式的拉回。
+这里 $v$ 是旧端共享的节点值，$M$ 在 $s<S-1$ 消失且至 $k-1$
+阶导数为 $O(e^{-s})$，$K$ 及这些导数有界且支撑于 $[4S-1,4S]$。
+\texttt{Multipliers} 以 $u=f-v$ 分离三项。
+$Mu$ 使用 $d\le s$，$Mv$ 的平方由常数倍的
+$|v|^2\int_{S-1}^{\infty}e^{-2(1-\delta)s}\,ds$ 控制，
+$Ku$ 则用 $e^{2\delta(d-s)}\le e^{-4\delta(S-1)}$。
+因 $0<\delta<1$，逐颈贡献最终小于等于任给正数 $\tau$
+乘旧两端平方和。
+
+\paragraph{合成}
+\texttt{reduce} 保留双运输的一致上界 $B$，令
+$L=\|A\|B+1$ 及 $\tau=\varepsilon/L^2$。
+旧两端的平方和合计不超过 $\|\xi\|^2$，而
+$\|\xi\|\le L\|\eta\|$，故
+$\sum_j b_j\le\tau\|\xi\|^2\le\varepsilon\|\eta\|^2$。
+这里使用了给定的回拉界和右逆等式，不需再引入任何中间算子范数界。
