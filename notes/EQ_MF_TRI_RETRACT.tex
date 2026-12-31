@@ -1,0 +1,43 @@
+\section*{EQ\_MF\_TRI\_RETRACT: a chain level retraction onto the standard simplices}
+
+Reference: Pardon, arXiv:1309.2370v6, Lemma 8.7.7, (8.7.2)--(8.7.5).
+
+\paragraph{Statement.}
+Let $Y$ be a saturated MF-set, $\varphi$ a valid morphism from the MF-set of standard simplices to
+$Y$, and $X$ a space. There are maps $H_n\colon C_n(Y;X)\to C_{n+1}(Y;X)$ and
+$R_n\colon C_n(Y;X)\to C_n(Y;X)$ with $R_0=\mathrm{id}+\partial H_0$ and
+$R_{n+1}=\mathrm{id}+\partial H_{n+1}+H_n\partial$, such that the image of $R_n$ lies in the image
+of $\varphi_*$ and $R_n\varphi_*=\varphi_*$.
+
+\paragraph{Construction.}
+Take the prisms $r(i)$ and the PL isomorphisms $e_i\colon r(i)\cong Y_i\times[0,1]$ of
+\texttt{MFTriPrism.proved}, and let $F_i\colon Y_i\times\Delta^1\cong r(i)$ be $e_i^{-1}$ composed
+with $t\mapsto(1-t,t)$. For a generator $[i,\alpha,\omega]$ of degree $n$ put
+\[
+H_n[i,\alpha,\omega]=(-1)^n\,[\,r(i),\ \alpha\circ\mathrm{pr}_{Y_i}\circ e_i,\
+F_{i*}(\omega\times o_1)\,],
+\]
+where $o_1$ is the standard orientation of $\Delta^1$.
+
+\paragraph{Faces of the prisms.}
+The orientation formulas for the faces of $Y_i\times\Delta^1$ (those of \texttt{MFCylHomotopy}) are
+carried to $r(i)$ along $F_i$ (\texttt{faceOr\_transport\_form}). The codimension-one faces of
+$r(i)$ are the bottom, the sides over the codimension-one faces $s$ of $Y_i$, and the caps, which
+all belong to the image of $\varphi$. In $\partial H_n[i,\alpha,\omega]$ the bottom contributes
+$-[i,\alpha,\omega]$, and the side over $s$ cancels against the term of $s$ in
+$H_{n-1}\partial[i,\alpha,\omega]$. Hence
+\[
+R_n[i,\alpha,\omega]=(-1)^n\sum_{t\ \mathrm{cap\ of}\ r(i)} \partial_t\,[\,r(i),\dots\,].
+\]
+
+\paragraph{Conclusion.}
+Every cap is a member $\varphi(k)$, so each term, and therefore $R_n$, lies in the image of
+$\varphi_*$. If $i=\varphi(k)$ there is exactly one cap, the face $Y_i\times 1$; its induced
+orientation is $(-1)^n\,\omega$ and the map restricts to $\alpha$, so
+$R_n[i,\alpha,\omega]=[i,\alpha,\omega]$. The image of $\varphi_*$ is spanned by such generators,
+so $R_n\varphi_*=\varphi_*$. The identity $\partial R=R\partial$, which follows from
+$\partial^2=0$, is not used. \qed
+
+\paragraph{Lean.}
+\texttt{ImplicitAtlas.Full.EQ.MFTriRetract.proved} in
+\texttt{Impl/Full/EQ/MFTriRetract/Main.lean}.

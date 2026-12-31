@@ -367,6 +367,7 @@ import ImplicitAtlas.Impl.Full.EQ.MFSquareZero.Main
 import ImplicitAtlas.Impl.Full.EQ.MFTriCoherent.Main
 import ImplicitAtlas.Impl.Full.EQ.MFTriPrism.Main
 import ImplicitAtlas.Impl.Full.EQ.MFTriPrism.Transfer
+import ImplicitAtlas.Impl.Full.EQ.MFTriRetract.Main
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Face.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Basic
 import ImplicitAtlas.Impl.Full.EQ.MFWellPosed.Product.Chart
