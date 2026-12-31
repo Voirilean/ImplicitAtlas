@@ -1,0 +1,30 @@
+\section*{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_POINTWISE}
+
+\textbf{Goal.} Prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyResidualDiff.UniformPointwiseDiff}:
+for every good geometric family $(g, w)$ satisfying \texttt{MovingPoints}, there is $R > 0$ such
+that for all $p$ near $0$ and $\|\xi\| \le R$, $\xi \in w.\mathrm{dom}\,p$ and the pointwise
+directional derivative $\mathrm{diffForm}\,w\,p\,\xi\,\zeta$ is $\mathbb{R}$-linear in $\zeta$,
+$\mathbb{R}$-linear in $v$, vanishes off $g.D.\mathrm{reg}$, and satisfies the $(0,1)$-antilinearity
+condition with respect to $I.J.\mathrm{ac.endo}\,(g.u\,p\,q)$.
+
+\textbf{Proof Structure.}
+\begin{enumerate}
+  \item \texttt{PeriodicJet.lean}, \texttt{SobolevC2.lean}: Convert \texttt{CompactSq} and periodic
+  \texttt{HasPieceNormSq} (with $k \ge 4$, $\delta \ge 0$) into local $C^2$ regularity via
+  \texttt{sob\_contDiffOn} and $1$-periodicity of weak covariant jets on cylindrical strips.
+  \item \texttt{EndInvert.lean}: Invert \texttt{endToDisc} on nonzero complex numbers with angular
+  coordinate in $[0,1)$, representing every smooth point of $g.c.\mathrm{middle}\,p\,e^{-1/4}$ as
+  $g.c.\mathrm{endPt}\,p\,j\,b\,y_0$ (with $b = \mathrm{true}$ whenever $p_j \ne 0$).
+  \item \texttt{TangentLift.lean}: Lift manifold differentiability on $I.\mathrm{TX}$ to
+  $\mathbb{R}$-differentiability on $I.V$ (constant-base projection and parallel transport), and
+  differentiate $\xi' \mapsto \langle u(\xi')(\varphi(y_0)),\, du(\xi')(\varphi(y_0))(a)\rangle$
+  via \texttt{tangentMap} and a local inverse of $\varphi$.
+  \item \texttt{PointwiseSmooth.lean}, \texttt{LamAndForm.lean}: Establish
+  \texttt{DifferentiableAt} of $\xi' \mapsto w.\mathrm{form}\,p\,((w.f\,p).F\,\xi')\,z\,v$ on the
+  smooth locus by combining the core/neck chart cases, composition with $I.J.\mathrm{smooth}$, and
+  a finite basis expansion of $g.D.S.E$ composed with $g.D.S.\mathrm{lam.smooth}$ and
+  \texttt{MovingPoints}.
+  \item \texttt{Basic.lean}: Deduce \texttt{diffForm\_eq\_fderiv}, $\mathbb{R}$-linearity in
+  $\zeta$ and $v$, vanishing off $g.D.\mathrm{reg}$, and $(0,1)$-antilinearity from
+  \texttt{TargetSq} and pointwise differentiability.
+\end{enumerate}
