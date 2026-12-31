@@ -1,0 +1,53 @@
+\paragraph{定向图的转移（Pardon，附录 B.13，第 163--164 页）。}
+原文对光滑域直接使用光滑 Banach 丛图。为处理这里的
+\texttt{SmoothAt} 只记录底、系数与映射这三组观测的情形，
+下述有限分支证明未找到直接文献出处，采用自研路线。
+
+\paragraph{有限分支判据。}
+设有限维实赋范空间中的连续函数 $T,U$ 在 $x,y$ 的邻域互逆。
+两组可微读出 $F_i,G_j$ 在中心的值均为零，
+分别在附近逐点包含恒等差 $v-x,w-y$，并且
+$\{F_i(v)\}_i=\{G_j(Tv)\}_j$。集合相等不计重数。
+\texttt{finiteTransition} 断言 $T$ 在 $x$ 的 Fréchet 导数存在且行列式非零。
+
+\paragraph{切映射。}
+在 $(t,w)\to(0^+,v)$ 时考虑
+$t^{-1}(T(x+tw)-T(x))$。它等于某个
+$t^{-1}F_i(x+tw)$，这些候选分别趋于 $A_i v$，其中 $A_i=DF_i(x)$。
+\texttt{finite\_limit} 通过取一支频繁出现的候选，把它的极限同所有不同极限
+用两个不交开集分离。小开球与 $t>0$ 半空间之交凸且连通，
+其差商像包含在这两个开集的并中且与前者相交，
+故完全落在前者。由此前述联合极限 $f(v)$ 存在且连续。
+\texttt{ScaleLimit.comp} 用 $(t,w)\mapsto(t,t^{-1}(T(x+tw)-T(x)))$
+作换元，得两个方向的极限互逆。\texttt{match\_linear}
+以有限匹配的频繁出现将集合相等传到切空间
+$\{A_i v\}_i=\{B_j f(v)\}_j$。
+
+\paragraph{线性与可逆。}
+\texttt{separation} 由恒等差读出证明 $A=(A_i)_i$ 和 $B=(B_j)_j$ 都单射。
+\texttt{compare\_norms} 对任意 $x,y$ 取 $q(t)=y+t(x-y)$，
+固定 $j$ 并记 $p(t)=B_j f(q(t))$、$c=\max_i\lVert A_i(x-y)\rVert$。
+固定 $t$ 后，凡 $p(t)\ne A_i q(t)$ 的指标均可借连续性在邻域内排除。
+指标有限，故对充分近的任意 $s\ge t$，在 $s$ 处匹配的某个 $i$ 也在 $t$ 处匹配。
+于是
+\[
+ \lVert p(s)-p(t)\rVert=\lVert A_i(q(s)-q(t))\rVert
+ \le (s-t)c.
+\]
+此半径可依赖 $t$。\texttt{propagate} 取闭集
+$\{t\in[0,1]:\lVert p(t)-p(0)\rVert\le tc\}$ 的最大元。
+该集含 $0$，若最大元 $t<1$，取略大的 $s\le1$，三角不等式给出
+$\lVert p(s)-p(0)\rVert\le (s-t)c+tc=sc$，与最大性矛盾。
+故 $\lVert B_j(f(x)-f(y))\rVert\le c$，对 $j$ 取最大值得整段的不增距性。
+两个方向合起来，$B f A^{-1}$ 是两个线性像在乘积上确界范数下保零的等距双射。
+\texttt{rigid} 以 Mazur--Ulam 定理得 $f$ 为线性同构。
+最后 \texttt{ScaleLimit.hasFDerivAt} 对闭单位球用管状邻域引理，
+将联合极限变成一致余项界。零维时无非零增量，论证原样成立。
+
+\paragraph{父归约。}
+\texttt{transition\_of\_readouts} 先给两份见证，然后交换次序调用两次几何命题，各取一组定义在同构类上的
+读出集，取并集并以不交并指标拉回到两份图。
+两图转移在交叠上连续互逆，同一个同构类自然给出相等的读出集合，
+从而适用以上判据。几何输入为子命题 \texttt{Readouts}，其实现由 \texttt{SmoothOrientReadouts.Main.proved} 提供。
+\texttt{SmoothOrientTransition.Main.proved} 将该实现与上述分析证明组合。
+本归约不单独证明交点与重标记的几何构造。
