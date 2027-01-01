@@ -1,0 +1,15 @@
+\section{Regular compact zero sets are finite polyhedra (\texttt{XT3\_SECTION\_AGREE\_SHADOW\_REG\_POLY})}
+
+Let $B$ be a smooth $n$-manifold (Hausdorff, metrizable; second countability is not assumed), $E\to B$ a smooth rank-$r$ bundle, and $s$ a section whose zero set $Z=s^{-1}(0)$ is compact and regular (the vertical derivative is surjective at every zero). Then $Z$ is a finite polyhedron, for every $d$ with $d+r=n$.
+
+\subsection{Proof}
+\begin{enumerate}
+  \item \textbf{Local parametrizations.} By \texttt{XT3PertGen.zero\_chart\_transport}, every $x\in Z$ has a partial homeomorphism $\varphi_x$ from a neighbourhood of $0\in\mathbb{R}^d$ onto an open subset of $Z$, with $\varphi_x(0)=x$, smooth into $B$, whose chart derivative at $0$ is injective. Fix a linear left inverse $P_x$ of that derivative and shrink the source so that the image stays in the chart $c_x$ of $B$ at $x$ and $P_x\circ D(c_x\circ\varphi_x)(w)$ is invertible for every $w$ in the source (invertible operators form an open set).
+  \item \textbf{Transition maps.} Let $\tau=\varphi_y^{-1}\circ\varphi_x$ be defined near $w_0$, and $v_0=\tau(w_0)$. The map $h=P_y\circ c_y\circ\varphi_y$ has invertible derivative at $v_0$, so by the inverse function theorem it has a smooth local inverse $h^{-1}$. Since $\tau$ is continuous and $\varphi_y(\tau w)=\varphi_x(w)$, we get $\tau(w)=h^{-1}\bigl(P_y\,c_y(\varphi_x(w))\bigr)$ near $w_0$, which is smooth.
+  \item \textbf{Manifold structure.} The charts $\varphi_x^{-1}$ therefore make $Z$ a smooth $d$-manifold. It is compact and Hausdorff, hence second countable.
+  \item \textbf{Triangulation.} If $Z=\emptyset$ it is the empty polyhedron. Otherwise Whitney embedding (\texttt{WhitneyEmbed}) gives a smooth injective immersion $Z\to\mathbb{R}^N$, \texttt{TubularProj} gives the tubular neighbourhood with smooth nearest-point projection, and \texttt{TriangFromTube} gives the finite polyhedron.
+\end{enumerate}
+The cases $d=0$ (a finite set of points), $r=0$ ($Z=B$, so $B$ is compact) and $n=0$ are covered by the same argument.
+
+\subsection{Lean}
+\texttt{ShadowRegPoly/Charts.lean}: \texttt{Param}, \texttt{contDiffAt\_transition}, \texttt{exists\_param}. \texttt{ShadowRegPoly/Basic.lean}: \texttt{proved}.
