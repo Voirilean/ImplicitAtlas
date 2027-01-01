@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Unweighted Nodal Sections Yield Weighted Finite-Energy Fields}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement}
+This note documents the Lean~4 formalization of
+\texttt{ImplicitAtlas.Full.GW.AtlasFamily.FredholmParts.Index.FormulaParts.InclusionsParts.SourceLift}
+(Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S B.5.2),
+proved as \texttt{Basic.proved} under
+\texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/GeometricFamily/Fredholm/NearbyIndex/Formula/Inclusions/Source/}.
+
+Given a good gluing presentation $g$, a base parameter $p \in g.D.\Omega$, and the nodal bundle data $B = \texttt{bundleData}(g, p)$, every unweighted nodal section $\xi \in \mathrm{Src}(B)$ induces a smooth-on-pieces, finite-weighted-energy field on $g.D.C(p)$ that lies in the weighted source Banach space $S.X(p)$ assembled by \texttt{Spaces.Source.Basic.proved}, with the resulting inclusion
+\[
+  \mathrm{Src}(B) \longrightarrow S.X(p)
+\]
+bounded in operator norm and matching the canonical evaluation map $\mathrm{eval}_{\mathrm{src}}$ at every point of the normalization $\widetilde{C}_p = g.D.\mathrm{Riem}(p)$.
+
+\section{Proof Architecture}
+The proof is decomposed into six modules:
+
+\begin{enumerate}
+  \item \textbf{\texttt{Field.lean}}:
+  Constructs the pointwise field $\texttt{fieldOf}(g, p, B, \xi) : g.D.C(p) \to I.V$ by descending $\mathrm{eval}_{\mathrm{src}}(B, \xi)$ across the normalization map $\nu : g.D.\mathrm{Riem}(p) \to g.D.C(p)$ via the nodal matching condition on $\mathrm{Src}(B)$. Proves $\mathbb{R}$-linearity in $\xi$ and exact agreement $\texttt{fieldOf}(\nu(z)) = \mathrm{eval}_{\mathrm{src}}(B, \xi)(z)$.
+
+  \item \textbf{\texttt{BoundedStrip.lean}}:
+  Establishes finite $W^{k,2}$ energy on every bounded open strip $(0, T) \times (-1, 1)$ for a continuous $W^{k,2}$ function on an open disc around $0$ pulled back along the holomorphic cylindrical-to-disc map $\mathrm{endToDisc}(y_0, y_1) = e^{-y_1} e^{-2\pi i y_0}$. The Jacobian of $\mathrm{endToDisc}$ is bounded above and below by positive constants on $[0, T] \times \mathbb{R}$, reducing strip integrability to local $W^{k,2}$ integrability on the disc.
+
+  \item \textbf{\texttt{LocalChart.lean}}:
+  Pulls back $\texttt{fieldOf}$ into local coordinates on any interior piece $U_i$ (using the smooth cover charts of $g.c$) and on any finite bubble-neck piece (when $p_j \neq 0$, where the neck has finite length $L = \mathrm{length}(p_j) > 0$). Uses smooth coordinate transitions and frame-change matrices together with the chart calculus of \texttt{SobolevChartCalculus} to prove that each interior piece and each smoothed neck piece has finite weighted $W^{k,2}$ energy.
+
+  \item \textbf{\texttt{EndPullback.lean}}:
+  Analyzes the asymptotic tail $[T, \infty) \times (-1, 1)$ at an unsmoothed node ($p_j = 0$). Using the $C^k$ Sobolev embedding on a disc $B(0, r_2)$ around $0$ (with $k \ge 6$), shows that for $F \in C^k(B(0, r_2), I.V)$, the difference $F(\mathrm{endToDisc}(y)) - F(0)$ and all its iterated Fr\'echet derivatives of order $\ell \le k$ decay at rate $O(e^{-y_1})$ as $y_1 \to +\infty$. Since the exponential weight satisfies $0 < \delta < 1$, we have $2(\delta - 1) < 0$, so $e^{2\delta y_1} \|D^\ell (F \circ \mathrm{endToDisc} - F(0))(y)\|^2$ is integrable on $[T, \infty) \times (-1, 1)$.
+
+  \item \textbf{\texttt{NodeEnd.lean}}:
+  Applies the holomorphic node-disc chart $\mathrm{nodeDiscMap}$ at each unsmoothed node branch $(j, b)$ to pull back $\texttt{fieldOf}$ into a core chart of $B.\mathrm{bundle}.S$. Combines \texttt{BoundedStrip.lean} on $(0, T) \times (-1, 1)$ with \texttt{EndPullback.lean} on $[T, \infty) \times (-1, 1)$ to establish \texttt{bubbleEnd\_openPiece} with asymptotic limit $c = g.\mathrm{nodeFrame}(j)(\texttt{fieldOf}(g.c.\mathrm{pair}(p, j, 0)))$.
+
+  \item \textbf{\texttt{Basic.lean}}:
+  Assembles the piece-wise weighted energy proofs into \texttt{fieldOf\_mem\_fin} and constructs the linear map $L : \mathrm{Src}(B) \to_{\mathbb{R}} S.X(p)$ via $S.\mathrm{fromInterior}$. To prove continuity (operator-norm boundedness) of $L$, shows that every pointwise evaluation $x \mapsto S.\mathrm{fld}(p, x, q)$ is continuous on $S.X(p)$ (via the Sobolev sup-norm bound from \texttt{Sobolev.Basic.proved}) and every pointwise evaluation $\xi \mapsto \texttt{fieldOf}(\xi)(q)$ is continuous on $\mathrm{Src}(B)$ (via the continuous linear evaluation on the unweighted Sobolev space). Consequently the graph of $L$ is closed in $\mathrm{Src}(B) \times S.X(p)$, and the Closed Graph Theorem (\texttt{LinearMap.continuous\_of\_isClosed\_graph}) yields a continuous linear map $L \in \mathrm{Src}(B) \to_L S.X(p)$ satisfying all clauses of \texttt{SourceLift}.
+\end{enumerate}
+
+\end{document}
