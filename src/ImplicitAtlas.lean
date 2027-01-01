@@ -1941,6 +1941,9 @@ import ImplicitAtlas.Impl.Full.GW.DMMetrics.Basic
 import ImplicitAtlas.Impl.Full.GW.DomainStabilization.Finite
 import ImplicitAtlas.Impl.Full.GW.DomainStabilization.Main
 import ImplicitAtlas.Impl.Full.GW.EmptyCompact.Main
+import ImplicitAtlas.Impl.Full.GW.EquivariantLocalStageParts.BanachTrivFibre.FibreTrivSmooth
+import ImplicitAtlas.Impl.Full.GW.EquivariantLocalStageParts.BanachTrivFibre.Main
+import ImplicitAtlas.Impl.Full.GW.EquivariantLocalStageParts.BanachTrivFibre.TubularSmooth
 import ImplicitAtlas.Impl.Full.GW.FamilyFredholmAssemble.EvalFamily
 import ImplicitAtlas.Impl.Full.GW.FamilyFredholmAssemble.Main
 import ImplicitAtlas.Impl.Full.GW.FamilyFredholmAssemble.SiteSelect

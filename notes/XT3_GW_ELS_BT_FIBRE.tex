@@ -1,0 +1,21 @@
+\section{Smooth Ehresmann Fibre Trivialization and Continuous Section (\texttt{XT3\_GW\_ELS\_BT\_FIBRE})}
+
+\subsection{Goal}
+Given a three-mark chart family $\mathrm{tf}$ at a smooth regular point $x$ of a witness chart $e$ (Pardon \S9.2 \& B.13), we prove \texttt{SmoothFibreDataStage}: there exist an open neighborhood $U \subseteq \mathrm{tf}.U$ of $x$, an open neighborhood $V_B \subseteq \mathrm{tf}.Q.B$ containing $\mathrm{tf}.a_Q(e(U))$, a $C^\infty$ fibrewise trivialization
+\[
+  \mathrm{triv} : \mathrm{tf}.Q.B \times N_0 \longrightarrow \mathrm{tf}.Q.T
+  \qquad\text{on } V_B \times N_0,
+\]
+and a continuous local section $\mathrm{sec}(z, c_0) = \mathrm{triv}(\mathrm{tf}.a_Q(e(z)), p_0)$ lifting the central curve $\mathrm{tf}.r_0$ and staying inside the target manifold charts near $x$.
+
+\subsection{Proof Outline}
+\begin{enumerate}
+  \item \textbf{$C^\infty$ local inverse and tubular retraction (\texttt{TubularSmooth.lean}).}
+  For any $C^\infty$ map $f : E \to F$ on an open set $S \ni x_0$ with invertible derivative at $x_0$, openness of $\mathrm{GL}(E)$ in $\mathcal{L}(E, E)$ yields an open neighborhood $U \subseteq S$ on which $df_x$ remains invertible; applying the $C^\infty$ inverse function theorem pointwise gives $C^\infty$ regularity of the local inverse on $f(U)$. This upgrades the parameter-preserving implicit function theorem and the nearest-point tubular retraction $R : V \to N$ onto a smoothly embedded compact Riemann surface $\iota : N \hookrightarrow \mathbb{R}^K$ to $C^\infty$.
+
+  \item \textbf{$C^\infty$ Ehresmann trivialization on a Hausdorff versal chart (\texttt{FibreTrivSmooth.lean}).}
+  For any holomorphic curve patch $P$ with $T_2$ total space and smooth central fibre $b_P$, we glue local holomorphic fibre retractions into $\mathbb{R}^K$ using a finite $C^\infty$ partition of unity on the compact fibre $P.F.\mathrm{fibre}(b_P)$ and compose with the $C^\infty$ tubular retraction $R$ to obtain a $C^\infty$ map $\pi_N : W_1 \to N_P$ agreeing with the normalization inverse on the central fibre. At every point of the central fibre, $H = (P.F.\mathrm{proj}, \pi_N)$ has bijective differential, hence a $C^\infty$ local inverse $g_p$ on an open neighborhood $H(V_p)$. Properness of $P.F.\mathrm{proj}$ and connectedness of $N_P$ give an open base neighborhood $U_P \ni b_P$ over which $\pi_N$ is fibrewise bijective; its fibrewise inverse $\mathrm{triv}_P : U_P \times N_P \to P.T$ agrees locally with the $g_p$ and is therefore $C^\infty$.
+
+  \item \textbf{Transport to $\mathrm{tf}.Q$ and continuous section (\texttt{Main.lean}).}
+  Since $2g + (n + 3) \ge 3$ and the central fibre $(\mathrm{tf}.Q.\mathrm{obj}(b_0))$ is smooth, \texttt{exists\_smooth\_versal\_t2} supplies a Hausdorff smooth versal chart $(P, b_P)$ isomorphic to $\mathrm{tf}.Q$ at $b_0$. Versality ($P.\mathrm{compatible}\;\mathrm{tf}.Q$) produces biholomorphic partial homeomorphisms $(f, u)$ between neighborhoods of $b_P \mapsto b_0$ and their total-space preimages. Transporting $\mathrm{triv}_P$ via $(f^{-1}, u)$ and the biholomorphism $e_N : N_0 \xrightarrow{\sim} N_P$ yields a $C^\infty$ trivialization $\mathrm{triv}$ on $V_B \times N_0$ without requiring $T_2$ on $\mathrm{tf}.Q.T$. Setting $\mathrm{sec}(z, c_0) := \mathrm{triv}(\mathrm{tf}.a_Q(e(z)), \nu^{-1}(c_0))$ on an open neighborhood $U \subseteq \mathrm{int}(\mathrm{tf}.U) \cap e^{-1}(\mathrm{tf}.O_Q \cap \mathrm{tf}.a_Q^{-1}(V_B))$ immediately gives continuity, projection, central-fibre agreement, and chart containment via $\mathrm{tf}.\mathrm{extends\_on}$.
+\end{enumerate}
