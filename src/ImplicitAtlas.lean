@@ -4983,6 +4983,7 @@ import ImplicitAtlas.Specs.Full.XP.Completion.PureComparisonParts
 import ImplicitAtlas.Specs.Full.XP.Completion.PurityParts
 import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchAgreeParts
 import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchCoreStatements
+import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchHomotopyPushParts
 import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchShadowParts
 import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchShadowPertParts
 import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchShadowRegParts
