@@ -1,0 +1,16 @@
+\section*{XT3\_GW\_WMODEL\_TGT\_NORM\_UPPER: Target Space Norm Upper Bound}
+
+\subsection*{Goal}
+For a good family $g : G(I)$ and linear realization $w : W(g)$, on a neighbourhood of $0 \in g.D.P$ where $w.\mathrm{SpacesAt}(p)$ holds, let $A = \mathrm{modelWeightedAtlasData}(hg, hp)$. We construct a constant $C_4 > 0$ (independent of $\eta$) such that for every $\eta \in (w.f\,p).H$,
+\[
+  \mathrm{tgtNorm}(A.\mathrm{dummyData},\, g.D.k,\, g.D.\delta,\, 1/2,\, A.\mathrm{tgtMap}(w, \eta)) \le C_4 \|\eta\|.
+\]
+
+\subsection*{Module Decomposition}
+\begin{enumerate}
+  \item \texttt{CoreDisk.lean}: Nonnegativity of `TargetSq` piece norms, openness of `puncturedCore`, and uniform $W^{k-1,2}$ upper bound on core disk charts `.inl i` via `CompactSq` and `HasCovJet`.
+  \item \texttt{EndLeibniz.lean} \& \texttt{EndTail.lean}: Weak-derivative Leibniz rule for multiplication by the exponential weight $e^{\delta y_1}$, yielding the weighted Sobolev upper bound `endTail_norm_bound` on each bubble end `e : NodeEnd g p`.
+  \item \texttt{CoverCyl.lean} \& \texttt{Annulus.lean}: Uniform finite-cover Sobolev bound (`chartSobolevNormVec_finiteCover_le`), periodic cylinder-to-chart conversion (`cyl_to_chartSobolev_bound`) using `redBound` and `wordRed`, and the unified compact-annulus pullback/multiplier bound (`annulus_norm_bound`).
+  \item \texttt{FrameEq.lean}: Pointwise target-frame matrix identities `nodeDisc_tgtMap_eq` and `neckAnnulus_tgtMap_eq` relating $(A.\mathrm{tgtMap}\,w\,\eta)_1$ on node discs and neck annuli to $\mathrm{nodeTgtFrame} \cdot g.\mathrm{neckForm}(1, \cdot)$.
+  \item \texttt{Basic.lean}: Combines all four families of chart and end bounds and sums over the finite index sets `ModelChart g p` and `NodeEnd g p` to establish `proved`.
+\end{enumerate}
