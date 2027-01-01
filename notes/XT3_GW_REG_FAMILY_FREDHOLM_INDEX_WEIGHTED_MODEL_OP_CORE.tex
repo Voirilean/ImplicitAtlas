@@ -1,0 +1,53 @@
+\section*{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_MODEL\_OP\_CORE}
+
+目标：对任意好的 presentation $g$（$g.\mathrm{Good}$）、好的线性化族 $w$（$w.\mathrm{Good}$），
+以及在 $0 \in g.D.P$ 附近满足 $p \in g.D.\Omega$ 与 $\mathrm{Lin}\,w\,p$ 的参数 $p$，证明：
+任何在具体加权模型图册 $M = \texttt{modelWeightedAtlasData}$ 上满足光滑椭圆性
+（\texttt{SmoothEllipticOn}）且实现固定标记点残差线性化（\texttt{Realizes}）的图卡算子族
+$\mathrm{op}$，都在穿孔核心上自然（\texttt{OperatorIsNatural}），并且对每个冻结子空间元素
+$\xi \in \texttt{FrozenSubspace}\,w\,p$ 与每张模型图卡 $a$ 满足核心弱方程
+（\texttt{WeakEquation}）。文献对应 Pardon（arXiv:1309.2370v6）附录 B.4--B.5（pp.\ 142--146）。
+
+\subsection*{模块结构与证明主线}
+
+实现拆分为五个模块化文件（均 $< 250$ 行），位于
+\texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/GeometricFamily/Fredholm/NearbyIndex/Weighted/Model/Operator/Core/}：
+
+\begin{enumerate}
+\item \texttt{FieldReg.lean}（\texttt{srcMap\_contDiffOn\_puncturedTarget}）：
+在 $w.\mathrm{SpacesAt}\,p$ 给出 $g.\mathrm{SourceSq}$ 与 $6 \le g.D.k$ 的前提下，证明
+$(\texttt{srcMap}\,w\,\xi).1\,a$ 在穿孔图卡目标 $\texttt{puncturedTarget}\,a$ 上逐类属于 $C^1$：
+\begin{itemize}
+\item 核心圆盘图卡（\texttt{.inl i}）：在 \texttt{disk 2} 上与 $g.\mathrm{coreField}\,p\,(w.\mathrm{fld}\,p\,\xi)\,i$ 一致，
+由 \texttt{Residual.Diff.Core.Buffer.Basic.proved}（$1 + 2 \le k$）得 $C^1$。
+\item 节点圆盘图卡（\texttt{.inr (.inl e)}）：穿孔目标避开挖去的闭圆盘（从而 $z_0 \neq 0$），
+在 $z_0$ 附近构造 \texttt{endToDisc} 的光滑局部右逆 $\psi$，使局部表达等于 $g.\mathrm{neckField} \circ \psi$，
+由 \texttt{neckField\_contDiffAt\_valid}（$C^{k-2} \subset C^1$）复合 $\psi$ 得 $C^1$。
+\item 颈部环域图卡（\texttt{.inr (.inr j)}）：同理，环域内坐标满足 $0 < -\log\|z_0\| < 6\,\mathrm{length}(p_j)$，
+经局部右逆 $\psi$ 归约为 \texttt{neckField\_contDiffAt\_valid}。
+\end{itemize}
+全程仅使用图卡的光滑性，不假设图卡全纯。
+
+\item \texttt{ResidualAntilinear.lean} 与 \texttt{Natural.lean}（\texttt{locResidualLinear\_antilinear}、\texttt{modelOperator\_isNatural}）：
+证明 \texttt{OperatorIsNatural}。先由 \texttt{HasOpenOverlaps} 与 \texttt{IsSeparatedAtlas}
+得 \texttt{puncturedOverlap a b} 开，将几乎处处相容性由连续性提升为处处相容。
+对重叠点 $y_0 \in \texttt{puncturedOverlap}\,a\,b$，由 \texttt{coreSurf\_reg} 得对应曲线点正则。
+构造局部测试截面 $h(z) = (\mathrm{srcTriv}\,a\,z)^{-1}(s_a(\mathrm{chart}\,a\,z))$（图卡外取 $0$），
+其在图卡 $a$（近 $y_0$）与图卡 $b$（近 $y_1 = \mathrm{chart}\,b\,z_0$）的标架表达分别局部等于 $s_a$ 与 $s_b$。
+由 \texttt{NormalizingSurface.j} $= i\cdot$、\texttt{isAntilinear\_antilinearPart}、
+\texttt{NodalPerturbation.pullback\_antilinear} 及平行移动与 $J$ 交换（对小 $t$ 成立），
+固定标记点残差 $v \mapsto \mathrm{locResidual}(\cdots, t\cdot h, z_0, v)$ 是反线性 $\mathbb{R}$-线性映射；
+应用 \texttt{tgtTriv\_trans} 并将两侧在 $t = 0$ 处求导，由 \texttt{Realizes} 与导数唯一性即得自然性。
+
+\item \texttt{WeakEq.lean}（\texttt{core\_classical\_eq}、\texttt{core\_weak\_equation}）：
+对 $y \in \texttt{puncturedTarget}\,a$，由 \texttt{FieldReg.lean} 知 $(\texttt{srcMap}\,w\,\xi).1\,a$ 在 $y$ 处可微，
+从而 \texttt{Realizes} 给出沿 $s \mapsto s \cdot \mathrm{fld}\,\xi$ 的导数为
+$(\mathrm{op}\,a).\mathrm{applySmooth}((\texttt{srcMap}\,w\,\xi).1\,a)\,y$；
+同时 \texttt{Lin} 配合有限维线性映射 $\mathrm{tgtTriv}\,a\,z$ 给出同一曲线在 $0$ 处的导数为
+$(\texttt{tgtMap}\,w\,((w.f\,p).D\,\xi)).1\,a\,y$。
+由导数唯一性得穿孔目标上的逐点经典方程，再由 \texttt{weak\_of\_classical} 得到 \texttt{WeakEquation}。
+
+\item \texttt{Basic.lean}（\texttt{proved}）：
+从 $w.\mathrm{Good}$ 取出 $0$ 邻域上的 $w.\mathrm{SpacesAt}\,p$，组合
+\texttt{modelOperator\_isNatural} 与 \texttt{core\_weak\_equation}，完成 \texttt{CoreStatement}。
+\end{enumerate}
