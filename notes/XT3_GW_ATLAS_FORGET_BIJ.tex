@@ -1,0 +1,33 @@
+\section{Orbit Bijection for Gromov--Witten Forgetful Maps (Pardon \S9.2, Def.~9.2.4)}
+
+We prove \texttt{ForgetBijection hst} for any family of Gromov--Witten thickening data
+\(\mathrm{data} : \mathrm{Idx} \to \mathrm{ThickeningDatum}\;g\;n\;\mathrm{atlas}\;J\)
+and any stability-preservation witness \(\mathrm{hst} : \mathrm{ForgetStableStatement}\;\mathrm{data}\;\beta\),
+in \texttt{src/ImplicitAtlas/Impl/Full/GW/ForgetBijection/Main.lean}.
+
+Fix finite subsets \(I \subseteq K \subseteq \mathrm{Idx}\). The statement consists of four clauses:
+\begin{enumerate}
+  \item \textbf{\(\Gamma_{K \setminus I}\)-invariance of the zero locus:}
+        Follows directly from \texttt{zeroLocus\_smul}, since \(\Gamma_\alpha\) acts linearly on \(E_\alpha\) and fixes \(0\).
+  \item \textbf{Image lies in the footprint \(U_{IK}\):}
+        Given a representative \(a\) of \(y \in (s_{K \setminus I}|_{M_K})^{-1}(0)\), its restriction \(a|_I\)
+        represents \(\psi_{IK}(y)\) via \texttt{forget\_mk}, and for each \(k \in K \setminus I\) the original
+        incidence and fibre identification data \((a.\mathrm{incident}\;k, a.\varphi\;k, a.\mathrm{identifies}\;k)\)
+        witness \(\psi_{IK}(y) \in U_{IK}\).
+  \item \textbf{Fibres equal \(\Gamma_{K \setminus I}\)-orbits:}
+        If \(y' = \gamma \cdot y\) with \(\gamma \in \Gamma_{K \setminus I}\), then \texttt{gammaRestrict} sends \(\gamma\)
+        to \(1 \in \Gamma_I\), so \texttt{forget\_smul} gives \(\psi_{IK}(y') = \psi_{IK}(y)\).
+        Conversely, if \(\psi_{IK}([a]) = \psi_{IK}([b])\), then \texttt{forget\_mk} yields an isomorphism
+        \(e : a|_I \cong b|_I\) of \(I\)-thickened maps. For each \(k \in K \setminus I\), the underlying marked-curve
+        isomorphism \(e.\mathrm{hom} : C_a \to C_b\) intertwines \(u_a\) and \(u_b\), hence induces a bijection between
+        the divisor intersections \(u_a^{-1}(D_k)\) and \(u_b^{-1}(D_k)\). Composing the fibre identifications
+        \(\iota_a^{-1}\), \(e.\mathrm{hom}\), and \(\iota_b\) produces an \texttt{AuxiliaryIso} between the fibres
+        of \(\mathrm{data}(k).\mathrm{family}\), and \texttt{ThickeningFamily.full} supplies \(\gamma_k \in \Gamma_k\)
+        such that \(\gamma_k \cdot \varphi_{a,k} = \varphi_{b,k} \circ e.\mathrm{hom}\). Setting \(\gamma_k = 1\)
+        for \(k \in I\) gives \(\gamma \in \Gamma_{K \setminus I}\) with \(\gamma \cdot [a] = [b]\).
+  \item \textbf{Surjectivity onto \(U_{IK}\):}
+        Given \(x = [a] \in U_{IK}\), extend \(a\) to a \(K\)-thickened map \(b\) by choosing the footprint
+        incidence and fibre identifications on \(K \setminus I\) and setting \(b.\mathrm{param}\;k = 0\) for \(k \notin I\).
+        Then \(b\) solves the thickened equation by \texttt{residual\_restrict}, is stable because its automorphism
+        group embeds into that of \(a\), lies in the zero locus, and satisfies \(\psi_{IK}([b]) = [a]\).
+\end{enumerate}
