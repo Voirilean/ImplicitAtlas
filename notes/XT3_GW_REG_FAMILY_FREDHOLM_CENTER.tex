@@ -1,0 +1,72 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\title{The Central Kernel of the Atlas Family:\\ Smoothness and Determination by the Compact Part\\
+(\texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_CENTER})}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Statement}
+
+The target is \texttt{ImplicitAtlas.Full.GW.AtlasFamily.FredholmParts.CentralKernel}, deduced from
+\texttt{UniqueContinuation}; it is proved in
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fredholm.CentralKernel.Basic.proved}.
+
+Let $g$ be a good geometric family and $w$ good linear data for it, and let
+$\kappa \in \ker dF_0(0)$. Write $u = g.u\,0$ and $\xi = w.\mathrm{fld}\,0\,\kappa$. Then
+(B.5.3--4 and B.7.3 of Pardon, arXiv:1309.2370v6):
+\begin{enumerate}
+\item the section $z \mapsto (u(\nu z), \xi(\nu z))$ is smooth on the normalization of the central
+      curve;
+\item if the perturbation coefficient of $\kappa$ vanishes and $\xi$ vanishes at the fixed points,
+      then $\kappa = 0$.
+\end{enumerate}
+
+\section{Linearization}
+
+The equation satisfied by $s \mapsto \exp_u(s\xi)$ holds up to first order at $s = 0$ because
+$\kappa$ is in the kernel. Reading it in a target chart $\chi$ with $J$ the almost complex structure
+in the chart, and in a holomorphic coordinate on the domain, gives for $U = \chi \circ u$ and the
+chart representative $W$ of $\xi$
+\[
+\partial_t U = J(U)\,\partial_s U + F, \qquad
+\partial_t W = J(U)\,\partial_s W + (dJ_U W)\,\partial_s U + G,
+\]
+where $F, G$ come from the obstruction term and depend smoothly on the domain point and on $U$, $W$
+(\texttt{Linearize}, \texttt{Equation}). Elliptic bootstrapping for this pair gives smoothness of
+$(U, W)$ from $C^2$ regularity (\texttt{Lift}).
+
+\section{Smoothness}
+
+The normalization is covered by the core patches, the half cylinders $\{y_1 > 1/4\}$ and the
+preimages of the nodes (\texttt{Cover}).
+
+\paragraph{Core patches.} The weighted Sobolev square description of the fibre gives $C^3$
+regularity of the coordinate field; the equations above then give $C^\infty$ (\texttt{Smooth}).
+
+\paragraph{Half cylinders.} The anchored neck field is of class $C^2$ by the piece norm estimates,
+and the obstruction term vanishes on the neck (\texttt{Cyl}).
+
+\paragraph{Nodes.} Let $w' \mapsto z(w')$ be the complex coordinate centred at a nodal preimage.
+The field transported to the node,
+$v(w') = \mathrm{pt}_{u(w') \to \mathrm{node}}\,\xi(w')$, equals the anchored neck field composed with
+the cylindrical coordinate. The exponential decay of the neck field shows that $v$ is continuous at
+$0$ and $\|dv(w')\| \le C \|w'\|^{\delta - 1}$. Transporting back, the representative $W$ of $\xi$ in
+the trivialization at the node is continuous at $0$ with the same derivative bound. It solves the
+linearized equation on the punctured disc, and $U$ solves $\bar\partial U = 0$ on the whole disc, so
+the removable singularity statement (\texttt{Puncture}) applies and $W$ is smooth at $0$
+(\texttt{NodeField}).
+
+\section{Determination by the compact part}
+
+If the coefficient of $\kappa$ vanishes and $\xi$ vanishes on the fixed compact set, then $\xi$
+vanishes on the core by the choice of the fixed points. On each half cylinder the obstruction term is
+zero, so the chart representative solves a homogeneous Cauchy--Riemann type system, and unique
+continuation propagates the vanishing along the necks and across the nodes. Hence $\xi = 0$, and
+injectivity of the realization gives $\kappa = 0$ (\texttt{Unique}).
+
+\end{document}
