@@ -1,0 +1,28 @@
+\section{XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_CYL\_GAP: Uniform Energy Quantum Gap for Autonomous Floer Cylinders}
+
+Following Pardon (arXiv:1309.2370v6, \S C.11), we prove `TrajCompactEnergyCylGapStep` by decomposing
+the argument into two independent flat sub-lemmas in
+`Specs/Full/HF/TrajCompactEnergyCylGapSplit.lean`:
+
+\begin{enumerate}
+  \item \textbf{Local tubular rigidity (`XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_CYL\_GAP\_RIGID`)}:
+  For each vertex $v \in \{0,\dots,n\}$ of $\sigma$, using `RevisedNeckAnalysis`
+  (exponential $L^2$ decay on connecting cylinders of arbitrary length $[-M, M]$) and finiteness of
+  non-degenerate $1$-periodic orbits of $H_v$, there exists an open neighborhood $N \subseteq X \times X$
+  of the diagonal $\Delta_X$ such that every finite-energy smooth autonomous Floer cylinder $u$ at
+  vertex $v$ asymptotic to $\gamma_0$ at $-\infty$ and satisfying $(u(t,s), \gamma_0(t)) \in N$ for
+  all $(t,s) \in S^1 \times \mathbb{R}$ must satisfy $u(t,s) = \gamma_0(t)$ identically.
+
+  \item \textbf{Small-energy uniform closeness (`XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_CYL\_GAP\_CLOSE`)}:
+  For each vertex $v$ and any open diagonal neighborhood $N \subseteq X \times X$, using the Gromov
+  graph-trick target (`TrajCompactLimitGraphTarget`) for the local mean-value inequality and $C^0_{\mathrm{loc}}$
+  compactness together with isolation of non-degenerate $1$-periodic orbits, there exists $\delta_v > 0$
+  such that every finite-energy smooth autonomous Floer cylinder $u$ at vertex $v$ asymptotic to
+  $\gamma_0, \gamma_1$ with $E(u) < \delta_v$ satisfies $(u(t,s), \gamma_0(t)) \in N$ for all $(t,s)$.
+\end{enumerate}
+
+In `TrajCompactEnergyCylGap/Basic.lean`, taking $\delta = \min_{v \in \mathrm{Fin}(n+1)} \delta_v > 0$
+immediately gives the uniform lower bound $E(u) \ge \delta$ for every non-$s$-constant autonomous
+Floer cylinder $u$: if $E(u) < \delta \le \delta_v$, then closeness puts $u$ inside $N_v$ around
+$\gamma_0$, and tubular rigidity forces $u(t, s_1) = \gamma_0(t) = u(t, s_2)$, contradicting
+non-constancy.
