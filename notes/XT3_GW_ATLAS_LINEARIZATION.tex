@@ -1,0 +1,20 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+
+\section*{XT3\_GW\_ATLAS\_LINEARIZATION: Chart Derivatives and the Linearized $\bar{\partial}$ Operator (Pardon \S 9.2)}
+
+\subsection*{Scope and Literature Reference}
+This card proves the bridge lemmas for Pardon, \emph{Implicit atlases and virtual fundamental cycles}, arXiv:1309.2370v6, \S 9.2 (equations (9.2.1), (9.2.7), (9.2.8)), linking the Fr\'echet derivative of a vertical chart map $b.F : M.U \times M.E \to M.Y$ at $b.\mathrm{center}$ (when $a.\mathrm{param} = 0$) to the linearized operator $\mathrm{linearizedDbar}$ and the pulled-back perturbation terms, together with cover-independence of smooth directions.
+
+\subsection*{Lean Declarations}
+All results are implemented in \texttt{src/ImplicitAtlas/Impl/Full/GW/ChartLinearization/Main.lean}:
+\begin{itemize}
+  \item \texttt{exists\_evalZV\_CLM}: For every $z \in a.\mathrm{domain.curve.N}$ and $v \in T_z C$, the pointwise evaluation $w \mapsto M.\eta(w)(z)(v)$ defines a continuous linear map $M.Y \to_L V$. This is assembled from the coordinate evaluation functionals \texttt{exists\_targetEvalCLM} by inverting the domain coordinate differential $d(M.H.\mathrm{coord}\,i_c)$, the target chart differential $d(\mathrm{chartAt}_V)$, and the frame $M.H.\mathrm{frame}$.
+  \item \texttt{mem\_range\_ξ\_of\_smoothDirection} (M1): Given \texttt{SmoothDirection a w} witnessed by a cover $H_0$, for each chart $(i,j)$ of $M.H$ and every $y \in \overline{M.H.\mathrm{core}\,i}$, we express $M.H.\mathrm{source}\,w\,i\,j$ locally via the tangent bundle trivializations $e$ and $e_0^{-1}$, the smooth map $a.u \circ \nu$, and the smooth chart transition $H_0.\mathrm{coord}\,i_0 \circ (M.H.\mathrm{coord}\,i)^{-1}$. Thus $M.H.\mathrm{source}\,w\,i\,j$ is $C^\infty$ at every point of $\overline{M.H.\mathrm{core}\,i}$, hence $C^k$ on an open neighborhood $O \supseteq \overline{M.H.\mathrm{core}\,i}$, and \texttt{isChartSobolev\_of\_contDiffOn} places $w$ in $\mathrm{range}(M.\xi)$.
+  \item \texttt{fderiv\_fst\_eq\_linearizedDbar} (M2): When $a.\mathrm{param} = 0$, $b.\mathrm{center} = (0,0)$. For fixed $(z,v)$, composing \texttt{exists\_evalZV\_CLM} with $s \mapsto b.F(s \cdot u, 0)$ yields a differentiable curve whose value near $s=0$ agrees with $\mathrm{dbarAlong}\,b.\mathrm{toCoordinates}\,(M.\xi\,u)\,s\,z\,v$ by $b.\mathrm{equation}$ and vanishing obstruction parameter. Taking derivatives at $s=0$ gives $M.\eta(Df(0,0)(u,0)) = \mathrm{linearizedDbar}\,b.\mathrm{toCoordinates}\,(M.\xi\,u)$.
+  \item \texttt{fderiv\_snd\_eq\_pulled\_sum} (M3): When $a.\mathrm{param} = 0$, $a.\mathrm{equation}$ gives $\mathrm{normalizedDbar}(a.u) = 0$. Since $\mathrm{vary}\,0 = a.u$, $b.\varphi(0) = a.\varphi$, and $b.\mathrm{transport}(x, 0) = \mathrm{id}$, evaluating $b.F(0, s \cdot e)$ via $b.\mathrm{equation}$ gives $s \cdot \sum_i (\alpha_i).\mathrm{pulled}(a.\mathrm{domain}, a.u, a.\varphi_i, M.\mathrm{coeff}\,e\,i)$. Differentiating at $s=0$ via \texttt{exists\_evalZV\_CLM} yields the stated identity.
+  \item \texttt{proved}: Conjunction matching \texttt{verify\_XT3\_GW\_ATLAS\_LINEARIZATION}.
+\end{itemize}
+
+\end{document}

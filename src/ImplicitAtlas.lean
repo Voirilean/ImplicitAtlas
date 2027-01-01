@@ -1703,6 +1703,7 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientTransition.Rigidit
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Basic
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Regular
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Topology
+import ImplicitAtlas.Impl.Full.GW.ChartLinearization.Main
 import ImplicitAtlas.Impl.Full.GW.ChartSeparated.Basic
 import ImplicitAtlas.Impl.Full.GW.CoveringReduction.Main
 import ImplicitAtlas.Impl.Full.GW.DMClassify.Basic
