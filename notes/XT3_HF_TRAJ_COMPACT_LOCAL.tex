@@ -1,0 +1,11 @@
+\section{XT3\_HF\_TRAJ\_COMPACT\_LOCAL: Local Analytic Estimates for Perturbed Floer Equations}
+
+We decompose \texttt{TrajCompactLocalStep} (the four local analytic estimates in \texttt{FloerLocalFacts} for rescaled/perturbed Floer maps over a Hamiltonian simplex $\sigma$) into five mutually independent flat proof obligations via the Gromov graph trick (McDuff--Salamon, \S 8.1; Pardon, arXiv:1309.2370v6, \S\S B.9, C.9, B.11, C.11):
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_GRAPH}: constructs a closed symplectic target $(M_{\mathrm{big}}, J_{\mathrm{big}})$ (modeled on $X \times T^2 \times (T^2)^n$) lifting any rescaled Floer map $(\ell, t_0, r, u)$ to a $J_{\mathrm{big}}$-holomorphic map with two-sided pointwise energy density comparison up to $+ r^2$ and smooth limit descent.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_MEAN\_VALUE}: deduces the uniform perturbed mean-value inequality (\texttt{MeanValueProp}) from \texttt{RescaledGraphTarget} and \texttt{GW.LocalFacts.meanValue}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_COMPACT}: deduces local $C^0_{\mathrm{loc}}$ and local energy compactness to a smooth rescaled Floer limit (\texttt{CompactnessProp}) from \texttt{RescaledGraphTarget} and \texttt{GW.LocalFacts.compactness}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_BUBBLE\_NECK}: deduces the long small-energy bubble-neck oscillation bound at small physical scale $r \rho_2 \le r_0$ (\texttt{BubbleNeckProp}) from \texttt{RescaledGraphTarget} and \texttt{GW.LocalFacts.neck}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LOCAL\_BREAKING\_NECK}: proves small-energy long breaking-cylinder uncapped-orbit closeness and half-line uniform asymptotic convergence (\texttt{BreakingNeckProp}) from \texttt{ContinuationAll}, \texttt{RevisedNeckAnalysis}, \texttt{MeanValueProp}, and \texttt{CompactnessProp}.
+\end{enumerate}
+The parent reduction \texttt{TrajCompactLocal/Basic.lean} assembles \texttt{FloerLocalFacts} directly from these five proved obligations with zero \texttt{sorry}.
