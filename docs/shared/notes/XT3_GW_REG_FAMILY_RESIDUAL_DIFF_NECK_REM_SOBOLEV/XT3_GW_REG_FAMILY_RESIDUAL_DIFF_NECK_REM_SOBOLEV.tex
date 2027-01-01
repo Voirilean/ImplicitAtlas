@@ -1,0 +1,86 @@
+\section{Pardon B.8.2: Uniform Weighted Sobolev Bound for the Neck Quadratic Fr\'echet Remainder}
+
+\subsection{Target Statement}
+This note documents the proof of
+\texttt{ImplicitAtlas.Full.GW.AtlasFamilyResidualNeckRem.UniformNeckRemSobolev}
+(card \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_NECK\_REM\_SOBOLEV}).
+Given a geometric family $(I, g, w)$ satisfying $g.\mathrm{Good}$ and $w.\mathrm{Good}$,
+together with a uniform radius $R > 0$ and smooth local $1$-jet operators $\Psi_j$ satisfying
+$\mathrm{NeckRemFormula}(I, g, w, R, \Psi)$, we establish $\mathrm{NeckDiffRem}(I, g, w)$:
+there exist uniform constants $R_0 > 0$ and $C > 0$ such that for all $p$ sufficiently close to $0$,
+all $\xi, h \in X_p$ with $\|\xi\|, \|h\| \le R_0$, and all nodes $j \in \{0, \dots, N-1\}$,
+the quadratic Fr\'echet remainder $\mathrm{remForm}(w, p, \xi, h)$ admits a weighted cylindrical
+Sobolev norm squared $b_j$ of order $k - 1$ and exponential weight $\delta$ satisfying
+\[
+  \sum_{j=0}^{N-1} b_j \le C \|h\|^4.
+\]
+
+\subsection{Proof Architecture}
+The implementation resides in
+\texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/GeometricFamily/Residual/Diff/Neck/Rem/Sobolev/}
+and is decomposed into eight bottom-up modules:
+
+\begin{enumerate}
+  \item \textbf{\texttt{BaseDecay.lean}}:
+  Establishes a uniform-in-$p$ exponential decay bound for the preglued tube map
+  $x(y) = \mathrm{flatPlane}(g, p, j, b)(y)$ and all its coordinate partial derivatives
+  up to order $k$:
+  $\|\partial^w x(y)\| \le C_{\mathrm{base}} e^{-\mathrm{dist}(y)}$ on the open cylinder strip.
+  Also proves a uniform upper bound $I_0$ on $\int_{r.\mathrm{period}} e^{-2(1-\delta)\mathrm{dist}(y)}\,dy$
+  and a uniform volume bound $\mathrm{vol}(\{y \in r.\mathrm{period} \mid \mathrm{dist}(y) \le S_0\}) \le 2 S_0$
+  for collars of width $S_0$.
+
+  \item \textbf{\texttt{ConstVanish.lean}}:
+  Because a naive bound $|\mathrm{remOp}| \le C |v|^2$ does not decay exponentially at the asymptotic
+  node constants $(c_u, c_v)$, we first prove constant-jet vanishing at the node:
+  \begin{itemize}
+    \item Using $p = 0$ and $y_1 \to +\infty$, $(x(y), dx(y)) \to (0, 0) \in K_j$, giving a uniform
+    closed ball $\overline{B}(0, \eta) \times \overline{B}(0, \rho) \subseteq U_j$.
+    \item Using smooth cutoff end-fields supported in $\mathrm{ann}(0, e^{-1})$ at node $j$
+    (lifted via $w.\mathrm{SpacesAt}(0)$), we produce test fields $\xi = L(c_u)$, $h = L(c_v)$
+    whose neck fields are identically equal to $(c_u, c_v)$ for $y_1 > 3$.
+    \item Combining $w.\mathrm{SpacesAt}(0)$ for $F(\xi+h), F(\xi)$ with integrated
+    \texttt{Exist.Basic.proved} for $\mathrm{diffForm}(w, 0, \xi, h)$ places the remainder in
+    $L^2_\delta([0,1)\times[0,\infty))$, forcing
+    $\mathrm{remOp}(\Psi_j)((0,0), (c_u, 0), (c_v, 0)) = 0$ for all $\|c_u\|, \|c_v\| \le r_0$.
+  \end{itemize}
+
+  \item \textbf{\texttt{TaylorOp.lean}}:
+  Proves $C^\infty$ smoothness of parametric interval integrals $\int_0^1 G(x, t)\,dt$ between
+  finite-dimensional spaces and constructs smooth coordinate kernels:
+  \begin{itemize}
+    \item Globally on $K_j \times \overline{B}(0, \rho/4)^2 \subseteq \mathrm{segOpen}(U_j)$:
+    \[
+      \mathrm{remOp}(\Psi_j)(x_b, U, V)_i = \sum_{\alpha,\beta} B_{j,i,\alpha,\beta}(x_b, U, V)\, V_\alpha V_\beta.
+    \]
+    \item On the far neck ($\|x_b\| \le \eta$), subtracting the vanishing constant-jet value
+    via the 1D Fundamental Theorem of Calculus along $s \mapsto (s x_b, U_0 + s \tilde{U}, V_0 + s \tilde{V})$:
+    \begin{align*}
+      \mathrm{remOp}(\Psi_j)(x_b, U_0 + \tilde{U}, V_0 + \tilde{V})_i
+      &= \sum_{\gamma, b_1, b_2} (c_v)_{b_1} (c_v)_{b_2}\, H_{j,i,\gamma,b_1,b_2}(x_b, \tilde{U}, \tilde{V}, c_u, c_v)\, W_\gamma \\
+      &\quad + \sum_{b_1, \beta} (c_v)_{b_1}\, B_{j,i,b_1,\beta}(x_b, U, V)\, \tilde{V}_\beta
+             + \sum_{\alpha, b_2} (c_v)_{b_2}\, B_{j,i,\alpha,b_2}(x_b, U, V)\, \tilde{V}_\alpha \\
+      &\quad + \sum_{\alpha, \beta} B_{j,i,\alpha,\beta}(x_b, U, V)\, \tilde{V}_\alpha \tilde{V}_\beta,
+    \end{align*}
+    where $W = (x_b, \tilde{U}, \tilde{V})$ carries a decaying factor in every coordinate.
+  \end{itemize}
+
+  \item \textbf{\texttt{WeakFdb.lean}} and \textbf{\texttt{WeightedAlgebra.lean}}:
+  Since $k \ge 6$, $1$-jets of $W^{k,2}_\delta$ fields are $C^{k-3}$ ($k - 3 \ge 3$) and have
+  weak covariant jets up to order $k - 1$. In every Fa\`a di Bruno term of order $\le k - 1$
+  and every Leibniz product term of order $\le k - 1$, at most one derivative factor can exceed
+  order $k - 3$ (since $2(k-2) > k - 1$). Thus all weak derivatives are verified via the $C^1$
+  weak product rule, and every term obeys quantitative $L^\infty$ (order $\le k - 3$) and
+  weighted $L^2_\delta(E)$ (order $\le k - 1$) bounds on any measurable subset $E \subseteq r.\mathrm{period}$.
+
+  \item \textbf{\texttt{JetInputs.lean}}, \textbf{\texttt{PieceBound.lean}}, and \textbf{\texttt{Basic.lean}}:
+  Splits $r.\mathrm{period} = E_1 \cup E_2$ at a uniform threshold $S_0$ where
+  $\mathrm{dist}(y) > S_0 \implies \|x_b(y)\| \le \eta$.
+  On the collar $E_1$ ($\mathrm{dist}(y) \le S_0$), the weight $e^{2\delta\mathrm{dist}(y)} \le e^{2\delta S_0}$
+  and measure $\le 2S_0$ yield $\|J_{\mathrm{glob}}\|_{L^2_\delta(E_1)} \le B_{\mathrm{col}}\|h\|^2$
+  directly from the global $B$-representation.
+  On the far neck $E_2$ ($\mathrm{dist}(y) > S_0$), uniqueness of weak jets on the open set
+  $U_2 = \{y \in r.\mathrm{strip} \mid \mathrm{dist}(y) > S_0\}$ identifies $J_{\mathrm{glob}} = J_{\mathrm{far}}$
+  a.e., yielding $\|J_{\mathrm{glob}}\|_{L^2_\delta(E_2)} \le B_{\mathrm{far}}\|h\|^2$.
+  Combining $E_1 \cup E_2$ and summing over $b$ and $j$ yields $\mathrm{NeckDiffRem}(I, g, w)$.
+\end{enumerate}
