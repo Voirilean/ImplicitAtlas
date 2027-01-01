@@ -4882,6 +4882,7 @@ import ImplicitAtlas.Specs.Full.GW.AtlasFredholmIndexFormulaParts
 import ImplicitAtlas.Specs.Full.GW.AtlasFredholmIndexParts
 import ImplicitAtlas.Specs.Full.GW.AtlasFredholmParts
 import ImplicitAtlas.Specs.Full.GW.AtlasFredholmWeightedModelParts
+import ImplicitAtlas.Specs.Full.GW.AtlasFredholmWeightedOperatorParts
 import ImplicitAtlas.Specs.Full.GW.AtlasFredholmWeightedParts
 import ImplicitAtlas.Specs.Full.GW.AtlasPlumbing
 import ImplicitAtlas.Specs.Full.GW.AtlasRegularityChangeDown
