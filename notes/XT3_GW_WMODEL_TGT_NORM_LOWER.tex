@@ -1,0 +1,25 @@
+\section*{XT3\_GW\_WMODEL\_TGT\_NORM\_LOWER: Target Space Norm Lower Bound for the Concrete Weighted Cylindrical-End Model}
+
+\subsection*{Statement}
+Let $I$ be a context with nontrivial $I.V$, $g \in G(I)$ with $g.\mathrm{Good}$, and $w \in W(g)$ with $w.\mathrm{Good}$. For all $p$ in a neighborhood of $0 \in g.D.P$ with $p \in g.D.\Omega$, let
+\[
+  A := \mathrm{modelWeightedAtlasData}(hg, hp)
+\]
+be the concrete weighted cylindrical-end atlas data. Then there exists a constant $C_3 > 0$ such that for every $\eta \in (w.f(p)).H$,
+\[
+  C_3 \|\eta\| \le \mathrm{tgtNorm}\bigl(A.\mathrm{dummyData},\, g.D.k,\, g.D.\delta,\, \tfrac12,\, A.\mathrm{tgtMap}\, w\, \eta\bigr).
+\]
+
+\subsection*{Proof Architecture}
+The Lean 4 formalization is organized into three modules under
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fredholm.NearbyIndex.Weighted.Model.Spaces.TgtNorm.Lower}:
+\begin{enumerate}
+  \item \textbf{\texttt{Bridge.lean}}: Establishes the algebraic and Sobolev-norm comparison bridges between the abstract weighted target norm $\mathrm{tgtNorm}$ (defined via the finite sum of local chart $W^{k-1,2}$ norms and exponentially weighted cylindrical-end $W^{k-1,2}_\delta$ norms) and the intrinsic fiber target norm $\|\eta\|$ on $(w.f(p)).H$, which is a finite sum of local chart pieces and node/neck pieces.
+  \item \textbf{\texttt{ChartBounds.lean}}: Proves the uniform local chart lower bounds on the compact core charts. Using the smooth change-of-variables and frame-trivialization estimates from the concrete weighted atlas $A$, each core chart contribution to $\|\eta\|$ is bounded above by a positive constant multiple of the corresponding chart term in $\mathrm{tgtNorm}$.
+  \item \textbf{\texttt{Basic.lean}}: Handles the cylindrical-end and finite-neck pieces near each node $j$:
+  \begin{itemize}
+    \item For finite necks ($p_1(j) \neq 0$, with neck length $L = \mathrm{length}(p_1(j))$), relates the weighted cylindrical coordinates on $(0, 6L)$ with exponential weight $e^{\delta s}$ to the neck form in $A.\mathrm{tgtMap}\, w\, \eta$, controlling the weight factor by $e^{2\delta T}$ and comparing with the corresponding finite-neck contribution in $\mathrm{tgtNorm}$.
+    \item For degenerate/bubble ends ($p_1(j) = 0$), identifies the zero-parameter neck form with the cylindrical end form via \texttt{neckForm\_zero\_eq\_endJ} and transfers the exponential tail estimate using the unit-frame trivialization.
+    \item Combines the finite number of core chart bounds and node/end bounds to obtain a strictly positive constant $C_3 > 0$ valid uniformly for all $\eta \in (w.f(p)).H$, proving \texttt{proved}.
+  \end{itemize}
+\end{enumerate}
