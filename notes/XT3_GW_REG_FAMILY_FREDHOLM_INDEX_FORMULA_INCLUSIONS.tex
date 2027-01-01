@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_FORMULA\_INCLUSIONS}
+Pardon, arXiv:1309.2370v6, B.5.2. The card is split into three independent statements
+(namespace \texttt{InclusionsParts}):
+\begin{itemize}
+\item \texttt{SourceLift}: a continuous nodal section $\xi$ gives a field with finite weighted
+source energy, bounded by $C\|\xi\|^2$;
+\item \texttt{TargetLift}: a $(0,1)$-section $\eta$ gives a unique form with finite weighted
+target energy, bounded by $C\|\eta\|^2$;
+\item \texttt{TargetDense}: such forms are dense in the weighted target energy.
+\end{itemize}
+The parent assembly is proved in \texttt{Formula/Inclusions/Basic.lean}.
+\begin{enumerate}
+\item $i(\xi,e)$ is the element of $X_p$ with field from \texttt{SourceLift} and coefficient $e$
+(\texttt{SpacesAt}). Realization of a field is additive and homogeneous, and a field
+realizing $\xi$ is unique, because point values determine it. Since $(\mathrm{fld},\mathrm{coeff})$
+is injective on $X_p$, the map $i$ is linear. It is injective: a section whose point values
+vanish is zero a.e.\ on every core, hence $\xi=0$.
+\item $j\eta$ is the element of $H_p$ whose form is given by \texttt{TargetLift}. Linearity
+follows from the uniqueness clause and injectivity of $\mathrm{form}$. Injectivity: if
+$j\eta=0$, then $\eta$ vanishes a.e.\ on every core, hence $\eta=0$.
+\item Continuity of $i$ and $j$: the energy bounds, together with the fact that the value of
+\texttt{SourceSq} and of \texttt{TargetSq} is determined by the field and coefficient, or by
+the form.
+\item Density of the range of $j$: \texttt{TargetDense}, \texttt{SpacesAt} and the uniqueness
+clause of \texttt{TargetLift}.
+\end{enumerate}
+The energy bounds follow from the parent statement together with \texttt{SpacesAt}, so the
+three statements are not stronger than what the parent needs.
+\end{document}
