@@ -1,0 +1,19 @@
+\section{XT3\_SECTION\_AGREE\_SHADOW\_REG\_FUND\_BRIDGE}
+
+\paragraph{Reference.}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, Proposition~5.3.4, Definition~5.4.2, equations~(5.1.1) and~(5.4.1)--(5.4.2), and Lemma~A.9.12.
+
+\paragraph{Statement.}
+We prove \texttt{AgreementParts.RegularZeroRigidFunctionalBridge} as \texttt{ShadowRegFundBridge.proved}: for any \texttt{SectionMatchChoice} $D$ with virtual resolution $W = D.W$, degree $k = n - r$, absolute local Steenrod lift $z_{\mathrm{loc}} = D.z_{\mathrm{loc}}$, and relative cycle $a \in Z^k(\operatorname{fiber}(W.\mathrm{res}))$,
+\[
+\mathrm{evalLoc}(W, z_{\mathrm{loc}})\!\left(H^k(W.\varphi \circ \mathrm{fiberProj})(\pi_k(a))\right)
+= D.I'.\tau\!\left(\mathrm{virtualPushClass}\!\left(H^k(W.\mu)(\pi_k(a))\right)\right).
+\]
+
+\paragraph{Proof outline.}
+\begin{enumerate}
+\item By \texttt{VirtualClass.projection} ($W$), the right-hand side equals the derived-dual projection of the canonical class $[W.y] \in H^{-k}(\mathrm{derivedDual}(\operatorname{fiber}(W.\mathrm{res}), \mathbb{Q}))$ evaluated on $H^k(W.\varphi)(\pi_k(a))$.
+\item Using $D.\mathrm{hV}$ (\texttt{IsVirtualClass}), $D.\mathrm{hlift}$, and naturality of the absolute-to-relative Steenrod map (\texttt{SA.steenrodToRelative\_naturality}) along the square $W.\mathrm{pushes}$, together with the cone compatibility axioms $W.\mathrm{identifiesCone}.1$ and $W.\mathrm{coneComparison}.2$, the class $[W.y]$ equals $H^{-k}(\mathrm{dualArrow}(\mathrm{fiberProj}(W.\mathrm{res}), \mathbb{Q}))(H^{-k}(W.\Theta)(z_{\mathrm{loc}}))$.
+\item By $W.\varphi_{\mathrm{proj}}$ and homotopy invariance of homology (\texttt{DR.CompactDual.Resolution.homologyMap\_eq\_of\_homotopic}), $H^k(W.\varphi \circ \mathrm{fiberProj})(\pi_k(a))$ equals the model cohomology image of $\pi_k(\mathrm{cyclesMap}(\mathrm{fiberProj}(W.\mathrm{res}))(a))$ under $\mathrm{absModel}(W)$.
+\item Lifting $H^{-k}(W.\Theta)(z_{\mathrm{loc}})$ to a cocycle $w$ and applying \texttt{DR.projection\_formula} on both sides reduces the equality to the tautological identity for precomposition in \texttt{DR.derivedHomMap}.
+\end{enumerate}
