@@ -1,0 +1,37 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{XT3\_GW\_ATLAS\_PERT\_EXISTS: Perturbation Supported Away from a Finite Set (Pardon \S9.2)}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\begin{document}
+\maketitle
+
+\section{Goal Statement}
+Let $(X, \omega)$ be a closed symplectic manifold with tame almost complex structure $J$,
+let $a = (C, u)$ be a $J$-holomorphic stable map of genus $g$, $n$ marked points, and homology class $\beta$,
+and let $S \subset C$ be a finite set of points. Assuming \texttt{CokernelComparison} for the unthickened
+map $a_0 = \mathrm{unthickened}(a)$, we prove that there exist $m \in \mathbb{N}$ and a linear map
+$\lambda : \mathbb{R}^m \to \Omega^{0,1}(N, u^*TX)$ such that:
+\begin{enumerate}
+  \item $\lambda$ is a smooth perturbation (\texttt{IsPerturbation}), in particular vanishing on an open neighborhood of $\nu^{-1}(\mathrm{specialPoints}(C))$;
+  \item $\lambda$ vanishes on an open neighborhood $O \subset N$ of $\nu^{-1}(S)$;
+  \item for every vertical model $M$ and coordinates $c$ at $a_0$, $\lambda$ surjects onto the smooth cokernel of $D\bar\partial_c$ (\texttt{HitsSmoothCokernel}).
+\end{enumerate}
+
+\section{Proof Architecture}
+The Lean 4 formalization in \texttt{src/ImplicitAtlas/Impl/Full/GW/PerturbationExists/} is organized into five modules:
+\begin{enumerate}
+  \item \texttt{OpenMapping.lean}: Proves that for any bounded surjective linear map $T : E \to F$ between Banach spaces, there exists $\varepsilon > 0$ such that every bounded linear map $S : E \to F$ with $\|S - T\| < \varepsilon$ is also surjective (via the open mapping theorem and Neumann-series iteration).
+  \item \texttt{CoordIndep.lean}: Proves that the linearized operator $D\bar\partial_c$ on smooth directions is independent of the choice of vertical model $M$ and coordinates $c$ at an unthickened holomorphic map $a_0$ (using \texttt{linearizedDbar\_eq\_dbarChartDeriv} and \texttt{dbarChartDeriv\_eq\_of\_unthickened}), hence \texttt{HitsSmoothCokernel} transfers across all $(k_0, p_0, M, c)$.
+  \item \texttt{LpTarget.lean}: Constructs the Banach space \texttt{TargetLp H} of $L^3$ ($k=1, p=3$) anti-linear $(0,1)$-forms on a cover $H$ as a closed subspace of the finite product of chart $L^3$ spaces (via a smooth partition of unity, \texttt{antiProj}, and \texttt{supported\_target\_norm\_le}). Using \texttt{SobolevFredholm} at $(k=1, p=3)$ and \texttt{OpenMapping}, proves \texttt{exists\_cokernel\_perturbation\_ball}: there exist $L^3$ cokernel generators $\chi_1, \dots, \chi_m$ and $\delta > 0$ such that any $L^3$ forms $\varphi_1, \dots, \varphi_m$ with $\|\varphi_i - \chi_i\|_{L^3} < \delta$ still satisfy \texttt{HitsSobolevCokernel}.
+  \item \texttt{DensityAway.lean}: Proves that $\nu^{-1}(\mathrm{specialPoints}(C) \cup S)$ is finite (using \texttt{fibre\_le\_two} and \texttt{nodes\_finite}) and that every $L^3$ form $\zeta$ can be approximated arbitrarily closely in $L^3$ by a smooth form $\varphi$ vanishing on an open neighborhood of any finite set $F \subset N$. On each chart of a smooth partition of unity, we excise small open balls around the finite set $F_i$ (using dominated convergence and $\mathrm{vol}(F_i) = 0$) and mollify inside an open set disjoint from $F_i$ via \texttt{mollify\_tendsto\_sobolevNorm}.
+  \item \texttt{Main.lean}: Combines the above four modules: extracts a chart $b_0$ and \texttt{SobolevFredholm} at $(1, 3)$ from \texttt{CokernelComparison}, obtains $(\chi_i, \delta)$ from \texttt{exists\_cokernel\_perturbation\_ball}, approximates each $\chi_i$ within $\delta$ by a smooth form $\varphi_i$ vanishing on an open neighborhood $O_i \supset \nu^{-1}(\mathrm{specialPoints}(C) \cup S)$, sets $O = \bigcap_i O_i$ and $\lambda(e) = \sum_i e_i \varphi_i$, upgrades \texttt{HitsSobolevCokernel} to \texttt{HitsSmoothCokernel} at $b_0$ via \texttt{CokernelComparison}, and transfers \texttt{HitsSmoothCokernel} to all models and coordinates via \texttt{CoordIndep}.
+\end{enumerate}
+
+\end{document}

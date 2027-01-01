@@ -1906,6 +1906,11 @@ import ImplicitAtlas.Impl.Full.GW.OrbitChart.Main
 import ImplicitAtlas.Impl.Full.GW.OrbitChart.OrbitNeighborhood
 import ImplicitAtlas.Impl.Full.GW.OrbitChart.Reindex
 import ImplicitAtlas.Impl.Full.GW.OrbitChart.Restrict
+import ImplicitAtlas.Impl.Full.GW.PerturbationExists.CoordIndep
+import ImplicitAtlas.Impl.Full.GW.PerturbationExists.DensityAway
+import ImplicitAtlas.Impl.Full.GW.PerturbationExists.LpTarget
+import ImplicitAtlas.Impl.Full.GW.PerturbationExists.Main
+import ImplicitAtlas.Impl.Full.GW.PerturbationExists.OpenMapping
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic
