@@ -1,0 +1,54 @@
+\documentclass{ctexart}
+\usepackage{amsmath,amssymb,amsthm}
+\title{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_NECK\_REM\_FORMULA}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{结论}
+目标 \texttt{UniformNeckRemFormula} 由
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Diff.Neck.Rem.Formula.Basic.proved}
+给出。在颈部与柱端上扰动项恒为零，所以残差形式就是 Cauchy--Riemann 表达式在
+\emph{底映射的一阶喷射}与\emph{场的一阶喷射}上的局部算子
+\[
+  \Psi_j\bigl((X,P),(U,Q)\bigr)_{a,i}
+   = N_j\bigl(c_a,i;\,(X,U),(Pe_a,Qe_a),(Pe_{1-a},Qe_{1-a})\bigr),
+\]
+其中 $N_j$ 是 \texttt{nform2}。减去 $\xi$ 处的值与导数，得到二阶 Taylor 余项 \texttt{remOp}。
+
+\section{局部算子（\texttt{Psi.lean}）}
+$\Psi_j$ 在开集 $\{(X,U)\in \mathrm{exp2Dom}\}$ 上光滑。沿场方向的导数等于已集成的
+\texttt{dnform2}：两者都是直线 $t\mapsto\Psi_j(xb,u+tv)$ 在 $0$ 处的导数。
+由 \texttt{nform2\_expand}，$N_j$ 对两个导数槽是线性的，所以 $(P,Q)\mapsto(-P,-Q)$
+时 $\Psi_j$ 及其二阶余项都变号。
+
+\section{基喷射的紧性（\texttt{Base.lean}）}
+记 $f_{j,b}$ 为未拼接的映射（\texttt{oldPlane}），它对角变量以 $1$ 为周期，且
+$|f_{j,b}(y)|,\ |\partial f_{j,b}(y)|\le C e^{-y_1}$。取 $\eta>0$ 使 $\overline B(0,\eta)$
+落在节点处管状指数映射的定义域内，再取 $T\ge 2$ 使 $Ce^{-T}<\eta$。令
+\[
+  X_j=\bigcup_b f_{j,b}\bigl([0,1]\times[0,T]\bigr)\ \cup\ \overline B(0,\eta).
+\]
+当 $p$ 足够接近 $0$ 时，非零的粘合参数满足 $L=-\log|a|/6>T+2$。在 $y_1<5L$ 上拼接映射是
+$\chi(L-y_1)f_{j,b}(y)$：若 $y_1\le T$ 则截断因子等于 $1$；若 $y_1>T$ 则值落在小球内。
+在 $y_1\ge 5L$ 上用缝合反射换到另一端。所以值属于 $X_j$，导数的范数不超过
+$M=2C+\sup|\chi'|\,C$。于是
+$K_j=X_j\times\overline B(0,M)$ 是紧集。$X_j\times\{0\}$ 落在开集 \texttt{exp2Dom} 内，
+由紧集的加厚引理得到统一的 $\rho>0$。
+
+\section{两端与缝合（\texttt{Seam.lean}, \texttt{Basic.lean}）}
+对 $b=\mathrm{true}$ 或 $a_j=0$，直接使用已集成的逐点公式
+\texttt{neckForm\_eq\_nform2\_valid} 与 \texttt{neckForm\_diffForm\_eq}。
+对颈部的另一端，$b=\mathrm{false}$ 的坐标是 $b=\mathrm{true}$ 坐标经缝合映射
+$s(y)$ 的反射，$Ds=-\mathrm{id}$：场与底映射的值相同、导数变号，而对切向量为奇的形式满足
+\[
+  h_{\mathrm{false}}(y)=-h_{\mathrm{true}}(s(y)).
+\]
+结合余项的奇性，同一个 $\Psi_j$ 对两端都成立。
+
+\section{连续性与周期性}
+$F(\xi+h)$、$F(\xi)$ 两部分的连续性来自 \texttt{SpacesAt} 中的 \texttt{TargetSq}，
+\texttt{diffForm} 部分来自已集成的 \texttt{Neck.Exist.Basic.proved}。
+周期性在条带内部逐点证明：$b=\mathrm{true}$ 端用公式与底映射、场的周期性，
+另一端用反射公式转移。
+\end{document}
