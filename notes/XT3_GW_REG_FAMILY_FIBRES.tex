@@ -1,0 +1,34 @@
+\section{Split Reduction for \texttt{XT3\_GW\_REG\_FAMILY\_FIBRES}}
+
+We decompose \texttt{ImplicitAtlas.Full.GW.AtlasFamily.Fibres} (Pardon arXiv:1309.2370v6,
+Appendix~B.3--B.5, B.7.7--B.7.12) into four flat, independent proof sub-cards sharing the
+immutable interface \texttt{FiberSpaces} in \texttt{AtlasFamilyFibres.lean}:
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_SPACES} (\texttt{SpacesExist}):
+        constructs the complete weighted Sobolev source and target Banach spaces $X_p, H_p$
+        with linear realizations \texttt{fld}, \texttt{coeff}, \texttt{form}, proves
+        \texttt{SpacesAt} near $0$ (exact ranges \texttt{SourceSq}/\texttt{TargetSq},
+        norm equalities, injectivity), and establishes the uniform Sobolev embedding and
+        exponential neck decay \texttt{SobolevBound}.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_RESIDUAL} (\texttt{ResidualExist}):
+        given $g.\mathrm{Good}$ and $S.\mathrm{Good}$, constructs the domain radius, moving
+        intersection points \texttt{pts}, and full nonlinear residual $F_p : X_p \to H_p$,
+        proving $F_0(0)=0$, uniform inclusion of a small ball in the domain (including unique
+        intersection branches), and \texttt{EquationAt} near $0$ (full moving residual,
+        Fr\'echet differentiability at $0$, and pointwise directional derivative without
+        freezing moving intersection points).
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_INSERT} (\texttt{InsertExist}):
+        given $g.\mathrm{Good}$ and $S.\mathrm{Good}$, constructs \texttt{preRaw} (preserving
+        $0$) and bounded linear \texttt{forward} maps satisfying \texttt{Insert} for
+        \texttt{blendEarly = true} (\texttt{pregluedBubbleField}) and
+        \texttt{blendEarly = false} (\texttt{glueBubble}).
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_FIBRES\_RETURN} (\texttt{ReturnExist}):
+        given $g.\mathrm{Good}$ and $S.\mathrm{Good}$, constructs the bounded linear pullback
+        \texttt{back} satisfying \texttt{Return} near $0$ (complex-linear part on the core,
+        untruncated transport on retained ends, and \texttt{SmoothCutoff} partition on finite
+        necks extended by zero beyond $6\,\mathrm{length}(a)$).
+\end{enumerate}
+
+In \texttt{Basic.lean}, we assemble $w : W\ g$ directly from these four sub-cards and combine
+their eventually-near-$0$ guarantees via \texttt{filter\_upwards} to obtain $w.\mathrm{Good}$
+without \texttt{sorry}.
