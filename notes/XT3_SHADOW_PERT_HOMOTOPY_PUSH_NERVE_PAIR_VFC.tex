@@ -1,0 +1,17 @@
+\section*{XT3\_SHADOW\_PERT\_HOMOTOPY\_PUSH\_NERVE\_PAIR\_VFC: Virtual Fundamental Class Functional on Compact \v{C}ech Classes}
+
+\noindent\textbf{Statement.} Let $A$ be a finite locally orientable implicit atlas on a compact Hausdorff space $X$ with boundary $\partial X$ compact, orientation system $O$ over $\mathbb{Q}$, virtual input $I = (u, e, j, \tau)$, and functional $v$ satisfying $\mathrm{IsVFCWith}(A, \mathbb{Q}, h, O, I.e, v)$. If $z \in H^d_{\mathrm{vir}}(X \mathrm{rel}\, \partial)$ and $w \in \check{H}^d(X; H^0_{\mathrm{vir}})$ satisfy
+\[
+  \mathrm{coeff}(\mathrm{zeroArrow})(w) = \mathrm{coeff}(\mathrm{truncArrow})(\mathrm{augment}(z)),
+\]
+then $v(\mathrm{coeff}(I.j)(w)) = I.\tau(\mathrm{virtualPushClass}(z))$.
+
+\noindent\textbf{Proof.}
+\begin{enumerate}
+  \item By \texttt{UniversalFunctional.atlas\_identification}, $(A, I.j)$ admits a comparison equivalence $c : H^d_{\mathrm{vir}}(X \mathrm{rel}\, \partial) \xrightarrow{\sim} \check{H}^d(X; o_{X\,\mathrm{rel}\,\partial})$ satisfying $\mathrm{comparisonSquare}$. By purity of $\mathrm{virtualRel}$ (\texttt{AbsoluteRelative.proved}), $\mathrm{coeff}(\mathrm{zeroArrow})$ is bijective in degree $d$, so $w$ coincides with the canonical lift of $z$, yielding $\mathrm{coeff}(I.j)(w) = c(z)$.
+  \item Consider the full-index restriction $A|_{\mathrm{univ}}$ and the canonical atlas isomorphism $\varphi : A|_{\mathrm{univ}} \xrightarrow{\sim} A$ induced by $\mathrm{univIdx} : \mathrm{univ} \simeq \iota$. Transporting $(I.u, I.j, c, I.\tau)$ backwards along $\varphi$ via \texttt{formula\_of\_atlasMap}, \texttt{comparisonSquare\_transport}, \texttt{obstructionTrace\_natural}, and \texttt{virtualPushClass\_natural} produces a $\mathrm{finiteFormula}$ witness on $S = \mathrm{univ}$ for $v' := I.\tau \circ \mathrm{virtualPushClass} \circ c^{-1}$.
+  \item By \texttt{Functional.formula\_unique} on $S = \mathrm{univ}$, $v = v'$, and hence
+  \[
+    v(\mathrm{coeff}(I.j)(w)) = v'(c(z)) = I.\tau(\mathrm{virtualPushClass}(z)).
+  \]
+\end{enumerate}
