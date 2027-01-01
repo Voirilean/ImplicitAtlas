@@ -1,0 +1,24 @@
+\section{Target Map Membership in Weighted Target Sections}
+
+\subsection{Overview}
+For every good geometric family $g$ and good fibre realization $w$, on a neighborhood of $0 \in g.D.P$ we prove that for every $p \in g.D.\Omega$ and $\eta \in (w.f\, p).H$, the canonical target map $A.\mathrm{tgtMap}\, w\, \eta$ lies in the weighted target space
+\[
+\mathrm{tgtSections}\, A.\mathrm{dummyData}\, g.D.k\, g.D.\delta\, (1/2),
+\]
+where $A = \mathrm{modelWeightedAtlasData}\, hg\, hp$.
+
+\subsection{Proof Architecture}
+The membership condition splits into four components, implemented across five modular files under \texttt{Model/Spaces/TgtMem/}:
+\begin{enumerate}
+  \item \textbf{Punctured Compatibility, Collar Gluing, and Core Disks (\texttt{Compat.lean})}:
+  Using the pointwise $J$-antilinearity of $w.\mathrm{form}\, p\, \eta$ from $g.\mathrm{TargetSq}\, p\, (w.\mathrm{form}\, p\, \eta)\, (\|\eta\|^2)$ together with $A.\mathrm{tgtTriv\_trans}$ and $A.\mathrm{end\_tgtFrame\_eq}$, we obtain punctured overlap compatibility on every $A.\mathrm{dummyData}.\mathrm{puncturedOverlap}\, a\, b$ and collar gluing on every bubble end collar. On core disk charts $a = \mathrm{inl}\, i$, the $W^{k-1,2}$ core bound from $\mathrm{TargetSq}$ transfers via \texttt{isChartSobolev\_of\_hasCovJet} and open-subset restriction to $A.\mathrm{dummyData}.\mathrm{puncturedCore}\, (\mathrm{inl}\, i)$.
+
+  \item \textbf{Weighted Bubble End Sobolev Membership (\texttt{EndSobolev.lean})}:
+  For each bubble end $e$, the weighted target expression $\mathrm{tgtWeighted}$ multiplies the $(1,\cdot)$-component of $g.\mathrm{neckForm}$ by $e^{\delta (y_1 - 1)}$. Applying the smooth-multiplier Leibniz rule for covariant weak jets (`hasCovJet_mul_smooth`) and the Cauchy--Schwarz bound for Leibniz sums, the $L^2$ norm of every derivative of order $\le k-1$ over the period $(0,1) \times (1,\infty)$ is bounded by a uniform constant times the exponentially weighted energy integral in $\mathrm{HasPieceNormSq}$.
+
+  \item \textbf{Periodic Cylinder to Annulus Sobolev Transfer (\texttt{AnnulusSeam.lean}, \texttt{AnnulusChart.lean})}:
+  Using translation invariance of weak derivatives and `weakWordUnique_ae`, a $1$-periodic cylindrical function with $L^2$ weak jet on $(0,1) \times (s_1', s_2')$ extends across the $y_0 = 0$ seam to $(-1/2, 1/2) \times (s_1', s_2')$. Pulling back along two smooth logarithmic charts $\mathrm{logChart1}, \mathrm{logChart2}$ covering the annulus $\{r_1 < \|z\| < r_2\}$, multiplying by the smooth matrix frame $M(y)$, and gluing via `SobolevChartCalculus.finiteCover` yields $W^{k-1,2}$ regularity on the annulus.
+
+  \item \textbf{Node Disc and Active Neck Annulus Charts (\texttt{Annulus.lean}, \texttt{Basic.lean})}:
+  Extending the target-frame identity to all $y_1 > 0$ on node discs $a = \mathrm{inr}\,(\mathrm{inl}\, e)$ and to all $0 < y_1 < 6\,\mathrm{length}(p_1(j))$ on active neck annuli $a = \mathrm{inr}\,(\mathrm{inr}\, j)$ (via the Cauchy--Riemann relation on `g.c.cyl`), we apply `annulus_isChartSobolevVec` with $M = \mathrm{nodeTgtFrame}$ on the buffered annuli containing each `puncturedCore`. Finally, \texttt{Basic.lean} combines the four components for all $p$ in the open neighborhood where $w.\mathrm{SpacesAt}\, p$ holds.
+\end{enumerate}
