@@ -1,0 +1,43 @@
+\section*{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_MODEL\_OP\_ENDS}
+
+\subsection*{结论}
+对具体的加权柱面模型 \texttt{modelWeightedAtlasData}，给定实现了线性化残差
+（\texttt{Realizes}）且在各图卡上光滑椭圆的图卡算子，存在结点端上的算子、极限、
+复结构与角向算子，使端数据按 $(k,\delta)$ 容许，与核心图卡在颈部圆环上粘合
+（\texttt{EndOperatorsGlue}），并在冻结子空间上满足柱端弱方程。
+对应声明：\texttt{Model.Operator.Ends.Basic.proved : EndStatement}。
+
+文献：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli
+spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6，\S B.7、Lemma B.6.1 与
+附录 C.4（柱端上的加权椭圆理论）。端上靶标框架与零阶项估计的具体写法是按本项目
+数据结构做的自研整理。
+
+\subsection*{坐标与端算子}
+结点圆盘坐标 $z=e^{-(s+2\pi i t)}$，柱面坐标 $y=(t,s)$。端算子 \texttt{endOp} 是
+结点图卡算子经换元 \texttt{endToDisc} 后，左乘靶标框架的逆
+（\texttt{nodeTgtFrameInv}）。
+
+\subsection*{证明要点}
+\begin{enumerate}
+\item 主象征（\texttt{node\_symbol}，以及 \texttt{Tube.lean} 中管状邻域指数映射的
+  导数公式 \texttt{mfderiv\_tube\_exp\_smul}）：在整个端上主象征严格等于
+  $\tfrac12(\partial_s+(2\pi)^{-1}J_j\,\partial_t)$，其中 $J_j$ 是结点处近复结构在
+  结点框架下的常矩阵，$J_j^2=-1$。
+\item 零阶项衰减（\texttt{decay\_disc}、\texttt{decay\_endOp\_B}）：$|z|=e^{-s}$，
+  系数连同各阶导数按 $e^{-s}$ 衰减（不是 $e^{-2\pi s}$）；由
+  \texttt{g.Good} 给出的 $\delta<1$，衰减指数足够。
+\item 容许性（\texttt{endCyl\_admissible}）：极限主系数是常矩阵；角向算子取
+  $J_j$ 的角向模态分解，特征值为整数，$0<\delta<1$ 时权 $\delta$ 不在谱上。
+\item 颈部粘合（\texttt{endOp\_applySmooth}、\texttt{endOp\_glue}）：在 $s>1$ 上结点
+  图卡算子经 \texttt{endToDisc} 换元并换靶标框架后与端算子逐点相同。
+\item 弱方程（\texttt{Basic.lean}）：端上源表达式就是颈部截面
+  \texttt{neckField}，它经典可微。由 \texttt{Realizes}、\texttt{Lin} 和导数唯一性得到
+  结点圆盘上的逐点方程；\texttt{endToDisc} 的局部逆用复对数显式给出；靶标框架换算
+  由近复结构反线性性与
+  $\partial_s\,\mathrm{cyl}=-z\,\partial_{x}$ 得到（\texttt{nodeTgtTriv\_eq}，
+  在整个 $s>0$ 上成立）。最后由 \texttt{weak\_of\_classical} 得弱方程。
+\end{enumerate}
+
+\subsection*{边界情形}
+无结点时端指标集为空，端部分的结论为空真；部分节点打开时只对闭合结点（结点参数
+为零者）有端。
