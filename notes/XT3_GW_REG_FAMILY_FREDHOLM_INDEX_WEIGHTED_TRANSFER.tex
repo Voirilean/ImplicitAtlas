@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Weighted Cylindrical Model Transfer to the Frozen Linearization (XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_TRANSFER)}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Literature Alignment}
+This note documents the Lean 4 proof of \texttt{WeightedModelTransfer}
+(\texttt{ImplicitAtlas.Full.GW.AtlasFamily.FredholmParts.Index.Weighted.WeightedModelTransfer}),
+implemented in
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fredholm.NearbyIndex.Weighted.Transfer.Basic.proved}.
+It formalizes the abstract Fredholm transfer step of Pardon (arXiv:1309.2370v6, Lemma~B.5.2),
+showing that at any parameter $p \in g.D.P$ admitting a \texttt{WeightedFredholmModel w p},
+the frozen linearization $(w.f\, p).D|_{{\rm FrozenSubspace}\, w\, p}$ is a Fredholm operator.
+
+\section{Proof Architecture}
+Fix $p \in g.D.P$ and a model $M : \texttt{WeightedFredholmModel w p}$.
+\begin{enumerate}
+  \item \textbf{Weighted Banach realization.} Applying the integrated Lockhart--McOwen realization
+    \texttt{FredholmAnalysis.Rows.cylindrical} to $M.\text{admissible}$ yields a
+    \texttt{CylindricalFredholmRealization} $R$ with Banach spaces $R.X_s, R.X_t$ and a bounded
+    Fredholm operator $R.\text{op} : R.X_s \to_L R.X_t$.
+  \item \textbf{Closed finite-codimension constraint.} Using the class-realization properties of
+    $R.\text{isRealizationS}$ and the bound $M.\text{codim\_bound}$, the linear constraint
+    $M.\text{codimConstraint}$ vanishes on norm-zero source representatives and hence descends to
+    a bounded linear map $\Psi : R.X_s \to_L M.\text{codimSpace}$. Its kernel $W_0 = \ker \Psi$
+    is closed and has finite codimension (since $R.X_s / W_0 \cong \operatorname{im} \Psi \subseteq M.\text{codimSpace}$).
+    By \texttt{ClosedFiniteCodimRestrictionStable} (\texttt{CompactFredholm.Stability.restriction\_stable}),
+    the restriction $R.\text{op}|_{W_0}$ satisfies \texttt{fredholmCondition}.
+  \item \textbf{Continuous linear equivalences.} From $M.\text{src\_mem}$, $M.\text{src\_norm\_equiv}$,
+    and $M.\text{codim\_ker}$, the map $M.\text{srcMap}$ induces a bijective linear map
+    $S : \texttt{FrozenSubspace w p} \to W_0$ with explicit two-sided norm bounds, hence a
+    continuous linear equivalence $S : \texttt{FrozenSubspace w p} \simeq_L W_0$. Similarly,
+    $M.\text{tgt\_mem}$, $M.\text{tgt\_norm\_equiv}$, and $M.\text{tgt\_surj}$ yield a continuous
+    linear equivalence $T^{-1} : (w.f\, p).H \simeq_L R.X_t$, with inverse $T : R.X_t \simeq_L (w.f\, p).H$.
+  \item \textbf{Weak-image conjugation and Fredholm transfer.} For every $\xi \in \texttt{FrozenSubspace w p}$,
+    both $R.\text{op}(S(\xi))$ (via $R.\text{realizes}$) and $M.\text{tgtMap}((w.f\, p).D\,\xi)$
+    (via $M.\text{weak\_image}$) represent weak images of $M.\text{srcMap}(\xi)$. By uniqueness of weak
+    images (\texttt{CylindricalFredholm.Bounded.weakImage\_null}), their difference has zero target norm,
+    giving $T \circ R.\text{op}|_{W_0} \circ S = (w.f\, p).D|_{\texttt{FrozenSubspace w p}}$.
+    Applying \texttt{fredholmCondition\_comp\_continuousLinearEquiv} and
+    \texttt{fredholmCondition\_iff\_isFredholmOperator} yields \texttt{IsFredholmOperator}.
+\end{enumerate}
+
+\end{document}
