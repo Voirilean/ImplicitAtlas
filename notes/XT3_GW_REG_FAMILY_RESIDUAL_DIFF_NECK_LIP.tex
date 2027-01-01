@@ -1,0 +1,17 @@
+\section*{Pardon B.8.2: Uniform Weighted Sobolev Lipschitz Bound for Neck Directional Derivative Differences}
+
+\subsection*{Main Statement}
+For a good geometric family $(g, w)$ on a domain $\Omega \ni 0$ with regularity order $k \ge 6$ and exponential decay weight $\delta \in (0, 1)$, we prove \texttt{UniformNeckDiffLip} (\texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_NECK\_LIP}): there exist a neighborhood $U$ of $0$ in $g.D.P$, a radius $R > 0$, and a uniform constant $C \ge 0$ such that for every $p \in U$ and $\xi, \zeta \in (w.f\,p).X$ with $\|\xi\| \le R$ and $\|\zeta\| \le R$, the directional derivative difference of the residual $1$-form
+\[
+  \omega_{p,\xi,\zeta} := \operatorname{diffForm}(w, p, \xi, \zeta) - w.\mathrm{form}\,p\,((w.f\,p).D\,\zeta)
+\]
+satisfies on every neck node $j \in \operatorname{Fin} g.D.N$ the cylindrical weighted $W^{k-1,2}_\delta$ estimate $\operatorname{CylSq}\,p\,\omega_{p,\xi,\zeta}\,j\,s$ with $s \le C \cdot \|\xi\|^2 \cdot \|\zeta\|^2$.
+
+\subsection*{Proof Architecture (10 Modules)}
+\begin{enumerate}
+  \item \textbf{Pointwise decomposition (\texttt{PointwiseDiff})}: Expand the neck pullback of $\omega_{p,\xi,\zeta}$ in the local node frame $g.\mathrm{nodeFrame}\,j$ into six explicit terms (\texttt{dnform2SubZero}) coupling differences of smooth coefficients $H(x, v) - H(x, 0)$ (and their second-slot derivatives $d_2 H(x, v) - d_2 H(x, 0)$) with derivatives of the flat map $\mathrm{fp} = \mathrm{flatPlane}\,g\,p\,j\,b$ and the vector fields $v_\xi, v_\zeta$.
+  \item \textbf{Uniform flat-plane decay (\texttt{FlatUniform})}: Establish uniform exponential decay $C_{\mathrm{fp}} e^{-d(y)}$ for all partial words up to order $k$ of $\mathrm{flatPlane}\,g\,p\,j\,b$ on the strip, together with compact image containment $K_x \times \overline{B}(0, r_v) \subset \mathrm{exp2Dom}\,g\,j$ near $p = 0$.
+  \item \textbf{Weighted $L^2$ jet calculus (\texttt{WeightedL2Bound}, \texttt{ExpIntegral})}: Bound $\int_{\mathrm{period}} e^{-2\delta d(y)}\,dy \le 2/(2\delta)$ and $\int_{\mathrm{period}} e^{-2(1-\delta)d(y)}\,dy \le 2/(2(1-\delta))$ uniformly across bubble ends and bubble necks; provide a.e. congruence, sum/product jet bounds, and assembly of \texttt{HasPieceNormSq} from uniform coordinate jet $L^2_\delta$ bounds.
+  \item \textbf{Uniform composition and first-order remainder bounds (\texttt{UnifComp}, \texttt{RemUnif}, \texttt{JetBound})}: Prove uniform Fa\`a di Bruno / chain-rule $W^{m+1,2}_\delta$ bounds ($m = k - 2$) for compositions $H(z(y)) \cdot g_1(y)$ and vanishing-at-zero differences $(H(x(y), v(y)) - H(x(y), 0)) \cdot g_1(y)$ on compact convex-in-$v$ sets $K_2 \subset \Omega_2$, using the integral remainder $H(x, v) - H(x, 0) = \int_0^1 \partial_2 H(x, t v)\,dt \cdot v$.
+  \item \textbf{Node and piece assembly (\texttt{NodeBound}, \texttt{PieceSetup}, \texttt{Basic})}: Combine the Sobolev embedding bounds on $v_\xi, v_\zeta$ with the shifted jet calculus (\texttt{shiftedJet}) to bound all six terms of \texttt{dnform2SubZero} by $B_{\mathrm{coord}} \|\xi\|^2 \|\zeta\|^2$ uniformly in $p$ near $0$, assemble \texttt{HasPieceNormSq} on each piece $b \in \{\mathrm{true}, \mathrm{false}\}$, and sum across pieces to obtain \texttt{CylSq} with a uniform constant $C = \max_j C_j$.
+\end{enumerate}
