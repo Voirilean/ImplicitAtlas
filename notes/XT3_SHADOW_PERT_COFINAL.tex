@@ -1,0 +1,16 @@
+\section{Polyhedral Neighborhood Cofinality on Metrizable Smooth Manifolds (\texttt{XT3\_SHADOW\_PERT\_COFINAL})}
+
+We prove \texttt{PolyhedraCofinalMetrizable}: for every metrizable Hausdorff smooth $n$-manifold $B$, every compact subset $S \subseteq B$, and every open neighborhood $W \supseteq S$, there exists a compact finite polyhedron $K \subseteq W$ with $S \subseteq \operatorname{int}(K)$.
+
+\subsection{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Empty case}: if $S = \emptyset$, take $K = \emptyset$, which is trivially a compact finite polyhedron.
+  \item \textbf{Smooth cutoff and finite chart cover} (\texttt{BumpFunction.lean}): covering $S$ by finitely many coordinate charts with closed balls inside $W$ and summing smooth bump functions yields a smooth $f : B \to \mathbb{R}$ with $f \ge 0$, $f \ge 1$ on $S$, and $f = 0$ outside a compact subset $C \subseteq W$ contained in the finite union $U$ of those chart sources. Moreover, $U$ is second countable.
+  \item \textbf{Regular level via Sard's theorem} (\texttt{RegularValue.lean}): applying \texttt{VFC.volume\_critical\_values\_eq\_zero} on each of the finitely many charts covering $C$ yields a regular value $c \in (0, 1)$ of $f$, so $df_x$ is surjective at every $x \in f^{-1}(c)$.
+  \item \textbf{Algebraic smooth double} (\texttt{DoubleManifold.lean}): consider the hypersurface
+  \[
+    M = \{(x, t) \in B \times \mathbb{R} \mid f(x) - c = t^2\}.
+  \]
+  Since $c > 0$ and $f = 0$ outside $C$, $M$ is a closed subset of $C \times [-\sqrt{R}, \sqrt{R}]$ and hence compact; it is Hausdorff and embeds into $U \times \mathbb{R}$, hence second countable. At every $(x_0, t_0) \in M$, the defining equation $F(x, t) = f(x) - c - t^2$ is a submersion (via the $t$-derivative $-2t_0 \neq 0$ when $t_0 \neq 0$, and via $df_{x_0}$ when $t_0 = 0$). Applying \texttt{VFC.submersion\_coordinates} and \texttt{VFC.submersion\_inverse\_slice} equips $M$ with a smooth $n$-manifold atlas.
+  \item \textbf{Reduction to the compact case} (\texttt{Basic.lean}): let $M_+ = \{(x, t) \in M \mid t > 0\}$ and $S' = \{(x, \sqrt{f(x) - c}) \mid x \in S\} \subseteq M_+$. Applying \texttt{NeighborhoodShadow.Cofinal.proved} to the compact smooth manifold $M$ with $(S', M_+)$ produces a compact finite polyhedron $K' \subseteq M_+$ with $S' \subseteq \operatorname{int}_M(K')$. Projecting $K = \pi_1(K') \subseteq B$ yields a homeomorphic compact finite polyhedron satisfying $S \subseteq \operatorname{int}_B(K)$ and $K \subseteq C \subseteq W$.
+\end{enumerate}
