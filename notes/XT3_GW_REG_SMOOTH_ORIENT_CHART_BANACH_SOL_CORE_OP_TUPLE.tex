@@ -1,0 +1,45 @@
+\section{Proof Summary for \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP\_TUPLE}}
+
+We construct the open neighborhood $B \subseteq B_{\mathrm{pde}}$ of $0$ and the continuous injective
+solution map $\mathrm{toTuple} : E_{\mathrm{tot}} \to \mathrm{GWTuple}(S.\mathrm{input})$ characterizing
+moduli points by $(F_{\mathrm{pde}}(w), F_{\mathrm{inc}}(w)) = 0$.
+
+\begin{enumerate}
+  \item \textbf{Center identities and smooth-fibre base neighborhood (\texttt{Basic.lean})}:
+  We establish $b(0) = s$, $\kappa(0) = a.\mathrm{param}$, $U(0, z) = S.\mathrm{center}.\mathrm{map}(z)$,
+  construct an open smooth-fibre base neighborhood $B_{\mathrm{sm}} \ni s$ using properness of the
+  curve family projection, and prove local injectivity of $b_0$ near $0$ via the inverse function theorem.
+
+  \item \textbf{Jointly smooth local fibre trivializations (\texttt{JointTriv.lean})}:
+  Around any smooth point of a fibre we construct a jointly $C^\infty$ local fibre trivialization
+  $\Phi : U_B \times B(0, R) \to T$ holomorphic in the fibre coordinate.
+
+  \item \textbf{Surjectivity of $\pi_N$ on nearby fibres (\texttt{Surjectivity.lean})}:
+  Using compactness of the central fibre, openness of smooth-fibre projections, and degree-one
+  local homeomorphism arguments, we obtain an open neighborhood $\Omega_{\mathrm{surj}} \ni 0$ on which
+  $\pi_N$ restricts to a surjection from the fibre over $b_0(t)$ onto $N$.
+
+  \item \textbf{Codimension-two tangent spaces and moving incidence points (\texttt{TangentKer.lean}, \texttt{MovingPts.lean})}:
+  In local codimension-two charts for $D_i$, the tangent space equals the kernel of the chart projection,
+  and transversality of the central map yields surjectivity of the fibre derivative of the incidence
+  evaluation map. Applying the Banach implicit function theorem in $C^1$ produces continuous moving
+  incidence points $\mathrm{pts}(w, i)$ in the smooth locus with $U(w, \mathrm{pts}(w, i)) \in D_i^\circ$
+  and transversality preserved on an open neighborhood $B_{\mathrm{pts}} \ni 0$.
+
+  \item \textbf{Local injectivity (\texttt{Injectivity.lean})}:
+  Using the local injectivity of the target exponential map along the zero section, the Sobolev-to-$C^0$
+  control of $\xi$, and surjectivity of $\pi_N$, we construct an open neighborhood $B_{\mathrm{inj}} \ni 0$
+  on which $(b(w), \kappa(w), U(w, \cdot)|_{\mathrm{fibre}(b(w))})$ uniquely determines $w$.
+
+  \item \textbf{Continuity in the Hausdorff graph topology (\texttt{Continuity.lean})}:
+  Covering each compact smooth fibre by finitely many joint local trivializations and $C^1$ extensions
+  of $U$, properness of the projection gives uniform Hausdorff distance control on graphs, while base,
+  moving points, and finite-dimensional parameter coordinates are continuous on $B_{\mathrm{cont}} \ni 0$.
+
+  \item \textbf{Elliptic regularity and moduli characterization (\texttt{Smoothness.lean}, \texttt{Main.lean})}:
+  For any $w \in B_{\mathrm{pde}}$ over a smooth fibre solving the GW equation, $U(w, \cdot) \circ \nu$
+  is $C^1$ and satisfies the inhomogeneous Cauchy--Riemann equation in local charts, hence is $C^\infty$
+  by \texttt{contDiffOn\_of\_inhomog\_CR}. Combining this with \texttt{class\_near},
+  $F_{\mathrm{pde}}(w) = 0 \iff \mathrm{Equation}$, and $F_{\mathrm{inc}}(w) = 0$ on $B = B_{\mathrm{mod}} \cap B_{\mathrm{inj}}$
+  yields \texttt{SmoothBanachCoreOpTuple}.
+\end{enumerate}
