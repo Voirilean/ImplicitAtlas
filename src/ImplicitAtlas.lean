@@ -1680,6 +1680,8 @@ import ImplicitAtlas.Impl.Full.GW.ChartSeparated.Basic
 import ImplicitAtlas.Impl.Full.GW.CoveringReduction.Main
 import ImplicitAtlas.Impl.Full.GW.DMClassify.Basic
 import ImplicitAtlas.Impl.Full.GW.DMMetrics.Basic
+import ImplicitAtlas.Impl.Full.GW.DomainStabilization.Finite
+import ImplicitAtlas.Impl.Full.GW.DomainStabilization.Main
 import ImplicitAtlas.Impl.Full.GW.EmptyCompact.Main
 import ImplicitAtlas.Impl.Full.GW.FirstChernPairing.Basic
 import ImplicitAtlas.Impl.Full.GW.ForgetBijection.Main
