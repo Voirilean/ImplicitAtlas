@@ -4784,6 +4784,7 @@ import ImplicitAtlas.Specs.Full.GW.SliceFwdStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoBwdNonemptyStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoBwdStages
 import ImplicitAtlas.Specs.Full.GW.SliceHomeoStages
+import ImplicitAtlas.Specs.Full.GW.SmoothOrientBanachCoreNhdsIndex
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientBanachCoreOpStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientBanachCoreStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientBanachSolStages
