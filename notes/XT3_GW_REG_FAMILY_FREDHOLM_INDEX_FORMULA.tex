@@ -1,0 +1,12 @@
+\section{Nearby Fredholm Index Formula Reduction}
+This card reduces \texttt{PregluingClass} $\to$ \texttt{NearbyIndexFormula} (Pardon arXiv:1309.2370v6, Appendix B.5.1--2 and B.5.5--9) to four independent subcards via the comparison square (B.5.7)--(B.5.8):
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_FORMULA\_BUNDLE}: constructs the compact normalized pullback bundle \texttt{BundleData} on the abstract nodal curve of the nearby fibre $p$, together with distinct node pairs, stabilizing-divisor marked points, and tangent subspaces.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_FORMULA\_INCLUSIONS}: constructs the canonical vertical inclusions $i : L \times E \hookrightarrow (w.f\; p).X$ (injective) and $j : Y \hookrightarrow (w.f\; p).H$ (injective with dense range) compatible with the frames and realizations.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_FORMULA\_COMPARE}: exhibits the intertwined operator $D_1 = D|_L \oplus b + K$ with $K$ compact such that $(w.f\; p).D \circ i = j \circ D_1$.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_FORMULA\_LIFT}: establishes the elliptic regularity lifting property $(w.f\; p).D(x) \in \mathrm{range}(j) \implies x \in \mathrm{range}(i)$.
+\end{enumerate}
+Combining these with the already-proved \texttt{CompactFredholm.proved}, \texttt{NodalIndex.normalization\_real\_index}, \texttt{NodalIndex.nodal\_index\_transfer}, and \texttt{EL.squareMaps\_bijective\_of\_lift} / \texttt{EL.operatorIndex\_eq\_of\_squareMaps\_bijective} yields the exact real index formula
+\[
+  \mathrm{ind}((w.f\; p).D) = (1 - g)\dim_{\mathbb{R}} V + 2c + \dim_{\mathbb{R}} E - 2\ell.
+\]
