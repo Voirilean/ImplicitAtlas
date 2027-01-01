@@ -1,0 +1,28 @@
+\section{Duality on Generators for (A.9.17)}
+
+We prove \texttt{DualityOnGeneratorAt} with the explicit sign function
+$\varepsilon(d) = \mathrm{chainSign}(-d) = (-1)^{(-d)(-d+1)/2} = (-1)^{d(d-1)/2}$,
+and deduce \texttt{DualityOnGeneratorStatement}.
+
+\begin{enumerate}
+  \item \textbf{Closedness of \texttt{bChain}} (\texttt{Closed.lean}):
+  Because \texttt{bRaw} sits in homotopy-colimit column $q = 0$ at $P'$, the total
+  differential reduces to the Čech differential of the partition face system on $P'$.
+  The vertical component vanishes because the coefficient complex is concentrated in
+  degree $0$. For the horizontal component at a $(d+2)$-tuple $U$ of pieces: if the
+  intersection of closures is empty, the local frames identify the section module with
+  locally constant functions on $\emptyset$, which is zero; if the intersection is
+  nonempty, the order on \texttt{PieceLabel} is lifted from \texttt{nerveOrder}, so
+  the alternating sum matches $c(\mathrm{nerveMap}(\partial U)) = (c \circ \partial)(\mathrm{nerveMap}(U)) = 0$.
+
+  \item \textbf{Pairing evaluation} (\texttt{Eval.lean}):
+  Constancy of $a$ in the frames on the pieces of $P'$ together with
+  \texttt{DualSetup.adapted} implies \texttt{Flat S a P'}. Expanding \texttt{bRaw}
+  into generators \texttt{gen917} and applying \texttt{IsChainDuality} produces
+  $\mathrm{chainSign}(-d)$ times the pairing of $c \circ \mathrm{nerveMap}$ with the
+  $q = 0$ coordinate of \texttt{localToFlat}$(z)$ at $P'$. Matching $z$ and $y$ via
+  \texttt{kappaIso} shows their images in the flat derived limit differ by a boundary,
+  whose $q = 0$ component is killed by $c \circ \mathrm{nerveMap}$. Finally, the
+  $q = 1$ cycle equation for $y$ along the $1$-chain $P \le P'$ identifies
+  $c(\mathrm{nerveMap}(\mathrm{evalCoord}_{P'}(y)))$ with $c(\mathrm{evalCoord}_P(y))$.
+\end{enumerate}
