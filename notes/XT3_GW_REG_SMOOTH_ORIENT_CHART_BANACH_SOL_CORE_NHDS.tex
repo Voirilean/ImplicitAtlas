@@ -1,0 +1,49 @@
+\section{Reduction of \texttt{SmoothBanachCoreNhds} to \texttt{SmoothVerticalKerLowerBound}}
+
+This note records the reduction of
+\texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_NHDS}
+to the single child obligation
+\texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_NHDS\_INDEX}
+(\texttt{SmoothVerticalKerLowerBound}).
+
+\begin{enumerate}
+  \item \textbf{Surjectivity and upper kernel bound (\texttt{KerBound.lean}).}
+    Using \texttt{op.F\_vert\_inc\_surj}, \texttt{op.F\_vert\_pde}, and \texttt{setup.vert\_surj},
+    the vertical restriction of $D_0 op.F$ is already surjective, hence $D_0 op.F$ is surjective.
+    If $\ker(D_0 op.F)$ were infinite-dimensional or had dimension $> m$, the Banach implicit
+    function theorem (\texttt{BanachIFT}) and \texttt{SubmersionEmbed} would embed an open ball of
+    dimension $> m$ continuously and injectively into the locally $m$-Euclidean regular locus
+    $\mathrm{locus}(J,\beta,\alpha)$, contradicting Brouwer's invariance of domain
+    (\texttt{SameDimensionOpen}). Thus $\ker(D_0 op.F)$ is finite-dimensional of dimension $\le m$.
+
+  \item \textbf{Exact-sequence comparison and downward transfer (\texttt{LinearDim.lean}).}
+    Projecting $\ker(D_0 op.F)$ onto $\mathrm{BaseModel}\,g\,(n+\ell)$ is surjective because the
+    vertical restriction is surjective, with kernel $\ker(D_0^{\mathrm{vert}} op.F)$. Comparing
+    with $\ker(D_{\mathrm{center}} \mathrm{setup.ch}.F)$ via the $2\ell$-dimensional incidence
+    map gives
+    \[
+      \dim_{\mathbb{R}} \mathrm{BaseModel}\,g\,(n+\ell) +
+      \dim_{\mathbb{R}} \ker(D_{\mathrm{center}} \mathrm{setup.ch}.F)
+      \le \dim_{\mathbb{R}} \ker(D_0 op.F) + 2\ell.
+    \]
+    For any $k_0 \ge \max(\mathrm{setup.k} + 2, 6)$ and $(M_0, f_0)$ at regularity $(k_0, 2)$,
+    the downward inclusion and derivative compatibility theorems inject
+    $\ker(D_{\mathrm{center}} f_0.F)$ into $\ker(D_{\mathrm{center}} \mathrm{setup.ch}.F)$.
+
+  \item \textbf{Riemann--Roch lower bound (child card \texttt{NhdsIndex}).}
+    \texttt{SmoothVerticalKerLowerBound} supplies $k_0 \ge \max(k+2,6)$ and $(M_0, f_0)$ with
+    \[
+      (1 - g)\dim_{\mathbb{R}} V + 2c + d \le \dim_{\mathbb{R}} \ker(D_{\mathrm{center}} f_0.F).
+    \]
+    Together with $\dim_{\mathbb{R}}\mathrm{BaseModel}\,g\,(n+\ell) = 6g - 6 + 2(n+\ell)$ and
+    $m = (1-g)\dim_{\mathbb{R}}V + 2c + 6g - 6 + 2n + d$, this yields
+    $\dim_{\mathbb{R}} \ker(D_0 op.F) \ge m$, hence $\dim_{\mathbb{R}} \ker(D_0 op.F) = m$.
+
+  \item \textbf{Neighborhood property (\texttt{Domain.lean}).}
+    With $\dim_{\mathbb{R}}\ker(D_0 op.F) = m$, \texttt{BanachIFT} yields a $C^1$ local
+    parametrization $\gamma$ of $\{F = 0\}$ from an $m$-dimensional open ball; composing with
+    \texttt{op.toTuple} and the slice comparison map into an $m$-Euclidean chart around $x$ gives a
+    continuous injective map between open subsets of $\mathbb{R}^m$, which is open by Brouwer's
+    invariance of domain. Pulling back through the slice comparison homeomorphism proves
+    \texttt{toTuple\_nhds}.
+\end{enumerate}
