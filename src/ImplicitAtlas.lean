@@ -3486,6 +3486,7 @@ import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.ChainCo
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.MetricIndependence
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.Recapping
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajAction.TrajectoryPath
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajBasisT2.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajBasisT2.Hausdorff.Approx
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajBasisT2.Hausdorff.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajBasisT2.Hausdorff.Caps

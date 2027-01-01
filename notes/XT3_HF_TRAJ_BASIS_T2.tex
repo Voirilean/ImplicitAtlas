@@ -1,0 +1,17 @@
+\section{Reduction of \texttt{XT3\_HF\_TRAJ\_BASIS\_T2}}
+
+\subsection{Literature Reference}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition 10.2.3(iv), \S 9.1, and Appendices B.9, C.9.
+
+\subsection{Target Declaration and Flat 2-Child Decomposition}
+The parent card \texttt{XT3\_HF\_TRAJ\_BASIS\_T2} targets
+\texttt{ImplicitAtlas.Full.HF.TrajectoriesSplit.GromovBasisAndT2Step}, asserting that over a canonical holomorphic genus-$0$ Deligne--Mumford package $(C, A)$ satisfying \texttt{Genus0DMData C A} and \texttt{GW.ContinuousFibres C}, every compatible graph metric $D$ with $D.\mathrm{curves} = C$ satisfies both \texttt{BallsPresentGromov D} and $\mathrm{T2Space}(\mathrm{gromovTopology}\; D)$.
+
+The split contract \texttt{src/ImplicitAtlas/Specs/Full/HF/TrajBasisT2Split.lean} decomposes this conjunction cleanly into two mutually independent flat \texttt{PROOF} obligations:
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_TRAJ\_BASIS\_PRESENT} (\texttt{GromovBasisPresentStep}): proves \texttt{BallsPresentGromov D} (universal topology presentation, rigid auxiliary markings, and equivalence of local \texttt{floerBall} neighborhood filters across rigidifications). This component is independent of the bubble-node orientation symmetry fix (\texttt{FIX\_HF\_TRAJ\_NODE\_SIDES}).
+  \item \texttt{XT3\_HF\_TRAJ\_BASIS\_HAUSDORFF} (\texttt{GromovHausdorffStep}): assuming \texttt{BallsPresentGromov D}, proves \texttt{@T2Space \_ (gromovTopology D)} by reconstructing a \texttt{FloerTrajectory.Iso} from arbitrarily close compactified graphs \texttt{wholeGraph}. Isolating this step cleanly separates the obligation awaiting \texttt{FIX\_HF\_TRAJ\_NODE\_SIDES}.
+\end{enumerate}
+
+\subsection{Parent Reduction Proof}
+In \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/TrajBasisT2/Basic.lean}, \texttt{proved} applies \texttt{Present.Basic.proved} to obtain \texttt{hBasis : BallsPresentGromov D}, feeds \texttt{hBasis} into \texttt{Hausdorff.Basic.proved} to obtain \texttt{hT2 : @T2Space \_ (gromovTopology D)}, and returns \texttt{\langle hBasis, hT2 \rangle}.
