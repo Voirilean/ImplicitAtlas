@@ -3818,6 +3818,11 @@ import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajProduct.Genus0
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajProduct.GromovContinuity
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajProduct.ProdIso
 import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajProduct.ProdMap
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.Basic
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.FaceMap
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.HigherGenusExtension
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.MetricIndependence
+import ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.Trajectories.TreePresentation
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Algebra
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Basic
 import ImplicitAtlas.Impl.Full.XP.Completion.HomologicalAlgebraConvention.Gluing
