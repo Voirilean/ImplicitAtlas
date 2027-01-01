@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\title{Regular Zero-Locus Fundamental-Class Match from the Rigid \v{C}ech Bridge\\
+(\texttt{XT3\_SECTION\_AGREE\_SHADOW\_REG\_FUND\_MATCH})}
+\author{Voirilean Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Target Statement}
+
+This note documents the proof of card \texttt{implicit-atlas:XT3\_SECTION\_AGREE\_SHADOW\_REG\_FUND\_MATCH}
+(Pardon, \texttt{arXiv:1309.2370v6}, Prop.~5.3.4, regular zero-locus window-shadow branch II-B).
+Assuming the rigid \v{C}ech functional bridge
+\texttt{AgreementParts.RegularZeroRigidFunctionalBridge}, we prove
+\texttt{AgreementParts.RegularZeroFundamentalMatch}, i.e., there exists a universal
+dimension-dependent sign
+\[
+  \mathrm{shadowRegSign} : \mathbb{N} \to \mathbb{N} \to \mathbb{Z}^\times
+\]
+such that for every oriented smooth bundle $(B, E, o_B, o_E)$ of base dimension $n$ and rank $r$,
+every regular section $s$ with compact zero locus $Z = s^{-1}(0)$, every section data atlas $A$,
+every choice datum $D : \mathrm{SectionMatchChoice}\,o_B\,o_E\,s\,A$, every $d$ with $d + r = n$,
+every fundamental class $c \in H_d(Z; \mathbb{Q})$ satisfying $\mathrm{VFC.fundamental}\,o_B\,o_E\,s\,c$,
+and every finite polyhedron structure $h_Z : \mathrm{FinitePolyhedron}\,Z$,
+\[
+  \mathrm{polyhedralImage}\,Z\,h_Z\,d\bigl(\mathrm{shadowRegSign}(n,r) \cdot D.z(d, h_{dr})\bigr) = c.
+\]
+
+\section{Explicit Universal Sign Formula}
+
+The exact Lean declarations exported in
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.SteenrodAndComparison.SectionComparisonProof.Match.Core.Agreement.ShadowRegFundMatch}
+(file \texttt{.../ShadowRegFundMatch/Basic.lean}) are:
+\begin{itemize}
+  \item \texttt{shadowRegSign (n r : Nat) : Units Int} defined by
+  \[
+    \mathrm{shadowRegSign}(n, r) :=
+      \mathrm{RegularCase.regularSign}(n, r) \cdot \mathrm{SA.chainSign}\bigl(-(n - r : \mathbb{Z})\bigr).
+  \]
+  \item \texttt{shadowRegSign\_eq (n r : Nat)}: the closed-form identity
+  \[
+    \mathrm{shadowRegSign}(n, r) = (-1)^{n - r} \cdot \mathrm{RegularCase.crossSign}(r, n - r),
+  \]
+  using $\mathrm{stairSign}(d) = (-1)^{d(d+1)/2}$, $\mathrm{chainSign}(-d) = (-1)^{d(d-1)/2}$,
+  and $d(d+1)/2 + d(d-1)/2 = d^2 \equiv d \pmod 2$.
+  In particular, $(n,r) = (0,0) \mapsto +1$, $(1,0) \mapsto -1$, $(1,1) \mapsto +1$,
+  $(2,0) \mapsto +1$, $(3,0) \mapsto -1$.
+  \item \texttt{regularZeroFundamentalMatch\_of\_bridge}:
+  \texttt{RegularZeroRigidFunctionalBridge -> RegularZeroFundamentalMatchFor shadowRegSign}.
+  \item \texttt{proved}: \texttt{AgreementParts.RegularZeroFundamentalMatchOfBridge}.
+\end{itemize}
+
+\section{Proof Architecture}
+
+The proof is factored into modular $<250$-LOC Lean files under \texttt{.../ShadowRegFundMatch/}:
+\begin{enumerate}
+  \item \textbf{Nerve-cocycle pairing (\texttt{ConstantPartition.lean}, \texttt{NervePairing.lean})}:
+  Combines \texttt{RegularZeroRigidFunctionalBridge} with the merged mainline theorems
+  \texttt{PushPairCech.cechComparisonAt\_one} (sign $+1$),
+  \texttt{PushPairDual.dualityOnGenerator\_at} (sign $\mathrm{chainSign}(-d)$),
+  and \texttt{PushPairVFC.proved} to show that for any partition $P$ of $Z$, closed nerve
+  $d$-cocycle $c$, Steenrod cycle $y$ representing $D.z$, and compact \v{C}ech cycle $x$
+  representing $c \cdot \mathrm{boundaryGen}(D)$,
+  \[
+    \mathrm{chainSign}(-d) \cdot c\bigl(\mathrm{evalCoord}_P(y)\bigr) = v\bigl([x]_{\check{C}}\bigr).
+  \]
+  \item \textbf{Explicit staircase partition and local cocycle
+  (\texttt{LocalPartition.lean}, \texttt{LocalCoverAux.lean}, \texttt{LocalSimplexEval.lean},
+  \texttt{SingularLocalEval.lean})}:
+  Given a local open embedding $f : \mathbb{R}^d \hookrightarrow Z$, constructs a finite
+  partition $\mathrm{stairPart}(f)$ refining $\mathrm{RegularCase.stairCover}(f)$ and a closed
+  nerve $d$-cocycle $\mathrm{localCocycle}(f)$ supported on the unique simplex meeting $\{f(0)\}$,
+  weighted by $\mathrm{refineSign}$ so that it cancels $\mathrm{pullSign}$ on the barycentric
+  simplex $\mathrm{baryF}(f) = f \circ \mathrm{barySimplex}_1$ to $+1$. By barycentric
+  subdivision (\texttt{Tsum\_telescope}) and \texttt{Shadow.Matches}, $\mathrm{localCocycle}(f)$
+  evaluates on any matched Steenrod cycle to the singular local degree $\mu$ at $f(0)$.
+  \item \textbf{Staircase \v{C}ech evaluation (\texttt{StairScalar.lean}, \texttt{StairCechEval.lean})}:
+  For a regular section $s$, the empty subatlas $\emptyset \subseteq \iota$ covers $Z$.
+  Applying \texttt{RegularCase.dual\_frame}, \texttt{RegularCase.dualPoint\_value},
+  \texttt{RegularCase.stair\_coefficient}, and \texttt{Frame.proved} constructs a compact \v{C}ech
+  cycle $x_{\mathrm{loc}}$ on $\mathrm{nerveCover}(\mathrm{stairPart}(f))$ representing
+  $\mathrm{localCocycle}(f) \cdot \mathrm{boundaryGen}(D)$ with
+  \[
+    v([x_{\mathrm{loc}}]_{\check{C}}) =
+      \mathrm{regularSign}(n, r) \cdot \mathrm{detSign}(L) \cdot s_E \cdot s_B.
+  \]
+  \item \textbf{Smooth zero chart and local-degree transport
+  (\texttt{KernelSignSplit.lean}, \texttt{ZeroChartModel.lean}, \texttt{LocalExcisionSplit.lean},
+  \texttt{ZeroChartPointH.lean}, \texttt{ZeroChartBridge.lean}, \texttt{Basic.lean})}:
+  At each $x \in Z$, constructs a smooth chart $\varphi_x$ on $B(0, \delta)$ satisfying
+  $\mathrm{VFC.zeroChart}\,o_B\,o_E\,s\,x\,\varphi_x\,a_x$ with
+  $a_x = \mathrm{detSign}(L) \cdot s_E \cdot s_B$, compatible with
+  \texttt{RegularCase.estimate\_open} and \texttt{RegularCase.test\_coordinates}.
+  By \texttt{RegularCase.centered\_action}, open-ball excision, and
+  \texttt{VFC.convex\_point\_restriction}, local degree $a_x$ at $f(0)$ transports along
+  the segment $[0, \mathrm{squeeze}(0)]$ to $\mathrm{VFC.atPoint}\,z_y\,x\,\varphi_x\,a_x$.
+  By \texttt{VFC.at\_point\_congruence} and uniqueness in \texttt{XT3PertGen.regular\_fundamental},
+  $\mathrm{polyhedralImage}\,Z\,h_Z\,d(\mathrm{shadowRegSign}(n,r) \cdot D.z)$ satisfies
+  $\mathrm{VFC.fundamental}\,o_B\,o_E\,s$ and therefore equals $c$ (handling empty and
+  disconnected zero loci uniformly).
+\end{enumerate}
+
+\end{document}
