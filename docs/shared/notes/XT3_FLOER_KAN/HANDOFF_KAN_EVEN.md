@@ -53,7 +53,7 @@
 只在链系统与 lift 的符号处使用，见下节。奇分次且 `2 ≠ 0` 时字面限制有反例
 （`AUDIT.md` Finding B），`XT3_FLOER_KAN_ODD` 已取消。
 
-依据：`/workspace/vl-grab/audit/w3-kan-review.md` §2 第 4 步与 §6（手算，未经 Lean 验证）。
+下面的推理来自手算复核，未经 Lean 验证。
 
 ## 问题出在哪里
 
