@@ -1,0 +1,43 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{XT3\_GW\_LOCAL\_BANACH\_J\_TRANSPORT: Local Smooth $J$-Complex Linear Parallel Transport}
+\begin{document}
+\maketitle
+
+\section{Goal}
+Given a closed symplectic manifold $(X,\omega)$ modeled on a finite-dimensional real normed space $V$ and a smooth tame almost complex structure $J$ on $TX$, we construct an open neighborhood $\Omega \subseteq X \times X$ of the diagonal and a family of real continuous linear equivalences
+\[
+  \mathrm{trans}_{x,y} : T_x X \xrightarrow{\sim} T_y X \qquad (x,y \in X)
+\]
+such that:
+\begin{enumerate}
+  \item $\mathrm{trans}_{x,x} = \mathrm{id}_{T_x X}$ for all $x \in X$;
+  \item $\mathrm{trans}_{x,y} \circ J_x = J_y \circ \mathrm{trans}_{x,y}$ for all $(x,y) \in \Omega$;
+  \item the bundle map $(y, (x,v)) \mapsto (y, \mathrm{trans}_{x,y}(v))$ is $C^\infty$ on $\{(y, (x,v)) \in X \times TX \mid (x,y) \in \Omega\}$.
+\end{enumerate}
+
+\section{Construction and Proof}
+Since $X$ is compact, cover $X$ by finitely many coordinate charts $\{\varphi_{c_j}\}_{j \in s}$ and choose a smooth partition of unity $\{\rho_j\}_{j \in s}$ subordinate to their sources. For any $a,b \in X$, define the averaged chart transport $P_{a,b} : T_b X \to T_a X$ and its $J$-complex-linear part $Q_{a,b} : T_b X \to T_a X$ by
+\[
+  P_{a,b} = \sum_{j \in s} \rho_j(a)\, (d\varphi_{c_j}|_a)^{-1} \circ d\varphi_{c_j}|_b, \qquad
+  Q_{a,b} = \tfrac{1}{2}\bigl(P_{a,b} - J_a \circ P_{a,b} \circ J_b\bigr).
+\]
+Then $Q_{a,b} \circ J_b = J_a \circ Q_{a,b}$ identically, and $Q_{a,a} = \mathrm{id}_{T_a X}$ since $\sum_j \rho_j(a) = 1$ and $J_a^2 = -\mathrm{id}$.
+
+For each $z \in X$, let $V_z \subseteq \mathrm{dom}(\varphi_z)$ be the open neighborhood of $z$ obtained by intersecting $\mathrm{dom}(\varphi_z)$ with $\mathrm{dom}(\varphi_{c_j})$ whenever $z \in \mathrm{dom}(\varphi_{c_j})$ and with $(\mathrm{tsupport}\,\rho_j)^c$ otherwise. For any $x, y \in V_z$, the chart representation
+\[
+  \mathrm{coordQ}_z(\varphi_z(y), \varphi_z(x)) = d\varphi_z|_y \circ Q_{y,x} \circ (d\varphi_z|_x)^{-1}
+\]
+is smooth at $(\varphi_z(y), \varphi_z(x))$, and equals $\mathrm{id}_V$ at $(z,z)$. Defining
+\[
+  W_z = \{(x,y) \in V_z \times V_z \mid \mathrm{coordQ}_z(\varphi_z(y), \varphi_z(x)) \in \mathrm{GL}(V)\}
+\]
+and $\Omega = \bigcup_{z \in X} W_z$, we obtain an open neighborhood of the diagonal on which $Q_{y,x}$ is invertible. Setting $\mathrm{trans}_{x,y} = Q_{y,x}$ when $Q_{y,x}$ is a unit in $\mathcal{L}(V)$ (and $\mathrm{id}_V$ otherwise) satisfies the diagonal and $J$-intertwining identities. Finally, near any $(y_0, (x_0, v_0))$ with $(x_0, y_0) \in W_z$, reading $(y, Q_{y,x}(v))$ in the tangent trivializations at $y_0$ and $x_0$ factors as
+\[
+  d(\varphi_{y_0} \circ \varphi_z^{-1})|_{\varphi_z(y)}
+  \circ \mathrm{coordQ}_z(\varphi_z(y), \varphi_z(x))
+  \circ d(\varphi_z \circ \varphi_{x_0}^{-1})|_{\varphi_{x_0}(x)},
+\]
+establishing $C^\infty$ smoothness on $\{(y,(x,v)) \mid (x,y) \in \Omega\}$.
+
+\end{document}
