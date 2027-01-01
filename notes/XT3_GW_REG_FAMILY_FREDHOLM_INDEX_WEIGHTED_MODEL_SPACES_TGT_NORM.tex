@@ -1,0 +1,8 @@
+\section{Two-Sided Target Norm Equivalence Reduction}
+
+We split the two-sided target norm equivalence $C_3 \|\eta\| \le \mathrm{tgtNorm}(A.\mathrm{tgtMap}\; w\; \eta) \le C_4 \|\eta\|$ for the concrete weighted model $A = \texttt{Atlas.Basic.modelWeightedAtlasData}\; hg\; hp$ into two independent parallel subgoals:
+\begin{enumerate}
+  \item \textbf{Upper bound} (\texttt{XT3\_GW\_WMODEL\_TGT\_NORM\_UPPER}): $\exists C_4 > 0$, $\mathrm{tgtNorm}(A.\mathrm{tgtMap}\; w\; \eta) \le C_4 \|\eta\|$.
+  \item \textbf{Lower bound} (\texttt{XT3\_GW\_WMODEL\_TGT\_NORM\_LOWER}): $\exists C_3 > 0$, $C_3 \|\eta\| \le \mathrm{tgtNorm}(A.\mathrm{tgtMap}\; w\; \eta)$.
+\end{enumerate}
+Combining the two neighborhood-filtered bounds via \texttt{filter\_upwards} directly yields the two-sided equivalence.
