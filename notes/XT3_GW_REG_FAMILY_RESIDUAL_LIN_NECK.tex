@@ -1,0 +1,12 @@
+\section{Reduction of \texttt{LinearNeckBound} (Pardon B.6.3 on Necks)}
+
+We reduce \texttt{LinearNeckBound} by reusing the already-completed lemmas \texttt{RetainedNodeZero} (\texttt{Zero/Basic.lean}) and \texttt{NodeBranchSmooth} (\texttt{Smooth/Basic.lean}), and decomposing the remaining smoothed-neck estimate on the corrected wide transition bands
+\[
+  \mathrm{transitionBands}(S) = [S - 1, S + 1] \cup [5S - 1, 5S + 1]
+\]
+(matching both \texttt{pregluedBubbleMap} and \texttt{pregluedBubbleField}) into two independent subcards:
+\begin{enumerate}
+  \item \texttt{FiniteNeckBandSupport} (\texttt{BandSupp}): on smoothed necks ($p_1(j) \neq 0$), the linearized residual $f$ and all covariant jets $G_w$ ($|w| \le k - 1$) vanish almost everywhere outside $\mathrm{transitionBands}(S)$.
+  \item \texttt{FiniteNeckBandPointwiseDecay} (\texttt{BandDecay}): assuming \texttt{NodeBranchSmoothAt}, $f$ and all $G_w$ satisfy the uniform pointwise squared decay bound $|f|^2, |G_w|^2 \le C e^{-2S}$ almost everywhere on $\mathrm{transitionBands}(S)$.
+\end{enumerate}
+Inside \texttt{Basic.lean}, \texttt{finiteNeckIntegralBound\_wide} bounds the weighted Sobolev integral over the two bands of total area $\le 4$ with distance $d \le S + 1$, giving $b \le 4 e^{2\delta} (\sum_{j \le k-1} 2^j) C e^{-2(1-\delta)S} \le K C \cdot \mathrm{rate}(p)^2$.
