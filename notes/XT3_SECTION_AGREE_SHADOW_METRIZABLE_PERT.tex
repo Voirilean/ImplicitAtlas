@@ -1,0 +1,22 @@
+\section{Prop. 5.3.4 Perturbation Reduction on Metrizable Bases}
+
+We split `XT3_SECTION_AGREE_SHADOW_METRIZABLE_PERT` (`CanonicalWindowShadowMetrizableReduction`)
+into three flat, independent child lemmas declared in
+`ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchShadowPertParts`:
+
+\begin{enumerate}
+  \item \texttt{XT3\_SHADOW\_PERT\_REG\_PERT} (\texttt{RegularPerturbations}):
+  regular smooth sections with compact zero locus on metrizable smooth manifolds satisfy
+  \texttt{VFC.perturbations}.
+  \item \texttt{XT3\_SHADOW\_PERT\_COFINAL} (\texttt{PolyhedraCofinalMetrizable}):
+  metrizable smooth manifolds satisfy \texttt{PolyhedraCofinal}.
+  \item \texttt{XT3\_SHADOW\_PERT\_HOMOTOPY\_PUSH} (\texttt{SectionMatchHomotopyPush}):
+  a section homotopy with compact zero track in a compact subset $L \subseteq B$ pushes the
+  canonical Steenrod virtual classes of its endpoints to the same class in $H^{\mathrm{St}}_d(L; \mathbb{Q})$.
+\end{enumerate}
+
+Given a general section $s$, a window $W$, and a finite polyhedron $K \subseteq W$ containing
+$s^{-1}(0)$, we pick a localized regular perturbation $q$ in $W$, set $s' = s + q$, apply the
+regular-section hypothesis to $s'$, enclose $K$ and the zero track of $t \mapsto s + t q$ in a
+larger finite polyhedron $L \subseteq W$ via \texttt{PolyhedraCofinalMetrizable}, and identify
+the window-shadow classes via \texttt{SectionMatchHomotopyPush} and \texttt{Windows.route\_push}.
