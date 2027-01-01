@@ -1,0 +1,16 @@
+\section*{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_DOMAIN\_APPROX: Universal-Curve Marked-Section Convergence and Fibre Approximation}
+
+\subsection*{Target Declaration}
+\texttt{ImplicitAtlas.Full.HF.TrajCompactLimitDomainSplit.TrajCompactLimitDomainApproxStep}, verified by
+\texttt{ImplicitAtlas.Impl.Full.XP.Completion.HamiltonianFloer.TrajCompactLimitDomainApprox.Basic.proved}.
+
+\subsection*{Literature Alignment}
+Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S\S B.9, C.9; Deligne--Mumford (1969), \S 1 Lemma~(1.4).
+
+\subsection*{Proof Outline}
+Given a genus-$0$ Deligne--Mumford package $(C, A)$ satisfying \texttt{Genus0DMData C A}, an integer $r > 0$, and a sequence $\mathrm{seq}_m \to \mathrm{lim}$ in the coarse moduli space \texttt{C.curves 0 (2 + r)}:
+\begin{enumerate}
+  \item Choose the local nodal curve patch $P = A\,0\,(2+r)\,h_{\mathrm{sr}}\,[\mathrm{lim}]$ around $[\mathrm{lim}]$ with centre $b_0 \in P.B$ and isomorphism $e_0 : P.\mathrm{obj}(b_0) \cong \mathrm{lim}$. Because $P.B$ is first-countable (modelled on $\mathbb{C}^{r-1}$) and $P.\mathrm{base}$ is an open map, lift $\mathrm{seq}_m$ to $b_m \to b_0$ in $P.B$ with $P.\mathrm{base}(b_m) = [\mathrm{seq}_m]$, yielding isomorphisms $e_m : P.\mathrm{obj}(b_m) \cong \mathrm{seq}_m$ for all sufficiently large $m$.
+  \item \textbf{Marked-section convergence:} For each $a \in \mathrm{Fin}(2+r)$, continuity of $P.\mathrm{total} \circ P.F.\mathrm{mark}(a)$ implies $P.\mathrm{total}(P.F.\mathrm{mark}(a)(b_m)) \to P.\mathrm{total}(P.F.\mathrm{mark}(a)(b_0))$. Transporting across $e_m$ and $e_0$ identifies these with $\mathrm{intoUniversal}(\mathrm{seq}_m, \mathrm{mark}_a)$ and $\mathrm{intoUniversal}(\mathrm{lim}, \mathrm{mark}_a)$.
+  \item \textbf{Fibre approximation:} Prove \texttt{curvePatch\_proj\_isOpenMap}, i.e.\ $P.F.\mathrm{proj} : P.T \to P.B$ is an open map (submersion on the smooth locus via \texttt{map\_nhds\_eq\_of\_surjective\_mfderiv}, and local plumbing model $(x,y,s) \mapsto (xy, s)$ at nodes using complex square roots). Given $z \in \mathrm{lim}.C$, lift $b_m \to b_0 = P.F.\mathrm{proj}(w_0)$ to $w_m \to w_0$ in $P.T$ with $P.F.\mathrm{proj}(w_m) = b_m$ eventually, and transport $(P.\mathrm{realise}(b_m))^{-1}(w_m)$ via $e_m$ to obtain $p_m \in \mathrm{seq}_m.C$ with $\mathrm{intoUniversal}(\mathrm{seq}_m, p_m) \to \mathrm{intoUniversal}(\mathrm{lim}, z)$.
+\end{enumerate}
