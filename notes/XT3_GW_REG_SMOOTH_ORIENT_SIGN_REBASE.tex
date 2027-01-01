@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+
+\title{Pardon B.13：核标架换基下的整数定向符号公式（\texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN\_REBASE}）}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{目标陈述}
+
+本笔记对应任务卡 \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN\_REBASE}，形式化证明位于
+\texttt{src/ImplicitAtlas/Impl/Full/GW/SmoothOrientSignRebase/Main.lean}，所依据的规范定义见
+\texttt{src/ImplicitAtlas/Specs/Full/GW/SmoothOrientIndexFrame.lean} 与
+\texttt{src/ImplicitAtlas/Specs/Full/EL/IntegralOrientation.lean}。
+
+对任意 $m, d \in \mathbb{N}$，记
+\[
+  Q(m,d) := \mathrm{Par}(m) \times ((\mathrm{Fin}\,3 \to \mathbb{C}) \times \mathrm{Par}(d)),
+\]
+其上带有固定有序基 $\mathrm{orderedFrame}(m,d)$。对任意模型 $a : \mathrm{ModelAt}(m,d)$ 与任意线性等价
+$F : Q(m,d) \simeq_{\mathbb{R}} Q(m,d)$，换基模型 $a.\mathrm{rebase}(F)$ 将实核标架 $a.M.\mathrm{frame}$
+替换为 $F.\mathrm{trans}\,(a.M.\mathrm{frame})$（即 $q \mapsto a.M.\mathrm{frame}(F(q))$），保持算子
+$D, C$、复结构 $J, K$ 与紧扰动路径不变。
+
+\begin{theorem}[\texttt{proved}]
+对任意 $m, d \in \mathbb{N}$、$a : \mathrm{ModelAt}(m,d)$ 与 $F : Q(m,d) \simeq_{\mathbb{R}} Q(m,d)$，有
+\[
+  (a.\mathrm{rebase}\,F).\mathrm{value}
+  = \mathrm{orientationRayValue}\bigl(a.\mathrm{value},\,\det_{\mathbb{R}}(F)\bigr).
+\]
+由于 $F$ 是有限维实向量空间上的线性等价，$\det_{\mathbb{R}}(F) \neq 0$，因此当 $\det_{\mathbb{R}}(F) > 0$ 时
+$(a.\mathrm{rebase}\,F).\mathrm{value} = a.\mathrm{value}$，当 $\det_{\mathbb{R}}(F) < 0$ 时
+$(a.\mathrm{rebase}\,F).\mathrm{value} = -a.\mathrm{value}$。
+\end{theorem}
+
+\section{证明}
+
+\subsection{生成元不变性}
+在 \texttt{SmoothOrientIndexFrame.lean} 中，
+\begin{align*}
+  a.\mathrm{complexAxis} &: \mathrm{determinantModel}(a.M.C) \simeq_{\mathbb{R}} \mathbb{R}, \\
+  a.\mathrm{generator} &: \mathbb{Z} \simeq_{\mathbb{Z}} \mathrm{fredholmOrientation}(a.M.D)
+\end{align*}
+仅依赖于 $a.W, a.Y, a.J, a.K, a.M.D, a.M.C$ 及其 Fredholm、复线性与紧扰动条件，完全不依赖于核标架
+$a.M.\mathrm{frame}$。因此 $(a.\mathrm{rebase}\,F).\mathrm{generator} = a.\mathrm{generator}$ 定义相等。
+
+\subsection{实轴基向量的行列式缩放（\texttt{axis\_symm\_rebase}）}
+记 $K := \ker(a.M.D)$，$C := \mathrm{coker}(a.M.D)$，并取
+\[
+  b := \mathrm{DetFrame.push}(\mathrm{orderedFrame}(m,d),\,a.M.\mathrm{frame}), \qquad
+  b' := \mathrm{DetFrame.push}(\mathrm{orderedFrame}(m,d),\,F.\mathrm{trans}\,a.M.\mathrm{frame}),
+\]
+以及余核固定基 $c := \mathrm{Module.finBasis}\,\mathbb{R}\,C$。于是
+\[
+  a.\mathrm{axis} = \mathrm{DetFrame.coord}(b,c), \qquad
+  (a.\mathrm{rebase}\,F).\mathrm{axis} = \mathrm{DetFrame.coord}(b',c).
+\]
+由 \texttt{Stabilization.Core.coord\_symm\_apply}，对任意顶形式 $\omega \in \mathrm{topRealForms}(K)$，有
+\[
+  ((a.\mathrm{axis})^{-1}(1))(\omega) = \omega(b) \cdot c.\mathrm{det}, \qquad
+  (((a.\mathrm{rebase}\,F).\mathrm{axis})^{-1}(1))(\omega) = \omega(b') \cdot c.\mathrm{det}.
+\]
+由 \texttt{AlternatingMap.eq\_smul\_basis\_det} 知 $\omega = \omega(b)\cdot b.\mathrm{det}$，在 $b'$ 处求值得
+$\omega(b') = \omega(b)\cdot b.\mathrm{det}(b')$。因此
+\[
+  ((a.\mathrm{rebase}\,F).\mathrm{axis})^{-1}(1) = b.\mathrm{det}(b') \cdot (a.\mathrm{axis})^{-1}(1).
+\]
+再由 \texttt{HoferAlgebra.det\_push\_push}，
+\[
+  b.\mathrm{det}(b') = \det_{\mathbb{R}}\bigl((a.M.\mathrm{frame})^{-1} \circ (a.M.\mathrm{frame} \circ F)\bigr)
+  = \det_{\mathbb{R}}(F).
+\]
+从而
+\[
+  ((a.\mathrm{rebase}\,F).\mathrm{axis})^{-1}(1) = \det_{\mathbb{R}}(F) \cdot (a.\mathrm{axis})^{-1}(1).
+\]
+
+\subsection{应用定向格的齐次性}
+由于 $a.\mathrm{generator}(1) \in \mathrm{orientationLattice}(\mathrm{determinantModel}(a.M.D))$，由
+\texttt{IntegralOrientation.orientation\_on\_axis} 立即得到
+\begin{align*}
+  (a.\mathrm{rebase}\,F).\mathrm{value}
+  &= (a.\mathrm{generator}(1))\bigl(\det_{\mathbb{R}}(F)\cdot (a.\mathrm{axis})^{-1}(1)\bigr) \\
+  &= \mathrm{orientationRayValue}\bigl((a.\mathrm{generator}(1))((a.\mathrm{axis})^{-1}(1)),\,\det_{\mathbb{R}}(F)\bigr) \\
+  &= \mathrm{orientationRayValue}\bigl(a.\mathrm{value},\,\det_{\mathbb{R}}(F)\bigr).
+\end{align*}
+
+\section{下游推论}
+
+在 \texttt{Main.lean} 中同时导出以下用于 \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN} 装配的推论：
+\begin{itemize}
+  \item \texttt{value\_eq\_one\_or\_neg\_one}：复合 $\mathbb{Z}$-线性等价
+    $a.\mathrm{generator}$ 与 $\mathrm{orientationEvalEquiv}$ 得 $\mathbb{Z} \simeq_{\mathbb{Z}} \mathbb{Z}$，
+    故恒有 $a.\mathrm{value} \in \{1,-1\}$。
+  \item \texttt{sign\_coe\_eq\_value}：$(a.\mathrm{sign} : \mathbb{Z}) = a.\mathrm{value}$。
+  \item \texttt{value\_rebase\_of\_det\_pos} 与 \texttt{value\_rebase\_of\_det\_neg}：$\det_{\mathbb{R}}(F)>0$
+    保值，$\det_{\mathbb{R}}(F)<0$ 取反。
+  \item \texttt{sign\_rebase\_mul\_det\_pos}：
+    $0 < (a.\mathrm{sign} : \mathbb{R}) \cdot ((a.\mathrm{rebase}\,F).\mathrm{sign} : \mathbb{R}) \cdot \det_{\mathbb{R}}(F)$。
+\end{itemize}
+
+\end{document}

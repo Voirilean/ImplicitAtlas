@@ -2012,6 +2012,7 @@ import ImplicitAtlas.Impl.Full.GW.PerturbationExtension.PatchSmooth
 import ImplicitAtlas.Impl.Full.GW.PerturbationExtension.RawForm
 import ImplicitAtlas.Impl.Full.GW.PerturbationExtension.Retraction
 import ImplicitAtlas.Impl.Full.GW.PerturbationExtension.SingleExtend
+import ImplicitAtlas.Impl.Full.GW.SmoothOrientSignRebase.Main
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic
