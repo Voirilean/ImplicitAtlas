@@ -1,0 +1,53 @@
+import ImplicitAtlas.Impl.Full.FA.KanEven.Face.Main
+
+noncomputable section
+
+namespace ImplicitAtlas.Full.FA.KanEven.GlueChain
+
+open ImplicitAtlas.Full.FA.KanEven.Face
+
+theorem exists_chain_glue :
+    ∀ (Z : SemiBase.{0}) (P : Generators.{0, 0} Z) (H : Type) [Group H]
+      (E : EquivariantFlowCategoryDiagram Z P H) (A : EquivariantCornerAtlas E)
+      (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R],
+      (∀ t s, ImplicitAtlas.Full.GA.UnitsAt (A.atlas t s).atlas.lab R) →
+      ((∀ g : H, Even (E.gen.gr g)) ∨ (2 : R) = 0) →
+      ∀ (n : ℕ) (σ : Z.cell n) (b : LiftBoundary (resolutionProj (faceData E A ω R)) σ),
+        ∃ d : ResolutionChainData E A ω n R,
+          d.toSemiMap.app n (topStdSimplex n) = σ ∧
+          ∀ (m : ℕ) (h : m + 1 ≤ n) (f : Fin (m + 1) → Fin (n + 1)) (hf : StrictMono f),
+            (chainFaceData E A ω R).face d f hf =
+              (b.part m h f hf : ResolutionData E A ω R m).toResolutionChainData := by
+  sorry
+
+end ImplicitAtlas.Full.FA.KanEven.GlueChain
+
+end
+import ImplicitAtlas.Impl.Full.FA.KanEven.Face.Main
+
+noncomputable section
+
+namespace ImplicitAtlas.Full.FA.KanEven.GlueFund
+
+open ImplicitAtlas.Full.FA.KanEven.Face
+
+theorem exists_fund_glue :
+    ∀ (Z : SemiBase.{0}) (P : Generators.{0, 0} Z) (H : Type) [Group H]
+      (E : EquivariantFlowCategoryDiagram Z P H) (A : EquivariantCornerAtlas E)
+      (ω : CornerAtlas.EquivariantCoherentOrientation E A) (R : Type) [CommRing R],
+      (∀ t s, ImplicitAtlas.Full.GA.UnitsAt (A.atlas t s).atlas.lab R) →
+      ((∀ g : H, Even (E.gen.gr g)) ∨ (2 : R) = 0) →
+      ∀ (n : ℕ) (σ : Z.cell n) (b : LiftBoundary (resolutionProj (faceData E A ω R)) σ)
+        (d : ResolutionChainData E A ω n R),
+        d.toSemiMap.app n (topStdSimplex n) = σ →
+        (∀ (m : ℕ) (h : m + 1 ≤ n) (f : Fin (m + 1) → Fin (n + 1)) (hf : StrictMono f),
+          (chainFaceData E A ω R).face d f hf =
+            (b.part m h f hf : ResolutionData E A ω R m).toResolutionChainData) →
+        ∃ τ : ResolutionData E A ω R n, τ.toResolutionChainData = d ∧
+          ∀ (m : ℕ) (h : m + 1 ≤ n) (f : Fin (m + 1) → Fin (n + 1)) (hf : StrictMono f),
+            (faceData E A ω R).face τ f hf = (b.part m h f hf : ResolutionData E A ω R m) := by
+  sorry
+
+end ImplicitAtlas.Full.FA.KanEven.GlueFund
+
+end
