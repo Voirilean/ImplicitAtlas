@@ -1,0 +1,39 @@
+\section{Elliptic Regularity Lifting from Weighted to Unweighted Spaces (\texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_FORMULA\_LIFT})}
+
+\subsection{Goal and Reference}
+Following Pardon (\texttt{arXiv:1309.2370v6}, Appendix~B.5, Lemma~B.5.2 and (B.5.7)--(B.5.9)), we prove the elliptic regularity lifting property \texttt{EllipticLift} across the vertical canonical inclusions
+\[
+  i : L \times E \hookrightarrow X_p, \qquad j : Y_p \hookrightarrow H_p
+\]
+for nearby gluing parameters $p \in \mathcal{N}(0)$: whenever $x \in X_p = (w.f\ p).X$ satisfies $(w.f\ p).D(x) \in \operatorname{range}(j)$, necessarily $x \in \operatorname{range}(i)$.
+
+\subsection{Architecture of the Proof}
+Fix $p$ near $0$ where $p \in g.D.\Omega$, \texttt{w.SpacesAt p}, \texttt{w.EquationAt p}, and the Sobolev embedding \texttt{w.Embedded} hold, together with a compact normalized pullback bundle $B : \texttt{BundleData}\ I\ g\ p$ with smooth frames \texttt{FrameSmooth B}, Sobolev realizations $RW, RY$, point evaluations $evP, evM, evQ$, and canonical inclusions $inc : \texttt{CanonicalInclusions}$. Suppose $(w.f\ p).D(x) = inc.j(\eta)$ for some $\eta \in Y_{\mathrm{sp}}$.
+
+Define the coordinate section family $s = \texttt{coordField}\ g\ w\ p\ B\ x$ by
+\[
+  s_a(y) := (B.e\ a\ z)^{-1}\bigl(w.\mathrm{fld}\ p\ x\ (\mathrm{point}(z))\bigr), \qquad z = (\mathrm{chart}\ a)^{-1}(y).
+\]
+By $B.e_{\mathrm{trans}}$, $s$ is a compatible section family for $B.\mathrm{bundle}.T$ (\texttt{Defs.coordField\_compatible}). The proof proceeds in four stages:
+
+\begin{enumerate}
+  \item \textbf{Regular points and smoothed necks (\texttt{RegularLocAux}, \texttt{RegularLoc.regular\_local\_sobolev}):}
+  At every $y_0 \in (\mathrm{chart}\ a).\mathrm{target}$ whose fibre point lies in $g.D.\mathrm{reg}$---which covers the compact core, all punctured cylindrical ends, and \emph{every} point of every smoothed neck ($p_j \neq 0$)---the weighted space $X_p$ already induces local $W^{k,2}$ regularity on the covering patch (\texttt{Fibres.Cover.covers} and \texttt{Fibres.Pieces.Basic.proved}). Pulling back along the smooth local diffeomorphism \texttt{build\_transition} and multiplying by the smooth frame transition matrix (\texttt{FrameSmooth.smooth\_frame\_transition}) via \texttt{SobolevChartCalculus.chartCalculus} yields an open neighborhood $V \ni y_0$ on which $s_a$ is continuous, $C^2$, and in $W^{k,2}(V)$.
+
+  \item \textbf{Continuity across unsmoothed nodes (\texttt{NodeCont.node\_continuousAt}):}
+  At an unsmoothed node preimage ($p_j = 0$, $\mathrm{point}(z_0) \notin g.D.\mathrm{reg}$), \texttt{Decode.Regular.exists\_nodeCoordData} provides local branch coordinates in which \texttt{w.Embedded} and \texttt{bubbleEnd\_isConstant\_unique} give exponential decay $O(|w'|^\delta)$ toward the node value $w.\mathrm{fld}\ p\ x\ (g.c.\mathrm{pair}\ p\ j\ 0)$. Transporting back via $g.\mathrm{tube.pt}$ and reading in $B.e\ a$ shows $s_a$ is continuous at $y_0$.
+
+  \item \textbf{Punctured elliptic regularity at unsmoothed nodes (\texttt{NodeOp}, \texttt{NodeOpSmooth}, \texttt{NodeDerivAux}, \texttt{NodeDerivEq}, \texttt{NodeDeriv}, \texttt{NodeLoc}):}
+  For an unsmoothed node preimage $y_0 \in B.\mathrm{bundle}.S.\mathrm{core}\ b$, choose a small open ball $U = B(y_0, r) \subset B.\mathrm{bundle}.S.\mathrm{core}\ b$ mapping into $g.c.\mathrm{middle}\ p\ 1$ (off $y_0$) and into a single target chart $\chi = \mathrm{chartAt}\ I.V\ x_0$.
+  \begin{itemize}
+    \item \texttt{NodeOp}, \texttt{NodeOpSmooth.nodeOp\_smoothEllipticOn}: constructs an explicit smooth elliptic first-order operator $D_{\mathrm{op}} = \frac{1}{2}(\partial_0 + J_b \partial_1) + B_{\mathrm{mat}}$ on all of $U$ (including $y_0$) using $B.e_{\mathrm{smooth}}$ and $B.e_J$.
+    \item \texttt{NodeDerivAux}, \texttt{NodeDerivEq}, \texttt{NodeDeriv.nodeOp\_applySmooth\_eq}: since $g.D.S.\mathrm{lam.pullback}$ vanishes identically on $g.c.\mathrm{middle}\ p\ 1$ (\texttt{Residual.Zero.Neck.pullback\_zero}), differentiating \texttt{w.ResidueAt p (t \cdot x)} at $t = 0$ on $U \setminus \{y_0\}$ via mixed partial symmetry and holomorphicity (\texttt{Defs.toRiem\_chart\_symm\_holo}) shows $D_{\mathrm{op}}.\mathrm{applySmooth}\ s_b = \texttt{coordForm}\ g\ w\ p\ B\ ((w.f\ p).D\ x)\ b$ pointwise on $U \setminus \{y_0\}$.
+    \item \texttt{NodeLoc.node\_local\_sobolev}: since $RY.\mathrm{sec}\ \eta\ b \in W^{k-1,2}(\mathrm{core}\ b)$ with $k - 1 \ge 5$, \texttt{representativeEmbedding} gives a continuous $W^{k-1,2}_{\mathrm{loc}}$ representative $\eta_{\mathrm{rep}}$ on $U$ agreeing a.e.\ with $D_{\mathrm{op}}.\mathrm{applySmooth}\ s_b$ on $U \setminus \{y_0\}$ via \texttt{inc.j\_form}. By \texttt{weak\_of\_classical}, $D_{\mathrm{op}} s_b = \eta_{\mathrm{rep}}$ weakly on $U \setminus \{y_0\}$. Applying \texttt{ChartNodeRemovability} (\texttt{localEllipticAnalysis.2.2.2.2}) across $\{y_0\}$ yields $s_b \in W^{k,2}_{\mathrm{loc}}(U)$, hence $s_b \in W^{k,2}(B(y_0, r/2))$.
+  \end{itemize}
+
+  \item \textbf{Global gluing, realization, and entry point (\texttt{GlobalSobolev}, \texttt{PointValue}, \texttt{Basic}):}
+  For any chart $a$ and any $y_0 \in \overline{\mathrm{core}\ a}$, if $y_0$ is regular we apply \texttt{RegularLoc}; if singular we pick $b$ with $\mathrm{chart}\ b\ z_0 \in \mathrm{core}\ b$, apply \texttt{NodeLoc}, and pull back to chart $a$ via \texttt{pullback\_coordField\_chart}. Compact local gluing (\texttt{isChartSobolev\_of\_compact\_local}) gives $s \in \texttt{sobolevSections}\ B.\mathrm{bundle}.S\ B.\mathrm{bundle}.T\ g.D.k\ 2$. Then \texttt{PointValue.mem\_range\_inc\_i\_of\_sobolev} lifts $s$ via $RW.\mathrm{surj}$ to $\xi_0 \in W_{\mathrm{sp}}$, verifies node matching and tangency via \texttt{pointValue\_unique}, and identifies $inc.i(\langle \xi_0, \cdot \rangle, w.\mathrm{coeff}\ p\ x) = x$ via the injectivity clause of \texttt{w.SpacesAt p}. Finally, \texttt{Basic.proved} instantiates \texttt{GlobalSobolev.proved\_of\_smooth} with $B.e_{\mathrm{smooth}}$ to establish \texttt{EllipticLift}.
+\end{enumerate}
+
+\subsection{Role of Frame Smoothness}
+Smoothness of the bundle frame ($B.e_{\mathrm{smooth}}$) is mathematically essential: without it, rescaling a smooth frame $B_0.e$ near an unsmoothed node $z_0$ by $\varphi(z) = 1 + \chi(|w|)|w|^\alpha$ with $\delta < \alpha < 1$ would preserve continuity while breaking $W^{k,2}$ regularity of nonzero sections at $z_0$. All access to $B : \texttt{BundleData}$ uses named projections only.
