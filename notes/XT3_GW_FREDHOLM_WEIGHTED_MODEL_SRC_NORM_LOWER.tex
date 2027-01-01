@@ -1,0 +1,21 @@
+\section*{Source-Norm Lower Bound for the Weighted Model Embedding}
+
+We prove that for every good geometric family $g$ and good realization $w$, for all parameters $p \in \Omega$ in a neighbourhood of $0 \in g.D.P$, letting $A = \mathrm{modelWeightedAtlasData}(hg, hp)$, there exists $C_1 > 0$ such that
+\[
+  C_1 \|\xi\| \le \mathrm{srcNorm}(A.\mathrm{dummyData}, g.D.k, A.\mathrm{srcMap}(w, \xi))
+\]
+for all $\xi \in \mathrm{FrozenSubspace}(w, p)$.
+
+\subsection*{Proof Architecture}
+For $\xi \in \mathrm{FrozenSubspace}(w, p)$, the parameter coefficient vanishes ($w.\mathrm{coeff}_p(\xi) = 0$), so by $w.\mathrm{SpacesAt}(p)$ we have
+\[
+  \|\xi\|^2 = \sum_{i=1}^{m} a_i + \sum_{j=1}^{N} b_j,
+\]
+where each $a_i$ is a compact core $W^{k,2}$ energy on $D_1$ and each $b_j$ is a cylindrical $\mathrm{CylSq}$ energy at node $j$.
+\begin{enumerate}
+  \item \textbf{Core pieces (\texttt{Core.lean}):} On each core chart $i$, $A.\mathrm{srcMap}$ agrees with $g.\mathrm{coreField}_i$ on $D_1 = \mathrm{puncturedCore}(\mathrm{inl}\, i)$, yielding $a_i \le 2^{k+1} \|(A.\mathrm{srcMap}(w,\xi))_1\|_{W^{k,2}}^2$.
+  \item \textbf{Punctured Sobolev membership and transport (\texttt{PuncturedMem.lean}, \texttt{Transport.lean}):} Every chart of $A.\mathrm{dummyData}$ carries a $W^{k,2}$ representative of $(A.\mathrm{srcMap}(w,\xi))_1$ on its punctured core. On any relatively compact open rectangle $U$ in the cylindrical coordinates whose closure maps into $\mathrm{coreSurf}$ and the parallel-transport tube, finite cover and smooth matrix transport bound the $W^{k,2}(U)$ norm of $g.\mathrm{neckField}$ by a constant times the punctured Sobolev norm.
+  \item \textbf{Smoothed necks ($p_j \ne 0$, \texttt{NeckBound.lean}):} Both the middle-circle constant mode $c = \int_0^1 f(t, 3S)\,dt$ (via local $W^{k,2} \hookrightarrow C^0$ Sobolev embedding on a collar around $s = 3S$) and the weighted integral over $[0, 6S]$ (where $e^{2\delta d(y)} \le e^{6\delta S}$) are bounded by $C_j \|(A.\mathrm{srcMap}(w,\xi))_1\|_{W^{k,2}}^2$.
+  \item \textbf{Unsmoothed node ends ($p_j = 0$, \texttt{EndWeightBase.lean}, \texttt{EndWeight.lean}, \texttt{EndTail.lean}):} For each branch $b \in \{\mathrm{true}, \mathrm{false}\}$, the constant mode $v$ satisfies $\|v\|_2^2 \le (\sum_i |v_i|)^2 \le \mathrm{srcNorm}^2$. The weighted integral over $s \ge 0$ splits into the finite collar $0 \le s < 1$ (bounded via \texttt{Transport.lean}) and the infinite tail $s \ge 1$. On the tail $s \ge 1$, the smooth exponential diagonal Leibniz rule relates the unweighted jet of $f - v$ to the weak jet of $e^{\delta(s-1)}(f - v)$, bounding the tail energy by $C(k,\delta)\,\mathrm{endSobolevNormVec}^2 \le C(k,\delta)\,\mathrm{srcNorm}^2$.
+  \item \textbf{Assembly (\texttt{Basic.lean}):} Summing the core, neck, and node-end bounds gives $\|\xi\|^2 \le K\,\mathrm{srcNorm}^2$, whence $C_1 = (\sqrt{K} + 1)^{-1} > 0$ satisfies $C_1 \|\xi\| \le \mathrm{srcNorm}$.
+\end{enumerate}
