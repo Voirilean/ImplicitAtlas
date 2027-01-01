@@ -1,0 +1,46 @@
+\section{Proof of \texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_STAB}}
+
+\subsection{Statement}
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamily.FredholmParts.Stabilization}: given
+$(I, g, w)$ with $g.\mathrm{Good}$ and $w.\mathrm{Good}$, there exists $r > 0$ such that for
+all $p$ sufficiently close to $0 \in g.D.P$, any zero $\xi \in w.\mathrm{dom}\,p$ with
+$\|\xi\| \le r$ and $(w.f\,p).F\,\xi = 0$ matching a point $y \in g.D.U$
+($y.\mathrm{val}.\mathrm{val} = w.\mathrm{tuple}\,p\,\xi$) at which $D(w.f\,p).F(\xi)$ is
+surjective admits a stable thickened representative $a$ with $a.\mathrm{classOf} = (g.D.e\,y).\mathrm{val}$
+and an ordinary $(k_0, 2)$ model $M_0$ and chart $f_0 : \mathrm{Chart}\,M_0$ whose linearization
+$Df_0.F(f_0.\mathrm{center})$ is surjective.
+
+\subsection{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Representative and Radius}: From $w.\mathrm{Embedded}$ we choose $r = r_0 / 2 > 0$,
+    ensuring $\xi + t \xi' \in w.\mathrm{dom}\,p$ for $t$ near $0$. From $g.D.\mathrm{Good}$
+    (\texttt{Slice.Same}), we obtain $a$, the normalization biholomorphism
+    $\mathrm{normIso}\,e : \widetilde{C}_a \xrightarrow{\sim} g.D.\mathrm{Riem}\,p$, and agreement of
+    maps, parameters, and perturbation lifts (\texttt{Iso.lean}).
+  \item \textbf{Target Embedding}: Using \texttt{HighOrder.Basic.proved}, we build a $(k_0, 2)$
+    model $(M_0, f_0)$ with $k_0 \ge \max(g.D.k + 2, 6)$. Any $y_0 \in M_0.Y$ yields a
+    $C^{g.D.k-1}$ $(0,1)$-form on $\widetilde{C}_a$; parallel-transporting it along $g.\mathrm{tube}.\mathrm{pt}$
+    gives a $(0,1)$-form on $g.D.\mathrm{Riem}\,p$ with exponential decay $O(e^{-s})$ on all nodal ends,
+    hence an element $\eta_w \in (w.f\,p).H$ (\texttt{TangentChart.lean}--\texttt{TargetEmbed.lean}).
+  \item \textbf{Surjectivity Pullback and Velocity Regularity}: Surjectivity of $D(w.f\,p).F(\xi)$
+    produces $\xi' \in (w.f\,p).X$ mapping to $\eta_w$. Its induced tangent field
+    $\mathrm{velDir}(\xi, \xi', e)$ along $a.u$ is $C^1$ away from the finite nodal set
+    $\mathrm{nodeSet}$ and continuous across nodes on every cover core $M_0.H.\mathrm{core}\,i'$
+    (\texttt{VelNode.lean}--\texttt{VelCont.lean}).
+  \item \textbf{Unified Linearized PDE Identity}: Constructing a high-regularity smooth-lift chart
+    $(M_1, b_1)$ at order $k_0 + 2$, we realize both ordinary-chart lifts $f.\varphi(t v)$ and
+    gluing-ray lifts $\mathrm{glueLift}(\xi, \xi', e, t)$ via a single linear map $L$
+    (\texttt{PertRoot.lean}, \texttt{PertComp.lean}, \texttt{PertRealize.lean}). Combining
+    $\overline{\partial}$-linearization and parallel-transport cancellation (\texttt{FormEval.lean},
+    \texttt{DbarId.lean}) with perturbation differentiation (\texttt{PertEval.lean}, \texttt{PertId.lean})
+    yields a single smooth elliptic operator $\mathrm{fullOp}\,M_0.H\,i'\,B_{\mathrm{pert}}$ and
+    $C^{k_0}$ inhomogeneous term $\eta_{\mathrm{pert}}$ governing both ordinary charts and gluing rays.
+  \item \textbf{Elliptic Bootstrap Across Nodes}: On each punctured core
+    $M_0.H.\mathrm{core}\,i' \setminus \mathrm{nodeSet}$, $\mathrm{velDir}(\xi, \xi', e)$ satisfies
+    the classical (hence weak) elliptic equation with $W^{k_0-1, 2}_{\mathrm{loc}}$ right-hand side.
+    By \texttt{ChartNodeRemovability} (\texttt{localEllipticAnalysis}) and smooth chart-change gluing
+    (\texttt{source\_sobolev\_of\_loc}), $\mathrm{velDir}(\xi, \xi', e)$ lifts to $v_0 \in M_0.U$.
+    Pairing with $e_0 = M_0.\mathrm{coeff}^{-1}(g.D.S.\mathrm{coeff}(w.\mathrm{coeff}\,p\,\xi'))$
+    gives $Df_0.F(f_0.\mathrm{center})(v_0, e_0) = y_0$ by continuity across the finite nodal set
+    (\texttt{Basic.lean}).
+\end{enumerate}
