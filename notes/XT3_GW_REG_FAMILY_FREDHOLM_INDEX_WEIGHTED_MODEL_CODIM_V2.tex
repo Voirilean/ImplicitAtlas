@@ -1,0 +1,55 @@
+\section{Finite-Codimension Source Constraint for the Concrete Weighted Cylindrical Model}
+
+\subsection{Overview}
+This note documents the proof of card
+\texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_MODEL\_CODIM\_V2},
+which constructs, for every nearby parameter $p \in g.D.\Omega$ near $0$, a
+finite-dimensional bounded linear constraint
+\[
+  L : \mathrm{SrcTuple}(A.\mathrm{dummyData}) \longrightarrow \mathrm{CodimSpace}(g,p)
+\]
+on the weighted source space of the concrete model atlas
+$A = \mathrm{modelWeightedAtlasData}(g,p)$ cutting out the image of the frozen
+subspace $\mathrm{FrozenSubspace}(w,p)$ up to zero weighted Sobolev norm.
+
+\subsection{Architecture of the Modular Implementation}
+The proof is decomposed into modular Lean~4 files under
+\texttt{.../Weighted/Model/Codim/}:
+\begin{enumerate}
+  \item \texttt{Eval.lean}: Bounded point evaluations on punctured core disks
+        via the local Sobolev embedding $W^{k,2} \hookrightarrow C^0$
+        ($k \ge 6$), and verification that stabilizing tips and marked points
+        lie inside the punctured core disks.
+  \item \texttt{Subspace.lean}: The submodule structure on
+        $\mathrm{srcSections}(A.\mathrm{dummyData})$ and algebraic closure of
+        the weighted source constraints.
+  \item \texttt{Constraint.lean}: Construction of the finite-dimensional
+        constraint space $\mathrm{CodimSpace}(g,p)$ and linear map $L$ enforcing
+        (i) equality of asymptotic node constants across each unsmoothed node,
+        (ii) tangency to $D$ at each stabilizing tip, and (iii) vanishing at the
+        $r$ marked points $w.\mathrm{pts}(p,0,i)$, together with the boundedness
+        estimate $\|L s\| \le C\,\mathrm{srcNorm}(s)$ and the reverse kernel
+        inclusion $\mathrm{srcNorm}(s - A.\mathrm{srcMap}(w,\xi)) = 0 \implies L s = 0$.
+  \item \texttt{FieldLocal.lean} and \texttt{Field.lean}: Reconstruction of a
+        genuine geometric section $v : g.\mathrm{Field}(p)$ and $1$-periodic
+        continuous end remainders $\rho_e$ from any $s \in \ker L$, agreeing a.e.
+        with $s$ on all punctured core charts and cylindrical ends and satisfying
+        all node, tip, and marked-point conditions.
+  \item \texttt{EnergyChartUtil.lean}, \texttt{EnergyChart.lean}, and
+        \texttt{EnergyLocal.lean}: Local $W^{k,2}$ regularity of $v$ on every
+        buffer chart via diffeomorphic transfer and smooth frame changes.
+  \item \texttt{EnergyPieces.lean}: Finite-energy bounds on every core disk
+        (\texttt{diskEnergy\_reconstructed}) and every finite smoothed neck
+        (\texttt{finiteNeck\_openPiece}).
+  \item \texttt{EnergyEndUtil.lean}, \texttt{EnergyEndTail.lean}, and
+        \texttt{EnergyEnd.lean}: Uniform boundedness of the $1$-periodic
+        remainder $\rho_e$ on the tail $s \ge 2$ (yielding exponential decay of
+        $f - c$ to $0$) and weighted $W^{k,2,\delta}$ integrability on each
+        unsmoothed bubble end (\texttt{bubbleEnd\_openPiece}).
+  \item \texttt{Energy.lean} and \texttt{Basic.lean}: Assembly of the global
+        \texttt{interiorEnergy} and \texttt{SourceSq} via
+        \texttt{Assemble.fromInterior}, lifting $v$ into
+        $\mathrm{FrozenSubspace}(w,p)$ via $w.\mathrm{SpacesAt}(p)$, verification
+        that $\mathrm{srcNorm}(s - A.\mathrm{srcMap}(w,\xi)) = 0$, and final
+        packaging of \texttt{WeightedCodimData} in \texttt{Basic.proved}.
+\end{enumerate}
