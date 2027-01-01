@@ -1,0 +1,43 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Fixed-Order Vertical Model and Complex-Linear Fredholm Package\\(\texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN\_GEOMETRY\_LOCAL\_MODEL})}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+We establish \texttt{FixedModelStage} for every smooth regular thickened map $r$ at the fixed
+Sobolev order $k = \texttt{fixedOrder} = 6$, $p = 2$:
+\begin{enumerate}
+  \item \textbf{Fixed-order regular vertical model (\texttt{Main.lean}).}
+    From \texttt{ChartObligations}, we extract a cover $H$ for $r$, construct
+    \texttt{Prepared r.val 6 2} via \texttt{prepared\_of\_cover}, and apply
+    \texttt{HighOrder.\{Lift,Dbar,Pert\}.Basic.proved} at $(k, p, l) = (6, 2, 1)$ to obtain a
+    vertical model $N$ and chart $b$. Regularity of $b$ follows from Sobolev invariance of
+    surjectivity in \texttt{ChartObligations} and conjugation of \texttt{thickAut} along an
+    isomorphism $a \cong r$.
+  \item \textbf{Continuous complex structures (\texttt{ComplexStruct.lean}).}
+    On each chart core, pointwise action of $J.\mathrm{ac}.\mathrm{endo}$ corresponds to
+    multiplication by the smooth matrix \texttt{jMat}. Using \texttt{exists\_scalar\_mul\_bound},
+    this induces bounded complex structures $J_U$ on $N.U$ and $K_0$ on $N.Y$, hence $J_0$ on
+    $\mathrm{Base}_{g,n} \times N.U \times N.E \times N.E$ with
+    $J_0(u, v, e, t) = (i u, J_U v, -t, e)$.
+  \item \textbf{Symbol cancellation and compactness (\texttt{SymbolCancel.lean}, \texttt{CompactAntiLinear.lean}).}
+    For $D_0(u,v,e,t) = dF(v,e)$ and $C_0 = \frac{1}{2}(D_0 - K_0 D_0 J_0)$, the anti-linear part
+    on $N.U$ is $A_U = D_U + K_0 D_U J_U$. Because $J^2 = -\mathrm{Id}$, all first-order
+    derivatives of $u$ cancel identically on each chart core, leaving a zero-order smooth
+    multiplier plus linearized perturbation terms bounded by $C \|u\|_{W^{k-1,p}}$. Rellich
+    compactness (\texttt{sourceCompactness}) yields compactness of $A_U$, and adding the
+    finite-rank $(N.E \times N.E)$ piece proves \texttt{IsCompactOperator (C\_0 - D\_0)}.
+  \item \textbf{Fredholm property (\texttt{Main.lean}).}
+    Surjectivity of $D_0$ gives closed range and trivial cokernel, while \texttt{SemiFredholm.peetre}
+    combined with \texttt{linearizedEstimate} and \texttt{sourceCompactness} yields
+    $\dim \ker D_U < \infty$, hence $\dim \ker D_0 < \infty$. Compact perturbation invariance
+    (\texttt{fredholmCondition\_add\_compact}) then gives \texttt{fredholmCondition C\_0}.
+\end{enumerate}
+
+\end{document}
