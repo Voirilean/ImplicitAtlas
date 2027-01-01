@@ -1,0 +1,31 @@
+\section{XT3\_GW\_LOCAL\_BANACH\_CORE\_SLICE: Local Parallel-Transport Neighborhood Contraction and Representative Family}
+
+We prove \texttt{LocalBanachSliceStage} (Pardon~\cite{Pardon}, Appendix~B.13) in
+\texttt{ImplicitAtlas.Full.GW.SmoothOrient.IndexFrame.GeometryLocalAnchor.Banach.Core.Slice.Main}.
+
+\subsection{Construction}
+Given a local $J$-complex linear parallel-transport family $\mathrm{jt} : \mathrm{LocalJTransport}\ W\ J$
+and a three-marked versal smooth curve family $\mathrm{triv} : \mathrm{ThreeMarkChartFamily}\ e\ x$ at a smooth
+regular point $x$ in chart $e$:
+\begin{enumerate}
+  \item Invoke \texttt{BanachTrivFibre.Main.proved} to obtain a $C^\infty$ local fibre trivialisation
+  $\mathrm{fd} : \mathrm{SmoothFibreData}\ \mathrm{triv}$ over an open neighbourhood $\mathrm{fd}.U \subseteq \mathrm{triv}.U$
+  with smooth fibre parametrisation $q(z,p) = \mathrm{fd}.\mathrm{triv}(\mathrm{triv}.a_Q(e(z)), p)$ for
+  $p \in \tilde{C}_0 = \mathrm{triv}.r_0.\mathrm{domain}.\mathrm{curve}.N$.
+  \item Define $u_1(z,p) = \mathrm{triv}.U_Q(e(z), q(z,p))$ and
+  $u_2(z,p) = \mathrm{triv}.r_0.u(\nu(\mathrm{triv}.\pi_N(q(z,p))))$.
+  Since $\mathrm{triv}.r_0$ is smooth (nodeless), $\nu$ is injective, whence
+  $q(x,p)$ coincides with the central fibre realisation and $u_1(x,p) = u_2(x,p)$ for all $p \in \tilde{C}_0$.
+  \item Using $\mathrm{triv}.\mathrm{extends\_on}$ for $u_1$, smoothness of $\mathrm{triv}.\pi_N$ on $\mathrm{triv}.W_T$
+  and $\mathrm{triv}.r_0.\mathrm{smooth}$ for $u_2$, both $u_1$ and $u_2$ are continuous at every $(x,p)$.
+  Since $\mathrm{jt}.\Omega$ is open and contains the diagonal, the tube lemma over the compact surface $\tilde{C}_0$
+  yields an open neighbourhood $U_{\mathrm{open}} \subseteq \mathrm{fd}.U$ of $x$ on which both
+  $(u_1(z,p), u_2(z,p))$ and $(u_2(z,p), u_1(z,p))$ lie in $\mathrm{jt}.\Omega$ for all $p \in \tilde{C}_0$.
+  \item Shrink $U_{\mathrm{open}}$ to a chart ball $U = e.\mathrm{source} \cap e^{-1}(B_\delta(e(x))) = e^{-1}(B_\delta(e(x)))$
+  for $\delta > 0$ with $B_\delta(e(x)) \subseteq e(U_{\mathrm{open}})$; convexity of $B_\delta(e(x))$ in $\mathrm{Par}\ m$
+  gives path-connectedness of $U$.
+  \item Select representatives $r(z)$ and domain isomorphisms $\mathrm{iso}(z)$ via $\mathrm{triv}.\mathrm{rep\_on}$
+  for $z \in U \setminus \{x\}$, and set $r(z) = \mathrm{triv}.r_0$ at $z = x$ and outside $U$.
+  Surjectivity of $\mathrm{fd}.\mathrm{triv}$ on each fibre over $\mathrm{triv}.a_Q(e(z))$ verifies
+  \texttt{h\_JΩ} and \texttt{h\_JΩ\_symm}.
+\end{enumerate}
