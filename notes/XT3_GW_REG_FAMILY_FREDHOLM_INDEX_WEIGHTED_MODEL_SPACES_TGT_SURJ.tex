@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Target Surjectivity Modulo Zero Norm for the Weighted Cylindrical Model}
+\begin{document}
+\maketitle
+
+\section{Overview}
+We prove \texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_MODEL\_SPACES\_TGT\_SURJ}:
+for $p$ sufficiently close to $0 \in g.D.\Omega$, any section
+$t \in \mathrm{tgtSections}(A.\mathrm{dummyData}, k, \delta, \tfrac{1}{2})$ of the concrete
+weighted cylindrical model admits $\eta \in (w.f\, p).H$ such that
+$\mathrm{tgtNorm}(t - A.\mathrm{tgtMap}\, w\, \eta) = 0$.
+
+\section{Modular Architecture}
+The proof is decomposed into ten focused modules under
+\texttt{.../Weighted/Model/Spaces/TgtSurj/}:
+\begin{enumerate}
+  \item \texttt{WeakBridge.lean}: bridges Mathlib/EL chart Sobolev spaces
+        (\texttt{IsChartSobolevVec}) to covariant weak jets (\texttt{HasCovJet}) and proves
+        zero-norm vanishing under almost-everywhere equality (\texttt{tgtNorm\_sub\_eq\_zero\_of\_ae\_eq}).
+  \item \texttt{Rep.lean}: extracts continuous representatives \texttt{coreRep} on every
+        punctured core chart via Sobolev embedding ($k \ge 6$) and establishes pointwise
+        transition compatibility on chart overlaps.
+  \item \texttt{EndWindow.lean} \& \texttt{EndRep.lean}: restricts weighted end components
+        to periodic windows, embeds into continuous functions, and extends to $1$-periodic
+        continuous representatives \texttt{endRep} on each cylindrical end strip.
+  \item \texttt{Collar.lean}: upgrades a.e.\ collar compatibility between \texttt{coreRep}
+        and \texttt{endRep} to pointwise compatibility on every collar $1 < y_1 < 2$.
+  \item \texttt{Form.lean}: reconstructs a global admissible $(0,1)$-form section
+        \texttt{reconstructedSec} and proves exact pointwise readout on every punctured core
+        and every cylindrical end strip.
+  \item \texttt{LocalRep.lean}: establishes local $W^{k-1,2}$ Sobolev regularity of the
+        viewed section around every point of every geometric patch buffer.
+  \item \texttt{CoreReg.lean}: proves finite patch energy on core disks (\texttt{energy\_coreDisk})
+        and finite necks (\texttt{energy\_finiteNeck}) via finite open covers and $L^2$
+        dominance on compact subsets of buffers.
+  \item \texttt{EndDisc.lean} \& \texttt{EndReg.lean}: uses the exponential disc map
+        $y \mapsto \mathrm{endToDisc}(y)$ and the $(j,J)$-antilinearity relation to bound
+        the weighted $W^{k-1,2}_\delta$ energy on bubble ends (\texttt{energy\_bubbleEnd}),
+        splitting the period strip into a compact box $y_1 \in (0,2)$ and a weighted tail $y_1 > 2$.
+  \item \texttt{Basic.lean}: invokes \texttt{fromInterior} from \texttt{Fibres.Spaces.Target.Assemble.Basic}
+        to obtain $\eta \in (w.f\,p).H$ representing \texttt{reconstructedSec}, and concludes
+        $\mathrm{tgtNorm}(t - A.\mathrm{tgtMap}\, w\, \eta) = 0$.
+\end{enumerate}
+
+\end{document}
