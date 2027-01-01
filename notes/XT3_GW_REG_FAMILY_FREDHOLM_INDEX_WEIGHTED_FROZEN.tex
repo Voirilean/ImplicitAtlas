@@ -1,0 +1,27 @@
+\section{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_FROZEN}
+
+\subsection{Target Declaration}
+\begin{itemize}
+  \item Target: \texttt{ImplicitAtlas.Full.GW.AtlasFamily.FredholmParts.Index.Weighted.NearbyFrozenReduction}
+  \item Implementation: \texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fredholm.NearbyIndex.Weighted.Frozen.Basic.proved}
+  \item Literature reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves} (arXiv:1309.2370v6), \S B.5.2.
+\end{itemize}
+
+\subsection{Proof Outline}
+For a good geometric family $g$ and good realization $w$, consider parameters $p$ in a neighborhood of $0 \in g.D.P$ where $p \in g.D.\Omega$, the embedding estimates \texttt{w.Embedded} hold, and \texttt{w.EquationAt p} holds.
+
+\begin{enumerate}
+  \item \textbf{Constraint map and kernel identification (\texttt{constraint}, \texttt{frozenSubspace\_eq\_ker}):}
+  Define the linear map
+  \[
+    \mathrm{constraint}_p : (w.f\, p).X \longrightarrow g.D.S.E \times (\mathrm{Fin}\,I.r \to I.V),
+    \qquad \xi \longmapsto \bigl(w.\mathrm{coeff}\, p\, \xi,\; i \mapsto w.\mathrm{fld}\, p\, \xi\, (w.\mathrm{pts}\, p\, 0\, i)\bigr).
+  \]
+  Its kernel coincides with \texttt{FrozenSubspace w p}.
+
+  \item \textbf{Closedness and finite codimension (\texttt{eventually\_frozen}):}
+  Since $0 \in w.\mathrm{dom}\, p$, each central marked point $w.\mathrm{pts}\, p\, 0\, i$ lies in the core $g.c.\mathrm{core}\, p$, hence in the unit core disks $g.c.\mathrm{disks}\, p\, 1$. Using the $C^0$ bound from \texttt{w.Embedded} in the corresponding core frame and invertibility of \texttt{g.frame}, each point-evaluation functional $\xi \mapsto w.\mathrm{fld}\, p\, \xi\, (w.\mathrm{pts}\, p\, 0\, i)$ is bounded and hence continuous. Together with continuity of $w.\mathrm{coeff}\, p$, $\mathrm{constraint}_p$ is continuous, so its kernel \texttt{FrozenSubspace w p} is closed. Because both $g.D.S.E$ and $I.V$ are finite-dimensional over $\mathbb{R}$, the quotient $(w.f\, p).X / \mathrm{FrozenSubspace}\, w\, p \cong \mathrm{range}(\mathrm{constraint}_p)$ is finite-dimensional.
+
+  \item \textbf{Lifting the Fredholm property (\texttt{fredholmCondition\_of\_restrict}, \texttt{proved}):}
+  Given a closed finite-codimension subspace $V \le X$ of a Banach space $X$, there exists a continuous linear projection $P : X \to V$ onto $V$. Writing $R = \mathrm{id}_X - \iota_V \circ P$, the operator $R$ factors through $X/V$ and thus has finite-dimensional range. Consequently $D \circ R$ is compact, while $(D \circ \iota_V) \circ P$ has the same closed finite-codimensional range as $D \circ \iota_V$ and kernel contained in $\mathrm{range}(R) + \iota_V(\ker(D \circ \iota_V))$, which is finite-dimensional. Hence $(D \circ \iota_V) \circ P$ is Fredholm, and adding the compact operator $D \circ R$ yields that $D = (D \circ \iota_V) \circ P + D \circ R$ is Fredholm. Applying this to $D = (w.f\, p).D$ and $V = \mathrm{FrozenSubspace}\, w\, p$ proves \texttt{NearbyFrozenReduction}.
+\end{enumerate}
