@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+
+\begin{document}
+
+\section*{XT3\_GW\_ATLAS\_COKERNEL: 线性化算子的 Fredholm 性与余核比较（Pardon \S 9.2）}
+
+\paragraph{结论}
+对闭辛流形 $(X,\omega)$、驯服几乎复结构 $J$、全纯加厚图册 $\mathrm{atlas}$ 及任意 $J$-全纯稳定映射 $a \in \overline{\mathcal M}_{g,n}(X,\beta;J)$，在未加厚稳定映射 $a_0 = \mathrm{unthickened}(a)$ 处满足
+\[
+  \mathrm{CokernelComparison}(a_0)\,,
+\]
+即存在垂直模型 $M$ 与坐标 $c$，使得对任意可容许的 Sobolev 指标 $(k,p)$（满足 $k \ge 1$、$p > 1$、$(k-1)p > 2$，或 $k \ge 2$、$p \ge 2$ 等价条件，详见 \texttt{Admissible}）与覆盖 $H$：
+\begin{enumerate}
+  \item \textbf{线性化算子的延拓与有界性}：光滑线性化算子 $D_c = \mathrm{linearizedDbar}(c)$ 唯一连续延拓为有界线性算子
+  \[
+    \mathrm{sobolevOp}_{M,c,H,k,p} : W^{k,p}_{\mathrm{dir}}(H) \to W^{k-1,p}_{\mathrm{form}}(H)\,,
+  \]
+  并在 $(H,k,p)$ 上给出 \texttt{SobolevFredholm} 所需的全部基本性质。
+  \item \textbf{椭圆正则性与有限维核}：通过局部全纯图卡上的 $W^{k,p}$ 椭圆先验估计与标准弱解正则性提升，证明 $\mathrm{sobolevOp}$ 具有闭值域与有限维核，且核中任意元素均自动光滑（与指标 $(k,p)$ 及覆盖 $H$ 无关）。
+  \item \textbf{节点曲线上的 Fredholm 性与紧扰动}：构造与 $M.H$ 共享同一覆盖的 $W^{6,2}$ 垂直模型 $M_6$ 及其图卡 $f_6$，将 $M_6$ 处的回拉向量丛 $B$ 接入节点匹配子空间 $L \subset W^{6,2}(B)$ 上的 Fredholm 算子 $D_B|_L$；证明图卡垂直线性化 $Du$ 与诱导算子 $D_M$ 之差受低阶 $W^{5,2}$ 范数控制，由 Rellich 紧嵌入得 $Du - D_M$ 紧，从而 $Du$ 为 Fredholm 算子。再由共享覆盖 $M_6.H = M.H$ 使主象征完全抵消，得 $S - Du$ 仅含零阶项从而紧，推出 $\mathrm{sobolevOp}_{M,c,M.H,6,2}$ 具有有限维余核。
+  \item \textbf{光滑余核与跨指标余核比较}：利用光滑 $(0,1)$-形式的稠密性与平滑正则性提升，从 $(M.H,6,2)$ 处的有限维余核推出光滑线性化算子 $D_c$ 的有限维光滑余核，进而对任意可容许 $(H,k,p)$ 建立余核维数与代表元的比较等价，即光滑子空间上的余核与任意 Sobolev 完备化余核自然同构。
+\end{enumerate}
+
+\paragraph{出处}
+对应 J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, Geometry \& Topology 20 (2016), \S 9.2 中关于线性化 $\bar\partial$-算子在不同 Sobolev 空间 $W^{k,p}$ 之间以及与 $C^\infty$ 空间之间的 Fredholm 性、椭圆正则性与余核比较论断。
+
+\paragraph{Lean 形式化结构（\texttt{ImplicitAtlas.Impl.Full.GW.CokernelComparison}）}
+目标契约 \texttt{src/Targets/XT3\_GW\_ATLAS\_COKERNEL.lean} 指向最终声明
+\[
+  \texttt{ImplicitAtlas.Impl.Full.GW.CokernelComparison.Main.proved}\,,
+\]
+其证明按依赖层级组织在 \texttt{src/ImplicitAtlas/Impl/Full/GW/CokernelComparison/} 中：
+\begin{itemize}
+  \item \textbf{图卡与线性化显式公式}：\texttt{ChartExists}、\texttt{SmoothFacts}、\texttt{LinearizedFormula}、\texttt{LinearizedProps} 构造垂直模型与坐标，建立光滑方向与 $(0,1)$-形式的局部光滑性、图卡坐标下的 $D_c$ 显式一阶微分表达式及其系数光滑性。
+  \item \textbf{覆盖等价与 Banach 空间模型}：\texttt{CoverEquiv}、\texttt{CoverEquivTarget}、\texttt{TargetSpaceBase}、\texttt{TargetSpacePiece}、\texttt{TargetSpace}、\texttt{TargetDensityPiece}、\texttt{TargetDensity}、\texttt{SourceReconstruct}、\texttt{SourcePiece}、\texttt{SourceApprox}、\texttt{SourceBump}、\texttt{SourceDensity} 构造方向空间 $W^{k,p}_{\mathrm{dir}}(H)$ 与 $(0,1)$-形式空间 $W^{k-1,p}_{\mathrm{form}}(H)$ 的完备赋范模型，证明跨覆盖范数等价及光滑方向与光滑形式的稠密性（包含节点处局部截断与磨光逼近）。
+  \item \textbf{算子延拓与光滑正则性}：\texttt{OperatorExtAux}、\texttt{OperatorExt}、\texttt{BanachSpaces}、\texttt{OperatorExtLimit}、\texttt{OperatorExtCLM}、\texttt{WeakPairing}、\texttt{WeakEquation}、\texttt{SmoothRegularity} 将 $D_c$ 有界延拓为 $\mathrm{sobolevOp}$，证明任意弱解的椭圆正则性提升（弱解右端光滑则解光滑）。
+  \item \textbf{椭圆先验估计与半 Fredholm 性}：\texttt{EllipticHoloOp}、\texttt{EllipticHoloBalls}、\texttt{EllipticApriori}、\texttt{EllipticCover}、\texttt{EllipticGlobal}、\texttt{SourceCompact}、\texttt{EllipticClosedRange} 在全纯坐标下建立局部与全局 $W^{k,p}$ 椭圆先验估计，结合 Rellich 紧性证明 $\mathrm{sobolevOp}$ 具有闭值域与有限维核，并完成跨覆盖共轭。
+  \item \textbf{节点向量丛 Fredholm 比较与余核传递}：\texttt{CokernelTransferAux}、\texttt{CokernelTransfer}、\texttt{ModelBanachEquiv}、\texttt{BundleNodalCont}、\texttt{BundleNodalEquiv}、\texttt{BundleCompactDiffWeak}、\texttt{BundleCompactDiffLocal}、\texttt{BundleCompactDiff}、\texttt{ChartWithCover}、\texttt{BundleFredholm}、\texttt{Main} 在节点曲线上构造与 $M_6.U$ 同构的节点匹配子空间 $L$，通过紧扰动稳定性证明 $Du$ 与 $\mathrm{sobolevOp}_{M,c,M.H,6,2}$ 均为 Fredholm 算子且余核有限维，最终传递至光滑余核与全体可容许 $(H,k,p)$，导出 \texttt{CokernelComparison}。
+\end{itemize}
+
+\paragraph{核验说明}
+本证明不引入任何 \texttt{sorry}、\texttt{admit}、额外公理或 \texttt{native\_decide}，不修改任何 \texttt{Specs} 与 \texttt{Targets} 文件，且完全在拥有目录 \texttt{src/ImplicitAtlas/Impl/Full/GW/CokernelComparison/} 与 \texttt{notes/XT3\_GW\_ATLAS\_COKERNEL.tex} 内完成。
+
+\end{document}
