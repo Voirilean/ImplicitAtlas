@@ -5165,6 +5165,7 @@ import ImplicitAtlas.Specs.Full.GW.AtlasPlumbing
 import ImplicitAtlas.Specs.Full.GW.AtlasRegularityChangeDown
 import ImplicitAtlas.Specs.Full.GW.AtlasRegularityHighOrder
 import ImplicitAtlas.Specs.Full.GW.AtlasRegularityStages
+import ImplicitAtlas.Specs.Full.GW.EquivariantLocalStageSplit
 import ImplicitAtlas.Specs.Full.GW.GWClass
 import ImplicitAtlas.Specs.Full.GW.GromovAnalysis
 import ImplicitAtlas.Specs.Full.GW.GromovBubblingData
