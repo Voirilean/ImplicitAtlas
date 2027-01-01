@@ -1,0 +1,17 @@
+\section*{Upper Bound on the Model Weighted Source Norm (\texttt{XT3\_GW\_FREDHOLM\_WEIGHTED\_MODEL\_SRC\_NORM\_UPPER})}
+
+\subsection*{Goal}
+For any good geometric family $(g, w)$ and every parameter $p \in g.D.\Omega$ in a neighbourhood of $0$ where $w.\mathrm{SpacesAt}\ p$ holds, let $A = \mathrm{modelWeightedAtlasData}\ hg\ hp$. We prove that there exists $C_2 > 0$ such that for every $\xi \in \mathrm{FrozenSubspace}\ w\ p$,
+\[
+  \mathrm{srcNorm}\ A.\mathrm{dummyData}\ g.D.k\ (A.\mathrm{srcMap}\ w\ \xi) \le C_2 \,\|\xi.1\|.
+\]
+
+\subsection*{Proof Structure}
+From $w.\mathrm{SpacesAt}\ p$, we obtain the squared norm decomposition
+$\|\xi.1\|^2 = \|e\|^2 + \sum_i a_i + \sum_j b_j$ with $a_i, b_j \ge 0$, where each $a_i$ controls the compact core chart via $\mathrm{CompactSq}$ and each $b_j$ controls the cylindrical piece via $\mathrm{CylSq}$. The proof is organized into four modular files:
+\begin{enumerate}
+  \item \texttt{JetBridge.lean}: Converts $\mathrm{HasCovJet}\ U\ 0\ k\ f\ H$ with $L^2$-integrable jet energy $jE\ k\ H$ into $\mathrm{IsChartSobolevVec}$ and an explicit upper bound on $\mathrm{chartSobolevNormVec}$. Also establishes an exponentially weighted Leibniz bound on $\mathrm{CylinderRegion.positive}\ 1$ converting $\mathrm{HasPieceNormSq}$ on $\mathrm{CylinderRegion.positive}\ 0$ into an upper bound on $\mathrm{endSobolevNormVec}$ of $y \mapsto e^{\delta (y_1 - 1)} (f(y) - c)$.
+  \item \texttt{LogBranch.lean}: Constructs two smooth logarithm branches $\mathrm{logBranch}\ 0, \mathrm{logBranch}\ 1$ on slit annuli $\mathrm{slitAnnulus}\ a\ b\ j$, mapping into open rectangles $\mathrm{cylRect}\ a\ b\ j$ and inverted by $\mathrm{endToDisc}$, yielding $\mathrm{HasSmoothChartInverse}$ via \texttt{restrict\_inverse}.
+  \item \texttt{AnnulusPullback.lean}: Uses $1$-periodicity and $\mathrm{HasPieceNormSq}$ to bound $\mathrm{chartSobolevNormVec}$ on $\mathrm{cylRect}\ a\ b\ j$ (splitting $f = (f - c) + c$ via \texttt{constVec\_sob} and \texttt{sobolevNormVec\_add}), then applies \texttt{CylindricalFredholm.Cokernel.transport} to bound $\mathrm{chartSobolevNormVec}$ on any open annulus $\{z \mid e^{-s_{\mathrm{hi}}} < \|z\| < e^{-s_{\mathrm{lo}}}\}$.
+  \item \texttt{Basic.lean}: Combines the core disk chart bounds, node disc annulus bounds, neck annulus bounds, and end constant/remainder bounds (using subset monotonicity of $\mathrm{chartSobolevNormVec}$ to pass from each open disk/annulus to $A.\mathrm{dummyData.puncturedCore}\ a$) to assemble $C_2 > 0$ and prove \texttt{proved}.
+\end{enumerate}
