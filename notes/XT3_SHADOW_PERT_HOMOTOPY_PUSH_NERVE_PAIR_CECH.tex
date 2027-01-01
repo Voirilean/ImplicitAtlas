@@ -1,0 +1,50 @@
+\section*{XT3\_SHADOW\_PERT\_HOMOTOPY\_PUSH\_NERVE\_PAIR\_CECH: Comparison of Rigid and Compact \v{C}ech Cohomology on Nerve Cocycles}
+
+\paragraph{Statement.}
+\texttt{CechComparisonStatement} asks for a sign function $\varepsilon\colon\mathbb N\to\{\pm1\}$,
+chosen before the spaces, and for every space a map $\kappa$ from rigid \v{C}ech cohomology to
+compact \v{C}ech cohomology which is natural in the coefficient complex, compatible with the
+augmentations, and sends the class of $\alpha(\lambda(b))$ to $\varepsilon_d$ times the \v{C}ech
+class of $c\cdot g$ on the closed nerve cover of $P$. Here $c$ is a rational $d$-cocycle of the
+nerve of the pieces $P$, $g$ a global section and $b$ the chain of (A.9.17). The paper is
+Pardon, arXiv:1309.2370v6, (A.9.12)--(A.9.17), Lemma A.9.12, Proposition 5.3.4 and A.4.
+
+The sign is $\varepsilon_d=1$ for every $d$. Lean:
+\texttt{ShadowPert.PushPairCech.cechComparisonAt\_one} and
+\texttt{ShadowPert.PushPairCech.proved}.
+
+\paragraph{The comparison $\kappa$.}
+Let $V$ be a rigid cover and $C$ a finite compact cover whose pieces lie in the closures of the
+members of $V$ chosen by a labelling. Pulling back alternating cochains along the labelling, with
+the parity sign of the induced reordering, is a chain map from the \v{C}ech complex of $V$ to
+the total complex of $C$ (\texttt{pull}, \texttt{pullC}). The map on cohomology does not depend on
+$C$ or the labelling, because two choices are restrictions of the choice on their union
+(\texttt{repMap\_eq}). It commutes with refinements of rigid covers (\texttt{repMap\_kRefine}),
+hence descends to the direct limit (\texttt{kappa}, \texttt{kappa\_rep}). The closures of the
+members of $V$ give a choice for every $V$ (\texttt{canonData}). Naturality in the coefficients
+and compatibility with the augmentations hold on representatives (\texttt{kappa\_natural},
+\texttt{kappa\_aug}).
+
+\paragraph{The value (\texttt{kappa\_bChain}).}
+If $X$ is empty, every section over every compact set vanishes and both sides are zero.
+Otherwise shrink neighbourhoods of the pieces so that an intersection of closures of the
+neighbourhoods is nonempty only if the corresponding intersection of pieces is nonempty. Let $w$
+be the cochain on this thickening with component $c(\sigma_T)\,g$ on the face of $T$. The cocycle
+condition for $c$ is the cycle condition for $w$ (\texttt{nerve\_cycle},
+\texttt{thick\_cocycle}). On the chain level $\gamma(b)$ equals the image of $\beta(w)$ in the
+colimit over partitions: both are computed on the refinement $P'$ of $P$, where the coefficient
+attached to a face is the value of $c$ on the image face. Since $\lambda\beta$ is homotopic to
+$\gamma$ and $\beta$ is injective on homology (it is a quasi-isomorphism on finite local
+sheaves), $\lambda$ sends the class of $b$ to the class of $w$ on the thickening. Applying
+$\alpha$ gives the class of the restriction of $w$ to the rigid cover of the thickening.
+
+Finally, label each member of the closed nerve cover of $P$ by an index of that rigid cover
+lying over the corresponding piece. By independence of the choice, $\kappa$ may be computed with
+this datum. The resulting cochain has on each $d$-face of the nerve cover the component
+$c\cdot g$, so it represents the \v{C}ech class required by \texttt{NerveRepresents}.
+
+\paragraph{The sign.}
+All maps involved use the same conventions: horizontal differentials are signed by the position
+of the deleted index, refinements by the parity of the reordering. The labelling used in the last
+step preserves the order of the pieces on every face (\texttt{pullSign\_strictMonoOn}), so its
+parity sign is $+1$, and no sign depending on $d$ appears.
