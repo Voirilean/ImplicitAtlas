@@ -1,0 +1,29 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_INTERIOR\_ENERGY: Finite Cylinder Energy and Stable Component Visibility (Pardon \S\S B.9, B.11)}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note documents the Lean~4 proof of \texttt{TrajCompactLimitInteriorEnergyStep} (card \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_INTERIOR\_ENERGY}), establishing the two interior-energy conclusions for a Gromov--Floer interior $C^0$-limit $C_0$ of a non-concentrating marked trajectory sequence:
+\begin{enumerate}
+  \item \textbf{Finite cylinder Floer energy} (\texttt{MainEnergy.lean}): For every main piece $i : \mathrm{Fin}\,k$, the limit main cylinder map $u_i$ has finite Floer energy $\mathcal{E}(u_i) < \infty$.
+  \item \textbf{Stable component visibility} (\texttt{Stable.lean}, \texttt{BubbleEnergy.lean}): The limit $(T, \ell, u)$ satisfies \texttt{HasStableComponent}, i.e., if $n = 0$ then either some bubble component is non-constant or some main cylinder is not $s$-independent (and for $n > 0$ stability holds automatically from the Morse line).
+\end{enumerate}
+
+\section{Architecture}
+The implementation is organized into four modules under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/TrajCompactLimitInteriorEnergy/}:
+\begin{itemize}
+  \item \texttt{MainEnergy.lean}: Pulls back the approximate Floer cylinders along the Deligne--Mumford local charts around non-nodal points of each main cylinder, applies local elliptic regularity (\texttt{FloerLocalFacts.rescaledInteriorRegularity}) to upgrade $C^0$-convergence to local energy convergence on compact subsets, and exhausts the punctured strip $(0,2\pi)\times\mathbb{R}$ by an increasing sequence of compact sets $K_r$ bounded uniformly by the global energy bound $E_{\max}$ from \texttt{FloerEnergyFacts.energyBound}. It also proves \texttt{main\_ball\_energy\_tendsto\_zero}, showing that if a main cylinder is $s$-independent then every non-nodal point admits an open ball in the pointed curve space whose approximating Floer energy tends to $0$.
+  \item \texttt{BubbleEnergy.lean}: Establishes the analogous local vanishing result \texttt{bubble\_ball\_energy\_tendsto\_zero} for constant bubble components: using local holomorphic trivializations of the universal curve and $J$-holomorphic interior regularity (\texttt{GromovLocal}), every non-nodal point on a constant bubble component admits an open ball whose approximating Floer energy tends to $0$.
+  \item \texttt{Stable.lean}: Proves \texttt{has\_stable\_component}. Assuming by contradiction that \texttt{HasStableComponent} fails, we first deduce $n = 0$, every main cylinder is $s$-independent, and every bubble component is constant. Using the no-concentration hypothesis around the finite nodal/end locus $N_{\mathrm{bad}}$ and compactness of the complement in the limit fiber covered by the vanishing-energy balls from \texttt{MainEnergy.lean} and \texttt{BubbleEnergy.lean}, we cover the entire approximating curve by finitely many balls of arbitrarily small total energy, contradicting the uniform positive energy lower bound \texttt{FloerEnergyFacts.energyLowerBound} for $n=0$ (where the Morse variation vanishes identically).
+  \item \texttt{Basic.lean}: Combines \texttt{finite\_cylinder\_energy} and \texttt{has\_stable\_component} to discharge \texttt{TrajCompactLimitInteriorEnergyStep}.
+\end{itemize}
+
+\end{document}
