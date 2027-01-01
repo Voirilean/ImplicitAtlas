@@ -1,0 +1,28 @@
+\section{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_TRIV}
+
+We construct the local base parametrization $b_0 : \Omega_B \to P.B$ and smooth fibre projection
+$\pi_N : W_T \to N_0$ onto the normalization $N_0 = a.\mathrm{domain}.\mathrm{curve}.N$ of a smooth
+central curve ($a.\mathrm{domain}.\mathrm{curve}.\mathrm{nodes} = \emptyset$), preserving the
+$\ell$ auxiliary marked sections $P.F.\mathrm{mark}(n + j, b_0(t))$.
+
+\begin{enumerate}
+  \item \textbf{Base chart} (\texttt{BaseChart.lean}): using a manifold chart at $s = S.s \in P.B$,
+  define $b_0(t) = \chi^{-1}(\chi(s) + t)$, which is $C^\infty$ on an open neighborhood of $0$
+  landing in any prescribed open $V_B \ni s$ and has $d b_0(0) = \mathrm{id}$.
+  \item \textbf{Euclidean embedding and tubular retraction} (\texttt{EmbedRetract.lean}): transport
+  the real $2$-manifold structure of $N_0$ to a $\mathbb{R}^2$-charted wrapper, invoke the
+  elementary Whitney embedding and tubular projection theorems, and pull back to obtain a smooth
+  embedding $\iota : N_0 \to \mathbb{R}^{N_{\mathrm{dim}}}$ and smooth nearest-point retraction
+  $\rho : U_{\mathrm{tub}} \to N_0$ with $\rho \circ \iota = \mathrm{id}$.
+  \item \textbf{Local fibre projections} (\texttt{LocalProj.lean}): because the central curve has
+  no nodes, the entire central fibre $P.F.\mathrm{fibre}(s)$ lies in $\mathrm{smoothLocus}$.
+  Around each point we obtain a holomorphic local fibre trivialization and lift it to $N_0$; around
+  each auxiliary mark $p_j = P.F.\mathrm{mark}(n+j, s)$ we shift the fibre coordinate by
+  $m_j(b) = \mathrm{coord}(P.F.\mathrm{mark}(n+j, b))$ so the local projection is constant along
+  the $j$-th auxiliary marked section.
+  \item \textbf{Smooth gluing} (\texttt{GlueSmooth.lean}, \texttt{Main.lean}): isolate the $\ell$
+  auxiliary marks with pairwise disjoint smooth bumps, cover the compact complement on the central
+  fibre with finitely many bumps supported away from all auxiliary marks, average the embedded local
+  projections in $\mathbb{R}^{N_{\mathrm{dim}}}$, compose with $\rho$, and use properness of
+  $P.F.\mathrm{proj}$ to extract an open base neighborhood whose full fibres lie in $W_T$.
+\end{enumerate}
