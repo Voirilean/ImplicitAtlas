@@ -1,0 +1,48 @@
+\section*{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART: Witness Charts at Smooth Regular Points}
+
+\subsection*{Goal}
+Establish \texttt{ImplicitAtlas.Full.GW.SmoothOrient.ChartExistence} (Pardon arXiv:1309.2370v6, Appendix B.13):
+for every regular point $x \in \operatorname{locus}(J, \beta, \alpha)$ in the smooth locus \texttt{smoothPart},
+there exists a partial homeomorphism chart $e : \operatorname{locus}(J, \beta, \alpha) \to \mathbb{R}^m$
+and an open neighborhood $N \ni x$ such that every $z \in N$ lies in \texttt{smoothPart} and carries a
+$C^1$ fixed-domain witness \texttt{SmoothAt e z} with injective combined differential $(db, d\kappa, dU)$ at $e(z)$.
+
+\subsection*{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Transparent Banach Slice Assembly (\texttt{Main.lean}).}
+    At a smooth regular point $x$, we build the slice setup \texttt{setup : SmoothSliceSetup x}
+    and invoke the completed subcards \texttt{Triv}, \texttt{Op.Geom}, \texttt{Op.Pde}, \texttt{Op.Tuple},
+    and \texttt{Nhds} transparently so that the Banach operator $F = (F_{\mathrm{pde}}, F_{\mathrm{inc}})$,
+    base map $b(w) = b_0(w_1)$, parameter map $\kappa(w)$, and map family
+    $U(w, q) = \operatorname{vary}(w_2, \nu(\pi_N(q)))$ remain definitionally exposed.
+    Applying \texttt{Fred} and \texttt{Dim} yields surjectivity of $DF(0)$, finite-dimensionality of
+    $\ker DF(0)$, and $\dim_{\mathbb{R}} \ker DF(0) = m$.
+    The Banach implicit function theorem (\texttt{IFT.banach\_ift}) then produces a $C^1$ local
+    parametrization $\gamma : O \to B' \cap F^{-1}(0)$ with $\gamma(0) = 0$ and injective $D\gamma(0)$.
+  \item \textbf{Openness of Every-Point Witness Properties (\texttt{OpenWitness.lean}).}
+    Using the explicit fibre diffeomorphism \texttt{fd : FibreDiffeo setup triv} and the incidence
+    equation $F_{\mathrm{inc}}(\gamma(v)) = 0$ (which enforces $U(\gamma(v), \operatorname{mark}_{n+j}(b(\gamma(v)))) \in D^{\circ}$
+    on the whole solution slice, resolving the obstruction that invalidated the earlier abstract \texttt{OPEN} subcard):
+    \begin{itemize}
+      \item \texttt{exists\_open\_transverse\_vary}: compactness of the normalization $N$ and openness of
+        surjectivity (via determinant of a $2 \times 2$ real-linear chart composition) yield an open
+        $U_{\mathrm{tr}} \ni 0$ where $\operatorname{vary}(u, \nu(\cdot))$ avoids $\partial D$ and meets $D$ transversely.
+      \item \texttt{exists\_open\_exp\_deriv\_inj}: continuity of $d(\exp_x)_v$ on the tangent bundle and
+        invertibility at the zero section yield an open $U_{\mathrm{exp}} \ni 0$ and $C^1$ neighborhood
+        $O_{\mathrm{exp}}$ where $d(\exp_{u_0(\nu z)})_{\xi(u)(\nu z)}$ is injective for all $z \in N$.
+      \item \texttt{exists\_open\_b0\_deriv\_inj} and \texttt{exists\_open\_gamma\_deriv\_inj}:
+        determinant continuity (with a Hahn--Banach left inverse for $D\gamma(0)$) yields open
+        neighborhoods $\Omega_d \ni 0$ and $O_{\mathrm{inj}} \ni 0$ on which $db_0$ and $D\gamma$ remain injective.
+      \item \texttt{nodes\_empty\_of\_fibreDiffeo}, \texttt{transverse\_of\_fibreDiffeo}, and
+        \texttt{deriv\_inj\_at\_point}: for every $v$ in the shrunk open set $O' = O_{\mathrm{inj}} \cap \gamma^{-1}(B_{\mathrm{good}})$,
+        the fibre over $b(\gamma(v))$ is smooth (nodal set empty), the map $r.u$ is transverse to $D$,
+        all $\ell$ auxiliary markings land in $D^{\circ}$ via $F_{\mathrm{inc}}(\gamma(v)) = 0$,
+        and the combined differential $(d(b \circ \gamma), d(\kappa \circ \gamma), d(U \circ (\gamma \times \mathrm{id})))$ is injective at $v$.
+    \end{itemize}
+  \item \textbf{Invariance of Domain Chart (\texttt{Main.lean}).}
+    Applying \texttt{InvDomain} to the continuous injection $\operatorname{readout} \circ \gamma$ on $O'$
+    yields a \texttt{PartialHomeomorph} $e$ with $x \in e.\mathrm{source}$, $e.\mathrm{target} \subseteq O'$,
+    and $e^{-1}(v) = \operatorname{readout}(\gamma(v))$ for all $v \in e.\mathrm{target}$.
+    Taking $N = e.\mathrm{source}$ supplies both $z \in \operatorname{smoothPart}$ and \texttt{SmoothAt e z}
+    for every $z \in N$.
+\end{enumerate}

@@ -1836,6 +1836,8 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Banach.Sol.R
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.IFT.BanachIFT
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.IFT.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.InvDomain.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.OpenWitness
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Along
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Disc
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Families
