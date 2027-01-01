@@ -1,0 +1,37 @@
+\section*{Riemann--Roch Kernel Dimension Lower Bound for Smooth Vertical Charts}
+
+We prove \texttt{SmoothVerticalKerLowerBound} for
+\texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_NHDS\_INDEX}.
+
+Given a smooth regular thickened map $a \in \operatorname{locus}(J,\beta,\mathcal{F}_A)$
+with $a.\mathrm{domain}.\mathrm{curve}.\mathrm{nodes} = \emptyset$ and any $k \in \mathbb{N}$:
+\begin{enumerate}
+  \item Using \texttt{ChartObligations}, choose $k_0 = \max(k_1, \max(k+2, 6))$ and a
+    high-order $(k_0,2)$ vertical chart $(M_0, f_0)$.
+  \item Construct the pullback complex vector bundle $B$ of $(u^* TX, J)$ over the
+    normalization $\widetilde{C} = a.\mathrm{domain}.\mathrm{curve}.N$ with smooth
+    complex-linear frames and holomorphic plane charts
+    (\texttt{BundleFrame}, \texttt{BundleAtlas}, \texttt{BundleData}).
+  \item Construct direct Sobolev realizations $R_W$ of $M_0.U \simeq W^{k_0,2}(\widetilde{C}, u^*TX)$
+    and $R_Y$ of $M_0.Y \simeq W^{k_0-1,2}(\widetilde{C}, \Omega^{0,1}_{\widetilde{C}} \otimes u^*TX)$
+    (\texttt{RealizeAux}, \texttt{RealizeSource}, \texttt{RealizeTarget}).
+  \item Obtain the bounded normalized Cauchy--Riemann operator $D : M_0.U \to M_0.Y$ via
+    \texttt{CompactFredholm.proved} and compute its real Fredholm index
+    $\operatorname{ind}(D) = (1 - g)\dim_{\mathbb{R}} V + 2c$ using
+    \texttt{NodalIndex.normalization\_real\_index} (since $\mathrm{numNodes} = 0$ and
+    $\mathrm{arithmeticGenus} = g$).
+  \item Show that the difference $D_u - D$, where
+    $D_u = (Df_0.F)_{f_0.\mathrm{center}} \circ \mathrm{inl}$, is bounded in $W^{k_0-1,2}$
+    by the lower-order $W^{k_0-1,2}$ seminorm of the source section
+    (\texttt{CompactDiffAux}, \texttt{CompactDiffLocal}, \texttt{CompactDiff}), hence is a
+    compact operator by Rellich compactness (\texttt{sourceCompactness}).
+  \item Apply Fredholm index stability under compact perturbations
+    (\texttt{compact\_stable}) and finite-dimensional domain extensions
+    (\texttt{extension\_stable}) to deduce
+    \[
+      \operatorname{ind}\bigl((Df_0.F)_{f_0.\mathrm{center}}\bigr)
+      = (1 - g)\dim_{\mathbb{R}} V + 2c + \dim_{\mathbb{R}} \operatorname{Coeff}(\mathcal{F}_A),
+    \]
+    which bounds $\dim_{\mathbb{R}} \ker (Df_0.F)_{f_0.\mathrm{center}}$ from below since
+    $\dim_{\mathbb{R}} \operatorname{coker} \ge 0$.
+\end{enumerate}
