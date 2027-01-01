@@ -1,0 +1,19 @@
+\section*{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_INTERIOR\_EQUICONT: Interior and Bubble-Neck Equicontinuity and $C^0$ Limit Extraction}
+
+\subsection*{Statement}
+Given canonical genus-$0$ Deligne--Mumford metrics and holomorphic charts $(C,A)$ satisfying \texttt{Genus0DMData C A} and \texttt{GW.ContinuousFibres C}, a marked sequence $S$ of Floer trajectories with combined energy/Morse no-concentration (\texttt{S.NoConcentration}), domain limit $\mathrm{Dom}$, broken Morse limit $\mathrm{ML}$, and symplectic graph target $\mathrm{GT} : \texttt{FloerGraphTarget}\,\sigma$, we construct a continuous interior limit bundle \texttt{FloerInteriorC0Limit S Dom ML}: a strictly monotone subsequence $\psi_3$ of $\mathrm{ML}.\psi_2$ and a family of maps $\mathrm{map}$ on $\mathrm{Dom.tree}$ that is continuous on every punctured branch domain, agrees across every bubble node, and satisfies equicontinuous interior convergence (\texttt{value\_tendsto}).
+
+\subsection*{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Domain Cylinder Localization (\texttt{DomainNear.lean})}:
+  Using \texttt{Dom.punctured\_tendsto\_of\_subseq} and the divergence of the cylinder coordinate $s \to \pm\infty$ near \texttt{negEnd}/\texttt{posEnd}, we prove \texttt{near\_punctured\_cylinder\_bound}: for every punctured limit point $q_0 \in \mathrm{Dom.tree.puncturedNorm}\,i$ and $\varepsilon > 0$, there exists $\delta > 0$ such that eventually every point $q$ of $S.\mathrm{rep}(\mathrm{ML.seq}\,m)$ within $\delta$ of $\mathrm{Dom.L\_lim.point}\,q_0$ in the universal curve lies in \texttt{cylinderDomain}, on piece $\mathrm{Dom.pieceIdx}(\mathrm{ML}.\psi_2\,m)\,i$, with $(t, s - \mathrm{sShift})$ within $\varepsilon$ of $\mathrm{Dom.tree.cylinder}\,i\,q_0.1\,q_0.2$.
+
+  \item \textbf{Holomorphic Disc/Annulus Lifting (\texttt{DiscLift.lean})}:
+  For any holomorphic disc or annulus $\Phi : D \to P.T$ ($D \subset \mathbb{C}$ open and preconnected) in the smooth locus \texttt{NodalSmooth P}, we lift $\Phi$ via \texttt{exists\_lift} to the normalization of the fibre. Connectedness of $D$ forces the lift into a single branch $c$ of $a.\mathrm{tree}$, where \texttt{GT.holomorphic\_and\_energy} yields $\mathrm{GT}.J_{\mathrm{big}}$-holomorphy of the lifted map into $\mathrm{GT}.X_{\mathrm{big}}$ with local energy bounded by $\mathrm{GT}.C_{\mathrm{upper}}\cdot(\mathrm{floerEnergyOn} + (2\varepsilon)^2)$.
+
+  \item \textbf{Interior and Bubble-Neck Equicontinuity (\texttt{LocalLimit.lean})}:
+  Invoking \texttt{GW.GromovLocal.Basic.proved GT.M\_big GT.J\_big} for mean-value, removable-singularity, compactness, and neck-oscillation estimates on $\mathrm{GT}.X_{\mathrm{big}}$, we adapt \texttt{GW.GromovBubbling.Neck.Basic} in smooth coordinates (\texttt{exists\_smooth\_coords}) and nodal normal form (\texttt{nodeNormalForm}), distinguishing persistent-node branches (via \texttt{holomorphicOn\_of\_punctured} and \texttt{disc\_limit}) from smoothed bubble necks (via \texttt{neck\_limit}). Projecting back to $X$ via \texttt{GT.projX\_mkPoint} establishes pointwise limit uniqueness (\texttt{interior\_local\_limit}) and local equicontinuity (\texttt{interior\_equicont}) around every punctured limit point.
+
+  \item \textbf{Diagonal Extraction and Continuity (\texttt{Basic.lean})}:
+  Selecting a countable dense subset of $\bigcup_i \mathrm{Dom.tree.puncturedNorm}\,i$ and applying Cantor diagonalization in the compact first-countable target $X$ produces $\psi_3$. Combining \texttt{interior\_equicont} with dense approximation proves \texttt{value\_tendsto}, bubble-node matching \texttt{map\_node} (from \texttt{curveMk\_bubbleNode}), and continuity \texttt{map\_cont} on every branch \texttt{cylinderDomain}.
+\end{enumerate}
