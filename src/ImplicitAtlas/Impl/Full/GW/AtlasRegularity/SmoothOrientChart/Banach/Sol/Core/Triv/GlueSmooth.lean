@@ -306,8 +306,8 @@ theorem build_smoothFibreTriv {g n : ℕ} {V : Type} [NormedAddCommGroup V] [Nor
     ⟨⟨hs_V₀, mem_iInter.mpr hs_Bm⟩, mem_iInter.mpr hp_M⟩
   let bc := buildLocalBaseChart P s hV_B_open hs_V_B
   let π_N : P.T → N₀ := fun q => ret (E q)
-  have hπ_N_sm : ContMDiffOn 𝓘(ℝ, TotalModel g (n + ℓ)) 𝓘(ℝ, ℂ) 1 π_N W_T :=
-    ((hret_sm.comp (hE_sm.mono inter_subset_left) (fun _ h => h.2))).of_le (by norm_num)
+  have hπ_N_sm : ContMDiffOn 𝓘(ℝ, TotalModel g (n + ℓ)) 𝓘(ℝ, ℂ) ∞ π_N W_T :=
+    hret_sm.comp (hE_sm.mono inter_subset_left) (fun _ h => h.2)
   refine ⟨{
     Ω_B := bc.Ω_B
     isOpen_Ω_B := bc.isOpen_Ω_B
@@ -322,7 +322,8 @@ theorem build_smoothFibreTriv {g n : ℕ} {V : Type} [NormedAddCommGroup V] [Nor
       show P.F.proj q ∈ V₀
       rw [hq]; exact (bc.b₀_mem t ht).1.1)
     π_N := π_N
-    contMDiffOn_π_N := hπ_N_sm
+    contMDiffOn_π_N := hπ_N_sm.of_le (by norm_num)
+    smooth_π_N := hπ_N_sm
     π_N_central := fun c => by
       obtain ⟨z, rfl⟩ := setup.a.val.domain.curve.ν_surjective c
       show setup.a.val.domain.curve.ν

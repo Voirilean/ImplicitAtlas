@@ -77,6 +77,8 @@ structure SmoothFibreTriv {g n : ℕ} {V : Type} [NormedAddCommGroup V] [NormedS
   π_N_mark : ∀ t ∈ Ω_B, ∀ j : Fin setup.S.stab.ℓ,
     setup.a.val.domain.curve.ν (π_N (setup.S.P.F.mark (Fin.natAdd n j) (b₀ t))) =
       setup.S.stab.y j
+  /-- 投影在 `W_T` 上光滑，不只是 `C¹`；局部 PDE 算子要对 `π_N` 的导数再求导。 -/
+  smooth_π_N : ContMDiffOn 𝓘(ℝ, TotalModel g (n + setup.S.stab.ℓ)) 𝓘(ℝ, ℂ) ∞ π_N W_T
 
 /-- 不含 `toTuple_nhds` 的 Banach 切片核心算子与解映射数据。 -/
 structure SmoothBanachOperator {g n : ℕ} {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]

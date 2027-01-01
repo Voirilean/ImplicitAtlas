@@ -99,6 +99,11 @@ structure SmoothBanachOpPde {g n : ℕ} {V : Type} [NormedAddCommGroup V] [Norme
   isOpen_B_pde : IsOpen B_pde
   zero_mem_B_pde : (0 : BaseModel g (n + setup.S.stab.ℓ) × setup.M.U × setup.M.E) ∈ B_pde
   B_pde_sub : B_pde ⊆ geom.B_geom
+  /-- 中心交点组附近的开集：`F_pde` 只刻画交点仍落在这里的元组。远处的交点组（例如同一除子的
+  几个标号取到同一个交点）不受扰动项的局部公式控制。 -/
+  N_pts : Set (Fin (∑ i, (α i).r) → setup.S.P.T)
+  isOpen_N_pts : IsOpen N_pts
+  center_mem_N_pts : (fun i => (setup.S.center.pts i).1) ∈ N_pts
   F_pde : (BaseModel g (n + setup.S.stab.ℓ) × setup.M.U × setup.M.E) → setup.M.Y
   F_pde_zero : F_pde 0 = 0
   contDiffOn_F_pde : ContDiffOn ℝ 1 F_pde B_pde
@@ -108,6 +113,7 @@ structure SmoothBanachOpPde {g n : ℕ} {V : Type} [NormedAddCommGroup V] [Norme
     t.base = geom.b w →
     setup.S.coeff t.param = geom.κ w →
     (∀ z, t.map z = geom.U (w, z.val)) →
+    (fun i => (t.pts i).1) ∈ N_pts →
     ∀ (hx : ∀ i, (t.pts i).1 ∈ setup.S.input.family.smoothLocus
       𝓘(ℝ, BaseModel g (n + setup.S.stab.ℓ)) 𝓘(ℝ, TotalModel g (n + setup.S.stab.ℓ))),
     (∀ i, t.map (t.pts i) ∈ (setup.S.input.Dpt i).interior) →

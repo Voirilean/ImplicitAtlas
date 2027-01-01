@@ -1,0 +1,46 @@
+% FIX_GW_BANACH_OP_CONDITIONS
+\section*{FIX\_GW\_BANACH\_OP\_CONDITIONS：光滑点 Banach 切片局部 PDE 阶段缺少的两处条件}
+
+\texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP\_PDE}
+按原定义不成立，原因有两处，彼此独立。本卡只添加条件，不删除、不修改任何已有字段，
+父卡 \texttt{CORE\_OP} 的命题不变。
+
+\subsection*{1. 纤维投影只要求 $C^1$}
+
+局部算子 \texttt{F\_pde} 把纤维上的方程拉回到中心曲面，拉回后的复结构含有
+\texttt{π\_N} 的导数。要求 \texttt{F\_pde} 是 $C^1$，就需要 \texttt{π\_N} 至少
+$C^2$；而 \texttt{SmoothFibreTriv.π\_N} 原来只要求 $C^1$。存在 $C^1$ 而非 $C^2$
+的合法 \texttt{π\_N}，使 \texttt{F\_pde} 不可能是 $C^1$。
+
+修法：在 \texttt{SmoothFibreTriv} 末尾增加
+\begin{verbatim}
+smooth_π_N : ContMDiffOn 𝓘(ℝ, TotalModel g (n + setup.S.stab.ℓ)) 𝓘(ℝ, ℂ) ∞ π_N W_T
+\end{verbatim}
+原字段 \texttt{contMDiffOn\_π\_N} 保留。唯一的构造处本来就证明了 \texttt{π\_N} 光滑，
+此前只是降成了 $C^1$。
+
+\subsection*{2. 方程刻画对远离中心的元组也作了断言}
+
+\texttt{SmoothBanachOpPde.F\_pde\_eq\_zero\_iff} 原来对所有满足横截条件的元组 $t$
+断言 $F_{\mathrm{pde}}(w)=0 \iff t.\mathrm{Equation}$。扰动项的局部公式只在中心交点组
+附近成立（\texttt{Slice.Assembled} 中的截断 $\chi$ 只在中心附近等于 $1$）。
+把同一除子的几个标号取到同一个交点，得到一个远离中心、仍满足其余前提的 $t$，
+此时 $\chi=0$，方程不同。
+
+修法：在 \texttt{SmoothBanachOpPde} 中增加
+\begin{verbatim}
+N_pts : Set (Fin (∑ i, (α i).r) → setup.S.P.T)
+isOpen_N_pts : IsOpen N_pts
+center_mem_N_pts : (fun i => (setup.S.center.pts i).1) ∈ N_pts
+\end{verbatim}
+并在 \texttt{F\_pde\_eq\_zero\_iff} 中增加前提
+\texttt{(fun i => (t.pts i).1) ∈ N\_pts}。
+
+\subsection*{对下游的影响}
+
+\texttt{OP\_TUPLE} 中的解映射由隐函数定理取中心附近的交点，缩小定义域即可满足新前提。
+
+\texttt{SmoothFibreTriv} 新增字段后，各命题的文字定义不变，含义有两种变化。
+\texttt{CORE\_TRIV}（断言平凡化存在）变强，由原构造直接给出。
+\texttt{CORE\_OP}、\texttt{CORE\_OP\_GEOM}、\texttt{CORE\_NHDS} 等以任意平凡化为前提的命题，
+量词范围缩小为投影光滑的平凡化；链条仍然闭合，因为 \texttt{CORE\_TRIV} 提供的正是这样的平凡化。
