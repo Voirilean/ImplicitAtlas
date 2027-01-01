@@ -1,0 +1,28 @@
+\section{Reduction of \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL} (Pardon Appendix B)}
+
+This note records the flat proof-carrying decomposition of
+\texttt{ImplicitAtlas.Full.GW.AtlasFamily.Residual} (Pardon, arXiv:1309.2370v6,
+Lemmas B.6.1, B.6.2, B.6.3, and B.8.2) into four independent \texttt{PROOF} sub-cards:
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_ZERO} (Pardon B.6.1):
+        uniform zero-section pregluing residual bound
+        $\|(w.f\ p).F\ 0\| \le C \cdot \mathrm{rate}(p)$ near $p = 0$.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_LIN} (Pardon B.6.3):
+        uniform linearized defect bound on preglued kernel vectors
+        $\|(w.f\ p).D(w.\mathrm{pre}\ p\ \kappa)\| \le C \cdot \mathrm{rate}(p) \cdot \|\kappa\|$
+        near $p = 0$.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_SMALL} (Pardon B.6.2):
+        smallness of the preglued kernel vectors
+        $\mathrm{PregluedSmall}(\mathcal{N}(0), w.f, (w.f\ 0).F, w.\mathrm{pre})$.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF} (Pardon B.8.2):
+        uniform differential / quadratic error estimate
+        $(\mathrm{family}\ I\ g\ w\ \sigma).\mathrm{Differential}$.
+\end{enumerate}
+
+In the parent reduction module
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Residual.Basic},
+we also prove directly from $0 < \delta < 1$ that each summand of
+$\mathrm{gwErrorRate}(\delta, \alpha, \|y\|)$ equals $\|\alpha_i\|^{(1-\delta)/6}$,
+whence $\mathrm{rate}(p) \to 0$ as $p \to 0$, and we combine the constants
+$C = \max(C_1, C_2)$ using $\mathrm{rate}(p) \ge 0$ to assemble
+\texttt{GWPregluingBounds} and \texttt{Estimates $\sigma$} without any \texttt{sorry}.
