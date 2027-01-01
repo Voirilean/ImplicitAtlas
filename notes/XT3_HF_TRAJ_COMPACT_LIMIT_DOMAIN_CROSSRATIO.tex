@@ -1,0 +1,31 @@
+\section*{Proof Notes: \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_DOMAIN\_CROSSRATIO}}
+
+\textbf{Reference}: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S\S 9.1, B.9, C.9.
+
+\subsection*{Goal}
+Given $(C, A)$ with \texttt{Genus0DMData C A}, \texttt{GW.ContinuousFibres C}, $r > 0$, and $j \in \mathrm{Fin}\,r$, construct a continuous map
+\[
+  \Phi : \mathcal{U}_{0, 2+r} \to \mathbb{CP}^1
+\]
+(with respect to \texttt{C.points 0 (2 + r)}) such that for every broken Floer cylinder tree $T$ of length $l$, every auxiliary marking $L : \mathrm{FloerAuxMarks}\,T\,r$, and every $q_j \in T.\mathrm{puncturedNorm}(p_j)$ (where $p_j = T.\mathrm{pieceOf}(q_j.1)$) representing $L.y_j$, the pullback $\Phi(L.\mathrm{point}(q))$ equals:
+\begin{itemize}
+  \item $0$ if $T.\mathrm{pieceOf}(q.1) < p_j$ or $q = T.\mathrm{negPoint}(p_j)$,
+  \item $\infty$ if $T.\mathrm{pieceOf}(q.1) > p_j$ or $q = T.\mathrm{posPoint}(p_j)$,
+  \item $z_q / z_{q_j} \in \mathbb{C}^\times \subset \mathbb{CP}^1$ if $q \in T.\mathrm{puncturedNorm}(p_j)$, where $z_q = (T.\mathrm{cylinder}\,p_j\,q.1\,q.2).\mathrm{coord}$.
+\end{itemize}
+
+\subsection*{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Canonical 3-mark stabilization map.} Using the already-proved uniqueness (\texttt{TrajDMUnique.Inj.Basic.proved}) and patchwise continuity (\texttt{TrajDMUnique.Cont.Basic.proved}) of genus-$0$ three-mark stabilization maps, we set
+  \[
+    \Phi := \mathrm{canonicalCrossRatioPt}\,h_{\mathrm{EU}}\,(2 + r)\,h_n\,t,
+  \]
+  for the ordered triple $t = (0, 2 + j, 1)$ corresponding to $(x^-, y_j, x^+)$.
+  \item \textbf{Global continuity.} For any point $p \in \mathcal{U}_{0, 2+r}$, the local chart $P = A(0, 2+r, \pi(p))$ from \texttt{Genus0DMData.atlas} has an open total map $P.\mathrm{total}$ covering $p$, and $\Phi \circ P.\mathrm{total}$ is continuous by \texttt{TrajDMUnique.Cont.Basic.proved}, hence $\Phi$ is continuous at $p$.
+  \item \textbf{Identification on Floer cylinder trees.} For fixed $(T, L, q_j)$ with $p_j = T.\mathrm{pieceOf}(q_j.1)$ and $z_j = (T.\mathrm{cylinder}\,p_j\,q_j.1\,q_j.2).\mathrm{coord} \neq 0$, we define the explicit piecewise map \texttt{treeRatioPre} on $T.\mathrm{Preimage}$ matching the five target clauses.
+  \begin{itemize}
+    \item \emph{Descent}: \texttt{treeRatioPre} respects both bubble-node gluing (via \texttt{T.cylinder\_node}) and inter-level gluing (matching $0$ below $p_j$, $\infty$ above $p_j$, and the ends $T.\mathrm{negPoint}(p_j), T.\mathrm{posPoint}(p_j)$), so it descends to $\mathrm{treeRatioCurve} : T.\mathrm{Curve} \to \mathbb{CP}^1$.
+    \item \emph{Holomorphy and continuity}: On each non-main branch $c \neq T.\mathrm{main}(p_j)$, the map is constant (using Liouville's theorem on compact $\mathbb{CP}^1$ for bubble branches in piece $p_j$, and piecewise constancy for other pieces). On the main branch $T.\mathrm{main}(p_j)$, it is injective and holomorphic on $\mathbb{CP}^1 \setminus \{T.\mathrm{negEnd}(p_j), T.\mathrm{posEnd}(p_j)\}$, continuous at both ends via \texttt{T.cylinder\_tendsto\_neg} and \texttt{T.cylinder\_tendsto\_pos}, and therefore holomorphic across both punctures by Riemann's removable singularity theorem (\texttt{riemann\_removable\_sphere}).
+    \item \emph{Uniqueness}: Pulling back along $L.\mathrm{presentation.curve}$ yields a map satisfying \texttt{IsThreeMarkMap L.markedCurve.val t}, since $x^- \mapsto 0$, $y_j \mapsto 1$, $x^+ \mapsto \infty$, and the unique non-constant component of the normalization is the connected component corresponding to $T.\mathrm{main}(p_j)$. By \texttt{canonicalThreeMarkMap\_eq\_of\_is}, $\Phi(L.\mathrm{point}(q)) = \mathrm{treeRatioPre}\,T\,p_j\,z_j\,q$ for every $q \in T.\mathrm{Preimage}$.
+  \end{itemize}
+\end{enumerate}
