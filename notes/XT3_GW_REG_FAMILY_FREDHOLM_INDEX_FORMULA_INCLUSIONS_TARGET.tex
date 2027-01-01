@@ -1,0 +1,25 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Fredholm Index Formula Inclusions: Target Lift}
+\author{ImplicitAtlas Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Goal}
+We prove \texttt{TargetLift}: for a good geometric family $g$ and $p$ sufficiently close to $0 \in g.D.P$, given bundle data $B$ and a $(k-1,2)$-Sobolev realization $RY$ of the unweighted $(0,1)$-bundle $B.\mathrm{bundle}.F$ on $B.\mathrm{bundle}.S$ in a Banach space $Y_{\mathrm{sp}}$, there exists a constant $C \in \mathbb{R}$ such that every $\eta \in Y_{\mathrm{sp}}$ is realized by a unique finite-energy weighted $(0,1)$-form $h \in g.\mathrm{Form}\; p$ satisfying $g.\mathrm{TargetSq}\; p\; h\; r$ for some $r \le C \|\eta\|^2$.
+
+\section{Proof Architecture}
+The Lean formalization is split into five modules under \texttt{.../Inclusions/Target/}:
+\begin{enumerate}
+  \item \textbf{\texttt{Rep.lean}}: Using $k - 1 \ge 2$ and Sobolev embedding, any $\eta \in Y_{\mathrm{sp}}$ admits $C^1$ local representatives on charts of $B.\mathrm{bundle}.S$. On each smooth chart, we construct a chart-independent $(0,1)$-form \texttt{formOfRep} on the smooth locus of $g.D.\mathrm{Riem}\; p$ and verify that it realizes $\eta$ (\texttt{formOfRep\_realizes}) away from the finite singular set.
+  \item \textbf{\texttt{LocalExpr.lean}}: Relates the unweighted Sobolev regularity of $\eta$ to local jet integrability on compact cores and wide neighborhoods of core and neck patches via smooth frame readouts and local immersions, and establishes \texttt{core\_compactSq} and \texttt{neck\_cylSq\_nonzero} for nonzero neck gluing parameters.
+  \item \textbf{\texttt{EndWeighted.lean}}: Handles the cylindrical ends at vanishing neck gluing parameters ($t_i = 0$). Using polar-to-cylindrical coordinate changes $(s, \theta) \mapsto e^{-s} (\cos\theta, \sin\theta)$, Jacobian scaling, and $C^1$/Sobolev estimates near the puncture, we prove that the exponentially weighted cylindrical $W^{k-1,2}_\delta$ norm is finite (\texttt{neck\_cylSq\_zero}), combining with \texttt{LocalExpr} to show $g.\mathrm{TargetSq}$ holds for \texttt{formOfRep}.
+  \item \textbf{\texttt{UniqueAndBound.lean}}: Establishes uniqueness of a finite-energy weighted form realizing $\eta$ (\texttt{target\_form\_unique}) via almost-everywhere agreement on the regular locus $U_{\mathrm{reg}}$ and continuity of local chart expressions. Using a target fiber Banach space $S.\mathrm{At}\; p$, local $L^2$ bounds on core and neck patches, and the Banach isomorphism theorem (\texttt{ContinuousLinearEquiv.ofBijective}), we obtain the uniform energy bound $r \le C \|\eta\|^2$ (\texttt{exists\_unique\_with\_bound}).
+  \item \textbf{\texttt{Basic.lean}}: Combines \texttt{Fibres.Cover.Basic.proved} and \texttt{Fibres.Spaces.Target.Basic.proved} on a neighborhood of $0 \in g.D.P$ with \texttt{exists\_unique\_with\_bound} to prove \texttt{TargetLift}.
+\end{enumerate}
+
+\end{document}
