@@ -1,0 +1,17 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Steenrod Homology Detection by Nerve Cocycles}
+\begin{document}
+\maketitle
+
+\section{Goal}
+We prove \texttt{SteenrodNerveDetectionStatement} (Pardon, \texttt{arXiv:1309.2370v6}, Definition~A.9.9 and Lemma~A.9.12): for any topological space $X$ and $d \in \mathbb{N}$, a cycle $y$ in degree $-d$ of the derived inverse limit $\mathrm{R}\!\varprojlim_P C_*^{\mathrm{nerve}}(P;\mathbb{Q})$ represents the zero homology class whenever every nerve cocycle $c : C_d^{\mathrm{nerve}}(P;\mathbb{Q}) \to \mathbb{Q}$ (satisfying $c \circ \partial_d = 0$) annihilates its constant-chain coordinate $\mathrm{evalCoord}_P(y)$.
+
+\section{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Duality on each nerve.} Over the field $\mathbb{Q}$, the quotient $C_d^{\mathrm{nerve}}(P;\mathbb{Q}) / \mathrm{im}(\partial_d)$ is separated by its algebraic dual. Since every linear functional on the quotient pulls back to a nerve cocycle $c$ with $c \circ \partial_d = 0$, the vanishing of $c(\mathrm{evalCoord}_P(y))$ for all such $c$ implies $\mathrm{evalCoord}_P(y) \in \mathrm{im}(\partial_d)$ for every partition $P$.
+  \item \textbf{Vanishing of higher derived limits.} The preorder of partitions $\mathrm{Pieces}(X)$ is directed (\texttt{pieces\_directed}), so every finite subset admits an upper bound. Each term of the inverse complex $\mathrm{nerveSystem}\,\mathbb{Q}\,X$ is finite-dimensional over $\mathbb{Q}$ (\texttt{finiteDimensional\_nerveSystem}). By \texttt{FiniteCW.total\_inj} (proved via exactness of the dual direct-sum complex), any total cycle whose column-$0$ coordinates are vertical boundaries in each nerve complex is a total boundary.
+  \item \textbf{Homology vanishing.} Lifting the bounding chain $w$ from degree $m = -d - 1$ to degree $-d$ yields $d(w) = i_{\mathrm{cycles}}(y)$, hence $\mathrm{toCycles}(w) = y$ by monomorphicity of $i_{\mathrm{cycles}}$, and therefore $\pi_{\mathrm{homology}}(y) = 0$.
+\end{enumerate}
+
+\end{document}
