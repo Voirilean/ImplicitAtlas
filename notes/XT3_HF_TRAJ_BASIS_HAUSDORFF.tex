@@ -1,0 +1,61 @@
+% XT3_HF_TRAJ_BASIS_HAUSDORFF
+\section*{Hausdorff property of the Floer Gromov topology}
+
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on
+moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, Definition 10.2.2
+(automorphisms of stable trajectories), Definition 10.2.3(iv) (the topology), \S 9.1 and
+Appendices B.9, C.9.
+
+\textbf{Statement proved}
+(\texttt{Hausdorff.Basic.proved : TrajBasisT2Split.GromovHausdorffStep}).
+Let $C$ be canonical holomorphic genus $0$ Deligne--Mumford data with continuous fibres,
+$M$ a closed symplectic manifold, $\sigma$ a simplex of Floer Hamiltonians, $\gamma_-,\gamma_+$
+orbits, and $D$ a graph metric on $M\times S^1\times\Delta^n$ compatible with $C$ whose balls
+present the Gromov topology. Then the Gromov topology on the moduli set of stable
+trajectories from $\gamma_-$ to $\gamma_+$ is Hausdorff.
+
+\subsection*{Outline}
+Suppose every ball around the class of a trajectory $a$ meets every ball around the class
+of $b$. One has to produce an isomorphism $a\cong b$.
+
+\begin{enumerate}
+\item \textbf{Approximation} (\texttt{Approx}, \texttt{Limit}). There are finitely many
+rigidifying families of auxiliary markings, so by pigeonhole one sequence of marked graphs
+approximates both $a$ and $b$ (\texttt{exists\_family\_marks}, \texttt{iso\_of\_class\_eq},
+\texttt{exists\_step}). Compactness of the graph space and of the universal curve gives a
+limit graph, hence an isomorphism of the presented marked curves intertwining the
+observations (map, circle coordinate, simplex coordinate) after asymptotic loops have been
+collapsed (\texttt{iso\_of\_approx}, \texttt{domMap}, \texttt{exists\_domain\_map}).
+\item \textbf{Extension over punctures} (\texttt{Collapse}). The observation with the
+asymptotic loops collapsed to a point extends continuously to the presented curve.
+Stability (Definition 10.2.2(iii)) shows that the extension is nonconstant on every
+unstable component (\texttt{noConst\_flat}), which is what rules out vanishing components
+in the limit.
+\item \textbf{Combinatorics} (\texttt{Struct}). A homeomorphism of normalizations respecting
+the gluing relation (up to exchanging the two sides of a node) preserves lengths, main and
+bubble branches, the negative and positive ends, the assignment of bubbles to pieces, and
+the junction nodes: the dual graph is a tree (\texttt{dual\_isTree}), and the main chain is
+the unique path joining the two ends.
+\item \textbf{Analytic normal form} (\texttt{Normal}, \texttt{Iso}). Such a homeomorphism,
+holomorphic and preserving observations, is given by M\"obius transformations on bubble
+branches (\texttt{sphere\_linear}) and by translations $s\mapsto s+c$ on main cylinders
+(\texttt{exists\_main\_flow}); this yields the branch correspondence, the flow shifts and
+the equalities of maps, lines and vertices (\texttt{match\_data}).
+\item \textbf{Caps and chains} (\texttt{Caps}, \texttt{Chains}). The limiting orbits agree
+as loops by uniqueness of uniform limits, and their cap classes agree because the sum of
+the piece chains is invariant modulo boundaries under bubble biholomorphisms and cylinder
+translations (\texttt{pieceChain\_sub\_mem}, \texttt{orbit\_heq}).
+\item \textbf{Assembly} (\texttt{Basic}). These data form a \texttt{FloerTrajectory.Iso}
+(\texttt{nonempty\_iso}), so the two classes are equal; the Hausdorff property follows from
+the presentation of neighbourhoods by balls (\texttt{t2Space\_of\_balls},
+\texttt{t2Space\_gromov}).
+\end{enumerate}
+
+\subsection*{Automorphisms}
+\texttt{Unstable} shows that finiteness of automorphism groups forbids constant bubble
+components with at most two special points and trivial cylinder pieces
+(\texttt{bubble\_nonconstant}, \texttt{main\_nontrivial}).
+
+\texttt{Forget} supplies the genus $0$ forgetful maps used to add and remove auxiliary
+markings, obtained from \texttt{Genus0DMData}; \texttt{Transport} shows that an isomorphism
+of trajectories identifies the presented marked curves and whole graphs.
