@@ -1,0 +1,125 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{XT3\_GW\_ATLAS\_ORIENT\_GEOM: $\Gamma_I$-Equivariant Continuous Orientation on the Smooth Stratum (Pardon §9.2, Prop.\ 9.2.6(iii), Appendix B.13)}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Scope and Explicit Premises}
+This note documents the Lean formalization in
+\texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasOrientGeom/} proving the target
+\texttt{verify\_XT3\_GW\_ATLAS\_ORIENT\_GEOM} (\texttt{src/Targets/XT3\_GW\_ATLAS\_ORIENT\_GEOM.lean}).
+
+For each finite thickening index set $I$, obstruction coefficient space
+$E_I = \mathrm{Coeff}(\mathrm{FinFam}\,\mathrm{data}\,I)$ of real dimension $d$,
+regular locus $R = \mathrm{Vertical.locus}\,J\,\beta\,(\mathrm{FinFam}\,\mathrm{data}\,I)$
+of dimension $m = (\mathrm{vdim} + d).\mathrm{toNat}$, and smooth stratum
+$S = \mathrm{Vertical.smoothPart}\,J\,\beta\,(\mathrm{FinFam}\,\mathrm{data}\,I)$,
+assuming:
+\begin{enumerate}
+  \item \texttt{SmoothOrient.ChartExistence} (existence of witness charts on $S$);
+  \item \texttt{EquivariantLocalStage} (an explicit as-yet-unproved premise strengthening
+        \texttt{LocalStage} purely additively via the $\gamma$-transport comparison
+        clause against \texttt{actAnchor} $D_1\,\gamma$, with zero modifications to
+        existing \texttt{Specs});
+\end{enumerate}
+we construct a small topological model $e : R \simeq_t Y$ and a continuous orientation
+\[
+  f_x : H_d^{\mathrm{rel}}(E_I, E_I \setminus \{0\}; \mathbb{Z}) \xrightarrow{\;\sim\;}
+        H_m^{\mathrm{rel}}(Y, Y \setminus \{x\}; \mathbb{Z})
+  \qquad (x \in e(S))
+\]
+satisfying the exact $\Gamma_I$-equivariance identity required as the explicit premise of
+\texttt{XT3\_GW\_ATLAS\_ORIENT\_TOPO}:
+\[
+  (T_\gamma)_* (f_x(v)) = f_{T_\gamma(x)}\!\bigl((\rho_\gamma)_*(v)\bigr)
+  \qquad (\gamma \in \Gamma_I).
+\]
+All new target definitions (\texttt{act\_mem\_locus}, \texttt{coeffParEquiv},
+\texttt{rebaseCoeff}, \texttt{actModelAt}, \texttt{actVerticalCover},
+\texttt{actVerticalModel}, \texttt{actVerticalChart}, \texttt{actVerticalChart\_center},
+\texttt{actAnchor}, \texttt{EquivariantLocalModelsAnchored},
+\texttt{EquivariantLocalStage}, \texttt{AtlasOrientGeomStatement}) are transparent
+\texttt{def}/\texttt{theorem} declarations (zero new \texttt{structure}/\texttt{inductive}),
+so \texttt{Main.proved} unifies with \texttt{verify\_XT3\_GW\_ATLAS\_ORIENT\_GEOM} by
+\texttt{isDefEq} without importing \texttt{Targets.*}.
+
+\section{Modular Proof Architecture}
+
+\begin{enumerate}
+  \item \textbf{Witness-chart $\Gamma_I$-transport} (\texttt{SmoothTransport.lean}):
+    \begin{itemize}
+      \item \texttt{act\_continuous\_gwSpace} and \texttt{actHomeo} construct the
+            homeomorphism $T_\gamma : R \simeq_t R$ with $(T_\gamma y).\mathrm{val} = \gamma \cdot y.\mathrm{val}$
+            from merged \texttt{ChartEquivariance.act\_continuous},
+            \texttt{ChartEquivariance.regular\_act}, and \texttt{SmoothOrientAssemble.Main.small\_thickened}.
+      \item \texttt{smoothAt\_act} proves $\mathrm{SmoothAt}\,e\,z \implies \mathrm{SmoothAt}\,e_\gamma\,(T_\gamma z)$
+            for $e_\gamma = T_\gamma^{-1} \circ e$, keeping the holomorphic curve family
+            $(\ell, P, \mathrm{Div}, O, b)$ and map family $U$ unchanged, replacing each
+            representative $r$ by $\mathrm{StableThickened.act}\,\gamma\,r$, and replacing
+            $\kappa$ by $\mathrm{actCoeff}\,\gamma \circ \kappa$.
+    \end{itemize}
+
+  \item \textbf{Determinant and sign algebra for \texttt{ModelAt.rebase}} (\texttt{DetSign.lean},
+        \texttt{AnchorTransport.lean}, \texttt{Contract.lean}, \texttt{RebaseAlgebra.lean}):
+    \begin{itemize}
+      \item \texttt{det\_prodMap}, \texttt{det\_first}, \texttt{det\_rebaseCoeff}:
+            block-diagonal determinant formulas giving $\det(\mathrm{first}\,L\,d) = \det L$
+            and $\det(\mathrm{rebaseCoeff}\,m\,R) = \det R$ for all $m, d$ (no Koszul sign).
+      \item \texttt{det\_adjust\_pos}: $\det(\mathrm{adjust}\,m\,d\,A) > 0$ from merged
+            \texttt{GaugeSign.det\_restrictScalars\_complex\_pos}.
+      \item \texttt{det\_shear\_one}: $\det(\mathrm{shear}\,S\,h_S\,1) = 1$ for any
+            square-zero linear operator $S^2 = 0$, via a complement $Q = \ker S \oplus W$
+            putting $I + S$ in unit-diagonal block upper-triangular form.
+      \item \texttt{modelAt\_rebase\_sign}, \texttt{aligned\_value\_eq},
+            \texttt{modelAt\_change\_sign}, \texttt{actModelAt\_sign}: combining merged
+            \texttt{SmoothOrientSign.Naturality.Main.proved} with merged
+            \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN\_REBASE}
+            (\texttt{SmoothOrientSignRebase.Main.proved}) shows that $\mathrm{Aligned}\,a\,b \implies a.\mathrm{value} = b.\mathrm{value}$
+            and $(\mathrm{actModelAt}\,a\,\mathrm{coeffBasis}\,\gamma).\mathrm{sign} = \mathrm{detSign}(\det(\mathrm{actCoeff}\,\gamma)) \cdot a.\mathrm{sign}$.
+    \end{itemize}
+
+  \item \textbf{$\Gamma_I$-equivariant witness-chart sign function $\sigma(e, z)$}
+        (\texttt{EquivariantSign.lean}):
+    \begin{itemize}
+      \item \texttt{exists\_equivariant\_chart\_sign} defines
+            $\sigma(e, z) = \mathrm{detSign}(\det L_{e \to r(z)}) \cdot a(z).\mathrm{sign}$
+            using merged \texttt{SmoothOrientTransition.Main.proved} and proves:
+            (i) positive transition compatibility via the chain rule (\texttt{transition\_chain});
+            (ii) local constancy via merged \texttt{GeometryAlign.Main.proved} and
+            \texttt{Constancy.Main.proved};
+            (iii) $\Gamma_I$-equivariance $\sigma(e_\gamma, T_\gamma z) = \mathrm{detSign}(\det(\mathrm{actCoeff}\,\gamma)) \cdot \sigma(e, z)$
+            from the additive clause of \texttt{EquivariantLocalModelsAnchored} and
+            \texttt{actModelAt\_sign}.
+    \end{itemize}
+
+  \item \textbf{Local relative homology degree and equivariant gluing}
+        (\texttt{HomologyDegree.lean}, \texttt{CoeffOrient.lean},
+        \texttt{PosChartsOrient.lean}, \texttt{EquivariantGlue.lean}, \texttt{Assemble.lean},
+        \texttt{Main.lean}):
+    \begin{itemize}
+      \item \texttt{anRelEquivHa\_relMap} establishes naturality between
+            \texttt{AN.SingHom.relMap} and \texttt{HA.pointMap}.
+      \item \texttt{pointMap\_linear\_detSign} derives from merged
+            \texttt{SmoothEuler.ThomClass.Local.Class.orientationMap\_det} that any
+            $L \in \mathrm{GL}(\mathbb{R}^m)$ acts on $H_m(\mathbb{R}^m, \mathbb{R}^m \setminus \{0\}; \mathbb{Z})$
+            by $\mathrm{detSign}(\det L)$.
+      \item \texttt{chartEquiv\_trans\_linear}, \texttt{chartEquiv\_comp\_homeo}, and
+            \texttt{chartEquiv\_eq\_detSign} extend positive-determinant chart compatibility
+            to signed invertible transitions and homeomorphism transport.
+      \item \texttt{exists\_coeff\_equivariant\_orient} constructs $g_0 : \mathbb{Z} \simeq H_d^{\mathrm{rel}}(E_I, E_I \setminus \{0\}; \mathbb{Z})$
+            (for both $d = 0$ and $d = k + 1$) with $(\rho_\gamma)_*(g_0(v)) = g_0(\mathrm{detSign}(\det(\mathrm{actCoeff}\,\gamma)) \cdot v)$.
+      \item \texttt{equivariant\_glue\_base} builds the explicit continuous orientation
+            $f_{\mathbb{Z}}$ (weighted by $\sigma$ when $m = 0$, and via \texttt{explicitOrientSucc}
+            when $m = n + 1$) satisfying $(T_\gamma)_*(f_{\mathbb{Z}, x}(v)) = f_{\mathbb{Z}, T_\gamma x}(\mathrm{detSign}(\det(\mathrm{actCoeff}\,\gamma)) \cdot v)$.
+      \item \texttt{Assemble.proved\_of\_rebase} and \texttt{Main.proved} set
+            $f_x = f_{\mathbb{Z}, x} \circ g_0^{-1}$ and instantiate \texttt{RebaseFormula}
+            with \texttt{SmoothOrientSignRebase.Main.proved}.
+    \end{itemize}
+\end{enumerate}
+
+\end{document}
