@@ -1,0 +1,14 @@
+\section*{XT3\_SECTION\_AGREE\_SHADOW\_METRIZABLE\_REG}
+
+We decompose \texttt{CanonicalWindowShadowMetrizableRegular} (Pardon, arXiv:1309.2370v6, Prop.~5.3.4 and Def.~5.4.2, regular section case on metrizable Hausdorff bases) into two independent, parallel proof obligations:
+
+\begin{enumerate}
+\item \texttt{XT3\_SECTION\_AGREE\_SHADOW\_REG\_POLY} (\texttt{RegularZeroPolyhedral}): for any metrizable Hausdorff smooth $n$-manifold $B$, smooth rank-$r$ vector bundle $E \to B$, and regular section $s$ with compact zero locus $Z(s)$ and $d + r = n$, the compact smooth $d$-manifold $Z(s)$ admits a finite polyhedral structure (\texttt{FinitePolyhedron}).
+\item \texttt{XT3\_SECTION\_AGREE\_SHADOW\_REG\_FUND} (\texttt{RegularZeroFundamentalMatch}): there exists a universal dimension-dependent sign $\mathrm{sign} : \mathbb{N} \to \mathbb{N} \to \mathbb{Z}^\times$ such that for every regular section $s$ with compact zero locus, choice datum $D$, singular fundamental class $c$ of $Z(s)$, and finite polyhedral structure $h_Z$ on $Z(s)$, the polyhedral comparison isomorphism sends $\mathrm{sign}(n,r) \cdot D.z$ to $c$.
+\end{enumerate}
+
+\noindent\textbf{Reduction.}
+Given a realizing perturbation class $v$ for the regular section $s$, the zero perturbation $p = 0$ is localized in every window $W \supseteq Z(s)$ by \texttt{VFC.localized\_zero}, and \texttt{XT3PertGen.regular\_fundamental} supplies a fundamental class $c \in H_d(Z(s); \mathbb{Q})$. Applying \texttt{VFC.realizes} to $p = 0$ and \texttt{VFC.rep\_zero\_eq\_fromZero} yields $v(W) = (i_W)_*(c)$. For any intermediate finite polyhedron $Z(s) \subseteq K \subseteq W$, naturality of \texttt{polyhedralImage} (\texttt{polyhedralComparison\_proved.2.1}) combined with \texttt{RegularZeroFundamentalMatch} gives
+\[
+\mathrm{throughPolyhedron}(W, K) = (i_{K \subseteq W})_* \circ (i_{Z(s) \subseteq K})_* (c) = (i_W)_*(c) = v(W).
+\]
