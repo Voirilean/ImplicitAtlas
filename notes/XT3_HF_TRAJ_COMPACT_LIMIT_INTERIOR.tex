@@ -1,0 +1,21 @@
+\section{Reduction of \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_INTERIOR}}
+
+Following Pardon (arXiv:1309.2370v6, \S\S B.9, C.9, B.11) and McDuff--Salamon (2nd ed., Ch.~4--5),
+\texttt{TrajCompactLimitInteriorStep} is decomposed into three flat, mutually independent
+\texttt{PROOF} obligations sharing the intermediate $C^0$ interior limit bundle
+\texttt{FloerInteriorC0Limit} defined in \texttt{TrajCompactLimitInteriorSplit.lean}:
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_INTERIOR\_EQUICONT}: interior and bubble-neck
+        equicontinuity via \texttt{CurvePatch} normal forms and local $J_{\mathrm{big}}$-holomorphic
+        estimates, yielding a continuous limit map \texttt{C0 : FloerInteriorC0Limit S Dom ML}
+        along a subsequence $\psi_3$ with bubble-node matching and pointwise/uniform convergence
+        (\texttt{value\_tendsto}).
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_INTERIOR\_EQUATION}: elliptic regularity,
+        removable singularities across all bubble nodes on main and bubble branches, and recovery
+        of \texttt{UncappedFloerEquation} via \texttt{GT.floerEq\_of\_holomorphic}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_INTERIOR\_ENERGY}: lower semicontinuity of
+        cylinder Floer energy against \texttt{FloerEnergyFacts.Emax} and
+        \texttt{HasStableComponent} visibility from \texttt{S.NoConcentration} and energy gaps.
+\end{enumerate}
+Combining these three results in \texttt{TrajCompactLimitInterior/Basic.lean} directly constructs
+\texttt{FloerInteriorLimit S Dom ML}.
