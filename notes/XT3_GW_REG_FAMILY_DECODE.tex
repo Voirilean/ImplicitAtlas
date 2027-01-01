@@ -1,0 +1,75 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+\title{XT3\_GW\_REG\_FAMILY\_DECODE: Small zeros of the chart operator are decoded in the slice}
+\begin{document}
+\maketitle
+
+\section{Statement and scope}
+Reference: J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces
+of pseudo-holomorphic curves}, arXiv:1309.2370v6, \S9.2.4, Proposition~9.2.6, B.1.7--9, B.5.2 and
+B.10.1--3.
+
+The statement is \texttt{AtlasFamily.Decode}: for the geometric family built from good data
+$g$, $w$ and indexed sites $\sigma$, the solution space of the slice is metrizable, small zeros
+of the chart operator are read back as their own tuples, and the readout properties hold (trace,
+projection to the obstruction quotient, smoothness of the domain if and only if all gluing
+parameters are nonzero, and surjectivity of the derivative implies regularity).
+
+The reduction uses two further statements, proved on separate cards
+(\texttt{Specs/Full/GW/AtlasFamilyDecode.lean}):
+\begin{itemize}
+\item \textbf{Regular}: a small zero $\xi$ in the domain gives a map which is smooth on the
+normalization of the fibre and solves the full equation, node preimages included.
+\item \textbf{Converge}: the tuples of small zeros converge to the central tuple.
+\end{itemize}
+Neither is proved here.
+
+\section{The reduction}
+
+\subsection*{Metrizability (\texttt{Decode/Metrize.lean})}
+The open set $U$ of solutions is Hausdorff, being homeomorphic to an open subset of the moduli
+space. A tuple is determined by its graph, a compact subset of the total space times the target,
+together with the base point and finitely many marks and parameters; the graph topology is induced
+by a Hausdorff distance. Since all fibres are nonempty and the projection of the family is
+continuous, this gives a metrizable topology on $U$.
+
+\subsection*{The centre (\texttt{Decode/Center.lean})}
+At $p=0$ and $\xi=0$ the correction vanishes, so the tuple is the central one and the readout is
+the origin of the slice.
+
+\subsection*{Small zeros are moduli points (\texttt{Decode/Moduli.lean})}
+By Regular the map is smooth and satisfies the equation. By Converge the tuple is close to the
+centre. It remains to check:
+\begin{itemize}
+\item the homology class. The nearby fibre collapses onto the central one preserving the
+fundamental class, and the two maps into $X$ are uniformly close, hence homotopic;
+\item the stabilizing marks. They are tangent to the incidence divisor at a fixed point of $X$,
+so by the embedding estimate they stay in the interior of the divisor.
+\end{itemize}
+
+\subsection*{Assembly (\texttt{Decode/Assemble.lean})}
+\emph{Automorphisms.} Every element of $\mathrm{Aut}(a)$ for the centre $a$ of the slice is the
+identity: it is obtained from the trivial automorphism group of the regular representative on the
+restricted side, after forgetting the auxiliary marks. By
+\texttt{SliceTrivialAut.Main.proved} this persists for all solutions near the centre. No case
+distinction on $A=B=\emptyset$ is needed.
+
+\emph{Readback.} Let $N$ be a neighbourhood of the central tuple on which solutions lie in $U$
+and have trivial automorphisms. A small zero has its tuple in $N$, so the readout of $\xi$ is that
+tuple and not the fallback value.
+
+\emph{Trace.} The base point is $g.D.\mathrm{base}(p)$, which is inverted on the base chart, and
+the tube logarithm recovers the correction field, hence the observation and the label.
+
+\emph{Projection.} The section difference is the class of the parameter modulo the supported
+coefficients. The central class vanishes because the centre lies in the zero locus, and the
+absolute coefficients of the label and of $\xi$ agree modulo the small subspace.
+
+\emph{Smoothness.} The domain of the class has no node if and only if all points of the fibre are
+smooth points of the family, which by the node atlas means $p_i \neq 0$ for all $i$.
+
+\emph{Regularity.} If the derivative of $\mathcal F_p$ at $\xi$ is surjective then
+\texttt{LinearAnalysis} gives a chart whose linearisation is surjective; together with trivial
+automorphisms, \texttt{Chart.criterion} gives a regular chart.
+
+\end{document}
