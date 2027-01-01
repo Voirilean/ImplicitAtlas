@@ -1,0 +1,8 @@
+\paragraph{兼容性维护：\texttt{TrajCompactEnergy/Basic.lean}。}
+\texttt{StableTrajectories.Match} 的字段 \texttt{glue}、\texttt{glue\_symm} 即将改为对无序节点关系
+$\mathrm{SameNode}\,T\,x\,y := \mathrm{GlueRel}(x,y)\lor\mathrm{GlueRel}(y,x)$ 陈述。
+本模块两处构造自同构（固定节点的圆柱面 Möbius 变换，以及一段主圆柱面的平移）。
+两处映射都逐边保持有序关系 \texttt{GlueRel}，故先证有序版本 \texttt{key}，
+再用 $\mathrm{Or.imp}\;\mathrm{key}(x,y)\;\mathrm{key}(y,x)$ 得到无序版本。
+证明写成 \texttt{first | 旧目标 | 新目标} 两支，在两种定义下都能编译；
+命题与定义均未改动。

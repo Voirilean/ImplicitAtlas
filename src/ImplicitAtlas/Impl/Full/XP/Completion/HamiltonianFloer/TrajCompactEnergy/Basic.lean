@@ -755,73 +755,92 @@ lemma bubble_deg_ge_three_of_const {k : ℕ} (a : FloerTrajectory σ γm γp k)
       posEnd_eq := fun j => by
         dsimp only; rw [if_neg (hc_ne_main j)]; rfl
       glue := fun x y hxy => by
-        have hfix_node : ∀ (nd : Fin a.tree.nBubble) (s : Fin 2),
-            preimageMap (Equiv.refl _) (fun b => if b = c then (φ m).toEquiv else Equiv.refl _)
-              (a.tree.bubbleNode nd s) = a.tree.bubbleNode nd s := by
-          intro nd s
-          unfold preimageMap
-          refine Prod.ext rfl ?_
-          dsimp only [Equiv.refl_apply]
-          split_ifs with hb
-          · have hmem : (a.tree.bubbleNode nd s).2 ∈ pts :=
-              Finset.mem_image.mpr ⟨(nd, s), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb⟩, rfl⟩
-            rcases hcov _ hmem with h1 | h2
-            · rw [h1]; exact (hφ_fix m).1
-            · rw [h2]; exact (hφ_fix m).2
-          · rfl
-        rcases hxy with ⟨nd, rfl, rfl⟩ | ⟨j, hj, rfl, rfl⟩
-        · rw [hfix_node nd 0, hfix_node nd 1]; exact Or.inl ⟨nd, rfl, rfl⟩
-        · refine Or.inr ⟨j, hj, ?_, ?_⟩
-          · unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [AN.FloerCylinderTree.posPoint, Equiv.refl_apply]
-            rw [if_neg (hc_ne_main j)]; rfl
-          · unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [AN.FloerCylinderTree.negPoint, Equiv.refl_apply]
-            rw [if_neg (hc_ne_main ⟨j.val + 1, hj⟩)]; rfl
+        have key : ∀ x y : a.tree.Preimage, a.tree.GlueRel x y →
+            a.tree.GlueRel (preimageMap (Equiv.refl _)
+              (fun b => if b = c then (φ m).toEquiv else Equiv.refl _) x)
+              (preimageMap (Equiv.refl _)
+              (fun b => if b = c then (φ m).toEquiv else Equiv.refl _) y) := by
+          intro x y hxy
+          have hfix_node : ∀ (nd : Fin a.tree.nBubble) (s : Fin 2),
+              preimageMap (Equiv.refl _) (fun b => if b = c then (φ m).toEquiv else Equiv.refl _)
+                (a.tree.bubbleNode nd s) = a.tree.bubbleNode nd s := by
+            intro nd s
+            unfold preimageMap
+            refine Prod.ext rfl ?_
+            dsimp only [Equiv.refl_apply]
+            split_ifs with hb
+            · have hmem : (a.tree.bubbleNode nd s).2 ∈ pts :=
+                Finset.mem_image.mpr ⟨(nd, s), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb⟩, rfl⟩
+              rcases hcov _ hmem with h1 | h2
+              · rw [h1]; exact (hφ_fix m).1
+              · rw [h2]; exact (hφ_fix m).2
+            · rfl
+          rcases hxy with ⟨nd, rfl, rfl⟩ | ⟨j, hj, rfl, rfl⟩
+          · rw [hfix_node nd 0, hfix_node nd 1]; exact Or.inl ⟨nd, rfl, rfl⟩
+          · refine Or.inr ⟨j, hj, ?_, ?_⟩
+            · unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [AN.FloerCylinderTree.posPoint, Equiv.refl_apply]
+              rw [if_neg (hc_ne_main j)]; rfl
+            · unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [AN.FloerCylinderTree.negPoint, Equiv.refl_apply]
+              rw [if_neg (hc_ne_main ⟨j.val + 1, hj⟩)]; rfl
+        first
+        | exact key x y hxy
+        | exact Or.imp (key x y) (key y x) hxy
       glue_symm := fun x y hxy => by
-        have hmob_inj : ∀ b, Function.Injective (fun z => (if b = c then (φ m).toEquiv else Equiv.refl _) z) := by
-          intro b; split_ifs
-          · exact (φ m).toEquiv.injective
-          · exact (Equiv.refl _).injective
-        have hfix_node : ∀ (nd : Fin a.tree.nBubble) (s : Fin 2),
-            preimageMap (Equiv.refl _) (fun b => if b = c then (φ m).toEquiv else Equiv.refl _)
-              (a.tree.bubbleNode nd s) = a.tree.bubbleNode nd s := by
-          intro nd s
-          unfold preimageMap
-          refine Prod.ext rfl ?_
-          dsimp only [Equiv.refl_apply]
-          split_ifs with hb
-          · have hmem : (a.tree.bubbleNode nd s).2 ∈ pts :=
-              Finset.mem_image.mpr ⟨(nd, s), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb⟩, rfl⟩
-            rcases hcov _ hmem with h1 | h2
-            · rw [h1]; exact (hφ_fix m).1
-            · rw [h2]; exact (hφ_fix m).2
-          · rfl
-        have hpre_inj : Function.Injective (preimageMap (Equiv.refl _)
-            (fun b => if b = c then (φ m).toEquiv else Equiv.refl _)) := by
-          intro u v huv
-          dsimp only [preimageMap, Equiv.refl_apply] at huv
-          have h1 : u.1 = v.1 := (Prod.mk.inj huv).1
-          have h2 := (Prod.mk.inj huv).2
-          apply Prod.ext h1
-          cases u; cases v; dsimp only at h1 h2; subst h1
-          exact hmob_inj _ h2
-        rcases hxy with ⟨nd, hx, hy⟩ | ⟨j, hj, hx, hy⟩
-        · exact Or.inl ⟨nd, hpre_inj (hx.trans (hfix_node nd 0).symm),
-            hpre_inj (hy.trans (hfix_node nd 1).symm)⟩
-        · have hpos : preimageMap (Equiv.refl _)
-              (fun b => if b = c then (φ m).toEquiv else Equiv.refl _) (a.tree.posPoint j) =
-              a.tree.posPoint j := by
-            unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [AN.FloerCylinderTree.posPoint, Equiv.refl_apply]
-            rw [if_neg (hc_ne_main j)]; rfl
-          have hneg : preimageMap (Equiv.refl _)
-              (fun b => if b = c then (φ m).toEquiv else Equiv.refl _) (a.tree.negPoint ⟨j.val + 1, hj⟩) =
-              a.tree.negPoint ⟨j.val + 1, hj⟩ := by
-            unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [AN.FloerCylinderTree.negPoint, Equiv.refl_apply]
-            rw [if_neg (hc_ne_main ⟨j.val + 1, hj⟩)]; rfl
-          exact Or.inr ⟨j, hj, hpre_inj (hx.trans hpos.symm), hpre_inj (hy.trans hneg.symm)⟩
+        have key : ∀ x y : a.tree.Preimage,
+            a.tree.GlueRel (preimageMap (Equiv.refl _)
+              (fun b => if b = c then (φ m).toEquiv else Equiv.refl _) x)
+              (preimageMap (Equiv.refl _)
+              (fun b => if b = c then (φ m).toEquiv else Equiv.refl _) y) →
+            a.tree.GlueRel x y := by
+          intro x y hxy
+          have hmob_inj : ∀ b, Function.Injective (fun z => (if b = c then (φ m).toEquiv else Equiv.refl _) z) := by
+            intro b; split_ifs
+            · exact (φ m).toEquiv.injective
+            · exact (Equiv.refl _).injective
+          have hfix_node : ∀ (nd : Fin a.tree.nBubble) (s : Fin 2),
+              preimageMap (Equiv.refl _) (fun b => if b = c then (φ m).toEquiv else Equiv.refl _)
+                (a.tree.bubbleNode nd s) = a.tree.bubbleNode nd s := by
+            intro nd s
+            unfold preimageMap
+            refine Prod.ext rfl ?_
+            dsimp only [Equiv.refl_apply]
+            split_ifs with hb
+            · have hmem : (a.tree.bubbleNode nd s).2 ∈ pts :=
+                Finset.mem_image.mpr ⟨(nd, s), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb⟩, rfl⟩
+              rcases hcov _ hmem with h1 | h2
+              · rw [h1]; exact (hφ_fix m).1
+              · rw [h2]; exact (hφ_fix m).2
+            · rfl
+          have hpre_inj : Function.Injective (preimageMap (Equiv.refl _)
+              (fun b => if b = c then (φ m).toEquiv else Equiv.refl _)) := by
+            intro u v huv
+            dsimp only [preimageMap, Equiv.refl_apply] at huv
+            have h1 : u.1 = v.1 := (Prod.mk.inj huv).1
+            have h2 := (Prod.mk.inj huv).2
+            apply Prod.ext h1
+            cases u; cases v; dsimp only at h1 h2; subst h1
+            exact hmob_inj _ h2
+          rcases hxy with ⟨nd, hx, hy⟩ | ⟨j, hj, hx, hy⟩
+          · exact Or.inl ⟨nd, hpre_inj (hx.trans (hfix_node nd 0).symm),
+              hpre_inj (hy.trans (hfix_node nd 1).symm)⟩
+          · have hpos : preimageMap (Equiv.refl _)
+                (fun b => if b = c then (φ m).toEquiv else Equiv.refl _) (a.tree.posPoint j) =
+                a.tree.posPoint j := by
+              unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [AN.FloerCylinderTree.posPoint, Equiv.refl_apply]
+              rw [if_neg (hc_ne_main j)]; rfl
+            have hneg : preimageMap (Equiv.refl _)
+                (fun b => if b = c then (φ m).toEquiv else Equiv.refl _) (a.tree.negPoint ⟨j.val + 1, hj⟩) =
+                a.tree.negPoint ⟨j.val + 1, hj⟩ := by
+              unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [AN.FloerCylinderTree.negPoint, Equiv.refl_apply]
+              rw [if_neg (hc_ne_main ⟨j.val + 1, hj⟩)]; rfl
+            exact Or.inr ⟨j, hj, hpre_inj (hx.trans hpos.symm), hpre_inj (hy.trans hneg.symm)⟩
+        first
+        | exact key x y hxy
+        | exact Or.imp (key x y) (key y x) hxy
       cylinder_eq := fun i b hb x _ => by
         dsimp only [Equiv.refl_apply]
         rw [add_zero]
@@ -910,75 +929,94 @@ lemma exists_bubble_node_of_const_main {k : ℕ} (a : FloerTrajectory σ γm γp
           exact mainShiftFun_posEnd a.tree i r
         · rfl
       glue := fun x y hxy => by
-        rcases hxy with ⟨nd, rfl, rfl⟩ | ⟨j, hj, rfl, rfl⟩
-        · refine Or.inl ⟨nd, ?_, ?_⟩
-          · unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [Equiv.refl_apply]
-            rw [if_neg (hnd_ne nd 0)]; rfl
-          · unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [Equiv.refl_apply]
-            rw [if_neg (hnd_ne nd 1)]; rfl
-        · refine Or.inr ⟨j, hj, ?_, ?_⟩
-          · unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [AN.FloerCylinderTree.posPoint, Equiv.refl_apply]
-            split_ifs with hji
-            · rw [a.tree.main_injective hji]
-              exact mainShiftFun_posEnd a.tree i r
-            · rfl
-          · unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [AN.FloerCylinderTree.negPoint, Equiv.refl_apply]
-            split_ifs with hji
-            · rw [a.tree.main_injective hji]
-              exact mainShiftFun_negEnd a.tree i r
-            · rfl
+        have key : ∀ x y : a.tree.Preimage, a.tree.GlueRel x y →
+            a.tree.GlueRel (preimageMap (Equiv.refl _)
+              (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _) x)
+              (preimageMap (Equiv.refl _)
+              (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _) y) := by
+          intro x y hxy
+          rcases hxy with ⟨nd, rfl, rfl⟩ | ⟨j, hj, rfl, rfl⟩
+          · refine Or.inl ⟨nd, ?_, ?_⟩
+            · unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [Equiv.refl_apply]
+              rw [if_neg (hnd_ne nd 0)]; rfl
+            · unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [Equiv.refl_apply]
+              rw [if_neg (hnd_ne nd 1)]; rfl
+          · refine Or.inr ⟨j, hj, ?_, ?_⟩
+            · unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [AN.FloerCylinderTree.posPoint, Equiv.refl_apply]
+              split_ifs with hji
+              · rw [a.tree.main_injective hji]
+                exact mainShiftFun_posEnd a.tree i r
+              · rfl
+            · unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [AN.FloerCylinderTree.negPoint, Equiv.refl_apply]
+              split_ifs with hji
+              · rw [a.tree.main_injective hji]
+                exact mainShiftFun_negEnd a.tree i r
+              · rfl
+        first
+        | exact key x y hxy
+        | exact Or.imp (key x y) (key y x) hxy
       glue_symm := fun x y hxy => by
-        have hmob_inj : ∀ b, Function.Injective (fun z =>
-            (if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _) z) := by
-          intro b; split_ifs
-          · exact (mainShiftEquiv a.tree i r).injective
-          · exact (Equiv.refl _).injective
-        have hpre_inj : Function.Injective (preimageMap (Equiv.refl _)
-            (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)) := by
-          intro u v huv
-          dsimp only [preimageMap, Equiv.refl_apply] at huv
-          have h1 : u.1 = v.1 := (Prod.mk.inj huv).1
-          have h2 := (Prod.mk.inj huv).2
-          apply Prod.ext h1
-          cases u; cases v; dsimp only at h1 h2; subst h1
-          exact hmob_inj _ h2
-        rcases hxy with ⟨nd, hx, hy⟩ | ⟨j, hj, hx, hy⟩
-        · have h0 : preimageMap (Equiv.refl _)
-              (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)
-              (a.tree.bubbleNode nd 0) = a.tree.bubbleNode nd 0 := by
-            unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [Equiv.refl_apply]
-            rw [if_neg (hnd_ne nd 0)]; rfl
-          have h1 : preimageMap (Equiv.refl _)
-              (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)
-              (a.tree.bubbleNode nd 1) = a.tree.bubbleNode nd 1 := by
-            unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [Equiv.refl_apply]
-            rw [if_neg (hnd_ne nd 1)]; rfl
-          exact Or.inl ⟨nd, hpre_inj (hx.trans h0.symm), hpre_inj (hy.trans h1.symm)⟩
-        · have hpos : preimageMap (Equiv.refl _)
-              (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)
-              (a.tree.posPoint j) = a.tree.posPoint j := by
-            unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [AN.FloerCylinderTree.posPoint, Equiv.refl_apply]
-            split_ifs with hji
-            · rw [a.tree.main_injective hji]
-              exact mainShiftFun_posEnd a.tree i r
-            · rfl
-          have hneg : preimageMap (Equiv.refl _)
-              (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)
-              (a.tree.negPoint ⟨j.val + 1, hj⟩) = a.tree.negPoint ⟨j.val + 1, hj⟩ := by
-            unfold preimageMap; refine Prod.ext rfl ?_
-            dsimp only [AN.FloerCylinderTree.negPoint, Equiv.refl_apply]
-            split_ifs with hji
-            · rw [a.tree.main_injective hji]
-              exact mainShiftFun_negEnd a.tree i r
-            · rfl
-          exact Or.inr ⟨j, hj, hpre_inj (hx.trans hpos.symm), hpre_inj (hy.trans hneg.symm)⟩
+        have key : ∀ x y : a.tree.Preimage,
+            a.tree.GlueRel (preimageMap (Equiv.refl _)
+              (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _) x)
+              (preimageMap (Equiv.refl _)
+              (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _) y) →
+            a.tree.GlueRel x y := by
+          intro x y hxy
+          have hmob_inj : ∀ b, Function.Injective (fun z =>
+              (if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _) z) := by
+            intro b; split_ifs
+            · exact (mainShiftEquiv a.tree i r).injective
+            · exact (Equiv.refl _).injective
+          have hpre_inj : Function.Injective (preimageMap (Equiv.refl _)
+              (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)) := by
+            intro u v huv
+            dsimp only [preimageMap, Equiv.refl_apply] at huv
+            have h1 : u.1 = v.1 := (Prod.mk.inj huv).1
+            have h2 := (Prod.mk.inj huv).2
+            apply Prod.ext h1
+            cases u; cases v; dsimp only at h1 h2; subst h1
+            exact hmob_inj _ h2
+          rcases hxy with ⟨nd, hx, hy⟩ | ⟨j, hj, hx, hy⟩
+          · have h0 : preimageMap (Equiv.refl _)
+                (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)
+                (a.tree.bubbleNode nd 0) = a.tree.bubbleNode nd 0 := by
+              unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [Equiv.refl_apply]
+              rw [if_neg (hnd_ne nd 0)]; rfl
+            have h1 : preimageMap (Equiv.refl _)
+                (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)
+                (a.tree.bubbleNode nd 1) = a.tree.bubbleNode nd 1 := by
+              unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [Equiv.refl_apply]
+              rw [if_neg (hnd_ne nd 1)]; rfl
+            exact Or.inl ⟨nd, hpre_inj (hx.trans h0.symm), hpre_inj (hy.trans h1.symm)⟩
+          · have hpos : preimageMap (Equiv.refl _)
+                (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)
+                (a.tree.posPoint j) = a.tree.posPoint j := by
+              unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [AN.FloerCylinderTree.posPoint, Equiv.refl_apply]
+              split_ifs with hji
+              · rw [a.tree.main_injective hji]
+                exact mainShiftFun_posEnd a.tree i r
+              · rfl
+            have hneg : preimageMap (Equiv.refl _)
+                (fun b => if b = a.tree.main i then mainShiftEquiv a.tree i r else Equiv.refl _)
+                (a.tree.negPoint ⟨j.val + 1, hj⟩) = a.tree.negPoint ⟨j.val + 1, hj⟩ := by
+              unfold preimageMap; refine Prod.ext rfl ?_
+              dsimp only [AN.FloerCylinderTree.negPoint, Equiv.refl_apply]
+              split_ifs with hji
+              · rw [a.tree.main_injective hji]
+                exact mainShiftFun_negEnd a.tree i r
+              · rfl
+            exact Or.inr ⟨j, hj, hpre_inj (hx.trans hpos.symm), hpre_inj (hy.trans hneg.symm)⟩
+        first
+        | exact key x y hxy
+        | exact Or.imp (key x y) (key y x) hxy
       cylinder_eq := fun j b hb x hx => by
         dsimp only [Equiv.refl_apply]
         by_cases hji : j = i
