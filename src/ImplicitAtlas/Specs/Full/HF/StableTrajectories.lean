@@ -24,7 +24,8 @@ diagram of Definition 7.2.1 (FA).
   (`AN.FloerSmoothBuilding`), and the pseudo-holomorphic equation for (10.2.1)
   (`FloerEquation`, the literal equation `J ∘ du = du ∘ j`, not a reformulation of `(C.1.1)`).
 * **Isomorphisms** (`FloerTrajectory.Match`, `FloerTrajectory.Iso`): `ι₁` a biholomorphic
-  isomorphism of the curves (branches, Möbius maps of the spheres, marked points and gluing),
+  isomorphism of the curves (branches, Möbius maps of the spheres, marked points and nodes, a node
+  being an unordered pair of points of the normalization, `SameNode`),
   `ι₂` an order preserving translation of each factor `ℝ`; `u = (id × ι₂⁻¹) ∘ u' ∘ ι₁`,
   `ℓ = ℓ' ∘ ι₂`.  `IsStable`: the automorphism group (`Aut`) is finite.  `FloerModuli σ p q`
   (`M(σ,p,q)`) is the set of isomorphism classes of stable trajectories (`Quot`).
@@ -216,10 +217,23 @@ def preimageMap {k : ℕ} {T T' : AN.FloerCylinderTree k} (br : T.Branch ≃ T'.
     (mob : T.Branch → AN.RiemannSphere ≃ AN.RiemannSphere) : T.Preimage → T'.Preimage :=
   fun q => (br q.1, mob q.1 q.2)
 
+/-- `x` and `y` are the two sides of one elementary node of the glued curve, in either order.  A
+node of a nodal curve is an unordered pair of points of the normalization (Pardon, Definition 9.1.1,
+used in Definition 10.2.2), while `AN.FloerCylinderTree.GlueRel` lists the sides of a bubble node
+only as `bubbleNode n 0`, `bubbleNode n 1`.  Isomorphisms of trajectories preserve this unordered
+relation, so they may interchange the two sides of a bubble node. -/
+def SameNode {k : ℕ} (T : AN.FloerCylinderTree k) (x y : T.Preimage) : Prop :=
+  T.GlueRel x y ∨ T.GlueRel y x
+
+theorem SameNode.symm {k : ℕ} {T : AN.FloerCylinderTree k} {x y : T.Preimage}
+    (h : SameNode T x y) : SameNode T y x :=
+  Or.symm h
+
 /-- A **match** of Floer trajectories `a`, `b` with the same number `k` of pieces, possibly over
 different simplices and with different asymptotics: a biholomorphic isomorphism `ι₁` of the
 nodal curves of type `(0,2)` (a bijection of the branches with a biholomorphism of each sphere,
-compatible with the marked points and the gluing), an order preserving translation `ι₂`
+compatible with the marked points and the unordered nodes `SameNode`), an order preserving
+translation `ι₂`
 (`shift i` on the `i`-th factor `ℝ`), `u' ∘ ι₁ = (id × ι₂) ∘ u` on the building, and the three
 relations `Rl` (on the points `ℓ(s)` of the simplices), `Rv` (on the vertices `vⱼ`) and `Ro` (on
 the capped orbits) with `ℓ' ∘ ι₂ ~ ℓ`.  For `Rl, Rv, Ro` the equalities this is an isomorphism. -/
@@ -238,10 +252,10 @@ structure FloerTrajectoryData.Match {m n k : ℕ} {σ : AN.FloerHamiltonianSimpl
   mob_symm_holomorphic : ∀ c, MDifferentiable 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) (mob c).symm
   negEnd_eq : ∀ i, mob (a.tree.main i) (a.tree.negEnd i) = b.tree.negEnd i
   posEnd_eq : ∀ i, mob (a.tree.main i) (a.tree.posEnd i) = b.tree.posEnd i
-  glue : ∀ x y : a.tree.Preimage, a.tree.GlueRel x y →
-    b.tree.GlueRel (preimageMap branch mob x) (preimageMap branch mob y)
+  glue : ∀ x y : a.tree.Preimage, SameNode a.tree x y →
+    SameNode b.tree (preimageMap branch mob x) (preimageMap branch mob y)
   glue_symm : ∀ x y : a.tree.Preimage,
-    b.tree.GlueRel (preimageMap branch mob x) (preimageMap branch mob y) → a.tree.GlueRel x y
+    SameNode b.tree (preimageMap branch mob x) (preimageMap branch mob y) → SameNode a.tree x y
   cylinder_eq : ∀ (i : Fin k) (c : a.tree.Branch), a.tree.pieceOf c = i →
     ∀ x ∈ AN.cylinderDomain a.tree.main a.tree.negEnd a.tree.posEnd i c,
       b.tree.cylinder i (branch c) (mob c x) =
@@ -252,6 +266,20 @@ structure FloerTrajectoryData.Match {m n k : ℕ} {σ : AN.FloerHamiltonianSimpl
     ∀ x ∈ AN.cylinderDomain a.tree.main a.tree.negEnd a.tree.posEnd i c,
       b.building.map i (branch c) (mob c x) = a.building.map i c x
   orbit_rel : ∀ j, Ro ⟨_, a.building.orbit j⟩ ⟨_, b.building.orbit j⟩
+
+/-- A match carries the two sides `q_{i+1}` of the `i`-th breaking node of `a` to the two sides of
+the `i`-th breaking node of `b`, preserving the index `i` and which piece each side lies on. -/
+theorem FloerTrajectoryData.Match.preimageMap_breakingNode {m n k : ℕ}
+    {σ : AN.FloerHamiltonianSimplex symp m} {σ' : AN.FloerHamiltonianSimplex symp n}
+    {γm : σ.Orbit 0} {γp : σ.Orbit (Fin.last m)} {γm' : σ'.Orbit 0} {γp' : σ'.Orbit (Fin.last n)}
+    {Rl : AN.FloerSimplex m → AN.FloerSimplex n → Prop} {Rv : Fin (m + 1) → Fin (n + 1) → Prop}
+    {Ro : (Σ v, σ.Orbit v) → (Σ v, σ'.Orbit v) → Prop}
+    {a : FloerTrajectoryData σ γm γp k} {b : FloerTrajectoryData σ' γm' γp' k}
+    (e : FloerTrajectoryData.Match Rl Rv Ro a b) (i : Fin k) (h : i.val + 1 < k) :
+    preimageMap e.branch e.mob (a.tree.posPoint i) = b.tree.posPoint i ∧
+      preimageMap e.branch e.mob (a.tree.negPoint ⟨i.val + 1, h⟩) =
+        b.tree.negPoint ⟨i.val + 1, h⟩ :=
+  ⟨Prod.ext (e.main_eq _) (e.posEnd_eq _), Prod.ext (e.main_eq _) (e.negEnd_eq _)⟩
 
 /-- The original solved Match constructor and projections are retained;
 their geometric fields agree exactly with the raw Match. -/
@@ -270,10 +298,10 @@ structure FloerTrajectory.Match {m n k : ℕ} {σ : AN.FloerHamiltonianSimplex s
   mob_symm_holomorphic : ∀ c, MDifferentiable 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) (mob c).symm
   negEnd_eq : ∀ i, mob (a.tree.main i) (a.tree.negEnd i) = b.tree.negEnd i
   posEnd_eq : ∀ i, mob (a.tree.main i) (a.tree.posEnd i) = b.tree.posEnd i
-  glue : ∀ x y : a.tree.Preimage, a.tree.GlueRel x y →
-    b.tree.GlueRel (preimageMap branch mob x) (preimageMap branch mob y)
+  glue : ∀ x y : a.tree.Preimage, SameNode a.tree x y →
+    SameNode b.tree (preimageMap branch mob x) (preimageMap branch mob y)
   glue_symm : ∀ x y : a.tree.Preimage,
-    b.tree.GlueRel (preimageMap branch mob x) (preimageMap branch mob y) → a.tree.GlueRel x y
+    SameNode b.tree (preimageMap branch mob x) (preimageMap branch mob y) → SameNode a.tree x y
   cylinder_eq : ∀ (i : Fin k) (c : a.tree.Branch), a.tree.pieceOf c = i →
     ∀ x ∈ AN.cylinderDomain a.tree.main a.tree.negEnd a.tree.posEnd i c,
       b.tree.cylinder i (branch c) (mob c x) =

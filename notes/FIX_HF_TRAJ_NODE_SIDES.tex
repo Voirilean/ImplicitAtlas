@@ -1,0 +1,71 @@
+\section*{FIX\_HF\_TRAJ\_NODE\_SIDES}
+Pardon, arXiv:1309.2370v6: Definition 10.2.2 (an isomorphism of Floer
+trajectories is an isomorphism of nodal curves of type $(0,2)$),
+Definition 9.1.1 and the normalization of Appendix B.1. A node is an
+\emph{unordered} pair of points of the normalization.
+
+\paragraph{Defect.}
+\texttt{AN.FloerCylinderTree.GlueRel} lists a bubble node in one
+direction only, \texttt{bubbleNode n 0} $\to$ \texttt{bubbleNode n 1},
+and no field of \texttt{FloerCylinderTree} fixes which side is called
+$0$. The fields \texttt{glue}, \texttt{glue\_symm} of
+\texttt{FloerTrajectoryData.Match} and \texttt{FloerTrajectory.Match}
+preserved \texttt{GlueRel} directionally, so isomorphisms remembered the
+labelling of the two sides.
+
+\paragraph{Counterexample (derived by hand; not machine verified).}
+Take $X=S^2$, a small autonomous height function, $n=0$, $p$ a critical
+point, $\gamma_-=(p,D)$, $\gamma_+=(p,D\#[S^2])$. Let $a$ have $k=1$,
+the main cylinder constant at $p$, and one bubble $u=\mathrm{id}_{S^2}$
+attached by \texttt{bubbleNode 0 = ![(main,1), (bub,w)]} with $u(w)=p$.
+Let $b$ be the same data with \texttt{![(bub,w), (main,1)]}. Both are
+stable. With directed matching $[a]\neq[b]$: ``some \texttt{GlueRel}
+pair starts on the main branch and ends off it'' is invariant under a
+directed match, holds for $a$ and fails for $b$. But
+\texttt{glueSetoid}, the glued curve and the graphs of $a$ and $b$
+coincide, and rigidifying marks transport from $a$ to $b$, so every
+Gromov open set containing $[a]$ contains $[b]$. Hence
+\texttt{T2Space} fails for every graph metric, both in
+\texttt{GromovBasisAndT2Step} and in
+\texttt{FloerModuliCompactHausdorff} (and therefore in
+\texttt{TrajectoriesAll}). The existence of this instance in Lean,
+including the genus zero Deligne--Mumford data and the geometric
+hypotheses of those statements, has not been checked.
+
+\paragraph{Repair.}
+In \texttt{Specs/Full/HF/StableTrajectories.lean}:
+\[
+  \texttt{SameNode}\,T\,x\,y \;:=\;
+  T.\texttt{GlueRel}\,x\,y \;\lor\; T.\texttt{GlueRel}\,y\,x .
+\]
+Both \texttt{Match} structures require \texttt{glue} and
+\texttt{glue\_symm} for \texttt{SameNode} on both sides. For the pair
+above the identity of branches and spheres is now an isomorphism.
+\texttt{GlueRel}, \texttt{glueSetoid}, \texttt{FibreGlueRel},
+\texttt{markedCollapseRel}, the product and rotated trajectory
+structures, the topology and all target statements are unchanged.
+
+\paragraph{Added lemmas.}
+\texttt{SameNode.symm}, and
+\texttt{FloerTrajectoryData.Match.preimageMap\_breakingNode}: a match
+sends \texttt{posPoint i} to \texttt{posPoint i} and
+\texttt{negPoint (i+1)} to \texttt{negPoint (i+1)}
+(from \texttt{main\_eq}, \texttt{posEnd\_eq}, \texttt{negEnd\_eq}).
+So the sides of a breaking node are never interchanged.
+
+\paragraph{Downstream.}
+\texttt{Impl/Full/HF/StableTrajectories/Isomorphism.lean}
+(\texttt{trajectoryIsoEquivalence}) and
+\texttt{.../HamiltonianFloer/TrajAction/Recapping.lean} compile without
+change. \texttt{Impl/Full/HF/MorseStabPoint/Main.lean} builds an isomorphism from the
+directed relation; it was adapted beforehand by the card
+\texttt{FIX\_HF\_MORSE\_STAB\_GLUE}, in a form that compiles with both versions of
+the specification. This card removes the obstruction above; it does not prove
+compactness or Hausdorffness.
+
+\paragraph{Remark on stability (hand argument).}
+An automorphism in the new sense permutes the finitely many ordered
+pairs of node sides, and the automorphisms in the old sense are the
+stabilizer of the subset \texttt{GlueRel}. So the old group has finite
+index in the new one, and \texttt{IsStable} selects the same
+trajectories as before.
