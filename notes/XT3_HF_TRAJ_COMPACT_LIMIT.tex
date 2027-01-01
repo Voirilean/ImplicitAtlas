@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{XT3\_HF\_TRAJ\_COMPACT\_LIMIT: Conditional Parent Reduction for Limit Trajectory Extraction and Whole-Graph Convergence}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Scope and Honest Status}
+This document describes the zero-\texttt{sorry} conditional parent reduction of
+\texttt{ImplicitAtlas.Full.HF.TrajCompactSplit.TrajCompactLimitStep}
+(Pardon, arXiv:1309.2370v6, \S9.1, Appendices~B.9, C.9, B.11, C.11, and \S C.13.1;
+McDuff--Salamon, 2nd ed., Ch.~4--5; Salamon, \emph{Lectures on Floer Homology}, \S1.5)
+into five mutually independent (\texttt{dependsOn = []}) flat \texttt{PROOF} child obligations
+declared in \texttt{src/ImplicitAtlas/Specs/Full/HF/TrajCompactLimitSplit.lean}.
+The full mathematical target \texttt{TrajCompactLimitStep} remains conditional on the
+completion of those five child obligations.
+
+\section{Witness-Preserving Architecture and Analytic Bridges}
+All five children thread a single marked subsequence
+$S : \mathrm{FloerMarkedSeq}\ D\ x$ over a single canonical genus-$0$ universal family
+$(C, A, D)$ (\texttt{Genus0DMData C A}, \texttt{GW.ContinuousFibres C}, $D.\mathrm{curves} = C$),
+with zero quantifier inversion and zero over-strengthening beyond the hypotheses of
+\texttt{TrajCompactLimitStep}:
+\begin{enumerate}
+  \item \textbf{Genus-$0$ domain limit and cross-ratio cylinder coordinates}
+  (\texttt{FloerDomainLimit S}): decomposes the rigid genus-$0$ limit curve $S.C_{\mathrm{lim}}$
+  into its dual tree of Riemann spheres (via \texttt{DM.Impl.Uniformization.genusZeroUniformization}),
+  extracts the unique chain of $k \ge 1$ main spheres from $x^-$ to $x^+$ and attached bubble
+  trees, and uses the continuous forget-and-stabilize cross-ratio maps
+  $\mathrm{PointedClasses}\ 0\ (2 + S.r) \to \mathrm{StableClasses}\ 0\ 4 \simeq_t
+  \mathrm{PointedClasses}\ 0\ 3 \simeq_t \mathbb{CP}^1$ (from \texttt{Genus0DMData.lastSection}
+  and \texttt{Genus0DMData.reorder}, fixing marks $0, 1$) to determine the limit cylinder
+  coordinates, rigid auxiliary marking $L_{\mathrm{lim}}$ matching $S.C_{\mathrm{lim}}$,
+  eventually surjective monotone piece-index map $\mathrm{pieceIdx}\ m : \mathrm{Fin}\ k \to
+  \mathrm{Fin}\ k_m$ (\texttt{pieceIdx\_surj}), piece-wise $(t, s - s_{\mathrm{shift}})$
+  convergence, and breaking-node/end divergence.
+  \item \textbf{Fixed closed symplectic graph target}
+  (\texttt{FloerGraphTarget $\sigma$}, pure target geometry independent of $S, C, A, D$):
+  constructs a fixed closed symplectic product manifold $(M_{\mathrm{big}}, J_{\mathrm{big}})$
+  (realized as $X \times T^2 \times T^{2n}$ via the everywhere-monotone smooth surjection
+  $x_j(\theta) = \prod_{k \ge j} \sin^2(\theta_k)$ into $\Delta^n = \mathrm{floerSimplex}\ n$
+  and the global smooth Morse flow $\Phi_{\psi(s)}$ preserving $\Delta^n$, so composition with
+  $\sigma.\mathrm{hamiltonian}$ and $\sigma.\mathrm{almostComplex}$ on
+  $\mathrm{floerSimplex}\ n \times \mathrm{univ}$ is $C^\infty$ everywhere) lifting local Floer
+  trajectories to $J_{\mathrm{big}}$-holomorphic maps with two-sided energy comparison and literal
+  \texttt{FloerEquation} recovery. This lets Child~4 invoke the already-proved
+  \texttt{GW.GromovLocal.Basic.proved} directly on smooth discs, bubble necks in node normal form,
+  and removable singularities on both main and bubble branches.
+  \item \textbf{Broken Morse limit} (\texttt{FloerMorseLimit S Dom}): extracts a subsequence
+  $\psi_2$ and \texttt{AN.FloerMorsePath n Dom.k} via \texttt{ContinuationAll}, using
+  \texttt{morseVariationOn} no-concentration to force vertex matching
+  $0 = v_0^- \le v_0^+ = v_1^- \le \dots = n$ and simplex convergence at all punctured and
+  marked/breaking points.
+  \item \textbf{Interior equicontinuity, smooth solved limit, and visibility}
+  (\texttt{FloerInteriorLimit S Dom ML}): applies \texttt{CurvePatch} normal forms and
+  \texttt{GW.GromovLocal.Basic.proved} to the lifted maps in $M_{\mathrm{big}}$ to obtain
+  interior and bubble-neck equicontinuity, extract the limit map with bubble-node matching,
+  remove isolated singularities at all bubble nodes on main and bubble branches, verify the
+  literal \texttt{UncappedFloerEquation} and finite cylinder energy, and prove
+  \texttt{HasStableComponent} (immediate for $n > 0$; via no-concentration, local energy
+  convergence, and $\min(\delta_{\mathrm{bub}}, \delta_{\mathrm{cyl}}) > 0$ for $n = 0$).
+  \item \textbf{Breaking-neck orbit asymptotics and whole-graph Hausdorff convergence}
+  (\texttt{TrajCompactLimitBreakingStep}): applies \texttt{FloerLocalFacts.breakingNeck} (and
+  \texttt{FloerEnergyFacts.bubbleGap} for constant bubble trees inside breaking necks) to extract
+  and match uncapped asymptotic orbits across all breaking nodes and ends, control breaking-neck
+  oscillation, and prove Hausdorff convergence of \texttt{wholeGraph} in
+  $\mathrm{GraphSpace}\ X\ n \times \mathrm{PointedClasses}\ 0\ (2 + S.r)$, producing
+  \texttt{Nonempty (FloerLimitData S)}.
+\end{enumerate}
+
+\section{Five Flat Child Obligations}
+All five children carry \texttt{dependsOn = []} and disjoint sibling implementation directories
+under \texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/}:
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_DOMAIN} (\texttt{TrajCompactLimitDomain}):
+  \texttt{TrajCompactLimitDomainStep}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_GRAPH\_TARGET} (\texttt{TrajCompactLimitGraphTarget}):
+  \texttt{TrajCompactLimitGraphTargetStep}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_MORSE} (\texttt{TrajCompactLimitMorse}):
+  \texttt{TrajCompactLimitMorseStep}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_INTERIOR} (\texttt{TrajCompactLimitInterior}):
+  \texttt{TrajCompactLimitInteriorStep}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_BREAKING} (\texttt{TrajCompactLimitBreaking}):
+  \texttt{TrajCompactLimitBreakingStep}.
+\end{enumerate}
+
+\end{document}
