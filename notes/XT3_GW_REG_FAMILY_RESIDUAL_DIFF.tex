@@ -1,0 +1,11 @@
+\section{Pardon B.8.2: Uniform Differential and Quadratic Remainder Estimate}
+
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamilyResidual.UniformDifferentialBound} by combining four independent sub-lemmas:
+\begin{enumerate}
+  \item \texttt{UniformMovingPoints} (\texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_PTS}): uniform $C^2$ coordinate parameterization of the moving marked points $w.\mathrm{pts}(p,\xi,i)$ in fixed core charts.
+  \item \texttt{UniformPointwiseDiff} (\texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_POINTWISE}): domain membership $\xi \in w.\mathrm{dom}(p)$, $\mathbb{R}$-linearity of the pointwise directional derivative $\mathrm{diffForm}(w,p,\xi,\zeta)$ in $\zeta$, and the algebraic $(0,1)$-form conditions in \texttt{TargetSq}.
+  \item \texttt{UniformCoreDiff} (\texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_CORE}): \texttt{CompactSq} existence on core disks, Lipschitz difference bound against $w.\mathrm{form}\,p\,((w.f\,p).D\,\zeta)$, and quadratic Fr\'echet remainder bound on core disks.
+  \item \texttt{UniformNeckDiff} (\texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_NECK}): \texttt{CylSq} existence on necks/ends, Lipschitz difference bound, and quadratic Fr\'echet remainder bound on necks/ends (independent of moving marked points since the perturbation vanishes on \texttt{g.c.middle p 1}).
+\end{enumerate}
+
+Using \texttt{w.SpacesAt p}, \texttt{CompactSq.unique}, and \texttt{CylSq.unique}, the pointwise directional derivative lifts uniquely to a bounded linear operator $L : (w.f\,p).X \to_L (w.f\,p).H$ satisfying $\|L - (w.f\,p).D\| \le C \|\xi\|$ and $\|(w.f\,p).F(\xi + h) - (w.f\,p).F(\xi) - L(h)\| \le C \|h\|^2$, which yields \texttt{HasFDerivAt (w.f p).F L ξ} and hence \texttt{(family I g w σ).Differential}.
