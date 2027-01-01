@@ -1748,6 +1748,11 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientTransition.Rigidit
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Basic
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Regular
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Topology
+import ImplicitAtlas.Impl.Full.GW.ChartLaws.Foot
+import ImplicitAtlas.Impl.Full.GW.ChartLaws.FootEmpty
+import ImplicitAtlas.Impl.Full.GW.ChartLaws.Germ
+import ImplicitAtlas.Impl.Full.GW.ChartLaws.Main
+import ImplicitAtlas.Impl.Full.GW.ChartLaws.Track
 import ImplicitAtlas.Impl.Full.GW.ChartLinearization.Main
 import ImplicitAtlas.Impl.Full.GW.ChartSeparated.Basic
 import ImplicitAtlas.Impl.Full.GW.CoveringReduction.Main

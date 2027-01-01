@@ -1,0 +1,43 @@
+\section*{XT3\_GW\_ATLAS\_CHART\_LAWS：图卡律与 footprint 开性}
+
+出处：J.~Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, \S 9.2（定义 9.2.3--9.2.5，定理 9.2.10）。
+
+\subsection*{结论}
+\texttt{ImplicitAtlas.Impl.Full.GW.ChartLaws.Main.proved}：在 $D$ 与模空间度量相容、图册全纯、
+每个 $\tau_I$ 满足 \texttt{Vertical.TopologyFor} 时，\texttt{ChartLaws} 的五条全部成立。
+
+\subsection*{四条现成部分}
+Hausdorff 性来自 \texttt{ChartSeparated.Basic.proved}（辅助标号重排的连续性取自
+\texttt{DMClassify.Basic.proved}）；群作用、障碍坐标的连续性与正则轨迹不变性来自
+\texttt{ChartEquivariance.Basic.proved}。
+
+\subsection*{footprint 开性}
+设 $x\in U_{IK}$，代表元为 $(u,C)$。对每个 $\alpha\in K\setminus I$，$u$ 与 $D_\alpha$ 横截相交于
+$r_\alpha$ 个非特殊点，补上这些标记点后的曲线同构于 $C_\alpha\to M_\alpha$ 的某条纤维。需证这两条在
+$x$ 附近保持。
+
+\paragraph{交点追踪（\texttt{Track.lean}）。}
+在曲线族的坐标片与 $D_\alpha$ 的适配图卡下，把交点方程写成二维方程组；横截性给出线性化满射，
+由参数化不动点得到每个交点附近唯一的交点，并且新交点仍横截
+（\texttt{exists\_unique\_transverse\_track}）。图的 Hausdorff 接近排除了别处出现新交点，两两不交的
+邻域给出单射，从而交点个数恰为 $r_\alpha$。
+
+\paragraph{纤维同构的延续（\texttt{Germ.lean}）。}
+\texttt{exists\_family\_germ}：把带 $r_\alpha$ 个附加点的标记曲线局部重标记到
+$\overline{\mathcal M}_{g,n+r_\alpha}$ 的坐标片上，经 $\alpha$ 的 presentation 拉回到 $M_\alpha$，
+于是邻近的任意重标记曲线仍同构于某条纤维（允许辅助标号置换）。
+\texttt{incident\_identified\_of\_family} 由“交点列表 + 横截 + 纤维同构”直接得到
+\texttt{incident} 与 \texttt{IsFibreIdentification}。
+
+\paragraph{$I\neq\emptyset$（\texttt{Foot.lean}）。}
+拓扑是图拓扑。用某个 $\beta\in I$ 的 $\varphi_\beta$ 给出定义域曲线的参数，邻近点是同一坐标片上的
+图；上面两步给出开邻域。对有限个 $\alpha\in K\setminus I$ 取交。
+
+\paragraph{$I=\emptyset$（\texttt{FootEmpty.lean}）。}
+拓扑是 Gromov 拓扑，邻域基是某个 rigidification 的 \texttt{forgottenBall}。取 rigidification
+对应的曲线坐标片，\texttt{forgottenBall\_to\_patch} 把小球中的点提升为坐标片纤维上的全纯图，图像
+Hausdorff 接近中心图像。在适配图卡中用
+\texttt{exists\_unique\_transverse\_intersection} 解出每个交点，法向满射通过正规化的再参数化与
+图卡在两种表述之间转换；紧性给出“别处无交点”。对有限多个 $\alpha$ 固定同一个坐标片，邻域取交、
+半径取最小，从而\emph{同一个}代表元对所有 $\alpha$ 同时满足条件。
