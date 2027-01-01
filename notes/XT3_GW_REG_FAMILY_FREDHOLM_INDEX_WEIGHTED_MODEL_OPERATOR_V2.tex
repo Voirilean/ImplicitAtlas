@@ -1,0 +1,22 @@
+\section*{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_MODEL\_OPERATOR\_V2}
+
+目标：对每个好的 presentation 与好的 $W$，当 $p$ 靠近 $0$ 时，具体的加权图册
+\texttt{modelWeightedAtlasData} 上存在 \texttt{WeightedOperatorData}：椭圆算子族、容许的柱端谱数据和弱方程实现。
+
+\subsection*{归约}
+规格文件定义 \texttt{locResidual}（固定标记点与扰动参数时，预粘合映射处的残差）、\texttt{Lin}、\texttt{Realizes}，
+以及三个子命题 \texttt{ChartStatement}、\texttt{CoreStatement}、\texttt{EndStatement}。
+
+\begin{enumerate}
+\item \texttt{Lin w p}（本归约直接证明，\texttt{Operator/Lin.lean}）：对 $\xi\in$ \texttt{FrozenSubspace}，
+$(w.f\,p).D\,\xi$ 的形式等于固定标记点残差沿 $s\mapsto s\xi$ 在 $0$ 处的导数。理由：$\xi$ 的扰动系数为零，且
+$\xi$ 在标记点处为零，所以沿这条射线扰动参数与标记点都不动（标记点由 \texttt{dom} 中的唯一性确定），
+于是 \texttt{EquationAt} 给出的导数就是固定标记点残差的导数。
+\item 子卡 \texttt{CHART}：存在实现线性化的光滑椭圆图卡算子。
+\item 子卡 \texttt{CORE}：任何这样的算子在穿孔核心上自然，且满足核心弱方程。
+\item 子卡 \texttt{ENDS}：任何这样的算子决定容许、可粘合的端算子，且满足端弱方程。
+\end{enumerate}
+父卡装配（\texttt{Operator/Basic.lean}）在 $0$ 的同一邻域上取四者，先取 \texttt{CHART} 的算子，
+再代入 \texttt{CORE} 与 \texttt{ENDS}；\texttt{IsWeakImage} 的两个合取项分别是核心部分与端部分，没有接缝。
+\texttt{admissible} 的其余字段来自图册本身，$6\le k$ 与 $0<\delta<1$ 来自 \texttt{g.Good}，
+主端指标集为空（气泡端不是主端）。
