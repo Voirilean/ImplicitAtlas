@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Notes for \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_DOMAIN\_TREE}}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This card proves \texttt{TrajCompactLimitDomainTreeStep}, the first child obligation of the flat 3-child split of \texttt{TrajCompactLimitDomainStep} (\texttt{Pardon}, arXiv:1309.2370v6, \S\S 9.1, B.9, C.9). It consists of two parts:
+\begin{enumerate}
+  \item \textbf{Dual-tree uniformization} (\texttt{Uniformize.lean}, built on \texttt{DualTree.lean}): given \texttt{TreePresentationAll} and any rigid stable genus-$0$ nodal curve $C_{\lim} \in \overline{\mathcal{M}}_{0,2+r}$ ($r > 0$), construct a Floer cylinder tree $T : \texttt{AN.FloerCylinderTree } k$ and rigid auxiliary marks $L : \texttt{FloerAuxMarks } T \; r$ whose coarse moduli point equals that of $C_{\lim}$.
+  \item \textbf{Combinatorial stability and cylinder-coordinate uniqueness} (\texttt{Combinatorics.lean}): for any \texttt{FloerAuxMarks } $T \; r$, establish that every auxiliary mark lifts to a punctured point of its piece, every piece carries at least one auxiliary mark, every bubble component carries at least two distinct auxiliary marks with the same cylinder coordinate as the bubble attachment point, and every non-nodal punctured point on the main component is uniquely determined by its cylinder coordinate.
+\end{enumerate}
+
+\section{Proof Architecture}
+\subsection{\texttt{DualTree.lean}}
+For any nodal curve $A$ of arithmetic genus $0$ with $2+r$ marks, each connected component of the normalization $N$ is a compact connected Riemann surface of genus $0$ biholomorphic to $\mathbb{CP}^1$ (via \texttt{SphereRigidity}). The dual graph on $\pi_0(N)$ with edges indexed by nodes is connected and satisfies $|\pi_0(N)| = |E| + 1$ (from $g(A) = 0$), hence is a tree: removing any node splits $\pi_0(N)$ into two disjoint non-empty half-trees (\texttt{side}) with a well-defined nesting and acyclicity structure.
+
+\subsection{\texttt{Uniformize.lean}}
+Given a rigid stable genus-$0$ curve $C_{\lim}$:
+\begin{itemize}
+  \item Lift the two distinguished marks $m_0, m_1$ to smooth points $x_0, x_1 \in N$ and extract the unique simple spine path $K_0, \dots, K_{k-1}$ in the dual tree from $[x_0]$ to $[x_1]$ using half-tree nesting.
+  \item Partition the remaining edges into bubble nodes $E_{\mathrm{bub}} = E \setminus E_{\mathrm{spine}}$, inducing the piece assignment $\mathrm{pieceOf} : \pi_0(N) \to \mathrm{Fin}\,k$ whose fibers are connected bubble trees attached to each main sphere $K_i$.
+  \item Uniformize each component $K \in \pi_0(N)$ via $\varphi_K : K \xrightarrow{\sim} \mathbb{CP}^1$, post-composing on main components $K_i$ with a M\"obius transformation (\texttt{sphere\_move\_two}) sending the negative end to $0$ and the positive end to $\infty$. Define the cylinder map $z \mapsto (\arg z, \log |z|)$ on main components and constant equal to the attachment value on bubble components.
+  \item Obtain a presentation $P : \texttt{FloerCurvePresentation } T$ from \texttt{TreePresentationAll}, assemble the biholomorphism $\mathrm{lift} : C_{\lim}.N \xrightarrow{\sim} P.\mathrm{marked}.N$ and induced curve bijection $\mathrm{hom} : C_{\lim}.C \xrightarrow{\sim} P.\mathrm{marked}.C$, transport the $r$ auxiliary marks via \texttt{GW.legalMarks\_map}, and transfer stability and rigidity along the resulting \texttt{GW.MarkedCurve.Iso}.
+\end{itemize}
+
+\subsection{\texttt{Combinatorics.lean}}
+For any $L : \texttt{FloerAuxMarks } T \; r$:
+\begin{itemize}
+  \item Every auxiliary mark is smooth and distinct from the two ends, hence lifts to a punctured point of its piece.
+  \item If a main piece $i$ had no auxiliary mark in its punctured normalization (or a bubble tree component had fewer than two distinct auxiliary marks), one constructs a non-trivial automorphism of $L.\mathrm{markedCurve}$ fixing all special points (a dilation $z \mapsto c z$ on the main sphere or a M\"obius automorphism fixing the attachment point and at most one additional mark on an extremal bubble leaf), contradicting stability (\texttt{DM.IsStable}).
+  \item On any piece $i$, bubble points map to the cylinder coordinate of their attachment node on the main sphere, so any non-nodal punctured point $(T.\mathrm{main}\,i, x_0)$ has a unique preimage under \texttt{T.cylinder } $i$ by bijectivity of \texttt{T.cylinder } $i$ on the punctured main sphere.
+\end{itemize}
+
+\end{document}
