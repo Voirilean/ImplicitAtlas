@@ -1,0 +1,53 @@
+\section{Unique Continuation for First-Order $C^1$ Almost Complex Elliptic Systems (\texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_UCP})}
+
+\subsection{Goal and Statement}
+We prove \texttt{ImplicitAtlas.Full.GW.AtlasFamily.FredholmParts.UniqueContinuation} (exported as \texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fredholm.UniqueContinuation.Basic.proved}):
+let $E$ be a finite-dimensional real normed space, $\Omega \subseteq \mathbb{C}$ a preconnected open set, $J : \mathbb{C} \to E \to_L[\mathbb{R}] E$ a $C^1$ family on $\Omega$ satisfying $J(z)^2 = -\mathrm{id}$ for all $z \in \Omega$, and $v : \mathbb{C} \to E$ a $C^1$ map on $\Omega$ satisfying
+\[
+  \|\partial_s v(z) + J(z)\,\partial_t v(z)\| \le C \|v(z)\| \qquad (z \in \Omega).
+\]
+If $v$ vanishes on a neighborhood of some $z_0 \in \Omega$, then $v \equiv 0$ on $\Omega$.
+This is the unique continuation principle used in Pardon (arXiv:1309.2370v6, B.5.3 and B.7.3).
+
+\subsection{Proof Architecture and Lean Declarations}
+
+\paragraph{1. Local $C^1$ complex frame and reduction to standard $\bar{\partial}$.}
+In \texttt{RingInverse.lean} we prove $C^1$ regularity of \texttt{Ring.inverse} on the open unit group of any complete normed $\mathbb{R}$-algebra (\texttt{contDiffOn\_ring\_inverse\_one}).
+In \texttt{ComplexFrame.lean}, given $z_1 \in \Omega$, we equip $E$ with the $\mathbb{C}$-vector space structure induced by $J(z_1)$ (\texttt{complexModuleOfJ}), pick a finite $\mathbb{C}$-basis $\{e_k\}_{k=1}^m$, and define
+\[
+  \Phi(z)(w) := \sum_{k=1}^m \bigl((\operatorname{Re} w_k)\, e_k + (\operatorname{Im} w_k)\, J(z) e_k\bigr).
+\]
+Since $J(z)^2 = -\mathrm{id}$, $\Phi(z)$ intertwines multiplication by $i$ with $J(z)$ identically for all $z \in \Omega$, is $C^1$ in $z$, and is an $\mathbb{R}$-linear isomorphism at $z_1$.
+Hence $\Phi(z)$ admits a $C^1$ inverse $\Phi(z)^{-1}$ on a ball $B(z_1, R_0) \subseteq \Omega$.
+Setting $w(z) := \Phi(z)^{-1}(v(z))$ yields a $C^1$ map $w : B(z_1, R_0) \to (\mathrm{Fin}\, m \to \mathbb{C})$ with $w(z) = 0 \iff v(z) = 0$ and a constant $C' \ge 0$ such that on $\overline{B}(z_1, R_0/2)$,
+\[
+  \sum_{k=1}^m \|\partial_s w_k(z) + i\,\partial_t w_k(z)\|^2 \le C' \sum_{k=1}^m \|w_k(z)\|^2
+\]
+(\texttt{local\_complex\_frame\_reduction}).
+
+\paragraph{2. Exact 2D smooth Carleman estimate and Gaussian weight.}
+In \texttt{DivergenceZero.lean} we establish vanishing of integrals of compactly supported partial derivatives on $\mathbb{R}^2$ via Fubini and the 1D fundamental theorem of calculus (\texttt{integral\_partial\_x\_eq\_zero}, \texttt{integral\_partial\_y\_eq\_zero}), and compute the exact Laplacian of the globally smooth weight
+\[
+  \psi_{\tau,\lambda}(x, y) := \tau \exp\bigl(-\lambda(x^2 + y^2)\bigr), \qquad
+  \Delta \psi_{\tau,\lambda}(x, y) = 4\tau\lambda\bigl(\lambda(x^2 + y^2) - 1\bigr)\exp\bigl(-\lambda(x^2 + y^2)\bigr)
+\]
+(\texttt{gaussWeight\_hasSecondPartials}, \texttt{gaussWeight\_laplacian\_eq}).
+In \texttt{SmoothCarleman.lean}, splitting the conjugated operator $e^{\psi}(\partial_x + i\partial_y)e^{-\psi} = A + S$ into $A = i\partial_y - \psi_x$ and $S = \partial_x - i\psi_y$ produces the pointwise divergence identity yielding
+\[
+  \int_{\mathbb{R}^2} (\Delta \psi)\, |f|^2 e^{2\psi} \le \int_{\mathbb{R}^2} |\partial_x f + i\partial_y f|^2 e^{2\psi}
+\]
+for every compactly supported $f : \mathbb{R}^2 \to \mathbb{C}$ with continuous first and symmetric mixed partials (\texttt{carleman\_smooth}).
+
+\paragraph{3. Extension to $C^1_c$ functions via 2D product Friedrichs mollification.}
+In \texttt{MollifierKernel.lean} and \texttt{MollifierC1.lean}, we convolve $f \in C^1_c(\mathbb{R}^2, \mathbb{C})$ with a rescaled 2D product bump kernel $\rho_\delta(x,y) = \rho_{1,\delta}(x)\rho_{1,\delta}(y)$.
+Differentiating under the integral sign in the kernel representation produces definitionally equal mixed partials $\partial_x\partial_y f_\delta = \partial_y\partial_x f_\delta$, while differentiating in the translated representation identifies $\partial_x f_\delta = \rho_\delta * f_x$ and $\partial_y f_\delta = \rho_\delta * f_y$ (\texttt{mollify\_hasMixedPartials}).
+Dominated convergence as $\delta \to 0^+$ transfers the Carleman inequality to all $f \in C^1_c(\mathbb{R}^2, \mathbb{C})$ (\texttt{carleman\_c1}).
+
+\paragraph{4. Local vanishing and global connectedness.}
+In \texttt{LocalVanishingAux.lean} and \texttt{LocalVanishing.lean}, cutting off $w$ on $B(0, R)$ by a smooth radial bump $\chi$ with $\chi \equiv 1$ on $\overline{B}(0, r_2)$ ($0 < \varepsilon < r_1 < r_2 < R$) and applying \texttt{carleman\_c1} with $\lambda = 2/\varepsilon^2$ gives
+\[
+  \int_{|z| < r_1} \sum_k |w_k(z)|^2 \le K \exp\bigl(-2\tau(e^{-\lambda r_1^2} - e^{-\lambda r_2^2})\bigr)
+\]
+for all sufficiently large $\tau$ (\texttt{carleman\_cutoff\_decay}).
+Letting $\tau \to +\infty$ forces $w \equiv 0$ on $B(z_2, R)$ (\texttt{local\_vanishing\_ball}).
+Finally, in \texttt{Basic.lean}, for $U := \{z \in \Omega \mid \forall^f \zeta \in \mathcal{N}(z),\ v(\zeta) = 0\}$, any $z_1 \in \Omega \cap \overline{U}$ has a nearby point $z_2 \in U \cap B(z_1, R/4)$ with $\overline{B}(z_2, R/2) \subseteq \overline{B}(z_1, R)$ and $z_1 \in B(z_2, R/2)$; local vanishing around $z_2$ puts $z_1 \in U$. Thus $U$ and $\Omega \setminus U$ form a disjoint open cover of the preconnected set $\Omega$ with $z_0 \in U$, proving $v \equiv 0$ on $\Omega$ (\texttt{Basic.proved}).
