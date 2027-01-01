@@ -1,0 +1,9 @@
+\section{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH 拆分归约}
+
+我们将 \texttt{BanachSliceExists} 平铺拆分为两张独立子卡：
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL}（\texttt{BanachSlicePreExists}）：在光滑定义域正则点 $x$ 处构造 \texttt{BanachSlicePre}，包含 Banach 空间 $(E, H)$、$C^1$ Fredholm 算子 $F$、局部曲线族 $P$、除子 $\mathrm{Div}$、读出映射 $\mathrm{readout}$ 及局部满射性质（将零点集上 $0$ 的邻域映为 $x$ 的邻域），但不包含核维数等式。
+  \item \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_DIM}（\texttt{BanachSliceKerDim}）：证明任意满足局部满射性的 \texttt{BanachSlicePre}，其线性化导数在原点处的核维数等于虚拟维数 $m$。
+\end{enumerate}
+
+在 \texttt{Banach/Main.lean} 中，先由子卡 \texttt{SOL} 取出 $s : \mathrm{BanachSlicePre}\ x$，再由子卡 \texttt{DIM} 得出 $\mathrm{finrank}_{\mathbb{R}}(\ker D F(0)) = m$，直接组装得到 \texttt{BanachSlice}\ $x\ m$。
