@@ -1,0 +1,46 @@
+\section*{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_FORMULA\_INCLUSIONS\_DENSE}
+
+\subsection*{Statement}
+\texttt{InclusionsParts.TargetDense}: for all $p$ near $0$, every form $h$ with finite weighted
+target norm $\mathrm{TargetSq}(h)$ is approximated in that norm by forms $h'$ which are realized by
+an element $\eta$ of the Sobolev space $W^{k-1,2}$ of $(0,1)$-forms of the compact normalized
+bundle. Proved as \texttt{Inclusions.Dense.Basic.proved}.
+
+Reference: Pardon, arXiv:1309.2370v6, Appendix B (B.4, B.5: weighted spaces on the family of
+nodal curves). The cut-off argument below is the standard density argument for exponentially
+weighted spaces; the bookkeeping with the atlas charts is specific to this development.
+
+\subsection*{Proof outline}
+\paragraph{Cut-off (\texttt{Cutoff.lean}).}
+Fix a smooth step function and define, for $R\ge 2$, a function $\chi_R$ on the fibre which is
+$0$ near every node preimage (that is, for $p_j=0$, near the two ends of the cylindrical neck at
+distance $>R+1$), equal to $1$ on the disk patches and for $s\le R$, and has derivatives bounded
+independently of $R$. Multiplication $h\mapsto\chi_R h$ preserves the pointwise conditions
+(real linearity in the tangent variable, vanishing at nodes, complex antilinearity), does not
+change the patch components, and acts on the neck components by multiplication with a function of
+the cylinder coordinate.
+
+\paragraph{Energy estimate (\texttt{Energy.lean}).}
+Only neck components with $p_j=0$ change. The weighted jet of $(1-\chi_R)h$ is controlled by the
+Leibniz rule, with constants independent of $R$, by the weighted jet of $h$ on $\{s\ge R\}$, whose
+integral tends to $0$ as $R\to\infty$. Hence $\mathrm{TargetSq}(h-\chi_R h)\to 0$, and
+$\mathrm{TargetSq}(\chi_R h)<\infty$.
+
+\paragraph{The realized section (\texttt{Section.lean}).}
+For a form $h$ satisfying the pointwise conditions let $\sigma_a(y)=e_a(z)^{-1}\,h_z(\partial_0 z)$,
+$z$ the point of chart $a$ at $y$. Complex antilinearity and the Cauchy--Riemann equation for the
+chart maps give $\sigma_b=F_{ab}\,\sigma_a$: writing $c=D(\text{chart change})\,\partial_0$, both
+sides agree after multiplication by $M=c_0-c_1J_b$, with $MF_{ab}=T_{ab}$, and $M$ is invertible
+since $(c_0+c_1J_b)M=|c|^2$.
+
+Regularity of $\chi_R h$ on each core: near a node preimage $\chi_R h$ vanishes identically. At a
+regular point, choose a disk patch or a side of a neck covering it; the components of $h$ there are
+locally $W^{k-1,2}$ by the finiteness of the (weighted) target norm, and $\sigma_a$ is obtained from
+them by a smooth change of coordinates followed by multiplication with a smooth matrix. Compactness
+of the closure of the core gives $\sigma_a\in W^{k-1,2}$. Surjectivity of the Sobolev realization
+then yields $\eta$.
+
+\paragraph{Conclusion (\texttt{Basic.lean}).}
+Take $p$ in the open parameter domain, choose $R$ with $\mathrm{TargetSq}(h-\chi_Rh)<\varepsilon$,
+and set $h'=\chi_Rh$. The cases without nodes and with smoothed nodes ($p_j\ne0$) are included: there
+the cut-off changes nothing at the corresponding neck.
