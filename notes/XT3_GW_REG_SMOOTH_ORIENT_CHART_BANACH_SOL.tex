@@ -1,0 +1,9 @@
+\section{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL 归约说明}
+
+本任务卡将 \texttt{BanachSlicePreExists} 平铺拆分为三张相互独立的 \texttt{PROOF} 子卡：
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE}（\texttt{SmoothBanachCoreExists}）：在光滑正则点处构造具体 Banach 切片核心数据 \texttt{SmoothBanachCore}（包含光滑代表元、局部切片与图卡、Banach 算子 $F$、参数化映射 $b,\kappa,U$、以及与 \texttt{Slice.Solutions} 的局部对应）。
+  \item \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_FRED}（\texttt{SmoothBanachFredholm}）：由垂直正则性与光滑曲线上的椭圆 Fredholm 理论，证明 $DF(0)$ 满射且 $\ker DF(0)$ 有限维。
+  \item \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_READOUT}（\texttt{SmoothBanachReadout}）：结合 \texttt{Slice.Comparison} 局部同胚与正则轨开性，收缩邻域并组装完整的 \texttt{BanachSlicePre}。
+\end{enumerate}
+父卡 \texttt{Main.lean} 仅对三张子卡的结果作直接组合，无 \texttt{sorry}。
