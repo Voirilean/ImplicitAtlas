@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{XT3\_GW\_ATLAS\_ORIENT\_TOPO: Local Orientability and Orientation Sheaf Existence (Topological Reduction)}
+
+\subsection*{Overview}
+This card proves the topological reduction of \texttt{GA.LocallyOrientable} and
+\texttt{GA.OrientationExists} for the Gromov--Witten implicit atlas \texttt{gwAtlas}
+(Pardon, arXiv:1309.2370v6, \S9.2, Theorem~9.2.10, Prop.~9.2.6(iii), Appendix~B.13, and
+Def.~4.1.2--4.1.3), taking \texttt{Vertical.RegularityPackage} and a $\Gamma_I$-equivariant
+continuous orientation on each smooth stratum \texttt{Vertical.smoothPart} as inputs.
+
+\subsection*{Modules}
+\begin{itemize}
+  \item \texttt{AtlasOrientTopo/Comparison.lean}: proves functoriality of
+    \texttt{AN.SingHom.relMap}, builds homeomorphism-induced isomorphisms \texttt{relMapHomeo},
+    and extends \texttt{AtlasRegularity.Across.anRelEquivHa} to an all-degree ($k = 0$ and
+    $k = k'+1$) $\mathbb{Z}$-linear equivalence \texttt{anRelEquivHaAny} natural with respect
+    to \texttt{HA.pairMap}.
+  \item \texttt{AtlasOrientTopo/Main.lean}:
+    \begin{enumerate}
+      \item \texttt{GA.OrientationExists}: delegates directly to
+        \texttt{OrientationExistence.orientationExists}.
+      \item \texttt{GA.LocallyOrientable}: for each index set $I$, transports the assumed
+        $\Gamma_I$-equivariant continuous orientation on \texttt{Vertical.smoothPart} to the
+        model $(Y_0, e_0)$ given by \texttt{Vertical.OpenOriented}; uses uniqueness of
+        \texttt{Vertical.canonicalExtension} to show that the extended continuous orientation
+        $F$ satisfies $F^\gamma = F$ on all of $Y_0$ (including nodal fixed points); transfers
+        the resulting equivariant isomorphism at $x$ via \texttt{anRelEquivHaAny},
+        \texttt{obsHomeo}, and \texttt{regEquiv} to an equivariant isomorphism
+        $\Phi : \mathrm{ObsLine}_I(\mathbb{Z}) \xrightarrow{\sim} \mathrm{interiorLine}_{I,x}(\mathbb{Z})$;
+        and concludes that every $\mathbb{Z}$-linear map $\mathrm{ObsLine}_I(\mathbb{Z}) \to \mathrm{chartLine}_{I,x}(\mathbb{Z})$
+        intertwines the stabilizer action using \texttt{VA.PartialPurity.obsLine\_free}.
+    \end{enumerate}
+\end{itemize}
+\end{document}

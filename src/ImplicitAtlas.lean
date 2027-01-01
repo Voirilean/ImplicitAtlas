@@ -1048,6 +1048,8 @@ import ImplicitAtlas.Impl.Full.GW.AtlasLaws.Free
 import ImplicitAtlas.Impl.Full.GW.AtlasLaws.Lifts
 import ImplicitAtlas.Impl.Full.GW.AtlasLaws.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasLaws.Transport
+import ImplicitAtlas.Impl.Full.GW.AtlasOrientTopo.Comparison
+import ImplicitAtlas.Impl.Full.GW.AtlasOrientTopo.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Comparison
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Geometry
