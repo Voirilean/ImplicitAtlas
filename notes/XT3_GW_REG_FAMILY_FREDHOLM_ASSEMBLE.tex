@@ -1,0 +1,36 @@
+\section{Fredholm · 站点选取、核评价归一化与颈族指标装配（\texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_ASSEMBLE}）}
+
+本笔记对应父卡 \texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM}（Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of pseudo-holomorphic curves}, arXiv:1309.2370v6, B.5、B.7.3--4）的条件装配步骤，实现位于
+\texttt{src/ImplicitAtlas/Impl/Full/GW/FamilyFredholmAssemble/}。
+
+\subsection{主要结论}
+
+在 \texttt{ImplicitAtlas.Impl.Full.GW.FamilyFredholmAssemble.Main} 中证明了主定理 \texttt{proved}：
+\[
+\texttt{NearbyIndex} \to \texttt{CentralSurjective} \to \texttt{Stabilization} \to \texttt{AtlasFamily.Fredholm}
+\]
+其中中心核光滑性与紧部唯一性（\texttt{CentralSmooth} 与 \texttt{CentralUnique}）直接由已入库的
+\texttt{UniqueContinuation.Basic.proved} 与 \texttt{CentralKernel.Basic.proved} 给出。
+
+\subsection{证明结构}
+
+\begin{enumerate}
+\item \textbf{线性代数站点选取（\texttt{SiteSelect.lean}）}：
+  \begin{itemize}
+  \item \texttt{exists\_small\_complement}：设 $c_K : K \to E$ 为线性映射，$E' \le E$ 满足 $\operatorname{im}(c_K) + E' = E$。在 $E'$ 中取 $\operatorname{im}(c_K) \cap E'$ 的补子空间 $S \le E'$，则复合映射 $K \to E/S$ 满射且核恰为 $K_0 = \ker(c_K)$。该构造同时兼容 $K = 0$（此时 $E' = E$，$S = E$）与 $A = B$（此时 $E' = E$，$S$ 为 $\operatorname{im}(c_K)$ 在 $E$ 中的补）。
+  \item \texttt{exists\_sites\_on\_kernel}：对有限维空间 $K_0$ 的维数 $n = \dim_{\mathbb{R}} K_0$ 归纳。当 $n = 0$ 时取空站点（$h = 0$），无需假定固定紧部非空；当 $n \ge 1$ 时任取非零元 $\kappa_0 \in K_0$，由分离性取 $z_0$ 使 $\mathrm{ev}_{z_0}(\kappa_0) \ne 0$，取超平面 $H \le V$ 与 $\mathbb{R}\cdot \mathrm{ev}_{z_0}(\kappa_0)$ 互补，使 $\kappa \mapsto \mathrm{ev}_{z_0}(\kappa) \bmod H$ 满射至一维商空间 $V/H$ 且核维数降为 $n-1$。
+  \item \texttt{bijective\_prod\_of\_surj\_ker}：由短正合列分裂引理将商系数映射与 $K_0$ 上的点评价合并为 $K \xrightarrow{\sim} \mathrm{Obs}(s)$ 的线性同构。
+  \end{itemize}
+
+\item \textbf{点评价族与维数公式（\texttt{EvalFamily.lean}）}：
+  \begin{itemize}
+  \item \texttt{exists\_ev\_family}：利用 \texttt{w.Embedded}（取阶 $l = 0$，由 $6 \le g.D.k$ 满足 $l + 2 \le g.D.k$）与与 $p$ 无关的有限维标架逆 $(g.\mathrm{frame}\;i\;y)^{-1}$，在 $0 \in g.D.P$ 的邻域 $U$ 上构造连续线性映射 $\sigma.\mathrm{ev}\;p\;z : (w.f\;p).X \to_L I.V$，其算子范数与 $\|w.\mathrm{coeff}\;p\|$ 对 $p \in U$ 一致有界。
+  \item \texttt{finrank\_E\_eq} 与 \texttt{dim\_formula}：由 $g.D.S.\mathrm{coeff}$、\texttt{supportedEquiv}、\texttt{remainder} 及商空间秩零化度公式得 $\dim E = \dim \mathrm{Coeff}(A) + I.d$；结合 $g.D.\mathrm{Good}$ 的 $2N + b = 2(3g + n + \ell - 3)$、$g.D.S.\mathrm{stab.range\_ok}$（$2g + n + \ell > 2$ 保证自然数减法不截断）、中心算子满射（余核为零）及 \texttt{NearbyIndex} 指标公式，在 $\mathbb{Z}$ 中验证 $2N + b + \dim K = I.d + I.m$。
+  \end{itemize}
+
+\item \textbf{站点构造、一致范数界与预粘合相容性（\texttt{SitesBuild.lean}）}：
+  \texttt{exists\_good\_sites} 结合 \texttt{SiteSelect} 与 \texttt{EvalFamily} 构造 $\sigma : \texttt{Sites}\;w$ 与 $\sigma.\mathrm{Good}$；通过有限求和估计得一致常数 $C_L > 0$ 使 $\|\sigma.L\;p\| \le C_L$；利用 \texttt{w.Good} 中的 \texttt{w.Insert} 与 $g.\mathrm{frame}$ 的单射性（在 $\mathrm{disk}(1) \subseteq \mathrm{disk}(2)$ 上）验证预粘合保评价 $\sigma.L\;p\;(w.\mathrm{pre}\;p\;\kappa) = \kappa$。
+
+\item \textbf{总装配（\texttt{Main.lean}）}：
+  导出 \texttt{proved}，一次性装配 $\sigma.\mathrm{Good}$、\texttt{LinearAnalysis} 与 \texttt{Neck.Family.Index}（含邻近满射纤维核维数稳定性）。
+\end{enumerate}

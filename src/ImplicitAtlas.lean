@@ -1792,6 +1792,10 @@ import ImplicitAtlas.Impl.Full.GW.DMMetrics.Basic
 import ImplicitAtlas.Impl.Full.GW.DomainStabilization.Finite
 import ImplicitAtlas.Impl.Full.GW.DomainStabilization.Main
 import ImplicitAtlas.Impl.Full.GW.EmptyCompact.Main
+import ImplicitAtlas.Impl.Full.GW.FamilyFredholmAssemble.EvalFamily
+import ImplicitAtlas.Impl.Full.GW.FamilyFredholmAssemble.Main
+import ImplicitAtlas.Impl.Full.GW.FamilyFredholmAssemble.SiteSelect
+import ImplicitAtlas.Impl.Full.GW.FamilyFredholmAssemble.SitesBuild
 import ImplicitAtlas.Impl.Full.GW.FirstChernPairing.Basic
 import ImplicitAtlas.Impl.Full.GW.FootLaws.Cont.Empty
 import ImplicitAtlas.Impl.Full.GW.FootLaws.Cont.Main
