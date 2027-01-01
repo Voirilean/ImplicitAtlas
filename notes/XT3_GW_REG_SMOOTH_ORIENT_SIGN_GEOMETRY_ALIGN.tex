@@ -1,0 +1,12 @@
+\section*{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN\_GEOMETRY\_ALIGN 证明说明}
+
+本卡片证明 Pardon (arXiv:1309.2370v6) 附录 B.13 中光滑域指标定向的同点变基对齐引理 \texttt{SmoothOrient.IndexFrame.GeometryStages.AlignStage}：在 \texttt{ChartObligations} 条件下，对同一点 $z$ 处任意两份满足 \texttt{CompatibleAt D\_2 D\_1 L} 的同阶 $(k,2)$ 典范锚定数据 $D_2, D_1$，成立 \texttt{Aligned (a\_2.change L) a\_1}。
+
+证明分为七个独立小模块与薄装配入口：
+\begin{enumerate}
+  \item \texttt{PullChart.lean}：沿厚化映射同构 \texttt{iso : ThickenedMap.Iso D\_2.r.val D\_1.r.val} 将垂直局部图拉回至 \texttt{pullModel iso D\_1.N}，保持中心点与残差方程。
+  \item \texttt{ModelEquivSameOrder.lean} 与 \texttt{ModelEquivCLE.lean}：证明同阶 $(k,2)$ 垂直 Sobolev 模型的截面与目标一形式像集一致，并经点态连续求值与闭图像定理提升为有界线性同胚 \texttt{sourceEquiv}、\texttt{targetEquiv}。
+  \item \texttt{DerivCompatSameOrder.lean} 与 \texttt{SameOrderConj.lean}：由 \texttt{ChartObligations} 推出拉回图线性化导数与原图导数在同构下严格共轭（\texttt{fderiv\_conj\_iso}）。
+  \item \texttt{ExactSeqAlign.lean}：对复正合列 $0 \to H^0 \to \mathrm{Marks} \to \mathrm{Base} \to H^1 \to 0$ 与实正合列 $0 \to K_0 \to \mathrm{Par}\, m \oplus \mathrm{Marks} \to \mathrm{Base} \to 0$ 构造复线性同构 $A, G$ 与实线性标记位移 $B$。
+  \item \texttt{SplittingShear.lean} 与 \texttt{Main.lean}：拼装总算子共轭 $(P_{\mathrm{tot}}, R_{\mathrm{tot}})$，由典范近似 $C=(D-KDJ)/2$ 自动传递 $C$ 的共轭，最后由底投影与垂直核匹配构造平方零分裂差 $S$（$S^2 = 0$，且在额外系数块 $E'$ 上为零）完成 \texttt{Aligned (a\_2.change L) a\_1}。
+\end{enumerate}

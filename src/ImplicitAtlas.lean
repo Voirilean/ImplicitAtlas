@@ -1638,6 +1638,14 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Readings
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Root
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientReadouts.Tuples
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.Constancy.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.DerivCompatSameOrder
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.ExactSeqAlign
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.ModelEquivCLE
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.ModelEquivSameOrder
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.PullChart
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.SameOrderConj
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.SplittingShear
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.Naturality.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientTransition.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientTransition.Rigidity
