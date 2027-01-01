@@ -1,0 +1,68 @@
+\section{Operator Comparison for the Weighted Linearized Operator (\texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_FORMULA\_COMPARE})}
+
+We formalize Pardon's comparison square~(B.5.7) (arXiv:1309.2370v6, Appendix~B.5.1--B.5.2) relating
+the weighted linearized operator $(w.f\,p).D : (w.f\,p).X \to (w.f\,p).H$ to the unweighted
+Cauchy--Riemann operator $D : W^{k,2}(\widetilde{C}, u_p^*TX) \to W^{k-1,2}(\widetilde{C}, \Omega^{0,1}\otimes u_p^*TX)$
+restricted to the nodal-matching and divisor-tangency subspace $L$, extended by a bounded
+thickening operator $b : E \to Y_{\mathrm{sp}}$ and a compact perturbation $K : L \times E \to Y_{\mathrm{sp}}$.
+
+\subsection{Smoothness of the Pullback Frame (\texttt{B.e\_smooth})}
+
+The smoothness field \texttt{B.e\_smooth} on \texttt{BundleData} is genuinely required for
+\texttt{OperatorCompare}: for any nodal fibre ($g.D.N \ge 1$) with $0 < \delta < 1$, multiplying a
+smooth frame $B_0.e$ near a node preimage $z_+$ by $\varphi(z) = 1 + \chi(|z|)|z|^\alpha$ with
+$\delta < \alpha < 1$ preserves continuity and all algebraic fields of \texttt{BundleData} and
+induces valid \texttt{CanonicalInclusions}, while for a smooth nodal-matched section $\xi$ equal to
+a nonzero constant near $z_+$, the chart expression of $(w.f\,p).D(\mathrm{inc}.i(\xi, 0))$ grows
+like $|y|^{\alpha - 1} \to \infty$ as $y \to 0$ and therefore fails to lie in
+$\mathrm{range}(\mathrm{inc}.j)$ (since $W^{k-1,2} \hookrightarrow C^0$ for $k \ge 6$).
+
+We access \texttt{B : BundleData} exclusively through named field projections and use
+\texttt{B.e\_smooth} to discharge \texttt{SmoothFrame B} in the final theorem
+\texttt{Basic.proved : OperatorCompare}.
+
+\subsection{Modular Proof Architecture}
+
+All modules reside under
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fredholm.NearbyIndex.Formula.Compare}:
+\begin{enumerate}
+\item \texttt{CoreDefs} / \texttt{Defs}: chart maps \texttt{chartMap}, holomorphic directions
+  \texttt{chartDir} satisfying $d(\mathrm{chartMap})(\partial_1) = j \cdot d(\mathrm{chartMap})(\partial_0)$
+  and $\mathrm{chartDir} \ne 0$, finiteness of singular points, and \texttt{SmoothFrame}.
+\item \texttt{FrameSmoothBase} / \texttt{FrameSmooth}: smoothness of \texttt{baseMap},
+  \texttt{frameTX}, and $(B.e\ a\ (\mathrm{chart}_a^{-1} y))^{-1}$ under \texttt{SmoothFrame},
+  plus continuity under \texttt{B.e\_cont} alone.
+\item \texttt{SobolevHelpers} / \texttt{Cocycle}: \texttt{antilinear\_cocycle\_F} (any
+  $(j, J)$-antilinear form evaluated on \texttt{chartDir} transforms by
+  $B.\mathrm{bundle}.F.\mathrm{trans}$), $C^1$ regularity and a.e.\ equality of \texttt{localFld}
+  with $RW.\mathrm{sec}\,\xi$ on chart cores via \texttt{representativeEmbedding} and
+  \texttt{isPointValue\_unique}, weak-to-classical identification
+  \texttt{ae\_eq\_applySmooth\_of\_contDiffOn}, and finite-rank compactness.
+\item \texttt{FormExtCore} / \texttt{FormExtNeckInv} / \texttt{FormExtNeck} / \texttt{FormExt}:
+  continuity of weighted $(0,1)$-forms on regular points (splitting into core disks via
+  \texttt{g.c.coord} and neck/end annuli via \texttt{g.c.xy} with real polar inversion) yielding
+  \texttt{form\_ext}.
+\item \texttt{DbarSmooth} / \texttt{DbarDeriv} / \texttt{LinearizeDbar}: global chartwise smooth
+  $\bar\partial$-expression \texttt{dbarCoord} defined across the entire chart target (including
+  nodes), its agreement with \texttt{antilinearPart} of \texttt{w.ResidueAt}, and its directional
+  derivative at $s = 0$ yielding
+  $\tfrac{1}{2}(\partial_0 f + J_a \partial_1 f) + Z_{\bar\partial,\mathrm{raw}} f$.
+\item \texttt{PerturbDef} / \texttt{PerturbSmooth} / \texttt{PerturbSmoothZ} / \texttt{PerturbCompat} /
+  \texttt{LinearizePerturb}: global chartwise smooth perturbation expression \texttt{pertCoordChart}
+  (extended by $0$ on singular points using vanishing of \texttt{g.D.S.lam} on
+  \texttt{g.c.middle p 1}), its directional derivative at $s = 0$ splitting into the zero-order
+  matrix $Z_{\mathrm{pert}}$, the $E$-basis sections $\beta_E$, and the moving marked-point
+  derivative sections $\beta_{\mathrm{pt}}$, together with $F$-cocycle compatibility of $\beta_E$
+  and $\beta_{\mathrm{pt}}$.
+\item \texttt{ZPertCompat} / \texttt{ZDbarOverlap} / \texttt{ZeroOrderCompat}: $(T, F)$-cocycle
+  compatibility of $Z_{\mathrm{total}} = (Z_{\bar\partial,\mathrm{raw}} - B_{\mathrm{op}}) +
+  Z_{\mathrm{pert}}$ on every chart overlap via \texttt{antilinear\_cocycle\_F} and
+  \texttt{localOperator\_transform}.
+\item \texttt{ZeroOrderEst} / \texttt{CompactZeroOrder}: construction and Rellich--Kondrachov
+  compactness of the smooth zero-order multiplier $M_Z : W_{\mathrm{sp}} \to_L Y_{\mathrm{sp}}$ via
+  \texttt{exists\_cauchy\_subseq} and \texttt{chartVec\_mul\_le}.
+\item \texttt{PointwiseLin} / \texttt{Basic}: pointwise linearization of $(w.f\,p).D(\mathrm{inc}.i(\xi, e))$
+  and assembly of \texttt{proved\_of\_smoothFrame} and \texttt{proved : OperatorCompare} (via
+  \texttt{B.e\_smooth}) combining $M_Z$, the $E$-operator $b$, and the finite-rank moving-point
+  operator $K_{\mathrm{pt}}$ via \texttt{UniformMovingPoints} and \texttt{form\_ext}.
+\end{enumerate}
