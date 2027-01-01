@@ -1,0 +1,74 @@
+\section{Elliptic Regularity, Removable Singularities at Bubble Nodes, and the Limit Floer Equation}
+
+We prove \texttt{ImplicitAtlas.Full.HF.TrajCompactLimitInteriorSplit.TrajCompactLimitInteriorEquationStep},
+corresponding to Pardon (arXiv:1309.2370v6, \S\S B.9, C.9) and McDuff--Salamon (Ch.\ 4--5):
+given a continuous interior limit map $C_0 : \texttt{FloerInteriorC0Limit}\ S\ \mathrm{Dom}\ \mathrm{ML}$
+and a closed symplectic graph target $\mathrm{GT} : \texttt{FloerGraphTarget}\ \sigma$,
+every branch map $C_0.\mathrm{map}\ i\ c$ is $C^\infty$-smooth on
+$\texttt{AN.cylinderDomain}\ \mathrm{Dom.tree.main}\ \mathrm{Dom.tree.negEnd}\ \mathrm{Dom.tree.posEnd}\ i\ c$
+and satisfies \texttt{UncappedFloerEquation}.
+
+\subsection{Geometry of \texttt{cylinderDomain} and Bubble Nodes}
+By \texttt{AN.FloerCylinderTree.ends\_ne\_bubbleNode}, every bubble-node preimage on a main branch
+$c = \mathrm{Dom.tree.main}\ i$ is distinct from $\mathrm{negEnd}\ i$ and $\mathrm{posEnd}\ i$,
+while on any bubble branch $c \neq \mathrm{Dom.tree.main}\ i$,
+$\texttt{cylinderDomain} = \mathbb{CP}^1 = \texttt{Set.univ}$.
+Hence every bubble node lies strictly in the interior of the open set $\texttt{cylinderDomain}$,
+where $C_0.\mathrm{map\_cont}$ provides continuity and $\mathrm{Dom.tree.cylinder}\ i\ c$ is
+continuous (\texttt{continuousOn\_cylinder} in \texttt{Setup.lean}).
+
+\subsection{Universal Curve Patch and Graph-Target Lifting}
+\begin{itemize}
+  \item \textbf{Curve patch and uniform disc convergence} (\texttt{PatchData.lean}, \texttt{PatchConv.lean}):
+    From $\texttt{Genus0DMData}\ C\ A$ we extract a holomorphic $\texttt{DM.CurvePatch}\ 0\ (2 + S.r)$
+    centered at $\mathrm{Dom.L\_lim.markedCurve}$ carrying a tail of the $C_0$ subsequence (\texttt{exists\_limPatch}).
+    On any compact $K \subset B(0, Dc.r)$ whose limit image lies in $\mathrm{Dom.tree.puncturedNorm}\ i$,
+    non-branch points cannot be interior breaking nodes and are separated in the Hausdorff total space $P.T$
+    from the two continuous marked sections $P.F.\mathrm{mark}\ 0, 1$ (\texttt{mem\_cylinderDomain\_of\_not\_branch\_of\_ne\_ends},
+    \texttt{eventually\_valid\_on\_compact}).
+    Compactness of $K$ together with $\mathrm{Dom.punctured\_tendsto}$ yields uniform piece matching and
+    uniform $(t, s - \mathrm{sShift})$ convergence on $K$ (\texttt{eventually\_piece\_and\_cyl\_on\_compact}).
+  \item \textbf{Parameter subsequence extraction} (\texttt{Setup.lean}, \texttt{NonNodal.lean}):
+    For fixed $(i, c, s_0)$, choosing $\theta_m \in \mathrm{GT.T\_param}$ with
+    $\mathrm{GT.paramMap}(\theta_m) = \ell_{p_m}(s_0 + \mathrm{sShift}_m)$ and embedding $\mathrm{GT.T\_param}$
+    into the compact finite-dimensional (hence first-countable) manifold $\mathrm{GT.X\_big}$ via
+    $\mathrm{GT.mkPoint}$ and $\mathrm{GT.projParam}$ (\texttt{seqCompact\_T\_param}) yields a convergent
+    subsequence $\theta_{\varphi(k)} \to \theta_0$ with $\mathrm{GT.paramMap}(\theta_0) = \mathrm{ML.line}\ i\ s_0$
+    (\texttt{exists\_liftSlice}).
+  \item \textbf{Non-nodal holomorphy and local energy convergence} (\texttt{NonNodal.lean}, \texttt{DiscHolo.lean}):
+    On $W = \texttt{cylinderDomain} \cap \{y : |(\mathrm{cylinder}\ i\ c\ y).2 - s_0| < 1/2\}$,
+    combining $S.\mathrm{NoConcentration}$, $\mathrm{GT.holomorphic\_and\_energy}$, and the local
+    mean-value and compactness theorems of \texttt{GW.GromovLocal.Basic.proved GT.M\_big GT.J\_big}
+    shows that the lifted limit map $\mathrm{LS.lift}$ satisfies $\texttt{CRAt}\ \mathrm{GT.J\_big}$ at
+    every non-nodal point of $W$, with local $J_{\mathrm{big}}$-energy convergence on compact subsets of
+    small disc charts (\texttt{disc\_holomorphic}, \texttt{crAt\_of\_nonNodal}).
+\end{itemize}
+
+\subsection{Finite Punctured-Disc Energy and Removable Singularities}
+Since the branch points of $(P.\mathrm{obj}\ b_0)$ are finite, every bubble-node preimage in $W$
+is isolated.
+\begin{itemize}
+  \item \textbf{Bubble branches} ($c \neq \mathrm{Dom.tree.main}\ i$, \texttt{BubbleEnergy.lean}):
+    $\mathrm{Dom.tree.cylinder}\ i\ c$ is constant, so for any finite disc cover of a compact
+    $K \subset B(a_0, r) \setminus \{a_0\}$, separating inner compact approximations by pairwise disjoint
+    open ball unions (\texttt{exists\_disjoint\_open\_compact\_nhds} in \texttt{SetSep.lean}) allows choosing
+    $\varepsilon = \min(1/4, (2(|t|+1))^{-1})$ so the total $T^2$-area defect $\sum_{y \in t} (2\varepsilon)^2 \le 1$,
+    giving $\mathrm{localEnergy}(K) \le C_{\mathrm{upper}}(E_{\max} + 1)$.
+  \item \textbf{Main branches} ($c = \mathrm{Dom.tree.main}\ i$, \texttt{MainEnergy.lean}):
+    Working in holomorphic cylinder coordinates $\mathrm{liftC}\ \mathrm{Dom.tree}\ i$ around $w_0$ on a
+    square $[w_0.\mathrm{re}-\delta, w_0.\mathrm{re}+\delta] \times [w_0.\mathrm{im}-\delta, w_0.\mathrm{im}+\delta]$
+    ($0 < \delta < \min(1/8, \pi/4)$), any compact $K \subset B(w_0,\delta)\setminus\{w_0\}$ is covered by
+    an $M \times M$ grid of squares of side $h = 2\delta/M$ finer than the Lebesgue number of the disc cover.
+    Shrinking each active square into its open interior, bounding the $T^2$-area defect by
+    $M^2 (2h)^2 = 16\delta^2$ (independent of $M$ and $K$), taking the monotone limit to open squares,
+    and using Lebesgue measure zero of grid boundaries (\texttt{volume\_rect\_boundary\_zero}) gives
+    $\mathrm{localEnergy}(K) \le C_{\mathrm{upper}}(E_{\max} + 16\delta^2)$.
+  \item \textbf{Singularity removal and Floer equation} (\texttt{Removable.lean}, \texttt{Basic.lean}):
+    Exhausting the punctured ball by compact annuli (\texttt{localEnergy\_punctured\_lt\_top}) and applying
+    \texttt{GW.GromovLocal.Basic.proved GT.M\_big GT.J\_big}'s removable singularity theorem together with
+    continuity of $\mathrm{LS.lift}$ extends $\texttt{CRAt}\ \mathrm{GT.J\_big}$ across every bubble node
+    (\texttt{crAt\_of\_punctured\_finite\_energy}, \texttt{crAt\_everywhere\_on\_W}).
+    Finally, $\mathrm{GT.floerEq\_of\_holomorphic}$ on $W$ delivers both
+    $\texttt{ContMDiffOn}\ \infty$ on $\texttt{cylinderDomain}$ and \texttt{UncappedFloerEquation}
+    (\texttt{Basic.proved}).
+\end{itemize}
