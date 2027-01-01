@@ -1,0 +1,18 @@
+\section{Domain Tree Limit, Cross-Ratio Coordinates, and Rigid Marking Convergence (\texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_DOMAIN})}
+
+\subsection{Goal and Literature Alignment}
+This card establishes \texttt{TrajCompactLimitDomainStep}, constructing a \texttt{FloerDomainLimit S} bundle for any convergent sequence $S$ of $(2+r)$-marked stable genus-$0$ Floer domains in $\overline{\mathcal{M}}_{0, 2+r}$ (Pardon, arXiv:1309.2370v6, \S\S9.1, B.9, C.9).
+
+\subsection{Flat 3-Child Decomposition}
+We decompose \texttt{TrajCompactLimitDomainStep} into three mutually independent (\texttt{dependsOn = []}) flat \texttt{PROOF} obligations in \texttt{src/ImplicitAtlas/Specs/Full/HF/TrajCompactLimitDomainSplit.lean}:
+\begin{enumerate}
+  \item \textbf{\texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_DOMAIN\_TREE} (\texttt{TrajCompactLimitDomainTreeStep})}:
+  Dual-tree uniformization of any rigid stable genus-$0$ curve $M \in \overline{\mathcal{M}}_{0,2+r}$ ($r>0$) into a \texttt{FloerCylinderTree k} with rigid \texttt{FloerAuxMarks tree r} matching $M$, plus the combinatorial stability and uniqueness lemmas on any \texttt{FloerAuxMarks T r} (every auxiliary mark lies in \texttt{puncturedNorm}, every piece carries at least one auxiliary mark, every bubble branch shares its constant cylinder coordinate with at least two distinct auxiliary marks, and non-nodal points on a main branch are uniquely determined by their cylinder coordinate within \texttt{puncturedNorm}).
+  \item \textbf{\texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_DOMAIN\_CROSSRATIO} (\texttt{TrajCompactLimitDomainCrossRatioStep})}:
+  For each auxiliary mark $j \in \mathrm{Fin}\,r$, constructs the continuous cross-ratio stabilization map $\Phi_j : \overline{\mathcal{C}}_{0,2+r} \to \mathbb{P}^1$ sending pieces before $p_j$ and the negative end of $p_j$ to $0$, pieces after $p_j$ and the positive end of $p_j$ to $\infty$, and punctured points of piece $p_j$ to $z / z_j$.
+  \item \textbf{\texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT\_DOMAIN\_APPROX} (\texttt{TrajCompactLimitDomainApproxStep})}:
+  Establishes universal-curve marked-section convergence and fibre approximation in \texttt{C.points 0 (2 + r)} along any sequence converging in \texttt{C.curves 0 (2 + r)}.
+\end{enumerate}
+
+\subsection{Parent Reduction}
+Given $(k, \mathrm{tree}_0, L_0)$ from Child~1, we choose one auxiliary mark $w_i$ on each piece $i \in \mathrm{Fin}\,k$, extract a subsequence $\psi_0$ along which the angular coordinates $t_m(w_i) \in S^1$ converge to $t_{\lim}(i)$, shift by $N_0$ so that $\mathrm{pieceIdx}_m(i)$ is monotone for all $m$, and rotate $\mathrm{tree}_0$ by $\Delta_i = t_{\lim}(i) - t_0(w_i)$ without altering the underlying nodal curve. Continuity of $\Phi_{w_i}$ (Child~2) combined with mark-section convergence and fibre approximation (Child~3) then yields \texttt{punctured\_tendsto}, \texttt{pieceIdx\_surj}, \texttt{main\_branch\_eventually}, \texttt{negEnd\_tendsto}, \texttt{posEnd\_tendsto}, \texttt{breakingNode\_tendsto}, \texttt{sShift\_gap}, and \texttt{exists\_approx} with zero \texttt{sorry}.
