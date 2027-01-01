@@ -1,0 +1,12 @@
+\section*{Fredholm · 邻近参数加权柱端模型的图册、丛与柱端几何构造}
+
+对任意满足 $g.\mathrm{Good}$ 的几何族与邻近参数 $p \in g.D.\Omega$（从而在 $0 \in g.D.P$ 的邻域上），我们构造了 `WeightedAtlasData g p`，证明了 `NearbyWeightedAtlas`。
+
+\subsection*{模块结构}
+\begin{enumerate}
+  \item \texttt{NodeChart.lean}：在每个退化节点分支 $e=(j,b)$（满足 $p_1(j)=0$）处，利用可去奇点延拓将柱端映射 $g.c.\mathrm{cyl}\,p\,j\,b$ 延拓为全纯圆盘映射 $\mathrm{nodeDiscMap}$ 并构造节点圆盘卡 $\mathrm{nodeDiscChart}$；对非退化颈部 $p_1(j)\neq 0$ 构造环域卡 $\mathrm{neckAnnulusChart}$；并整合核心圆盘卡 $\mathrm{coreDiskChart}$。
+  \item \texttt{ChartSys.lean}：将三类图卡组合为有限指标的光滑分离图册 $\mathrm{modelChartSystem}$，验证开重叠（$\mathrm{HasOpenOverlaps}$）、$C^\infty$ 坐标变换（$\mathrm{IsSmoothAtlas}$）、分离性（$\mathrm{IsSeparatedAtlas}$）及相对紧核覆盖。
+  \item \texttt{Bundles.lean}：利用核心标架与管状邻域平行移动构造源丛与目标丛局部平凡化 $\mathrm{modelSrcTriv}$、$\mathrm{modelTgtTriv}$ 及参考切向量 $\mathrm{modelTgtVec}$，构造并证明光滑过渡上链 $\mathrm{modelSrcCocycle}$、$\mathrm{modelTgtCocycle}$。
+  \item \texttt{Ends.lean}：在每个节点分支 $e$ 上构造柱端几何数据 $\mathrm{modelEndGeom}$（$\mathrm{direction}=\mathrm{positive}$、$\mathrm{start}=1$、$\mathrm{collar}=\mathrm{collarStrip}\,1$、$\mathrm{excised}=\overline{B}(0,e^{-2})$、$\mathrm{change}=\mathrm{endToDisc}$、$\mathrm{srcFrame}=1$、$\mathrm{tgtFrame}=\mathrm{nodeTgtFrame}$），证明 $\mathrm{ValidCollarGluing}$、$\mathrm{filledDiscSurf}$ 两两不交、领区坐标/标架相容性以及核心与柱端的正则性覆盖。
+  \item \texttt{Basic.lean}：组装 $\mathrm{modelWeightedAtlasData}$ 并由 $g.D.\Omega$ 为 $0$ 的开邻域完成 $\mathrm{NearbyWeightedAtlas}$ 的证明。
+\end{enumerate}
