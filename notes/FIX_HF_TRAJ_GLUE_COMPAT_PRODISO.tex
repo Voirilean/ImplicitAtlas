@@ -1,0 +1,14 @@
+\section*{FIX\_HF\_TRAJ\_GLUE\_COMPAT\_PRODISO}
+
+为 \texttt{FIX\_HF\_TRAJ\_NODE\_SIDES} 清理新定义分支下的类型推导失败：在
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/TrajProduct/ProdIso.lean}
+中 \texttt{concatTraj\_iso} 的 \texttt{glue} 与 \texttt{glue\_symm} 两条备选分支（原第 160 行与第 354 行）里，将
+\begin{verbatim}
+let mb := Fin.addCases ea.mob eb.mob
+\end{verbatim}
+补充显式类型标注
+\begin{verbatim}
+let mb : (concatTree a.tree b.tree).Branch → AN.RiemannSphere ≃ AN.RiemannSphere :=
+  Fin.addCases ea.mob eb.mob
+\end{verbatim}
+以便 Lean 4 在对称粘合定义下能够正常推导 \texttt{Fin.addCases} 的消除器动机。其余所有定义、命题、结构字段及公开声明均保持不变。

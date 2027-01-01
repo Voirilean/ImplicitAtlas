@@ -157,7 +157,8 @@ def concatTraj_iso {k₀ k₁ : ℕ}
              (fun y => embB a.tree b.tree (eb.branch.symm y))
            left_inv := Fin.addCases (fun x => by simp [embA]) (fun y => by simp [embB])
            right_inv := Fin.addCases (fun x => by simp [embA]) (fun y => by simp [embB]) }
-       let mb := Fin.addCases ea.mob eb.mob
+       let mb : (concatTree a.tree b.tree).Branch → AN.RiemannSphere ≃ AN.RiemannSphere :=
+         Fin.addCases ea.mob eb.mob
        have hdir : ∀ q₁ q₂ : (concatTree a.tree b.tree).Preimage,
            (concatTree a.tree b.tree).GlueRel q₁ q₂ →
            (concatTree a'.tree b'.tree).GlueRel (preimageMap br mb q₁) (preimageMap br mb q₂) ∨
@@ -351,7 +352,8 @@ def concatTraj_iso {k₀ k₁ : ℕ}
              (fun y => embB a.tree b.tree (eb.branch.symm y))
            left_inv := Fin.addCases (fun x => by simp [embA]) (fun y => by simp [embB])
            right_inv := Fin.addCases (fun x => by simp [embA]) (fun y => by simp [embB]) }
-       let mb := Fin.addCases ea.mob eb.mob
+       let mb : (concatTree a.tree b.tree).Branch → AN.RiemannSphere ≃ AN.RiemannSphere :=
+         Fin.addCases ea.mob eb.mob
        have hdir : ∀ q₁ q₂ : (concatTree a.tree b.tree).Preimage,
            (concatTree a'.tree b'.tree).GlueRel (preimageMap br mb q₁) (preimageMap br mb q₂) →
            (concatTree a.tree b.tree).GlueRel q₁ q₂ ∨ (concatTree a.tree b.tree).GlueRel q₂ q₁ := by
