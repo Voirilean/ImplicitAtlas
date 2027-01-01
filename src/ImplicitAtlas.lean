@@ -1677,6 +1677,7 @@ import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Basic
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Regular
 import ImplicitAtlas.Impl.Full.GW.ChartEquivariance.Topology
 import ImplicitAtlas.Impl.Full.GW.ChartSeparated.Basic
+import ImplicitAtlas.Impl.Full.GW.CoveringReduction.Main
 import ImplicitAtlas.Impl.Full.GW.DMClassify.Basic
 import ImplicitAtlas.Impl.Full.GW.DMMetrics.Basic
 import ImplicitAtlas.Impl.Full.GW.EmptyCompact.Main

@@ -1,0 +1,9 @@
+\section{Pardon \S 9.2: Reduction of the Covering Axiom to Pointwise Covering}
+
+Given a closed symplectic manifold $(X, \omega)$, a thickening atlas $\mathcal{A}$, an $\omega$-tame almost complex structure $J$, a homology class $\beta \in H_2(X)$, and $(g,n)$, suppose that every stable map $a \in \overline{\mathcal{M}}_{g,n}^\beta(X, J)$ admits a pointwise covering datum (`CoveringPoint a`).
+
+\begin{enumerate}
+  \item \textbf{Smallness of the moduli space.} Using `WT.CurveCode` and `WT.exists_code`, each isomorphism class in `StableMapSpace J β g n` injects into the $\mathsf{Type}_0$ sigma type $\Sigma_{c : \mathrm{CurveCode}_{g,n}} (c.T \to X)$, yielding `Small.{0} (StableMapSpace J β g n)`.
+  \item \textbf{Indexing family and stability of forgetful maps.} Set $\mathrm{Idx} := \mathrm{Shrink}_0(\mathrm{StableMapSpace}\, J\,\beta\,g\,n)$. For each $i \in \mathrm{Idx}$, pick a representative stable map $\mathrm{rep}(i)$ of the corresponding class and extract from `CoveringPoint (rep i)` a thickening datum $\mathrm{data}(i)$, incidence/fibre-identification data, and regularity of the zero-parameter point in `Vertical.locus J β (singleData (data i))`. Stability of forgetful maps `hst` is supplied by `forgetStableStatement`.
+  \item \textbf{Reindexing and singleton covering.} Any equivalence $\sigma : \iota' \simeq \iota$ of finite index types preserves `residual`, `thickAut`, stability, and `Vertical.Regular`. For any $x \in \mathcal{M}_\emptyset$, let $i$ be the shrunk index of $\mathrm{emptyEquiv}(x)$. Transporting the regular representative of `pointAtZero (rep i)` along $\{i\} \simeq \mathrm{Unit}$ produces a regular zero $b' \in \mathrm{zeroLocus}\,\emptyset\,\{i\}$ whose forgetful image agrees with $\mathrm{rep}(i)$ under `emptyEquiv`, hence equals $x$.
+\end{enumerate}
