@@ -1235,6 +1235,9 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Spaces.
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Spaces.Target.Assemble.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Spaces.Target.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fibres.Spaces.Target.Shared.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fredholm.PregluingClass.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fredholm.PregluingClass.Continuity
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Fredholm.PregluingClass.NeckLimit
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Limits.Apply
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Limits.Assemble
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.GeometricFamily.Limits.Basic

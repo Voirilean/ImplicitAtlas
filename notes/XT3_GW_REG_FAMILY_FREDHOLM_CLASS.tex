@@ -1,0 +1,14 @@
+\section{Pregluing Class Preservation (\texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_CLASS})}
+
+We prove that for a good geometric family $g : G(I)$, the preglued maps $g.u(p)$ on nearby fibres $p \in \mathcal{N}(0)$ push forward the fundamental class of the normalization to $I.\beta$.
+
+\subsection{Continuity at the Central Fibre (\texttt{Continuity.lean})}
+Define $\mathrm{totalMap}(g) : P.T \to I.X$ extending $g.u(p)$ over $p \in g.D.\Omega$. We show $\mathrm{totalMap}(g)$ is continuous at every $q_0 \in g.D.C(0)$:
+\begin{itemize}
+  \item If $q_0 \in g.c.\mathrm{disks}(0,2)$, then on the open chart image $g.c.\mathrm{fromDisk}_i(g.D.\Omega \times B(0,2))$ we have $\mathrm{totalMap}(g)(w) = g.u(0)(g.c.\mathrm{pos}(0, i, (g.c.\mathrm{coord}_i(w))_2))$, which is continuous.
+  \item Otherwise $q_0 = g.c.\mathrm{pair}(0, j, z_0)$ with $z_0 \in \mathrm{ann}(0, e^{-1/4})$. Removing compact disk images and the other compact neck images over a compact neighbourhood $K \subseteq g.D.\Omega$ of $0$ yields an open neighbourhood $W$ of $q_0$ in $P.T$ on which every $w \in W$ has $p = g.D.\mathrm{inv}(\pi(w)) \in K$ and $w = g.c.\mathrm{pair}(p, j, z)$ with $z = g.c.\mathrm{xy}_j(w) \in \mathrm{ann}(p_j, 1)$. On $\mathrm{ann}(p_j, 1)$, $g.u(p)(g.c.\mathrm{pair}(p, j, z)) = \exp_{g.\mathrm{node}(j)}(\mathrm{neckVec}_j(p_j, z))$, and $\mathrm{neckVec}_j$ is continuous at $(0, z_0)$ along $S = \{(p, z) : p \in g.D.\Omega, z \in \mathrm{ann}(p_j, 1)\}$.
+\end{itemize}
+By compactness of the central fibre $K_0 = \pi^{-1}(\{g.D.S.s\})$, for every open diagonal neighbourhood $N_X \subseteq I.X \times I.X$ there is an open diagonal neighbourhood $U \subseteq P.T \times P.T$ such that $(q, q_0) \in U \implies (g.u(p)(q), g.u(0)(q_0)) \in N_X$.
+
+\subsection{Homology Pushforward (\texttt{Basic.lean})}
+Choose $N_X$ via \texttt{ClassCloseMaps} so pointwise $N_X$-close maps into $I.X$ are homotopic, get $U$ from \texttt{Continuity.exists\_close\_total\_nhd}, and apply \texttt{ClassCollapse} to the holomorphic family $P$ to obtain $V \in \mathcal{N}(g.D.S.s)$ with $U$-close collapse maps $\varphi : C_b \to C_{b_0}$ preserving fundamental classes. By \texttt{ClassHomotopy}, \texttt{ClassBiholo}, and uniqueness of fundamental classes from \texttt{ClassCollapseSurface}, $(g.u(p) \circ \nu_p)_*[\widetilde{C}_p] = I.\beta$ for all $p$ near $0$.
