@@ -1,0 +1,66 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Continuity of GW Footprint Maps (\texttt{XT3\_GW\_ATLAS\_FOOT\_CONT})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Overview}
+We prove continuity of the Gromov--Witten footprint maps
+\[
+  \psi_{IK} : \mathrm{extraZero}(I,K) \longrightarrow \mathrm{foot}(I,K)
+\]
+for every inclusion $I \subseteq K$ of finite sets of thickening data (Pardon \S9.2, Definition 9.2.4).
+Passing through the small-model equivalences $\mathrm{chartPt}_I, \mathrm{chartPt}_K$ reduces the goal
+to continuity of the forgetful map
+\[
+  \mathrm{forget}_{IK} : \mathrm{zeroLocus}(I,K) \longrightarrow M^\beta_{g,n}(X)_I
+\]
+with respect to the subspace topology from $\tau_K$ and the target topology $\tau_I$.
+
+\section*{Case Analysis}
+\begin{enumerate}
+  \item \textbf{$I = K$}: Forgetting no indices is the identity on $\mathrm{zeroLocus}(I,I)$, hence continuous.
+  \item \textbf{$I \neq \emptyset$ (hence $K \neq \emptyset$)}: By \texttt{Vertical.TopologyFor}, both
+    $\tau_I$ and $\tau_K$ are \texttt{thickenedTopology} for graph metrics $\mathrm{gm}_I, \mathrm{gm}_K$.
+    Continuity splits into:
+    \begin{itemize}
+      \item \emph{Graph component}: $\mathrm{imageOf}(\mathrm{forget}_{IK}(y)) = \pi(\mathrm{imageOf}(y))$
+        where $\pi : (\prod_{k \in K} C_k) \times X \to (\prod_{i \in I} C_i) \times X$ is the continuous
+        projection. Since $\mathrm{imageOf}(y)$ is compact, $\pi_*$ is continuous at $\mathrm{imageOf}(y)$
+        between the Hausdorff topologies of $\mathrm{gm}_K$ and $\mathrm{gm}_I$.
+      \item \emph{Parameter component}: $\mathrm{sAll} \circ \mathrm{forget}_{IK}$ is the continuous
+        coordinate projection $\prod_{k \in K} E_k \to \prod_{i \in I} E_i$.
+    \end{itemize}
+  \item \textbf{$I = \emptyset \neq K$}: Pick $k_0 \in K$. Then $\tau_\emptyset$ presents the Gromov
+    topology via $\mathrm{emptyEquiv}$, while $\tau_K = \mathrm{thickenedTopology}(\mathrm{gm}_K)$.
+    At any $y_0 \in \mathrm{zeroLocus}(\emptyset, K)$ with representative $a_0$ and underlying stable map $m_0$,
+    choose a rigidification $\rho$ of $m_0.\mathrm{domain}$ and $\varepsilon > 0$ with
+    $\mathrm{forgottenBall}(D, m_0, \rho, \varepsilon) \subseteq W$.
+    Using the fibre identification at $k_0$ and \texttt{localPullback} from $(data\, k_0).\mathrm{presentation}$,
+    we pass locally from $P = (data\, k_0).\mathrm{family}$ to a holomorphic atlas patch $Q$ of type $(g, n + r_{k_0})$.
+    Transporting $\rho$ to $Q$, lifting the $\rho.\ell$ smooth points to local continuous sections via
+    \texttt{Move.get\_disc}, and applying \texttt{Move.change\_labels} produces a holomorphic curve patch $R$
+    of type $(g, n + \rho.\ell)$ with continuous total classifying map $R.\mathrm{total}$.
+    The resulting continuous map
+    \[
+      \Phi(p, x) = \bigl(x,\, R.\mathrm{total}(f_Y(\mathrm{sec}(Q.F.\mathrm{proj}(u_{PQ}(p_{k_0}))), u_{PQ}(p_{k_0})))\bigr)
+    \]
+    is defined on an open neighborhood $\Omega$ of $\mathrm{imageOf}(y_0)$ in $(\prod_K C_k) \times X$.
+    By \texttt{nhds\_subset\_open} and \texttt{exists\_delta\_hausdorff\_image\_lt}, every $y$ sufficiently
+    close to $y_0$ in $\mathrm{gm}_K$-Hausdorff distance satisfies $\mathrm{imageOf}(y) \subseteq \Omega$
+    and maps under $\Phi$ within $\varepsilon$ of $\mathrm{rigidCentre}(m_0, \rho).\mathrm{image}$,
+    so $\mathrm{emptyEquiv}(\mathrm{forget}_{\emptyset K}(y)) \in \mathrm{forgottenBall}(D, m_0, \rho, \varepsilon) \subseteq W$.
+\end{enumerate}
+
+\section*{Lean Implementation}
+\begin{itemize}
+  \item \texttt{src/ImplicitAtlas/Impl/Full/GW/FootLaws/Cont/Nonempty.lean}: two-space Hausdorff image continuity,
+    \texttt{continuous\_forget\_eq}, and \texttt{continuous\_forget\_nonempty}.
+  \item \texttt{src/ImplicitAtlas/Impl/Full/GW/FootLaws/Cont/Empty.lean}: \texttt{smooth\_of\_not\_node\_patch},
+    \texttt{dropAuxIsoOfLocal}, and \texttt{continuous\_forget\_empty}.
+  \item \texttt{src/ImplicitAtlas/Impl/Full/GW/FootLaws/Cont/Main.lean}: \texttt{continuous\_forget} and \texttt{proved}.
+\end{itemize}
+\end{document}

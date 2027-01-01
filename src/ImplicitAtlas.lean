@@ -1769,6 +1769,9 @@ import ImplicitAtlas.Impl.Full.GW.DomainStabilization.Finite
 import ImplicitAtlas.Impl.Full.GW.DomainStabilization.Main
 import ImplicitAtlas.Impl.Full.GW.EmptyCompact.Main
 import ImplicitAtlas.Impl.Full.GW.FirstChernPairing.Basic
+import ImplicitAtlas.Impl.Full.GW.FootLaws.Cont.Empty
+import ImplicitAtlas.Impl.Full.GW.FootLaws.Cont.Main
+import ImplicitAtlas.Impl.Full.GW.FootLaws.Cont.Nonempty
 import ImplicitAtlas.Impl.Full.GW.ForgetBijection.Main
 import ImplicitAtlas.Impl.Full.GW.ForgetStable.Main
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Basic
