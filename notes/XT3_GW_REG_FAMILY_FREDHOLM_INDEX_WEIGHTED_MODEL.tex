@@ -1,0 +1,11 @@
+\section{Nearby Cylindrical Weighted Model Reduction (Concrete Atlas V2)}
+
+Building on the completed atlas, bundle, and cylindrical end construction \texttt{Atlas.Basic.modelWeightedAtlasData} (card \texttt{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_MODEL\_ATLAS}), we decompose \texttt{NearbyCylindricalModel} under \texttt{Nontrivial I.V} into three independent parallel subgoals specialized directly to the concrete model \texttt{A := Atlas.Basic.modelWeightedAtlasData hg hp} (eliminating the universal quantification over arbitrary \texttt{WeightedAtlasData g p} that caused the prior split's invalid-statement rollbacks), while handling \texttt{Subsingleton I.V} directly without \texttt{sorry}.
+
+\begin{enumerate}
+  \item \textbf{Spaces, Norm Equivalences, and Surjectivity} (\texttt{...\_SPACES\_V2}): Prove membership of \texttt{A.srcMap w} and \texttt{A.tgtMap w} in \texttt{srcSections} / \texttt{tgtSections}, two-sided norm equivalences, and target surjectivity modulo null norm for \texttt{A := modelWeightedAtlasData hg hp}.
+  \item \textbf{Finite-Codimension Source Constraint} (\texttt{...\_CODIM\_V2}): Construct \texttt{WeightedCodimData w A} cutting out \texttt{FrozenSubspace w p} in \texttt{srcSections A.dummyData} modulo null norm.
+  \item \textbf{Elliptic Operator, Admissibility, and Weak Equation} (\texttt{...\_OPERATOR\_V2}): Construct \texttt{WeightedOperatorData w A} giving core/end elliptic operators, bubble limits/spectrum, \texttt{Admissible}, and \texttt{IsWeakImage} for \texttt{(w.f p).D}.
+\end{enumerate}
+
+Since \texttt{g.D.Ω} is an open neighbourhood of $0 \in \texttt{g.D.P}$ and \texttt{SrcTuple}, \texttt{TgtTuple}, \texttt{srcSections}, \texttt{tgtSections}, \texttt{srcNorm}, \texttt{tgtNorm} of \texttt{A.toData} are definitionally identical to those of \texttt{A.dummyData}, combining the three subgoals immediately yields \texttt{WeightedFredholmModel w p} for nearby $p$.
