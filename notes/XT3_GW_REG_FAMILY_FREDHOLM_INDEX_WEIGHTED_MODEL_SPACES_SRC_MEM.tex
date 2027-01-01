@@ -1,0 +1,17 @@
+\section*{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_MODEL\_SPACES\_SRC\_MEM}
+
+We prove that for every good geometric family $(g, w)$ and every parameter $p \in g.D.\Omega$ sufficiently close to $0$ (specifically, where $w.\mathrm{SpacesAt}\, p$ holds and $\|p_j\| < e^{-1}$ for all nodes $j$), the canonical linear embedding $A.\mathrm{srcMap}\, w$ associated to $A = \mathrm{modelWeightedAtlasData}\, hg\, hp$ maps every $\xi \in \mathrm{FrozenSubspace}\, w\, p$ into $\mathrm{srcSections}\, A.\mathrm{dummyData}\, g.D.k\, g.D.\delta\, (1/2)$.
+
+\subsection*{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Strip Sobolev Regularity} (\texttt{StripSobolev.lean}): From $C^0$ regularity on $r.\mathrm{strip}$, periodicity $\mathrm{IsPeriodicIn}\, r\, f$, and the weighted piece norm $\mathrm{HasPieceNormSq}\, r\, 0\, k\, \delta\, c\, f\, s$ (with $\delta \ge 0$), we deduce $\mathrm{IsChartSobolevVec}\, R\, k\, 2\, f$ on any bounded open rectangle $R = (a,b) \times (s_1, s_2) \subseteq r.\mathrm{strip}$ with $-1 \le a$ and $b \le 1$, by splitting $R$ at $y_0 = 0$, shifting the left half into $r.\mathrm{period}$ via $y \mapsto y + e_0$, and replacing $f - c$ by $f$ using $\|f(y)\|^2 \le 2\|f(y)-c\|^2 + 2\|c\|^2$.
+  \item \textbf{Weighted End Remainder} (\texttt{EndRem.lean}): Using the Leibniz expansion on directional derivative words and explicit derivatives of $y \mapsto e^{\delta(y_1 - 1)}$, we prove $\mathrm{IsEndSobolevVec}\, (\mathrm{CylinderRegion.positive}\, 1)\, k\, (y \mapsto e^{\delta(y_1-1)}(f(y)-c))$ from $\mathrm{IsPeriodicIn}$ and $\mathrm{HasPieceNormSq}$ on $\mathrm{CylinderRegion.positive}\, 0$.
+  \item \textbf{Annulus Pullback} (\texttt{AnnulusPullback.lean}): Covering any compactly contained annulus $\{e^{-s_2} < \|z\| < e^{-s_1}\}$ by two slit-plane open sets on which two branches of the complex logarithm invert $\mathrm{endToDisc}$ smoothly into $(-1,1) \times (a,b)$, we invoke \texttt{Cokernel.transport} to pull back $\mathrm{IsChartSobolevVec}$ from the rectangle to the annulus.
+  \item \textbf{Assembly} (\texttt{Basic.lean}):
+    \begin{itemize}
+      \item \emph{Punctured compatibility}: Follows pointwise on overlaps from $A.\mathrm{srcTriv\_trans}$.
+      \item \emph{Punctured core regularity}: On core disks via $\mathrm{CompactSq}$ and \texttt{isChartSobolev\_of\_hasCovJet}; on punctured node discs $\{e^{-2} < \|z\| < e^{-1/8}\}$ and neck annuli $\{\|p_j\|e^{1/8} < \|z\| < e^{-1/8}\}$ via \texttt{StripSobolev} + \texttt{AnnulusPullback} and restriction.
+      \item \emph{Main-end vanishing}: Vacuous since all ends carry bubble spectral data.
+      \item \emph{End remainder \& collar gluing}: Respectively from \texttt{EndRem} and pointwise cancellation $e^{-\delta d} e^{\delta d} = 1$ combined with $A.\mathrm{end\_change\_eq}$ and $A.\mathrm{end\_srcFrame\_eq}$.
+    \end{itemize}
+\end{enumerate}
