@@ -1,0 +1,45 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Proof Note: Pardon Lemma 9.2.7 (Transverse Slice Near an Immersion Point)}
+\author{XT3\_GW\_ATLAS\_TRANSVERSE\_SLICE}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Statement}
+Let $N^a$ and $M^b$ be smooth manifolds ($a \le b$, $N$ second-countable, $N,M$ Hausdorff),
+$f : N \to M$ a $C^\infty$ map whose differential $df_q$ at $q \in N$ is injective, and
+$U \in \mathcal{N}(f(q))$, $O \in \mathcal{N}(q)$ neighborhoods. We construct a boundaryless
+($\partial D = \emptyset$) codimension-$a$ slice submanifold $D \subseteq U$ transverse to $f$
+that meets $f(O)$.
+
+\section{Proof Overview}
+\begin{enumerate}
+  \item \textbf{Chart restriction and linear left inverse} (\texttt{Linear.lean}):
+    Choose a chart $c_0$ of $M$ at $f(q)$ and an open neighborhood $W_0$ of $f(q)$ with
+    $W_0 \subseteq c_0.\mathrm{source} \cap U$. In charts $\varphi$ at $q$ and $c_0$ at $f(q)$,
+    $L = d(c_0 \circ f \circ \varphi^{-1})(\varphi(q)) : \mathbb{R}^a \to \mathbb{R}^b$ is
+    injective, hence admits a continuous linear left inverse $p_0 : \mathbb{R}^b \to \mathbb{R}^a$.
+  \item \textbf{Inverse Function Theorem and Sard's Theorem} (\texttt{Sard.lean}):
+    Set $S = f^{-1}(W_0)$ and $g_0 = p_0 \circ c_0 \circ f : N \to \mathbb{R}^a$.
+    Since $d(g_0 \circ \varphi^{-1})(\varphi(q)) = \mathrm{id}_{\mathbb{R}^a}$, the inverse
+    function theorem implies that $g_0(O \cap S)$ is a neighborhood of $g_0(q)$, so
+    $\mathrm{vol}(g_0(O \cap S)) > 0$. Because $N$ is second-countable, $S$ is covered by
+    countably many charts of $N$; on each chart, Euclidean Sard's theorem
+    (\texttt{VFC.volume\_critical\_values\_eq\_zero}) shows that the critical values of $g_0|_S$
+    have Lebesgue measure zero. Hence there exists $y_0 \in O \cap S$ such that
+    $v_0 = g_0(y_0)$ is a regular value of $g_0|_S$.
+  \item \textbf{Transverse slice construction} (\texttt{Main.lean}):
+    Pick $w_0 \in \mathbb{R}^b$ with $p_0(w_0) = v_0$, set $c_v = (c_0|_{W_0}) - w_0$
+    (which remains in the maximal $C^\infty$ atlas with source $W_0$), let
+    $p = e_a \circ p_0 : \mathbb{R}^b \to (\mathrm{Fin}\, a \to \mathbb{R})$ via
+    \texttt{EuclideanSpace.equiv}, and define $D = \{x \in W_0 \mid p(c_v(x)) = 0\}$ with
+    $\partial D = \emptyset$. Then $D \subseteq W_0 \subseteq U$, $(c_v, p)$ is a slice chart
+    at every point of $D$, $f(y_0) \in D$, and at any $y$ with $f(y) \in D$ the map
+    $z \mapsto p(c_v(f(z)))$ has surjective differential $e_a \circ d(g_0)_y$.
+\end{enumerate}
+
+\end{document}

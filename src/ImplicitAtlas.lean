@@ -1890,6 +1890,9 @@ import ImplicitAtlas.Impl.Full.GW.ThickenedEquation.Pullback
 import ImplicitAtlas.Impl.Full.GW.ThickenedEquation.Residual
 import ImplicitAtlas.Impl.Full.GW.ThickeningDatum.Geometry
 import ImplicitAtlas.Impl.Full.GW.TopologyExists.Main
+import ImplicitAtlas.Impl.Full.GW.TransverseSlice.Linear
+import ImplicitAtlas.Impl.Full.GW.TransverseSlice.Main
+import ImplicitAtlas.Impl.Full.GW.TransverseSlice.Sard
 import ImplicitAtlas.Impl.Full.GW.VerticalCoords.Main
 import ImplicitAtlas.Impl.Full.GW.VerticalCover.Main
 import ImplicitAtlas.Impl.Full.GW.VerticalExp.Main
