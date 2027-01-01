@@ -1,0 +1,119 @@
+\section{Pardon Lemma 9.2.9: Equivariant Extension of Perturbations}
+\label{sec:xt3-gw-atlas-pert-extend}
+
+\subsection{Target Statement and Reference}
+This note documents the formalization of card \texttt{XT3\_GW\_ATLAS\_PERT\_EXTEND}
+(Pardon, \emph{An algebraic approach to virtual fundamental cycles on moduli spaces of
+pseudo-holomorphic curves}, arXiv:1309.2370v6, \S9.2, proof of Lemma~9.2.9, pp.~99--100).
+
+Given a closed symplectic manifold $(X,\omega)$ with $\omega$-tame almost complex structure $J$,
+a stable map $a=(C,u)\in\overline{\mathcal M}^\beta_{g,n}(X)$, a compact codimension-$2$ incidence
+divisor $D\subset X$ meeting $a$ transversally in $r$ points ($2g+n+r>2$), a thickening family
+$F = (\Gamma, M, C_F\to M)$ with an open orbifold presentation
+\texttt{F.openPresentation} over the Deligne--Mumford atlas \texttt{atlas}, a fibre
+identification $\varphi\colon C\to C_F$ matching $(C, \text{marks} \cup u^{-1}(D))$ with the fibre
+over $m_1\in M$, and a finite-dimensional smooth $(0,1)$-perturbation
+$\lambda\colon \mathbb{R}^m \to C^\infty(\tilde C, \Omega^{0,1}_{\tilde C}\otimes_{\mathbb{C}} u^*TX)$
+vanishing on open neighbourhoods of the preimages of all special points and $u^{-1}(D)$, we
+construct a $\Gamma$-equivariant perturbation
+\[
+  \lambda_F \in \mathtt{EquivariantPerturbation}\; F\; J\; (\mathtt{freeObstruction}\; F.\Gamma\; m)
+\]
+whose pullback along $\varphi$ on the canonical inclusion
+$\mathbb{R}^m \hookrightarrow \mathbb{R}^m[\Gamma]$ equals $\lambda$.
+
+The verified target theorem is
+\texttt{ImplicitAtlas.Impl.Full.GW.PerturbationExtension.Main.proved}.
+
+\subsection{Modular Architecture and Key Declarations}
+All implementation files reside under
+\texttt{src/ImplicitAtlas/Impl/Full/GW/PerturbationExtension/}:
+
+\begin{enumerate}
+  \item \texttt{Basic.lean}:
+    \begin{itemize}
+      \item \texttt{isClosed\_markedLocus}: proves that $F.\mathtt{markedLocus}\subset F.C$ is
+        closed using the local pullbacks of \texttt{F.openPresentation} and
+        \texttt{atlas.covers}, pulling back the finite union of continuous section graphs
+        $\bigcup_k \{q \mid q = Q.F.\mathtt{mark}\; k\; (Q.F.\mathtt{proj}\; q)\}$ in the
+        Hausdorff total space $Q.T$.
+      \item \texttt{smul\_mem\_markedLocus}: $\Gamma$-invariance of $F.\mathtt{markedLocus}$ via
+        \texttt{F.actsByIso}.
+      \item \texttt{holo\_mfderiv\_j} and \texttt{actVertical\_j}: any holomorphic map of complex
+        $1$-manifolds commutes with $i\cdot(-)$ on \texttt{mfderiv}; consequently, the vertical
+        derivative \texttt{F.actVertical} $\gamma$ commutes with the intrinsic vertical complex
+        structure \texttt{F.geom.j}.
+      \item \texttt{actVertical\_one\_val}, \texttt{actVertical\_mul\_val}: functoriality of
+        \texttt{F.actVertical}.
+    \end{itemize}
+
+  \item \texttt{FibreData.lean}:
+    Bundles $(e, h_l, m_1, \iota, h_\varphi)$ into \texttt{FibreData} with normalization
+    biholomorphism $\psi = F.\mathtt{norm}\; m_1 \circ \iota.\mathtt{lift}$ and
+    $\mathtt{liftMap} = \varphi\circ\nu$, proving smoothness (\texttt{liftMap\_smooth}),
+    verticality (\texttt{liftMap\_deriv\_vertical}), immersion (\texttt{liftMap\_immersion}),
+    regular-locus equivalence (\texttt{liftMap\_mem\_regular\_iff}), disjointness from
+    \texttt{markedLocus} (\texttt{liftMap\_not\_mem\_markedLocus}), injectivity at regular points
+    (\texttt{liftMap\_injective\_at\_regular}), and $j$-compatibility (\texttt{liftMap\_j}).
+
+  \item \texttt{Bump.lean}:
+    Constructs smooth compactly supported bump functions on any finite-dimensional Hausdorff
+    smooth manifold (\texttt{exists\_manifold\_bump}) via chart transfer of
+    \texttt{ContDiffBump} on \texttt{EuclideanSpace}, together with the $1$-dimensional smooth
+    cutoff \texttt{realCutoff} vanishing on $[0,1/4]$ and equal to $1$ on $[3/4,\infty)$.
+
+  \item \texttt{Retraction.lean}:
+    \texttt{exists\_local\_retraction}: near any $z_0\in\tilde C$ in a coordinate chart
+    \texttt{coord} with $c_0 = \varphi(\nu(z_0))$, chooses a continuous linear left-inverse
+    $\pi$ of the injective chart differential of $\varphi\circ\nu$, inverts $\pi\circ f_{\mathrm{loc}}$
+    smoothly via the Inverse Function Theorem (\texttt{smooth\_local\_inv}), and obtains a smooth
+    local retraction $r_{\mathrm{loc}}\colon W_C \to \mathtt{PlaneCoord}$ satisfying
+    $r_{\mathrm{loc}}(\varphi(\nu(z))) = \mathtt{coord}(z)$ for $z$ near $z_0$.
+
+  \item \texttt{LocalForm.lean}, \texttt{RawForm.lean}, \texttt{PatchSmooth.lean}, and \texttt{LocalPatch.lean}:
+    Reconstructs the chart representation \texttt{localFormVec} from \texttt{H.target} $\eta$
+    (\texttt{LocalForm.lean}), pushes it smoothly to $W_C\times c_X.\mathtt{source}$ via
+    $dr_{\mathrm{loc}}$ and $dc_X^{-1}$ (\texttt{RawForm.lean},
+    \texttt{contMDiffOn\_omega\_raw}), proves \texttt{AN.IsSmoothVerticalForm} for the cut-off
+    $(j,J)$-antilinear projection
+    \[
+      \omega_{\mathrm{proj}}(c,x)(v)
+      = \tfrac{1}{2}\,\chi_X(x)\bigl(\omega_{\mathrm{raw}}(c,x)(v)
+        + J_x(\omega_{\mathrm{raw}}(c,x)(j_c v))\bigr)
+    \]
+    (\texttt{PatchSmooth.lean}, \texttt{isSmoothVerticalForm\_projected\_cutoff}) using
+    \texttt{F.geom.smooth\_j}, \texttt{J.smooth}, and the tangent-bundle operations from
+    \texttt{TangentOps}, and shrinks $W_C \subset F.\mathtt{regular}\setminus F.\mathtt{markedLocus}$
+    away from the compact image $\mathtt{liftMap}(V_N^c)$ so that $\mathtt{liftMap}^{-1}(W_C)\subset V_N$
+    (\texttt{LocalPatch.lean}, \texttt{exists\_local\_patch}).
+
+  \item \texttt{SingleExtend.lean}:
+    \texttt{exists\_single\_extension}: covers the compact support $K_N = O^c$ by finitely many
+    local patches $P_i$, sets $S(c) = \sum_{i\in t} \chi_{C,i}(c)$ and
+    $q(c) = \mathtt{realCutoff}(S(c))/S(c)$ (extended by $0$ where $S(c)\le 0$), and defines
+    $\sum_{i\in t} q(c)\chi_{C,i}(c)\,\omega_i(c,x)$. The finite union of compact supports
+    $K_{\mathrm{supp}} = \bigcup_{i\in t} \operatorname{tsupport}(\chi_{C,i})$ is closed and
+    disjoint from $F.\mathtt{regular}^c \cup F.\mathtt{markedLocus}$, yielding the open
+    vanishing neighbourhood $U_\eta = K_{\mathrm{supp}}^c$.
+
+  \item \texttt{EquivSmooth.lean}, \texttt{Equivariant.lean}, and \texttt{Main.lean}:
+    \texttt{EquivSmooth.lean} defines the weighted $\Gamma$-average \texttt{weightedAvgForm} and
+    proves its $(j,J)$-antilinearity (\texttt{weightedAvgForm\_antilinear}), smoothness
+    (\texttt{weightedAvgForm\_smooth}), and vanishing on the $\Gamma$-invariant open
+    neighbourhood $\bigcap_{\gamma\in\Gamma} (\gamma^{-1}\cdot -)^{-1}(U_0)$ containing
+    $F.\mathtt{regular}^c \cup F.\mathtt{markedLocus}$ (\texttt{weightedAvgForm\_away}).
+    \texttt{Equivariant.lean} specializes to the free obstruction module
+    $E = \mathrm{Fin}\; m \to \mathbb{R}[\Gamma]$ via \texttt{freeAvgForm}:
+    \[
+      \lambda_F(e)(c,x)(v)
+      = \sum_{\gamma\in\Gamma}\sum_{k=0}^{m-1}
+        e_k(\gamma)\cdot (\mathtt{exts}\; k).\mathtt{form}(\gamma^{-1}\cdot c, x)
+        \bigl(\mathtt{actVertical}\;\gamma^{-1}\; c\; v\bigr),
+    \]
+    proving $\Gamma$-equivariance (\texttt{freeAvgForm\_equivariant}) by reindexing the
+    $\Gamma$-sum via left multiplication by $\gamma$ and \texttt{actVertical\_mul\_val}, and
+    proving in \texttt{exists\_equivariant\_extension} that evaluating at
+    $\mathtt{freeObstructionIncl}\; F.\Gamma\; m\; e$ isolates the $\gamma = 1$ summand.
+    \texttt{Main.lean} combines these results into \texttt{proved}, verifying that the pulled-back
+    form equals $\lambda(e)$ on both regular points and nodes (where both vanish).
+\end{enumerate}
