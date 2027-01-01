@@ -5304,6 +5304,7 @@ import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchHomotopyPushParts
 import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchNervePairingParts
 import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchShadowParts
 import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchShadowPertParts
+import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchShadowRegFundParts
 import ImplicitAtlas.Specs.Full.XP.Completion.SectionMatchShadowRegParts
 import ImplicitAtlas.Specs.Full.XP.GeneralComparison
 import ImplicitAtlas.Specs.Full.XP.HoferLocalCompactReduction
