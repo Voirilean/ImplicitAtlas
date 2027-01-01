@@ -1,0 +1,12 @@
+\section{Reduction for \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE}}
+
+At a smooth regular point $x \in \mathrm{smoothPart} \subseteq \mathrm{locus}(J,\beta,\alpha)$,
+we extract the local slice setup \texttt{SmoothSliceSetup x} from \texttt{localModel},
+\texttt{smoothPart}, and \texttt{atlas.Holomorphic}. We then split the construction of
+\texttt{SmoothBanachCore x} into three flat subcards:
+\begin{enumerate}
+  \item \texttt{CORE\_TRIV}: local base chart $b_0$ and smooth fibre projection $\pi_N$ near the central fibre preserving the auxiliary marks;
+  \item \texttt{CORE\_OP}: $C^1$ Banach slice operator $F$, smooth $(b,\kappa,U)$ family, derivative injectivity at $0$, and continuous injective solution readout \texttt{toTuple};
+  \item \texttt{CORE\_NHDS}: local surjectivity/neighbourhood property \texttt{toTuple\_nhds} onto \texttt{S.Solutions} around the centre.
+\end{enumerate}
+Assembling these three components directly yields \texttt{SmoothBanachCore x}.

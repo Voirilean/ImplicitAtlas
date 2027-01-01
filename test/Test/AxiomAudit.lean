@@ -10,7 +10,6 @@ private def voirileanIsInternalModuloPrivate : Name → Bool
   | n@(.str p s) => (s.startsWith "_" && n != privateHeader) || voirileanIsInternalModuloPrivate p
   | .num p _ => voirileanIsInternalModuloPrivate p
   | _ => false
-
 private def voirileanIsProjectModule (modName : Name) : Bool :=
   match modName.getRoot with
   | .str .anonymous root => root == "ImplicitAtlas" || root == "Targets"
