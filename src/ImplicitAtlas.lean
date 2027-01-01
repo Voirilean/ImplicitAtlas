@@ -4748,6 +4748,7 @@ import ImplicitAtlas.Specs.Full.GW.AtlasFamilyResidualDiff
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyResidualNeck
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyResidualNeckRem
 import ImplicitAtlas.Specs.Full.GW.AtlasFamilyTwoPaths
+import ImplicitAtlas.Specs.Full.GW.AtlasFredholmIndexFormulaParts
 import ImplicitAtlas.Specs.Full.GW.AtlasFredholmIndexParts
 import ImplicitAtlas.Specs.Full.GW.AtlasFredholmParts
 import ImplicitAtlas.Specs.Full.GW.AtlasFredholmWeightedParts
