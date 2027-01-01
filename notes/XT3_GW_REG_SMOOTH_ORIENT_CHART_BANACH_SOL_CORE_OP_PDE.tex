@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\title{Local $C^1$ Cauchy--Riemann PDE Operator on Smooth Fibres\\
+(\texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP\_PDE})}
+\author{Formalization Notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Scope}
+
+This note documents the construction of the local $C^1$ Gromov--Witten Cauchy--Riemann PDE operator
+$F_{\mathrm{pde}} : B_{\mathrm{pde}} \to M.Y$ over a smooth regular slice setup
+$\mathrm{setup} : \mathrm{SmoothSliceSetup}\ x$, a smooth fibre trivialization
+$\mathrm{triv} : \mathrm{SmoothFibreTriv}\ \mathrm{setup}$ (with $C^\infty$ fibre projection
+$\pi_N : W_T \to N$ via $\mathrm{triv.smooth\_\pi\_N}$), and the geometric family
+$\mathrm{geom} : \mathrm{SmoothBanachOpGeom}\ \mathrm{setup}\ \mathrm{triv}$.
+
+The main theorem proved in Lean is
+\[
+\texttt{ImplicitAtlas.Full.GW.SmoothOrient.BanachCoreOpStages.SmoothBanachCoreOpPde},
+\]
+proved in
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Banach.Sol.Core.Op.Pde.Main.proved}.
+
+\section{Modular Architecture}
+
+The proof is factored into eight clean modules inside
+\texttt{SmoothOrientChart/Banach/Sol/Core/Op/Pde/}:
+\begin{enumerate}
+  \item \texttt{PullbackDiffeo.lean}: Using $\mathrm{triv.smooth\_\pi\_N} \in C^\infty$, constructs an
+        open base neighborhood $V_B \ni S.s$ and a $C^\infty$ global fibrewise inverse
+        $\psi : V_B \times N \to W_T$ of $(P.F.\mathrm{proj}, \pi_N)$ via the $C^\infty$ inverse
+        function theorem and properness/compactness of the smooth central fibre $C_s$
+        (\texttt{buildFibreDiffeo}).
+  \item \texttt{MovingPts.lean}: Applies \texttt{exists\_vary\_contMDiffOn\_one} and
+        \texttt{local\_moving\_intersection} (at $l = 0$, using $M.\mathrm{order} :
+        \mathrm{evaluationOrder}\ k\ 1\ p$) together with $\mathrm{setup.S\_assembled}$ and
+        $\mathrm{setup.moving}$ to build $C^1$ moving intersection branches $z_{\mathrm{mov}} : U_{\mathrm{pts}}
+        \to \mathrm{Fin}\ r \to N$ and an open neighborhood $N_{\mathrm{pts}}$ of the central
+        intersection tuple on which $\chi = 1$ and nearby transverse intersections are uniquely forced
+        to equal $\psi(b, z_{\mathrm{mov}}(u))$ (\texttt{buildMovingPtsData}).
+  \item \texttt{PulledComplex.lean}: Defines the pulled-back almost complex structure
+        $j_b(z) = d\pi_N(\psi(b,z)) \circ P.\mathrm{geom}.j(\psi(b,z)) \circ d\psi_b(z)$ on $N$,
+        proves $j_b^2 = -\mathrm{id}$, $j_{S.s} = j_0$, $C^\infty$ dependence of its chart matrices
+        $\mathrm{pulledJMat}$, intertwining with $(P.\mathrm{geom.norm}\ b).\mathrm{surface}.j$,
+        and invertibility of $A(b, z) = \frac{1}{2}(\mathrm{id} - j_b(z) \circ j_0(z))$ on a
+        shrunken open $V_B' \ni S.s$ so that the $(0,1)$-projection
+        $\mathrm{proj01}(\alpha) = \frac{1}{2}(\alpha + J \circ \alpha \circ j_0)$ is injective on
+        $j_b$-antilinear forms (\texttt{exists\_open\_proj01\_bijective}).
+  \item \texttt{RawOperator.lean}: Defines the pulled-back residual $\mathrm{unprojRes} =
+        \mathrm{dbarTerm} + \mathrm{pertTerm}$ and projected transported section
+        $\mathrm{rawOp}(b, u, e) \in \mathrm{NormalizedSections}\ J\ a.\mathrm{domain}\ a.u$.
+        Proves:
+        \begin{itemize}
+          \item $\mathrm{rawOp\_isForm}$: $\mathrm{rawOp}(b, u, e)$ is a $j_0$-antilinear form;
+          \item $\mathrm{rawOp\_central\_eq\_raw}$: at $b = S.s$, $\mathrm{rawOp}(S.s, u, e) =
+                \mathrm{Vertical.raw}\ \mathrm{ch.toCoordinates}\ \mathrm{ch}.\varphi\ (u, e_0 + e)$;
+          \item $\mathrm{rawOp\_eq\_zero\_iff\_equation}$: on $V_B' \cap V_{B,\mathrm{pts}}$,
+                $\mathrm{rawOp}(b, u, e) = 0 \iff t.\mathrm{Equation}\ S.\mathrm{input}\ hx$ for
+                every nearby tuple $t$ with $(t.\mathrm{pts}) \in N_{\mathrm{pts}}$.
+        \end{itemize}
+  \item \texttt{ChartFormula.lean}: Derives the local $C^N$ chart formula
+        \texttt{exists\_local\_rawOp\_formula} expressing
+        $M.H.\mathrm{target}(\mathrm{rawOp}(b, u, e))$ on each chart domain $U_i \subset\subset
+        \mathrm{coverFitSet}\ M.H\ i$ as $A_{\bar\partial} + \sum B_{\bar\partial}\,
+        \partial(M.H.\mathrm{source}) + \sum e_a P_{\mathrm{pert},a}$ with $C^N$ coefficient maps.
+  \item \texttt{ChartSmoothness.lean}: Uses \texttt{exists\_enlarged\_source\_bounds},
+        \texttt{exists\_local\_rawOp\_formula}, \texttt{HighOrder.Pert.LocalNem.contDiffOn\_localNem},
+        and \texttt{HighOrder.Pert.contDiffOn\_of\_closedEmbedding} to lift
+        $\mathrm{rawOp}(\mathrm{triv}.b_0(t), u, e)$ into $M.Y$ as a $C^1$ operator
+        $F_{\mathrm{pde}} : B_{\mathrm{sm}} \to M.Y$ (\texttt{exists\_contDiffOn\_F\_pde}). Because
+        $F_{\mathrm{pde}}(t, u, e)$ factors through $b = b_0(t)$ without taking any $t$-derivatives
+        inside the operator, $C^1$ regularity of $b_0$ is strictly sufficient.
+  \item \texttt{OpPdeCore.lean}: Combines the neighborhoods and proves
+        \texttt{F\_pde\_zero}, \texttt{F\_pde\_vert}, and \texttt{F\_pde\_eq\_zero\_iff} in
+        \texttt{buildOpPdeData}.
+  \item \texttt{Main.lean}: Wires \texttt{buildOpPdeData setup triv geom triv.smooth\_\pi\_N}
+        into \texttt{SmoothBanachOpPde} to prove \texttt{SmoothBanachCoreOpPde}.
+\end{enumerate}
+
+\end{document}
