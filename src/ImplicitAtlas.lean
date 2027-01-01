@@ -1665,6 +1665,11 @@ import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.PullChart
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.SameOrderConj
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryAlign.SplittingShear
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryLocal.Triv.FibreTriv
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryLocal.Triv.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryLocal.Triv.T2Chart
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryLocal.Triv.ThreeMarkLift
+import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryLocal.Triv.Tubular
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.Naturality.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientTransition.Main
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientTransition.Rigidity

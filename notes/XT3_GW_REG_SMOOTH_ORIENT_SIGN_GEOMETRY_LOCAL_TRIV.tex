@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[utf8]{inputenc}
+
+\title{Proof Note: Three-Mark Versal Curve Lift and Local Fibre Trivialisation (\texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN\_GEOMETRY\_LOCAL\_TRIV})}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Target Statement}
+The card \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_SIGN\_GEOMETRY\_LOCAL\_TRIV} proves
+\texttt{ThreeMarkTrivStage}: for every witness chart $e : \mathrm{ChartOf}(J,\beta,\alpha,m)$
+and every smooth regular point $x \in \mathrm{locus}(J,\beta,\alpha)$ satisfying
+$\mathrm{SmoothAt}(e,x)$, there exists a \texttt{ThreeMarkChartFamily} structure
+around $(e,x)$. Concretely, this supplies:
+\begin{enumerate}
+  \item a path-connected neighbourhood $U \subseteq e.\mathrm{source}$ of $x$ and an open
+        neighbourhood $O_Q \subseteq e.\mathrm{target}$ of $x_0 = e(x)$ with $e(U) \subseteq O_Q$;
+  \item a versal smooth curve patch $Q$ of type $(g, n+3)$ with $C^1$ base map
+        $a_Q : \mathrm{Par}(m) \to Q.B$, $C^1$ thickening-parameter map $\kappa_Q$,
+        and total-space map $U_Q : \mathrm{Par}(m) \times Q.T \to X$ representing every
+        $v \in O_Q$ by a smooth thickened curve and admitting local $C^1$ extensions
+        near every point $(v, p)$ with $Q.F.\mathrm{proj}(p) = a_Q(v)$;
+  \item a central representative $r_0$ at $x$ with isomorphism
+        $\mathrm{iso}_0 : r_0.\mathrm{domain} \xrightarrow{\sim} \mathrm{dropAux}_3(Q.\mathrm{obj}(a_Q(x_0)))$;
+  \item an open neighbourhood $W_T \subseteq Q.T$ containing every fibre over $a_Q(O_Q)$ and
+        a $C^1$ map $\pi_N : W_T \to N_0$ onto the normalisation $N_0$ of $r_0.\mathrm{domain}$
+        which restricts to the inverse of $\nu$ on the central fibre and is bijective on every
+        fibre $Q.F.\mathrm{fibre}(a_Q(v))$ for $v \in O_Q$.
+\end{enumerate}
+
+\section{Modular Architecture}
+The Lean 4 formalisation lives under
+\texttt{src/ImplicitAtlas/Impl/Full/GW/AtlasRegularity/SmoothOrientSign/GeometryLocal/Triv/}
+and is split into five modules:
+
+\subsection{\texttt{Tubular.lean}}
+Develops local holomorphic/smooth product trivialisations of a smooth curve family $Q$
+near any point $p$ of a smooth fibre $Q.F.\mathrm{fibre}(a_0)$:
+a local chart $\Phi : U_B \times D_\varepsilon \to W_T$ over an open base neighbourhood $U_B \ni a_0$
+with holomorphic fibre coordinate $\mathrm{coord} : W_T \to \mathbb{C}$, together with
+real-manifold $C^1$ regularity lifts from complex manifolds.
+
+\subsection{\texttt{T2Chart.lean}}
+Establishes \texttt{exists\_smooth\_versal\_t2} and \texttt{drop\_locally\_hol\_smooth\_t2}.
+Given a holomorphic family $G$ of type $(g, n+\ell+3)$ whose central fibre at $c_0$ is smooth
+and remains stable after dropping the $\ell$ auxiliary marks, we obtain a Hausdorff ($T_2$)
+versal curve patch $Q$ of type $(g, n+3)$, an open neighbourhood $S \ni c_0$, and a
+holomorphic forgetful morphism $(f, u)$ inducing isomorphisms
+$\mathrm{dropAux}_\ell(G.\mathrm{obj}(c)) \xrightarrow{\sim} Q.\mathrm{obj}(f(c))$ for $c \in S$.
+
+\subsection{\texttt{FibreTriv.lean}}
+Proves \texttt{exists\_fibre\_triv}: for a $T_2$ smooth curve patch $Q$ and a smooth
+central fibre $C_0$ at $a_0 \in Q.B$ identified with the normalisation $N_0$, constructs
+an open base neighbourhood $U_B \ni a_0$, an open total-space neighbourhood $W_T \subseteq Q.T$
+containing $\bigcup_{a \in U_B} Q.F.\mathrm{fibre}(a)$, and a $C^1$ map $\pi_N : W_T \to N_0$
+that agrees with $\nu^{-1}$ on the central fibre and restricts to a bijection on every
+fibre over $U_B$. The proof covers the compact central fibre by finitely many tubular
+charts from \texttt{Tubular.lean}, glues local fibre projections via a smooth partition of
+unity on $N_0$ embedded in Euclidean space / local charts, and uses compactness and the
+inverse function theorem to guarantee fibrewise local diffeomorphism and global bijectivity
+on a shrunk neighbourhood $U_B$.
+
+\subsection{\texttt{ThreeMarkLift.lean}}
+Proves \texttt{exists\_threeMarkChartFamily} from \texttt{SmoothAt e x}:
+\begin{enumerate}
+  \item Extracts the local witness gauge $A$ from \texttt{gauge\_of\_smooth he}, with patch
+        $P$ of type $(g, n+\ell)$, base map $A.b$, and smooth central fibre at $a = A.b(x_0)$.
+  \item Picks $3$ distinct smooth points on the central fibre away from the $n+\ell$ existing
+        marks (\texttt{exists\_three\_valid\_labels}), extends $P$ to a $(g, n+\ell+3)$-marked
+        family $G$ via \texttt{Move.source}, and applies \texttt{drop\_locally\_hol\_smooth\_t2}
+        to get a $T_2$ versal $(g, n+3)$-patch $Q$ and holomorphic morphism $(f, u)$.
+  \item Defines $a_Q = f \circ c_{\mathrm{map}}$, $u_0 = u \circ q_0$, $\kappa_Q = A.\kappa$,
+        and pushes forward $A.U$ along the fibrewise bijections $u_0$ to define $U_Q$.
+  \item Proves \texttt{local\_extension\_at\_point}: near any point $p_Q$ of the central fibre
+        of $Q$, combines a tubular chart on $Q$, a local trivialisation on $P$, and the
+        inverse function theorem to build a $C^1$ local section $s_{\mathrm{loc}}(v, q)$ of
+        $u_0$ over a product neighbourhood $V_p \times W_p$, pulling back a local $C^1$
+        extension $G_A$ of $A.U$ to a local $C^1$ extension $G_p = G_A \circ (\mathrm{id}, s_{\mathrm{loc}})$
+        of $U_Q$.
+  \item Uses compactness of the central fibre of $Q$ and properness of $Q.F.\mathrm{proj}$
+        to shrink $O_Q$ so that every fibre over $a_Q(O_Q)$ is covered by finitely many
+        extension neighbourhoods $V_p \times W_p$ and lies in the trivialisation open set $W_T$
+        from \texttt{exists\_fibre\_triv}.
+  \item Chooses a small open ball $B(x_0, \varepsilon) \subseteq O_Q \subseteq e.\mathrm{target}$
+        and sets $U = e^{-1}(B(x_0, \varepsilon))$, which is open, path-connected, and satisfies
+        $x \in U \subseteq e.\mathrm{source}$ and $e(U) \subseteq O_Q$.
+\end{enumerate}
+
+\subsection{\texttt{Main.lean}}
+Unpacks the quantifiers of \texttt{ThreeMarkTrivStage} and applies
+\texttt{exists\_threeMarkChartFamily}, exporting
+\texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientSign.GeometryLocal.Triv.Main.proved}.
+
+\end{document}
