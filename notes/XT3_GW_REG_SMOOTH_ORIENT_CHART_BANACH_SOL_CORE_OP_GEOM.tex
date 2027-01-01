@@ -1,0 +1,26 @@
+\section{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP\_GEOM: Smooth Geometric Family and Codimension-Two Incidence Operator}
+
+\subsection{Target Declaration}
+\begin{itemize}
+  \item Target theorem: \texttt{verify\_XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP\_GEOM} in \texttt{src/Targets/XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP\_GEOM.lean}.
+  \item Proved entry point: \texttt{ImplicitAtlas.Impl.Full.GW.AtlasRegularity.SmoothOrientChart.Banach.Sol.Core.Op.Geom.Main.proved}, proving \texttt{SmoothBanachCoreOpGeom}.
+\end{itemize}
+
+\subsection{Mathematical Structure (Pardon, Appendix B.1 / Section 9.2)}
+Given a smooth regular slice setup \texttt{setup : SmoothSliceSetup x} and a local fibre trivialization \texttt{triv : SmoothFibreTriv setup} on an open neighborhood $\Omega_B \times W_T$ of $(0, \text{central fibre})$ preserving the $\ell$ auxiliary marked points:
+\begin{enumerate}
+  \item \textbf{Geometric Family (\texttt{GeomFamily.lean})}:
+  Using \texttt{exists\_vary\_contMDiffOn\_one}, we obtain an open neighborhood $R_1 \subseteq \text{setup.ch.radius}$ of $0 \in M.U$ on which $(z, u) \mapsto \mathrm{vary}(u, \nu(z))$ is jointly $C^1$. Setting
+  \[
+    b(w) = b_0(w_1), \qquad \kappa(w) = \mathrm{coeff}(\mathrm{coeff}^{-1}(a.\mathrm{param}) + w_3), \qquad U(w, q) = \mathrm{vary}(w_2, \nu(\pi_N(q))),
+  \]
+  we verify $C^1$ regularity of $b$, affine $C^1$ regularity of $\varphi \circ \kappa$, central smooth representative $a$ (via \texttt{dropAuxIso} and \texttt{triv.π\_N\_central}), auxiliary marking incidence at $0$ (via \texttt{triv.π\_N\_mark}), joint $C^1$ fibre extension $G = U$ on $B_{\mathrm{geom}} \times W_T$, and injectivity of the combined differential $(db, d\kappa, dU)$ at $0$ (using \texttt{triv.mfderiv\_b₀\_inj}, dual separation on the finite-dimensional space $\mathrm{Coeff}\,\alpha$, and \texttt{setup.ch.linearization} together with \texttt{setup.M.snorm}).
+  \item \textbf{Codimension-Two Incidence Operator (\texttt{IncidenceOp.lean})}:
+  At each stabilizing point $y_j$ ($j \in \mathrm{Fin}\,\ell$), \texttt{D.localModel} yields a smooth chart $c_j$ around $a.u(y_j)$ and a surjective normal projection $p_j : V \to \mathbb{R}^2$ whose composition with $d c_j$ has kernel $T_{a.u(y_j)} D$ and cuts out $D^{\circ}$ inside $c_j.\mathrm{source}$. Shrinking to $U_{\mathrm{inc}} \subseteq R_1$ where $\mathrm{vary}(u, y_j) \in c_j.\mathrm{source}$ for all $j$, we define
+  \[
+    F_{\mathrm{inc}}(w)_j = \mathrm{prodToFin2}\big(p_j(c_j(\mathrm{vary}(w_2, y_j)))\big).
+  \]
+  Since $\nu(\pi_N(\mathrm{mark}_{n+j}(b(w)))) = y_j$ identically on $\Omega_B$, $F_{\mathrm{inc}}$ is $C^1$, vanishes at $0$, characterizes $U(w, \mathrm{mark}_{n+j}(b(w))) \in D^{\circ}$ on $B_{\mathrm{geom}} = \Omega_B \times U_{\mathrm{inc}} \times M.E$, is independent of the thickening parameter $e$, has vertical kernel $\{u : \forall j,\, M.\xi(u)(y_j) \in T_{a.u(y_j)} D\}$, and has surjective vertical differential by summing localized smooth bump sections from \texttt{exists\_bump\_section}.
+  \item \textbf{Assembly (\texttt{Main.lean})}:
+  Combines \texttt{GeomFamily} and \texttt{IncidenceOp} into \texttt{build\_smoothBanachOpGeom} and \texttt{proved}.
+\end{enumerate}
