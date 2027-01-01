@@ -1906,6 +1906,11 @@ import ImplicitAtlas.Impl.Full.GW.FirstChernPairing.Basic
 import ImplicitAtlas.Impl.Full.GW.FootLaws.Cont.Empty
 import ImplicitAtlas.Impl.Full.GW.FootLaws.Cont.Main
 import ImplicitAtlas.Impl.Full.GW.FootLaws.Cont.Nonempty
+import ImplicitAtlas.Impl.Full.GW.FootLaws.Open.Empty
+import ImplicitAtlas.Impl.Full.GW.FootLaws.Open.GermMap
+import ImplicitAtlas.Impl.Full.GW.FootLaws.Open.GraphClose
+import ImplicitAtlas.Impl.Full.GW.FootLaws.Open.Main
+import ImplicitAtlas.Impl.Full.GW.FootLaws.Open.Nonempty
 import ImplicitAtlas.Impl.Full.GW.ForgetBijection.Main
 import ImplicitAtlas.Impl.Full.GW.ForgetStable.Main
 import ImplicitAtlas.Impl.Full.GW.GromovBasisLaws.Basic

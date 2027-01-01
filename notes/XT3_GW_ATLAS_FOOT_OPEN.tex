@@ -1,0 +1,23 @@
+\section*{XT3\_GW\_ATLAS\_FOOT\_OPEN: Openness of GW Footprint Maps}
+
+\subsection*{Goal}
+Prove that for any holomorphic thickening atlas, tame $J$, homology class $\beta \in H_2(X)$, genus/marked-point pair $(g, n)$, family of thickening data, $DM$-compatible graph metrics $D$, chart laws, stable forgetful statement, and forgetful bijection, the footprint map
+\[
+  \psi_{IK} = \mathrm{chartPsi}(I, K, h_{IK}) : X_I \to X_K
+\]
+is an open map for every $I \subseteq K$.
+
+\subsection*{Proof Architecture}
+The proof is decomposed into five modules under \texttt{src/ImplicitAtlas/Impl/Full/GW/FootLaws/Open/}:
+\begin{enumerate}
+  \item \texttt{GermMap.lean}:
+    Constructs local family-germ maps from thickening-atlas perturbations, verifies incidence identification along family maps, lifts identified data to stable thickened maps in the zero locus (\texttt{liftStableOfIdentifications}) compatible with \texttt{forget}, and decomposes neighborhoods in the thickened topology (\texttt{thickenedTopology\_nhds\_decomp}).
+  \item \texttt{GraphClose.lean}:
+    Establishes $DM$-metric graph closeness estimates in both the nonempty-index case (\texttt{graph\_close\_nonempty}) and the empty-index case (\texttt{graph\_close\_empty}), controlling Gromov--Hausdorff / graph-metric neighborhoods when lifting nearby points from $I$ to $K$.
+  \item \texttt{Nonempty.lean}:
+    Proves openness of the forgetful map on the zero locus when $I$ is nonempty (\texttt{open\_forget\_nonempty}), combining local germ lifting with the nonempty graph-closeness bound.
+  \item \texttt{Empty.lean}:
+    Proves openness of the forgetful map on the zero locus when $I = \emptyset$ (\texttt{open\_forget\_empty}), handling the unthickened base case via the empty-index graph-closeness bound.
+  \item \texttt{Main.lean}:
+    Assembles the nonempty and empty cases and transfers openness across the chart homeomorphisms/bijections to establish \texttt{IsOpenMap (chartPsi ... I K hIK)} as \texttt{ImplicitAtlas.Impl.Full.GW.FootLaws.Open.Main.proved}.
+\end{enumerate}
