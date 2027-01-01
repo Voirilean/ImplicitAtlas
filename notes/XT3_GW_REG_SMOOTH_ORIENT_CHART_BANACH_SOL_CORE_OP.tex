@@ -1,0 +1,11 @@
+\section*{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP 归约说明}
+
+本任务卡将 `SmoothBanachCoreOp`（给定 `SmoothSliceSetup` 与 `SmoothFibreTriv`，构造 `SmoothBanachOperator`）平铺拆解为三张独立的一级子卡，并在 `Op/Main.lean` 中完成无 `sorry` 的归约拼装：
+
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP\_GEOM}（\texttt{SmoothBanachCoreOpGeom}）：构造几何族 $(B_{\mathrm{geom}}, b, \kappa, U)$ 及其在中心纤维的零点性质、纤维延拓与微分单射性，同时构造余维二关联算子 $F_{\mathrm{inc}}$ 及其垂直微分性质。
+  \item \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP\_PDE}（\texttt{SmoothBanachCoreOpPde}）：在 `SmoothBanachOpGeom` 之上构造 $C^1$ 局部柯西-黎曼 PDE 算子 $F_{\mathrm{pde}}$，验证其在中心纤维的垂直微分与 `setup.ch.F` 一致，且零点集刻画 `GWTuple.Equation`。
+  \item \texttt{XT3\_GW\_REG\_SMOOTH\_ORIENT\_CHART\_BANACH\_SOL\_CORE\_OP\_TUPLE}（\texttt{SmoothBanachCoreOpTuple}）：在 `SmoothBanachOpGeom` 与 `SmoothBanachOpPde` 之上收缩开邻域 $B \subseteq B_{\mathrm{pde}} \subseteq B_{\mathrm{geom}}$，构造连续单射解映射 `toTuple` 并证明其模空间条件 `IsModuliPoint` 与 $(F_{\mathrm{pde}}, F_{\mathrm{inc}}) = 0$ 等价。
+\end{enumerate}
+
+在父卡归约文件 `Op/Main.lean` 中，令 $F(w) = (F_{\mathrm{pde}}(w), F_{\mathrm{inc}}(w))$，利用乘积映射的 $C^1$ 光滑性与 Fr\'echet 微分分解，以及 `BanachExtends` 对基集合收缩的单调性，直接组装出完整的 `SmoothBanachOperator`。
