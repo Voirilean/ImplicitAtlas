@@ -1,0 +1,21 @@
+\section{Regular Sections Satisfy \texttt{VFC.perturbations} on General $T_2$ Manifolds}
+
+We prove \texttt{RegularPerturbations} (\texttt{XT3\_SHADOW\_PERT\_REG\_PERT}) without requiring
+compactness or second countability of the base manifold $B$:
+\begin{enumerate}
+  \item \textbf{Smooth-null sequence} (\texttt{Basic.lean}): Since $s$ is already regular,
+        the constant zero sequence $p_i \equiv 0$ is localized in every window $W$ of $s^{-1}(0)$
+        and trivially satisfies \texttt{VFC.smoothNull}.
+  \item \textbf{Compactly supported bump and spanning family} (\texttt{Cutoff.lean}):
+        Using local chart bump functions (\texttt{exists\_chart\_bump}) and finite subcovers of
+        compact sets, we build a smooth product cutoff $\beta(t,x) = \alpha(t)\gamma(x)$ supported
+        in a compact $L \subset (1/8, 7/8) \times W$ with $\beta \equiv 1$ on $[1/4, 3/4] \times K$,
+        and a finite-dimensional smooth section family $G : \mathbb{R}^N \to \Gamma^\infty(E)$
+        spanning every fiber over the compact set $M = \operatorname{pr}_2(L)$.
+  \item \textbf{Relative cylinder transversality} (\texttt{Collar.lean}, \texttt{Transversality.lean},
+        \texttt{Basic.lean}): Following the VFC cylinder perturbation pipeline, we interpolate $p$ and $q$
+        by a collared family $Q$, deform on $L$ by $F(a, t, x) = Q(t, x) + \beta(t, x)\, G(a)(x)$,
+        and cover the compact set $M$ by finitely many chart-trivialization neighborhoods to apply
+        parametric Sard (\texttt{VFC.volume\_bad\_section\_parameters\_eq\_zero}) and pick a regular
+        parameter $a \in \mathbb{R}^N$.
+\end{enumerate}
