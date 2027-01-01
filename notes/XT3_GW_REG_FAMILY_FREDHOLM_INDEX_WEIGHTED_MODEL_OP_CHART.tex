@@ -1,0 +1,44 @@
+\section*{XT3\_GW\_REG\_FAMILY\_FREDHOLM\_INDEX\_WEIGHTED\_MODEL\_OP\_CHART}
+
+目标：对锁定的 \texttt{AtlasFredholmWeightedOperatorParts.ChartStatement} 与父卡已集成的
+\texttt{modelWeightedAtlasData}（\texttt{Model/Atlas/Basic.lean}），证明当参数 $p$ 靠近 $0$ 时（实质上对一切
+$p \in g.D.\Omega$），每个图卡 $a \in \texttt{ModelChart}\,g\,p$ 上均存在光滑椭圆的一阶微分算子
+\texttt{modelOp}（满足 \texttt{SmoothEllipticOn}），且在正则点处精确实现固定标记点残差
+\texttt{locResidual} 沿 $s \mapsto s \cdot h$ 在 $s = 0$ 处的导数（\texttt{Realizes}）。
+
+\subsection*{文献对应}
+对应 Pardon（arXiv:1309.2370v6）Appendix B.1（(B.1.4)--(B.1.5), pp.\ 137--138）与
+Appendix B.5（pp.\ 144--146）中在光滑局部图卡与局部标架下写出线性化 Cauchy--Riemann 算子
+$D_u = \frac{1}{2}(\nabla_v + J \nabla_{j v}) + (\text{零阶项})$ 并验证其光滑椭圆性的标准局部化构造。
+
+\subsection*{证明结构与模块划分}
+实现全部位于 \texttt{Model/Operator/Chart/} 目录下，对三类图卡（核圆盘、节点圆盘与颈环）统一处理，不假设任何图卡全纯：
+\begin{enumerate}
+\item \texttt{Fibre.lean} 与 \texttt{ModelP.lean}：在每个图卡 $a$ 上定义局部指数映射
+  $\texttt{modelExp}(y, \sigma) = \exp_{u_p(\nu(\psi(y)))}(F_a(y)^{-1}\sigma)$、其沿平行移动拉回并在标架中表示的微分
+  $\texttt{modelP}(y,\sigma)(w,\tau)$，以及标架下的目标近复结构 $\texttt{modelJ}(y)$。证明开域
+  $\texttt{modelO}$ 上的联合 $C^\infty$ 光滑性（\texttt{contMDiffOn\_modelExp}、\texttt{contDiffOn\_modelP}、
+  \texttt{contDiffOn\_modelJ}）、在 $\sigma = 0$ 处垂直微分为恒等（\texttt{modelP\_zero\_snd}）以及
+  $\texttt{modelJ}^2 = -\mathrm{id}$（\texttt{modelJ\_sq}）。
+\item \texttt{Perturb.lean}（节点原像附近光滑延拓）：定义图卡标架下的扰动项 $\texttt{phiPert}(y,\sigma)$。
+  在正则点处由 \texttt{g.D.S.lam.smooth}、\texttt{contMDiffOn\_modelTgtVec} 与 \texttt{contDiffOn\_srcTriv\_snd\_gen}
+  得 $C^\infty$ 光滑性（\texttt{contDiffAt\_phiPert\_of\_reg}）；在节点原像处由
+  \texttt{g.D.S.lam.zero\_near\_nodes} 得 $\texttt{phiPert}$ 在 $(y_0,\sigma_0)$ 的开邻域上恒为零
+  （\texttt{phiPert\_eventuallyEq\_zero\_of\_not\_reg}），从而在整个 $\texttt{modelO}$ 上 $C^\infty$ 光滑
+  （\texttt{contDiffOn\_phiPert}）。对其在 $\sigma = 0$ 处求偏导得到整个图卡目标上 $C^\infty$ 光滑的零阶矩阵
+  \texttt{pertB}（\texttt{contDiffOn\_pertB}）及其方向导数恒等式（\texttt{hasDerivAt\_phiPert}）。
+\item \texttt{PullJ.lean}：仅利用 \texttt{modelChart} 的 $C^\infty$ 光滑性与黎曼面 $g.D.\mathrm{Riem}\,p$ 的复流形结构
+  （不假设图卡全纯），定义 $w_1(y) = \texttt{modelPullJ}(y) = d\varphi_{\psi(y)}(i \cdot v_a(\psi(y)))$，在固定全纯背景图卡
+  $e = \texttt{chartAt}\,\mathbb{C}\,x_0$ 中消去全纯转移导数因子证得 $C^\infty$ 光滑性（\texttt{contDiffOn\_modelPullJ}），
+  并由 $v_a \neq 0$ 证得第二分量非零 $w_1(y)_1 \neq 0$（\texttt{modelPullJ\_snd\_ne\_zero}）。
+\item \texttt{Operator.lean}：构造一阶算子 \texttt{modelOp}：主部系数
+  $A(y, d) = \frac{1}{2}((\texttt{planeDir}\,0)_d \cdot I + w_1(y)_d \cdot J_a(y))$，零阶系数
+  $B(y) = \texttt{dbarB}(y) + \texttt{pertB}(y)$。证明 \texttt{modelOp\_smoothEllipticOn}：所有系数在图卡目标上
+  $C^\infty$（从而 \texttt{IsChartClassicallySmooth}）；对任意 $\xi \neq 0$，主象征
+  $\sigma(y,\xi) = \frac{1}{2}(\alpha I + \beta J_a(y))$（其中 $\alpha = \xi_0$、$\beta = \xi_0 w_1(y)_0 + \xi_1 w_1(y)_1$）
+  满足 $\alpha^2 + \beta^2 > 0$（因 $w_1(y)_1 \neq 0$），并显式给出双边逆
+  $\frac{2}{\alpha^2+\beta^2}(\alpha I - \beta J_a(y))$，从而双射。
+\item \texttt{Realizes.lean} 与 \texttt{Basic.lean}：利用 \texttt{g.tube.pt} 与 $J$ 的交换性将
+  $\texttt{locResidual}(s \cdot h)$ 在 $s = 0$ 附近改写为 \texttt{modelP}、\texttt{modelJ} 与 \texttt{phiPert} 的光滑曲线
+  $H(s)$，在 $s = 0$ 求导证得 \texttt{modelOp\_realizes}，并在 \texttt{Basic.lean} 装配主定理 \texttt{proved}。
+\end{enumerate}
