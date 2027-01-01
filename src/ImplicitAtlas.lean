@@ -5275,6 +5275,7 @@ import ImplicitAtlas.Specs.Full.HF.MorseLocalization
 import ImplicitAtlas.Specs.Full.HF.MorseRevisedRegularity
 import ImplicitAtlas.Specs.Full.HF.MorseRevisedThickening
 import ImplicitAtlas.Specs.Full.HF.NeckDecaySplit
+import ImplicitAtlas.Specs.Full.HF.OrdinaryDiagramSplit
 import ImplicitAtlas.Specs.Full.HF.OrdinaryFloerGeometry
 import ImplicitAtlas.Specs.Full.HF.SmallPointAtlasSplit
 import ImplicitAtlas.Specs.Full.HF.SphereNovikovAlgebra
