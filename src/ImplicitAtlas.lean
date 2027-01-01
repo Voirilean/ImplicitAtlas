@@ -1916,6 +1916,7 @@ import ImplicitAtlas.Impl.Full.GW.CokernelComparison.TargetSpaceBase
 import ImplicitAtlas.Impl.Full.GW.CokernelComparison.TargetSpacePiece
 import ImplicitAtlas.Impl.Full.GW.CokernelComparison.WeakEquation
 import ImplicitAtlas.Impl.Full.GW.CokernelComparison.WeakPairing
+import ImplicitAtlas.Impl.Full.GW.CoveringPoint.Main
 import ImplicitAtlas.Impl.Full.GW.CoveringReduction.Main
 import ImplicitAtlas.Impl.Full.GW.DMClassify.Basic
 import ImplicitAtlas.Impl.Full.GW.DMMetrics.Basic
