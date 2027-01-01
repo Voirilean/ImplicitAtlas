@@ -1,0 +1,19 @@
+\section{Weighted Fredholm property of nearby linearizations}
+
+We decompose \texttt{NearbyFredholm} (Pardon, arXiv:1309.2370v6, B.5.1--2, B.5.5--7) into three
+independent parallel components:
+\begin{enumerate}
+  \item \texttt{NearbyFrozenReduction}: restricting $(w.f\ p).D$ to the closed finite-codimension
+        subspace $\mathrm{FrozenSubspace}\ w\ p$ where the perturbation coefficient vanishes and
+        the section vanishes at all marked points $w.\mathrm{pts}\ p\ 0\ i$, and lifting the
+        Fredholm property back to $(w.f\ p).D$.
+  \item \texttt{WeightedModelTransfer}: given any \texttt{WeightedFredholmModel} at $p$, applying
+        the integrated Lockhart--McOwen cylindrical elliptic analysis (\texttt{Rows.cylindrical})
+        and transferring \texttt{IsFredholmOperator} via weak-image uniqueness, closed
+        finite-codimension restriction, and continuous linear equivalences.
+  \item \texttt{NearbyCylindricalModel}: constructing \texttt{WeightedFredholmModel}\ $w\ p$ for
+        all nearby parameters $p$ from the pointwise differential formulas on core disks and
+        cylindrical necks/ends.
+\end{enumerate}
+The parent reduction combines the three eventually-true predicates on $\mathcal{N}(0 : g.D.P)$
+by \texttt{filter\_upwards}.
