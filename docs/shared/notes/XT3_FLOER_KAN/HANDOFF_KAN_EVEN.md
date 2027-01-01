@@ -82,3 +82,21 @@
 
 `FaceData.lean` 的字面限制只沿单纯形面映射拉回，不改变生成元和 `H` 作用，
 所以不需要任何奇偶假设。奇偶只在相对粘合（`boundaryLifting π`）中使用。
+
+## 补记：链层之后的补全已做（不带边界）
+
+- `KanEven_Extend.lean`（原路径 `src/ImplicitAtlas/Impl/Full/FA/KanEven/Extend.lean`）中的 `chain_extends`：
+  任意链层 `d : ResolutionChainData E A ω n R` 都能补成完整的 `ResolutionData`，对所有 n 成立。
+  前提只有 `(∀ g : H, Even (E.gen.gr g)) ∨ (2 : R) = 0`。单文件 `check --kind LEAN` 通过，无 `sorry`。
+  它 import `KanEven.Rel.Lift`（即 `KanEvenRel_Lift.lean`）；`KanEven_Main.lean` 是当时的汇总模块。
+  整卡 `check` 只剩一个错误：主定理 `exists_boundaryLifting_even` 未写。
+- 父卡的 n=0（没有真面）由已合入的 `ResolutionExistence.exists_resolutionData` 给出。
+- 带边界的 C2 还缺：补出的数据在各真面上严格等于 `b.part`，即 `KanEven_GlueStubs.lean.txt` 里的
+  `exists_fund_glue`。其中的 `faceData` 现在应换成 `XT3_FLOER_FACE_DATA` 公开的
+  `FaceData.literalFaceData` / `FaceData.restrictData`（该卡合入前写不出来）。
+- 两个带边界时要注意的点：
+  1. 提升 λ 要用相对版 `exists_lift_rel`（已合入的 `SystemLift.exists_lift` 没有 2=0 分支）。
+     无边界情形（S 取空）已编过；S 非空、接到真实的 `b` 上还没验证。
+  2. 群作用按“存在图卡作用 φ”钉住。φ 唯一性已有 `ResolutionPinning.IsChartAct.unique`；
+     没验证的是全局 φ 限制到面上后是否满足该面数据的 `IsChartAct`。
+- 依赖字段与各步所用引理的对照表见 `C2_ANALYSIS.md`。
