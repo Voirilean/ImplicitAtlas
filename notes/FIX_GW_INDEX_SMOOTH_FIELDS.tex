@@ -1,0 +1,47 @@
+\section*{FIX\_GW\_INDEX\_SMOOTH\_FIELDS：Fredholm 指标接口补光滑性条件}
+
+本卡只向两个规格结构追加字段，不删改任何已有字段、命题或公开声明。对照 Pardon, arXiv:1309.2370v6, Appendix B.4--B.5：
+那里的丛是拉回丛 $u^*TX$ 连同其光滑结构，图是曲面的坐标图。原接口没有把这些要求写全，于是对
+\emph{任意}结构实例作全称量化的命题不成立。下面的反例都是纸面论证，未形式化为 $\neg$\,命题。
+
+\subsection*{1. BundleData：标架只连续不够}
+原字段只有 \texttt{e\_cont}。任取一个合法的 $B$（光滑标架）和一个连续正函数 $F$，它在节点与标记点附近
+恒为 $1$，在某个核心圆盘内的一点不可微。令 $e'_a(z)v = F(z)\,e_a(z)v$。转移关系与复线性性对实正数倍保持，
+节点黏合、标记点与除子条件只看 $F=1$ 处，所以 $e'$ 仍给出合法的 \texttt{BundleData}（缩放后仍是
+\texttt{BundleData} 这一步另在会话草稿里编译通过，草稿不入主线）。若 $B$ 与 $B'$ 上都有典范嵌入，
+则同一个场在两组标架下的坐标相差因子 $F$；两者都属于 $W^{k,2}\subset C^1$（$k\ge 6$，实二维），
+于是在场非零处 $F\in C^1$，矛盾（需要 $I.V\neq 0$）。因此 \texttt{INDEX\_FORMULA\_INCLUSIONS} 在原接口下不成立。
+
+修复：在 \texttt{e\_cont} 之后加 \texttt{e\_smooth}：对每个图 $a$ 和常向量 $v$，
+$z\mapsto e_a(z)v$ 是 $(\texttt{bundle.S.chart } a).\texttt{source}$ 上 $TX$ 的 $C^\infty$ 截面。
+唯一的构造处 \texttt{exists\_bundleData\_smooth} 本来就有这一性质（\texttt{hsm}），只需加一行
+\texttt{e\_smooth := hsm}。
+
+\subsection*{2. WeightedAtlasData：柱端之外没有约束}
+原字段里，对 \texttt{srcTriv}、\texttt{tgtTriv}、\texttt{tgtVec} 和图册 \texttt{S} 的实质要求只出现在
+重叠转移关系（对前三者是齐次线性的）和柱端 collar 上。没有节点（所有节点参数非零）时 collar 部分为空。
+\begin{itemize}
+\item \textbf{\texttt{tgtVec} 置零。} 在 collar 像之外把 \texttt{tgtVec} 改成 $0$。因 $h\,0=0$，
+\texttt{tgtTriv\_trans} 仍成立，\texttt{end\_tgtFrame\_eq} 只涉及 collar。于是支在 collar 之外的非零
+$(0,1)$-形式 $\eta$ 有 \texttt{tgtMap}$\,\eta=0$，目标范数下界失败；弱方程还迫使核心算子的主象征为零，
+与椭圆性矛盾。
+\item \textbf{\texttt{srcTriv} 乘阶跃函数。} 在某核心图内的小圆盘 $B'$ 上把 \texttt{srcTriv} 乘 $2$，
+其余处乘 $1$。两条关于 \texttt{srcTriv} 的字段仍成立，但 \texttt{srcMap} 的局部表达式在 $\partial B'$
+上跳跃，不在 $W^{k,2}$ 中；约束核里的截面必须在整条 $\partial B'$ 上为零，余维无限，与
+\texttt{codimSpace} 有限维矛盾。
+\item \textbf{图册与曲面脱钩。} 没有任何字段把 \texttt{S} 与 \texttt{Riem p} 的光滑结构联系起来，
+可以用在 collar 附近为恒等的非光滑双射整体替换图（同时相应调整标架），场在图坐标下就不再光滑。
+\end{itemize}
+因此 \texttt{NearbyWeightedSpaces}、\texttt{NearbyWeightedCodim}、\texttt{NearbyWeightedOperator}
+在原接口下都不成立。
+
+修复：在 \texttt{excised\_subset\_end} 之后加七个字段：
+\texttt{source\_open}；\texttt{contMDiffOn\_chart}、\texttt{contMDiffOn\_symm}（图与 \texttt{Riem p}
+的光滑结构相容）；\texttt{srcTriv\_smooth}、\texttt{tgtTriv\_smooth}（逆平凡化是图坐标下 $u^*TX$ 的光滑标架）；
+\texttt{tgtVec\_smooth}、\texttt{tgtVec\_ne}（\texttt{tgtVec} 是图域上处处非零的光滑向量场）。
+这些条件排除上述反例。三张子卡的命题本身不在本卡证明。
+
+\subsection*{3. 构造仍然可行}
+新字段不妨碍论文的构造（纸面说明，由 \texttt{MODEL\_ATLAS} 完成形式化）：取光滑（节点原像处取全纯）坐标圆盘；
+$p\in\Omega$ 时 $u\circ\nu$ 光滑（\texttt{Preglue}），圆盘上的 $u^*TX$ 可光滑平凡化；\texttt{tgtVec} 取坐标向量场。
+本卡合入后，\texttt{MODEL\_ATLAS} 需要多给出这七个字段。主线上目前没有 \texttt{WeightedAtlasData} 的构造者。

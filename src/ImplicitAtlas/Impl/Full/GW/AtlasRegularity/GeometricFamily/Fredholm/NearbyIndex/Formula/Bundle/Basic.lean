@@ -88,6 +88,7 @@ theorem exists_bundleData_smooth {I : Context} (g : G I) (hg : g.Good) (p : g.D.
            chart_holo := hch
            e := e
            e_cont := fun a v => (hsm a v).continuousOn
+           e_smooth := hsm
            e_trans := htr
            e_J := hJ
            smooth_u := hu

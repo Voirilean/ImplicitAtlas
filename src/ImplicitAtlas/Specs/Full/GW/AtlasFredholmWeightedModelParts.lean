@@ -144,6 +144,32 @@ structure WeightedAtlasData {I : Context} (g : G I) (p : g.D.P) : Type 1 where
     ((g.D.norm p).ν ((S.chart (endGeom e).chartIdx).symm y)).val ∈ g.D.reg →
     ∃ y' ∈ ((endGeom e).direction.region (endGeom e).start).strip,
       (S.chart (endGeom e).chartIdx).symm y = g.c.cyl p e.1.1 e.1.2 y'
+  /-- The chart sources are open in `Riem p`. -/
+  source_open : ∀ a, IsOpen (S.chart a).source
+  /-- The charts are compatible with the smooth structure of `Riem p`. -/
+  contMDiffOn_chart : ∀ a,
+    ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, PlaneCoord) ∞ (S.chart a) (S.chart a).source
+  contMDiffOn_symm : ∀ a,
+    ContMDiffOn 𝓘(ℝ, PlaneCoord) 𝓘(ℝ, ℂ) ∞ (S.chart a).symm (S.chart a).target
+  /-- The inverse source trivialization is a smooth frame of `u^* TX` in every chart. -/
+  srcTriv_smooth : letI := I.J.ac.manifold
+    ∀ a (v : I.R), ContMDiffOn 𝓘(ℝ, PlaneCoord) 𝓘(ℝ, I.V).tangent ∞
+      (fun y => (⟨g.u p ((g.D.norm p).ν ((S.chart a).symm y)),
+        (srcTriv a ((S.chart a).symm y)).symm v⟩ : TangentBundle 𝓘(ℝ, I.V) I.X))
+      (S.chart a).target
+  /-- The inverse target trivialization is a smooth frame of `u^* TX` in every chart. -/
+  tgtTriv_smooth : letI := I.J.ac.manifold
+    ∀ a (v : I.R), ContMDiffOn 𝓘(ℝ, PlaneCoord) 𝓘(ℝ, I.V).tangent ∞
+      (fun y => (⟨g.u p ((g.D.norm p).ν ((S.chart a).symm y)),
+        (tgtTriv a ((S.chart a).symm y)).symm v⟩ : TangentBundle 𝓘(ℝ, I.V) I.X))
+      (S.chart a).target
+  /-- `tgtVec` is a smooth vector field on every chart source. -/
+  tgtVec_smooth : ∀ a, ContMDiffOn 𝓘(ℝ, PlaneCoord) 𝓘(ℝ, ℂ).tangent ∞
+    (fun y => (⟨(S.chart a).symm y, tgtVec a ((S.chart a).symm y)⟩ :
+      TangentBundle 𝓘(ℝ, ℂ) (g.D.Riem p)))
+    (S.chart a).target
+  /-- `tgtVec` does not vanish on the chart source. -/
+  tgtVec_ne : ∀ a z, z ∈ (S.chart a).source → tgtVec a z ≠ 0
 
 attribute [instance] WeightedAtlasData.fintypeA
 

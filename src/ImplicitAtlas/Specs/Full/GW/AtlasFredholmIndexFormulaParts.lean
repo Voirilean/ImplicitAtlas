@@ -44,6 +44,11 @@ structure BundleData (I : Context) (g : G I) (p : g.D.P) where
     ∀ a (v : Fin (Module.finrank ℝ I.V) → ℝ), ContinuousOn (fun z : (fibCurve g p).N =>
       (⟨fibMap g p ((fibCurve g p).ν z), e a z v⟩ : TangentBundle 𝓘(ℝ, I.V) I.X))
       (bundle.S.chart a).source
+  e_smooth : letI := I.J.ac.manifold
+    ∀ a (v : Fin (Module.finrank ℝ I.V) → ℝ), ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, I.V).tangent ∞
+      (fun z : (fibCurve g p).N =>
+        (⟨fibMap g p ((fibCurve g p).ν z), e a z v⟩ : TangentBundle 𝓘(ℝ, I.V) I.X))
+      (bundle.S.chart a).source
   e_trans : ∀ a b z, z ∈ (bundle.S.chart a).source → z ∈ (bundle.S.chart b).source →
     ∀ v, e b z (Matrix.mulVec (bundle.T.trans a b z) v) = e a z v
   e_J : ∀ a z, z ∈ (bundle.S.chart a).source → ∀ v,
