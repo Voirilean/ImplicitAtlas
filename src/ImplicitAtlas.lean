@@ -1887,6 +1887,12 @@ import ImplicitAtlas.Impl.Full.GW.NormalizationRealIndex.AnalyticFacts
 import ImplicitAtlas.Impl.Full.GW.NormalizationRealIndex.Basic
 import ImplicitAtlas.Impl.Full.GW.NormalizationRealIndex.Combine
 import ImplicitAtlas.Impl.Full.GW.NormalizationRealIndex.Proof
+import ImplicitAtlas.Impl.Full.GW.OrbitChart.AuxAut
+import ImplicitAtlas.Impl.Full.GW.OrbitChart.LocalAction
+import ImplicitAtlas.Impl.Full.GW.OrbitChart.Main
+import ImplicitAtlas.Impl.Full.GW.OrbitChart.OrbitNeighborhood
+import ImplicitAtlas.Impl.Full.GW.OrbitChart.Reindex
+import ImplicitAtlas.Impl.Full.GW.OrbitChart.Restrict
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.DMCompatible
 import ImplicitAtlas.Impl.Full.GW.SpecRegression.Statements
 import ImplicitAtlas.Impl.Full.GW.StableMaps.Basic

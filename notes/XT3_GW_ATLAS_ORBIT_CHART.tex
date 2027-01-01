@@ -1,0 +1,21 @@
+\section*{XT3\_GW\_ATLAS\_ORBIT\_CHART: Existence of Orbit Charts (Pardon \S 9.2)}
+
+Given a holomorphic \texttt{ThickeningAtlas}, integers $(g, n, r)$ in the marked stable range ($2g + n + r > 2$), and a stable marked curve $A \in \overline{\mathcal{M}}_{g, n+r}$, we construct a \texttt{ThickeningFamily} $F$ of type $(g, n, r)$ with \texttt{openPresentation} relative to the atlas and a basepoint $m_0 \in F.M$ whose fibre is isomorphic to $A$.
+
+\subsection*{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Reindexed curve patches (\texttt{Reindex.lean}):}
+  For any \texttt{DM.CurvePatch} $P$ of type $(g, n+r)$ and $\sigma \in S_r$, we define \texttt{reindexPatch P $\sigma$} by permuting the last $r$ marking sections via \texttt{auxIndex n $\sigma$} while keeping $B, T, \pi, \mathrm{geom}, G$ unchanged. Holomorphicity (\texttt{WT.HolomorphicPatch}) is preserved identically.
+
+  \item \textbf{Finite auxiliary automorphism group (\texttt{AuxAut.lean}):}
+  For $B_0 := P.\mathrm{obj}\,b_0$, we define $\Gamma := \mathrm{AuxAut}(B_0)$ as pairs $(\sigma, h) \in S_r \times \mathrm{Perm}(B_0.C)$ realised by an \texttt{AuxiliaryIso} $B_0 \to \mathrm{reindex}(B_0, \sigma)$. Distinctness of markings makes $\sigma$ uniquely determined by $h$, giving a clean group structure under composition and finiteness from $S_r$ and the finite ordered automorphism group of $B_0$.
+
+  \item \textbf{Local action and germ uniqueness (\texttt{LocalAction.lean}):}
+  Taking a versal holomorphic patch $(P, b_0)$ covering $A$ via \texttt{KSChart.exists\_chart}, versality applied to \texttt{reindexPatch P $\gamma.\mathrm{perm}$} lifts each $\gamma \in \Gamma$ to a local biholomorphic family automorphism $(f_\gamma, u_\gamma)$ fixing $b_0$. Using openness of $P.F.\mathrm{proj}$, $P.\mathrm{full}$, and $T_2$-separation of $P.T$, we prove germ uniqueness: any two continuous local family isomorphisms inducing the same central-fibre map agree on an open neighborhood of $b_0$ and its total-space preimage.
+
+  \item \textbf{Invariant orbit neighborhood (\texttt{OrbitNeighborhood.lean}):}
+  Applying germ uniqueness to $\gamma = 1$, to compositions $f_{\gamma_1} \circ f_{\gamma_2} = f_{\gamma_1\gamma_2}$, and to the stabilizer $\mathrm{Stab}_{P.G}(b_0)$, together with $T_2$-separation of non-stabilizer $P.G$-translates and \texttt{Separation.isom\_closed} for permutations $\sigma \in S_r$ not realised on $B_0$, we intersect finitely many open neighborhoods inside a single chart of $P.B$ and take $U := U_0 \cap \bigcap_{\gamma \in \Gamma} (f_\gamma.\mathrm{source} \cap f_\gamma^{-1}(U_0))$. This yields a strictly $\Gamma$-invariant open neighborhood $U \ni b_0$.
+
+  \item \textbf{Restriction and open presentation (\texttt{Restrict.lean}, \texttt{Main.lean}):}
+  Restricting $P$ to $M := U$ and $C := \pi^{-1}(U)$ via \texttt{restrictData} and dropping global marking sections to $0$ produces a \texttt{ThickeningFamily} $F$. Second-countability of $M$ follows from embedding into a single chart model; properness makes $C$ $\sigma$-compact and hence second-countable by \texttt{ChartedSpace.secondCountable\_of\_sigmaCompact}. Full faithfulness follows from the separation properties of $U$ and $P.\mathrm{full}$. Finally, restricting versal chart comparisons to $(M, C)$ yields \texttt{localPullback} for every chart $Q$ of the holomorphic atlas, which directly implies \texttt{openPresentation}.
+\end{enumerate}
