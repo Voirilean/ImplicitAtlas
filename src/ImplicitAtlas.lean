@@ -5182,6 +5182,7 @@ import ImplicitAtlas.Specs.Full.GW.SmoothOrientBanachSolStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientBanachStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientChartStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientGeometryLocalAnchorStages
+import ImplicitAtlas.Specs.Full.GW.SmoothOrientGeometryLocalBanachStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientGeometryLocalStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientGeometryStages
 import ImplicitAtlas.Specs.Full.GW.SmoothOrientIndexFrame
