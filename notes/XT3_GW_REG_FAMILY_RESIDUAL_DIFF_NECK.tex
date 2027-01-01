@@ -1,0 +1,15 @@
+\section*{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_NECK (Pardon B.8.2)}
+
+This card proves \texttt{ImplicitAtlas.Full.GW.AtlasFamilyResidualDiff.UniformNeckDiff} by
+splitting its three independent uniform neck/end weighted Sobolev obligations into parallel
+flat sub-cards via \texttt{AtlasFamilyResidualNeck.lean}:
+\begin{enumerate}
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_NECK\_EXIST}: uniform \texttt{CylSq} existence
+        of the directional derivative \texttt{diffForm w p ξ ζ}.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_NECK\_LIP}: uniform Lipschitz difference bound
+        $\sum_j b_j \le C \|\xi\|^2 \|\zeta\|^2$ for \texttt{diffForm w p ξ ζ - w.form p ((w.f p).D ζ)}.
+  \item \texttt{XT3\_GW\_REG\_FAMILY\_RESIDUAL\_DIFF\_NECK\_REM}: uniform quadratic Fr\'echet remainder
+        bound $\sum_j b_j \le C \|h\|^4$ for \texttt{F(ξ + h) - F(ξ) - diffForm w p ξ h}.
+\end{enumerate}
+The reduction \texttt{Neck/Basic.lean} takes $R = \min(R_1, \min(R_2, R_3))$,
+$C = \max(C_2, C_3)$, and intersects the three parameter neighborhoods in $\mathcal{N}(0)$.
