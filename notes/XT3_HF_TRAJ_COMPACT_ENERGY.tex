@@ -1,0 +1,25 @@
+\section{XT3\_HF\_TRAJ\_COMPACT\_ENERGY: Floer Energy Bounds, Quantum Gaps, and Combinatorial Stability Bounds}
+
+This card establishes \texttt{TrajCompactEnergyStep} (Pardon, Def.~10.2.3(iv), \S\S C.1, C.11), producing all four components of \texttt{FloerEnergyFacts $\sigma$ $\gamma_-$ $\gamma_+$}.
+
+\subsection{Proof-Carrying Decomposition}
+We decompose \texttt{TrajCompactEnergyStep} into three mutually independent analytic \texttt{PROOF} child cards (\texttt{TrajCompactEnergySplit.lean}):
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_BOUND}: Uniform total energy upper bound $E_{\max} \in \mathbb{R}_{\ge 0}$ for all Floer trajectories connecting $\gamma_-$ and $\gamma_+$.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_BUBBLE\_GAP}: Uniform energy quantum gap $\delta_b > 0$ for non-constant holomorphic spheres in $(X, J_p)$ over $p \in \Delta^n$.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_ENERGY\_CYL\_GAP}: Uniform energy quantum gap $\delta_c > 0$ for non-trivial finite-energy autonomous Floer cylinders at any vertex $v \in \{0,\dots,n\}$.
+\end{enumerate}
+
+\subsection{Combinatorial Bound Reduction (\texttt{combinatorialBound\_of\_energy\_gaps})}
+In the parent reduction file \texttt{TrajCompactEnergy/Basic.lean}, we prove the fourth field \texttt{combinatorialBound} with zero \texttt{sorry} from the three analytic inputs:
+\begin{itemize}
+  \item \textbf{Non-constant bubble bound}: Each non-constant bubble branch $c$ carries energy $\ge \delta_b$, so the total number of non-constant bubble branches satisfies $|B_{\mathrm{nc}}| \le N_b := \lfloor E_{\max}/\delta_b \rfloor$.
+  \item \textbf{Non-trivial autonomous cylinder bound}: Each constant-Morse main piece $i$ with non-trivial $s$-dependence satisfies the autonomous Floer equation and carries energy $\ge \delta_c$, so $|P_{\mathrm{cyl}}| \le N_c := \lfloor E_{\max}/\delta_c \rfloor$.
+  \item \textbf{Strictly increasing Morse pieces}: Monotonicity of the Morse vertex sequence $0 = v_0 \le \dots \le v_k = n$ bounds $|P_{\mathrm{morse}}| \le n$.
+  \item \textbf{Stability and degree counting}:
+    \begin{itemize}
+      \item Any constant bubble branch with $\le 2$ nodal points admits an infinite family of M\"obius automorphisms fixing those points, contradicting $\mathrm{Finite}(\mathrm{Aut}(a))$. Hence every constant bubble has degree $\ge 3$, while every non-constant bubble has degree $\ge 1$ by connectedness. On each piece $i$, $\sum_{c \in C_i} \deg(c) = 2|N_i| = 2|B_i|$ implies $|B_{i,\mathrm{c}}| \le |B_{i,\mathrm{nc}}|$ and $|B_i| \le 2|B_{i,\mathrm{nc}}|$.
+      \item Any constant-Morse, $s$-independent main piece with no attached bubble nodes admits a $1$-parameter $\mathbb{R}$-family of cylinder-translation automorphisms (constructed holomorphically across both ends via Riemann's removable singularity theorem), again contradicting stability. Hence every remaining piece lies in $P_{\mathrm{bub}}$ and has $|B_{i,\mathrm{nc}}| \ge 1$, giving $|P_{\mathrm{bub}}| \le N_b$.
+    \end{itemize}
+  \item \textbf{Conclusion}: Every stable trajectory satisfies $k \le n + N_c + N_b$ and $\mathrm{nBranch} \le (n + N_c + N_b) + 2 N_b$.
+\end{itemize}
