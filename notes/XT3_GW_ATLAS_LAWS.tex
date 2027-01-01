@@ -1,0 +1,51 @@
+\section*{XT3\_GW\_ATLAS\_LAWS: Atlas Axioms of the Gromov--Witten Implicit Atlas}
+
+\paragraph{Statement.}
+Let $I\subseteq K$ be finite sets of thickening data, with the chart spaces, covering groups,
+Kuranishi maps, footprint maps and regular loci of Pardon, arXiv:1309.2370v6,
+Definitions 9.2.3--9.2.5. Assume the chart laws, the forgetting statements, the footprint laws
+and the regularity package, and that $c$ is a first Chern number of $(J,\beta)$. Then these data
+satisfy the compatibility axioms (i)--(v) and the transversality axioms (vi)--(ix) of
+Definition 3.1.1 in the virtual dimension
+$d=\dim\overline{\mathcal M}_{g,n}+(1-g)\dim X+2c$ of formula (9.2.4).
+This is the part of Theorem 9.2.10 other than the covering axiom (x).
+Lean: \texttt{ImplicitAtlas.Impl.Full.GW.AtlasLaws.Main.proved}.
+
+\paragraph{Footprint maps (i)--(v).}
+A point $y\in X_K$ lies over $x\in X_I$ exactly when the sections indexed by $K\setminus I$
+vanish at $y$ and forgetting them yields $x$ (\texttt{foot\_iff}). Forgetting nothing is the
+identity and forgetting is transitive (\texttt{forget\_self}, \texttt{forget\_forget});
+this gives \texttt{compatible}. The transport of curve derivatives and of divisor
+intersections along isomorphisms of marked curves is in \texttt{Transport.lean}.
+
+\paragraph{Freeness (vii).}
+Let $y\in X_K$ lie over a regular point and let $\gamma\in\Gamma_{K\setminus I}$ fix $y$, so
+$\gamma_i=1$ for $i\in I$. A stable representative of $y$ then has an automorphism $\sigma$ of
+its domain which commutes with the map and satisfies $\gamma_k\varphi_k(z)=\varphi_k(\sigma z)$
+for all $k\in K$. First $\sigma=\mathrm{id}$. If $I\neq\emptyset$, pick $i\in I$; then
+$\varphi_i=\varphi_i\circ\sigma$ and $\varphi_i$ is injective. If $I=\emptyset$, forgetting all
+data gives a regular point of $X_\emptyset$, whose representative has trivial thickened
+automorphism group by the regularity criterion, and $\sigma$ is induced by such an
+automorphism. Consequently $\gamma_k$ fixes every value of $\varphi_k$. Then $\gamma_k$ fixes a
+whole fibre of the universal family of the $k$-th datum, hence its base point, and the
+uniqueness clause of the fullness property of that family forces $\gamma_k=1$
+(\texttt{component\_eq\_one}, \texttt{free\_of\_regular}).
+
+\paragraph{Openness and lifting (viii), (vi).}
+Openness of $X_I^{\mathrm{reg}}$ is part of the regularity package, pulled back along the
+chart identification (\texttt{reg\_open}). For a point $y$ over a regular point, the package
+provides a local model of $y$ which is regular for the coefficients supported on $I$; since the
+thickened automorphism group is trivial when $K\neq\emptyset$, this implies $y\in
+X_K^{\mathrm{reg}}$. For $K=\emptyset$ the forgetful map is the identity.
+
+\paragraph{Submersion (ix).}
+The package gives a neighbourhood $U$ of $y$ and a topological submersion chart
+$f:U'\hookrightarrow\mathbb R^{\dim E_{K\setminus I}}\times\mathbb R^{d+\dim E_I}$ for the
+section $s_{K\setminus I}$. Swapping the factors and changing coordinates on $E_{K\setminus I}$
+turns $f$ into an open embedding whose second component is $s_{K\setminus I}$, which we package
+as a partial homeomorphism of $X_K$ defined near $y$ (\texttt{lifts}). The charts have empty
+boundary.
+
+\paragraph{Remarks.}
+The hypotheses that the metrics are Deligne--Mumford compatible and that the thickening atlas is
+holomorphic are part of the locked statement but are not used in this argument.

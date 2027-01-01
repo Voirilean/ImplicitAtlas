@@ -1043,6 +1043,11 @@ import ImplicitAtlas.Impl.Full.GA.VirtualOrientation.ShrinkingCorrection
 import ImplicitAtlas.Impl.Full.GW.ArithmeticGenus.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Atlas
 import ImplicitAtlas.Impl.Full.GW.AtlasCoverage.Basic
+import ImplicitAtlas.Impl.Full.GW.AtlasLaws.Compatible
+import ImplicitAtlas.Impl.Full.GW.AtlasLaws.Free
+import ImplicitAtlas.Impl.Full.GW.AtlasLaws.Lifts
+import ImplicitAtlas.Impl.Full.GW.AtlasLaws.Main
+import ImplicitAtlas.Impl.Full.GW.AtlasLaws.Transport
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Basic
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Comparison
 import ImplicitAtlas.Impl.Full.GW.AtlasRegularity.Across.Geometry
