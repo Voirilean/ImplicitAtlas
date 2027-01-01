@@ -1,0 +1,11 @@
+\section{Genus-0 Universal Curve Topology Uniqueness (\texttt{XT3\_HF\_TRAJ\_DM\_UNIQUE})}
+
+To prove \texttt{Genus0TopologyUniqueStep} without assuming \texttt{CurvePatchHolomorphic}, we characterize the canonical 3-mark stabilization map $f : C \to \mathbb{CP}^1$ on any stable genus-0 curve $M$ with $n \ge 3$ markings and ordered distinct triple $t = (i, j, k)$ via \texttt{IsThreeMarkMap}: $f$ is continuous on $C$, holomorphic on the normalization $N$, sends $(z_i, z_j, z_k)$ to $(0, 1, \infty)$, is injective on a unique connected component $K$ of $N$, and is constant on every other component.
+
+This yields a two-child flat decomposition:
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_TRAJ\_DM\_UNIQUE\_INJ} (\texttt{CrossRatioInjectivityStep}): establishes existence and uniqueness of \texttt{IsThreeMarkMap} (\texttt{ThreeMarkMapExistsUnique}) and proves injectivity of the descended cross-ratio tuple $\Phi_n : \mathcal{C}_{0,n} \to (\mathbb{CP}^1)^{T_n} \times (\mathbb{CP}^1)^{T_n \times \mathrm{Fin}\,n}$ on \texttt{DM.PointedClasses 0 n}.
+  \item \texttt{XT3\_HF\_TRAJ\_DM\_UNIQUE\_CONT} (\texttt{CrossRatioContinuityStep}): establishes continuity of $z \mapsto \mathrm{canonicalCrossRatioPt}(P.\mathrm{total}(z))$ on every \texttt{CurvePatch 0 n} without \texttt{CurvePatchHolomorphic}.
+\end{enumerate}
+
+Given both children, for any metric/atlas pair $(D, P)$ satisfying \texttt{DM.atlasComparison D P}, the openness of $P(x).\mathrm{total}$ together with the marking section relation implies that $\Phi_n$ is continuous on the compact Hausdorff space \texttt{DM.PointedClasses 0 n} into a Hausdorff target. By injectivity, $\Phi_n$ is a closed embedding, so the topology of $D.\mathrm{points}\,0\,n$ equals the induced topology of $\Phi_n$, which depends only on the curve classes and not on $(D, P)$.
