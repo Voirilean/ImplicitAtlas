@@ -1,0 +1,38 @@
+\section*{预粘合核向量的线性化残差}
+\noindent
+本节记录 Pardon, arXiv:1309.2370v6, Lemma B.6.2, 式 (B.6.3)
+的条件归约。局部估计的两个证明义务分别为
+\texttt{LinearCoreBound} 与 \texttt{LinearNeckBound}。
+直接使用式 (B.3.5) 的预粘合，式 (B.4.6)--(B.4.7) 的目标空间范数
+以及式 (B.5.2) 的全微分。
+
+写 $p=(\alpha,y)$，$S_j=-\log|\alpha_j|/6$ 仅对 $\alpha_j\ne0$ 使用，令
+\[
+ R(p)=\|y\|+\sum_{\alpha_j\ne0} e^{-(1-\delta)S_j},\qquad
+ T_p x = D_p(\mathrm{pre}_p x).
+\]
+\texttt{kernelDefect} 是 $T_p x$ 在原空间中由 \texttt{w.form} 给出的代表。
+对每个固定中心核向量 $x$，\texttt{W.SpacesAt} 和 \texttt{G.TargetSq}
+给出
+$\|T_p x\|^2=\sum_i a_i+\sum_j b_j$。
+$a_i$ 是第 $i$ 个单位圆盘上的平方范数，弱导数在较大的半径二圆盘上定义。
+若 $\alpha_j=0$，$b_j$ 是两条半无限端的和。若 $\alpha_j\ne0$，
+$b_j$ 是一条长 $6S_j$ 的颈的贡献。目标的常量模式取零。
+\texttt{Fibres.Insert.CompactSq.unique} 和
+\texttt{Fibres.Insert.CylSq.unique} 由弱导数几乎处处唯一性确定这些数。
+有限个局部上界 $a_i\le A_{x,i}R(p)^2$ 和 $b_j\le B_{x,j}R(p)^2$
+在邻域交上给出 $\|T_p x\|\le M_x R(p)$，
+其中 $M_x^2=\sum_i A_{x,i}+\sum_j B_{x,j}$。
+
+\texttt{pre\_linear} 从 \texttt{W.Insert} 推出预粘合的线性。
+\texttt{cover\_induction} 将纤维上的等式归至圆盘、保留节点及圆柱。
+在圆柱上用 \texttt{bubble\_axpy} 将线性传输和截断的运算逐项展开，
+再由场与系数的联合单射性恢复向量等式。
+\texttt{pre\_origin} 给出 $\mathrm{pre}_0 x=x$，因而 $T_0 x=0$。
+
+\texttt{Indexed} 给出中心核有限维。取基 $(e_i)$，令 $e_i^*$ 为对偶坐标。
+\texttt{finite\_uniform} 在有限个基向量的共同邻域取
+$C=1+\sum_i\|e_i^*\|M_{e_i}$，
+不需要对任意多个向量的邻域求交。即使核为零，$C$ 仍严格为正。
+由三角不等式得到 $\|T_p x\|\le C R(p)\|x\|$。
+\texttt{Residual.Lin.reduce} 在原卡的全部量词下执行此归约。
