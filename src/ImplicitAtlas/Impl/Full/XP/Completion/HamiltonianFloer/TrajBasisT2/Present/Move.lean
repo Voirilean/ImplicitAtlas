@@ -94,7 +94,12 @@ theorem glue_fwd (g : FloerTrajectoryData.Iso a b) {x y : a.tree.Preimage}
     b.tree.curveMk (preimageMap g.branch g.mob x) =
       b.tree.curveMk (preimageMap g.branch g.mob y) := by
   induction h with
-  | rel x y h => exact Quotient.sound (Relation.EqvGen.rel _ _ (g.glue x y h))
+  | rel x y h =>
+      first
+      | exact Quotient.sound (Relation.EqvGen.rel _ _ (g.glue x y h))
+      | (rcases g.glue x y (Or.inl h) with h' | h'
+         · exact Quotient.sound (Relation.EqvGen.rel _ _ h')
+         · exact (Quotient.sound (Relation.EqvGen.rel _ _ h')).symm)
   | refl => rfl
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
@@ -104,9 +109,16 @@ theorem glue_bwd (g : FloerTrajectoryData.Iso a b) {x y : b.tree.Preimage}
     a.tree.curveMk (preInv g x) = a.tree.curveMk (preInv g y) := by
   induction h with
   | rel x y h =>
-      refine Quotient.sound (Relation.EqvGen.rel _ _ (g.glue_symm _ _ ?_))
-      rw [pre_preInv, pre_preInv]
-      exact h
+      first
+      | (refine Quotient.sound (Relation.EqvGen.rel _ _ (g.glue_symm _ _ ?_))
+         rw [pre_preInv, pre_preInv]
+         exact h)
+      | (have h' : b.tree.GlueRel (preimageMap g.branch g.mob (preInv g x))
+            (preimageMap g.branch g.mob (preInv g y)) := by
+           rw [pre_preInv, pre_preInv]; exact h
+         rcases g.glue_symm (preInv g x) (preInv g y) (Or.inl h') with hg | hg
+         · exact Quotient.sound (Relation.EqvGen.rel _ _ hg)
+         · exact (Quotient.sound (Relation.EqvGen.rel _ _ hg)).symm)
   | refl => rfl
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2

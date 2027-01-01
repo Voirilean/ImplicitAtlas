@@ -158,11 +158,35 @@ private def restrictAutA {k₀ k₁ : ℕ} {a : FloerTrajectory τ₀ γm₀ r�
       negEnd_eq := fun i => by simpa [concatTraj, concatTree] using e.negEnd_eq (Fin.castAdd k₁ i)
       posEnd_eq := fun i => by simpa [concatTraj, concatTree] using e.posEnd_eq (Fin.castAdd k₁ i)
       glue := fun x y hxy => by
-        rw [glueRel_embA a.tree b.tree] at hxy ⊢
-        simpa [preimageMap, br, hf] using e.glue _ _ hxy
+        first
+        | (rw [glueRel_embA a.tree b.tree] at hxy ⊢
+           simpa [preimageMap, br, hf] using e.glue _ _ hxy)
+        | (have h1 : (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.GlueRel
+              (embA a.tree b.tree x.1, x.2) (embA a.tree b.tree y.1, y.2) ∨
+              (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.GlueRel
+              (embA a.tree b.tree y.1, y.2) (embA a.tree b.tree x.1, x.2) := by
+             rcases hxy with h | h
+             · exact Or.inl ((glueRel_embA a.tree b.tree x y).mp h)
+             · exact Or.inr ((glueRel_embA a.tree b.tree y x).mp h)
+           rcases e.glue (embA a.tree b.tree x.1, x.2) (embA a.tree b.tree y.1, y.2) h1 with h | h
+           · exact Or.inl ((glueRel_embA a.tree b.tree _ _).mpr (by simpa [preimageMap, br, hf] using h))
+           · exact Or.inr ((glueRel_embA a.tree b.tree _ _).mpr (by simpa [preimageMap, br, hf] using h)))
       glue_symm := fun x y hxy => by
-        rw [glueRel_embA a.tree b.tree] at hxy ⊢
-        exact e.glue_symm _ _ (by simpa [preimageMap, br, hf] using hxy)
+        first
+        | (rw [glueRel_embA a.tree b.tree] at hxy ⊢
+           exact e.glue_symm _ _ (by simpa [preimageMap, br, hf] using hxy))
+        | (have h1 : (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.GlueRel
+              (preimageMap e.branch e.mob (embA a.tree b.tree x.1, x.2))
+              (preimageMap e.branch e.mob (embA a.tree b.tree y.1, y.2)) ∨
+              (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.GlueRel
+              (preimageMap e.branch e.mob (embA a.tree b.tree y.1, y.2))
+              (preimageMap e.branch e.mob (embA a.tree b.tree x.1, x.2)) := by
+             rcases hxy with h | h
+             · exact Or.inl (by simpa [preimageMap, br, hf] using (glueRel_embA a.tree b.tree _ _).mp h)
+             · exact Or.inr (by simpa [preimageMap, br, hf] using (glueRel_embA a.tree b.tree _ _).mp h)
+           rcases e.glue_symm (embA a.tree b.tree x.1, x.2) (embA a.tree b.tree y.1, y.2) h1 with h | h
+           · exact Or.inl ((glueRel_embA a.tree b.tree x y).mpr h)
+           · exact Or.inr ((glueRel_embA a.tree b.tree y x).mpr h))
       cylinder_eq := fun i c hc x hx => by
         have hdom : x ∈ AN.cylinderDomain (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.main
             (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.negEnd
@@ -216,11 +240,35 @@ private def restrictAutB {k₀ k₁ : ℕ} {a : FloerTrajectory τ₀ γm₀ r�
       negEnd_eq := fun i => by simpa [concatTraj, concatTree] using e.negEnd_eq (Fin.natAdd k₀ i)
       posEnd_eq := fun i => by simpa [concatTraj, concatTree] using e.posEnd_eq (Fin.natAdd k₀ i)
       glue := fun x y hxy => by
-        rw [glueRel_embB a.tree b.tree] at hxy ⊢
-        simpa [preimageMap, br, hg] using e.glue _ _ hxy
+        first
+        | (rw [glueRel_embB a.tree b.tree] at hxy ⊢
+           simpa [preimageMap, br, hg] using e.glue _ _ hxy)
+        | (have h1 : (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.GlueRel
+              (embB a.tree b.tree x.1, x.2) (embB a.tree b.tree y.1, y.2) ∨
+              (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.GlueRel
+              (embB a.tree b.tree y.1, y.2) (embB a.tree b.tree x.1, x.2) := by
+             rcases hxy with h | h
+             · exact Or.inl ((glueRel_embB a.tree b.tree x y).mp h)
+             · exact Or.inr ((glueRel_embB a.tree b.tree y x).mp h)
+           rcases e.glue (embB a.tree b.tree x.1, x.2) (embB a.tree b.tree y.1, y.2) h1 with h | h
+           · exact Or.inl ((glueRel_embB a.tree b.tree _ _).mpr (by simpa [preimageMap, br, hg] using h))
+           · exact Or.inr ((glueRel_embB a.tree b.tree _ _).mpr (by simpa [preimageMap, br, hg] using h)))
       glue_symm := fun x y hxy => by
-        rw [glueRel_embB a.tree b.tree] at hxy ⊢
-        exact e.glue_symm _ _ (by simpa [preimageMap, br, hg] using hxy)
+        first
+        | (rw [glueRel_embB a.tree b.tree] at hxy ⊢
+           exact e.glue_symm _ _ (by simpa [preimageMap, br, hg] using hxy))
+        | (have h1 : (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.GlueRel
+              (preimageMap e.branch e.mob (embB a.tree b.tree x.1, x.2))
+              (preimageMap e.branch e.mob (embB a.tree b.tree y.1, y.2)) ∨
+              (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.GlueRel
+              (preimageMap e.branch e.mob (embB a.tree b.tree y.1, y.2))
+              (preimageMap e.branch e.mob (embB a.tree b.tree x.1, x.2)) := by
+             rcases hxy with h | h
+             · exact Or.inl (by simpa [preimageMap, br, hg] using (glueRel_embB a.tree b.tree _ _).mp h)
+             · exact Or.inr (by simpa [preimageMap, br, hg] using (glueRel_embB a.tree b.tree _ _).mp h)
+           rcases e.glue_symm (embB a.tree b.tree x.1, x.2) (embB a.tree b.tree y.1, y.2) h1 with h | h
+           · exact Or.inl ((glueRel_embB a.tree b.tree x y).mpr h)
+           · exact Or.inr ((glueRel_embB a.tree b.tree y x).mpr h))
       cylinder_eq := fun i c hc x hx => by
         have hdom : x ∈ AN.cylinderDomain (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.main
             (concatTraj h₀ h₁ he₀ he₁ hmid hr hm hp a b).tree.negEnd

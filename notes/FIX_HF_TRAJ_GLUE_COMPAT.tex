@@ -1,0 +1,14 @@
+\section*{FIX\_HF\_TRAJ\_GLUE\_COMPAT: Compatible Proofs for \texttt{Match.glue} / \texttt{Match.glue\_symm}}
+
+\subsection*{Summary}
+To clear the path for \texttt{FIX\_HF\_TRAJ\_NODE\_SIDES} (which symmetrizes \texttt{FloerTrajectoryData.Match} and \texttt{FloerTrajectory.Match} fields \texttt{glue} and \texttt{glue\_symm} from directed \texttt{GlueRel x y} to unordered \texttt{GlueRel x y $\lor$ GlueRel y x}), we update only proof scripts in the five downstream files so that each affected proof works identically under both the old directed definition and the new symmetrized definition using \texttt{first | (old) | (new)}:
+
+\begin{enumerate}
+  \item \texttt{TrajProduct/ProdMap.lean}: \texttt{restrictAutA} and \texttt{restrictAutB} (\texttt{glue}, \texttt{glue\_symm}).
+  \item \texttt{TrajProduct/ProdIso.lean}: \texttt{concatTraj\_iso} (\texttt{glue}, \texttt{glue\_symm}).
+  \item \texttt{TrajBasisT2/Present/Move.lean}: \texttt{glue\_fwd} and \texttt{glue\_bwd}.
+  \item \texttt{TrajBasisT2/Present/Unstable.lean}: \texttt{not\_stable\_of\_constant\_bubble} (\texttt{glue}, \texttt{glue\_symm}).
+  \item \texttt{TrajCompactStabilize/Stability.lean}: \texttt{shift\_eq\_zero\_of\_nontrivial\_piece}, \texttt{isStable\_of\_contracted} (\texttt{hmob\_inc}, \texttt{hmob\_inc\_symm}), \texttt{not\_isStable\_of\_const\_unstable\_bubble} (\texttt{glue}, \texttt{glue\_symm}), and \texttt{not\_isStable\_of\_trivial\_piece} (\texttt{glue}, \texttt{glue\_symm}).
+\end{enumerate}
+
+No definitions, statements, structure fields, public declaration names or types, \texttt{Specs}, or \texttt{Targets} are modified.

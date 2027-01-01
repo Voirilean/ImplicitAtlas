@@ -323,7 +323,6 @@ theorem shift_eq_zero_of_nontrivial_piece {k : ℕ} (a : FloerTrajectory σ γm 
       -- `preimageMap φ.branch φ.mob (thisSide a.tree cₘ nd)` is a bubble node on `cₘ`!
       have hglue_side : ∃ nd' ∈ incidentNodes a.tree cₘ,
           (thisSide a.tree cₘ nd').2 = φ.mob cₘ (thisSide a.tree cₘ nd).2 := by
-        have hrel := φ.glue (a.tree.bubbleNode nd 0) (a.tree.bubbleNode nd 1) (Or.inl ⟨nd, rfl, rfl⟩)
         have hne_end : φ.mob cₘ (thisSide a.tree cₘ nd).2 ≠ a.tree.negEnd i ∧
             φ.mob cₘ (thisSide a.tree cₘ nd).2 ≠ a.tree.posEnd i := by
           have h0 : (thisSide a.tree cₘ nd).2 ≠ a.tree.negEnd i ∧
@@ -334,53 +333,56 @@ theorem shift_eq_zero_of_nontrivial_piece {k : ℕ} (a : FloerTrajectory σ γm 
                  fun h => h0.2 ((φ.mob cₘ).injective (h.trans (φ.posEnd_eq i).symm))⟩
         have h01 : (a.tree.bubbleNode nd 0).1 = cₘ ∨ (a.tree.bubbleNode nd 1).1 = cₘ :=
           (Finset.mem_filter.mp hnd).2
-        rcases hrel with ⟨nd', h0', h1'⟩ | ⟨j, hj, hp', hn'⟩
-        · rcases h01 with h0 | h1
-          · have hts : thisSide a.tree cₘ nd = a.tree.bubbleNode nd 0 := by unfold thisSide; rw [if_pos h0]
-            have hb0 : (a.tree.bubbleNode nd' 0).1 = cₘ := by
-              have hfst := congrArg Prod.fst h0'
-              dsimp only [preimageMap] at hfst
-              rw [h0, φ.main_eq i] at hfst; exact hfst.symm
-            have hnd' : nd' ∈ incidentNodes a.tree cₘ :=
-              Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inl hb0⟩
-            refine ⟨nd', hnd', ?_⟩
-            have hts' : thisSide a.tree cₘ nd' = a.tree.bubbleNode nd' 0 := by
-              unfold thisSide; rw [if_pos hb0]
-            rw [hts', ← h0', hts]
-            dsimp only [preimageMap]
-            conv_rhs => rw [← h0]
-          · have h0ne : (a.tree.bubbleNode nd 0).1 ≠ cₘ := h1 ▸ bubbleNode_sides_ne a.tree nd
-            have hts : thisSide a.tree cₘ nd = a.tree.bubbleNode nd 1 := by unfold thisSide; rw [if_neg h0ne]
-            have hb1 : (a.tree.bubbleNode nd' 1).1 = cₘ := by
-              have hfst := congrArg Prod.fst h1'
-              dsimp only [preimageMap] at hfst
-              rw [h1, φ.main_eq i] at hfst; exact hfst.symm
-            have hnd' : nd' ∈ incidentNodes a.tree cₘ :=
-              Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inr hb1⟩
-            refine ⟨nd', hnd', ?_⟩
-            have hb0ne : (a.tree.bubbleNode nd' 0).1 ≠ cₘ := hb1 ▸ bubbleNode_sides_ne a.tree nd'
-            have hts' : thisSide a.tree cₘ nd' = a.tree.bubbleNode nd' 1 := by
-              unfold thisSide; rw [if_neg hb0ne]
-            rw [hts', ← h1', hts]
-            dsimp only [preimageMap]
-            conv_rhs => rw [← h1]
-        · exfalso
+        have hfrom_rel : ∀ {p q : a.tree.Preimage},
+            (p = thisSide a.tree cₘ nd ∨ q = thisSide a.tree cₘ nd) →
+            a.tree.GlueRel (preimageMap φ.branch φ.mob p) (preimageMap φ.branch φ.mob q) →
+            ∃ nd' ∈ incidentNodes a.tree cₘ,
+              (thisSide a.tree cₘ nd').2 = φ.mob cₘ (thisSide a.tree cₘ nd).2 := by
+          intro p q hpq hrel
+          have hts_br : (thisSide a.tree cₘ nd).1 = cₘ := thisSide_branch a.tree hnd
+          rcases hrel with ⟨nd', h0', h1'⟩ | ⟨j, hj, hp', hn'⟩
+          · rcases hpq with rfl | rfl
+            · have hb0 : (a.tree.bubbleNode nd' 0).1 = cₘ := by
+                have hfst := congrArg Prod.fst h0'; dsimp only [preimageMap] at hfst
+                rw [hts_br, φ.main_eq i] at hfst; exact hfst.symm
+              refine ⟨nd', Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inl hb0⟩, ?_⟩
+              have hts' : thisSide a.tree cₘ nd' = a.tree.bubbleNode nd' 0 := by
+                unfold thisSide; rw [if_pos hb0]
+              rw [hts', ← h0']; dsimp only [preimageMap]; rw [hts_br]
+            · have hb1 : (a.tree.bubbleNode nd' 1).1 = cₘ := by
+                have hfst := congrArg Prod.fst h1'; dsimp only [preimageMap] at hfst
+                rw [hts_br, φ.main_eq i] at hfst; exact hfst.symm
+              refine ⟨nd', Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inr hb1⟩, ?_⟩
+              have hb0ne : (a.tree.bubbleNode nd' 0).1 ≠ cₘ := hb1 ▸ bubbleNode_sides_ne a.tree nd'
+              have hts' : thisSide a.tree cₘ nd' = a.tree.bubbleNode nd' 1 := by
+                unfold thisSide; rw [if_neg hb0ne]
+              rw [hts', ← h1']; dsimp only [preimageMap]; rw [hts_br]
+          · exfalso
+            rcases hpq with rfl | rfl
+            · have hj_eq : j = i := a.tree.main_injective (by
+                have hfst := congrArg Prod.fst hp'; dsimp only [preimageMap] at hfst
+                rw [hts_br, φ.main_eq i] at hfst; exact hfst.symm)
+              rcases hj_eq.symm with rfl
+              have hsnd := congrArg Prod.snd hp'; dsimp only [preimageMap] at hsnd
+              rw [hts_br] at hsnd; exact hne_end.2 hsnd
+            · have hj_eq : (⟨j.val + 1, hj⟩ : Fin k) = i := a.tree.main_injective (by
+                have hfst := congrArg Prod.fst hn'; dsimp only [preimageMap] at hfst
+                rw [hts_br, φ.main_eq i] at hfst; exact hfst.symm)
+              have hsnd := congrArg Prod.snd hn'; dsimp only [preimageMap] at hsnd
+              rw [hj_eq, hts_br] at hsnd; exact hne_end.1 hsnd
+        have hmem_pair : a.tree.bubbleNode nd 0 = thisSide a.tree cₘ nd ∨
+            a.tree.bubbleNode nd 1 = thisSide a.tree cₘ nd := by
           rcases h01 with h0 | h1
-          · have hts : thisSide a.tree cₘ nd = a.tree.bubbleNode nd 0 := by unfold thisSide; rw [if_pos h0]
-            have hj_eq : j = i := a.tree.main_injective (by
-              have hfst := congrArg Prod.fst hp'; dsimp only [preimageMap] at hfst
-              rw [h0, φ.main_eq i] at hfst; exact hfst.symm)
-            rcases hj_eq.symm with rfl
-            have hsnd := congrArg Prod.snd hp'; dsimp only [preimageMap] at hsnd
-            exact hne_end.2 (by rw [hts, ← h0]; exact hsnd)
-          · have h0ne : (a.tree.bubbleNode nd 0).1 ≠ cₘ := h1 ▸ bubbleNode_sides_ne a.tree nd
-            have hts : thisSide a.tree cₘ nd = a.tree.bubbleNode nd 1 := by unfold thisSide; rw [if_neg h0ne]
-            have hj_eq : (⟨j.val + 1, hj⟩ : Fin k) = i := a.tree.main_injective (by
-              have hfst := congrArg Prod.fst hn'; dsimp only [preimageMap] at hfst
-              rw [h1, φ.main_eq i] at hfst; exact hfst.symm)
-            have hsnd := congrArg Prod.snd hn'; dsimp only [preimageMap] at hsnd
-            rw [hj_eq] at hsnd
-            exact hne_end.1 (by rw [hts, ← h1]; exact hsnd)
+          · left; unfold thisSide; rw [if_pos h0]
+          · right; have h0ne : (a.tree.bubbleNode nd 0).1 ≠ cₘ := h1 ▸ bubbleNode_sides_ne a.tree nd
+            unfold thisSide; rw [if_neg h0ne]
+        first
+        | exact hfrom_rel hmem_pair
+            (φ.glue (a.tree.bubbleNode nd 0) (a.tree.bubbleNode nd 1) (Or.inl ⟨nd, rfl, rfl⟩))
+        | (rcases φ.glue (a.tree.bubbleNode nd 0) (a.tree.bubbleNode nd 1)
+              (Or.inl (Or.inl ⟨nd, rfl, rfl⟩)) with hrel | hrel
+           · exact hfrom_rel hmem_pair hrel
+           · exact hfrom_rel hmem_pair.symm hrel)
       obtain ⟨nd', hnd', heq'⟩ := hglue_side
       rw [Finset.mem_image]
       refine ⟨nd', hnd', ?_⟩
@@ -510,35 +512,51 @@ theorem isStable_of_contracted {k : ℕ} (a : FloerTrajectory σ γm γp k)
         exact φ.branch.injective (h.trans (φ.main_eq (a.tree.pieceOf c)).symm)
       have hnot_main : ∀ j : Fin k, φ.branch c ≠ a.tree.main j := fun j h =>
         hcb' (by rw [h, a.tree.main_piece])
-      have hrel := φ.glue (a.tree.bubbleNode nd 0) (a.tree.bubbleNode nd 1) (Or.inl ⟨nd, rfl, rfl⟩)
       have h01 : (a.tree.bubbleNode nd 0).1 = c ∨ (a.tree.bubbleNode nd 1).1 = c :=
         (Finset.mem_filter.mp hnd).2
-      rcases hrel with ⟨nd', h0', h1'⟩ | ⟨j, hj, hp', hn'⟩
-      · rcases h01 with h0 | h1
-        · have hts : thisSide a.tree c nd = a.tree.bubbleNode nd 0 := by unfold thisSide; rw [if_pos h0]
-          have hb0 : (a.tree.bubbleNode nd' 0).1 = φ.branch c := by
-            have hfst := congrArg Prod.fst h0'; dsimp only [preimageMap] at hfst
-            rw [h0] at hfst; exact hfst.symm
-          refine ⟨nd', Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inl hb0⟩, ?_⟩
-          have hts' : thisSide a.tree (φ.branch c) nd' = a.tree.bubbleNode nd' 0 := by
-            unfold thisSide; rw [if_pos hb0]
-          rw [hts', ← h0', hts]; dsimp only [preimageMap]; conv_lhs => rw [← h0]
-        · have h0ne : (a.tree.bubbleNode nd 0).1 ≠ c := h1 ▸ bubbleNode_sides_ne a.tree nd
-          have hts : thisSide a.tree c nd = a.tree.bubbleNode nd 1 := by unfold thisSide; rw [if_neg h0ne]
-          have hb1 : (a.tree.bubbleNode nd' 1).1 = φ.branch c := by
-            have hfst := congrArg Prod.fst h1'; dsimp only [preimageMap] at hfst
-            rw [h1] at hfst; exact hfst.symm
-          refine ⟨nd', Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inr hb1⟩, ?_⟩
-          have hb0ne : (a.tree.bubbleNode nd' 0).1 ≠ φ.branch c := hb1 ▸ bubbleNode_sides_ne a.tree nd'
-          have hts' : thisSide a.tree (φ.branch c) nd' = a.tree.bubbleNode nd' 1 := by
-            unfold thisSide; rw [if_neg hb0ne]
-          rw [hts', ← h1', hts]; dsimp only [preimageMap]; conv_lhs => rw [← h1]
-      · exfalso
+      have hfrom_rel : ∀ {p q : a.tree.Preimage},
+          (p = thisSide a.tree c nd ∨ q = thisSide a.tree c nd) →
+          a.tree.GlueRel (preimageMap φ.branch φ.mob p) (preimageMap φ.branch φ.mob q) →
+          ∃ nd' ∈ incidentNodes a.tree (φ.branch c),
+            φ.mob c (thisSide a.tree c nd).2 = (thisSide a.tree (φ.branch c) nd').2 := by
+        intro p q hpq hrel
+        have hts_br : (thisSide a.tree c nd).1 = c := thisSide_branch a.tree hnd
+        rcases hrel with ⟨nd', h0', h1'⟩ | ⟨j, hj, hp', hn'⟩
+        · rcases hpq with rfl | rfl
+          · have hb0 : (a.tree.bubbleNode nd' 0).1 = φ.branch c := by
+              have hfst := congrArg Prod.fst h0'; dsimp only [preimageMap] at hfst
+              rw [hts_br] at hfst; exact hfst.symm
+            refine ⟨nd', Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inl hb0⟩, ?_⟩
+            have hts' : thisSide a.tree (φ.branch c) nd' = a.tree.bubbleNode nd' 0 := by
+              unfold thisSide; rw [if_pos hb0]
+            rw [hts', ← h0']; dsimp only [preimageMap]; rw [hts_br]
+          · have hb1 : (a.tree.bubbleNode nd' 1).1 = φ.branch c := by
+              have hfst := congrArg Prod.fst h1'; dsimp only [preimageMap] at hfst
+              rw [hts_br] at hfst; exact hfst.symm
+            refine ⟨nd', Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inr hb1⟩, ?_⟩
+            have hb0ne : (a.tree.bubbleNode nd' 0).1 ≠ φ.branch c := hb1 ▸ bubbleNode_sides_ne a.tree nd'
+            have hts' : thisSide a.tree (φ.branch c) nd' = a.tree.bubbleNode nd' 1 := by
+              unfold thisSide; rw [if_neg hb0ne]
+            rw [hts', ← h1']; dsimp only [preimageMap]; rw [hts_br]
+        · exfalso
+          rcases hpq with rfl | rfl
+          · have hfst := congrArg Prod.fst hp'; dsimp only [preimageMap] at hfst
+            rw [hts_br] at hfst; exact hnot_main j hfst
+          · have hfst := congrArg Prod.fst hn'; dsimp only [preimageMap] at hfst
+            rw [hts_br] at hfst; exact hnot_main ⟨j.val + 1, hj⟩ hfst
+      have hmem_pair : a.tree.bubbleNode nd 0 = thisSide a.tree c nd ∨
+          a.tree.bubbleNode nd 1 = thisSide a.tree c nd := by
         rcases h01 with h0 | h1
-        · have hfst := congrArg Prod.fst hp'; dsimp only [preimageMap] at hfst
-          rw [h0] at hfst; exact hnot_main j hfst
-        · have hfst := congrArg Prod.fst hn'; dsimp only [preimageMap] at hfst
-          rw [h1] at hfst; exact hnot_main ⟨j.val + 1, hj⟩ hfst
+        · left; unfold thisSide; rw [if_pos h0]
+        · right; have h0ne : (a.tree.bubbleNode nd 0).1 ≠ c := h1 ▸ bubbleNode_sides_ne a.tree nd
+          unfold thisSide; rw [if_neg h0ne]
+      first
+      | exact hfrom_rel hmem_pair
+          (φ.glue (a.tree.bubbleNode nd 0) (a.tree.bubbleNode nd 1) (Or.inl ⟨nd, rfl, rfl⟩))
+      | (rcases φ.glue (a.tree.bubbleNode nd 0) (a.tree.bubbleNode nd 1)
+            (Or.inl (Or.inl ⟨nd, rfl, rfl⟩)) with hrel | hrel
+         · exact hfrom_rel hmem_pair hrel
+         · exact hfrom_rel hmem_pair.symm hrel)
     have hmob_inc_symm : ∀ (φ : FloerTrajectory.Aut a) (c : a.tree.Branch)
         (hcb : c ≠ a.tree.main (a.tree.pieceOf c)) (nd' : Fin a.tree.nBubble),
         nd' ∈ incidentNodes a.tree (φ.branch c) →
@@ -553,42 +571,56 @@ theorem isStable_of_contracted {k : ℕ} (a : FloerTrajectory σ γm γp k)
         intro q; apply Prod.ext
         · dsimp [preimageMap, preInv]; exact φ.branch.apply_symm_apply q.1
         · dsimp [preimageMap, preInv]; exact (φ.mob _).apply_symm_apply q.2
-      have hrel := φ.glue_symm (preInv (a.tree.bubbleNode nd' 0)) (preInv (a.tree.bubbleNode nd' 1))
-        (by rw [hpre, hpre]; exact Or.inl ⟨nd', rfl, rfl⟩)
       have h01 : (a.tree.bubbleNode nd' 0).1 = φ.branch c ∨ (a.tree.bubbleNode nd' 1).1 = φ.branch c :=
         (Finset.mem_filter.mp hnd').2
-      rcases hrel with ⟨nd, h0, h1⟩ | ⟨j, hj, hp, hn⟩
-      · rcases h01 with h0' | h1'
-        · have hts' : thisSide a.tree (φ.branch c) nd' = a.tree.bubbleNode nd' 0 := by
-            unfold thisSide; rw [if_pos h0']
-          have hb0 : (a.tree.bubbleNode nd 0).1 = c := by
-            have hfst := congrArg Prod.fst h0; dsimp only [preInv] at hfst
-            rw [h0', φ.branch.symm_apply_apply] at hfst; exact hfst.symm
-          refine ⟨nd, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inl hb0⟩, ?_⟩
-          have hts : thisSide a.tree c nd = a.tree.bubbleNode nd 0 := by unfold thisSide; rw [if_pos hb0]
-          rw [hts, ← h0, hts']; dsimp only [preInv]
-          have hc_eq : φ.branch.symm (a.tree.bubbleNode nd' 0).1 = c := by
-            rw [h0', φ.branch.symm_apply_apply]
-          rw [hc_eq]
-        · have h0'ne : (a.tree.bubbleNode nd' 0).1 ≠ φ.branch c := h1' ▸ bubbleNode_sides_ne a.tree nd'
-          have hts' : thisSide a.tree (φ.branch c) nd' = a.tree.bubbleNode nd' 1 := by
-            unfold thisSide; rw [if_neg h0'ne]
-          have hb1 : (a.tree.bubbleNode nd 1).1 = c := by
-            have hfst := congrArg Prod.fst h1; dsimp only [preInv] at hfst
-            rw [h1', φ.branch.symm_apply_apply] at hfst; exact hfst.symm
-          refine ⟨nd, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inr hb1⟩, ?_⟩
-          have hb0ne : (a.tree.bubbleNode nd 0).1 ≠ c := hb1 ▸ bubbleNode_sides_ne a.tree nd
-          have hts : thisSide a.tree c nd = a.tree.bubbleNode nd 1 := by unfold thisSide; rw [if_neg hb0ne]
-          rw [hts, ← h1, hts']; dsimp only [preInv]
-          have hc_eq : φ.branch.symm (a.tree.bubbleNode nd' 1).1 = c := by
-            rw [h1', φ.branch.symm_apply_apply]
-          rw [hc_eq]
-      · exfalso
+      have hfrom_rel : ∀ {p q : a.tree.Preimage},
+          (p = thisSide a.tree (φ.branch c) nd' ∨ q = thisSide a.tree (φ.branch c) nd') →
+          a.tree.GlueRel (preInv p) (preInv q) →
+          ∃ nd ∈ incidentNodes a.tree c,
+            (φ.mob c).symm (thisSide a.tree (φ.branch c) nd').2 = (thisSide a.tree c nd).2 := by
+        intro p q hpq hrel
+        have hts'_br : (thisSide a.tree (φ.branch c) nd').1 = φ.branch c := thisSide_branch a.tree hnd'
+        rcases hrel with ⟨nd, h0, h1⟩ | ⟨j, hj, hp, hn⟩
+        · rcases hpq with rfl | rfl
+          · have hb0 : (a.tree.bubbleNode nd 0).1 = c := by
+              have hfst := congrArg Prod.fst h0; dsimp only [preInv] at hfst
+              rw [hts'_br, φ.branch.symm_apply_apply] at hfst; exact hfst.symm
+            refine ⟨nd, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inl hb0⟩, ?_⟩
+            have hts : thisSide a.tree c nd = a.tree.bubbleNode nd 0 := by unfold thisSide; rw [if_pos hb0]
+            rw [hts, ← h0]; dsimp only [preInv]
+            have hc_eq : φ.branch.symm (thisSide a.tree (φ.branch c) nd').1 = c := by
+              rw [hts'_br, φ.branch.symm_apply_apply]
+            rw [hc_eq]
+          · have hb1 : (a.tree.bubbleNode nd 1).1 = c := by
+              have hfst := congrArg Prod.fst h1; dsimp only [preInv] at hfst
+              rw [hts'_br, φ.branch.symm_apply_apply] at hfst; exact hfst.symm
+            refine ⟨nd, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inr hb1⟩, ?_⟩
+            have hb0ne : (a.tree.bubbleNode nd 0).1 ≠ c := hb1 ▸ bubbleNode_sides_ne a.tree nd
+            have hts : thisSide a.tree c nd = a.tree.bubbleNode nd 1 := by unfold thisSide; rw [if_neg hb0ne]
+            rw [hts, ← h1]; dsimp only [preInv]
+            have hc_eq : φ.branch.symm (thisSide a.tree (φ.branch c) nd').1 = c := by
+              rw [hts'_br, φ.branch.symm_apply_apply]
+            rw [hc_eq]
+        · exfalso
+          rcases hpq with rfl | rfl
+          · have hfst := congrArg Prod.fst hp; dsimp only [preInv] at hfst
+            rw [hts'_br, φ.branch.symm_apply_apply] at hfst; exact hnot_main j hfst
+          · have hfst := congrArg Prod.fst hn; dsimp only [preInv] at hfst
+            rw [hts'_br, φ.branch.symm_apply_apply] at hfst; exact hnot_main ⟨j.val + 1, hj⟩ hfst
+      have hmem_pair : a.tree.bubbleNode nd' 0 = thisSide a.tree (φ.branch c) nd' ∨
+          a.tree.bubbleNode nd' 1 = thisSide a.tree (φ.branch c) nd' := by
         rcases h01 with h0' | h1'
-        · have hfst := congrArg Prod.fst hp; dsimp only [preInv] at hfst
-          rw [h0', φ.branch.symm_apply_apply] at hfst; exact hnot_main j hfst
-        · have hfst := congrArg Prod.fst hn; dsimp only [preInv] at hfst
-          rw [h1', φ.branch.symm_apply_apply] at hfst; exact hnot_main ⟨j.val + 1, hj⟩ hfst
+        · left; unfold thisSide; rw [if_pos h0']
+        · right; have h0'ne : (a.tree.bubbleNode nd' 0).1 ≠ φ.branch c := h1' ▸ bubbleNode_sides_ne a.tree nd'
+          unfold thisSide; rw [if_neg h0'ne]
+      first
+      | exact hfrom_rel hmem_pair
+          (φ.glue_symm (preInv (a.tree.bubbleNode nd' 0)) (preInv (a.tree.bubbleNode nd' 1))
+            (by rw [hpre, hpre]; exact Or.inl ⟨nd', rfl, rfl⟩))
+      | (rcases φ.glue_symm (preInv (a.tree.bubbleNode nd' 0)) (preInv (a.tree.bubbleNode nd' 1))
+            (Or.inl (by rw [hpre, hpre]; exact Or.inl ⟨nd', rfl, rfl⟩)) with hrel | hrel
+         · exact hfrom_rel hmem_pair hrel
+         · exact hfrom_rel hmem_pair.symm hrel)
     -- Show each fiber factor `{g // P_c c g}` is finite!
     have hPc_fin : ∀ c : a.tree.Branch, Finite {g : AN.RiemannSphere ≃ AN.RiemannSphere // P_c c g} := by
       intro c
@@ -882,7 +914,12 @@ theorem not_isStable_of_const_unstable_bubble {k : ℕ} (a : FloerTrajectory σ 
         · exact mdifferentiable_id
       negEnd_eq := fun i => by dsimp only [mob]; rw [if_neg (hnot_main i).symm]; rfl
       posEnd_eq := fun i => by dsimp only [mob]; rw [if_neg (hnot_main i).symm]; rfl
-      glue := fun x y h => by rw [(hpre_glue x y h).1, (hpre_glue x y h).2]; exact h
+      glue := fun x y h => by
+        first
+        | (rw [(hpre_glue x y h).1, (hpre_glue x y h).2]; exact h)
+        | (rcases h with h | h
+           · exact Or.inl (by rw [(hpre_glue x y h).1, (hpre_glue x y h).2]; exact h)
+           · exact Or.inr (by rw [(hpre_glue y x h).1, (hpre_glue y x h).2]; exact h))
       glue_symm := fun x y h => by
         have hinv : ∀ q : a.tree.Preimage,
             (∃ q', a.tree.GlueRel q q' ∨ a.tree.GlueRel q' q) → preimageMap (Equiv.refl _) mob q = q := by
@@ -890,25 +927,26 @@ theorem not_isStable_of_const_unstable_bubble {k : ℕ} (a : FloerTrajectory σ 
           rcases hq with h1 | h1
           · exact (hpre_glue q q' h1).1
           · exact (hpre_glue q' q h1).2
-        have hx : preimageMap (Equiv.refl _) mob x = x := by
-          have h1 := hinv (preimageMap (Equiv.refl _) mob x) ⟨_, Or.inl h⟩
-          have hbij : Function.Bijective (preimageMap (Equiv.refl _) mob) := by
-            refine ⟨fun u v huv => ?_, fun u => ⟨(u.1, (mob u.1).symm u.2), Prod.ext rfl ((mob u.1).apply_symm_apply u.2)⟩⟩
-            have h1' : u.1 = v.1 := by simpa [preimageMap] using congrArg Prod.fst huv
-            have h2' := congrArg Prod.snd huv; dsimp only [preimageMap] at h2'
-            refine Prod.ext h1' ?_
-            rw [h1'] at h2'; exact (mob v.1).injective h2'
-          exact hbij.1 h1
-        have hy : preimageMap (Equiv.refl _) mob y = y := by
-          have h1 := hinv (preimageMap (Equiv.refl _) mob y) ⟨_, Or.inr h⟩
-          have hbij : Function.Bijective (preimageMap (Equiv.refl _) mob) := by
-            refine ⟨fun u v huv => ?_, fun u => ⟨(u.1, (mob u.1).symm u.2), Prod.ext rfl ((mob u.1).apply_symm_apply u.2)⟩⟩
-            have h1' : u.1 = v.1 := by simpa [preimageMap] using congrArg Prod.fst huv
-            have h2' := congrArg Prod.snd huv; dsimp only [preimageMap] at h2'
-            refine Prod.ext h1' ?_
-            rw [h1'] at h2'; exact (mob v.1).injective h2'
-          exact hbij.1 h1
-        rwa [hx, hy] at h
+        have hbij : Function.Bijective (preimageMap (Equiv.refl _) mob) := by
+          refine ⟨fun u v huv => ?_, fun u => ⟨(u.1, (mob u.1).symm u.2), Prod.ext rfl ((mob u.1).apply_symm_apply u.2)⟩⟩
+          have h1' : u.1 = v.1 := by simpa [preimageMap] using congrArg Prod.fst huv
+          have h2' := congrArg Prod.snd huv; dsimp only [preimageMap] at h2'
+          refine Prod.ext h1' ?_
+          rw [h1'] at h2'; exact (mob v.1).injective h2'
+        first
+        | (have hx : preimageMap (Equiv.refl _) mob x = x :=
+             hbij.1 (hinv (preimageMap (Equiv.refl _) mob x) ⟨_, Or.inl h⟩)
+           have hy : preimageMap (Equiv.refl _) mob y = y :=
+             hbij.1 (hinv (preimageMap (Equiv.refl _) mob y) ⟨_, Or.inr h⟩)
+           rwa [hx, hy] at h)
+        | (have h' : a.tree.GlueRel (preimageMap (Equiv.refl _) mob x) (preimageMap (Equiv.refl _) mob y) ∨
+               a.tree.GlueRel (preimageMap (Equiv.refl _) mob y) (preimageMap (Equiv.refl _) mob x) := h
+           have hx : preimageMap (Equiv.refl _) mob x = x :=
+             hbij.1 (hinv (preimageMap (Equiv.refl _) mob x) ⟨_, h'⟩)
+           have hy : preimageMap (Equiv.refl _) mob y = y :=
+             hbij.1 (hinv (preimageMap (Equiv.refl _) mob y) ⟨_, h'.symm⟩)
+           rw [hx, hy] at h'
+           exact h')
       cylinder_eq := fun i c hci x _ => by
         dsimp only [Equiv.refl_apply, mob]
         rw [add_zero]
@@ -1384,7 +1422,12 @@ theorem not_isStable_of_trivial_piece {k : ℕ} (a : FloerTrajectory σ γm γp 
         dsimp only [mob]; split_ifs with h
         · have hi0 : i = i₀ := a.tree.main_injective h; subst i; exact hM_pos
         · rfl
-      glue := fun x y h => by rw [(hpre_glue x y h).1, (hpre_glue x y h).2]; exact h
+      glue := fun x y h => by
+        first
+        | (rw [(hpre_glue x y h).1, (hpre_glue x y h).2]; exact h)
+        | (rcases h with h | h
+           · exact Or.inl (by rw [(hpre_glue x y h).1, (hpre_glue x y h).2]; exact h)
+           · exact Or.inr (by rw [(hpre_glue y x h).1, (hpre_glue y x h).2]; exact h))
       glue_symm := fun x y h => by
         have hbij : Function.Bijective (preimageMap (Equiv.refl _) mob) := by
           refine ⟨fun u v huv => ?_,
@@ -1393,11 +1436,19 @@ theorem not_isStable_of_trivial_piece {k : ℕ} (a : FloerTrajectory σ γm γp 
           have h2' := congrArg Prod.snd huv; dsimp only [preimageMap] at h2'
           refine Prod.ext h1' ?_
           rw [h1'] at h2'; exact (mob v.1).injective h2'
-        have hx : preimageMap (Equiv.refl _) mob x = x :=
-          hbij.1 (hpre_glue _ _ h).1
-        have hy : preimageMap (Equiv.refl _) mob y = y :=
-          hbij.1 (hpre_glue _ _ h).2
-        rwa [hx, hy] at h
+        first
+        | (have hx : preimageMap (Equiv.refl _) mob x = x :=
+             hbij.1 (hpre_glue _ _ h).1
+           have hy : preimageMap (Equiv.refl _) mob y = y :=
+             hbij.1 (hpre_glue _ _ h).2
+           rwa [hx, hy] at h)
+        | (rcases h with h | h
+           · have hx : preimageMap (Equiv.refl _) mob x = x := hbij.1 (hpre_glue _ _ h).1
+             have hy : preimageMap (Equiv.refl _) mob y = y := hbij.1 (hpre_glue _ _ h).2
+             rw [hx, hy] at h; exact Or.inl h
+           · have hy : preimageMap (Equiv.refl _) mob y = y := hbij.1 (hpre_glue _ _ h).1
+             have hx : preimageMap (Equiv.refl _) mob x = x := hbij.1 (hpre_glue _ _ h).2
+             rw [hx, hy] at h; exact Or.inr h)
       cylinder_eq := fun i c hci x hx => by
         dsimp only [Equiv.refl_apply, mob]
         by_cases hi : i = i₀

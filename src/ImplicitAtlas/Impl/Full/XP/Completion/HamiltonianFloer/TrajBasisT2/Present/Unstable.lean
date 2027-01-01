@@ -101,16 +101,29 @@ theorem not_stable_of_constant_bubble {k : ℕ} (b : FloerTrajectory σ γm γp 
       negEnd_eq := fun i => hmob_main m i _
       posEnd_eq := fun i => hmob_main m i _
       glue := fun x y hxy => by
-        have hx : pm m x = x := hpm_fix m x ⟨y, Or.inl hxy⟩
-        have hy : pm m y = y := hpm_fix m y ⟨x, Or.inr hxy⟩
-        change b.tree.GlueRel (pm m x) (pm m y)
-        rw [hx, hy]
-        exact hxy
+        first
+        | (have hx : pm m x = x := hpm_fix m x ⟨y, Or.inl hxy⟩
+           have hy : pm m y = y := hpm_fix m y ⟨x, Or.inr hxy⟩
+           change b.tree.GlueRel (pm m x) (pm m y)
+           rw [hx, hy]
+           exact hxy)
+        | (have hxy' : b.tree.GlueRel x y ∨ b.tree.GlueRel y x := hxy
+           have hx : pm m x = x := hpm_fix m x ⟨y, hxy'⟩
+           have hy : pm m y = y := hpm_fix m y ⟨x, hxy'.symm⟩
+           change b.tree.GlueRel (pm m x) (pm m y) ∨ b.tree.GlueRel (pm m y) (pm m x)
+           rw [hx, hy]
+           exact hxy')
       glue_symm := fun x y hxy => by
-        change b.tree.GlueRel (pm m x) (pm m y) at hxy
-        have hx : pm m x = x := hpm_inj m (hpm_fix m (pm m x) ⟨pm m y, Or.inl hxy⟩)
-        have hy : pm m y = y := hpm_inj m (hpm_fix m (pm m y) ⟨pm m x, Or.inr hxy⟩)
-        rwa [hx, hy] at hxy
+        first
+        | (change b.tree.GlueRel (pm m x) (pm m y) at hxy
+           have hx : pm m x = x := hpm_inj m (hpm_fix m (pm m x) ⟨pm m y, Or.inl hxy⟩)
+           have hy : pm m y = y := hpm_inj m (hpm_fix m (pm m y) ⟨pm m x, Or.inr hxy⟩)
+           rwa [hx, hy] at hxy)
+        | (have hxy' : b.tree.GlueRel (pm m x) (pm m y) ∨ b.tree.GlueRel (pm m y) (pm m x) := hxy
+           have hx : pm m x = x := hpm_inj m (hpm_fix m (pm m x) ⟨pm m y, hxy'⟩)
+           have hy : pm m y = y := hpm_inj m (hpm_fix m (pm m y) ⟨pm m x, hxy'.symm⟩)
+           rw [hx, hy] at hxy'
+           exact hxy')
       cylinder_eq := fun i d hd x _ => by
         have key : b.tree.cylinder i d (mob m d x) = b.tree.cylinder i d x := by
           by_cases h : d = c
