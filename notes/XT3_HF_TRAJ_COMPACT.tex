@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{XT3\_HF\_TRAJ\_COMPACT: Conditional Parent Reduction for Floer Trajectory Gromov Compactness}
+\author{ImplicitAtlas Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Scope and Honest Status}
+This document describes the zero-\texttt{sorry} conditional parent reduction of
+\texttt{ImplicitAtlas.Full.HF.TrajectoriesSplit.GromovCompactnessStep}
+(Pardon, arXiv:1309.2370v6, Definition~10.2.3(iv), \S9.1, Appendices~B.9, C.9, B.11, C.11,
+and \S C.13.1; McDuff--Salamon, 2nd ed., Ch.~4--5; Salamon, \emph{Lectures on Floer Homology},
+\S1.5) into six mutually independent flat \texttt{PROOF} child obligations declared in
+\texttt{src/ImplicitAtlas/Specs/Full/HF/TrajCompactSplit.lean}.
+The full mathematical target \texttt{GromovCompactnessStep} remains conditional on the
+completion of those six child obligations.
+
+\section{Literature Alignment and Self-Built Analytic Bridges}
+Pardon~Def.~10.2.3(iv) states Gromov compactness of the stable Floer trajectory moduli space
+$\overline{\mathcal{M}}(\sigma, p, q)$ as standard (``well known''), referring to the universal-curve
+Gromov topology of~\S9.1 and the analytic setup of Appendices~B.9, C.9, B.11, C.11. To formalize
+this completely in Lean~4 using \emph{strictly} the hypotheses of \texttt{GromovCompactnessStep}
+(without assuming \texttt{Genus0TopologyUniqueStep}, \texttt{T2Space}, or external energy bounds),
+we build the following explicit bridges:
+\begin{enumerate}
+  \item \textbf{Lindel\"of countable subcover $\to$ \texttt{CompactSpace}}
+  (\emph{proved unconditionally in parent reduction}, mirroring \texttt{GW/GromovCompactness/Basic.lean}):
+  from \texttt{Genus0DMData C A} (which supplies compactness of \texttt{DM.PointedClasses 0 (2+r)}
+  for every $r > 0$), compactness of $\mathrm{GraphSpace}\ X\ n = X \times S^1 \times \Delta^n$,
+  separability of \texttt{TopologicalSpace.NonemptyCompacts}, equivalence of
+  \texttt{metricGraphClose} with \texttt{Metric.hausdorffDist} (\texttt{GW.graphClose\_iff}), and
+  \texttt{BallsPresentGromov D}, every open cover of \texttt{FloerModuli} in
+  \texttt{gromovTopology D} admits a countable subcover. Combined with sequential cluster points in
+  \texttt{floerBall D b L $\varepsilon$} (with per-term representatives), this yields
+  \texttt{@CompactSpace \_ (gromovTopology D)} directly, including degenerate cases
+  ($X = \emptyset$, $\dim E = 0$, empty moduli spaces).
+  \item \textbf{Combined activity measure} (\emph{self-built bridge}):
+  \texttt{floerActivityOn} $= \mathrm{floerEnergyOn} + \mathrm{morseVariationOn}$ sums
+  main-cylinder Floer energy, bubble-sphere symplectic energy, and Morse-path variation
+  (normalized over $t \in [0, 2\pi)$ so total variation equals $n$). Including Morse variation
+  ensures that pure Morse breaking at zero Floer energy (e.g.\ $X = \mathrm{PUnit}, n \ge 2$)
+  triggers auxiliary mark insertion and domain bubbling.
+  \item \textbf{Uncapped local orbits, long-neck guard, and non-triviality visibility} (\emph{self-built bridge}):
+  local breaking-neck estimates quantify over \texttt{UncappedOrbit} (preventing false local
+  contractibility claims on e.g.\ $T^2$), require the explicit long-neck guard $a + T < b - T$
+  before asserting existence of a nearby periodic orbit (preventing vacuous $a = b$ orbit-existence
+  claims when a vertex Hamiltonian has no $1$-periodic orbits), and match upstream
+  \texttt{AN.FloerMorsePath.smooth} (\texttt{MorseSimplex.lean:163}) by using smoothness order
+  $\top$ (\texttt{ContDiff $\mathbb{R}$ $\top$}) in \texttt{IsRescaledMorsePath}. Meanwhile,
+  \texttt{FloerLimitData} records \texttt{HasStableComponent} so contracting unstable components
+  always retains $k \ge 1$ pieces even when $n = 0$ and $\gamma^- = \gamma^+$.
+\end{enumerate}
+
+\section{Six Flat Child Obligations}
+All six children carry \texttt{dependsOn = []}, thread the same sequence
+$x : \mathbb{N} \to \mathrm{FloerModuli}\ \sigma\ \gamma^-\ \gamma^+$ and the same canonical
+$(C, A, D)$, and use disjoint sibling implementation directories under
+\texttt{src/ImplicitAtlas/Impl/Full/XP/Completion/HamiltonianFloer/}:
+\begin{enumerate}
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_ENERGY} (\texttt{TrajCompactEnergy}):
+  \texttt{TrajCompactEnergyStep} --- action-energy identity and uniform bound $E_{\max}$, uniform
+  bubble-sphere and autonomous-cylinder energy gaps, and uniform $(K_{\max}, B_{\max})$ bounds on
+  piece and branch counts of stable trajectories.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LOCAL} (\texttt{TrajCompactLocal}):
+  \texttt{TrajCompactLocalStep} --- uniform perturbed/rescaled mean-value inequality (with
+  inhomogeneous $+ r^2$ forcing term), local uniform ($C^0_{\mathrm{loc}}$) and local energy
+  compactness to a smooth rescaled Floer limit, bubble-neck oscillation bound at small physical
+  scale $r\rho_2 \le r_0$, and long-neck ($a + T < b - T$) breaking-cylinder uncapped-orbit
+  closeness plus half-line asymptotics.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_MARKS\_NOLOSS} (\texttt{TrajCompactMarksNoLoss}):
+  \texttt{TrajCompactMarksNoLossStep} --- genus-0 Deligne--Mumford domain stabilization and
+  iterative auxiliary marking eliminating concentration of \texttt{floerActivityOn}, with per-term
+  quotient representatives.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_LIMIT} (\texttt{TrajCompactLimit}):
+  \texttt{TrajCompactLimitStep} --- neck equicontinuity, extraction of an
+  \texttt{UncappedFloerTrajectory} solving the literal \texttt{FloerEquation} with
+  \texttt{HasStableComponent}, and Hausdorff convergence of \texttt{wholeGraph}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_CAP\_HOMOLOGY} (\texttt{TrajCompactCapHomology}):
+  \texttt{TrajCompactCapHomologyStep} --- lifting the uncapped whole-graph limit of capped stable
+  trajectories to genuine capped orbits $\gamma_0 = \gamma^-, \dots, \gamma_k = \gamma^+$
+  satisfying \texttt{AN.FloerSmoothBuilding.homology}.
+  \item \texttt{XT3\_HF\_TRAJ\_COMPACT\_STABILIZE} (\texttt{TrajCompactStabilize}):
+  \texttt{TrajCompactStabilizeStep} --- contracting unstable constant bubble spheres and trivial
+  constant-Morse cylinders to a genuine \texttt{StableTrajectory} $b$ with rigid auxiliary marking
+  $L'$ and eventual convergence in \texttt{floerBall D b L' $\varepsilon$}.
+\end{enumerate}
+
+\end{document}
